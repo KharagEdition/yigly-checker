@@ -1,0 +1,632 @@
+// The text being checked and the fixes found for it. Port of the platform-independent rules of
+// Desktop/src-tauri/src/session.rs (itself a port of Android `CheckSession.kt`):
+// skip text that did not change, ignore an answer for text the user has typed over since, keep
+// fixes on words the user did not touch, keep dismissed fixes away, Accept / Accept all / Undo /
+// Redo of Yigly's changes, and keep other fields' fixes for a while.
+//
+// Deviation from Desktop: Desktop runs the check on a tokio task. Here there are no timers and no
+// network: the session hands out tickets and requests, and the caller (content script) runs the
+// 3 s timer and the request, then hands the answer back. A ticket or request that was cancelled
+// (the Rust `job.abort()`) is recognised by its job number and ignored.
+
+import type { Correction } from "./api-types";
+import {
+  acceptableReplacement,
+  anchor,
+  issueTypeFromErrorType,
+  keepsListMarkers,
+  locateIn,
+  replaceRange,
+  rustTrim,
+  rustTrimEnd,
+  wordChange,
+  type ReviewIssue,
+} from "./issue";
+import { toFieldOffsets } from "./offsets";
+import type { Card, CheckStatus, SessionState as ViewSessionState, SuggestionReport } from "./types";
+import { checkWindow, WINDOW_CHARS } from "./window";
+
+/** Auto-check wait after typing stops (the caller's timer). */
+export const DEBOUNCE_MS = 3_000;
+/** Minimum text: this many characters after trimming (Rust `trim().chars().count()`). */
+export const MIN_CHARS = 6;
+/** How many changes Undo can step back through. */
+export const MAX_HISTORY = 20;
+/** Underlines drawn at most per field (Desktop `text_access/windows.rs` MAX_MARKS). */
+export const MAX_MARKS = 40;
+/** How many other fields keep their fixes, and for how long. */
+export const PARKED_FIELDS = 10;
+export const PARKED_FOR_MS = 60 * 60 * 1000;
+
+export const TRIGGER_BUTTON = "button";
+export const TRIGGER_AUTO = "auto";
+
+export type { Card, CheckStatus, SuggestionReport };
+
+/**
+ * The session state: the UI's `SessionState` (types.ts) plus the fixes. `checkedText` is the text
+ * the fixes belong to; `undoText` / `redoText` are set while Undo / Redo is on offer; `planLimit`
+ * means the plan refused the check (text too long, or out of words).
+ */
+export interface SessionState extends ViewSessionState {
+  issues: ReviewIssue[];
+}
+
+export function emptyState(text = ""): SessionState {
+  return {
+    text,
+    status: "idle",
+    issues: [],
+    honorific: null,
+    error: null,
+    errorCode: null,
+    planLimit: false,
+    checkedText: null,
+    undoText: null,
+    redoText: null,
+    requestId: null,
+    model: null,
+    provider: null,
+  };
+}
+
+/** One replacement in the field: UTF-16 [start, end) of the text as it is just before this edit. */
+export interface Edit {
+  start: number;
+  end: number;
+  original: string;
+  replacement: string;
+}
+
+/** A change Yigly makes to the field: from `before` to `after` by `edits`, applied in order. */
+export interface Applied {
+  before: string;
+  after: string;
+  edits: Edit[];
+}
+
+/** The smallest single edit that turns `before` into `after` (common prefix and suffix kept). */
+export function diff(before: string, after: string): Applied {
+  const a = before;
+  const b = after;
+  let p = 0;
+  while (p < a.length && p < b.length && a.charCodeAt(p) === b.charCodeAt(p)) p++;
+  let s = 0;
+  while (s < a.length - p && s < b.length - p && a.charCodeAt(a.length - 1 - s) === b.charCodeAt(b.length - 1 - s)) s++;
+  // Never split a surrogate pair.
+  while (p > 0 && p < a.length && a.charCodeAt(p) >= 0xdc00 && a.charCodeAt(p) < 0xe000) p--;
+  const edit: Edit = {
+    start: p,
+    end: a.length - s,
+    original: a.slice(p, a.length - s),
+    replacement: b.slice(p, b.length - s),
+  };
+  return { before, after, edits: a === b ? [] : [edit] };
+}
+
+/** The cards as the UI shows them: the whole word before and after. */
+export function cards(state: SessionState): Card[] {
+  return state.issues.map((i) => ({
+    id: i.id,
+    type: i.type,
+    original: i.original,
+    replacement: i.replacement,
+    explanation: i.explanation,
+    word: wordChange(i, state.text),
+  }));
+}
+
+/** The fixes that get an underline: at most MAX_MARKS, in list order, with offsets that fit. */
+export function marks(state: SessionState): ReviewIssue[] {
+  return state.issues.slice(0, MAX_MARKS).filter((i) => i.start <= i.end && i.end <= state.text.length);
+}
+
+/**
+ * Whether two texts are the same apart from what an editor rewrites on its own: line endings,
+ * curly quotes, no-break spaces, trailing whitespace. Port of `same_text` in
+ * Desktop/src-tauri/src/text_access/mod.rs.
+ */
+export function sameText(a: string, b: string): boolean {
+  if (a === b) return true;
+  const norm = (s: string): string =>
+    s
+      .replace(/\r\n/g, "\n")
+      .replace(/\r/g, "\n")
+      .replace(/[‘’ʼ]/g, "'")
+      .replace(/[“”]/g, '"')
+      .replace(/ /g, " ");
+  return rustTrimEnd(norm(a)) === rustTrimEnd(norm(b));
+}
+
+/** Whether the text is long enough to check (6 non-blank characters, as on Desktop). */
+export function longEnough(text: string): boolean {
+  return Array.from(rustTrim(text)).length >= MIN_CHARS;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Check requests and answers
+// ---------------------------------------------------------------------------------------------
+
+/** A server error, parsed (Desktop `api::ApiError`). */
+export interface CheckError {
+  message: string;
+  code: string | null;
+  status: number | null;
+  details: Record<string, unknown> | null;
+}
+
+/** The plan refused the check: text too long, or out of words for this period. */
+export function isPlanLimit(code: string | null): boolean {
+  return code === "TEXT_TOO_LONG_FOR_PLAN" || code === "WORD_LIMIT_REACHED";
+}
+
+/** The parts of a `/v1/grammar/check-v2` answer the session reads; missing fields default. */
+export interface CheckAnswer {
+  original?: string;
+  corrections?: Partial<Correction>[];
+  honorificRegister?: string | null;
+  meta?: { model?: string | null; provider?: string | null } | null;
+}
+
+export type CheckOutcome = { ok: true; response: CheckAnswer; requestId: string } | { ok: false; error: CheckError };
+
+/** Run `runScheduled(ticket)` after DEBOUNCE_MS, unless a newer ticket replaced it. */
+export interface AutoTicket {
+  job: number;
+  text: string;
+}
+
+/** Send `part` to the server, then pass the answer to `finishCheck`. */
+export interface CheckRequest {
+  job: number;
+  text: string;
+  /** Where `part` starts in `text`. */
+  offset: number;
+  part: string;
+  trigger: string;
+  /** This is the one retry with the plan's smaller window. */
+  retry: boolean;
+}
+
+/**
+ * The fixes of an answer that may be shown: replacement differs from the original, no hidden
+ * characters, not far longer, no list bullet removed. Ids are given after filtering, as on Desktop.
+ */
+export function toIssues(r: CheckAnswer): ReviewIssue[] {
+  const out: ReviewIssue[] = [];
+  for (const c of r.corrections ?? []) {
+    const original = c.original ?? "";
+    const replacement = c.replacement ?? "";
+    if (replacement === original || !acceptableReplacement(original, replacement) || !keepsListMarkers(original, replacement)) continue;
+    out.push({
+      id: out.length,
+      type: issueTypeFromErrorType(c.error_type ?? ""),
+      start: c.start_index ?? 0,
+      end: c.end_index ?? 0,
+      original,
+      replacement,
+      explanation: c.explanation ?? "",
+      confidence: c.confidence ?? 0,
+    });
+  }
+  return out;
+}
+
+function keyOf(i: ReviewIssue): string {
+  return `${i.original}→${i.replacement}`;
+}
+
+function maxCharsOf(e: CheckError): number | null {
+  const m = e.details?.maxChars;
+  return typeof m === "number" && Number.isSafeInteger(m) && m >= 0 ? m : null;
+}
+
+export interface Snapshot {
+  state: SessionState;
+  outcomes: SuggestionReport[];
+  undo: string[];
+  redo: string[];
+}
+
+interface Parked {
+  key: string;
+  snap: Snapshot;
+  dismissed: Set<string>;
+  at: number;
+}
+
+export interface SessionOptions {
+  /** Milliseconds clock for kept results; injectable for tests. */
+  now?: () => number;
+}
+
+function cloneState(s: SessionState): SessionState {
+  return { ...s, issues: s.issues.map((i) => ({ ...i })) };
+}
+
+export class CheckSession {
+  private st: SessionState = emptyState();
+  /** Caret position in `state.text` (UTF-16), when known. */
+  private caret: number | null = null;
+  /** Characters per check: the server's limit, or the plan's once a check was refused for it. */
+  private maxChars = WINDOW_CHARS;
+  private auto = false;
+  /** The running job; bumped to cancel it (Rust `job.abort()`). */
+  private job = 0;
+  private dismissed = new Set<string>();
+  private outcomes: SuggestionReport[] = [];
+  private undoStack: string[] = [];
+  private redoStack: string[] = [];
+  private parked: Parked[] = [];
+  private readonly now: () => number;
+
+  constructor(options: SessionOptions = {}) {
+    this.now = options.now ?? Date.now;
+  }
+
+  get state(): SessionState {
+    return cloneState(this.st);
+  }
+
+  /** Characters per check now (shrinks after `TEXT_TOO_LONG_FOR_PLAN`). */
+  get windowChars(): number {
+    return this.maxChars;
+  }
+
+  setAutoCheck(on: boolean): void {
+    this.auto = on;
+  }
+
+  private cancel(): void {
+    this.job++;
+  }
+
+  private spawn(): number {
+    this.job++;
+    return this.job;
+  }
+
+  private scheduleAuto(text: string): AutoTicket | null {
+    if (this.auto && longEnough(text)) return { job: this.spawn(), text };
+    return null;
+  }
+
+  private resetInner(): void {
+    this.cancel();
+    this.st = emptyState();
+    this.caret = null;
+    this.dismissed = new Set();
+    this.outcomes = [];
+    this.undoStack = [];
+    this.redoStack = [];
+  }
+
+  /**
+   * The user typed or switched field. Ignored when the text did not change. Returns a ticket when
+   * an auto-check should run after DEBOUNCE_MS (any earlier ticket is void from now on).
+   */
+  setText(text: string, caret: number | null = null): AutoTicket | null {
+    this.caret = caret;
+    if (this.st.text === text) return null;
+    // The editor rewrote what Yigly typed (curly apostrophe, a trailing newline): keep the
+    // results and follow the editor's version of the text.
+    if (sameText(text, this.st.text)) {
+      const s = this.st;
+      s.text = text;
+      if (s.checkedText !== null) s.checkedText = text;
+      s.issues = anchor(s.issues, text);
+      return null;
+    }
+    this.cancel();
+    // The user changed the text themselves: earlier versions no longer line up with it.
+    this.undoStack = [];
+    this.redoStack = [];
+    // Fixes for words the user did not touch stay; a fix whose words were edited or are gone is
+    // dropped. The new words wait for a check.
+    const old = this.st;
+    const kept = old.issues.length === 0 ? [] : anchor(old.issues, text);
+    this.st =
+      kept.length === 0
+        ? emptyState(text)
+        : {
+            ...emptyState(text),
+            status: "ready",
+            issues: kept,
+            honorific: old.honorific,
+            requestId: old.requestId,
+            model: old.model,
+            provider: old.provider,
+          };
+    return this.scheduleAuto(text);
+  }
+
+  /** Runs a check now (the pill was clicked). null when already up to date or checking. */
+  check(trigger: string = TRIGGER_BUTTON): CheckRequest | null {
+    const s = this.st;
+    if (rustTrim(s.text) === "" || s.status === "checking") return null;
+    if (s.status === "ready" && s.checkedText === s.text) return null;
+    this.cancel();
+    return this.begin(this.spawn(), s.text, trigger);
+  }
+
+  /** The auto-check timer fired. null when the ticket was replaced or the text changed. */
+  runScheduled(ticket: AutoTicket): CheckRequest | null {
+    if (ticket.job !== this.job) return null;
+    return this.begin(ticket.job, ticket.text, TRIGGER_AUTO);
+  }
+
+  private begin(job: number, text: string, trigger: string): CheckRequest | null {
+    if (this.st.text !== text) return null;
+    const s = this.st;
+    s.status = "checking";
+    s.error = null;
+    s.errorCode = null;
+    s.planLimit = false;
+    const w = checkWindow(text, this.caret, this.maxChars);
+    return { job, text, offset: w.start, part: w.part, trigger, retry: false };
+  }
+
+  /**
+   * The server answered `req`. An answer for text the user has typed over since (or for a
+   * cancelled job) is thrown away. Returns a second request when the plan takes fewer characters
+   * than were sent: send it and pass its answer here too.
+   */
+  finishCheck(req: CheckRequest, outcome: CheckOutcome): CheckRequest | null {
+    if (req.job !== this.job || this.st.text !== req.text) return null; // typed again while waiting
+    if (!outcome.ok && !req.retry && outcome.error.code === "TEXT_TOO_LONG_FOR_PLAN") {
+      // The plan takes fewer characters than the server: remember that and check a smaller
+      // window around the caret instead of giving up.
+      const max = maxCharsOf(outcome.error);
+      if (max !== null && max > 0 && max < req.part.length) {
+        this.maxChars = max;
+        const w = checkWindow(req.text, this.caret, max);
+        return { ...req, offset: w.start, part: w.part, retry: true };
+      }
+    }
+    const s = this.st;
+    if (outcome.ok) {
+      const r = outcome.response;
+      const onText = toFieldOffsets(toIssues(r), req.part, r.original ?? "", req.offset);
+      s.status = "ready";
+      s.issues = anchor(onText, req.text).filter((i) => !this.dismissed.has(keyOf(i)));
+      s.honorific = r.honorificRegister ?? null;
+      s.checkedText = req.text;
+      s.requestId = outcome.requestId;
+      s.model = r.meta?.model || null;
+      s.provider = r.meta?.provider || null;
+    } else {
+      s.status = "error";
+      s.issues = [];
+      s.planLimit = isPlanLimit(outcome.error.code);
+      s.error = outcome.error.message;
+      s.errorCode = outcome.error.code;
+    }
+    return null;
+  }
+
+  /** Forgets the text and results of this field. */
+  reset(): void {
+    this.resetInner();
+  }
+
+  /**
+   * The user moved to another field: keeps this field's open fixes (in memory only) so coming
+   * back shows them again without a new check, then starts empty. A field with no open fixes left
+   * keeps nothing.
+   */
+  park(key: string): void {
+    this.cancel();
+    if (this.st.issues.length > 0) {
+      const state = cloneState(this.st);
+      // A check that was running is dropped; the fixes found before it stay.
+      state.status = "ready";
+      const entry: Parked = {
+        key,
+        snap: { state, outcomes: [...this.outcomes], undo: [...this.undoStack], redo: [...this.redoStack] },
+        dismissed: new Set(this.dismissed),
+        at: this.now(),
+      };
+      this.parked = [entry, ...this.parked.filter((p) => p.key !== key)].slice(0, PARKED_FIELDS);
+    }
+    this.resetInner();
+  }
+
+  /**
+   * The user came to a field: brings back its kept fixes (found by field, or by the same text in a
+   * field the editor recreated), re-placed on the text as it is now. null when none; otherwise the
+   * auto-check ticket for any change made while away (may itself be null).
+   */
+  resume(key: string, text: string, caret: number | null = null): { ticket: AutoTicket | null } | null {
+    const now = this.now();
+    this.parked = this.parked.filter((p) => now - p.at < PARKED_FOR_MS);
+    let at = this.parked.findIndex((p) => p.key === key);
+    if (at < 0) at = this.parked.findIndex((p) => sameText(text, p.snap.state.text));
+    if (at < 0) return null;
+    const [entry] = this.parked.splice(at, 1);
+    if (!entry) return null;
+    this.cancel();
+    this.st = entry.snap.state;
+    this.outcomes = entry.snap.outcomes;
+    this.undoStack = entry.snap.undo;
+    this.redoStack = entry.snap.redo;
+    this.dismissed = entry.dismissed;
+    // Follows any change made while away (and starts the auto-check for it).
+    return { ticket: this.setText(text, caret) };
+  }
+
+  /** Signed out: forgets every field's fixes. */
+  forgetAll(): void {
+    this.parked = [];
+    this.resetInner();
+  }
+
+  private remember(before: string): void {
+    this.undoStack.push(before);
+    while (this.undoStack.length > MAX_HISTORY) this.undoStack.shift();
+    this.redoStack = [];
+  }
+
+  /** Logs what the user did with `issue`; the same fix decided again replaces the earlier entry. */
+  private record(issue: ReviewIssue, status: SuggestionReport["status"]): void {
+    this.outcomes = this.outcomes.filter((o) => !(o.original === issue.original && o.replacement === issue.replacement));
+    this.outcomes.push({ original: issue.original, replacement: issue.replacement, type: issue.type, status });
+  }
+
+  /** Applies one fix. null if that spot no longer matches (the stale fix is dropped). */
+  accept(id: number): Applied | null {
+    const s = this.st;
+    const issue = s.issues.find((i) => i.id === id);
+    if (!issue) return null;
+    const at = locateIn(issue, s.text);
+    if (!at) {
+      s.issues = s.issues.filter((i) => i.id !== id);
+      return null;
+    }
+    const [start, end] = at;
+    const newText = replaceRange(s.text, start, end, issue.replacement);
+    this.record(issue, "accepted");
+    const shift = issue.replacement.length - (end - start);
+    const remaining: ReviewIssue[] = [];
+    for (const i of s.issues) {
+      if (i.id === id) continue;
+      if (i.start >= end) {
+        const ns = i.start + shift;
+        const ne = i.end + shift;
+        if (ns < 0 || ne < 0) continue; // Rust `checked_add_signed` fails below zero
+        remaining.push({ ...i, start: ns, end: ne });
+      } else {
+        remaining.push({ ...i });
+      }
+    }
+    this.remember(s.text);
+    this.st = {
+      ...s,
+      text: newText,
+      issues: remaining,
+      checkedText: newText,
+      undoText: s.text,
+      redoText: null,
+      status: "ready",
+    };
+    return { before: s.text, after: newText, edits: [{ start, end, original: issue.original, replacement: issue.replacement }] };
+  }
+
+  /**
+   * Puts a whole new version of the text in (a Rewrite or Translate result): one smallest edit,
+   * one Undo step. The old fixes no longer apply and are cleared.
+   */
+  replaceText(newText: string): Applied | null {
+    const before = this.st.text;
+    if (before === newText) return null;
+    this.cancel();
+    this.remember(before);
+    this.st = { ...emptyState(newText), undoText: before };
+    return diff(before, newText);
+  }
+
+  /** The open fixes, last in the text first: accepting them in this order leaves the offsets of the ones still to come untouched. */
+  issueIdsBackToFront(): number[] {
+    return this.st.issues
+      .map((i) => [i.start, i.id] as const)
+      .sort((a, b) => b[0] - a[0] || b[1] - a[1])
+      .map(([, id]) => id);
+  }
+
+  /** How many steps Undo holds now (pass to `squashUndo` after a run of accepts). */
+  undoDepth(): number {
+    return this.undoStack.length;
+  }
+
+  /** Turns the steps added since `depth` into one, so Undo after "Accept all" puts back the text from before it in one go. */
+  squashUndo(depth: number): void {
+    if (this.undoStack.length <= depth + 1) return;
+    this.undoStack.length = depth + 1;
+    this.st.undoText = this.undoStack[this.undoStack.length - 1] ?? null;
+  }
+
+  /** Applies every fix at once (back to front, so each edit's offsets hold when it is made). */
+  acceptAll(): Applied | null {
+    const s = this.st;
+    if (s.issues.length === 0) return null;
+    const ordered = [...s.issues].sort((a, b) => b.start - a.start);
+    let text = s.text;
+    const edits: Edit[] = [];
+    const unapplied: ReviewIssue[] = [];
+    for (const issue of ordered) {
+      const at = locateIn(issue, s.text);
+      const last = edits[edits.length - 1];
+      if (at && (!last || at[1] <= last.start)) {
+        const [start, end] = at;
+        text = replaceRange(text, start, end, issue.replacement);
+        edits.push({ start, end, original: issue.original, replacement: issue.replacement });
+        this.record(issue, "accepted");
+      } else {
+        unapplied.push(issue);
+      }
+    }
+    if (edits.length === 0) return null;
+    unapplied.sort((a, b) => a.id - b.id);
+    this.remember(s.text);
+    this.st = { ...s, text, issues: unapplied, checkedText: text, undoText: s.text, redoText: null, status: "ready" };
+    return { before: s.text, after: text, edits };
+  }
+
+  dismiss(id: number): void {
+    const issue = this.st.issues.find((i) => i.id === id);
+    if (issue) {
+      this.dismissed.add(keyOf(issue));
+      this.record(issue, "dismissed");
+    }
+    this.st.issues = this.st.issues.filter((i) => i.id !== id);
+  }
+
+  /** Puts back the text from before the last change, one step at a time. */
+  undo(): { applied: Applied; ticket: AutoTicket | null } | null {
+    const previous = this.undoStack.pop();
+    if (previous === undefined) return null;
+    const current = this.st.text;
+    this.cancel();
+    this.redoStack.push(current);
+    const undoText = this.undoStack[this.undoStack.length - 1] ?? null;
+    this.st = { ...emptyState(previous), undoText, redoText: current };
+    const ticket = this.scheduleAuto(previous);
+    return { applied: diff(current, previous), ticket };
+  }
+
+  /** Brings back the text the last `undo` took away. */
+  redo(): { applied: Applied; ticket: AutoTicket | null } | null {
+    const next = this.redoStack.pop();
+    if (next === undefined) return null;
+    const current = this.st.text;
+    this.cancel();
+    this.undoStack.push(current);
+    const redoText = this.redoStack[this.redoStack.length - 1] ?? null;
+    this.st = { ...emptyState(next), undoText: current, redoText };
+    const ticket = this.scheduleAuto(next);
+    return { applied: diff(current, next), ticket };
+  }
+
+  /** Everything but a running check, to put back if writing a change into the field failed. */
+  snapshot(): Snapshot {
+    return { state: cloneState(this.st), outcomes: [...this.outcomes], undo: [...this.undoStack], redo: [...this.redoStack] };
+  }
+
+  restore(snap: Snapshot): void {
+    this.cancel();
+    this.st = cloneState(snap.state);
+    this.outcomes = [...snap.outcomes];
+    this.undoStack = [...snap.undo];
+    this.redoStack = [...snap.redo];
+  }
+
+  /** Every suggestion of the current check and what the user did with it. */
+  suggestionReport(): SuggestionReport[] {
+    const pending: SuggestionReport[] = this.st.issues.map((i) => ({
+      original: i.original,
+      replacement: i.replacement,
+      type: i.type,
+      status: "pending",
+    }));
+    return [...pending, ...this.outcomes];
+  }
+}

@@ -1,0 +1,434 @@
+// Ports of the #[test]s in Desktop/src-tauri/src/session.rs (session rules) and the same_text tests
+// in Desktop/src-tauri/src/text_access/mod.rs. Desktop's tests wait on a paused tokio clock; here
+// the caller drives the session: a ticket stands for the 3 s timer, `run` for the request.
+import { describe, expect, it } from "vitest";
+import type { Correction } from "../../../src/core/api-types";
+import { replaceRange } from "../../../src/core/issue";
+import {
+  CheckSession,
+  diff,
+  longEnough,
+  marks,
+  MAX_MARKS,
+  PARKED_FOR_MS,
+  sameText,
+  TRIGGER_BUTTON,
+  type AutoTicket,
+  type CheckOutcome,
+  type CheckRequest,
+} from "../../../src/core/session";
+
+type Answer = (part: string) => CheckOutcome;
+
+interface FakeApi {
+  calls: number;
+  answer: Answer;
+}
+
+function correction(t: string, original: string, replacement: string): Partial<Correction> {
+  const start = t.indexOf(original);
+  return {
+    error_type: "grammar",
+    original,
+    replacement,
+    start_index: start,
+    end_index: start + original.length,
+    explanation: "fix",
+    confidence: 0.9,
+  };
+}
+
+function answering(f: (t: string) => Partial<Correction>[]): FakeApi {
+  return { calls: 0, answer: (t) => ({ ok: true, response: { original: t, corrections: f(t) }, requestId: "req-1" }) };
+}
+
+function fake(): FakeApi {
+  return answering((t) => {
+    const c: Partial<Correction>[] = [];
+    if (t.includes("has")) c.push(correction(t, "has", "have"));
+    if (t.includes(" a apple")) c.push(correction(t, "a apple", "an apple"));
+    return c;
+  });
+}
+
+function session(now?: () => number): CheckSession {
+  const s = new CheckSession(now ? { now } : {});
+  s.setAutoCheck(true);
+  return s;
+}
+
+/** Sends `req` (and the plan-limit retry, if any) to the fake server. */
+function run(s: CheckSession, api: FakeApi, req: CheckRequest | null): void {
+  let r = req;
+  while (r) {
+    api.calls++;
+    r = s.finishCheck(r, api.answer(r.part));
+  }
+}
+
+/** The auto-check timer fires. */
+function settle(s: CheckSession, api: FakeApi, ticket: AutoTicket | null | undefined): void {
+  if (ticket) run(s, api, s.runScheduled(ticket));
+}
+
+function idOf(s: CheckSession, original: string): number {
+  const found = s.state.issues.find((i) => i.original === original);
+  if (!found) throw new Error(`no fix for ${original}`);
+  return found.id;
+}
+
+function originals(s: CheckSession): string[] {
+  return s.state.issues.map((i) => i.original);
+}
+
+describe("session (port of session.rs)", () => {
+  it("checks after typing stops, once", () => {
+    const api = fake();
+    const s = session();
+    const first = s.setText("I has an");
+    const second = s.setText("I has a apple");
+    expect(first && s.runScheduled(first)).toBeNull(); // the earlier timer was replaced
+    expect(api.calls).toBe(0);
+    settle(s, api, second);
+    expect(api.calls).toBe(1);
+    const st = s.state;
+    expect(st.status).toBe("ready");
+    expect(st.issues).toHaveLength(2);
+    expect(st.requestId).toBe("req-1");
+  });
+
+  it("control and bidi characters in a fix drop the fix", () => {
+    const api = answering((t) => [
+      correction(t, "has", "have\u0008\u0008\u0008"),
+      correction(t, "a apple", "an ‮elppa"),
+      correction(t, "I", "We"),
+    ]);
+    const s = session();
+    settle(s, api, s.setText("I has a apple"));
+    expect(s.state.issues.map((i) => i.replacement)).toEqual(["We"]);
+  });
+
+  it("a fix that removes a list bullet is not offered", () => {
+    const api = answering((t) => [correction(t, "•This", "This"), correction(t, "teh", "the")]);
+    const s = session();
+    settle(s, api, s.setText("Notes:\n•This is teh list"));
+    expect(originals(s)).toEqual(["teh"]);
+  });
+
+  it("huge server offsets do not panic", () => {
+    const api = answering((t) => [{ ...correction(t, "has", "have"), start_index: Number.MAX_SAFE_INTEGER, end_index: Number.MAX_SAFE_INTEGER }]);
+    const s = session();
+    settle(s, api, s.setText("I has a apple"));
+    expect(s.state.status).toBe("ready");
+  });
+
+  it("typing elsewhere keeps the other fixes", () => {
+    const api = fake();
+    const s = session();
+    s.setAutoCheck(false);
+    s.setText("I has a apple");
+    run(s, api, s.check(TRIGGER_BUTTON));
+    expect(s.setText("Today I has a apple")).toBeNull();
+    let st = s.state;
+    expect(st.status).toBe("ready");
+    expect(st.issues).toHaveLength(2);
+    const has = st.issues.find((i) => i.original === "has");
+    expect([has?.start, has?.end]).toEqual([8, 11]);
+    // The user fixed one word themselves: only that fix goes.
+    s.setText("Today I have a apple");
+    st = s.state;
+    expect(st.issues.map((i) => i.original)).toEqual(["a apple"]);
+    expect(api.calls).toBe(1);
+  });
+
+  it("coming back to a field brings its fixes back without a check", () => {
+    const api = fake();
+    const s = session();
+    settle(s, api, s.setText("I has a apple"));
+    s.dismiss(idOf(s, "has"));
+    s.park("field-a");
+    expect(s.state.issues).toHaveLength(0);
+    expect(s.resume("field-b", "Other text here")).toBeNull();
+    s.setText("Other text here");
+    s.park("field-b");
+    const back = s.resume("field-a", "I has a apple");
+    expect(back).not.toBeNull();
+    expect(originals(s)).toEqual(["a apple"]); // the dismissed fix stays away
+    settle(s, api, back?.ticket);
+    expect(api.calls).toBe(1); // not checked again
+  });
+
+  it("a recreated field is found by its text and edits made away are followed", () => {
+    const api = fake();
+    const s = session();
+    s.setAutoCheck(false);
+    s.setText("I has a apple");
+    run(s, api, s.check(TRIGGER_BUTTON));
+    s.park("old-key");
+    expect(s.resume("new-key", "I has a apple")).not.toBeNull();
+    expect(s.state.issues).toHaveLength(2);
+    s.park("new-key");
+    expect(s.resume("new-key", "I have a apple")).not.toBeNull();
+    expect(s.state.issues).toHaveLength(1);
+  });
+
+  it("a field with nothing left to fix and old fields are not kept", () => {
+    let now = 1_000_000;
+    const api = fake();
+    const s = session(() => now);
+    settle(s, api, s.setText("I has a apple"));
+    for (const id of s.issueIdsBackToFront()) s.accept(id);
+    s.park("done");
+    expect(s.resume("done", "I have an apple")).toBeNull();
+    settle(s, api, s.setText("I has a apple"));
+    s.park("old");
+    now += PARKED_FOR_MS + 1_000;
+    expect(s.resume("old", "I has a apple")).toBeNull(); // expired
+    settle(s, api, s.setText("I has a apple"));
+    s.park("x");
+    s.forgetAll();
+    expect(s.resume("x", "I has a apple")).toBeNull(); // signed out
+  });
+
+  it("unchanged text is not checked again", () => {
+    const api = fake();
+    const s = session();
+    settle(s, api, s.setText("I has a apple"));
+    settle(s, api, s.setText("I has a apple"));
+    run(s, api, s.check(TRIGGER_BUTTON));
+    expect(api.calls).toBe(1);
+  });
+
+  it("the editor's rewording of a fix keeps the results", () => {
+    const api = fake();
+    const s = session();
+    settle(s, api, s.setText("I has a apple"));
+    s.accept(idOf(s, "has"));
+    // The editor turns the typed text into its own quotes / line endings; the fix just made stays.
+    settle(s, api, s.setText("I have a apple\r\n"));
+    const st = s.state;
+    expect(api.calls).toBe(1); // not checked again
+    expect(st.text).toBe("I have a apple\r\n");
+    expect(st.issues).toHaveLength(1);
+    expect(st.issues[0]?.original).toBe("a apple");
+    expect(st.undoText).toBe("I has a apple");
+  });
+
+  it("issues in a long document land on the full text", () => {
+    const api = fake();
+    const s = session();
+    const filler = "fine text. ".repeat(500); // 5 500 chars
+    const text = `${filler}\nI has a apple`;
+    settle(s, api, s.setText(text, text.length));
+    const st = s.state;
+    expect(st.status).toBe("ready");
+    const has = st.issues.find((i) => i.original === "has");
+    expect(has && text.slice(has.start, has.end)).toBe("has");
+  });
+
+  it("short text is not auto-checked", () => {
+    const api = fake();
+    const s = session();
+    const ticket = s.setText("hi");
+    expect(ticket).toBeNull();
+    settle(s, api, ticket);
+    expect(api.calls).toBe(0);
+    expect(s.state.status).toBe("idle");
+  });
+
+  it("an answer for old text is ignored", () => {
+    const api = fake();
+    const s = session();
+    const ticket = s.setText("I has a apple");
+    const req = ticket ? s.runScheduled(ticket) : null; // request in flight
+    s.setText("I has a apple pie");
+    expect(req).not.toBeNull();
+    if (req) expect(s.finishCheck(req, api.answer(req.part))).toBeNull();
+    const st = s.state;
+    expect(st.text).toBe("I has a apple pie");
+    expect(st.issues).toHaveLength(0);
+  });
+
+  it("accept returns the edit and shifts the rest", () => {
+    const s = session();
+    settle(s, fake(), s.setText("I has a apple"));
+    const applied = s.accept(idOf(s, "has"));
+    expect(applied?.after).toBe("I have a apple");
+    expect(applied?.edits).toEqual([{ start: 2, end: 5, original: "has", replacement: "have" }]);
+    const st = s.state;
+    expect(st.undoText).toBe("I has a apple");
+    const rest = st.issues[0];
+    expect([rest?.start, rest?.end]).toEqual([7, 14]);
+    expect(st.text.slice(7, 14)).toBe("a apple");
+  });
+
+  it("a new version replaces the text in one undo step", () => {
+    const s = session();
+    settle(s, fake(), s.setText("I has a apple"));
+    const applied = s.replaceText("I have one apple.");
+    expect(applied?.edits).toHaveLength(1);
+    const e = applied?.edits[0];
+    if (applied && e) expect(replaceRange(applied.before, e.start, e.end, e.replacement)).toBe("I have one apple.");
+    expect(s.state.issues).toHaveLength(0);
+    expect(s.state.text).toBe("I have one apple.");
+    expect(s.undo()?.applied.after).toBe("I has a apple");
+    expect(s.replaceText("I has a apple")).toBeNull();
+  });
+
+  it("accepting one by one back to front is one undo step", () => {
+    const s = session();
+    settle(s, fake(), s.setText("I has a apple"));
+    const depth = s.undoDepth();
+    const ids = s.issueIdsBackToFront();
+    expect(ids).toHaveLength(2);
+    const starts = ids.map((id) => s.state.issues.find((i) => i.id === id)?.start ?? -1);
+    expect(starts[0]).toBeGreaterThan(starts[1] ?? Infinity);
+    for (const id of ids) expect(s.accept(id)).not.toBeNull();
+    expect(s.state.text).toBe("I have an apple");
+    s.squashUndo(depth);
+    expect(s.state.undoText).toBe("I has a apple");
+    expect(s.undo()?.applied.after).toBe("I has a apple");
+    expect(s.undo()).toBeNull();
+  });
+
+  it("accept all goes back to front", () => {
+    const s = session();
+    settle(s, fake(), s.setText("I has a apple"));
+    const applied = s.acceptAll();
+    expect(applied?.after).toBe("I have an apple");
+    const [first, second] = applied?.edits ?? [];
+    expect(first && second && first.start > second.start).toBe(true);
+    let t = applied?.before ?? "";
+    for (const e of applied?.edits ?? []) t = replaceRange(t, e.start, e.end, e.replacement);
+    expect(t).toBe(applied?.after);
+    expect(s.state.issues).toHaveLength(0);
+  });
+
+  it("dismissed fix stays away and is reported", () => {
+    const api = fake();
+    const s = session();
+    settle(s, api, s.setText("I has a apple"));
+    s.dismiss(idOf(s, "has"));
+    settle(s, api, s.setText("I has a apple!"));
+    expect(s.state.issues.every((i) => i.original !== "has")).toBe(true);
+    const report = s.suggestionReport();
+    expect(report.some((r) => r.original === "has" && r.status === "dismissed")).toBe(true);
+    expect(report.some((r) => r.status === "pending")).toBe(true);
+  });
+
+  it("undo and redo step through Yigly's changes", () => {
+    const s = session();
+    settle(s, fake(), s.setText("I has a apple"));
+    expect(s.acceptAll()).not.toBeNull();
+    expect(s.undo()?.applied.after).toBe("I has a apple");
+    expect(s.state.redoText).toBe("I have an apple");
+    expect(s.redo()?.applied.after).toBe("I have an apple");
+    expect(s.undo()).not.toBeNull();
+    expect(s.undo()).toBeNull();
+  });
+
+  it("plan limit error is flagged", () => {
+    const api: FakeApi = {
+      calls: 0,
+      answer: () => ({ ok: false, error: { message: "Out of words", code: "WORD_LIMIT_REACHED", status: 429, details: null } }),
+    };
+    const s = session();
+    settle(s, api, s.setText("I has a apple"));
+    const st = s.state;
+    expect(st.status).toBe("error");
+    expect(st.planLimit).toBe(true);
+    expect(st.error).toBe("Out of words");
+  });
+
+  it("a plan's smaller limit is learned and the window shrinks", () => {
+    const inner = fake();
+    const api: FakeApi = {
+      calls: 0,
+      answer: (t) =>
+        t.length > 500
+          ? {
+              ok: false,
+              error: {
+                message: "Your plan checks up to 500 characters at a time.",
+                code: "TEXT_TOO_LONG_FOR_PLAN",
+                status: 413,
+                details: { maxChars: 500, length: 2000, plan: "free" },
+              },
+            }
+          : inner.answer(t),
+    };
+    const s = session();
+    const text = `${"fine text. ".repeat(100)}\nI has a apple`; // 1 100 chars, two paragraphs
+    settle(s, api, s.setText(text, text.length));
+    const st = s.state;
+    expect(st.status).toBe("ready");
+    expect(api.calls).toBe(2); // refused once, then the smaller window
+    expect(st.issues.some((i) => i.original === "has")).toBe(true);
+    // The next check goes straight to the smaller window.
+    settle(s, api, s.setText(`${text}!`, text.length + 1));
+    expect(api.calls).toBe(3);
+  });
+
+  it("restore puts the fixes back after a failed write", () => {
+    const s = session();
+    settle(s, fake(), s.setText("I has a apple"));
+    const before = s.state;
+    const snap = s.snapshot();
+    expect(s.accept(before.issues[0]?.id ?? -1)).not.toBeNull();
+    s.restore(snap);
+    expect(s.state).toEqual(before);
+  });
+
+  it("diff finds the smallest edit", () => {
+    const a = diff("I have an apple", "I has a apple");
+    expect(a.edits).toHaveLength(1);
+    const e = a.edits[0];
+    if (e) {
+      expect(replaceRange(a.before, e.start, e.end, e.replacement)).toBe(a.after);
+      expect(e.end - e.start).toBeLessThan(10);
+    }
+    expect(diff("same", "same").edits).toHaveLength(0);
+  });
+});
+
+describe("sameText (port of text_access/mod.rs)", () => {
+  it("line endings do not make text different", () => {
+    expect(sameText("a\r\nb", "a\nb")).toBe(true);
+    expect(sameText("a\rb\r", "a\nb")).toBe(true);
+    expect(sameText("a b", "a\nb")).toBe(false);
+  });
+
+  it("autocorrected quotes do not make text different", () => {
+    expect(sameText("She doesn’t “know”", 'She doesn\'t "know"')).toBe(true);
+    expect(sameText("She doesnt", "She doesn't")).toBe(false);
+  });
+});
+
+describe("session limits", () => {
+  it("needs 6 non-blank characters", () => {
+    expect(longEnough("  abcde  ")).toBe(false);
+    expect(longEnough(" abc def")).toBe(true);
+    expect(longEnough("བཀྲ་ཤིས")).toBe(true);
+  });
+
+  it("draws at most 40 underlines", () => {
+    const text = "teh ".repeat(60);
+    const api = answering((t) => Array.from({ length: 60 }, (_, n) => ({ ...correction(t, "teh", "the"), start_index: n * 4, end_index: n * 4 + 3 })));
+    const s = session();
+    settle(s, api, s.setText(text));
+    expect(s.state.issues).toHaveLength(60);
+    expect(marks(s.state)).toHaveLength(MAX_MARKS);
+  });
+
+  it("a cancelled request is ignored even when the text is back", () => {
+    const api = fake();
+    const s = session();
+    s.setAutoCheck(false);
+    s.setText("I has a apple");
+    const req = s.check(TRIGGER_BUTTON);
+    s.setText("I has a apple pie");
+    s.setText("I has a apple");
+    expect(req && s.finishCheck(req, api.answer(req.part))).toBeNull();
+    expect(s.state.status).toBe("idle");
+  });
+});
