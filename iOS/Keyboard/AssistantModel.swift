@@ -229,8 +229,10 @@ final class AssistantModel: ObservableObject {
                                           "text_chars": .int(source.text.count)], screen: Self.screen)
         start { [api] in
             let result = try await api.checkGrammar(source.text)
-            // Model text is untrusted: cleaned before it is shown or typed (`ModelText`).
-            let corrections = result.corrections.map(\.cleaned)
+            // Placed on the text we sent by the shared rules (unsafe and no-op fixes dropped,
+            // server trim and NFC undone, overlaps dropped), then cleaned like all model text.
+            let corrections = CorrectionLocator.place(result.corrections, serverText: result.original,
+                                                      in: source.text).map(\.cleaned)
             self.calls[.check] = result.call
             self.checkOutput = (ModelText.clean(result.corrected, replacing: source.text), result.language)
             self.checkCorrections = corrections
