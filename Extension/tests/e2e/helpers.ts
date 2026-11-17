@@ -1,0 +1,53 @@
+import type { Page, Worker } from "@playwright/test";
+import { PAGES } from "./fixtures";
+
+export interface Logged {
+  path: string;
+  method?: string;
+  body: Record<string, unknown> | null;
+  authorization?: string | null;
+}
+export const log = async () => (await (await fetch(`${PAGES}/__log`)).json()) as Logged[];
+export const calls = async (path: string) => (await log()).filter((c) => c.path === path);
+
+type Chrome = typeof chrome;
+const chromeOf = () => (globalThis as unknown as { chrome: Chrome }).chrome;
+
+/** Seeds a signed-in account the way the worker stores it (src/bg/tokens.ts, src/bg/vault.ts). */
+export async function signIn(worker: Worker) {
+  await worker.evaluate(async () => {
+    const c = (globalThis as unknown as { chrome: typeof chrome }).chrome;
+    await c.storage.session.set({ "auth.accessToken": "access-1" });
+    await new Promise<void>((resolve, reject) => {
+      const req = indexedDB.open("yigly", 1);
+      req.onupgradeneeded = () => req.result.createObjectStore("vault");
+      req.onerror = () => reject(req.error);
+      req.onsuccess = () => {
+        const tx = req.result.transaction("vault", "readwrite");
+        tx.objectStore("vault").put("refresh-1", "auth.refreshToken");
+        tx.objectStore("vault").put({ uid: "u1", email: "tester@example.com", name: "Tester" }, "auth.user");
+        tx.oncomplete = () => {
+          req.result.close();
+          resolve();
+        };
+      };
+    });
+  });
+}
+
+/** Writes the settings object (src/settings.ts) as the popup and options page do. */
+export async function setSettings(worker: Worker, settings: Record<string, unknown>) {
+  await worker.evaluate(async (s) => {
+    await (globalThis as unknown as { chrome: typeof chrome }).chrome.storage.local.set({ settings: s });
+  }, settings);
+}
+
+export async function getSettings(worker: Worker): Promise<Record<string, unknown> | undefined> {
+  return worker.evaluate(async () => (await (globalThis as unknown as { chrome: typeof chrome }).chrome.storage.local.get("settings")).settings as Record<string, unknown> | undefined);
+}
+
+export const overlay = (page: Page) => page.locator("yigly-overlay");
+export const pill = (page: Page) => overlay(page).locator(".pill");
+export const marks = (page: Page) => overlay(page).locator(".mark");
+export const panel = (page: Page) => overlay(page).locator(".panel");
+export { chromeOf };

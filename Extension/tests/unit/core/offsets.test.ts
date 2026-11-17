@@ -1,0 +1,52 @@
+// Ports of the #[test]s in Desktop/src-tauri/src/offsets.rs, plus the trim undo (plan §5.3).
+import { describe, expect, it } from "vitest";
+import type { ReviewIssue } from "../../../src/core/issue";
+import { remap, toFieldOffsets, trimmedLead } from "../../../src/core/offsets";
+
+function issue(id: number, start: number, end: number, original: string, replacement: string): ReviewIssue {
+  return { id, type: "grammar", start, end, original, replacement, explanation: "", confidence: 0.9 };
+}
+
+describe("offsets (port of offsets.rs)", () => {
+  it("same text is unchanged", () => {
+    const i = [issue(0, 0, 3, "teh", "the")];
+    expect(remap(i, "teh", "teh")).toEqual(i);
+  });
+
+  it("maps past a decomposed Tibetan letter", () => {
+    // U+0F73 in the field becomes U+0F71 U+0F72 on the server: one unit longer.
+    const text = "ཀཱི་ཤིས";
+    const server = text.normalize("NFC");
+    expect(text.length).not.toBe(server.length);
+    const at = server.length - "ཤིས".length;
+    const fixed = remap([issue(0, at, at + 3, "ཤིས", "ཤེས")], text, server);
+    const clientAt = text.length - 3;
+    expect([fixed[0]?.start, fixed[0]?.end]).toEqual([clientAt, clientAt + 3]);
+    expect(fixed[0]?.original).toBe("ཤིས");
+  });
+
+  it("unrelated server text is left alone", () => {
+    const i = [issue(0, 0, 3, "teh", "the")];
+    expect(remap(i, "teh cat", "something else")).toEqual(i);
+  });
+});
+
+describe("toFieldOffsets", () => {
+  it("undoes the server's trim and adds the window start", () => {
+    expect(trimmedLead("  \n a")).toBe(4);
+    const out = toFieldOffsets([issue(0, 2, 5, "has", "have")], "\n  I has a apple ", "I has a apple", 10);
+    expect([out[0]?.start, out[0]?.end]).toEqual([15, 18]);
+  });
+
+  it("undoes trim and NFC together", () => {
+    const part = "   ཀཱི་ཤིས";
+    const server = part.trim().normalize("NFC");
+    const out = toFieldOffsets([issue(0, 4, 7, "ཤིས", "ཤེས")], part, server, 0);
+    expect(part.slice(out[0]?.start, out[0]?.end)).toBe("ཤིས");
+  });
+
+  it("drops offsets that would not fit", () => {
+    expect(toFieldOffsets([issue(0, Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER, "a", "b")], "a", "a", 5)).toEqual([]);
+    expect(toFieldOffsets([issue(0, -9, -8, "a", "b")], "a", "a", 0)).toEqual([]);
+  });
+});

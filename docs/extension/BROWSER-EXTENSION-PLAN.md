@@ -1,7 +1,8 @@
 # Yigly browser extension — base plan
 
 Status: **approved by Tashi on 2026-11-17**, with decisions 1–7 in [§17](#17-decisions-only-tashi-can-make)
-taken as recommended. No extension code exists yet; Phase 0 (spike) is next.
+taken as recommended. Phases 0–5 built on 2026-11-17 (see [§18](#18-phase-0-spike-results) for what the
+spike changed).
 Written 2026-11-17 from five parallel research passes (feature inventory, backend contract,
 design language, extension platform research, comparable products).
 
@@ -28,6 +29,7 @@ is marked **[unverified]** and is listed again in [§15](#15-things-not-verified
 15. [Things not verified](#15-things-not-verified)
 16. [Risks](#16-risks)
 17. [Decisions only Tashi can make](#17-decisions-only-tashi-can-make)
+18. [Phase 0 spike results](#18-phase-0-spike-results)
 
 ---
 
@@ -849,3 +851,22 @@ To confirm before the phase that depends on each:
 
 Decisions 1–7 are answered, so Phase 0 can start. Decisions 8–12 keep their recommendations until
 Tashi says otherwise; each is needed only by the phase named in its row.
+
+---
+
+## 18. Phase 0 spike results
+
+Run on 2026-11-17 with Playwright's bundled Chromium (headless), the built extension, local fixture
+pages and a mock backend. **Real sites (Gmail, Slack and the rest of the tested list) were not
+tried**: they need accounts. They stay on the manual release checklist (§12.1).
+
+| Question | Answer | What changed in the plan |
+|---|---|---|
+| Card as an extension frame or in shadow DOM? | **Closed shadow DOM** for v1. The card, pill and underlines share one closed shadow root created by the content script. Page CSS cannot reach it, and page scripts cannot open a closed root made from the content script's isolated world. It needs no extra messaging and is fully testable. | §5.2: the extension-frame card is no longer the default. `web_accessible_resources` is dropped from the manifest, so pages cannot detect the extension by probing its files (§11 "Fingerprinting" is closed). Revisit only if a tested site's CSS or CSP breaks the card. |
+| Tibetan font in the card | System stack as on Desktop: Microsoft Himalaya, Noto Serif Tibetan, Jomolhari. Not bundled yet. | §8: the bundled font moves to Phase 6, after checking on Windows and macOS without a Tibetan font installed. |
+| Tibetan underline accuracy | Underlines stay inside the field and under the right line for wrapping 24 px Tibetan in both a `<textarea>` (mirror element) and a contenteditable (`Range.getClientRects`), including non-NFC text (U+0F73). | None. A by-eye check with real fonts is on the release checklist. |
+| Applying a fix in rich editors | `execCommand("insertText")` fires no `beforeinput`, so an editor with its own model can undo it. The order that works everywhere tested is: (1) `beforeinput` `insertReplacementText`, the event the browser's own spellchecker sends; (2) `execCommand("insertText")`; (3) a synthetic paste. Each step is checked one frame later. Verified with real **Lexical 0.53**, **ProseMirror 1.42** and **Quill 2.0**, a model-backed editor, a React-style controlled textarea and a bare contenteditable. | §5.4: replacement order updated; `replace()` is now asynchronous. Slate and Draft.js fixtures (they need React) are a follow-up. |
+| `spellcheck="false"` as a skip rule | **Not used.** Without real sites it cannot be shown that no main editor sets it, and skipping wrongly would break the product on that site. | §7.3: removed from the never-check list. |
+| 38 px minimum height | Applies to `<textarea>` only. Rich composers (Slack, WhatsApp, ProseMirror) start one line high and grow, so the rule would skip them. | §7.3 and §5.4: "fields under about 38 px" now means textareas only. |
+| Finding the shadow root in tests | e2e builds (`YIGLY_E2E=1`, never a store build) use an open shadow root so Playwright can read the overlay; every other build uses a closed one. | §12.1. |
+

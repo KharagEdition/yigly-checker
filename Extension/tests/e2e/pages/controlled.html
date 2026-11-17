@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Fixture: controlled textarea</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;margin:40px} textarea{width:520px;height:140px;font:16px/1.5 system-ui,sans-serif;padding:8px}</style>
+</head>
+<body>
+<h1>Controlled textarea (React-like)</h1>
+<textarea id="t" aria-label="message"></textarea>
+<p>Model: <output id="model"></output></p>
+<script>
+  // Like a React controlled field: the page keeps its own copy, updated only from input events,
+  // and writes it back on every render. A change made without an input event is undone.
+  const t = document.getElementById("t");
+  const out = document.getElementById("model");
+  let model = "";
+  t.addEventListener("input", () => { model = t.value; out.textContent = model; });
+  setInterval(() => { if (t.value !== model) t.value = model; }, 50);
+</script>
+</body>
+</html>

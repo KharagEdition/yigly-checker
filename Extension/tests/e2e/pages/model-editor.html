@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Fixture: model editor</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;margin:40px} #ed{width:520px;min-height:140px;border:1px solid #999;padding:8px}</style>
+</head>
+<body>
+<h1>Model-backed editor (Lexical / Slate / ProseMirror style)</h1>
+<div id="ed" contenteditable="true" aria-label="message"></div>
+<p>Model: <output id="model"></output></p>
+<script>
+  // Like Lexical or Slate: every change goes through beforeinput into the editor's own model, which
+  // then re-renders the DOM. A DOM change the editor did not make is thrown away on the next render.
+  const ed = document.getElementById("ed");
+  const out = document.getElementById("model");
+  let model = "";
+  function renderModel() {
+    out.textContent = model;
+    const paras = model.split("\n");
+    ed.replaceChildren(...paras.map((line) => { const p = document.createElement("p"); p.textContent = line; return p; }));
+  }
+  function offsets() {
+    const sel = getSelection();
+    if (!sel.rangeCount) return [model.length, model.length];
+    const r = sel.getRangeAt(0);
+    const at = (node, off) => {
+      let pos = 0;
+      for (const [i, p] of [...ed.children].entries()) {
+        if (p.contains(node)) {
+          const pre = document.createRange();
+          pre.setStart(p, 0);
+          pre.setEnd(node, off);
+          return pos + pre.toString().length;
+        }
+        pos += p.textContent.length + 1;
+      }
+      return model.length;
+    };
+    return [at(r.startContainer, r.startOffset), at(r.endContainer, r.endOffset)];
+  }
+  function caretTo(pos) {
+    let left = pos;
+    for (const p of ed.children) {
+      const len = p.textContent.length;
+      if (left <= len) {
+        const node = p.firstChild || p;
+        const s = getSelection();
+        s.removeAllRanges();
+        const r = document.createRange();
+        r.setStart(node, node.nodeType === 3 ? left : 0);
+        s.addRange(r);
+        return;
+      }
+      left -= len + 1;
+    }
+  }
+  ed.addEventListener("beforeinput", (e) => {
+    e.preventDefault();
+    const [s, en] = offsets();
+    let text = e.data ?? (e.dataTransfer && e.dataTransfer.getData("text/plain")) ?? "";
+    if (e.inputType === "insertParagraph" || e.inputType === "insertLineBreak") text = "\n";
+    if (e.inputType === "deleteContentBackward") {
+      const from = s === en ? Math.max(0, s - 1) : s;
+      model = model.slice(0, from) + model.slice(en);
+      renderModel(); caretTo(from);
+    } else {
+      model = model.slice(0, s) + text + model.slice(en);
+      renderModel(); caretTo(s + text.length);
+    }
+    ed.dispatchEvent(new InputEvent("input", { bubbles: true }));
+  });
+  // Direct DOM edits (not through beforeinput) are reverted.
+  new MutationObserver(() => {
+    const dom = [...ed.children].map((p) => p.textContent).join("\n");
+    if (dom !== model) renderModel();
+  }).observe(ed, { childList: true, characterData: true, subtree: true });
+  renderModel();
+</script>
+</body>
+</html>

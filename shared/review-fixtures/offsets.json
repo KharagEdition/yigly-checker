@@ -1,0 +1,495 @@
+[
+  {
+    "name": "same text is unchanged",
+    "input": {
+      "text": "I has a apple",
+      "serverText": "I has a apple",
+      "corrections": [
+        {
+          "error_type": "grammar",
+          "original": "has",
+          "replacement": "have",
+          "start_index": 2,
+          "end_index": 5
+        }
+      ]
+    },
+    "expected": {
+      "issues": [
+        {
+          "id": 0,
+          "type": "grammar",
+          "start": 2,
+          "end": 5,
+          "original": "has",
+          "replacement": "have"
+        }
+      ]
+    }
+  },
+  {
+    "name": "maps past a decomposed Tibetan letter (U+0F73)",
+    "input": {
+      "text": "\u0f40\u0f73\u0f0b\u0f64\u0f72\u0f66",
+      "serverText": "\u0f40\u0f71\u0f72\u0f0b\u0f64\u0f72\u0f66",
+      "corrections": [
+        {
+          "error_type": "spelling",
+          "original": "\u0f64\u0f72\u0f66",
+          "replacement": "\u0f64\u0f7a\u0f66",
+          "start_index": 4,
+          "end_index": 7
+        }
+      ]
+    },
+    "expected": {
+      "issues": [
+        {
+          "id": 0,
+          "type": "spelling",
+          "start": 3,
+          "end": 6,
+          "original": "\u0f64\u0f72\u0f66",
+          "replacement": "\u0f64\u0f7a\u0f66"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a fix inside a decomposed letter replaces the whole letter",
+    "input": {
+      "text": "\u0f40\u0f73\u0f0b",
+      "serverText": "\u0f40\u0f71\u0f72\u0f0b",
+      "corrections": [
+        {
+          "error_type": "spelling",
+          "original": "\u0f72",
+          "replacement": "\u0f74",
+          "start_index": 2,
+          "end_index": 3
+        }
+      ]
+    },
+    "expected": {
+      "issues": [
+        {
+          "id": 0,
+          "type": "spelling",
+          "start": 0,
+          "end": 2,
+          "original": "\u0f40\u0f73",
+          "replacement": "\u0f40\u0f71\u0f74"
+        }
+      ]
+    }
+  },
+  {
+    "name": "non-NFC Latin (e + combining acute) before the fix",
+    "input": {
+      "text": "cafe\u0301 teh",
+      "serverText": "caf\u00e9 teh",
+      "corrections": [
+        {
+          "error_type": "spelling",
+          "original": "teh",
+          "replacement": "the",
+          "start_index": 5,
+          "end_index": 8
+        }
+      ]
+    },
+    "expected": {
+      "issues": [
+        {
+          "id": 0,
+          "type": "spelling",
+          "start": 6,
+          "end": 9,
+          "original": "teh",
+          "replacement": "the"
+        }
+      ]
+    }
+  },
+  {
+    "name": "leading whitespace trimmed by the server",
+    "input": {
+      "text": "   I has a apple",
+      "serverText": "I has a apple",
+      "corrections": [
+        {
+          "error_type": "grammar",
+          "original": "has",
+          "replacement": "have",
+          "start_index": 2,
+          "end_index": 5
+        }
+      ]
+    },
+    "expected": {
+      "issues": [
+        {
+          "id": 0,
+          "type": "grammar",
+          "start": 5,
+          "end": 8,
+          "original": "has",
+          "replacement": "have"
+        }
+      ]
+    }
+  },
+  {
+    "name": "leading whitespace and NFC together",
+    "input": {
+      "text": "  \u0f40\u0f73\u0f0b\u0f64\u0f72\u0f66",
+      "serverText": "\u0f40\u0f71\u0f72\u0f0b\u0f64\u0f72\u0f66",
+      "corrections": [
+        {
+          "error_type": "spelling",
+          "original": "\u0f64\u0f72\u0f66",
+          "replacement": "\u0f64\u0f7a\u0f66",
+          "start_index": 4,
+          "end_index": 7
+        }
+      ]
+    },
+    "expected": {
+      "issues": [
+        {
+          "id": 0,
+          "type": "spelling",
+          "start": 5,
+          "end": 8,
+          "original": "\u0f64\u0f72\u0f66",
+          "replacement": "\u0f64\u0f7a\u0f66"
+        }
+      ]
+    }
+  },
+  {
+    "name": "trailing whitespace trimmed by the server",
+    "input": {
+      "text": "I has a apple \n",
+      "serverText": "I has a apple",
+      "corrections": [
+        {
+          "error_type": "grammar",
+          "original": "has",
+          "replacement": "have",
+          "start_index": 2,
+          "end_index": 5
+        }
+      ]
+    },
+    "expected": {
+      "issues": [
+        {
+          "id": 0,
+          "type": "grammar",
+          "start": 2,
+          "end": 5,
+          "original": "has",
+          "replacement": "have"
+        }
+      ]
+    }
+  },
+  {
+    "name": "window start is added",
+    "input": {
+      "text": "First paragraph.\nI has a apple",
+      "windowStart": 17,
+      "serverText": "I has a apple",
+      "corrections": [
+        {
+          "error_type": "grammar",
+          "original": "has",
+          "replacement": "have",
+          "start_index": 2,
+          "end_index": 5
+        }
+      ]
+    },
+    "expected": {
+      "issues": [
+        {
+          "id": 0,
+          "type": "grammar",
+          "start": 19,
+          "end": 22,
+          "original": "has",
+          "replacement": "have"
+        }
+      ]
+    }
+  },
+  {
+    "name": "unrelated server text: fix found by drift",
+    "input": {
+      "text": "teh cat",
+      "serverText": "something else",
+      "corrections": [
+        {
+          "error_type": "spelling",
+          "original": "teh",
+          "replacement": "the",
+          "start_index": 0,
+          "end_index": 3
+        }
+      ]
+    },
+    "expected": {
+      "issues": [
+        {
+          "id": 0,
+          "type": "spelling",
+          "start": 0,
+          "end": 3,
+          "original": "teh",
+          "replacement": "the"
+        }
+      ]
+    }
+  },
+  {
+    "name": "offsets far past the text are dropped",
+    "input": {
+      "text": "I has a apple",
+      "serverText": "I has a apple",
+      "corrections": [
+        {
+          "error_type": "grammar",
+          "original": "has",
+          "replacement": "have",
+          "start_index": 999999999999,
+          "end_index": 999999999999
+        }
+      ]
+    },
+    "expected": {
+      "issues": []
+    }
+  },
+  {
+    "name": "a fix whose text is not there is dropped",
+    "input": {
+      "text": "I has a apple",
+      "serverText": "I has a apple",
+      "corrections": [
+        {
+          "error_type": "grammar",
+          "original": "zzz",
+          "replacement": "y",
+          "start_index": 0,
+          "end_index": 3
+        }
+      ]
+    },
+    "expected": {
+      "issues": []
+    }
+  },
+  {
+    "name": "overlapping fixes: the later one is dropped",
+    "input": {
+      "text": "I has a apple",
+      "serverText": "I has a apple",
+      "corrections": [
+        {
+          "error_type": "grammar",
+          "original": "has",
+          "replacement": "have",
+          "start_index": 2,
+          "end_index": 5
+        },
+        {
+          "error_type": "grammar",
+          "original": "as ",
+          "replacement": "x",
+          "start_index": 3,
+          "end_index": 6
+        },
+        {
+          "error_type": "grammar",
+          "original": "a apple",
+          "replacement": "an apple",
+          "start_index": 6,
+          "end_index": 13
+        }
+      ]
+    },
+    "expected": {
+      "issues": [
+        {
+          "id": 0,
+          "type": "grammar",
+          "start": 2,
+          "end": 5,
+          "original": "has",
+          "replacement": "have"
+        },
+        {
+          "id": 2,
+          "type": "grammar",
+          "start": 6,
+          "end": 13,
+          "original": "a apple",
+          "replacement": "an apple"
+        }
+      ]
+    }
+  },
+  {
+    "name": "unsafe fixes are filtered first and ids follow the kept ones",
+    "input": {
+      "text": "I has a apple",
+      "serverText": "I has a apple",
+      "corrections": [
+        {
+          "error_type": "grammar",
+          "original": "has",
+          "replacement": "have\b\b",
+          "start_index": 2,
+          "end_index": 5
+        },
+        {
+          "error_type": "grammar",
+          "original": "a apple",
+          "replacement": "an \u202eelppa",
+          "start_index": 6,
+          "end_index": 13
+        },
+        {
+          "error_type": "grammar",
+          "original": "I",
+          "replacement": "We",
+          "start_index": 0,
+          "end_index": 1
+        }
+      ]
+    },
+    "expected": {
+      "issues": [
+        {
+          "id": 0,
+          "type": "grammar",
+          "start": 0,
+          "end": 1,
+          "original": "I",
+          "replacement": "We"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a fix that removes a list bullet is dropped",
+    "input": {
+      "text": "Notes:\n\u2022This is teh list",
+      "serverText": "Notes:\n\u2022This is teh list",
+      "corrections": [
+        {
+          "error_type": "grammar",
+          "original": "\u2022This",
+          "replacement": "This",
+          "start_index": 7,
+          "end_index": 12
+        },
+        {
+          "error_type": "spelling",
+          "original": "teh",
+          "replacement": "the",
+          "start_index": 16,
+          "end_index": 19
+        }
+      ]
+    },
+    "expected": {
+      "issues": [
+        {
+          "id": 0,
+          "type": "spelling",
+          "start": 16,
+          "end": 19,
+          "original": "teh",
+          "replacement": "the"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a fix that changes nothing is dropped",
+    "input": {
+      "text": "I has a apple",
+      "serverText": "I has a apple",
+      "corrections": [
+        {
+          "error_type": "grammar",
+          "original": "has",
+          "replacement": "has",
+          "start_index": 2,
+          "end_index": 5
+        }
+      ]
+    },
+    "expected": {
+      "issues": []
+    }
+  },
+  {
+    "name": "unknown error_type is shown as grammar",
+    "input": {
+      "text": "I has a apple",
+      "serverText": "I has a apple",
+      "corrections": [
+        {
+          "error_type": "style",
+          "original": "has",
+          "replacement": "have",
+          "start_index": 2,
+          "end_index": 5
+        }
+      ]
+    },
+    "expected": {
+      "issues": [
+        {
+          "id": 0,
+          "type": "grammar",
+          "start": 2,
+          "end": 5,
+          "original": "has",
+          "replacement": "have"
+        }
+      ]
+    }
+  },
+  {
+    "name": "offsets are UTF-16 units (emoji before the fix)",
+    "input": {
+      "text": "\ud83d\ude00 teh",
+      "serverText": "\ud83d\ude00 teh",
+      "corrections": [
+        {
+          "error_type": "spelling",
+          "original": "teh",
+          "replacement": "the",
+          "start_index": 3,
+          "end_index": 6
+        }
+      ]
+    },
+    "expected": {
+      "issues": [
+        {
+          "id": 0,
+          "type": "spelling",
+          "start": 3,
+          "end": 6,
+          "original": "teh",
+          "replacement": "the"
+        }
+      ]
+    }
+  }
+]

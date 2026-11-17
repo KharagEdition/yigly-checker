@@ -1,0 +1,75 @@
+// Styles of the in-page overlay (pill, underlines, card). They live inside a closed shadow root, so
+// the page's CSS cannot reach them. Sizes are px, not rem, so the page's root font size cannot
+// change them. Tokens and rules copied from Desktop/src/styles.css; colours per docs/design/COLORS.md
+// (plan §17 decision 7: red for mistakes, blue for style, no purple).
+
+export const OVERLAY_CSS = `
+:host { all: initial; }
+.root {
+  --bg: #ffffff; --fg: #111418; --muted: #5f6670; --line: #e3e6ea; --soft: #f6f7f9;
+  --accent: #111418; --accent-fg: #ffffff; --del: #d93025; --ins: #1e8e3e;
+  --found: #d93025; --good: #1e8e3e; --style: #1155cc;
+  position: fixed; inset: 0; pointer-events: none; z-index: 2147483646;
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Yigly Noto Serif Tibetan", "Microsoft Himalaya", "Noto Serif Tibetan", sans-serif;
+  font-size: 14px; line-height: 1.4; color: var(--fg);
+}
+/* Follows the page's background, not the system setting (plan §9; overlay/theme.ts). */
+.root.dark {
+  --bg: #17191d; --fg: #eceef1; --muted: #9aa1ab; --line: #2c3036; --soft: #1f2227;
+  --accent: #eceef1; --accent-fg: #111418; --del: #f28b82; --ins: #81c995;
+  --found: #f28b82; --good: #81c995; --style: #8ab4f8;
+}
+* { box-sizing: border-box; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:disabled { opacity: 0.5; cursor: default; }
+.bo { font-family: "Yigly Noto Serif Tibetan", "Microsoft Himalaya", "Noto Serif Tibetan", "Jomolhari", serif; font-size: 1.35em; line-height: 1.6; }
+.muted { color: var(--muted); }
+
+.mark { position: fixed; height: 2px; border-radius: 1px; opacity: 0.9; background: var(--found); pointer-events: none; }
+.mark-style { background: var(--style); }
+
+.pill {
+  position: fixed; width: 30px; height: 30px; display: grid; place-items: center; padding: 0;
+  border: 2px solid var(--accent); border-radius: 50%; background: var(--bg);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.25); pointer-events: auto; user-select: none;
+}
+.pill:hover, .pill.open { box-shadow: 0 0 0 3px var(--soft), 0 1px 4px rgba(0,0,0,0.25); }
+.pill-y { font-weight: 800; font-size: 15px; line-height: 1; color: var(--fg); }
+.pill-found { border-color: var(--found); }
+.pill-badge {
+  position: absolute; top: -6px; right: -8px; min-width: 16px; height: 16px; padding: 0 4px;
+  border-radius: 999px; background: var(--found); color: #fff; font-size: 10px; font-weight: 700;
+  line-height: 16px; text-align: center;
+}
+.pill-all_good .pill-badge { background: var(--good); }
+.pill-error .pill-badge, .pill-signed_out .pill-badge { background: #888; }
+.pill-checking { border-color: var(--line); border-top-color: var(--fg); animation: spin 0.8s linear infinite; }
+.pill-checking .pill-y { animation: spin 0.8s linear infinite reverse; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.panel {
+  position: fixed; width: 380px; max-height: 420px; display: flex; flex-direction: column;
+  background: var(--bg); border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.18); overflow: hidden; pointer-events: auto;
+}
+.panel-head { display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 14px; border-bottom: 1px solid var(--line); font-weight: 600; }
+.panel-head .icon { margin-left: auto; font-size: 20px; line-height: 1; background: none; border: none; padding: 2px 6px; border-radius: 6px; }
+.panel-body { overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+.panel-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 12px; border-top: 1px solid var(--line); }
+.empty { padding: 12px 4px; text-align: center; margin: 0; }
+.note { margin: 0; padding: 6px 8px; background: var(--soft); border-radius: 8px; font-size: 12px; }
+.card { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.card-head { margin-bottom: 4px; }
+.chip { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.diff { margin: 0 0 6px; font-size: 15px; }
+.diff del { color: var(--del); text-decoration: line-through; }
+.diff del.bo { text-decoration: none; }
+.diff ins { color: var(--ins); text-decoration: none; font-weight: 600; }
+.why { margin: 0 0 8px; color: var(--muted); font-size: 12.5px; }
+.why.bo { font-size: 1.1em; }
+.row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.btn { border: 1px solid var(--line); background: var(--bg); border-radius: 8px; padding: 6px 12px; }
+.btn.pri { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.link { background: none; border: none; padding: 0; text-decoration: underline; text-underline-offset: 2px; color: var(--muted); font-size: 12px; }
+a.link { cursor: pointer; }
+`;

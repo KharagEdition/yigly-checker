@@ -1,0 +1,381 @@
+[
+  {
+    "name": "typing before the fixes moves them",
+    "input": {
+      "text": "Today I has a apple",
+      "issues": [
+        {
+          "id": 0,
+          "start": 2,
+          "end": 5,
+          "original": "has",
+          "replacement": "have"
+        },
+        {
+          "id": 1,
+          "start": 6,
+          "end": 13,
+          "original": "a apple",
+          "replacement": "an apple"
+        }
+      ]
+    },
+    "expected": {
+      "issues": [
+        {
+          "id": 0,
+          "type": "grammar",
+          "start": 8,
+          "end": 11,
+          "original": "has",
+          "replacement": "have"
+        },
+        {
+          "id": 1,
+          "type": "grammar",
+          "start": 12,
+          "end": 19,
+          "original": "a apple",
+          "replacement": "an apple"
+        }
+      ]
+    }
+  },
+  {
+    "name": "the word the user fixed loses its fix",
+    "input": {
+      "text": "Today I have a apple",
+      "issues": [
+        {
+          "id": 0,
+          "start": 8,
+          "end": 11,
+          "original": "has",
+          "replacement": "have"
+        },
+        {
+          "id": 1,
+          "start": 12,
+          "end": 19,
+          "original": "a apple",
+          "replacement": "an apple"
+        }
+      ]
+    },
+    "expected": {
+      "issues": [
+        {
+          "id": 1,
+          "type": "grammar",
+          "start": 13,
+          "end": 20,
+          "original": "a apple",
+          "replacement": "an apple"
+        }
+      ]
+    }
+  },
+  {
+    "name": "found at the reported offset",
+    "input": {
+      "text": "Say teh word",
+      "issues": [
+        {
+          "id": 0,
+          "start": 4,
+          "end": 7,
+          "original": "teh",
+          "replacement": "the"
+        }
+      ]
+    },
+    "expected": {
+      "issues": [
+        {
+          "id": 0,
+          "type": "grammar",
+          "start": 4,
+          "end": 7,
+          "original": "teh",
+          "replacement": "the"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a drifted fix is found nearby",
+    "input": {
+      "text": "Hello, teh end",
+      "issues": [
+        {
+          "id": 0,
+          "start": 2,
+          "end": 5,
+          "original": "teh",
+          "replacement": "the"
+        }
+      ]
+    },
+    "expected": {
+      "issues": [
+        {
+          "id": 0,
+          "type": "grammar",
+          "start": 7,
+          "end": 10,
+          "original": "teh",
+          "replacement": "the"
+        }
+      ]
+    }
+  },
+  {
+    "name": "the nearest of two matches wins",
+    "input": {
+      "text": "teh cat and teh dog",
+      "issues": [
+        {
+          "id": 0,
+          "start": 10,
+          "end": 13,
+          "original": "teh",
+          "replacement": "the"
+        }
+      ]
+    },
+    "expected": {
+      "issues": [
+        {
+          "id": 0,
+          "type": "grammar",
+          "start": 12,
+          "end": 15,
+          "original": "teh",
+          "replacement": "the"
+        }
+      ]
+    }
+  },
+  {
+    "name": "more than 40 units away is lost",
+    "input": {
+      "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx teh",
+      "issues": [
+        {
+          "id": 0,
+          "start": 0,
+          "end": 3,
+          "original": "teh",
+          "replacement": "the"
+        }
+      ]
+    },
+    "expected": {
+      "issues": []
+    }
+  },
+  {
+    "name": "gone text is not found",
+    "input": {
+      "text": "the end",
+      "issues": [
+        {
+          "id": 0,
+          "start": 0,
+          "end": 3,
+          "original": "teh",
+          "replacement": "the"
+        }
+      ]
+    },
+    "expected": {
+      "issues": []
+    }
+  },
+  {
+    "name": "overlapping and missing fixes are dropped",
+    "input": {
+      "text": "I has a apple",
+      "issues": [
+        {
+          "id": 0,
+          "start": 2,
+          "end": 5,
+          "original": "has",
+          "replacement": "have"
+        },
+        {
+          "id": 1,
+          "start": 3,
+          "end": 6,
+          "original": "as ",
+          "replacement": "x"
+        },
+        {
+          "id": 2,
+          "start": 6,
+          "end": 7,
+          "original": "a",
+          "replacement": "an"
+        },
+        {
+          "id": 3,
+          "start": 0,
+          "end": 3,
+          "original": "zzz",
+          "replacement": "y"
+        }
+      ]
+    },
+    "expected": {
+      "issues": [
+        {
+          "id": 0,
+          "type": "grammar",
+          "start": 2,
+          "end": 5,
+          "original": "has",
+          "replacement": "have"
+        },
+        {
+          "id": 2,
+          "type": "grammar",
+          "start": 6,
+          "end": 7,
+          "original": "a",
+          "replacement": "an"
+        }
+      ]
+    }
+  },
+  {
+    "name": "two insertions at the same place: one kept",
+    "input": {
+      "text": "ab",
+      "issues": [
+        {
+          "id": 0,
+          "start": 1,
+          "end": 1,
+          "original": "",
+          "replacement": "x"
+        },
+        {
+          "id": 1,
+          "start": 1,
+          "end": 1,
+          "original": "",
+          "replacement": "y"
+        }
+      ]
+    },
+    "expected": {
+      "issues": [
+        {
+          "id": 0,
+          "type": "grammar",
+          "start": 1,
+          "end": 1,
+          "original": "",
+          "replacement": "x"
+        }
+      ]
+    }
+  },
+  {
+    "name": "Tibetan syllables typed before a fix",
+    "input": {
+      "text": "\u0f56\u0f40\u0fb2\u0f0b\u0f64\u0f72\u0f66\u0f0b\u0f56\u0f51\u0f7a\u0f0b\u0f63\u0f7a\u0f42\u0f66\u0f0d",
+      "issues": [
+        {
+          "id": 0,
+          "start": 0,
+          "end": 3,
+          "original": "\u0f56\u0f51\u0f7a",
+          "replacement": "\u0f56\u0f51\u0f7a\u0f0b"
+        }
+      ]
+    },
+    "expected": {
+      "issues": [
+        {
+          "id": 0,
+          "type": "grammar",
+          "start": 8,
+          "end": 11,
+          "original": "\u0f56\u0f51\u0f7a",
+          "replacement": "\u0f56\u0f51\u0f7a\u0f0b"
+        }
+      ]
+    }
+  },
+  {
+    "name": "emoji typed before a fix (UTF-16 units)",
+    "input": {
+      "text": "\ud83d\ude00 teh",
+      "issues": [
+        {
+          "id": 0,
+          "start": 0,
+          "end": 3,
+          "original": "teh",
+          "replacement": "the"
+        }
+      ]
+    },
+    "expected": {
+      "issues": [
+        {
+          "id": 0,
+          "type": "grammar",
+          "start": 3,
+          "end": 6,
+          "original": "teh",
+          "replacement": "the"
+        }
+      ]
+    }
+  },
+  {
+    "name": "ids come back in id order",
+    "input": {
+      "text": "teh cat sat on teh mat",
+      "issues": [
+        {
+          "id": 5,
+          "start": 15,
+          "end": 18,
+          "original": "teh",
+          "replacement": "the"
+        },
+        {
+          "id": 2,
+          "start": 0,
+          "end": 3,
+          "original": "teh",
+          "replacement": "the"
+        }
+      ]
+    },
+    "expected": {
+      "issues": [
+        {
+          "id": 2,
+          "type": "grammar",
+          "start": 0,
+          "end": 3,
+          "original": "teh",
+          "replacement": "the"
+        },
+        {
+          "id": 5,
+          "type": "grammar",
+          "start": 15,
+          "end": 18,
+          "original": "teh",
+          "replacement": "the"
+        }
+      ]
+    }
+  }
+]

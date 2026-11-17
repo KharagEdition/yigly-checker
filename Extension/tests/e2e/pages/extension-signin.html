@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Fake website: extension sign-in</title></head>
+<body>
+<!-- Stands in for Web/landing/src/app/extension-signin (same message protocol, no Firebase). -->
+<p id="status">Looking for the Yigly extension…</p>
+<button id="go" type="button" disabled>Sign in to the Yigly extension</button>
+<script>
+  const DEV_ID = "focjkdfkblkchdadpkcbcldapobfnpho";
+  const state = new URLSearchParams(location.search).get("state") || "";
+  const send = (msg) => new Promise((resolve) => chrome.runtime.sendMessage(DEV_ID, msg, (r) => { void chrome.runtime.lastError; resolve(r || null); }));
+  const status = document.getElementById("status");
+  send({ type: "yigly-signin-hello", state }).then((r) => {
+    status.textContent = r && r.ok ? "ready" : "not waiting";
+    document.getElementById("go").disabled = !(r && r.ok);
+  });
+  document.getElementById("go").addEventListener("click", async () => {
+    const r = await send({ type: "yigly-signin", state, firebaseToken: "firebase-ok" });
+    status.textContent = r && r.ok ? "Signed in. You can close this tab." : "refused";
+  });
+  window.sendWrongState = () => send({ type: "yigly-signin", state: state + "x", firebaseToken: "firebase-ok" });
+</script>
+</body>
+</html>

@@ -1,0 +1,120 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { render } from "preact";
+import { act } from "preact/test-utils";
+import { Popup, wordsLine } from "../../../src/ui/Popup";
+import type { Ask } from "../../../src/ui/ask";
+import type { SiteInfo } from "../../../src/content/site";
+import { memoryStorage } from "../helpers/settings";
+
+let host: HTMLElement;
+afterEach(() => {
+  render(null, host);
+  host.remove();
+});
+
+let mem: ReturnType<typeof memoryStorage>;
+
+async function mount(ask: Ask, site: SiteInfo | null = null, initial: Record<string, unknown> = {}) {
+  host = document.createElement("div");
+  document.body.appendChild(host);
+  mem = memoryStorage(initial);
+  await act(async () => {
+    render(<Popup ask={ask} settings={mem.store} site={async () => site} openOptions={() => {}} />, host);
+  });
+  await act(async () => {});
+}
+
+const signedOut = (async (req: { action: string }) => (req.action === "getAccount" ? { ok: true, data: { signedIn: false } } : { ok: true, data: null })) as unknown as Ask;
+const toggle = (text: string) => [...host.querySelectorAll("label.toggle")].find((l) => l.textContent?.includes(text))?.querySelector("input") as HTMLInputElement | undefined;
+
+const button = (name: string) => [...host.querySelectorAll("button")].find((b) => b.textContent === name);
+
+describe("Popup", () => {
+  it("signed out: offers Sign in, which asks the worker", async () => {
+    const ask = vi.fn(async (req: { action: string }) => (req.action === "getAccount" ? { ok: true, data: { signedIn: false } } : { ok: true, data: null })) as unknown as Ask;
+    const close = vi.spyOn(window, "close").mockImplementation(() => {});
+    await mount(ask);
+    expect(host.textContent).toContain("Sign in with your Yigly account");
+    await act(async () => button("Sign in")!.click());
+    expect(ask).toHaveBeenCalledWith({ action: "signIn" });
+    close.mockRestore();
+  });
+
+  it("signed in: shows account, plan and words; sign out needs a second click", async () => {
+    const ask = vi.fn(async (req: { action: string }) =>
+      req.action === "getAccount"
+        ? { ok: true, data: { signedIn: true, user: { uid: "u", email: "a@b.c", name: "Ann" }, plan: "free", words: { period: "day", used: 1200, limit: 5000 } } }
+        : { ok: true, data: null },
+    ) as unknown as Ask;
+    await mount(ask);
+    expect(host.textContent).toContain("Ann");
+    expect(host.textContent).toContain("Plan: Free");
+    expect(host.textContent).toContain("Words used today: 1,200 of 5,000");
+    await act(async () => button("Sign out")!.click());
+    expect(ask).not.toHaveBeenCalledWith({ action: "signOut" });
+    expect(host.textContent).toContain("also signs you out of Yigly on your other devices");
+    await act(async () => button("Sign out everywhere")!.click());
+    expect(ask).toHaveBeenCalledWith({ action: "signOut" });
+  });
+
+  it("renders server text as text, not HTML", async () => {
+    const ask = (async () => ({ ok: true, data: { signedIn: true, user: { uid: "u", email: "x", name: "<img src=x onerror=alert(1)>" } } })) as unknown as Ask;
+    await mount(ask);
+    expect(host.querySelector("img")).toBeNull();
+  });
+});
+
+describe("Popup controls", () => {
+  it("turns this site off and back on", async () => {
+    await mount(signedOut, { host: "mail.example.com", blocked: null });
+    const sw = toggle("Check writing on mail.example.com")!;
+    expect(sw.checked).toBe(true);
+    await act(async () => sw.click());
+    await act(async () => {});
+    expect((mem.data.settings as { offSites: string[] }).offSites).toEqual(["mail.example.com"]);
+    expect(toggle("Check writing on mail.example.com")!.checked).toBe(false);
+    await act(async () => toggle("Check writing on mail.example.com")!.click());
+    await act(async () => {});
+    expect((mem.data.settings as { offSites: string[] }).offSites).toEqual([]);
+  });
+
+  it("shows a built-in site as always off, with no switch", async () => {
+    await mount(signedOut, { host: "paypal.com", blocked: "payment" });
+    expect(host.textContent).toContain("Yigly is always off on paypal.com: banking and payments");
+    expect(toggle("Check writing on")).toBeUndefined();
+  });
+
+  it("explains pages where Yigly cannot run", async () => {
+    await mount(signedOut, null);
+    expect(host.textContent).toContain("Yigly can't run on this page");
+  });
+
+  it("pause and check-while-I-type are saved; auto-check starts off", async () => {
+    await mount(signedOut, { host: "example.com", blocked: null });
+    expect(toggle("Check while I type")!.checked).toBe(false);
+    await act(async () => toggle("Pause Yigly everywhere")!.click());
+    await act(async () => {});
+    expect(mem.data.settings).toMatchObject({ paused: true });
+    expect(host.textContent).toContain("Paused everywhere");
+    expect(toggle("Check writing on example.com")!.disabled).toBe(true);
+    await act(async () => toggle("Check while I type")!.click());
+    await act(async () => {});
+    expect(mem.data.settings).toMatchObject({ paused: true, autoCheck: true });
+  });
+
+  it("follows changes made elsewhere (the options page)", async () => {
+    await mount(signedOut, { host: "example.com", blocked: null });
+    await act(async () => {
+      await mem.store.update((s) => ({ ...s, offSites: ["example.com"] }));
+    });
+    expect(toggle("Check writing on example.com")!.checked).toBe(false);
+  });
+});
+
+describe("wordsLine", () => {
+  it("handles monthly and unlimited plans", () => {
+    expect(wordsLine({ signedIn: true, words: { period: "month", used: 5, limit: 200000 } })).toBe("Words used this month: 5 of 200,000");
+    expect(wordsLine({ signedIn: true, words: { period: "day", used: 5, limit: null } })).toBe("Words used today: 5");
+    expect(wordsLine({ signedIn: true })).toBeNull();
+  });
+});
