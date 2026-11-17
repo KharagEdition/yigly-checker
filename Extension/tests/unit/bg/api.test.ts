@@ -1,6 +1,6 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { fakeBrowser } from "wxt/testing/fake-browser";
-import { ApiClient, ENDPOINTS, errorFromResponse, type FetchLike } from "../../../src/bg/api";
+import { ApiClient, ENDPOINTS, REQUEST_TIMEOUT_MS, errorFromResponse, type FetchLike } from "../../../src/bg/api";
 import { tokens } from "../../../src/bg/tokens";
 
 const BASE = "https://api.test.invalid";
@@ -135,6 +135,27 @@ describe("ApiClient", () => {
     expect(await tokens.refresh()).toBeNull();
   });
 
+  it("keeps the refresh token and account out of storage.local (content scripts can read it)", async () => {
+    await tokens.signIn("A", "R", { uid: "u", email: "e@x", name: "n" });
+    expect(await fakeBrowser.storage.local.get(null)).toEqual({});
+    expect(await tokens.refresh()).toBe("R");
+    expect(await tokens.user()).toEqual({ uid: "u", email: "e@x", name: "n" });
+  });
+
+  it("logout gets a fresh access token first so the server ends the session", async () => {
+    await tokens.signIn("A", "R", { uid: "u", email: "e", name: "n" });
+    await fakeBrowser.storage.session.clear(); // browser restarted: access token gone
+    const { fn, calls } = fakeFetch({
+      [ENDPOINTS.refresh]: [() => json(200, { data: { accessToken: "FRESH" } })],
+      [ENDPOINTS.logout]: [() => json(200, { success: true })],
+    });
+    const api = new ApiClient(BASE, tokens, fn);
+    await api.logout();
+    expect(calls.map((c) => c.path)).toEqual([ENDPOINTS.refresh, ENDPOINTS.logout]);
+    expect(auth(calls[1]!.init)).toBe("Bearer FRESH");
+    expect(await tokens.refresh()).toBeNull();
+  });
+
   it("logout calls the server and clears everything even if the server fails", async () => {
     await tokens.signIn("A", "R", { uid: "u", email: "e", name: "n" });
     const { fn, calls } = fakeFetch({ [ENDPOINTS.logout]: [() => Promise.reject(new TypeError("offline"))] });
@@ -171,14 +192,15 @@ describe("errorFromResponse", () => {
 
 describe("timeouts", () => {
   it("aborts a request that takes too long", async () => {
-    vi.useFakeTimers();
     await tokens.signIn("A", "R", { uid: "u", email: "e", name: "n" });
     const fn: FetchLike = (_input, init) =>
       new Promise((_resolve, reject) => init.signal?.addEventListener("abort", () => reject(new DOMException("aborted", "AbortError"))));
-    const api = new ApiClient(BASE, tokens, fn);
-    const pending = api.call(ENDPOINTS.check, "POST", {});
-    await vi.advanceTimersByTimeAsync(30_000);
-    expect(await pending).toEqual({ ok: false, error: { kind: "network" } });
-    vi.useRealTimers();
+    const api = new ApiClient(BASE, tokens, fn, 30);
+    expect(await api.call(ENDPOINTS.check, "POST", {})).toEqual({ ok: false, error: { kind: "network" } });
+  });
+
+  it("the default limit stays under the worker's 30 s fetch limit", () => {
+    expect(REQUEST_TIMEOUT_MS).toBeLessThan(30_000);
+    expect(REQUEST_TIMEOUT_MS).toBeGreaterThan(25_000);
   });
 });

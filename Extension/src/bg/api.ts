@@ -55,6 +55,7 @@ export class ApiClient {
     private readonly base: string,
     private readonly store: TokenStore,
     private readonly fetchImpl: FetchLike = (input, init) => fetch(input, init),
+    private readonly timeoutMs = REQUEST_TIMEOUT_MS,
   ) {}
 
   private async send(path: Endpoint, method: "GET" | "POST", body: unknown, token: string | null): Promise<Response> {
@@ -62,7 +63,7 @@ export class ApiClient {
     if (body !== undefined) headers["Content-Type"] = "application/json";
     if (token) headers.Authorization = `Bearer ${token}`;
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+    const timer = setTimeout(() => controller.abort(), this.timeoutMs);
     try {
       return await this.fetchImpl(`${this.base}${path}`, {
         method,
@@ -172,6 +173,9 @@ export class ApiClient {
    * popup says so before calling this.
    */
   async logout(): Promise<void> {
+    // The access token may have expired or been dropped at browser restart; get a fresh one so the
+    // server really ends the session (security review L1).
+    if (!(await this.store.access()) && (await this.store.refresh())) await this.refreshOnce();
     const token = await this.store.access();
     if (token) {
       try {

@@ -45,10 +45,15 @@ describe("signinState", () => {
 });
 
 describe("allowed extension IDs", () => {
-  it("is a fixed list of well-formed IDs and includes the dev build", () => {
-    const ids = allowedExtensionIds();
-    expect(ids).toContain(DEV_EXTENSION_ID);
-    for (const id of ids) expect(id).toMatch(/^[a-p]{32}$/);
+  it("is a fixed list of well-formed IDs", () => {
+    for (const id of allowedExtensionIds()) expect(id).toMatch(/^[a-p]{32}$/);
+  });
+
+  it("accepts the dev build only until store IDs exist", () => {
+    expect(allowedExtensionIds([])).toEqual([DEV_EXTENSION_ID]);
+    const store = ["abcdefghijklmnopabcdefghijklmnop"];
+    expect(allowedExtensionIds(store)).toEqual(store);
+    expect(allowedExtensionIds(store)).not.toContain(DEV_EXTENSION_ID);
   });
 });
 

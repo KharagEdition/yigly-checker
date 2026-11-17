@@ -13,16 +13,14 @@
 export const RELEASE_EXTENSION_IDS: readonly string[] = [];
 
 /**
- * The ID of development and tester builds, fixed by the public key in Extension/src/config-build.ts
- * (plan §6.2: "Chrome store ID, Edge store ID, one dev ID"). Anyone can load an unpacked extension
- * with that public key, but such an extension must be installed by the user in developer mode, and
- * an extension installed that way could read this site's pages anyway; so accepting it adds no new
- * way in. Review this when the store IDs above are filled in.
+ * The ID of development and tester builds, fixed by the public key in Extension/src/config-build.ts.
+ * Anyone can load an unpacked extension with that public key (developer mode), so it is accepted
+ * only until the store IDs above exist; after that the list holds store IDs alone.
  */
 export const DEV_EXTENSION_ID = "focjkdfkblkchdadpkcbcldapobfnpho";
 
-export function allowedExtensionIds(): readonly string[] {
-  return [...RELEASE_EXTENSION_IDS, DEV_EXTENSION_ID];
+export function allowedExtensionIds(release: readonly string[] = RELEASE_EXTENSION_IDS): readonly string[] {
+  return release.length > 0 ? release : [DEV_EXTENSION_ID];
 }
 
 /** The extension's one-time state, or null when it is missing or malformed. */
