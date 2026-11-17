@@ -66,33 +66,41 @@ class NodeTextHandler(
         cachedText = text
     }
 
-    /**
-     * Extract actual text from node, filtering out placeholder text.
-     * Uses technical indicators: if selection is -1,-1, field has no focus = placeholder.
-     */
-    private fun extractActualText(node: AccessibilityNodeInfo): String {
-        val text = node.text?.toString() ?: return ""
+    private fun extractActualText(node: AccessibilityNodeInfo): String = actualText(node)
 
-        // Check if text matches contentDescription (some apps use this for hints)
-        val contentDesc = node.contentDescription?.toString()
-        if (!contentDesc.isNullOrEmpty() && text == contentDesc) {
-            return ""
+    companion object {
+        /** The user's text in [node]: empty while the field shows its placeholder. */
+        fun actualText(node: AccessibilityNodeInfo): String {
+            val modern = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+            return actualText(
+                text = node.text?.toString(),
+                contentDescription = node.contentDescription?.toString(),
+                selectionStart = node.textSelectionStart,
+                selectionEnd = node.textSelectionEnd,
+                hint = if (modern) node.hintText?.toString() else null,
+                showingHint = modern && node.isShowingHintText
+            )
         }
 
-        // Key check: if selection is -1,-1, field has no focus (not being typed in)
-        if (node.textSelectionStart == -1 && node.textSelectionEnd == -1) {
-            return ""
+        /**
+         * Placeholder text is not the user's: empty when the framework says the hint is showing,
+         * the text is the hint or the content description (apps that put the hint there), or the
+         * field has no cursor (-1, -1: not being typed in).
+         */
+        fun actualText(
+            text: String?,
+            contentDescription: String?,
+            selectionStart: Int,
+            selectionEnd: Int,
+            hint: String?,
+            showingHint: Boolean
+        ): String {
+            if (text == null || showingHint) return ""
+            if (!contentDescription.isNullOrEmpty() && text == contentDescription) return ""
+            if (selectionStart == -1 && selectionEnd == -1) return ""
+            if (!hint.isNullOrEmpty() && text == hint) return ""
+            return text
         }
-
-        // Also check hintText (Android 8+) for exact match
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val hintText = node.hintText?.toString()
-            if (!hintText.isNullOrEmpty() && text == hintText) {
-                return ""
-            }
-        }
-
-        return text
     }
 
     /**

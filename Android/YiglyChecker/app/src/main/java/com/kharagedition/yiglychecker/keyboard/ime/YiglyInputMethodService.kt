@@ -33,6 +33,7 @@ import com.kharagedition.yiglychecker.data.local.AppPreferences
 import com.kharagedition.yiglychecker.data.local.ThemeMode
 import com.kharagedition.yiglychecker.keyboard.core.ClipboardHistory
 import com.kharagedition.yiglychecker.keyboard.core.FieldPrivacy
+import com.kharagedition.yiglychecker.keyboard.core.KeyboardField
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardSettings
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardTheme
 import com.kharagedition.yiglychecker.keyboard.core.TypingEngine
@@ -123,6 +124,7 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
         val privacy = if (attribute == null) FieldPrivacy.NORMAL else FieldPrivacy.of(attribute.inputType, attribute.imeOptions)
         engine.privacy = privacy
         assistant.privacy = privacy
+        KeyboardField.started(attribute?.packageName, privacy)
         if (!privacy.maySend && model.showingAssistant) {
             model.showingAssistant = false
             assistant.panelClosed()
@@ -145,6 +147,11 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
         model.applySettings()
         model.refresh()
         Analytics.track("keyboard_opened", emptyMap(), "keyboard")
+    }
+
+    override fun onFinishInput() {
+        super.onFinishInput()
+        KeyboardField.finished()
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
