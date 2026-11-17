@@ -37,7 +37,9 @@ struct YiglyCheckerApp: App {
         }
         .onChange(of: scenePhase) { phase in
             switch phase {
-            case .active: AppAnalytics.appBecameActive()
+            case .active:
+                AppAnalytics.appBecameActive()
+                session.checkSession()
             case .background: AppAnalytics.appEnteredBackground()
             default: break
             }

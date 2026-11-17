@@ -45,6 +45,31 @@ final class SessionModel: ObservableObject {
         self.userEmail = user?.email
         // No Firebase user (or no Firebase in this build): nothing to verify, no banner.
         self.isEmailVerified = user?.isEmailVerified ?? true
+        // The server refused the refresh token mid-use (AND-IOS-6): back to sign-in. Any client
+        // counts (object: nil): they all share the one Keychain, so the tokens are gone for all.
+        sessionObserver = NotificationCenter.default.addObserver(
+            forName: APIClient.sessionEndedNotification, object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor in self?.sessionEnded() }
+        }
+    }
+
+    /// Lives as long as the app's one `SessionModel`; the block holds it weakly.
+    private var sessionObserver: NSObjectProtocol?
+
+    /// The app came to the front: the keyboard shares the Keychain and may have ended the
+    /// session while the app was in the background (a notification can't cross processes).
+    func checkSession() {
+        if isSignedIn && !api.isSignedIn { sessionEnded() }
+    }
+
+    /// The tokens are gone without a sign-out here (refresh refused, or cleared by the keyboard):
+    /// the same local clean-up as Sign out, then the sign-in screen says why.
+    private func sessionEnded() {
+        guard isSignedIn else { return }
+        Task {
+            await clearLocalSession()
+            errorMessage = "You were signed out. Please sign in again."
+        }
     }
 
     /// Firebase uid, which is also the backend's user id.
@@ -232,6 +257,11 @@ final class SessionModel: ObservableObject {
     func signOut() async {
         await Analytics.shared.flush()
         await api.logout()
+        await clearLocalSession()
+    }
+
+    /// Everything Sign out removes from the phone, apart from the server logout.
+    private func clearLocalSession() async {
         SharedPreferencesStore().clear()
         HistoryStore.shared.clear()
         ClipboardHistory.shared.clearAll()
