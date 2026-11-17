@@ -6,6 +6,7 @@ import com.kharagedition.yiglychecker.data.feedback.FeedbackTarget
 import com.kharagedition.yiglychecker.data.feedback.WorkingText
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.kharagedition.yiglychecker.data.local.AccountData
 import com.kharagedition.yiglychecker.data.local.AppPreferences
 import com.kharagedition.yiglychecker.data.local.OverlayPreferences
 import com.kharagedition.yiglychecker.data.repository.AuthRepository
@@ -225,7 +226,8 @@ class ProfileViewModel @Inject constructor(
             } catch (_: Exception) {
                 // Signed out locally either way.
             }
-            appPreferences.cachedProfile = null
+            // Documents, stats, plan, profile, the editor's text and the keyboard/assistant sessions.
+            AccountData.clear(appPreferences)
             _state.update { it.copy(isLoggingOut = false, logoutSuccess = true) }
         }
     }

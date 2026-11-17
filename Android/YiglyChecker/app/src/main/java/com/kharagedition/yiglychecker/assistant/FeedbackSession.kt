@@ -193,6 +193,14 @@ class FeedbackSession(
     }
 
     /** Cancel or swipe away. After 👎 the bare 👎 is still sent, once. */
+    /** Signed out: drop the open sheet and the thumbs given, sending nothing. */
+    fun discard() {
+        _draft.value = null
+        _ratings.value = emptyMap()
+        _thanks.value = null
+        prompted.clear()
+    }
+
     fun dismiss() {
         val d = _draft.value ?: return
         if (d.sending) return

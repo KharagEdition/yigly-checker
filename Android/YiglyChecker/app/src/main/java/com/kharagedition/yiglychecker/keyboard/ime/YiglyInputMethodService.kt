@@ -29,6 +29,7 @@ import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.google.gson.Gson
 import com.kharagedition.yiglychecker.MainActivity
 import com.kharagedition.yiglychecker.data.analytics.Analytics
+import com.kharagedition.yiglychecker.data.local.AccountData
 import com.kharagedition.yiglychecker.data.local.AppPreferences
 import com.kharagedition.yiglychecker.data.local.ThemeMode
 import com.kharagedition.yiglychecker.keyboard.core.ClipboardHistory
@@ -42,6 +43,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.launch
 
 /**
  * The Yigly keyboard (the Android counterpart of iOS `KeyboardViewController`): hosts the Compose
@@ -91,6 +94,13 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
         clipboardHistory = ClipboardHistory(KeyboardEngines.store(this))
         clipboardManager?.addPrimaryClipChangedListener(clipListener)
         assistant = KeyboardAssistant(this, document, scope)
+        // Signing out in the app closes the ✨ panel and forgets what it held.
+        scope.launch {
+            AccountData.signOuts.drop(1).collect {
+                model.showingAssistant = false
+                assistant.forgetAccount()
+            }
+        }
     }
 
     override fun onCreateInputView(): View {

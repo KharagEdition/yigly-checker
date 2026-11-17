@@ -111,6 +111,13 @@ class KeyboardAssistant(
         controller.onSheetOpened(AssistantTab.REVIEW)
     }
 
+    /** Signed out in the app: forget the text, results and plan refusals of the last account. */
+    fun forgetAccount() {
+        controller.forgetAccount()
+        (repository as? PlanLimitedAssistantRepository)?.forgetAccount()
+        source = null
+    }
+
     /** The panel closed or the keyboard went away. */
     fun panelClosed() {
         session.reset()

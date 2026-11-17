@@ -210,6 +210,24 @@ class AssistantController(
         openTab(startTab)
     }
 
+    /**
+     * Signed out: forget the text, every result, the plan refusal seen and any open feedback,
+     * without sending anything. The next account starts from nothing.
+     */
+    fun forgetAccount() {
+        feedback?.discard()
+        rewriteJob?.cancel()
+        humanizeJob?.cancel()
+        translateJob?.cancel()
+        toneResults.clear()
+        extrasRefusal = null
+        session.reset()
+        _tab.value = AssistantTab.REVIEW
+        _rewrite.value = RewriteState()
+        _humanize.value = HumanizeState()
+        _translate.value = TranslateState()
+    }
+
     /** The field text changed: results for the old text no longer apply. */
     fun onTextChanged() {
         rewriteJob?.cancel()
