@@ -15,7 +15,9 @@ import {
   storeTokens,
   storeUser,
 } from "@/lib/auth";
-import { apiClient } from "@/lib/api-client";
+import { apiClient, SESSION_EXPIRED_EVENT } from "@/lib/api-client";
+import { useT } from "@/lib/i18n";
+import { showToast } from "@/lib/toast";
 import { takePendingName } from "@/lib/email-auth";
 import { resetProfile } from "@/lib/profile-store";
 import type { User, QuotaResponse, LoginResponse, Plan, WordUsage } from "@/lib/api-types";
@@ -365,6 +367,28 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
     return () => unsubscribe();
   }, [isAuthenticated]);
+
+  // --------------------------------------------
+  // Session ended (the server refused both the refresh token and a new Firebase sign-in)
+  // --------------------------------------------
+
+  const t = useT();
+  const tRef = useRef(t);
+  tRef.current = t;
+  useEffect(() => {
+    const onExpired = () => {
+      if (!isAuthenticatedRef.current) return;
+      clearAuthState(setUser, setAccessToken, setRefreshToken, setIsAuthenticated, setQuota, {
+        isAuthenticatedRef,
+        userRef,
+      });
+      authInProgressRef.current = null;
+      // Say why instead of a silent redirect; the page shows its sign-in prompt.
+      showToast("info", tRef.current("auth.sessionExpired"), 6000);
+    };
+    window.addEventListener(SESSION_EXPIRED_EVENT, onExpired);
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, onExpired);
+  }, []);
 
   // --------------------------------------------
   // Sign In

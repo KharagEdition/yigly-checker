@@ -142,3 +142,39 @@ describe("WEB-3: token storage", () => {
     spies.forEach((s) => s.mockRestore());
   });
 });
+
+describe("WEB-15: small auth fixes", () => {
+  it("Google sign-in keeps Firebase's error code, so the right message is shown", async () => {
+    const { signInWithPopup } = await import("firebase/auth");
+    const { signInWithGoogle } = await import("./auth");
+    const { authErrorKey } = await import("./email-auth");
+    vi.mocked(signInWithPopup).mockRejectedValueOnce(Object.assign(new Error("blocked"), { code: "auth/popup-blocked" }));
+    const quiet = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    const err = await signInWithGoogle().catch((e) => e);
+
+    expect(err.code).toBe("auth/popup-blocked");
+    expect(authErrorKey(err)).toBe("auth.err.popup");
+    quiet.mockRestore();
+  });
+
+  it("a 5xx from the refresh endpoint keeps the tokens (only 401/403 signs out)", async () => {
+    const { refreshAccessToken } = await import("./auth");
+    storeTokens("a", "r");
+    fetchMock.mockResolvedValueOnce(json(503));
+    await expect(refreshAccessToken()).rejects.toThrow();
+    expect(getRefreshToken()).toBe("r");
+
+    fetchMock.mockResolvedValueOnce(json(401));
+    await expect(refreshAccessToken()).rejects.toThrow();
+    expect(getRefreshToken()).toBeNull();
+  });
+
+  it("clearing tokens does not throw when localStorage is blocked", () => {
+    const spy = vi.spyOn(Storage.prototype, "removeItem").mockImplementation(() => {
+      throw new DOMException("blocked", "SecurityError");
+    });
+    expect(() => clearTokens()).not.toThrow();
+    spy.mockRestore();
+  });
+});

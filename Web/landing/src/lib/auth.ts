@@ -122,7 +122,11 @@ export const clearTokens = (): void => {
     // Storage blocked: nothing stored.
   }
   dropLegacyTokens();
-  localStorage.removeItem(USER_KEY);
+  try {
+    localStorage.removeItem(USER_KEY);
+  } catch {
+    // Storage blocked: no stored user.
+  }
 };
 
 /**
@@ -166,10 +170,9 @@ export const getStoredUser = (): {
   tier?: "free" | "paid";
 } | null => {
   if (typeof window === "undefined") return null;
-  const userData = localStorage.getItem(USER_KEY);
-  if (!userData) return null;
-
   try {
+    const userData = localStorage.getItem(USER_KEY);
+    if (!userData) return null;
     return JSON.parse(userData);
   } catch (error) {
     console.error("[Auth] Error parsing stored user data:", error);
@@ -219,17 +222,8 @@ export const signInWithGoogle = async (): Promise<{ success: boolean; user?: Use
     return { success: false };
   } catch (error: unknown) {
     console.error("[Auth] Error initiating Google sign-in:", error);
-
-    // Provide specific error messages
-    if (error instanceof Error && "code" in error) {
-      const authError = error as { code: string; message: string };
-      if (authError.code === "auth/popup-closed-by-user" || authError.code === "auth/cancelled-popup-request") {
-        throw new Error("Sign-in was cancelled");
-      } else if (authError.code === "auth/popup-blocked") {
-        throw new Error("Sign-in popup was blocked. Please allow popups for this site.");
-      }
-    }
-
+    // Rethrow Firebase's error as is: its `code` (auth/popup-blocked, auth/popup-closed-by-user…) picks
+    // the message the user sees (email-auth.ts authErrorKey). Wrapping it lost the code.
     throw error;
   } finally {
     // Reset the guard after a short delay to prevent rapid retries
@@ -438,9 +432,9 @@ export const refreshAccessToken = async (): Promise<{ accessToken: string }> => 
   });
 
   if (!response.ok) {
-    // If refresh fails, clear tokens and force re-login
-    clearTokens();
-    throw new Error("Token refresh failed. Please sign in again.");
+    // Only a refusal ends the session; a 5xx keeps the tokens for the next try.
+    if (response.status === 401 || response.status === 403) clearTokens();
+    throw new Error("Token refresh failed.");
   }
 
   const responseJson = await response.json();
