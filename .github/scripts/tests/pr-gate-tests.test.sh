@@ -58,5 +58,35 @@ git add -A && git commit -qm "big rust change without a test"
 out=$(gate_tests "$WORK/notest")
 result "a large source change without a test still fails the rule" "desktop: code changed but no tests changed" "$out"
 
+# 4. Browser extension area (Extension/ and shared/review-fixtures/).
+gate_areas() { (cd "$1" && GITHUB_ACTIONS=false GITHUB_OUTPUT= bash "$GATE" areas "$(git rev-list --max-parents=0 HEAD)" HEAD 2>&1); }
+new_repo "$WORK/ext"
+mkdir -p Extension/src/core && echo 'export const a = 1;' > Extension/src/core/a.ts
+git add -A && git commit -qm "extension source without a test"
+out=$(gate_areas "$WORK/ext")
+result "an Extension/ change marks the extension area" "extension=true" "$out"
+result "an Extension/ change does not mark Android" "android=false" "$out"
+out=$(gate_tests "$WORK/ext")
+result "extension source without a test fails the rule" "extension: code changed but no tests changed" "$out"
+mkdir -p Extension/tests/unit && echo 'test("a", () => {});' > Extension/tests/unit/a.test.ts
+git add -A && git commit -qm "add the test"
+out=$(gate_tests "$WORK/ext")
+result "extension source with a unit test passes the rule" "extension: source changes come with test changes" "$out"
+
+new_repo "$WORK/fixtures"
+mkdir -p shared/review-fixtures && echo '[]' > shared/review-fixtures/offsets.json
+git add -A && git commit -qm "review fixtures"
+out=$(gate_areas "$WORK/fixtures")
+result "review fixtures mark the extension area" "extension=true" "$out"
+result "review fixtures do not rebuild Android" "android=false" "$out"
+result "review fixtures do not rebuild iOS" "ios=false" "$out"
+
+new_repo "$WORK/keyboard"
+mkdir -p shared/keyboard-fixtures && echo '[]' > shared/keyboard-fixtures/a.json
+git add -A && git commit -qm "keyboard fixtures"
+out=$(gate_areas "$WORK/keyboard")
+result "keyboard fixtures still rebuild Android" "android=true" "$out"
+result "keyboard fixtures do not mark the extension" "extension=false" "$out"
+
 echo "$PASS passed, $FAILN failed"
 [ "$FAILN" = 0 ]

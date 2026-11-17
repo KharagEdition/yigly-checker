@@ -54,6 +54,18 @@ updates:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
 
+  - package-ecosystem: npm
+    directory: /Extension
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    groups:
+      extension-minor:
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
   - package-ecosystem: cargo
     directory: /Desktop/src-tauri
     schedule:

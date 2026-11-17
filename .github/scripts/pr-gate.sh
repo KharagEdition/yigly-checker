@@ -51,7 +51,7 @@ changed_files() { git diff --name-only --diff-filter=ACMR "$1...$2"; }
 cmd_areas() {
   # Plain variables, not an associative array: macOS ships bash 3.2.
   local base=$1 head=$2 files f line
-  local backend=false web=false android=false ios=false desktop=false ci=false
+  local backend=false web=false android=false ios=false desktop=false extension=false ci=false
   files=$(changed_files "$base" "$head")
   while IFS= read -r f; do
     case "$f" in
@@ -60,11 +60,14 @@ cmd_areas() {
       Android/*) android=true ;;
       iOS/*) ios=true ;;
       Desktop/*) desktop=true ;;
+      Extension/*) extension=true ;;
+      # Browser-extension review fixtures: not keyboard fixtures, so Android and iOS are not rebuilt.
+      shared/review-fixtures/*) extension=true ;;
       shared/*) android=true; ios=true ;;
       .github/*) ci=true ;;
     esac
   done <<< "$files"
-  for line in "backend=$backend" "web=$web" "android=$android" "ios=$ios" "desktop=$desktop" "ci=$ci"; do
+  for line in "backend=$backend" "web=$web" "android=$android" "ios=$ios" "desktop=$desktop" "extension=$extension" "ci=$ci"; do
     echo "$line"
     [ -n "${GITHUB_OUTPUT:-}" ] && echo "$line" >> "$GITHUB_OUTPUT"
   done
@@ -132,6 +135,7 @@ cmd_tests() {
   check backend '^backend/src/' '^backend/tests/' no "Add or update a Jest test in backend/tests/unit (route tests should cover 400/401/403, not only success)."
   check android '^Android/.*/src/main/.*\.(kt|java)$' '^Android/.*/src/(test|androidTest)/|^shared/keyboard-fixtures/' no "Add a JUnit/MockK test under app/src/test (keyboard engines: add a case to shared/keyboard-fixtures)."
   check ios '^iOS/Packages/.*/Sources/' '^iOS/Packages/.*/Tests/|^shared/keyboard-fixtures/' no "Add an XCTest in iOS/Packages/YiglyCore/Tests (keyboard engines: add a case to shared/keyboard-fixtures)."
+  check extension '^Extension/(src|entrypoints)/' '^Extension/.*(/tests?/|\.test\.|\.spec\.)|^shared/review-fixtures/' no "Add a Vitest test in Extension/tests/unit (editor behaviour: add a Playwright case in Extension/tests/e2e)."
   check desktop '^Desktop/(src|src-tauri/src)/' '^Desktop/.*(/tests?/|\.test\.|\.spec\.)' "$rust_test" "Add a #[test] next to the Rust code or a frontend test in Desktop/."
   return 0
 }
@@ -206,7 +210,7 @@ cmd_local() {
     warn "Uncommitted changes" "Only committed changes are compared with origin/main; commit first so the result matches CI."
   fi
   eval "$(cmd_areas "$base" "$head" | sed 's/^/AREA_/')"
-  echo "Changed areas: backend=$AREA_backend web=$AREA_web android=$AREA_android ios=$AREA_ios desktop=$AREA_desktop ci=$AREA_ci"
+  echo "Changed areas: backend=$AREA_backend web=$AREA_web android=$AREA_android ios=$AREA_ios desktop=$AREA_desktop extension=$AREA_extension ci=$AREA_ci"
 
   cmd_secrets "$base" "$head"
   cmd_tests "$base" "$head"
@@ -247,6 +251,15 @@ cmd_local() {
       ( cd Desktop && npm ci --silent ) && run_step "desktop: frontend tests" bash -c "cd Desktop && npm test --if-present"
       cmd_audit Desktop "$base"
     fi
+  fi
+  if [ "$AREA_extension" = true ] && [ -d Extension ]; then
+    ( cd Extension && npm ci --silent ) || fail "extension: npm ci failed" "Dependencies did not install." "Nothing else can be checked." "Sync Extension/package.json and package-lock.json (npm install, commit the lockfile)."
+    run_step "extension: typecheck" bash -c "cd Extension && npm run typecheck"
+    run_step "extension: lint" bash -c "cd Extension && npm run lint"
+    run_step "extension: unit tests" bash -c "cd Extension && npm test"
+    run_step "extension: build" bash -c "cd Extension && NODE_ENV=production npm run build"
+    run_step "extension: e2e (Playwright, bundled Chromium)" bash -c "cd Extension && npx playwright install chromium >/dev/null && npm run e2e"
+    cmd_audit Extension "$base"
   fi
 
   printf '\n\033[36m▶ Next: security review of your diff\033[0m\n'

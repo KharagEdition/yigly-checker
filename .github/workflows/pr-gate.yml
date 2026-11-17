@@ -40,6 +40,7 @@ jobs:
       android: ${{ steps.areas.outputs.android }}
       ios: ${{ steps.areas.outputs.ios }}
       desktop: ${{ steps.areas.outputs.desktop }}
+      extension: ${{ steps.areas.outputs.extension }}
       ci: ${{ steps.areas.outputs.ci }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -368,12 +369,44 @@ jobs:
       - name: No new high/critical advisories
         run: git show "$BASE:.github/scripts/pr-gate.sh" > "$RUNNER_TEMP/pr-gate.sh" && bash "$RUNNER_TEMP/pr-gate.sh" audit Desktop "$BASE"
 
+  extension:
+    # Browser extension (Extension/). One Linux job for everything: every job is billed >= 1 minute.
+    name: Extension — typecheck, lint, tests, build, e2e, audit
+    needs: changes
+    if: ${{ !cancelled() && (needs.changes.outputs.extension == 'true') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: Extension
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version-file: Extension/.nvmrc
+          cache: npm
+          cache-dependency-path: Extension/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+        env:
+          NODE_ENV: production
+      - name: Playwright e2e (bundled Chromium, headless, backend mocked)
+        run: npx playwright install --with-deps chromium && npm run e2e
+      - name: No new high/critical advisories
+        working-directory: .
+        run: git show "$BASE:.github/scripts/pr-gate.sh" > "$RUNNER_TEMP/pr-gate.sh" && bash "$RUNNER_TEMP/pr-gate.sh" audit Extension "$BASE"
+
   gate:
     name: PR Gate
     # The check the deploy guard requires. Skipped jobs (areas not touched) count as passed. On a draft
     # the whole gate is skipped; the deploy guard ignores skipped runs, and a draft cannot be merged.
     if: ${{ always() && !github.event.pull_request.draft }}
-    needs: [changes, ai-review, backend, web, android, ios, desktop]
+    needs: [changes, ai-review, backend, web, android, ios, desktop, extension]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

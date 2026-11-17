@@ -41,5 +41,6 @@ ask a maintainer for a narrow, commented exception. Never disable the check.
 
 `backend/` API · `Web/landing/` website · `Android/YiglyChecker/` Android app + keyboard ·
 `iOS/` iOS app + keyboard (`iOS/Packages/YiglyCore` testable on Linux) · `Desktop/` Tauri app ·
+`Extension/` browser extension (merging publishes nothing; store release is manual) ·
 `shared/keyboard-fixtures/` test vectors both mobile apps must pass · `.github/` CI/CD
 (see `.github/README.md`).
