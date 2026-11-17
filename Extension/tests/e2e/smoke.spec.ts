@@ -6,6 +6,10 @@ test("the extension loads with only the permissions the plan allows", async ({ w
   expect(manifest.manifest_version).toBe(3);
   expect(manifest.permissions).toEqual(["storage"]);
   expect(manifest.host_permissions).toHaveLength(1);
+  expect(manifest.web_accessible_resources).toBeUndefined();
+  for (const p of ["tabs", "scripting", "activeTab", "cookies", "history", "webRequest", "identity"]) {
+    expect(manifest.permissions).not.toContain(p);
+  }
 });
 
 test("the content script runs on a local page", async ({ context }) => {

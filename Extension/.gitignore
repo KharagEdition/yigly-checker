@@ -5,3 +5,4 @@ test-results/
 playwright-report/
 *.zip
 .output-e2e/
+tests/e2e/pages/dist/
