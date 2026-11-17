@@ -38,6 +38,8 @@
 		<key>NSExtensionPrincipalClass</key>
 		<string>$(PRODUCT_MODULE_NAME).KeyboardViewController</string>
 	</dict>
+	<key>YiglyAPIBaseURL</key>
+	<string>$(YIGLY_API_BASE_URL)</string>
 	<key>YiglyKeychainAccessGroup</key>
 	<string>$(AppIdentifierPrefix)com.kharagedition.yiglychecker.shared</string>
 </dict>

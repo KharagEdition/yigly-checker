@@ -42,6 +42,8 @@ struct ProfileView: View {
         }
         .task { await model.load() }
         .refreshable { await model.load() }
+        // Leaving the screen saves what is still being typed (AND-IOS-20).
+        .onDisappear { model.flushTyped() }
         .reportProblemSheet(feedback)
         .trackScreen("profile")
     }
@@ -232,7 +234,6 @@ private struct StatCardView: View {
 private struct AboutSection: View {
     @ObservedObject var model: ProfileModel
     @FocusState private var regionFocused: Bool
-    @State private var regionAtFocus: String?
     @State private var showingCountries = false
 
     var body: some View {
@@ -266,7 +267,12 @@ private struct AboutSection: View {
                 Field(label: "City or region") {
                     TextField("e.g. Dharamsala", text: Binding(
                         get: { model.profile.region ?? "" },
-                        set: { model.profile.region = String($0.prefix(80)) }))
+                        set: { text in
+                            let value = String(text.prefix(80))
+                            guard value != (model.profile.region ?? "") else { return }
+                            model.profile.region = value
+                            model.typed(.region)
+                        }))
                         .focused($regionFocused)
                         .submitLabel(.done)
                         .onSubmit { regionFocused = false }
@@ -294,13 +300,9 @@ private struct AboutSection: View {
                 }
             }
         }
+        // Saved a second after typing stops, and at once when the field loses focus.
         .onChange(of: regionFocused) { focused in
-            if focused {
-                regionAtFocus = model.profile.region ?? ""
-            } else if (model.profile.region ?? "") != regionAtFocus {
-                model.profile.region = model.profile.region?.trimmingCharacters(in: .whitespaces)
-                model.save(.region)
-            }
+            if !focused { model.flushTyped(.region) }
         }
         .sheet(isPresented: $showingCountries) {
             CountryPicker(selection: model.binding(
@@ -356,7 +358,6 @@ private struct CountryPicker: View {
 private struct PreferencesSection: View {
     @ObservedObject var model: ProfileModel
     @FocusState private var voiceFocused: Bool
-    @State private var voiceAtFocus: String?
 
     private static let savedCaption = "Saved to your account — used on web, Android and iPhone"
     private static let voiceLimit = 1_500
@@ -371,15 +372,9 @@ private struct PreferencesSection: View {
             SectionHeader(title: "Writing preferences",
                           trailing: statusText(model.status[.preferences], idle: Self.savedCaption))
             VStack(alignment: .leading, spacing: 16) {
-                Field(label: "Interface language") {
-                    SingleChips(options: Options.interfaceLanguages, value: model.binding(
-                        .interfaceLanguage,
-                        get: { $0.preferences.interfaceLanguage ?? Self.deviceLanguage },
-                        set: { model, value in
-                            model.setInterfaceLanguage(value,
-                                                       from: model.preferences.interfaceLanguage ?? Self.deviceLanguage)
-                        }))
-                }
+                // "Interface language" is hidden until the app is translated (AND-IOS-11): the app
+                // has only 42 Tibetan strings and never applied the saved value, so the picker did
+                // nothing. The saved preference is kept and still synced for web and Android.
                 Field(label: "Default Rewrite style") {
                     SelectField(options: Options.rewriteStyles, value: model.binding(
                         .rewriteStyle,
@@ -409,7 +404,12 @@ private struct PreferencesSection: View {
                       hint: "\(voiceCount) / 1,500 · at least 50 characters · Premium") {
                     TextEditor(text: Binding(
                         get: { model.preferences.voiceSample ?? "" },
-                        set: { text in model.setPreference { $0.voiceSample = String(text.prefix(Self.voiceLimit)) } }))
+                        set: { text in
+                            let value = String(text.prefix(Self.voiceLimit))
+                            guard value != (model.preferences.voiceSample ?? "") else { return }
+                            model.setPreference { $0.voiceSample = value }
+                            model.typed(.voiceSample)
+                        }))
                         .focused($voiceFocused)
                         .frame(minHeight: 100)
                         .scrollContentBackground(.hidden)
@@ -421,13 +421,9 @@ private struct PreferencesSection: View {
                 }
             }
         }
+        // Saved a second after typing stops, and at once when the field loses focus.
         .onChange(of: voiceFocused) { focused in
-            let current = model.preferences.voiceSample ?? ""
-            if focused {
-                voiceAtFocus = current
-            } else if current != voiceAtFocus {
-                model.save(.voiceSample)
-            }
+            if !focused { model.flushTyped(.voiceSample) }
         }
         .toolbar {
             ToolbarItemGroup(placement: .keyboard) {
