@@ -48,10 +48,14 @@ public enum CorrectionLocator {
         let untrimmed = same(serverText, part) || (ClusterMap(part)?.nfc.elementsEqual(serverText.utf16) ?? false)
         let onPart = remap(safe, part: untrimmed ? part : trimmed(part), serverText: serverText)
         let lead = untrimmed ? 0 : leadingTrimLength(part)
-        let onText = onPart.map { item -> Item in
+        // A fix whose offsets would not fit is dropped, never wrapped (offsets come from the server).
+        let onText = onPart.compactMap { item -> Item? in
+            let start = item.start.addingReportingOverflow(from + lead)
+            let end = item.end.addingReportingOverflow(from + lead)
+            guard !start.overflow, !end.overflow else { return nil }
             var moved = item
-            moved.start += from + lead
-            moved.end += from + lead
+            moved.start = start.partialValue
+            moved.end = end.partialValue
             return moved
         }
         return anchor(onText, in: units).map { ($0.id, $0.correction) }

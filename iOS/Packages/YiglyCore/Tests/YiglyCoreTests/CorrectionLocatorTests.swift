@@ -43,6 +43,15 @@ final class CorrectionLocatorTests: XCTestCase {
         XCTAssertEqual(CorrectionLocator.range(of: correction("teh", "the", at: 30), in: text)?.location, 61)
     }
 
+    /// Offsets come from the server: absurd ones are dropped, never a crash.
+    func testHugeOffsetsAreDroppedWithoutOverflow() {
+        let text = "  I has a apple"
+        let huge = GrammarCorrection(errorType: "grammar", original: "has", replacement: "have",
+                                     startIndex: Int.max - 1, endIndex: Int.max, explanation: "")
+        XCTAssertTrue(CorrectionLocator.place([huge], serverText: "I has a apple", in: text).isEmpty)
+        XCTAssertNil(CorrectionLocator.range(of: huge, in: text))
+    }
+
     func testReturnsNilWhenOriginalIsGone() {
         XCTAssertNil(CorrectionLocator.range(of: correction("teh", "the", at: 0), in: "the cat"))
     }
