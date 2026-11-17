@@ -32,11 +32,22 @@ describe("build-time origins", () => {
       "https://[fd00::1]",
       "https://100.64.0.1",
       "https://169.254.1.1",
+      "https://[::ffff:7f00:1]",
+      "https://[::ffff:127.0.0.1]",
+      "https://[fe80::1]",
+      "https://198.18.0.1",
+      "https://239.1.1.1",
       "not a url",
       "javascript:alert(1)",
     ]) {
       expect(acceptOrigin(bad, true), bad).toBeNull();
     }
+  });
+
+  it("accepts public hosts, including names that start like IPv6 prefixes", () => {
+    expect(acceptOrigin("https://fdapi.example.com", true)).toBe("https://fdapi.example.com");
+    expect(acceptOrigin("https://fe80.example.com", true)).toBe("https://fe80.example.com");
+    expect(acceptOrigin("https://[2001:4860:4860::8888]", true)).toBe("https://[2001:4860:4860::8888]");
   });
 
   it("keeps only the origin", () => {

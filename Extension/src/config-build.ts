@@ -6,18 +6,25 @@ export const DEFAULT_API = "https://yiglychecker-api-db06ea020fe1.herokuapp.com"
 export const DEFAULT_WEBSITE = "https://yiglychecker.kharagedition.com";
 
 function isPrivateHost(host: string): boolean {
-  const h = host.replace(/^\[|\]$/g, "").toLowerCase();
-  if (h === "localhost" || h.endsWith(".localhost") || h.endsWith(".test") || h.endsWith(".local")) return true;
-  if (h === "::1" || h.startsWith("fd") || h.startsWith("fc") || h.startsWith("fe80")) return true;
-  const m = /^(\d+)\.(\d+)\.(\d+)\.(\d+)$/.exec(h);
+  const lower = host.toLowerCase();
+  if (lower === "localhost" || lower.endsWith(".localhost") || lower.endsWith(".test") || lower.endsWith(".local")) return true;
+  if (lower.startsWith("[")) {
+    // IPv6 literal. Only global unicast is public; refuse loopback, unique-local, link-local,
+    // IPv4-mapped/compatible and anything else unusual rather than list every range.
+    const v6 = lower.slice(1, -1);
+    if (v6 === "::1" || v6 === "::" || v6.startsWith("::")) return true;
+    return !/^[23][0-9a-f]{0,3}:/.test(v6);
+  }
+  const m = /^(\d+)\.(\d+)\.(\d+)\.(\d+)$/.exec(lower);
   if (!m) return false;
   const [a, b] = [Number(m[1]), Number(m[2])];
   return (
-    a === 0 || a === 10 || a === 127 ||
+    a === 0 || a === 10 || a === 127 || a >= 224 ||
     (a === 100 && b >= 64 && b <= 127) ||
     (a === 169 && b === 254) ||
     (a === 172 && b >= 16 && b <= 31) ||
-    (a === 192 && b === 168)
+    (a === 192 && b === 168) ||
+    (a === 198 && (b === 18 || b === 19))
   );
 }
 
