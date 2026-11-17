@@ -13,7 +13,7 @@ import type { PillKind } from "../core/types";
 import { OVERLAY_CSS } from "../overlay/css";
 import { Overlay, type CardView, type MarkBox, type OverlayView } from "../overlay/Overlay";
 import { editableRoot, skipReason } from "../policy/fields";
-import { blockedUrl } from "../policy/sites";
+import { blockedHost, blockedUrl } from "../policy/sites";
 import type { Ask } from "../ui/ask";
 
 const PILL = { width: 30, height: 30 };
@@ -21,6 +21,8 @@ const CARD = { width: 380, height: 300 };
 export const HOVER_OPEN_MS = 300;
 export const HOVER_CLOSE_MS = 600;
 export const ALL_GOOD_MS = 2000;
+/** An input event this soon after a real key press or beforeinput counts as the user's typing. */
+export const TRUSTED_INPUT_MS = 1000;
 const STYLE_TYPES = new Set(["punctuation", "word_choice", "honorific"]);
 const NO_LONGER_MATCHES = "This suggestion no longer matches the text.";
 
@@ -64,14 +66,17 @@ export class Controller {
   private markBoxes: MarkBox[] = [];
   private resize: ResizeObserver | null = null;
   private readonly keys = new WeakMap<HTMLElement, string>();
+  private lastTrustedInput = 0;
 
   constructor(private readonly opts: ControllerOptions) {
     this.doc = opts.doc ?? document;
   }
 
   start(): void {
-    if (blockedUrl(this.doc.location.href)) return;
+    if (frameBlocked(this.doc)) return;
     const d = this.doc;
+    d.addEventListener("keydown", this.onTrusted, true);
+    d.addEventListener("beforeinput", this.onTrusted, true);
     d.addEventListener("focusin", this.onFocusIn, true);
     d.addEventListener("focusout", this.onFocusOut, true);
     d.addEventListener("input", this.onInput, true);
@@ -150,10 +155,17 @@ export class Controller {
     }, 0);
   };
 
+  private readonly onTrusted = (e: Event) => {
+    if (e.isTrusted && this.field && e.target instanceof Node && this.field.el.contains(e.target)) this.lastTrustedInput = Date.now();
+  };
+
   private readonly onInput = (e: Event) => {
     if (!this.field || !(e.target instanceof Node) || !this.field.el.contains(e.target)) return;
     this.notice = null;
-    this.syncText();
+    // A page script can fire input events itself; only the user's own typing may start an
+    // auto-check, so a page cannot spend the user's quota (security review L3).
+    const byUser = e.isTrusted || Date.now() - this.lastTrustedInput < TRUSTED_INPUT_MS;
+    this.syncText(byUser);
   };
 
   private readonly onSelection = () => {
@@ -168,11 +180,12 @@ export class Controller {
     }
   };
 
-  private syncText(): void {
+  private syncText(mayAutoCheck = false): void {
     if (!this.field) return;
     const text = this.field.adapter.getText();
     const caret = this.field.adapter.getSelection()?.end ?? null;
-    this.arm(this.session.setText(text, caret));
+    const ticket = this.session.setText(text, caret);
+    if (mayAutoCheck) this.arm(ticket);
     this.schedule();
   }
 
@@ -514,4 +527,24 @@ export class Controller {
   get state() {
     return this.session.state;
   }
+}
+
+/**
+ * True when this frame or any frame above it is on a site that is off (plan §7.4). An iframe
+ * inside a bank page, such as a support chat, is off too (security review L4).
+ */
+export function frameBlocked(doc: Document): boolean {
+  if (blockedUrl(doc.location.href)) return true;
+  const ancestors = doc.location.ancestorOrigins;
+  if (!ancestors) return false;
+  for (let i = 0; i < ancestors.length; i++) {
+    const origin = ancestors.item(i);
+    if (!origin) continue;
+    try {
+      if (blockedHost(new URL(origin).hostname)) return true;
+    } catch {
+      return true; // an opaque origin we cannot read: stay off
+    }
+  }
+  return false;
 }

@@ -12,7 +12,21 @@ async function signIn(worker: Worker) {
   await worker.evaluate(async () => {
     const c = (globalThis as unknown as { chrome: typeof chrome }).chrome;
     await c.storage.session.set({ "auth.accessToken": "access-1" });
-    await c.storage.local.set({ "auth.refreshToken": "refresh-1", "auth.user": { uid: "u1", email: "tester@example.com", name: "Tester" } });
+    // The refresh token and account live in the extension's IndexedDB (src/bg/vault.ts).
+    await new Promise<void>((resolve, reject) => {
+      const req = indexedDB.open("yigly", 1);
+      req.onupgradeneeded = () => req.result.createObjectStore("vault");
+      req.onerror = () => reject(req.error);
+      req.onsuccess = () => {
+        const tx = req.result.transaction("vault", "readwrite");
+        tx.objectStore("vault").put("refresh-1", "auth.refreshToken");
+        tx.objectStore("vault").put({ uid: "u1", email: "tester@example.com", name: "Tester" }, "auth.user");
+        tx.oncomplete = () => {
+          req.result.close();
+          resolve();
+        };
+      };
+    });
   });
 }
 
@@ -157,6 +171,40 @@ test.describe("textarea", () => {
     await page.evaluate(() => document.getElementById("t")!.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true })));
     await panel(page).getByRole("button", { name: "Accept" }).click();
     await expect(t).toHaveValue("Hello world here.");
+  });
+});
+
+test.describe("auto-check", () => {
+  async function autoOn(worker: Worker) {
+    await worker.evaluate(() => (globalThis as unknown as { chrome: typeof chrome }).chrome.storage.local.set({ "settings.autoCheck": true }));
+  }
+
+  test("with auto-check on, the user's typing is checked 3 s after it stops", async ({ context, worker }) => {
+    await signIn(worker);
+    await autoOn(worker);
+    const page = await context.newPage();
+    await page.goto(`${PAGES}/textarea.html`);
+    await page.locator("#t").click();
+    await page.keyboard.type("Hello wrld here.");
+    await page.waitForTimeout(1500);
+    expect(await checks()).toHaveLength(0);
+    await expect.poll(async () => (await checks()).length, { timeout: 5000 }).toBe(1);
+  });
+
+  test("a page script changing the field does not start an auto-check", async ({ context, worker }) => {
+    await signIn(worker);
+    await autoOn(worker);
+    const page = await context.newPage();
+    await page.goto(`${PAGES}/textarea.html`);
+    await page.locator("#t").click();
+    await page.waitForTimeout(1200);
+    await page.evaluate(() => {
+      const t = document.getElementById("t") as HTMLTextAreaElement;
+      t.value = "Text a page script wrote, with wrld.";
+      t.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await page.waitForTimeout(4000);
+    expect(await checks()).toHaveLength(0);
   });
 });
 
