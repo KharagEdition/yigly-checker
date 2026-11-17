@@ -185,6 +185,18 @@ public final class APIClient: @unchecked Sendable {
         return response.profile
     }
 
+    // MARK: - Account deletion
+
+    /// DELETE /v1/user: deletes the account and everything stored about it. The server needs a
+    /// Firebase ID token from a sign-in in the last few minutes, or it answers 401
+    /// `REAUTH_REQUIRED` (`APIError.isReauthRequired`): sign in again, then call this again.
+    /// On success the tokens are cleared here too.
+    public func deleteAccount(firebaseToken: String) async throws {
+        let body = try encoder.encode(DeleteAccountRequest(firebaseToken: firebaseToken))
+        _ = try await sendRaw("user", method: "DELETE", payload: body, authorized: true, headers: [:])
+        tokens.clear()
+    }
+
     // MARK: - Feedback & events
 
     /// POST /v1/feedback. Signed-out is allowed: the token is sent when there is one.
@@ -297,7 +309,9 @@ public final class APIClient: @unchecked Sendable {
         }
 
         var (data, status) = try await attempt()
-        if status == 401 && authorized {
+        // A 401 REAUTH_REQUIRED is about the Firebase sign-in in the body, not the access
+        // token: refreshing would not help, so it goes straight to the caller.
+        if status == 401 && authorized && !serverError(data, status: status).isReauthRequired {
             try await refreshAccessToken()
             (data, status) = try await attempt()
         }

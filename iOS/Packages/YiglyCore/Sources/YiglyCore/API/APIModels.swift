@@ -63,6 +63,11 @@ public struct LoginResponse: Decodable, Sendable {
     public let user: BackendUser?
 }
 
+/// DELETE /v1/user. `firebaseToken` must come from a sign-in made just now.
+struct DeleteAccountRequest: Encodable {
+    let firebaseToken: String
+}
+
 struct RefreshRequest: Encodable {
     let refreshToken: String
 }
