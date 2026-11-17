@@ -32,26 +32,30 @@ const fakeClient = {
     store.set(key, { value, ttl });
   }),
   del: jest.fn(async (key: string) => store.delete(key)),
-  // the confirmation count: a hash per answer
+  // the confirmation count: a set of (hashed) voters per answer
   multi: () => {
     const ops: Array<() => unknown> = [];
     const chain = {
-      hIncrBy: (key: string, field: string, by: number) => {
+      sAdd: (key: string, member: string) => {
         ops.push(() => {
-          const h = votes.get(key) ?? new Map<string, number>();
-          h.set(field, (h.get(field) ?? 0) + by);
-          votes.set(key, h);
-          return h.get(field);
+          const set = votes.get(key) ?? new Set<string>();
+          set.add(member);
+          votes.set(key, set);
+          return 1;
         });
         return chain;
       },
-      expire: () => chain,
+      sCard: (key: string) => {
+        ops.push(() => votes.get(key)?.size ?? 0);
+        return chain;
+      },
+      expire: () => { ops.push(() => 1); return chain; },
       exec: async () => ops.map((op) => op()),
     };
     return chain;
   },
 };
-const votes = new Map<string, Map<string, number>>();
+const votes = new Map<string, Set<string>>();
 const createClient = jest.fn(() => fakeClient);
 jest.mock('redis', () => ({ createClient: () => createClient() }));
 
@@ -99,14 +103,15 @@ describe('DATA-6: cached values', () => {
     const fn = jest.fn(async () => ({ parsed: { fixed_text: USER_TEXT }, processingTimeMs: 5 }));
     const params = { text: USER_TEXT, language: 'en' };
 
-    for (let i = 0; i < 3; i++) await withCache('grammar', params, fn);
+    for (const voter of ['uid-alice', 'uid-bob', 'uid-carol']) await withCache('grammar', params, fn, { voter });
     expect(fakeClient.setEx).toHaveBeenCalledTimes(1);
     const [key, ttl, value] = fakeClient.setEx.mock.calls[0];
     expect(ttl).toBe(86_400);
     expect(value).not.toContain('merger');
     expect(Buffer.from(value, 'base64').toString('utf8')).not.toContain('merger');
-    const counted = [...votes.entries()].flatMap(([k, h]) => [k, ...h.keys()]).join(' ');
+    const counted = [...votes.entries()].flatMap(([k, set]) => [k, ...set]).join(' ');
     expect(counted).not.toContain('merger');
+    expect(counted).not.toContain('uid-'); // voters are HMACs, never raw uids (API-7)
 
     const again = await withCache('grammar', params, fn);
     expect(fn).toHaveBeenCalledTimes(3);

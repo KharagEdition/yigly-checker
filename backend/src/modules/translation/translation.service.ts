@@ -39,6 +39,8 @@ export const translationService = {
     dto: TranslationDto,
     requestId = 'unknown',
     tokenTracking?: { uid: string; reservationId: string; dateKey: string; estimatedTokens: number },
+    /** The signed-in user's uid: counts once towards confirming a cached answer (API-7). */
+    voter?: string,
   ): Promise<TranslationResult> {
     // Sanitize input
     const sanitizedText = sanitizeForAi(dto.text, 5000);
@@ -172,6 +174,7 @@ export const translationService = {
       });
     }, {
       answerOf: (r) => ({ translated: r.parsed.translated_text, notes: r.parsed.notes ?? null }),
+      voter,
       onHit: () => { fromCache = true; },
     });
 
