@@ -76,6 +76,8 @@ final class AssistantModel: ObservableObject {
     /// (accepted / dismissed; absent = still shown), for the full check report (1.5).
     private var checkCorrections: [GrammarCorrection] = []
     private var checkLog: [String: FeedbackRequest.SuggestionStatus] = [:]
+    /// Check: the text the remaining fixes apply to, with the ones accepted so far (`ReviewFixes`).
+    private var review = ReviewFixes(text: "")
     /// Counts checks, so a result without a request id still has its own feedback key.
     private var checkRuns = 0
     /// The text the last finished check was for, so Review doesn't check the same text twice.
@@ -222,6 +224,7 @@ final class AssistantModel: ObservableObject {
         checkOutput = nil
         checkCorrections = []
         checkLog = [:]
+        review = ReviewFixes(text: source.text)
         checkRuns += 1
         checkPhase = .loading
         trackAction("check")
@@ -248,11 +251,8 @@ final class AssistantModel: ObservableObject {
 
     func apply(_ correction: GrammarCorrection) {
         guard let host, case .corrections(var remaining) = checkPhase else { return }
-        let doc = host.document
-        let text = DocumentEditor.snapshot(of: doc).text
-        guard let range = CorrectionLocator.range(of: correction, in: text),
-              DocumentEditor.replace(range, expected: (text as NSString).substring(with: range),
-                                     with: correction.replacement, in: doc) else {
+        // `review` keeps the text with this fix in it, so a later "Accept all" starts from it.
+        guard review.accept(correction, others: remaining, in: host.document) else {
             checkPhase = .failed("That text changed. Run the check again.")
             return
         }
@@ -274,8 +274,9 @@ final class AssistantModel: ObservableObject {
 
     func applyAll() {
         guard let source = sources[.check], case .corrections(let corrections) = checkPhase else { return }
-        let fixed = CorrectionLocator.applying(corrections, to: source.text)
-        if replace(source, with: fixed) {
+        // From the text as it is now (fixes accepted one by one included), not the checked text.
+        let fixed = review.applyingAll(corrections)
+        if replace(Source(text: review.text, isSelection: source.isSelection), with: fixed) {
             checkPhase = .allGood
             checkedText = host.flatMap { currentSource($0) }?.text
             corrections.forEach {
