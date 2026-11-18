@@ -49,7 +49,7 @@ describe("document delete errors", () => {
     api.listDocuments.mockResolvedValue([{ id: "d1", title: "Doc", lastEdited: 1 }]);
     api.getDocument.mockResolvedValue({ id: "d1", title: "Doc", content: "hi" });
     api.deleteDocument.mockRejectedValue(new Error("offline"));
-    const { result } = renderHook(() => useDocuments(editor, "Untitled", () => undefined));
+    const { result } = renderHook(() => useDocuments(editor, "Untitled", () => undefined, "u1"));
     await waitFor(() => expect(result.current.loaded).toBe(true));
 
     await result.current.remove("d1");

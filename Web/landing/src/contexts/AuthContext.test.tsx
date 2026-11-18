@@ -26,7 +26,7 @@ vi.mock("firebase/auth", () => ({
 vi.mock("@/lib/firebase", () => ({ auth: fb.auth, getFirebaseAuth: () => fb.auth, getGoogleProvider: vi.fn() }));
 vi.mock("@/lib/config", () => ({ API_BASE_URL: "http://api.test" }));
 const api = vi.hoisted(() => ({ login: vi.fn(), getQuota: vi.fn() }));
-vi.mock("@/lib/api-client", () => ({ apiClient: api }));
+vi.mock("@/lib/api-client", () => ({ apiClient: api, SESSION_EXPIRED_EVENT: "yigly:session-expired" }));
 vi.mock("@/lib/profile-store", () => ({ resetProfile: vi.fn() }));
 vi.mock("@/lib/email-auth", () => ({ takePendingName: () => undefined }));
 
