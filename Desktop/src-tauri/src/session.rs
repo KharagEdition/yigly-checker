@@ -50,6 +50,9 @@ pub struct SessionState {
     pub plan_limit: bool,
     /// The text the current issues belong to; None until a check has finished.
     pub checked_text: Option<String>,
+    /// The part of the text the last check sent (all of it, or the window around the caret of a
+    /// long document). Feedback carries only this, never more of the field than Yigly checked.
+    pub checked_part: Option<String>,
     /// Text before the last change Yigly made. Some while Undo is on offer.
     pub undo_text: Option<String>,
     /// Text an Undo took away. Some while Redo is on offer.
@@ -351,6 +354,7 @@ impl Session {
                     status: CheckStatus::Ready,
                     issues: kept,
                     honorific: old.honorific,
+                    checked_part: old.checked_part,
                     request_id: old.request_id,
                     model: old.model,
                     provider: old.provider,
@@ -516,6 +520,7 @@ impl Session {
                     s.issues = issues;
                     s.honorific = r.response.honorific_register.clone();
                     s.checked_text = Some(text.clone());
+                    s.checked_part = Some(part.clone());
                     s.request_id = Some(r.request_id);
                     s.model = meta.model.filter(|m| !m.is_empty());
                     s.provider = meta.provider.filter(|p| !p.is_empty());
@@ -816,25 +821,17 @@ pub fn check_window(text: &str, caret: Option<usize>, max_chars: usize) -> (usiz
         let sentence_end = |i: usize| i > 0 && is_sentence_end(units[i - 1]) && units[i] == b' ' as u16;
         if s > start {
             let near = (s..caret.min(s + max_chars / 4)).find(|&i| sentence_end(i));
-            match near {
-                Some(i) => s = i + 1,
-                None => {
-                    while s < caret && units[s - 1] != b' ' as u16 {
-                        s += 1;
-                    }
-                }
-            }
+            s = match near {
+                Some(i) => i + 1,
+                None => cut_start(&units, s, caret),
+            };
         }
         if e < end {
             let near = (caret.max(e.saturating_sub(max_chars / 4))..e).rev().find(|&i| sentence_end(i));
-            match near {
-                Some(i) => e = i,
-                None => {
-                    while e > caret && units[e] != b' ' as u16 {
-                        e -= 1;
-                    }
-                }
-            }
+            e = match near {
+                Some(i) => i,
+                None => cut_end(&units, e, caret),
+            };
         }
         start = s;
         end = e;
@@ -876,6 +873,45 @@ pub fn check_window(text: &str, caret: Option<usize>, max_chars: usize) -> (usiz
         end += 1;
     }
     (start, String::from_utf16_lossy(&units[start..end]))
+}
+
+/// Where a cut may go in text with no spaces: after a Tibetan tsheg (U+0F0B) or shad (U+0F0D,
+/// U+0F0E), or after Chinese / Japanese punctuation (、。，！？；：).
+fn is_soft_break(u: u16) -> bool {
+    matches!(u, 0x0F0B | 0x0F0D | 0x0F0E | 0x3001 | 0x3002 | 0xFF0C | 0xFF01 | 0xFF1F | 0xFF1B | 0xFF1A)
+}
+
+/// The start of a window cut at `s` (before `caret`): just after the first space from `s`, else
+/// after the first tsheg, shad or CJK mark, else at the first character boundary. Never past the
+/// caret, so text without any space (tsheg-only Tibetan, Chinese) still gives a part to check.
+fn cut_start(units: &[u16], s: usize, caret: usize) -> usize {
+    let after = |is: fn(u16) -> bool| (s..=caret).find(|&i| is(units[i - 1]));
+    after(|u| u == b' ' as u16).or_else(|| after(is_soft_break)).unwrap_or_else(|| grapheme_at(units, s, true).min(caret))
+}
+
+/// The end of a window cut at `e` (after `caret`): at the last space before `e`, else just after
+/// the last tsheg, shad or CJK mark, else at the last character boundary.
+fn cut_end(units: &[u16], e: usize, caret: usize) -> usize {
+    let space = (caret + 1..=e).rev().find(|&i| units[i] == b' ' as u16);
+    let soft = || (caret + 1..=e).rev().find(|&i| is_soft_break(units[i - 1]));
+    space.or_else(soft).unwrap_or_else(|| grapheme_at(units, e, false).max(caret))
+}
+
+/// The user-perceived character boundary at or after (`forward`) or before `at`: a cut there never
+/// splits a Tibetan stack, an emoji or a letter with its marks.
+fn grapheme_at(units: &[u16], at: usize, forward: bool) -> usize {
+    use unicode_segmentation::UnicodeSegmentation;
+    // Lossy decoding keeps lengths: a lone surrogate becomes U+FFFD, also one unit.
+    let text = String::from_utf16_lossy(units);
+    let mut pos = 0usize;
+    for g in text.graphemes(true) {
+        let next = pos + g.encode_utf16().count();
+        if next > at {
+            return if forward && pos < at { next } else { pos };
+        }
+        pos = next;
+    }
+    pos
 }
 
 /// `.`, `!`, `?` and the Tibetan shad.
@@ -1179,6 +1215,115 @@ mod tests {
         assert!(part.starts_with("The cat"), "starts a sentence: {:?}", &part[..12]);
         assert!(part.ends_with("today."), "ends one: {:?}", &part[part.len() - 12..]);
         assert_eq!(&text[start..start + 7], "The cat");
+    }
+
+    /// A text in `shared/review-fixtures`: a string, or parts joined (`{ "repeat", "times" }`).
+    fn fixture_text(v: &serde_json::Value) -> String {
+        match v {
+            serde_json::Value::String(s) => s.clone(),
+            serde_json::Value::Array(parts) => parts
+                .iter()
+                .map(|p| match p {
+                    serde_json::Value::String(s) => s.clone(),
+                    o => o["repeat"].as_str().unwrap().repeat(o["times"].as_u64().unwrap() as usize),
+                })
+                .collect(),
+            other => panic!("not a text: {other}"),
+        }
+    }
+
+    /// Shared cases whose recorded value is the old, broken cut: 3 000 emoji with no space gave a
+    /// 2-unit part (one emoji). Now the window is cut at character boundaries around the caret.
+    const CHANGED_BY_THE_NO_SPACE_FIX: &[(&str, (usize, usize))] = &[("caret inside a surrogate pair never splits it", (502, 5500))];
+
+    #[test]
+    fn the_shared_window_fixtures_hold() {
+        // The same cases the browser extension runs (shared/review-fixtures/windows.json).
+        let cases: Vec<serde_json::Value> = serde_json::from_str(include_str!("../../../shared/review-fixtures/windows.json")).unwrap();
+        assert!(!cases.is_empty());
+        for case in &cases {
+            let name = case["name"].as_str().unwrap_or("?");
+            let input = &case["input"];
+            let text = fixture_text(&input["text"]);
+            let caret = input["caret"].as_u64().map(|c| c as usize);
+            let max = input["maxChars"].as_u64().unwrap() as usize;
+            let (start, part) = check_window(&text, caret, max);
+            let len = utf16(&part).len();
+            assert!(len > 0 || text.is_empty(), "{name}: never an empty part");
+            assert!(len <= max + 1, "{name}: at most maxChars (+1 for a whole surrogate pair)");
+            let at = caret.unwrap_or(utf16(&text).len()).min(utf16(&text).len());
+            assert!(start <= at && at <= start + len, "{name}: the part holds the caret");
+            if let Some((_, fixed)) = CHANGED_BY_THE_NO_SPACE_FIX.iter().find(|(n, _)| *n == name) {
+                // The file still has the value from before the fix (an almost empty part); the
+                // extension's port (EXT-2) updates it. Until then, hold Desktop to the new value.
+                assert_eq!((start, start + len), *fixed, "{name}");
+                continue;
+            }
+            if case["expected"].is_null() {
+                continue; // a case still waiting for its value (see the fixtures README)
+            }
+            let want = (case["expected"]["start"].as_u64().unwrap() as usize, case["expected"]["end"].as_u64().unwrap() as usize);
+            assert_eq!((start, start + len), want, "{name}");
+        }
+    }
+
+    #[test]
+    fn text_without_spaces_is_cut_at_tsheg_or_cjk_marks_never_empty() {
+        // Tibetan written with tsheg only (no spaces, no shad), 9 000 units in one paragraph.
+        let bo = "\u{0F56}\u{0F40}\u{0FB2}\u{0F0B}\u{0F64}\u{0F72}\u{0F66}\u{0F0B}".repeat(1_125);
+        let (start, part) = check_window(&bo, Some(4_000), WINDOW_CHARS);
+        let units = utf16(&part);
+        assert!(units.len() > WINDOW_CHARS / 2, "a real part, not an empty request: {}", units.len());
+        assert!(units.len() <= WINDOW_CHARS);
+        assert_eq!(utf16(&bo)[start - 1], 0x0F0B, "starts after a tsheg");
+        assert_eq!(*units.last().unwrap(), 0x0F0B, "ends with a tsheg");
+        // Chinese with 。 every 20 characters.
+        let zh = format!("{}。", "我们今天在学校学习了很多新的知识和技能".repeat(1)).repeat(500);
+        let (start, part) = check_window(&zh, Some(5_000), WINDOW_CHARS);
+        assert!(!part.is_empty() && utf16(&part).len() <= WINDOW_CHARS);
+        assert_eq!(utf16(&zh)[start - 1], 0x3002, "starts after 。");
+        assert!(part.ends_with('。'));
+        // No break at all: a hard cut, but between whole characters (Tibetan stacks, emoji).
+        let stacks = "\u{0F56}\u{0F66}\u{0F92}\u{0FB2}\u{0F74}\u{0F56}".repeat(2_000);
+        let (start, part) = check_window(&stacks, Some(6_000), WINDOW_CHARS);
+        assert!(utf16(&part).len() > WINDOW_CHARS / 2);
+        let all = utf16(&stacks);
+        let boundary = |i: usize| check_boundary(&all, i);
+        assert!(boundary(start) && boundary(start + utf16(&part).len()), "cut between whole characters");
+    }
+
+    /// Whether UTF-16 offset `i` of `units` is a grapheme boundary.
+    fn check_boundary(units: &[u16], i: usize) -> bool {
+        use unicode_segmentation::UnicodeSegmentation;
+        let mut pos = 0;
+        let text = String::from_utf16_lossy(units);
+        if i == 0 {
+            return true;
+        }
+        for g in text.graphemes(true) {
+            pos += g.encode_utf16().count();
+            if pos == i {
+                return true;
+            }
+            if pos > i {
+                return false;
+            }
+        }
+        false
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn the_checked_part_is_what_was_sent() {
+        let s = session(fake());
+        let filler = "fine text. ".repeat(500); // 5 500 chars: only the caret's paragraph is sent
+        let text = format!("{filler}\nI has a apple");
+        s.set_text_at(&text, Some(utf16(&text).len()));
+        settle().await;
+        let st = s.state();
+        assert_eq!(st.checked_part.as_deref(), Some("I has a apple"), "feedback can't carry the rest of the field");
+        // Typing elsewhere keeps the fixes, and the part they came from.
+        s.set_text_at(&format!("{text}."), None);
+        assert_eq!(s.state().checked_part.as_deref(), Some("I has a apple"));
     }
 
     #[tokio::test(start_paused = true)]
