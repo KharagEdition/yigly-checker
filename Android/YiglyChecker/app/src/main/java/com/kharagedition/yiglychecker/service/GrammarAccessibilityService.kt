@@ -34,6 +34,7 @@ import com.kharagedition.yiglychecker.data.local.OverlayPreferences
 import com.kharagedition.yiglychecker.data.local.OverlaySettings
 import com.kharagedition.yiglychecker.data.local.ThemeMode
 import com.kharagedition.yiglychecker.data.repository.AssistantRepository
+import com.kharagedition.yiglychecker.keyboard.core.KeyboardField
 import com.kharagedition.yiglychecker.data.repository.DemoAssistantRepository
 import com.kharagedition.yiglychecker.data.repository.PlanLimitedAssistantRepository
 import com.kharagedition.yiglychecker.service.managers.BottomSheetManager
@@ -271,7 +272,8 @@ class GrammarAccessibilityService : AccessibilityService(),
                 source.recycle()
                 return
             }
-            val text = source.text?.toString() ?: ""
+            // Placeholder ("Type a message") is not the user's text.
+            val text = NodeTextHandler.actualText(source)
             val newField = nodeTextHandler.follow(source)
             nodeTextHandler.updateCachedText(text)
             // Our own write-backs arrive here too; the session ignores text it already has.
@@ -281,14 +283,19 @@ class GrammarAccessibilityService : AccessibilityService(),
         source.recycle()
     }
 
-    private fun mayRead(node: AccessibilityNodeInfo): Boolean = FieldPolicy.mayRead(
-        packageName = node.packageName?.toString(),
-        ownPackage = packageName,
-        isDebug = BuildConfig.DEBUG,
-        blockedPackages = settings.value.allBlocked,
-        isPassword = node.isPassword,
-        inputType = node.inputType
-    )
+    private fun mayRead(node: AccessibilityNodeInfo): Boolean {
+        val pkg = node.packageName?.toString()
+        return FieldPolicy.mayRead(
+            packageName = pkg,
+            ownPackage = packageName,
+            isDebug = BuildConfig.DEBUG,
+            blockedPackages = settings.value.allBlocked,
+            isPassword = node.isPassword,
+            inputType = node.inputType,
+            viewId = node.viewIdResourceName,
+            keyboardPrivacy = KeyboardField.privacyFor(pkg)
+        )
+    }
 
     /** Drops whatever was read from the field, so nothing of it can be checked or sent. */
     private fun forgetField() {
