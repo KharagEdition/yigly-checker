@@ -63,8 +63,10 @@ function toClient(map: ClusterMap, issue: ReviewIssue, client: string): ReviewIs
   const nfcEnd = e === s && e === nfcStart ? nfcStart : at(map.nfcStarts, last + 1);
   const start = at(map.clientStarts, first);
   const end = nfcEnd === nfcStart ? start : at(map.clientStarts, last + 1);
-  const replacement = map.nfc.slice(nfcStart, s) + issue.replacement + map.nfc.slice(e, nfcEnd);
-  return { ...issue, start, end, original: client.slice(start, end), replacement };
+  const widen = (r: string): string => map.nfc.slice(nfcStart, s) + r + map.nfc.slice(e, nfcEnd);
+  const moved: ReviewIssue = { ...issue, start, end, original: client.slice(start, end), replacement: widen(issue.replacement) };
+  if (issue.options) moved.options = issue.options.map(widen);
+  return moved;
 }
 
 /**

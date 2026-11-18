@@ -51,7 +51,8 @@ export interface OverlayView {
 
 export interface OverlayActions {
   pillClick: (e: MouseEvent) => void;
-  accept: (id: number, e: MouseEvent) => Promise<void>;
+  /** `choice`: the option picked on a possible issue. */
+  accept: (id: number, e: MouseEvent, choice?: string) => Promise<void>;
   dismiss: (id: number) => void;
   acceptAll: (e: MouseEvent) => Promise<void>;
   undo: (e: MouseEvent) => Promise<void>;
@@ -107,6 +108,38 @@ function badge(kind: PillKind, count: number): string | null {
   if (kind === "all_good") return "✓";
   if (kind === "error" || kind === "signed_out") return "!";
   return null;
+}
+
+/**
+ * A possible issue (a Tibetan rule is unsure), as on the web editor: the words, why, one button per
+ * option and "Keep as is". Nothing changes unless the user picks an option.
+ */
+function PossibleCard({ card, busy, onPick, onKeep, onWrong }: { card: Card; busy: boolean; onPick: (e: MouseEvent, option: string) => void; onKeep: () => void; onWrong: (e: MouseEvent) => void }) {
+  const bo = isTibetan(card.original + (card.options ?? []).join("")) ? "bo" : "";
+  return (
+    <article class="card card-possible" aria-label={t("card.possibleAria")}>
+      <header class="card-head">
+        <span class="chip chip-possible">{t("card.possible")}</span>
+      </header>
+      <p class="diff">
+        <span class={`flag ${bo}`}>{card.word.before}</span>
+      </p>
+      {card.explanation ? <p class={`why ${bo}`}>{card.explanation}</p> : null}
+      <div class="row">
+        {(card.options ?? []).map((option) => (
+          <button key={option} type="button" class={`btn ${isTibetan(option) ? "bo" : ""}`} disabled={busy} onMouseDown={keepFocus} onClick={(e) => onPick(e, option)}>
+            {option}
+          </button>
+        ))}
+        <button type="button" class="btn" disabled={busy} onMouseDown={keepFocus} onClick={onKeep}>
+          {t("card.keep")}
+        </button>
+        <button type="button" class="link right" onMouseDown={keepFocus} onClick={onWrong}>
+          {t("fb.wrong")}
+        </button>
+      </div>
+    </article>
+  );
 }
 
 function SuggestionCard({ card, busy, onAccept, onDismiss, onWrong }: { card: Card; busy: boolean; onAccept: (e: MouseEvent) => void; onDismiss: () => void; onWrong: (e: MouseEvent) => void }) {
@@ -169,6 +202,8 @@ function Panel({ v, a }: { v: CardView; a: OverlayActions }) {
   // Tabs and feedback belong to the card opened from the pill, not to a word's hover card.
   const full = v.focus === null && !v.signedOut;
   const tab: Tab = full ? v.tab : "review";
+  // What Accept all applies: possible issues are left for the user to decide one by one.
+  const sure = v.cards.filter((c) => !c.options).length;
   return (
     <section
       class="panel"
@@ -215,17 +250,21 @@ function Panel({ v, a }: { v: CardView; a: OverlayActions }) {
           </>
         ) : null}
         {!v.draft && tab === "review"
-          ? shown.map((c) => (
-              <SuggestionCard key={c.id} card={c} busy={v.busy} onAccept={(e) => void a.accept(c.id, e)} onDismiss={() => a.dismiss(c.id)} onWrong={(e) => a.wrong(c.id, e)} />
-            ))
+          ? shown.map((c) =>
+              c.options ? (
+                <PossibleCard key={c.id} card={c} busy={v.busy} onPick={(e, option) => void a.accept(c.id, e, option)} onKeep={() => a.dismiss(c.id)} onWrong={(e) => a.wrong(c.id, e)} />
+              ) : (
+                <SuggestionCard key={c.id} card={c} busy={v.busy} onAccept={(e) => void a.accept(c.id, e)} onDismiss={() => a.dismiss(c.id)} onWrong={(e) => a.wrong(c.id, e)} />
+              ),
+            )
           : null}
         {!v.draft && tab === "review" && v.fbNote ? <p class="note">{v.fbNote}</p> : null}
       </div>
-      {full && !v.draft && tab === "review" && (v.cards.length > 1 || v.canUndo || v.canRate) ? (
+      {full && !v.draft && tab === "review" && (sure > 1 || v.canUndo || v.canRate) ? (
         <footer class="panel-foot">
-          {v.cards.length > 1 ? (
+          {sure > 1 ? (
             <button type="button" class="btn pri" disabled={v.busy} onClick={(e) => void a.acceptAll(e)}>
-              {t("card.acceptAll", { n: v.cards.length })}
+              {t("card.acceptAll", { n: sure })}
             </button>
           ) : null}
           {v.canUndo ? (

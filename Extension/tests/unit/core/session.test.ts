@@ -5,7 +5,9 @@ import { describe, expect, it } from "vitest";
 import type { Correction } from "../../../src/core/api-types";
 import { replaceRange } from "../../../src/core/issue";
 import {
+  cards,
   CheckSession,
+  toIssues,
   checkedPart,
   diff,
   shiftWindow,
@@ -444,6 +446,84 @@ describe("session limits", () => {
     s.setText("I has a apple");
     expect(req && s.finishCheck(req, api.answer(req.part))).toBeNull();
     expect(s.state.status).toBe("idle");
+  });
+});
+
+describe("possible issues (EXT-5)", () => {
+  const TEXT = "ཡིག་གེ་ཡིན་པས་བཀྲ་ཤིས།";
+  function flagging(): FakeApi {
+    return {
+      calls: 0,
+      answer: (t) => ({
+        ok: true,
+        requestId: "req-1",
+        response: {
+          original: t,
+          corrections: [correction(t, "ཡིག་གེ", "ཡི་གེ")],
+          possibleIssues: [
+            { rule_id: "r1", error_type: "grammar", original: "ཡིན་པས", options: ["ཡིན་པའི", "ཡིན་ནས"], start_index: t.indexOf("ཡིན་པས"), end_index: t.indexOf("ཡིན་པས") + 6, explanation: "Unsure" },
+          ],
+        },
+      }),
+    };
+  }
+
+  it("are shown after the corrections with their options", () => {
+    const s = session();
+    s.setText(TEXT, 0);
+    run(s, flagging(), s.check());
+    const list = cards(s.state);
+    expect(list.map((c) => [c.original, c.options])).toEqual([
+      ["ཡིག་གེ", undefined],
+      ["ཡིན་པས", ["ཡིན་པའི", "ཡིན་ནས"]],
+    ]);
+  });
+
+  it("drop unsafe, repeated and no-op options; advice without options is kept", () => {
+    const issues = toIssues({
+      original: "abc def",
+      possibleIssues: [
+        { original: "abc", options: ["abc", "ab\u202ec", "abd", "abd", "x".repeat(500)], start_index: 0, end_index: 3, error_type: "spelling" },
+        { original: "def", options: [], start_index: 4, end_index: 7 },
+        { original: "", options: ["z"], start_index: 0, end_index: 0 },
+      ],
+    });
+    expect(issues.map((i) => [i.original, i.replacement, i.options, i.type])).toEqual([
+      ["abc", "abd", ["abd"], "spelling"],
+      ["def", "def", [], "grammar"],
+    ]);
+  });
+
+  it("are applied only with one of their options", () => {
+    const s = session();
+    s.setText(TEXT, 0);
+    run(s, flagging(), s.check());
+    const id = idOf(s, "ཡིན་པས");
+    expect(s.accept(id)).toBeNull();
+    expect(s.accept(id, "ཡིན་ཏེ")).toBeNull();
+    expect(originals(s)).toContain("ཡིན་པས"); // still offered
+    expect(s.accept(id, "ཡིན་ནས")?.after).toBe("ཡིག་གེ་ཡིན་ནས་བཀྲ་ཤིས།");
+    expect(s.suggestionReport().find((r) => r.original === "ཡིན་པས")).toMatchObject({ replacement: "ཡིན་ནས", status: "accepted" });
+  });
+
+  it("are left out of Accept all", () => {
+    const s = session();
+    s.setText(TEXT, 0);
+    run(s, flagging(), s.check());
+    expect(s.issueIdsBackToFront()).toEqual([idOf(s, "ཡིག་གེ")]);
+    expect(s.acceptAll()?.after).toBe("ཡི་གེ་ཡིན་པས་བཀྲ་ཤིས།");
+    expect(originals(s)).toEqual(["ཡིན་པས"]);
+  });
+
+  it("Keep as is keeps the flag away on the next check", () => {
+    const s = session();
+    s.setText(TEXT, 0);
+    const api = flagging();
+    run(s, api, s.check());
+    s.dismiss(idOf(s, "ཡིན་པས"));
+    s.setText(`${TEXT} `, 0);
+    run(s, api, s.check());
+    expect(originals(s)).toEqual(["ཡིག་གེ"]);
   });
 });
 

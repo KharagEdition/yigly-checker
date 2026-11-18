@@ -396,9 +396,9 @@ export class Controller {
     return true;
   }
 
-  private async acceptOne(id: number): Promise<boolean> {
+  private async acceptOne(id: number, choice?: string): Promise<boolean> {
     const snap = this.session.snapshot();
-    const applied = this.session.accept(id);
+    const applied = this.session.accept(id, choice);
     if (!applied) return false;
     if (this.field && this.field.adapter.getText() !== applied.before) {
       this.session.restore(snap);
@@ -413,11 +413,12 @@ export class Controller {
     return true;
   }
 
-  private readonly accept = async (id: number, e: MouseEvent) => {
+  /** Accept, or for a possible issue the option the user picked. */
+  private readonly accept = async (id: number, e: MouseEvent, choice?: string) => {
     if (!e.isTrusted || this.busy) return;
     this.busy = true;
     this.schedule();
-    const ok = await this.acceptOne(id);
+    const ok = await this.acceptOne(id, choice);
     this.busy = false;
     this.notice = ok ? null : t("card.noLongerMatches");
     if (ok && this.focusIssue === id) {
@@ -744,7 +745,7 @@ export class Controller {
       for (const m of marks(s)) {
         for (const r of this.field.adapter.rectsFor(m.start, m.end)) {
           if (r.top + r.height < 0 || r.top > area.height) continue;
-          markBoxes.push({ id: m.id, left: r.left, top: r.top + r.height - 2, width: r.width, style: STYLE_TYPES.has(m.type) });
+          markBoxes.push({ id: m.id, left: r.left, top: r.top + r.height - 2, width: r.width, style: STYLE_TYPES.has(m.type) || m.options !== undefined });
         }
       }
     }

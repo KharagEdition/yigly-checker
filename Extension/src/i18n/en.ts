@@ -26,6 +26,10 @@ export const en = {
   "card.remove": "Remove",
   "card.accept": "Accept",
   "card.dismiss": "Dismiss",
+  // possible issues (web editor.possible, editor.keep)
+  "card.possible": "Possible issue",
+  "card.possibleAria": "Possible issue: pick an option or keep the text",
+  "card.keep": "Keep as is",
   "card.close": "Close",
   "card.acceptAll": "Accept all {n}",
   "card.undo": "Undo",
