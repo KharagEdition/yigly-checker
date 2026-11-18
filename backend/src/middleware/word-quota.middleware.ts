@@ -8,7 +8,8 @@
  *      (or, on unlimited plans, the hidden daily fair-use cap).
  * Steps 0 and 2 check and charge the request's words in one Firestore transaction, so parallel
  * requests can't all pass on the same count (security audit 2026-11-04, BE-6). The words are
- * refunded if the response fails (status >= 400) and kept if it succeeds or the client goes away
+ * refunded if the response fails (status >= 400, or a stream that called markAiFailed) and kept if
+ * it succeeds or the client goes away
  * first (the model call still ran and was paid for; BE-3).
  * The last request may go over the limit; the next one is refused (same as the old token quota).
  *
@@ -24,6 +25,9 @@ import {
   type WordReservation,
 } from '../repositories/word-usage.repository';
 import { billableWords, TIBETAN_WORD_WEIGHT } from '../utils/word-count';
+import { detectLanguage } from '../utils/language.detector';
+import { canonicalLanguage } from '../utils/language-names';
+import { sanitizeForAi } from '../utils/text-sanitizer';
 import { EXTRA_TASKS, type Plan, type PlanLimits } from '../domain/plans';
 import { AppError } from './error.middleware';
 import logger from '../utils/logger';
@@ -60,7 +64,13 @@ export function wordsForRequest(task: WordTask, body: Record<string, unknown>): 
     // Generated text is charged up front at the requested length (maxLength is in characters):
     // about 6 characters per English word, 5 per Tibetan syllable (× its weight).
     const maxLength = typeof body.maxLength === 'number' ? body.maxLength : 0;
-    const generated = /^(bo|bod|tibetan)$/i.test(String(body.language ?? ''))
+    // The output language is decided the way content.service decides it: "auto" (the default) means
+    // the prompt's script, and a named language counts under any alias ("Tibetan", "bod", "BO").
+    // Audit 2026-11-17 API-9: only the labels bo/bod/tibetan were matched, so a Tibetan prompt with
+    // "auto" was charged Tibetan output at the English rate (about 3.6 times too little).
+    const label = String(body.language ?? 'auto');
+    const outputLanguage = label === 'auto' ? detectLanguage(sanitizeForAi(prompt, 2000)) : canonicalLanguage(label);
+    const generated = outputLanguage === 'bo'
       ? Math.ceil(maxLength / 5) * TIBETAN_WORD_WEIGHT
       : Math.ceil(maxLength / 6);
     return { text: prompt, words: billableWords(prompt) + generated };
@@ -115,6 +125,17 @@ export function refusal(
   return null;
 }
 
+const AI_FAILED = 'wordQuotaAiFailed';
+
+/**
+ * For responses that cannot carry the failure in their status code (an SSE stream has already sent
+ * 200 when the model fails): call before ending the response, and its words are refunded like any
+ * other failed request (audit 2026-11-17, API-3).
+ */
+export function markAiFailed(res: Response): void {
+  res.locals[AI_FAILED] = true;
+}
+
 export function wordQuota(task: WordTask) {
   return async function wordQuotaMiddleware(req: Request, res: Response, next: NextFunction): Promise<void> {
     const uid = req.user?.uid;
@@ -128,14 +149,16 @@ export function wordQuota(task: WordTask) {
       const access = await accessService.getAccess(uid);
       const limits = access.words;
 
-      if (limits.maxChars !== null && text.length > limits.maxChars) {
+      // Trimmed: grammar keeps the sent text untrimmed (audit API-1), and edge whitespace is not checked.
+      const length = text.trim().length;
+      if (limits.maxChars !== null && length > limits.maxChars) {
         return next(
           new AppError(
             'TEXT_TOO_LONG_FOR_PLAN',
             `Your plan checks up to ${limits.maxChars.toLocaleString('en-US')} characters at a time. ` +
-              `This text has ${text.length.toLocaleString('en-US')}. Shorten it or upgrade your plan.`,
+              `This text has ${length.toLocaleString('en-US')}. Shorten it or upgrade your plan.`,
             413,
-            { maxChars: limits.maxChars, length: text.length, plan: access.plan },
+            { maxChars: limits.maxChars, length, plan: access.plan },
           ),
         );
       }
@@ -182,7 +205,8 @@ export function wordQuota(task: WordTask) {
       }
     };
     // 'close' follows 'finish', so a request is settled once: refunded if it failed, kept otherwise.
-    res.on('finish', () => settle(res.statusCode >= 400));
+    // A stream that answered 200 and then failed marks itself with markAiFailed (API-3).
+    res.on('finish', () => settle(res.statusCode >= 400 || res.locals?.[AI_FAILED] === true));
     // 'close' without 'finish': the client disconnected before the answer was sent. The model call
     // still ran and was paid for, so the words stay charged (BE-3).
     res.on('close', () => {

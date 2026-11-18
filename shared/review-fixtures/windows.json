@@ -189,7 +189,7 @@
     }
   },
   {
-    "name": "caret inside a surrogate pair never splits it",
+    "name": "caret inside a surrogate pair never splits it, and emoji with no spaces are cut between pairs",
     "input": {
       "text": [
         {
@@ -201,8 +201,8 @@
       "maxChars": 5000
     },
     "expected": {
-      "start": 3000,
-      "end": 3002
+      "start": 502,
+      "end": 5500
     }
   },
   {
@@ -242,6 +242,91 @@
     "expected": {
       "start": 3001,
       "end": 6001
+    }
+  },
+  {
+    "name": "Tibetan with tsheg only (no space, no shad): cut just after a tsheg, never empty",
+    "input": {
+      "text": [
+        {
+          "repeat": "\u0f56\u0f40\u0fb2\u0f0b\u0f64\u0f72\u0f66\u0f0b",
+          "times": 1000
+        }
+      ],
+      "caret": 4001,
+      "maxChars": 5000
+    },
+    "expected": {
+      "start": 1504,
+      "end": 6500
+    }
+  },
+  {
+    "name": "Tibetan with tsheg only and no caret: the end and the part before it, never empty",
+    "input": {
+      "text": [
+        {
+          "repeat": "\u0f56\u0f40\u0fb2\u0f0b\u0f64\u0f72\u0f66\u0f0b",
+          "times": 1000
+        }
+      ],
+      "caret": null,
+      "maxChars": 5000
+    },
+    "expected": {
+      "start": 5500,
+      "end": 8000
+    }
+  },
+  {
+    "name": "Chinese without spaces: cut just after the ideographic full stop",
+    "input": {
+      "text": [
+        {
+          "repeat": "\u6211\u4eec\u4eca\u5929\u53bb\u5b66\u6821\u3002",
+          "times": 1000
+        }
+      ],
+      "caret": 4001,
+      "maxChars": 5000
+    },
+    "expected": {
+      "start": 1504,
+      "end": 6496
+    }
+  },
+  {
+    "name": "Chinese without any punctuation: hard cut at half the window from the caret",
+    "input": {
+      "text": [
+        {
+          "repeat": "\u4e2d",
+          "times": 8000
+        }
+      ],
+      "caret": 4001,
+      "maxChars": 5000
+    },
+    "expected": {
+      "start": 1501,
+      "end": 6501
+    }
+  },
+  {
+    "name": "Tibetan stacks without tsheg: the hard cut never splits a letter from its vowel or subjoined letter",
+    "input": {
+      "text": [
+        {
+          "repeat": "\u0f40\u0fb2\u0f74",
+          "times": 3000
+        }
+      ],
+      "caret": 4500,
+      "maxChars": 5000
+    },
+    "expected": {
+      "start": 2001,
+      "end": 6999
     }
   }
 ]

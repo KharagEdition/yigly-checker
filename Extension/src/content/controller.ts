@@ -10,7 +10,7 @@ import { MAX_TOOL_CHARS, type CheckReply, type Tone, type Versions, type WorkerE
 import { bareRating, draftRating, openDraft, payload, type Draft } from "../core/feedback";
 import { emptyTool, defaultTarget, type Tab, type ToolState, type ToolTab } from "../overlay/Tools";
 import * as place from "../core/placement";
-import { CheckSession, DEBOUNCE_MS, cards, longEnough, marks, type AutoTicket, type CheckAnswer, type CheckOutcome, type CheckRequest } from "../core/session";
+import { CheckSession, DEBOUNCE_MS, cards, checkedPart, longEnough, marks, type AutoTicket, type CheckAnswer, type CheckOutcome, type CheckRequest, type SessionState } from "../core/session";
 import type { PillKind } from "../core/types";
 import { OVERLAY_CSS } from "../overlay/css";
 import { Overlay, type CardView, type MarkBox, type OverlayView } from "../overlay/Overlay";
@@ -77,6 +77,9 @@ export class Controller {
   private notice: string | null = null;
   private markBoxes: MarkBox[] = [];
   private resize: ResizeObserver | null = null;
+  /** Re-measures when the editor's DOM changes under the text (images load, the page re-renders): EXT-11. */
+  private mutations: MutationObserver | null = null;
+  private shadow: ShadowRoot | null = null;
   private readonly keys = new WeakMap<HTMLElement, string>();
   private lastTrustedInput = 0;
   private dark = false;
@@ -116,7 +119,8 @@ export class Controller {
     d.addEventListener("keydown", this.onKeyDown, true);
     d.defaultView?.addEventListener("resize", this.schedule);
     // A field that already has focus when the script loads.
-    if (d.activeElement) this.attach(d.activeElement);
+    const a = deepActive(d);
+    if (a) this.attach(a);
   }
 
   private started = false;
@@ -139,8 +143,38 @@ export class Controller {
       return;
     }
     this.session.setAutoCheck(this.settings().autoCheck);
-    const a = this.doc.activeElement;
+    const a = deepActive(this.doc);
     if (a) this.attach(a);
+  }
+
+  /**
+   * The account changed in this browser (the worker's storage.local signal, read by content.ts).
+   * Signed out, by the user or because the server ended the session: forget every field's text,
+   * fixes and ratings in this tab. Signed in: a tab that showed "Sign in" can check again.
+   */
+  authChanged(signedIn: boolean): void {
+    if (!this.started) return;
+    if (signedIn) {
+      if (!this.signedOut && this.session.state.status !== "error") return;
+      this.signedOut = false;
+      this.session.clearError();
+      this.cardOpen = false;
+      this.notice = null;
+      this.schedule();
+      return;
+    }
+    if (this.autoTimer) clearTimeout(this.autoTimer);
+    this.autoTimer = null;
+    this.session.forgetAll();
+    this.resetTools();
+    this.rated.clear();
+    this.cardOpen = false;
+    this.focusIssue = null;
+    this.notice = null;
+    this.allGoodUntil = 0;
+    this.signedOut = true;
+    // Follow the field's text again (forgetAll emptied it) without starting a check.
+    this.syncText(false);
   }
 
   /** Hides everything and forgets the field's pending timers; kept results stay parked. */
@@ -153,7 +187,7 @@ export class Controller {
     if (this.field) {
       this.session.park(this.field.key);
       this.field.adapter.dispose();
-      this.resize?.disconnect();
+      this.unwatch();
       this.field = null;
     }
     this.active = false;
@@ -175,7 +209,7 @@ export class Controller {
   }
 
   private attach(target: Element): void {
-    if (!this.enabled()) return;
+    if (!this.enabled() || this.isOverlay(target)) return;
     const root = editableRoot(target);
     if (!root || skipReason(root.el) !== null) {
       this.deactivate();
@@ -189,9 +223,10 @@ export class Controller {
     if (this.field) {
       this.session.park(this.field.key);
       this.field.adapter.dispose();
-      this.resize?.disconnect();
+      this.unwatch();
     }
-    const adapter = root.kind === "textarea" ? new TextareaAdapter(root.el as HTMLTextAreaElement) : new ContentEditableAdapter(root.el);
+    const adapter =
+      root.kind === "textarea" ? new TextareaAdapter(root.el as HTMLTextAreaElement, () => this.mirrorParent()) : new ContentEditableAdapter(root.el);
     const key = this.keyFor(root.el);
     this.field = { el: root.el, adapter, key };
     this.active = true;
@@ -207,7 +242,23 @@ export class Controller {
     this.arm(resumed ? resumed.ticket : this.session.setText(text, caret));
     this.resize = new ResizeObserver(this.schedule);
     this.resize.observe(root.el);
+    this.mutations = new MutationObserver(this.schedule);
+    this.mutations.observe(root.el, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["style", "class"] });
     this.schedule();
+  }
+
+  /** Stops watching the field's size and DOM. */
+  private unwatch(): void {
+    this.resize?.disconnect();
+    this.resize = null;
+    this.mutations?.disconnect();
+    this.mutations = null;
+  }
+
+  /** The closed shadow root (made on first use): the textarea's measuring copy lives there. */
+  private mirrorParent(): ParentNode {
+    this.ensureHost();
+    return this.shadow ?? this.doc.documentElement;
   }
 
   private deactivate(): void {
@@ -217,7 +268,7 @@ export class Controller {
   }
 
   private readonly onFocusIn = (e: FocusEvent) => {
-    const t = e.target;
+    const t = targetOf(e);
     if (t instanceof Element && !this.isOverlay(t)) {
       if (this.checkOrphaned()) return;
       this.attach(t);
@@ -279,18 +330,20 @@ export class Controller {
     if (next instanceof Element && (this.isOverlay(next) || (this.field && this.field.el.contains(next)))) return;
     // Results stay (plan §4 step 6); the pill hides until the field has focus again.
     setTimeout(() => {
-      const a = this.doc.activeElement;
+      const a = deepActive(this.doc);
       if (this.field && a && (this.field.el === a || this.field.el.contains(a))) return;
       if (!this.inCard) this.deactivate();
     }, 0);
   };
 
   private readonly onTrusted = (e: Event) => {
-    if (e.isTrusted && this.field && e.target instanceof Node && this.field.el.contains(e.target)) this.lastTrustedInput = Date.now();
+    const t = targetOf(e);
+    if (e.isTrusted && this.field && t instanceof Node && this.field.el.contains(t)) this.lastTrustedInput = Date.now();
   };
 
   private readonly onInput = (e: Event) => {
-    if (!this.field || !(e.target instanceof Node) || !this.field.el.contains(e.target)) return;
+    const t = targetOf(e);
+    if (!this.field || !(t instanceof Node) || !this.field.el.contains(t)) return;
     if (this.checkOrphaned()) return;
     this.notice = null;
     // A page script can fire input events itself; only the user's own typing may start an
@@ -332,8 +385,10 @@ export class Controller {
     return this.host !== null && this.doc.activeElement === this.host;
   }
 
+  /** Our own overlay, including elements inside its shadow root (composedPath reaches them when it is open). */
   private isOverlay(el: Element): boolean {
-    return this.host !== null && (el === this.host || this.host.contains(el));
+    if (this.host === null) return false;
+    return el === this.host || this.host.contains(el) || (this.shadow !== null && el.getRootNode() === this.shadow);
   }
 
   // ------------------------------------------------------------------ checks
@@ -419,9 +474,15 @@ export class Controller {
     // Opened with the keyboard (Enter or Space on the pill): focus moves into the card (EXT-20).
     this.focusCard = e.detail === 0;
     if (this.signedOut) {
-      this.cardOpen = !this.cardOpen;
-      this.schedule();
-      return;
+      if (this.cardOpen) {
+        this.cardOpen = false;
+        this.schedule();
+        return;
+      }
+      // Try again: the user may have signed in somewhere this tab did not hear about. If still
+      // signed out, the check answers so and the card opens with "Sign in".
+      this.signedOut = false;
+      this.session.clearError();
     }
     this.syncText();
     const s = this.session.state;
@@ -456,9 +517,9 @@ export class Controller {
     return true;
   }
 
-  private async acceptOne(id: number): Promise<boolean> {
+  private async acceptOne(id: number, choice?: string): Promise<boolean> {
     const snap = this.session.snapshot();
-    const applied = this.session.accept(id);
+    const applied = this.session.accept(id, choice);
     if (!applied) return false;
     if (this.field && this.field.adapter.getText() !== applied.before) {
       this.session.restore(snap);
@@ -478,11 +539,12 @@ export class Controller {
     return this.field?.adapter.isComposing() ? t("card.finishTyping") : t("card.noLongerMatches");
   }
 
-  private readonly accept = async (id: number, e: MouseEvent) => {
+  /** Accept, or for a possible issue the option the user picked. */
+  private readonly accept = async (id: number, e: MouseEvent, choice?: string) => {
     if (!e.isTrusted || this.busy) return;
     this.busy = true;
     this.schedule();
-    const ok = await this.acceptOne(id);
+    const ok = await this.acceptOne(id, choice);
     this.busy = false;
     this.notice = ok ? null : this.failNote();
     if (ok && this.focusIssue === id) {
@@ -637,6 +699,12 @@ export class Controller {
     return s.status === "ready" && s.requestId ? s.requestId : null;
   }
 
+  /** The session as feedback reports it: its text is only the part that was checked (EXT-14). */
+  private feedbackState(): SessionState {
+    const s = this.session.state;
+    return { ...s, text: checkedPart(s) };
+  }
+
   private sendFeedback(body: Record<string, unknown>): Promise<boolean> {
     return this.opts.ask<null>({ action: "feedback", payload: body }).then((r) => r.ok);
   }
@@ -664,18 +732,18 @@ export class Controller {
     const key = this.ratingKey();
     if (!e.isTrusted || !key || this.rated.has(key)) return;
     this.rated.set(key, "down");
-    this.openForm(openDraft("thumbs_down", this.session.state));
+    this.openForm(openDraft("thumbs_down", this.feedbackState()));
   };
 
   private readonly wrong = (id: number, e: MouseEvent) => {
     if (!e.isTrusted) return;
     const card = cards(this.session.state).find((c) => c.id === id);
-    if (card) this.openForm(openDraft("suggestion", this.session.state, card));
+    if (card) this.openForm(openDraft("suggestion", this.feedbackState(), card));
   };
 
   private readonly report = (e: MouseEvent) => {
     if (!e.isTrusted) return;
-    this.openForm(openDraft("check", this.session.state));
+    this.openForm(openDraft("check", this.feedbackState()));
   };
 
   private readonly draftChange = (d: Draft) => {
@@ -698,7 +766,7 @@ export class Controller {
     this.schedule();
     const state = this.session.state;
     const suggestions = d.entry === "check" ? this.session.suggestionReport() : undefined;
-    const ok = await this.sendFeedback(payload(state, cards(state), draftRating(d), d, suggestions));
+    const ok = await this.sendFeedback(payload(this.feedbackState(), cards(state), draftRating(d), d, suggestions));
     if (this.draft !== d) return;
     if (ok) {
       const key = this.ratingKey();
@@ -768,6 +836,7 @@ export class Controller {
     const host = this.doc.createElement("yigly-overlay");
     host.style.cssText = "all: initial; position: fixed; inset: 0; pointer-events: none; z-index: 2147483646;";
     const shadow = host.attachShadow({ mode: __YIGLY_SHADOW_MODE__ });
+    this.shadow = shadow;
     const style = this.doc.createElement("style");
     style.textContent = OVERLAY_CSS;
     const mount = this.doc.createElement("div");
@@ -800,10 +869,13 @@ export class Controller {
 
     const markBoxes: MarkBox[] = [];
     if (s.text === this.field.adapter.getText()) {
-      for (const m of marks(s)) {
-        for (const r of this.field.adapter.rectsFor(m.start, m.end)) {
+      const shown = marks(s);
+      // One text map (or mirror) for every underline of this frame.
+      const rects = this.field.adapter.rectsForAll(shown);
+      for (const [k, m] of shown.entries()) {
+        for (const r of rects[k] ?? []) {
           if (r.top + r.height < 0 || r.top > area.height) continue;
-          markBoxes.push({ id: m.id, left: r.left, top: r.top + r.height - 2, width: r.width, style: STYLE_TYPES.has(m.type) });
+          markBoxes.push({ id: m.id, left: r.left, top: r.top + r.height - 2, width: r.width, style: STYLE_TYPES.has(m.type) || m.options !== undefined });
         }
       }
     }
@@ -933,12 +1005,39 @@ export class Controller {
 }
 
 /**
+ * The element an event really started on: inside an open shadow root, `e.target` seen from the
+ * document is only the shadow host (audit EXT-7).
+ */
+function targetOf(e: Event): EventTarget | null {
+  const path = typeof e.composedPath === "function" ? e.composedPath() : [];
+  return path[0] ?? e.target;
+}
+
+/** The focused element, looking into open shadow roots (a web component's own textarea). */
+export function deepActive(doc: Document): Element | null {
+  let a: Element | null = doc.activeElement;
+  while (a?.shadowRoot?.activeElement) a = a.shadowRoot.activeElement;
+  return a;
+}
+
+/**
+ * A frame with no address of its own (about:blank, about:srcdoc, blob:), where rich editors put a
+ * designMode document: it is judged by the pages it is inside (audit EXT-6).
+ */
+function inheritsOrigin(href: string): boolean {
+  return /^(about:|blob:)/i.test(href);
+}
+
+/**
  * True when this frame or any frame above it is on a site that is off (plan §7.4). An iframe
  * inside a bank page, such as a support chat, is off too (security review L4).
  */
 export function frameBlocked(doc: Document): boolean {
-  if (blockedUrl(doc.location.href)) return true;
   const ancestors = doc.location.ancestorOrigins;
+  if (inheritsOrigin(doc.location.href)) {
+    // Only inside a page, and only when every page above it may be checked (below).
+    if (!ancestors || ancestors.length === 0) return true;
+  } else if (blockedUrl(doc.location.href)) return true;
   if (!ancestors) return false;
   for (let i = 0; i < ancestors.length; i++) {
     const origin = ancestors.item(i);

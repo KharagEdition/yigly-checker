@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Fixture: editor frames and shadow DOM</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;margin:40px} iframe{width:560px;height:160px;border:1px solid #999;display:block;margin-bottom:16px}</style>
+</head>
+<body>
+<h1>Editors in about:blank / srcdoc frames and in shadow DOM</h1>
+<!-- A rich editor that writes its own about:blank document and turns designMode on (TinyMCE-style). -->
+<iframe id="blank" title="designMode editor"></iframe>
+<!-- An editor document given as srcdoc. -->
+<iframe id="srcdoc" title="srcdoc editor" srcdoc="<!doctype html><html><body contenteditable='true' style='min-height:120px;font:16px system-ui'></body></html>"></iframe>
+<!-- A web component with its own textarea and contenteditable in an open shadow root. -->
+<x-composer id="comp"></x-composer>
+<script>
+  const f = document.getElementById("blank");
+  const d = f.contentDocument;
+  d.open();
+  d.write("<!doctype html><html><head><style>body{min-height:120px;font:16px system-ui}</style></head><body></body></html>");
+  d.close();
+  d.designMode = "on";
+
+  customElements.define("x-composer", class extends HTMLElement {
+    constructor() {
+      super();
+      const root = this.attachShadow({ mode: "open" });
+      root.innerHTML =
+        '<textarea id="st" aria-label="shadow textarea" style="width:520px;height:120px;font:16px/1.5 system-ui;padding:8px"></textarea>' +
+        '<div id="sce" contenteditable="true" aria-label="shadow editor" style="width:520px;min-height:100px;border:1px solid #999;margin-top:12px;padding:8px"></div>';
+    }
+  });
+</script>
+</body>
+</html>

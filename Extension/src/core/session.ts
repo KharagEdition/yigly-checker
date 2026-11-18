@@ -9,7 +9,7 @@
 // 3 s timer and the request, then hands the answer back. A ticket or request that was cancelled
 // (the Rust `job.abort()`) is recognised by its job number and ignored.
 
-import type { Correction } from "./api-types";
+import type { Correction, PossibleIssue } from "./api-types";
 import {
   acceptableReplacement,
   anchor,
@@ -50,6 +50,11 @@ export type { Card, CheckStatus, SuggestionReport };
  */
 export interface SessionState extends ViewSessionState {
   issues: ReviewIssue[];
+  /**
+   * The part of `text` the last check was sent for (a long text is checked around the caret),
+   * followed through Yigly's fixes and the user's typing. Feedback sends only this part.
+   */
+  checkedWindow: { start: number; end: number } | null;
 }
 
 export function emptyState(text = ""): SessionState {
@@ -67,7 +72,32 @@ export function emptyState(text = ""): SessionState {
     requestId: null,
     model: null,
     provider: null,
+    checkedWindow: null,
   };
+}
+
+/** `w` after [start, end) of the text was replaced by `length` units; null when the edit removed it all. */
+export function shiftWindow(w: { start: number; end: number } | null, start: number, end: number, length: number): { start: number; end: number } | null {
+  if (!w) return null;
+  const shift = length - (end - start);
+  if (end <= w.start) return { start: w.start + shift, end: w.end + shift };
+  if (start >= w.end) return w;
+  // The edit overlaps the window: the window keeps its start (or the edit's) and grows or shrinks with it.
+  const s = Math.min(w.start, start);
+  const e = Math.max(w.end + shift, start + length);
+  return e > s ? { start: s, end: e } : null;
+}
+
+/**
+ * The text feedback reports: the part that was checked, not the whole field (audit EXT-14). A long
+ * email checked around the caret sends only that part, as the check did.
+ */
+export function checkedPart(state: SessionState): string {
+  const w = state.checkedWindow;
+  if (!w) return checkWindow(state.text, null, WINDOW_CHARS).part;
+  const start = Math.max(0, Math.min(w.start, state.text.length));
+  const end = Math.max(start, Math.min(w.end, state.text.length));
+  return state.text.slice(start, end);
 }
 
 /** One replacement in the field: UTF-16 [start, end) of the text as it is just before this edit. */
@@ -106,15 +136,22 @@ export function diff(before: string, after: string): Applied {
 
 /** The cards as the UI shows them: the whole word before and after. */
 export function cards(state: SessionState): Card[] {
-  return state.issues.map((i) => ({
-    id: i.id,
-    type: i.type,
-    original: i.original,
-    replacement: i.replacement,
-    explanation: i.explanation,
-    word: wordChange(i, state.text),
-  }));
+  return state.issues.map((i) => {
+    const card: Card = {
+      id: i.id,
+      type: i.type,
+      original: i.original,
+      replacement: i.replacement,
+      explanation: i.explanation,
+      word: wordChange(i, state.text),
+    };
+    if (i.options) card.options = [...i.options];
+    return card;
+  });
 }
+
+/** Most options shown for one possible issue. */
+export const MAX_OPTIONS = 5;
 
 /** The fixes that get an underline: at most MAX_MARKS, in list order, with offsets that fit. */
 export function marks(state: SessionState): ReviewIssue[] {
@@ -164,6 +201,8 @@ export function isPlanLimit(code: string | null): boolean {
 export interface CheckAnswer {
   original?: string;
   corrections?: Partial<Correction>[];
+  /** Tibetan rule flags: shown with their options and "Keep as is", never applied by Accept all. */
+  possibleIssues?: Partial<PossibleIssue>[];
   honorificRegister?: string | null;
   meta?: { model?: string | null; provider?: string | null } | null;
 }
@@ -209,6 +248,30 @@ export function toIssues(r: CheckAnswer): ReviewIssue[] {
       confidence: c.confidence ?? 0,
     });
   }
+  // Possible issues come after the corrections (as on the web). Every option passes the same
+  // safety filters as a correction's replacement; unsafe or repeated ones are dropped.
+  for (const p of r.possibleIssues ?? []) {
+    const original = typeof p.original === "string" ? p.original : "";
+    if (!original) continue;
+    const options: string[] = [];
+    for (const o of Array.isArray(p.options) ? p.options : []) {
+      if (typeof o !== "string" || o === original || options.includes(o)) continue;
+      if (!acceptableReplacement(original, o) || !keepsListMarkers(original, o)) continue;
+      options.push(o);
+      if (options.length >= MAX_OPTIONS) break;
+    }
+    out.push({
+      id: out.length,
+      type: issueTypeFromErrorType(p.error_type ?? ""),
+      start: p.start_index ?? 0,
+      end: p.end_index ?? 0,
+      original,
+      replacement: options[0] ?? original,
+      explanation: typeof p.explanation === "string" ? p.explanation : "",
+      confidence: 0.5,
+      options,
+    });
+  }
   return out;
 }
 
@@ -226,7 +289,7 @@ export function followEdit(issues: ReviewIssue[], before: string, after: string)
 }
 
 function keyOf(i: ReviewIssue): string {
-  return `${i.original}→${i.replacement}`;
+  return i.options ? `${i.original}→?` : `${i.original}→${i.replacement}`;
 }
 
 function maxCharsOf(e: CheckError): number | null {
@@ -347,6 +410,8 @@ export class CheckSession {
     // Move the fixes after the user's edit by its length first, so a long paste or a paragraph
     // typed above a fix does not push it out of anchor's 40-unit search (audit EXT-15).
     const kept = old.issues.length === 0 ? [] : anchor(followEdit(old.issues, old.text, text), text);
+    const change = diff(old.text, text).edits[0];
+    const checkedWindow = change ? shiftWindow(old.checkedWindow, change.start, change.end, change.replacement.length) : old.checkedWindow;
     this.st =
       kept.length === 0
         ? emptyState(text)
@@ -358,6 +423,7 @@ export class CheckSession {
             requestId: old.requestId,
             model: old.model,
             provider: old.provider,
+            checkedWindow,
           };
     return this.scheduleAuto(text);
   }
@@ -423,6 +489,7 @@ export class CheckSession {
       s.requestId = outcome.requestId;
       s.model = r.meta?.model || null;
       s.provider = r.meta?.provider || null;
+      s.checkedWindow = { start: req.offset, end: req.offset + req.part.length };
     } else {
       s.status = "error";
       s.issues = [];
@@ -485,6 +552,16 @@ export class CheckSession {
     return { ticket: this.setText(text, caret) };
   }
 
+  /** Drops a failed check's error (the user signed in since): the text waits for a new check. */
+  clearError(): void {
+    const s = this.st;
+    if (s.status !== "error") return;
+    s.status = "idle";
+    s.error = null;
+    s.errorCode = null;
+    s.planLimit = false;
+  }
+
   /** Signed out: forgets every field's fixes. */
   forgetAll(): void {
     this.parked = [];
@@ -503,11 +580,16 @@ export class CheckSession {
     this.outcomes.push({ original: issue.original, replacement: issue.replacement, type: issue.type, status });
   }
 
-  /** Applies one fix. null if that spot no longer matches (the stale fix is dropped). */
-  accept(id: number): Applied | null {
+  /**
+   * Applies one fix. null if that spot no longer matches (the stale fix is dropped). A possible
+   * issue needs `choice`, one of its options; anything else changes nothing.
+   */
+  accept(id: number, choice?: string): Applied | null {
     const s = this.st;
-    const issue = s.issues.find((i) => i.id === id);
-    if (!issue) return null;
+    const found = s.issues.find((i) => i.id === id);
+    if (!found) return null;
+    if (found.options && (choice === undefined || !found.options.includes(choice))) return null;
+    const issue: ReviewIssue = found.options ? { ...found, replacement: choice as string } : found;
     const at = locateIn(issue, s.text);
     if (!at) {
       s.issues = s.issues.filter((i) => i.id !== id);
@@ -534,6 +616,7 @@ export class CheckSession {
       ...s,
       text: newText,
       issues: remaining,
+      checkedWindow: shiftWindow(s.checkedWindow, start, end, issue.replacement.length),
       checkedText: newText,
       undoText: s.text,
       redoText: null,
@@ -555,9 +638,13 @@ export class CheckSession {
     return diff(before, newText);
   }
 
-  /** The open fixes, last in the text first: accepting them in this order leaves the offsets of the ones still to come untouched. */
+  /**
+   * The open fixes Accept all applies, last in the text first: accepting them in this order leaves
+   * the offsets of the ones still to come untouched. Possible issues are left for the user.
+   */
   issueIdsBackToFront(): number[] {
     return this.st.issues
+      .filter((i) => !i.options)
       .map((i) => [i.start, i.id] as const)
       .sort((a, b) => b[0] - a[0] || b[1] - a[1])
       .map(([, id]) => id);
@@ -584,6 +671,10 @@ export class CheckSession {
     const edits: Edit[] = [];
     const unapplied: ReviewIssue[] = [];
     for (const issue of ordered) {
+      if (issue.options) {
+        unapplied.push(issue); // a possible issue: the user decides
+        continue;
+      }
       const at = locateIn(issue, s.text);
       const last = edits[edits.length - 1];
       if (at && (!last || at[1] <= last.start)) {
@@ -598,7 +689,10 @@ export class CheckSession {
     if (edits.length === 0) return null;
     unapplied.sort((a, b) => a.id - b.id);
     this.remember(s.text);
-    this.st = { ...s, text, issues: unapplied, checkedText: text, undoText: s.text, redoText: null, status: "ready" };
+    // Edits run back to front, so each one's offsets hold on the window as moved by the ones before.
+    let checkedWindow = s.checkedWindow;
+    for (const ed of edits) checkedWindow = shiftWindow(checkedWindow, ed.start, ed.end, ed.replacement.length);
+    this.st = { ...s, checkedWindow, text, issues: unapplied, checkedText: text, undoText: s.text, redoText: null, status: "ready" };
     return { before: s.text, after: text, edits };
   }
 

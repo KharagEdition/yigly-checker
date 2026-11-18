@@ -17,7 +17,7 @@ import { auth, getGoogleProvider } from "./firebase";
 import { apiClient, ApiError } from "./api-client";
 import { clearTokens } from "./auth";
 import { authErrorCode, authErrorKey } from "./email-auth";
-import { clearCachedResults } from "./ai-result-cache";
+import { clearLocalUserData } from "./local-user-data";
 import { resetProfile } from "./profile-store";
 import type { MessageKey } from "./i18n";
 
@@ -69,7 +69,7 @@ async function forgetSession(): Promise<void> {
   }
   clearTokens();
   resetProfile();
-  clearCachedResults();
+  clearLocalUserData(); // drafts, review cache, kept AI results: the deleted account's text
 }
 
 /**

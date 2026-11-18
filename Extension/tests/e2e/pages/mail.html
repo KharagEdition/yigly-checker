@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Fixture: mail replies</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;margin:40px} .ed{width:560px;min-height:140px;border:1px solid #999;padding:8px;margin-bottom:16px}</style>
+</head>
+<body>
+<h1>Mail composers with quoted mail</h1>
+<!-- Gmail reply: the user's text, then .gmail_quote with the earlier mail. -->
+<div id="gmail" class="ed" contenteditable="true" aria-label="Gmail reply"><div id="gmail-mine"><br></div><br><div class="gmail_quote"><div class="gmail_attr">On Mon, Ann wrote:</div><blockquote class="gmail_quote">Teh old mail from Ann, recieve it.</blockquote></div></div>
+<!-- Outlook reply: the user's text, then the "From: … Sent: …" header and the earlier mail. -->
+<div id="outlook" class="ed" contenteditable="true" aria-label="Outlook reply"><div id="outlook-mine"><br></div><div id="appendonsend"></div><hr><div id="divRplyFwdMsg"><b>From:</b> Ann<br><b>Sent:</b> Monday</div><div>Teh earlier mail, recieve it.</div></div>
+</body>
+</html>

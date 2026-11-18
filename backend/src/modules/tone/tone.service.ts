@@ -37,6 +37,8 @@ export const toneService = {
     tokenTracking?: { uid: string; reservationId: string; dateKey: string; estimatedTokens: number },
   ): Promise<ToneAdjustResult> {
     // Sanitize input
+    // The AI time budget counts from here, so waiting for a free AI slot is not added on top (API-4).
+    const arrivedAt = Date.now();
     const sanitizedText = sanitizeForAi(dto.text, 5000);
 
     // Check for gibberish/unintelligible input before processing
@@ -88,6 +90,7 @@ export const toneService = {
 
         // Execute AI call with token tracking if provided
         const rawResponse = await executeAiCall({
+          startedAt: arrivedAt,
           service: 'tone',
           messages,
           textLength: sanitizedText.length,

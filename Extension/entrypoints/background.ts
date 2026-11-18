@@ -3,7 +3,7 @@ import { browser } from "wxt/browser";
 import { ApiClient } from "../src/bg/api";
 import { handleExternal, startSignIn } from "../src/bg/signin";
 import { tokens } from "../src/bg/tokens";
-import { parseWorkerRequest } from "../src/bg/wire";
+import { allowedSender, parseWorkerRequest } from "../src/bg/wire";
 import { createWorker, toBase64 } from "../src/bg/worker";
 
 const FONT_PATH = "/fonts/NotoSerifTibetan-tibetan.woff2";
@@ -33,7 +33,7 @@ export default defineBackground(() => {
   browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (sender.id !== browser.runtime.id) return false;
     const req = parseWorkerRequest(message);
-    if (!req) {
+    if (!req || !allowedSender(req, sender, browser.runtime.getURL("/"))) {
       sendResponse({ ok: false, error: { kind: "bad_request" } });
       return false;
     }
@@ -44,10 +44,8 @@ export default defineBackground(() => {
   // The website's /extension-signin page (externally_connectable allows only that origin).
   browser.runtime.onMessageExternal.addListener((message, sender, sendResponse) => {
     void handleExternal(message, sender, __YIGLY_WEBSITE__, async (firebaseToken) => (await api.login(firebaseToken)).ok).then(
-      (reply) => {
-        if (reply.ok && (message as { type?: string }).type === "yigly-signin") worker.cache.clear();
-        sendResponse(reply);
-      },
+      // A sign-in clears the result cache through tokens.onChange (worker.ts).
+      (reply) => sendResponse(reply),
       () => sendResponse({ ok: false }),
     );
     return true;

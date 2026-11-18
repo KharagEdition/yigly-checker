@@ -19,6 +19,7 @@ import { DesktopHandoff } from "@/components/DesktopHandoff";
 import { useAuth } from "@/contexts/AuthContext";
 import { auth } from "@/lib/firebase";
 import { loopbackTarget } from "@/lib/desktop-signin";
+import { useT } from "@/lib/i18n";
 
 function DesktopSignIn() {
   const params = useSearchParams();
@@ -26,6 +27,7 @@ function DesktopSignIn() {
   const state = params.get("state");
   const target = useMemo(() => loopbackTarget(port, state), [port, state]);
   const { signIn, signOut, isSigningIn } = useAuth();
+  const t = useT();
   const [user, setUser] = useState<User | null>(null);
 
   useEffect(() => onAuthStateChanged(auth, setUser), []);
@@ -35,16 +37,16 @@ function DesktopSignIn() {
       <NavBar />
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
         {!target ? (
-          <p className="text-center">Open this page from Yigly Desktop: click “Sign in with your browser” in the app.</p>
+          <p className="text-center">{t("handoff.desktop.openFromApp")}</p>
         ) : !user ? (
           <>
-            <p className="text-center mb-6">Sign in to use Yigly in every app on this computer.</p>
+            <p className="text-center mb-6">{t("handoff.desktop.signInFirst")}</p>
             <LoginPrompt onSignIn={signIn} isLoading={isSigningIn} />
           </>
         ) : (
           <DesktopHandoff
             target={target}
-            account={user.email || user.displayName || "your Yigly account"}
+            account={user.email || user.displayName || t("handoff.yourAccount")}
             getToken={() => user.getIdToken(true)}
             onUseAnotherAccount={() => void signOut()}
           />

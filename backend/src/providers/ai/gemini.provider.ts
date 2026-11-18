@@ -1,7 +1,7 @@
 import { ChatGoogleGenerativeAI } from '@langchain/google-genai';
 import type { BaseMessage } from '@langchain/core/messages';
 import type { BaseChatModel } from '@langchain/core/language_models/chat_models';
-import type { AiProvider } from './ai.provider';
+import type { AiProvider, AiCallOptions } from './ai.provider';
 import { env } from '../../config/env';
 import logger from '../../utils/logger';
 
@@ -28,13 +28,13 @@ export class GeminiProvider implements AiProvider {
     });
   }
 
-  async invoke(messages: BaseMessage[]): Promise<string> {
-    const response = await this.model.invoke(messages);
+  async invoke(messages: BaseMessage[], options?: AiCallOptions): Promise<string> {
+    const response = await this.model.invoke(messages, { signal: options?.signal });
     return String(response.content);
   }
 
-  async *stream(messages: BaseMessage[]): AsyncIterable<string> {
-    const stream = await this.model.stream(messages);
+  async *stream(messages: BaseMessage[], options?: AiCallOptions): AsyncIterable<string> {
+    const stream = await this.model.stream(messages, { signal: options?.signal });
     for await (const chunk of stream) {
       const text = String(chunk.content);
       if (text) yield text;

@@ -59,28 +59,7 @@ const TryDemo = () => {
               {t("try.demo")}
             </a>
           </div>
-
-          {/* Stats */}
-          <div className="grid grid-cols-3 gap-8 max-w-2xl mx-auto pt-8 border-t border-white/20">
-            <div>
-              <div className="text-3xl md:text-4xl font-bold text-white mb-2">
-                10K+
-              </div>
-              <div className="text-sm text-white/80">{t("try.users")}</div>
-            </div>
-            <div>
-              <div className="text-3xl md:text-4xl font-bold text-white mb-2">
-                95%
-              </div>
-              <div className="text-sm text-white/80">{t("try.accuracy")}</div>
-            </div>
-            <div>
-              <div className="text-3xl md:text-4xl font-bold text-white mb-2">
-                24/7
-              </div>
-              <div className="text-sm text-white/80">{t("try.support")}</div>
-            </div>
-          </div>
+          {/* No user counts, accuracy rates or support hours here: show only numbers we can back up. */}
         </div>
       </div>
     </section>

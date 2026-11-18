@@ -29,6 +29,9 @@ export const bo: Partial<Record<MessageKey, string>> = {
   "card.remove": "འདོར།", // web
   "card.accept": "དང་ལེན།", // web
   "card.dismiss": "དོར།", // web
+  "card.possible": "དོགས་གནས།", // web
+  "card.possibleAria": "དོགས་གནས། གདམ་ག་ཞིག་འདེམས་པའམ་རང་འཇགས་འཇོག",
+  "card.keep": "རང་འཇགས་འཇོག", // web
   "card.close": "ཁ་རྒྱག",
   "card.acceptAll": "{n} ཚང་མ་དང་ལེན།", // web
   "card.undo": "ཕྱིར་ལྡོག",

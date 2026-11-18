@@ -23,16 +23,48 @@ export interface TextMap {
   pieces: Piece[];
 }
 
-/** Elements whose text is not part of what the user is writing (quoted mail, our own nodes). */
-const SKIP_SELECTOR = "[data-yigly-skip], [contenteditable='false'], script, style, noscript, template";
+/**
+ * Elements whose text is not part of what the user is writing: our own nodes, parts the editor
+ * marks read-only, hidden parts, and mail quoted in a reply or forward (audit EXT-3): Gmail's
+ * `.gmail_quote`, the `blockquote type="cite"` of Gmail, Apple Mail and Thunderbird, and the quoted
+ * message container of the new Outlook.
+ */
+const SKIP_SELECTOR = [
+  "[data-yigly-skip]",
+  "[contenteditable='false']",
+  "script",
+  "style",
+  "noscript",
+  "template",
+  "[hidden]",
+  "[aria-hidden='true']",
+  ".gmail_quote",
+  ".gmail_quote_container",
+  "blockquote[type='cite']",
+  "#mail-editor-reference-message-container",
+].join(", ");
+
+/**
+ * Where Outlook (web and desktop HTML) starts the quoted message of a reply or forward: the
+ * "From: … Sent: …" header and everything after it in the editor are the earlier mail, not the
+ * user's writing, so the text ends there.
+ */
+const QUOTE_START = "#divRplyFwdMsg, #appendonsend";
+
+/** Hidden by an inline style (computed styles are too slow for every element on every read). */
+function hiddenInline(el: HTMLElement): boolean {
+  return el.style.display === "none" || el.style.visibility === "hidden";
+}
 
 export function buildTextMap(root: HTMLElement, skipSelector = SKIP_SELECTOR): TextMap {
   let text = "";
   const pieces: Piece[] = [];
+  let stopped = false;
   const newline = () => {
     if (text.length > 0 && !text.endsWith("\n")) text += "\n";
   };
   const walk = (node: Node) => {
+    if (stopped) return;
     if (node.nodeType === Node.TEXT_NODE) {
       const t = node as Text;
       if (t.data.length === 0) return;
@@ -41,7 +73,11 @@ export function buildTextMap(root: HTMLElement, skipSelector = SKIP_SELECTOR): T
       return;
     }
     if (!(node instanceof HTMLElement)) return;
-    if (node !== root && node.matches(skipSelector)) return;
+    if (node !== root && node.matches(QUOTE_START)) {
+      stopped = true;
+      return;
+    }
+    if (node !== root && (node.matches(skipSelector) || hiddenInline(node))) return;
     if (node.tagName === "BR") {
       text += "\n";
       return;
@@ -76,6 +112,17 @@ export function offsetOf(map: TextMap, node: Node, nodeOffset: number): number |
   return null;
 }
 
+/**
+ * The selection that can see inside this element: a shadow root's own (Chrome) when the editor is
+ * in a shadow tree, where the document's selection only reports the shadow host (audit EXT-7).
+ */
+function selectionOf(el: HTMLElement): Selection | null {
+  const root = el.getRootNode();
+  const own = (root as { getSelection?: () => Selection | null }).getSelection;
+  if (typeof ShadowRoot !== "undefined" && root instanceof ShadowRoot && typeof own === "function") return own.call(root);
+  return el.ownerDocument.getSelection();
+}
+
 export class ContentEditableAdapter implements EditorAdapter {
   private readonly ime: CompositionWatch;
 
@@ -95,7 +142,7 @@ export class ContentEditableAdapter implements EditorAdapter {
   }
 
   getSelection(): { start: number; end: number } | null {
-    const sel = this.el.ownerDocument.getSelection();
+    const sel = selectionOf(this.el);
     if (!sel || sel.rangeCount === 0) return null;
     const r = sel.getRangeAt(0);
     if (!this.el.contains(r.startContainer)) return null;
@@ -122,16 +169,24 @@ export class ContentEditableAdapter implements EditorAdapter {
   }
 
   rectsFor(start: number, end: number): Box[] {
-    const r = this.range(start, end);
-    if (!r) return [];
-    return Array.from(r.getClientRects())
-      .filter((x) => x.width > 0 && x.height > 0)
-      .map(toBox);
+    return this.rectsForAll([{ start, end }])[0] ?? [];
+  }
+
+  rectsForAll(ranges: { start: number; end: number }[]): Box[][] {
+    if (ranges.length === 0) return [];
+    const map = this.map();
+    return ranges.map(({ start, end }) => {
+      const r = this.range(start, end, map);
+      if (!r) return [];
+      return Array.from(r.getClientRects())
+        .filter((x) => x.width > 0 && x.height > 0)
+        .map(toBox);
+    });
   }
 
   private select(start: number, end: number): Range | null {
     const r = this.range(start, end);
-    const sel = this.el.ownerDocument.getSelection();
+    const sel = selectionOf(this.el);
     if (!r || !sel) return null;
     this.el.focus();
     sel.removeAllRanges();
