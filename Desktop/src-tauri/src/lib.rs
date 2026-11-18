@@ -288,20 +288,17 @@ fn get_settings(app: App) -> Settings {
 
 #[tauri::command]
 fn set_auto_check(app: App, on: bool) {
-    app.settings.lock().unwrap().auto_check = on;
-    app.save_settings();
+    app.update_settings(|s| s.auto_check = on);
 }
 
 #[tauri::command]
 fn set_enabled(app: App, on: bool) {
-    app.settings.lock().unwrap().enabled = on;
-    app.save_settings();
+    app.update_settings(|s| s.enabled = on);
 }
 
 #[tauri::command]
 fn set_app_enabled(app: App, id: String, on: bool) {
-    app.settings.lock().unwrap().set_app_enabled(&id, on);
-    app.save_settings();
+    app.update_settings(|s| s.set_app_enabled(&id, on));
 }
 
 #[derive(serde::Serialize)]
@@ -375,11 +372,9 @@ async fn dev_sign_in(app: App<'_>) -> Result<UserInfo, String> {
 
 #[tauri::command]
 async fn sign_out(app: App<'_>) -> Result<(), String> {
+    // The backend signs the account out on every device (it revokes all its refresh tokens).
     app.api.logout().await;
-    *app.tokens.lock().unwrap() = Tokens::default();
-    auth::clear_refresh_token();
-    app.session.forget_all();
-    app.set_user(None);
+    app.signed_out();
     Ok(())
 }
 
@@ -459,11 +454,11 @@ fn create_windows(app: &tauri::App) -> tauri::Result<()> {
 
 fn create_tray(app: &tauri::App, assistant: Arc<Assistant>) -> tauri::Result<()> {
     let open = MenuItem::with_id(app, "open", "Open Yigly", true, None::<&str>)?;
-    let enabled = assistant.settings.lock().unwrap().enabled;
-    let pause = CheckMenuItem::with_id(app, "pause", "Pause Yigly", true, !enabled, None::<&str>)?;
+    let paused = settings::paused(&assistant.settings.lock().unwrap());
+    let pause = CheckMenuItem::with_id(app, "pause", "Pause Yigly", true, paused, None::<&str>)?;
+    assistant.set_pause_item(pause.clone());
     let quit = MenuItem::with_id(app, "quit", "Quit Yigly", true, None::<&str>)?;
     let menu = Menu::with_items(app, &[&open, &pause, &PredefinedMenuItem::separator(app)?, &quit])?;
-    let pause_item = pause.clone();
     TrayIconBuilder::with_id("yigly")
         .icon(app.default_window_icon().cloned().expect("app icon"))
         .tooltip("Yigly")
@@ -471,11 +466,9 @@ fn create_tray(app: &tauri::App, assistant: Arc<Assistant>) -> tauri::Result<()>
         .show_menu_on_left_click(false)
         .on_menu_event(move |handle, event| match event.id().as_ref() {
             "open" => show_settings(handle),
-            "pause" => {
-                let paused = pause_item.is_checked().unwrap_or(false);
-                assistant.settings.lock().unwrap().enabled = !paused;
-                assistant.save_settings();
-            }
+            // Toggles the setting itself; the check mark is then set from it (update_settings), so
+            // tray and Settings never disagree.
+            "pause" => assistant.update_settings(|s| s.enabled = !s.enabled),
             "quit" => handle.exit(0),
             _ => {}
         })
@@ -498,10 +491,12 @@ pub fn run() {
             let handle = app.handle().clone();
             let tokens = Arc::new(Mutex::new(Tokens { access: None, refresh: auth::load_refresh_token() }));
             let signed_out_handle = handle.clone();
+            // The server refused the stored sign-in: the same clean-up as Sign out, so the last
+            // account's text and kept fixes don't stay on screen for whoever signs in next.
             let api = ApiClient::new(tokens.clone()).on_signed_out(Arc::new(move || {
-                auth::clear_refresh_token();
-                if let Some(a) = signed_out_handle.try_state::<Arc<Assistant>>() {
-                    a.set_user(None);
+                match signed_out_handle.try_state::<Arc<Assistant>>() {
+                    Some(a) => a.signed_out(),
+                    None => auth::clear_refresh_token(),
                 }
             }));
             let rt = tauri::async_runtime::block_on(async { tokio::runtime::Handle::current() });
