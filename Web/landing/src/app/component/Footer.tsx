@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { PUBLISHER, PRIVACY_URL, TERMS_URL, SUPPORT_EMAIL } from "@/lib/site";
-import { APP_STORE_URL, PLAY_STORE_URL } from "@/lib/config";
+import { APP_STORE_URL, PLAY_STORE_URL, WINDOWS_DOWNLOAD_URL } from "@/lib/config";
 import { TOOLS } from "@/data/tools";
 import { useT, type MessageKey } from "@/lib/i18n";
 
@@ -97,6 +97,13 @@ const Footer = () => {
                 <li>
                   <a href={APP_STORE_URL} className={linkClass}>
                     {t("footer.iphone")}
+                  </a>
+                </li>
+              )}
+              {WINDOWS_DOWNLOAD_URL && (
+                <li>
+                  <a href={WINDOWS_DOWNLOAD_URL} rel="noopener" data-cta="windows_download" data-cta-location="footer" className={linkClass}>
+                    {t("footer.windows")}
                   </a>
                 </li>
               )}

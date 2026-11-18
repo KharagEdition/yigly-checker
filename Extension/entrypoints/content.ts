@@ -1,6 +1,7 @@
 // Content script (plan §5.1): field detection, pill, underlines, card. Runs in every frame, because
 // many editors live in iframes. Never holds a token; asks the worker through named actions only.
 import { browser } from "wxt/browser";
+import { AUTH_SIGNAL, parseAuthSignal } from "../src/bg/wire";
 import { Controller } from "../src/content/controller";
 import { siteInfo, SITE_QUERY } from "../src/content/site";
 import { resolveLang, setLang } from "../src/i18n";
@@ -10,6 +11,10 @@ import { ask } from "../src/ui/ask";
 export default defineContentScript({
   matches: ["https://*/*", "http://*/*"],
   allFrames: true,
+  // Rich editors in about:blank / srcdoc iframes (designMode): run there too. frameBlocked judges
+  // such a frame by the pages it is inside (audit EXT-6).
+  matchAboutBlank: true,
+  matchOriginAsFallback: true,
   runAt: "document_idle",
   async main() {
     const store = createSettingsStore(browser.storage.local, browser.storage.onChanged);
@@ -24,6 +29,14 @@ export default defineContentScript({
       ask,
       openPlans: () => window.open(`${__YIGLY_WEBSITE__}/#pricing`, "_blank", "noopener"),
       settings: () => settings,
+      // After an update or reload the old content script loses its runtime (audit EXT-12).
+      alive: () => {
+        try {
+          return Boolean(browser.runtime?.id);
+        } catch {
+          return false;
+        }
+      },
     });
     store.watch((next) => {
       settings = next;
@@ -31,6 +44,13 @@ export default defineContentScript({
       controller.settingsChanged();
     });
     controller.start();
+
+    // Sign-in and sign-out anywhere in this browser (src/bg/tokens.ts writes the signal).
+    browser.storage.onChanged.addListener((changes, area) => {
+      if (area !== "local" || !(AUTH_SIGNAL in changes)) return;
+      const signal = parseAuthSignal(changes[AUTH_SIGNAL]?.newValue);
+      if (signal) controller.authChanged(signal.signedIn);
+    });
 
     // The popup asks the top frame which site the tab is on, so it needs no "tabs" permission.
     // The host stays on this machine: it only feeds the "Check writing on <site>" switch.

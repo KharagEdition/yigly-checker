@@ -1,3 +1,13 @@
+/* Noto Serif Tibetan (SIL Open Font License 1.1, see fonts/LICENSE-NotoSerifTibetan.txt), bundled:
+   the Tibetan face of docs/design/COLORS.md on every PC, not only where Windows has one. */
+@font-face {
+  font-family: "Noto Serif Tibetan";
+  src: url("./fonts/NotoSerifTibetan-tibetan.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0F00-0FFF, U+200C-200D, U+25CC;
+}
+
 :root {
   --bg: #ffffff;
   --fg: #111418;
@@ -17,11 +27,12 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #17191d;
+    /* Paper, Ink, Mute, Line, Wash (docs/design/COLORS.md, dark). */
+    --bg: #0e1013;
     --fg: #eceef1;
     --muted: #9aa1ab;
     --line: #2c3036;
-    --soft: #1f2227;
+    --soft: #17191d;
     --accent: #eceef1;
     --accent-fg: #111418;
     --del: #f28b82;
@@ -54,7 +65,7 @@ html[data-window="marks"] body {
 }
 
 .bo {
-  font-family: "Microsoft Himalaya", "Noto Serif Tibetan", "Jomolhari", serif;
+  font-family: "Noto Serif Tibetan", "Microsoft Himalaya", "Jomolhari", serif;
   font-size: 1.35em;
   line-height: 1.6;
 }
@@ -515,9 +526,45 @@ button:disabled {
   line-height: 1.4;
 }
 
-.version[aria-pressed="true"] {
+.version {
+  cursor: pointer;
+}
+
+.version[aria-checked="true"] {
   border-color: var(--fg);
   box-shadow: inset 3px 0 0 var(--fg);
+  cursor: auto;
+  /* A long text scrolls inside the chosen version, so the other versions stay in view below it. */
+  max-height: 11em;
+  overflow-y: auto;
+}
+
+/* The versions not chosen show their first 2 lines: click one to read it all. */
+.version:not([aria-checked="true"]) .version-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+/* Scrollbars that are always drawn: WebView2 on Windows 11 otherwise uses overlay scrollbars
+   that only appear on hover, and the card looked as if it could not scroll. */
+.panel-body::-webkit-scrollbar,
+.version::-webkit-scrollbar {
+  width: 10px;
+}
+
+.panel-body::-webkit-scrollbar-thumb,
+.version::-webkit-scrollbar-thumb {
+  background: var(--muted);
+  border: 3px solid var(--bg);
+  border-radius: 6px;
+}
+
+.panel-body::-webkit-scrollbar-track,
+.version::-webkit-scrollbar-track {
+  background: transparent;
 }
 
 .stack {
@@ -528,10 +575,17 @@ button:disabled {
 
 /* ── Underlines (marks window) ──────────────────────── */
 
+/* Underlines (docs/design/COLORS.md): red for mistakes (honorifics too), blue for style. No purple. */
 :root {
-  --mark-error: #e5484d;
-  --mark-style: #3b82f6;
-  --mark-honorific: #8e4ec6;
+  --mark-error: #d93025;
+  --mark-style: #1155cc;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --mark-error: #f28b82;
+    --mark-style: #8ab4f8;
+  }
 }
 
 .marks {
@@ -567,4 +621,10 @@ button:disabled {
   padding: 8px 10px 10px;
   background: var(--bg);
   border-top: 1px solid var(--line);
+}
+
+/* A possible issue: the words a rule is unsure about, dotted (nothing is marked as wrong). */
+.diff .flag {
+  text-decoration: underline dotted var(--muted);
+  text-underline-offset: 3px;
 }

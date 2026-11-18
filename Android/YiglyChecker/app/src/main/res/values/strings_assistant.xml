@@ -24,6 +24,7 @@
     </plurals>
     <string name="a_register">Register: %1$s</string>
     <string name="a_accept_all">Accept all (%1$d)</string>
+    <string name="a_write_failed">Couldn\'t change the text in this app. Nothing was changed; try again.</string>
     <string name="a_all_done">All done</string>
     <string name="a_all_done_desc">Your text reads well.</string>
     <string name="a_checking">Checking your text…</string>

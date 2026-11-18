@@ -210,6 +210,24 @@ class AssistantController(
         openTab(startTab)
     }
 
+    /**
+     * Signed out: forget the text, every result, the plan refusal seen and any open feedback,
+     * without sending anything. The next account starts from nothing.
+     */
+    fun forgetAccount() {
+        feedback?.discard()
+        rewriteJob?.cancel()
+        humanizeJob?.cancel()
+        translateJob?.cancel()
+        toneResults.clear()
+        extrasRefusal = null
+        session.reset()
+        _tab.value = AssistantTab.REVIEW
+        _rewrite.value = RewriteState()
+        _humanize.value = HumanizeState()
+        _translate.value = TranslateState()
+    }
+
     /** The field text changed: results for the old text no longer apply. */
     fun onTextChanged() {
         rewriteJob?.cancel()
@@ -309,8 +327,10 @@ class AssistantController(
             when (val r = repository.adjustTone(text, tone, fresh)) {
                 is ApiResult.Success -> {
                     val origin = ResultOrigin.of(r.requestId, r.data.meta)
-                    if (r.data.variations.isNotEmpty()) toneResults[mode] = r.data.variations to origin
-                    _rewrite.update { it.copy(loading = false, results = r.data.variations, index = 0, origin = origin) }
+                    // Untrusted model output: cleaned as on iOS, empty versions dropped.
+                    val versions = r.data.variations.map { ModelText.clean(it, replacing = text).trim() }.filter { it.isNotEmpty() }
+                    if (versions.isNotEmpty()) toneResults[mode] = versions to origin
+                    _rewrite.update { it.copy(loading = false, results = versions, index = 0, origin = origin) }
                 }
                 is ApiResult.Error -> {
                     trackError(r)
@@ -321,11 +341,14 @@ class AssistantController(
         }
     }
 
-    /** Puts the chosen version into the field. Returns the new text, or null if there is none. */
-    fun useRewrite(): String? {
+    /**
+     * Puts the chosen version into the field through [write]. Returns the new text, or null if there
+     * is none or the field did not take it (then the result stays and the session says why).
+     */
+    fun useRewrite(write: (TextEdit) -> Boolean = { true }): String? {
         val text = _rewrite.value.current ?: return null
         sheetAction("use_rewrite")
-        return session.replaceWholeText(text).also { onTextChanged() }
+        return session.replaceWholeText(text, write)?.also { onTextChanged() }
     }
 
     // ── Humanize ─────────────────────────────────────────────────────────
@@ -363,7 +386,7 @@ class AssistantController(
             _humanize.update { it.copy(loading = true, error = null, premiumRequired = false, planError = null) }
             when (val r = repository.humanize(text, voice.api, sample)) {
                 is ApiResult.Success -> _humanize.update {
-                    it.copy(loading = false, result = r.data.humanized, origin = ResultOrigin.of(r.requestId, r.data.meta))
+                    it.copy(loading = false, result = ModelText.clean(r.data.humanized, replacing = text), origin = ResultOrigin.of(r.requestId, r.data.meta))
                 }
                 is ApiResult.Error -> {
                     if (r.errorCode != "PREMIUM_REQUIRED") trackError(r)
@@ -378,10 +401,10 @@ class AssistantController(
     }
 
     /** Puts the humanized text into the field. Returns the new text, or null if there is none. */
-    fun useHumanized(): String? {
+    fun useHumanized(write: (TextEdit) -> Boolean = { true }): String? {
         val text = _humanize.value.result ?: return null
         sheetAction("use_humanize")
-        return session.replaceWholeText(text).also { onTextChanged() }
+        return session.replaceWholeText(text, write)?.also { onTextChanged() }
     }
 
     // ── Translate ────────────────────────────────────────────────────────
@@ -476,7 +499,7 @@ class AssistantController(
             _translate.value = TranslateState(source = source, target = target, loading = true)
             when (val r = repository.translate(text, target.code, source.code)) {
                 is ApiResult.Success -> _translate.update {
-                    it.copy(loading = false, result = r.data.translated, origin = ResultOrigin.of(r.requestId, r.data.meta))
+                    it.copy(loading = false, result = ModelText.clean(r.data.translated, replacing = text), origin = ResultOrigin.of(r.requestId, r.data.meta))
                 }
                 is ApiResult.Error -> {
                     trackError(r)
@@ -488,10 +511,10 @@ class AssistantController(
     }
 
     /** Puts the translation into the field. Returns the new text, or null if there is none. */
-    fun useTranslation(): String? {
+    fun useTranslation(write: (TextEdit) -> Boolean = { true }): String? {
         val text = _translate.value.result ?: return null
         sheetAction("use_translation")
-        return session.replaceWholeText(text).also { onTextChanged() }
+        return session.replaceWholeText(text, write)?.also { onTextChanged() }
     }
 
     /** The translation was copied. */

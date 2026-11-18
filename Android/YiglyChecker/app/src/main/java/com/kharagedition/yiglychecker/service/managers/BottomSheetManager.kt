@@ -39,12 +39,12 @@ class BottomSheetManager(
     fun isFeedbackOpen(): Boolean = sheetView != null && feedbackOpen
 
     /**
-     * @param onWriteText writes the new full text into the field the user is editing.
+     * @param onWriteText writes one edit into the field the user is editing; false when it could not.
      * @param onUpgrade opens the app's plan screen.
      * @param onClosed called once the sheet is gone.
      */
     fun show(
-        onWriteText: (String) -> Unit,
+        onWriteText: (com.kharagedition.yiglychecker.assistant.TextEdit) -> Boolean,
         onUpgrade: () -> Unit,
         onClosed: () -> Unit
     ) {

@@ -62,6 +62,9 @@ struct Current {
     runtime_id: Vec<i32>,
     /// The field holds more than [MAX_CHARS]: only part of it was read.
     truncated: bool,
+    /// The part read starts this many characters (as the app counts them) into the document:
+    /// a long document is read around the caret (see [window_start]). None: from the start.
+    window: Option<i32>,
     /// Fixes go in by paste, never typed (see [PASTE_APPS]).
     paste_only: bool,
 }
@@ -75,6 +78,26 @@ impl UiaTextAccess {
         let uia = UIAutomation::new().map_err(|e| log::error!("UI Automation unavailable: {e}")).ok();
         UiaTextAccess { uia, own_pid: std::process::id(), current: None }
     }
+}
+
+/// The process whose app rules apply: the focused element's own process. A window can host a
+/// field from another process (UWP apps inside ApplicationFrameHost, embedded browser views), and
+/// the deny-list and per-app switch must judge the app that owns the text.
+fn target_pid(element_pid: Option<u32>, window_pid: u32) -> u32 {
+    element_pid.filter(|&p| p != 0).unwrap_or(window_pid)
+}
+
+/// Where to start reading a long document whose caret is `caret` characters in: from the start
+/// while the caret is in the first three quarters of [MAX_CHARS]; else half a read before the
+/// caret, on a [MAX_CHARS] / 4 grid so the part read stays the same while the caret moves a little
+/// (a moving start would look like the whole text changing).
+fn window_start(caret: i32) -> i32 {
+    let max = MAX_CHARS;
+    if caret < max / 4 * 3 {
+        return 0;
+    }
+    let step = max / 4;
+    ((caret - max / 2) / step).max(0) * step
 }
 
 fn window_pid(hwnd: HWND) -> u32 {
@@ -203,6 +226,51 @@ fn caret_offset(text: &UITextPattern) -> Option<usize> {
     Some(before.get_text(MAX_CHARS).ok()?.encode_utf16().count())
 }
 
+/// The document from `window` characters in (the whole document for None or 0).
+fn doc_from(text: &UITextPattern, window: Option<i32>) -> Option<UITextRange> {
+    let doc = text.get_document_range().ok()?;
+    match window {
+        Some(w) if w > 0 => {
+            (doc.move_endpoint_by_unit(TextPatternRangeEndpoint::Start, TextUnit::Character, w).ok()? == w).then_some(doc)
+        }
+        _ => Some(doc),
+    }
+}
+
+/// How many characters (as the app counts them) come before the caret.
+fn caret_chars(text: &UITextPattern) -> Option<i32> {
+    let caret = caret_range(text)?;
+    let before = text.get_document_range().ok()?;
+    before.move_endpoint_by_range(TextPatternRangeEndpoint::End, &caret, TextPatternRangeEndpoint::Start).ok()?;
+    // Moving the end back to the start counts the characters in between.
+    let moved = before.move_endpoint_by_unit(TextPatternRangeEndpoint::End, TextUnit::Character, -i32::MAX).ok()?;
+    Some(-moved)
+}
+
+/// [MAX_CHARS] of the document from `window` characters in, and the caret's place in that part
+/// (UTF-16 units), for a caret past the first [MAX_CHARS] of a long document.
+fn read_window(text: &UITextPattern, window: i32) -> Option<(String, Option<usize>)> {
+    let part = doc_from(text, Some(window))?;
+    let read = part.get_text(MAX_CHARS + 1).ok()?;
+    let caret = caret_range(text).and_then(|caret| {
+        let before = doc_from(text, Some(window))?;
+        before.move_endpoint_by_range(TextPatternRangeEndpoint::End, &caret, TextPatternRangeEndpoint::Start).ok()?;
+        Some(before.get_text(MAX_CHARS).ok()?.encode_utf16().count())
+    });
+    Some((clip(&utf16(&read)).0, caret))
+}
+
+/// The field's text as it was read for the session: from the start, or from `window` on.
+fn read_part(el: &UIElement, window: Option<i32>) -> Option<(String, bool)> {
+    match window {
+        Some(w) if w > 0 => {
+            let text = el.get_pattern::<UITextPattern>().ok()?;
+            read_window(&text, w).map(|(t, _)| (t, true))
+        }
+        _ => read_text(el),
+    }
+}
+
 /// Whether the focused element is a field the user writes in (not a page, label, password or
 /// other secret field).
 fn is_editable(el: &UIElement) -> bool {
@@ -277,18 +345,28 @@ fn shows_expected(read: &str, truncated: bool, expected: &str) -> bool {
     same_text(&from_utf16(&r[..n]), &from_utf16(&e[..n]))
 }
 
-/// Typed keys are handled asynchronously: reads until the field shows `expected` (or gives up).
-/// `was_truncated`: the text the edits were made on was cut, so `expected` is only the start.
-fn wait_for_text(el: &UIElement, expected: &str, was_truncated: bool) -> bool {
-    for _ in 0..VERIFY_TRIES {
-        if let Some((read, truncated)) = read_text(el) {
-            if shows_expected(&read, truncated || was_truncated, expected) {
-                return true;
-            }
+/// Asks `done` up to `tries` times, `gap` apart, until it says yes.
+fn poll_until(tries: u32, gap: Duration, mut done: impl FnMut() -> bool) -> bool {
+    for i in 0..tries {
+        if done() {
+            return true;
         }
-        sleep(Duration::from_millis(50));
+        if i + 1 < tries {
+            sleep(gap);
+        }
     }
     false
+}
+
+/// Whether the field shows `expected` now (see [shows_expected]).
+fn shows_now(el: &UIElement, window: Option<i32>, expected: &str, was_truncated: bool) -> bool {
+    read_part(el, window).is_some_and(|(read, truncated)| shows_expected(&read, truncated || was_truncated, expected))
+}
+
+/// Typed keys are handled asynchronously: reads until the field shows `expected` (or gives up).
+/// `was_truncated`: the text the edits were made on was cut, so `expected` is only the start.
+fn wait_for_text(el: &UIElement, window: Option<i32>, expected: &str, was_truncated: bool) -> bool {
+    poll_until(VERIFY_TRIES, Duration::from_millis(50), || shows_now(el, window, expected, was_truncated))
 }
 
 /// The field's text, at most [MAX_CHARS] units, and whether it holds more.
@@ -440,6 +518,20 @@ unsafe fn mark_private() {
     }
 }
 
+/// The user's "Copy": `text` on the clipboard like any copy (kept in Clipboard History, unlike a fix
+/// Yigly pastes for them).
+pub fn copy_text(text: &str) -> bool {
+    let bytes: Vec<u8> = text.encode_utf16().chain(std::iter::once(0)).flat_map(u16::to_ne_bytes).collect();
+    unsafe {
+        if OpenClipboard(None).is_err() {
+            return false;
+        }
+        let ok = EmptyClipboard().is_ok() && set_global(CF_UNICODETEXT, &bytes);
+        let _ = CloseClipboard();
+        ok
+    }
+}
+
 /// Puts `text` on the clipboard, marked private.
 unsafe fn set_clipboard_text(text: &str) -> bool {
     let bytes: Vec<u8> = text.encode_utf16().chain(std::iter::once(0)).flat_map(u16::to_ne_bytes).collect();
@@ -450,9 +542,16 @@ unsafe fn set_clipboard_text(text: &str) -> bool {
     true
 }
 
+/// Most time (in [PASTE_GAP] steps) a paste may take to show in the field before the user's
+/// clipboard is put back anyway.
+const PASTE_TRIES: u32 = 60;
+const PASTE_GAP: Duration = Duration::from_millis(50);
+
 /// Pastes `text` over the selection and puts the user's clipboard back (all formats it can). The
-/// fix is never recorded in Clipboard History. `ready` is asked right before Ctrl+V is sent.
-fn paste_text(text: &str, ready: impl Fn() -> bool) -> Result<(), WriteError> {
+/// fix is never recorded in Clipboard History. `ready` is asked right before Ctrl+V is sent;
+/// `landed` says when the field shows the paste. The clipboard is put back only then (or after
+/// [PASTE_TRIES]): an app slow to read it would otherwise paste the user's old clipboard.
+fn paste_text(text: &str, ready: impl Fn() -> bool, landed: impl Fn() -> bool) -> Result<(), WriteError> {
     unsafe {
         if OpenClipboard(None).is_err() {
             return Err(WriteError::Failed("The app didn't accept the change.".into()));
@@ -470,7 +569,10 @@ fn paste_text(text: &str, ready: impl Fn() -> bool) -> Result<(), WriteError> {
             ])
         };
         if sent {
-            sleep(Duration::from_millis(250));
+            sleep(PASTE_GAP);
+            if !poll_until(PASTE_TRIES, PASTE_GAP, &landed) {
+                log::debug!("paste did not show in the field in time; clipboard put back anyway");
+            }
         }
         // The user's clipboard comes back marked private too: it is already in their history.
         if OpenClipboard(None).is_ok() {
@@ -708,6 +810,34 @@ fn locate_spot(doc: &UITextRange, text: &[u16], start: usize, end: usize) -> Opt
 }
 
 impl UiaTextAccess {
+    /// Writes the change by the best method, then waits until the field shows `after`.
+    fn write_into(&self, cur: &Current, before: &str, edits: &[Edit], after: &str, now_truncated: bool, sent: &mut bool) -> Result<WriteMethod, WriteError> {
+        // SetValue replaces the whole value: only when the whole value was read.
+        let whole = !cur.truncated && !now_truncated;
+        let framework = cur.element.get_framework_id().unwrap_or_default();
+        let simple = whole && NATIVE_FRAMEWORKS.contains(&framework.as_str()) && cur.element.get_control_type().ok() == Some(ControlType::Edit);
+        let mut method = None;
+        if simple {
+            if let Ok(value) = cur.element.get_pattern::<UIValuePattern>() {
+                if !value.is_readonly().unwrap_or(true) {
+                    *sent = true;
+                    if value.set_value(after).is_ok() {
+                        method = Some(WriteMethod::SetValue);
+                    }
+                }
+            }
+        }
+        let method = match method {
+            Some(m) => m,
+            None => self.select_and_write(cur, before, edits, sent)?,
+        };
+        if wait_for_text(&cur.element, cur.window, after, cur.truncated || now_truncated) {
+            return Ok(method);
+        }
+        log::warn!("write-back via {method:?} did not give the expected text");
+        Err(WriteError::Failed("The app changed the text differently than expected.".into()))
+    }
+
     fn focus_target(&self, cur: &Current) {
         unsafe {
             if GetForegroundWindow() != cur.hwnd {
@@ -725,7 +855,9 @@ impl UiaTextAccess {
         write_allowed(in_front, focused.as_deref(), &cur.runtime_id)
     }
 
-    fn select_and_write(&self, cur: &Current, before: &str, edits: &[Edit]) -> Result<WriteMethod, WriteError> {
+    /// `sent` turns true once any key or paste went to the field (then a failure may leave it
+    /// half-changed: see [super::after_failure]).
+    fn select_and_write(&self, cur: &Current, before: &str, edits: &[Edit], sent: &mut bool) -> Result<WriteMethod, WriteError> {
         let pattern = cur.element.get_pattern::<UITextPattern>().map_err(|_| WriteError::Failed("This field can't be edited by Yigly.".into()))?;
         let mut method = WriteMethod::Typed;
         let mut working = utf16(before);
@@ -743,10 +875,11 @@ impl UiaTextAccess {
                 if !self.on_target(cur) {
                     return Err(WriteError::FieldGone);
                 }
-                paste_text(&edit.replacement, || self.on_target(cur))?;
+                *sent = true;
+                paste_text(&edit.replacement, || self.on_target(cur), || shows_now(&cur.element, cur.window, &edit.replacement, false))?;
                 method = WriteMethod::Clipboard;
                 working = utf16(&edit.replacement);
-                if !wait_for_text(&cur.element, &edit.replacement, false) {
+                if !wait_for_text(&cur.element, cur.window, &edit.replacement, false) {
                     return Err(WriteError::Failed("The app changed the text differently than expected.".into()));
                 }
                 continue;
@@ -757,7 +890,8 @@ impl UiaTextAccess {
                 return Err(WriteError::TextChanged);
             }
             let n = occurrences_before(&working, &original, e.start);
-            let doc = pattern.get_document_range().map_err(|e| WriteError::Failed(e.to_string()))?;
+            // A long document read from window on: occurrences are counted from there too.
+            let doc = doc_from(&pattern, cur.window).ok_or_else(|| WriteError::Failed("Couldn't find the words to fix.".into()))?;
             let breaks = working[..e.start].iter().filter(|&&u| u == '\n' as u16).count() as i32;
             let range = find_nth(&doc, &e.original, n).and_then(|r| align(r, &e.original, breaks)).ok_or_else(|| {
                 log::debug!("find failed: {} units, n={} start={}", original.len(), n, e.start);
@@ -773,18 +907,23 @@ impl UiaTextAccess {
             }
             // Enter in a chat box would send the message, and a typed control character acts as a
             // key (U+0008 is Backspace): line breaks, tabs and other hidden characters go in by paste.
-            let plain = !cur.paste_only && !e.replacement.chars().any(is_hidden_char);
-            let ok = plain && type_text(&e.replacement);
-            if !ok {
-                paste_text(&e.replacement, || self.on_target(cur))?;
-                method = WriteMethod::Clipboard;
-            }
             let mut next = working[..e.start].to_vec();
             next.extend(utf16(&e.replacement));
             next.extend_from_slice(&working[e.end..]);
+            let expected = from_utf16(&next);
+            let plain = !cur.paste_only && !e.replacement.chars().any(is_hidden_char);
+            if plain {
+                *sent = true;
+            }
+            let ok = plain && type_text(&e.replacement);
+            if !ok {
+                *sent = true;
+                paste_text(&e.replacement, || self.on_target(cur), || shows_now(&cur.element, cur.window, &expected, cur.truncated))?;
+                method = WriteMethod::Clipboard;
+            }
             working = next;
             // Keystrokes are queued: selecting the next range before they land would type into it.
-            if !wait_for_text(&cur.element, &from_utf16(&working), cur.truncated) {
+            if !wait_for_text(&cur.element, cur.window, &from_utf16(&working), cur.truncated) {
                 return Err(WriteError::Failed("The app changed the text differently than expected.".into()));
             }
         }
@@ -799,14 +938,16 @@ impl TextAccess for UiaTextAccess {
         if hwnd.0.is_null() {
             return Focus::None;
         }
-        let pid = window_pid(hwnd);
-        if pid == self.own_pid {
+        let win_pid = window_pid(hwnd);
+        if win_pid == self.own_pid {
             return Focus::Own;
         }
         let Ok(el) = uia.get_focused_element() else { return Focus::None };
-        if el.get_process_id().ok() == Some(self.own_pid) {
+        let el_pid = el.get_process_id().ok().map(|p| p as u32);
+        if el_pid == Some(self.own_pid) {
             return Focus::Own;
         }
+        let pid = target_pid(el_pid, win_pid);
         // Nothing is read in a denied or switched-off app, on a bank or payment page, or in a window
         // showing a secret file (`.env`, a private key).
         let app = app_info(pid);
@@ -829,7 +970,7 @@ impl TextAccess for UiaTextAccess {
             self.current = None;
             return Focus::Blocked;
         }
-        let Some((text, truncated)) = read_text(&el) else { return Focus::None };
+        let Some((mut text, truncated)) = read_text(&el) else { return Focus::None };
         let runtime = el.get_runtime_id().unwrap_or_default();
         let key = format!("{:?}:{}", hwnd.0, runtime.iter().map(|n| n.to_string()).collect::<Vec<_>>().join("."));
         // A field taller than its window (a long page) is cut to the part that shows.
@@ -841,45 +982,45 @@ impl TextAccess for UiaTextAccess {
         }
         let pattern = el.get_pattern::<UITextPattern>().ok();
         let caret = pattern.as_ref().and_then(caret_rect);
-        let caret_offset = pattern.as_ref().and_then(caret_offset);
+        let mut caret_offset = pattern.as_ref().and_then(caret_offset);
+        // A long document with the caret past the first part: read the part around the caret, or
+        // the words being typed would never be checked.
+        let mut window = None;
+        if truncated {
+            if let Some(p) = pattern.as_ref() {
+                if let Some(w) = caret_chars(p).map(window_start).filter(|&w| w > 0) {
+                    if let Some((part, caret)) = read_window(p, w) {
+                        text = part;
+                        caret_offset = caret;
+                        window = Some(w);
+                    }
+                }
+            }
+        }
         let paste_only = PASTE_APPS.contains(&app.id.to_lowercase().as_str());
-        self.current = Some(Current { key: key.clone(), element: el, hwnd, runtime_id: runtime, truncated, paste_only });
+        self.current = Some(Current { key: key.clone(), element: el, hwnd, runtime_id: runtime, truncated, window, paste_only });
         Focus::Field(Field { key, app, text, bounds, caret, caret_offset })
     }
 
     fn replace(&mut self, key: &str, before: &str, edits: &[Edit], after: &str) -> Result<WriteMethod, WriteError> {
         let Some(cur) = self.current.as_ref().filter(|c| c.key == key) else { return Err(WriteError::FieldGone) };
-        let (now, now_truncated) = read_text(&cur.element).ok_or(WriteError::FieldGone)?;
+        let (now, now_truncated) = read_part(&cur.element, cur.window).ok_or(WriteError::FieldGone)?;
         if !same_text(&now, before) {
             return Err(WriteError::TextChanged);
         }
-        // SetValue replaces the whole value: only when the whole value was read.
-        let whole = !cur.truncated && !now_truncated;
-        let framework = cur.element.get_framework_id().unwrap_or_default();
-        let simple = whole && NATIVE_FRAMEWORKS.contains(&framework.as_str()) && cur.element.get_control_type().ok() == Some(ControlType::Edit);
-        let mut method = None;
-        if simple {
-            if let Ok(value) = cur.element.get_pattern::<UIValuePattern>() {
-                if !value.is_readonly().unwrap_or(true) && value.set_value(after).is_ok() {
-                    method = Some(WriteMethod::SetValue);
-                }
-            }
-        }
-        let method = match method {
-            Some(m) => m,
-            None => self.select_and_write(cur, before, edits)?,
-        };
-        if wait_for_text(&cur.element, after, cur.truncated || now_truncated) {
-            return Ok(method);
-        }
-        log::warn!("write-back via {method:?} did not give the expected text");
-        Err(WriteError::Failed("The app changed the text differently than expected.".into()))
+        let mut sent = false;
+        let result = self.write_into(cur, before, edits, after, now_truncated, &mut sent);
+        result.map_err(|e| {
+            // Part of the change may be in the field: read it again, so the caller can keep Undo.
+            let now = if sent { read_part(&cur.element, cur.window).map(|(t, _)| t) } else { None };
+            super::after_failure(e, sent, before, now)
+        })
     }
 
     fn locate(&mut self, key: &str, text: &str, spots: &[(u32, usize, usize)]) -> Vec<(u32, Vec<Rect>)> {
         let Some(cur) = self.current.as_ref().filter(|c| c.key == key) else { return vec![] };
         let Ok(pattern) = cur.element.get_pattern::<UITextPattern>() else { return vec![] };
-        let Ok(doc) = pattern.get_document_range() else { return vec![] };
+        let Some(doc) = doc_from(&pattern, cur.window) else { return vec![] };
         let working = utf16(text);
         let mut out = vec![];
         for &(id, start, end) in spots.iter().take(MAX_MARKS) {
@@ -905,6 +1046,48 @@ mod tests {
         assert_eq!(occurrences_before(&t, &n, 0), 0);
         assert_eq!(occurrences_before(&t, &n, 8), 1);
         assert_eq!(occurrences_before(&t, &n, 16), 2);
+    }
+
+    #[test]
+    fn app_rules_judge_the_focused_elements_process() {
+        // DSK-A-8: a field hosted in another process's window belongs to the field's process.
+        assert_eq!(target_pid(Some(4242), 100), 4242);
+        assert_eq!(target_pid(None, 100), 100);
+        assert_eq!(target_pid(Some(0), 100), 100, "0 is no process");
+    }
+
+    #[test]
+    fn a_caret_past_the_first_part_is_read_around() {
+        // DSK-A-5: the caret 30 000 characters into a document used to be outside the part read.
+        let max = MAX_CHARS;
+        assert_eq!(window_start(0), 0);
+        assert_eq!(window_start(max / 2), 0, "still in the first part");
+        for caret in [max / 4 * 3, max, 30_000, 123_457] {
+            let w = window_start(caret);
+            assert!(w > 0 && w <= caret, "{caret}");
+            let at = caret - w;
+            assert!(at >= max / 2 && at < max, "caret {caret} sits {at} into the part read");
+            assert_eq!(w % (max / 4), 0, "on the grid");
+        }
+        // Typing a little further keeps the same part (the text does not seem to jump).
+        assert_eq!(window_start(30_000), window_start(30_100));
+    }
+
+    #[test]
+    fn waits_until_done_and_gives_up_after_the_tries() {
+        // The clipboard is put back once the paste shows, not after a fixed time.
+        let mut asked = 0;
+        assert!(poll_until(10, Duration::ZERO, || {
+            asked += 1;
+            asked == 3
+        }));
+        assert_eq!(asked, 3, "stops as soon as it is done");
+        let mut asked = 0;
+        assert!(!poll_until(4, Duration::ZERO, || {
+            asked += 1;
+            false
+        }));
+        assert_eq!(asked, 4);
     }
 
     #[test]

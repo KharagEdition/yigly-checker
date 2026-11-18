@@ -18,6 +18,7 @@ function view(overrides: Partial<View> = {}): View {
       errorCode: null,
       planLimit: false,
       checkedText: "I has a apple",
+      checkedPart: "I has a apple",
       undoText: null,
       redoText: null,
       requestId: "req-1",
@@ -25,8 +26,8 @@ function view(overrides: Partial<View> = {}): View {
       provider: null,
     },
     cards: [
-      { id: 0, type: "grammar", original: "has", replacement: "have", explanation: "Agreement", word: { before: "has", after: "have", start: 2, end: 5 } },
-      { id: 1, type: "grammar", original: "a apple", replacement: "an apple", explanation: "Article", word: { before: "a", after: "an", start: 6, end: 7 } },
+      { id: 0, type: "grammar", original: "has", replacement: "have", explanation: "Agreement", word: { before: "has", after: "have", start: 2, end: 5 }, options: null },
+      { id: 1, type: "grammar", original: "a apple", replacement: "an apple", explanation: "Article", word: { before: "a", after: "an", start: 6, end: 7 }, options: null },
     ],
     pill: "found",
     count: 2,
@@ -35,6 +36,7 @@ function view(overrides: Partial<View> = {}): View {
     cardOpen: true,
     docked: null,
     focusIssue: null,
+    autoCheck: false,
     ...overrides,
   };
 }
@@ -48,22 +50,41 @@ describe("CardWindow", () => {
     expect(screen.getByText("2 suggestions")).toBeTruthy();
     expect(screen.getByText("have")).toBeTruthy();
     fireEvent.click(screen.getAllByText("Accept")[0]);
-    await waitFor(() => expect(invoke).toHaveBeenCalledWith("accept", { id: 0 }));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("accept", { id: 0, choice: null }));
   });
 
   it("Rewrite tab: picks a style, shows the versions, uses the chosen one", async () => {
     invoke.mockImplementation((cmd: string) =>
-      cmd === "rewrite" ? Promise.resolve({ versions: ["I have an apple.", "I've got an apple."], requestId: "r" }) : Promise.resolve(),
+      cmd === "rewrite" ? Promise.resolve({ versions: ["I have an apple.", "I've got an apple."], requestId: "r", source: "I has a apple" }) : Promise.resolve(),
     );
     render(<CardWindow view={view()} />);
     fireEvent.click(screen.getByRole("tab", { name: "Rewrite" }));
     fireEvent.click(screen.getByText("Formal"));
     await waitFor(() => expect(invoke).toHaveBeenCalledWith("rewrite", { tone: "formal", fresh: false }));
     fireEvent.click(await screen.findByText("I've got an apple."));
+    // One chosen version at a time (the CSS shows it in full and the others as 2-line previews).
+    const versions = screen.getAllByRole("radio");
+    expect(versions.map((r) => r.getAttribute("aria-checked"))).toEqual(["false", "true"]);
     fireEvent.click(screen.getByText("Use this"));
-    await waitFor(() => expect(invoke).toHaveBeenCalledWith("use_version", { text: "I've got an apple." }));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("use_version", { text: "I've got an apple.", source: "I has a apple" }));
     fireEvent.click(screen.getByText("3 more"));
     await waitFor(() => expect(invoke).toHaveBeenCalledWith("rewrite", { tone: "formal", fresh: true }));
+  });
+
+  it("Use this says so when the text changed since the versions were made", async () => {
+    invoke.mockImplementation((cmd: string) =>
+      cmd === "humanize"
+        ? Promise.resolve({ versions: ["I have an apple."], requestId: "h", source: "I has a apple" })
+        : cmd === "use_version"
+          ? Promise.reject("Your text changed — rewrite again.")
+          : Promise.resolve(),
+    );
+    render(<CardWindow view={view()} />);
+    fireEvent.click(screen.getByRole("tab", { name: "Humanize" }));
+    fireEvent.click(screen.getByText("Humanize", { selector: "button.btn" }));
+    fireEvent.click(await screen.findByText("Use this"));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("use_version", { text: "I have an apple.", source: "I has a apple" }));
+    expect(await screen.findByText("Your text changed — rewrite again.")).toBeTruthy();
   });
 
   it("Translate tab: English text goes to Tibetan by default", async () => {
@@ -91,7 +112,7 @@ describe("CardWindow", () => {
     expect(screen.queryByText("have")).toBeNull();
     expect(screen.queryByRole("tab")).toBeNull();
     fireEvent.click(screen.getByText("Accept"));
-    await waitFor(() => expect(invoke).toHaveBeenCalledWith("accept", { id: 1 }));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("accept", { id: 1, choice: null }));
     fireEvent.click(screen.getByText("See all 2 suggestions"));
     await waitFor(() => expect(invoke).toHaveBeenCalledWith("show_all_suggestions"));
   });
@@ -99,6 +120,57 @@ describe("CardWindow", () => {
   it("a hovered word's card closes when its fix is gone", async () => {
     render(<CardWindow view={view({ focusIssue: 7 })} />);
     await waitFor(() => expect(invoke).toHaveBeenCalledWith("close_card"));
+  });
+
+  it("says how to check again: by the pill, or as you type when that is on", () => {
+    const none = { cards: [], count: 0, pill: "all_good" as const };
+    const { rerender } = render(<CardWindow view={view(none)} />);
+    expect(screen.getByText(/click the pill to check again/)).toBeTruthy();
+    expect(screen.queryByText(/checks as you go/)).toBeNull();
+    rerender(<CardWindow view={view({ ...none, autoCheck: true })} />);
+    expect(screen.getByText(/Yigly checks as you go/)).toBeTruthy();
+  });
+
+  it("Copy goes through the core (the card never has focus)", async () => {
+    invoke.mockImplementation((cmd: string) =>
+      cmd === "humanize" ? Promise.resolve({ versions: ["I have an apple."], requestId: "h" }) : Promise.resolve(),
+    );
+    render(<CardWindow view={view()} />);
+    fireEvent.click(screen.getByRole("tab", { name: "Humanize" }));
+    fireEvent.click(screen.getByText("Humanize", { selector: "button.btn" }));
+    fireEvent.click(await screen.findByText("Copy"));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("copy_text", { text: "I have an apple." }));
+    expect(await screen.findByText("Copied.")).toBeTruthy();
+  });
+
+  it("Escape closes the feedback form (the only time the card has the keyboard)", async () => {
+    render(<CardWindow view={view()} />);
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(invoke).not.toHaveBeenCalledWith("close_card");
+    fireEvent.click(screen.getByLabelText("Bad result"));
+    fireEvent.keyDown(window, { key: "Escape" });
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("send_feedback", { payload: expect.objectContaining({ rating: "down" }) }));
+    expect(screen.queryByText("What went wrong?")).toBeNull();
+  });
+
+  it("a possible issue offers its options and Keep, and is left out of Accept all", async () => {
+    // DSK-A-17: possible issues were dropped; now shown like on the website.
+    const possible = {
+      id: 2,
+      type: "grammar" as const,
+      original: "ཁོ་ཚོས",
+      replacement: "ཁོ་ཚོ",
+      explanation: "Maybe no agentive here.",
+      word: { before: "ཁོ་ཚོས", after: "ཁོ་ཚོ", start: 14, end: 20 },
+      options: ["ཁོ་ཚོ", "ཁོང་ཚོས"],
+    };
+    render(<CardWindow view={view({ cards: [...view().cards, possible] })} />);
+    expect(screen.getByText("Possible issue")).toBeTruthy();
+    expect(screen.getByText("Accept all 2")).toBeTruthy();
+    fireEvent.click(screen.getByText("ཁོང་ཚོས"));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("accept", { id: 2, choice: "ཁོང་ཚོས" }));
+    fireEvent.click(screen.getByText("Keep as is"));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("dismiss", { id: 2 }));
   });
 
   it("accepts all", async () => {
@@ -114,10 +186,24 @@ describe("CardWindow", () => {
     expect(await screen.findByText("The text changed. Check again.")).toBeTruthy();
   });
 
-  it("thumbs up sends at once and the pair stays filled", async () => {
+  it("thumbs up says what it sends, then sends only the checked part", async () => {
+    // DSK-A-6: a long document is checked around the caret; 👍 must not send the whole field.
+    const long = view({ session: { ...view().session, text: "Private notes…\nI has a apple", checkedPart: "I has a apple" } });
+    render(<CardWindow view={long} />);
+    fireEvent.click(screen.getByLabelText("Good result"));
+    expect(screen.getByText(/will be sent to the Yigly team/)).toBeTruthy();
+    expect(invoke).not.toHaveBeenCalledWith("send_feedback", expect.anything());
+    fireEvent.click(screen.getByText("Send 👍"));
+    await waitFor(() =>
+      expect(invoke).toHaveBeenCalledWith("send_feedback", { payload: expect.objectContaining({ rating: "up", requestId: "req-1", inputText: "I has a apple" }) }),
+    );
+  });
+
+  it("thumbs up can be cancelled without sending", () => {
     render(<CardWindow view={view()} />);
     fireEvent.click(screen.getByLabelText("Good result"));
-    await waitFor(() => expect(invoke).toHaveBeenCalledWith("send_feedback", { payload: expect.objectContaining({ rating: "up", requestId: "req-1" }) }));
+    fireEvent.click(screen.getByText("Cancel"));
+    expect(invoke).not.toHaveBeenCalledWith("send_feedback", expect.anything());
   });
 
   it("closing the thumbs-down form still sends the bare thumbs down", async () => {

@@ -11,7 +11,7 @@ vi.mock("@tauri-apps/plugin-autostart", () => ({
   isEnabled: () => Promise.resolve(false),
 }));
 
-const { SettingsWindow } = await import("./SettingsWindow");
+const { SettingsWindow, wordsUsedLabel } = await import("./SettingsWindow");
 
 function settings(overrides: Partial<Settings> = {}): Settings {
   return { enabled: true, autoCheck: false, disabledApps: [], seenApps: [], user: null, anonId: "anon", pillDock: null, ...overrides };
@@ -74,5 +74,25 @@ describe("SettingsWindow → links", () => {
     expect(invoke).toHaveBeenCalledWith("account");
     fireEvent.click(await screen.findByText("Your account and plan on the website"));
     expect(invoke).toHaveBeenCalledWith("open_link", { which: "website" });
+  });
+
+  it("says that signing out signs out every device", async () => {
+    // DSK-A-14: the backend's logout revokes every refresh token of the account.
+    invoke.mockImplementation((cmd: string) => {
+      if (cmd === "get_settings") return Promise.resolve(settings({ user: { uid: "u1", email: "a@example.com", name: "A" } }));
+      if (cmd === "get_view") return Promise.resolve({ signedIn: true });
+      return Promise.resolve(null);
+    });
+    render(<SettingsWindow />);
+    fireEvent.click(await screen.findByText("Sign out on all devices"));
+    expect(screen.getByText(/also signs you out of Yigly on your phone/)).toBeTruthy();
+    expect(invoke).toHaveBeenCalledWith("sign_out");
+  });
+});
+
+describe("SettingsWindow → words", () => {
+  it("says today for a daily allowance", () => {
+    expect(wordsUsedLabel("day")).toBe("Words used today");
+    expect(wordsUsedLabel("month")).toBe("Words used this month");
   });
 });

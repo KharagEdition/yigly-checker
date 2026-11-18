@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { languageField } from '../../utils/language-names';
+import { sentTextField } from '../grammar/grammar.schema';
 
 /** Free-try requests are short: enough to see the tool work, cheap to serve. */
 export const TRY_MAX_CHARS = 300;
@@ -11,7 +12,8 @@ const text = z
   .max(TRY_MAX_CHARS, `free try is limited to ${TRY_MAX_CHARS} characters — sign in for longer text`);
 
 export const tryGrammarSchema = z.object({
-  text,
+  // Untrimmed, so offsets refer to the text the page sent (audit API-1).
+  text: sentTextField(TRY_MAX_CHARS, `free try is limited to ${TRY_MAX_CHARS} characters — sign in for longer text`),
   language: languageField({ allowAuto: true }).default('auto'),
 });
 

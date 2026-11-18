@@ -32,6 +32,11 @@ class PlanLimitedAssistantRepository(
     @Volatile
     private var extrasRefusal: PlanLimitError.ExtrasLimitReached? = null
 
+    /** Signed out: the last account's refusal does not apply to the next one. */
+    fun forgetAccount() {
+        extrasRefusal = null
+    }
+
     /** The refusal for [text], or null when it may be sent. */
     fun tooLong(text: String): ApiResult.Error? {
         val q = quota() ?: return null

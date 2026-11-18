@@ -7,6 +7,7 @@
 
 import React, { useRef, useState } from "react";
 import { submitToLoopback, type LoopbackTarget } from "@/lib/desktop-signin";
+import { useT } from "@/lib/i18n";
 
 interface DesktopHandoffProps {
   target: LoopbackTarget;
@@ -19,7 +20,20 @@ interface DesktopHandoffProps {
   submit?: (target: LoopbackTarget, token: string) => void;
 }
 
+/** A message with the account in bold where it says {account}. */
+export function WithAccount({ text, account }: { text: string; account: string }) {
+  const [before, after = ""] = text.split("{account}");
+  return (
+    <p>
+      {before}
+      <b>{account}</b>
+      {after}
+    </p>
+  );
+}
+
 export function DesktopHandoff({ target, account, getToken, onUseAnotherAccount, submit = submitToLoopback }: DesktopHandoffProps) {
+  const t = useT();
   const [status, setStatus] = useState<"confirm" | "sending" | "failed">("confirm");
   const sending = useRef(false);
 
@@ -36,21 +50,19 @@ export function DesktopHandoff({ target, account, getToken, onUseAnotherAccount,
   };
 
   if (status === "sending") {
-    return <p className="text-center">Signing you in to Yigly Desktop… You can close this tab when it says you&apos;re signed in.</p>;
+    return <p className="text-center">{t("handoff.desktop.sending")}</p>;
   }
   return (
     <div className="max-w-md mx-auto text-center space-y-4">
-      <p>
-        Sign in to Yigly Desktop on this computer as <b>{account}</b>?
-      </p>
-      <p className="text-sm opacity-70">Only continue if you just clicked “Sign in with your browser” in the Yigly Desktop app.</p>
-      {status === "failed" && <p role="alert">That didn&apos;t work. Try again, or start again from Yigly Desktop.</p>}
+      <WithAccount text={t("handoff.desktop.confirm")} account={account} />
+      <p className="text-sm text-foreground-secondary">{t("handoff.desktop.onlyIf")}</p>
+      {status === "failed" && <p role="alert">{t("handoff.desktop.failed")}</p>}
       <div className="flex flex-col gap-2 items-center">
         <button type="button" onClick={send} className="px-5 py-2 rounded-full bg-foreground text-background font-medium">
-          Sign in to Yigly Desktop
+          {t("handoff.desktop.button")}
         </button>
         <button type="button" onClick={onUseAnotherAccount} className="text-sm underline">
-          Use a different account
+          {t("handoff.otherAccount")}
         </button>
       </div>
     </div>

@@ -4,7 +4,7 @@
 "use client";
 
 import { createContext, useContext, useState, useEffect, useRef, useMemo, type Dispatch, type ReactNode, type SetStateAction } from "react";
-import { clearCachedResults } from "@/lib/ai-result-cache";
+import { clearLocalUserData } from "@/lib/local-user-data";
 import { User as FirebaseUser } from "firebase/auth";
 import { getFirebaseAuth } from "@/lib/firebase";
 import {
@@ -12,10 +12,14 @@ import {
   signOut as signOutUser,
   getStoredUser,
   getAccessToken,
+  getRefreshToken,
+  clearTokens,
   storeTokens,
   storeUser,
 } from "@/lib/auth";
-import { apiClient } from "@/lib/api-client";
+import { apiClient, SESSION_EXPIRED_EVENT } from "@/lib/api-client";
+import { useT } from "@/lib/i18n";
+import { showToast } from "@/lib/toast";
 import { takePendingName } from "@/lib/email-auth";
 import { resetProfile } from "@/lib/profile-store";
 import type { User, QuotaResponse, LoginResponse, Plan, WordUsage } from "@/lib/api-types";
@@ -88,6 +92,13 @@ function updateAuthState(
   setIsAuthenticated(true);
   refs.isAuthenticatedRef.current = true;
   refs.userRef.current = userData;
+}
+
+/** Remove this browser's backend tokens, stored user and every local copy of the user's text. */
+function forgetLocalSession() {
+  clearTokens();
+  clearLocalUserData();
+  resetProfile();
 }
 
 function clearAuthState(
@@ -235,7 +246,15 @@ export function AuthProvider({ children }: AuthProviderProps) {
       const existingToken = getAccessToken();
       const storedUser = getStoredUser();
 
-      if (existingToken && storedUser) {
+      // The stored session belongs to someone else (another account signed in on this browser):
+      // forget its tokens and that user's local text before exchanging tokens for this user.
+      if (storedUser && storedUser.uid !== userId) {
+        forgetLocalSession();
+        clearAuthState(setUser, setAccessToken, setRefreshToken, setIsAuthenticated, setQuota, {
+          isAuthenticatedRef,
+          userRef,
+        });
+      } else if (existingToken && storedUser) {
         const userData = { ...storedUser, tier: storedUser.tier || "free" };
         updateAuthState(setUser, setAccessToken, setIsAuthenticated, userData, existingToken, {
           isAuthenticatedRef,
@@ -253,7 +272,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
           isAuthenticatedRef,
           userRef,
         });
-        setRefreshToken(getAccessToken());
+        setRefreshToken(getRefreshToken());
         fetchQuotaInBackground(setQuota, setUser);
         return true;
       }
@@ -313,6 +332,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
             if (firebaseUser) {
               await completeAuthentication(firebaseUser);
             } else {
+              // No Firebase session: the stored backend tokens and the last user's text must not
+              // outlive it (signed out in another tab, session revoked, or a stale tab).
+              forgetLocalSession();
               clearAuthState(setUser, setAccessToken, setRefreshToken, setIsAuthenticated, setQuota, {
                 isAuthenticatedRef,
                 userRef,
@@ -355,6 +377,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     const unsubscribe = firebaseAuth.onAuthStateChanged((firebaseUser: FirebaseUser | null) => {
       // Only handle sign-out events from other tabs
       if (!firebaseUser && isAuthenticated) {
+        forgetLocalSession();
         clearAuthState(setUser, setAccessToken, setRefreshToken, setIsAuthenticated, setQuota, {
           isAuthenticatedRef,
           userRef,
@@ -365,6 +388,28 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
     return () => unsubscribe();
   }, [isAuthenticated]);
+
+  // --------------------------------------------
+  // Session ended (the server refused both the refresh token and a new Firebase sign-in)
+  // --------------------------------------------
+
+  const t = useT();
+  const tRef = useRef(t);
+  tRef.current = t;
+  useEffect(() => {
+    const onExpired = () => {
+      if (!isAuthenticatedRef.current) return;
+      clearAuthState(setUser, setAccessToken, setRefreshToken, setIsAuthenticated, setQuota, {
+        isAuthenticatedRef,
+        userRef,
+      });
+      authInProgressRef.current = null;
+      // Say why instead of a silent redirect; the page shows its sign-in prompt.
+      showToast("info", tRef.current("auth.sessionExpired"), 6000);
+    };
+    window.addEventListener(SESSION_EXPIRED_EVENT, onExpired);
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, onExpired);
+  }, []);
 
   // --------------------------------------------
   // Sign In
@@ -423,7 +468,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     try {
       await signOutUser();
       resetProfile();
-      clearCachedResults(); // the kept AI results hold this user's text
+      clearLocalUserData(); // drafts, review cache and kept AI results hold this user's text
       clearAuthState(setUser, setAccessToken, setRefreshToken, setIsAuthenticated, setQuota, {
         isAuthenticatedRef,
         userRef,

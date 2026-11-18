@@ -19,7 +19,10 @@ import com.kharagedition.yiglychecker.service.utils.ServiceConstants
 class NodeTextHandler(
     private val mayRead: (AccessibilityNodeInfo) -> Boolean = { true },
     private val copy: (AccessibilityNodeInfo) -> AccessibilityNodeInfo = AccessibilityNodeInfo::obtain,
-    private val setText: (AccessibilityNodeInfo, String) -> Boolean = ::performTextReplacement
+    private val setText: (AccessibilityNodeInfo, String) -> Boolean = ::performTextReplacement,
+    /** The field's text right now (refreshed), or null when it cannot be read. */
+    private val liveText: (AccessibilityNodeInfo) -> String? = ::readLiveText,
+    private val setCursor: (AccessibilityNodeInfo, Int) -> Unit = ::performSetCursor
 ) {
 
     private var cachedText: String = ""
@@ -66,33 +69,41 @@ class NodeTextHandler(
         cachedText = text
     }
 
-    /**
-     * Extract actual text from node, filtering out placeholder text.
-     * Uses technical indicators: if selection is -1,-1, field has no focus = placeholder.
-     */
-    private fun extractActualText(node: AccessibilityNodeInfo): String {
-        val text = node.text?.toString() ?: return ""
+    private fun extractActualText(node: AccessibilityNodeInfo): String = actualText(node)
 
-        // Check if text matches contentDescription (some apps use this for hints)
-        val contentDesc = node.contentDescription?.toString()
-        if (!contentDesc.isNullOrEmpty() && text == contentDesc) {
-            return ""
+    companion object {
+        /** The user's text in [node]: empty while the field shows its placeholder. */
+        fun actualText(node: AccessibilityNodeInfo): String {
+            val modern = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+            return actualText(
+                text = node.text?.toString(),
+                contentDescription = node.contentDescription?.toString(),
+                selectionStart = node.textSelectionStart,
+                selectionEnd = node.textSelectionEnd,
+                hint = if (modern) node.hintText?.toString() else null,
+                showingHint = modern && node.isShowingHintText
+            )
         }
 
-        // Key check: if selection is -1,-1, field has no focus (not being typed in)
-        if (node.textSelectionStart == -1 && node.textSelectionEnd == -1) {
-            return ""
+        /**
+         * Placeholder text is not the user's: empty when the framework says the hint is showing,
+         * the text is the hint or the content description (apps that put the hint there), or the
+         * field has no cursor (-1, -1: not being typed in).
+         */
+        fun actualText(
+            text: String?,
+            contentDescription: String?,
+            selectionStart: Int,
+            selectionEnd: Int,
+            hint: String?,
+            showingHint: Boolean
+        ): String {
+            if (text == null || showingHint) return ""
+            if (!contentDescription.isNullOrEmpty() && text == contentDescription) return ""
+            if (selectionStart == -1 && selectionEnd == -1) return ""
+            if (!hint.isNullOrEmpty() && text == hint) return ""
+            return text
         }
-
-        // Also check hintText (Android 8+) for exact match
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val hintText = node.hintText?.toString()
-            if (!hintText.isNullOrEmpty() && text == hintText) {
-                return ""
-            }
-        }
-
-        return text
     }
 
     /**
@@ -158,19 +169,36 @@ class NodeTextHandler(
      * another field (focus moved to a different box or app while a check or the sheet was open), and
      * never into one [mayRead] refuses (a password field, a blocked app).
      */
-    fun replaceText(newText: String, rootInActiveWindow: AccessibilityNodeInfo?): Boolean {
+    /**
+     * [expected]: when given, the field must still hold exactly this text, or nothing is written
+     * (the user typed meanwhile). [cursor]: where to put the cursor after a successful write.
+     */
+    fun replaceText(
+        newText: String,
+        rootInActiveWindow: AccessibilityNodeInfo?,
+        expected: String? = null,
+        cursor: Int? = null
+    ): Boolean {
         return try {
             val target = currentFocusedNode ?: return false
             if (!mayRead(target)) return false
+            if (expected != null) {
+                val now = liveText(target)
+                if (now != null && now != expected) return false
+            }
 
             if (setText(target, newText)) {
                 cachedText = newText
+                cursor?.let { setCursor(target, it) }
                 return true
             }
 
             // The remembered copy may be stale: retry on a fresh node, if it is the same field.
             val focusedNode = rootInActiveWindow?.findFocus(AccessibilityNodeInfo.FOCUS_INPUT) ?: return false
-            val success = focusedNode == target && mayRead(focusedNode) && setText(focusedNode, newText)
+            val success = focusedNode == target && mayRead(focusedNode) &&
+                (expected == null || liveText(focusedNode).let { it == null || it == expected }) &&
+                setText(focusedNode, newText)
+            if (success) cursor?.let { setCursor(focusedNode, it) }
             if (focusedNode !== target) focusedNode.recycle()
             if (success) cachedText = newText
             success
@@ -202,4 +230,17 @@ private fun performTextReplacement(node: AccessibilityNodeInfo, newText: String)
         )
     }
     return node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, arguments)
+}
+
+/** The node's current text after a refresh; null when it cannot be refreshed. */
+private fun readLiveText(node: AccessibilityNodeInfo): String? =
+    if (node.refresh()) node.text?.toString().orEmpty() else null
+
+/** Puts the cursor at [position] (best effort: some fields ignore it). */
+private fun performSetCursor(node: AccessibilityNodeInfo, position: Int) {
+    val arguments = android.os.Bundle().apply {
+        putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_START_INT, position)
+        putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_END_INT, position)
+    }
+    node.performAction(AccessibilityNodeInfo.ACTION_SET_SELECTION, arguments)
 }

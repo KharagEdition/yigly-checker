@@ -18,7 +18,8 @@
  *
  * Only CONFIRMED answers are reused (2026-11-10). A model can give a different answer to the same
  * text, and a cached wrong answer would be shown to every user who checks that text. So an answer is
- * stored only after the model gave the SAME answer to the same request CONFIRMATIONS_NEEDED times;
+ * stored only after the model gave the SAME answer to the same request for CONFIRMATIONS_NEEDED
+ * different signed-in users (one vote per user per answer, API-7);
  * until then every request goes to the model. The count is kept as HMACs of the answers (no text).
  * Confirmed answers live 1 day. Only grammar and translation are cached: a rewrite (tone, humanize)
  * should come out fresh each time, so those calls are only de-duplicated while in flight.
@@ -302,25 +303,34 @@ export function getCacheMetrics() {
   };
 }
 
+/** A short HMAC under the cache key: names an answer or a voter without holding any text or id. */
+function cacheHmac(kind: string, value: string): string {
+  return crypto.createHmac('sha256', cacheKeys().hmac).update(`${kind}:${value}`).digest('hex').slice(0, 32);
+}
+
 /**
- * Count one model answer towards confirming it. Returns true when this answer has now been given
- * CONFIRMATIONS_NEEDED times (and stores it), false otherwise or when Redis is down.
+ * Count one model answer, given to one user, towards confirming it. Each user counts at most once
+ * per answer (audit 2026-11-17, API-7: one user repeating a request could confirm an answer alone
+ * and so put it in front of every other user). Returns true when CONFIRMATIONS_NEEDED different
+ * users have now been given this answer (and stores it), false otherwise or when Redis is down.
+ * The voters are kept as HMACs of their ids, never the raw ids.
  */
-async function recordAnswer(cacheKey: string, answerId: string, value: unknown): Promise<boolean> {
+async function recordAnswer(cacheKey: string, answerId: string, voter: string, value: unknown): Promise<boolean> {
   const client = readyClient();
   if (!client) return false;
-  const votesKey = `${cacheKey}:votes`;
-  // The answer is named by an HMAC, so the count holds no text.
-  const field = crypto.createHmac('sha256', cacheKeys().hmac).update(answerId).digest('hex').slice(0, 32);
+  // One set per answer; the answer is named by an HMAC, so neither key nor members hold text.
+  const votersKey = `${cacheKey}:votes:${cacheHmac('answer', answerId)}`;
   try {
-    const [count] = (await client
+    const [, , count] = (await client
       .multi()
-      .hIncrBy(votesKey, field, 1)
-      .expire(votesKey, CONFIRMED_TTL_SECONDS)
-      .exec()) as unknown as [number, unknown];
-    if (Number(count) < CONFIRMATIONS_NEEDED) return false;
+      .sAdd(votersKey, cacheHmac('voter', voter))
+      .expire(votersKey, CONFIRMED_TTL_SECONDS)
+      .sCard(votersKey)
+      .exec()) as unknown as [unknown, unknown, number];
+    // Written so an unexpected reply (NaN) never confirms.
+    if (!(Number(count) >= CONFIRMATIONS_NEEDED)) return false;
     await cacheSet(cacheKey, value, CONFIRMED_TTL_SECONDS);
-    await client.del(votesKey);
+    await client.del(votersKey);
     metrics.confirmed++;
     return true;
   } catch (err) {
@@ -338,6 +348,12 @@ export interface CacheOptions<T> {
   answerOf?: (value: T) => unknown;
   /** Called when the value came from the cache (a confirmed answer). */
   onHit?: () => void;
+  /**
+   * Who asked (the signed-in user's uid). Answers are confirmed by CONFIRMATIONS_NEEDED different
+   * voters (API-7); a request without a voter (the public free-try page) can read confirmed
+   * answers but does not count towards confirming one. Only an HMAC of it is stored.
+   */
+  voter?: string;
 }
 
 /**
@@ -384,9 +400,9 @@ export async function withCache<T>(
 
   // Execute, then count the answer towards confirming it
   const promise = fn().then(async (result) => {
-    if (cacheable) {
+    if (cacheable && options.voter) {
       const answer = options.answerOf ? options.answerOf(result) : result;
-      await recordAnswer(cacheKey, JSON.stringify(answer), result);
+      await recordAnswer(cacheKey, JSON.stringify(answer), options.voter, result);
     }
     return result;
   }).finally(() => {

@@ -184,7 +184,7 @@ fun TutorialScreen(onFinish: () -> Unit) {
             if (showSheet) {
                 AssistantSheet(
                     controller = controller,
-                    onWriteText = { /* the session already holds the new text; the field below follows it */ },
+                    onWriteText = { true }, // the session holds the new text; the field below follows it
                     onUpgrade = { showSheet = false },
                     onClose = { showSheet = false }
                 )

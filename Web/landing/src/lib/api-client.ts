@@ -3,69 +3,102 @@
 
 import { API_BASE_URL } from "./config";
 import { readCachedResult, rememberResult } from "./ai-result-cache";
-import { getAccessToken, getRefreshToken, storeAccessToken, clearTokens } from "./auth";
+import { getIdToken } from "firebase/auth";
+import { auth } from "./firebase";
+import { getAccessToken, getRefreshToken, storeAccessToken, storeTokens, clearTokens } from "./auth";
 import { uuid } from "./analytics";
 
 // --------------------------------------------
 // Token Refresh
 // --------------------------------------------
+//
+// Only an expired or invalid access token (401 INVALID_TOKEN) is refreshed. Other 401s, such as
+// account deletion's REAUTH_REQUIRED, go straight to the caller. The session ends on this device only
+// when the server refuses both the refresh token and a fresh Firebase sign-in (401/403); a 5xx or a
+// lost connection keeps the session, so a server hiccup never signs anyone out.
 
-let isRefreshing = false;
+/** Fired on window when the session has ended; AuthContext signs out and says "sign in again". */
+export const SESSION_EXPIRED_EVENT = "yigly:session-expired";
+
+/** What a refresh attempt found: a new token, a refusal (401/403), or no answer (5xx, offline). */
+type Renewal = { token: string } | "refused" | "unavailable";
+
+const refused = (status: number) => status === 401 || status === 403;
+
 let refreshPromise: Promise<string | null> | null = null;
 
-function redirectToLogin(): void {
-  if (typeof window !== "undefined") {
-    clearTokens();
-    window.location.href = "/?auth=expired";
+function endSession(): void {
+  if (typeof window === "undefined") return;
+  clearTokens();
+  window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
+}
+
+async function renewWithRefreshToken(): Promise<Renewal> {
+  const refreshToken = getRefreshToken();
+  if (!refreshToken) return "refused";
+  try {
+    const response = await fetch(`${API_BASE_URL}/v1/auth/refresh`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ refreshToken }),
+    });
+    if (!response.ok) return refused(response.status) ? "refused" : "unavailable";
+    const json = await response.json();
+    const accessToken = (json.data || json).accessToken;
+    if (!accessToken) return "unavailable";
+    storeAccessToken(accessToken);
+    return { token: accessToken };
+  } catch {
+    return "unavailable";
   }
 }
 
-async function refreshAccessToken(): Promise<string | null> {
-  // Return existing promise if refresh is already in progress
-  if (isRefreshing && refreshPromise) {
-    return refreshPromise;
+/** A new backend session from the Firebase session (the refresh token expired or was revoked). */
+async function renewWithFirebase(): Promise<Renewal> {
+  const user = auth.currentUser;
+  if (!user) return "refused";
+  try {
+    const firebaseToken = await getIdToken(user, true);
+    const response = await fetch(`${API_BASE_URL}/v1/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ firebaseToken }),
+    });
+    if (!response.ok) return refused(response.status) ? "refused" : "unavailable";
+    const json = await response.json();
+    const data = json.data || json;
+    if (!data.accessToken || !data.refreshToken || !storeTokens(data.accessToken, data.refreshToken)) return "unavailable";
+    return { token: data.accessToken };
+  } catch (error) {
+    // Firebase refuses a disabled or deleted user; anything else (offline) is not a refusal.
+    const code = typeof error === "object" && error && "code" in error ? String((error as { code: unknown }).code) : "";
+    return ["auth/user-disabled", "auth/user-not-found", "auth/user-token-expired", "auth/invalid-user-token"].includes(code) ? "refused" : "unavailable";
   }
+}
 
-  isRefreshing = true;
-  refreshPromise = (async () => {
+/** A fresh access token, or null. Ends the session only when the server refuses it. */
+async function refreshAccessToken(): Promise<string | null> {
+  refreshPromise ??= (async () => {
     try {
-      const refreshToken = getRefreshToken();
-
-      if (!refreshToken) {
-        console.warn("[ApiClient] No refresh token available");
-        redirectToLogin();
+      let renewal = await renewWithRefreshToken();
+      if (renewal === "refused") renewal = await renewWithFirebase();
+      if (renewal === "refused") {
+        console.warn("[ApiClient] Session refused; signing out on this device");
+        endSession();
         return null;
       }
-
-      const response = await fetch(`${API_BASE_URL}/v1/auth/refresh`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ refreshToken }),
-      });
-
-      if (!response.ok) {
-        console.warn("[ApiClient] Token refresh failed");
-        redirectToLogin();
-        return null;
-      }
-
-      const json = await response.json();
-      const data = json.data || json;
-      const accessToken = data.accessToken;
-
-      storeAccessToken(accessToken);
-      return accessToken;
-    } catch (error) {
-      console.error("[ApiClient] Token refresh error:", error);
-      redirectToLogin();
-      return null;
+      return renewal === "unavailable" ? null : renewal.token;
     } finally {
-      isRefreshing = false;
       refreshPromise = null;
     }
   })();
-
   return refreshPromise;
+}
+
+/** The error code of a failed response, without consuming its body. */
+async function errorCode(response: Response): Promise<string> {
+  const body = await response.clone().json().catch(() => ({}));
+  return body?.error?.code ?? "";
 }
 
 // --------------------------------------------
@@ -105,8 +138,8 @@ class ApiClient {
 
     let response = await fetch(`${this.baseUrl}${endpoint}`, { ...options, headers });
 
-    // Handle 401 - attempt token refresh
-    if (response.status === 401) {
+    // An expired access token: refresh once and retry. Other 401s (REAUTH_REQUIRED) go to the caller.
+    if (response.status === 401 && token && (await errorCode(response)) === "INVALID_TOKEN") {
       const newToken = await refreshAccessToken();
 
       if (newToken) {
@@ -156,7 +189,9 @@ class ApiClient {
    */
   private async aiKept<T extends AiCall>(endpoint: string, body: unknown): Promise<T> {
     const kept = await readCachedResult<T>(endpoint, body);
-    if (kept) return { ...kept, fromDevice: true };
+    // A fresh id: the kept copy's id belongs to the earlier request, and feedback on this result must
+    // not be filed against it. fromDevice tells the server-side record does not exist.
+    if (kept) return { ...kept, requestId: uuid(), fromDevice: true };
     const data = await this.ai<T>(endpoint, body);
     await rememberResult(endpoint, body, data);
     return data;

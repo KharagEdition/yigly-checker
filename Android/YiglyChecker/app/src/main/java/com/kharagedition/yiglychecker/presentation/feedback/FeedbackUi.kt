@@ -164,14 +164,16 @@ fun WrongSuggestionButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
 fun GrammarCheckFeedback(
     feedback: FeedbackSession,
     target: FeedbackTarget?,
-    onReport: () -> Unit,
+    onReport: (() -> Unit)?,
     modifier: Modifier = Modifier
 ) {
     if (target == null) return
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
         FeedbackThumbs(feedback, target)
-        Spacer(Modifier.width(2.dp))
-        QuietTextButton(stringResource(R.string.f_report_check), onReport)
+        if (onReport != null) {
+            Spacer(Modifier.width(2.dp))
+            QuietTextButton(stringResource(R.string.f_report_check), onReport)
+        }
     }
 }
 

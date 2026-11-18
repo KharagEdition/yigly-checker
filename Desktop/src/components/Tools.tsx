@@ -77,17 +77,30 @@ function useVersions() {
 
   const use = async () => {
     const text = result?.versions[chosen];
-    if (!text) return;
+    if (!result || !text) return;
     setNote(null);
     try {
-      await ipc.useVersion(text);
+      // The versions were made from source: the core refuses them if the text changed since.
+      await ipc.useVersion(text, result.source);
       setNote("Done. Undo is on the Review tab.");
     } catch (e) {
       setNote(errorText(e));
     }
   };
 
-  return { loading, error, result, chosen, setChosen, note, run, use };
+  /** Through the core: the card never has focus, and a webview without focus can't write the clipboard. */
+  const copy = async () => {
+    const text = result?.versions[chosen];
+    if (!text) return;
+    try {
+      await ipc.copyText(text);
+      setNote("Copied.");
+    } catch (e) {
+      setNote(errorText(e));
+    }
+  };
+
+  return { loading, error, result, chosen, setChosen, note, run, use, copy };
 }
 
 function Chips({ items, value, onPick, disabled }: { items: { id: string; label: string }[]; value: string | null; onPick: (id: string) => void; disabled?: boolean }) {
@@ -108,16 +121,33 @@ function Results({ v, onMore }: { v: ReturnType<typeof useVersions>; onMore?: ()
   if (!v.result) return null;
   return (
     <div className="stack">
-      {v.result.versions.map((text, i) => (
-        <button key={i} type="button" className="version" aria-pressed={v.chosen === i} onClick={() => v.setChosen(i)}>
-          {text}
-        </button>
-      ))}
+      {/* Radios, not buttons: the chosen version scrolls inside its own box (a button can't). */}
+      <div className="stack" role="radiogroup" aria-label="Versions">
+        {v.result.versions.map((text, i) => (
+          <div
+            key={i}
+            role="radio"
+            tabIndex={0}
+            className="version"
+            aria-checked={v.chosen === i}
+            title={v.chosen === i ? undefined : "Show this version"}
+            onClick={() => v.setChosen(i)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                v.setChosen(i);
+              }
+            }}
+          >
+            <span className="version-text">{text}</span>
+          </div>
+        ))}
+      </div>
       <div className="row version-actions">
         <button type="button" className="btn pri" onClick={() => void v.use()}>
           Use this
         </button>
-        <button type="button" className="btn" onClick={() => void navigator.clipboard?.writeText(v.result!.versions[v.chosen])}>
+        <button type="button" className="btn" onClick={() => void v.copy()}>
           Copy
         </button>
         {onMore && (

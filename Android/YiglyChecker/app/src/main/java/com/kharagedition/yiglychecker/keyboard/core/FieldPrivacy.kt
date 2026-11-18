@@ -9,6 +9,8 @@ package com.kharagedition.yiglychecker.keyboard.core
  *   or autocorrect, and nothing is read for or sent to the server.
  * - `IME_FLAG_NO_PERSONALIZED_LEARNING` (incognito tabs, banking apps) and
  *   `TYPE_TEXT_FLAG_NO_SUGGESTIONS`: nothing is learned or sent; suggestions follow the flag.
+ * - Number and phone fields (PINs, one-time codes, card numbers, phone numbers): nothing is
+ *   learned or sent, as iOS does for number pads.
  */
 data class FieldPrivacy(
     val isPassword: Boolean,
@@ -32,6 +34,7 @@ data class FieldPrivacy(
         const val TYPE_MASK_VARIATION = 0x00000ff0
         const val TYPE_CLASS_TEXT = 0x00000001
         const val TYPE_CLASS_NUMBER = 0x00000002
+        const val TYPE_CLASS_PHONE = 0x00000003
         const val TYPE_TEXT_VARIATION_PASSWORD = 0x00000080
         const val TYPE_TEXT_VARIATION_VISIBLE_PASSWORD = 0x00000090
         const val TYPE_TEXT_VARIATION_WEB_PASSWORD = 0x000000e0
@@ -52,11 +55,17 @@ data class FieldPrivacy(
             }
         }
 
+        /** Digits-only fields: PINs, one-time codes, card and phone numbers. */
+        fun isNumberType(inputType: Int): Boolean {
+            val cls = inputType and TYPE_MASK_CLASS
+            return cls == TYPE_CLASS_NUMBER || cls == TYPE_CLASS_PHONE
+        }
+
         fun of(inputType: Int, imeOptions: Int = 0): FieldPrivacy {
             val textClass = (inputType and TYPE_MASK_CLASS) == TYPE_CLASS_TEXT
             return FieldPrivacy(
                 isPassword = isPasswordType(inputType),
-                noLearning = (imeOptions and IME_FLAG_NO_PERSONALIZED_LEARNING) != 0,
+                noLearning = (imeOptions and IME_FLAG_NO_PERSONALIZED_LEARNING) != 0 || isNumberType(inputType),
                 noSuggestions = textClass && (inputType and TYPE_TEXT_FLAG_NO_SUGGESTIONS) != 0
             )
         }

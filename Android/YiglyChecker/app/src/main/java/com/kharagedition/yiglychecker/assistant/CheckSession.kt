@@ -41,7 +41,12 @@ data class SessionState(
     /** The `X-Request-ID` of the check behind [issues], and the model that answered (for feedback). */
     val requestId: String? = null,
     val model: String? = null,
-    val provider: String? = null
+    val provider: String? = null,
+    /**
+     * The last fix, Accept all or Use could not be written into the field (the app refused it or
+     * its text changed). Nothing was marked done; the cards stay so the user can try again.
+     */
+    val writeFailed: Boolean = false
 ) {
     /** A finished check found nothing to fix. */
     val isAllGood: Boolean get() = status == CheckStatus.READY && issues.isEmpty()
@@ -51,8 +56,10 @@ data class SessionState(
  * Holds the text being checked and the fixes found for it. Pure Kotlin (no Android types) so the
  * floating assistant, the in-app editor and the tutorial all use the same logic and it is unit-tested.
  *
- * Writing the fixed text back into a field is the caller's job: [accept], [acceptAll] and [undo]
- * return the new full text, and the session already treats that text as current.
+ * Writing the fixed text back into a field is the caller's job. [accept], [acceptAll] and
+ * [replaceWholeText] take a `write` that gets the [TextEdit] (just the changed span) and says whether
+ * the field took it; only then is the fix marked accepted and the new text made current. If the
+ * write fails, nothing changes except [SessionState.writeFailed]. [undo] returns the new full text.
  *
  * [events] gets `check_requested`, `suggestion_shown`, `suggestion_accepted` / `_rejected` and
  * `error_shown` (counts, types and languages only, never the text).
@@ -187,8 +194,11 @@ class CheckSession(
 
     // ── Acting on fixes ──────────────────────────────────────────────────
 
-    /** Applies one fix. Returns the new full text, or null if that spot no longer matches. */
-    fun accept(id: Int): String? {
+    /**
+     * Applies one fix: [write] puts it into the field first. Returns the new full text, or null if
+     * that spot no longer matches or the field did not take it (then the fix stays on offer).
+     */
+    fun accept(id: Int, write: (TextEdit) -> Boolean = { true }): String? {
         val s = _state.value
         val issue = s.issues.firstOrNull { it.id == id } ?: return null
         val range = locate(issue, s.text) ?: run {
@@ -196,7 +206,9 @@ class CheckSession(
             _state.update { it.copy(issues = it.issues.filterNot { i -> i.id == id }) }
             return null
         }
-        val newText = s.text.replaceRange(range.first, range.last + 1, issue.replacement)
+        val edit = TextEdit(s.text, range.first, range.last + 1, issue.replacement)
+        if (!write(edit)) return writeFailed()
+        val newText = edit.after
         trackSuggestion("suggestion_accepted", issue, s.text)
         record(issue, SuggestionStatus.ACCEPTED)
         val shift = issue.replacement.length - (range.last + 1 - range.first)
@@ -211,16 +223,21 @@ class CheckSession(
             checkedText = newText,
             undoText = s.text,
             redoText = null,
-            status = CheckStatus.READY
+            status = CheckStatus.READY,
+            writeFailed = false
         )
         return newText
     }
 
-    /** Applies every fix at once. Returns the new full text, or null if nothing could be applied. */
-    fun acceptAll(): String? {
+    /**
+     * Applies every fix at once, written by [write] as one edit (the span from the first change to
+     * the last). Returns the new full text, or null if nothing could be applied or written.
+     */
+    fun acceptAll(write: (TextEdit) -> Boolean = { true }): String? {
         val s = _state.value
         if (s.issues.isEmpty()) return null
         val newText = applyAll(s.text, s.issues) ?: return null
+        if (!write(TextEdit.between(s.text, newText))) return writeFailed()
         val unapplied = s.issues.filter { locate(it, s.text) == null }
         (s.issues - unapplied.toSet()).forEach {
             trackSuggestion("suggestion_accepted", it, s.text)
@@ -233,9 +250,16 @@ class CheckSession(
             checkedText = newText,
             undoText = s.text,
             redoText = null,
-            status = CheckStatus.READY
+            status = CheckStatus.READY,
+            writeFailed = false
         )
         return newText
+    }
+
+    /** The field refused the write: keep everything as it was and say so. */
+    private fun writeFailed(): String? {
+        _state.update { it.copy(writeFailed = true) }
+        return null
     }
 
     /** The text with every fix applied, without changing anything. Null when there are no fixes. */
@@ -257,9 +281,13 @@ class CheckSession(
         }
     }
 
-    /** Replaces the whole text with a rewrite or translation. Returns [newText]. */
-    fun replaceWholeText(newText: String): String {
+    /**
+     * Replaces the whole text with a rewrite or translation, after [write] put it into the field
+     * (only the changed span). Returns [newText], or null when the field did not take it.
+     */
+    fun replaceWholeText(newText: String, write: (TextEdit) -> Boolean = { true }): String? {
         val s = _state.value
+        if (!write(TextEdit.between(s.text, newText))) return writeFailed()
         job?.cancel()
         remember(s.text)
         _state.value = SessionState(text = newText, undoText = s.text)
@@ -325,19 +353,25 @@ class CheckSession(
         events.track(event, mapOf("type" to issue.type.name.lowercase(), "language" to writingLanguage(text)))
     }
 
-    /** Unsafe fixes (hidden characters, far too long, removing a bullet, no change) are dropped first. */
+    /**
+     * Model output is untrusted. Unsafe fixes (hidden characters, far too long, removing a bullet,
+     * no change) are dropped first, as the shared review fixtures require; what is left is cleaned
+     * ([ModelText], as on iOS), and a fix that cleaning turns into no change is dropped too.
+     */
     private fun GrammarCheckResponse.toIssues(): List<ReviewIssue> =
         corrections
             .filter { ReviewIssue.isSafeFix(it.original, it.replacement) }
-            .mapIndexed { index, c ->
+            .map { c -> c to ModelText.clean(c.replacement, replacing = c.original) }
+            .filter { (c, replacement) -> replacement != c.original }
+            .mapIndexed { index, (c, replacement) ->
                 ReviewIssue(
                     id = index,
                     type = IssueType.fromErrorType(c.errorType),
                     start = c.startIndex,
                     end = c.endIndex,
                     original = c.original,
-                    replacement = c.replacement,
-                    explanation = c.explanation,
+                    replacement = replacement,
+                    explanation = ModelText.clean(c.explanation, allowNewlines = true, maxLength = MAX_EXPLANATION),
                     confidence = c.confidence
                 )
             }
@@ -378,5 +412,8 @@ class CheckSession(
 
         /** How many changes Undo can step back through. */
         const val MAX_HISTORY = 20
+
+        /** Longest explanation shown under a fix (characters), as on iOS. */
+        const val MAX_EXPLANATION = 2000
     }
 }

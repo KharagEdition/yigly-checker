@@ -29,12 +29,15 @@ import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.google.gson.Gson
 import com.kharagedition.yiglychecker.MainActivity
 import com.kharagedition.yiglychecker.data.analytics.Analytics
+import com.kharagedition.yiglychecker.data.local.AccountData
 import com.kharagedition.yiglychecker.data.local.AppPreferences
 import com.kharagedition.yiglychecker.data.local.ThemeMode
 import com.kharagedition.yiglychecker.keyboard.core.ClipboardHistory
 import com.kharagedition.yiglychecker.keyboard.core.FieldPrivacy
+import com.kharagedition.yiglychecker.keyboard.core.KeyboardField
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardSettings
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardTheme
+import com.kharagedition.yiglychecker.keyboard.core.Throttle
 import com.kharagedition.yiglychecker.keyboard.core.TypingEngine
 import com.kharagedition.yiglychecker.service.GrammarAccessibilityService
 import com.kharagedition.yiglychecker.utils.withAppLocale
@@ -42,6 +45,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.launch
 
 /**
  * The Yigly keyboard (the Android counterpart of iOS `KeyboardViewController`): hosts the Compose
@@ -69,8 +74,15 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
     private var composeView: ComposeView? = null
     private lateinit var clipboardHistory: ClipboardHistory
     private val clipboardManager by lazy { getSystemService(ClipboardManager::class.java) }
-    /** As the phone's keyboard, Yigly may read the clipboard even while it is hidden. */
+    /**
+     * Copies are recorded only while the keys are on screen (as on iOS, where a keyboard cannot
+     * listen in the background); a copy made meanwhile is picked up when the keyboard opens.
+     */
     private val clipListener = ClipboardManager.OnPrimaryClipChangedListener { recordClip() }
+    private var listeningToClipboard = false
+
+    /** `keyboard_opened` at most once per [OPENED_EVENT_INTERVAL_MS]. */
+    private val openedEvent = Throttle(OPENED_EVENT_INTERVAL_MS)
 
     private class KeyFeedback(val sound: Boolean, val haptics: Boolean)
 
@@ -89,8 +101,14 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
         model = KeyboardModel(engine, KeyboardEngines.settings(this))
         model.host = this
         clipboardHistory = ClipboardHistory(KeyboardEngines.store(this))
-        clipboardManager?.addPrimaryClipChangedListener(clipListener)
         assistant = KeyboardAssistant(this, document, scope)
+        // Signing out in the app closes the ✨ panel and forgets what it held.
+        scope.launch {
+            AccountData.signOuts.drop(1).collect {
+                model.showingAssistant = false
+                assistant.forgetAccount()
+            }
+        }
     }
 
     override fun onCreateInputView(): View {
@@ -123,6 +141,7 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
         val privacy = if (attribute == null) FieldPrivacy.NORMAL else FieldPrivacy.of(attribute.inputType, attribute.imeOptions)
         engine.privacy = privacy
         assistant.privacy = privacy
+        KeyboardField.started(attribute?.packageName, privacy)
         if (!privacy.maySend && model.showingAssistant) {
             model.showingAssistant = false
             assistant.panelClosed()
@@ -140,16 +159,27 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
         model.showingEmoji = false
         model.showingClipboard = false
         model.clipboard = if (settings.clipboardHistory) clipboardHistory else null
-        // A copy made while another keyboard was in use only shows up here.
+        // A copy made while the keyboard was hidden only shows up here.
         recordClip()
+        clipboardHistory.pruneExpired()
+        if (settings.clipboardHistory && !listeningToClipboard) {
+            clipboardManager?.addPrimaryClipChangedListener(clipListener)
+            listeningToClipboard = true
+        }
         model.applySettings()
         model.refresh()
-        Analytics.track("keyboard_opened", emptyMap(), "keyboard")
+        if (openedEvent.tryFire()) Analytics.track("keyboard_opened", emptyMap(), "keyboard")
+    }
+
+    override fun onFinishInput() {
+        super.onFinishInput()
+        KeyboardField.finished()
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
         super.onFinishInputView(finishingInput)
         model.stopRepeating()
+        stopClipboardListener()
         if (model.showingAssistant) {
             model.showingAssistant = false
             assistant.panelClosed()
@@ -173,6 +203,9 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
     private companion object {
         /** `ClipDescription.EXTRA_IS_SENSITIVE` (Android 13), which apps set on earlier versions too. */
         const val EXTRA_IS_SENSITIVE = "android.content.extra.IS_SENSITIVE"
+
+        /** Ten minutes: switching fields or apps does not count as opening the keyboard again. */
+        const val OPENED_EVENT_INTERVAL_MS = 10 * 60 * 1000L
     }
 
     /** Show the keys even when a hardware keyboard is attached (emulators report one), as the stock keyboard does. */
@@ -181,8 +214,14 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
         return true
     }
 
-    override fun onDestroy() {
+    private fun stopClipboardListener() {
+        if (!listeningToClipboard) return
         clipboardManager?.removePrimaryClipChangedListener(clipListener)
+        listeningToClipboard = false
+    }
+
+    override fun onDestroy() {
+        stopClipboardListener()
         lifecycleRegistry.currentState = Lifecycle.State.DESTROYED
         store.clear()
         scope.cancel()

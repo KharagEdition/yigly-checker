@@ -28,13 +28,16 @@ import com.kharagedition.yiglychecker.assistant.AssistantTab
 import com.kharagedition.yiglychecker.assistant.CheckSession
 import com.kharagedition.yiglychecker.data.analytics.Analytics
 import com.kharagedition.yiglychecker.assistant.PillState
+import com.kharagedition.yiglychecker.data.local.AccountData
 import com.kharagedition.yiglychecker.data.local.AppPreferences
 import com.kharagedition.yiglychecker.data.local.OverlayPreferences
 import com.kharagedition.yiglychecker.data.local.OverlaySettings
 import com.kharagedition.yiglychecker.data.local.ThemeMode
 import com.kharagedition.yiglychecker.data.repository.AssistantRepository
+import com.kharagedition.yiglychecker.keyboard.core.KeyboardField
 import com.kharagedition.yiglychecker.data.repository.DemoAssistantRepository
 import com.kharagedition.yiglychecker.data.repository.PlanLimitedAssistantRepository
+import com.kharagedition.yiglychecker.data.repository.QuotaRefresh
 import com.kharagedition.yiglychecker.service.managers.BottomSheetManager
 import com.kharagedition.yiglychecker.service.managers.FloatingButtonManager
 import com.kharagedition.yiglychecker.service.managers.KeyboardDetector
@@ -49,6 +52,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
@@ -84,6 +88,7 @@ class GrammarAccessibilityService : AccessibilityService(),
     private lateinit var session: CheckSession
     private lateinit var controller: AssistantController
     private lateinit var pillState: PillState
+    private lateinit var quotaRefresh: QuotaRefresh
 
     private val settings = MutableStateFlow(OverlaySettings())
     private val settingsFlow: StateFlow<OverlaySettings> get() = settings.asStateFlow()
@@ -147,6 +152,11 @@ class GrammarAccessibilityService : AccessibilityService(),
             feedback = Analytics.feedbackSession(serviceScope)
         )
         pillState = PillState(session, serviceScope, undoEnabled = { settings.value.showUndo })
+        quotaRefresh = QuotaRefresh(
+            serviceScope,
+            fetch = { RepositoryFactory.fetchQuota(applicationContext) },
+            save = { appPrefs.cachedQuota = it }
+        )
 
         keyboardDetector = KeyboardDetector(
             service = this,
@@ -181,6 +191,16 @@ class GrammarAccessibilityService : AccessibilityService(),
             controller = controller,
             themeMode = { appPrefs.themeMode }
         )
+
+        // Signing out in the app closes the sheet and forgets the text, results and plan refusals.
+        serviceScope.launch {
+            AccountData.signOuts.drop(1).collect {
+                bottomSheetManager.hide()
+                controller.forgetAccount()
+                (repository as? PlanLimitedAssistantRepository)?.forgetAccount()
+                refreshPill()
+            }
+        }
 
         // Settings changed in the app reach the pill straight away.
         serviceScope.launch {
@@ -259,8 +279,12 @@ class GrammarAccessibilityService : AccessibilityService(),
                 source.recycle()
                 return
             }
-            val text = source.text?.toString() ?: ""
+            // Placeholder ("Type a message") is not the user's text.
+            val text = NodeTextHandler.actualText(source)
             val newField = nodeTextHandler.follow(source)
+            // Text changed in a field of another app without a focus event: blocking (the X) and
+            // the pill rules must use that app, not the last focused one.
+            if (newField) currentPackage = source.packageName?.toString()
             nodeTextHandler.updateCachedText(text)
             // Our own write-backs arrive here too; the session ignores text it already has.
             if (newField) session.fieldChanged(text) else session.setText(text)
@@ -269,14 +293,19 @@ class GrammarAccessibilityService : AccessibilityService(),
         source.recycle()
     }
 
-    private fun mayRead(node: AccessibilityNodeInfo): Boolean = FieldPolicy.mayRead(
-        packageName = node.packageName?.toString(),
-        ownPackage = packageName,
-        isDebug = BuildConfig.DEBUG,
-        blockedPackages = settings.value.allBlocked,
-        isPassword = node.isPassword,
-        inputType = node.inputType
-    )
+    private fun mayRead(node: AccessibilityNodeInfo): Boolean {
+        val pkg = node.packageName?.toString()
+        return FieldPolicy.mayRead(
+            packageName = pkg,
+            ownPackage = packageName,
+            isDebug = BuildConfig.DEBUG,
+            blockedPackages = settings.value.allBlocked,
+            isPassword = node.isPassword,
+            inputType = node.inputType,
+            viewId = node.viewIdResourceName,
+            keyboardPrivacy = KeyboardField.privacyFor(pkg)
+        )
+    }
 
     /** Drops whatever was read from the field, so nothing of it can be checked or sent. */
     private fun forgetField() {
@@ -329,12 +358,13 @@ class GrammarAccessibilityService : AccessibilityService(),
     private fun handlePillClicked() {
         if (!fieldAllowed) return
         Analytics.track("assistant_pill_opened", screen = AssistantController.SCREEN_ASSISTANT)
+        if (!(BuildConfig.DEBUG && overlayPrefs.useDemoBackend)) quotaRefresh.refresh()
         val text = nodeTextHandler.getText(rootInActiveWindow)
         if (nodeTextHandler.takeFieldChange()) session.fieldChanged(text) else session.setText(text)
         floatingButtonManager.hide()
         controller.onSheetOpened(AssistantTab.REVIEW)
         bottomSheetManager.show(
-            onWriteText = ::writeToField,
+            onWriteText = ::applyEditToField,
             onUpgrade = ::openPlans,
             onClosed = ::refreshPill
         )
@@ -343,6 +373,14 @@ class GrammarAccessibilityService : AccessibilityService(),
     private fun writeToField(text: String) {
         nodeTextHandler.replaceText(text, rootInActiveWindow)
     }
+
+    /**
+     * A fix, Accept all or Use from the sheet: written only if the field still holds the text it was
+     * made on, and the session marks it done only when the field took it. Accessibility can only set
+     * a field's whole text, so the cursor is put back after the changed span.
+     */
+    private fun applyEditToField(edit: com.kharagedition.yiglychecker.assistant.TextEdit): Boolean =
+        nodeTextHandler.replaceText(edit.after, rootInActiveWindow, expected = edit.before, cursor = edit.start + edit.replacement.length)
 
     private fun handleDroppedOnX() {
         val pkg = currentPackage

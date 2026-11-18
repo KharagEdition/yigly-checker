@@ -16,6 +16,8 @@ export interface Card {
   replacement: string;
   explanation: string;
   word: WordChange;
+  /** A possible issue (a Tibetan rule is unsure): the replacements to pick from; [] = advice only. null: a fix. */
+  options: string[] | null;
 }
 
 export type CheckStatus = "idle" | "checking" | "ready" | "error";
@@ -28,6 +30,8 @@ export interface SessionState {
   errorCode: string | null;
   planLimit: boolean;
   checkedText: string | null;
+  /** The part of the text the last check sent; feedback carries only this. */
+  checkedPart: string | null;
   undoText: string | null;
   redoText: string | null;
   requestId: string | null;
@@ -54,12 +58,16 @@ export interface View {
   docked: "left" | "right" | null;
   /** The card was opened by hovering this underlined fix: show only it. */
   focusIssue: number | null;
+  /** Yigly checks while typing (else only when the pill is clicked). */
+  autoCheck: boolean;
 }
 
 /** Versions of the whole text from Rewrite, Humanize or Translate. */
 export interface Versions {
   versions: string[];
   requestId: string;
+  /** The text they were made from ("Use this" is refused once the field holds something else). */
+  source: string;
 }
 
 export interface UserInfo {

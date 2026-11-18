@@ -19,27 +19,31 @@ class AuthRepositoryImpl @Inject constructor(
     private val tokenManager: TokenManager
 ) : AuthRepository {
 
-    override suspend fun signInWithGoogle(credential: AuthCredential): Result<FirebaseUser> {
-        return try {
-            val authResult = firebaseAuth.signInWithCredential(credential).await()
-            val user = authResult.user
-            if (user != null) {
-                // Authenticate with backend after Firebase success
-                authenticateWithBackend()
-                Result.success(user)
-            } else {
-                Result.failure(Exception("Authentication failed: User is null"))
-            }
-        } catch (e: Exception) {
-            Result.failure(e)
-        }
+    override suspend fun signInWithGoogle(credential: AuthCredential): Result<FirebaseUser> = runCatchingSuspend {
+        val user = firebaseAuth.signInWithCredential(credential).await().user
+            ?: throw IllegalStateException("Authentication failed: User is null")
+        backendOrSignOut()
+        user
     }
 
     override suspend fun signInWithEmail(email: String, password: String): Result<FirebaseUser> = runCatchingSuspend {
         val user = firebaseAuth.signInWithEmailAndPassword(email.trim(), password).await().user
             ?: throw IllegalStateException("Authentication failed: User is null")
-        authenticateWithBackend().getOrThrow()
+        backendOrSignOut()
         user
+    }
+
+    /**
+     * The server decides who may use the app (it refuses suspended accounts with 403
+     * ACCOUNT_SUSPENDED). If it refuses, or cannot be reached, sign-in fails and Firebase is
+     * signed out again so no half-signed-in user is left behind.
+     */
+    private suspend fun backendOrSignOut() {
+        authenticateWithBackend().onFailure { e ->
+            firebaseAuth.signOut()
+            tokenManager.clearTokens()
+            throw e
+        }
     }
 
     override suspend fun createAccount(name: String, email: String, password: String): Result<FirebaseUser> = runCatchingSuspend {
@@ -122,9 +126,11 @@ class AuthRepositoryImpl @Inject constructor(
                     Result.failure(Exception("Backend returned empty data"))
                 }
             } else {
-                val errorBody = response.errorBody()?.string()
-                Result.failure(Exception("Backend login failed: $errorBody"))
+                val code = BackendAuthException.codeFrom(response.errorBody()?.string())
+                Result.failure(BackendAuthException(response.code(), code))
             }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(e)
         }
@@ -142,6 +148,26 @@ class AuthRepositoryImpl @Inject constructor(
         } catch (e: Exception) {
             tokenManager.clearTokens()
             Result.failure(e)
+        }
+    }
+}
+
+/**
+ * The backend refused `POST /v1/auth/login`. [status] is the HTTP status and [code] the
+ * server's error code (for example `ACCOUNT_SUSPENDED`), or null when the body had none.
+ * The message carries no response body, so nothing the server sent ends up in logs.
+ */
+class BackendAuthException(val status: Int, val code: String?) :
+    Exception("Backend login failed: HTTP $status${code?.let { " $it" } ?: ""}") {
+
+    companion object {
+        private val gson = com.google.gson.Gson()
+
+        fun codeFrom(body: String?): String? = try {
+            gson.fromJson(body ?: return null, com.kharagedition.yiglychecker.data.remote.dto.ApiErrorBody::class.java)
+                ?.error?.code?.takeIf { it.isNotBlank() }
+        } catch (_: com.google.gson.JsonParseException) {
+            null
         }
     }
 }
