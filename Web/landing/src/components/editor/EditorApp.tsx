@@ -97,7 +97,9 @@ export function EditorApp() {
       Placeholder.configure({ placeholder: () => tRef.current("editor.placeholder") }),
       Highlights.configure({ onIssueClick: (id) => onIssueClick.current(id) }),
     ],
-    editorProps: { attributes: { spellcheck: "false", "aria-label": "Document", lang: "bo-en" } },
+    // No lang here: "bo-en" was not a valid language tag, and a document mixes Tibetan and English,
+    // so it inherits the page language (set from the interface language).
+    editorProps: { attributes: { spellcheck: "false", "aria-label": tRef.current("editor.documentLabel") } },
   });
 
   const documents = useDocuments(editor, t("editor.untitled"), () => resetReview.current(), user?.uid ?? null);
@@ -141,6 +143,12 @@ export function EditorApp() {
       editor.off("selectionUpdate", onSelection);
     };
   }, [editor]);
+
+  // The page's accessible name follows the interface language.
+  useEffect(() => {
+    if (!editor || editor.isDestroyed) return;
+    editor.setOptions({ editorProps: { ...editor.options.editorProps, attributes: { spellcheck: "false", "aria-label": t("editor.documentLabel") } } });
+  }, [editor, t]);
 
   const refreshSoon = useCallback(() => {
     refreshQuota().catch(() => {
