@@ -29,6 +29,9 @@ export const bo: Partial<Record<MessageKey, string>> = {
   "card.remove": "འདོར།", // web
   "card.accept": "དང་ལེན།", // web
   "card.dismiss": "དོར།", // web
+  "card.possible": "དོགས་གནས།", // web
+  "card.possibleAria": "དོགས་གནས། གདམ་ག་ཞིག་འདེམས་པའམ་རང་འཇགས་འཇོག",
+  "card.keep": "རང་འཇགས་འཇོག", // web
   "card.close": "ཁ་རྒྱག",
   "card.acceptAll": "{n} ཚང་མ་དང་ལེན།", // web
   "card.undo": "ཕྱིར་ལྡོག",
@@ -37,6 +40,9 @@ export const bo: Partial<Record<MessageKey, string>> = {
   "card.signIn": "ནང་འཛུལ།", // web
   "card.typeMore": "ཅུང་ཙམ་མང་བ་འབྲིས་ནས་ཞིབ་བཤེར་བྱེད་པར་ལྡིང་མཐེབ་ལ་མནན།",
   "card.noSuggestions": "གྲོས་འགོ་མེད། མུ་མཐུད་དུ་འབྲི། Yigly ཡིས་འབྲི་བཞིན་ཞིབ་བཤེར་བྱེད།",
+  "card.noSuggestionsManual": "གྲོས་འགོ་མེད། མང་བ་འབྲིས་རྗེས་ཡང་བསྐྱར་ཞིབ་བཤེར་བྱེད་པར་ལྡིང་མཐེབ་ལ་མནན།",
+  "card.finishTyping": "ཐོག་མར་འབྲི་བ་མཇུག་སྒྲིལ་ནས་ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།",
+  "card.reload": "Yigly གསར་བསྒྱུར་བྱས་པའམ་བཀག་ཡོད། འདིར་བེད་སྤྱོད་བྱེད་པར་ཤོག་ངོས་བསྐྱར་འཇུག་གནང་།",
   "card.noLongerMatches": "གྲོས་འགོ་འདི་ད་ལྟའི་ཡི་གེ་དང་མི་མཐུན།",
 
   // card tabs, Rewrite and Translate

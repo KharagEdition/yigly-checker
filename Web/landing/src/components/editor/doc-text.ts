@@ -11,11 +11,22 @@ export interface Scope {
   range: { from: number; to: number } | null;
 }
 
+/** Is the character just after `pos` (or a block boundary) whitespace? */
+function blankAt(editor: Editor, pos: number): boolean {
+  return /^\s*$/.test(editor.state.doc.textBetween(pos, pos + 1, "\n\n", "\n"));
+}
+
 export function currentScope(editor: Editor): Scope {
-  const { from, to, empty } = editor.state.selection;
+  let { from, to } = editor.state.selection;
+  const { empty } = editor.state.selection;
   if (!empty) {
     const text = editor.state.doc.textBetween(from, to, "\n\n").trim();
-    if (text) return { text, range: { from, to } };
+    if (text) {
+      // The text sent is trimmed, so the range is too: replacing it keeps the spaces around the selection.
+      while (from < to && blankAt(editor, from)) from++;
+      while (to > from && blankAt(editor, to - 1)) to--;
+      return { text, range: { from, to } };
+    }
   }
   return { text: editor.getText({ blockSeparator: "\n\n" }).trim(), range: null };
 }

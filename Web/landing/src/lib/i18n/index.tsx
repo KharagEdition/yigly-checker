@@ -14,6 +14,7 @@ import { siteMessages } from "./messages/site";
 import { profileMessages } from "./messages/profile";
 import { authMessages } from "./messages/auth";
 import { feedbackMessages } from "./messages/feedback";
+import { handoffMessages } from "./messages/handoff";
 
 export type Locale = "en" | "bo";
 export const LOCALES: { code: Locale; label: string; short: string }[] = [
@@ -23,8 +24,8 @@ export const LOCALES: { code: Locale; label: string; short: string }[] = [
 
 const STORAGE_KEY = "yigly.locale";
 
-const en = { ...siteMessages.en, ...editorMessages.en, ...profileMessages.en, ...authMessages.en, ...feedbackMessages.en };
-const bo = { ...siteMessages.bo, ...editorMessages.bo, ...profileMessages.bo, ...authMessages.bo, ...feedbackMessages.bo };
+const en = { ...siteMessages.en, ...editorMessages.en, ...profileMessages.en, ...authMessages.en, ...feedbackMessages.en, ...handoffMessages.en };
+const bo = { ...siteMessages.bo, ...editorMessages.bo, ...profileMessages.bo, ...authMessages.bo, ...feedbackMessages.bo, ...handoffMessages.bo };
 export type MessageKey = keyof typeof en;
 const DICTS: Record<Locale, Record<MessageKey, string>> = { en, bo };
 

@@ -10,6 +10,7 @@ import { motion } from "framer-motion";
 import { useInView } from "react-intersection-observer";
 import { useT, type MessageKey } from "@/lib/i18n";
 import { track, trackPaywallViewed } from "@/lib/analytics";
+import { SUPPORT_EMAIL } from "./ContactUs";
 
 type Billing = "monthly" | "yearly";
 
@@ -58,6 +59,14 @@ const PLANS: Plan[] = [
     features: ["pricing.enterprise.f1", "pricing.enterprise.f2", "pricing.enterprise.f3"],
   },
 ];
+
+/** Free starts in the editor; paid plans are upgraded by email until web checkout exists; Enterprise → contact. */
+export function planHref(plan: Pick<Plan, "id" | "monthlyPrice">, t: (key: MessageKey, vars?: Record<string, string>) => string): string {
+  if (plan.monthlyPrice === null) return "#contact";
+  if (plan.monthlyPrice === 0) return "/writing";
+  const subject = t("pricing.upgradeSubject", { plan: t(`pricing.${plan.id}.name` as MessageKey) });
+  return `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}`;
+}
 
 function formatUsd(amount: number): string {
   return Number.isInteger(amount) ? `$${amount}` : `$${amount.toFixed(2)}`;
@@ -207,8 +216,10 @@ export default function PricingSection() {
                   </li>
                 ))}
               </ul>
+              {/* There is no web checkout yet: paid plans say how to upgrade (email) instead of
+                  sending people to the editor, whose "See plans" sends them back here. */}
               <Link
-                href={plan.monthlyPrice === null ? "#contact" : "/writing"}
+                href={planHref(plan, t)}
                 onClick={() => track("plan_selected", { plan: plan.id, period: billing })}
                 className={`block w-full py-3 px-4 rounded-lg text-center font-medium transition-all ${
                   plan.featured
@@ -216,14 +227,17 @@ export default function PricingSection() {
                     : "bg-surface border border-border text-foreground hover:bg-surface-hover hover:border-border-strong"
                 }`}
               >
-                {plan.monthlyPrice === null ? t("pricing.contactSales") : t("pricing.getStarted")}
+                {plan.monthlyPrice === null ? t("pricing.contactSales") : plan.monthlyPrice === 0 ? t("pricing.getStarted") : t("pricing.upgrade")}
               </Link>
             </div>
           </motion.div>
         ))}
       </div>
 
-      <p className="text-center text-xs text-foreground-tertiary mt-8 max-w-2xl mx-auto">
+      <p className="text-center text-sm text-foreground-secondary mt-8 max-w-2xl mx-auto" role="note">
+        {t("pricing.checkoutSoon")}
+      </p>
+      <p className="text-center text-xs text-foreground-tertiary mt-3 max-w-2xl mx-auto">
         {t("pricing.footnote")}
       </p>
     </div>

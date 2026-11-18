@@ -75,4 +75,17 @@ describe("SettingsWindow → links", () => {
     fireEvent.click(await screen.findByText("Your account and plan on the website"));
     expect(invoke).toHaveBeenCalledWith("open_link", { which: "website" });
   });
+
+  it("says that signing out signs out every device", async () => {
+    // DSK-A-14: the backend's logout revokes every refresh token of the account.
+    invoke.mockImplementation((cmd: string) => {
+      if (cmd === "get_settings") return Promise.resolve(settings({ user: { uid: "u1", email: "a@example.com", name: "A" } }));
+      if (cmd === "get_view") return Promise.resolve({ signedIn: true });
+      return Promise.resolve(null);
+    });
+    render(<SettingsWindow />);
+    fireEvent.click(await screen.findByText("Sign out on all devices"));
+    expect(screen.getByText(/also signs you out of Yigly on your phone/)).toBeTruthy();
+    expect(invoke).toHaveBeenCalledWith("sign_out");
+  });
 });

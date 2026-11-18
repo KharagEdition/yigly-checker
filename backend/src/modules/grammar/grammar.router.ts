@@ -20,9 +20,9 @@ router.post(
   grammarController.check,
 );
 
-// Experimental v2 "analyze" endpoint — richer response (engine + summary +
-// groups), same request contract. Isolated from /check so quality iteration
-// cannot break the production endpoint.
+// v2 "analyze" endpoint: same request contract and corrections as /check, plus engine, summary and
+// groups. STABLE: every client (web, Android, iOS, Desktop, Extension) uses it, so its response is
+// a public contract; change it only in a backwards-compatible way (audit 2026-11-17, API-6).
 router.post(
   '/check-v2',
   authMiddleware,

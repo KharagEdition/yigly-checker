@@ -18,6 +18,7 @@ function view(overrides: Partial<View> = {}): View {
       errorCode: null,
       planLimit: false,
       checkedText: "I has a apple",
+      checkedPart: "I has a apple",
       undoText: null,
       redoText: null,
       requestId: "req-1",
@@ -53,17 +54,36 @@ describe("CardWindow", () => {
 
   it("Rewrite tab: picks a style, shows the versions, uses the chosen one", async () => {
     invoke.mockImplementation((cmd: string) =>
-      cmd === "rewrite" ? Promise.resolve({ versions: ["I have an apple.", "I've got an apple."], requestId: "r" }) : Promise.resolve(),
+      cmd === "rewrite" ? Promise.resolve({ versions: ["I have an apple.", "I've got an apple."], requestId: "r", source: "I has a apple" }) : Promise.resolve(),
     );
     render(<CardWindow view={view()} />);
     fireEvent.click(screen.getByRole("tab", { name: "Rewrite" }));
     fireEvent.click(screen.getByText("Formal"));
     await waitFor(() => expect(invoke).toHaveBeenCalledWith("rewrite", { tone: "formal", fresh: false }));
     fireEvent.click(await screen.findByText("I've got an apple."));
+    // One chosen version at a time (the CSS shows it in full and the others as 2-line previews).
+    const versions = screen.getAllByRole("radio");
+    expect(versions.map((r) => r.getAttribute("aria-checked"))).toEqual(["false", "true"]);
     fireEvent.click(screen.getByText("Use this"));
-    await waitFor(() => expect(invoke).toHaveBeenCalledWith("use_version", { text: "I've got an apple." }));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("use_version", { text: "I've got an apple.", source: "I has a apple" }));
     fireEvent.click(screen.getByText("3 more"));
     await waitFor(() => expect(invoke).toHaveBeenCalledWith("rewrite", { tone: "formal", fresh: true }));
+  });
+
+  it("Use this says so when the text changed since the versions were made", async () => {
+    invoke.mockImplementation((cmd: string) =>
+      cmd === "humanize"
+        ? Promise.resolve({ versions: ["I have an apple."], requestId: "h", source: "I has a apple" })
+        : cmd === "use_version"
+          ? Promise.reject("Your text changed — rewrite again.")
+          : Promise.resolve(),
+    );
+    render(<CardWindow view={view()} />);
+    fireEvent.click(screen.getByRole("tab", { name: "Humanize" }));
+    fireEvent.click(screen.getByText("Humanize", { selector: "button.btn" }));
+    fireEvent.click(await screen.findByText("Use this"));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("use_version", { text: "I have an apple.", source: "I has a apple" }));
+    expect(await screen.findByText("Your text changed — rewrite again.")).toBeTruthy();
   });
 
   it("Translate tab: English text goes to Tibetan by default", async () => {
@@ -134,10 +154,24 @@ describe("CardWindow", () => {
     expect(await screen.findByText("The text changed. Check again.")).toBeTruthy();
   });
 
-  it("thumbs up sends at once and the pair stays filled", async () => {
+  it("thumbs up says what it sends, then sends only the checked part", async () => {
+    // DSK-A-6: a long document is checked around the caret; 👍 must not send the whole field.
+    const long = view({ session: { ...view().session, text: "Private notes…\nI has a apple", checkedPart: "I has a apple" } });
+    render(<CardWindow view={long} />);
+    fireEvent.click(screen.getByLabelText("Good result"));
+    expect(screen.getByText(/will be sent to the Yigly team/)).toBeTruthy();
+    expect(invoke).not.toHaveBeenCalledWith("send_feedback", expect.anything());
+    fireEvent.click(screen.getByText("Send 👍"));
+    await waitFor(() =>
+      expect(invoke).toHaveBeenCalledWith("send_feedback", { payload: expect.objectContaining({ rating: "up", requestId: "req-1", inputText: "I has a apple" }) }),
+    );
+  });
+
+  it("thumbs up can be cancelled without sending", () => {
     render(<CardWindow view={view()} />);
     fireEvent.click(screen.getByLabelText("Good result"));
-    await waitFor(() => expect(invoke).toHaveBeenCalledWith("send_feedback", { payload: expect.objectContaining({ rating: "up", requestId: "req-1" }) }));
+    fireEvent.click(screen.getByText("Cancel"));
+    expect(invoke).not.toHaveBeenCalledWith("send_feedback", expect.anything());
   });
 
   it("closing the thumbs-down form still sends the bare thumbs down", async () => {

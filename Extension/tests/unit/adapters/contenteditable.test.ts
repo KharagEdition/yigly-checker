@@ -1,5 +1,6 @@
-import { afterEach, describe, expect, it } from "vitest";
-import { buildTextMap, locate, offsetOf } from "../../../src/adapters/contenteditable";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { buildTextMap, ContentEditableAdapter, locate, offsetOf } from "../../../src/adapters/contenteditable";
+import { TextareaAdapter } from "../../../src/adapters/textarea";
 
 afterEach(() => {
   document.body.textContent = "";
@@ -11,6 +12,12 @@ function editor(build: (root: HTMLElement) => void): HTMLElement {
   build(root);
   document.body.appendChild(root);
   return root;
+}
+
+/** Puts fixture markup (a constant in this test) into `root` without innerHTML (lint rule, plan §11). */
+function fill(root: HTMLElement, markup: string): void {
+  const doc = new DOMParser().parseFromString(`<body>${markup}</body>`, "text/html");
+  root.append(...Array.from(doc.body.childNodes).map((n) => document.importNode(n, true)));
 }
 
 function p(text: string): HTMLParagraphElement {
@@ -48,6 +55,40 @@ describe("buildTextMap", () => {
     expect(buildTextMap(root).text).toBe("mine\n");
   });
 
+  it("skips Gmail's quoted mail in a reply (EXT-3)", () => {
+    const root = editor((r) => {
+      fill(r, '<div dir="ltr">Thanks, see you then.</div><br><div class="gmail_quote"><div class="gmail_attr">On Mon, Ann wrote:</div>' +
+        '<blockquote class="gmail_quote">Old text from Ann.</blockquote></div>');
+    });
+    expect(buildTextMap(root).text).toBe("Thanks, see you then.\n\n");
+  });
+
+  it("skips a cite blockquote (Apple Mail, Thunderbird) and hidden parts", () => {
+    const root = editor((r) => {
+      fill(r, '<p>My answer.</p><blockquote type="cite">Quoted.</blockquote><p hidden>gone</p><p style="display:none">gone</p><span aria-hidden="true">deco</span><p>End.</p>');
+    });
+    expect(buildTextMap(root).text).toBe("My answer.\nEnd.\n");
+  });
+
+  it("ends the text where Outlook's quoted message starts (EXT-3)", () => {
+    const root = editor((r) => {
+      fill(r, '<div>My reply here.</div><div id="appendonsend"></div><hr><div id="divRplyFwdMsg"><b>From:</b> Ann<br><b>Sent:</b> Monday</div>' +
+        "<div>Earlier mail body that is not mine.</div>");
+    });
+    expect(buildTextMap(root).text).toBe("My reply here.\n");
+    const forward = editor((r) => {
+      fill(r, '<div>FYI.</div><div id="divRplyFwdMsg">From: Bo</div><div>Forwarded body.</div>');
+    });
+    expect(buildTextMap(forward).text).toBe("FYI.\n");
+  });
+
+  it("skips the new Outlook's quoted message container", () => {
+    const root = editor((r) => {
+      fill(r, '<div>Reply.</div><div id="mail-editor-reference-message-container"><div>Old mail.</div></div>');
+    });
+    expect(buildTextMap(root).text).toBe("Reply.\n");
+  });
+
   it("keeps Tibetan and astral text unchanged (offsets are UTF-16 units)", () => {
     const root = editor((r) => r.append(p("བཀྲ་ཤིས་"), p("𝐀b")));
     const map = buildTextMap(root);
@@ -70,5 +111,47 @@ describe("locate and offsetOf", () => {
   it("returns null for an empty editor", () => {
     const root = editor(() => {});
     expect(locate(buildTextMap(root), 0)).toBeNull();
+  });
+});
+
+describe("measuring many underlines (EXT-9)", () => {
+  it("contenteditable: one text map for all ranges, not one per range", () => {
+    const root = editor((r) => r.append(p("Hello wrld, teh cat"), p("will recieve it")));
+    const adapter = new ContentEditableAdapter(root);
+    // jsdom has no layout: Range.getClientRects is missing there.
+    if (!Range.prototype.getClientRects) Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
+    const map = vi.spyOn(adapter as unknown as { map: () => unknown }, "map");
+    const out = adapter.rectsForAll([
+      { start: 6, end: 10 },
+      { start: 12, end: 15 },
+      { start: 25, end: 32 },
+    ]);
+    expect(out).toHaveLength(3);
+    expect(map).toHaveBeenCalledTimes(1);
+  });
+
+  it("textarea: one mirror fill for all ranges, kept out of the page's DOM when given a parent (EXT-19)", () => {
+    const ta = document.createElement("textarea");
+    ta.value = "Hello wrld, teh cat will recieve it";
+    document.body.appendChild(ta);
+    const host = document.createElement("div");
+    const shadow = host.attachShadow({ mode: "closed" });
+    document.body.appendChild(host);
+    const adapter = new TextareaAdapter(ta, () => shadow);
+    const fill = vi.spyOn(adapter as unknown as { ensureMirror: () => HTMLElement }, "ensureMirror");
+    const out = adapter.rectsForAll([
+      { start: 12, end: 15 },
+      { start: 6, end: 10 },
+      { start: 50, end: 60 }, // out of range: no rectangles
+    ]);
+    expect(out).toHaveLength(3);
+    expect(out[2]).toEqual([]);
+    expect(fill).toHaveBeenCalledTimes(1);
+    expect(document.querySelector("[data-yigly-mirror]")).toBeNull();
+    expect(shadow.querySelector("[data-yigly-mirror]")).not.toBeNull();
+    // The spans were built in text order whatever the order asked.
+    expect(Array.from(shadow.querySelectorAll("[data-yigly-mirror] span"), (x) => x.textContent)).toEqual(["wrld", "teh"]);
+    adapter.dispose();
+    expect(shadow.querySelector("[data-yigly-mirror]")).toBeNull();
   });
 });

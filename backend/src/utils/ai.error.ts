@@ -31,11 +31,16 @@ export function calcAiTimeout(textLength: number, toneVariations = 1): number {
  * Races a promise against an explicit millisecond timeout.
  * Call calcAiTimeout() first so you can log the value before invoking.
  * Rejects with Error('timed out') → parseAiError maps it to AI_TIMEOUT/504.
+ * With `controller`, the timeout also aborts it, so the provider's HTTP request stops instead of
+ * running (and being billed) after we've given up on it (audit 2026-11-17, API-4).
  */
-export function withAiTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+export function withAiTimeout<T>(promise: Promise<T>, ms: number, controller?: AbortController): Promise<T> {
   let timerId: ReturnType<typeof setTimeout>;
   const timer = new Promise<never>((_, reject) => {
-    timerId = setTimeout(() => reject(new Error('timed out')), ms);
+    timerId = setTimeout(() => {
+      reject(new Error('timed out'));
+      controller?.abort();
+    }, ms);
   });
   return Promise.race([promise, timer]).finally(() => clearTimeout(timerId));
 }

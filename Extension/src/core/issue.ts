@@ -37,6 +37,12 @@ export interface ReviewIssue {
   replacement: string;
   explanation: string;
   confidence: number;
+  /**
+   * Set for a possible issue (a Tibetan rule is unsure, `possibleIssues` in the answer): the
+   * replacements the user may pick, best first, possibly none. `replacement` is the first one (or
+   * the original). Never applied by Accept all; "Keep as is" dismisses it.
+   */
+  options?: string[];
 }
 
 /** Rust `char::is_control`: general category Cc. */

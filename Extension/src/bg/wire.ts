@@ -19,6 +19,25 @@ export interface WorkerError {
   maxChars?: number;
 }
 
+/**
+ * Tells the content scripts that the account changed: `{ signedIn, at }` in storage.local, which
+ * they can read and watch (they cannot see storage.session or the vault). It holds no token, no
+ * user id and no text; `at` makes every change fire `storage.onChanged`, even the same value twice.
+ */
+export const AUTH_SIGNAL = "auth.signal";
+
+export interface AuthSignal {
+  signedIn: boolean;
+  at: number;
+}
+
+/** Reads an AuthSignal written by `tokens`; null for anything else. */
+export function parseAuthSignal(v: unknown): AuthSignal | null {
+  if (!v || typeof v !== "object") return null;
+  const r = v as Record<string, unknown>;
+  return typeof r.signedIn === "boolean" && typeof r.at === "number" ? { signedIn: r.signedIn, at: r.at } : null;
+}
+
 export type WorkerResult<T> = { ok: true; data: T } | { ok: false; error: WorkerError };
 
 export interface AccountUser {
@@ -156,6 +175,22 @@ export type WorkerRequest =
   | { action: "rewrite"; text: string; tone: Tone; fresh: boolean }
   | { action: "translate"; text: string; target: string }
   | { action: "feedback"; payload: Record<string, unknown> };
+
+/** Actions only the extension's own pages (popup, options, welcome) may send, never a content script. */
+const PAGE_ONLY: ReadonlySet<WorkerRequest["action"]> = new Set(["getAccount", "signOut"]);
+
+/**
+ * Whether `sender` may send `req`. A content script runs inside web pages, so a compromised page
+ * renderer could send anything a content script can: it must not read the account (name, email,
+ * plan) or sign the user out everywhere. Extension pages are recognised by their own origin
+ * (the welcome page is a tab, so `sender.tab` alone cannot tell them apart).
+ */
+export function allowedSender(req: WorkerRequest, sender: { url?: string }, extensionBase: string): boolean {
+  if (!PAGE_ONLY.has(req.action)) return true;
+  // `extensionBase` is runtime.getURL("/"), e.g. "chrome-extension://<id>/" (with the slash, so
+  // "chrome-extension://<id>evil" cannot match).
+  return typeof sender.url === "string" && extensionBase.endsWith("/") && sender.url.startsWith(extensionBase);
+}
 
 /** Validates a message from our own content scripts and pages. Anything else is refused. */
 export function parseWorkerRequest(raw: unknown): WorkerRequest | null {

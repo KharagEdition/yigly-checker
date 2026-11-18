@@ -122,6 +122,8 @@ pub fn unwrap_data(json: Value) -> Value {
 pub struct Rewrite {
     pub versions: Vec<String>,
     pub request_id: String,
+    /// The text the versions were made from: "Use this" refuses when the field no longer holds it.
+    pub source: String,
 }
 
 /// What the session needs from the backend; a fake in tests.
@@ -278,7 +280,7 @@ impl ApiClient {
         if versions.is_empty() {
             return Err(ApiError::network("Yigly didn't return a rewrite. Try again."));
         }
-        Ok(Rewrite { versions, request_id })
+        Ok(Rewrite { versions, request_id, source: text.to_string() })
     }
 
     /// `POST /v1/humanize`: `text` rewritten to read as written by a person, in `voice`.
@@ -289,7 +291,7 @@ impl ApiClient {
         let (data, _) = self.send(reqwest::Method::POST, "/v1/humanize", Some(&body), Some(&request_id)).await?;
         let out = data.get("humanized").and_then(Value::as_str).filter(|s| !s.trim().is_empty());
         let out = out.ok_or_else(|| ApiError::network("Yigly didn't return a version. Try again."))?;
-        Ok(Rewrite { versions: vec![out.to_string()], request_id })
+        Ok(Rewrite { versions: vec![out.to_string()], request_id, source: text.to_string() })
     }
 
     /// `POST /v1/translation/translate` from `source` ("auto" allowed) to `target`.
@@ -300,7 +302,7 @@ impl ApiClient {
         let (data, _) = self.send(reqwest::Method::POST, "/v1/translation/translate", Some(&body), Some(&request_id)).await?;
         let out = data.get("translated").and_then(Value::as_str).filter(|s| !s.trim().is_empty());
         let out = out.ok_or_else(|| ApiError::network("Yigly didn't return a translation. Try again."))?;
-        Ok(Rewrite { versions: vec![out.to_string()], request_id })
+        Ok(Rewrite { versions: vec![out.to_string()], request_id, source: text.to_string() })
     }
 
     /// `POST /v1/feedback`; returns the stored id.

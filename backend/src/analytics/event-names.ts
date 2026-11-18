@@ -71,5 +71,6 @@ export type ClientEventName = (typeof CLIENT_EVENTS)[number];
 export type ServerEventName = (typeof SERVER_EVENTS)[number];
 export type EventName = ClientEventName | ServerEventName;
 
-export const PLATFORMS = ['web', 'android', 'ios', 'server'] as const;
+/** Where an event or feedback comes from. `desktop` and `extension` added in audit 2026-11-17 API-8. */
+export const PLATFORMS = ['web', 'android', 'ios', 'desktop', 'extension', 'server'] as const;
 export type Platform = (typeof PLATFORMS)[number];
