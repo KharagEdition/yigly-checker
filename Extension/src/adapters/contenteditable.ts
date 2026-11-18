@@ -240,6 +240,10 @@ export class ContentEditableAdapter implements EditorAdapter {
     return false;
   }
 
+  isComposing(): boolean {
+    return this.ime.composing;
+  }
+
   dispose(): void {
     this.ime.dispose();
   }

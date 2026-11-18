@@ -13,6 +13,9 @@ const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", "
 
 let log = [];
 let scenario = {};
+// Checks being answered right now, and the most at once since the last reset (EXT-16).
+let inflight = 0;
+let maxInflight = 0;
 
 // Mock grammar rules: each pair is a wrong word and its fix; offsets are UTF-16 units into the
 // trimmed, NFC-normalised text, as the real server returns them.
@@ -102,7 +105,13 @@ async function api(req, res, path) {
       if (scenario.planLimit) {
         return sendJson(res, 429, { success: false, error: { code: "WORD_LIMIT_REACHED", message: "You have used today's 5,000 words." } });
       }
-      if (scenario.delayMs) await new Promise((r) => setTimeout(r, scenario.delayMs));
+      inflight++;
+      maxInflight = Math.max(maxInflight, inflight);
+      try {
+        if (scenario.delayMs) await new Promise((r) => setTimeout(r, Number(scenario.delayMs)));
+      } finally {
+        inflight--;
+      }
       return sendJson(res, 200, { success: true, data: check(String(body?.text ?? "")) });
     }
     default:
@@ -115,8 +124,10 @@ createServer(async (req, res) => {
   const path = url.pathname;
   if (path.startsWith("/v1/")) return api(req, res, path);
   if (path === "/__log") return sendJson(res, 200, log);
+  if (path === "/__stats") return sendJson(res, 200, { maxInflight });
   if (path === "/__reset") {
     log = [];
+    maxInflight = 0;
     scenario = Object.fromEntries(url.searchParams.entries());
     return sendJson(res, 200, { ok: true });
   }

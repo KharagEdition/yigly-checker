@@ -29,6 +29,14 @@ export default defineContentScript({
       ask,
       openPlans: () => window.open(`${__YIGLY_WEBSITE__}/#pricing`, "_blank", "noopener"),
       settings: () => settings,
+      // After an update or reload the old content script loses its runtime (audit EXT-12).
+      alive: () => {
+        try {
+          return Boolean(browser.runtime?.id);
+        } catch {
+          return false;
+        }
+      },
     });
     store.watch((next) => {
       settings = next;

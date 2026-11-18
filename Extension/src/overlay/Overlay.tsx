@@ -243,9 +243,10 @@ function Panel({ v, a }: { v: CardView; a: OverlayActions }) {
               {v.message}
             </p>
             {v.planLimit ? (
-              <a class="link" role="link" tabIndex={0} onClick={a.plans}>
+              // A real button: reachable with Tab and works with Enter and Space (audit EXT-20).
+              <button type="button" class="link" onMouseDown={keepFocus} onClick={a.plans}>
                 {t("card.seePlans")}
-              </a>
+              </button>
             ) : null}
           </>
         ) : null}

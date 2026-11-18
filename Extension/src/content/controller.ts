@@ -45,6 +45,11 @@ export interface ControllerOptions {
   openPlans: () => void;
   /** The user's settings (pause, sites turned off, "Check while I type"). */
   settings?: () => Settings;
+  /**
+   * False once the extension was updated, reloaded or removed under this page: this content
+   * script is cut off from the worker for good (audit EXT-12). Default: always alive.
+   */
+  alive?: () => boolean;
   doc?: Document;
 }
 
@@ -88,6 +93,12 @@ export class Controller {
   private readonly rated = new Map<string, "up" | "down">();
   private thanksUntil = 0;
   private fbNote: string | null = null;
+  /** A check is waiting for its answer; at most one is sent at a time (audit EXT-16). */
+  private inFlight = false;
+  /** The newest check asked for while one was in flight: sent when that one is answered. */
+  private queued: CheckRequest | null = null;
+  /** The extension went away under this page: only "reload the page" is left to say. */
+  private orphaned = false;
 
   constructor(private readonly opts: ControllerOptions) {
     this.doc = opts.doc ?? document;
@@ -258,8 +269,61 @@ export class Controller {
 
   private readonly onFocusIn = (e: FocusEvent) => {
     const t = targetOf(e);
-    if (t instanceof Element && !this.isOverlay(t)) this.attach(t);
+    if (t instanceof Element && !this.isOverlay(t)) {
+      if (this.checkOrphaned()) return;
+      this.attach(t);
+    }
   };
+
+  /**
+   * True (and the controller winds down) when the extension is gone from under this page. The
+   * pill stays long enough to say "reload the page"; closing that card removes the overlay.
+   */
+  private checkOrphaned(): boolean {
+    if (this.orphaned) return true;
+    if (this.opts.alive?.() !== false) return false;
+    this.orphaned = true;
+    if (!this.field) {
+      this.teardown();
+      return true;
+    }
+    if (this.autoTimer) clearTimeout(this.autoTimer);
+    this.autoTimer = null;
+    this.session.forgetAll();
+    this.queued = null;
+    this.notice = t("card.reload");
+    this.cardOpen = true;
+    this.focusIssue = null;
+    this.schedule();
+    return true;
+  }
+
+  /** Removes everything this content script added to the page and stops listening. */
+  private teardown(): void {
+    const d = this.doc;
+    d.removeEventListener("keydown", this.onTrusted, true);
+    d.removeEventListener("beforeinput", this.onTrusted, true);
+    d.removeEventListener("focusin", this.onFocusIn, true);
+    d.removeEventListener("focusout", this.onFocusOut, true);
+    d.removeEventListener("input", this.onInput, true);
+    d.removeEventListener("selectionchange", this.onSelection);
+    d.removeEventListener("scroll", this.schedule, true);
+    d.removeEventListener("mousemove", this.onMouseMove, true);
+    d.removeEventListener("keydown", this.onKeyDown, true);
+    d.defaultView?.removeEventListener("resize", this.schedule);
+    if (this.field) {
+      this.field.adapter.dispose();
+      this.resize?.disconnect();
+      this.field = null;
+    }
+    if (this.frame) this.doc.defaultView?.cancelAnimationFrame(this.frame);
+    this.frame = 0;
+    if (this.mount) render(null, this.mount);
+    this.host?.remove();
+    this.host = null;
+    this.mount = null;
+    this.started = false;
+  }
 
   private readonly onFocusOut = (e: FocusEvent) => {
     const next = e.relatedTarget;
@@ -280,6 +344,7 @@ export class Controller {
   private readonly onInput = (e: Event) => {
     const t = targetOf(e);
     if (!this.field || !(t instanceof Node) || !this.field.el.contains(t)) return;
+    if (this.checkOrphaned()) return;
     this.notice = null;
     // A page script can fire input events itself; only the user's own typing may start an
     // auto-check, so a page cannot spend the user's quota (security review L3).
@@ -298,9 +363,11 @@ export class Controller {
       return;
     }
     if (e.key === "Escape" && this.cardOpen) {
+      const fromCard = this.inCardFocus();
       this.cardOpen = false;
       this.focusIssue = null;
       this.schedule();
+      if (fromCard) this.field?.el.focus();
     }
   };
 
@@ -313,6 +380,11 @@ export class Controller {
     this.schedule();
   }
 
+  /** Focus is on a button inside the card (the user is moving through it with the keyboard). */
+  private inCardFocus(): boolean {
+    return this.host !== null && this.doc.activeElement === this.host;
+  }
+
   /** Our own overlay, including elements inside its shadow root (composedPath reaches them when it is open). */
   private isOverlay(el: Element): boolean {
     if (this.host === null) return false;
@@ -322,7 +394,7 @@ export class Controller {
   // ------------------------------------------------------------------ checks
 
   private arm(ticket: AutoTicket | null): void {
-    if (!ticket) return;
+    if (!ticket || this.orphaned) return;
     if (this.autoTimer) clearTimeout(this.autoTimer);
     this.autoTimer = setTimeout(() => {
       this.autoTimer = null;
@@ -357,13 +429,29 @@ export class Controller {
   }
 
   private async run(first: CheckRequest): Promise<void> {
+    // One check in flight at a time: a newer request waits and replaces any older waiting one.
+    // The session already ignores the answer to an older job, so it would only cost words.
+    if (this.inFlight) {
+      this.queued = first;
+      this.schedule();
+      return;
+    }
+    if (this.checkOrphaned()) return;
+    this.inFlight = true;
     let req: CheckRequest | null = first;
     this.schedule();
     while (req) {
       const res = await this.opts.ask<CheckReply>({ action: "check", text: req.part });
       if (res.ok) this.signedOut = false;
       req = this.session.finishCheck(req, this.toOutcome(res));
+      if (!req && this.queued) {
+        // Skip a waiting request the user has typed over since (its answer would be thrown away).
+        req = this.session.isCurrent(this.queued) ? this.queued : null;
+        this.queued = null;
+      }
     }
+    this.inFlight = false;
+    if (this.orphaned) return;
     const s = this.session.state;
     if (s.status === "ready" && s.issues.length === 0) {
       this.allGoodUntil = Date.now() + ALL_GOOD_MS;
@@ -377,6 +465,14 @@ export class Controller {
   /** The pill was clicked by the user (a page script cannot fake it: plan §11). */
   private readonly pillClick = (e: MouseEvent) => {
     if (!e.isTrusted || !this.field) return;
+    if (this.checkOrphaned()) {
+      this.cardOpen = !this.cardOpen;
+      if (!this.cardOpen) this.teardown();
+      else this.schedule();
+      return;
+    }
+    // Opened with the keyboard (Enter or Space on the pill): focus moves into the card (EXT-20).
+    this.focusCard = e.detail === 0;
     if (this.signedOut) {
       if (this.cardOpen) {
         this.cardOpen = false;
@@ -438,6 +534,11 @@ export class Controller {
     return true;
   }
 
+  /** Why a change could not be written: the input method is still composing, or the text moved. */
+  private failNote(): string {
+    return this.field?.adapter.isComposing() ? t("card.finishTyping") : t("card.noLongerMatches");
+  }
+
   /** Accept, or for a possible issue the option the user picked. */
   private readonly accept = async (id: number, e: MouseEvent, choice?: string) => {
     if (!e.isTrusted || this.busy) return;
@@ -445,7 +546,7 @@ export class Controller {
     this.schedule();
     const ok = await this.acceptOne(id, choice);
     this.busy = false;
-    this.notice = ok ? null : t("card.noLongerMatches");
+    this.notice = ok ? null : this.failNote();
     if (ok && this.focusIssue === id) {
       this.focusIssue = null;
       this.cardOpen = false;
@@ -463,7 +564,7 @@ export class Controller {
     for (const id of this.session.issueIdsBackToFront()) if (!(await this.acceptOne(id))) failed++;
     this.session.squashUndo(depth);
     this.busy = false;
-    this.notice = failed > 0 ? t("card.noLongerMatches") : null;
+    this.notice = failed > 0 ? this.failNote() : null;
     this.syncText();
   };
 
@@ -486,7 +587,7 @@ export class Controller {
     this.busy = false;
     if (!ok) {
       this.session.restore(snap);
-      this.notice = t("card.noLongerMatches");
+      this.notice = this.failNote();
     }
     this.arm(r.ticket);
     this.syncText();
@@ -569,7 +670,7 @@ export class Controller {
     if (!ok) {
       this.session.restore(snap);
       this.syncText();
-      return this.setTool(tab, { note: t("card.noLongerMatches") });
+      return this.setTool(tab, { note: this.failNote() });
     }
     this.toolBase = { rewrite: null, translate: null };
     this.tools = { rewrite: emptyTool(this.tools.rewrite.pick), translate: emptyTool(this.tools.translate.pick) };
@@ -780,7 +881,7 @@ export class Controller {
     }
     this.markBoxes = markBoxes;
 
-    const show = longEnough(s.text) || this.cardOpen || s.issues.length > 0 || this.signedOut;
+    const show = longEnough(s.text) || this.cardOpen || s.issues.length > 0 || this.signedOut || this.orphaned;
     const pk = this.pillKind();
     const pillAt = place.pill(fieldRect, null, PILL, area);
     const pill = show ? { at: pillAt, kind: pk.kind, count: pk.count, open: this.cardOpen } : null;
@@ -799,15 +900,18 @@ export class Controller {
         (s.status === "error"
           ? s.error
           : s.status === "ready" && all.length === 0
-            ? t("card.noSuggestions")
+            ? // The promise "checks as you go" holds only while auto-check runs.
+              this.settings().autoCheck && !this.session.autoCheckStopped
+              ? t("card.noSuggestions")
+              : t("card.noSuggestionsManual")
             : null);
       card = {
         at,
         cards: all,
         focus: this.focusIssue,
-        message: this.signedOut ? null : message,
-        planLimit: s.planLimit,
-        signedOut: this.signedOut,
+        message: this.signedOut && !this.orphaned ? null : message,
+        planLimit: s.planLimit && !this.orphaned,
+        signedOut: this.signedOut && !this.orphaned,
         canUndo: s.undoText !== null,
         busy: this.busy,
         tab: this.tab,
@@ -833,8 +937,12 @@ export class Controller {
     return { pill, marks: markBoxes, card, dark: this.dark, boFace: this.boFace };
   }
 
+  private focusCard = false;
+
   private draw(): void {
     const v = this.view();
+    const focusCard = this.focusCard && v.card !== null;
+    this.focusCard = false;
     if (!v.pill && !v.card && v.marks.length === 0 && !this.mount) return;
     render(
       h(Overlay, {
@@ -846,6 +954,7 @@ export class Controller {
           acceptAll: this.acceptAll,
           undo: this.undo,
           close: () => {
+            if (this.orphaned) return this.teardown();
             if (this.draft) this.draftClose();
             this.cardOpen = false;
             this.focusIssue = null;
@@ -885,6 +994,8 @@ export class Controller {
       }),
       this.ensureHost(),
     );
+    // Keyboard users land on the card's first button; Escape and Close return to the field.
+    if (focusCard) (this.mount?.querySelector(".panel button") as HTMLElement | null)?.focus();
   }
 
   /** Test hook: the current session state. */
