@@ -1,6 +1,6 @@
 import type { BaseMessage } from '@langchain/core/messages';
 import type { BaseChatModel } from '@langchain/core/language_models/chat_models';
-import type { AiProvider } from './ai.provider';
+import type { AiProvider, AiCallOptions } from './ai.provider';
 import { aiUsageRepository } from '../../repositories/ai-usage.repository';
 import { calculateCostUsd } from './ai.pricing';
 import { estimateSystemPromptTokens, type EstimateTask } from '../../utils/token-estimator';
@@ -168,7 +168,7 @@ export class UsageTrackingAiProvider implements AiProvider {
     });
   }
 
-  async invoke(messages: BaseMessage[]): Promise<string> {
+  async invoke(messages: BaseMessage[], options?: AiCallOptions): Promise<string> {
     const requestId = 'unknown';
 
     logger.debug('Budget check before invoke', {
@@ -190,7 +190,7 @@ export class UsageTrackingAiProvider implements AiProvider {
       system_tokens: systemTokens,
     });
 
-    const response = await this.inner.model.invoke(messages);
+    const response = await this.inner.model.invoke(messages, { signal: options?.signal });
     const content = String(response.content);
 
     const apiInputTokens = response.usage_metadata?.input_tokens ?? 0;
@@ -205,7 +205,7 @@ export class UsageTrackingAiProvider implements AiProvider {
     return content;
   }
 
-  async *stream(messages: BaseMessage[]): AsyncIterable<string> {
+  async *stream(messages: BaseMessage[], options?: AiCallOptions): AsyncIterable<string> {
     const requestId = 'unknown';
 
     logger.debug('Budget check before stream', {
@@ -227,7 +227,7 @@ export class UsageTrackingAiProvider implements AiProvider {
       system_tokens: systemTokens,
     });
 
-    const stream = await this.inner.model.stream(messages);
+    const stream = await this.inner.model.stream(messages, { signal: options?.signal });
 
     // Token counts are aggregated on the final chunk for Gemini (and most providers).
     let apiInputTokens = 0;

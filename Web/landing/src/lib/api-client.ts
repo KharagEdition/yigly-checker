@@ -189,7 +189,9 @@ class ApiClient {
    */
   private async aiKept<T extends AiCall>(endpoint: string, body: unknown): Promise<T> {
     const kept = await readCachedResult<T>(endpoint, body);
-    if (kept) return { ...kept, fromDevice: true };
+    // A fresh id: the kept copy's id belongs to the earlier request, and feedback on this result must
+    // not be filed against it. fromDevice tells the server-side record does not exist.
+    if (kept) return { ...kept, requestId: uuid(), fromDevice: true };
     const data = await this.ai<T>(endpoint, body);
     await rememberResult(endpoint, body, data);
     return data;

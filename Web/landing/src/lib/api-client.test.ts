@@ -115,6 +115,22 @@ describe("WEB-8: refresh only an expired token, and sign out only when the serve
   });
 });
 
+describe("a result kept on this device", () => {
+  it("gets a new requestId instead of the earlier request's", async () => {
+    storeTokens("access-1", "refresh-1");
+    const body = { success: true, data: { corrections: [], language: "en", meta: { cached: true, cacheVersion: "v1" } } };
+    fetchMock.mockResolvedValueOnce(json(200, body));
+
+    const first = await apiClient.checkGrammar({ text: "kept text", language: "auto" });
+    const second = await apiClient.checkGrammar({ text: "kept text", language: "auto" });
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(second.fromDevice).toBe(true);
+    expect(second.requestId).toBeTruthy();
+    expect(second.requestId).not.toBe(first.requestId);
+  });
+});
+
 describe("account deletion", () => {
   it("sends DELETE /v1/user with the fresh Firebase token and the access token", async () => {
     storeTokens("access-1", "refresh-1");

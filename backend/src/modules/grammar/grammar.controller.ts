@@ -16,7 +16,7 @@ export const grammarController = {
         estimatedTokens: req.tokenReservation.estimatedTokens,
       } : undefined;
 
-      const result = await grammarService.check(req.body as GrammarCheckDto, requestId, tokenTracking);
+      const result = await grammarService.check(req.body as GrammarCheckDto, requestId, tokenTracking, uid);
       res.status(200).json({ success: true, data: result });
     } catch (err) {
       next(err);
