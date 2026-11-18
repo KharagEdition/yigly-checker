@@ -10,7 +10,7 @@ import { MAX_TOOL_CHARS, type CheckReply, type Tone, type Versions, type WorkerE
 import { bareRating, draftRating, openDraft, payload, type Draft } from "../core/feedback";
 import { emptyTool, defaultTarget, type Tab, type ToolState, type ToolTab } from "../overlay/Tools";
 import * as place from "../core/placement";
-import { CheckSession, DEBOUNCE_MS, cards, longEnough, marks, type AutoTicket, type CheckAnswer, type CheckOutcome, type CheckRequest } from "../core/session";
+import { CheckSession, DEBOUNCE_MS, cards, checkedPart, longEnough, marks, type AutoTicket, type CheckAnswer, type CheckOutcome, type CheckRequest, type SessionState } from "../core/session";
 import type { PillKind } from "../core/types";
 import { OVERLAY_CSS } from "../overlay/css";
 import { Overlay, type CardView, type MarkBox, type OverlayView } from "../overlay/Overlay";
@@ -572,6 +572,12 @@ export class Controller {
     return s.status === "ready" && s.requestId ? s.requestId : null;
   }
 
+  /** The session as feedback reports it: its text is only the part that was checked (EXT-14). */
+  private feedbackState(): SessionState {
+    const s = this.session.state;
+    return { ...s, text: checkedPart(s) };
+  }
+
   private sendFeedback(body: Record<string, unknown>): Promise<boolean> {
     return this.opts.ask<null>({ action: "feedback", payload: body }).then((r) => r.ok);
   }
@@ -599,18 +605,18 @@ export class Controller {
     const key = this.ratingKey();
     if (!e.isTrusted || !key || this.rated.has(key)) return;
     this.rated.set(key, "down");
-    this.openForm(openDraft("thumbs_down", this.session.state));
+    this.openForm(openDraft("thumbs_down", this.feedbackState()));
   };
 
   private readonly wrong = (id: number, e: MouseEvent) => {
     if (!e.isTrusted) return;
     const card = cards(this.session.state).find((c) => c.id === id);
-    if (card) this.openForm(openDraft("suggestion", this.session.state, card));
+    if (card) this.openForm(openDraft("suggestion", this.feedbackState(), card));
   };
 
   private readonly report = (e: MouseEvent) => {
     if (!e.isTrusted) return;
-    this.openForm(openDraft("check", this.session.state));
+    this.openForm(openDraft("check", this.feedbackState()));
   };
 
   private readonly draftChange = (d: Draft) => {
@@ -633,7 +639,7 @@ export class Controller {
     this.schedule();
     const state = this.session.state;
     const suggestions = d.entry === "check" ? this.session.suggestionReport() : undefined;
-    const ok = await this.sendFeedback(payload(state, cards(state), draftRating(d), d, suggestions));
+    const ok = await this.sendFeedback(payload(this.feedbackState(), cards(state), draftRating(d), d, suggestions));
     if (this.draft !== d) return;
     if (ok) {
       const key = this.ratingKey();

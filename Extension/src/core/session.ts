@@ -50,6 +50,11 @@ export type { Card, CheckStatus, SuggestionReport };
  */
 export interface SessionState extends ViewSessionState {
   issues: ReviewIssue[];
+  /**
+   * The part of `text` the last check was sent for (a long text is checked around the caret),
+   * followed through Yigly's fixes and the user's typing. Feedback sends only this part.
+   */
+  checkedWindow: { start: number; end: number } | null;
 }
 
 export function emptyState(text = ""): SessionState {
@@ -67,7 +72,32 @@ export function emptyState(text = ""): SessionState {
     requestId: null,
     model: null,
     provider: null,
+    checkedWindow: null,
   };
+}
+
+/** `w` after [start, end) of the text was replaced by `length` units; null when the edit removed it all. */
+export function shiftWindow(w: { start: number; end: number } | null, start: number, end: number, length: number): { start: number; end: number } | null {
+  if (!w) return null;
+  const shift = length - (end - start);
+  if (end <= w.start) return { start: w.start + shift, end: w.end + shift };
+  if (start >= w.end) return w;
+  // The edit overlaps the window: the window keeps its start (or the edit's) and grows or shrinks with it.
+  const s = Math.min(w.start, start);
+  const e = Math.max(w.end + shift, start + length);
+  return e > s ? { start: s, end: e } : null;
+}
+
+/**
+ * The text feedback reports: the part that was checked, not the whole field (audit EXT-14). A long
+ * email checked around the caret sends only that part, as the check did.
+ */
+export function checkedPart(state: SessionState): string {
+  const w = state.checkedWindow;
+  if (!w) return checkWindow(state.text, null, WINDOW_CHARS).part;
+  const start = Math.max(0, Math.min(w.start, state.text.length));
+  const end = Math.max(start, Math.min(w.end, state.text.length));
+  return state.text.slice(start, end);
 }
 
 /** One replacement in the field: UTF-16 [start, end) of the text as it is just before this edit. */
@@ -325,6 +355,8 @@ export class CheckSession {
     // dropped. The new words wait for a check.
     const old = this.st;
     const kept = old.issues.length === 0 ? [] : anchor(old.issues, text);
+    const change = diff(old.text, text).edits[0];
+    const checkedWindow = change ? shiftWindow(old.checkedWindow, change.start, change.end, change.replacement.length) : old.checkedWindow;
     this.st =
       kept.length === 0
         ? emptyState(text)
@@ -336,6 +368,7 @@ export class CheckSession {
             requestId: old.requestId,
             model: old.model,
             provider: old.provider,
+            checkedWindow,
           };
     return this.scheduleAuto(text);
   }
@@ -394,6 +427,7 @@ export class CheckSession {
       s.requestId = outcome.requestId;
       s.model = r.meta?.model || null;
       s.provider = r.meta?.provider || null;
+      s.checkedWindow = { start: req.offset, end: req.offset + req.part.length };
     } else {
       s.status = "error";
       s.issues = [];
@@ -513,6 +547,7 @@ export class CheckSession {
       ...s,
       text: newText,
       issues: remaining,
+      checkedWindow: shiftWindow(s.checkedWindow, start, end, issue.replacement.length),
       checkedText: newText,
       undoText: s.text,
       redoText: null,
@@ -577,7 +612,10 @@ export class CheckSession {
     if (edits.length === 0) return null;
     unapplied.sort((a, b) => a.id - b.id);
     this.remember(s.text);
-    this.st = { ...s, text, issues: unapplied, checkedText: text, undoText: s.text, redoText: null, status: "ready" };
+    // Edits run back to front, so each one's offsets hold on the window as moved by the ones before.
+    let checkedWindow = s.checkedWindow;
+    for (const ed of edits) checkedWindow = shiftWindow(checkedWindow, ed.start, ed.end, ed.replacement.length);
+    this.st = { ...s, checkedWindow, text, issues: unapplied, checkedText: text, undoText: s.text, redoText: null, status: "ready" };
     return { before: s.text, after: text, edits };
   }
 
