@@ -54,6 +54,7 @@ const SAVE_TEXT: Record<SaveState, MessageKey | null> = {
   local: "editor.save.local",
   error: "editor.save.error",
   tooLarge: "editor.save.tooLarge",
+  deleteError: "editor.save.deleteError",
 };
 
 const DOCS_OPEN_KEY = "yigly.docsOpen";
@@ -154,6 +155,7 @@ export function EditorApp() {
     enabled: !wordUsage?.isExceeded,
     auto: autoCheck,
     failedMessage: t("editor.failed"),
+    uid: user?.uid ?? null,
   });
   resetReview.current = review.reset;
 
@@ -214,7 +216,7 @@ export function EditorApp() {
           onChange={(e) => documents.setTitle(e.target.value)}
           onFocus={(e) => e.target.select()}
         />
-        <span className={`yg-saved${documents.saveState === "error" || documents.saveState === "tooLarge" ? " warn" : ""}`} aria-live="polite">
+        <span className={`yg-saved${documents.saveState === "error" || documents.saveState === "tooLarge" || documents.saveState === "deleteError" ? " warn" : ""}`} aria-live="polite">
           {saveText ? t(saveText) : ""}
         </span>
         <span className="yg-spacer" />
