@@ -53,6 +53,10 @@ pub struct ReviewIssue {
     pub replacement: String,
     pub explanation: String,
     pub confidence: f64,
+    /// A possible issue (a Tibetan rule is unsure): the replacements the user may pick, best first
+    /// (the replacement is the first, or the original when it is advice only). It is never applied
+    /// without a pick, and never by Accept all. None for an ordinary fix.
+    pub options: Option<Vec<String>>,
 }
 
 /// Longest replacement accepted from the API (UTF-16 units): this many, or 4 times the original.
@@ -216,6 +220,7 @@ pub(crate) fn issue(id: u32, start: usize, end: usize, original: &str, replaceme
         replacement: replacement.into(),
         explanation: String::new(),
         confidence: 0.9,
+        options: None,
     }
 }
 

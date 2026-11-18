@@ -11,6 +11,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use serde::Serialize;
+use tauri::menu::CheckMenuItem;
 use tauri::{AppHandle, Emitter, LogicalSize, Manager, PhysicalPosition, WebviewWindow};
 use tokio::sync::oneshot;
 
@@ -124,6 +125,8 @@ pub struct Assistant {
     /// The card was opened by a hover: it closes when the mouse leaves word and card.
     hover_opened: AtomicBool,
     cmd: Mutex<Option<mpsc::Sender<Cmd>>>,
+    /// The tray's "Pause Yigly" item (see [Assistant::set_pause_item]).
+    pause_item: Mutex<Option<CheckMenuItem<tauri::Wry>>>,
 }
 
 fn pill_kind(s: &SessionState, signed_in: bool) -> PillKind {
@@ -159,6 +162,7 @@ impl Assistant {
             card_anchor: Mutex::new(None),
             hover_opened: AtomicBool::new(false),
             cmd: Mutex::new(None),
+            pause_item: Mutex::new(None),
         }
     }
 
@@ -193,17 +197,42 @@ impl Assistant {
         let _ = self.handle.emit("assistant", self.view());
     }
 
-    pub fn save_settings(&self) {
-        let s = self.settings.lock().unwrap().clone();
-        s.save(&self.settings_path);
+    /// Changes the settings and saves them under one lock (see [crate::settings::update]), then
+    /// tells the session, the windows and the tray.
+    pub fn update_settings(&self, change: impl FnOnce(&mut Settings)) {
+        let s = crate::settings::update(&self.settings, &self.settings_path, change);
+        self.settings_changed(s);
+    }
+
+    fn settings_changed(&self, s: Settings) {
         self.session.set_auto_check(s.auto_check);
+        // The tray's "Pause Yigly" follows "Show the Yigly pill" in Settings, whichever was used.
+        if let Some(item) = self.pause_item.lock().unwrap().as_ref() {
+            let _ = item.set_checked(crate::settings::paused(&s));
+        }
         let _ = self.handle.emit("settings", s);
     }
 
+    /// The tray menu's "Pause Yigly" item, kept in step with the setting.
+    pub fn set_pause_item(&self, item: CheckMenuItem<tauri::Wry>) {
+        *self.pause_item.lock().unwrap() = Some(item);
+    }
+
     pub fn set_user(&self, user: Option<UserInfo>) {
-        self.settings.lock().unwrap().user = user;
-        self.save_settings();
+        self.update_settings(|s| s.user = user);
         self.publish();
+    }
+
+    /// Signed out, by the user or because the server refused the stored sign-in: forgets the
+    /// tokens and every field's text and fixes (in memory), then shows "Sign in".
+    pub fn signed_out(&self) {
+        forget_account(&self.session, &self.tokens);
+        crate::auth::clear_refresh_token();
+        if self.card_open.load(Ordering::SeqCst) {
+            self.close_card();
+        }
+        self.set_marks(vec![], Rect::default());
+        self.set_user(None);
     }
 
     fn window(&self, label: &str) -> Option<WebviewWindow> {
@@ -309,8 +338,7 @@ impl Assistant {
             }
             if let Some(r) = me.pill_rect() {
                 let (right, y) = placement::dock_for(r, me.work_area(r.x + r.width / 2, r.y + r.height / 2));
-                me.settings.lock().unwrap().pill_dock = Some(PillDock { right, y });
-                me.save_settings();
+                me.update_settings(|s| s.pill_dock = Some(PillDock { right, y }));
             }
             me.dragging.store(false, Ordering::SeqCst);
             me.replace_pill();
@@ -320,8 +348,7 @@ impl Assistant {
 
     /// Settings → "Put the pill back next to the text".
     pub fn reset_pill(&self) {
-        self.settings.lock().unwrap().pill_dock = None;
-        self.save_settings();
+        self.update_settings(|s| s.pill_dock = None);
         self.replace_pill();
         self.publish();
     }
@@ -563,11 +590,15 @@ impl Assistant {
                             let result = access.replace(&key, &applied.before, &applied.edits, &applied.after);
                             let _ = reply.send(result);
                         }
-                        Err(RecvTimeoutError::Timeout) => match access.focused_field(&mut |app| me.allow_app(app)) {
+                        Err(RecvTimeoutError::Timeout) => {
+                            // Taken before the read: if Yigly changes the text meanwhile (Accept on
+                            // another thread), this read is from before it and must not count.
+                            let revision = me.session.revision();
+                            match access.focused_field(&mut |app| me.allow_app(app)) {
                             Focus::Field(f) => {
                                 misses = 0;
                                 let key = f.key.clone();
-                                me.on_field(f);
+                                me.on_field(f, revision);
                                 me.refresh_marks(access.as_mut(), &key);
                             }
                             Focus::Own => misses = 0,
@@ -581,7 +612,8 @@ impl Assistant {
                                     me.on_no_field(false);
                                 }
                             }
-                        },
+                            }
+                        }
                         Err(RecvTimeoutError::Disconnected) => break,
                     }
                 }
@@ -597,9 +629,11 @@ impl Assistant {
         }
         let mut s = self.settings.lock().unwrap();
         if s.note_app(&app.id, &app.title) {
+            // Saved while still locked: a copy saved after unlocking could be older than a change
+            // made meanwhile (an app switched off in Settings) and undo it.
+            s.save(&self.settings_path);
             let snapshot = s.clone();
             drop(s);
-            snapshot.save(&self.settings_path);
             let _ = self.handle.emit("settings", snapshot.clone());
             snapshot.is_app_enabled(&app.id)
         } else {
@@ -607,7 +641,7 @@ impl Assistant {
         }
     }
 
-    fn on_field(&self, f: text_access::Field) {
+    fn on_field(&self, f: text_access::Field, revision: u64) {
         let previous = {
             let mut field = self.field.lock().unwrap();
             let previous = field.as_ref().map(|v| v.key.clone()).or_else(|| self.last_key.lock().unwrap().take());
@@ -623,9 +657,14 @@ impl Assistant {
                 Some(key) => self.session.park(&key),
                 None => self.session.reset(),
             }
-            self.session.resume(&f.key, &f.text, f.caret_offset);
+            if !self.session.resume(&f.key, &f.text, f.caret_offset) {
+                self.session.set_text_at(&f.text, f.caret_offset);
+            }
+        } else {
+            // Same field: a read from before Yigly's last change is ignored (the next poll reads
+            // the field again).
+            self.session.set_text_read_at(&f.text, f.caret_offset, Some(revision));
         }
-        self.session.set_text_at(&f.text, f.caret_offset);
         let view = self.field.lock().unwrap().clone();
         if let Some(v) = view {
             self.place_pill(&v);
@@ -682,39 +721,117 @@ fn keep_pill_size(pill: &WebviewWindow) {
 
 /// The error when the field lost focus before (or while) a fix was written.
 pub const FIELD_GONE: &str = "Click back in your text, then try again.";
+/// The error when a write failed half-way: the field changed, and Undo puts it back.
+pub const PARTIAL: &str = "Yigly couldn't finish this change, and your text is partly changed. Click Undo to put it back.";
+
+/// Why a write into the field failed.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum WriteFailure {
+    /// Focus left the field: nothing more can be written there now.
+    Gone,
+    /// Part of the change is in the field; Undo is on offer.
+    Partial,
+    Other(String),
+}
+
+impl std::fmt::Display for WriteFailure {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(match self {
+            WriteFailure::Gone => FIELD_GONE,
+            WriteFailure::Partial => PARTIAL,
+            WriteFailure::Other(m) => m,
+        })
+    }
+}
 
 impl Assistant {
 
-    /// Writes a change the session already made into the field; on failure the session is put back.
-    pub async fn write(&self, applied: Applied, snapshot: crate::session::Snapshot) -> Result<WriteMethod, String> {
+    /// Writes a change the session already made into the field. On failure the session goes back
+    /// to `snapshot`, or, when part of the change is in the field, keeps Undo to the text before.
+    pub async fn write(&self, applied: Applied, snapshot: crate::session::Snapshot) -> Result<WriteMethod, WriteFailure> {
         let key = self.field.lock().unwrap().as_ref().map(|f| f.key.clone());
         let tx = self.cmd.lock().unwrap().clone();
         let (Some(key), Some(tx)) = (key, tx) else {
             self.session.restore(snapshot);
-            return Err(FIELD_GONE.into());
+            return Err(WriteFailure::Gone);
         };
+        let before = applied.before.clone();
         let (reply, wait) = oneshot::channel();
         if tx.send(Cmd::Write { key, applied, reply }).is_err() {
             self.session.restore(snapshot);
-            return Err("Yigly couldn't reach the text field.".into());
+            return Err(WriteFailure::Other("Yigly couldn't reach the text field.".into()));
         }
-        match wait.await {
+        let result = wait.await;
+        // Field reads started while the write was on its way may show the old text: they don't count.
+        self.session.touch();
+        match result {
             Ok(Ok(method)) => {
                 log::info!("fix written via {method:?}");
                 Ok(method)
             }
+            Ok(Err(WriteError::Partial(now))) => {
+                log::warn!("write failed after part of it went in; Undo kept");
+                self.session.keep_partial(snapshot, &before, &now);
+                Err(WriteFailure::Partial)
+            }
             Ok(Err(e)) => {
                 self.session.restore(snapshot);
                 Err(match e {
-                    WriteError::FieldGone => FIELD_GONE.into(),
-                    WriteError::TextChanged => "The text changed. Check again.".into(),
-                    WriteError::Failed(m) => m,
+                    WriteError::FieldGone => WriteFailure::Gone,
+                    WriteError::TextChanged => WriteFailure::Other("The text changed. Check again.".into()),
+                    WriteError::Failed(m) | WriteError::Partial(m) => WriteFailure::Other(m),
                 })
             }
             Err(_) => {
                 self.session.restore(snapshot);
-                Err("Yigly couldn't reach the text field.".into())
+                Err(WriteFailure::Other("Yigly couldn't reach the text field.".into()))
             }
         }
+    }
+}
+
+/// Forgets what belongs to the signed-in account in memory: the tokens, and every field's text,
+/// fixes and Undo steps (the current field and the ones kept for coming back).
+pub fn forget_account(session: &Session, tokens: &Mutex<Tokens>) {
+    *tokens.lock().unwrap() = Tokens::default();
+    session.forget_all();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::api::{ApiError, CheckApi, CheckResponse, CheckResult, Correction};
+
+    /// Finds "has" → "have".
+    struct FakeApi;
+
+    #[async_trait::async_trait]
+    impl CheckApi for FakeApi {
+        async fn check(&self, text: &str) -> Result<CheckResult, ApiError> {
+            let at = text.find("has").map(|b| text[..b].encode_utf16().count());
+            let corrections = at
+                .map(|s| Correction { error_type: "grammar".into(), original: "has".into(), replacement: "have".into(), start_index: s, end_index: s + 3, explanation: String::new(), confidence: 0.9 })
+                .into_iter()
+                .collect();
+            Ok(CheckResult { response: CheckResponse { original: text.into(), corrections, possible_issues: vec![], honorific_register: None, meta: None }, request_id: "r".into() })
+        }
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn signing_out_forgets_the_text_and_kept_fixes() {
+        // DSK-A-13: a refused refresh signed the user out but kept the last account's text and
+        // the fixes kept for other fields; now both paths go through forget_account.
+        let session = Session::new(Arc::new(FakeApi), tokio::runtime::Handle::current(), Arc::new(|_| {}));
+        let tokens = Mutex::new(Tokens { access: Some("a".into()), refresh: Some("r".into()) });
+        session.set_text("Private draft: she has gone");
+        session.check(TRIGGER_BUTTON);
+        tokio::time::sleep(Duration::from_secs(1)).await;
+        assert_eq!(session.state().issues.len(), 1);
+        session.park("field-a");
+        session.set_text("Another field");
+        forget_account(&session, &tokens);
+        assert!(tokens.lock().unwrap().access.is_none() && tokens.lock().unwrap().refresh.is_none());
+        assert_eq!(session.state().text, "");
+        assert!(!session.resume("field-a", "Private draft: she has gone", None), "no kept fixes or text left");
     }
 }

@@ -25,6 +25,16 @@ describe("offsets (port of offsets.rs)", () => {
     expect(fixed[0]?.original).toBe("ཤིས");
   });
 
+  it("a possible issue's options are widened to the whole letter like its replacement (EXT-5)", () => {
+    const text = "\u0f40\u0f73"; // ཀ + precomposed U+0F73: the server sees ཀ U+0F71 U+0F72
+    const server = text.normalize("NFC");
+    const flag = { ...issue(0, 2, 3, "\u0f72", "\u0f74"), options: ["\u0f74", "\u0f7a"] };
+    const [moved] = remap([flag], text, server);
+    expect(moved?.original).toBe(text);
+    expect(moved?.options).toEqual(["\u0f40\u0f71\u0f74", "\u0f40\u0f71\u0f7a"]);
+    expect(moved?.replacement).toBe(moved?.options?.[0]);
+  });
+
   it("unrelated server text is left alone", () => {
     const i = [issue(0, 0, 3, "teh", "the")];
     expect(remap(i, "teh cat", "something else")).toEqual(i);

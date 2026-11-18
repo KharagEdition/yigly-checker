@@ -167,7 +167,8 @@ test.describe("textarea", () => {
     await pill(page).click();
     await panel(page).getByRole("button", { name: "Accept" }).click();
     await expect(t).toHaveValue("Hello wrld here.");
-    await expect(panel(page)).toContainText("no longer matches");
+    // EXT-21: say why (the text did not change; the input method is still composing).
+    await expect(panel(page)).toContainText("Finish typing first, then try again.");
     await page.evaluate(() => document.getElementById("t")!.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true })));
     await panel(page).getByRole("button", { name: "Accept" }).click();
     await expect(t).toHaveValue("Hello world here.");
@@ -313,7 +314,7 @@ test.describe("account and plan states", () => {
     await page.locator("#t").fill("Hello wrld, teh cat.");
     await pill(page).click();
     await expect(panel(page)).toContainText("You have used today's 5,000 words.");
-    await expect(panel(page).getByRole("link", { name: "See plans" })).toBeVisible();
+    await expect(panel(page).getByRole("button", { name: "See plans" })).toBeVisible();
     expect(await checks()).toHaveLength(1);
   });
 

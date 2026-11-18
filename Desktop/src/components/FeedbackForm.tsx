@@ -1,6 +1,6 @@
 // "What went wrong?" (after 👎 or "Wrong suggestion?") and "Report a problem with this check".
 
-import { canSend, commentRequired, type Draft, ISSUE_LABEL, issueChoices, MAX_COMMENT, toggleIssue } from "../lib/feedback";
+import { canSend, commentRequired, type Draft, FEEDBACK_NOTICE, ISSUE_LABEL, issueChoices, MAX_COMMENT, toggleIssue } from "../lib/feedback";
 
 export function FeedbackForm({
   draft,
@@ -41,7 +41,7 @@ export function FeedbackForm({
       <p className="notice">
         {check
           ? "Your text, every suggestion of this check and what you did with it will be sent to the Yigly team. Don't include private information."
-          : "Your text and the result will be sent to the Yigly team so we can improve. Don't include private information."}
+          : FEEDBACK_NOTICE}
       </p>
       {draft.failed && <p className="error">Couldn't send — try again</p>}
       {commentRequired(draft) && !draft.comment.trim() && <p className="hint">Tell us what happened.</p>}

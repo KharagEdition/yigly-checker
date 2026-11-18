@@ -54,6 +54,7 @@ const SAVE_TEXT: Record<SaveState, MessageKey | null> = {
   local: "editor.save.local",
   error: "editor.save.error",
   tooLarge: "editor.save.tooLarge",
+  deleteError: "editor.save.deleteError",
 };
 
 const DOCS_OPEN_KEY = "yigly.docsOpen";
@@ -96,10 +97,18 @@ export function EditorApp() {
       Placeholder.configure({ placeholder: () => tRef.current("editor.placeholder") }),
       Highlights.configure({ onIssueClick: (id) => onIssueClick.current(id) }),
     ],
-    editorProps: { attributes: { spellcheck: "false", "aria-label": "Document", lang: "bo-en" } },
+    // No lang here: "bo-en" was not a valid language tag, and a document mixes Tibetan and English,
+    // so it inherits the page language (set from the interface language).
+    editorProps: { attributes: { spellcheck: "false", "aria-label": tRef.current("editor.documentLabel") } },
   });
 
-  const documents = useDocuments(editor, t("editor.untitled"), () => resetReview.current());
+  const documents = useDocuments(editor, t("editor.untitled"), () => resetReview.current(), user?.uid ?? null);
+
+  /** Save pending edits to the account (briefly), then sign out; sign-out clears this device's copy. */
+  const saveAndSignOut = async () => {
+    await Promise.race([documents.flush().catch(() => undefined), new Promise((r) => setTimeout(r, 3000))]);
+    await signOut();
+  };
 
   // The documents list starts open on wide screens (remembered per device).
   useEffect(() => {
@@ -135,6 +144,12 @@ export function EditorApp() {
     };
   }, [editor]);
 
+  // The page's accessible name follows the interface language.
+  useEffect(() => {
+    if (!editor || editor.isDestroyed) return;
+    editor.setOptions({ editorProps: { ...editor.options.editorProps, attributes: { spellcheck: "false", "aria-label": t("editor.documentLabel") } } });
+  }, [editor, t]);
+
   const refreshSoon = useCallback(() => {
     refreshQuota().catch(() => {
       /* the counter catches up on the next refresh */
@@ -148,6 +163,7 @@ export function EditorApp() {
     enabled: !wordUsage?.isExceeded,
     auto: autoCheck,
     failedMessage: t("editor.failed"),
+    uid: user?.uid ?? null,
   });
   resetReview.current = review.reset;
 
@@ -208,7 +224,7 @@ export function EditorApp() {
           onChange={(e) => documents.setTitle(e.target.value)}
           onFocus={(e) => e.target.select()}
         />
-        <span className={`yg-saved${documents.saveState === "error" || documents.saveState === "tooLarge" ? " warn" : ""}`} aria-live="polite">
+        <span className={`yg-saved${documents.saveState === "error" || documents.saveState === "tooLarge" || documents.saveState === "deleteError" ? " warn" : ""}`} aria-live="polite">
           {saveText ? t(saveText) : ""}
         </span>
         <span className="yg-spacer" />
@@ -252,7 +268,7 @@ export function EditorApp() {
                 <span>{t("feedback.report")}</span>
                 <MessageSquareWarning size={15} />
               </button>
-              <button type="button" className="yg-opt" onClick={() => signOut()}>
+              <button type="button" className="yg-opt" onClick={() => void saveAndSignOut()}>
                 <span>{t("editor.signOut")}</span>
                 <LogOut size={15} />
               </button>

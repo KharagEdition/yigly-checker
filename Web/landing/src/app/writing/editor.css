@@ -11,7 +11,7 @@
   --yg-panel: #ffffff;
   --yg-ink: #111418;
   --yg-ink-2: #5f6670;
-  --yg-ink-3: #8a9099;
+  --yg-ink-3: #656c76;
   --yg-line: #e3e6ea;
   --yg-line-2: #eef0f3;
   --yg-hover: #eef0f3;
@@ -30,14 +30,14 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .yg {
-    --yg-paper: #0e1013; --yg-panel: #17191d; --yg-ink: #eceef1; --yg-ink-2: #9aa1ab; --yg-ink-3: #6e757f;
+    --yg-paper: #0e1013; --yg-panel: #17191d; --yg-ink: #eceef1; --yg-ink-2: #9aa1ab; --yg-ink-3: #8c939d;
     --yg-line: #2c3036; --yg-line-2: #1f2227; --yg-hover: #1f2227;
     --yg-red: #f28b82; --yg-red-soft: #3a2321; --yg-blue: #8ab4f8; --yg-blue-soft: #1a2a44;
     --yg-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 16px rgba(0, 0, 0, 0.3);
   }
 }
 :root[data-theme="dark"] .yg {
-  --yg-paper: #0e1013; --yg-panel: #17191d; --yg-ink: #eceef1; --yg-ink-2: #9aa1ab; --yg-ink-3: #6e757f;
+  --yg-paper: #0e1013; --yg-panel: #17191d; --yg-ink: #eceef1; --yg-ink-2: #9aa1ab; --yg-ink-3: #8c939d;
   --yg-line: #2c3036; --yg-line-2: #1f2227; --yg-hover: #1f2227;
   --yg-red: #f28b82; --yg-red-soft: #3a2321; --yg-blue: #8ab4f8; --yg-blue-soft: #1a2a44;
   --yg-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 16px rgba(0, 0, 0, 0.3);
@@ -242,7 +242,9 @@
 .yg-doc-title { font-size: 14px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .yg-doc-meta { font-size: 12px; color: var(--yg-ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .yg-doc-del { opacity: 0; width: 28px; height: 28px; flex: none; }
-.yg-doc-item:hover .yg-doc-del, .yg-doc-del:focus-visible { opacity: 1; }
+.yg-doc-item:hover .yg-doc-del, .yg-doc-item.active .yg-doc-del, .yg-doc-del:focus-visible { opacity: 1; }
+/* Touch screens have no hover: always show the delete button there. */
+@media (hover: none) { .yg-doc-del { opacity: 1; } }
 .yg-doc-del:hover { color: var(--yg-red); }
 .yg-docs-close { display: none; }
 .yg-docs-foot { margin: 0; padding: 0 4px; font-size: 12px; }

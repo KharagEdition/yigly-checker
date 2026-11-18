@@ -52,6 +52,15 @@ describe('/v1/try', () => {
     });
   });
 
+  it('grammar: passes the text untrimmed so offsets refer to what the page sent (audit API-1)', async () => {
+    (grammarService.check as jest.Mock).mockClear();
+    const res = await request(makeApp()).post('/v1/try/grammar').set('X-Forwarded-For', '10.0.0.9').send({ text: '  She go home.\n' });
+    expect(res.status).toBe(200);
+    expect((grammarService.check as jest.Mock).mock.calls[0][0].text).toBe('  She go home.\n');
+    const blank = await request(makeApp()).post('/v1/try/grammar').set('X-Forwarded-For', '10.0.0.9').send({ text: '   ' });
+    expect(blank.status).toBe(422);
+  });
+
   it('translate: returns the translation', async () => {
     const res = await request(makeApp()).post('/v1/try/translate').set('X-Forwarded-For', '10.0.0.2').send({ text: 'Hello', targetLang: 'bo' });
     expect(res.status).toBe(200);

@@ -33,8 +33,8 @@ export interface PanelContext {
   savePrefs: (p: Partial<ProfilePreferences>) => void;
 }
 
-/** The grammar/tone/translate endpoints' own maximum. */
-export const ENDPOINT_MAX_CHARS = 5000;
+/** The tone (Rewrite) and translate endpoints' own maximum (backend tone.schema / translation.schema). */
+export const ENDPOINT_MAX_CHARS = 3000;
 
 export function scopeLimit(maxChars: number | null, endpointMax = ENDPOINT_MAX_CHARS): number {
   return Math.min(maxChars ?? endpointMax, endpointMax);

@@ -11,6 +11,7 @@ const session: SessionState = {
   errorCode: null,
   planLimit: false,
   checkedText: "I has a apple",
+  checkedPart: "I has a apple",
   undoText: null,
   redoText: null,
   requestId: "req-1",
@@ -25,6 +26,7 @@ const card: Card = {
   replacement: "have",
   explanation: "Agreement",
   word: { before: "has", after: "have", start: 2, end: 5 },
+  options: null,
 };
 
 describe("feedback", () => {
@@ -51,6 +53,14 @@ describe("feedback", () => {
     expect(body.rating).toBeUndefined();
     expect(body.suggestions).toHaveLength(1);
     expect(body.comment).toBe("It missed 'a apple'");
+  });
+
+  it("sends only the part of the field that was checked", () => {
+    const long = { ...session, text: "Dear bank, my PIN is…\n\nI has a apple", checkedPart: "I has a apple" };
+    expect(payload(long, [card], "up").inputText).toBe("I has a apple");
+    expect(openDraft("check", long).expected).toBe("I has a apple");
+    // Never checked: no text at all.
+    expect(payload({ ...long, checkedPart: null }, [], "up").inputText).toBeUndefined();
   });
 
   it("toggles chips", () => {

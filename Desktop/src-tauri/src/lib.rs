@@ -111,10 +111,11 @@ fn set_card_focusable(handle: AppHandle, focusable: bool) {
 }
 
 #[tauri::command]
-async fn accept(app: App<'_>, id: u32) -> Result<(), String> {
+async fn accept(app: App<'_>, id: u32, choice: Option<String>) -> Result<(), String> {
     let snapshot = app.session.snapshot();
-    let applied = app.session.accept(id).ok_or("This suggestion no longer matches the text.")?;
-    app.write(applied, snapshot).await.map(|_| ())
+    // choice: the option picked on a possible issue (ignored for an ordinary fix).
+    let applied = app.session.accept(id, choice.as_deref()).ok_or("This suggestion no longer matches the text.")?;
+    app.write(applied, snapshot).await.map(|_| ()).map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -125,12 +126,13 @@ async fn accept_all(app: App<'_>) -> Result<(), String> {
     if ids.is_empty() {
         return Err("Nothing to change.".into());
     }
-    let depth = app.session.undo_depth();
+    let mark = app.session.undo_mark();
+    let first_before = app.session.state().text;
     let (mut done, mut skipped) = (0usize, 0usize);
     let mut last_error = None;
     for id in ids {
         let snapshot = app.session.snapshot();
-        let Some(applied) = app.session.accept(id) else {
+        let Some(applied) = app.session.accept(id, None) else {
             skipped += 1;
             continue;
         };
@@ -138,21 +140,29 @@ async fn accept_all(app: App<'_>) -> Result<(), String> {
             Ok(_) => done += 1,
             Err(e) => {
                 skipped += 1;
-                let gone = e == assistant::FIELD_GONE;
+                // Focus left the field, or the field is half-changed: stop here.
+                let stop = matches!(e, assistant::WriteFailure::Gone | assistant::WriteFailure::Partial);
                 last_error = Some(e);
-                // Focus left the field: nothing more can be written.
-                if gone {
+                if stop {
                     break;
                 }
             }
         }
     }
-    if done > 0 {
-        app.session.squash_undo(depth);
+    // One Undo step back to the text from before "Accept all" (a half-written fix included).
+    let partial = last_error == Some(assistant::WriteFailure::Partial);
+    if done > 0 || partial {
+        app.session.squash_undo(mark, &first_before);
     }
+    accept_all_result(done, skipped, last_error)
+}
+
+/// What "Accept all" says after `done` fixes went in and `skipped` did not.
+fn accept_all_result(done: usize, skipped: usize, last_error: Option<assistant::WriteFailure>) -> Result<(), String> {
     match (done, last_error) {
         (_, None) => Ok(()),
-        (0, Some(e)) => Err(e),
+        (_, Some(assistant::WriteFailure::Partial)) => Err(assistant::PARTIAL.into()),
+        (0, Some(e)) => Err(e.to_string()),
         (n, Some(_)) => Err(format!("Fixed {n}. {skipped} couldn't be changed here; they're still in the list.")),
     }
 }
@@ -163,14 +173,25 @@ const MAX_REWRITE_CHARS: usize = 3000;
 /// The field's text for Rewrite / Humanize / Translate, or why there is none.
 fn text_for_rewrite(app: &App<'_>) -> Result<String, String> {
     let text = app.session.state().text;
+    rewrite_ok(&text)?;
+    Ok(text)
+}
+
+/// Whether `text` can go to Rewrite / Humanize / Translate. The limit counts UTF-16 units, as the
+/// backend does (JavaScript string length): an emoji counts 2, a Tibetan stack one per letter.
+fn rewrite_ok(text: &str) -> Result<(), String> {
     if text.trim().is_empty() {
         return Err("Type something first, then pick what to do with it.".into());
     }
-    if text.chars().count() > MAX_REWRITE_CHARS {
-        return Err(format!("This works on up to {MAX_REWRITE_CHARS} characters. Select a shorter part, or split the text."));
+    if text.encode_utf16().count() > MAX_REWRITE_CHARS {
+        // The whole field is sent (a selection is not used): ask for a shorter text.
+        return Err(format!("This works on up to {MAX_REWRITE_CHARS} characters. Shorten the text or split it, then try again."));
     }
-    Ok(text)
+    Ok(())
 }
+
+/// Said when "Use this" is clicked after the text changed since its versions were made.
+const SOURCE_CHANGED: &str = "Your text changed — rewrite again.";
 
 /// Rewrite tab: three versions in `tone` (formal, simple, shorter, longer, academic, funny, standard).
 #[tauri::command]
@@ -199,11 +220,15 @@ async fn translate(app: App<'_>, source: String, target: String) -> Result<api::
     app.api.translate(&text, &source, &target).await.map_err(|e| e.message)
 }
 
-/// "Use this": the chosen version replaces the field's text (one Undo step).
+/// "Use this": the chosen version replaces the field's text (one Undo step). `source` is the text
+/// the version was made from; if the field's text changed since, nothing is replaced.
 #[tauri::command]
-async fn use_version(app: App<'_>, text: String) -> Result<(), String> {
+async fn use_version(app: App<'_>, text: String, source: String) -> Result<(), String> {
     let snapshot = app.session.snapshot();
-    let mut applied = app.session.replace_text(&text).ok_or("The text is already like this.")?;
+    let mut applied = app.session.replace_text(&text, Some(&source)).map_err(|r| match r {
+        session::ReplaceRefused::SourceChanged => SOURCE_CHANGED,
+        session::ReplaceRefused::Unchanged => "The text is already like this.",
+    })?;
     // One edit over the whole text: the field is selected as a whole and the version pasted in.
     applied.edits = vec![session::Edit {
         start: 0,
@@ -211,21 +236,21 @@ async fn use_version(app: App<'_>, text: String) -> Result<(), String> {
         original: applied.before.clone(),
         replacement: applied.after.clone(),
     }];
-    app.write(applied, snapshot).await.map(|_| ())
+    app.write(applied, snapshot).await.map(|_| ()).map_err(|e| e.to_string())
 }
 
 #[tauri::command]
 async fn undo(app: App<'_>) -> Result<(), String> {
     let snapshot = app.session.snapshot();
     let applied = app.session.undo().ok_or("Nothing to undo.")?;
-    app.write(applied, snapshot).await.map(|_| ())
+    app.write(applied, snapshot).await.map(|_| ()).map_err(|e| e.to_string())
 }
 
 #[tauri::command]
 async fn redo(app: App<'_>) -> Result<(), String> {
     let snapshot = app.session.snapshot();
     let applied = app.session.redo().ok_or("Nothing to redo.")?;
-    app.write(applied, snapshot).await.map(|_| ())
+    app.write(applied, snapshot).await.map(|_| ()).map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -286,22 +311,19 @@ fn get_settings(app: App) -> Settings {
 
 #[tauri::command]
 fn set_auto_check(app: App, on: bool) {
-    app.settings.lock().unwrap().auto_check = on;
-    app.save_settings();
+    app.update_settings(|s| s.auto_check = on);
     // The card says whether Yigly checks while typing.
     app.publish();
 }
 
 #[tauri::command]
 fn set_enabled(app: App, on: bool) {
-    app.settings.lock().unwrap().enabled = on;
-    app.save_settings();
+    app.update_settings(|s| s.enabled = on);
 }
 
 #[tauri::command]
 fn set_app_enabled(app: App, id: String, on: bool) {
-    app.settings.lock().unwrap().set_app_enabled(&id, on);
-    app.save_settings();
+    app.update_settings(|s| s.set_app_enabled(&id, on));
 }
 
 #[derive(serde::Serialize)]
@@ -375,11 +397,9 @@ async fn dev_sign_in(app: App<'_>) -> Result<UserInfo, String> {
 
 #[tauri::command]
 async fn sign_out(app: App<'_>) -> Result<(), String> {
+    // The backend signs the account out on every device (it revokes all its refresh tokens).
     app.api.logout().await;
-    *app.tokens.lock().unwrap() = Tokens::default();
-    auth::clear_refresh_token();
-    app.session.forget_all();
-    app.set_user(None);
+    app.signed_out();
     Ok(())
 }
 
@@ -459,11 +479,11 @@ fn create_windows(app: &tauri::App) -> tauri::Result<()> {
 
 fn create_tray(app: &tauri::App, assistant: Arc<Assistant>) -> tauri::Result<()> {
     let open = MenuItem::with_id(app, "open", "Open Yigly", true, None::<&str>)?;
-    let enabled = assistant.settings.lock().unwrap().enabled;
-    let pause = CheckMenuItem::with_id(app, "pause", "Pause Yigly", true, !enabled, None::<&str>)?;
+    let paused = settings::paused(&assistant.settings.lock().unwrap());
+    let pause = CheckMenuItem::with_id(app, "pause", "Pause Yigly", true, paused, None::<&str>)?;
+    assistant.set_pause_item(pause.clone());
     let quit = MenuItem::with_id(app, "quit", "Quit Yigly", true, None::<&str>)?;
     let menu = Menu::with_items(app, &[&open, &pause, &PredefinedMenuItem::separator(app)?, &quit])?;
-    let pause_item = pause.clone();
     TrayIconBuilder::with_id("yigly")
         .icon(app.default_window_icon().cloned().expect("app icon"))
         .tooltip("Yigly")
@@ -471,11 +491,9 @@ fn create_tray(app: &tauri::App, assistant: Arc<Assistant>) -> tauri::Result<()>
         .show_menu_on_left_click(false)
         .on_menu_event(move |handle, event| match event.id().as_ref() {
             "open" => show_settings(handle),
-            "pause" => {
-                let paused = pause_item.is_checked().unwrap_or(false);
-                assistant.settings.lock().unwrap().enabled = !paused;
-                assistant.save_settings();
-            }
+            // Toggles the setting itself; the check mark is then set from it (update_settings), so
+            // tray and Settings never disagree.
+            "pause" => assistant.update_settings(|s| s.enabled = !s.enabled),
             "quit" => handle.exit(0),
             _ => {}
         })
@@ -498,10 +516,12 @@ pub fn run() {
             let handle = app.handle().clone();
             let tokens = Arc::new(Mutex::new(Tokens { access: None, refresh: auth::load_refresh_token() }));
             let signed_out_handle = handle.clone();
+            // The server refused the stored sign-in: the same clean-up as Sign out, so the last
+            // account's text and kept fixes don't stay on screen for whoever signs in next.
             let api = ApiClient::new(tokens.clone()).on_signed_out(Arc::new(move || {
-                auth::clear_refresh_token();
-                if let Some(a) = signed_out_handle.try_state::<Arc<Assistant>>() {
-                    a.set_user(None);
+                match signed_out_handle.try_state::<Arc<Assistant>>() {
+                    Some(a) => a.signed_out(),
+                    None => auth::clear_refresh_token(),
                 }
             }));
             let rt = tauri::async_runtime::block_on(async { tokio::runtime::Handle::current() });
@@ -586,13 +606,33 @@ pub fn run() {
 
 #[cfg(test)]
 mod tests {
-    use super::{copy_ok, link_url, user_from, MAX_COPY_UNITS};
+    use super::{accept_all_result, assistant::WriteFailure, copy_ok, link_url, rewrite_ok, user_from, MAX_COPY_UNITS, MAX_REWRITE_CHARS};
 
     #[test]
     fn copy_takes_a_version_but_not_an_empty_or_huge_text() {
         assert!(copy_ok("I have an apple.").is_ok());
         assert!(copy_ok("").is_err());
         assert!(copy_ok(&"a".repeat(MAX_COPY_UNITS + 1)).is_err());
+    }
+
+    #[test]
+    fn rewrite_limit_counts_utf16_units_like_the_backend() {
+        // DSK-A-16: 1 600 emoji are 1 600 chars but 3 200 UTF-16 units; the backend refuses them.
+        let emoji = "😀".repeat(1_600);
+        assert!(emoji.chars().count() <= MAX_REWRITE_CHARS);
+        let e = rewrite_ok(&emoji).unwrap_err();
+        assert!(!e.contains("Select"), "no selection is used, so don't ask for one: {e}");
+        assert!(rewrite_ok(&"a".repeat(MAX_REWRITE_CHARS)).is_ok());
+        assert!(rewrite_ok("   ").is_err());
+    }
+
+    #[test]
+    fn accept_all_says_undo_when_a_fix_went_in_half_way() {
+        assert_eq!(accept_all_result(2, 0, None), Ok(()));
+        assert!(accept_all_result(1, 1, Some(WriteFailure::Partial)).unwrap_err().contains("Undo"));
+        assert!(accept_all_result(0, 1, Some(WriteFailure::Partial)).unwrap_err().contains("Undo"));
+        assert_eq!(accept_all_result(0, 1, Some(WriteFailure::Other("No.".into()))), Err("No.".into()));
+        assert!(accept_all_result(1, 1, Some(WriteFailure::Gone)).unwrap_err().starts_with("Fixed 1."));
     }
 
     #[test]

@@ -6,7 +6,7 @@ import { SuggestionCard } from "../components/SuggestionCard";
 import { FeedbackForm } from "../components/FeedbackForm";
 import { HumanizePanel, RewritePanel, TABS, type Tab, TranslatePanel } from "../components/Tools";
 import { errorText, ipc } from "../lib/ipc";
-import { draftRating, type Draft, openDraft, payload } from "../lib/feedback";
+import { draftRating, type Draft, FEEDBACK_NOTICE, openDraft, payload } from "../lib/feedback";
 import type { View } from "../lib/types";
 
 /** Space around the panel inside the window (see `.panel` in styles.css). */
@@ -50,6 +50,7 @@ export function CardWindow({ view }: { view: View | null }) {
   /** Ratings by request id: once rated, the pair stays filled. */
   const [rated, setRated] = useState<Record<string, "up" | "down">>({});
   const [thanks, setThanks] = useState(false);
+  const [confirmUp, setConfirmUp] = useState(false);
   const [tab, setTab] = useState<Tab>("review");
 
   // The form needs the keyboard; otherwise the card must leave focus in the app being written in.
@@ -143,8 +144,15 @@ export function CardWindow({ view }: { view: View | null }) {
     }
   };
 
+  /** 👍 first says what it sends (like the 👎 form); nothing goes out until "Send". */
   const thumbsUp = () => {
     if (rating) return;
+    setConfirmUp(true);
+  };
+
+  const sendThumbsUp = () => {
+    if (rating) return;
+    setConfirmUp(false);
     setRated({ ...rated, [ratingKey]: "up" });
     setThanks(true);
     window.setTimeout(() => setThanks(false), 2000);
@@ -178,6 +186,8 @@ export function CardWindow({ view }: { view: View | null }) {
     }
   };
 
+  // Possible issues wait for the user's pick: Accept all leaves them (as on the website).
+  const sure = cards.filter((c) => c.options === null);
   const checking = session.status === "checking";
   const checked = session.status === "ready";
 
@@ -192,7 +202,7 @@ export function CardWindow({ view }: { view: View | null }) {
             key={`${session.requestId}-${word.id}`}
             card={word}
             busy={busy}
-            onAccept={() => run(() => ipc.accept(word.id))}
+            onAccept={(choice) => run(() => ipc.accept(word.id, choice))}
             onDismiss={() => ipc.dismiss(word.id)}
             onWrong={() => setDraft(openDraft("suggestion", session, word))}
           />
@@ -288,7 +298,7 @@ export function CardWindow({ view }: { view: View | null }) {
               key={`${session.requestId}-${c.id}`}
               card={c}
               busy={busy}
-              onAccept={() => run(() => ipc.accept(c.id))}
+              onAccept={(choice) => run(() => ipc.accept(c.id, choice))}
               onDismiss={() => ipc.dismiss(c.id)}
               onWrong={() => setDraft(openDraft("suggestion", session, c))}
             />
@@ -298,9 +308,9 @@ export function CardWindow({ view }: { view: View | null }) {
 
       {!draft && checked && tab === "review" && (
         <footer className="panel-foot">
-          {cards.length > 1 && (
+          {sure.length > 1 && (
             <button type="button" className="btn pri" disabled={busy} onClick={() => run(ipc.acceptAll)}>
-              Accept all {cards.length}
+              Accept all {sure.length}
             </button>
           )}
           <span className="thumbs">
@@ -320,6 +330,19 @@ export function CardWindow({ view }: { view: View | null }) {
           <button type="button" className="link" onClick={() => setDraft(openDraft("check", session))}>
             Report a problem with this check
           </button>
+          {confirmUp && (
+            <div className="stack" role="group" aria-label="Send a good rating">
+              <p className="notice">{FEEDBACK_NOTICE}</p>
+              <div className="row">
+                <button type="button" className="btn pri" onClick={sendThumbsUp}>
+                  Send 👍
+                </button>
+                <button type="button" className="btn" onClick={() => setConfirmUp(false)}>
+                  Cancel
+                </button>
+              </div>
+            </div>
+          )}
         </footer>
       )}
     </div>

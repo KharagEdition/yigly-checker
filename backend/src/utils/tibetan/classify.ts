@@ -143,12 +143,20 @@ function sharedLetters(original: string, replacement: string): number {
   return letters.length ? kept / letters.length : 1;
 }
 
-const isDependent = (s: string): boolean => {
-  const syllables = syllablesOf(s.replace(/[།s]/g, ''));
+/** Only particles/suffixes? (Shad and whitespace are ignored; audit 2026-11-17 API-9 fixed `[།s]`.) Exported for tests. */
+export const isDependent = (s: string): boolean => {
+  const syllables = syllablesOf(s.replace(/[།\s]/g, ''));
   return syllables.length > 0 && syllables.every((x) => DEPENDENT_FORMS.has(x));
 };
 
 /** Does this change swap a plain word for its honorific (single or multi-syllable)? */
+/**
+ * Is the text between two edits a tsheg, optionally followed by one syllable and a tsheg (no shad, no
+ * whitespace)? Audit 2026-11-17 API-9: the class was `[^་།s]`, which let a space through and refused
+ * the letter "s". Exported for tests.
+ */
+export const isOneSyllableGap = (gap: string): boolean => /^་([^་།\s]+་)?$/.test(gap);
+
 const hasHonorificPair = (original: string, replacement: string): boolean => {
   const o = syllablesOf(original);
   const r = syllablesOf(replacement);
@@ -170,7 +178,7 @@ function mergeRelatedEdits(text: string, edits: RawEdit[]): RawEdit[] {
       // ...but a particle that was already wrong after the ORIGINAL word is a mistake of its own
       const ownMistake = detectParticleErrors(text).some((i) => i.start < edit.end && i.end > edit.start);
       const followsWord = gap === '་' && isDependent(edit.original) && isDependent(edit.replacement) && !isDependent(prev.original) && !ownMistake;
-      const oneHonorific = /^་([^་།s]+་)?$/.test(gap) && !hasHonorificPair(prev.original, prev.replacement) && !hasHonorificPair(edit.original, edit.replacement) && hasHonorificPair(merged.original, merged.replacement);
+      const oneHonorific = isOneSyllableGap(gap) && !hasHonorificPair(prev.original, prev.replacement) && !hasHonorificPair(edit.original, edit.replacement) && hasHonorificPair(merged.original, merged.replacement);
       if (followsWord || oneHonorific) {
         out[out.length - 1] = merged;
         continue;

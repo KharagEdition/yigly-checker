@@ -19,12 +19,14 @@ import { ExtensionHandoff } from "@/components/ExtensionHandoff";
 import { useAuth } from "@/contexts/AuthContext";
 import { auth } from "@/lib/firebase";
 import { signinState } from "@/lib/extension-signin";
+import { useT } from "@/lib/i18n";
 
 function ExtensionSignIn() {
   const params = useSearchParams();
   const rawState = params.get("state");
   const state = useMemo(() => signinState(rawState), [rawState]);
   const { signIn, signOut, isSigningIn } = useAuth();
+  const t = useT();
   const [user, setUser] = useState<User | null>(null);
 
   useEffect(() => onAuthStateChanged(auth, setUser), []);
@@ -34,16 +36,16 @@ function ExtensionSignIn() {
       <NavBar />
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
         {!state ? (
-          <p className="text-center">Open this page from the Yigly browser extension: click “Sign in” in the extension.</p>
+          <p className="text-center">{t("handoff.ext.openFromExt")}</p>
         ) : !user ? (
           <>
-            <p className="text-center mb-6">Sign in to use Yigly in your browser.</p>
+            <p className="text-center mb-6">{t("handoff.ext.signInFirst")}</p>
             <LoginPrompt onSignIn={signIn} isLoading={isSigningIn} />
           </>
         ) : (
           <ExtensionHandoff
             state={state}
-            account={user.email || user.displayName || "your Yigly account"}
+            account={user.email || user.displayName || t("handoff.yourAccount")}
             getToken={() => user.getIdToken(true)}
             onUseAnotherAccount={() => void signOut()}
           />

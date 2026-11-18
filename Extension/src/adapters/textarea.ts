@@ -19,7 +19,14 @@ export class TextareaAdapter implements EditorAdapter {
   private mirror: HTMLDivElement | null = null;
   private readonly ime: CompositionWatch;
 
-  constructor(readonly el: HTMLTextAreaElement) {
+  /**
+   * `mirrorParent`: where the hidden measuring copy goes. The content script passes its closed
+   * shadow root, so the page never sees a copy of the field's text in its own DOM (audit EXT-19).
+   */
+  constructor(
+    readonly el: HTMLTextAreaElement,
+    private readonly mirrorParent?: () => ParentNode,
+  ) {
     this.ime = new CompositionWatch(el);
   }
 
@@ -42,7 +49,7 @@ export class TextareaAdapter implements EditorAdapter {
       this.mirror = doc.createElement("div");
       this.mirror.setAttribute("aria-hidden", "true");
       this.mirror.dataset.yiglyMirror = "";
-      doc.documentElement.appendChild(this.mirror);
+      (this.mirrorParent?.() ?? doc.documentElement).appendChild(this.mirror);
     }
     const cs = doc.defaultView!.getComputedStyle(this.el);
     const m = this.mirror.style;
@@ -66,25 +73,46 @@ export class TextareaAdapter implements EditorAdapter {
   }
 
   rectsFor(start: number, end: number): Box[] {
+    return this.rectsForAll([{ start, end }])[0] ?? [];
+  }
+
+  /** All ranges in one mirror: one copy of the text, one layout, one span per range. */
+  rectsForAll(ranges: { start: number; end: number }[]): Box[][] {
     const text = this.el.value;
-    if (start < 0 || end > text.length || start >= end) return [];
+    const out: Box[][] = ranges.map(() => []);
+    const order = ranges
+      .map((r, i) => ({ ...r, i }))
+      .filter((r) => r.start >= 0 && r.end <= text.length && r.start < r.end)
+      .sort((x, y) => x.start - y.start || x.end - y.end);
+    if (order.length === 0) return out;
     const mirror = this.ensureMirror();
+    const doc = mirror.ownerDocument;
     mirror.textContent = "";
-    const before = mirror.ownerDocument.createTextNode(text.slice(0, start));
-    const target = mirror.ownerDocument.createElement("span");
-    target.textContent = text.slice(start, end);
+    const spans: { i: number; span: HTMLSpanElement }[] = [];
+    let at = 0;
+    for (const r of order) {
+      if (r.start < at) continue; // overlaps the previous range (anchor never makes such fixes)
+      mirror.append(doc.createTextNode(text.slice(at, r.start)));
+      const span = doc.createElement("span");
+      span.textContent = text.slice(r.start, r.end);
+      mirror.append(span);
+      spans.push({ i: r.i, span });
+      at = r.end;
+    }
     // A trailing character keeps a final newline from collapsing.
-    const after = mirror.ownerDocument.createTextNode(`${text.slice(end)}​`);
-    mirror.append(before, target, after);
+    mirror.append(doc.createTextNode(`${text.slice(at)}\u200b`));
     mirror.scrollTop = this.el.scrollTop;
     mirror.scrollLeft = this.el.scrollLeft;
     // The mirror sits on the textarea with the same scroll, so its rectangles are the textarea's.
     const field = this.el.getBoundingClientRect();
-    const out: Box[] = [];
-    for (const r of Array.from(target.getClientRects())) {
-      // Scrolled out of the textarea's own view: not drawn.
-      if (r.bottom <= field.top || r.top >= field.bottom || r.width === 0) continue;
-      out.push(toBox(r));
+    for (const { i, span } of spans) {
+      const boxes: Box[] = [];
+      for (const r of Array.from(span.getClientRects())) {
+        // Scrolled out of the textarea's own view: not drawn.
+        if (r.bottom <= field.top || r.top >= field.bottom || r.width === 0) continue;
+        boxes.push(toBox(r));
+      }
+      out[i] = boxes;
     }
     return out;
   }
@@ -114,6 +142,10 @@ export class TextareaAdapter implements EditorAdapter {
     this.el.setSelectionRange(start + text.length, start + text.length);
     await settle(this.el.ownerDocument.defaultView);
     return this.el.value === expected;
+  }
+
+  isComposing(): boolean {
+    return this.ime.composing;
   }
 
   dispose(): void {

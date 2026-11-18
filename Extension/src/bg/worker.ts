@@ -30,6 +30,9 @@ export function createWorker(deps: WorkerDeps) {
   const limiter = deps.limiter ?? new MinuteLimiter();
   const feedbackLimiter = deps.feedbackLimiter ?? new MinuteLimiter(10);
   const newRequestId = deps.newRequestId ?? (() => crypto.randomUUID());
+  // Results belong to the account that asked: drop them on every sign-in and sign-out, including
+  // a sign-out the server forced (a refused refresh or a 401 clears the tokens).
+  deps.store.onChange(() => cache.clear());
 
   async function check(text: string): Promise<WorkerResult<CheckReply>> {
     const body = { text, language: "auto" };
