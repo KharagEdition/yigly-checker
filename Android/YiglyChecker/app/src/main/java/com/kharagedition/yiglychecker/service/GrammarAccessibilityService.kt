@@ -28,6 +28,7 @@ import com.kharagedition.yiglychecker.assistant.AssistantTab
 import com.kharagedition.yiglychecker.assistant.CheckSession
 import com.kharagedition.yiglychecker.data.analytics.Analytics
 import com.kharagedition.yiglychecker.assistant.PillState
+import com.kharagedition.yiglychecker.data.local.AccountData
 import com.kharagedition.yiglychecker.data.local.AppPreferences
 import com.kharagedition.yiglychecker.data.local.OverlayPreferences
 import com.kharagedition.yiglychecker.data.local.OverlaySettings
@@ -49,6 +50,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
@@ -181,6 +183,16 @@ class GrammarAccessibilityService : AccessibilityService(),
             controller = controller,
             themeMode = { appPrefs.themeMode }
         )
+
+        // Signing out in the app closes the sheet and forgets the text, results and plan refusals.
+        serviceScope.launch {
+            AccountData.signOuts.drop(1).collect {
+                bottomSheetManager.hide()
+                controller.forgetAccount()
+                (repository as? PlanLimitedAssistantRepository)?.forgetAccount()
+                refreshPill()
+            }
+        }
 
         // Settings changed in the app reach the pill straight away.
         serviceScope.launch {
