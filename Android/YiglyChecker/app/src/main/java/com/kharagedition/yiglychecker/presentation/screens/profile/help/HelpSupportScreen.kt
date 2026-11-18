@@ -51,7 +51,7 @@ import androidx.compose.ui.unit.dp
 import com.kharagedition.yiglychecker.R
 import com.kharagedition.yiglychecker.utils.AppConstant
 
-private const val SUPPORT_EMAIL = "support@kharagedition.com"
+private const val SUPPORT_EMAIL = AppConstant.SUPPORT_EMAIL
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

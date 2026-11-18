@@ -87,7 +87,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private const val SUPPORT_EMAIL = "support@yiglychecker.com"
+private const val SUPPORT_EMAIL = com.kharagedition.yiglychecker.utils.AppConstant.SUPPORT_EMAIL
 
 /** The pages under Settings that this screen draws itself; the rest are their own screens. */
 enum class SettingsPage(val key: String) {
@@ -683,8 +683,14 @@ private fun PrivacySection(state: ProfileState, vm: ProfileViewModel, context: C
     var confirmDelete by remember { mutableStateOf(false) }
     if (confirmDelete) {
         DeleteAccountDialog(
-            onDismiss = { confirmDelete = false },
-            onConfirm = {
+            provider = remember { vm.signInProvider() },
+            email = state.userEmail,
+            deleting = state.isDeleting,
+            error = state.deleteError,
+            onDismiss = { confirmDelete = false; vm.clearDeleteError() },
+            onDelete = vm::deleteAccount,
+            onReauthFailed = vm::onReauthFailed,
+            onEmailSupport = {
                 confirmDelete = false
                 emailSupport(context, deleteSubject, context.getString(R.string.p_no_email_app))
             }
@@ -821,39 +827,3 @@ private fun DangerButton(text: String, onClick: () -> Unit) {
     ) { Text(text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1) }
 }
 
-/**
- * The account is only deleted after typing DELETE: a second step, so it is never deleted by a
- * stray tap. The request then goes to support by email, as before.
- */
-@Composable
-private fun DeleteAccountDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
-    var typed by remember { mutableStateOf("") }
-    val word = stringResource(R.string.p_delete_word)
-    val ready = typed.trim().equals(word, ignoreCase = true)
-    val red = MaterialTheme.colorScheme.error
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = bw.panel,
-        title = { Text(stringResource(R.string.p_delete_title), color = bw.ink, fontWeight = FontWeight.SemiBold) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(stringResource(R.string.p_delete_body, word), color = bw.ink2, fontSize = 14.sp)
-                OutlinedTextField(
-                    value = typed,
-                    onValueChange = { typed = it },
-                    singleLine = true,
-                    placeholder = { Text(word, color = bw.ink3) },
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onConfirm, enabled = ready) {
-                Text(stringResource(R.string.p_delete_account), color = if (ready) red else bw.ink3, fontWeight = FontWeight.SemiBold)
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.s_cancel), color = bw.ink2) }
-        }
-    )
-}

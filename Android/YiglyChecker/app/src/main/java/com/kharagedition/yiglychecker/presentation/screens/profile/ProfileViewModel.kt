@@ -9,7 +9,10 @@ import androidx.lifecycle.viewModelScope
 import com.kharagedition.yiglychecker.data.local.AccountData
 import com.kharagedition.yiglychecker.data.local.AppPreferences
 import com.kharagedition.yiglychecker.data.local.OverlayPreferences
+import com.google.firebase.auth.AuthCredential
+import com.kharagedition.yiglychecker.data.repository.AccountDeletionException
 import com.kharagedition.yiglychecker.data.repository.AuthRepository
+import com.kharagedition.yiglychecker.data.repository.SignInProvider
 import com.kharagedition.yiglychecker.data.repository.DocumentRepository
 import com.kharagedition.yiglychecker.data.repository.ProfileRepository
 import com.kharagedition.yiglychecker.data.repository.ProfileRepositoryImpl
@@ -28,6 +31,27 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+
+/** Why deleting the account failed, as the dialog says it. */
+enum class DeleteError {
+    /** The re-sign-in was too old or for another account (401 REAUTH_REQUIRED): confirm again. */
+    REAUTH,
+    /** The password was wrong. */
+    WRONG_PASSWORD,
+    NETWORK,
+    OTHER;
+
+    companion object {
+        fun from(e: Throwable): DeleteError = when (e) {
+            is AccountDeletionException -> if (e.code == "REAUTH_REQUIRED" || e.status == 401) REAUTH else OTHER
+            is java.io.IOException, is com.google.firebase.FirebaseNetworkException -> NETWORK
+            is com.google.firebase.auth.FirebaseAuthInvalidCredentialsException -> WRONG_PASSWORD
+            is com.google.firebase.auth.FirebaseAuthException ->
+                if (e.errorCode in setOf("ERROR_WRONG_PASSWORD", "ERROR_INVALID_CREDENTIAL", "ERROR_INVALID_LOGIN_CREDENTIALS")) WRONG_PASSWORD else REAUTH
+            else -> OTHER
+        }
+    }
+}
 
 /** What a section header says about its last changes. */
 enum class SaveStatus { IDLE, SAVING, SAVED, FAILED }
@@ -50,6 +74,10 @@ data class ProfileState(
     /** The interface language changed: the screen restarts the activity once. */
     val restartForLanguage: Boolean = false,
     val isLoggingOut: Boolean = false,
+    /** Deleting the account (re-authenticating, then `DELETE /v1/user`). */
+    val isDeleting: Boolean = false,
+    /** Why the last deletion failed; null when it did not. */
+    val deleteError: DeleteError? = null,
     val logoutSuccess: Boolean = false,
     val error: String? = null
 ) {
@@ -215,6 +243,44 @@ class ProfileViewModel @Inject constructor(
 
     fun onRestartHandled() {
         _state.update { it.copy(restartForLanguage = false) }
+    }
+
+    /** How this account signs in, so the delete dialog asks for the right confirmation. */
+    fun signInProvider(): SignInProvider = authRepository.signInProvider()
+
+    /**
+     * Deletes the account after the user confirmed it's them ([reauth] from a sign-in just now).
+     * On success the device is signed out and every local cache is cleared, as on sign-out.
+     */
+    fun deleteAccount(reauth: AuthCredential) {
+        if (_state.value.isDeleting) return
+        viewModelScope.launch {
+            _state.update { it.copy(isDeleting = true, deleteError = null) }
+            authRepository.deleteAccount(reauth).fold(
+                onSuccess = {
+                    Analytics.track("account_deleted", screen = "profile")
+                    documentRepository.clearListeners()
+                    clearAccountCaches()
+                    _state.update { it.copy(isDeleting = false, logoutSuccess = true) }
+                },
+                onFailure = { e -> _state.update { it.copy(isDeleting = false, deleteError = DeleteError.from(e)) } }
+            )
+        }
+    }
+
+    /** The re-sign-in itself failed or was cancelled before anything was sent. */
+    fun onReauthFailed(error: DeleteError?) {
+        _state.update { it.copy(isDeleting = false, deleteError = error) }
+    }
+
+    fun clearDeleteError() = _state.update { it.copy(deleteError = null) }
+
+    private fun clearAccountCaches() {
+        appPreferences.cachedDocuments = null
+        appPreferences.cachedUserStats = null
+        appPreferences.cachedQuota = null
+        appPreferences.cachedProfile = null
+        WorkingText.current = null
     }
 
     fun logout() {
