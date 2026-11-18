@@ -99,6 +99,15 @@ fun HomeScreen(
     val settings by viewModel.overlaySettings.collectAsState()
     val context = LocalContext.current
 
+    // A failed delete used to vanish silently: the document stayed and nothing said why.
+    state.error?.let { message ->
+        val text = stringResource(message)
+        androidx.compose.runtime.LaunchedEffect(message) {
+            android.widget.Toast.makeText(context, text, android.widget.Toast.LENGTH_LONG).show()
+            viewModel.clearError()
+        }
+    }
+
     var accessibilityOn by remember { mutableStateOf(isAccessibilityServiceEnabled(context)) }
     var keyboardOn by remember { mutableStateOf(isYiglyKeyboardEnabled(context)) }
     // Back from the editor (or another app): the drafts, plan and email banner may have changed.

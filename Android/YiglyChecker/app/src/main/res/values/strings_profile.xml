@@ -28,6 +28,7 @@
     <string name="p_badge_starter">STARTER</string>
     <string name="p_badge_premium">PREMIUM</string>
     <string name="p_signed_in_google">Signed in with Google</string>
+    <string name="p_signed_in_email">Signed in with email</string>
     <string name="p_member_since">Member since %1$s</string>
     <string name="p_sign_out">Sign out</string>
     <string name="p_photo">Profile photo</string>

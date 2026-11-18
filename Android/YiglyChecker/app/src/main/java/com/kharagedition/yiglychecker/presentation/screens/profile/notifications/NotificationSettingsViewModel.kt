@@ -12,7 +12,7 @@ import javax.inject.Inject
 
 data class NotificationSettingsState(
     val notificationsEnabled: Boolean = true,
-    val promotionalEnabled: Boolean = true,
+    val promotionalEnabled: Boolean = false,
     val announcementsEnabled: Boolean = true
 )
 

@@ -84,7 +84,8 @@ class AppPreferences(context: Context, private val gson: Gson) {
         set(value) = prefs.edit().putBoolean(KEY_NOTIFICATIONS_ENABLED, value).apply()
 
     var promotionalNotificationsEnabled: Boolean
-        get() = prefs.getBoolean(KEY_PROMOTIONAL_NOTIFICATIONS, true)
+        // Off until the user turns it on (consent for marketing, AND-IOS-26).
+        get() = prefs.getBoolean(KEY_PROMOTIONAL_NOTIFICATIONS, false)
         set(value) = prefs.edit().putBoolean(KEY_PROMOTIONAL_NOTIFICATIONS, value).apply()
 
     var announcementNotificationsEnabled: Boolean

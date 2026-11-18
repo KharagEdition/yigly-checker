@@ -60,6 +60,8 @@ data class ProfileState(
     val userName: String = "",
     val userEmail: String = "",
     val userPhotoUrl: String? = null,
+    /** "Signed in with Google" / "Signed in with email", from Firebase; null when unknown. */
+    @androidx.annotation.StringRes val signInLabel: Int? = null,
     /** ISO time from `/v1/user/me`; null until known. */
     val memberSince: String? = null,
     val quota: UserQuota? = null,
@@ -134,7 +136,8 @@ class ProfileViewModel @Inject constructor(
                 it.copy(
                     userName = user.displayName ?: "",
                     userEmail = user.email ?: "",
-                    userPhotoUrl = user.photoUrl?.toString()
+                    userPhotoUrl = user.photoUrl?.toString(),
+                    signInLabel = signInLabelFor(user.providerData.map { p -> p.providerId })
                 )
             }
         }
@@ -309,7 +312,14 @@ class ProfileViewModel @Inject constructor(
         _state.update { it.copy(error = null) }
     }
 
-    private companion object {
-        const val TEXT_SAVE_DELAY_MS = 800L
+    companion object {
+        private const val TEXT_SAVE_DELAY_MS = 800L
+
+        /** Firebase provider ids (`google.com`, `password`) to the line under the email. */
+        fun signInLabelFor(providerIds: List<String>): Int? = when {
+            "google.com" in providerIds -> com.kharagedition.yiglychecker.R.string.p_signed_in_google
+            "password" in providerIds -> com.kharagedition.yiglychecker.R.string.p_signed_in_email
+            else -> null
+        }
     }
 }
