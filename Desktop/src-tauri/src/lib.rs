@@ -114,7 +114,7 @@ fn set_card_focusable(handle: AppHandle, focusable: bool) {
 async fn accept(app: App<'_>, id: u32) -> Result<(), String> {
     let snapshot = app.session.snapshot();
     let applied = app.session.accept(id).ok_or("This suggestion no longer matches the text.")?;
-    app.write(applied, snapshot).await.map(|_| ())
+    app.write(applied, snapshot).await.map(|_| ()).map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -125,7 +125,8 @@ async fn accept_all(app: App<'_>) -> Result<(), String> {
     if ids.is_empty() {
         return Err("Nothing to change.".into());
     }
-    let depth = app.session.undo_depth();
+    let mark = app.session.undo_mark();
+    let first_before = app.session.state().text;
     let (mut done, mut skipped) = (0usize, 0usize);
     let mut last_error = None;
     for id in ids {
@@ -138,21 +139,29 @@ async fn accept_all(app: App<'_>) -> Result<(), String> {
             Ok(_) => done += 1,
             Err(e) => {
                 skipped += 1;
-                let gone = e == assistant::FIELD_GONE;
+                // Focus left the field, or the field is half-changed: stop here.
+                let stop = matches!(e, assistant::WriteFailure::Gone | assistant::WriteFailure::Partial);
                 last_error = Some(e);
-                // Focus left the field: nothing more can be written.
-                if gone {
+                if stop {
                     break;
                 }
             }
         }
     }
-    if done > 0 {
-        app.session.squash_undo(depth);
+    // One Undo step back to the text from before "Accept all" (a half-written fix included).
+    let partial = last_error == Some(assistant::WriteFailure::Partial);
+    if done > 0 || partial {
+        app.session.squash_undo(mark, &first_before);
     }
+    accept_all_result(done, skipped, last_error)
+}
+
+/// What "Accept all" says after `done` fixes went in and `skipped` did not.
+fn accept_all_result(done: usize, skipped: usize, last_error: Option<assistant::WriteFailure>) -> Result<(), String> {
     match (done, last_error) {
         (_, None) => Ok(()),
-        (0, Some(e)) => Err(e),
+        (_, Some(assistant::WriteFailure::Partial)) => Err(assistant::PARTIAL.into()),
+        (0, Some(e)) => Err(e.to_string()),
         (n, Some(_)) => Err(format!("Fixed {n}. {skipped} couldn't be changed here; they're still in the list.")),
     }
 }
@@ -163,14 +172,25 @@ const MAX_REWRITE_CHARS: usize = 3000;
 /// The field's text for Rewrite / Humanize / Translate, or why there is none.
 fn text_for_rewrite(app: &App<'_>) -> Result<String, String> {
     let text = app.session.state().text;
+    rewrite_ok(&text)?;
+    Ok(text)
+}
+
+/// Whether `text` can go to Rewrite / Humanize / Translate. The limit counts UTF-16 units, as the
+/// backend does (JavaScript string length): an emoji counts 2, a Tibetan stack one per letter.
+fn rewrite_ok(text: &str) -> Result<(), String> {
     if text.trim().is_empty() {
         return Err("Type something first, then pick what to do with it.".into());
     }
-    if text.chars().count() > MAX_REWRITE_CHARS {
-        return Err(format!("This works on up to {MAX_REWRITE_CHARS} characters. Select a shorter part, or split the text."));
+    if text.encode_utf16().count() > MAX_REWRITE_CHARS {
+        // The whole field is sent (a selection is not used): ask for a shorter text.
+        return Err(format!("This works on up to {MAX_REWRITE_CHARS} characters. Shorten the text or split it, then try again."));
     }
-    Ok(text)
+    Ok(())
 }
+
+/// Said when "Use this" is clicked after the text changed since its versions were made.
+const SOURCE_CHANGED: &str = "Your text changed — rewrite again.";
 
 /// Rewrite tab: three versions in `tone` (formal, simple, shorter, longer, academic, funny, standard).
 #[tauri::command]
@@ -199,11 +219,15 @@ async fn translate(app: App<'_>, source: String, target: String) -> Result<api::
     app.api.translate(&text, &source, &target).await.map_err(|e| e.message)
 }
 
-/// "Use this": the chosen version replaces the field's text (one Undo step).
+/// "Use this": the chosen version replaces the field's text (one Undo step). `source` is the text
+/// the version was made from; if the field's text changed since, nothing is replaced.
 #[tauri::command]
-async fn use_version(app: App<'_>, text: String) -> Result<(), String> {
+async fn use_version(app: App<'_>, text: String, source: String) -> Result<(), String> {
     let snapshot = app.session.snapshot();
-    let mut applied = app.session.replace_text(&text).ok_or("The text is already like this.")?;
+    let mut applied = app.session.replace_text(&text, Some(&source)).map_err(|r| match r {
+        session::ReplaceRefused::SourceChanged => SOURCE_CHANGED,
+        session::ReplaceRefused::Unchanged => "The text is already like this.",
+    })?;
     // One edit over the whole text: the field is selected as a whole and the version pasted in.
     applied.edits = vec![session::Edit {
         start: 0,
@@ -211,21 +235,21 @@ async fn use_version(app: App<'_>, text: String) -> Result<(), String> {
         original: applied.before.clone(),
         replacement: applied.after.clone(),
     }];
-    app.write(applied, snapshot).await.map(|_| ())
+    app.write(applied, snapshot).await.map(|_| ()).map_err(|e| e.to_string())
 }
 
 #[tauri::command]
 async fn undo(app: App<'_>) -> Result<(), String> {
     let snapshot = app.session.snapshot();
     let applied = app.session.undo().ok_or("Nothing to undo.")?;
-    app.write(applied, snapshot).await.map(|_| ())
+    app.write(applied, snapshot).await.map(|_| ()).map_err(|e| e.to_string())
 }
 
 #[tauri::command]
 async fn redo(app: App<'_>) -> Result<(), String> {
     let snapshot = app.session.snapshot();
     let applied = app.session.redo().ok_or("Nothing to redo.")?;
-    app.write(applied, snapshot).await.map(|_| ())
+    app.write(applied, snapshot).await.map(|_| ()).map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -561,7 +585,27 @@ pub fn run() {
 
 #[cfg(test)]
 mod tests {
-    use super::{link_url, user_from};
+    use super::{accept_all_result, assistant::WriteFailure, link_url, rewrite_ok, user_from, MAX_REWRITE_CHARS};
+
+    #[test]
+    fn rewrite_limit_counts_utf16_units_like_the_backend() {
+        // DSK-A-16: 1 600 emoji are 1 600 chars but 3 200 UTF-16 units; the backend refuses them.
+        let emoji = "😀".repeat(1_600);
+        assert!(emoji.chars().count() <= MAX_REWRITE_CHARS);
+        let e = rewrite_ok(&emoji).unwrap_err();
+        assert!(!e.contains("Select"), "no selection is used, so don't ask for one: {e}");
+        assert!(rewrite_ok(&"a".repeat(MAX_REWRITE_CHARS)).is_ok());
+        assert!(rewrite_ok("   ").is_err());
+    }
+
+    #[test]
+    fn accept_all_says_undo_when_a_fix_went_in_half_way() {
+        assert_eq!(accept_all_result(2, 0, None), Ok(()));
+        assert!(accept_all_result(1, 1, Some(WriteFailure::Partial)).unwrap_err().contains("Undo"));
+        assert!(accept_all_result(0, 1, Some(WriteFailure::Partial)).unwrap_err().contains("Undo"));
+        assert_eq!(accept_all_result(0, 1, Some(WriteFailure::Other("No.".into()))), Err("No.".into()));
+        assert!(accept_all_result(1, 1, Some(WriteFailure::Gone)).unwrap_err().starts_with("Fixed 1."));
+    }
 
     #[test]
     fn reads_the_user_from_a_me_answer() {

@@ -53,7 +53,7 @@ describe("CardWindow", () => {
 
   it("Rewrite tab: picks a style, shows the versions, uses the chosen one", async () => {
     invoke.mockImplementation((cmd: string) =>
-      cmd === "rewrite" ? Promise.resolve({ versions: ["I have an apple.", "I've got an apple."], requestId: "r" }) : Promise.resolve(),
+      cmd === "rewrite" ? Promise.resolve({ versions: ["I have an apple.", "I've got an apple."], requestId: "r", source: "I has a apple" }) : Promise.resolve(),
     );
     render(<CardWindow view={view()} />);
     fireEvent.click(screen.getByRole("tab", { name: "Rewrite" }));
@@ -64,9 +64,25 @@ describe("CardWindow", () => {
     const versions = screen.getAllByRole("radio");
     expect(versions.map((r) => r.getAttribute("aria-checked"))).toEqual(["false", "true"]);
     fireEvent.click(screen.getByText("Use this"));
-    await waitFor(() => expect(invoke).toHaveBeenCalledWith("use_version", { text: "I've got an apple." }));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("use_version", { text: "I've got an apple.", source: "I has a apple" }));
     fireEvent.click(screen.getByText("3 more"));
     await waitFor(() => expect(invoke).toHaveBeenCalledWith("rewrite", { tone: "formal", fresh: true }));
+  });
+
+  it("Use this says so when the text changed since the versions were made", async () => {
+    invoke.mockImplementation((cmd: string) =>
+      cmd === "humanize"
+        ? Promise.resolve({ versions: ["I have an apple."], requestId: "h", source: "I has a apple" })
+        : cmd === "use_version"
+          ? Promise.reject("Your text changed — rewrite again.")
+          : Promise.resolve(),
+    );
+    render(<CardWindow view={view()} />);
+    fireEvent.click(screen.getByRole("tab", { name: "Humanize" }));
+    fireEvent.click(screen.getByText("Humanize", { selector: "button.btn" }));
+    fireEvent.click(await screen.findByText("Use this"));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("use_version", { text: "I have an apple.", source: "I has a apple" }));
+    expect(await screen.findByText("Your text changed — rewrite again.")).toBeTruthy();
   });
 
   it("Translate tab: English text goes to Tibetan by default", async () => {
