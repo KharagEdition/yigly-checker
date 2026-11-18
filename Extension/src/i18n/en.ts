@@ -26,6 +26,10 @@ export const en = {
   "card.remove": "Remove",
   "card.accept": "Accept",
   "card.dismiss": "Dismiss",
+  // possible issues (web editor.possible, editor.keep)
+  "card.possible": "Possible issue",
+  "card.possibleAria": "Possible issue: pick an option or keep the text",
+  "card.keep": "Keep as is",
   "card.close": "Close",
   "card.acceptAll": "Accept all {n}",
   "card.undo": "Undo",
@@ -34,6 +38,9 @@ export const en = {
   "card.signIn": "Sign in",
   "card.typeMore": "Type a little more, then click the pill to check.",
   "card.noSuggestions": "No suggestions. Keep writing — Yigly checks as you go.",
+  "card.noSuggestionsManual": "No suggestions. Click the pill to check again after you write more.",
+  "card.finishTyping": "Finish typing first, then try again.",
+  "card.reload": "Yigly was updated or turned off. Reload the page to use it here.",
   "card.noLongerMatches": "This suggestion no longer matches the text.",
   // card tabs, Rewrite and Translate (Desktop Tools.tsx)
   "tab.review": "Review",

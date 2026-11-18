@@ -71,12 +71,20 @@ export const contentService = {
         hasTokenTracking: !!tokenTracking,
       });
 
-      const timeout = new Promise<never>((_, reject) =>
-        setTimeout(() => reject(new Error('timed out')), SSE_TIMEOUT_MS),
-      );
+      // On timeout the provider's stream is aborted too, so it stops generating (and billing) (API-4).
+      const abort = new AbortController();
+      let timerId: ReturnType<typeof setTimeout> | undefined;
+      const timeout = new Promise<never>((_, reject) => {
+        timerId = setTimeout(() => {
+          reject(new Error('timed out'));
+          abort.abort();
+        }, SSE_TIMEOUT_MS);
+      });
+      // The race below handles it; this keeps a late rejection from being reported as unhandled.
+      timeout.catch(() => undefined);
 
       async function* streamWithTimeout(): AsyncGenerator<string> {
-        const streamGen = provider.stream(messages);
+        const streamGen = provider.stream(messages, { signal: abort.signal });
 
         while (true) {
           const nextPromise = streamGen[Symbol.asyncIterator]().next();
@@ -90,6 +98,7 @@ export const contentService = {
       try {
         yield* streamWithTimeout();
       } catch (err) {
+        if (err instanceof AppError) throw err; // e.g. AI_BUDGET_EXCEEDED: keep its code
         const parsed = parseAiError(err as Error);
         logger.error('AI provider error in content generation', {
           request_id: 'service',
@@ -97,6 +106,8 @@ export const contentService = {
           error_code: parsed.code,
         });
         throw new AppError(parsed.code, parsed.message, parsed.statusCode);
+      } finally {
+        clearTimeout(timerId);
       }
     } finally {
       aiRequestLimiter.release();

@@ -16,12 +16,19 @@ export interface EditorAdapter {
   /** Viewport rectangles of [start, end), for underlines and card placement. */
   rectsFor(start: number, end: number): Box[];
   /**
+   * Rectangles for many ranges at once, in the same order: the text map or mirror is built once
+   * per frame instead of once per underline (audit EXT-9).
+   */
+  rectsForAll(ranges: { start: number; end: number }[]): Box[][];
+  /**
    * Replaces [start, end) with text. True only if the field still reads as expected after the
    * editor had a frame to react (some editors undo DOM changes they did not make).
    */
   replace(start: number, end: number, text: string): Promise<boolean>;
   /** Field box in viewport coordinates. */
   box(): Box;
+  /** True while an input method is composing in the field (replace() refuses then). */
+  isComposing(): boolean;
   /** Releases anything the adapter created (mirror elements). */
   dispose(): void;
 }

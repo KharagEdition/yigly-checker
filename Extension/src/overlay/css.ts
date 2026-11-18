@@ -67,6 +67,8 @@ button:disabled { opacity: 0.5; cursor: default; }
 .diff del { color: var(--del); text-decoration: line-through; }
 .diff del.bo { text-decoration: none; }
 .diff ins { color: var(--ins); text-decoration: none; font-weight: 600; }
+.diff .flag { text-decoration: underline dotted var(--style); text-underline-offset: 3px; }
+.chip-possible { color: var(--style); }
 .why { margin: 0 0 8px; color: var(--muted); font-size: 12.5px; }
 .why.bo { font-size: 1.1em; }
 .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }

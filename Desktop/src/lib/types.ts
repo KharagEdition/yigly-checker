@@ -62,6 +62,8 @@ export interface View {
 export interface Versions {
   versions: string[];
   requestId: string;
+  /** The text they were made from ("Use this" is refused once the field holds something else). */
+  source: string;
 }
 
 export interface UserInfo {

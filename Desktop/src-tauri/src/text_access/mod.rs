@@ -85,8 +85,21 @@ pub enum WriteError {
     FieldGone,
     /// The text changed since the check: nothing was written.
     TextChanged,
-    /// The app does not let us write; nothing (or not all) was written.
+    /// The app does not let us write; nothing was written.
     Failed(String),
+    /// The write failed after input went into the field, and the field now shows this text: not
+    /// the text from before, not the expected one.
+    Partial(String),
+}
+
+/// The error to report for a write that failed with `err`. When input was `sent` and the field
+/// (read again: `now`) no longer shows `before`, it is [WriteError::Partial], so the caller keeps
+/// a way back to `before` instead of acting as if nothing had changed.
+pub fn after_failure(err: WriteError, sent: bool, before: &str, now: Option<String>) -> WriteError {
+    match now {
+        Some(now) if sent && !matches!(err, WriteError::Partial(_)) && !same_text(&now, before) => WriteError::Partial(now),
+        _ => err,
+    }
 }
 
 /// What the assistant needs from the OS. `focused_field` returns None when no editable text field
@@ -179,6 +192,20 @@ mod tests {
         assert!(same_text("a\r\nb", "a\nb"));
         assert!(same_text("a\rb\r", "a\nb"));
         assert!(!same_text("a b", "a\nb"));
+    }
+
+    #[test]
+    fn a_failed_write_that_changed_the_field_is_partial() {
+        let failed = || WriteError::Failed("The app changed the text differently than expected.".into());
+        // Input went in and the field changed: the caller must keep a way back.
+        assert_eq!(after_failure(failed(), true, "I has a apple", Some("I has an apple".into())), WriteError::Partial("I has an apple".into()));
+        assert_eq!(after_failure(WriteError::FieldGone, true, "I has a apple", Some("I hhas a apple".into())), WriteError::Partial("I hhas a apple".into()));
+        // The field still shows the text from before: nothing to undo.
+        assert_eq!(after_failure(failed(), true, "I has a apple", Some("I has a apple\r\n".into())), failed());
+        // Nothing was sent: whatever changed, the user did it.
+        assert_eq!(after_failure(WriteError::TextChanged, false, "I has a apple", Some("I has a apple!".into())), WriteError::TextChanged);
+        // The field can't be read again: as before.
+        assert_eq!(after_failure(failed(), true, "I has a apple", None), failed());
     }
 
     #[test]

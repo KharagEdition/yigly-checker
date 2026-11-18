@@ -13,6 +13,9 @@ const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", "
 
 let log = [];
 let scenario = {};
+// Checks being answered right now, and the most at once since the last reset (EXT-16).
+let inflight = 0;
+let maxInflight = 0;
 
 // Mock grammar rules: each pair is a wrong word and its fix; offsets are UTF-16 units into the
 // trimmed, NFC-normalised text, as the real server returns them.
@@ -24,6 +27,9 @@ const FIXES = [
   ["བཀྲ་ཤིས་བདེ་ལེགས་", "བཀྲ་ཤིས་བདེ་ལེགས།", "punctuation"],
   ["ཡིག་གེ", "ཡི་གེ", "spelling"],
 ];
+
+// Mock Tibetan rule flags (possibleIssues): the rule is unsure, so it offers options.
+const POSSIBLE = [["ཡིན་པས", ["ཡིན་པའི", "ཡིན་ནས"], "Check the case ending here."]];
 
 function check(text) {
   const original = text.trim().normalize("NFC");
@@ -38,7 +44,12 @@ function check(text) {
     }
   }
   corrections.sort((a, b) => a.start_index - b.start_index);
-  return { original, language: /[ༀ-࿿]/.test(original) ? "bo" : "en", corrections, possibleIssues: [], meta: {} };
+  const possibleIssues = [];
+  for (const [flagged, options, explanation] of POSSIBLE) {
+    const i = original.indexOf(flagged);
+    if (i >= 0) possibleIssues.push({ rule_id: "mock-case", error_type: "grammar", original: flagged, options, start_index: i, end_index: i + flagged.length, explanation });
+  }
+  return { original, language: /[ༀ-࿿]/.test(original) ? "bo" : "en", corrections, possibleIssues, meta: {} };
 }
 
 function sendJson(res, status, body) {
@@ -94,7 +105,13 @@ async function api(req, res, path) {
       if (scenario.planLimit) {
         return sendJson(res, 429, { success: false, error: { code: "WORD_LIMIT_REACHED", message: "You have used today's 5,000 words." } });
       }
-      if (scenario.delayMs) await new Promise((r) => setTimeout(r, scenario.delayMs));
+      inflight++;
+      maxInflight = Math.max(maxInflight, inflight);
+      try {
+        if (scenario.delayMs) await new Promise((r) => setTimeout(r, Number(scenario.delayMs)));
+      } finally {
+        inflight--;
+      }
       return sendJson(res, 200, { success: true, data: check(String(body?.text ?? "")) });
     }
     default:
@@ -107,8 +124,10 @@ createServer(async (req, res) => {
   const path = url.pathname;
   if (path.startsWith("/v1/")) return api(req, res, path);
   if (path === "/__log") return sendJson(res, 200, log);
+  if (path === "/__stats") return sendJson(res, 200, { maxInflight });
   if (path === "/__reset") {
     log = [];
+    maxInflight = 0;
     scenario = Object.fromEntries(url.searchParams.entries());
     return sendJson(res, 200, { ok: true });
   }
