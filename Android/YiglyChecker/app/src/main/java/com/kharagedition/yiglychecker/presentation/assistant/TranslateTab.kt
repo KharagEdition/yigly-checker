@@ -48,6 +48,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kharagedition.yiglychecker.R
+import com.kharagedition.yiglychecker.assistant.TextEdit
 import com.kharagedition.yiglychecker.assistant.AssistantController
 import com.kharagedition.yiglychecker.assistant.TranslateState
 import com.kharagedition.yiglychecker.presentation.feedback.FeedbackThumbs
@@ -62,7 +63,7 @@ import kotlinx.coroutines.delay
 @Composable
 fun TranslateTab(
     controller: AssistantController,
-    onWriteText: (String) -> Unit,
+    onWriteText: (TextEdit) -> Boolean,
     onUpgrade: () -> Unit,
     onDone: () -> Unit
 ) {
@@ -121,6 +122,7 @@ fun TranslateTab(
             }
         }
 
+        WriteFailedNote(session)
         Spacer(Modifier.height(10.dp))
         Row(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -142,7 +144,7 @@ fun TranslateTab(
             Spacer(Modifier.weight(1f))
             PrimaryButton(
                 text = stringResource(R.string.a_use),
-                onClick = { controller.useTranslation()?.let(onWriteText); onDone() },
+                onClick = { if (controller.useTranslation(onWriteText) != null) onDone() },
                 enabled = translate.result != null && !translate.loading
             )
         }

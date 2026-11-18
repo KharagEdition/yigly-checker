@@ -276,3 +276,18 @@ fun SheetHint(text: String, modifier: Modifier = Modifier) {
             .padding(vertical = 18.dp, horizontal = 4.dp)
     )
 }
+
+/**
+ * Shown when the last fix, Accept all or Use could not be written into the field (the app refused
+ * the change, or its text changed meanwhile). Nothing was marked done.
+ */
+@Composable
+fun WriteFailedNote(state: com.kharagedition.yiglychecker.assistant.SessionState, modifier: Modifier = Modifier) {
+    if (!state.writeFailed) return
+    Text(
+        text = androidx.compose.ui.res.stringResource(com.kharagedition.yiglychecker.R.string.a_write_failed),
+        style = SheetSmallStyle,
+        color = com.kharagedition.yiglychecker.ui.theme.bw.ink,
+        modifier = modifier.padding(top = 8.dp)
+    )
+}

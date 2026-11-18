@@ -48,6 +48,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kharagedition.yiglychecker.R
+import com.kharagedition.yiglychecker.assistant.TextEdit
 import com.kharagedition.yiglychecker.assistant.AssistantController
 import com.kharagedition.yiglychecker.assistant.RewriteMode
 import com.kharagedition.yiglychecker.assistant.RewriteState
@@ -88,7 +89,7 @@ private fun RewriteMode.icon(): ImageVector = when (this) {
 @Composable
 fun RewriteTab(
     controller: AssistantController,
-    onWriteText: (String) -> Unit,
+    onWriteText: (TextEdit) -> Boolean,
     onUpgrade: () -> Unit,
     onDone: () -> Unit
 ) {
@@ -124,6 +125,7 @@ fun RewriteTab(
         }
 
         val hasResult = rewrite.current != null && !rewrite.loading
+        WriteFailedNote(session)
         Spacer(Modifier.height(10.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -140,7 +142,7 @@ fun RewriteTab(
             Spacer(Modifier.weight(1f))
             PrimaryButton(
                 text = stringResource(R.string.a_use),
-                onClick = { controller.useRewrite()?.let(onWriteText); onDone() },
+                onClick = { if (controller.useRewrite(onWriteText) != null) onDone() },
                 enabled = hasResult,
                 modifier = Modifier.testTag("rewrite_use")
             )

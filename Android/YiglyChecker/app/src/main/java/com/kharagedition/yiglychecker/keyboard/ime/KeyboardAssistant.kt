@@ -20,6 +20,7 @@ import com.kharagedition.yiglychecker.assistant.AssistantController
 import com.kharagedition.yiglychecker.assistant.AssistantTab
 import com.kharagedition.yiglychecker.assistant.CheckSession
 import com.kharagedition.yiglychecker.assistant.RewriteMode
+import com.kharagedition.yiglychecker.assistant.TextEdit
 import com.kharagedition.yiglychecker.data.analytics.Analytics
 import com.kharagedition.yiglychecker.data.local.AppPreferences
 import com.kharagedition.yiglychecker.data.local.OverlayPreferences
@@ -147,11 +148,19 @@ class KeyboardAssistant(
         return if (text.isBlank()) null else Source(text, isSelection = false)
     }
 
-    /** Puts [newText] (the whole new text of what was checked) into the field: over the selection, or the whole field. */
-    fun writeText(newText: String): Boolean {
+    /** The text being worked on is a selection: only Accept all is offered (as on iOS). */
+    val isSelection: Boolean get() = source?.isSelection == true
+
+    /**
+     * Writes [edit] into the field: over the selection when the text was a selection, otherwise
+     * only the changed span. Returns false, changing nothing, when the field no longer holds the
+     * text the edit was made on; the panel then keeps the fix and says it could not be written.
+     */
+    fun applyEdit(edit: TextEdit): Boolean {
         val src = source ?: return false
-        val ok = if (src.isSelection) document.replaceSelection(src.text, newText) else document.replaceWhole(src.text, newText)
-        if (ok) source = Source(newText, src.isSelection)
+        if (src.text != edit.before) return false
+        val ok = if (src.isSelection) document.replaceSelection(src.text, edit.after) else document.replaceSpan(edit)
+        if (ok) source = Source(edit.after, src.isSelection)
         return ok
     }
 
@@ -171,7 +180,7 @@ fun KeyboardAssistantPanel(assistant: KeyboardAssistant, onUpgrade: () -> Unit, 
                 Text(blocker, fontSize = 13.sp, color = bw.ink2)
                 return@Box
             }
-            KeyboardAssistantTabs(assistant.controller, { assistant.writeText(it) }, onUpgrade, onClose)
+            KeyboardAssistantTabs(assistant.controller, assistant::applyEdit, onUpgrade, onClose, acceptAllOnly = assistant.isSelection)
         }
     }
 }
@@ -185,15 +194,16 @@ fun KeyboardAssistantPanel(assistant: KeyboardAssistant, onUpgrade: () -> Unit, 
 @Composable
 fun KeyboardAssistantTabs(
     controller: AssistantController,
-    onWriteText: (String) -> Unit,
+    onWriteText: (TextEdit) -> Boolean,
     onUpgrade: () -> Unit,
     onClose: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    acceptAllOnly: Boolean = false
 ) {
     val tab by controller.tab.collectAsState()
     Column(modifier.fillMaxSize()) {
         when (tab) {
-            AssistantTab.REVIEW -> ReviewTab(controller, onWriteText, onUpgrade, onDone = onClose)
+            AssistantTab.REVIEW -> ReviewTab(controller, onWriteText, onUpgrade, onDone = onClose, acceptAllOnly = acceptAllOnly)
             AssistantTab.REWRITE -> RewriteTab(controller, onWriteText, onUpgrade, onDone = onClose)
             AssistantTab.HUMANIZE -> HumanizeTab(controller, onWriteText, onUpgrade, onOpenProfile = onUpgrade, onDone = onClose)
             AssistantTab.TRANSLATE -> TranslateTab(controller, onWriteText, onUpgrade, onDone = onClose)

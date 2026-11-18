@@ -346,7 +346,7 @@ class GrammarAccessibilityService : AccessibilityService(),
         floatingButtonManager.hide()
         controller.onSheetOpened(AssistantTab.REVIEW)
         bottomSheetManager.show(
-            onWriteText = ::writeToField,
+            onWriteText = ::applyEditToField,
             onUpgrade = ::openPlans,
             onClosed = ::refreshPill
         )
@@ -355,6 +355,14 @@ class GrammarAccessibilityService : AccessibilityService(),
     private fun writeToField(text: String) {
         nodeTextHandler.replaceText(text, rootInActiveWindow)
     }
+
+    /**
+     * A fix, Accept all or Use from the sheet: written only if the field still holds the text it was
+     * made on, and the session marks it done only when the field took it. Accessibility can only set
+     * a field's whole text, so the cursor is put back after the changed span.
+     */
+    private fun applyEditToField(edit: com.kharagedition.yiglychecker.assistant.TextEdit): Boolean =
+        nodeTextHandler.replaceText(edit.after, rootInActiveWindow, expected = edit.before, cursor = edit.start + edit.replacement.length)
 
     private fun handleDroppedOnX() {
         val pkg = currentPackage

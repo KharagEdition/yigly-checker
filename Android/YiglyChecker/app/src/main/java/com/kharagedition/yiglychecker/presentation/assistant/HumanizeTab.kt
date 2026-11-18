@@ -36,6 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.kharagedition.yiglychecker.R
+import com.kharagedition.yiglychecker.assistant.TextEdit
 import com.kharagedition.yiglychecker.assistant.AssistantController
 import com.kharagedition.yiglychecker.presentation.feedback.FeedbackThumbs
 import com.kharagedition.yiglychecker.assistant.HumanizeVoice
@@ -61,7 +62,7 @@ private fun HumanizeVoice.labelRes(): Int = when (this) {
 @Composable
 fun HumanizeTab(
     controller: AssistantController,
-    onWriteText: (String) -> Unit,
+    onWriteText: (TextEdit) -> Boolean,
     onUpgrade: () -> Unit,
     onOpenProfile: (() -> Unit)?,
     onDone: () -> Unit
@@ -147,6 +148,7 @@ fun HumanizeTab(
         }
 
         if (premium) {
+            WriteFailedNote(session)
             Spacer(Modifier.height(10.dp))
             if (state.result == null || state.loading) {
                 PrimaryButton(
@@ -164,7 +166,7 @@ fun HumanizeTab(
                     SecondaryButton(stringResource(R.string.a_retry), onClick = controller::runHumanize)
                     PrimaryButton(
                         text = stringResource(R.string.a_use),
-                        onClick = { controller.useHumanized()?.let(onWriteText); onDone() }
+                        onClick = { if (controller.useHumanized(onWriteText) != null) onDone() }
                     )
                 }
             }
