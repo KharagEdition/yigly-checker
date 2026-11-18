@@ -5,6 +5,7 @@ import com.google.firebase.FirebaseNetworkException
 import com.google.firebase.FirebaseTooManyRequestsException
 import com.google.firebase.auth.FirebaseAuthException
 import com.kharagedition.yiglychecker.R
+import com.kharagedition.yiglychecker.data.repository.BackendAuthException
 import java.io.IOException
 
 /**
@@ -48,6 +49,7 @@ enum class AuthError(@StringRes val messageRes: Int) {
             is FirebaseNetworkException, is IOException -> NETWORK
             is FirebaseTooManyRequestsException -> TOO_MANY_REQUESTS
             is FirebaseAuthException -> fromCode(t.errorCode)
+            is BackendAuthException -> if (t.code == "ACCOUNT_SUSPENDED") USER_DISABLED else UNKNOWN
             else -> UNKNOWN
         }
     }
