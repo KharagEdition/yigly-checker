@@ -26,8 +26,8 @@ function view(overrides: Partial<View> = {}): View {
       provider: null,
     },
     cards: [
-      { id: 0, type: "grammar", original: "has", replacement: "have", explanation: "Agreement", word: { before: "has", after: "have", start: 2, end: 5 } },
-      { id: 1, type: "grammar", original: "a apple", replacement: "an apple", explanation: "Article", word: { before: "a", after: "an", start: 6, end: 7 } },
+      { id: 0, type: "grammar", original: "has", replacement: "have", explanation: "Agreement", word: { before: "has", after: "have", start: 2, end: 5 }, options: null },
+      { id: 1, type: "grammar", original: "a apple", replacement: "an apple", explanation: "Article", word: { before: "a", after: "an", start: 6, end: 7 }, options: null },
     ],
     pill: "found",
     count: 2,
@@ -49,7 +49,7 @@ describe("CardWindow", () => {
     expect(screen.getByText("2 suggestions")).toBeTruthy();
     expect(screen.getByText("have")).toBeTruthy();
     fireEvent.click(screen.getAllByText("Accept")[0]);
-    await waitFor(() => expect(invoke).toHaveBeenCalledWith("accept", { id: 0 }));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("accept", { id: 0, choice: null }));
   });
 
   it("Rewrite tab: picks a style, shows the versions, uses the chosen one", async () => {
@@ -111,7 +111,7 @@ describe("CardWindow", () => {
     expect(screen.queryByText("have")).toBeNull();
     expect(screen.queryByRole("tab")).toBeNull();
     fireEvent.click(screen.getByText("Accept"));
-    await waitFor(() => expect(invoke).toHaveBeenCalledWith("accept", { id: 1 }));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("accept", { id: 1, choice: null }));
     fireEvent.click(screen.getByText("See all 2 suggestions"));
     await waitFor(() => expect(invoke).toHaveBeenCalledWith("show_all_suggestions"));
   });
@@ -119,6 +119,26 @@ describe("CardWindow", () => {
   it("a hovered word's card closes when its fix is gone", async () => {
     render(<CardWindow view={view({ focusIssue: 7 })} />);
     await waitFor(() => expect(invoke).toHaveBeenCalledWith("close_card"));
+  });
+
+  it("a possible issue offers its options and Keep, and is left out of Accept all", async () => {
+    // DSK-A-17: possible issues were dropped; now shown like on the website.
+    const possible = {
+      id: 2,
+      type: "grammar" as const,
+      original: "ཁོ་ཚོས",
+      replacement: "ཁོ་ཚོ",
+      explanation: "Maybe no agentive here.",
+      word: { before: "ཁོ་ཚོས", after: "ཁོ་ཚོ", start: 14, end: 20 },
+      options: ["ཁོ་ཚོ", "ཁོང་ཚོས"],
+    };
+    render(<CardWindow view={view({ cards: [...view().cards, possible] })} />);
+    expect(screen.getByText("Possible issue")).toBeTruthy();
+    expect(screen.getByText("Accept all 2")).toBeTruthy();
+    fireEvent.click(screen.getByText("ཁོང་ཚོས"));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("accept", { id: 2, choice: "ཁོང་ཚོས" }));
+    fireEvent.click(screen.getByText("Keep as is"));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("dismiss", { id: 2 }));
   });
 
   it("accepts all", async () => {

@@ -33,6 +33,24 @@ pub struct AiMeta {
     pub provider: Option<String>,
 }
 
+/// A place a Tibetan rule is unsure about (`possibleIssues`): nothing is changed unless the user
+/// picks one of `options` (best first; empty = advice only) or keeps the text.
+#[derive(Debug, Clone, Deserialize, PartialEq)]
+pub struct PossibleIssue {
+    #[serde(default)]
+    pub error_type: String,
+    #[serde(default)]
+    pub original: String,
+    #[serde(default)]
+    pub options: Vec<String>,
+    #[serde(default)]
+    pub start_index: usize,
+    #[serde(default)]
+    pub end_index: usize,
+    #[serde(default)]
+    pub explanation: String,
+}
+
 #[derive(Debug, Clone, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct CheckResponse {
@@ -40,6 +58,8 @@ pub struct CheckResponse {
     pub original: String,
     #[serde(default)]
     pub corrections: Vec<Correction>,
+    #[serde(default)]
+    pub possible_issues: Vec<PossibleIssue>,
     pub honorific_register: Option<String>,
     pub meta: Option<AiMeta>,
 }
@@ -321,6 +341,17 @@ mod tests {
         assert_eq!(r.corrections.len(), 1);
         assert_eq!(r.corrections[0].start_index, 2);
         assert_eq!(r.meta.unwrap().model.as_deref(), Some("m"));
+        assert!(r.possible_issues.is_empty(), "absent: none");
+    }
+
+    #[test]
+    fn parses_possible_issues() {
+        let body = r#"{"original":"ཁོ་ཚོས","corrections":[],"possibleIssues":[{"rule_id":"CASE-15","error_type":"grammar",
+          "original":"ཁོ་ཚོས","options":["ཁོ་ཚོ"],"start_index":0,"end_index":6,"explanation":"e"}]}"#;
+        let r: CheckResponse = serde_json::from_str(body).unwrap();
+        assert_eq!(r.possible_issues.len(), 1);
+        assert_eq!(r.possible_issues[0].options, vec!["ཁོ་ཚོ".to_string()]);
+        assert_eq!(r.possible_issues[0].end_index, 6);
     }
 
     #[test]

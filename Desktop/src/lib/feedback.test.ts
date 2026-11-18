@@ -26,6 +26,7 @@ const card: Card = {
   replacement: "have",
   explanation: "Agreement",
   word: { before: "has", after: "have", start: 2, end: 5 },
+  options: null,
 };
 
 describe("feedback", () => {

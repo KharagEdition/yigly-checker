@@ -16,6 +16,8 @@ export interface Card {
   replacement: string;
   explanation: string;
   word: WordChange;
+  /** A possible issue (a Tibetan rule is unsure): the replacements to pick from; [] = advice only. null: a fix. */
+  options: string[] | null;
 }
 
 export type CheckStatus = "idle" | "checking" | "ready" | "error";

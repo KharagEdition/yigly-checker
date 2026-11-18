@@ -806,7 +806,7 @@ mod tests {
                 .map(|s| Correction { error_type: "grammar".into(), original: "has".into(), replacement: "have".into(), start_index: s, end_index: s + 3, explanation: String::new(), confidence: 0.9 })
                 .into_iter()
                 .collect();
-            Ok(CheckResult { response: CheckResponse { original: text.into(), corrections, honorific_register: None, meta: None }, request_id: "r".into() })
+            Ok(CheckResult { response: CheckResponse { original: text.into(), corrections, possible_issues: vec![], honorific_register: None, meta: None }, request_id: "r".into() })
         }
     }
 

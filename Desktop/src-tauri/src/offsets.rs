@@ -77,14 +77,20 @@ impl ClusterMap {
         let nfc_end = if e == s && e == nfc_start { nfc_start } else { self.nfc_starts[last + 1] };
         let start = self.client_starts[first];
         let end = if nfc_end == nfc_start { start } else { self.client_starts[last + 1] };
-        let mut replacement = self.nfc[nfc_start..s].to_vec();
-        replacement.extend(utf16(&issue.replacement));
-        replacement.extend_from_slice(&self.nfc[e..nfc_end]);
+        // Every replacement (a possible issue's options too) takes the rest of the widened clusters.
+        let wrap = |r: &str| {
+            let mut out = self.nfc[nfc_start..s].to_vec();
+            out.extend(utf16(r));
+            out.extend_from_slice(&self.nfc[e..nfc_end]);
+            from_utf16(&out)
+        };
+        let options = issue.options.as_ref().map(|o| o.iter().map(|r| wrap(r)).collect());
         ReviewIssue {
             start,
             end,
             original: from_utf16(&client[start..end]),
-            replacement: from_utf16(&replacement),
+            replacement: wrap(&issue.replacement),
+            options,
             ..issue
         }
     }
