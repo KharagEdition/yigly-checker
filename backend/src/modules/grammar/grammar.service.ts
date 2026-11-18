@@ -126,6 +126,8 @@ export const grammarService = {
     dto: GrammarCheckDto,
     requestId = 'unknown',
     tokenTracking?: { uid: string; reservationId: string; dateKey: string; estimatedTokens: number },
+    /** The signed-in user's uid: counts once towards confirming a cached answer (API-7). */
+    voter?: string,
   ): Promise<GrammarCheckResult> {
     // The model gets a cleaned copy (trimmed, control characters removed, NFC). The response is given
     // back in the text the client sent: see toSentText above (audit API-1).
@@ -180,12 +182,15 @@ export const grammarService = {
 
     // Build cache key params. The prompt and the model are part of the key, so a changed prompt or a new
     // model never reuses an answer given under the old one.
+    // The key holds the language the model is CHOSEN by (Tibetan script labelled "en" goes to the
+    // Tibetan models), so answers from different models never share an entry (audit API-7).
+    const routingLang = languageForRouting(sanitizedText, detectedLang);
     const tibetanPrompt = detectedLang === 'bo' && env.TIBETAN_PROMPT_HINTS_ENABLED;
-    const routedModel = getAiModelInfo('grammar', detectedLang).model;
+    const routedModel = getAiModelInfo('grammar', routingLang).model;
     const promptVersion = cacheVersion(GRAMMAR_SYSTEM_PROMPT, tibetanPrompt ? GRAMMAR_TIBETAN_ADDENDUM : '', GRAMMAR_HUMAN_TEMPLATE, routedModel);
     const cacheParams = {
       text: sanitizedText,
-      language: detectedLang,
+      language: routingLang,
       prompt: promptVersion,
     };
     // What the client may key its own copy by: the prompt, the model and (Tibetan) the rules applied after it.
@@ -211,7 +216,7 @@ export const grammarService = {
           textLength: sanitizedText.length,
           task: 'grammar',
           requestId,
-          language: languageForRouting(sanitizedText, detectedLang),
+          language: routingLang,
           // A reply that is not valid grammar JSON counts as a failed attempt, so the next model gets a turn.
           validate: async (raw) => {
             await parseAiJson(parser, cleanAiJsonResponse(raw), 'grammar', requestId, outputSchema);
@@ -254,6 +259,7 @@ export const grammarService = {
       // Two answers are the same when the model's text and register are; timings and model are not compared.
       answerOf: (r) => r.parsed,
       onHit: () => { fromCache = true; },
+      voter,
     });
 
     const modelText = result.parsed.fixed_text;
@@ -294,7 +300,7 @@ export const grammarService = {
     });
 
     // The model that actually answered; the routed model when a cached result has none.
-    const routed = getAiModelInfo('grammar', detectedLang);
+    const routed = getAiModelInfo('grammar', routingLang);
     const model = result.model ?? routed.model;
     const provider = result.provider ?? routed.provider;
 

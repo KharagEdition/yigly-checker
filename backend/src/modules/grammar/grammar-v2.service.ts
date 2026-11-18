@@ -43,8 +43,9 @@ export const grammarV2Service = {
     dto: GrammarCheckDto,
     requestId = 'unknown',
     tokenTracking?: { uid: string; reservationId: string; dateKey: string; estimatedTokens: number },
+    voter?: string,
   ): Promise<GrammarV2Result> {
-    const base = await grammarService.check(dto, requestId, tokenTracking);
+    const base = await grammarService.check(dto, requestId, tokenTracking, voter);
     return {
       ...base,
       engine: base.meta.provider === 'languagetool' ? 'languagetool' : 'llm+diff',
