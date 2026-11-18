@@ -2,7 +2,7 @@ import { ChatPromptTemplate } from '@langchain/core/prompts';
 import { JsonOutputParser } from '@langchain/core/output_parsers';
 import { executeAiCall, cleanAiJsonResponse, parseAiJson, getAiModelInfo, type AiCallResult } from '../../utils/ai-executor';
 import { withCache, cacheVersion } from '../../utils/cache';
-import { sanitizeForAi } from '../../utils/text-sanitizer';
+import { cleanSentText, type SentText } from '../../utils/sent-text';
 import { aiRequestLimiter } from '../../utils/concurrency';
 import { detectLanguage, languageForRouting } from '../../utils/language.detector';
 import { detectGibberish } from '../../utils/gibberish-detector';
@@ -80,14 +80,57 @@ function createCorrectionGroups(corrections: GrammarCorrection[]): CorrectionGro
   }));
 }
 
+/**
+ * Give a result computed on the cleaned text in the text the client sent (audit API-1): `original`
+ * is the sent text, `corrected` keeps its leading and trailing whitespace, and every span is a
+ * UTF-16 offset into the sent text, with `original` = sent.slice(start, end). A span that started
+ * or ended inside a character NFC changed widens to the whole character; its replacement (and each
+ * option) widens with the same cleaned characters, so applying it gives the same text.
+ */
+function toSentText(
+  sent: SentText,
+  r: Omit<GrammarCheckResult, 'original' | 'correctionGroups'> & { possibleIssues: PossibleIssue[] },
+): GrammarCheckResult {
+  const corrections = r.corrections.map((c) => {
+    const span = sent.toRaw(c.start_index, c.end_index);
+    return {
+      ...c,
+      original: sent.raw.slice(span.start, span.end),
+      replacement: span.prefix + c.replacement + span.suffix,
+      start_index: span.start,
+      end_index: span.end,
+    };
+  });
+  const possibleIssues = r.possibleIssues.map((p) => {
+    const span = sent.toRaw(p.start_index, p.end_index);
+    return {
+      ...p,
+      original: sent.raw.slice(span.start, span.end),
+      options: p.options.map((o) => span.prefix + o + span.suffix),
+      start_index: span.start,
+      end_index: span.end,
+    };
+  });
+  return {
+    ...r,
+    original: sent.raw,
+    corrected: sent.withEdges(r.corrected),
+    corrections,
+    correctionGroups: createCorrectionGroups(corrections),
+    possibleIssues,
+  };
+}
+
 export const grammarService = {
   async check(
     dto: GrammarCheckDto,
     requestId = 'unknown',
     tokenTracking?: { uid: string; reservationId: string; dateKey: string; estimatedTokens: number },
   ): Promise<GrammarCheckResult> {
-    // Sanitize input
-    const sanitizedText = sanitizeForAi(dto.text, 5000);
+    // The model gets a cleaned copy (trimmed, control characters removed, NFC). The response is given
+    // back in the text the client sent: see toSentText above (audit API-1).
+    const sent = cleanSentText(dto.text, 5000);
+    const sanitizedText = sent.cleaned;
 
     // Reject gibberish / unintelligible input up-front — saves the AI call.
     // (Previously this relied on per-correction confidence from the model;
@@ -122,17 +165,16 @@ export const grammarService = {
           request_id: requestId,
           correction_count: lt.corrections.length,
         });
-        return {
-          original: sanitizedText,
+        return toSentText(sent, {
           corrected: lt.fixedText,
           isCorrect: false,
           language: detectedLang,
           honorificRegister: 'unknown',
           corrections: lt.corrections,
-          correctionGroups: createCorrectionGroups(lt.corrections),
+          possibleIssues: [],
           suggestions: [],
           meta: { model: 'languagetool', provider: 'languagetool', processingTimeMs: Date.now() - ltStart },
-        };
+        });
       }
     }
 
@@ -224,13 +266,12 @@ export const grammarService = {
 
     // Reconstruct corrections by diffing original against the model's output.
     // This replaces the verbose per-error array the model used to emit, which
-    // was the dominant output-token cost. Offsets index into sanitizedText.
+    // was the dominant output-token cost. Offsets index into sanitizedText here; toSentText maps
+    // them to the sent text.
     const corrections = computeCorrections(sanitizedText, fixedText, detectedLang);
 
     // isCorrect is derived: no diff means the text was already correct.
     const isCorrect = corrections.length === 0;
-
-    const correctionGroups = createCorrectionGroups(corrections);
 
     // Possible issues: found by rules in the corrected text, reported on the original text. Only where the
     // text is the same in both (a flag that touches a correction waits for the next check).
@@ -257,14 +298,12 @@ export const grammarService = {
     const model = result.model ?? routed.model;
     const provider = result.provider ?? routed.provider;
 
-    return {
-      original: sanitizedText,
+    return toSentText(sent, {
       corrected: fixedText,
       isCorrect,
       language: detectedLang,
       honorificRegister: result.parsed.honorific_register,
       corrections,
-      correctionGroups,
       possibleIssues,
       suggestions: [],
       meta: {
@@ -274,6 +313,6 @@ export const grammarService = {
         cached: fromCache,
         cacheVersion: resultVersion,
       },
-    };
+    });
   },
 };
