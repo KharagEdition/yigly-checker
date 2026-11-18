@@ -30,20 +30,27 @@ interface LocalDraft {
   doc: JSONContent;
 }
 
-function readLocal(): LocalDraft | null {
+/**
+ * The draft kept on this device, only if it belongs to `uid`. A draft of another account, or one
+ * saved before drafts recorded their owner, is never opened or saved into this account.
+ */
+export function readLocal(uid: string | null): LocalDraft | null {
+  if (!uid) return null;
   try {
     const raw = localStorage.getItem(LOCAL_KEY);
     if (!raw) return null;
     const d = JSON.parse(raw);
+    if (d.uid !== uid) return null;
     return { id: d.id ?? null, title: d.title ?? "", doc: d.doc };
   } catch {
     return null;
   }
 }
 
-function writeLocal(d: LocalDraft) {
+function writeLocal(uid: string | null, d: LocalDraft) {
+  if (!uid) return;
   try {
-    localStorage.setItem(LOCAL_KEY, JSON.stringify(d));
+    localStorage.setItem(LOCAL_KEY, JSON.stringify({ uid, ...d }));
     if (d.id) localStorage.setItem(CURRENT_KEY, d.id);
     else localStorage.removeItem(CURRENT_KEY);
   } catch {
@@ -69,7 +76,16 @@ function contentFor(doc: SavedDocument, editor: Editor): JSONContent | null {
   return null;
 }
 
-export function useDocuments(editor: Editor | null, defaultTitle: string, onOpened: () => void) {
+/** `uid`: the signed-in user; the draft on this device is tagged with it and read back only for them. */
+export function useDocuments(editor: Editor | null, defaultTitle: string, onOpened: () => void, uid: string | null) {
+  const uidRef = useRef(uid);
+  useEffect(() => {
+    uidRef.current = uid;
+    // After the editor closes (e.g. sign-out), a late save must not write a local copy again.
+    return () => {
+      uidRef.current = null;
+    };
+  }, [uid]);
   const [docs, setDocs] = useState<DocumentSummary[]>([]);
   const [currentId, setCurrentId] = useState<string | null>(null);
   const [title, setTitleState] = useState(defaultTitle);
@@ -120,7 +136,7 @@ export function useDocuments(editor: Editor | null, defaultTitle: string, onOpen
     const json = editor.getJSON();
     const rich = JSON.stringify(json);
     const docTitle = titleRef.current.trim() || defaultTitle;
-    writeLocal({ id: idRef.current, title: docTitle, doc: json });
+    writeLocal(uidRef.current, { id: idRef.current, title: docTitle, doc: json });
 
     if (!idRef.current && !content) {
       setSaveState("idle");
@@ -144,7 +160,7 @@ export function useDocuments(editor: Editor | null, defaultTitle: string, onOpen
         } else {
           const created = await apiClient.createDocument(body);
           setCurrent(created.id);
-          writeLocal({ id: created.id, title: docTitle, doc: json });
+          writeLocal(uidRef.current, { id: created.id, title: docTitle, doc: json });
           setDocs((prev) => [{ ...created, lastEdited: created.lastEdited ?? Date.now() }, ...prev]);
         }
         setSaveState("saved");
@@ -173,11 +189,13 @@ export function useDocuments(editor: Editor | null, defaultTitle: string, onOpen
     if (!editor) return;
     let cancelled = false;
     (async () => {
-      const local = readLocal();
+      const local = readLocal(uidRef.current);
       let list: DocumentSummary[] = [];
+      let listed = false;
       try {
         list = await apiClient.listDocuments();
         list = [...list].sort((a, b) => (b.lastEdited ?? 0) - (a.lastEdited ?? 0));
+        listed = true;
       } catch {
         setListError(true);
       }
@@ -192,7 +210,15 @@ export function useDocuments(editor: Editor | null, defaultTitle: string, onOpen
       }
 
       const localHasText = !!local?.doc && JSON.stringify(local.doc).includes('"text"');
-      if (local && localHasText && (!local.id || !list.some((d) => d.id === local.id))) {
+      if (!listed) {
+        // The list did not load, so we cannot tell whether the draft is already in the account.
+        // Show it under its own id (edits update that document) and never create a copy now.
+        if (local?.doc) {
+          setCurrent(local.id);
+          load(local.doc, "", local.title || defaultTitle);
+        }
+        setSaveState("local");
+      } else if (local && localHasText && (!local.id || !list.some((d) => d.id === local.id))) {
         // A draft written before accounts (or offline): open it and save it to the account.
         setCurrent(null);
         load(local.doc, "", local.title || defaultTitle);
@@ -259,7 +285,7 @@ export function useDocuments(editor: Editor | null, defaultTitle: string, onOpen
         const full = await apiClient.getDocument(id);
         setCurrent(full.id);
         load(contentFor(full, editor), full.content ?? "", full.title || defaultTitle);
-        writeLocal({ id: full.id, title: full.title, doc: editor.getJSON() });
+        writeLocal(uidRef.current, { id: full.id, title: full.title, doc: editor.getJSON() });
         setSaveState("saved");
       } catch {
         setSaveState("error");
@@ -273,7 +299,7 @@ export function useDocuments(editor: Editor | null, defaultTitle: string, onOpen
     await flush();
     setCurrent(null);
     load({ type: "doc", content: [{ type: "paragraph" }] }, "", defaultTitle);
-    writeLocal({ id: null, title: defaultTitle, doc: editor.getJSON() });
+    writeLocal(uidRef.current, { id: null, title: defaultTitle, doc: editor.getJSON() });
     setSaveState("idle");
     editor.commands.focus();
   }, [editor, flush, load, defaultTitle]);
@@ -290,5 +316,5 @@ export function useDocuments(editor: Editor | null, defaultTitle: string, onOpen
     [create],
   );
 
-  return { docs, currentId, title, setTitle, saveState, loaded, listError, open, create, remove };
+  return { docs, currentId, title, setTitle, saveState, loaded, listError, open, create, remove, flush };
 }

@@ -99,7 +99,13 @@ export function EditorApp() {
     editorProps: { attributes: { spellcheck: "false", "aria-label": "Document", lang: "bo-en" } },
   });
 
-  const documents = useDocuments(editor, t("editor.untitled"), () => resetReview.current());
+  const documents = useDocuments(editor, t("editor.untitled"), () => resetReview.current(), user?.uid ?? null);
+
+  /** Save pending edits to the account (briefly), then sign out; sign-out clears this device's copy. */
+  const saveAndSignOut = async () => {
+    await Promise.race([documents.flush().catch(() => undefined), new Promise((r) => setTimeout(r, 3000))]);
+    await signOut();
+  };
 
   // The documents list starts open on wide screens (remembered per device).
   useEffect(() => {
@@ -252,7 +258,7 @@ export function EditorApp() {
                 <span>{t("feedback.report")}</span>
                 <MessageSquareWarning size={15} />
               </button>
-              <button type="button" className="yg-opt" onClick={() => signOut()}>
+              <button type="button" className="yg-opt" onClick={() => void saveAndSignOut()}>
                 <span>{t("editor.signOut")}</span>
                 <LogOut size={15} />
               </button>
