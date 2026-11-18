@@ -91,9 +91,10 @@ const en = {
 
   // Mobile app
   "mobile.kicker": "Mobile app",
+  "mobile.iosSoon": "iPhone app coming soon",
   "mobile.title": "Yigly Checker for Mobile",
   "mobile.body":
-    "Check your Tibetan as you type in the apps you already use. Fix spelling, grammar and tone in seconds, on both iOS and Android.",
+    "Check your Tibetan as you type in the apps you already use. Fix spelling, grammar and tone in seconds on Android. The iPhone app is coming soon.",
   "mobile.appStoreTop": "Download on the",
   "mobile.playStoreTop": "Get it on",
 
@@ -123,7 +124,10 @@ const en = {
   "pricing.billedYearly": "Billed {amount} yearly",
   "pricing.billedMonthly": "Billed monthly",
   "pricing.popular": "POPULAR",
-  "pricing.getStarted": "Get Started",
+  "pricing.getStarted": "Start free",
+  "pricing.upgrade": "Email us to upgrade",
+  "pricing.checkoutSoon": "Online payment is coming soon. Until then, email us and we will upgrade your account by hand.",
+  "pricing.upgradeSubject": "Upgrade to {plan}",
   "pricing.contactSales": "Contact Sales",
   "pricing.webAndroid": "Web and Android",
   "pricing.footnote":
@@ -182,31 +186,13 @@ const en = {
     "Join thousands of writers, students, and professionals who trust Yigly Checker for flawless Tibetan writing.",
   "try.cta": "Try Yigly Checker Free",
   "try.demo": "View Demo",
-  "try.users": "Active Users",
-  "try.accuracy": "Accuracy Rate",
-  "try.support": "Support",
 
   // Contact
   "contact.title": "Get In Touch",
   "contact.intro": "Have questions or need support? Our team is here to help you with any inquiries.",
-  "contact.infoTitle": "Contact Information",
-  "contact.infoBody": "Reach out to us through any of these channels. We typically respond within 24 hours.",
-  "contact.email": "Email",
-  "contact.phone": "Phone",
-  "contact.office": "Office",
-  "contact.hours": "Business Hours",
-  "contact.monFri": "Monday - Friday",
-  "contact.saturday": "Saturday",
-  "contact.sunday": "Sunday",
-  "contact.closed": "Closed",
-  "contact.name": "Name",
-  "contact.subject": "Subject",
-  "contact.message": "Message",
-  "contact.namePlaceholder": "Your full name",
-  "contact.subjectPlaceholder": "How can we help?",
-  "contact.messagePlaceholder": "Tell us more about your inquiry...",
-  "contact.send": "Send Message",
-  "contact.replyNote": "We'll get back to you within 24 hours",
+  "contact.infoBody": "Email us with questions, problems or ideas, in Tibetan or English. We read every message.",
+  "contact.send": "Write to us",
+  "contact.mailSubject": "Question about Yigly Checker",
 
   // Footer
   "footer.tagline":
@@ -335,9 +321,10 @@ const bo: Record<keyof typeof en, string> = {
 
   // Mobile app
   "mobile.kicker": "ཁ་པར་མཉེན་ཆས།",
+  "mobile.iosSoon": "iPhone གི་མཉེན་ཆས་མྱུར་དུ་འབྱོར་རྒྱུ།",
   "mobile.title": "ཁ་པར་ཐོག་གི་ Yigly Checker",
   "mobile.body":
-    "ཁྱེད་ཀྱིས་རྒྱུན་དུ་བེད་སྤྱོད་གཏོང་བའི་མཉེན་ཆས་ནང་ཡི་གེ་རྒྱག་བཞིན་པའི་སྐབས་སུ་བོད་ཡིག་ཞིབ་བཤེར་བྱེད། iOS དང་ Android གཉིས་ཀའི་ཐོག་སྐར་ཆ་ཁ་ཤས་ནང་དག་ཆ་དང་ཡིག་སྒྲིག བརྗོད་ཚུལ་བཅས་བཅོས།",
+    "ཁྱེད་ཀྱིས་རྒྱུན་དུ་བེད་སྤྱོད་གཏོང་བའི་མཉེན་ཆས་ནང་ཡི་གེ་རྒྱག་བཞིན་པའི་སྐབས་སུ་བོད་ཡིག་ཞིབ་བཤེར་བྱེད། Android ཐོག་སྐར་ཆ་ཁ་ཤས་ནང་དག་ཆ་དང་ཡིག་སྒྲིག བརྗོད་ཚུལ་བཅས་བཅོས། iPhone གི་མཉེན་ཆས་མྱུར་དུ་འབྱོར་རྒྱུ།",
   "mobile.appStoreTop": "ཕབ་ལེན་བྱེད་ས།",
   "mobile.playStoreTop": "ལེན་ས།",
 
@@ -367,7 +354,10 @@ const bo: Record<keyof typeof en, string> = {
   "pricing.billedYearly": "ལོ་རེར་ {amount} སྤྲོད།",
   "pricing.billedMonthly": "ཟླ་རེར་སྤྲོད།",
   "pricing.popular": "མང་ཤོས་ཀྱིས་འདེམས།",
-  "pricing.getStarted": "འགོ་འཛུགས།",
+  "pricing.getStarted": "རིན་མེད་འགོ་འཛུགས།",
+  "pricing.upgrade": "རིམ་སྤར་ཆེད་གློག་འཕྲིན་གཏོང་།",
+  "pricing.checkoutSoon": "དྲ་ཐོག་རིན་སྤྲོད་མྱུར་དུ་འབྱོར་རྒྱུ། དེ་བར་ང་ཚོར་གློག་འཕྲིན་གཏོང་དང་། ང་ཚོས་ཁྱེད་ཀྱི་ཐོ་ཁོངས་ལག་བཟོས་རིམ་སྤར་བྱེད།",
+  "pricing.upgradeSubject": "Upgrade to {plan}",
   "pricing.contactSales": "ང་ཚོར་འབྲེལ་བ་གནང་།",
   "pricing.webAndroid": "དྲ་ཚིགས་དང་ Android",
   "pricing.footnote":
@@ -433,31 +423,13 @@ const bo: Record<keyof typeof en, string> = {
     "སྐྱོན་མེད་ཀྱི་བོད་ཡིག་འབྲི་བར་ Yigly Checker ལ་ཡིད་ཆེས་བྱེད་མཁན་གྱི་རྩོམ་པ་པོ་དང་སློབ་ཕྲུག ཆེད་ལས་པ་སྟོང་ཕྲག་མང་པོའི་ཁྲོད་དུ་ཞུགས།",
   "try.cta": "Yigly Checker རིན་མེད་དུ་ཚོད་ལྟ།",
   "try.demo": "དཔེ་སྟོན་ལྟ།",
-  "try.users": "བེད་སྤྱོད་པ།",
-  "try.accuracy": "ཡང་དག་ཚད།",
-  "try.support": "རོགས་སྐྱོར།",
 
   // Contact
   "contact.title": "ང་ཚོར་འབྲེལ་བ་གནང་།",
   "contact.intro": "དྲི་བའམ་རོགས་རམ་དགོས་སམ། ང་ཚོའི་རུ་ཁག་གིས་ཁྱེད་ལ་རོགས་རམ་བྱེད་རྒྱུ་གྲ་སྒྲིག་ཡོད།",
-  "contact.infoTitle": "འབྲེལ་གཏུག་ཆ་འཕྲིན།",
-  "contact.infoBody": "ལམ་ཕྱོགས་འདི་དག་གང་རུང་ནས་ང་ཚོར་འབྲེལ་བ་གནང་། ང་ཚོས་རྒྱུན་དུ་ཆུ་ཚོད་ 24 ནང་ལན་འདེབས་བྱེད།",
-  "contact.email": "གློག་འཕྲིན།",
-  "contact.phone": "ཁ་པར།",
-  "contact.office": "ལས་ཁང་།",
-  "contact.hours": "ལས་ཀའི་དུས་ཚོད།",
-  "contact.monFri": "གཟའ་ཟླ་བ་ནས་གཟའ་པ་སངས།",
-  "contact.saturday": "གཟའ་སྤེན་པ།",
-  "contact.sunday": "གཟའ་ཉི་མ།",
-  "contact.closed": "སྒོ་བརྒྱབ།",
-  "contact.name": "མིང་།",
-  "contact.subject": "བརྗོད་གཞི།",
-  "contact.message": "འཕྲིན་ཡིག",
-  "contact.namePlaceholder": "ཁྱེད་ཀྱི་མིང་ཆ་ཚང་།",
-  "contact.subjectPlaceholder": "ང་ཚོས་རོགས་རམ་ཅི་ཞིག་བྱེད་ཐུབ།",
-  "contact.messagePlaceholder": "ཁྱེད་ཀྱི་དྲི་བའི་སྐོར་ཞིབ་ཙམ་གསུངས།...",
-  "contact.send": "འཕྲིན་ཡིག་བསྐུར།",
-  "contact.replyNote": "ང་ཚོས་ཆུ་ཚོད་ 24 ནང་ལན་འདེབས་བྱེད།",
+  "contact.infoBody": "དྲི་བ་དང་དཀའ་ངལ། བསམ་འཆར་གང་ཡོད་ཀྱང་བོད་ཡིག་གམ་དབྱིན་ཡིག་ཐོག་གློག་འཕྲིན་གཏོང་རོགས། ང་ཚོས་འཕྲིན་ཡིག་ཚང་མ་ཀློག་གི་ཡོད།",
+  "contact.send": "ང་ཚོར་གློག་འཕྲིན་གཏོང་།",
+  "contact.mailSubject": "Question about Yigly Checker",
 
   // Footer
   "footer.tagline":
