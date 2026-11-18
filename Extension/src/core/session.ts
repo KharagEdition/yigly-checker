@@ -611,6 +611,8 @@ export class CheckSession {
 
   /** Logs what the user did with `issue`; the same fix decided again replaces the earlier entry. */
   private record(issue: ReviewIssue, status: SuggestionReport["status"]): void {
+    // Feedback is about the full check's answer: the basic check's fixes never reached the server.
+    if (issue.basic) return;
     this.outcomes = this.outcomes.filter((o) => !(o.original === issue.original && o.replacement === issue.replacement));
     this.outcomes.push({ original: issue.original, replacement: issue.replacement, type: issue.type, status });
   }
@@ -781,7 +783,7 @@ export class CheckSession {
 
   /** Every suggestion of the current check and what the user did with it. */
   suggestionReport(): SuggestionReport[] {
-    const pending: SuggestionReport[] = this.st.issues.map((i) => ({
+    const pending: SuggestionReport[] = this.st.issues.filter((i) => !i.basic).map((i) => ({
       original: i.original,
       replacement: i.replacement,
       type: i.type,

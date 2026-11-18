@@ -729,6 +729,20 @@ describe("basic check (local rules)", () => {
     expect(s.check()).toBeNull();
   });
 
+  it("feedback reports only the full check's suggestions, not basic ones", () => {
+    const s = session();
+    s.setAutoCheck(false);
+    const t = "I has a apple";
+    s.setText(t);
+    s.finishBasic(t, { original: t, corrections: [correction(t, "a apple", "an apple")] });
+    s.accept(idOf(s, "a apple"));
+    const t2 = "I has an apple, I has.";
+    s.setText(t2);
+    s.finishBasic(t2, { original: t2, corrections: [correction(t2, "I has.", "I have.")] });
+    run(s, answering((x) => [correction(x, "has", "have")]), s.check());
+    expect(s.suggestionReport()).toEqual([{ original: "has", replacement: "have", type: "grammar", status: "pending" }]);
+  });
+
   it("a dismissed basic fix does not come back; clearBasic removes the rest", () => {
     const s = session();
     s.setAutoCheck(false);
