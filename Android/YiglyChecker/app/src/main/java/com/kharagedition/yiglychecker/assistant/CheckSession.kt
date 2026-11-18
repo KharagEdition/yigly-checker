@@ -160,7 +160,7 @@ class CheckSession(
                 val response = result.data
                 // Offsets refer to the server's cleaned copy of the text: map them onto the field's
                 // text exactly, then make sure each fix sits on its word.
-                val onText = ServerOffsets.remap(response.toIssues(), text, response.original)
+                val onText = ServerOffsets.toFieldOffsets(response.toIssues(), text, response.original)
                 val issues = ReviewIssue.anchor(onText, text).filterNot { issue -> issue.key() in dismissed }
                 _state.update {
                     it.copy(
@@ -353,9 +353,14 @@ class CheckSession(
         events.track(event, mapOf("type" to issue.type.name.lowercase(), "language" to writingLanguage(text)))
     }
 
-    /** Model output is untrusted: replacements and explanations are cleaned first ([ModelText], as on iOS). */
+    /**
+     * Model output is untrusted. Unsafe fixes (hidden characters, far too long, removing a bullet,
+     * no change) are dropped first, as the shared review fixtures require; what is left is cleaned
+     * ([ModelText], as on iOS), and a fix that cleaning turns into no change is dropped too.
+     */
     private fun GrammarCheckResponse.toIssues(): List<ReviewIssue> =
         corrections
+            .filter { ReviewIssue.isSafeFix(it.original, it.replacement) }
             .map { c -> c to ModelText.clean(c.replacement, replacing = c.original) }
             .filter { (c, replacement) -> replacement != c.original }
             .mapIndexed { index, (c, replacement) ->

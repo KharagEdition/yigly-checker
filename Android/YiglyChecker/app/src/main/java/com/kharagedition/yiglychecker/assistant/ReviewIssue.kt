@@ -69,6 +69,52 @@ data class ReviewIssue(
         /** How far (in characters) a fix may have drifted from its reported offset and still be found. */
         const val MAX_DRIFT = 40
 
+        /** Longest replacement accepted from the API (UTF-16 units): this many, or 4 times the original. */
+        const val MAX_REPLACEMENT = 200
+
+        /**
+         * Characters that change how text is entered or shown without being visible: C0/C1 controls
+         * (a typed U+0008 is Backspace), line breaks and tabs, bidi embeddings/overrides/isolates,
+         * zero-width and other format characters, invisible fillers, variation selectors and tag
+         * characters ("ASCII smuggling"). Same list as Desktop `issue.rs` and the extension
+         * (`shared/review-fixtures/safety-filters.json`).
+         */
+        fun isHiddenChar(cp: Int): Boolean =
+            cp <= 0x1f || cp in 0x7f..0x9f ||
+                cp == 0x00ad || cp == 0x061c || cp == 0x180e ||
+                cp in 0x200b..0x200f || cp in 0x2028..0x202e || cp in 0x2060..0x206f ||
+                cp == 0xfeff || cp in 0xfff9..0xfffb ||
+                cp == 0x034f || cp == 0x115f || cp == 0x1160 || cp == 0x3164 || cp == 0xffa0 ||
+                cp in 0xfe00..0xfe0f || cp in 0xe0000..0xe007f || cp in 0xe0100..0xe01ef
+
+        /**
+         * Whether a fix from the model may be shown and written: it brings in no hidden character
+         * that [original] did not already have, and it is not far longer. A fix that fails this is
+         * dropped, not cleaned.
+         */
+        fun acceptableReplacement(original: String, replacement: String): Boolean {
+            if (replacement.length > maxOf(MAX_REPLACEMENT, original.length * 4)) return false
+            var i = 0
+            while (i < replacement.length) {
+                val cp = replacement.codePointAt(i)
+                val ch = String(Character.toChars(cp))
+                if (isHiddenChar(cp) && !original.contains(ch)) return false
+                i += Character.charCount(cp)
+            }
+            return true
+        }
+
+        /** Bullets reported as part of a list item's text but drawn by the app, never typed. */
+        private val LIST_MARKERS = listOf("•", "◦", "▪", "‣", "⁃")
+
+        /** False when the fix would remove a list bullet. */
+        fun keepsListMarkers(original: String, replacement: String): Boolean =
+            LIST_MARKERS.all { m -> original.split(m).size - 1 <= replacement.split(m).size - 1 }
+
+        /** A server fix is kept when it changes something and passes both safety rules. */
+        fun isSafeFix(original: String, replacement: String): Boolean =
+            replacement != original && acceptableReplacement(original, replacement) && keepsListMarkers(original, replacement)
+
         /**
          * Puts each fix where its [original] really is in [text] and drops fixes that cannot be found
          * or that overlap an earlier one, so cards, the pill and Accept all never splice a fix into

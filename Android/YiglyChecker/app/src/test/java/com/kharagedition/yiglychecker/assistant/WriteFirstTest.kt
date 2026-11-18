@@ -98,12 +98,17 @@ class WriteFirstTest {
     }
 
     @Test
-    fun `fix replacements and explanations from the model are cleaned`() = runTest {
-        val bad = fix(14, "teh", "the‮gnp.exe").copy(explanation = "Spelling​.")
-        val s = checked(bad)
+    fun `fix explanations from the model are cleaned`() = runTest {
+        val s = checked(fix(14, "teh", "the").copy(explanation = "Spelling​."))
         val issue = s.state.value.issues.single()
-        assertEquals("thegnp.exe", issue.replacement)
+        assertEquals("the", issue.replacement)
         assertEquals("Spelling.", issue.explanation)
+    }
+
+    @Test
+    fun `a fix with a hidden direction mark is dropped, not cleaned (shared review fixtures)`() = runTest {
+        val s = checked(fix(14, "teh", "the‮gnp.exe"))
+        assertTrue(s.state.value.issues.isEmpty())
     }
 
     @Test
