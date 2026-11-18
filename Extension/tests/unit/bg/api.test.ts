@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { fakeBrowser } from "wxt/testing/fake-browser";
 import { ApiClient, ENDPOINTS, REQUEST_TIMEOUT_MS, errorFromResponse, type FetchLike } from "../../../src/bg/api";
 import { tokens } from "../../../src/bg/tokens";
+import { AUTH_SIGNAL } from "../../../src/bg/wire";
 
 const BASE = "https://api.test.invalid";
 
@@ -137,7 +138,11 @@ describe("ApiClient", () => {
 
   it("keeps the refresh token and account out of storage.local (content scripts can read it)", async () => {
     await tokens.signIn("A", "R", { uid: "u", email: "e@x", name: "n" });
-    expect(await fakeBrowser.storage.local.get(null)).toEqual({});
+    // Only the signed-in/out signal for content scripts is there: no token, no account.
+    const local = await fakeBrowser.storage.local.get(null);
+    expect(Object.keys(local)).toEqual([AUTH_SIGNAL]);
+    expect(Object.keys(local[AUTH_SIGNAL] as object).sort()).toEqual(["at", "signedIn"]);
+    expect(JSON.stringify(local)).not.toMatch(/"A"|"R"|e@x/);
     expect(await tokens.refresh()).toBe("R");
     expect(await tokens.user()).toEqual({ uid: "u", email: "e@x", name: "n" });
   });

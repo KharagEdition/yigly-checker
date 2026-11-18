@@ -108,11 +108,28 @@ function Results({ v, onMore }: { v: ReturnType<typeof useVersions>; onMore?: ()
   if (!v.result) return null;
   return (
     <div className="stack">
-      {v.result.versions.map((text, i) => (
-        <button key={i} type="button" className="version" aria-pressed={v.chosen === i} onClick={() => v.setChosen(i)}>
-          {text}
-        </button>
-      ))}
+      {/* Radios, not buttons: the chosen version scrolls inside its own box (a button can't). */}
+      <div className="stack" role="radiogroup" aria-label="Versions">
+        {v.result.versions.map((text, i) => (
+          <div
+            key={i}
+            role="radio"
+            tabIndex={0}
+            className="version"
+            aria-checked={v.chosen === i}
+            title={v.chosen === i ? undefined : "Show this version"}
+            onClick={() => v.setChosen(i)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                v.setChosen(i);
+              }
+            }}
+          >
+            <span className="version-text">{text}</span>
+          </div>
+        ))}
+      </div>
       <div className="row version-actions">
         <button type="button" className="btn pri" onClick={() => void v.use()}>
           Use this

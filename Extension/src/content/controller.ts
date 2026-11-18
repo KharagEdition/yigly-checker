@@ -10,7 +10,7 @@ import { MAX_TOOL_CHARS, type CheckReply, type Tone, type Versions, type WorkerE
 import { bareRating, draftRating, openDraft, payload, type Draft } from "../core/feedback";
 import { emptyTool, defaultTarget, type Tab, type ToolState, type ToolTab } from "../overlay/Tools";
 import * as place from "../core/placement";
-import { CheckSession, DEBOUNCE_MS, cards, longEnough, marks, type AutoTicket, type CheckAnswer, type CheckOutcome, type CheckRequest } from "../core/session";
+import { CheckSession, DEBOUNCE_MS, cards, checkedPart, longEnough, marks, type AutoTicket, type CheckAnswer, type CheckOutcome, type CheckRequest, type SessionState } from "../core/session";
 import type { PillKind } from "../core/types";
 import { OVERLAY_CSS } from "../overlay/css";
 import { Overlay, type CardView, type MarkBox, type OverlayView } from "../overlay/Overlay";
@@ -130,6 +130,36 @@ export class Controller {
     this.session.setAutoCheck(this.settings().autoCheck);
     const a = this.doc.activeElement;
     if (a) this.attach(a);
+  }
+
+  /**
+   * The account changed in this browser (the worker's storage.local signal, read by content.ts).
+   * Signed out, by the user or because the server ended the session: forget every field's text,
+   * fixes and ratings in this tab. Signed in: a tab that showed "Sign in" can check again.
+   */
+  authChanged(signedIn: boolean): void {
+    if (!this.started) return;
+    if (signedIn) {
+      if (!this.signedOut && this.session.state.status !== "error") return;
+      this.signedOut = false;
+      this.session.clearError();
+      this.cardOpen = false;
+      this.notice = null;
+      this.schedule();
+      return;
+    }
+    if (this.autoTimer) clearTimeout(this.autoTimer);
+    this.autoTimer = null;
+    this.session.forgetAll();
+    this.resetTools();
+    this.rated.clear();
+    this.cardOpen = false;
+    this.focusIssue = null;
+    this.notice = null;
+    this.allGoodUntil = 0;
+    this.signedOut = true;
+    // Follow the field's text again (forgetAll emptied it) without starting a check.
+    this.syncText(false);
   }
 
   /** Hides everything and forgets the field's pending timers; kept results stay parked. */
@@ -323,9 +353,15 @@ export class Controller {
   private readonly pillClick = (e: MouseEvent) => {
     if (!e.isTrusted || !this.field) return;
     if (this.signedOut) {
-      this.cardOpen = !this.cardOpen;
-      this.schedule();
-      return;
+      if (this.cardOpen) {
+        this.cardOpen = false;
+        this.schedule();
+        return;
+      }
+      // Try again: the user may have signed in somewhere this tab did not hear about. If still
+      // signed out, the check answers so and the card opens with "Sign in".
+      this.signedOut = false;
+      this.session.clearError();
     }
     this.syncText();
     const s = this.session.state;
@@ -537,6 +573,12 @@ export class Controller {
     return s.status === "ready" && s.requestId ? s.requestId : null;
   }
 
+  /** The session as feedback reports it: its text is only the part that was checked (EXT-14). */
+  private feedbackState(): SessionState {
+    const s = this.session.state;
+    return { ...s, text: checkedPart(s) };
+  }
+
   private sendFeedback(body: Record<string, unknown>): Promise<boolean> {
     return this.opts.ask<null>({ action: "feedback", payload: body }).then((r) => r.ok);
   }
@@ -564,18 +606,18 @@ export class Controller {
     const key = this.ratingKey();
     if (!e.isTrusted || !key || this.rated.has(key)) return;
     this.rated.set(key, "down");
-    this.openForm(openDraft("thumbs_down", this.session.state));
+    this.openForm(openDraft("thumbs_down", this.feedbackState()));
   };
 
   private readonly wrong = (id: number, e: MouseEvent) => {
     if (!e.isTrusted) return;
     const card = cards(this.session.state).find((c) => c.id === id);
-    if (card) this.openForm(openDraft("suggestion", this.session.state, card));
+    if (card) this.openForm(openDraft("suggestion", this.feedbackState(), card));
   };
 
   private readonly report = (e: MouseEvent) => {
     if (!e.isTrusted) return;
-    this.openForm(openDraft("check", this.session.state));
+    this.openForm(openDraft("check", this.feedbackState()));
   };
 
   private readonly draftChange = (d: Draft) => {
@@ -598,7 +640,7 @@ export class Controller {
     this.schedule();
     const state = this.session.state;
     const suggestions = d.entry === "check" ? this.session.suggestionReport() : undefined;
-    const ok = await this.sendFeedback(payload(state, cards(state), draftRating(d), d, suggestions));
+    const ok = await this.sendFeedback(payload(this.feedbackState(), cards(state), draftRating(d), d, suggestions));
     if (this.draft !== d) return;
     if (ok) {
       const key = this.ratingKey();

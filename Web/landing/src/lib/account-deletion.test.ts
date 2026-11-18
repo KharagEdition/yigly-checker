@@ -164,6 +164,19 @@ describe("deleteAccount", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1); // no logout call with a token the server now refuses
   });
 
+  it("WEB-1: removes the deleted account's draft and other local text", async () => {
+    localStorage.setItem("yigly.draft", '{"uid":"u","doc":{}}');
+    localStorage.setItem("yigly.reviewCache.v1", "[]");
+    localStorage.setItem("yigly.voiceSample", "sample");
+    fetchMock.mockResolvedValueOnce(deleted());
+
+    await deleteAccount();
+
+    expect(localStorage.getItem("yigly.draft")).toBeNull();
+    expect(localStorage.getItem("yigly.reviewCache.v1")).toBeNull();
+    expect(localStorage.getItem("yigly.voiceSample")).toBeNull();
+  });
+
   it("still succeeds when Firebase can no longer sign out the deleted user", async () => {
     fetchMock.mockResolvedValueOnce(deleted());
     fb.signOut.mockRejectedValueOnce({ code: "auth/user-token-expired" });

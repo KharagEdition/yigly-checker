@@ -210,6 +210,30 @@ test.describe("feedback", () => {
   });
 });
 
+test("feedback on a long text sends only the part that was checked (EXT-14)", async ({ context, worker }) => {
+  await signIn(worker);
+  const page = await context.newPage();
+  await page.goto(`${PAGES}/textarea.html`);
+  const t = page.locator("#t");
+  const start = Array.from({ length: 30 }, (_, i) => `Paragraph ${i} `.padEnd(199, "x")).join("\n");
+  await t.fill(`${start}\nHello wrld here.`);
+  await t.press("End");
+  await t.press("Control+End");
+  await pill(page).click();
+  await expect(pill(page).locator(".pill-badge")).toHaveText("1");
+  const checked = ((await calls("/v1/grammar/check-v2"))[0]!.body as { text: string }).text;
+  expect(checked.length).toBeLessThan(5_200);
+  await pill(page).click();
+  await panel(page).getByRole("button", { name: "Report a problem with this check" }).click();
+  await panel(page).locator(".sheet textarea").first().fill("Missed one");
+  await panel(page).getByRole("button", { name: "Send" }).click();
+  await expect(panel(page)).toContainText("Thanks — we got your feedback.");
+  const body = (await calls("/v1/feedback"))[0]!.body!;
+  expect(body.inputText).toBe(checked);
+  expect(body.expectedText).toBe(checked.trim());
+  expect(String(body.inputText)).not.toContain("Paragraph 0 ");
+});
+
 test.describe("Rewrite in rich editors", () => {
   for (const name of ["lexical", "prosemirror", "quill"]) {
     test(`${name}: Use this reaches the editor's own model`, async ({ context, worker }) => {

@@ -16,7 +16,7 @@ export const translationController = {
         estimatedTokens: req.tokenReservation.estimatedTokens,
       } : undefined;
 
-      const result = await translationService.translate(req.body as TranslationDto, requestId, tokenTracking);
+      const result = await translationService.translate(req.body as TranslationDto, requestId, tokenTracking, uid);
       res.status(200).json({ success: true, data: result });
     } catch (err) {
       next(err);

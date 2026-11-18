@@ -17,7 +17,7 @@
   /* ===== Text Colors ===== */
   --foreground: #111418;
   --foreground-secondary: #5f6670;
-  --foreground-tertiary: #8a9099;
+  --foreground-tertiary: #656c76; /* 4.6:1 or more on every light surface (WCAG AA) */
   --foreground-disabled: #dadce0;
 
   /* ===== Border Colors ===== */
@@ -77,7 +77,7 @@
     /* ===== Text Colors ===== */
     --foreground: #eceef1;
     --foreground-secondary: #9aa1ab;
-    --foreground-tertiary: #6e757f;
+    --foreground-tertiary: #8c939d; /* 4.5:1 or more on every dark surface */
     --foreground-disabled: #5f5f5f;
 
     /* ===== Border Colors ===== */
@@ -135,7 +135,7 @@
   /* ===== Text Colors ===== */
   --foreground: #eceef1;
   --foreground-secondary: #9aa1ab;
-  --foreground-tertiary: #6e757f;
+  --foreground-tertiary: #8c939d; /* 4.5:1 or more on every dark surface */
   --foreground-disabled: #5f5f5f;
 
   /* ===== Border Colors ===== */

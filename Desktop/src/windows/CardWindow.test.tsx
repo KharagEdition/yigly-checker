@@ -60,6 +60,9 @@ describe("CardWindow", () => {
     fireEvent.click(screen.getByText("Formal"));
     await waitFor(() => expect(invoke).toHaveBeenCalledWith("rewrite", { tone: "formal", fresh: false }));
     fireEvent.click(await screen.findByText("I've got an apple."));
+    // One chosen version at a time (the CSS shows it in full and the others as 2-line previews).
+    const versions = screen.getAllByRole("radio");
+    expect(versions.map((r) => r.getAttribute("aria-checked"))).toEqual(["false", "true"]);
     fireEvent.click(screen.getByText("Use this"));
     await waitFor(() => expect(invoke).toHaveBeenCalledWith("use_version", { text: "I've got an apple." }));
     fireEvent.click(screen.getByText("3 more"));
