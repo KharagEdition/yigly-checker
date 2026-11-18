@@ -129,6 +129,8 @@ export const grammarService = {
     /** The signed-in user's uid: counts once towards confirming a cached answer (API-7). */
     voter?: string,
   ): Promise<GrammarCheckResult> {
+    // The AI time budget counts from here, so waiting for a free AI slot is not added on top (API-4).
+    const arrivedAt = Date.now();
     // The model gets a cleaned copy (trimmed, control characters removed, NFC). The response is given
     // back in the text the client sent: see toSentText above (audit API-1).
     const sent = cleanSentText(dto.text, 5000);
@@ -211,6 +213,7 @@ export const grammarService = {
 
         // Execute AI call with token tracking if provided
         const rawResponse = await executeAiCall({
+          startedAt: arrivedAt,
           service: 'grammar',
           messages,
           textLength: sanitizedText.length,

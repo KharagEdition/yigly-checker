@@ -67,6 +67,8 @@ export const humanizeService = {
     requestId = 'unknown',
     tokenTracking?: { uid: string; reservationId: string; dateKey: string; estimatedTokens: number },
   ): Promise<HumanizeResult> {
+    // The AI time budget counts from here, so waiting for a free AI slot is not added on top (API-4).
+    const arrivedAt = Date.now();
     const sanitizedText = sanitizeForAi(dto.text, 5000);
 
     if (detectGibberish(sanitizedText)) {
@@ -117,6 +119,7 @@ export const humanizeService = {
         const answered: { value?: AiCallResult } = {};
 
         const rawResponse = await executeAiCall({
+          startedAt: arrivedAt,
           service: 'humanize',
           messages,
           textLength: sanitizedText.length + (voiceSample?.length ?? 0),

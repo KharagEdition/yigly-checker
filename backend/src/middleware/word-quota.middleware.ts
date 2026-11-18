@@ -8,7 +8,8 @@
  *      (or, on unlimited plans, the hidden daily fair-use cap).
  * Steps 0 and 2 check and charge the request's words in one Firestore transaction, so parallel
  * requests can't all pass on the same count (security audit 2026-11-04, BE-6). The words are
- * refunded if the response fails (status >= 400) and kept if it succeeds or the client goes away
+ * refunded if the response fails (status >= 400, or a stream that called markAiFailed) and kept if
+ * it succeeds or the client goes away
  * first (the model call still ran and was paid for; BE-3).
  * The last request may go over the limit; the next one is refused (same as the old token quota).
  *
@@ -124,6 +125,17 @@ export function refusal(
   return null;
 }
 
+const AI_FAILED = 'wordQuotaAiFailed';
+
+/**
+ * For responses that cannot carry the failure in their status code (an SSE stream has already sent
+ * 200 when the model fails): call before ending the response, and its words are refunded like any
+ * other failed request (audit 2026-11-17, API-3).
+ */
+export function markAiFailed(res: Response): void {
+  res.locals[AI_FAILED] = true;
+}
+
 export function wordQuota(task: WordTask) {
   return async function wordQuotaMiddleware(req: Request, res: Response, next: NextFunction): Promise<void> {
     const uid = req.user?.uid;
@@ -193,7 +205,8 @@ export function wordQuota(task: WordTask) {
       }
     };
     // 'close' follows 'finish', so a request is settled once: refunded if it failed, kept otherwise.
-    res.on('finish', () => settle(res.statusCode >= 400));
+    // A stream that answered 200 and then failed marks itself with markAiFailed (API-3).
+    res.on('finish', () => settle(res.statusCode >= 400 || res.locals?.[AI_FAILED] === true));
     // 'close' without 'finish': the client disconnected before the answer was sent. The model call
     // still ran and was paid for, so the words stay charged (BE-3).
     res.on('close', () => {

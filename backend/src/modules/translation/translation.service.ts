@@ -43,6 +43,8 @@ export const translationService = {
     voter?: string,
   ): Promise<TranslationResult> {
     // Sanitize input
+    // The AI time budget counts from here, so waiting for a free AI slot is not added on top (API-4).
+    const arrivedAt = Date.now();
     const sanitizedText = sanitizeForAi(dto.text, 5000);
 
     // Check for gibberish/unintelligible input before processing
@@ -114,6 +116,7 @@ export const translationService = {
           if (extra) messages.push(new HumanMessage(extra));
 
           const rawResponse = await executeAiCall({
+            startedAt: arrivedAt,
             service: 'translation',
             messages,
             textLength: sanitizedText.length,
