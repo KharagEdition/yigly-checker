@@ -10,6 +10,7 @@ import com.kharagedition.yiglychecker.data.remote.interceptor.HttpLogging
 import com.kharagedition.yiglychecker.data.remote.interceptor.RequestIdInterceptor
 import com.kharagedition.yiglychecker.data.remote.interceptor.TokenAuthenticator
 import com.kharagedition.yiglychecker.data.repository.AssistantRepositoryImpl
+import com.kharagedition.yiglychecker.data.repository.toUserQuota
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
@@ -21,6 +22,26 @@ object RepositoryFactory {
 
     @Volatile
     private var sharedInstance: AssistantRepositoryImpl? = null
+
+    @Volatile
+    private var sharedApi: YiglyCheckerApi? = null
+
+    /** The signed-in API client the keyboard and the floating assistant share. */
+    fun api(context: Context): YiglyCheckerApi {
+        create(context)
+        return sharedApi!!
+    }
+
+    /** `GET /v1/user/quota`, or null when it fails (the caller keeps its cached plan). */
+    suspend fun fetchQuota(context: Context): com.kharagedition.yiglychecker.domain.model.UserQuota? = try {
+        val response = api(context).getUserQuota()
+        val dto = response.body()?.data?.quota
+        if (response.isSuccessful && response.body()?.success == true && dto != null) dto.toUserQuota() else null
+    } catch (e: kotlinx.coroutines.CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        null
+    }
 
     fun create(context: Context): AssistantRepositoryImpl =
         sharedInstance ?: synchronized(this) {
@@ -51,6 +72,7 @@ object RepositoryFactory {
             .build()
 
         val api = retrofit.create(YiglyCheckerApi::class.java)
+        sharedApi = api
         return AssistantRepositoryImpl(api, gson)
     }
 }

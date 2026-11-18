@@ -28,6 +28,7 @@ import com.kharagedition.yiglychecker.data.local.TokenManager
 import com.kharagedition.yiglychecker.data.repository.AssistantRepository
 import com.kharagedition.yiglychecker.data.repository.DemoAssistantRepository
 import com.kharagedition.yiglychecker.data.repository.PlanLimitedAssistantRepository
+import com.kharagedition.yiglychecker.data.repository.QuotaRefresh
 import com.kharagedition.yiglychecker.keyboard.core.FieldPrivacy
 import com.kharagedition.yiglychecker.presentation.assistant.HumanizeTab
 import com.kharagedition.yiglychecker.presentation.assistant.ReviewTab
@@ -65,6 +66,13 @@ class KeyboardAssistant(
 
     val session = CheckSession(repository, scope, events = Analytics)
 
+    /** The plan, read fresh each time the panel opens (KBD-8, as iOS). */
+    private val quotaRefresh = QuotaRefresh(
+        scope,
+        fetch = { RepositoryFactory.fetchQuota(context.applicationContext) },
+        save = { appPrefs.cachedQuota = it }
+    )
+
     val controller = AssistantController(
         repository = repository,
         session = session,
@@ -76,8 +84,15 @@ class KeyboardAssistant(
         voiceSample = { appPrefs.cachedProfile?.preferences?.voiceSample },
         events = Analytics,
         screen = SCREEN,
-        // The keyboard can't type into its own comment box, so the "What went wrong?" sheet stays off here.
-        feedback = null
+        // The keyboard can't type into its own comment box: 👍/👎 are sent at once, no sheet (as iOS).
+        feedback = com.kharagedition.yiglychecker.assistant.FeedbackSession(
+            scope = scope,
+            send = Analytics::sendFeedback,
+            events = Analytics,
+            anonId = Analytics::anonId,
+            appVersion = Analytics.appVersion,
+            canType = false
+        )
     )
 
     /** The text a request was made on, so results are applied only while it is still there. */
@@ -106,6 +121,7 @@ class KeyboardAssistant(
     fun panelOpened() {
         Analytics.track("keyboard_action", mapOf("action" to "open_panel"), SCREEN)
         if (blocker != null) return
+        if (!(BuildConfig.DEBUG && overlayPrefs.useDemoBackend)) quotaRefresh.refresh()
         val current = currentSource()
         source = current
         session.setText(current?.text ?: "")

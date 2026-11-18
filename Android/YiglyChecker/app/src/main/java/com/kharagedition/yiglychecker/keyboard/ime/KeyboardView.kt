@@ -172,7 +172,11 @@ fun KeyboardScreen(model: KeyboardModel, assistant: KeyboardAssistant, dark: Boo
                     Box(Modifier.fillMaxWidth().height(bodyHeight(model))) {
                         when {
                             model.showingAssistant ->
-                                KeyboardAssistantPanel(assistant, onUpgrade = onUpgrade, onClose = { model.showingAssistant = false })
+                                KeyboardAssistantPanel(assistant, onUpgrade = onUpgrade, onClose = {
+                                    // Same as the ✨ toggle: the panel's text and results go too.
+                                    model.showingAssistant = false
+                                    assistant.panelClosed()
+                                })
                             model.showingClipboard -> ClipboardPanel(
                                 items = model.clipboardItems,
                                 enabled = model.clipboard != null,
