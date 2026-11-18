@@ -29,6 +29,8 @@ export const THANKS_MS = 2000;
 export const HOVER_OPEN_MS = 300;
 export const HOVER_CLOSE_MS = 600;
 export const ALL_GOOD_MS = 2000;
+/** The basic check (local rules, no network) runs this long after typing stops. */
+export const BASIC_DEBOUNCE_MS = 500;
 /** An input event this soon after a real key press or beforeinput counts as the user's typing. */
 export const TRUSTED_INPUT_MS = 1000;
 const STYLE_TYPES = new Set(["punctuation", "word_choice", "honorific"]);
@@ -64,6 +66,9 @@ export class Controller {
   private mount: HTMLElement | null = null;
   private frame = 0;
   private autoTimer: ReturnType<typeof setTimeout> | null = null;
+  private basicTimer: ReturnType<typeof setTimeout> | null = null;
+  /** The text the basic check last ran on (it runs again only when the text changes). */
+  private basicText: string | null = null;
   private allGoodUntil = 0;
   private allGoodTimer: ReturnType<typeof setTimeout> | null = null;
   private cardOpen = false;
@@ -143,8 +148,13 @@ export class Controller {
       return;
     }
     this.session.setAutoCheck(this.settings().autoCheck);
+    if (!this.settings().basicCheck) {
+      this.session.clearBasic();
+      this.basicText = null;
+    }
     const a = deepActive(this.doc);
     if (a) this.attach(a);
+    else this.schedule();
   }
 
   /**
@@ -181,6 +191,8 @@ export class Controller {
   private stop(): void {
     if (this.autoTimer) clearTimeout(this.autoTimer);
     this.autoTimer = null;
+    if (this.basicTimer) clearTimeout(this.basicTimer);
+    this.basicTimer = null;
     if (this.hoverOpen) clearTimeout(this.hoverOpen);
     if (this.hoverClose) clearTimeout(this.hoverClose);
     this.hoverOpen = this.hoverClose = null;
@@ -240,6 +252,8 @@ export class Controller {
     const caret = adapter.getSelection()?.end ?? null;
     const resumed = this.session.resume(key, text, caret);
     this.arm(resumed ? resumed.ticket : this.session.setText(text, caret));
+    this.basicText = null;
+    this.armBasic();
     this.resize = new ResizeObserver(this.schedule);
     this.resize.observe(root.el);
     this.mutations = new MutationObserver(this.schedule);
@@ -377,6 +391,7 @@ export class Controller {
     const caret = this.field.adapter.getSelection()?.end ?? null;
     const ticket = this.session.setText(text, caret);
     if (mayAutoCheck) this.arm(ticket);
+    this.armBasic();
     this.schedule();
   }
 
@@ -401,6 +416,38 @@ export class Controller {
       const req = this.session.runScheduled(ticket);
       if (req) void this.run(req);
     }, DEBOUNCE_MS);
+  }
+
+  /**
+   * Runs the basic check (bg/basic.ts) on the field's text once typing pauses. It runs in the
+   * extension's own worker: no network call and no words from the plan, so a page's own input
+   * events may start it too. Skipped when the text did not change since the last run, or when the
+   * full check has already checked this text.
+   */
+  private armBasic(): void {
+    if (this.basicTimer) clearTimeout(this.basicTimer);
+    this.basicTimer = null;
+    if (this.orphaned || !this.field || !this.settings().basicCheck) return;
+    const s = this.session.state;
+    if (s.text === this.basicText || !longEnough(s.text) || (s.status === "ready" && s.checkedText === s.text)) return;
+    this.basicTimer = setTimeout(() => {
+      this.basicTimer = null;
+      void this.runBasic();
+    }, BASIC_DEBOUNCE_MS);
+  }
+
+  private async runBasic(): Promise<void> {
+    const s = this.session.state;
+    const text = s.text;
+    // The full check is running or has answered for this text: its fixes are better (and Harper
+    // need not be loaded at all).
+    if (s.status === "checking" || (s.status === "ready" && s.checkedText === text)) return;
+    if (text === this.basicText || this.checkOrphaned()) return;
+    this.basicText = text;
+    const res = await this.opts.ask<CheckAnswer>({ action: "basic", text });
+    if (!res.ok || this.orphaned || !this.settings().basicCheck) return;
+    this.session.finishBasic(text, res.data ?? {});
+    this.schedule();
   }
 
   /** The words shown for a worker error: the server's own message when it sent one. */
@@ -459,6 +506,8 @@ export class Controller {
       this.allGoodTimer = setTimeout(this.schedule, ALL_GOOD_MS + 10);
     }
     if (s.status === "error" && this.cardOpen === false && (s.planLimit || this.signedOut)) this.cardOpen = true;
+    // A failed full check leaves the basic check to underline what it can.
+    if (s.status === "error") this.armBasic();
     this.schedule();
   }
 
@@ -486,11 +535,18 @@ export class Controller {
     }
     this.syncText();
     const s = this.session.state;
-    if (s.issues.length > 0 || this.cardOpen) {
+    // Only the basic check's underlines so far: the click opens the card and runs the full check,
+    // whose answer replaces them.
+    const onlyBasic = s.issues.length > 0 && s.issues.every((i) => i.basic) && !(s.status === "ready" && s.checkedText === s.text);
+    if ((s.issues.length > 0 && !onlyBasic) || this.cardOpen) {
       this.cardOpen = !this.cardOpen;
       this.focusIssue = null;
       this.schedule();
       return;
+    }
+    if (onlyBasic) {
+      this.cardOpen = true;
+      this.focusIssue = null;
     }
     if (!longEnough(s.text)) {
       this.notice = t("card.typeMore");

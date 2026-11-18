@@ -9,6 +9,11 @@ export interface Settings {
   paused: boolean;
   /** "Check while I type" (plan decision 3: off by default). */
   autoCheck: boolean;
+  /**
+   * "Basic English check on this device": grammar rules that run inside the extension (Harper),
+   * with no network call and no words from the plan. On by default: the text never leaves the browser.
+   */
+  basicCheck: boolean;
   /** Hosts the user turned off ("Off on this site"); a host also covers its subdomains. */
   offSites: string[];
   uiLang: UiLang;
@@ -22,6 +27,7 @@ export const MAX_OFF_SITES = 500;
 export const DEFAULT_SETTINGS: Settings = Object.freeze({
   paused: false,
   autoCheck: false,
+  basicCheck: true,
   offSites: [],
   uiLang: "auto",
   translateTo: null,
@@ -68,6 +74,7 @@ export function parseSettings(raw: unknown): Settings {
   return {
     paused: r.paused === true,
     autoCheck: r.autoCheck === true,
+    basicCheck: r.basicCheck !== false,
     offSites,
     uiLang: r.uiLang === "en" || r.uiLang === "bo" ? r.uiLang : "auto",
     translateTo: typeof r.translateTo === "string" && (TRANSLATE_LANGS as readonly string[]).includes(r.translateTo) ? r.translateTo : null,

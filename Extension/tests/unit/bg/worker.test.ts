@@ -27,12 +27,39 @@ describe("parseWorkerRequest", () => {
     }
   });
 
+  it("accepts a basic check with the same text limits as a check", () => {
+    expect(parseWorkerRequest({ action: "basic", text: "I has a apple", url: "x" })).toEqual({ action: "basic", text: "I has a apple" });
+    for (const bad of [{ action: "basic" }, { action: "basic", text: 5 }, { action: "basic", text: "  " }, { action: "basic", text: "x".repeat(MAX_CHECK_CHARS + 1) }]) {
+      expect(parseWorkerRequest(bad)).toBeNull();
+    }
+  });
+
   it("drops extra fields such as a URL", () => {
     expect(parseWorkerRequest({ action: "check", text: "abcdef", url: "https://evil" })).toEqual({ action: "check", text: "abcdef" });
   });
 });
 
 describe("worker", () => {
+  it("runs the basic check locally: no API call, no rate limit, works signed out", async () => {
+    const api = new ApiClient("https://api.test.invalid", tokens);
+    const call = vi.spyOn(api, "call");
+    const basic = vi.fn(async (text: string) => ({ original: text, corrections: [] }));
+    const limiter = new MinuteLimiter(1);
+    const worker = createWorker({ api, store: tokens, openTab: async () => {}, startSignIn: async () => "", basic, limiter });
+    for (let i = 0; i < 3; i++) expect(await worker.handle({ action: "basic", text: "I has a apple" })).toEqual({ ok: true, data: { original: "I has a apple", corrections: [] } });
+    expect(basic).toHaveBeenCalledTimes(3);
+    expect(call).not.toHaveBeenCalled();
+    expect(limiter.tryTake()).toBe(true); // the AI budget is untouched
+  });
+
+  it("answers a failed or missing basic check with an error", async () => {
+    const { worker } = setup();
+    expect(await worker.handle({ action: "basic", text: "abcdef" })).toEqual({ ok: false, error: { kind: "bad_request" } });
+    const api = new ApiClient("https://api.test.invalid", tokens);
+    const broken = createWorker({ api, store: tokens, openTab: async () => {}, startSignIn: async () => "", basic: async () => Promise.reject(new Error("wasm")) });
+    expect(await broken.handle({ action: "basic", text: "abcdef" })).toEqual({ ok: false, error: { kind: "server" } });
+  });
+
   it("checks through the API and caches the answer", async () => {
     const { worker, call } = setup();
     call.mockResolvedValue({ ok: true, data: { corrections: [] } });

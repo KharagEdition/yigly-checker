@@ -644,3 +644,101 @@ describe("checked window for feedback (EXT-14)", () => {
     expect(shiftWindow(null, 0, 1, 1)).toBeNull();
   });
 });
+
+describe("basic check (local rules)", () => {
+  const basicAnswer = (t: string, original: string, replacement: string) => ({ original: t, corrections: [correction(t, original, replacement)] });
+
+  it("shows its fixes before any full check, marked as basic", () => {
+    const s = session();
+    s.setAutoCheck(false);
+    s.setText("I has a apple");
+    s.finishBasic("I has a apple", basicAnswer("I has a apple", "a apple", "an apple"));
+    const st = s.state;
+    expect(st.issues.map((i) => [i.original, i.basic])).toEqual([["a apple", true]]);
+    expect(st.status).toBe("idle");
+    expect(cards(st)[0]?.basic).toBe(true);
+  });
+
+  it("is thrown away when the text changed, a full check runs, or the full check already checked it", () => {
+    const s = session();
+    s.setAutoCheck(false);
+    s.setText("I has a apple");
+    s.setText("I has a apple!");
+    s.finishBasic("I has a apple", basicAnswer("I has a apple", "a apple", "an apple"));
+    expect(s.state.issues).toEqual([]);
+
+    const req = s.check();
+    s.finishBasic("I has a apple!", basicAnswer("I has a apple!", "a apple", "an apple"));
+    expect(s.state.issues).toEqual([]); // checking: the full answer is coming
+    s.finishCheck(req!, fake().answer(req!.part));
+    s.finishBasic("I has a apple!", basicAnswer("I has a apple!", "has", "had"));
+    expect(s.state.issues.map((i) => [i.original, i.replacement, i.basic])).toEqual([
+      ["has", "have", undefined],
+      ["a apple", "an apple", undefined],
+    ]);
+  });
+
+  it("the full check replaces basic fixes; a failed full check keeps them", () => {
+    const s = session();
+    s.setAutoCheck(false);
+    s.setText("I has a apple");
+    s.finishBasic("I has a apple", basicAnswer("I has a apple", "a apple", "an apple"));
+    const failed = s.check();
+    s.finishCheck(failed!, { ok: false, error: { message: "offline", code: null, status: null, details: null } });
+    expect(s.state.status).toBe("error");
+    expect(originals(s)).toEqual(["a apple"]);
+    const req = s.check();
+    run(s, answering((t) => [correction(t, "has", "have")]), req);
+    expect(s.state.issues.map((i) => [i.original, i.basic])).toEqual([["has", undefined]]);
+  });
+
+  it("replaces earlier basic fixes, keeps the full check's, and skips basic fixes on the same words", () => {
+    const s = session();
+    s.setAutoCheck(false);
+    s.setText("I has a apple");
+    run(s, answering((t) => [correction(t, "has", "have")]), s.check());
+    s.setText("I has a apple today");
+    s.finishBasic("I has a apple today", { original: "I has a apple today", corrections: [correction("I has a apple today", "has", "had"), correction("I has a apple today", "a apple", "an apple")] });
+    const st = s.state;
+    expect(st.issues.map((i) => [i.original, i.replacement, i.basic])).toEqual([
+      ["has", "have", undefined],
+      ["a apple", "an apple", true],
+    ]);
+    expect(new Set(st.issues.map((i) => i.id)).size).toBe(2);
+    s.finishBasic("I has a apple today", { original: "I has a apple today", corrections: [] });
+    expect(originals(s)).toEqual(["has"]);
+  });
+
+  it("accepting a basic fix leaves the text unchecked, so the pill still runs the full check", () => {
+    const s = session();
+    s.setAutoCheck(false);
+    s.setText("I has a apple");
+    s.finishBasic("I has a apple", basicAnswer("I has a apple", "a apple", "an apple"));
+    expect(s.accept(idOf(s, "a apple"))?.after).toBe("I has an apple");
+    expect(s.state.checkedText).toBeNull();
+    expect(s.check()).not.toBeNull();
+  });
+
+  it("accepting a full-check fix still counts as checked", () => {
+    const s = session();
+    s.setAutoCheck(false);
+    s.setText("I has a apple");
+    run(s, fake(), s.check());
+    s.accept(idOf(s, "has"));
+    expect(s.state.checkedText).toBe("I have a apple");
+    expect(s.check()).toBeNull();
+  });
+
+  it("a dismissed basic fix does not come back; clearBasic removes the rest", () => {
+    const s = session();
+    s.setAutoCheck(false);
+    const t = "I has a apple";
+    s.setText(t);
+    s.finishBasic(t, { original: t, corrections: [correction(t, "has", "have"), correction(t, "a apple", "an apple")] });
+    s.dismiss(idOf(s, "has"));
+    s.finishBasic(t, { original: t, corrections: [correction(t, "has", "have"), correction(t, "a apple", "an apple")] });
+    expect(originals(s)).toEqual(["a apple"]);
+    s.clearBasic();
+    expect(s.state.issues).toEqual([]);
+  });
+});

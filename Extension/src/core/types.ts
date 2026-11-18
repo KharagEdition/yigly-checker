@@ -19,6 +19,8 @@ export interface Card {
   word: WordChange;
   /** A possible issue: the replacements to pick from (may be empty: advice only). */
   options?: string[];
+  /** Found by the basic check on this device, not by the full check. */
+  basic?: boolean;
 }
 
 export type CheckStatus = "idle" | "checking" | "ready" | "error";

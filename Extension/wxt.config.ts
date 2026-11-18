@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "wxt";
 import preact from "@preact/preset-vite";
 import { DEV_PUBLIC_KEY, apiHostPermission, resolveApiBase, resolveWebsiteOrigin } from "./src/config-build";
@@ -10,7 +11,16 @@ const strict = process.env.YIGLY_ALLOW_LOCAL !== "1" || process.env.YIGLY_STORE_
 const apiBase = resolveApiBase(process.env.YIGLY_API_BASE_URL, strict);
 const website = resolveWebsiteOrigin(process.env.YIGLY_WEBSITE_ORIGIN, strict);
 
+// Harper's WebAssembly (the basic check, src/bg/basic.ts) goes into the package next to the worker,
+// which loads it from its own origin. Copied from node_modules so the 20 MB file is not in git.
+const harperWasm = fileURLToPath(new URL("./node_modules/harper.js/dist/harper_wasm_bg.wasm", import.meta.url));
+
 export default defineConfig({
+  hooks: {
+    "build:publicAssets": (_wxt, files) => {
+      files.push({ absoluteSrc: harperWasm, relativeDest: "harper/harper_wasm_bg.wasm" });
+    },
+  },
   srcDir: ".",
   // e2e builds (tests/e2e/build.mjs) go to their own folder with a local mock backend.
   outDir: process.env.YIGLY_OUT_DIR ?? ".output",
@@ -37,6 +47,10 @@ export default defineConfig({
     externally_connectable: { matches: [`${website}/*`] },
     // No web_accessible_resources: the card is in the content script's closed shadow root (Phase 0
     // spike, plan §18), so pages cannot detect the extension by probing its files.
+    // 'wasm-unsafe-eval' lets the service worker run Harper's WebAssembly (the basic check). It
+    // allows compiling WebAssembly only; JavaScript eval stays blocked. Pages and remote code
+    // cannot use it: script-src is still 'self' only.
+    content_security_policy: { extension_pages: "script-src 'self' 'wasm-unsafe-eval'; object-src 'self';" },
     action: { default_title: "Yigly Checker" },
     icons: { 16: "icon/16.png", 32: "icon/32.png", 48: "icon/48.png", 128: "icon/128.png" },
   },

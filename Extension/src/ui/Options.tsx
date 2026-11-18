@@ -96,6 +96,13 @@ export function Options({ settings: store, onLangChange }: { settings: SettingsS
             <small class="muted">{t("popup.autoCheckHint")}</small>
           </span>
         </label>
+        <label class="toggle">
+          <input type="checkbox" role="switch" checked={s.basicCheck} onChange={(e) => void change((cur) => ({ ...cur, basicCheck: (e.currentTarget as HTMLInputElement).checked }))} />
+          <span>
+            {t("popup.basicCheck")}
+            <small class="muted">{t("popup.basicCheckHint")}</small>
+          </span>
+        </label>
       </section>
 
       <section>

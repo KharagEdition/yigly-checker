@@ -43,6 +43,8 @@ export interface ReviewIssue {
    * the original). Never applied by Accept all; "Keep as is" dismisses it.
    */
   options?: string[];
+  /** Found by the basic check (local rules, bg/basic.ts), not by the full check. */
+  basic?: true;
 }
 
 /** Rust `char::is_control`: general category Cc. */

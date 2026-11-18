@@ -168,6 +168,7 @@ function toolText(v: unknown): string | null {
 
 export type WorkerRequest =
   | { action: "check"; text: string }
+  | { action: "basic"; text: string }
   | { action: "getAccount" }
   | { action: "signIn" }
   | { action: "signOut" }
@@ -201,6 +202,11 @@ export function parseWorkerRequest(raw: unknown): WorkerRequest | null {
       if (typeof m.text !== "string") return null;
       if (m.text.trim().length === 0 || m.text.length > MAX_CHECK_CHARS) return null;
       return { action: "check", text: m.text };
+    case "basic":
+      // The basic check runs in the extension (bg/basic.ts): the text never leaves the browser.
+      if (typeof m.text !== "string") return null;
+      if (m.text.trim().length === 0 || m.text.length > MAX_CHECK_CHARS) return null;
+      return { action: "basic", text: m.text };
     case "getAccount":
     case "signIn":
     case "signOut":
