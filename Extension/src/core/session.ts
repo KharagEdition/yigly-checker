@@ -454,6 +454,16 @@ export class CheckSession {
     return { ticket: this.setText(text, caret) };
   }
 
+  /** Drops a failed check's error (the user signed in since): the text waits for a new check. */
+  clearError(): void {
+    const s = this.st;
+    if (s.status !== "error") return;
+    s.status = "idle";
+    s.error = null;
+    s.errorCode = null;
+    s.planLimit = false;
+  }
+
   /** Signed out: forgets every field's fixes. */
   forgetAll(): void {
     this.parked = [];

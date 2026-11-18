@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeBrowser } from "wxt/testing/fake-browser";
-import { HELLO, SIGNIN, STATE_TTL_MS, fromWebsite, handleExternal, newState, sameState, startSignIn } from "../../../src/bg/signin";
+import { HELLO, MAX_PENDING, SIGNIN, STATE_TTL_MS, fromWebsite, handleExternal, newState, sameState, startSignIn } from "../../../src/bg/signin";
 
 const SITE = "https://site.test.invalid";
 const PAGE = { origin: SITE, url: `${SITE}/extension-signin?state=x` };
@@ -94,6 +94,36 @@ describe("handleExternal", () => {
       expect((await handleExternal(bad, PAGE, SITE, login, 2_000)).ok).toBe(false);
     }
     expect(login).not.toHaveBeenCalled();
+  });
+
+  it("a second Sign in click keeps the first page working (EXT-18)", async () => {
+    const first = await begin(1_000);
+    const second = await begin(1_500);
+    const login = vi.fn(async () => true);
+    expect((await handleExternal({ type: HELLO, state: first }, PAGE, SITE, login, 2_000)).ok).toBe(true);
+    expect((await handleExternal({ type: HELLO, state: second }, PAGE, SITE, login, 2_000)).ok).toBe(true);
+    expect(await handleExternal({ type: SIGNIN, state: first, firebaseToken: "t" }, PAGE, SITE, login, 2_000)).toEqual({ ok: true });
+    // One sign-in finishes every waiting page.
+    expect((await handleExternal({ type: HELLO, state: second }, PAGE, SITE, login, 2_000)).ok).toBe(false);
+    expect(login).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps at most MAX_PENDING waiting states, the newest ones", async () => {
+    const states: string[] = [];
+    for (let i = 0; i <= MAX_PENDING; i++) states.push(await begin(1_000 + i));
+    const login = vi.fn(async () => true);
+    expect((await handleExternal({ type: HELLO, state: states[0] }, PAGE, SITE, login, 2_000)).ok).toBe(false);
+    expect((await handleExternal({ type: HELLO, state: states[MAX_PENDING] }, PAGE, SITE, login, 2_000)).ok).toBe(true);
+    expect((await handleExternal({ type: HELLO, state: states[1] }, PAGE, SITE, login, 2_000)).ok).toBe(true);
+  });
+
+  it("an expired state does not keep a newer one from working", async () => {
+    const old = await begin(1_000);
+    const fresh = await begin(1_000 + STATE_TTL_MS);
+    const login = vi.fn(async () => true);
+    const t = 1_000 + STATE_TTL_MS + 1;
+    expect((await handleExternal({ type: HELLO, state: old }, PAGE, SITE, login, t)).ok).toBe(false);
+    expect((await handleExternal({ type: HELLO, state: fresh }, PAGE, SITE, login, t)).ok).toBe(true);
   });
 
   it("spends the state even when the login fails", async () => {
