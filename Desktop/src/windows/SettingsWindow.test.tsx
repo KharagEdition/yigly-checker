@@ -11,7 +11,7 @@ vi.mock("@tauri-apps/plugin-autostart", () => ({
   isEnabled: () => Promise.resolve(false),
 }));
 
-const { SettingsWindow } = await import("./SettingsWindow");
+const { SettingsWindow, wordsUsedLabel } = await import("./SettingsWindow");
 
 function settings(overrides: Partial<Settings> = {}): Settings {
   return { enabled: true, autoCheck: false, disabledApps: [], seenApps: [], user: null, anonId: "anon", pillDock: null, ...overrides };
@@ -87,5 +87,12 @@ describe("SettingsWindow → links", () => {
     fireEvent.click(await screen.findByText("Sign out on all devices"));
     expect(screen.getByText(/also signs you out of Yigly on your phone/)).toBeTruthy();
     expect(invoke).toHaveBeenCalledWith("sign_out");
+  });
+});
+
+describe("SettingsWindow → words", () => {
+  it("says today for a daily allowance", () => {
+    expect(wordsUsedLabel("day")).toBe("Words used today");
+    expect(wordsUsedLabel("month")).toBe("Words used this month");
   });
 });

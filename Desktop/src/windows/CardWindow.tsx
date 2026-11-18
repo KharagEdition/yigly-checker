@@ -106,9 +106,13 @@ export function CardWindow({ view }: { view: View | null }) {
     return () => ro.disconnect();
   });
 
+  // The card takes keys only while the feedback form is open (it is focusable then, and never
+  // otherwise, so the app being written in keeps the caret): Escape closes the form. The card
+  // itself closes with × or the pill.
   useEffect(() => {
+    if (!draft) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") (draft ? closeForm() : ipc.closeCard());
+      if (e.key === "Escape") closeForm();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -283,7 +287,8 @@ export function CardWindow({ view }: { view: View | null }) {
           {checked && cards.length === 0 && (
             <div className="empty">
               <p>
-                <b>No suggestions.</b> Keep writing — Yigly checks as you go.
+                <b>No suggestions.</b>{" "}
+                {view.autoCheck ? "Keep writing — Yigly checks as you go." : "Keep writing, then click the pill to check again."}
               </p>
             </div>
           )}

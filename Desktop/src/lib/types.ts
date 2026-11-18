@@ -58,6 +58,8 @@ export interface View {
   docked: "left" | "right" | null;
   /** The card was opened by hovering this underlined fix: show only it. */
   focusIssue: number | null;
+  /** Yigly checks while typing (else only when the pill is clicked). */
+  autoCheck: boolean;
 }
 
 /** Versions of the whole text from Rewrite, Humanize or Translate. */

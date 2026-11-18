@@ -518,6 +518,20 @@ unsafe fn mark_private() {
     }
 }
 
+/// The user's "Copy": `text` on the clipboard like any copy (kept in Clipboard History, unlike a fix
+/// Yigly pastes for them).
+pub fn copy_text(text: &str) -> bool {
+    let bytes: Vec<u8> = text.encode_utf16().chain(std::iter::once(0)).flat_map(u16::to_ne_bytes).collect();
+    unsafe {
+        if OpenClipboard(None).is_err() {
+            return false;
+        }
+        let ok = EmptyClipboard().is_ok() && set_global(CF_UNICODETEXT, &bytes);
+        let _ = CloseClipboard();
+        ok
+    }
+}
+
 /// Puts `text` on the clipboard, marked private.
 unsafe fn set_clipboard_text(text: &str) -> bool {
     let bytes: Vec<u8> = text.encode_utf16().chain(std::iter::once(0)).flat_map(u16::to_ne_bytes).collect();

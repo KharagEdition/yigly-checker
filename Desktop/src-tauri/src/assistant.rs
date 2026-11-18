@@ -80,6 +80,8 @@ pub struct View {
     pub docked: Option<PillSide>,
     /// The card was opened by hovering this underlined fix: it shows only that one.
     pub focus_issue: Option<u32>,
+    /// Checks run while typing (else only when the pill is clicked): the card's words say which.
+    pub auto_check: bool,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, PartialEq, Eq)]
@@ -172,6 +174,10 @@ impl Assistant {
     pub fn view(&self) -> View {
         let session = self.session.state();
         let signed_in = self.signed_in();
+        let (dock, auto_check) = {
+            let s = self.settings.lock().unwrap();
+            (s.pill_dock, s.auto_check)
+        };
         View {
             cards: cards(&session),
             pill: pill_kind(&session, signed_in),
@@ -179,8 +185,9 @@ impl Assistant {
             app: self.field.lock().unwrap().as_ref().map(|f| f.app.clone()),
             signed_in,
             card_open: self.card_open.load(Ordering::SeqCst),
-            docked: self.settings.lock().unwrap().pill_dock.map(|d| if d.right { PillSide::Right } else { PillSide::Left }),
+            docked: dock.map(|d| if d.right { PillSide::Right } else { PillSide::Left }),
             focus_issue: *self.focus_issue.lock().unwrap(),
+            auto_check,
             session,
         }
     }
