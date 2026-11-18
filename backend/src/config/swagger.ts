@@ -1067,7 +1067,7 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
         tags: ['✍️ Grammar'],
         summary: 'Check text for grammar errors (v2, richer response)',
         description:
-          'Same request contract and corrections as `/v1/grammar/check`, plus `engine` (which engine produced the result) and `summary` (correction counts by error type). This is the endpoint the Android app uses. Counts against the daily token quota of the user.',
+          'Same request contract and corrections as `/v1/grammar/check`, plus `engine` (which engine produced the result) and `summary` (correction counts by error type). Stable: the endpoint every Yigly client uses; fields are only ever added. Counts against the daily token quota of the user.',
         operationId: 'grammarCheckV2',
         security: [{ BearerAuth: [] }],
         requestBody: {

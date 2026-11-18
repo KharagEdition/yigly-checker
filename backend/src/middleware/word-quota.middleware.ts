@@ -24,6 +24,9 @@ import {
   type WordReservation,
 } from '../repositories/word-usage.repository';
 import { billableWords, TIBETAN_WORD_WEIGHT } from '../utils/word-count';
+import { detectLanguage } from '../utils/language.detector';
+import { canonicalLanguage } from '../utils/language-names';
+import { sanitizeForAi } from '../utils/text-sanitizer';
 import { EXTRA_TASKS, type Plan, type PlanLimits } from '../domain/plans';
 import { AppError } from './error.middleware';
 import logger from '../utils/logger';
@@ -60,7 +63,13 @@ export function wordsForRequest(task: WordTask, body: Record<string, unknown>): 
     // Generated text is charged up front at the requested length (maxLength is in characters):
     // about 6 characters per English word, 5 per Tibetan syllable (× its weight).
     const maxLength = typeof body.maxLength === 'number' ? body.maxLength : 0;
-    const generated = /^(bo|bod|tibetan)$/i.test(String(body.language ?? ''))
+    // The output language is decided the way content.service decides it: "auto" (the default) means
+    // the prompt's script, and a named language counts under any alias ("Tibetan", "bod", "BO").
+    // Audit 2026-11-17 API-9: only the labels bo/bod/tibetan were matched, so a Tibetan prompt with
+    // "auto" was charged Tibetan output at the English rate (about 3.6 times too little).
+    const label = String(body.language ?? 'auto');
+    const outputLanguage = label === 'auto' ? detectLanguage(sanitizeForAi(prompt, 2000)) : canonicalLanguage(label);
+    const generated = outputLanguage === 'bo'
       ? Math.ceil(maxLength / 5) * TIBETAN_WORD_WEIGHT
       : Math.ceil(maxLength / 6);
     return { text: prompt, words: billableWords(prompt) + generated };

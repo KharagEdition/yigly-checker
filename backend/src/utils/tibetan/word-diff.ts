@@ -110,9 +110,13 @@ function slide(a: string, b: string, sp: Span): Span {
   return { s, e, j1, j2 };
 }
 
-/** Is this inserted text only particles (or only punctuation)? */
-function attachesLeft(inserted: string): boolean {
-  return inserted.split(/[་།s]+/).filter(Boolean).every((syllable) => DEPENDENT_FORMS.has(syllable));
+/**
+ * Is this inserted text only particles (or only punctuation)? Split on tsheg, shad and whitespace
+ * (audit 2026-11-17 API-9 fixed `[་།s]`, which split on the letter "s" and not on spaces).
+ * Exported for tests.
+ */
+export function attachesLeft(inserted: string): boolean {
+  return inserted.split(/[་།\s]+/).filter(Boolean).every((syllable) => DEPENDENT_FORMS.has(syllable));
 }
 
 function expandStart(t: string, s: number): number {

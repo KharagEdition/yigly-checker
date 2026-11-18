@@ -1,8 +1,8 @@
 /**
- * Grammar v2 — experimental "analyze" pipeline.
+ * Grammar v2: the "analyze" pipeline behind `/v1/grammar/check-v2`.
  *
- * Isolated from the production `/v1/grammar/check` so we can iterate on quality
- * without risking the working endpoint. It reuses the tested core
+ * STABLE (audit 2026-11-17, API-6): this is the endpoint the clients use, so its response is a public
+ * contract. Add fields; do not remove or rename them. It reuses the tested core
  * (grammarService.check → gibberish gate + LanguageTool hybrid + LLM + diff)
  * and adds a richer analysis layer:
  *   - `engine`: which engine produced the result (languagetool | llm+diff),
