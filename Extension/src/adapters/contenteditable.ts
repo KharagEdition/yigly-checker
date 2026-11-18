@@ -112,6 +112,17 @@ export function offsetOf(map: TextMap, node: Node, nodeOffset: number): number |
   return null;
 }
 
+/**
+ * The selection that can see inside this element: a shadow root's own (Chrome) when the editor is
+ * in a shadow tree, where the document's selection only reports the shadow host (audit EXT-7).
+ */
+function selectionOf(el: HTMLElement): Selection | null {
+  const root = el.getRootNode();
+  const own = (root as { getSelection?: () => Selection | null }).getSelection;
+  if (typeof ShadowRoot !== "undefined" && root instanceof ShadowRoot && typeof own === "function") return own.call(root);
+  return el.ownerDocument.getSelection();
+}
+
 export class ContentEditableAdapter implements EditorAdapter {
   private readonly ime: CompositionWatch;
 
@@ -131,7 +142,7 @@ export class ContentEditableAdapter implements EditorAdapter {
   }
 
   getSelection(): { start: number; end: number } | null {
-    const sel = this.el.ownerDocument.getSelection();
+    const sel = selectionOf(this.el);
     if (!sel || sel.rangeCount === 0) return null;
     const r = sel.getRangeAt(0);
     if (!this.el.contains(r.startContainer)) return null;
@@ -158,16 +169,24 @@ export class ContentEditableAdapter implements EditorAdapter {
   }
 
   rectsFor(start: number, end: number): Box[] {
-    const r = this.range(start, end);
-    if (!r) return [];
-    return Array.from(r.getClientRects())
-      .filter((x) => x.width > 0 && x.height > 0)
-      .map(toBox);
+    return this.rectsForAll([{ start, end }])[0] ?? [];
+  }
+
+  rectsForAll(ranges: { start: number; end: number }[]): Box[][] {
+    if (ranges.length === 0) return [];
+    const map = this.map();
+    return ranges.map(({ start, end }) => {
+      const r = this.range(start, end, map);
+      if (!r) return [];
+      return Array.from(r.getClientRects())
+        .filter((x) => x.width > 0 && x.height > 0)
+        .map(toBox);
+    });
   }
 
   private select(start: number, end: number): Range | null {
     const r = this.range(start, end);
-    const sel = this.el.ownerDocument.getSelection();
+    const sel = selectionOf(this.el);
     if (!r || !sel) return null;
     this.el.focus();
     sel.removeAllRanges();
