@@ -87,6 +87,14 @@
   "exact": 56.2,
   "false_alarm": "6/32"
  },
+ "LOCAL gemini-nano-proofreader-endfix": {
+  "n": 354,
+  "P": 83.6,
+  "R": 56.1,
+  "F05": 76.1,
+  "exact": 36.7,
+  "false_alarm": "2/32"
+ },
  "Harper first, else ling": {
   "n": 351,
   "P": 82.2,
@@ -135,6 +143,14 @@
   "exact": 39.9,
   "false_alarm": "4/32"
  },
+ "LOCAL gemini-nano-prompt-minimal": {
+  "n": 354,
+  "P": 69.6,
+  "R": 76.2,
+  "F05": 70.8,
+  "exact": 48.0,
+  "false_alarm": "9/32"
+ },
  "qwen/qwen3-235b-a22b-2507": {
   "n": 235,
   "P": 66.4,
@@ -150,6 +166,14 @@
   "F05": 66.5,
   "exact": 42.1,
   "false_alarm": "15/32"
+ },
+ "LOCAL gemini-nano-proofreader": {
+  "n": 354,
+  "P": 69.5,
+  "R": 55.8,
+  "F05": 66.3,
+  "exact": 27.7,
+  "false_alarm": "21/32"
  },
  "LOCAL qwen3-1.7b": {
   "n": 354,
@@ -174,6 +198,14 @@
   "F05": 57.1,
   "exact": 18.4,
   "false_alarm": "0/32"
+ },
+ "LOCAL gemini-nano-prompt": {
+  "n": 354,
+  "P": 50.1,
+  "R": 78.5,
+  "F05": 54.0,
+  "exact": 41.0,
+  "false_alarm": "11/32"
  },
  "harper": {
   "n": 354,

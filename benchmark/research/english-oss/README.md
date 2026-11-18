@@ -14,6 +14,9 @@ Nothing here runs in the app. No user text is used; the cases are the benchmark'
 | `run.mjs` | Harper (`harper.js`, in-process WASM) and a local LanguageTool server over every case. The first suggestion of each non-overlapping match is applied. Env: `DIALECT` (Harper: American, British, Indian…), `LT_LANG` (`en-US`, `en-GB`), `PROPER=1` (don't flag a capitalised word in mid-sentence as misspelt). Writes `rule-results.json`. |
 | `perrule.mjs` | How often each LanguageTool rule category and each Harper lint kind is right, and the "safe rules" output (only the high-precision categories). Writes `perrule.json`, `safe-results.json`. |
 | `llm-run.mjs` | A small model served by `llama-server` (llama.cpp) on port 8090, with the production grammar prompt. Writes `llm-<name>.json`. |
+| `run-nano.mjs` | Chrome's built-in Gemini Nano. `MODE=prompt`: Prompt API (`LanguageModel`) with the production grammar prompt, or another one from `SYSTEM_FILE` (`nano-minimal-prompt.txt`). `MODE=proofreader`: Proofreader API. Writes `llm-gemini-nano-*.json`. |
+| `cdp2.mjs`, `gemini-nano-ext/` | Starts a **separate** Chrome with its own profile, loads the empty test extension in `gemini-nano-ext/` over the DevTools pipe (`Extensions.loadUnpacked`; Chrome 157 ignores `--load-extension`) and evaluates code in its page, where the Prompt API is available. |
+| `nano-endfix.mjs` | Puts back the final `.`/`?`/`!` that the Proofreader API drops on about 4 answers in 10. Writes `llm-gemini-nano-proofreader-endfix.json`. |
 | `score.py` | Edit-level precision, recall and F0.5, exact match and false alarms for every engine, every local model and the 16 hosted models. |
 | `detail.py` | The share of errors each system fixes per error type and subtype; which rules fire on texts that need no change. |
 | `results/` | The outputs and scores of the 2026-11-18 run. |
@@ -24,7 +27,7 @@ From a scratch folder (not the repo):
 
 ```bash
 REPO=/path/to/yigly-checker
-cp $REPO/benchmark/research/english-oss/* .
+cp -r $REPO/benchmark/research/english-oss/* .
 cp $REPO/benchmark/data/grammar/en.jsonl .
 git -C $REPO show origin/main:benchmark/results/en-fast-2026-10-23/judge-queue/grammar-en.jsonl > judge-grammar.jsonl
 git -C $REPO show origin/main:benchmark/results/en-fast-2026-10-23/judge-queue/mapping.FROZEN.json > mapping.json
@@ -39,7 +42,21 @@ python score.py . safe-results.json
 llama-server -m qwen3-1.7b-q8.gguf --port 8090 -t 8 -c 4096 --jinja &
 REPO=$REPO node llm-run.mjs qwen3-1.7b llm-qwen3-1.7b.json
 python score.py . safe-results.json
+# Gemini Nano (Chrome 138+ on a machine that qualifies; the model download is about 4 GB and goes
+# into PROFILE, never your own Chrome profile). The download starts on the first LanguageModel.create().
+export PROFILE=$PWD/chrome-profile EXT=$PWD/gemini-nano-ext REPO=$REPO
+MODE=prompt node run-nano.mjs gemini-nano-prompt llm-gemini-nano-prompt.json
+SYSTEM_FILE=nano-minimal-prompt.txt MODE=prompt node run-nano.mjs gemini-nano-prompt-minimal llm-gemini-nano-prompt-minimal.json
+MODE=proofreader node run-nano.mjs gemini-nano-proofreader llm-gemini-nano-proofreader.json
+node nano-endfix.mjs
+python score.py . safe-results.json && python detail.py .
 ```
+
+`cdp2.mjs` turns on the `OptimizationGuideOnDeviceModel`, `PromptAPIForGeminiNano` and
+`AIProofreadingAPI` features. Without them, on stock Chrome 157, the Prompt API is still there in an
+extension page but the Proofreader API is not. Chrome 157 reports no sampling settings
+(`LanguageModel.params()` returns `{}`), so `temperature: 0, topK: 1` may be ignored and reruns can
+differ slightly.
 
 ## Scoring method, and its limits
 

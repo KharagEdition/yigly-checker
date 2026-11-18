@@ -20,6 +20,11 @@ def fixed(err, inp, out):
     return False
 
 systems = {"harper": lambda c: rules[c]["harper"], "languagetool": lambda c: rules[c]["languagetool"], "ling-3.0-flash": lambda c: ling.get(c)}
+# Local models and on-device APIs (llm-*.json), when present.
+import glob, os
+for f in sorted(glob.glob(f"{SP}/llm-*.json")):
+    out = {r["case"]: r["text"] for r in json.load(open(f, encoding="utf-8"))["results"]}
+    systems[os.path.basename(f)[4:-5]] = (lambda o: lambda c: o.get(c))(out)
 tot = collections.Counter()
 hit = collections.defaultdict(collections.Counter)
 sub = collections.defaultdict(collections.Counter)

@@ -32,10 +32,14 @@ Scripts, raw outputs and scores: [`benchmark/research/english-oss/`](../../bench
 5. **Recommended engine: Harper** (Apache-2.0, by Automattic). It runs in-process in every one of
    our apps (Node, browser and extension, Rust desktop, and Android/iOS through Rust). Licence and
    fit decide it, more than its score.
-6. **Worth testing next: the AI built into the browser and the phone.** It is free per request:
-   Chrome's Prompt API is stable for extensions (Gemini Nano), Android has ML Kit GenAI
-   Proofreading, and iOS 26 has Apple Foundation Models. We could not measure their quality here
-   (section 6).
+6. **Chrome's built-in AI (Gemini Nano) is the closest free option, but not good enough to replace
+   the server either** (section 6). Measured in an extension on this laptop:
+   - with our production prompt it fixes 79% of errors but changes correct text: F0.5 **54**;
+   - with a stricter "minimal edits" prompt: F0.5 **71**, 9 of 32 false alarms;
+   - Chrome's Proofreader API is as precise as ling (84%, 2 false alarms) but fixes only 56%:
+     F0.5 **76**. It is not switched on in stable Chrome yet.
+
+   Android's ML Kit GenAI Proofreading and iOS 26's Apple Foundation Models are still unmeasured.
 
 ## 2. What was tested
 
@@ -53,6 +57,8 @@ The 16 hosted models' answers come from the 2026-10-23 benchmark run, scored the
 | **Harper 3.2.0** (`harper.js`) | Apache-2.0 | In-process WASM in Node | 17 ms per text, 0.9 s to load |
 | **Qwen3-1.7B** (Q8 GGUF) | Apache-2.0 | llama.cpp, CPU only, 8 threads, production grammar prompt | median 3.2 s, 24 tokens/s |
 | **Gemma 4 E2B** (official QAT Q4 GGUF, 3.3 GB) | Apache-2.0 | same | median 3.1 s, 27 tokens/s |
+| **Gemini Nano, Prompt API** (Chrome 157) | Google's terms, on the user's device | Extension page in a separate Chrome profile; production prompt, then a "minimal edits" prompt; JSON schema output | median 2.6 s / 2.4 s |
+| **Gemini Nano, Proofreader API** (Chrome 157) | same | same, with the `AIProofreadingAPI` feature switched on | median 1.4 s |
 
 **Scoring:** text is split into word and punctuation tokens.
 - **An edit is right** only when it is exactly one of the changes between the input and the
@@ -71,8 +77,12 @@ Details and limits are in the folder's [README](../../benchmark/research/english
 | deepseek-v4.1-flash (best hosted) | 89% | 86% | **88.5** | 68% | 1 of 32 |
 | **ling-3.0-flash (in use)** | 84% | 83% | **83.4** | 59% | 3 of 32 |
 | gemini-2.5-flash-lite (old default) | 73% | 85% | 75.4 | 55% | 5 of 32 |
+| Gemini Nano Proofreader API, final full stop put back | 84% | 56% | 76.1 | 37% | 2 of 32 |
 | Prototype: LanguageTool first, AI only when LT finds nothing (safe rules) | 81% | 54% | 73.5 | 40% | 4 of 32 |
+| Gemini Nano Prompt API, "minimal edits" prompt | 70% | 76% | 70.8 | 48% | 9 of 32 |
 | Gemma 4 E2B, local | 64% | 80% | 66.5 | 42% | **15 of 32** |
+| Gemini Nano Proofreader API, as returned | 70% | 56% | 66.3 | 28% | 21 of 32 |
+| Gemini Nano Prompt API, production prompt | 50% | 79% | 54.0 | 41% | 11 of 32 |
 | Qwen3-1.7B, local | **91%** | 29% | 63.5 | 21% | 0 of 32 |
 | LanguageTool + Harper, safe rules only | 84% | 29% | 60.8 | 20% | 1 of 32 |
 | LanguageTool, all rules (British English, names not flagged) | 60% | 34% | 52.3 | 20% | 7 of 32 |
@@ -183,9 +193,10 @@ So the money argument is weak. The real gains are speed, privacy, offline use an
 **The pattern:** rules show the obvious errors at once and for free, and the AI stays the real
 check. The rules **never decide alone** whether the AI is called for a check the user asked for.
 
-## 6. The AI already built into browsers and phones (free per request; not measured yet)
+## 6. The AI already built into browsers and phones (free per request)
 
-These run a real language model on the user's device at no cost to us:
+These run a real language model on the user's device at no cost to us. Only Chrome's could be
+measured on this laptop:
 
 | Platform | API | State in Nov 2026 | Fit |
 |---|---|---|---|
@@ -200,9 +211,52 @@ Requirements: Chrome's on-device model needs a GPU with more than 4 GB of memory
 the research notes behind this page: Chrome's built-in AI docs, ML Kit GenAI docs, Apple developer
 forums, Microsoft Learn.
 
-**Next step:** score Gemini Nano through the extension's Prompt API on the same 354 cases. This
-laptop has an NVIDIA GPU, so it may qualify. If it reaches about 80 F0.5, the extension could check
-on the device for free on capable machines.
+### Gemini Nano, measured (2026-11-18)
+
+How it ran:
+- **Machine:** this laptop, with an RTX 5070 Laptop GPU (4 GB), 32 GB RAM and Chrome 157 stable.
+  Chrome picks the GPU or CPU backend itself.
+- **Isolation:** a separate Chrome profile with a blank test extension, driven over DevTools. Your
+  own Chrome profile was not used.
+- **Download:** Chrome fetched the models itself on the first `create()`. The Prompt API model took
+  about 35 minutes; the profile grew to 4.4 GB.
+- **Data:** the benchmark's own cases only. Everything ran on the device.
+
+| Way of calling it | F0.5 | Precision | Recall | False alarms | Median time |
+|---|---|---|---|---|---|
+| Prompt API, our production grammar prompt | 54.0 | 50% | 79% | 11 of 32 | 2.6 s |
+| Prompt API, "minimal edits" prompt ([`nano-minimal-prompt.txt`](../../benchmark/research/english-oss/nano-minimal-prompt.txt)) | 70.8 | 70% | 76% | 9 of 32 | 2.4 s |
+| Proofreader API, as returned | 66.3 | 70% | 56% | 21 of 32 | 1.4 s |
+| Proofreader API, final full stop put back | **76.1** | **84%** | 56% | **2 of 32** | 1.4 s |
+| *ling-3.0-flash (server, today)* | *83.4* | *84%* | *83%* | *3 of 32* | *about 1 s* |
+
+What this means:
+- **Nano finds errors almost as well as the hosted model.** With either prompt it fixes 80–82% of
+  grammar errors and 94–96% of spelling errors (ling: 89% and 98%).
+- **But it also changes text that was right.** With our production prompt it:
+  - turns "4 June" into "June 4th";
+  - adds Oxford commas and commas after short opening phrases;
+  - swaps commas for semicolons.
+
+  A prompt that forbids this (keep the writer's spelling, dates and optional commas) lifts F0.5
+  from 54 to 71. That prompt was written after looking at these same cases, so 71 is optimistic.
+- **The Proofreader API is the precise one.** It edits only what is wrong, matching ling's
+  precision, but misses 44% of errors: word choice 43%, grammar 58% (ling 83% and 89%).
+- **The Proofreader has a quirk.** In Chrome 157 it drops the final `.`, `?` or `!` from its
+  corrected text on 132 of 354 answers. That alone made 19 of its 21 false alarms. Putting the mark
+  back is one line of client code ([`nano-endfix.mjs`](../../benchmark/research/english-oss/nano-endfix.mjs)).
+- **Availability.** On stock Chrome 157 the Prompt API is present in extension pages. The
+  Proofreader API is **not**: it appeared only with the `AIProofreadingAPI` feature switched on.
+- **Speed.** 1.4–2.6 s per text here, so it is not faster than the server (about 1 s). Time grew
+  with text length, to 5–9 s on the longest cases.
+
+**So:** no way of calling Nano reaches ling's 83 F0.5. Nano is not a drop-in replacement for the
+server check. It is a candidate for a precise **"basic check" on capable machines**, alongside or
+instead of Harper's rules:
+- the Proofreader once it ships;
+- or the Prompt API with a strict prompt, if the false alarms can be brought down further.
+
+That needs a fresh, reviewed set of cases first, because the minimal-edits prompt was tuned on this one.
 
 ## 7. Licences: what we may ship (Yigly is closed source)
 
@@ -236,8 +290,14 @@ on the device for free on capable machines.
    - Keyboards last: they need a small Rust library for Android/iOS and a check of the iOS
      keyboard's memory limit.
    - Measure precision on fresh cases first, because the safe groups were picked on this set.
-4. **Test the built-in device AI next.** Gemini Nano via the extension's Prompt API, on the same
-   354 cases. It is the only option that could give AI-level checks at zero cost per request.
+4. **Do not move the extension's real check to Gemini Nano.** Measured, it reaches F0.5 54–71
+   through the Prompt API and 76 through the not-yet-shipped Proofreader API, against 83 for ling.
+   Revisit it as a free "basic check" on capable machines:
+   - when Chrome ships the Proofreader API;
+   - or after testing a strict Prompt API prompt on fresh, reviewed cases.
+
+   Measure ML Kit GenAI Proofreading and Apple Foundation Models on a device before planning
+   anything on the phones.
 5. **Do not self-host LanguageTool or a small model on Heroku** for cost reasons. Revisit only if
    English volume passes tens of millions of checks a month, or if a privacy promise requires that
    no text leaves our servers to a model provider.
@@ -245,8 +305,11 @@ on the device for free on capable machines.
 ## 9. Not verified
 
 - How much memory the LanguageTool server needs under load (only the idle process was seen).
-- Gemini Nano, Apple Foundation Models and ML Kit quality on our cases.
+- Apple Foundation Models and ML Kit quality on our cases. Gemini Nano was measured on one laptop
+  only. Results on weaker machines, on the CPU-only backend, or after a Chrome model update may
+  differ, and Chrome 157 reports no sampling settings, so reruns can differ slightly.
+- The "minimal edits" prompt for Nano on fresh cases (it was written after seeing these).
 - Whether an iOS keyboard extension may call Apple Foundation Models.
 - How an Android IME behaves with a 1–3 GB model in memory.
 - Harper's quality on a published test set (none exists); our cases are AI-written and unreviewed.
-- Whether Chrome's Proofreader API reaches stable after Chrome 146.
+- When Chrome's Proofreader API is switched on by default: still off in stable Chrome 157.
