@@ -1,0 +1,186 @@
+{
+ "deepseek/deepseek-v4.1-flash": {
+  "n": 354,
+  "P": 89.3,
+  "R": 85.5,
+  "F05": 88.5,
+  "exact": 67.8,
+  "false_alarm": "1/32"
+ },
+ "deepseek/deepseek-v4.1-flash-1017": {
+  "n": 354,
+  "P": 87.3,
+  "R": 85.3,
+  "F05": 86.9,
+  "exact": 65.8,
+  "false_alarm": "1/32"
+ },
+ "deepseek/deepseek-v4-flash": {
+  "n": 354,
+  "P": 83.7,
+  "R": 84.8,
+  "F05": 83.9,
+  "exact": 61.0,
+  "false_alarm": "4/32"
+ },
+ "inclusionai/ling-3.0-flash": {
+  "n": 354,
+  "P": 83.5,
+  "R": 83.0,
+  "F05": 83.4,
+  "exact": 58.5,
+  "false_alarm": "3/32"
+ },
+ "bytedance-seed/seed-2.0-mini": {
+  "n": 354,
+  "P": 83.5,
+  "R": 82.6,
+  "F05": 83.3,
+  "exact": 60.7,
+  "false_alarm": "5/32"
+ },
+ "nvidia/nemotron-3.5-lightning": {
+  "n": 352,
+  "P": 86.9,
+  "R": 71.0,
+  "F05": 83.2,
+  "exact": 53.4,
+  "false_alarm": "1/32"
+ },
+ "inclusionai/ling-3.1-flash": {
+  "n": 351,
+  "P": 80.5,
+  "R": 83.9,
+  "F05": 81.1,
+  "exact": 57.5,
+  "false_alarm": "4/32"
+ },
+ "bytedance-seed/seed-1.6-flash": {
+  "n": 327,
+  "P": 79.1,
+  "R": 80.7,
+  "F05": 79.4,
+  "exact": 56.9,
+  "false_alarm": "7/32"
+ },
+ "google/gemma-4-31b-it": {
+  "n": 354,
+  "P": 77.5,
+  "R": 86.3,
+  "F05": 79.1,
+  "exact": 58.2,
+  "false_alarm": "9/32"
+ },
+ "qwen/qwen3.7-flash": {
+  "n": 354,
+  "P": 77.9,
+  "R": 82.0,
+  "F05": 78.6,
+  "exact": 57.3,
+  "false_alarm": "5/32"
+ },
+ "qwen/qwen3.6-35b-a3b": {
+  "n": 354,
+  "P": 74.6,
+  "R": 84.3,
+  "F05": 76.4,
+  "exact": 56.2,
+  "false_alarm": "6/32"
+ },
+ "Harper first, else ling": {
+  "n": 351,
+  "P": 82.2,
+  "R": 57.6,
+  "F05": 75.7,
+  "exact": 43.9,
+  "false_alarm": "5/32"
+ },
+ "gemini-2.5-flash-lite": {
+  "n": 354,
+  "P": 73.4,
+  "R": 84.6,
+  "F05": 75.4,
+  "exact": 54.5,
+  "false_alarm": "5/32"
+ },
+ "gemini-3.1-flash-lite": {
+  "n": 354,
+  "P": 72.4,
+  "R": 85.6,
+  "F05": 74.7,
+  "exact": 55.1,
+  "false_alarm": "14/32"
+ },
+ "google/gemma-4-26b-a4b-it": {
+  "n": 354,
+  "P": 72.0,
+  "R": 87.1,
+  "F05": 74.6,
+  "exact": 55.6,
+  "false_alarm": "10/32"
+ },
+ "meta-llama/llama-4-maverick": {
+  "n": 344,
+  "P": 72.1,
+  "R": 83.7,
+  "F05": 74.2,
+  "exact": 51.5,
+  "false_alarm": "14/32"
+ },
+ "prototype: LT first, else ling": {
+  "n": 351,
+  "P": 80.8,
+  "R": 53.9,
+  "F05": 73.5,
+  "exact": 39.9,
+  "false_alarm": "4/32"
+ },
+ "qwen/qwen3-235b-a22b-2507": {
+  "n": 235,
+  "P": 66.4,
+  "R": 86.4,
+  "F05": 69.6,
+  "exact": 55.7,
+  "false_alarm": "9/26"
+ },
+ "LOCAL gemma4-e2b": {
+  "n": 354,
+  "P": 63.9,
+  "R": 79.7,
+  "F05": 66.5,
+  "exact": 42.1,
+  "false_alarm": "15/32"
+ },
+ "LOCAL qwen3-1.7b": {
+  "n": 354,
+  "P": 90.7,
+  "R": 28.8,
+  "F05": 63.5,
+  "exact": 21.2,
+  "false_alarm": "0/32"
+ },
+ "LT + Harper (safe rules)": {
+  "n": 354,
+  "P": 84.2,
+  "R": 28.8,
+  "F05": 60.8,
+  "exact": 19.8,
+  "false_alarm": "1/32"
+ },
+ "languagetool": {
+  "n": 354,
+  "P": 85.7,
+  "R": 24.4,
+  "F05": 57.1,
+  "exact": 18.4,
+  "false_alarm": "0/32"
+ },
+ "harper": {
+  "n": 354,
+  "P": 88.4,
+  "R": 15.5,
+  "F05": 45.5,
+  "exact": 13.0,
+  "false_alarm": "1/32"
+ }
+}
