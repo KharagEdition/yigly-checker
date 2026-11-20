@@ -5,6 +5,7 @@ import React from "react";
 import { createRoot } from "react-dom/client";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
+import { API_BASE_URL } from "@/lib/config";
 import { LocaleProvider } from "@/lib/i18n";
 import { useCloseOnOutsideClick } from "@/lib/selection-prefs";
 import { Highlights } from "@/components/editor/highlights";
@@ -12,6 +13,9 @@ import { SelectionHighlight } from "@/components/editor/selection/highlight";
 import { useSelectionAssist } from "@/components/editor/selection/useSelectionAssist";
 import { SelectionAssistView } from "@/components/editor/selection/SelectionAssist";
 import "../../src/app/writing/editor.css";
+
+// Never run against a real API: the requests must go to the local mock.
+if (!API_BASE_URL.startsWith("http://127.0.0.1:")) throw new Error(`Harness API is ${API_BASE_URL}, not the local mock`);
 
 const plan = new URLSearchParams(location.search).get("plan") === "free" ? "free" : "premium";
 const token = new URLSearchParams(location.search).get("token") === "free" ? "free" : plan;

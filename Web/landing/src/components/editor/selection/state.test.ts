@@ -63,13 +63,13 @@ describe("selection assist popup: tab state machine", () => {
 
     s = reducer(s, { type: "undone", range: { from: 1, to: 12 } });
     expect(s.text).toBe("have an apple");
-    expect(s.results).toBe(beforeTranslate);
+    expect(s.results).toEqual(beforeTranslate);
     expect(s.tab).toBe("translate");
     expect(s.applied).toBe("fix");
 
     s = reducer(s, { type: "undone", range: { from: 1, to: 10 } });
     expect(s.text).toBe("has a apple");
-    expect(s.results).toBe(beforeFix);
+    expect(s.results).toEqual(beforeFix);
     expect(s.tab).toBe("fix");
     expect(s.undo).toHaveLength(0);
     expect(reducer(s, { type: "undone", range: { from: 0, to: 0 } })).toBe(s);
@@ -160,3 +160,30 @@ describe("fixes left after an Accept", () => {
     expect(applyFixesToText("have a apple", left.map((l) => ({ ...l, written: l.suggestion })))).toBe("have an apple.");
   });
 });
+
+describe("review findings (regressions)", () => {
+  it("a request still running when another tab applies is never kept or restored as loading", () => {
+    let s = opened();
+    s = reducer(s, { type: "request", tab: "fix", key: FIX_KEY, req: 1, gen: s.gen });
+    s = reducer(s, { type: "request", tab: "rewrite", key: "funny", req: 2, gen: s.gen });
+    s = answer(s, "rewrite", "formal", ["A."], 3);
+    s = reducer(s, { type: "applied", tab: "rewrite", range: { from: 1, to: 3 }, text: "A.", keep: s.results.rewrite, token: 0 });
+    // The running "funny" request is not kept as loading (its chip can run again).
+    expect(s.results.rewrite.funny).toBeUndefined();
+    expect(s.results.rewrite.formal?.status).toBe("done");
+    s = reducer(s, { type: "undone", range: { from: 1, to: 10 } });
+    // Undo does not bring back Fix stuck on loading: Fix runs again.
+    expect(s.results.fix[FIX_KEY]).toBeUndefined();
+    expect(needsRun({ ...s, tab: "fix" }, true)).toEqual({ tab: "fix", key: FIX_KEY });
+  });
+
+  it("an Undo that could not put back exactly the old text follows what is there and drops the old results", () => {
+    let s = answer(opened(), "fix", FIX_KEY, { items: [fix("a", 0, 3, "has", "have")] });
+    s = reducer(s, { type: "applied", tab: "fix", range: { from: 1, to: 12 }, text: "have an apple", keep: {}, token: 0 });
+    s = reducer(s, { type: "undone", range: { from: 1, to: 9 }, text: "has an x" });
+    expect(s.text).toBe("has an x");
+    expect(s.results).toEqual({ fix: {}, rewrite: {}, translate: {}, humanize: {} });
+    expect(needsRun(s, true)).toEqual({ tab: "fix", key: FIX_KEY });
+  });
+});
+

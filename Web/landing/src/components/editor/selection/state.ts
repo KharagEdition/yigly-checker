@@ -116,7 +116,8 @@ export type Action =
   /** The popup wrote to the document. `keep` is the applying tab's results for the new text. */
   | { type: "applied"; tab: TabId; range: DocRange; text: string; keep: Record<string, Slot>; token: unknown }
   /** The last apply was undone; the range now holds the text from before it. */
-  | { type: "undone"; range: DocRange }
+  /** `text` is the range's text after the Undo when it is not exactly the text from before the apply. */
+  | { type: "undone"; range: DocRange; text?: string }
   | { type: "recheck"; text: string };
 
 export function reducer(state: PopupState, action: Action): PopupState {
@@ -160,19 +161,33 @@ export function reducer(state: PopupState, action: Action): PopupState {
       return { ...state, range: action.range, stale: true, undo: [], applied: null, gen: state.gen + 1 };
     case "applied": {
       if (!state.open || state.stale) return state;
-      const entry: UndoEntry = { tab: action.tab, before: state.text, after: action.text, results: state.results, applied: state.applied, token: action.token };
+      // A request still running is dropped by the new generation: never keep (or restore) it as "loading".
+      const entry: UndoEntry = { tab: action.tab, before: state.text, after: action.text, results: settledResults(state.results), applied: state.applied, token: action.token };
       const results = emptyResults();
-      results[action.tab] = action.keep;
+      results[action.tab] = settled(action.keep);
       return { ...state, range: action.range, text: action.text, results, applied: action.tab, undo: [...state.undo, entry], gen: state.gen + 1 };
     }
     case "undone": {
       const entry = state.undo[state.undo.length - 1];
       if (!entry) return state;
+      if (action.text !== undefined && action.text !== entry.before) {
+        // The text put back is not exactly the old text: its results do not fit it any more.
+        return { ...state, range: action.range, text: action.text, results: emptyResults(), applied: null, tab: entry.tab, undo: state.undo.slice(0, -1), stale: false, gen: state.gen + 1 };
+      }
       return { ...state, range: action.range, text: entry.before, results: entry.results, applied: entry.applied, tab: entry.tab, undo: state.undo.slice(0, -1), stale: false, gen: state.gen + 1 };
     }
     case "recheck":
       return { ...state, text: action.text, results: emptyResults(), stale: false, applied: null, undo: [], gen: state.gen + 1 };
   }
+}
+
+/** The slots that are not waiting for an answer. */
+function settled(slots: Record<string, Slot>): Record<string, Slot> {
+  return Object.fromEntries(Object.entries(slots).filter(([, v]) => v.status !== "loading"));
+}
+
+function settledResults(results: Results): Results {
+  return { fix: settled(results.fix), rewrite: settled(results.rewrite), translate: settled(results.translate), humanize: settled(results.humanize) };
 }
 
 function isCurrent(state: PopupState, a: { tab: TabId; key: string; req: number; gen: number }): boolean {

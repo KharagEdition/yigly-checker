@@ -288,13 +288,17 @@ export function useSelectionAssist(editor: Editor | null, options: SelectionAssi
   useEffect(() => {
     if (!state.open || !editor) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+      if (editor.isDestroyed) return;
+      // Only Escape meant for the editor or the popup (not for another dialog on the page).
+      const at = e.target as Node | null;
+      const ours = !at || at === document || at === document.body || at === document.documentElement || editor.view.dom.contains(at) || inside(at);
+      if (e.key === "Escape" && ours) {
         e.preventDefault();
         close();
       }
     };
     const onDown = (e: MouseEvent) => {
-      if (!opts.current.closeOnOutsideClick || inside(e.target)) return;
+      if (editor.isDestroyed || !opts.current.closeOnOutsideClick || inside(e.target)) return;
       // A click on the highlighted text itself is not outside.
       if (editor.view.dom.contains(e.target as Node)) {
         const at = editor.view.posAtCoords({ left: e.clientX, top: e.clientY });
@@ -383,12 +387,15 @@ export function useSelectionAssist(editor: Editor | null, options: SelectionAssi
     (write: () => void): UndoToken | null => {
       if (!editor) return null;
       const before = stateRef.current.range;
+      const docBefore = editor.state.doc;
       own.current = true;
       try {
         write();
       } finally {
         own.current = false;
       }
+      // Nothing was written: no Undo step (the editor's Undo would undo the user's own last edit).
+      if (editor.state.doc.eq(docBefore)) return null;
       return { doc: editor.state.doc, depth: undoDepth(editor.state), before };
     },
     [editor],
@@ -431,6 +438,7 @@ export function useSelectionAssist(editor: Editor | null, options: SelectionAssi
           })
           .run();
       });
+      if (!token) return false;
       const text = textOfRange(editor.state.doc, out.range.from, out.range.to);
       const left = remainingFixes(items, applied.map((a) => ({ id: a.id, start: a.start, end: a.end, written: a.suggestion })));
       const keep: Record<string, Slot> = { [FIX_KEY]: { status: "done", data: { items: left } } };
@@ -449,6 +457,7 @@ export function useSelectionAssist(editor: Editor | null, options: SelectionAssi
       if (!inner.text || textOfRange(editor.state.doc, st.range.from, st.range.to) !== st.text) return false;
       const out = { range: st.range };
       const token = ownEdit(() => replaceScope(editor, { text: inner.text, range: inner.range }, result, (tr) => finish(tr, inner.range.from, inner.range.to, out)));
+      if (!token) return false;
       // New paragraphs leave the mapped range on the paragraph breaks around them: keep the written text only.
       const written = innerRange(editor.state.doc, out.range);
       if (written.text) out.range = written.range;
@@ -475,7 +484,8 @@ export function useSelectionAssist(editor: Editor | null, options: SelectionAssi
     const inner = innerRange(editor.state.doc, st.range);
     const out = { range: st.range };
     ownEdit(() => replaceScope(editor, { text: inner.text, range: inner.range }, entry.before.trim(), (tr) => finish(tr, st.range.from, st.range.to, out)));
-    dispatch({ type: "undone", range: out.range });
+    // Written as plain text: if that is not exactly the old text (formatting, empty paragraphs), the popup follows what is there.
+    dispatch({ type: "undone", range: out.range, text: textOfRange(editor.state.doc, out.range.from, out.range.to) });
     return true;
   }, [editor, ownEdit]);
 
@@ -483,7 +493,8 @@ export function useSelectionAssist(editor: Editor | null, options: SelectionAssi
     if (!editor) return;
     const st = stateRef.current;
     const next = snappedRange(editor.state.doc, st.range.from, st.range.to);
-    if (!next) {
+    // Typing inside may have made it longer than the popup takes (§5.4): close rather than send it.
+    if (!next || !next.text.trim() || next.text.trim().length > SELECTION_MAX_CHARS) {
       dispatch({ type: "close" });
       return;
     }

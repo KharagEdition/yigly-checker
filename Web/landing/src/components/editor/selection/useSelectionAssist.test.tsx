@@ -1,4 +1,4 @@
-import { act, renderHook, waitFor } from "@testing-library/react";
+import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { Editor } from "@tiptap/core";
 import StarterKit from "@tiptap/starter-kit";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -82,6 +82,7 @@ beforeEach(() => {
   editor = new Editor({ extensions: [StarterKit, SelectionHighlight] });
 });
 afterEach(() => {
+  cleanup();
   vi.useRealTimers();
   editor.destroy();
 });
@@ -472,3 +473,54 @@ describe("the button", () => {
     expect(popupText(result)).toBe("has a apple");
   });
 });
+
+describe("review findings (regressions)", () => {
+  it("a Replace that writes nothing adds no Undo step (popup Undo never undoes the user's own edit)", async () => {
+    editor.commands.setContent(docFor(APPLE));
+    api.checkGrammar.mockResolvedValue(appleAnswer());
+    const { result } = mount();
+    act(() => {
+      editor.commands.insertContentAt(editor.state.doc.content.size - 1, " Yes");
+    });
+    const r = word("has a apple");
+    act(() => result.current.openFor(r.from, r.to));
+    act(() => {
+      // The same text again: the document does not change.
+      expect(result.current.replaceWith("rewrite", "has a apple")).toBe(false);
+    });
+    expect(result.current.state.undo).toHaveLength(0);
+    expect(result.current.undo()).toBe(false);
+    expect(text()).toBe(`${APPLE} Yes`);
+  });
+
+  it("Check again closes the popup when typing made the range longer than 3,000 characters", async () => {
+    editor.commands.setContent(docFor(APPLE));
+    api.checkGrammar.mockResolvedValue(appleAnswer());
+    const { result } = mount();
+    const r = word("has a apple");
+    act(() => result.current.openFor(r.from, r.to));
+    await waitFor(() => expect(fixItems(result)).toHaveLength(2));
+    act(() => {
+      editor.commands.insertContentAt(word("apple").from + 2, "x".repeat(3001));
+    });
+    expect(result.current.state.stale).toBe(true);
+    act(() => result.current.checkAgain());
+    expect(result.current.state.open).toBe(false);
+    expect(api.checkGrammar).toHaveBeenCalledTimes(1);
+  });
+
+  it("Escape meant for another field on the page does not close the popup", () => {
+    editor.commands.setContent(docFor(APPLE));
+    api.checkGrammar.mockResolvedValue(appleAnswer());
+    const { result } = mount();
+    const r = word("has");
+    act(() => result.current.openFor(r.from, r.to));
+    const other = document.body.appendChild(document.createElement("input"));
+    act(() => {
+      other.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    });
+    expect(result.current.state.open).toBe(true);
+    other.remove();
+  });
+});
+
