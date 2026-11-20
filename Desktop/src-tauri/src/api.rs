@@ -62,6 +62,21 @@ pub struct CheckResponse {
     pub possible_issues: Vec<PossibleIssue>,
     pub honorific_register: Option<String>,
     pub meta: Option<AiMeta>,
+    /// A ranged check (selection assist): the range the server used. Absent on a normal check.
+    #[serde(default)]
+    pub selection: Option<SelectionAnswer>,
+}
+
+/// `data.selection` of a ranged check: the range actually used (the requested one grown to whole
+/// words), its text, and that text with the returned fixes applied. UTF-16 offsets into `original`.
+#[derive(Debug, Clone, Deserialize, PartialEq)]
+pub struct SelectionAnswer {
+    pub start: usize,
+    pub end: usize,
+    #[serde(default)]
+    pub original: String,
+    #[serde(default)]
+    pub corrected: String,
 }
 
 /// A check and the `X-Request-ID` it was sent with (feedback points at it).
@@ -83,6 +98,11 @@ pub struct ApiError {
 impl ApiError {
     pub fn network(message: impl Into<String>) -> Self {
         ApiError { message: message.into(), code: None, status: None, details: None }
+    }
+
+    /// The server refused a Premium feature (selection assist, Humanize) for this plan.
+    pub fn is_premium_required(&self) -> bool {
+        self.code.as_deref() == Some("PREMIUM_REQUIRED")
     }
 
     /// The plan refused the check: text too long, or out of words for this period.
@@ -130,6 +150,24 @@ pub struct Rewrite {
 #[async_trait]
 pub trait CheckApi: Send + Sync {
     async fn check(&self, text: &str) -> Result<CheckResult, ApiError>;
+}
+
+/// What the selection popup needs from the backend; a fake in tests.
+#[async_trait]
+pub trait AssistApi: Send + Sync {
+    /// `POST /v1/grammar/check-v2` with `selection` (Premium): fixes inside [start, end) of `text`.
+    async fn check_selection(&self, text: &str, start: usize, end: usize) -> Result<CheckResult, ApiError>;
+    async fn rewrite(&self, text: &str, tone: &str, fresh: bool) -> Result<Rewrite, ApiError>;
+    async fn translate(&self, text: &str, source: &str, target: &str) -> Result<Rewrite, ApiError>;
+    async fn humanize(&self, text: &str, voice: &str) -> Result<Rewrite, ApiError>;
+    /// Whether the signed-in user has Premium (`GET /v1/user/me`, `tier == "paid"`).
+    async fn premium(&self) -> Result<bool, ApiError>;
+}
+
+/// Premium is the `paid` feature tier (Premium, a group that grants it, or a tester role), the
+/// same test as the server's `requirePaidTier`. Anything else, or no tier, is not Premium.
+pub fn is_premium(me: &Value) -> bool {
+    me.get("tier").and_then(Value::as_str) == Some("paid")
 }
 
 #[derive(Debug, Clone, Default)]
@@ -326,9 +364,74 @@ impl CheckApi for ApiClient {
     }
 }
 
+#[async_trait]
+impl AssistApi for ApiClient {
+    async fn check_selection(&self, text: &str, start: usize, end: usize) -> Result<CheckResult, ApiError> {
+        self.signed_in_or_err()?;
+        let request_id = uuid::Uuid::new_v4().to_string();
+        let body = selection_body(text, start, end);
+        let (data, _) = self.send(reqwest::Method::POST, "/v1/grammar/check-v2", Some(&body), Some(&request_id)).await?;
+        let response: CheckResponse = serde_json::from_value(data).map_err(|e| ApiError::network(format!("Unexpected answer from Yigly. ({e})")))?;
+        Ok(CheckResult { response, request_id })
+    }
+
+    async fn rewrite(&self, text: &str, tone: &str, fresh: bool) -> Result<Rewrite, ApiError> {
+        ApiClient::rewrite(self, text, tone, fresh).await
+    }
+
+    async fn translate(&self, text: &str, source: &str, target: &str) -> Result<Rewrite, ApiError> {
+        ApiClient::translate(self, text, source, target).await
+    }
+
+    async fn humanize(&self, text: &str, voice: &str) -> Result<Rewrite, ApiError> {
+        ApiClient::humanize(self, text, voice).await
+    }
+
+    async fn premium(&self) -> Result<bool, ApiError> {
+        self.signed_in_or_err()?;
+        Ok(is_premium(&self.me().await?))
+    }
+}
+
+/// The body of a ranged check: the text exactly as given (never trimmed) and the range.
+fn selection_body(text: &str, start: usize, end: usize) -> Value {
+    serde_json::json!({ "text": text, "language": "auto", "selection": { "start": start, "end": end } })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_ranged_check_sends_the_text_untrimmed_with_the_range() {
+        let b = selection_body("  i has a apple \n", 4, 7);
+        assert_eq!(b["text"], "  i has a apple \n");
+        assert_eq!(b["selection"], serde_json::json!({ "start": 4, "end": 7 }));
+        assert_eq!(b["selection"].as_object().unwrap().len(), 2, "no other keys");
+    }
+
+    #[test]
+    fn parses_a_ranged_answer() {
+        let body = r#"{"success":true,"data":{"original":"i has a apple and she dont know","corrected":"i have an apple and she dont know",
+          "isCorrect":false,"language":"en","corrections":[{"error_type":"spelling","original":"has","replacement":"have","start_index":2,
+          "end_index":5,"explanation":"x","confidence":0.9,"group_id":"has"}],"possibleIssues":[],"suggestions":[],"engine":"llm+diff",
+          "selection":{"start":2,"end":13,"original":"has a apple","corrected":"have an apple"},"meta":{}}}"#;
+        let r: CheckResponse = serde_json::from_value(unwrap_data(serde_json::from_str(body).unwrap())).unwrap();
+        assert_eq!(r.selection, Some(SelectionAnswer { start: 2, end: 13, original: "has a apple".into(), corrected: "have an apple".into() }));
+        // A normal answer has none.
+        let r: CheckResponse = serde_json::from_str(r#"{"original":"a","corrections":[]}"#).unwrap();
+        assert_eq!(r.selection, None);
+    }
+
+    #[test]
+    fn premium_is_the_paid_tier_only() {
+        assert!(is_premium(&serde_json::json!({ "tier": "paid", "plan": "premium" })));
+        assert!(!is_premium(&serde_json::json!({ "tier": "free", "plan": "starter" })));
+        assert!(!is_premium(&serde_json::json!({ "plan": "premium" })), "no tier: fail closed");
+        assert!(!is_premium(&Value::Null));
+        let e = ApiError::from_body(403, r#"{"success":false,"error":{"code":"PREMIUM_REQUIRED","message":"Selection assist is available on the Premium plan."}}"#);
+        assert!(e.is_premium_required() && !e.is_plan_limit());
+    }
 
     #[test]
     fn parses_a_check_v2_answer() {

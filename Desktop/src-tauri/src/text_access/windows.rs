@@ -30,11 +30,11 @@ use windows::Win32::System::Ole::{SafeArrayAccessData, SafeArrayDestroy, SafeArr
 use windows::Win32::System::Threading::{OpenProcess, QueryFullProcessImageNameW, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION};
 use windows::Win32::UI::Accessibility::IUIAutomationTextRange;
 use windows::Win32::UI::Input::KeyboardAndMouse::{
-    SendInput, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYEVENTF_KEYUP, KEYEVENTF_UNICODE, VIRTUAL_KEY, VK_CONTROL, VK_DELETE, VK_V,
+    SendInput, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYEVENTF_KEYUP, KEYEVENTF_UNICODE, VIRTUAL_KEY, VK_CONTROL, VK_DELETE, VK_V, VK_Z,
 };
 use windows::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, GetWindowRect, GetWindowTextW, GetWindowThreadProcessId, SetForegroundWindow};
 
-use super::{same_text, AppInfo, Edit, Field, Focus, Rect, TextAccess, WriteError, WriteMethod};
+use super::{same_text, AppInfo, Edit, Field, Focus, Rect, SelectionAt, Selected, TextAccess, WriteError, WriteMethod};
 use crate::issue::{from_utf16, is_hidden_char, utf16};
 use crate::privacy;
 
@@ -421,6 +421,12 @@ fn type_text(text: &str) -> bool {
 
 /// Pause between typed characters (see [type_text]).
 const TYPE_GAP: Duration = Duration::from_millis(6);
+/// Longest text typed key by key; a longer one (a Rewrite or Translate of a selection) is pasted:
+/// 3 000 typed characters would take 18 s. The user's clipboard is put back after the paste.
+const TYPE_MAX_UNITS: usize = 256;
+
+/// Most of a selection read (UTF-16 units): one past the popup's limit, so "too long" is seen.
+const SELECTION_READ: i32 = crate::selection::MAX_SELECTION as i32 + 1;
 
 /// Clipboard formats whose data is an HGLOBAL that can be copied and put back. GDI handles
 /// (bitmaps, metafiles, palettes), owner-drawn and private formats cannot; a bitmap still comes
@@ -911,7 +917,7 @@ impl UiaTextAccess {
             next.extend(utf16(&e.replacement));
             next.extend_from_slice(&working[e.end..]);
             let expected = from_utf16(&next);
-            let plain = !cur.paste_only && !e.replacement.chars().any(is_hidden_char);
+            let plain = !cur.paste_only && !e.replacement.chars().any(is_hidden_char) && e.replacement.encode_utf16().count() <= TYPE_MAX_UNITS;
             if plain {
                 *sent = true;
             }
@@ -929,6 +935,43 @@ impl UiaTextAccess {
         }
         Ok(method)
     }
+}
+
+impl UiaTextAccess {
+    /// The current field, if it is `key`, still has the keyboard focus in the window in front, and
+    /// is still no password or secret field. Checked before every selection read and write.
+    fn still_focused(&self, key: &str) -> Option<&Current> {
+        let cur = self.current.as_ref().filter(|c| c.key == key)?;
+        if unsafe { GetForegroundWindow() } != cur.hwnd {
+            return None;
+        }
+        let focused = self.uia.as_ref()?.get_focused_element().ok()?.get_runtime_id().ok()?;
+        if focused != cur.runtime_id {
+            return None;
+        }
+        if cur.element.is_password().unwrap_or(true)
+            || privacy::is_sensitive_field(&cur.element.get_name().unwrap_or_default(), &cur.element.get_automation_id().unwrap_or_default())
+        {
+            return None;
+        }
+        Some(cur)
+    }
+
+    /// The first selected range, if it holds text (a collapsed one is the caret).
+    fn selected_range(cur: &Current) -> Option<(UITextPattern, UITextRange, String)> {
+        let pattern = cur.element.get_pattern::<UITextPattern>().ok()?;
+        let sel = pattern.get_selection().ok()?.into_iter().next()?;
+        let text = sel.get_text(SELECTION_READ).ok()?;
+        if text.is_empty() {
+            return None;
+        }
+        Some((pattern, sel, text))
+    }
+}
+
+/// The on-screen rectangles of a range, without the empty ones (a line break's).
+fn visible_rects(range: &UITextRange) -> Vec<Rect> {
+    range_rects(range.as_ref()).into_iter().filter(|r| r.width > 0 && r.height > 0).collect()
 }
 
 impl TextAccess for UiaTextAccess {
@@ -1015,6 +1058,60 @@ impl TextAccess for UiaTextAccess {
             let now = if sent { read_part(&cur.element, cur.window).map(|(t, _)| t) } else { None };
             super::after_failure(e, sent, before, now)
         })
+    }
+
+    fn selection(&mut self, key: &str) -> Option<Selected> {
+        let cur = self.still_focused(key)?;
+        let (_, sel, text) = Self::selected_range(cur)?;
+        Some(Selected { text, rects: visible_rects(&sel) })
+    }
+
+    fn selection_at(&mut self, key: &str) -> Option<SelectionAt> {
+        let cur = self.still_focused(key)?;
+        let (pattern, sel, selected) = Self::selected_range(cur)?;
+        // Too long for the popup: no offsets needed.
+        if selected.encode_utf16().count() > crate::selection::MAX_SELECTION {
+            return None;
+        }
+        // The text before the selection, from where the field's text is read (its start, or the
+        // window of a long document), the way the caret's offset is found.
+        let before = doc_from(&pattern, cur.window)?;
+        before.move_endpoint_by_range(TextPatternRangeEndpoint::End, &sel, TextPatternRangeEndpoint::Start).ok()?;
+        let before = before.get_text(MAX_CHARS).ok()?;
+        let (text, _) = read_part(&cur.element, cur.window)?;
+        let (start, end) = crate::selection::selection_offsets(&text, &before, &selected)?;
+        Some(SelectionAt { text, start, end, rects: visible_rects(&sel) })
+    }
+
+    fn read(&mut self, key: &str) -> Option<String> {
+        let cur = self.still_focused(key)?;
+        read_part(&cur.element, cur.window).map(|(t, _)| t)
+    }
+
+    fn undo_last(&mut self, key: &str, now: &str, expected: &str) -> Result<WriteMethod, WriteError> {
+        let Some(cur) = self.still_focused(key) else { return Err(WriteError::FieldGone) };
+        self.focus_target(cur);
+        if !self.on_target(cur) {
+            return Err(WriteError::FieldGone);
+        }
+        let sent = send(&[
+            key_input(VK_CONTROL, 0, Default::default()),
+            key_input(VK_Z, 0, Default::default()),
+            key_input(VK_Z, 0, KEYEVENTF_KEYUP),
+            key_input(VK_CONTROL, 0, KEYEVENTF_KEYUP),
+        ]);
+        if !sent {
+            return Err(WriteError::Failed("The app didn't take the undo.".into()));
+        }
+        if wait_for_text(&cur.element, cur.window, expected, cur.truncated) {
+            return Ok(WriteMethod::Clipboard);
+        }
+        match read_part(&cur.element, cur.window) {
+            // Nothing happened: the caller writes the old text back.
+            Some((t, _)) if same_text(&t, now) => Err(WriteError::Failed("The app's undo did nothing.".into())),
+            Some((t, _)) => Err(WriteError::Partial(t)),
+            None => Err(WriteError::FieldGone),
+        }
     }
 
     fn locate(&mut self, key: &str, text: &str, spots: &[(u32, usize, usize)]) -> Vec<(u32, Vec<Rect>)> {
