@@ -181,15 +181,21 @@ The same shape as today, plus `selection`. For the request above:
 ### 3.4 Words charged
 
 A ranged check is charged the words **of the range used** (after growing), not of the context:
-English words as usual, Tibetan syllables × 3, and at least 1. The charge is made in
+English words as usual, Tibetan syllables × 3. Two floors: at least 1 word, and at least **one
+tenth of the whole `text`'s words** (`SELECTION_CONTEXT_SHARE`). The charge is made in
 `wordsForRequest` (`word-quota.middleware.ts`) from the validated body, with the same
 `snapSelection` the service uses.
 
-Why this is safe: only Premium can make a ranged check; the response gives nothing outside the
-range (so a one-word selection cannot be used to get a whole text corrected for one word); the
-model call is the cached whole-text call, bounded by the 5,000-character limit and the per-user
-rate limit; and Premium's hidden daily fair-use cap still counts these words. The plan's
-characters-per-request limit (none on Premium by default) is still measured on the whole `text`.
+Why the one-tenth floor: only Premium can make a ranged check, and Premium has no visible word
+limit, so the charge only matters for the hidden daily fair-use cap, which exists to bound model
+cost. The model reads the whole context on a ranged check. Charging the selection alone would let
+one account spend that cap on hundreds of times more full-size model calls than normal checks
+allow; with the floor it is at most ten times. A user never sees the difference.
+
+Otherwise safe: the response gives nothing outside the range (so a one-word selection cannot be
+used to get a whole text corrected cheaply); the model call is the cached whole-text call, bounded
+by the 5,000-character limit and the per-user rate limit. The plan's characters-per-request limit
+(none on Premium by default) is still measured on the whole `text`.
 
 Rewrite, Translate and Humanize on a selection are charged as today: the words of the text sent,
 which is the selection.
@@ -409,7 +415,7 @@ stored; the button never appears on a secret field.
 - Grow to whole words first, then drop what still crosses an edge (no partial fixes).
 - Insertions at the edges of the selected words count as inside.
 - A whitespace-only selection is a validation error; clients show no button for it.
-- A ranged check charges the range's words, at least 1.
+- A ranged check charges the range's words, at least 1 and at least a tenth of the whole text's words.
 - Any `selection` field, valid or not, needs Premium; `null` is not "no selection".
 - The popup is Premium as a whole, but the server gates only Fix-with-range and Humanize; Rewrite
   and Translate stay open on the server because Free and Starter users use them in the side panel.

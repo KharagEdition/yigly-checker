@@ -77,17 +77,24 @@ export function wordsForRequest(task: WordTask, body: Record<string, unknown>): 
     return { text: prompt, words: billableWords(prompt) + generated };
   }
   const text = typeof body.text === 'string' ? body.text : '';
-  // A ranged grammar check (selection assist) is charged the words of the range it answers for,
-  // not the context around it; at least 1. Only /check-v2 keeps `selection` in its validated body.
+  // A ranged grammar check (selection assist) is charged the words of the range it answers for, not
+  // the context around it. Two floors: 1 word, and a tenth of the whole text's words, because the
+  // model still reads the context: without it a one-word selection in a 5,000-character text would
+  // make Premium's daily fair-use cap worth hundreds of times more model calls.
+  // Only /check-v2 keeps `selection` in its validated body.
   if (task === 'grammar' && isValidSelection(text, body.selection)) {
     const used = snapSelection(text, body.selection);
-    return { text, words: Math.max(1, billableWords(text.slice(used.start, used.end))) };
+    const selected = billableWords(text.slice(used.start, used.end));
+    return { text, words: Math.max(1, selected, Math.ceil(billableWords(text) / SELECTION_CONTEXT_SHARE)) };
   }
   // A custom voice sends its sample to the model with the text (humanize.service.ts).
   const voiceSample =
     task === 'humanize' && body.voice === 'custom' && typeof body.voiceSample === 'string' ? body.voiceSample : '';
   return { text, words: billableWords(text) + (voiceSample ? billableWords(voiceSample) : 0) };
 }
+
+/** A ranged check is charged at least 1/this of the whole text's words (see wordsForRequest). */
+export const SELECTION_CONTEXT_SHARE = 10;
 
 const PERIOD_WORD = { day: 'today', month: 'this month' } as const;
 

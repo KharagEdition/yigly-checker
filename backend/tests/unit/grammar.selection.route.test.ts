@@ -307,6 +307,15 @@ describe('words charged', () => {
     expect(mockReserve.mock.calls[0][1]).toBe(3); // one syllable × 3
   });
 
+  it('a small range in a long text is charged a tenth of the whole text, so the fair-use cap still bounds model calls', async () => {
+    const long = `${'word '.repeat(400)}i has a apple`; // 404 words
+    mockInvoke.mockResolvedValue(JSON.stringify({ fixed_text: `${'word '.repeat(400)}I have an apple`, honorific_register: 'unknown' }));
+    const res = await as('premium', { text: long, selection: { start: 2002, end: 2005 } }); // "has"
+    expect(res.status).toBe(200);
+    expect(res.body.data.selection).toMatchObject({ original: 'has', corrected: 'have' });
+    expect(mockReserve.mock.calls[0][1]).toBe(41);
+  });
+
   it('a check without a selection is charged the whole text, as before', async () => {
     await as('premium', { text: TEXT });
     expect(mockReserve.mock.calls[0][1]).toBe(8);
