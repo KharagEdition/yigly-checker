@@ -26,7 +26,7 @@ export default defineConfig({
     ],
   },
   define: {
-    "process.env": JSON.stringify({ NEXT_PUBLIC_API_BASE_URL: "http://localhost:4010", NODE_ENV: "development" }),
+    "process.env": JSON.stringify({ NEXT_PUBLIC_API_BASE_URL: "http://127.0.0.1:4010", NODE_ENV: "development" }),
   },
   // The site's PostCSS config is for Tailwind in Next; editor.css is plain CSS.
   css: { postcss: { plugins: [] } },

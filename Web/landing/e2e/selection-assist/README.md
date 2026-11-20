@@ -7,7 +7,7 @@ for end-to-end checks in a real browser without signing in and without any produ
   `SelectionAssistView`, `editor.css`, and the real `api-client` (which sends `fetch` requests).
 - Firebase and `next/link` are replaced by stubs (`stubs/`); a fixed token per plan is put in
   `sessionStorage`.
-- `mock-api.mjs` answers on `http://localhost:4010` and logs every request (path, selection range,
+- `mock-api.mjs` answers on `http://127.0.0.1:4010` (loopback only) and logs every request (path, selection range,
   plan). A ranged grammar check follows the server contract; a ranged check with the Free token
   gets `403 PREMIUM_REQUIRED`.
 

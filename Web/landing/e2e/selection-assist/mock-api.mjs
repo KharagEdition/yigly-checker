@@ -70,4 +70,4 @@ createServer((req, res) => {
         return send(res, 404, { success: false, error: { code: "NOT_FOUND", message: "Not in the mock." } });
     }
   });
-}).listen(PORT, () => console.log(`[mock] listening on http://localhost:${PORT}`));
+}).listen(PORT, "127.0.0.1", () => console.log(`[mock] listening on http://127.0.0.1:${PORT}`));
