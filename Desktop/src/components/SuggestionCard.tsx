@@ -17,7 +17,8 @@ export function SuggestionCard({
   /** `choice`: the option picked on a possible issue. */
   onAccept: (choice?: string) => void;
   onDismiss: () => void;
-  onWrong: () => void;
+  /** "Wrong suggestion?" (left out where there is no feedback form: the selection popup). */
+  onWrong?: () => void;
 }) {
   const bo = isTibetan(card.word.before + card.word.after) ? " bo" : "";
   if (card.options) {
@@ -39,9 +40,11 @@ export function SuggestionCard({
           <button type="button" className="btn" disabled={busy} onClick={onDismiss}>
             Keep as is
           </button>
-          <button type="button" className="link right" onClick={onWrong}>
-            Wrong suggestion?
-          </button>
+          {onWrong && (
+            <button type="button" className="link right" onClick={onWrong}>
+              Wrong suggestion?
+            </button>
+          )}
         </div>
       </article>
     );
@@ -77,9 +80,11 @@ export function SuggestionCard({
         <button type="button" className="btn" disabled={busy} onClick={onDismiss}>
           Dismiss
         </button>
-        <button type="button" className="link right" onClick={onWrong}>
-          Wrong suggestion?
-        </button>
+        {onWrong && (
+          <button type="button" className="link right" onClick={onWrong}>
+            Wrong suggestion?
+          </button>
+        )}
       </div>
     </article>
   );

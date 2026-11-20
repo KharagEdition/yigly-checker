@@ -58,7 +58,9 @@ body {
 /* Pill and card windows are transparent: only their shapes show. */
 html[data-window="pill"] body,
 html[data-window="card"] body,
-html[data-window="marks"] body {
+html[data-window="marks"] body,
+html[data-window="selbtn"] body,
+html[data-window="selpopup"] body {
   background: transparent;
   overflow: hidden;
   user-select: none;
@@ -627,4 +629,69 @@ button:disabled {
 .diff .flag {
   text-decoration: underline dotted var(--muted);
   text-underline-offset: 3px;
+}
+
+/* ── Selection assist ─────────────────────────────────── */
+
+/* The 24 px round button at the end of a selection. */
+.selbtn {
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  background: var(--bg);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+.selbtn .pill-y {
+  font-size: 12px;
+}
+.selbtn:hover {
+  box-shadow: 0 0 0 3px var(--soft), 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+.selbtn-crown {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  width: 13px;
+  height: 13px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--bg);
+  color: #b8860b;
+}
+.crown {
+  vertical-align: -1px;
+  color: #b8860b;
+}
+
+.selpopup .panel-head {
+  padding: 6px 6px 0 8px;
+  border-bottom: 1px solid var(--line);
+}
+.sel-tabs {
+  flex: 1;
+  border-bottom: none;
+}
+.sel-tabs button:disabled {
+  opacity: 0.45;
+}
+.undo.stale {
+  border-color: var(--del);
+}
+.upgrade p {
+  margin: 0 0 10px;
+}
+
+/* The popup's range, softly, while the popup is open (drawn in the marks window). */
+.sel-highlight {
+  position: absolute;
+  background: rgba(66, 133, 244, 0.16);
+  border-radius: 2px;
 }
