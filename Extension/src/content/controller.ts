@@ -22,6 +22,7 @@ import { DEFAULT_SETTINGS, hostOff, type Settings } from "../settings";
 import { ensureTibetanFont } from "../overlay/font";
 import { pageIsDark } from "../overlay/theme";
 import { isTibetan } from "../core/labels";
+import { SelectionAssist } from "./assist";
 
 const PILL = { width: 30, height: 30 };
 const CARD = { width: 380, height: 420 };
@@ -99,9 +100,24 @@ export class Controller {
   private queued: CheckRequest | null = null;
   /** The extension went away under this page: only "reload the page" is left to say. */
   private orphaned = false;
+  /** Yigly is writing into the field (its input events are not the user's typing). */
+  private yiglyWriting = false;
+  /** Selection assist: the button at the end of a selection and its popup. */
+  private readonly assist: SelectionAssist;
 
   constructor(private readonly opts: ControllerOptions) {
     this.doc = opts.doc ?? document;
+    this.assist = new SelectionAssist({
+      doc: this.doc,
+      ask: opts.ask,
+      field: () => (this.field && !this.orphaned ? this.field : null),
+      settings: () => this.settings(),
+      schedule: () => this.schedule(),
+      openPlans: () => opts.openPlans(),
+      setWriting: (on) => {
+        this.yiglyWriting = on;
+      },
+    });
   }
 
   start(): void {
@@ -113,7 +129,10 @@ export class Controller {
     d.addEventListener("focusin", this.onFocusIn, true);
     d.addEventListener("focusout", this.onFocusOut, true);
     d.addEventListener("input", this.onInput, true);
-    d.addEventListener("selectionchange", this.onSelection);
+    // Capture: a textarea's own selectionchange is fired at the textarea.
+    d.addEventListener("selectionchange", this.onSelection, true);
+    d.addEventListener("mousedown", this.onPress, true);
+    d.addEventListener("mouseup", this.onRelease, true);
     d.addEventListener("scroll", this.schedule, true);
     d.addEventListener("mousemove", this.onMouseMove, true);
     d.addEventListener("keydown", this.onKeyDown, true);
@@ -154,6 +173,7 @@ export class Controller {
    */
   authChanged(signedIn: boolean): void {
     if (!this.started) return;
+    this.assist.authChanged(signedIn);
     if (signedIn) {
       if (!this.signedOut && this.session.state.status !== "error") return;
       this.signedOut = false;
@@ -184,6 +204,7 @@ export class Controller {
     if (this.hoverOpen) clearTimeout(this.hoverOpen);
     if (this.hoverClose) clearTimeout(this.hoverClose);
     this.hoverOpen = this.hoverClose = null;
+    this.assist.fieldGone();
     if (this.field) {
       this.session.park(this.field.key);
       this.field.adapter.dispose();
@@ -220,6 +241,8 @@ export class Controller {
       this.schedule();
       return;
     }
+    // Another field: the selection popup belongs to the old one and closes (§5.3).
+    this.assist.fieldGone();
     if (this.field) {
       this.session.park(this.field.key);
       this.field.adapter.dispose();
@@ -264,6 +287,8 @@ export class Controller {
   private deactivate(): void {
     this.active = false;
     this.cardOpen = false;
+    // The button goes; an open selection popup stays until ✕, Escape or (with the setting) a click outside.
+    this.assist.blurred();
     this.schedule();
   }
 
@@ -306,11 +331,14 @@ export class Controller {
     d.removeEventListener("focusin", this.onFocusIn, true);
     d.removeEventListener("focusout", this.onFocusOut, true);
     d.removeEventListener("input", this.onInput, true);
-    d.removeEventListener("selectionchange", this.onSelection);
+    d.removeEventListener("selectionchange", this.onSelection, true);
+    d.removeEventListener("mousedown", this.onPress, true);
+    d.removeEventListener("mouseup", this.onRelease, true);
     d.removeEventListener("scroll", this.schedule, true);
     d.removeEventListener("mousemove", this.onMouseMove, true);
     d.removeEventListener("keydown", this.onKeyDown, true);
     d.defaultView?.removeEventListener("resize", this.schedule);
+    this.assist.fieldGone();
     if (this.field) {
       this.field.adapter.dispose();
       this.resize?.disconnect();
@@ -348,16 +376,35 @@ export class Controller {
     this.notice = null;
     // A page script can fire input events itself; only the user's own typing may start an
     // auto-check, so a page cannot spend the user's quota (security review L3).
-    const byUser = e.isTrusted || Date.now() - this.lastTrustedInput < TRUSTED_INPUT_MS;
+    const byYigly = this.yiglyWriting;
+    const byUser = !byYigly && (e.isTrusted || Date.now() - this.lastTrustedInput < TRUSTED_INPUT_MS);
     this.syncText(byUser);
+    this.assist.input(byYigly);
   };
 
   private readonly onSelection = () => {
-    if (this.active) this.schedule();
+    if (!this.active) return;
+    this.schedule();
+    if (!this.yiglyWriting) this.assist.selectionChanged();
+  };
+
+  /** A mouse press: the selection button waits for the release; a press outside may close the popup. */
+  private readonly onPress = (e: MouseEvent) => {
+    if (!e.isTrusted) return;
+    const t = targetOf(e);
+    if (t instanceof Element && this.isOverlay(t)) return;
+    this.assist.mouseDownAt(e);
+    this.assist.pressedOutside(e.clientX, e.clientY);
+  };
+
+  private readonly onRelease = (e: MouseEvent) => {
+    if (!e.isTrusted) return;
+    if (this.active) this.assist.mouseUp();
   };
 
   private readonly onKeyDown = (e: KeyboardEvent) => {
     if (!e.isTrusted) return; // a page script cannot close the card or the form (security review L1)
+    if (e.key === "Escape" && this.assist.escape()) return;
     if (e.key === "Escape" && this.draft) {
       this.draftClose();
       return;
@@ -860,12 +907,15 @@ export class Controller {
   private view(): OverlayView {
     const win = this.doc.defaultView!;
     const area: place.Rect = { x: 0, y: 0, width: win.innerWidth, height: win.innerHeight };
-    if (!this.active || !this.field) return { pill: null, marks: [], card: null, dark: false };
-    const s = this.session.state;
+    if (!this.field) return { pill: null, marks: [], card: null, dark: false };
     const b = this.field.adapter.box();
     const fieldRect: place.Rect = { x: b.left, y: b.top, width: b.width, height: b.height };
     // Hidden when the field is scrolled out of view.
     if (!place.intersect(fieldRect, area)) return { pill: null, marks: [], card: null, dark: this.dark };
+    // The selection popup stays while focus is elsewhere on the page (only ✕ and Escape close it).
+    const assist = this.assist.view(area);
+    if (!this.active) return { pill: null, marks: [], card: null, dark: this.dark, assist, boFace: this.boFace };
+    const s = this.session.state;
 
     const markBoxes: MarkBox[] = [];
     if (s.text === this.field.adapter.getText()) {
@@ -934,7 +984,7 @@ export class Controller {
         }
       }
     }
-    return { pill, marks: markBoxes, card, dark: this.dark, boFace: this.boFace };
+    return { pill, marks: markBoxes, card, dark: this.dark, boFace: this.boFace, assist };
   }
 
   private focusCard = false;
@@ -943,7 +993,8 @@ export class Controller {
     const v = this.view();
     const focusCard = this.focusCard && v.card !== null;
     this.focusCard = false;
-    if (!v.pill && !v.card && v.marks.length === 0 && !this.mount) return;
+    const assistShown = v.assist !== undefined && (v.assist.button !== null || v.assist.popup !== null);
+    if (!v.pill && !v.card && v.marks.length === 0 && !assistShown && !this.mount) return;
     render(
       h(Overlay, {
         v,
@@ -986,6 +1037,7 @@ export class Controller {
           draftChange: this.draftChange,
           draftSend: (e: MouseEvent) => void this.draftSend(e),
           draftClose: this.draftClose,
+          assist: this.assist.actions,
           cardLeave: () => {
             this.inCard = false;
             if (this.focusIssue !== null) this.onMouseMove(new MouseEvent("mousemove", { clientX: -1, clientY: -1 }));
@@ -1001,6 +1053,11 @@ export class Controller {
   /** Test hook: the current session state. */
   get state() {
     return this.session.state;
+  }
+
+  /** Test hook: selection assist's state. */
+  get assistState() {
+    return this.assist.state;
   }
 }
 

@@ -14,6 +14,7 @@ export const ENDPOINTS = {
   me: "/v1/user/me",
   rewrite: "/v1/tone/adjust",
   translate: "/v1/translation/translate",
+  humanize: "/v1/humanize",
   feedback: "/v1/feedback",
 } as const;
 
@@ -44,6 +45,7 @@ export function errorFromResponse(status: number, body: unknown): WorkerError {
   const rawMax = err?.details?.maxChars;
   const maxChars = typeof rawMax === "number" && Number.isFinite(rawMax) && rawMax > 0 ? Math.floor(rawMax) : undefined;
   if (status === 401) return { kind: "signed_out", code, message };
+  if (status === 403 && code === "PREMIUM_REQUIRED") return { kind: "premium_required", code, message };
   if (code === "TEXT_TOO_LONG_FOR_PLAN" || code === "WORD_LIMIT_REACHED") return { kind: "plan_limit", code, message, maxChars };
   if (status === 429) return { kind: "rate_limited", code, message };
   if (status === 413) return { kind: "plan_limit", code, message, maxChars };

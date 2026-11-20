@@ -5,6 +5,7 @@ export type WorkerErrorKind =
   | "signed_out" // no tokens, or refresh refused: show "Sign in"
   | "plan_limit" // 413 TEXT_TOO_LONG_FOR_PLAN or 429 WORD_LIMIT_REACHED: show the server's message
   | "rate_limited" // other 429: show the error state, no retry loop
+  | "premium_required" // 403 PREMIUM_REQUIRED: the feature is Premium only (selection assist, Humanize)
   | "network" // fetch failed or timed out
   | "server" // 5xx or a body we could not read
   | "bad_request"; // 400 or a message the worker refused
@@ -66,7 +67,7 @@ export interface AccountState {
 /** Longest text the worker accepts for a check (the server's own limit is 5,000). */
 export const MAX_CHECK_CHARS = 5000;
 
-/** The backend takes at most this many characters for Rewrite and Translate (tone/translation schemas). */
+/** The backend takes at most this many characters for Rewrite, Translate and Humanize (their schemas). */
 export const MAX_TOOL_CHARS = 3000;
 
 /** Rewrite styles the backend accepts (tone.schema.ts), in Desktop's order. */
@@ -75,6 +76,25 @@ export type Tone = (typeof TONES)[number];
 
 /** Translate targets offered (Desktop's chips). */
 export const TARGETS = ["en", "bo", "zh", "hi", "ne", "dz"] as const;
+
+/**
+ * Humanize voices offered (humanize.schema.ts). `custom` needs a voice sample, and the extension
+ * has no UI for one (SELECTION-ASSIST.md §1.2), so it is not offered or accepted here.
+ */
+export const VOICES = ["natural", "scholar", "storyteller", "concise"] as const;
+export type Voice = (typeof VOICES)[number];
+
+/** A selected range: UTF-16 offsets into the text sent with it. */
+export interface TextRange {
+  start: number;
+  end: number;
+}
+
+/** Whether the content script may use selection assist (only the answer, never the plan's name). */
+export interface AssistAccess {
+  /** True for Premium, false for Free and Starter, null when not known yet. */
+  premium: boolean | null;
+}
 
 /** A check's answer and the X-Request-ID it was sent with (feedback points at it). */
 export interface CheckReply {
@@ -166,8 +186,23 @@ function toolText(v: unknown): string | null {
   return v;
 }
 
+/**
+ * A ranged check's `selection` (SELECTION-ASSIST.md §3.1): integers, 0 <= start < end <= length,
+ * with at least one non-whitespace character between them. Anything else is refused, never sent.
+ */
+export function validRange(text: string, v: unknown): TextRange | null {
+  if (!v || typeof v !== "object") return null;
+  const { start, end } = v as Record<string, unknown>;
+  if (typeof start !== "number" || typeof end !== "number" || !Number.isSafeInteger(start) || !Number.isSafeInteger(end)) return null;
+  if (start < 0 || start >= end || end > text.length) return null;
+  if (text.slice(start, end).trim() === "") return null;
+  return { start, end };
+}
+
 export type WorkerRequest =
-  | { action: "check"; text: string }
+  | { action: "check"; text: string; selection?: TextRange }
+  | { action: "humanize"; text: string; voice: Voice }
+  | { action: "assistAccess"; fetch: boolean }
   | { action: "getAccount" }
   | { action: "signIn" }
   | { action: "signOut" }
@@ -200,7 +235,18 @@ export function parseWorkerRequest(raw: unknown): WorkerRequest | null {
     case "check":
       if (typeof m.text !== "string") return null;
       if (m.text.trim().length === 0 || m.text.length > MAX_CHECK_CHARS) return null;
-      return { action: "check", text: m.text };
+      if (m.selection === undefined) return { action: "check", text: m.text };
+      {
+        const selection = validRange(m.text, m.selection);
+        return selection ? { action: "check", text: m.text, selection } : null;
+      }
+    case "humanize": {
+      const text = toolText(m.text);
+      if (!text || !(VOICES as readonly unknown[]).includes(m.voice)) return null;
+      return { action: "humanize", text, voice: m.voice as Voice };
+    }
+    case "assistAccess":
+      return { action: "assistAccess", fetch: m.fetch === true };
     case "getAccount":
     case "signIn":
     case "signOut":

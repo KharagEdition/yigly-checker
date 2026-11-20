@@ -45,6 +45,32 @@ export const bo: Partial<Record<MessageKey, string>> = {
   "card.reload": "Yigly གསར་བསྒྱུར་བྱས་པའམ་བཀག་ཡོད། འདིར་བེད་སྤྱོད་བྱེད་པར་ཤོག་ངོས་བསྐྱར་འཇུག་གནང་།",
   "card.noLongerMatches": "གྲོས་འགོ་འདི་ད་ལྟའི་ཡི་གེ་དང་མི་མཐུན།",
 
+  // selection assist. Voice names and "Humanize" are the website's (Web editor.ts); the rest are new drafts.
+  "assist.button": "Yigly: འདེམས་པའི་ཡི་གེ་ལ་ལས་ཀ་བྱེད།",
+  "assist.buttonPremium": "Yigly: འདེམས་པའི་ཡི་གེ་ལ་ལས་ཀ་བྱེད། (Premium)",
+  "assist.popupAria": "Yigly: འདེམས་པའི་ཡི་གེ",
+  "assist.tabsAria": "འདེམས་པའི་ཡི་གེ་ལ་ཅི་བྱེད།",
+  "tab.fix": "བཅོས།",
+  "tab.humanize": "རང་བཞིན་དུ་བསྒྱུར།", // web
+  "assist.checking": "འདེམས་པའི་ཡི་གེ་ཞིབ་བཤེར་བྱེད་བཞིན་པ།",
+  "assist.noMistakes": "འདེམས་པའི་ཡི་གེའི་ནང་ནོར་འཁྲུལ་མེད།",
+  "assist.rewriteIntro": "འདེམས་པའི་ཡི་གེ་བཟོ་ལྟ་འོག་གི་གང་རུང་དུ་བསྐྱར་འབྲི།",
+  "assist.translateIntro": "འདེམས་པའི་ཡི་གེ་འོག་གི་སྐད་ཡིག་ཏུ་སྒྱུར།",
+  "assist.humanizeIntro": "འདེམས་པའི་ཡི་གེ་ཁྱེད་རང་གིས་བྲིས་པ་ལྟར་སྐད་ཚུགས་འོག་གི་གང་རུང་དུ་བསྒྱུར།",
+  "assist.replace": "ཚབ་བཙུགས།",
+  "assist.applied": "བཀོལ་ཟིན།",
+  "assist.changed": "ཡི་གེ་འགྱུར་སོང་།",
+  "assist.checkAgain": "ཡང་བསྐྱར་ཞིབ་བཤེར།",
+  "assist.tryAgain": "ཡང་བསྐྱར་ཚོད་ལྟ།",
+  "assist.selectAgain": "ནོར་འཁྲུལ་ཞིག་བྱུང་། ཡི་གེ་ཡང་བསྐྱར་འདེམས།",
+  "assist.cannotUndo": "ཡི་གེ་འདི་འགྱུར་སོང་བས་ Yigly ཡིས་ཕྱིར་ལྡོག་བྱེད་མི་ཐུབ། ཤོག་ངོས་རང་གི་ཕྱིར་ལྡོག་ (Ctrl+Z) བེད་སྤྱོད་གནང་།",
+  "assist.premium": "འདེམས་པའི་ཡི་གེའི་རོགས་རམ་ Premium ནང་ཡོད།",
+  "assist.signIn": "འདེམས་པའི་ཡི་གེའི་རོགས་རམ་བེད་སྤྱོད་བྱེད་པར་ Yigly ལ་ནང་འཛུལ་གནང་།",
+  "voice.natural": "རང་བཞིན།", // web
+  "voice.scholar": "མཁས་པ།", // web
+  "voice.storyteller": "སྒྲུང་བཤད།", // web
+  "voice.concise": "མདོར་བསྡུས།", // web
+
   // card tabs, Rewrite and Translate
   "tab.review": "བསྐྱར་ཞིབ།", // web
   "tab.rewrite": "བསྐྱར་འབྲི།", // web
@@ -121,6 +147,9 @@ export const bo: Partial<Record<MessageKey, string>> = {
   "options.translateTo": "ཡིག་སྒྱུར་བྱ་ཡུལ།", // web
   "options.translateTo.auto": "རང་འགུལ། བོད་ཡིག་དབྱིན་ཡིག་ཏུ། ཡི་གེ་གཞན་བོད་ཡིག་ཏུ་སྒྱུར།",
   "options.checking": "ཞིབ་བཤེར།",
+  "options.selection": "འདེམས་པའི་ཡི་གེ",
+  "options.closeOnOutsideClick": "ཕྱི་ལོགས་སུ་མནན་ན་ཁ་རྒྱག",
+  "options.closeOnOutsideClickHint": "གཞན་གང་དུ་མནན་ཡང་འདེམས་པའི་ཡི་གེའི་སྒེའུ་ཁུང་ཁ་རྒྱག བཀག་ཡོད་ན་ ✕ དང་ Escape ཁོ་ནས་ཁ་རྒྱག",
   "options.offSites": "ཁྱེད་ཀྱིས་བཀག་པའི་དྲ་ཚིགས།",
   "options.offSites.none": "མེད། དྲ་ཚིགས་ཤིག་ཐོག་ Yigly བཀག་པར་ཡོ་ཆས་ཕྲེང་གི་མཐེབ་བེད་སྤྱོད་གནང་།",
   "options.remove": "བསྐྱར་དུ་ཁ་ཕྱེ།",

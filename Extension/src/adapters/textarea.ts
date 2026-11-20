@@ -39,6 +39,17 @@ export class TextareaAdapter implements EditorAdapter {
     return s === null || e === null ? null : { start: s, end: e };
   }
 
+  /** The selection measured in the mirror, as the underlines are. */
+  getSelectionRects(): Box[] {
+    const sel = this.getSelection();
+    if (!sel || sel.end <= sel.start) return [];
+    return this.rectsFor(sel.start, sel.end);
+  }
+
+  selectionBackward(): boolean {
+    return this.el.selectionDirection === "backward";
+  }
+
   box(): Box {
     return toBox(this.el.getBoundingClientRect());
   }

@@ -1,5 +1,5 @@
 // User settings (plan §4 steps 7–8, §7.5): pause, sites turned off, "Check while I type", UI
-// language and the translate-to language. One object in storage.local; content scripts read it and
+// language, the translate-to language and how the selection popup closes. One object in storage.local; content scripts read it and
 // follow changes live. No tokens and no user text are ever stored here.
 
 export type UiLang = "auto" | "en" | "bo";
@@ -14,6 +14,11 @@ export interface Settings {
   uiLang: UiLang;
   /** Translate tab's language; null = Tibetan text → English, anything else → Tibetan. */
   translateTo: string | null;
+  /**
+   * Selection assist: also close the popup on a click outside it and the selection (off by
+   * default: only ✕ and Escape close it). docs/engineering/SELECTION-ASSIST.md §1.2 rule 5.
+   */
+  closeSelectionPopupOnOutsideClick: boolean;
 }
 
 export const SETTINGS_KEY = "settings";
@@ -25,6 +30,7 @@ export const DEFAULT_SETTINGS: Settings = Object.freeze({
   offSites: [],
   uiLang: "auto",
   translateTo: null,
+  closeSelectionPopupOnOutsideClick: false,
 }) as Settings;
 
 /** Translate targets offered (Desktop's chips; codes the backend accepts). */
@@ -71,6 +77,7 @@ export function parseSettings(raw: unknown): Settings {
     offSites,
     uiLang: r.uiLang === "en" || r.uiLang === "bo" ? r.uiLang : "auto",
     translateTo: typeof r.translateTo === "string" && (TRANSLATE_LANGS as readonly string[]).includes(r.translateTo) ? r.translateTo : null,
+    closeSelectionPopupOnOutsideClick: r.closeSelectionPopupOnOutsideClick === true,
   };
 }
 

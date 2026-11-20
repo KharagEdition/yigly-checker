@@ -3,7 +3,7 @@
 // Undo step). State lives in the content-script controller; these only draw it.
 
 import { isTibetan } from "../core/labels";
-import { TARGETS, TONES } from "../bg/wire";
+import { TARGETS, TONES, VOICES } from "../bg/wire";
 import { t, type MessageKey } from "../i18n";
 
 export type Tab = "review" | "rewrite" | "translate";
@@ -23,12 +23,22 @@ export interface ToolState {
 
 export const emptyTool = (pick: string | null = null): ToolState => ({ pick, loading: false, error: null, versions: [], chosen: 0, note: null, selection: false });
 
-export interface ToolActions {
+/** What a tool panel can do; `T` names its tab (the card's, or the selection popup's). */
+export interface PanelActions<T extends string = ToolTab> {
+  run: (tab: T, pick: string, fresh: boolean, e: MouseEvent) => void;
+  choose: (tab: T, i: number) => void;
+  use: (tab: T, e: MouseEvent) => void;
+  copy: (tab: T, e: MouseEvent) => void;
+}
+
+export interface ToolActions extends PanelActions<ToolTab> {
   setTab: (tab: Tab) => void;
-  run: (tab: ToolTab, pick: string, fresh: boolean, e: MouseEvent) => void;
-  choose: (tab: ToolTab, i: number) => void;
-  use: (tab: ToolTab, e: MouseEvent) => void;
-  copy: (tab: ToolTab, e: MouseEvent) => void;
+}
+
+/** Wording a panel can change: the selection popup says "Replace" and talks about the selection. */
+export interface PanelText {
+  intro?: string;
+  use?: string;
 }
 
 /** Tibetan text goes to English by default, anything else to Tibetan (Desktop and Android). */
@@ -61,7 +71,7 @@ function Chips({ items, value, onPick, disabled }: { items: { id: string; label:
   );
 }
 
-function Results({ tab, s, a, more }: { tab: ToolTab; s: ToolState; a: ToolActions; more: boolean }) {
+function Results<T extends string>({ tab, s, a, more, use }: { tab: T; s: ToolState; a: PanelActions<T>; more: boolean; use?: string }) {
   if (s.loading) return <p class="empty muted">{t("tools.writing")}</p>;
   if (s.error)
     return (
@@ -82,7 +92,7 @@ function Results({ tab, s, a, more }: { tab: ToolTab; s: ToolState; a: ToolActio
       </div>
       <div class="row">
         <button type="button" class="btn pri" onClick={(e) => a.use(tab, e)}>
-          {t("tools.use")}
+          {use ?? t("tools.use")}
         </button>
         <button type="button" class="btn" onClick={(e) => a.copy(tab, e)}>
           {t("tools.copy")}
@@ -98,31 +108,54 @@ function Results({ tab, s, a, more }: { tab: ToolTab; s: ToolState; a: ToolActio
   );
 }
 
-export function RewritePanel({ s, a }: { s: ToolState; a: ToolActions }) {
+interface PanelProps<T extends string> {
+  s: ToolState;
+  a: PanelActions<T>;
+  text?: PanelText;
+  /** Chips cannot be used (the text changed and must be checked again). */
+  locked?: boolean;
+}
+
+export function RewritePanel<T extends string>({ s, a, text, locked }: PanelProps<T>) {
   const tones = TONES.map((id) => ({ id, label: t(`tone.${id}` as MessageKey) }));
+  const tab = "rewrite" as T;
   return (
     <div class="stack">
-      <p class="muted">{t("tools.rewriteIntro")}</p>
-      <Chips items={tones} value={s.pick} disabled={s.loading} onPick={(id, e) => a.run("rewrite", id, false, e)} />
-      <Results tab="rewrite" s={s} a={a} more />
+      <p class="muted">{text?.intro ?? t("tools.rewriteIntro")}</p>
+      <Chips items={tones} value={s.pick} disabled={s.loading || locked} onPick={(id, e) => a.run(tab, id, false, e)} />
+      <Results tab={tab} s={s} a={a} more use={text?.use} />
     </div>
   );
 }
 
-export function TranslatePanel({ s, a }: { s: ToolState; a: ToolActions }) {
+export function TranslatePanel<T extends string>({ s, a, text, locked }: PanelProps<T>) {
   const langs = TARGETS.map((id) => ({ id, label: t(`lang.${id}` as MessageKey) }));
+  const tab = "translate" as T;
   return (
     <div class="stack">
-      <p class="muted">{t("tools.translateIntro")}</p>
-      <Chips items={langs} value={s.pick} disabled={s.loading} onPick={(id, e) => a.run("translate", id, false, e)} />
-      {s.versions.length === 0 && !s.loading && !s.error && s.pick ? (
+      <p class="muted">{text?.intro ?? t("tools.translateIntro")}</p>
+      <Chips items={langs} value={s.pick} disabled={s.loading || locked} onPick={(id, e) => a.run(tab, id, false, e)} />
+      {s.versions.length === 0 && !s.loading && !s.error && s.pick && !locked ? (
         <div class="row">
-          <button type="button" class="btn pri" onClick={(e) => a.run("translate", s.pick!, false, e)}>
+          <button type="button" class="btn pri" onClick={(e) => a.run(tab, s.pick!, false, e)}>
             {t("tools.translate")}
           </button>
         </div>
       ) : null}
-      <Results tab="translate" s={s} a={a} more={false} />
+      <Results tab={tab} s={s} a={a} more={false} use={text?.use} />
+    </div>
+  );
+}
+
+/** Humanize (Premium): the voices the website offers without a voice sample. */
+export function HumanizePanel<T extends string>({ s, a, text, locked }: PanelProps<T>) {
+  const voices = VOICES.map((id) => ({ id, label: t(`voice.${id}` as MessageKey) }));
+  const tab = "humanize" as T;
+  return (
+    <div class="stack">
+      <p class="muted">{text?.intro ?? t("assist.humanizeIntro")}</p>
+      <Chips items={voices} value={s.pick} disabled={s.loading || locked} onPick={(id, e) => a.run(tab, id, false, e)} />
+      <Results tab={tab} s={s} a={a} more={false} use={text?.use} />
     </div>
   );
 }

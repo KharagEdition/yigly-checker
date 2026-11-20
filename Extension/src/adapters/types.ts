@@ -13,6 +13,14 @@ export interface EditorAdapter {
   getText(): string;
   /** Caret or selection as offsets into getText(), or null when the field has no selection. */
   getSelection(): { start: number; end: number } | null;
+  /**
+   * Viewport rectangles of the user's current selection, one or more per visual line, in text
+   * order; [] when the selection is collapsed, outside the field or scrolled out of view. Selection
+   * assist puts its button at the end of the last one (SELECTION-ASSIST.md §4.3).
+   */
+  getSelectionRects(): Box[];
+  /** True when the selection was made backwards: its moving end (where the button goes) is its start. */
+  selectionBackward(): boolean;
   /** Viewport rectangles of [start, end), for underlines and card placement. */
   rectsFor(start: number, end: number): Box[];
   /**

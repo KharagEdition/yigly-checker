@@ -98,4 +98,21 @@ a.link { cursor: pointer; }
 .field { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; }
 .field textarea { font: inherit; font-size: 13px; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; resize: vertical; }
 .notice { font-size: 12px; margin: 0; }
+
+/* Selection assist (docs/engineering/SELECTION-ASSIST.md §1): button, highlight, popup */
+.sel-btn {
+  position: fixed; width: 24px; height: 24px; display: grid; place-items: center; padding: 0;
+  border: 2px solid var(--accent); border-radius: 50%; background: var(--bg);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.25); pointer-events: auto; user-select: none;
+}
+.sel-btn .pill-y { font-size: 12px; }
+.sel-btn:hover, .sel-btn:focus-visible { box-shadow: 0 0 0 3px var(--soft), 0 1px 4px rgba(0,0,0,0.25); }
+.sel-crown { position: absolute; top: -9px; right: -7px; font-size: 10px; line-height: 1; }
+.sel-hl { position: fixed; background: rgba(255, 200, 40, 0.28); border-radius: 2px; pointer-events: none; }
+.root.dark .sel-hl { background: rgba(255, 210, 80, 0.22); }
+.sel-pop { max-height: 400px; }
+.sel-pop .tabs { margin-left: 4px; }
+.sel-pop .tab:disabled { opacity: 0.45; }
+.applied { font-weight: 600; }
+.stale { justify-content: space-between; }
 `;
