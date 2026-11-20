@@ -1,0 +1,28 @@
+toneq-en-015 A 50 70 85 25 2 | rewrites 1 and 3 drop "kinda", making both fully right; near copies of input
+toneq-en-015 B 35 70 85 30 3 | all three drop "kinda", both now fully right; little variety
+toneq-en-015 C 25 75 70 20 3 | all drop "kinda" and "I think", hedge turned firm; choppy; 1 and 3 identical
+toneq-en-015 D 50 75 80 35 2 | rewrites 1 and 3 drop "kinda"; otherwise simple and clear; same skeleton
+toneq-en-016 A 50 50 50 70 2 | "largely accurate" strengthens hedge; "convergence" changes meaning; inflated report prose, not chat
+toneq-en-016 B 55 55 55 60 2 | "largely accurate", "significant degree" overstate partial rightness; "Upon reviewing", "higher volume" stiff
+toneq-en-016 C 75 60 60 60 0 | partial rightness kept; tense shifts to past; "originate", "Upon reviewing" stiff for chat
+toneq-en-016 D 80 60 60 65 0 | partial rightness kept; "supports the notion", "acquiring" slightly inflated; reads as report not chat
+toneq-en-017 A 95 90 90 35 0 | clean; only first sentence varies
+toneq-en-017 B 95 85 85 35 0 | "was unsuccessful" slightly stiff; only first sentence varies
+toneq-en-017 C 95 90 90 35 0 | clean; only first sentence varies
+toneq-en-017 D 95 85 85 30 0 | "was unsuccessful" stiff; near copies apart from opener
+toneq-en-018 A 80 40 85 35 1 | barely shorter; "failed" overstates went badly; dramatic dash in 1
+toneq-en-018 B 95 30 90 15 0 | hardly shorter than input; rewrites 2 and 3 identical
+toneq-en-018 C 80 35 90 30 1 | hardly shorter; "failed" overstates went badly; near copies
+toneq-en-018 D 55 45 85 40 2 | "had issues" softens, "failed" overstates; only modestly shorter
+toneq-en-019 A 80 80 65 70 1 | "planning to" softens need; rewrite 3 question ends with period; dashes
+toneq-en-019 B 95 90 90 65 0 | clean
+toneq-en-019 C 95 90 90 60 0 | clean; similar structures
+toneq-en-019 D 95 90 85 70 0 | clean; one dash
+toneq-en-020 A 95 85 90 65 0 | clean; "confirm" slightly less plain
+toneq-en-020 B 95 75 80 40 0 | near copies of input; "Quick q" slang kept
+toneq-en-020 C 80 90 85 70 1 | rewrite 1 "also" makes package a separate need, not the reason
+toneq-en-020 D 95 85 75 55 0 | rewrite 3 redundant "want to know the time"; otherwise fine
+toneq-en-021 A 95 90 85 45 0 | clean; same skeleton in all three
+toneq-en-021 B 80 65 65 65 1 | "dated" replaces sent; "payment timeline", "inquire", "may expect" stiff
+toneq-en-021 C 95 85 80 55 0 | clean; "amount €1,450" slightly clunky
+toneq-en-021 D 95 80 85 65 0 | rewrite 2 barely changed; "Thanks" informal in 3

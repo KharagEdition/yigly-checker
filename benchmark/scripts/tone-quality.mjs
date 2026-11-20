@@ -10,13 +10,16 @@
 //   node benchmark/scripts/tone-quality.mjs queue --run <name> [--chunk 12]
 //   node benchmark/scripts/tone-quality.mjs report --run <name>
 //
-// An "arm" is one prompt version: --prompt-ref origin/main reads the prompt from git (the baseline);
-// without it the working tree's prompt is used. An "answer" is one arm + model on one case: 3 rewrites.
+// An "arm" is one prompt version: --prompt-ref <git ref> reads a single-constant prompt from git (the
+// baseline on main, and the round-1 rewrite at 08673ffd); without it the working tree's per-language,
+// per-tone prompt (buildToneSystemPrompt in tone.prompt.ts) is compiled and used. An "answer" is one arm + model on one case: 3 rewrites.
 
-import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, mkdtempSync } from 'node:fs';
 import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, execSync } from 'node:child_process';
 import { BENCH, DATA, REPO, PROMPTS_DIR, runDir } from './lib/paths.mjs';
 import { readEnv, keyFor } from './lib/env.mjs';
 import { extractConst, fill } from './lib/prompts.mjs';
@@ -121,8 +124,10 @@ function validate() {
       if (c.task !== 'tone' || c.language !== lang) err('task/language');
       if (!TONES.includes(c.tone)) err(`tone "${c.tone}"`);
       for (const f of ['input', 'criteria', 'difficulty', 'review_status']) if (typeof c[f] !== 'string' || !c[f].trim()) err(`missing ${f}`);
-      const tib = /[ༀ-࿿]/.test(c.input ?? '');
-      if (lang === 'bo' ? !tib : tib) err('input is in the wrong script');
+      const letters = [...(c.input ?? '')].filter((ch) => /\p{L}|[ༀ-࿿]/u.test(ch));
+      const tibShare = letters.filter((ch) => /[ༀ-࿿]/.test(ch)).length / Math.max(1, letters.length);
+      // English cases may hold a few words in another script (mixed-language cases); the app calls such text English below 30% Tibetan.
+      if (lang === 'bo' ? tibShare < 0.5 : tibShare >= 0.3) err('input is in the wrong script');
       for (const s of c.must_preserve ?? []) if (!c.input.includes(s)) err(`must_preserve "${s}" is not in the input`);
       if (seen.has(`${c.input}|${c.tone}`)) err('duplicate input + tone');
       seen.add(`${c.input}|${c.tone}`);
@@ -134,9 +139,23 @@ function validate() {
 }
 
 // ───────────────────────────── run ─────────────────────────────
+const LANG_NAME = { en: 'English', bo: 'Tibetan' };
 function loadPrompt(ref) {
-  const src = (ref ? execFileSync('git', ['show', `${ref}:${PROMPT_FILE}`], { cwd: REPO, encoding: 'utf8' }) : readFileSync(join(PROMPTS_DIR, 'tone', 'tone.prompt.ts'), 'utf8')).replace(/\r\n/g, '\n');
-  return { system: extractConst(src, 'TONE_SYSTEM_PROMPT'), human: extractConst(src, 'TONE_HUMAN_TEMPLATE'), hash: createHash('sha256').update(src).digest('hex').slice(0, 12) };
+  if (ref) {
+    // The old prompts: one static system prompt for every tone; the app passed the language code.
+    const src = execFileSync('git', ['show', `${ref}:${PROMPT_FILE}`], { cwd: REPO, encoding: 'utf8' }).replace(/\r\n/g, '\n');
+    const system = extractConst(src, 'TONE_SYSTEM_PROMPT');
+    return { system: () => system, human: extractConst(src, 'TONE_HUMAN_TEMPLATE'), languageValue: (c) => c.language, hash: createHash('sha256').update(src).digest('hex').slice(0, 12) };
+  }
+  // The current prompt is built per language and tone in TypeScript: compile it and call the builder.
+  const dir = join(PROMPTS_DIR, 'tone');
+  // The hash covers every file the prompt is built from, so any change to a language pack is a new prompt version.
+  const files = readdirSync(dir).filter((f) => /^tone\.(prompt|schema)[.\w]*\.ts$/.test(f)).sort();
+  const src = files.map((f) => `// ${f}\n` + readFileSync(join(dir, f), 'utf8').replace(/\r\n/g, '\n')).join('\n');
+  const out = mkdtempSync(join(tmpdir(), 'yigly-tone-'));
+  execSync(`npx tsc src/modules/tone/tone.prompt.ts --outDir "${out}" --rootDir src --module commonjs --target es2022 --skipLibCheck --esModuleInterop --noCheck`, { cwd: join(REPO, 'backend'), stdio: 'inherit' });
+  const m = createRequire(import.meta.url)(join(out, 'modules', 'tone', 'tone.prompt.js'));
+  return { system: (c) => m.buildToneSystemPrompt(c.language, c.tone), human: m.TONE_HUMAN_TEMPLATE, languageValue: (c) => LANG_NAME[c.language] ?? c.language, hash: createHash('sha256').update(src).digest('hex').slice(0, 12) };
 }
 const outFile = (dir, arm, model, lang) => join(dir, 'outputs', arm, model.replace(/\//g, '__'), `${lang}.jsonl`);
 
@@ -170,7 +189,8 @@ async function run() {
   const manifest = existsSync(manifestFile) ? JSON.parse(readFileSync(manifestFile, 'utf8')) : { run: RUN, started_at: new Date().toISOString(), variations: VARIATIONS, arms: {} };
   const prevArm = manifest.arms[ARM];
   if (prevArm && prevArm.prompt_hash !== prompt.hash) throw new Error(`arm "${ARM}" already ran with prompt ${prevArm.prompt_hash}; this prompt is ${prompt.hash}. Use a new arm name.`);
-  manifest.arms[ARM] = { prompt_ref: ref ?? 'working tree', prompt_hash: prompt.hash, system_prompt_chars: prompt.system.length, models: [...new Set([...(prevArm?.models ?? []), ...used])] };
+  const sample = loadCases(langs[0])[0];
+  manifest.arms[ARM] = { prompt_ref: ref ?? 'working tree', prompt_hash: prompt.hash, system_prompt_chars: prompt.system(sample).length, models: [...new Set([...(prevArm?.models ?? []), ...used])] };
   manifest.settings = cfg.defaults;
   writeFileSync(manifestFile, JSON.stringify(manifest, null, 2));
   console.log(`run ${RUN}  arm ${ARM}  prompt ${prompt.hash} (${ref ?? 'working tree'})  jobs ${jobs.length}`);
@@ -183,13 +203,13 @@ async function run() {
     for (let job = queue.shift(); job; job = queue.shift()) {
       const { m, c, lang } = job;
       keys[m.provider] ??= keyFor(env, m.provider);
-      const vars = { language: c.language, tone: c.tone, variations: String(VARIATIONS), text: c.input };
+      const vars = { language: prompt.languageValue(c), tone: c.tone, variations: String(VARIATIONS), text: c.input };
       let res;
       for (let attempt = 1; attempt <= 4; attempt++) {
         const ctrl = new AbortController();
         const timer = setTimeout(() => ctrl.abort(), m.timeoutMs);
         try {
-          res = await CALLERS[m.provider]({ key: keys[m.provider], model: m.id, system: fill(prompt.system, vars), user: fill(prompt.human, vars), temperature: m.temperature, maxOutputTokens: m.maxOutputTokens, signal: ctrl.signal, routing: m.openrouterProvider ?? null, reasoningEffort: m.reasoningEffort ?? null, testCase: c });
+          res = await CALLERS[m.provider]({ key: keys[m.provider], model: m.id, system: fill(prompt.system(c), vars), user: fill(prompt.human, vars), temperature: m.temperature, maxOutputTokens: m.maxOutputTokens, signal: ctrl.signal, routing: m.openrouterProvider ?? null, reasoningEffort: m.reasoningEffort ?? null, testCase: c });
         } catch (e) {
           res = { ok: false, ms: m.timeoutMs, status: 0, error: e.name === 'AbortError' ? 'timeout' : e.message };
         } finally {

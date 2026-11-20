@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { languageField } from '../../utils/language-names';
 
-const SUPPORTED_TONES = ['formal', 'simple', 'standard', 'longer', 'shorter', 'academic', 'funny'] as const;
+export const SUPPORTED_TONES = ['formal', 'simple', 'standard', 'longer', 'shorter', 'academic', 'funny'] as const;
 
 export const toneAdjustSchema = z.object({
   text: z

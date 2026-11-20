@@ -6,83 +6,99 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { ChatPromptTemplate } from '@langchain/core/prompts';
-import { TONE_SYSTEM_PROMPT, TONE_HUMAN_TEMPLATE } from '../../src/modules/tone/tone.prompt';
-import { toneAdjustSchema } from '../../src/modules/tone/tone.schema';
+import { buildToneSystemPrompt, toneLanguagePack, TONE_HUMAN_TEMPLATE, TONE_LANGUAGE_PACKS } from '../../src/modules/tone/tone.prompt';
+import { GENERIC_TONE_PACK } from '../../src/modules/tone/tone.prompt.generic';
+import { SUPPORTED_TONES } from '../../src/modules/tone/tone.schema';
 import { toneOutputSchema } from '../../src/utils/ai-output';
 
-const TONES = ['formal', 'simple', 'standard', 'longer', 'shorter', 'academic', 'funny'];
+const LANGUAGES = ['en', 'bo', 'zh'];
 
-const template = ChatPromptTemplate.fromMessages([
-  ['system', TONE_SYSTEM_PROMPT],
-  ['human', TONE_HUMAN_TEMPLATE],
-]);
-
-async function format(variations = 3) {
+async function format(language: string, tone: (typeof SUPPORTED_TONES)[number], variations = 3) {
+  const template = ChatPromptTemplate.fromMessages([
+    ['system', buildToneSystemPrompt(language, tone)],
+    ['human', TONE_HUMAN_TEMPLATE],
+  ]);
   const [system, human] = await template.formatMessages({
-    text: 'hey can u send the file',
-    tone: 'formal',
+    text: 'hey can u send the file {not a variable}',
+    tone,
     variations: String(variations),
-    language: 'en',
+    language: 'English',
   });
-  return { system: String(system.content), human: String(human.content) };
+  return { template, system: String(system.content), human: String(human.content) };
 }
 
 describe('tone prompt', () => {
-  it('needs exactly the four variables the service passes (brace escaping is intact)', async () => {
-    expect([...template.inputVariables].sort()).toEqual(['language', 'text', 'tone', 'variations']);
-    const { system, human } = await format();
-    expect(system).not.toMatch(/\{\{|\}\}/);
-    expect(human).toContain('Tone: formal');
-    expect(human).toContain('hey can u send the file');
+  it('needs exactly the four variables the service passes, for every language and tone (brace escaping intact)', async () => {
+    for (const language of LANGUAGES) {
+      for (const tone of SUPPORTED_TONES) {
+        const { template, system, human } = await format(language, tone);
+        expect([...template.inputVariables].sort()).toEqual(['language', 'text', 'tone', 'variations']);
+        expect(system).not.toMatch(/\{\{|\}\}/);
+        expect(human).toContain(`Tone: ${tone}`);
+        // Braces in the user's text are text, never a template variable.
+        expect(human).toContain('{not a variable}');
+      }
+    }
+  });
+
+  it('sends only the requested tone', () => {
+    const pack = toneLanguagePack('en');
+    for (const tone of SUPPORTED_TONES) {
+      const system = buildToneSystemPrompt('en', tone);
+      expect(system).toContain(pack.tones[tone]);
+      for (const other of SUPPORTED_TONES.filter((t) => t !== tone)) expect(system).not.toContain(pack.tones[other]);
+    }
+  });
+
+  it('has a definition of every API tone in every language pack', () => {
+    for (const pack of [...Object.values(TONE_LANGUAGE_PACKS), GENERIC_TONE_PACK]) {
+      for (const tone of SUPPORTED_TONES) expect(pack.tones[tone]).toMatch(new RegExp(`^${tone}: \\S`));
+      expect(pack.rules.length).toBeGreaterThan(0);
+      // A brace would turn into a LangChain variable and break formatting.
+      for (const text of [pack.rules, ...Object.values(pack.tones)]) expect(text).not.toMatch(/[{}]/);
+    }
+  });
+
+  it('picks the language pack by language code, and the generic pack for any other language', () => {
+    expect(buildToneSystemPrompt('en', 'formal')).toContain('ENGLISH:');
+    expect(buildToneSystemPrompt('bo', 'formal')).toContain('tsheg (་)');
+    expect(buildToneSystemPrompt('bo', 'formal')).toContain('ཞེ་ས།');
+    expect(toneLanguagePack('zh')).toBe(GENERIC_TONE_PACK);
+    expect(buildToneSystemPrompt('zh', 'formal')).not.toContain('ENGLISH:');
+    expect(buildToneSystemPrompt('zh', 'formal')).not.toContain('tsheg');
+  });
+
+  it('keeps words in another script as they are and never translates', () => {
+    const system = buildToneSystemPrompt('en', 'simple');
+    expect(system).toContain('Never translate');
+    expect(system).toMatch(/another language or script .* stays exactly as written/);
+    // The language rule comes before the tone and the other rules.
+    expect(system.indexOf('LANGUAGE:')).toBeLessThan(system.indexOf('RULES'));
+    expect(system.indexOf('LANGUAGE:')).toBeLessThan(system.indexOf('TONE'));
   });
 
   it('shows an output example that passes the service output check', async () => {
-    const { system } = await format(3);
-    expect(system).toContain('EXACTLY 3 strings');
+    const { system } = await format('en', 'formal', 3);
+    expect(system).toContain('EXACTLY 3 plain-text strings');
     const example = system.slice(system.lastIndexOf('{"variations"'));
-    const parsed = toneOutputSchema('hey can u send the file', 3).parse(JSON.parse(example));
-    expect(parsed.variations).toHaveLength(3);
+    expect(toneOutputSchema('hey can u send the file', 3).parse(JSON.parse(example)).variations).toHaveLength(3);
   });
 
-  it('defines every tone the API accepts', () => {
-    for (const tone of TONES) {
-      expect(toneAdjustSchema.safeParse({ text: 'x', tone }).success).toBe(true);
-      expect(TONE_SYSTEM_PROMPT).toMatch(new RegExp(`^${tone} — .+\\n {2}Example`, 'm'));
-    }
-  });
-
-  it('puts the language lock before every other rule', () => {
-    const lock = TONE_SYSTEM_PROMPT.indexOf('=== LANGUAGE LOCK');
-    expect(lock).toBeGreaterThan(-1);
-    expect(lock).toBeLessThan(TONE_SYSTEM_PROMPT.indexOf('=== RULES FOR EVERY TONE'));
-    expect(TONE_SYSTEM_PROMPT.match(/^=== .+ ===$/gm)?.[0]).toContain('LANGUAGE LOCK');
-    expect(TONE_SYSTEM_PROMPT).toContain('NEVER translate');
-  });
-
-  it('keeps the rules the old one-line definitions lacked', () => {
-    for (const rule of ['KEEP EVERY FACT', 'KEEP THE WRITER', 'KEEP THE KIND OF TEXT', 'IN PROPORTION', 'SOUND LIKE A PERSON', '=== VARIATIONS ===', '=== TIBETAN WRITING RULES']) {
-      expect(TONE_SYSTEM_PROMPT).toContain(rule);
-    }
-    expect(TONE_SYSTEM_PROMPT).toContain('tsheg (་)');
-    expect(TONE_SYSTEM_PROMPT).toContain('ཞེ་ས།');
-  });
-
-  it('stays small enough to send on every request', () => {
-    // 9,336 characters on 2026-11-20: about 2,500 input tokens per call with the human message,
-    // measured (docs/engineering/TONE-QUALITY.md). Every tone call pays for it; measure before raising this.
-    expect(TONE_SYSTEM_PROMPT.length).toBeLessThan(10000);
+  it('stays short: every system prompt is under 4,000 characters', () => {
+    // The old single prompt was 1,616 characters for all tones; the long round-1 rewrite was 8,607
+    // (about 2,200 input tokens per call). Sending one tone keeps each call near the old cost.
+    for (const language of LANGUAGES) for (const tone of SUPPORTED_TONES) expect(buildToneSystemPrompt(language, tone).length).toBeLessThan(4000);
   });
 
   it('does not contain benchmark test sentences', () => {
     // A test input inside the prompt would let the model copy the answer (benchmark/README.md).
+    const all = LANGUAGES.flatMap((l) => SUPPORTED_TONES.map((t) => buildToneSystemPrompt(l, t))).join('\n');
     const dir = join(__dirname, '..', '..', '..', 'benchmark', 'data', 'tone-quality');
     for (const file of ['en.jsonl', 'bo.jsonl']) {
       const cases = readFileSync(join(dir, file), 'utf8').split(/\r?\n/).filter(Boolean).map((l) => JSON.parse(l) as { input: string });
       expect(cases.length).toBeGreaterThan(0);
       for (const c of cases) {
-        for (const sentence of c.input.split(/(?<=[.!?།])\s+/).filter((s) => s.length >= 25)) {
-          expect(TONE_SYSTEM_PROMPT).not.toContain(sentence);
-        }
+        for (const sentence of c.input.split(/(?<=[.!?།])\s+/).filter((s) => s.length >= 25)) expect(all).not.toContain(sentence);
       }
     }
   });

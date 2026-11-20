@@ -5,7 +5,7 @@
 // they are read as text and the exported constants extracted; no TS toolchain
 // needed. LangChain escaping ({{ }} -> { }) is undone here, as LangChain does.
 
-import { readFileSync, mkdtempSync } from 'node:fs';
+import { readFileSync, mkdtempSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -71,14 +71,31 @@ function grammarPrompts(text) {
   return { system: m.GRAMMAR_SYSTEM_PROMPT, human: m.GRAMMAR_HUMAN_TEMPLATE, tibetanAddendum: m.GRAMMAR_TIBETAN_ADDENDUM };
 }
 
+/**
+ * The tone prompt is built per language and tone (tone.prompt.ts buildToneSystemPrompt, with one
+ * language pack per file), so compile the module and keep the builder. The hash covers every file
+ * the prompt is built from.
+ */
+function tonePrompts() {
+  const out = mkdtempSync(join(tmpdir(), 'yigly-tone-'));
+  execSync(`npx tsc src/modules/tone/tone.prompt.ts --outDir "${out}" --rootDir src --module commonjs --target es2022 --skipLibCheck --esModuleInterop --noCheck`, { cwd: join(REPO, 'backend'), stdio: 'inherit' });
+  const m = createRequire(import.meta.url)(join(out, 'modules', 'tone', 'tone.prompt.js'));
+  return { build: m.buildToneSystemPrompt, human: m.TONE_HUMAN_TEMPLATE };
+}
+function toneSource() {
+  const dir = join(PROMPTS_DIR, 'tone');
+  return readdirSync(dir).filter((f) => /^tone\.(prompt|schema)[.\w]*\.ts$/.test(f)).sort().map((f) => `// ${f}\n` + readFileSync(join(dir, f), 'utf8').replace(/\r\n/g, '\n')).join('\n');
+}
+
 export function loadPrompts() {
   // Normalise line endings so the hash depends on the prompt text, not on CRLF vs LF checkouts.
   const src = Object.fromEntries(Object.entries(FILES).map(([k, f]) => [k, readFileSync(join(PROMPTS_DIR, f), 'utf8').replace(/\r\n/g, '\n')]));
+  src.tone = toneSource();
   const hashes = Object.fromEntries(Object.entries(src).map(([k, s]) => [k, createHash('sha256').update(s).digest('hex').slice(0, 12)]));
   const P = {
     grammar: grammarPrompts(src.grammar),
     translation: { system: extractConst(src.translation, 'TRANSLATION_SYSTEM_PROMPT'), human: extractConst(src.translation, 'TRANSLATION_HUMAN_TEMPLATE') },
-    tone: { system: extractConst(src.tone, 'TONE_SYSTEM_PROMPT'), human: extractConst(src.tone, 'TONE_HUMAN_TEMPLATE') },
+    tone: tonePrompts(),
     humanize: { system: extractConst(src.humanize, 'HUMANIZE_SYSTEM_PROMPT'), human: extractConst(src.humanize, 'HUMANIZE_HUMAN_TEMPLATE'), voices: extractVoices(src.humanize) },
   };
   return { prompts: P, hashes };
@@ -99,8 +116,9 @@ export function buildMessages(prompts, c) {
       };
     case 'tone':
       return {
-        system: fill(prompts.tone.system, { variations: '1', tone: c.tone, text: c.input, language: c.language }),
-        user: fill(prompts.tone.human, { language: c.language, tone: c.tone, variations: '1', text: c.input }),
+        // As tone.service.ts: the prompt for this language and tone, the language passed by name.
+        system: fill(prompts.tone.build(c.language, c.tone), { variations: '1', tone: c.tone, text: c.input, language: LANG_NAME[c.language] ?? c.language }),
+        user: fill(prompts.tone.human, { language: LANG_NAME[c.language] ?? c.language, tone: c.tone, variations: '1', text: c.input }),
       };
     case 'humanize': {
       const voice_block = c.voice === 'custom' && c.voice_sample ? `Writing sample (style reference only):\n<<<\n${c.voice_sample}\n>>>\n\n` : '';
