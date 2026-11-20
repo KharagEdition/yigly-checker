@@ -4,6 +4,7 @@
 // ============================================
 
 import type { Editor, JSONContent } from "@tiptap/react";
+import type { Transaction } from "@tiptap/pm/state";
 
 export interface Scope {
   text: string;
@@ -45,13 +46,24 @@ export function textToContent(text: string): JSONContent[] {
     }));
 }
 
-/** Replace the scope's text with `text`. */
-export function replaceScope(editor: Editor, scope: Scope, text: string) {
+/**
+ * Replace the scope's text with `text`. `after` runs in the same transaction (selection assist uses it
+ * to mark the edit and keep the replaced text selected).
+ */
+export function replaceScope(editor: Editor, scope: Scope, text: string, after?: (tr: Transaction) => void) {
   const content = textToContent(text);
   if (scope.range) {
     // A single paragraph replaces inline, so the surrounding sentence stays one paragraph.
     const inline = content.length === 1 ? content[0].content ?? [] : content;
-    editor.chain().focus().insertContentAt(scope.range, inline).run();
+    editor
+      .chain()
+      .focus()
+      .insertContentAt(scope.range, inline)
+      .command(({ tr }) => {
+        after?.(tr);
+        return true;
+      })
+      .run();
   } else {
     editor.chain().focus().setContent({ type: "doc", content }, { emitUpdate: true }).run();
   }

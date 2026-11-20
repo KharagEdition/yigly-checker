@@ -223,6 +223,25 @@ const en = {
   "editor.write.run": "Write it",
   "editor.write.running": "Writing…",
   "editor.write.cost": "Uses about {n} words of your plan.",
+
+  // selection assist (docs/engineering/SELECTION-ASSIST.md)
+  "editor.sa.button": "Yigly: fix, rewrite or translate the selection",
+  "editor.sa.dialog": "Yigly for the selected text",
+  "editor.sa.fix": "Fix",
+  "editor.sa.close": "Close",
+  "editor.sa.premium": "Selection assist is part of Premium.",
+  "editor.sa.noMistakes": "No mistakes in the selection",
+  "editor.sa.applied": "Applied",
+  "editor.sa.undo": "Undo",
+  "editor.sa.changed": "The text changed",
+  "editor.sa.checkAgain": "Check again",
+  "editor.sa.selectAgain": "Something went wrong. Select the text again.",
+  "editor.sa.tryAgain": "Try again",
+  "editor.sa.more": "3 more",
+  "editor.sa.pickTone": "Pick a style to rewrite the selection.",
+  "editor.sa.pickLanguage": "Pick a language to translate the selection into.",
+  "editor.sa.pickVoice": "Pick a voice to make the selection read naturally.",
+  "editor.sa.checking": "Checking the selection…",
 };
 
 const bo: Record<keyof typeof en, string> = {
@@ -434,6 +453,24 @@ const bo: Record<keyof typeof en, string> = {
   "editor.write.run": "འབྲི།",
   "editor.write.running": "འབྲི་བཞིན་པ།",
   "editor.write.cost": "ཁྱེད་ཀྱི་འཆར་གཞིའི་ཚིག་ {n} ཙམ་བེད་སྤྱོད་བྱེད།",
+
+  "editor.sa.button": "Yigly: འདེམས་ཟིན་པའི་ཡི་གེ་དག་བཅོས། བསྐྱར་འབྲི། ཡིག་སྒྱུར།",
+  "editor.sa.dialog": "འདེམས་ཟིན་པའི་ཡི་གེའི་ཆེད་དུ་ Yigly",
+  "editor.sa.fix": "དག་བཅོས།",
+  "editor.sa.close": "ཁ་རྒྱག",
+  "editor.sa.premium": "འདེམས་ཡིག་རོགས་རམ་ནི་ Premium ནང་ཚུད་ཡོད།",
+  "editor.sa.noMistakes": "འདེམས་ཟིན་པའི་ནང་ནོར་འཁྲུལ་མི་འདུག",
+  "editor.sa.applied": "བཀོལ་ཟིན།",
+  "editor.sa.undo": "ཕྱིར་ལྡོག",
+  "editor.sa.changed": "ཡི་གེ་བསྒྱུར་འདུག",
+  "editor.sa.checkAgain": "ཡང་བསྐྱར་ཞིབ་བཤེར།",
+  "editor.sa.selectAgain": "ནོར་འཁྲུལ་ཞིག་བྱུང་། ཡི་གེ་ཡང་བསྐྱར་འདེམས་རོགས།",
+  "editor.sa.tryAgain": "ཡང་བསྐྱར་ཚོད་ལྟ།",
+  "editor.sa.more": "དེ་ལས་ ༣ མང་བ།",
+  "editor.sa.pickTone": "འདེམས་ཟིན་པ་བསྐྱར་འབྲི་བྱེད་པར་བཟོ་ལྟ་ཞིག་འདེམས།",
+  "editor.sa.pickLanguage": "འདེམས་ཟིན་པ་ཡིག་སྒྱུར་བྱེད་ས་སྐད་ཡིག་ཅིག་འདེམས།",
+  "editor.sa.pickVoice": "འདེམས་ཟིན་པ་རང་བཞིན་དུ་ཀློག་ཐུབ་པར་སྐད་ཚུགས་ཤིག་འདེམས།",
+  "editor.sa.checking": "འདེམས་ཟིན་པ་ཞིབ་བཤེར་བྱེད་བཞིན་པ།",
 };
 
 export const editorMessages = { en, bo };
