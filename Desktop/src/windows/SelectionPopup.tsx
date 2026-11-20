@@ -276,7 +276,8 @@ function ToolTab({
                   }
                 }}
               >
-                <span className="version-text">{text}</span>
+                {/* Word and Notepad end lines with a lone CR, which a page would not show as a break. */}
+                <span className="version-text">{text.replace(/\r\n?/g, "\n")}</span>
               </div>
             ))}
           </div>

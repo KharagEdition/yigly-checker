@@ -125,8 +125,9 @@ pub struct SelectionAt {
 }
 
 /// What the assistant needs from the OS. `focused_field` returns None when no editable text field
-/// has focus or it is a password or other secret field, `Own` when focus is in Yigly's own windows,
-/// and `Blocked` when `allow` refused the app or the app is on the privacy deny-list. The adapter
+/// has focus, `Own` when focus is in Yigly's own windows, and `Blocked` when the focused field is a
+/// password or other secret field (never read), `allow` refused the app or the app is on the
+/// privacy deny-list. The adapter
 /// asks `allow` (and checks [crate::privacy]) before it reads any text.
 pub trait TextAccess {
     fn focused_field(&mut self, allow: &mut dyn FnMut(&AppInfo) -> bool) -> Focus;
@@ -221,12 +222,13 @@ pub fn mouse_button_down() -> bool {
     }
 }
 
-/// Whether Escape is held down now (closes the selection popup, which never takes the keyboard).
+/// Whether Escape is down now, or was pressed since the last call (a quick tap between two looks
+/// still counts). Closes the selection popup, which never takes the keyboard.
 pub fn escape_down() -> bool {
     #[cfg(windows)]
     {
         use ::windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_ESCAPE};
-        (unsafe { GetAsyncKeyState(VK_ESCAPE.0 as i32) } as u16 & 0x8000) != 0
+        (unsafe { GetAsyncKeyState(VK_ESCAPE.0 as i32) } as u16 & 0x8001) != 0
     }
     #[cfg(not(windows))]
     {

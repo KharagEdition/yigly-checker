@@ -200,9 +200,12 @@ pub fn execute(access: &mut dyn TextAccess, plan: &WritePlan) -> WriteResult {
     if plan.ctrl_z && now == plan.before {
         let after = plan.after();
         match access.undo_last(&plan.key, &now, &after) {
-            Ok(method) => return WriteResult::Done { rebased: Rebased { before: now, edits: plan.edits.clone(), after, delta: 0 }, method },
+            Ok(method) => {
+                log::info!("selection undo: the app's own undo took the paste back");
+                return WriteResult::Done { rebased: Rebased { before: now, edits: plan.edits.clone(), after, delta: 0 }, method };
+            }
             // Nothing happened: the old text is written back below.
-            Err(WriteError::Failed(_)) => {}
+            Err(WriteError::Failed(_)) => log::info!("selection undo: the app's undo did nothing; writing the old text back"),
             Err(WriteError::Partial(_)) => return WriteResult::Partial,
             Err(WriteError::FieldGone) => return WriteResult::Gone,
             Err(WriteError::TextChanged) => return WriteResult::Changed,
@@ -1131,7 +1134,7 @@ fn fix_edits(text: &str, start: usize, end: usize, issues: &[ReviewIssue], actio
     if chosen.is_empty() {
         return Err("Nothing to change.".into());
     }
-    chosen.sort_by(|a, b| b.0.start.cmp(&a.0.start));
+    chosen.sort_by_key(|c| std::cmp::Reverse(c.0.start));
     let mut edits: Vec<Edit> = vec![];
     let mut taken: Vec<u32> = vec![];
     for (i, replacement) in &chosen {
@@ -1285,7 +1288,7 @@ mod tests {
         let p = popup(api.clone());
         let text = "i has a apple and she dont know";
         assert!(p.open(&target(text, "has a apple")));
-        assert!(p.run_fix().await == false);
+        assert!(!p.run_fix().await);
         let v = p.view();
         let TabState::Ready { value } = v.fix else { panic!("{:?}", v.fix) };
         assert_eq!(value.cards.iter().map(|c| c.replacement.as_str()).collect::<Vec<_>>(), vec!["have"]);
@@ -1608,8 +1611,8 @@ mod tests {
         assert!(!p.open(&target("i has a apple", "has")), "Fix does not run");
         assert!(p.view().upgrade);
         assert!(p.begin_fix().is_none());
-        assert!(p.run_tool(TabId::Rewrite, "formal", false).await.unwrap() == false);
-        assert!(p.run_tool(TabId::Translate, "bo", false).await.unwrap() == false);
+        assert!(!p.run_tool(TabId::Rewrite, "formal", false).await.unwrap());
+        assert!(!p.run_tool(TabId::Translate, "bo", false).await.unwrap());
         assert_eq!(api.calls(), 0, "nothing is sent");
         // The plan becomes Premium (refreshed): the popup works.
         p.set_premium(Some(true));

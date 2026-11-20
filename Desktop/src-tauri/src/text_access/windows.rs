@@ -69,9 +69,11 @@ struct Current {
     paste_only: bool,
 }
 
-/// Apps that drop or mix up typed Unicode keys: Windows 11 Notepad turned "going to the" into
-/// "going    he" even with the keys 6 ms apart. Fixes go in there by (private) paste.
-const PASTE_APPS: &[&str] = &["notepad.exe"];
+/// Apps where typed keys don't come out as typed. Windows 11 Notepad drops or mixes up typed
+/// Unicode keys ("going to the" became "going    he" even with the keys 6 ms apart). Word runs
+/// AutoCorrect on them: retyping the neighbouring words a fix takes along ("i has a" for "has")
+/// turned "i" into "I" outside the fix. Fixes go in there by (private) paste.
+const PASTE_APPS: &[&str] = &["notepad.exe", "winword.exe"];
 
 impl UiaTextAccess {
     pub fn new() -> Self {
@@ -271,6 +273,11 @@ fn read_part(el: &UIElement, window: Option<i32>) -> Option<(String, bool)> {
     }
 }
 
+/// A password field, or one named like a card number, PIN or one-time code. Never read.
+fn is_secret(el: &UIElement) -> bool {
+    el.is_password().unwrap_or(false) || privacy::is_sensitive_field(&el.get_name().unwrap_or_default(), &el.get_automation_id().unwrap_or_default())
+}
+
 /// Whether the focused element is a field the user writes in (not a page, label, password or
 /// other secret field).
 fn is_editable(el: &UIElement) -> bool {
@@ -417,6 +424,31 @@ fn type_text(text: &str) -> bool {
         sleep(TYPE_GAP);
     }
     true
+}
+
+/// How a replacement goes into the selected range.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Keys {
+    /// Nothing to put in: the Delete key.
+    Delete,
+    /// Typed as Unicode keys.
+    Type,
+    /// Pasted (the user's clipboard put back after).
+    Paste,
+}
+
+/// Enter in a chat box would send the message, and a typed control character acts as a key (U+0008
+/// is Backspace): line breaks, tabs and other hidden characters go in by paste, as does a long text
+/// and everything in an app that garbles typed keys ([PASTE_APPS]). An empty replacement is a
+/// deletion: the Delete key in every app (an empty paste does nothing).
+fn write_mode(paste_only: bool, replacement: &str) -> Keys {
+    if replacement.is_empty() {
+        Keys::Delete
+    } else if paste_only || replacement.chars().any(is_hidden_char) || replacement.encode_utf16().count() > TYPE_MAX_UNITS {
+        Keys::Paste
+    } else {
+        Keys::Type
+    }
 }
 
 /// Pause between typed characters (see [type_text]).
@@ -917,11 +949,15 @@ impl UiaTextAccess {
             next.extend(utf16(&e.replacement));
             next.extend_from_slice(&working[e.end..]);
             let expected = from_utf16(&next);
-            let plain = !cur.paste_only && !e.replacement.chars().any(is_hidden_char) && e.replacement.encode_utf16().count() <= TYPE_MAX_UNITS;
-            if plain {
+            let mode = write_mode(cur.paste_only, &e.replacement);
+            if mode != Keys::Paste {
                 *sent = true;
             }
-            let ok = plain && type_text(&e.replacement);
+            // A deletion is the Delete key everywhere: pasting nothing would change nothing.
+            let ok = mode != Keys::Paste && type_text(&e.replacement);
+            if !ok && mode == Keys::Delete {
+                return Err(WriteError::Failed("The app didn't accept the change.".into()));
+            }
             if !ok {
                 *sent = true;
                 paste_text(&e.replacement, || self.on_target(cur), || shows_now(&cur.element, cur.window, &expected, cur.truncated))?;
@@ -995,6 +1031,12 @@ impl TextAccess for UiaTextAccess {
         // showing a secret file (`.env`, a private key).
         let app = app_info(pid);
         if privacy::is_denied_app(&app.id) || privacy::is_sensitive_window(&app.id, &window_title(hwnd)) {
+            self.current = None;
+            return Focus::Blocked;
+        }
+        // A password or other secret field is "another field" the user moved to: like a denied app,
+        // everything Yigly shows for the last field closes (the selection popup included, §5.3).
+        if is_secret(&el) {
             self.current = None;
             return Focus::Blocked;
         }
@@ -1135,6 +1177,20 @@ impl TextAccess for UiaTextAccess {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn deletions_use_the_delete_key_and_long_or_hidden_text_is_pasted() {
+        // Undo of a Rewrite that only added words is a deletion: in Word or Notepad (paste only) an
+        // empty paste did nothing, and the Undo never went in.
+        assert_eq!(write_mode(true, ""), Keys::Delete);
+        assert_eq!(write_mode(false, ""), Keys::Delete);
+        assert_eq!(write_mode(true, "have"), Keys::Paste);
+        assert_eq!(write_mode(false, "have"), Keys::Type);
+        assert_eq!(write_mode(false, "line\nbreak"), Keys::Paste);
+        assert_eq!(write_mode(false, &"a".repeat(TYPE_MAX_UNITS)), Keys::Type);
+        assert_eq!(write_mode(false, &"a".repeat(TYPE_MAX_UNITS + 1)), Keys::Paste, "3 000 typed keys would take 18 s");
+        assert!(PASTE_APPS.contains(&"winword.exe"), "Word's AutoCorrect rewrites typed words");
+    }
 
     #[test]
     fn counts_earlier_occurrences() {

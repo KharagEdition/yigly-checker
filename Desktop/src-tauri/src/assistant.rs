@@ -45,6 +45,8 @@ const SELECTION_TICK: Duration = Duration::from_millis(100);
 /// The selection must stay the same this long (and the mouse button be up) before the button
 /// shows, so it does not flicker while dragging (§1.1).
 const SELECTION_SETTLE: Duration = Duration::from_millis(300);
+/// How often Escape and the mouse button are looked at while the popup is open.
+const POPUP_WATCH_TICK: Duration = Duration::from_millis(20);
 /// After Yigly writes into the field, selection changes are its own, not the user's.
 const SELECTION_QUIET: Duration = Duration::from_millis(700);
 /// How often the mouse is checked for hovering an underlined word.
@@ -603,21 +605,9 @@ impl Assistant {
             .name("hover".into())
             .spawn(move || {
                 let (mut on, mut ticks, mut away) = (None::<u32>, 0u32, 0u32);
-                let (mut esc_before, mut down_before) = (false, false);
                 loop {
                     std::thread::sleep(HOVER_TICK);
                     let Some((x, y)) = text_access::cursor_pos() else { continue };
-                    // The popup never takes the keyboard (the app keeps its selection), so Escape
-                    // and outside clicks are watched here.
-                    let (esc, down) = (text_access::escape_down(), text_access::mouse_button_down());
-                    if me.popup.is_open() {
-                        if esc && !esc_before {
-                            me.close_popup();
-                        } else if down && !down_before && me.settings.lock().unwrap().close_selection_popup_on_outside_click && !me.in_popup_or_selection(x, y) {
-                            me.close_popup();
-                        }
-                    }
-                    (esc_before, down_before) = (esc, down);
                     let hit = me
                         .marks
                         .lock()
@@ -662,6 +652,39 @@ impl Assistant {
                 }
             })
             .expect("hover thread");
+        self.start_popup_watch();
+    }
+
+    /// The selection popup never takes the keyboard (the app keeps its selection), so Escape and
+    /// clicks outside it are watched here: often while it is open (a quick tap or click is caught),
+    /// rarely while it is closed.
+    fn start_popup_watch(self: &Arc<Self>) {
+        let me = Arc::clone(self);
+        std::thread::Builder::new()
+            .name("popup-watch".into())
+            .spawn(move || {
+                let (mut esc_before, mut down_before) = (false, false);
+                loop {
+                    if !me.popup.is_open() {
+                        (esc_before, down_before) = (false, false);
+                        std::thread::sleep(HOVER_TICK);
+                        continue;
+                    }
+                    std::thread::sleep(POPUP_WATCH_TICK);
+                    let (esc, down) = (text_access::escape_down(), text_access::mouse_button_down());
+                    if esc && !esc_before {
+                        me.close_popup();
+                    } else if down && !down_before && me.settings.lock().unwrap().close_selection_popup_on_outside_click {
+                        if let Some((x, y)) = text_access::cursor_pos() {
+                            if !me.in_popup_or_selection(x, y) {
+                                me.close_popup();
+                            }
+                        }
+                    }
+                    (esc_before, down_before) = (esc, down);
+                }
+            })
+            .expect("popup watch thread");
     }
 
     // ── Field polling ────────────────────────────────────────────────────
@@ -929,12 +952,16 @@ impl Assistant {
             self.hide_selection_button();
             return;
         }
+        let probe = access.selection(key).filter(|p| !p.text.trim().is_empty());
         {
             let mut w = self.sel.lock().unwrap();
             if w.quiet_until.is_some_and(|t| Instant::now() < t) {
+                // Right after Yigly wrote: a selection now is the one Yigly made to write over (it
+                // stays after a write that failed half-way). Only a change after this counts.
+                w.last = probe;
+                w.settled = true;
                 return;
             }
-            let probe = access.selection(key).filter(|p| !p.text.trim().is_empty());
             let Some(p) = probe else {
                 // Collapsed (a click, typing), or no selection range in this app: no button.
                 w.last = None;
@@ -1111,7 +1138,13 @@ impl Assistant {
 
     pub fn close_popup(&self) {
         self.popup.close();
-        self.sel.lock().unwrap().popup_rects.clear();
+        {
+            let mut w = self.sel.lock().unwrap();
+            w.popup_rects.clear();
+            // A selection still there gets its button back (it was handled while the popup was open).
+            w.last = None;
+            w.settled = false;
+        }
         if let Some(w) = self.window(SELECT_POPUP) {
             let _ = w.hide();
         }

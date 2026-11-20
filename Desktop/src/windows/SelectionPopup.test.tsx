@@ -131,6 +131,11 @@ describe("SelectionPopup → Rewrite, Translate, Humanize", () => {
     await waitFor(() => expect(invoke).toHaveBeenCalledWith("selection_run", { tab: "rewrite", option: "formal", fresh: true }));
   });
 
+  it("shows the line breaks of a version from Word or Notepad (a lone CR)", () => {
+    render(<SelectionPopup view={view({ tab: "rewrite", rewrite: { state: "ready", value: { option: "formal", versions: ["first line\rsecond line"] } } })} />);
+    expect(document.querySelector(".version-text")?.textContent).toBe("first line\nsecond line");
+  });
+
   it("Translate suggests English for Tibetan text and copies through the core", async () => {
     const v = view({ tab: "translate", selected: "བཀྲ་ཤིས", translate: { state: "empty" } });
     render(<SelectionPopup view={v} />);
