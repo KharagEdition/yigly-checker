@@ -28,6 +28,7 @@ import { billableWords, TIBETAN_WORD_WEIGHT } from '../utils/word-count';
 import { detectLanguage } from '../utils/language.detector';
 import { canonicalLanguage } from '../utils/language-names';
 import { sanitizeForAi } from '../utils/text-sanitizer';
+import { isValidSelection, snapSelection } from '../utils/selection-range';
 import { EXTRA_TASKS, type Plan, type PlanLimits } from '../domain/plans';
 import { AppError } from './error.middleware';
 import logger from '../utils/logger';
@@ -76,6 +77,12 @@ export function wordsForRequest(task: WordTask, body: Record<string, unknown>): 
     return { text: prompt, words: billableWords(prompt) + generated };
   }
   const text = typeof body.text === 'string' ? body.text : '';
+  // A ranged grammar check (selection assist) is charged the words of the range it answers for,
+  // not the context around it; at least 1. Only /check-v2 keeps `selection` in its validated body.
+  if (task === 'grammar' && isValidSelection(text, body.selection)) {
+    const used = snapSelection(text, body.selection);
+    return { text, words: Math.max(1, billableWords(text.slice(used.start, used.end))) };
+  }
   // A custom voice sends its sample to the model with the text (humanize.service.ts).
   const voiceSample =
     task === 'humanize' && body.voice === 'custom' && typeof body.voiceSample === 'string' ? body.voiceSample : '';
