@@ -47,6 +47,8 @@ export interface Ticket {
   seq: number;
   /** The popup's generation when the request was made: a new selection or an apply bumps it. */
   gen: number;
+  /** `moved` when the request was made: how far edits before the range have shifted it since. */
+  moved: number;
 }
 
 export class SelectionTabs<D = unknown> {
@@ -58,6 +60,12 @@ export class SelectionTabs<D = unknown> {
   stale = false;
   slots: Record<AssistTab, Slot<D>> = { fix: emptySlot(), rewrite: emptySlot(), translate: emptySlot(), humanize: emptySlot() };
   undoStack: UndoEntry<D>[] = [];
+  /**
+   * How far edits before the range have shifted it since the popup opened (UTF-16 units). An
+   * answer subtracts its ticket's value to follow the edits made while it was on its way; growing
+   * the range (setRange) does not count, so it is never taken for an edit.
+   */
+  moved = 0;
   private seq = 0;
   private gen = 0;
 
@@ -69,6 +77,7 @@ export class SelectionTabs<D = unknown> {
     this.stale = false;
     this.clearSlots();
     this.undoStack = [];
+    this.moved = 0;
     this.gen++;
   }
 
@@ -96,7 +105,7 @@ export class SelectionTabs<D = unknown> {
   begin(tab: AssistTab, data: D | null = null): Ticket {
     const seq = ++this.seq;
     this.slots[tab] = { status: "loading", data, error: null, seq, applied: false };
-    return { tab, seq, gen: this.gen };
+    return { tab, seq, gen: this.gen, moved: this.moved };
   }
 
   /** Whether the answer for `ticket` still belongs here (rule 6). */
@@ -179,7 +188,10 @@ export class SelectionTabs<D = unknown> {
       this.undoStack = this.undoStack
         .filter((u) => edit.end <= u.start || edit.start >= u.start + u.after.length)
         .map((u) => (edit.end <= u.start ? { ...u, start: u.start + shift } : u));
-      if (edit.end <= start) this.range = { start: start + shift, end: end + shift };
+      if (edit.end <= start) {
+        this.range = { start: start + shift, end: end + shift };
+        this.moved += shift;
+      }
       return;
     }
     // Inside the range (or across an edge).

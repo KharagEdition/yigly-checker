@@ -399,7 +399,8 @@ export class Controller {
 
   private readonly onRelease = (e: MouseEvent) => {
     if (!e.isTrusted) return;
-    if (this.active) this.assist.mouseUp();
+    // Always: a press that moved focus off the field must not leave the assist waiting for it.
+    this.assist.mouseUp(this.active);
   };
 
   private readonly onKeyDown = (e: KeyboardEvent) => {

@@ -186,10 +186,14 @@ export class SelectionAssist {
     this.mouseDown = e.button === 0;
   };
 
-  readonly mouseUp = (): void => {
-    if (!this.mouseDown) return;
+  /**
+   * A mouse button came up anywhere. Always clears the press (it may have started a focus change
+   * that left no field active); `active`: a field is attached and focused, so look again.
+   */
+  readonly mouseUp = (active = true): void => {
+    const was = this.mouseDown;
     this.mouseDown = false;
-    this.selectionChanged();
+    if (was && active) this.selectionChanged();
   };
 
   /** The field's text changed. `byYigly`: our own write (the assist or the card). */
@@ -228,8 +232,24 @@ export class SelectionAssist {
   /** Signed in or out somewhere: forget the plan; signed out also closes the popup. */
   authChanged(signedIn: boolean): void {
     this.premium = null;
-    this.signedOut = !signedIn && this.signedOut;
-    if (!signedIn) this.fieldGone();
+    if (!signedIn) {
+      this.signedOut = false;
+      this.fieldGone();
+      return;
+    }
+    if (!this.open || !this.signedOut) return;
+    // Signed in from the popup's "Sign in": read the plan, then Fix runs (or the upgrade view shows).
+    this.signedOut = false;
+    this.waiting = true;
+    const el = this.fieldEl;
+    this.host.schedule();
+    void this.loadAccess(true).then(() => {
+      this.waiting = false;
+      if (!this.open || this.fieldEl !== el) return;
+      if (this.premium === false) this.showUpgrade();
+      else if (!this.signedOut && this.tabs.slots.fix.status === "empty" && this.tabs.tab === "fix") void this.runFix();
+      this.host.schedule();
+    });
   }
 
   /** Escape: closes the popup. True when it did (the caller stops there). */
@@ -398,9 +418,10 @@ export class SelectionAssist {
     this.premium = true;
     const answer = (res.data.answer ?? {}) as CheckAnswer;
     session.finishCheck(req, { ok: true, response: answer, requestId: res.data.requestId });
-    // Edits made outside the range while waiting moved it: move the server's range with it.
+    // Edits made before the range while waiting moved it: move the server's range with them.
+    // (Not the popup's range itself: a tool may have grown it to whole words meanwhile.)
     const used = usedRange(answer, win);
-    const moved = this.tabs.range.start - (win.start + win.selection.start);
+    const moved = this.tabs.moved - ticket.moved;
     session.setText(this.tabs.text);
     this.fix = session;
     this.tabs.setRange({ start: used.start + moved, end: used.end + moved });

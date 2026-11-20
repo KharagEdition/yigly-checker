@@ -160,6 +160,14 @@ describe("worker: whether selection assist is open (assistAccess)", () => {
     expect(await worker.handle({ action: "assistAccess", fetch: false })).toEqual({ ok: true, data: { premium: null } });
   });
 
+  it("SEC-1: a plan that stays unknown is asked for at most the per-minute budget", async () => {
+    const { worker, call } = setup();
+    await tokens.signIn("A", "R", { uid: "u", email: "a@b", name: "Ann" });
+    call.mockResolvedValue({ ok: false, error: { kind: "network" } });
+    for (let i = 0; i < 15; i++) expect(await worker.handle({ action: "assistAccess", fetch: true })).toEqual({ ok: true, data: { premium: null } });
+    expect(call).toHaveBeenCalledTimes(10);
+  });
+
   it("signed out: says so without a request", async () => {
     const { worker, call } = setup();
     expect(await worker.handle({ action: "assistAccess", fetch: true })).toEqual({ ok: false, error: { kind: "signed_out" } });

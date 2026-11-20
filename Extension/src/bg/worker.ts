@@ -134,6 +134,8 @@ export function createWorker(deps: WorkerDeps) {
     if (access && now() - access.at > ACCESS_TTL_MS) access = null;
     if (access || !fetchIt) return { ok: true, data: { premium: access?.premium ?? null } };
     if (!(await deps.store.refresh()) && !(await deps.store.access())) return { ok: false, error: { kind: "signed_out" } };
+    // A plan that stays unknown (quota failing) is not remembered, so bound how often it is asked.
+    if (!limiter.tryTake()) return { ok: true, data: { premium: null } };
     const q = await deps.api.call<{ quota?: Quota }>(ENDPOINTS.quota, "GET");
     if (!q.ok) return q.error.kind === "signed_out" ? q : { ok: true, data: { premium: null } };
     const premium = premiumOf(q.data.quota);

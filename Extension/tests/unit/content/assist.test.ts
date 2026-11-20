@@ -338,6 +338,72 @@ describe("the text changes while the popup is open (§5.3)", () => {
   });
 });
 
+describe("review findings (regressions)", () => {
+  it("BUG-1: a tool run while Fix is loading grows the range; the Fix answer still lands on the server's range and Undo restores the text", async () => {
+    let release: (v: WorkerResult<unknown>) => void = () => {};
+    const text = "x teh cat";
+    const h = setup(async (req) => {
+      if (req.action === "check") return new Promise<WorkerResult<unknown>>((r) => (release = r));
+      return premiumWorker()(req);
+    }, text);
+    await openOn(h, { start: 3, end: 5 }); // "eh": cuts the word
+    h.assist.actions.setTab("rewrite");
+    h.assist.actions.run("rewrite", "formal", false, trusted);
+    await flush();
+    expect(h.assist.state.range).toEqual({ start: 2, end: 5 }); // the tool grew it to "teh"
+    const answer = { original: text, corrections: [{ error_type: "spelling", original: "teh", replacement: "the", start_index: 2, end_index: 5, explanation: "", confidence: 0.9 }], selection: { start: 2, end: 5 } };
+    release({ ok: true, data: { answer, requestId: "r" } });
+    await flush();
+    expect(h.assist.state.range).toEqual({ start: 2, end: 5 });
+    h.assist.actions.setTab("fix");
+    h.assist.actions.acceptAll(trusted);
+    await flush(12);
+    expect(h.ta.value).toBe("x the cat");
+    h.assist.actions.undo(trusted);
+    await flush(12);
+    expect(h.ta.value).toBe(text);
+  });
+
+  it("BUG-1: an edit before the range while Fix is loading still moves the answer with it", async () => {
+    let release: (v: WorkerResult<unknown>) => void = () => {};
+    const h = setup(async (req) => {
+      if (req.action === "check") return new Promise<WorkerResult<unknown>>((r) => (release = r));
+      return premiumWorker()(req);
+    });
+    await openOn(h);
+    h.type(`Oh. ${TEXT}`);
+    release(await premiumWorker()({ action: "check", text: TEXT, selection: SEL }));
+    await flush();
+    expect(h.assist.state.range).toEqual({ start: SEL.start + 4, end: SEL.end + 4 });
+    h.assist.actions.acceptAll(trusted);
+    await flush(12);
+    expect(h.ta.value).toBe("Oh. Keep this. i have an apple. Keep that.");
+  });
+
+  it("BUG-2: a press that ends off the field does not block the next keyboard selection", async () => {
+    const h = setup();
+    h.assist.mouseDownAt({ button: 0 } as MouseEvent);
+    h.assist.mouseUp(false); // released while no field was active
+    await h.select(SEL.start, SEL.end);
+    expect(h.assist.state.button).toEqual(SEL);
+  });
+
+  it("BUG-3: signing in from the popup runs Fix", async () => {
+    let signedIn = false;
+    const h = setup((req) => {
+      if (req.action === "assistAccess") return signedIn || !(req as { fetch: boolean }).fetch ? { ok: true, data: { premium: signedIn ? true : null } } : { ok: false, error: { kind: "signed_out" } };
+      return premiumWorker()(req);
+    });
+    await openOn(h);
+    expect(h.view().popup!.signedOut).toBe(true);
+    signedIn = true;
+    h.assist.authChanged(true);
+    await flush();
+    expect(h.view().popup!.signedOut).toBe(false);
+    expect(h.view().popup!.fix.cards).toHaveLength(2);
+  });
+});
+
 describe("errors (§3.6)", () => {
   it("422 VALIDATION_ERROR: select the text again", async () => {
     const h = setup(premiumWorker({ check: () => ({ ok: false, error: { kind: "bad_request", code: "VALIDATION_ERROR", message: "selection must contain text" } }) }));
