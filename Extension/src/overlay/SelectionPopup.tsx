@@ -20,13 +20,19 @@ function AssistTabs({ v, a }: { v: AssistPopupView; a: AssistActions }) {
   );
 }
 
-/** "Applied." and Undo, on the tab that wrote last (rule 3). */
-function Applied({ v, a }: { v: AssistPopupView; a: AssistActions }) {
+/**
+ * "Applied." on the tab that wrote last (rule 3), and Undo on the tab whose step is on top of the
+ * stack (also after a later step was undone, when the tab's own result may have been re-run).
+ */
+function Applied({ v, a, applied }: { v: AssistPopupView; a: AssistActions; applied: boolean }) {
+  if (!applied && !v.canUndo) return null;
   return (
     <div class="row">
-      <span class="note applied" role="status">
-        {t("assist.applied")}
-      </span>
+      {applied ? (
+        <span class="note applied" role="status">
+          {t("assist.applied")}
+        </span>
+      ) : null}
       {v.canUndo ? (
         <button type="button" class="btn" disabled={v.busy} onClick={(e) => a.undo(e)}>
           {t("card.undo")}
@@ -41,7 +47,7 @@ function FixTab({ v, a }: { v: AssistPopupView; a: AssistActions }) {
   const sure = f.cards.filter((c) => !c.options).length;
   return (
     <div class="stack">
-      {f.applied ? <Applied v={v} a={a} /> : null}
+      <Applied v={v} a={a} applied={f.applied} />
       {f.status === "loading" ? <p class="empty muted">{t("assist.checking")}</p> : null}
       {f.status === "error" ? (
         <>
@@ -93,7 +99,7 @@ function ToolTab({ tab, v, a }: { tab: AssistToolTab; v: AssistPopupView; a: Ass
   const Panel = tab === "rewrite" ? RewritePanel : tab === "translate" ? TranslatePanel : HumanizePanel;
   return (
     <div class="stack">
-      {s.applied ? <Applied v={v} a={a} /> : null}
+      <Applied v={v} a={a} applied={s.applied} />
       <Panel s={s} a={a} text={text} locked={v.stale || v.busy} />
       {s.error && !s.loading ? (
         <div class="row">

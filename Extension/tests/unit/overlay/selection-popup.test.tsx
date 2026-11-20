@@ -90,6 +90,13 @@ describe("SelectionLayer", () => {
     expect(a.use).toHaveBeenCalledWith("humanize", expect.anything());
   });
 
+  it("Undo shows on the tab whose step is on top of the stack, also when its result was cleared (regression)", () => {
+    const a = draw({ button: null, highlight: [], popup: popup({ canUndo: true, fix: { status: "loading", cards: [], error: null, retry: false, planLimit: false, applied: false } }) });
+    expect(host.textContent).not.toContain("Applied.");
+    Array.from(host.querySelectorAll("button")).find((b) => b.textContent === "Undo")!.click();
+    expect(a.undo).toHaveBeenCalledTimes(1);
+  });
+
   it("a press inside the popup or on the button keeps the page's focus and selection (rule 7)", () => {
     draw({ button: { at: { x: 5, y: 5 }, crown: false }, highlight: [], popup: popup() });
     for (const el of [host.querySelector(".sel-pop")!, host.querySelector(".sel-btn")!]) {

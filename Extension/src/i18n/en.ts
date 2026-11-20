@@ -206,6 +206,8 @@ export const en = {
   "welcome.sends4": "Single-line boxes, code editors, and banking, payment, password-manager and health sites are never checked.",
   "welcome.sends5":
     "Rewrite and Translate send the text (or the part you selected) when you pick a style or a language. If you send feedback, it includes your text and Yigly's suggestions.",
+  "welcome.sends6":
+    "When you select text, a small Yigly button appears; selecting sends nothing. Clicking it (Premium) checks the selection with the text around it, and Rewrite, Translate and Humanize there send only the selected text.",
   "welcome.controlsTitle": "Turning it off",
   "welcome.controls": "Click the Yigly button in the toolbar to turn Yigly off on a site or pause it everywhere.",
   "welcome.accountTitle": "Your account",

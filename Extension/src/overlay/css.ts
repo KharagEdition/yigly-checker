@@ -113,6 +113,7 @@ a.link { cursor: pointer; }
 .sel-pop { max-height: 400px; }
 .sel-pop .tabs { margin-left: 4px; }
 .sel-pop .tab:disabled { opacity: 0.45; }
+.upgrade .row { justify-content: center; }
 .applied { font-weight: 600; }
 .stale { justify-content: space-between; }
 `;
