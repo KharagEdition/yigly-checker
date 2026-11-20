@@ -399,29 +399,45 @@ fn send(inputs: &[INPUT]) -> bool {
 }
 
 /// Types `text` as Unicode keystrokes into the focused control (replacing the selection).
-fn type_text(text: &str) -> bool {
+/// `ready` is asked again every [TYPE_CHECK_EVERY] characters: if focus left the field while
+/// typing, the rest is not sent (it would land in whatever has focus now).
+fn type_text(text: &str, ready: impl Fn() -> bool) -> bool {
     if text.is_empty() {
         return send(&[key_input(VK_DELETE, 0, Default::default()), key_input(VK_DELETE, 0, KEYEVENTF_KEYUP)]);
     }
     // One key at a time with a short gap: Windows 11 Notepad keeps only the last character of a
     // burst of Unicode keys ("tomorrow" came out as "wwwwwwww"); 5 ms apart it takes them all.
-    let units: Vec<u16> = text.encode_utf16().collect();
-    for (i, &unit) in units.iter().enumerate() {
-        // A surrogate pair goes in together (one character).
-        if (0xDC00..0xE000).contains(&unit) && i > 0 && (0xD800..0xDC00).contains(&units[i - 1]) {
-            continue;
+    type_chars(&text.encode_utf16().collect::<Vec<u16>>(), ready, |chars| {
+        let mut inputs = vec![];
+        for &u in chars {
+            inputs.push(key_input(VIRTUAL_KEY(0), u, KEYEVENTF_UNICODE));
+            inputs.push(key_input(VIRTUAL_KEY(0), u, KEYEVENTF_UNICODE | KEYEVENTF_KEYUP));
         }
-        let mut inputs = vec![key_input(VIRTUAL_KEY(0), unit, KEYEVENTF_UNICODE), key_input(VIRTUAL_KEY(0), unit, KEYEVENTF_UNICODE | KEYEVENTF_KEYUP)];
-        if (0xD800..0xDC00).contains(&unit) {
-            if let Some(&low) = units.get(i + 1) {
-                inputs.push(key_input(VIRTUAL_KEY(0), low, KEYEVENTF_UNICODE));
-                inputs.push(key_input(VIRTUAL_KEY(0), low, KEYEVENTF_UNICODE | KEYEVENTF_KEYUP));
-            }
-        }
-        if !send(&inputs) {
+        let ok = send(&inputs);
+        sleep(TYPE_GAP);
+        ok
+    })
+}
+
+/// Characters typed between two checks that the field still has focus (about 0.1 s of typing).
+const TYPE_CHECK_EVERY: usize = 16;
+
+/// Sends `units` one character at a time (a surrogate pair together) through `key`, asking
+/// `ready` before every [TYPE_CHECK_EVERY]-th character after the first. False when `ready` or
+/// `key` said no: the rest was not sent.
+fn type_chars(units: &[u16], ready: impl Fn() -> bool, mut key: impl FnMut(&[u16]) -> bool) -> bool {
+    let mut i = 0;
+    let mut typed = 0;
+    while i < units.len() {
+        let n = if (0xD800..0xDC00).contains(&units[i]) && units.get(i + 1).is_some_and(|u| (0xDC00..0xE000).contains(u)) { 2 } else { 1 };
+        if typed > 0 && typed % TYPE_CHECK_EVERY == 0 && !ready() {
             return false;
         }
-        sleep(TYPE_GAP);
+        if !key(&units[i..i + n]) {
+            return false;
+        }
+        typed += 1;
+        i += n;
     }
     true
 }
@@ -954,7 +970,12 @@ impl UiaTextAccess {
                 *sent = true;
             }
             // A deletion is the Delete key everywhere: pasting nothing would change nothing.
-            let ok = mode != Keys::Paste && type_text(&e.replacement);
+            let ok = mode != Keys::Paste && type_text(&e.replacement, || self.on_target(cur));
+            if !ok && mode != Keys::Paste && !self.on_target(cur) {
+                // Focus moved away while typing: nothing more goes out (the caller reads the field
+                // again to see what went in).
+                return Err(WriteError::FieldGone);
+            }
             if !ok && mode == Keys::Delete {
                 return Err(WriteError::Failed("The app didn't accept the change.".into()));
             }
@@ -1177,6 +1198,30 @@ impl TextAccess for UiaTextAccess {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn typing_stops_when_focus_leaves_the_field() {
+        let units = utf16(&format!("{}😀{}", "a".repeat(20), "b".repeat(20)));
+        // Focus stays: everything goes out, the emoji as one character.
+        let mut sent = vec![];
+        assert!(type_chars(&units, || true, |c| {
+            sent.push(c.to_vec());
+            true
+        }));
+        assert_eq!(sent.concat(), units);
+        assert!(sent.iter().any(|c| c.len() == 2));
+        // Focus leaves after the first check: only the first 16 characters went out.
+        let asked = std::cell::Cell::new(0);
+        let mut sent = 0;
+        assert!(!type_chars(&units, || {
+            asked.set(asked.get() + 1);
+            false
+        }, |_| {
+            sent += 1;
+            true
+        }));
+        assert_eq!((sent, asked.get()), (TYPE_CHECK_EVERY, 1));
+    }
 
     #[test]
     fn deletions_use_the_delete_key_and_long_or_hidden_text_is_pasted() {

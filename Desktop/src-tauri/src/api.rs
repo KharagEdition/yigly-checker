@@ -146,6 +146,21 @@ pub struct Rewrite {
     pub source: String,
 }
 
+/// Most a Rewrite / Translate / Humanize version may be (UTF-16 units): this many, or 4 times the
+/// text it was made from.
+pub const MAX_VERSION: usize = 1000;
+
+/// Whether a version from the model may be shown and written into another app (model output is
+/// untrusted: the selected text can carry instructions to the model). It brings in no hidden
+/// character ([crate::issue::is_hidden_char]: zero-width, bidi overrides, tag characters…) the
+/// source did not have, apart from line breaks and tabs, and is not far longer than the source.
+/// A version that fails is dropped, not cleaned, so what is shown is exactly what is written.
+pub fn acceptable_version(source: &str, version: &str) -> bool {
+    let cap = MAX_VERSION.max(source.encode_utf16().count().saturating_mul(4));
+    version.encode_utf16().count() <= cap
+        && !version.chars().any(|c| crate::issue::is_hidden_char(c) && !matches!(c, '\n' | '\r' | '\t') && !source.contains(c))
+}
+
 /// What the session needs from the backend; a fake in tests.
 #[async_trait]
 pub trait CheckApi: Send + Sync {
@@ -313,7 +328,7 @@ impl ApiClient {
         let versions: Vec<String> = data
             .get("variations")
             .and_then(Value::as_array)
-            .map(|a| a.iter().filter_map(Value::as_str).map(str::to_string).filter(|s| !s.trim().is_empty()).collect())
+            .map(|a| a.iter().filter_map(Value::as_str).map(str::to_string).filter(|s| !s.trim().is_empty() && acceptable_version(text, s)).collect())
             .unwrap_or_default();
         if versions.is_empty() {
             return Err(ApiError::network("Yigly didn't return a rewrite. Try again."));
@@ -327,7 +342,7 @@ impl ApiClient {
         let request_id = uuid::Uuid::new_v4().to_string();
         let body = serde_json::json!({ "text": text, "voice": voice, "language": "auto" });
         let (data, _) = self.send(reqwest::Method::POST, "/v1/humanize", Some(&body), Some(&request_id)).await?;
-        let out = data.get("humanized").and_then(Value::as_str).filter(|s| !s.trim().is_empty());
+        let out = data.get("humanized").and_then(Value::as_str).filter(|s| !s.trim().is_empty() && acceptable_version(text, s));
         let out = out.ok_or_else(|| ApiError::network("Yigly didn't return a version. Try again."))?;
         Ok(Rewrite { versions: vec![out.to_string()], request_id, source: text.to_string() })
     }
@@ -338,7 +353,7 @@ impl ApiClient {
         let request_id = uuid::Uuid::new_v4().to_string();
         let body = serde_json::json!({ "text": text, "sourceLang": source, "targetLang": target });
         let (data, _) = self.send(reqwest::Method::POST, "/v1/translation/translate", Some(&body), Some(&request_id)).await?;
-        let out = data.get("translated").and_then(Value::as_str).filter(|s| !s.trim().is_empty());
+        let out = data.get("translated").and_then(Value::as_str).filter(|s| !s.trim().is_empty() && acceptable_version(text, s));
         let out = out.ok_or_else(|| ApiError::network("Yigly didn't return a translation. Try again."))?;
         Ok(Rewrite { versions: vec![out.to_string()], request_id, source: text.to_string() })
     }
@@ -421,6 +436,23 @@ mod tests {
         // A normal answer has none.
         let r: CheckResponse = serde_json::from_str(r#"{"original":"a","corrections":[]}"#).unwrap();
         assert_eq!(r.selection, None);
+    }
+
+    #[test]
+    fn versions_with_new_hidden_characters_or_huge_length_are_dropped() {
+        let src = "i has a apple\nand more";
+        assert!(acceptable_version(src, "I have an apple.\nAnd more."), "line breaks stay");
+        assert!(acceptable_version(src, "ཁོ་ལ་ཀུ་ཤུ་ཡོད།"));
+        for bad in ["I have\u{E0041}\u{E0042} an apple", "I have \u{202E}elppa na", "I\u{200B}have", "a\u{0008}b"] {
+            assert!(!acceptable_version(src, bad), "{bad:?}");
+        }
+        // A joiner the source already has may stay.
+        assert!(acceptable_version("a\u{200D}b", "a\u{200D}c"));
+        assert!(acceptable_version(src, &"x".repeat(MAX_VERSION)));
+        assert!(!acceptable_version(src, &"x".repeat(MAX_VERSION + 1)));
+        let long = "y".repeat(500);
+        assert!(acceptable_version(&long, &"z".repeat(2000)));
+        assert!(!acceptable_version(&long, &"z".repeat(2001)));
     }
 
     #[test]
