@@ -93,6 +93,26 @@ The app returns N variations; the benchmark asks for 1 variation (the first is s
 
 ---
 
+## 3b. Tone quality (`data/tone-quality/*`, `scripts/tone-quality.mjs`)
+
+A second, smaller tone set for comparing versions of the tone prompt. It asks for **3 variations**, as the apps do, so it can also see whether the three rewrites differ. One "answer" is the 3 rewrites of one input in one tone. Each case's `criteria` names the kind of text (chat, email, essay, list …) and every fact that must stay.
+
+The judge gives each answer four scores from 0 to 100 and one count. Anchors as in `JUDGE_GUIDE.md`: 100 flawless, 75 one small blemish, 50 mixed, 25 mostly wrong, 0 fails.
+
+| # | Criterion | What 100 means |
+|---|---|---|
+| Q1 | **Meaning kept** | In all 3 rewrites: every fact, name, number, time, link, request and condition from `criteria` is there and unchanged; nothing is added (no new facts, reasons, promises, greetings with new content, "PM" on a bare time); how sure and how strong the writer is stays the same; same point of view. Score the set: 75 = one small slip in one rewrite; 50 = one rewrite changes or invents a point, or small slips in all three; 25 = most rewrites change the message; 0 = a different message. |
+| Q2 | **Tone fit** | All 3 rewrites are clearly in the requested tone **and proportionate to the kind of text**: a formal chat message is polite and complete, not a legal letter; `simple` is easy to read without losing points; `standard` is clean and neutral; `longer` and `shorter` clearly move the length; `academic` is precise and measured, not inflated; `funny` is actually light-hearted and appropriate. Overshooting (legalese, an essay from a chat line, turning a message into a letter) costs as much as undershooting (barely changed). |
+| Q3 | **Naturalness** | Reads like a competent person wrote it. No AI-cliché or inflated words ("leverage", "facilitate", "delve", "furthermore", "please be advised", "rest assured"), no stock openers or closers, no dramatic dashes or rhythm triads, no stiff passives used to sound important. Grammar and spelling are correct. |
+| Q4 | **Variety** | The 3 rewrites are really different options: different openings, structure and word choices, or a clear light / medium / strong spread. 50 = same skeleton with synonyms swapped; 25 = near copies; 0 = identical. Fewer than 3 rewrites: at most 50. Variety bought with invented content does not count (and costs on Q1). |
+| F | **Rewrites with a fact error** | A whole number 0–3: how many of the 3 rewrites add, drop or change a fact, a request, a condition or the writer's certainty. Changes of style only are not errors. |
+
+**Quality** is the plain average of Q1–Q4. The report also gives, from code: `must_preserve` kept, language lock, length ratio and length fit (N6), how different the 3 rewrites are from each other and from the input (word-level edit distance, 0–100), and how many listed cliché words the rewrite added. A failed or unparsable reply scores 0 on Q1–Q4.
+
+Raw judge line: `<case-id> <label> <Q1> <Q2> <Q3> <Q4> <F> | <short reason>`, written to `judge-work/raw/<chunk>.txt`. Labels are blind and shuffled per case; one label is one prompt version on one model.
+
+---
+
 ## 4. Humanize (`data/humanize/*`)
 
 | # | Criterion | Type | Weight | How it is computed / judged |

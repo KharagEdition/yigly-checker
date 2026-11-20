@@ -1,0 +1,35 @@
+toneq-en-050 A 78 80 78 72 1 | rewrite 3 adds "save our wrists" reason; "in school" for class in 2; same three-sentence skeleton
+toneq-en-050 B 96 20 80 35 0 | barely any humour; rewrite 3 is almost the input; dashes; facts intact
+toneq-en-050 C 15 50 50 55 3 | drops distraction point, invents quizzes, calculator app, other teachers, principal; drops board photos in 3
+toneq-en-050 D 50 80 55 80 3 | each rewrite adds a new argument or claim; "plot twist", "hot take", "game-changer" clichés; slangy for essay
+toneq-en-050 E 93 68 88 68 0 | facts intact; humour mild, rewrite 2 hardly funny; "people keep saying" slight shift
+toneq-en-051 A 98 92 85 60 0 | clean and simple; choppy rhythm; rewrites share most sentences
+toneq-en-051 B 93 62 85 75 0 | "construction", "four decades", "held the title", participle opener not simple; "planned" for estimate
+toneq-en-051 C 85 68 75 80 0 | "two times more than" ambiguous; "People opened the bridge" odd; long sentences; "finally", "Sadly" added
+toneq-en-051 D 95 88 90 65 0 | simple and clear; "Sadly" added in 1; "estimate" kept; similar structures
+toneq-en-051 E 98 92 86 62 0 | clean; short plain sentences, slightly choppy; rewrites overlap heavily
+toneq-en-052 A 97 65 72 80 0 | made fancy: "claimed the lives", "held the title", "stood as", "four decades"
+toneq-en-052 B 97 72 76 80 0 | "stood as", "lost their lives", dashes in 3 fancier than neutral; facts intact
+toneq-en-052 C 100 90 90 60 0 | clean and neutral; "held the title" in 2; rewrites 1 and 3 close to input
+toneq-en-052 D 97 70 75 78 0 | "approximately", "held the title", "claimed the lives", "four decades", dashes; fancier than standard
+toneq-en-052 E 100 88 88 68 0 | clean; rewrite 1 near input; "held the title", "lost their lives" in 3 slightly fancy
+toneq-en-053 A 72 40 45 50 2 | list turned into one long sentence; adds "meeting"; "overseeing", "potential review" change meaning; stiff passives
+toneq-en-053 B 88 55 75 55 1 | list became a paragraph; rewrite 3 adds "meeting"; same skeleton throughout
+toneq-en-053 C 85 82 72 72 1 | keeps list; rewrite 3 adds "product", "postponed", "legal team"; "rests with Sam" stiff
+toneq-en-053 D 62 50 60 70 2 | prose not list; 2 buries launch move, "revised", "deferred"; 3 turns maybe into "likely"
+toneq-en-053 E 100 88 85 45 0 | clean list, polite and brief; three rewrites nearly the same; "perhaps in Q3" fragment
+toneq-en-054 A 90 90 88 78 1 | keeps list; rewrite 3 "postponed" assumes direction, "handling it" weaker than chasing
+toneq-en-054 B 92 58 78 65 0 | list flattened to a paragraph; "updated terms", "may be considered" small shifts; "on it" casual
+toneq-en-054 C 97 60 80 62 0 | list flattened to a paragraph; facts intact; "takes ownership" slightly off
+toneq-en-054 D 93 58 80 65 0 | list flattened to a paragraph; "so it might need to wait" adds causal link
+toneq-en-054 E 98 95 92 60 0 | clean neutral list; "still" added in 2 and 3; rewrites close to each other
+toneq-en-055 A 62 85 70 85 2 | funny but invents garage, ficus, wilderness; jokes heavy and long for a packing list
+toneq-en-055 B 100 5 90 20 0 | no humour at all; near copies of the input
+toneq-en-055 C 92 88 85 82 0 | light jokes that fit a list; "every Wednesday", "beg" small shifts; clean otherwise
+toneq-en-055 D 100 5 90 12 0 | no humour; rewrites 1 and 3 identical to input
+toneq-en-055 E 93 70 88 65 0 | only one mild joke per rewrite, same retirement joke twice; "in order of importance" added
+toneq-en-056 A 97 78 90 72 0 | simple words but numbered list dropped for prose; "ask", "every Wednesday" minor
+toneq-en-056 B 98 88 88 70 0 | keeps list, plain words; rewrite 2 wordier than needed
+toneq-en-056 C 100 85 90 30 0 | clean but near copies, only lead-in and one verb change
+toneq-en-056 D 98 85 82 35 0 | near copies with new lead-ins; "please tell" inside item 4 awkward
+toneq-en-056 E 98 88 88 72 0 | clean, plain short sentences; rewrites 2 and 3 drop numbering but stay scannable

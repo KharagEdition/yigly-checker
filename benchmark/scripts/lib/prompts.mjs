@@ -25,7 +25,7 @@ function unescapeTemplate(s) {
   return s.replace(/\\(n|t|r|"|'|`|\\|\$)/g, (_, c) => ({ n: '\n', t: '\t', r: '\r', '"': '"', "'": "'", '`': '`', '\\': '\\', $: '$' })[c]);
 }
 
-function extractConst(src, name) {
+export function extractConst(src, name) {
   // export const NAME = `...`;  (a template literal; the app's prompts use no ${} interpolation)
   const re = new RegExp(`export const ${name}\\s*=\\s*\`([\\s\\S]*?)\`;`, 'm');
   const m = src.match(re);
@@ -45,7 +45,7 @@ function extractVoices(src) {
 }
 
 /** LangChain-style fill: {var} -> value; {{ -> {, }} -> }. */
-function fill(template, vars) {
+export function fill(template, vars) {
   return template
     .replace(/\{\{/g, '\u0001')
     .replace(/\}\}/g, '\u0002')
