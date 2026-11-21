@@ -8,5 +8,6 @@ export default defineConfig({
   server: { port: 1420, strictPort: true, watch: { ignored: ["**/src-tauri/**"] } },
   envPrefix: ["VITE_", "TAURI_ENV_"],
   build: { target: "es2022", outDir: "dist" },
-  test: { environment: "jsdom" },
+  // styles.css is read as text by styles.test.ts (the card look is CSS that jsdom cannot lay out).
+  test: { environment: "jsdom", css: { include: [/styles\.css/] } },
 });
