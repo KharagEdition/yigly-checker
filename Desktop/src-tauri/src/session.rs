@@ -21,6 +21,8 @@ use crate::offsets;
 use crate::text_access::same_text;
 
 pub const DEBOUNCE: Duration = Duration::from_millis(3_000);
+/// How long a check waits before its one retry after a server or network hiccup.
+pub const RETRY_AFTER: Duration = Duration::from_millis(1_500);
 pub const MIN_CHARS: usize = 6;
 /// The server takes 5000 characters per check; longer texts are checked around the caret.
 pub const WINDOW_CHARS: usize = 5000;
@@ -526,6 +528,20 @@ impl Session {
                 }
             }
             _ => (offset, part),
+        };
+        // The server or the network had a hiccup (the AI provider failed once): the same check
+        // usually works a moment later, so try once more before showing an error. The card keeps
+        // saying "Checking…" meanwhile. Not for the user's plan, quota or text (see is_transient).
+        let result = match result {
+            Err(e) if e.is_transient() => {
+                log::debug!("check_retry code={:?} status={:?}", e.code, e.status);
+                tokio::time::sleep(RETRY_AFTER).await;
+                if self.inner.lock().unwrap().state.text != text {
+                    return; // typed again while waiting
+                }
+                self.api.check(&part).await
+            }
+            other => other,
         };
         {
             let mut inner = self.inner.lock().unwrap();
@@ -1647,13 +1663,81 @@ mod tests {
     async fn plan_limit_error_is_flagged() {
         let api = fake();
         *api.answer.lock().unwrap() = Box::new(|_| Err(ApiError::from_body(429, r#"{"error":{"code":"WORD_LIMIT_REACHED","message":"Out of words"}}"#)));
-        let s = session(api);
+        let s = session(api.clone());
         s.set_text("I has a apple");
         settle().await;
         let st = s.state();
         assert_eq!(st.status, CheckStatus::Error);
         assert!(st.plan_limit);
         assert_eq!(st.error.as_deref(), Some("Out of words"));
+        assert_eq!(api.calls.load(Ordering::SeqCst), 1, "asking again would give the same answer: no retry");
+    }
+
+    const PROVIDER_ERROR: &str = r#"{"success":false,"error":{"code":"AI_PROVIDER_ERROR","message":"The writing assistant couldn't finish that request. (Error type: AI_PROVIDER_ERROR)"}}"#;
+
+    /// A fake whose first `failures` answers are the server's AI_PROVIDER_ERROR, then the usual ones.
+    fn failing_first(failures: usize) -> Arc<FakeApi> {
+        let api = fake();
+        let normal = fake();
+        let asked = Arc::new(AtomicUsize::new(0));
+        *api.answer.lock().unwrap() = Box::new(move |t: &str| {
+            if asked.fetch_add(1, Ordering::SeqCst) < failures {
+                return Err(ApiError::from_body(502, PROVIDER_ERROR));
+            }
+            (normal.answer.lock().unwrap())(t)
+        });
+        api
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_server_hiccup_is_retried_once_and_never_reaches_the_user() {
+        let api = failing_first(1);
+        let s = session(api.clone());
+        s.set_text("I has a apple");
+        settle().await;
+        let st = s.state();
+        assert_eq!(st.status, CheckStatus::Ready, "{:?}", st.error);
+        assert_eq!(api.calls.load(Ordering::SeqCst), 2, "the failed try and one retry");
+        assert_eq!(st.issues.len(), 2);
+        assert!(st.error.is_none() && st.error_code.is_none());
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn the_card_keeps_saying_checking_while_the_retry_waits() {
+        let s = session(failing_first(1));
+        s.set_text("I has a apple");
+        // 3 s debounce + the failed call (0.1 s) + half the wait before the retry.
+        tokio::time::sleep(DEBOUNCE + Duration::from_millis(100) + RETRY_AFTER / 2).await;
+        assert_eq!(s.state().status, CheckStatus::Checking);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_second_failure_shows_the_error_and_does_not_retry_again() {
+        let api = failing_first(usize::MAX);
+        let s = session(api.clone());
+        s.set_text("I has a apple");
+        settle().await;
+        let st = s.state();
+        assert_eq!(st.status, CheckStatus::Error);
+        assert_eq!(st.error_code.as_deref(), Some("AI_PROVIDER_ERROR"));
+        assert!(st.error.unwrap().contains("Error type: AI_PROVIDER_ERROR"));
+        assert_eq!(api.calls.load(Ordering::SeqCst), 2, "one retry, not a loop");
+        assert!(!st.plan_limit);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn typing_again_while_the_retry_waits_drops_it() {
+        let api = failing_first(1);
+        let s = session(api.clone());
+        s.set_text("I has a apple");
+        tokio::time::sleep(DEBOUNCE + Duration::from_millis(100) + RETRY_AFTER / 2).await;
+        s.set_text("I has a apple!");
+        settle().await;
+        // The failed try, then the check of the new text: the old text is not asked again.
+        assert_eq!(api.calls.load(Ordering::SeqCst), 2);
+        let st = s.state();
+        assert_eq!(st.status, CheckStatus::Ready, "{:?}", st.error);
+        assert_eq!(st.text, "I has a apple!");
     }
 
     #[tokio::test(start_paused = true)]
