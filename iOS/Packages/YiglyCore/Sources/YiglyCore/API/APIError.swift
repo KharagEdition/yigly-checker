@@ -63,6 +63,12 @@ public enum APIError: Error, Equatable, LocalizedError {
         return false
     }
 
+    /// 401 REAUTH_REQUIRED: account deletion needs a sign-in from the last few minutes.
+    public var isReauthRequired: Bool {
+        if case .server(let code, _, let status, _) = self { return status == 401 && code == "REAUTH_REQUIRED" }
+        return false
+    }
+
     /// 403 PREMIUM_REQUIRED (Humanize on Free or Starter).
     public var isPremiumRequired: Bool {
         if case .server(let code, _, _, _) = self { return code == "PREMIUM_REQUIRED" }

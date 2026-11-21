@@ -93,13 +93,21 @@ private struct AccountSection: View {
                     }
                     .font(.footnote)
                     .foregroundColor(Palette.ink3)
-                    Button("Sign out") { Task { await session.signOut() } }
+                    Button("Sign out") { confirmSignOut = true }
                         .buttonStyle(SecondaryButtonStyle())
                         .padding(.top, 4)
                 }
             }
         }
+        // Same confirmation as Settings (AND-IOS-19): signing out clears this phone's history and clips.
+        .confirmationDialog("Sign out of Yigly Checker?", isPresented: $confirmSignOut, titleVisibility: .visible) {
+            Button("Sign out", role: .destructive) { Task { await session.signOut() } }
+        } message: {
+            Text("The keyboard keeps typing, but Check, Tone, Translate and Humanize need you to sign in again.")
+        }
     }
+
+    @State private var confirmSignOut = false
 }
 
 struct Avatar: View {
@@ -448,6 +456,7 @@ private struct PreferencesSection: View {
 // MARK: - 5. Privacy & data
 
 private struct PrivacySection: View {
+    @EnvironmentObject private var session: SessionModel
     @ObservedObject var model: ProfileModel
     @Environment(\.openURL) private var openURL
     @State private var confirmDelete = false
@@ -489,14 +498,15 @@ private struct PrivacySection: View {
                     .buttonStyle(SecondaryButtonStyle(danger: true))
             }
             .padding(.top, 22)
-            Text("Both open an email to \(AppConfig.supportEmail) until this can be done in the app.")
+            Text("Download my data opens an email to \(AppConfig.supportEmail).")
                 .font(.footnote)
                 .foregroundColor(Palette.ink3)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 6)
         }
+        // The one delete flow (also in Settings): DELETE /v1/user, in the app.
         .sheet(isPresented: $confirmDelete) {
-            DeleteAccountSheet { mail("Account deletion request") }
+            DeleteAccountSheet().environmentObject(session)
         }
     }
 
