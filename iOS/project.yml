@@ -61,6 +61,8 @@ targets:
         # Revisit this if the app ever ships its own cipher or crypto library.
         ITSAppUsesNonExemptEncryption: false
         YiglyKeychainAccessGroup: $(AppIdentifierPrefix)com.kharagedition.yiglychecker.shared
+        # Optional API for Debug builds (Secrets.xcconfig YIGLY_API_BASE_URL); empty = production.
+        YiglyAPIBaseURL: $(YIGLY_API_BASE_URL)
         CFBundleURLTypes:
           - CFBundleURLName: google-sign-in
             CFBundleURLSchemes: [$(GOOGLE_REVERSED_CLIENT_ID)]
@@ -97,6 +99,7 @@ targets:
       properties:
         CFBundleDisplayName: Yigly
         YiglyKeychainAccessGroup: $(AppIdentifierPrefix)com.kharagedition.yiglychecker.shared
+        YiglyAPIBaseURL: $(YIGLY_API_BASE_URL)
         NSExtension:
           NSExtensionPointIdentifier: com.apple.keyboard-service
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).KeyboardViewController

@@ -63,6 +63,7 @@ final class ProfileModel: ObservableObject {
 
     init(api: APIClient) {
         self.api = api
+        self.typing = SaveDebouncer(delay: 1.0)
     }
 
     // MARK: - Load
@@ -87,7 +88,7 @@ final class ProfileModel: ObservableObject {
         do {
             let loaded = try await profile ?? Profile()
             // Don't overwrite values the user changed while we were loading.
-            if inFlight.values.allSatisfy({ $0 == 0 }) && unsaved.isEmpty {
+            if inFlight.values.allSatisfy({ $0 == 0 }) && unsaved.isEmpty && !typing.hasPending {
                 self.profile = loaded
             }
             sharedPreferences.save(loaded.preferences)
@@ -102,10 +103,25 @@ final class ProfileModel: ObservableObject {
 
     var preferences: Profile.Preferences { profile.preferences ?? Profile.Preferences() }
 
-    /// Consent defaults match the server's: analytics on unless under 18, the rest opt-in.
-    var consent: Profile.Consent {
-        profile.consent ?? Profile.Consent(analytics: profile.ageGroup != "under_18", marketing: false, research: false)
+    /// The saved choices, or all off until the user chooses (AND-IOS-10, as on Android).
+    var consent: Profile.Consent { profile.shownConsent }
+
+    // MARK: - Typed fields
+
+    /// "City or region" and "My voice" save a second after the last keystroke, and at once
+    /// when the field loses focus or the screen goes away (AND-IOS-20).
+    private let typing: SaveDebouncer<Field>
+
+    /// The user typed in `field`: save it after a short pause.
+    func typed(_ field: Field) {
+        typing.schedule(field) { [weak self] in self?.save(field) }
     }
+
+    /// Save `field` now if it waits (focus left the field).
+    func flushTyped(_ field: Field) { typing.flush(field) }
+
+    /// Save everything that waits (leaving the screen).
+    func flushTyped() { typing.flushAll() }
 
     // MARK: - Save
 
@@ -171,7 +187,7 @@ final class ProfileModel: ObservableObject {
             case .ageGroup: patch.ageGroup = profile.ageGroup
             case .gender: patch.gender = profile.gender
             case .country: patch.country = profile.country
-            case .region: patch.region = profile.region ?? ""
+            case .region: patch.region = (profile.region ?? "").trimmingCharacters(in: .whitespaces)
             case .occupation: patch.occupation = profile.occupation
             case .tibetanLevel: patch.tibetanLevel = profile.tibetanLevel
             case .writesFor: patch.writesFor = profile.writesFor ?? []

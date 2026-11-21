@@ -46,7 +46,9 @@ struct HistoryView: View {
                 if !documents.isEmpty || documentsError != nil {
                     Section("Saved documents") {
                         if let documentsError {
-                            Text(documentsError).font(.footnote).foregroundColor(.secondary)
+                            Text(documentsError).font(.footnote).foregroundColor(Palette.ink2)
+                            Button("Try again") { Task { await reload() } }
+                                .foregroundColor(Palette.blue)
                         }
                         ForEach(documents) { document in
                             NavigationLink {
@@ -55,7 +57,8 @@ struct HistoryView: View {
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text(document.title).font(.body.weight(.medium)).lineLimit(1)
                                     Text(document.preview ?? document.content)
-                                        .font(.footnote).foregroundColor(.secondary).lineLimit(2)
+                                        .writingText(document.preview ?? document.content, .footnote)
+                                        .foregroundColor(.secondary).lineLimit(2)
                                     Text(document.lastEditedDate.formatted(date: .abbreviated, time: .shortened))
                                         .font(.caption2).foregroundColor(.secondary)
                                 }
@@ -96,7 +99,7 @@ struct HistoryView: View {
             documents = try await session.api.documents()
             documentsError = nil
         } catch {
-            documentsError = documents.isEmpty ? nil : "Couldn't refresh documents."
+            documentsError = SavedDocument.loadErrorMessage(hadDocuments: !documents.isEmpty)
         }
     }
 }
@@ -109,7 +112,7 @@ private struct HistoryRow: View {
             HStack {
                 Label(entry.kind.title, systemImage: entry.kind.symbol)
                     .font(.caption.weight(.semibold))
-                    .foregroundColor(.accentColor)
+                    .foregroundColor(Palette.blue)
                 if let detail = entry.detail {
                     Text(detail).font(.caption).foregroundColor(.secondary)
                 }
@@ -117,7 +120,7 @@ private struct HistoryRow: View {
                 Text(entry.date.formatted(.relative(presentation: .named)))
                     .font(.caption2).foregroundColor(.secondary)
             }
-            Text(entry.input).lineLimit(2)
+            Text(entry.input).writingText(entry.input).lineLimit(2)
         }
         .padding(.vertical, 2)
     }
@@ -167,6 +170,7 @@ private struct CopyableText: View {
 
     var body: some View {
         Text(text)
+            .writingText(text)
             .textSelection(.enabled)
             .frame(maxWidth: .infinity, alignment: .leading)
             .contextMenu {
@@ -176,6 +180,32 @@ private struct CopyableText: View {
                     Label("Copy", systemImage: "doc.on.doc")
                 }
             }
+    }
+}
+
+extension View {
+    /// The user's or the model's text: Tibetan one text style larger with more line height
+    /// (stacks are tall); other text keeps `style` (audit AND-IOS-24, as on Android and web).
+    func writingText(_ text: String, _ style: Font.TextStyle = .body) -> some View {
+        let tibetan = TibetanScript.contains(text)
+        return font(.system(tibetan ? style.oneStepLarger : style)).lineSpacing(tibetan ? 6 : 0)
+    }
+}
+
+private extension Font.TextStyle {
+    var oneStepLarger: Font.TextStyle {
+        switch self {
+        case .caption2: return .caption
+        case .caption: return .footnote
+        case .footnote: return .subheadline
+        case .subheadline: return .callout
+        case .callout: return .body
+        case .body: return .title3
+        case .headline: return .title3
+        case .title3: return .title2
+        case .title2: return .title
+        default: return self
+        }
     }
 }
 
