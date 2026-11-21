@@ -6,7 +6,6 @@ import YiglyCore
 struct MainTabView: View {
     @EnvironmentObject private var session: SessionModel
     @EnvironmentObject private var router: AppRouter
-    @StateObject private var purchases = PurchaseManager()
 
     var body: some View {
         TabView(selection: $router.tab) {
@@ -23,8 +22,8 @@ struct MainTabView: View {
                 .tabItem { Label("Settings", systemImage: "gearshape") }
                 .tag(AppRouter.Tab.settings)
         }
-        .environmentObject(purchases)
-        .task { purchases.start(api: session.api, userID: session.userID) }
+        // No App Store purchases until the server can verify them (AccountView): PurchaseManager
+        // is not started, so nothing is bought, listened for or sent to /billing/apple/verify.
     }
 }
 

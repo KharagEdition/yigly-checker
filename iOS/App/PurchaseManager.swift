@@ -5,6 +5,9 @@ import YiglyCore
 
 /// Premium subscriptions with StoreKit 2.
 ///
+/// **Not used today.** The app doesn't start it or show any purchase button until the backend
+/// verifies App Store purchases (audit AND-IOS-3 / API-2); Upgrade opens the website's pricing.
+///
 /// The backend decides the plan (`free` / `paid` in Firestore), so a purchase
 /// only counts once the server has verified it. Each verified transaction's
 /// signed JWS goes to `POST /v1/billing/apple/verify`, an endpoint that does
