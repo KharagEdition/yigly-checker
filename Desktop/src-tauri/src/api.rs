@@ -90,6 +90,18 @@ impl ApiError {
         matches!(self.code.as_deref(), Some("TEXT_TOO_LONG_FOR_PLAN") | Some("WORD_LIMIT_REACHED"))
     }
 
+    /// A hiccup on the server's or the network's side, not the user's text or plan: the AI provider
+    /// failed or was slow (`AI_PROVIDER_ERROR`, `AI_INVALID_RESPONSE`, `AI_UNAVAILABLE`,
+    /// `AI_TIMEOUT`), a gateway error (502 / 503 / 504), or no connection. The same request usually
+    /// works a moment later. Quota, auth and plan errors are not transient.
+    pub fn is_transient(&self) -> bool {
+        match self.code.as_deref() {
+            Some("AI_PROVIDER_ERROR" | "AI_INVALID_RESPONSE" | "AI_UNAVAILABLE" | "AI_TIMEOUT") => true,
+            Some("REQUEST_FAILED") | None => matches!(self.status, None | Some(502 | 503 | 504)),
+            _ => false,
+        }
+    }
+
     /// `{ success: false, error: { code, message, details } }`, or a bare `{ message }`.
     pub fn from_body(status: u16, body: &str) -> Self {
         let json: Value = serde_json::from_str(body).unwrap_or(Value::Null);
@@ -363,5 +375,27 @@ mod tests {
         let e = ApiError::from_body(502, "<html>bad gateway</html>");
         assert_eq!(e.code.as_deref(), Some("REQUEST_FAILED"));
         assert_eq!(e.status, Some(502));
+    }
+
+    #[test]
+    fn only_server_and_network_hiccups_are_transient() {
+        let body = |status: u16, code: &str| ApiError::from_body(status, &format!(r#"{{"success":false,"error":{{"code":"{code}","message":"m"}}}}"#));
+        // The provider failed, answered badly, was down or slow.
+        assert!(body(502, "AI_PROVIDER_ERROR").is_transient());
+        assert!(body(502, "AI_INVALID_RESPONSE").is_transient());
+        assert!(body(503, "AI_UNAVAILABLE").is_transient());
+        assert!(body(504, "AI_TIMEOUT").is_transient());
+        // A gateway error with no JSON body, and no connection at all.
+        assert!(ApiError::from_body(502, "<html>bad gateway</html>").is_transient());
+        assert!(ApiError::from_body(504, "").is_transient());
+        assert!(ApiError::network("connection refused").is_transient());
+        // The user's text, plan, quota or sign-in: asking again gives the same answer.
+        assert!(!body(413, "TEXT_TOO_LONG_FOR_PLAN").is_transient());
+        assert!(!body(429, "WORD_LIMIT_REACHED").is_transient());
+        assert!(!body(429, "AI_QUOTA_EXCEEDED").is_transient());
+        assert!(!body(500, "AI_AUTH_ERROR").is_transient());
+        assert!(!body(400, "UNINTELLIGIBLE_INPUT").is_transient());
+        assert!(!ApiError::from_body(400, "{}").is_transient());
+        assert!(!ApiError::from_body(401, "{}").is_transient());
     }
 }
