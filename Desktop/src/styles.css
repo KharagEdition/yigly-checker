@@ -549,22 +549,33 @@ button:disabled {
 }
 
 /* Scrollbars that are always drawn: WebView2 on Windows 11 otherwise uses overlay scrollbars
-   that only appear on hover, and the card looked as if it could not scroll. */
+   that only appear on hover, and the card looked as if it could not scroll. The bar is a thin
+   pill set in from the card's border, and the track stops short of the tab and footer lines, so
+   it reads as part of the card and not as a strip on its outer edge. */
 .panel-body::-webkit-scrollbar,
 .version::-webkit-scrollbar {
-  width: 10px;
+  width: 12px;
 }
 
 .panel-body::-webkit-scrollbar-thumb,
 .version::-webkit-scrollbar-thumb {
   background: var(--muted);
-  border: 3px solid var(--bg);
+  /* 4 px bar: 3 px of gap on its left, 5 px between it and the edge. */
+  border: solid transparent;
+  border-width: 0 5px 0 3px;
+  background-clip: padding-box;
   border-radius: 6px;
 }
 
 .panel-body::-webkit-scrollbar-track,
 .version::-webkit-scrollbar-track {
   background: transparent;
+  margin: 8px 0;
+}
+
+/* While the body scrolls, its right padding is smaller: the scrollbar's own gap is the rest. */
+.panel:not(.fits) .panel-body {
+  padding-right: 2px;
 }
 
 .stack {
