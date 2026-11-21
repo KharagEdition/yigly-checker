@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { View } from "../lib/types";
 
 const invoke = vi.fn();
 vi.mock("@tauri-apps/api/core", () => ({ invoke: (...args: unknown[]) => invoke(...args) }));
 vi.mock("@tauri-apps/api/event", () => ({ listen: () => Promise.resolve(() => {}) }));
 
-const { CardWindow } = await import("./CardWindow");
+const { CardWindow, CUT_CHECK_MS } = await import("./CardWindow");
 
 function view(overrides: Partial<View> = {}): View {
   return {
@@ -262,6 +262,43 @@ describe("CardWindow", () => {
       expect(container.querySelector(".panel")?.classList.contains("fits")).toBe(false);
     } finally {
       spy.mockRestore();
+    }
+  });
+
+  it("scrolls when the content is still cut off after the window took its size", () => {
+    vi.useFakeTimers();
+    try {
+      const { container, rerender } = render(<CardWindow view={view()} />);
+      const panel = container.querySelector(".panel")!;
+      const body = container.querySelector(".panel-body") as HTMLElement;
+      // The measurement says it fits (jsdom lays nothing out) …
+      expect(panel.classList.contains("fits")).toBe(true);
+      // … but the window stayed too small: 200 px of content are cut off.
+      Object.defineProperty(body, "scrollHeight", { configurable: true, value: 500 });
+      Object.defineProperty(body, "clientHeight", { configurable: true, value: 300 });
+      const sent = invoke.mock.calls.filter(([cmd]) => cmd === "set_card_height").length;
+      act(() => void vi.advanceTimersByTime(CUT_CHECK_MS + 10));
+      expect(panel.classList.contains("fits")).toBe(false);
+      // The height is sent again, in case the window never got it.
+      expect(invoke.mock.calls.filter(([cmd]) => cmd === "set_card_height").length).toBeGreaterThan(sent);
+      // It stays scrollable at that height: no flicker on the next render.
+      rerender(<CardWindow view={view()} />);
+      expect(panel.classList.contains("fits")).toBe(false);
+      act(() => void vi.advanceTimersByTime(CUT_CHECK_MS + 10));
+      expect(panel.classList.contains("fits")).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("keeps the scrollbar away when nothing is cut off", () => {
+    vi.useFakeTimers();
+    try {
+      const { container } = render(<CardWindow view={view()} />);
+      act(() => void vi.advanceTimersByTime(CUT_CHECK_MS + 10));
+      expect(container.querySelector(".panel")?.classList.contains("fits")).toBe(true);
+    } finally {
+      vi.useRealTimers();
     }
   });
 
