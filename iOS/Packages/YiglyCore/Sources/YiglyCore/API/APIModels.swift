@@ -69,6 +69,8 @@ struct RefreshRequest: Encodable {
 
 struct RefreshResponse: Decodable {
     let accessToken: String
+    /// Sent when the server rotates refresh tokens; replaces the stored one.
+    let refreshToken: String?
 }
 
 // MARK: - Grammar (POST /v1/grammar/check-v2)

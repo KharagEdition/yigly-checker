@@ -22,12 +22,29 @@ public enum APIError: Error, Equatable, LocalizedError {
         }
     }
 
-    /// True for quota and paid-feature responses, which the UI explains differently.
-    public var isQuotaOrPlanLimit: Bool {
-        if case .server(let code, _, let status, _) = self {
-            // TOKEN_QUOTA_EXCEEDED (429) and PREMIUM_REQUIRED (403) in the backend middleware.
-            return status == 429 || code == "PREMIUM_REQUIRED" || code.contains("QUOTA")
-        }
+    /// Error codes that mean the user's plan, not the server, said no (Android `PlanErrorCodes`).
+    /// Other 429s (RATE_LIMIT_EXCEEDED, USER_RATE_LIMIT_EXCEEDED, AI_QUOTA_EXCEEDED,
+    /// AI_BUDGET_EXCEEDED, daily write caps …) are "busy, try again later", not an upgrade prompt.
+    static let planLimitCodes: Set<String> = [
+        "WORD_LIMIT_REACHED", "TEXT_TOO_LONG_FOR_PLAN", "PREMIUM_REQUIRED",
+        // What older servers sent for WORD_LIMIT_REACHED.
+        "TOKEN_QUOTA_EXCEEDED", "QUOTA_EXCEEDED",
+    ]
+    static let wordLimitCodes: Set<String> = ["WORD_LIMIT_REACHED", "TOKEN_QUOTA_EXCEEDED", "QUOTA_EXCEEDED"]
+
+    /// The plan's limit (words used up, text too long for the plan, Premium needed): the UI
+    /// explains it and may offer Upgrade. Decided by the error code, never by the status alone.
+    public var isPlanLimit: Bool {
+        if case .server(let code, _, _, _) = self { return Self.planLimitCodes.contains(code) }
+        return false
+    }
+
+    /// Kept for callers written before `isPlanLimit`; same meaning.
+    public var isQuotaOrPlanLimit: Bool { isPlanLimit }
+
+    /// The server is busy or rate-limiting (a 429 that is not a plan limit): try again later.
+    public var isTryLater: Bool {
+        if case .server(_, _, let status, _) = self { return status == 429 && !isPlanLimit }
         return false
     }
 
@@ -40,8 +57,8 @@ public enum APIError: Error, Equatable, LocalizedError {
     /// 429 with `details.scope = "extras"`: the Free plan's 200 words a day for
     /// Rewrite, Translate and Write are used up. Grammar checks still work.
     public var isExtrasLimit: Bool {
-        if case .server(_, _, let status, let scope) = self {
-            return status == 429 && scope == "extras"
+        if case .server(let code, _, let status, let scope) = self {
+            return status == 429 && scope == "extras" && Self.wordLimitCodes.contains(code)
         }
         return false
     }
