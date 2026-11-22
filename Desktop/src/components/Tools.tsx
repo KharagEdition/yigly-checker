@@ -6,6 +6,7 @@ import { useState } from "react";
 import { errorText, ipc } from "../lib/ipc";
 import type { Versions } from "../lib/types";
 import { InFooter } from "./FooterSlot";
+import { LanguagePicker } from "./LanguagePicker";
 
 export type Tab = "review" | "rewrite" | "humanize" | "translate";
 
@@ -34,21 +35,12 @@ export const VOICES = [
   { id: "concise", label: "Concise" },
 ];
 
-/** Translation targets offered as chips (codes the backend accepts). */
-export const LANGUAGES = [
-  { id: "en", label: "English" },
-  { id: "bo", label: "Tibetan" },
-  { id: "zh", label: "Chinese" },
-  { id: "hi", label: "Hindi" },
-  { id: "ne", label: "Nepali" },
-  { id: "dz", label: "Dzongkha" },
-];
-
 const TIBETAN = /[ༀ-࿿]/;
 
-/** Tibetan text goes to English by default, anything else to Tibetan (as on Android). */
+/** Tibetan text goes to English by default, anything else to Tibetan (as on Android). A code of
+ *  the shared language list (lib/languages). */
 export function defaultTarget(text: string): string {
-  return TIBETAN.test(text) ? "en" : "bo";
+  return TIBETAN.test(text) ? "english" : "tibetan";
 }
 
 type Run = () => Promise<Versions>;
@@ -207,7 +199,7 @@ export function TranslatePanel({ text }: { text: string }) {
   return (
     <div className="stack">
       <p className="muted">Translate the whole text to:</p>
-      <Chips items={LANGUAGES} value={target} onPick={go} disabled={v.loading} />
+      <LanguagePicker picked={target} onPick={go} disabled={v.loading} onKeyboard={(on) => ipc.setKeyboard("card", on)} />
       {!v.result && !v.loading && !v.error && (
         <div className="row">
           <button type="button" className="btn pri" onClick={() => go(target)}>

@@ -115,6 +115,13 @@ fn set_card_focusable(handle: AppHandle, focusable: bool) {
     }
 }
 
+/// The Translate language search needs the keyboard (the card's or the popup's window); `on` false
+/// gives it back to the app that was in front.
+#[tauri::command]
+fn set_keyboard(app: App, window: String, on: bool) {
+    app.set_keyboard(&window, on);
+}
+
 #[tauri::command]
 async fn accept(app: App<'_>, id: u32, choice: Option<String>) -> Result<(), String> {
     let snapshot = app.session.snapshot();
@@ -704,6 +711,7 @@ pub fn run() {
             close_card,
             set_card_height,
             set_card_focusable,
+            set_keyboard,
             accept,
             accept_all,
             undo,

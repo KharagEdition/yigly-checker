@@ -6,7 +6,8 @@
 import { useEffect, useRef, useState } from "react";
 import { FooterSlot, InFooter } from "../components/FooterSlot";
 import { SuggestionCard } from "../components/SuggestionCard";
-import { defaultTarget, LANGUAGES, TONES, VOICES } from "../components/Tools";
+import { LanguagePicker } from "../components/LanguagePicker";
+import { defaultTarget, TONES, VOICES } from "../components/Tools";
 import { errorText, ipc } from "../lib/ipc";
 import type { PopupView, SelectionTab, TabState, VersionsView } from "../lib/types";
 import { useFitWindow } from "../lib/useFitWindow";
@@ -135,7 +136,7 @@ function PopupPanel({ view, setToolFooter }: { view: PopupView | null; setToolFo
               key={`t${generation}`}
               tab="translate"
               intro="Translate the selection to:"
-              items={LANGUAGES}
+              items={[]}
               state={view.translate}
               view={view}
               busy={busy}
@@ -256,13 +257,17 @@ function ToolTab({
   return (
     <div className="stack">
       <p className="muted">{intro}</p>
-      <div className="opts" role="group">
-        {items.map((i) => (
-          <button key={i.id} type="button" className="chip-btn" aria-pressed={picked === i.id} disabled={loading || busy || view.stale} onClick={() => run(i.id)}>
-            {i.label}
-          </button>
-        ))}
-      </div>
+      {tab === "translate" ? (
+        <LanguagePicker picked={picked} disabled={loading || busy || view.stale} onPick={run} onKeyboard={(on) => ipc.setKeyboard("popup", on)} />
+      ) : (
+        <div className="opts" role="group">
+          {items.map((i) => (
+            <button key={i.id} type="button" className="chip-btn" aria-pressed={picked === i.id} disabled={loading || busy || view.stale} onClick={() => run(i.id)}>
+              {i.label}
+            </button>
+          ))}
+        </div>
+      )}
       {loading && <p className="empty muted">Writing…</p>}
       {state.state === "error" && <TabError message={state.message} retry={state.retry} onRetry={() => picked && run(picked)} />}
       {value && (

@@ -92,8 +92,23 @@ describe("CardWindow", () => {
     render(<CardWindow view={view()} />);
     fireEvent.click(screen.getByRole("tab", { name: "Translate" }));
     fireEvent.click(screen.getByText("Translate", { selector: "button.btn" }));
-    await waitFor(() => expect(invoke).toHaveBeenCalledWith("translate", { source: "auto", target: "bo" }));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("translate", { source: "auto", target: "tibetan" }));
     expect(await screen.findByText("ང་ལ་ཀུ་ཤུ་གཅིག་ཡོད།")).toBeTruthy();
+  });
+
+  it("Translate tab: a language from the search translates at once and stays chosen", async () => {
+    invoke.mockImplementation((cmd: string) => (cmd === "translate" ? Promise.resolve({ versions: ["Habari"], requestId: "t" }) : Promise.resolve()));
+    render(<CardWindow view={view()} />);
+    fireEvent.click(screen.getByRole("tab", { name: "Translate" }));
+    const search = screen.getByPlaceholderText("Search 95 languages…");
+    fireEvent.focus(search);
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("set_keyboard", { window: "card", on: true }));
+    fireEvent.change(search, { target: { value: "kiswa" } });
+    fireEvent.click(screen.getByRole("option", { name: /Swahili/ }));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("translate", { source: "auto", target: "swahili" }));
+    expect(await screen.findByText("Habari")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Swahili" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.queryByRole("listbox")).toBeNull();
   });
 
   it("Humanize tab: shows why it failed", async () => {
