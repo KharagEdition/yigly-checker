@@ -98,8 +98,11 @@ export function trimmedLead(part: string): number {
  * trim explicitly, which also works for more than 40 leading blanks.
  */
 export function toFieldOffsets(issues: ReviewIssue[], part: string, serverText: string, offset: number): ReviewIssue[] {
-  const lead = trimmedLead(part);
-  const onPart = remap(issues, part.trim(), serverText);
+  // Since audit API-1 the server answers in offsets into exactly the text sent (`original` is the
+  // untrimmed part): nothing to undo but the window start. Older answers are trimmed and NFC.
+  const exact = serverText === part;
+  const lead = exact ? 0 : trimmedLead(part);
+  const onPart = exact ? issues : remap(issues, part.trim(), serverText);
   const out: ReviewIssue[] = [];
   for (const i of onPart) {
     const start = i.start + offset + lead;
