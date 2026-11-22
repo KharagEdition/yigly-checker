@@ -48,7 +48,7 @@ const tibetanPromptTemplate = ChatPromptTemplate.fromMessages([
   ['human', GRAMMAR_HUMAN_TEMPLATE],
 ]);
 
-function createCorrectionGroups(corrections: GrammarCorrection[]): CorrectionGroup[] {
+export function createCorrectionGroups(corrections: GrammarCorrection[]): CorrectionGroup[] {
   const groupsMap = new Map<string, {
     pattern: string;
     confidenceSum: number;

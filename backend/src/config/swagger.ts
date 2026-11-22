@@ -1067,7 +1067,7 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
         tags: ['✍️ Grammar'],
         summary: 'Check text for grammar errors (v2, richer response)',
         description:
-          'Same request contract and corrections as `/v1/grammar/check`, plus `engine` (which engine produced the result) and `summary` (correction counts by error type). Stable: the endpoint every Yigly client uses; fields are only ever added. Counts against the daily token quota of the user.',
+          'Same request contract and corrections as `/v1/grammar/check`, plus `engine` (which engine produced the result) and `summary` (correction counts by error type). Stable: the endpoint every Yigly client uses; fields are only ever added. Counts against the word allowance of the user.\n\n**Selection assist (Premium only):** send `selection: { start, end }` to check one selected part. `text` is still the whole text (or a window of it) so the model sees the words around the selection. The server grows the range to whole words (a Tibetan syllable is a word), returns only the corrections that lie wholly inside it (one that crosses an edge is dropped, not cut), and adds `selection: { start, end, original, corrected }` with the range it used. `corrected` is then the sent text with only those corrections applied. The words in the range are charged (at least 1, and at least a tenth of the words in `text`). Any body that has a `selection` field gets 403 `PREMIUM_REQUIRED` for non-Premium users, before validation. Without the field the endpoint is open to every plan and unchanged. Full contract: `docs/engineering/SELECTION-ASSIST.md`.',
         operationId: 'grammarCheckV2',
         security: [{ BearerAuth: [] }],
         requestBody: {
@@ -1080,6 +1080,17 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
                 properties: {
                   text: { type: 'string', maxLength: 5000, description: 'Text to analyze.', example: 'She dont know what to do about it.' },
                   language: { type: 'string', description: 'ISO 639-1 code or `auto` for automatic detection.', default: 'auto', example: 'en' },
+                  selection: {
+                    type: 'object',
+                    description:
+                      'Premium only. The selected part of `text` to answer for: UTF-16 code-unit offsets into `text` exactly as sent (not trimmed), `0 <= start < end <= text.length`, with at least one non-whitespace character inside. Leave the field out for a normal check (`null` is refused).',
+                    required: ['start', 'end'],
+                    additionalProperties: false,
+                    properties: {
+                      start: { type: 'integer', minimum: 0, example: 4 },
+                      end: { type: 'integer', minimum: 1, example: 8 },
+                    },
+                  },
                 },
               },
             },
@@ -1090,20 +1101,49 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
             description: 'Grammar analysis complete',
             content: {
               'application/json': {
-                example: {
-                  success: true,
-                  data: {
-                    original: 'She dont know.',
-                    corrected: "She doesn't know.",
-                    isCorrect: false,
-                    language: 'en',
-                    honorificRegister: 'unknown',
-                    corrections: [],
-                    correctionGroups: [],
-                    suggestions: [],
-                    engine: 'llm+diff',
-                    summary: { total: 1, byType: { spelling: 0, grammar: 1, punctuation: 0, honorific: 0, word_choice: 0 } },
-                    meta: { model: 'gemini-2.5-flash-lite', provider: 'gemini', processingTimeMs: 420 },
+                examples: {
+                  whole: {
+                    summary: 'Without a selection',
+                    value: {
+                      success: true,
+                      data: {
+                        original: 'She dont know.',
+                        corrected: "She doesn't know.",
+                        isCorrect: false,
+                        language: 'en',
+                        honorificRegister: 'unknown',
+                        corrections: [],
+                        correctionGroups: [],
+                        suggestions: [],
+                        engine: 'llm+diff',
+                        summary: { total: 1, byType: { spelling: 0, grammar: 1, punctuation: 0, honorific: 0, word_choice: 0 } },
+                        meta: { model: 'gemini-2.5-flash-lite', provider: 'gemini', processingTimeMs: 420 },
+                      },
+                    },
+                  },
+                  selection: {
+                    summary: 'With selection { start: 3, end: 4 } on "i has a apple" (grown to "has")',
+                    value: {
+                      success: true,
+                      data: {
+                        original: 'i has a apple',
+                        corrected: 'i have a apple',
+                        isCorrect: false,
+                        language: 'en',
+                        honorificRegister: 'unknown',
+                        corrections: [
+                          { error_type: 'spelling', original: 'has', replacement: 'have', start_index: 2, end_index: 5, explanation: 'Spelling correction.', confidence: 0.9, group_id: 'has' },
+                        ],
+                        correctionGroups: [
+                          { group_id: 'has', pattern: 'has', instance_count: 1, avg_confidence: 0.9, correction_ids: ['correction_0'] },
+                        ],
+                        suggestions: [],
+                        engine: 'llm+diff',
+                        summary: { total: 1, byType: { spelling: 1, grammar: 0, punctuation: 0, honorific: 0, word_choice: 0 } },
+                        selection: { start: 2, end: 5, original: 'has', corrected: 'have' },
+                        meta: { model: 'gemini-2.5-flash-lite', provider: 'gemini', processingTimeMs: 420 },
+                      },
+                    },
                   },
                 },
               },
@@ -1114,6 +1154,10 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
             content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
           },
           '401': unauthorizedResponse,
+          '403': {
+            description: 'The body has a `selection` field and the user is not on Premium (`PREMIUM_REQUIRED`).',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
+          },
           '422': validationErrorResponse,
           '429': quotaExceededResponse,
           '502': aiProviderErrorResponse,

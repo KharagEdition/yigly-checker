@@ -1,0 +1,296 @@
+[
+  {
+    "name": "a whole word is unchanged",
+    "input": {
+      "text": "The quick brown fox",
+      "selection": {
+        "start": 4,
+        "end": 9
+      }
+    },
+    "expected": {
+      "start": 4,
+      "end": 9
+    }
+  },
+  {
+    "name": "a range that cuts two words grows to both whole words",
+    "input": {
+      "text": "The quick brown fox",
+      "selection": {
+        "start": 6,
+        "end": 12
+      }
+    },
+    "expected": {
+      "start": 4,
+      "end": 15
+    }
+  },
+  {
+    "name": "a trailing space stays in the range (double-click on Windows selects it)",
+    "input": {
+      "text": "The quick brown fox",
+      "selection": {
+        "start": 4,
+        "end": 10
+      }
+    },
+    "expected": {
+      "start": 4,
+      "end": 10
+    }
+  },
+  {
+    "name": "the whole text is unchanged",
+    "input": {
+      "text": "The quick brown fox",
+      "selection": {
+        "start": 0,
+        "end": 19
+      }
+    },
+    "expected": {
+      "start": 0,
+      "end": 19
+    }
+  },
+  {
+    "name": "an apostrophe is part of the word",
+    "input": {
+      "text": "I don't know",
+      "selection": {
+        "start": 2,
+        "end": 5
+      }
+    },
+    "expected": {
+      "start": 2,
+      "end": 7
+    }
+  },
+  {
+    "name": "a typographic apostrophe (U+2019) is part of the word",
+    "input": {
+      "text": "I don\u2019t know",
+      "selection": {
+        "start": 6,
+        "end": 7
+      }
+    },
+    "expected": {
+      "start": 2,
+      "end": 7
+    }
+  },
+  {
+    "name": "a hyphenated word is one word",
+    "input": {
+      "text": "a well-known fact",
+      "selection": {
+        "start": 7,
+        "end": 12
+      }
+    },
+    "expected": {
+      "start": 2,
+      "end": 12
+    }
+  },
+  {
+    "name": "digits are word characters",
+    "input": {
+      "text": "in 2024 we",
+      "selection": {
+        "start": 4,
+        "end": 6
+      }
+    },
+    "expected": {
+      "start": 3,
+      "end": 7
+    }
+  },
+  {
+    "name": "punctuation and spaces alone do not grow",
+    "input": {
+      "text": "Hello, world.",
+      "selection": {
+        "start": 5,
+        "end": 7
+      }
+    },
+    "expected": {
+      "start": 5,
+      "end": 7
+    }
+  },
+  {
+    "name": "Tibetan: a range that cuts two syllables grows to both, without the tsheg after",
+    "input": {
+      "text": "\u0f56\u0f40\u0fb2\u0f0b\u0f64\u0f72\u0f66\u0f0b\u0f56\u0f51\u0f7a\u0f0b\u0f63\u0f7a\u0f42\u0f66\u0f0d",
+      "selection": {
+        "start": 5,
+        "end": 9
+      }
+    },
+    "expected": {
+      "start": 4,
+      "end": 11
+    }
+  },
+  {
+    "name": "Tibetan: a whole syllable is unchanged",
+    "input": {
+      "text": "\u0f56\u0f40\u0fb2\u0f0b\u0f64\u0f72\u0f66\u0f0b\u0f56\u0f51\u0f7a\u0f0b\u0f63\u0f7a\u0f42\u0f66\u0f0d",
+      "selection": {
+        "start": 4,
+        "end": 7
+      }
+    },
+    "expected": {
+      "start": 4,
+      "end": 7
+    }
+  },
+  {
+    "name": "Tibetan: a syllable with its tsheg is unchanged",
+    "input": {
+      "text": "\u0f56\u0f40\u0fb2\u0f0b\u0f64\u0f72\u0f66\u0f0b\u0f56\u0f51\u0f7a\u0f0b\u0f63\u0f7a\u0f42\u0f66\u0f0d",
+      "selection": {
+        "start": 4,
+        "end": 8
+      }
+    },
+    "expected": {
+      "start": 4,
+      "end": 8
+    }
+  },
+  {
+    "name": "Tibetan: a range starting on a vowel sign grows to the syllable; the shad is not added",
+    "input": {
+      "text": "\u0f56\u0f40\u0fb2\u0f0b\u0f64\u0f72\u0f66\u0f0b\u0f56\u0f51\u0f7a\u0f0b\u0f63\u0f7a\u0f42\u0f66\u0f0d",
+      "selection": {
+        "start": 13,
+        "end": 16
+      }
+    },
+    "expected": {
+      "start": 12,
+      "end": 16
+    }
+  },
+  {
+    "name": "Tibetan: a subjoined letter is never cut from its stack",
+    "input": {
+      "text": "\u0f56\u0f40\u0fb2\u0f0b\u0f64\u0f72\u0f66\u0f0b\u0f56\u0f51\u0f7a\u0f0b\u0f63\u0f7a\u0f42\u0f66\u0f0d",
+      "selection": {
+        "start": 2,
+        "end": 4
+      }
+    },
+    "expected": {
+      "start": 0,
+      "end": 4
+    }
+  },
+  {
+    "name": "a start inside a surrogate pair moves back to the pair's start",
+    "input": {
+      "text": "a \ud83d\ude00 b",
+      "selection": {
+        "start": 3,
+        "end": 5
+      }
+    },
+    "expected": {
+      "start": 2,
+      "end": 5
+    }
+  },
+  {
+    "name": "an end inside a surrogate pair moves forward to the pair's end",
+    "input": {
+      "text": "a \ud83d\ude00 b",
+      "selection": {
+        "start": 0,
+        "end": 3
+      }
+    },
+    "expected": {
+      "start": 0,
+      "end": 4
+    }
+  },
+  {
+    "name": "letters outside the BMP are word characters, read as pairs",
+    "input": {
+      "text": "\ud835\udc00\ud835\udc01 x",
+      "selection": {
+        "start": 1,
+        "end": 2
+      }
+    },
+    "expected": {
+      "start": 0,
+      "end": 4
+    }
+  },
+  {
+    "name": "a combining mark stays with its letter (text that is not NFC)",
+    "input": {
+      "text": "cafe\u0301 au",
+      "selection": {
+        "start": 0,
+        "end": 4
+      }
+    },
+    "expected": {
+      "start": 0,
+      "end": 5
+    }
+  },
+  {
+    "name": "a variation selector stays with its symbol",
+    "input": {
+      "text": "ok \u2764\ufe0f ok",
+      "selection": {
+        "start": 4,
+        "end": 6
+      }
+    },
+    "expected": {
+      "start": 3,
+      "end": 6
+    }
+  },
+  {
+    "name": "mixed Tibetan and English: each side grows by its own rule",
+    "input": {
+      "text": "Yigly \u0f61\u0f72\u0f42\u0f0b\u0f63\u0f72",
+      "selection": {
+        "start": 2,
+        "end": 8
+      }
+    },
+    "expected": {
+      "start": 0,
+      "end": 9
+    }
+  },
+  {
+    "name": "leading and trailing whitespace of the text is counted (offsets are into the text as sent)",
+    "input": {
+      "text": "  two words \n",
+      "selection": {
+        "start": 3,
+        "end": 8
+      }
+    },
+    "expected": {
+      "start": 2,
+      "end": 11
+    }
+  }
+]
