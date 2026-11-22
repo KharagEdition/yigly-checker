@@ -626,14 +626,16 @@ button:disabled {
   flex-shrink: 0;
 }
 
-/* "Use this / Copy / 3 more" stay in view at the bottom while the versions scroll. */
-.version-actions {
-  position: sticky;
-  bottom: -10px;
-  margin: 0 -10px -10px;
-  padding: 8px 10px 10px;
-  background: var(--bg);
-  border-top: 1px solid var(--line);
+/* "Use this / Copy / 3 more" (Replace / Copy in the selection popup) sit in the panel's footer,
+   below the scrolling body, so the body's scrollbar stops at the footer line instead of running
+   down beside the buttons (components/FooterSlot). The footer is empty, and hidden, until there
+   are results to apply. */
+.panel-foot:empty {
+  display: none;
+}
+
+.panel-foot .version-actions {
+  flex: 1;
 }
 
 /* A possible issue: the words a rule is unsure about, dotted (nothing is marked as wrong). */

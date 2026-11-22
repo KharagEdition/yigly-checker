@@ -302,6 +302,20 @@ describe("CardWindow", () => {
     }
   });
 
+  it("shows a tool's result buttons in the footer, below the scrolling body", async () => {
+    invoke.mockImplementation((cmd: string) => (cmd === "rewrite" ? Promise.resolve({ versions: ["I have an apple.", "I've got an apple."], requestId: "r" }) : Promise.resolve()));
+    const { container } = render(<CardWindow view={view()} />);
+    fireEvent.click(screen.getByRole("tab", { name: "Rewrite" }));
+    // Nothing to apply yet: the footer is empty (so hidden).
+    expect(container.querySelector(".panel-foot")?.children.length).toBe(0);
+    fireEvent.click(screen.getByText("Formal"));
+    const foot = container.querySelector(".panel-foot") as HTMLElement;
+    await waitFor(() => expect(foot.querySelector(".version-actions")).not.toBeNull());
+    expect(container.querySelector(".panel-body .version-actions")).toBeNull();
+    expect(foot.textContent).toContain("Use this");
+    expect(foot.textContent).toContain("3 more");
+  });
+
   it("asks a signed-out user to sign in", () => {
     render(<CardWindow view={view({ signedIn: false, cards: [], session: { ...view().session, status: "idle" } })} />);
     fireEvent.click(screen.getByText("Sign in"));
