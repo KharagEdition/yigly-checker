@@ -1,6 +1,8 @@
 // What the service worker and the rest of the extension say to each other (plan §5.2, §5.3).
 // Content scripts and extension pages send these named actions; the worker never accepts a URL.
 
+import { normalizeLang } from "../core/languages";
+
 export type WorkerErrorKind =
   | "signed_out" // no tokens, or refresh refused: show "Sign in"
   | "plan_limit" // 413 TEXT_TOO_LONG_FOR_PLAN or 429 WORD_LIMIT_REACHED: show the server's message
@@ -74,8 +76,7 @@ export const MAX_TOOL_CHARS = 3000;
 export const TONES = ["formal", "simple", "shorter", "longer", "academic", "funny", "standard"] as const;
 export type Tone = (typeof TONES)[number];
 
-/** Translate targets offered (Desktop's chips). */
-export const TARGETS = ["en", "bo", "zh", "hi", "ne", "dz"] as const;
+/** Translate targets: every language on the shared list (src/core/languages.ts). */
 
 /**
  * Humanize voices offered (humanize.schema.ts). `custom` needs a voice sample, and the extension
@@ -265,8 +266,8 @@ export function parseWorkerRequest(raw: unknown): WorkerRequest | null {
     }
     case "translate": {
       const text = toolText(m.text);
-      if (!text || typeof m.target !== "string" || !(TARGETS as readonly string[]).includes(m.target)) return null;
-      return { action: "translate", text, target: m.target };
+      if (!text || normalizeLang(m.target) === null) return null; // an old short code ("bo") still goes through
+      return { action: "translate", text, target: m.target as string };
     }
     case "feedback": {
       const payload = cleanFeedback(m.payload);

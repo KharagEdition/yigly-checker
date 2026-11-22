@@ -2,6 +2,8 @@
 // language, the translate-to language and how the selection popup closes. One object in storage.local; content scripts read it and
 // follow changes live. No tokens and no user text are ever stored here.
 
+import { normalizeLang } from "./core/languages";
+
 export type UiLang = "auto" | "en" | "bo";
 
 export interface Settings {
@@ -39,8 +41,6 @@ export const DEFAULT_SETTINGS: Settings = Object.freeze({
   closeSelectionPopupOnOutsideClick: false,
 }) as Settings;
 
-/** Translate targets offered (Desktop's chips; codes the backend accepts). */
-export const TRANSLATE_LANGS = ["en", "bo", "zh", "hi", "ne", "dz"] as const;
 
 const HOST = /^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)(\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$/;
 
@@ -83,7 +83,7 @@ export function parseSettings(raw: unknown): Settings {
     basicCheck: r.basicCheck !== false,
     offSites,
     uiLang: r.uiLang === "en" || r.uiLang === "bo" ? r.uiLang : "auto",
-    translateTo: typeof r.translateTo === "string" && (TRANSLATE_LANGS as readonly string[]).includes(r.translateTo) ? r.translateTo : null,
+    translateTo: normalizeLang(r.translateTo), // an old code ("bo") becomes its language ("tibetan")
     closeSelectionPopupOnOutsideClick: r.closeSelectionPopupOnOutsideClick === true,
   };
 }

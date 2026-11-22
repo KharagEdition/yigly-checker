@@ -142,7 +142,7 @@ async function api(req, res, path) {
     }
     case "/v1/translation/translate": {
       if (!signedIn) return sendJson(res, 401, { success: false, error: { code: "UNAUTHORIZED" } });
-      const translated = body?.targetLang === "bo" ? "བཀྲ་ཤིས་བདེ་ལེགས།" : `[${body?.targetLang}] ${body?.text}`;
+      const translated = body?.targetLang === "tibetan" ? "བཀྲ་ཤིས་བདེ་ལེགས།" : `[${body?.targetLang}] ${body?.text}`;
       return sendJson(res, 200, { success: true, data: { translated, notes: null } });
     }
     case "/v1/feedback":

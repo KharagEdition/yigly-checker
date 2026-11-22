@@ -3,8 +3,9 @@
 // Undo step). State lives in the content-script controller; these only draw it.
 
 import { isTibetan } from "../core/labels";
-import { TARGETS, TONES, VOICES } from "../bg/wire";
+import { TONES, VOICES } from "../bg/wire";
 import { t, type MessageKey } from "../i18n";
+import { LanguagePicker } from "./LanguagePicker";
 
 export type Tab = "review" | "rewrite" | "translate";
 export type ToolTab = Exclude<Tab, "review">;
@@ -43,7 +44,7 @@ export interface PanelText {
 
 /** Tibetan text goes to English by default, anything else to Tibetan (Desktop and Android). */
 export function defaultTarget(text: string): string {
-  return isTibetan(text) ? "en" : "bo";
+  return isTibetan(text) ? "english" : "tibetan";
 }
 
 export function Tabs({ tab, onPick }: { tab: Tab; onPick: (t: Tab) => void }) {
@@ -129,12 +130,11 @@ export function RewritePanel<T extends string>({ s, a, text, locked }: PanelProp
 }
 
 export function TranslatePanel<T extends string>({ s, a, text, locked }: PanelProps<T>) {
-  const langs = TARGETS.map((id) => ({ id, label: t(`lang.${id}` as MessageKey) }));
   const tab = "translate" as T;
   return (
     <div class="stack">
       <p class="muted">{text?.intro ?? t("tools.translateIntro")}</p>
-      <Chips items={langs} value={s.pick} disabled={s.loading || locked} onPick={(id, e) => a.run(tab, id, false, e)} />
+      <LanguagePicker value={s.pick} disabled={s.loading || locked} onPick={(code, e) => a.run(tab, code, false, e as MouseEvent)} />
       {s.versions.length === 0 && !s.loading && !s.error && s.pick && !locked ? (
         <div class="row">
           <button type="button" class="btn pri" onClick={(e) => a.run(tab, s.pick!, false, e)}>

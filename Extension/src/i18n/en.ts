@@ -197,6 +197,10 @@ export const en = {
   "lang.zh": "Chinese",
   "lang.hi": "Hindi",
   "lang.ne": "Nepali",
+  "lang.search": "Search {n} languages…",
+  "lang.suggested": "Suggested languages",
+  "lang.listAria": "All languages",
+  "lang.none": "No language found.",
   "lang.dz": "Dzongkha",
 
   // welcome tab

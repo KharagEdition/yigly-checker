@@ -176,6 +176,10 @@ export const bo: Partial<Record<MessageKey, string>> = {
   "lang.zh": "རྒྱ་ཡིག", // web
   "lang.hi": "ཧིན་དི", // web
   "lang.ne": "བལ་ཡིག", // web
+  "lang.search": "སྐད་ཡིག་ {n} ཁྲོད་ནས་འཚོལ།", // needs native review
+  "lang.suggested": "གྲོས་འཆར་གྱི་སྐད་ཡིག", // needs native review
+  "lang.listAria": "སྐད་ཡིག་ཐམས་ཅད།", // needs native review
+  "lang.none": "སྐད་ཡིག་མ་རྙེད།", // needs native review
   "lang.dz": "རྫོང་ཁ", // web
 
   // welcome tab
