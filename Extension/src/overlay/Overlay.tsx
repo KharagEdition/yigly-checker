@@ -2,8 +2,10 @@
 // text by Preact (never as HTML), inside a closed shadow root owned by the content script.
 
 import type { Card, PillKind } from "../core/types";
-import { changeKind, isTibetan } from "../core/labels";
-import { t, type MessageKey } from "../i18n";
+import { t } from "../i18n";
+import { keepFocus, PossibleCard, SuggestionCard, typeLabel } from "./Cards";
+import { SelectionLayer } from "./SelectionPopup";
+import type { AssistActions, AssistView } from "../content/assist";
 import type { Point } from "../core/placement";
 import type { Draft } from "../core/feedback";
 import { FeedbackForm } from "./FeedbackForm";
@@ -39,6 +41,8 @@ export interface CardView {
   fbNote: string | null;
 }
 
+export { typeLabel };
+
 export interface OverlayView {
   pill: { at: Point; kind: PillKind; count: number; open: boolean } | null;
   marks: MarkBox[];
@@ -47,6 +51,8 @@ export interface OverlayView {
   dark: boolean;
   /** Family name of the bundled Tibetan font, once loaded into this page. */
   boFace?: string | null;
+  /** Selection assist: its button, the highlight on the selection, its popup. */
+  assist?: AssistView;
 }
 
 export interface OverlayActions {
@@ -69,20 +75,7 @@ export interface OverlayActions {
   draftChange: (d: Draft) => void;
   draftSend: (e: MouseEvent) => void;
   draftClose: () => void;
-}
-
-/**
- * Keeps focus (and the caret, and any selection) in the field when the overlay is clicked. The
- * feedback form's own text boxes are the exception: they must take focus to be typed in.
- */
-const keepFocus = (e: MouseEvent) => {
-  const target = e.target as Element | null;
-  if (target?.closest?.("textarea, input, select")) return;
-  e.preventDefault();
-};
-
-export function typeLabel(type: string): string {
-  return t(`type.${type}` as MessageKey);
+  assist?: AssistActions;
 }
 
 /** What the pill says (Desktop labels.ts pillLabel, in the UI language). */
@@ -108,87 +101,6 @@ function badge(kind: PillKind, count: number): string | null {
   if (kind === "all_good") return "✓";
   if (kind === "error" || kind === "signed_out") return "!";
   return null;
-}
-
-/**
- * A possible issue (a Tibetan rule is unsure), as on the web editor: the words, why, one button per
- * option and "Keep as is". Nothing changes unless the user picks an option.
- */
-function PossibleCard({ card, busy, onPick, onKeep, onWrong }: { card: Card; busy: boolean; onPick: (e: MouseEvent, option: string) => void; onKeep: () => void; onWrong: (e: MouseEvent) => void }) {
-  const bo = isTibetan(card.original + (card.options ?? []).join("")) ? "bo" : "";
-  return (
-    <article class="card card-possible" aria-label={t("card.possibleAria")}>
-      <header class="card-head">
-        <span class="chip chip-possible">{t("card.possible")}</span>
-      </header>
-      <p class="diff">
-        <span class={`flag ${bo}`}>{card.word.before}</span>
-      </p>
-      {card.explanation ? <p class={`why ${bo}`}>{card.explanation}</p> : null}
-      <div class="row">
-        {(card.options ?? []).map((option) => (
-          <button key={option} type="button" class={`btn ${isTibetan(option) ? "bo" : ""}`} disabled={busy} onMouseDown={keepFocus} onClick={(e) => onPick(e, option)}>
-            {option}
-          </button>
-        ))}
-        <button type="button" class="btn" disabled={busy} onMouseDown={keepFocus} onClick={onKeep}>
-          {t("card.keep")}
-        </button>
-        <button type="button" class="link right" onMouseDown={keepFocus} onClick={onWrong}>
-          {t("fb.wrong")}
-        </button>
-      </div>
-    </article>
-  );
-}
-
-function SuggestionCard({ card, busy, onAccept, onDismiss, onWrong }: { card: Card; busy: boolean; onAccept: (e: MouseEvent) => void; onDismiss: () => void; onWrong: (e: MouseEvent) => void }) {
-  const bo = isTibetan(card.word.before + card.word.after) ? "bo" : "";
-  const kind = changeKind(card);
-  return (
-    <article class="card" aria-label={t("card.aria", { type: typeLabel(card.type) })}>
-      <header class="card-head">
-        <span class={`chip chip-${card.type}`}>{typeLabel(card.type)}</span>
-        {card.basic ? (
-          <span class="muted basic" title={t("card.basicHint")}>
-            {t("card.basic")}
-          </span>
-        ) : null}
-      </header>
-      <p class="diff">
-        {kind === "add" ? (
-          <>
-            <span class="muted">{t("card.add")}</span> <ins class={bo}>{card.replacement}</ins>
-          </>
-        ) : kind === "remove" ? (
-          <>
-            <span class="muted">{t("card.remove")}</span> <del class={bo}>{card.word.before}</del>
-          </>
-        ) : (
-          <>
-            <del class={bo}>{card.word.before}</del>
-            <span aria-hidden="true"> → </span>
-            <ins class={bo}>{card.word.after}</ins>
-          </>
-        )}
-      </p>
-      {card.explanation ? <p class={`why ${bo}`}>{card.explanation}</p> : null}
-      <div class="row">
-        <button type="button" class="btn pri" disabled={busy} onMouseDown={keepFocus} onClick={onAccept}>
-          {t("card.accept")}
-        </button>
-        <button type="button" class="btn" disabled={busy} onMouseDown={keepFocus} onClick={onDismiss}>
-          {t("card.dismiss")}
-        </button>
-        {card.basic ? null : (
-          // Feedback is about the full check's answer; a basic-check fix never reached the server.
-          <button type="button" class="link right" onMouseDown={keepFocus} onClick={onWrong}>
-            {t("fb.wrong")}
-          </button>
-        )}
-      </div>
-    </article>
-  );
 }
 
 function Thumbs({ v, a }: { v: CardView; a: OverlayActions }) {
@@ -322,6 +234,7 @@ export function Overlay({ v, a }: { v: OverlayView; a: OverlayActions }) {
         </button>
       ) : null}
       {v.card ? <Panel v={v.card} a={a} /> : null}
+      {v.assist && a.assist ? <SelectionLayer v={v.assist} a={a.assist} /> : null}
     </div>
   );
 }

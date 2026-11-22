@@ -1,4 +1,5 @@
 // Options page (plan §4 step 8, §7.5): UI language, translate-to language, "Check while I type",
+// "Close when I click outside" (selection assist),
 // the sites the user turned off, the built-in never-check list (read-only), privacy links.
 
 import { useEffect, useState } from "preact/hooks";
@@ -101,6 +102,26 @@ export function Options({ settings: store, onLangChange }: { settings: SettingsS
           <span>
             {t("popup.basicCheck")}
             <small class="muted">{t("popup.basicCheckHint")}</small>
+          </span>
+        </label>
+      </section>
+
+      <section>
+        <h2>{t("options.selection")}</h2>
+        <label class="toggle">
+          <input
+            type="checkbox"
+            role="switch"
+            checked={s.closeSelectionPopupOnOutsideClick}
+            onChange={(e) => {
+              // Read now: currentTarget is gone once the event has finished.
+              const on = (e.currentTarget as HTMLInputElement).checked;
+              void change((cur) => ({ ...cur, closeSelectionPopupOnOutsideClick: on }));
+            }}
+          />
+          <span>
+            {t("options.closeOnOutsideClick")}
+            <small class="muted">{t("options.closeOnOutsideClickHint")}</small>
           </span>
         </label>
       </section>

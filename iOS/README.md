@@ -128,17 +128,16 @@ Typing and English suggestions work offline and without Full Access.
 |---|---|---|
 | **Home** | Keyboard setup steps and a field to try the keyboard. | — |
 | **History** | Results of Review, Tone, Translate and Humanize from the keyboard (input, result, date; copy, swipe to delete, clear). Below them, documents saved in the Android/web editor. | `GET /v1/documents`. There is no history endpoint, so `APIClient` records each successful result in `HistoryStore` (App Group `UserDefaults`, last 100, on the phone only). |
-| **Account** | Name, plan (Free / Premium), today's tokens used and left, reset time, writing stats; Premium plans, Restore purchases, Manage subscription. | `GET /v1/user/quota`, `GET /v1/user/stats` |
+| **Account** | The "Profile & plan" screen (as on Android): account, Plan & usage (Free / Starter / Premium; words, characters per check; `PlanSummary`), about you, writing preferences, privacy. Upgrade / Compare plans open the website's pricing. | `GET /v1/user/me`, `GET /v1/user/quota` (`quota.words`), `GET`/`PUT /v1/user/profile` |
 | **Settings** | Default script, Wylie, autocorrect (English and Tibetan), key sound, haptics; keyboard layout (number row, keyboard height, key preview, clipboard history); keep history; keyboard setup; privacy policy, terms, support; sign out; delete account. | `POST /v1/auth/logout` |
 
-**Premium** uses StoreKit 2 auto-renewing subscriptions
-(`com.kharagedition.yiglychecker.premium.monthly` / `.yearly`, see
-`App/PurchaseManager.swift`). The backend decides the plan, and it has **no
-endpoint to verify App Store purchases yet**: the app sends each signed
-transaction to the proposed `POST /v1/billing/apple/verify` and, until that
-exists, shows "waiting for the server". Proposal, plus account deletion
-(also missing; Settings opens a support email for now):
-[`docs/ios-purchases.md`](docs/ios-purchases.md). To test purchases in Xcode
+**Premium**: the app sells nothing yet. The backend decides the plan and has **no
+endpoint to verify App Store purchases**, so no purchase button is shown and
+`App/PurchaseManager.swift` (StoreKit 2, `com.kharagedition.yiglychecker.premium.monthly` /
+`.yearly`, posting to the proposed `POST /v1/billing/apple/verify`) is kept but not started.
+Upgrade opens the website's pricing, as on Android. Proposal:
+[`docs/ios-purchases.md`](docs/ios-purchases.md). Once the endpoint exists, start
+`PurchaseManager` again from `MainTabView`. To test purchases in Xcode
 before App Store Connect is set up, add a StoreKit Configuration file with those
 two product IDs (File › New › File › StoreKit Configuration File) and select it
 in the scheme's Run › Options.

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { languageField } from '../../utils/language-names';
+import { isValidSelection } from '../../utils/selection-range';
 
 /**
  * The text is NOT trimmed here: the response's `original` and every offset refer to exactly the
@@ -20,4 +21,34 @@ export const grammarCheckSchema = z.object({
   language: languageField({ allowAuto: true }).default('auto'),
 });
 
+/**
+ * `/check-v2` only: an optional selected range (selection assist, Premium). UTF-16 offsets into
+ * `text` exactly as sent (not trimmed): integers with 0 <= start < end <= text.length, and at least
+ * one character in the range that is not whitespace. The field is left out for a normal check;
+ * `null` is not accepted. The router refuses any body that has the field for non-Premium users
+ * BEFORE this schema runs (grammar.router.ts), so a malformed range never skips the gate.
+ */
+export const grammarCheckV2Schema = grammarCheckSchema
+  .extend({
+    selection: z
+      .object({ start: z.number().int().min(0), end: z.number().int().min(1) })
+      .strict()
+      .optional(),
+  })
+  .superRefine((body, ctx) => {
+    if (body.selection === undefined) return;
+    if (!isValidSelection(body.text, body.selection)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['selection'],
+        message: 'selection must have 0 <= start < end <= text length (UTF-16 offsets into text)',
+      });
+      return;
+    }
+    if (body.text.slice(body.selection.start, body.selection.end).trim() === '') {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['selection'], message: 'selection must contain text' });
+    }
+  });
+
 export type GrammarCheckDto = z.infer<typeof grammarCheckSchema>;
+export type GrammarCheckV2Dto = z.infer<typeof grammarCheckV2Schema>;

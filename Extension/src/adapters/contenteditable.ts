@@ -153,6 +153,36 @@ export class ContentEditableAdapter implements EditorAdapter {
     return { start, end };
   }
 
+  /**
+   * The selection's rectangles from Range.getClientRects(), measured per text node: a range across
+   * paragraphs would also return the boxes of the block elements it crosses, which are not text.
+   */
+  getSelectionRects(): Box[] {
+    const sel = selectionOf(this.el);
+    if (!sel || sel.rangeCount === 0) return [];
+    const r = sel.getRangeAt(0);
+    if (r.collapsed || !this.el.contains(r.startContainer) || !this.el.contains(r.endContainer)) return [];
+    const doc = this.el.ownerDocument;
+    const out: Box[] = [];
+    for (const { node } of this.map().pieces) {
+      if (!r.intersectsNode(node)) continue;
+      const part = doc.createRange();
+      part.selectNodeContents(node);
+      if (node === r.startContainer) part.setStart(node, r.startOffset);
+      if (node === r.endContainer) part.setEnd(node, r.endOffset);
+      if (part.collapsed) continue;
+      for (const x of Array.from(part.getClientRects())) if (x.width > 0 && x.height > 0) out.push(toBox(x));
+    }
+    return out;
+  }
+
+  selectionBackward(): boolean {
+    const sel = selectionOf(this.el);
+    if (!sel || !sel.anchorNode || !sel.focusNode || sel.isCollapsed) return false;
+    if (sel.anchorNode === sel.focusNode) return sel.focusOffset < sel.anchorOffset;
+    return (sel.anchorNode.compareDocumentPosition(sel.focusNode) & Node.DOCUMENT_POSITION_PRECEDING) !== 0;
+  }
+
   box(): Box {
     return toBox(this.el.getBoundingClientRect());
   }

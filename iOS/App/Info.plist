@@ -54,6 +54,8 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>YiglyAPIBaseURL</key>
+	<string>$(YIGLY_API_BASE_URL)</string>
 	<key>YiglyKeychainAccessGroup</key>
 	<string>$(AppIdentifierPrefix)com.kharagedition.yiglychecker.shared</string>
 </dict>

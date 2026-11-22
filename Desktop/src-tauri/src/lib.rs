@@ -8,7 +8,9 @@ mod config;
 mod issue;
 mod offsets;
 mod placement;
+mod popup;
 mod privacy;
+mod selection;
 mod session;
 mod settings;
 mod text_access;
@@ -23,7 +25,8 @@ use tauri_plugin_autostart::MacosLauncher;
 use tauri_plugin_opener::OpenerExt;
 
 use api::{ApiClient, Tokens};
-use assistant::{Assistant, View, CARD, MARKS, PILL, SETTINGS};
+use assistant::{Assistant, View, CARD, MARKS, PILL, SELECT_BUTTON, SELECT_POPUP, SETTINGS};
+use popup::{Action, PopupView, TabId};
 use settings::{Settings, UserInfo};
 
 type App<'a> = State<'a, Arc<Assistant>>;
@@ -77,6 +80,8 @@ fn link_url(which: &str) -> Option<String> {
         "privacy" => "https://kharagedition.github.io/privacy-policy/yigly-checker.html".into(),
         "terms" => "https://kharagedition.github.io/term-and-condition/yigly-checker.html".into(),
         "support" => "mailto:support@kharagedition.com?subject=Yigly%20Desktop".into(),
+        // Selection assist's "See plans" (§1.3): the website's pricing section.
+        "pricing" => format!("{}/#pricing", link_url("website")?),
         _ => return None,
     })
 }
@@ -304,6 +309,91 @@ async fn send_feedback(app: App<'_>, mut payload: Value) -> Result<Option<String
     app.api.feedback(&payload).await.map_err(|e| e.message)
 }
 
+// ── Selection assist ─────────────────────────────────────────────────────
+
+#[tauri::command]
+fn get_selection_view(app: App) -> PopupView {
+    app.selection_view()
+}
+
+/// The selection button was clicked.
+#[tauri::command]
+fn selection_open(app: App) {
+    app.inner().open_popup();
+}
+
+#[tauri::command]
+fn selection_close(app: App) {
+    app.close_popup();
+}
+
+#[tauri::command]
+fn selection_tab(app: App, tab: TabId) {
+    if app.popup.set_tab(tab) {
+        app.inner().spawn_fix();
+    }
+}
+
+/// Fix again: "Try again" after an error, "Check again" after the text changed.
+#[tauri::command]
+fn selection_fix(app: App) {
+    let a = app.inner();
+    let run = if a.popup.view().stale { a.popup.check_again() } else { a.popup.retry_fix() };
+    if run {
+        a.spawn_fix();
+    }
+}
+
+/// A chip in Rewrite (tone), Translate (language) or Humanize (voice); `fresh`: "3 more".
+#[tauri::command]
+async fn selection_run(app: App<'_>, tab: TabId, option: String, fresh: bool) -> Result<(), String> {
+    if app.popup.run_tool(tab, &option, fresh).await? {
+        app.refresh_premium().await;
+    }
+    Ok(())
+}
+
+async fn selection_apply(app: &Assistant, action: Action) -> Result<(), String> {
+    let plan = app.popup.begin_apply(&action)?;
+    app.popup_write(plan).await
+}
+
+#[tauri::command]
+async fn selection_accept(app: App<'_>, id: u32, choice: Option<String>) -> Result<(), String> {
+    selection_apply(&app, Action::Accept { id, choice }).await
+}
+
+#[tauri::command]
+async fn selection_accept_all(app: App<'_>) -> Result<(), String> {
+    selection_apply(&app, Action::AcceptAll).await
+}
+
+#[tauri::command]
+async fn selection_replace(app: App<'_>, tab: TabId, index: usize) -> Result<(), String> {
+    selection_apply(&app, Action::Replace { tab, index }).await
+}
+
+#[tauri::command]
+fn selection_dismiss(app: App, id: u32) {
+    app.popup.dismiss(id);
+}
+
+#[tauri::command]
+async fn selection_undo(app: App<'_>) -> Result<(), String> {
+    let plan = app.popup.begin_undo()?;
+    app.popup_write(plan).await
+}
+
+#[tauri::command]
+fn set_popup_height(app: App, height: f64) {
+    app.resize_popup(height);
+}
+
+#[tauri::command]
+fn set_close_selection_popup_on_outside_click(app: App, on: bool) {
+    app.update_settings(|s| s.close_selection_popup_on_outside_click = on);
+}
+
 #[tauri::command]
 fn get_settings(app: App) -> Settings {
     app.settings.lock().unwrap().clone()
@@ -356,6 +446,8 @@ async fn finish_login(app: &Assistant, data: Value) -> Result<UserInfo, String> 
     auth::store_refresh_token(refresh);
     let user = user_from(data.get("user").unwrap_or(&Value::Null));
     app.set_user(Some(user.clone()));
+    // The plan decides the selection button's crown and the popup's upgrade view.
+    app.refresh_premium().await;
     Ok(user)
 }
 
@@ -461,6 +553,35 @@ fn create_windows(app: &tauri::App) -> tauri::Result<()> {
         .visible(false)
         .build()?;
     let _ = marks.set_ignore_cursor_events(true);
+    // Selection assist: the button at the end of a selection and its popup. Neither takes focus,
+    // so the app keeps the keyboard and its selection (§1.2 rule 7).
+    WebviewWindowBuilder::new(app, SELECT_BUTTON, WebviewUrl::App("index.html".into()))
+        .title("Yigly selection")
+        .inner_size(assistant::SELECT_BUTTON_SIZE, assistant::SELECT_BUTTON_SIZE)
+        .min_inner_size(assistant::SELECT_BUTTON_SIZE, assistant::SELECT_BUTTON_SIZE)
+        .decorations(false)
+        .transparent(true)
+        .shadow(false)
+        .resizable(false)
+        .always_on_top(true)
+        .skip_taskbar(true)
+        .focusable(false)
+        .focused(false)
+        .visible(false)
+        .build()?;
+    WebviewWindowBuilder::new(app, SELECT_POPUP, WebviewUrl::App("index.html".into()))
+        .title("Yigly for the selection")
+        .inner_size(assistant::POPUP_WIDTH, 320.0)
+        .decorations(false)
+        .transparent(true)
+        .shadow(false)
+        .resizable(false)
+        .always_on_top(true)
+        .skip_taskbar(true)
+        .focusable(false)
+        .focused(false)
+        .visible(false)
+        .build()?;
     let settings = WebviewWindowBuilder::new(app, SETTINGS, WebviewUrl::App("index.html".into()))
         .title("Yigly")
         .inner_size(520.0, 640.0)
@@ -556,6 +677,8 @@ pub fn run() {
                         if !hidden && !a.signed_in() {
                             show_settings(&h);
                         }
+                    } else {
+                        a.refresh_premium().await;
                     }
                     a.publish();
                 });
@@ -598,7 +721,20 @@ pub fn run() {
             dev_sign_in,
             sign_out,
             quota,
-            open_settings
+            open_settings,
+            get_selection_view,
+            selection_open,
+            selection_close,
+            selection_tab,
+            selection_fix,
+            selection_run,
+            selection_accept,
+            selection_accept_all,
+            selection_replace,
+            selection_dismiss,
+            selection_undo,
+            set_popup_height,
+            set_close_selection_popup_on_outside_click
         ])
         .run(tauri::generate_context!())
         .expect("error while running Yigly");
@@ -651,6 +787,7 @@ mod tests {
         assert!(link_url("privacy").unwrap().starts_with("https://"));
         assert!(link_url("terms").unwrap().starts_with("https://"));
         assert!(link_url("support").unwrap().starts_with("mailto:"));
+        assert_eq!(link_url("pricing").as_deref(), Some("https://yiglychecker.kharagedition.com/#pricing"));
         assert_eq!(link_url("https://evil.example"), None);
         assert_eq!(link_url(""), None);
     }

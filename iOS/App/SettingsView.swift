@@ -122,18 +122,10 @@ struct SettingsView: View {
             } message: {
                 Text("The keyboard keeps typing, but Check, Tone, Translate and Humanize need you to sign in again.")
             }
-            // The backend has no delete-account endpoint yet (iOS/docs/ios-purchases.md):
-            // after the typed confirmation, an email to Yigly support, who delete it.
+            // The one delete flow (also in Profile): DELETE /v1/user, in the app.
             .sheet(isPresented: $confirmDelete) {
-                DeleteAccountSheet(onConfirm: requestDeletion)
+                DeleteAccountSheet().environmentObject(session)
             }
-        }
-    }
-
-    private func requestDeletion() {
-        let subject = "Delete my Yigly account" + (session.userEmail.map { " (\($0))" } ?? "")
-        if let url = AppLinks.mail(subject: subject) {
-            UIApplication.shared.open(url)
         }
     }
 }

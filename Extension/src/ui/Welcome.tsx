@@ -16,6 +16,7 @@ export function Welcome({ ask }: { ask: Ask }) {
         <li>{t("welcome.sends2")}</li>
         <li>{t("welcome.sends3")}</li>
         <li>{t("welcome.sends5")}</li>
+        <li>{t("welcome.sends6")}</li>
         <li>{t("welcome.sends4")}</li>
       </ul>
 

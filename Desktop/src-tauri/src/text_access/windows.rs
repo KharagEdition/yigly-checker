@@ -30,11 +30,11 @@ use windows::Win32::System::Ole::{SafeArrayAccessData, SafeArrayDestroy, SafeArr
 use windows::Win32::System::Threading::{OpenProcess, QueryFullProcessImageNameW, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION};
 use windows::Win32::UI::Accessibility::IUIAutomationTextRange;
 use windows::Win32::UI::Input::KeyboardAndMouse::{
-    SendInput, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYEVENTF_KEYUP, KEYEVENTF_UNICODE, VIRTUAL_KEY, VK_CONTROL, VK_DELETE, VK_V,
+    SendInput, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYEVENTF_KEYUP, KEYEVENTF_UNICODE, VIRTUAL_KEY, VK_CONTROL, VK_DELETE, VK_V, VK_Z,
 };
 use windows::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, GetWindowRect, GetWindowTextW, GetWindowThreadProcessId, SetForegroundWindow};
 
-use super::{same_text, AppInfo, Edit, Field, Focus, Rect, TextAccess, WriteError, WriteMethod};
+use super::{same_text, AppInfo, Edit, Field, Focus, Rect, SelectionAt, Selected, TextAccess, WriteError, WriteMethod};
 use crate::issue::{from_utf16, is_hidden_char, utf16};
 use crate::privacy;
 
@@ -69,9 +69,11 @@ struct Current {
     paste_only: bool,
 }
 
-/// Apps that drop or mix up typed Unicode keys: Windows 11 Notepad turned "going to the" into
-/// "going    he" even with the keys 6 ms apart. Fixes go in there by (private) paste.
-const PASTE_APPS: &[&str] = &["notepad.exe"];
+/// Apps where typed keys don't come out as typed. Windows 11 Notepad drops or mixes up typed
+/// Unicode keys ("going to the" became "going    he" even with the keys 6 ms apart). Word runs
+/// AutoCorrect on them: retyping the neighbouring words a fix takes along ("i has a" for "has")
+/// turned "i" into "I" outside the fix. Fixes go in there by (private) paste.
+const PASTE_APPS: &[&str] = &["notepad.exe", "winword.exe"];
 
 impl UiaTextAccess {
     pub fn new() -> Self {
@@ -271,6 +273,11 @@ fn read_part(el: &UIElement, window: Option<i32>) -> Option<(String, bool)> {
     }
 }
 
+/// A password field, or one named like a card number, PIN or one-time code. Never read.
+fn is_secret(el: &UIElement) -> bool {
+    el.is_password().unwrap_or(false) || privacy::is_sensitive_field(&el.get_name().unwrap_or_default(), &el.get_automation_id().unwrap_or_default())
+}
+
 /// Whether the focused element is a field the user writes in (not a page, label, password or
 /// other secret field).
 fn is_editable(el: &UIElement) -> bool {
@@ -392,35 +399,82 @@ fn send(inputs: &[INPUT]) -> bool {
 }
 
 /// Types `text` as Unicode keystrokes into the focused control (replacing the selection).
-fn type_text(text: &str) -> bool {
+/// `ready` is asked again every [TYPE_CHECK_EVERY] characters: if focus left the field while
+/// typing, the rest is not sent (it would land in whatever has focus now).
+fn type_text(text: &str, ready: impl Fn() -> bool) -> bool {
     if text.is_empty() {
         return send(&[key_input(VK_DELETE, 0, Default::default()), key_input(VK_DELETE, 0, KEYEVENTF_KEYUP)]);
     }
     // One key at a time with a short gap: Windows 11 Notepad keeps only the last character of a
     // burst of Unicode keys ("tomorrow" came out as "wwwwwwww"); 5 ms apart it takes them all.
-    let units: Vec<u16> = text.encode_utf16().collect();
-    for (i, &unit) in units.iter().enumerate() {
-        // A surrogate pair goes in together (one character).
-        if (0xDC00..0xE000).contains(&unit) && i > 0 && (0xD800..0xDC00).contains(&units[i - 1]) {
-            continue;
+    type_chars(&text.encode_utf16().collect::<Vec<u16>>(), ready, |chars| {
+        let mut inputs = vec![];
+        for &u in chars {
+            inputs.push(key_input(VIRTUAL_KEY(0), u, KEYEVENTF_UNICODE));
+            inputs.push(key_input(VIRTUAL_KEY(0), u, KEYEVENTF_UNICODE | KEYEVENTF_KEYUP));
         }
-        let mut inputs = vec![key_input(VIRTUAL_KEY(0), unit, KEYEVENTF_UNICODE), key_input(VIRTUAL_KEY(0), unit, KEYEVENTF_UNICODE | KEYEVENTF_KEYUP)];
-        if (0xD800..0xDC00).contains(&unit) {
-            if let Some(&low) = units.get(i + 1) {
-                inputs.push(key_input(VIRTUAL_KEY(0), low, KEYEVENTF_UNICODE));
-                inputs.push(key_input(VIRTUAL_KEY(0), low, KEYEVENTF_UNICODE | KEYEVENTF_KEYUP));
-            }
-        }
-        if !send(&inputs) {
+        let ok = send(&inputs);
+        sleep(TYPE_GAP);
+        ok
+    })
+}
+
+/// Characters typed between two checks that the field still has focus (about 0.1 s of typing).
+const TYPE_CHECK_EVERY: usize = 16;
+
+/// Sends `units` one character at a time (a surrogate pair together) through `key`, asking
+/// `ready` before every [TYPE_CHECK_EVERY]-th character after the first. False when `ready` or
+/// `key` said no: the rest was not sent.
+fn type_chars(units: &[u16], ready: impl Fn() -> bool, mut key: impl FnMut(&[u16]) -> bool) -> bool {
+    let mut i = 0;
+    let mut typed = 0;
+    while i < units.len() {
+        let n = if (0xD800..0xDC00).contains(&units[i]) && units.get(i + 1).is_some_and(|u| (0xDC00..0xE000).contains(u)) { 2 } else { 1 };
+        if typed > 0 && typed % TYPE_CHECK_EVERY == 0 && !ready() {
             return false;
         }
-        sleep(TYPE_GAP);
+        if !key(&units[i..i + n]) {
+            return false;
+        }
+        typed += 1;
+        i += n;
     }
     true
 }
 
+/// How a replacement goes into the selected range.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Keys {
+    /// Nothing to put in: the Delete key.
+    Delete,
+    /// Typed as Unicode keys.
+    Type,
+    /// Pasted (the user's clipboard put back after).
+    Paste,
+}
+
+/// Enter in a chat box would send the message, and a typed control character acts as a key (U+0008
+/// is Backspace): line breaks, tabs and other hidden characters go in by paste, as does a long text
+/// and everything in an app that garbles typed keys ([PASTE_APPS]). An empty replacement is a
+/// deletion: the Delete key in every app (an empty paste does nothing).
+fn write_mode(paste_only: bool, replacement: &str) -> Keys {
+    if replacement.is_empty() {
+        Keys::Delete
+    } else if paste_only || replacement.chars().any(is_hidden_char) || replacement.encode_utf16().count() > TYPE_MAX_UNITS {
+        Keys::Paste
+    } else {
+        Keys::Type
+    }
+}
+
 /// Pause between typed characters (see [type_text]).
 const TYPE_GAP: Duration = Duration::from_millis(6);
+/// Longest text typed key by key; a longer one (a Rewrite or Translate of a selection) is pasted:
+/// 3 000 typed characters would take 18 s. The user's clipboard is put back after the paste.
+const TYPE_MAX_UNITS: usize = 256;
+
+/// Most of a selection read (UTF-16 units): one past the popup's limit, so "too long" is seen.
+const SELECTION_READ: i32 = crate::selection::MAX_SELECTION as i32 + 1;
 
 /// Clipboard formats whose data is an HGLOBAL that can be copied and put back. GDI handles
 /// (bitmaps, metafiles, palettes), owner-drawn and private formats cannot; a bitmap still comes
@@ -911,11 +965,20 @@ impl UiaTextAccess {
             next.extend(utf16(&e.replacement));
             next.extend_from_slice(&working[e.end..]);
             let expected = from_utf16(&next);
-            let plain = !cur.paste_only && !e.replacement.chars().any(is_hidden_char);
-            if plain {
+            let mode = write_mode(cur.paste_only, &e.replacement);
+            if mode != Keys::Paste {
                 *sent = true;
             }
-            let ok = plain && type_text(&e.replacement);
+            // A deletion is the Delete key everywhere: pasting nothing would change nothing.
+            let ok = mode != Keys::Paste && type_text(&e.replacement, || self.on_target(cur));
+            if !ok && mode != Keys::Paste && !self.on_target(cur) {
+                // Focus moved away while typing: nothing more goes out (the caller reads the field
+                // again to see what went in).
+                return Err(WriteError::FieldGone);
+            }
+            if !ok && mode == Keys::Delete {
+                return Err(WriteError::Failed("The app didn't accept the change.".into()));
+            }
             if !ok {
                 *sent = true;
                 paste_text(&e.replacement, || self.on_target(cur), || shows_now(&cur.element, cur.window, &expected, cur.truncated))?;
@@ -929,6 +992,43 @@ impl UiaTextAccess {
         }
         Ok(method)
     }
+}
+
+impl UiaTextAccess {
+    /// The current field, if it is `key`, still has the keyboard focus in the window in front, and
+    /// is still no password or secret field. Checked before every selection read and write.
+    fn still_focused(&self, key: &str) -> Option<&Current> {
+        let cur = self.current.as_ref().filter(|c| c.key == key)?;
+        if unsafe { GetForegroundWindow() } != cur.hwnd {
+            return None;
+        }
+        let focused = self.uia.as_ref()?.get_focused_element().ok()?.get_runtime_id().ok()?;
+        if focused != cur.runtime_id {
+            return None;
+        }
+        if cur.element.is_password().unwrap_or(true)
+            || privacy::is_sensitive_field(&cur.element.get_name().unwrap_or_default(), &cur.element.get_automation_id().unwrap_or_default())
+        {
+            return None;
+        }
+        Some(cur)
+    }
+
+    /// The first selected range, if it holds text (a collapsed one is the caret).
+    fn selected_range(cur: &Current) -> Option<(UITextPattern, UITextRange, String)> {
+        let pattern = cur.element.get_pattern::<UITextPattern>().ok()?;
+        let sel = pattern.get_selection().ok()?.into_iter().next()?;
+        let text = sel.get_text(SELECTION_READ).ok()?;
+        if text.is_empty() {
+            return None;
+        }
+        Some((pattern, sel, text))
+    }
+}
+
+/// The on-screen rectangles of a range, without the empty ones (a line break's).
+fn visible_rects(range: &UITextRange) -> Vec<Rect> {
+    range_rects(range.as_ref()).into_iter().filter(|r| r.width > 0 && r.height > 0).collect()
 }
 
 impl TextAccess for UiaTextAccess {
@@ -952,6 +1052,12 @@ impl TextAccess for UiaTextAccess {
         // showing a secret file (`.env`, a private key).
         let app = app_info(pid);
         if privacy::is_denied_app(&app.id) || privacy::is_sensitive_window(&app.id, &window_title(hwnd)) {
+            self.current = None;
+            return Focus::Blocked;
+        }
+        // A password or other secret field is "another field" the user moved to: like a denied app,
+        // everything Yigly shows for the last field closes (the selection popup included, §5.3).
+        if is_secret(&el) {
             self.current = None;
             return Focus::Blocked;
         }
@@ -1017,6 +1123,60 @@ impl TextAccess for UiaTextAccess {
         })
     }
 
+    fn selection(&mut self, key: &str) -> Option<Selected> {
+        let cur = self.still_focused(key)?;
+        let (_, sel, text) = Self::selected_range(cur)?;
+        Some(Selected { text, rects: visible_rects(&sel) })
+    }
+
+    fn selection_at(&mut self, key: &str) -> Option<SelectionAt> {
+        let cur = self.still_focused(key)?;
+        let (pattern, sel, selected) = Self::selected_range(cur)?;
+        // Too long for the popup: no offsets needed.
+        if selected.encode_utf16().count() > crate::selection::MAX_SELECTION {
+            return None;
+        }
+        // The text before the selection, from where the field's text is read (its start, or the
+        // window of a long document), the way the caret's offset is found.
+        let before = doc_from(&pattern, cur.window)?;
+        before.move_endpoint_by_range(TextPatternRangeEndpoint::End, &sel, TextPatternRangeEndpoint::Start).ok()?;
+        let before = before.get_text(MAX_CHARS).ok()?;
+        let (text, _) = read_part(&cur.element, cur.window)?;
+        let (start, end) = crate::selection::selection_offsets(&text, &before, &selected)?;
+        Some(SelectionAt { text, start, end, rects: visible_rects(&sel) })
+    }
+
+    fn read(&mut self, key: &str) -> Option<String> {
+        let cur = self.still_focused(key)?;
+        read_part(&cur.element, cur.window).map(|(t, _)| t)
+    }
+
+    fn undo_last(&mut self, key: &str, now: &str, expected: &str) -> Result<WriteMethod, WriteError> {
+        let Some(cur) = self.still_focused(key) else { return Err(WriteError::FieldGone) };
+        self.focus_target(cur);
+        if !self.on_target(cur) {
+            return Err(WriteError::FieldGone);
+        }
+        let sent = send(&[
+            key_input(VK_CONTROL, 0, Default::default()),
+            key_input(VK_Z, 0, Default::default()),
+            key_input(VK_Z, 0, KEYEVENTF_KEYUP),
+            key_input(VK_CONTROL, 0, KEYEVENTF_KEYUP),
+        ]);
+        if !sent {
+            return Err(WriteError::Failed("The app didn't take the undo.".into()));
+        }
+        if wait_for_text(&cur.element, cur.window, expected, cur.truncated) {
+            return Ok(WriteMethod::Clipboard);
+        }
+        match read_part(&cur.element, cur.window) {
+            // Nothing happened: the caller writes the old text back.
+            Some((t, _)) if same_text(&t, now) => Err(WriteError::Failed("The app's undo did nothing.".into())),
+            Some((t, _)) => Err(WriteError::Partial(t)),
+            None => Err(WriteError::FieldGone),
+        }
+    }
+
     fn locate(&mut self, key: &str, text: &str, spots: &[(u32, usize, usize)]) -> Vec<(u32, Vec<Rect>)> {
         let Some(cur) = self.current.as_ref().filter(|c| c.key == key) else { return vec![] };
         let Ok(pattern) = cur.element.get_pattern::<UITextPattern>() else { return vec![] };
@@ -1038,6 +1198,44 @@ impl TextAccess for UiaTextAccess {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn typing_stops_when_focus_leaves_the_field() {
+        let units = utf16(&format!("{}😀{}", "a".repeat(20), "b".repeat(20)));
+        // Focus stays: everything goes out, the emoji as one character.
+        let mut sent = vec![];
+        assert!(type_chars(&units, || true, |c| {
+            sent.push(c.to_vec());
+            true
+        }));
+        assert_eq!(sent.concat(), units);
+        assert!(sent.iter().any(|c| c.len() == 2));
+        // Focus leaves after the first check: only the first 16 characters went out.
+        let asked = std::cell::Cell::new(0);
+        let mut sent = 0;
+        assert!(!type_chars(&units, || {
+            asked.set(asked.get() + 1);
+            false
+        }, |_| {
+            sent += 1;
+            true
+        }));
+        assert_eq!((sent, asked.get()), (TYPE_CHECK_EVERY, 1));
+    }
+
+    #[test]
+    fn deletions_use_the_delete_key_and_long_or_hidden_text_is_pasted() {
+        // Undo of a Rewrite that only added words is a deletion: in Word or Notepad (paste only) an
+        // empty paste did nothing, and the Undo never went in.
+        assert_eq!(write_mode(true, ""), Keys::Delete);
+        assert_eq!(write_mode(false, ""), Keys::Delete);
+        assert_eq!(write_mode(true, "have"), Keys::Paste);
+        assert_eq!(write_mode(false, "have"), Keys::Type);
+        assert_eq!(write_mode(false, "line\nbreak"), Keys::Paste);
+        assert_eq!(write_mode(false, &"a".repeat(TYPE_MAX_UNITS)), Keys::Type);
+        assert_eq!(write_mode(false, &"a".repeat(TYPE_MAX_UNITS + 1)), Keys::Paste, "3 000 typed keys would take 18 s");
+        assert!(PASTE_APPS.contains(&"winword.exe"), "Word's AutoCorrect rewrites typed words");
+    }
 
     #[test]
     fn counts_earlier_occurrences() {

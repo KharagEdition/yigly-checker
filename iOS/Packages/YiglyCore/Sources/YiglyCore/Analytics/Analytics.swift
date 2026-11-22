@@ -353,6 +353,13 @@ public struct AnalyticsConsent: @unchecked Sendable {
 }
 
 public extension Profile {
-    /// The analytics choice, with the server's default when none was saved: on unless under 18.
-    var analyticsConsent: Bool { consent?.analytics ?? (ageGroup != "under_18") }
+    /// Whether linkable analytics may be sent: only with a saved "on", and never under 18.
+    /// No profile, no saved choice or an unknown age is off, as on Android (`consent.analytics
+    /// == true`) and the backend (`allowsPersonalData`: no profile means the age is unknown).
+    var analyticsConsent: Bool { ageGroup != "under_18" && consent?.analytics == true }
+
+    /// The Privacy switches as shown: the saved choices, or all off when none were saved.
+    var shownConsent: Consent {
+        consent ?? Consent(analytics: false, marketing: false, research: false)
+    }
 }

@@ -76,6 +76,14 @@ public struct SavedDocument: Decodable, Equatable, Identifiable, Sendable {
     public let corrections: Int?
 
     public var lastEditedDate: Date { Date(timeIntervalSince1970: lastEdited / 1000) }
+
+    /// What History shows when `GET /v1/documents` fails: always something (audit AND-IOS-23;
+    /// before, a failed first load showed nothing, as if there were no documents).
+    public static func loadErrorMessage(hadDocuments: Bool) -> String {
+        hadDocuments
+            ? "Couldn't refresh your saved documents. Pull down to try again."
+            : "Couldn't load your saved documents. Pull down to try again."
+    }
 }
 
 // MARK: - App Store purchase verification (PROPOSED: iOS/docs/ios-purchases.md)

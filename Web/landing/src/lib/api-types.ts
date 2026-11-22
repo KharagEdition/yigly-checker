@@ -43,6 +43,11 @@ export interface RefreshTokenResponse {
 export interface GrammarCheckRequest {
   text: string;
   language?: string; // default: "auto"
+  /**
+   * Selection assist (Premium): answer only for this part of `text`, as UTF-16 offsets into it.
+   * Leave it out for a normal check (docs/engineering/SELECTION-ASSIST.md §3).
+   */
+  selection?: { start: number; end: number };
 }
 
 export interface Correction {
@@ -87,7 +92,8 @@ export interface GrammarCheckResponse {
   summary?: {
     total: number;
     byType: Record<Correction["error_type"], number>;
-  };
+  };  /** A ranged check: the range actually used (the selection grown to whole words) and its corrected text. */
+  selection?: { start: number; end: number; original: string; corrected: string };
 }
 
 // --------------------------------------------

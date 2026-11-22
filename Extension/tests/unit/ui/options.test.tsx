@@ -37,6 +37,16 @@ async function type(value: string) {
 }
 
 describe("Options", () => {
+  it("has the 'Close when I click outside' switch, off by default, and saves it", async () => {
+    await mount();
+    const label = Array.from(host.querySelectorAll("label.toggle")).find((l) => l.textContent?.includes("Close when I click outside"))!;
+    const box = label.querySelector<HTMLInputElement>("input[role=switch]")!;
+    expect(box.checked).toBe(false);
+    await act(async () => box.click());
+    await act(async () => {});
+    expect((mem.data.settings as { closeSelectionPopupOnOutsideClick: boolean }).closeSelectionPopupOnOutsideClick).toBe(true);
+  });
+
   it("lists turned-off sites and turns one back on", async () => {
     await mount({ settings: { offSites: ["a.com", "b.org"] } });
     expect(host.querySelector(".sites")!.textContent).toContain("a.com");

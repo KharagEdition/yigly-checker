@@ -45,6 +45,31 @@ final class SessionModel: ObservableObject {
         self.userEmail = user?.email
         // No Firebase user (or no Firebase in this build): nothing to verify, no banner.
         self.isEmailVerified = user?.isEmailVerified ?? true
+        // The server refused the refresh token mid-use (AND-IOS-6): back to sign-in. Any client
+        // counts (object: nil): they all share the one Keychain, so the tokens are gone for all.
+        sessionObserver = NotificationCenter.default.addObserver(
+            forName: APIClient.sessionEndedNotification, object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor in self?.sessionEnded() }
+        }
+    }
+
+    /// Lives as long as the app's one `SessionModel`; the block holds it weakly.
+    private var sessionObserver: NSObjectProtocol?
+
+    /// The app came to the front: the keyboard shares the Keychain and may have ended the
+    /// session while the app was in the background (a notification can't cross processes).
+    func checkSession() {
+        if isSignedIn && !api.isSignedIn { sessionEnded() }
+    }
+
+    /// The tokens are gone without a sign-out here (refresh refused, or cleared by the keyboard):
+    /// the same local clean-up as Sign out, then the sign-in screen says why.
+    private func sessionEnded() {
+        guard isSignedIn else { return }
+        Task {
+            await clearLocalSession()
+            errorMessage = "You were signed out. Please sign in again."
+        }
     }
 
     /// Firebase uid, which is also the backend's user id.
@@ -232,6 +257,11 @@ final class SessionModel: ObservableObject {
     func signOut() async {
         await Analytics.shared.flush()
         await api.logout()
+        await clearLocalSession()
+    }
+
+    /// Everything Sign out removes from the phone, apart from the server logout.
+    private func clearLocalSession() async {
         SharedPreferencesStore().clear()
         HistoryStore.shared.clear()
         ClipboardHistory.shared.clearAll()
@@ -246,6 +276,75 @@ final class SessionModel: ObservableObject {
         resendCooldown = ResendCooldown()
         errorMessage = nil
         isSignedIn = false
+    }
+
+    // MARK: - Delete account (DELETE /v1/user)
+
+    enum DeletionResult: Equatable {
+        case deleted
+        /// An email account must type its password (the sign-in is too old).
+        case needsPassword
+        case failed(String)
+    }
+
+    /// The one delete flow (`AccountDeletion`): sends a fresh Firebase ID token; if the server
+    /// wants a newer sign-in, signs in again (Google sheet, or `password` for email accounts)
+    /// and sends once more. On success clears the phone like Sign out.
+    func deleteAccount(password: String? = nil) async -> DeletionResult {
+        guard Auth.isConfigured, let user = Auth.auth().currentUser else {
+            return .failed(AccountDeletion.unsupportedMessage)
+        }
+        isWorking = true
+        defer { isWorking = false }
+        do {
+            if let password {
+                guard let email = user.email else { return .failed(AccountDeletion.unsupportedMessage) }
+                let credential = EmailAuthProvider.credential(withEmail: email, password: password)
+                _ = try await user.reauthenticate(with: credential)
+            }
+            do {
+                try await sendDeletion(for: user)
+            } catch let error as APIError where error.isReauthRequired && password == nil {
+                switch AccountDeletion.reauth(providerIDs: user.providerData.map(\.providerID)) {
+                case .password:
+                    return .needsPassword
+                case .unsupported:
+                    return .failed(AccountDeletion.unsupportedMessage)
+                case .google:
+                    guard try await reauthenticateWithGoogle(user) else { return .failed("Deletion cancelled.") }
+                    try await sendDeletion(for: user)
+                }
+            }
+        } catch {
+            return .failed(Self.message(for: error))
+        }
+        // The server erased the account and the tokens are gone: clear the phone as on sign-out.
+        await signOut()
+        return .deleted
+    }
+
+    /// A token minted now, so it carries the latest sign-in time.
+    private func sendDeletion(for user: FirebaseAuth.User) async throws {
+        let token = try await user.getIDTokenResult(forcingRefresh: true).token
+        try await api.deleteAccount(firebaseToken: token)
+    }
+
+    /// Google sheet again, then Firebase re-authentication. False if the user closed the sheet.
+    private func reauthenticateWithGoogle(_ user: FirebaseAuth.User) async throws -> Bool {
+        guard let clientID = FirebaseApp.app()?.options.clientID,
+              let presenter = UIApplication.shared.topViewController else { return false }
+        GIDSignIn.sharedInstance.configuration = GIDConfiguration(clientID: clientID)
+        let result: GIDSignInResult
+        do {
+            result = try await GIDSignIn.sharedInstance.signIn(withPresenting: presenter)
+        } catch let error as GIDSignInError where error.code == .canceled {
+            return false
+        }
+        guard let idToken = result.user.idToken?.tokenString else { return false }
+        let credential = GoogleAuthProvider.credential(withIDToken: idToken,
+                                                       accessToken: result.user.accessToken.tokenString)
+        _ = try await user.reauthenticate(with: credential)
+        return true
     }
 
     // MARK: - Helpers
