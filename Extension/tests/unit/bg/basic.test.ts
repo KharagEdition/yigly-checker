@@ -65,7 +65,7 @@ describe("toCorrections", () => {
 describe("basicCheck", () => {
   const never = () => Promise.reject(new Error("must not load Harper"));
 
-  it("leaves Tibetan, empty and over-long text to the full check without loading Harper", async () => {
+  it("never loads Harper for Tibetan, empty or over-long text", async () => {
     for (const text of ["བཀྲ་ཤིས་བདེ་ལེགས། I has a apple", "   ", "a".repeat(MAX_BASIC_CHARS + 1)]) {
       expect((await basicCheck(never, text)).corrections).toEqual([]);
     }

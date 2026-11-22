@@ -25,7 +25,13 @@ user text ─► AI (DeepSeek chain) ─► corrected text ─► rule engine �
   rule apply (a tsheg added, then the particle agrees).
 - Text inside quotation marks and Sanskrit / mantra syllables is never touched.
 - The API returns `possibleIssues` next to `corrections` (offsets into the original text). The web editor
-  shows them; Android, iOS and the desktop app do not yet.
+  and the browser extension show them; Android, iOS and the desktop app do not yet.
+- **The browser extension also runs the engine on the user's device** (2026-11-22), as its "basic check" for
+  Tibetan: the rules alone, no AI, no network, 0.5 s after typing stops. It bundles these same files (no copy:
+  `Extension/src/bg/tibetan-engine.js` imports them), so a change here ships in the next extension build too,
+  and the PR gate tests both areas. Keep the engine free of package and server imports: an extension test
+  fails if `engine.ts`, `grammar-diff.ts` or `language.detector.ts` start to reach anything outside
+  `backend/src/utils/` and the type-only imports. See `docs/extension/BROWSER-EXTENSION-PLAN.md` §20.
 
 The design follows the Sanskrit / Hindi research (`tibetan-rules/research/06-hindi-sanskrit-design.md`): a
 general rule first, its exceptions as data next to it ("specific beats general"), and clause-level checks
@@ -108,4 +114,4 @@ Overall, first run → final: errors fixed 83.0% → 86.7%, fully correct 67.4% 
   གི་ཡོད (གསུངས་ཀྱི་འདུག appears 18 times in reviewed correct text, so that rule only flags), the "needs review"
   word lists, and the 118 new rules in `tibetan-rules/research/05-new-rules.md` (most are built; see each
   rule's comment).
-- Possible issues are shown only on the web for now.
+- Possible issues are shown on the web and in the browser extension for now.

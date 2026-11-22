@@ -907,16 +907,29 @@ common mistakes instantly, offline and free.
 - **What:** Harper 3.2.0 (Automattic, Apache-2.0) runs as WebAssembly in the service worker
   (`src/bg/basic.ts`). Only the rule groups that were right 75–100% of the time on the benchmark's
   354 English cases are shown: Grammar, Miscellaneous, Redundancy, Usage, BoundaryError. Spelling is
-  left out: its dictionary flags Tibetan names, foods and places. British English. Text with any
-  Tibetan in it is left to the full check.
+  left out: its dictionary flags Tibetan names, foods and places. British English.
+- **Tibetan (2026-11-22):** mostly-Tibetan text (the server's own `isTibetan` test) gets the backend's
+  Tibetan rule engine instead (`src/bg/tibetan.ts`): its sure fixes as corrections and its flags as
+  possible issues, the rules alone with no AI. The engine is not copied: `src/bg/tibetan-engine.js`
+  imports `backend/src/utils/tibetan/engine.ts`, `grammar-diff.ts` and `language.detector.ts`, and the
+  bundler compiles them in (types in `tibetan-engine.d.ts`; a backend test checks they still fit). Each
+  sure fix maps back to the user's text from the engine's own findings, so a long text keeps one
+  underline per fix (the server's word diff gives up above about 2,000 changed characters). Other text
+  with Tibetan in it is left to the full check. Harper is not loaded for Tibetan.
+  Speed (Node 24 / V8, 5,000 characters of benchmark Tibetan, 141 fixes and 16 possible issues): about
+  115 ms on the first run, then 52 ms median, 81 ms p90. The worker bundle grows by 279 KB (70 KB
+  gzipped); the package by 1.3%. Rules a native reviewer has not checked ship too
+  ([`TIBETAN-RULE-ENGINE.md`](../ai-models/TIBETAN-RULE-ENGINE.md) §5).
 - **When:** 0.5 s after typing stops, in any field Yigly checks, signed in or out, whether or not
   "Check while I type" is on. It needs no account, sends nothing and uses no words from the plan.
   The first use after the worker starts loads Harper (about 1 s).
-- **How it mixes with the full check:** its cards say "Basic check" and have no "Wrong?" link (the
-  server never saw them). Clicking the pill while only basic underlines show opens the card and runs
+- **How it mixes with the full check:** its underlines are dashed (a full check's are solid) and its
+  cards say "Basic check" and have no "Wrong?" link (the server never saw them, and they never go into
+  a feedback report). Clicking the pill while only basic underlines show opens the card and runs
   the full check, whose answer replaces them. A failed full check (offline, signed out, out of
   words) keeps them. Accepting a basic fix does not count the text as checked.
-- **Setting:** "Basic English check on this device", on by default, in the popup and options.
+- **Setting:** "Basic check on this device (English and Tibetan)", on by default, in the popup and
+  options.
 - **Cost:** the package grows from under 1 MB to 9.3 MB zipped (Harper's WebAssembly is 20.6 MB
   unzipped). The file is copied from `node_modules` at build time (`wxt.config.ts`), not kept in git.
 - **Privacy:** no new place user text goes. The text goes from the content script to the
@@ -925,4 +938,5 @@ common mistakes instantly, offline and free.
   time, caught 16% of errors, and changed 1 of 32 correct texts. Spelling, word order, prepositions
   and missing words stay with the full check.
 - **Not done:** the Tibetan strings (`card.basic*`, `popup.basicCheck*`) are new drafts that need a
-  native speaker's review, like the other drafts in `bo.ts`.
+  native speaker's review, like the other drafts in `bo.ts`. The Tibetan basic check in the web
+  editor, the desktop app and the mobile keyboards (follow-ups).

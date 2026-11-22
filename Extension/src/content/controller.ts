@@ -982,7 +982,7 @@ export class Controller {
       for (const [k, m] of shown.entries()) {
         for (const r of rects[k] ?? []) {
           if (r.top + r.height < 0 || r.top > area.height) continue;
-          markBoxes.push({ id: m.id, left: r.left, top: r.top + r.height - 2, width: r.width, style: STYLE_TYPES.has(m.type) || m.options !== undefined });
+          markBoxes.push({ id: m.id, left: r.left, top: r.top + r.height - 2, width: r.width, style: STYLE_TYPES.has(m.type) || m.options !== undefined, basic: m.basic === true });
         }
       }
     }

@@ -150,7 +150,7 @@ export const en = {
   "popup.pause": "Pause Yigly everywhere",
   "popup.autoCheck": "Check while I type",
   "popup.autoCheckHint": "Sends the text 3 seconds after you stop typing.",
-  "popup.basicCheck": "Basic English check on this device",
+  "popup.basicCheck": "Basic check on this device (English and Tibetan)",
   "popup.basicCheckHint": "Underlines common grammar mistakes as you type. Free, and the text stays in your browser.",
   "popup.options": "Settings",
   "plan.free": "Free",
