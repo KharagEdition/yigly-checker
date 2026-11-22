@@ -35,8 +35,13 @@ export function markColor(kind: IssueType): string {
 
 export function Marks() {
   const [marks, setMarks] = useState<Mark[]>([]);
+  /** The selection popup's range: a soft highlight while the popup is open. */
+  const [highlight, setHighlight] = useState<MarkRect[]>([]);
   useEffect(() => {
-    const off = listen<{ marks: Mark[] }>("marks", (e) => setMarks(e.payload.marks));
+    const off = listen<{ marks: Mark[]; highlight?: MarkRect[] }>("marks", (e) => {
+      setMarks(e.payload.marks);
+      setHighlight(e.payload.highlight ?? []);
+    });
     return () => {
       off.then((f) => f());
     };
@@ -45,6 +50,9 @@ export function Marks() {
   const k = 1 / (window.devicePixelRatio || 1);
   return (
     <div className="marks" aria-hidden>
+      {highlight.map((r, i) => (
+        <span key={`h${i}`} className="sel-highlight" style={{ left: r.x * k, top: r.y * k, width: r.width * k, height: r.height * k }} />
+      ))}
       {marks.flatMap((m) =>
         m.rects.map((r, i) => (
           <span

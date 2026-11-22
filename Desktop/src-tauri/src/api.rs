@@ -62,6 +62,21 @@ pub struct CheckResponse {
     pub possible_issues: Vec<PossibleIssue>,
     pub honorific_register: Option<String>,
     pub meta: Option<AiMeta>,
+    /// A ranged check (selection assist): the range the server used. Absent on a normal check.
+    #[serde(default)]
+    pub selection: Option<SelectionAnswer>,
+}
+
+/// `data.selection` of a ranged check: the range actually used (the requested one grown to whole
+/// words), its text, and that text with the returned fixes applied. UTF-16 offsets into `original`.
+#[derive(Debug, Clone, Deserialize, PartialEq)]
+pub struct SelectionAnswer {
+    pub start: usize,
+    pub end: usize,
+    #[serde(default)]
+    pub original: String,
+    #[serde(default)]
+    pub corrected: String,
 }
 
 /// A check and the `X-Request-ID` it was sent with (feedback points at it).
@@ -83,6 +98,11 @@ pub struct ApiError {
 impl ApiError {
     pub fn network(message: impl Into<String>) -> Self {
         ApiError { message: message.into(), code: None, status: None, details: None }
+    }
+
+    /// The server refused a Premium feature (selection assist, Humanize) for this plan.
+    pub fn is_premium_required(&self) -> bool {
+        self.code.as_deref() == Some("PREMIUM_REQUIRED")
     }
 
     /// The plan refused the check: text too long, or out of words for this period.
@@ -138,10 +158,43 @@ pub struct Rewrite {
     pub source: String,
 }
 
+/// Most a Rewrite / Translate / Humanize version may be (UTF-16 units): this many, or 4 times the
+/// text it was made from.
+pub const MAX_VERSION: usize = 1000;
+
+/// Whether a version from the model may be shown and written into another app (model output is
+/// untrusted: the selected text can carry instructions to the model). It brings in no hidden
+/// character ([crate::issue::is_hidden_char]: zero-width, bidi overrides, tag characters…) the
+/// source did not have, apart from line breaks and tabs, and is not far longer than the source.
+/// A version that fails is dropped, not cleaned, so what is shown is exactly what is written.
+pub fn acceptable_version(source: &str, version: &str) -> bool {
+    let cap = MAX_VERSION.max(source.encode_utf16().count().saturating_mul(4));
+    version.encode_utf16().count() <= cap
+        && !version.chars().any(|c| crate::issue::is_hidden_char(c) && !matches!(c, '\n' | '\r' | '\t') && !source.contains(c))
+}
+
 /// What the session needs from the backend; a fake in tests.
 #[async_trait]
 pub trait CheckApi: Send + Sync {
     async fn check(&self, text: &str) -> Result<CheckResult, ApiError>;
+}
+
+/// What the selection popup needs from the backend; a fake in tests.
+#[async_trait]
+pub trait AssistApi: Send + Sync {
+    /// `POST /v1/grammar/check-v2` with `selection` (Premium): fixes inside [start, end) of `text`.
+    async fn check_selection(&self, text: &str, start: usize, end: usize) -> Result<CheckResult, ApiError>;
+    async fn rewrite(&self, text: &str, tone: &str, fresh: bool) -> Result<Rewrite, ApiError>;
+    async fn translate(&self, text: &str, source: &str, target: &str) -> Result<Rewrite, ApiError>;
+    async fn humanize(&self, text: &str, voice: &str) -> Result<Rewrite, ApiError>;
+    /// Whether the signed-in user has Premium (`GET /v1/user/me`, `tier == "paid"`).
+    async fn premium(&self) -> Result<bool, ApiError>;
+}
+
+/// Premium is the `paid` feature tier (Premium, a group that grants it, or a tester role), the
+/// same test as the server's `requirePaidTier`. Anything else, or no tier, is not Premium.
+pub fn is_premium(me: &Value) -> bool {
+    me.get("tier").and_then(Value::as_str) == Some("paid")
 }
 
 #[derive(Debug, Clone, Default)]
@@ -287,7 +340,7 @@ impl ApiClient {
         let versions: Vec<String> = data
             .get("variations")
             .and_then(Value::as_array)
-            .map(|a| a.iter().filter_map(Value::as_str).map(str::to_string).filter(|s| !s.trim().is_empty()).collect())
+            .map(|a| a.iter().filter_map(Value::as_str).map(str::to_string).filter(|s| !s.trim().is_empty() && acceptable_version(text, s)).collect())
             .unwrap_or_default();
         if versions.is_empty() {
             return Err(ApiError::network("Yigly didn't return a rewrite. Try again."));
@@ -301,7 +354,7 @@ impl ApiClient {
         let request_id = uuid::Uuid::new_v4().to_string();
         let body = serde_json::json!({ "text": text, "voice": voice, "language": "auto" });
         let (data, _) = self.send(reqwest::Method::POST, "/v1/humanize", Some(&body), Some(&request_id)).await?;
-        let out = data.get("humanized").and_then(Value::as_str).filter(|s| !s.trim().is_empty());
+        let out = data.get("humanized").and_then(Value::as_str).filter(|s| !s.trim().is_empty() && acceptable_version(text, s));
         let out = out.ok_or_else(|| ApiError::network("Yigly didn't return a version. Try again."))?;
         Ok(Rewrite { versions: vec![out.to_string()], request_id, source: text.to_string() })
     }
@@ -312,7 +365,7 @@ impl ApiClient {
         let request_id = uuid::Uuid::new_v4().to_string();
         let body = serde_json::json!({ "text": text, "sourceLang": source, "targetLang": target });
         let (data, _) = self.send(reqwest::Method::POST, "/v1/translation/translate", Some(&body), Some(&request_id)).await?;
-        let out = data.get("translated").and_then(Value::as_str).filter(|s| !s.trim().is_empty());
+        let out = data.get("translated").and_then(Value::as_str).filter(|s| !s.trim().is_empty() && acceptable_version(text, s));
         let out = out.ok_or_else(|| ApiError::network("Yigly didn't return a translation. Try again."))?;
         Ok(Rewrite { versions: vec![out.to_string()], request_id, source: text.to_string() })
     }
@@ -338,9 +391,91 @@ impl CheckApi for ApiClient {
     }
 }
 
+#[async_trait]
+impl AssistApi for ApiClient {
+    async fn check_selection(&self, text: &str, start: usize, end: usize) -> Result<CheckResult, ApiError> {
+        self.signed_in_or_err()?;
+        let request_id = uuid::Uuid::new_v4().to_string();
+        let body = selection_body(text, start, end);
+        let (data, _) = self.send(reqwest::Method::POST, "/v1/grammar/check-v2", Some(&body), Some(&request_id)).await?;
+        let response: CheckResponse = serde_json::from_value(data).map_err(|e| ApiError::network(format!("Unexpected answer from Yigly. ({e})")))?;
+        Ok(CheckResult { response, request_id })
+    }
+
+    async fn rewrite(&self, text: &str, tone: &str, fresh: bool) -> Result<Rewrite, ApiError> {
+        ApiClient::rewrite(self, text, tone, fresh).await
+    }
+
+    async fn translate(&self, text: &str, source: &str, target: &str) -> Result<Rewrite, ApiError> {
+        ApiClient::translate(self, text, source, target).await
+    }
+
+    async fn humanize(&self, text: &str, voice: &str) -> Result<Rewrite, ApiError> {
+        ApiClient::humanize(self, text, voice).await
+    }
+
+    async fn premium(&self) -> Result<bool, ApiError> {
+        self.signed_in_or_err()?;
+        Ok(is_premium(&self.me().await?))
+    }
+}
+
+/// The body of a ranged check: the text exactly as given (never trimmed) and the range.
+fn selection_body(text: &str, start: usize, end: usize) -> Value {
+    serde_json::json!({ "text": text, "language": "auto", "selection": { "start": start, "end": end } })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_ranged_check_sends_the_text_untrimmed_with_the_range() {
+        let b = selection_body("  i has a apple \n", 4, 7);
+        assert_eq!(b["text"], "  i has a apple \n");
+        assert_eq!(b["selection"], serde_json::json!({ "start": 4, "end": 7 }));
+        assert_eq!(b["selection"].as_object().unwrap().len(), 2, "no other keys");
+    }
+
+    #[test]
+    fn parses_a_ranged_answer() {
+        let body = r#"{"success":true,"data":{"original":"i has a apple and she dont know","corrected":"i have an apple and she dont know",
+          "isCorrect":false,"language":"en","corrections":[{"error_type":"spelling","original":"has","replacement":"have","start_index":2,
+          "end_index":5,"explanation":"x","confidence":0.9,"group_id":"has"}],"possibleIssues":[],"suggestions":[],"engine":"llm+diff",
+          "selection":{"start":2,"end":13,"original":"has a apple","corrected":"have an apple"},"meta":{}}}"#;
+        let r: CheckResponse = serde_json::from_value(unwrap_data(serde_json::from_str(body).unwrap())).unwrap();
+        assert_eq!(r.selection, Some(SelectionAnswer { start: 2, end: 13, original: "has a apple".into(), corrected: "have an apple".into() }));
+        // A normal answer has none.
+        let r: CheckResponse = serde_json::from_str(r#"{"original":"a","corrections":[]}"#).unwrap();
+        assert_eq!(r.selection, None);
+    }
+
+    #[test]
+    fn versions_with_new_hidden_characters_or_huge_length_are_dropped() {
+        let src = "i has a apple\nand more";
+        assert!(acceptable_version(src, "I have an apple.\nAnd more."), "line breaks stay");
+        assert!(acceptable_version(src, "ཁོ་ལ་ཀུ་ཤུ་ཡོད།"));
+        for bad in ["I have\u{E0041}\u{E0042} an apple", "I have \u{202E}elppa na", "I\u{200B}have", "a\u{0008}b"] {
+            assert!(!acceptable_version(src, bad), "{bad:?}");
+        }
+        // A joiner the source already has may stay.
+        assert!(acceptable_version("a\u{200D}b", "a\u{200D}c"));
+        assert!(acceptable_version(src, &"x".repeat(MAX_VERSION)));
+        assert!(!acceptable_version(src, &"x".repeat(MAX_VERSION + 1)));
+        let long = "y".repeat(500);
+        assert!(acceptable_version(&long, &"z".repeat(2000)));
+        assert!(!acceptable_version(&long, &"z".repeat(2001)));
+    }
+
+    #[test]
+    fn premium_is_the_paid_tier_only() {
+        assert!(is_premium(&serde_json::json!({ "tier": "paid", "plan": "premium" })));
+        assert!(!is_premium(&serde_json::json!({ "tier": "free", "plan": "starter" })));
+        assert!(!is_premium(&serde_json::json!({ "plan": "premium" })), "no tier: fail closed");
+        assert!(!is_premium(&Value::Null));
+        let e = ApiError::from_body(403, r#"{"success":false,"error":{"code":"PREMIUM_REQUIRED","message":"Selection assist is available on the Premium plan."}}"#);
+        assert!(e.is_premium_required() && !e.is_plan_limit());
+    }
 
     #[test]
     fn parses_a_check_v2_answer() {

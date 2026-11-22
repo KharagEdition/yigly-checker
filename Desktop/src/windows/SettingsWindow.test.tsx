@@ -39,6 +39,21 @@ describe("SettingsWindow → General", () => {
     expect(invoke).toHaveBeenCalledWith("set_auto_check", { on: true });
   });
 
+  it("has the selection popup's outside-click switch, off by default", async () => {
+    answer(settings());
+    render(<SettingsWindow />);
+    fireEvent.click(await screen.findByRole("tab", { name: "General" }));
+    const toggle = screen.getByRole("checkbox", { name: /close the selection popup when I click outside/i }) as HTMLInputElement;
+    expect(toggle.checked).toBe(false);
+    fireEvent.click(toggle);
+    expect(invoke).toHaveBeenCalledWith("set_close_selection_popup_on_outside_click", { on: true });
+    cleanup();
+    answer(settings({ closeSelectionPopupOnOutsideClick: true }));
+    render(<SettingsWindow />);
+    fireEvent.click(await screen.findByRole("tab", { name: "General" }));
+    expect((screen.getByRole("checkbox", { name: /close the selection popup/i }) as HTMLInputElement).checked).toBe(true);
+  });
+
   it("lists what Yigly never reads", async () => {
     answer(settings());
     render(<SettingsWindow />);

@@ -84,6 +84,8 @@ export interface Settings {
   user: UserInfo | null;
   anonId: string;
   pillDock: { right: boolean; y: number } | null;
+  /** Selection assist: the popup also closes on a click outside it (off: only ✕ and Escape). */
+  closeSelectionPopupOnOutsideClick?: boolean;
 }
 
 export interface SuggestionReport {
@@ -91,4 +93,55 @@ export interface SuggestionReport {
   replacement: string;
   type: string;
   status: "pending" | "accepted" | "dismissed";
+}
+
+// ── Selection assist (src-tauri/src/popup.rs) ─────────────────────────────
+
+export type SelectionTab = "fix" | "rewrite" | "translate" | "humanize";
+
+/** One tab's result. */
+export type TabState<T> =
+  | { state: "empty" }
+  | { state: "loading"; option: string | null }
+  | { state: "ready"; value: T }
+  | { state: "applied" }
+  | { state: "error"; message: string; retry: boolean };
+
+export interface FixView {
+  cards: Card[];
+  /** Fixes "Accept all" takes (possible issues wait for a pick). */
+  sure: number;
+}
+
+export interface VersionsView {
+  option: string;
+  versions: string[];
+}
+
+export interface UndoView {
+  /** The tab whose change Undo takes back: it shows "Applied" and the button. */
+  tab: SelectionTab;
+  enabled: boolean;
+  hint: string | null;
+}
+
+export interface PopupView {
+  open: boolean;
+  /** Goes up when the popup opens on, or moves to, other text. */
+  generation: number;
+  tab: SelectionTab;
+  /** The upgrade view: Free / Starter, or the server said PREMIUM_REQUIRED. */
+  upgrade: boolean;
+  premium: boolean | null;
+  /** The selected text changed: nothing can be applied until "Check again". */
+  stale: boolean;
+  busy: boolean;
+  note: string | null;
+  fix: TabState<FixView>;
+  rewrite: TabState<VersionsView>;
+  translate: TabState<VersionsView>;
+  humanize: TabState<VersionsView>;
+  undo: UndoView | null;
+  selected: string;
+  closeOnOutsideClick: boolean;
 }

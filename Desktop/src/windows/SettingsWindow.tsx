@@ -175,6 +175,14 @@ export function SettingsWindow() {
             <input type="checkbox" checked={settings.autoCheck} onChange={(e) => ipc.setAutoCheck(e.target.checked)} />
             <span>Check while I type: send the field's text to Yigly 3 s after I stop (off: only when I click the pill)</span>
           </label>
+          <label className="switch">
+            <input
+              type="checkbox"
+              checked={settings.closeSelectionPopupOnOutsideClick ?? false}
+              onChange={(e) => ipc.setCloseSelectionPopupOnOutsideClick(e.target.checked)}
+            />
+            <span>Close the selection popup when I click outside it (off: close it with × or Escape)</span>
+          </label>
           <p className="muted">
             Yigly never reads password fields, card, PIN or one-time-code fields, terminals, password managers, remote
             desktops, or bank and payment pages.

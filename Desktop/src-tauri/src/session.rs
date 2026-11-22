@@ -119,7 +119,7 @@ pub struct SuggestionReport {
 }
 
 /// A card as the UI shows it: the whole word before and after.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct Card {
     pub id: u32,
@@ -234,7 +234,8 @@ fn key(i: &ReviewIssue) -> String {
     format!("{}→{}", i.original, i.replacement)
 }
 
-fn to_issues(r: &CheckResponse) -> Vec<ReviewIssue> {
+/// The safe fixes and possible issues of an answer, numbered from 0 (offsets as the server sent them).
+pub(crate) fn to_issues(r: &CheckResponse) -> Vec<ReviewIssue> {
     let fixes = r
         .corrections
         .iter()
@@ -1052,7 +1053,7 @@ mod tests {
                 if t.contains(" a apple") {
                     c.push(correction(t, "a apple", "an apple"));
                 }
-                Ok(CheckResponse { original: t.into(), corrections: c, possible_issues: vec![], honorific_register: None, meta: None })
+                Ok(CheckResponse { original: t.into(), corrections: c, possible_issues: vec![], honorific_register: None, meta: None, selection: None })
             })),
         })
     }
@@ -1087,7 +1088,7 @@ mod tests {
     fn answering(f: impl Fn(&str) -> Vec<Correction> + Send + 'static) -> Arc<FakeApi> {
         Arc::new(FakeApi {
             calls: AtomicUsize::new(0),
-            answer: Mutex::new(Box::new(move |t: &str| Ok(CheckResponse { original: t.into(), corrections: f(t), possible_issues: vec![], honorific_register: None, meta: None }))),
+            answer: Mutex::new(Box::new(move |t: &str| Ok(CheckResponse { original: t.into(), corrections: f(t), possible_issues: vec![], honorific_register: None, meta: None, selection: None }))),
         })
     }
 
@@ -1105,7 +1106,7 @@ mod tests {
                     end_index: at + utf16("ཁོ་ཚོས").len(),
                     explanation: "Maybe no agentive here.".into(),
                 };
-                Ok(CheckResponse { original: t.into(), corrections: vec![correction(t, "has", "have")], possible_issues: vec![p], honorific_register: None, meta: None })
+                Ok(CheckResponse { original: t.into(), corrections: vec![correction(t, "has", "have")], possible_issues: vec![p], honorific_register: None, meta: None, selection: None })
             })),
         })
     }
