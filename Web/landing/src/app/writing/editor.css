@@ -93,7 +93,7 @@
 .yg-editor .yg-bo { font-family: var(--font-tibetan), serif; font-size: 1.15em; line-height: 1.9; }
 /* Tibetan outside the editor: suggestion cards and translate languages (side panel), document titles.
    Without this the Tibetan in those places fell back to the small interface font. */
-.yg-side .yg-bo, .yg-docs .yg-bo { font-family: var(--font-tibetan), serif; font-size: 1.25em; line-height: 1.6; }
+.yg-side .yg-bo, .yg-docs .yg-bo, .yg-sa-pop .yg-bo { font-family: var(--font-tibetan), serif; font-size: 1.25em; line-height: 1.6; }
 
 .yg-issue { border-bottom: 2px solid var(--yg-red); cursor: pointer; transition: background 0.12s; }
 .yg-issue.clarity { border-color: var(--yg-blue); }
@@ -271,3 +271,28 @@
 /* The default avatar (no photo) in black and white, like the rest of the editor. */
 .yg .yg-iconbtn .bg-primary { background: var(--yg-ink); }
 .yg .yg-iconbtn .bg-primary svg { color: var(--yg-paper); }
+
+/* ---------- selection assist (docs/engineering/SELECTION-ASSIST.md) ---------- */
+.yg-sel-hl { background: var(--yg-blue-soft); border-radius: 2px; }
+.yg-sa-btn {
+  position: fixed; z-index: 60; width: 24px; height: 24px; border-radius: 50%;
+  border: 1px solid var(--yg-line); background: var(--yg-ink); color: var(--yg-panel) !important;
+  font-size: 12px; font-weight: 700; line-height: 22px; padding: 0; box-shadow: var(--yg-shadow);
+}
+.yg-sa-crown {
+  position: absolute; top: -8px; right: -8px; font-size: 11px; line-height: 14px; width: 14px; height: 14px;
+  border-radius: 50%; background: var(--yg-panel); color: var(--yg-ink); border: 1px solid var(--yg-line);
+}
+.yg-sa-pop {
+  position: fixed; z-index: 61; width: min(380px, calc(100vw - 32px)); max-height: min(460px, calc(100dvh - 32px));
+  display: flex; flex-direction: column; background: var(--yg-panel); color: var(--yg-ink);
+  border: 1px solid var(--yg-line); border-radius: 10px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.16);
+}
+.yg-sa-head { display: flex; align-items: center; gap: 4px; padding: 6px 6px 0 10px; border-bottom: 1px solid var(--yg-line); }
+.yg-sa-tabs { display: flex; gap: 2px; flex: 1; min-width: 0; overflow-x: auto; }
+.yg-sa-tab { background: none; border: 0; border-bottom: 2px solid transparent; padding: 6px 8px; font-size: 13px; color: var(--yg-ink-2) !important; white-space: nowrap; }
+.yg-sa-tab[aria-selected="true"] { color: var(--yg-ink) !important; border-bottom-color: var(--yg-ink); font-weight: 600; }
+.yg-sa-x { flex: none; }
+.yg-sa-body { padding: 10px 12px 12px; overflow-y: auto; }
+.yg-sa-note { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px; margin-bottom: 10px; border-radius: 6px; background: var(--yg-line-2); font-size: 13px; }
+@media (max-width: 767px) { .yg-sa-btn { display: none; } }

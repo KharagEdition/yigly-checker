@@ -267,6 +267,15 @@ Shared client logic, the same on all three:
   `common.tsx` (`markPaywallTrigger`, the `PREMIUM_REQUIRED` handling there).
 - **Setting:** `closeSelectionPopupOnOutsideClick` in the profile preferences
   (`ProfilePreferences`); if that needs a backend field, add it in the phase 2 PR.
+  *Phase 2 as built:* the profile schema on the server is strict
+  (`backend/src/modules/user/profile.schema.ts`), so the switch on the profile page is kept on the
+  device for now (`Web/landing/src/lib/selection-prefs.ts`, localStorage); moving it into
+  `ProfilePreferences` needs the backend field first. "See plans" goes to `/#pricing`, the site's
+  pricing section (there is no `/pricing` page).
+- **Code:** `Web/landing/src/components/editor/selection/` (`useSelectionAssist.ts` for the editor
+  side, `state.ts` for the tab state machine, `snap.ts`, `text-map.ts`, `fix-window.ts`,
+  `fix-response.ts`); the Fix apply path is `applyIssues` in `useReview.ts`, shared with Review.
+  Browser harness with a local mock API: `Web/landing/e2e/selection-assist/README.md`.
 
 ### 4.3 Browser extension (`Extension/`): phase 3
 

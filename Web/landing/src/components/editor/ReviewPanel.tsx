@@ -37,7 +37,8 @@ export const TONE_KEY: Record<ToneType, MessageKey> = {
   funny: "editor.tone.funny",
 };
 
-function Change({ issue }: { issue: ReviewIssue }) {
+/** "teh → the", "Add …" or "Remove …" (also used by selection assist's Fix cards). */
+export function Change({ issue }: { issue: Pick<ReviewIssue, "original" | "suggestion"> }) {
   const t = useT();
   const bo = isTibetan(issue.original + issue.suggestion);
   if (!issue.original) {
