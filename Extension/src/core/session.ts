@@ -146,6 +146,7 @@ export function cards(state: SessionState): Card[] {
       word: wordChange(i, state.text),
     };
     if (i.options) card.options = [...i.options];
+    if (i.basic) card.basic = true;
     return card;
   });
 }
@@ -286,6 +287,15 @@ export function followEdit(issues: ReviewIssue[], before: string, after: string)
   const shift = edit.replacement.length - (edit.end - edit.start);
   if (shift === 0) return issues;
   return issues.map((i) => (i.start >= edit.end ? { ...i, start: i.start + shift, end: i.end + shift } : i));
+}
+
+/**
+ * `checkedText` after Yigly applied a fix: the new text counts as checked only when the full check
+ * had checked the text before it. A fix from the basic check, or one kept on words the user did not
+ * touch, leaves the rest of the text still to check, so clicking the pill checks it.
+ */
+function checkedAfter(s: SessionState, newText: string): string | null {
+  return s.checkedText === s.text ? newText : null;
 }
 
 function keyOf(i: ReviewIssue): string {
@@ -492,7 +502,8 @@ export class CheckSession {
       s.checkedWindow = { start: req.offset, end: req.offset + req.part.length };
     } else {
       s.status = "error";
-      s.issues = [];
+      // The basic check's fixes did not come from the server: they stay when the full check fails.
+      s.issues = s.issues.filter((i) => i.basic);
       s.planLimit = isPlanLimit(outcome.error.code);
       // Out of words: every later auto-check would be refused too, and costs a request each time.
       if (outcome.error.code === "WORD_LIMIT_REACHED") this.autoStopped = true;
@@ -500,6 +511,30 @@ export class CheckSession {
       s.errorCode = outcome.error.code;
     }
     return null;
+  }
+
+  /**
+   * The basic check (local rules) answered for `text`. Its fixes are shown until the full check
+   * runs; they are thrown away when the user has typed since, while a full check runs, or when the
+   * full check has already checked this text (its answer is better). Earlier basic fixes are
+   * replaced; the full check's fixes stay, and a basic fix on the same words is dropped.
+   */
+  finishBasic(text: string, answer: CheckAnswer): void {
+    const s = this.st;
+    if (s.text !== text || s.status === "checking") return;
+    if (s.checkedText === text && s.status === "ready") return;
+    const full = s.issues.filter((i) => !i.basic);
+    let next = full.reduce((m, i) => Math.max(m, i.id + 1), 0);
+    const found = anchor(toIssues(answer), text)
+      .filter((i) => !this.dismissed.has(keyOf(i)))
+      .filter((i) => !full.some((f) => i.start < f.end && f.start < i.end))
+      .map((i): ReviewIssue => ({ ...i, id: next++, basic: true }));
+    s.issues = [...full, ...found];
+  }
+
+  /** The basic check was turned off: its fixes go. */
+  clearBasic(): void {
+    this.st.issues = this.st.issues.filter((i) => !i.basic);
   }
 
   /** Forgets the text and results of this field. */
@@ -576,6 +611,8 @@ export class CheckSession {
 
   /** Logs what the user did with `issue`; the same fix decided again replaces the earlier entry. */
   private record(issue: ReviewIssue, status: SuggestionReport["status"]): void {
+    // Feedback is about the full check's answer: the basic check's fixes never reached the server.
+    if (issue.basic) return;
     this.outcomes = this.outcomes.filter((o) => !(o.original === issue.original && o.replacement === issue.replacement));
     this.outcomes.push({ original: issue.original, replacement: issue.replacement, type: issue.type, status });
   }
@@ -617,7 +654,7 @@ export class CheckSession {
       text: newText,
       issues: remaining,
       checkedWindow: shiftWindow(s.checkedWindow, start, end, issue.replacement.length),
-      checkedText: newText,
+      checkedText: checkedAfter(s, newText),
       undoText: s.text,
       redoText: null,
       status: "ready",
@@ -692,7 +729,7 @@ export class CheckSession {
     // Edits run back to front, so each one's offsets hold on the window as moved by the ones before.
     let checkedWindow = s.checkedWindow;
     for (const ed of edits) checkedWindow = shiftWindow(checkedWindow, ed.start, ed.end, ed.replacement.length);
-    this.st = { ...s, checkedWindow, text, issues: unapplied, checkedText: text, undoText: s.text, redoText: null, status: "ready" };
+    this.st = { ...s, checkedWindow, text, issues: unapplied, checkedText: checkedAfter(s, text), undoText: s.text, redoText: null, status: "ready" };
     return { before: s.text, after: text, edits };
   }
 
@@ -746,7 +783,7 @@ export class CheckSession {
 
   /** Every suggestion of the current check and what the user did with it. */
   suggestionReport(): SuggestionReport[] {
-    const pending: SuggestionReport[] = this.st.issues.map((i) => ({
+    const pending: SuggestionReport[] = this.st.issues.filter((i) => !i.basic).map((i) => ({
       original: i.original,
       replacement: i.replacement,
       type: i.type,

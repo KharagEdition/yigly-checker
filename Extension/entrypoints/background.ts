@@ -1,21 +1,32 @@
 // Service worker. The only part of the extension that talks to the backend (plan §5.2).
 import { browser } from "wxt/browser";
+import { createBinaryModuleFromUrl, Dialect, LocalLinter } from "harper.js";
 import { ApiClient } from "../src/bg/api";
+import { basicCheck, lazyLinter } from "../src/bg/basic";
 import { handleExternal, startSignIn } from "../src/bg/signin";
 import { tokens } from "../src/bg/tokens";
 import { allowedSender, parseWorkerRequest } from "../src/bg/wire";
 import { createWorker, toBase64 } from "../src/bg/worker";
 
 const FONT_PATH = "/fonts/NotoSerifTibetan-tibetan.woff2";
+/** Harper's WebAssembly, copied into the package at build time (wxt.config.ts). */
+const HARPER_WASM_PATH = "/harper/harper_wasm_bg.wasm";
 
 export default defineBackground(() => {
   const api = new ApiClient(__YIGLY_API_BASE__, tokens);
   let fontB64: Promise<string> | null = null;
+  // British English: closer to how our users write than American (research run, 2026-11-18).
+  const linter = lazyLinter(async () => {
+    const harper = new LocalLinter({ binary: createBinaryModuleFromUrl((browser.runtime.getURL as (path: string) => string)(HARPER_WASM_PATH), "full"), dialect: Dialect.British });
+    await harper.setup();
+    return { lint: (text: string) => harper.lint(text, { language: "plaintext" }) };
+  });
   const worker = createWorker({
     api,
     store: tokens,
     startSignIn: () => startSignIn(__YIGLY_WEBSITE__),
     appVersion: browser.runtime.getManifest().version,
+    basic: (text) => basicCheck(linter, text),
     openTab: async (url) => {
       await browser.tabs.create({ url });
     },

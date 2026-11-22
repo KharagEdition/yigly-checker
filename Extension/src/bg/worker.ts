@@ -16,6 +16,8 @@ export interface WorkerDeps {
   startSignIn: () => Promise<string>;
   /** The bundled Tibetan font as base64 (content scripts cannot read package files: overlay/font.ts). */
   loadFont?: () => Promise<string>;
+  /** The basic check (bg/basic.ts): local rules, no network, no words from the plan. */
+  basic?: (text: string) => Promise<unknown>;
   /** The extension's version, sent with feedback as `extension-<version>`. */
   appVersion?: string;
   cache?: ResultCache<CheckReply>;
@@ -171,6 +173,13 @@ export function createWorker(deps: WorkerDeps) {
         return humanize(req.text, req.voice);
       case "assistAccess":
         return assistAccess(req.fetch);
+      case "basic":
+        if (!deps.basic) return { ok: false, error: { kind: "bad_request" } };
+        try {
+          return { ok: true, data: await deps.basic(req.text) };
+        } catch {
+          return { ok: false, error: { kind: "server" } };
+        }
       case "getAccount":
         return account();
       case "signIn":

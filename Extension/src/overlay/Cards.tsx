@@ -60,6 +60,11 @@ export function SuggestionCard({ card, busy, onAccept, onDismiss, onWrong }: { c
     <article class="card" aria-label={t("card.aria", { type: typeLabel(card.type) })}>
       <header class="card-head">
         <span class={`chip chip-${card.type}`}>{typeLabel(card.type)}</span>
+        {card.basic ? (
+          <span class="muted basic" title={t("card.basicHint")}>
+            {t("card.basic")}
+          </span>
+        ) : null}
       </header>
       <p class="diff">
         {kind === "add" ? (
@@ -86,7 +91,8 @@ export function SuggestionCard({ card, busy, onAccept, onDismiss, onWrong }: { c
         <button type="button" class="btn" disabled={busy} onMouseDown={keepFocus} onClick={onDismiss}>
           {t("card.dismiss")}
         </button>
-        {onWrong ? (
+        {onWrong && !card.basic ? (
+          // Feedback is about the full check's answer; a basic-check fix never reached the server.
           <button type="button" class="link right" onMouseDown={keepFocus} onClick={onWrong}>
             {t("fb.wrong")}
           </button>

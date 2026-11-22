@@ -61,7 +61,8 @@ button:disabled { opacity: 0.5; cursor: default; }
 .empty { padding: 12px 4px; text-align: center; margin: 0; }
 .note { margin: 0; padding: 6px 8px; background: var(--soft); border-radius: 8px; font-size: 12px; }
 .card { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
-.card-head { margin-bottom: 4px; }
+.card-head { margin-bottom: 4px; display: flex; gap: 8px; align-items: baseline; }
+.card-head .basic { font-size: 11px; margin-left: auto; }
 .chip { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
 .diff { margin: 0 0 6px; font-size: 15px; }
 .diff del { color: var(--del); text-decoration: line-through; }
