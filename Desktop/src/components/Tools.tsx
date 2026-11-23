@@ -5,6 +5,7 @@
 import { useState } from "react";
 import { errorText, ipc } from "../lib/ipc";
 import type { Versions } from "../lib/types";
+import { InFooter } from "./FooterSlot";
 
 export type Tab = "review" | "rewrite" | "humanize" | "translate";
 
@@ -143,19 +144,21 @@ function Results({ v, onMore }: { v: ReturnType<typeof useVersions>; onMore?: ()
           </div>
         ))}
       </div>
-      <div className="row version-actions">
-        <button type="button" className="btn pri" onClick={() => void v.use()}>
-          Use this
-        </button>
-        <button type="button" className="btn" onClick={() => void v.copy()}>
-          Copy
-        </button>
-        {onMore && (
-          <button type="button" className="link right" onClick={onMore}>
-            3 more
+      <InFooter>
+        <div className="row version-actions">
+          <button type="button" className="btn pri" onClick={() => void v.use()}>
+            Use this
           </button>
-        )}
-      </div>
+          <button type="button" className="btn" onClick={() => void v.copy()}>
+            Copy
+          </button>
+          {onMore && (
+            <button type="button" className="link right" onClick={onMore}>
+              3 more
+            </button>
+          )}
+        </div>
+      </InFooter>
       {v.note && <p className="note">{v.note}</p>}
     </div>
   );
