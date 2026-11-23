@@ -139,7 +139,7 @@ public struct GrammarCheckResponse: AIResponse, Sendable {
 // MARK: - Tone (POST /v1/tone/adjust)
 
 public enum Tone: String, CaseIterable, Sendable {
-    case standard, formal, simple, academic, funny, shorter, longer
+    case standard, formal, simple, friendly, academic, funny, shorter, longer
 }
 
 struct ToneRequest: Encodable {

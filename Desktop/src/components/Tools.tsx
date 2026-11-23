@@ -21,6 +21,7 @@ export const TABS: { id: Tab; label: string }[] = [
 export const TONES = [
   { id: "formal", label: "Formal" },
   { id: "simple", label: "Simple" },
+  { id: "friendly", label: "Friendly" },
   { id: "shorter", label: "Shorter" },
   { id: "longer", label: "Longer" },
   { id: "academic", label: "Academic" },

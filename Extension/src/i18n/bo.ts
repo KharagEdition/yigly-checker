@@ -95,6 +95,7 @@ export const bo: Partial<Record<MessageKey, string>> = {
   "tools.versionsAria": "བསྐྱར་འབྲི་ཁག",
   "tone.formal": "ཞེ་ས།", // web
   "tone.simple": "སླ་བོ།", // web
+  "tone.friendly": "མཛའ་མཐུན།", // web
   "tone.shorter": "ཐུང་དུ།", // web
   "tone.longer": "རིང་དུ།", // web
   "tone.academic": "རིག་གཞུང་།", // web

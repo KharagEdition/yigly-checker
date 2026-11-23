@@ -43,9 +43,9 @@ What is common and what is rare:
 - **AI-cliché vocabulary is measurable.** After ChatGPT, words such as "delves" (28× expected), "underscores", "showcasing", "crucial" and "potential" rose sharply in scientific abstracts ([Kobak et al. 2024](https://arxiv.org/abs/2406.07016)). The English language file names plain replacements; the benchmark counts listed cliché words a rewrite adds.
 - **Prompting.** Vendor guides recommend a few relevant, varied examples and saying what to do rather than only what not to do ([Anthropic](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices), [Google](https://aistudio.google.com/docs/prompting-strategies), [OpenAI](https://developers.openai.com/api/docs/guides/prompt-engineering)). Asking for several clearly different candidates in one call raises diversity ([Verbalized Sampling](https://arxiv.org/abs/2510.01171)); Google notes newer Gemini models ignore temperature, so variety has to come from the prompt.
 
-## 3. Recommendation on the tone list (not changed in this PR)
+## 3. The tone list
 
-The API and every client depend on the seven tone ids, so this PR does not change them. Recommendation for a later, coordinated change:
+PR #250 did not change the tone list, because the API and every client depend on the tone ids. It recommended the changes below. **Item 1 (`friendly`) was then built and shipped everywhere in a follow-up PR (section 6.4).** Items 2 to 5 are still only recommendations.
 
 1. **Add `friendly`** (warm, casual, still clear). It is the most common tone we are missing: Gmail, Docs, Gboard, Apple, Notion, Wordtune ("casual") and Copilot ("casual") all have it, and it is what people reach for in chat. Today users who want "less stiff" have only `standard` or `funny`.
 2. **Keep `academic`, but rename the label to "Academic" with the hint "for essays and reports".** It is rare elsewhere, but Yigly's users include students and scholars, and in Tibetan it maps to a real literary register. It needs the guard-rails in the new prompt more than any other tone (it was the worst baseline tone).
@@ -159,6 +159,25 @@ On Tibetan, compact is **level with main on overall quality**. It keeps the fact
 - **Saying "write exactly 3 variations" again** did not stop Ling from sometimes returning one; it did bring format failures back. Ling returns fewer than 3 variations in about 1% of calls with any prompt (main included). The app accepts 1–3 (`toneOutputSchema`), so the user sees fewer options rather than an error.
 - **One long prompt for all tones** (round1) cost 4× the tokens of compact for lower quality on Ling. Sending only the requested tone is both cheaper and better.
 
+### 6.4 The `friendly` tone (added after PR #250)
+
+PR #250 recommended adding `friendly`; it is now in the API and in every client: backend (schema, types, saved default Rewrite style, Swagger, English, Tibetan and generic prompt files), web, browser extension, desktop (TypeScript and Rust), Android and iOS. Android and iOS show Improve plus 8 tones as a 3 × 3 grid. The Tibetan label is མཛའ་མཐུན། and has not been reviewed by a native speaker.
+
+**Measured** on 14 new English inputs (chat, email, notice, essay, list, mixed-script), each rewritten as `friendly` and, as a yardstick, as `standard`, with the shipped prompt, blind-judged like everything above (`results/tone-quality-2026-11-23-friendly` for Ling, `…-friendly-deepseek` for DeepSeek v4.1 Flash):
+
+| Model · tone | Quality | Meaning | Tone fit | Naturalness | Variety | Rewrites with a fact error |
+|---|---|---|---|---|---|---|
+| Ling · friendly | 73.5 | 93.2 | 57.9 | 82.9 | 60.0 | 5 of 42 |
+| Ling · standard | 82.2 | 94.8 | 89.7 | 89.2 | 55.0 | 2 of 42 |
+| DeepSeek · friendly | 69.8 | 78.7 | 58.6 | 81.8 | 60.0 | 11 of 42 |
+| DeepSeek · standard | 82.7 | 98.6 | 88.0 | 91.7 | 52.5 | 1 of 42 |
+
+How to read it: friendly **keeps the meaning on Ling (93.2) and reads naturally (82.9)**, but the warmth is **mild**: tone fit is about 58 on both models, in the same range as `longer` and `funny` on Ling (section 6.1) and below formal, simple, academic and standard. The judge's most common note is "barely warmer than neutral". DeepSeek also **loosens requirements more**: "need" becomes "could use", a requirement turns into "try to", and some rewrites add an invitation or advice the writer did not give (11 of 42 rewrites).
+
+**One tuning attempt did not help.** A stronger definition (warm even in the lightest version, never soften a requirement) was judged blind side by side with the shipped one on the same 14 inputs (`results/tone-quality-2026-11-23-friendly-v2`): quality 74.8 vs 74.6, tone fit 62.3 vs 61.8, fact errors 5 vs 4 of 42. That is noise, so the shorter original wording ships. Because two models and a stronger prompt all land near 58, the limit looks like the small models rather than the wording; a stronger model for tone (section 8) is the next thing to try.
+
+**Not measured:** Tibetan and other languages for `friendly` (the Tibetan definition has no examples, as for the other tones); human ratings; only 14 inputs per tone, so differences of a few points are noise.
+
 ## 7. The Slack message, before and after (Ling, first variation)
 
 Input: "Hmm, I think yeah, we can have those. It's just AI has to sort this, and if any becomes a serious blocker, a human can check the terms and conditions and legal docs. So yeah, I will see. As of now, we have 90+ unreviewed cases, but all these are reviewed by AI(claude + gemini) but didn't get any decent result. All the reasoning tabs/keys have proper explanation, so it is anyway easier for the AI to check next time."
@@ -185,4 +204,4 @@ Cost per 1,000 tone calls, measured with the round1 prompt: Ling about $0.025, D
 - **Compact was judged on Ling only.** On DeepSeek it was checked only for format (0 failures in 91 calls), not judged.
 - **Other languages** (Chinese, Hindi and so on) use the generic language file and were not measured.
 - **One run per prompt.** Model sampling varies between runs (temperature 0.1); differences of 1–2 quality points are within noise. The decision rests on larger gaps (compact vs main +7.6; compact vs minimal +5.0).
-- **The list of tones** was not changed (section 3).
+- **The list of tones**: only `friendly` was added (section 6.4); the other recommendations in section 3 are open.

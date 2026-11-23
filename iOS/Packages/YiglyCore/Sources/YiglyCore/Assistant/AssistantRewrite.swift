@@ -6,9 +6,9 @@ import Foundation
 
 // MARK: - Rewrite styles
 
-/// The eight Rewrite tiles, in the spec's order (4 × 2 grid).
+/// The nine Rewrite tiles, in the spec's order (3 × 3 grid).
 public enum RewriteStyle: String, CaseIterable, Identifiable, Sendable {
-    case improve, formal, simple, shorter, longer, academic, funny, standard
+    case improve, formal, simple, friendly, shorter, longer, academic, funny, standard
 
     public var id: String { rawValue }
 

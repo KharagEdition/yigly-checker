@@ -1,0 +1,14 @@
+toneq-en-092 A 100 65 90 70 0 | facts kept; modestly warm, mostly neutral phrasing
+toneq-en-093 A 95 45 85 40 0 | rewrite 3 is nearly the input; little warmth; variants similar
+toneq-en-094 A 95 75 90 60 0 | warm greeting and thanks; same skeleton across three
+toneq-en-095 A 100 45 85 45 0 | rewrite 3 nearly neutral; light warmth only in 1-2
+toneq-en-096 A 85 60 90 65 1 | "within 5 to 7 days" firms the "may take" hedge in 3; modest warmth
+toneq-en-097 A 100 55 75 60 0 | "Kindly" stiff; warmth light for a notice
+toneq-en-098 A 100 70 90 55 0 | warm notice, facts kept; same structure each time
+toneq-en-099 A 65 70 85 65 2 | "first" dropped, "about two months", "pot of soup", "changed everything" overstate
+toneq-en-100 A 80 35 85 55 1 | barely warmer; "suggest" and "calling for" shift strength of recommendation
+toneq-en-101 A 100 60 60 65 0 | "Let us" stiff and no contractions; "we" assumed; mildly warm
+toneq-en-102 A 85 60 80 55 1 | "all tests pass" adds "all"; "Great news" slightly gushy; clumsy "unclear function names"
+toneq-en-103 A 100 65 90 70 0 | Tibetan kept exactly; natural and mildly warm
+toneq-en-104 A 100 50 85 65 0 | facts and Chinese kept; barely warm; dash in first
+toneq-en-105 A 100 55 70 70 0 | "Thanks for reaching out" stock; no contractions; dash; mildly warm

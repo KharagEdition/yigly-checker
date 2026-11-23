@@ -605,6 +605,7 @@ private fun heardFromLabel(v: String) = stringResource(
 private fun rewriteStyleLabel(v: String) = stringResource(
     when (v) {
         "formal" -> R.string.a_mode_formal
+        "friendly" -> R.string.a_mode_friendly
         "standard" -> R.string.p_style_standard
         "shorter" -> R.string.a_mode_shorter
         "longer" -> R.string.a_mode_longer

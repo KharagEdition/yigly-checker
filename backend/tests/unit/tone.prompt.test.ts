@@ -8,7 +8,7 @@ import { join } from 'path';
 import { ChatPromptTemplate } from '@langchain/core/prompts';
 import { buildToneSystemPrompt, toneLanguagePack, TONE_HUMAN_TEMPLATE, TONE_LANGUAGE_PACKS } from '../../src/modules/tone/tone.prompt';
 import { GENERIC_TONE_PACK } from '../../src/modules/tone/tone.prompt.generic';
-import { SUPPORTED_TONES } from '../../src/modules/tone/tone.schema';
+import { SUPPORTED_TONES, toneAdjustSchema } from '../../src/modules/tone/tone.schema';
 import { toneOutputSchema } from '../../src/utils/ai-output';
 
 const LANGUAGES = ['en', 'bo', 'zh'];
@@ -56,6 +56,18 @@ describe('tone prompt', () => {
       expect(pack.rules.length).toBeGreaterThan(0);
       // A brace would turn into a LangChain variable and break formatting.
       for (const text of [pack.rules, ...Object.values(pack.tones)]) expect(text).not.toMatch(/[{}]/);
+    }
+  });
+
+  it('has the friendly tone: accepted by the API and defined in every language', () => {
+    expect(toneAdjustSchema.safeParse({ text: 'hi', tone: 'friendly' }).success).toBe(true);
+    expect(SUPPORTED_TONES).toContain('friendly');
+    for (const language of LANGUAGES) {
+      const system = buildToneSystemPrompt(language, 'friendly');
+      expect(system).toContain(toneLanguagePack(language).tones.friendly);
+      // Only the requested tone is sent: no formal or funny definition rides along.
+      expect(system).not.toContain(toneLanguagePack(language).tones.formal);
+      expect(system).not.toContain(toneLanguagePack(language).tones.funny);
     }
   });
 

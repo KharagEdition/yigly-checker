@@ -205,10 +205,10 @@ fn rewrite_ok(text: &str) -> Result<(), String> {
 /// Said when "Use this" is clicked after the text changed since its versions were made.
 const SOURCE_CHANGED: &str = "Your text changed — rewrite again.";
 
-/// Rewrite tab: three versions in `tone` (formal, simple, shorter, longer, academic, funny, standard).
+/// Rewrite tab: three versions in `tone` (formal, simple, friendly, shorter, longer, academic, funny, standard).
 #[tauri::command]
 async fn rewrite(app: App<'_>, tone: String, fresh: bool) -> Result<api::Rewrite, String> {
-    const TONES: &[&str] = &["formal", "simple", "standard", "longer", "shorter", "academic", "funny"];
+    const TONES: &[&str] = &["formal", "simple", "standard", "friendly", "longer", "shorter", "academic", "funny"];
     if !TONES.contains(&tone.as_str()) {
         return Err("Unknown style.".into());
     }

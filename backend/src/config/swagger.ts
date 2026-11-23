@@ -1249,9 +1249,9 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
                   },
                   tone: {
                     type: 'string',
-                    enum: ['formal', 'simple', 'standard', 'longer', 'shorter', 'academic', 'funny'],
+                    enum: ['formal', 'simple', 'standard', 'friendly', 'longer', 'shorter', 'academic', 'funny'],
                     description:
-                      '`formal` — professional/honorific | `simple` — plain language | `standard` — neutral | `longer` — expanded | `shorter` — condensed | `academic` — scholarly | `funny` — humorous',
+                      '`formal` — professional/honorific | `simple` — plain language | `standard` — neutral | `friendly` — warm and casual | `longer` — expanded | `shorter` — condensed | `academic` — scholarly | `funny` — humorous',
                     example: 'formal',
                   },
                   language: { type: 'string', default: 'auto', example: 'auto' },
