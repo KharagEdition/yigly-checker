@@ -11,6 +11,7 @@ export const GENERIC_TONE_PACK: ToneLanguagePack = {
     formal: `formal: what a careful professional would send in the same situation, with the politeness forms this language uses. Not legal or stiff, not longer than needed.`,
     simple: `simple: common words and short sentences a child or learner could follow. Every point stays.`,
     standard: `standard: the same message in clean, neutral, correct writing. Usually the smallest change.`,
+    friendly: `friendly: warm and relaxed, like writing to a colleague you like; clear, with every fact kept. No flattery, no new promises.`,
     longer: `longer: one and a half to two times as long, by spelling out what is already there. No new facts, feelings or promises.`,
     shorter: `shorter: at most two thirds as long. Cut filler; every fact, name, number and request stays.`,
     academic: `academic: precise, measured wording as in a paper or report. No inflated words, no invented sources.`,

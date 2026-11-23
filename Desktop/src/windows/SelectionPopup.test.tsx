@@ -120,6 +120,12 @@ describe("SelectionPopup → tab rules", () => {
 });
 
 describe("SelectionPopup → Rewrite, Translate, Humanize", () => {
+  it("Rewrite has a Friendly chip that asks for the friendly style", async () => {
+    render(<SelectionPopup view={view({ tab: "rewrite" })} />);
+    fireEvent.click(screen.getByText("Friendly"));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("selection_run", { tab: "rewrite", option: "friendly", fresh: false }));
+  });
+
   it("Rewrite runs on a chip, Replace puts the chosen version in, 3 more asks fresh", async () => {
     const v = view({ tab: "rewrite", rewrite: { state: "ready", value: { option: "formal", versions: ["I have an apple.", "I possess an apple."] } } });
     render(<SelectionPopup view={v} />);

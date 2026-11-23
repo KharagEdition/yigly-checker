@@ -98,7 +98,7 @@ export interface GrammarAiResponse {
 
 // ─── Tone ─────────────────────────────────────────────────────────────────────
 
-export type ToneType = 'formal' | 'simple' | 'standard' | 'longer' | 'shorter' | 'academic' | 'funny';
+export type ToneType = 'formal' | 'simple' | 'standard' | 'friendly' | 'longer' | 'shorter' | 'academic' | 'funny';
 
 export interface ToneAiResponse {
   /** @deprecated Removed from prompt — use sanitizedText instead */

@@ -39,6 +39,8 @@ describe('updateProfileSchema', () => {
     const ok = updateProfileSchema.parse({ preferences: { rewriteStyle: 'simple', translateTo: 'Tibetan', autoCheck: false } });
     expect(ok.preferences).toEqual({ rewriteStyle: 'simple', translateTo: 'tibetan', autoCheck: false });
     expect(updateProfileSchema.safeParse({ preferences: { rewriteStyle: 'loud' } }).success).toBe(false);
+    // friendly can be the saved default Rewrite style
+    expect(updateProfileSchema.safeParse({ preferences: { rewriteStyle: 'friendly' } }).success).toBe(true);
     expect(updateProfileSchema.safeParse({ preferences: { theme: 'dark' } }).success).toBe(false);
     expect(updateProfileSchema.safeParse({ preferences: { voiceSample: 'x'.repeat(1501) } }).success).toBe(false);
   });

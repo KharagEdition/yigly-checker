@@ -33,7 +33,7 @@ const [cmd, ...args] = process.argv.slice(2);
 const val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d);
 
 const LANGS = ['en', 'bo'];
-const TONES = ['formal', 'simple', 'standard', 'longer', 'shorter', 'academic', 'funny'];
+const TONES = ['formal', 'simple', 'standard', 'friendly', 'longer', 'shorter', 'academic', 'funny'];
 const VARIATIONS = 3; // what every client asks for
 const PROMPT_FILE = 'backend/src/modules/tone/tone.prompt.ts';
 const QDIR = join(DATA, 'tone-quality');

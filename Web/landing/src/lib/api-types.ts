@@ -100,7 +100,7 @@ export interface GrammarCheckResponse {
 // Tone Types
 // --------------------------------------------
 
-export type ToneType = "formal" | "simple" | "standard" | "longer" | "shorter" | "academic" | "funny";
+export type ToneType = "formal" | "simple" | "standard" | "friendly" | "longer" | "shorter" | "academic" | "funny";
 
 export interface ToneAdjustRequest {
   text: string;
@@ -305,7 +305,7 @@ export interface Me {
   memberSince?: string | null;
 }
 
-export type RewriteStyle = "simple" | "formal" | "standard" | "shorter" | "longer" | "academic" | "funny";
+export type RewriteStyle = "simple" | "formal" | "standard" | "friendly" | "shorter" | "longer" | "academic" | "funny";
 
 export interface ProfilePreferences {
   interfaceLanguage?: "en" | "bo";

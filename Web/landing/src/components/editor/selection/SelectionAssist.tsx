@@ -22,7 +22,7 @@ import { rangeRect } from "./useSelectionAssist";
 import { FIX_KEY, TABS, type FixData, type Slot, type TabId, type TranslateData } from "./state";
 import type { Editor } from "@tiptap/core";
 
-const TONES: ToneType[] = ["formal", "simple", "standard", "shorter", "longer", "academic", "funny"];
+const TONES: ToneType[] = ["formal", "simple", "standard", "friendly", "shorter", "longer", "academic", "funny"];
 const VOICES: { value: string; label: MessageKey }[] = [
   { value: "natural", label: "editor.voice.natural" },
   { value: "scholar", label: "editor.voice.scholar" },

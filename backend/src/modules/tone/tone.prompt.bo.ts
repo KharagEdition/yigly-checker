@@ -11,6 +11,7 @@ export const TIBETAN_TONE_PACK: ToneLanguagePack = {
     formal: `formal: polite and respectful, with fitting honorifics (ཞེ་ས།) and humble forms for the writer. Polite, not ornate; not much longer than the input.`,
     simple: `simple: plain everyday Tibetan in short sentences that a child could follow. Every point stays.`,
     standard: `standard: neutral, clear, correct written Tibetan. Fix spelling and grammar; keep the writer's words where they are fine. Usually the smallest change.`,
+    friendly: `friendly: warm, relaxed and personal, like writing to a friend or a colleague you like: gentle everyday words, softer endings, polite but not stiff. Every fact and request stays. No flattery and no new promises.`,
     longer: `longer: one and a half to two times as long, by spelling out what is already there. No new facts, scenes, feelings or promises.`,
     shorter: `shorter: at most two thirds as long. Cut filler and repetition; every fact, name, number and request stays.`,
     academic: `academic: precise, impersonal literary register (ཡིག་སྐད།) as in an essay or report, classical (chos skad) wording where the subject suits it. Measured claims; no invented sources.`,

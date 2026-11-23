@@ -73,7 +73,7 @@ export const MAX_CHECK_CHARS = 5000;
 export const MAX_TOOL_CHARS = 3000;
 
 /** Rewrite styles the backend accepts (tone.schema.ts), in Desktop's order. */
-export const TONES = ["formal", "simple", "shorter", "longer", "academic", "funny", "standard"] as const;
+export const TONES = ["formal", "simple", "friendly", "shorter", "longer", "academic", "funny", "standard"] as const;
 export type Tone = (typeof TONES)[number];
 
 /** Translate targets: every language on the shared list (src/core/languages.ts). */

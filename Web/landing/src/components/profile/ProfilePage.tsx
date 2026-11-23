@@ -29,7 +29,7 @@ const LEVELS = ["beginner", "learning", "fluent", "native"];
 const WRITES = ["school", "work", "social", "religious", "publishing", "personal"];
 const HEARD = ["friend", "school", "facebook_instagram", "youtube", "google", "play_store", "app_store", "other"];
 const COUNTRIES = ["IN", "NP", "BT", "CN", "US", "CA", "CH", "GB", "FR", "DE", "BE", "NL", "AU", "TW", "JP", "KR", "SG", "MN", "RU"];
-const STYLES: RewriteStyle[] = ["simple", "formal", "standard", "shorter", "longer", "academic", "funny"];
+const STYLES: RewriteStyle[] = ["simple", "formal", "standard", "friendly", "shorter", "longer", "academic", "funny"];
 const SUPPORT = "support@yiglychecker.com";
 
 // Same order as Settings in the apps (docs/design/COLORS.md): who you are, writing, then account.

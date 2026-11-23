@@ -28,7 +28,7 @@ pub enum TabId {
 }
 
 /// The Rewrite styles (`POST /v1/tone/adjust`).
-pub const TONES: &[&str] = &["formal", "simple", "standard", "longer", "shorter", "academic", "funny"];
+pub const TONES: &[&str] = &["formal", "simple", "standard", "friendly", "longer", "shorter", "academic", "funny"];
 /// The Humanize voices (`custom` needs the voice-sample UI, which the desktop app has not).
 pub const VOICES: &[&str] = &["natural", "scholar", "storyteller", "concise"];
 /// The Translate targets: the one shared list (`shared/languages/languages.json`, copied to
@@ -1671,6 +1671,7 @@ mod tests {
         p.run_tool(TabId::Humanize, "natural", false).await.unwrap();
         assert_eq!(api.sent.lock().unwrap()[0], "has a apple");
         assert!(p.begin_tool(TabId::Rewrite, "rude", false).is_err());
+        assert!(p.begin_tool(TabId::Rewrite, "friendly", false).unwrap().is_some(), "friendly is a rewrite style");
         assert!(p.begin_tool(TabId::Translate, "xx", false).is_err());
         assert!(p.begin_tool(TabId::Humanize, "custom", false).is_err());
         // "3 more" asks again fresh.

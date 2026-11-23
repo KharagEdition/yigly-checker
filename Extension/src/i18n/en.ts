@@ -66,6 +66,7 @@ export const en = {
   "tools.versionsAria": "Versions",
   "tone.formal": "Formal",
   "tone.simple": "Simple",
+  "tone.friendly": "Friendly",
   "tone.shorter": "Shorter",
   "tone.longer": "Longer",
   "tone.academic": "Academic",
