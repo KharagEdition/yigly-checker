@@ -1,0 +1,35 @@
+toneq-en-071 A 80 85 74 70 1 | "60 or above" changes "over 60" in rewrite 1; rewrite 2 clunky "of this figure comprising individuals"
+toneq-en-071 B 94 82 70 72 0 | facts kept; "this demographic" misused, wordy rewrite 1
+toneq-en-071 C 82 85 78 80 1 | rewrite 3 "60 or above" shifts "over 60"; "comprises" slightly off; good structural spread
+toneq-en-071 D 90 82 72 72 0 | "an estimated" and "exceed 60 years of age" stilted; similar skeletons
+toneq-en-071 E 97 85 82 66 0 | clean; repetitive "of these residents", similar shape across rewrites
+toneq-en-072 A 76 92 90 72 1 | rewrite 2 drops "census" ("In 2021"); otherwise plain and clear
+toneq-en-072 B 98 90 88 60 0 | clean; rewrites 1 and 3 near copies
+toneq-en-072 C 76 90 82 68 1 | rewrite 2 drops "census"; "one in three of them are" agreement slip
+toneq-en-072 D 98 90 90 72 0 | clean; moderate variety
+toneq-en-072 E 96 90 85 70 0 | clean; source as separate sentence slightly wordy
+toneq-en-073 A 45 80 72 82 2 | corner changed to fridge and to one block; dashes; funny enough
+toneq-en-073 B 80 72 72 65 1 | "without wheezing" alters corner fact; humour mild; "keeps snails safe from my dust" awkward
+toneq-en-073 C 45 35 75 65 3 | "barely sprint", "and back", "without a nap" alter corner fact; barely funny
+toneq-en-073 D 40 85 75 88 3 | invents quitting at km three, TV remote replaces corner, adds claims; funny but loose
+toneq-en-073 E 92 72 85 65 0 | facts kept; gentle humour; same skeleton as input
+toneq-en-074 A 95 70 65 70 0 | facts kept; "The duration was", "I note the time was" stiff for a social post
+toneq-en-074 B 80 78 70 75 1 | adds "significant progress"; rewrite 3 "supported my sponsorship" odd and shifts thanks
+toneq-en-074 C 72 60 58 78 1 | "slow by competitive standards" qualifies admission; stiff passives, "beyond my capability", overformal
+toneq-en-074 D 75 55 55 75 1 | adds "of my street"; letter-like "It is with great satisfaction", "stark contrast"
+toneq-en-074 E 97 82 85 68 0 | clean; proportionate formality; modest variety
+toneq-en-075 A 55 50 45 70 2 | "satisfactory" downgrades great twice; inflated "premature delamination", "session termination issues"
+toneq-en-075 B 86 75 72 75 0 | adds "durability questionable" evaluation; "as advertised" slight; otherwise measured
+toneq-en-075 C 62 60 55 85 2 | invents "software errors" cause, vague "degradation" for peeling, adds "fall short"; first person
+toneq-en-075 D 58 65 60 65 2 | "approximately two days" hedges firm claim; "satisfactory" downgrades great; vague "deteriorate"
+toneq-en-075 E 97 35 80 65 0 | facts kept but barely changed, still casual, not academic
+toneq-en-076 A 85 88 78 80 0 | "as promised"/"advertised" slight additions; clearly longer, good spread
+toneq-en-076 B 50 70 62 82 2 | invents price point and higher-rating condition; speculative inferences; dashes, overlong
+toneq-en-076 C 80 45 82 72 1 | barely longer; rewrite 3 blurs "after a month" timing of peeling
+toneq-en-076 D 60 60 70 75 2 | invents "rely on daily", "without warning", "hoping for"; only modestly longer
+toneq-en-076 E 82 85 75 75 0 | adds feelings "as I had hoped", "disappointing to see"; padded but clearly longer
+toneq-en-077 A 95 82 75 15 0 | only one rewrite; stock opener "I am writing to request assistance"
+toneq-en-077 B 95 85 82 65 0 | clean; similar skeleton across rewrites
+toneq-en-077 C 90 80 76 72 0 | rewrite 2 awkward "tried 3 times to send the reset email", loses explicit help request
+toneq-en-077 D 84 85 80 62 0 | "urgent/prompt/immediate" and "recent" slightly intensify; same skeleton
+toneq-en-077 E 97 85 85 60 0 | clean; light polish, near-similar rewrites

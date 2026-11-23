@@ -1,0 +1,35 @@
+toneq-en-064 A 95 85 75 60 0 | facts intact; slightly stiff "vacancies persist", "representing"; same three-sentence skeleton
+toneq-en-064 B 95 75 60 60 0 | facts intact; "continue to remain", "Concurrently", "hiring process resulted in" inflated; similar skeleton
+toneq-en-064 C 85 60 60 60 1 | uses "we/our", not impersonal; "retain 2 open roles" odd; 3 adds active candidate search
+toneq-en-064 D 95 85 75 60 0 | facts intact; measured report tone; "two open roles persist" stiff; same skeleton
+toneq-en-064 E 95 65 80 70 0 | facts intact; "we/our" and casual "came in at" undercut impersonal academic register
+toneq-en-065 A 95 45 85 55 0 | facts intact but barely longer; 3 is almost the input length
+toneq-en-065 B 85 85 70 75 0 | clearly longer; small embellishments "automatically", "processing cycle"; wordy "in order to"
+toneq-en-065 C 92 65 80 65 0 | only 1 clearly longer, 2 and 3 near input length; "automatically" small add
+toneq-en-065 D 75 85 65 75 1 | 2 adds "this Friday" and conditional framing; "TA-7 form" naming; "It is important to note", "Be mindful"
+toneq-en-065 E 95 80 70 70 0 | facts intact; clunky repetitive phrasing ("From ... you can download"); 2 only modestly longer
+toneq-en-066 A 50 80 80 60 2 | 2 and 3 drop "only" for sections 1-3; "To complete this process" filler
+toneq-en-066 B 100 90 90 65 0 | clean; similar structure across rewrites
+toneq-en-066 C 98 90 88 72 0 | clean; good structural variety
+toneq-en-066 D 70 85 85 65 1 | 3 drops "only" for sections 1-3
+toneq-en-066 E 98 85 85 65 0 | clean; 1 near the input, 2 a bit padded
+toneq-en-067 A 80 85 75 70 1 | 3 turns pickup into "Karma will arrange your pick-up"; "Kindly do not forget" stiff
+toneq-en-067 B 92 75 65 50 0 | "available to collect you" softens; stiff "Please ensure that you do not forget"; same skeleton
+toneq-en-067 C 90 75 65 65 0 | "Karma will provide pickup service" stiff and odd; otherwise facts intact
+toneq-en-067 D 90 78 68 65 0 | "provide pickup service" stiff; "Kindly note" stock opener
+toneq-en-067 E 95 88 82 72 0 | facts intact; polite and proportionate; varied openings
+toneq-en-068 A 75 55 65 70 1 | 1 adds "text him before you land"; humour thin or snarky; dashes
+toneq-en-068 B 95 85 80 75 0 | facts intact; light fitting jokes; uncontracted "do not" slightly stiff
+toneq-en-068 C 65 75 65 75 2 | adds "save it" requests in 1 and 3; overlong for a facts note; dashes
+toneq-en-068 D 95 45 80 60 0 | facts intact; 1 not funny at all, others only mildly humorous
+toneq-en-068 E 70 78 72 70 2 | adds requests to save number and "pack snacks" in 1 and 2; otherwise funny
+toneq-en-069 A 100 30 80 30 0 | 1 is the input verbatim; 3 harder ("remains", "we are aware"); barely simplified
+toneq-en-069 B 75 88 82 70 1 | 2 drops version number 2.3.1; otherwise simple and clear
+toneq-en-069 C 98 55 85 50 0 | facts intact but long sentences barely simplified; same skeleton
+toneq-en-069 D 70 80 70 72 1 | 2 says "the screen does not crash" (wrong subject); "not working yet" hint; odd "Version" capital
+toneq-en-069 E 98 90 78 60 0 | facts intact; very short sentences, choppy; similar structure
+toneq-en-070 A 55 90 85 65 3 | all three drop "we know" acknowledgement; otherwise tight
+toneq-en-070 B 65 80 85 65 2 | 1 and 2 drop "we know"; only modestly shorter
+toneq-en-070 C 80 55 85 50 1 | 1 drops "we know"; 3 is the input verbatim, not shorter
+toneq-en-070 D 98 88 85 72 0 | clean; all facts including "we know" kept
+toneq-en-070 E 55 75 85 45 3 | all three drop "we know"; 1 barely shorter; near copies

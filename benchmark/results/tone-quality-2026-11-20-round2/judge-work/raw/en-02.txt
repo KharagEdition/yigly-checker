@@ -1,0 +1,35 @@
+toneq-en-008 A 50 78 80 65 2 | 2 hedges "should arrive"; 3 turns "tops" into "about 20 minutes"
+toneq-en-008 B 95 90 88 55 0 | clean; three versions share the same skeleton
+toneq-en-008 C 95 82 80 65 0 | clean facts; "I am" phrasing a bit stiff for chat
+toneq-en-008 D 95 78 78 58 0 | keeps "20 min tops" abbreviation/slang; similar skeletons
+toneq-en-008 E 95 78 70 55 0 | rewrite 2 awkward "Do not wait for me, so go ahead"; stiff "I am"; similar
+toneq-en-009 A 30 80 85 65 3 | drops "not urgent" in all three; "I need" billing merged by Thursday shifts the condition
+toneq-en-009 B 75 90 80 70 1 | 2 drops "not urgent" (only "Ideally"); "needed" firmer than "would like"; dash in 3
+toneq-en-009 C 50 60 75 70 2 | 1 not shorter; 2 drops not-urgent and says "need"; 3 "No rush", "Thursday would be ideal"
+toneq-en-009 D 85 50 80 60 0 | rewrite 1 longer than input; "needed" firmer in 3
+toneq-en-009 E 95 50 80 55 0 | barely shorter; near copies of input wording
+toneq-en-010 A 90 75 80 70 0 | rewrite 3 keeps "sitting", "billing stuff"; 1 slightly formal
+toneq-en-010 B 92 82 85 60 0 | rewrite 3 keeps "billing stuff"; same skeleton with synonyms
+toneq-en-010 C 90 60 65 55 0 | made fancy: "not a critical priority", "proceed with merging", "would appreciate it if"
+toneq-en-010 D 90 75 70 65 0 | odd "not critically/completely urgent"; otherwise clean
+toneq-en-010 E 95 45 60 30 0 | keeps "urgent urgent" and "billing stuff"; slang not cleaned; near copies
+toneq-en-011 A 80 50 50 70 0 | stiff: "It has come to our attention", "would you be so kind"; "by tomorrow"
+toneq-en-011 B 88 85 85 65 0 | "by tomorrow" small shift in 1; otherwise clean
+toneq-en-011 C 85 60 55 65 0 | "For the fourth instance", "I have advised", "at your earliest convenience" stiff
+toneq-en-011 D 92 88 88 70 0 | clean; "quick draft" slightly loose
+toneq-en-011 E 95 80 88 50 0 | clean but light change; same skeleton in all three
+toneq-en-012 A 80 60 70 75 0 | only slightly longer; "I can't stop laughing" overstates; dashes; "by tomorrow"
+toneq-en-012 B 70 75 60 65 1 | adds "so they can compare" purpose; padded, "replied back"
+toneq-en-012 C 92 40 80 50 0 | 1 and 3 barely longer than input
+toneq-en-012 D 82 80 80 75 1 | adds "in a row"; "by tomorrow" in 1
+toneq-en-012 E 90 65 80 60 0 | only modestly longer; similar structure
+toneq-en-013 A 95 45 85 55 0 | barely longer than input; dash
+toneq-en-013 B 85 70 60 65 0 | "I am writing to thank you" letter opener; padded, stiff
+toneq-en-013 C 40 70 60 70 3 | adds "things looking up", "weight off my shoulders", "grateful for support"; dashes
+toneq-en-013 D 40 75 65 70 3 | adds "huge relief for all of us", "settle down", "all feeling better"
+toneq-en-013 E 95 60 75 55 0 | modestly longer; odd "because I owe you one" in 2
+toneq-en-014 A 75 70 80 65 1 | 2 adds "mostly back to her usual self"; humour mild
+toneq-en-014 B 40 25 70 55 3 | not funny; drops explicit thanks; adds relief/best-news sentiment
+toneq-en-014 C 70 85 70 80 1 | 2 adds "I'll actually pay up"; triad "saint, a legend, and"
+toneq-en-014 D 20 75 70 80 3 | invents coffee, pancakes, adventures; drops "owe you one" or "doing ok"
+toneq-en-014 E 90 80 80 75 0 | clean; mild "I'm good for it"
