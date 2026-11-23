@@ -15,6 +15,7 @@ import { useT, type MessageKey } from "@/lib/i18n";
 import { markPaywallTrigger, track } from "@/lib/analytics";
 import { findLanguage, SUGGESTED_LANGUAGES } from "@/lib/languages";
 import { Change, TONE_KEY } from "../ReviewPanel";
+import { LanguageSearch } from "../LanguageSearch";
 import { CopyButton, ErrorNote, isTibetan, Skeleton } from "../common";
 import type { SelectionAssist as Assist } from "./useSelectionAssist";
 import { rangeRect } from "./useSelectionAssist";
@@ -302,7 +303,8 @@ function TranslateTab({ assist, translateTo }: { assist: Assist; translateTo: st
   const { state } = assist;
   const lang = state.choice.translate;
   const slot = state.results.translate[lang];
-  const codes = [...new Set([translateTo, ...SUGGESTED_LANGUAGES])].filter((c) => findLanguage(c));
+  // Suggested chips, the default target, and whatever was picked from the full list.
+  const codes = [...new Set([translateTo, ...SUGGESTED_LANGUAGES, lang])].filter((c) => findLanguage(c));
   const pick = (v: string) => {
     assist.choose("translate", v);
     track("translate_pair_selected", { source: "auto", target: v });
@@ -312,6 +314,7 @@ function TranslateTab({ assist, translateTo }: { assist: Assist; translateTo: st
   return (
     <div>
       <Chips options={codes.map((c) => ({ value: c, label: findLanguage(c)!.name }))} value={lang} onPick={pick} label={t("editor.lang.to")} />
+      <LanguageSearch value={lang} label={t("editor.lang.to")} onPick={pick} />
       {!slot && <p className="yg-hint">{t("editor.sa.pickLanguage")}</p>}
       {slot?.status === "loading" && <Skeleton lines={3} />}
       <SlotErrorNote slot={slot} onRetry={() => void assist.run("translate", lang, true)} />
