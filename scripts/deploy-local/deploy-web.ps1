@@ -30,7 +30,8 @@ try {
 finally { Pop-Location }
 
 # Netlify site ID by domain (the project name "yiglychecker" is NOT accepted as an ID).
-$sites = npx --yes $script:NetlifyCli api listSites 2>$null | ConvertFrom-Json
+$sites = $null
+try { $sites = npx --yes $script:NetlifyCli api listSites 2>$null | ConvertFrom-Json } catch { $sites = $null }
 if (-not $sites) { throw 'Not signed in to Netlify. Run: npx netlify-cli@27.16.2 login' }
 $site = $sites | Where-Object { $_.custom_domain -eq 'yiglychecker.kharagedition.com' } | Select-Object -First 1
 if (-not $site) { $site = $sites | Where-Object { $_.name -eq 'yiglychecker' } | Select-Object -First 1 }
