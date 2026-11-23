@@ -555,12 +555,14 @@ button:disabled {
    pill set in from the card's border, and the track stops short of the tab and footer lines, so
    it reads as part of the card and not as a strip on its outer edge. */
 .panel-body::-webkit-scrollbar,
-.version::-webkit-scrollbar {
+.version::-webkit-scrollbar,
+.lang-list::-webkit-scrollbar {
   width: 12px;
 }
 
 .panel-body::-webkit-scrollbar-thumb,
-.version::-webkit-scrollbar-thumb {
+.version::-webkit-scrollbar-thumb,
+.lang-list::-webkit-scrollbar-thumb {
   background: var(--muted);
   /* 4 px bar: 3 px of gap on its left, 5 px between it and the edge. */
   border: solid transparent;
@@ -570,9 +572,76 @@ button:disabled {
 }
 
 .panel-body::-webkit-scrollbar-track,
-.version::-webkit-scrollbar-track {
+.version::-webkit-scrollbar-track,
+.lang-list::-webkit-scrollbar-track {
   background: transparent;
   margin: 8px 0;
+}
+
+/* The Translate tab's language search and its list (about five rows, then it scrolls). */
+.lang-search {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  font-size: 13px;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+
+.lang-search:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.lang-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 160px; /* five rows of 32 px */
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+}
+
+.lang-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 32px;
+  box-sizing: border-box;
+  padding: 0 10px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.lang-row:hover {
+  background: var(--soft);
+}
+
+.lang-row[aria-selected="true"] {
+  font-weight: 600;
+}
+
+.lang-native {
+  color: var(--muted);
+  text-align: right;
+  font-size: 12px;
+}
+
+.lang-native.bo {
+  font-size: 15px;
+  line-height: 1.2;
+}
+
+.lang-none {
+  padding: 8px 10px;
+  font-size: 12px;
 }
 
 /* While the body scrolls, its right padding is smaller: the scrollbar's own gap is the rest. */

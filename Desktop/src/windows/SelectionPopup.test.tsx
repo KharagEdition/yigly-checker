@@ -142,10 +142,56 @@ describe("SelectionPopup → Rewrite, Translate, Humanize", () => {
     render(<SelectionPopup view={v} />);
     expect(screen.getByText("English").getAttribute("aria-pressed")).toBe("true");
     cleanup();
-    render(<SelectionPopup view={view({ tab: "translate", translate: { state: "ready", value: { option: "bo", versions: ["ཀ་"] } } })} />);
+    render(<SelectionPopup view={view({ tab: "translate", translate: { state: "ready", value: { option: "tibetan", versions: ["ཀ་"] } } })} />);
     fireEvent.click(screen.getByText("Copy"));
     await waitFor(() => expect(invoke).toHaveBeenCalledWith("copy_text", { text: "ཀ་" }));
     expect(await screen.findByText("Copied.")).toBeTruthy();
+  });
+
+  it("Translate: the search filters by English and native name, and picking runs that language", async () => {
+    render(<SelectionPopup view={view({ tab: "translate", selected: "hello", translate: { state: "empty" } })} />);
+    // Chips: the suggested ones, Tibetan chosen for English text.
+    expect(screen.getByText("Tibetan").getAttribute("aria-pressed")).toBe("true");
+    const search = screen.getByPlaceholderText("Search 95 languages…");
+    fireEvent.focus(search);
+    // The window takes the keyboard while the field has focus.
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("set_keyboard", { window: "popup", on: true }));
+    expect(within(screen.getByRole("listbox")).getAllByRole("option")).toHaveLength(95);
+    fireEvent.change(search, { target: { value: "SWA" } });
+    expect(within(screen.getByRole("listbox")).getAllByRole("option").map((o) => o.textContent)).toEqual(["SwahiliKiswahili"]);
+    fireEvent.change(search, { target: { value: "ਪੰਜਾਬੀ" } });
+    expect(within(screen.getByRole("listbox")).getByText("Punjabi")).toBeTruthy();
+    fireEvent.change(search, { target: { value: "swa" } });
+    fireEvent.click(within(screen.getByRole("listbox")).getByText("Swahili"));
+    expect(invoke).toHaveBeenCalledWith("selection_run", { tab: "translate", option: "swahili", fresh: false });
+    expect(screen.queryByRole("listbox")).toBeNull();
+  });
+
+  it("Translate: a language picked from the list is shown as chosen, after the suggested chips", () => {
+    render(<SelectionPopup view={view({ tab: "translate", translate: { state: "loading", option: "swahili" } })} />);
+    const chips = within(screen.getByRole("group", { name: "Suggested languages" })).getAllByRole("button");
+    expect(chips.map((c) => c.textContent)).toEqual(["English", "Tibetan", "Hindi", "Nepali", "Chinese", "French", "Spanish", "Swahili"]);
+    expect(chips[7].getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("Translate: Tibetan names use the Tibetan font and right-to-left names read right to left", () => {
+    render(<SelectionPopup view={view({ tab: "translate", translate: { state: "empty" } })} />);
+    fireEvent.focus(screen.getByPlaceholderText("Search 95 languages…"));
+    const list = screen.getByRole("listbox");
+    expect(within(list).getByText("བོད་སྐད་").className).toContain("bo");
+    expect(within(list).getByText("العربية").getAttribute("dir")).toBe("rtl");
+  });
+
+  it("Translate: Escape in the search clears it and gives the keyboard back, without closing the popup", async () => {
+    render(<SelectionPopup view={view({ tab: "translate", translate: { state: "empty" } })} />);
+    const search = screen.getByPlaceholderText("Search 95 languages…") as HTMLInputElement;
+    search.focus();
+    fireEvent.change(search, { target: { value: "fre" } });
+    fireEvent.keyDown(search, { key: "Escape" });
+    expect(search.value).toBe("");
+    expect(screen.queryByRole("listbox")).toBeNull();
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("set_keyboard", { window: "popup", on: false }));
+    expect(invoke).not.toHaveBeenCalledWith("selection_close");
   });
 
   it("Humanize runs on a voice chip; nothing runs while writing", () => {
