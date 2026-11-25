@@ -10,12 +10,17 @@ const headerEnv: HeaderEnv = {
 };
 
 const nextConfig: NextConfig = {
+  // The instant check (src/lib/basic-check) imports the shared rule code from ../../shared and the backend's
+  // Tibetan engine from ../../backend, outside this folder. Netlify checks out the whole repo.
+  experimental: { externalDir: true },
   // CSP, frame-ancestors, Referrer-Policy, HSTS (src/lib/security-headers.ts). For the same key
   // the later entry wins, so /desktop-signin gets its own CSP and Referrer-Policy.
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders(headerEnv) },
       { source: "/desktop-signin", headers: securityHeaders(headerEnv, true) },
+      // Harper's WebAssembly (20 MB, copied by scripts/copy-harper.mjs): kept a day, then revalidated.
+      { source: "/harper/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
     ];
   },
   // Sent with analytics events and feedback; "-dev" lets the dashboard leave out local runs.

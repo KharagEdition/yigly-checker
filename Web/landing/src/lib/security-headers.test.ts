@@ -52,6 +52,13 @@ describe("security headers", () => {
     expect(securityHeaders({ ...prod, dev: true }).some((h) => h.key === "Strict-Transport-Security")).toBe(false);
   });
 
+  it("allows WebAssembly (Harper) but not eval of strings", () => {
+    const scripts = directive(contentSecurityPolicy(prod), "script-src");
+    expect(scripts).toContain("'wasm-unsafe-eval'");
+    expect(scripts).not.toContain("'unsafe-eval'");
+    expect(scripts).not.toContain("*");
+  });
+
   it("ignores odd values in the Firebase env", () => {
     const csp = contentSecurityPolicy({ firebaseAuthDomain: "x.com; script-src *", firebaseProjectId: "A B" });
     expect(directive(csp, "frame-src")).toEqual(["https://accounts.google.com"]);

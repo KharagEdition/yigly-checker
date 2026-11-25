@@ -167,7 +167,7 @@ describe("the session shows Tibetan basic results as basic", () => {
 });
 
 describe("the engine ships without server code", () => {
-  /** Every module the extension's tibetan-engine.js reaches, by walking relative imports. */
+  /** Every module the shared tibetan-engine.js reaches, by walking relative imports. */
   function closure(entry: string): { files: string[]; packages: string[] } {
     const seen = new Set<string>();
     const packages = new Set<string>();
@@ -200,7 +200,7 @@ describe("the engine ships without server code", () => {
   }
 
   it("reaches only the Tibetan engine, the word diff and the language test", () => {
-    const { files, packages } = closure(resolve(repo, "Extension/src/bg/tibetan-engine.js"));
+    const { files, packages } = closure(resolve(repo, "shared/basic-check/tibetan-engine.js"));
     expect(packages).toEqual([]);
     const backend = files.filter((f) => f.startsWith("backend/"));
     expect(backend.length).toBeGreaterThan(20);
