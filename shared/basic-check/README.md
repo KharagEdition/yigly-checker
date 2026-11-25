@@ -34,6 +34,10 @@ july → jury) and words the list does not have (paratha, puja, masjid, Rahul, P
 was a rough one. So the list is ready, and turning Spelling on is a separate decision that needs the fresh
 reviewed English cases first (step 11 of the rules plan).
 
+A first run on 394 fresh (not yet reviewed) cases is in `docs/ai-models/HARPER-SPELLING-FRESH-CASES.md`:
+with the list, no listed word is flagged, but Indian and Nepali words that are not listed (puja, biryani,
+Siliguri) and lowercase Tibetan terms listed only with a capital (gompa, khata) still are.
+
 ## The open-data file
 
 | Source | Licence | What was taken |
