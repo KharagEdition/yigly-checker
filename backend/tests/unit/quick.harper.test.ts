@@ -22,7 +22,9 @@ const { toCorrections } = require('./src/utils/basic-check/harper-lints');
   const fixes = toCorrections(text, await linter.lint(text));
   const lintMs = Date.now() - t1;
   const names = toCorrections('I met Tenzin in Dharamsala.', await linter.lint('I met Tenzin in Dharamsala.'));
-  process.stdout.write(JSON.stringify({ loadMs, lintMs, fixes, names, rssMb: Math.round(process.memoryUsage().rss / 1e6) }));
+  const emojiText = '😀😀 He is more better.';
+  const emoji = toCorrections(emojiText, await linter.lint(emojiText));
+  process.stdout.write(JSON.stringify({ loadMs, lintMs, fixes, names, emoji, rssMb: Math.round(process.memoryUsage().rss / 1e6) }));
 })().catch((e) => { process.stderr.write(String(e && e.stack || e)); process.exit(1); });
 `;
 
@@ -35,10 +37,14 @@ describe('Harper in Node (the quick check and the AI-down fallback)', () => {
       rssMb: number;
       fixes: { original: string; start_index: number; end_index: number }[];
       names: unknown[];
+      emoji: { original: string; start_index: number; end_index: number }[];
     };
     const text = 'This is a example of it. I like it very much.';
     expect(r.fixes.length).toBeGreaterThan(0);
     for (const f of r.fixes) expect(text.slice(f.start_index, f.end_index)).toBe(f.original);
+    // Harper's spans are UTF-16: an emoji before the fix must not shift it ("more better", not "re better.").
+    expect(r.emoji.map((f) => f.original)).toContain('more better');
+    for (const f of r.emoji) expect('😀😀 He is more better.'.slice(f.start_index, f.end_index)).toBe(f.original);
     // Spelling is not shown, so names are never "corrected".
     expect(r.names).toEqual([]);
     // Loose bounds, to catch a real regression only (measured: about 1 s, about 400 MB for the whole process).

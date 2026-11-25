@@ -29,8 +29,11 @@ export function createRulesRunner(deps: RulesDeps) {
   const run = async (text: string) => {
     try {
       const answer = await deps.check(text);
+      // Only an answer that was handed over counts: if the text changed or auto-check went off
+      // meanwhile, the next view decides again.
+      if (pending !== text) return;
+      await deps.send(text, answer);
       done = text;
-      if (pending === text) await deps.send(text, answer);
     } catch {
       // Harper could not load: the AI check still works. Try again on the next change.
     }

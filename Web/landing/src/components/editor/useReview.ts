@@ -376,7 +376,7 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
       for (const b of blocks(editor.state.doc)) {
         if (!b.text.trim() || !checked.current.has(b.text)) continue;
         const end = b.pos + b.node.nodeSize;
-        const mine = issues.filter((i) => i.from > b.pos && i.to < end);
+        const mine = issues.filter((i) => !i.basic && i.from > b.pos && i.to < end);
         const key = hash(b.text);
         const at = c.entries.get(key)?.at ?? Date.now(); // expiry counts from the check, not from this save
         c.entries.delete(key); // re-insert so recently used paragraphs are kept longest
@@ -477,10 +477,14 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
             throw e;
           }
           sent++;
-          if (!result.fromDevice) opts.current.onCharged(countWords(text).billable);
+          // The AI was down and the server answered with its rules: shown like the instant check,
+          // not saved, not charged (the server refunded the words), and the paragraphs stay unchecked.
+          const fallback = result.fallback === "rules";
+          if (!result.fromDevice && !fallback) opts.current.onCharged(countWords(text).billable);
           language = result.language || language;
           const check = { requestId: result.requestId, model: result.meta?.model, provider: result.meta?.provider, language: result.language };
-          shown += applyResult(editor, batch, text, result.corrections, check, result.possibleIssues ?? [], result.meta?.cacheVersion);
+          shown += applyResult(editor, batch, text, result.corrections, check, result.possibleIssues ?? [], result.meta?.cacheVersion, fallback);
+          if (fallback) continue;
           batch.forEach((t) => checked.current.add(t));
           inputs.push(text);
           outputs.push(describeCorrections(result.corrections));
@@ -514,7 +518,7 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
   runRef.current = run;
 
   /** Shows a request's suggestions; returns how many it put on screen. */
-  function applyResult(ed: Editor, batch: string[], text: string, corrections: Correction[], check: ReviewIssue["check"], possible: PossibleIssue[] = [], version?: string): number {
+  function applyResult(ed: Editor, batch: string[], text: string, corrections: Correction[], check: ReviewIssue["check"], possible: PossibleIssue[] = [], version?: string, rulesOnly = false): number {
     // A possible issue is drawn like a correction whose replacement is its first option (or the text itself
     // when it is advice only); `alt` marks it and carries every option.
     const items: Array<Correction & { alt?: string[] }> = [
@@ -534,7 +538,7 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
     const used = new Set<number>();
     const found: ReviewIssue[] = [];
     const c = getCache();
-    noteVersion(c, version);
+    if (!rulesOnly) noteVersion(c, version);
     const now = Date.now();
 
     batch.forEach((paraText, i) => {
@@ -557,18 +561,20 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
         if (corr.original === corr.replacement && !corr.alt) continue;
         stored.push({ type: (corr.error_type ?? "grammar") as IssueType, s, e, o: corr.original, r: corr.replacement, x: corr.explanation, ...(corr.alt ? { alt: corr.alt } : {}) });
       }
-      c.entries.delete(hash(paraText));
-      c.entries.set(hash(paraText), { at: now, items: stored });
+      if (!rulesOnly) {
+        c.entries.delete(hash(paraText));
+        c.entries.set(hash(paraText), { at: now, items: stored });
+      }
 
       const bi = current.findIndex((b, idx) => !used.has(idx) && b.text === paraText);
       if (bi < 0) return; // edited while we were checking; it will be checked again
       used.add(bi);
       for (const st of stored) {
         if (dismissed.current.has(signature({ type: st.type, original: st.o, suggestion: st.r }))) continue;
-        found.push(toIssue(current[bi], st, check));
+        found.push(rulesOnly ? toIssue(current[bi], st, undefined, true) : toIssue(current[bi], st, check));
       }
     });
-    persist();
+    if (!rulesOnly) persist();
 
     const covered = (pos: number) => batch.some((t) => current.find((b) => b.text === t && pos > b.pos && pos < b.pos + b.node.nodeSize));
     setIssues((prev) => [...prev.filter((i) => !covered(i.from)), ...found].sort((a, b) => a.from - b.from));
@@ -618,19 +624,20 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
         try {
           answer = await basicCheckText(b.text);
         } catch {
-          return; // Harper could not load (offline on a first visit): the AI check still works
+          continue; // Harper could not load (offline on a first visit); tried again next time. The AI check still works.
         }
         if (editor.isDestroyed || seq !== basicSeq.current) return; // a newer pause supersedes this run
         if (basicSeen.current.size >= BASIC_SEEN_MAX) basicSeen.current.clear();
         basicSeen.current.add(b.text);
-        // The paragraph may have moved, been edited or been AI-checked while the rules ran.
-        const now = blocks(editor.state.doc).find((x) => x.text === b.text);
-        if (!now || checked.current.has(b.text)) continue;
-        const fresh = basicToStored(b.text, answer)
-          .filter((st) => !dismissed.current.has(signature({ type: st.type, original: st.o, suggestion: st.r })))
-          .map((st) => toIssue(now, st, undefined, true));
-        const end = now.pos + now.node.nodeSize;
-        setIssues((prev) => [...prev.filter((i) => !(i.basic && i.from > now.pos && i.to < end)), ...fresh].sort((a, c) => a.from - c.from));
+        // The paragraphs with this text now (they may have moved, been edited or been AI-checked while
+        // the rules ran). Two paragraphs with the same text both get the suggestions.
+        if (checked.current.has(b.text)) continue;
+        const stored = basicToStored(b.text, answer).filter((st) => !dismissed.current.has(signature({ type: st.type, original: st.o, suggestion: st.r })));
+        const targets = blocks(editor.state.doc).filter((x) => x.text === b.text);
+        if (!targets.length) continue;
+        const fresh = targets.flatMap((t) => stored.map((st) => toIssue(t, st, undefined, true)));
+        const inTargets = (i: ReviewIssue) => targets.some((t) => i.from > t.pos && i.to < t.pos + t.node.nodeSize);
+        setIssues((prev) => [...prev.filter((i) => !(i.basic && inTargets(i))), ...fresh].sort((a, c) => a.from - c.from));
       }
     };
     const schedule = () => {
@@ -668,6 +675,13 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
         })
         .run();
       history.current.push({ original: issue.original, replacement: suggestion, type: issue.type, status: "accepted" });
+      // Instant (rules) fixes left in this paragraph: the AI has not read all of it, so it stays unchecked.
+      if (!issue.basic) {
+        const $p = editor.state.doc.resolve(Math.min(issue.from, editor.state.doc.content.size));
+        const start = $p.before();
+        const end = start + $p.parent.nodeSize;
+        if (issues.some((i) => i.basic && i.id !== id && i.from > start && i.to < end)) checked.current.delete(blockText($p.parent));
+      }
       setIssues((prev) => prev.filter((i) => i.id !== id));
       setActiveId(null);
     },
@@ -684,7 +698,16 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
       for (const i of chosen) track("suggestion_accepted", { type: i.type, language: i.check?.language ?? languageOf(i.original + i.suggestion), bulk: true });
       // The paragraphs these suggestions are in (their start positions before the edit).
       const touched = new Set(chosen.map((i) => editor.state.doc.resolve(i.from).before()));
-      const touchedTexts: string[] = [];
+      // Per paragraph start: an AI fix was applied there, and no instant fix stays there.
+      const aiOnly = new Map<number, boolean>();
+      for (const start of touched) {
+        const end = start + editor.state.doc.nodeAt(start)!.nodeSize;
+        const inside = (i: ReviewIssue) => i.from > start && i.to < end;
+        const applied = chosen.filter(inside);
+        const left = issues.filter((i) => inside(i) && !ids.includes(i.id));
+        aiOnly.set(start, applied.some((i) => !i.basic) && !left.some((i) => i.basic) && !applied.some((i) => i.basic));
+      }
+      const touchedTexts: [string, boolean][] = [];
       editor
         .chain()
         .command(({ tr }) => {
@@ -692,14 +715,17 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
           if (chosen.length && chosen.every((i) => i.basic)) tr.setMeta(BASIC_EDIT, true);
           for (const start of touched) {
             const node = tr.doc.nodeAt(tr.mapping.map(start));
-            if (node?.isTextblock) touchedTexts.push(blockText(node));
+            if (node?.isTextblock) touchedTexts.push([blockText(node), aiOnly.get(start) ?? false]);
           }
           return true;
         })
         .run();
-      // Only the paragraphs we edited are checked now; paragraphs never checked stay pending.
-      // (Not when every fix was from the instant check: those paragraphs still get their AI check.)
-      if (!chosen.every((i) => i.basic)) for (const text of touchedTexts) checked.current.add(text);
+      // Only the paragraphs we edited are checked now; paragraphs never checked stay pending. A paragraph
+      // counts as checked only if an AI fix was applied there and no instant (rules) fix is left in it.
+      for (const [text, aiApplied] of touchedTexts) {
+        if (aiApplied) checked.current.add(text);
+        else checked.current.delete(text);
+      }
       for (const i of chosen) history.current.push({ original: i.original, replacement: i.suggestion, type: i.type, status: "accepted" });
       setIssues((prev) => prev.filter((i) => !ids.includes(i.id)));
       setActiveId(null);

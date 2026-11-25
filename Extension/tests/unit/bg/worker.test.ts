@@ -79,6 +79,14 @@ describe("worker", () => {
     expect(call).toHaveBeenCalledTimes(2);
   });
 
+  it("does not cache a rules-only answer (the AI was down): the next check asks the AI again", async () => {
+    const { worker, call } = setup();
+    call.mockResolvedValue({ ok: true, data: { corrections: [], fallback: "rules", engine: "rules" } });
+    await worker.handle({ action: "check", text: "abcdef" });
+    await worker.handle({ action: "check", text: "abcdef" });
+    expect(call).toHaveBeenCalledTimes(2);
+  });
+
   it("signed out: account says so without calling the API", async () => {
     const { worker, call } = setup();
     expect(await worker.handle({ action: "getAccount" })).toEqual({ ok: true, data: { signedIn: false } });

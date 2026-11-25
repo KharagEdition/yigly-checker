@@ -89,7 +89,8 @@ export function createWorker(deps: WorkerDeps) {
     if (!res.ok) return noteRefusal(res);
     if (selection) remember(true);
     const reply = { answer: res.data, requestId };
-    cache.set(key, reply);
+    // A rules-only answer (the AI was down) is not kept: the next check should ask the AI again.
+    if ((res.data as { fallback?: unknown } | null)?.fallback !== "rules") cache.set(key, reply);
     return { ok: true, data: reply };
   }
 

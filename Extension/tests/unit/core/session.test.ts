@@ -678,6 +678,18 @@ describe("basic check (local rules)", () => {
     ]);
   });
 
+  it("an 'AI is down' rules answer is shown like basic fixes and the text stays unchecked", () => {
+    const s = session();
+    s.setAutoCheck(false);
+    s.setText("I has a apple");
+    const req = s.check();
+    s.finishCheck(req!, { ok: true, response: { ...basicAnswer("I has a apple", "a apple", "an apple"), fallback: "rules" }, requestId: "r1" });
+    expect(s.state.issues.map((i) => [i.original, i.basic])).toEqual([["a apple", true]]);
+    expect(s.state.status).toBe("idle");
+    expect(s.state.checkedText).not.toBe("I has a apple");
+    expect(s.check()).not.toBeNull(); // Check now asks the AI again
+  });
+
   it("the full check replaces basic fixes; a failed full check keeps them", () => {
     const s = session();
     s.setAutoCheck(false);

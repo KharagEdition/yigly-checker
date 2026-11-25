@@ -54,6 +54,23 @@ describe("when the desktop rules run", () => {
     expect(send).not.toHaveBeenCalledWith("First text.", expect.anything());
   });
 
+  it("a text whose answer was not sent is checked again later (auto-check off, then on)", async () => {
+    let release: () => void = () => {};
+    const check = vi.fn((t: string) => new Promise<ReturnType<typeof answer>>((res) => (release = () => res(answer(t)))));
+    const send = vi.fn(async () => true);
+    const r = createRulesRunner({ check, send });
+    r.onView(view("Some text here."));
+    await vi.advanceTimersByTimeAsync(RULES_PAUSE_MS + 10);
+    r.onView(view("Some text here.", { autoCheck: false }));
+    release();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(send).not.toHaveBeenCalled();
+    check.mockImplementation(async (t: string) => answer(t));
+    r.onView(view("Some text here."));
+    await vi.advanceTimersByTimeAsync(RULES_PAUSE_MS + 10);
+    expect(send).toHaveBeenCalledWith("Some text here.", answer("Some text here."));
+  });
+
   it("stays quiet when the rules fail (Harper could not load)", async () => {
     const send = vi.fn();
     const r = createRulesRunner({ check: async () => Promise.reject(new Error("wasm")), send });

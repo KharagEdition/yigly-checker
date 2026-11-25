@@ -65,6 +65,9 @@ pub struct CheckResponse {
     /// A ranged check (selection assist): the range the server used. Absent on a normal check.
     #[serde(default)]
     pub selection: Option<SelectionAnswer>,
+    /// "rules": the AI was down and this is the server's rules-only answer (nothing charged).
+    #[serde(default)]
+    pub fallback: Option<String>,
 }
 
 /// `data.selection` of a ranged check: the range actually used (the requested one grown to whole

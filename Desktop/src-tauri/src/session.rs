@@ -589,6 +589,28 @@ impl Session {
                 return; // typed again while waiting
             }
             match result {
+                Ok(r) if r.response.fallback.as_deref() == Some("rules") => {
+                    // The AI was down and the server answered with its rules: shown like the instant
+                    // check, and the text stays unchecked (the next check asks the AI again).
+                    let on_part = offsets::remap(to_issues(&r.response), &part, &r.response.original);
+                    let on_text: Vec<ReviewIssue> = on_part
+                        .into_iter()
+                        .filter_map(|i| Some(ReviewIssue { start: i.start.checked_add(offset)?, end: i.end.checked_add(offset)?, ..i }))
+                        .collect();
+                    let kept: Vec<ReviewIssue> = inner.state.issues.iter().filter(|i| !i.basic).cloned().collect();
+                    let mut next_id = kept.iter().map(|i| i.id + 1).max().unwrap_or(0);
+                    let mut issues = kept.clone();
+                    for f in ReviewIssue::anchor(on_text, &text) {
+                        if inner.dismissed.contains(&key(&f)) || kept.iter().any(|k| f.start < k.end && k.start < f.end) {
+                            continue;
+                        }
+                        issues.push(ReviewIssue { id: next_id, basic: true, ..f });
+                        next_id += 1;
+                    }
+                    issues.sort_by_key(|i| i.start);
+                    inner.state.status = CheckStatus::Idle;
+                    inner.state.issues = issues;
+                }
                 Ok(r) => {
                     let on_part = offsets::remap(to_issues(&r.response), &part, &r.response.original);
                     // Offsets come from the server: one that does not fit is dropped, never wrapped.
@@ -638,7 +660,7 @@ impl Session {
             let new_text = replace_range(&s.text, start, end, &issue.replacement);
             record(&mut inner.outcomes, &issue, "accepted");
             let shift = utf16(&issue.replacement).len() as isize - (end - start) as isize;
-            let remaining = s
+            let remaining: Vec<ReviewIssue> = s
                 .issues
                 .iter()
                 .filter(|i| i.id != id)
@@ -653,14 +675,17 @@ impl Session {
             remember(&mut inner, &s.text);
             // An instant (rules) fix: the AI has still not read this text, so it is not marked
             // checked, and the auto-check runs on the new text as it would after typing.
-            let basic = issue.basic;
+            // An AI fix with instant fixes still shown: the AI has not read all of the text either.
+            let basic = issue.basic || remaining.iter().any(|i| i.basic);
+            // A check that was running is cancelled below: never leave the pill on "Checking".
+            let status = if s.status == CheckStatus::Checking { CheckStatus::Idle } else { s.status };
             inner.state = SessionState {
                 text: new_text.clone(),
                 issues: remaining,
                 checked_text: if basic { s.checked_text.clone() } else { Some(new_text.clone()) },
                 undo_text: Some(s.text.clone()),
                 redo_text: None,
-                status: if basic { s.status } else { CheckStatus::Ready },
+                status: if basic { status } else { CheckStatus::Ready },
                 ..s.clone()
             };
             if basic {
@@ -774,6 +799,9 @@ impl Session {
                 return None;
             }
             unapplied.sort_by_key(|i| i.id);
+            // Instant fixes left (possible issues from the rules): the text is not fully AI-checked.
+            only_basic |= unapplied.iter().any(|i| i.basic);
+            let status = if s.status == CheckStatus::Checking { CheckStatus::Idle } else { s.status };
             remember(&mut inner, &s.text);
             // Only instant (rules) fixes applied: the AI has still not read the text (see accept).
             inner.state = SessionState {
@@ -782,7 +810,7 @@ impl Session {
                 checked_text: if only_basic { s.checked_text.clone() } else { Some(text.clone()) },
                 undo_text: Some(s.text.clone()),
                 redo_text: None,
-                status: if only_basic { s.status } else { CheckStatus::Ready },
+                status: if only_basic { status } else { CheckStatus::Ready },
                 ..s.clone()
             };
             if only_basic {
@@ -1106,7 +1134,7 @@ mod tests {
                 if t.contains(" a apple") {
                     c.push(correction(t, "a apple", "an apple"));
                 }
-                Ok(CheckResponse { original: t.into(), corrections: c, possible_issues: vec![], honorific_register: None, meta: None, selection: None })
+                Ok(CheckResponse { original: t.into(), corrections: c, possible_issues: vec![], honorific_register: None, meta: None, selection: None, fallback: None })
             })),
         })
     }
@@ -1141,7 +1169,7 @@ mod tests {
     fn answering(f: impl Fn(&str) -> Vec<Correction> + Send + 'static) -> Arc<FakeApi> {
         Arc::new(FakeApi {
             calls: AtomicUsize::new(0),
-            answer: Mutex::new(Box::new(move |t: &str| Ok(CheckResponse { original: t.into(), corrections: f(t), possible_issues: vec![], honorific_register: None, meta: None, selection: None }))),
+            answer: Mutex::new(Box::new(move |t: &str| Ok(CheckResponse { original: t.into(), corrections: f(t), possible_issues: vec![], honorific_register: None, meta: None, selection: None, fallback: None }))),
         })
     }
 
@@ -1159,7 +1187,7 @@ mod tests {
                     end_index: at + utf16("ཁོ་ཚོས").len(),
                     explanation: "Maybe no agentive here.".into(),
                 };
-                Ok(CheckResponse { original: t.into(), corrections: vec![correction(t, "has", "have")], possible_issues: vec![p], honorific_register: None, meta: None, selection: None })
+                Ok(CheckResponse { original: t.into(), corrections: vec![correction(t, "has", "have")], possible_issues: vec![p], honorific_register: None, meta: None, selection: None, fallback: None })
             })),
         })
     }
@@ -1847,7 +1875,7 @@ I has a apple", "fine text. ".repeat(100)); // 1 100 chars, two paragraphs
 
     fn rules_answer(t: &str, pairs: &[(&str, &str)]) -> CheckResponse {
         let corrections = pairs.iter().map(|(o, r)| correction(t, o, r)).collect();
-        CheckResponse { original: t.into(), corrections, possible_issues: vec![], honorific_register: None, meta: None, selection: None }
+        CheckResponse { original: t.into(), corrections, possible_issues: vec![], honorific_register: None, meta: None, selection: None, fallback: None }
     }
 
     #[tokio::test(start_paused = true)]
@@ -1953,5 +1981,61 @@ I has a apple", "fine text. ".repeat(100)); // 1 100 chars, two paragraphs
         s.dismiss(s.state().issues[0].id);
         s.set_instant("I has a apple", &answer);
         assert!(s.state().issues.is_empty());
+    }
+    // ── Found by review and testing (2026-11-25) ────────────────────────────
+
+    #[tokio::test(start_paused = true)]
+    async fn a_rules_fallback_answer_shows_like_instant_fixes_and_leaves_the_text_unchecked() {
+        let api = Arc::new(FakeApi {
+            calls: AtomicUsize::new(0),
+            answer: Mutex::new(Box::new(|t: &str| {
+                let mut r = rules_answer(t, &[("a apple", "an apple")]);
+                r.fallback = Some("rules".into());
+                Ok(r)
+            })),
+        });
+        let s = session(api.clone());
+        s.set_text("I has a apple");
+        settle().await;
+        let st = s.state();
+        assert_eq!(st.issues.len(), 1);
+        assert!(st.issues[0].basic, "shown as a rules fix, not the AI's");
+        assert_eq!(st.status, CheckStatus::Idle);
+        assert_eq!(st.checked_text, None, "the AI has not checked it");
+        // Check now asks the AI again (it is not "up to date").
+        s.check(TRIGGER_BUTTON);
+        settle().await;
+        assert_eq!(api.calls.load(Ordering::SeqCst), 2);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn accepting_an_ai_fix_while_instant_fixes_remain_keeps_the_text_for_the_ai() {
+        let api = fake();
+        let s = session(api.clone());
+        s.set_text("I has a apple");
+        settle().await; // AI: "has" and "a apple"
+        s.set_text("I has a apple and more words");
+        s.set_instant("I has a apple and more words", &rules_answer("I has a apple and more words", &[("more", "most")]));
+        let ai = s.state().issues.iter().find(|i| !i.basic && i.original == "has").unwrap().id;
+        let calls = api.calls.load(Ordering::SeqCst);
+        s.accept(ai, None).expect("applied");
+        assert_ne!(s.state().checked_text.as_deref(), Some("I have a apple and more words"), "new words not AI-checked yet");
+        settle().await;
+        assert!(api.calls.load(Ordering::SeqCst) > calls, "the AI check ran on the new text");
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn accepting_an_instant_fix_during_a_check_never_leaves_the_pill_on_checking() {
+        let s = session(answering(|_| vec![]));
+        s.set_auto_check(false);
+        s.set_text("I has a apple");
+        s.set_instant("I has a apple", &rules_answer("I has a apple", &[("a apple", "an apple")]));
+        s.check(TRIGGER_BUTTON);
+        tokio::time::sleep(Duration::from_millis(10)).await;
+        assert_eq!(s.state().status, CheckStatus::Checking);
+        let id = s.state().issues.iter().find(|i| i.basic).unwrap().id;
+        s.accept(id, None).expect("applied");
+        settle().await;
+        assert_ne!(s.state().status, CheckStatus::Checking, "the cancelled check does not leave it stuck");
     }
 }

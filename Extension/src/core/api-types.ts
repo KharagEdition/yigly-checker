@@ -141,7 +141,9 @@ export interface GrammarCheckResponse {
   possibleIssues?: PossibleIssue[];
   suggestions: string[];
   meta: AiMeta;
-  engine: "languagetool" | "llm+diff";
+  engine: "languagetool" | "llm+diff" | "rules";
+  /** The AI was down: this is the rules-only answer (nothing charged). Shown like the basic check. */
+  fallback?: "rules";
   summary: {
     total: number;
     byType: Record<ErrorType, number>;
