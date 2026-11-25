@@ -41,7 +41,9 @@ export class OpenRouterProvider implements AiProvider {
 
     this.model = new ChatOpenAI({
       model: modelId,
-      openAIApiKey: env.OPENROUTER_API_KEY,
+      // `apiKey`, not `openAIApiKey`: @langchain/openai 0.6 ignores the old name and would send
+      // OPENAI_API_KEY to OpenRouter instead (every call failed with 401 from 2026-11-05).
+      apiKey: env.OPENROUTER_API_KEY,
       temperature: TEMPERATURE,
       maxTokens: MAX_TOKENS,
       maxRetries: 0,
