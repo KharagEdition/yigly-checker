@@ -20,6 +20,26 @@ Machine: Windows 11, Intel Core Ultra 9 275HX, 32 GB. **A phone is slower:** rea
 Tibetan benchmark (`benchmark/data/grammar/bo.jsonl`, 734 texts, median 237 UTF-16 units, max 1,184)
 and the English benchmark (`benchmark/data/grammar/en.jsonl`, 354 texts, average 342 characters).
 
+## Android: built (steps 9.1, 9.2 and 10.1, branch `feat/android-tibetan-rules`)
+
+- **Bundle build:** `tools/rules-bundle/build.mjs` → `shared/rules-bundle/yigly-rules.min.js` (committed,
+  an Android assets folder) and `shared/rule-fixtures/tibetan-quick-check.json`. The bundle exposes
+  `YiglyRules.tibetanQuickCheck(text)` (`shared/basic-check/quick.ts`: the Tibetan rules on the Tibetan
+  runs only) and `YiglyRules.split(text)`. 281,697 B (UTF-8 output; the spike's 380 KB escaped every
+  Tibetan letter), 88 KB compressed in the APK. CI's Android job runs `node build.mjs --check`.
+- **Engine:** `assistant/rules/TibetanRules.kt`, quickjs-kt **1.0.5** (Apache-2.0, QuickJS MIT). Newer
+  quickjs-kt (1.0.6+) is built with Kotlin 2.4, which the app's Hilt/kapt (Kotlin 2.3.21) cannot read,
+  and 1.0.16+ needs compileSdk 37: upgrade together with the app's Kotlin. One context per process,
+  created on first use off the main thread, freed on `onTrimMemory(BACKGROUND)`. Only ASCII crosses the
+  JNI bridge (JNI's modified UTF-8 moved every offset after an emoji).
+- **Session:** `CheckSession.setInstant` with the desktop's semantics; on in the editor, the floating
+  pill and the keyboard when "Check while typing" is on. Sure fixes only: Android has no card for a
+  possible issue with options yet.
+- **Measured (JVM unit test, native QuickJS, this desktop):** load 30–290 ms (the higher figure includes
+  the test JVM's warm-up), per check mean 31 / p50 24 / p95 92 / max 126 ms over 152 texts, 711-char
+  text 58–60 ms, QuickJS heap 1.45 MB. APK: `libquickjs.so` 0.6–0.9 MB per ABI (one ABI per device from
+  the AAB) + 88 KB asset. Not measured on a phone.
+
 ## Results in one line each
 
 - **Tibetan rules as one JS file: go**, on both platforms, app and keyboard. 380 KB minified (62 KB

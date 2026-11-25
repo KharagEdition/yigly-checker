@@ -95,7 +95,7 @@ fun ReviewTab(
 
         state.isAllGood -> AllDone(controller, onDone)
 
-        state.status == CheckStatus.READY -> IssueList(
+        state.showsIssues -> IssueList(
             state = state,
             controller = controller,
             acceptAllOnly = acceptAllOnly,

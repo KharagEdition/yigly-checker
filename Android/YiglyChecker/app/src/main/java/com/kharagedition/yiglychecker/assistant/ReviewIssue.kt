@@ -7,6 +7,9 @@ import com.kharagedition.yiglychecker.domain.model.IssueType
  *
  * [start] and [end] are character offsets into the text at the moment of the check (end exclusive).
  * They are kept up to date as other fixes are accepted.
+ *
+ * [instant]: found by the grammar rules on this device ([CheckSession.setInstant]), not by the AI
+ * check. Shown until the AI answers; accepting one does not mark the text as checked by the AI.
  */
 data class ReviewIssue(
     val id: Int,
@@ -16,7 +19,8 @@ data class ReviewIssue(
     val original: String,
     val replacement: String,
     val explanation: String,
-    val confidence: Double = 0.0
+    val confidence: Double = 0.0,
+    val instant: Boolean = false
 ) {
     val delta: Int get() = replacement.length - (end - start)
 

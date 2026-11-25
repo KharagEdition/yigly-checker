@@ -1,0 +1,170 @@
+package com.kharagedition.yiglychecker.assistant.rules
+
+import android.content.Context
+import com.dokar.quickjs.QuickJs
+import com.google.gson.Gson
+import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckResponse
+import com.kharagedition.yiglychecker.data.remote.dto.QuickCheckAnswer
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+
+/**
+ * A check that runs on this device and answers at once: no account, no network, no words from the
+ * plan. [CheckSession][com.kharagedition.yiglychecker.assistant.CheckSession] shows its fixes until
+ * the AI check answers. Null = nothing to say (not Tibetan, or the engine is unavailable).
+ */
+fun interface InstantCheck {
+    suspend fun check(text: String): GrammarCheckResponse?
+}
+
+/**
+ * The Tibetan grammar rules, run on the device: the same TypeScript the extension, web app and
+ * desktop app run (shared/basic-check/quick.ts, which reads the backend's Tibetan engine), bundled
+ * into one JS file by tools/rules-bundle and run here in QuickJS. Nothing is ported to Kotlin, so a
+ * rule fixed in the backend is fixed here on the next bundle build.
+ *
+ * Only the Tibetan runs of a text are read (the shared script splitter); English and other scripts
+ * get nothing here. The text never leaves the device and nothing is stored.
+ *
+ * The QuickJS context is created on first use, off the caller's thread ([dispatcher]), and kept for
+ * the life of the process (the app and the keyboard share it): about 1 MB of JS heap. Calls are
+ * serialised. If QuickJS cannot load (a missing native library), the check gives up quietly after
+ * [MAX_LOAD_FAILURES] tries and the AI check carries on as before.
+ */
+class TibetanRules(
+    private val loadSource: () -> String,
+    private val dispatcher: CoroutineDispatcher = Dispatchers.Default
+) : InstantCheck {
+    private val mutex = Mutex()
+    private var js: QuickJs? = null
+    private var loadFailures = 0
+
+    /** How long the last load took (reading the bundle and running it), in ms; -1 before the first load. */
+    @Volatile
+    var loadMillis: Long = -1L
+        private set
+
+    override suspend fun check(text: String): GrammarCheckResponse? {
+        val answer = quickCheck(text) ?: return null
+        // Only the sure fixes: the app has no card for an unsure place with options yet (possibleIssues
+        // from the server are not shown either).
+        return GrammarCheckResponse(original = text, language = "bo", corrections = answer.corrections)
+    }
+
+    /**
+     * The bundle's whole answer (sure fixes and unsure places), or null for text with no Tibetan,
+     * text over [MAX_CHARS], or when the engine failed.
+     */
+    suspend fun quickCheck(text: String): QuickCheckAnswer? {
+        if (text.isBlank() || text.length > MAX_CHARS || !hasTibetan(text)) return null
+        val json = call("tibetanQuickCheck", text) ?: return null
+        val answer = runCatching { gson.fromJson(json, QuickCheckAnswer::class.java) }.getOrNull() ?: return null
+        return answer.takeIf { it.original == text }
+    }
+
+    /** The bundle's script split of [text] as JSON (the shared/rule-fixtures/script-split.json contract). */
+    suspend fun split(text: String): String? = call("split", text)
+
+    /** QuickJS's own count of the memory it holds, in bytes; null before the first load. */
+    suspend fun heapBytes(): Long? = withContext(dispatcher) { mutex.withLock { js?.memoryUsage?.memoryUsedSize } }
+
+    /** Frees the QuickJS context (for example when the system is low on memory); the next check loads it again. */
+    suspend fun release() = withContext(dispatcher) { mutex.withLock { closeLocked() } }
+
+    private suspend fun call(function: String, text: String): String? = withContext(dispatcher) {
+        mutex.withLock {
+            val engine = js ?: loadLocked() ?: return@withLock null
+            try {
+                // The text goes in as a string literal, never as code. Both ways only ASCII crosses the
+                // bridge: JNI passes strings as "modified UTF-8", which writes a character outside the
+                // BMP (an emoji) differently from QuickJS's UTF-8 and would move every offset after it.
+                engine.evaluate<String>("$ASCII_JSON(YiglyRules.$function(${asciiLiteral(text)}))")
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                // A broken context is dropped; the next call starts a fresh one.
+                closeLocked()
+                null
+            }
+        }
+    }
+
+    private suspend fun loadLocked(): QuickJs? {
+        if (loadFailures >= MAX_LOAD_FAILURES) return null
+        val started = System.nanoTime()
+        var engine: QuickJs? = null
+        return try {
+            engine = QuickJs.create(dispatcher)
+            engine.evaluate<Any?>(loadSource(), BUNDLE_NAME)
+            loadMillis = (System.nanoTime() - started) / 1_000_000
+            js = engine
+            engine
+        } catch (e: CancellationException) {
+            runCatching { engine?.close() }
+            throw e
+        } catch (e: Throwable) {
+            // Includes UnsatisfiedLinkError: no QuickJS for this device's ABI.
+            runCatching { engine?.close() }
+            loadFailures++
+            null
+        }
+    }
+
+    private fun closeLocked() {
+        runCatching { js?.close() }
+        js = null
+    }
+
+    companion object {
+        /** The bundle in the APK's assets (shared/rules-bundle/, added as an assets folder). */
+        const val BUNDLE_NAME = "yigly-rules.min.js"
+
+        /** Longest text read: the same limit as the extension's basic check (shared/basic-check/basic.ts). */
+        const val MAX_CHARS = 5000
+
+        const val MAX_LOAD_FAILURES = 3
+
+        private val gson = Gson()
+
+        /** JS: a JSON text with every non-ASCII UTF-16 unit written as a backslash-u escape (still the same JSON). */
+        private const val ASCII_JSON =
+            "(function(s){return s.replace(/[\\u007f-\\uffff]/g,function(c){return '\\\\u'+('000'+c.charCodeAt(0).toString(16)).slice(-4)})})"
+
+        /** [text] as a JS string literal of ASCII only: every UTF-16 unit outside printable ASCII is a backslash-u escape. */
+        internal fun asciiLiteral(text: String): String {
+            val out = StringBuilder(text.length + 16).append('"')
+            for (c in text) {
+                when {
+                    c == '"' || c == '\\' -> out.append('\\').append(c)
+                    c.code in 0x20..0x7e -> out.append(c)
+                    else -> out.append("\\u").append(Integer.toHexString(c.code).padStart(4, '0'))
+                }
+            }
+            return out.append('"').toString()
+        }
+
+        @Volatile
+        private var shared: TibetanRules? = null
+
+        /** The one instance of this process: the app's screens, the floating pill and the keyboard share it. */
+        fun shared(context: Context): TibetanRules {
+            shared?.let { return it }
+            val app = context.applicationContext
+            return synchronized(this) {
+                shared ?: TibetanRules({ app.assets.open(BUNDLE_NAME).bufferedReader().use { it.readText() } }).also { shared = it }
+            }
+        }
+
+        /** Frees the shared context if there is one (system low on memory). */
+        suspend fun releaseShared() {
+            shared?.release()
+        }
+
+        /** Any letter of the Tibetan block (U+0F00–0FFF): otherwise there is nothing for the rules to read. */
+        fun hasTibetan(text: String): Boolean = text.any { it in 'ༀ'..'࿿' }
+    }
+}

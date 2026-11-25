@@ -32,6 +32,7 @@ retrofit = "3.0.0"
 firebaseAuthKtx = "24.0.1"
 firebaseAuthCommon = "9.8.0"
 amplitude = "1.37.1"
+quickjsKt = "1.0.5"
 
 [libraries]
 accompanist-permissions = { module = "com.google.accompanist:accompanist-permissions", version.ref = "accompanistPermissions" }
@@ -46,6 +47,7 @@ androidx-navigation-compose = { module = "androidx.navigation:navigation-compose
 coil-compose = { module = "io.coil-kt:coil-compose", version.ref = "coilCompose" }
 converter-gson = { module = "com.squareup.retrofit2:converter-gson", version.ref = "converterGson" }
 firebase-analytics = { module = "com.google.firebase:firebase-analytics" }
+quickjs-kt = { module = "io.github.dokar3:quickjs-kt", version.ref = "quickjsKt" }
 amplitude-analytics = { module = "com.amplitude:analytics-android", version.ref = "amplitude" }
 firebase-crashlytics = { module = "com.google.firebase:firebase-crashlytics" }
 firebase-auth-ktx = { module = "com.google.firebase:firebase-auth-ktx" }

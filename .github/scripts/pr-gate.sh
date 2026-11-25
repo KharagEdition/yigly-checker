@@ -56,11 +56,12 @@ cmd_areas() {
   while IFS= read -r f; do
     case "$f" in
       # The extension bundles the Tibetan engine from these backend files (Extension/src/bg/tibetan-engine.js),
-      # so a change to them is tested and built in both areas.
-      backend/src/utils/tibetan/*|backend/src/utils/grammar-diff.ts|backend/src/utils/language.detector.ts) backend=true; extension=true ;;
+      # and Android runs it from shared/rules-bundle (built by tools/rules-bundle), so a change to them is
+      # tested and built in all three areas.
+      backend/src/utils/tibetan/*|backend/src/utils/grammar-diff.ts|backend/src/utils/language.detector.ts) backend=true; extension=true; android=true ;;
       backend/*) backend=true ;;
       Web/landing/*|netlify.toml) web=true ;;
-      Android/*) android=true ;;
+      Android/*|tools/rules-bundle/*) android=true ;;
       iOS/*) ios=true ;;
       Desktop/*) desktop=true ;;
       Extension/*) extension=true ;;
@@ -237,6 +238,7 @@ cmd_local() {
     cmd_audit Web/landing "$base"
   fi
   if [ "$AREA_android" = true ]; then
+    run_step "android: Tibetan rules bundle matches the TypeScript" bash -c "cd tools/rules-bundle && npm ci --silent --no-audit --no-fund && node build.mjs --check"
     run_step "android: unit tests + debug build" bash -c "cd Android/YiglyChecker && ./gradlew --no-daemon -q :app:testDebugUnitTest :app:assembleDebug"
   fi
   if [ "$AREA_ios" = true ]; then

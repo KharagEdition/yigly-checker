@@ -79,10 +79,12 @@ git add -A && git commit -qm "tibetan engine change"
 out=$(gate_areas "$WORK/engine")
 result "a Tibetan engine change marks the backend area" "backend=true" "$out"
 result "a Tibetan engine change marks the extension area (it ships there too)" "extension=true" "$out"
+result "a Tibetan engine change marks the Android area (its rules bundle)" "android=true" "$out"
 echo 'export const m = 1;' > backend/src/modules/m.ts
 git add -A && git commit -qm "other backend change"
 out=$(cd "$WORK/engine" && GITHUB_ACTIONS=false GITHUB_OUTPUT= bash "$GATE" areas HEAD~1 HEAD 2>&1)
 result "another backend change does not mark the extension area" "extension=false" "$out"
+result "another backend change does not mark the Android area" "android=false" "$out"
 
 new_repo "$WORK/fixtures"
 mkdir -p shared/review-fixtures && echo '[]' > shared/review-fixtures/offsets.json

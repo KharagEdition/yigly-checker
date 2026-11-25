@@ -21,6 +21,7 @@ import com.kharagedition.yiglychecker.assistant.AssistantTab
 import com.kharagedition.yiglychecker.assistant.CheckSession
 import com.kharagedition.yiglychecker.assistant.RewriteMode
 import com.kharagedition.yiglychecker.assistant.TextEdit
+import com.kharagedition.yiglychecker.assistant.rules.TibetanRules
 import com.kharagedition.yiglychecker.data.analytics.Analytics
 import com.kharagedition.yiglychecker.data.local.AppPreferences
 import com.kharagedition.yiglychecker.data.local.OverlayPreferences
@@ -64,7 +65,8 @@ class KeyboardAssistant(
             onExtrasUsedUp = { refusal -> appPrefs.cachedQuota?.let { appPrefs.cachedQuota = it.withExtrasUsedUp(refusal) } }
         ) { appPrefs.cachedQuota }
 
-    val session = CheckSession(repository, scope, events = Analytics)
+    /** The Tibetan grammar rules run on this device too (no network): their fixes show while the AI check runs. */
+    val session = CheckSession(repository, scope, events = Analytics, instant = TibetanRules.shared(context))
 
     /** The plan, read fresh each time the panel opens (KBD-8, as iOS). */
     private val quotaRefresh = QuotaRefresh(
@@ -124,6 +126,8 @@ class KeyboardAssistant(
         if (!(BuildConfig.DEBUG && overlayPrefs.useDemoBackend)) quotaRefresh.refresh()
         val current = currentSource()
         source = current
+        // Only with the user's "Check while typing" on, as in the app; the AI check still runs only from this panel.
+        session.instantRules = overlayPrefs.read().checkWhileTyping
         session.setText(current?.text ?: "")
         controller.onSheetOpened(AssistantTab.REVIEW)
     }
