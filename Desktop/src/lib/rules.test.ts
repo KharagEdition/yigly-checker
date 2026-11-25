@@ -71,6 +71,21 @@ describe("when the desktop rules run", () => {
     expect(send).toHaveBeenCalledWith("Some text here.", answer("Some text here."));
   });
 
+  it("a view broadcast while the answer is being handed over does not check the text again", async () => {
+    const check = vi.fn(async (t: string) => answer(t));
+    let r: ReturnType<typeof createRulesRunner>;
+    // The core broadcasts a new view (with the fixes) before the send call returns.
+    const send = vi.fn(async () => {
+      r.onView(view("She go to school."));
+      return true;
+    });
+    r = createRulesRunner({ check, send });
+    r.onView(view("She go to school."));
+    await vi.advanceTimersByTimeAsync(RULES_PAUSE_MS * 3);
+    expect(check).toHaveBeenCalledTimes(1);
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+
   it("stays quiet when the rules fail (Harper could not load)", async () => {
     const send = vi.fn();
     const r = createRulesRunner({ check: async () => Promise.reject(new Error("wasm")), send });

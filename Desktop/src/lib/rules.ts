@@ -26,7 +26,10 @@ export function createRulesRunner(deps: RulesDeps) {
   let timer: ReturnType<typeof setTimeout> | null = null;
   let done = "";
   let pending = "";
+  /** The text being checked or handed over now: views broadcast meanwhile do not start it again. */
+  let running = "";
   const run = async (text: string) => {
+    running = text;
     try {
       const answer = await deps.check(text);
       // Only an answer that was handed over counts: if the text changed or auto-check went off
@@ -36,6 +39,8 @@ export function createRulesRunner(deps: RulesDeps) {
       done = text;
     } catch {
       // Harper could not load: the AI check still works. Try again on the next change.
+    } finally {
+      if (running === text) running = "";
     }
   };
   return {
@@ -51,7 +56,7 @@ export function createRulesRunner(deps: RulesDeps) {
         pending = wanted ? text : "";
         return;
       }
-      if (text === pending && timer) return;
+      if ((text === pending && timer) || text === running) return;
       pending = text;
       if (timer) clearTimeout(timer);
       timer = setTimeout(() => {
