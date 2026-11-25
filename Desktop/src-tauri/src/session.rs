@@ -1,6 +1,6 @@
 //! The text being checked and the fixes found for it. Port of Android `CheckSession.kt`, with the
-//! same rules (except the wait: 3 s here, so a desktop typist mid-sentence is not interrupted):
-//! check 3 s after typing stops, skip text that did not change, ignore an answer for
+//! same rules (except the wait: 5 s here, so a desktop typist mid-sentence is not interrupted; the
+//! instant rules show fixes meanwhile): check 5 s after typing stops, skip text that did not change, ignore an answer for
 //! text the user has typed over since, keep dismissed fixes away, Undo / Redo of Yigly's changes.
 //!
 //! Writing into the field is the caller's job: `accept`, `accept_all`, `undo` and `redo` return the
@@ -20,7 +20,9 @@ use crate::issue::{replace_range, utf16, IssueType, ReviewIssue, WordChange};
 use crate::offsets;
 use crate::text_access::same_text;
 
-pub const DEBOUNCE: Duration = Duration::from_millis(3_000);
+/// 5 s: the instant rules (the hidden rules window) cover the wait, so the AI check runs less often
+/// while someone is still writing (plan step 7).
+pub const DEBOUNCE: Duration = Duration::from_millis(5_000);
 /// How long a check waits before its one retry after a server or network hiccup.
 pub const RETRY_AFTER: Duration = Duration::from_millis(1_500);
 pub const MIN_CHARS: usize = 6;
@@ -254,6 +256,7 @@ pub(crate) fn to_issues(r: &CheckResponse) -> Vec<ReviewIssue> {
             explanation: c.explanation.clone(),
             confidence: c.confidence,
             options: None,
+            basic: false,
         });
     // Possible issues (Tibetan rules that are unsure): each option passes the same safety checks
     // as a fix; one with no safe option left is shown as advice only.
@@ -277,6 +280,7 @@ pub(crate) fn to_issues(r: &CheckResponse) -> Vec<ReviewIssue> {
             explanation: p.explanation.clone(),
             confidence: 0.5,
             options: Some(options),
+            basic: false,
         }
     });
     fixes.chain(possible).enumerate().map(|(n, i)| ReviewIssue { id: n as u32, ..i }).collect()
@@ -393,6 +397,39 @@ impl Session {
                 }
             };
             self.schedule_auto(&mut inner, text);
+        }
+        self.publish();
+        true
+    }
+
+    /// The instant check (grammar rules on this device: Harper for English, the Tibetan rules for
+    /// Tibetan; Desktop/src/windows/Rules.tsx) answered for `text`. Its fixes are shown until the AI
+    /// check answers: only while the field still holds exactly this text and the AI has not checked
+    /// it. Earlier instant fixes are replaced; AI fixes kept from an earlier check (words the user did
+    /// not touch) stay, and an instant fix that overlaps one is dropped. Same safety filters and
+    /// anchoring as an AI answer. False when it was not applied.
+    pub fn set_instant(&self, text: &str, response: &CheckResponse) -> bool {
+        {
+            let mut inner = self.inner.lock().unwrap();
+            if inner.state.text != text || inner.state.checked_text.as_deref() == Some(text) {
+                return false;
+            }
+            let kept: Vec<ReviewIssue> = inner.state.issues.iter().filter(|i| !i.basic).cloned().collect();
+            let mut next_id = kept.iter().map(|i| i.id + 1).max().unwrap_or(0);
+            let fresh = ReviewIssue::anchor(offsets::remap(to_issues(response), text, &response.original), text);
+            let mut issues = kept.clone();
+            for f in fresh {
+                if inner.dismissed.contains(&key(&f)) || kept.iter().any(|k| f.start < k.end && k.start < f.end) {
+                    continue;
+                }
+                issues.push(ReviewIssue { id: next_id, basic: true, ..f });
+                next_id += 1;
+            }
+            issues.sort_by_key(|i| i.start);
+            if issues == inner.state.issues {
+                return true;
+            }
+            inner.state.issues = issues;
         }
         self.publish();
         true
@@ -612,15 +649,22 @@ impl Session {
                 })
                 .collect();
             remember(&mut inner, &s.text);
+            // An instant (rules) fix: the AI has still not read this text, so it is not marked
+            // checked, and the auto-check runs on the new text as it would after typing.
+            let basic = issue.basic;
             inner.state = SessionState {
                 text: new_text.clone(),
                 issues: remaining,
-                checked_text: Some(new_text.clone()),
+                checked_text: if basic { s.checked_text.clone() } else { Some(new_text.clone()) },
                 undo_text: Some(s.text.clone()),
                 redo_text: None,
-                status: CheckStatus::Ready,
+                status: if basic { s.status } else { CheckStatus::Ready },
                 ..s.clone()
             };
+            if basic {
+                Self::cancel(&mut inner);
+                self.schedule_auto(&mut inner, &new_text);
+            }
             Applied {
                 before: s.text.clone(),
                 after: new_text,
@@ -708,6 +752,7 @@ impl Session {
             let mut text = s.text.clone();
             let mut edits = Vec::new();
             let mut unapplied = Vec::new();
+            let mut only_basic = true;
             for issue in ordered {
                 if issue.options.is_some() {
                     unapplied.push(issue);
@@ -718,6 +763,7 @@ impl Session {
                         text = replace_range(&text, start, end, &issue.replacement);
                         edits.push(Edit { start, end, original: issue.original.clone(), replacement: issue.replacement.clone() });
                         record(&mut inner.outcomes, &issue, "accepted");
+                        only_basic &= issue.basic;
                     }
                     _ => unapplied.push(issue),
                 }
@@ -727,15 +773,20 @@ impl Session {
             }
             unapplied.sort_by_key(|i| i.id);
             remember(&mut inner, &s.text);
+            // Only instant (rules) fixes applied: the AI has still not read the text (see accept).
             inner.state = SessionState {
                 text: text.clone(),
                 issues: unapplied,
-                checked_text: Some(text.clone()),
+                checked_text: if only_basic { s.checked_text.clone() } else { Some(text.clone()) },
                 undo_text: Some(s.text.clone()),
                 redo_text: None,
-                status: CheckStatus::Ready,
+                status: if only_basic { s.status } else { CheckStatus::Ready },
                 ..s.clone()
             };
+            if only_basic {
+                Self::cancel(&mut inner);
+                self.schedule_auto(&mut inner, &text);
+            }
             Applied { before: s.text, after: text, edits }
         };
         self.publish();
@@ -1076,7 +1127,7 @@ mod tests {
         tokio::time::sleep(Duration::from_millis(500)).await;
         s.set_text("I has a apple");
         tokio::time::sleep(Duration::from_millis(2_900)).await;
-        assert_eq!(api.calls.load(Ordering::SeqCst), 0, "still within the 3 s debounce");
+        assert_eq!(api.calls.load(Ordering::SeqCst), 0, "still within the debounce");
         settle().await;
         assert_eq!(api.calls.load(Ordering::SeqCst), 1);
         let st = s.state();
@@ -1707,7 +1758,7 @@ mod tests {
     async fn the_card_keeps_saying_checking_while_the_retry_waits() {
         let s = session(failing_first(1));
         s.set_text("I has a apple");
-        // 3 s debounce + the failed call (0.1 s) + half the wait before the retry.
+        // The debounce + the failed call (0.1 s) + half the wait before the retry.
         tokio::time::sleep(DEBOUNCE + Duration::from_millis(100) + RETRY_AFTER / 2).await;
         assert_eq!(s.state().status, CheckStatus::Checking);
     }
@@ -1789,5 +1840,116 @@ I has a apple", "fine text. ".repeat(100)); // 1 100 chars, two paragraphs
         assert_eq!(replace_range(&a.before, e.start, e.end, &e.replacement), a.after);
         assert!(e.end - e.start < 10);
         assert!(Applied::diff("same", "same").edits.is_empty());
+    }
+    // ── The instant check (rules on this device) ────────────────────────────
+
+    fn rules_answer(t: &str, pairs: &[(&str, &str)]) -> CheckResponse {
+        let corrections = pairs.iter().map(|(o, r)| correction(t, o, r)).collect();
+        CheckResponse { original: t.into(), corrections, possible_issues: vec![], honorific_register: None, meta: None, selection: None }
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn instant_fixes_show_before_the_ai_check_and_the_ai_replaces_them() {
+        let api = fake();
+        let s = session(api.clone());
+        s.set_text("I has a apple");
+        assert!(s.set_instant("I has a apple", &rules_answer("I has a apple", &[("a apple", "an apple")])));
+        let st = s.state();
+        assert_eq!(st.issues.len(), 1);
+        assert!(st.issues[0].basic);
+        assert_eq!(st.status, CheckStatus::Idle, "the AI has not answered yet");
+        assert_eq!(api.calls.load(Ordering::SeqCst), 0);
+        settle().await;
+        let st = s.state();
+        assert_eq!(st.status, CheckStatus::Ready);
+        assert_eq!(st.issues.len(), 2, "the AI answer replaced the instant one");
+        assert!(st.issues.iter().all(|i| !i.basic));
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn an_instant_answer_for_old_or_ai_checked_text_is_ignored() {
+        let s = session(fake());
+        s.set_text("I has a apple");
+        assert!(!s.set_instant("I has a apple too", &rules_answer("I has a apple too", &[("a apple", "an apple")])));
+        settle().await;
+        assert!(!s.set_instant("I has a apple", &rules_answer("I has a apple", &[("a apple", "an apple")])), "the AI already checked it");
+        assert!(s.state().issues.iter().all(|i| !i.basic));
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn instant_fixes_are_filtered_like_ai_fixes() {
+        let s = session(answering(|_| vec![]));
+        s.set_text("I has a apple");
+        // Offsets that do not fit the text, and a change that does nothing: dropped.
+        let mut bad = rules_answer("I has a apple", &[("has", "have")]);
+        bad.corrections[0].start_index = 50;
+        bad.corrections[0].end_index = 60;
+        bad.corrections.push(correction("I has a apple", "apple", "apple"));
+        s.set_instant("I has a apple", &bad);
+        assert!(s.state().issues.is_empty());
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_kept_ai_fix_wins_over_an_overlapping_instant_one() {
+        let s = session(fake());
+        s.set_text("I has a apple");
+        settle().await;
+        // The user types more; the AI fixes for untouched words stay.
+        s.set_text("I has a apple and more");
+        let before: Vec<_> = s.state().issues.iter().map(|i| i.id).collect();
+        assert!(!before.is_empty());
+        s.set_instant("I has a apple and more", &rules_answer("I has a apple and more", &[("has", "had"), ("more", "most")]));
+        let st = s.state();
+        assert!(!st.issues.iter().any(|i| i.basic && i.original == "has"), "overlaps the AI's fix of \"has\"");
+        assert!(st.issues.iter().any(|i| i.basic && i.original == "more"));
+        let ids: HashSet<u32> = st.issues.iter().map(|i| i.id).collect();
+        assert_eq!(ids.len(), st.issues.len(), "ids stay unique");
+        for id in before {
+            assert!(ids.contains(&id), "kept AI fixes keep their ids");
+        }
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn accepting_an_instant_fix_still_leaves_the_text_for_the_ai() {
+        let api = answering(|_| vec![]);
+        let s = session(api.clone());
+        s.set_auto_check(false);
+        s.set_text("I has a apple");
+        s.set_auto_check(true);
+        s.set_instant("I has a apple", &rules_answer("I has a apple", &[("a apple", "an apple")]));
+        let id = s.state().issues[0].id;
+        let applied = s.accept(id, None).expect("applied");
+        assert_eq!(applied.after, "I has an apple");
+        let st = s.state();
+        assert_ne!(st.checked_text.as_deref(), Some("I has an apple"), "not marked as checked by the AI");
+        settle().await;
+        assert_eq!(api.calls.load(Ordering::SeqCst), 1, "the auto-check ran on the new text");
+        assert_eq!(s.state().checked_text.as_deref(), Some("I has an apple"));
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn accept_all_with_only_instant_fixes_still_leaves_the_text_for_the_ai() {
+        let api = answering(|_| vec![]);
+        let s = session(api.clone());
+        s.set_auto_check(false);
+        s.set_text("I has a apple");
+        s.set_auto_check(true);
+        s.set_instant("I has a apple", &rules_answer("I has a apple", &[("has", "have"), ("a apple", "an apple")]));
+        let applied = s.accept_all().expect("applied");
+        assert_eq!(applied.after, "I have an apple");
+        settle().await;
+        assert_eq!(api.calls.load(Ordering::SeqCst), 1);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_dismissed_instant_fix_does_not_come_back() {
+        let s = session(answering(|_| vec![]));
+        s.set_auto_check(false);
+        s.set_text("I has a apple");
+        let answer = rules_answer("I has a apple", &[("a apple", "an apple")]);
+        s.set_instant("I has a apple", &answer);
+        s.dismiss(s.state().issues[0].id);
+        s.set_instant("I has a apple", &answer);
+        assert!(s.state().issues.is_empty());
     }
 }

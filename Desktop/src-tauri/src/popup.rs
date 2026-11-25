@@ -1085,6 +1085,7 @@ fn place_fixes(req: &FixRequest, r: &CheckResult) -> (Vec<ReviewIssue>, Option<(
             explanation: String::new(),
             confidence: 0.0,
             options: None,
+            basic: false,
         };
         let back = offsets::remap(vec![probe], &req.part, server).pop()?;
         let part = utf16(&req.part);

@@ -89,6 +89,8 @@ struct SelWatch {
     quiet_until: Option<Instant>,
 }
 pub const SETTINGS: &str = "settings";
+/// A hidden window that runs the instant grammar rules (Harper, the Tibetan rules) on this device.
+pub const RULES: &str = "rules";
 
 pub const CARD_WIDTH: f64 = 380.0;
 pub const CARD_MIN_HEIGHT: f64 = 120.0;
@@ -182,6 +184,8 @@ fn pill_kind(s: &SessionState, signed_in: bool) -> PillKind {
         CheckStatus::Ready if !s.issues.is_empty() => PillKind::Found,
         CheckStatus::Ready => PillKind::AllGood,
         CheckStatus::Error => PillKind::Error,
+        // Instant (rules) fixes, before the AI check has run.
+        CheckStatus::Idle if !s.issues.is_empty() => PillKind::Found,
         CheckStatus::Idle => PillKind::Idle,
     }
 }
