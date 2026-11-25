@@ -1,15 +1,16 @@
-// The romanized Tibetan, Himalayan and Nepali words that English text contains (names, places, foods,
-// terms), for Harper's dictionary. Data: himalayan-words.json. Pure logic, no other imports.
 import list from "./himalayan-words.json";
+import open from "./himalayan-words-open.json";
 
 /**
- * Every listed word, plus its possessive for capitalised words (Nima's, Lhasa's): Harper does not
- * treat "Nima's" as known when only "Nima" is. Both the straight and the curly apostrophe. No
- * duplicates, in list order.
+ * Words Harper should treat as real: Tibetan, Himalayan and Nepali names, places, foods and terms.
+ * Two files: the list we wrote and checked by hand, and a larger one gathered from open data
+ * (Wikidata, GeoNames; see README). Capitalised words also get their possessive, because Harper does
+ * not accept "Nima's" just because "Nima" is known.
  */
 export function himalayanWords(): string[] {
   const out = new Set<string>();
-  for (const w of [...list.given_names, ...list.places, ...list.terms, ...list.foods]) {
+  const all = [...list.given_names, ...list.places, ...list.terms, ...list.foods, ...open.names_open, ...open.places_open];
+  for (const w of all) {
     out.add(w);
     if (/^[A-Z]/.test(w)) {
       out.add(`${w}'s`);

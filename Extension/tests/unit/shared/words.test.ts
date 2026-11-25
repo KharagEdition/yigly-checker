@@ -6,7 +6,11 @@ import { describe, expect, it } from "vitest";
 import { himalayanWords } from "../../../../shared/basic-check/words";
 
 const raw = JSON.parse(readFileSync(resolve(process.cwd(), "../shared/basic-check/himalayan-words.json"), "utf8")) as Record<string, string[] | string>;
-const lists = ["given_names", "places", "terms", "foods"].map((k) => [k, raw[k] as string[]] as const);
+const openRaw = JSON.parse(readFileSync(resolve(process.cwd(), "../shared/basic-check/himalayan-words-open.json"), "utf8")) as Record<string, string[] | string>;
+const lists = [
+  ...["given_names", "places", "terms", "foods"].map((k) => [k, raw[k] as string[]] as const),
+  ...["names_open", "places_open"].map((k) => [k, openRaw[k] as string[]] as const),
+];
 
 describe("the word list", () => {
   it("has clean entries: one word of letters, no spaces, no duplicates inside a list", () => {
@@ -31,24 +35,34 @@ describe("the word list", () => {
 });
 
 describe("with the list, Harper's spell checker leaves these words alone (and without it, it does not)", () => {
-  const sentences = (w: string) => [`I met ${w} yesterday.`, `${w} is here.`];
   const spelling = async (l: LocalLinter, text: string) => (await l.lint(text, { language: "plaintext" })).filter((x) => x.lint_kind() === "Spelling").length;
+  // Words Harper flags, linted 12 at a time (each word starts a sentence, so a capital is no help),
+  // then again in the middle of a sentence.
+  const flaggedWords = async (l: LocalLinter, words: string[]): Promise<string[]> => {
+    const out = new Set<string>();
+    for (let i = 0; i < words.length; i += 12) {
+      const chunk = words.slice(i, i + 12);
+      for (const text of [chunk.join(". "), `I met ${chunk.join(", then ")}.`]) {
+        for (const x of await l.lint(text, { language: "plaintext" })) {
+          if (x.lint_kind() !== "Spelling") continue;
+          const sp = x.span();
+          out.add(text.slice(sp.start, sp.end));
+        }
+      }
+    }
+    return [...out];
+  };
 
   for (const dialect of [Dialect.British, Dialect.American]) {
-    it(`dialect ${dialect}: every listed word, mid-sentence and at the start, and its possessive`, { timeout: 120_000 }, async () => {
+    it(`dialect ${dialect}: every listed word and its possessive, at the start and in the middle of a sentence`, { timeout: 300_000 }, async () => {
       const plain = new LocalLinter({ binary: binaryInlined, dialect });
       const known = new LocalLinter({ binary: binaryInlined, dialect });
       await known.importWords(himalayanWords());
-      let flaggedBefore = 0;
-      const stillFlagged: string[] = [];
-      for (const w of himalayanWords()) {
-        for (const text of sentences(w)) {
-          if (await spelling(plain, text)) flaggedBefore++;
-          if (await spelling(known, text)) stillFlagged.push(text);
-        }
-      }
-      expect(stillFlagged).toEqual([]);
-      expect(flaggedBefore).toBeGreaterThan(300); // the list really does something
+      const all = himalayanWords();
+      // The list really does something: without it, Harper flags most of the hand-written words.
+      const handWritten = lists.slice(0, 4).flatMap(([, ws]) => ws);
+      expect((await flaggedWords(plain, handWritten)).length).toBeGreaterThan(300);
+      expect(await flaggedWords(known, all)).toEqual([]);
     });
   }
 
