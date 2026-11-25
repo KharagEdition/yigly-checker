@@ -1,0 +1,20 @@
+[package]
+name = "harper-probe"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "UNLICENSED"
+
+# Spike only (docs/ai-models/MOBILE-RULES-SPIKE.md): how big and how fast harper-core is natively.
+[dependencies]
+harper-core = { version = "=3.2.0", default-features = false }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = ["Win32_System_ProcessStatus", "Win32_System_Threading", "Win32_Foundation"] }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

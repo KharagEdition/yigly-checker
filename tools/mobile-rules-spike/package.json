@@ -1,0 +1,19 @@
+{
+  "name": "mobile-rules-spike",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Spike: the Tibetan rules as one JS bundle in an embedded engine, and Harper's footprint (docs/ai-models/MOBILE-RULES-SPIKE.md)",
+  "license": "UNLICENSED",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "measure": "node build.mjs && node measure.mjs",
+    "measure:jitless": "node build.mjs && node --jitless measure.mjs",
+    "measure:harper-wasm": "node measure-harper-wasm.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "harper.js": "3.2.0",
+    "quickjs-emscripten": "0.32.0"
+  }
+}
