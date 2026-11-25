@@ -47,4 +47,16 @@ router.post(
   grammarV2Controller.analyze,
 );
 
+// Quick check: grammar rules only (Harper for English, the Tibetan rules for Tibetan), no model and no
+// words charged, for clients that cannot run the rules on the device and for the instant layer.
+// Signed in and rate-limited like every check; the text is checked in memory and never stored or logged.
+router.post(
+  '/quick',
+  authMiddleware,
+  blocklistMiddleware,
+  userRateLimiter,
+  validate(grammarCheckSchema),
+  grammarV2Controller.quick,
+);
+
 export default router;
