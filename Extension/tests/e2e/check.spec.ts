@@ -134,7 +134,7 @@ test.describe("textarea", () => {
     await page.locator("#pw").pressSequentially("hunter2 secret words");
     await page.locator("#cc").click();
     await page.locator("#cc").pressSequentially("4111 1111 1111 1111 and more");
-    await page.waitForTimeout(3500);
+    await page.waitForTimeout(5500); // past the 5 s auto-check pause
     await expect(pill(page)).toHaveCount(0);
     expect(await checks()).toHaveLength(0);
   });
@@ -189,7 +189,7 @@ test.describe("auto-check", () => {
     await page.keyboard.type("Hello wrld here.");
     await page.waitForTimeout(1500);
     expect(await checks()).toHaveLength(0);
-    await expect.poll(async () => (await checks()).length, { timeout: 5000 }).toBe(1);
+    await expect.poll(async () => (await checks()).length, { timeout: 8000 }).toBe(1);
   });
 
   test("a page script changing the field does not start an auto-check", async ({ context, worker }) => {
@@ -204,7 +204,7 @@ test.describe("auto-check", () => {
       t.value = "Text a page script wrote, with wrld.";
       t.dispatchEvent(new Event("input", { bubbles: true }));
     });
-    await page.waitForTimeout(4000);
+    await page.waitForTimeout(6000); // past the 5 s auto-check pause
     expect(await checks()).toHaveLength(0);
   });
 });

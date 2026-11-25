@@ -6,7 +6,7 @@
 //
 // Deviation from Desktop: Desktop runs the check on a tokio task. Here there are no timers and no
 // network: the session hands out tickets and requests, and the caller (content script) runs the
-// 3 s timer and the request, then hands the answer back. A ticket or request that was cancelled
+// 5 s timer and the request, then hands the answer back. A ticket or request that was cancelled
 // (the Rust `job.abort()`) is recognised by its job number and ignored.
 
 import type { Correction, PossibleIssue } from "./api-types";
@@ -26,8 +26,11 @@ import { toFieldOffsets } from "./offsets";
 import type { Card, CheckStatus, SessionState as ViewSessionState, SuggestionReport } from "./types";
 import { checkWindow, WINDOW_CHARS } from "./window";
 
-/** Auto-check wait after typing stops (the caller's timer). */
-export const DEBOUNCE_MS = 3_000;
+/**
+ * Auto-check wait after typing stops (the caller's timer). 5 s: the instant rules (basic check, about
+ * 0.5 s) cover the wait, so the AI check runs less often while someone is still writing (plan step 7).
+ */
+export const DEBOUNCE_MS = 5_000;
 /** Minimum text: this many characters after trimming (Rust `trim().chars().count()`). */
 export const MIN_CHARS = 6;
 /** How many changes Undo can step back through. */
