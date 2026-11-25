@@ -1,0 +1,218 @@
+[
+ {
+  "engine": "harper",
+  "F05": 70.2,
+  "P": 85.1,
+  "R": 41.3,
+  "false_alarm": "0/32",
+  "ai_calls_on_error_texts_pct": 40,
+  "ai_calls_on_clean_texts_pct": 3
+ },
+ {
+  "engine": "languagetool",
+  "F05": 77.2,
+  "P": 86.3,
+  "R": 54.4,
+  "false_alarm": "0/32",
+  "ai_calls_on_error_texts_pct": 57,
+  "ai_calls_on_clean_texts_pct": 0
+ },
+ {
+  "engine": "LT + Harper (safe rules)",
+  "F05": 79.4,
+  "P": 85.8,
+  "R": 61.0,
+  "false_alarm": "0/32",
+  "ai_calls_on_error_texts_pct": 65,
+  "ai_calls_on_clean_texts_pct": 3
+ },
+ {
+  "engine": "LOCAL gemini-nano-prompt-minimal",
+  "F05": 83.5,
+  "P": 83.6,
+  "R": 82.8,
+  "false_alarm": "3/32",
+  "ai_calls_on_error_texts_pct": 99,
+  "ai_calls_on_clean_texts_pct": 28
+ },
+ {
+  "engine": "LOCAL gemini-nano-prompt",
+  "F05": 83.5,
+  "P": 83.7,
+  "R": 82.9,
+  "false_alarm": "3/32",
+  "ai_calls_on_error_texts_pct": 99,
+  "ai_calls_on_clean_texts_pct": 34
+ },
+ {
+  "engine": "LOCAL gemini-nano-proofreader-endfix",
+  "F05": 82.8,
+  "P": 84.3,
+  "R": 77.5,
+  "false_alarm": "0/32",
+  "ai_calls_on_error_texts_pct": 92,
+  "ai_calls_on_clean_texts_pct": 6
+ },
+ {
+  "engine": "LOCAL gemini-nano-proofreader",
+  "F05": 83.0,
+  "P": 83.3,
+  "R": 81.8,
+  "false_alarm": "3/32",
+  "ai_calls_on_error_texts_pct": 98,
+  "ai_calls_on_clean_texts_pct": 66
+ },
+ {
+  "engine": "LOCAL gemma4-e2b-min",
+  "F05": 83.7,
+  "P": 84.1,
+  "R": 82.0,
+  "false_alarm": "2/32",
+  "ai_calls_on_error_texts_pct": 96,
+  "ai_calls_on_clean_texts_pct": 59
+ },
+ {
+  "engine": "LOCAL gemma4-e2b",
+  "F05": 83.4,
+  "P": 83.5,
+  "R": 82.9,
+  "false_alarm": "3/32",
+  "ai_calls_on_error_texts_pct": 100,
+  "ai_calls_on_clean_texts_pct": 47
+ },
+ {
+  "engine": "LOCAL gemma4-e4b-min",
+  "F05": 83.6,
+  "P": 83.9,
+  "R": 82.5,
+  "false_alarm": "0/32",
+  "ai_calls_on_error_texts_pct": 99,
+  "ai_calls_on_clean_texts_pct": 3
+ },
+ {
+  "engine": "LOCAL granite4-h-1b-min",
+  "F05": 82.8,
+  "P": 83.4,
+  "R": 80.8,
+  "false_alarm": "3/32",
+  "ai_calls_on_error_texts_pct": 94,
+  "ai_calls_on_clean_texts_pct": 44
+ },
+ {
+  "engine": "LOCAL granite4-h-350m-min",
+  "F05": 79.7,
+  "P": 83.1,
+  "R": 68.5,
+  "false_alarm": "3/32",
+  "ai_calls_on_error_texts_pct": 75,
+  "ai_calls_on_clean_texts_pct": 44
+ },
+ {
+  "engine": "LOCAL granite4-micro-min",
+  "F05": 82.8,
+  "P": 83.9,
+  "R": 78.6,
+  "false_alarm": "3/32",
+  "ai_calls_on_error_texts_pct": 93,
+  "ai_calls_on_clean_texts_pct": 25
+ },
+ {
+  "engine": "LOCAL phi4-mini-min",
+  "F05": 83.0,
+  "P": 83.6,
+  "R": 80.9,
+  "false_alarm": "3/32",
+  "ai_calls_on_error_texts_pct": 96,
+  "ai_calls_on_clean_texts_pct": 41
+ },
+ {
+  "engine": "LOCAL qwen3-0.6b-min",
+  "F05": 82.1,
+  "P": 83.4,
+  "R": 77.0,
+  "false_alarm": "3/32",
+  "ai_calls_on_error_texts_pct": 89,
+  "ai_calls_on_clean_texts_pct": 44
+ },
+ {
+  "engine": "LOCAL qwen3-1.7b-min",
+  "F05": 80.6,
+  "P": 84.5,
+  "R": 68.0,
+  "false_alarm": "0/32",
+  "ai_calls_on_error_texts_pct": 76,
+  "ai_calls_on_clean_texts_pct": 9
+ },
+ {
+  "engine": "LOCAL qwen3-1.7b",
+  "F05": 73.6,
+  "P": 84.4,
+  "R": 48.6,
+  "false_alarm": "0/32",
+  "ai_calls_on_error_texts_pct": 53,
+  "ai_calls_on_clean_texts_pct": 3
+ },
+ {
+  "engine": "LOCAL qwen3.5-0.8b-min",
+  "F05": 82.3,
+  "P": 84.1,
+  "R": 75.7,
+  "false_alarm": "2/32",
+  "ai_calls_on_error_texts_pct": 88,
+  "ai_calls_on_clean_texts_pct": 28
+ },
+ {
+  "engine": "LOCAL qwen3.5-2b-min",
+  "F05": 82.2,
+  "P": 83.7,
+  "R": 76.6,
+  "false_alarm": "1/32",
+  "ai_calls_on_error_texts_pct": 89,
+  "ai_calls_on_clean_texts_pct": 25
+ },
+ {
+  "engine": "LOCAL qwen3.5-4b-min",
+  "F05": 83.5,
+  "P": 83.7,
+  "R": 82.4,
+  "false_alarm": "2/32",
+  "ai_calls_on_error_texts_pct": 98,
+  "ai_calls_on_clean_texts_pct": 12
+ },
+ {
+  "engine": "LOCAL smollm3-3b-min",
+  "F05": 83.1,
+  "P": 83.5,
+  "R": 81.4,
+  "false_alarm": "3/32",
+  "ai_calls_on_error_texts_pct": 96,
+  "ai_calls_on_clean_texts_pct": 34
+ },
+ {
+  "engine": "LOCAL t5-mini-int8",
+  "F05": 83.3,
+  "P": 83.4,
+  "R": 82.6,
+  "false_alarm": "3/32",
+  "ai_calls_on_error_texts_pct": 99,
+  "ai_calls_on_clean_texts_pct": 75
+ },
+ {
+  "engine": "LOCAL t5-mini",
+  "F05": 83.3,
+  "P": 83.4,
+  "R": 82.6,
+  "false_alarm": "3/32",
+  "ai_calls_on_error_texts_pct": 99,
+  "ai_calls_on_clean_texts_pct": 78
+ },
+ {
+  "engine": "LOCAL t5-tiny",
+  "F05": 83.2,
+  "P": 83.4,
+  "R": 82.3,
+  "false_alarm": "3/32",
+  "ai_calls_on_error_texts_pct": 98,
+  "ai_calls_on_clean_texts_pct": 69
+ }
+]

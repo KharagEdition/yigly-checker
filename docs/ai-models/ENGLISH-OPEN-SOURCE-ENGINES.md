@@ -9,6 +9,10 @@ answers with measurements on our own test cases, not only with what the projects
 
 Scripts, raw outputs and scores: [`benchmark/research/english-oss/`](../../benchmark/research/english-oss/).
 
+**Update 2026-11-25:** [ON-DEVICE-GRAMMAR.md](ON-DEVICE-GRAMMAR.md) tests 12 more small models
+with a strict prompt and proposes one three-layer design for every platform. Gemma 4 E4B, run
+locally, scored 86.1 there, above ling's 83.4.
+
 ## 1. The answer in short
 
 1. **They cannot replace the hosted AI.** On our 354 English cases:
