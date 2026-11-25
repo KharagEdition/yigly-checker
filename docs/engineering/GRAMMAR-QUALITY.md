@@ -54,8 +54,8 @@ shortcut (off by default) is skipped in clarity mode. The cache key holds the mo
   this benchmark, no user text): wordy, tangled, passive, vague, errors, **10 clear texts that must stay as they
   are**, dense facts, casual chat, technical text with code, lists, mixed script. Blind judge per RUBRICS §1b:
   errors fixed, clarity, meaning kept, voice kept (average = quality), plus needless changes and facts changed.
-- **Models:** the English chain's models. **Ling 3.0 Flash** (first in the chain) and **DeepSeek v4 Flash**
-  (second; see §7: it answers production today). Temperature 0.1 as the app.
+- **Models:** the English chain's models: **Ling 3.0 Flash** (first) and **DeepSeek v4 Flash** (second). See §7
+  for what answers production today. Temperature 0.1 as the app.
 - **Judges:** Claude (Sonnet) agents with the rubric, answers under shuffled labels, model and prompt hidden.
   c2 was judged twice on fresh outputs by different judges: 93.9 / 94.8 (DeepSeek), 94.1 / 94.3 (Ling), so
   differences of about 1 point are noise.
@@ -123,7 +123,7 @@ fewest facts changed and the clear texts left alone. c1 is more decisive on Deep
 **Honest limits:**
 - **On Ling, about 1 clarity answer in 10 changes a detail** (6.5-11.3% over two runs): a dropped hedge
   ("should", "maybe", "in certain cases"), a dropped actor ("by the organizers"), once an invented "control
-  group". On DeepSeek it is 0-1.6%. If Ling serves clarity again (§7), consider running clarity on DeepSeek.
+  group". On DeepSeek it is 0-1.6%. Once Ling answers again (§7), consider running clarity on DeepSeek.
 - **Casual chat on Ling** scores lower (about 80): it formalises ("omg… sooo good" → "The concert last night
   was great"). DeepSeek keeps the voice (about 95).
 - **DeepSeek is light-handed** on tangled sentences (clarity 64 vs Ling 88).
@@ -145,12 +145,17 @@ Examples:
 - **Trusting code scores alone.** Today's prompt and g4 tie on F0.5 (96.0); only the blind judge on the
   disagreements showed that today's prompt buys its recall with needless edits.
 
-## 7. Found on the way: Ling's host is gone (production)
+## 7. Found on the way: production English is not on these models right now
 
-On 2026-11-25 OpenRouter no longer lists **Novita** for `inclusionai/ling-3.0-flash` (only `antdigital/fp8` and
-`deepinfra/fp4`). The app pins Ling to Novita (`backend/src/config/models.ts`), so **every English grammar, tone
-and humanize request now fails on Ling and falls back to DeepSeek v4 Flash** (one failed call first). The
-benchmark ran Ling on Ant Digital. Fixing the routing is a separate change (not in this PR, no model switch here).
+- **Ling's host is gone.** On 2026-11-25 OpenRouter no longer lists Novita for `inclusionai/ling-3.0-flash` (only
+  `antdigital/fp8` and `deepinfra/fp4`), and the app pins Novita. Fix: PR #278 (pin Ant Digital fp8).
+- **Every OpenRouter call has failed since 2026-11-05** with "401 not an OpenRouter API key": `@langchain/openai` 0.6
+  ignores the `openAIApiKey` option the provider used. So English (and Tibetan) requests end on **Gemini**, the
+  chain's last resort. Fix: PR #277.
+
+Until both ship, production English answers come from Gemini, which this benchmark did not measure. The
+benchmark calls OpenRouter directly, so its Ling and DeepSeek numbers are what the app gets once #277 and #278
+are deployed.
 
 ## 8. Not measured
 
