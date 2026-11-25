@@ -80,6 +80,21 @@ serves the new scripts.
 - **Build needs the public Firebase/API values.** They are GitHub repository variables
   (`NEXT_PUBLIC_*`), read with `gh variable list` (active `gh` account `uchihatashi`). Without them
   the build stops with "Firebase configuration is missing".
+- **Windows PowerShell 5.1 (the default `powershell.exe`) and `npx`.** `npx` there is npm's
+  `npx.ps1` wrapper, which re-evaluates its arguments in its own scope: `npx ... $script:NetlifyCli`
+  fails with "The variable '$script:NetlifyCli' cannot be retrieved". Call `npx.cmd` for any `npx`
+  line that passes `$script:` variables (`deploy-web.ps1` does). The backend script only passes plain
+  variables, which work.
+- **Never trust a native command's exit code you did not reset.** `$LASTEXITCODE` keeps an old 0 when
+  PowerShell never started the command, so a failed `netlify deploy` printed "OK" against the old
+  site. The deploy step sets `$global:LASTEXITCODE = 1` first, and "OK" only counts after a real run.
+  After any deploy, **check the live site serves the new build** (a changed script, not just HTTP 200).
+- **`2>$null` / `2>&1` on native commands in PowerShell 5.1** can turn stderr into errors or hide the
+  real one. The Netlify site lookup runs through `cmd /c` with file redirects and prints Netlify's own
+  error (for example `JSONHTTPError: Unauthorized` = not signed in) instead of a guess.
+- **"Not signed in" can be wrong or right.** `netlify login` saying "Already logged in" is the user's
+  own terminal; an agent session can get `Unauthorized` for the same account. Ask the user to run the
+  script, never for a token.
 - `gh`, Docker and Node must be installed. Heroku and Netlify CLIs run through `npx`; no install.
 
 ## Changing these scripts
