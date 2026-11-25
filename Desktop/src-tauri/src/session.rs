@@ -426,6 +426,8 @@ impl Session {
                 next_id += 1;
             }
             issues.sort_by_key(|i| i.start);
+            // Counts only: the text itself is never logged.
+            log::debug!("instant fixes={} kept_ai={} chars={}", issues.len() - kept.len(), kept.len(), utf16(text).len());
             if issues == inner.state.issues {
                 return true;
             }
