@@ -3,10 +3,15 @@
 // worker. Only the rule groups that were right 75–100% of the time on the benchmark's 354 English
 // cases are used (docs/ai-models/ENGLISH-OPEN-SOURCE-ENGINES.md §4): spelling is left out because
 // its dictionary flags Tibetan names and British spellings. The full AI check replaces these
-// results when it runs. Mostly-Tibetan text goes to the Tibetan rule engine instead (bg/tibetan.ts).
+// results when it runs.
+//
+// One engine per language, never mixed: the text is split by script (shared/basic-check/split.ts),
+// Tibetan runs go to the Tibetan rule engine (bg/tibetan.ts) and Latin runs to Harper. Each engine
+// reads only its own script; its results are moved back to offsets in the whole text.
 
 import type { Correction, PossibleIssue } from "../core/api-types";
-import { isTibetan, tibetanBasicCheck } from "./tibetan";
+import { dropOverlaps, latinWords, shiftToText, splitByScript } from "../../../shared/basic-check/split";
+import { tibetanBasicCheck } from "./tibetan";
 
 /** Harper lint kinds that are shown. Precision on the benchmark: 85, 93, 97, 75, 100 %. */
 export const BASIC_KINDS: ReadonlySet<string> = new Set(["Grammar", "Miscellaneous", "Redundancy", "Usage", "BoundaryError"]);
@@ -31,7 +36,12 @@ export interface Linter {
   lint(text: string): Promise<LintLike[]>;
 }
 
-const TIBETAN = /[ༀ-࿿]/u;
+/**
+ * In a text that also has Tibetan, an English run shorter than this is not checked: it is usually a
+ * name, a brand or a loan word, and Harper needs a sentence to judge grammar. Text with no Tibetan is
+ * always checked, however short.
+ */
+export const MIN_LATIN_WORDS_IN_MIXED_TEXT = 3;
 
 /** Code-point offset → UTF-16 offset in `text`. */
 export function cpToUtf16(text: string, cp: number): number {
@@ -83,20 +93,31 @@ export function toCorrections(text: string, lints: LintLike[]): Partial<Correcti
 }
 
 /**
- * The basic check of `text`: an answer the session reads like a server's. Mostly-Tibetan text gets
- * the Tibetan rules (sure fixes and possible issues); other text with Tibetan in it is left to the
- * full check (Harper reads English only, and would flag the Tibetan). Harper is not loaded for
- * Tibetan text.
+ * The basic check of `text`: an answer the session reads like a server's. Tibetan runs get the Tibetan
+ * rules (sure fixes and possible issues), English runs get Harper, text in other scripts is left to the
+ * full check. Harper is not loaded when there is no English run to check.
  */
 export async function basicCheck(
   linter: () => Promise<Linter>,
   text: string,
 ): Promise<{ original: string; corrections: Partial<Correction>[]; possibleIssues?: Partial<PossibleIssue>[] }> {
   if (!text.trim() || text.length > MAX_BASIC_CHARS) return { original: text, corrections: [] };
-  if (isTibetan(text)) return tibetanBasicCheck(text);
-  if (TIBETAN.test(text)) return { original: text, corrections: [] };
-  const lints = await (await linter()).lint(text);
-  return { original: text, corrections: toCorrections(text, lints) };
+  const runs = splitByScript(text);
+  const hasTibetan = runs.some((r) => r.script === "tibetan");
+  const corrections: Partial<Correction>[] = [];
+  const possibleIssues: Partial<PossibleIssue>[] = [];
+  for (const run of runs) {
+    if (run.script === "tibetan") {
+      const found = tibetanBasicCheck(run.text);
+      corrections.push(...shiftToText(found.corrections, run.start));
+      possibleIssues.push(...shiftToText(found.possibleIssues, run.start));
+    } else if (!hasTibetan || latinWords(run.text) >= MIN_LATIN_WORDS_IN_MIXED_TEXT) {
+      const lints = await (await linter()).lint(run.text);
+      corrections.push(...shiftToText(toCorrections(run.text, lints), run.start));
+    }
+  }
+  const answer = { original: text, corrections: dropOverlaps(corrections) };
+  return hasTibetan ? { ...answer, possibleIssues: dropOverlaps(possibleIssues) } : answer;
 }
 
 /**

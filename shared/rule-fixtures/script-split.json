@@ -1,0 +1,90 @@
+{
+  "about": "Contract of splitByScript (shared/basic-check/split.ts): the Tibetan and Latin runs of a text, in order. Each run is given as [script, text]; its offsets are where that text sits in the input (the first place at or after the end of the run before). Text in other scripts, spaces, emoji and digits outside a run are in no run. A port in Kotlin or Swift must give the same runs for every case.",
+  "cases": [
+    { "id": "latin-only", "text": "She go to school.", "runs": [["latin", "She go to school."]] },
+    { "id": "tibetan-only", "text": "བཀྲ་ཤིས་བདེ་ལེགས།", "runs": [["tibetan", "བཀྲ་ཤིས་བདེ་ལེགས།"]] },
+    { "id": "empty", "text": "", "runs": [] },
+    { "id": "spaces-only", "text": "  \n ", "runs": [] },
+    { "id": "digits-only", "text": "2024", "runs": [] },
+    {
+      "id": "english-around-tibetan",
+      "text": "I love བཀྲ་ཤིས་བདེ་ལེགས། and more",
+      "runs": [["latin", "I love"], ["tibetan", "བཀྲ་ཤིས་བདེ་ལེགས།"], ["latin", "and more"]]
+    },
+    {
+      "id": "one-english-word-in-tibetan",
+      "text": "བཀྲ་ཤིས། Google བདེ་ལེགས།",
+      "runs": [["tibetan", "བཀྲ་ཤིས།"], ["latin", "Google"], ["tibetan", "བདེ་ལེགས།"]]
+    },
+    {
+      "id": "brackets-go-with-their-word",
+      "text": "བཀྲ་ཤིས། (Tashi Delek) ཡིན།",
+      "runs": [["tibetan", "བཀྲ་ཤིས།"], ["latin", "(Tashi Delek)"], ["tibetan", "ཡིན།"]]
+    },
+    {
+      "id": "quotes-go-with-their-word",
+      "text": "\"Hello world\" བཀྲ་ཤིས།",
+      "runs": [["latin", "\"Hello world\""], ["tibetan", "བཀྲ་ཤིས།"]]
+    },
+    {
+      "id": "no-space-between-scripts",
+      "text": "Tibetanབཀྲ་ཤིས",
+      "runs": [["latin", "Tibetan"], ["tibetan", "བཀྲ་ཤིས"]]
+    },
+    {
+      "id": "digits-and-commas-stay-inside-a-run",
+      "text": "I have 3 apple, and བཀྲ་ཤིས།",
+      "runs": [["latin", "I have 3 apple, and"], ["tibetan", "བཀྲ་ཤིས།"]]
+    },
+    {
+      "id": "digits-between-scripts-belong-to-neither",
+      "text": "བཀྲ་ཤིས། 2024 and more",
+      "runs": [["tibetan", "བཀྲ་ཤིས།"], ["latin", "and more"]]
+    },
+    {
+      "id": "ascii-punctuation-inside-tibetan",
+      "text": "བཀྲ་ཤིས, བདེ་ལེགས།",
+      "runs": [["tibetan", "བཀྲ་ཤིས, བདེ་ལེགས།"]]
+    },
+    {
+      "id": "tibetan-digits-are-tibetan",
+      "text": "ལོ་༢༠༢༤ ཡིན།",
+      "runs": [["tibetan", "ལོ་༢༠༢༤ ཡིན།"]]
+    },
+    {
+      "id": "other-script-is-never-checked",
+      "text": "Hello world 你好 foo bar",
+      "runs": [["latin", "Hello world"], ["latin", "foo bar"]]
+    },
+    {
+      "id": "devanagari-between-tibetan-and-english",
+      "text": "བཀྲ་ཤིས། नमस्ते Hello there",
+      "runs": [["tibetan", "བཀྲ་ཤིས།"], ["latin", "Hello there"]]
+    },
+    {
+      "id": "lines",
+      "text": "Line one.\nབཀྲ་ཤིས།\nLine two.",
+      "runs": [["latin", "Line one."], ["tibetan", "བཀྲ་ཤིས།"], ["latin", "Line two."]]
+    },
+    {
+      "id": "emoji-is-in-no-run",
+      "text": "😀 Hello world བཀྲ་ཤིས། 😀",
+      "runs": [["latin", "Hello world"], ["tibetan", "བཀྲ་ཤིས།"]]
+    },
+    {
+      "id": "accented-latin-and-combining-marks",
+      "text": "Café au lait, café au lait",
+      "runs": [["latin", "Café au lait, café au lait"]]
+    },
+    {
+      "id": "astral-symbol-is-neutral",
+      "text": "𝒜 Hello",
+      "runs": [["latin", "Hello"]]
+    },
+    {
+      "id": "sentence-end-stays-with-english",
+      "text": "She go to school. བཀྲ་ཤིས། He is happy!",
+      "runs": [["latin", "She go to school."], ["tibetan", "བཀྲ་ཤིས།"], ["latin", "He is happy!"]]
+    }
+  ]
+}

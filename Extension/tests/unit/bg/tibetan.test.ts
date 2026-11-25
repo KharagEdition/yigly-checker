@@ -99,11 +99,14 @@ describe("basicCheck routes Tibetan to the rule engine", () => {
     expect(linter).not.toHaveBeenCalled();
   });
 
-  it("skips text past the length limit and English mixed into a little Tibetan", async () => {
-    const linter = noHarper();
+  it("skips text past the length limit, and short English words inside Tibetan; checks a real English sentence in it", async () => {
+    const lint = vi.fn(async () => []);
+    const linter = vi.fn(async (): Promise<Linter> => ({ lint }));
     expect((await basicCheck(linter, "སཀད་".repeat(1300))).corrections).toEqual([]);
-    expect(await basicCheck(linter, "བཀྲ་ཤིས། I has a apple and it is more better.")).toEqual({ original: expect.any(String), corrections: [] });
+    await basicCheck(linter, "བཀྲ་ཤིས། Google ཡིན།");
     expect(linter).not.toHaveBeenCalled();
+    await basicCheck(linter, "བཀྲ་ཤིས། I has a apple and it is more better.");
+    expect(lint).toHaveBeenCalledWith("I has a apple and it is more better.");
   });
 
   it("checks 5,000 characters of Tibetan in well under a second", async () => {
