@@ -27,6 +27,11 @@ has "$D/deploy-backend.ps1" 'oci-mediatypes=false' "backend image uses Docker v2
 has "$D/deploy-backend.ps1" '/health' "backend checks /health after release"
 has "$D/deploy-web.ps1" 'listSites' "web looks up the Netlify site ID (the name is not accepted)"
 has "$D/common.ps1" 'archive --format=zip' "export uses zip, not a binary pipe"
+# Windows PowerShell 5.1 pitfalls hit on 2026-11-25 (see LOCAL-DEPLOY.md "Pitfalls").
+has "$D/deploy-web.ps1" 'npx\.cmd --yes \$script:NetlifyCli deploy' "web deploys through npx.cmd (npx.ps1 cannot read script-scope variables)"
+lacks "$D/deploy-web.ps1" '^[[:space:]]*npx --yes \$script:' "no bare npx with a script-scope variable argument"
+has "$D/deploy-web.ps1" 'LASTEXITCODE = 1' "deploy step resets the exit code so a failed deploy cannot report OK"
+has "$D/deploy-web.ps1" 'cmd /c .*listSites' "site lookup runs through cmd with redirects and shows the real error"
 lacks "$D/deploy-web.ps1" '\$home\b' "web script does not use reserved \$home"
 
 # No secrets or tokens in the scripts or the runbook.
