@@ -65,7 +65,7 @@ describe('OpenRouterProvider', () => {
   });
 
   it.each([
-    ['inclusionai/ling-3.0-flash', ['novita']],
+    ['inclusionai/ling-3.0-flash', ['antdigital/fp8']],
     ['deepseek/deepseek-v4-flash', ['deepinfra/fp8', 'siliconflow/fp8']],
     ['deepseek/deepseek-v4.1-flash', ['deepinfra/fp8', 'novita/fp8', 'siliconflow/fp8']],
   ])('pins %s to its host(s) with no fallback to others', (model, hosts) => {

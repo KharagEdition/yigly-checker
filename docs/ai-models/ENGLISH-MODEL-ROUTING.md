@@ -8,7 +8,7 @@ This is the decision record for engineers and AI assistants. It says what the ap
 
 | Question | Decision |
 |---|---|
-| Which model answers English grammar, tone and humanize? | **`inclusionai/ling-3.0-flash`** (via OpenRouter, host Novita) |
+| Which model answers English grammar, tone and humanize? | **`inclusionai/ling-3.0-flash`** (via OpenRouter, host Ant Digital fp8; Novita until 2026-11-25) |
 | What if it fails? | Fallback chain: **ling-3.0-flash × 1 attempt → deepseek-v4-flash × 2 attempts → deepseek-v4.1-flash × 1 attempt → Gemini 2.5 Flash-Lite × 1 attempt** (last resort, only if OpenRouter itself is failing). **One request makes at most 3 calls**, the third kept for the last resort, so in practice: ling → deepseek-v4-flash → Gemini; and it stops after 2 replies that are not valid JSON (security audit 2026-11-04, BE-8; `MAX_CALLS_PER_REQUEST` in `backend/src/utils/ai-executor.ts`). |
 | What does a premium user get? | The **same models**. The tier changes quotas, never the model. |
 | What about Tibetan, translation, content, other languages? | **Tibetan grammar, tone, humanize and translation have their own chain** (DeepSeek v4.1-flash-1017 → DeepSeek v4.1-flash → hy3 → Gemini, within the same 3-call cap, so hy3 runs only without a Gemini key; `docs/ai-models/TIBETAN-GRAMMAR-ENGINE.md`, section 9.1). Everything else: **unchanged, Gemini 2.5 Flash-Lite** (see section 7). |
@@ -57,7 +57,7 @@ Ling does **not** beat the previous default on quality; it matches it at one eig
 - **Humanize is its weakest task** (78.8; the best model scores 85.3).
 - **Tone replies sometimes break the format:** 4 of its 174 tone answers (2.3%) were unusable in the benchmark (wrong format); none in grammar or humanize. In production the chain treats a reply that is not valid JSON (or an empty rewrite) as a failed attempt and moves to the next model, so the user does not see it.
 - **Long texts score lower** for every model; Ling drops from 89.8 on short texts to 80.5 on long ones (combined, all tasks). The best model drops too, from 92.4 to 86.6.
-- **Only one host works.** DeepInfra returns "Provider returned error" for Ling with the app's prompts (tested 2026-10-26, 8 of 8 calls failed); Novita works. So Ling is pinned to Novita only.
+- **One host at a time.** On 2026-10-26 only Novita worked (DeepInfra returned "Provider returned error", 8 of 8 calls). By 2026-11-25 Novita no longer served Ling; OpenRouter listed only `antdigital/fp8` and `deepinfra/fp4`. Both answered 7 of 7 live grammar, tone and humanize calls through the app's code. Ling is pinned to **Ant Digital fp8**: faster in that test (median about 0.78 s vs 1.1 s), fp8 rather than fp4, and the host the grammar-quality benchmark of 2026-11-25 ran on (all 354 Ling answers billed at Ant Digital's price; grammar F0.5 95.7 with the shipped prompt, DeepSeek v4 Flash 96.0; `docs/engineering/GRAMMAR-QUALITY.md` §4 in PR #276). The combined scores in the table above were measured on Novita and were not re-run.
 
 ## 3. Why these fallbacks, in this order
 
@@ -87,14 +87,14 @@ Routing lives in `backend/src/config/model-routing.ts`: only `language === 'en'`
 
 ## 5. How the prompt cache is used (cost)
 
-Hosts cache the start of a prompt for a few minutes. When the next request starts with the **same** tokens, those tokens are billed at about **20%** of the normal input price (measured on the pinned hosts: Ling on Novita $0.0042 vs $0.021 per million; deepseek-v4-flash on DeepInfra $0.018 vs $0.09; deepseek-v4.1-flash $0.0042 vs $0.14).
+Hosts cache the start of a prompt for a few minutes. When the next request starts with the **same** tokens, those tokens are billed at about **20%** of the normal input price (measured on the pinned hosts: Ling on Novita $0.0042 vs $0.021 per million, the same on Ant Digital; deepseek-v4-flash on DeepInfra $0.018 vs $0.09; deepseek-v4.1-flash $0.0042 vs $0.14).
 
 What the app does to hit it as often as possible, and what must **stay true** for it to keep working:
 
 | Rule | How it is done | Do not break it by |
 |---|---|---|
 | **Static prefix first** | The system prompt is the same text on every request; per-request data (text, tone, voice, language) is in the human message at the end. | Putting request-specific text (ids, dates, the user's name, the text) into a system prompt. |
-| **One host per model** | `MODEL_REGISTRY[...].openrouter.providerOrder` pins the host (`novita` for Ling) and `allow_fallbacks` is `false`, so a request always reaches the host that holds the cache. | Adding more hosts to Ling's `providerOrder`, or load-balancing across hosts. |
+| **One host per model** | `MODEL_REGISTRY[...].openrouter.providerOrder` pins the host (`antdigital/fp8` for Ling) and `allow_fallbacks` is `false`, so a request always reaches the host that holds the cache. | Adding more hosts to Ling's `providerOrder`, or load-balancing across hosts. |
 | **Same model for everyone** | Free, premium and signed-out users use one chain, so they share one cache. | Giving premium users a different model or prompt. |
 | **No hidden retries** | `maxRetries: 0` in the provider; only the chain retries, and only on failure. | Re-enabling the SDK's own retries. |
 | **Cost is measured with the cache** | The usage tracker reads `cache_read` tokens and prices them with `cachedInputPerMillion` (`ai.pricing.ts`). The log line `AI usage recorded` shows `cached_input_tokens` and `cache_hit_ratio`. | Removing the cached price (cached tokens would be billed as full price in our own numbers). |
@@ -105,6 +105,7 @@ Measured results:
 |---|---|
 | Benchmark (12,128 calls) | 62% to 86% of input tokens were cached on the DeepSeek, Gemma, Ling and Llama hosts (38% to 51% on the Qwen hosts; 0% where the host does not cache). |
 | Live test, ling-3.0-flash on Novita, app grammar prompt | **$0.0053 billed vs $0.0139 uncached per 1,000 requests: 62% cheaper** on cache hits (6 of 6 in the second run, 4 of 6 in the first). |
+| Live test, ling-3.0-flash on Ant Digital, app grammar prompt (2026-11-25) | Cache works: the 6th of 6 back-to-back requests was billed 58% below uncached (6.18 vs 14.78 micro-dollars for that request); the first 5 were not cached. Watch the hit ratio in `GET /admin/ai-usage`. |
 
 Caveats: the cache is per host and best-effort; the first request after a quiet period misses, so the saving is largest under steady traffic. Watch `cache_hit_ratio` in the logs. The app's own Redis result cache is separate and unchanged.
 
@@ -141,7 +142,7 @@ Error types users can see: `AI_QUOTA_EXCEEDED`, `AI_AUTH_ERROR`, `AI_UNAVAILABLE
 | 3 | After deploying, call a signed-in `tone` request and check `meta.model` is `inclusionai/ling-3.0-flash`; a day later compare the `openrouter` cost in `GET /admin/ai-usage`. | Confirms the chain runs. (Production has no logs.) |
 | 4 | Keep `AI_ENGLISH_CHAIN_ENABLED=false` ready as the rollback. | One config change, no code deploy. |
 
-**Data handling.** English text for grammar, tone and humanize is now sent to OpenRouter and to the hosts it is pinned to (Novita for Ling; DeepInfra, SiliconFlow and Novita for the DeepSeek fallbacks), not only to Google. Check this against the privacy policy before go-live. The OpenRouter account's privacy setting excludes hosts that train on data (this is why DeepSeek's own host is not used).
+**Data handling.** English text for grammar, tone and humanize is now sent to OpenRouter and to the hosts it is pinned to (Ant Digital for Ling since 2026-11-25, Novita before; DeepInfra, SiliconFlow and Novita for the DeepSeek fallbacks), not only to Google. Check this against the privacy policy before go-live. The OpenRouter account's privacy setting excludes hosts that train on data (this is why DeepSeek's own host is not used).
 
 ## 7. Revisit this decision when
 
@@ -150,7 +151,7 @@ Error types users can see: `AI_QUOTA_EXCEEDED`, `AI_AUTH_ERROR`, `AI_UNAVAILABLE
 | Native-speaker review of the Tibetan test cases is done | Run the Tibetan benchmark (same pipeline, `benchmark/FLOW.md`), then decide Tibetan routing. |
 | Translation, content or general should move too | Benchmark those tasks first. |
 | A model's price or host changes, or a better cheap model appears | Re-run `price-probe.mjs` and a benchmark slice; update the table in section 2. |
-| Novita stops serving Ling or its cache hit ratio collapses | Re-test the other hosts (DeepInfra failed on 2026-10-26) or promote deepseek-v4-flash. |
+| Ant Digital stops serving Ling, ends its discount, or its cache hit ratio collapses | Check `/api/v1/models/inclusionai/ling-3.0-flash/endpoints`, re-test the other hosts (DeepInfra fp4 answered on 2026-11-25) or promote deepseek-v4-flash. Ant Digital's price on 2026-11-25 ($0.021 / $0.063 / $0.0042 cached per million) is after a 65% discount; the list price is $0.06 / $0.18 / $0.012, still below deepseek-v4-flash. |
 | Humanize quality complaints | Ling is weakest at humanize (78.8 vs 85.3 for the best model); consider routing humanize to deepseek-v4.1-flash ($0.053 per 1,000 requests). |
 | The Gemini 3.1 Flash-Lite price is confirmed | Update the starred prices in section 2. |
 
