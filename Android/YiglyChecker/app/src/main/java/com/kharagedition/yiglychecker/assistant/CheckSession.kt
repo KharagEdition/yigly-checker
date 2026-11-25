@@ -53,11 +53,12 @@ data class SessionState(
     val isAllGood: Boolean get() = status == CheckStatus.READY && issues.isEmpty()
 
     /**
-     * There are fixes to show: a finished AI check's, or the on-device rules' while the AI check has
-     * not answered yet (waiting or checking). After an AI error the error is shown instead.
+     * There are fixes to show: a finished AI check's, or the grammar rules' (on this device, or the
+     * server's when the AI was down) while the AI has not checked the text. The rules' fixes stay
+     * when the AI check fails (they did not come from it), shown with the error.
      */
     val showsIssues: Boolean
-        get() = issues.isNotEmpty() && (status == CheckStatus.READY || (status != CheckStatus.ERROR && issues.any { it.instant }))
+        get() = issues.isNotEmpty() && (status == CheckStatus.READY || issues.any { it.instant })
 }
 
 /**
@@ -169,7 +170,7 @@ class CheckSession(
      * `pending`, then the ones accepted or dismissed earlier on this text (most recent last).
      */
     fun suggestionReport(): List<SuggestionReport> =
-        _state.value.issues.map { it.report(SuggestionStatus.PENDING) } + outcomes
+        _state.value.issues.filterNot { it.instant }.map { it.report(SuggestionStatus.PENDING) } + outcomes
 
     private suspend fun runCheck(text: String, trigger: String) {
         val language = writingLanguage(text)
@@ -179,6 +180,14 @@ class CheckSession(
             is ApiResult.Success -> {
                 if (_state.value.text != text) return // typed again while waiting
                 val response = result.data
+                if (response.isRulesFallback) {
+                    // The AI was down and the server answered with its rules: shown like the instant
+                    // check, not marked checked (Check asks the AI again), no request id or model to
+                    // rate. The server charged no words for it.
+                    setInstant(text, response)
+                    _state.update { it.copy(status = CheckStatus.IDLE) }
+                    return
+                }
                 // Offsets refer to the server's cleaned copy of the text: map them onto the field's
                 // text exactly, then make sure each fix sits on its word.
                 val onText = ServerOffsets.toFieldOffsets(response.toIssues(), text, response.original)
@@ -202,7 +211,8 @@ class CheckSession(
                 _state.update {
                     it.copy(
                         status = CheckStatus.ERROR,
-                        issues = emptyList(),
+                        // The rules' fixes did not come from the AI: they stay when it fails (offline too).
+                        issues = it.issues.filter { i -> i.instant },
                         error = result.message,
                         errorCode = result.errorCode,
                         planError = PlanLimitError.from(result)
@@ -457,6 +467,8 @@ class CheckSession(
 
     /** Logs what the user did with [issue]; the same fix decided again replaces the earlier entry. */
     private fun record(issue: ReviewIssue, status: SuggestionStatus) {
+        // The report is about the AI check's answer: the rules' fixes never came from it.
+        if (issue.instant) return
         outcomes.removeAll { it.original == issue.original && it.replacement == issue.replacement }
         outcomes += issue.report(status)
     }

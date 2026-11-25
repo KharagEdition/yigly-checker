@@ -32,8 +32,26 @@ data class GrammarCheckResponse(
     val suggestions: List<String> = emptyList(),
 
     @SerializedName("meta")
-    val meta: AiMeta? = null
-)
+    val meta: AiMeta? = null,
+
+    /** Who answered: "rules" when only the grammar rules did (no model). Older servers leave it out. */
+    @SerializedName("engine")
+    val engine: String? = null,
+
+    /** "rules": the AI was down and the server answered with its grammar rules instead (no words charged). */
+    @SerializedName("fallback")
+    val fallback: String? = null
+) {
+    /**
+     * The AI did not read this text: the server's rules answered because the AI was down. Shown like
+     * the on-device rules' fixes, and the text stays unchecked so the next check asks the AI again.
+     */
+    val isRulesFallback: Boolean get() = fallback == RULES || engine == RULES
+
+    companion object {
+        const val RULES = "rules"
+    }
+}
 
 /**
  * Individual grammar correction with new confidence and group_id fields.

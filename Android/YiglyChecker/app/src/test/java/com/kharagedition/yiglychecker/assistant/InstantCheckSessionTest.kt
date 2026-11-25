@@ -6,6 +6,9 @@ import com.kharagedition.yiglychecker.assistant.rules.InstantCheck
 import com.kharagedition.yiglychecker.assistant.rules.TibetanRules
 import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckResponse
 import com.kharagedition.yiglychecker.data.remote.dto.GrammarCorrection
+import com.kharagedition.yiglychecker.data.feedback.SuggestionStatus
+import com.kharagedition.yiglychecker.domain.model.ApiResult
+import com.google.gson.Gson
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
@@ -220,5 +223,114 @@ class InstantCheckSessionTest {
         assertEquals("ཀྱི", issue.replacement)
         assertEquals("དཔེ་མཛོད་ཀྱི་ནང་ལ་དཔེ་ཆ་མང་པོ་ཡོད།", s.accept(issue.id))
         runBlocking { rules.release() }
+    }
+
+    // ── Found by testing on the emulator and review (2026-11-25) ────────────────────────────
+
+    /** The server's answer when the AI is down (PR #271): its grammar rules, marked as such. */
+    private fun rulesFallback(text: String, vararg fixes: GrammarCorrection) = ApiResult.Success(
+        GrammarCheckResponse(original = text, corrections = fixes.toList(), engine = "rules", fallback = "rules"),
+        "req-fallback"
+    )
+
+    @Test
+    fun `the server's rules answer when the AI is down shows like instant fixes and leaves the text unchecked`() = runTest {
+        val repo = FakeAssistantRepository().apply { grammar = { rulesFallback(it, fix(6, "a apple", "an apple", "grammar")) } }
+        val s = session(repo, FakeRules(), auto = false, instant = false)
+        s.setText(text)
+        s.check()
+        settle()
+        val st = s.state.value
+        assertEquals(listOf("an apple"), st.issues.map { it.replacement })
+        assertTrue("shown as the rules' fix, not the AI's", st.issues.single().instant)
+        assertTrue(st.showsIssues)
+        assertFalse("not 'all good': the AI has not read it", st.isAllGood)
+        assertEquals(CheckStatus.IDLE, st.status)
+        assertNull("the AI has not checked it", st.checkedText)
+        assertNull("nothing to rate as an AI check", st.requestId)
+        // Check asks the AI again (the text is not up to date).
+        s.check()
+        settle()
+        assertEquals(2, repo.grammarCalls)
+    }
+
+    @Test
+    fun `accepting a fix from the server's rules answer leaves the text for the AI`() = runTest {
+        val repo = FakeAssistantRepository().apply { grammar = { rulesFallback(it, fix(6, "a apple", "an apple", "grammar")) } }
+        val s = session(repo, FakeRules(), auto = false, instant = false)
+        s.setText(text)
+        s.check()
+        settle()
+        val fixed = s.accept(s.state.value.issues.single().id)
+        assertEquals("I has an apple today", fixed)
+        assertNotEquals(fixed, s.state.value.checkedText)
+        assertFalse(s.state.value.isAllGood)
+    }
+
+    @Test
+    fun `a rules answer with nothing found is not 'all good'`() = runTest {
+        val repo = FakeAssistantRepository().apply { grammar = { rulesFallback(it) } }
+        val s = session(repo, FakeRules(), auto = false, instant = false)
+        s.setText(text)
+        s.check()
+        settle()
+        assertFalse(s.state.value.isAllGood)
+        assertNull(s.state.value.checkedText)
+    }
+
+    @Test
+    fun `the fallback fields are read from the server's JSON`() {
+        val json = """{"original":"x","corrections":[],"engine":"rules","fallback":"rules","meta":{"model":"rules"}}"""
+        val r = Gson().fromJson(json, GrammarCheckResponse::class.java)
+        assertTrue(r.isRulesFallback)
+        val ai = Gson().fromJson("""{"original":"x","corrections":[],"meta":{"model":"gemini"}}""", GrammarCheckResponse::class.java)
+        assertFalse(ai.isRulesFallback)
+    }
+
+    @Test
+    fun `instant fixes stay when the AI check fails (offline)`() = runTest {
+        // Root cause: the error branch cleared every issue, so on a phone with no network the rules'
+        // fixes vanished as soon as the auto-check failed (seen on the emulator, about 2 s after typing).
+        val repo = FakeAssistantRepository().apply { grammar = { ApiResult.Error("Failed to connect") } }
+        val s = session(repo, FakeRules())
+        s.setText(text)
+        settle()
+        val st = s.state.value
+        assertEquals(CheckStatus.ERROR, st.status)
+        assertEquals(listOf("an apple"), st.issues.map { it.replacement })
+        assertTrue(st.showsIssues)
+        assertEquals("I has an apple today", s.accept(st.issues.single().id))
+    }
+
+    @Test
+    fun `the check report and its outcomes leave out the rules' fixes`() = runTest {
+        val repo = FakeAssistantRepository().apply { latency = 5_000 }
+        val s = session(repo, FakeRules(both = true), auto = false)
+        s.setText(text)
+        after(300)
+        val ids = s.state.value.issues.map { it.id }
+        assertEquals(2, ids.size)
+        s.dismiss(ids[0])
+        assertTrue("never reached the AI", s.suggestionReport().isEmpty())
+        s.accept(ids[1])
+        assertTrue(s.suggestionReport().none { it.status == SuggestionStatus.ACCEPTED.api })
+    }
+
+    @Test
+    fun `wrong suggestion on a rules fix is reported as the rules', not the last AI check's`() = runTest {
+        val repo = FakeAssistantRepository().apply {
+            grammar = { ApiResult.Success(GrammarCheckResponse(original = it, meta = com.kharagedition.yiglychecker.data.remote.dto.AiMeta("gemini", "google")), "req-ai") }
+        }
+        val s = session(repo, FakeRules(), auto = false)
+        val c = AssistantController(repo, s, backgroundScope)
+        s.setText(text)
+        s.check()
+        settle() // the AI found nothing: request id and model are the AI's
+        s.setText("$text again")
+        after(300)
+        val target = c.suggestionTarget(s.state.value.issues.single { it.instant })
+        assertNull(target.requestId)
+        assertEquals("rules", target.model)
+        assertNull(target.provider)
     }
 }

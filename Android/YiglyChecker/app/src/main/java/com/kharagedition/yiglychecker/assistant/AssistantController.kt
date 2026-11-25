@@ -8,6 +8,7 @@ import com.kharagedition.yiglychecker.data.feedback.SuggestionRef
 import com.kharagedition.yiglychecker.data.feedback.languageCode
 import com.kharagedition.yiglychecker.data.feedback.writingLanguage
 import com.kharagedition.yiglychecker.data.remote.dto.AiMeta
+import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckResponse
 import com.kharagedition.yiglychecker.data.repository.AssistantRepository
 import com.kharagedition.yiglychecker.data.repository.Language
 import com.kharagedition.yiglychecker.data.repository.LanguageRepository
@@ -578,16 +579,19 @@ class AssistantController(
     /** The document being edited, once it is saved (a new draft has no id yet). */
     private fun savedDocument(): DocumentRef? = document()?.takeIf { it.id.isNotBlank() }
 
-    /** "Wrong suggestion?" on one fix: the suggestion, with the whole text as input. */
+    /**
+     * "Wrong suggestion?" on one fix: the suggestion, with the whole text as input. A grammar rules'
+     * fix (instant) is reported as the rules', never as the last AI check's.
+     */
     fun suggestionTarget(issue: ReviewIssue): FeedbackTarget {
         val s = session.state.value
         return FeedbackTarget(
             feature = FeedbackFeature.GRAMMAR,
             screen = screen,
-            requestId = s.requestId,
+            requestId = if (issue.instant) null else s.requestId,
             inputText = s.text,
-            model = s.model,
-            provider = s.provider,
+            model = if (issue.instant) GrammarCheckResponse.RULES else s.model,
+            provider = if (issue.instant) null else s.provider,
             language = writingLanguage(s.text),
             suggestion = SuggestionRef(issue.original, issue.replacement, issue.type.name.lowercase())
         )

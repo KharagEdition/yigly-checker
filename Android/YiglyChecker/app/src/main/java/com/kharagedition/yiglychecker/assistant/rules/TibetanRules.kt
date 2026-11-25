@@ -1,6 +1,8 @@
 package com.kharagedition.yiglychecker.assistant.rules
 
 import android.content.Context
+import android.util.Log
+import com.kharagedition.yiglychecker.BuildConfig
 import com.dokar.quickjs.QuickJs
 import com.google.gson.Gson
 import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckResponse
@@ -37,7 +39,9 @@ fun interface InstantCheck {
  */
 class TibetanRules(
     private val loadSource: () -> String,
-    private val dispatcher: CoroutineDispatcher = Dispatchers.Default
+    private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
+    /** Timings and counts only, never the text (debug builds log them; see [shared]). */
+    private val log: (String) -> Unit = {}
 ) : InstantCheck {
     private val mutex = Mutex()
     private var js: QuickJs? = null
@@ -49,7 +53,9 @@ class TibetanRules(
         private set
 
     override suspend fun check(text: String): GrammarCheckResponse? {
+        val started = System.nanoTime()
         val answer = quickCheck(text) ?: return null
+        log("check: ${answer.corrections.size} fixes, ${answer.possibleIssues.size} unsure, ${text.length} chars, ${(System.nanoTime() - started) / 1_000_000} ms")
         // Only the sure fixes: the app has no card for an unsure place with options yet (possibleIssues
         // from the server are not shown either).
         return GrammarCheckResponse(original = text, language = "bo", corrections = answer.corrections)
@@ -101,6 +107,7 @@ class TibetanRules(
             engine = QuickJs.create(dispatcher)
             engine.evaluate<Any?>(loadSource(), BUNDLE_NAME)
             loadMillis = (System.nanoTime() - started) / 1_000_000
+            log("loaded in $loadMillis ms")
             js = engine
             engine
         } catch (e: CancellationException) {
@@ -127,6 +134,9 @@ class TibetanRules(
         const val MAX_CHARS = 5000
 
         const val MAX_LOAD_FAILURES = 3
+
+        /** Logcat tag of the debug timings (`adb logcat -s YiglyRules`). */
+        const val LOG_TAG = "YiglyRules"
 
         private val gson = Gson()
 
@@ -155,7 +165,10 @@ class TibetanRules(
             shared?.let { return it }
             val app = context.applicationContext
             return synchronized(this) {
-                shared ?: TibetanRules({ app.assets.open(BUNDLE_NAME).bufferedReader().use { it.readText() } }).also { shared = it }
+                shared ?: TibetanRules(
+                    { app.assets.open(BUNDLE_NAME).bufferedReader().use { it.readText() } },
+                    log = { if (BuildConfig.DEBUG) Log.d(LOG_TAG, it) }
+                ).also { shared = it }
             }
         }
 

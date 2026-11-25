@@ -87,7 +87,7 @@ fun ReviewTab(
             body = stringResource(R.string.a_write_first_desc)
         )
 
-        state.status == CheckStatus.ERROR -> ErrorState(
+        state.status == CheckStatus.ERROR && !state.showsIssues -> ErrorState(
             state = state,
             onRetry = { session.check() },
             onUpgrade = onUpgrade
@@ -99,6 +99,13 @@ fun ReviewTab(
             state = state,
             controller = controller,
             acceptAllOnly = acceptAllOnly,
+            // The AI check failed but the grammar rules' fixes stay: the error above them.
+            header = if (state.status == CheckStatus.ERROR) {
+                {
+                    ErrorState(state = state, onRetry = { session.check() }, onUpgrade = onUpgrade)
+                    Spacer(Modifier.height(10.dp))
+                }
+            } else null,
             onAccept = { id ->
                 controller.onReviewAction("accept")
                 session.accept(id, onWriteText)
@@ -132,7 +139,8 @@ private fun IssueList(
     acceptAllOnly: Boolean,
     onAccept: (Int) -> Unit,
     onDismiss: (Int) -> Unit,
-    onAcceptAll: () -> Unit
+    onAcceptAll: () -> Unit,
+    header: (@Composable () -> Unit)? = null
 ) {
     val issues = state.issues
     var expandedId by remember { mutableStateOf(issues.firstOrNull()?.id) }
@@ -142,6 +150,7 @@ private fun IssueList(
     }
 
     Column {
+        header?.invoke()
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.Bottom,
