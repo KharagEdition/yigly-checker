@@ -199,7 +199,7 @@ export const grammarService = {
     // The key holds the language the model is CHOSEN by (Tibetan script labelled "en" goes to the
     // Tibetan models), so answers from different models never share an entry (audit API-7).
     const routedModel = getAiModelInfo('grammar', routingLang).model;
-    const promptVersion = cacheVersion(prompt.system, prompt.human, routedModel);
+    const promptVersion = cacheVersion(...prompt.cacheParts, routedModel);
     const cacheParams = {
       text: sanitizedText,
       language: routingLang,

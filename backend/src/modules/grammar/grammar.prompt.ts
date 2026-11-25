@@ -92,6 +92,11 @@ export interface GrammarPrompt {
   human: string;
   /** The mode the prompt really does: clarity is English only, any other language gets the grammar check. */
   mode: GrammarMode;
+  /**
+   * What the cache version is built from. For Tibetan and other languages these are the same parts as
+   * before English got its own prompts, so their cached answers stay valid.
+   */
+  cacheParts: string[];
 }
 
 /**
@@ -102,9 +107,9 @@ export interface GrammarPrompt {
 export function buildGrammarPrompt(language: string, mode: GrammarMode, tibetanHints = false): GrammarPrompt {
   if (language === 'en') {
     return mode === 'clarity'
-      ? { system: ENGLISH_CLARITY_PROMPT, human: ENGLISH_CLARITY_HUMAN, mode }
-      : { system: ENGLISH_GRAMMAR_PROMPT, human: ENGLISH_GRAMMAR_HUMAN, mode: 'grammar' };
+      ? { system: ENGLISH_CLARITY_PROMPT, human: ENGLISH_CLARITY_HUMAN, mode, cacheParts: [ENGLISH_CLARITY_PROMPT, ENGLISH_CLARITY_HUMAN] }
+      : { system: ENGLISH_GRAMMAR_PROMPT, human: ENGLISH_GRAMMAR_HUMAN, mode: 'grammar', cacheParts: [ENGLISH_GRAMMAR_PROMPT, ENGLISH_GRAMMAR_HUMAN] };
   }
-  const system = language === 'bo' && tibetanHints ? GRAMMAR_SYSTEM_PROMPT + GRAMMAR_TIBETAN_ADDENDUM : GRAMMAR_SYSTEM_PROMPT;
-  return { system, human: GRAMMAR_HUMAN_TEMPLATE, mode: 'grammar' };
+  const addendum = language === 'bo' && tibetanHints ? GRAMMAR_TIBETAN_ADDENDUM : '';
+  return { system: GRAMMAR_SYSTEM_PROMPT + addendum, human: GRAMMAR_HUMAN_TEMPLATE, mode: 'grammar', cacheParts: [GRAMMAR_SYSTEM_PROMPT, addendum, GRAMMAR_HUMAN_TEMPLATE] };
 }

@@ -29,9 +29,18 @@ describe('grammar prompt per language and mode', () => {
   });
 
   it('Tibetan and other languages keep the shared prompt and always get the grammar check', () => {
-    expect(buildGrammarPrompt('bo', 'clarity', true)).toEqual({ system: GRAMMAR_SYSTEM_PROMPT + GRAMMAR_TIBETAN_ADDENDUM, human: GRAMMAR_HUMAN_TEMPLATE, mode: 'grammar' });
+    expect(buildGrammarPrompt('bo', 'clarity', true)).toMatchObject({ system: GRAMMAR_SYSTEM_PROMPT + GRAMMAR_TIBETAN_ADDENDUM, human: GRAMMAR_HUMAN_TEMPLATE, mode: 'grammar' });
     expect(buildGrammarPrompt('bo', 'grammar', false).system).toBe(GRAMMAR_SYSTEM_PROMPT);
-    expect(buildGrammarPrompt('zh', 'clarity')).toEqual({ system: GRAMMAR_SYSTEM_PROMPT, human: GRAMMAR_HUMAN_TEMPLATE, mode: 'grammar' });
+    expect(buildGrammarPrompt('zh', 'clarity')).toMatchObject({ system: GRAMMAR_SYSTEM_PROMPT, human: GRAMMAR_HUMAN_TEMPLATE, mode: 'grammar' });
+  });
+
+  it('keeps the cache version of Tibetan and other languages as before (their cached answers stay valid)', () => {
+    // The parts grammar.service.ts hashed before English had its own prompts.
+    expect(buildGrammarPrompt('bo', 'grammar', true).cacheParts).toEqual([GRAMMAR_SYSTEM_PROMPT, GRAMMAR_TIBETAN_ADDENDUM, GRAMMAR_HUMAN_TEMPLATE]);
+    expect(buildGrammarPrompt('bo', 'clarity', false).cacheParts).toEqual([GRAMMAR_SYSTEM_PROMPT, '', GRAMMAR_HUMAN_TEMPLATE]);
+    expect(buildGrammarPrompt('zh', 'grammar').cacheParts).toEqual([GRAMMAR_SYSTEM_PROMPT, '', GRAMMAR_HUMAN_TEMPLATE]);
+    // English grammar and clarity never share a version.
+    expect(buildGrammarPrompt('en', 'grammar').cacheParts).not.toEqual(buildGrammarPrompt('en', 'clarity').cacheParts);
   });
 
   it('needs only {text}; braces in the user text stay text (every language and mode)', async () => {
