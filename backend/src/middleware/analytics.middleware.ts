@@ -33,6 +33,15 @@ function aiMeta(res: Response, body: unknown): { model: string | null; provider:
   return { model: str(meta?.model), provider: str(meta?.provider) };
 }
 
+/**
+ * `'rules'` when a grammar check got the rules-only answer because the AI failed
+ * (grammar-v2.controller.ts): such a request is recorded `ok: false` with `fallback: 'rules'`, so the
+ * AI's failure rate stays visible although the status is 200.
+ */
+function fallbackOf(body: unknown): string | null {
+  return str((body as { data?: { fallback?: unknown } } | undefined)?.data?.fallback);
+}
+
 export function apiRequestEvents(req: Request, res: Response, next: NextFunction): void {
   const path = req.originalUrl.split('?')[0];
   if (req.method !== 'POST' || !TRACKED.test(path)) return next();
@@ -49,6 +58,7 @@ export function apiRequestEvents(req: Request, res: Response, next: NextFunction
     const body = (req.body ?? {}) as Record<string, unknown>;
     const text = body.text ?? body.prompt ?? body.content;
     const { model, provider } = aiMeta(res, responseBody);
+    const fallback = fallbackOf(responseBody);
     const languages = {
       language: str(body.language),
       sourceLanguage: str(body.sourceLanguage ?? body.sourceLang ?? body.source),
@@ -71,7 +81,8 @@ export function apiRequestEvents(req: Request, res: Response, next: NextFunction
           feature: feature(path),
           path,
           status: res.statusCode,
-          ok: res.statusCode < 400,
+          ok: res.statusCode < 400 && fallback === null,
+          fallback,
           latency_ms: Date.now() - started,
           text_chars: typeof text === 'string' ? text.length : null,
           language: languages.language,

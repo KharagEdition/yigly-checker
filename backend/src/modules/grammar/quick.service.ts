@@ -13,7 +13,7 @@
  */
 
 import { env } from '../../config/env';
-import type { GrammarCorrection, PossibleIssue } from '../../types';
+import type { GrammarCorrection, IssueType, PossibleIssue } from '../../types';
 import logger from '../../utils/logger';
 import { computeCorrections } from '../../utils/grammar-diff';
 import { isTibetan } from '../../utils/language.detector';
@@ -29,6 +29,17 @@ const RULE_CONFIDENCE = 0.8;
 
 let defaultLinter: (() => Promise<Linter>) | null = null;
 
+/**
+ * A quick check's answer, plus `checked`: true when the rules really read some of the text (a Tibetan
+ * run went through the Tibetan rules, or a Latin run was linted by Harper). False means nothing was
+ * read (English with QUICK_ENGLISH_ENABLED off, Harper failing, other scripts, Tibetan rules off), so
+ * an empty `corrections` says nothing about the text. Not part of the JSON answer.
+ */
+export interface QuickResult {
+  result: GrammarV2Result;
+  checked: boolean;
+}
+
 function applyCorrections(text: string, corrections: GrammarCorrection[]): string {
   let out = text;
   for (const c of [...corrections].sort((a, b) => b.start_index - a.start_index)) {
@@ -38,8 +49,8 @@ function applyCorrections(text: string, corrections: GrammarCorrection[]): strin
 }
 
 /** The Tibetan rules on one Tibetan run: sure fixes (word diff, as the full check does) and flags. */
-function tibetanRun(text: string): { corrections: GrammarCorrection[]; possibleIssues: PossibleIssue[] } {
-  if (!env.TIBETAN_RULES_ENABLED || !isTibetan(text)) return { corrections: [], possibleIssues: [] };
+function tibetanRun(text: string): { corrections: GrammarCorrection[]; possibleIssues: PossibleIssue[]; checked: boolean } {
+  if (!env.TIBETAN_RULES_ENABLED || !isTibetan(text)) return { corrections: [], possibleIssues: [], checked: false };
   const ruled = runTibetanRules(text);
   const corrections = computeCorrections(text, ruled.text, 'bo').map((c) => ({ ...c, confidence: RULE_CONFIDENCE }));
   const possibleIssues = flagsForOriginal(ruled.flags, corrections, text, ruled.text).map((f) => ({
@@ -51,21 +62,22 @@ function tibetanRun(text: string): { corrections: GrammarCorrection[]; possibleI
     end_index: f.end,
     explanation: f.explanation,
   }));
-  return { corrections, possibleIssues };
+  return { corrections, possibleIssues, checked: true };
 }
 
 export const quickService = {
   /**
    * Rules-only check of `text` (offsets index `text` exactly as given). `linter` is for tests; the
-   * default loads Harper once per process.
+   * default loads Harper once per process. `checked` says whether any of the text was read (QuickResult).
    */
-  async check(text: string, requestId = 'unknown', linter?: () => Promise<Linter>): Promise<GrammarV2Result> {
+  async check(text: string, requestId = 'unknown', linter?: () => Promise<Linter>): Promise<QuickResult> {
     const started = Date.now();
     const getLinter = linter ?? (defaultLinter ??= harperLinter());
     const corrections: GrammarCorrection[] = [];
     const possibleIssues: PossibleIssue[] = [];
     let hasTibetan = false;
     let hasEnglish = false;
+    let checked = false;
     if (text.trim() && text.length <= MAX_BASIC_CHARS * 4) {
       const runs = splitByScript(text);
       hasTibetan = runs.some((r) => r.script === 'tibetan');
@@ -74,11 +86,13 @@ export const quickService = {
           const found = tibetanRun(run.text);
           corrections.push(...shiftToText(found.corrections, run.start));
           possibleIssues.push(...shiftToText(found.possibleIssues, run.start));
+          checked ||= found.checked;
         } else if ((linter || env.QUICK_ENGLISH_ENABLED) && (!hasTibetan || latinWords(run.text) >= MIN_LATIN_WORDS_IN_MIXED_TEXT)) {
           hasEnglish = true;
           try {
             const lints = await (await getLinter()).lint(run.text);
             corrections.push(...shiftToText(toCorrections(run.text, lints), run.start));
+            checked = true;
           } catch (err) {
             // English stays unchecked; never fail the whole answer for it.
             logger.warn('Quick check: Harper unavailable', { request_id: requestId, err: (err as Error).message });
@@ -88,14 +102,16 @@ export const quickService = {
     }
     const kept = dropOverlaps(corrections);
     const flags = hasTibetan ? dropOverlaps(possibleIssues) : [];
-    const byType = { spelling: 0, grammar: 0, punctuation: 0, honorific: 0, word_choice: 0 };
+    // Every IssueType, so a new type fails to compile here instead of counting into a missing key.
+    const byType: Record<IssueType, number> = { spelling: 0, grammar: 0, punctuation: 0, honorific: 0, word_choice: 0, clarity: 0 };
     for (const c of kept) byType[c.error_type]++;
-    return {
+    const result: GrammarV2Result = {
       original: text,
       corrected: applyCorrections(text, kept),
       isCorrect: kept.length === 0,
       language: hasTibetan ? 'bo' : hasEnglish ? 'en' : 'unknown',
       honorificRegister: '',
+      mode: 'grammar',
       corrections: kept,
       correctionGroups: createCorrectionGroups(kept),
       ...(hasTibetan ? { possibleIssues: flags } : {}),
@@ -104,5 +120,6 @@ export const quickService = {
       engine: 'rules',
       summary: { total: kept.length, byType },
     };
+    return { result, checked };
   },
 };

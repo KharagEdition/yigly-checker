@@ -41,6 +41,13 @@ export const grammarCheckV2Schema = grammarCheckSchema
       .object({ start: z.number().int().min(0), end: z.number().int().min(1) })
       .strict()
       .optional(),
+    /**
+     * `true`: the client reads `fallback: 'rules'`, so when the AI is down it may get the rules-only
+     * answer (200, `fallback: 'rules'`, words refunded) instead of the AI error. Left out or `false`:
+     * the AI error, as before. Only clients that show a rules answer as such send it
+     * (grammar-v2.controller.ts canFallBack).
+     */
+    allowRulesFallback: z.boolean().optional(),
   })
   .superRefine((body, ctx) => {
     if (body.selection === undefined) return;

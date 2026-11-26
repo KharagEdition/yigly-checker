@@ -162,4 +162,26 @@ describe('api_request server event', () => {
     expect(e.props).toMatchObject({ feature: 'grammar', status: 200, ok: true, text_chars: 17, language: 'en' });
     expect(JSON.stringify(e)).not.toContain('secret words');
   });
+
+  it('a normal answer has fallback null', async () => {
+    await request(app()).post('/v1/grammar/check').send({ text: 'hi', language: 'en' });
+    await new Promise((r) => setTimeout(r, 20));
+    await analytics.flush();
+    expect(written.find((r) => r.event === 'api_request')!.props).toMatchObject({ ok: true, fallback: null });
+  });
+
+  it('a rules answer because the AI failed (200, fallback "rules") is recorded not ok, with the flag', async () => {
+    const a = express();
+    a.use(express.json());
+    a.use(apiRequestEvents);
+    a.post('/v1/grammar/check-v2', (_req, res) => {
+      res.status(200).json({ success: true, data: { corrections: [], fallback: 'rules', meta: { model: 'rules', provider: 'rules' } } });
+    });
+    await request(a).post('/v1/grammar/check-v2').send({ text: 'secret words here' });
+    await new Promise((r) => setTimeout(r, 20));
+    await analytics.flush();
+    const e = written.find((r) => r.event === 'api_request')!;
+    expect(e.props).toMatchObject({ status: 200, ok: false, fallback: 'rules', model: 'rules' });
+    expect(JSON.stringify(e)).not.toContain('secret words');
+  });
 });
