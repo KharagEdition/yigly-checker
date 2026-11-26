@@ -278,12 +278,12 @@ class ProfileViewModel @Inject constructor(
 
     fun clearDeleteError() = _state.update { it.copy(deleteError = null) }
 
+    /**
+     * As on sign-out ([AccountData.clear]): the caches, and the keyboard, floating assistant and
+     * personal dictionary forget the deleted account too (they watch [AccountData.signOuts]).
+     */
     private fun clearAccountCaches() {
-        appPreferences.cachedDocuments = null
-        appPreferences.cachedUserStats = null
-        appPreferences.cachedQuota = null
-        appPreferences.cachedProfile = null
-        WorkingText.current = null
+        AccountData.clear(appPreferences)
     }
 
     fun logout() {

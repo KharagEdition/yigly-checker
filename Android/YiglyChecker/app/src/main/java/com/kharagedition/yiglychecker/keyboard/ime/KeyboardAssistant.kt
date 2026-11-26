@@ -23,6 +23,7 @@ import com.kharagedition.yiglychecker.assistant.RewriteMode
 import com.kharagedition.yiglychecker.assistant.TextEdit
 import com.kharagedition.yiglychecker.assistant.rules.TibetanRules
 import com.kharagedition.yiglychecker.data.analytics.Analytics
+import com.kharagedition.yiglychecker.data.dictionary.PersonalDictionary
 import com.kharagedition.yiglychecker.data.local.AppPreferences
 import com.kharagedition.yiglychecker.data.local.OverlayPreferences
 import com.kharagedition.yiglychecker.data.local.TokenManager
@@ -66,7 +67,11 @@ class KeyboardAssistant(
         ) { appPrefs.cachedQuota }
 
     /** The Tibetan grammar rules run on this device too (no network): their fixes show while the AI check runs. */
-    val session = CheckSession(repository, scope, events = Analytics, instant = TibetanRules.shared(context))
+    val session = CheckSession(
+        repository, scope, events = Analytics, instant = TibetanRules.shared(context),
+        // The same personal dictionary as the app (one copy in this process's prefs).
+        dictionary = PersonalDictionary.shared(context)
+    )
 
     /** The plan, read fresh each time the panel opens (KBD-8, as iOS). */
     private val quotaRefresh = QuotaRefresh(
@@ -104,6 +109,11 @@ class KeyboardAssistant(
 
     /** The current field's rules, set by the service for each field. */
     var privacy: FieldPrivacy = FieldPrivacy.NORMAL
+        set(value) {
+            field = value
+            // No "Add to dictionary" and no dismissal counting where nothing may be learned.
+            session.dictionaryActions = value.mayLearn
+        }
 
     /**
      * Why server features can't run right now, or null if they can: never on a password, incognito

@@ -38,6 +38,14 @@ class FakeAssistantRepository : AssistantRepository {
     var humanizeCalls = 0
     var translateCalls = 0
 
+    /** `dictionary` of each grammar check that sent one, in order. */
+    val dictionarySent = mutableListOf<List<String>>()
+
+    override suspend fun checkGrammar(text: String, dictionary: List<String>): ApiResult<GrammarCheckResponse> {
+        dictionarySent += dictionary
+        return checkGrammar(text)
+    }
+
     override suspend fun checkGrammar(text: String): ApiResult<GrammarCheckResponse> {
         grammarCalls++
         if (latency > 0) delay(latency)

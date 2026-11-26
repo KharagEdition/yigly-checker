@@ -21,6 +21,22 @@ object AccountData {
     /** Goes up by one on every sign-out. The keyboard and the floating assistant reset on each change. */
     val signOuts: StateFlow<Int> = _signOuts.asStateFlow()
 
+    private val _signIns = MutableStateFlow(0)
+
+    /** Goes up by one each time the server accepts a sign-in. The personal dictionary syncs on each change. */
+    val signIns: StateFlow<Int> = _signIns.asStateFlow()
+
+    /** The account of the last sign-in ([signedIn]); null before one in this process. */
+    @Volatile
+    var lastSignedIn: String? = null
+        private set
+
+    /** The server accepted a sign-in of account [uid] and the tokens are saved. */
+    fun signedIn(uid: String?) {
+        lastSignedIn = uid
+        _signIns.update { it + 1 }
+    }
+
     /** Forgets every per-account cache on this device. Tokens are cleared by the sign-out itself. */
     fun clear(prefs: AppPreferences) {
         prefs.cachedDocuments = null

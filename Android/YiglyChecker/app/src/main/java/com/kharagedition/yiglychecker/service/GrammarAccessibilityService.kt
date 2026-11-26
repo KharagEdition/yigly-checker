@@ -28,6 +28,7 @@ import com.kharagedition.yiglychecker.assistant.RewriteMode
 import com.kharagedition.yiglychecker.assistant.AssistantTab
 import com.kharagedition.yiglychecker.assistant.CheckSession
 import com.kharagedition.yiglychecker.data.analytics.Analytics
+import com.kharagedition.yiglychecker.data.dictionary.PersonalDictionary
 import com.kharagedition.yiglychecker.assistant.PillState
 import com.kharagedition.yiglychecker.data.local.AccountData
 import com.kharagedition.yiglychecker.data.local.AppPreferences
@@ -138,7 +139,11 @@ class GrammarAccessibilityService : AccessibilityService(),
             ) { appPrefs.cachedQuota }
 
         settings.value = overlayPrefs.read()
-        session = CheckSession(repository, serviceScope, events = Analytics, instant = TibetanRules.shared(this)).also {
+        session = CheckSession(
+            repository, serviceScope, events = Analytics, instant = TibetanRules.shared(this),
+            // Only fields FieldPolicy lets the service read reach the session (never a password field).
+            dictionary = PersonalDictionary.shared(this)
+        ).also {
             it.autoCheck = settings.value.checkWhileTyping
             it.instantRules = settings.value.checkWhileTyping
         }

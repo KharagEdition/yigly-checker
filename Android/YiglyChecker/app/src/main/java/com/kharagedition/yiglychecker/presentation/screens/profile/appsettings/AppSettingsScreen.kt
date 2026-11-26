@@ -52,9 +52,12 @@ import java.util.Locale
 @Composable
 fun AppSettingsScreen(
     onBackClick: () -> Unit,
-    viewModel: AppSettingsViewModel = hiltViewModel()
+    viewModel: AppSettingsViewModel = hiltViewModel(),
+    dictionaryViewModel: DictionaryViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
+    val dictionaryWords by dictionaryViewModel.words.collectAsState()
+    val dictionaryState by dictionaryViewModel.state.collectAsState()
     val context = LocalContext.current
 
     // Restart activity to apply locale change
@@ -192,6 +195,16 @@ fun AppSettingsScreen(
                     modifier = Modifier.padding(horizontal = 4.dp)
                 )
             }
+
+            // Your dictionary: words Yigly never flags, in every app (plan §3.4).
+            dictionarySection(
+                words = dictionaryWords,
+                state = dictionaryState,
+                onQuery = dictionaryViewModel::onQuery,
+                onInput = dictionaryViewModel::onInput,
+                onAdd = dictionaryViewModel::add,
+                onRemove = dictionaryViewModel::remove
+            )
         }
     }
 }

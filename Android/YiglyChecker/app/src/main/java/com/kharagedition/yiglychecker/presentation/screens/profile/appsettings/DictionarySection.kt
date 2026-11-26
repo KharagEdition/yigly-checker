@@ -1,0 +1,151 @@
+package com.kharagedition.yiglychecker.presentation.screens.profile.appsettings
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.dp
+import com.kharagedition.yiglychecker.R
+
+/**
+ * "Your dictionary" in App settings (plan §3.4): a short note, add a word by typing (with the reason
+ * when it is refused), search, the words with a remove button each, and the count `n / 1,000`.
+ * Items of the settings screen's LazyColumn, so a long list scrolls with the page.
+ */
+fun LazyListScope.dictionarySection(
+    words: List<String>,
+    state: DictionaryUiState,
+    onQuery: (String) -> Unit,
+    onInput: (String) -> Unit,
+    onAdd: () -> Unit,
+    onRemove: (String) -> Unit
+) {
+    item(key = "dict_header") {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(Icons.Default.MenuBook, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+            Text(
+                text = stringResource(R.string.dict_title),
+                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(start = 8.dp).weight(1f)
+            )
+            Text(
+                text = stringResource(R.string.dict_count, words.size, DictionaryViewModel.MAX_WORDS),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.testTag("dict_count")
+            )
+        }
+    }
+
+    item(key = "dict_controls") {
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(12.dp),
+            color = MaterialTheme.colorScheme.surface,
+            tonalElevation = 1.dp,
+            shadowElevation = 1.dp
+        ) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    text = stringResource(R.string.dict_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                if (!state.signedIn) {
+                    Text(
+                        text = stringResource(R.string.dict_signed_out),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = state.input,
+                        onValueChange = onInput,
+                        label = { Text(stringResource(R.string.dict_add_label)) },
+                        singleLine = true,
+                        isError = state.note?.isError == true,
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                        keyboardActions = KeyboardActions(onDone = { onAdd() }),
+                        modifier = Modifier.weight(1f).testTag("dict_input")
+                    )
+                    Button(onClick = onAdd, enabled = state.input.isNotBlank(), modifier = Modifier.testTag("dict_add")) {
+                        Text(stringResource(R.string.dict_add_button))
+                    }
+                }
+                state.note?.let { note ->
+                    Text(
+                        text = if (note.word != null) stringResource(note.text, note.word) else stringResource(note.text),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (note.isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.testTag("dict_note")
+                    )
+                }
+                if (words.isNotEmpty()) {
+                    OutlinedTextField(
+                        value = state.query,
+                        onValueChange = onQuery,
+                        label = { Text(stringResource(R.string.dict_search_label)) },
+                        leadingIcon = { Icon(Icons.Default.Search, null) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            }
+        }
+    }
+
+    val shown = DictionaryViewModel.filtered(words, state.query)
+    if (shown.isEmpty()) {
+        item(key = "dict_empty") {
+            Text(
+                text = stringResource(if (words.isEmpty()) R.string.dict_empty else R.string.dict_no_match),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 4.dp)
+            )
+        }
+    }
+    items(shown, key = { "dict_word_$it" }) { word ->
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(start = 16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(text = word, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+            IconButton(onClick = { onRemove(word) }) {
+                Icon(Icons.Default.Close, contentDescription = stringResource(R.string.dict_remove, word))
+            }
+        }
+    }
+    item(key = "dict_end") { Spacer(Modifier.height(8.dp)) }
+}

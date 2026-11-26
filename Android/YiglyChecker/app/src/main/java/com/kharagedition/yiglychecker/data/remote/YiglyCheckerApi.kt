@@ -8,6 +8,8 @@ import com.kharagedition.yiglychecker.data.remote.dto.ContentGenerateRequest
 import com.kharagedition.yiglychecker.data.remote.dto.CreateDocumentRequest
 import com.kharagedition.yiglychecker.data.remote.dto.DeleteAccountData
 import com.kharagedition.yiglychecker.data.remote.dto.DeleteAccountRequest
+import com.kharagedition.yiglychecker.data.remote.dto.DictionaryResponse
+import com.kharagedition.yiglychecker.data.remote.dto.DictionaryUpdateRequest
 import com.kharagedition.yiglychecker.data.remote.dto.DocumentListResponse
 import com.kharagedition.yiglychecker.data.remote.dto.DocumentResponse
 import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckRequest
@@ -107,6 +109,16 @@ interface YiglyCheckerApi {
     suspend fun updateProfile(
         @Body request: ProfileUpdateRequest
     ): Response<ApiResponse<ProfileResponse>>
+
+    /** The personal dictionary: the account's whole list and its version. */
+    @GET("user/dictionary")
+    suspend fun getDictionary(): Response<ApiResponse<DictionaryResponse>>
+
+    /** Adds and removes words (set operations, at most 100 of each); answers with the new list. */
+    @POST("user/dictionary")
+    suspend fun updateDictionary(
+        @Body request: DictionaryUpdateRequest
+    ): Response<ApiResponse<DictionaryResponse>>
 
     // ─── Documents ────────────────────────────────────────────────────────────
 

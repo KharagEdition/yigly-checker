@@ -1,7 +1,9 @@
 package com.kharagedition.yiglychecker.di
 
 import android.content.Context
+import com.kharagedition.yiglychecker.assistant.dictionary.SessionDictionary
 import com.kharagedition.yiglychecker.assistant.rules.InstantCheck
+import com.kharagedition.yiglychecker.data.dictionary.PersonalDictionary
 import com.kharagedition.yiglychecker.assistant.rules.TibetanRules
 import com.google.firebase.auth.FirebaseAuth
 import com.kharagedition.yiglychecker.data.local.AppPreferences
@@ -61,6 +63,19 @@ object AppModule {
     ): InstantCheck {
         return TibetanRules.shared(context)
     }
+
+    /** The personal dictionary, the same instance the keyboard and the floating assistant use. */
+    @Provides
+    @Singleton
+    fun providePersonalDictionary(
+        @ApplicationContext context: Context
+    ): PersonalDictionary {
+        return PersonalDictionary.shared(context)
+    }
+
+    @Provides
+    @Singleton
+    fun provideSessionDictionary(dictionary: PersonalDictionary): SessionDictionary = dictionary
 
     @Provides
     @Singleton

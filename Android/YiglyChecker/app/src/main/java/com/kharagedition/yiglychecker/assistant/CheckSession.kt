@@ -1,5 +1,7 @@
 package com.kharagedition.yiglychecker.assistant
 
+import com.kharagedition.yiglychecker.assistant.dictionary.OfferAnswer
+import com.kharagedition.yiglychecker.assistant.dictionary.SessionDictionary
 import com.kharagedition.yiglychecker.assistant.rules.InstantCheck
 import com.kharagedition.yiglychecker.data.analytics.EventSink
 import com.kharagedition.yiglychecker.data.feedback.SuggestionReport
@@ -54,7 +56,12 @@ data class SessionState(
      * offer Retry (no automatic retry). Any rules fixes are in [issues] as instant ones. Cleared by
      * the next check and by any change the user makes to the text.
      */
-    val aiUnavailable: Boolean = false
+    val aiUnavailable: Boolean = false,
+    /**
+     * A word the user just added to their dictionary from a card: "Added X · Undo" is on offer.
+     * Cleared by [CheckSession.clearAdded], [CheckSession.undoAdd] and any change of text.
+     */
+    val addedWord: String? = null
 ) {
     /** A finished check found nothing to fix. */
     val isAllGood: Boolean get() = status == CheckStatus.READY && issues.isEmpty()
@@ -84,6 +91,12 @@ data class SessionState(
  * [com.kharagedition.yiglychecker.assistant.rules.TibetanRules]) reads the text [instantDelayMillis]
  * after it changes, and its fixes are shown until the AI check answers ([setInstant]). Same semantics
  * as the desktop app (`session.rs` `set_instant` / `accept`) and the extension.
+ *
+ * The personal dictionary ([dictionary], docs/engineering/PERSONAL-DICTIONARY-PLAN.md): the instant
+ * check gets the words, the AI check is sent the words that occur in the text, and every answer shown
+ * is filtered so no card changes a dictionary word. A card on one word offers "Add to dictionary"
+ * ([addToDictionary]); dismissing cards on a word in different fields counts towards offering it
+ * ([SessionState.issues] `offerAdd`). The count's text key is random per field, never the text.
  */
 class CheckSession(
     private val repository: AssistantRepository,
@@ -92,7 +105,8 @@ class CheckSession(
     private val minChars: Int = 6,
     private val events: EventSink = EventSink.None,
     private val instant: InstantCheck? = null,
-    private val instantDelayMillis: Long = 300
+    private val instantDelayMillis: Long = 300,
+    private val dictionary: SessionDictionary? = null
 ) {
     private val _state = MutableStateFlow(SessionState())
     val state: StateFlow<SessionState> = _state.asStateFlow()
@@ -108,6 +122,20 @@ class CheckSession(
      */
     @Volatile
     var instantRules: Boolean = false
+
+    /**
+     * Cards may offer "Add to dictionary" and dismissals are counted. Callers turn it off for a field
+     * where nothing may be learned (the keyboard's incognito or no-learning fields); password fields
+     * never reach a session at all.
+     */
+    @Volatile
+    var dictionaryActions: Boolean = true
+
+    /** The field being worked on, for the dismissal counter: random, new with each field, never the text. */
+    private var textKey: String = newTextKey()
+
+    /** The cards the last [addToDictionary] took away, for its Undo. */
+    private var lastAdded: Pair<String, List<ReviewIssue>>? = null
 
     private var job: Job? = null
     private var instantJob: Job? = null
@@ -177,6 +205,8 @@ class CheckSession(
         dismissed.clear()
         outcomes.clear()
         forgetHistory()
+        textKey = newTextKey()
+        lastAdded = null
         _state.value = SessionState()
     }
 
@@ -200,7 +230,17 @@ class CheckSession(
         val language = writingLanguage(text)
         events.track("check_requested", mapOf("trigger" to trigger, "language" to language, "text_chars" to text.length))
         _state.update { it.copy(status = CheckStatus.CHECKING, error = null, errorCode = null, planError = null, aiUnavailable = false) }
-        val result = repository.checkGrammar(text)
+        val words = dictionaryWords()
+        val result = if (words.isEmpty()) repository.checkGrammar(text)
+        else repository.checkGrammar(text, dictionary?.wordsInText(text, words).orEmpty())
+        // The cards to show, without those on a dictionary word (the server filters too; this also
+        // covers a word added after the check was sent). Ready before the text is compared below.
+        val prepared = (result as? ApiResult.Success)?.data?.takeUnless { it.isRulesFallback }?.let { response ->
+            // Offsets refer to the server's cleaned copy of the text: map them onto the field's
+            // text exactly, then make sure each fix sits on its word.
+            val onText = ServerOffsets.toFieldOffsets(response.toIssues(), text, response.original)
+            shown(text, ReviewIssue.anchor(onText, text).filterNot { issue -> issue.key() in dismissed }, words)
+        }
         if (_state.value.text != text) {
             // Yigly put an instant fix in while waiting (typing cancels the check): the answer is
             // for the old text and is not shown. The check that was waiting for it starts.
@@ -217,14 +257,13 @@ class CheckSession(
                     // check, not marked checked (Check asks the AI again), no request id or model to
                     // rate. The server charged no words for it. Marked as finished (aiUnavailable),
                     // so the panel never shows "Checking…" for a check that has already answered.
-                    setInstant(text, response, fromServer = true)
+                    setInstantShown(text, response, fromServer = true)
                     _state.update { it.copy(status = CheckStatus.IDLE, aiUnavailable = true) }
                     return
                 }
-                // Offsets refer to the server's cleaned copy of the text: map them onto the field's
-                // text exactly, then make sure each fix sits on its word.
-                val onText = ServerOffsets.toFieldOffsets(response.toIssues(), text, response.original)
-                val issues = ReviewIssue.anchor(onText, text).filterNot { issue -> issue.key() in dismissed }
+                val issues = prepared.orEmpty()
+                // A dismissal while the cards were being prepared.
+                    .filterNot { issue -> issue.key() in dismissed }
                 _state.update {
                     it.copy(
                         status = CheckStatus.READY,
@@ -266,12 +305,24 @@ class CheckSession(
      * replaces every instant fix. The device's rules replace only their own earlier fixes and keep
      * the server's (in mixed text the server also has fixes the device rules never find).
      */
-    fun setInstant(text: String, response: GrammarCheckResponse, fromServer: Boolean = false): Boolean {
+    fun setInstant(text: String, response: GrammarCheckResponse, fromServer: Boolean = false): Boolean =
+        applyInstant(text, instantIssues(text, response), fromServer)
+
+    /** [setInstant] for an answer about to be shown: without cards on a dictionary word, with the card actions. */
+    private suspend fun setInstantShown(text: String, response: GrammarCheckResponse, fromServer: Boolean = false): Boolean {
+        if (_state.value.text != text) return false
+        return applyInstant(text, shown(text, instantIssues(text, response), dictionaryWords()), fromServer)
+    }
+
+    private fun instantIssues(text: String, response: GrammarCheckResponse): List<ReviewIssue> =
+        ReviewIssue.anchor(ServerOffsets.toFieldOffsets(response.toIssues(), text, response.original), text)
+
+    private fun applyInstant(text: String, anchored: List<ReviewIssue>, fromServer: Boolean): Boolean {
         val s = _state.value
         if (s.text != text || s.checkedText == text) return false
         val kept = s.issues.filterNot { it.instant && (fromServer || !it.serverRules) }
         var nextId = (kept.maxOfOrNull { it.id } ?: -1) + 1
-        val fresh = ReviewIssue.anchor(ServerOffsets.toFieldOffsets(response.toIssues(), text, response.original), text)
+        val fresh = anchored
             .filter { f -> f.key() !in dismissed && kept.none { k -> f.start < k.end && k.start < f.end } }
             .map { it.copy(id = nextId++, instant = true, serverRules = fromServer) }
         val issues = (kept + fresh).sortedBy { it.start }
@@ -285,8 +336,9 @@ class CheckSession(
         if (!instantRules || text.trim().length < minChars) return
         instantJob = scope.launch {
             delay(instantDelayMillis)
-            val response = check.check(text) ?: return@launch
-            setInstant(text, response)
+            val words = dictionaryWords()
+            val response = (if (words.isEmpty()) check.check(text) else check.check(text, words)) ?: return@launch
+            setInstantShown(text, response)
         }
     }
 
@@ -433,6 +485,7 @@ class CheckSession(
 
     fun dismiss(id: Int) {
         val wasInstant = _state.value.issues.firstOrNull { it.id == id }?.instant == true
+        countDismissal(_state.value.issues.firstOrNull { it.id == id })
         _state.update { s ->
             val issue = s.issues.firstOrNull { it.id == id }
             if (issue != null) {
@@ -442,13 +495,116 @@ class CheckSession(
             }
             s.copy(issues = s.issues.filterNot { it.id == id })
         }
-        // Dismissing the last instant fix before the AI has answered: same dead end as accepting it
-        // (see afterInstantFixes), unless a check is already on its way.
+        if (wasInstant) afterInstantCardsGone()
+    }
+
+    /**
+     * Dismissing the last instant fix (or adding its word) before the AI has answered: same dead end
+     * as accepting it (see afterInstantFixes), unless a check is already on its way.
+     */
+    private fun afterInstantCardsGone() {
         val s = _state.value
-        if (wasInstant && s.status == CheckStatus.IDLE && s.issues.isEmpty() && !s.aiUnavailable &&
+        if (s.status == CheckStatus.IDLE && s.issues.isEmpty() && !s.aiUnavailable &&
             s.text.isNotBlank() && s.checkedText != s.text && job?.isActive != true
         ) {
             job = scope.launch { runCheck(s.text, TRIGGER_BUTTON) }
+        }
+    }
+
+    // ── Personal dictionary ──────────────────────────────────────────────
+
+    /** "Wrong suggestion" on a card counts like a dismissal towards offering its word (the card stays). */
+    fun noteWrong(id: Int) = countDismissal(_state.value.issues.firstOrNull { it.id == id })
+
+    /**
+     * "Add to dictionary" on card [id] (or "Add" on its offer): adds its word, then every card that
+     * touches the word in this text goes at once, with no new check. "Added X · Undo" is offered.
+     */
+    fun addToDictionary(id: Int) {
+        val word = _state.value.issues.firstOrNull { it.id == id }?.dictionaryWord ?: return
+        val dict = dictionary ?: return
+        if (!dictionaryActions) return
+        scope.launch {
+            if (!dict.add(word)) return@launch
+            // The word is kept now: its dismissal count (and any offer) is done with.
+            dict.answerOffer(word, OfferAnswer.ADD)
+            val s = _state.value
+            val keptIds = dict.filter(s.text, s.issues, listOf(word)).map { it.id }.toSet()
+            val current = _state.value
+            if (current.text != s.text) return@launch
+            val removed = current.issues.filter { it.id !in keptIds && it in s.issues }
+            lastAdded = word to removed
+            _state.value = current.copy(issues = current.issues - removed.toSet(), addedWord = word)
+            if (removed.any { it.instant }) afterInstantCardsGone()
+        }
+    }
+
+    /** Undo of "Added X": the word leaves the dictionary and its cards come back (same text only). */
+    fun undoAdd() {
+        val (word, removed) = lastAdded ?: return
+        val dict = dictionary ?: return
+        lastAdded = null
+        val s = _state.value
+        _state.value = s.copy(addedWord = null, issues = (s.issues + removed.filter { r -> s.issues.none { it.id == r.id } }).sortedBy { it.start })
+        scope.launch { dict.remove(word) }
+    }
+
+    /** The "Added X · Undo" note timed out or was closed. */
+    fun clearAdded() {
+        lastAdded = null
+        _state.update { it.copy(addedWord = null) }
+    }
+
+    /** "Not now" / "Never for this word" on card [id]'s offer ("Add" is [addToDictionary]). */
+    fun answerOffer(id: Int, answer: OfferAnswer) {
+        if (answer == OfferAnswer.ADD) return addToDictionary(id)
+        val word = _state.value.issues.firstOrNull { it.id == id }?.dictionaryWord ?: return
+        val dict = dictionary ?: return
+        scope.launch {
+            dict.answerOffer(word, answer)
+            refreshOffers()
+        }
+    }
+
+    private fun countDismissal(issue: ReviewIssue?) {
+        val word = issue?.dictionaryWord ?: return
+        val dict = dictionary ?: return
+        if (!dictionaryActions) return
+        val key = textKey
+        scope.launch {
+            dict.noteDismissal(word, key)
+            refreshOffers()
+        }
+    }
+
+    /** The offer flag of every card, again (after a dismissal or an answer changed the counts). */
+    private suspend fun refreshOffers() {
+        val dict = dictionary ?: return
+        val offers = _state.value.issues.mapNotNull { it.dictionaryWord }.distinct()
+            .associateWith { dictionaryActions && dict.shouldOffer(it) }
+        _state.update { s -> s.copy(issues = s.issues.map { i -> i.copy(offerAdd = i.dictionaryWord?.let(offers::get) ?: false) }) }
+    }
+
+    private fun dictionaryWords(): List<String> {
+        val dict = dictionary ?: return emptyList()
+        dict.beforeCheck()
+        return dict.words()
+    }
+
+    /**
+     * Cards about to be shown for [text]: without those that change a dictionary word, and with the
+     * word each card could add and whether to offer it. As they are when there is no dictionary.
+     */
+    private suspend fun shown(text: String, issues: List<ReviewIssue>, words: List<String>): List<ReviewIssue> {
+        val dict = dictionary ?: return issues
+        if (issues.isEmpty()) return issues
+        val kept = if (words.isEmpty()) issues else dict.filter(text, issues, words)
+        if (!dictionaryActions) return kept
+        val offers = mutableMapOf<String, Boolean>()
+        return kept.map { issue ->
+            val word = dict.wordFromSpan(issue.wordChange(text).before)
+            if (word == null) issue
+            else issue.copy(dictionaryWord = word, offerAdd = offers.getOrPut(word) { dict.shouldOffer(word) })
         }
     }
 
@@ -591,5 +747,8 @@ class CheckSession(
 
         /** Longest explanation shown under a fix (characters), as on iOS. */
         const val MAX_EXPLANATION = 2000
+
+        /** A fresh key for the dismissal counter: random, so it says nothing about the field or its text. */
+        private fun newTextKey(): String = java.util.UUID.randomUUID().toString()
     }
 }
