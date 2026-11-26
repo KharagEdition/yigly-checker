@@ -3,12 +3,14 @@
 
 import type { Card, PillKind } from "../core/types";
 import { t } from "../i18n";
-import { keepFocus, PossibleCard, SuggestionCard, typeLabel } from "./Cards";
+import { keepFocus, PossibleCard, SuggestionCard, typeLabel, type WordActions } from "./Cards";
 import { SelectionLayer } from "./SelectionPopup";
 import type { AssistActions, AssistView } from "../content/assist";
 import type { Point } from "../core/placement";
 import type { Draft } from "../core/feedback";
 import { FeedbackForm } from "./FeedbackForm";
+import type { OfferAnswer } from "../dictionary";
+import { isTibetan } from "../core/labels";
 import { RewritePanel, Tabs, TranslatePanel, type Tab, type ToolActions, type ToolState, type ToolTab } from "./Tools";
 
 export interface MarkBox {
@@ -41,6 +43,8 @@ export interface CardView {
   canRate: boolean;
   thanks: boolean;
   fbNote: string | null;
+  /** A word just added to the dictionary from a card: "Added X · Undo". */
+  added?: string | null;
 }
 
 export { typeLabel };
@@ -78,6 +82,12 @@ export interface OverlayActions {
   draftSend: (e: MouseEvent) => void;
   draftClose: () => void;
   assist?: AssistActions;
+  /** "Add to dictionary" on a card. */
+  addWord?: (id: number, e: MouseEvent) => void;
+  /** The answer to "You often keep X. Add it to your dictionary?". */
+  offer?: (id: number, answer: OfferAnswer, e: MouseEvent) => void;
+  /** Undo of the last word added from a card. */
+  undoAdd?: (e: MouseEvent) => void;
 }
 
 /** What the pill says (Desktop labels.ts pillLabel, in the UI language). */
@@ -117,6 +127,15 @@ function Thumbs({ v, a }: { v: CardView; a: OverlayActions }) {
       </button>
     </span>
   );
+}
+
+/** A card's dictionary actions, bound to its id. */
+function wordActions(a: OverlayActions, id: number): WordActions {
+  const { addWord, offer } = a;
+  return {
+    onAddWord: addWord ? (e) => addWord(id, e) : undefined,
+    onOffer: offer ? (e, answer) => offer(id, answer, e) : undefined,
+  };
 }
 
 function Panel({ v, a }: { v: CardView; a: OverlayActions }) {
@@ -175,12 +194,25 @@ function Panel({ v, a }: { v: CardView; a: OverlayActions }) {
         {!v.draft && tab === "review"
           ? shown.map((c) =>
               c.options ? (
-                <PossibleCard key={c.id} card={c} busy={v.busy} onPick={(e, option) => void a.accept(c.id, e, option)} onKeep={() => a.dismiss(c.id)} onWrong={(e) => a.wrong(c.id, e)} />
+                <PossibleCard key={c.id} card={c} busy={v.busy} onPick={(e, option) => void a.accept(c.id, e, option)} onKeep={() => a.dismiss(c.id)} onWrong={(e) => a.wrong(c.id, e)} words={wordActions(a, c.id)} />
               ) : (
-                <SuggestionCard key={c.id} card={c} busy={v.busy} onAccept={(e) => void a.accept(c.id, e)} onDismiss={() => a.dismiss(c.id)} onWrong={(e) => a.wrong(c.id, e)} />
+                <SuggestionCard key={c.id} card={c} busy={v.busy} onAccept={(e) => void a.accept(c.id, e)} onDismiss={() => a.dismiss(c.id)} onWrong={(e) => a.wrong(c.id, e)} words={wordActions(a, c.id)} />
               ),
             )
           : null}
+        {!v.draft && tab === "review" && v.added ? (
+          <p class="note added" role="status">
+            <span class={isTibetan(v.added) ? "bo" : ""}>{t("dict.added", { word: v.added })}</span>
+            {a.undoAdd ? (
+              <>
+                <span aria-hidden="true"> · </span>
+                <button type="button" class="link" onMouseDown={keepFocus} onClick={a.undoAdd}>
+                  {t("card.undo")}
+                </button>
+              </>
+            ) : null}
+          </p>
+        ) : null}
         {!v.draft && tab === "review" && v.fbNote ? <p class="note">{v.fbNote}</p> : null}
       </div>
       {full && !v.draft && tab === "review" && (sure > 1 || v.canUndo || v.canRate) ? (

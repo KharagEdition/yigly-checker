@@ -10,7 +10,7 @@ import { MAX_TOOL_CHARS, type CheckReply, type Tone, type Versions, type WorkerE
 import { bareRating, draftRating, openDraft, payload, type Draft } from "../core/feedback";
 import { emptyTool, defaultTarget, type Tab, type ToolState, type ToolTab } from "../overlay/Tools";
 import * as place from "../core/placement";
-import { CheckSession, autoCheckDelay, cards, checkedPart, longEnough, marks, type AutoTicket, type CheckAnswer, type CheckOutcome, type CheckRequest, type SessionState } from "../core/session";
+import { CheckSession, autoCheckDelay, cards, checkedPart, dictionaryWordFor, longEnough, marks, type AutoTicket, type CheckAnswer, type CheckOutcome, type CheckRequest, type SessionState } from "../core/session";
 import type { PillKind } from "../core/types";
 import { OVERLAY_CSS } from "../overlay/css";
 import { Overlay, type CardView, type MarkBox, type OverlayView } from "../overlay/Overlay";
@@ -23,6 +23,8 @@ import { ensureTibetanFont } from "../overlay/font";
 import { pageIsDark } from "../overlay/theme";
 import { isTibetan } from "../core/labels";
 import { SelectionAssist } from "./assist";
+import { emptyDismissals, shouldOffer, wordFromSpan } from "../../../shared/basic-check/dictionary";
+import { parseProblem, problemText, type DictionaryView, type OfferAnswer } from "../dictionary";
 
 const PILL = { width: 30, height: 30 };
 const CARD = { width: 380, height: 420 };
@@ -53,7 +55,16 @@ export interface ControllerOptions {
    * script is cut off from the worker for good (audit EXT-12). Default: always alive.
    */
   alive?: () => boolean;
+  /** The personal dictionary's words and dismissal counts (storage.local, written by the worker). */
+  dictionary?: () => DictionaryView;
   doc?: Document;
+}
+
+/** A random id for this page load: with the field's key it tells one text from another for the dismissal counts. */
+function pageId(): string {
+  const bytes = new Uint8Array(9);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => b.toString(36).padStart(2, "0")).join("");
 }
 
 let fieldIds = 0;
@@ -109,6 +120,10 @@ export class Controller {
   private yiglyWriting = false;
   /** Selection assist: the button at the end of a selection and its popup. */
   private readonly assist: SelectionAssist;
+  /** This page load, for the dismissal counts' text keys (never the text itself). */
+  private readonly page = pageId();
+  /** A word just added from a card ("Added X · Undo"), and the session from before it, for Undo. */
+  private added: { word: string; snap: ReturnType<CheckSession["snapshot"]> } | null = null;
 
   constructor(private readonly opts: ControllerOptions) {
     this.doc = opts.doc ?? document;
@@ -159,6 +174,16 @@ export class Controller {
     return !s.paused && !frameOff(this.doc, s);
   }
 
+  private dict(): DictionaryView {
+    return this.opts.dictionary?.() ?? { words: [], dismissals: emptyDismissals() };
+  }
+
+  /** The dictionary changed (here, in another tab, on the options page): its words' fixes go at once. */
+  dictionaryChanged(): void {
+    this.session.setDictionary(this.dict().words);
+    if (this.started) this.schedule();
+  }
+
   /** The settings changed (from the popup or options): stop at once, or pick the field up again. */
   settingsChanged(): void {
     if (!this.started) return;
@@ -201,6 +226,7 @@ export class Controller {
     this.cardOpen = false;
     this.focusIssue = null;
     this.notice = null;
+    this.added = null;
     this.allGoodUntil = 0;
     this.signedOut = true;
     // Follow the field's text again (forgetAll emptied it) without starting a check.
@@ -268,6 +294,7 @@ export class Controller {
     this.cardOpen = false;
     this.focusIssue = null;
     this.notice = null;
+    this.added = null;
     this.resetTools();
     this.session.setAutoCheck(this.settings().autoCheck);
     this.dark = pageIsDark(root.el);
@@ -675,8 +702,87 @@ export class Controller {
     this.syncText();
   };
 
+  /** The text key of the field being checked, for the dismissal counts. */
+  private textKey(): string | null {
+    return this.field ? `${this.page}-${this.field.key}` : null;
+  }
+
+  /** A card on these words was dismissed or reported wrong: counted toward "You often keep X" (device only). */
+  private noteDismissal(original: string): void {
+    const word = wordFromSpan(original);
+    const textKey = this.textKey();
+    if (word && textKey) void this.opts.ask({ action: "dictionaryDismissed", word, textKey });
+  }
+
+  /** Takes the cards of `word` away now (optimistic) and keeps what Undo needs. */
+  private dropWord(word: string): void {
+    const snap = this.session.snapshot();
+    this.session.setDictionary([...this.dict().words, word]);
+    this.added = { word, snap };
+    this.notice = null;
+    if (this.focusIssue !== null && !this.session.state.issues.some((i) => i.id === this.focusIssue)) this.focusIssue = null;
+    this.schedule();
+  }
+
+  /** Adds `word` (its cards go now), then asks the worker to keep and sync it. */
+  private async addWord(word: string, ask: () => Promise<WorkerResult<unknown>>): Promise<void> {
+    this.dropWord(word);
+    const snap = this.added?.snap;
+    const res = await ask();
+    if (res.ok || this.added?.word !== word || !snap) return;
+    // Refused (list full, or a word the worker does not take): the cards come back if nothing changed since.
+    this.added = null;
+    if (this.session.state.text === snap.state.text) this.session.restore(snap);
+    this.notice = problemText(parseProblem(res.error.code));
+    this.schedule();
+  }
+
+  /** The word on this card's fix that "Add to dictionary" adds, or null. */
+  private cardWord(id: number): string | null {
+    const s = this.session.state;
+    const issue = s.issues.find((i) => i.id === id);
+    return issue ? dictionaryWordFor(issue, s.text) : null;
+  }
+
+  private readonly addWordFromCard = (id: number, e: MouseEvent) => {
+    if (!e.isTrusted || this.busy) return;
+    const word = this.cardWord(id);
+    if (word) void this.addWord(word, () => this.opts.ask({ action: "dictionaryAdd", word }));
+  };
+
+  /** "You often keep X": Add (the worker adds it and stops counting it), Not now, or Never. */
+  private readonly answerOffer = (id: number, answer: OfferAnswer, e: MouseEvent) => {
+    if (!e.isTrusted || this.busy) return;
+    const word = this.cardWord(id);
+    if (!word) return;
+    if (answer === "add") {
+      void this.addWord(word, () => this.opts.ask({ action: "dictionaryOffer", word, answer }));
+      return;
+    }
+    void this.opts.ask({ action: "dictionaryOffer", word, answer });
+    this.schedule();
+  };
+
+  /** Undo of "Added X": the word leaves the dictionary and, if the text is as it was, its cards come back. */
+  private readonly undoAdd = async (e: MouseEvent) => {
+    const added = this.added;
+    if (!e.isTrusted || !added) return;
+    this.added = null;
+    this.schedule();
+    const res = await this.opts.ask({ action: "dictionaryRemove", word: added.word });
+    if (!res.ok) return;
+    if (this.session.state.text === added.snap.state.text) {
+      this.session.restore(added.snap);
+      this.session.setDictionary(this.dict().words.filter((w) => w !== added.word));
+    }
+    this.basicText = null;
+    this.armBasic();
+    this.schedule();
+  };
+
   private readonly dismiss = (id: number) => {
-    this.session.dismiss(id);
+    const issue = this.session.dismiss(id);
+    if (issue) this.noteDismissal(issue.original);
     if (this.focusIssue === id) {
       this.focusIssue = null;
       this.cardOpen = false;
@@ -845,7 +951,10 @@ export class Controller {
   private readonly wrong = (id: number, e: MouseEvent) => {
     if (!e.isTrusted) return;
     const card = cards(this.session.state).find((c) => c.id === id);
-    if (card) this.openForm(openDraft("suggestion", this.feedbackState(), card));
+    if (!card) return;
+    // "Wrong suggestion" counts as a dismissal toward "You often keep X" (plan §3.4).
+    this.noteDismissal(card.original);
+    this.openForm(openDraft("suggestion", this.feedbackState(), card));
   };
 
   private readonly report = (e: MouseEvent) => {
@@ -999,7 +1108,13 @@ export class Controller {
     let card: CardView | null = null;
     const rateKey = this.ratingKey();
     if (this.cardOpen) {
-      const all = cards(s);
+      // Each card's dictionary action: a word that would take the fix away, asked about when often kept.
+      const dismissals = this.dict().dismissals;
+      const all = cards(s).map((c) => {
+        const issue = s.issues.find((i) => i.id === c.id);
+        const word = issue ? dictionaryWordFor(issue, s.text) : null;
+        return word ? { ...c, dictWord: word, offer: shouldOffer(dismissals, word) } : c;
+      });
       let at = place.card({ x: pillAt.x, y: pillAt.y, ...PILL }, CARD, area);
       if (this.focusIssue !== null) {
         const box = markBoxes.find((m) => m.id === this.focusIssue);
@@ -1033,6 +1148,7 @@ export class Controller {
         canRate: rateKey !== null,
         thanks: Date.now() < this.thanksUntil,
         fbNote: this.fbNote,
+        added: this.added?.word ?? null,
       };
       // The bundled Tibetan font, loaded the first time a card shows Tibetan (plan §8).
       if (all.some((c) => isTibetan(c.word.before + c.word.after + c.explanation)) || getLang() === "bo") {
@@ -1100,6 +1216,9 @@ export class Controller {
           draftSend: (e: MouseEvent) => void this.draftSend(e),
           draftClose: this.draftClose,
           assist: this.assist.actions,
+          addWord: this.addWordFromCard,
+          offer: this.answerOffer,
+          undoAdd: (e: MouseEvent) => void this.undoAdd(e),
           cardLeave: () => {
             this.inCard = false;
             if (this.focusIssue !== null) this.onMouseMove(new MouseEvent("mousemove", { clientX: -1, clientY: -1 }));

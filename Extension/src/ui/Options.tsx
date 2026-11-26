@@ -1,6 +1,7 @@
 // Options page (plan §4 step 8, §7.5): UI language, translate-to language, "Check while I type",
 // "Close when I click outside" (selection assist),
-// the sites the user turned off, the built-in never-check list (read-only), privacy links.
+// the personal dictionary, the sites the user turned off, the built-in never-check list (read-only),
+// privacy links.
 
 import { useEffect, useState } from "preact/hooks";
 import { LANGUAGES } from "../core/languages";
@@ -8,6 +9,8 @@ import { languageLabel } from "../overlay/LanguagePicker";
 import { t, type MessageKey } from "../i18n";
 import { BUILT_IN_SITES, type BlockReason } from "../policy/sites";
 import { normalizeHost, withSite, type Settings, type SettingsStore, type UiLang } from "../settings";
+import type { DictionaryAccess } from "../dictionary";
+import { DictionarySection } from "./DictionarySection";
 
 export const SUPPORT_MAIL = "mailto:support@yiglychecker.com?subject=Yigly%20browser%20extension%3A%20a%20site%20that%20doesn%27t%20work";
 
@@ -17,7 +20,7 @@ export function builtInByReason(): { reason: BlockReason; hosts: string[] }[] {
   return REASON_ORDER.map((reason) => ({ reason, hosts: BUILT_IN_SITES.filter(([, r]) => r === reason).map(([h]) => h) }));
 }
 
-export function Options({ settings: store, onLangChange }: { settings: SettingsStore; onLangChange?: (lang: UiLang) => void }) {
+export function Options({ settings: store, onLangChange, dictionary }: { settings: SettingsStore; onLangChange?: (lang: UiLang) => void; dictionary?: DictionaryAccess }) {
   const [s, setS] = useState<Settings | null>(null);
   const [draft, setDraft] = useState("");
   const [invalid, setInvalid] = useState(false);
@@ -127,6 +130,8 @@ export function Options({ settings: store, onLangChange }: { settings: SettingsS
           </span>
         </label>
       </section>
+
+      {dictionary ? <DictionarySection access={dictionary} /> : null}
 
       <section>
         <h2>{t("options.offSites")}</h2>

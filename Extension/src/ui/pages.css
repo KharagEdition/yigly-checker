@@ -79,6 +79,12 @@ input, select { font: inherit; color: inherit; background: var(--bg); border: 1p
 .add-site { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
 .add-site .field { margin: 10px 0 0; flex: 1 1 220px; }
 .add-site .error { flex-basis: 100%; }
+.add-word { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
+.add-word .field { margin: 10px 0 0; flex: 1 1 220px; }
+.add-word .error { flex-basis: 100%; }
+.search-words { margin-top: 12px; }
+.words { max-height: 320px; overflow-y: auto; margin-top: 8px; }
+.dictionary .count { font-weight: normal; font-size: 13px; }
 details { margin: 6px 0; }
 summary { cursor: pointer; }
 .hosts { columns: 2; font-size: 13px; color: var(--muted); }

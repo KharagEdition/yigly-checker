@@ -8,6 +8,7 @@ import { handleExternal, startSignIn } from "../src/bg/signin";
 import { tokens } from "../src/bg/tokens";
 import { allowedSender, parseWorkerRequest } from "../src/bg/wire";
 import { createWorker, toBase64 } from "../src/bg/worker";
+import { createDictionary, withUserWords } from "../src/bg/dictionary";
 
 const FONT_PATH = "/fonts/NotoSerifTibetan-tibetan.woff2";
 /** Harper's WebAssembly, copied into the package at build time (wxt.config.ts). */
@@ -15,6 +16,8 @@ const HARPER_WASM_PATH = "/harper/harper_wasm_bg.wasm";
 
 export default defineBackground(() => {
   const api = new ApiClient(__YIGLY_API_BASE__, tokens);
+  // The personal dictionary: kept in storage.local, synced with the account by this worker only.
+  const dictionary = createDictionary({ area: browser.storage.local, api, store: tokens });
   let fontB64: Promise<string> | null = null;
   // British English: closer to how our users write than American (research run, 2026-11-18).
   const linter = lazyLinter(async () => {
@@ -22,14 +25,22 @@ export default defineBackground(() => {
     await harper.setup();
     // Tibetan and Himalayan names, places and foods are real words, not spelling mistakes.
     await harper.importWords(himalayanWords());
-    return { lint: (text: string) => harper.lint(text, { language: "plaintext" }) };
+    // The user's own words too, brought up to date before each lint (they change in any tab).
+    const userWords = withUserWords(harper, () => dictionary.words());
+    return {
+      lint: async (text: string) => {
+        await userWords().catch(() => undefined); // basicCheck's filter still keeps the words
+        return harper.lint(text, { language: "plaintext" });
+      },
+    };
   });
   const worker = createWorker({
     api,
     store: tokens,
+    dictionary,
     startSignIn: () => startSignIn(__YIGLY_WEBSITE__),
     appVersion: browser.runtime.getManifest().version,
-    basic: (text) => basicCheck(linter, text),
+    basic: async (text) => basicCheck(linter, text, await dictionary.words()),
     openTab: async (url) => {
       await browser.tabs.create({ url });
     },
@@ -64,6 +75,9 @@ export default defineBackground(() => {
     );
     return true;
   });
+
+  // The account's list when the worker starts (only when signed in and the copy is old).
+  void dictionary.refresh();
 
   browser.runtime.onInstalled.addListener((details) => {
     if (details.reason === "install") void browser.tabs.create({ url: browser.runtime.getURL("/welcome.html") });

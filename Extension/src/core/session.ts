@@ -9,6 +9,7 @@
 // 5 s timer and the request, then hands the answer back. A ticket or request that was cancelled
 // (the Rust `job.abort()`) is recognised by its job number and ignored.
 
+import { filterAnswer, wordFromSpan } from "../../../shared/basic-check/dictionary";
 import type { Correction, PossibleIssue } from "./api-types";
 import {
   acceptableReplacement,
@@ -324,6 +325,35 @@ function keyOf(i: ReviewIssue): string {
   return i.options ? `${i.original}→?` : `${i.original}→${i.replacement}`;
 }
 
+/**
+ * The fixes without those that touch a word of the user's dictionary (shared filterAnswer, on the
+ * field's text): a fix that changes the word goes, a possible issue goes unless every option keeps it.
+ */
+export function withoutWords(issues: ReviewIssue[], text: string, words: readonly string[]): ReviewIssue[] {
+  if (!words.length || !issues.length) return issues;
+  const edit = (i: ReviewIssue) => ({ start_index: i.start, end_index: i.end, replacement: i.replacement, issue: i });
+  const out = filterAnswer(
+    text,
+    {
+      corrections: issues.filter((i) => !i.options).map(edit),
+      possibleIssues: issues.filter((i) => i.options).map((i) => ({ ...edit(i), options: i.options })),
+    },
+    words,
+  );
+  const keep = new Set([...out.corrections, ...(out.possibleIssues ?? [])].map((e) => e.issue));
+  return issues.filter((i) => keep.has(i));
+}
+
+/**
+ * The word "Add to dictionary" on this fix's card would add: its words as one valid entry (possessive
+ * dropped), and only when adding it would really take the fix away (a comma after "Samye" stays).
+ */
+export function dictionaryWordFor(issue: ReviewIssue, text: string): string | null {
+  const word = wordFromSpan(issue.original);
+  if (!word) return null;
+  return withoutWords([issue], text, [word]).length === 0 ? word : null;
+}
+
 function maxCharsOf(e: CheckError): number | null {
   const m = e.details?.maxChars;
   return typeof m === "number" && Number.isSafeInteger(m) && m >= 0 ? m : null;
@@ -368,6 +398,8 @@ export class CheckSession {
   private undoStack: string[] = [];
   private redoStack: string[] = [];
   private parked: Parked[] = [];
+  /** The user's personal dictionary: no fix that touches one of these is shown. */
+  private words: readonly string[] = [];
   private readonly now: () => number;
 
   constructor(options: SessionOptions = {}) {
@@ -385,6 +417,16 @@ export class CheckSession {
 
   setAutoCheck(on: boolean): void {
     this.auto = on;
+  }
+
+  /**
+   * The personal dictionary changed (added here, in another tab or on the options page): every open
+   * fix that touches one of its words goes at once, with no new check. Kept fields are filtered when
+   * they come back (resume).
+   */
+  setDictionary(words: readonly string[]): void {
+    this.words = [...words];
+    this.st.issues = withoutWords(this.st.issues, this.st.text, this.words);
   }
 
   private cancel(): void {
@@ -527,14 +569,18 @@ export class CheckSession {
         .map((i): ReviewIssue => ({ ...i, id: next++, basic: true }));
       s.status = "idle";
       s.fallback = true;
-      s.issues = [...shown, ...found].sort((a, b) => a.start - b.start);
+      s.issues = withoutWords([...shown, ...found].sort((a, b) => a.start - b.start), req.text, this.words);
       return null;
     }
     if (outcome.ok) {
       const r = outcome.response;
       const onText = toFieldOffsets(toIssues(r), req.part, r.original ?? "", req.offset);
       s.status = "ready";
-      s.issues = anchor(onText, req.text).filter((i) => !this.dismissed.has(keyOf(i)));
+      s.issues = withoutWords(
+        anchor(onText, req.text).filter((i) => !this.dismissed.has(keyOf(i))),
+        req.text,
+        this.words,
+      );
       s.honorific = r.honorificRegister ?? null;
       s.checkedText = req.text;
       s.requestId = outcome.requestId;
@@ -571,7 +617,7 @@ export class CheckSession {
       .filter((i) => !this.dismissed.has(keyOf(i)))
       .filter((i) => !full.some((f) => i.start < f.end && f.start < i.end))
       .map((i): ReviewIssue => ({ ...i, id: next++, basic: true }));
-    s.issues = [...full, ...found];
+    s.issues = withoutWords([...full, ...found], text, this.words);
     return true;
   }
 
@@ -626,6 +672,8 @@ export class CheckSession {
     this.undoStack = entry.snap.undo;
     this.redoStack = entry.snap.redo;
     this.dismissed = entry.dismissed;
+    // A word added to the dictionary while away takes its fixes with it.
+    this.st.issues = withoutWords(this.st.issues, this.st.text, this.words);
     // Follows any change made while away (and starts the auto-check for it).
     return { ticket: this.setText(text, caret) };
   }
@@ -776,13 +824,15 @@ export class CheckSession {
     return { before: s.text, after: text, edits };
   }
 
-  dismiss(id: number): void {
+  /** Dismisses a fix; returns it (its words count toward the dictionary offer), or null. */
+  dismiss(id: number): ReviewIssue | null {
     const issue = this.st.issues.find((i) => i.id === id);
     if (issue) {
       this.dismissed.add(keyOf(issue));
       this.record(issue, "dismissed");
     }
     this.st.issues = this.st.issues.filter((i) => i.id !== id);
+    return issue ? { ...issue } : null;
   }
 
   /** Puts back the text from before the last change, one step at a time. */
