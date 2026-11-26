@@ -28,6 +28,12 @@ export const firestoreUserSource: UserSource = {
       last = ids[ids.length - 1];
     }
   },
+  /** Deletion tombstones (account.service.ts) last 31 days; filtered by time here (no composite index). */
+  async deletedSince(since: Date): Promise<string[]> {
+    const snap = await firestoreDb.collection('blocked_users').where('reason', '==', 'account_deleted').get();
+    const from = since.toISOString();
+    return snap.docs.filter((d) => String(d.data().blockedAt ?? '') >= from).map((d) => d.id);
+  },
   defaultTier: () => configRepository.getDefaultTier(),
   wordLimits: () => configRepository.getWordLimits(),
 };

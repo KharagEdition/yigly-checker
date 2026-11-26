@@ -2,7 +2,7 @@
  * Daily snapshot (plan §10 step 10): users_daily rows follow the consent rule D3; the job replaces
  * today's partition and merges identities from recent events only. No Firestore, no BigQuery.
  */
-import { toUsersDailyRow, type UsersDailyInput } from '../../../src/analytics/snapshot/users-daily';
+import { toUsersDailyRow, wordBucket, type UsersDailyInput } from '../../../src/analytics/snapshot/users-daily';
 import { runAnalyticsSnapshot, usageCounts, type UserSource } from '../../../src/analytics/snapshot/snapshot.service';
 import { IDENTITIES_MERGE_SQL } from '../../../src/analytics/snapshot/identities.sql';
 import { Warehouse } from '../../../src/analytics/warehouse/warehouse';
@@ -80,20 +80,28 @@ describe('toUsersDailyRow', () => {
     ['under 18', { profile: profile({ ageGroup: 'under_18' }) }],
     ['analytics consent off', { profile: profile({ consent: { analytics: false, marketing: false, research: false, consentedAt: 'x' } }) }],
     ['no profile yet', { profile: null }],
-  ])('%s: counted, but no uid, no exact times, no profile answers, no sign-up context', (_name, over) => {
-    const row = toUsersDailyRow(input(over as Partial<UsersDailyInput>));
+  ])('%s: counted, but nothing that could single the person out (also across days)', (_name, over) => {
+    const base = input(over as Partial<UsersDailyInput>);
+    const row = toUsersDailyRow({ ...base, user: { ...base.user, role: 'admin', groupId: 'beta-schools' } });
     expect(row.uid).toBeNull();
     expect(row.consent_ok).toBe(false);
-    expect(row.created_at).toBeNull();
-    expect(row.last_seen_at).toBeNull();
-    for (const k of ['age_group', 'gender', 'country_stated', 'region_stated', 'occupation', 'tibetan_level', 'heard_from', 'signup_platform', 'signup_ip_country'] as const) {
+    for (const k of [
+      'created_day', 'created_at', 'last_seen_day', 'last_seen_at', 'group_id', 'sign_in_provider',
+      'age_group', 'gender', 'country_stated', 'region_stated', 'occupation', 'tibetan_level', 'heard_from',
+      'signup_platform', 'signup_ip_country',
+    ] as const) {
       expect(row[k]).toBeNull();
     }
     expect(row.writes_for).toEqual([]);
-    // Totals still work: the day, plan and words are kept.
-    expect(row.created_day).toBe('2026-10-01');
-    expect(row.plan).toBe('starter');
-    expect(row.words_month).toBe(3400);
+    expect(row.role).toBe('staff'); // admin, owner, tester, … are few: only user | staff
+    // Totals still work: plan kept, words as a bucket (3 400 → 1 000, 120 → 100).
+    expect(row.plan).toBe('premium');
+    expect(row.words_month).toBe(1000);
+    expect(row.words_today).toBe(100);
+  });
+
+  it('word buckets', () => {
+    expect([0, 1, 99, 100, 999, 1000, 54_321, 250_000].map(wordBucket)).toEqual([0, 1, 1, 100, 100, 1000, 10_000, 100_000]);
   });
 
   it('an expired temporary tier falls back to the default tier', () => {
@@ -128,8 +136,10 @@ describe('usageCounts', () => {
   });
 });
 
-function source(pages: number): UserSource {
+function source(pages: number, deleted: string[][] = []): UserSource {
+  let call = 0;
   return {
+    deletedSince: jest.fn(async () => deleted[Math.min(call++, deleted.length - 1)] ?? []),
     async *pages() {
       for (let p = 0; p < pages; p++) {
         yield {
@@ -156,6 +166,28 @@ describe('runAnalyticsSnapshot', () => {
     const merge = calls.query.find((q) => q.query.startsWith('\nMERGE'))!;
     expect(merge.query).toContain('`yigly-checker.analytics.identities`');
     expect(merge.params).toEqual({ now: NOW, lookback_days: 3 });
+    // Pairs older than the events they came from expire.
+    const expire = calls.query.find((q) => q.query.includes('last_seen < TIMESTAMP_SUB'))!;
+    expect(expire.params).toEqual({ now: NOW, days: 400 });
+  });
+
+  it('an account deleted while the job reads Firestore is not loaded', async () => {
+    const { port, calls } = fakePort();
+    const result = await runAnalyticsSnapshot(new Warehouse(port, CFG), source(2, [['a1', 'b0']]), NOW);
+    const uids = calls.load[0].content.trim().split('\n').map((l) => JSON.parse(l).uid);
+    expect(uids).toEqual(['a0', null]); // a1 and b0 (no consent: no uid in its row) are both dropped
+    expect(result.usersDaily).toMatchObject({ rows: 2, droppedDeleted: 2, cleanedAfterLoad: 0 });
+  });
+
+  it('an account deleted during the load is deleted again, with a parameter, and its identities too', async () => {
+    const { port, calls } = fakePort();
+    const result = await runAnalyticsSnapshot(new Warehouse(port, CFG), source(1, [[], ['a0'], ['a0']]), NOW);
+    const cleanup = calls.query.find((q) => q.query.startsWith('DELETE FROM `yigly-checker.analytics.users_daily`'))!;
+    expect(cleanup.query).toBe('DELETE FROM `yigly-checker.analytics.users_daily` WHERE day = @day AND uid IN UNNEST(@uids)');
+    expect(cleanup.params).toEqual({ day: '2026-11-27', uids: ['a0'] });
+    const ids = calls.query.find((q) => q.query.startsWith('DELETE FROM `yigly-checker.analytics.identities` WHERE user_id'))!;
+    expect(ids.params).toEqual({ uids: ['a0'] });
+    expect(result).toMatchObject({ ok: true, usersDaily: { cleanedAfterLoad: 1 }, identities: { erased: 1 } });
   });
 
   it('one part failing does not stop the other, and the run reports not ok', async () => {

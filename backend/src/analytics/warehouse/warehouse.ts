@@ -73,8 +73,9 @@ export function renderSql(sql: string, cfg: Pick<WarehouseConfig, 'projectId' | 
 
 /** Names of the @parameters a SQL text uses. */
 export function sqlParamNames(sql: string): string[] {
-  // One left-to-right pass, so a quote inside a comment or "--" inside a string is read correctly.
-  const noStrings = sql.replace(/'(?:[^'\\]|\\.)*'|--[^\n]*/g, ' ');
+  // One left-to-right pass over strings, quoted names and comments, so a quote inside a comment or
+  // "--" inside a string is read correctly.
+  const noStrings = sql.replace(/'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|`[^`]*`|--[^\n]*|\/\*[\s\S]*?\*\//g, ' ');
   return [...new Set([...noStrings.matchAll(/@([A-Za-z_][A-Za-z0-9_]*)/g)].map((m) => m[1]))].sort();
 }
 
@@ -173,7 +174,12 @@ export class Warehouse {
     }
     const file = path.join(os.tmpdir(), `yigly-${table}-${randomUUID()}.ndjson`);
     try {
-      await fs.promises.writeFile(file, rows.map((r) => JSON.stringify(r)).join('\n') + (rows.length ? '\n' : ''), 'utf8');
+      // Owner-only and must not exist yet: the file holds account data until the load finishes.
+      await fs.promises.writeFile(file, rows.map((r) => JSON.stringify(r)).join('\n') + (rows.length ? '\n' : ''), {
+        encoding: 'utf8',
+        mode: 0o600,
+        flag: 'wx',
+      });
       await this.bq.load({ dataset, table: target }, file, schema);
     } finally {
       await fs.promises.rm(file, { force: true });

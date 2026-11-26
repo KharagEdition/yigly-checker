@@ -4,9 +4,11 @@
  * The dashboard reads this table instead of Firestore.
  *
  * Consent rule D3 (same as events, analytics/user-context.ts): when the user has no profile, is
- * under 18, or turned analytics off, the row is still written (so totals are right) but without
- * the uid, the exact timestamps, or any profile answer: only plan, role, group, consent flags,
- * day of sign-up and words used. `toUsersDailyRow` is pure and unit-tested.
+ * under 18, or turned analytics off, the row is still written (so totals are right) but with
+ * nothing that could single the person out, also across days: no uid, no dates, no group, no
+ * sign-in provider, no profile answers, role only as user/staff, words only as a bucket (WORD_BUCKETS,
+ * the bucket's lower bound). What is left: plan, role bucket, consent flags, word bucket.
+ * `toUsersDailyRow` is pure and unit-tested.
  */
 import type { TableField } from '@google-cloud/bigquery';
 import { allowsPersonalData, type ProfileDoc } from '../../domain/profile';
@@ -20,13 +22,13 @@ export const USERS_DAILY_SCHEMA: TableField[] = [
   { name: 'snapshot_at', type: 'TIMESTAMP', mode: 'REQUIRED' },
   { name: 'uid', type: 'STRING', description: 'Null without analytics consent (D3)' },
   { name: 'consent_ok', type: 'BOOL', mode: 'REQUIRED', description: 'Adult with a profile and analytics consent on' },
-  { name: 'created_day', type: 'DATE' },
+  { name: 'created_day', type: 'DATE', description: 'Consent only' },
   { name: 'created_at', type: 'TIMESTAMP', description: 'Consent only' },
-  { name: 'last_seen_day', type: 'DATE' },
+  { name: 'last_seen_day', type: 'DATE', description: 'Consent only' },
   { name: 'last_seen_at', type: 'TIMESTAMP', description: 'Consent only' },
   { name: 'tier', type: 'STRING', description: 'Stored tier after expiry (free | starter | premium | paid)' },
   { name: 'plan', type: 'STRING', description: 'free | starter | premium' },
-  { name: 'role', type: 'STRING' },
+  { name: 'role', type: 'STRING', description: 'Without consent only user | staff' },
   { name: 'group_id', type: 'STRING' },
   { name: 'sign_in_provider', type: 'STRING' },
   { name: 'has_profile', type: 'BOOL' },
@@ -43,8 +45,8 @@ export const USERS_DAILY_SCHEMA: TableField[] = [
   { name: 'consent_research', type: 'BOOL' },
   { name: 'signup_platform', type: 'STRING', description: 'From the user record (sign-up context, plan step 2), consent only' },
   { name: 'signup_ip_country', type: 'STRING', description: 'Consent only' },
-  { name: 'words_today', type: 'INT64' },
-  { name: 'words_month', type: 'INT64' },
+  { name: 'words_today', type: 'INT64', description: 'Without consent: bucket lower bound (0, 1, 100, 1000, …)' },
+  { name: 'words_month', type: 'INT64', description: 'Without consent: bucket lower bound' },
   { name: 'word_period', type: 'STRING', description: 'day | month: which counter the plan limits' },
   { name: 'word_limit', type: 'INT64', description: "The plan's word limit for its period; null = unlimited (groups/overrides not applied)" },
 ];
@@ -98,6 +100,15 @@ export interface UsersDailyRow {
 }
 
 const UNLIMITED_ROLES = new Set(['admin', 'owner']);
+
+/** Lower bounds of the word buckets used without consent: 0, 1–99, 100–999, 1k–9 999, … */
+export const WORD_BUCKETS = [0, 1, 100, 1_000, 10_000, 100_000] as const;
+
+export function wordBucket(words: number): number {
+  let b = 0;
+  for (const lower of WORD_BUCKETS) if (words >= lower) b = lower;
+  return b;
+}
 const PREMIUM_ROLES = new Set(['tester', 'admin', 'owner']);
 
 function toIso(v: SnapshotUser['createdAt']): string | null {
@@ -131,20 +142,23 @@ export function toUsersDailyRow({ user, profile, usage, defaultTier, wordLimits,
   const limits = wordLimits[plan];
   const p = consent ? profile : null;
 
+  const wordsToday = usage?.today ?? 0;
+  const wordsMonth = usage?.thisMonth ?? 0;
+
   return {
     day: now.toISOString().slice(0, 10),
     snapshot_at: now.toISOString(),
     uid: consent ? user.uid : null,
     consent_ok: consent,
-    created_day: createdAt?.slice(0, 10) ?? null,
+    created_day: consent ? (createdAt?.slice(0, 10) ?? null) : null,
     created_at: consent ? createdAt : null,
-    last_seen_day: lastSeenAt?.slice(0, 10) ?? null,
+    last_seen_day: consent ? (lastSeenAt?.slice(0, 10) ?? null) : null,
     last_seen_at: consent ? lastSeenAt : null,
     tier,
     plan,
-    role,
-    group_id: code(user.groupId, 64),
-    sign_in_provider: code(user.signInProvider),
+    role: consent ? role : role === 'user' ? 'user' : 'staff',
+    group_id: consent ? code(user.groupId, 64) : null,
+    sign_in_provider: consent ? code(user.signInProvider) : null,
     has_profile: Boolean(profile),
     age_group: code(p?.ageGroup),
     gender: code(p?.gender),
@@ -159,8 +173,8 @@ export function toUsersDailyRow({ user, profile, usage, defaultTier, wordLimits,
     consent_research: profile ? profile.consent?.research === true : null,
     signup_platform: consent ? code(user.signupPlatform) : null,
     signup_ip_country: consent ? code(user.signupIpCountry, 2) : null,
-    words_today: usage?.today ?? 0,
-    words_month: usage?.thisMonth ?? 0,
+    words_today: consent ? wordsToday : wordBucket(wordsToday),
+    words_month: consent ? wordsMonth : wordBucket(wordsMonth),
     word_period: limits.period,
     word_limit: UNLIMITED_ROLES.has(role) ? null : limits.words,
   };
