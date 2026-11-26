@@ -1020,6 +1020,7 @@ impl Popup {
                     explanation: i.explanation.clone(),
                     word: i.word_change(&text),
                     options: i.options.clone(),
+                    basic: i.basic,
                 })
                 .collect();
             let sure = cards.iter().filter(|c| c.options.is_none()).count();
@@ -1253,6 +1254,7 @@ mod tests {
                     original: from_utf16(&units[used.start..used.end]),
                     corrected: selection::apply_inside(&units, &used, &fixes),
                 }),
+                fallback: None,
             })
         }
     }
@@ -1311,7 +1313,7 @@ mod tests {
     async fn the_client_drops_a_fix_outside_the_range_even_if_the_server_sends_it() {
         // A misbehaving server: every fix, whatever the range.
         let api = FakeApi::new(|text: &str, _, _| {
-            Ok(CheckResponse { original: text.into(), corrections: vec![correction(text, "dont", "doesn't"), correction(text, "has", "have")], possible_issues: vec![], honorific_register: None, meta: None, selection: None })
+            Ok(CheckResponse { original: text.into(), corrections: vec![correction(text, "dont", "doesn't"), correction(text, "has", "have")], possible_issues: vec![], honorific_register: None, meta: None, selection: None, fallback: None })
         });
         let p = popup(api);
         p.open(&target("i has a apple and she dont know", "has a"));
@@ -1355,6 +1357,7 @@ mod tests {
                     honorific_register: None,
                     meta: None,
                     selection: Some(SelectionAnswer { start: n(&e["start"]), end: n(&e["end"]), original: e["original"].as_str().unwrap().into(), corrected: e["corrected"].as_str().unwrap().into() }),
+                    fallback: None,
                 })
             });
             let p = popup(api);

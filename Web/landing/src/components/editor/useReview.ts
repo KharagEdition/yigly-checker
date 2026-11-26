@@ -329,11 +329,16 @@ function describeCorrections(corrections: Correction[]): string {
 
 export function useReview(editor: Editor | null, options: ReviewOptions) {
   const [issues, setIssues] = useState<ReviewIssue[]>([]);
+  /** The issues of the last render, for code that runs after an await (applyResult). */
+  const issuesNow = useRef(issues);
+  issuesNow.current = issues;
   const [activeId, setActiveId] = useState<string | null>(null);
   const [status, setStatus] = useState<ReviewStatus>("idle");
   const [error, setError] = useState<ApiError | null>(null);
   const [tooLong, setTooLong] = useState(0);
   const [checkedAt, setCheckedAt] = useState<Date | null>(null);
+  /** The last run got the server's rules answer (the AI was down) for some paragraphs: they show basic fixes only. */
+  const [aiUnavailable, setAiUnavailable] = useState(false);
   /** The last check that went to the server: what the thumbs under the summary rate. */
   const [lastCheck, setLastCheck] = useState<FeedbackTarget | null>(null);
 
@@ -477,6 +482,9 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
       track("check_requested", { trigger: force ? "button" : "auto", language: languageOf(allText), text_chars: allText.length });
       let sent = 0;
       let shown = 0;
+      /** Requests the AI answered, and requests answered by the server's rules (the AI was down). */
+      let aiAnswered = 0;
+      let fallbacks = 0;
       let language = "";
       const inputs: string[] = [];
       const outputs: string[] = [];
@@ -489,7 +497,8 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
           requests++;
           let result: Awaited<ReturnType<typeof apiClient.checkGrammar>>;
           try {
-            result = await apiClient.checkGrammar({ text, language: "auto" });
+            // Whole paragraphs: when the AI is down the server may answer with its rules (fallback).
+            result = await apiClient.checkGrammar({ text, language: "auto", allowRulesFallback: true });
           } catch (e) {
             // The plan allows fewer characters than we assumed (the quota had not loaded yet):
             // batch again under the server's limit instead of stopping.
@@ -508,17 +517,26 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
             throw e;
           }
           sent++;
-          if (!result.fromDevice) opts.current.onCharged(countWords(text).billable);
+          // The AI was down and the server answered with its rules: shown like the instant check,
+          // not saved, not charged (the server refunded the words), and the paragraphs stay unchecked.
+          const fallback = result.fallback === "rules";
+          if (!result.fromDevice && !fallback) opts.current.onCharged(countWords(text).billable);
           language = result.language || language;
           const check = { requestId: result.requestId, model: result.meta?.model, provider: result.meta?.provider, language: result.language };
-          shown += applyResult(editor, batch, text, result.corrections, check, result.possibleIssues ?? [], result.meta?.cacheVersion);
+          shown += applyResult(editor, batch, text, result.corrections, check, result.possibleIssues ?? [], result.meta?.cacheVersion, fallback);
+          if (fallback) {
+            fallbacks++;
+            continue;
+          }
+          aiAnswered++;
           batch.forEach((t) => checked.current.add(t));
           inputs.push(text);
           outputs.push(describeCorrections(result.corrections));
           // A run of several requests is rated as one result; the last request's id joins it to the server's record.
           last = { feature: "grammar", ...check, inputText: inputs.join(SEPARATOR), outputText: outputs.join("\n") };
         }
-        setCheckedAt(new Date());
+        // Only an AI answer makes the text "checked": a run answered only by the rules is not.
+        if (aiAnswered) setCheckedAt(new Date());
         if (shown) track("suggestion_shown", { count: shown, language: language || languageOf(allText) });
       } catch (e) {
         const err = e instanceof ApiError ? e : new ApiError(opts.current.failedMessage, "ERROR", 0);
@@ -530,6 +548,7 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
       } finally {
         running.current = false;
         setStatus("idle");
+        if (sent) setAiUnavailable(fallbacks > 0);
         if (last) setLastCheck(last);
         if (sent) opts.current.onRunFinished();
         const again = rerun.current;
@@ -545,7 +564,7 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
   runRef.current = run;
 
   /** Shows a request's suggestions; returns how many it put on screen. */
-  function applyResult(ed: Editor, batch: string[], text: string, corrections: Correction[], check: ReviewIssue["check"], possible: PossibleIssue[] = [], version?: string): number {
+  function applyResult(ed: Editor, batch: string[], text: string, corrections: Correction[], check: ReviewIssue["check"], possible: PossibleIssue[] = [], version?: string, rulesOnly = false): number {
     // A possible issue is drawn like a correction whose replacement is its first option (or the text itself
     // when it is advice only); `alt` marks it and carries every option.
     const items: Array<Correction & { alt?: string[] }> = [
@@ -565,7 +584,7 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
     const used = new Set<number>();
     const found: ReviewIssue[] = [];
     const c = getCache();
-    noteVersion(c, version);
+    if (!rulesOnly) noteVersion(c, version);
     const now = Date.now();
 
     batch.forEach((paraText, i) => {
@@ -588,19 +607,29 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
         if (corr.original === corr.replacement && !corr.alt) continue;
         stored.push({ type: (corr.error_type ?? "grammar") as IssueType, s, e, o: corr.original, r: corr.replacement, x: corr.explanation, ...(corr.alt ? { alt: corr.alt } : {}) });
       }
-      c.entries.delete(hash(paraText));
-      c.entries.set(hash(paraText), { at: now, items: stored });
+      if (!rulesOnly) {
+        c.entries.delete(hash(paraText));
+        c.entries.set(hash(paraText), { at: now, items: stored });
+      }
 
       const bi = current.findIndex((b, idx) => !used.has(idx) && b.text === paraText);
       if (bi < 0) return; // edited while we were checking; it will be checked again
       used.add(bi);
       for (const st of stored) {
         if (dismissed.current.has(signature({ type: st.type, original: st.o, suggestion: st.r }))) continue;
-        found.push(toIssue(current[bi], st, check));
+        found.push(rulesOnly ? toIssue(current[bi], st, undefined, true) : toIssue(current[bi], st, check));
       }
     });
-    persist();
+    if (!rulesOnly) persist();
 
+    if (rulesOnly) {
+      // The AI was down: the suggestions already shown stay (the instant check's may be English fixes
+      // the server's rules did not make), and only the server's fixes on other words are added.
+      const overlaps = (list: ReviewIssue[]) => (f: ReviewIssue) => list.some((i) => f.from < i.to && i.from < f.to);
+      const fresh = found.filter((f) => !overlaps(issuesNow.current)(f));
+      setIssues((prev) => [...prev, ...fresh.filter((f) => !overlaps(prev)(f))].sort((a, b) => a.from - b.from));
+      return fresh.length;
+    }
     const covered = (pos: number) => batch.some((t) => current.find((b) => b.text === t && pos > b.pos && pos < b.pos + b.node.nodeSize));
     setIssues((prev) => [...prev.filter((i) => !covered(i.from)), ...found].sort((a, b) => a.from - b.from));
     return found.length;
@@ -798,5 +827,5 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
     [issues],
   );
 
-  return { issues, activeId, setActiveId, status, error, tooLong, checkedAt, lastCheck, accept, acceptAll, dismiss, checkNow, reset, paragraphOf, reportedSuggestions };
+  return { issues, activeId, setActiveId, status, error, tooLong, checkedAt, aiUnavailable, lastCheck, accept, acceptAll, dismiss, checkNow, reset, paragraphOf, reportedSuggestions };
 }

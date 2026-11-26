@@ -178,6 +178,12 @@ pub struct Assistant {
     sel: Mutex<SelWatch>,
 }
 
+/// The hovered fix the card shows, while it is still one of the fixes: an id that went (accepted,
+/// dismissed, replaced by a new answer) is never shown, and never names a different fix.
+fn live_focus(focus: Option<u32>, s: &SessionState) -> Option<u32> {
+    focus.filter(|id| s.issues.iter().any(|i| i.id == *id))
+}
+
 fn pill_kind(s: &SessionState, signed_in: bool) -> PillKind {
     if !signed_in {
         return PillKind::SignedOut;
@@ -249,7 +255,7 @@ impl Assistant {
             signed_in,
             card_open: self.card_open.load(Ordering::SeqCst),
             docked: dock.map(|d| if d.right { PillSide::Right } else { PillSide::Left }),
-            focus_issue: *self.focus_issue.lock().unwrap(),
+            focus_issue: live_focus(*self.focus_issue.lock().unwrap(), &session),
             auto_check,
             session,
         }
@@ -257,6 +263,13 @@ impl Assistant {
 
     /// Sends the view to every window.
     pub fn publish(&self) {
+        // The hovered fix went (accepted, dismissed, or replaced by a new answer): its card closes
+        // (close_card publishes again, with no fix in focus).
+        let focus = *self.focus_issue.lock().unwrap();
+        if focus.is_some() && live_focus(focus, &self.session.state()).is_none() {
+            self.close_card();
+            return;
+        }
         let _ = self.handle.emit("assistant", self.view());
     }
 
@@ -276,6 +289,10 @@ impl Assistant {
             }
         }
         self.session.set_auto_check(s.auto_check);
+        if s.auto_check {
+            // The instant check's window, made the first time it is needed.
+            crate::ensure_rules_window(&self.handle);
+        }
         // The tray's "Pause Yigly" follows "Show the Yigly pill" in Settings, whichever was used.
         if let Some(item) = self.pause_item.lock().unwrap().as_ref() {
             let _ = item.set_checked(crate::settings::paused(&s));
@@ -1283,8 +1300,28 @@ mod tests {
                 .map(|s| Correction { error_type: "grammar".into(), original: "has".into(), replacement: "have".into(), start_index: s, end_index: s + 3, explanation: String::new(), confidence: 0.9 })
                 .into_iter()
                 .collect();
-            Ok(CheckResult { response: CheckResponse { original: text.into(), corrections, possible_issues: vec![], honorific_register: None, meta: None, selection: None }, request_id: "r".into() })
+            Ok(CheckResult { response: CheckResponse { original: text.into(), corrections, possible_issues: vec![], honorific_register: None, meta: None, selection: None, fallback: None }, request_id: "r".into() })
         }
+    }
+
+    #[test]
+    fn a_focused_fix_that_is_gone_is_no_longer_focused() {
+        let fix = |id| crate::issue::ReviewIssue {
+            id,
+            kind: crate::issue::IssueType::Grammar,
+            start: 0,
+            end: 1,
+            original: "a".into(),
+            replacement: "b".into(),
+            explanation: String::new(),
+            confidence: 0.9,
+            options: None,
+            basic: false,
+        };
+        let s = SessionState { issues: vec![fix(4), fix(7)], ..Default::default() };
+        assert_eq!(live_focus(Some(7), &s), Some(7));
+        assert_eq!(live_focus(Some(3), &s), None, "the hovered fix went: the card does not name another");
+        assert_eq!(live_focus(None, &s), None);
     }
 
     #[tokio::test(start_paused = true)]

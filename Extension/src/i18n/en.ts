@@ -39,6 +39,7 @@ export const en = {
   "card.typeMore": "Type a little more, then click the pill to check.",
   "card.basic": "Basic check",
   "card.basicHint": "Found on this device without AI. Click the pill for the full check.",
+  "card.aiUnavailable": "AI check unavailable — showing basic fixes.",
   "card.noSuggestions": "No suggestions. Keep writing — Yigly checks as you go.",
   "card.noSuggestionsManual": "No suggestions. Click the pill to check again after you write more.",
   "card.finishTyping": "Finish typing first, then try again.",

@@ -1009,7 +1009,9 @@ export class Controller {
         this.notice ??
         (s.status === "error"
           ? s.error
-          : s.status === "ready" && all.length === 0
+          : s.fallback
+            ? t("card.aiUnavailable")
+            : s.status === "ready" && all.length === 0
             ? // The promise "checks as you go" holds only while auto-check runs.
               this.settings().autoCheck && !this.session.autoCheckStopped
               ? t("card.noSuggestions")

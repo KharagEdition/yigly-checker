@@ -85,7 +85,7 @@ export function ReviewPanel({
   documentTitle?: string;
 }) {
   const t = useT();
-  const { issues, activeId, setActiveId, status, error, tooLong, checkedAt, lastCheck, accept, acceptAll, dismiss, checkNow, paragraphOf, reportedSuggestions } = review;
+  const { issues, activeId, setActiveId, status, error, tooLong, checkedAt, aiUnavailable, lastCheck, accept, acceptAll, dismiss, checkNow, paragraphOf, reportedSuggestions } = review;
   const [filter, setFilter] = useState<Filter>("all");
   const [, tick] = useState(0);
   const activeRef = useRef<HTMLDivElement | null>(null);
@@ -118,7 +118,13 @@ export function ReviewPanel({
     return t("editor.checkedAgo", { n: Math.round(s / 60) });
   };
   const statusText =
-    status === "checking" ? t("editor.checking") : status === "waiting" ? t("editor.waiting") : since() || (autoOff ? t("editor.autoOff") : "");
+    status === "checking"
+      ? t("editor.checking")
+      : status === "waiting"
+        ? t("editor.waiting")
+        : aiUnavailable
+          ? t("editor.aiUnavailable")
+          : since() || (autoOff ? t("editor.autoOff") : "");
   const tibetan = isTibetan(docText);
   // Feedback on the check, whatever it found — also "No suggestions", after Accept all, and
   // after Check now when nothing new was sent (then there is no request id).

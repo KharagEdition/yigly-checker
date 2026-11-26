@@ -694,6 +694,51 @@ describe("basic check (local rules)", () => {
     ]);
   });
 
+  it("an 'AI is down' rules answer is shown like basic fixes and the text stays unchecked", () => {
+    const s = session();
+    s.setAutoCheck(false);
+    s.setText("I has a apple");
+    const req = s.check();
+    s.finishCheck(req!, { ok: true, response: { ...basicAnswer("I has a apple", "a apple", "an apple"), fallback: "rules" }, requestId: "r1" });
+    expect(s.state.issues.map((i) => [i.original, i.basic])).toEqual([["a apple", true]]);
+    expect(s.state.status).toBe("idle");
+    expect(s.state.checkedText).not.toBe("I has a apple");
+    expect(s.check()).not.toBeNull(); // Check now asks the AI again
+  });
+
+  // Review H1: the rules answer replaced the basic fixes (English with QUICK_ENGLISH_ENABLED off comes
+  // back empty), so the AI being down showed less than a plain error.
+  it("an empty 'AI is down' answer keeps the basic fixes and says the AI is unavailable", () => {
+    const s = session();
+    s.setAutoCheck(false);
+    s.setText("I has a apple");
+    s.finishBasic("I has a apple", basicAnswer("I has a apple", "a apple", "an apple"));
+    const req = s.check();
+    s.finishCheck(req!, { ok: true, response: { original: "I has a apple", corrections: [], fallback: "rules" }, requestId: "r1" });
+    expect(s.state.issues.map((i) => [i.original, i.basic])).toEqual([["a apple", true]]);
+    expect(s.state.fallback).toBe(true);
+    expect(s.state.status).toBe("idle");
+    expect(s.state.checkedText).toBeNull();
+    // The next check clears the note; an AI answer replaces the basic fixes as usual.
+    run(s, answering((t) => [correction(t, "has", "have")]), s.check());
+    expect(s.state.fallback).toBe(false);
+    expect(s.state.issues.map((i) => [i.original, i.basic])).toEqual([["has", undefined]]);
+  });
+
+  it("an 'AI is down' answer adds only the server's fixes that do not overlap the shown ones", () => {
+    const s = session();
+    s.setAutoCheck(false);
+    s.setText("I has a apple");
+    s.finishBasic("I has a apple", basicAnswer("I has a apple", "a apple", "an apple"));
+    const req = s.check();
+    const t = "I has a apple";
+    s.finishCheck(req!, { ok: true, response: { original: t, corrections: [correction(t, "has", "have"), correction(t, "apple", "pear")], fallback: "rules" }, requestId: "r1" });
+    expect(s.state.issues.map((i) => [i.original, i.basic])).toEqual([
+      ["has", true],
+      ["a apple", true],
+    ]);
+  });
+
   it("the full check replaces basic fixes; a failed full check keeps them", () => {
     const s = session();
     s.setAutoCheck(false);

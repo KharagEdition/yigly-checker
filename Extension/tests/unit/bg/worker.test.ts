@@ -68,12 +68,20 @@ describe("worker", () => {
     // A cached answer keeps the request id of the check that made it (feedback points at it).
     expect(await worker.handle({ action: "check", text: "Hello wrld" })).toEqual(reply);
     expect(call).toHaveBeenCalledTimes(1);
-    expect(call).toHaveBeenCalledWith(ENDPOINTS.check, "POST", { text: "Hello wrld", language: "auto" }, "req-1");
+    expect(call).toHaveBeenCalledWith(ENDPOINTS.check, "POST", { text: "Hello wrld", language: "auto", allowRulesFallback: true }, "req-1");
   });
 
   it("does not cache errors", async () => {
     const { worker, call } = setup();
     call.mockResolvedValue({ ok: false, error: { kind: "network" } });
+    await worker.handle({ action: "check", text: "abcdef" });
+    await worker.handle({ action: "check", text: "abcdef" });
+    expect(call).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not cache a rules-only answer (the AI was down): the next check asks the AI again", async () => {
+    const { worker, call } = setup();
+    call.mockResolvedValue({ ok: true, data: { corrections: [], fallback: "rules", engine: "rules" } });
     await worker.handle({ action: "check", text: "abcdef" });
     await worker.handle({ action: "check", text: "abcdef" });
     expect(call).toHaveBeenCalledTimes(2);

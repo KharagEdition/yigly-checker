@@ -48,6 +48,11 @@ export interface GrammarCheckRequest {
    * Leave it out for a normal check (docs/engineering/SELECTION-ASSIST.md §3).
    */
   selection?: { start: number; end: number };
+  /**
+   * Opt-in (whole-text checks only, never with `selection`): when the AI is down the server may answer
+   * with its rules only, marked `fallback: "rules"`. Left out, the server returns the error.
+   */
+  allowRulesFallback?: boolean;
 }
 
 export interface Correction {
@@ -87,7 +92,9 @@ export interface GrammarCheckResponse {
   possibleIssues?: PossibleIssue[];
   meta?: AiMeta;
   /** Which backend engine produced the result (v2 only). */
-  engine?: "languagetool" | "llm+diff";
+  engine?: "languagetool" | "llm+diff" | "rules";
+  /** The AI was down: this is the rules-only answer (nothing charged). Shown like the instant check. */
+  fallback?: "rules";
   /** Correction counts by error type (v2 only). */
   summary?: {
     total: number;
