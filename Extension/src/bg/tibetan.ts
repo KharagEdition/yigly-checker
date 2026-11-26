@@ -59,7 +59,27 @@ export function editsOnOriginal(text: string, fixed: string): Edit[] | null {
     }
   }
   if (cur !== fixed) return null;
-  return edits.filter((e) => text.slice(e.start, e.end) !== e.replacement);
+  return reachesFixed(
+    text,
+    edits.filter((e) => text.slice(e.start, e.end) !== e.replacement),
+    fixed,
+  );
+}
+
+/**
+ * `edits` when applying them to `text` gives exactly `fixed`, null otherwise. The replay reaching
+ * `fixed` says the engine's passes were followed; this says the mapping back onto the user's text
+ * was right too, so Accept all can never give a text the engine did not give.
+ */
+export function reachesFixed<E extends { start: number; end: number; replacement: string }>(text: string, edits: E[], fixed: string): E[] | null {
+  let out = "";
+  let at = 0;
+  for (const e of edits) {
+    if (e.start < at || e.end < e.start || e.end > text.length) return null; // unsorted or overlapping
+    out += text.slice(at, e.start) + e.replacement;
+    at = e.end;
+  }
+  return out + text.slice(at) === fixed ? edits : null;
 }
 
 /**

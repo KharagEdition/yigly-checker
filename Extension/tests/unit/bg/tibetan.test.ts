@@ -3,7 +3,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
 import { basicCheck, type Linter } from "../../../src/bg/basic";
-import { editsOnOriginal, tibetanBasicCheck } from "../../../src/bg/tibetan";
+import { editsOnOriginal, reachesFixed, tibetanBasicCheck } from "../../../src/bg/tibetan";
 import { detectRuleFindings, runTibetanRules } from "../../../src/bg/tibetan-engine";
 import { issueTypeFromErrorType, replaceRange } from "../../../src/core/issue";
 import { CheckSession, toIssues } from "../../../src/core/session";
@@ -90,6 +90,21 @@ describe("sure fixes on the user's text", () => {
       if (applyAll(text, pass1.map((f) => ({ start_index: f.start, end_index: f.end, replacement: f.replacement }))) !== fixed) multiPass++;
     }
     expect(multiPass).toBeGreaterThan(0); // the cases where one fix makes another rule apply are covered
+  });
+
+  it("keeps the edits only when applying them to the user's text gives the engine's text", () => {
+    const text = "ཁོང་གི་བོད་སཀད་ཡག་པོ་འདུག";
+    const fixed = runTibetanRules(text).text;
+    const edits = editsOnOriginal(text, fixed)!;
+    expect(edits).toHaveLength(1);
+    expect(reachesFixed(text, edits, fixed)).toBe(edits);
+    const e = edits[0]!;
+    // A wrong offset, a wrong replacement, two overlapping edits and an edit past the end are refused.
+    expect(reachesFixed(text, [{ ...e, start: e.start + 1, end: e.end + 1 }], fixed)).toBeNull();
+    expect(reachesFixed(text, [{ ...e, replacement: "སྐང" }], fixed)).toBeNull();
+    expect(reachesFixed(text, [e, { ...e, start: e.start + 1 }], fixed)).toBeNull();
+    expect(reachesFixed(text, [{ ...e, end: text.length + 1 }], fixed)).toBeNull();
+    expect(reachesFixed(text, [], fixed)).toBeNull();
   });
 
   it("keeps one underline per fix on a long text (the word diff would give one over everything)", () => {
