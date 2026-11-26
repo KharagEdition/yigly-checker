@@ -19,7 +19,9 @@ Yigly's own Mixpanel-style dashboard (plan [`docs/analytics/ANALYTICS-PLAN.md`](
 |---|---|
 | Overview: KPI row (vs previous 7 days, sparklines), attention list, checks per day | built |
 | Funnel: visit → paid, filters (platform, IP country, source, sign-up week) in the URL, A/B verdicts | built |
-| Retention & churn, Users + timeline, Rules vs AI, Who & where, Bots & abuse, Usage & cost, Errors, Payments | later PRs (plan §10 steps 14–15) |
+| Users: search (in the URL), per-user page with words, checks, health reasons, stated profile vs IP country, IP/location history, risk flags, feedback, paged timeline | built |
+| "View text" on a check (owner/admin only): asks for a reason, the backend logs the read; text is kept only in the open dialog | built |
+| Retention & churn, Rules vs AI, Who & where, Bots & abuse, Usage & cost, Errors, Payments | later PR (plan §10 step 15) |
 
 ## Develop
 

@@ -12,6 +12,7 @@ import type {
   StaffMe,
 } from "../../../../shared/analytics-contract";
 import type { DataProvider } from "../provider";
+import { sampleReveal, sampleTimeline, sampleUser, sampleUsers } from "./users";
 import { hashString, lastDays, mondayOf, seededRandom, sleep } from "./random";
 
 /**
@@ -188,15 +189,19 @@ export const SAMPLE_STAFF: StaffMe = {
 export function sampleProvider(opts: { delayMs?: number; now?: () => Date } = {}): DataProvider {
   const delay = opts.delayMs ?? 250;
   const now = opts.now ?? (() => new Date());
-  async function reply<T>(days: number, source: string, data: T): Promise<AnalyticsResponse<T>> {
+  async function reply<T>(days: number, source: string, data: T | (() => T)): Promise<AnalyticsResponse<T>> {
     if (delay) await sleep(delay);
-    return { meta: meta(now(), days, source), data };
+    return { meta: meta(now(), days, source), data: typeof data === "function" ? (data as () => T)() : data };
   }
   return {
     kind: "sample",
     me: () => reply(0, "sample", SAMPLE_STAFF),
     overview: () => reply(7, "sample:agg_overview_daily", sampleOverview(now())),
     funnel: (f) => reply(56, "sample:agg_funnel_weekly", sampleFunnel(now(), f)),
+    users: (q) => reply(28, "sample:users_daily", () => ({ users: sampleUsers(now(), q) })),
+    user: (uid) => reply(28, "sample:users_daily+safety.requests", () => sampleUser(now(), uid)),
+    userTimeline: (uid, before) => reply(90, "sample:events+check_results", () => sampleTimeline(now(), uid, before)),
+    revealText: (uid, requestId, reason) => reply(0, "sample:safety.texts", () => sampleReveal(now(), uid, requestId, reason)),
   };
 }
 

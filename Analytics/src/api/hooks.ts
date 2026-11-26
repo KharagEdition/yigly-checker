@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import type { SegmentFilters } from "../../../shared/analytics-contract";
 import { useAuth } from "../auth/AuthContext";
 import { ApiError } from "./client";
@@ -29,5 +29,30 @@ export function useFunnel(filters: SegmentFilters) {
     queryKey: [...base, "funnel", filters.platform ?? "", filters.country ?? "", filters.source ?? "", filters.week ?? "", filters.days ?? ""],
     queryFn: () => provider.funnel(filters),
     placeholderData: (prev) => prev,
+  });
+}
+
+export function useUsers(q: string) {
+  const { provider } = useAuth();
+  const base = useKeyBase();
+  return useQuery({ queryKey: [...base, "users", q], queryFn: () => provider.users(q), placeholderData: (prev) => prev });
+}
+
+export function useUser(uid: string) {
+  const { provider } = useAuth();
+  const base = useKeyBase();
+  return useQuery({ queryKey: [...base, "user", uid], queryFn: () => provider.user(uid), enabled: !!uid });
+}
+
+/** Timeline pages, newest first; `fetchNextPage` loads older items. */
+export function useTimeline(uid: string) {
+  const { provider } = useAuth();
+  const base = useKeyBase();
+  return useInfiniteQuery({
+    queryKey: [...base, "timeline", uid],
+    queryFn: ({ pageParam }) => provider.userTimeline(uid, pageParam),
+    initialPageParam: null as string | null,
+    getNextPageParam: (last) => last.data.nextBefore,
+    enabled: !!uid,
   });
 }

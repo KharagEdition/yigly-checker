@@ -8,6 +8,7 @@ import { useRoute } from "./lib/useRoute";
 import { FunnelScreen } from "./screens/Funnel";
 import { ComingSoon, ConfigError, Loading, NoAccess, SignIn } from "./screens/Gates";
 import { Overview } from "./screens/Overview";
+import { UsersScreen } from "./screens/Users";
 
 function Screens() {
   const { state, sample, signIn, signOut, retry } = useAuth();
@@ -33,6 +34,7 @@ function Screens() {
     <Shell screen={screen} me={access.me} sample={sample} onSignOut={sample ? undefined : () => void out()}>
       {screen === "overview" && <Overview />}
       {screen === "funnel" && <FunnelScreen route={route} go={(p) => go("funnel", p)} />}
+      {screen === "users" && <UsersScreen route={route} go={(p, rest) => go("users", p, rest)} />}
       {!BUILT.has(screen) && <ComingSoon screen={screen} />}
     </Shell>
   );
