@@ -56,8 +56,10 @@ cmd_areas() {
   while IFS= read -r f; do
     case "$f" in
       # The extension and the website bundle the Tibetan engine from these backend files
-      # (shared/basic-check/tibetan-engine.js), so a change to them is tested and built in all three areas.
-      backend/src/utils/tibetan/*|backend/src/utils/grammar-diff.ts|backend/src/utils/language.detector.ts) backend=true; extension=true; web=true ;;
+      # (shared/basic-check/tibetan-engine.js), and the basic check's script splitter and Harper lint
+      # code (shared/basic-check/split.ts, harper-lints.ts re-export backend/src/utils/basic-check/),
+      # so a change to them is tested and built in all three areas.
+      backend/src/utils/tibetan/*|backend/src/utils/grammar-diff.ts|backend/src/utils/language.detector.ts|backend/src/utils/basic-check/*) backend=true; extension=true; web=true ;;
       backend/*) backend=true ;;
       Web/landing/*|netlify.toml) web=true ;;
       Android/*) android=true ;;

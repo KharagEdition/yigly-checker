@@ -74,6 +74,10 @@ const envSchema = z.object({
   // Kill switch for the Tibetan rule safety net (particle agreement and shad / tsheg repairs applied
   // to the model's corrected text). 'false' returns the model's text unchanged.
   TIBETAN_RULES_ENABLED: z.string().transform(val => val !== 'false').default('true'),
+  // English rules (Harper) in the quick check and the AI-down fallback. Off by default: Harper takes
+  // about 340 MB of memory once loaded (measured 2026-11-25), too much for a 512 MB dyno next to the
+  // API. Tibetan rules work either way. Turn on only on a dyno with room (e.g. 1 GB).
+  QUICK_ENGLISH_ENABLED: z.string().transform(val => val === 'true').default('false'),
   // Kill switch for the Tibetan checklist added to the grammar prompt (honorific words, ergative).
   TIBETAN_PROMPT_HINTS_ENABLED: z.string().transform(val => val !== 'false').default('true'),
   // Pause between attempts inside the chain, in ms (kept tiny; tests set it to 0).
@@ -89,6 +93,7 @@ const envSchema = z.object({
   RATE_LIMIT_MAX_REQUESTS: z.string().default('60'),
   SSE_RATE_LIMIT_MAX: z.string().default('5'),
   USER_RATE_LIMIT_MAX: z.string().default('20'),  // per-uid, per window
+  QUICK_RATE_LIMIT_MAX: z.string().default('60'), // per-uid, per window, POST /v1/grammar/quick only
   USER_DAILY_QUOTA: z.string().default('50'),      // AI calls per user per day
 
   // Free try (public tool pages, no sign-in): per-visitor and site-wide daily caps

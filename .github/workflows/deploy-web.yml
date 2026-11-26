@@ -23,6 +23,7 @@ on:
       - "backend/src/utils/tibetan/**"
       - "backend/src/utils/grammar-diff.ts"
       - "backend/src/utils/language.detector.ts"
+      - "backend/src/utils/basic-check/**"
   workflow_dispatch:
     inputs:
       prod:

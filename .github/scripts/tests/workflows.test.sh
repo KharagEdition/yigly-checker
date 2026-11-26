@@ -71,7 +71,7 @@ result "a manual Deploy Web run defaults to a draft, not production" "$([ "$prod
 # The website bundles the instant check's shared code and the backend's Tibetan engine
 # (Web/landing/src/lib/basic-check): a change there must redeploy the site, not only the backend.
 web_paths=$(awk '/^    paths:/ { p = 1; next } p && /^      - / { print $2; next } p && !/^ *#/ { exit }' "$WF/deploy-web.yml")
-problems=$(for p in '"Web/landing/**"' '"shared/basic-check/**"' '"shared/rule-fixtures/**"' '"backend/src/utils/tibetan/**"' '"backend/src/utils/grammar-diff.ts"' '"backend/src/utils/language.detector.ts"'; do
+problems=$(for p in '"Web/landing/**"' '"shared/basic-check/**"' '"shared/rule-fixtures/**"' '"backend/src/utils/tibetan/**"' '"backend/src/utils/grammar-diff.ts"' '"backend/src/utils/language.detector.ts"' '"backend/src/utils/basic-check/**"'; do
   grep -qxF "$p" <<<"$web_paths" || echo "deploy-web.yml: push paths miss $p"
 done)
 result "Deploy Web runs when code the site bundles changes" "$problems"
