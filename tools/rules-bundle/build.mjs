@@ -9,7 +9,8 @@
 // Every build also proves the bundle right before writing anything: in a bare node:vm context (no
 // host globals, like QuickJS) it must pass shared/rule-fixtures/script-split.json and give, on all
 // 734 reviewed Tibetan benchmark texts and the mixed-script cases below, exactly what the extension's
-// basicCheck gives for Tibetan.
+// basicCheck gives for Tibetan. It must also pass every case of shared/rule-fixtures/dictionary.json
+// (the personal dictionary) and, with dictionary words, give what basicCheck gives with the same words.
 import { build } from "esbuild";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -87,6 +88,54 @@ for (const c of all) {
   const got = rules.tibetanQuickCheck(c.text);
   if (got !== want) problems.push(`tibetanQuickCheck ${c.id} differs from basicCheck`);
 }
+
+// The personal dictionary in the bundle: every case of its contract, and basicCheck's answer with words.
+const dict = JSON.parse(readFileSync(join(ROOT, "shared", "rule-fixtures", "dictionary.json"), "utf8"));
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const call = (fn, ...args) => JSON.parse(rules[fn](...args));
+for (const c of dict.validate) {
+  const want = c.ok ? { ok: true, word: c.word, script: c.script } : { ok: false, problem: c.problem };
+  if (!same(call("validateWord", c.input), want)) problems.push(`dictionary validate ${JSON.stringify(c.input)}`);
+}
+for (const c of dict.wordFromSpan) if (call("wordFromSpan", c.span) !== c.word) problems.push(`dictionary wordFromSpan ${c.span}`);
+for (const c of dict.find) {
+  const got = call("findWords", c.text, JSON.stringify(c.words)).map((m) => [m.start, m.end, m.word]);
+  if (!same(got, c.matches)) problems.push(`dictionary find ${c.name}`);
+}
+for (const c of dict.filter) {
+  const answer = { corrections: c.corrections, ...(c.possibleIssues ? { possibleIssues: c.possibleIssues } : {}) };
+  const got = call("filterAnswer", c.text, JSON.stringify(answer), JSON.stringify(c.words));
+  if (!same(got.corrections, c.keepCorrections.map((i) => c.corrections[i]))) problems.push(`dictionary filter ${c.name}`);
+  if (c.possibleIssues && !same(got.possibleIssues, c.keepPossible.map((i) => c.possibleIssues[i]))) problems.push(`dictionary filter ${c.name} (possible)`);
+}
+for (const c of dict.listOps) {
+  const got = call("applyListOps", JSON.stringify(c.words), JSON.stringify({ add: c.add, remove: c.remove }), c.max);
+  if (!same(got.words, c.result) || !same(got.rejected.map((r) => [r.word, r.problem]), c.rejected)) problems.push(`dictionary list ${c.name}`);
+}
+for (const c of dict.dismissals) {
+  let state = rules.emptyDismissals();
+  for (const [op, word, textKey, now] of c.steps) {
+    state = op === "dismiss" ? rules.noteDismissal(state, word, textKey, now) : rules.answerOffer(state, word, op, now);
+  }
+  for (const [word, want] of Object.entries(c.offer)) if (call("shouldOffer", state, word) !== want) problems.push(`dictionary dismissals ${c.name}: ${word}`);
+}
+if (!same(call("wordsInText", "momo and Samye, then momo.", JSON.stringify(["Samye", "momo", "Lhasa"]), 1), ["momo"])) problems.push("dictionary wordsInText");
+// tibetanQuickCheck with words gives basicCheck's answer with the same words. The words: each
+// syllable of the text's first fix (what a user would add after dismissing it), and an English word
+// that is in no Tibetan text. Checked on every text; the fixes it drops must be many.
+let droppedByWords = 0;
+for (const c of all) {
+  const before = expected.get(c.id);
+  const first = before.corrections[0];
+  const span = first ? c.text.slice(first.start_index, first.end_index) : "";
+  const list = [...new Set(span.split(/[་།\s]+/).map((s) => call("wordFromSpan", s)).filter(Boolean)), "Samye"];
+  const want = JSON.stringify(await reference(c.text, list));
+  if (rules.tibetanQuickCheck(c.text, JSON.stringify(list)) !== want) problems.push(`tibetanQuickCheck ${c.id} with words differs from basicCheck`);
+  droppedByWords += before.corrections.length - JSON.parse(want).corrections.length;
+  if (rules.tibetanQuickCheck(c.text, "[]") !== JSON.stringify(before)) problems.push(`tibetanQuickCheck ${c.id} with no words changed`);
+}
+if (droppedByWords < 100) problems.push(`dictionary words dropped only ${droppedByWords} fixes on the benchmark: the filter is not reached`);
+
 if (problems.length) {
   console.error(`The bundle does not match the TypeScript (${problems.length}):\n  ${problems.slice(0, 20).join("\n  ")}`);
   process.exit(1);
@@ -122,7 +171,9 @@ if (check) {
     );
     process.exit(1);
   }
-  console.log(`rules bundle up to date (${source.length} bytes; ${all.length} texts match basicCheck; ${splitCases.length} split cases pass)`);
+  console.log(
+    `rules bundle up to date (${source.length} bytes; ${all.length} texts match basicCheck, with and without dictionary words (${droppedByWords} fixes dropped); ${splitCases.length} split cases and the dictionary contract pass)`,
+  );
 } else {
   for (const [path, text] of outputs) {
     mkdirSync(dirname(path), { recursive: true });

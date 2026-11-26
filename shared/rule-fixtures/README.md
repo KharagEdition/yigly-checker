@@ -29,7 +29,9 @@ The phones cannot run TypeScript, so `tools/rules-bundle/build.mjs` (esbuild) bu
 `split.ts` (with the backend's Tibetan engine they import) into one JS file,
 `shared/rules-bundle/yigly-rules.min.js` (no host APIs; JSON in, JSON out through `globalThis.YiglyRules`),
 and writes `tibetan-quick-check.json`. Before writing, it proves the fresh bundle in a bare JS context
-against `script-split.json` and against `basicCheck` on all 734 reviewed Tibetan benchmark texts. Both
+against `script-split.json`, `dictionary.json` (the bundle also has the personal dictionary's functions;
+`tibetanQuickCheck(text, words?)` takes the words as a JSON array; the API is listed in
+`tools/rules-bundle/entry.ts`) and against `basicCheck`, with and without dictionary words, on all 734 reviewed Tibetan benchmark texts. Both
 files are committed; CI runs `node build.mjs --check` in the Android job and fails when either no longer
 matches a fresh build. After changing a Tibetan rule or anything in `shared/basic-check/`:
 
