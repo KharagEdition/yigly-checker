@@ -100,9 +100,10 @@ export const MODEL_REGISTRY: Record<string, ModelInfo> = {
     capability: 7,
     speed: 7,
     costEfficiency: 10,
-    // Novita only. DeepInfra returns "Provider returned error" for this model with the
-    // app's prompts, and one host keeps the prompt cache warm.
-    openrouter: { providerOrder: ['novita'] },
+    // Ant Digital (fp8) only. Novita stopped serving Ling (gone from OpenRouter by 2026-11-25).
+    // DeepInfra (fp4) also answers now, but is slower and was not benchmarked; one host keeps the
+    // prompt cache warm, and deepseek-v4-flash covers failures. Grammar benchmark 2026-11-25 ran here.
+    openrouter: { providerOrder: ['antdigital/fp8'] },
   },
   /** First fallback. Fastest good model (0.38 s median) at a similar price. */
   'deepseek/deepseek-v4-flash': {
