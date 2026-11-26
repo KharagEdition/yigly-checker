@@ -99,6 +99,25 @@ class TibetanRulesTest {
     }
 
     @Test
+    fun `a missing shad is a change of the syllable before it, and a name does not end the sentence`() = runBlocking {
+        // The bundle now widens an insertion (start == end) to the syllable before it, so a fix always
+        // has words to underline and to find again (ReviewIssue.locateIn); and the rules read the
+        // whole text, so the name in the middle does not get a shad added before it.
+        val text = "ཁོ་སློབ་གྲྭར་འགྲོ་གི་རེད Google ཁོ་ཡག་པོ་རེད"
+        val fix = rules.check(text)!!.corrections.single()
+        assertEquals("རེད", fix.original)
+        assertEquals("རེད།", fix.replacement)
+        assertEquals(text.lastIndexOf("རེད"), fix.startIndex)
+        assertEquals(text.length, fix.endIndex)
+        assertEquals("punctuation", fix.errorType)
+        val empty = cases("tibetan-quick-check.json").flatMap { c ->
+            c["corrections"].asJsonArray.map { it.asJsonObject }
+                .filter { it["start_index"].asInt >= it["end_index"].asInt }.map { c["id"].asString }
+        }
+        assertTrue("fixes with no words: $empty", empty.isEmpty())
+    }
+
+    @Test
     fun `an emoji before the Tibetan does not move the offsets`() = runBlocking {
         // Regression: JNI's "modified UTF-8" writes an emoji (outside the BMP) differently from
         // QuickJS's UTF-8, which moved every fix after it. Only ASCII crosses the bridge now.

@@ -11,7 +11,7 @@
 // whole text.
 
 import type { Correction, PossibleIssue } from "./types";
-import { dropOverlaps, latinWords, shiftToText, splitByScript } from "./split";
+import { dropOverlaps, latinWords, shiftToText, splitByScript, type Run } from "./split";
 import { tibetanRulesOn } from "./tibetan";
 
 /** Harper lint kinds that are shown. Precision on the benchmark: 85, 93, 97, 75, 100 %. */
@@ -104,6 +104,32 @@ export interface BasicAnswer {
 export const MAX_HARPER_RUNS = 20;
 
 /**
+ * The Tibetan half of the basic check on text that has Tibetan (`runs` = splitByScript(text)): the
+ * Tibetan rules on the whole text, keeping only their results inside a Tibetan stretch (from the first
+ * to the last Tibetan run between two English sentences), and the English sentences that end those
+ * stretches (for Harper). Synchronous and Harper-free, so the phones' quick check (quick.ts) uses it
+ * too and gives exactly basicCheck's Tibetan results. Results may overlap; the caller drops overlaps.
+ */
+export function tibetanInMixedText(
+  text: string,
+  runs: Run[],
+): { corrections: Partial<Correction>[]; possibleIssues: Partial<PossibleIssue>[]; english: Run[] } {
+  // English sentences: Harper reads them, and they end a Tibetan stretch.
+  const english = runs.filter((r) => r.script === "latin" && latinWords(r.text) >= MIN_LATIN_WORDS_IN_MIXED_TEXT);
+  const stretches: [number, number][] = [];
+  for (const r of runs) {
+    if (r.script !== "tibetan") continue;
+    const last = stretches[stretches.length - 1];
+    if (last && !english.some((e) => e.start >= last[1] && e.end <= r.start)) last[1] = r.end;
+    else stretches.push([r.start, r.end]);
+  }
+  const inStretch = (c: { start_index?: number; end_index?: number }) =>
+    stretches.some(([a, b]) => c.start_index! >= a && c.end_index! <= b);
+  const tibetan = tibetanRulesOn(text);
+  return { corrections: tibetan.corrections.filter(inStretch), possibleIssues: tibetan.possibleIssues.filter(inStretch), english };
+}
+
+/**
  * The basic check of `text`: an answer the session reads like a server's. Text with no Tibetan goes to
  * Harper whole, as it always did. Text with Tibetan is split by script: English runs long enough to be
  * a sentence (MIN_LATIN_WORDS_IN_MIXED_TEXT) go to Harper; everything else is Tibetan territory.
@@ -125,20 +151,9 @@ export async function basicCheck(linter: () => Promise<Linter>, text: string): P
     return { original: text, corrections: toCorrections(text, await (await linter()).lint(text)) };
   }
 
-  // English sentences: Harper reads them, and they end a Tibetan stretch.
-  const english = runs.filter((r) => r.script === "latin" && latinWords(r.text) >= MIN_LATIN_WORDS_IN_MIXED_TEXT);
-  const stretches: [number, number][] = [];
-  for (const r of runs) {
-    if (r.script !== "tibetan") continue;
-    const last = stretches[stretches.length - 1];
-    if (last && !english.some((e) => e.start >= last[1] && e.end <= r.start)) last[1] = r.end;
-    else stretches.push([r.start, r.end]);
-  }
-  const inStretch = (c: { start_index?: number; end_index?: number }) =>
-    stretches.some(([a, b]) => c.start_index! >= a && c.end_index! <= b);
-
-  const tibetan = tibetanRulesOn(text);
-  const corrections: Partial<Correction>[] = tibetan.corrections.filter(inStretch);
+  const tibetan = tibetanInMixedText(text, runs);
+  const corrections: Partial<Correction>[] = [...tibetan.corrections];
+  const english = tibetan.english;
   let englishSkipped = false;
   for (const run of english.slice(0, MAX_HARPER_RUNS)) {
     try {
@@ -148,7 +163,7 @@ export async function basicCheck(linter: () => Promise<Linter>, text: string): P
       englishSkipped = true; // this run is left to the full check; the Tibetan results still count
     }
   }
-  const answer: BasicAnswer = { original: text, corrections: dropOverlaps(corrections), possibleIssues: dropOverlaps(tibetan.possibleIssues.filter(inStretch)) };
+  const answer: BasicAnswer = { original: text, corrections: dropOverlaps(corrections), possibleIssues: dropOverlaps(tibetan.possibleIssues) };
   return englishSkipped ? { ...answer, englishSkipped: true } : answer;
 }
 

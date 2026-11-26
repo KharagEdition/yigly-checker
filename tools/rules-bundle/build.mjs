@@ -62,6 +62,11 @@ const mixed = [
   { id: "spaces-only", text: "  \n " },
   { id: "two-tibetan-paragraphs", text: `${withErrors[5].input}\n\n${withErrors[6].input}` },
   { id: "too-long", text: "ཀ་".repeat(2501) },
+  // A short English aside or a name inside a Tibetan sentence does not end it: the rules read the whole
+  // text, so no shad is added before the aside (a per-run check wrongly added one).
+  { id: "mixed-english-aside-after-tsheg", text: "ང་དཔེ་ཆ་འདི་ཀློག་གི་ཡིན་ (I read this book) ཞེས་བཤད་སོང་།" },
+  { id: "mixed-english-word-inside-sentence", text: "ཁྱེད་རང་ག་པར་ཕེབས་ཀྱི་ཡིན (where) ང་ཡང་འགྲོ་གི་ཡིན" },
+  { id: "mixed-name-between-sentences", text: "ཁོ་སློབ་གྲྭར་འགྲོ་གི་རེད Google ཁོ་ཡག་པོ་རེད" },
 ];
 const all = [...bo.map((c) => ({ id: c.id, text: c.input })), ...mixed];
 
