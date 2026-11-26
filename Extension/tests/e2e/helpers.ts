@@ -1,4 +1,4 @@
-import type { Page, Worker } from "@playwright/test";
+import type { BrowserContext, Page, Worker } from "@playwright/test";
 import { PAGES } from "./fixtures";
 
 export interface Logged {
@@ -10,6 +10,22 @@ export interface Logged {
 }
 export const log = async () => (await (await fetch(`${PAGES}/__log`)).json()) as Logged[];
 export const calls = async (path: string) => (await log()).filter((c) => c.path === path);
+
+/** The website sign-in tab the popup opens (src/bg/signin.ts startSignIn). */
+export const SIGNIN_PAGE = /\/extension-signin\?state=/;
+
+/**
+ * Runs `action` and returns the tab it opened, picked by its URL. Never wait for "the next page":
+ * on a fresh profile the worker also opens welcome.html (onInstalled), a few ms after the test
+ * starts. Usually that tab is already open before a test waits for one; under CPU load (the full
+ * gate) it arrives later and a plain waitForEvent("page") returns it instead of the tab the action
+ * opened. Playwright emits "page" once a tab has its first URL, so the predicate sees the real one.
+ */
+export async function openedTab(context: BrowserContext, url: RegExp, action: () => Promise<unknown>): Promise<Page> {
+  const opened = context.waitForEvent("page", { predicate: (p) => url.test(p.url()) });
+  await action();
+  return opened;
+}
 
 type Chrome = typeof chrome;
 const chromeOf = () => (globalThis as unknown as { chrome: Chrome }).chrome;

@@ -2,7 +2,7 @@
 // keyboard (EXT-20), an extension that went away (EXT-12), and the empty
 // card's words when auto-check is off. Input methods (EXT-21): check.spec.ts.
 import { PAGES, expect, test } from "./fixtures";
-import { calls, marks, panel, pill, setSettings, signIn } from "./helpers";
+import { calls, marks, openedTab, panel, pill, setSettings, signIn } from "./helpers";
 
 const CHECK = "/v1/grammar/check-v2";
 
@@ -59,10 +59,8 @@ test("See plans is a button the keyboard reaches (EXT-20)", async ({ context, wo
   await pill(page).click();
   const plans = panel(page).getByRole("button", { name: "See plans" });
   await expect(plans).toBeVisible();
-  const opened = context.waitForEvent("page");
   await plans.focus();
-  await page.keyboard.press("Enter");
-  const site = await opened;
+  const site = await openedTab(context, /#pricing/, () => page.keyboard.press("Enter"));
   expect(site.url()).toContain("#pricing");
 });
 
