@@ -1,6 +1,6 @@
 // Splits a text into runs by script, so that each rule engine only ever judges its own language:
 // English sentences go to Harper, the Tibetan rule engine's results are kept only in the Tibetan parts
-// (Extension/src/bg/basic.ts), everything else is not checked.
+// (basic.ts), everything else is not checked.
 //
 // Pure string logic with no imports, so every client can run it: the extension, the web app, the
 // desktop app and the backend today, and a Kotlin and a Swift port later. The contract is

@@ -37,7 +37,9 @@ export function contentSecurityPolicy(env: HeaderEnv, desktopSignIn = false): st
 
   const directives: Record<string, string[]> = {
     "default-src": ["'self'"],
-    "script-src": ["'self'", "'unsafe-inline'", "https://apis.google.com", ...(env.dev ? ["'unsafe-eval'"] : [])],
+    // 'wasm-unsafe-eval': Harper (the instant English check) is WebAssembly. It allows compiling .wasm,
+    // not eval() of strings.
+    "script-src": ["'self'", "'unsafe-inline'", "'wasm-unsafe-eval'", "https://apis.google.com", ...(env.dev ? ["'unsafe-eval'"] : [])],
     "style-src": ["'self'", "'unsafe-inline'"],
     "img-src": ["'self'", "data:", "blob:", "https://*.googleusercontent.com"],
     "font-src": ["'self'", "data:"],

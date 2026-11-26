@@ -1,0 +1,288 @@
+import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
+import { Editor } from "@tiptap/core";
+import StarterKit from "@tiptap/starter-kit";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const api = vi.hoisted(() => {
+  class ApiError extends Error {
+    constructor(message: string, public code: string, public status: number, public details?: Record<string, unknown>) {
+      super(message);
+    }
+  }
+  return { ApiError, checkGrammar: vi.fn() };
+});
+vi.mock("@/lib/api-client", () => ({ ApiError: api.ApiError, apiClient: { checkGrammar: api.checkGrammar } }));
+const analytics = vi.hoisted(() => ({ track: vi.fn() }));
+vi.mock("@/lib/analytics", () => ({ track: analytics.track, languageOf: () => "en" }));
+const basic = vi.hoisted(() => ({ check: vi.fn(), warm: vi.fn() }));
+vi.mock("@/lib/basic-check", () => ({ basicCheckText: basic.check, warmUpBasicCheck: basic.warm }));
+
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { BASIC_MAX_PER_RUN, pendingOutputText, useReview, type ReviewIssue } from "./useReview";
+
+const SENTENCE = "She go to school.";
+/** What the instant check answers for SENTENCE: "go" → "goes". */
+const instant = {
+  original: SENTENCE,
+  corrections: [{ error_type: "grammar", original: "go", replacement: "goes", start_index: 4, end_index: 6, explanation: "Subject-verb agreement.", confidence: 0.8 }],
+};
+
+let editor: Editor;
+const opts = { maxChars: null, onCharged: vi.fn(), onRunFinished: vi.fn(), enabled: true, auto: true, failedMessage: "failed", uid: "user-a" };
+const mount = (o: Partial<typeof opts> = {}) => renderHook(() => useReview(editor, { ...opts, ...o }));
+const aiAnswer = (corrections: unknown[]) => ({ corrections, possibleIssues: [], language: "en", requestId: "r1", meta: { cacheVersion: "v1" } });
+
+beforeEach(() => {
+  localStorage.clear();
+  analytics.track.mockReset();
+  api.checkGrammar.mockReset();
+  basic.check.mockReset();
+  basic.warm.mockReset();
+  basic.check.mockResolvedValue(instant);
+  editor = new Editor({ extensions: [StarterKit] });
+  editor.commands.setContent(`<p>${SENTENCE}</p>`);
+});
+afterEach(() => {
+  cleanup(); // unmount the hook, so its timers do not run in the next test
+  editor.destroy();
+});
+
+describe("the instant check in the editor", () => {
+  it("shows a suggestion from the rules shortly after a pause, with no request to the server", async () => {
+    const { result } = mount();
+    await waitFor(() => expect(result.current.issues).toHaveLength(1), { timeout: 1200 });
+    const [issue] = result.current.issues;
+    expect(issue).toMatchObject({ basic: true, original: "go", suggestion: "goes", type: "grammar" });
+    expect(editor.state.doc.textBetween(issue!.from, issue!.to)).toBe("go");
+    expect(api.checkGrammar).not.toHaveBeenCalled();
+  });
+
+  it("reads each paragraph text once", async () => {
+    const { result } = mount();
+    await waitFor(() => expect(result.current.issues).toHaveLength(1), { timeout: 1200 });
+    act(() => editor.commands.insertContentAt(editor.state.doc.content.size, " "));
+    await new Promise((r) => setTimeout(r, 700));
+    expect(basic.check.mock.calls.filter((c) => c[0] === SENTENCE)).toHaveLength(1);
+  });
+
+  it("does nothing when 'Check while I type' is off", async () => {
+    const { result } = mount({ auto: false });
+    await new Promise((r) => setTimeout(r, 700));
+    expect(basic.check).not.toHaveBeenCalled();
+    expect(result.current.issues).toEqual([]);
+  });
+
+  it("stays quiet when the rules cannot load (offline on a first visit)", async () => {
+    basic.check.mockRejectedValue(new Error("wasm failed"));
+    const { result } = mount();
+    await new Promise((r) => setTimeout(r, 700));
+    expect(result.current.issues).toEqual([]);
+    expect(result.current.error).toBeNull();
+  });
+
+  it("the AI check replaces the instant suggestions of the paragraph", async () => {
+    const { result } = mount({ auto: true });
+    await waitFor(() => expect(result.current.issues).toHaveLength(1), { timeout: 1200 });
+    api.checkGrammar.mockResolvedValue(aiAnswer([{ error_type: "grammar", original: "She go", replacement: "She goes", start_index: 0, end_index: 6, explanation: "Agreement.", confidence: 0.9 }]));
+    act(() => result.current.checkNow());
+    await waitFor(() => expect(result.current.issues.some((i) => !i.basic)).toBe(true));
+    expect(result.current.issues).toHaveLength(1);
+    expect(result.current.issues[0]).toMatchObject({ original: "She go", suggestion: "She goes" });
+    expect(result.current.issues[0]!.basic).toBeUndefined();
+  });
+
+  it("accepting an instant fix still leaves the paragraph for the AI check", async () => {
+    const { result } = mount();
+    await waitFor(() => expect(result.current.issues).toHaveLength(1), { timeout: 1200 });
+    api.checkGrammar.mockResolvedValue(aiAnswer([]));
+    act(() => result.current.accept(result.current.issues[0]!.id));
+    expect(editor.getText()).toBe("She goes to school.");
+    act(() => result.current.checkNow());
+    const sent = () => api.checkGrammar.mock.calls.map((c) => c[0].text as string);
+    await waitFor(() => expect(sent()).toContain("She goes to school."));
+  });
+
+  it("warms Harper up when the editor is focused", async () => {
+    mount();
+    act(() => {
+      editor.emit("focus", { editor, event: new FocusEvent("focus"), transaction: editor.state.tr });
+    });
+    await waitFor(() => expect(basic.warm).toHaveBeenCalled());
+  });
+});
+
+const CACHE = "yigly.reviewCache.v2";
+const sent = () => api.checkGrammar.mock.calls.map((c) => c[0].text as string);
+const aiFix = (original: string, replacement: string, start: number) => ({ error_type: "grammar", original, replacement, start_index: start, end_index: start + original.length, explanation: "x", confidence: 0.9 });
+const rule = (text: string, original: string, replacement: string) => ({
+  original: text,
+  corrections: [{ error_type: "grammar", original, replacement, start_index: text.indexOf(original), end_index: text.indexOf(original) + original.length, explanation: "x", confidence: 0.8 }],
+});
+const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** Types at the end of the first paragraph (inside it, before its closing token). */
+const typeAtEndOfFirst = (text: string) => editor.commands.insertContentAt(editor.state.doc.firstChild!.nodeSize - 1, text);
+
+describe("instant and AI suggestions together", () => {
+  it("instant suggestions in an AI-checked paragraph are never saved as the AI's answer", async () => {
+    basic.check.mockResolvedValue({ original: SENTENCE, corrections: [] });
+    api.checkGrammar.mockResolvedValue(aiAnswer([]));
+    const { result } = mount();
+    act(() => result.current.checkNow());
+    await waitFor(() => expect(sent()).toContain(SENTENCE));
+    // The user types, the rules flag "go", the user deletes what they typed: the text is the checked one again.
+    basic.check.mockImplementation(async (t: string) => rule(t, "go", "goesRULE"));
+    act(() => {
+      typeAtEndOfFirst(" x");
+    });
+    await waitFor(() => expect(result.current.issues.some((i) => i.basic)).toBe(true), { timeout: 1500 });
+    act(() => {
+      const end = editor.state.doc.firstChild!.nodeSize - 1;
+      editor.commands.deleteRange({ from: end - 2, to: end });
+    });
+    expect(editor.getText()).toBe(SENTENCE);
+    await pause(700);
+    expect(localStorage.getItem(CACHE) ?? "").toContain("user-a");
+    expect(localStorage.getItem(CACHE) ?? "").not.toContain("goesRULE");
+  });
+
+  it("a saved AI answer with no suggestions removes the instant ones too", async () => {
+    // First visit: the AI checks the paragraph and finds nothing; that answer is kept on this device.
+    basic.check.mockResolvedValue({ original: SENTENCE, corrections: [] });
+    api.checkGrammar.mockResolvedValue(aiAnswer([]));
+    const first = mount();
+    act(() => first.result.current.checkNow());
+    await waitFor(() => expect(localStorage.getItem(CACHE) ?? "").toContain("user-a"));
+    first.unmount();
+    // Next visit: the rules flag "go" before the AI pass restores the saved (empty) answer.
+    basic.check.mockResolvedValue(instant);
+    api.checkGrammar.mockClear();
+    const { result } = mount();
+    await waitFor(() => expect(result.current.issues).toHaveLength(1), { timeout: 1200 });
+    await waitFor(() => expect(result.current.issues).toEqual([]), { timeout: 2500 });
+    expect(api.checkGrammar).not.toHaveBeenCalled();
+  });
+
+  it("an instant fix on words an AI suggestion already covers is not shown twice", async () => {
+    basic.check.mockResolvedValue({ original: SENTENCE, corrections: [] });
+    api.checkGrammar.mockResolvedValue(aiAnswer([aiFix("go", "goes", 4)]));
+    const { result } = mount();
+    act(() => result.current.checkNow());
+    await waitFor(() => expect(result.current.issues).toHaveLength(1));
+    basic.check.mockImplementation(async (t: string) => rule(t, "go", "goes"));
+    act(() => {
+      typeAtEndOfFirst(" Yes");
+    });
+    await waitFor(() => expect(basic.check.mock.calls.map((c) => c[0])).toContain(`${SENTENCE} Yes`), { timeout: 1500 });
+    await pause(50);
+    expect(result.current.issues).toHaveLength(1);
+    expect(result.current.issues[0]!.basic).toBeUndefined();
+  });
+
+  it("two paragraphs with the same text both get the instant suggestions", async () => {
+    editor.commands.setContent(`<p>${SENTENCE}</p><p>${SENTENCE}</p>`);
+    const { result } = mount();
+    await waitFor(() => expect(result.current.issues).toHaveLength(2), { timeout: 1500 });
+    expect(new Set(result.current.issues.map((i) => i.from)).size).toBe(2);
+  });
+
+  it("accepting an AI fix in a paragraph that also shows instant fixes leaves it for the AI", async () => {
+    const text = "She go to school and the cat sit.";
+    editor.commands.setContent(`<p>${text}</p>`);
+    basic.check.mockResolvedValue({ original: text, corrections: [] });
+    api.checkGrammar.mockResolvedValue(aiAnswer([aiFix("She go", "She goes", 0)]));
+    const { result } = mount();
+    act(() => result.current.checkNow());
+    await waitFor(() => expect(result.current.issues).toHaveLength(1));
+    // The user types at the end: the AI fix on untouched words stays, the rules find a new one.
+    basic.check.mockImplementation(async (t: string) => rule(t, "sit", "sits"));
+    act(() => {
+      typeAtEndOfFirst(" today");
+    });
+    await waitFor(() => expect(result.current.issues.some((i) => i.basic)).toBe(true), { timeout: 1500 });
+    api.checkGrammar.mockClear();
+    api.checkGrammar.mockResolvedValue(aiAnswer([]));
+    act(() => result.current.accept(result.current.issues.find((i) => !i.basic)!.id));
+    const after = editor.getText();
+    expect(after.startsWith("She goes")).toBe(true);
+    act(() => result.current.checkNow());
+    await waitFor(() => expect(sent()).toContain(after));
+  });
+
+  it("Accept all decides per paragraph: the AI-checked one stays checked, the other gets its AI check", async () => {
+    const p1 = "She go to school.";
+    const p2 = "The cat sit here.";
+    editor.commands.setContent(`<p>${p1}</p><p>${p2}</p>`);
+    basic.check.mockImplementation(async (t: string) => ({ original: t, corrections: [] }));
+    api.checkGrammar.mockResolvedValue(aiAnswer([aiFix("go", "goes", 4)]));
+    const { result } = mount();
+    act(() => result.current.checkNow());
+    await waitFor(() => expect(result.current.issues).toHaveLength(1));
+    // The second paragraph is edited (no longer AI-checked) and the rules flag it.
+    basic.check.mockImplementation(async (t: string) => (t.startsWith("The cat") ? rule(t, "sit", "sits") : { original: t, corrections: [] }));
+    act(() => {
+      editor.commands.insertContentAt(editor.state.doc.content.size - 1, " now");
+    });
+    await waitFor(() => expect(result.current.issues.some((i) => i.basic)).toBe(true), { timeout: 1500 });
+    api.checkGrammar.mockClear();
+    api.checkGrammar.mockResolvedValue(aiAnswer([]));
+    act(() => result.current.acceptAll(result.current.issues.map((i) => i.id)));
+    expect(editor.getText()).toBe("She goes to school.\n\nThe cat sits here. now");
+    act(() => result.current.checkNow());
+    await waitFor(() => expect(api.checkGrammar).toHaveBeenCalled());
+    expect(sent()).toEqual(["The cat sits here. now"]);
+  });
+});
+
+describe("the instant check keeps going", () => {
+  it("one failure of the rules does not stop the other paragraphs", async () => {
+    editor.commands.setContent(`<p>${SENTENCE}</p><p>Another line here.</p>`);
+    basic.check.mockImplementation(async (t: string) => {
+      if (t === SENTENCE) throw new Error("wasm");
+      return rule(t, "line", "lines");
+    });
+    const { result } = mount();
+    await waitFor(() => expect(result.current.issues.map((i) => i.original)).toEqual(["line"]), { timeout: 1500 });
+  });
+
+  it("mixed text whose English could not be read shows its Tibetan results and is read again later", async () => {
+    basic.check.mockResolvedValue({ ...instant, englishSkipped: true });
+    const { result } = mount();
+    await waitFor(() => expect(result.current.issues).toHaveLength(1), { timeout: 1200 });
+    act(() => {
+      editor.commands.insertContentAt(editor.state.doc.content.size, "<p>Next.</p>");
+    });
+    await waitFor(() => expect(basic.check.mock.calls.filter((c) => c[0] === SENTENCE).length).toBeGreaterThan(1), { timeout: 1500 });
+  });
+
+  it("reads every paragraph of a long document, more than one run's worth, with no further typing", async () => {
+    const n = BASIC_MAX_PER_RUN + 5;
+    editor.commands.setContent(Array.from({ length: n }, (_, i) => `<p>Line number ${i}.</p>`).join(""));
+    basic.check.mockImplementation(async (t: string) => ({ original: t, corrections: [] }));
+    mount();
+    await waitFor(() => expect(new Set(basic.check.mock.calls.map((c) => c[0])).size).toBe(n), { timeout: 2500 });
+  });
+
+  it("loads the rules only when they run (not in the first download of the page)", () => {
+    const src = readFileSync(resolve(__dirname, "useReview.ts"), "utf8");
+    expect(src).not.toMatch(/^import\s+(?!type\b)[^;]*from\s+["']@\/lib\/basic-check["']/m);
+    expect(src).toContain('import("@/lib/basic-check")');
+  });
+});
+
+describe("instant suggestions are not reported as the AI's", () => {
+  it("leaves them out of the feedback text and the report, and tags their analytics as rules", async () => {
+    const { result } = mount();
+    await waitFor(() => expect(result.current.issues).toHaveLength(1), { timeout: 1200 });
+    expect(pendingOutputText(result.current.issues)).toBe("(no suggestions)");
+    expect(result.current.reportedSuggestions()).toEqual([]);
+    act(() => result.current.accept(result.current.issues[0]!.id));
+    expect(analytics.track).toHaveBeenCalledWith("suggestion_accepted", expect.objectContaining({ source: "rules" }));
+    expect(result.current.reportedSuggestions()).toEqual([]);
+  });
+
+  it("keeps the AI's own suggestions in the feedback text", () => {
+    const ai = { type: "grammar", original: "go", suggestion: "goes" } as ReviewIssue;
+    expect(pendingOutputText([ai, { ...ai, original: "sit", suggestion: "sits", basic: true }])).toBe('grammar: "go" → "goes"');
+  });
+});

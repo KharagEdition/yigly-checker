@@ -213,6 +213,7 @@ const en = {
   "footer.contact": "Contact",
   "footer.privacy": "Privacy Policy",
   "footer.terms": "Terms of Service",
+  "footer.notices": "Third-party notices",
   "footer.copyright": "© {year} Yigly Checker by {publisher}. All rights reserved.",
 
   // Sign-in
@@ -450,6 +451,8 @@ const bo: Record<keyof typeof en, string> = {
   "footer.contact": "འབྲེལ་གཏུག",
   "footer.privacy": "སྒེར་དོན་སྲུང་སྐྱོབ་སྒྲིག་གཞི།",
   "footer.terms": "ཞབས་ཞུའི་ཆ་རྐྱེན།",
+  // English until a native speaker reviews a Tibetan label (a licence notice, read in English).
+  "footer.notices": "Third-party notices",
   "footer.copyright": "© {year} {publisher} གྱི་ Yigly Checker། པར་དབང་ཡོངས་རྫོགས་ཉར་ཡོད།",
 
   // Sign-in

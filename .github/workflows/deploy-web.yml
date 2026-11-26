@@ -16,6 +16,13 @@ on:
       - "Web/landing/**"
       - "netlify.toml"
       - ".github/workflows/deploy-web.yml"
+      # Bundled into the editor's instant check (Web/landing/src/lib/basic-check): the shared rule code,
+      # its contract and the backend's Tibetan engine. A Tibetan rule fix must reach the site too.
+      - "shared/basic-check/**"
+      - "shared/rule-fixtures/**"
+      - "backend/src/utils/tibetan/**"
+      - "backend/src/utils/grammar-diff.ts"
+      - "backend/src/utils/language.detector.ts"
   workflow_dispatch:
     inputs:
       prod:
