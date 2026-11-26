@@ -434,7 +434,7 @@ interface AiProvider {
 |---------------------|-------------|
 | `AI_PROVIDER` | Primary AI provider: `gemini` \| `openai` \| `anthropic` |
 | `AI_FALLBACK_ENABLED` | Enable fallback to backup provider on failure |
-| `NODE_ENV` | `development` turns on full console logs and detailed errors (set it in `backend/.env` locally). `production` (the default when unset) writes **no logs** and shows users only a summary plus the error type. See `docs/ai-models/ENGLISH-MODEL-ROUTING.md`, "Logging and errors" |
+| `NODE_ENV` | `development` turns on full console logs and detailed errors (set it in `backend/.env` locally). `production` (the default when unset) writes **no logs** (only fixed startup, crash and "AI provider refused our account" sentences; see `docs/engineering/AI-PROVIDER-MONITORING.md`) and shows users only a summary plus the error type. See `docs/ai-models/ENGLISH-MODEL-ROUTING.md`, "Logging and errors" |
 | `GEMINI_MODEL` | Gemini model (default: `gemini-2.5-flash-lite`) |
 | `OPENROUTER_API_KEY` | OpenRouter key for the English model chain (`OpenRouter_API_KEY` also accepted). Without it English uses the default model. See `docs/ai-models/ENGLISH-MODEL-ROUTING.md` |
 | `AI_ENGLISH_CHAIN_ENABLED` | `false` turns the English chain off (English goes back to Gemini). Default `true` |

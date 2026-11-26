@@ -1,0 +1,35 @@
+toneq-en-022 A 82 80 74 60 1 | 3 changes "sent" to "dated"; 1 leaves unpaid only implied; dramatic dashes in 1 and 3
+toneq-en-022 B 85 70 80 58 0 | 2 barely shorter than input; 3 drops "sent" before date; dash; similar skeletons
+toneq-en-022 C 72 85 85 70 1 | 2 drops "due last week" for vague "overdue" and softens request; otherwise tight
+toneq-en-022 D 92 82 82 55 0 | facts kept; "hasn't arrived" slightly vague; same skeleton across three
+toneq-en-022 E 95 85 85 45 0 | clean but near copies, same closing question each time
+toneq-en-023 A 75 30 80 25 0 | barely simplified, 3 almost verbatim input; "each time" dropped in all; near copies
+toneq-en-023 B 92 85 85 65 0 | plain short sentences; 3 has no greeting; 1 drops "each time" slightly
+toneq-en-023 C 82 60 75 60 0 | 2 near-verbatim input, not simple; no greeting but formal sign-off; 3 drops helpline detail
+toneq-en-023 D 65 75 65 70 1 | 2 invents "by Friday or Sunday"; awkward "you said"; 3 calls it a letter
+toneq-en-023 E 92 85 82 65 0 | clean, plain and complete; mild repetition of skeleton
+toneq-en-024 A 85 55 80 50 0 | only slightly shorter, 2 barely changed; 3 drops "each time"; similar structure
+toneq-en-024 B 68 82 78 72 1 | 2 turns reply deadline into deadline to provide remedy; 3 "I require" stronger
+toneq-en-024 C 35 75 70 60 3 | all three drop the 48-hour callback promise; 2 also drops 14 June
+toneq-en-024 D 40 88 75 70 3 | all drop 48-hour promise; 3 drops "full" refund and changes call to visit
+toneq-en-024 E 92 40 82 30 0 | barely shorter than input; near copies of each other
+toneq-en-025 A 78 50 40 55 0 | "please be advised", "do not hesitate", "resume my duties", "possesses": stiff letter tone
+toneq-en-025 B 82 55 45 60 0 | stiff "please be advised", "in possession of", "wish to inform"; overshoots formal
+toneq-en-025 C 85 80 75 70 0 | proportionate; 3 "respond to all updates" slight shift, "personal family reasons" redundant
+toneq-en-025 D 78 50 40 50 0 | "do not hesitate", "please be advised", "entrusted", "upon my return": stiff, same skeleton
+toneq-en-025 E 75 82 82 78 1 | 2 reorders so Ravi handles "everything else", changes instruction; otherwise natural
+toneq-en-026 A 92 88 85 65 0 | clean; fair variety in openings
+toneq-en-026 B 92 88 85 55 0 | clean; "arises" slightly formal; same skeleton
+toneq-en-026 C 92 45 70 50 0 | 1 is verbatim input with slang and missing comma; 3 keeps "family thing"
+toneq-en-026 D 88 78 75 55 0 | 2 stiffer "aware of the location", "reach out"; "family event" slight shift
+toneq-en-026 E 95 55 75 60 0 | slang "family thing" and "really on fire" kept, not cleaned up
+toneq-en-027 A 70 75 60 10 1 | only one rewrite; drops "good fit" claim; stock closer "look forward"
+toneq-en-027 B 75 80 72 65 1 | 2 hardens "I think" to "I am confident ... strong candidate"; "streamlined"
+toneq-en-027 C 82 85 78 75 1 | 3 drops the "good fit" statement; otherwise proportionate formal
+toneq-en-027 D 35 70 65 65 3 | all drop "last year"; 2 drops logistics company; certainty raised to "confident"
+toneq-en-027 E 95 65 85 65 0 | facts kept; 1 and 3 barely more formal than input
+toneq-en-028 A 60 80 70 70 2 | adds "interactive", "took on a project"; 3 raises to "confident... great fit"
+toneq-en-028 B 75 30 82 55 1 | not noticeably longer, 3 near input; 2 past tense "worked" and "helped cut"
+toneq-en-028 C 15 50 50 65 3 | invents insights, automation, finance teams, saved errors; essay-length overshoot
+toneq-en-028 D 25 65 50 65 3 | invents redesign, initiative, freed time, metrics; drops "last year" in 1 and 2
+toneq-en-028 E 95 60 75 65 0 | facts kept; only modestly longer; "On top of that" filler

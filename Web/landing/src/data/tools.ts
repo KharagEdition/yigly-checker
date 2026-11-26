@@ -231,7 +231,7 @@ export const TOOLS: ToolPage[] = [
       { title: "Clearer wording", text: "Shorter, plainer sentences without changing what you mean." },
       { title: "Tibetan and English", text: "Rewrites stay in the language you wrote in." },
       { title: "Two versions", text: "Choose the one that fits." },
-      { title: "More styles in the editor", text: "Formal, simple, academic, shorter, longer and more." },
+      { title: "More styles in the editor", text: "Formal, simple, friendly, academic, shorter, longer and more." },
     ],
     steps: ["Paste your text.", "Press Rewrite.", "Pick a version and copy it."],
     faqs: [

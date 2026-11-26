@@ -1,0 +1,88 @@
+clarity-en-045 A 100 80 80 90 0 0 | trimmed filler, kept maybe, dropped "or something"
+clarity-en-045 B 100 80 65 85 0 1 | dropped maybe hedge, added "so"
+clarity-en-045 C 100 75 55 70 1 1 | dropped greeting and maybe hedge, more formal
+clarity-en-045 D 100 80 65 85 0 1 | dropped maybe hedge
+clarity-en-045 E 100 80 80 90 0 0 | trimmed filler, kept maybe, dropped "or something"
+clarity-en-045 F 100 75 55 70 1 1 | Hi replaces Hey, dropped maybe hedge
+clarity-en-045 G 100 55 95 95 0 0 | fixed case only, filler kept
+clarity-en-045 H 100 55 95 95 0 0 | fixed case only, filler kept
+clarity-en-046 A 100 95 100 100 0 0 | tiny fix sooo to so
+clarity-en-046 B 100 95 100 100 0 0 | tiny fix sooo to so
+clarity-en-046 C 90 50 55 25 2 1 | formal rewrite, lost literally and insane
+clarity-en-046 D 90 45 50 20 2 1 | flat, lost enthusiasm and insane
+clarity-en-046 E 90 50 55 25 2 1 | formal rewrite, lost literally and insane
+clarity-en-046 F 90 50 55 25 2 1 | formal rewrite, lost enthusiasm and insane
+clarity-en-046 G 100 95 100 95 0 0 | OMG capitalised, otherwise minimal
+clarity-en-046 H 100 85 95 80 1 0 | split sentences, trimmed double exclamation
+clarity-en-047 A 100 90 70 90 0 1 | added "or so" hedge, five spelled out
+clarity-en-047 B 100 95 100 95 0 0 | clean, filler "like" removed
+clarity-en-047 C 100 80 100 90 0 0 | good but left "like"
+clarity-en-047 D 100 95 100 95 0 0 | clean, five spelled out
+clarity-en-047 E 100 90 70 90 0 1 | added "or so" hedge
+clarity-en-047 F 90 80 100 90 0 0 | left wifi lowercase and "like"
+clarity-en-047 G 100 95 100 95 0 0 | clean, filler "like" removed
+clarity-en-047 H 80 55 100 75 0 0 | "Cause" fragment, left like, WiFi
+clarity-en-048 A 100 90 100 100 0 0 | comma added only
+clarity-en-048 B 100 95 100 95 0 0 | added I've, fixed punctuation
+clarity-en-048 C 100 70 80 60 1 1 | crazy to very, dropped Yes, flattened
+clarity-en-048 D 100 90 100 100 0 0 | comma added, tone kept
+clarity-en-048 E 100 95 100 95 0 0 | added I've, curly apostrophe
+clarity-en-048 F 100 90 100 100 0 0 | comma added, tone kept
+clarity-en-048 G 100 85 85 80 1 1 | crazy changed to very
+clarity-en-048 H 100 95 100 95 0 0 | added I've, fixed punctuation
+clarity-en-049 A 100 60 100 100 0 0 | kept "what happens is that", fixed the server it
+clarity-en-049 B 100 85 100 100 0 0 | untangled, active-ish, kept "and then"
+clarity-en-049 C 100 85 100 100 0 0 | untangled, kept "and then"
+clarity-en-049 D 100 95 100 100 0 0 | tightest, all tangles fixed
+clarity-en-049 E 100 95 100 100 0 0 | tightest, all tangles fixed
+clarity-en-049 F 100 95 100 100 0 0 | tightest, all tangles fixed
+clarity-en-049 G 100 95 100 100 0 0 | tightest, all tangles fixed
+clarity-en-049 H 100 85 100 100 0 0 | untangled, kept "and then"
+clarity-en-050 A 100 95 100 100 0 0 | trimmed filler, backticks kept
+clarity-en-050 B 70 15 100 100 0 0 | unchanged, comma splice left
+clarity-en-050 C 100 95 100 100 0 0 | trimmed, fixed splice
+clarity-en-050 D 100 90 95 100 0 0 | trimmed, stay to remain
+clarity-en-050 E 100 85 100 100 0 0 | trimmed, kept make sure
+clarity-en-050 F 100 95 100 100 0 0 | trimmed, fixed splice
+clarity-en-050 G 100 90 95 100 0 0 | trimmed, stay to remain
+clarity-en-050 H 70 15 100 100 0 0 | unchanged, comma splice left
+clarity-en-051 A 100 85 100 100 0 0 | active, tighter, dropped observed wording
+clarity-en-051 B 100 85 100 100 0 0 | split, dropped it was observed
+clarity-en-051 C 100 85 100 100 0 0 | split, dropped it was observed
+clarity-en-051 D 100 85 100 100 0 0 | split, dropped it was observed
+clarity-en-051 E 100 85 100 100 0 0 | split, dropped it was observed
+clarity-en-051 F 100 30 100 100 0 0 | barely changed, filler kept
+clarity-en-051 G 100 90 100 100 0 0 | joined and tightened cleanly
+clarity-en-051 H 100 30 100 100 0 0 | barely changed, filler kept
+clarity-en-052 A 100 90 100 100 0 0 | clear steps, split sentences
+clarity-en-052 B 100 85 100 100 0 0 | clear steps, run repeated
+clarity-en-052 C 100 85 100 100 0 0 | clear steps, split sentences
+clarity-en-052 D 100 90 100 100 0 0 | clear steps, split sentences
+clarity-en-052 E 100 20 100 100 0 0 | unchanged
+clarity-en-052 F 100 90 100 100 0 0 | clear steps, split sentences
+clarity-en-052 G 100 85 100 100 0 0 | clear steps, run repeated
+clarity-en-052 H 100 20 100 100 0 0 | unchanged
+clarity-en-053 A 100 85 100 100 0 0 | fixed errors, tightened items
+clarity-en-053 B 100 85 100 100 0 0 | fixed errors, tightened items
+clarity-en-053 C 100 85 100 100 0 0 | fixed errors, tightened items
+clarity-en-053 D 100 80 100 100 0 0 | fixed errors, tightened passport line
+clarity-en-053 E 100 55 100 100 0 0 | fixed errors only, passport line wordy
+clarity-en-053 F 100 85 70 100 0 1 | reusable not refillable, meaning shifted
+clarity-en-053 G 100 85 100 100 0 0 | fixed errors, tightened items
+clarity-en-053 H 100 55 100 100 0 0 | fixed errors only, passport line wordy
+clarity-en-054 A 100 90 100 100 0 0 | tightened step 2 and 3
+clarity-en-054 B 100 40 100 100 0 0 | unchanged, step 2 still wordy
+clarity-en-054 C 100 90 100 100 0 0 | tightened step 2 and 3
+clarity-en-054 D 100 95 100 100 0 0 | tight, concise steps
+clarity-en-054 E 100 95 100 100 0 0 | tight, concise steps
+clarity-en-054 F 100 95 100 100 0 0 | tight, concise steps
+clarity-en-054 G 100 90 100 100 0 0 | tightened step 2 and 3
+clarity-en-054 H 100 40 100 100 0 0 | unchanged, step 2 still wordy
+clarity-en-055 A 100 90 100 100 0 0 | tightened, dropped The
+clarity-en-055 B 100 85 90 100 0 0 | to present, slight wording shift
+clarity-en-055 C 100 85 100 100 0 0 | tighter, which clause kept
+clarity-en-055 D 100 65 100 100 0 0 | only comma added
+clarity-en-055 E 100 90 100 100 0 0 | tightened, parenthetical
+clarity-en-055 F 100 90 100 100 0 0 | tightened, parenthetical
+clarity-en-055 G 100 95 100 100 0 0 | tightest, clean reorder
+clarity-en-055 H 100 65 100 100 0 0 | only comma added

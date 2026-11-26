@@ -22,7 +22,7 @@ Pure logic shared by every client's instant ("basic") check, so each client beha
 
 ### What it does today, and what it does not
 
-Harper's spell checker flags these words as misspelt: 359 of the 406 listed words, such as
+Harper's spell checker flags these words as misspelt: 357 of the 404 hand-written words (both dialects), such as
 Tenzin → "Tenpin", Potala → "Portal", Dolma → "Dogma", Losar → "Lobar". With the list, none are flagged
 (`Extension/tests/unit/shared/words.test.ts`, both English dialects).
 
@@ -46,20 +46,51 @@ Siliguri) and lowercase Tibetan terms listed only with a capital (gompa, khata) 
 | [GeoNames](https://www.geonames.org) | CC BY 4.0, **needs credit** | Nepal and Bhutan dumps: towns and villages (with 1,000+ people or an administrative seat), mountains, passes, temples, lakes and glaciers |
 
 **Credit (CC BY 4.0):** place names include data from GeoNames (https://www.geonames.org), used under
-CC BY 4.0. Wherever the app lists third-party notices, add this line before the extension is published.
+CC BY 4.0, filtered and modified. The extension ships this credit in `Extension/public/THIRD-PARTY-NOTICES.txt`
+(a unit test checks it is there). **Every other client that ships this list must ship the same notice**:
+the website (PR #268) and any app that bundles `himalayan-words-open.json`.
 
-How it was filtered (retrieved 2026-11-25), so it can be repeated:
+### Provenance
+
+**The generator script and the SPARQL queries were not committed, and are not in the repository history.
+The list is frozen as of 2026-11-25** (retrieval date; committed in 9ec6ce93). To change it, edit the JSON by
+hand, or write and commit a new generator from the description below and regenerate the whole file.
+
+Sources, as recorded when the list was made (only what was written down then):
+
+- **Wikidata** (SPARQL on `https://query.wikidata.org`), English labels of:
+  - people of ethnic group Tibetan (Q187985) or Sherpa (Q200513), or with citizenship of Nepal (Q837) or
+    Bhutan (Q917); labels split into name words, a word kept if used at least twice;
+  - places located in the Tibet Autonomous Region (Q17269), Ladakh (Q200667) or Sikkim (Q1505).
+- **GeoNames**, country dumps `NP.zip` (Nepal) and `BT.zip` (Bhutan) from `download.geonames.org/export/dump`:
+  towns and villages with 1,000+ people or an administrative seat, mountains, passes, temples, lakes and
+  glaciers.
+
+Not recorded, so not known exactly: the Wikidata properties (presumably P172 ethnic group, P27 citizenship,
+P131 located in), whether "located in" was followed transitively, and the GeoNames feature codes (the codes
+that fit the description are `PPL*` with population, `PPLA*`, `MT`, `PK`, `PASS`, `TMPL`, `LK`, `GLCR`).
+Anyone writing a new generator should treat these as a starting point, not a record.
+
+How it was filtered:
 
 1. Split every label into words; keep single capitalised words of letters (no digits, apostrophes).
 2. Keep only words Harper's spell checker flags in British or American English. Words it already knows
    need no entry.
 3. For places, drop words under 6 letters unless they appear 3 or more times: short fragments are the
-   likeliest to hide a real typo (`Agle`, `Ahoo`).
+   likeliest to hide a real typo (`Agle`, `Ahoo`). This rule was **not** applied to names, and the file
+   does not keep the counts, so it cannot be applied now; the common-word check below covers the riskiest ones.
 4. Drop words already in the hand-written file.
+5. (2026-11-26) Drop every entry within one edit of a very common English word (the stop-list in
+   `Extension/tests/unit/shared/words.test.ts`, which fails if one comes back). Such an entry hides a
+   typo of that word once Spelling is on ("Som people came").
 
-Wikidata queries used SPARQL on `https://query.wikidata.org` (ethnic group Q187985 or Q200513; citizenship
-Q837 or Q917; located in Q17269, Q200667 or Q1505). GeoNames files: `NP.zip` and `BT.zip` from
-`download.geonames.org/export/dump`.
+**Excluded** by step 5 (35 entries):
+
+- hand-written places: `Samye` (~ same). Also a real monastery; needs a decision once Spelling is on.
+- open names (18): `Ang`, `Anu`, `Bhim`, `Dal`, `Das`, `Daw`, `Dhan`, `Dil`, `Dor`, `Khem`, `Manu`, `Oli`,
+  `Saud`, `Sen`, `Sher`, `Som`, `Teli`, `Uday`.
+- open places (16): `Dade`, `Dagain`, `Gare`, `Hile`, `Hunder`, `Lagain`, `Pach`, `Rong`, `Salme`, `Shan`,
+  `Shey`, `Thak`, `Tham`, `Thoise`, `Thosne`, `Yade`.
 
 **Not reviewed by a native speaker.** A few entries are Chinese pinyin spellings of Tibetan places
 (common on maps), and a few may not be real names. Because the extension shows no spelling underlines

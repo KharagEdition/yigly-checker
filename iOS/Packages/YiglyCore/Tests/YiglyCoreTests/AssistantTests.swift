@@ -73,13 +73,15 @@ final class AssistantTests: XCTestCase {
 
     func testRewriteTilesOrderAndTones() {
         XCTAssertEqual(RewriteStyle.allCases,
-                       [.improve, .formal, .simple, .shorter, .longer, .academic, .funny, .standard])
+                       [.improve, .formal, .simple, .friendly, .shorter, .longer, .academic, .funny, .standard])
         XCTAssertEqual(RewriteStyle.allCases.map(\.title),
-                       ["Improve", "Formal", "Simple", "Shorter", "Longer", "Academic", "Funny", "Standard"])
+                       ["Improve", "Formal", "Simple", "Friendly", "Shorter", "Longer", "Academic", "Funny", "Standard"])
         XCTAssertNil(RewriteStyle.improve.tone)
         XCTAssertFalse(RewriteStyle.improve.usesExtras)
         XCTAssertEqual(RewriteStyle.standard.tone, .standard)
         XCTAssertEqual(RewriteStyle.funny.tone, .funny)
+        XCTAssertEqual(RewriteStyle.friendly.tone, .friendly)
+        XCTAssertEqual(Tone(rawValue: "friendly"), .friendly)
         // Every tone has its tile, and every tile but Improve is a tone.
         for tone in Tone.allCases { XCTAssertEqual(RewriteStyle(tone).tone, tone) }
         XCTAssertEqual(RewriteStyle.allCases.compactMap(\.tone).count, Tone.allCases.count)

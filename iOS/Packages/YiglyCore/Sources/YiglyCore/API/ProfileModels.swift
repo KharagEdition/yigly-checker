@@ -131,7 +131,7 @@ public struct Profile: Codable, Equatable, Sendable {
     public struct Preferences: Codable, Equatable, Sendable {
         /// "en" | "bo".
         public var interfaceLanguage: String?
-        /// "simple" | "formal" | "standard" | "shorter" | "longer" | "academic" | "funny".
+        /// "simple" | "formal" | "standard" | "friendly" | "shorter" | "longer" | "academic" | "funny".
         public var rewriteStyle: String?
         /// Lower-case English language name, e.g. "tibetan".
         public var translateTo: String?

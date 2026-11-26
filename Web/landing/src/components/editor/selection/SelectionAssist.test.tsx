@@ -109,4 +109,52 @@ describe("the popup", () => {
     const btn = screen.getByRole("button", { name: en["editor.sa.button"] });
     expect(btn.textContent).toContain("♛");
   });
+
+  describe("Translate: all languages", () => {
+    const rerenderView = (hook: ReturnType<typeof show>["hook"], view: ReturnType<typeof show>["view"]) =>
+      view.rerender(
+        <LocaleProvider>
+          <SelectionAssistView editor={editor} assist={hook.result.current} isPremium voiceSample="" translateTo="tibetan" />
+        </LocaleProvider>,
+      );
+    const openTranslate = async () => {
+      api.checkGrammar.mockResolvedValue({ corrections: [], possibleIssues: [], selection: { start: 2, end: 13, original: "has a apple", corrected: "has a apple" }, requestId: "r" });
+      api.translate.mockResolvedValue({ translated: "Bonjour", sourceLang: "english", targetLang: "german", requestId: "t" });
+      const { hook, view } = show(true);
+      act(() => hook.result.current.setTab("translate"));
+      rerenderView(hook, view);
+      return { hook, view };
+    };
+    const search = () => screen.getByPlaceholderText(en["editor.lang.search"].replace("{n}", "95"));
+
+    it("filters by English and native name, case-insensitively", async () => {
+      await openTranslate();
+      fireEvent.change(search(), { target: { value: "GERM" } });
+      expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["GermanDeutsch"]);
+      fireEvent.change(search(), { target: { value: "français" } });
+      expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["FrenchFrançais"]);
+      fireEvent.change(search(), { target: { value: "zzzz" } });
+      expect(screen.queryAllByRole("option")).toHaveLength(0);
+    });
+
+    it("picking translates into that language, closes the list and shows it as a selected chip; Replace uses it", async () => {
+      const { hook, view } = await openTranslate();
+      fireEvent.change(search(), { target: { value: "german" } });
+      fireEvent.click(screen.getByRole("option", { name: /German/ }));
+      await waitFor(() => expect(api.translate).toHaveBeenCalledWith({ text: "has a apple", sourceLang: "auto", targetLang: "german" }));
+      await waitFor(() => expect(hook.result.current.state.results.translate.german?.status).toBe("done"));
+      rerenderView(hook, view);
+      expect(screen.queryAllByRole("option")).toHaveLength(0);
+      expect(screen.getByRole("button", { name: "German", pressed: true })).toBeTruthy();
+      expect(screen.getByText("Bonjour")).toBeTruthy();
+      expect(hook.result.current.state.open).toBe(true);
+    });
+
+    it("Escape still closes the popup", async () => {
+      const { hook } = await openTranslate();
+      fireEvent.focus(search());
+      fireEvent.keyDown(search(), { key: "Escape" });
+      expect(hook.result.current.state.open).toBe(false);
+    });
+  });
 });

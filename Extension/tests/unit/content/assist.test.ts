@@ -205,21 +205,21 @@ describe("Fix, the tools, apply and Undo", () => {
     h.assist.actions.acceptAll(trusted);
     await flush(12);
     h.assist.actions.setTab("translate");
-    expect(h.view().popup!.tools.translate.pick).toBe("bo"); // English text → Tibetan by default
-    h.assist.actions.run("translate", "bo", false, trusted);
+    expect(h.view().popup!.tools.translate.pick).toBe("tibetan"); // English text → Tibetan by default
+    h.assist.actions.run("translate", "tibetan", false, trusted);
     await flush();
-    expect(sent(h).at(-1)).toEqual({ action: "translate", text: "i have an apple.", target: "bo" });
-    expect(h.view().popup!.tools.translate.versions).toEqual(["[bo] i have an apple."]);
+    expect(sent(h).at(-1)).toEqual({ action: "translate", text: "i have an apple.", target: "tibetan" });
+    expect(h.view().popup!.tools.translate.versions).toEqual(["[tibetan] i have an apple."]);
     h.assist.actions.use("translate", trusted);
     await flush(12);
-    expect(h.ta.value).toBe("Keep this. [bo] i have an apple. Keep that.");
+    expect(h.ta.value).toBe("Keep this. [tibetan] i have an apple. Keep that.");
     expect(h.view().popup!.tools.translate.applied).toBe(true);
     // The other tabs were cleared: Fix would run again on the new text.
     expect(h.view().popup!.fix.status).toBe("empty");
     h.assist.actions.undo(trusted);
     await flush(12);
     expect(h.ta.value).toBe("Keep this. i have an apple. Keep that.");
-    expect(h.view().popup!.tools.translate.versions).toEqual(["[bo] i have an apple."]);
+    expect(h.view().popup!.tools.translate.versions).toEqual(["[tibetan] i have an apple."]);
     h.assist.actions.setTab("fix");
     h.assist.actions.undo(trusted);
     await flush(12);

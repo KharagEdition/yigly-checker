@@ -140,7 +140,7 @@ const GrammarCorrectionSchema: OpenAPIV3.SchemaObject = {
   properties: {
     error_type: {
       type: 'string',
-      enum: ['spelling', 'grammar', 'punctuation', 'honorific', 'word_choice'],
+      enum: ['spelling', 'grammar', 'punctuation', 'honorific', 'word_choice', 'clarity'],
       example: 'punctuation',
     },
     original: { type: 'string', example: 'རང' },
@@ -989,6 +989,12 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
                     default: 'auto',
                     example: 'bo',
                   },
+                  mode: {
+                    type: 'string',
+                    enum: ['grammar', 'clarity'],
+                    default: 'grammar',
+                    description: '`grammar`: fix errors only. `clarity`: also make the text clearer (Premium only, English only). Same as on `/v1/grammar/check-v2`.',
+                  },
                 },
               },
               examples: {
@@ -1080,6 +1086,7 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
                 properties: {
                   text: { type: 'string', maxLength: 5000, description: 'Text to analyze.', example: 'She dont know what to do about it.' },
                   language: { type: 'string', description: 'ISO 639-1 code or `auto` for automatic detection.', default: 'auto', example: 'en' },
+                  mode: { type: 'string', enum: ['grammar', 'clarity'], default: 'grammar', description: '`grammar`: fix errors only (every plan). `clarity`: fix errors and make the text clearer (**Premium only**: other plans get 403 `PREMIUM_REQUIRED`); English only, other languages get the grammar check. The response `mode` says which one ran; clarity edits have `error_type: "clarity"`.' },
                   selection: {
                     type: 'object',
                     description:
@@ -1249,9 +1256,9 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
                   },
                   tone: {
                     type: 'string',
-                    enum: ['formal', 'simple', 'standard', 'longer', 'shorter', 'academic', 'funny'],
+                    enum: ['formal', 'simple', 'standard', 'friendly', 'longer', 'shorter', 'academic', 'funny'],
                     description:
-                      '`formal` — professional/honorific | `simple` — plain language | `standard` — neutral | `longer` — expanded | `shorter` — condensed | `academic` — scholarly | `funny` — humorous',
+                      '`formal` — professional/honorific | `simple` — plain language | `standard` — neutral | `friendly` — warm and casual | `longer` — expanded | `shorter` — condensed | `academic` — scholarly | `funny` — humorous',
                     example: 'formal',
                   },
                   language: { type: 'string', default: 'auto', example: 'auto' },
