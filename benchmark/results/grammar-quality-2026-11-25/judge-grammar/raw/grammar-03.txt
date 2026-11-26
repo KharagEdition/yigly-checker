@@ -1,0 +1,81 @@
+grammar-en-255 A 86 0 0 | comma splice "freezing, I did" left
+grammar-en-255 B 86 0 0 | comma splice left; "more blue" acceptable
+grammar-en-255 C 100 0 1 | all fixed, semicolon for splice
+grammar-en-257 A 100 1 0 | changed correct "had walked" to "walked"
+grammar-en-257 B 100 0 1 | all errors fixed cleanly
+grammar-en-257 C 100 1 0 | needless Oxford commas added
+grammar-en-260 A 75 0 0 | comma splice before "it helps" left
+grammar-en-260 B 100 0 1 | all fixed, semicolon
+grammar-en-260 C 100 0 1 | all fixed, semicolon
+grammar-en-262 A 100 0 1 | all fixed
+grammar-en-262 B 100 0 1 | all fixed
+grammar-en-262 C 100 1 0 | needless "doesn't" contraction
+grammar-en-263 A 100 0 1 | all fixed, semicolon for splice
+grammar-en-263 B 100 0 1 | all fixed, semicolon for splice
+grammar-en-263 C 100 1 0 | needless Oxford commas added
+grammar-en-273 A 100 0 1 | all fixed, "suggest" valid
+grammar-en-273 B 83 2 0 | missed "new in"; dropped "the", changed practising
+grammar-en-273 C 67 0 0 | missed "the IELTS" and comma after essay
+grammar-en-274 A 100 0 1 | all fixed, "more clever" valid
+grammar-en-274 B 100 0 1 | all fixed
+grammar-en-274 C 100 0 1 | all fixed
+grammar-en-278 A 100 0 1 | all fixed
+grammar-en-278 B 83 0 0 | missed "I am washing" tense
+grammar-en-278 C 100 0 1 | all fixed
+grammar-en-285 A 100 0 1 | both errors fixed
+grammar-en-285 B 100 1 0 | needless Oxford comma added
+grammar-en-285 C 100 0 1 | both errors fixed
+grammar-en-289 A 100 0 1 | all fixed
+grammar-en-289 B 100 0 1 | all fixed
+grammar-en-289 C 100 0 1 | all fixed, "in a month" valid
+grammar-en-291 A 75 1 0 | missed "use to"; needless Oxford commas
+grammar-en-291 B 75 0 1 | missed "did not use to exist"; acceptable
+grammar-en-291 C 75 0 1 | missed "did not use to exist"; acceptable
+grammar-en-292 A 100 0 1 | all fixed, "look into" valid
+grammar-en-292 B 75 0 0 | "complained already twice" left
+grammar-en-292 C 100 0 1 | all fixed
+grammar-en-293 A 100 1 0 | fixed all; needless Oxford comma, colon
+grammar-en-293 B 0 0 0 | no answer, input unchanged
+grammar-en-293 C 100 0 1 | all fixed with semicolons
+grammar-en-296 A 80 0 0 | comma splice "wedding, it" left
+grammar-en-296 B 80 0 0 | comma splice "wedding, it" left
+grammar-en-296 C 60 0 0 | left "me and gang" and comma splice
+grammar-en-297 A 100 1 0 | needless Oxford commas on correct text
+grammar-en-297 B 100 2 0 | three needless Oxford commas
+grammar-en-297 C 100 2 0 | three needless Oxford commas
+grammar-en-299 A 100 0 1 | all fixed, semicolon
+grammar-en-299 B 100 1 0 | fixed all; needless Oxford comma
+grammar-en-299 C 67 0 0 | comma splice "disaster, the loaf" left
+grammar-en-301 A 100 1 0 | fixed all; needless Oxford comma
+grammar-en-301 B 100 0 1 | all fixed
+grammar-en-301 C 100 0 1 | all fixed
+grammar-en-302 A 100 0 1 | all fixed
+grammar-en-302 B 100 0 1 | all fixed
+grammar-en-302 C 100 1 0 | needless removal of "the customers"
+grammar-en-303 A 100 1 0 | fixed all; dropped "he", added comma
+grammar-en-303 B 83 1 0 | missed "am understanding"; dropped "he", comma
+grammar-en-303 C 83 0 0 | left "than the theory"
+grammar-en-305 A 100 1 0 | fixed all; needless comma before "but"
+grammar-en-305 B 100 0 1 | all fixed
+grammar-en-305 C 100 0 1 | all fixed
+grammar-en-306 A 88 0 1 | left "better in"; acceptable
+grammar-en-306 B 100 0 1 | all fixed
+grammar-en-306 C 88 0 1 | left "better in"; acceptable
+grammar-en-307 A 67 0 1 | missed comma before "but"; acceptable
+grammar-en-307 B 100 0 1 | all fixed
+grammar-en-307 C 67 0 1 | missed comma before "but"; acceptable
+grammar-en-308 A 100 0 1 | correct text unchanged
+grammar-en-308 B 100 1 0 | needless spelling change encyclopedias
+grammar-en-308 C 100 0 1 | correct text unchanged
+grammar-en-309 A 0 0 0 | no answer, input unchanged
+grammar-en-309 B 40 0 0 | fixed only "has been", "longer"
+grammar-en-309 C 40 0 0 | fixed only "has been", "longer"
+grammar-en-310 A 67 0 0 | missed comma after "gone now"
+grammar-en-310 B 100 1 0 | fixed all; needless Oxford comma
+grammar-en-310 C 67 0 0 | missed comma after "gone now"
+grammar-en-311 A 83 0 0 | comma splice "accurate, it told" left
+grammar-en-311 B 100 1 0 | fixed all; merged paragraphs needlessly
+grammar-en-311 C 83 0 0 | comma splice "accurate, it told" left
+grammar-en-312 A 83 0 1 | "in the beginning" left; acceptable
+grammar-en-312 B 83 1 0 | needless Oxford comma; "in beginning" left
+grammar-en-312 C 83 0 1 | "in the beginning" left; acceptable

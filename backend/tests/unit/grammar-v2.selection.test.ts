@@ -70,7 +70,7 @@ describe('grammarV2Service.analyze() with a selection', () => {
     expect(result.isCorrect).toBe(false);
     expect(result.summary).toEqual({
       total: 2,
-      byType: { spelling: 2, grammar: 0, punctuation: 0, honorific: 0, word_choice: 0 },
+      byType: { spelling: 2, grammar: 0, punctuation: 0, honorific: 0, word_choice: 0, clarity: 0 },
     });
     expect(result.correctionGroups?.flatMap((g) => g.correction_ids).sort()).toEqual(['correction_0', 'correction_1']);
   });

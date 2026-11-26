@@ -1,0 +1,107 @@
+{
+  "run": "grammar-quality-2026-11-25-c4grammar",
+  "arms": {
+    "c4-light-keep": {
+      "prompt": "file:benchmark/research/grammar-prompts/c4-light-keep.mjs",
+      "prompt_hash": "8a8963216e2b",
+      "system_prompt_chars": 1285,
+      "models": [
+        "inclusionai/ling-3.0-flash",
+        "deepseek/deepseek-v4-flash"
+      ],
+      "data": [
+        "grammar"
+      ]
+    }
+  },
+  "results": {
+    "c4-light-keep|deepseek/deepseek-v4-flash": {
+      "precision": 98.9,
+      "recall": 85.2,
+      "f05": 95.8,
+      "exact": 59.9,
+      "clean_changed": 18.8,
+      "minimal": 99.2,
+      "recall_lenient": 93.7,
+      "median_s": 1.8,
+      "in_tokens": 389.1,
+      "out_tokens": 82.9,
+      "usd_per_1000": 0.035,
+      "n": 354,
+      "failed": 0,
+      "by_length": {
+        "short": {
+          "precision": 100,
+          "recall": 93.2,
+          "f05": 98.6,
+          "exact": 87.9,
+          "clean_changed": 0,
+          "minimal": 98.7,
+          "recall_lenient": 99.2
+        },
+        "medium": {
+          "precision": 99,
+          "recall": 88.1,
+          "f05": 96.7,
+          "exact": 57.5,
+          "clean_changed": 6.7,
+          "minimal": 99.3,
+          "recall_lenient": 96.2
+        },
+        "long": {
+          "precision": 98.4,
+          "recall": 80.6,
+          "f05": 94.2,
+          "exact": 34.4,
+          "clean_changed": 50,
+          "minimal": 99.4,
+          "recall_lenient": 90.2
+        }
+      }
+    },
+    "c4-light-keep|inclusionai/ling-3.0-flash": {
+      "precision": 92.8,
+      "recall": 75.7,
+      "f05": 88.8,
+      "exact": 41.6,
+      "clean_changed": 53.1,
+      "minimal": 97.3,
+      "recall_lenient": 97.2,
+      "median_s": 0.9,
+      "in_tokens": 419.4,
+      "out_tokens": 82.9,
+      "usd_per_1000": 0.009,
+      "n": 354,
+      "failed": 0,
+      "by_length": {
+        "short": {
+          "precision": 96.7,
+          "recall": 88.7,
+          "f05": 95,
+          "exact": 79.8,
+          "clean_changed": 42.9,
+          "minimal": 97.9,
+          "recall_lenient": 99.2
+        },
+        "medium": {
+          "precision": 92.4,
+          "recall": 78.5,
+          "f05": 89.2,
+          "exact": 35.4,
+          "clean_changed": 46.7,
+          "minimal": 96.8,
+          "recall_lenient": 98.5
+        },
+        "long": {
+          "precision": 91.8,
+          "recall": 69.6,
+          "f05": 86.3,
+          "exact": 10.4,
+          "clean_changed": 70,
+          "minimal": 97.3,
+          "recall_lenient": 95.6
+        }
+      }
+    }
+  }
+}

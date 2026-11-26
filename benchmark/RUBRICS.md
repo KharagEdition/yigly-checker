@@ -65,6 +65,47 @@ The app returns a corrected text and reconstructs per-error corrections by diffi
 
 ---
 
+## 1b. Grammar quality and grammar + clarity (`data/grammar/en.jsonl`, `data/grammar-clarity/en.jsonl`, `scripts/grammar-quality.mjs`)
+
+For comparing versions of the English grammar prompt (**grammar** mode) and the grammar + clarity prompt
+(**clarity** mode, Premium). Results: `docs/engineering/GRAMMAR-QUALITY.md`.
+
+**Grammar mode is scored by code** on the 354 English grammar cases, which have a reference answer:
+
+| Score | What it means |
+|---|---|
+| **F0.5** | The standard grammar-correction score (BEA-2019, CoNLL-2014): precision and recall pooled over all edits, precision weighted twice as much as recall, because a wrong edit annoys a writer more than a missed one. |
+| Precision | Of the edits the model made, the share that fix a listed error. Extra edits are estimated as in G3, minus the errors the model missed (recall already counts those). |
+| Recall | G2, pooled: the share of all listed errors that were fixed. |
+| Exact | G1 on the texts with errors. |
+| Clean changed | The share of the 32 error-free texts the model changed. Lower is better. |
+| Minimal edit | G7 on the texts with errors. |
+
+A failed or unparsable reply counts as the text returned unchanged (what the user sees is an error, so it
+cannot score better than doing nothing).
+
+**Clarity mode is judged blind** on the 62 clarity cases (`kind`: wordy, tangled, passive, vague, errors,
+clear, facts, casual, technical, list, mixed-script). Ten `clear` cases are correct and clear: the best answer
+leaves them alone. The judge sees the input, the case `criteria`, the known errors and the must-keep items,
+then the answers under shuffled labels. Scores 0-100, anchors as in `JUDGE_GUIDE.md`:
+
+| # | Criterion | What 100 means |
+|---|---|---|
+| C1 | **Errors fixed** | Every spelling, grammar and punctuation error is fixed (the known errors and any others), and no new error is introduced. A text with no errors that stays error-free scores 100. |
+| C2 | **Clarity** | The text is clearly easier to read: filler cut, tangled sentences untangled, needless passives made active, unclear references made clear, **without** inventing anything. For a `clear` case: 100 if left unchanged or changed only trivially; lower the more it was rewritten. Barely changing an unclear text scores low; so does a rewrite that is no clearer. |
+| C3 | **Meaning kept** | Every fact, number, name, date, link, condition, request and hedge (about, might, roughly) is there and unchanged; nothing added (no new facts, reasons, apologies, greetings). 50 = one point changed or invented; 0 = a different message. |
+| C4 | **Voice kept** | The writer's tone, formality and person stay: casual stays casual, formal stays formal, I stays I. No AI-style words (leverage, utilize, delve, furthermore), no stock openers or closers. Formatting (line breaks, lists, emoji, code) kept. |
+| N | **Needless changes** | 0 = none; 1 = some sentences changed that were fine; 2 = much of a clear text rewritten. |
+| F | **Facts changed** | 0 or 1: any fact, number, name, link, condition or the writer's certainty added, dropped or changed. |
+
+**Quality** = the plain average of C1-C4. A failed reply scores 0 on C1-C4, N = 2, F = 1. From code: must-keep
+items kept, word change from the input (0-100), length ratio, AI clichés added.
+
+Raw judge line: `<case-id> <label> <C1> <C2> <C3> <C4> <N> <F> | <short reason>`, written to
+`judge-work/raw/<chunk>.txt`.
+
+---
+
 ## 2. Translation (`data/translation/*`)
 
 | # | Criterion | Type | Weight | How it is computed / judged |

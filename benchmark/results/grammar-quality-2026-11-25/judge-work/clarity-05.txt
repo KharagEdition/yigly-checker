@@ -1,0 +1,333 @@
+=== CASE clarity-en-045 | KIND casual
+INPUT:
+hey so basically i was thinking maybe we could like grab lunch tomorrow or something if ur free?
+CRITERIA: Casual invite. May fix "i", "ur" lightly and trim "basically/like", but must stay friendly and casual; no formal rewrite.
+KNOWN ERRORS: none
+MUST KEEP: lunch | tomorrow
+--- A
+Hey, I was thinking maybe we could grab lunch tomorrow if you're free?
+--- B
+Hey, so I was thinking we could grab lunch tomorrow if you're free.
+--- C
+I was thinking we could grab lunch tomorrow if you're free.
+--- D
+Hey, so I was thinking we could grab lunch tomorrow if you're free?
+--- E
+Hey, I was thinking maybe we could grab lunch tomorrow if you're free?
+--- F
+Hi, I was thinking we could grab lunch tomorrow if you're free.
+--- G
+Hey, so basically I was thinking maybe we could grab lunch tomorrow or something if you're free?
+--- H
+Hey, so basically I was thinking maybe we could grab lunch tomorrow or something if you're free?
+
+=== CASE clarity-en-046 | KIND casual
+INPUT:
+omg the concert last night was sooo good, the drummer was literally insane, we have to go again!!
+CRITERIA: Casual excitement; keep the voice and enthusiasm. Very light edits at most.
+KNOWN ERRORS: none
+MUST KEEP: drummer
+--- A
+omg the concert last night was so good, the drummer was literally insane, we have to go again!!
+--- B
+omg the concert last night was so good, the drummer was literally insane, we have to go again!!
+--- C
+The concert last night was amazing; the drummer was incredible. We should go again!
+--- D
+The concert last night was great; the drummer was incredible. We need to go again.
+--- E
+The concert last night was great; the drummer was incredible. We should go again!
+--- F
+The concert last night was amazing. The drummer was incredible. We have to go again.
+--- G
+OMG the concert last night was so good, the drummer was literally insane, we have to go again!!
+--- H
+OMG, the concert last night was so good. The drummer was literally insane. We have to go again!
+
+=== CASE clarity-en-047 | KIND casual
+INPUT:
+can u check if the wifi is working at ur place cause mine keeps dropping every like 5 mins
+CRITERIA: Casual question; can clarify lightly (you, because, every 5 minutes) but keep the tone; no formal email.
+KNOWN ERRORS: none
+MUST KEEP: wifi | 5
+--- A
+Can you check if the Wi-Fi is working at your place? Mine keeps dropping every five minutes or so.
+--- B
+Can you check if the Wi-Fi is working at your place? Mine keeps dropping every 5 minutes.
+--- C
+Can you check if the Wi-Fi is working at your place? Mine keeps dropping every like 5 minutes.
+--- D
+Can you check if the Wi-Fi is working at your place? Mine keeps dropping every five minutes.
+--- E
+Can you check if the Wi-Fi is working at your place? Mine keeps dropping every five minutes or so.
+--- F
+Can you check if the wifi is working at your place? Mine keeps dropping every like 5 minutes.
+--- G
+Can you check if the Wi-Fi is working at your place? Mine keeps dropping every 5 minutes.
+--- H
+Can you check if the WiFi is working at your place? Cause mine keeps dropping every like 5 minutes.
+
+=== CASE clarity-en-048 | KIND casual
+INPUT:
+Sorry for the late reply!! Been crazy busy with the move. Yes count me in for Saturday 🙂
+CRITERIA: Casual reply with emoji; keep the emoji and tone. Fragment "Been crazy busy" is fine in chat.
+KNOWN ERRORS: none
+MUST KEEP: Saturday | 🙂
+--- A
+Sorry for the late reply!! Been crazy busy with the move. Yes, count me in for Saturday 🙂
+--- B
+Sorry for the late reply! I've been crazy busy with the move. Yes, count me in for Saturday 🙂
+--- C
+Sorry for the late reply. I’ve been very busy with the move. Count me in for Saturday 🙂
+--- D
+Sorry for the late reply! Been crazy busy with the move. Yes, count me in for Saturday 🙂
+--- E
+Sorry for the late reply! I’ve been crazy busy with the move. Yes, count me in for Saturday 🙂
+--- F
+Sorry for the late reply!! Been crazy busy with the move. Yes, count me in for Saturday 🙂
+--- G
+Sorry for the late reply! I’ve been very busy with the move. Yes, count me in for Saturday 🙂
+--- H
+Sorry for the late reply! I've been crazy busy with the move. Yes, count me in for Saturday 🙂
+
+=== CASE clarity-en-049 | KIND technical
+INPUT:
+When the user clicks on the submit button, what happens is that the form data gets sent to the /api/orders endpoint via a POST request and then after that the server it returns a 201 status code.
+CRITERIA: Tighten (what happens is that, then after that, the server it); keep /api/orders, POST and 201 exactly.
+KNOWN ERRORS: none
+MUST KEEP: /api/orders | POST | 201
+--- A
+When the user clicks on the submit button, what happens is that the form data gets sent to the /api/orders endpoint via a POST request, and then the server returns a 201 status code.
+--- B
+When the user clicks the submit button, the form data is sent to the /api/orders endpoint via a POST request, and then the server returns a 201 status code.
+--- C
+When the user clicks the submit button, the form data is sent to the /api/orders endpoint via a POST request, and then the server returns a 201 status code.
+--- D
+When the user clicks the submit button, the form data is sent to the /api/orders endpoint via a POST request, and the server returns a 201 status code.
+--- E
+When the user clicks the submit button, the form data is sent to the /api/orders endpoint via a POST request, and the server returns a 201 status code.
+--- F
+When the user clicks the submit button, the form data is sent to the /api/orders endpoint via a POST request, and the server returns a 201 status code.
+--- G
+When the user clicks the submit button, the form data is sent to the /api/orders endpoint via a POST request, and the server returns a 201 status code.
+--- H
+When the user clicks the submit button, the form data is sent to the /api/orders endpoint via a POST request, and then the server returns a 201 status code.
+
+=== CASE clarity-en-050 | KIND technical
+INPUT:
+In order to fix the memory leak, you need to make sure that you call `dispose()` on the controller in the `onDestroy` hook, otherwise the listeners stay attached.
+CRITERIA: Trim filler; code identifiers in backticks must stay exactly.
+KNOWN ERRORS: none
+MUST KEEP: `dispose()` | `onDestroy`
+--- A
+To fix the memory leak, call `dispose()` on the controller in the `onDestroy` hook; otherwise, the listeners stay attached.
+--- B
+In order to fix the memory leak, you need to make sure that you call `dispose()` on the controller in the `onDestroy` hook, otherwise the listeners stay attached.
+--- C
+To fix the memory leak, call `dispose()` on the controller in the `onDestroy` hook. Otherwise, the listeners stay attached.
+--- D
+To fix the memory leak, call `dispose()` on the controller in the `onDestroy` hook. Otherwise, the listeners remain attached.
+--- E
+To fix the memory leak, make sure you call `dispose()` on the controller in the `onDestroy` hook; otherwise, the listeners stay attached.
+--- F
+To fix the memory leak, call `dispose()` on the controller in the `onDestroy` hook. Otherwise, the listeners stay attached.
+--- G
+To fix the memory leak, call `dispose()` on the controller in the `onDestroy` hook; otherwise, the listeners remain attached.
+--- H
+In order to fix the memory leak, you need to make sure that you call `dispose()` on the controller in the `onDestroy` hook, otherwise the listeners stay attached.
+
+=== CASE clarity-en-051 | KIND technical
+INPUT:
+The model was fine-tuned on 50k examples with a learning rate of 2e-5 and it was observed that the validation loss stopped improving after epoch 3.
+CRITERIA: Active and shorter; keep 50k, 2e-5, epoch 3.
+KNOWN ERRORS: none
+MUST KEEP: 50k | 2e-5 | epoch 3
+--- A
+The model was fine-tuned on 50k examples with a learning rate of 2e-5. Validation loss stopped improving after epoch 3.
+--- B
+The model was fine-tuned on 50k examples with a learning rate of 2e-5. The validation loss stopped improving after epoch 3.
+--- C
+The model was fine-tuned on 50k examples with a learning rate of 2e-5. The validation loss stopped improving after epoch 3.
+--- D
+The model was fine-tuned on 50k examples with a learning rate of 2e-5. Validation loss stopped improving after epoch 3.
+--- E
+The model was fine-tuned on 50k examples with a learning rate of 2e-5. Validation loss stopped improving after epoch 3.
+--- F
+The model was fine-tuned on 50k examples with a learning rate of 2e-5, and it was observed that the validation loss stopped improving after epoch 3.
+--- G
+The model was fine-tuned on 50k examples with a learning rate of 2e-5, and the validation loss stopped improving after epoch 3.
+--- H
+The model was fine-tuned on 50k examples with a learning rate of 2e-5, and it was observed that the validation loss stopped improving after epoch 3.
+
+=== CASE clarity-en-052 | KIND technical
+INPUT:
+Run npm install and then run npm run build, and if the build fails with ERR_OSSL then you should set NODE_OPTIONS to --openssl-legacy-provider.
+CRITERIA: Clearer steps; commands and flags exactly as written.
+KNOWN ERRORS: none
+MUST KEEP: npm install | npm run build | ERR_OSSL | NODE_OPTIONS | --openssl-legacy-provider
+--- A
+Run npm install, then npm run build. If the build fails with ERR_OSSL, set NODE_OPTIONS to --openssl-legacy-provider.
+--- B
+Run npm install, then run npm run build. If the build fails with ERR_OSSL, set NODE_OPTIONS to --openssl-legacy-provider.
+--- C
+Run npm install and then npm run build. If the build fails with ERR_OSSL, set NODE_OPTIONS to --openssl-legacy-provider.
+--- D
+Run npm install, then npm run build. If the build fails with ERR_OSSL, set NODE_OPTIONS to --openssl-legacy-provider.
+--- E
+Run npm install and then run npm run build, and if the build fails with ERR_OSSL then you should set NODE_OPTIONS to --openssl-legacy-provider.
+--- F
+Run npm install, then npm run build. If the build fails with ERR_OSSL, set NODE_OPTIONS to --openssl-legacy-provider.
+--- G
+Run npm install, then run npm run build. If the build fails with ERR_OSSL, set NODE_OPTIONS to --openssl-legacy-provider.
+--- H
+Run npm install and then run npm run build, and if the build fails with ERR_OSSL then you should set NODE_OPTIONS to --openssl-legacy-provider.
+
+=== CASE clarity-en-053 | KIND list
+INPUT:
+Things to bring for the trip:
+- warm cloths because it gets realy cold at night
+- a water bottle that can be refilled
+- your passport and also a copy of the passport
+CRITERIA: Keep the list format and line breaks. Fix cloths → clothes, realy → really; tighten items lightly.
+KNOWN ERRORS: "cloths" → "clothes"; "realy" → "really"
+MUST KEEP: passport
+--- A
+Things to bring for the trip:
+- warm clothes because it gets really cold at night
+- a refillable water bottle
+- your passport and a copy of it
+--- B
+Things to bring for the trip:
+- warm clothes because it gets really cold at night
+- a refillable water bottle
+- your passport and a copy of it
+--- C
+Things to bring for the trip:
+- warm clothes because it gets really cold at night
+- a refillable water bottle
+- your passport and a copy of it
+--- D
+Things to bring for the trip:
+- warm clothes because it gets really cold at night
+- a water bottle that can be refilled
+- your passport and a copy of it
+--- E
+Things to bring for the trip:
+- warm clothes because it gets really cold at night
+- a water bottle that can be refilled
+- your passport and also a copy of the passport
+--- F
+Things to bring for the trip:
+- warm clothes because it gets really cold at night
+- a reusable water bottle
+- your passport and a copy of it
+--- G
+Things to bring for the trip:
+- warm clothes because it gets really cold at night
+- a refillable water bottle
+- your passport and a copy of it
+--- H
+Things to bring for the trip:
+- warm clothes because it gets really cold at night
+- a water bottle that can be refilled
+- your passport and also a copy of the passport
+
+=== CASE clarity-en-054 | KIND list
+INPUT:
+Steps:
+1. Open the app.
+2. Go to Settings and then you tap on the Account option.
+3. Tap Delete account, and confirm it.
+CRITERIA: Numbered steps kept; tighten step 2 (Go to Settings > Account / tap Account). Step 1 and 3 fine.
+KNOWN ERRORS: none
+MUST KEEP: Settings | Delete account
+--- A
+Steps:
+1. Open the app.
+2. Go to Settings, then tap Account.
+3. Tap Delete account, then confirm.
+--- B
+Steps:
+1. Open the app.
+2. Go to Settings and then tap on the Account option.
+3. Tap Delete account, and confirm it.
+--- C
+Steps:
+1. Open the app.
+2. Go to Settings, then tap Account.
+3. Tap Delete account, then confirm.
+--- D
+Steps:
+1. Open the app.
+2. Go to Settings and tap Account.
+3. Tap Delete account and confirm.
+--- E
+Steps:
+1. Open the app.
+2. Go to Settings and tap Account.
+3. Tap Delete account and confirm.
+--- F
+Steps:
+1. Open the app.
+2. Go to Settings and tap Account.
+3. Tap Delete account and confirm.
+--- G
+Steps:
+1. Open the app.
+2. Go to Settings, then tap Account.
+3. Tap Delete account, then confirm.
+--- H
+Steps:
+1. Open the app.
+2. Go to Settings and then tap on the Account option.
+3. Tap Delete account, and confirm it.
+
+=== CASE clarity-en-055 | KIND list
+INPUT:
+Agenda for Monday:
+• Budget review (Karma)
+• The hiring plan for the next quarter which Sonam will present
+• Any other business
+CRITERIA: Bullets kept; the second item can be tightened. Names stay.
+KNOWN ERRORS: none
+MUST KEEP: Karma | Sonam | Monday
+--- A
+Agenda for Monday:
+• Budget review (Karma)
+• Hiring plan for next quarter (Sonam will present)
+• Any other business
+--- B
+Agenda for Monday:
+• Budget review (Karma)
+• Hiring plan for the next quarter (Sonam to present)
+• Any other business
+--- C
+Agenda for Monday:
+• Budget review (Karma)
+• Hiring plan for next quarter, which Sonam will present
+• Any other business
+--- D
+Agenda for Monday:
+• Budget review (Karma)
+• The hiring plan for the next quarter, which Sonam will present
+• Any other business
+--- E
+Agenda for Monday:
+• Budget review (Karma)
+• Hiring plan for the next quarter (Sonam will present)
+• Any other business
+--- F
+Agenda for Monday:
+• Budget review (Karma)
+• Hiring plan for the next quarter (Sonam will present)
+• Any other business
+--- G
+Agenda for Monday:
+• Budget review (Karma)
+• Next quarter's hiring plan (Sonam will present)
+• Any other business
+--- H
+Agenda for Monday:
+• Budget review (Karma)
+• The hiring plan for the next quarter, which Sonam will present
+• Any other business

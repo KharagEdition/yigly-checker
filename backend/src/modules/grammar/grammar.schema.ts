@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { languageField } from '../../utils/language-names';
 import { isValidSelection } from '../../utils/selection-range';
+import { GRAMMAR_MODES } from './grammar.prompt';
 
 /**
  * The text is NOT trimmed here: the response's `original` and every offset refer to exactly the
@@ -19,6 +20,12 @@ export function sentTextField(maxChars: number, tooLong: string) {
 export const grammarCheckSchema = z.object({
   text: sentTextField(5000, 'text must not exceed 5000 characters'),
   language: languageField({ allowAuto: true }).default('auto'),
+  /**
+   * `grammar` (default, every plan): fix errors only. `clarity` (Premium): fix errors and make the text
+   * clearer; English only, other languages get the grammar check. The router refuses `clarity` for
+   * non-Premium users before this schema runs (grammar.router.ts).
+   */
+  mode: z.enum(GRAMMAR_MODES).default('grammar'),
 });
 
 /**
