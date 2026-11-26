@@ -47,6 +47,11 @@ Check it worked: `https://yiglychecker-api-db06ea020fe1.herokuapp.com/health` is
 `npx heroku@latest releases -a yiglychecker-api -n 3` shows a new release; the site returns 200 and
 serves the new scripts.
 
+**Then check the AI providers** (also after a CI deploy): a 200 from `/health` says nothing about
+them. Follow [Check after every backend deploy](AI-PROVIDER-MONITORING.md#check-after-every-backend-deploy):
+one new English and one new Tibetan check in the web app, both answered by OpenRouter in New Relic, and
+no `refused our account` line in the Heroku logs.
+
 ## Rollback
 
 - Backend: `npx --yes heroku@latest releases:rollback -a yiglychecker-api` (previous release).
