@@ -102,6 +102,14 @@ a.link { cursor: pointer; }
 .field { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; }
 .field textarea { font: inherit; font-size: 13px; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; resize: vertical; }
 .notice { font-size: 12px; margin: 0; }
+.lang-search { font: inherit; font-size: 13px; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; width: 100%; box-sizing: border-box; }
+.lang-list { list-style: none; margin: 0; padding: 0; max-height: 160px; overflow-y: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+.lang-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; text-align: left; border: none; background: none; padding: 6px 10px; font-size: 13px; color: var(--fg); }
+.lang-row:hover, .lang-row:focus-visible { background: var(--soft); }
+.lang-row[aria-selected="true"] { font-weight: 600; }
+.lang-native { text-align: right; color: var(--muted, var(--fg)); font-size: 12.5px; }
+.lang-native.bo { font-size: 15px; line-height: 1.4; }
+.lang-none { padding: 8px 10px; font-size: 12.5px; }
 
 /* Selection assist (docs/engineering/SELECTION-ASSIST.md §1): button, highlight, popup */
 .sel-btn {

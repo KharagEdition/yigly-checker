@@ -100,7 +100,7 @@ needs *Allow Full Access* and a signed-in app. Tabs: **Review · Rewrite · Huma
   same text while the panel stays open; closing the panel resets it (`AssistantReview`, YiglyCore).
   "Review suggestions · N suggestions", the cards (*Accept* / *Dismiss*), *Accept all (N)* at the
   bottom; "All done" with *Close*; "Write something first" when the field is empty.
-- **Rewrite**: 4 × 2 tiles — Improve, Formal, Simple, Shorter / Longer, Academic, Funny, Standard.
+- **Rewrite**: 3 × 3 tiles — Improve, Formal, Simple / Friendly, Shorter, Longer / Academic, Funny, Standard.
   The saved *Default Rewrite style* is pre-selected but **not run** ("Tap a style to rewrite
   your text."); tapping a tile runs it. Improve = the grammar check's corrected text (free);
   the others call `/v1/tone/adjust` (`variations: 3`). Three cards (tap to choose; the first is

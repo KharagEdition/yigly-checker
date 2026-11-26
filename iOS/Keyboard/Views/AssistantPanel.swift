@@ -212,7 +212,7 @@ private struct CorrectionCard: View {
 private struct RewriteTab: View {
     @ObservedObject var assistant: AssistantModel
 
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: 6), count: 4)
+    private let columns = Array(repeating: GridItem(.flexible(), spacing: 6), count: 3)
 
     var body: some View {
         let state = assistant.rewrite
@@ -307,6 +307,7 @@ private extension RewriteStyle {
         case .improve: return "wand.and.stars"
         case .formal: return "briefcase"
         case .simple: return "circle.lefthalf.filled"
+        case .friendly: return "hand.wave"
         case .shorter: return "text.badge.minus"
         case .longer: return "text.badge.plus"
         case .academic: return "graduationcap"

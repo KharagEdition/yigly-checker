@@ -3,7 +3,7 @@ import { fakeBrowser } from "wxt/testing/fake-browser";
 import { ApiClient, ENDPOINTS } from "../../../src/bg/api";
 import { MinuteLimiter, ResultCache } from "../../../src/bg/cache";
 import { tokens } from "../../../src/bg/tokens";
-import { AUTH_SIGNAL, MAX_CHECK_CHARS, MAX_TOOL_CHARS, allowedSender, cleanFeedback, parseAuthSignal, parseWorkerRequest } from "../../../src/bg/wire";
+import { AUTH_SIGNAL, MAX_CHECK_CHARS, MAX_TOOL_CHARS, TONES, allowedSender, cleanFeedback, parseAuthSignal, parseWorkerRequest } from "../../../src/bg/wire";
 import { createWorker } from "../../../src/bg/worker";
 
 beforeEach(() => fakeBrowser.reset());
@@ -221,6 +221,11 @@ describe("font", () => {
 });
 
 describe("parseWorkerRequest: Rewrite, Translate, feedback", () => {
+  it("accepts the friendly tone", () => {
+    expect(parseWorkerRequest({ action: "rewrite", text: "Hello", tone: "friendly" })).toEqual({ action: "rewrite", text: "Hello", tone: "friendly", fresh: false });
+    expect(TONES).toContain("friendly");
+  });
+
   it("accepts known tones and targets within the 3,000-character limit", () => {
     expect(parseWorkerRequest({ action: "rewrite", text: "Hello", tone: "formal", fresh: true })).toEqual({ action: "rewrite", text: "Hello", tone: "formal", fresh: true });
     expect(parseWorkerRequest({ action: "rewrite", text: "Hello", tone: "formal" })).toEqual({ action: "rewrite", text: "Hello", tone: "formal", fresh: false });

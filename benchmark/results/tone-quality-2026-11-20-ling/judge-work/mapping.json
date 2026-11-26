@@ -1,0 +1,540 @@
+{
+  "toneq-en-001": {
+    "A": "round1|inclusionai/ling-3.0-flash",
+    "B": "compact|inclusionai/ling-3.0-flash",
+    "C": "baseline|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-002": {
+    "A": "round1|inclusionai/ling-3.0-flash",
+    "B": "compact|inclusionai/ling-3.0-flash",
+    "C": "baseline|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-003": {
+    "A": "round1|inclusionai/ling-3.0-flash",
+    "B": "baseline|inclusionai/ling-3.0-flash",
+    "C": "compact|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-004": {
+    "A": "round1|inclusionai/ling-3.0-flash",
+    "B": "baseline|inclusionai/ling-3.0-flash",
+    "C": "compact|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-005": {
+    "A": "baseline|inclusionai/ling-3.0-flash",
+    "B": "round1|inclusionai/ling-3.0-flash",
+    "C": "compact|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-006": {
+    "A": "round1|inclusionai/ling-3.0-flash",
+    "B": "baseline|inclusionai/ling-3.0-flash",
+    "C": "compact|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-007": {
+    "A": "compact|inclusionai/ling-3.0-flash",
+    "B": "baseline|inclusionai/ling-3.0-flash",
+    "C": "round1|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-008": {
+    "A": "baseline|inclusionai/ling-3.0-flash",
+    "B": "compact|inclusionai/ling-3.0-flash",
+    "C": "round1|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-009": {
+    "A": "compact|inclusionai/ling-3.0-flash",
+    "B": "baseline|inclusionai/ling-3.0-flash",
+    "C": "round1|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-010": {
+    "A": "compact|inclusionai/ling-3.0-flash",
+    "B": "baseline|inclusionai/ling-3.0-flash",
+    "C": "round1|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-011": {
+    "A": "compact|inclusionai/ling-3.0-flash",
+    "B": "baseline|inclusionai/ling-3.0-flash",
+    "C": "round1|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-012": {
+    "A": "round1|inclusionai/ling-3.0-flash",
+    "B": "baseline|inclusionai/ling-3.0-flash",
+    "C": "compact|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-013": {
+    "A": "round1|inclusionai/ling-3.0-flash",
+    "B": "compact|inclusionai/ling-3.0-flash",
+    "C": "baseline|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-014": {
+    "A": "compact|inclusionai/ling-3.0-flash",
+    "B": "round1|inclusionai/ling-3.0-flash",
+    "C": "baseline|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-015": {
+    "A": "baseline|inclusionai/ling-3.0-flash",
+    "B": "round1|inclusionai/ling-3.0-flash",
+    "C": "compact|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-016": {
+    "A": "baseline|inclusionai/ling-3.0-flash",
+    "B": "round1|inclusionai/ling-3.0-flash",
+    "C": "compact|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-017": {
+    "A": "round1|inclusionai/ling-3.0-flash",
+    "B": "baseline|inclusionai/ling-3.0-flash",
+    "C": "compact|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-018": {
+    "A": "baseline|inclusionai/ling-3.0-flash",
+    "B": "round1|inclusionai/ling-3.0-flash",
+    "C": "compact|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-019": {
+    "A": "baseline|inclusionai/ling-3.0-flash",
+    "B": "compact|inclusionai/ling-3.0-flash",
+    "C": "round1|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-020": {
+    "A": "baseline|inclusionai/ling-3.0-flash",
+    "B": "compact|inclusionai/ling-3.0-flash",
+    "C": "round1|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-021": {
+    "A": "compact|inclusionai/ling-3.0-flash",
+    "B": "baseline|inclusionai/ling-3.0-flash",
+    "C": "round1|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-022": {
+    "A": "compact|inclusionai/ling-3.0-flash",
+    "B": "baseline|inclusionai/ling-3.0-flash",
+    "C": "round1|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-023": {
+    "A": "baseline|inclusionai/ling-3.0-flash",
+    "B": "compact|inclusionai/ling-3.0-flash",
+    "C": "round1|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-024": {
+    "A": "compact|inclusionai/ling-3.0-flash",
+    "B": "round1|inclusionai/ling-3.0-flash",
+    "C": "baseline|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-025": {
+    "A": "compact|inclusionai/ling-3.0-flash",
+    "B": "round1|inclusionai/ling-3.0-flash",
+    "C": "baseline|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-026": {
+    "A": "round1|inclusionai/ling-3.0-flash",
+    "B": "compact|inclusionai/ling-3.0-flash",
+    "C": "baseline|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-027": {
+    "A": "minimal|inclusionai/ling-3.0-flash",
+    "B": "baseline|inclusionai/ling-3.0-flash",
+    "C": "compact|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-028": {
+    "A": "round1|inclusionai/ling-3.0-flash",
+    "B": "baseline|inclusionai/ling-3.0-flash",
+    "C": "compact|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-029": {
+    "A": "baseline|inclusionai/ling-3.0-flash",
+    "B": "round1|inclusionai/ling-3.0-flash",
+    "C": "compact|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-030": {
+    "A": "baseline|inclusionai/ling-3.0-flash",
+    "B": "round1|inclusionai/ling-3.0-flash",
+    "C": "compact|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-031": {
+    "A": "baseline|inclusionai/ling-3.0-flash",
+    "B": "round1|inclusionai/ling-3.0-flash",
+    "C": "compact|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-032": {
+    "A": "compact|inclusionai/ling-3.0-flash",
+    "B": "baseline|inclusionai/ling-3.0-flash",
+    "C": "round1|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-033": {
+    "A": "baseline|inclusionai/ling-3.0-flash",
+    "B": "compact|inclusionai/ling-3.0-flash",
+    "C": "round1|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-034": {
+    "A": "baseline|inclusionai/ling-3.0-flash",
+    "B": "compact|inclusionai/ling-3.0-flash",
+    "C": "round1|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-035": {
+    "A": "compact|inclusionai/ling-3.0-flash",
+    "B": "baseline|inclusionai/ling-3.0-flash",
+    "C": "round1|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-036": {
+    "A": "compact|inclusionai/ling-3.0-flash",
+    "B": "round1|inclusionai/ling-3.0-flash",
+    "C": "baseline|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-037": {
+    "A": "round1|inclusionai/ling-3.0-flash",
+    "B": "compact|inclusionai/ling-3.0-flash",
+    "C": "baseline|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-038": {
+    "A": "compact|inclusionai/ling-3.0-flash",
+    "B": "round1|inclusionai/ling-3.0-flash",
+    "C": "baseline|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-039": {
+    "A": "round1|inclusionai/ling-3.0-flash",
+    "B": "baseline|inclusionai/ling-3.0-flash",
+    "C": "compact|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-040": {
+    "A": "round1|inclusionai/ling-3.0-flash",
+    "B": "baseline|inclusionai/ling-3.0-flash",
+    "C": "compact|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-041": {
+    "A": "baseline|inclusionai/ling-3.0-flash",
+    "B": "round1|inclusionai/ling-3.0-flash",
+    "C": "compact|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-042": {
+    "A": "baseline|inclusionai/ling-3.0-flash",
+    "B": "round1|inclusionai/ling-3.0-flash",
+    "C": "compact|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-043": {
+    "A": "round1|inclusionai/ling-3.0-flash",
+    "B": "baseline|inclusionai/ling-3.0-flash",
+    "C": "compact|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-044": {
+    "A": "baseline|inclusionai/ling-3.0-flash",
+    "B": "round1|inclusionai/ling-3.0-flash",
+    "C": "compact|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-045": {
+    "A": "baseline|inclusionai/ling-3.0-flash",
+    "B": "compact|inclusionai/ling-3.0-flash",
+    "C": "round1|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-046": {
+    "A": "compact|inclusionai/ling-3.0-flash",
+    "B": "baseline|inclusionai/ling-3.0-flash",
+    "C": "round1|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-047": {
+    "A": "baseline|inclusionai/ling-3.0-flash",
+    "B": "compact|inclusionai/ling-3.0-flash",
+    "C": "round1|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-048": {
+    "A": "round1|inclusionai/ling-3.0-flash",
+    "B": "compact|inclusionai/ling-3.0-flash",
+    "C": "baseline|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-049": {
+    "A": "compact|inclusionai/ling-3.0-flash",
+    "B": "round1|inclusionai/ling-3.0-flash",
+    "C": "baseline|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-050": {
+    "A": "round1|inclusionai/ling-3.0-flash",
+    "B": "compact|inclusionai/ling-3.0-flash",
+    "C": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-051": {
+    "A": "compact|inclusionai/ling-3.0-flash",
+    "B": "round1|inclusionai/ling-3.0-flash",
+    "C": "baseline|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-052": {
+    "A": "baseline|inclusionai/ling-3.0-flash",
+    "B": "round1|inclusionai/ling-3.0-flash",
+    "C": "compact|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-053": {
+    "A": "round1|inclusionai/ling-3.0-flash",
+    "B": "baseline|inclusionai/ling-3.0-flash",
+    "C": "compact|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-054": {
+    "A": "round1|inclusionai/ling-3.0-flash",
+    "B": "baseline|inclusionai/ling-3.0-flash",
+    "C": "compact|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-055": {
+    "A": "baseline|inclusionai/ling-3.0-flash",
+    "B": "round1|inclusionai/ling-3.0-flash",
+    "C": "compact|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-056": {
+    "A": "baseline|inclusionai/ling-3.0-flash",
+    "B": "compact|inclusionai/ling-3.0-flash",
+    "C": "round1|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-057": {
+    "A": "compact|inclusionai/ling-3.0-flash",
+    "B": "baseline|inclusionai/ling-3.0-flash",
+    "C": "round1|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-058": {
+    "A": "baseline|inclusionai/ling-3.0-flash",
+    "B": "compact|inclusionai/ling-3.0-flash",
+    "C": "round1|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-059": {
+    "A": "compact|inclusionai/ling-3.0-flash",
+    "B": "round1|inclusionai/ling-3.0-flash",
+    "C": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-060": {
+    "A": "baseline|inclusionai/ling-3.0-flash",
+    "B": "compact|inclusionai/ling-3.0-flash",
+    "C": "round1|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-061": {
+    "A": "compact|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-062": {
+    "A": "round1|inclusionai/ling-3.0-flash",
+    "B": "compact|inclusionai/ling-3.0-flash",
+    "C": "baseline|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-063": {
+    "A": "round1|inclusionai/ling-3.0-flash",
+    "B": "compact|inclusionai/ling-3.0-flash",
+    "C": "baseline|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-064": {
+    "A": "compact|inclusionai/ling-3.0-flash",
+    "B": "round1|inclusionai/ling-3.0-flash",
+    "C": "baseline|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-065": {
+    "A": "round1|inclusionai/ling-3.0-flash",
+    "B": "baseline|inclusionai/ling-3.0-flash",
+    "C": "compact|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-066": {
+    "A": "baseline|inclusionai/ling-3.0-flash",
+    "B": "round1|inclusionai/ling-3.0-flash",
+    "C": "compact|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-067": {
+    "A": "round1|inclusionai/ling-3.0-flash",
+    "B": "baseline|inclusionai/ling-3.0-flash",
+    "C": "compact|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-068": {
+    "A": "compact|inclusionai/ling-3.0-flash",
+    "B": "baseline|inclusionai/ling-3.0-flash",
+    "C": "round1|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-069": {
+    "A": "baseline|inclusionai/ling-3.0-flash",
+    "B": "compact|inclusionai/ling-3.0-flash",
+    "C": "round1|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-070": {
+    "A": "baseline|inclusionai/ling-3.0-flash",
+    "B": "compact|inclusionai/ling-3.0-flash",
+    "C": "round1|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-071": {
+    "A": "baseline|inclusionai/ling-3.0-flash",
+    "B": "compact|inclusionai/ling-3.0-flash",
+    "C": "round1|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-072": {
+    "A": "compact|inclusionai/ling-3.0-flash",
+    "B": "baseline|inclusionai/ling-3.0-flash",
+    "C": "round1|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-073": {
+    "A": "round1|inclusionai/ling-3.0-flash",
+    "B": "compact|inclusionai/ling-3.0-flash",
+    "C": "baseline|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-074": {
+    "A": "round1|inclusionai/ling-3.0-flash",
+    "B": "compact|inclusionai/ling-3.0-flash",
+    "C": "baseline|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-075": {
+    "A": "compact|inclusionai/ling-3.0-flash",
+    "B": "round1|inclusionai/ling-3.0-flash",
+    "C": "baseline|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-076": {
+    "A": "round1|inclusionai/ling-3.0-flash",
+    "B": "compact|inclusionai/ling-3.0-flash",
+    "C": "baseline|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-077": {
+    "A": "baseline|inclusionai/ling-3.0-flash",
+    "B": "round1|inclusionai/ling-3.0-flash",
+    "C": "compact|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-078": {
+    "A": "round1|inclusionai/ling-3.0-flash",
+    "B": "baseline|inclusionai/ling-3.0-flash",
+    "C": "compact|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-079": {
+    "A": "round1|inclusionai/ling-3.0-flash",
+    "B": "baseline|inclusionai/ling-3.0-flash",
+    "C": "compact|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-080": {
+    "A": "round1|inclusionai/ling-3.0-flash",
+    "B": "baseline|inclusionai/ling-3.0-flash",
+    "C": "compact|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-081": {
+    "A": "baseline|inclusionai/ling-3.0-flash",
+    "B": "compact|inclusionai/ling-3.0-flash",
+    "C": "round1|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-082": {
+    "A": "compact|inclusionai/ling-3.0-flash",
+    "B": "baseline|inclusionai/ling-3.0-flash",
+    "C": "round1|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-083": {
+    "A": "compact|inclusionai/ling-3.0-flash",
+    "B": "baseline|inclusionai/ling-3.0-flash",
+    "C": "round1|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-084": {
+    "A": "baseline|inclusionai/ling-3.0-flash",
+    "B": "compact|inclusionai/ling-3.0-flash",
+    "C": "round1|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-085": {
+    "A": "compact|inclusionai/ling-3.0-flash",
+    "B": "round1|inclusionai/ling-3.0-flash",
+    "C": "baseline|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-086": {
+    "A": "compact|inclusionai/ling-3.0-flash",
+    "B": "round1|inclusionai/ling-3.0-flash",
+    "C": "baseline|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-087": {
+    "A": "round1|inclusionai/ling-3.0-flash",
+    "B": "compact|inclusionai/ling-3.0-flash",
+    "C": "baseline|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-088": {
+    "A": "round1|inclusionai/ling-3.0-flash",
+    "B": "compact|inclusionai/ling-3.0-flash",
+    "C": "baseline|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-089": {
+    "A": "round1|inclusionai/ling-3.0-flash",
+    "B": "baseline|inclusionai/ling-3.0-flash",
+    "C": "compact|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-090": {
+    "A": "round1|inclusionai/ling-3.0-flash",
+    "B": "baseline|inclusionai/ling-3.0-flash",
+    "C": "compact|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  },
+  "toneq-en-091": {
+    "A": "baseline|inclusionai/ling-3.0-flash",
+    "B": "round1|inclusionai/ling-3.0-flash",
+    "C": "compact|inclusionai/ling-3.0-flash",
+    "D": "minimal|inclusionai/ling-3.0-flash"
+  }
+}

@@ -73,6 +73,7 @@ jest.mock('../../src/middleware/blocklist.middleware', () => ({
 }));
 jest.mock('../../src/middleware/rateLimit.middleware', () => ({
   userRateLimiter: (_req: unknown, _res: unknown, next: () => void) => next(),
+  quickRateLimiter: (_req: unknown, _res: unknown, next: () => void) => next(),
 }));
 
 import express from 'express';
@@ -332,7 +333,7 @@ describe('without a selection (unchanged)', () => {
     expect(Object.keys(res.body.data).sort()).toEqual(
       [
         'corrected', 'correctionGroups', 'corrections', 'engine', 'honorificRegister', 'isCorrect',
-        'language', 'meta', 'original', 'possibleIssues', 'suggestions', 'summary',
+        'language', 'meta', 'mode', 'original', 'possibleIssues', 'suggestions', 'summary',
       ].sort(),
     );
   });

@@ -281,6 +281,7 @@ const EXPLANATIONS: Record<IssueType, string> = {
   punctuation: 'Punctuation correction.',
   honorific: 'Honorific register adjustment.',
   word_choice: 'Improved word choice.',
+  clarity: 'Clearer wording.',
 };
 
 function explain(type: IssueType, original: string, replacement: string): string {

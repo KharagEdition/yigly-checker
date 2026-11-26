@@ -140,7 +140,7 @@ const GrammarCorrectionSchema: OpenAPIV3.SchemaObject = {
   properties: {
     error_type: {
       type: 'string',
-      enum: ['spelling', 'grammar', 'punctuation', 'honorific', 'word_choice'],
+      enum: ['spelling', 'grammar', 'punctuation', 'honorific', 'word_choice', 'clarity'],
       example: 'punctuation',
     },
     original: { type: 'string', example: 'རང' },
@@ -989,6 +989,12 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
                     default: 'auto',
                     example: 'bo',
                   },
+                  mode: {
+                    type: 'string',
+                    enum: ['grammar', 'clarity'],
+                    default: 'grammar',
+                    description: '`grammar`: fix errors only. `clarity`: also make the text clearer (Premium only, English only). Same as on `/v1/grammar/check-v2`.',
+                  },
                 },
               },
               examples: {
@@ -1067,7 +1073,7 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
         tags: ['✍️ Grammar'],
         summary: 'Check text for grammar errors (v2, richer response)',
         description:
-          'Same request contract and corrections as `/v1/grammar/check`, plus `engine` (which engine produced the result) and `summary` (correction counts by error type). Stable: the endpoint every Yigly client uses; fields are only ever added. Counts against the word allowance of the user.\n\n**Selection assist (Premium only):** send `selection: { start, end }` to check one selected part. `text` is still the whole text (or a window of it) so the model sees the words around the selection. The server grows the range to whole words (a Tibetan syllable is a word), returns only the corrections that lie wholly inside it (one that crosses an edge is dropped, not cut), and adds `selection: { start, end, original, corrected }` with the range it used. `corrected` is then the sent text with only those corrections applied. The words in the range are charged (at least 1, and at least a tenth of the words in `text`). Any body that has a `selection` field gets 403 `PREMIUM_REQUIRED` for non-Premium users, before validation. Without the field the endpoint is open to every plan and unchanged. Full contract: `docs/engineering/SELECTION-ASSIST.md`.',
+          'Same request contract and corrections as `/v1/grammar/check`, plus `engine` (which engine produced the result) and `summary` (correction counts by error type). Stable: the endpoint every Yigly client uses; fields are only ever added. Counts against the word allowance of the user.\n\n**Selection assist (Premium only):** send `selection: { start, end }` to check one selected part. `text` is still the whole text (or a window of it) so the model sees the words around the selection. The server grows the range to whole words (a Tibetan syllable is a word), returns only the corrections that lie wholly inside it (one that crosses an edge is dropped, not cut), and adds `selection: { start, end, original, corrected }` with the range it used. `corrected` is then the sent text with only those corrections applied. The words in the range are charged (at least 1, and at least a tenth of the words in `text`). Any body that has a `selection` field gets 403 `PREMIUM_REQUIRED` for non-Premium users, before validation. Without the field the endpoint is open to every plan and unchanged. Full contract: `docs/engineering/SELECTION-ASSIST.md`.\n\n**Rules answer when the AI is down (opt-in):** with `allowRulesFallback: true`, a check whose AI call fails (any `AI_*` error) gets 200 with the rules-only answer of `/v1/grammar/quick` and `fallback: "rules"`, and its words are refunded. Only when the rules read some of the text (Tibetan, or English when the server has Harper on), never for `selection` or `mode: "clarity"`; otherwise, and without the field, the AI error as before.',
         operationId: 'grammarCheckV2',
         security: [{ BearerAuth: [] }],
         requestBody: {
@@ -1080,6 +1086,7 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
                 properties: {
                   text: { type: 'string', maxLength: 5000, description: 'Text to analyze.', example: 'She dont know what to do about it.' },
                   language: { type: 'string', description: 'ISO 639-1 code or `auto` for automatic detection.', default: 'auto', example: 'en' },
+                  mode: { type: 'string', enum: ['grammar', 'clarity'], default: 'grammar', description: '`grammar`: fix errors only (every plan). `clarity`: fix errors and make the text clearer (**Premium only**: other plans get 403 `PREMIUM_REQUIRED`); English only, other languages get the grammar check. The response `mode` says which one ran; clarity edits have `error_type: "clarity"`.' },
                   selection: {
                     type: 'object',
                     description:
@@ -1090,6 +1097,11 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
                       start: { type: 'integer', minimum: 0, example: 4 },
                       end: { type: 'integer', minimum: 1, example: 8 },
                     },
+                  },
+                  allowRulesFallback: {
+                    type: 'boolean',
+                    default: false,
+                    description: 'Send `true` only if the client reads `fallback`: when the AI is down the answer may then be the rules-only answer with `fallback: "rules"` instead of the AI error.',
                   },
                 },
               },
@@ -1161,6 +1173,69 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
           '422': validationErrorResponse,
           '429': quotaExceededResponse,
           '502': aiProviderErrorResponse,
+        },
+      },
+    },
+
+    '/v1/grammar/quick': {
+      post: {
+        tags: ['✍️ Grammar'],
+        summary: 'Rules-only grammar check (free, no model)',
+        description:
+          'The grammar rules only, no AI model: the text is split by script, Tibetan runs get the Tibetan rule engine, English runs get Harper (only when the server has `QUICK_ENGLISH_ENABLED` on), other scripts are not checked. Same response shape as `/v1/grammar/check-v2` with `engine: "rules"` and `meta.model: "rules"`. Charges no words, but the plan’s characters-per-request limit applies (413 `TEXT_TOO_LONG_FOR_PLAN`). Has its own per-user rate limit (`QUICK_RATE_LIMIT_MAX` per window, default 60/min), separate from the other checks. The text is not stored or logged.',
+        operationId: 'grammarQuick',
+        security: [{ BearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['text'],
+                properties: {
+                  text: { type: 'string', maxLength: 5000, description: 'Text to check.', example: 'བཀྲ་ཤིས་བདེ་ལེགས།།' },
+                  language: { type: 'string', description: 'Accepted for the same body as `/check`; the script decides the engine.', default: 'auto' },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '200': {
+            description: 'Rules check complete',
+            content: {
+              'application/json': {
+                example: {
+                  success: true,
+                  data: {
+                    original: 'I ate a apple today.',
+                    corrected: 'I ate an apple today.',
+                    isCorrect: false,
+                    language: 'en',
+                    honorificRegister: '',
+                    corrections: [
+                      { error_type: 'grammar', original: 'a', replacement: 'an', start_index: 6, end_index: 7, explanation: 'Use “an” before a vowel.', confidence: 0.8 },
+                    ],
+                    correctionGroups: [],
+                    suggestions: [],
+                    engine: 'rules',
+                    summary: { total: 1, byType: { spelling: 0, grammar: 1, punctuation: 0, honorific: 0, word_choice: 0, clarity: 0 } },
+                    meta: { model: 'rules', provider: 'rules', processingTimeMs: 3, cached: false },
+                  },
+                },
+              },
+            },
+          },
+          '401': unauthorizedResponse,
+          '413': {
+            description: 'The text is longer than the plan allows per request (`TEXT_TOO_LONG_FOR_PLAN`).',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
+          },
+          '422': validationErrorResponse,
+          '429': {
+            description: 'Too many quick checks for this account (`USER_RATE_LIMIT_EXCEEDED`).',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
+          },
         },
       },
     },
@@ -1249,9 +1324,9 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
                   },
                   tone: {
                     type: 'string',
-                    enum: ['formal', 'simple', 'standard', 'longer', 'shorter', 'academic', 'funny'],
+                    enum: ['formal', 'simple', 'standard', 'friendly', 'longer', 'shorter', 'academic', 'funny'],
                     description:
-                      '`formal` — professional/honorific | `simple` — plain language | `standard` — neutral | `longer` — expanded | `shorter` — condensed | `academic` — scholarly | `funny` — humorous',
+                      '`formal` — professional/honorific | `simple` — plain language | `standard` — neutral | `friendly` — warm and casual | `longer` — expanded | `shorter` — condensed | `academic` — scholarly | `funny` — humorous',
                     example: 'formal',
                   },
                   language: { type: 'string', default: 'auto', example: 'auto' },

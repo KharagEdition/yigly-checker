@@ -30,7 +30,7 @@ export function toneHint(text: string): ToneHint {
 
   const suggestions: ToneType[] =
     guess === "casual" ? ["formal", "standard", long ? "shorter" : "academic"]
-    : guess === "formal" ? ["simple", "standard", long ? "shorter" : "funny"]
+    : guess === "formal" ? ["simple", "standard", long ? "shorter" : "friendly"]
     : ["formal", "simple", long ? "shorter" : "longer"];
   return { guess, suggestions };
 }

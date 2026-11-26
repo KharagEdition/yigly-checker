@@ -14,7 +14,7 @@ import { formatNumber } from "@/lib/words";
 import { FeedbackThumbs, ReportCheck, WrongSuggestion } from "@/components/feedback/FeedbackThumbs";
 import type { FeedbackTarget } from "@/lib/feedback";
 import { ErrorNote, isTibetan } from "./common";
-import type { ReviewIssue, useReview } from "./useReview";
+import { pendingOutputText, type ReviewIssue, type useReview } from "./useReview";
 
 type Review = ReturnType<typeof useReview>;
 type Filter = "all" | "correctness" | "clarity";
@@ -31,6 +31,7 @@ export const TONE_KEY: Record<ToneType, MessageKey> = {
   formal: "editor.tone.formal",
   simple: "editor.tone.simple",
   standard: "editor.tone.standard",
+  friendly: "editor.tone.friendly",
   shorter: "editor.tone.shorter",
   longer: "editor.tone.longer",
   academic: "editor.tone.academic",
@@ -121,7 +122,8 @@ export function ReviewPanel({
   const tibetan = isTibetan(docText);
   // Feedback on the check, whatever it found — also "No suggestions", after Accept all, and
   // after Check now when nothing new was sent (then there is no request id).
-  const pendingText = issues.map((i) => `${i.type}: "${i.original}" → "${i.suggestion}"`).join("\n") || "(no suggestions)";
+  // Instant (rules) suggestions are not the AI's output: left out of the feedback (pendingOutputText).
+  const pendingText = pendingOutputText(issues);
   const document = { documentId: documentId ?? undefined, documentTitle: documentTitle || undefined };
   const thumbsTarget: FeedbackTarget = { feature: "grammar", inputText: docText, outputText: pendingText, ...lastCheck, ...document };
   const reportTarget: FeedbackTarget = { ...thumbsTarget, inputText: docText };

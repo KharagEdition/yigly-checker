@@ -9,11 +9,23 @@ import logger from '../../utils/logger';
 /**
  * The AI could not answer (provider down, timeout, quota, auth): every AI_* error. A whole-text check
  * then gets the rules-only answer instead of an error, marked `fallback: 'rules'`, and its words are
- * refunded (markAiFailed). A ranged check (selection assist) keeps its error: the rules cannot
- * restrict to a range the same way, and a Premium feature should say it failed.
+ * refunded (markAiFailed), but only when all of these hold (canFallBack):
+ * - the request opted in with `allowRulesFallback: true`. Clients that do not read `fallback`
+ *   (Android, iOS, installed desktop and extension builds) would show a rules answer as an AI
+ *   result ("all good"), so they keep their error;
+ * - it is not a ranged check (selection assist): the rules cannot restrict to a range the same way,
+ *   and a Premium feature should say it failed;
+ * - it is not a clarity check (Premium): the rules do not make text clearer;
+ * - the rules really read some of the text (QuickResult.checked). Otherwise an empty answer would say
+ *   unchecked text is correct (English while QUICK_ENGLISH_ENABLED is off, other scripts).
+ * In every other case the original AI error is passed on.
  */
 export function isAiFailure(err: unknown): boolean {
   return err instanceof AppError && err.code.startsWith('AI_');
+}
+
+export function canFallBack(err: unknown, body: GrammarCheckV2Dto): boolean {
+  return isAiFailure(err) && body.allowRulesFallback === true && !body.selection && body.mode !== 'clarity';
 }
 
 export const grammarV2Controller = {
@@ -33,9 +45,10 @@ export const grammarV2Controller = {
       const result = await grammarV2Service.analyze(body, requestId, tokenTracking, uid);
       res.status(200).json({ success: true, data: result });
     } catch (err) {
-      if (!isAiFailure(err) || body.selection) return next(err);
+      if (!canFallBack(err, body)) return next(err);
       try {
-        const rules = await quickService.check(body.text, requestId);
+        const { result: rules, checked } = await quickService.check(body.text, requestId);
+        if (!checked) return next(err);
         logger.warn('Grammar check answered by rules: AI failed', { request_id: requestId, code: (err as AppError).code });
         markAiFailed(res);
         res.status(200).json({ success: true, data: { ...rules, fallback: 'rules' } });
@@ -49,7 +62,7 @@ export const grammarV2Controller = {
   async quick(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const requestId = (req as Request & { id?: string }).id || 'unknown';
-      const result = await quickService.check((req.body as GrammarCheckDto).text, requestId);
+      const { result } = await quickService.check((req.body as GrammarCheckDto).text, requestId);
       res.status(200).json({ success: true, data: result });
     } catch (err) {
       next(err);

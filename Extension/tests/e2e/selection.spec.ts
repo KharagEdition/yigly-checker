@@ -89,10 +89,19 @@ test.describe("Premium: the whole flow", () => {
     await expect(popup(page).locator(".version")).toHaveText("བཀྲ་ཤིས་བདེ་ལེགས།");
     const translate = (await apiCalls()).filter((c) => c.path === "/v1/translation/translate");
     // Translate works on the fixed text that Accept all wrote, not the old selection.
-    expect(translate.map((c) => c.body)).toEqual([{ text: "Hello world, the cat is here.", sourceLang: "auto", targetLang: "bo" }]);
+    expect(translate.map((c) => c.body)).toEqual([{ text: "Hello world, the cat is here.", sourceLang: "auto", targetLang: "tibetan" }]);
     await shot(page, "04-textarea-translate");
+    // All languages: the search field takes the typing (the page's text is untouched), a pick translates.
+    const search = popup(page).getByPlaceholder("Search 95 languages…");
+    await search.click();
+    await search.pressSequentially("japan");
+    await expect(t).toHaveValue("Keep this. Hello world, the cat is here. Keep that.");
+    await shot(page, "04b-textarea-language-list");
+    await popup(page).locator(".lang-row").first().click();
+    await expect(popup(page).locator(".version")).toHaveText("[japanese] Hello world, the cat is here.");
+    await expect(popup(page).getByRole("button", { name: "Japanese", exact: true })).toHaveAttribute("aria-pressed", "true");
     await popup(page).getByRole("button", { name: "Replace" }).click();
-    await expect(t).toHaveValue("Keep this. བཀྲ་ཤིས་བདེ་ལེགས། Keep that.");
+    await expect(t).toHaveValue("Keep this. [japanese] Hello world, the cat is here. Keep that.");
 
     await popup(page).getByRole("button", { name: "Undo" }).click();
     await expect(t).toHaveValue("Keep this. Hello world, the cat is here. Keep that.");
@@ -100,6 +109,30 @@ test.describe("Premium: the whole flow", () => {
     await popup(page).getByRole("button", { name: "Undo" }).click();
     await expect(t).toHaveValue(TEXT);
     await shot(page, "05-textarea-undone");
+  });
+
+  test("contenteditable, dark page: the language search takes the typing, the page's text stays, Replace still works", async ({ context, worker }) => {
+    await signIn(worker);
+    const page = await context.newPage();
+    await page.goto(`${PAGES}/dark.html`);
+    const ce = page.locator("#ce");
+    await ce.click();
+    await ce.pressSequentially(TEXT);
+    const start = TEXT.indexOf(PICK);
+    await selectInEditable(ce, start, start + PICK.length);
+    await button(page).click();
+    await expect(popup(page).locator(".card")).toHaveCount(2);
+    await tab(page, "Translate").click();
+    const search = popup(page).getByPlaceholder("Search 95 languages…");
+    await search.click();
+    await search.pressSequentially("ar");
+    await expect(ce).toHaveText(TEXT); // not a key reached the editor
+    await expect(popup(page).locator('.lang-native[dir="rtl"]').first()).toBeVisible();
+    await shot(page, "13-dark-language-list");
+    await popup(page).locator(".lang-row", { hasText: "Arabic" }).click();
+    await expect(popup(page).locator(".version")).toHaveText(`[arabic] ${PICK}`);
+    await popup(page).getByRole("button", { name: "Replace" }).click();
+    await expect(ce).toHaveText(TEXT.replace(PICK, `[arabic] ${PICK}`));
   });
 
   test("contenteditable: select → button → Fix → Accept all → Translate → Replace → Undo", async ({ context, worker }) => {
@@ -121,9 +154,9 @@ test.describe("Premium: the whole flow", () => {
 
     await tab(page, "Translate").click();
     await popup(page).getByRole("button", { name: "English" }).click();
-    await expect(popup(page).locator(".version")).toHaveText("[en] Hello world, the cat is here.");
+    await expect(popup(page).locator(".version")).toHaveText("[english] Hello world, the cat is here.");
     await popup(page).getByRole("button", { name: "Replace" }).click();
-    await expect(ce).toHaveText("Keep this. [en] Hello world, the cat is here. Keep that.");
+    await expect(ce).toHaveText("Keep this. [english] Hello world, the cat is here. Keep that.");
     await popup(page).getByRole("button", { name: "Undo" }).click();
     await expect(ce).toHaveText("Keep this. Hello world, the cat is here. Keep that.");
     await shot(page, "08-editable-undone");

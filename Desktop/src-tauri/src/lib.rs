@@ -115,6 +115,13 @@ fn set_card_focusable(handle: AppHandle, focusable: bool) {
     }
 }
 
+/// The Translate language search needs the keyboard (the card's or the popup's window); `on` false
+/// gives it back to the app that was in front.
+#[tauri::command]
+fn set_keyboard(app: App, window: String, on: bool) {
+    app.set_keyboard(&window, on);
+}
+
 #[tauri::command]
 async fn accept(app: App<'_>, id: u32, choice: Option<String>) -> Result<(), String> {
     let snapshot = app.session.snapshot();
@@ -205,10 +212,10 @@ fn rewrite_ok(text: &str) -> Result<(), String> {
 /// Said when "Use this" is clicked after the text changed since its versions were made.
 const SOURCE_CHANGED: &str = "Your text changed — rewrite again.";
 
-/// Rewrite tab: three versions in `tone` (formal, simple, shorter, longer, academic, funny, standard).
+/// Rewrite tab: three versions in `tone` (formal, simple, friendly, shorter, longer, academic, funny, standard).
 #[tauri::command]
 async fn rewrite(app: App<'_>, tone: String, fresh: bool) -> Result<api::Rewrite, String> {
-    const TONES: &[&str] = &["formal", "simple", "standard", "longer", "shorter", "academic", "funny"];
+    const TONES: &[&str] = &["formal", "simple", "standard", "friendly", "longer", "shorter", "academic", "funny"];
     if !TONES.contains(&tone.as_str()) {
         return Err("Unknown style.".into());
     }
@@ -744,6 +751,7 @@ pub fn run() {
             close_card,
             set_card_height,
             set_card_focusable,
+            set_keyboard,
             accept,
             accept_all,
             rules_result,

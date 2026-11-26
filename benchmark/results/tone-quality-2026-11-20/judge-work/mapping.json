@@ -1,0 +1,650 @@
+{
+  "toneq-en-001": {
+    "A": "new|gemini-3.8-flash",
+    "B": "baseline|inclusionai/ling-3.0-flash",
+    "C": "new|inclusionai/ling-3.0-flash",
+    "D": "baseline|deepseek/deepseek-v4.1-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-002": {
+    "A": "baseline|deepseek/deepseek-v4.1-flash",
+    "B": "new|inclusionai/ling-3.0-flash",
+    "C": "new|gemini-3.8-flash",
+    "D": "baseline|inclusionai/ling-3.0-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-003": {
+    "A": "new|gemini-3.8-flash",
+    "B": "new|inclusionai/ling-3.0-flash",
+    "C": "baseline|deepseek/deepseek-v4.1-flash",
+    "D": "baseline|inclusionai/ling-3.0-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-004": {
+    "A": "new|gemini-3.8-flash",
+    "B": "new|inclusionai/ling-3.0-flash",
+    "C": "baseline|deepseek/deepseek-v4.1-flash",
+    "D": "baseline|inclusionai/ling-3.0-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-005": {
+    "A": "baseline|inclusionai/ling-3.0-flash",
+    "B": "baseline|deepseek/deepseek-v4.1-flash",
+    "C": "new|gemini-3.8-flash",
+    "D": "new|inclusionai/ling-3.0-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-006": {
+    "A": "new|gemini-3.8-flash",
+    "B": "baseline|deepseek/deepseek-v4.1-flash",
+    "C": "baseline|inclusionai/ling-3.0-flash",
+    "D": "new|inclusionai/ling-3.0-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-007": {
+    "A": "baseline|inclusionai/ling-3.0-flash",
+    "B": "new|gemini-3.8-flash",
+    "C": "baseline|deepseek/deepseek-v4.1-flash",
+    "D": "new|inclusionai/ling-3.0-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-008": {
+    "A": "baseline|inclusionai/ling-3.0-flash",
+    "B": "baseline|deepseek/deepseek-v4.1-flash",
+    "C": "new|inclusionai/ling-3.0-flash",
+    "D": "new|gemini-3.8-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-009": {
+    "A": "new|inclusionai/ling-3.0-flash",
+    "B": "baseline|deepseek/deepseek-v4.1-flash",
+    "C": "baseline|inclusionai/ling-3.0-flash",
+    "D": "new|gemini-3.8-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-010": {
+    "A": "new|inclusionai/ling-3.0-flash",
+    "B": "baseline|deepseek/deepseek-v4.1-flash",
+    "C": "baseline|inclusionai/ling-3.0-flash",
+    "D": "new|gemini-3.8-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-011": {
+    "A": "baseline|inclusionai/ling-3.0-flash",
+    "B": "new|inclusionai/ling-3.0-flash",
+    "C": "baseline|deepseek/deepseek-v4.1-flash",
+    "D": "new|gemini-3.8-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-012": {
+    "A": "baseline|inclusionai/ling-3.0-flash",
+    "B": "new|gemini-3.8-flash",
+    "C": "new|inclusionai/ling-3.0-flash",
+    "D": "baseline|deepseek/deepseek-v4.1-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-013": {
+    "A": "new|inclusionai/ling-3.0-flash",
+    "B": "new|gemini-3.8-flash",
+    "C": "baseline|inclusionai/ling-3.0-flash",
+    "D": "baseline|deepseek/deepseek-v4.1-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-014": {
+    "A": "new|gemini-3.8-flash",
+    "B": "new|inclusionai/ling-3.0-flash",
+    "C": "baseline|deepseek/deepseek-v4.1-flash",
+    "D": "baseline|inclusionai/ling-3.0-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-015": {
+    "A": "new|gemini-3.8-flash",
+    "B": "baseline|deepseek/deepseek-v4.1-flash",
+    "C": "new|inclusionai/ling-3.0-flash",
+    "D": "baseline|inclusionai/ling-3.0-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-016": {
+    "A": "new|inclusionai/ling-3.0-flash",
+    "B": "baseline|deepseek/deepseek-v4.1-flash",
+    "C": "new|gemini-3.8-flash",
+    "D": "baseline|inclusionai/ling-3.0-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-017": {
+    "A": "baseline|inclusionai/ling-3.0-flash",
+    "B": "new|gemini-3.8-flash",
+    "C": "baseline|deepseek/deepseek-v4.1-flash",
+    "D": "new|inclusionai/ling-3.0-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-018": {
+    "A": "baseline|inclusionai/ling-3.0-flash",
+    "B": "baseline|deepseek/deepseek-v4.1-flash",
+    "C": "new|gemini-3.8-flash",
+    "D": "new|inclusionai/ling-3.0-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-019": {
+    "A": "new|gemini-3.8-flash",
+    "B": "baseline|deepseek/deepseek-v4.1-flash",
+    "C": "baseline|inclusionai/ling-3.0-flash",
+    "D": "new|inclusionai/ling-3.0-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-020": {
+    "A": "baseline|inclusionai/ling-3.0-flash",
+    "B": "baseline|deepseek/deepseek-v4.1-flash",
+    "C": "new|gemini-3.8-flash",
+    "D": "new|inclusionai/ling-3.0-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-021": {
+    "A": "new|inclusionai/ling-3.0-flash",
+    "B": "baseline|deepseek/deepseek-v4.1-flash",
+    "C": "baseline|inclusionai/ling-3.0-flash",
+    "D": "new|gemini-3.8-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-022": {
+    "A": "baseline|inclusionai/ling-3.0-flash",
+    "B": "new|inclusionai/ling-3.0-flash",
+    "C": "baseline|deepseek/deepseek-v4.1-flash",
+    "D": "new|gemini-3.8-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-023": {
+    "A": "baseline|inclusionai/ling-3.0-flash",
+    "B": "baseline|deepseek/deepseek-v4.1-flash",
+    "C": "new|inclusionai/ling-3.0-flash",
+    "D": "new|gemini-3.8-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-024": {
+    "A": "new|inclusionai/ling-3.0-flash",
+    "B": "new|gemini-3.8-flash",
+    "C": "baseline|inclusionai/ling-3.0-flash",
+    "D": "baseline|deepseek/deepseek-v4.1-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-025": {
+    "A": "baseline|inclusionai/ling-3.0-flash",
+    "B": "new|inclusionai/ling-3.0-flash",
+    "C": "new|gemini-3.8-flash",
+    "D": "baseline|deepseek/deepseek-v4.1-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-026": {
+    "A": "new|gemini-3.8-flash",
+    "B": "baseline|deepseek/deepseek-v4.1-flash",
+    "C": "new|inclusionai/ling-3.0-flash",
+    "D": "baseline|inclusionai/ling-3.0-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-027": {
+    "A": "new|inclusionai/ling-3.0-flash",
+    "B": "baseline|deepseek/deepseek-v4.1-flash",
+    "C": "new|gemini-3.8-flash",
+    "D": "baseline|inclusionai/ling-3.0-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-028": {
+    "A": "new|gemini-3.8-flash",
+    "B": "new|inclusionai/ling-3.0-flash",
+    "C": "baseline|deepseek/deepseek-v4.1-flash",
+    "D": "baseline|inclusionai/ling-3.0-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-029": {
+    "A": "baseline|deepseek/deepseek-v4.1-flash",
+    "B": "baseline|inclusionai/ling-3.0-flash",
+    "C": "new|gemini-3.8-flash",
+    "D": "new|inclusionai/ling-3.0-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-030": {
+    "A": "baseline|inclusionai/ling-3.0-flash",
+    "B": "baseline|deepseek/deepseek-v4.1-flash",
+    "C": "new|gemini-3.8-flash",
+    "D": "new|inclusionai/ling-3.0-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-031": {
+    "A": "new|gemini-3.8-flash",
+    "B": "baseline|deepseek/deepseek-v4.1-flash",
+    "C": "baseline|inclusionai/ling-3.0-flash",
+    "D": "new|inclusionai/ling-3.0-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-032": {
+    "A": "baseline|inclusionai/ling-3.0-flash",
+    "B": "new|gemini-3.8-flash",
+    "C": "baseline|deepseek/deepseek-v4.1-flash",
+    "D": "new|inclusionai/ling-3.0-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-033": {
+    "A": "baseline|inclusionai/ling-3.0-flash",
+    "B": "baseline|deepseek/deepseek-v4.1-flash",
+    "C": "new|inclusionai/ling-3.0-flash",
+    "D": "new|gemini-3.8-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-034": {
+    "A": "baseline|inclusionai/ling-3.0-flash",
+    "B": "baseline|deepseek/deepseek-v4.1-flash",
+    "C": "new|inclusionai/ling-3.0-flash",
+    "D": "new|gemini-3.8-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-035": {
+    "A": "baseline|deepseek/deepseek-v4.1-flash",
+    "B": "new|inclusionai/ling-3.0-flash",
+    "C": "baseline|inclusionai/ling-3.0-flash",
+    "D": "new|gemini-3.8-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-036": {
+    "A": "new|inclusionai/ling-3.0-flash",
+    "B": "baseline|inclusionai/ling-3.0-flash",
+    "C": "new|gemini-3.8-flash",
+    "D": "baseline|deepseek/deepseek-v4.1-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-037": {
+    "A": "new|gemini-3.8-flash",
+    "B": "baseline|inclusionai/ling-3.0-flash",
+    "C": "new|inclusionai/ling-3.0-flash",
+    "D": "baseline|deepseek/deepseek-v4.1-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-038": {
+    "A": "baseline|deepseek/deepseek-v4.1-flash",
+    "B": "new|inclusionai/ling-3.0-flash",
+    "C": "new|gemini-3.8-flash",
+    "D": "baseline|inclusionai/ling-3.0-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-039": {
+    "A": "new|inclusionai/ling-3.0-flash",
+    "B": "new|gemini-3.8-flash",
+    "C": "baseline|deepseek/deepseek-v4.1-flash",
+    "D": "baseline|inclusionai/ling-3.0-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-040": {
+    "A": "new|gemini-3.8-flash",
+    "B": "new|inclusionai/ling-3.0-flash",
+    "C": "baseline|deepseek/deepseek-v4.1-flash",
+    "D": "baseline|inclusionai/ling-3.0-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-041": {
+    "A": "baseline|deepseek/deepseek-v4.1-flash",
+    "B": "new|gemini-3.8-flash",
+    "C": "new|inclusionai/ling-3.0-flash",
+    "D": "baseline|inclusionai/ling-3.0-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-042": {
+    "A": "baseline|deepseek/deepseek-v4.1-flash",
+    "B": "new|gemini-3.8-flash",
+    "C": "baseline|inclusionai/ling-3.0-flash",
+    "D": "new|inclusionai/ling-3.0-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-043": {
+    "A": "new|gemini-3.8-flash",
+    "B": "baseline|inclusionai/ling-3.0-flash",
+    "C": "baseline|deepseek/deepseek-v4.1-flash",
+    "D": "new|inclusionai/ling-3.0-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-044": {
+    "A": "baseline|deepseek/deepseek-v4.1-flash",
+    "B": "baseline|inclusionai/ling-3.0-flash",
+    "C": "new|gemini-3.8-flash",
+    "D": "new|inclusionai/ling-3.0-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-045": {
+    "A": "baseline|deepseek/deepseek-v4.1-flash",
+    "B": "new|inclusionai/ling-3.0-flash",
+    "C": "baseline|inclusionai/ling-3.0-flash",
+    "D": "new|gemini-3.8-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-046": {
+    "A": "new|inclusionai/ling-3.0-flash",
+    "B": "baseline|inclusionai/ling-3.0-flash",
+    "C": "baseline|deepseek/deepseek-v4.1-flash",
+    "D": "new|gemini-3.8-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-047": {
+    "A": "baseline|deepseek/deepseek-v4.1-flash",
+    "B": "baseline|inclusionai/ling-3.0-flash",
+    "C": "new|inclusionai/ling-3.0-flash",
+    "D": "new|gemini-3.8-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-048": {
+    "A": "new|gemini-3.8-flash",
+    "B": "new|inclusionai/ling-3.0-flash",
+    "C": "baseline|inclusionai/ling-3.0-flash",
+    "D": "baseline|deepseek/deepseek-v4.1-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-049": {
+    "A": "new|inclusionai/ling-3.0-flash",
+    "B": "baseline|inclusionai/ling-3.0-flash",
+    "C": "new|gemini-3.8-flash",
+    "D": "baseline|deepseek/deepseek-v4.1-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-050": {
+    "A": "new|gemini-3.8-flash",
+    "B": "new|inclusionai/ling-3.0-flash",
+    "C": "baseline|inclusionai/ling-3.0-flash",
+    "D": "baseline|deepseek/deepseek-v4.1-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-051": {
+    "A": "new|inclusionai/ling-3.0-flash",
+    "B": "baseline|inclusionai/ling-3.0-flash",
+    "C": "new|gemini-3.8-flash",
+    "D": "baseline|deepseek/deepseek-v4.1-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-052": {
+    "A": "baseline|deepseek/deepseek-v4.1-flash",
+    "B": "new|gemini-3.8-flash",
+    "C": "new|inclusionai/ling-3.0-flash",
+    "D": "baseline|inclusionai/ling-3.0-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-053": {
+    "A": "baseline|deepseek/deepseek-v4.1-flash",
+    "B": "new|inclusionai/ling-3.0-flash",
+    "C": "new|gemini-3.8-flash",
+    "D": "baseline|inclusionai/ling-3.0-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-054": {
+    "A": "new|gemini-3.8-flash",
+    "B": "baseline|inclusionai/ling-3.0-flash",
+    "C": "baseline|deepseek/deepseek-v4.1-flash",
+    "D": "new|inclusionai/ling-3.0-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-055": {
+    "A": "baseline|deepseek/deepseek-v4.1-flash",
+    "B": "baseline|inclusionai/ling-3.0-flash",
+    "C": "new|gemini-3.8-flash",
+    "D": "new|inclusionai/ling-3.0-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-056": {
+    "A": "baseline|deepseek/deepseek-v4.1-flash",
+    "B": "new|gemini-3.8-flash",
+    "C": "baseline|inclusionai/ling-3.0-flash",
+    "D": "new|inclusionai/ling-3.0-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-057": {
+    "A": "new|inclusionai/ling-3.0-flash",
+    "B": "baseline|inclusionai/ling-3.0-flash",
+    "C": "baseline|deepseek/deepseek-v4.1-flash",
+    "D": "new|gemini-3.8-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-058": {
+    "A": "baseline|deepseek/deepseek-v4.1-flash",
+    "B": "baseline|inclusionai/ling-3.0-flash",
+    "C": "new|inclusionai/ling-3.0-flash",
+    "D": "new|gemini-3.8-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-059": {
+    "A": "baseline|deepseek/deepseek-v4.1-flash",
+    "B": "new|inclusionai/ling-3.0-flash",
+    "C": "baseline|inclusionai/ling-3.0-flash",
+    "D": "new|gemini-3.8-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-060": {
+    "A": "baseline|deepseek/deepseek-v4.1-flash",
+    "B": "new|inclusionai/ling-3.0-flash",
+    "C": "baseline|inclusionai/ling-3.0-flash",
+    "D": "new|gemini-3.8-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-061": {
+    "A": "new|inclusionai/ling-3.0-flash",
+    "B": "baseline|inclusionai/ling-3.0-flash",
+    "C": "new|gemini-3.8-flash",
+    "D": "baseline|deepseek/deepseek-v4.1-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-062": {
+    "A": "new|gemini-3.8-flash",
+    "B": "baseline|inclusionai/ling-3.0-flash",
+    "C": "new|inclusionai/ling-3.0-flash",
+    "D": "baseline|deepseek/deepseek-v4.1-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-063": {
+    "A": "new|gemini-3.8-flash",
+    "B": "baseline|inclusionai/ling-3.0-flash",
+    "C": "new|inclusionai/ling-3.0-flash",
+    "D": "baseline|deepseek/deepseek-v4.1-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-064": {
+    "A": "baseline|deepseek/deepseek-v4.1-flash",
+    "B": "new|inclusionai/ling-3.0-flash",
+    "C": "new|gemini-3.8-flash",
+    "D": "baseline|inclusionai/ling-3.0-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-065": {
+    "A": "new|inclusionai/ling-3.0-flash",
+    "B": "new|gemini-3.8-flash",
+    "C": "baseline|deepseek/deepseek-v4.1-flash",
+    "D": "baseline|inclusionai/ling-3.0-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-066": {
+    "A": "baseline|inclusionai/ling-3.0-flash",
+    "B": "baseline|deepseek/deepseek-v4.1-flash",
+    "C": "new|gemini-3.8-flash",
+    "D": "new|inclusionai/ling-3.0-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-067": {
+    "A": "new|gemini-3.8-flash",
+    "B": "baseline|deepseek/deepseek-v4.1-flash",
+    "C": "baseline|inclusionai/ling-3.0-flash",
+    "D": "new|inclusionai/ling-3.0-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-068": {
+    "A": "baseline|inclusionai/ling-3.0-flash",
+    "B": "new|gemini-3.8-flash",
+    "C": "baseline|deepseek/deepseek-v4.1-flash",
+    "D": "new|inclusionai/ling-3.0-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-069": {
+    "A": "baseline|inclusionai/ling-3.0-flash",
+    "B": "baseline|deepseek/deepseek-v4.1-flash",
+    "C": "new|inclusionai/ling-3.0-flash",
+    "D": "new|gemini-3.8-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-070": {
+    "A": "baseline|deepseek/deepseek-v4.1-flash",
+    "B": "baseline|inclusionai/ling-3.0-flash",
+    "C": "new|inclusionai/ling-3.0-flash",
+    "D": "new|gemini-3.8-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-071": {
+    "A": "baseline|deepseek/deepseek-v4.1-flash",
+    "B": "new|inclusionai/ling-3.0-flash",
+    "C": "baseline|inclusionai/ling-3.0-flash",
+    "D": "new|gemini-3.8-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-072": {
+    "A": "baseline|inclusionai/ling-3.0-flash",
+    "B": "new|inclusionai/ling-3.0-flash",
+    "C": "baseline|deepseek/deepseek-v4.1-flash",
+    "D": "new|gemini-3.8-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-073": {
+    "A": "baseline|inclusionai/ling-3.0-flash",
+    "B": "new|gemini-3.8-flash",
+    "C": "new|inclusionai/ling-3.0-flash",
+    "D": "baseline|deepseek/deepseek-v4.1-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-074": {
+    "A": "new|inclusionai/ling-3.0-flash",
+    "B": "new|gemini-3.8-flash",
+    "C": "baseline|inclusionai/ling-3.0-flash",
+    "D": "baseline|deepseek/deepseek-v4.1-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-075": {
+    "A": "baseline|inclusionai/ling-3.0-flash",
+    "B": "new|inclusionai/ling-3.0-flash",
+    "C": "new|gemini-3.8-flash",
+    "D": "baseline|deepseek/deepseek-v4.1-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-076": {
+    "A": "new|gemini-3.8-flash",
+    "B": "baseline|deepseek/deepseek-v4.1-flash",
+    "C": "new|inclusionai/ling-3.0-flash",
+    "D": "baseline|inclusionai/ling-3.0-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-077": {
+    "A": "new|inclusionai/ling-3.0-flash",
+    "B": "baseline|deepseek/deepseek-v4.1-flash",
+    "C": "new|gemini-3.8-flash",
+    "D": "baseline|inclusionai/ling-3.0-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-078": {
+    "A": "baseline|inclusionai/ling-3.0-flash",
+    "B": "new|gemini-3.8-flash",
+    "C": "baseline|deepseek/deepseek-v4.1-flash",
+    "D": "new|inclusionai/ling-3.0-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-079": {
+    "A": "baseline|inclusionai/ling-3.0-flash",
+    "B": "new|gemini-3.8-flash",
+    "C": "baseline|deepseek/deepseek-v4.1-flash",
+    "D": "new|inclusionai/ling-3.0-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-080": {
+    "A": "baseline|inclusionai/ling-3.0-flash",
+    "B": "new|gemini-3.8-flash",
+    "C": "baseline|deepseek/deepseek-v4.1-flash",
+    "D": "new|inclusionai/ling-3.0-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-081": {
+    "A": "baseline|inclusionai/ling-3.0-flash",
+    "B": "baseline|deepseek/deepseek-v4.1-flash",
+    "C": "new|gemini-3.8-flash",
+    "D": "new|inclusionai/ling-3.0-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-082": {
+    "A": "new|inclusionai/ling-3.0-flash",
+    "B": "baseline|deepseek/deepseek-v4.1-flash",
+    "C": "baseline|inclusionai/ling-3.0-flash",
+    "D": "new|gemini-3.8-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-083": {
+    "A": "baseline|inclusionai/ling-3.0-flash",
+    "B": "new|inclusionai/ling-3.0-flash",
+    "C": "baseline|deepseek/deepseek-v4.1-flash",
+    "D": "new|gemini-3.8-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-en-084": {
+    "A": "baseline|inclusionai/ling-3.0-flash",
+    "B": "baseline|deepseek/deepseek-v4.1-flash",
+    "C": "new|inclusionai/ling-3.0-flash",
+    "D": "new|gemini-3.8-flash",
+    "E": "new|deepseek/deepseek-v4.1-flash"
+  },
+  "toneq-bo-001": {
+    "A": "baseline|deepseek/deepseek-v4.1-flash-1017",
+    "B": "new|deepseek/deepseek-v4.1-flash-1017"
+  },
+  "toneq-bo-002": {
+    "A": "baseline|deepseek/deepseek-v4.1-flash-1017",
+    "B": "new|deepseek/deepseek-v4.1-flash-1017"
+  },
+  "toneq-bo-003": {
+    "A": "baseline|deepseek/deepseek-v4.1-flash-1017",
+    "B": "new|deepseek/deepseek-v4.1-flash-1017"
+  },
+  "toneq-bo-004": {
+    "A": "baseline|deepseek/deepseek-v4.1-flash-1017",
+    "B": "new|deepseek/deepseek-v4.1-flash-1017"
+  },
+  "toneq-bo-005": {
+    "A": "baseline|deepseek/deepseek-v4.1-flash-1017",
+    "B": "new|deepseek/deepseek-v4.1-flash-1017"
+  },
+  "toneq-bo-006": {
+    "A": "baseline|deepseek/deepseek-v4.1-flash-1017",
+    "B": "new|deepseek/deepseek-v4.1-flash-1017"
+  },
+  "toneq-bo-007": {
+    "A": "baseline|deepseek/deepseek-v4.1-flash-1017",
+    "B": "new|deepseek/deepseek-v4.1-flash-1017"
+  },
+  "toneq-bo-008": {
+    "A": "baseline|deepseek/deepseek-v4.1-flash-1017",
+    "B": "new|deepseek/deepseek-v4.1-flash-1017"
+  },
+  "toneq-bo-009": {
+    "A": "baseline|deepseek/deepseek-v4.1-flash-1017",
+    "B": "new|deepseek/deepseek-v4.1-flash-1017"
+  },
+  "toneq-bo-010": {
+    "A": "baseline|deepseek/deepseek-v4.1-flash-1017",
+    "B": "new|deepseek/deepseek-v4.1-flash-1017"
+  },
+  "toneq-bo-011": {
+    "A": "baseline|deepseek/deepseek-v4.1-flash-1017",
+    "B": "new|deepseek/deepseek-v4.1-flash-1017"
+  },
+  "toneq-bo-012": {
+    "A": "baseline|deepseek/deepseek-v4.1-flash-1017",
+    "B": "new|deepseek/deepseek-v4.1-flash-1017"
+  },
+  "toneq-bo-013": {
+    "A": "baseline|deepseek/deepseek-v4.1-flash-1017",
+    "B": "new|deepseek/deepseek-v4.1-flash-1017"
+  },
+  "toneq-bo-014": {
+    "A": "baseline|deepseek/deepseek-v4.1-flash-1017",
+    "B": "new|deepseek/deepseek-v4.1-flash-1017"
+  },
+  "toneq-bo-015": {
+    "A": "baseline|deepseek/deepseek-v4.1-flash-1017",
+    "B": "new|deepseek/deepseek-v4.1-flash-1017"
+  }
+}

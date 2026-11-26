@@ -46,5 +46,5 @@ next-env.d.ts
 ../.DS_Store
 .DS_Store
 
-# Harper's WebAssembly, copied from node_modules by scripts/copy-harper.mjs
+# Harper's WebAssembly, copied from node_modules by scripts/copy-harper.mjs (public/harper/<version>/)
 /public/harper/

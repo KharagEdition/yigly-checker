@@ -93,8 +93,23 @@ describe("CardWindow", () => {
     render(<CardWindow view={view()} />);
     fireEvent.click(screen.getByRole("tab", { name: "Translate" }));
     fireEvent.click(screen.getByText("Translate", { selector: "button.btn" }));
-    await waitFor(() => expect(invoke).toHaveBeenCalledWith("translate", { source: "auto", target: "bo" }));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("translate", { source: "auto", target: "tibetan" }));
     expect(await screen.findByText("ང་ལ་ཀུ་ཤུ་གཅིག་ཡོད།")).toBeTruthy();
+  });
+
+  it("Translate tab: a language from the search translates at once and stays chosen", async () => {
+    invoke.mockImplementation((cmd: string) => (cmd === "translate" ? Promise.resolve({ versions: ["Habari"], requestId: "t" }) : Promise.resolve()));
+    render(<CardWindow view={view()} />);
+    fireEvent.click(screen.getByRole("tab", { name: "Translate" }));
+    const search = screen.getByPlaceholderText("Search 95 languages…");
+    fireEvent.focus(search);
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("set_keyboard", { window: "card", on: true }));
+    fireEvent.change(search, { target: { value: "kiswa" } });
+    fireEvent.click(screen.getByRole("option", { name: /Swahili/ }));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("translate", { source: "auto", target: "swahili" }));
+    expect(await screen.findByText("Habari")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Swahili" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.queryByRole("listbox")).toBeNull();
   });
 
   it("Humanize tab: shows why it failed", async () => {
@@ -312,6 +327,20 @@ describe("CardWindow", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it("shows a tool's result buttons in the footer, below the scrolling body", async () => {
+    invoke.mockImplementation((cmd: string) => (cmd === "rewrite" ? Promise.resolve({ versions: ["I have an apple.", "I've got an apple."], requestId: "r" }) : Promise.resolve()));
+    const { container } = render(<CardWindow view={view()} />);
+    fireEvent.click(screen.getByRole("tab", { name: "Rewrite" }));
+    // Nothing to apply yet: the footer is empty (so hidden).
+    expect(container.querySelector(".panel-foot")?.children.length).toBe(0);
+    fireEvent.click(screen.getByText("Formal"));
+    const foot = container.querySelector(".panel-foot") as HTMLElement;
+    await waitFor(() => expect(foot.querySelector(".version-actions")).not.toBeNull());
+    expect(container.querySelector(".panel-body .version-actions")).toBeNull();
+    expect(foot.textContent).toContain("Use this");
+    expect(foot.textContent).toContain("3 more");
   });
 
   it("asks a signed-out user to sign in", () => {

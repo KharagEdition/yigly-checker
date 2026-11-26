@@ -95,6 +95,7 @@ export const bo: Partial<Record<MessageKey, string>> = {
   "tools.versionsAria": "བསྐྱར་འབྲི་ཁག",
   "tone.formal": "ཞེ་ས།", // web
   "tone.simple": "སླ་བོ།", // web
+  "tone.friendly": "མཛའ་མཐུན།", // web
   "tone.shorter": "ཐུང་དུ།", // web
   "tone.longer": "རིང་དུ།", // web
   "tone.academic": "རིག་གཞུང་།", // web
@@ -176,6 +177,10 @@ export const bo: Partial<Record<MessageKey, string>> = {
   "lang.zh": "རྒྱ་ཡིག", // web
   "lang.hi": "ཧིན་དི", // web
   "lang.ne": "བལ་ཡིག", // web
+  "lang.search": "སྐད་ཡིག་ {n} ཁྲོད་ནས་འཚོལ།", // needs native review
+  "lang.suggested": "གྲོས་འཆར་གྱི་སྐད་ཡིག", // needs native review
+  "lang.listAria": "སྐད་ཡིག་ཐམས་ཅད།", // needs native review
+  "lang.none": "སྐད་ཡིག་མ་རྙེད།", // needs native review
   "lang.dz": "རྫོང་ཁ", // web
 
   // welcome tab

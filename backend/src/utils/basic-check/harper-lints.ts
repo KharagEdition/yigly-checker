@@ -50,6 +50,12 @@ export interface Linter {
  */
 export const MIN_LATIN_WORDS_IN_MIXED_TEXT = 3;
 
+/**
+ * Most English runs sent to Harper in one check of mixed text: each is one Harper call, so this bounds
+ * the cost of a long text that keeps switching script. Runs after these are not checked.
+ */
+export const MAX_HARPER_RUNS = 20;
+
 /** Harper marks words with Markdown backticks (`About` is redundant); the card shows plain text. */
 export function readable(message: string): string {
   return message.replace(/`([^`]*)`/g, "“$1”");

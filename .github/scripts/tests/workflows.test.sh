@@ -68,6 +68,14 @@ result "production jobs need the deploy guard and run only on main" "$problems"
 prod_default=$(awk '/^      prod:/{p=1} p && /default:/{print $2; exit}' "$WF/deploy-web.yml")
 result "a manual Deploy Web run defaults to a draft, not production" "$([ "$prod_default" = false ] || echo "deploy-web.yml: inputs.prod defaults to '$prod_default'")"
 
+# The website bundles the instant check's shared code and the backend's Tibetan engine
+# (Web/landing/src/lib/basic-check): a change there must redeploy the site, not only the backend.
+web_paths=$(awk '/^    paths:/ { p = 1; next } p && /^      - / { print $2; next } p && !/^ *#/ { exit }' "$WF/deploy-web.yml")
+problems=$(for p in '"Web/landing/**"' '"shared/basic-check/**"' '"shared/rule-fixtures/**"' '"backend/src/utils/tibetan/**"' '"backend/src/utils/grammar-diff.ts"' '"backend/src/utils/language.detector.ts"' '"backend/src/utils/basic-check/**"'; do
+  grep -qxF "$p" <<<"$web_paths" || echo "deploy-web.yml: push paths miss $p"
+done)
+result "Deploy Web runs when code the site bundles changes" "$problems"
+
 # CI-9: FROM image@sha256:... (a FROM that names an earlier build stage is exempt).
 problems=$(find "$ROOT" -name Dockerfile -not -path '*/node_modules/*' -print0 | while IFS= read -r -d '' f; do
   awk -v file="${f#"$ROOT"/}" '

@@ -10,7 +10,8 @@ import { env } from '../config/env';
  *                             ever reaches the console, Heroku logs or New Relic Logs.
  *
  * The only output in production is `lifecycleLog` below: a few FIXED sentences about the
- * server starting or crashing. They never carry request data, and the deploy pipeline
+ * server starting or crashing, or an AI provider refusing our account (utils/ai-monitor.ts).
+ * They never carry request data, and the deploy pipeline
  * (.github/scripts/heroku.sh boot-test) reads them to confirm the app booted.
  *
  * Because NODE_ENV defaults to `production` (see config/env.ts), a missing NODE_ENV is silent,
