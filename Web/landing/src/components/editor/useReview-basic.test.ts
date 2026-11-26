@@ -19,7 +19,7 @@ vi.mock("@/lib/basic-check", () => ({ basicCheckText: basic.check, warmUpBasicCh
 
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { BASIC_MAX_PER_RUN, pendingOutputText, useReview, type ReviewIssue } from "./useReview";
+import { BASIC_MAX_PER_RUN, OPEN_MS, PAUSE_MS, pendingOutputText, useReview, type ReviewIssue } from "./useReview";
 
 const SENTENCE = "She go to school.";
 /** What the instant check answers for SENTENCE: "go" → "goes". */
@@ -101,6 +101,36 @@ describe("the instant check in the editor", () => {
     act(() => result.current.checkNow());
     const sent = () => api.checkGrammar.mock.calls.map((c) => c[0].text as string);
     await waitFor(() => expect(sent()).toContain("She goes to school."));
+  });
+
+  describe("when the AI check runs (fake timers)", () => {
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => vi.useRealTimers());
+    const advance = (ms: number) => act(async () => void (await vi.advanceTimersByTimeAsync(ms)));
+
+    it("opening a document checks it after about 1 s, not after the 5 s typing pause", async () => {
+      api.checkGrammar.mockResolvedValue(aiAnswer([]));
+      mount();
+      await advance(OPEN_MS - 100);
+      expect(api.checkGrammar).not.toHaveBeenCalled();
+      await advance(200);
+      expect(api.checkGrammar).toHaveBeenCalledTimes(1);
+      expect(api.checkGrammar.mock.calls[0]![0].text).toBe(SENTENCE);
+    });
+
+    it("typing still waits the full pause (PAUSE_MS) after the last keystroke", async () => {
+      api.checkGrammar.mockResolvedValue(aiAnswer([]));
+      mount();
+      await advance(OPEN_MS + 100);
+      expect(api.checkGrammar).toHaveBeenCalledTimes(1);
+      act(() => {
+        editor.commands.insertContentAt(editor.state.doc.content.size, "<p>He run fast.</p>");
+      });
+      await advance(PAUSE_MS - 500);
+      expect(api.checkGrammar).toHaveBeenCalledTimes(1);
+      await advance(1000);
+      expect(api.checkGrammar).toHaveBeenCalledTimes(2);
+    });
   });
 
   it("warms Harper up when the editor is focused", async () => {

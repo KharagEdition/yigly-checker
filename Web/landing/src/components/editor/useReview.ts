@@ -55,8 +55,15 @@ const BASIC_SEEN_MAX = 500;
 /** The grammar endpoint's own maximum. */
 const ENDPOINT_MAX_CHARS = 5000;
 const SEPARATOR = "\n\n";
-const PAUSE_MS = 1500;
+// 5 s: the instant rules (BASIC_PAUSE_MS) cover the wait, so the AI check runs less often while the user
+// is still writing (plan step 7). Leaving a paragraph still checks it soon (LEAVE_MS).
+export const PAUSE_MS = 5000;
 const LEAVE_MS = 300;
+/**
+ * The first check after the editor opens a document: soon, as before the 5 s pause. Nothing was typed,
+ * and the saved suggestions of already-checked paragraphs are put back by that run.
+ */
+export const OPEN_MS = 1000;
 const MAX_REQUESTS_PER_RUN = 3;
 const SENTENCE_END = /[.!?…།༎"'”’)\]]\s*$/;
 
@@ -617,7 +624,7 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
     };
     editor.on("update", onUpdate);
     editor.on("selectionUpdate", onSelection);
-    schedule(PAUSE_MS);
+    schedule(OPEN_MS);
     return () => {
       editor.off("update", onUpdate);
       editor.off("selectionUpdate", onSelection);

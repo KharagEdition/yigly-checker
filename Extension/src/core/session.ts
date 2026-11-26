@@ -6,7 +6,7 @@
 //
 // Deviation from Desktop: Desktop runs the check on a tokio task. Here there are no timers and no
 // network: the session hands out tickets and requests, and the caller (content script) runs the
-// 3 s timer and the request, then hands the answer back. A ticket or request that was cancelled
+// 5 s timer and the request, then hands the answer back. A ticket or request that was cancelled
 // (the Rust `job.abort()`) is recognised by its job number and ignored.
 
 import type { Correction, PossibleIssue } from "./api-types";
@@ -26,8 +26,18 @@ import { toFieldOffsets } from "./offsets";
 import type { Card, CheckStatus, SessionState as ViewSessionState, SuggestionReport } from "./types";
 import { checkWindow, WINDOW_CHARS } from "./window";
 
-/** Auto-check wait after typing stops (the caller's timer). */
-export const DEBOUNCE_MS = 3_000;
+/**
+ * Auto-check wait after typing stops (the caller's timer). 5 s: the instant rules (basic check, about
+ * 0.5 s) cover the wait, so the AI check runs less often while someone is still writing (plan step 7).
+ */
+export const DEBOUNCE_MS = 5_000;
+/** The wait when the basic check is off: nothing covers it, so the old 3 s. */
+export const DEBOUNCE_NO_BASIC_MS = 3_000;
+
+/** How long the caller waits after typing stops before the auto-check, by the basic-check setting. */
+export function autoCheckDelay(basicCheck: boolean): number {
+  return basicCheck ? DEBOUNCE_MS : DEBOUNCE_NO_BASIC_MS;
+}
 /** Minimum text: this many characters after trimming (Rust `trim().chars().count()`). */
 export const MIN_CHARS = 6;
 /** How many changes Undo can step back through. */
@@ -210,7 +220,7 @@ export interface CheckAnswer {
 
 export type CheckOutcome = { ok: true; response: CheckAnswer; requestId: string } | { ok: false; error: CheckError };
 
-/** Run `runScheduled(ticket)` after DEBOUNCE_MS, unless a newer ticket replaced it. */
+/** Run `runScheduled(ticket)` after autoCheckDelay(), unless a newer ticket replaced it. */
 export interface AutoTicket {
   job: number;
   text: string;
@@ -405,7 +415,7 @@ export class CheckSession {
 
   /**
    * The user typed or switched field. Ignored when the text did not change. Returns a ticket when
-   * an auto-check should run after DEBOUNCE_MS (any earlier ticket is void from now on).
+   * an auto-check should run after autoCheckDelay() (any earlier ticket is void from now on).
    */
   setText(text: string, caret: number | null = null): AutoTicket | null {
     this.caret = caret;
