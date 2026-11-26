@@ -34,7 +34,7 @@ function Screens() {
     <Shell screen={screen} me={access.me} sample={sample} onSignOut={sample ? undefined : () => void out()}>
       {screen === "overview" && <Overview />}
       {screen === "funnel" && <FunnelScreen route={route} go={(p) => go("funnel", p)} />}
-      {screen === "users" && <UsersScreen route={route} go={(p, rest) => go("users", p, rest)} />}
+      {screen === "users" && <UsersScreen route={route} />}
       {!BUILT.has(screen) && <ComingSoon screen={screen} />}
     </Shell>
   );

@@ -1,27 +1,36 @@
 import { useEffect, useState } from "react";
-import { useUsers } from "../api/hooks";
+import { useSearchMemory, useUsers } from "../api/hooks";
 import { Section } from "../components/Section";
 import { countryName, formatAgo, formatDay } from "../lib/format";
 import { toHash, type Route } from "../lib/route";
 import { UserDetailScreen } from "./UserDetail";
 
-interface Props {
-  route: Route;
-  go: (params: Record<string, string | undefined>, rest?: string[]) => void;
-}
+/** Firebase uids (and the sample ids): letters, digits, "-" and "_". Anything else never reaches the API. */
+export const UID_RE = /^[A-Za-z0-9_-]{1,128}$/;
 
-/** `#/users?q=…` lists, `#/users/<uid>` shows one person. */
-export function UsersScreen({ route, go }: Props) {
+/** `#/users` searches, `#/users/<uid>` shows one person. The search text is never put in the URL. */
+export function UsersScreen({ route }: { route: Route }) {
   const uid = route.rest[0];
-  if (uid) return <UserDetailScreen uid={uid} backHref={toHash("users", { q: route.params.q })} />;
-  return <UserSearch q={route.params.q ?? ""} setQ={(q) => go({ q: q || undefined })} />;
+  if (uid !== undefined) {
+    if (!UID_RE.test(uid)) {
+      return (
+        <div className="page">
+          <a href={toHash("users")}>← Users</a>
+          <p role="alert">That is not a valid user id.</p>
+        </div>
+      );
+    }
+    return <UserDetailScreen uid={uid} backHref={toHash("users")} />;
+  }
+  return <UserSearch />;
 }
 
-function UserSearch({ q, setQ }: { q: string; setQ: (q: string) => void }) {
+function UserSearch() {
+  const [q, setQ] = useSearchMemory();
   const [text, setText] = useState(q);
-  // Type freely; the URL (and the query) follow 300 ms after the last key.
+  // Type freely; the search runs 300 ms after the last key.
   useEffect(() => {
-    if (text === q) return;
+    if (text.trim() === q) return;
     const t = setTimeout(() => setQ(text.trim()), 300);
     return () => clearTimeout(t);
   }, [text, q, setQ]);
@@ -57,7 +66,7 @@ function UserSearch({ q, setQ }: { q: string; setQ: (q: string) => void }) {
                 {users.map((u) => (
                   <tr key={u.uid}>
                     <td>
-                      <a href={toHash("users", { q: q || undefined }, [u.uid])}>{u.displayName ?? u.email ?? u.uid}</a>
+                      <a href={toHash("users", {}, [u.uid])}>{u.displayName ?? u.email ?? u.uid}</a>
                       <div className="hint">{u.email ?? u.uid}</div>
                     </td>
                     <td>{u.plan}</td>

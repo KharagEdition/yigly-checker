@@ -1,4 +1,5 @@
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useCallback, useState } from "react";
 import type { SegmentFilters } from "../../../shared/analytics-contract";
 import { useAuth } from "../auth/AuthContext";
 import { ApiError } from "./client";
@@ -52,7 +53,25 @@ export function useTimeline(uid: string) {
     queryKey: [...base, "timeline", uid],
     queryFn: ({ pageParam }) => provider.userTimeline(uid, pageParam),
     initialPageParam: null as string | null,
-    getNextPageParam: (last) => last.data.nextBefore,
+    getNextPageParam: (last) => last.data.nextCursor,
     enabled: !!uid,
   });
+}
+
+/**
+ * The last user search, kept in the query cache (per staff member, dropped on sign-out) instead of
+ * the URL: queries are often emails and URLs end up in browser history.
+ */
+export function useSearchMemory(): [string, (q: string) => void] {
+  const qc = useQueryClient();
+  const [kind, uid] = useKeyBase();
+  const [q, setLocal] = useState(() => qc.getQueryData<string>([kind, uid, "ui", "users-q"]) ?? "");
+  const set = useCallback(
+    (v: string) => {
+      qc.setQueryData([kind, uid, "ui", "users-q"], v);
+      setLocal(v);
+    },
+    [qc, kind, uid],
+  );
+  return [q, set];
 }

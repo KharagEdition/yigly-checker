@@ -28,14 +28,14 @@ describe("sample users", () => {
 
   it("timeline pages are newest first and chain to the end without repeats", () => {
     const seen: string[] = [];
-    let before: string | null = null;
+    let cursor: string | null = null;
     for (let i = 0; i < 20; i++) {
-      const page = sampleTimeline(NOW, "sample-001", before);
+      const page = sampleTimeline(NOW, "sample-001", cursor);
       for (const it of page.items) seen.push(it.ts);
-      before = page.nextBefore;
-      if (!before) break;
+      cursor = page.nextCursor;
+      if (!cursor) break;
     }
-    expect(before).toBeNull();
+    expect(cursor).toBeNull();
     expect(new Set(seen).size).toBe(seen.length);
     expect(seen).toEqual([...seen].sort().reverse());
     // Events never carry text-like props.

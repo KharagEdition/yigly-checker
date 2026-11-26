@@ -24,7 +24,8 @@ export interface DataProvider {
   /** Search by email, uid or name (server decides matching); empty query = most recently active. */
   users(q: string): Promise<AnalyticsResponse<UserSearch>>;
   user(uid: string): Promise<AnalyticsResponse<UserDetail>>;
-  userTimeline(uid: string, before: string | null): Promise<AnalyticsResponse<UserTimeline>>;
+  /** `cursor` = the previous page's opaque `nextCursor`, null for the newest page. */
+  userTimeline(uid: string, cursor: string | null): Promise<AnalyticsResponse<UserTimeline>>;
   /** Owner/admin only; the server writes the reason to the access log before answering. */
   revealText(uid: string, requestId: string, reason: string): Promise<AnalyticsResponse<RevealedText>>;
 }
@@ -40,9 +41,10 @@ export function apiProvider(client: ApiClient): DataProvider {
     me: () => client.get<StaffMe>(P.me),
     overview: () => client.get<Overview>(P.overview),
     funnel: (f) => client.get<Funnel>(P.funnel, {}, filterQuery(f)),
-    users: (q) => client.get<UserSearch>(P.users, {}, { q }),
+    // POST body, not ?q=: the query is often an email and URLs end up in router logs.
+    users: (q) => client.post<UserSearch>(P.usersSearch, {}, { q }),
     user: (uid) => client.get<UserDetail>(P.user, { uid }),
-    userTimeline: (uid, before) => client.get<UserTimeline>(P.userTimeline, { uid }, { before }),
+    userTimeline: (uid, cursor) => client.get<UserTimeline>(P.userTimeline, { uid }, { cursor }),
     revealText: (uid, requestId, reason) => client.post<RevealedText>(P.revealText, { uid, requestId }, { reason }),
   };
 }

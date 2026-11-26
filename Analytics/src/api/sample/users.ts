@@ -183,8 +183,8 @@ const EVENTS: [TimelineItem["kind"], string][] = [
 
 const PAGE = 25;
 
-/** Newest first; `before` is the ts of the last item of the previous page. 120 items per user. */
-export function sampleTimeline(now: Date, uid: string, before: string | null): UserTimeline {
+/** Newest first, 25 a page. The sample cursor is just the next index; real cursors are the server's business. */
+export function sampleTimeline(now: Date, uid: string, cursor: string | null): UserTimeline {
   const p = find(now, uid);
   const rnd = seededRandom(hashString(uid + ":timeline"));
   const items: TimelineItem[] = [];
@@ -208,11 +208,11 @@ export function sampleTimeline(now: Date, uid: string, before: string | null): U
     t -= (5 + rnd() * 600) * 60_000;
   }
   items.push({ ts: p.createdAt.toISOString(), kind: "signin", name: "user_signed_up", platform: p.platform, props: { provider: "google" }, ipCountry: p.ipCountry });
-  const start = before ? items.findIndex((x) => x.ts < before) : 0;
-  if (start < 0) return { items: [], nextBefore: null };
+  const start = cursor ? Number(cursor.replace(/^i/, "")) : 0;
+  if (!Number.isInteger(start) || start < 0) throw new ApiError(400, "BAD_CURSOR", "Bad timeline cursor.");
   const page = items.slice(start, start + PAGE);
   const more = start + PAGE < items.length;
-  return { items: page, nextBefore: more ? (page[page.length - 1]?.ts ?? null) : null };
+  return { items: page, nextCursor: more ? `i${start + PAGE}` : null };
 }
 
 /** Made-up text for the reveal flow. The real one is decrypted by the backend and logged. */

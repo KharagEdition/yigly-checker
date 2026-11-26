@@ -28,22 +28,40 @@ function renderUser(provider: DataProvider, uid = "sample-005") {
   return render(
     <QueryClientProvider client={qc}>
       <AuthProvider config={SAMPLE} providerOverride={provider}>
-        <UsersScreen route={parseHash(`#/users/${uid}`)} go={() => {}} />
+        <UsersScreen route={parseHash(`#/users/${uid}`)} />
       </AuthProvider>
     </QueryClientProvider>,
   );
 }
 
 describe("Users", () => {
-  it("search box updates the URL after typing stops and lists matches", async () => {
+  it("search runs after typing stops, keeps the text out of the URL, and is remembered on Back", async () => {
     location.hash = "#/users";
     render(<App config={{ ok: true, config: SAMPLE }} />);
     const box = await screen.findByRole("searchbox", { name: "Search users" });
     fireEvent.change(box, { target: { value: "pema" } });
     await act(() => new Promise((r) => setTimeout(r, 400)));
-    expect(location.hash).toBe("#/users?q=pema");
+    expect(location.hash).toBe("#/users");
     expect(await screen.findByRole("heading", { name: "Matches for “pema”" })).toBeTruthy();
-    expect((await screen.findAllByRole("link", { name: /Pema/ })).length).toBeGreaterThan(0);
+    const link = (await screen.findAllByRole("link", { name: /Pema/ }))[0]!;
+    expect(link.getAttribute("href")).toMatch(/^#\/users\/sample-\d+$/);
+    await act(async () => {
+      location.hash = link.getAttribute("href")!;
+      dispatchEvent(new HashChangeEvent("hashchange"));
+    });
+    await act(async () => {
+      location.hash = "#/users";
+      dispatchEvent(new HashChangeEvent("hashchange"));
+    });
+    expect(((await screen.findByRole("searchbox")) as HTMLInputElement).value).toBe("pema");
+  });
+
+  it("refuses a malformed uid in the URL without calling the API", async () => {
+    const p = asRole("owner", true);
+    const user = vi.spyOn(p, "user");
+    renderUser(p, "..");
+    expect(await screen.findByText("That is not a valid user id.")).toBeTruthy();
+    expect(user).not.toHaveBeenCalled();
   });
 
   it("owner: View text asks for a reason, then shows the text; closing forgets it", async () => {

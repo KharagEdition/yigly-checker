@@ -200,7 +200,7 @@ export function sampleProvider(opts: { delayMs?: number; now?: () => Date } = {}
     funnel: (f) => reply(56, "sample:agg_funnel_weekly", sampleFunnel(now(), f)),
     users: (q) => reply(28, "sample:users_daily", () => ({ users: sampleUsers(now(), q) })),
     user: (uid) => reply(28, "sample:users_daily+safety.requests", () => sampleUser(now(), uid)),
-    userTimeline: (uid, before) => reply(90, "sample:events+check_results", () => sampleTimeline(now(), uid, before)),
+    userTimeline: (uid, cursor) => reply(90, "sample:events+check_results", () => sampleTimeline(now(), uid, cursor)),
     revealText: (uid, requestId, reason) => reply(0, "sample:safety.texts", () => sampleReveal(now(), uid, requestId, reason)),
   };
 }
