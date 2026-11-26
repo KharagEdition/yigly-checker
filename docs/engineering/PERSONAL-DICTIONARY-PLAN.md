@@ -1,6 +1,8 @@
 # Personal dictionary ("Add to dictionary"): plan
 
-Status: **plan, waiting for the owner's OK** (2026-11-26). Nothing is built yet.
+Status: **approved by the owner 2026-11-26** with the recommendations in §6, plus two points from the
+owner: the list is stored in the database so every app with the same sign-in shares the same words
+(§3.1), and repeated Dismiss on a word leads to an offer to add it (§3.4).
 
 ## 1. Goal
 
@@ -113,6 +115,20 @@ Common to all:
   and the error text when a word is refused (too long, spaces, mixed script, list full).
 - Localised strings in English and Tibetan, like the rest of each app.
 
+**Offer to add after repeated Dismiss** (owner, 2026-11-26). When the user dismisses cards on the same
+word **3 times** (in 3 different texts or fields; dismissing it again in the same text does not count),
+the next card on that word shows a question instead of waiting for them to find the button:
+"You often keep `Samye`. Add it to your dictionary?" with **Add** / **Not now** / **Never for this word**.
+- *Add* adds the word (synced to every app, §3.1).
+- *Not now* resets the count, so the question comes again only after 3 more dismissals.
+- *Never for this word* stops the question for that word on that device.
+- Only for cards on one valid entry (§3.2); Accept never counts; "Wrong suggestion" counts as a dismissal.
+- The counts live **on the device only**, not on the server: they are words the user has not chosen to
+  keep, so they stay local (privacy). Each entry `{ word, count, lastTextKey, lastSeen }`; at most 300
+  words, the oldest dropped first, and entries unused for 60 days are dropped. Signing out clears them.
+- The logic is one pure function in the core module (`noteDismissal`, `shouldOffer`), tested with the
+  fixtures, so every app asks at the same moment. Built in each client PR with the card action.
+
 | App | Card | List | Store / sync |
 |---|---|---|---|
 | Extension | `src/overlay/Cards.tsx` `SuggestionCard` and `PossibleCard`; session drops matching cards (`session.ts`) | Options page `src/ui/Options.tsx`, new section | `storage.local` key `dictionary` + op queue; the service worker owns sync (`src/bg/api.ts`), so content scripts never hold tokens |
@@ -174,7 +190,7 @@ The words are **user data**, and can be personal data (people's names). State in
 | # | PR | Base | Contents |
 |---|---|---|---|
 | 0 | `docs/personal-dictionary-plan` | main | This plan. |
-| 1 | `feat/dictionary-core` | main | `backend/src/utils/basic-check/dictionary.ts` (normalise, validate, find, filter) + `shared/rule-fixtures/dictionary.json` + unit tests (English, Tibetan, groups, possessives, boundaries). No behaviour change. |
+| 1 | `feat/dictionary-core` | main | `backend/src/utils/basic-check/dictionary.ts` (normalise, validate, find, filter, dismissal counts) + `shared/rule-fixtures/dictionary.json` + unit tests (English, Tibetan, groups, possessives, boundaries, offer-to-add). No behaviour change. |
 | 2 | `feat/dictionary-api` | 1 | Firestore repository, `GET`/`POST /v1/user/dictionary`, zod, rate limit, Swagger, deletion test case, `RETENTION.md` row. |
 | 3 | `feat/dictionary-check` | 1 | check-v2 + quick + rules fallback accept `dictionary`; prompt line; cache key; `filterAnswer`; route and service tests. |
 | 4 | `feat/dictionary-basic-check` | stack top (#280) + 1 | `shared/basic-check/dictionary.ts` re-export, `basicCheck(…, words)`, Harper `importWords`, rules-bundle argument (Android). |
@@ -202,3 +218,6 @@ the privacy section filled in. No merging by the AI.
 | 5 | Multi-word phrases (`Dalai Lama`)? | Not in v1; names in two words are usually each fine on their own. |
 | 6 | Privacy policy sentence | Owner approves wording before the first client release. |
 | 7 | iOS `PersonalLexicon` | Keep separate in v1. |
+| 8 | Offer to add after repeated Dismiss (owner) | After 3 dismissals in different texts; counts on the device only (§3.4). |
+
+All approved by the owner on 2026-11-26.
