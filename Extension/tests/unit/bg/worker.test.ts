@@ -68,7 +68,7 @@ describe("worker", () => {
     // A cached answer keeps the request id of the check that made it (feedback points at it).
     expect(await worker.handle({ action: "check", text: "Hello wrld" })).toEqual(reply);
     expect(call).toHaveBeenCalledTimes(1);
-    expect(call).toHaveBeenCalledWith(ENDPOINTS.check, "POST", { text: "Hello wrld", language: "auto" }, "req-1");
+    expect(call).toHaveBeenCalledWith(ENDPOINTS.check, "POST", { text: "Hello wrld", language: "auto", allowRulesFallback: true }, "req-1");
   });
 
   it("does not cache errors", async () => {

@@ -54,7 +54,7 @@ test.describe("textarea", () => {
     await pill(page).click();
     await expect(pill(page).locator(".pill-badge")).toHaveText("3");
     await expect(marks(page)).toHaveCount(3);
-    expect((await checks()).map((c) => c.body)).toEqual([{ text: "Hello wrld, teh cat will recieve it.", language: "auto" }]);
+    expect((await checks()).map((c) => c.body)).toEqual([{ text: "Hello wrld, teh cat will recieve it.", language: "auto", allowRulesFallback: true }]);
 
     // Underlines sit inside the field, under the text line.
     const field = (await t.boundingBox())!;

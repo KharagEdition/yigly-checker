@@ -48,6 +48,11 @@ export interface GrammarCheckRequest {
    * Leave it out for a normal check (docs/engineering/SELECTION-ASSIST.md §3).
    */
   selection?: { start: number; end: number };
+  /**
+   * Opt-in (whole-text checks only, never with `selection`): when the AI is down the server may answer
+   * with its rules only, marked `fallback: "rules"`. Left out, the server returns the error.
+   */
+  allowRulesFallback?: boolean;
 }
 
 export interface Correction {

@@ -489,7 +489,8 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
           requests++;
           let result: Awaited<ReturnType<typeof apiClient.checkGrammar>>;
           try {
-            result = await apiClient.checkGrammar({ text, language: "auto" });
+            // Whole paragraphs: when the AI is down the server may answer with its rules (fallback).
+            result = await apiClient.checkGrammar({ text, language: "auto", allowRulesFallback: true });
           } catch (e) {
             // The plan allows fewer characters than we assumed (the quota had not loaded yet):
             // batch again under the server's limit instead of stopping.
