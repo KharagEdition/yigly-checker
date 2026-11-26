@@ -1,0 +1,28 @@
+toneq-en-001 A 95 85 82 55 0 | facts kept; "returned to a green state" slightly stiff; same skeleton across three
+toneq-en-001 B 92 80 72 55 0 | facts kept; "It was determined" stiff passive in 3; same skeleton
+toneq-en-001 C 40 50 45 60 3 | adds "PM" twice and "o'clock"; stiff "correction will be submitted"; odd causal "as" in 3
+toneq-en-001 D 92 78 70 55 0 | facts kept; "expected arrival", "It was determined" stiff; same skeleton
+toneq-en-002 A 95 35 80 40 0 | barely shorter than input, near input length in all three; dash in 2; near copies
+toneq-en-002 B 85 90 78 75 0 | clearly shorter and chatty; "should" hedge softened to bare "staging by 3"; "Fix goes after lunch" awkward
+toneq-en-002 C 92 55 75 55 0 | rewrite 1 hardly shorter; "build passed again" fine; mixed length shift
+toneq-en-002 D 70 88 78 75 1 | rewrite 3 adds "Fix is ready" and drops build green again
+toneq-en-003 A 95 88 85 55 0 | clean; rewrites 1 and 3 near copies; dash in 2
+toneq-en-003 B 90 90 88 72 0 | "just confirming" in 3 turns question into near-assumption; otherwise clean
+toneq-en-003 C 88 88 85 62 1 | rewrite 2 "I should leave by 6" weakens the firm limit; similar skeleton
+toneq-en-003 D 95 75 75 55 0 | padded greetings and "I should also let you know" filler; same skeleton
+toneq-en-004 A 95 15 85 45 0 | no humour at all, just a standard cleanup; similar skeleton
+toneq-en-004 B 92 15 85 50 0 | not funny; "train schedule" small shift; similar skeleton
+toneq-en-004 C 95 10 82 50 0 | not funny, reads neutral or formal; similar skeleton
+toneq-en-004 D 95 30 78 55 0 | casual lowercase, "bounce by 6" mildly playful but not really funny
+toneq-en-005 A 88 78 70 70 0 | facts kept; stiff "unequivocal", "represents", "superior", "course of action" for chat
+toneq-en-005 B 78 78 70 65 1 | rewrite 2 leans negative "does not appear to be an improvement"; stiff wording
+toneq-en-005 C 78 85 85 65 1 | rewrite 2 "does not appear to be better" turns doubt into negative verdict
+toneq-en-005 D 60 82 80 60 2 | rewrites 2 and 3 state it is not an improvement; doubt made negative
+toneq-en-006 A 78 70 80 70 1 | rewrite 1 opens with a negative verdict; first person and "We should" in 2 not academic
+toneq-en-006 B 72 50 55 75 1 | invents "potential usability issues"; inflated "efficacy", "rendering", far from a chat
+toneq-en-006 C 92 65 82 65 0 | facts kept; mostly first-person formal rather than academic; similar skeleton
+toneq-en-006 D 78 72 68 50 1 | rewrite 1 negative verdict; stiff passives "should be conducted"; same four-sentence skeleton
+toneq-en-007 A 80 88 85 65 1 | rewrite 2 "about 20 minutes" loses the upper bound
+toneq-en-007 B 85 50 50 70 0 | letter-like "regret to inform you", "shall", "mechanical failure has left my bus stranded"
+toneq-en-007 C 80 80 78 62 1 | rewrite 3 "approximately 20 minutes" loses the upper bound; redundant clause in 1
+toneq-en-007 D 98 90 88 60 0 | clean; same skeleton across three

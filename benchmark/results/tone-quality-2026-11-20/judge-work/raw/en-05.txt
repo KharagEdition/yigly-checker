@@ -1,0 +1,35 @@
+toneq-en-029 A 60 90 65 60 2 | adds "and classwork", promise "I can make sure he completes it"; stock "finds you well" opener; same skeleton
+toneq-en-029 B 60 70 65 60 2 | "is expected to"/"should be back" weaken certainty; "homework or classwork" widens request; stiff "Please accept this note"
+toneq-en-029 C 62 75 80 80 2 | adds "classwork", "tomorrow morning", "so we can help him catch up"; "follow up" implies earlier contact
+toneq-en-029 D 92 55 85 65 0 | facts intact, "recovering well" slight shift; only a little longer than the input
+toneq-en-029 E 95 55 70 60 0 | facts kept; barely longer; clumsy padding "the reason for his absence was that"
+toneq-en-030 A 40 70 55 75 3 | signature drops "mother", invents exhausted/feverish mom, sniffles; third asks about class not homework; jokes strained
+toneq-en-030 B 88 85 75 25 0 | only one rewrite; facts kept, light and fitting; "back to normal" slightly stronger than better
+toneq-en-030 C 82 60 80 75 0 | adds "sudden", "fully bounced back"; second rewrite hardly funny; humour mild but apt
+toneq-en-030 D 88 35 85 75 0 | first two not funny, just casual; "I owe you one" replaces thanks; only third has a light joke
+toneq-en-030 E 85 65 82 70 0 | gentle humour; adds "ready to face whatever the day brings" and "miserable instead of learning"; first is mild
+toneq-en-031 A 95 70 88 75 0 | facts intact; only moderately shorter
+toneq-en-031 B 78 90 88 70 1 | third drops "to speak" and whole-month; first loses "whole"; second drops conference detail; clearly shorter
+toneq-en-031 C 72 88 88 78 1 | third drops whole-month entirely; "happy to join next year" firmer than considered; "to speak" dropped once
+toneq-en-031 D 90 70 88 72 0 | "that month" loses "whole" once, "to speak" dropped once; only modestly shorter
+toneq-en-031 E 93 60 90 65 0 | first almost unchanged from input; "that month" loses whole once; modest shortening
+toneq-en-032 A 62 72 68 78 2 | first drops "for work"; third drops conference/speaking and "count me in" overstates; "honored" added; exclamation-heavy
+toneq-en-032 B 88 82 78 78 0 | facts kept; "as much as I would love to be there" added; humour fits; slightly inflated "absolute triumph"
+toneq-en-032 C 82 85 68 82 0 | "around the globe" exaggerates; "big fat no" and "I'm all ears" off-key; dashes and exclamations
+toneq-en-032 D 72 35 72 75 1 | first drops thanks, sounds sarcastic, "count me in" overstates; other two not funny; "flattered" added
+toneq-en-032 E 96 20 85 45 0 | facts intact but not funny at all; first and third near copies of input
+toneq-en-033 A 75 75 65 65 1 | "Please do not return" turns no-need into instruction; "regret to inform you" misfits apology; stock "inconvenience caused"
+toneq-en-033 B 93 62 55 65 0 | facts kept; stiff "Please be advised", "Kindly note", "wish to extend"; "later than expected" small shift
+toneq-en-033 C 62 80 78 68 2 | "Please do not send back" changes meaning; adds "damaged in transit"; "sorry to hear" shifts stance
+toneq-en-033 D 88 85 82 75 0 | "later than expected", "keep or dispose" small additions; otherwise polite and natural
+toneq-en-033 E 98 88 88 68 0 | clean; professional without stiffness; similar structure across the three
+toneq-en-034 A 55 75 55 65 2 | invents "original payment method", "waived that requirement", "keep it as a reminder"; "appreciate your patience" filler
+toneq-en-034 B 55 80 50 65 2 | invents "original payment method", "thank you for bringing this to our attention"; stock empathy and closers
+toneq-en-034 C 92 35 82 55 0 | facts kept but barely longer than input; "sorry to hear" shifts stance; same skeleton
+toneq-en-034 D 78 90 82 82 1 | third adds "to your account", "our warehouse"; "to your address", "discard" small additions; clearly longer, natural
+toneq-en-034 E 96 62 70 65 0 | facts intact; modestly longer; clunky repetition "and... and we are sorry for both of these things"
+toneq-en-035 A 75 70 62 70 1 | third adds "contact me to confirm arrangements"; "technician", "earliest convenience" soften urgency; stiff "respectfully request... dispatched"
+toneq-en-035 B 90 68 62 65 0 | facts kept; "earliest convenience" weaker; stiff "residing here", "dispatch a technician"; second lacks "Dear"
+toneq-en-035 C 72 55 52 65 1 | adds "Celsius"; "Please contact me" new request; legalistic "non-functional", "residing at the property", "ceased functioning"
+toneq-en-035 D 95 90 88 78 0 | clean; polite and proportionate; "technician" for someone is a small narrowing
+toneq-en-035 E 99 75 90 68 0 | facts exact; first is input with "Dear" only, barely more formal; others good

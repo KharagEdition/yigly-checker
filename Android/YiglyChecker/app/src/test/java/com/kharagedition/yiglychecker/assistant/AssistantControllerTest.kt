@@ -62,9 +62,9 @@ class AssistantControllerTest {
     }
 
     @Test
-    fun `the rewrite grid is the eight styles in order, without humanize`() {
+    fun `the rewrite grid is the nine styles in order, without humanize`() {
         assertEquals(
-            listOf("IMPROVE", "FORMAL", "SIMPLE", "SHORTER", "LONGER", "ACADEMIC", "FUNNY", "STANDARD"),
+            listOf("IMPROVE", "FORMAL", "SIMPLE", "FRIENDLY", "SHORTER", "LONGER", "ACADEMIC", "FUNNY", "STANDARD"),
             RewriteMode.entries.map { it.name }
         )
         assertFalse(RewriteMode.entries.any { it.name.contains("HUMANIZE") || it.apiTone == "humanize" })

@@ -1,0 +1,35 @@
+toneq-en-001 A 88 85 80 75 0 | "I plan to" softens "will" in 2; "cache key error", "necessary fix" slightly vague and padded in 3
+toneq-en-001 B 45 50 45 70 3 | adds "o'clock" twice and "PM"; 2 drops "should" and says "committed"; stiff passives, "erroneous", "lunch break"
+toneq-en-001 C 95 85 85 50 0 | facts kept; "plan to" in 2; "green state" odd; same skeleton, second sentence nearly identical in all three
+toneq-en-001 D 55 65 60 70 3 | adds "o'clock" in all three; 2 stiff passive, 3 "Following the identification" heavy for chat
+toneq-en-001 E 97 88 88 60 0 | clean; polite and chat-sized; second sentence repeats almost word for word in 1 and 2
+toneq-en-002 A 75 95 90 75 1 | 2 says "Fixed the cache key", drops "again" and that the key was the cause; clearly shorter, natural
+toneq-en-002 B 97 30 80 35 0 | facts kept but barely shorter than input; "I will" stiff for chat; near copies
+toneq-en-002 C 88 20 70 50 0 | not shorter at all; 2 adds "now that we know"; 3 odd "but"; same skeleton
+toneq-en-002 D 92 65 78 75 0 | 1 barely shorter, 2 and 3 short; "Fix goes after lunch" awkward; "passed again" slightly off
+toneq-en-002 E 95 65 85 50 0 | 1 is not shorter, 2 and 3 are; first two sentences identical across all three
+toneq-en-003 A 88 88 85 85 0 | 3 adds "schedule"; 2 adds filler "Just so you know" and "this"; otherwise clean and neutral
+toneq-en-003 B 92 90 85 75 0 | 2 adds "Just checking" with dash; rest clean, neutral, still chat
+toneq-en-003 C 98 92 90 50 0 | clean and neutral; same skeleton three times with synonyms swapped
+toneq-en-003 D 80 82 78 75 1 | 2 turns "can only stay" into "should leave"; 3 adds "schedule"; "just checking/confirming" filler with dashes
+toneq-en-003 E 99 75 88 55 0 | facts intact; slang "cool" kept in 1 and 2, barely changed from input; 1 and 3 near copies
+toneq-en-004 A 88 82 72 82 0 | funny enough; adds "sharp", "join the party"; uncontracted "do not", "will not" stiff for a joke
+toneq-en-004 B 100 10 88 40 0 | facts intact but no humour at all; plain cleanups, near copies
+toneq-en-004 C 88 92 80 85 0 | genuinely light; 2 turns the ask into "hope that's fine", adds "sharp"; dashes; pumpkin/Cinderella repeat
+toneq-en-004 D 97 22 85 45 0 | barely any humour beyond "join the party"; 2 and 3 plain copies of the input
+toneq-en-004 E 85 85 85 85 0 | light and apt; "everyone"/"nobody" widens the audience, "around then" blurs 6; varied openings
+toneq-en-005 A 85 60 60 78 0 | overshoots for chat: "this matter", "prior to", "indeed superior", "course of action"; 2 loses first-person doubt
+toneq-en-005 B 72 58 58 70 1 | adds judgement each time: "raises concerns", "warrants caution", "notable trade-off"; "final decisions"; stiff "Let us", "prior to"
+toneq-en-005 C 85 82 80 75 0 | 3 "reservations" leans negative, adds "data" and "final"; "Let us" a bit stiff; otherwise proportionate
+toneq-en-005 D 75 68 70 78 1 | 2 says "does not appear to be an improvement", more negative; adds "data", "mixed results"; longer than needed
+toneq-en-005 E 96 90 88 70 0 | clean; polite and proportionate; "Let us" slightly stiff; similar structure in 1 and 3
+toneq-en-006 A 90 88 82 80 0 | 3 adds "over the same period"; measured and precise; "onboarding sequence", "prior to" slightly dressed up
+toneq-en-006 B 50 50 40 70 2 | invents "trade-off between acquisition and user experience", "sustainability of gains"; inflated paper prose, no longer a chat message
+toneq-en-006 C 50 55 42 72 2 | invents "usability concerns", "friction points"; "comprehensive", "strategic decisions"; "offset" asserted; inflated "efficacy"
+toneq-en-006 D 80 75 75 78 1 | 1 adds "raises concerns" and reads formal not academic; 3 "significant uncertainty", wordy; 2 good
+toneq-en-006 E 92 85 88 80 0 | 2 adds "over the same period"; measured, precise, still a chat message; first person kept
+toneq-en-007 A 88 45 45 75 0 | letter-like: "I regret to inform you", "shall", "Kindly", "malfunctioned"; 3 drops the apology
+toneq-en-007 B 95 88 85 70 0 | clean; 2 "should arrive" slight hedge; polite and chat-sized
+toneq-en-007 C 95 65 65 75 0 | facts kept; 2 "regret to inform you", "Kindly" and 3 "Please accept my apologies" too stiff for chat
+toneq-en-007 D 88 60 58 70 0 | redundant "will not be able to arrive on time"; illogical "as I will"; 2 drops apology; "Kindly"
+toneq-en-007 E 96 88 85 68 0 | clean; 2 slightly redundant "so I will be late"; similar structure throughout

@@ -17,7 +17,8 @@ import { isLanguageToolEnabled, tryLanguageTool } from '../../providers/language
 import { AppError } from '../../middleware/error.middleware';
 import logger from '../../utils/logger';
 import { tokenQuotaRepository } from '../../repositories/token-quota.repository';
-import { GRAMMAR_SYSTEM_PROMPT, GRAMMAR_TIBETAN_ADDENDUM, GRAMMAR_HUMAN_TEMPLATE } from './grammar.prompt';
+import { buildGrammarPrompt, type GrammarMode } from './grammar.prompt';
+import { labelClarityEdits } from './grammar.clarity';
 import type { GrammarCheckDto } from './grammar.schema';
 import type { AiMeta, GrammarCorrection, CorrectionGroup, PossibleIssue } from '../../types';
 
@@ -27,6 +28,8 @@ export interface GrammarCheckResult {
   isCorrect: boolean;
   language: string;
   honorificRegister: string;
+  /** The mode the check really did: `clarity` only for English text; any other language gets `grammar`. */
+  mode: GrammarMode;
   corrections: GrammarCorrection[];
   correctionGroups?: CorrectionGroup[];
   /** Tibetan only: places a rule is unsure about (nothing was changed there). */
@@ -37,16 +40,17 @@ export interface GrammarCheckResult {
 
 const parser = new JsonOutputParser();
 
-const promptTemplate = ChatPromptTemplate.fromMessages([
-  ['system', GRAMMAR_SYSTEM_PROMPT],
-  ['human', GRAMMAR_HUMAN_TEMPLATE],
-]);
-
-/** Tibetan text gets the same prompt plus a checklist for what models miss (honorifics, ergative). */
-const tibetanPromptTemplate = ChatPromptTemplate.fromMessages([
-  ['system', GRAMMAR_SYSTEM_PROMPT + GRAMMAR_TIBETAN_ADDENDUM],
-  ['human', GRAMMAR_HUMAN_TEMPLATE],
-]);
+/** One template per prompt (a handful: English grammar, English clarity, the shared prompt, Tibetan). */
+const templates = new Map<string, ChatPromptTemplate>();
+function templateFor(system: string, human: string): ChatPromptTemplate {
+  const key = `${system}\u0000${human}`;
+  let t = templates.get(key);
+  if (!t) {
+    t = ChatPromptTemplate.fromMessages([['system', system], ['human', human]]);
+    templates.set(key, t);
+  }
+  return t;
+}
 
 export function createCorrectionGroups(corrections: GrammarCorrection[]): CorrectionGroup[] {
   const groupsMap = new Map<string, {
@@ -123,7 +127,8 @@ function toSentText(
 
 export const grammarService = {
   async check(
-    dto: GrammarCheckDto,
+    /** `mode` may be left out by internal callers (the public try endpoint): it means the grammar check. */
+    dto: Omit<GrammarCheckDto, 'mode'> & { mode?: GrammarMode },
     requestId = 'unknown',
     tokenTracking?: { uid: string; reservationId: string; dateKey: string; estimatedTokens: number },
     /** The signed-in user's uid: counts once towards confirming a cached answer (API-7). */
@@ -154,12 +159,18 @@ export const grammarService = {
     // Detect language if auto. A given language is reduced to one code ("English", "EN" -> "en"),
     // so aliases neither miss the English model chain nor split the cache (audit LLM-8).
     const detectedLang = dto.language === 'auto' ? detectLanguage(sanitizedText) : canonicalLanguage(dto.language);
+    // The routing language picks the prompt too: Tibetan script labelled "en" gets the Tibetan prompt.
+    const routingLang = languageForRouting(sanitizedText, detectedLang);
+    const tibetanPrompt = detectedLang === 'bo' && env.TIBETAN_PROMPT_HINTS_ENABLED;
+    const prompt = buildGrammarPrompt(routingLang === 'bo' ? 'bo' : detectedLang, dto.mode ?? 'grammar', tibetanPrompt);
+    const mode = prompt.mode;
 
     // ── Hybrid (PROTOTYPE, English-only, opt-in) ──
     // Try the deterministic LanguageTool engine first. If it resolves the text
     // we return WITHOUT an LLM call. Tibetan has no rule engine, so it always
     // uses the LLM path below.
-    if (isLanguageToolEnabled() && detectedLang === 'en') {
+    // Clarity needs the model: LanguageTool only fixes errors.
+    if (isLanguageToolEnabled() && detectedLang === 'en' && mode === 'grammar') {
       const ltStart = Date.now();
       const lt = await tryLanguageTool(sanitizedText, 'en-US');
       // LanguageTool is a third party too: its corrected text gets the same plausibility check, and
@@ -174,6 +185,7 @@ export const grammarService = {
           isCorrect: false,
           language: detectedLang,
           honorificRegister: 'unknown',
+          mode,
           corrections: lt.corrections,
           possibleIssues: [],
           suggestions: [],
@@ -186,13 +198,12 @@ export const grammarService = {
     // model never reuses an answer given under the old one.
     // The key holds the language the model is CHOSEN by (Tibetan script labelled "en" goes to the
     // Tibetan models), so answers from different models never share an entry (audit API-7).
-    const routingLang = languageForRouting(sanitizedText, detectedLang);
-    const tibetanPrompt = detectedLang === 'bo' && env.TIBETAN_PROMPT_HINTS_ENABLED;
     const routedModel = getAiModelInfo('grammar', routingLang).model;
-    const promptVersion = cacheVersion(GRAMMAR_SYSTEM_PROMPT, tibetanPrompt ? GRAMMAR_TIBETAN_ADDENDUM : '', GRAMMAR_HUMAN_TEMPLATE, routedModel);
+    const promptVersion = cacheVersion(...prompt.cacheParts, routedModel);
     const cacheParams = {
       text: sanitizedText,
       language: routingLang,
+      mode,
       prompt: promptVersion,
     };
     // What the client may key its own copy by: the prompt, the model and (Tibetan) the rules applied after it.
@@ -205,8 +216,7 @@ export const grammarService = {
         const startTime = Date.now();
 
         // Build messages
-        const template = detectedLang === 'bo' && env.TIBETAN_PROMPT_HINTS_ENABLED ? tibetanPromptTemplate : promptTemplate;
-        const messages = await template.formatMessages({ text: sanitizedText });
+        const messages = await templateFor(prompt.system, prompt.human).formatMessages({ text: sanitizedText });
 
         // Which model answered (the English chain may fall back to a later model).
         const answered: { value?: AiCallResult } = {};
@@ -277,7 +287,8 @@ export const grammarService = {
     // This replaces the verbose per-error array the model used to emit, which
     // was the dominant output-token cost. Offsets index into sanitizedText here; toSentText maps
     // them to the sent text.
-    const corrections = computeCorrections(sanitizedText, fixedText, detectedLang);
+    const diffed = computeCorrections(sanitizedText, fixedText, detectedLang);
+    const corrections = mode === 'clarity' ? labelClarityEdits(diffed) : diffed;
 
     // isCorrect is derived: no diff means the text was already correct.
     const isCorrect = corrections.length === 0;
@@ -312,6 +323,7 @@ export const grammarService = {
       isCorrect,
       language: detectedLang,
       honorificRegister: result.parsed.honorific_register,
+      mode,
       corrections,
       possibleIssues,
       suggestions: [],

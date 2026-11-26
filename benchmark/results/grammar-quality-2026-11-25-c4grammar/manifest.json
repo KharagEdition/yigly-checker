@@ -1,0 +1,24 @@
+{
+  "run": "grammar-quality-2026-11-25-c4grammar",
+  "started_at": "2026-11-25T16:46:53.924Z",
+  "arms": {
+    "c4-light-keep": {
+      "prompt": "file:benchmark/research/grammar-prompts/c4-light-keep.mjs",
+      "prompt_hash": "8a8963216e2b",
+      "system_prompt_chars": 1285,
+      "models": [
+        "inclusionai/ling-3.0-flash",
+        "deepseek/deepseek-v4-flash"
+      ],
+      "data": [
+        "grammar"
+      ]
+    }
+  },
+  "settings": {
+    "maxConcurrent": 8,
+    "temperature": 0.1,
+    "maxOutputTokens": 4096,
+    "timeoutMs": 90000
+  }
+}

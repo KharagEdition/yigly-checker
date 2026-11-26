@@ -3,9 +3,9 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
 import { basicCheck, type Linter } from "../../../src/bg/basic";
-import { editsOnOriginal, tibetanBasicCheck } from "../../../src/bg/tibetan";
+import { editsOnOriginal, reachesFixed, tibetanBasicCheck, widenInsertions } from "../../../src/bg/tibetan";
 import { detectRuleFindings, runTibetanRules } from "../../../src/bg/tibetan-engine";
-import { replaceRange } from "../../../src/core/issue";
+import { issueTypeFromErrorType, replaceRange } from "../../../src/core/issue";
 import { CheckSession, toIssues } from "../../../src/core/session";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -45,6 +45,18 @@ describe("tibetanBasicCheck", () => {
     }
   });
 
+  it("shows an issue type the extension does not know (the backend's clarity) as grammar", () => {
+    // tibetan-engine.d.ts mirrors the backend's IssueType, which has "clarity"; the extension has no
+    // label or colour for it, so tibetan.ts maps every engine type through issueTypeFromErrorType.
+    expect(issueTypeFromErrorType("clarity")).toBe("grammar");
+    const known = ["spelling", "grammar", "punctuation", "honorific", "word_choice"];
+    for (const t of known) expect(issueTypeFromErrorType(t)).toBe(t);
+    for (const text of benchmarkInputs().slice(0, 200)) {
+      const r = tibetanBasicCheck(text);
+      for (const c of [...r.corrections, ...r.possibleIssues]) expect(known, text).toContain(c.error_type);
+    }
+  });
+
   it("leaves correct Tibetan and non-Tibetan text alone", () => {
     expect(tibetanBasicCheck("བཀྲ་ཤིས་བདེ་ལེགས། ཁྱེད་རང་སྐུ་གཟུགས་བདེ་པོ་ཡིན་པས།")).toMatchObject({ corrections: [], possibleIssues: [] });
     expect(tibetanBasicCheck("I has a apple.")).toMatchObject({ corrections: [], possibleIssues: [] });
@@ -80,6 +92,21 @@ describe("sure fixes on the user's text", () => {
     expect(multiPass).toBeGreaterThan(0); // the cases where one fix makes another rule apply are covered
   });
 
+  it("keeps the edits only when applying them to the user's text gives the engine's text", () => {
+    const text = "ཁོང་གི་བོད་སཀད་ཡག་པོ་འདུག";
+    const fixed = runTibetanRules(text).text;
+    const edits = editsOnOriginal(text, fixed)!;
+    expect(edits).toHaveLength(1);
+    expect(reachesFixed(text, edits, fixed)).toBe(edits);
+    const e = edits[0]!;
+    // A wrong offset, a wrong replacement, two overlapping edits and an edit past the end are refused.
+    expect(reachesFixed(text, [{ ...e, start: e.start + 1, end: e.end + 1 }], fixed)).toBeNull();
+    expect(reachesFixed(text, [{ ...e, replacement: "སྐང" }], fixed)).toBeNull();
+    expect(reachesFixed(text, [e, { ...e, start: e.start + 1 }], fixed)).toBeNull();
+    expect(reachesFixed(text, [{ ...e, end: text.length + 1 }], fixed)).toBeNull();
+    expect(reachesFixed(text, [], fixed)).toBeNull();
+  });
+
   it("keeps one underline per fix on a long text (the word diff would give one over everything)", () => {
     const unit = "ཁོང་གི་བོད་སཀད་ཡག་པོ་འདུག ཁོ་གཀོན་པོ་རེད། ";
     const text = unit.repeat(Math.ceil(5000 / unit.length)).slice(0, 5000);
@@ -88,6 +115,76 @@ describe("sure fixes on the user's text", () => {
     expect(r.corrections.every((c) => c.original === "སཀད" && c.replacement === "སྐད")).toBe(true);
     expect(r.possibleIssues.length).toBe(119);
     expect(applyAll(text, r.corrections)).toBe(runTibetanRules(text).text);
+  });
+});
+
+describe("a fix that only adds text covers the syllable next to it", () => {
+  const sentence = "བཀྲ་ཤིས་ཀྱིས་ཁ་ལག་ཟ་ཚར་བ་རེད";
+
+  it("the missing final shad is a change of the last syllable (རེད → རེད།), not an empty range", () => {
+    expect(tibetanBasicCheck(sentence).corrections).toEqual([
+      expect.objectContaining({ original: "རེད", replacement: "རེད།", start_index: 25, end_index: 28, error_type: "punctuation" }),
+    ]);
+  });
+
+  it("no fix has an empty range on any benchmark input, and accepting all still gives the engine's text", () => {
+    const lines = readFileSync(resolve(repo, "benchmark/data/grammar/bo.jsonl"), "utf8").split("\n").filter((l) => l.trim());
+    expect(lines.length).toBe(734);
+    let widened = 0;
+    for (const line of lines) {
+      const text = (JSON.parse(line) as { input: string }).input;
+      const r = tibetanBasicCheck(text);
+      for (const c of r.corrections) {
+        expect(c.start_index, text).not.toBe(c.end_index);
+        expect(c.original, text).toBe(text.slice(c.start_index!, c.end_index!));
+      }
+      const fixed = runTibetanRules(text).text;
+      expect(applyAll(text, r.corrections), text).toBe(fixed);
+      if (editsOnOriginal(text, fixed)?.some((e) => e.start === e.end)) widened++;
+    }
+    expect(widened).toBeGreaterThan(40); // the review counted 45 inputs with an insertion
+  }, 30_000); // 734 texts through the engine twice: slow on a busy CI runner
+
+  const fix = (start: number, end: number, replacement: string, text: string) => ({
+    error_type: "punctuation" as const,
+    original: text.slice(start, end),
+    replacement,
+    start_index: start,
+    end_index: end,
+    explanation: `fix ${start}`,
+    confidence: 0.8,
+  });
+
+  it("widens after a tsheg over the mark and the syllable, at the start over the first syllable, and merges what then overlaps", () => {
+    const text = "ཀ་ཁ་ག";
+    expect(widenInsertions(text, [fix(5, 5, "།", text)])).toMatchObject([{ original: "ག", replacement: "ག།", start_index: 4, end_index: 5 }]);
+    expect(widenInsertions(text, [fix(2, 2, "X", text)])).toMatchObject([{ original: "ཀ་", replacement: "ཀ་X", start_index: 0, end_index: 2 }]);
+    expect(widenInsertions(text, [fix(0, 0, "X", text)])).toMatchObject([{ original: "ཀ", replacement: "Xཀ", start_index: 0, end_index: 1 }]);
+    // A change of ཁ and an insertion after it become one fix.
+    const merged = widenInsertions(text, [fix(2, 3, "ཆ", text), fix(3, 3, "།", text)]);
+    expect(merged).toMatchObject([{ original: "ཁ", replacement: "ཆ།", start_index: 2, end_index: 3, explanation: "fix 2 fix 3" }]);
+    // A fix with words is left as it is.
+    const plain = fix(2, 3, "ཆ", text);
+    expect(widenInsertions(text, [plain])).toEqual([plain]);
+  });
+
+  it("a widened fix is dropped once the user types after it, so Accept all never puts the shad mid-sentence", () => {
+    for (const typed of ["།", "་ཟེར", " ཁོ", "པ"]) {
+      const s = new CheckSession();
+      s.setAutoCheck(false);
+      s.setText(sentence);
+      s.finishBasic(sentence, tibetanBasicCheck(sentence));
+      expect(s.state.issues.map((i) => i.original)).toEqual(["རེད"]);
+      s.setText(sentence + typed);
+      expect(s.state.issues, typed).toEqual([]);
+    }
+    // Typing elsewhere keeps it, moved with the text.
+    const s = new CheckSession();
+    s.setAutoCheck(false);
+    s.setText(sentence);
+    s.finishBasic(sentence, tibetanBasicCheck(sentence));
+    s.setText(`ཁོ་ ${sentence}`);
+    expect(s.state.issues).toMatchObject([{ original: "རེད", replacement: "རེད།", start: 29, end: 32 }]);
   });
 });
 
@@ -166,7 +263,35 @@ describe("the session shows Tibetan basic results as basic", () => {
   });
 });
 
+/**
+ * The modules `src` loads at run time: `import/export … from`, side-effect `import "x"`, dynamic
+ * `import("x")` and `require("x")`. Type-only imports and exports are left out (erased from the bundle).
+ */
+function runtimeSpecifiers(src: string): string[] {
+  const out: string[] = [];
+  for (const m of src.matchAll(/^\s*(?:import|export)\s+(type\s+)?[^'"]*?from\s+["']([^"']+)["']/gm)) if (!m[1]) out.push(m[2]!);
+  for (const m of src.matchAll(/^\s*import\s*["']([^"']+)["']/gm)) out.push(m[1]!);
+  for (const m of src.matchAll(/(?<![\w$.])(?:import|require)\s*\(\s*["'`]([^"'`]+)["'`]\s*\)/g)) out.push(m[1]!);
+  return out;
+}
+
 describe("the engine ships without server code", () => {
+  it("finds every kind of import a module can make", () => {
+    const src = [
+      'import { a } from "./a";',
+      'export * from "./b";',
+      'import "./c";',
+      "import './d';",
+      'const e = require("./e");',
+      'const f = await import("./f");',
+      "const g = import(`./g`);",
+      'import type { H } from "./h";',
+      'export type { I } from "./i";',
+      'x.require("./not-a-module");',
+    ].join("\n");
+    expect(runtimeSpecifiers(src).sort()).toEqual(["./a", "./b", "./c", "./d", "./e", "./f", "./g"]);
+  });
+
   /** Every module the extension's tibetan-engine.js reaches, by walking relative imports. */
   function closure(entry: string): { files: string[]; packages: string[] } {
     const seen = new Set<string>();
@@ -175,9 +300,7 @@ describe("the engine ships without server code", () => {
       if (seen.has(file)) return;
       seen.add(file);
       const src = readFileSync(file, "utf8");
-      for (const m of src.matchAll(/^\s*(import|export)\s+(type\s+)?[^'"]*?from\s+["']([^"']+)["']/gm)) {
-        const spec = m[3]!;
-        if (m[2]) continue; // a type-only import is erased from the bundle
+      for (const spec of runtimeSpecifiers(src)) {
         if (!spec.startsWith(".")) {
           packages.add(spec);
           continue;

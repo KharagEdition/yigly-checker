@@ -1,0 +1,81 @@
+grammar-en-010 A 100 0 1 | all fixed
+grammar-en-010 B 100 0 1 | semicolon valid split
+grammar-en-010 C 100 0 1 | semicolon valid split
+grammar-en-053 A 50 0 0 | missed "in our trip"
+grammar-en-053 B 100 0 1 | all fixed
+grammar-en-053 C 100 0 1 | all fixed
+grammar-en-063 A 100 0 1 | semicolon valid
+grammar-en-063 B 100 0 1 | semicolon valid
+grammar-en-063 C 100 0 1 | all fixed
+grammar-en-075 A 100 1 0 | needless comma before "and"
+grammar-en-075 B 100 1 0 | needless comma before "and"
+grammar-en-075 C 100 0 1 | all fixed
+grammar-en-080 A 100 0 1 | all fixed
+grammar-en-080 B 100 1 0 | needless "two times" to "twice"
+grammar-en-080 C 100 0 1 | all fixed
+grammar-en-102 A 50 0 0 | comma splice remains
+grammar-en-102 B 100 0 1 | all fixed
+grammar-en-102 C 50 0 0 | comma splice remains
+grammar-en-103 A 0 0 0 | missed comma before but
+grammar-en-103 B 0 0 0 | missed comma before but
+grammar-en-103 C 100 0 1 | fixed
+grammar-en-107 A 50 1 0 | splice remains, needless comma added
+grammar-en-107 B 50 0 0 | splice remains
+grammar-en-107 C 50 0 0 | splice remains
+grammar-en-112 A 50 0 0 | comma splice remains
+grammar-en-112 B 100 0 1 | semicolon valid
+grammar-en-112 C 100 0 1 | semicolon valid
+grammar-en-115 A 75 0 0 | missed "Me and Dolma"
+grammar-en-115 B 100 0 1 | all fixed
+grammar-en-115 C 100 0 1 | all fixed
+grammar-en-117 A 100 1 0 | needless "will prepare"
+grammar-en-117 B 67 1 0 | needless "will prepare", no comma
+grammar-en-117 C 67 0 0 | missed comma before "and"
+grammar-en-124 A 33 0 0 | splice and comma missed
+grammar-en-124 B 100 1 0 | needless comma before "and my"
+grammar-en-124 C 33 0 0 | splice and comma missed
+grammar-en-126 A 100 0 1 | all fixed
+grammar-en-126 B 100 1 0 | needless Oxford comma
+grammar-en-126 C 100 0 1 | all fixed
+grammar-en-130 A 100 0 1 | all fixed
+grammar-en-130 B 67 0 0 | comma splice remains
+grammar-en-130 C 100 0 1 | all fixed
+grammar-en-135 A 100 0 1 | "forms" valid
+grammar-en-135 B 100 0 1 | "forms" valid
+grammar-en-135 C 100 0 1 | all fixed
+grammar-en-136 A 60 0 0 | missed "last" and "Temple"
+grammar-en-136 B 100 0 1 | all fixed
+grammar-en-136 C 100 0 1 | all fixed
+grammar-en-138 A 100 0 1 | all fixed
+grammar-en-138 B 100 1 0 | needless "practising" change
+grammar-en-138 C 100 0 1 | all fixed
+grammar-en-140 A 75 0 0 | comma splice remains
+grammar-en-140 B 100 0 1 | semicolon valid
+grammar-en-140 C 75 0 0 | comma splice remains
+grammar-en-142 A 100 0 1 | all fixed
+grammar-en-142 B 100 0 1 | all fixed
+grammar-en-142 C 67 0 0 | missed "in" to "at"
+grammar-en-146 A 100 0 1 | colon valid
+grammar-en-146 B 100 0 1 | semicolon valid
+grammar-en-146 C 100 0 1 | colon valid
+grammar-en-147 A 100 0 1 | semicolon valid
+grammar-en-147 B 100 1 0 | needless comma before "and"
+grammar-en-147 C 100 0 1 | all fixed
+grammar-en-159 A 100 0 1 | semicolon valid
+grammar-en-159 B 100 0 1 | all fixed
+grammar-en-159 C 100 0 1 | semicolon valid
+grammar-en-166 A 100 0 1 | all fixed
+grammar-en-166 B 80 0 0 | missed "am waiting since"
+grammar-en-166 C 80 0 0 | missed "am waiting since"
+grammar-en-167 A 100 1 0 | needless Oxford comma
+grammar-en-167 B 100 0 1 | all fixed
+grammar-en-167 C 100 0 1 | all fixed
+grammar-en-171 A 100 2 0 | needless "on a team", extra comma
+grammar-en-171 B 100 0 1 | all fixed
+grammar-en-171 C 100 0 1 | all fixed
+grammar-en-182 A 100 0 1 | all fixed
+grammar-en-182 B 67 0 0 | comma splice remains
+grammar-en-182 C 67 0 0 | comma splice remains
+grammar-en-185 A 100 0 1 | all fixed
+grammar-en-185 B 100 1 0 | needless removal of "the"
+grammar-en-185 C 100 0 1 | all fixed

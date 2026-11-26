@@ -1,0 +1,14 @@
+toneq-en-092 A 70 65 85 60 1 | Rewrite 2 turns "arriving Tuesday" into "should arrive", hedging; otherwise light warmth, similar skeletons.
+toneq-en-093 A 60 65 75 70 2 | "Need" softened to "could use"; invented thanks in 2; request softened in 1; mild warmth.
+toneq-en-094 A 80 60 80 55 1 | "Try to arrive" softens a requirement; warmth modest; same skeleton across all three.
+toneq-en-095 A 88 72 82 62 0 | Facts kept; added "hope you're doing well" pleasantry; similar structure; decent warmth.
+toneq-en-096 A 92 68 82 65 0 | Facts kept; warmth light ("good news", "on its way back"); similar openings.
+toneq-en-097 A 72 68 82 75 1 | Rewrite 3 invents a reason ("so they don't get in the way"); otherwise clean and warm.
+toneq-en-098 A 72 70 82 65 1 | Rewrite 3 adds "you'll want to renew soon" advice; warmth fine, structure similar.
+toneq-en-099 A 100 15 90 5 0 | Essentially unchanged input, three near-identical copies; no warmth added.
+toneq-en-100 A 88 35 80 60 0 | Facts kept but barely warmer; "say more trials are needed" slightly shifts recommend; little tone.
+toneq-en-101 A 100 40 85 50 0 | Facts kept; only tiny framing added; barely warmer than neutral; near-copies.
+toneq-en-102 A 60 65 80 70 2 | Requirement softened ("could you", "could be clearer"); "Nice" praise and "a bit" hedge added.
+toneq-en-103 A 50 68 78 70 2 | Rewrites 2 and 3 invent invitations ("Hope you can join us", "come along"); Tibetan kept.
+toneq-en-104 A 95 55 82 55 0 | Facts and 茶具 kept; mild warmth, one em dash; similar skeletons.
+toneq-en-105 A 75 75 82 78 1 | Rewrite 3 adds instruction "keep your reference number handy"; otherwise warm and varied.
