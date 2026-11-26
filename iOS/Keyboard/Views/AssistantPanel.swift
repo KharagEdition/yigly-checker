@@ -96,6 +96,9 @@ private struct CheckTab: View {
                 Text("Accept all (\(corrections.count))").frame(maxWidth: .infinity)
             }
             .buttonStyle(.yiglySecondary)
+        case .aiUnavailable:
+            // Finished, not "Checking…": the server's rules found nothing; Retry asks the AI.
+            ScrollView { AIUnavailableNotice(retry: assistant.runCheck) }
         case .idle, .result:
             if assistant.hasText {
                 // A check was stopped (another tab was opened while it ran): offer it again.
@@ -169,6 +172,8 @@ private extension CheckTab {
                 NoticeCard(icon: "exclamationmark.triangle", text: message)
                 Button("Try again", action: assistant.runCheck).buttonStyle(.yiglySecondary)
             }
+        case .aiUnavailable:
+            AIUnavailableNotice(retry: assistant.runCheck)
         case nil:
             EmptyView()
         }
@@ -181,6 +186,20 @@ private extension CheckTab {
                 Spacer(minLength: 0)
                 FeedbackThumbs(center: assistant.feedback, subject: subject)
             }
+        }
+    }
+}
+
+/// The AI was down and only Yigly's grammar rules answered (as Android's `AiUnavailable`). Retry asks
+/// the AI again; nothing retries by itself.
+private struct AIUnavailableNotice: View {
+    let retry: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            NoticeCard(icon: "exclamationmark.triangle",
+                       text: "The AI check is unavailable right now. Yigly's grammar rules checked your text instead; no words were used.")
+            Button("Retry", action: retry).buttonStyle(.yiglySecondary)
         }
     }
 }
@@ -373,7 +392,7 @@ private struct HumanizeTab: View {
                                text: "My voice needs a sample of at least \(HumanizeChoice.minVoiceSampleLength) characters. Add a sample in Profile: open the Yigly Checker app › Profile › Writing preferences › My voice.")
                 } else {
                     switch assistant.humanizePhase {
-                    case .idle, .allGood, .corrections:
+                    case .idle, .allGood, .corrections, .aiUnavailable:
                         Hint(text: "Makes your text sound like a person wrote it, in the voice you pick.")
                     case .loading:
                         SkeletonCards(count: 1)
@@ -434,7 +453,7 @@ private struct TranslateTab: View {
                     ExtrasLockCard()
                 } else {
                     switch assistant.translatePhase {
-                    case .idle, .allGood, .corrections:
+                    case .idle, .allGood, .corrections, .aiUnavailable:
                         Hint(text: "Works on the text in this field, or on your selection.")
                     case .loading:
                         SkeletonCards(count: 1)

@@ -173,3 +173,52 @@ final class APIClientTests: XCTestCase {
         XCTAssertTrue(stub.requests.isEmpty)
     }
 }
+
+/// The opt-in to the server's rules answer when the AI is down (backend #271).
+final class RulesFallbackAPITests: XCTestCase {
+    private let rulesJSON = """
+    {"success":true,"data":{"original":"ཀ་ཁ","corrected":"ཀ་ཁ།","isCorrect":false,"language":"bo",
+     "corrections":[{"error_type":"punctuation","original":"ཁ","replacement":"ཁ།",
+       "start_index":2,"end_index":3,"explanation":"","confidence":0.8}],
+     "engine":"rules","fallback":"rules"}}
+    """
+
+    private final class Recorder: HistoryRecording, @unchecked Sendable {
+        var entries: [HistoryEntry] = []
+        func record(_ entry: HistoryEntry) { entries.append(entry) }
+    }
+
+    private func body(_ request: URLRequest?) throws -> [String: Any] {
+        let data = try XCTUnwrap(request?.httpBody)
+        return try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+    }
+
+    func testReviewOptsInAndReadsTheRulesAnswer() async throws {
+        let stub = StubTransport([(200, rulesJSON)])
+        let history = Recorder()
+        let api = APIClient(baseURL: URL(string: "https://example.test/v1/")!,
+                            tokens: MemoryTokenStore(accessToken: "A1", refreshToken: "R1"),
+                            transport: { try await stub.handle($0) }, history: history)
+
+        let result = try await api.checkGrammar("ཀ་ཁ", allowRulesFallback: true)
+
+        XCTAssertEqual(try body(stub.requests.first)["allowRulesFallback"] as? Bool, true)
+        XCTAssertTrue(result.isRulesFallback)
+        XCTAssertEqual(result.corrections.count, 1)
+        XCTAssertTrue(history.entries.isEmpty, "the AI did not check it: not a History entry")
+    }
+
+    func testOtherCallersDoNotOptIn() async throws {
+        let stub = StubTransport([(200, """
+        {"success":true,"data":{"original":"a b","corrected":"a b","isCorrect":true,"language":"en","corrections":[]}}
+        """)])
+        let api = APIClient(baseURL: URL(string: "https://example.test/v1/")!,
+                            tokens: MemoryTokenStore(accessToken: "A1", refreshToken: "R1"),
+                            transport: { try await stub.handle($0) }, history: nil)
+
+        let result = try await api.checkGrammar("a b")
+
+        XCTAssertEqual(Set(try body(stub.requests.first).keys), ["text", "language"])
+        XCTAssertFalse(result.isRulesFallback, "an older server leaves `fallback` out")
+    }
+}

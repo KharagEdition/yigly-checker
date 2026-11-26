@@ -27,6 +27,8 @@ final class AssistantModel: ObservableObject {
         case allGood
         /// One result to use (translation, humanized text).
         case result(String)
+        /// Review: the AI was down and the server's grammar rules found nothing; Retry asks the AI.
+        case aiUnavailable
 
         /// Review's phase (`ReviewSession`).
         init(_ phase: ReviewSession.Phase) {
@@ -36,6 +38,7 @@ final class AssistantModel: ObservableObject {
             case .failed(let message): self = .failed(message)
             case .corrections(let corrections): self = .corrections(corrections)
             case .allGood: self = .allGood
+            case .aiUnavailable: self = .aiUnavailable
             }
         }
     }
@@ -98,7 +101,8 @@ final class AssistantModel: ObservableObject {
         // canType: false — an extension can't type into its own fields, so its forms have no text boxes.
         self.feedback = FeedbackCenter(screen: Self.screen, api: api, analytics: analytics, canType: false)
         review = ReviewSession(
-            check: { [api] in try await api.checkGrammar($0) },
+            // Review reads `fallback: "rules"` (the AI is down), so it opts in; Improve does not.
+            check: { [api] in try await api.checkGrammar($0, allowRulesFallback: true) },
             instant: { [rules] in await rules.check($0) },
             events: { [analytics] event, props in analytics.track(event, props, screen: Self.screen) },
             message: Self.message(for:),
@@ -412,7 +416,7 @@ final class AssistantModel: ObservableObject {
         guard let source = review.source, review.hasAIAnswer, checkBanner == nil else { return nil }
         switch checkPhase {
         case .corrections, .allGood: break
-        case .idle, .loading, .failed, .result: return nil
+        case .idle, .loading, .failed, .result, .aiUnavailable: return nil
         }
         let call = review.call
         return FeedbackSubject(key: call?.requestId ?? "check-\(review.runs)", feature: .grammar, call: call,
@@ -430,8 +434,11 @@ final class AssistantModel: ObservableObject {
     /// no request id), never as the AI check's.
     func suggestionFeedback(_ correction: GrammarCorrection) -> FeedbackSubject {
         if review.isInstant(correction) {
-            var subject = FeedbackSubject(key: "rules~\(correction.id)", feature: .grammar, call: nil,
-                                          inputText: review.source?.text, language: "bo",
+            // The server's rules answer has a request id and a detected language; the device's has neither.
+            let server = review.isServerRules(correction)
+            var subject = FeedbackSubject(key: "rules~\(correction.id)", feature: .grammar,
+                                          call: server ? review.call : nil, inputText: review.source?.text,
+                                          language: server ? review.output?.language : "bo",
                                           suggestion: .init(original: correction.original,
                                                             replacement: correction.replacement,
                                                             type: correction.errorType))

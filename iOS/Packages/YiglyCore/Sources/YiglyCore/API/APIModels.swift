@@ -83,6 +83,10 @@ struct RefreshResponse: Decodable {
 struct GrammarCheckRequest: Encodable {
     let text: String
     let language: String
+    /// When the AI call fails, the server may answer with its grammar rules instead
+    /// (`fallback: "rules"`, words refunded). Sent only by callers that read `fallback`
+    /// (Review): a caller that doesn't would take an empty rules answer for "all good".
+    var allowRulesFallback: Bool? = nil
 }
 
 public struct GrammarCorrection: Decodable, Hashable, Identifiable, Sendable {
@@ -125,15 +129,21 @@ public struct GrammarCheckResponse: AIResponse, Sendable {
     public let isCorrect: Bool
     public let language: String
     public let corrections: [GrammarCorrection]
-    /// "languagetool" | "llm+diff" — present on check-v2.
+    /// "languagetool" | "llm+diff" | "rules" — present on check-v2.
     public let engine: String?
     let meta: AIMeta?
+    /// "rules": the AI was down and the server answered with its grammar rules (no words charged).
+    /// Only when the request opted in. Older servers leave it out.
+    public var fallback: String? = nil
     /// Request id and model of this result (for feedback); set by `APIClient`.
     public internal(set) var call: AICall? = nil
 
     enum CodingKeys: String, CodingKey {
-        case original, corrected, isCorrect, language, corrections, engine, meta
+        case original, corrected, isCorrect, language, corrections, engine, meta, fallback
     }
+
+    /// The AI did not read this text: the server's rules answered because the AI was down.
+    public var isRulesFallback: Bool { fallback == "rules" }
 }
 
 // MARK: - Tone (POST /v1/tone/adjust)
