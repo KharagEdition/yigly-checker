@@ -18,6 +18,7 @@ export function fakePort(rows: Record<string, unknown>[] | ((query: string) => R
     load: jest.fn(async (target, file) => {
       calls.load.push({ target, content: fs.readFileSync(file, 'utf8') });
     }),
+    dryRun: jest.fn(async () => 0),
     ensurePartitionedTable: jest.fn(async (target, spec) => {
       calls.ensure.push({ target, spec });
     }),

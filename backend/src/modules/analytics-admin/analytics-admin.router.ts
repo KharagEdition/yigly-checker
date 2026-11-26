@@ -6,6 +6,8 @@
  *
  *   GET  /me                          — who is signed in and what they may do
  *   POST /users/:uid/texts/:requestId/reveal — one user's decrypted text; owner/admin, reason required, audited
+ *   GET  /overview, /funnel, /retention, /health, /rules-vs-ai, /who-where, /bots, /usage, /errors,
+ *        /payments — the dashboard screens (screens.router.ts)
  *
  * Limits (on top of the /v1 per-IP limit): 10 bad tokens (401) per minute per IP, 60 requests per
  * minute per staff account, 20 text reads per hour per staff account. Counted in Redis when it is
@@ -23,6 +25,8 @@ import { auditRepository } from '../../repositories/audit.repository';
 import logger from '../../utils/logger';
 import type { RevealTextRequest, StaffMe } from './contract';
 import { readSafetyText } from './text-reader';
+import { createScreensRouter, type ScreensDeps } from './screens.router';
+import { getWarehouse } from '../../analytics/warehouse/bigquery-port';
 
 export const ANALYTICS_FAILED_AUTH_PER_MINUTE = 10;
 export const ANALYTICS_REQUESTS_PER_MINUTE = 60;
@@ -45,7 +49,15 @@ export const textReadSchema = z
 type Handler = (req: Request, res: Response, next: NextFunction) => void | Promise<void>;
 
 /** Built by a function so tests can pass a staffAuth that never calls Firebase. */
-export function createAnalyticsAdminRouter(staffAuth: Handler = defaultStaffAuth): Router {
+const defaultScreensDeps: ScreensDeps = {
+  getWarehouse,
+  async isBlocked(uid) {
+    const { blocklistRepository } = await import('../../repositories/blocklist.repository');
+    return blocklistRepository.isBlocked(uid);
+  },
+};
+
+export function createAnalyticsAdminRouter(staffAuth: Handler = defaultStaffAuth, screensDeps: ScreensDeps = defaultScreensDeps): Router {
   const router = Router();
 
   router.use(
@@ -134,6 +146,8 @@ export function createAnalyticsAdminRouter(staffAuth: Handler = defaultStaffAuth
       }
     },
   );
+
+  router.use(createScreensRouter(screensDeps));
 
   return router;
 }
