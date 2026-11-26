@@ -276,6 +276,113 @@ class InstantCheckSessionTest {
         settle()
         assertFalse(s.state.value.isAllGood)
         assertNull(s.state.value.checkedText)
+        // Finished, not "Checking…" for ever: the panel shows "AI check unavailable" with a Retry.
+        assertEquals(CheckStatus.IDLE, s.state.value.status)
+        assertTrue(s.state.value.aiUnavailable)
+        settle()
+        assertEquals("no automatic retry", 1, repo.grammarCalls)
+    }
+
+    // ── Found by review (2026-11-26) ────────────────────────────────────────────────────────
+
+    @Test
+    fun `keyboard - accepting the last instant fix after the AI check failed checks again once`() = runTest {
+        // Root cause: accepting an instant fix sets IDLE and only re-checked with auto-check on or a
+        // check running. The keyboard has auto-check off, so after an offline error the panel was left
+        // with no fixes, no answer and nothing running: "Checking…" for ever.
+        val repo = FakeAssistantRepository().apply { grammar = { ApiResult.Error("Failed to connect") } }
+        val s = session(repo, FakeRules(), auto = false)
+        s.setText(text)
+        s.check()
+        settle()
+        assertEquals(CheckStatus.ERROR, s.state.value.status)
+        assertEquals(1, repo.grammarCalls)
+        s.accept(s.state.value.issues.single().id)
+        settle()
+        val st = s.state.value
+        assertEquals("one more attempt, then the error again (no loop offline)", 2, repo.grammarCalls)
+        assertEquals(CheckStatus.ERROR, st.status)
+        assertTrue(st.issues.isEmpty())
+    }
+
+    @Test
+    fun `keyboard - the check after the last instant fix answers when back online`() = runTest {
+        var online = false
+        val repo = FakeAssistantRepository().apply {
+            grammar = { if (online) response(it) else ApiResult.Error("Failed to connect") }
+        }
+        val s = session(repo, FakeRules(), auto = false)
+        s.setText(text)
+        s.check()
+        settle()
+        online = true
+        val fixed = s.accept(s.state.value.issues.single().id)
+        settle()
+        assertTrue(s.state.value.isAllGood)
+        assertEquals(fixed, s.state.value.checkedText)
+    }
+
+    @Test
+    fun `keyboard - dismissing the last instant fix after accepting one checks the text`() = runTest {
+        val repo = FakeAssistantRepository().apply { grammar = { ApiResult.Error("Failed to connect") } }
+        val s = session(repo, FakeRules(both = true), auto = false)
+        s.setText(text)
+        s.check()
+        settle()
+        val ids = s.state.value.issues.map { it.id }
+        assertEquals(2, ids.size)
+        s.accept(ids[0])
+        assertEquals("an instant fix is left: nothing sent yet", 1, repo.grammarCalls)
+        // The device rules re-read the new text 300 ms later and find the other fix again.
+        settle()
+        val left = s.state.value.issues.single()
+        assertEquals(CheckStatus.IDLE, s.state.value.status)
+        s.dismiss(left.id)
+        settle()
+        assertEquals(2, repo.grammarCalls)
+        assertEquals(CheckStatus.ERROR, s.state.value.status)
+    }
+
+    @Test
+    fun `accepting the last fix of the server's rules answer does not retry the AI by itself`() = runTest {
+        val repo = FakeAssistantRepository().apply { grammar = { rulesFallback(it, fix(6, "a apple", "an apple", "grammar")) } }
+        val s = session(repo, FakeRules(), auto = false, instant = false)
+        s.setText(text)
+        s.check()
+        settle()
+        s.accept(s.state.value.issues.single().id)
+        settle()
+        assertEquals(1, repo.grammarCalls)
+        assertTrue("shown as finished with a Retry", s.state.value.aiUnavailable)
+        assertTrue(s.state.value.issues.isEmpty())
+        s.check() // Retry
+        settle()
+        assertEquals(2, repo.grammarCalls)
+    }
+
+    @Test
+    fun `the device rules keep the server's rules fixes in mixed text`() = runTest {
+        // Root cause: setInstant replaced every instant fix, so 300 ms after accepting one fix of the
+        // server's answer the device rules (which find only "a apple") wiped the server's other fixes.
+        val repo = FakeAssistantRepository().apply {
+            grammar = { rulesFallback(it, fix(2, "has", "have", "grammar"), fix(14, "today", "today.", "punctuation")) }
+        }
+        val s = session(repo, FakeRules(), auto = false)
+        s.setText(text)
+        s.check()
+        settle()
+        // The server's answer came first; the device rules (300 ms) added theirs beside it.
+        assertEquals(listOf("have", "an apple", "today."), s.state.value.issues.map { it.replacement })
+        assertTrue(s.state.value.issues.all { it.instant })
+        assertEquals(listOf(true, false, true), s.state.value.issues.map { it.serverRules })
+        val fixed = s.accept(s.state.value.issues.first().id)
+        assertEquals("I have a apple today", fixed)
+        settle() // the device rules read the new text
+        val st = s.state.value
+        assertEquals(listOf("an apple", "today."), st.issues.map { it.replacement })
+        assertEquals("today", fixed!!.substring(st.issues[1].start, st.issues[1].end))
+        assertEquals(listOf(false, true), st.issues.map { it.serverRules })
+        assertEquals("no automatic retry", 1, repo.grammarCalls)
     }
 
     @Test

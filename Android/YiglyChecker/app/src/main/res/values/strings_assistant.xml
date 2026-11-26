@@ -31,6 +31,8 @@
     <string name="a_write_first">Write something first</string>
     <string name="a_write_first_desc">Type or paste text in the field, then open Yigly again.</string>
     <string name="a_error_title">Couldn\'t check your text</string>
+    <string name="a_ai_unavailable_title">AI check unavailable</string>
+    <string name="a_ai_unavailable_desc">Only the grammar rules checked your text. Try again for the full AI check.</string>
 
     <!-- Plan limits (words, never tokens) -->
     <string name="a_quota_title">Word limit reached</string>

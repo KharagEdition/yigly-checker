@@ -10,6 +10,8 @@ import com.kharagedition.yiglychecker.domain.model.IssueType
  *
  * [instant]: found by the grammar rules on this device ([CheckSession.setInstant]), not by the AI
  * check. Shown until the AI answers; accepting one does not mark the text as checked by the AI.
+ * [serverRules]: an instant fix from the server's rules answer when the AI was down, not from this
+ * device. The device's rules re-reading the text do not replace it.
  */
 data class ReviewIssue(
     val id: Int,
@@ -20,7 +22,8 @@ data class ReviewIssue(
     val replacement: String,
     val explanation: String,
     val confidence: Double = 0.0,
-    val instant: Boolean = false
+    val instant: Boolean = false,
+    val serverRules: Boolean = false
 ) {
     val delta: Int get() = replacement.length - (end - start)
 

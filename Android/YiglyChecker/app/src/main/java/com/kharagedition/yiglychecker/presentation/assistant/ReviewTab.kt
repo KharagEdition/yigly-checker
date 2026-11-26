@@ -99,13 +99,23 @@ fun ReviewTab(
             state = state,
             controller = controller,
             acceptAllOnly = acceptAllOnly,
-            // The AI check failed but the grammar rules' fixes stay: the error above them.
-            header = if (state.status == CheckStatus.ERROR) {
-                {
-                    ErrorState(state = state, onRetry = { session.check() }, onUpgrade = onUpgrade)
-                    Spacer(Modifier.height(10.dp))
+            // The AI check failed (or the AI was down and the server's rules answered) but the
+            // grammar rules' fixes stay: the error above them.
+            header = when {
+                state.status == CheckStatus.ERROR -> {
+                    {
+                        ErrorState(state = state, onRetry = { session.check() }, onUpgrade = onUpgrade)
+                        Spacer(Modifier.height(10.dp))
+                    }
                 }
-            } else null,
+                state.aiUnavailable -> {
+                    {
+                        AiUnavailable(onRetry = { session.check() })
+                        Spacer(Modifier.height(10.dp))
+                    }
+                }
+                else -> null
+            },
             onAccept = { id ->
                 controller.onReviewAction("accept")
                 session.accept(id, onWriteText)
@@ -119,6 +129,9 @@ fun ReviewTab(
                 session.acceptAll(onWriteText)
             }
         )
+
+        // The server answered with its rules and they found nothing: finished, not "Checking…".
+        state.aiUnavailable -> AiUnavailable(onRetry = { session.check() })
 
         else -> Column(Modifier.padding(top = 4.dp)) {
             Text(
@@ -323,6 +336,18 @@ private fun ErrorState(state: SessionState, onRetry: () -> Unit, onUpgrade: () -
         icon = Icons.Filled.ErrorOutline,
         title = stringResource(R.string.a_error_title),
         body = state.error.orEmpty(),
+        actionLabel = stringResource(R.string.a_retry),
+        onAction = onRetry
+    )
+}
+
+/** The AI was down and only the grammar rules answered: Retry asks the AI again (never by itself). */
+@Composable
+private fun AiUnavailable(onRetry: () -> Unit) {
+    NoticeCard(
+        icon = Icons.Filled.ErrorOutline,
+        title = stringResource(R.string.a_ai_unavailable_title),
+        body = stringResource(R.string.a_ai_unavailable_desc),
         actionLabel = stringResource(R.string.a_retry),
         onAction = onRetry
     )
