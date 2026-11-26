@@ -33,7 +33,10 @@ Events, as built (`backend/src/analytics/`):
 - Not built yet: sending events and feedback from the website, Android and iOS, dashboards, the analysis chat.
 
 What exists now:
-- `users.role` (`user | tester | support | admin | owner`) and `users.groupId`; older accounts without them are treated as `user`.
+- `users.role` (`user | tester | support | analyst | admin | owner`) and `users.groupId`; older accounts without them are treated as `user`.
+  `analyst` signs in to the analytics dashboard (`/v1/admin/analytics/*`, Firebase Google sign-in) and sees
+  aggregates only: no user changes, no typed text, no extra features or limits. `admin`/`owner` can also use the
+  dashboard and read one user's text with a reason (audited).
 - `groups/{id}` with optional `limits` and `tier`; `user_limit_overrides/{uid}` (with reason and optional expiry);
   `user_profiles/{uid}`; `audit_log/{id}`.
 - One rule decides limits (`backend/src/domain/access.ts`): **override → group → tier**, `null` = unlimited,
@@ -95,7 +98,7 @@ Related: `backend/src/repositories/*` (today's data access), `backend/src/config
    ids as strings, money as integer cents, enums as short lowercase strings. No
    Firestore `Timestamp`, `FieldValue`, `GeoPoint` inside stored documents.
 5. **Separate the three things that are easy to confuse:**
-   - **role** – what you are allowed to do (`user`, `tester`, `support`, `admin`, `owner`)
+   - **role** – what you are allowed to do (`user`, `tester`, `support`, `analyst`, `admin`, `owner`)
    - **plan** – what you pay for (`free`, `starter`, `premium`)
    - **group** – a named set of users with their own limits (`qa-team`, `beta-schools`, `partners`)
    Effective limit = user override → group → plan. Never hard-code limits in code.
@@ -129,7 +132,7 @@ email          string   unique
 name           string
 photoUrl       string?
 authProvider   "google" | "apple" | "email"
-role           "user" | "tester" | "support" | "admin" | "owner"   (default "user")
+role           "user" | "tester" | "support" | "analyst" | "admin" | "owner"   (default "user")
 groupId        string?  → groups.id
 planId         "free" | "starter" | "premium"                      (default "free")
 planSource     "none" | "manual" | "play" | "appstore" | "stripe"

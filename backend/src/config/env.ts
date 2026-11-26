@@ -114,6 +114,10 @@ const envSchema = z.object({
   BIGQUERY_EVENTS_TABLE: z.string().default('events'),
   BIGQUERY_FEEDBACK_TABLE: z.string().default('feedback'),
   BIGQUERY_LOCATION: z.string().default('US'),
+  // Analytics dashboard (Analytics/, its own Netlify site): the only browser origins that may call
+  // /v1/admin/analytics/*. Comma-separated, e.g. https://yigly-analytics.netlify.app. Empty = none
+  // (localhost is still allowed outside production).
+  ANALYTICS_DASHBOARD_ORIGINS: z.string().default(''),
 
   // Redis — Upstash Redis for caching
   REDIS_URL: z.string().optional(),
