@@ -106,11 +106,13 @@ const escapeRegExp = (s: string): string => s.replace(/[.*+?^${}()|[\]\\-]/g, '\
 /** An all-lowercase entry matches any case; one with a capital matches as written, or in capitals. */
 const isCaseFree = (word: string): boolean => word === word.toLowerCase();
 
-function findLatin(text: string, word: string, out: WordMatch[]): void {
+/** Lowercase, one apostrophe: for the cheap "could it be here at all" test. */
+const fold = (s: string): string => s.toLowerCase().replace(/’/g, "'");
+
+function findLatin(text: string, folded: string, word: string, out: WordMatch[]): void {
   const caseFree = isCaseFree(word);
   // Cheap test first: most entries are not in most texts.
-  const fold = (s: string): string => s.toLowerCase().replace(/’/g, "'");
-  if (!fold(text).includes(fold(word))) return;
+  if (!folded.includes(fold(word))) return;
   // ' and ’ are the same letter here.
   const body = escapeRegExp(word).replace(/['’]/g, "['’]");
   const spellings = caseFree ? [body] : [...new Set([body, escapeRegExp(word.toUpperCase()).replace(/['’]/g, "['’]")])];
@@ -141,11 +143,12 @@ function findTibetan(text: string, word: string, out: WordMatch[]): void {
 /** Every place an entry of `words` occurs in `text`, in text order. Invalid entries are ignored. */
 export function findWords(text: string, words: readonly string[]): WordMatch[] {
   const out: WordMatch[] = [];
+  let folded: string | null = null;
   for (const raw of new Set(words)) {
     const check = validateWord(raw);
     if (!check.ok) continue;
     if (check.script === 'tibetan') findTibetan(text, check.word, out);
-    else findLatin(text, check.word, out);
+    else findLatin(text, (folded ??= fold(text)), check.word, out);
   }
   return out.sort((a, b) => a.start - b.start || a.end - b.end);
 }
