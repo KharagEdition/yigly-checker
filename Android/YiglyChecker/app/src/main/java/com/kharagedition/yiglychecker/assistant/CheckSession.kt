@@ -532,7 +532,9 @@ class CheckSession(
             val keptIds = dict.filter(s.text, s.issues, listOf(word)).map { it.id }.toSet()
             val current = _state.value
             if (current.text != s.text) return@launch
-            val removed = current.issues.filter { it.id !in keptIds && it in s.issues }
+            // By id: an offer flag may have changed meanwhile (refreshOffers), the card is the same.
+            val checkedIds = s.issues.map { it.id }.toSet()
+            val removed = current.issues.filter { it.id !in keptIds && it.id in checkedIds }
             lastAdded = word to removed
             _state.value = current.copy(issues = current.issues - removed.toSet(), addedWord = word)
             if (removed.any { it.instant }) afterInstantCardsGone()
