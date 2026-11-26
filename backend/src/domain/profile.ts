@@ -22,7 +22,7 @@ export const WRITES_FOR = ['school', 'work', 'social', 'religious', 'publishing'
 export type WritesFor = (typeof WRITES_FOR)[number];
 
 export const INTERFACE_LANGUAGES = ['en', 'bo'] as const;
-export const REWRITE_STYLES = ['simple', 'formal', 'standard', 'shorter', 'longer', 'academic', 'funny'] as const;
+export const REWRITE_STYLES = ['simple', 'formal', 'standard', 'friendly', 'shorter', 'longer', 'academic', 'funny'] as const;
 
 /** Writing preferences, shared by the web, Android and iOS apps. */
 export interface ProfilePreferences {

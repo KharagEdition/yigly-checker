@@ -1,0 +1,35 @@
+toneq-en-057 A 65 50 45 65 2 | "our support line"/"technical support team" added; stiff "allow a period to elapse", "after a duration of"
+toneq-en-057 B 40 30 30 65 3 | "default operational state" changes meaning; adds "reset is complete"/"mandatory"; legalese; "a interval" grammar error
+toneq-en-057 C 95 78 75 50 0 | facts intact; slightly stiff "await", "following a 2-minute interval"; same skeleton across three
+toneq-en-057 D 95 82 78 62 0 | clean; "In the event that" a bit stiff; moderate variety
+toneq-en-057 E 98 80 85 72 0 | clean; numbered steps in 3 good; 1 is close to plain rather than formal
+toneq-en-058 A 98 92 92 45 0 | clean and simple; 1 and 2 near copies
+toneq-en-058 B 98 88 92 42 0 | clean; 1 almost the input, 1 and 2 near copies
+toneq-en-058 C 95 88 88 60 0 | clean; minor "from the wall" addition; 3 near input
+toneq-en-058 D 98 92 88 72 0 | clean; short sentences, good spread
+toneq-en-058 E 98 94 88 68 0 | clean; very easy steps; some shared skeleton
+toneq-en-059 A 98 90 88 60 0 | clean; similar structure across three
+toneq-en-059 B 88 70 65 70 0 | 3 leaves uncleaned fragment "third floor no lift" and drops "Pros" label; prose not list
+toneq-en-059 C 50 45 60 70 3 | adds "reasonable"/"affordable"; "tends to respond slowly" drops hedge; made fancy prose, not list
+toneq-en-059 D 92 90 88 68 0 | clean; "a lot of street noise" slight intensification
+toneq-en-059 E 98 85 82 58 0 | clean; "Good things/Bad things" a bit childish; similar skeletons
+toneq-en-060 A 45 55 70 55 3 | invents consequences, "reasonable/affordable", "at night"; list turned into essay; same skeleton
+toneq-en-060 B 60 65 72 72 2 | adds "reasonable price", "urgent attention", "lower rent" comparison; becomes advice prose
+toneq-en-060 C 35 50 65 10 1 | only one rewrite; adds "train", "affordable", landlord "reputation" removes hedge, "mobility concerns"
+toneq-en-060 D 75 65 65 60 1 | 1 adds "train station" and "only 850"; only modestly longer; "850 a month a month" redundancy
+toneq-en-060 E 95 40 85 60 0 | facts intact but barely longer than input
+toneq-en-061 A 80 25 75 40 1 | 1 copies input unchanged; 3 not funny; 2 "by the 18th" for "before"
+toneq-en-061 B 82 72 55 70 0 | facts kept; heavy stock jokes ("hipsters", "legendary"), dramatic dashes
+toneq-en-061 C 85 72 82 70 1 | gentle fitting humour; 1 adds reason "so we know you are coming"
+toneq-en-061 D 65 75 60 78 2 | adds "Bring a charger" and "before the workshop, not after"; overdone triads and dashes
+toneq-en-061 E 98 40 82 40 0 | facts intact; humour barely present; 1 and 3 near input
+toneq-en-062 A 98 82 90 62 0 | clean; 1 only slightly shorter
+toneq-en-062 B 40 75 75 65 3 | drops email in all three; "by 18th" for "before"; missing article
+toneq-en-062 C 75 85 90 10 1 | only one rewrite; "by the 18th" for "before the 18th"
+toneq-en-062 D 65 92 88 60 3 | all three change "before the 18th" to "by the 18th"; otherwise tight
+toneq-en-062 E 72 90 88 62 2 | 1 and 3 use "by the 18th"; otherwise clean and short
+toneq-en-063 A 98 85 80 62 0 | clean; "Additionally", "primarily attributable" slightly stiff
+toneq-en-063 B 80 80 72 60 1 | "roles continue to be filled" implies filling; shifts from "we" to "the organization"; passives
+toneq-en-063 C 96 88 85 65 0 | clean; small "We reported" framing
+toneq-en-063 D 85 82 72 60 1 | 1 adds "during the quarter" for hires; "successfully", "continue to remain" padding
+toneq-en-063 E 98 88 88 68 0 | clean, natural formal phrasing

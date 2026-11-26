@@ -45,6 +45,8 @@
     <string name="tone_simple_desc">समझने में आसान</string>
     <string name="tone_standard">मानक</string>
     <string name="tone_standard_desc">संतुलित स्वर</string>
+    <string name="tone_friendly">मैत्रीपूर्ण</string>
+    <string name="tone_friendly_desc">गर्मजोशी भरा, सहज स्वर</string>
     <string name="tone_longer">लंबा</string>
     <string name="tone_longer_desc">अधिक विस्तृत</string>
     <string name="tone_shorter">छोटा</string>

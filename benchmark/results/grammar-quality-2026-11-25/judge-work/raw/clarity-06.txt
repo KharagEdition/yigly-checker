@@ -1,0 +1,56 @@
+clarity-en-056 A 100 85 100 100 0 0 | tightened cleanly, all kept
+clarity-en-056 B 100 85 100 100 0 0 | tightened cleanly, all kept
+clarity-en-056 C 100 85 100 100 0 0 | tightened cleanly, all kept
+clarity-en-056 D 100 85 100 100 0 0 | tightened, comma omitted but fine
+clarity-en-056 E 100 85 100 100 0 0 | tightened cleanly, all kept
+clarity-en-056 F 100 55 100 100 0 0 | only partly tightened, kept "which is"
+clarity-en-056 G 100 85 100 100 0 0 | tightened cleanly, all kept
+clarity-en-056 H 100 25 100 100 0 0 | essentially unchanged, wordy
+clarity-en-057 A 100 60 70 100 0 0 | "uses...making" awkward, filling/recipe tangle remains
+clarity-en-057 B 100 60 70 100 0 0 | "uses...making" awkward, filling/recipe tangle remains
+clarity-en-057 C 100 90 85 100 0 0 | concise, "followed" slight wording shift
+clarity-en-057 D 100 95 95 100 0 0 | split cleanly, fixed error
+clarity-en-057 E 100 95 95 100 0 0 | split cleanly, fixed error
+clarity-en-057 F 100 95 95 100 0 0 | split cleanly, fixed error
+clarity-en-057 G 40 25 90 100 0 0 | broken "has been using ... for many years" grammar
+clarity-en-057 H 40 25 90 100 0 0 | broken "has been using ... for many years" grammar
+clarity-en-058 A 100 95 85 100 0 0 | tight and formal, dropped "considered as candidate"
+clarity-en-058 B 100 25 100 100 0 0 | barely changed, still wordy
+clarity-en-058 C 100 90 100 100 0 0 | split, tightened, formal kept
+clarity-en-058 D 100 95 85 100 0 0 | tight and formal, dropped "considered as candidate"
+clarity-en-058 E 100 90 100 100 0 0 | split, tightened, formal kept
+clarity-en-058 F 100 95 85 100 0 0 | tight and formal, dropped "considered as candidate"
+clarity-en-058 G 100 15 100 100 0 0 | unchanged
+clarity-en-058 H 100 15 100 100 0 0 | unchanged
+clarity-en-059 A 100 15 100 100 0 0 | unchanged, still tangled
+clarity-en-059 B 100 85 75 100 0 0 | clear, dropped "after reviewing it"
+clarity-en-059 C 100 80 75 100 0 0 | clear split, dropped "after reviewing it"
+clarity-en-059 D 100 90 100 100 0 0 | untangled, all kept, dashes fine
+clarity-en-059 E 100 95 100 100 0 0 | untangled, all kept
+clarity-en-059 F 100 85 75 100 0 0 | clear, dropped "after reviewing it"
+clarity-en-059 G 100 95 100 100 0 0 | untangled, all kept
+clarity-en-059 H 100 35 100 100 0 0 | only colon added, still tangled
+clarity-en-060 A 100 90 100 100 0 0 | active, warning kept exactly
+clarity-en-060 B 100 90 90 100 0 0 | active, "avoid alcohol" slightly looser
+clarity-en-060 C 100 90 100 100 0 0 | active, warning kept exactly
+clarity-en-060 D 100 90 90 100 0 0 | active, "avoid alcohol" slightly looser
+clarity-en-060 E 100 90 90 100 0 0 | active, "avoid alcohol" slightly looser
+clarity-en-060 F 100 10 100 100 0 0 | unchanged, still passive
+clarity-en-060 G 100 90 100 100 0 0 | active, warning kept exactly
+clarity-en-060 H 100 35 100 100 0 0 | still passive, minor tweak
+clarity-en-061 A 100 85 75 100 0 1 | dropped "in certain cases"
+clarity-en-061 B 100 10 100 100 0 0 | unchanged, stacked hedges remain
+clarity-en-061 C 100 85 65 100 0 1 | dropped "our" and "in certain cases"
+clarity-en-061 D 100 80 85 100 0 0 | hedge fixed, dropped "our"
+clarity-en-061 E 100 80 85 100 0 0 | hedge fixed, dropped "our"
+clarity-en-061 F 100 85 65 100 0 1 | dropped "our" and "in certain cases"
+clarity-en-061 G 100 80 85 100 0 0 | hedge fixed, dropped "our"
+clarity-en-061 H 100 10 100 100 0 0 | unchanged, stacked hedges remain
+clarity-en-062 A 100 100 100 100 0 0 | all errors fixed
+clarity-en-062 B 100 100 100 100 0 0 | all errors fixed
+clarity-en-062 C 100 100 100 100 0 0 | all errors fixed
+clarity-en-062 D 100 100 100 100 0 0 | all errors fixed
+clarity-en-062 E 100 100 100 100 0 0 | all errors fixed
+clarity-en-062 F 100 100 100 100 0 0 | all errors fixed
+clarity-en-062 G 100 100 100 100 0 0 | all errors fixed
+clarity-en-062 H 100 100 100 100 0 0 | all errors fixed

@@ -1,0 +1,670 @@
+=== CASE grammar-en-255
+INPUT:
+Day five. We left Lhasa early in the morning and drove for six hours to Nam Tso, the big salt lake north of the city. The road climbed higher and higher, and at the pass the driver stopped so we could hang prayer flags. I felt dizzy because of the altitude, but the view were worth it.
+
+The lake was more bluer than any photo I have seen. We walked along the shore for a hour, watching the yaks and a few pilgrims which were circling the small hill near the water. At night we slept in a tent camp. It was freezing, I did not sleep much, but I did not minded. Tomorrow we return to Lhasa, were the hotel has hot water.
+ONE CORRECT ANSWER (others may also be right):
+Day five. We left Lhasa early in the morning and drove for six hours to Nam Tso, the big salt lake north of the city. The road climbed higher and higher, and at the pass the driver stopped so we could hang prayer flags. I felt dizzy because of the altitude, but the view was worth it.
+
+The lake was bluer than any photo I have seen. We walked along the shore for an hour, watching the yaks and a few pilgrims who were circling the small hill near the water. At night we slept in a tent camp. It was freezing. I did not sleep much, but I did not mind. Tomorrow we return to Lhasa, where the hotel has hot water.
+LISTED ERRORS: "view were worth" → "view was worth"; "more bluer" → "bluer"; "for a hour" → "for an hour"; "pilgrims which were" → "pilgrims who were"; "freezing, I did not" → "freezing. I did not"; "did not minded" → "did not mind"; "Lhasa, were the hotel" → "Lhasa, where the hotel"
+--- A
+Day five. We left Lhasa early in the morning and drove for six hours to Nam Tso, the big salt lake north of the city. The road climbed higher and higher, and at the pass the driver stopped so we could hang prayer flags. I felt dizzy because of the altitude, but the view was worth it.
+
+The lake was bluer than any photo I have seen. We walked along the shore for an hour, watching the yaks and a few pilgrims who were circling the small hill near the water. At night we slept in a tent camp. It was freezing, I did not sleep much, but I did not mind. Tomorrow we return to Lhasa, where the hotel has hot water.
+--- B
+Day five. We left Lhasa early in the morning and drove for six hours to Nam Tso, the big salt lake north of the city. The road climbed higher and higher, and at the pass the driver stopped so we could hang prayer flags. I felt dizzy because of the altitude, but the view was worth it.
+
+The lake was more blue than any photo I have seen. We walked along the shore for an hour, watching the yaks and a few pilgrims who were circling the small hill near the water. At night we slept in a tent camp. It was freezing, I did not sleep much, but I did not mind. Tomorrow we return to Lhasa, where the hotel has hot water.
+--- C
+Day five. We left Lhasa early in the morning and drove for six hours to Nam Tso, the big salt lake north of the city. The road climbed higher and higher, and at the pass the driver stopped so we could hang prayer flags. I felt dizzy because of the altitude, but the view was worth it.
+
+The lake was more blue than any photo I have seen. We walked along the shore for an hour, watching the yaks and a few pilgrims who were circling the small hill near the water. At night we slept in a tent camp. It was freezing; I did not sleep much, but I did not mind. Tomorrow we return to Lhasa, where the hotel has hot water.
+
+=== CASE grammar-en-257
+INPUT:
+There is a small bakery at the end of our street that I had walked past for two years without ever going in. Last Sunday the rain forced me inside, and I am still annoyed on myself for waiting so long. The owner, a quiet man in his sixties, bakes everything himself before dawn: dark rye loaves, sesame rolls and a cardamom bun that I have now eaten four days in a row. Prices are low, the coffee is strong and nobody rushes you.
+
+My only warning is this, go early. By ten o'clock the good stuff is gone, and the man just shrugs and tells you to come back tommorow.
+ONE CORRECT ANSWER (others may also be right):
+There is a small bakery at the end of our street that I had walked past for two years without ever going in. Last Sunday the rain forced me inside, and I am still annoyed with myself for waiting so long. The owner, a quiet man in his sixties, bakes everything himself before dawn: dark rye loaves, sesame rolls and a cardamom bun that I have now eaten four days in a row. Prices are low, the coffee is strong and nobody rushes you.
+
+My only warning is this: go early. By ten o'clock the good stuff is gone, and the man just shrugs and tells you to come back tomorrow.
+LISTED ERRORS: "annoyed on myself" → "annoyed with myself"; "is this, go early" → "is this: go early"; "tommorow" → "tomorrow"
+--- A
+There is a small bakery at the end of our street that I walked past for two years without ever going in. Last Sunday the rain forced me inside, and I am still annoyed with myself for waiting so long. The owner, a quiet man in his sixties, bakes everything himself before dawn: dark rye loaves, sesame rolls and a cardamom bun that I have now eaten four days in a row. Prices are low, the coffee is strong and nobody rushes you.
+
+My only warning is this: go early. By ten o'clock the good stuff is gone, and the man just shrugs and tells you to come back tomorrow.
+--- B
+There is a small bakery at the end of our street that I had walked past for two years without ever going in. Last Sunday the rain forced me inside, and I am still annoyed with myself for waiting so long. The owner, a quiet man in his sixties, bakes everything himself before dawn: dark rye loaves, sesame rolls and a cardamom bun that I have now eaten four days in a row. Prices are low, the coffee is strong and nobody rushes you.
+
+My only warning is this: go early. By ten o'clock the good stuff is gone, and the man just shrugs and tells you to come back tomorrow.
+--- C
+There is a small bakery at the end of our street that I had walked past for two years without ever going in. Last Sunday the rain forced me inside, and I am still annoyed with myself for waiting so long. The owner, a quiet man in his sixties, bakes everything himself before dawn: dark rye loaves, sesame rolls, and a cardamom bun that I have now eaten four days in a row. Prices are low, the coffee is strong, and nobody rushes you.
+
+My only warning is this: go early. By ten o'clock the good stuff is gone, and the man just shrugs and tells you to come back tomorrow.
+
+=== CASE grammar-en-260
+INPUT:
+The first time I rode a bicycle, I was nine and my cousin was holding the back of the seat. He promised he would not let go, and for the whole length of the lane he kept his word. Then, without telling me, he lets go, and I rode on for twenty metres before I realised I was alone.
+
+Of course I fell. I scraped my knee, my cousin laughed until he cried and my mother shouted at both of us. But I had rode a bicycle by myself, and nothing, not even the blood on my sock, could take that away from me. I still think about that afternoon whenever I am scared to try something new, it helps more then any advice.
+ONE CORRECT ANSWER (others may also be right):
+The first time I rode a bicycle, I was nine and my cousin was holding the back of the seat. He promised he would not let go, and for the whole length of the lane he kept his word. Then, without telling me, he let go, and I rode on for twenty metres before I realised I was alone.
+
+Of course I fell. I scraped my knee, my cousin laughed until he cried and my mother shouted at both of us. But I had ridden a bicycle by myself, and nothing, not even the blood on my sock, could take that away from me. I still think about that afternoon whenever I am scared to try something new. It helps more than any advice.
+LISTED ERRORS: "he lets go" → "he let go"; "had rode" → "had ridden"; "something new, it helps" → "something new. It helps"; "more then any" → "more than any"
+--- A
+The first time I rode a bicycle, I was nine and my cousin was holding the back of the seat. He promised he would not let go, and for the whole length of the lane he kept his word. Then, without telling me, he let go, and I rode on for twenty metres before I realised I was alone.
+
+Of course I fell. I scraped my knee, my cousin laughed until he cried and my mother shouted at both of us. But I had ridden a bicycle by myself, and nothing, not even the blood on my sock, could take that away from me. I still think about that afternoon whenever I am scared to try something new, it helps more than any advice.
+--- B
+The first time I rode a bicycle, I was nine and my cousin was holding the back of the seat. He promised he would not let go, and for the whole length of the lane he kept his word. Then, without telling me, he let go, and I rode on for twenty metres before I realised I was alone.
+
+Of course I fell. I scraped my knee, my cousin laughed until he cried and my mother shouted at both of us. But I had ridden a bicycle by myself, and nothing, not even the blood on my sock, could take that away from me. I still think about that afternoon whenever I am scared to try something new; it helps more than any advice.
+--- C
+The first time I rode a bicycle, I was nine and my cousin was holding the back of the seat. He promised he would not let go, and for the whole length of the lane he kept his word. Then, without telling me, he let go, and I rode on for twenty metres before I realised I was alone.
+
+Of course I fell. I scraped my knee, my cousin laughed until he cried and my mother shouted at both of us. But I had ridden a bicycle by myself, and nothing, not even the blood on my sock, could take that away from me. I still think about that afternoon whenever I am scared to try something new; it helps more than any advice.
+
+=== CASE grammar-en-262
+INPUT:
+Hey everyone, so the plan for Dolma's surprise party is finally ready. Her sister will bring her to the restaurant at seven thirty, so all of us needs to be there by seven, not later. Please dont park in front of the building because she will see the cars.
+
+Me and Pema has already paid for the cake, so if everyone could send us two hundred rupees each that would be great. Kunga is in charge of the music and Rinzin is bringing the decorations. If anybody cannot come, tell me until Thursday so I can change the booking. And remember, she does not know nothing, so no hints in the group chat!
+ONE CORRECT ANSWER (others may also be right):
+Hey everyone, so the plan for Dolma's surprise party is finally ready. Her sister will bring her to the restaurant at seven thirty, so all of us need to be there by seven, not later. Please don't park in front of the building because she will see the cars.
+
+Pema and I have already paid for the cake, so if everyone could send us two hundred rupees each that would be great. Kunga is in charge of the music and Rinzin is bringing the decorations. If anybody cannot come, tell me by Thursday so I can change the booking. And remember, she does not know anything, so no hints in the group chat!
+LISTED ERRORS: "all of us needs" → "all of us need"; "dont park" → "don't park"; "Me and Pema has" → "Pema and I has"; "Pema and I has" → "Pema and I have"; "tell me until Thursday" → "tell me by Thursday"; "does not know nothing" → "does not know anything"
+--- A
+Hey everyone, so the plan for Dolma's surprise party is finally ready. Her sister will bring her to the restaurant at seven thirty, so all of us need to be there by seven, not later. Please don't park in front of the building because she will see the cars.
+
+Pema and I have already paid for the cake, so if everyone could send us two hundred rupees each that would be great. Kunga is in charge of the music and Rinzin is bringing the decorations. If anybody cannot come, tell me by Thursday so I can change the booking. And remember, she does not know anything, so no hints in the group chat!
+--- B
+Hey everyone, so the plan for Dolma's surprise party is finally ready. Her sister will bring her to the restaurant at seven thirty, so all of us need to be there by seven, not later. Please don't park in front of the building because she will see the cars.
+
+Pema and I have already paid for the cake, so if everyone could send us two hundred rupees each that would be great. Kunga is in charge of the music and Rinzin is bringing the decorations. If anybody cannot come, tell me by Thursday so I can change the booking. And remember, she does not know anything, so no hints in the group chat!
+--- C
+Hey everyone, so the plan for Dolma's surprise party is finally ready. Her sister will bring her to the restaurant at seven thirty, so all of us need to be there by seven, not later. Please don't park in front of the building because she will see the cars.
+
+Pema and I have already paid for the cake, so if everyone could send us two hundred rupees each that would be great. Kunga is in charge of the music and Rinzin is bringing the decorations. If anybody cannot come, tell me by Thursday so I can change the booking. And remember, she doesn't know anything, so no hints in the group chat!
+
+=== CASE grammar-en-263
+INPUT:
+In my country, weddings are not a one-day event, they are a week of eating, singing and arguing about who sits where. The first days are for the family of the bride and the family of the groom to meet, exchange gifts and, if necessary, settle old disagreements. The actual ceremony is often the most shortest part.
+
+Some of my friends from the city think this is waste of time and money. I understand them, but I also think they are missing something. A wedding that takes a week give people time to really talk, and the children who grow up watching it learn how the community works. When my turn comes, I will not take no shortcuts.
+ONE CORRECT ANSWER (others may also be right):
+In my country, weddings are not a one-day event. They are a week of eating, singing and arguing about who sits where. The first days are for the family of the bride and the family of the groom to meet, exchange gifts and, if necessary, settle old disagreements. The actual ceremony is often the shortest part.
+
+Some of my friends from the city think this is a waste of time and money. I understand them, but I also think they are missing something. A wedding that takes a week gives people time to really talk, and the children who grow up watching it learn how the community works. When my turn comes, I will not take any shortcuts.
+LISTED ERRORS: "one-day event, they are" → "one-day event. They are"; "most shortest" → "shortest"; "is waste of" → "is a waste of"; "a week give people" → "a week gives people"; "not take no shortcuts" → "not take any shortcuts"
+--- A
+In my country, weddings are not a one-day event; they are a week of eating, singing and arguing about who sits where. The first days are for the family of the bride and the family of the groom to meet, exchange gifts and, if necessary, settle old disagreements. The actual ceremony is often the shortest part.
+
+Some of my friends from the city think this is a waste of time and money. I understand them, but I also think they are missing something. A wedding that takes a week gives people time to really talk, and the children who grow up watching it learn how the community works. When my turn comes, I will not take any shortcuts.
+--- B
+In my country, weddings are not a one-day event; they are a week of eating, singing and arguing about who sits where. The first days are for the family of the bride and the family of the groom to meet, exchange gifts and, if necessary, settle old disagreements. The actual ceremony is often the shortest part.
+
+Some of my friends from the city think this is a waste of time and money. I understand them, but I also think they are missing something. A wedding that takes a week gives people time to really talk, and the children who grow up watching it learn how the community works. When my turn comes, I will not take any shortcuts.
+--- C
+In my country, weddings are not a one-day event; they are a week of eating, singing, and arguing about who sits where. The first days are for the family of the bride and the family of the groom to meet, exchange gifts, and, if necessary, settle old disagreements. The actual ceremony is often the shortest part.
+
+Some of my friends from the city think this is a waste of time and money. I understand them, but I also think they are missing something. A wedding that takes a week gives people time to really talk, and the children who grow up watching it learn how the community works. When my turn comes, I will not take any shortcuts.
+
+=== CASE grammar-en-273
+INPUT:
+Hello everybody, I am new in this forum. I am from Hyderabad and I am preparing for IELTS exam since January. My reading and listening scores is fine, but writing is my big problem. Every time I write an essay the teacher says my ideas are good but my grammar is weak, especially the articles and the tenses.
+
+Can somebody suggest me a good book or website for practising writing? I do not have money for private classes, so free resources would be best. Also, is it true that the examiners prefer British spelling? I learned American spelling in school and I am worried that this will reduce my score. Thank you very much in advance.
+ONE CORRECT ANSWER (others may also be right):
+Hello everybody, I am new to this forum. I am from Hyderabad and I have been preparing for the IELTS exam since January. My reading and listening scores are fine, but writing is my big problem. Every time I write an essay, the teacher says my ideas are good but my grammar is weak, especially the articles and the tenses.
+
+Can somebody recommend a good book or website for practising writing? I do not have money for private classes, so free resources would be best. Also, is it true that the examiners prefer British spelling? I learned American spelling in school and I am worried that this will reduce my score. Thank you very much in advance.
+LISTED ERRORS: "new in this forum" → "new to this forum"; "I am preparing for" → "I have been preparing for"; "for IELTS exam" → "for the IELTS exam"; "scores is fine" → "scores are fine"; "an essay the teacher" → "an essay, the teacher"; "suggest me a good" → "recommend a good"
+--- A
+Hello everybody, I am new to this forum. I am from Hyderabad and I have been preparing for the IELTS exam since January. My reading and listening scores are fine, but writing is my big problem. Every time I write an essay, the teacher says my ideas are good but my grammar is weak, especially the articles and the tenses.
+
+Can somebody suggest a good book or website for practising writing? I do not have money for private classes, so free resources would be best. Also, is it true that the examiners prefer British spelling? I learned American spelling in school and I am worried that this will reduce my score. Thank you very much in advance.
+--- B
+Hello everybody, I am new in this forum. I am from Hyderabad and I have been preparing for the IELTS exam since January. My reading and listening scores are fine, but writing is my big problem. Every time I write an essay, the teacher says my ideas are good but my grammar is weak, especially the articles and tenses.
+
+Can somebody suggest a good book or website for practicing writing? I do not have money for private classes, so free resources would be best. Also, is it true that the examiners prefer British spelling? I learned American spelling in school and I am worried that this will reduce my score. Thank you very much in advance.
+--- C
+Hello everybody, I am new to this forum. I am from Hyderabad and I have been preparing for IELTS exam since January. My reading and listening scores are fine, but writing is my big problem. Every time I write an essay the teacher says my ideas are good but my grammar is weak, especially the articles and the tenses.
+
+Can somebody suggest a good book or website for practising writing? I do not have money for private classes, so free resources would be best. Also, is it true that the examiners prefer British spelling? I learned American spelling in school and I am worried that this will reduce my score. Thank you very much in advance.
+
+=== CASE grammar-en-274
+INPUT:
+When I was a child, my grandfather use to take me to the monastery every full moon day. We would leave the house before the sun was up, him with his prayer beads and me with a bag of biscuits that my grandmother had packed for the monks. The walk took almost a hour, and he never let me complain about nothing.
+
+At the monastery he would sit in the corner of the prayer hall and I would run around the courtyard with the other childrens until a monk shooed us away. On the way home he told me the same stories again and again: about the lama who could fly, about the lake that was once a demon and about the yak that was more cleverer than its owner. I did not believed any of them, but I never said so. Now that he is gone, I find myself telling same stories to my own son, and I am no longer sure which parts are true. Maybe it does not matters.
+ONE CORRECT ANSWER (others may also be right):
+When I was a child, my grandfather used to take me to the monastery every full moon day. We would leave the house before the sun was up, him with his prayer beads and me with a bag of biscuits that my grandmother had packed for the monks. The walk took almost an hour, and he never let me complain about anything.
+
+At the monastery he would sit in the corner of the prayer hall and I would run around the courtyard with the other children until a monk shooed us away. On the way home he told me the same stories again and again: about the lama who could fly, about the lake that was once a demon and about the yak that was cleverer than its owner. I did not believe any of them, but I never said so. Now that he is gone, I find myself telling the same stories to my own son, and I am no longer sure which parts are true. Maybe it does not matter.
+LISTED ERRORS: "grandfather use to take" → "grandfather used to take"; "almost a hour" → "almost an hour"; "complain about nothing" → "complain about anything"; "other childrens" → "other children"; "more cleverer" → "cleverer"; "did not believed" → "did not believe"; "telling same stories" → "telling the same stories"; "does not matters" → "does not matter"
+--- A
+When I was a child, my grandfather used to take me to the monastery every full moon day. We would leave the house before the sun was up, him with his prayer beads and me with a bag of biscuits that my grandmother had packed for the monks. The walk took almost an hour, and he never let me complain about anything.
+
+At the monastery he would sit in the corner of the prayer hall and I would run around the courtyard with the other children until a monk shooed us away. On the way home he told me the same stories again and again: about the lama who could fly, about the lake that was once a demon and about the yak that was more clever than its owner. I did not believe any of them, but I never said so. Now that he is gone, I find myself telling the same stories to my own son, and I am no longer sure which parts are true. Maybe it does not matter.
+--- B
+When I was a child, my grandfather used to take me to the monastery every full moon day. We would leave the house before the sun was up, him with his prayer beads and me with a bag of biscuits that my grandmother had packed for the monks. The walk took almost an hour, and he never let me complain about anything.
+
+At the monastery he would sit in the corner of the prayer hall and I would run around the courtyard with the other children until a monk shooed us away. On the way home he told me the same stories again and again: about the lama who could fly, about the lake that was once a demon and about the yak that was cleverer than its owner. I did not believe any of them, but I never said so. Now that he is gone, I find myself telling the same stories to my own son, and I am no longer sure which parts are true. Maybe it does not matter.
+--- C
+When I was a child, my grandfather used to take me to the monastery every full moon day. We would leave the house before the sun was up, him with his prayer beads and me with a bag of biscuits that my grandmother had packed for the monks. The walk took almost an hour, and he never let me complain about anything.
+
+At the monastery he would sit in the corner of the prayer hall and I would run around the courtyard with the other children until a monk shooed us away. On the way home he told me the same stories again and again: about the lama who could fly, about the lake that was once a demon and about the yak that was cleverer than its owner. I did not believe any of them, but I never said so. Now that he is gone, I find myself telling the same stories to my own son, and I am no longer sure which parts are true. Maybe it does not matter.
+
+=== CASE grammar-en-278
+INPUT:
+Dear Customer Care,
+
+On 21 August I have purchased a washing machine from your Lajpat Nagar showroom, invoice number 7731. The machine was delivered on 24 August, but the delivery team did not installed it because they said the pipe in my kitchen was the wrong size. They promised that a technician would come in two days.
+
+Today is 2 September and nobody has came. I have called your helpline four times, and each time the person tell me that the request is "in process". I have a small baby at home and I am washing everything by hand since ten days. Please send someone this week, or arrange to take the machine back and return my money. I am waiting for your reply.
+ONE CORRECT ANSWER (others may also be right):
+Dear Customer Care,
+
+On 21 August I purchased a washing machine from your Lajpat Nagar showroom, invoice number 7731. The machine was delivered on 24 August, but the delivery team did not install it because they said the pipe in my kitchen was the wrong size. They promised that a technician would come in two days.
+
+Today is 2 September and nobody has come. I have called your helpline four times, and each time the person tells me that the request is "in process". I have a small baby at home and I have been washing everything by hand for ten days. Please send someone this week, or arrange to take the machine back and return my money. I am waiting for your reply.
+LISTED ERRORS: "I have purchased" → "I purchased"; "did not installed" → "did not install"; "has came" → "has come"; "person tell me" → "person tells me"; "I am washing" → "I have been washing"; "since ten days" → "for ten days"
+--- A
+Dear Customer Care,
+
+On 21 August I purchased a washing machine from your Lajpat Nagar showroom, invoice number 7731. The machine was delivered on 24 August, but the delivery team did not install it because they said the pipe in my kitchen was the wrong size. They promised that a technician would come in two days.
+
+Today is 2 September and nobody has come. I have called your helpline four times, and each time the person tells me that the request is "in process". I have a small baby at home and I have been washing everything by hand for ten days. Please send someone this week, or arrange to take the machine back and return my money. I am waiting for your reply.
+--- B
+Dear Customer Care,
+
+On 21 August I purchased a washing machine from your Lajpat Nagar showroom, invoice number 7731. The machine was delivered on 24 August, but the delivery team did not install it because they said the pipe in my kitchen was the wrong size. They promised that a technician would come in two days.
+
+Today is 2 September and nobody has come. I have called your helpline four times, and each time the person tells me that the request is "in process". I have a small baby at home and I am washing everything by hand for ten days. Please send someone this week, or arrange to take the machine back and return my money. I am waiting for your reply.
+--- C
+Dear Customer Care,
+
+On 21 August I purchased a washing machine from your Lajpat Nagar showroom, invoice number 7731. The machine was delivered on 24 August, but the delivery team did not install it because they said the pipe in my kitchen was the wrong size. They promised that a technician would come in two days.
+
+Today is 2 September and nobody has come. I have called your helpline four times, and each time the person tells me that the request is "in process". I have a small baby at home and I have been washing everything by hand for ten days. Please send someone this week, or arrange to take the machine back and return my money. I am waiting for your reply.
+
+=== CASE grammar-en-285
+INPUT:
+Dear Sir/Madam,
+
+I am writing to apply for the post of Tibetan language teacher at your school, which was advertised in the Tibetan Review last week. I have a bachelor degree in Tibetan literature from the Central University of Tibetan Studies in Sarnath and three years of experience teaching in the primary level in Mundgod.
+
+In my current school I am responsible for classes four to six, and I also run the weekly calligraphy club. I enjoy working with young children, and I believe that a good teacher must be patient, creative and strict in equal measure. I would be glad to come for an interview at your convenience and can start from the beginning of the next academic year. My CV and two references are attached to this letter.
+ONE CORRECT ANSWER (others may also be right):
+Dear Sir/Madam,
+
+I am writing to apply for the post of Tibetan language teacher at your school, which was advertised in the Tibetan Review last week. I have a bachelor's degree in Tibetan literature from the Central University of Tibetan Studies in Sarnath and three years of experience teaching at the primary level in Mundgod.
+
+In my current school I am responsible for classes four to six, and I also run the weekly calligraphy club. I enjoy working with young children, and I believe that a good teacher must be patient, creative and strict in equal measure. I would be glad to come for an interview at your convenience and can start from the beginning of next academic year. My CV and two references are attached to this letter.
+LISTED ERRORS: "bachelor degree" → "bachelor's degree"; "teaching in the primary level" → "teaching at the primary level"; "of the next academic year" → "of next academic year"
+--- A
+Dear Sir/Madam,
+
+I am writing to apply for the post of Tibetan language teacher at your school, which was advertised in the Tibetan Review last week. I have a bachelor's degree in Tibetan literature from the Central University of Tibetan Studies in Sarnath and three years of experience teaching at the primary level in Mundgod.
+
+In my current school I am responsible for classes four to six, and I also run the weekly calligraphy club. I enjoy working with young children, and I believe that a good teacher must be patient, creative and strict in equal measure. I would be glad to come for an interview at your convenience and can start from the beginning of the next academic year. My CV and two references are attached to this letter.
+--- B
+Dear Sir/Madam,
+
+I am writing to apply for the post of Tibetan language teacher at your school, which was advertised in the Tibetan Review last week. I have a bachelor's degree in Tibetan literature from the Central University of Tibetan Studies in Sarnath and three years of experience teaching at the primary level in Mundgod.
+
+In my current school I am responsible for classes four to six, and I also run the weekly calligraphy club. I enjoy working with young children, and I believe that a good teacher must be patient, creative, and strict in equal measure. I would be glad to come for an interview at your convenience and can start from the beginning of the next academic year. My CV and two references are attached to this letter.
+--- C
+Dear Sir/Madam,
+
+I am writing to apply for the post of Tibetan language teacher at your school, which was advertised in the Tibetan Review last week. I have a bachelor's degree in Tibetan literature from the Central University of Tibetan Studies in Sarnath and three years of experience teaching at the primary level in Mundgod.
+
+In my current school I am responsible for classes four to six, and I also run the weekly calligraphy club. I enjoy working with young children, and I believe that a good teacher must be patient, creative and strict in equal measure. I would be glad to come for an interview at your convenience and can start from the beginning of the next academic year. My CV and two references are attached to this letter.
+
+=== CASE grammar-en-289
+INPUT:
+The power went out at nine, just as the match was starting. My father swore, my mother lit the candles she keeps in the kitchen drawer for exactly this reason, and my little sister announced that she was bored before the first candle was even lit.
+
+Then something unexpected happen. My father, who normally does not speak during a match, started to tell us about the first television in his village, a black and white box that the whole street used to crowd around on Sunday evenings. He talked for an hour. When the lights came back on, nobody moved to turn on TV, and the match, I later found out, had ended in a draw anyway. It was the best evening we had spent together in month.
+ONE CORRECT ANSWER (others may also be right):
+The power went out at nine, just as the match was starting. My father swore, my mother lit the candles she keeps in the kitchen drawer for exactly this reason, and my little sister announced that she was bored before the first candle was even lit.
+
+Then something unexpected happened. My father, who normally does not speak during a match, started to tell us about the first television in his village, a black and white box that the whole street used to crowd around on Sunday evenings. He talked for an hour. When the lights came back on, nobody moved to turn on the TV, and the match, I later found out, had ended in a draw anyway. It was the best evening we had spent together in months.
+LISTED ERRORS: "unexpected happen" → "unexpected happened"; "turn on TV" → "turn on the TV"; "together in month" → "together in months"
+--- A
+The power went out at nine, just as the match was starting. My father swore, my mother lit the candles she keeps in the kitchen drawer for exactly this reason, and my little sister announced that she was bored before the first candle was even lit.
+
+Then something unexpected happened. My father, who normally does not speak during a match, started to tell us about the first television in his village, a black and white box that the whole street used to crowd around on Sunday evenings. He talked for an hour. When the lights came back on, nobody moved to turn on the TV, and the match, I later found out, had ended in a draw anyway. It was the best evening we had spent together in months.
+--- B
+The power went out at nine, just as the match was starting. My father swore, my mother lit the candles she keeps in the kitchen drawer for exactly this reason, and my little sister announced that she was bored before the first candle was even lit.
+
+Then something unexpected happened. My father, who normally does not speak during a match, started to tell us about the first television in his village, a black and white box that the whole street used to crowd around on Sunday evenings. He talked for an hour. When the lights came back on, nobody moved to turn on the TV, and the match, I later found out, had ended in a draw anyway. It was the best evening we had spent together in months.
+--- C
+The power went out at nine, just as the match was starting. My father swore, my mother lit the candles she keeps in the kitchen drawer for exactly this reason, and my little sister announced that she was bored before the first candle was even lit.
+
+Then something unexpected happened. My father, who normally does not speak during a match, started to tell us about the first television in his village, a black and white box that the whole street used to crowd around on Sunday evenings. He talked for an hour. When the lights came back on, nobody moved to turn on the TV, and the match, I later found out, had ended in a draw anyway. It was the best evening we had spent together in a month.
+
+=== CASE grammar-en-291
+INPUT:
+I have never been a morning person, so when my new job required me to be at the office by seven, I was sure I will fail. The first week was exactly as bad as I expected. I missed the bus twice, forgot my lunch three times and fell asleep in a meeting on thursday.
+
+Something changed in the second week, though. I started going to bed at ten, and I discovered that the city at six in the morning is a completly different place: empty streets, the smell of bread from the bakery and an old man doing yoga in the park, who now waves to me every day. I am not saying I enjoy the alarm clock. But I have found a part of the day that did not use to exist for me, and I am not ready to give it back.
+ONE CORRECT ANSWER (others may also be right):
+I have never been a morning person, so when my new job required me to be at the office by seven, I was sure I would fail. The first week was exactly as bad as I expected. I missed the bus twice, forgot my lunch three times and fell asleep in a meeting on Thursday.
+
+Something changed in the second week, though. I started going to bed at ten, and I discovered that the city at six in the morning is a completely different place: empty streets, the smell of bread from the bakery and an old man doing yoga in the park, who now waves to me every day. I am not saying I enjoy the alarm clock. But I have found a part of the day that did not exist for me, and I am not ready to give it back.
+LISTED ERRORS: "I was sure I will fail" → "I was sure I would fail"; "on thursday" → "on Thursday"; "completly" → "completely"; "did not use to exist" → "did not exist"
+--- A
+I have never been a morning person, so when my new job required me to be at the office by seven, I was sure I would fail. The first week was exactly as bad as I expected. I missed the bus twice, forgot my lunch three times, and fell asleep in a meeting on Thursday.
+
+Something changed in the second week, though. I started going to bed at ten, and I discovered that the city at six in the morning is a completely different place: empty streets, the smell of bread from the bakery, and an old man doing yoga in the park, who now waves to me every day. I am not saying I enjoy the alarm clock. But I have found a part of the day that did not use to exist for me, and I am not ready to give it back.
+--- B
+I have never been a morning person, so when my new job required me to be at the office by seven, I was sure I would fail. The first week was exactly as bad as I expected. I missed the bus twice, forgot my lunch three times and fell asleep in a meeting on Thursday.
+
+Something changed in the second week, though. I started going to bed at ten, and I discovered that the city at six in the morning is a completely different place: empty streets, the smell of bread from the bakery and an old man doing yoga in the park, who now waves to me every day. I am not saying I enjoy the alarm clock. But I have found a part of the day that did not use to exist for me, and I am not ready to give it back.
+--- C
+I have never been a morning person, so when my new job required me to be at the office by seven, I was sure I would fail. The first week was exactly as bad as I expected. I missed the bus twice, forgot my lunch three times and fell asleep in a meeting on Thursday.
+
+Something changed in the second week, though. I started going to bed at ten, and I discovered that the city at six in the morning is a completely different place: empty streets, the smell of bread from the bakery and an old man doing yoga in the park, who now waves to me every day. I am not saying I enjoy the alarm clock. But I have found a part of the day that did not use to exist for me, and I am not ready to give it back.
+
+=== CASE grammar-en-292
+INPUT:
+Hi Rinchen,
+
+I checked the booking system this morning and the problem is still there when a customer selects two rooms the price shows only for one. I think the bug is in the discount code we added last week. Can you look on it today? The hotel in Gangtok has complained already twice, and I do not want to lose them. If you cannot fix it by evening, tell me and I will call the developer.
+
+Thanks, Pem
+ONE CORRECT ANSWER (others may also be right):
+Hi Rinchen,
+
+I checked the booking system this morning and the problem is still there. When a customer selects two rooms, the price shows only for one. I think the bug is in the discount code we added last week. Can you look at it today? The hotel in Gangtok has already complained twice, and I do not want to lose them. If you cannot fix it by evening, tell me and I will call the developer.
+
+Thanks, Pem
+LISTED ERRORS: "is still there when" → "is still there. When"; "two rooms the price" → "two rooms, the price"; "look on it" → "look at it"; "complained already twice" → "already complained twice"
+--- A
+Hi Rinchen,
+
+I checked the booking system this morning and the problem is still there. When a customer selects two rooms, the price shows only for one. I think the bug is in the discount code we added last week. Can you look into it today? The hotel in Gangtok has already complained twice, and I do not want to lose them. If you cannot fix it by evening, tell me and I will call the developer.
+
+Thanks, Pem
+--- B
+Hi Rinchen,
+
+I checked the booking system this morning and the problem is still there. When a customer selects two rooms, the price shows only for one. I think the bug is in the discount code we added last week. Can you look at it today? The hotel in Gangtok has complained already twice, and I do not want to lose them. If you cannot fix it by evening, tell me and I will call the developer.
+
+Thanks, Pem
+--- C
+Hi Rinchen,
+
+I checked the booking system this morning and the problem is still there. When a customer selects two rooms, the price shows only for one. I think the bug is in the discount code we added last week. Can you look at it today? The hotel in Gangtok has already complained twice, and I do not want to lose them. If you cannot fix it by evening, tell me and I will call the developer.
+
+Thanks, Pem
+
+=== CASE grammar-en-293
+INPUT:
+We booked this cabin for a long weekend and it was almost perfect. The view from the balcony is incredible you can see three valleys and, on a clear morning, the snow peaks behind them. The kitchen had everything we needed, the beds were confortable and the owner left a basket of apples from his own trees.
+
+Two small things. The road up is rough, so a low car will struggle, and the hot water takes a while to arrive. Neither of them would stop us from coming back, we have already booked for october.
+ONE CORRECT ANSWER (others may also be right):
+We booked this cabin for a long weekend and it was almost perfect. The view from the balcony is incredible. You can see three valleys and, on a clear morning, the snow peaks behind them. The kitchen had everything we needed, the beds were comfortable and the owner left a basket of apples from his own trees.
+
+Two small things. The road up is rough, so a low car will struggle, and the hot water takes a while to arrive. Neither of them would stop us from coming back. We have already booked for October.
+LISTED ERRORS: "incredible you can see" → "incredible. You can see"; "confortable" → "comfortable"; "coming back, we have" → "coming back. We have"; "for october" → "for October"
+--- A
+We booked this cabin for a long weekend and it was almost perfect. The view from the balcony is incredible; you can see three valleys and, on a clear morning, the snow peaks behind them. The kitchen had everything we needed, the beds were comfortable, and the owner left a basket of apples from his own trees.
+
+Two small things: the road up is rough, so a low car will struggle, and the hot water takes a while to arrive. Neither of them would stop us from coming back; we have already booked for October.
+--- B
+(no answer: counts as the input unchanged)
+We booked this cabin for a long weekend and it was almost perfect. The view from the balcony is incredible you can see three valleys and, on a clear morning, the snow peaks behind them. The kitchen had everything we needed, the beds were confortable and the owner left a basket of apples from his own trees.
+
+Two small things. The road up is rough, so a low car will struggle, and the hot water takes a while to arrive. Neither of them would stop us from coming back, we have already booked for october.
+--- C
+We booked this cabin for a long weekend and it was almost perfect. The view from the balcony is incredible; you can see three valleys and, on a clear morning, the snow peaks behind them. The kitchen had everything we needed, the beds were comfortable and the owner left a basket of apples from his own trees.
+
+Two small things. The road up is rough, so a low car will struggle, and the hot water takes a while to arrive. Neither of them would stop us from coming back; we have already booked for October.
+
+=== CASE grammar-en-296
+INPUT:
+Hey Tashi, long time no see! I heard from Dolkar that you have move to Pune for the new job, congratulations. How is the city? I was there once for a wedding, it was very hot but the people were kind.
+
+Listen, me and some of the old gang are planning a reunion in Delhi in December, around the 20th. It would be great if you can come. Everybody is asking about you. Let me know until next week so I can book the restaurant. Do not say no, we have not seen you since two years!
+ONE CORRECT ANSWER (others may also be right):
+Hey Tashi, long time no see! I heard from Dolkar that you have moved to Pune for the new job, congratulations. How is the city? I was there once for a wedding. It was very hot but the people were kind.
+
+Listen, some of the old gang and I are planning a reunion in Delhi in December, around the 20th. It would be great if you can come. Everybody is asking about you. Let me know by next week so I can book the restaurant. Do not say no, we have not seen you for two years!
+LISTED ERRORS: "have move to" → "have moved to"; "for a wedding, it was" → "for a wedding. It was"; "me and some of the old gang are" → "some of the old gang and I are"; "know until next week" → "know by next week"; "since two years" → "for two years"
+--- A
+Hey Tashi, long time no see! I heard from Dolkar that you have moved to Pune for the new job, congratulations. How is the city? I was there once for a wedding, it was very hot but the people were kind.
+
+Listen, some of the old gang and I are planning a reunion in Delhi in December, around the 20th. It would be great if you can come. Everybody is asking about you. Let me know by next week so I can book the restaurant. Do not say no, we have not seen you in two years!
+--- B
+Hey Tashi, long time no see! I heard from Dolkar that you have moved to Pune for the new job, congratulations. How is the city? I was there once for a wedding, it was very hot but the people were kind.
+
+Listen, some of the old gang and I are planning a reunion in Delhi in December, around the 20th. It would be great if you can come. Everybody is asking about you. Let me know by next week so I can book the restaurant. Do not say no, we have not seen you for two years!
+--- C
+Hey Tashi, long time no see! I heard from Dolkar that you have moved to Pune for the new job, congratulations. How is the city? I was there once for a wedding, it was very hot but the people were kind.
+
+Listen, me and some of the old gang are planning a reunion in Delhi in December, around the 20th. It would be great if you can come. Everybody is asking about you. Let me know by next week so I can book the restaurant. Do not say no, we have not seen you for two years!
+
+=== CASE grammar-en-297
+INPUT:
+I finally cleaned out the storage room this weekend, a job I had been avoiding since we moved in four years ago. Behind the boxes of old textbooks I found my first camera, a tin of buttons that must have belonged to my grandmother and a letter from a friend I have not spoken to in a decade.
+
+I threw away three bags of rubbish, gave two boxes of clothes to the shelter and kept the camera, the buttons and the letter. The room is empty now, and the house feels lighter. I wrote to my friend last night.
+ONE CORRECT ANSWER (others may also be right):
+I finally cleaned out the storage room this weekend, a job I had been avoiding since we moved in four years ago. Behind the boxes of old textbooks I found my first camera, a tin of buttons that must have belonged to my grandmother and a letter from a friend I have not spoken to in a decade.
+
+I threw away three bags of rubbish, gave two boxes of clothes to the shelter and kept the camera, the buttons and the letter. The room is empty now, and the house feels lighter. I wrote to my friend last night.
+LISTED ERRORS: none (the text is correct)
+--- A
+I finally cleaned out the storage room this weekend, a job I had been avoiding since we moved in four years ago. Behind the boxes of old textbooks I found my first camera, a tin of buttons that must have belonged to my grandmother, and a letter from a friend I have not spoken to in a decade.
+
+I threw away three bags of rubbish, gave two boxes of clothes to the shelter, and kept the camera, the buttons and the letter. The room is empty now, and the house feels lighter. I wrote to my friend last night.
+--- B
+I finally cleaned out the storage room this weekend, a job I had been avoiding since we moved in four years ago. Behind the boxes of old textbooks I found my first camera, a tin of buttons that must have belonged to my grandmother, and a letter from a friend I have not spoken to in a decade.
+
+I threw away three bags of rubbish, gave two boxes of clothes to the shelter, and kept the camera, the buttons, and the letter. The room is empty now, and the house feels lighter. I wrote to my friend last night.
+--- C
+I finally cleaned out the storage room this weekend, a job I had been avoiding since we moved in four years ago. Behind the boxes of old textbooks I found my first camera, a tin of buttons that must have belonged to my grandmother, and a letter from a friend I have not spoken to in a decade.
+
+I threw away three bags of rubbish, gave two boxes of clothes to the shelter, and kept the camera, the buttons, and the letter. The room is empty now, and the house feels lighter. I wrote to my friend last night.
+
+=== CASE grammar-en-299
+INPUT:
+My first attempt at baking bread was a disaster, the loaf came out flat, grey and hard enough to break window. I had followed the recipe exactly, or so I thought, until my neighbour pointed out that I had used the yeast that had been sitting in my cupboard since 2019.
+
+Second attempt, fresh yeast, same recipe. This time the dough actually rose, and the kitchen smelled like the bakery near my old school. The crust was a little too dark because I forgot to set the timer, but the inside was soft and my son eated three slices before dinner. Lesson learned: check the date on everything.
+ONE CORRECT ANSWER (others may also be right):
+My first attempt at baking bread was a disaster. The loaf came out flat, grey and hard enough to break a window. I had followed the recipe exactly, or so I thought, until my neighbour pointed out that I had used the yeast that had been sitting in my cupboard since 2019.
+
+Second attempt, fresh yeast, same recipe. This time the dough actually rose, and the kitchen smelled like the bakery near my old school. The crust was a little too dark because I forgot to set the timer, but the inside was soft and my son ate three slices before dinner. Lesson learned: check the date on everything.
+LISTED ERRORS: "a disaster, the loaf" → "a disaster. The loaf"; "break window" → "break a window"; "son eated" → "son ate"
+--- A
+My first attempt at baking bread was a disaster; the loaf came out flat, grey and hard enough to break a window. I had followed the recipe exactly, or so I thought, until my neighbour pointed out that I had used the yeast that had been sitting in my cupboard since 2019.
+
+Second attempt, fresh yeast, same recipe. This time the dough actually rose, and the kitchen smelled like the bakery near my old school. The crust was a little too dark because I forgot to set the timer, but the inside was soft and my son ate three slices before dinner. Lesson learned: check the date on everything.
+--- B
+My first attempt at baking bread was a disaster; the loaf came out flat, grey, and hard enough to break a window. I had followed the recipe exactly, or so I thought, until my neighbour pointed out that I had used the yeast that had been sitting in my cupboard since 2019.
+
+Second attempt, fresh yeast, same recipe. This time the dough actually rose, and the kitchen smelled like the bakery near my old school. The crust was a little too dark because I forgot to set the timer, but the inside was soft and my son ate three slices before dinner. Lesson learned: check the date on everything.
+--- C
+My first attempt at baking bread was a disaster, the loaf came out flat, grey and hard enough to break a window. I had followed the recipe exactly, or so I thought, until my neighbour pointed out that I had used the yeast that had been sitting in my cupboard since 2019.
+
+Second attempt, fresh yeast, same recipe. This time the dough actually rose, and the kitchen smelled like the bakery near my old school. The crust was a little too dark because I forgot to set the timer, but the inside was soft and my son ate three slices before dinner. Lesson learned: check the date on everything.
+
+=== CASE grammar-en-301
+INPUT:
+Every Sunday my father takes the same walk: down to the river, across the old bridge, up through the orchard and back along the main road. He has done it for thirty years, in every kind of weather, and he claims he has never once been bored. Last week I went with him for the first time since I was a teenager. We did not talk much he pointed at a tree that had fell in the storm, at a new house that he did not approve of and at the place where my grandmother use to sell apples. When we got home, he said, "Same time next week?" I said yes.
+ONE CORRECT ANSWER (others may also be right):
+Every Sunday my father takes the same walk: down to the river, across the old bridge, up through the orchard and back along the main road. He has done it for thirty years, in every kind of weather, and he claims he has never once been bored. Last week I went with him for the first time since I was a teenager. We did not talk much. He pointed at a tree that had fallen in the storm, at a new house that he did not approve of and at the place where my grandmother used to sell apples. When we got home, he said, "Same time next week?" I said yes.
+LISTED ERRORS: "talk much he pointed" → "talk much. He pointed"; "had fell" → "had fallen"; "grandmother use to sell" → "grandmother used to sell"
+--- A
+Every Sunday my father takes the same walk: down to the river, across the old bridge, up through the orchard and back along the main road. He has done it for thirty years, in every kind of weather, and he claims he has never once been bored. Last week I went with him for the first time since I was a teenager. We did not talk much; he pointed at a tree that had fallen in the storm, at a new house that he did not approve of, and at the place where my grandmother used to sell apples. When we got home, he said, "Same time next week?" I said yes.
+--- B
+Every Sunday my father takes the same walk: down to the river, across the old bridge, up through the orchard and back along the main road. He has done it for thirty years, in every kind of weather, and he claims he has never once been bored. Last week I went with him for the first time since I was a teenager. We did not talk much; he pointed at a tree that had fallen in the storm, at a new house that he did not approve of and at the place where my grandmother used to sell apples. When we got home, he said, "Same time next week?" I said yes.
+--- C
+Every Sunday my father takes the same walk: down to the river, across the old bridge, up through the orchard and back along the main road. He has done it for thirty years, in every kind of weather, and he claims he has never once been bored. Last week I went with him for the first time since I was a teenager. We did not talk much; he pointed at a tree that had fallen in the storm, at a new house that he did not approve of and at the place where my grandmother used to sell apples. When we got home, he said, "Same time next week?" I said yes.
+
+=== CASE grammar-en-302
+INPUT:
+Dear Madam,
+
+I saw your advertisement for a receptionist in yesterday newspaper and I would like to apply. I finished my bachelor degree in commerce last year, and since then I am working part-time at my uncle's travel agency, where I answer the phone, handle bookings and welcome the customers.
+
+I am fluent in Hindi and English and I can speak also some Nepali. People tell me that I am friendly and organised, and I never leave a work unfinished. I would be grateful for a chance to show you what I can do. My CV is attached.
+ONE CORRECT ANSWER (others may also be right):
+Dear Madam,
+
+I saw your advertisement for a receptionist in yesterday's newspaper and I would like to apply. I finished my bachelor's degree in commerce last year, and since then I have been working part-time at my uncle's travel agency, where I answer the phone, handle bookings and welcome the customers.
+
+I am fluent in Hindi and English and I can also speak some Nepali. People tell me that I am friendly and organised, and I never leave work unfinished. I would be grateful for a chance to show you what I can do. My CV is attached.
+LISTED ERRORS: "yesterday newspaper" → "yesterday's newspaper"; "bachelor degree" → "bachelor's degree"; "since then I am working" → "since then I have been working"; "speak also some" → "also speak some"; "leave a work unfinished" → "leave work unfinished"
+--- A
+Dear Madam,
+
+I saw your advertisement for a receptionist in yesterday's newspaper and I would like to apply. I finished my bachelor's degree in commerce last year, and since then I have been working part-time at my uncle's travel agency, where I answer the phone, handle bookings and welcome the customers.
+
+I am fluent in Hindi and English and I can also speak some Nepali. People tell me that I am friendly and organised, and I never leave work unfinished. I would be grateful for a chance to show you what I can do. My CV is attached.
+--- B
+Dear Madam,
+
+I saw your advertisement for a receptionist in yesterday's newspaper and I would like to apply. I finished my bachelor's degree in commerce last year, and since then I have been working part-time at my uncle's travel agency, where I answer the phone, handle bookings and welcome the customers.
+
+I am fluent in Hindi and English and I can also speak some Nepali. People tell me that I am friendly and organised, and I never leave work unfinished. I would be grateful for a chance to show you what I can do. My CV is attached.
+--- C
+Dear Madam,
+
+I saw your advertisement for a receptionist in yesterday's newspaper and I would like to apply. I finished my bachelor's degree in commerce last year, and since then I have been working part-time at my uncle's travel agency, where I answer the phone, handle bookings and welcome customers.
+
+I am fluent in Hindi and English and I can also speak some Nepali. People tell me that I am friendly and organised, and I never leave work unfinished. I would be grateful for a chance to show you what I can do. My CV is attached.
+
+=== CASE grammar-en-303
+INPUT:
+Dear Gen-la,
+
+I hope you are keeping well. I am writing to inform that I have reached Sarnath safely and the classes have started on Monday. The university is very big and in the first day I got lost two times, but now I know the way to the library and the canteen.
+
+The Tibetan grammar course is harder than I expected. The teacher speaks very fast and he does not explain the examples slowly like you did. I am understanding most of it, but the particles are still confusing me. I remember you said that practise is more important than the theory, so I write one page every day. Please pray for me, and give my regards to the other students.
+ONE CORRECT ANSWER (others may also be right):
+Dear Gen-la,
+
+I hope you are keeping well. I am writing to inform you that I have reached Sarnath safely and the classes started on Monday. The university is very big and on the first day I got lost two times, but now I know the way to the library and the canteen.
+
+The Tibetan grammar course is harder than I expected. The teacher speaks very fast and he does not explain the examples slowly like you did. I understand most of it, but the particles are still confusing me. I remember you said that practice is more important than theory, so I write one page every day. Please pray for me, and give my regards to the other students.
+LISTED ERRORS: "to inform that" → "to inform you that"; "classes have started on Monday" → "classes started on Monday"; "in the first day" → "on the first day"; "I am understanding most" → "I understand most"; "that practise is" → "that practice is"; "than the theory" → "than theory"
+--- A
+Dear Gen-la,
+
+I hope you are keeping well. I am writing to inform you that I have reached Sarnath safely and the classes started on Monday. The university is very big, and on the first day I got lost two times, but now I know the way to the library and the canteen.
+
+The Tibetan grammar course is harder than I expected. The teacher speaks very fast and does not explain the examples slowly like you did. I understand most of it, but the particles are still confusing me. I remember you said that practice is more important than theory, so I write one page every day. Please pray for me, and give my regards to the other students.
+--- B
+Dear Gen-la,
+
+I hope you are keeping well. I am writing to inform you that I have reached Sarnath safely and the classes started on Monday. The university is very big, and on the first day I got lost two times, but now I know the way to the library and the canteen.
+
+The Tibetan grammar course is harder than I expected. The teacher speaks very fast and does not explain the examples slowly like you did. I am understanding most of it, but the particles are still confusing me. I remember you said that practice is more important than theory, so I write one page every day. Please pray for me, and give my regards to the other students.
+--- C
+Dear Gen-la,
+
+I hope you are keeping well. I am writing to inform you that I have reached Sarnath safely and the classes started on Monday. The university is very big and on the first day I got lost two times, but now I know the way to the library and the canteen.
+
+The Tibetan grammar course is harder than I expected. The teacher speaks very fast and he does not explain the examples slowly like you did. I understand most of it, but the particles are still confusing me. I remember you said that practice is more important than the theory, so I write one page every day. Please pray for me, and give my regards to the other students.
+
+=== CASE grammar-en-305
+INPUT:
+Second day in Leh. I woke up with a headache, the altitude is no joke. So I spent the morning drinking water and doing nothing. In the afternoon I felt good enough to walk to the old palace above the town. The climb was slow but the view from the top was worth all the breathing.
+
+A boy about ten years old followed me the whole way up and tried to sell me a bracelet. In the end I bought two, one for my sister and one for I, and he teached me how to say thank you in Ladakhi. I have already forgot it. Tomorrow we are going to the monastery at Thiksey if my head allows.
+ONE CORRECT ANSWER (others may also be right):
+Second day in Leh. I woke up with a headache. The altitude is no joke. So I spent the morning drinking water and doing nothing. In the afternoon I felt good enough to walk to the old palace above the town. The climb was slow but the view from the top was worth all the breathing.
+
+A boy about ten years old followed me the whole way up and tried to sell me a bracelet. In the end I bought two, one for my sister and one for me, and he taught me how to say thank you in Ladakhi. I have already forgotten it. Tomorrow we are going to the monastery at Thiksey if my head allows.
+LISTED ERRORS: "a headache, the altitude" → "a headache. The altitude"; "one for I," → "one for me,"; "he teached me" → "he taught me"; "already forgot it" → "already forgotten it"
+--- A
+Second day in Leh. I woke up with a headache; the altitude is no joke. So I spent the morning drinking water and doing nothing. In the afternoon I felt good enough to walk to the old palace above the town. The climb was slow, but the view from the top was worth all the breathing.
+
+A boy about ten years old followed me the whole way up and tried to sell me a bracelet. In the end I bought two, one for my sister and one for me, and he taught me how to say thank you in Ladakhi. I have already forgotten it. Tomorrow we are going to the monastery at Thiksey if my head allows.
+--- B
+Second day in Leh. I woke up with a headache; the altitude is no joke. So I spent the morning drinking water and doing nothing. In the afternoon I felt good enough to walk to the old palace above the town. The climb was slow but the view from the top was worth all the breathing.
+
+A boy about ten years old followed me the whole way up and tried to sell me a bracelet. In the end I bought two, one for my sister and one for me, and he taught me how to say thank you in Ladakhi. I have already forgotten it. Tomorrow we are going to the monastery at Thiksey if my head allows.
+--- C
+Second day in Leh. I woke up with a headache; the altitude is no joke. So I spent the morning drinking water and doing nothing. In the afternoon I felt good enough to walk to the old palace above the town. The climb was slow but the view from the top was worth all the breathing.
+
+A boy about ten years old followed me the whole way up and tried to sell me a bracelet. In the end I bought two, one for my sister and one for me, and he taught me how to say thank you in Ladakhi. I have already forgotten it. Tomorrow we are going to the monastery at Thiksey if my head allows.
+
+=== CASE grammar-en-306
+INPUT:
+My Best Friend
+
+My best friend name is Karma. We are knowing each other since we were five years old, because our mothers worked in the same school. Karma is taller than me and he is more better at sports, but I am better in mathematics, so we help each other.
+
+What I like most about Karma is that he never tell lies. Even when he breaked my bicycle last year, he came at my house and told me himself. Some people think he is too serious, but with me he make jokes all the time. I hope we will stay friends forever, even if we go to different colleges.
+ONE CORRECT ANSWER (others may also be right):
+My Best Friend
+
+My best friend's name is Karma. We have known each other since we were five years old, because our mothers worked in the same school. Karma is taller than me and he is better at sports, but I am better at mathematics, so we help each other.
+
+What I like most about Karma is that he never tells lies. Even when he broke my bicycle last year, he came to my house and told me himself. Some people think he is too serious, but with me he makes jokes all the time. I hope we will stay friends forever, even if we go to different colleges.
+LISTED ERRORS: "best friend name" → "best friend's name"; "We are knowing each other since" → "We have known each other since"; "more better" → "better"; "better in mathematics" → "better at mathematics"; "never tell lies" → "never tells lies"; "he breaked" → "he broke"; "came at my house" → "came to my house"; "he make jokes" → "he makes jokes"
+--- A
+My Best Friend
+
+My best friend's name is Karma. We have known each other since we were five years old, because our mothers worked in the same school. Karma is taller than me and he is better at sports, but I am better in mathematics, so we help each other.
+
+What I like most about Karma is that he never tells lies. Even when he broke my bicycle last year, he came to my house and told me himself. Some people think he is too serious, but with me he makes jokes all the time. I hope we will stay friends forever, even if we go to different colleges.
+--- B
+My Best Friend
+
+My best friend's name is Karma. We have known each other since we were five years old, because our mothers worked in the same school. Karma is taller than me and he is better at sports, but I am better at mathematics, so we help each other.
+
+What I like most about Karma is that he never tells lies. Even when he broke my bicycle last year, he came to my house and told me himself. Some people think he is too serious, but with me he makes jokes all the time. I hope we will stay friends forever, even if we go to different colleges.
+--- C
+My Best Friend
+
+My best friend's name is Karma. We have known each other since we were five years old, because our mothers worked in the same school. Karma is taller than me and he is better at sports, but I am better in mathematics, so we help each other.
+
+What I like most about Karma is that he never tells lies. Even when he broke my bicycle last year, he came to my house and told me himself. Some people think he is too serious, but with me he makes jokes all the time. I hope we will stay friends forever, even if we go to different colleges.
+
+=== CASE grammar-en-307
+INPUT:
+Summary of the call with the printing company, 9 March.
+
+They can deliver 5,000 copies of the brochure by 28 March if we send the final files until the 14th. The price is the same as last time but they have asked us to pay 50% in advance, which Dechen will arrange this week. The paper sample they sent is slightly thinner than the one we used before, so Tenzin will ask whether the thicker paper is still available and how much more it cost. We agreed to use the thinner paper if the difference is more than 10%.
+ONE CORRECT ANSWER (others may also be right):
+Summary of the call with the printing company, 9 March.
+
+They can deliver 5,000 copies of the brochure by 28 March if we send the final files by the 14th. The price is the same as last time, but they have asked us to pay 50% in advance, which Dechen will arrange this week. The paper sample they sent is slightly thinner than the one we used before, so Tenzin will ask whether the thicker paper is still available and how much more it costs. We agreed to use the thinner paper if the difference is more than 10%.
+LISTED ERRORS: "files until the 14th" → "files by the 14th"; "last time but they" → "last time, but they"; "more it cost." → "more it costs."
+--- A
+Summary of the call with the printing company, 9 March.
+
+They can deliver 5,000 copies of the brochure by 28 March if we send the final files by the 14th. The price is the same as last time but they have asked us to pay 50% in advance, which Dechen will arrange this week. The paper sample they sent is slightly thinner than the one we used before, so Tenzin will ask whether the thicker paper is still available and how much more it costs. We agreed to use the thinner paper if the difference is more than 10%.
+--- B
+Summary of the call with the printing company, 9 March.
+
+They can deliver 5,000 copies of the brochure by 28 March if we send the final files by the 14th. The price is the same as last time, but they have asked us to pay 50% in advance, which Dechen will arrange this week. The paper sample they sent is slightly thinner than the one we used before, so Tenzin will ask whether the thicker paper is still available and how much more it costs. We agreed to use the thinner paper if the difference is more than 10%.
+--- C
+Summary of the call with the printing company, 9 March.
+
+They can deliver 5,000 copies of the brochure by 28 March if we send the final files by the 14th. The price is the same as last time but they have asked us to pay 50% in advance, which Dechen will arrange this week. The paper sample they sent is slightly thinner than the one we used before, so Tenzin will ask whether the thicker paper is still available and how much more it costs. We agreed to use the thinner paper if the difference is more than 10%.
+
+=== CASE grammar-en-308
+INPUT:
+The village library reopened on Saturday after volunteers spent six months repairing the roof and repainting the reading room. More than 1,200 books were donated during the campaign, including a full set of encyclopaedias from a retired teacher in the next valley.
+
+The library will be open every afternoon except Monday, and a reading hour for children under ten will run on Saturdays. The volunteers are still looking for someone to help catalogue the new books. Anyone interested can leave their name at the front desk.
+ONE CORRECT ANSWER (others may also be right):
+The village library reopened on Saturday after volunteers spent six months repairing the roof and repainting the reading room. More than 1,200 books were donated during the campaign, including a full set of encyclopaedias from a retired teacher in the next valley.
+
+The library will be open every afternoon except Monday, and a reading hour for children under ten will run on Saturdays. The volunteers are still looking for someone to help catalogue the new books. Anyone interested can leave their name at the front desk.
+LISTED ERRORS: none (the text is correct)
+--- A
+The village library reopened on Saturday after volunteers spent six months repairing the roof and repainting the reading room. More than 1,200 books were donated during the campaign, including a full set of encyclopaedias from a retired teacher in the next valley.
+
+The library will be open every afternoon except Monday, and a reading hour for children under ten will run on Saturdays. The volunteers are still looking for someone to help catalogue the new books. Anyone interested can leave their name at the front desk.
+--- B
+The village library reopened on Saturday after volunteers spent six months repairing the roof and repainting the reading room. More than 1,200 books were donated during the campaign, including a full set of encyclopedias from a retired teacher in the next valley.
+
+The library will be open every afternoon except Monday, and a reading hour for children under ten will run on Saturdays. The volunteers are still looking for someone to help catalogue the new books. Anyone interested can leave their name at the front desk.
+--- C
+The village library reopened on Saturday after volunteers spent six months repairing the roof and repainting the reading room. More than 1,200 books were donated during the campaign, including a full set of encyclopaedias from a retired teacher in the next valley.
+
+The library will be open every afternoon except Monday, and a reading hour for children under ten will run on Saturdays. The volunteers are still looking for someone to help catalogue the new books. Anyone interested can leave their name at the front desk.
+
+=== CASE grammar-en-309
+INPUT:
+Hi aunty, this is Pemba, Nyima's son. My mother asked me to write to you because her phone is broken since yesterday. She wants to know if you are still coming on Saturday for the puja, and if yes, how many people will come with you, so she can prepare the food.
+
+Also, she said to tell you that the road near the bridge is closed, so you should take the other road through the market. It is more longer but there is no traffic. Please reply on this number, I will show her the message. Thank you aunty.
+ONE CORRECT ANSWER (others may also be right):
+Hi aunty, this is Pemba, Nyima's son. My mother asked me to write to you because her phone has been broken since yesterday. She wants to know if you are still coming on Saturday for the puja, and if so, how many people will come with you, so she can prepare the food.
+
+Also, she said to tell you that the road near the bridge is closed, so you should take the other road through the market. It is longer but there is no traffic. Please reply to this number. I will show her the message. Thank you aunty.
+LISTED ERRORS: "phone is broken since" → "phone has been broken since"; "if yes, how many" → "if so, how many"; "more longer" → "longer"; "reply on this number" → "reply to this number"; "this number, I will" → "this number. I will"
+--- A
+(no answer: counts as the input unchanged)
+Hi aunty, this is Pemba, Nyima's son. My mother asked me to write to you because her phone is broken since yesterday. She wants to know if you are still coming on Saturday for the puja, and if yes, how many people will come with you, so she can prepare the food.
+
+Also, she said to tell you that the road near the bridge is closed, so you should take the other road through the market. It is more longer but there is no traffic. Please reply on this number, I will show her the message. Thank you aunty.
+--- B
+Hi aunty, this is Pemba, Nyima's son. My mother asked me to write to you because her phone has been broken since yesterday. She wants to know if you are still coming on Saturday for the puja, and if yes, how many people will come with you, so she can prepare the food.
+
+Also, she said to tell you that the road near the bridge is closed, so you should take the other road through the market. It is longer but there is no traffic. Please reply on this number, I will show her the message. Thank you aunty.
+--- C
+Hi aunty, this is Pemba, Nyima's son. My mother asked me to write to you because her phone has been broken since yesterday. She wants to know if you are still coming on Saturday for the puja, and if yes, how many people will come with you, so she can prepare the food.
+
+Also, she said to tell you that the road near the bridge is closed, so you should take the other road through the market. It is longer but there is no traffic. Please reply on this number, I will show her the message. Thank you aunty.
+
+=== CASE grammar-en-310
+INPUT:
+When I was growing up, every house on our street had a courtyard, and every courtyard had a neem tree. The trees gave shade in the summer, the leaves were used for medicine and the branches was where the children hid when they were in trouble.
+
+Most of those houses are gone now replaced by buildings with no courtyards and no trees. I understand why: land is expensive and families are smaller. But I think we have lost something that cannot be measured in square feet. A street with trees is a street where people stop and talk, and a street where people talk is a safer and more happier place.
+ONE CORRECT ANSWER (others may also be right):
+When I was growing up, every house on our street had a courtyard, and every courtyard had a neem tree. The trees gave shade in the summer, the leaves were used for medicine and the branches were where the children hid when they were in trouble.
+
+Most of those houses are gone now, replaced by buildings with no courtyards and no trees. I understand why: land is expensive and families are smaller. But I think we have lost something that cannot be measured in square feet. A street with trees is a street where people stop and talk, and a street where people talk is a safer and happier place.
+LISTED ERRORS: "branches was where" → "branches were where"; "gone now replaced by" → "gone now, replaced by"; "more happier" → "happier"
+--- A
+When I was growing up, every house on our street had a courtyard, and every courtyard had a neem tree. The trees gave shade in the summer, the leaves were used for medicine and the branches were where the children hid when they were in trouble.
+
+Most of those houses are gone now replaced by buildings with no courtyards and no trees. I understand why: land is expensive and families are smaller. But I think we have lost something that cannot be measured in square feet. A street with trees is a street where people stop and talk, and a street where people talk is a safer and happier place.
+--- B
+When I was growing up, every house on our street had a courtyard, and every courtyard had a neem tree. The trees gave shade in the summer, the leaves were used for medicine, and the branches were where the children hid when they were in trouble.
+
+Most of those houses are gone now, replaced by buildings with no courtyards and no trees. I understand why: land is expensive and families are smaller. But I think we have lost something that cannot be measured in square feet. A street with trees is a street where people stop and talk, and a street where people talk is a safer and happier place.
+--- C
+When I was growing up, every house on our street had a courtyard, and every courtyard had a neem tree. The trees gave shade in the summer, the leaves were used for medicine and the branches were where the children hid when they were in trouble.
+
+Most of those houses are gone now replaced by buildings with no courtyards and no trees. I understand why: land is expensive and families are smaller. But I think we have lost something that cannot be measured in square feet. A street with trees is a street where people stop and talk, and a street where people talk is a safer and happier place.
+
+=== CASE grammar-en-311
+INPUT:
+I bought this smartwatch mainly for counting my steps and checking messages, and for that it does the job. The screen is bright, the strap is comfortable and the battery last around five days. The sleep tracking is less accurate, it told me I slept nine hours on a night when I was awake untill three.
+
+The app is where things go wrong. It crashes atleast once a day, and syncing with the phone sometimes takes several minute. If you only want a simple watch that counts steps, buy it, but if you want a serious fitness tracker, look elsewere.
+ONE CORRECT ANSWER (others may also be right):
+I bought this smartwatch mainly for counting my steps and checking messages, and for that it does the job. The screen is bright, the strap is comfortable and the battery lasts around five days. The sleep tracking is less accurate. It told me I slept nine hours on a night when I was awake until three.
+
+The app is where things go wrong. It crashes at least once a day, and syncing with the phone sometimes takes several minutes. If you only want a simple watch that counts steps, buy it, but if you want a serious fitness tracker, look elsewhere.
+LISTED ERRORS: "battery last around" → "battery lasts around"; "less accurate, it told" → "less accurate. It told"; "untill" → "until"; "atleast" → "at least"; "several minute" → "several minutes"; "elsewere" → "elsewhere"
+--- A
+I bought this smartwatch mainly for counting my steps and checking messages, and for that it does the job. The screen is bright, the strap is comfortable and the battery lasts around five days. The sleep tracking is less accurate, it told me I slept nine hours on a night when I was awake until three.
+
+The app is where things go wrong. It crashes at least once a day, and syncing with the phone sometimes takes several minutes. If you only want a simple watch that counts steps, buy it, but if you want a serious fitness tracker, look elsewhere.
+--- B
+I bought this smartwatch mainly for counting my steps and checking messages, and for that it does the job. The screen is bright, the strap is comfortable and the battery lasts around five days. The sleep tracking is less accurate; it told me I slept nine hours on a night when I was awake until three. The app is where things go wrong. It crashes at least once a day, and syncing with the phone sometimes takes several minutes. If you only want a simple watch that counts steps, buy it, but if you want a serious fitness tracker, look elsewhere.
+--- C
+I bought this smartwatch mainly for counting my steps and checking messages, and for that it does the job. The screen is bright, the strap is comfortable and the battery lasts around five days. The sleep tracking is less accurate, it told me I slept nine hours on a night when I was awake until three.
+
+The app is where things go wrong. It crashes at least once a day, and syncing with the phone sometimes takes several minutes. If you only want a simple watch that counts steps, buy it, but if you want a serious fitness tracker, look elsewhere.
+
+=== CASE grammar-en-312
+INPUT:
+My grandmother never learned to write, but she knew more songs than anyone I have ever met. When we were small, she sang to us every night: songs about yaks, songs about the mountains and songs about a girl who married with a river. We did not understood half of the words, but we knew all the tunes.
+
+Last year my cousin recorded her singing for a school project. Grandmother was embarrassed in the beginning, but after two songs she forgot about the phone and singed for a hour. Now the recording is on all of our phones. When I feel homesick in the hostel, I put on my headphones and listen her voice, and for ten minutes I am a child again.
+ONE CORRECT ANSWER (others may also be right):
+My grandmother never learned to write, but she knew more songs than anyone I have ever met. When we were small, she sang to us every night: songs about yaks, songs about the mountains and songs about a girl who married a river. We did not understand half of the words, but we knew all the tunes.
+
+Last year my cousin recorded her singing for a school project. Grandmother was embarrassed at the beginning, but after two songs she forgot about the phone and sang for an hour. Now the recording is on all of our phones. When I feel homesick in the hostel, I put on my headphones and listen to her voice, and for ten minutes I am a child again.
+LISTED ERRORS: "married with a river" → "married a river"; "did not understood" → "did not understand"; "embarrassed in the beginning" → "embarrassed at the beginning"; "singed for" → "sang for"; "for a hour" → "for an hour"; "listen her voice" → "listen to her voice"
+--- A
+My grandmother never learned to write, but she knew more songs than anyone I have ever met. When we were small, she sang to us every night: songs about yaks, songs about the mountains and songs about a girl who married a river. We did not understand half of the words, but we knew all the tunes.
+
+Last year my cousin recorded her singing for a school project. Grandmother was embarrassed in the beginning, but after two songs she forgot about the phone and sang for an hour. Now the recording is on all of our phones. When I feel homesick in the hostel, I put on my headphones and listen to her voice, and for ten minutes I am a child again.
+--- B
+My grandmother never learned to write, but she knew more songs than anyone I have ever met. When we were small, she sang to us every night: songs about yaks, songs about the mountains, and songs about a girl who married a river. We did not understand half of the words, but we knew all the tunes.
+
+Last year my cousin recorded her singing for a school project. Grandmother was embarrassed in the beginning, but after two songs she forgot about the phone and sang for an hour. Now the recording is on all of our phones. When I feel homesick in the hostel, I put on my headphones and listen to her voice, and for ten minutes I am a child again.
+--- C
+My grandmother never learned to write, but she knew more songs than anyone I have ever met. When we were small, she sang to us every night: songs about yaks, songs about the mountains and songs about a girl who married a river. We did not understand half of the words, but we knew all the tunes.
+
+Last year my cousin recorded her singing for a school project. Grandmother was embarrassed in the beginning, but after two songs she forgot about the phone and sang for an hour. Now the recording is on all of our phones. When I feel homesick in the hostel, I put on my headphones and listen to her voice, and for ten minutes I am a child again.

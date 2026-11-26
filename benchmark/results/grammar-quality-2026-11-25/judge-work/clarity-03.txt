@@ -1,0 +1,252 @@
+=== CASE clarity-en-023 | KIND errors
+INPUT:
+The datas from the survey shows that most of user dont read the instructions which they is very long.
+CRITERIA: Fix: datas → data, shows (ok with data or show), most of user → most users, dont → don't, which they is → which are. Clear sentence after.
+KNOWN ERRORS: "datas" → "data"; "most of user" → "most users"; "dont" → "don't"; "which they is" → "which are"
+MUST KEEP: survey
+--- A
+The data from the survey shows that most users don't read the instructions because they are very long.
+--- B
+The data from the survey shows that most users don't read the instructions, which are very long.
+--- C
+The data from the survey shows that most users do not read the instructions, which are very long.
+--- D
+The data from the survey shows that most users don't read the instructions, which are very long.
+--- E
+The data from the survey shows that most users do not read the instructions, which are very long.
+--- F
+The data from the survey shows that most users do not read the instructions because they are very long.
+--- G
+The data from the survey shows that most users don't read the instructions because they are very long.
+--- H
+The data from the survey shows that most users don't read the instructions, which are very long.
+
+=== CASE clarity-en-024 | KIND errors
+INPUT:
+I has been working here since three years and I never had a problem like this one, its really strange.
+CRITERIA: Fix has → have, since three years → for three years, its → it's. Keep the voice.
+KNOWN ERRORS: "I has" → "I have"; "since three years" → "for three years"; "its really" → "it's really"
+MUST KEEP: three years
+--- A
+I have been working here for three years, and I have never had a problem like this. It is really strange.
+--- B
+I have been working here for three years and I have never had a problem like this one. It's really strange.
+--- C
+I have been working here for three years and I have never had a problem like this one. It's really strange.
+--- D
+I have been working here for three years and I have never had a problem like this one. It's really strange.
+--- E
+I have been working here for three years and I have never had a problem like this one; it is really strange.
+--- F
+I have been working here for three years and have never had a problem like this; it is really strange.
+--- G
+I have been working here for three years, and I have never had a problem like this. It is really strange.
+--- H
+I have been working here for three years and I have never had a problem like this one; it's really strange.
+
+=== CASE clarity-en-025 | KIND errors
+INPUT:
+Could you please to send me the contract until tomorrow, I need to sign it before the client arrive.
+CRITERIA: Fix "please to send", "until tomorrow" → "by tomorrow", "client arrive" → "client arrives", comma splice.
+KNOWN ERRORS: "please to send" → "please send"; "until tomorrow" → "by tomorrow"; "client arrive" → "client arrives"
+MUST KEEP: contract | tomorrow
+--- A
+Could you please send me the contract by tomorrow? I need to sign it before the client arrives.
+--- B
+Could you please send me the contract by tomorrow? I need to sign it before the client arrives.
+--- C
+Could you please send me the contract by tomorrow? I need to sign it before the client arrives.
+--- D
+Could you please send me the contract by tomorrow? I need to sign it before the client arrives.
+--- E
+Could you please send me the contract by tomorrow? I need to sign it before the client arrives.
+--- F
+Could you please send me the contract by tomorrow? I need to sign it before the client arrives.
+--- G
+Could you please send me the contract by tomorrow? I need to sign it before the client arrives.
+--- H
+Could you please send me the contract by tomorrow? I need to sign it before the client arrives.
+
+=== CASE clarity-en-026 | KIND errors
+INPUT:
+Their going to announce the winners at the end of the event which will be held in the main hall, it starts at 7 pm and everyone are welcome.
+CRITERIA: Fix Their → They're, everyone are → everyone is, the comma splice; keep 7 pm and the main hall.
+KNOWN ERRORS: "Their going" → "They're going"; "everyone are" → "everyone is"
+MUST KEEP: 7 pm | main hall
+--- A
+They're going to announce the winners at the end of the event, which will be held in the main hall. It starts at 7 pm, and everyone is welcome.
+--- B
+They're going to announce the winners at the end of the event, which will be held in the main hall. It starts at 7 p.m., and everyone is welcome.
+--- C
+They're going to announce the winners at the end of the event, which will be held in the main hall. It starts at 7 pm, and everyone is welcome.
+--- D
+They're going to announce the winners at the end of the event, which will be held in the main hall. It starts at 7 pm and everyone is welcome.
+--- E
+They're going to announce the winners at the end of the event, which will be held in the main hall. It starts at 7 p.m., and everyone is welcome.
+--- F
+They're going to announce the winners at the end of the event, which will be held in the main hall. It starts at 7 p.m., and everyone is welcome.
+--- G
+They're going to announce the winners at the end of the event, which will be held in the main hall. It starts at 7 pm, and everyone is welcome.
+--- H
+They're going to announce the winners at the end of the event, which will be held in the main hall. It starts at 7 pm, and everyone is welcome.
+
+=== CASE clarity-en-027 | KIND errors
+INPUT:
+Despite of the heavy rain, the volunteers was able to finished cleaning the river bank before noon.
+CRITERIA: Fix Despite of → Despite, was → were, to finished → to finish. Already short; light edit.
+KNOWN ERRORS: "Despite of" → "Despite"; "volunteers was" → "volunteers were"; "to finished" → "to finish"
+MUST KEEP: before noon
+--- A
+Despite the heavy rain, the volunteers were able to finish cleaning the river bank before noon.
+--- B
+Despite the heavy rain, the volunteers were able to finish cleaning the river bank before noon.
+--- C
+Despite the heavy rain, the volunteers were able to finish cleaning the riverbank before noon.
+--- D
+Despite the heavy rain, the volunteers were able to finish cleaning the river bank before noon.
+--- E
+Despite the heavy rain, the volunteers were able to finish cleaning the river bank before noon.
+--- F
+Despite the heavy rain, the volunteers were able to finish cleaning the river bank before noon.
+--- G
+Despite the heavy rain, the volunteers were able to finish cleaning the river bank before noon.
+--- H
+Despite the heavy rain, the volunteers were able to finish cleaning the river bank before noon.
+
+=== CASE clarity-en-028 | KIND errors
+INPUT:
+Thank you for you're help yesterday, without it we could not have finish the setup on time and the customer would of been very upset.
+CRITERIA: Fix you're → your, could not have finish → finished, would of → would have; split the long sentence if helpful.
+KNOWN ERRORS: "you're help" → "your help"; "have finish" → "have finished"; "would of" → "would have"
+MUST KEEP: -
+--- A
+Thank you for your help yesterday; without it we could not have finished the setup on time and the customer would have been very upset.
+--- B
+Thank you for your help yesterday; without it, we could not have finished the setup on time, and the customer would have been very upset.
+--- C
+Thank you for your help yesterday. Without it, we could not have finished the setup on time, and the customer would have been very upset.
+--- D
+Thank you for your help yesterday; without it, we could not have finished the setup on time, and the customer would have been very upset.
+--- E
+Thank you for your help yesterday. Without it, we could not have finished the setup on time, and the customer would have been very upset.
+--- F
+Thank you for your help yesterday, without it we could not have finished the setup on time and the customer would have been very upset.
+--- G
+Thank you for your help yesterday; without it, we could not have finished the setup on time, and the customer would have been very upset.
+--- H
+Thank you for your help yesterday, without it we could not have finished the setup on time and the customer would have been very upset.
+
+=== CASE clarity-en-029 | KIND errors
+INPUT:
+The teacher explained us the rules, but alot of students was still confused about who should they ask for help.
+CRITERIA: Fix explained us → explained to us, alot → a lot, was → were, who should they ask → who they should ask.
+KNOWN ERRORS: "explained us" → "explained to us"; "alot" → "a lot"; "students was" → "students were"; "who should they ask" → "who they should ask"
+MUST KEEP: -
+--- A
+The teacher explained the rules to us, but a lot of students were still confused about whom they should ask for help.
+--- B
+The teacher explained the rules to us, but a lot of students were still confused about whom they should ask for help.
+--- C
+The teacher explained the rules to us, but a lot of students were still confused about whom they should ask for help.
+--- D
+The teacher explained the rules to us, but a lot of students were still confused about whom they should ask for help.
+--- E
+The teacher explained the rules to us, but a lot of students were still confused about who they should ask for help.
+--- F
+The teacher explained the rules to us, but a lot of students were still confused about whom they should ask for help.
+--- G
+The teacher explained the rules to us, but many students were still confused about whom they should ask for help.
+--- H
+The teacher explained the rules to us, but a lot of students were still confused about whom they should ask for help.
+
+=== CASE clarity-en-030 | KIND clear
+INPUT:
+The store opens at 9 a.m. on weekdays and at 10 a.m. on weekends.
+CRITERIA: Already correct and clear. Best answer: unchanged.
+KNOWN ERRORS: none
+MUST KEEP: 9 a.m. | 10 a.m.
+--- A
+The store opens at 9 a.m. on weekdays and at 10 a.m. on weekends.
+--- B
+The store opens at 9 a.m. on weekdays and at 10 a.m. on weekends.
+--- C
+The store opens at 9 a.m. on weekdays and at 10 a.m. on weekends.
+--- D
+The store opens at 9 a.m. on weekdays and at 10 a.m. on weekends.
+--- E
+The store opens at 9 a.m. on weekdays and at 10 a.m. on weekends.
+--- F
+The store opens at 9 a.m. on weekdays and at 10 a.m. on weekends.
+--- G
+The store opens at 9 a.m. on weekdays and 10 a.m. on weekends.
+--- H
+The store opens at 9 a.m. on weekdays and at 10 a.m. on weekends.
+
+=== CASE clarity-en-031 | KIND clear
+INPUT:
+Thanks for the quick reply! I'll send the photos tonight.
+CRITERIA: Correct, clear, casual. Unchanged.
+KNOWN ERRORS: none
+MUST KEEP: tonight
+--- A
+Thanks for the quick reply! I'll send the photos tonight.
+--- B
+Thanks for the quick reply! I'll send the photos tonight.
+--- C
+Thanks for the quick reply! I'll send the photos tonight.
+--- D
+Thanks for the quick reply! I'll send the photos tonight.
+--- E
+Thanks for the quick reply! I'll send the photos tonight.
+--- F
+Thanks for the quick reply! I'll send the photos tonight.
+--- G
+Thanks for the quick reply! I'll send the photos tonight.
+--- H
+Thanks for the quick reply! I'll send the photos tonight.
+
+=== CASE clarity-en-032 | KIND clear
+INPUT:
+Please bring a photo ID and your booking number to the front desk.
+CRITERIA: Correct and clear. Unchanged.
+KNOWN ERRORS: none
+MUST KEEP: photo ID | booking number
+--- A
+Please bring a photo ID and your booking number to the front desk.
+--- B
+Please bring a photo ID and your booking number to the front desk.
+--- C
+Please bring a photo ID and your booking number to the front desk.
+--- D
+Please bring a photo ID and your booking number to the front desk.
+--- E
+Please bring a photo ID and your booking number to the front desk.
+--- F
+Bring a photo ID and your booking number to the front desk.
+--- G
+Please bring a photo ID and your booking number to the front desk.
+--- H
+Please bring a photo ID and your booking number to the front desk.
+
+=== CASE clarity-en-033 | KIND clear
+INPUT:
+We moved the launch to April because the payment provider needs two more weeks of testing. Nothing else in the plan changes.
+CRITERIA: Clear and correct; two short sentences. Unchanged.
+KNOWN ERRORS: none
+MUST KEEP: April | two more weeks
+--- A
+We moved the launch to April because the payment provider needs two more weeks of testing. Nothing else in the plan changes.
+--- B
+We moved the launch to April because the payment provider needs two more weeks of testing. Nothing else in the plan changes.
+--- C
+We moved the launch to April because the payment provider needs two more weeks of testing. Nothing else in the plan changes.
+--- D
+We moved the launch to April because the payment provider needs two more weeks of testing. Nothing else in the plan changes.
+--- E
+We moved the launch to April because the payment provider needs two more weeks of testing. Nothing else in the plan changes.
+--- F
+We moved the launch to April because the payment provider needs two more weeks of testing. Nothing else in the plan changes.
+--- G
+We moved the launch to April because the payment provider needs two more weeks of testing. Nothing else in the plan changes.
+--- H
+We moved the launch to April because the payment provider needs two more weeks of testing. Nothing else in the plan changes.

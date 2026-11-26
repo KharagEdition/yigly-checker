@@ -1,0 +1,28 @@
+toneq-en-078 A 95 88 82 45 0 | clean facts; "I am asking for help since" slightly stiff; same skeleton with synonym swaps
+toneq-en-078 B 95 88 80 50 0 | clean facts; dash in 1, "would appreciate assistance" a bit formal; mostly same skeleton
+toneq-en-078 C 95 85 78 50 0 | clean facts; rewrite 3 stiff passive "has not been received", "I am requesting help"; similar skeletons
+toneq-en-078 D 95 88 80 35 0 | clean facts; "The username is" odd; three near copies
+toneq-en-079 A 95 72 85 65 0 | facts kept; humour mild, rewrite 3 barely funny
+toneq-en-079 B 80 85 80 80 1 | rewrite 2 "spa weekend" drops "for repairs" and implies weekend; otherwise funny and varied
+toneq-en-079 C 98 55 85 55 0 | facts kept; humour very weak, rewrite 2 nearly the input
+toneq-en-079 D 88 72 85 70 1 | rewrite 2 "a couple of days" for 8-10 April conflicts with three days; humour mild
+toneq-en-080 A 98 72 88 55 0 | facts kept; rewrites 2 and 3 keep "inconvenience"/"apologise", not simple
+toneq-en-080 B 98 65 80 55 0 | facts kept; "Please note", "apologise for any inconvenience caused" stock and not simple
+toneq-en-080 C 98 70 85 55 0 | facts kept; rewrite 2 "apologise for any inconvenience this causes" not simple
+toneq-en-080 D 98 65 88 45 0 | facts kept; rewrite 2 near the input, "inconvenience" kept; similar skeletons
+toneq-en-081 A 65 70 65 70 2 | adds "appendix", "supplementary", "significant structural revision"; "must" hardens request; inflated "demonstrates competent analysis"
+toneq-en-081 B 85 85 82 70 1 | rewrite 3 adds reason "to improve accessibility"; otherwise measured and clean
+toneq-en-081 C 95 85 88 10 0 | only one rewrite given; that one is clean
+toneq-en-081 D 78 85 80 55 1 | rewrite 2 weakens "good" to "adequate"; rewrite 3 "must" hardens request; similar structure
+toneq-en-082 A 75 75 90 60 1 | rewrite 3 drops the 40 pages point; rewrite 1 barely shorter
+toneq-en-082 B 35 75 85 75 3 | drops 40 pages, drops "three" and "to the back", adds "cut the length"; "Keep" for "Put"
+toneq-en-082 C 92 55 90 35 0 | facts kept but rewrites 1 and 3 barely shorter; near copies
+toneq-en-082 D 95 50 85 35 0 | facts kept; all three barely shorter than input; near copies
+toneq-en-083 A 78 80 75 65 1 | rewrite 1 drops surprise and adds causation "as a result"; some wordy phrasing
+toneq-en-083 B 75 55 50 65 1 | inflated "proxy for utility", "paradoxically yielded improved professional outcomes"; "marked improvement" overstates
+toneq-en-083 C 70 65 55 65 2 | adds causation "resulted in", "necessitated"; "marked improvement" overstates; wordy inflated phrasing
+toneq-en-083 D 40 40 55 55 1 | switches to third person "The author", no longer a reflection; rewrite 1 drops surprise
+toneq-en-084 A 35 60 65 80 3 | all three invent content: realisations, "cost me dearly", "to recover", explanation of why work improved
+toneq-en-084 B 98 15 88 15 0 | not longer; rewrites 1 and 3 identical, 2 nearly the input
+toneq-en-084 C 92 30 85 45 0 | barely longer; rewrite 2 "had to" slight addition
+toneq-en-084 D 98 15 85 15 0 | not longer; rewrites 2 and 3 identical copies of input

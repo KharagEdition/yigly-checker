@@ -44,7 +44,7 @@ export class OpenAiProvider implements AiProvider {
 
     const baseConfig: ConstructorParameters<typeof ChatOpenAI>[0] = {
       model: this.modelId,
-      openAIApiKey: env.OPENAI_API_KEY,
+      apiKey: env.OPENAI_API_KEY,
       temperature: usesO1StyleModel ? undefined : DEFAULT_TEMPERATURE,
     };
 

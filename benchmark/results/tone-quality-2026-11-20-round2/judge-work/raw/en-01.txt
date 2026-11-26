@@ -1,0 +1,35 @@
+toneq-en-001 A 95 75 72 65 0 | facts kept; "returned to a passing state", "following the correction" a bit stiff for chat
+toneq-en-001 B 50 50 50 55 3 | adds "3 o'clock"/"3 PM" in all three; "it was determined", "erroneous" stiff passive wording
+toneq-en-001 C 75 70 65 65 1 | rewrite 2 adds hedge "It appears" to a certain fact; "after the lunch period" stiff
+toneq-en-001 D 50 65 62 55 3 | adds "o'clock" in all three; "Following the identification of" stiff; similar skeletons
+toneq-en-001 E 100 45 78 40 0 | barely changed, keeps "turned out" and casual wording; near copies
+toneq-en-002 A 90 90 85 75 0 | clearly shorter, facts kept; dash in rewrite 1; "staging by 3" telegraphic
+toneq-en-002 B 95 45 80 50 0 | barely shorter than input (21-22 vs 24 words); same skeleton
+toneq-en-002 C 75 70 75 75 1 | rewrite 3 adds "just" and drops "should"; rewrite 1 barely shorter
+toneq-en-002 D 90 65 75 65 0 | rewrite 1 barely shorter; others fine
+toneq-en-002 E 90 90 80 72 0 | clearly shorter with light/strong spread; rewrite 3 very clipped
+toneq-en-003 A 95 80 80 75 0 | clean; "that is fine" slightly stiff, rewrite 3 keeps slang "tag along"
+toneq-en-003 B 95 65 70 70 0 | rewrite 3 "We still on", "till" not cleaned up; dash in rewrite 2
+toneq-en-003 C 95 85 85 50 0 | clean, but all three same Hey/Hi + "Also" skeleton
+toneq-en-003 D 85 80 75 65 1 | rewrite 2 "I should leave by 6" softens "can only stay"; dashes
+toneq-en-003 E 95 80 80 55 0 | rewrite 2 keeps "cool"/"tag along" slang; rewrites 1-2 near copies
+toneq-en-004 A 90 85 75 85 0 | genuinely funny; uncontracted "that is cool", "do not mind" read stiff for a joke
+toneq-en-004 B 95 15 85 60 0 | not funny at all; just a standard rewrite
+toneq-en-004 C 90 90 85 85 0 | light, varied humour; adds "sharp" to 6, dashes
+toneq-en-004 D 95 25 80 55 0 | barely funny; only "join the party", rewrites 2-3 plain
+toneq-en-004 E 88 75 68 70 0 | rewrite 3 pumpkin joke muddled; "cool with everyone" slight shift
+toneq-en-005 A 85 70 65 75 0 | "unequivocal", "represents", "commit to any course of action" stiff, inflated
+toneq-en-005 B 80 70 65 70 0 | "raises concerns", "warrants caution" tilt unsure toward negative
+toneq-en-005 C 95 80 80 75 0 | keeps uncertainty well; slightly wordy
+toneq-en-005 D 70 75 70 70 1 | rewrite 2 "does not appear to be an improvement" turns unsure into negative
+toneq-en-005 E 100 50 65 55 0 | barely formal, "look at it again", "I do not know"; rewrite 3 awkward
+toneq-en-006 A 90 75 72 80 0 | "frankly uncertain that" awkward; otherwise measured and faithful
+toneq-en-006 B 60 50 55 70 2 | adds interpretations (acquisition vs UX, sustainability); inflated "efficacy", essay from chat
+toneq-en-006 C 60 55 55 70 2 | adds "usability concerns", "friction points", "strategic"; inflated "efficacy", "comprehensive"
+toneq-en-006 D 55 60 60 60 2 | rewrite 1 negative stance; rewrite 2 adds usability issues; repetitive wording
+toneq-en-006 E 100 60 75 65 0 | faithful but only mildly academic; keeps casual "look at it again"
+toneq-en-007 A 90 60 60 70 0 | "I regret to inform you", "shall", "malfunctioned" stiff for chat
+toneq-en-007 B 80 65 65 70 1 | rewrite 2 adds "the meeting"; "20 min tops" too casual for formal
+toneq-en-007 C 95 70 65 70 0 | rewrite 2 "regret to inform", "Kindly proceed" stock and stiff
+toneq-en-007 D 90 70 65 75 0 | "regret to inform", "Kindly proceed" stiff; rewrite 1 redundant
+toneq-en-007 E 100 85 85 55 0 | clean and proportionate; similar skeletons

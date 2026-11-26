@@ -74,11 +74,11 @@ describe("Options", () => {
       lang!.dispatchEvent(new Event("change", { bubbles: true }));
     });
     await act(async () => {
-      target!.value = "zh";
+      target!.value = "chinese";
       target!.dispatchEvent(new Event("change", { bubbles: true }));
     });
     await act(async () => {});
-    expect(saved()).toMatchObject({ uiLang: "bo", translateTo: "zh" });
+    expect(saved()).toMatchObject({ uiLang: "bo", translateTo: "chinese" });
   });
 
   it("shows the whole built-in list, read-only", async () => {

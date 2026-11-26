@@ -70,8 +70,10 @@ jest.mock('../../src/middleware/auth.middleware', () => ({
 jest.mock('../../src/middleware/blocklist.middleware', () => ({
   blocklistMiddleware: (_req: unknown, _res: unknown, next: () => void) => next(),
 }));
+// The real limiters are tested in grammar.quick.limits.test.ts.
 jest.mock('../../src/middleware/rateLimit.middleware', () => ({
   userRateLimiter: (_req: unknown, _res: unknown, next: () => void) => next(),
+  quickRateLimiter: (_req: unknown, _res: unknown, next: () => void) => next(),
 }));
 
 import express from 'express';
@@ -87,15 +89,14 @@ import { runTibetanRules } from '../../src/utils/tibetan/engine';
 import type { LintLike, Linter } from '../../src/utils/basic-check/harper-lints';
 import { splitByScript } from '../../src/utils/basic-check/split';
 
-/** A fake Harper: "a apple" → "an apple" (a Grammar lint on "a"), wherever it is. */
+/** A fake Harper: "a apple" → "an apple" (a Grammar lint on "a"), wherever it is. Spans are UTF-16, as Harper's. */
 const fakeLinter = jest.fn(async (): Promise<Linter> => ({
   lint: async (text: string): Promise<LintLike[]> => {
     const at = text.indexOf('a apple');
     if (at < 0) return [];
-    const cp = [...text.slice(0, at)].length;
     return [{
       lint_kind: () => 'Grammar',
-      span: () => ({ start: cp, end: cp + 1 }),
+      span: () => ({ start: at, end: at + 1 }),
       message: () => 'Use `an` before a vowel.',
       suggestions: () => [{ kind: () => 0, get_replacement_text: () => 'an' }],
     }];
@@ -185,6 +186,18 @@ describe('POST /v1/grammar/quick', () => {
     expect(res.body.data.corrections).toEqual([]);
   });
 
+  it("applies the plan's characters-per-request limit, still without charging words", async () => {
+    const long = 'I ate a apple today. '.repeat(30); // 630 characters; Free allows 500 per request
+    const free = await post('/v1/grammar/quick', { text: long });
+    expect(free.status).toBe(413);
+    expect(free.body.error.code).toBe('TEXT_TOO_LONG_FOR_PLAN');
+    expect(quickService.check).not.toHaveBeenCalled();
+    tier = 'premium';
+    const premium = await post('/v1/grammar/quick', { text: long }, 'premium');
+    expect(premium.status).toBe(200);
+    expect(mockReserve).not.toHaveBeenCalled();
+  });
+
   it('validates like a check: text required, at most 5000 characters', async () => {
     expect((await post('/v1/grammar/quick', { text: '   ' })).status).toBe(422);
     expect((await post('/v1/grammar/quick', { text: 'x'.repeat(5001) })).status).toBe(422);
@@ -192,21 +205,93 @@ describe('POST /v1/grammar/quick', () => {
 });
 
 describe('/check-v2 when the AI is down', () => {
-  it('answers with the rules, marked fallback, and refunds the words', async () => {
-    mockInvoke.mockRejectedValue(new Error('503 Service Unavailable'));
-    const res = await post('/v1/grammar/check-v2', { text: 'I ate a apple today.', language: 'en' });
+  const down = () => mockInvoke.mockRejectedValue(new Error('503 Service Unavailable'));
+  /** The AI error the client would have got before the fallback existed. */
+  const expectAiError = (res: request.Response) => {
+    expect(res.status).toBeGreaterThanOrEqual(500);
+    expect(res.body.error.code).toMatch(/^AI_/);
+    expect(res.body.data).toBeUndefined();
+  };
+  /** Harper as on production: QUICK_ENGLISH_ENABLED off, so the real check gets no linter. */
+  const englishRulesOff = () =>
+    (quickService.check as jest.Mock).mockImplementation((t: string, id?: string) => realCheck(t, id));
+
+  it('opted in: answers with the rules, marked fallback, and refunds the words', async () => {
+    down();
+    const res = await post('/v1/grammar/check-v2', { text: 'I ate a apple today.', language: 'en', allowRulesFallback: true });
     expect(res.status).toBe(200);
     expect(res.body.data).toMatchObject({ engine: 'rules', fallback: 'rules', corrected: 'I ate an apple today.' });
     expect(mockReserve).toHaveBeenCalled();
     expect(mockRelease).toHaveBeenCalled(); // refunded: the user did not get an AI check
   });
 
+  it('Tibetan, opted in: 200 with the Tibetan rules, fallback "rules", words refunded', async () => {
+    down();
+    const text = TIBETAN[0];
+    const res = await post('/v1/grammar/check-v2', { text, allowRulesFallback: true });
+    expect(res.status).toBe(200);
+    expect(res.body.data).toMatchObject({ engine: 'rules', fallback: 'rules', language: 'bo', corrected: runTibetanRules(text).text });
+    expect(res.body.data.corrections.length).toBeGreaterThan(0);
+    expect(mockRelease).toHaveBeenCalled();
+  });
+
+  it('Tibetan, not opted in (old clients: Android, iOS, installed builds): the original AI error', async () => {
+    down();
+    const res = await post('/v1/grammar/check-v2', { text: TIBETAN[0] });
+    expectAiError(res);
+    expect(quickService.check).not.toHaveBeenCalled();
+    expect(mockRelease).toHaveBeenCalled(); // a failed request is refunded as before
+  });
+
+  it('allowRulesFallback: false is the same as leaving it out', async () => {
+    down();
+    expectAiError(await post('/v1/grammar/check-v2', { text: TIBETAN[0], allowRulesFallback: false }));
+  });
+
+  it('English with the English rules off, opted in: the original AI error, never unchecked text as correct', async () => {
+    down();
+    englishRulesOff();
+    const res = await post('/v1/grammar/check-v2', { text: 'I ate a apple today.', language: 'en', allowRulesFallback: true });
+    expectAiError(res);
+    expect(quickService.check).toHaveBeenCalled(); // asked, but the rules read nothing
+  });
+
+  // Text in another script never reaches the model (UNINTELLIGIBLE_INPUT first), so it is checked on the service.
+  it('the rules say whether they read anything: other scripts and English without Harper are not read', async () => {
+    expect((await realCheck('Привет, как у тебя дела сегодня?')).checked).toBe(false);
+    expect((await realCheck('I ate a apple today.')).checked).toBe(false); // QUICK_ENGLISH_ENABLED off
+    expect((await realCheck('I ate a apple today.', 'r', fakeLinter)).checked).toBe(true);
+    expect((await realCheck(TIBETAN[1])).checked).toBe(true); // read, even with nothing to fix
+  });
+
+  it('Harper failing to load, opted in: the original AI error (nothing read)', async () => {
+    down();
+    (quickService.check as jest.Mock).mockImplementation((t: string, id?: string) =>
+      realCheck(t, id, async () => {
+        throw new Error('wasm');
+      }),
+    );
+    expectAiError(await post('/v1/grammar/check-v2', { text: 'I ate a apple today.', allowRulesFallback: true }));
+  });
+
+  it('allowRulesFallback must be a boolean', async () => {
+    const res = await post('/v1/grammar/check-v2', { text: 'Hello there.', allowRulesFallback: 'yes' });
+    expect(res.status).toBe(422);
+  });
+
   it('a ranged check (selection assist) keeps its error', async () => {
-    mockInvoke.mockRejectedValue(new Error('503 Service Unavailable'));
+    down();
     tier = 'premium';
-    const res = await post('/v1/grammar/check-v2', { text: 'I ate a apple today.', language: 'en', selection: { start: 6, end: 13 } }, 'premium');
-    expect(res.status).toBeGreaterThanOrEqual(500);
-    expect(res.body.data).toBeUndefined();
+    const res = await post('/v1/grammar/check-v2', { text: 'I ate a apple today.', language: 'en', selection: { start: 6, end: 13 }, allowRulesFallback: true }, 'premium');
+    expectAiError(res);
+  });
+
+  it('a clarity check (Premium) keeps its error: the rules do not make text clearer', async () => {
+    down();
+    tier = 'premium';
+    const res = await post('/v1/grammar/check-v2', { text: 'I ate a apple today.', language: 'en', mode: 'clarity', allowRulesFallback: true }, 'premium');
+    expectAiError(res);
+    expect(quickService.check).not.toHaveBeenCalled();
   });
 
   it('a normal answer is unchanged (no fallback field)', async () => {

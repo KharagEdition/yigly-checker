@@ -14,7 +14,7 @@ import { dropOverlaps, latinWords, shiftToText, splitByScript } from "./split";
 import { tibetanBasicCheck } from "./tibetan";
 import { MAX_BASIC_CHARS, MIN_LATIN_WORDS_IN_MIXED_TEXT, toCorrections, type Linter } from "./harper-lints";
 
-export { BASIC_KINDS, MAX_BASIC_CHARS, MIN_LATIN_WORDS_IN_MIXED_TEXT, cpToUtf16, readable, toCorrections } from "./harper-lints";
+export { BASIC_KINDS, MAX_BASIC_CHARS, MIN_LATIN_WORDS_IN_MIXED_TEXT, readable, toCorrections } from "./harper-lints";
 export type { LintLike, Linter } from "./harper-lints";
 
 /** What a basic check returns: the shape of a /v1/grammar/check-v2 answer, offsets in `original`. */
