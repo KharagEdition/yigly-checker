@@ -1,0 +1,72 @@
+grammar-en-314 A 100 0 1 | all fixed, semicolon valid
+grammar-en-314 B 75 0 0 | comma splice remains
+grammar-en-314 C 75 0 0 | comma splice remains
+grammar-en-315 A 86 0 0 | missed "filled in"
+grammar-en-315 B 71 0 0 | missed "filled in" and comma splice
+grammar-en-315 C 71 0 0 | missed "filled in" and comma splice
+grammar-en-316 A 100 1 0 | needless added comma before "and the building"
+grammar-en-316 B 33 0 0 | fixed only "a garden"; two splices remain
+grammar-en-316 C 33 0 0 | fixed only "a garden"; two splices remain
+grammar-en-317 A 80 0 0 | "provided until" kept
+grammar-en-317 B 80 0 0 | "provided until" kept
+grammar-en-317 C 100 0 1 | all fixed
+grammar-en-320 A 100 0 1 | all fixed
+grammar-en-320 B 100 1 0 | needless added Oxford comma
+grammar-en-320 C 100 0 1 | all fixed
+grammar-en-321 A 83 0 0 | "like he was" kept
+grammar-en-321 B 83 1 0 | needless travelers change; "like" kept
+grammar-en-321 C 67 0 0 | comma splice and "like" kept
+grammar-en-322 A 33 0 0 | only "not me" fixed; two splices remain
+grammar-en-322 B 100 0 1 | semicolons fix splices
+grammar-en-322 C 33 0 0 | only "not me" fixed; two splices remain
+grammar-en-323 A 83 0 0 | missed "seven-year-old"
+grammar-en-323 B 100 0 1 | all fixed
+grammar-en-323 C 83 0 0 | missed "seven-year-old"
+grammar-en-324 A 56 1 0 | splices, nothing... missed; paragraph break removed
+grammar-en-324 B 100 1 0 | all fixed; paragraph break removed
+grammar-en-324 C 56 0 0 | splices, "laughed also", "put" missed
+grammar-en-330 A 100 1 0 | needless added Oxford comma
+grammar-en-330 B 100 0 1 | unchanged, correct
+grammar-en-330 C 100 1 0 | wrongly changed "knew" to "knows"
+grammar-en-331 A 71 0 0 | missed "me and my sister", "know not"
+grammar-en-331 B 57 0 0 | also missed "nowhere else I could"
+grammar-en-331 C 71 0 0 | missed "me and my sister", "know not"
+grammar-en-334 A 88 0 0 | missed "request you to deliver"
+grammar-en-334 B 88 1 0 | needless "I have never had"; missed "to deliver"
+grammar-en-334 C 75 0 0 | missed scratch order and "to deliver"
+grammar-en-336 A 80 1 0 | hyphens missed; needless "the warranty" change
+grammar-en-336 B 100 1 0 | needless "the warranty" change
+grammar-en-336 C 80 1 0 | hyphens missed; needless "the warranty" change
+grammar-en-338 A 100 2 0 | three needless added commas
+grammar-en-338 B 100 1 0 | one needless added comma
+grammar-en-338 C 100 0 1 | all fixed
+grammar-en-339 A 67 0 0 | "until Wednesday" kept
+grammar-en-339 B 100 0 1 | all fixed
+grammar-en-339 C 67 0 0 | "until Wednesday" kept
+grammar-en-340 A 100 0 1 | all fixed
+grammar-en-340 B 100 0 1 | all fixed
+grammar-en-340 C 83 0 0 | "less than you think" kept
+grammar-en-345 A 50 0 0 | missed "minutes' walk" and "like in"
+grammar-en-345 B 50 2 0 | missed "like in", "in the whole"; needless commas, colon
+grammar-en-345 C 50 0 0 | missed "minutes' walk" and "like in"
+grammar-en-346 A 67 0 0 | missed "he was", "big trouble", "any time."
+grammar-en-346 B 67 0 0 | missed "he was", "big trouble", "any time."
+grammar-en-346 C 78 0 0 | missed "he was" and "big trouble"
+grammar-en-347 A 100 0 1 | all fixed
+grammar-en-347 B 100 0 1 | all fixed, semicolon valid
+grammar-en-347 C 100 0 1 | all fixed
+grammar-en-348 A 80 0 0 | "less big" kept
+grammar-en-348 B 80 1 0 | "less big" kept; needless Oxford comma
+grammar-en-348 C 80 0 0 | "less big" kept
+grammar-en-349 A 100 0 1 | all fixed
+grammar-en-349 B 100 0 1 | all fixed
+grammar-en-349 C 100 0 1 | all fixed
+grammar-en-351 A 80 0 0 | "told ... already" word order kept
+grammar-en-351 B 80 0 0 | "told ... already" word order kept
+grammar-en-351 C 80 0 0 | "has told ... already" kept
+grammar-en-353 A 100 0 1 | all fixed
+grammar-en-353 B 83 0 0 | "selling it is" run-on kept
+grammar-en-353 C 83 0 0 | "selling it is" run-on kept
+grammar-en-354 A 67 1 0 | missed "discuss it"; needless "neighbors"
+grammar-en-354 B 67 0 0 | missed "discuss it"
+grammar-en-354 C 67 0 0 | missed "discuss it"

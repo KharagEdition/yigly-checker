@@ -1,0 +1,917 @@
+=== CASE grammar-en-314
+INPUT:
+Hello, I am a beginner in Tibetan and I have a question about the alphabet song. My teacher said we should learn it by heart, but I find it very hard because the letters sounds all the same to me, specially the ones in the third row. Is there any trick to remember them?
+
+I have tried to write each letter twenty times and it helped a little, but the next day I forget again. Maybe I am too old for this, I am forty-two. Any suggestion from people who learned the alphabet as adults would be very helpful. Thank you.
+ONE CORRECT ANSWER (others may also be right):
+Hello, I am a beginner in Tibetan and I have a question about the alphabet song. My teacher said we should learn it by heart, but I find it very hard because the letters sound all the same to me, especially the ones in the third row. Is there any trick to remember them?
+
+I have tried to write each letter twenty times and it helped a little, but the next day I forget again. Maybe I am too old for this. I am forty-two. Any suggestions from people who learned the alphabet as adults would be very helpful. Thank you.
+LISTED ERRORS: "letters sounds all" → "letters sound all"; "specially the ones" → "especially the ones"; "for this, I am forty-two" → "for this. I am forty-two"; "Any suggestion from" → "Any suggestions from"
+--- A
+Hello, I am a beginner in Tibetan and I have a question about the alphabet song. My teacher said we should learn it by heart, but I find it very hard because the letters sound all the same to me, especially the ones in the third row. Is there any trick to remember them?
+
+I have tried to write each letter twenty times and it helped a little, but the next day I forget again. Maybe I am too old for this; I am forty-two. Any suggestions from people who learned the alphabet as adults would be very helpful. Thank you.
+--- B
+Hello, I am a beginner in Tibetan and I have a question about the alphabet song. My teacher said we should learn it by heart, but I find it very hard because the letters sound all the same to me, especially the ones in the third row. Is there any trick to remember them?
+
+I have tried to write each letter twenty times and it helped a little, but the next day I forget again. Maybe I am too old for this, I am forty-two. Any suggestions from people who learned the alphabet as adults would be very helpful. Thank you.
+--- C
+Hello, I am a beginner in Tibetan and I have a question about the alphabet song. My teacher said we should learn it by heart, but I find it very hard because the letters sound all the same to me, especially the ones in the third row. Is there any trick to remember them?
+
+I have tried to write each letter twenty times and it helped a little, but the next day I forget again. Maybe I am too old for this, I am forty-two. Any suggestions from people who learned the alphabet as adults would be very helpful. Thank you.
+
+=== CASE grammar-en-315
+INPUT:
+Subject: Wrong item delivered, order 55120
+
+Hello, I ordered a blue woollen jacket in size M on 3 december and today I received a grey one in size XL. The invoice in the box is correct so somebody in your warehouse has packed the wrong thing. I needed the jacket for a trip on 12 December, so the timing is very bad.
+
+I have already filled the return form on your website, but it says that refunds takes up to three weeks. This is not acceptable since the mistake is your, not mine. Please send me the correct jacket by express delivery and collect the wrong one from my address, I will not pay for the return. Also, please confirm me by email that you have received this message.
+ONE CORRECT ANSWER (others may also be right):
+Subject: Wrong item delivered, order 55120
+
+Hello, I ordered a blue woollen jacket in size M on 3 December and today I received a grey one in size XL. The invoice in the box is correct, so somebody in your warehouse has packed the wrong thing. I needed the jacket for a trip on 12 December, so the timing is very bad.
+
+I have already filled in the return form on your website, but it says that refunds take up to three weeks. This is not acceptable since the mistake is yours, not mine. Please send me the correct jacket by express delivery and collect the wrong one from my address. I will not pay for the return. Also, please confirm to me by email that you have received this message.
+LISTED ERRORS: "3 december" → "3 December"; "is correct so somebody" → "is correct, so somebody"; "filled the return form" → "filled in the return form"; "refunds takes" → "refunds take"; "is your, not mine" → "is yours, not mine"; "my address, I will not" → "my address. I will not"; "confirm me by email" → "confirm to me by email"
+--- A
+Subject: Wrong item delivered, order 55120
+
+Hello, I ordered a blue woollen jacket in size M on 3 December and today I received a grey one in size XL. The invoice in the box is correct, so somebody in your warehouse has packed the wrong thing. I needed the jacket for a trip on 12 December, so the timing is very bad.
+
+I have already filled the return form on your website, but it says that refunds take up to three weeks. This is not acceptable since the mistake is yours, not mine. Please send me the correct jacket by express delivery and collect the wrong one from my address; I will not pay for the return. Also, please confirm to me by email that you have received this message.
+--- B
+Subject: Wrong item delivered, order 55120
+
+Hello, I ordered a blue woollen jacket in size M on 3 December and today I received a grey one in size XL. The invoice in the box is correct so somebody in your warehouse has packed the wrong thing. I needed the jacket for a trip on 12 December, so the timing is very bad.
+
+I have already filled the return form on your website, but it says that refunds take up to three weeks. This is not acceptable since the mistake is yours, not mine. Please send me the correct jacket by express delivery and collect the wrong one from my address, I will not pay for the return. Also, please confirm to me by email that you have received this message.
+--- C
+Subject: Wrong item delivered, order 55120
+
+Hello, I ordered a blue woollen jacket in size M on 3 December and today I received a grey one in size XL. The invoice in the box is correct so somebody in your warehouse has packed the wrong thing. I needed the jacket for a trip on 12 December, so the timing is very bad.
+
+I have already filled the return form on your website, but it says that refunds take up to three weeks. This is not acceptable since the mistake is yours, not mine. Please send me the correct jacket by express delivery and collect the wrong one from my address, I will not pay for the return. Also, please confirm to me by email that you have received this message.
+
+=== CASE grammar-en-316
+INPUT:
+I have a confession: I have lived in this city for eight years and I had never visited the museum until last Sunday. My cousin was visiting from Shillong and she insisted, so we went. I expected to be bored in half an hour instead we stayed until they closed.
+
+The best part was a room full of old photographs of the city from the 1920s. The main road was a dirt track, the market was a field and the building where I work was garden. I stood there for twenty minutes trying to find my street. If you live here and have never gone, go, it is free on Sundays.
+ONE CORRECT ANSWER (others may also be right):
+I have a confession: I have lived in this city for eight years and I had never visited the museum until last Sunday. My cousin was visiting from Shillong and she insisted, so we went. I expected to be bored in half an hour. Instead we stayed until they closed.
+
+The best part was a room full of old photographs of the city from the 1920s. The main road was a dirt track, the market was a field and the building where I work was a garden. I stood there for twenty minutes trying to find my street. If you live here and have never gone, go. It is free on Sundays.
+LISTED ERRORS: "half an hour instead we" → "half an hour. Instead we"; "work was garden" → "work was a garden"; "go, it is free" → "go. It is free"
+--- A
+I have a confession: I have lived in this city for eight years and I had never visited the museum until last Sunday. My cousin was visiting from Shillong and she insisted, so we went. I expected to be bored in half an hour, but instead we stayed until they closed.
+
+The best part was a room full of old photographs of the city from the 1920s. The main road was a dirt track, the market was a field, and the building where I work was a garden. I stood there for twenty minutes trying to find my street. If you live here and have never gone, go; it is free on Sundays.
+--- B
+I have a confession: I have lived in this city for eight years and I had never visited the museum until last Sunday. My cousin was visiting from Shillong and she insisted, so we went. I expected to be bored in half an hour, instead we stayed until they closed.
+
+The best part was a room full of old photographs of the city from the 1920s. The main road was a dirt track, the market was a field and the building where I work was a garden. I stood there for twenty minutes trying to find my street. If you live here and have never gone, go, it is free on Sundays.
+--- C
+I have a confession: I have lived in this city for eight years and I had never visited the museum until last Sunday. My cousin was visiting from Shillong and she insisted, so we went. I expected to be bored in half an hour, instead we stayed until they closed.
+
+The best part was a room full of old photographs of the city from the 1920s. The main road was a dirt track, the market was a field and the building where I work was a garden. I stood there for twenty minutes trying to find my street. If you live here and have never gone, go, it is free on Sundays.
+
+=== CASE grammar-en-317
+INPUT:
+Dear collegues,
+
+As you all know, our office will be moving to the new building on Ring Road in the first week of April. Please pack your personal belongings in the boxes provided until Friday 28 March and write your name and the new floor number on each box. The IT team will disconnect the computers on Friday evening and reconnect them until Monday morning.
+
+If you have a plants or other items that cannot go in a box, please take them home yourself. The old building must be empty by Saturday noon. Any question can be sent to Dolkar in admin, who is coordinating the move.
+ONE CORRECT ANSWER (others may also be right):
+Dear colleagues,
+
+As you all know, our office will be moving to the new building on Ring Road in the first week of April. Please pack your personal belongings in the boxes provided by Friday 28 March and write your name and the new floor number on each box. The IT team will disconnect the computers on Friday evening and reconnect them by Monday morning.
+
+If you have plants or other items that cannot go in a box, please take them home yourself. The old building must be empty by Saturday noon. Any questions can be sent to Dolkar in admin, who is coordinating the move.
+LISTED ERRORS: "collegues" → "colleagues"; "provided until Friday" → "provided by Friday"; "them until Monday" → "them by Monday"; "have a plants" → "have plants"; "Any question can" → "Any questions can"
+--- A
+Dear colleagues,
+
+As you all know, our office will be moving to the new building on Ring Road in the first week of April. Please pack your personal belongings in the boxes provided until Friday 28 March and write your name and the new floor number on each box. The IT team will disconnect the computers on Friday evening and reconnect them on Monday morning.
+
+If you have plants or other items that cannot go in a box, please take them home yourself. The old building must be empty by Saturday noon. Any questions can be sent to Dolkar in admin, who is coordinating the move.
+--- B
+Dear colleagues,
+
+As you all know, our office will be moving to the new building on Ring Road in the first week of April. Please pack your personal belongings in the boxes provided until Friday 28 March and write your name and the new floor number on each box. The IT team will disconnect the computers on Friday evening and reconnect them on Monday morning.
+
+If you have plants or other items that cannot go in a box, please take them home yourself. The old building must be empty by Saturday noon. Any questions can be sent to Dolkar in admin, who is coordinating the move.
+--- C
+Dear colleagues,
+
+As you all know, our office will be moving to the new building on Ring Road in the first week of April. Please pack your personal belongings in the boxes provided by Friday 28 March and write your name and the new floor number on each box. The IT team will disconnect the computers on Friday evening and reconnect them by Monday morning.
+
+If you have plants or other items that cannot go in a box, please take them home yourself. The old building must be empty by Saturday noon. Any questions can be sent to Dolkar in admin, who is coordinating the move.
+
+=== CASE grammar-en-320
+INPUT:
+Why I Want to Become a Nurse
+
+Ever since I was a small girl, I have wanted to become a nurse. When my grandfather was sick, a nurse came to our house every day for two months. She did not only give him medicine; she talked with him, made him laugh and explained my parents what to do. After he died, she came to the funeral. I never forgot it.
+
+Nursing is a hard work, with long hours and low pay, and my father says I should study engineering instead. But I think a job should be about more than money. I want to be the person who make a hard day a little more easier for someone.
+ONE CORRECT ANSWER (others may also be right):
+Why I Want to Become a Nurse
+
+Ever since I was a small girl, I have wanted to become a nurse. When my grandfather was sick, a nurse came to our house every day for two months. She did not only give him medicine; she talked with him, made him laugh and explained to my parents what to do. After he died, she came to the funeral. I never forgot it.
+
+Nursing is hard work, with long hours and low pay, and my father says I should study engineering instead. But I think a job should be about more than money. I want to be the person who makes a hard day a little easier for someone.
+LISTED ERRORS: "explained my parents what" → "explained to my parents what"; "is a hard work" → "is hard work"; "who make a hard" → "who makes a hard"; "more easier" → "easier"
+--- A
+Why I Want to Become a Nurse
+
+Ever since I was a small girl, I have wanted to become a nurse. When my grandfather was sick, a nurse came to our house every day for two months. She did not only give him medicine; she talked with him, made him laugh and explained to my parents what to do. After he died, she came to the funeral. I never forgot it.
+
+Nursing is hard work, with long hours and low pay, and my father says I should study engineering instead. But I think a job should be about more than money. I want to be the person who makes a hard day a little easier for someone.
+--- B
+Why I Want to Become a Nurse
+
+Ever since I was a small girl, I have wanted to become a nurse. When my grandfather was sick, a nurse came to our house every day for two months. She did not only give him medicine; she talked with him, made him laugh, and explained to my parents what to do. After he died, she came to the funeral. I never forgot it.
+
+Nursing is hard work, with long hours and low pay, and my father says I should study engineering instead. But I think a job should be about more than money. I want to be the person who makes a hard day a little easier for someone.
+--- C
+Why I Want to Become a Nurse
+
+Ever since I was a small girl, I have wanted to become a nurse. When my grandfather was sick, a nurse came to our house every day for two months. She did not only give him medicine; she talked with him, made him laugh and explained to my parents what to do. After he died, she came to the funeral. I never forgot it.
+
+Nursing is hard work, with long hours and low pay, and my father says I should study engineering instead. But I think a job should be about more than money. I want to be the person who makes a hard day a little easier for someone.
+
+=== CASE grammar-en-321
+INPUT:
+We took the overnight bus from Delhi to Dharamsala last month and I want to share our experience for other travellers. The bus leaved on time at 7 p.m., which surprised us. The seats were wider than we expected and they reclined almost flat, so my wife slept for most of the way. I did not, because the driver was overtaking trucks on the mountain roads like he was in a race.
+
+We arrived in McLeod Ganj at 5 in the morning, one hour earlier than schedule. There was no one at the bus stand except two taxi drivers which charged us twice the normal fare. Advice: keep some small notes for the taxi, and book the seats in the middle of the bus, they are the less bumpy.
+ONE CORRECT ANSWER (others may also be right):
+We took the overnight bus from Delhi to Dharamsala last month and I want to share our experience for other travellers. The bus left on time at 7 p.m., which surprised us. The seats were wider than we expected and they reclined almost flat, so my wife slept for most of the way. I did not, because the driver was overtaking trucks on the mountain roads as if he was in a race.
+
+We arrived in McLeod Ganj at 5 in the morning, one hour earlier than scheduled. There was no one at the bus stand except two taxi drivers who charged us twice the normal fare. Advice: keep some small notes for the taxi, and book the seats in the middle of the bus. They are the least bumpy.
+LISTED ERRORS: "bus leaved" → "bus left"; "like he was in" → "as if he was in"; "earlier than schedule" → "earlier than scheduled"; "drivers which charged" → "drivers who charged"; "of the bus, they are" → "of the bus. They are"; "the less bumpy" → "the least bumpy"
+--- A
+We took the overnight bus from Delhi to Dharamsala last month and I want to share our experience for other travellers. The bus left on time at 7 p.m., which surprised us. The seats were wider than we expected and they reclined almost flat, so my wife slept for most of the way. I did not, because the driver was overtaking trucks on the mountain roads like he was in a race.
+
+We arrived in McLeod Ganj at 5 in the morning, one hour earlier than scheduled. There was no one at the bus stand except two taxi drivers who charged us twice the normal fare. Advice: keep some small notes for the taxi, and book the seats in the middle of the bus; they are the least bumpy.
+--- B
+We took the overnight bus from Delhi to Dharamsala last month and I want to share our experience for other travelers. The bus left on time at 7 p.m., which surprised us. The seats were wider than we expected and they reclined almost flat, so my wife slept for most of the way. I did not, because the driver was overtaking trucks on the mountain roads like he was in a race.
+
+We arrived in McLeod Ganj at 5 in the morning, one hour earlier than scheduled. There was no one at the bus stand except two taxi drivers who charged us twice the normal fare. Advice: keep some small notes for the taxi, and book the seats in the middle of the bus; they are the least bumpy.
+--- C
+We took the overnight bus from Delhi to Dharamsala last month and I want to share our experience for other travellers. The bus left on time at 7 p.m., which surprised us. The seats were wider than we expected and they reclined almost flat, so my wife slept for most of the way. I did not, because the driver was overtaking trucks on the mountain roads like he was in a race.
+
+We arrived in McLeod Ganj at 5 in the morning, one hour earlier than scheduled. There was no one at the bus stand except two taxi drivers who charged us twice the normal fare. Advice: keep some small notes for the taxi, and book the seats in the middle of the bus, they are the least bumpy.
+
+=== CASE grammar-en-322
+INPUT:
+Momo-la, happy birthday! I am sorry I cannot be there today, the exams start tomorrow and the train takes too long. I will come in two weeks, when the results are out, and I promise to stay for the whole weekend. Please do not cook anything, I will bring momos from the place near the station that you like.
+
+Did Pema give you the shawl? She chose the colour, so if it is wrong, blame her and not I. I have sent a small video to Amala's phone. Ask her to show it to you. Love you very much. Take your medicine!
+ONE CORRECT ANSWER (others may also be right):
+Momo-la, happy birthday! I am sorry I cannot be there today. The exams start tomorrow and the train takes too long. I will come in two weeks, when the results are out, and I promise to stay for the whole weekend. Please do not cook anything. I will bring momos from the place near the station that you like.
+
+Did Pema give you the shawl? She chose the colour, so if it is wrong, blame her and not me. I have sent a small video to Amala's phone. Ask her to show it to you. Love you very much. Take your medicine!
+LISTED ERRORS: "there today, the exams" → "there today. The exams"; "cook anything, I will" → "cook anything. I will"; "and not I." → "and not me."
+--- A
+Momo-la, happy birthday! I am sorry I cannot be there today, the exams start tomorrow and the train takes too long. I will come in two weeks, when the results are out, and I promise to stay for the whole weekend. Please do not cook anything, I will bring momos from the place near the station that you like.
+
+Did Pema give you the shawl? She chose the colour, so if it is wrong, blame her and not me. I have sent a small video to Amala's phone. Ask her to show it to you. Love you very much. Take your medicine!
+--- B
+Momo-la, happy birthday! I am sorry I cannot be there today; the exams start tomorrow and the train takes too long. I will come in two weeks, when the results are out, and I promise to stay for the whole weekend. Please do not cook anything; I will bring momos from the place near the station that you like.
+
+Did Pema give you the shawl? She chose the colour, so if it is wrong, blame her and not me. I have sent a small video to Amala's phone. Ask her to show it to you. Love you very much. Take your medicine!
+--- C
+Momo-la, happy birthday! I am sorry I cannot be there today, the exams start tomorrow and the train takes too long. I will come in two weeks, when the results are out, and I promise to stay for the whole weekend. Please do not cook anything, I will bring momos from the place near the station that you like.
+
+Did Pema give you the shawl? She chose the colour, so if it is wrong, blame her and not me. I have sent a small video to Amala's phone. Ask her to show it to you. Love you very much. Take your medicine!
+
+=== CASE grammar-en-323
+INPUT:
+A group of young Tibetans in Dharamsala has launched a free app that teaches the Tibetan alphabet through games. The app, which took two years to build, is already been downloaded more than 10,000 times since it was released in march.
+
+The team says the idea came from their own childrens, who preferred playing on a phone to sitting with a textbook. "We wanted something that a seven year old would pick up on their own," said the lead developer, Tenzin Nyima. A version for learning basic grammar is planned also for the next year, and the team is looking for volunteers to record the audio in different dialects.
+ONE CORRECT ANSWER (others may also be right):
+A group of young Tibetans in Dharamsala has launched a free app that teaches the Tibetan alphabet through games. The app, which took two years to build, has already been downloaded more than 10,000 times since it was released in March.
+
+The team says the idea came from their own children, who preferred playing on a phone to sitting with a textbook. "We wanted something that a seven-year-old would pick up on their own," said the lead developer, Tenzin Nyima. A version for learning basic grammar is also planned for next year, and the team is looking for volunteers to record the audio in different dialects.
+LISTED ERRORS: "is already been" → "has already been"; "in march" → "in March"; "own childrens" → "own children"; "a seven year old would" → "a seven-year-old would"; "is planned also for" → "is also planned for"; "for the next year" → "for next year"
+--- A
+A group of young Tibetans in Dharamsala has launched a free app that teaches the Tibetan alphabet through games. The app, which took two years to build, has already been downloaded more than 10,000 times since it was released in March.
+
+The team says the idea came from their own children, who preferred playing on a phone to sitting with a textbook. "We wanted something that a seven year old would pick up on their own," said the lead developer, Tenzin Nyima. A version for learning basic grammar is also planned for next year, and the team is looking for volunteers to record the audio in different dialects.
+--- B
+A group of young Tibetans in Dharamsala has launched a free app that teaches the Tibetan alphabet through games. The app, which took two years to build, has already been downloaded more than 10,000 times since it was released in March.
+
+The team says the idea came from their own children, who preferred playing on a phone to sitting with a textbook. "We wanted something that a seven-year-old would pick up on their own," said the lead developer, Tenzin Nyima. A version for learning basic grammar is also planned for next year, and the team is looking for volunteers to record the audio in different dialects.
+--- C
+A group of young Tibetans in Dharamsala has launched a free app that teaches the Tibetan alphabet through games. The app, which took two years to build, has already been downloaded more than 10,000 times since it was released in March.
+
+The team says the idea came from their own children, who preferred playing on a phone to sitting with a textbook. "We wanted something that a seven year old would pick up on their own," said the lead developer, Tenzin Nyima. A version for learning basic grammar is also planned for next year, and the team is looking for volunteers to record the audio in different dialects.
+
+=== CASE grammar-en-324
+INPUT:
+Yesterday was the worse day of my life, or at least of my month. First, I woke up late because my phone has died in the night and the alarm did not ring. Then I ran to the bus stop and the bus was just leaving, the driver saw me and did not stopped.
+
+When I finally reached the office, forty minutes late, my boss was standing at the door. He did not say nothing, he just looked at me. And then, in the meeting, I opened my bag and found that I had bring my roommate's laptop instead of mine. Everybody laughed. I laughed also, but inside I wanted to disappear. Today I put two alarms.
+ONE CORRECT ANSWER (others may also be right):
+Yesterday was the worst day of my life, or at least of my month. First, I woke up late because my phone had died in the night and the alarm did not ring. Then I ran to the bus stop and the bus was just leaving. The driver saw me and did not stop.
+
+When I finally reached the office, forty minutes late, my boss was standing at the door. He did not say anything. He just looked at me. And then, in the meeting, I opened my bag and found that I had brought my roommate's laptop instead of mine. Everybody laughed. I also laughed, but inside I wanted to disappear. Today I set two alarms.
+LISTED ERRORS: "the worse day" → "the worst day"; "phone has died in" → "phone had died in"; "just leaving, the driver" → "just leaving. The driver"; "did not stopped" → "did not stop"; "did not say nothing" → "did not say anything"; "say anything, he just" → "say anything. He just"; "had bring" → "had brought"; "I laughed also" → "I also laughed"; "I put two alarms" → "I set two alarms"
+--- A
+Yesterday was the worst day of my life, or at least of my month. First, I woke up late because my phone had died in the night and the alarm did not ring. Then I ran to the bus stop and the bus was just leaving, the driver saw me and did not stop. When I finally reached the office, forty minutes late, my boss was standing at the door. He did not say anything, he just looked at me. And then, in the meeting, I opened my bag and found that I had brought my roommate's laptop instead of mine. Everybody laughed. I laughed also, but inside I wanted to disappear. Today I put two alarms.
+--- B
+Yesterday was the worst day of my life, or at least of my month. First, I woke up late because my phone had died in the night and the alarm did not ring. Then I ran to the bus stop and the bus was just leaving; the driver saw me and did not stop. When I finally reached the office, forty minutes late, my boss was standing at the door. He did not say anything; he just looked at me. And then, in the meeting, I opened my bag and found that I had brought my roommate's laptop instead of mine. Everybody laughed. I laughed too, but inside I wanted to disappear. Today I set two alarms.
+--- C
+Yesterday was the worst day of my life, or at least of my month. First, I woke up late because my phone had died in the night and the alarm did not ring. Then I ran to the bus stop and the bus was just leaving, the driver saw me and did not stop.
+
+When I finally reached the office, forty minutes late, my boss was standing at the door. He did not say anything, he just looked at me. And then, in the meeting, I opened my bag and found that I had brought my roommate's laptop instead of mine. Everybody laughed. I laughed also, but inside I wanted to disappear. Today I put two alarms.
+
+=== CASE grammar-en-330
+INPUT:
+The Day the River Changed Colour
+
+Every spring the river below our school turns a cloudy green for about a week. Nobody in my class knew why, so our science teacher turned it into a project. We collected water samples at three points along the bank, measured the temperature and looked at the samples under the microscope in the lab.
+
+What we found surprised us. The green colour came from tiny algae that bloom when the snow melts and washes extra minerals down from the hills. The algae are harmless to people, but they use up oxygen at night, which explains why the fishermen say the catch is poor in April. By May, when the water warms up and the flow slows down, the bloom disappears on its own.
+
+We presented our findings at the district science fair and came third. More importantly, the fishermen's association has asked the school to keep taking samples every year, so the project will continue after we leave. I never expected a cloudy green river to teach me so much about how to ask a question properly.
+ONE CORRECT ANSWER (others may also be right):
+The Day the River Changed Colour
+
+Every spring the river below our school turns a cloudy green for about a week. Nobody in my class knew why, so our science teacher turned it into a project. We collected water samples at three points along the bank, measured the temperature and looked at the samples under the microscope in the lab.
+
+What we found surprised us. The green colour came from tiny algae that bloom when the snow melts and washes extra minerals down from the hills. The algae are harmless to people, but they use up oxygen at night, which explains why the fishermen say the catch is poor in April. By May, when the water warms up and the flow slows down, the bloom disappears on its own.
+
+We presented our findings at the district science fair and came third. More importantly, the fishermen's association has asked the school to keep taking samples every year, so the project will continue after we leave. I never expected a cloudy green river to teach me so much about how to ask a question properly.
+LISTED ERRORS: none (the text is correct)
+--- A
+The Day the River Changed Colour
+
+Every spring the river below our school turns a cloudy green for about a week. Nobody in my class knew why, so our science teacher turned it into a project. We collected water samples at three points along the bank, measured the temperature, and looked at the samples under the microscope in the lab.
+
+What we found surprised us. The green colour came from tiny algae that bloom when the snow melts and washes extra minerals down from the hills. The algae are harmless to people, but they use up oxygen at night, which explains why the fishermen say the catch is poor in April. By May, when the water warms up and the flow slows down, the bloom disappears on its own.
+
+We presented our findings at the district science fair and came third. More importantly, the fishermen's association has asked the school to keep taking samples every year, so the project will continue after we leave. I never expected a cloudy green river to teach me so much about how to ask a question properly.
+--- B
+The Day the River Changed Colour
+
+Every spring the river below our school turns a cloudy green for about a week. Nobody in my class knew why, so our science teacher turned it into a project. We collected water samples at three points along the bank, measured the temperature and looked at the samples under the microscope in the lab.
+
+What we found surprised us. The green colour came from tiny algae that bloom when the snow melts and washes extra minerals down from the hills. The algae are harmless to people, but they use up oxygen at night, which explains why the fishermen say the catch is poor in April. By May, when the water warms up and the flow slows down, the bloom disappears on its own.
+
+We presented our findings at the district science fair and came third. More importantly, the fishermen's association has asked the school to keep taking samples every year, so the project will continue after we leave. I never expected a cloudy green river to teach me so much about how to ask a question properly.
+--- C
+The Day the River Changed Colour
+
+Every spring the river below our school turns a cloudy green for about a week. Nobody in my class knows why, so our science teacher turned it into a project. We collected water samples at three points along the bank, measured the temperature and looked at the samples under the microscope in the lab.
+
+What we found surprised us. The green colour came from tiny algae that bloom when the snow melts and washes extra minerals down from the hills. The algae are harmless to people, but they use up oxygen at night, which explains why the fishermen say the catch is poor in April. By May, when the water warms up and the flow slows down, the bloom disappears on its own.
+
+We presented our findings at the district science fair and came third. More importantly, the fishermen's association has asked the school to keep taking samples every year, so the project will continue after we leave. I never expected a cloudy green river to teach me so much about how to ask a question properly.
+
+=== CASE grammar-en-331
+INPUT:
+My village is called Rewalsar and it is in the hills of Himachal Pradesh, about two hours from Mandi. It is a small place, maybe three thousand people, but it is famous because of the lake in the middle of the town. Hindus, Buddhists and sikhs all come to pray at the lake, so on a festival day you can hear three different kinds of music at the same time.
+
+I was born here and I have lived here all my life, except for two years when I studied in Chandigarh. Many of my friends have leaved for the cities and they tell me I should do the same. Maybe they are right. But every time I come back from the city and see the lake from the bus window, I feel that I am home and nowhere else I could be as happy.
+
+My familys small shop is near the main temple. We sell prayer flags, incense and cold drinks to the tourists, and in the winter, when there is not no tourists, we sell vegetables to the neighbours. It is not a rich life, but we have never gone hungry, and my parents were able to send me and my sister to college. I hope one day I can open a guesthouse here, so that the visitors who come for one hour will stay for one night and see the lake in the morning, when the water is still and the monkeys are not yet awake. That is my dream, and I know not if it will come true, but I am working for it.
+ONE CORRECT ANSWER (others may also be right):
+My village is called Rewalsar and it is in the hills of Himachal Pradesh, about two hours from Mandi. It is a small place, maybe three thousand people, but it is famous because of the lake in the middle of the town. Hindus, Buddhists and Sikhs all come to pray at the lake, so on a festival day you can hear three different kinds of music at the same time.
+
+I was born here and I have lived here all my life, except for two years when I studied in Chandigarh. Many of my friends have left for the cities and they tell me I should do the same. Maybe they are right. But every time I come back from the city and see the lake from the bus window, I feel that I am home and nowhere else could I be as happy.
+
+My family's small shop is near the main temple. We sell prayer flags, incense and cold drinks to the tourists, and in the winter, when there are no tourists, we sell vegetables to the neighbours. It is not a rich life, but we have never gone hungry, and my parents were able to send my sister and me to college. I hope one day I can open a guesthouse here, so that the visitors who come for one hour will stay for one night and see the lake in the morning, when the water is still and the monkeys are not yet awake. That is my dream, and I do not know if it will come true, but I am working for it.
+LISTED ERRORS: "and sikhs" → "and Sikhs"; "have leaved" → "have left"; "nowhere else I could be" → "nowhere else could I be"; "My familys small" → "My family's small"; "there is not no tourists" → "there are no tourists"; "send me and my sister" → "send my sister and me"; "I know not if" → "I do not know if"
+--- A
+My village is called Rewalsar and it is in the hills of Himachal Pradesh, about two hours from Mandi. It is a small place, maybe three thousand people, but it is famous because of the lake in the middle of the town. Hindus, Buddhists and Sikhs all come to pray at the lake, so on a festival day you can hear three different kinds of music at the same time.
+
+I was born here and I have lived here all my life, except for two years when I studied in Chandigarh. Many of my friends have left for the cities and they tell me I should do the same. Maybe they are right. But every time I come back from the city and see the lake from the bus window, I feel that I am home and nowhere else could I be as happy.
+
+My family's small shop is near the main temple. We sell prayer flags, incense and cold drinks to the tourists, and in the winter, when there are no tourists, we sell vegetables to the neighbours. It is not a rich life, but we have never gone hungry, and my parents were able to send me and my sister to college. I hope one day I can open a guesthouse here, so that the visitors who come for one hour will stay for one night and see the lake in the morning, when the water is still and the monkeys are not yet awake. That is my dream, and I know not if it will come true, but I am working for it.
+--- B
+My village is called Rewalsar and it is in the hills of Himachal Pradesh, about two hours from Mandi. It is a small place, maybe three thousand people, but it is famous because of the lake in the middle of the town. Hindus, Buddhists and Sikhs all come to pray at the lake, so on a festival day you can hear three different kinds of music at the same time.
+
+I was born here and I have lived here all my life, except for two years when I studied in Chandigarh. Many of my friends have left for the cities and they tell me I should do the same. Maybe they are right. But every time I come back from the city and see the lake from the bus window, I feel that I am home and nowhere else I could be as happy.
+
+My family's small shop is near the main temple. We sell prayer flags, incense and cold drinks to the tourists, and in the winter, when there are no tourists, we sell vegetables to the neighbours. It is not a rich life, but we have never gone hungry, and my parents were able to send me and my sister to college. I hope one day I can open a guesthouse here, so that the visitors who come for one hour will stay for one night and see the lake in the morning, when the water is still and the monkeys are not yet awake. That is my dream, and I know not if it will come true, but I am working for it.
+--- C
+My village is called Rewalsar and it is in the hills of Himachal Pradesh, about two hours from Mandi. It is a small place, maybe three thousand people, but it is famous because of the lake in the middle of the town. Hindus, Buddhists and Sikhs all come to pray at the lake, so on a festival day you can hear three different kinds of music at the same time.
+
+I was born here and I have lived here all my life, except for two years when I studied in Chandigarh. Many of my friends have left for the cities and they tell me I should do the same. Maybe they are right. But every time I come back from the city and see the lake from the bus window, I feel that I am home and nowhere else could I be as happy.
+
+My family's small shop is near the main temple. We sell prayer flags, incense and cold drinks to the tourists, and in the winter, when there are no tourists, we sell vegetables to the neighbours. It is not a rich life, but we have never gone hungry, and my parents were able to send me and my sister to college. I hope one day I can open a guesthouse here, so that the visitors who come for one hour will stay for one night and see the lake in the morning, when the water is still and the monkeys are not yet awake. That is my dream, and I know not if it will come true, but I am working for it.
+
+=== CASE grammar-en-334
+INPUT:
+To the Manager, Sunrise Furniture
+
+Dear Sir,
+
+On 15 January I have ordered a dining table and six chairs from your showroom in Sector 17. The salesman, Mr. Verma, told me that the delivery will be in two weeks and that your team would assemble everything at my home. I paid the full amount, 42,000 rupees, on the same day.
+
+The table arrived on 10 February, almost two weeks late, and only four chairs came with it. The delivery men said the other two chairs was not in stock and that somebody would call me. Nobody called. When I phoned the showroom, Mr. Verma was not there and the person who answered did not knew anything about my order. I called again three times in the following week and every time I got the same answer.
+
+Moreover, the table has on the top a long scratch which was not there in the showroom. I have photos of the table from the showroom and from my house, and I can send them to you. I am a patient person, but this is to much. I request you deliver the remaining chairs within seven days, replace the damaged table top, and apologise for the way your staff have treated me. If I do not receive a satisfactory reply, I will have no choice but to complain to the consumer forum. I have been a customer of your shop since ten years and I never had a problem before, which makes this more disappointing.
+
+Yours faithfully,
+
+Sunita Rawat
+ONE CORRECT ANSWER (others may also be right):
+To the Manager, Sunrise Furniture
+
+Dear Sir,
+
+On 15 January I ordered a dining table and six chairs from your showroom in Sector 17. The salesman, Mr. Verma, told me that the delivery would be in two weeks and that your team would assemble everything at my home. I paid the full amount, 42,000 rupees, on the same day.
+
+The table arrived on 10 February, almost two weeks late, and only four chairs came with it. The delivery men said the other two chairs were not in stock and that somebody would call me. Nobody called. When I phoned the showroom, Mr. Verma was not there and the person who answered did not know anything about my order. I called again three times in the following week and every time I got the same answer.
+
+Moreover, the table has a long scratch on the top which was not there in the showroom. I have photos of the table from the showroom and from my house, and I can send them to you. I am a patient person, but this is too much. I request you to deliver the remaining chairs within seven days, replace the damaged table top, and apologise for the way your staff have treated me. If I do not receive a satisfactory reply, I will have no choice but to complain to the consumer forum. I have been a customer of your shop for ten years and I never had a problem before, which makes this more disappointing.
+
+Yours faithfully,
+
+Sunita Rawat
+LISTED ERRORS: "I have ordered a" → "I ordered a"; "delivery will be in" → "delivery would be in"; "chairs was not" → "chairs were not"; "did not knew" → "did not know"; "has on the top a long scratch" → "has a long scratch on the top"; "is to much" → "is too much"; "request you deliver" → "request you to deliver"; "since ten years" → "for ten years"
+--- A
+To the Manager, Sunrise Furniture
+
+Dear Sir,
+
+On 15 January I ordered a dining table and six chairs from your showroom in Sector 17. The salesman, Mr. Verma, told me that the delivery would be in two weeks and that your team would assemble everything at my home. I paid the full amount, 42,000 rupees, on the same day.
+
+The table arrived on 10 February, almost two weeks late, and only four chairs came with it. The delivery men said the other two chairs were not in stock and that somebody would call me. Nobody called. When I phoned the showroom, Mr. Verma was not there and the person who answered did not know anything about my order. I called again three times in the following week and every time I got the same answer.
+
+Moreover, the table has a long scratch on the top which was not there in the showroom. I have photos of the table from the showroom and from my house, and I can send them to you. I am a patient person, but this is too much. I request you deliver the remaining chairs within seven days, replace the damaged table top, and apologise for the way your staff have treated me. If I do not receive a satisfactory reply, I will have no choice but to complain to the consumer forum. I have been a customer of your shop for ten years and I never had a problem before, which makes this more disappointing.
+
+Yours faithfully,
+
+Sunita Rawat
+--- B
+To the Manager, Sunrise Furniture
+
+Dear Sir,
+
+On 15 January I ordered a dining table and six chairs from your showroom in Sector 17. The salesman, Mr. Verma, told me that the delivery would be in two weeks and that your team would assemble everything at my home. I paid the full amount, 42,000 rupees, on the same day.
+
+The table arrived on 10 February, almost two weeks late, and only four chairs came with it. The delivery men said the other two chairs were not in stock and that somebody would call me. Nobody called. When I phoned the showroom, Mr. Verma was not there and the person who answered did not know anything about my order. I called again three times in the following week and every time I got the same answer.
+
+Moreover, the table has a long scratch on the top which was not there in the showroom. I have photos of the table from the showroom and from my house, and I can send them to you. I am a patient person, but this is too much. I request you deliver the remaining chairs within seven days, replace the damaged table top, and apologise for the way your staff have treated me. If I do not receive a satisfactory reply, I will have no choice but to complain to the consumer forum. I have been a customer of your shop for ten years and I have never had a problem before, which makes this more disappointing.
+
+Yours faithfully,
+
+Sunita Rawat
+--- C
+To the Manager, Sunrise Furniture
+
+Dear Sir,
+
+On 15 January I ordered a dining table and six chairs from your showroom in Sector 17. The salesman, Mr. Verma, told me that the delivery would be in two weeks and that your team would assemble everything at my home. I paid the full amount, 42,000 rupees, on the same day.
+
+The table arrived on 10 February, almost two weeks late, and only four chairs came with it. The delivery men said the other two chairs were not in stock and that somebody would call me. Nobody called. When I phoned the showroom, Mr. Verma was not there and the person who answered did not know anything about my order. I called again three times in the following week and every time I got the same answer.
+
+Moreover, the table has on the top a long scratch which was not there in the showroom. I have photos of the table from the showroom and from my house, and I can send them to you. I am a patient person, but this is too much. I request you deliver the remaining chairs within seven days, replace the damaged table top, and apologise for the way your staff have treated me. If I do not receive a satisfactory reply, I will have no choice but to complain to the consumer forum. I have been a customer of your shop for ten years and I never had a problem before, which makes this more disappointing.
+
+Yours faithfully,
+
+Sunita Rawat
+
+=== CASE grammar-en-336
+INPUT:
+Title: Laptop battery drains even when it is switch off
+
+Hi all, I have a two year old laptop that has started to behave strange. When I shut it down at night with the battery at 100%, the next morning it is at 60 or 70%. It is not sleeping, I checked: the fan is silent and the lights are off. I have already updated the drivers and run the battery test from the manufacturer's website, which says the battery is healthy.
+
+Some things I have tried: turning off the fast startup option, removing all the USB devices and doing a full reset of the power settings. None of them have made any difference. A friend told me that it could be the motherboard, but he is not an expert and neither do I.
+
+Has anybody seen this before? I do not want to pay the service centre 3,000 rupees only for them to tell me that they cannot find nothing. If it helps, the laptop was bought in March 2024 and it is still under the warranty, but the nearest service centre is four hours away, so I would prefer to fix it myself if that is possible. Thanks in advance for any ideas.
+ONE CORRECT ANSWER (others may also be right):
+Title: Laptop battery drains even when it is switched off
+
+Hi all, I have a two-year-old laptop that has started to behave strangely. When I shut it down at night with the battery at 100%, the next morning it is at 60 or 70%. It is not sleeping, I checked: the fan is silent and the lights are off. I have already updated the drivers and run the battery test from the manufacturer's website, which says the battery is healthy.
+
+Some things I have tried: turning off the fast startup option, removing all the USB devices and doing a full reset of the power settings. None of them have made any difference. A friend told me that it could be the motherboard, but he is not an expert and neither am I.
+
+Has anybody seen this before? I do not want to pay the service centre 3,000 rupees only for them to tell me that they cannot find anything. If it helps, the laptop was bought in March 2024 and it is still under the warranty, but the nearest service centre is four hours away, so I would prefer to fix it myself if that is possible. Thanks in advance for any ideas.
+LISTED ERRORS: "is switch off" → "is switched off"; "a two year old laptop" → "a two-year-old laptop"; "behave strange" → "behave strangely"; "neither do I" → "neither am I"; "cannot find nothing" → "cannot find anything"
+--- A
+Title: Laptop battery drains even when it is switched off
+
+Hi all, I have a two year old laptop that has started to behave strangely. When I shut it down at night with the battery at 100%, the next morning it is at 60 or 70%. It is not sleeping, I checked: the fan is silent and the lights are off. I have already updated the drivers and run the battery test from the manufacturer's website, which says the battery is healthy.
+
+Some things I have tried: turning off the fast startup option, removing all the USB devices and doing a full reset of the power settings. None of them have made any difference. A friend told me that it could be the motherboard, but he is not an expert and neither am I.
+
+Has anybody seen this before? I do not want to pay the service centre 3,000 rupees only for them to tell me that they cannot find anything. If it helps, the laptop was bought in March 2024 and it is still under warranty, but the nearest service centre is four hours away, so I would prefer to fix it myself if that is possible. Thanks in advance for any ideas.
+--- B
+Title: Laptop battery drains even when it is switched off
+
+Hi all, I have a two-year-old laptop that has started to behave strangely. When I shut it down at night with the battery at 100%, the next morning it is at 60 or 70%. It is not sleeping, I checked: the fan is silent and the lights are off. I have already updated the drivers and run the battery test from the manufacturer's website, which says the battery is healthy.
+
+Some things I have tried: turning off the fast startup option, removing all the USB devices and doing a full reset of the power settings. None of them have made any difference. A friend told me that it could be the motherboard, but he is not an expert and neither am I.
+
+Has anybody seen this before? I do not want to pay the service centre 3,000 rupees only for them to tell me that they cannot find anything. If it helps, the laptop was bought in March 2024 and it is still under warranty, but the nearest service centre is four hours away, so I would prefer to fix it myself if that is possible. Thanks in advance for any ideas.
+--- C
+Title: Laptop battery drains even when it is switched off
+
+Hi all, I have a two year old laptop that has started to behave strangely. When I shut it down at night with the battery at 100%, the next morning it is at 60 or 70%. It is not sleeping, I checked: the fan is silent and the lights are off. I have already updated the drivers and run the battery test from the manufacturer's website, which says the battery is healthy.
+
+Some things I have tried: turning off the fast startup option, removing all the USB devices and doing a full reset of the power settings. None of them have made any difference. A friend told me that it could be the motherboard, but he is not an expert and neither am I.
+
+Has anybody seen this before? I do not want to pay the service centre 3,000 rupees only for them to tell me that they cannot find anything. If it helps, the laptop was bought in March 2024 and it is still under warranty, but the nearest service centre is four hours away, so I would prefer to fix it myself if that is possible. Thanks in advance for any ideas.
+
+=== CASE grammar-en-338
+INPUT:
+Street Food Diary: One Week in Old Delhi
+
+Monday. I started with the famous parathas in the lane near the Jama masjid. There are at least six shops which all claim to be the original one I chose the one with the longest queue. The paratha with potato was good but the one with dried fruits was strange, to sweet for breakfast.
+
+Wednesday. Chole bhature at a tiny stall behind the metro station. The man has been cooking at the same corner since thirty years and it shows. The bhature was light, the chole was spicy, and the pickle was so sour that my eyes watered. Total cost: fifty rupees and a stomach ache that lasted until evening, but worth it.
+
+Friday. I finally tried the kulfi that everybody keeps telling me about. It is sold from a cart that appears at six and is gone by eight, so you must be fast. The mango one was the most best, the pistachio was fine and the rose one tasted like soap, but my friend liked it, so maybe it is me. Next week: the kebab lanes, if my stomach has forgave me by then.
+ONE CORRECT ANSWER (others may also be right):
+Street Food Diary: One Week in Old Delhi
+
+Monday. I started with the famous parathas in the lane near the Jama Masjid. There are at least six shops which all claim to be the original one. I chose the one with the longest queue. The paratha with potato was good but the one with dried fruits was strange, too sweet for breakfast.
+
+Wednesday. Chole bhature at a tiny stall behind the metro station. The man has been cooking at the same corner for thirty years and it shows. The bhature was light, the chole was spicy, and the pickle was so sour that my eyes watered. Total cost: fifty rupees and a stomach ache that lasted until evening, but worth it.
+
+Friday. I finally tried the kulfi that everybody keeps telling me about. It is sold from a cart that appears at six and is gone by eight, so you must be fast. The mango one was the best, the pistachio was fine and the rose one tasted like soap, but my friend liked it, so maybe it is me. Next week: the kebab lanes, if my stomach has forgiven me by then.
+LISTED ERRORS: "Jama masjid" → "Jama Masjid"; "the original one I chose" → "the original one. I chose"; "strange, to sweet" → "strange, too sweet"; "since thirty years" → "for thirty years"; "the most best" → "the best"; "has forgave me" → "has forgiven me"
+--- A
+Street Food Diary: One Week in Old Delhi
+
+Monday. I started with the famous parathas in the lane near the Jama Masjid. There are at least six shops which all claim to be the original one. I chose the one with the longest queue. The paratha with potato was good, but the one with dried fruits was strange, too sweet for breakfast.
+
+Wednesday. Chole bhature at a tiny stall behind the metro station. The man has been cooking at the same corner for thirty years, and it shows. The bhature was light, the chole was spicy, and the pickle was so sour that my eyes watered. Total cost: fifty rupees and a stomach ache that lasted until evening, but worth it.
+
+Friday. I finally tried the kulfi that everybody keeps telling me about. It is sold from a cart that appears at six and is gone by eight, so you must be fast. The mango one was the best, the pistachio was fine, and the rose one tasted like soap, but my friend liked it, so maybe it is me. Next week: the kebab lanes, if my stomach has forgiven me by then.
+--- B
+Street Food Diary: One Week in Old Delhi
+
+Monday. I started with the famous parathas in the lane near the Jama Masjid. There are at least six shops which all claim to be the original one. I chose the one with the longest queue. The paratha with potato was good but the one with dried fruits was strange, too sweet for breakfast.
+
+Wednesday. Chole bhature at a tiny stall behind the metro station. The man has been cooking at the same corner for thirty years and it shows. The bhature was light, the chole was spicy, and the pickle was so sour that my eyes watered. Total cost: fifty rupees and a stomach ache that lasted until evening, but worth it.
+
+Friday. I finally tried the kulfi that everybody keeps telling me about. It is sold from a cart that appears at six and is gone by eight, so you must be fast. The mango one was the best, the pistachio was fine, and the rose one tasted like soap, but my friend liked it, so maybe it is me. Next week: the kebab lanes, if my stomach has forgiven me by then.
+--- C
+Street Food Diary: One Week in Old Delhi
+
+Monday. I started with the famous parathas in the lane near the Jama Masjid. There are at least six shops which all claim to be the original one. I chose the one with the longest queue. The paratha with potato was good but the one with dried fruits was strange, too sweet for breakfast.
+
+Wednesday. Chole bhature at a tiny stall behind the metro station. The man has been cooking at the same corner for thirty years and it shows. The bhature was light, the chole was spicy, and the pickle was so sour that my eyes watered. Total cost: fifty rupees and a stomach ache that lasted until evening, but worth it.
+
+Friday. I finally tried the kulfi that everybody keeps telling me about. It is sold from a cart that appears at six and is gone by eight, so you must be fast. The mango one was the best, the pistachio was fine and the rose one tasted like soap, but my friend liked it, so maybe it is me. Next week: the kebab lanes, if my stomach has forgiven me by then.
+
+=== CASE grammar-en-339
+INPUT:
+Guys, update about the trek on the weekend of the 14th.
+
+I spoke to the guide today and the plan is as follows. We will leave from the bus stand at 5 a.m. on Saturday, not 6, because the road is closed for two hours in the morning for repairs. The bus will take us to the village at the end of the road, and from there we walk around four hours to the lake. The guide said the path is easy but there is one steep section near the top, so bring proper shoes, not sandals.
+
+We will camp at the lake. The guide provides the tents and the food, but we need to bring our own sleeping bags and at least two litres of water each. It will be cold at night, maybe close to zero, so a warm jacket is a must. Also, there is no network at the lake, so tell your family before we leave that you will be out of contact until Sunday evening.
+
+Cost is 2,500 per person, which includes the bus, the guide, the food and the camping fee. Please send me the money until Wednesday so I can confirm with the guide. Those whom have not yet told me if they are coming, please do it today we have only two places left and other people are asking.
+ONE CORRECT ANSWER (others may also be right):
+Guys, update about the trek on the weekend of the 14th.
+
+I spoke to the guide today and the plan is as follows. We will leave from the bus stand at 5 a.m. on Saturday, not 6, because the road is closed for two hours in the morning for repairs. The bus will take us to the village at the end of the road, and from there we walk around four hours to the lake. The guide said the path is easy but there is one steep section near the top, so bring proper shoes, not sandals.
+
+We will camp at the lake. The guide provides the tents and the food, but we need to bring our own sleeping bags and at least two litres of water each. It will be cold at night, maybe close to zero, so a warm jacket is a must. Also, there is no network at the lake, so tell your family before we leave that you will be out of contact until Sunday evening.
+
+Cost is 2,500 per person, which includes the bus, the guide, the food and the camping fee. Please send me the money by Wednesday so I can confirm with the guide. Those who have not yet told me if they are coming, please do it today. We have only two places left and other people are asking.
+LISTED ERRORS: "money until Wednesday" → "money by Wednesday"; "Those whom have not" → "Those who have not"; "do it today we have" → "do it today. We have"
+--- A
+Guys, update about the trek on the weekend of the 14th.
+
+I spoke to the guide today and the plan is as follows. We will leave from the bus stand at 5 a.m. on Saturday, not 6, because the road is closed for two hours in the morning for repairs. The bus will take us to the village at the end of the road, and from there we walk around four hours to the lake. The guide said the path is easy but there is one steep section near the top, so bring proper shoes, not sandals.
+
+We will camp at the lake. The guide provides the tents and the food, but we need to bring our own sleeping bags and at least two litres of water each. It will be cold at night, maybe close to zero, so a warm jacket is a must. Also, there is no network at the lake, so tell your family before we leave that you will be out of contact until Sunday evening.
+
+Cost is 2,500 per person, which includes the bus, the guide, the food and the camping fee. Please send me the money until Wednesday so I can confirm with the guide. Those who have not yet told me if they are coming, please do it today; we have only two places left and other people are asking.
+--- B
+Guys, update about the trek on the weekend of the 14th.
+
+I spoke to the guide today and the plan is as follows. We will leave from the bus stand at 5 a.m. on Saturday, not 6, because the road is closed for two hours in the morning for repairs. The bus will take us to the village at the end of the road, and from there we walk around four hours to the lake. The guide said the path is easy but there is one steep section near the top, so bring proper shoes, not sandals.
+
+We will camp at the lake. The guide provides the tents and the food, but we need to bring our own sleeping bags and at least two litres of water each. It will be cold at night, maybe close to zero, so a warm jacket is a must. Also, there is no network at the lake, so tell your family before we leave that you will be out of contact until Sunday evening.
+
+Cost is 2,500 per person, which includes the bus, the guide, the food and the camping fee. Please send me the money by Wednesday so I can confirm with the guide. Those who have not yet told me if they are coming, please do it today; we have only two places left and other people are asking.
+--- C
+Guys, update about the trek on the weekend of the 14th.
+
+I spoke to the guide today and the plan is as follows. We will leave from the bus stand at 5 a.m. on Saturday, not 6, because the road is closed for two hours in the morning for repairs. The bus will take us to the village at the end of the road, and from there we walk around four hours to the lake. The guide said the path is easy but there is one steep section near the top, so bring proper shoes, not sandals.
+
+We will camp at the lake. The guide provides the tents and the food, but we need to bring our own sleeping bags and at least two litres of water each. It will be cold at night, maybe close to zero, so a warm jacket is a must. Also, there is no network at the lake, so tell your family before we leave that you will be out of contact until Sunday evening.
+
+Cost is 2,500 per person, which includes the bus, the guide, the food and the camping fee. Please send me the money until Wednesday so I can confirm with the guide. Those who have not yet told me if they are coming, please do it today; we have only two places left and other people are asking.
+
+=== CASE grammar-en-340
+INPUT:
+Why Young Tibetans Should Learn Their Language
+
+Many of my friends in the settlement speak Tibetan with their parents but prefer English or Hindi with each other. They say Tibetan is for home and prayers, and that it is not useful for jobs or for the internet. I understand this feeling because I use to think the same way. But in the last two years I have changed my mind, and I want to explain why.
+
+First, a language is not only a tool for communication it is a way of seeing the world. There are words in Tibetan for feelings and ideas that do not exist in English, and when we stop using them, we lose those ideas too. Second, our grandparents are the last generation who grew up in Tibet. If we cannot speak with them properly, their stories will die with them, and no book or video can replace that. Third, and this is practical, there are now many jobs which need Tibetan: translation, teaching, media, work in the monasteries and in the government offices. The people who can read and write the language well are less than you think.
+
+I am not saying we should stop learning English, which has gave us the world. But we can hold two languages in one head millions of people do it. What we need is not more pressure from the parents but more interesting things to do in Tibetan: films, songs, games, apps. If the language is fun, the children will come to it theirselves. And if it is only for scolding and praying, they will keep running away from it, like I did.
+ONE CORRECT ANSWER (others may also be right):
+Why Young Tibetans Should Learn Their Language
+
+Many of my friends in the settlement speak Tibetan with their parents but prefer English or Hindi with each other. They say Tibetan is for home and prayers, and that it is not useful for jobs or for the internet. I understand this feeling because I used to think the same way. But in the last two years I have changed my mind, and I want to explain why.
+
+First, a language is not only a tool for communication. It is a way of seeing the world. There are words in Tibetan for feelings and ideas that do not exist in English, and when we stop using them, we lose those ideas too. Second, our grandparents are the last generation who grew up in Tibet. If we cannot speak with them properly, their stories will die with them, and no book or video can replace that. Third, and this is practical, there are now many jobs which need Tibetan: translation, teaching, media, work in the monasteries and in the government offices. The people who can read and write the language well are fewer than you think.
+
+I am not saying we should stop learning English, which has given us the world. But we can hold two languages in one head. Millions of people do it. What we need is not more pressure from the parents but more interesting things to do in Tibetan: films, songs, games, apps. If the language is fun, the children will come to it themselves. And if it is only for scolding and praying, they will keep running away from it, like I did.
+LISTED ERRORS: "I use to think" → "I used to think"; "for communication it is" → "for communication. It is"; "are less than you think" → "are fewer than you think"; "has gave us" → "has given us"; "one head millions of" → "one head. Millions of"; "theirselves" → "themselves"
+--- A
+Why Young Tibetans Should Learn Their Language
+
+Many of my friends in the settlement speak Tibetan with their parents but prefer English or Hindi with each other. They say Tibetan is for home and prayers, and that it is not useful for jobs or for the internet. I understand this feeling because I used to think the same way. But in the last two years I have changed my mind, and I want to explain why.
+
+First, a language is not only a tool for communication; it is a way of seeing the world. There are words in Tibetan for feelings and ideas that do not exist in English, and when we stop using them, we lose those ideas too. Second, our grandparents are the last generation who grew up in Tibet. If we cannot speak with them properly, their stories will die with them, and no book or video can replace that. Third, and this is practical, there are now many jobs which need Tibetan: translation, teaching, media, work in the monasteries and in the government offices. The people who can read and write the language well are fewer than you think.
+
+I am not saying we should stop learning English, which has given us the world. But we can hold two languages in one head; millions of people do it. What we need is not more pressure from the parents but more interesting things to do in Tibetan: films, songs, games, apps. If the language is fun, the children will come to it themselves. And if it is only for scolding and praying, they will keep running away from it, like I did.
+--- B
+Why Young Tibetans Should Learn Their Language
+
+Many of my friends in the settlement speak Tibetan with their parents but prefer English or Hindi with each other. They say Tibetan is for home and prayers, and that it is not useful for jobs or for the internet. I understand this feeling because I used to think the same way. But in the last two years I have changed my mind, and I want to explain why.
+
+First, a language is not only a tool for communication; it is a way of seeing the world. There are words in Tibetan for feelings and ideas that do not exist in English, and when we stop using them, we lose those ideas too. Second, our grandparents are the last generation who grew up in Tibet. If we cannot speak with them properly, their stories will die with them, and no book or video can replace that. Third, and this is practical, there are now many jobs which need Tibetan: translation, teaching, media, work in the monasteries and in the government offices. The people who can read and write the language well are fewer than you think.
+
+I am not saying we should stop learning English, which has given us the world. But we can hold two languages in one head; millions of people do it. What we need is not more pressure from the parents but more interesting things to do in Tibetan: films, songs, games, apps. If the language is fun, the children will come to it themselves. And if it is only for scolding and praying, they will keep running away from it, like I did.
+--- C
+Why Young Tibetans Should Learn Their Language
+
+Many of my friends in the settlement speak Tibetan with their parents but prefer English or Hindi with each other. They say Tibetan is for home and prayers, and that it is not useful for jobs or for the internet. I understand this feeling because I used to think the same way. But in the last two years I have changed my mind, and I want to explain why.
+
+First, a language is not only a tool for communication; it is a way of seeing the world. There are words in Tibetan for feelings and ideas that do not exist in English, and when we stop using them, we lose those ideas too. Second, our grandparents are the last generation who grew up in Tibet. If we cannot speak with them properly, their stories will die with them, and no book or video can replace that. Third, and this is practical, there are now many jobs which need Tibetan: translation, teaching, media, work in the monasteries and in the government offices. The people who can read and write the language well are less than you think.
+
+I am not saying we should stop learning English, which has given us the world. But we can hold two languages in one head; millions of people do it. What we need is not more pressure from the parents but more interesting things to do in Tibetan: films, songs, games, apps. If the language is fun, the children will come to it themselves. And if it is only for scolding and praying, they will keep running away from it, like I did.
+
+=== CASE grammar-en-345
+INPUT:
+Review of the Himalayan View Guesthouse, Kalimpong.
+
+We stayed here for five nights in April with our two children, aged six and nine. The guesthouse is on a hill about fifteen minutes walk from the market, and the view from the terrace is exactly like in the photos: a line of snow mountains in the morning, clouds by noon and the lights of the town at night.
+
+The rooms are large and clean, with hot water all day, which is not common in this area. Our children loved the garden, where the owner keeps rabbits and a very old dog that follow them everywhere. The breakfast was simple but fresh, eggs, toast, fruit and the best tea we drank in the whole trip, and the owner's wife cooked dinner for us twice when we were too tired to go down to the town.
+
+Two warnings. The road up to the guesthouse is steep and narrow, so if you are coming by taxi, tell the driver in advance or he will refuse at the bottom. And there is no WiFi in the rooms, only in the lounge, which for us was a plus but may not be for everyone. We will come back for sure, and next time we will stay longer.
+ONE CORRECT ANSWER (others may also be right):
+Review of the Himalayan View Guesthouse, Kalimpong.
+
+We stayed here for five nights in April with our two children, aged six and nine. The guesthouse is on a hill about fifteen minutes' walk from the market, and the view from the terrace is exactly like the photos: a line of snow mountains in the morning, clouds by noon and the lights of the town at night.
+
+The rooms are large and clean, with hot water all day, which is not common in this area. Our children loved the garden, where the owner keeps rabbits and a very old dog that follows them everywhere. The breakfast was simple but fresh, eggs, toast, fruit and the best tea we drank on the whole trip, and the owner's wife cooked dinner for us twice when we were too tired to go down to the town.
+
+Two warnings. The road up to the guesthouse is steep and narrow, so if you are coming by taxi, tell the driver in advance or he will refuse at the bottom. And there is no WiFi in the rooms, only in the lounge, which for us was a plus but may not be for everyone. We will come back for sure, and next time we will stay longer.
+LISTED ERRORS: "fifteen minutes walk" → "fifteen minutes' walk"; "exactly like in the photos" → "exactly like the photos"; "dog that follow them" → "dog that follows them"; "in the whole trip" → "on the whole trip"
+--- A
+Review of the Himalayan View Guesthouse, Kalimpong.
+
+We stayed here for five nights in April with our two children, aged six and nine. The guesthouse is on a hill about fifteen minutes walk from the market, and the view from the terrace is exactly like in the photos: a line of snow mountains in the morning, clouds by noon and the lights of the town at night.
+
+The rooms are large and clean, with hot water all day, which is not common in this area. Our children loved the garden, where the owner keeps rabbits and a very old dog that follows them everywhere. The breakfast was simple but fresh, eggs, toast, fruit and the best tea we drank on the whole trip, and the owner's wife cooked dinner for us twice when we were too tired to go down to the town.
+
+Two warnings. The road up to the guesthouse is steep and narrow, so if you are coming by taxi, tell the driver in advance or he will refuse at the bottom. And there is no WiFi in the rooms, only in the lounge, which for us was a plus but may not be for everyone. We will come back for sure, and next time we will stay longer.
+--- B
+Review of the Himalayan View Guesthouse, Kalimpong.
+
+We stayed here for five nights in April with our two children, aged six and nine. The guesthouse is on a hill about fifteen minutes' walk from the market, and the view from the terrace is exactly like in the photos: a line of snow mountains in the morning, clouds by noon, and the lights of the town at night.
+
+The rooms are large and clean, with hot water all day, which is not common in this area. Our children loved the garden, where the owner keeps rabbits and a very old dog that follows them everywhere. The breakfast was simple but fresh: eggs, toast, fruit, and the best tea we drank in the whole trip, and the owner's wife cooked dinner for us twice when we were too tired to go down to the town.
+
+Two warnings. The road up to the guesthouse is steep and narrow, so if you are coming by taxi, tell the driver in advance or he will refuse at the bottom. And there is no WiFi in the rooms, only in the lounge, which for us was a plus but may not be for everyone. We will come back for sure, and next time we will stay longer.
+--- C
+Review of the Himalayan View Guesthouse, Kalimpong.
+
+We stayed here for five nights in April with our two children, aged six and nine. The guesthouse is on a hill about fifteen minutes walk from the market, and the view from the terrace is exactly like in the photos: a line of snow mountains in the morning, clouds by noon and the lights of the town at night.
+
+The rooms are large and clean, with hot water all day, which is not common in this area. Our children loved the garden, where the owner keeps rabbits and a very old dog that follows them everywhere. The breakfast was simple but fresh, eggs, toast, fruit and the best tea we drank in the whole trip, and the owner's wife cooked dinner for us twice when we were too tired to go down to the town.
+
+Two warnings. The road up to the guesthouse is steep and narrow, so if you are coming by taxi, tell the driver in advance or he will refuse at the bottom. And there is no WiFi in the rooms, only in the lounge, which for us was a plus but may not be for everyone. We will come back for sure, and next time we will stay longer.
+
+=== CASE grammar-en-346
+INPUT:
+Dear Sir,
+
+I am Sonam Topgyal, father of Tenzin Dawa in class 8 of your school. I am writing this letter to you because of a problem which my son is facing since some months, and which I think the school should know about.
+
+Tenzin is a good boy and the teachers have never complained about him until this year. But since the new session started, he does not want to go to the school. First we thought he is just lazy, but then his mother found out from another parent that some boys from class 9 are taking his tiffin money every day near the gate. They told him that if he tells anybody, they will beat him. He was so afraid that he said nothing to us for two months.
+
+I do not want to make a big trouble and I know that boys sometimes fights. But this is not fighting, this is stealing from a small boy who is afraid. I request you to talk with the class 9 teacher and find out who's these boys are. I also request that a teacher should be present at the gate in the mornings, atleast for some weeks. My son is ready to tell the names, but only if he can be sure that nobody will punish him for it. Please call me on the number below any time I am available in the evenings after six.
+
+Yours faithfully,
+
+Sonam Topgyal
+ONE CORRECT ANSWER (others may also be right):
+Dear Sir,
+
+I am Sonam Topgyal, father of Tenzin Dawa in class 8 of your school. I am writing this letter to you because of a problem which my son has been facing for some months, and which I think the school should know about.
+
+Tenzin is a good boy and the teachers have never complained about him until this year. But since the new session started, he does not want to go to school. First we thought he was just lazy, but then his mother found out from another parent that some boys from class 9 are taking his tiffin money every day near the gate. They told him that if he tells anybody, they will beat him. He was so afraid that he said nothing to us for two months.
+
+I do not want to make big trouble and I know that boys sometimes fight. But this is not fighting, this is stealing from a small boy who is afraid. I request you to talk with the class 9 teacher and find out who these boys are. I also request that a teacher should be present at the gate in the mornings, at least for some weeks. My son is ready to tell the names, but only if he can be sure that nobody will punish him for it. Please call me on the number below any time. I am available in the evenings after six.
+
+Yours faithfully,
+
+Sonam Topgyal
+LISTED ERRORS: "my son is facing since" → "my son has been facing since"; "since some months" → "for some months"; "go to the school" → "go to school"; "thought he is just" → "thought he was just"; "make a big trouble" → "make big trouble"; "boys sometimes fights" → "boys sometimes fight"; "who's these boys" → "who these boys"; "atleast" → "at least"; "any time I am available" → "any time. I am available"
+--- A
+Dear Sir,
+
+I am Sonam Topgyal, father of Tenzin Dawa in class 8 of your school. I am writing this letter to you because of a problem which my son has been facing for some months, and which I think the school should know about.
+
+Tenzin is a good boy and the teachers have never complained about him until this year. But since the new session started, he does not want to go to school. First we thought he is just lazy, but then his mother found out from another parent that some boys from class 9 are taking his tiffin money every day near the gate. They told him that if he tells anybody, they will beat him. He was so afraid that he said nothing to us for two months.
+
+I do not want to make a big trouble and I know that boys sometimes fight. But this is not fighting, this is stealing from a small boy who is afraid. I request you to talk with the class 9 teacher and find out who these boys are. I also request that a teacher should be present at the gate in the mornings, at least for some weeks. My son is ready to tell the names, but only if he can be sure that nobody will punish him for it. Please call me on the number below any time I am available in the evenings after six.
+
+Yours faithfully,
+
+Sonam Topgyal
+--- B
+Dear Sir,
+
+I am Sonam Topgyal, father of Tenzin Dawa in class 8 of your school. I am writing this letter to you because of a problem which my son has been facing for some months, and which I think the school should know about.
+
+Tenzin is a good boy and the teachers have never complained about him until this year. But since the new session started, he does not want to go to school. First we thought he is just lazy, but then his mother found out from another parent that some boys from class 9 are taking his tiffin money every day near the gate. They told him that if he tells anybody, they will beat him. He was so afraid that he said nothing to us for two months.
+
+I do not want to make a big trouble and I know that boys sometimes fight. But this is not fighting, this is stealing from a small boy who is afraid. I request you to talk with the class 9 teacher and find out who these boys are. I also request that a teacher should be present at the gate in the mornings, at least for some weeks. My son is ready to tell the names, but only if he can be sure that nobody will punish him for it. Please call me on the number below any time I am available in the evenings after six.
+
+Yours faithfully,
+
+Sonam Topgyal
+--- C
+Dear Sir,
+
+I am Sonam Topgyal, father of Tenzin Dawa in class 8 of your school. I am writing this letter to you because of a problem which my son has been facing for some months, and which I think the school should know about.
+
+Tenzin is a good boy and the teachers have never complained about him until this year. But since the new session started, he does not want to go to school. First we thought he is just lazy, but then his mother found out from another parent that some boys from class 9 are taking his tiffin money every day near the gate. They told him that if he tells anybody, they will beat him. He was so afraid that he said nothing to us for two months.
+
+I do not want to make a big trouble and I know that boys sometimes fight. But this is not fighting, this is stealing from a small boy who is afraid. I request you to talk with the class 9 teacher and find out who these boys are. I also request that a teacher should be present at the gate in the mornings, at least for some weeks. My son is ready to tell the names, but only if he can be sure that nobody will punish him for it. Please call me on the number below any time. I am available in the evenings after six.
+
+Yours faithfully,
+
+Sonam Topgyal
+
+=== CASE grammar-en-347
+INPUT:
+The bookshop on Nehru Road closed last month, and I only found out when I walked past and saw the shutters down. I had not been inside for at least a year, maybe two. Nobody had; that was the problem. We all loved the idea of the shop more than we loved buying books there.
+
+The owner, Mr. Banerjee, had run it for thirty-one years. He knew every regular by name and by taste, and he had a habit of putting a book aside for you before you knew you wanted it. When I was fifteen he handed me a worn copy of a novel about a lighthouse keeper and said, "This one is yours." He was right. I still have it.
+
+I asked around and learned that he has moved to his daughters house in Siliguri and that the shop will become a mobile phone store. There is not nothing wrong with mobile phone stores. We have four on the same road already, and they are all doing fine. But I keep thinking about the books that nobody will put aside for a fifteen year old now, and about how easy it was to let the shop die by simply not going in. I bought three books online last week. It did not feel the same it never will.
+ONE CORRECT ANSWER (others may also be right):
+The bookshop on Nehru Road closed last month, and I only found out when I walked past and saw the shutters down. I had not been inside for at least a year, maybe two. Nobody had; that was the problem. We all loved the idea of the shop more than we loved buying books there.
+
+The owner, Mr. Banerjee, had run it for thirty-one years. He knew every regular by name and by taste, and he had a habit of putting a book aside for you before you knew you wanted it. When I was fifteen he handed me a worn copy of a novel about a lighthouse keeper and said, "This one is yours." He was right. I still have it.
+
+I asked around and learned that he has moved to his daughter's house in Siliguri and that the shop will become a mobile phone store. There is nothing wrong with mobile phone stores. We have four on the same road already, and they are all doing fine. But I keep thinking about the books that nobody will put aside for a fifteen-year-old now, and about how easy it was to let the shop die by simply not going in. I bought three books online last week. It did not feel the same. It never will.
+LISTED ERRORS: "his daughters house" → "his daughter's house"; "is not nothing wrong" → "is nothing wrong"; "a fifteen year old now" → "a fifteen-year-old now"; "the same it never will" → "the same. It never will"
+--- A
+The bookshop on Nehru Road closed last month, and I only found out when I walked past and saw the shutters down. I had not been inside for at least a year, maybe two. Nobody had; that was the problem. We all loved the idea of the shop more than we loved buying books there.
+
+The owner, Mr. Banerjee, had run it for thirty-one years. He knew every regular by name and by taste, and he had a habit of putting a book aside for you before you knew you wanted it. When I was fifteen he handed me a worn copy of a novel about a lighthouse keeper and said, "This one is yours." He was right. I still have it.
+
+I asked around and learned that he has moved to his daughter's house in Siliguri and that the shop will become a mobile phone store. There is nothing wrong with mobile phone stores. We have four on the same road already, and they are all doing fine. But I keep thinking about the books that nobody will put aside for a fifteen-year-old now, and about how easy it was to let the shop die by simply not going in. I bought three books online last week. It did not feel the same. It never will.
+--- B
+The bookshop on Nehru Road closed last month, and I only found out when I walked past and saw the shutters down. I had not been inside for at least a year, maybe two. Nobody had; that was the problem. We all loved the idea of the shop more than we loved buying books there.
+
+The owner, Mr. Banerjee, had run it for thirty-one years. He knew every regular by name and by taste, and he had a habit of putting a book aside for you before you knew you wanted it. When I was fifteen he handed me a worn copy of a novel about a lighthouse keeper and said, "This one is yours." He was right. I still have it.
+
+I asked around and learned that he has moved to his daughter's house in Siliguri and that the shop will become a mobile phone store. There is nothing wrong with mobile phone stores. We have four on the same road already, and they are all doing fine. But I keep thinking about the books that nobody will put aside for a fifteen-year-old now, and about how easy it was to let the shop die by simply not going in. I bought three books online last week. It did not feel the same; it never will.
+--- C
+The bookshop on Nehru Road closed last month, and I only found out when I walked past and saw the shutters down. I had not been inside for at least a year, maybe two. Nobody had; that was the problem. We all loved the idea of the shop more than we loved buying books there.
+
+The owner, Mr. Banerjee, had run it for thirty-one years. He knew every regular by name and by taste, and he had a habit of putting a book aside for you before you knew you wanted it. When I was fifteen he handed me a worn copy of a novel about a lighthouse keeper and said, "This one is yours." He was right. I still have it.
+
+I asked around and learned that he has moved to his daughter's house in Siliguri and that the shop will become a mobile phone store. There is nothing wrong with mobile phone stores. We have four on the same road already, and they are all doing fine. But I keep thinking about the books that nobody will put aside for a fifteen-year-old now, and about how easy it was to let the shop die by simply not going in. I bought three books online last week. It did not feel the same. It never will.
+
+=== CASE grammar-en-348
+INPUT:
+Six months ago I moved from my village to Bangalore for work, and today I want to write about the things nobody told me before I came.
+
+First, the loneliness. In the village you cannot walk to the shop without meeting ten people who know your mother. Here I can go a whole week without anybody saying my name. It is not that people are unkind they are simply busy, and they have their own lives that were full before I arrived. I did not expected how much that would hurt.
+
+Second, the money. My salary looked big on paper, but the rent for a single room is almost half of it, and the rest goes to food, transport and sending something home. I have learned to cook, which my mother finds very funny. I have also learned that the small shops near the office are more cheaper than the big supermarket, and that the fruit seller at the corner will give you a better price if you speak with him in Kannada, even badly.
+
+Third, and this is the good part: I have found a small group of people from the hills who meet every Sunday in a park near the station. We bring food, we speak in our own language, and for three hours the city becomes less big. If you are from the hills and you are reading this, come. We are always there, rain or shine, and somebody always brings to many momos.
+ONE CORRECT ANSWER (others may also be right):
+Six months ago I moved from my village to Bangalore for work, and today I want to write about the things nobody told me before I came.
+
+First, the loneliness. In the village you cannot walk to the shop without meeting ten people who know your mother. Here I can go a whole week without anybody saying my name. It is not that people are unkind. They are simply busy, and they have their own lives that were full before I arrived. I did not expect how much that would hurt.
+
+Second, the money. My salary looked big on paper, but the rent for a single room is almost half of it, and the rest goes to food, transport and sending something home. I have learned to cook, which my mother finds very funny. I have also learned that the small shops near the office are cheaper than the big supermarket, and that the fruit seller at the corner will give you a better price if you speak with him in Kannada, even badly.
+
+Third, and this is the good part: I have found a small group of people from the hills who meet every Sunday in a park near the station. We bring food, we speak in our own language, and for three hours the city becomes smaller. If you are from the hills and you are reading this, come. We are always there, rain or shine, and somebody always brings too many momos.
+LISTED ERRORS: "are unkind they are" → "are unkind. They are"; "did not expected" → "did not expect"; "more cheaper" → "cheaper"; "becomes less big" → "becomes smaller"; "brings to many" → "brings too many"
+--- A
+Six months ago I moved from my village to Bangalore for work, and today I want to write about the things nobody told me before I came.
+
+First, the loneliness. In the village you cannot walk to the shop without meeting ten people who know your mother. Here I can go a whole week without anybody saying my name. It is not that people are unkind; they are simply busy, and they have their own lives that were full before I arrived. I did not expect how much that would hurt.
+
+Second, the money. My salary looked big on paper, but the rent for a single room is almost half of it, and the rest goes to food, transport and sending something home. I have learned to cook, which my mother finds very funny. I have also learned that the small shops near the office are cheaper than the big supermarket, and that the fruit seller at the corner will give you a better price if you speak with him in Kannada, even badly.
+
+Third, and this is the good part: I have found a small group of people from the hills who meet every Sunday in a park near the station. We bring food, we speak in our own language, and for three hours the city becomes less big. If you are from the hills and you are reading this, come. We are always there, rain or shine, and somebody always brings too many momos.
+--- B
+Six months ago I moved from my village to Bangalore for work, and today I want to write about the things nobody told me before I came.
+
+First, the loneliness. In the village you cannot walk to the shop without meeting ten people who know your mother. Here I can go a whole week without anybody saying my name. It is not that people are unkind; they are simply busy, and they have their own lives that were full before I arrived. I did not expect how much that would hurt.
+
+Second, the money. My salary looked big on paper, but the rent for a single room is almost half of it, and the rest goes to food, transport, and sending something home. I have learned to cook, which my mother finds very funny. I have also learned that the small shops near the office are cheaper than the big supermarket, and that the fruit seller at the corner will give you a better price if you speak with him in Kannada, even badly.
+
+Third, and this is the good part: I have found a small group of people from the hills who meet every Sunday in a park near the station. We bring food, we speak in our own language, and for three hours the city becomes less big. If you are from the hills and you are reading this, come. We are always there, rain or shine, and somebody always brings too many momos.
+--- C
+Six months ago I moved from my village to Bangalore for work, and today I want to write about the things nobody told me before I came.
+
+First, the loneliness. In the village you cannot walk to the shop without meeting ten people who know your mother. Here I can go a whole week without anybody saying my name. It is not that people are unkind; they are simply busy, and they have their own lives that were full before I arrived. I did not expect how much that would hurt.
+
+Second, the money. My salary looked big on paper, but the rent for a single room is almost half of it, and the rest goes to food, transport and sending something home. I have learned to cook, which my mother finds very funny. I have also learned that the small shops near the office are cheaper than the big supermarket, and that the fruit seller at the corner will give you a better price if you speak with him in Kannada, even badly.
+
+Third, and this is the good part: I have found a small group of people from the hills who meet every Sunday in a park near the station. We bring food, we speak in our own language, and for three hours the city becomes less big. If you are from the hills and you are reading this, come. We are always there, rain or shine, and somebody always brings too many momos.
+
+=== CASE grammar-en-349
+INPUT:
+Hello everyone, I am looking for some advice about organising a Losar celebration in our university. We are a small group of Tibetan students, about fifteen, in a college where most people has never heard of Losar, and we want to do something more than just eat momos in a hostel room.
+
+Last year we tried to organise a small event but it did not went well. We booked a hall, cooked for fifty people and only twelve came, mostly our own friends. I think the problem was that we did not explained what the festival is about, so the other students did not saw why they should come.
+
+This year we want to do it properly. Our ideas so far: a short talk about Losar with photos, a demonstration of how to make khapse, a small performance of a traditional dance and then food for everyone. The college has agreed to give us the auditorium for free on the Saturday before Losar, and the Tibetan association in the city has offered to lend us costumes.
+
+My questions are these. How do we make feel welcome the people who are not Tibetan without making the event feel like a lecture? Is it better to charge a small entry fee or to keep it free? And has anybody organised something similar in a Indian college and can share what worked? Any suggestions are welcome, and if you are in Pune, come and join us!
+ONE CORRECT ANSWER (others may also be right):
+Hello everyone, I am looking for some advice about organising a Losar celebration in our university. We are a small group of Tibetan students, about fifteen, in a college where most people have never heard of Losar, and we want to do something more than just eat momos in a hostel room.
+
+Last year we tried to organise a small event but it did not go well. We booked a hall, cooked for fifty people and only twelve came, mostly our own friends. I think the problem was that we did not explain what the festival is about, so the other students did not see why they should come.
+
+This year we want to do it properly. Our ideas so far: a short talk about Losar with photos, a demonstration of how to make khapse, a small performance of a traditional dance and then food for everyone. The college has agreed to give us the auditorium for free on the Saturday before Losar, and the Tibetan association in the city has offered to lend us costumes.
+
+My questions are these. How do we make the people who are not Tibetan feel welcome without making the event feel like a lecture? Is it better to charge a small entry fee or to keep it free? And has anybody organised something similar in an Indian college and can share what worked? Any suggestions are welcome, and if you are in Pune, come and join us!
+LISTED ERRORS: "most people has never" → "most people have never"; "did not went" → "did not go"; "did not explained" → "did not explain"; "did not saw" → "did not see"; "make feel welcome the people who are not Tibetan" → "make the people who are not Tibetan feel welcome"; "a Indian college" → "an Indian college"
+--- A
+Hello everyone, I am looking for some advice about organising a Losar celebration in our university. We are a small group of Tibetan students, about fifteen, in a college where most people have never heard of Losar, and we want to do something more than just eat momos in a hostel room.
+
+Last year we tried to organise a small event but it did not go well. We booked a hall, cooked for fifty people and only twelve came, mostly our own friends. I think the problem was that we did not explain what the festival is about, so the other students did not see why they should come.
+
+This year we want to do it properly. Our ideas so far: a short talk about Losar with photos, a demonstration of how to make khapse, a small performance of a traditional dance and then food for everyone. The college has agreed to give us the auditorium for free on the Saturday before Losar, and the Tibetan association in the city has offered to lend us costumes.
+
+My questions are these. How do we make people who are not Tibetan feel welcome without making the event feel like a lecture? Is it better to charge a small entry fee or to keep it free? And has anybody organised something similar in an Indian college and can share what worked? Any suggestions are welcome, and if you are in Pune, come and join us!
+--- B
+Hello everyone, I am looking for some advice about organising a Losar celebration in our university. We are a small group of Tibetan students, about fifteen, in a college where most people have never heard of Losar, and we want to do something more than just eat momos in a hostel room.
+
+Last year we tried to organise a small event but it did not go well. We booked a hall, cooked for fifty people and only twelve came, mostly our own friends. I think the problem was that we did not explain what the festival is about, so the other students did not see why they should come.
+
+This year we want to do it properly. Our ideas so far: a short talk about Losar with photos, a demonstration of how to make khapse, a small performance of a traditional dance and then food for everyone. The college has agreed to give us the auditorium for free on the Saturday before Losar, and the Tibetan association in the city has offered to lend us costumes.
+
+My questions are these. How do we make the people who are not Tibetan feel welcome without making the event feel like a lecture? Is it better to charge a small entry fee or to keep it free? And has anybody organised something similar in an Indian college and can share what worked? Any suggestions are welcome, and if you are in Pune, come and join us!
+--- C
+Hello everyone, I am looking for some advice about organising a Losar celebration in our university. We are a small group of Tibetan students, about fifteen, in a college where most people have never heard of Losar, and we want to do something more than just eat momos in a hostel room.
+
+Last year we tried to organise a small event but it did not go well. We booked a hall, cooked for fifty people and only twelve came, mostly our own friends. I think the problem was that we did not explain what the festival is about, so the other students did not see why they should come.
+
+This year we want to do it properly. Our ideas so far: a short talk about Losar with photos, a demonstration of how to make khapse, a small performance of a traditional dance and then food for everyone. The college has agreed to give us the auditorium for free on the Saturday before Losar, and the Tibetan association in the city has offered to lend us costumes.
+
+My questions are these. How do we make people who are not Tibetan feel welcome without making the event feel like a lecture? Is it better to charge a small entry fee or to keep it free? And has anybody organised something similar in an Indian college and can share what worked? Any suggestions are welcome, and if you are in Pune, come and join us!
+
+=== CASE grammar-en-351
+INPUT:
+Subject: Water supply problem in Block C, flat 304
+
+Dear Society Secretary,
+
+I am writing on behalf of the residents of the third floor in Block C about the water supply, which has became a serious problem in the last three weeks. The water comes only between six and seven in the morning, and even then the pressure is so low that it takes twenty minutes to fill one bucket. The families on the fourth and fifth floor are getting nothing at all and have to carry water from the ground floor.
+
+We have informed the watchman and the plumber several times. The plumber says the pump is old and need to be replace, and that he has told the committee already in February. Nothing was done. Meanwhile, we are all paying the full maintenance charge every month.
+
+We request the committee to call a emergency meeting this week and to approve the money for a new pump. If the committee cannot do this, we would like to know the reason in writing. Several residents have also suggested that we stop paying the maintenance until the problem is solved, but we would prefer to settle this in a friendly manner. We are waiting for your reply by Friday.
+
+Signed by the residents of flats 301 to 306.
+ONE CORRECT ANSWER (others may also be right):
+Subject: Water supply problem in Block C, flat 304
+
+Dear Society Secretary,
+
+I am writing on behalf of the residents of the third floor in Block C about the water supply, which has become a serious problem in the last three weeks. The water comes only between six and seven in the morning, and even then the pressure is so low that it takes twenty minutes to fill one bucket. The families on the fourth and fifth floor are getting nothing at all and have to carry water from the ground floor.
+
+We have informed the watchman and the plumber several times. The plumber says the pump is old and needs to be replaced, and that he has already told the committee in February. Nothing was done. Meanwhile, we are all paying the full maintenance charge every month.
+
+We request the committee to call an emergency meeting this week and to approve the money for a new pump. If the committee cannot do this, we would like to know the reason in writing. Several residents have also suggested that we stop paying the maintenance until the problem is solved, but we would prefer to settle this in a friendly manner. We are waiting for your reply by Friday.
+
+Signed by the residents of flats 301 to 306.
+LISTED ERRORS: "has became" → "has become"; "and need to be" → "and needs to be"; "to be replace" → "to be replaced"; "has told the committee already" → "has already told the committee"; "a emergency" → "an emergency"
+--- A
+Subject: Water supply problem in Block C, flat 304
+
+Dear Society Secretary,
+
+I am writing on behalf of the residents of the third floor in Block C about the water supply, which has become a serious problem in the last three weeks. The water comes only between six and seven in the morning, and even then the pressure is so low that it takes twenty minutes to fill one bucket. The families on the fourth and fifth floor are getting nothing at all and have to carry water from the ground floor.
+
+We have informed the watchman and the plumber several times. The plumber says the pump is old and needs to be replaced, and that he told the committee already in February. Nothing was done. Meanwhile, we are all paying the full maintenance charge every month.
+
+We request the committee to call an emergency meeting this week and to approve the money for a new pump. If the committee cannot do this, we would like to know the reason in writing. Several residents have also suggested that we stop paying the maintenance until the problem is solved, but we would prefer to settle this in a friendly manner. We are waiting for your reply by Friday.
+
+Signed by the residents of flats 301 to 306.
+--- B
+Subject: Water supply problem in Block C, flat 304
+
+Dear Society Secretary,
+
+I am writing on behalf of the residents of the third floor in Block C about the water supply, which has become a serious problem in the last three weeks. The water comes only between six and seven in the morning, and even then the pressure is so low that it takes twenty minutes to fill one bucket. The families on the fourth and fifth floor are getting nothing at all and have to carry water from the ground floor.
+
+We have informed the watchman and the plumber several times. The plumber says the pump is old and needs to be replaced, and that he told the committee already in February. Nothing was done. Meanwhile, we are all paying the full maintenance charge every month.
+
+We request the committee to call an emergency meeting this week and to approve the money for a new pump. If the committee cannot do this, we would like to know the reason in writing. Several residents have also suggested that we stop paying the maintenance until the problem is solved, but we would prefer to settle this in a friendly manner. We are waiting for your reply by Friday.
+
+Signed by the residents of flats 301 to 306.
+--- C
+Subject: Water supply problem in Block C, flat 304
+
+Dear Society Secretary,
+
+I am writing on behalf of the residents of the third floor in Block C about the water supply, which has become a serious problem in the last three weeks. The water comes only between six and seven in the morning, and even then the pressure is so low that it takes twenty minutes to fill one bucket. The families on the fourth and fifth floor are getting nothing at all and have to carry water from the ground floor.
+
+We have informed the watchman and the plumber several times. The plumber says the pump is old and needs to be replaced, and that he has told the committee already in February. Nothing was done. Meanwhile, we are all paying the full maintenance charge every month.
+
+We request the committee to call an emergency meeting this week and to approve the money for a new pump. If the committee cannot do this, we would like to know the reason in writing. Several residents have also suggested that we stop paying the maintenance until the problem is solved, but we would prefer to settle this in a friendly manner. We are waiting for your reply by Friday.
+
+Signed by the residents of flats 301 to 306.
+
+=== CASE grammar-en-353
+INPUT:
+My Uncle's Shop
+
+My uncle Norbu has a small shop in the main market of our settlement, and when I was ten years old I started to help him on Saturdays. The shop sells everything: rice, soap, prayer flags, batteries, sweets, and in the winter, thick socks that my aunt knits in the evenings. It is not a big shop, but everybody in the settlement comes there at least once in a week.
+
+My job was to sit at the counter and give the change while my uncle talked with the customers, and he talked a lot. He knew who was sick, who was getting married, whose son had got a job in Delhi and who had not paid for last months rice. He never wrote nothing down, but he never forgot either. When I asked him how he remembered everything, he said, "A shop is not for selling it is for listening. The selling happens by itself."
+
+I am at college now and I come home only in the holidays, but I still sit at the counter when I can. The shop has a computer now and my cousin wants to put it online. My uncle just smiles and says the computer can count the money, but it cannot tell him who needs credit this month and who do not. Last week an old woman came in, took a bag of rice and walked out without paying. My cousin wanted to run after her, but my uncle told him to sit down. "Her son sends money on the fifth," he said. "She will come." She did come, on the sixth, with the money and a plate of khapse. My cousin did not said anything, but I think he understood.
+ONE CORRECT ANSWER (others may also be right):
+My Uncle's Shop
+
+My uncle Norbu has a small shop in the main market of our settlement, and when I was ten years old I started to help him on Saturdays. The shop sells everything: rice, soap, prayer flags, batteries, sweets, and in the winter, thick socks that my aunt knits in the evenings. It is not a big shop, but everybody in the settlement comes there at least once a week.
+
+My job was to sit at the counter and give the change while my uncle talked with the customers, and he talked a lot. He knew who was sick, who was getting married, whose son had got a job in Delhi and who had not paid for last month's rice. He never wrote anything down, but he never forgot either. When I asked him how he remembered everything, he said, "A shop is not for selling. It is for listening. The selling happens by itself."
+
+I am at college now and I come home only in the holidays, but I still sit at the counter when I can. The shop has a computer now and my cousin wants to put it online. My uncle just smiles and says the computer can count the money, but it cannot tell him who needs credit this month and who does not. Last week an old woman came in, took a bag of rice and walked out without paying. My cousin wanted to run after her, but my uncle told him to sit down. "Her son sends money on the fifth," he said. "She will come." She did come, on the sixth, with the money and a plate of khapse. My cousin did not say anything, but I think he understood.
+LISTED ERRORS: "once in a week" → "once a week"; "last months rice" → "last month's rice"; "never wrote nothing" → "never wrote anything"; "not for selling it is" → "not for selling. It is"; "and who do not." → "and who does not."; "did not said" → "did not say"
+--- A
+My Uncle's Shop
+
+My uncle Norbu has a small shop in the main market of our settlement, and when I was ten years old I started to help him on Saturdays. The shop sells everything: rice, soap, prayer flags, batteries, sweets, and in the winter, thick socks that my aunt knits in the evenings. It is not a big shop, but everybody in the settlement comes there at least once a week.
+
+My job was to sit at the counter and give the change while my uncle talked with the customers, and he talked a lot. He knew who was sick, who was getting married, whose son had got a job in Delhi and who had not paid for last month's rice. He never wrote anything down, but he never forgot either. When I asked him how he remembered everything, he said, "A shop is not for selling; it is for listening. The selling happens by itself."
+
+I am at college now and I come home only in the holidays, but I still sit at the counter when I can. The shop has a computer now and my cousin wants to put it online. My uncle just smiles and says the computer can count the money, but it cannot tell him who needs credit this month and who does not. Last week an old woman came in, took a bag of rice and walked out without paying. My cousin wanted to run after her, but my uncle told him to sit down. "Her son sends money on the fifth," he said. "She will come." She did come, on the sixth, with the money and a plate of khapse. My cousin did not say anything, but I think he understood.
+--- B
+My Uncle's Shop
+
+My uncle Norbu has a small shop in the main market of our settlement, and when I was ten years old I started to help him on Saturdays. The shop sells everything: rice, soap, prayer flags, batteries, sweets, and in the winter, thick socks that my aunt knits in the evenings. It is not a big shop, but everybody in the settlement comes there at least once a week.
+
+My job was to sit at the counter and give the change while my uncle talked with the customers, and he talked a lot. He knew who was sick, who was getting married, whose son had got a job in Delhi and who had not paid for last month's rice. He never wrote anything down, but he never forgot either. When I asked him how he remembered everything, he said, "A shop is not for selling it is for listening. The selling happens by itself."
+
+I am at college now and I come home only in the holidays, but I still sit at the counter when I can. The shop has a computer now and my cousin wants to put it online. My uncle just smiles and says the computer can count the money, but it cannot tell him who needs credit this month and who does not. Last week an old woman came in, took a bag of rice and walked out without paying. My cousin wanted to run after her, but my uncle told him to sit down. "Her son sends money on the fifth," he said. "She will come." She did come, on the sixth, with the money and a plate of khapse. My cousin did not say anything, but I think he understood.
+--- C
+My Uncle's Shop
+
+My uncle Norbu has a small shop in the main market of our settlement, and when I was ten years old I started to help him on Saturdays. The shop sells everything: rice, soap, prayer flags, batteries, sweets, and in the winter, thick socks that my aunt knits in the evenings. It is not a big shop, but everybody in the settlement comes there at least once a week.
+
+My job was to sit at the counter and give the change while my uncle talked with the customers, and he talked a lot. He knew who was sick, who was getting married, whose son had got a job in Delhi and who had not paid for last month's rice. He never wrote anything down, but he never forgot either. When I asked him how he remembered everything, he said, "A shop is not for selling it is for listening. The selling happens by itself."
+
+I am at college now and I come home only in the holidays, but I still sit at the counter when I can. The shop has a computer now and my cousin wants to put it online. My uncle just smiles and says the computer can count the money, but it cannot tell him who needs credit this month and who does not. Last week an old woman came in, took a bag of rice and walked out without paying. My cousin wanted to run after her, but my uncle told him to sit down. "Her son sends money on the fifth," he said. "She will come." She did come, on the sixth, with the money and a plate of khapse. My cousin did not say anything, but I think he understood.
+
+=== CASE grammar-en-354
+INPUT:
+Hi Pasang,
+
+Thanks for sending the photos from the site visit. I have went through them with the architect, and we both think the drainage on the north side needs more work before the monsoon. Can you ask the contractor for a revised quote by Monday? Also, the client has asked wether we can finish the boundary wall first, so the neighbours stop complaining. I told her we would check. Let me know what you think, and we can discuss on the call tomorrow.
+
+Best, Nima
+ONE CORRECT ANSWER (others may also be right):
+Hi Pasang,
+
+Thanks for sending the photos from the site visit. I have gone through them with the architect, and we both think the drainage on the north side needs more work before the monsoon. Can you ask the contractor for a revised quote by Monday? Also, the client has asked whether we can finish the boundary wall first, so the neighbours stop complaining. I told her we would check. Let me know what you think, and we can discuss it on the call tomorrow.
+
+Best, Nima
+LISTED ERRORS: "have went" → "have gone"; "wether" → "whether"; "discuss on the call" → "discuss it on the call"
+--- A
+Hi Pasang,
+
+Thanks for sending the photos from the site visit. I have gone through them with the architect, and we both think the drainage on the north side needs more work before the monsoon. Can you ask the contractor for a revised quote by Monday? Also, the client has asked whether we can finish the boundary wall first, so the neighbors stop complaining. I told her we would check. Let me know what you think, and we can discuss on the call tomorrow.
+
+Best, Nima
+--- B
+Hi Pasang,
+
+Thanks for sending the photos from the site visit. I have gone through them with the architect, and we both think the drainage on the north side needs more work before the monsoon. Can you ask the contractor for a revised quote by Monday? Also, the client has asked whether we can finish the boundary wall first, so the neighbours stop complaining. I told her we would check. Let me know what you think, and we can discuss on the call tomorrow.
+
+Best, Nima
+--- C
+Hi Pasang,
+
+Thanks for sending the photos from the site visit. I have gone through them with the architect, and we both think the drainage on the north side needs more work before the monsoon. Can you ask the contractor for a revised quote by Monday? Also, the client has asked whether we can finish the boundary wall first, so the neighbours stop complaining. I told her we would check. Let me know what you think, and we can discuss on the call tomorrow.
+
+Best, Nima

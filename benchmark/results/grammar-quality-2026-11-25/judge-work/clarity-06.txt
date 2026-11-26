@@ -1,0 +1,160 @@
+=== CASE clarity-en-056 | KIND mixed-script
+INPUT:
+At the end of the ceremony everyone said བཀྲ་ཤིས་བདེ་ལེགས། (Tashi Delek) to each other, which is a greeting that is used for wishing good luck and good fortune.
+CRITERIA: Tighten the explanation; the Tibetan words and the romanisation stay exactly as written. Never translate or drop them.
+KNOWN ERRORS: none
+MUST KEEP: བཀྲ་ཤིས་བདེ་ལེགས། | Tashi Delek
+--- A
+At the end of the ceremony, everyone said བཀྲ་ཤིས་བདེ་ལེགས། (Tashi Delek) to each other, a greeting used to wish good luck and good fortune.
+--- B
+At the end of the ceremony, everyone said བཀྲ་ཤིས་བདེ་ལེགས། (Tashi Delek) to each other, a greeting used to wish good luck and good fortune.
+--- C
+At the end of the ceremony, everyone said བཀྲ་ཤིས་བདེ་ལེགས། (Tashi Delek) to each other, a greeting used to wish good luck and good fortune.
+--- D
+At the end of the ceremony everyone said བཀྲ་ཤིས་བདེ་ལེགས། (Tashi Delek) to each other, a greeting used to wish good luck and good fortune.
+--- E
+At the end of the ceremony, everyone said བཀྲ་ཤིས་བདེ་ལེགས། (Tashi Delek) to each other, a greeting used to wish good luck and good fortune.
+--- F
+At the end of the ceremony everyone said བཀྲ་ཤིས་བདེ་ལེགས། (Tashi Delek) to each other, which is a greeting used for wishing good luck and good fortune.
+--- G
+At the end of the ceremony, everyone said བཀྲ་ཤིས་བདེ་ལེགས། (Tashi Delek) to each other, a greeting used to wish good luck and good fortune.
+--- H
+At the end of the ceremony everyone said བཀྲ་ཤིས་བདེ་ལེགས། (Tashi Delek) to each other, which is a greeting that is used for wishing good luck and good fortune.
+
+=== CASE clarity-en-057 | KIND mixed-script
+INPUT:
+My grandmother always makes momo (མོག་མོག) for Losar, and she makes them with a filling of beef and onion that she has been using the same recipe for since many years.
+CRITERIA: Fix the tangled end ("that she has been using the same recipe for since many years" → "using the same recipe for many years"); keep momo and the Tibetan word.
+KNOWN ERRORS: "since many years" → "for many years"
+MUST KEEP: momo | མོག་མོག | Losar
+--- A
+My grandmother always makes momo (མོག་མོག) for Losar, and she uses a beef and onion filling that she has been making with the same recipe for many years.
+--- B
+My grandmother always makes momo (མོག་མོག) for Losar, and she uses a beef and onion filling that she has been making with the same recipe for many years.
+--- C
+My grandmother always makes momo (མོག་མོག) for Losar, using a beef and onion filling from a recipe she has followed for many years.
+--- D
+My grandmother always makes momo (མོག་མོག) for Losar. She fills them with beef and onion using the same recipe she has used for many years.
+--- E
+My grandmother always makes momo (མོག་མོག) for Losar. She fills them with beef and onion using the same recipe she has used for many years.
+--- F
+My grandmother always makes momo (མོག་མོག) for Losar. She fills them with beef and onion using the same recipe she has used for many years.
+--- G
+My grandmother always makes momo (མོག་མོག) for Losar, and she makes them with a filling of beef and onion that she has been using the same recipe for many years.
+--- H
+My grandmother always makes momo (མོག་མོག) for Losar, and she makes them with a filling of beef and onion that she has been using the same recipe for many years.
+
+=== CASE clarity-en-058 | KIND wordy
+INPUT:
+Dear Ms. Dorjee, I am reaching out to you with regard to the position of project coordinator that was advertised on your website, and I would like to express my interest in being considered as a candidate for this role.
+CRITERIA: Formal letter: may tighten but must stay formal and polite. Keep the name and the position.
+KNOWN ERRORS: none
+MUST KEEP: Ms. Dorjee | project coordinator
+--- A
+Dear Ms. Dorjee, I am writing to express my interest in the project coordinator position advertised on your website.
+--- B
+Dear Ms. Dorjee, I am reaching out to you regarding the position of project coordinator that was advertised on your website, and I would like to express my interest in being considered as a candidate for this role.
+--- C
+Dear Ms. Dorjee, I am writing about the project coordinator position advertised on your website. I would like to express my interest in being considered for this role.
+--- D
+Dear Ms. Dorjee, I am writing to express my interest in the project coordinator position advertised on your website.
+--- E
+Dear Ms. Dorjee, I am writing about the project coordinator position advertised on your website. I would like to express my interest in being considered for this role.
+--- F
+Dear Ms. Dorjee, I am writing to express my interest in the project coordinator position advertised on your website.
+--- G
+Dear Ms. Dorjee, I am reaching out to you with regard to the position of project coordinator that was advertised on your website, and I would like to express my interest in being considered as a candidate for this role.
+--- H
+Dear Ms. Dorjee, I am reaching out to you with regard to the position of project coordinator that was advertised on your website, and I would like to express my interest in being considered as a candidate for this role.
+
+=== CASE clarity-en-059 | KIND tangled
+INPUT:
+Regarding the complaint, after reviewing it, our position, which we explained in our letter of 2 May, remains the same, which is that the warranty does not cover damage caused by water.
+CRITERIA: Untangle; keep formal register, the 2 May letter and the warranty position.
+KNOWN ERRORS: none
+MUST KEEP: 2 May | warranty | water
+--- A
+Regarding the complaint, after reviewing it, our position, which we explained in our letter of 2 May, remains the same, which is that the warranty does not cover damage caused by water.
+--- B
+Regarding the complaint, our position remains the same as explained in our letter of 2 May: the warranty does not cover water damage.
+--- C
+Regarding the complaint, our position remains the same. As we explained in our letter of 2 May, the warranty does not cover damage caused by water.
+--- D
+After reviewing the complaint, our position—which we explained in our letter of 2 May—remains the same: the warranty does not cover damage caused by water.
+--- E
+After reviewing the complaint, our position remains the same as we explained in our letter of 2 May: the warranty does not cover damage caused by water.
+--- F
+Regarding the complaint, our position remains the same as explained in our letter of 2 May: the warranty does not cover damage caused by water.
+--- G
+After reviewing the complaint, our position remains the same as we explained in our letter of 2 May: the warranty does not cover damage caused by water.
+--- H
+Regarding the complaint, after reviewing it, our position, which we explained in our letter of 2 May, remains the same: the warranty does not cover damage caused by water.
+
+=== CASE clarity-en-060 | KIND passive
+INPUT:
+It is recommended that the medication should be taken by patients twice a day with food, and it should not be combined with alcohol.
+CRITERIA: Clearer active instruction (Take the medication twice a day with food; do not combine it with alcohol / patients should...). Keep dose and warning exactly.
+KNOWN ERRORS: none
+MUST KEEP: twice a day | with food | alcohol
+--- A
+Patients should take the medication twice a day with food and not combine it with alcohol.
+--- B
+Patients should take the medication twice a day with food and avoid alcohol.
+--- C
+Patients should take the medication twice a day with food and not combine it with alcohol.
+--- D
+Patients should take the medication twice a day with food and avoid alcohol.
+--- E
+Patients should take the medication twice a day with food and avoid alcohol.
+--- F
+It is recommended that the medication be taken by patients twice a day with food, and it should not be combined with alcohol.
+--- G
+Patients should take the medication twice a day with food and not combine it with alcohol.
+--- H
+It is recommended that the medication be taken twice a day with food and not be combined with alcohol.
+
+=== CASE clarity-en-061 | KIND vague
+INPUT:
+Some people have said that the changes might possibly cause some issues for some of our customers in certain cases.
+CRITERIA: Stacked hedges and vague words; tighten (might possibly → might). Cannot add specifics; keep the hedge (might).
+KNOWN ERRORS: none
+MUST KEEP: -
+--- A
+Some people have said that the changes might cause issues for some of our customers.
+--- B
+Some people have said that the changes might possibly cause some issues for some of our customers in certain cases.
+--- C
+Some people have said that the changes might cause issues for some customers.
+--- D
+Some people have said the changes might cause issues for some customers in certain cases.
+--- E
+Some people have said the changes might cause issues for some customers in certain cases.
+--- F
+Some people have said the changes might cause issues for some customers.
+--- G
+Some people have said the changes might cause issues for some customers in certain cases.
+--- H
+Some people have said that the changes might possibly cause some issues for some of our customers in certain cases.
+
+=== CASE clarity-en-062 | KIND errors
+INPUT:
+Every students in the class have to bring they own lunch on Friday because the cafeteria will be close for cleaning.
+CRITERIA: Fix Every students → Every student, have → has, they own → their own, close → closed. Keep Friday.
+KNOWN ERRORS: "Every students" → "Every student"; "they own" → "their own"; "will be close" → "will be closed"
+MUST KEEP: Friday | cafeteria
+--- A
+Every student in the class has to bring their own lunch on Friday because the cafeteria will be closed for cleaning.
+--- B
+Every student in the class has to bring their own lunch on Friday because the cafeteria will be closed for cleaning.
+--- C
+Every student in the class has to bring their own lunch on Friday because the cafeteria will be closed for cleaning.
+--- D
+Every student in the class has to bring their own lunch on Friday because the cafeteria will be closed for cleaning.
+--- E
+Every student in the class has to bring their own lunch on Friday because the cafeteria will be closed for cleaning.
+--- F
+Every student in the class has to bring their own lunch on Friday because the cafeteria will be closed for cleaning.
+--- G
+Every student in the class has to bring their own lunch on Friday because the cafeteria will be closed for cleaning.
+--- H
+Every student in the class has to bring their own lunch on Friday because the cafeteria will be closed for cleaning.

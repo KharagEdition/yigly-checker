@@ -1,0 +1,81 @@
+grammar-en-190 A 100 0 1 | all fixed
+grammar-en-190 B 100 1 0 | needless travelled to traveled
+grammar-en-190 C 100 0 1 | all fixed
+grammar-en-191 A 100 0 1 | all fixed
+grammar-en-191 B 100 0 1 | all fixed
+grammar-en-191 C 100 0 1 | all fixed
+grammar-en-193 A 100 1 0 | needless Oxford comma added
+grammar-en-193 B 100 1 0 | needless Oxford comma added
+grammar-en-193 C 75 0 0 | missed "the mountains"
+grammar-en-197 A 100 0 1 | all fixed
+grammar-en-197 B 100 0 1 | all fixed
+grammar-en-197 C 67 0 0 | missed "has inside a small photo"
+grammar-en-199 A 100 1 0 | needless "The next morning"
+grammar-en-199 B 100 1 0 | needless "The next morning"
+grammar-en-199 C 80 1 0 | kept "the hundreds"; needless "The next"
+grammar-en-206 A 67 1 0 | missed comma; needless importantly
+grammar-en-206 B 67 0 0 | missed comma before so
+grammar-en-206 C 67 1 0 | missed comma; needless importantly
+grammar-en-209 A 100 1 0 | needless litre to liter
+grammar-en-209 B 100 0 1 | unchanged correct text
+grammar-en-209 C 100 1 0 | needless litre to liter
+grammar-en-210 A 100 0 1 | all fixed
+grammar-en-210 B 100 0 1 | all fixed
+grammar-en-210 C 100 1 0 | needless Oxford comma
+grammar-en-211 A 80 0 0 | missed "watch the films"
+grammar-en-211 B 80 0 0 | missed "watch the films"
+grammar-en-211 C 100 0 1 | all fixed
+grammar-en-218 A 100 1 0 | needless tense change to makes
+grammar-en-218 B 100 0 1 | all fixed
+grammar-en-218 C 100 2 0 | needless comma and tense change
+grammar-en-219 A 100 0 1 | all fixed
+grammar-en-219 B 100 0 1 | all fixed
+grammar-en-219 C 100 1 0 | needless organizing spelling change
+grammar-en-221 A 100 0 1 | all fixed
+grammar-en-221 B 100 0 1 | all fixed
+grammar-en-221 C 100 1 0 | needless Oxford comma
+grammar-en-223 A 100 0 1 | all fixed
+grammar-en-223 B 100 0 1 | all fixed
+grammar-en-223 C 100 1 0 | needless traveling spelling change
+grammar-en-224 A 100 0 1 | all fixed, semicolon valid
+grammar-en-224 B 100 0 1 | all fixed, semicolon valid
+grammar-en-224 C 100 0 1 | all fixed, dash valid
+grammar-en-225 A 100 0 1 | semicolon fixes splice
+grammar-en-225 B 50 0 0 | comma splice left
+grammar-en-225 C 100 1 0 | needless extra comma
+grammar-en-227 A 100 0 1 | all fixed
+grammar-en-227 B 100 0 1 | all fixed
+grammar-en-227 C 100 1 0 | needless comma after Saturday
+grammar-en-228 A 50 0 0 | "on next Monday" still wrong
+grammar-en-228 B 100 0 1 | fixed Monday phrase
+grammar-en-228 C 50 0 0 | "on next Monday" still wrong
+grammar-en-232 A 80 0 0 | missed comma after Unfortunately
+grammar-en-232 B 80 0 0 | missed comma after Unfortunately
+grammar-en-232 C 100 1 0 | needless extra commas
+grammar-en-235 A 50 0 0 | run-on left unfixed
+grammar-en-235 B 50 1 0 | semicolon misplaced, run-on remains
+grammar-en-235 C 50 2 0 | period misplaced; needless Oxford comma
+grammar-en-236 A 100 0 1 | all fixed
+grammar-en-236 B 100 0 1 | all fixed
+grammar-en-236 C 100 1 0 | needless Oxford comma
+grammar-en-244 A 33 0 0 | only fixed savings
+grammar-en-244 B 67 0 0 | missed comma before but
+grammar-en-244 C 33 0 0 | only fixed savings
+grammar-en-247 A 100 0 1 | all fixed
+grammar-en-247 B 100 0 1 | all fixed
+grammar-en-247 C 100 0 1 | all fixed
+grammar-en-249 A 67 0 0 | missed "caused to you"
+grammar-en-249 B 67 0 0 | missed "caused to you"
+grammar-en-249 C 67 1 0 | missed caused to you; apologize change
+grammar-en-250 A 75 0 0 | comma splice left
+grammar-en-250 B 75 0 0 | comma splice left
+grammar-en-250 C 100 1 0 | needless sceptical to skeptical
+grammar-en-251 A 83 0 0 | missed comma after grow up
+grammar-en-251 B 83 0 0 | missed comma after grow up
+grammar-en-251 C 83 0 0 | missed comma after grow up
+grammar-en-253 A 100 0 1 | unchanged correct text
+grammar-en-253 B 100 0 1 | unchanged correct text
+grammar-en-253 C 100 1 0 | needless Oxford comma
+grammar-en-254 A 80 1 0 | nearer changed; missed "if yes"
+grammar-en-254 B 80 0 0 | missed "if yes"
+grammar-en-254 C 80 0 0 | missed "if yes"
