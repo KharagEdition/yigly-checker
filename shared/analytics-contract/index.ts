@@ -24,14 +24,19 @@
 
 export const ANALYTICS_CONTRACT_VERSION = 1;
 
-/** Path of each endpoint, relative to the API base URL. `:uid` / `:requestId` are path params. */
+/**
+ * Path of each endpoint, relative to the API base URL. `:uid` / `:requestId` are path params; the
+ * backend must validate them (Firebase uid / request id charset) and never accept "." or "..".
+ * GET unless noted.
+ */
 export const ANALYTICS_PATHS = {
   me: "/v1/admin/analytics/me",
   overview: "/v1/admin/analytics/overview",
   funnel: "/v1/admin/analytics/funnel",
   retention: "/v1/admin/analytics/retention",
   health: "/v1/admin/analytics/health",
-  users: "/v1/admin/analytics/users",
+  /** POST `{ q }` (UserSearchRequest): the query is often an email, so it goes in the body, never the URL (router logs keep URLs). */
+  usersSearch: "/v1/admin/analytics/users/search",
   user: "/v1/admin/analytics/users/:uid",
   userTimeline: "/v1/admin/analytics/users/:uid/timeline",
   revealText: "/v1/admin/analytics/users/:uid/texts/:requestId/reveal",
@@ -241,6 +246,11 @@ export interface UserHit extends UserRef {
   riskFlags: number;
 }
 
+/** POST body of `usersSearch`. Empty `q` = most recently active users. */
+export interface UserSearchRequest {
+  q: string;
+}
+
 export interface UserSearch {
   users: UserHit[];
 }
@@ -317,8 +327,11 @@ export interface TimelineItem {
 
 export interface UserTimeline {
   items: TimelineItem[];
-  /** Pass as `?before=` for older items; `null` at the end. */
-  nextBefore: string | null;
+  /**
+   * Opaque cursor for the next (older) page: pass back as `?cursor=`. The server encodes whatever it
+   * needs (e.g. ts + row id) so items sharing a timestamp are neither skipped nor repeated. `null` at the end.
+   */
+  nextCursor: string | null;
 }
 
 /** POST body of `revealText`. The reason is stored in the access log. */
@@ -470,7 +483,7 @@ export interface AnalyticsData {
   funnel: Funnel;
   retention: Retention;
   health: HealthList;
-  users: UserSearch;
+  usersSearch: UserSearch;
   user: UserDetail;
   userTimeline: UserTimeline;
   revealText: RevealedText;
