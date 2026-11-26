@@ -1,0 +1,27 @@
+toneq-en-043 A 95 68 85 45 0 | facts kept; light formal shift, rewrite 2 ends verbatim; same skeleton with synonyms
+toneq-en-043 B 92 60 82 38 0 | "could become" small drift; rewrites 2-3 near the input; barely formal; little variety
+toneq-en-043 C 100 15 80 0 0 | all three identical to the input; no formal rewrite at all
+toneq-en-043 D 100 15 80 0 0 | all three identical to the input; no formal rewrite at all
+toneq-en-044 A 40 68 72 70 3 | drops depot in all three; 2 drops "by bus", truck "brought home" books; rewrite 3 barely shorter
+toneq-en-044 B 85 15 85 35 1 | not shorter, 3 is longer; 2 drops "That is how" link to the books; near copies
+toneq-en-044 C 78 20 65 45 1 | barely shorter; 3 garbles library ("no library nearby, an hour away") and drops causal link
+toneq-en-045 A 90 85 85 55 0 | "rose properly" slight addition; otherwise clean light edits
+toneq-en-045 B 95 80 78 50 0 | 1 near the input; 3 "Three weeks old and..." fragment-like opener
+toneq-en-045 C 95 88 88 62 0 | clean; good structural spread
+toneq-en-045 D 98 75 88 20 0 | near copies of the input; little cleanup or variety
+toneq-en-046 A 92 40 85 45 0 | rewrite 3 almost unchanged; 2 only slightly longer; length barely moves
+toneq-en-046 B 40 55 45 70 3 | invents pride, excitement, "barely resembled bread", "journey"; florid "taken the liberty", "defied expectations"
+toneq-en-046 C 55 75 70 70 2 | 2 invents "so proud"; 3 adds "doing it for three weeks"; dramatic dash
+toneq-en-046 D 95 40 85 40 0 | only rewrite 1 is noticeably longer; 2 and 3 near the input
+toneq-en-047 A 25 25 40 70 3 | adds chloroplasts, glucose, respiration, autotrophic jargon; drops "which we breathe"; inflated wording
+toneq-en-047 B 88 78 68 65 0 | "facilitates", "utilizes", "constitutes" stiff; "essential" mild addition
+toneq-en-047 C 75 70 58 65 1 | 2 "providing the atmosphere" overstates; em dash; "utilizes", "facilitating", "metabolizes"
+toneq-en-047 D 55 80 75 55 2 | 1 and 2 drop "which we breathe"; 1 clumsy clause join
+toneq-en-048 A 80 50 82 55 1 | 1 adds "other animals"; 2 and 3 barely longer
+toneq-en-048 B 98 15 72 35 0 | not longer, 2 shorter; 3 keeps "green stuff"; near copies
+toneq-en-048 C 45 70 55 72 3 | adds photosynthesis, "eat like animals", "to survive", "unique"; padded "remarkable", "fascinating"
+toneq-en-048 D 100 15 82 20 0 | only first sentence altered; not longer; near copies
+toneq-en-049 A 92 78 78 65 0 | "comprehensible" odd; first person kept but measured; clean otherwise
+toneq-en-049 B 85 68 62 68 0 | wordy "utilize", "It is my contention"; 3 "employs them as a tool" slight drift
+toneq-en-049 C 55 35 35 65 2 | inflated "cellular telephones", "pedagogical value"; 1 drops teacher permission; 3 hardens claim
+toneq-en-049 D 92 80 80 60 0 | clean; 3 "clear benefit" slightly firmer

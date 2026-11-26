@@ -18,6 +18,7 @@ import type { AiTask, ChainStep } from '../config/models';
 import { getModelChain, getPrimaryModel } from '../config/model-routing';
 import type { UsageTrackingOptions } from '../providers/ai/usage-tracking.provider';
 import logger from './logger';
+import { recordAiAnswer, recordAiFailure } from './ai-monitor';
 
 /** Fallback model used when primary model fails */
 const FALLBACK_MODEL = 'gemini-2.5-flash-lite';
@@ -151,6 +152,7 @@ async function executeAiChain(options: AiExecutionOptions, chain: ChainStep[]): 
     task,
     requestId = 'unknown',
     usageOptions,
+    language,
     validate,
     onResult,
   } = options;
@@ -228,6 +230,15 @@ async function executeAiChain(options: AiExecutionOptions, chain: ChainStep[]): 
         elapsed_ms: Date.now() - startTime,
         response_length: rawResponse.length,
       });
+      recordAiAnswer({
+        task,
+        language,
+        provider: providerName,
+        model,
+        attempts: calls,
+        fallbackUsed: result.fallbackUsed,
+        lastResort: stepIndex === chain.length - 1 && providerName !== getProviderForModel(chain[0].model),
+      });
       onResult?.(result);
       return rawResponse;
     } catch (caught) {
@@ -254,7 +265,16 @@ async function executeAiChain(options: AiExecutionOptions, chain: ChainStep[]): 
         will_try_next: hasMore,
       });
 
+      // Our own budget limit is not the provider failing.
       if (isChainStopper(err)) throw err;
+      recordAiFailure({
+        task,
+        language,
+        provider: providerName,
+        model,
+        errorCode: isRejected ? 'REJECTED_REPLY' : code,
+        error: err,
+      });
       if (!hasMore) break;
 
       if (retryDelayMs > 0 && deadline - Date.now() > retryDelayMs + CHAIN_MIN_START_MS) {
@@ -369,6 +389,8 @@ export async function executeAiCall(
   });
 
   let rawResponse: string;
+  /** Set when the primary failed and FALLBACK_MODEL answered instead. */
+  let usedFallback = false;
   try {
     const abort = new AbortController();
     rawResponse = await withAiTimeout(provider.invoke(messages, { signal: abort.signal }), timeoutMs, abort);
@@ -388,6 +410,10 @@ export async function executeAiCall(
   } catch (err) {
     const parsed = parseAiError(err as Error);
     const elapsedMs = Date.now() - startTime;
+
+    if (!isChainStopper(err)) {
+      recordAiFailure({ task, language, provider: providerName, model: modelId, errorCode: parsed.code, error: err });
+    }
 
     logger.error(`AI provider error in ${service}`, {
       request_id: requestId,
@@ -425,6 +451,8 @@ export async function executeAiCall(
         const fallbackAbort = new AbortController();
         rawResponse = await withAiTimeout(fallbackProvider.invoke(messages, { signal: fallbackAbort.signal }), timeoutMs, fallbackAbort);
 
+        usedFallback = true;
+
         const responsePreview = sanitizeMessageContent(rawResponse, 500);
         logger.info(`AI ${service} fallback response received`, {
           request_id: requestId,
@@ -437,6 +465,17 @@ export async function executeAiCall(
         });
 
       } catch (fallbackErr) {
+        if (!isChainStopper(fallbackErr)) {
+          recordAiFailure({
+            task,
+            language,
+            provider: 'gemini',
+            model: FALLBACK_MODEL,
+            errorCode: parseAiError(fallbackErr as Error).code,
+            error: fallbackErr,
+          });
+        }
+
         logger.error(`AI fallback also failed for ${service}`, {
           request_id: requestId,
           service,
@@ -460,6 +499,16 @@ export async function executeAiCall(
     provider: providerName,
     model: modelId,
     elapsed_ms: elapsedMs,
+  });
+
+  recordAiAnswer({
+    task,
+    language,
+    provider: usedFallback ? 'gemini' : providerName,
+    model: usedFallback ? FALLBACK_MODEL : modelId,
+    attempts: usedFallback ? 2 : 1,
+    fallbackUsed: usedFallback,
+    lastResort: usedFallback,
   });
 
   onResult?.({ model: modelId, provider: providerName, attempts: 1, fallbackUsed: false });

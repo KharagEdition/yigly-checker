@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { Card, PopupView } from "../lib/types";
 
 const invoke = vi.fn();
@@ -7,6 +7,7 @@ vi.mock("@tauri-apps/api/core", () => ({ invoke: (...args: unknown[]) => invoke(
 vi.mock("@tauri-apps/api/event", () => ({ listen: () => Promise.resolve(() => {}) }));
 
 const { SelectionPopup } = await import("./SelectionPopup");
+const { CUT_CHECK_MS } = await import("../lib/useFitWindow");
 const { SelectionButton } = await import("./SelectionButton");
 
 const has: Card = { id: 0, type: "grammar", original: "has", replacement: "have", explanation: "Agreement", word: { before: "has", after: "have", start: 2, end: 5 }, options: null };
@@ -119,6 +120,12 @@ describe("SelectionPopup → tab rules", () => {
 });
 
 describe("SelectionPopup → Rewrite, Translate, Humanize", () => {
+  it("Rewrite has a Friendly chip that asks for the friendly style", async () => {
+    render(<SelectionPopup view={view({ tab: "rewrite" })} />);
+    fireEvent.click(screen.getByText("Friendly"));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("selection_run", { tab: "rewrite", option: "friendly", fresh: false }));
+  });
+
   it("Rewrite runs on a chip, Replace puts the chosen version in, 3 more asks fresh", async () => {
     const v = view({ tab: "rewrite", rewrite: { state: "ready", value: { option: "formal", versions: ["I have an apple.", "I possess an apple."] } } });
     render(<SelectionPopup view={v} />);
@@ -141,10 +148,56 @@ describe("SelectionPopup → Rewrite, Translate, Humanize", () => {
     render(<SelectionPopup view={v} />);
     expect(screen.getByText("English").getAttribute("aria-pressed")).toBe("true");
     cleanup();
-    render(<SelectionPopup view={view({ tab: "translate", translate: { state: "ready", value: { option: "bo", versions: ["ཀ་"] } } })} />);
+    render(<SelectionPopup view={view({ tab: "translate", translate: { state: "ready", value: { option: "tibetan", versions: ["ཀ་"] } } })} />);
     fireEvent.click(screen.getByText("Copy"));
     await waitFor(() => expect(invoke).toHaveBeenCalledWith("copy_text", { text: "ཀ་" }));
     expect(await screen.findByText("Copied.")).toBeTruthy();
+  });
+
+  it("Translate: the search filters by English and native name, and picking runs that language", async () => {
+    render(<SelectionPopup view={view({ tab: "translate", selected: "hello", translate: { state: "empty" } })} />);
+    // Chips: the suggested ones, Tibetan chosen for English text.
+    expect(screen.getByText("Tibetan").getAttribute("aria-pressed")).toBe("true");
+    const search = screen.getByPlaceholderText("Search 95 languages…");
+    fireEvent.focus(search);
+    // The window takes the keyboard while the field has focus.
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("set_keyboard", { window: "popup", on: true }));
+    expect(within(screen.getByRole("listbox")).getAllByRole("option")).toHaveLength(95);
+    fireEvent.change(search, { target: { value: "SWA" } });
+    expect(within(screen.getByRole("listbox")).getAllByRole("option").map((o) => o.textContent)).toEqual(["SwahiliKiswahili"]);
+    fireEvent.change(search, { target: { value: "ਪੰਜਾਬੀ" } });
+    expect(within(screen.getByRole("listbox")).getByText("Punjabi")).toBeTruthy();
+    fireEvent.change(search, { target: { value: "swa" } });
+    fireEvent.click(within(screen.getByRole("listbox")).getByText("Swahili"));
+    expect(invoke).toHaveBeenCalledWith("selection_run", { tab: "translate", option: "swahili", fresh: false });
+    expect(screen.queryByRole("listbox")).toBeNull();
+  });
+
+  it("Translate: a language picked from the list is shown as chosen, after the suggested chips", () => {
+    render(<SelectionPopup view={view({ tab: "translate", translate: { state: "loading", option: "swahili" } })} />);
+    const chips = within(screen.getByRole("group", { name: "Suggested languages" })).getAllByRole("button");
+    expect(chips.map((c) => c.textContent)).toEqual(["English", "Tibetan", "Hindi", "Nepali", "Chinese", "French", "Spanish", "Swahili"]);
+    expect(chips[7].getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("Translate: Tibetan names use the Tibetan font and right-to-left names read right to left", () => {
+    render(<SelectionPopup view={view({ tab: "translate", translate: { state: "empty" } })} />);
+    fireEvent.focus(screen.getByPlaceholderText("Search 95 languages…"));
+    const list = screen.getByRole("listbox");
+    expect(within(list).getByText("བོད་སྐད་").className).toContain("bo");
+    expect(within(list).getByText("العربية").getAttribute("dir")).toBe("rtl");
+  });
+
+  it("Translate: Escape in the search clears it and gives the keyboard back, without closing the popup", async () => {
+    render(<SelectionPopup view={view({ tab: "translate", translate: { state: "empty" } })} />);
+    const search = screen.getByPlaceholderText("Search 95 languages…") as HTMLInputElement;
+    search.focus();
+    fireEvent.change(search, { target: { value: "fre" } });
+    fireEvent.keyDown(search, { key: "Escape" });
+    expect(search.value).toBe("");
+    expect(screen.queryByRole("listbox")).toBeNull();
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("set_keyboard", { window: "popup", on: false }));
+    expect(invoke).not.toHaveBeenCalledWith("selection_close");
   });
 
   it("Humanize runs on a voice chip; nothing runs while writing", () => {
@@ -155,6 +208,67 @@ describe("SelectionPopup → Rewrite, Translate, Humanize", () => {
     render(<SelectionPopup view={view({ tab: "humanize" })} />);
     fireEvent.click(screen.getByText("Scholar"));
     expect(invoke).toHaveBeenCalledWith("selection_run", { tab: "humanize", option: "scholar", fresh: false });
+  });
+});
+
+describe("SelectionPopup → footer and window fit", () => {
+  const rewriteReady = () => view({ tab: "rewrite", rewrite: { state: "ready", value: { option: "formal", versions: ["I have an apple.", "I possess an apple."] } } });
+
+  /** jsdom lays nothing out: give each part of the panel a height (by its first class). */
+  function mockHeights(heights: Record<string, number>) {
+    return vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      const height = heights[this.className.split(" ")[0]] ?? 0;
+      return { height, width: 0, x: 0, y: 0, top: 0, left: 0, right: 0, bottom: height, toJSON: () => ({}) } as DOMRect;
+    });
+  }
+
+  it("shows Replace, Copy and 3 more in the footer, not in the scrolling body", async () => {
+    const { container } = render(<SelectionPopup view={rewriteReady()} />);
+    const foot = container.querySelector(".panel-foot") as HTMLElement;
+    await waitFor(() => expect(foot.querySelector(".version-actions")).not.toBeNull());
+    expect(container.querySelector(".panel-body .version-actions")).toBeNull();
+    expect(within(foot).getByText("Replace")).toBeTruthy();
+    expect(within(foot).getByText("3 more")).toBeTruthy();
+  });
+
+  it("keeps the footer empty (so hidden) until there are results", () => {
+    const { container } = render(<SelectionPopup view={view({ tab: "rewrite" })} />);
+    expect(container.querySelector(".panel-foot")?.children.length).toBe(0);
+  });
+
+  it("fits the window again when something inside a tab changes without the popup rendering", async () => {
+    const heights = { "panel-head": 40, "panel-body": 300, "panel-foot": 50 } as Record<string, number>;
+    const spy = mockHeights(heights);
+    try {
+      const { container } = render(<SelectionPopup view={rewriteReady()} />);
+      await waitFor(() => expect(invoke).toHaveBeenCalledWith("set_popup_height", { height: 2 + 40 + 300 + 6 + 50 + 12 }));
+      // A version is chosen (state inside the tab): the body grows, the popup is not re-rendered.
+      heights["panel-body"] = 420;
+      container.querySelector(".panel-body")!.appendChild(document.createElement("p"));
+      await waitFor(() => expect(invoke).toHaveBeenCalledWith("set_popup_height", { height: 2 + 40 + 420 + 6 + 50 + 12 }));
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it("scrolls when the content is still cut off after the window took its height", () => {
+    vi.useFakeTimers();
+    try {
+      const { container } = render(<SelectionPopup view={rewriteReady()} />);
+      const panel = container.querySelector(".panel")!;
+      const body = container.querySelector(".panel-body") as HTMLElement;
+      // The measurement says it fits (jsdom lays nothing out) …
+      expect(panel.classList.contains("fits")).toBe(true);
+      // … but the window stayed too small: 200 px of content are cut off, and the scrollbar is hidden.
+      Object.defineProperty(body, "scrollHeight", { configurable: true, value: 500 });
+      Object.defineProperty(body, "clientHeight", { configurable: true, value: 300 });
+      const sent = invoke.mock.calls.filter(([cmd]) => cmd === "set_popup_height").length;
+      act(() => void vi.advanceTimersByTime(CUT_CHECK_MS + 10));
+      expect(panel.classList.contains("fits")).toBe(false);
+      expect(invoke.mock.calls.filter(([cmd]) => cmd === "set_popup_height").length).toBeGreaterThan(sent);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

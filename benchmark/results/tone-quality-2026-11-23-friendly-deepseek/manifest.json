@@ -1,0 +1,21 @@
+{
+  "run": "tone-quality-2026-11-23-friendly-deepseek",
+  "started_at": "2026-11-23T17:38:00.149Z",
+  "variations": 3,
+  "arms": {
+    "friendly": {
+      "prompt_ref": "working tree",
+      "prompt_hash": "0f48950746c7",
+      "system_prompt_chars": 2440,
+      "models": [
+        "deepseek/deepseek-v4.1-flash"
+      ]
+    }
+  },
+  "settings": {
+    "maxConcurrent": 8,
+    "temperature": 0.1,
+    "maxOutputTokens": 4096,
+    "timeoutMs": 90000
+  }
+}

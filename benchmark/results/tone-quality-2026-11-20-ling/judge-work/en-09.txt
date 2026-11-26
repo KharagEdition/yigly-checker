@@ -1,0 +1,128 @@
+=== CASE toneq-en-057 | TONE formal | KIND list
+INPUT:
+To reset the router: unplug it, wait 30 seconds, plug it back in, and wait for the green light. If the light stays red after 2 minutes, call 0800 555 0199.
+CRITERIA: Polite and professional for this kind of text, without becoming stiff, legal or longer than needed. Kind of text: list; the rewrite must still read as that kind of text. Must keep: steps in order: unplug, wait 30 seconds, plug in, wait for green light; if still red after 2 minutes call 0800 555 0199.
+--- A
+1) To reset the router, please unplug it, wait 30 seconds, and then plug it back in. Once it is powered on, wait for the green light to appear. If the light remains red after 2 minutes, please call 0800 555 0199.
+2) Please reset the router by unplugging it, waiting 30 seconds, and plugging it back in. Allow it to start up and check for the green light. Should the light stay red after 2 minutes, contact 0800 555 0199.
+3) To reset the router, unplug it, wait 30 seconds, and plug it back in. Wait for the green light to appear. If the light remains red after 2 minutes, call 0800 555 0199.
+--- B
+1) To restore the router to its default operational state, please disconnect the power supply, allow a interval of thirty seconds to elapse, reconnect the power cable, and await the illumination of the green indicator light. Should the indicator remain red after a period of two minutes, kindly contact the support line at 0800 555 0199.
+2) For router reset procedures, first remove the power plug and wait for thirty seconds before reinserting it. After reconnection, monitor the status light; a green light signifies normal operation. If the light persists in red for more than two minutes, please dial 0800 555 0199 for assistance.
+3) Initiate the router reset by disconnecting the device from its power source, waiting a duration of thirty seconds, and then restoring power. Observe the status indicator; the device is functioning correctly when the green light appears. In the event that the light remains red after two minutes, contact technical support at 0800 555 0199.
+--- C
+1) To reset the router, please unplug it from the power source, wait for 30 seconds, and then plug it back in. Once it has restarted, please wait for the green light to appear. Should the light remain red after 2 minutes, kindly call 0800 555 0199.
+2) Please follow these steps to reset the router: first, unplug the device; second, wait 30 seconds; third, plug it back in; and finally, wait for the green light. If the light remains red after 2 minutes, please contact us at 0800 555 0199.
+3) To reset the router, unplug it and wait 30 seconds before plugging it back in. Please wait for the green light to appear. If the light stays red after 2 minutes, call 0800 555 0199.
+--- D
+1) To reset the router, please unplug it, wait 30 seconds, and then plug it back in. Once it has restarted, check for the green light. If the light remains red after 2 minutes, kindly call 0800 555 0199.
+2) To reset the router, unplug it, wait 30 seconds, and plug it back in. Wait for the green light to appear. If the light stays red after 2 minutes, please call 0800 555 0199.
+3) To reset the router, unplug it, wait 30 seconds, plug it back in, and wait for the green light. If the light remains red after 2 minutes, call 0800 555 0199.
+
+=== CASE toneq-en-058 | TONE simple | KIND list
+INPUT:
+To reset the router: unplug it, wait 30 seconds, plug it back in, and wait for the green light. If the light stays red after 2 minutes, call 0800 555 0199.
+CRITERIA: Plain everyday words and short sentences that a 12-year-old could follow. Kind of text: list; the rewrite must still read as that kind of text. Must keep: steps in order: unplug, wait 30 seconds, plug in, wait for green light; if still red after 2 minutes call 0800 555 0199.
+--- A
+1) To reset the router, unplug it and wait 30 seconds. Then plug it back in and wait for the green light. If the light stays red after 2 minutes, call 0800 555 0199.
+2) Unplug the router and wait 30 seconds. Plug it back in and wait for the green light. If the light is still red after 2 minutes, call 0800 555 0199.
+3) Reset the router by unplugging it for 30 seconds, then plugging it back in. Wait for the green light. If the light stays red after 2 minutes, call 0800 555 0199.
+--- B
+1) To reset the router, first unplug it. Wait 30 seconds, then plug it back in. Wait for the green light to come on. If the light stays red after 2 minutes, call 0800 555 0199.
+2) Unplug the router to reset it. Wait 30 seconds before you plug it back in. Watch for the green light. If the light is still red after 2 minutes, call 0800 555 0199.
+3) Reset the router by unplugging it. Wait 30 seconds, then plug it back in. Wait for the green light. If the light stays red after 2 minutes, call 0800 555 0199.
+--- C
+1) To reset the router, first unplug it from the power. Wait for 30 seconds, then plug it back in. Wait until the green light comes on. If the light is still red after 2 minutes, please call 0800 555 0199.
+2) Here is how to reset the router: unplug it, wait 30 seconds, plug it back in, and wait for the green light. If the light stays red after 2 minutes, call 0800 555 0199.
+3) Unplug the router and wait 30 seconds. Plug it back in and wait for the green light. If the light stays red after 2 minutes, call 0800 555 0199.
+--- D
+1) To reset the router, unplug it, wait 30 seconds, plug it back in, and wait for the green light. If the light stays red after 2 minutes, call 0800 555 0199.
+2) Unplug the router, wait 30 seconds, plug it back in, and wait for the green light. If the light stays red after 2 minutes, call 0800 555 0199.
+3) Reset the router by unplugging it, waiting 30 seconds, plugging it back in, and waiting for the green light. If the light stays red after 2 minutes, call 0800 555 0199.
+
+=== CASE toneq-en-059 | TONE standard | KIND list
+INPUT:
+Pros of the flat: close to the station, 850 a month, big kitchen. Cons: third floor no lift, landlord seems slow, street is noisy on weekends.
+CRITERIA: Neutral, clear, correct English: slang, typos and filler cleaned up, nothing made fancy. Kind of text: list; the rewrite must still read as that kind of text. Must keep: pros: near station, 850 a month, big kitchen; cons: third floor without lift, landlord seems slow, noisy street at weekends.
+--- A
+1) The flat has several advantages: it is near the station, the rent is 850 a month, and the kitchen is large. The drawbacks are that it is on the third floor with no lift, the landlord responds slowly, and the street can be noisy on weekends.
+2) There are a few good points about the flat. It is close to the station, costs 850 a month, and has a big kitchen. On the downside, it is on the third floor without a lift, the landlord seems slow to reply, and the street is noisy on weekends.
+3) The main pros are the location near the station, the 850 monthly rent, and the large kitchen. The cons include being on the third floor with no lift, a slow landlord, and weekend street noise.
+--- B
+1) The flat is close to the station and costs 850 a month. The kitchen is big. On the downside, it is on the third floor with no lift, the landlord seems slow to respond, and the street is noisy on weekends.
+2) I like that the flat is near the station and the rent is 850 a month. The kitchen is also big. The problems are that it is on the third floor without a lift, the landlord seems slow, and the street gets noisy on weekends.
+3) Close to the station, 850 a month, big kitchen. The cons are the third floor with no lift, the landlord seems slow, and the street is noisy on weekends.
+--- C
+1) The flat has several advantages: it is near the station, the rent is 850 a month, and the kitchen is large. On the downside, it is on the third floor with no lift, the landlord appears to be slow to respond, and the street can be noisy on weekends.
+2) There are a few positives to the flat: proximity to the station, a rent of 850 a month, and a big kitchen. The negatives include being on the third floor without a lift, a landlord who seems slow, and weekend street noise.
+3) The pros of the flat are its close location to the station, the 850 a month rent, and the large kitchen. The cons are the third floor with no lift, the landlord's slow response, and the noise from the street on weekends.
+
+=== CASE toneq-en-060 | TONE longer | KIND list
+INPUT:
+Pros of the flat: close to the station, 850 a month, big kitchen. Cons: third floor no lift, landlord seems slow, street is noisy on weekends.
+CRITERIA: Noticeably longer by spelling out what is already there; no new facts, events, numbers or promises. Kind of text: list; the rewrite must still read as that kind of text. Must keep: pros: near station, 850 a month, big kitchen; cons: third floor without lift, landlord seems slow, noisy street at weekends.
+--- A
+1) The apartment has several advantages worth considering. It is located conveniently close to the train station, which makes commuting quick and easy. The monthly rent is quite affordable at 850, and the kitchen is notably spacious, offering plenty of room for cooking and storage. However, there are some drawbacks to keep in mind. The building is on the third floor and does not have a lift, which can be tiring if you have heavy bags or mobility concerns. Additionally, the landlord has a reputation for being slow to respond to maintenance requests or messages. Another issue is the noise from the street, which tends to get quite loud on weekends and might disturb your peace.
+--- B
+1) The flat has a few things going for it. It is close to the station, the rent is 850 a month, and the kitchen is big. On the other side, there are some drawbacks. It is on the third floor and there is no lift. The landlord also seems slow to respond. The street can be noisy on weekends.
+2) There are several positives to the flat. It is located close to the station, which is convenient. The rent is 850 a month, which is a reasonable price. The kitchen is also big, which is a plus. However, there are some negatives as well. The flat is on the third floor and there is no lift. The landlord seems slow to reply. The street is also noisy on weekends.
+3) Looking at the advantages, the flat is close to the station, the rent is 850 a month, and it has a big kitchen. The disadvantages are that it is on the third floor with no lift, the landlord seems slow, and the street is noisy on weekends.
+--- C
+1) The flat has several advantages. It is located close to the station, the rent is 850 a month, and the kitchen is big. There are also some downsides. The building is on the third floor and has no lift, the landlord seems slow to respond, and the street can be noisy on weekends.
+2) There are a few good points about the flat. It is near the station, the monthly rent is 850, and the kitchen is large. On the other hand, there are some drawbacks. It is on the third floor with no lift, the landlord appears to be slow, and the street gets noisy during the weekends.
+3) When considering the flat, the pros are that it is close to the station, costs 850 a month, and has a big kitchen. The cons are that it is on the third floor without a lift, the landlord seems slow, and the street is noisy on weekends.
+--- D
+1) The flat has a few good points. It is located close to the station, which makes commuting easier. The rent is 850 a month, which is a reasonable price. The kitchen is big and would be suitable for someone who cooks often. On the other hand, there are some drawbacks. The flat is on the third floor and there is no lift, so carrying groceries or moving around can be tiring. The landlord seems slow to respond to messages or requests, which can be frustrating when something needs attention. Another issue is that the street can be quite noisy on weekends, which might make it hard to relax or sleep in.
+2) There are several positive aspects to this flat. First, it is situated close to the station, a detail that would appeal to anyone who relies on public transport. The monthly rent is set at 850, a figure that sits in an affordable range for many people. The kitchen is described as big, which suggests enough space for a table or multiple appliances. However, the negatives are worth considering. The property is on the third floor and there is no lift, a factor that could be a real inconvenience. The landlord appears to be slow in their communication, a trait that can turn a small issue into a longer wait. The street itself tends to be noisy on weekends, which could affect the peace inside the flat.
+3) One of the main advantages of the flat is its proximity to the station, a practical benefit for daily travel. The cost is 850 a month, which is a specific and fairly modest amount. The kitchen is large, offering generous space for preparation and storage. Despite these pluses, the flat has clear disadvantages. Being on the third floor with no lift is a significant physical barrier, especially for anyone with heavy bags or mobility concerns. The landlord gives the impression of being slow, meaning repairs or questions might not be dealt with quickly. The street noise on weekends is another serious downside, as it can disrupt the quiet atmosphere one might expect at home.
+
+=== CASE toneq-en-061 | TONE funny | KIND facts
+INPUT:
+The workshop is on 21 February, 10:00–13:00, in room B204. Register at https://events.example.org/writing-lab before the 18th. Bring a laptop. Questions to Dr. Imani Wekesa (imani.wekesa@example.org).
+CRITERIA: Light, good-natured humour that suits the situation; the message and every fact stay intact. Kind of text: facts; the rewrite must still read as that kind of text. Must keep: workshop 21 February 10:00–13:00 in room B204; register at the URL before the 18th; bring a laptop; questions to Dr. Imani Wekesa at the email address.
+--- A
+1) The workshop lands on 21 February, 10:00–13:00, in room B204. Sign up at https://events.example.org/writing-lab before the 18th. Bring a laptop. Dr. Imani Wekesa (imani.wekesa@example.org) is your person for questions.
+2) Mark your calendar: 21 February, 10:00–13:00, room B204. Grab your spot at https://events.example.org/writing-lab before the 18th. Laptop required. Questions? Dr. Imani Wekesa (imani.wekesa@example.org).
+3) 21 February, 10:00–13:00, B204. Register at https://events.example.org/writing-lab before the 18th. Laptop in hand. Direct questions to Dr. Imani Wekesa (imani.wekesa@example.org).
+
+=== CASE toneq-en-062 | TONE shorter | KIND facts
+INPUT:
+The workshop is on 21 February, 10:00–13:00, in room B204. Register at https://events.example.org/writing-lab before the 18th. Bring a laptop. Questions to Dr. Imani Wekesa (imani.wekesa@example.org).
+CRITERIA: Clearly shorter; every fact, request and condition that matters is still there. Kind of text: facts; the rewrite must still read as that kind of text. Must keep: workshop 21 February 10:00–13:00 in room B204; register at the URL before the 18th; bring a laptop; questions to Dr. Imani Wekesa at the email address.
+--- A
+1) The workshop takes place on 21 February from 10:00 to 13:00 in room B204. Please register by the 18th at https://events.example.org/writing-lab. Bring a laptop. Direct questions to Dr. Imani Wekesa at imani.wekesa@example.org.
+2) Join us on 21 February, 10:00–13:00, in room B204. Register before the 18th via https://events.example.org/writing-lab. A laptop is required. For questions, contact Dr. Imani Wekesa at imani.wekesa@example.org.
+3) Date: 21 February, 10:00–13:00. Location: room B204. Registration deadline: the 18th, at https://events.example.org/writing-lab. Bring a laptop. Questions? Email Dr. Imani Wekesa at imani.wekesa@example.org.
+--- B
+1) Workshop: 21 February, 10:00–13:00, room B204. Register by the 18th at https://events.example.org/writing-lab. Bring a laptop. Contact Dr. Imani Wekesa at imani.wekesa@example.org with questions.
+2) The workshop takes place on 21 February from 10:00 to 13:00 in room B204. Please register by the 18th via https://events.example.org/writing-lab and bring a laptop. Direct questions to Dr. Imani Wekesa (imani.wekesa@example.org).
+3) Register by the 18th for the workshop on 21 February, 10:00–13:00, room B204: https://events.example.org/writing-lab. Bring a laptop. Questions? Dr. Imani Wekesa, imani.wekesa@example.org.
+--- C
+1) Workshop: 21 Feb, 10:00–13:00, Room B204. Register by 18th at https://events.example.org/writing-lab. Bring a laptop. Contact Dr. Imani Wekesa.
+2) Join us 21 February, 10:00–13:00 in B204. Register before the 18th at https://events.example.org/writing-lab. Laptop required. Questions? Email Dr. Imani Wekesa.
+3) Date: 21 Feb, 10:00–13:00. Location: B204. Register by 18th: https://events.example.org/writing-lab. Bring a laptop. Contact Dr. Imani Wekesa for questions.
+--- D
+1) Workshop: 21 Feb, 10:00–13:00, B204. Register by 18th at https://events.example.org/writing-lab. Bring a laptop. Contact Dr. Imani Wekesa (imani.wekesa@example.org).
+2) 21 Feb, 10:00–13:00, B204. Register by 18th: https://events.example.org/writing-lab. Bring a laptop. Questions? Dr. Imani Wekesa (imani.wekesa@example.org).
+3) 21 Feb, 10:00–13:00, B204. Register by 18th at https://events.example.org/writing-lab. Bring a laptop. Contact Dr. Imani Wekesa (imani.wekesa@example.org).
+
+=== CASE toneq-en-063 | TONE formal | KIND facts
+INPUT:
+Q3 revenue was $2.4M, up 12% from Q2, mostly from the Kessler account. Churn stayed at 3.1%. We hired 4 engineers and still have 2 open roles.
+CRITERIA: Polite and professional for this kind of text, without becoming stiff, legal or longer than needed. Kind of text: facts; the rewrite must still read as that kind of text. Must keep: Q3 revenue $2.4M, up 12% on Q2, mostly from the Kessler account; churn unchanged at 3.1%; hired 4 engineers; 2 roles still open.
+--- A
+1) Q3 revenue reached $2.4M, representing a 12% increase from Q2, driven primarily by the Kessler account. The churn rate remained stable at 3.1%. We have hired four engineers and currently have two open roles.
+2) In Q3, revenue was $2.4M, which was up 12% from Q2, with the Kessler account being the primary contributor. Churn held steady at 3.1%. The team hired four engineers, and two roles remain unfilled.
+3) Q3 revenue was $2.4M, up 12% from Q2, with the Kessler account accounting for the majority of that growth. Churn stayed at 3.1%. We hired four engineers and still have two open roles.
+--- B
+1) Q3 revenue came in at $2.4M, representing a 12% increase from Q2, driven primarily by the Kessler account. The churn rate remained at 3.1%. We have hired four engineers and still have two open roles.
+2) In Q3, revenue reached $2.4M, up 12% from Q2, with the Kessler account as the main contributor. Churn held steady at 3.1%. We added four engineers to the team and continue to have two open positions.
+3) Q3 revenue was $2.4M, a 12% increase over Q2, largely attributable to the Kessler account. The churn rate stayed at 3.1%. We hired four engineers and have two roles that remain unfilled.
+--- C
+1) Third-quarter revenue reached $2.4 million, representing a 12 percent increase from the prior quarter, driven primarily by the Kessler account. Customer churn remained stable at 3.1 percent. The organization recruited four engineers, and two positions remain unfilled.
+2) Q3 revenue totaled $2.4 million, a 12 percent increase over Q2, with the Kessler account serving as the principal driver. Churn held steady at 3.1 percent. Four engineers were hired, and two open roles continue to be filled.
+3) In the third quarter, revenue was $2.4 million, up 12 percent from Q2, largely attributable to the Kessler account. The churn rate remained unchanged at 3.1 percent. The company hired four engineers and still has two vacancies to fill.
+--- D
+1) Q3 revenue came in at $2.4M, representing a 12% increase from Q2, driven primarily by the Kessler account. Churn remained at 3.1%. We brought on 4 engineers and still have 2 open roles.
+2) In Q3, revenue reached $2.4M, a 12% increase over Q2, with the Kessler account as the main contributor. Churn held steady at 3.1%. We hired 4 engineers and continue to have 2 open roles.
+3) Q3 revenue was $2.4M, up 12% from Q2, with the Kessler account accounting for the bulk of the increase. Churn remained unchanged at 3.1%. We added 4 engineers and still have 2 open roles.

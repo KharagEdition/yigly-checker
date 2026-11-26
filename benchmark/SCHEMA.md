@@ -57,7 +57,7 @@ Clean controls measure false positives: a good checker changes nothing.
 
 | Field | Rule |
 |---|---|
-| `tone` | The API's tones: `formal` · `simple` · `standard` · `longer` · `shorter` · `academic` · `funny` |
+| `tone` | The API's tones: `formal` · `simple` · `standard` · `friendly` · `longer` · `shorter` · `academic` · `funny` |
 | `criteria` | What a correct rewrite must do, for a human or LLM judge |
 | `reference` | Optional. One acceptable rewrite (an example, not the only answer) |
 

@@ -269,8 +269,9 @@ describe('English model chain', () => {
       });
   });
 
-  it('pins ling-3.0-flash to Novita only (DeepInfra fails with the app prompts)', () => {
-    expect(MODEL_REGISTRY['inclusionai/ling-3.0-flash'].openrouter?.providerOrder).toEqual(['novita']);
+  it('pins ling-3.0-flash to Ant Digital fp8 only (Novita no longer serves it; one host keeps the cache)', () => {
+    expect(MODEL_REGISTRY['inclusionai/ling-3.0-flash'].openrouter?.providerOrder).toEqual(['antdigital/fp8']);
+    expect(MODEL_REGISTRY['inclusionai/ling-3.0-flash'].openrouter?.providerOrder).not.toContain('novita');
   });
 
   it('leaves the default model for every task on Gemini', () => {

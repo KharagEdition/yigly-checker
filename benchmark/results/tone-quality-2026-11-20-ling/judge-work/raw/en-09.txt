@@ -1,0 +1,24 @@
+toneq-en-057 A 90 70 85 55 0 | rewrite 3 barely changed from input, not formal; 1 and 3 share skeleton
+toneq-en-057 B 40 25 25 65 3 | "default operational state" changes meaning; adds normal-operation and tech-support claims; "a interval"; inflated legalese
+toneq-en-057 C 85 80 80 70 1 | "contact us" shifts point of view; "kindly" stiff; otherwise fine with numbered-steps variant
+toneq-en-057 D 95 55 85 40 0 | rewrites 2 and 3 near copies of input; little formal shift; low variety
+toneq-en-058 A 95 90 90 65 0 | clean; moderate variety
+toneq-en-058 B 95 92 90 60 0 | clean; similar skeletons
+toneq-en-058 C 95 85 90 65 0 | rewrite 2 close to input; otherwise clean
+toneq-en-058 D 100 55 85 35 0 | near copies of input, one long sentence not simplified
+toneq-en-059 A 60 80 85 75 2 | drops "seems" (landlord responds slowly / a slow landlord); "can be noisy" softens
+toneq-en-059 B 75 75 75 70 1 | "I like that" adds opinion; rewrite 3 half fragment, half sentence
+toneq-en-059 C 75 80 75 65 1 | "landlord's slow response" drops hedge; "close location to" awkward; "can be noisy" softens
+toneq-en-060 A 35 65 65 30 1 | only one rewrite; invents train, affordability, maintenance reputation, mobility concerns
+toneq-en-060 B 75 45 75 60 1 | 1 and 3 barely longer; 2 adds "reasonable price" opinion
+toneq-en-060 C 90 40 80 55 0 | barely longer than input; "can be noisy" minor softening
+toneq-en-060 D 40 70 50 70 3 | invents reasons and judgments (affordable, cooks often, serious downside); repetitive "a factor that" padding
+toneq-en-061 A 95 15 80 65 0 | no humour at all; reads as plain notice
+toneq-en-062 A 70 25 80 75 2 | not shorter, rewrite 1 longer; "by the 18th" changes "before"; "Join us" adds voice
+toneq-en-062 B 65 45 80 70 3 | "by the 18th" in all three; rewrite 2 not shorter
+toneq-en-062 C 30 80 75 65 3 | drops email address in all three; "by 18th" changes deadline
+toneq-en-062 D 65 90 75 35 3 | "by 18th" changes "before" in all; near-copy rewrites
+toneq-en-063 A 95 80 85 60 0 | rewrite 3 barely changed; same skeleton
+toneq-en-063 B 95 85 85 60 0 | clean; same skeleton across three
+toneq-en-063 C 75 65 60 65 1 | "roles continue to be filled" changes meaning; stiff "organization recruited", spelled-out percent
+toneq-en-063 D 95 80 85 55 0 | clean but near-identical skeletons, mild formal shift

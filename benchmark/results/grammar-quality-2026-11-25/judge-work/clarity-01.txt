@@ -1,0 +1,252 @@
+=== CASE clarity-en-001 | KIND wordy
+INPUT:
+I am writing this email in order to let you know that at this point in time we are not in a position to be able to process your refund request due to the fact that the item was returned after the 30-day period.
+CRITERIA: Cut the filler (in order to, at this point in time, not in a position to be able to, due to the fact that); keep the refusal and the 30-day reason.
+KNOWN ERRORS: none
+MUST KEEP: 30-day
+--- A
+We cannot process your refund because the item was returned after the 30-day period.
+--- B
+We cannot process your refund because the item was returned after the 30-day period.
+--- C
+I am writing to let you know that we are currently unable to process your refund request because the item was returned after the 30-day period.
+--- D
+We cannot process your refund because the item was returned after the 30-day period.
+--- E
+I am writing to let you know that we cannot process your refund request because the item was returned after the 30-day period.
+--- F
+I am writing this email in order to let you know that at this point in time we are not in a position to be able to process your refund request due to the fact that the item was returned after the 30-day period.
+--- G
+I am writing this email to let you know that we are not able to process your refund request because the item was returned after the 30-day period.
+--- H
+I am writing this email to let you know that at this time we are not able to process your refund request because the item was returned after the 30-day period.
+
+=== CASE clarity-en-002 | KIND wordy
+INPUT:
+It is worth mentioning that the library will basically be closed for the entire duration of the whole week of December 8 for the purpose of carrying out renovations.
+CRITERIA: Cut "it is worth mentioning", "basically", "entire duration of the whole", "for the purpose of". Keep the date and the reason.
+KNOWN ERRORS: none
+MUST KEEP: December 8
+--- A
+Note that the library will be closed for the entire week of December 8 for renovations.
+--- B
+The library will be closed for the entire week of December 8 for renovations.
+--- C
+The library will be closed for the entire week of December 8 for renovations.
+--- D
+It is worth mentioning that the library will basically be closed for the entire duration of the week of December 8 for the purpose of carrying out renovations.
+--- E
+The library will be closed the week of December 8 for renovations.
+--- F
+The library will be closed the week of December 8 for renovations.
+--- G
+The library will be closed the week of December 8 for renovations.
+--- H
+It is worth mentioning that the library will be closed for the entire week of December 8 for renovations.
+
+=== CASE clarity-en-003 | KIND wordy
+INPUT:
+Each and every one of the team members should make sure to submit their timesheets on a weekly basis, each Friday, by no later than 5 pm.
+CRITERIA: Remove the doubling (each and every, on a weekly basis + each Friday, by no later than). Keep Friday and 5 pm.
+KNOWN ERRORS: none
+MUST KEEP: Friday | 5 pm
+--- A
+Each team member should submit their timesheets weekly, by 5 pm each Friday.
+--- B
+Each team member should submit their timesheets every Friday by 5 pm.
+--- C
+Each and every one of the team members should make sure to submit their timesheets on a weekly basis, each Friday, by no later than 5 pm.
+--- D
+Each team member should submit their timesheet every Friday by 5 pm.
+--- E
+Each team member should submit their timesheet every Friday by 5 pm.
+--- F
+Each team member should submit their timesheets weekly, by Friday at 5 pm.
+--- G
+Each team member should submit their timesheet every Friday by 5 pm.
+--- H
+Each and every one of the team members should make sure to submit their timesheets on a weekly basis, each Friday, by no later than 5 pm.
+
+=== CASE clarity-en-004 | KIND wordy
+INPUT:
+In my personal opinion, I think that the new design is a lot more better than the old one, and I really truly believe users will like it.
+CRITERIA: Remove the stacked hedges (in my personal opinion, I think), fix "more better", trim "really truly". Keep the writer's opinion as an opinion.
+KNOWN ERRORS: "more better" → "better"
+MUST KEEP: -
+--- A
+I think the new design is much better than the old one, and I truly believe users will like it.
+--- B
+I think the new design is much better than the old one, and I truly believe users will like it.
+--- C
+In my opinion, the new design is much better than the old one, and I believe users will like it.
+--- D
+In my personal opinion, I think that the new design is a lot better than the old one, and I truly believe users will like it.
+--- E
+In my opinion, the new design is much better than the old one, and I believe users will like it.
+--- F
+In my opinion, the new design is much better than the old one, and I believe users will like it.
+--- G
+I think the new design is much better than the old one, and I truly believe users will like it.
+--- H
+In my personal opinion, I think that the new design is much better than the old one, and I truly believe users will like it.
+
+=== CASE clarity-en-005 | KIND wordy
+INPUT:
+Please be aware of the fact that the parking lot located behind the building will not be available for use by staff starting from Monday, March 3.
+CRITERIA: Shorter: the parking lot behind the building is closed to staff from Monday, March 3.
+KNOWN ERRORS: none
+MUST KEEP: Monday, March 3
+--- A
+Please note that the parking lot behind the building will be closed to staff starting Monday, March 3.
+--- B
+Please note that the parking lot behind the building will not be available for staff starting Monday, March 3.
+--- C
+Please note that the parking lot behind the building will not be available for staff use starting Monday, March 3.
+--- D
+Please be aware that the parking lot behind the building will not be available for staff starting Monday, March 3.
+--- E
+Please be aware of the fact that the parking lot located behind the building will not be available for use by staff starting from Monday, March 3.
+--- F
+Please be aware that the parking lot behind the building will not be available for staff starting Monday, March 3.
+--- G
+Please note that the parking lot behind the building will not be available for staff starting Monday, March 3.
+--- H
+Please be aware that the parking lot behind the building will not be available for staff use starting Monday, March 3.
+
+=== CASE clarity-en-006 | KIND wordy
+INPUT:
+We would like to take this opportunity to thank you for your patience and understanding while we were in the process of moving our servers to a new data center.
+CRITERIA: Trim "would like to take this opportunity to", "in the process of". Keep the thanks and the reason.
+KNOWN ERRORS: none
+MUST KEEP: -
+--- A
+We would like to take this opportunity to thank you for your patience and understanding while we were in the process of moving our servers to a new data center.
+--- B
+Thank you for your patience while we moved our servers to a new data center.
+--- C
+We would like to thank you for your patience and understanding while we moved our servers to a new data center.
+--- D
+Thank you for your patience while we moved our servers to a new data center.
+--- E
+Thank you for your patience and understanding while we moved our servers to a new data center.
+--- F
+Thank you for your patience and understanding while we moved our servers to a new data center.
+--- G
+Thank you for your patience and understanding during our server migration to a new data center.
+--- H
+We would like to take this opportunity to thank you for your patience and understanding while we were in the process of moving our servers to a new data center.
+
+=== CASE clarity-en-007 | KIND wordy
+INPUT:
+The reason why the shipment is delayed is because the supplier has not yet sent us the parts that are needed for the assembly.
+CRITERIA: "The reason why ... is because" is redundant; tighten. Keep the cause.
+KNOWN ERRORS: none
+MUST KEEP: -
+--- A
+The reason the shipment is delayed is that the supplier has not yet sent us the parts needed for the assembly.
+--- B
+The shipment is delayed because the supplier has not sent the parts needed for assembly.
+--- C
+The shipment is delayed because the supplier has not yet sent the parts needed for assembly.
+--- D
+The shipment is delayed because the supplier has not yet sent the parts needed for assembly.
+--- E
+The shipment is delayed because the supplier has not yet sent the parts needed for the assembly.
+--- F
+The shipment is delayed because the supplier has not yet sent us the parts needed for the assembly.
+--- G
+The shipment is delayed because the supplier has not yet sent the parts needed for assembly.
+--- H
+The reason the shipment is delayed is that the supplier has not yet sent us the parts needed for the assembly.
+
+=== CASE clarity-en-008 | KIND tangled
+INPUT:
+The committee, which met on Tuesday after the budget, which had been delayed twice because of the audit that the board requested in June, was finally approved, decided to hire two new teachers.
+CRITERIA: One overloaded sentence with nested clauses; untangle into two or three clear sentences. Keep: met on Tuesday, budget delayed twice by the June audit, then approved, decided to hire two teachers.
+KNOWN ERRORS: none
+MUST KEEP: Tuesday | twice | June | two new teachers
+--- A
+The committee decided to hire two new teachers after finally approving the budget, which had been delayed twice because of an audit the board requested in June.
+--- B
+The committee met on Tuesday after the budget was finally approved. The budget had been delayed twice because of the audit the board requested in June. The committee decided to hire two new teachers.
+--- C
+The committee, which met on Tuesday after the budget was finally approved, decided to hire two new teachers. The budget had been delayed twice because of the audit the board requested in June.
+--- D
+The committee, which met on Tuesday after the budget was finally approved, decided to hire two new teachers. The budget had been delayed twice because of the audit that the board requested in June.
+--- E
+The committee decided to hire two new teachers after finally approving the budget on Tuesday. The budget had been delayed twice because of an audit the board requested in June.
+--- F
+The committee, which met on Tuesday after the budget was finally approved, decided to hire two new teachers. The budget had been delayed twice because of the audit the board requested in June.
+--- G
+The committee, which met on Tuesday after the budget, which had been delayed twice because of the audit that the board requested in June, was finally approved, decided to hire two new teachers.
+--- H
+The committee, which met on Tuesday after the budget that had been delayed twice because of the audit the board requested in June was finally approved, decided to hire two new teachers.
+
+=== CASE clarity-en-009 | KIND tangled
+INPUT:
+If you did not receive the code and you have checked your spam folder and it is still not there after ten minutes then you should click resend but only once because clicking more than once locks the account for an hour.
+CRITERIA: Run-on instructions; split into clear steps or sentences. Keep every condition: spam folder, ten minutes, resend only once, locks for an hour.
+KNOWN ERRORS: none
+MUST KEEP: ten minutes | resend | an hour
+--- A
+If you did not receive the code and you have checked your spam folder, and it is still not there after ten minutes, then click resend but only once because clicking more than once locks the account for an hour.
+--- B
+If you did not receive the code and have checked your spam folder but it is still not there after ten minutes, click Resend once. Clicking more than once locks the account for an hour.
+--- C
+If you did not receive the code and have checked your spam folder without finding it after ten minutes, click Resend once. Clicking more than once locks the account for an hour.
+--- D
+If you did not receive the code and have checked your spam folder without finding it after ten minutes, click Resend once. Clicking more than once locks the account for an hour.
+--- E
+If you did not receive the code, and you have checked your spam folder, and it is still not there after ten minutes, then you should click resend, but only once, because clicking more than once locks the account for an hour.
+--- F
+If you did not receive the code, check your spam folder. If it is still not there after ten minutes, click resend but only once. Clicking more than once locks the account for an hour.
+--- G
+If you did not receive the code, have checked your spam folder, and it is still not there after ten minutes, click resend but only once. Clicking more than once locks the account for an hour.
+--- H
+If you did not receive the code and you have checked your spam folder and it is still not there after ten minutes, then you should click resend, but only once, because clicking more than once locks the account for an hour.
+
+=== CASE clarity-en-010 | KIND tangled
+INPUT:
+Not only did the new policy, despite the objections raised by several departments, not reduce costs as had been hoped, it also, according to the finance report, increased them by 4%.
+CRITERIA: Double negation and interruptions make it hard to read; restate plainly. Keep: objections from several departments, did not reduce costs, increased them by 4% per the finance report.
+KNOWN ERRORS: none
+MUST KEEP: 4%
+--- A
+Despite the objections raised by several departments, the new policy not only failed to reduce costs as hoped, but according to the finance report, it actually increased them by 4%.
+--- B
+Not only did the new policy, despite the objections raised by several departments, fail to reduce costs as had been hoped, but it also, according to the finance report, increased them by 4%.
+--- C
+The new policy did not reduce costs as hoped. Despite objections from several departments, it increased costs by 4%, according to the finance report.
+--- D
+The new policy did not reduce costs as hoped. According to the finance report, it increased them by 4%, despite objections from several departments.
+--- E
+Despite objections from several departments, the new policy did not reduce costs as hoped. According to the finance report, it actually increased them by 4%.
+--- F
+The new policy, despite objections from several departments, did not reduce costs as hoped. According to the finance report, it increased them by 4%.
+--- G
+Despite objections from several departments, the new policy did not reduce costs as hoped. According to the finance report, it actually increased them by 4%.
+--- H
+Not only did the new policy, despite the objections raised by several departments, not reduce costs as had been hoped, it also, according to the finance report, increased them by 4%.
+
+=== CASE clarity-en-011 | KIND tangled
+INPUT:
+Our app, which you can download for free, although some features like offline maps that many hikers ask for require a subscription, works on both Android and iOS.
+CRITERIA: The main point (works on Android and iOS) is buried; reorder or split. Keep free download and the subscription caveat for offline maps.
+KNOWN ERRORS: none
+MUST KEEP: Android | iOS | offline maps
+--- A
+Our app works on both Android and iOS. You can download it for free, but some features—like offline maps that many hikers ask for—require a subscription.
+--- B
+Our app works on both Android and iOS. You can download it for free, but some features—like offline maps that many hikers ask for—require a subscription.
+--- C
+Our app, which you can download for free, works on both Android and iOS, although some features like offline maps that many hikers ask for require a subscription.
+--- D
+Our app works on both Android and iOS. You can download it for free, although some features—like offline maps, which many hikers ask for—require a subscription.
+--- E
+Our app works on both Android and iOS. You can download it for free, but some features—like offline maps, which many hikers request—require a subscription.
+--- F
+Our app works on both Android and iOS. You can download it for free, but some features—like offline maps that many hikers ask for—require a subscription.
+--- G
+Our app works on both Android and iOS. You can download it for free, but some features—like offline maps, which many hikers ask for—require a subscription.
+--- H
+Our app, which you can download for free, although some features like offline maps that many hikers ask for require a subscription, works on both Android and iOS.

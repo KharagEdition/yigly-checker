@@ -70,6 +70,7 @@
     <string name="a_mode_improve">Improve</string>
     <string name="a_mode_formal">Formal</string>
     <string name="a_mode_simple">Simple</string>
+    <string name="a_mode_friendly">Friendly</string>
     <string name="a_mode_shorter">Shorter</string>
     <string name="a_mode_longer">Longer</string>
     <string name="a_mode_academic">Academic</string>

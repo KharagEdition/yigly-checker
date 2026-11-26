@@ -1,0 +1,26 @@
+AI on every check (ling-3.0-flash): F0.5 83.4, false alarms 3/32, AI calls 100%
+local engine decides if the AI is called      F0.5     P     R false al.  AI calls: texts with errors  AI calls: correct texts
+LOCAL gemma4-e2b-min                          83.7  84.1  82.0      2/32                          96%                      59%
+LOCAL gemma4-e4b-min                          83.6  83.9  82.5      0/32                          99%                       3%
+LOCAL gemini-nano-prompt-minimal              83.5  83.6  82.8      3/32                          99%                      28%
+LOCAL gemini-nano-prompt                      83.5  83.7  82.9      3/32                          99%                      34%
+LOCAL qwen3.5-4b-min                          83.5  83.7  82.4      2/32                          98%                      12%
+LOCAL gemma4-e2b                              83.4  83.5  82.9      3/32                         100%                      47%
+LOCAL t5-mini-int8                            83.3  83.4  82.6      3/32                          99%                      75%
+LOCAL t5-mini                                 83.3  83.4  82.6      3/32                          99%                      78%
+LOCAL t5-tiny                                 83.2  83.4  82.3      3/32                          98%                      69%
+LOCAL smollm3-3b-min                          83.1  83.5  81.4      3/32                          96%                      34%
+LOCAL gemini-nano-proofreader                 83.0  83.3  81.8      3/32                          98%                      66%
+LOCAL phi4-mini-min                           83.0  83.6  80.9      3/32                          96%                      41%
+LOCAL gemini-nano-proofreader-endfix          82.8  84.3  77.5      0/32                          92%                       6%
+LOCAL granite4-h-1b-min                       82.8  83.4  80.8      3/32                          94%                      44%
+LOCAL granite4-micro-min                      82.8  83.9  78.6      3/32                          93%                      25%
+LOCAL qwen3.5-0.8b-min                        82.3  84.1  75.7      2/32                          88%                      28%
+LOCAL qwen3.5-2b-min                          82.2  83.7  76.6      1/32                          89%                      25%
+LOCAL qwen3-0.6b-min                          82.1  83.4  77.0      3/32                          89%                      44%
+LOCAL qwen3-1.7b-min                          80.6  84.5  68.0      0/32                          76%                       9%
+LOCAL granite4-h-350m-min                     79.7  83.1  68.5      3/32                          75%                      44%
+LT + Harper (safe rules)                      79.4  85.8  61.0      0/32                          65%                       3%
+languagetool                                  77.2  86.3  54.4      0/32                          57%                       0%
+LOCAL qwen3-1.7b                              73.6  84.4  48.6      0/32                          53%                       3%
+harper                                        70.2  85.1  41.3      0/32                          40%                       3%

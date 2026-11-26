@@ -1,0 +1,28 @@
+toneq-en-036 A 50 20 70 20 2 | barely shorter; rewrites 2 and 3 drop addressee Mr. Brandt; three near copies of input
+toneq-en-036 B 50 20 70 20 2 | barely shorter; rewrites 2 and 3 drop addressee Mr. Brandt; three near copies of input
+toneq-en-036 C 78 60 70 65 0 | "as soon as you can" weakened to "soon" twice; rewrite 2 barely shorter; "Mornings are 12 degrees" slightly clipped
+toneq-en-036 D 60 35 75 30 1 | rewrite 2 drops Mr. Brandt; "soon" weakens request; barely shorter; near copies
+toneq-en-037 A 90 85 85 65 0 | clean, keeps earlier mention; similar skeleton across three
+toneq-en-037 B 90 75 75 75 0 | "This is based on our earlier letters" clunky; rewrite 2 less simple wording
+toneq-en-037 C 60 80 85 60 1 | all drop "mentioned earlier"; rewrite 3 drops "to this office"; "provide" less plain
+toneq-en-037 D 60 85 85 60 0 | all drop "mentioned earlier" reference; otherwise clean and simple
+toneq-en-038 A 92 85 85 80 0 | clean; "previous correspondence" and "allow timely processing" slightly formal
+toneq-en-038 B 92 80 78 70 0 | rewrite 1 stiff "Please note that"; otherwise clean, moderate variety
+toneq-en-038 C 75 40 50 55 1 | keeps "aforementioned", "Kindly note", "as per"; rewrite 2 softens must to "should"
+toneq-en-038 D 92 85 75 75 0 | rewrite 3 dangling modifier "To process your application ... the documents must"
+toneq-en-039 A 70 70 65 70 1 | rewrite 1 changes teasing point and drops "maybe"; first person; inflated "streamlines", "non-trivial"
+toneq-en-039 B 25 30 25 70 3 | heavily inflated ("sartorial selection"); rewrites drop 60 pounds and/or outgrown in a year
+toneq-en-039 C 65 75 75 70 1 | rewrite 1 hedges blazer fact, changes teasing, drops keeping uniforms; rewrite 3 drops "maybe"
+toneq-en-039 D 40 20 60 40 0 | turned into third-person summary "The author..." instead of the essay; repetitive skeleton
+toneq-en-040 A 82 60 70 60 0 | rewrite 1 nearly verbatim with "like" filler; dashes; "can be expensive" softens claim
+toneq-en-040 B 75 85 85 80 1 | rewrite 2 suggestion drops keeping uniforms; "can be costly" slight hedge
+toneq-en-040 C 95 55 80 25 0 | three near copies of input, minimal cleanup
+toneq-en-040 D 95 45 50 25 0 | keeps "like" filler; rewrite 3 ungrammatical "costing ... and I grew"; near copies
+toneq-en-041 A 60 75 65 70 1 | rewrite 3 invents "positively correlated" finding and firms hedge; "Furthermore", "deficit" inflated
+toneq-en-041 B 88 85 80 70 0 | clean; "Parents with children" redundant; similar structure
+toneq-en-041 C 90 85 80 70 0 | clean; "Parents with children" redundant; similar structure
+toneq-en-041 D 75 85 80 75 1 | rewrite 3 states self-report as fact "experience increased productivity"; "is proposed" firmer
+toneq-en-042 A 95 45 80 50 0 | rewrite 1 verbatim input; others barely simplified, long sentences
+toneq-en-042 B 95 90 80 60 0 | clean simple sentences; rewrites 2 and 3 near copies
+toneq-en-042 C 92 88 80 65 0 | clean; "feel close/part of" slight shift; sentences start with numerals
+toneq-en-042 D 70 40 80 40 1 | rewrite 1 "Some" for "a lot of"; rewrite 3 verbatim, rewrite 2 near verbatim

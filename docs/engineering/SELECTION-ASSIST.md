@@ -39,7 +39,7 @@ Four tabs, each working on the selection only:
 | Tab | What it does | Endpoint |
 |---|---|---|
 | **Fix** (opens first) | Grammar and spelling fixes inside the selection. One card per fix with **Accept** and **Dismiss**; **Accept all** at the top. "No mistakes in the selection" when there are none. | `POST /v1/grammar/check-v2` with `selection` (§3) |
-| **Rewrite** | The 7 existing styles (`formal`, `simple`, `standard`, `longer`, `shorter`, `academic`, `funny`) as chips inside this tab; there is no separate Tone tab. Shows the versions; **Replace** puts the chosen one in place of the selection; "3 more" asks again with `fresh: true`. | `POST /v1/tone/adjust` with the selected text |
+| **Rewrite** | The 8 styles (`formal`, `simple`, `standard`, `friendly`, `longer`, `shorter`, `academic`, `funny`) as chips inside this tab; there is no separate Tone tab. Shows the versions; **Replace** puts the chosen one in place of the selection; "3 more" asks again with `fresh: true`. | `POST /v1/tone/adjust` with the selected text |
 | **Translate** | Language chips as today; **Replace** or **Copy**. | `POST /v1/translation/translate` with the selected text |
 | **Humanize** | Voice chips as today (`natural`, `scholar`, `storyteller`, `concise`; `custom` only where the client already has the voice-sample UI); **Replace**. | `POST /v1/humanize` with the selected text |
 

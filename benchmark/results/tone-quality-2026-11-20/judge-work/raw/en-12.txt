@@ -1,0 +1,35 @@
+toneq-en-078 A 80 80 80 80 1 | 3) adds "need this resolved before my deadline"; 2) stiff "would appreciate assistance"; dramatic dashes
+toneq-en-078 B 97 88 82 72 0 | facts clean; comma splices in 2) and 3); "help me out" slightly casual; similar skeletons
+toneq-en-078 C 97 90 85 68 0 | facts clean; dashes and one comma splice; three rewrites share the same structure
+toneq-en-078 D 78 88 80 72 1 | 3) "help with a deadline tonight" changes what help is asked for; otherwise clean and neutral
+toneq-en-078 E 100 90 88 35 0 | clean and neutral; comma splice in closing line; three near copies with sentences reordered
+toneq-en-079 A 92 78 80 75 0 | facts kept; "TLC" blurs repairs in 2); 3) barely funny; "please use" softened to "available"
+toneq-en-079 B 90 90 85 88 0 | genuinely light and fitting; "much-needed" and "for the week" are small embellishments
+toneq-en-079 C 78 80 70 88 1 | 2) "blame the lift, not us" undercuts apology; 3) joke promise; overdone for a notice; dashes, stock "Plot twist"
+toneq-en-079 D 97 72 85 75 0 | facts clean; 3) is barely humorous, 1) and 2) mild; reads naturally
+toneq-en-079 E 93 50 85 72 0 | 2) has no humour at all, others very mild; "for us" shifts viewpoint slightly
+toneq-en-080 A 100 78 78 65 0 | facts clean; "inconvenience"/"apologise" kept; 2) clunky "is stopped", 3) missing article
+toneq-en-080 B 97 90 88 82 0 | simple and clear; "walk up the stairs" slight narrowing; one "inconvenience" left
+toneq-en-080 C 80 92 85 65 1 | 1) states lift "is broken", not in input; otherwise simple short sentences; similar structures
+toneq-en-080 D 100 60 88 60 0 | facts clean; 2) and 3) barely simplified, keep "out of service", "apologise for the inconvenience"
+toneq-en-080 E 65 90 82 80 2 | 2) and 3) add "it is broken"; 1) fine; easy to read, good spread
+toneq-en-081 A 80 75 60 70 1 | 1) invents "competent analysis"; "nobody" softened to "unlikely"; inflated "prohibitive", "thorough readership", stiff passives
+toneq-en-081 B 75 68 52 72 1 | "good" inflated to "commendable"/"considerable merit"; "few readers" softens; heavy inflated vocabulary and passives
+toneq-en-081 C 85 80 80 80 0 | "strong" and "I suggest summarizing" shift strength slightly; measured and proportionate; 2) clunky phrase
+toneq-en-081 D 78 80 75 75 1 | 3) invents "strong analytical work"; 1) "well written" alters praise; "concluding section" vague; tone measured
+toneq-en-081 E 97 30 88 50 0 | facts clean but barely academic; 1) is almost the input; near-same skeleton
+toneq-en-082 A 85 85 92 20 0 | each rewrite merges "too long" and "nobody will read" into one; 1) and 3) are identical
+toneq-en-082 B 45 85 90 70 3 | all three drop "nobody will read 40 pages"; 3) also drops page one and back
+toneq-en-082 C 50 85 85 82 2 | 1) drops 40 pages; 3) adds "needs trimming", drops 40 pages and where tables go
+toneq-en-082 D 100 60 88 82 0 | facts clean; 2) and 3) are hardly shorter than the input
+toneq-en-082 E 98 82 88 80 0 | clean; all facts kept and clearly shorter; 3) slightly telegraphic
+toneq-en-083 A 80 72 55 70 1 | 3) "marked improvement" adds degree; "productivity" for useful; inflated "paradoxically yielded improved professional outcomes", "selective refusal"
+toneq-en-083 B 68 75 60 75 2 | 1) adds "approximately"; 2) drops the surprise, "consequently improved"; "necessitated", wordy stiff phrasing
+toneq-en-083 C 45 40 30 60 3 | switches to "the author"; "spring of the previous year" changes time; "approximately", "demonstrably"; heavily inflated passives
+toneq-en-083 D 68 85 75 80 2 | 2) "exhaustion", adds "non-essential demands"; 3) "marked improvement"; 1) clean and measured
+toneq-en-083 E 88 82 90 85 1 | 2) adds "Having recovered" and "for a long time"; otherwise precise, measured, natural
+toneq-en-084 A 65 70 80 70 2 | 1) and 2) move "say no" to during the break; "forcing myself"; only modestly longer
+toneq-en-084 B 55 90 82 85 3 | clearly longer and natural, but each adds content: "rethink everything", "felt important", "time to reflect", "far better"
+toneq-en-084 C 92 20 88 50 1 | not longer at all, nearly input length; 2) adds "had to"; same skeleton
+toneq-en-084 D 70 82 80 82 2 | 1) "far more frequently", "two full months"; 3) "had no choice but"; 2) "noticeably better"
+toneq-en-084 E 97 65 90 70 0 | facts clean; only moderately longer; openings differ but structure the same

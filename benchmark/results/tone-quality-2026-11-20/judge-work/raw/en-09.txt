@@ -1,0 +1,35 @@
+toneq-en-057 A 82 85 80 70 1 | rewrite 2 turns "call" into "contact us at"; adds "once it has restarted"; "kindly" a bit stock
+toneq-en-057 B 40 25 25 65 3 | "default operational state", "reset is complete", "technical support" invented; heavy stiff wording; "a interval" grammar error
+toneq-en-057 C 100 84 76 55 0 | facts clean; "kindly", "await", "telephone" slightly stiff; three rewrites share one sentence skeleton
+toneq-en-057 D 85 90 88 75 1 | rewrite 2 adds "contact support"; otherwise polite, proportionate and natural
+toneq-en-057 E 100 78 92 55 0 | facts clean; formality only lightly raised; rewrites close to input and to each other
+toneq-en-058 A 100 92 95 45 0 | clean and simple; rewrites 1 and 2 are near copies
+toneq-en-058 B 100 92 95 45 0 | clean and simple; rewrites 1 and 2 are near copies, third only slightly different
+toneq-en-058 C 100 85 92 70 0 | facts clean; "remains", longer sentences less simple than needed; decent variety
+toneq-en-058 D 85 92 93 80 1 | rewrite 3 adds "call us at"; otherwise plain words and good variety
+toneq-en-058 E 100 97 90 78 0 | clean; very short sentences, slightly choppy in rewrite 1; varied openings
+toneq-en-059 A 100 90 90 80 0 | clean; "has its upsides" slightly casual; list form kept
+toneq-en-059 B 70 84 85 85 1 | rewrite 3 drops "seems" ("landlord's slow response"); rewrite 1 adds "to respond" and loses list form
+toneq-en-059 C 38 38 55 70 3 | adds "reasonable", "affordable", "convenient"; "building is on third floor"; "tends to", "often"; made fancy and long
+toneq-en-059 D 78 92 92 85 1 | rewrite 3 "slow landlord" drops "seems"; rewrite 1 adds "to respond"; good light-to-terse spread
+toneq-en-059 E 100 92 93 82 0 | clean; neutral, list form kept, three distinct framings
+toneq-en-060 A 25 55 60 55 3 | invents short walk, reasonable rent, groceries, repairs, light sleepers in all three; list became essay; same structure
+toneq-en-060 B 78 55 82 65 1 | rewrite 1 "building is on third floor", "can be noisy", "to respond"; only slightly longer, rewrite 3 barely
+toneq-en-060 C 25 50 55 15 1 | only one rewrite; invents train station, affordable, "reputation", mobility concerns; padded with new content
+toneq-en-060 D 78 70 82 72 1 | rewrite 1 adds "train station" and "to respond"; "clear", "definite" intensify; moderately longer
+toneq-en-060 E 93 50 88 60 0 | facts kept, small "slow to respond" in rewrite 3; barely longer than input; similar skeletons
+toneq-en-061 A 65 10 88 65 2 | no humour at all; "by the 18th", "until the 18th", "10 to 1" shift deadline and time
+toneq-en-061 B 85 75 55 70 0 | adds "legendary", "writing lab"; humour forced with cliche similes and dashes; facts otherwise intact
+toneq-en-061 C 95 75 85 80 0 | light fitting humour, mild in rewrite 1; "bravely volunteered" is invented but a joke; facts intact
+toneq-en-061 D 75 85 65 80 1 | rewrite 1 adds "bring a charger"; funny but long, dash-heavy with rhythm triads; added "before the workshop" quip
+toneq-en-061 E 100 45 88 80 0 | facts clean; rewrite 1 has no humour, others only faintly light
+toneq-en-062 A 85 35 88 75 1 | rewrite 2 "by the 18th"; rewrites barely shorter than input, first is same length
+toneq-en-062 B 35 85 75 70 3 | email address dropped in all three; "by 18th" twice; rewrite 1 drops "questions"
+toneq-en-062 C 72 15 85 70 2 | not shorter, some longer than input; "by the 18th" and "deadline is the 18th" shift the condition
+toneq-en-062 D 62 90 85 55 3 | "by the 18th" in all three changes "before"; rewrite 2 drops "questions"; clearly shorter; similar skeletons
+toneq-en-062 E 65 80 85 50 2 | "by the 18th" twice; rewrite 2 drops the word "workshop"; near-identical skeletons
+toneq-en-063 A 100 88 78 78 0 | facts clean; "Additionally", "welcomed", em dash, "serving as the primary contributor" slightly inflated
+toneq-en-063 B 72 65 60 75 1 | "we" became "the organization"/"the company"; "open roles continue to be filled" garbles meaning; stiff passives
+toneq-en-063 C 100 60 85 70 0 | facts clean; rewrite 3 is the input unchanged, rewrite 2 barely formal
+toneq-en-063 D 88 75 68 75 1 | rewrite 1 adds "during the quarter"; "successfully hired", "continue to remain open", "amounted to" inflated
+toneq-en-063 E 100 80 90 75 0 | clean; professional and natural, formality moderate
