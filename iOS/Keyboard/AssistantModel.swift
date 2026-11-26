@@ -27,13 +27,21 @@ final class AssistantModel: ObservableObject {
         case allGood
         /// One result to use (translation, humanized text).
         case result(String)
+
+        /// Review's phase (`ReviewSession`).
+        init(_ phase: ReviewSession.Phase) {
+            switch phase {
+            case .idle: self = .idle
+            case .loading: self = .loading
+            case .failed(let message): self = .failed(message)
+            case .corrections(let corrections): self = .corrections(corrections)
+            case .allGood: self = .allGood
+            }
+        }
     }
 
     /// The text a request was made on. Applying results checks it is still there.
-    struct Source: Equatable {
-        let text: String
-        let isSelection: Bool
-    }
+    typealias Source = AssistantSource
 
     @Published var feature: Feature = .check
     @Published private(set) var checkPhase: Phase = .idle
@@ -61,8 +69,6 @@ final class AssistantModel: ObservableObject {
     @Published private(set) var addedWord: String?
     /// The personal dictionary in Review (YiglyCore, tested): check with it, card actions, offers.
     let dictionary: ReviewDictionary
-    /// The cards an Add removed, put back by Undo while nothing else changed.
-    private var cardsBeforeAdd: (before: [GrammarCorrection], after: [GrammarCorrection])?
 
     weak var host: KeyboardHost?
     /// 👍/👎 and "What went wrong?" for the panel's results.
@@ -74,20 +80,10 @@ final class AssistantModel: ObservableObject {
     private let preferencesStore: SharedPreferencesStore
     private(set) var preferences = Profile.Preferences()
     private var sources: [Feature: Source] = [:]
-    /// The AI call behind each one-shot feature's current result (Check, Humanize, Translate).
+    /// The AI call behind each one-shot feature's current result (Humanize, Translate).
     private var calls: [Feature: AICall] = [:]
-    /// Check: the server's corrected text and detected language, for feedback and events.
-    private var checkOutput: (corrected: String, language: String)?
-    /// Check: every suggestion the server returned, and what the user did with each
-    /// (accepted / dismissed; absent = still shown), for the full check report (1.5).
-    private var checkCorrections: [GrammarCorrection] = []
-    private var checkLog: [String: FeedbackRequest.SuggestionStatus] = [:]
-    /// Check: the text the remaining fixes apply to, with the ones accepted so far (`ReviewFixes`).
-    private var review = ReviewFixes(text: "")
-    /// Counts checks, so a result without a request id still has its own feedback key.
-    private var checkRuns = 0
-    /// The text the last finished check was for, so Review doesn't check the same text twice.
-    private var checkedText: String?
+    /// Review's check and its fixes (YiglyCore, tested); `checkPhase` mirrors its phase.
+    private var review: ReviewSession!
     /// Closes the panel ("All done" › Close). Set by the keyboard model.
     var onClose: (() -> Void)?
     private var task: Task<Void, Never>?
@@ -98,9 +94,19 @@ final class AssistantModel: ObservableObject {
         self.api = api
         self.preferencesStore = preferencesStore
         self.analytics = analytics
-        self.dictionary = ReviewDictionary(sync: DictionarySync(remote: api))
+        let dictionary = ReviewDictionary(sync: DictionarySync(remote: api))
+        self.dictionary = dictionary
         // canType: false — an extension can't type into its own fields, so its forms have no text boxes.
         self.feedback = FeedbackCenter(screen: Self.screen, api: api, analytics: analytics, canType: false)
+        review = ReviewSession(
+            // With the dictionary words in the text; the answer comes back without fixes to them.
+            check: { [api] text in
+                try await dictionary.check(text) { try await api.checkGrammar($0, dictionary: $1) }
+            },
+            events: { [analytics] event, props in analytics.track(event, props, screen: Self.screen) },
+            message: Self.message(for:),
+            failed: { [weak self] in self?.trackError($0) })
+        review.onChange = { [weak self] in self?.checkPhase = Phase(self?.review.phase ?? .idle) }
         loadPreferences()
     }
 
@@ -132,17 +138,14 @@ final class AssistantModel: ObservableObject {
     func panelClosed() {
         cancel()
         feedback.dismiss()
-        checkedText = nil
-        checkPhase = .idle
-        hideAddedWord()
+        review.reset()
+        addedWord = nil
     }
 
     /// Review's own check: runs when the panel or the tab opens, if the text is new.
     private func reviewIfNeeded() {
         guard blocker == nil, let host else { return }
-        let text = currentSource(host)?.text
-        guard AssistantReview.shouldCheck(text: text, checkedText: checkedText,
-                                          isChecking: checkPhase == .loading) else { return }
+        guard review.shouldCheck(currentSource(host)?.text) else { return }
         runCheck()
     }
 
@@ -172,7 +175,7 @@ final class AssistantModel: ObservableObject {
         task?.cancel()
         task = nil
         rewrite.cancel()
-        if checkPhase == .loading { checkPhase = .idle }
+        review.cancel()
         if translatePhase == .loading { translatePhase = .idle }
         if humanizePhase == .loading { humanizePhase = .idle }
     }
@@ -222,87 +225,33 @@ final class AssistantModel: ObservableObject {
 
     /// Per-correction Accept works on the visible text. For a selection we only
     /// offer "Fix all", because replacing part of a selection loses the selection.
-    var canApplySingle: Bool { sources[.check]?.isSelection == false }
+    var canApplySingle: Bool { review.canApplySingle }
 
     // MARK: - Check
 
     func runCheck() {
         guard let source = validSource(limit: AppConfig.maxGrammarLength, fail: { self.checkPhase = .failed($0) })
         else { return }
-        sources[.check] = source
-        calls[.check] = nil
-        checkOutput = nil
-        checkCorrections = []
-        checkLog = [:]
-        review = ReviewFixes(text: source.text)
-        checkRuns += 1
-        checkPhase = .loading
         trackAction("check")
-        analytics.track(.checkRequested, ["trigger": "keyboard", "language": .string(Self.script(of: source.text)),
-                                          "text_chars": .int(source.text.count)], screen: Self.screen)
-        start { [api, dictionary] in
-            // With the dictionary words in the text; the answer comes back without fixes to them.
-            let result = try await dictionary.check(source.text) { try await api.checkGrammar($0, dictionary: $1) }
-            // Placed on the text we sent by the shared rules (unsafe and no-op fixes dropped,
-            // server trim and NFC undone, overlaps dropped), then cleaned like all model text.
-            let corrections = CorrectionLocator.place(result.corrections, serverText: result.original,
-                                                      in: source.text).map(\.cleaned)
-            self.calls[.check] = result.call
-            self.checkOutput = (ModelText.clean(result.corrected, replacing: source.text), result.language)
-            self.checkCorrections = corrections
-            if !corrections.isEmpty {
-                self.analytics.track(.suggestionShown, ["count": .int(corrections.count),
-                                                        "language": .string(result.language)], screen: Self.screen)
-            }
-            return corrections.isEmpty ? .allGood : .corrections(corrections)
-        } done: { phase in
-            self.checkPhase = phase
-            // Also after a failure: Review doesn't retry by itself, only "Try again" does (as Android).
-            self.checkedText = source.text
-        }
+        review.start(source)
     }
 
     func apply(_ correction: GrammarCorrection) {
-        guard let host, case .corrections(var remaining) = checkPhase else { return }
-        // `review` keeps the text with this fix in it, so a later "Accept all" starts from it.
-        guard review.accept(correction, others: remaining, in: host.document) else {
-            checkPhase = .failed("That text changed. Run the check again.")
-            return
-        }
-        remaining.removeAll { $0.id == correction.id }
-        checkLog[correction.id] = .accepted
-        checkPhase = remaining.isEmpty ? .allGood : .corrections(remaining)
-        // The cards left still apply to the new text: coming back to Review keeps them.
-        checkedText = currentSource(host)?.text
-        trackSuggestion(.suggestionAccepted, correction)
+        guard let host else { return }
+        review.accept(correction, in: host.document) { self.currentSource(host)?.text }
     }
 
     func dismiss(_ correction: GrammarCorrection) {
-        guard case .corrections(var remaining) = checkPhase else { return }
         dictionary.dismissed(correction)
-        trackSuggestion(.suggestionRejected, correction)
-        checkLog[correction.id] = .dismissed
-        remaining.removeAll { $0.id == correction.id }
-        checkPhase = remaining.isEmpty ? .allGood : .corrections(remaining)
+        review.dismiss(correction)
     }
 
     func applyAll() {
-        guard let source = sources[.check], case .corrections(let corrections) = checkPhase else { return }
-        // From the text as it is now (fixes accepted one by one included), not the checked text.
-        let fixed = review.applyingAll(corrections)
-        if replace(Source(text: review.text, isSelection: source.isSelection), with: fixed) {
-            checkPhase = .allGood
-            checkedText = host.flatMap { currentSource($0) }?.text
-            corrections.forEach {
-                checkLog[$0.id] = .accepted
-                trackSuggestion(.suggestionAccepted, $0)
-            }
-        } else {
-            checkPhase = .failed("That text changed. Run the check again.")
-        }
+        review.acceptAll(replace: { self.replace($0, with: $1) },
+                         currentText: { self.host.flatMap { self.currentSource($0) }?.text })
     }
 
-    // MARK: - Personal dictionary (plan §3.4; rules in YiglyCore `ReviewDictionary`)
+    // MARK: - Personal dictionary (plan §3.4; rules in YiglyCore `ReviewDictionary`, `ReviewSession`)
 
     /// The word this card's "Add to dictionary" adds, or nil (no button): the span is not one
     /// word, it is in the list already, or the field is private.
@@ -319,32 +268,17 @@ final class AssistantModel: ObservableObject {
 
     /// Adds the card's word and removes every card that touches it, with no new check.
     func addToDictionary(_ correction: GrammarCorrection) {
-        guard host?.fieldPrivacy.maySend == true, case .corrections(let cards) = checkPhase,
-              let added = dictionary.add(correction, cards: cards, text: review.text, placed: review.placed)
-        else { return }
-        checkPhase = added.remaining.isEmpty ? .allGood : .corrections(added.remaining)
-        cardsBeforeAdd = (cards, added.remaining)
-        addedWord = added.word
+        guard host?.fieldPrivacy.maySend == true,
+              let word = review.addToDictionary(correction, with: dictionary) else { return }
+        addedWord = word
     }
 
     /// "Undo" on "Added …": the word leaves the list; its cards come back if nothing else changed.
     func undoAddToDictionary() {
         guard let word = addedWord else { return }
         dictionary.undo(word)
-        if let saved = cardsBeforeAdd {
-            switch checkPhase {
-            case .corrections(let now) where now == saved.after: checkPhase = .corrections(saved.before)
-            case .allGood where saved.after.isEmpty: checkPhase = .corrections(saved.before)
-            default: break
-            }
-        }
-        cardsBeforeAdd = nil
+        review.restoreDropped()
         addedWord = nil
-    }
-
-    func hideAddedWord() {
-        addedWord = nil
-        cardsBeforeAdd = nil
     }
 
     /// The answer to the offer: Add, Not now, or Never for this word.
@@ -355,11 +289,6 @@ final class AssistantModel: ObservableObject {
             dictionary.answer(correction, answer)
             objectWillChange.send()
         }
-    }
-
-    private func trackSuggestion(_ event: AnalyticsEvent, _ correction: GrammarCorrection) {
-        analytics.track(event, ["type": .string(correction.errorType),
-                                "language": .string(checkOutput?.language ?? "auto")], screen: Self.screen)
     }
 
     // MARK: - Rewrite
@@ -515,23 +444,15 @@ final class AssistantModel: ObservableObject {
     /// The finished check (corrections, "Looks good", or everything accepted / dismissed).
     /// Shown whenever a check has finished (1.5); without a request id it gets a local key.
     var checkFeedback: FeedbackSubject? {
-        guard let source = sources[.check] else { return nil }
+        guard let source = review.source else { return nil }
         switch checkPhase {
         case .corrections, .allGood: break
         case .idle, .loading, .failed, .result: return nil
         }
-        let call = calls[.check]
-        return FeedbackSubject(key: call?.requestId ?? "check-\(checkRuns)", feature: .grammar, call: call,
-                               inputText: source.text, outputText: checkOutput?.corrected,
-                               language: checkOutput?.language, suggestions: checkReport)
-    }
-
-    /// Every suggestion of the current check with its status (1.5).
-    private var checkReport: [FeedbackRequest.CheckSuggestion] {
-        checkCorrections.map {
-            FeedbackRequest.CheckSuggestion(original: $0.original, replacement: $0.replacement,
-                                            type: $0.errorType, status: checkLog[$0.id] ?? .pending)
-        }
+        let call = review.call
+        return FeedbackSubject(key: call?.requestId ?? "check-\(review.runs)", feature: .grammar, call: call,
+                               inputText: source.text, outputText: review.output?.corrected,
+                               language: review.output?.language, suggestions: review.report)
     }
 
     /// "Report a problem with this check": the full report form in the panel.
@@ -542,9 +463,9 @@ final class AssistantModel: ObservableObject {
 
     /// "Wrong suggestion?" on one correction.
     func suggestionFeedback(_ correction: GrammarCorrection) -> FeedbackSubject {
-        let call = calls[.check]
+        let call = review.call
         return FeedbackSubject(key: "\(call?.requestId ?? "check")~\(correction.id)", feature: .grammar,
-                               call: call, inputText: sources[.check]?.text, language: checkOutput?.language,
+                               call: call, inputText: review.source?.text, language: review.output?.language,
                                suggestion: .init(original: correction.original, replacement: correction.replacement,
                                                  type: correction.errorType))
     }
@@ -613,11 +534,6 @@ final class AssistantModel: ObservableObject {
             analytics.track(.errorShown, ["code": .string(FeedbackCenter.code(for: error)),
                                           "screen": .string(Self.screen)], screen: Self.screen)
         }
-    }
-
-    /// "bo" when the text has Tibetan script, else "en" — a language guess, never the text.
-    static func script(of text: String) -> String {
-        text.unicodeScalars.contains { (0x0F00...0x0FFF).contains($0.value) } ? "bo" : "en"
     }
 
     private func validSource(limit: Int, fail: (String) -> Void) -> Source? {
