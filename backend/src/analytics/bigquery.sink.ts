@@ -92,7 +92,8 @@ export const FEEDBACK_TABLE_SCHEMA: TableField[] = [
   { name: 'voice', type: 'STRING' },
 ];
 
-function credentials(): { client_email: string; private_key: string } | undefined {
+/** The Firebase service account's key for BigQuery (shared with the analytics jobs). */
+export function bigQueryCredentials(): { client_email: string; private_key: string } | undefined {
   if (env.FIREBASE_SERVICE_ACCOUNT_PATH) {
     const raw = fs.readFileSync(path.resolve(process.cwd(), env.FIREBASE_SERVICE_ACCOUNT_PATH), 'utf8');
     const json = JSON.parse(raw) as { client_email: string; private_key: string };
@@ -102,6 +103,17 @@ function credentials(): { client_email: string; private_key: string } | undefine
     return { client_email: env.FIREBASE_CLIENT_EMAIL, private_key: env.FIREBASE_PRIVATE_KEY.replace(/\\n/g, '\n') };
   }
   return undefined;
+}
+
+/** Job-built tables that hold a user id: [table, column]. Account deletion empties them too. */
+export const ERASE_JOB_TABLES: ReadonlyArray<readonly [string, string]> = [
+  ['users_daily', 'uid'],
+  ['identities', 'user_id'],
+];
+
+function isNotFound(err: unknown): boolean {
+  const e = err as { code?: number; message?: string };
+  return e.code === 404 || /Not found: Table/i.test(e.message ?? '');
 }
 
 interface TableSpec {
@@ -124,7 +136,7 @@ export class BigQuerySink {
   ) {
     this.bq = new BigQuery({
       projectId: env.FIREBASE_PROJECT_ID,
-      credentials: credentials(),
+      credentials: bigQueryCredentials(),
       location: env.BIGQUERY_LOCATION,
     });
     this.events = {
@@ -224,6 +236,18 @@ export class BigQuerySink {
         params: { uid },
         location: env.BIGQUERY_LOCATION,
       });
+    }
+    // Tables built by the analytics jobs (jobs/analytics-snapshot.ts). They may not exist yet.
+    for (const [table, column] of ERASE_JOB_TABLES) {
+      try {
+        await this.bq.query({
+          query: `DELETE FROM ${this.tableRef(table)} WHERE ${column} = @uid`,
+          params: { uid },
+          location: env.BIGQUERY_LOCATION,
+        });
+      } catch (err) {
+        if (!isNotFound(err)) throw err;
+      }
     }
   }
 

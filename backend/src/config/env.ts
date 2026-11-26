@@ -118,6 +118,11 @@ const envSchema = z.object({
   // /v1/admin/analytics/*. Comma-separated, e.g. https://yigly-analytics.netlify.app. Empty = none
   // (localhost is still allowed outside production).
   ANALYTICS_DASHBOARD_ORIGINS: z.string().default(''),
+  // Dataset of the safety layer (plan §4.2), read by the aggregation job for risk flags.
+  BIGQUERY_SAFETY_DATASET: z.string().default('safety'),
+  // Bytes-billed cap per analytics query (jobs and dashboard API): a query that would scan more
+  // fails instead of costing money. Default 5 GB; the free tier is 1 TB a month.
+  ANALYTICS_MAX_BYTES_BILLED: z.coerce.number().int().positive().default(5_000_000_000),
 
   // Redis — Upstash Redis for caching
   REDIS_URL: z.string().optional(),

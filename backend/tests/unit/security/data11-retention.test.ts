@@ -114,11 +114,31 @@ describe('DATA-11: BigQuery retention', () => {
   it('erases a user with a query parameter, never by building SQL from the uid', async () => {
     mockQuery.mockResolvedValue([[]]);
     await new BigQuerySink('analytics', 'events', 'feedback').eraseUser(INJECTION);
-    expect(mockQuery).toHaveBeenCalledTimes(2);
-    for (const [q] of mockQuery.mock.calls) {
-      expect(q.query).toMatch(/WHERE user_id = @uid$/);
-      expect(q.params).toEqual({ uid: INJECTION });
-    }
+    // events, feedback, and the job-built users_daily and identities (plan §10 step 10)
+    expect(mockQuery).toHaveBeenCalledTimes(4);
+    expect(mockQuery.mock.calls.map(([q]) => q.query)).toEqual([
+      'DELETE FROM `demo-project.analytics.events` WHERE user_id = @uid',
+      'DELETE FROM `demo-project.analytics.feedback` WHERE user_id = @uid',
+      'DELETE FROM `demo-project.analytics.users_daily` WHERE uid = @uid',
+      'DELETE FROM `demo-project.analytics.identities` WHERE user_id = @uid',
+    ]);
+    for (const [q] of mockQuery.mock.calls) expect(q.params).toEqual({ uid: INJECTION });
+  });
+
+  it('erasure skips a job table that does not exist yet, but fails on any other error', async () => {
+    mockQuery
+      .mockResolvedValueOnce([[]])
+      .mockResolvedValueOnce([[]])
+      .mockRejectedValueOnce(Object.assign(new Error('Not found: Table demo-project:analytics.users_daily'), { code: 404 }))
+      .mockResolvedValueOnce([[]]);
+    await expect(new BigQuerySink('analytics', 'events', 'feedback').eraseUser('u1')).resolves.toBeUndefined();
+
+    mockQuery.mockReset();
+    mockQuery
+      .mockResolvedValueOnce([[]])
+      .mockResolvedValueOnce([[]])
+      .mockRejectedValueOnce(new Error('UPDATE or DELETE statement over table would affect rows in the streaming buffer'));
+    await expect(new BigQuerySink('analytics', 'events', 'feedback').eraseUser('u1')).rejects.toThrow(/streaming buffer/);
   });
 });
 
