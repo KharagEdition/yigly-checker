@@ -13,6 +13,7 @@ import { validate } from '../../middleware/validate.middleware';
 import { AppError } from '../../middleware/error.middleware';
 import { SharedCounterStore, sharedCounter } from '../../utils/shared-counter';
 import { grammarService } from '../grammar/grammar.service';
+import { beginRulesVsAi } from '../grammar/rules-vs-ai.capture';
 import { translationService } from '../translation/translation.service';
 import { toneService } from '../tone/tone.service';
 import {
@@ -72,7 +73,8 @@ const router = Router();
 router.post('/grammar', validate(tryGrammarSchema), perIpLimiter, globalCap, async (req, res, next) => {
   try {
     const dto = req.body as TryGrammarDto;
-    const r = await grammarService.check({ text: dto.text, language: dto.language }, requestId(req));
+    const observe = beginRulesVsAi(req, res, dto.text, { endpoint: 'try_grammar' });
+    const r = await grammarService.check({ text: dto.text, language: dto.language }, requestId(req), undefined, undefined, observe);
     res.locals.aiMeta = r.meta; // model/provider for the analytics event and feedback
     res.json({
       success: true,
