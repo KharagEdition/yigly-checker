@@ -1,0 +1,14 @@
+toneq-en-106 A 85 90 85 60 1 | rewrite 3 "shipped via the vendor" shifts who shipped; others clean, similar skeleton
+toneq-en-107 A 95 90 85 65 0 | facts kept; "require additional data" slightly stiff; openings differ modestly
+toneq-en-108 A 95 85 85 40 0 | rewrite 1 is a verbatim copy; "Kindly" and "scheduled time" slightly stiff
+toneq-en-109 A 95 85 90 35 0 | near copies; third drops "Hello team" greeting; facts kept
+toneq-en-110 A 95 90 90 70 0 | facts kept; varied wording; "should appear within" slight certainty shift
+toneq-en-111 A 98 92 92 70 0 | clean, reordered third; dates reformatted harmlessly
+toneq-en-112 A 95 85 88 65 0 | link kept; "Just a reminder" slightly warm for standard; facts kept
+toneq-en-113 A 98 92 92 55 0 | clean; same skeleton with small swaps
+toneq-en-114 A 85 88 88 70 1 | rewrite 1 "called for" and "linked to" soften recommend and causal claim
+toneq-en-115 A 98 95 90 15 0 | two identical, third adds "Here is"; nothing varied
+toneq-en-116 A 97 92 90 45 0 | facts kept; rewrites near-identical with small swaps
+toneq-en-117 A 98 92 92 80 0 | Tibetan kept exactly; good variety; facts kept
+toneq-en-118 A 98 92 92 45 0 | Chinese kept; near copies with minor verb swaps
+toneq-en-119 A 95 88 90 55 0 | facts kept; third adds thanks opener; similar skeleton

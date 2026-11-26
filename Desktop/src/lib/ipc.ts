@@ -21,6 +21,8 @@ export const ipc = {
   closeCard: () => invoke<void>("close_card"),
   setCardHeight: (height: number) => invoke<void>("set_card_height", { height }),
   setCardFocusable: (focusable: boolean) => invoke<void>("set_card_focusable", { focusable }),
+  /** The language search takes the keyboard (the card and the popup are never focusable otherwise). */
+  setKeyboard: (window: "card" | "popup", on: boolean) => invoke<void>("set_keyboard", { window, on }),
   accept: (id: number, choice?: string) => invoke<void>("accept", { id, choice: choice ?? null }),
   acceptAll: () => invoke<void>("accept_all"),
   undo: () => invoke<void>("undo"),

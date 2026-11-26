@@ -1,0 +1,191 @@
+[
+  {
+    "id": "en-01",
+    "lang": "en",
+    "cases": [
+      "toneq-en-001",
+      "toneq-en-002",
+      "toneq-en-003",
+      "toneq-en-004",
+      "toneq-en-005",
+      "toneq-en-006",
+      "toneq-en-007"
+    ]
+  },
+  {
+    "id": "en-02",
+    "lang": "en",
+    "cases": [
+      "toneq-en-008",
+      "toneq-en-009",
+      "toneq-en-010",
+      "toneq-en-011",
+      "toneq-en-012",
+      "toneq-en-013",
+      "toneq-en-014"
+    ]
+  },
+  {
+    "id": "en-03",
+    "lang": "en",
+    "cases": [
+      "toneq-en-015",
+      "toneq-en-016",
+      "toneq-en-017",
+      "toneq-en-018",
+      "toneq-en-019",
+      "toneq-en-020",
+      "toneq-en-021"
+    ]
+  },
+  {
+    "id": "en-04",
+    "lang": "en",
+    "cases": [
+      "toneq-en-022",
+      "toneq-en-023",
+      "toneq-en-024",
+      "toneq-en-025",
+      "toneq-en-026",
+      "toneq-en-027",
+      "toneq-en-028"
+    ]
+  },
+  {
+    "id": "en-05",
+    "lang": "en",
+    "cases": [
+      "toneq-en-029",
+      "toneq-en-030",
+      "toneq-en-031",
+      "toneq-en-032",
+      "toneq-en-033",
+      "toneq-en-034",
+      "toneq-en-035"
+    ]
+  },
+  {
+    "id": "en-06",
+    "lang": "en",
+    "cases": [
+      "toneq-en-036",
+      "toneq-en-037",
+      "toneq-en-038",
+      "toneq-en-039",
+      "toneq-en-040",
+      "toneq-en-041",
+      "toneq-en-042"
+    ]
+  },
+  {
+    "id": "en-07",
+    "lang": "en",
+    "cases": [
+      "toneq-en-043",
+      "toneq-en-044",
+      "toneq-en-045",
+      "toneq-en-046",
+      "toneq-en-047",
+      "toneq-en-048",
+      "toneq-en-049"
+    ]
+  },
+  {
+    "id": "en-08",
+    "lang": "en",
+    "cases": [
+      "toneq-en-050",
+      "toneq-en-051",
+      "toneq-en-052",
+      "toneq-en-053",
+      "toneq-en-054",
+      "toneq-en-055",
+      "toneq-en-056"
+    ]
+  },
+  {
+    "id": "en-09",
+    "lang": "en",
+    "cases": [
+      "toneq-en-057",
+      "toneq-en-058",
+      "toneq-en-059",
+      "toneq-en-060",
+      "toneq-en-061",
+      "toneq-en-062",
+      "toneq-en-063"
+    ]
+  },
+  {
+    "id": "en-10",
+    "lang": "en",
+    "cases": [
+      "toneq-en-064",
+      "toneq-en-065",
+      "toneq-en-066",
+      "toneq-en-067",
+      "toneq-en-068",
+      "toneq-en-069",
+      "toneq-en-070"
+    ]
+  },
+  {
+    "id": "en-11",
+    "lang": "en",
+    "cases": [
+      "toneq-en-071",
+      "toneq-en-072",
+      "toneq-en-073",
+      "toneq-en-074",
+      "toneq-en-075",
+      "toneq-en-076",
+      "toneq-en-077"
+    ]
+  },
+  {
+    "id": "en-12",
+    "lang": "en",
+    "cases": [
+      "toneq-en-078",
+      "toneq-en-079",
+      "toneq-en-080",
+      "toneq-en-081",
+      "toneq-en-082",
+      "toneq-en-083",
+      "toneq-en-084"
+    ]
+  },
+  {
+    "id": "bo-01",
+    "lang": "bo",
+    "cases": [
+      "toneq-bo-001",
+      "toneq-bo-002",
+      "toneq-bo-003",
+      "toneq-bo-004",
+      "toneq-bo-005",
+      "toneq-bo-006",
+      "toneq-bo-007"
+    ]
+  },
+  {
+    "id": "bo-02",
+    "lang": "bo",
+    "cases": [
+      "toneq-bo-008",
+      "toneq-bo-009",
+      "toneq-bo-010",
+      "toneq-bo-011",
+      "toneq-bo-012",
+      "toneq-bo-013",
+      "toneq-bo-014"
+    ]
+  },
+  {
+    "id": "bo-03",
+    "lang": "bo",
+    "cases": [
+      "toneq-bo-015"
+    ]
+  }
+]

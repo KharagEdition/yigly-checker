@@ -66,6 +66,7 @@ export const en = {
   "tools.versionsAria": "Versions",
   "tone.formal": "Formal",
   "tone.simple": "Simple",
+  "tone.friendly": "Friendly",
   "tone.shorter": "Shorter",
   "tone.longer": "Longer",
   "tone.academic": "Academic",
@@ -197,6 +198,10 @@ export const en = {
   "lang.zh": "Chinese",
   "lang.hi": "Hindi",
   "lang.ne": "Nepali",
+  "lang.search": "Search {n} languages…",
+  "lang.suggested": "Suggested languages",
+  "lang.listAria": "All languages",
+  "lang.none": "No language found.",
   "lang.dz": "Dzongkha",
 
   // welcome tab

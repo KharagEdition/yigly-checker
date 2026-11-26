@@ -31,6 +31,7 @@ export const TONE_KEY: Record<ToneType, MessageKey> = {
   formal: "editor.tone.formal",
   simple: "editor.tone.simple",
   standard: "editor.tone.standard",
+  friendly: "editor.tone.friendly",
   shorter: "editor.tone.shorter",
   longer: "editor.tone.longer",
   academic: "editor.tone.academic",

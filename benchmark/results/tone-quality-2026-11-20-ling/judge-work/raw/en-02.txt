@@ -1,0 +1,27 @@
+toneq-en-008 A 55 85 80 60 2 | 3) "about 20 minutes" loses "at most"; 2) "should arrive" softens firm promise
+toneq-en-008 B 70 85 75 60 1 | 2) "about 20 minutes" loses "at most"; slightly stiff "I am" for chat
+toneq-en-008 C 70 85 75 55 1 | 2) "about 20 minutes" loses "at most"; similar skeleton across rewrites
+toneq-en-008 D 50 85 72 60 2 | 2) "about 20 minutes" loses cap; 3) "very late" exaggerates running late
+toneq-en-009 A 50 75 85 60 2 | 1) drops "not urgent"; 3) drops the ask to review; only modestly shorter
+toneq-en-009 B 45 70 80 75 2 | 2,3) drop "not urgent" and harden to "I need"; 1) barely shorter
+toneq-en-009 C 90 25 80 70 0 | facts kept but not shorter, rewrite 1 longer than input
+toneq-en-009 D 35 90 85 70 3 | all three drop "not urgent"; otherwise clean and clearly shorter
+toneq-en-010 A 85 75 75 70 0 | "not time-sensitive" sits oddly with deadline; "unable", "pending" a bit formal for standard chat
+toneq-en-010 B 85 65 65 55 0 | wordy and formal ("would appreciate it if it could be completed"); same skeleton
+toneq-en-010 C 88 72 70 55 0 | 3) awkward "merge... until it is merged"; somewhat formal; same skeleton
+toneq-en-010 D 92 78 75 50 0 | clean but formal; all three share same skeleton and closing sentence
+toneq-en-011 A 90 80 70 55 0 | comma splice in 1); same structure across rewrites
+toneq-en-011 B 82 60 55 55 0 | stiff passives ("will be provided"), "assured" strengthens; letter-ish for chat
+toneq-en-011 C 92 82 80 60 0 | clean; modest variety
+toneq-en-011 D 92 80 78 55 0 | clean; same skeleton with synonyms
+toneq-en-012 A 85 50 80 70 0 | 1) and 3) barely longer; "assured" slightly strengthens promise
+toneq-en-012 B 65 80 60 75 1 | 1) adds "get started right away" urgency; filler purpose clauses, dash, "circled back"
+toneq-en-012 C 92 30 82 50 0 | not noticeably longer; 3) nearly the input; similar skeletons
+toneq-en-013 A 95 65 85 60 0 | facts kept; 1) and 3) only slightly longer
+toneq-en-013 B 95 45 80 55 0 | barely longer, 3) near input; comma splices
+toneq-en-013 C 45 75 55 70 3 | adds invented relief/feelings ("weight off my shoulders", "finally"); dashes, "heartfelt"
+toneq-en-013 D 50 80 65 65 3 | each adds invented relief clause; "huge weight off my shoulders" cliche
+toneq-en-014 A 55 80 75 80 2 | 2) adds coffee, loses owe-one; 3) drops "yesterday" and owing; 1) no explicit thanks
+toneq-en-014 B 65 65 75 70 1 | 2) "calling in that favor" reverses who owes; 3) barely funny
+toneq-en-014 C 35 75 70 70 3 | 1) "worried parent" wrong; 2) drops yesterday and owing; 3) shift not named
+toneq-en-014 D 60 60 70 65 1 | 2) "holding you to it" garbles debt, no thanks; mom lines plain, weak humour

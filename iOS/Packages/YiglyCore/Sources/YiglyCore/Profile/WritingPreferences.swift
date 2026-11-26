@@ -38,7 +38,7 @@ public extension Profile.Preferences {
     /// Spec defaults (docs/design/PROFILE.md, "Writing preferences").
     static let defaultRewriteStyle = "simple"
     static let defaultTranslateTo = "tibetan"
-    static let rewriteStyles = ["simple", "formal", "standard", "shorter", "longer", "academic", "funny"]
+    static let rewriteStyles = ["simple", "formal", "standard", "friendly", "shorter", "longer", "academic", "funny"]
     static let translateLanguages = ["tibetan", "english", "hindi", "nepali", "chinese"]
 
     /// Fields set in `change` win; the rest are kept.

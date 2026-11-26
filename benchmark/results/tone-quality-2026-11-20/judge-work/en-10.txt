@@ -1,0 +1,174 @@
+=== CASE toneq-en-064 | TONE academic | KIND facts
+INPUT:
+Q3 revenue was $2.4M, up 12% from Q2, mostly from the Kessler account. Churn stayed at 3.1%. We hired 4 engineers and still have 2 open roles.
+CRITERIA: Precise, impersonal, measured wording as in a paper or report; no inflated vocabulary; no invented sources or findings. Kind of text: facts; the rewrite must still read as that kind of text. Must keep: Q3 revenue $2.4M, up 12% on Q2, mostly from the Kessler account; churn unchanged at 3.1%; hired 4 engineers; 2 roles still open.
+--- A
+1) Third-quarter revenue reached $2.4 million, representing a 12% increase over the second quarter, with the Kessler account accounting for the majority of this growth. The churn rate remained stable at 3.1%. During this period, four engineers were recruited, and two positions remain unfilled.
+2) Revenue for the third quarter totaled $2.4 million, reflecting a 12% sequential increase from the second quarter, primarily attributable to the Kessler account. The churn rate held constant at 3.1%. Four engineering hires were completed, while two vacancies persist.
+3) In the third quarter, revenue amounted to $2.4 million, a 12% rise relative to the second quarter, driven predominantly by the Kessler account. Churn was unchanged at 3.1%. The organization added four engineers to its workforce, with two roles still open.
+--- B
+1) In the third quarter, revenue reached $2.4M, representing a 12% increase from the second quarter, driven primarily by the Kessler account. The churn rate remained stable at 3.1%. During this period, four engineers were hired, and two positions remain unfilled.
+2) Third quarter revenue was $2.4M, which was 12% higher than in Q2, with the Kessler account accounting for the majority of that growth. Churn held steady at 3.1%. The company hired four engineers and still has two open roles.
+3) Revenue in Q3 was $2.4M, up 12% from Q2, with the Kessler account as the primary source of growth. The churn rate remained unchanged at 3.1%. Four engineers were hired, and two roles continue to be open.
+--- C
+1) Third-quarter revenue reached $2.4M, representing a 12% increase over the second quarter that was driven primarily by the Kessler account. The churn rate remained stable at 3.1%. Additionally, we recruited 4 engineers and currently retain 2 open positions.
+2) Revenue for Q3 totaled $2.4M, which reflects a 12% growth relative to Q2, largely attributable to the Kessler account. Customer churn remained unchanged at 3.1%. Regarding personnel, we added 4 engineers to the team, while 2 positions remain unfilled.
+3) Driven primarily by the Kessler account, revenue in Q3 grew by 12% compared to Q2, reaching $2.4M. Churn was held constant at 3.1%. In terms of staffing, we hired 4 engineers and maintain 2 open roles.
+--- D
+1) Third-quarter revenue reached $2.4 million, representing a 12 percent increase over the prior quarter, driven predominantly by the Kessler account. Customer churn remained stable at 3.1 percent. The organization recruited four engineers during the period, with two positions remaining unfilled.
+2) Q3 revenue totaled $2.4 million, a 12 percent sequential increase from Q2, attributable primarily to the Kessler account. The churn rate held steady at 3.1 percent. Four engineers were hired, and two open roles persist.
+3) Revenue for the third quarter was $2.4 million, up 12 percent from Q2, with the Kessler account serving as the principal growth driver. Churn remained unchanged at 3.1 percent. The company added four engineers to its workforce, while two vacancies remain open.
+--- E
+1) In the third quarter, revenue reached $2.4M, representing a 12% increase over the second quarter, with the Kessler account accounting for most of this growth. Churn remained steady at 3.1%. We hired 4 engineers, and 2 positions remain open.
+2) Revenue for Q3 totaled $2.4M, which is 12% higher than in Q2; the Kessler account was the primary source of this increase. The churn rate held at 3.1%. On the hiring side, we brought on 4 engineers, while 2 roles are still unfilled.
+3) Q3 revenue came in at $2.4M, up 12% from Q2, and this growth is largely attributable to the Kessler account. Churn was unchanged at 3.1%. We added 4 engineers to the team, and 2 open roles have yet to be filled.
+
+=== CASE toneq-en-065 | TONE longer | KIND facts
+INPUT:
+You can download the form from www.example.com/forms/ta-7, fill in sections 1 to 3 only, and send it to Lobsang at the front desk by 5 pm Friday. Late forms go to the next cycle, which starts 1 July.
+CRITERIA: Noticeably longer by spelling out what is already there; no new facts, events, numbers or promises. Kind of text: facts; the rewrite must still read as that kind of text. Must keep: download form from the URL; fill in sections 1 to 3 only; give to Lobsang at the front desk by 5 pm Friday; late forms move to the next cycle starting 1 July.
+--- A
+1) You can download the form from www.example.com/forms/ta-7. Please fill in sections 1 to 3 only, and send it to Lobsang at the front desk by 5 pm on Friday. If you submit the form late, it will go to the next cycle, which starts on 1 July.
+2) To complete this process, download the form from www.example.com/forms/ta-7 and fill in sections 1 to 3 only. Send the completed form to Lobsang at the front desk by 5 pm Friday. Please note that late forms will be moved to the next cycle, which begins on 1 July.
+3) The form is available for download at www.example.com/forms/ta-7. You are asked to fill in sections 1 to 3 only and to send it to Lobsang at the front desk by 5 pm Friday. Keep in mind that any form submitted after the deadline will go to the next cycle, which starts on 1 July.
+--- B
+1) The form is available to download from www.example.com/forms/ta-7. Once you have it, please complete sections 1 to 3 only, leaving the rest blank. When those sections are filled in, send the form to Lobsang at the front desk no later than 5 pm Friday. If your form arrives after that deadline, it will be moved into the next cycle, which begins on 1 July.
+2) To begin, you can go to www.example.com/forms/ta-7 to download the form. You are only required to fill in sections 1 through 3. After finishing those parts, deliver the completed form to Lobsang at the front desk by 5 pm this Friday. Any forms that miss this cutoff time will not be processed right away, but will instead be held for the next cycle starting 1 July.
+3) Please visit www.example.com/forms/ta-7, where you can download the required form. Make sure that you fill out only sections 1, 2, and 3, as the remaining sections do not need your input. The finished document must be sent to Lobsang at the front desk before the 5 pm deadline on Friday. If you submit it late, it will automatically roll over into the following cycle, which opens on 1 July.
+--- C
+1) You can obtain the form by downloading it from www.example.com/forms/ta-7. Once you have it, please make sure to fill in only sections 1 through 3, and then send the completed form to Lobsang at the front desk. The deadline for submission is 5 pm on Friday. If your form arrives after this deadline, it will automatically be moved to the next cycle, which is scheduled to begin on 1 July.
+2) To get started, download the form from www.example.com/forms/ta-7. When filling it out, complete sections 1 to 3 only, and be sure to send it to Lobsang at the front desk no later than 5 pm on Friday. Any forms that come in after that time will be carried over to the next cycle, and that cycle starts on 1 July.
+3) The form is available for download at www.example.com/forms/ta-7. After downloading it, fill in sections 1 to 3 only, and then submit it to Lobsang at the front desk by 5 pm on Friday. Please note that if your form is submitted late, it will be placed in the next cycle, which begins on 1 July.
+--- D
+1) To begin the process, please visit www.example.com/forms/ta-7 and download the required form. Once you have the document, carefully complete only sections 1 through 3, leaving all other sections blank. After filling in the necessary information, hand the form directly to Lobsang at the front desk. Please ensure it reaches him no later than 5 pm on Friday. It is important to note that any forms submitted after this deadline will not be processed in the current cycle and will instead be carried over to the next one, which officially begins on 1 July.
+2) If you need to submit the TA-7 form, you can find it for download at www.example.com/forms/ta-7. Remember to fill out only the first three sections of the form. Once completed, deliver the form to Lobsang, who is stationed at the front desk, by 5 pm this Friday. Be mindful of the timeline, as submissions received after the deadline will be deferred to the subsequent cycle, which starts on 1 July.
+3) Start by downloading the TA-7 form from www.example.com/forms/ta-7. You are only required to complete sections 1, 2, and 3. After filling in these sections, please submit the form to Lobsang at the front desk before 5 pm on Friday. Please be aware that late submissions will not be accepted for the current cycle and will automatically be moved to the next cycle, which begins on 1 July.
+--- E
+1) You can download the form from www.example.com/forms/ta-7. When you fill it in, you only need to complete sections 1 to 3. Once it is filled in, send it to Lobsang at the front desk, and make sure it reaches him by 5 pm on Friday. If a form arrives late, it will go to the next cycle, and that next cycle starts on 1 July.
+2) The form is available for download at www.example.com/forms/ta-7. You should fill in sections 1 to 3 only, and not any other sections. After that, send the form to Lobsang at the front desk, and it needs to get there by 5 pm Friday. Any forms that come in late will be moved to the next cycle, which begins on 1 July.
+3) From www.example.com/forms/ta-7 you can download the form. Fill in sections 1 to 3 only, and then send it to Lobsang at the front desk. The deadline for this is 5 pm Friday. If your form is late, it will go to the next cycle instead, and that cycle starts on 1 July.
+
+=== CASE toneq-en-066 | TONE standard | KIND facts
+INPUT:
+You can download the form from www.example.com/forms/ta-7, fill in sections 1 to 3 only, and send it to Lobsang at the front desk by 5 pm Friday. Late forms go to the next cycle, which starts 1 July.
+CRITERIA: Neutral, clear, correct English: slang, typos and filler cleaned up, nothing made fancy. Kind of text: facts; the rewrite must still read as that kind of text. Must keep: download form from the URL; fill in sections 1 to 3 only; give to Lobsang at the front desk by 5 pm Friday; late forms move to the next cycle starting 1 July.
+--- A
+1) Download the form from www.example.com/forms/ta-7, complete only sections 1 to 3, and submit it to Lobsang at the front desk by 5 pm on Friday. Any late submissions will be processed in the next cycle, which begins on 1 July.
+2) To complete this process, download the form at www.example.com/forms/ta-7, fill out sections 1 through 3, and deliver it to Lobsang at the front desk before 5 pm Friday. Forms received after the deadline will be placed in the next cycle starting 1 July.
+3) Please download the form from www.example.com/forms/ta-7, complete sections 1 to 3, and send it to Lobsang at the front desk by 5 pm Friday. Late forms will be deferred to the next cycle, which starts on 1 July.
+--- B
+1) You can download the form from www.example.com/forms/ta-7, complete only sections 1 to 3, and submit it to Lobsang at the front desk by 5 pm on Friday. Forms received late will be moved to the next cycle, which begins on 1 July.
+2) Download the form at www.example.com/forms/ta-7, fill in sections 1 through 3 only, and return it to Lobsang at the front desk no later than 5 pm Friday. Any late forms will be carried over to the next cycle, starting 1 July.
+3) The form is available at www.example.com/forms/ta-7. Complete sections 1 to 3 only and hand it to Lobsang at the front desk by 5 pm Friday. Late submissions will go to the next cycle, which starts on 1 July.
+--- C
+1) You can download the form at www.example.com/forms/ta-7, complete sections 1 to 3 only, and return it to Lobsang at the front desk by 5 pm Friday. Late forms will be held for the next cycle, which starts 1 July.
+2) Please download the form from www.example.com/forms/ta-7 and fill out only sections 1 through 3. Give it to Lobsang at the front desk by Friday at 5 pm, as any forms turned in late will be moved to the next cycle starting 1 July.
+3) The form is available to download at www.example.com/forms/ta-7. Only fill in sections 1 to 3, and get it to Lobsang at the front desk by 5 pm on Friday; otherwise, it will be included in the next cycle, which begins 1 July.
+--- D
+1) The form is available for download at www.example.com/forms/ta-7. Please complete only sections 1 through 3 and submit it to Lobsang at the front desk by 5 pm on Friday. Any forms received after the deadline will be processed in the next cycle, which begins on 1 July.
+2) You can download the form from www.example.com/forms/ta-7. Fill in sections 1 to 3 only and send it to Lobsang at the front desk by 5 pm Friday. Late forms will go to the next cycle, which starts 1 July.
+3) Download the form from www.example.com/forms/ta-7, complete sections 1 to 3 only, and send it to Lobsang at the front desk by 5 pm Friday. Forms submitted late will be handled in the next cycle, starting 1 July.
+--- E
+1) You can download the form from www.example.com/forms/ta-7. Fill in sections 1 to 3 only, then send it to Lobsang at the front desk by 5 pm Friday. Late forms go to the next cycle, which starts 1 July.
+2) Download the form from www.example.com/forms/ta-7 and fill in sections 1 to 3 only. Send it to Lobsang at the front desk by 5 pm Friday. If your form is late, it goes to the next cycle, which starts 1 July.
+3) The form is available at www.example.com/forms/ta-7. Fill in sections 1 to 3 only, and send it to Lobsang at the front desk by 5 pm Friday. Forms that arrive late go to the next cycle, which starts 1 July.
+
+=== CASE toneq-en-067 | TONE formal | KIND facts
+INPUT:
+Flight LH 756 leaves Frankfurt at 13:25 and lands in Mumbai at 01:10 the next day. Karma will pick you up, his number is +91 98765 43210. Don't forget the visa printout.
+CRITERIA: Polite and professional for this kind of text, without becoming stiff, legal or longer than needed. Kind of text: facts; the rewrite must still read as that kind of text. Must keep: flight LH 756; departs Frankfurt 13:25; lands Mumbai 01:10 next day; Karma collects, phone +91 98765 43210; bring the visa printout.
+--- A
+1) Flight LH 756 departs Frankfurt at 13:25 and arrives in Mumbai at 01:10 the following day. Karma will meet you upon arrival; his contact number is +91 98765 43210. Please ensure you bring a printed copy of your visa.
+2) Your departure on Flight LH 756 from Frankfurt is scheduled for 13:25, arriving in Mumbai at 01:10 the next day. Karma will be there to collect you, and you may reach him at +91 98765 43210. Please remember to have your printed visa with you.
+3) Flight LH 756 is scheduled to leave Frankfurt at 13:25, with an arrival in Mumbai at 01:10 the following day. Karma will pick you up, and his telephone number is +91 98765 43210. Please do not forget your printed visa.
+--- B
+1) Flight LH 756 departs Frankfurt at 13:25 and arrives in Mumbai at 01:10 the following day. Karma will be available to collect you; his contact number is +91 98765 43210. Please ensure that you do not forget the visa printout.
+2) Flight LH 756 is scheduled to depart from Frankfurt at 13:25 and to arrive in Mumbai at 01:10 on the following day. Karma will meet you upon arrival, and he may be reached at +91 98765 43210. Kindly remember to bring the visa printout.
+3) Flight LH 756 will depart Frankfurt at 13:25 and land in Mumbai at 01:10 the next day. You will be collected by Karma, whose telephone number is +91 98765 43210. Please be sure not to forget the visa printout.
+--- C
+1) Flight LH 756 departs Frankfurt at 13:25 and arrives in Mumbai at 01:10 the following day. Karma will collect you; his contact number is +91 98765 43210. Please ensure you bring the printed visa.
+2) The departure of Flight LH 756 from Frankfurt is scheduled for 13:25, with an arrival in Mumbai at 01:10 the next day. Karma will provide pickup service and can be reached at +91 98765 43210. Do not forget to carry the visa printout.
+3) LH 756 leaves Frankfurt at 13:25 and lands in Mumbai at 01:10 the following day. Karma will meet you; his number is +91 98765 43210. Kindly remember to bring the printed visa document.
+--- D
+1) Flight LH 756 departs Frankfurt at 13:25 and arrives in Mumbai at 01:10 the following day. Karma will collect you; his contact number is +91 98765 43210. Please ensure you bring the printed visa.
+2) The departure of Flight LH 756 from Frankfurt is scheduled for 13:25, with arrival in Mumbai at 01:10 the next day. Karma will be meeting you, and his number is +91 98765 43210. Do not forget to bring the visa printout.
+3) Please note that Flight LH 756 leaves Frankfurt at 13:25 and lands in Mumbai at 01:10 the following day. Karma will pick you up; his number is +91 98765 43210. Kindly remember to bring the printed visa.
+--- E
+1) Flight LH 756 departs Frankfurt at 13:25 and arrives in Mumbai at 01:10 the following day. Karma will meet you at the airport, and his number is +91 98765 43210. Please do not forget the visa printout.
+2) Please note that flight LH 756 departs from Frankfurt at 13:25 and arrives in Mumbai at 01:10 the next day. Karma will collect you, and you can reach him at +91 98765 43210. Kindly remember to bring the visa printout.
+3) Your flight, LH 756, leaves Frankfurt at 13:25 and lands in Mumbai at 01:10 the next day. Karma will be there to pick you up, and his number is +91 98765 43210. Please make sure you have the visa printout with you.
+
+=== CASE toneq-en-068 | TONE funny | KIND facts
+INPUT:
+Flight LH 756 leaves Frankfurt at 13:25 and lands in Mumbai at 01:10 the next day. Karma will pick you up, his number is +91 98765 43210. Don't forget the visa printout.
+CRITERIA: Light, good-natured humour that suits the situation; the message and every fact stay intact. Kind of text: facts; the rewrite must still read as that kind of text. Must keep: flight LH 756; departs Frankfurt 13:25; lands Mumbai 01:10 next day; Karma collects, phone +91 98765 43210; bring the visa printout.
+--- A
+1) Flight LH 756 departs Frankfurt at 13:25 and touches down in Mumbai at 01:10 the following day. Karma will be your ride — his number is +91 98765 43210, so text him before you land. And yes, the visa printout is still a thing you need, apparently.
+2) LH 756 leaves Frankfurt at 13:25, lands in Mumbai at 01:10 next day. Karma is your pickup person, +91 98765 43210. Don't forget the visa printout — yes, really, the paper version.
+3) Departure: Frankfurt, 13:25, LH 756. Arrival: Mumbai, 01:10 next day. Karma will collect you — call +91 98765 43210. Visa printout: bring it, or don't blame us when the airport gods are not amused.
+--- B
+1) Flight LH 756 leaves Frankfurt at 13:25 and drops you in Mumbai at 01:10 the next day. Karma will pick you up—his number is +91 98765 43210. Guard that visa printout with your life and do not forget it.
+2) You escape Frankfurt on flight LH 756 at 13:25 and land in Mumbai at 01:10 the next day. Karma is on rescue duty at the airport, reachable at +91 98765 43210. Whatever you do, do not leave that paper visa printout behind.
+3) Flight LH 756 takes off from Frankfurt at 13:25 and delivers you to Mumbai at the lovely hour of 01:10 the next day. Karma will be there to collect you (+91 98765 43210). Please do not forget the visa printout, unless you fancy living at border control.
+--- C
+1) Flight LH 756 ditches Frankfurt at 13:25 and plops you down in Mumbai at 01:10 the next day — yes, that's technically tomorrow, so maybe don't make any dinner plans. Karma will be there to scoop you up, and his number is +91 98765 43210, so save it before your brain goes full jet-lag mode. Oh, and the visa printout? Don't forget it, unless you fancy explaining yourself to immigration with nothing but a hopeful smile.
+2) Heads up: Flight LH 756 waves goodbye to Frankfurt at 13:25 and touches down in Mumbai at 01:10 the next day, which is a fancy way of saying you'll be landing when your body is screaming for a pillow. Karma's your ride — his number is +91 98765 43210, so put it somewhere smarter than a napkin. And please, please remember the visa printout, because 'I swear it's in my email somewhere' has never once worked at passport control.
+3) Flight LH 756 takes off from Frankfurt at 13:25 and lands in Mumbai at 01:10 the next day, because apparently sleep is optional on this itinerary. Karma will pick you up — his number is +91 98765 43210, so save it now and thank yourself later. Last but not least: the visa printout. Forget it and you'll be starring in your very own airport drama, so maybe just pack it first and ask questions never.
+--- D
+1) Flight LH 756 takes off from Frankfurt at 13:25 and touches down in Mumbai at 01:10 the following day. Karma is your ride, and you can reach him at +91 98765 43210. The visa printout is the one thing you do not want to leave behind.
+2) You will board LH 756 in Frankfurt at 13:25 and land in Mumbai at 01:10 the next day. Karma will be there to collect you, so text him at +91 98765 43210. And yes, the visa printout is still a thing you need.
+3) LH 756 departs Frankfurt at 13:25 and arrives in Mumbai at 01:10 the next morning. Karma handles the pickup — his number is +91 98765 43210. Do not forget the visa printout, or you will have a very expensive story to tell.
+--- E
+1) Flight LH 756 takes off from Frankfurt at 13:25 and touches down in Mumbai at 01:10 the next day. Karma will be there to scoop you up, and his number is +91 98765 43210. Oh, and the visa printout? Don't leave home without it.
+2) So here's the plan: Flight LH 756 rolls out of Frankfurt at 13:25 and lands in Mumbai at 01:10 the next day. Waiting on the other end will be Karma, who is picking you up, reachable at +91 98765 43210. One small thing that is not small at all: remember the visa printout.
+3) Flight LH 756 leaves Frankfurt at 13:25 and lands in Mumbai at 01:10 the next day, which is a lovely way of saying you will be very sleepy. Karma will pick you up, and his number is +91 98765 43210, so save it somewhere better than your memory. And the visa printout, the little piece of paper that decides whether the whole trip happens, do not forget it.
+
+=== CASE toneq-en-069 | TONE simple | KIND facts
+INPUT:
+Version 2.3.1 fixes the crash on Android 12 when you rotate the screen, and the export button works again. Dark mode is still broken on tablets, we know. Update from https://example.com/download.
+CRITERIA: Plain everyday words and short sentences that a 12-year-old could follow. Kind of text: facts; the rewrite must still read as that kind of text. Must keep: version 2.3.1; fixes rotation crash on Android 12; export button works again; dark mode still broken on tablets (known); update from the URL.
+--- A
+1) Version 2.3.1 fixes the crash on Android 12 when you rotate the screen, and the export button works again. Dark mode is still broken on tablets, we know. Update from https://example.com/download.
+2) In version 2.3.1, the crash on Android 12 when rotating the screen is fixed, and the export button works again. We know dark mode is still broken on tablets. Get the update from https://example.com/download.
+3) Version 2.3.1 fixes the Android 12 crash when you rotate the screen, and the export button works again. Dark mode remains broken on tablets, and we are aware. Download the update from https://example.com/download.
+--- B
+1) Version 2.3.1 fixes the crash on Android 12 when you rotate the screen. The export button works again too. Dark mode is still broken on tablets, and we know about it. You can update at https://example.com/download.
+2) This update fixes two things. First, the app no longer crashes on Android 12 when you turn your screen. Second, the export button works again. Dark mode is still broken on tablets. We know about that. Get the update at https://example.com/download.
+3) Version 2.3.1 is here. It stops the crash on Android 12 when you rotate the screen. The export button works again. Dark mode on tablets is still broken, and we know. Update from https://example.com/download.
+--- C
+1) In version 2.3.1, we fixed a crash that happened on Android 12 when you turn your phone sideways. The export button works again now. Dark mode on tablets is still not working, and we know about it. You can get the update from https://example.com/download.
+2) Version 2.3.1 fixes a crash on Android 12 when you rotate the screen, and the export button works again. Dark mode on tablets is still broken, and we know. You can update from https://example.com/download.
+3) The crash on Android 12 when you turn the screen is fixed in version 2.3.1, and the export button works again. We know dark mode on tablets is still broken. Get the update at https://example.com/download.
+--- D
+1) Version 2.3.1 stops the crash on Android 12 when you turn your screen. The export button works again too. We know dark mode is still broken on tablets. You can update at https://example.com/download.
+2) In version 2.3.1, your app will not crash when you rotate an Android 12 screen. You can also use the export button again. Yes, we know dark mode still does not work on tablets. Get the update at https://example.com/download.
+3) We fixed the Android 12 screen-rotation crash in version 2.3.1, and the export button is working now. Dark mode is still not working on tablets, and we know about it. Go to https://example.com/download to get the update.
+--- E
+1) Version 2.3.1 fixes the crash on Android 12 when you turn the screen. The export button works again too. Dark mode is still broken on tablets. We know about it. You can update from https://example.com/download.
+2) Version 2.3.1 is here. It stops the app from crashing on Android 12 when you turn your screen. The export button works again. Dark mode on tablets is still broken, and we know about that. Get the update at https://example.com/download.
+3) Good news: version 2.3.1 fixes the crash that happened on Android 12 when you turned the screen. The export button also works again. Dark mode on tablets is still broken. We know about this problem. To update, go to https://example.com/download.
+
+=== CASE toneq-en-070 | TONE shorter | KIND facts
+INPUT:
+Version 2.3.1 fixes the crash on Android 12 when you rotate the screen, and the export button works again. Dark mode is still broken on tablets, we know. Update from https://example.com/download.
+CRITERIA: Clearly shorter; every fact, request and condition that matters is still there. Kind of text: facts; the rewrite must still read as that kind of text. Must keep: version 2.3.1; fixes rotation crash on Android 12; export button works again; dark mode still broken on tablets (known); update from the URL.
+--- A
+1) Version 2.3.1 fixes the Android 12 rotation crash and restores the export button. Dark mode on tablets is still broken. Update: https://example.com/download
+2) 2.3.1 fixes the Android 12 screen-rotation crash and the export button. Tablet dark mode remains broken. Update at https://example.com/download
+3) Version 2.3.1: Android 12 rotation crash fixed, export button working again. Tablet dark mode still broken. Update from https://example.com/download
+--- B
+1) Version 2.3.1 fixes the Android 12 rotation crash and restores the export button. Dark mode on tablets is still broken. Download from https://example.com/download.
+2) The Android 12 screen rotation crash is fixed in version 2.3.1, and the export button works again. Dark mode remains broken on tablets. Get the update at https://example.com/download.
+3) Version 2.3.1 resolves the Android 12 crash on screen rotation and fixes the export button. We know dark mode is still broken on tablets. Update from https://example.com/download.
+--- C
+1) Version 2.3.1 fixes the Android 12 crash on screen rotation and restores the export button. Dark mode remains broken on tablets; we are aware. Download from https://example.com/download.
+2) The Android 12 crash on screen rotation is fixed in version 2.3.1, and the export button works again. We still know dark mode is broken on tablets. Update at https://example.com/download.
+3) Version 2.3.1 resolves the Android 12 screen-rotation crash and re-enables the export button. Dark mode on tablets is still broken, and we know. Get the update from https://example.com/download.
+--- D
+1) Version 2.3.1 fixes the Android 12 screen-rotation crash and restores the export button. We know dark mode still fails on tablets. Update: https://example.com/download.
+2) Version 2.3.1 resolves the Android 12 rotation crash and fixes the export button. Dark mode remains broken on tablets (we know). Download: https://example.com/download.
+3) Version 2.3.1 stops the Android 12 rotation crash and fixes export. We know dark mode is still broken on tablets. Update at https://example.com/download.
+--- E
+1) Version 2.3.1 fixes the Android 12 crash when you rotate the screen, and the export button works again. Dark mode is still broken on tablets. Update from https://example.com/download.
+2) Version 2.3.1 fixes the Android 12 rotation crash and the export button. Dark mode is still broken on tablets. Update: https://example.com/download.
+3) Version 2.3.1 fixes the Android 12 rotation crash and the export button. Dark mode on tablets is still broken. Get it at https://example.com/download.

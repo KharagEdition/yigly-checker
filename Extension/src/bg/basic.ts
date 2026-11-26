@@ -19,7 +19,10 @@ const REPLACE = 0;
 const REMOVE = 1;
 const INSERT_AFTER = 2;
 
-/** The parts of a harper.js `Lint` read here. Spans are in Unicode code points. */
+/**
+ * The parts of a harper.js `Lint` read here. Spans are UTF-16 offsets, like JavaScript string indexes
+ * (checked against harper.js 3.2.0 with emoji in the text: tests/unit/bg/basic-real.test.ts).
+ */
 export interface LintLike {
   lint_kind(): string;
   span(): { start: number; end: number };
@@ -32,18 +35,6 @@ export interface Linter {
 }
 
 const TIBETAN = /[ༀ-࿿]/u;
-
-/** Code-point offset → UTF-16 offset in `text`. */
-export function cpToUtf16(text: string, cp: number): number {
-  let i = 0;
-  let n = 0;
-  for (const ch of text) {
-    if (n === cp) return i;
-    i += ch.length;
-    n++;
-  }
-  return i;
-}
 
 /** Harper marks words with Markdown backticks (`About` is redundant); the card shows plain text. */
 export function readable(message: string): string {
@@ -68,8 +59,8 @@ export function toCorrections(text: string, lints: LintLike[]): Partial<Correcti
     const s = l.suggestions()[0];
     if (!s) continue;
     const span = l.span();
-    const start = cpToUtf16(text, span.start);
-    const end = cpToUtf16(text, span.end);
+    const start = span.start;
+    const end = span.end;
     if (end <= start || end > text.length) continue;
     const original = text.slice(start, end);
     const k = s.kind();

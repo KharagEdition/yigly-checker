@@ -63,7 +63,7 @@ Saved to the account (`preferences` in the profile), so they follow the user to 
 | Setting | Control | `preferences.` | Default |
 |---|---|---|---|
 | Interface language | chips English / བོད་ཡིག | `interfaceLanguage`: en, bo | device language |
-| Default Rewrite style | select | `rewriteStyle`: simple, formal, standard, shorter, longer, academic, funny | simple |
+| Default Rewrite style | select | `rewriteStyle`: simple, formal, standard, friendly, shorter, longer, academic, funny | simple |
 | Translate to | select | `translateTo`: lower-case English name ("tibetan") | tibetan (english if the text is Tibetan) |
 | Check while I type | switch | `autoCheck` | on |
 | My voice (Humanize) | multi-line text, "{n} / 1,500 · at least 50 characters · Premium" | `voiceSample` (≤ 1,500) | empty |

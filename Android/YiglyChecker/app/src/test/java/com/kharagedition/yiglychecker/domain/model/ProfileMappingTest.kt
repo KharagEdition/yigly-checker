@@ -69,6 +69,7 @@ class ProfileMappingTest {
     fun `a preference change sends only that preference`() {
         assertEquals("""{"preferences":{"autoCheck":false}}""", gson.toJson(ProfileChange.AutoCheck(false).toRequest()))
         assertEquals("""{"preferences":{"rewriteStyle":"academic"}}""", gson.toJson(ProfileChange.RewriteStyle("academic").toRequest()))
+        assertEquals("""{"preferences":{"rewriteStyle":"friendly"}}""", gson.toJson(ProfileChange.RewriteStyle("friendly").toRequest()))
         assertEquals("""{"preferences":{"translateTo":"nepali"}}""", gson.toJson(ProfileChange.TranslateTo("Nepali").toRequest()))
         assertEquals("""{"preferences":{"interfaceLanguage":"bo"}}""", gson.toJson(ProfileChange.InterfaceLanguage("bo").toRequest()))
     }
