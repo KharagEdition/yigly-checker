@@ -181,8 +181,15 @@ export function widenInsertions(text: string, fixes: Correction[]): Correction[]
  * not mostly Tibetan (the same test the server uses to pick its Tibetan path).
  */
 export function tibetanBasicCheck(text: string): TibetanAnswer {
-  const empty: TibetanAnswer = { original: text, corrections: [], possibleIssues: [] };
-  if (!isTibetan(text)) return empty;
+  if (!isTibetan(text)) return { original: text, corrections: [], possibleIssues: [] };
+  return tibetanRulesOn(text);
+}
+
+/**
+ * Runs every Tibetan rule on `text`, however little of it is Tibetan. For mixed text (basic.ts),
+ * which keeps only the results inside the Tibetan parts.
+ */
+export function tibetanRulesOn(text: string): TibetanAnswer {
   const ruled = runTibetanRules(text);
   const edits = editsOnOriginal(text, ruled.text);
   const sure: Correction[] = edits

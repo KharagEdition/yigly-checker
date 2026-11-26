@@ -3,10 +3,16 @@
 // worker. Only the rule groups that were right 75–100% of the time on the benchmark's 354 English
 // cases are used (docs/ai-models/ENGLISH-OPEN-SOURCE-ENGINES.md §4): spelling is left out because
 // its dictionary flags Tibetan names and British spellings. The full AI check replaces these
-// results when it runs. Mostly-Tibetan text goes to the Tibetan rule engine instead (bg/tibetan.ts).
+// results when it runs.
+//
+// One engine per language, never mixed: text with Tibetan is split by script (shared/basic-check/split.ts),
+// English sentences go to Harper and the Tibetan rule engine (bg/tibetan.ts) judges only the Tibetan
+// stretches. Each engine's results are on its own script; Harper's are moved back to offsets in the
+// whole text.
 
 import type { Correction, PossibleIssue } from "../core/api-types";
-import { isTibetan, tibetanBasicCheck } from "./tibetan";
+import { dropOverlaps, latinWords, shiftToText, splitByScript } from "../../../shared/basic-check/split";
+import { tibetanRulesOn } from "./tibetan";
 
 /** Harper lint kinds that are shown. Precision on the benchmark: 85, 93, 97, 75, 100 %. */
 export const BASIC_KINDS: ReadonlySet<string> = new Set(["Grammar", "Miscellaneous", "Redundancy", "Usage", "BoundaryError"]);
@@ -34,7 +40,12 @@ export interface Linter {
   lint(text: string): Promise<LintLike[]>;
 }
 
-const TIBETAN = /[ༀ-࿿]/u;
+/**
+ * In a text that also has Tibetan, an English run shorter than this is not checked: it is usually a
+ * name, a brand or a loan word, and Harper needs a sentence to judge grammar. Text with no Tibetan is
+ * always checked, however short.
+ */
+export const MIN_LATIN_WORDS_IN_MIXED_TEXT = 3;
 
 /** Harper marks words with Markdown backticks (`About` is redundant); the card shows plain text. */
 export function readable(message: string): string {
@@ -74,20 +85,52 @@ export function toCorrections(text: string, lints: LintLike[]): Partial<Correcti
 }
 
 /**
- * The basic check of `text`: an answer the session reads like a server's. Mostly-Tibetan text gets
- * the Tibetan rules (sure fixes and possible issues); other text with Tibetan in it is left to the
- * full check (Harper reads English only, and would flag the Tibetan). Harper is not loaded for
- * Tibetan text.
+ * Most English runs sent to Harper in one check of mixed text: each is one Harper call, so this bounds
+ * the cost of a long text that keeps switching script. Runs after these are not checked.
+ */
+export const MAX_HARPER_RUNS = 20;
+
+/**
+ * The basic check of `text`: an answer the session reads like a server's. Text with no Tibetan goes to
+ * Harper whole, as it always did. Text with Tibetan is split by script: English runs long enough to be
+ * a sentence (MIN_LATIN_WORDS_IN_MIXED_TEXT) go to Harper; everything else is Tibetan territory.
+ *
+ * The Tibetan rules read the whole text, so a rule about the end of a sentence or of the text sees what
+ * really comes next ("ཡིན་ (I read this book) ཞེས" does not end at ཡིན), and only their results inside a
+ * Tibetan stretch are kept: from the first to the last Tibetan run between two English sentences,
+ * with the names and short words inside it. So the Tibetan rules never judge English, and Harper never
+ * reads Tibetan. Text in other scripts is left to the full check. Harper is not loaded when there is no
+ * English run to check.
  */
 export async function basicCheck(
   linter: () => Promise<Linter>,
   text: string,
 ): Promise<{ original: string; corrections: Partial<Correction>[]; possibleIssues?: Partial<PossibleIssue>[] }> {
   if (!text.trim() || text.length > MAX_BASIC_CHARS) return { original: text, corrections: [] };
-  if (isTibetan(text)) return tibetanBasicCheck(text);
-  if (TIBETAN.test(text)) return { original: text, corrections: [] };
-  const lints = await (await linter()).lint(text);
-  return { original: text, corrections: toCorrections(text, lints) };
+  const runs = splitByScript(text);
+  if (!runs.some((r) => r.script === "tibetan")) {
+    return { original: text, corrections: toCorrections(text, await (await linter()).lint(text)) };
+  }
+
+  // English sentences: Harper reads them, and they end a Tibetan stretch.
+  const english = runs.filter((r) => r.script === "latin" && latinWords(r.text) >= MIN_LATIN_WORDS_IN_MIXED_TEXT);
+  const stretches: [number, number][] = [];
+  for (const r of runs) {
+    if (r.script !== "tibetan") continue;
+    const last = stretches[stretches.length - 1];
+    if (last && !english.some((e) => e.start >= last[1] && e.end <= r.start)) last[1] = r.end;
+    else stretches.push([r.start, r.end]);
+  }
+  const inStretch = (c: { start_index?: number; end_index?: number }) =>
+    stretches.some(([a, b]) => c.start_index! >= a && c.end_index! <= b);
+
+  const tibetan = tibetanRulesOn(text);
+  const corrections: Partial<Correction>[] = tibetan.corrections.filter(inStretch);
+  for (const run of english.slice(0, MAX_HARPER_RUNS)) {
+    const lints = await (await linter()).lint(run.text);
+    corrections.push(...shiftToText(toCorrections(run.text, lints), run.start));
+  }
+  return { original: text, corrections: dropOverlaps(corrections), possibleIssues: dropOverlaps(tibetan.possibleIssues.filter(inStretch)) };
 }
 
 /**

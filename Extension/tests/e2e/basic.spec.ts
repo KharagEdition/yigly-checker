@@ -83,12 +83,24 @@ test("Tibetan: the rule engine underlines on this device, dashed, with no reques
   expect(await log()).toEqual([]);
 });
 
-test("leaves correct Tibetan with some English alone, and stays off when turned off", async ({ context, worker }) => {
+test("mixed text: each language goes to its own engine, on this device", async ({ context }) => {
   const page = await context.newPage();
   await page.goto(`${PAGES}/textarea.html`);
   const t = page.locator("#t");
   await t.click();
-  await t.fill("བཀྲ་ཤིས་བདེ་ལེགས། I has a apple.");
+  // English mistakes ("a apple") and a Tibetan sure fix (སཀད → སྐད) in one text.
+  await t.pressSequentially("I have a apple today. ཁོང་གི་བོད་སཀད་ཡག་པོ་འདུག He is more better than me.");
+  await expect(marks(page)).toHaveCount(3, { timeout: 10_000 });
+  await expect(overlay(page).locator(".mark.mark-basic")).toHaveCount(3);
+  expect(await log()).toEqual([]);
+});
+
+test("leaves correct Tibetan with a name in English alone, and stays off when turned off", async ({ context, worker }) => {
+  const page = await context.newPage();
+  await page.goto(`${PAGES}/textarea.html`);
+  const t = page.locator("#t");
+  await t.click();
+  await t.fill("བཀྲ་ཤིས་བདེ་ལེགས། Google Docs.");
   await t.press("End");
   await page.waitForTimeout(1500);
   await expect(marks(page)).toHaveCount(0);
