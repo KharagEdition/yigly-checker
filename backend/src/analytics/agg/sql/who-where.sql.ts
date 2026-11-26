@@ -2,7 +2,7 @@
  * who_where → agg_who_where (plan §6), one long table with `kind`, computed for each window in
  * @windows (7, 28, 90 days):
  *   country:     stated country (profile) vs the country most of the user's requests came from (IP)
- *   demographic: users by age group, gender, occupation, Tibetan level, writes-for, heard-from, country
+ *   demographic: users active in the window by age group, gender, occupation, Tibetan level, writes-for, heard-from
  *   latency:     API latency by IP country × hour of day (UTC)
  *   ai_failures: AI requests and failures by provider × hour
  *
@@ -31,6 +31,11 @@ user_ip AS (
     AND user_id IS NOT NULL
     AND ip_country IS NOT NULL
   GROUP BY w, user_id
+),
+active AS (
+  SELECT DISTINCT w AS window_days, user_id
+  FROM ev, UNNEST(@windows) AS w
+  WHERE ts >= TIMESTAMP_SUB(@now, INTERVAL w DAY) AND user_id IS NOT NULL
 ),
 dims AS (
   SELECT uid, d.dimension, d.dim_value
@@ -70,10 +75,11 @@ LEFT JOIN latest_users AS u ON u.uid = i.user_id
 GROUP BY i.window_days, stated, ip
 UNION ALL
 SELECT
-  'demographic', w, NULL, NULL, dimension, dim_value, NULL, NULL,
-  COUNT(DISTINCT uid), 0, 0, NULL, NULL, @now, @sql_version
-FROM dims, UNNEST(@windows) AS w
-GROUP BY w, dimension, dim_value
+  'demographic', a.window_days, NULL, NULL, d.dimension, d.dim_value, NULL, NULL,
+  COUNT(DISTINCT d.uid), 0, 0, NULL, NULL, @now, @sql_version
+FROM dims AS d
+JOIN active AS a ON a.user_id = d.uid
+GROUP BY a.window_days, d.dimension, d.dim_value
 UNION ALL
 SELECT
   'latency', w, NULL, ip_country, NULL, NULL, hour, NULL,

@@ -42,7 +42,7 @@ SELECT day, 'ai_failures', CAST(COUNT(*) AS FLOAT64)
 FROM ev WHERE event = 'ai_failed' OR (event = 'api_request' AND JSON_VALUE(props, '$.ok') = 'false') GROUP BY day
 UNION ALL
 SELECT day, 'p95_latency_ms', CAST(APPROX_QUANTILES(SAFE_CAST(JSON_VALUE(props, '$.latency_ms') AS INT64), 100)[OFFSET(95)] AS FLOAT64)
-FROM ev WHERE event = 'api_request' GROUP BY day
+FROM ev WHERE event = 'api_request' AND JSON_VALUE(props, '$.latency_ms') IS NOT NULL GROUP BY day
 UNION ALL
 SELECT day, 'suggestions_shown', CAST(COUNT(*) AS FLOAT64) FROM ev WHERE event = 'suggestion_shown' GROUP BY day
 UNION ALL

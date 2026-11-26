@@ -16,7 +16,7 @@ import {
   usageFrom,
   whoWhereFrom,
 } from '../../../src/analytics/agg/screens';
-import { createScreensRouter, estimateCostUsd, SCREEN_SQL } from '../../../src/modules/analytics-admin/screens.router';
+import { CACHE_MAX_ENTRIES, createScreensRouter, estimateCostUsd, SCREEN_SQL } from '../../../src/modules/analytics-admin/screens.router';
 import { errorMiddleware } from '../../../src/middleware/error.middleware';
 import { env } from '../../../src/config/env';
 import { Warehouse } from '../../../src/analytics/warehouse/warehouse';
@@ -295,5 +295,16 @@ describe('screen routes', () => {
     expect(calls.query).toHaveLength(1);
     await request(app).get('/who-where?days=28');
     expect(calls.query).toHaveLength(2);
+  });
+
+  it('the cache keeps at most CACHE_MAX_ENTRIES filter sets', async () => {
+    const { port, calls } = fakePort(() => []);
+    const app = appWith('analyst', port);
+    for (let i = 0; i < CACHE_MAX_ENTRIES + 1; i++) await request(app).get(`/funnel?source=s${i}`);
+    const before = calls.query.length;
+    await request(app).get('/funnel?source=s0'); // the oldest was evicted: read again
+    expect(calls.query.length).toBe(before + 1);
+    await request(app).get(`/funnel?source=s${CACHE_MAX_ENTRIES}`); // the newest is still cached
+    expect(calls.query.length).toBe(before + 1);
   });
 });

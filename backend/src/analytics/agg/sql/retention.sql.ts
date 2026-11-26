@@ -1,5 +1,6 @@
 /**
- * retention → agg_retention (plan §6): weekly sign-up cohorts of the last 13 ISO weeks and how
+ * retention → agg_retention (plan §6): weekly sign-up cohorts of the last 13 ISO weeks (sign-up =
+ * users_daily.created_day; the user_signed_up event carries no user id) and how
  * many of them made at least one check in week 0…12 after signing up (0 = the sign-up week),
  * by sign-up platform, stated country and heard-from source. Consenting users only
  * (sign-up and checks need the user id). Platform = the sign-up platform from users_daily
@@ -15,25 +16,16 @@ export const RETENTION: AggDefinition = {
   // 13 cohort weeks + up to 12 weeks after; ISO weeks start on Monday, so a few days of slack.
   params: { days: 13 * 7 + 7, check_features: CHECK_FEATURES },
   sql: `
-WITH signups AS (
-  SELECT user_id, MIN(ts) AS signed_up_ts
-  FROM {{events}}
-  WHERE ts >= TIMESTAMP_SUB(@now, INTERVAL @days DAY)
-    AND event = 'user_signed_up'
-    AND user_id IS NOT NULL
-  GROUP BY user_id
-),
-${LATEST_USERS_CTE},
+WITH ${LATEST_USERS_CTE},
 cohorts AS (
   SELECT
-    s.user_id,
-    DATE_TRUNC(DATE(s.signed_up_ts), ISOWEEK) AS cohort_week,
-    IFNULL(u.signup_platform, 'unknown') AS platform,
-    u.country_stated AS country,
-    u.heard_from AS source
-  FROM signups AS s
-  LEFT JOIN latest_users AS u ON u.uid = s.user_id
-  WHERE DATE(s.signed_up_ts) >= DATE_SUB(DATE_TRUNC(DATE(@now), ISOWEEK), INTERVAL 12 WEEK)
+    uid AS user_id,
+    DATE_TRUNC(created_day, ISOWEEK) AS cohort_week,
+    IFNULL(signup_platform, 'unknown') AS platform,
+    country_stated AS country,
+    heard_from AS source
+  FROM latest_users
+  WHERE created_day >= DATE_SUB(DATE_TRUNC(DATE(@now), ISOWEEK), INTERVAL 12 WEEK)
 ),
 active_weeks AS (
   SELECT DISTINCT user_id, DATE_TRUNC(DATE(ts), ISOWEEK) AS week

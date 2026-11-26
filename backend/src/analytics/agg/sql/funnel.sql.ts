@@ -20,7 +20,8 @@ export const FUNNEL: AggDefinition = {
   params: { days: 90, check_features: CHECK_FEATURES },
   sql: `
 WITH id_map AS (
-  SELECT anon_id, ANY_VALUE(user_id) AS user_id
+  -- An anon id seen with several accounts (shared device) goes to the first one, the same every run.
+  SELECT anon_id, ARRAY_AGG(user_id ORDER BY first_seen, user_id LIMIT 1)[OFFSET(0)] AS user_id
   FROM {{identities}}
   GROUP BY anon_id
 ),
@@ -41,7 +42,7 @@ people AS (
     ARRAY_AGG(country IGNORE NULLS ORDER BY ts LIMIT 1)[SAFE_OFFSET(0)] AS country,
     ARRAY_AGG(JSON_VALUE(props, '$.utm_source') IGNORE NULLS ORDER BY ts LIMIT 1)[SAFE_OFFSET(0)] AS utm_source,
     LOGICAL_OR(event = 'signup_started') AS did_signup_started,
-    MIN(IF(event = 'user_signed_up', ts, NULL)) AS signed_up_ts,
+    MIN(IF(event = 'user_signed_up', ts, NULL)) AS signup_event_ts,
     LOGICAL_OR(${IS_CHECK}) AS did_check,
     LOGICAL_OR(event = 'suggestion_accepted') AS did_accept,
     LOGICAL_OR(event = 'paywall_viewed') AS did_paywall,
@@ -49,26 +50,33 @@ people AS (
   FROM ev
   GROUP BY person
 ),
-active AS (
-  SELECT p.person,
-    LOGICAL_OR(e.ts >= TIMESTAMP_ADD(p.signed_up_ts, INTERVAL 1 DAY)
-               AND e.ts < TIMESTAMP_ADD(p.signed_up_ts, INTERVAL 7 DAY)) AS did_active
-  FROM people AS p
-  JOIN ev AS e USING (person)
-  WHERE p.signed_up_ts IS NOT NULL
-  GROUP BY p.person
-),
 ${LATEST_USERS_CTE},
+-- The sign-up time comes from the account (users_daily.created_at, consenting users): the
+-- user_signed_up event fires before the profile exists, so it never carries a user id.
+signed AS (
+  SELECT p.person, COALESCE(u.created_at, p.signup_event_ts) AS signed_up_ts, u.created_day, u.heard_from
+  FROM people AS p
+  LEFT JOIN latest_users AS u ON u.uid = p.person
+),
+active AS (
+  SELECT s.person,
+    LOGICAL_OR(e.ts >= TIMESTAMP_ADD(s.signed_up_ts, INTERVAL 1 DAY)
+               AND e.ts < TIMESTAMP_ADD(s.signed_up_ts, INTERVAL 7 DAY)) AS did_active
+  FROM signed AS s
+  JOIN ev AS e USING (person)
+  WHERE s.signed_up_ts IS NOT NULL
+  GROUP BY s.person
+),
 flags AS (
   SELECT
     p.*,
     IFNULL(a.did_active, FALSE) AS did_active,
-    u.heard_from,
-    (p.signed_up_ts IS NOT NULL OR NOT STARTS_WITH(p.person, 'anon:')) AS has_account,
-    (u.created_day IS NOT NULL AND u.created_day < DATE(TIMESTAMP_SUB(@now, INTERVAL @days DAY))) AS old_account
+    s.heard_from,
+    (s.signed_up_ts IS NOT NULL OR NOT STARTS_WITH(p.person, 'anon:')) AS has_account,
+    (s.created_day IS NOT NULL AND s.created_day < DATE(TIMESTAMP_SUB(@now, INTERVAL @days DAY))) AS old_account
   FROM people AS p
+  JOIN signed AS s USING (person)
   LEFT JOIN active AS a USING (person)
-  LEFT JOIN latest_users AS u ON u.uid = p.person
 ),
 reached AS (
   SELECT

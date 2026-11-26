@@ -1,11 +1,12 @@
 /**
  * health_features: one row per consenting user (latest users_daily) with the inputs of the
- * explainable health score (health.ts). Read 35 days of events, 30 of feedback.
+ * explainable health score (health.ts). Read 35 days of events, 30 of feedback. A check is counted
+ * once (the server's request, not also the app's check_requested).
  *
  * days_since_last_check: days since the last check; for an account older than 14 days with no
  * check in the window, the window length (35), so long silence still counts as inactivity.
  */
-import { CHECK_FEATURES, ERROR_EVENTS, IS_CHECK, LATEST_USERS_CTE, type AggDefinition } from './common';
+import { CHECK_FEATURES, ERROR_EVENTS, IS_SERVER_CHECK, LATEST_USERS_CTE, type AggDefinition } from './common';
 
 export const HEALTH_FEATURES: AggDefinition = {
   name: 'health',
@@ -27,7 +28,7 @@ checks AS (
     COUNTIF(ts < TIMESTAMP_SUB(@now, INTERVAL 7 DAY)) / 4 AS baseline_weekly,
     MAX(ts) AS last_check_at
   FROM ev
-  WHERE ${IS_CHECK}
+  WHERE ${IS_SERVER_CHECK}
   GROUP BY user_id
 ),
 signals AS (

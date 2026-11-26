@@ -109,6 +109,9 @@ export function bigQueryCredentials(): { client_email: string; private_key: stri
 export const ERASE_JOB_TABLES: ReadonlyArray<readonly [string, string]> = [
   ['users_daily', 'uid'],
   ['identities', 'user_id'],
+  // Rebuilt hourly by jobs/analytics-aggregate.ts; erased now so a deleted user does not wait for it.
+  ['agg_health', 'uid'],
+  ['agg_usage', 'uid'],
 ];
 
 function isNotFound(err: unknown): boolean {

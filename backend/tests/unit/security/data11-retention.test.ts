@@ -114,13 +114,15 @@ describe('DATA-11: BigQuery retention', () => {
   it('erases a user with a query parameter, never by building SQL from the uid', async () => {
     mockQuery.mockResolvedValue([[]]);
     await new BigQuerySink('analytics', 'events', 'feedback').eraseUser(INJECTION);
-    // events, feedback, and the job-built users_daily and identities (plan §10 step 10)
-    expect(mockQuery).toHaveBeenCalledTimes(4);
+    // events, feedback, and the job-built users_daily, identities, agg_health, agg_usage (plan §10 steps 10, 12)
+    expect(mockQuery).toHaveBeenCalledTimes(6);
     expect(mockQuery.mock.calls.map(([q]) => q.query)).toEqual([
       'DELETE FROM `demo-project.analytics.events` WHERE user_id = @uid',
       'DELETE FROM `demo-project.analytics.feedback` WHERE user_id = @uid',
       'DELETE FROM `demo-project.analytics.users_daily` WHERE uid = @uid',
       'DELETE FROM `demo-project.analytics.identities` WHERE user_id = @uid',
+      'DELETE FROM `demo-project.analytics.agg_health` WHERE uid = @uid',
+      'DELETE FROM `demo-project.analytics.agg_usage` WHERE uid = @uid',
     ]);
     for (const [q] of mockQuery.mock.calls) expect(q.params).toEqual({ uid: INJECTION });
   });

@@ -39,7 +39,8 @@ speed AS (
     SELECT kind, subject,
       SAFE_DIVIDE(text_chars, TIMESTAMP_DIFF(ts, LAG(ts) OVER (PARTITION BY kind, subject ORDER BY ts), MILLISECOND) / 1000) AS cps
     FROM subjects
-    WHERE text_chars IS NOT NULL
+    -- Per account only: an IP can be a shared network with many people typing.
+    WHERE text_chars IS NOT NULL AND kind = 'account'
   )
   GROUP BY kind, subject
 ),

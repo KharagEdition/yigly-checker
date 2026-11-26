@@ -36,17 +36,30 @@ export const IS_CHECK = `(
         AND JSON_VALUE(props, '$.feature') IN UNNEST(@check_features)
         AND NOT IFNULL(ENDS_WITH(JSON_VALUE(props, '$.path'), '/quick'), FALSE))
   )`;
+/**
+ * A check counted once: the server's grammar request only (not the app's check_requested too).
+ * Use this where checks are counted; IS_CHECK is for "did the person check at all".
+ */
+export const IS_SERVER_CHECK = `(
+    event = 'api_request'
+    AND JSON_VALUE(props, '$.feature') IN UNNEST(@check_features)
+    AND NOT IFNULL(ENDS_WITH(JSON_VALUE(props, '$.path'), '/quick'), FALSE)
+  )`;
 /** Events that mean the user saw an error. */
 export const ERROR_EVENTS = ['error_shown', 'client_error'];
 
 /** Windows (days) that screens with distinct counts or percentiles are computed for. */
 export const WINDOWS = [7, 28, 90];
 
-/** Latest users_daily row per consenting user (reads only the last few partitions). */
+/**
+ * Consenting users in the newest users_daily snapshot. Only the newest day: a user who turned
+ * consent off has no uid there, and an older day's row must not bring the uid back (D3). The
+ * constant day filter keeps BigQuery reading the last few partitions only.
+ */
 export const LATEST_USERS_CTE = `latest_users AS (
   SELECT *
   FROM {{users_daily}}
   WHERE day >= DATE_SUB(DATE(@now), INTERVAL 3 DAY)
+    AND day = (SELECT MAX(day) FROM {{users_daily}} WHERE day >= DATE_SUB(DATE(@now), INTERVAL 3 DAY))
     AND uid IS NOT NULL
-  QUALIFY ROW_NUMBER() OVER (PARTITION BY uid ORDER BY day DESC) = 1
 )`;

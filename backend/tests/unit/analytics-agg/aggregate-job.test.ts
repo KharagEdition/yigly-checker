@@ -3,7 +3,10 @@
  * recent partitions only, every aggregate independent. A fake BigQuery, never the real one.
  */
 import { AGGREGATES, dryRunAggregates, runAggregates } from '../../../src/analytics/agg/aggregate.service';
-import { versionOf } from '../../../src/analytics/agg/sql/common';
+import { LATEST_USERS_CTE, versionOf } from '../../../src/analytics/agg/sql/common';
+import { RETENTION } from '../../../src/analytics/agg/sql/retention.sql';
+import { FUNNEL } from '../../../src/analytics/agg/sql/funnel.sql';
+import { HEALTH_FEATURES } from '../../../src/analytics/agg/sql/health-features.sql';
 import { renderSql, sqlParamNames, Warehouse } from '../../../src/analytics/warehouse/warehouse';
 import { SCREEN_SQL } from '../../../src/modules/analytics-admin/screens.router';
 import { CFG, fakePort } from '../analytics-jobs/fake-warehouse';
@@ -50,6 +53,18 @@ describe('aggregation SQL', () => {
       expect(() => renderSql(sql, CFG)).not.toThrow();
       expect(sql).not.toContain('${');
     }
+  });
+
+  it('consent withdrawn: only the newest users_daily snapshot counts, so an older uid row cannot come back', () => {
+    expect(LATEST_USERS_CTE).toMatch(/day = \(SELECT MAX\(day\) FROM \{\{users_daily\}\}/);
+    expect(LATEST_USERS_CTE).not.toMatch(/ROW_NUMBER/);
+  });
+
+  it('sign-up times come from the account (user_signed_up has no user id); health counts each check once', () => {
+    expect(RETENTION.sql).not.toContain("'user_signed_up'");
+    expect(RETENTION.sql).toContain('DATE_TRUNC(created_day, ISOWEEK)');
+    expect(FUNNEL.sql).toContain('COALESCE(u.created_at, p.signup_event_ts)');
+    expect(HEALTH_FEATURES.sql).not.toContain("check_requested");
   });
 
   it('versions are stamped name@version and unique', () => {

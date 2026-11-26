@@ -40,6 +40,8 @@ import {
 import logger from '../../utils/logger';
 
 export const CACHE_TTL_MS = 5 * 60_000;
+/** Most distinct filter sets kept; the oldest goes first. */
+export const CACHE_MAX_ENTRIES = 200;
 
 const days = z.coerce
   .number()
@@ -144,7 +146,9 @@ export function createScreensRouter(deps: ScreensDeps): Router {
           return;
         }
         const body = await build(w, parsed.data, clock());
+        cache.delete(key);
         cache.set(key, { at: Date.now(), body });
+        while (cache.size > CACHE_MAX_ENTRIES) cache.delete(cache.keys().next().value as string);
         res.status(200).json({ success: true, data: body });
       } catch (err) {
         if (!(err instanceof AppError)) logger.error('Analytics screen failed', { path, err: (err as Error).message });

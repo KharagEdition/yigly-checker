@@ -66,4 +66,16 @@ route are owner/admin only. Answers are cached for 5 minutes per filter set.
 - Each aggregate reads 1–185 days of a few columns. At today's volume (hundreds of events a day) that is
   kilobytes; BigQuery bills at least 10 MB per query. Hourly runs come to about 9 × 24 × 30 ≈ 6 500
   queries, around 65 GB of the 1 TB free tier a month. Dashboard reads are cached for 5 minutes.
-- If volume grows 100×, check `--dry-run` bytes and lower the windows before the cap is reached.
+- The cap is per query. As a ceiling for the whole project, set a BigQuery custom quota (Query usage
+  per day) in the Google Cloud console, e.g. 30 GB/day.
+- If volume grows 100×, check `--dry-run` bytes; then run the long-window aggregates (`kpis_daily`,
+  `funnel`, `usage`, `errors`, `rules_vs_ai`) daily with `--only=` and keep the rest hourly.
+
+## Privacy
+
+- Analytics `agg_*` tables follow consent rule D3. Uids appear only for consenting users, from the
+  newest `users_daily` snapshot: a user who turns analytics off drops out at the next run.
+- Account deletion also erases `agg_health` and `agg_usage`. `safety.agg_risk` is rebuilt hourly from
+  `safety.requests`, so a deleted account leaves it when the safety layer erases its requests.
+- Event props are short codes only (the ingest refuses anything else), so UTM sources, screens and
+  error codes shown on the dashboard cannot carry text or emails.
