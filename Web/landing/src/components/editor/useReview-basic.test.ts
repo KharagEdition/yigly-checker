@@ -333,6 +333,39 @@ describe("instant suggestions are not reported as the AI's", () => {
     expect(api.checkGrammar).toHaveBeenCalledTimes(2);
   });
 
+  // Review H1: the rules answer replaced the instant fixes (an English text with QUICK_ENGLISH_ENABLED
+  // off comes back empty) and checkedAt made the panel say "No suggestions".
+  it("an empty 'AI is down' answer keeps the instant fixes, is not 'checked', and says the AI is unavailable", async () => {
+    const { result } = mount();
+    await waitFor(() => expect(result.current.issues).toHaveLength(1), { timeout: 1200 });
+    api.checkGrammar.mockResolvedValue({ ...aiAnswer([]), fallback: "rules", engine: "rules" });
+    act(() => result.current.checkNow());
+    await waitFor(() => expect(result.current.aiUnavailable).toBe(true));
+    expect(result.current.issues).toHaveLength(1);
+    expect(result.current.issues[0]).toMatchObject({ basic: true, original: "go", suggestion: "goes" });
+    expect(result.current.checkedAt).toBeNull();
+    // A whole-paragraph check opts in to the rules answer.
+    expect(api.checkGrammar.mock.calls[0]![0]).toEqual({ text: SENTENCE, language: "auto", allowRulesFallback: true });
+    // The AI is back: the soft note goes and the text counts as checked.
+    api.checkGrammar.mockResolvedValue(aiAnswer([]));
+    act(() => result.current.checkNow());
+    await waitFor(() => expect(result.current.checkedAt).not.toBeNull());
+    expect(result.current.aiUnavailable).toBe(false);
+  });
+
+  it("an 'AI is down' answer adds only the server's fixes that do not overlap the shown ones", async () => {
+    const text = "She go to school and the cat sit.";
+    editor.commands.setContent(`<p>${text}</p>`);
+    basic.check.mockResolvedValue(rule(text, "go", "goes"));
+    const { result } = mount();
+    await waitFor(() => expect(result.current.issues).toHaveLength(1), { timeout: 1200 });
+    api.checkGrammar.mockResolvedValue({ ...aiAnswer([aiFix("She go", "She goes", 0), aiFix("sit", "sits", text.indexOf("sit"))]), fallback: "rules", engine: "rules" });
+    act(() => result.current.checkNow());
+    await waitFor(() => expect(result.current.issues).toHaveLength(2));
+    expect(result.current.issues.map((i) => i.original)).toEqual(["go", "sit"]);
+    expect(result.current.issues.every((i) => i.basic)).toBe(true);
+  });
+
   it("instant suggestions in an AI-checked paragraph are never saved as AI results", async () => {
     const text = "She go to school and the cat sit.";
     editor.commands.setContent(`<p>${text}</p>`);

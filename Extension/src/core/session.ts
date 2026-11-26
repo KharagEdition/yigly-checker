@@ -83,6 +83,7 @@ export function emptyState(text = ""): SessionState {
     model: null,
     provider: null,
     checkedWindow: null,
+    fallback: false,
   };
 }
 
@@ -488,6 +489,7 @@ export class CheckSession {
     s.error = null;
     s.errorCode = null;
     s.planLimit = false;
+    s.fallback = false;
     const w = checkWindow(text, this.caret, this.maxChars);
     return { job, text, offset: w.start, part: w.part, trigger, retry: false };
   }
@@ -512,17 +514,20 @@ export class CheckSession {
     const s = this.st;
     if (outcome.ok && outcome.response.fallback === "rules") {
       // The AI was down and the server answered with its rules: shown like the basic check, and the
-      // text stays unchecked (the next auto-check or Check now asks the AI again).
+      // text stays unchecked (the next auto-check or Check now asks the AI again). Every fix already
+      // shown stays (the basic check's may be English fixes the server's rules did not make, review
+      // H1); only the server's fixes on other words are added.
       const r = outcome.response;
       const onText = toFieldOffsets(toIssues(r), req.part, r.original ?? "", req.offset);
-      const full = s.issues.filter((i) => !i.basic);
-      let next = full.reduce((m, i) => Math.max(m, i.id + 1), 0);
+      const shown = s.issues;
+      let next = shown.reduce((m, i) => Math.max(m, i.id + 1), 0);
       const found = anchor(onText, req.text)
         .filter((i) => !this.dismissed.has(keyOf(i)))
-        .filter((i) => !full.some((f) => i.start < f.end && f.start < i.end))
+        .filter((i) => !shown.some((f) => i.start < f.end && f.start < i.end))
         .map((i): ReviewIssue => ({ ...i, id: next++, basic: true }));
       s.status = "idle";
-      s.issues = [...full, ...found];
+      s.fallback = true;
+      s.issues = [...shown, ...found].sort((a, b) => a.start - b.start);
       return null;
     }
     if (outcome.ok) {
