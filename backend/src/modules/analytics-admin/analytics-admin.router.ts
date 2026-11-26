@@ -7,7 +7,7 @@
  *   GET  /me                          — who is signed in and what they may do
  *   POST /texts/:requestId/read       — one user's decrypted text; owner/admin, reason required, audited
  *
- * Limits (on top of the /v1 per-IP limit): 10 failed sign-ins per minute per IP, 60 requests per
+ * Limits (on top of the /v1 per-IP limit): 10 bad tokens (401) per minute per IP, 60 requests per
  * minute per staff account, 20 text reads per hour per staff account. Counted in Redis when it is
  * connected (utils/shared-counter.ts).
  */
@@ -53,7 +53,8 @@ export function createAnalyticsAdminRouter(staffAuth: Handler = defaultStaffAuth
       max: ANALYTICS_FAILED_AUTH_PER_MINUTE,
       store: new SharedCounterStore('analytics-auth'),
       skipSuccessfulRequests: true,
-      requestWasSuccessful: (_req, res) => res.statusCode !== 401 && res.statusCode !== 403,
+      // Only bad tokens count: a 403 (wrong role, analyst on a text read) is not a guess.
+      requestWasSuccessful: (_req, res) => res.statusCode !== 401,
       standardHeaders: 'draft-7',
       legacyHeaders: false,
       message: limitMessage('Too many failed sign-ins. Try again in a minute.'),

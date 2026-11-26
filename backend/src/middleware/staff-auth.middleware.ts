@@ -6,7 +6,8 @@
  *      account is not disabled (checkRevoked = true);
  *   2. it comes from a Google sign-in (staff accounts are Google accounts, with Google's 2-step
  *      verification) and the email is verified;
- *   3. the account's role in Firestore (`users/{uid}.role`, read fresh on every request, so a
+ *   3. the account is not suspended (blocklist; checked fail-closed, unlike user sign-in);
+ *   4. the account's role in Firestore (`users/{uid}.role`, read fresh on every request, so a
  *      removed role stops working at once) is analyst, admin or owner.
  *
  * Failures: no / bad / expired / revoked token → 401 INVALID_TOKEN; any other account → 403 FORBIDDEN.
@@ -32,6 +33,7 @@ export interface StaffAuthDeps {
     firebase?: { sign_in_provider?: string };
   }>;
   getRole(uid: string): Promise<unknown>;
+  isBlocked(uid: string): Promise<boolean>;
 }
 
 /** Firebase and Firestore are loaded on first use, so importing this file in tests needs no credentials. */
@@ -43,6 +45,10 @@ const firebaseDeps: StaffAuthDeps = {
   async getRole(uid) {
     const { userRepository } = await import('../repositories/user.repository');
     return (await userRepository.getById(uid))?.role;
+  },
+  async isBlocked(uid) {
+    const { blocklistRepository } = await import('../repositories/blocklist.repository');
+    return blocklistRepository.isBlocked(uid);
   },
 };
 
@@ -80,9 +86,14 @@ export function createStaffAuth(deps: StaffAuthDeps = firebaseDeps) {
 
     let role: unknown;
     try {
+      // A suspended account (POST /admin/users/:uid/block) loses dashboard and text access at once.
+      if (await deps.isBlocked(decoded.uid)) {
+        logger.warn('Analytics access refused: account suspended', { uid: decoded.uid });
+        return next(forbidden('This account has been suspended.'));
+      }
       role = await deps.getRole(decoded.uid);
     } catch (err) {
-      return next(err);
+      return next(err); // fail closed: no access when Firestore cannot be read
     }
     if (!isAnalyticsStaff(role)) {
       logger.warn('Analytics access refused: not staff', { uid: decoded.uid });

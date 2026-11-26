@@ -10,7 +10,7 @@ import { canReadUserText, isAnalyticsStaff, USER_ROLES } from '../../../src/doma
 
 const GOOGLE = { firebase: { sign_in_provider: 'google.com' }, email_verified: true };
 
-function fakeDeps(roles: Record<string, unknown>, tokens: Record<string, object | Error>): StaffAuthDeps {
+function fakeDeps(roles: Record<string, unknown>, tokens: Record<string, object | Error>, blocked: string[] = []): StaffAuthDeps {
   return {
     verifyIdToken: jest.fn(async (token: string) => {
       const t = tokens[token];
@@ -19,6 +19,7 @@ function fakeDeps(roles: Record<string, unknown>, tokens: Record<string, object 
       return t as Awaited<ReturnType<StaffAuthDeps['verifyIdToken']>>;
     }),
     getRole: jest.fn(async (uid: string) => roles[uid]),
+    isBlocked: jest.fn(async (uid: string) => blocked.includes(uid)),
   };
 }
 
@@ -106,6 +107,18 @@ describe('staff auth', () => {
     expect((await request(app).get('/owner-only').set('Authorization', 'Bearer analyst')).status).toBe(403);
     expect((await request(app).get('/owner-only').set('Authorization', 'Bearer admin')).status).toBe(200);
     expect((await request(app).get('/owner-only').set('Authorization', 'Bearer owner')).status).toBe(200);
+  });
+
+  it('refuses a suspended admin with 403 although the role is admin', async () => {
+    const res = await request(appWith(fakeDeps(roles, tokens, ['ad1']))).get('/any').set('Authorization', 'Bearer admin');
+    expect(res.status).toBe(403);
+    expect(res.body.error.message).toMatch(/suspended/);
+  });
+
+  it('fails closed when the blocklist cannot be read', async () => {
+    const d = fakeDeps(roles, tokens);
+    (d.isBlocked as jest.Mock).mockRejectedValue(new Error('firestore down'));
+    expect((await request(appWith(d)).get('/any').set('Authorization', 'Bearer owner')).status).toBe(500);
   });
 
   it('a Firestore failure is a server error, not a sign-in', async () => {

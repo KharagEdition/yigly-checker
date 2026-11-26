@@ -11,6 +11,9 @@ jest.mock('../../../src/config/firebase', () => ({
 jest.mock('../../../src/repositories/user.repository', () => ({
   userRepository: { getById: jest.fn() },
 }));
+jest.mock('../../../src/repositories/blocklist.repository', () => ({
+  blocklistRepository: { isBlocked: jest.fn().mockResolvedValue(false) },
+}));
 jest.mock('../../../src/repositories/audit.repository', () => ({
   auditRepository: { record: jest.fn(), recordOrThrow: jest.fn() },
 }));
@@ -72,6 +75,14 @@ describe('GET /me', () => {
   it('403 for a signed-in user without a staff role', async () => {
     const res = await request(app).get(`${BASE}/me`).set('X-Forwarded-For', nextIp()).set('Authorization', 'Bearer tok-u1');
     expect(res.status).toBe(403);
+  });
+
+  it('a 403 (wrong role) does not use up the failed sign-in budget', async () => {
+    const ip = nextIp();
+    for (let i = 0; i < 12; i++) {
+      expect((await request(app).get(`${BASE}/me`).set('X-Forwarded-For', ip).set('Authorization', 'Bearer tok-u1')).status).toBe(403);
+    }
+    expect((await request(app).get(`${BASE}/me`).set('X-Forwarded-For', ip).set('Authorization', 'Bearer tok-o1')).status).toBe(200);
   });
 
   it('caps failed sign-ins per IP at 10 a minute', async () => {
