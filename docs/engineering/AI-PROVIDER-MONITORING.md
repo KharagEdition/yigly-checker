@@ -75,7 +75,7 @@ it is needed. Run this after a change to models, hosts, keys or AI libraries (it
 billed call per model, from a one-off dyno with the deployed build), from the repository root:
 
 ```powershell
-Get-Content -Raw backendscriptscheck-ai-models.js | npx --yes heroku@latest run --no-tty -a yiglychecker-api -- node -
+Get-Content -Raw backend/scripts/check-ai-models.js | npx --yes heroku@latest run --no-tty -a yiglychecker-api -- node -
 ```
 
 Pass: every line says `OK` and the last line says all models answered.
