@@ -56,7 +56,15 @@ export function createRulesRunner(deps: RulesDeps) {
         pending = wanted ? text : "";
         return;
       }
-      if ((text === pending && timer) || text === running) return;
+      if (text === pending && timer) return;
+      if (text === running) {
+        // Back to the text being checked now (A → B → A): its answer is the one to hand over, and
+        // the run queued for the other text is not needed.
+        pending = text;
+        if (timer) clearTimeout(timer);
+        timer = null;
+        return;
+      }
       pending = text;
       if (timer) clearTimeout(timer);
       timer = setTimeout(() => {
