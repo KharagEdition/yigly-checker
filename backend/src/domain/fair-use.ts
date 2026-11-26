@@ -23,8 +23,8 @@ export interface FairUseLimits {
   windowHours: number;
   /** AI words allowed in the rolling window. */
   aiWordsPerWindow: number;
-  /** AI words allowed in the last 24 hours. Unset = no 24-hour cap. */
-  aiWordsPer24h?: number;
+  /** AI words allowed in the last 24 hours. Unset or null = no 24-hour cap. */
+  aiWordsPer24h?: number | null;
   /** What happens past a cap. */
   mode: FairUseMode;
 }
@@ -91,7 +91,7 @@ export interface FairUseStatus {
 export function fairUseStatus(limits: FairUseLimits, hours: HourlyWords, now = new Date()): FairUseStatus {
   const windowHours = Math.min(MAX_WINDOW_HOURS, Math.max(1, Math.floor(limits.windowHours)));
   const byWindow = windowResetAt(hours, now, windowHours, limits.aiWordsPerWindow);
-  const by24h = limits.aiWordsPer24h !== undefined ? windowResetAt(hours, now, MAX_WINDOW_HOURS, limits.aiWordsPer24h) : null;
+  const by24h = typeof limits.aiWordsPer24h === 'number' ? windowResetAt(hours, now, MAX_WINDOW_HOURS, limits.aiWordsPer24h) : null;
   // Both caps must be clear again, so AI is back at the later of the two.
   const cap = by24h && (!byWindow || by24h > byWindow) ? '24h' : byWindow ? 'window' : null;
   const resetAt = cap === '24h' ? by24h : byWindow;

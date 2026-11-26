@@ -93,7 +93,8 @@ const fairUseSchema = z
   .object({
     windowHours: z.number().int().min(1).max(MAX_WINDOW_HOURS),
     aiWordsPerWindow: positiveInt,
-    aiWordsPer24h: positiveInt,
+    /** null switches the 24-hour cap off. */
+    aiWordsPer24h: positiveInt.nullable(),
     mode: z.enum(['rules-only', 'block']),
   })
   .partial()

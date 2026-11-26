@@ -99,6 +99,12 @@ describe('rolling window math', () => {
     expect(fairUseStatus({ ...LIMITS, windowHours: 0 }, {}, NOW).windowHours).toBe(1);
   });
 
+  it('aiWordsPer24h null means no 24-hour cap', () => {
+    const hours: Record<string, number> = {};
+    for (let h = 0; h < 24; h++) hours[hourKey(new Date(NOW.getTime() - h * 3_600_000))] = 13_000;
+    expect(fairUseStatus({ ...LIMITS, aiWordsPerWindow: 1_000_000, aiWordsPer24h: null }, hours, NOW).limited).toBe(false);
+  });
+
   it('marks hour keys older than 24 hours, and broken keys, for deletion', () => {
     const hours = { '2026-11-26T13': 1, '2026-11-25T14': 1, '2026-11-25T13': 1, junk: 1 };
     expect(staleHourKeys(hours, NOW).sort()).toEqual(['2026-11-25T13', 'junk']);
@@ -133,6 +139,7 @@ describe('plan defaults and settings', () => {
     expect(ok({ fairUse: { windowHours: 12 } })).toBe(true);
     expect(ok({ fairUse: { windowHours: 5, aiWordsPerWindow: 25_000, aiWordsPer24h: 300_000, mode: 'block' } })).toBe(true);
     expect(ok({ fairUseWordsPerDay: 100_000 })).toBe(true); // older saves still validate
+    expect(ok({ fairUse: { aiWordsPer24h: null } })).toBe(true); // switches the 24-hour cap off
     expect(ok({ fairUse: { windowHours: 25 } })).toBe(false);
     expect(ok({ fairUse: { windowHours: 0 } })).toBe(false);
     expect(ok({ fairUse: { aiWordsPerWindow: -1 } })).toBe(false);
