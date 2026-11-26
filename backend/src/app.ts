@@ -23,6 +23,7 @@ import userRouter from './modules/user/user.router';
 import eventsRouter from './modules/events/events.router';
 import feedbackRouter from './modules/feedback/feedback.router';
 import { apiRequestEvents } from './middleware/analytics.middleware';
+import { safetyRequests } from './middleware/safety.middleware';
 
 // ─── CORS origins ─────────────────────────────────────────────────────────────
 
@@ -76,7 +77,8 @@ app.use(
 app.use(
   cors({
     // X-Admin-Key is not allowed: admin calls come from scripts, never from a web page.
-    allowedHeaders: ['Authorization', 'Content-Type', 'X-Request-ID'],
+    // X-Client-*: platform, app version and time zone for analytics (safety/request-context.ts).
+    allowedHeaders: ['Authorization', 'Content-Type', 'X-Request-ID', 'X-Client-Platform', 'X-Client-Version', 'X-Client-TZ'],
     exposedHeaders: ['X-Request-ID'], // the website reads it to attach feedback to a result
     methods: ['DELETE', 'GET', 'PATCH', 'POST'],
     origin: (origin, callback) => callback(null, origin === undefined || isAllowedOrigin(origin)),
@@ -126,6 +128,8 @@ if (env.NODE_ENV === 'development') {
 
 // ─── Rate Limiting ─────────────────────────────────────────────────────────────
 
+// Before the rate limiter, so refused calls (429) are in the safety records too (no-op unless SAFETY_SINK=bigquery).
+app.use(safetyRequests);
 app.use('/v1', apiRateLimiter);
 app.use(apiRequestEvents); // one analytics event per AI request (no-op when ANALYTICS_SINK=none)
 
