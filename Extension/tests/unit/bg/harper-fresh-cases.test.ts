@@ -13,8 +13,8 @@ import { Dialect, LocalLinter, type Lint } from "harper.js";
 import { binaryInlined } from "harper.js/binaryInlined";
 import { describe, expect, it } from "vitest";
 import { himalayanWords } from "../../../../shared/basic-check/words";
-import { BASIC_KINDS, cpToUtf16 } from "../../../src/bg/basic";
-import { errorSpots, isRightFix, overlaps, protectedSpots } from "../helpers/fix-score";
+import { BASIC_KINDS } from "../../../src/bg/basic";
+import { errorLocationProblems, errorSpots, isRightFix, overlaps, protectedSpots } from "../helpers/fix-score";
 
 interface Case {
   id: string;
@@ -42,9 +42,8 @@ function inGroup(group: Group, kind: string, flagged: string): boolean {
 function applyFirst(text: string, l: Lint): { start: number; end: number; original: string; replacement: string } | null {
   const s = l.suggestions()[0];
   if (!s) return null;
-  const sp = l.span();
-  const start = cpToUtf16(text, sp.start);
-  const end = cpToUtf16(text, sp.end);
+  // Harper's spans are UTF-16 offsets, the same as JavaScript string indices (PR #279).
+  const { start, end } = l.span();
   const original = text.slice(start, end);
   const k = s.kind();
   const replacement = k === REPLACE ? s.get_replacement_text() : k === REMOVE ? "" : k === INSERT_AFTER ? original + s.get_replacement_text() : null;
@@ -73,14 +72,26 @@ const empty = (): Tally => ({ fixes: 0, right: 0, wrongOnError: 0, falseAlarm: 0
 
 const pct = (a: number, b: number) => (b ? `${Math.round((100 * a) / b)}%` : "–");
 
+const cases: Case[] = readFileSync(resolve(process.cwd(), "../benchmark/data/grammar-fresh/en.jsonl"), "utf8")
+  .split(/\r?\n/)
+  .filter((l) => l.trim())
+  .map((l) => JSON.parse(l) as Case);
+const placementProblems = () => cases.flatMap((c) => errorLocationProblems(c.input, c.errors).map((p) => `${c.id}: ${p}`));
+
+// Runs by default (cheap): an error whose `wrong` is not in the input, or is there more than once,
+// would be skipped or put on the wrong words by errorSpots, while still counted in the error total.
+describe("the fresh English cases", () => {
+  it("place every error: its wrong text occurs exactly once in the input", () => {
+    expect(placementProblems()).toEqual([]);
+  });
+});
+
 describe.skipIf(!process.env.HARPER_MEASURE)("Harper on the fresh English cases (measurement)", () => {
-  const cases: Case[] = readFileSync(resolve(process.cwd(), "../benchmark/data/grammar-fresh/en.jsonl"), "utf8")
-    .split(/\r?\n/)
-    .filter((l) => l.trim())
-    .map((l) => JSON.parse(l) as Case);
   const listed = new Set(himalayanWords());
 
   it("runs Harper and reports precision, false alarms and names flagged", { timeout: 600_000 }, async () => {
+    // Never measure with an error that cannot be placed (see the check above).
+    expect(placementProblems()).toEqual([]);
     const results: Record<string, Record<Group, Tally>> = {};
     const started = Date.now();
     for (const [dialectName, dialect] of [["British", Dialect.British], ["American", Dialect.American]] as const) {
@@ -100,7 +111,7 @@ describe.skipIf(!process.env.HARPER_MEASURE)("Harper on the fresh English cases 
           const flaggedHere = new Set<Group>();
           for (const l of lints) {
             const sp = l.span();
-            const at: [number, number] = [cpToUtf16(c.input, sp.start), cpToUtf16(c.input, sp.end)];
+            const at: [number, number] = [sp.start, sp.end];
             const flagged = c.input.slice(at[0], at[1]);
             for (const g of GROUPS) {
               if (!inGroup(g, l.lint_kind(), flagged)) continue;

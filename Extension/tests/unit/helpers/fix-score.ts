@@ -30,6 +30,25 @@ export function isRightFix(input: string, fixed: string, expected: string): bool
 }
 
 /**
+ * Errors that errorSpots cannot place: `wrong` empty, not found in the input (for example written
+ * against the text after an earlier fix), or found more than once (errorSpots takes the first, which
+ * may be the wrong one). One message per problem; empty when every error is placed.
+ */
+export function errorLocationProblems(input: string, errors: { wrong: string }[]): string[] {
+  const out: string[] = [];
+  errors.forEach(({ wrong }, i) => {
+    if (!wrong) {
+      out.push(`error ${i + 1}: empty wrong text`);
+      return;
+    }
+    const first = input.indexOf(wrong);
+    if (first < 0) out.push(`error ${i + 1}: "${wrong}" is not in the input`);
+    else if (input.indexOf(wrong, first + 1) >= 0) out.push(`error ${i + 1}: "${wrong}" occurs more than once in the input`);
+  });
+  return out;
+}
+
+/**
  * Where each error really is in the original input: the part of `wrong` that differs from `right`
  * (common start and end dropped), widened to whole words. "Dawa win" → "Dawa won" is the word "win",
  * not the name before it, so a flag on "Dawa" counts as a flag on correct text.
