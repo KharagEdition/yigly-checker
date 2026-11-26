@@ -137,8 +137,10 @@ export function createDictionary(deps: DictionaryDeps) {
       const res = await deps.api.call<unknown>(ENDPOINTS.dictionary, "POST", body);
       const rest = { add: d.pending.add.slice(add.length), remove: d.pending.remove.slice(remove.length) };
       if (!res.ok) {
-        // A batch the server refused as invalid can never go through: drop it, keep the rest.
-        if (res.error.kind === "bad_request") {
+        // A batch the server refused as invalid (422) can never go through: drop it, keep the rest.
+        // Any other 4xx (a 404 from a server without the dictionary yet, say) is tried again later,
+        // so the words still reach the account.
+        if (res.error.kind === "bad_request" && res.error.code === "VALIDATION_ERROR") {
           d = { ...d, pending: rest };
           await save(d);
           continue;

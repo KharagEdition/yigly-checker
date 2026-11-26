@@ -26,13 +26,13 @@ function area(initial: Record<string, unknown> = {}) {
 
 /** A mock account: GET and POST /v1/user/dictionary as the backend contract says. */
 function account(words: string[] = [], opts: { signedIn?: boolean } = {}) {
-  const state = { words: [...words], version: 1, signedIn: opts.signedIn ?? true, fail: null as null | "network" | "bad_request" };
+  const state = { words: [...words], version: 1, signedIn: opts.signedIn ?? true, fail: null as null | "network" | { kind: "bad_request"; code: string } };
   const calls: { method: string; body?: { add?: string[]; remove?: string[] } }[] = [];
   const call = vi.fn(async (path: string, method: "GET" | "POST", body?: unknown): Promise<WorkerResult<unknown>> => {
     expect(path).toBe(ENDPOINTS.dictionary);
     calls.push({ method, body: body as { add?: string[]; remove?: string[] } });
     if (!state.signedIn) return { ok: false, error: { kind: "signed_out" } };
-    if (state.fail) return { ok: false, error: { kind: state.fail } };
+    if (state.fail) return { ok: false, error: typeof state.fail === "string" ? { kind: state.fail } : state.fail };
     if (method === "POST") {
       const b = body as { add?: string[]; remove?: string[] };
       expect((b.add ?? []).length).toBeLessThanOrEqual(100);
@@ -141,10 +141,19 @@ describe("signed in: operations synced with the account", () => {
 
   it("drops a batch the account refuses as invalid instead of retrying it for ever", async () => {
     const { dict, acct, stored, settle } = setup();
-    acct.state.fail = "bad_request";
+    acct.state.fail = { kind: "bad_request", code: "VALIDATION_ERROR" };
     await dict.add("Samye");
     await settle();
     expect(stored().pending).toEqual({ add: [], remove: [] });
+  });
+
+  it("keeps the batch when the server has no dictionary yet (404) or another 4xx", async () => {
+    const { dict, acct, stored, settle } = setup();
+    acct.state.fail = { kind: "bad_request", code: "NOT_FOUND" };
+    await dict.add("Samye");
+    await settle();
+    expect(stored().pending).toEqual({ add: ["Samye"], remove: [] });
+    expect(stored().words).toEqual(["Samye"]);
   });
 
   it("reads the account again only when the copy is older than 10 minutes", async () => {
