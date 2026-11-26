@@ -122,4 +122,19 @@ describe("basicCheck on mixed English and Tibetan", () => {
     expect(MAX_HARPER_RUNS).toBe(20);
     expect(calls).toBe(MAX_HARPER_RUNS);
   });
+
+  // Regression: the Tibetan run took the English sentence's full stop, so the Tibetan rules flagged it
+  // as Western punctuation in Tibetan (PUNCT-11).
+  it.each([".", "?", "!", ",", ";"])("does not flag the English %s after a Tibetan word in an English sentence", { timeout: 30_000 }, async (mark) => {
+    const text = `In Tibetan we say བཀྲ་ཤིས་བདེ་ལེགས${mark} Then we left the room together.`;
+    const r = await basicCheck(linter, text);
+    expect(r.possibleIssues!.filter((p) => p.rule_id === "PUNCT-11")).toEqual([]);
+    expect(r.corrections).toEqual([]);
+  });
+
+  it("still flags Western punctuation inside Tibetan text", { timeout: 30_000 }, async () => {
+    const text = "ཁོང་ནི་སློབ་ཕྲུག་ཡིན. Google ང་ཚོ་སློབ་གྲྭར་འགྲོ་གི་ཡོད།";
+    const r = await basicCheck(linter, text);
+    expect(r.possibleIssues!.filter((p) => p.rule_id === "PUNCT-11").map((p) => text.slice(p.start_index, p.end_index))).toEqual(["."]);
+  });
 });
