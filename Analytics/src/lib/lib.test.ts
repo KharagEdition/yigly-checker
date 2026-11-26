@@ -6,6 +6,7 @@ import { delta, formatAgo, formatRate, formatValue } from "./format";
 import { shapeFunnel } from "./funnel";
 import { parseHash, toHash } from "./route";
 import { sparkPath } from "./spark";
+import { withAlpha } from "./theme";
 
 describe("abtest", () => {
   it("normalCdf matches known values", () => {
@@ -162,5 +163,14 @@ describe("sortAttention", () => {
     const items = [mk("a", "info", "2026-11-27T10:00:00Z"), mk("b", "critical", "2026-11-25T10:00:00Z"), mk("c", "critical", "2026-11-27T09:00:00Z"), mk("d", "warn", "2026-11-26T10:00:00Z")];
     expect(sortAttention(items).map((i) => i.id)).toEqual(["c", "b", "d", "a"]);
     expect(items[0]?.id).toBe("a");
+  });
+});
+
+describe("withAlpha", () => {
+  it("handles short and long hex (the minifier turns #1155cc into #15c)", () => {
+    expect(withAlpha("#15c", 0.12)).toBe("rgba(17, 85, 204, 0.12)");
+    expect(withAlpha("#1155CC", 0.5)).toBe("rgba(17, 85, 204, 0.5)");
+    expect(withAlpha(" #8ab4f8 ", 1)).toBe("rgba(138, 180, 248, 1)");
+    expect(withAlpha("rgb(1, 2, 3)", 0.5)).toBe("rgb(1, 2, 3)");
   });
 });

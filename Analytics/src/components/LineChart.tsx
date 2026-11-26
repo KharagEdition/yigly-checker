@@ -9,7 +9,7 @@ import {
   PointElement,
   Tooltip,
 } from "chart.js";
-import { cssVar, useTheme } from "../lib/theme";
+import { cssVar, useTheme, withAlpha } from "../lib/theme";
 
 Chart.register(LineController, LineElement, PointElement, LinearScale, CategoryScale, Tooltip, Filler);
 
@@ -42,7 +42,7 @@ export function LineChart({ label, labels, values, format }: Props) {
             label,
             data: values,
             borderColor: blue,
-            backgroundColor: blue + "1f",
+            backgroundColor: withAlpha(blue, 0.12),
             borderWidth: 2,
             fill: "origin",
             tension: 0.25,
