@@ -9,6 +9,10 @@ import { FunnelScreen } from "./screens/Funnel";
 import { ComingSoon, ConfigError, Loading, NoAccess, SignIn } from "./screens/Gates";
 import { Overview } from "./screens/Overview";
 import { UsersScreen } from "./screens/Users";
+import { BotsScreen, ErrorsScreen, PaymentsScreen, UsageScreen } from "./screens/Ops";
+import { RetentionScreen } from "./screens/Retention";
+import { RulesVsAiScreen } from "./screens/RulesVsAi";
+import { WhoWhereScreen } from "./screens/WhoWhere";
 
 function Screens() {
   const { state, sample, signIn, signOut, retry } = useAuth();
@@ -34,7 +38,14 @@ function Screens() {
     <Shell screen={screen} me={access.me} sample={sample} onSignOut={sample ? undefined : () => void out()}>
       {screen === "overview" && <Overview />}
       {screen === "funnel" && <FunnelScreen route={route} go={(p) => go("funnel", p)} />}
+      {screen === "retention" && <RetentionScreen route={route} go={(p) => go("retention", p)} />}
       {screen === "users" && <UsersScreen route={route} />}
+      {screen === "rules" && <RulesVsAiScreen route={route} go={(p) => go("rules", p)} />}
+      {screen === "where" && <WhoWhereScreen />}
+      {screen === "bots" && <BotsScreen />}
+      {screen === "usage" && <UsageScreen />}
+      {screen === "errors" && <ErrorsScreen />}
+      {screen === "payments" && <PaymentsScreen />}
       {!BUILT.has(screen) && <ComingSoon screen={screen} />}
     </Shell>
   );

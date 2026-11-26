@@ -6,7 +6,7 @@ import { countryName, formatCount, formatDay, formatRate } from "../lib/format";
 import { shapeFunnel } from "../lib/funnel";
 import type { Route } from "../lib/route";
 
-const PLATFORM_LABEL: Record<Platform, string> = {
+export const PLATFORM_LABEL: Record<Platform, string> = {
   web: "Website",
   android: "Android",
   ios: "iOS",
@@ -158,7 +158,7 @@ function ExperimentRow({ e }: { e: Experiment }) {
   );
 }
 
-function Select({ label, value, onChange, options, allLabel = "All" }: {
+export function Select({ label, value, onChange, options, allLabel = "All" }: {
   label: string;
   value: string | undefined;
   onChange: (v: string) => void;

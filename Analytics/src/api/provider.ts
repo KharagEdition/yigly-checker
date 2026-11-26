@@ -1,7 +1,15 @@
 import {
   ANALYTICS_PATHS as P,
   type AnalyticsResponse,
+  type Bots,
+  type Errors,
   type Funnel,
+  type HealthList,
+  type Payments,
+  type Retention,
+  type RulesVsAi,
+  type Usage,
+  type WhoWhere,
   type Overview,
   type RevealedText,
   type SegmentFilters,
@@ -28,6 +36,14 @@ export interface DataProvider {
   userTimeline(uid: string, cursor: string | null): Promise<AnalyticsResponse<UserTimeline>>;
   /** Owner/admin only; the server writes the reason to the access log before answering. */
   revealText(uid: string, requestId: string, reason: string): Promise<AnalyticsResponse<RevealedText>>;
+  retention(filters: SegmentFilters): Promise<AnalyticsResponse<Retention>>;
+  health(): Promise<AnalyticsResponse<HealthList>>;
+  rulesVsAi(language: string | undefined): Promise<AnalyticsResponse<RulesVsAi>>;
+  whoWhere(): Promise<AnalyticsResponse<WhoWhere>>;
+  bots(): Promise<AnalyticsResponse<Bots>>;
+  usage(): Promise<AnalyticsResponse<Usage>>;
+  errors(): Promise<AnalyticsResponse<Errors>>;
+  payments(): Promise<AnalyticsResponse<Payments>>;
 }
 
 /** Only the filter keys the contract knows go on the wire (the API refuses unknown ones with 422). */
@@ -46,11 +62,20 @@ export function apiProvider(client: ApiClient): DataProvider {
     user: (uid) => client.get<UserDetail>(P.user, { uid }),
     userTimeline: (uid, cursor) => client.get<UserTimeline>(P.userTimeline, { uid }, { cursor }),
     revealText: (uid, requestId, reason) => client.post<RevealedText>(P.revealText, { uid, requestId }, { reason }),
+    retention: (f) => client.get<Retention>(P.retention, {}, filterQuery(f)),
+    health: () => client.get<HealthList>(P.health),
+    rulesVsAi: (language) => client.get<RulesVsAi>(P.rulesVsAi, {}, { language }),
+    whoWhere: () => client.get<WhoWhere>(P.whoWhere),
+    bots: () => client.get<Bots>(P.bots),
+    usage: () => client.get<Usage>(P.usage),
+    errors: () => client.get<Errors>(P.errors),
+    payments: () => client.get<Payments>(P.payments),
   };
 }
 
 /** Used in api mode until sign-in has loaded: every call fails, so nothing ever shows sample data by mistake. */
 export function pendingProvider(): DataProvider {
   const fail = () => Promise.reject(new Error("Sign-in is still loading."));
-  return { kind: "api", me: fail, overview: fail, funnel: fail, users: fail, user: fail, userTimeline: fail, revealText: fail };
+  return { kind: "api", me: fail, overview: fail, funnel: fail, users: fail, user: fail, userTimeline: fail, revealText: fail,
+    retention: fail, health: fail, rulesVsAi: fail, whoWhere: fail, bots: fail, usage: fail, errors: fail, payments: fail };
 }
