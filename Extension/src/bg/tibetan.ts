@@ -11,6 +11,9 @@
 // (with the engine's own flagsForOriginal).
 
 import type { Correction, PossibleIssue } from "../core/api-types";
+// The engine's issue types can outgrow the extension's (the backend added `clarity`, used only by the
+// English clarity mode): issueTypeFromErrorType shows any type the extension does not know as grammar.
+import { issueTypeFromErrorType } from "../core/issue";
 import { computeCorrections, detectRuleFindings, flagsForOriginal, isTibetan, runTibetanRules, type RuleFinding } from "./tibetan-engine";
 
 export { isTibetan };
@@ -103,7 +106,7 @@ export function tibetanBasicCheck(text: string): TibetanAnswer {
   const edits = editsOnOriginal(text, ruled.text);
   const corrections: Partial<Correction>[] = edits
     ? edits.map((e) => ({
-        error_type: e.findings[0]!.type,
+        error_type: issueTypeFromErrorType(e.findings[0]!.type),
         original: text.slice(e.start, e.end),
         replacement: e.replacement,
         start_index: e.start,
@@ -112,12 +115,12 @@ export function tibetanBasicCheck(text: string): TibetanAnswer {
         confidence: RULE_CONFIDENCE,
       }))
     : // The replay did not reach the engine's text: fall back to the server's own word diff.
-      computeCorrections(text, ruled.text, "bo").map((c) => ({ ...c, confidence: RULE_CONFIDENCE }));
+      computeCorrections(text, ruled.text, "bo").map((c) => ({ ...c, error_type: issueTypeFromErrorType(c.error_type), confidence: RULE_CONFIDENCE }));
   const spans = corrections.map((c) => ({ start_index: c.start_index!, end_index: c.end_index!, replacement: c.replacement! }));
   const possibleIssues = flagsForOriginal(ruled.flags, spans, text, ruled.text).map(
     (f): Partial<PossibleIssue> => ({
       rule_id: f.ruleId,
-      error_type: f.type,
+      error_type: issueTypeFromErrorType(f.type),
       original: text.slice(f.start, f.end),
       options: f.options?.length ? f.options : f.replacement ? [f.replacement] : [],
       start_index: f.start,

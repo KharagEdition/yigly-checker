@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { basicCheck, type Linter } from "../../../src/bg/basic";
 import { editsOnOriginal, tibetanBasicCheck } from "../../../src/bg/tibetan";
 import { detectRuleFindings, runTibetanRules } from "../../../src/bg/tibetan-engine";
-import { replaceRange } from "../../../src/core/issue";
+import { issueTypeFromErrorType, replaceRange } from "../../../src/core/issue";
 import { CheckSession, toIssues } from "../../../src/core/session";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -42,6 +42,18 @@ describe("tibetanBasicCheck", () => {
     for (const text of ["ཤར་ཕྱོག་སུ་འགྲོ།", "ཟའ་ཉི་མ་ཡིན།", "སྨནཁང་དང་ཚོངཁང་གཉིས་ཡོད།", "ང་ཚོས་ཨ་མར་ཡི་གི་ཞིག་བྲིས་པ་ཡིན།"]) {
       const r = tibetanBasicCheck(text);
       expect(applyAll(text, r.corrections)).toBe(runTibetanRules(text).text);
+    }
+  });
+
+  it("shows an issue type the extension does not know (the backend's clarity) as grammar", () => {
+    // tibetan-engine.d.ts mirrors the backend's IssueType, which has "clarity"; the extension has no
+    // label or colour for it, so tibetan.ts maps every engine type through issueTypeFromErrorType.
+    expect(issueTypeFromErrorType("clarity")).toBe("grammar");
+    const known = ["spelling", "grammar", "punctuation", "honorific", "word_choice"];
+    for (const t of known) expect(issueTypeFromErrorType(t)).toBe(t);
+    for (const text of benchmarkInputs().slice(0, 200)) {
+      const r = tibetanBasicCheck(text);
+      for (const c of [...r.corrections, ...r.possibleIssues]) expect(known, text).toContain(c.error_type);
     }
   });
 
