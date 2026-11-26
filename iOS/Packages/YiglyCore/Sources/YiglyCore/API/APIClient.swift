@@ -185,6 +185,18 @@ public final class APIClient: @unchecked Sendable {
         return response.profile
     }
 
+    // MARK: - Account deletion
+
+    /// DELETE /v1/user: deletes the account and everything stored about it. The server needs a
+    /// Firebase ID token from a sign-in in the last few minutes, or it answers 401
+    /// `REAUTH_REQUIRED` (`APIError.isReauthRequired`): sign in again, then call this again.
+    /// On success the tokens are cleared here too.
+    public func deleteAccount(firebaseToken: String) async throws {
+        let body = try encoder.encode(DeleteAccountRequest(firebaseToken: firebaseToken))
+        _ = try await sendRaw("user", method: "DELETE", payload: body, authorized: true, headers: [:])
+        tokens.clear()
+    }
+
     // MARK: - Feedback & events
 
     /// POST /v1/feedback. Signed-out is allowed: the token is sent when there is one.
@@ -297,7 +309,9 @@ public final class APIClient: @unchecked Sendable {
         }
 
         var (data, status) = try await attempt()
-        if status == 401 && authorized {
+        // A 401 REAUTH_REQUIRED is about the Firebase sign-in in the body, not the access
+        // token: refreshing would not help, so it goes straight to the caller.
+        if status == 401 && authorized && !serverError(data, status: status).isReauthRequired {
             try await refreshAccessToken()
             (data, status) = try await attempt()
         }
@@ -312,26 +326,53 @@ public final class APIClient: @unchecked Sendable {
         return .server(code: "HTTP_\(status)", message: "Server error (\(status)).", status: status)
     }
 
+    /// Posted (object: this client) when the session ended here: the server refused the refresh
+    /// token and the stored tokens were cleared. The app listens and goes back to sign-in.
+    public static let sessionEndedNotification = Notification.Name("com.kharagedition.yiglychecker.sessionEnded")
+
     /// One refresh at a time; concurrent 401s wait for the same refresh.
+    ///
+    /// As on Android (`TokenAuthenticator`), the session ends only when the server refuses the
+    /// refresh token (401 or 403). No network, a timeout, a 5xx, a 429 or an unreadable answer
+    /// keep the tokens, so a flaky connection or a busy server never signs the user out.
+    /// A refresh token in the answer (rotation) replaces the stored one.
     private func refreshAccessToken() async throws {
         try await refresher.run { [self] in
             guard let refreshToken = tokens.refreshToken else {
-                tokens.clear()
+                endSession(ifRefreshTokenIs: nil)
                 throw APIError.notSignedIn
             }
             let request = makeRequest("auth/refresh",
                                       body: try encoder.encode(RefreshRequest(refreshToken: refreshToken)))
-            let (data, response) = try await transport(request)
-            let status = (response as? HTTPURLResponse)?.statusCode ?? 0
-            guard (200..<300).contains(status),
-                  let refreshed = try? decoder.decode(APIEnvelope<RefreshResponse>.self, from: data).data
-            else {
-                // Refresh token expired or revoked: same as Android, sign out.
-                tokens.clear()
+            let data: Data
+            let status: Int
+            do {
+                let (body, response) = try await transport(request)
+                data = body
+                status = (response as? HTTPURLResponse)?.statusCode ?? 0
+            } catch {
+                throw APIError.network(error.localizedDescription)
+            }
+            if status == 401 || status == 403 {
+                endSession(ifRefreshTokenIs: refreshToken)
                 throw APIError.notSignedIn
             }
-            tokens.save(accessToken: refreshed.accessToken, refreshToken: nil)
+            guard (200..<300).contains(status) else { throw serverError(data, status: status) }
+            guard let refreshed = try? decoder.decode(APIEnvelope<RefreshResponse>.self, from: data).data,
+                  !refreshed.accessToken.isEmpty else {
+                throw APIError.decoding("refresh response")
+            }
+            let rotated = refreshed.refreshToken.flatMap { $0.isEmpty ? nil : $0 }
+            tokens.save(accessToken: refreshed.accessToken, refreshToken: rotated)
         }
+    }
+
+    /// Clears the tokens, unless someone signed in again meanwhile (the stored refresh token is
+    /// no longer the one the server refused), and tells the app.
+    private func endSession(ifRefreshTokenIs refused: String?) {
+        guard tokens.refreshToken == refused else { return }
+        tokens.clear()
+        NotificationCenter.default.post(name: Self.sessionEndedNotification, object: self)
     }
 }
 

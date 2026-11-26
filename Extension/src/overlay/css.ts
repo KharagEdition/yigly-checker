@@ -61,7 +61,8 @@ button:disabled { opacity: 0.5; cursor: default; }
 .empty { padding: 12px 4px; text-align: center; margin: 0; }
 .note { margin: 0; padding: 6px 8px; background: var(--soft); border-radius: 8px; font-size: 12px; }
 .card { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
-.card-head { margin-bottom: 4px; }
+.card-head { margin-bottom: 4px; display: flex; gap: 8px; align-items: baseline; }
+.card-head .basic { font-size: 11px; margin-left: auto; }
 .chip { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
 .diff { margin: 0 0 6px; font-size: 15px; }
 .diff del { color: var(--del); text-decoration: line-through; }
@@ -98,4 +99,30 @@ a.link { cursor: pointer; }
 .field { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; }
 .field textarea { font: inherit; font-size: 13px; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; resize: vertical; }
 .notice { font-size: 12px; margin: 0; }
+.lang-search { font: inherit; font-size: 13px; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; width: 100%; box-sizing: border-box; }
+.lang-list { list-style: none; margin: 0; padding: 0; max-height: 160px; overflow-y: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+.lang-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; text-align: left; border: none; background: none; padding: 6px 10px; font-size: 13px; color: var(--fg); }
+.lang-row:hover, .lang-row:focus-visible { background: var(--soft); }
+.lang-row[aria-selected="true"] { font-weight: 600; }
+.lang-native { text-align: right; color: var(--muted, var(--fg)); font-size: 12.5px; }
+.lang-native.bo { font-size: 15px; line-height: 1.4; }
+.lang-none { padding: 8px 10px; font-size: 12.5px; }
+
+/* Selection assist (docs/engineering/SELECTION-ASSIST.md §1): button, highlight, popup */
+.sel-btn {
+  position: fixed; width: 24px; height: 24px; display: grid; place-items: center; padding: 0;
+  border: 2px solid var(--accent); border-radius: 50%; background: var(--bg);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.25); pointer-events: auto; user-select: none;
+}
+.sel-btn .pill-y { font-size: 12px; }
+.sel-btn:hover, .sel-btn:focus-visible { box-shadow: 0 0 0 3px var(--soft), 0 1px 4px rgba(0,0,0,0.25); }
+.sel-crown { position: absolute; top: -9px; right: -7px; font-size: 10px; line-height: 1; }
+.sel-hl { position: fixed; background: rgba(255, 200, 40, 0.28); border-radius: 2px; pointer-events: none; }
+.root.dark .sel-hl { background: rgba(255, 210, 80, 0.22); }
+.sel-pop { max-height: 400px; }
+.sel-pop .tabs { margin-left: 4px; }
+.sel-pop .tab:disabled { opacity: 0.45; }
+.upgrade .row { justify-content: center; }
+.applied { font-weight: 600; }
+.stale { justify-content: space-between; }
 `;

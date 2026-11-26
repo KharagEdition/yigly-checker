@@ -2,6 +2,7 @@ import Foundation
 
 /// What the "Plan & usage" section shows for a quota, per the table in
 /// docs/design/PROFILE.md. Pure logic so it is tested here; the app only draws it.
+/// Same cards and buttons as Android's `planUsage` (PlanCards.kt).
 public struct PlanSummary: Equatable, Sendable {
     public enum Plan: String, Sendable {
         case free, starter, premium
@@ -13,6 +14,9 @@ public struct PlanSummary: Equatable, Sendable {
 
         /// "FREE" / "STARTER" / "PREMIUM" for the outlined badge.
         public var badge: String { rawValue.uppercased() }
+
+        /// "Free" / "Starter" / "Premium".
+        public var name: String { rawValue.capitalized }
     }
 
     public struct StatCard: Equatable, Sendable {
@@ -38,35 +42,42 @@ public struct PlanSummary: Equatable, Sendable {
     }
 
     public let plan: Plan
-    /// "Resets daily at 05:30" (Free), "Resets on Dec 1" (Starter), nil (Premium/unlimited).
+    /// "Resets daily at 05:30" (a daily quota), "Resets on Dec 1" (a monthly one), nil (no word limit).
     public let resetCaption: String?
     public let cards: [StatCard]
     public let actions: [Action]
 
-    // Limits named in the spec table for the next plan up.
+    // Characters per check when the server doesn't say, and the Humanizer's cap (Android PlanCards.kt).
+    static let freeMaxChars = 500
     static let starterMaxChars = 2_000
     static let premiumMaxChars = 5_000
     static let humanizeMaxChars = 3_000
 
+    /// - Premium, or any account without a word limit: unlimited words, characters per check
+    ///   and the Humanizer's 3,000; no buttons.
+    /// - Starter: words left, characters with Premium's 5,000 next to them; Upgrade.
+    /// - Free: words left, Rewrite/Translate/Write words when the server sends them, characters
+    ///   with Starter's 2,000 next to them; Upgrade and Compare plans.
+    /// Wording follows the quota's period ("today" for a day, "this month" for a month), not the plan.
+    ///
     /// - Parameters:
     ///   - locale / timeZone: for numbers, the reset time and date. Tests pass fixed ones.
-    public init(quota: Quota, locale: Locale = .current, timeZone: TimeZone = .current) {
+    ///   - now: whether used-up extras have come back yet.
+    public init(quota: Quota, locale: Locale = .current, timeZone: TimeZone = .current, now: Date = Date()) {
         let plan = Plan(quota.plan)
         let words = quota.words
-        let unlimited = quota.unlimited == true || words?.limit == nil
         let fmt = Formatting(locale: locale, timeZone: timeZone)
-        let maxChars = words?.maxChars
+        let monthly = words?.period == "month"
 
         self.plan = plan
 
-        // Unlimited accounts (Premium, or staff on any plan) see the Premium cards.
-        if unlimited {
+        let limit = words?.limit ?? 0
+        if quota.unlimited == true || plan == .premium || limit <= 0 {
             let used = words?.used ?? 0
-            let period = words?.period == "day" ? "today" : "this month"
             cards = [
                 StatCard(value: "Unlimited", label: "words", leftFraction: nil,
-                         caption: "\(fmt.number(used)) used \(period)"),
-                StatCard(value: maxChars.map(fmt.number) ?? "No limit", label: "characters per check",
+                         caption: "\(fmt.number(used)) used \(monthly ? "this month" : "today")"),
+                StatCard(value: fmt.number(words?.maxChars ?? Self.premiumMaxChars), label: "characters per check",
                          leftFraction: nil, caption: "Humanize: \(fmt.number(Self.humanizeMaxChars))"),
             ]
             resetCaption = nil
@@ -74,45 +85,45 @@ public struct PlanSummary: Equatable, Sendable {
             return
         }
 
-        let limit = words?.limit ?? 0
-        let remaining = words?.remaining ?? max(0, limit - (words?.used ?? 0))
-        let leftShare = Self.fraction(remaining, of: limit)
-        let charsCard = StatCard(
-            value: maxChars.map(fmt.number) ?? "No limit", label: "characters per check", leftFraction: nil,
-            caption: {
-                switch plan {
-                case .free: return "Starter: \(fmt.number(Self.starterMaxChars))"
-                case .starter: return "Premium: \(fmt.number(Self.premiumMaxChars))"
-                case .premium: return "Humanize: \(fmt.number(Self.humanizeMaxChars))"
-                }
-            }())
-
-        switch plan {
-        case .free:
-            var cards = [StatCard(value: fmt.number(remaining), label: "words left today",
-                                  leftFraction: leftShare, caption: "of \(fmt.number(limit)) a day")]
-            if let extras = words?.extras {
-                cards.append(StatCard(value: fmt.number(extras.remaining),
-                                      label: "left for Rewrite, Translate, Write",
-                                      leftFraction: Self.fraction(extras.remaining, of: extras.limit),
-                                      caption: "of \(fmt.number(extras.limit)) a day"))
-            }
-            cards.append(charsCard)
-            self.cards = cards
-            resetCaption = words?.resetDate.map { "Resets daily at \(fmt.time($0))" }
-            actions = [.upgrade, .comparePlans]
-        case .starter, .premium:
-            let resets = words?.resetDate.map { " · resets \(fmt.shortDate($0))" } ?? ""
-            // Price/renewal card is hidden until payments exist.
-            cards = [
-                StatCard(value: fmt.number(remaining), label: "words left this month",
-                         leftFraction: leftShare, caption: "of \(fmt.number(limit))\(resets)"),
-                charsCard,
-            ]
-            resetCaption = words?.resetDate.map { "Resets on \(fmt.shortDate($0))" }
-            // A Premium plan with a word limit (set by config) has nothing to upgrade to.
-            actions = plan == .starter ? [.upgrade] : []
+        let left = min(limit, max(0, words?.remaining ?? (limit - (words?.used ?? 0))))
+        let resetDate = words?.resetDate
+        let wordsCard: StatCard
+        if monthly {
+            let resets = resetDate.map { " · resets \(fmt.shortDate($0))" } ?? ""
+            wordsCard = StatCard(value: fmt.number(left), label: "words left this month",
+                                 leftFraction: Self.fraction(left, of: limit),
+                                 caption: "of \(fmt.number(limit))\(resets)")
+            resetCaption = resetDate.map { "Resets on \(fmt.shortDate($0))" }
+        } else {
+            wordsCard = StatCard(value: fmt.number(left), label: "words left today",
+                                 leftFraction: Self.fraction(left, of: limit),
+                                 caption: "of \(fmt.number(limit)) a day")
+            resetCaption = resetDate.map { "Resets daily at \(fmt.time($0))" }
         }
+
+        if plan == .starter {
+            cards = [
+                wordsCard,
+                StatCard(value: fmt.number(words?.maxChars ?? Self.starterMaxChars), label: "characters per check",
+                         leftFraction: nil, caption: "Premium: \(fmt.number(Self.premiumMaxChars))"),
+            ]
+            actions = [.upgrade]
+            return
+        }
+
+        var cards = [wordsCard]
+        if let extras = words?.extras, extras.limit > 0 {
+            // Used up and not back yet shows 0, whatever `remaining` says (Android `extrasUsedUp`).
+            let usedUp = (extras.isExceeded || extras.remaining <= 0) && (resetDate.map { now < $0 } ?? true)
+            let extrasLeft = usedUp ? 0 : min(extras.limit, max(0, extras.remaining))
+            cards.append(StatCard(value: fmt.number(extrasLeft), label: "left for Rewrite, Translate, Write",
+                                  leftFraction: Self.fraction(extrasLeft, of: extras.limit),
+                                  caption: "of \(fmt.number(extras.limit)) a day"))
+        }
+        cards.append(StatCard(value: fmt.number(words?.maxChars ?? Self.freeMaxChars), label: "characters per check",
+                              leftFraction: nil, caption: "Starter: \(fmt.number(Self.starterMaxChars))"))
+        self.cards = cards
+        actions = [.upgrade, .comparePlans]
     }
 
     static func fraction(_ remaining: Int, of limit: Int) -> Double {

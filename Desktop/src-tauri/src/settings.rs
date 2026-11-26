@@ -47,6 +47,10 @@ pub struct Settings {
     pub anon_id: String,
     /// None: the pill follows the text field. Set once the user drags it to a screen edge.
     pub pill_dock: Option<PillDock>,
+    /// Selection assist: the popup also closes on a click outside it and the selection (off: only
+    /// ✕ and Escape close it). Missing in files from before selection assist: off.
+    #[serde(default)]
+    pub close_selection_popup_on_outside_click: bool,
     /// Settings format. Below 1: written before auto-check became opt-in, so it is turned off once.
     /// A file without it is from before versions: 0, not the new default.
     #[serde(default)]
@@ -66,6 +70,7 @@ impl Default for Settings {
             user: None,
             anon_id: uuid::Uuid::new_v4().to_string(),
             pill_dock: None,
+            close_selection_popup_on_outside_click: false,
             version: VERSION,
         }
     }
@@ -243,6 +248,31 @@ mod tests {
         assert!(!paused(&s));
         s.enabled = false;
         assert!(paused(&s));
+    }
+
+    #[test]
+    fn the_selection_popup_closes_on_an_outside_click_only_when_asked() {
+        let (dir, path) = temp_path();
+        std::fs::create_dir_all(&dir).unwrap();
+        assert!(!Settings::default().close_selection_popup_on_outside_click, "off by default");
+        // A file from before selection assist has no such field: off, and everything else kept.
+        std::fs::write(&path, r#"{"autoCheck":true,"disabledApps":["word.exe"],"version":1}"#).unwrap();
+        let old = Settings::load(&path);
+        assert!(!old.close_selection_popup_on_outside_click);
+        assert!(old.auto_check && old.disabled_apps == vec!["word.exe"]);
+        // Present: read, and written back under the name the windows use.
+        std::fs::write(&path, r#"{"closeSelectionPopupOnOutsideClick":true,"version":1}"#).unwrap();
+        let on = Settings::load(&path);
+        assert!(on.close_selection_popup_on_outside_click);
+        let json = serde_json::to_value(&on).unwrap();
+        assert_eq!(json["closeSelectionPopupOnOutsideClick"], true);
+        on.save(&path);
+        assert_eq!(Settings::load(&path), on);
+        // A wrong type does not lose the other settings' file silently: it loads as defaults, as
+        // any unreadable file does (and the field is off).
+        std::fs::write(&path, r#"{"closeSelectionPopupOnOutsideClick":"yes"}"#).unwrap();
+        assert!(!Settings::load(&path).close_selection_popup_on_outside_click);
+        let _ = std::fs::remove_dir_all(dir);
     }
 
     #[test]

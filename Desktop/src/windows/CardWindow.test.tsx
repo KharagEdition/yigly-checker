@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { View } from "../lib/types";
 
 const invoke = vi.fn();
 vi.mock("@tauri-apps/api/core", () => ({ invoke: (...args: unknown[]) => invoke(...args) }));
 vi.mock("@tauri-apps/api/event", () => ({ listen: () => Promise.resolve(() => {}) }));
 
-const { CardWindow } = await import("./CardWindow");
+const { CardWindow, CUT_CHECK_MS } = await import("./CardWindow");
 
 function view(overrides: Partial<View> = {}): View {
   return {
@@ -92,8 +92,23 @@ describe("CardWindow", () => {
     render(<CardWindow view={view()} />);
     fireEvent.click(screen.getByRole("tab", { name: "Translate" }));
     fireEvent.click(screen.getByText("Translate", { selector: "button.btn" }));
-    await waitFor(() => expect(invoke).toHaveBeenCalledWith("translate", { source: "auto", target: "bo" }));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("translate", { source: "auto", target: "tibetan" }));
     expect(await screen.findByText("ང་ལ་ཀུ་ཤུ་གཅིག་ཡོད།")).toBeTruthy();
+  });
+
+  it("Translate tab: a language from the search translates at once and stays chosen", async () => {
+    invoke.mockImplementation((cmd: string) => (cmd === "translate" ? Promise.resolve({ versions: ["Habari"], requestId: "t" }) : Promise.resolve()));
+    render(<CardWindow view={view()} />);
+    fireEvent.click(screen.getByRole("tab", { name: "Translate" }));
+    const search = screen.getByPlaceholderText("Search 95 languages…");
+    fireEvent.focus(search);
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("set_keyboard", { window: "card", on: true }));
+    fireEvent.change(search, { target: { value: "kiswa" } });
+    fireEvent.click(screen.getByRole("option", { name: /Swahili/ }));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("translate", { source: "auto", target: "swahili" }));
+    expect(await screen.findByText("Habari")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Swahili" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.queryByRole("listbox")).toBeNull();
   });
 
   it("Humanize tab: shows why it failed", async () => {
@@ -263,6 +278,57 @@ describe("CardWindow", () => {
     } finally {
       spy.mockRestore();
     }
+  });
+
+  it("scrolls when the content is still cut off after the window took its size", () => {
+    vi.useFakeTimers();
+    try {
+      const { container, rerender } = render(<CardWindow view={view()} />);
+      const panel = container.querySelector(".panel")!;
+      const body = container.querySelector(".panel-body") as HTMLElement;
+      // The measurement says it fits (jsdom lays nothing out) …
+      expect(panel.classList.contains("fits")).toBe(true);
+      // … but the window stayed too small: 200 px of content are cut off.
+      Object.defineProperty(body, "scrollHeight", { configurable: true, value: 500 });
+      Object.defineProperty(body, "clientHeight", { configurable: true, value: 300 });
+      const sent = invoke.mock.calls.filter(([cmd]) => cmd === "set_card_height").length;
+      act(() => void vi.advanceTimersByTime(CUT_CHECK_MS + 10));
+      expect(panel.classList.contains("fits")).toBe(false);
+      // The height is sent again, in case the window never got it.
+      expect(invoke.mock.calls.filter(([cmd]) => cmd === "set_card_height").length).toBeGreaterThan(sent);
+      // It stays scrollable at that height: no flicker on the next render.
+      rerender(<CardWindow view={view()} />);
+      expect(panel.classList.contains("fits")).toBe(false);
+      act(() => void vi.advanceTimersByTime(CUT_CHECK_MS + 10));
+      expect(panel.classList.contains("fits")).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("keeps the scrollbar away when nothing is cut off", () => {
+    vi.useFakeTimers();
+    try {
+      const { container } = render(<CardWindow view={view()} />);
+      act(() => void vi.advanceTimersByTime(CUT_CHECK_MS + 10));
+      expect(container.querySelector(".panel")?.classList.contains("fits")).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("shows a tool's result buttons in the footer, below the scrolling body", async () => {
+    invoke.mockImplementation((cmd: string) => (cmd === "rewrite" ? Promise.resolve({ versions: ["I have an apple.", "I've got an apple."], requestId: "r" }) : Promise.resolve()));
+    const { container } = render(<CardWindow view={view()} />);
+    fireEvent.click(screen.getByRole("tab", { name: "Rewrite" }));
+    // Nothing to apply yet: the footer is empty (so hidden).
+    expect(container.querySelector(".panel-foot")?.children.length).toBe(0);
+    fireEvent.click(screen.getByText("Formal"));
+    const foot = container.querySelector(".panel-foot") as HTMLElement;
+    await waitFor(() => expect(foot.querySelector(".version-actions")).not.toBeNull());
+    expect(container.querySelector(".panel-body .version-actions")).toBeNull();
+    expect(foot.textContent).toContain("Use this");
+    expect(foot.textContent).toContain("3 more");
   });
 
   it("asks a signed-out user to sign in", () => {

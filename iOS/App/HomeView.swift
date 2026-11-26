@@ -85,7 +85,8 @@ private struct SetupStep: View {
             Text("\(number)")
                 .font(.footnote.bold())
                 .frame(width: 22, height: 22)
-                .background(Circle().fill(Color.accentColor.opacity(0.15)))
+                .foregroundColor(Palette.blue)
+                .background(Circle().fill(Palette.blueSoft))
             Text(text).font(.callout)
         }
     }

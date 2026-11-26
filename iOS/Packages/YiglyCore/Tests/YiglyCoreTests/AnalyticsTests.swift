@@ -291,11 +291,24 @@ final class AnalyticsTests: XCTestCase {
         XCTAssertFalse(AnalyticsConsent(defaults: nil).isGranted)
     }
 
-    func testProfileConsentDefaultsMatchTheServer() {
-        XCTAssertTrue(Profile().analyticsConsent)
+    /// AND-IOS-10: off until the user says yes, as on Android and the backend (`allowsPersonalData`).
+    /// Before, no profile or no saved choice counted as on.
+    func testProfileConsentIsOffUntilChosen() {
+        XCTAssertFalse(Profile().analyticsConsent, "no profile: age unknown")
+        XCTAssertFalse(Profile(ageGroup: "25_34").analyticsConsent, "no saved choice")
         XCTAssertFalse(Profile(ageGroup: "under_18").analyticsConsent)
         XCTAssertFalse(Profile(consent: .init(analytics: false, marketing: false, research: false)).analyticsConsent)
-        XCTAssertTrue(Profile(ageGroup: "under_18",
+        XCTAssertTrue(Profile(ageGroup: "25_34",
                               consent: .init(analytics: true, marketing: false, research: false)).analyticsConsent)
+        XCTAssertTrue(Profile(consent: .init(analytics: true, marketing: false, research: false)).analyticsConsent)
+        XCTAssertFalse(Profile(ageGroup: "under_18",
+                               consent: .init(analytics: true, marketing: false, research: false)).analyticsConsent,
+                       "never under 18, as the backend")
+    }
+
+    func testPrivacySwitchesShowOffWhenNothingWasSaved() {
+        XCTAssertEqual(Profile().shownConsent, .init(analytics: false, marketing: false, research: false))
+        let saved = Profile.Consent(analytics: true, marketing: false, research: true)
+        XCTAssertEqual(Profile(consent: saved).shownConsent, saved)
     }
 }

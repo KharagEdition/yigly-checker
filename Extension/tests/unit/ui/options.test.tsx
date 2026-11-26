@@ -37,6 +37,16 @@ async function type(value: string) {
 }
 
 describe("Options", () => {
+  it("has the 'Close when I click outside' switch, off by default, and saves it", async () => {
+    await mount();
+    const label = Array.from(host.querySelectorAll("label.toggle")).find((l) => l.textContent?.includes("Close when I click outside"))!;
+    const box = label.querySelector<HTMLInputElement>("input[role=switch]")!;
+    expect(box.checked).toBe(false);
+    await act(async () => box.click());
+    await act(async () => {});
+    expect((mem.data.settings as { closeSelectionPopupOnOutsideClick: boolean }).closeSelectionPopupOnOutsideClick).toBe(true);
+  });
+
   it("lists turned-off sites and turns one back on", async () => {
     await mount({ settings: { offSites: ["a.com", "b.org"] } });
     expect(host.querySelector(".sites")!.textContent).toContain("a.com");
@@ -64,11 +74,11 @@ describe("Options", () => {
       lang!.dispatchEvent(new Event("change", { bubbles: true }));
     });
     await act(async () => {
-      target!.value = "zh";
+      target!.value = "chinese";
       target!.dispatchEvent(new Event("change", { bubbles: true }));
     });
     await act(async () => {});
-    expect(saved()).toMatchObject({ uiLang: "bo", translateTo: "zh" });
+    expect(saved()).toMatchObject({ uiLang: "bo", translateTo: "chinese" });
   });
 
   it("shows the whole built-in list, read-only", async () => {

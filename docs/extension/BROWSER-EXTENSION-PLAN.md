@@ -645,7 +645,7 @@ Kept at the level of what to check; no attack detail.
 | Model output | Treated as untrusted: rendered as text only (never as HTML), offsets and lengths validated, the Desktop's safety filters applied before anything is shown or applied. |
 | Page text as instructions | User text is data. The extension adds nothing to prompts; the backend's existing rules apply. |
 | What the page can see | The overlay holds bars and a pill, no text. The card is in an extension frame the page cannot read. The page already has the user's text; it must not learn the account, the token, or the suggestions. |
-| Extension pages | Strict CSP (MV3 default), no inline script, no remote script, no `eval`. |
+| Extension pages | Strict CSP, no inline script, no remote script, no `eval`. `'wasm-unsafe-eval'` is added (2026-11-18) so the worker can run the basic check's WebAssembly (§20); it allows compiling WebAssembly from the package only, not JavaScript eval. |
 | Sign-in page | The allowed extension IDs are constants; `state` is validated; the token goes in a message body after a click, never in the URL. |
 | Never-check lists | Field rules and site list have unit tests; a change to either needs a test and is called out in the PR's privacy section. |
 | Dependencies | Lockfile committed; `npm audit` gate as for other areas; licence stated for each new package. |
@@ -898,3 +898,31 @@ New places user text goes, all to the existing Yigly API over HTTPS and only on 
 `POST /v1/feedback` (only when the user presses Send in the form: the checked text, the suggestions, and what the user typed; a bare rating sends no text). The
 welcome tab says so (`welcome.sends5`). The store forms in §7.6 already list website content.
 
+## 20. Basic check on this device (2026-11-18)
+
+Built after the research in [`docs/ai-models/ENGLISH-OPEN-SOURCE-ENGINES.md`](../ai-models/ENGLISH-OPEN-SOURCE-ENGINES.md)
+(PR #246): open-source rules cannot replace the AI check, but a precise subset of them can underline
+common mistakes instantly, offline and free.
+
+- **What:** Harper 3.2.0 (Automattic, Apache-2.0) runs as WebAssembly in the service worker
+  (`src/bg/basic.ts`). Only the rule groups that were right 75–100% of the time on the benchmark's
+  354 English cases are shown: Grammar, Miscellaneous, Redundancy, Usage, BoundaryError. Spelling is
+  left out: its dictionary flags Tibetan names, foods and places. British English. Text with any
+  Tibetan in it is left to the full check.
+- **When:** 0.5 s after typing stops, in any field Yigly checks, signed in or out, whether or not
+  "Check while I type" is on. It needs no account, sends nothing and uses no words from the plan.
+  The first use after the worker starts loads Harper (about 1 s).
+- **How it mixes with the full check:** its cards say "Basic check" and have no "Wrong?" link (the
+  server never saw them). Clicking the pill while only basic underlines show opens the card and runs
+  the full check, whose answer replaces them. A failed full check (offline, signed out, out of
+  words) keeps them. Accepting a basic fix does not count the text as checked.
+- **Setting:** "Basic English check on this device", on by default, in the popup and options.
+- **Cost:** the package grows from under 1 MB to 9.3 MB zipped (Harper's WebAssembly is 20.6 MB
+  unzipped). The file is copied from `node_modules` at build time (`wxt.config.ts`), not kept in git.
+- **Privacy:** no new place user text goes. The text goes from the content script to the
+  extension's own service worker, as it already did for the full check, and stays in the browser.
+- **Expected quality** (research run, same cases): Harper's safe groups alone were right 88% of the
+  time, caught 16% of errors, and changed 1 of 32 correct texts. Spelling, word order, prepositions
+  and missing words stay with the full check.
+- **Not done:** the Tibetan strings (`card.basic*`, `popup.basicCheck*`) are new drafts that need a
+  native speaker's review, like the other drafts in `bo.ts`.

@@ -1,0 +1,35 @@
+toneq-en-015 A 65 88 90 75 2 | 2 and 3 drop "I think" ("We were", "It turns out"), hedge becomes firm claim; otherwise plain and clear
+toneq-en-015 B 80 95 88 70 1 | 2 drops "I think"; "Ads got more visitors" slightly off; short plain sentences
+toneq-en-015 C 40 80 90 20 3 | all three say "both right", losing "kinda/partly"; near copies of each other and input
+toneq-en-015 D 55 75 90 20 2 | 1 and 3 say "both right" not partly; "reviewed" less simple; near copies
+toneq-en-015 E 97 95 88 78 0 | clean; short simple sentences, hedges kept; 3 slightly roundabout
+toneq-en-016 A 60 65 60 75 2 | "largely accurate", "considerable degree" overstate kinda right; "largest share" not "most"; heavy for chat
+toneq-en-016 B 92 50 40 65 0 | facts kept but inflated: "possessed a degree of validity", "preponderance", "attributable"; not chat
+toneq-en-016 C 90 68 62 75 0 | facts kept; "closer analysis", "overall visitors" small drift; somewhat inflated "yielded", "derive predominantly"
+toneq-en-016 D 50 50 45 70 2 | "considerable merit", "largely accurate" overstate; "campaigns successfully", "subscribers" added; past tense loses "still"; inflated
+toneq-en-016 E 95 85 85 78 0 | clean and measured, still chat-like; "succeeded in attracting" slightly heavy; less impersonal
+toneq-en-017 A 92 90 88 40 0 | "unsuccessful" slightly stiff shift; rewrites differ only in first sentence
+toneq-en-017 B 88 88 85 75 0 | 2 "want to schedule" and "was forced to" small drift; otherwise clean and varied
+toneq-en-017 C 85 85 85 72 0 | "was a failure" stronger than went badly; "Nevertheless" a bit fancy for chat
+toneq-en-017 D 98 92 92 35 0 | clean but three near copies, only opening sentence changes
+toneq-en-017 E 98 92 88 55 0 | clean; trailing "honestly" awkward; same skeleton with small changes
+toneq-en-018 A 72 60 70 75 1 | 3 drops "in front of everyone", "Login timeouts twice" ungrammatical; 2 barely shorter; dash
+toneq-en-018 B 65 92 72 85 1 | 3 drops Priya and turns "want" into "scheduled"; clearly shorter; comma splices
+toneq-en-018 C 92 50 75 70 0 | facts kept but barely shorter, 2 adds "Honestly"; "publicly" odd; dash
+toneq-en-018 D 98 35 88 12 0 | facts kept but hardly shorter than input; 2 and 3 identical
+toneq-en-018 E 98 45 80 40 0 | facts kept; only slightly shorter; comma splice in 3; near same skeleton
+toneq-en-019 A 97 90 90 78 0 | clean; polite and proportionate; "reception desk" trivial
+toneq-en-019 B 95 60 55 65 0 | stiff for chat: "I would like to inquire", "kindly confirm", "Please advise"
+toneq-en-019 C 82 68 62 75 1 | 2 turns "need to" into "am planning to"; "Quick inquiry", "verify", "retrieve" stiff; dash
+toneq-en-019 D 97 82 78 60 0 | facts kept; choppy double questions; same three-part skeleton
+toneq-en-019 E 97 85 85 68 0 | clean; 3 wordier than needed for a chat question
+toneq-en-020 A 95 88 90 70 0 | clean; "confirm" in 3 less simple, "someone" minor
+toneq-en-020 B 82 92 90 72 1 | 3 says "on Friday" singular, changing the every-Friday question; otherwise clean and plain
+toneq-en-020 C 97 88 78 62 0 | facts kept; 3 ends with clunky "so I just wanted to ask quickly"
+toneq-en-020 D 97 92 90 68 0 | clean; plain and short; modest variety
+toneq-en-020 E 97 85 75 65 0 | facts kept; 3 repetitive and wordy ("so I want to know the closing time")
+toneq-en-021 A 98 90 88 62 0 | clean; bare "Marta," in 2 less formal; similar structure across three
+toneq-en-021 B 92 62 50 78 0 | stiff: "kindly advise me as to when", "in the amount of", stock closers; "issued" for sent
+toneq-en-021 C 90 68 58 60 0 | stock closers added ("prompt attention", "attention to this matter"); "I wish to", "kindly"; same skeleton
+toneq-en-021 D 95 85 80 80 0 | facts kept; "funds", "issued", "remains outstanding" slightly stiff; good spread
+toneq-en-021 E 98 90 90 68 0 | clean; polite, proportionate; moderate variety

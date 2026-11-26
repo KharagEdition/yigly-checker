@@ -1,0 +1,123 @@
+{
+  "run": "grammar-quality-2026-11-25",
+  "started_at": "2026-11-25T16:33:01.425Z",
+  "arms": {
+    "main": {
+      "prompt": "ref:origin/main",
+      "prompt_hash": "0ad4f59cfdd5",
+      "system_prompt_chars": 1589,
+      "models": [
+        "inclusionai/ling-3.0-flash",
+        "deepseek/deepseek-v4-flash"
+      ],
+      "data": [
+        "grammar",
+        "clarity"
+      ]
+    },
+    "g1-minimal": {
+      "prompt": "file:benchmark/research/grammar-prompts/g1-minimal.mjs",
+      "prompt_hash": "00759c6ce1f3",
+      "system_prompt_chars": 647,
+      "models": [
+        "inclusionai/ling-3.0-flash",
+        "deepseek/deepseek-v4-flash"
+      ],
+      "data": [
+        "grammar"
+      ]
+    },
+    "g2-kinds": {
+      "prompt": "file:benchmark/research/grammar-prompts/g2-kinds.mjs",
+      "prompt_hash": "96313fc1cdaf",
+      "system_prompt_chars": 888,
+      "models": [
+        "inclusionai/ling-3.0-flash",
+        "deepseek/deepseek-v4-flash"
+      ],
+      "data": [
+        "grammar"
+      ]
+    },
+    "g3-kinds-examples": {
+      "prompt": "file:benchmark/research/grammar-prompts/g3-kinds-examples.mjs",
+      "prompt_hash": "e2ec515d899a",
+      "system_prompt_chars": 1145,
+      "models": [
+        "inclusionai/ling-3.0-flash",
+        "deepseek/deepseek-v4-flash"
+      ],
+      "data": [
+        "grammar"
+      ]
+    },
+    "c2-light": {
+      "prompt": "file:benchmark/research/grammar-prompts/c2-light.mjs",
+      "prompt_hash": "2098ecca67cb",
+      "system_prompt_chars": 1072,
+      "models": [
+        "inclusionai/ling-3.0-flash",
+        "deepseek/deepseek-v4-flash"
+      ],
+      "data": [
+        "grammar",
+        "clarity"
+      ]
+    },
+    "c3-minimal": {
+      "prompt": "file:benchmark/research/grammar-prompts/c3-minimal.mjs",
+      "prompt_hash": "9218ef745d56",
+      "system_prompt_chars": 428,
+      "models": [
+        "inclusionai/ling-3.0-flash",
+        "deepseek/deepseek-v4-flash"
+      ],
+      "data": [
+        "grammar",
+        "clarity"
+      ]
+    },
+    "g5-main-english": {
+      "prompt": "file:benchmark/research/grammar-prompts/g5-main-english.mjs",
+      "prompt_hash": "0b7b56fce26a",
+      "system_prompt_chars": 504,
+      "models": [
+        "inclusionai/ling-3.0-flash",
+        "deepseek/deepseek-v4-flash"
+      ],
+      "data": [
+        "grammar"
+      ]
+    },
+    "c1-short": {
+      "prompt": "file:benchmark/research/grammar-prompts/c1-short.mjs",
+      "prompt_hash": "3c9629a947a8",
+      "system_prompt_chars": 972,
+      "models": [
+        "inclusionai/ling-3.0-flash",
+        "deepseek/deepseek-v4-flash"
+      ],
+      "data": [
+        "clarity"
+      ]
+    },
+    "g6-splices-pronouns": {
+      "prompt": "file:benchmark/research/grammar-prompts/g6-splices-pronouns.mjs",
+      "prompt_hash": "210978822064",
+      "system_prompt_chars": 1108,
+      "models": [
+        "inclusionai/ling-3.0-flash",
+        "deepseek/deepseek-v4-flash"
+      ],
+      "data": [
+        "grammar"
+      ]
+    }
+  },
+  "settings": {
+    "maxConcurrent": 8,
+    "temperature": 0.1,
+    "maxOutputTokens": 4096,
+    "timeoutMs": 90000
+  }
+}

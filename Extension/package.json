@@ -16,6 +16,7 @@
     "e2e": "node tests/e2e/build.mjs && playwright test"
   },
   "dependencies": {
+    "harper.js": "3.2.0",
     "preact": "^11.2.0"
   },
   "devDependencies": {

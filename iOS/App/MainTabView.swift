@@ -6,7 +6,6 @@ import YiglyCore
 struct MainTabView: View {
     @EnvironmentObject private var session: SessionModel
     @EnvironmentObject private var router: AppRouter
-    @StateObject private var purchases = PurchaseManager()
 
     var body: some View {
         TabView(selection: $router.tab) {
@@ -23,8 +22,8 @@ struct MainTabView: View {
                 .tabItem { Label("Settings", systemImage: "gearshape") }
                 .tag(AppRouter.Tab.settings)
         }
-        .environmentObject(purchases)
-        .task { purchases.start(api: session.api, userID: session.userID) }
+        // No App Store purchases until the server can verify them (AccountView): PurchaseManager
+        // is not started, so nothing is bought, listened for or sent to /billing/apple/verify.
     }
 }
 
@@ -47,16 +46,11 @@ enum AppLinks {
     static let privacyPolicy = URL(string: "https://kharagedition.github.io/privacy-policy/yigly-checker.html")!
     static let terms = URL(string: "https://kharagedition.github.io/term-and-condition/yigly-checker.html")!
     static let website = URL(string: "https://kharagedition.com")!
-    static let supportEmail = "support@kharagedition.com"
+    /// One support address everywhere (DES-11): `AppConfig.supportEmail`, support@yiglychecker.com.
+    static let supportEmail = AppConfig.supportEmail
     /// Apple's standard EULA, required next to auto-renewing subscriptions
     /// unless the app ships its own.
     static let appleEULA = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
 
-    static func mail(subject: String) -> URL? {
-        var components = URLComponents()
-        components.scheme = "mailto"
-        components.path = supportEmail
-        components.queryItems = [URLQueryItem(name: "subject", value: subject)]
-        return components.url
-    }
+    static func mail(subject: String) -> URL? { AppConfig.supportMailURL(subject: subject) }
 }

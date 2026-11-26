@@ -24,11 +24,35 @@ describe("parseSettings", () => {
     expect(parseSettings("x")).toEqual(DEFAULT_SETTINGS);
     expect(parseSettings({ paused: "yes", autoCheck: 1, uiLang: "fr", translateTo: "xx", offSites: "a.com" })).toEqual(DEFAULT_SETTINGS);
   });
+  it("basic check is on unless turned off", () => {
+    expect(DEFAULT_SETTINGS.basicCheck).toBe(true);
+    expect(parseSettings({ basicCheck: "no" }).basicCheck).toBe(true);
+    expect(parseSettings({ basicCheck: false }).basicCheck).toBe(false);
+  });
   it("keeps valid values, cleans and de-duplicates sites, and caps the list", () => {
     const s = parseSettings({ paused: true, autoCheck: true, uiLang: "bo", translateTo: "zh", offSites: ["WWW.A.com", "a.com", 5, "bad host", "b.org"] });
-    expect(s).toEqual({ paused: true, autoCheck: true, uiLang: "bo", translateTo: "zh", offSites: ["a.com", "b.org"] });
+    expect(s).toEqual({ paused: true, autoCheck: true, basicCheck: true, uiLang: "bo", translateTo: "chinese", offSites: ["a.com", "b.org"], closeSelectionPopupOnOutsideClick: false });
     const many = Array.from({ length: MAX_OFF_SITES + 20 }, (_, i) => `s${i}.com`);
     expect(parseSettings({ offSites: many }).offSites).toHaveLength(MAX_OFF_SITES);
+  });
+});
+
+describe("closeSelectionPopupOnOutsideClick (selection assist)", () => {
+  it("is off by default and when missing", () => {
+    expect(DEFAULT_SETTINGS.closeSelectionPopupOnOutsideClick).toBe(false);
+    expect(parseSettings({}).closeSelectionPopupOnOutsideClick).toBe(false);
+    expect(parseSettings({ paused: true }).closeSelectionPopupOnOutsideClick).toBe(false);
+  });
+  it("is on only for a real true; a wrong type is off", () => {
+    expect(parseSettings({ closeSelectionPopupOnOutsideClick: true }).closeSelectionPopupOnOutsideClick).toBe(true);
+    for (const bad of ["true", 1, "yes", {}, [], null]) {
+      expect(parseSettings({ closeSelectionPopupOnOutsideClick: bad }).closeSelectionPopupOnOutsideClick, String(bad)).toBe(false);
+    }
+  });
+  it("is kept through a store round trip", async () => {
+    const { store } = memoryStorage();
+    await store.update((cur) => ({ ...cur, closeSelectionPopupOnOutsideClick: true }));
+    expect((await store.get()).closeSelectionPopupOnOutsideClick).toBe(true);
   });
 });
 

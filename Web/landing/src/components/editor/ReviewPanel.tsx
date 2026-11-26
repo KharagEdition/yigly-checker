@@ -31,13 +31,15 @@ export const TONE_KEY: Record<ToneType, MessageKey> = {
   formal: "editor.tone.formal",
   simple: "editor.tone.simple",
   standard: "editor.tone.standard",
+  friendly: "editor.tone.friendly",
   shorter: "editor.tone.shorter",
   longer: "editor.tone.longer",
   academic: "editor.tone.academic",
   funny: "editor.tone.funny",
 };
 
-function Change({ issue }: { issue: ReviewIssue }) {
+/** "teh → the", "Add …" or "Remove …" (also used by selection assist's Fix cards). */
+export function Change({ issue }: { issue: Pick<ReviewIssue, "original" | "suggestion"> }) {
   const t = useT();
   const bo = isTibetan(issue.original + issue.suggestion);
   if (!issue.original) {

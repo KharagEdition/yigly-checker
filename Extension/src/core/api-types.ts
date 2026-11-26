@@ -75,6 +75,12 @@ export interface GrammarCheckRequest {
   text: string;
   /** Default "auto". */
   language?: string;
+  /**
+   * Selection assist (Premium; any value of this field is gated: 403 PREMIUM_REQUIRED): only the
+   * fixes inside this range are returned. UTF-16 offsets into `text` exactly as sent. Leave it out
+   * for a normal check (`null` is refused). docs/engineering/SELECTION-ASSIST.md §3.
+   */
+  selection?: { start: number; end: number };
 }
 
 /** Offsets are UTF-16 units into `original` of the response (trimmed, NFC). */
@@ -140,13 +146,25 @@ export interface GrammarCheckResponse {
     total: number;
     byType: Record<ErrorType, number>;
   };
+  /**
+   * Only on a ranged check: the range actually used (the requested one grown to whole words), as
+   * offsets into `original`; `corrected` is that part with the returned fixes applied.
+   */
+  selection?: GrammarSelection;
+}
+
+export interface GrammarSelection {
+  start: number;
+  end: number;
+  original: string;
+  corrected: string;
 }
 
 // --------------------------------------------
 // Tone: POST /v1/tone/adjust
 // --------------------------------------------
 
-export type ToneType = "formal" | "simple" | "standard" | "longer" | "shorter" | "academic" | "funny";
+export type ToneType = "formal" | "simple" | "standard" | "friendly" | "longer" | "shorter" | "academic" | "funny";
 
 export interface ToneAdjustRequest {
   /** Trimmed by the server; 1 to 3000 characters. */
@@ -185,6 +203,32 @@ export interface TranslateResponse {
   sourceLang: string;
   targetLang: string;
   notes: string | null;
+  meta: AiMeta;
+}
+
+// --------------------------------------------
+// Humanize: POST /v1/humanize (Premium: 403 PREMIUM_REQUIRED otherwise)
+// --------------------------------------------
+
+/** `custom` needs `voiceSample`; the extension does not offer it. */
+export type HumanizeVoice = "natural" | "scholar" | "storyteller" | "concise" | "custom";
+
+export interface HumanizeRequest {
+  /** Trimmed by the server; 1 to 3000 characters. */
+  text: string;
+  /** Default "natural". */
+  voice?: HumanizeVoice;
+  /** 50 to 1500 characters; required when voice is "custom". */
+  voiceSample?: string;
+  /** Default "auto". */
+  language?: string;
+}
+
+export interface HumanizeResponse {
+  original: string;
+  humanized: string;
+  voice: string;
+  language: string;
   meta: AiMeta;
 }
 

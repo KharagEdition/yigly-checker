@@ -1,0 +1,28 @@
+toneq-en-071 A 70 80 72 75 1 | #3 changes "over 60" to "60 or older"; "senior citizens above the age of 60" redundant
+toneq-en-071 B 98 90 90 60 0 | clean; three close variants of one skeleton
+toneq-en-071 C 97 90 85 60 0 | clean; "these individuals" slightly stiff; similar skeletons
+toneq-en-071 D 98 90 90 55 0 | clean; near-identical structure across all three
+toneq-en-072 A 98 90 88 55 0 | clean; second sentence almost identical in all three
+toneq-en-072 B 72 90 88 65 1 | #2 drops "census" ("In 2021, 18,400 people lived"); otherwise clean
+toneq-en-072 C 96 88 88 60 0 | clean; slight tense shift to past; similar skeletons
+toneq-en-072 D 96 90 88 50 0 | clean; same skeleton with swapped words
+toneq-en-073 A 75 65 75 60 1 | #1 "could barely sprint" changes "couldn't run"; humour mild; dashes
+toneq-en-073 B 35 75 75 80 3 | fridge instead of corner; "gasping after the corner"; adds "without panicking"; slow softened
+toneq-en-073 C 30 80 72 85 3 | fridge and mailbox replace corner; "without a strategic nap" changes the fact
+toneq-en-073 D 72 72 82 55 1 | #1 "corner store without a small crisis" changes fact; #3 barely funny; same skeleton
+toneq-en-074 A 97 75 80 60 0 | clean; a bit stiff for a social post; similar structure
+toneq-en-074 B 98 72 80 35 0 | clean but three near copies; somewhat stiff
+toneq-en-074 C 65 40 40 80 1 | #2 softens "slow" to "modest"; inflated, letter-like ("pleased to announce", "deepest appreciation")
+toneq-en-074 D 98 72 80 30 0 | clean; #1 and #3 almost identical
+toneq-en-075 A 62 80 80 50 1 | #3 downgrades "great" to "satisfactory"; "as long as two days" hedges; repeated closer
+toneq-en-075 B 75 65 60 85 1 | #1 adds "approximately"; "commendable", "Consequently", "compromised" inflated
+toneq-en-075 C 35 45 40 80 3 | "satisfactory" downgrades great twice; adds "advertised", "approximately"; "delamination", "session termination" inflated
+toneq-en-075 D 30 70 70 60 3 | great downgraded to satisfactory/acceptable/adequate; "approximately two days" hedge; "stated" added
+toneq-en-076 A 95 45 85 65 0 | facts kept but #2 and #3 barely longer than input
+toneq-en-076 B 55 15 80 40 2 | #1 copies input; #2 "good" and #3 "I like" weaken "great"; not longer
+toneq-en-076 C 35 75 70 80 3 | adds "exactly what I was looking for", "without warning", "single charge", "for now"
+toneq-en-076 D 98 5 85 15 0 | #1 copies input; others add only a few words; not longer, near copies
+toneq-en-077 A 92 88 82 60 0 | clean; "kindly request" slightly stock; similar skeletons
+toneq-en-077 B 80 88 82 55 1 | #3 asserts change "resulted in" the lock; "The username in question" stiff
+toneq-en-077 C 95 85 85 60 0 | clean; moderate variety
+toneq-en-077 D 95 85 82 55 0 | clean; #1 choppy; #2 and #3 similar to common pattern

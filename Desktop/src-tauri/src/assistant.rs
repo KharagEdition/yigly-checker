@@ -8,18 +8,20 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, RecvTimeoutError};
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use serde::Serialize;
 use tauri::menu::CheckMenuItem;
 use tauri::{AppHandle, Emitter, LogicalSize, Manager, PhysicalPosition, WebviewWindow};
 use tokio::sync::oneshot;
 
-use crate::api::{ApiClient, Tokens};
+use crate::api::{ApiClient, AssistApi, Tokens};
+use crate::issue::{from_utf16, utf16};
 use crate::placement;
+use crate::popup::{self, Popup, PopupView, Target, WritePlan, WriteResult};
 use crate::session::{cards, Applied, Card, CheckStatus, Session, SessionState, TRIGGER_BUTTON};
 use crate::settings::{PillDock, Settings, UserInfo};
-use crate::text_access::{self, AppInfo, Focus, Rect, WriteError, WriteMethod};
+use crate::text_access::{self, AppInfo, Focus, Rect, Selected, WriteError, WriteMethod};
 
 /// Twice a second: the pill keeps up with the caret, and a field is read no more often than that.
 pub const POLL: Duration = Duration::from_millis(500);
@@ -30,6 +32,23 @@ pub const PILL: &str = "pill";
 pub const CARD: &str = "card";
 /// The see-through, click-through window over the field that draws the underlines.
 pub const MARKS: &str = "marks";
+/// Selection assist: the small button at the end of a selection, and its popup.
+pub const SELECT_BUTTON: &str = "selbtn";
+pub const SELECT_POPUP: &str = "selpopup";
+/// The selection button's window (logical pixels): the 24 px button and a little room.
+pub const SELECT_BUTTON_SIZE: f64 = 28.0;
+pub const POPUP_WIDTH: f64 = 400.0;
+pub const POPUP_MIN_HEIGHT: f64 = 140.0;
+pub const POPUP_MAX_HEIGHT: f64 = 560.0;
+/// How often the selection is looked at between the field reads.
+const SELECTION_TICK: Duration = Duration::from_millis(100);
+/// The selection must stay the same this long (and the mouse button be up) before the button
+/// shows, so it does not flicker while dragging (§1.1).
+const SELECTION_SETTLE: Duration = Duration::from_millis(300);
+/// How often Escape and the mouse button are looked at while the popup is open.
+const POPUP_WATCH_TICK: Duration = Duration::from_millis(20);
+/// After Yigly writes into the field, selection changes are its own, not the user's.
+const SELECTION_QUIET: Duration = Duration::from_millis(700);
 /// How often the mouse is checked for hovering an underlined word.
 const HOVER_TICK: Duration = Duration::from_millis(100);
 /// Ticks on a word before its card opens, and away from word and card before it closes.
@@ -48,6 +67,26 @@ pub struct Mark {
 #[derive(Debug, Clone, Serialize)]
 struct MarksView {
     marks: Vec<Mark>,
+    /// The selection popup's range: a soft highlight while the popup is open (§1.2).
+    highlight: Vec<Rect>,
+}
+
+/// What the selection watcher knows (on the text-access thread).
+#[derive(Debug, Default)]
+struct SelWatch {
+    /// The last selection read, and since when it is the same.
+    last: Option<Selected>,
+    since: Option<Instant>,
+    /// The settled selection was handled (button shown, or refused).
+    settled: bool,
+    /// The selection the button is shown for, and where it shows.
+    button: Option<Target>,
+    rects: Vec<Rect>,
+    /// The field's visible rectangle (the button goes below the line when there is no room).
+    bounds: Rect,
+    /// Where the popup's selection showed when it opened (placement, outside clicks).
+    popup_rects: Vec<Rect>,
+    quiet_until: Option<Instant>,
 }
 pub const SETTINGS: &str = "settings";
 
@@ -101,6 +140,8 @@ struct FieldView {
 
 enum Cmd {
     Write { key: String, applied: Applied, reply: oneshot::Sender<Result<WriteMethod, WriteError>> },
+    /// An apply or Undo from the selection popup.
+    PopupWrite { plan: WritePlan, reply: oneshot::Sender<WriteResult> },
 }
 
 pub struct Assistant {
@@ -124,9 +165,15 @@ pub struct Assistant {
     card_anchor: Mutex<Option<Rect>>,
     /// The card was opened by a hover: it closes when the mouse leaves word and card.
     hover_opened: AtomicBool,
+    /// The window that has the keyboard for a text field (the Translate language search) and the
+    /// window that was in front before it.
+    keyboard: Mutex<Option<(String, isize)>>,
     cmd: Mutex<Option<mpsc::Sender<Cmd>>>,
     /// The tray's "Pause Yigly" item (see [Assistant::set_pause_item]).
     pause_item: Mutex<Option<CheckMenuItem<tauri::Wry>>>,
+    /// Selection assist's popup state (tabs, results, Undo).
+    pub popup: Arc<Popup>,
+    sel: Mutex<SelWatch>,
 }
 
 fn pill_kind(s: &SessionState, signed_in: bool) -> PillKind {
@@ -146,6 +193,15 @@ impl Assistant {
     pub fn new(handle: AppHandle, session: Session, api: ApiClient, tokens: Arc<Mutex<Tokens>>, settings_path: PathBuf) -> Self {
         let settings = Settings::load(&settings_path);
         session.set_auto_check(settings.auto_check);
+        let popup_handle = handle.clone();
+        let popup = Arc::new(Popup::new(
+            Arc::new(api.clone()),
+            Arc::new(move || {
+                if let Some(a) = popup_handle.try_state::<Arc<Assistant>>() {
+                    a.publish_selection();
+                }
+            }),
+        ));
         Assistant {
             handle,
             session,
@@ -161,8 +217,11 @@ impl Assistant {
             focus_issue: Mutex::new(None),
             card_anchor: Mutex::new(None),
             hover_opened: AtomicBool::new(false),
+            keyboard: Mutex::new(None),
             cmd: Mutex::new(None),
             pause_item: Mutex::new(None),
+            popup,
+            sel: Mutex::new(SelWatch::default()),
         }
     }
 
@@ -205,12 +264,20 @@ impl Assistant {
     }
 
     fn settings_changed(&self, s: Settings) {
+        if !s.enabled {
+            // Paused: no button, no popup.
+            self.hide_selection_button();
+            if self.popup.is_open() {
+                self.close_popup();
+            }
+        }
         self.session.set_auto_check(s.auto_check);
         // The tray's "Pause Yigly" follows "Show the Yigly pill" in Settings, whichever was used.
         if let Some(item) = self.pause_item.lock().unwrap().as_ref() {
             let _ = item.set_checked(crate::settings::paused(&s));
         }
         let _ = self.handle.emit("settings", s);
+        self.publish_selection();
     }
 
     /// The tray menu's "Pause Yigly" item, kept in step with the setting.
@@ -231,7 +298,10 @@ impl Assistant {
         if self.card_open.load(Ordering::SeqCst) {
             self.close_card();
         }
-        self.set_marks(vec![], Rect::default());
+        self.set_marks(vec![], vec![], Rect::default());
+        self.hide_selection_button();
+        self.close_popup();
+        self.popup.set_premium(None);
         self.set_user(None);
     }
 
@@ -260,7 +330,7 @@ impl Assistant {
 
     fn place_pill(&self, f: &FieldView) {
         let Some(pill) = self.window(PILL) else { return };
-        keep_pill_size(&pill);
+        keep_size(&pill, PILL_SIZE);
         // While the user drags it, the pill goes where the mouse takes it.
         if !self.dragging.load(Ordering::SeqCst) {
             let area = self.work_area(f.bounds.x + f.bounds.width / 2, f.bounds.y + f.bounds.height / 2);
@@ -383,6 +453,7 @@ impl Assistant {
         self.hover_opened.store(false, Ordering::SeqCst);
         *self.focus_issue.lock().unwrap() = None;
         *self.card_anchor.lock().unwrap() = None;
+        self.drop_keyboard(CARD);
         if let Some(card) = self.window(CARD) {
             let _ = card.set_focusable(false);
             let _ = card.hide();
@@ -412,7 +483,8 @@ impl Assistant {
         if self.card_open.load(Ordering::SeqCst) {
             self.close_card();
         }
-        self.set_marks(vec![], Rect::default());
+        self.set_marks(vec![], vec![], Rect::default());
+        self.hide_selection_button();
     }
 
     /// The pill was clicked: open or close the card, and check now if nothing is shown yet.
@@ -448,10 +520,11 @@ impl Assistant {
     fn refresh_marks(&self, access: &mut dyn text_access::TextAccess, key: &str) {
         let Some(field) = self.field.lock().unwrap().clone() else { return };
         let s = self.session.state();
+        let highlight = self.popup_highlight(access, key, field.bounds);
         // Open fixes are always placed on the text as it is now, so they are drawn even while
         // newer words wait for a check.
         if s.issues.is_empty() || self.dragging.load(Ordering::SeqCst) {
-            self.set_marks(vec![], field.bounds);
+            self.set_marks(vec![], highlight, field.bounds);
             return;
         }
         let spots: Vec<(u32, usize, usize)> = s.issues.iter().map(|i| (i.id, i.start, i.end)).collect();
@@ -470,14 +543,26 @@ impl Assistant {
                 (!rects.is_empty()).then_some(Mark { id, kind, rects })
             })
             .collect();
-        self.set_marks(marks, field.bounds);
+        self.set_marks(marks, highlight, field.bounds);
     }
 
-    /// Shows `marks` in the marks window laid over `bounds` (or hides it when there are none).
-    fn set_marks(&self, marks: Vec<Mark>, bounds: Rect) {
+    /// Where the popup's range shows in the field `key` (visible part only), for its highlight.
+    fn popup_highlight(&self, access: &mut dyn text_access::TextAccess, key: &str, bounds: Rect) -> Vec<Rect> {
+        let Some(t) = self.popup.target().filter(|t| t.key == key && t.end > t.start) else { return vec![] };
+        access
+            .locate(key, &t.text, &[(u32::MAX, t.start, t.end)])
+            .into_iter()
+            .flat_map(|(_, rects)| rects)
+            .filter_map(|r| r.intersect(bounds))
+            .collect()
+    }
+
+    /// Shows `marks` and `highlight` in the marks window laid over `bounds` (or hides it when there
+    /// is nothing to draw).
+    fn set_marks(&self, marks: Vec<Mark>, highlight: Vec<Rect>, bounds: Rect) {
         *self.marks.lock().unwrap() = marks.clone();
         let Some(w) = self.window(MARKS) else { return };
-        if marks.is_empty() || bounds.width <= 0 || bounds.height <= 0 {
+        if (marks.is_empty() && highlight.is_empty()) || bounds.width <= 0 || bounds.height <= 0 {
             if w.is_visible().unwrap_or(false) {
                 let _ = w.hide();
             }
@@ -495,7 +580,8 @@ impl Assistant {
             .into_iter()
             .map(|m| Mark { rects: m.rects.iter().map(|r| Rect { x: r.x - bounds.x, y: r.y - bounds.y, ..*r }).collect(), ..m })
             .collect();
-        let _ = w.emit_to(MARKS, "marks", MarksView { marks: relative });
+        let highlight = highlight.iter().map(|r| Rect { x: r.x - bounds.x, y: r.y - bounds.y, ..*r }).collect();
+        let _ = w.emit_to(MARKS, "marks", MarksView { marks: relative, highlight });
         if !w.is_visible().unwrap_or(false) {
             let _ = w.show();
             let _ = w.set_ignore_cursor_events(true);
@@ -504,9 +590,10 @@ impl Assistant {
         }
     }
 
-    /// Pill and card above the underlines (all three are always-on-top; the last raised wins).
+    /// Pill, card and the selection windows above the underlines (all are always-on-top; the
+    /// last raised wins).
     fn raise_above_marks(&self) {
-        for label in [PILL, CARD] {
+        for label in [PILL, CARD, SELECT_BUTTON, SELECT_POPUP] {
             if let Some(w) = self.window(label) {
                 if w.is_visible().unwrap_or(false) {
                     let _ = w.set_always_on_top(true);
@@ -570,6 +657,40 @@ impl Assistant {
                 }
             })
             .expect("hover thread");
+        self.start_popup_watch();
+    }
+
+    /// The selection popup never takes the keyboard (the app keeps its selection), so Escape and
+    /// clicks outside it are watched here: often while it is open (a quick tap or click is caught),
+    /// rarely while it is closed.
+    fn start_popup_watch(self: &Arc<Self>) {
+        let me = Arc::clone(self);
+        std::thread::Builder::new()
+            .name("popup-watch".into())
+            .spawn(move || {
+                let (mut esc_before, mut down_before) = (false, false);
+                loop {
+                    if !me.popup.is_open() {
+                        (esc_before, down_before) = (false, false);
+                        std::thread::sleep(HOVER_TICK);
+                        continue;
+                    }
+                    std::thread::sleep(POPUP_WATCH_TICK);
+                    let (esc, down) = (text_access::escape_down(), text_access::mouse_button_down());
+                    // Escape in the language search belongs to the field (it clears the search).
+                    if esc && !esc_before && !me.has_keyboard(SELECT_POPUP) {
+                        me.close_popup();
+                    } else if down && !down_before && me.settings.lock().unwrap().close_selection_popup_on_outside_click {
+                        if let Some((x, y)) = text_access::cursor_pos() {
+                            if !me.in_popup_or_selection(x, y) {
+                                me.close_popup();
+                            }
+                        }
+                    }
+                    (esc_before, down_before) = (esc, down);
+                }
+            })
+            .expect("popup watch thread");
     }
 
     // ── Field polling ────────────────────────────────────────────────────
@@ -584,13 +705,26 @@ impl Assistant {
             .spawn(move || {
                 let mut access = text_access::platform();
                 let mut misses = 0u32;
+                let mut last_poll: Option<Instant> = None;
+                // The field read last (the selection is looked at in it between reads).
+                let mut field_key: Option<String> = None;
                 loop {
-                    match rx.recv_timeout(POLL) {
+                    match rx.recv_timeout(SELECTION_TICK) {
                         Ok(Cmd::Write { key, applied, reply }) => {
                             let result = access.replace(&key, &applied.before, &applied.edits, &applied.after);
                             let _ = reply.send(result);
                         }
+                        Ok(Cmd::PopupWrite { plan, reply }) => {
+                            let _ = reply.send(popup::execute(access.as_mut(), &plan));
+                        }
+                        Err(RecvTimeoutError::Timeout) if last_poll.is_some_and(|t| t.elapsed() < POLL) => {
+                            if let Some(key) = &field_key {
+                                me.watch_selection(access.as_mut(), key);
+                            }
+                        }
                         Err(RecvTimeoutError::Timeout) => {
+                            last_poll = Some(Instant::now());
+                            field_key = None;
                             // Taken before the read: if Yigly changes the text meanwhile (Accept on
                             // another thread), this read is from before it and must not count.
                             let revision = me.session.revision();
@@ -600,6 +734,8 @@ impl Assistant {
                                 let key = f.key.clone();
                                 me.on_field(f, revision);
                                 me.refresh_marks(access.as_mut(), &key);
+                                me.watch_selection(access.as_mut(), &key);
+                                field_key = Some(key);
                             }
                             Focus::Own => misses = 0,
                             Focus::Blocked => {
@@ -669,6 +805,11 @@ impl Assistant {
         if let Some(v) = view {
             self.place_pill(&v);
         }
+        self.sel.lock().unwrap().bounds = f.bounds;
+        // The popup follows edits outside its range and closes when focus is in another field.
+        if self.popup.field_read(&f.key, &f.text) == popup::Read::OtherField {
+            self.close_popup();
+        }
     }
 
     /// Focus left the field for something that isn't one (a click elsewhere, another window).
@@ -678,11 +819,15 @@ impl Assistant {
         if let Some(f) = self.field.lock().unwrap().take() {
             *self.last_key.lock().unwrap() = Some(f.key);
         }
+        self.hide_selection_button();
         if blocked {
             if let Some(key) = self.last_key.lock().unwrap().take() {
                 self.session.park(&key);
             }
             self.hide_all();
+            if self.popup.is_open() {
+                self.close_popup();
+            }
             return;
         }
         if let Some(pill) = self.window(PILL) {
@@ -691,7 +836,7 @@ impl Assistant {
         if self.card_open.load(Ordering::SeqCst) && self.hover_opened.load(Ordering::SeqCst) {
             self.close_card();
         }
-        self.set_marks(vec![], Rect::default());
+        self.set_marks(vec![], vec![], Rect::default());
         self.publish();
     }
 
@@ -701,12 +846,13 @@ impl Assistant {
 /// The pill window's size (logical pixels): just the round "Y" and its badge.
 pub const PILL_SIZE: f64 = 44.0;
 
-/// Keeps the pill window at [PILL_SIZE]. Windows holds a window at least ~135 px wide however it
-/// is created; the see-through rest would catch clicks over the app and push the pill off the
-/// field's corner. Sizing it without the "changing" message skips that minimum.
-fn keep_pill_size(pill: &WebviewWindow) {
+/// Keeps a small square window (the pill, the selection button) at `side` logical pixels. Windows
+/// holds a window at least ~135 px wide however it is created; the see-through rest would catch
+/// clicks over the app and push it off its place. Sizing it without the "changing" message skips
+/// that minimum.
+fn keep_size(pill: &WebviewWindow, side: f64) {
     let scale = pill.scale_factor().unwrap_or(1.0);
-    let want = (PILL_SIZE * scale).round() as i32;
+    let want = (side * scale).round() as i32;
     let Ok(size) = pill.outer_size() else { return };
     if size.width as i32 == want && size.height as i32 == want {
         return;
@@ -790,6 +936,326 @@ impl Assistant {
     }
 }
 
+// ── Selection assist ─────────────────────────────────────────────────────
+
+impl Assistant {
+    /// Sends the popup's view (and the button's crown) to the selection windows.
+    pub fn publish_selection(&self) {
+        let _ = self.handle.emit("selection", self.selection_view());
+    }
+
+    pub fn selection_view(&self) -> PopupView {
+        let mut v = self.popup.view();
+        v.close_on_outside_click = self.settings.lock().unwrap().close_selection_popup_on_outside_click;
+        v
+    }
+
+    /// Looks at the selection in the field `key` (every [SELECTION_TICK], on the text-access
+    /// thread). Nothing is read or sent until the button is clicked; the selection's text is only
+    /// compared with the last one, to see when it stops changing.
+    fn watch_selection(self: &Arc<Self>, access: &mut dyn text_access::TextAccess, key: &str) {
+        if !self.signed_in() || !self.settings.lock().unwrap().enabled {
+            self.hide_selection_button();
+            return;
+        }
+        let probe = access.selection(key).filter(|p| !p.text.trim().is_empty());
+        {
+            let mut w = self.sel.lock().unwrap();
+            if w.quiet_until.is_some_and(|t| Instant::now() < t) {
+                // Right after Yigly wrote: a selection now is the one Yigly made to write over (it
+                // stays after a write that failed half-way). Only a change after this counts.
+                w.last = probe;
+                w.settled = true;
+                return;
+            }
+            let Some(p) = probe else {
+                // Collapsed (a click, typing), or no selection range in this app: no button.
+                w.last = None;
+                w.settled = false;
+                drop(w);
+                self.hide_selection_button();
+                return;
+            };
+            if w.last.as_ref() != Some(&p) {
+                let same_text = w.last.as_ref().is_some_and(|l| l.text == p.text);
+                w.last = Some(p.clone());
+                if same_text && w.button.is_some() {
+                    // Only moved on screen (scrolled): the button follows, or hides when gone.
+                    w.rects = p.rects;
+                    drop(w);
+                    self.place_selection_button();
+                    return;
+                }
+                w.since = Some(Instant::now());
+                w.settled = false;
+                drop(w);
+                self.hide_selection_button();
+                return;
+            }
+            if w.settled || w.since.is_some_and(|t| t.elapsed() < SELECTION_SETTLE) || text_access::mouse_button_down() {
+                return;
+            }
+            w.settled = true;
+        }
+        // Settled: where it is in the field's text.
+        let Some(at) = access.selection_at(key) else { return };
+        let units = utf16(&at.text);
+        let used = crate::selection::snap(&units, at.start, at.end);
+        if crate::selection::usable(&from_utf16(&units[used.start..used.end])).is_err() {
+            return;
+        }
+        let target = Target { key: key.to_string(), text: at.text, start: at.start, end: at.end };
+        if self.popup.is_open() {
+            // Other text selected while the popup is open: it moves there (§1.2 rule 6).
+            if self.popup.is_target(key, target.start, target.end) {
+                return;
+            }
+            self.sel.lock().unwrap().popup_rects = at.rects;
+            let run = self.popup.retarget(&target);
+            self.place_popup();
+            if run {
+                self.spawn_fix();
+            }
+            return;
+        }
+        {
+            let mut w = self.sel.lock().unwrap();
+            w.button = Some(target);
+            w.rects = at.rects;
+        }
+        self.place_selection_button();
+    }
+
+    /// Shows the button at the end of the selection's last visible line, or hides it when the
+    /// selection is scrolled out of view.
+    fn place_selection_button(&self) {
+        let Some(btn) = self.window(SELECT_BUTTON) else { return };
+        let (last, bounds) = {
+            let w = self.sel.lock().unwrap();
+            if w.button.is_none() {
+                return;
+            }
+            let visible: Vec<Rect> = w.rects.iter().filter_map(|r| if w.bounds.width > 0 { r.intersect(w.bounds) } else { Some(*r) }).collect();
+            (visible.last().copied(), w.bounds)
+        };
+        let Some(last) = last else {
+            let _ = btn.hide();
+            return;
+        };
+        keep_size(&btn, SELECT_BUTTON_SIZE);
+        let area = self.work_area(last.x, last.y);
+        let room = if bounds.width > 0 { bounds } else { area };
+        let (x, y) = placement::sel_button(last, Self::size_of(&btn), room, area);
+        if btn.outer_position().ok() != Some(PhysicalPosition::new(x, y)) {
+            let _ = btn.set_position(PhysicalPosition::new(x, y));
+        }
+        if !btn.is_visible().unwrap_or(false) {
+            let _ = btn.show();
+            let _ = btn.set_always_on_top(true);
+            self.publish_selection();
+        }
+    }
+
+    pub fn hide_selection_button(&self) {
+        let had = self.sel.lock().unwrap().button.take().is_some();
+        if let Some(btn) = self.window(SELECT_BUTTON) {
+            if had || btn.is_visible().unwrap_or(false) {
+                let _ = btn.hide();
+            }
+        }
+    }
+
+    /// The button was clicked: the popup opens on its selection, and Fix runs (unless the plan has
+    /// no Premium: then the upgrade view, and nothing is sent).
+    pub fn open_popup(self: &Arc<Self>) {
+        if !self.signed_in() {
+            crate::show_settings(&self.handle);
+            return;
+        }
+        let (target, rects) = {
+            let mut w = self.sel.lock().unwrap();
+            let t = w.button.take();
+            (t, std::mem::take(&mut w.rects))
+        };
+        if let Some(btn) = self.window(SELECT_BUTTON) {
+            let _ = btn.hide();
+        }
+        let Some(target) = target else { return };
+        self.sel.lock().unwrap().popup_rects = rects;
+        // Fresh plan in the background when it is not known yet; the server gates the ranged Fix
+        // itself, and a refusal shows the upgrade view.
+        if self.popup.premium().is_none() {
+            let me = Arc::clone(self);
+            tauri::async_runtime::spawn(async move { me.refresh_premium().await });
+        }
+        let run = self.popup.open(&target);
+        self.place_popup();
+        if let Some(w) = self.window(SELECT_POPUP) {
+            let _ = w.show();
+            let _ = w.set_always_on_top(true);
+        }
+        if run {
+            self.spawn_fix();
+        }
+    }
+
+    pub fn spawn_fix(self: &Arc<Self>) {
+        let me = Arc::clone(self);
+        tauri::async_runtime::spawn(async move {
+            if me.popup.run_fix().await {
+                me.refresh_premium().await;
+            }
+        });
+    }
+
+    /// The plan, fresh from the profile (`GET /v1/user/me`).
+    pub async fn refresh_premium(&self) {
+        match AssistApi::premium(&self.api).await {
+            Ok(p) => self.popup.set_premium(Some(p)),
+            Err(e) => log::debug!("plan not known: {}", e.message),
+        }
+    }
+
+    /// Below the selection (above when there is no room), on its monitor.
+    fn place_popup(&self) {
+        let Some(w) = self.window(SELECT_POPUP) else { return };
+        let anchor = {
+            let s = self.sel.lock().unwrap();
+            placement::union(&s.popup_rects).or_else(|| (s.bounds.width > 0).then_some(s.bounds))
+        };
+        let Some(anchor) = anchor else { return };
+        let area = self.work_area(anchor.x + anchor.width.min(200) / 2, anchor.bottom() - 1);
+        let (x, y) = placement::sel_popup(anchor, Self::size_of(&w), area);
+        let _ = w.set_position(PhysicalPosition::new(x, y));
+    }
+
+    /// The popup's height follows its content (logical pixels, clamped), then it is placed again.
+    pub fn resize_popup(&self, height: f64) {
+        let Some(w) = self.window(SELECT_POPUP) else { return };
+        let height = height.clamp(POPUP_MIN_HEIGHT, POPUP_MAX_HEIGHT);
+        let scale = w.scale_factor().unwrap_or(1.0);
+        if w.inner_size().ok().map(|s| s.height) != Some((height * scale).round() as u32) {
+            let _ = w.set_size(LogicalSize::new(POPUP_WIDTH, height));
+        }
+        if self.popup.is_open() {
+            self.place_popup();
+        }
+    }
+
+    /// Whether `label`'s window has the keyboard for a text field now.
+    pub fn has_keyboard(&self, label: &str) -> bool {
+        self.keyboard.lock().unwrap().as_ref().is_some_and(|k| k.0 == label)
+    }
+
+    /// Lets the card or the popup take the keyboard for a text field (`on`), or gives it back.
+    /// Both windows are never focusable otherwise, so the app being written in keeps its caret and
+    /// selection. On giving back, the app that was in front is brought back, unless the user has
+    /// clicked into another window meanwhile.
+    pub fn set_keyboard(&self, label: &str, on: bool) {
+        if label != CARD && label != SELECT_POPUP {
+            return;
+        }
+        let Some(w) = self.window(label) else { return };
+        if on {
+            let mut k = self.keyboard.lock().unwrap();
+            if k.as_ref().is_some_and(|k| k.0 == label) {
+                return;
+            }
+            // Another window that had it (the card's, then the popup's): it gives way.
+            let previous = match k.take() {
+                Some((other, prev)) => {
+                    drop(k);
+                    if let Some(o) = self.window(&other) {
+                        let _ = o.set_focusable(false);
+                    }
+                    prev
+                }
+                None => {
+                    drop(k);
+                    text_access::foreground_window()
+                }
+            };
+            *self.keyboard.lock().unwrap() = Some((label.to_string(), previous));
+            let _ = w.set_focusable(true);
+            let _ = w.set_focus();
+        } else {
+            let taken = {
+                let mut k = self.keyboard.lock().unwrap();
+                if k.as_ref().is_some_and(|k| k.0 == label) { k.take() } else { None }
+            };
+            let Some((_, previous)) = taken else { return };
+            let own = w.hwnd().map(|h| h.0 as isize).unwrap_or(0);
+            let _ = w.set_focusable(false);
+            text_access::restore_foreground(previous, own);
+        }
+    }
+
+    /// The window closes: it has no keyboard any more, and nothing is brought to the front.
+    fn drop_keyboard(&self, label: &str) {
+        let had = {
+            let mut k = self.keyboard.lock().unwrap();
+            if k.as_ref().is_some_and(|k| k.0 == label) { k.take().is_some() } else { false }
+        };
+        if had {
+            if let Some(w) = self.window(label) {
+                let _ = w.set_focusable(false);
+            }
+        }
+    }
+
+    pub fn close_popup(&self) {
+        self.drop_keyboard(SELECT_POPUP);
+        self.popup.close();
+        {
+            let mut w = self.sel.lock().unwrap();
+            w.popup_rects.clear();
+            // A selection still there gets its button back (it was handled while the popup was open).
+            w.last = None;
+            w.settled = false;
+        }
+        if let Some(w) = self.window(SELECT_POPUP) {
+            let _ = w.hide();
+        }
+    }
+
+    /// Whether (x, y) is on the popup, the button or the popup's selection (an outside click
+    /// closes the popup when the setting is on).
+    fn in_popup_or_selection(&self, x: i32, y: i32) -> bool {
+        let on = |label: &str| {
+            self.window(label)
+                .filter(|w| w.is_visible().unwrap_or(false))
+                .and_then(|w| Some((w.outer_position().ok()?, Self::size_of(&w))))
+                .is_some_and(|(p, (w, h))| placement::contains(Rect { x: p.x, y: p.y, width: w, height: h }, x, y, 4))
+        };
+        on(SELECT_POPUP) || on(SELECT_BUTTON) || self.sel.lock().unwrap().popup_rects.iter().any(|r| placement::contains(*r, x, y, 2))
+    }
+
+    /// Writes an apply or Undo of the popup into the field (on the text-access thread, which
+    /// re-reads the field first). Err: the message the popup shows.
+    pub async fn popup_write(&self, plan: WritePlan) -> Result<(), String> {
+        let tx = self.cmd.lock().unwrap().clone();
+        let result = match tx {
+            Some(tx) => {
+                let (reply, wait) = oneshot::channel();
+                if tx.send(Cmd::PopupWrite { plan: plan.clone(), reply }).is_ok() {
+                    wait.await.unwrap_or_else(|_| WriteResult::Failed("Yigly couldn't reach the text field.".into()))
+                } else {
+                    WriteResult::Failed("Yigly couldn't reach the text field.".into())
+                }
+            }
+            None => WriteResult::Gone,
+        };
+        // Field reads from before the write don't count, and the selection the write leaves (a
+        // range Yigly selected to write over) is not the user's.
+        self.session.touch();
+        self.sel.lock().unwrap().quiet_until = Some(Instant::now() + SELECTION_QUIET);
+        if let WriteResult::Done { method, .. } = &result {
+            log::info!("selection change written via {method:?}");
+        }
+        self.popup.finish_write(&plan, result)
+    }
+}
+
 /// Forgets what belongs to the signed-in account in memory: the tokens, and every field's text,
 /// fixes and Undo steps (the current field and the ones kept for coming back).
 pub fn forget_account(session: &Session, tokens: &Mutex<Tokens>) {
@@ -813,7 +1279,7 @@ mod tests {
                 .map(|s| Correction { error_type: "grammar".into(), original: "has".into(), replacement: "have".into(), start_index: s, end_index: s + 3, explanation: String::new(), confidence: 0.9 })
                 .into_iter()
                 .collect();
-            Ok(CheckResult { response: CheckResponse { original: text.into(), corrections, possible_issues: vec![], honorific_register: None, meta: None }, request_id: "r".into() })
+            Ok(CheckResult { response: CheckResponse { original: text.into(), corrections, possible_issues: vec![], honorific_register: None, meta: None, selection: None }, request_id: "r".into() })
         }
     }
 
