@@ -32,16 +32,56 @@ describe("the word list", () => {
     const all = himalayanWords();
     for (const pair of [["Dharamsala", "Dharamshala"], ["Tenzin", "Tenzing"], ["Dorje", "Dorjee"]]) expect(all).toEqual(expect.arrayContaining(pair));
   });
+
+  // A listed word one letter away from a very common word hides that typo once Spelling is on:
+  // with "Som" listed, "Som people came" would not be flagged. Such entries are left out (README).
+  it("has no entry within one edit of a very common English word", () => {
+    const common = (
+      "and or the some for than them they she was has while those then when what with that this there their where which from " +
+      "have been were will would could should about after again also any are because before but can come day did each even every " +
+      "few first get give good great had her here him his how into its just know like little long look made make man many may more " +
+      "most much must new not now old one only other our out over own people said same see so still such take tell these thing " +
+      "think through time too two under up upon use very want way well went who why work year you your"
+    ).split(" ");
+    const withinOneEdit = (a: string, b: string): boolean => {
+      if (a === b) return true;
+      if (Math.abs(a.length - b.length) > 1) return false;
+      if (a.length === b.length) return [...a].filter((c, i) => c !== b[i]).length === 1;
+      const [short, long] = a.length < b.length ? [a, b] : [b, a];
+      for (let i = 0; i < long.length; i++) if (long.slice(0, i) + long.slice(i + 1) === short) return true;
+      return false;
+    };
+    const collisions = lists.flatMap(([name, words]) =>
+      words.flatMap((w) => common.filter((c) => withinOneEdit(w.toLowerCase(), c)).map((c) => `${name}: ${w} ~ ${c}`)),
+    );
+    expect(collisions).toEqual([]);
+  });
+
+  // GeoNames is CC BY 4.0: people who get the extension must be able to see the credit. Files in
+  // public/ are copied into the package as they are.
+  it("ships the GeoNames credit in the extension package", () => {
+    const notices = readFileSync(resolve(process.cwd(), "public/THIRD-PARTY-NOTICES.txt"), "utf8");
+    for (const s of ["GeoNames", "https://www.geonames.org", "CC BY 4.0", "filtered and modified", "Wikidata", "CC0"]) expect(notices).toContain(s);
+  });
 });
 
 describe("with the list, Harper's spell checker leaves these words alone (and without it, it does not)", () => {
   const spelling = async (l: LocalLinter, text: string) => (await l.lint(text, { language: "plaintext" })).filter((x) => x.lint_kind() === "Spelling").length;
-  // Words Harper flags, linted 12 at a time (each word starts a sentence, so a capital is no help),
+  // Words Harper flags, linted CHUNK at a time (each word starts a sentence, so a capital is no help),
   // then again in the middle of a sentence.
+  const CHUNK = 200;
+  // Only Harper's spell checker runs here. With all of Harper's ~970 rules on, linting the ~16,000
+  // words of the list took about 20 s per dialect; the other rules cannot make a name pass the spell
+  // check, and "does not hide ordinary misspellings" below still runs with every rule on.
+  const spellCheckOnly = async (l: LocalLinter): Promise<LocalLinter> => {
+    const config = await l.getDefaultLintConfig();
+    await l.setLintConfig(Object.fromEntries(Object.keys(config).map((k) => [k, k === "SpellCheck"])));
+    return l;
+  };
   const flaggedWords = async (l: LocalLinter, words: string[]): Promise<string[]> => {
     const out = new Set<string>();
-    for (let i = 0; i < words.length; i += 12) {
-      const chunk = words.slice(i, i + 12);
+    for (let i = 0; i < words.length; i += CHUNK) {
+      const chunk = words.slice(i, i + CHUNK);
       for (const text of [chunk.join(". "), `I met ${chunk.join(", then ")}.`]) {
         for (const x of await l.lint(text, { language: "plaintext" })) {
           if (x.lint_kind() !== "Spelling") continue;
@@ -55,8 +95,8 @@ describe("with the list, Harper's spell checker leaves these words alone (and wi
 
   for (const dialect of [Dialect.British, Dialect.American]) {
     it(`dialect ${dialect}: every listed word and its possessive, at the start and in the middle of a sentence`, { timeout: 300_000 }, async () => {
-      const plain = new LocalLinter({ binary: binaryInlined, dialect });
-      const known = new LocalLinter({ binary: binaryInlined, dialect });
+      const plain = await spellCheckOnly(new LocalLinter({ binary: binaryInlined, dialect }));
+      const known = await spellCheckOnly(new LocalLinter({ binary: binaryInlined, dialect }));
       await known.importWords(himalayanWords());
       const all = himalayanWords();
       // The list really does something: without it, Harper flags most of the hand-written words.

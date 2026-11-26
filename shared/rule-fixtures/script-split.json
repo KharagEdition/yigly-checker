@@ -1,5 +1,5 @@
 {
-  "about": "Contract of splitByScript (shared/basic-check/split.ts): the Tibetan and Latin runs of a text, in order. Each run is given as [script, text]; its offsets are where that text sits in the input (the first place at or after the end of the run before). Text in other scripts, spaces, emoji and digits outside a run are in no run. A port in Kotlin or Swift must give the same runs for every case.",
+  "about": "Contract of splitByScript (shared/basic-check/split.ts): the Tibetan and Latin runs of a text, in order. Each run is given as [script, text]; its offsets are where that text sits in the input (the first place at or after the end of the run before). Text in other scripts, spaces, emoji and digits outside a run are in no run. Punctuation where two scripts meet goes with the English: a Tibetan run takes no opening or closing mark on a side where the nearest Tibetan or Latin run is Latin (or on either side when one side has none and the other is Latin). A port in Kotlin or Swift must give the same runs for every case.",
   "cases": [
     { "id": "latin-only", "text": "She go to school.", "runs": [["latin", "She go to school."]] },
     { "id": "tibetan-only", "text": "བཀྲ་ཤིས་བདེ་ལེགས།", "runs": [["tibetan", "བཀྲ་ཤིས་བདེ་ལེགས།"]] },
@@ -85,6 +85,41 @@
       "id": "sentence-end-stays-with-english",
       "text": "She go to school. བཀྲ་ཤིས། He is happy!",
       "runs": [["latin", "She go to school."], ["tibetan", "བཀྲ་ཤིས།"], ["latin", "He is happy!"]]
+    },
+    {
+      "id": "english-full-stop-after-a-tibetan-word",
+      "text": "In Tibetan we say བཀྲ་ཤིས་བདེ་ལེགས. Then we left.",
+      "runs": [["latin", "In Tibetan we say"], ["tibetan", "བཀྲ་ཤིས་བདེ་ལེགས"], ["latin", "Then we left."]]
+    },
+    {
+      "id": "english-question-mark-at-the-end-after-a-tibetan-word",
+      "text": "Do you say བཀྲ་ཤིས་བདེ་ལེགས?",
+      "runs": [["latin", "Do you say"], ["tibetan", "བཀྲ་ཤིས་བདེ་ལེགས"]]
+    },
+    {
+      "id": "english-comma-and-semicolon-after-a-tibetan-word",
+      "text": "We say བཀྲ་ཤིས, then ཐུགས་རྗེ་ཆེ; and go.",
+      "runs": [["latin", "We say"], ["tibetan", "བཀྲ་ཤིས"], ["latin", "then"], ["tibetan", "ཐུགས་རྗེ་ཆེ"], ["latin", "and go."]]
+    },
+    {
+      "id": "english-quotes-around-a-tibetan-word",
+      "text": "He said \"བཀྲ་ཤིས\" to me.",
+      "runs": [["latin", "He said"], ["tibetan", "བཀྲ་ཤིས"], ["latin", "to me."]]
+    },
+    {
+      "id": "english-brackets-at-the-start-before-a-tibetan-word",
+      "text": "(བཀྲ་ཤིས) is how we greet.",
+      "runs": [["tibetan", "བཀྲ་ཤིས"], ["latin", "is how we greet."]]
+    },
+    {
+      "id": "western-punctuation-in-tibetan-stays-tibetan",
+      "text": "ཁོང་ཡིན? नमस्ते",
+      "runs": [["tibetan", "ཁོང་ཡིན?"]]
+    },
+    {
+      "id": "western-punctuation-after-tibetan-with-no-english-stays-tibetan",
+      "text": "ཁོང་ཡིན. 2024",
+      "runs": [["tibetan", "ཁོང་ཡིན."]]
     }
   ]
 }

@@ -55,9 +55,11 @@ cmd_areas() {
   files=$(changed_files "$base" "$head")
   while IFS= read -r f; do
     case "$f" in
-      # The extension bundles the Tibetan engine from these backend files (Extension/src/bg/tibetan-engine.js),
-      # so a change to them is tested and built in both areas.
-      backend/src/utils/tibetan/*|backend/src/utils/grammar-diff.ts|backend/src/utils/language.detector.ts) backend=true; extension=true ;;
+      # The extension and the website bundle the Tibetan engine from these backend files
+      # (shared/basic-check/tibetan-engine.js), and the basic check's script splitter and Harper lint
+      # code (shared/basic-check/split.ts, harper-lints.ts re-export backend/src/utils/basic-check/),
+      # so a change to them is tested and built in all three areas.
+      backend/src/utils/tibetan/*|backend/src/utils/grammar-diff.ts|backend/src/utils/language.detector.ts|backend/src/utils/basic-check/*) backend=true; extension=true; web=true ;;
       backend/*) backend=true ;;
       Web/landing/*|netlify.toml) web=true ;;
       Android/*) android=true ;;
@@ -66,6 +68,9 @@ cmd_areas() {
       Extension/*) extension=true ;;
       # Browser-extension review fixtures: not keyboard fixtures, so Android and iOS are not rebuilt.
       shared/review-fixtures/*) extension=true ;;
+      # The basic check's shared code and its contract: the extension and the website's instant check
+      # bundle it (tests in Extension/tests/unit/ and Web/landing/src/); no Android or iOS code reads them.
+      shared/basic-check/*|shared/rule-fixtures/*) extension=true; web=true ;;
       shared/*) android=true; ios=true ;;
       .github/*) ci=true ;;
     esac
