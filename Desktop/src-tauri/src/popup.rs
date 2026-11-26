@@ -11,6 +11,8 @@ use std::sync::{Arc, Mutex};
 use serde::Serialize;
 
 use crate::api::{ApiError, AssistApi, CheckResult, Rewrite};
+use crate::dictionary::{self as dict, MAX_WORDS_PER_CHECK};
+use crate::dictionary_store::Dictionary;
 use crate::issue::{from_utf16, replace_range, utf16, ReviewIssue};
 use crate::offsets;
 use crate::selection::{self, Follow};
@@ -465,11 +467,42 @@ pub struct Popup {
     state: Mutex<State>,
     api: Arc<dyn AssistApi>,
     listener: Listener,
+    /// The personal dictionary: sent with Fix (the words in the text only), and no fix that
+    /// touches one of its words is shown.
+    dictionary: Mutex<Option<Arc<Dictionary>>>,
 }
 
 impl Popup {
     pub fn new(api: Arc<dyn AssistApi>, listener: Listener) -> Self {
-        Popup { state: Mutex::new(State::default()), api, listener }
+        Popup { state: Mutex::new(State::default()), api, listener, dictionary: Mutex::new(None) }
+    }
+
+    pub fn set_dictionary(&self, dictionary: Arc<Dictionary>) {
+        *self.dictionary.lock().unwrap() = Some(dictionary);
+    }
+
+    fn words(&self) -> Vec<String> {
+        self.dictionary.lock().unwrap().as_ref().map(|d| d.words()).unwrap_or_default()
+    }
+
+    /// A word was added: the fixes that touch it go at once.
+    pub fn dictionary_changed(&self) {
+        let words = self.words();
+        let changed = {
+            let mut s = self.state.lock().unwrap();
+            let text = s.text.clone();
+            match &mut s.fix {
+                TabState::Ready { value } => {
+                    let before = value.issues.len();
+                    value.issues = dict::drop_touching(std::mem::take(&mut value.issues), &text, &words);
+                    value.issues.len() != before
+                }
+                _ => false,
+            }
+        };
+        if changed {
+            self.publish();
+        }
     }
 
     fn publish(&self) {
@@ -686,7 +719,10 @@ impl Popup {
             }
             match result {
                 Ok(r) => {
+                    let words = self.words();
+                    let r = CheckResult { response: dict::filter_response(&r.response, &words), ..r };
                     let (issues, used) = place_fixes(req, &r);
+                    let issues = dict::drop_touching(issues, &req.text, &words);
                     // The range follows any edit made while the answer was on its way.
                     let delta = s.start as isize - req.start as isize;
                     let issues = shift(issues, delta);
@@ -721,7 +757,8 @@ impl Popup {
     pub async fn run_fix(&self) -> bool {
         let Some(req) = self.begin_fix() else { return false };
         log::debug!("selection fix: {} units sent, range {}..{}", req.sent.encode_utf16().count(), req.sent_start, req.sent_end);
-        let result = self.api.check_selection(&req.sent, req.sent_start, req.sent_end).await;
+        let words = dict::words_in_text(&req.sent, &self.words(), MAX_WORDS_PER_CHECK);
+        let result = self.api.check_selection_with(&req.sent, req.sent_start, req.sent_end, &words).await;
         self.finish_fix(&req, result)
     }
 
@@ -810,15 +847,23 @@ impl Popup {
         Ok(self.finish_tool(&req, result))
     }
 
-    /// A fix card dismissed: it goes from the list (nothing is written).
-    pub fn dismiss(&self, id: u32) {
-        {
+    /// A fix card dismissed: it goes from the list (nothing is written). Returns it (for the
+    /// dismissal counts) and the field it was in.
+    pub fn dismiss(&self, id: u32) -> Option<(ReviewIssue, String)> {
+        let gone = {
             let mut s = self.state.lock().unwrap();
-            if let TabState::Ready { value } = &mut s.fix {
-                value.issues.retain(|i| i.id != id);
+            let key = s.key.clone();
+            match &mut s.fix {
+                TabState::Ready { value } => {
+                    let gone = value.issues.iter().find(|i| i.id == id).cloned();
+                    value.issues.retain(|i| i.id != id);
+                    gone.map(|i| (i, key))
+                }
+                _ => None,
             }
-        }
+        };
         self.publish();
+        gone
     }
 
     // ── Apply and Undo ───────────────────────────────────────────────────
@@ -1012,16 +1057,7 @@ impl Popup {
             let cards: Vec<Card> = v
                 .issues
                 .iter()
-                .map(|i| Card {
-                    id: i.id,
-                    kind: i.kind,
-                    original: i.original.clone(),
-                    replacement: i.replacement.clone(),
-                    explanation: i.explanation.clone(),
-                    word: i.word_change(&text),
-                    options: i.options.clone(),
-                    basic: i.basic,
-                })
+                .map(|i| Card::from_issue(i, &text))
                 .collect();
             let sure = cards.iter().filter(|c| c.options.is_none()).count();
             FixView { cards, sure }
@@ -1230,7 +1266,7 @@ mod tests {
 
     fn correction(text: &str, original: &str, replacement: &str) -> Correction {
         let at = text.find(original).map(|b| text[..b].encode_utf16().count()).unwrap();
-        Correction { error_type: "grammar".into(), original: original.into(), replacement: replacement.into(), start_index: at, end_index: at + original.encode_utf16().count(), explanation: String::new(), confidence: 0.9 }
+        Correction { error_type: "grammar".into(), original: original.into(), replacement: replacement.into(), start_index: at, end_index: at + original.encode_utf16().count(), explanation: String::new(), confidence: 0.9, group_id: None }
     }
 
     /// A server that finds every fix in `fixes` and answers like the real one for a range.
@@ -1346,6 +1382,7 @@ mod tests {
                     end_index: n(&f["end_index"]),
                     explanation: String::new(),
                     confidence: 0.9,
+                    group_id: None,
                 })
                 .collect();
             let e = c["expected"]["selection"].clone();

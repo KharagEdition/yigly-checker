@@ -1,10 +1,13 @@
-// Settings, opened from the tray: account, apps (per-app off switch), general.
+// Settings, opened from the tray: account, apps (per-app off switch), your dictionary, general.
 
 import { useEffect, useState } from "react";
 import { disable, enable, isEnabled } from "@tauri-apps/plugin-autostart";
-import { errorText, ipc, useSettings, useView } from "../lib/ipc";
+import { errorText, ipc, useDictionary, useSettings, useView } from "../lib/ipc";
+import { countLabel, isTibetanWord, problemText, searchWords } from "../lib/dictionary";
 
-type Tab = "account" | "apps" | "general";
+type Tab = "account" | "apps" | "dictionary" | "general";
+
+const TAB_LABEL: Record<Tab, string> = { account: "Account", apps: "Apps", dictionary: "Dictionary", general: "General" };
 
 /** The backend's plan ids, as the website names them. */
 const PLAN_NAMES: Record<string, string> = { free: "Free", starter: "Starter", premium: "Premium" };
@@ -83,9 +86,9 @@ export function SettingsWindow() {
         <p className="muted">Grammar help in every app. Click the pill beside the field you type in.</p>
       </header>
       <nav className="tabs" role="tablist">
-        {(["account", "apps", "general"] as Tab[]).map((t) => (
+        {(["account", "apps", "dictionary", "general"] as Tab[]).map((t) => (
           <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)}>
-            {t === "account" ? "Account" : t === "apps" ? "Apps" : "General"}
+            {TAB_LABEL[t]}
           </button>
         ))}
       </nav>
@@ -153,6 +156,8 @@ export function SettingsWindow() {
         </section>
       )}
 
+      {tab === "dictionary" && <DictionarySection signedIn={signedIn} />}
+
       {tab === "general" && (
         <section className="stack">
           <label className="switch">
@@ -210,5 +215,80 @@ export function SettingsWindow() {
         {info && !info.apiBaseUrl.includes("herokuapp.com") ? ` · ${info.apiBaseUrl}` : ""}
       </footer>
     </main>
+  );
+}
+
+/** "Your dictionary": words Yigly never flags or changes, in every app signed in to the account. */
+export function DictionarySection({ signedIn }: { signedIn: boolean }) {
+  const list = useDictionary();
+  const [draft, setDraft] = useState("");
+  const [query, setQuery] = useState("");
+  const [problem, setProblem] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const add = async () => {
+    setBusy(true);
+    setProblem(null);
+    try {
+      await ipc.dictionaryAdd(draft);
+      setDraft("");
+    } catch (e) {
+      setProblem(problemText(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const remove = async (word: string) => {
+    setProblem(null);
+    try {
+      await ipc.dictionaryRemove(word);
+    } catch (e) {
+      setProblem(problemText(e));
+    }
+  };
+
+  const words = list?.words ?? [];
+  const shown = searchWords(words, query);
+  return (
+    <section className="stack" aria-label="Your dictionary">
+      <h2>Your dictionary</h2>
+      <p className="muted">
+        Names, places and terms you add here are never flagged or changed — English words and Tibetan words (up to 8 syllables).
+        {signedIn ? " They are kept with your account, so every Yigly app you sign in to uses them." : " Sign in to keep them with your account; until then they stay on this computer."}
+      </p>
+      <form
+        className="row"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void add();
+        }}
+      >
+        <input aria-label="Word to add" placeholder="Add a word" value={draft} maxLength={128} onChange={(e) => setDraft(e.target.value)} />
+        <button type="submit" className="btn pri" disabled={busy || !draft.trim()}>
+          Add
+        </button>
+        <span className="muted right">{countLabel(words.length, list?.max)}</span>
+      </form>
+      {problem && (
+        <p className="error" role="alert">
+          {problem}
+        </p>
+      )}
+      {words.length > 0 && <input aria-label="Search your dictionary" placeholder="Search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} />}
+      {list && words.length === 0 && <p className="muted">No words yet. Add one here, or use "Add to dictionary" on a suggestion.</p>}
+      {words.length > 0 && shown.length === 0 && <p className="muted">No word matches "{query}".</p>}
+      <ul className="dict-list">
+        {shown.map((w) => (
+          <li key={w}>
+            <span className={isTibetanWord(w) ? "bo" : undefined}>{w}</span>
+            <button type="button" className="icon" aria-label={`Remove ${w}`} onClick={() => void remove(w)}>
+              ×
+            </button>
+          </li>
+        ))}
+      </ul>
+      {list && list.pending > 0 && signedIn && <p className="muted">Some changes will reach your account when Yigly is online.</p>}
+    </section>
   );
 }

@@ -24,6 +24,10 @@ src-tauri/src/
   popup.rs                selection popup: tabs, ranged Fix, apply / Undo plans, write executor
   placement.rs            where the pill and card go
   settings.rs             per-app off switch, check while typing, pause
+  dictionary.rs           personal dictionary matcher: port of backend/src/utils/basic-check/dictionary.ts,
+                          tested against every case of shared/rule-fixtures/dictionary.json
+  dictionary_store.rs     the list on this computer (dictionary.json), sync with /v1/user/dictionary,
+                          "you often keep this word" counts
 src/                      React UI: Pill, CardWindow (cards, Accept / Accept all, Undo, thumbs,
                           "Report a problem with this check"), SettingsWindow
 ```
@@ -58,6 +62,16 @@ tools (`src-tauri/src/privacy.rs`), or browser windows on bank and payment pages
 the clipboard are kept out of Clipboard History and Cloud Clipboard, and the user's clipboard is put back.
 Open fixes for the last 10 fields are kept in memory for up to an hour, so going back to a field shows
 them again without a new check; they are never written to disk and are forgotten on sign-out or quit.
+
+**Personal dictionary** ([plan](../docs/engineering/PERSONAL-DICTIONARY-PLAN.md)). The words a user adds
+("Add to dictionary" on a card, or Settings → Dictionary) are kept in `dictionary.json` in the app's
+config folder and, when signed in, with the account (`GET`/`POST /v1/user/dictionary`; words added while
+signed out join the account's list on sign-in). With a check, only the words that occur in the text
+sent go with it (`dictionary`, at most 200). Every answer (AI, server rules, instant rules) is filtered
+on the computer, so no suggestion changes one of the words. How often a word was dismissed (for "You
+often keep X. Add it to your dictionary?") stays in the same file and never leaves the computer; it is
+counted per field under a hash, never with the text. Sign-out clears the file. Words are never logged.
+Only Settings and the hidden rules window can read the list (`dictionary_list` checks the window).
 
 ## Sign-in
 

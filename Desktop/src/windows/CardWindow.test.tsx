@@ -358,3 +358,66 @@ describe("CardWindow", () => {
     expect(screen.getByRole("tab", { name: "Review" }).getAttribute("aria-selected")).toBe("true");
   });
 });
+
+describe("CardWindow → personal dictionary", () => {
+  const samye = (o: Partial<View["cards"][number]> = {}) => ({
+    id: 5,
+    type: "spelling" as const,
+    original: "Samye",
+    replacement: "Same",
+    explanation: "Spelling",
+    word: { before: "Samye", after: "Same", start: 0, end: 5 },
+    options: null,
+    dictionaryWord: "Samye",
+    offerAdd: false,
+    ...o,
+  });
+
+  it("adds the card's word, says so, and Undo takes it out again", async () => {
+    invoke.mockImplementation((cmd: string) => Promise.resolve(cmd === "dictionary_add" ? "Samye" : undefined));
+    render(<CardWindow view={view({ cards: [samye()] })} />);
+    fireEvent.click(screen.getByRole("button", { name: "Add Samye to your dictionary" }));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("dictionary_add", { word: "Samye" }));
+    expect(await screen.findByText(/to your dictionary ·/)).toBeTruthy();
+    fireEvent.click(screen.getByText("Undo"));
+    expect(invoke).toHaveBeenCalledWith("dictionary_remove", { word: "Samye" });
+    expect(screen.queryByText(/to your dictionary ·/)).toBeNull();
+  });
+
+  it("offers no dictionary action on a card that is not one word", () => {
+    render(<CardWindow view={view()} />);
+    expect(screen.queryByText("Add to dictionary")).toBeNull();
+  });
+
+  it("says why a word can't be added (the list is full)", async () => {
+    invoke.mockImplementation((cmd: string) => (cmd === "dictionary_add" ? Promise.reject("list_full") : Promise.resolve()));
+    render(<CardWindow view={view({ cards: [samye()] })} />);
+    fireEvent.click(screen.getByText("Add to dictionary"));
+    expect(await screen.findByText(/Your dictionary is full \(1,000 words\)/)).toBeTruthy();
+  });
+
+  it("asks about a word the user keeps dismissing: Add, Not now, Never", async () => {
+    invoke.mockImplementation((cmd: string, args?: { answer?: string }) => Promise.resolve(cmd === "dictionary_offer_answer" && args?.answer === "add" ? "Samye" : null));
+    render(<CardWindow view={view({ cards: [samye({ offerAdd: true })] })} />);
+    expect(screen.getByText(/You often keep/)).toBeTruthy();
+    expect(screen.queryByText("Add to dictionary")).toBeNull();
+    fireEvent.click(screen.getByText("Not now"));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("dictionary_offer_answer", { word: "Samye", answer: "not_now" }));
+    fireEvent.click(screen.getByText("Never for this word"));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("dictionary_offer_answer", { word: "Samye", answer: "never" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add" }));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("dictionary_offer_answer", { word: "Samye", answer: "add" }));
+    expect(await screen.findByText(/to your dictionary ·/)).toBeTruthy();
+  });
+
+  it("counts Wrong suggestion as keeping the word, and opens the form", async () => {
+    render(<CardWindow view={view({ cards: [samye()] })} />);
+    fireEvent.click(screen.getByText("Wrong suggestion?"));
+    expect(invoke).toHaveBeenCalledWith("wrong_suggestion", { id: 5 });
+  });
+
+  it("shows a Tibetan word in the Tibetan font", () => {
+    const { container } = render(<CardWindow view={view({ cards: [samye({ original: "བསམ་ཡས", dictionaryWord: "བསམ་ཡས", offerAdd: true, word: { before: "བསམ་ཡས", after: "བསམ་ཡེ", start: 0, end: 6 } })] })} />);
+    expect(container.querySelector(".offer b.bo")?.textContent).toBe("བསམ་ཡས");
+  });
+});

@@ -16,6 +16,7 @@ use tauri::{AppHandle, Emitter, LogicalSize, Manager, PhysicalPosition, WebviewW
 use tokio::sync::oneshot;
 
 use crate::api::{ApiClient, AssistApi, Tokens};
+use crate::dictionary_store::Dictionary;
 use crate::issue::{from_utf16, utf16};
 use crate::placement;
 use crate::popup::{self, Popup, PopupView, Target, WritePlan, WriteResult};
@@ -176,6 +177,24 @@ pub struct Assistant {
     /// Selection assist's popup state (tabs, results, Undo).
     pub popup: Arc<Popup>,
     sel: Mutex<SelWatch>,
+    /// The personal dictionary (dictionary_store.rs).
+    pub dictionary: Arc<Dictionary>,
+}
+
+/// The key a dismissal is counted under for "you often keep this word": the field (and app), as a
+/// hash, so the same field counts once and the file never holds the field's id or text.
+pub fn text_key(field_key: &str) -> String {
+    use std::hash::{Hash, Hasher};
+    let mut h = std::collections::hash_map::DefaultHasher::new();
+    field_key.hash(&mut h);
+    format!("{:016x}", h.finish())
+}
+
+/// Fills in each card's "Add it to your dictionary?" question.
+pub fn ask_to_add(cards: &mut [Card], dictionary: &Dictionary) {
+    for c in cards.iter_mut() {
+        c.offer_add = c.dictionary_word.as_deref().is_some_and(|w| dictionary.should_offer(w));
+    }
 }
 
 /// The hovered fix the card shows, while it is still one of the fixes: an id that went (accepted,
@@ -200,7 +219,7 @@ fn pill_kind(s: &SessionState, signed_in: bool) -> PillKind {
 }
 
 impl Assistant {
-    pub fn new(handle: AppHandle, session: Session, api: ApiClient, tokens: Arc<Mutex<Tokens>>, settings_path: PathBuf) -> Self {
+    pub fn new(handle: AppHandle, session: Session, api: ApiClient, tokens: Arc<Mutex<Tokens>>, settings_path: PathBuf, dictionary: Arc<Dictionary>) -> Self {
         let settings = Settings::load(&settings_path);
         session.set_auto_check(settings.auto_check);
         let popup_handle = handle.clone();
@@ -212,6 +231,7 @@ impl Assistant {
                 }
             }),
         ));
+        popup.set_dictionary(dictionary.clone());
         Assistant {
             handle,
             session,
@@ -232,6 +252,52 @@ impl Assistant {
             pause_item: Mutex::new(None),
             popup,
             sel: Mutex::new(SelWatch::default()),
+            dictionary,
+        }
+    }
+
+    /// The personal dictionary changed (here, in Settings, or by a sync): cards that touch a word
+    /// go, and the windows that show or use the list are told to read it again. The event carries
+    /// no words: a JavaScript listener gets events sent to any window, so the list itself is only
+    /// handed out by `dictionary_list`, which checks the window (Settings and the rules window).
+    pub fn dictionary_changed(&self) {
+        self.session.dictionary_changed();
+        self.popup.dictionary_changed();
+        let _ = self.handle.emit("dictionary_changed", ());
+        self.publish();
+        self.publish_selection();
+    }
+
+    /// The text key of the field being written in now.
+    fn current_text_key(&self) -> Option<String> {
+        let field = self.field.lock().unwrap().as_ref().map(|f| f.key.clone());
+        field.or_else(|| self.last_key.lock().unwrap().clone()).map(|k| text_key(&k))
+    }
+
+    /// Dismiss on a card: the fix goes, and its word is counted for "Add it to your dictionary?".
+    pub fn dismiss(&self, id: u32) {
+        if let Some(issue) = self.session.dismiss(id) {
+            if let Some(key) = self.current_text_key() {
+                self.dictionary.note_dismissal(&issue.original, &key);
+                // Other cards on the same word may now ask.
+                self.publish();
+            }
+        }
+    }
+
+    /// "Wrong suggestion?" counts as a dismissal of the word (the card stays until the form is sent).
+    pub fn wrong_suggestion(&self, id: u32) {
+        if let (Some(issue), Some(key)) = (self.session.issue(id), self.current_text_key()) {
+            self.dictionary.note_dismissal(&issue.original, &key);
+            self.publish();
+        }
+    }
+
+    /// Dismiss in the selection popup: counted like the card's.
+    pub fn popup_dismiss(&self, id: u32) {
+        if let Some((issue, field)) = self.popup.dismiss(id) {
+            self.dictionary.note_dismissal(&issue.original, &text_key(&field));
+            self.publish_selection();
         }
     }
 
@@ -247,8 +313,10 @@ impl Assistant {
             let s = self.settings.lock().unwrap();
             (s.pill_dock, s.auto_check)
         };
+        let mut cards = cards(&session);
+        ask_to_add(&mut cards, &self.dictionary);
         View {
-            cards: cards(&session),
+            cards,
             pill: pill_kind(&session, signed_in),
             count: session.issues.len(),
             app: self.field.lock().unwrap().as_ref().map(|f| f.app.clone()),
@@ -315,6 +383,8 @@ impl Assistant {
     /// tokens and every field's text and fixes (in memory), then shows "Sign in".
     pub fn signed_out(&self) {
         forget_account(&self.session, &self.tokens);
+        // The words belong to the account, the dismissal counts to whoever used the computer.
+        self.dictionary.clear();
         crate::auth::clear_refresh_token();
         if self.card_open.load(Ordering::SeqCst) {
             self.close_card();
@@ -967,6 +1037,9 @@ impl Assistant {
 
     pub fn selection_view(&self) -> PopupView {
         let mut v = self.popup.view();
+        if let popup::TabState::Ready { value } = &mut v.fix {
+            ask_to_add(&mut value.cards, &self.dictionary);
+        }
         v.close_on_outside_click = self.settings.lock().unwrap().close_selection_popup_on_outside_click;
         v
     }
@@ -1297,11 +1370,49 @@ mod tests {
         async fn check(&self, text: &str) -> Result<CheckResult, ApiError> {
             let at = text.find("has").map(|b| text[..b].encode_utf16().count());
             let corrections = at
-                .map(|s| Correction { error_type: "grammar".into(), original: "has".into(), replacement: "have".into(), start_index: s, end_index: s + 3, explanation: String::new(), confidence: 0.9 })
+                .map(|s| Correction { error_type: "grammar".into(), original: "has".into(), replacement: "have".into(), start_index: s, end_index: s + 3, explanation: String::new(), confidence: 0.9, group_id: None })
                 .into_iter()
                 .collect();
             Ok(CheckResult { response: CheckResponse { original: text.into(), corrections, possible_issues: vec![], honorific_register: None, meta: None, selection: None, fallback: None }, request_id: "r".into() })
         }
+    }
+
+    #[test]
+    fn the_text_key_is_stable_per_field_and_never_the_field_id() {
+        let a = super::text_key("0x1234:42.7.1");
+        assert_eq!(a, super::text_key("0x1234:42.7.1"), "the same field counts once");
+        assert_ne!(a, super::text_key("0x1234:42.7.2"));
+        assert!(!a.contains("1234") && a.len() == 16);
+    }
+
+    #[tokio::test]
+    async fn a_card_asks_to_add_a_word_after_three_dismissals_in_different_fields() {
+        use crate::dictionary_store::{tests::FakeServer, Dictionary};
+        let d = Dictionary::load(None, FakeServer::new(&[]));
+        let card = |original: &str| Card {
+            id: 1,
+            kind: crate::issue::IssueType::Spelling,
+            original: original.into(),
+            replacement: "Same".into(),
+            explanation: String::new(),
+            word: crate::issue::WordChange { before: original.into(), after: "Same".into(), start: 0, end: original.len() },
+            options: None,
+            basic: false,
+            dictionary_word: crate::dictionary::word_from_span(original),
+            offer_add: false,
+        };
+        let mut cards = vec![card("Samye"), card("Samye is")];
+        for field in ["f1", "f2", "f2", "f3"] {
+            ask_to_add(&mut cards, &d);
+            assert!(!cards[0].offer_add, "not yet");
+            d.note_dismissal("Samye", &super::text_key(field));
+        }
+        ask_to_add(&mut cards, &d);
+        assert!(cards[0].offer_add, "three different fields");
+        assert!(!cards[1].offer_add, "two words: never asked");
+        d.add("Samye").unwrap();
+        ask_to_add(&mut cards, &d);
+        assert!(!cards[0].offer_add, "in the dictionary now");
     }
 
     #[test]

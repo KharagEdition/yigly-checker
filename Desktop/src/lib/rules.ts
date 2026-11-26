@@ -7,6 +7,7 @@
 // The rules are the shared code (shared/basic-check/), the same as the extension and the web editor.
 
 import type { BasicAnswer } from "../../../shared/basic-check/basic";
+import { importDictionaryWords, type HarperWordList } from "../../../shared/basic-check/harper-words";
 import type { View } from "./types";
 
 /** Pause after the last change before the rules read the text (they are free and local). */
@@ -71,6 +72,49 @@ export function createRulesRunner(deps: RulesDeps) {
         timer = null;
         void run(text);
       }, deps.pauseMs ?? RULES_PAUSE_MS);
+    },
+  };
+}
+
+type ImportWords = (harper: HarperWordList, words: readonly string[], previous: readonly string[]) => Promise<void>;
+
+/**
+ * The user's personal dictionary in the rules window: the words each check filters with
+ * (`basicCheck(…, words)`), and Harper's word list kept in step (`importDictionaryWords`; a removal
+ * clears and re-imports, as harper.js cannot remove one word). The list comes from the core
+ * (`dictionary_list` at start, the `dictionary` event on each change) and stays in this window.
+ */
+export function createWordList(importWords: ImportWords = importDictionaryWords) {
+  let words: string[] = [];
+  let harper: HarperWordList | null = null;
+  let imported: string[] = [];
+  let chain: Promise<void> = Promise.resolve();
+  const same = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((w, i) => w === b[i]);
+  // One import at a time, always towards the latest list.
+  const follow = () => {
+    chain = chain
+      .then(async () => {
+        if (!harper || same(words, imported)) return;
+        const want = words;
+        await importWords(harper, want, imported);
+        imported = want;
+      })
+      .catch(() => {
+        // Harper is a second guard (basicCheck's filter is the first): try again on the next change.
+      });
+    return chain;
+  };
+  return {
+    words: (): readonly string[] => words,
+    set(next: readonly string[]) {
+      words = [...next];
+      return follow();
+    },
+    /** Harper is ready (its Himalayan words imported): give it the user's words too. */
+    attach(h: HarperWordList) {
+      harper = h;
+      imported = [];
+      return follow();
     },
   };
 }

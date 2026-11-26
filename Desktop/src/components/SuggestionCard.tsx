@@ -1,9 +1,11 @@
 // One suggestion: the word before → after, why, Accept / Dismiss, "Wrong suggestion?".
 // A possible issue (a Tibetan rule is unsure) shows the words, why, one button per option and
 // "Keep as is": the text changes only if the user picks an option (as on the website).
+// A card on one word also offers "Add to dictionary", and after the user kept the word 3 times
+// asks "You often keep X. Add it to your dictionary?" (plan PERSONAL-DICTIONARY-PLAN.md §3.4).
 
 import { changeKind, isTibetan, TYPE_LABEL } from "../lib/labels";
-import type { Card } from "../lib/types";
+import type { Card, OfferAnswer } from "../lib/types";
 
 export function SuggestionCard({
   card,
@@ -11,6 +13,8 @@ export function SuggestionCard({
   onAccept,
   onDismiss,
   onWrong,
+  onAddWord,
+  onOffer,
 }: {
   card: Card;
   busy: boolean;
@@ -19,8 +23,13 @@ export function SuggestionCard({
   onDismiss: () => void;
   /** "Wrong suggestion?" (left out where there is no feedback form: the selection popup). */
   onWrong?: () => void;
+  /** "Add to dictionary" (left out: no such action). */
+  onAddWord?: (word: string) => void;
+  /** The answer to "Add it to your dictionary?". */
+  onOffer?: (word: string, answer: OfferAnswer) => void;
 }) {
   const bo = isTibetan(card.word.before + card.word.after) ? " bo" : "";
+  const dictionary = <DictionaryAction card={card} busy={busy} onAddWord={onAddWord} onOffer={onOffer} />;
   if (card.options) {
     return (
       <article className="card possible" aria-label="Possible issue">
@@ -46,6 +55,7 @@ export function SuggestionCard({
             </button>
           )}
         </div>
+        {dictionary}
       </article>
     );
   }
@@ -86,6 +96,49 @@ export function SuggestionCard({
           </button>
         )}
       </div>
+      {dictionary}
     </article>
+  );
+}
+
+/** "Add to dictionary", or the question once the user has kept the word 3 times. */
+function DictionaryAction({
+  card,
+  busy,
+  onAddWord,
+  onOffer,
+}: {
+  card: Card;
+  busy: boolean;
+  onAddWord?: (word: string) => void;
+  onOffer?: (word: string, answer: OfferAnswer) => void;
+}) {
+  const word = card.dictionaryWord;
+  if (!word || !onAddWord) return null;
+  const bo = isTibetan(word) ? "bo" : undefined;
+  if (card.offerAdd && onOffer) {
+    return (
+      <div className="offer" role="group" aria-label="Add to your dictionary?">
+        <p>
+          You often keep <b className={bo}>{word}</b>. Add it to your dictionary?
+        </p>
+        <div className="row">
+          <button type="button" className="btn pri" disabled={busy} onClick={() => onOffer(word, "add")}>
+            Add
+          </button>
+          <button type="button" className="btn" disabled={busy} onClick={() => onOffer(word, "not_now")}>
+            Not now
+          </button>
+          <button type="button" className="link" disabled={busy} onClick={() => onOffer(word, "never")}>
+            Never for this word
+          </button>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <button type="button" className="link dict-add" disabled={busy} aria-label={`Add ${word} to your dictionary`} onClick={() => onAddWord(word)}>
+      Add to dictionary
+    </button>
   );
 }

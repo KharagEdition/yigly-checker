@@ -16,6 +16,8 @@ use tokio::runtime::Handle;
 use tokio::task::JoinHandle;
 
 use crate::api::{ApiError, CheckApi, CheckResponse};
+use crate::dictionary::{self as dict, MAX_WORDS_PER_CHECK};
+use crate::dictionary_store::Dictionary;
 use crate::issue::{replace_range, utf16, IssueType, ReviewIssue, WordChange};
 use crate::offsets;
 use crate::text_access::same_text;
@@ -139,23 +141,33 @@ pub struct Card {
     /// Found by the instant rules on this device (or the server's rules when the AI was down), not by
     /// the AI: left out of feedback on the AI check.
     pub basic: bool,
+    /// The word "Add to dictionary" would add: the span when it is one valid entry (possessive
+    /// dropped). None: the card offers no such action.
+    pub dictionary_word: Option<String>,
+    /// The user often dismisses this word: the card asks whether to add it (filled in by the
+    /// assistant, which has the dismissal counts).
+    pub offer_add: bool,
 }
 
-pub fn cards(state: &SessionState) -> Vec<Card> {
-    state
-        .issues
-        .iter()
-        .map(|i| Card {
+impl Card {
+    pub fn from_issue(i: &ReviewIssue, text: &str) -> Card {
+        Card {
             id: i.id,
             kind: i.kind,
             original: i.original.clone(),
             replacement: i.replacement.clone(),
             explanation: i.explanation.clone(),
-            word: i.word_change(&state.text),
+            word: i.word_change(text),
             options: i.options.clone(),
             basic: i.basic,
-        })
-        .collect()
+            dictionary_word: dict::word_from_span(&i.original),
+            offer_add: false,
+        }
+    }
+}
+
+pub fn cards(state: &SessionState) -> Vec<Card> {
+    state.issues.iter().map(|i| Card::from_issue(i, &state.text)).collect()
 }
 
 pub type Listener = Arc<dyn Fn(&SessionState) + Send + Sync>;
@@ -255,6 +267,9 @@ pub struct Session {
     rt: Handle,
     listener: Listener,
     debounce: Duration,
+    /// The personal dictionary: its words are sent with each check, and no fix that touches one
+    /// is ever shown. None in tests that do not need it.
+    dictionary: Option<Arc<Dictionary>>,
 }
 
 pub const TRIGGER_BUTTON: &str = "button";
@@ -320,7 +335,41 @@ impl Session {
     }
 
     pub fn with_debounce(api: Arc<dyn CheckApi>, rt: Handle, listener: Listener, debounce: Duration) -> Self {
-        Session { inner: Arc::new(Mutex::new(Inner::default())), parked: Arc::default(), api, rt, listener, debounce }
+        Session { inner: Arc::new(Mutex::new(Inner::default())), parked: Arc::default(), api, rt, listener, debounce, dictionary: None }
+    }
+
+    /// Uses `dictionary` for every check from now on (set before the session is cloned).
+    pub fn with_dictionary(mut self, dictionary: Arc<Dictionary>) -> Self {
+        self.dictionary = Some(dictionary);
+        self
+    }
+
+    /// The personal dictionary's words now.
+    fn words(&self) -> Vec<String> {
+        self.dictionary.as_ref().map(|d| d.words()).unwrap_or_default()
+    }
+
+    /// The personal dictionary changed: every fix that touches one of its words goes at once, in
+    /// this field and the ones kept for later (plan §3.3 "Words already on screen"). No new check.
+    pub fn dictionary_changed(&self) {
+        let words = self.words();
+        if words.is_empty() {
+            return;
+        }
+        for p in self.parked.lock().unwrap().iter_mut() {
+            let st = &mut p.snap.state;
+            st.issues = dict::drop_touching(std::mem::take(&mut st.issues), &st.text, &words);
+        }
+        let changed = {
+            let mut inner = self.inner.lock().unwrap();
+            let before = inner.state.issues.len();
+            let text = inner.state.text.clone();
+            inner.state.issues = dict::drop_touching(std::mem::take(&mut inner.state.issues), &text, &words);
+            inner.state.issues.len() != before
+        };
+        if changed {
+            self.publish();
+        }
     }
 
     pub fn state(&self) -> SessionState {
@@ -468,7 +517,10 @@ impl Session {
                 return false;
             }
             let kept: Vec<ReviewIssue> = inner.state.issues.iter().filter(|i| !i.basic).cloned().collect();
-            let fresh = ReviewIssue::anchor(offsets::remap(to_issues(response), text, &response.original), text);
+            // The rules window filters with the dictionary already; this is the guarantee.
+            let words = self.words();
+            let response = &dict::filter_response(response, &words);
+            let fresh = dict::drop_touching(ReviewIssue::anchor(offsets::remap(to_issues(response), text, &response.original), text), text, &words);
             let mut issues = kept.clone();
             for f in fresh {
                 if inner.dismissed.contains(&key(&f)) || kept.iter().any(|k| f.start < k.end && k.start < f.end) {
@@ -611,7 +663,17 @@ impl Session {
         };
         self.publish();
         log::debug!("check window offset={offset} chars={}", utf16(&part).len());
-        let mut result = self.api.check(&part).await;
+        if let Some(d) = &self.dictionary {
+            // A copy older than 10 minutes is fetched again, without holding up this check.
+            if d.is_stale() {
+                let d = d.clone();
+                self.rt.spawn(async move { d.sync_if_stale().await });
+            }
+        }
+        let words = self.words();
+        // Only the dictionary's words that occur in the text sent (plan §3.3).
+        let in_text = |p: &str| dict::words_in_text(p, &words, MAX_WORDS_PER_CHECK);
+        let mut result = self.api.check_with(&part, &in_text(&part)).await;
         let (offset, part) = match &result {
             // The plan takes fewer characters than the server: remember that and check a
             // smaller window around the caret instead of giving up.
@@ -630,7 +692,7 @@ impl Session {
                             inner.max_chars = max;
                             check_window(&text, inner.caret, max)
                         };
-                        result = self.api.check(&smaller.1).await;
+                        result = self.api.check_with(&smaller.1, &in_text(&smaller.1)).await;
                         smaller
                     }
                     _ => (offset, part),
@@ -663,10 +725,12 @@ impl Session {
                     return;
                 }
             }
-            self.api.check(&part).await
+            self.api.check_with(&part, &in_text(&part)).await
         } else {
             result
         };
+        // A word added while the check was on its way counts too.
+        let words = self.words();
         {
             let mut inner = self.inner.lock().unwrap();
             if inner.state.text != text {
@@ -684,13 +748,14 @@ impl Session {
                     // check, and the text stays unchecked (the next check asks the AI again). The
                     // fixes already shown (this device's rules, AI fixes kept on untouched words)
                     // stay; the server's rules only add fixes that do not overlap them.
-                    let on_part = offsets::remap(to_issues(&r.response), &part, &r.response.original);
+                    let response = dict::filter_response(&r.response, &words);
+                    let on_part = offsets::remap(to_issues(&response), &part, &response.original);
                     let on_text: Vec<ReviewIssue> = on_part
                         .into_iter()
                         .filter_map(|i| Some(ReviewIssue { start: i.start.checked_add(offset)?, end: i.end.checked_add(offset)?, ..i }))
                         .collect();
                     let mut issues = inner.state.issues.clone();
-                    for f in ReviewIssue::anchor(on_text, &text) {
+                    for f in dict::drop_touching(ReviewIssue::anchor(on_text, &text), &text, &words) {
                         if inner.dismissed.contains(&key(&f)) || issues.iter().any(|k| f.start < k.end && k.start < f.end) {
                             continue;
                         }
@@ -703,14 +768,17 @@ impl Session {
                     inner.state.fallback = true;
                 }
                 Ok(r) => {
-                    let on_part = offsets::remap(to_issues(&r.response), &part, &r.response.original);
+                    let response = dict::filter_response(&r.response, &words);
+                    let on_part = offsets::remap(to_issues(&response), &part, &response.original);
                     // Offsets come from the server: one that does not fit is dropped, never wrapped.
                     let on_text = on_part.into_iter().filter_map(|i| {
                         let (start, end) = (i.start.checked_add(offset)?, i.end.checked_add(offset)?);
                         Some(ReviewIssue { start, end, ..i })
                     });
-                    let found: Vec<ReviewIssue> =
-                        ReviewIssue::anchor(on_text.collect(), &text).into_iter().filter(|i| !inner.dismissed.contains(&key(i))).collect();
+                    let found: Vec<ReviewIssue> = dict::drop_touching(ReviewIssue::anchor(on_text.collect(), &text), &text, &words)
+                        .into_iter()
+                        .filter(|i| !inner.dismissed.contains(&key(i)))
+                        .collect();
                     let issues: Vec<ReviewIssue> = found.into_iter().map(|i| ReviewIssue { id: inner.take_id(), ..i }).collect();
                     let meta = r.response.meta.clone().unwrap_or_default();
                     let s = &mut inner.state;
@@ -917,16 +985,25 @@ impl Session {
         Some(applied)
     }
 
-    pub fn dismiss(&self, id: u32) {
-        {
+    /// Dismisses one fix; returns it (the caller counts the word for "Add it to your dictionary?").
+    pub fn dismiss(&self, id: u32) -> Option<ReviewIssue> {
+        let issue = {
             let mut inner = self.inner.lock().unwrap();
-            if let Some(issue) = inner.state.issues.iter().find(|i| i.id == id).cloned() {
-                inner.dismissed.insert(key(&issue));
-                record(&mut inner.outcomes, &issue, "dismissed");
+            let issue = inner.state.issues.iter().find(|i| i.id == id).cloned();
+            if let Some(issue) = &issue {
+                inner.dismissed.insert(key(issue));
+                record(&mut inner.outcomes, issue, "dismissed");
             }
             inner.state.issues.retain(|i| i.id != id);
-        }
+            issue
+        };
         self.publish();
+        issue
+    }
+
+    /// The open fix `id`, if it is still there.
+    pub fn issue(&self, id: u32) -> Option<ReviewIssue> {
+        self.inner.lock().unwrap().state.issues.iter().find(|i| i.id == id).cloned()
     }
 
     /// Puts back the text from before the last change, one step at a time.
@@ -1239,6 +1316,7 @@ mod tests {
             end_index: utf16(&t[..start]).len() + utf16(original).len(),
             explanation: "fix".into(),
             confidence: 0.9,
+            group_id: None,
         }
     }
 
@@ -2452,5 +2530,145 @@ I has a apple", "fine text. ".repeat(100)); // 1 100 chars, two paragraphs
         let shown: Vec<(&str, &str)> = st.issues.iter().map(|i| (i.original.as_str(), i.replacement.as_str())).collect();
         assert_eq!(shown, vec![("has", "had"), ("a apple", "an apple")], "\"apple\" overlaps the instant fix");
         assert!(st.issues.iter().all(|i| i.basic));
+    }
+}
+
+#[cfg(test)]
+mod dictionary_tests {
+    //! The personal dictionary in the session: words sent with a check, every answer filtered, and
+    //! a word added while cards are on screen takes its cards away (plan §3.3).
+    use super::*;
+    use crate::api::{CheckResult, Correction};
+    use crate::dictionary_store::tests::FakeServer;
+    use async_trait::async_trait;
+
+    /// Proposes "Samye → Same" (with "are → is" in its group) and "teh → the", and keeps the
+    /// dictionary each check sent.
+    struct Server {
+        sent: Mutex<Vec<Vec<String>>>,
+    }
+
+    fn fix(t: &str, original: &str, replacement: &str, group: Option<&str>) -> Correction {
+        let at = utf16(&t[..t.find(original).unwrap()]).len();
+        Correction {
+            error_type: "spelling".into(),
+            original: original.into(),
+            replacement: replacement.into(),
+            start_index: at,
+            end_index: at + utf16(original).len(),
+            explanation: String::new(),
+            confidence: 0.9,
+            group_id: group.map(str::to_string),
+        }
+    }
+
+    fn answer(t: &str) -> CheckResponse {
+        let mut corrections = vec![];
+        if t.contains("Samye") {
+            corrections.push(fix(t, "Samye", "Same", Some("g1")));
+        }
+        if t.contains(" are ") {
+            corrections.push(fix(t, "are", "is", Some("g1")));
+        }
+        if t.contains("teh") {
+            corrections.push(fix(t, "teh", "the", None));
+        }
+        CheckResponse { original: t.into(), corrections, possible_issues: vec![], honorific_register: None, meta: None, selection: None, fallback: None }
+    }
+
+    #[async_trait]
+    impl CheckApi for Server {
+        async fn check(&self, text: &str) -> Result<CheckResult, ApiError> {
+            self.check_with(text, &[]).await
+        }
+        async fn check_with(&self, text: &str, dictionary: &[String]) -> Result<CheckResult, ApiError> {
+            self.sent.lock().unwrap().push(dictionary.to_vec());
+            Ok(CheckResult { response: answer(text), request_id: "r".into() })
+        }
+    }
+
+    fn setup(words: &[&str]) -> (Session, Arc<Server>, Arc<Dictionary>) {
+        let server = Arc::new(Server { sent: Mutex::new(vec![]) });
+        let account = FakeServer::new(&[]);
+        account.signed_in.store(false, std::sync::atomic::Ordering::SeqCst);
+        let d = Arc::new(Dictionary::load(None, account));
+        for w in words {
+            d.add(w).unwrap();
+        }
+        let s = Session::new(server.clone(), Handle::current(), Arc::new(|_| {})).with_dictionary(d.clone());
+        (s, server, d)
+    }
+
+    fn shown(s: &Session) -> Vec<String> {
+        s.state().issues.iter().map(|i| i.original.clone()).collect()
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_check_sends_only_the_words_in_its_text_and_shows_no_fix_that_touches_one() {
+        let (s, server, _d) = setup(&["Samye", "Lhasa", "momo"]);
+        s.set_text("Samye are near teh hill");
+        s.check(TRIGGER_BUTTON);
+        tokio::time::sleep(Duration::from_secs(1)).await;
+        assert_eq!(*server.sent.lock().unwrap(), vec![vec!["Samye".to_string()]], "Lhasa and momo are not in the text");
+        assert_eq!(shown(&s), vec!["teh"], "Samye → Same goes, and its group (are → is) with it");
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn no_words_nothing_sent_and_nothing_dropped() {
+        let (s, server, _d) = setup(&[]);
+        s.set_text("Samye are near teh hill");
+        s.check(TRIGGER_BUTTON);
+        tokio::time::sleep(Duration::from_secs(1)).await;
+        assert_eq!(*server.sent.lock().unwrap(), vec![Vec::<String>::new()]);
+        assert_eq!(s.state().issues.len(), 3);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn adding_a_word_takes_away_the_cards_that_touch_it_at_once() {
+        let (s, server, d) = setup(&[]);
+        s.set_text("Samye is near teh hill");
+        s.check(TRIGGER_BUTTON);
+        tokio::time::sleep(Duration::from_secs(1)).await;
+        assert_eq!(s.state().issues.len(), 2);
+        // A field kept for later loses its card on the word too.
+        s.park("field-a");
+        s.set_text("Samye and teh");
+        s.check(TRIGGER_BUTTON);
+        tokio::time::sleep(Duration::from_secs(1)).await;
+        assert_eq!(s.state().issues.len(), 2);
+        d.add("Samye").unwrap();
+        s.dictionary_changed();
+        assert_eq!(shown(&s), vec!["teh"]);
+        assert_eq!(server.sent.lock().unwrap().len(), 2, "no new check");
+        s.park("field-b");
+        assert!(s.resume("field-a", "Samye is near teh hill", None));
+        assert_eq!(shown(&s), vec!["teh"]);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn an_instant_answer_is_filtered_too() {
+        let (s, _server, _d) = setup(&["samye"]);
+        let t = "SAMYE is near teh hill";
+        s.set_text(t);
+        // A lowercase entry matches any case.
+        let mut r = answer(t);
+        r.corrections.push(fix(t, "SAMYE", "SAME", None));
+        assert!(s.set_instant(t, &r));
+        assert_eq!(shown(&s), vec!["teh"]);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn dismiss_returns_the_fix_for_the_dismissal_counts() {
+        let (s, _server, _d) = setup(&[]);
+        s.set_text("Samye is near teh hill");
+        s.check(TRIGGER_BUTTON);
+        tokio::time::sleep(Duration::from_secs(1)).await;
+        let id = s.state().issues[0].id;
+        assert_eq!(s.issue(id).map(|i| i.original), Some("Samye".to_string()));
+        assert_eq!(s.dismiss(id).map(|i| i.original), Some("Samye".to_string()));
+        assert!(s.dismiss(id).is_none());
+        let card = cards(&s.state());
+        assert_eq!(card[0].dictionary_word.as_deref(), Some("teh"), "one valid word: the card can add it");
+        assert!(!card[0].offer_add, "the assistant fills the question in");
     }
 }

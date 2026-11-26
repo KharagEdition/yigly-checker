@@ -2,7 +2,7 @@ import { Dialect, LocalLinter } from "harper.js";
 import { binaryInlined } from "harper.js/binaryInlined";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { basicCheck, lazyLinter } from "../../../shared/basic-check/basic";
-import { createRulesRunner, RULES_PAUSE_MS } from "./rules";
+import { createRulesRunner, createWordList, RULES_PAUSE_MS } from "./rules";
 import type { View } from "./types";
 import { DEV_FS_ALLOW } from "../../vite.config";
 
@@ -168,5 +168,51 @@ describe("the dev server's file access (R6)", () => {
         expect(inAllowed(target), `${name} loads ${spec}`).toBe(true);
       }
     }
+  });
+});
+
+describe("the personal dictionary in the rules window", () => {
+  const harper = () => ({ importWords: vi.fn(async () => {}), clearWords: vi.fn(async () => {}) });
+
+  it("holds the latest list for the next check, as a copy", async () => {
+    const list = createWordList(async () => {});
+    expect(list.words()).toEqual([]);
+    const words = ["Samye"];
+    await list.set(words);
+    words.push("changed later");
+    expect(list.words()).toEqual(["Samye"]);
+  });
+
+  it("gives Harper the words once it is ready, then each change, one import at a time", async () => {
+    const calls: [string[], string[]][] = [];
+    const list = createWordList(async (_h, words, previous) => {
+      calls.push([[...words], [...previous]]);
+    });
+    await list.set(["Samye"]);
+    // No Harper yet (it loads only when English is checked).
+    expect(calls).toEqual([]);
+    await list.attach(harper());
+    await list.set(["Samye", "Tenzin"]);
+    await list.set(["Tenzin"]);
+    await list.set(["Tenzin"]);
+    expect(calls).toEqual([
+      [["Samye"], []],
+      [["Samye", "Tenzin"], ["Samye"]],
+      [["Tenzin"], ["Samye", "Tenzin"]],
+    ]);
+  });
+
+  it("tries again on the next change when Harper failed to take the words", async () => {
+    let fail = true;
+    const seen: string[][] = [];
+    const list = createWordList(async (_h, words) => {
+      if (fail) throw new Error("wasm");
+      seen.push([...words]);
+    });
+    await list.attach(harper());
+    await list.set(["Samye"]);
+    fail = false;
+    await list.set(["Samye", "momo"]);
+    expect(seen).toEqual([["Samye", "momo"]]);
   });
 });

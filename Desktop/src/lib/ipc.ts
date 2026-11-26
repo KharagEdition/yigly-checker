@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import type { PopupView, SelectionTab, Settings, SuggestionReport, UserInfo, Versions, View } from "./types";
+import type { DictionaryView, OfferAnswer, PopupView, SelectionTab, Settings, SuggestionReport, UserInfo, Versions, View } from "./types";
 
 export const ipc = {
   view: () => invoke<View>("get_view"),
@@ -28,6 +28,12 @@ export const ipc = {
   undo: () => invoke<void>("undo"),
   redo: () => invoke<void>("redo"),
   dismiss: (id: number) => invoke<void>("dismiss", { id }),
+  wrongSuggestion: (id: number) => invoke<void>("wrong_suggestion", { id }),
+  // Personal dictionary. A refusal is a problem code (lib/dictionary.ts says it as a sentence).
+  dictionaryList: () => invoke<DictionaryView>("dictionary_list"),
+  dictionaryAdd: (word: string) => invoke<string>("dictionary_add", { word }),
+  dictionaryRemove: (word: string) => invoke<boolean>("dictionary_remove", { word }),
+  dictionaryOfferAnswer: (word: string, answer: OfferAnswer) => invoke<string | null>("dictionary_offer_answer", { word, answer }),
   recheck: () => invoke<void>("recheck"),
   suggestionReport: () => invoke<SuggestionReport[]>("suggestion_report"),
   sendFeedback: (payload: Record<string, unknown>) => invoke<string | null>("send_feedback", { payload }),
@@ -97,6 +103,26 @@ export function useSettings(): [Settings | null, (s: Settings) => void] {
     };
   }, []);
   return [settings, setSettings];
+}
+
+/** The personal dictionary, read again whenever the core says it changed (Settings only). */
+export function useDictionary(): DictionaryView | null {
+  const [list, setList] = useState<DictionaryView | null>(null);
+  useEffect(() => {
+    let alive = true;
+    const read = () =>
+      ipc
+        .dictionaryList()
+        .then((d) => alive && setList(d))
+        .catch(() => {});
+    void read();
+    const off = listen("dictionary_changed", () => void read());
+    return () => {
+      alive = false;
+      off.then((f) => f());
+    };
+  }, []);
+  return list;
 }
 
 /** An error from a command as a sentence. */

@@ -7,8 +7,10 @@ import { FeedbackForm } from "../components/FeedbackForm";
 import { FooterSlot } from "../components/FooterSlot";
 import { HumanizePanel, RewritePanel, TABS, type Tab, TranslatePanel } from "../components/Tools";
 import { errorText, ipc } from "../lib/ipc";
+import { problemText } from "../lib/dictionary";
+import { isTibetan } from "../lib/labels";
 import { draftRating, type Draft, FEEDBACK_NOTICE, openDraft, payload } from "../lib/feedback";
-import type { View } from "../lib/types";
+import type { Card, OfferAnswer, View } from "../lib/types";
 import { CUT_CHECK_MS, isCut, useFitWindow, wantedHeight } from "../lib/useFitWindow";
 
 // The window fitting lives in lib/useFitWindow (shared with the selection popup).
@@ -40,6 +42,8 @@ function CardPanel({ view, setToolFooter }: { view: View | null; setToolFooter: 
   const [thanks, setThanks] = useState(false);
   const [confirmUp, setConfirmUp] = useState(false);
   const [tab, setTab] = useState<Tab>("review");
+  /** The word just added to the dictionary: "Added X · Undo". */
+  const [added, setAdded] = useState<string | null>(null);
 
   // The form needs the keyboard; otherwise the card must leave focus in the app being written in.
   const formOpen = draft !== null;
@@ -54,6 +58,7 @@ function CardPanel({ view, setToolFooter }: { view: View | null; setToolFooter: 
     if (open) {
       forgetCut();
       setNote(null);
+      setAdded(null);
       setTab("review");
     }
   }, [open]);
@@ -102,6 +107,39 @@ function CardPanel({ view, setToolFooter }: { view: View | null; setToolFooter: 
       setBusy(false);
     }
   };
+
+  /** A dictionary command: its refusal (a problem code) is said as a sentence. */
+  const dictionary = async (action: () => Promise<string | null>) => {
+    setBusy(true);
+    setNote(null);
+    try {
+      const word = await action();
+      if (word) setAdded(word);
+    } catch (e) {
+      setNote(problemText(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  const addWord = (word: string) => dictionary(() => ipc.dictionaryAdd(word));
+  const answerOffer = (word: string, answer: OfferAnswer) => dictionary(() => ipc.dictionaryOfferAnswer(word, answer));
+  const undoAdd = (word: string) => {
+    setAdded(null);
+    void ipc.dictionaryRemove(word).catch((e) => setNote(problemText(e)));
+  };
+  /** "Wrong suggestion?": the form opens, and the word is counted as kept. */
+  const wrong = (c: Card) => {
+    void ipc.wrongSuggestion(c.id).catch(() => {});
+    setDraft(openDraft("suggestion", session, c));
+  };
+  const addedNote = added && (
+    <p className="note">
+      Added <b className={isTibetan(added) ? "bo" : undefined}>{added}</b> to your dictionary ·{" "}
+      <button type="button" className="link" onClick={() => undoAdd(added)}>
+        Undo
+      </button>
+    </p>
+  );
 
   const send = async (body: Record<string, unknown>) => {
     try {
@@ -172,7 +210,9 @@ function CardPanel({ view, setToolFooter }: { view: View | null; setToolFooter: 
             busy={busy}
             onAccept={(choice) => run(() => ipc.accept(word.id, choice))}
             onDismiss={() => ipc.dismiss(word.id)}
-            onWrong={() => setDraft(openDraft("suggestion", session, word))}
+            onWrong={() => wrong(word)}
+            onAddWord={addWord}
+            onOffer={answerOffer}
           />
         </div>
         <footer className="panel-foot">
@@ -238,6 +278,7 @@ function CardPanel({ view, setToolFooter }: { view: View | null; setToolFooter: 
           )}
 
           {note && <p className="note">{note}</p>}
+          {addedNote}
 
           {session.status === "error" && (
             <div className="empty">
@@ -269,7 +310,9 @@ function CardPanel({ view, setToolFooter }: { view: View | null; setToolFooter: 
               busy={busy}
               onAccept={(choice) => run(() => ipc.accept(c.id, choice))}
               onDismiss={() => ipc.dismiss(c.id)}
-              onWrong={() => setDraft(openDraft("suggestion", session, c))}
+              onWrong={() => wrong(c)}
+              onAddWord={addWord}
+              onOffer={answerOffer}
             />
           ))}
         </div>

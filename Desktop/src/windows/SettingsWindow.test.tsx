@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { Settings } from "../lib/types";
 
 const invoke = vi.fn();
@@ -109,5 +109,66 @@ describe("SettingsWindow → words", () => {
   it("says today for a daily allowance", () => {
     expect(wordsUsedLabel("day")).toBe("Words used today");
     expect(wordsUsedLabel("month")).toBe("Words used this month");
+  });
+});
+
+describe("SettingsWindow → Your dictionary", () => {
+  let words: string[];
+  beforeEach(() => {
+    words = ["Samye", "momo", "བསམ་ཡས"];
+    invoke.mockImplementation((cmd: string, args?: { word?: string }) => {
+      if (cmd === "get_settings") return Promise.resolve(settings());
+      if (cmd === "dictionary_list") return Promise.resolve({ words, max: 1000, pending: 0 });
+      if (cmd === "dictionary_add") {
+        if (args?.word?.includes(" ")) return Promise.reject("has_space");
+        return Promise.resolve(args?.word);
+      }
+      if (cmd === "dictionary_remove") return Promise.resolve(true);
+      return Promise.resolve(null);
+    });
+  });
+
+  it("lists the words with the count, and searches them", async () => {
+    render(<SettingsWindow />);
+    fireEvent.click(await screen.findByRole("tab", { name: "Dictionary" }));
+    expect(await screen.findByText("3 / 1,000")).toBeTruthy();
+    expect(screen.getByText("Samye")).toBeTruthy();
+    expect(screen.getByText("བསམ་ཡས").className).toBe("bo");
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search your dictionary" }), { target: { value: "MO" } });
+    expect(screen.queryByText("Samye")).toBeNull();
+    expect(screen.getByText("momo")).toBeTruthy();
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search your dictionary" }), { target: { value: "zz" } });
+    expect(screen.getByText(/No word matches/)).toBeTruthy();
+  });
+
+  it("adds a typed word, and says why one is refused", async () => {
+    render(<SettingsWindow />);
+    fireEvent.click(await screen.findByRole("tab", { name: "Dictionary" }));
+    const input = (await screen.findByRole("textbox", { name: "Word to add" })) as HTMLInputElement;
+    fireEvent.change(input, { target: { value: "Dalai Lama" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add" }));
+    expect(await screen.findByRole("alert")).toHaveProperty("textContent", "Add one word at a time, without spaces.");
+    expect(input.value).toBe("Dalai Lama");
+    fireEvent.change(input, { target: { value: "Tenzin" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add" }));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("dictionary_add", { word: "Tenzin" }));
+    await waitFor(() => expect(input.value).toBe(""));
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("removes a word with ×", async () => {
+    render(<SettingsWindow />);
+    fireEvent.click(await screen.findByRole("tab", { name: "Dictionary" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Remove momo" }));
+    expect(invoke).toHaveBeenCalledWith("dictionary_remove", { word: "momo" });
+  });
+
+  it("says where the words are kept when signed out, and when the list is empty", async () => {
+    words = [];
+    render(<SettingsWindow />);
+    fireEvent.click(await screen.findByRole("tab", { name: "Dictionary" }));
+    expect(await screen.findByText(/No words yet/)).toBeTruthy();
+    expect(screen.getByText(/they stay on this computer/)).toBeTruthy();
+    expect(screen.getByText("0 / 1,000")).toBeTruthy();
   });
 });
