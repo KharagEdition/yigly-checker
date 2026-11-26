@@ -126,6 +126,10 @@ const envSchema = z.object({
     (v) => (v === '' ? undefined : v),
     z.string().min(32, 'SAFETY_HASH_KEY must be at least 32 characters').optional(),
   ),
+  // Key for the encrypted text store `safety.texts` (safety/text-crypto.ts): "v1:<base64 of 32
+  // random bytes>"; to rotate, "v2:<new>,v1:<old>". Unset or invalid = the text store is off (logged
+  // once, never a crash). Back it up: without it the stored texts cannot be read.
+  SAFETY_TEXT_KEY: z.string().optional(),
   // Folder with the DB-IP Lite databases (downloaded at image build time, never committed).
   // Missing files = no geo / network fields, logged once.
   GEOIP_DIR: z.string().default('geoip'),

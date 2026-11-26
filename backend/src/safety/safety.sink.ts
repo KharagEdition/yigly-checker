@@ -10,7 +10,7 @@
 import { BigQuery, type TableField } from '@google-cloud/bigquery';
 import { env } from '../config/env';
 import { bigQueryCredentials } from '../analytics/bigquery.sink';
-import type { SafetyRequestRow, SafetySigninRow, SafetySink, SafetyTable } from './safety.service';
+import type { SafetyRequestRow, SafetySigninRow, SafetySink, SafetyTable, SafetyTextRow } from './safety.service';
 
 const GEO_FIELDS: TableField[] = [
   { name: 'ip', type: 'STRING', description: 'Raw client IP (personal data: staff-only, audited)' },
@@ -60,6 +60,21 @@ export const SIGNINS_TABLE_SCHEMA: TableField[] = [
   ...GEO_FIELDS,
 ];
 
+export const TEXTS_TABLE_SCHEMA: TableField[] = [
+  { name: 'request_id', type: 'STRING', mode: 'REQUIRED', description: 'Joins to requests.request_id' },
+  { name: 'ts', type: 'TIMESTAMP', mode: 'REQUIRED' },
+  { name: 'uid', type: 'STRING' },
+  { name: 'feature', type: 'STRING', mode: 'REQUIRED', description: 'grammar | tone | translation | humanize | content' },
+  { name: 'language', type: 'STRING' },
+  { name: 'input_enc', type: 'STRING', description: 'AES-256-GCM, base64(iv|ciphertext|tag): request body JSON' },
+  { name: 'output_enc', type: 'STRING', description: 'AES-256-GCM: the answer' },
+  { name: 'rules_enc', type: 'STRING', description: 'AES-256-GCM: rule fixes with spans' },
+  { name: 'ai_enc', type: 'STRING', description: 'AES-256-GCM: AI fixes with spans' },
+  { name: 'key_version', type: 'STRING', mode: 'REQUIRED', description: 'Which SAFETY_TEXT_KEY encrypted the row' },
+  { name: 'research_ok', type: 'BOOLEAN', mode: 'REQUIRED', description: 'Adult with research consent at the time' },
+  { name: 'under_18', type: 'BOOLEAN', description: 'Under 18 at the time (null = unknown): safety use only' },
+];
+
 interface TableSpec {
   id: SafetyTable;
   schema: TableField[];
@@ -82,6 +97,13 @@ export const SAFETY_TABLES: Record<SafetyTable, TableSpec> = {
     clustering: ['uid', 'kind'],
     description: 'Yigly safety layer: one row per sign-up / login, with raw IP, geo and network.',
     insertId: (r) => String(r.signin_id),
+  },
+  texts: {
+    id: 'texts',
+    schema: TEXTS_TABLE_SCHEMA,
+    clustering: ['uid', 'feature'],
+    description: 'Yigly safety layer: the text of AI requests, encrypted in the backend (AES-256-GCM).',
+    insertId: (r) => String(r.request_id),
   },
 };
 
@@ -155,7 +177,7 @@ export class SafetyBigQuerySink implements SafetySink {
     return p;
   }
 
-  async write(table: SafetyTable, rows: Array<SafetyRequestRow | SafetySigninRow | Record<string, unknown>>): Promise<void> {
+  async write(table: SafetyTable, rows: Array<SafetyRequestRow | SafetySigninRow | SafetyTextRow>): Promise<void> {
     if (rows.length === 0) return;
     const spec = SAFETY_TABLES[table];
     await this.ensure(spec);
@@ -163,9 +185,25 @@ export class SafetyBigQuerySink implements SafetySink {
       .dataset(this.datasetId)
       .table(spec.id)
       .insert(
-        rows.map((r) => ({ insertId: spec.insertId(r as Record<string, unknown>), json: r })),
+        rows.map((r) => ({ insertId: spec.insertId(r as unknown as Record<string, unknown>), json: r })),
         { raw: true },
       );
+  }
+
+  async readText(requestId: string): Promise<SafetyTextRow | null> {
+    try {
+      const [rows] = await this.bq.query({
+        query: `SELECT * FROM \`${this.bq.projectId}.${this.datasetId}.texts\` WHERE request_id = @requestId LIMIT 1`,
+        params: { requestId },
+        location: env.BIGQUERY_LOCATION,
+      });
+      const r = rows[0] as (Omit<SafetyTextRow, 'ts'> & { ts: { value: string } | string }) | undefined;
+      if (!r) return null;
+      return { ...r, ts: typeof r.ts === 'string' ? r.ts : r.ts.value };
+    } catch (err) {
+      if (isNotFound(err)) return null;
+      throw err;
+    }
   }
 
   /** Account deletion: every safety row with this uid, in every table. A missing table is fine. */

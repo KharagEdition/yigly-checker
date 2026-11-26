@@ -4,20 +4,68 @@
  * is what abuse review needs. Mounted before the rate limiter for that reason.
  *
  * Keeps the raw IP, its network and location, the User-Agent and a keyed hash of the text — never
- * the text itself (the encrypted text store is separate). No-op unless SAFETY_SINK=bigquery.
+ * the text itself in `requests`. No-op unless SAFETY_SINK=bigquery.
+ *
+ * For the AI features (TEXT_FEATURES) that answered (status < 400), it also writes one
+ * `safety.texts` row: the request body and the answer, AES-256-GCM encrypted (safety/text-crypto),
+ * with research_ok / under_18 from the profile at that moment. Off when SAFETY_TEXT_KEY is unset.
+ * Streamed content sets res.locals.safetyOutput to the full text (content.controller).
  */
 import { randomUUID } from 'crypto';
 import type { Request, Response, NextFunction } from 'express';
 import { safety } from '../safety/safety.service';
 import { requestContext } from '../safety/request-context';
 import { safetyHash } from '../safety/hash';
-import { safetyUserSnapshot } from '../safety/user-snapshot';
+import { safetyUserSnapshot, type SafetyUserSnapshot } from '../safety/user-snapshot';
+import { textCrypto } from '../safety/text-crypto';
+import logger from '../utils/logger';
 import { optionalUid } from '../utils/optional-uid';
 import { PLATFORMS, type Platform } from '../analytics/event-names';
 
 export const SAFETY_TRACKED = /^\/v1\/(grammar|tone|translation|humanize|content|try|auth|events)(\/|$)/;
 
 const VERSION = /^[A-Za-z0-9_.+-]{1,30}$/;
+
+/**
+ * AI calls whose text goes to the encrypted store. Not the rules-only quick check (/v1/grammar/quick,
+ * many calls per minute while typing) and not the public free try (/v1/try, no account).
+ */
+export const TEXT_FEATURES = /^\/v1\/(grammar\/check(-v2)?|tone\/adjust|translation\/translate|humanize|content\/generate)\/?$/;
+
+function featureOf(path: string): string {
+  return path.split('/')[2] ?? 'unknown';
+}
+
+/** The answer to keep: the streamed text, else the `data` of the JSON response. */
+function outputOf(res: Response, body: unknown): string | null {
+  if (typeof res.locals.safetyOutput === 'string') return res.locals.safetyOutput;
+  if (body === undefined) return null;
+  const data = (body as { data?: unknown } | null)?.data;
+  return JSON.stringify(data === undefined ? body : data);
+}
+
+function recordText(req: Request, res: Response, responseBody: unknown, requestId: string, ts: string, uid: string | null, snap: SafetyUserSnapshot): void {
+  try {
+    const version = textCrypto.keyVersion();
+    if (!version) return; // SAFETY_TEXT_KEY missing or invalid: logged once by text-crypto
+    safety.record('texts', {
+      request_id: requestId,
+      ts,
+      uid,
+      feature: featureOf(req.originalUrl.split('?')[0]),
+      language: str((req.body as Record<string, unknown> | undefined)?.language),
+      input_enc: textCrypto.encrypt(JSON.stringify(req.body ?? null), requestId, 'input_enc'),
+      output_enc: textCrypto.encrypt(outputOf(res, responseBody), requestId, 'output_enc'),
+      rules_enc: null,
+      ai_enc: null,
+      key_version: version,
+      research_ok: snap.research_ok,
+      under_18: snap.under_18,
+    });
+  } catch (err) {
+    logger.error('Safety text record failed', { err: (err as Error).message });
+  }
+}
 
 function str(v: unknown, max = 40): string | null {
   return typeof v === 'string' && v.length > 0 && v.length <= max ? v : null;
@@ -60,10 +108,13 @@ export function safetyRequests(req: Request, res: Response, next: NextFunction):
     const bodyVersion = str(body.appVersion, 30);
     const meta = aiMeta(res, responseBody);
     const latency = Date.now() - started;
+    const requestId = req.id ?? randomUUID();
+    const keepText = req.method === 'POST' && res.statusCode < 400 && TEXT_FEATURES.test(path);
 
-    void safetyUserSnapshot(uid).then((snap) =>
+    void safetyUserSnapshot(uid).then((snap) => {
+      if (keepText) recordText(req, res, responseBody, requestId, ts, uid, snap);
       safety.record('requests', {
-        request_id: req.id ?? randomUUID(),
+        request_id: requestId,
         ts,
         uid,
         anon_id: str(body.anonId, 64),
@@ -94,8 +145,8 @@ export function safetyRequests(req: Request, res: Response, next: NextFunction):
         consent_analytics: snap.analytics,
         consent_research: snap.research,
         age_group: snap.age_group,
-      }),
-    );
+      });
+    });
   });
   next();
 }

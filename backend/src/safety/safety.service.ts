@@ -9,8 +9,42 @@
 import { env } from '../config/env';
 import logger from '../utils/logger';
 import type { Platform } from '../analytics/event-names';
+import { textCrypto } from './text-crypto';
 
-export type SafetyTable = 'requests' | 'signins';
+export interface DecryptedText {
+  request_id: string;
+  ts: string;
+  uid: string | null;
+  feature: string;
+  language: string | null;
+  research_ok: boolean;
+  under_18: boolean | null;
+  input: string | null;
+  output: string | null;
+  rules: string | null;
+  ai: string | null;
+}
+
+/** Decrypts every text column of a `safety.texts` row (see text-crypto for the binding to the row). */
+export function decryptTextRow(row: SafetyTextRow): DecryptedText {
+  const d = (col: 'input_enc' | 'output_enc' | 'rules_enc' | 'ai_enc') =>
+    textCrypto.decrypt(row[col], row.key_version, row.request_id, col);
+  return {
+    request_id: row.request_id,
+    ts: row.ts,
+    uid: row.uid,
+    feature: row.feature,
+    language: row.language,
+    research_ok: row.research_ok,
+    under_18: row.under_18,
+    input: d('input_enc'),
+    output: d('output_enc'),
+    rules: d('rules_enc'),
+    ai: d('ai_enc'),
+  };
+}
+
+export type SafetyTable = 'requests' | 'signins' | 'texts';
 
 interface GeoColumns {
   ip: string | null;
@@ -58,14 +92,41 @@ export interface SafetySigninRow extends GeoColumns {
   request_id: string | null;
 }
 
+/**
+ * One AI request with the user's text (plan §4.2). The *_enc columns are AES-256-GCM ciphertext
+ * (safety/text-crypto.ts); BigQuery never sees the text.
+ */
+export interface SafetyTextRow {
+  request_id: string;
+  ts: string;
+  uid: string | null;
+  feature: string;
+  language: string | null;
+  /** The request body as JSON (the text and the options sent with it). */
+  input_enc: string | null;
+  /** The answer as JSON (or the generated text for streamed content). */
+  output_enc: string | null;
+  /** Rule fixes and AI fixes with spans: filled by the rules-vs-AI capture (plan step 4). */
+  rules_enc: string | null;
+  ai_enc: string | null;
+  key_version: string;
+  /** Adult with research consent at the time: only these rows may be used for research (D4.3). */
+  research_ok: boolean;
+  /** Under-18 at the time (null = age unknown): kept for safety only, never research (D4.4). */
+  under_18: boolean | null;
+}
+
 interface RowByTable {
   requests: SafetyRequestRow;
   signins: SafetySigninRow;
+  texts: SafetyTextRow;
 }
 
 export interface SafetySink {
   write(table: SafetyTable, rows: Array<RowByTable[SafetyTable]>): Promise<void>;
   eraseUser(uid: string): Promise<void>;
+  /** The stored text row of one request, still encrypted (null if none). */
+  readText?(requestId: string): Promise<SafetyTextRow | null>;
 }
 
 const FLUSH_INTERVAL_MS = 5_000;
@@ -74,7 +135,7 @@ const MAX_BATCH = 500;
 const MAX_QUEUE = 10_000;
 
 let sink: SafetySink | null | undefined;
-const queues: { [T in SafetyTable]: Array<RowByTable[T]> } = { requests: [], signins: [] };
+const queues: { [T in SafetyTable]: Array<RowByTable[T]> } = { requests: [], signins: [], texts: [] };
 let timer: NodeJS.Timeout | null = null;
 const flushing = new Map<SafetyTable, Promise<void>>();
 
@@ -154,6 +215,17 @@ export const safety = {
       for (let i = q.length - 1; i >= 0; i--) if (q[i].uid === uid) q.splice(i, 1);
     }
     await resolveSink()?.eraseUser(uid);
+  },
+
+  /**
+   * Decrypts the stored text of one request, for the audited staff endpoint (later PR: it must
+   * check the staff role, record who read what and why in text_access_log / audit_log, and only
+   * then call this). Null when there is no row or no sink. Throws when the key is missing or the
+   * row does not decrypt (altered, or moved from another row).
+   */
+  async readText(requestId: string): Promise<DecryptedText | null> {
+    const row = await resolveSink()?.readText?.(requestId);
+    return row ? decryptTextRow(row) : null;
   },
 
   /** Test hooks. */

@@ -24,6 +24,7 @@ import logger, { lifecycleLog } from './utils/logger';
 import { analytics } from './analytics/analytics.service';
 import { safety } from './safety/safety.service';
 import { geo } from './safety/geo';
+import { textCrypto } from './safety/text-crypto';
 
 // Eagerly import Firebase so connection errors surface at startup, not on first use
 import './config/firebase';
@@ -143,6 +144,7 @@ server.listen(PORT, async () => {
 
   await initializeServices();
   void geo.load(); // IP location / network databases (in memory; missing files = empty fields)
+  if (safety.enabled()) textCrypto.enabled(); // logs once now if SAFETY_TEXT_KEY is missing or invalid
 });
 
 server.on('error', (err: Error) => {
