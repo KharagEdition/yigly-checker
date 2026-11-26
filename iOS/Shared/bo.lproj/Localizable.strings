@@ -127,3 +127,71 @@
 
 /* Notice in the check report form. TODO(bo): native review */
 "Your text, the document name and this check's suggestions will be sent to the Yigly team so we can trace the problem. Don't include private information." = "Your text, the document name and this check's suggestions will be sent to the Yigly team so we can trace the problem. Don't include private information.";
+
+/* Personal dictionary (docs/engineering/PERSONAL-DICTIONARY-PLAN.md §3.4): keyboard card and Settings › Your dictionary */
+
+/* Quiet button on a keyboard suggestion card. TODO(bo): native review */
+"Add to dictionary" = "Add to dictionary";
+
+/* Shown after a card's Add to dictionary; %@ is the word. TODO(bo): native review */
+"Added %@ to your dictionary" = "Added %@ to your dictionary";
+
+/* Button that takes the word out of the dictionary again. TODO(bo): native review */
+"Undo" = "Undo";
+
+/* Question on a card after the user dismissed the same word 3 times; %@ is the word. TODO(bo): native review */
+"You often keep %@. Add it to your dictionary?" = "You often keep %@. Add it to your dictionary?";
+
+/* Button on that question. TODO(bo): native review */
+"Add" = "Add";
+
+/* Button on that question. TODO(bo): native review */
+"Not now" = "Not now";
+
+/* Button on that question. TODO(bo): native review */
+"Never for this word" = "Never for this word";
+
+/* Settings row and screen title. TODO(bo): native review */
+"Your dictionary" = "Your dictionary";
+
+/* Text field placeholder. TODO(bo): native review */
+"Add a word" = "Add a word";
+
+/* Section header. TODO(bo): native review */
+"Words" = "Words";
+
+/* Search field placeholder. TODO(bo): native review */
+"Search your dictionary" = "Search your dictionary";
+
+/* VoiceOver label of the remove button; %@ is the word. TODO(bo): native review */
+"Remove %@" = "Remove %@";
+
+/* Footer of the add section. TODO(bo): native review */
+"Names, places and terms you add here are never flagged or changed by Yigly, in the keyboard and in every app where you sign in. Only the words in a text are sent with its check." = "Names, places and terms you add here are never flagged or changed by Yigly, in the keyboard and in every app where you sign in. Only the words in a text are sent with its check.";
+
+/* Empty list. TODO(bo): native review */
+"No words yet. Add one above, or tap Add to dictionary on a suggestion in the keyboard." = "No words yet. Add one above, or tap Add to dictionary on a suggestion in the keyboard.";
+
+/* Word refused: nothing typed. TODO(bo): native review */
+"Type a word first." = "Type a word first.";
+
+/* Word refused: too long. TODO(bo): native review */
+"That is too long for one word (English 40 letters, Tibetan 64 characters)." = "That is too long for one word (English 40 letters, Tibetan 64 characters).";
+
+/* Word refused: has a space. TODO(bo): native review */
+"Add one word at a time, without spaces." = "Add one word at a time, without spaces.";
+
+/* Word refused: English and Tibetan in one word. TODO(bo): native review */
+"Use one script in a word: English or Tibetan." = "Use one script in a word: English or Tibetan.";
+
+/* Word refused: other characters. TODO(bo): native review */
+"A word can have letters, digits and ' - . inside it." = "A word can have letters, digits and ' - . inside it.";
+
+/* Word refused: digits only. TODO(bo): native review */
+"A word needs at least one letter." = "A word needs at least one letter.";
+
+/* Word refused: more than 8 Tibetan syllables. TODO(bo): native review */
+"A Tibetan word can have up to 8 syllables." = "A Tibetan word can have up to 8 syllables.";
+
+/* Word refused: 1,000 words already. TODO(bo): native review */
+"Your dictionary is full (1,000 words). Remove a word to add another." = "Your dictionary is full (1,000 words). Remove a word to add another.";

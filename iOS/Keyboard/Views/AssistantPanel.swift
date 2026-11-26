@@ -60,6 +60,7 @@ private struct CheckTab: View {
             }
         case .allGood:
             ScrollView {
+                addedWordNotice
                 StateMessage(icon: "checkmark", title: "All done", text: "Your text reads well.") {
                     VStack(spacing: 8) {
                         checkThumbs
@@ -78,14 +79,21 @@ private struct CheckTab: View {
                 VStack(alignment: .leading, spacing: 6) {
                     // Thumbs for the check as a whole, under the summary, and the full report.
                     checkThumbs
+                    addedWordNotice
                     ForEach(corrections) { correction in
                         CorrectionCard(correction: correction,
                                        canAccept: assistant.canApplySingle,
                                        accept: { assistant.apply(correction) },
                                        dismiss: { assistant.dismiss(correction) },
                                        wrong: {
+                                           // "Wrong suggestion" counts as a dismissal for the offer to add.
+                                           assistant.dictionary.dismissed(correction)
                                            assistant.feedback.reportSuggestion(assistant.suggestionFeedback(correction))
-                                       })
+                                       },
+                                       dictionaryWord: assistant.dictionaryWord(for: correction),
+                                       offersToAdd: assistant.offersToAdd(correction),
+                                       addToDictionary: { assistant.addToDictionary(correction) },
+                                       answerOffer: { assistant.answerOffer(correction, $0) })
                     }
                 }
             }
@@ -162,6 +170,23 @@ private extension CheckTab {
             }
         }
     }
+
+    /// "Added Samye · Undo" after a card's Add to dictionary.
+    @ViewBuilder var addedWordNotice: some View {
+        if let word = assistant.addedWord {
+            HStack(spacing: 6) {
+                Image(systemName: "book.closed").font(.system(size: 12)).foregroundColor(Palette.ink3)
+                Text("Added \(word) to your dictionary")
+                    .font(.system(size: isTibetan(word) ? 15 : 13))
+                    .foregroundColor(Palette.ink2)
+                    .lineLimit(1)
+                Spacer(minLength: 4)
+                Button("Undo", action: assistant.undoAddToDictionary).buttonStyle(.yiglySecondary)
+            }
+            .padding(8)
+            .cardBorder(selected: false)
+        }
+    }
 }
 
 private struct CorrectionCard: View {
@@ -171,6 +196,12 @@ private struct CorrectionCard: View {
     let dismiss: () -> Void
     /// "Wrong suggestion?"
     let wrong: () -> Void
+    /// The word "Add to dictionary" adds; nil: no button (not one word, already added, private field).
+    let dictionaryWord: String?
+    /// Ask "You often keep … Add it to your dictionary?" (after 3 dismissals in different texts).
+    let offersToAdd: Bool
+    let addToDictionary: () -> Void
+    let answerOffer: (DictionaryDismissals.Answer) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -198,6 +229,32 @@ private struct CorrectionCard: View {
                 Button("Dismiss", action: dismiss).buttonStyle(.yiglySecondary)
                 if canAccept {
                     Button("Accept", action: accept).buttonStyle(.yiglyPrimary)
+                }
+            }
+            if let word = dictionaryWord {
+                if offersToAdd {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("You often keep \(word). Add it to your dictionary?")
+                            .font(.system(size: 12))
+                            .foregroundColor(Palette.ink2)
+                        HStack(spacing: 6) {
+                            Button("Never for this word") { answerOffer(.never) }
+                                .font(.system(size: 11))
+                                .foregroundColor(Palette.ink3)
+                                .buttonStyle(.plain)
+                                .lineLimit(1)
+                            Spacer(minLength: 0)
+                            Button("Not now") { answerOffer(.notNow) }.buttonStyle(.yiglySecondary)
+                            Button("Add") { answerOffer(.add) }.buttonStyle(.yiglyPrimary)
+                        }
+                    }
+                } else {
+                    Button(action: addToDictionary) {
+                        Label("Add to dictionary", systemImage: "book.closed").lineLimit(1)
+                    }
+                    .font(.system(size: 11))
+                    .foregroundColor(Palette.ink3)
+                    .buttonStyle(.plain)
                 }
             }
         }

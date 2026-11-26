@@ -83,6 +83,8 @@ struct RefreshResponse: Decodable {
 struct GrammarCheckRequest: Encodable {
     let text: String
     let language: String
+    /// Personal dictionary words that occur in `text` (≤ 200); nil (left out) when there are none.
+    var dictionary: [String]? = nil
 }
 
 public struct GrammarCorrection: Decodable, Hashable, Identifiable, Sendable {
@@ -96,6 +98,9 @@ public struct GrammarCorrection: Decodable, Hashable, Identifiable, Sendable {
     public let endIndex: Int
     public let explanation: String
     public let confidence: Double?
+    /// Corrections with the same group are applied together; dropping one (personal dictionary)
+    /// drops the group.
+    public let groupId: String?
 
     public var id: String { "\(startIndex):\(endIndex):\(original)>\(replacement)" }
 
@@ -105,10 +110,12 @@ public struct GrammarCorrection: Decodable, Hashable, Identifiable, Sendable {
         case startIndex = "start_index"
         case endIndex = "end_index"
         case explanation, confidence
+        case groupId = "group_id"
     }
 
     public init(errorType: String, original: String, replacement: String,
-                startIndex: Int, endIndex: Int, explanation: String, confidence: Double? = nil) {
+                startIndex: Int, endIndex: Int, explanation: String, confidence: Double? = nil,
+                groupId: String? = nil) {
         self.errorType = errorType
         self.original = original
         self.replacement = replacement
@@ -116,6 +123,7 @@ public struct GrammarCorrection: Decodable, Hashable, Identifiable, Sendable {
         self.endIndex = endIndex
         self.explanation = explanation
         self.confidence = confidence
+        self.groupId = groupId
     }
 }
 
@@ -124,7 +132,8 @@ public struct GrammarCheckResponse: AIResponse, Sendable {
     public let corrected: String
     public let isCorrect: Bool
     public let language: String
-    public let corrections: [GrammarCorrection]
+    /// `internal(set)`: the personal dictionary filter drops the ones that touch a user's word.
+    public internal(set) var corrections: [GrammarCorrection]
     /// "languagetool" | "llm+diff" — present on check-v2.
     public let engine: String?
     let meta: AIMeta?

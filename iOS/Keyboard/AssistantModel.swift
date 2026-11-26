@@ -57,6 +57,12 @@ final class AssistantModel: ObservableObject {
     @Published private(set) var quota: Quota?
     /// The server answered PREMIUM_REQUIRED to Humanize.
     @Published private(set) var premiumDenied = false
+    /// "Added `word` · Undo" after a card's Add to dictionary; nil when not shown.
+    @Published private(set) var addedWord: String?
+    /// The personal dictionary in Review (YiglyCore, tested): check with it, card actions, offers.
+    let dictionary: ReviewDictionary
+    /// The cards an Add removed, put back by Undo while nothing else changed.
+    private var cardsBeforeAdd: (before: [GrammarCorrection], after: [GrammarCorrection])?
 
     weak var host: KeyboardHost?
     /// 👍/👎 and "What went wrong?" for the panel's results.
@@ -92,16 +98,19 @@ final class AssistantModel: ObservableObject {
         self.api = api
         self.preferencesStore = preferencesStore
         self.analytics = analytics
+        self.dictionary = ReviewDictionary(sync: DictionarySync(remote: api))
         // canType: false — an extension can't type into its own fields, so its forms have no text boxes.
         self.feedback = FeedbackCenter(screen: Self.screen, api: api, analytics: analytics, canType: false)
         loadPreferences()
     }
 
     /// Re-reads the shared preferences (each time the keyboard appears) and resets
-    /// Translate to them. Rewrite picks up the style when the panel opens.
+    /// Translate to them. Rewrite picks up the style when the panel opens. Also starts a new field
+    /// session for the dictionary's dismissal counts (a new text).
     func loadPreferences() {
         preferences = preferencesStore.load() ?? Profile.Preferences()
         targetLanguage = preferences.translateTarget(for: nil)
+        dictionary.newFieldSession()
     }
 
     // MARK: - Opening
@@ -125,6 +134,7 @@ final class AssistantModel: ObservableObject {
         feedback.dismiss()
         checkedText = nil
         checkPhase = .idle
+        hideAddedWord()
     }
 
     /// Review's own check: runs when the panel or the tab opens, if the text is new.
@@ -230,8 +240,9 @@ final class AssistantModel: ObservableObject {
         trackAction("check")
         analytics.track(.checkRequested, ["trigger": "keyboard", "language": .string(Self.script(of: source.text)),
                                           "text_chars": .int(source.text.count)], screen: Self.screen)
-        start { [api] in
-            let result = try await api.checkGrammar(source.text)
+        start { [api, dictionary] in
+            // With the dictionary words in the text; the answer comes back without fixes to them.
+            let result = try await dictionary.check(source.text) { try await api.checkGrammar($0, dictionary: $1) }
             // Placed on the text we sent by the shared rules (unsafe and no-op fixes dropped,
             // server trim and NFC undone, overlaps dropped), then cleaned like all model text.
             let corrections = CorrectionLocator.place(result.corrections, serverText: result.original,
@@ -268,6 +279,7 @@ final class AssistantModel: ObservableObject {
 
     func dismiss(_ correction: GrammarCorrection) {
         guard case .corrections(var remaining) = checkPhase else { return }
+        dictionary.dismissed(correction)
         trackSuggestion(.suggestionRejected, correction)
         checkLog[correction.id] = .dismissed
         remaining.removeAll { $0.id == correction.id }
@@ -287,6 +299,60 @@ final class AssistantModel: ObservableObject {
             }
         } else {
             checkPhase = .failed("That text changed. Run the check again.")
+        }
+    }
+
+    // MARK: - Personal dictionary (plan §3.4; rules in YiglyCore `ReviewDictionary`)
+
+    /// The word this card's "Add to dictionary" adds, or nil (no button): the span is not one
+    /// word, it is in the list already, or the field is private.
+    func dictionaryWord(for correction: GrammarCorrection) -> String? {
+        guard host?.fieldPrivacy.maySend == true else { return nil }
+        return dictionary.word(for: correction)
+    }
+
+    /// The card asks "You often keep … Add it to your dictionary?" instead of waiting.
+    func offersToAdd(_ correction: GrammarCorrection) -> Bool {
+        guard host?.fieldPrivacy.maySend == true else { return false }
+        return dictionary.shouldOffer(correction)
+    }
+
+    /// Adds the card's word and removes every card that touches it, with no new check.
+    func addToDictionary(_ correction: GrammarCorrection) {
+        guard host?.fieldPrivacy.maySend == true, case .corrections(let cards) = checkPhase,
+              let added = dictionary.add(correction, cards: cards, text: review.text) else { return }
+        checkPhase = added.remaining.isEmpty ? .allGood : .corrections(added.remaining)
+        cardsBeforeAdd = (cards, added.remaining)
+        addedWord = added.word
+    }
+
+    /// "Undo" on "Added …": the word leaves the list; its cards come back if nothing else changed.
+    func undoAddToDictionary() {
+        guard let word = addedWord else { return }
+        dictionary.undo(word)
+        if let saved = cardsBeforeAdd {
+            switch checkPhase {
+            case .corrections(let now) where now == saved.after: checkPhase = .corrections(saved.before)
+            case .allGood where saved.after.isEmpty: checkPhase = .corrections(saved.before)
+            default: break
+            }
+        }
+        cardsBeforeAdd = nil
+        addedWord = nil
+    }
+
+    func hideAddedWord() {
+        addedWord = nil
+        cardsBeforeAdd = nil
+    }
+
+    /// The answer to the offer: Add, Not now, or Never for this word.
+    func answerOffer(_ correction: GrammarCorrection, _ answer: DictionaryDismissals.Answer) {
+        if answer == .add {
+            addToDictionary(correction)
+        } else {
+            dictionary.answer(correction, answer)
+            objectWillChange.send()
         }
     }
 
@@ -351,8 +417,9 @@ final class AssistantModel: ObservableObject {
                     texts = response.variations
                     call = response.call
                 } else {
-                    // Improve = the grammar check's corrected text (free).
-                    let response = try await api.checkGrammar(request.text)
+                    // Improve = the grammar check's corrected text (free), keeping dictionary words.
+                    let words = PersonalDictionary.words(in: request.text, from: dictionary.store.words)
+                    let response = try await api.checkGrammar(request.text, dictionary: words)
                     texts = [response.corrected]
                     call = response.call
                 }
