@@ -247,7 +247,11 @@ the shared preferences; `AssistantTests` (17 more) cover the `fresh` and
 `voiceSample` request bodies, the `details.scope` extras error, the Rewrite tile order and tone
 mapping, and `AssistantRewriteState` (no request on open, tap runs, per-style results,
 "3 more", extras lock); `EmailAuthTests` (14 more) cover sign-in validation, the Firebase
-error table, the 60 s resend cooldown and the login body's optional `name`. They pass on Swift 6.0 (Linux). The keyboard and app
+error table, the 60 s resend cooldown and the login body's optional `name`. `TibetanRulesTests`
+run the shared rule fixtures (`shared/rule-fixtures/tibetan-quick-check.json`) through the Swift
+side of the on-device Tibetan rules. `JSCRulesEngineTests` run the real rules bundle in
+JavaScriptCore; Linux has no JavaScriptCore, so they compile out there (and in CI). **Run
+`swift test` on a Mac after changing `Sources/YiglyCore/Rules/`.** They pass on Swift 6.0 (Linux). The keyboard and app
 targets (UIKit/SwiftUI) only build in Xcode; they were syntax-checked but not
 type-checked, so the **first Xcode build may need small fixes**.
 
@@ -267,6 +271,11 @@ These behave differently per host app and can't be verified in code:
   (clean, file-backed pages, which iOS doesn't count against the limit),
   +0.6 MB heap after 132 queries, about 1 ms per query in a release build.
   Check the footprint and the speed of typing on an older iPhone.
+- The on-device Tibetan rules (`TibetanRules`, one JavaScriptCore context, about 1–2 MB of JS
+  heap measured on Android): in Instruments (Allocations + VM Tracker, the keyboard's process), note
+  the dirty memory before the first Tibetan check, after it, and after a 1,000-character Tibetan
+  check; then trigger a memory warning (Simulator › Debug) and check that it goes back down. In the
+  Tibetan keyboard, the first check after loading should take well under a second (`loadMillis`).
 - English suggestions on the device: that `Bundle.module` finds `en_US.ygld`
   inside the keyboard extension (otherwise the `UITextChecker` fallback is used
   silently; a breakpoint in `EnglishEngineFactory.make` shows which one loaded).
