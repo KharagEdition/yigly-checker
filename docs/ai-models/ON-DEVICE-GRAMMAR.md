@@ -20,7 +20,7 @@ and the first small models. Scripts, raw answers and scores:
 
    The hosted AI's answer always replaces layers 1 and 2. Layer 1 never decides on its own.
 2. **A free local model can now match the hosted AI, but only on laptops.** Gemma 4 E4B
-   (Apache-2.0) scored **86.1**, above ling's 83.4, with 0 of 32 false alarms. It needs about 5 GB of
+   (Apache-2.0; see the licence caveat in section 9) scored **86.1**, above ling's 83.4, with 0 of 32 false alarms. It needs about 5 GB of
    RAM and takes 1.0–1.8 s per text on this laptop. It is the candidate for a **Premium "100% private"
    mode on desktop**.
 3. **On phones, the models that fit are good but not as good.** Qwen3.5 0.8B (a 0.5 GB download,
@@ -55,11 +55,11 @@ How the models ran:
 
 | Model | Licence | Download | Peak RAM (CPU) | Median per text, laptop GPU | Median per text, laptop CPU |
 |---|---|---|---|---|---|
-| Gemma 4 E4B (QAT Q4_0, Google) | Apache-2.0 | 4.9 GB | 5.1 GB | 0.97 s | 1.8 s (16.5 tokens/s) |
+| Gemma 4 E4B (QAT Q4_0, Google) | Apache-2.0 (model cards say Apache 2.0, but Google's page also links separate terms of use: read them) | 4.9 GB | 5.1 GB | 0.97 s | 1.8 s (16.5 tokens/s) |
 | Qwen3.5 4B (Q4_K_M) | Apache-2.0 | 2.6 GB | 4.4 GB | 0.82 s | 1.5 s (12.6 tokens/s) |
 | Qwen3.5 2B (Q4_K_M) | Apache-2.0 | 1.2 GB | 2.0 GB | 0.41 s | 0.69 s (26.7 tokens/s) |
 | Qwen3.5 0.8B (Q4_K_M) | Apache-2.0 | 0.5 GB | 0.9 GB | 0.28 s | 0.36 s (54.2 tokens/s) |
-| Gemma 4 E2B (QAT Q4_0) | Apache-2.0 | 3.2 GB | 2.6 GB | 0.56 s | 0.93 s (27.1 tokens/s) |
+| Gemma 4 E2B (QAT Q4_0) | Apache-2.0 (same caveat) | 3.2 GB | 2.6 GB | 0.56 s | 0.93 s (27.1 tokens/s) |
 | Granite 4.0 micro 3B / H 1B / H 350M (IBM) | Apache-2.0 | 2.0 / 0.9 / 0.2 GB | 3.7 GB / – / – | 0.57 / 0.43 / 0.20 s | 1.0 / 0.66 / 0.19 s |
 | Phi-4-mini 3.8B (Microsoft) | MIT | 2.4 GB | – | 0.63 s | 1.1 s |
 | SmolLM3 3B (Hugging Face) | Apache-2.0 | 1.9 GB | – | 0.50 s | 0.96 s |
@@ -124,7 +124,8 @@ What each finding means:
 Sources: Grammarly engineering blog (on-device models at scale; efficient on-device writing
 assistance); Google Research blog "Grammar correction as you type on Pixel 6"; Gboard help;
 Microsoft Research's EdgeFormer paper; Apple newsroom, September 2026; LanguageTool
-help pages. Full links are in the research notes behind this page.
+help pages. Full links are in the research notes behind this page, which are not committed, so
+the rows for Grammarly, Gboard, Microsoft Editor and Apple are (unverified; source notes not in the repo).
 
 **The common pattern:** a small dedicated model or rules on the device for instant alerts, and a
 large model for the explicit "Proofread" or "Check" tap. Nobody runs a general 1–2B model on every
@@ -153,8 +154,8 @@ It costs no AI call, but every call is still a network round trip and sends the 
 so the device is the better home.
 
 **Timing, as asked:** layer 1 about 0.5 s after typing stops; layer 3 when the user clicks
-"Check now" or a fix, or after **5 s** without typing. Today the extension's auto-check waits 3 s
-(`Extension/src/core/session.ts`) and the web editor's 1.5 s (`useReview.ts`).
+"Check now" or a fix, or after **5 s** without typing. At the time of writing the extension's auto-check
+waits 3 s (`Extension/src/core/session.ts`) and the web editor's 1.5 s (`useReview.ts`).
 
 ## 6. Cost: how many AI calls a free local check can remove
 
@@ -197,7 +198,7 @@ What we can honestly promise, per device, with today's measurements:
 
 | Device | Private engine | Quality | Needs |
 |---|---|---|---|
-| Windows / Mac laptop, 16 GB RAM | Gemma 4 E4B | **86.1**, like the hosted AI | 4.9 GB download, about 5 GB RAM, 1–2 s per check |
+| Windows / Mac laptop, 16 GB RAM | Gemma 4 E4B | **86.1**, like the hosted AI | 4.9 GB download, about 5 GB RAM, 1–2 s per check; confirm Gemma's terms first (section 9) |
 | Laptop, 8 GB RAM | Qwen3.5 2B | 71.4 | 1.2 GB download, 2 GB RAM, under 1 s |
 | Chrome on a capable PC | Gemini Nano (Prompt API) | 71.0 | Chrome downloads it (about 4 GB); free |
 | Recent Android / iPhone (app, not keyboard) | Qwen3.5 0.8B, or 2B on 8 GB phones | 68.9 / 71.4 | 0.5 / 1.2 GB download |
@@ -226,7 +227,7 @@ Rules for the mode:
 - **Built-in AI is unmeasured on phones** (ML Kit GenAI Proofreading, Apple Foundation Models), and
   whether keyboards may call them is unknown.
 - **Windows and Edge text APIs** put an invisible watermark into their output, so they must not
-  write into the user's text (Edge's Prompt API skips it for JSON output).
+  write into the user's text (Edge's Prompt API skips it for JSON output). (unverified; source notes not in the repo)
 - **The 354 cases are AI-written and unreviewed;** results on published test sets would differ.
 
 ## 9. Licences
@@ -234,7 +235,7 @@ Rules for the mode:
 | Item | Licence | We may |
 |---|---|---|
 | Harper | Apache-2.0 | Ship in every app, keep its notice |
-| Gemma 4 (E2B, E4B) | Apache-2.0 | Ship or download; keep the notice |
+| Gemma 4 (E2B, E4B) | Apache-2.0 (model cards say Apache 2.0, but Google's page also links separate terms of use: read them) | Ship or download; keep the notice, after confirming those terms |
 | Qwen3.5, Qwen3, Granite 4.0, SmolLM3 | Apache-2.0 | Same |
 | Phi-4-mini | MIT | Same |
 | llama.cpp, onnxruntime | MIT | Same |
@@ -257,7 +258,9 @@ Rules for the mode:
    by any prompt), then re-run Gemma 4 E4B, Qwen3.5 0.8B/2B/4B and ling, ling also with the strict
    prompt.
 4. **Desktop private mode first** (Gemma 4 E4B, downloaded on request), because a laptop is where a
-   local model reaches hosted quality.
+   local model reaches hosted quality. Before shipping, confirm the model's terms: Gemma 4's model
+   cards say Apache 2.0, but Google's page also links separate terms of use; read them and record
+   the result in section 9.
 5. **Then the phone apps' private mode** with Qwen3.5 0.8B/2B, after measuring speed and memory on
    a mid-range Android phone and an iPhone.
 6. **Measure the built-in phone AI** (ML Kit Proofreading, Apple Foundation Models) on real
