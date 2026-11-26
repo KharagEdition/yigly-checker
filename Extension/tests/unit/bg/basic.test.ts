@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { basicCheck, lazyLinter, MAX_BASIC_CHARS, readable, toCorrections, type LintLike, type Linter } from "../../../src/bg/basic";
 import { replaceRange } from "../../../src/core/issue";
 
-/** A fake harper.js lint. Spans are code points, as Harper's are. */
+/** A fake harper.js lint. Spans are UTF-16 code units, as Harper's are. */
 function lint(kind: string, start: number, end: number, suggestion: [number, string] | null, message = "msg"): LintLike {
   return {
     lint_kind: () => kind,
