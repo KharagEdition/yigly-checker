@@ -276,6 +276,11 @@ These behave differently per host app and can't be verified in code:
   the dirty memory before the first Tibetan check, after it, and after a 1,000-character Tibetan
   check; then trigger a memory warning (Simulator › Debug) and check that it goes back down. In the
   Tibetan keyboard, the first check after loading should take well under a second (`loadMillis`).
+- Review's instant fixes: open ✨ on Tibetan text with a mistake the rules know (for example
+  `དཔེ་མཛོད་གི་ནང་ལ`). The rules' fixes should appear at once with "Checking with AI…" and be
+  replaced by the AI's answer. Accept one while the AI is still checking: no second "Checking your
+  text…" from scratch, and the network log (Charles/Proxyman) shows the first request finishing
+  and then one request for the new text. In Airplane mode the fixes stay under the error.
 - English suggestions on the device: that `Bundle.module` finds `en_US.ygld`
   inside the keyboard extension (otherwise the `UITextChecker` fallback is used
   silently; a breakpoint in `EnglishEngineFactory.make` shows which one loaded).

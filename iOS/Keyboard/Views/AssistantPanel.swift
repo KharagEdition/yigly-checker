@@ -76,10 +76,13 @@ private struct CheckTab: View {
             }
             ScrollView {
                 VStack(alignment: .leading, spacing: 6) {
+                    // The Tibetan rules' fixes are shown before the AI has answered: say where it is.
+                    checkBanner
                     // Thumbs for the check as a whole, under the summary, and the full report.
                     checkThumbs
                     ForEach(corrections) { correction in
                         CorrectionCard(correction: correction,
+                                       instant: assistant.isInstant(correction),
                                        canAccept: assistant.canApplySingle,
                                        accept: { assistant.apply(correction) },
                                        dismiss: { assistant.dismiss(correction) },
@@ -153,6 +156,24 @@ extension StateMessage where Actions == EmptyView {
 private extension CheckTab {
     /// 👍/👎 for the whole check and "Report a problem with this check", under the results —
     /// after any finished check, including "Looks good" and after everything was handled (1.5).
+    /// Above the rules' fixes: the AI check is on its way, or failed (with Try again).
+    @ViewBuilder var checkBanner: some View {
+        switch assistant.checkBanner {
+        case .checking:
+            HStack(spacing: 6) {
+                ProgressView().scaleEffect(0.7)
+                Text("Checking with AI…").font(.system(size: 12)).foregroundColor(Palette.ink3)
+            }
+        case .failed(let message):
+            VStack(alignment: .leading, spacing: 6) {
+                NoticeCard(icon: "exclamationmark.triangle", text: message)
+                Button("Try again", action: assistant.runCheck).buttonStyle(.yiglySecondary)
+            }
+        case nil:
+            EmptyView()
+        }
+    }
+
     @ViewBuilder var checkThumbs: some View {
         if let subject = assistant.checkFeedback {
             HStack(spacing: 8) {
@@ -166,6 +187,8 @@ private extension CheckTab {
 
 private struct CorrectionCard: View {
     let correction: GrammarCorrection
+    /// Found by the Tibetan rules on this device, not by the AI check.
+    let instant: Bool
     let canAccept: Bool
     let accept: () -> Void
     let dismiss: () -> Void
@@ -187,6 +210,9 @@ private struct CorrectionCard: View {
             .lineLimit(1)
             if !correction.explanation.isEmpty {
                 Text(correction.explanation).font(.system(size: 12)).foregroundColor(Palette.ink3).lineLimit(1)
+            }
+            if instant {
+                Text("Grammar rules · on this device").font(.system(size: 10)).foregroundColor(Palette.ink3)
             }
             HStack(spacing: 6) {
                 Button("Wrong suggestion?", action: wrong)

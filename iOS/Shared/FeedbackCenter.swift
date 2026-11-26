@@ -8,6 +8,9 @@ struct FeedbackSubject: Equatable {
     let key: String
     let feature: FeedbackRequest.Feature
     var call: AICall?
+    /// The subject came from the grammar rules on this device, not from an AI call: sent as
+    /// `model: "rules"` with no request id.
+    var rulesOnly = false
     var inputText: String?
     var outputText: String?
     var language: String?
@@ -216,6 +219,7 @@ final class FeedbackCenter: ObservableObject {
                                    language: subject.language,
                                    sourceLanguage: subject.sourceLanguage, targetLanguage: subject.targetLanguage,
                                    tone: subject.tone, voice: subject.voice, screen: screen)
+        if subject.rulesOnly { body.model = TibetanRules.engineName }
         body.anonId = analytics.anonId
         body.appVersion = analytics.appVersion
         return body

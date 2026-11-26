@@ -74,7 +74,8 @@ This plan brings it to iOS. The owner approved it on 2026-11-26, including the o
    count on ✨ when they find Tibetan fixes, behind a new "Check while typing" setting (default off,
    like Android).
 
-Status: PR 1 is #287. Android's missing opt-in (end of this file) is #285.
+Status: PR 1 is #287. Android's missing opt-in (end of this file) is #285. PRs 2–5 are stacked on
+#274 (see each PR).
 
 Each PR gets `bash .github/scripts/pr-gate.sh local`, `/pr-check`, and a security review of its diff.
 Privacy: the text checked by the rules never leaves the device and is never stored. PR 4 adds one
