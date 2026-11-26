@@ -1020,6 +1020,7 @@ impl Popup {
                     explanation: i.explanation.clone(),
                     word: i.word_change(&text),
                     options: i.options.clone(),
+                    basic: i.basic,
                 })
                 .collect();
             let sure = cards.iter().filter(|c| c.options.is_none()).count();

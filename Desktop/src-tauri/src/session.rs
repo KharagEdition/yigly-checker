@@ -136,6 +136,9 @@ pub struct Card {
     pub word: WordChange,
     /// A possible issue: the replacements to pick from (empty: advice only). None: a fix.
     pub options: Option<Vec<String>>,
+    /// Found by the instant rules on this device (or the server's rules when the AI was down), not by
+    /// the AI: left out of feedback on the AI check.
+    pub basic: bool,
 }
 
 pub fn cards(state: &SessionState) -> Vec<Card> {
@@ -150,6 +153,7 @@ pub fn cards(state: &SessionState) -> Vec<Card> {
             explanation: i.explanation.clone(),
             word: i.word_change(&state.text),
             options: i.options.clone(),
+            basic: i.basic,
         })
         .collect()
 }
@@ -1026,13 +1030,15 @@ impl Session {
         self.publish();
     }
 
-    /// Every suggestion of the current check and what the user did with it.
+    /// Every suggestion of the current check and what the user did with it. Only the AI's: instant
+    /// (rules) fixes are not its output, so they are not reported as such.
     pub fn suggestion_report(&self) -> Vec<SuggestionReport> {
         let inner = self.inner.lock().unwrap();
         inner
             .state
             .issues
             .iter()
+            .filter(|i| !i.basic)
             .map(|i| SuggestionReport { original: i.original.clone(), replacement: i.replacement.clone(), kind: i.kind.api().into(), status: "pending" })
             .chain(inner.outcomes.iter().cloned())
             .collect()
@@ -1193,6 +1199,10 @@ fn push_undo(inner: &mut Inner, before: &str) {
 
 /// Logs what the user did with `issue`; the same fix decided again replaces the earlier entry.
 fn record(outcomes: &mut Vec<SuggestionReport>, issue: &ReviewIssue, status: &'static str) {
+    // The report is about the AI check's answer: an instant (rules) fix is not part of it.
+    if issue.basic {
+        return;
+    }
     outcomes.retain(|o| !(o.original == issue.original && o.replacement == issue.replacement));
     outcomes.push(SuggestionReport { original: issue.original.clone(), replacement: issue.replacement.clone(), kind: issue.kind.api().into(), status });
 }
@@ -2013,6 +2023,22 @@ I has a apple", "fine text. ".repeat(100)); // 1 100 chars, two paragraphs
         settle().await;
         assert!(!s.set_instant("I has a apple", &rules_answer("I has a apple", &[("a apple", "an apple")])), "the AI already checked it");
         assert!(s.state().issues.iter().all(|i| !i.basic));
+    }
+
+    // R8 remainder: feedback and the check report carried instant fixes as if the AI had made them.
+    #[tokio::test(start_paused = true)]
+    async fn instant_fixes_are_not_reported_as_the_ais_output() {
+        let s = session(fake());
+        s.set_auto_check(false);
+        s.set_text("I has a apple");
+        assert!(s.set_instant("I has a apple", &rules_answer("I has a apple", &[("a apple", "an apple"), ("has", "have")])));
+        assert!(cards(&s.state()).iter().all(|c| c.basic), "the card list marks them for the feedback text");
+        assert!(s.suggestion_report().is_empty(), "pending instant fixes are not in the report");
+        let has = s.state().issues.iter().find(|i| i.original == "has").unwrap().id;
+        s.dismiss(has);
+        let apple = s.state().issues.iter().find(|i| i.original == "a apple").unwrap().id;
+        assert!(s.accept(apple, None).is_some());
+        assert!(s.suggestion_report().is_empty(), "accepted or dismissed instant fixes are not reported either");
     }
 
     #[tokio::test(start_paused = true)]
