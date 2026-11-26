@@ -14,7 +14,9 @@ sealed interface RemoteResult {
 
     /**
      * The call failed. [retry]: worth sending again later (offline, server error, signed out); false
-     * when the server refused the request itself (400), which sending again would not change.
+     * when the server refused the request itself (400, or 422 for a body it does not accept), which
+     * sending again would not change. Anything else (404 from a server without the dictionary yet,
+     * 429, 5xx) is tried again, so queued words are never lost.
      */
     data class Failed(val retry: Boolean) : RemoteResult
 }
@@ -40,7 +42,7 @@ class ApiDictionaryRemote(private val api: () -> YiglyCheckerApi) : DictionaryRe
                 val data = response.body()?.data
                 when {
                     response.isSuccessful && response.body()?.success == true && data != null -> RemoteResult.Ok(data)
-                    response.code() == 400 -> RemoteResult.Failed(retry = false)
+                    response.code() == 400 || response.code() == 422 -> RemoteResult.Failed(retry = false)
                     else -> RemoteResult.Failed(retry = true)
                 }
             } catch (e: CancellationException) {
