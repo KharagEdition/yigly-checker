@@ -260,7 +260,35 @@ describe("the session shows Tibetan basic results as basic", () => {
   });
 });
 
+/**
+ * The modules `src` loads at run time: `import/export … from`, side-effect `import "x"`, dynamic
+ * `import("x")` and `require("x")`. Type-only imports and exports are left out (erased from the bundle).
+ */
+function runtimeSpecifiers(src: string): string[] {
+  const out: string[] = [];
+  for (const m of src.matchAll(/^\s*(?:import|export)\s+(type\s+)?[^'"]*?from\s+["']([^"']+)["']/gm)) if (!m[1]) out.push(m[2]!);
+  for (const m of src.matchAll(/^\s*import\s*["']([^"']+)["']/gm)) out.push(m[1]!);
+  for (const m of src.matchAll(/(?<![\w$.])(?:import|require)\s*\(\s*["'`]([^"'`]+)["'`]\s*\)/g)) out.push(m[1]!);
+  return out;
+}
+
 describe("the engine ships without server code", () => {
+  it("finds every kind of import a module can make", () => {
+    const src = [
+      'import { a } from "./a";',
+      'export * from "./b";',
+      'import "./c";',
+      "import './d';",
+      'const e = require("./e");',
+      'const f = await import("./f");',
+      "const g = import(`./g`);",
+      'import type { H } from "./h";',
+      'export type { I } from "./i";',
+      'x.require("./not-a-module");',
+    ].join("\n");
+    expect(runtimeSpecifiers(src).sort()).toEqual(["./a", "./b", "./c", "./d", "./e", "./f", "./g"]);
+  });
+
   /** Every module the extension's tibetan-engine.js reaches, by walking relative imports. */
   function closure(entry: string): { files: string[]; packages: string[] } {
     const seen = new Set<string>();
@@ -269,9 +297,7 @@ describe("the engine ships without server code", () => {
       if (seen.has(file)) return;
       seen.add(file);
       const src = readFileSync(file, "utf8");
-      for (const m of src.matchAll(/^\s*(import|export)\s+(type\s+)?[^'"]*?from\s+["']([^"']+)["']/gm)) {
-        const spec = m[3]!;
-        if (m[2]) continue; // a type-only import is erased from the bundle
+      for (const spec of runtimeSpecifiers(src)) {
         if (!spec.startsWith(".")) {
           packages.add(spec);
           continue;
