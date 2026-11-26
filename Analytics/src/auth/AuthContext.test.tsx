@@ -67,7 +67,7 @@ describe("AuthProvider", () => {
 
   it("signed in + staff role → ready:staff; /me asked once per user", async () => {
     const b = fakeBackend();
-    const me = vi.fn(async () => ({ meta: { computedAt: "", window: { from: "", to: "" }, source: "" }, data: { uid: "s1", email: "staff@yigly.app", role: "analyst" as const, canRevealText: false } }));
+    const me = vi.fn(async () => ({ meta: { computedAt: "", window: { from: "", to: "" }, source: "", stale: false, sqlVersion: null }, data: { uid: "s1", email: "staff@yigly.app", role: "analyst" as const, canRevealText: false } }));
     render(
       <AuthProvider config={API} backendFactory={async () => b} providerOverride={providerWith(me)}>
         <Probe />
@@ -97,7 +97,7 @@ describe("AuthProvider", () => {
 
   it("signing out (or a refused token) clears every cached answer", async () => {
     const b = fakeBackend();
-    const me = vi.fn(async () => ({ meta: { computedAt: "", window: { from: "", to: "" }, source: "" }, data: { uid: "s1", email: "e", role: "owner" as const, canRevealText: true } }));
+    const me = vi.fn(async () => ({ meta: { computedAt: "", window: { from: "", to: "" }, source: "", stale: false, sqlVersion: null }, data: { uid: "s1", email: "e", role: "owner" as const, canRevealText: true } }));
     render(
       <AuthProvider config={API} backendFactory={async () => b} providerOverride={providerWith(me)}>
         <Probe />
@@ -138,6 +138,7 @@ describe("App", () => {
     rtlRender(<App config={{ ok: true, config: { dataSource: "sample", apiBaseUrl: "", firebase: null } }} />);
     const platform = (await screen.findByLabelText("Platform")) as HTMLSelectElement;
     expect(platform.value).toBe("android");
+    expect(((await screen.findByLabelText("Period")) as HTMLSelectElement).value).toBe("");
     await screen.findByRole("option", { name: "iOS" }, { timeout: 3000 });
     fireEvent.change(platform, { target: { value: "ios" } });
     expect(location.hash).toBe("#/funnel?platform=ios");

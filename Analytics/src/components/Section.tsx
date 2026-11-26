@@ -6,9 +6,14 @@ import { formatAgo, formatDay } from "../lib/format";
 /** "Updated 17 min ago · 20 Nov – 27 Nov · agg_funnel_weekly": every number says how old it is and where it came from. */
 export function Freshness({ meta }: { meta: ResponseMeta | undefined }) {
   if (!meta) return null;
+  const source = meta.sqlVersion ? `${meta.source} (${meta.sqlVersion})` : meta.source;
+  if (meta.computedAt === null) {
+    return <span className="hint fresh">Not computed yet: the hourly job has not built {meta.source}.</span>;
+  }
   return (
     <span className="hint fresh">
-      Updated {formatAgo(meta.computedAt)} · {formatDay(meta.window.from)} – {formatDay(meta.window.to)} · <span title="Data source">{meta.source}</span>
+      {meta.stale && <span className="tag" title="Older than the job's schedule allows">stale</span>} Updated {formatAgo(meta.computedAt)} ·{" "}
+      {formatDay(meta.window.from)} – {formatDay(meta.window.to)} · <span title="Data source">{source}</span>
     </span>
   );
 }

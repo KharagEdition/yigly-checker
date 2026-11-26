@@ -30,6 +30,8 @@ function meta(now: Date, days: number, source: string): ResponseMeta {
     computedAt,
     window: { from: new Date(now.getTime() - days * 86_400_000).toISOString(), to: now.toISOString() },
     source,
+    stale: false,
+    sqlVersion: `${source.replace(/^sample:/, "")}@sample`,
     sample: true,
   };
 }

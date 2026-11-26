@@ -19,9 +19,9 @@ export interface DataProvider {
   funnel(filters: SegmentFilters): Promise<AnalyticsResponse<Funnel>>;
 }
 
-/** Only the filter keys the contract knows go on the wire. */
+/** Only the filter keys the contract knows go on the wire (the API refuses unknown ones with 422). */
 export function filterQuery(f: SegmentFilters): Record<string, string | undefined> {
-  return { platform: f.platform, country: f.country, source: f.source, week: f.week };
+  return { platform: f.platform, country: f.country, source: f.source, week: f.week, days: f.days ? String(f.days) : undefined };
 }
 
 export function apiProvider(client: ApiClient): DataProvider {

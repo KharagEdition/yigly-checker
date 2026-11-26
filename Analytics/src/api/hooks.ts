@@ -26,7 +26,7 @@ export function useFunnel(filters: SegmentFilters) {
   const { provider } = useAuth();
   const base = useKeyBase();
   return useQuery({
-    queryKey: [...base, "funnel", filters.platform ?? "", filters.country ?? "", filters.source ?? "", filters.week ?? ""],
+    queryKey: [...base, "funnel", filters.platform ?? "", filters.country ?? "", filters.source ?? "", filters.week ?? "", filters.days ?? ""],
     queryFn: () => provider.funnel(filters),
     placeholderData: (prev) => prev,
   });

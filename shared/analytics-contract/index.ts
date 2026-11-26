@@ -5,15 +5,18 @@
  * the staff dashboard (`Analytics/`) reads them. Types only, no runtime code, so any TypeScript
  * project can import it without a bundler change.
  *
- * Status: drafted by the dashboard PR on sample data. The backend PR (plan §10 step 11) owns the
- * final version; change it here, in one place, and both sides follow.
+ * Drafted by the dashboard session on sample data, adopted by the backend (plan §10 steps 11–12).
+ * This file lives in the backend (backend/src/modules/analytics-admin/contract.ts) because the
+ * backend compiles only src/; the dashboard imports it from here (or through a re-export in
+ * shared/analytics-contract). Change it here, in one place, and both sides follow. Additive
+ * changes only; a breaking change bumps ANALYTICS_CONTRACT_VERSION.
  *
  * Conventions
  * - Every response is the backend's usual success envelope `{ success: true, data: AnalyticsResponse<T> }`;
  *   errors use the usual `{ success: false, error: { code, message, statusCode, request_id } }`.
- * - Auth: `Authorization: Bearer <Firebase ID token>`. The backend accepts only users whose role is
- *   `analyst`, `admin` or `owner`. 401 = token missing/expired, 403 = not staff (code `NOT_STAFF`)
- *   or role too low (code `ROLE_REQUIRED`).
+ * - Auth: `Authorization: Bearer <Firebase ID token>` from a Google sign-in with a verified email.
+ *   The backend accepts only users whose role is `analyst`, `admin` or `owner` (read fresh on every
+ *   request) and who are not suspended. Error codes: see AnalyticsErrorCode.
  * - Times are ISO 8601 strings in UTC. Days are `YYYY-MM-DD`, weeks are the Monday `YYYY-MM-DD`.
  * - Counts are integers. Rates are 0..1 fractions (never percentages). Money is USD as a number.
  * - Countries are ISO 3166-1 alpha-2 (`IN`, `US`), `null` when unknown.
@@ -23,6 +26,25 @@
  */
 
 export const ANALYTICS_CONTRACT_VERSION = 1;
+
+/**
+ * - 401 INVALID_TOKEN: token missing, expired, revoked or invalid → refresh once, then sign out.
+ * - 403 NOT_STAFF: not a staff role, suspended, or not a verified Google sign-in.
+ * - 403 ROLE_REQUIRED: staff, but the route needs owner/admin (bots, revealText).
+ * - 422 VALIDATION_ERROR: a bad or unknown query parameter or body field.
+ * - 429 RATE_LIMIT_EXCEEDED.
+ * - 501 TEXT_STORE_NOT_READY: the encrypted text store is not live yet (revealText).
+ * - 503 ANALYTICS_UNAVAILABLE: BigQuery is not configured on this backend.
+ */
+export type AnalyticsErrorCode =
+  | "INVALID_TOKEN"
+  | "NOT_STAFF"
+  | "ROLE_REQUIRED"
+  | "VALIDATION_ERROR"
+  | "RATE_LIMIT_EXCEEDED"
+  | "TEXT_STORE_NOT_READY"
+  | "ANALYTICS_UNAVAILABLE"
+  | "NOT_FOUND";
 
 /**
  * Path of each endpoint, relative to the API base URL. `:uid` / `:requestId` are path params; the
@@ -36,12 +58,13 @@ export const ANALYTICS_PATHS = {
   retention: "/v1/admin/analytics/retention",
   health: "/v1/admin/analytics/health",
   /** POST `{ q }` (UserSearchRequest): the query is often an email, so it goes in the body, never the URL (router logs keep URLs). */
-  usersSearch: "/v1/admin/analytics/users/search",
-  user: "/v1/admin/analytics/users/:uid",
-  userTimeline: "/v1/admin/analytics/users/:uid/timeline",
+  usersSearch: "/v1/admin/analytics/users/search", // plan step 14, not built yet
+  user: "/v1/admin/analytics/users/:uid", // plan step 14, not built yet
+  userTimeline: "/v1/admin/analytics/users/:uid/timeline", // plan step 14, not built yet
   revealText: "/v1/admin/analytics/users/:uid/texts/:requestId/reveal",
   rulesVsAi: "/v1/admin/analytics/rules-vs-ai",
   whoWhere: "/v1/admin/analytics/who-where",
+  /** Owner/admin only (subjects include accounts without analytics consent). */
   bots: "/v1/admin/analytics/bots",
   usage: "/v1/admin/analytics/usage",
   errors: "/v1/admin/analytics/errors",
@@ -54,12 +77,16 @@ export type AnalyticsEndpoint = keyof typeof ANALYTICS_PATHS;
 
 export type StaffRole = "analyst" | "admin" | "owner";
 export type Platform = "web" | "android" | "ios" | "desktop" | "extension" | "server";
-export type Plan = "free" | "premium" | "unlimited";
+export type Plan = "free" | "starter" | "premium";
 
 /** Where a number came from and how old it is (shown on every section, Krunch's freshness label). */
 export interface ResponseMeta {
-  /** When the `agg_*` result was computed (hourly job), or the query ran (drill-downs). */
-  computedAt: string;
+  /** When the `agg_*` result was computed (hourly job), or the query ran (drill-downs). Null when the job has not built the table yet (data is then empty). */
+  computedAt: string | null;
+  /** True when computedAt is older than the job's schedule allows (hourly jobs: 3 h) or null. */
+  stale: boolean;
+  /** Version of the SQL that produced the numbers, e.g. "funnel@1". */
+  sqlVersion: string | null;
   /** The window the numbers cover. */
   window: { from: string; to: string };
   /** Table or query name, e.g. `agg_funnel_weekly`. Shown to staff, never a secret. */
@@ -73,8 +100,13 @@ export interface AnalyticsResponse<T> {
   data: T;
 }
 
-/** Query filters shared by Funnel, Retention and others. Missing = all. */
+/**
+ * Query filters shared by Funnel, Retention and others. Missing = all. Unknown parameters are refused
+ * (422). `days` (7, 28 or 90; default 28) applies to overview, funnel, rulesVsAi, whoWhere, usage,
+ * errors and payments; `language` to rulesVsAi; `limit` (≤ 200) to health and bots.
+ */
 export interface SegmentFilters {
+  days?: 7 | 28 | 90;
   platform?: Platform;
   country?: string;
   /** First-touch source: UTM source or `heard_from` code. */
@@ -83,7 +115,11 @@ export interface SegmentFilters {
   week?: string;
 }
 
-/** A user as staff see them in lists. `email` only for staff roles that may see it (all three today). */
+/**
+ * A user as staff see them in lists. Only users with analytics consent appear (D3). `email` and
+ * `displayName` are null in lists built from aggregates (the analytics tables hold no emails); the
+ * user drill-down (step 14) fills them.
+ */
 export interface UserRef {
   uid: string;
   email: string | null;
@@ -94,7 +130,7 @@ export interface UserRef {
 
 export interface StaffMe {
   uid: string;
-  email: string;
+  email: string | null;
   role: StaffRole;
   /** Owner/admin only: may call `revealText` (plan §7, text access). */
   canRevealText: boolean;
@@ -256,7 +292,7 @@ export interface UserSearch {
 }
 
 export interface IpLocation {
-  /** Raw IP (plan D2). */
+  /** Raw IP (plan D2). Only in this owner/admin drill-down; aggregates use the IP's hash. */
   ip: string;
   country: string | null;
   region: string | null;
@@ -339,6 +375,7 @@ export interface RevealTextRequest {
   reason: string;
 }
 
+/** A fix on `RevealedText.input`. `start`/`end` are UTF-16 code-unit offsets (JS string indexes), end exclusive. */
 export interface TextFix {
   start: number;
   end: number;
@@ -347,7 +384,10 @@ export interface TextFix {
   ruleId?: string;
 }
 
-/** Decrypted text. Owner/admin only; every call is written to `safety.text_access_log` and `audit_log`. */
+/**
+ * Decrypted text. Owner/admin only; `audit_log` is written before the read (no read if that fails),
+ * and `safety.text_access_log` by the text store. The reason must be 10–500 characters.
+ */
 export interface RevealedText {
   requestId: string;
   ts: string;
@@ -420,13 +460,15 @@ export interface WhoWhere {
   statedVsIp: StatedVsIp[];
   demographics: DemographicBreakdown[];
   latency: LatencyRow[];
+  /** AI requests and failures per provider and UTC hour. */
+  aiFailures?: { provider: string | null; hour: number; requests: number; failures: number }[];
 }
 
 // ---------- bots & abuse ----------
 
 export interface RiskSubject {
   kind: "ip" | "account";
-  /** IP address or uid. */
+  /** kind "ip": the IP's HMAC hash (raw IPs never leave the safety layer in aggregates); kind "account": uid. */
   id: string;
   label: string;
   country: string | null;

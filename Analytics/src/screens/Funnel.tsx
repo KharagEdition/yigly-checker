@@ -17,7 +17,14 @@ const PLATFORM_LABEL: Record<Platform, string> = {
 
 /** Filters live in the URL so a link reproduces the view. Unknown values are ignored by the server. */
 export function filtersFromParams(p: Record<string, string>): SegmentFilters {
-  return { platform: p.platform as Platform | undefined, country: p.country, source: p.source, week: p.week };
+  const days = Number(p.days);
+  return {
+    platform: p.platform as Platform | undefined,
+    country: p.country,
+    source: p.source,
+    week: p.week,
+    days: days === 7 || days === 28 || days === 90 ? days : undefined,
+  };
 }
 
 interface Props {
@@ -48,6 +55,8 @@ export function FunnelScreen({ route, go }: Props) {
           options={(opts?.countries ?? []).map((c) => [c, countryName(c)])} />
         <Select label="Source" value={filters.source} onChange={(v) => set("source", v)}
           options={(opts?.sources ?? []).map((s) => [s, s.replace(/_/g, " ")])} />
+        <Select label="Period" value={filters.days ? String(filters.days) : undefined} onChange={(v) => set("days", v)}
+          options={[["7", "Last 7 days"], ["90", "Last 90 days"]]} allLabel="Last 28 days" />
         <Select label="Sign-up week" value={filters.week} onChange={(v) => set("week", v)}
           options={(opts?.weeks ?? []).map((w) => [w, `Week of ${formatDay(w)}`])} />
         {anyFilter && (
@@ -149,17 +158,19 @@ function ExperimentRow({ e }: { e: Experiment }) {
   );
 }
 
-function Select({ label, value, onChange, options }: {
+function Select({ label, value, onChange, options, allLabel = "All" }: {
   label: string;
   value: string | undefined;
   onChange: (v: string) => void;
   options: [string, string][];
+  /** Text of the empty choice (the server default). */
+  allLabel?: string;
 }) {
   return (
     <label>
       {label}
       <select value={value ?? ""} onChange={(e) => onChange(e.target.value)}>
-        <option value="">All</option>
+        <option value="">{allLabel}</option>
         {value && !options.some(([v]) => v === value) && <option value={value}>{value}</option>}
         {options.map(([v, l]) => (
           <option key={v} value={v}>

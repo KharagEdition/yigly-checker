@@ -33,6 +33,13 @@ describe("buildUrl", () => {
   });
 });
 
+describe("filterQuery", () => {
+  it("sends only the contract's filter keys, days as text", async () => {
+    const { filterQuery } = await import("./provider");
+    expect(filterQuery({ platform: "ios", days: 90 })).toEqual({ platform: "ios", country: undefined, source: undefined, week: undefined, days: "90" });
+  });
+});
+
 describe("createApiClient", () => {
   it("sends the ID token as a Bearer header, no cookies, and unwraps the envelope", async () => {
     const fetchImpl = vi.fn(async () => ok({ hello: 1 }));
