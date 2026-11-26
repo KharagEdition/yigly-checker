@@ -3,7 +3,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
 import { basicCheck, type Linter } from "../../../src/bg/basic";
-import { editsOnOriginal, reachesFixed, tibetanBasicCheck } from "../../../src/bg/tibetan";
+import { editsOnOriginal, reachesFixed, tibetanBasicCheck, widenInsertions } from "../../../src/bg/tibetan";
 import { detectRuleFindings, runTibetanRules } from "../../../src/bg/tibetan-engine";
 import { issueTypeFromErrorType, replaceRange } from "../../../src/core/issue";
 import { CheckSession, toIssues } from "../../../src/core/session";
@@ -115,6 +115,76 @@ describe("sure fixes on the user's text", () => {
     expect(r.corrections.every((c) => c.original === "སཀད" && c.replacement === "སྐད")).toBe(true);
     expect(r.possibleIssues.length).toBe(119);
     expect(applyAll(text, r.corrections)).toBe(runTibetanRules(text).text);
+  });
+});
+
+describe("a fix that only adds text covers the syllable next to it", () => {
+  const sentence = "བཀྲ་ཤིས་ཀྱིས་ཁ་ལག་ཟ་ཚར་བ་རེད";
+
+  it("the missing final shad is a change of the last syllable (རེད → རེད།), not an empty range", () => {
+    expect(tibetanBasicCheck(sentence).corrections).toEqual([
+      expect.objectContaining({ original: "རེད", replacement: "རེད།", start_index: 25, end_index: 28, error_type: "punctuation" }),
+    ]);
+  });
+
+  it("no fix has an empty range on any benchmark input, and accepting all still gives the engine's text", () => {
+    const lines = readFileSync(resolve(repo, "benchmark/data/grammar/bo.jsonl"), "utf8").split("\n").filter((l) => l.trim());
+    expect(lines.length).toBe(734);
+    let widened = 0;
+    for (const line of lines) {
+      const text = (JSON.parse(line) as { input: string }).input;
+      const r = tibetanBasicCheck(text);
+      for (const c of r.corrections) {
+        expect(c.start_index, text).not.toBe(c.end_index);
+        expect(c.original, text).toBe(text.slice(c.start_index!, c.end_index!));
+      }
+      const fixed = runTibetanRules(text).text;
+      expect(applyAll(text, r.corrections), text).toBe(fixed);
+      if (editsOnOriginal(text, fixed)?.some((e) => e.start === e.end)) widened++;
+    }
+    expect(widened).toBeGreaterThan(40); // the review counted 45 inputs with an insertion
+  }, 30_000); // 734 texts through the engine twice: slow on a busy CI runner
+
+  const fix = (start: number, end: number, replacement: string, text: string) => ({
+    error_type: "punctuation" as const,
+    original: text.slice(start, end),
+    replacement,
+    start_index: start,
+    end_index: end,
+    explanation: `fix ${start}`,
+    confidence: 0.8,
+  });
+
+  it("widens after a tsheg over the mark and the syllable, at the start over the first syllable, and merges what then overlaps", () => {
+    const text = "ཀ་ཁ་ག";
+    expect(widenInsertions(text, [fix(5, 5, "།", text)])).toMatchObject([{ original: "ག", replacement: "ག།", start_index: 4, end_index: 5 }]);
+    expect(widenInsertions(text, [fix(2, 2, "X", text)])).toMatchObject([{ original: "ཀ་", replacement: "ཀ་X", start_index: 0, end_index: 2 }]);
+    expect(widenInsertions(text, [fix(0, 0, "X", text)])).toMatchObject([{ original: "ཀ", replacement: "Xཀ", start_index: 0, end_index: 1 }]);
+    // A change of ཁ and an insertion after it become one fix.
+    const merged = widenInsertions(text, [fix(2, 3, "ཆ", text), fix(3, 3, "།", text)]);
+    expect(merged).toMatchObject([{ original: "ཁ", replacement: "ཆ།", start_index: 2, end_index: 3, explanation: "fix 2 fix 3" }]);
+    // A fix with words is left as it is.
+    const plain = fix(2, 3, "ཆ", text);
+    expect(widenInsertions(text, [plain])).toEqual([plain]);
+  });
+
+  it("a widened fix is dropped once the user types after it, so Accept all never puts the shad mid-sentence", () => {
+    for (const typed of ["།", "་ཟེར", " ཁོ", "པ"]) {
+      const s = new CheckSession();
+      s.setAutoCheck(false);
+      s.setText(sentence);
+      s.finishBasic(sentence, tibetanBasicCheck(sentence));
+      expect(s.state.issues.map((i) => i.original)).toEqual(["རེད"]);
+      s.setText(sentence + typed);
+      expect(s.state.issues, typed).toEqual([]);
+    }
+    // Typing elsewhere keeps it, moved with the text.
+    const s = new CheckSession();
+    s.setAutoCheck(false);
+    s.setText(sentence);
+    s.finishBasic(sentence, tibetanBasicCheck(sentence));
+    s.setText(`ཁོ་ ${sentence}`);
+    expect(s.state.issues).toMatchObject([{ original: "རེད", replacement: "རེད།", start: 29, end: 32 }]);
   });
 });
 

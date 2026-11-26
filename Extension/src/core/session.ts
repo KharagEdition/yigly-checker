@@ -280,13 +280,22 @@ export function toIssues(r: CheckAnswer): ReviewIssue[] {
  * The fixes with offsets moved past the one edit that turns `before` into `after`: fixes after it
  * shift by its length; fixes before it stay; fixes it touches keep their offsets for anchor to
  * judge. Anchor still checks every fix against the text.
+ *
+ * A fix that adds text right after its words (`རེད` → `རེད།`, Harper's `Hello` → `Hello,`) is about
+ * that very place, so it is dropped when the user types there: its words are still in the text and
+ * anchor would keep it, and Accept would then add the shad or comma in the middle of what was typed.
+ * The same for a fix that adds text right before its words and an edit there.
  */
 export function followEdit(issues: ReviewIssue[], before: string, after: string): ReviewIssue[] {
   const edit = diff(before, after).edits[0];
   if (!edit) return issues;
+  const touchesAddedText = (i: ReviewIssue) =>
+    i.replacement.length > i.original.length &&
+    ((edit.start === i.end && i.replacement.startsWith(i.original)) || (edit.end === i.start && i.replacement.endsWith(i.original)));
+  const live = issues.filter((i) => !touchesAddedText(i));
   const shift = edit.replacement.length - (edit.end - edit.start);
-  if (shift === 0) return issues;
-  return issues.map((i) => (i.start >= edit.end ? { ...i, start: i.start + shift, end: i.end + shift } : i));
+  if (shift === 0) return live;
+  return live.map((i) => (i.start >= edit.end ? { ...i, start: i.start + shift, end: i.end + shift } : i));
 }
 
 /**
