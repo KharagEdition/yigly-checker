@@ -25,6 +25,8 @@ describe('renderSql', () => {
 describe('sqlParamNames', () => {
   it('finds @params, ignoring string literals and comments', () => {
     expect(sqlParamNames("SELECT @a, '@notaparam', @b -- @comment\n WHERE x = @a")).toEqual(['a', 'b']);
+    // A quote inside a comment does not hide the parameters after it; "--" inside a string is not a comment.
+    expect(sqlParamNames("-- the user's text\nSELECT @c, '--x', @d")).toEqual(['c', 'd']);
   });
 });
 

@@ -73,7 +73,8 @@ export function renderSql(sql: string, cfg: Pick<WarehouseConfig, 'projectId' | 
 
 /** Names of the @parameters a SQL text uses. */
 export function sqlParamNames(sql: string): string[] {
-  const noStrings = sql.replace(/'(?:[^'\\]|\\.)*'/g, "''").replace(/--[^\n]*/g, '');
+  // One left-to-right pass, so a quote inside a comment or "--" inside a string is read correctly.
+  const noStrings = sql.replace(/'(?:[^'\\]|\\.)*'|--[^\n]*/g, ' ');
   return [...new Set([...noStrings.matchAll(/@([A-Za-z_][A-Za-z0-9_]*)/g)].map((m) => m[1]))].sort();
 }
 
