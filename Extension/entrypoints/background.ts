@@ -2,6 +2,7 @@
 import { browser } from "wxt/browser";
 import { createBinaryModuleFromUrl, Dialect, LocalLinter } from "harper.js";
 import { ApiClient } from "../src/bg/api";
+import { himalayanWords } from "../../shared/basic-check/words";
 import { basicCheck, lazyLinter } from "../src/bg/basic";
 import { handleExternal, startSignIn } from "../src/bg/signin";
 import { tokens } from "../src/bg/tokens";
@@ -19,6 +20,8 @@ export default defineBackground(() => {
   const linter = lazyLinter(async () => {
     const harper = new LocalLinter({ binary: createBinaryModuleFromUrl((browser.runtime.getURL as (path: string) => string)(HARPER_WASM_PATH), "full"), dialect: Dialect.British });
     await harper.setup();
+    // Tibetan and Himalayan names, places and foods are real words, not spelling mistakes.
+    await harper.importWords(himalayanWords());
     return { lint: (text: string) => harper.lint(text, { language: "plaintext" }) };
   });
   const worker = createWorker({

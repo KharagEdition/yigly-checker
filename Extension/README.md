@@ -36,6 +36,7 @@ Without `YIGLY_ALLOW_LOCAL=1` (and always with `YIGLY_STORE_BUILD=1`) only a pub
 | `src/i18n/` | UI text: `en.ts` and `bo.ts` (Tibetan drafts need a native speaker's review before release) |
 | `src/settings.ts` | pause, sites turned off, "Check while I type", UI and translate languages (`storage.local`) |
 | `public/fonts/` | Noto Serif Tibetan, Tibetan block (OFL 1.1, licence next to it), copied from `Web/landing` |
+| `public/THIRD-PARTY-NOTICES.txt` | credits shipped in the package (GeoNames CC BY 4.0 for the word list, Wikidata CC0, the font) |
 | `tests/unit/` | Vitest |
 | `tests/e2e/` | Playwright, local fixture pages, mocked backend |
 | `../shared/review-fixtures/` | JSON cases shared with Desktop's rules |
