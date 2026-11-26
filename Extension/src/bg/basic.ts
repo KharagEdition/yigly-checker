@@ -3,9 +3,10 @@
 // worker. Only the rule groups that were right 75–100% of the time on the benchmark's 354 English
 // cases are used (docs/ai-models/ENGLISH-OPEN-SOURCE-ENGINES.md §4): spelling is left out because
 // its dictionary flags Tibetan names and British spellings. The full AI check replaces these
-// results when it runs.
+// results when it runs. Mostly-Tibetan text goes to the Tibetan rule engine instead (bg/tibetan.ts).
 
-import type { Correction } from "../core/api-types";
+import type { Correction, PossibleIssue } from "../core/api-types";
+import { isTibetan, tibetanBasicCheck } from "./tibetan";
 
 /** Harper lint kinds that are shown. Precision on the benchmark: 85, 93, 97, 75, 100 %. */
 export const BASIC_KINDS: ReadonlySet<string> = new Set(["Grammar", "Miscellaneous", "Redundancy", "Usage", "BoundaryError"]);
@@ -73,11 +74,18 @@ export function toCorrections(text: string, lints: LintLike[]): Partial<Correcti
 }
 
 /**
- * The basic check of `text`: an answer the session reads like a server's. Text with Tibetan in it
- * is left to the full check (Harper reads English only).
+ * The basic check of `text`: an answer the session reads like a server's. Mostly-Tibetan text gets
+ * the Tibetan rules (sure fixes and possible issues); other text with Tibetan in it is left to the
+ * full check (Harper reads English only, and would flag the Tibetan). Harper is not loaded for
+ * Tibetan text.
  */
-export async function basicCheck(linter: () => Promise<Linter>, text: string): Promise<{ original: string; corrections: Partial<Correction>[] }> {
-  if (!text.trim() || text.length > MAX_BASIC_CHARS || TIBETAN.test(text)) return { original: text, corrections: [] };
+export async function basicCheck(
+  linter: () => Promise<Linter>,
+  text: string,
+): Promise<{ original: string; corrections: Partial<Correction>[]; possibleIssues?: Partial<PossibleIssue>[] }> {
+  if (!text.trim() || text.length > MAX_BASIC_CHARS) return { original: text, corrections: [] };
+  if (isTibetan(text)) return tibetanBasicCheck(text);
+  if (TIBETAN.test(text)) return { original: text, corrections: [] };
   const lints = await (await linter()).lint(text);
   return { original: text, corrections: toCorrections(text, lints) };
 }

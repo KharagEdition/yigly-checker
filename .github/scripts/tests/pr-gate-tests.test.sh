@@ -73,6 +73,17 @@ git add -A && git commit -qm "add the test"
 out=$(gate_tests "$WORK/ext")
 result "extension source with a unit test passes the rule" "extension: source changes come with test changes" "$out"
 
+new_repo "$WORK/engine"
+mkdir -p backend/src/utils/tibetan backend/src/modules && echo 'export const r = 1;' > backend/src/utils/tibetan/engine.ts
+git add -A && git commit -qm "tibetan engine change"
+out=$(gate_areas "$WORK/engine")
+result "a Tibetan engine change marks the backend area" "backend=true" "$out"
+result "a Tibetan engine change marks the extension area (it ships there too)" "extension=true" "$out"
+echo 'export const m = 1;' > backend/src/modules/m.ts
+git add -A && git commit -qm "other backend change"
+out=$(cd "$WORK/engine" && GITHUB_ACTIONS=false GITHUB_OUTPUT= bash "$GATE" areas HEAD~1 HEAD 2>&1)
+result "another backend change does not mark the extension area" "extension=false" "$out"
+
 new_repo "$WORK/fixtures"
 mkdir -p shared/review-fixtures && echo '[]' > shared/review-fixtures/offsets.json
 git add -A && git commit -qm "review fixtures"

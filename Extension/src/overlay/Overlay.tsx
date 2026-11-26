@@ -17,6 +17,8 @@ export interface MarkBox {
   top: number;
   width: number;
   style: boolean;
+  /** From the basic check (local rules): drawn dashed. */
+  basic?: boolean;
 }
 
 export interface CardView {
@@ -214,7 +216,7 @@ export function Overlay({ v, a }: { v: OverlayView; a: OverlayActions }) {
       {v.marks.map((m) => (
         <div
           key={`${m.id}-${m.left}-${m.top}`}
-          class={m.style ? "mark mark-style" : "mark"}
+          class={`mark${m.style ? " mark-style" : ""}${m.basic ? " mark-basic" : ""}`}
           data-mark={m.id}
           style={{ left: `${m.left}px`, top: `${m.top}px`, width: `${m.width}px` }}
         />

@@ -29,6 +29,9 @@ button:disabled { opacity: 0.5; cursor: default; }
 
 .mark { position: fixed; height: 2px; border-radius: 1px; opacity: 0.9; background: var(--found); pointer-events: none; }
 .mark-style { background: var(--style); }
+/* The basic check (local rules, no AI): a dashed line, so it never looks like a full check's result. */
+.mark-basic { --mark: var(--found); background: repeating-linear-gradient(90deg, var(--mark) 0 4px, transparent 4px 7px); opacity: 0.75; }
+.mark-basic.mark-style { --mark: var(--style); }
 
 .pill {
   position: fixed; width: 30px; height: 30px; display: grid; place-items: center; padding: 0;

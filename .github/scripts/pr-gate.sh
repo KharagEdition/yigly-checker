@@ -55,6 +55,9 @@ cmd_areas() {
   files=$(changed_files "$base" "$head")
   while IFS= read -r f; do
     case "$f" in
+      # The extension bundles the Tibetan engine from these backend files (Extension/src/bg/tibetan-engine.js),
+      # so a change to them is tested and built in both areas.
+      backend/src/utils/tibetan/*|backend/src/utils/grammar-diff.ts|backend/src/utils/language.detector.ts) backend=true; extension=true ;;
       backend/*) backend=true ;;
       Web/landing/*|netlify.toml) web=true ;;
       Android/*) android=true ;;
