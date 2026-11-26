@@ -137,6 +137,20 @@ class TibetanRulesTest {
     }
 
     @Test
+    fun `a runaway script hits the memory and stack caps and gives no answer instead of failing`() = runBlocking {
+        // Without the caps, the first would allocate until the process runs out of native memory and
+        // the second would overflow the native thread stack (a crash, not an exception).
+        val hungry = TibetanRules({ "var YiglyRules={tibetanQuickCheck:function(){var a=[];for(;;)a.push(new Array(1e5).fill(1));}};" })
+        assertNull(hungry.check("དཔེ་མཛོད་གི་ནང་ལ།"))
+        val deep = TibetanRules({ "function f(n){return f(n+1)+1}var YiglyRules={tibetanQuickCheck:function(){return f(0)}};" })
+        assertNull(deep.check("དཔེ་མཛོད་གི་ནང་ལ།"))
+        // A broken call drops the context; the next one starts a fresh one with the same caps.
+        assertNull(deep.check("དཔེ་མཛོད་གི་ནང་ལ།"))
+        hungry.release()
+        deep.release()
+    }
+
+    @Test
     fun `measure load time, check time and memory`() = runBlocking {
         val fresh = TibetanRules({ resource(TibetanRules.BUNDLE_NAME) })
         val texts = cases("tibetan-quick-check.json").map { it["text"].asString }.filter { TibetanRules.hasTibetan(it) && it.length <= TibetanRules.MAX_CHARS }

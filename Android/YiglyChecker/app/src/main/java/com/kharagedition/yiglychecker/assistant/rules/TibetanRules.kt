@@ -105,6 +105,17 @@ class TibetanRules(
         var engine: QuickJs? = null
         return try {
             engine = QuickJs.create(dispatcher)
+            // Caps so a bad bundle or an odd text cannot take the process down: a JS allocation over
+            // the limit, or recursion deeper than the stack cap, throws inside QuickJS (caught in
+            // [call], which drops the context) instead of exhausting the app's memory or the native
+            // thread stack. The bundle needs about 1.5 MB of heap (docs/ai-models/MOBILE-RULES-SPIKE.md).
+            //
+            // No time limit: quickjs-kt 1.0.5 does not expose QuickJS's interrupt handler, and its
+            // evaluate is one blocking native call, so withTimeoutOrNull could only stop waiting, not
+            // stop the script; the mutex would stay held until it ends. Input is capped at MAX_CHARS
+            // and the rules make bounded passes over it (about 60 ms for a long text on the spike).
+            engine.memoryLimit = MEMORY_LIMIT_BYTES
+            engine.maxStackSize = MAX_STACK_BYTES
             engine.evaluate<Any?>(loadSource(), BUNDLE_NAME)
             loadMillis = (System.nanoTime() - started) / 1_000_000
             log("loaded in $loadMillis ms")
@@ -134,6 +145,15 @@ class TibetanRules(
         const val MAX_CHARS = 5000
 
         const val MAX_LOAD_FAILURES = 3
+
+        /** QuickJS heap cap: about 20 times what the bundle uses, so only a runaway script hits it. */
+        const val MEMORY_LIMIT_BYTES = 32L * 1024 * 1024
+
+        /**
+         * QuickJS stack cap, well under the 1 MB native stack of a [Dispatchers.Default] thread, so
+         * deep recursion is a JS error and not a native stack overflow (a crash).
+         */
+        const val MAX_STACK_BYTES = 512L * 1024
 
         /** Logcat tag of the debug timings (`adb logcat -s YiglyRules`). */
         const val LOG_TAG = "YiglyRules"

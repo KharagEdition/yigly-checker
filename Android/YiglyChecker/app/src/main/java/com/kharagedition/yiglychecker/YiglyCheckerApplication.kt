@@ -35,10 +35,29 @@ class YiglyCheckerApplication : Application() {
 
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
-        // The app went to the background: free the on-device rules' JS context (about 1 MB);
-        // the next check loads it again.
-        if (level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND) {
-            CoroutineScope(Dispatchers.Default).launch { TibetanRules.releaseShared() }
-        }
+        // The app went to the background, or the system is running low while it is in front (the
+        // keyboard and the floating pill live in this process too): free the on-device rules' JS
+        // context (about 1.5 MB); the next check loads it again.
+        if (shouldFreeRules(level)) releaseRules()
+    }
+
+    override fun onLowMemory() {
+        super.onLowMemory()
+        releaseRules()
+    }
+
+    private fun releaseRules() {
+        CoroutineScope(Dispatchers.Default).launch { TibetanRules.releaseShared() }
     }
 }
+
+/**
+ * [Application.onTrimMemory] levels that free the rules' JS context: background, or low / critical
+ * while running. The RUNNING_* levels are deprecated from API 34 (no longer sent there) but still
+ * arrive on older phones.
+ */
+@Suppress("DEPRECATION")
+internal fun shouldFreeRules(level: Int): Boolean =
+    level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND ||
+        level == ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW ||
+        level == ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL
