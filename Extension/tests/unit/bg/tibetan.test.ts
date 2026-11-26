@@ -78,7 +78,9 @@ const applyAll = (text: string, cs: { start_index?: number; end_index?: number; 
 describe("sure fixes on the user's text", () => {
   const inputs = benchmarkInputs();
 
-  it("accepting every fix gives exactly the engine's text, on every benchmark input", () => {
+  // Runs the engine on 1,000+ benchmark texts: about 4.5 s alone on this PC, 5.5–6 s (over vitest's 5 s default) when the
+  // whole gate runs in parallel. Same pattern as basic-mixed.test.ts. The assertions are unchanged.
+  it("accepting every fix gives exactly the engine's text, on every benchmark input", { timeout: 30_000 }, () => {
     expect(inputs.length).toBeGreaterThan(1000);
     let multiPass = 0;
     for (const text of inputs) {
