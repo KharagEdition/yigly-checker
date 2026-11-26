@@ -68,5 +68,17 @@ Run this after a local deploy and after a CI deploy.
 
    Pass: no output.
 
+### Check every chain model
+
+The steps above only show the models that took a request, so a broken fallback stays hidden until
+it is needed. Run this after a change to models, hosts, keys or AI libraries (it makes one small,
+billed call per model, from a one-off dyno with the deployed build), from the repository root:
+
+```powershell
+Get-Content -Raw backendscriptscheck-ai-models.js | npx --yes heroku@latest run --no-tty -a yiglychecker-api -- node -
+```
+
+Pass: every line says `OK` and the last line says all models answered.
+
 If a provider refuses us, check the key's config var name and the account's credit in the provider's
 dashboard. Never print config var values (`heroku config`) in a chat or a ticket.

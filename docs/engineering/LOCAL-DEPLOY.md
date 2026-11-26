@@ -50,7 +50,8 @@ serves the new scripts.
 **Then check the AI providers** (also after a CI deploy): a 200 from `/health` says nothing about
 them. Follow [Check after every backend deploy](AI-PROVIDER-MONITORING.md#check-after-every-backend-deploy):
 one new English and one new Tibetan check in the web app, both answered by OpenRouter in New Relic, and
-no `refused our account` line in the Heroku logs.
+no `refused our account` line in the Heroku logs. After a change to models, hosts, keys or AI
+libraries, also [check every chain model](AI-PROVIDER-MONITORING.md#check-every-chain-model).
 
 ## Rollback
 
