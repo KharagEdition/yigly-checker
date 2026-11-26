@@ -9,6 +9,7 @@ client is a client bug to fix, never a fixture to edit on one side only.
 | File | What it fixes | Code | Test |
 |---|---|---|---|
 | `script-split.json` | Which parts of a text are Tibetan, which are Latin (English), and which are in no run (other scripts, spaces, emoji, digits between scripts) | `shared/basic-check/split.ts` | `Extension/tests/unit/shared/split.test.ts` |
+| `dictionary.json` | The personal dictionary: which words can be added, where they occur (English case and possessives, Tibetan whole syllables and joined particles), which suggestions touch them, list add/remove, and when to offer to add a word the user keeps dismissing ([plan](../../docs/engineering/PERSONAL-DICTIONARY-PLAN.md)) | `backend/src/utils/basic-check/dictionary.ts` | `backend/tests/unit/dictionary.test.ts` |
 
 How the split is used (only when the text has Tibetan; English-only text goes to Harper whole): a
 Latin run of 3 words or more is an English sentence and goes to Harper (at most 20 per check); a
