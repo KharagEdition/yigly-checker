@@ -22,6 +22,7 @@ import { applyIssues } from "../useReview";
 import { replaceScope } from "../doc-text";
 import { fixRequestText } from "./fix-window";
 import { readFixResponse } from "./fix-response";
+import { filterAnswer, wordsInText } from "../../../../../../shared/basic-check/dictionary";
 import { setSelectionHighlight, SELECTION_APPLY } from "./highlight";
 import { snapSelection } from "./snap";
 import {
@@ -114,6 +115,8 @@ export interface SelectionAssistOptions {
   voiceSample: string;
   /** Chips the tabs start on. */
   choice: PopupState["choice"];
+  /** The user's personal dictionary: Fix never changes these words (those in the text are sent with it). */
+  words?: readonly string[];
 }
 
 export interface ButtonState {
@@ -331,8 +334,11 @@ export function useSelectionAssist(editor: Editor | null, options: SelectionAssi
           const map = buildTextMap(editor.state.doc);
           const sel = offsetsOf(map, st.range.from, st.range.to);
           const w = fixRequestText(map.text, sel);
-          const res = await apiClient.checkGrammar({ text: w.text, language: "auto", selection: w.selection });
-          const answer = readFixResponse(w.text, res);
+          const words = o.words ?? [];
+          const dictionary = wordsInText(w.text, words);
+          const res = await apiClient.checkGrammar({ text: w.text, language: "auto", selection: w.selection, ...(dictionary.length ? { dictionary } : {}) });
+          // The server filters too; this is the guarantee (also for a kept answer, or a word added meanwhile).
+          const answer = readFixResponse(w.text, filterAnswer(w.text, { ...res, corrections: res.corrections ?? [] }, opts.current.words ?? words));
           if (!answer) throw new ApiError(o.failedMessage, "VALIDATION_ERROR", 422);
           if (!res.fromDevice) o.onCharged(fixWords(w.text, w.text.slice(answer.start, answer.end)));
           o.onRunFinished();

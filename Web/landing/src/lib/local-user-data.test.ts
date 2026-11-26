@@ -4,8 +4,10 @@ import { clearLocalUserData } from "./local-user-data";
 beforeEach(() => localStorage.clear());
 
 describe("WEB-1/WEB-9: clearLocalUserData forgets every local copy of the user's text", () => {
-  it("removes drafts, the review cache (any version), the voice sample, recent languages and kept AI results", () => {
+  it("removes drafts, the review cache (any version), the voice sample, recent languages, kept AI results and the dictionary", () => {
     const userText = {
+      "yigly.dictionary": JSON.stringify({ owner: "a", words: ["Samye"], version: 1, pending: { add: [], remove: [] }, syncedAt: 1 }),
+      "yigly.dictionaryOffers": JSON.stringify({ entries: [{ word: "tenzin", count: 1, lastTextKey: "doc:1", lastSeen: 1 }], never: [] }),
       "yigly.draft": JSON.stringify({ uid: "a", id: null, title: "t", doc: { type: "doc" } }),
       "yigly.currentDocument": "doc-1",
       "yigly.reviewCache.v1": "[]",

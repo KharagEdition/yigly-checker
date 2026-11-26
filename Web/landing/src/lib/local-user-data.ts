@@ -8,6 +8,7 @@
 // ============================================
 
 import { clearCachedResults } from "./ai-result-cache";
+import { forgetDictionary } from "./dictionary-store";
 
 /** Keys holding user text or what the user picked while writing. */
 export const USER_TEXT_KEYS = [
@@ -15,6 +16,8 @@ export const USER_TEXT_KEYS = [
   "yigly.currentDocument", // id of the open document
   "yigly.voiceSample", // Humanize "your voice" sample
   "yigly.recentLanguages", // Translate recent languages
+  "yigly.dictionary", // the personal dictionary's copy (dictionary-store); the account keeps the list
+  "yigly.dictionaryOffers", // words the user keeps dismissing (device only)
 ] as const;
 
 /** Key prefixes for caches of results per paragraph of user text (every version). */
@@ -44,4 +47,5 @@ export function clearLocalUserData(): void {
     // localStorage unavailable: nothing was stored.
   }
   clearCachedResults();
+  forgetDictionary(); // the copy in memory as well
 }

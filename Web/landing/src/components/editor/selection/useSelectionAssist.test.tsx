@@ -144,6 +144,23 @@ describe("Free, Starter, Premium and 403", () => {
     expect(fixWords(APPLE, "has a apple")).toBe(3);
   });
 
+  it("personal dictionary: Fix sends only the words in its text and never shows a fix that changes one", async () => {
+    editor.commands.setContent(docFor(APPLE));
+    // The server answers with a fix on "apple" anyway (an old kept answer, or the prompt not obeyed).
+    api.checkGrammar.mockResolvedValue(
+      ranged({ start: 2, end: 13, original: "has a apple", corrected: "have an aple" }, [
+        { start_index: 2, end_index: 5, original: "has", replacement: "have" },
+        { start_index: 8, end_index: 13, original: "apple", replacement: "aple" },
+      ]),
+    );
+    const { result } = mount({ words: ["apple", "Samye"] });
+    const r = word("has a apple");
+    act(() => result.current.openFor(r.from, r.to));
+    await waitFor(() => expect(fixItems(result)).toHaveLength(1));
+    expect(api.checkGrammar.mock.calls[0][0].dictionary).toEqual(["apple"]);
+    expect(fixItems(result)![0].original).toBe("has");
+  });
+
   it("a 403 PREMIUM_REQUIRED shows the upgrade view and refreshes the plan", async () => {
     editor.commands.setContent(docFor(APPLE));
     api.checkGrammar.mockRejectedValue(new api.ApiError("Selection assist is available on the Premium plan.", "PREMIUM_REQUIRED", 403));

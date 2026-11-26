@@ -325,6 +325,16 @@ class ApiClient {
   async deleteDocument(id: string): Promise<void> {
     await this.request(`/v1/documents/${encodeURIComponent(id)}`, { method: "DELETE" });
   }
+
+  // Personal dictionary (lib/dictionary-store.ts): the account's list, changed by add/remove operations.
+  async getDictionary(): Promise<DictionaryList> {
+    return this.request("/v1/user/dictionary");
+  }
+
+  /** At most 100 adds and 100 removes per call. Words the server refuses come back in `rejected`. */
+  async updateDictionary(ops: { add?: string[]; remove?: string[] }): Promise<DictionaryList> {
+    return this.request("/v1/user/dictionary", { method: "POST", body: JSON.stringify(ops) });
+  }
 }
 
 // --------------------------------------------
@@ -357,6 +367,7 @@ import type {
   ProfilePatch,
   AiCall,
   AiMeta,
+  DictionaryList,
 } from "./api-types";
 
 export type {
@@ -373,4 +384,5 @@ export type {
   ContentGenerateRequest,
   ContentGenerateResponse,
   QuotaResponse,
+  DictionaryList,
 };
