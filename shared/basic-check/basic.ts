@@ -89,6 +89,12 @@ export interface BasicAnswer {
   original: string;
   corrections: Partial<Correction>[];
   possibleIssues?: Partial<PossibleIssue>[];
+  /**
+   * Set when Harper could not load or failed on an English run of mixed text: the Tibetan results are
+   * here, the English was not checked. A caller that remembers which texts it has read should read
+   * this one again later.
+   */
+  englishSkipped?: true;
 }
 
 /**
@@ -108,6 +114,9 @@ export const MAX_HARPER_RUNS = 20;
  * with the names and short words inside it. So the Tibetan rules never judge English, and Harper never
  * reads Tibetan. Text in other scripts is left to the full check. Harper is not loaded when there is no
  * English run to check.
+ *
+ * If Harper fails (the WebAssembly does not load, offline on a first visit), text with no Tibetan
+ * rejects; mixed text still gets its Tibetan results, with `englishSkipped`.
  */
 export async function basicCheck(linter: () => Promise<Linter>, text: string): Promise<BasicAnswer> {
   if (!text.trim() || text.length > MAX_BASIC_CHARS) return { original: text, corrections: [] };
@@ -130,22 +139,41 @@ export async function basicCheck(linter: () => Promise<Linter>, text: string): P
 
   const tibetan = tibetanRulesOn(text);
   const corrections: Partial<Correction>[] = tibetan.corrections.filter(inStretch);
+  let englishSkipped = false;
   for (const run of english.slice(0, MAX_HARPER_RUNS)) {
-    const lints = await (await linter()).lint(run.text);
-    corrections.push(...shiftToText(toCorrections(run.text, lints), run.start));
+    try {
+      const lints = await (await linter()).lint(run.text);
+      corrections.push(...shiftToText(toCorrections(run.text, lints), run.start));
+    } catch {
+      englishSkipped = true; // this run is left to the full check; the Tibetan results still count
+    }
   }
-  return { original: text, corrections: dropOverlaps(corrections), possibleIssues: dropOverlaps(tibetan.possibleIssues.filter(inStretch)) };
+  const answer: BasicAnswer = { original: text, corrections: dropOverlaps(corrections), possibleIssues: dropOverlaps(tibetan.possibleIssues.filter(inStretch)) };
+  return englishSkipped ? { ...answer, englishSkipped: true } : answer;
 }
 
 /**
  * Loads Harper once, on first use (about 1 s; the WebAssembly file is 20 MB). A failed load is
- * tried again on the next call.
+ * tried again on the next call, or, with `retryAfterMs`, not before that long after the failure:
+ * until then every call rejects at once with the same error, so a page that checks paragraph after
+ * paragraph does not fetch the WebAssembly again for each one.
  */
-export function lazyLinter(load: () => Promise<Linter>): () => Promise<Linter> {
+export function lazyLinter(load: () => Promise<Linter>, retryAfterMs = 0, now: () => number = Date.now): () => Promise<Linter> {
   let p: Promise<Linter> | null = null;
+  let failedAt = -Infinity;
+  let failure: unknown = null;
   return () => {
-    p ??= load();
-    p.catch(() => (p = null));
+    if (!p && now() - failedAt < retryAfterMs) return Promise.reject(failure);
+    if (!p) {
+      const loading = load();
+      p = loading;
+      loading.catch((e: unknown) => {
+        if (p !== loading) return;
+        p = null;
+        failedAt = now();
+        failure = e;
+      });
+    }
     return p;
   };
 }
