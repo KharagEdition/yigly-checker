@@ -5,7 +5,10 @@ engines the extension and web app run (`shared/basic-check/`) also run on the ph
 apps (step 9), then in the keyboards (step 10)? This is a spike: measurements and a decision, no app
 code changed.
 
-Code: `tools/mobile-rules-spike/` (bundle, measurements, a Rust Harper probe). Run it again with:
+Code: `tools/mobile-rules-spike/` (bundle, measurements, a Rust Harper probe). The measurement tools
+are not on `main`; they are kept at the tag `spike/mobile-rules-tools-2026-11`:
+<https://github.com/KharagEdition/yigly-checker/tree/spike/mobile-rules-tools-2026-11/tools/mobile-rules-spike>.
+The shipped bundle build is `tools/rules-bundle/`. Run the spike again from that tag with:
 
 ```sh
 cd tools/mobile-rules-spike && npm ci
