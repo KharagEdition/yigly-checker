@@ -24,6 +24,7 @@ function view(overrides: Partial<View> = {}): View {
       requestId: "req-1",
       model: null,
       provider: null,
+      fallback: false,
     },
     cards: [
       { id: 0, type: "grammar", original: "has", replacement: "have", explanation: "Agreement", word: { before: "has", after: "have", start: 2, end: 5 }, options: null },
@@ -135,6 +136,17 @@ describe("CardWindow", () => {
   it("a hovered word's card closes when its fix is gone", async () => {
     render(<CardWindow view={view({ focusIssue: 7 })} />);
     await waitFor(() => expect(invoke).toHaveBeenCalledWith("close_card"));
+  });
+
+  it("says when the AI check is unavailable and the basic fixes are shown", () => {
+    // H1: the AI was down; the fixes on screen are the rules' (this device's or the server's).
+    const session = { ...view().session, status: "idle" as const, checkedText: null, fallback: true };
+    const { rerender } = render(<CardWindow view={view({ session })} />);
+    expect(screen.getByText("AI check unavailable — showing basic fixes.")).toBeTruthy();
+    expect(screen.getByText("have")).toBeTruthy();
+    expect(screen.queryByText(/Type a little more/)).toBeNull();
+    rerender(<CardWindow view={view()} />);
+    expect(screen.queryByText(/AI check unavailable/)).toBeNull();
   });
 
   it("says how to check again: by the pill, or as you type when that is on", () => {

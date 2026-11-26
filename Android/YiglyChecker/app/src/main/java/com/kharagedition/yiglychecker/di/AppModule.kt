@@ -1,6 +1,8 @@
 package com.kharagedition.yiglychecker.di
 
 import android.content.Context
+import com.kharagedition.yiglychecker.assistant.rules.InstantCheck
+import com.kharagedition.yiglychecker.assistant.rules.TibetanRules
 import com.google.firebase.auth.FirebaseAuth
 import com.kharagedition.yiglychecker.data.local.AppPreferences
 import com.kharagedition.yiglychecker.data.local.OverlayPreferences
@@ -49,6 +51,15 @@ object AppModule {
         gson: Gson
     ): AppPreferences {
         return AppPreferences(context, gson)
+    }
+
+    /** The Tibetan grammar rules on this device (QuickJS), shared by the whole process. */
+    @Provides
+    @Singleton
+    fun provideInstantCheck(
+        @ApplicationContext context: Context
+    ): InstantCheck {
+        return TibetanRules.shared(context)
     }
 
     @Provides

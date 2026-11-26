@@ -20,6 +20,7 @@ import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import com.google.gson.Gson
 import com.kharagedition.yiglychecker.BuildConfig
+import com.kharagedition.yiglychecker.assistant.rules.TibetanRules
 import com.kharagedition.yiglychecker.MainActivity
 import com.kharagedition.yiglychecker.R
 import com.kharagedition.yiglychecker.assistant.AssistantController
@@ -137,7 +138,10 @@ class GrammarAccessibilityService : AccessibilityService(),
             ) { appPrefs.cachedQuota }
 
         settings.value = overlayPrefs.read()
-        session = CheckSession(repository, serviceScope, events = Analytics).also { it.autoCheck = settings.value.checkWhileTyping }
+        session = CheckSession(repository, serviceScope, events = Analytics, instant = TibetanRules.shared(this)).also {
+            it.autoCheck = settings.value.checkWhileTyping
+            it.instantRules = settings.value.checkWhileTyping
+        }
         controller = AssistantController(
             repository = repository,
             session = session,
@@ -207,6 +211,7 @@ class GrammarAccessibilityService : AccessibilityService(),
             overlayPrefs.changes.collect {
                 settings.value = it
                 session.autoCheck = it.checkWhileTyping
+                session.instantRules = it.checkWhileTyping
                 refreshPill()
             }
         }

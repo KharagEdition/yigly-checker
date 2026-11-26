@@ -6,7 +6,7 @@
 //
 // Deviation from Desktop: Desktop runs the check on a tokio task. Here there are no timers and no
 // network: the session hands out tickets and requests, and the caller (content script) runs the
-// 3 s timer and the request, then hands the answer back. A ticket or request that was cancelled
+// 5 s timer and the request, then hands the answer back. A ticket or request that was cancelled
 // (the Rust `job.abort()`) is recognised by its job number and ignored.
 
 import type { Correction, PossibleIssue } from "./api-types";
@@ -26,8 +26,18 @@ import { toFieldOffsets } from "./offsets";
 import type { Card, CheckStatus, SessionState as ViewSessionState, SuggestionReport } from "./types";
 import { checkWindow, WINDOW_CHARS } from "./window";
 
-/** Auto-check wait after typing stops (the caller's timer). */
-export const DEBOUNCE_MS = 3_000;
+/**
+ * Auto-check wait after typing stops (the caller's timer). 5 s: the instant rules (basic check, about
+ * 0.5 s) cover the wait, so the AI check runs less often while someone is still writing (plan step 7).
+ */
+export const DEBOUNCE_MS = 5_000;
+/** The wait when the basic check is off: nothing covers it, so the old 3 s. */
+export const DEBOUNCE_NO_BASIC_MS = 3_000;
+
+/** How long the caller waits after typing stops before the auto-check, by the basic-check setting. */
+export function autoCheckDelay(basicCheck: boolean): number {
+  return basicCheck ? DEBOUNCE_MS : DEBOUNCE_NO_BASIC_MS;
+}
 /** Minimum text: this many characters after trimming (Rust `trim().chars().count()`). */
 export const MIN_CHARS = 6;
 /** How many changes Undo can step back through. */
@@ -73,6 +83,7 @@ export function emptyState(text = ""): SessionState {
     model: null,
     provider: null,
     checkedWindow: null,
+    fallback: false,
   };
 }
 
@@ -206,11 +217,13 @@ export interface CheckAnswer {
   possibleIssues?: Partial<PossibleIssue>[];
   honorificRegister?: string | null;
   meta?: { model?: string | null; provider?: string | null } | null;
+  /** "rules": the AI was down and this is the server's rules-only answer (shown like the basic check). */
+  fallback?: string | null;
 }
 
 export type CheckOutcome = { ok: true; response: CheckAnswer; requestId: string } | { ok: false; error: CheckError };
 
-/** Run `runScheduled(ticket)` after DEBOUNCE_MS, unless a newer ticket replaced it. */
+/** Run `runScheduled(ticket)` after autoCheckDelay(), unless a newer ticket replaced it. */
 export interface AutoTicket {
   job: number;
   text: string;
@@ -405,7 +418,7 @@ export class CheckSession {
 
   /**
    * The user typed or switched field. Ignored when the text did not change. Returns a ticket when
-   * an auto-check should run after DEBOUNCE_MS (any earlier ticket is void from now on).
+   * an auto-check should run after autoCheckDelay() (any earlier ticket is void from now on).
    */
   setText(text: string, caret: number | null = null): AutoTicket | null {
     this.caret = caret;
@@ -476,6 +489,7 @@ export class CheckSession {
     s.error = null;
     s.errorCode = null;
     s.planLimit = false;
+    s.fallback = false;
     const w = checkWindow(text, this.caret, this.maxChars);
     return { job, text, offset: w.start, part: w.part, trigger, retry: false };
   }
@@ -498,6 +512,24 @@ export class CheckSession {
       }
     }
     const s = this.st;
+    if (outcome.ok && outcome.response.fallback === "rules") {
+      // The AI was down and the server answered with its rules: shown like the basic check, and the
+      // text stays unchecked (the next auto-check or Check now asks the AI again). Every fix already
+      // shown stays (the basic check's may be English fixes the server's rules did not make, review
+      // H1); only the server's fixes on other words are added.
+      const r = outcome.response;
+      const onText = toFieldOffsets(toIssues(r), req.part, r.original ?? "", req.offset);
+      const shown = s.issues;
+      let next = shown.reduce((m, i) => Math.max(m, i.id + 1), 0);
+      const found = anchor(onText, req.text)
+        .filter((i) => !this.dismissed.has(keyOf(i)))
+        .filter((i) => !shown.some((f) => i.start < f.end && f.start < i.end))
+        .map((i): ReviewIssue => ({ ...i, id: next++, basic: true }));
+      s.status = "idle";
+      s.fallback = true;
+      s.issues = [...shown, ...found].sort((a, b) => a.start - b.start);
+      return null;
+    }
     if (outcome.ok) {
       const r = outcome.response;
       const onText = toFieldOffsets(toIssues(r), req.part, r.original ?? "", req.offset);

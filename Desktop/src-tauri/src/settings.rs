@@ -36,7 +36,7 @@ pub struct PillDock {
 pub struct Settings {
     /// Off: Yigly is paused everywhere (tray → Pause).
     pub enabled: bool,
-    /// Check (send the field's text) 3 s after typing stops; off: only when the pill is
+    /// Check (send the field's text) 5 s after typing stops; off: only when the pill is
     /// clicked. Off until the user turns it on.
     pub auto_check: bool,
     /// Executable names where Yigly stays hidden.

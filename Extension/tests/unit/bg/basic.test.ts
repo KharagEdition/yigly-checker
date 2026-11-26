@@ -81,6 +81,38 @@ describe("basicCheck", () => {
     expect(await get()).toBe(ok);
     expect(load).toHaveBeenCalledTimes(2);
   });
+
+  it("with a back-off, a failed load is not tried again until the time is up", async () => {
+    const ok: Linter = { lint: async () => [] };
+    let t = 1000;
+    const load = vi.fn<() => Promise<Linter>>().mockRejectedValueOnce(new Error("no wasm")).mockResolvedValue(ok);
+    const get = lazyLinter(load, 60_000, () => t);
+    await expect(get()).rejects.toThrow("no wasm");
+    await expect(get()).rejects.toThrow("no wasm"); // within the back-off: same error, no new fetch
+    t += 59_999;
+    await expect(get()).rejects.toThrow("no wasm");
+    expect(load).toHaveBeenCalledTimes(1);
+    t += 1;
+    expect(await get()).toBe(ok);
+    expect(load).toHaveBeenCalledTimes(2);
+  });
+
+  it("text with no Tibetan rejects when Harper cannot load", async () => {
+    await expect(basicCheck(() => Promise.reject(new Error("no wasm")), "She go to school.")).rejects.toThrow("no wasm");
+  });
+
+  it("mixed text keeps its Tibetan results when Harper cannot load, and says the English was skipped", async () => {
+    const text = "I have a apple and a pear. ཁོང་གི་བོད་སཀད་ཡག་པོ་འདུག";
+    const r = await basicCheck(() => Promise.reject(new Error("no wasm")), text);
+    expect(r.englishSkipped).toBe(true);
+    expect(r.corrections.map((c) => c.original)).toContain("སཀད");
+    expect(r.corrections.every((c) => c.start_index! >= text.indexOf("ཁོང"))).toBe(true);
+  });
+
+  it("mixed text with a working Harper has no englishSkipped", async () => {
+    const r = await basicCheck(async () => ({ lint: async () => [] }), "I have a apple and a pear. ཁོང་གི་བོད་སཀད་ཡག་པོ་འདུག");
+    expect(r.englishSkipped).toBeUndefined();
+  });
 });
 
 describe("basic check with the real Harper", () => {

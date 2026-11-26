@@ -1,0 +1,115 @@
+// The basic check: English grammar rules that run on the device (the extension's service worker, the
+// web editor), with no network call and no words from the user's plan. Harper (Automattic,
+// Apache-2.0) runs as WebAssembly. Only the rule groups that were right 75–100% of the time on the benchmark's 354 English
+// cases are used (docs/ai-models/ENGLISH-OPEN-SOURCE-ENGINES.md §4): spelling is left out because
+// its dictionary flags Tibetan names and British spellings. The full AI check replaces these
+// results when it runs.
+//
+// One engine per language, never mixed: text with Tibetan is split by script (shared/basic-check/split.ts),
+// English sentences go to Harper and the Tibetan rule engine (tibetan.ts) judges only the Tibetan
+// stretches. Each engine's results are on its own script; Harper's are moved back to offsets in the
+// whole text.
+
+import type { Correction, PossibleIssue } from "./types";
+import { dropOverlaps, englishAndStretches, inStretches, shiftToText, splitByScript, type Run } from "./split";
+import { tibetanRulesOn } from "./tibetan";
+import { MAX_BASIC_CHARS, MAX_HARPER_RUNS, MIN_LATIN_WORDS_IN_MIXED_TEXT, toCorrections, type Linter } from "./harper-lints";
+
+// Harper's lints to fixes, and the limits, live with the backend's quick check (one copy, which the
+// backend's own build can read): backend/src/utils/basic-check/harper-lints.ts.
+export { BASIC_KINDS, MAX_BASIC_CHARS, MAX_HARPER_RUNS, MIN_LATIN_WORDS_IN_MIXED_TEXT, readable, toCorrections } from "./harper-lints";
+export type { LintLike, Linter } from "./harper-lints";
+
+/** What a basic check returns: the shape of a /v1/grammar/check-v2 answer, offsets in `original`. */
+export interface BasicAnswer {
+  original: string;
+  corrections: Partial<Correction>[];
+  possibleIssues?: Partial<PossibleIssue>[];
+  /**
+   * Set when Harper could not load or failed on an English run of mixed text: the Tibetan results are
+   * here, the English was not checked. A caller that remembers which texts it has read should read
+   * this one again later.
+   */
+  englishSkipped?: true;
+}
+
+/**
+ * The Tibetan half of the basic check on text that has Tibetan (`runs` = splitByScript(text)): the
+ * Tibetan rules on the whole text, keeping only their results inside a Tibetan stretch (split.ts
+ * englishAndStretches), and the English sentences that end those stretches (for Harper). Synchronous and
+ * Harper-free, so the phones' quick check (quick.ts) uses it too and gives exactly basicCheck's Tibetan
+ * results. Results may overlap; the caller drops overlaps.
+ */
+export function tibetanInMixedText(
+  text: string,
+  runs: Run[],
+): { corrections: Partial<Correction>[]; possibleIssues: Partial<PossibleIssue>[]; english: Run[] } {
+  const { english, stretches } = englishAndStretches(runs, MIN_LATIN_WORDS_IN_MIXED_TEXT);
+  const inStretch = (c: { start_index?: number; end_index?: number }) => inStretches(stretches, c);
+  const tibetan = tibetanRulesOn(text);
+  return { corrections: tibetan.corrections.filter(inStretch), possibleIssues: tibetan.possibleIssues.filter(inStretch), english };
+}
+
+/**
+ * The basic check of `text`: an answer the session reads like a server's. Text with no Tibetan goes to
+ * Harper whole, as it always did. Text with Tibetan is split by script: English runs long enough to be
+ * a sentence (MIN_LATIN_WORDS_IN_MIXED_TEXT) go to Harper; everything else is Tibetan territory.
+ *
+ * The Tibetan rules read the whole text, so a rule about the end of a sentence or of the text sees what
+ * really comes next ("ཡིན་ (I read this book) ཞེས" does not end at ཡིན), and only their results inside a
+ * Tibetan stretch are kept: from the first to the last Tibetan run between two English sentences,
+ * with the names and short words inside it. So the Tibetan rules never judge English, and Harper never
+ * reads Tibetan. Text in other scripts is left to the full check. Harper is not loaded when there is no
+ * English run to check.
+ *
+ * If Harper fails (the WebAssembly does not load, offline on a first visit), text with no Tibetan
+ * rejects; mixed text still gets its Tibetan results, with `englishSkipped`.
+ */
+export async function basicCheck(linter: () => Promise<Linter>, text: string): Promise<BasicAnswer> {
+  if (!text.trim() || text.length > MAX_BASIC_CHARS) return { original: text, corrections: [] };
+  const runs = splitByScript(text);
+  if (!runs.some((r) => r.script === "tibetan")) {
+    return { original: text, corrections: toCorrections(text, await (await linter()).lint(text)) };
+  }
+
+  const tibetan = tibetanInMixedText(text, runs);
+  const corrections: Partial<Correction>[] = [...tibetan.corrections];
+  const english = tibetan.english;
+  let englishSkipped = false;
+  for (const run of english.slice(0, MAX_HARPER_RUNS)) {
+    try {
+      const lints = await (await linter()).lint(run.text);
+      corrections.push(...shiftToText(toCorrections(run.text, lints), run.start));
+    } catch {
+      englishSkipped = true; // this run is left to the full check; the Tibetan results still count
+    }
+  }
+  const answer: BasicAnswer = { original: text, corrections: dropOverlaps(corrections), possibleIssues: dropOverlaps(tibetan.possibleIssues) };
+  return englishSkipped ? { ...answer, englishSkipped: true } : answer;
+}
+
+/**
+ * Loads Harper once, on first use (about 1 s; the WebAssembly file is 20 MB). A failed load is
+ * tried again on the next call, or, with `retryAfterMs`, not before that long after the failure:
+ * until then every call rejects at once with the same error, so a page that checks paragraph after
+ * paragraph does not fetch the WebAssembly again for each one.
+ */
+export function lazyLinter(load: () => Promise<Linter>, retryAfterMs = 0, now: () => number = Date.now): () => Promise<Linter> {
+  let p: Promise<Linter> | null = null;
+  let failedAt = -Infinity;
+  let failure: unknown = null;
+  return () => {
+    if (!p && now() - failedAt < retryAfterMs) return Promise.reject(failure);
+    if (!p) {
+      const loading = load();
+      p = loading;
+      loading.catch((e: unknown) => {
+        if (p !== loading) return;
+        p = null;
+        failedAt = now();
+        failure = e;
+      });
+    }
+    return p;
+  };
+}

@@ -4,6 +4,7 @@ Pure logic shared by every client's instant ("basic") check, so each client beha
 
 | File | What |
 |---|---|
+| `quick.ts` | The Tibetan part of the basic check without Harper, for the phones: the Tibetan rules on the Tibetan runs only. Bundled into `shared/rules-bundle/yigly-rules.min.js` (see `shared/rule-fixtures/README.md`); run on Android in QuickJS. |
 | `split.ts` | Cuts a text into Tibetan and Latin runs, so Harper reads only English and the Tibetan rules read only Tibetan. Contract: `shared/rule-fixtures/script-split.json`. |
 | `words.ts`, `himalayan-words.json`, `himalayan-words-open.json` | Romanized Tibetan, Himalayan and Nepali names, places, foods and terms that English text contains, for Harper's dictionary: about 400 written by us, and about 5,200 gathered from open data (plus possessives). |
 
@@ -47,8 +48,9 @@ Siliguri) and lowercase Tibetan terms listed only with a capital (gompa, khata) 
 
 **Credit (CC BY 4.0):** place names include data from GeoNames (https://www.geonames.org), used under
 CC BY 4.0, filtered and modified. The extension ships this credit in `Extension/public/THIRD-PARTY-NOTICES.txt`
-(a unit test checks it is there). **Every other client that ships this list must ship the same notice**:
-the website (PR #268) and any app that bundles `himalayan-words-open.json`.
+(a unit test checks it is there); the website ships it in `Web/landing/public/THIRD-PARTY-NOTICES.txt`,
+linked from the footer (`Web/landing/src/app/component/Footer.test.tsx` checks both). **Every other client
+that ships this list must ship the same notice**: any app that bundles `himalayan-words-open.json`.
 
 ### Provenance
 

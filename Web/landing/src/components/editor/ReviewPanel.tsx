@@ -14,7 +14,7 @@ import { formatNumber } from "@/lib/words";
 import { FeedbackThumbs, ReportCheck, WrongSuggestion } from "@/components/feedback/FeedbackThumbs";
 import type { FeedbackTarget } from "@/lib/feedback";
 import { ErrorNote, isTibetan } from "./common";
-import type { ReviewIssue, useReview } from "./useReview";
+import { pendingOutputText, type ReviewIssue, type useReview } from "./useReview";
 
 type Review = ReturnType<typeof useReview>;
 type Filter = "all" | "correctness" | "clarity";
@@ -85,7 +85,7 @@ export function ReviewPanel({
   documentTitle?: string;
 }) {
   const t = useT();
-  const { issues, activeId, setActiveId, status, error, tooLong, checkedAt, lastCheck, accept, acceptAll, dismiss, checkNow, paragraphOf, reportedSuggestions } = review;
+  const { issues, activeId, setActiveId, status, error, tooLong, checkedAt, aiUnavailable, lastCheck, accept, acceptAll, dismiss, checkNow, paragraphOf, reportedSuggestions } = review;
   const [filter, setFilter] = useState<Filter>("all");
   const [, tick] = useState(0);
   const activeRef = useRef<HTMLDivElement | null>(null);
@@ -118,11 +118,18 @@ export function ReviewPanel({
     return t("editor.checkedAgo", { n: Math.round(s / 60) });
   };
   const statusText =
-    status === "checking" ? t("editor.checking") : status === "waiting" ? t("editor.waiting") : since() || (autoOff ? t("editor.autoOff") : "");
+    status === "checking"
+      ? t("editor.checking")
+      : status === "waiting"
+        ? t("editor.waiting")
+        : aiUnavailable
+          ? t("editor.aiUnavailable")
+          : since() || (autoOff ? t("editor.autoOff") : "");
   const tibetan = isTibetan(docText);
   // Feedback on the check, whatever it found — also "No suggestions", after Accept all, and
   // after Check now when nothing new was sent (then there is no request id).
-  const pendingText = issues.map((i) => `${i.type}: "${i.original}" → "${i.suggestion}"`).join("\n") || "(no suggestions)";
+  // Instant (rules) suggestions are not the AI's output: left out of the feedback (pendingOutputText).
+  const pendingText = pendingOutputText(issues);
   const document = { documentId: documentId ?? undefined, documentTitle: documentTitle || undefined };
   const thumbsTarget: FeedbackTarget = { feature: "grammar", inputText: docText, outputText: pendingText, ...lastCheck, ...document };
   const reportTarget: FeedbackTarget = { ...thumbsTarget, inputText: docText };

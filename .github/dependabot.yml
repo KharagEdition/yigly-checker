@@ -111,6 +111,26 @@ updates:
         versions: [">=2.11.0"]
       - dependency-name: "com.squareup.okhttp3:*"       # 5.5 requires compileSdk 37
         versions: [">=5.5.0"]
+      # quickjs-kt is pinned to 1.0.5 (docs/ai-models/MOBILE-RULES-SPIKE.md): 1.0.6+ is built with
+      # Kotlin 2.4, which Hilt/kapt here cannot read (Kotlin held below 2.4, above), and 1.0.16+
+      # needs compileSdk 37. Upgrade together with Kotlin, in its own PR, with the rules tests and a
+      # release build on a phone. Covers quickjs-kt, -android and -jvm (the unit tests' engine).
+      - dependency-name: "io.github.dokar3:*"
+        versions: [">1.0.5"]
+
+  # Builds the Tibetan rules bundle for the phones (esbuild only, dev-time; the output is checked
+  # byte for byte in CI by `node build.mjs --check`).
+  - package-ecosystem: npm
+    directory: /tools/rules-bundle
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 2
+    groups:
+      rules-bundle-minor:
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: swift
     directory: /iOS/Packages/YiglyCore

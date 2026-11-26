@@ -96,7 +96,7 @@ class PillState(
     private fun publish(s: SessionState) {
         _content.value = when {
             s.status == CheckStatus.CHECKING -> PillContent.Checking
-            s.status == CheckStatus.READY && s.issues.isNotEmpty() -> {
+            s.showsIssues -> {
                 val first = s.issues.first()
                 PillContent.Found(s.issues.size, first.type, first.wordChange(s.text).after)
             }

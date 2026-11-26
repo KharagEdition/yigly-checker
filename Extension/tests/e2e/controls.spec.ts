@@ -36,11 +36,11 @@ test("pause hides the pill and underlines at once and stops auto-check", async (
   await expect(pill(page)).toBeVisible();
   await setSettings(worker, { autoCheck: true, paused: true });
   await expect(pill(page)).toHaveCount(0);
-  // The 3 s auto-check timer was cancelled.
-  await page.waitForTimeout(3500);
+  // The 5 s auto-check timer was cancelled (waits past it, so a timer still running would have fired).
+  await page.waitForTimeout(5500);
   expect(await calls(CHECK)).toHaveLength(0);
   await page.keyboard.type(" More text.");
-  await page.waitForTimeout(3500);
+  await page.waitForTimeout(5500);
   expect(await calls(CHECK)).toHaveLength(0);
 });
 

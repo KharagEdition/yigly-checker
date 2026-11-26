@@ -9,6 +9,7 @@ import com.kharagedition.yiglychecker.assistant.AssistantController
 import com.kharagedition.yiglychecker.assistant.RewriteMode
 import com.kharagedition.yiglychecker.assistant.AssistantTab
 import com.kharagedition.yiglychecker.assistant.CheckSession
+import com.kharagedition.yiglychecker.assistant.rules.InstantCheck
 import com.kharagedition.yiglychecker.data.analytics.Analytics
 import com.kharagedition.yiglychecker.data.feedback.DocumentRef
 import com.kharagedition.yiglychecker.data.feedback.WorkingText
@@ -42,7 +43,8 @@ class DocumentViewModel @Inject constructor(
     assistantRepository: AssistantRepository,
     private val appPreferences: AppPreferences,
     overlayPreferences: OverlayPreferences,
-    private val savedStateHandle: SavedStateHandle
+    private val savedStateHandle: SavedStateHandle,
+    instantCheck: InstantCheck
 ) : ViewModel() {
 
     /** The document's id: from navigation, or the id a new draft got on its first save. */
@@ -55,8 +57,11 @@ class DocumentViewModel @Inject constructor(
     val state: StateFlow<DocumentState> = _state.asStateFlow()
 
     /** The same checker the floating assistant uses, running on this document. */
-    val session = CheckSession(assistantRepository, viewModelScope, events = Analytics).also {
-        it.autoCheck = overlayPreferences.read().checkWhileTyping
+    val session = CheckSession(assistantRepository, viewModelScope, events = Analytics, instant = instantCheck).also {
+        val whileTyping = overlayPreferences.read().checkWhileTyping
+        it.autoCheck = whileTyping
+        // The Tibetan rules on this device show fixes until the AI check answers.
+        it.instantRules = whileTyping
     }
     val controller = AssistantController(
         repository = assistantRepository,
