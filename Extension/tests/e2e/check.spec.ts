@@ -180,7 +180,7 @@ test.describe("auto-check", () => {
     await worker.evaluate(() => (globalThis as unknown as { chrome: typeof chrome }).chrome.storage.local.set({ settings: { autoCheck: true } }));
   }
 
-  test("with auto-check on, the user's typing is checked 3 s after it stops", async ({ context, worker }) => {
+  test("with auto-check on, the user's typing is checked 5 s after it stops", async ({ context, worker }) => {
     await signIn(worker);
     await autoOn(worker);
     const page = await context.newPage();
@@ -190,6 +190,23 @@ test.describe("auto-check", () => {
     await page.waitForTimeout(1500);
     expect(await checks()).toHaveLength(0);
     await expect.poll(async () => (await checks()).length, { timeout: 8000 }).toBe(1);
+  });
+
+  test("with the basic check off, the auto-check waits the old 3 s (nothing covers a 5 s wait)", async ({ context, worker }) => {
+    await signIn(worker);
+    await worker.evaluate(() =>
+      (globalThis as unknown as { chrome: typeof chrome }).chrome.storage.local.set({ settings: { autoCheck: true, basicCheck: false } }),
+    );
+    const page = await context.newPage();
+    await page.goto(`${PAGES}/textarea.html`);
+    await page.locator("#t").click();
+    await page.keyboard.type("Hello wrld here.");
+    const typed = Date.now();
+    await page.waitForTimeout(1500);
+    expect(await checks()).toHaveLength(0);
+    await expect.poll(async () => (await checks()).length, { timeout: 8000, intervals: [100] }).toBe(1);
+    // 3 s after the last key, well before the 5 s of the basic-check setting.
+    expect(Date.now() - typed).toBeLessThan(4600);
   });
 
   test("a page script changing the field does not start an auto-check", async ({ context, worker }) => {
