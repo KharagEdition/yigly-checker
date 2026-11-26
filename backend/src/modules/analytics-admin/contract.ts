@@ -1,349 +1,538 @@
 /**
- * The analytics dashboard's API contract: every request and response shape of
- * `/v1/admin/analytics/*`. The dashboard (Analytics/) imports this file directly, so it must stay
- * free of imports and runtime dependencies (types and a few constants only).
+ * Yigly analytics API contract (DRAFT, plan docs/analytics/ANALYTICS-PLAN.md §6–§7).
  *
- * Change it only in a backward-compatible way (add optional fields); for a breaking change bump
- * ANALYTICS_CONTRACT_VERSION and update the dashboard in the same PR.
+ * One file both sides import: the backend's `/v1/admin/analytics/*` routes return these shapes and
+ * the staff dashboard (`Analytics/`) reads them. Types only, no runtime code, so any TypeScript
+ * project can import it without a bundler change.
  *
- * Every response is `{ success: true, data: T }` or `{ success: false, error }` (ApiResponse<T>).
- * Screens that read pre-computed tables carry `freshness` (when the numbers were computed).
+ * Drafted by the dashboard session on sample data, adopted by the backend (plan §10 steps 11–12).
+ * This file lives in the backend (backend/src/modules/analytics-admin/contract.ts) because the
+ * backend compiles only src/; the dashboard imports it from here (or through a re-export in
+ * shared/analytics-contract). Change it here, in one place, and both sides follow. Additive
+ * changes only; a breaking change bumps ANALYTICS_CONTRACT_VERSION.
+ *
+ * Conventions
+ * - Every response is the backend's usual success envelope `{ success: true, data: AnalyticsResponse<T> }`;
+ *   errors use the usual `{ success: false, error: { code, message, statusCode, request_id } }`.
+ * - Auth: `Authorization: Bearer <Firebase ID token>` from a Google sign-in with a verified email.
+ *   The backend accepts only users whose role is `analyst`, `admin` or `owner` (read fresh on every
+ *   request) and who are not suspended. Error codes: see AnalyticsErrorCode.
+ * - Times are ISO 8601 strings in UTC. Days are `YYYY-MM-DD`, weeks are the Monday `YYYY-MM-DD`.
+ * - Counts are integers. Rates are 0..1 fractions (never percentages). Money is USD as a number.
+ * - Countries are ISO 3166-1 alpha-2 (`IN`, `US`), `null` when unknown.
+ * - No response ever carries typed user text, except `RevealedText` (owner/admin, audited).
+ * - Users who did not consent to analytics have no `uid` in analytics data (plan D3); they appear in
+ *   counts only.
  */
 
 export const ANALYTICS_CONTRACT_VERSION = 1;
-export const ANALYTICS_API_BASE = '/v1/admin/analytics';
-
-// ─── Envelope ─────────────────────────────────────────────────────────────────
-
-export interface ApiError {
-  code: string;
-  message: string;
-  statusCode: number;
-  details?: Record<string, unknown>;
-}
-export type ApiResponse<T> = { success: true; data: T } | { success: false; error: ApiError };
 
 /**
- * Error codes the dashboard should handle:
- * - INVALID_TOKEN (401): no, expired, revoked or malformed Firebase ID token → sign in again.
- * - FORBIDDEN (403): signed in, but the account's role may not do this.
- * - RATE_LIMIT_EXCEEDED (429): wait a minute.
- * - TEXT_STORE_NOT_READY (501): the encrypted text store is not live yet.
- * - ANALYTICS_UNAVAILABLE (503): BigQuery is not configured on this backend.
+ * - 401 INVALID_TOKEN: token missing, expired, revoked or invalid → refresh once, then sign out.
+ * - 403 NOT_STAFF: not a staff role, suspended, or not a verified Google sign-in.
+ * - 403 ROLE_REQUIRED: staff, but the route needs owner/admin (bots, revealText).
+ * - 422 VALIDATION_ERROR: a bad or unknown query parameter or body field.
+ * - 429 RATE_LIMIT_EXCEEDED.
+ * - 501 TEXT_STORE_NOT_READY: the encrypted text store is not live yet (revealText).
+ * - 503 ANALYTICS_UNAVAILABLE: BigQuery is not configured on this backend.
  */
 export type AnalyticsErrorCode =
-  | 'INVALID_TOKEN'
-  | 'FORBIDDEN'
-  | 'RATE_LIMIT_EXCEEDED'
-  | 'VALIDATION_ERROR'
-  | 'NOT_FOUND'
-  | 'TEXT_STORE_NOT_READY'
-  | 'ANALYTICS_UNAVAILABLE';
-
-// ─── Auth ─────────────────────────────────────────────────────────────────────
+  | "INVALID_TOKEN"
+  | "NOT_STAFF"
+  | "ROLE_REQUIRED"
+  | "VALIDATION_ERROR"
+  | "RATE_LIMIT_EXCEEDED"
+  | "TEXT_STORE_NOT_READY"
+  | "ANALYTICS_UNAVAILABLE"
+  | "NOT_FOUND";
 
 /**
- * Requests send `Authorization: Bearer <Firebase ID token>` from a Google sign-in
- * (`firebase.auth().currentUser.getIdToken()`). The backend checks the token and the
- * account's role on every request; the X-Admin-Key secret is never used by the dashboard.
+ * Path of each endpoint, relative to the API base URL. `:uid` / `:requestId` are path params; the
+ * backend must validate them (Firebase uid / request id charset) and never accept "." or "..".
+ * GET unless noted.
  */
-export type StaffRole = 'analyst' | 'admin' | 'owner';
+export const ANALYTICS_PATHS = {
+  me: "/v1/admin/analytics/me",
+  overview: "/v1/admin/analytics/overview",
+  funnel: "/v1/admin/analytics/funnel",
+  retention: "/v1/admin/analytics/retention",
+  health: "/v1/admin/analytics/health",
+  /** POST `{ q }` (UserSearchRequest): the query is often an email, so it goes in the body, never the URL (router logs keep URLs). */
+  usersSearch: "/v1/admin/analytics/users/search", // plan step 14, not built yet
+  user: "/v1/admin/analytics/users/:uid", // plan step 14, not built yet
+  userTimeline: "/v1/admin/analytics/users/:uid/timeline", // plan step 14, not built yet
+  revealText: "/v1/admin/analytics/users/:uid/texts/:requestId/reveal",
+  rulesVsAi: "/v1/admin/analytics/rules-vs-ai",
+  whoWhere: "/v1/admin/analytics/who-where",
+  /** Owner/admin only (subjects include accounts without analytics consent). */
+  bots: "/v1/admin/analytics/bots",
+  usage: "/v1/admin/analytics/usage",
+  errors: "/v1/admin/analytics/errors",
+  payments: "/v1/admin/analytics/payments",
+} as const;
 
-/** GET /me */
+export type AnalyticsEndpoint = keyof typeof ANALYTICS_PATHS;
+
+// ---------- common ----------
+
+export type StaffRole = "analyst" | "admin" | "owner";
+export type Platform = "web" | "android" | "ios" | "desktop" | "extension" | "server";
+export type Plan = "free" | "starter" | "premium";
+
+/** Where a number came from and how old it is (shown on every section, Krunch's freshness label). */
+export interface ResponseMeta {
+  /** When the `agg_*` result was computed (hourly job), or the query ran (drill-downs). Null when the job has not built the table yet (data is then empty). */
+  computedAt: string | null;
+  /** True when computedAt is older than the job's schedule allows (hourly jobs: 3 h) or null. */
+  stale: boolean;
+  /** Version of the SQL that produced the numbers, e.g. "funnel@1". */
+  sqlVersion: string | null;
+  /** The window the numbers cover. */
+  window: { from: string; to: string };
+  /** Table or query name, e.g. `agg_funnel_weekly`. Shown to staff, never a secret. */
+  source: string;
+  /** True when the server answered from sample data (never in production). */
+  sample?: boolean;
+}
+
+export interface AnalyticsResponse<T> {
+  meta: ResponseMeta;
+  data: T;
+}
+
+/**
+ * Query filters shared by Funnel, Retention and others. Missing = all. Unknown parameters are refused
+ * (422). `days` (7, 28 or 90; default 28) applies to overview, funnel, rulesVsAi, whoWhere, usage,
+ * errors and payments; `language` to rulesVsAi; `limit` (≤ 200) to health and bots.
+ */
+export interface SegmentFilters {
+  days?: 7 | 28 | 90;
+  platform?: Platform;
+  country?: string;
+  /** First-touch source: UTM source or `heard_from` code. */
+  source?: string;
+  /** Sign-up week (Monday). */
+  week?: string;
+}
+
+/**
+ * A user as staff see them in lists. Only users with analytics consent appear (D3). `email` and
+ * `displayName` are null in lists built from aggregates (the analytics tables hold no emails); the
+ * user drill-down (step 14) fills them.
+ */
+export interface UserRef {
+  uid: string;
+  email: string | null;
+  displayName: string | null;
+}
+
+// ---------- me ----------
+
 export interface StaffMe {
   uid: string;
   email: string | null;
   role: StaffRole;
-  /** owner/admin: may read one user's text (with a reason) and see risk subjects. */
-  canReadText: boolean;
-  contractVersion: number;
+  /** Owner/admin only: may call `revealText` (plan §7, text access). */
+  canRevealText: boolean;
 }
 
-/** POST /texts/:requestId/read — owner/admin only, audited. */
-export interface TextReadRequest {
-  /** Why the text is read (support ticket, abuse report, …): 10–500 characters, stored in the audit log. */
-  reason: string;
-}
-export interface TextFix {
-  ruleId?: string;
-  errorType?: string;
-  original: string;
-  replacement: string;
-  start: number;
-  end: number;
-}
-export interface TextReadResult {
-  requestId: string;
-  ts: string;
-  uid: string | null;
-  input: string;
-  output: string | null;
-  rulesFixes: TextFix[];
-  aiFixes: TextFix[];
-  /** Adult with research consent at the time: may be used to improve rules. */
-  researchOk: boolean;
-  under18: boolean;
-}
+// ---------- overview ----------
 
-// ─── Freshness and filters ────────────────────────────────────────────────────
-
-export interface Freshness {
-  /** When the job computed these numbers (ISO), null when the table is empty or missing. */
-  computedAt: string | null;
-  ageMinutes: number | null;
-  /** True when older than the job's schedule allows (hourly jobs: > 3 h). */
-  stale: boolean;
-  /** Version of the SQL that produced the table, e.g. "funnel@2". */
-  sqlVersion: string | null;
-}
-
-export type WithFreshness<T> = T & { freshness: Freshness };
-
-/** Common query parameters. `days`: 7, 28 or 90 (default 28). `platform`: web, android, ios, desktop, extension. */
-export interface RangeQuery {
-  days?: 7 | 28 | 90;
-  platform?: string;
-}
-
-// ─── Overview ─────────────────────────────────────────────────────────────────
-
-export type KpiKey =
-  | 'active_users'
-  | 'signups'
-  | 'checks'
-  | 'words'
-  | 'client_errors'
-  | 'ai_failures'
-  | 'bad_feedback'
-  | 'p95_latency_ms';
+export type KpiUnit = "count" | "rate" | "words" | "usd" | "ms";
 
 export interface Kpi {
-  key: KpiKey;
-  /** Yesterday (UTC). */
+  id: "active_users" | "new_signups" | "checks" | "accept_rate" | "words" | "ai_cost" | string;
+  label: string;
+  unit: KpiUnit;
+  /** Value over the current window (e.g. last 7 days). */
   value: number;
-  /** Mean of the 7 days before yesterday. */
-  baseline: number;
-  changePct: number | null;
-  /** Last 28 days, oldest first, for a sparkline. */
-  series: Array<{ day: string; value: number }>;
+  /** Same measure over the baseline window, `null` when there is no baseline yet. */
+  baseline: number | null;
+  /** Names the baseline, e.g. "previous 7 days". */
+  baselineLabel: string;
+  /** Daily values, oldest first, for the sparkline (same window as `value`, may be longer). */
+  daily: { day: string; value: number }[];
+  /** True when a rise is bad (errors, cost); flips the delta wording. */
+  higherIsWorse?: boolean;
 }
+
+export type AttentionSeverity = "critical" | "warn" | "info";
 
 export interface AttentionItem {
-  metric: KpiKey;
-  window: 'day' | 'week';
-  current: number;
-  baseline: number;
-  changePct: number | null;
-  /** How unusual the change is against the baseline's day-to-day spread (null when too few days). */
-  zScore: number | null;
-  direction: 'up' | 'down';
-  /** Whether the change is good news (e.g. errors down). */
-  good: boolean;
-  severity: 'info' | 'warn' | 'alert';
-  /** One sentence, e.g. "AI failures 42 yesterday vs 8/day the week before (+425%)". */
+  id: string;
+  severity: AttentionSeverity;
+  /** One line: what changed. */
+  title: string;
+  /** Why it matters / compared with what, e.g. "12 today vs usual 3–5 (last 28 days)". */
   why: string;
+  /** Dashboard screen that explains it. */
+  screen: "funnel" | "retention" | "users" | "rules" | "where" | "bots" | "usage" | "errors" | "payments";
+  /** Optional query for that screen, e.g. `{ platform: "android" }`. */
+  params?: Record<string, string>;
+  since: string;
 }
 
-/** GET /overview */
-export type OverviewResponse = WithFreshness<{ kpis: Kpi[]; attention: AttentionItem[] }>;
+export interface Overview {
+  kpis: Kpi[];
+  attention: AttentionItem[];
+}
 
-// ─── Funnel ───────────────────────────────────────────────────────────────────
+// ---------- funnel ----------
 
-export const FUNNEL_STEPS = [
-  'visit',
-  'signup_started',
-  'signed_up',
-  'first_check',
-  'first_accept',
-  'active_day_2_7',
-  'paywall_viewed',
-  'purchase_completed',
-] as const;
-export type FunnelStepKey = (typeof FUNNEL_STEPS)[number];
+export type FunnelStepId =
+  | "visit"
+  | "signup_started"
+  | "signed_up"
+  | "first_check"
+  | "first_accept"
+  | "active_d2_7"
+  | "paywall_viewed"
+  | "purchase_completed";
 
 export interface FunnelStep {
-  key: FunnelStepKey;
-  people: number;
-  /** Share of the previous step (null for the first). */
-  fromPrevious: number | null;
-  /** Share of the first step. */
-  fromStart: number | null;
+  id: FunnelStepId;
+  label: string;
+  /** Distinct people (anon id before sign-up, merged through `identities`) who reached this step. */
+  users: number;
 }
 
-export interface FunnelComparison {
-  /** Two segments compared on one step's conversion from the previous step. */
-  step: FunnelStepKey;
-  a: { segment: string; people: number; converted: number; rate: number };
-  b: { segment: string; people: number; converted: number; rate: number };
-  /** Two-proportion z-test. */
-  z: number | null;
-  pValue: number | null;
-  verdict: 'a_better' | 'b_better' | 'no_difference' | 'too_early';
+export interface ExperimentVariant {
+  name: string;
+  /** People who entered the experiment's first step. */
+  users: number;
+  /** People who reached the experiment's goal step. */
+  conversions: number;
 }
 
-/** GET /funnel?days=&platform=&segment=platform|country|heard_from|utm_source */
-export type FunnelResponse = WithFreshness<{
+/**
+ * An A/B test. The server returns counts; the dashboard computes the verdict (two-proportion z-test
+ * with a "too early" floor, Krunch's rule) so the maths is unit-tested in one place.
+ */
+export interface Experiment {
+  id: string;
+  name: string;
+  /** Goal step, e.g. `first_accept`. */
+  goal: FunnelStepId;
+  startedAt: string;
+  /** First variant is the control. */
+  variants: ExperimentVariant[];
+}
+
+export interface Funnel {
   steps: FunnelStep[];
-  byWeek: Array<{ week: string; steps: FunnelStep[] }>;
-  segments: Array<{ segment: string; steps: FunnelStep[] }>;
-  /** The two largest segments compared at each step. */
-  comparisons: FunnelComparison[];
-}>;
-
-// ─── Retention and health ─────────────────────────────────────────────────────
-
-export interface RetentionCohort {
-  /** Monday of the sign-up week (YYYY-MM-DD). */
-  cohortWeek: string;
-  size: number;
-  /** active[w] = users with at least one check in week w after sign-up (w = 0…12); null = not reached yet. */
-  active: Array<number | null>;
-  rates: Array<number | null>;
+  /** Values the filters can take (for the dropdowns). */
+  options: { platforms: Platform[]; countries: string[]; sources: string[]; weeks: string[] };
+  experiments: Experiment[];
 }
 
-/** GET /retention?platform= */
-export type RetentionResponse = WithFreshness<{ cohorts: RetentionCohort[] }>;
+// ---------- retention & health ----------
 
-export type HealthBand = 'healthy' | 'watch' | 'at_risk';
+export interface Cohort {
+  /** Sign-up week (Monday). */
+  week: string;
+  size: number;
+  /** `active[i]` = users of the cohort with at least one check in week i+1 after sign-up (i = 0..11). Shorter for young cohorts. */
+  active: number[];
+}
 
-export type HealthReasonCode =
-  | 'usage_drop'
-  | 'inactive_days'
-  | 'near_word_limit'
-  | 'bad_feedback'
-  | 'errors_seen'
-  | 'failed_payment'
-  | 'new_user_no_check';
+export interface Retention {
+  cohorts: Cohort[];
+}
 
-export interface HealthReason {
-  code: HealthReasonCode;
-  /** Points taken off 100. */
+/** One reason a user lost health points. `code` is stable; `label` is staff-readable. */
+export interface HealthDeduction {
+  code:
+    | "checks_down"
+    | "inactive_days"
+    | "near_word_limit"
+    | "bad_feedback"
+    | "errors_seen"
+    | "payment_failed"
+    | string;
+  label: string;
   points: number;
-  /** e.g. "2 checks this week vs 11/week over the 4 weeks before". */
+  /** The evidence, e.g. "3 checks this week vs usual 14". */
   detail: string;
 }
 
-export interface HealthUser {
-  /** Only users with analytics consent appear (consent rule D3). */
-  uid: string;
+export interface AtRiskUser extends UserRef {
+  plan: Plan;
+  /** 100 = healthy; each deduction subtracts its points (floor 0). */
   score: number;
-  band: HealthBand;
-  reasons: HealthReason[];
-  tier: string | null;
+  deductions: HealthDeduction[];
   lastCheckAt: string | null;
   checksThisWeek: number;
-  baselineWeekly: number;
+  /** User's own weekly average over the previous 4 weeks. */
+  checksBaseline: number;
+  platform: Platform | null;
+  country: string | null;
 }
 
-/** GET /health?band=&limit= (limit ≤ 200, sorted by score ascending) */
-export type HealthResponse = WithFreshness<{
-  summary: Record<HealthBand, number> & { total: number };
-  users: HealthUser[];
-}>;
-
-// ─── Rules vs AI ──────────────────────────────────────────────────────────────
-
-export interface RulesLanguageSummary {
-  language: string;
-  checks: number;
-  both: number;
-  rulesOnly: number;
-  aiOnly: number;
-  /** both / (both + rulesOnly): how often the AI agreed with a rule fix. */
-  agreement: number | null;
+export interface HealthList {
+  users: AtRiskUser[];
 }
 
-export interface RuleQuality {
-  language: string;
-  ruleId: string;
-  errorType: string | null;
-  both: number;
-  rulesOnly: number;
-  aiOnly: number;
-  agreement: number | null;
-  /** rulesOnly / (both + rulesOnly): possible false alarms. */
-  falseAlarmRate: number | null;
+// ---------- users ----------
+
+export interface UserHit extends UserRef {
+  plan: Plan;
+  createdAt: string;
+  lastSeenAt: string | null;
+  country: string | null;
+  riskFlags: number;
 }
 
-export interface AcceptRate {
-  language: string;
-  source: 'rules' | 'ai';
-  shown: number;
-  accepted: number;
-  rate: number | null;
+/** POST body of `usersSearch`. Empty `q` = most recently active users. */
+export interface UserSearchRequest {
+  q: string;
 }
 
-/** GET /rules-vs-ai?days=&language= */
-export type RulesVsAiResponse = WithFreshness<{
-  languages: RulesLanguageSummary[];
-  rules: RuleQuality[];
-  /** AI-only fixes grouped by error type: what the rules miss. */
-  misses: Array<{ language: string; errorType: string; count: number }>;
-  acceptRates: AcceptRate[];
-}>;
+export interface UserSearch {
+  users: UserHit[];
+}
 
-// ─── Who and where ────────────────────────────────────────────────────────────
-
-/** GET /who-where?days= */
-export type WhoWhereResponse = WithFreshness<{
-  /** Stated country (profile) vs the country requests come from (IP). Consenting users only. */
-  countries: Array<{ stated: string | null; ip: string | null; users: number }>;
-  /** dimension: age_group | gender | occupation | tibetan_level | writes_for | heard_from | country_stated */
-  demographics: Array<{ dimension: string; value: string | null; users: number }>;
-  /** hour: 0–23 UTC. */
-  latency: Array<{ ipCountry: string | null; hour: number; requests: number; p50Ms: number | null; p95Ms: number | null }>;
-  aiFailures: Array<{ provider: string | null; hour: number; requests: number; failures: number }>;
-}>;
-
-// ─── Bots and abuse ───────────────────────────────────────────────────────────
-
-export type RiskRule =
-  | 'requests_per_minute'
-  | 'faster_than_typing'
-  | 'accounts_per_ip'
-  | 'datacenter_ip'
-  | 'same_text_many_accounts'
-  | 'api_without_app'
-  | 'signup_burst';
+export interface IpLocation {
+  /** Raw IP (plan D2). Only in this owner/admin drill-down; aggregates use the IP's hash. */
+  ip: string;
+  country: string | null;
+  region: string | null;
+  city: string | null;
+  asnOrg: string | null;
+  isDatacenter: boolean;
+  firstSeen: string;
+  lastSeen: string;
+  requests: number;
+}
 
 export interface RiskFlag {
-  rule: RiskRule;
-  value: number;
-  threshold: number;
-  /** e.g. "14 accounts used this IP in 24 h (limit 5)". */
+  /** Stable rule id, e.g. `too_fast`, `many_accounts_ip`, `datacenter_asn`, `same_text_many_accounts`, `api_no_app_events`, `signup_burst`. */
+  rule: string;
+  label: string;
+  /** Which evidence fired the rule. */
   detail: string;
+  firstSeen: string;
+  lastSeen: string;
 }
+
+export interface FeedbackItem {
+  ts: string;
+  /** e.g. thumbs or 1–5 stars. */
+  rating: number | null;
+  /** Feedback reason code; free text is never sent here. */
+  reason: string | null;
+  platform: Platform | null;
+}
+
+export interface UserDetail extends UserRef {
+  plan: Plan;
+  role: string;
+  createdAt: string;
+  lastSeenAt: string | null;
+  signupPlatform: Platform | null;
+  /** Stated in the profile. */
+  profile: {
+    ageGroup: string | null;
+    gender: string | null;
+    country: string | null;
+    occupation: string | null;
+    tibetanLevel: string | null;
+    consent: { analytics: boolean; marketing: boolean; research: boolean };
+  };
+  words: { today: number; month: number; monthLimit: number | null };
+  checks: { last7: number; last28: number };
+  health: { score: number; deductions: HealthDeduction[] } | null;
+  ipHistory: IpLocation[];
+  riskFlags: RiskFlag[];
+  feedback: FeedbackItem[];
+}
+
+export type TimelineKind = "event" | "check" | "signin" | "feedback" | "plan" | "error";
+
+export interface TimelineItem {
+  ts: string;
+  kind: TimelineKind;
+  /** Event name or a short code, e.g. `suggestion_accepted`, `grammar`. */
+  name: string;
+  platform: Platform | null;
+  /** Short code props only (never text). */
+  props: Record<string, string | number | boolean | null>;
+  /** Set on checks that have a stored text (safety layer); pass to `revealText`. */
+  requestId?: string;
+  ipCountry?: string | null;
+}
+
+export interface UserTimeline {
+  items: TimelineItem[];
+  /**
+   * Opaque cursor for the next (older) page: pass back as `?cursor=`. The server encodes whatever it
+   * needs (e.g. ts + row id) so items sharing a timestamp are neither skipped nor repeated. `null` at the end.
+   */
+  nextCursor: string | null;
+}
+
+/** POST body of `revealText`. The reason is stored in the access log. */
+export interface RevealTextRequest {
+  reason: string;
+}
+
+/** A fix on `RevealedText.input`. `start`/`end` are UTF-16 code-unit offsets (JS string indexes), end exclusive. */
+export interface TextFix {
+  start: number;
+  end: number;
+  replacement: string;
+  source: "rules" | "ai";
+  ruleId?: string;
+}
+
+/**
+ * Decrypted text. Owner/admin only; `audit_log` is written before the read (no read if that fails),
+ * and `safety.text_access_log` by the text store. The reason must be 10–500 characters.
+ */
+export interface RevealedText {
+  requestId: string;
+  ts: string;
+  input: string;
+  output: string | null;
+  fixes: TextFix[];
+  /** Id of the access-log row written for this read. */
+  accessLogId: string;
+}
+
+// ---------- rules vs AI ----------
+
+export interface RulesVsAiLanguage {
+  language: string;
+  checks: number;
+  /** Fixes found by both. */
+  both: number;
+  /** Rules found, AI did not (possible false alarm). */
+  rulesOnly: number;
+  /** AI found, rules did not (rule miss). */
+  aiOnly: number;
+  /** Users' accept rate of shown rule fixes / AI fixes (0..1), null when nothing shown. */
+  acceptRules: number | null;
+  acceptAi: number | null;
+}
+
+export interface RulesVsAiRule {
+  language: string;
+  ruleId: string;
+  errorType: string;
+  both: number;
+  rulesOnly: number;
+  shown: number;
+  accepted: number;
+}
+
+export interface RulesVsAiMiss {
+  language: string;
+  errorType: string;
+  aiOnly: number;
+}
+
+export interface RulesVsAi {
+  languages: RulesVsAiLanguage[];
+  rules: RulesVsAiRule[];
+  misses: RulesVsAiMiss[];
+}
+
+// ---------- who & where ----------
+
+export interface StatedVsIp {
+  stated: string | null;
+  ip: string | null;
+  users: number;
+}
+
+export interface DemographicBreakdown {
+  dimension: "age_group" | "gender" | "occupation" | "tibetan_level" | "writes_for" | "heard_from";
+  buckets: { label: string; users: number }[];
+}
+
+export interface LatencyRow {
+  country: string;
+  /** Median latency in ms per UTC hour 0..23, `null` when no requests that hour. */
+  p50ByHour: (number | null)[];
+  requests: number;
+}
+
+export interface WhoWhere {
+  statedVsIp: StatedVsIp[];
+  demographics: DemographicBreakdown[];
+  latency: LatencyRow[];
+  /** AI requests and failures per provider and UTC hour. */
+  aiFailures?: { provider: string | null; hour: number; requests: number; failures: number }[];
+}
+
+// ---------- bots & abuse ----------
 
 export interface RiskSubject {
-  kind: 'ip' | 'account';
-  /** ip: the IP's HMAC hash (raw IPs never leave the safety layer); account: uid. */
-  subject: string;
-  score: number;
-  flags: RiskFlag[];
-  ipCountry: string | null;
+  kind: "ip" | "account";
+  /** kind "ip": the IP's HMAC hash (raw IPs never leave the safety layer in aggregates); kind "account": uid. */
+  id: string;
+  label: string;
+  country: string | null;
   asnOrg: string | null;
-  requests: number;
-  lastSeen: string | null;
+  isDatacenter: boolean;
 }
 
-/** GET /risk?kind=&limit= — owner/admin only (subjects include uids without analytics consent). */
-export type RiskResponse = WithFreshness<{ subjects: RiskSubject[] }>;
+export interface BotFlag extends RiskFlag {
+  subject: RiskSubject;
+  /** 0..100, sum of fired rules' weights. */
+  score: number;
+  requests: number;
+  accounts: number;
+  blocked: boolean;
+}
 
-// ─── Usage and cost ───────────────────────────────────────────────────────────
+export interface Bots {
+  flags: BotFlag[];
+}
 
-/** GET /usage?days=&platform= */
-export type UsageResponse = WithFreshness<{
-  byDay: Array<{ day: string; tier: string | null; feature: string; platform: string | null; requests: number; users: number; chars: number; words: number }>;
-  byModel: Array<{ model: string | null; provider: string | null; requests: number; tokens: number; estCostUsd: number | null }>;
-  /** Users closest to their plan's word limit this period (consenting users only). */
-  heavyUsers: Array<{ uid: string; tier: string | null; wordsPeriod: number; limit: number | null; share: number | null }>;
-}>;
+// ---------- usage & cost ----------
 
-// ─── Errors ───────────────────────────────────────────────────────────────────
+export interface Usage {
+  daily: { day: string; words: number; checks: number; costUsd: number }[];
+  byPlan: { plan: Plan; users: number; words: number; costUsd: number }[];
+  byFeature: { feature: string; words: number; requests: number }[];
+  byPlatform: { platform: Platform; words: number; requests: number }[];
+  /** Heavy users near the fair-use or plan limit. */
+  nearLimit: (UserRef & { plan: Plan; words: number; limit: number })[];
+}
 
-/** GET /errors?days=&platform= */
-export type ErrorsResponse = WithFreshness<{
-  client: Array<{ event: string; platform: string | null; appVersion: string | null; screen: string | null; code: string | null; count: number; users: number }>;
-  aiFailures: Array<{ provider: string | null; code: string | null; count: number }>;
-  server5xx: Array<{ feature: string | null; status: number; count: number }>;
-}>;
+// ---------- errors ----------
+
+export interface Errors {
+  daily: { day: string; client: number; ai: number; server5xx: number }[];
+  client: { code: string; screen: string | null; platform: Platform; appVersion: string | null; count: number; users: number }[];
+  ai: { provider: string; errorCode: string; count: number }[];
+  server: { endpoint: string; status: number; count: number }[];
+}
+
+// ---------- payments ----------
+
+export interface Payments {
+  /** `not_wired` until a payment provider exists (plan §8). */
+  status: "not_wired" | "live";
+  /** Client events seen so far: plan_selected, purchase_started, purchase_failed. */
+  clientEvents: { event: string; platform: Platform; count: number }[];
+}
+
+/** Response data type of each endpoint. */
+export interface AnalyticsData {
+  me: StaffMe;
+  overview: Overview;
+  funnel: Funnel;
+  retention: Retention;
+  health: HealthList;
+  usersSearch: UserSearch;
+  user: UserDetail;
+  userTimeline: UserTimeline;
+  revealText: RevealedText;
+  rulesVsAi: RulesVsAi;
+  whoWhere: WhoWhere;
+  bots: Bots;
+  usage: Usage;
+  errors: Errors;
+  payments: Payments;
+}

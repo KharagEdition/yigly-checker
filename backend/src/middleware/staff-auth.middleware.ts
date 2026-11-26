@@ -10,7 +10,8 @@
  *   4. the account's role in Firestore (`users/{uid}.role`, read fresh on every request, so a
  *      removed role stops working at once) is analyst, admin or owner.
  *
- * Failures: no / bad / expired / revoked token → 401 INVALID_TOKEN; any other account → 403 FORBIDDEN.
+ * Failures: no / bad / expired / revoked token → 401 INVALID_TOKEN; any other account → 403 NOT_STAFF;
+ * a staff role below the route's (requireStaffRole) → 403 ROLE_REQUIRED (contract.ts AnalyticsErrorCode).
  * The shared X-Admin-Key is never accepted here, so the secret never has to reach a browser.
  */
 import type { NextFunction, Request, Response } from 'express';
@@ -60,8 +61,8 @@ function invalidToken(message = 'Sign in again: the token is missing, expired or
   return new AppError('INVALID_TOKEN', message, 401);
 }
 
-function forbidden(message: string): AppError {
-  return new AppError('FORBIDDEN', message, 403);
+function forbidden(message: string, code: 'NOT_STAFF' | 'ROLE_REQUIRED' = 'NOT_STAFF'): AppError {
+  return new AppError(code, message, 403);
 }
 
 export function createStaffAuth(deps: StaffAuthDeps = firebaseDeps) {
@@ -109,7 +110,7 @@ export function createStaffAuth(deps: StaffAuthDeps = firebaseDeps) {
 export function requireStaffRole(roles: readonly AnalyticsStaffRole[]) {
   return (req: Request, _res: Response, next: NextFunction): void => {
     if (!req.staff || !roles.includes(req.staff.role)) {
-      return next(forbidden(`Needs role ${roles.join(' or ')}.`));
+      return next(forbidden(`Needs role ${roles.join(' or ')}.`, 'ROLE_REQUIRED'));
     }
     next();
   };

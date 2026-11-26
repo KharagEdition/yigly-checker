@@ -56,13 +56,13 @@ describe('GET /me', () => {
     const res = await request(app).get(`${BASE}/me`).set('X-Forwarded-For', nextIp()).set('Authorization', 'Bearer tok-a1');
     expect(res.status).toBe(200);
     expect(verifyIdToken).toHaveBeenCalledWith('tok-a1', true);
-    expect(res.body.data).toEqual({ uid: 'a1', email: 'a1@example.org', role: 'analyst', canReadText: false, contractVersion: 1 });
+    expect(res.body.data).toEqual({ uid: 'a1', email: 'a1@example.org', role: 'analyst', canRevealText: false });
     expect(res.headers['cache-control']).toBe('no-store');
   });
 
   it('owner can read text', async () => {
     const res = await request(app).get(`${BASE}/me`).set('X-Forwarded-For', nextIp()).set('Authorization', 'Bearer tok-o1');
-    expect(res.body.data.canReadText).toBe(true);
+    expect(res.body.data.canRevealText).toBe(true);
   });
 
   it('401 without a token, with an expired token, and with the admin key', async () => {
@@ -95,13 +95,14 @@ describe('GET /me', () => {
   });
 });
 
-describe('POST /texts/:requestId/read', () => {
-  const url = `${BASE}/texts/req_12345678/read`;
+describe('POST /users/:uid/texts/:requestId/reveal', () => {
+  const url = `${BASE}/users/u9/texts/req_12345678/reveal`;
   const reason = 'Support ticket 4411: user reports a wrong fix';
 
   it('analyst is refused before anything is logged or read', async () => {
     const res = await request(app).post(url).set('X-Forwarded-For', nextIp()).set('Authorization', 'Bearer tok-a1').send({ reason });
     expect(res.status).toBe(403);
+    expect(res.body.error.code).toBe('ROLE_REQUIRED');
     expect(audit.recordOrThrow).not.toHaveBeenCalled();
     expect(reader).not.toHaveBeenCalled();
   });
@@ -113,7 +114,7 @@ describe('POST /texts/:requestId/read', () => {
     const none = await request(app).post(url).set('X-Forwarded-For', ip).set('Authorization', 'Bearer tok-o1').send({});
     expect(none.status).toBe(422);
     const badId = await request(app)
-      .post(`${BASE}/texts/${encodeURIComponent("x' OR 1=1 --")}/read`)
+      .post(`${BASE}/users/u9/texts/${encodeURIComponent("x' OR 1=1 --")}/reveal`)
       .set('X-Forwarded-For', ip)
       .set('Authorization', 'Bearer tok-o1')
       .send({ reason });
@@ -135,7 +136,7 @@ describe('POST /texts/:requestId/read', () => {
     expect(audit.recordOrThrow).toHaveBeenCalledWith(
       expect.objectContaining({ actor: 'ad1', action: 'safety_text.read', targetType: 'safety_text', targetId: 'req_12345678', reason }),
     );
-    expect(reader).toHaveBeenCalledWith({ requestId: 'req_12345678', actorUid: 'ad1', reason });
+    expect(reader).toHaveBeenCalledWith({ uid: 'u9', requestId: 'req_12345678', actorUid: 'ad1', reason });
   });
 
   it('refuses to read when the audit log cannot be written', async () => {
@@ -147,17 +148,7 @@ describe('POST /texts/:requestId/read', () => {
 
   it('returns the text when the store has it', async () => {
     audit.recordOrThrow.mockResolvedValue(undefined);
-    reader.mockResolvedValue({
-      requestId: 'req_12345678',
-      ts: '2026-11-27T00:00:00Z',
-      uid: 'u9',
-      input: 'a',
-      output: 'b',
-      rulesFixes: [],
-      aiFixes: [],
-      researchOk: false,
-      under18: false,
-    });
+    reader.mockResolvedValue({ requestId: 'req_12345678', ts: '2026-11-27T00:00:00Z', input: 'a', output: 'b', fixes: [], accessLogId: 'log1' });
     const res = await request(app).post(url).set('X-Forwarded-For', nextIp()).set('Authorization', 'Bearer tok-o1').send({ reason });
     expect(res.status).toBe(200);
     expect(res.body.data.input).toBe('a');

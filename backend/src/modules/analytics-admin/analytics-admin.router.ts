@@ -5,7 +5,7 @@
  * X-Admin-Key. Response shapes: ./contract.ts (imported by the dashboard in Analytics/).
  *
  *   GET  /me                          — who is signed in and what they may do
- *   POST /texts/:requestId/read       — one user's decrypted text; owner/admin, reason required, audited
+ *   POST /users/:uid/texts/:requestId/reveal — one user's decrypted text; owner/admin, reason required, audited
  *
  * Limits (on top of the /v1 per-IP limit): 10 bad tokens (401) per minute per IP, 60 requests per
  * minute per staff account, 20 text reads per hour per staff account. Counted in Redis when it is
@@ -21,7 +21,7 @@ import { validate } from '../../middleware/validate.middleware';
 import { AppError } from '../../middleware/error.middleware';
 import { auditRepository } from '../../repositories/audit.repository';
 import logger from '../../utils/logger';
-import { ANALYTICS_CONTRACT_VERSION, type StaffMe, type TextReadRequest } from './contract';
+import type { RevealTextRequest, StaffMe } from './contract';
 import { readSafetyText } from './text-reader';
 
 export const ANALYTICS_FAILED_AUTH_PER_MINUTE = 10;
@@ -34,8 +34,9 @@ function limitMessage(message: string) {
 
 const staffKey = (req: Request): string => req.staff?.uid ?? req.ip ?? 'unknown';
 
-/** Request ids are UUIDs or similar short tokens; nothing else reaches the text store. */
+/** Request ids are UUIDs or similar short tokens, Firebase uids 1–128 safe characters; nothing else reaches the text store. */
 const REQUEST_ID = /^[A-Za-z0-9_-]{8,64}$/;
+const UID = /^[A-Za-z0-9_-]{1,128}$/;
 
 export const textReadSchema = z
   .object({ reason: z.string().trim().min(10, 'Give a reason of at least 10 characters.').max(500) })
@@ -84,14 +85,13 @@ export function createAnalyticsAdminRouter(staffAuth: Handler = defaultStaffAuth
       uid: staff.uid,
       email: staff.email,
       role: staff.role,
-      canReadText: canReadUserText(staff.role),
-      contractVersion: ANALYTICS_CONTRACT_VERSION,
+      canRevealText: canReadUserText(staff.role),
     };
     res.status(200).json({ success: true, data: me });
   });
 
   router.post(
-    '/texts/:requestId/read',
+    '/users/:uid/texts/:requestId/reveal',
     requireStaffRole(TEXT_READER_ROLES),
     rateLimit({
       windowMs: 3_600_000,
@@ -106,8 +106,9 @@ export function createAnalyticsAdminRouter(staffAuth: Handler = defaultStaffAuth
     async (req, res, next) => {
       try {
         const requestId = String(req.params.requestId);
-        if (!REQUEST_ID.test(requestId)) throw new AppError('VALIDATION_ERROR', 'Invalid request id.', 422);
-        const { reason } = req.body as TextReadRequest;
+        const uid = String(req.params.uid);
+        if (!REQUEST_ID.test(requestId) || !UID.test(uid)) throw new AppError('VALIDATION_ERROR', 'Invalid user or request id.', 422);
+        const { reason } = req.body as RevealTextRequest;
         const staff = req.staff!;
 
         // The audit entry is written before the text is read; if it cannot be written, no read.
@@ -118,14 +119,14 @@ export function createAnalyticsAdminRouter(staffAuth: Handler = defaultStaffAuth
             targetType: 'safety_text',
             targetId: requestId,
             reason,
-            after: { role: staff.role },
+            after: { role: staff.role, uid },
           });
         } catch (err) {
           logger.error('Text read refused: audit log write failed', { err: (err as Error).message });
           throw new AppError('AUDIT_UNAVAILABLE', 'Could not record the read in the audit log; nothing was read.', 503);
         }
 
-        const text = await readSafetyText({ requestId, actorUid: staff.uid, reason });
+        const text = await readSafetyText({ uid, requestId, actorUid: staff.uid, reason });
         if (!text) throw new AppError('NOT_FOUND', 'No stored text for this request.', 404);
         res.status(200).json({ success: true, data: text });
       } catch (err) {

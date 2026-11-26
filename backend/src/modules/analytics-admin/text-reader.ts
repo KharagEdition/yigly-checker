@@ -7,14 +7,16 @@
  * The caller (analytics-admin.router.ts) has already checked the role and written `audit_log`.
  */
 import { AppError } from '../../middleware/error.middleware';
-import type { TextReadResult } from './contract';
+import type { RevealedText } from './contract';
 
 export interface TextReadContext {
+  /** The user the text must belong to (from the URL): a mismatch reads as not found. */
+  uid: string;
   requestId: string;
   actorUid: string;
   reason: string;
 }
 
-export async function readSafetyText(_ctx: TextReadContext): Promise<TextReadResult | null> {
+export async function readSafetyText(_ctx: TextReadContext): Promise<RevealedText | null> {
   throw new AppError('TEXT_STORE_NOT_READY', 'The encrypted text store is not live yet.', 501);
 }

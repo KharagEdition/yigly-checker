@@ -73,10 +73,10 @@ describe('staff auth', () => {
     expect(res.status).toBe(401);
   });
 
-  it.each(['user', 'support', 'tester', 'nobody'])('403 FORBIDDEN for role %s', async (who) => {
+  it.each(['user', 'support', 'tester', 'nobody'])('403 NOT_STAFF for role %s', async (who) => {
     const res = await request(app).get('/any').set('Authorization', `Bearer ${who}`);
     expect(res.status).toBe(403);
-    expect(res.body.error.code).toBe('FORBIDDEN');
+    expect(res.body.error.code).toBe('NOT_STAFF');
   });
 
   it('refuses a non-Google sign-in and an unverified email even for an owner', async () => {
@@ -104,7 +104,9 @@ describe('staff auth', () => {
   });
 
   it('requireStaffRole keeps analysts out of owner/admin routes', async () => {
-    expect((await request(app).get('/owner-only').set('Authorization', 'Bearer analyst')).status).toBe(403);
+    const analyst = await request(app).get('/owner-only').set('Authorization', 'Bearer analyst');
+    expect(analyst.status).toBe(403);
+    expect(analyst.body.error.code).toBe('ROLE_REQUIRED');
     expect((await request(app).get('/owner-only').set('Authorization', 'Bearer admin')).status).toBe(200);
     expect((await request(app).get('/owner-only').set('Authorization', 'Bearer owner')).status).toBe(200);
   });
