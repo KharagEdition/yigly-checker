@@ -1,6 +1,7 @@
 # Harper's spelling rules on fresh English cases (step 11)
 
-Measured 2026-11-25 on branch `feat/english-fresh-cases` (on top of `feat/himalayan-words`, PR #266).
+Measured 2026-11-25 on branch `feat/english-fresh-cases` (on top of `feat/himalayan-words`, PR #266); re-measured
+2026-11-26 after #266 dropped 35 list entries that were one edit from a common English word.
 Harper is `harper.js` 3.2.0 (Apache-2.0), the same version and set-up as the extension's instant check.
 
 > **Read this first: the test cases are not reviewed.** All 394 cases in
@@ -11,10 +12,10 @@ Harper is `harper.js` 3.2.0 (Apache-2.0), the same version and set-up as the ext
 ## 1. Short answer
 
 - **Keep Spelling off for now.** Even with the names list, British English, Harper's spelling fixes are
-  right only **26%** of the time (45 of 170), and they underline something in **53 of 125** correct
+  right only **26%** of the time (45 of 171), and they underline something in **53 of 125** correct
   texts. Without the list it is **14%** and 94 of 125.
 - **The list works for the words it has.** With the list loaded, no listed word was flagged (without
-  it, 255 Spelling flags fell on protected names, places and foods; with it, 115, none of them listed). Every remaining false alarm on a name is a word **not in
+  it, 255 Spelling flags fell on protected names, places and foods; with it, 116, none of them listed). Every remaining false alarm on a name is a word **not in
   the list**: Indian and Nepali names and places (Ananya, Kavya, Siliguri, Lalitpur, Shimla), foods and
   festivals (biryani, chai, dosa, paneer, puja, Holi, Dashain, Tihar), and lowercase uses of Tibetan
   terms the list has only with a capital (gompa, khata, thangka, kora, delek).
@@ -23,7 +24,8 @@ Harper is `harper.js` 3.2.0 (Apache-2.0), the same version and set-up as the ext
   So the gap is almost all names, not bad suggestions.
 - **American English adds false alarms on British spelling** (colour, organised, travelled, maths,
   metres, instalment), which is how most of our users write. Stay with British, as the extension does.
-- **BASIC_KINDS (what the extension shows today) hold up:** 89–91% right, no names flagged, and no
+- **BASIC_KINDS (what the extension shows today) hold up:** 87–91% right (these move by a point or two
+  between runs, §3 note), no names flagged, and no
   correct text changed except one valid alternative fix (§4.3). The list makes no real difference to them.
 
 **Recommendation:** turn Spelling on only when all of these hold, and re-measure first:
@@ -88,15 +90,23 @@ more frequent here than in an average text; and the cases are unreviewed.
 | British, no list | Spelling | 308 | 44 | 14% | 15 | 249 | 44 | 94 / 125 | 255 | 75% |
 | British, no list | Spelling, lowercase only | 112 | 43 | 38% | 8 | 61 | 43 | 31 / 125 | 60 | 83% |
 | British, no list | BASIC_KINDS | 46 | 42 | 91% | 3 | 1 | 42 | 0 / 125 | 0 | 91% |
-| **British, list** | **Spelling** | 170 | 45 | **26%** | 8 | 117 | 45 | **53 / 125** | 115 | 79% |
+| **British, list** | **Spelling** | 171 | 45 | **26%** | 8 | 118 | 45 | **53 / 125** | 116 | 79% |
 | **British, list** | **Spelling, lowercase only** | 96 | 44 | **46%** | 6 | 46 | 44 | **23 / 125** | 45 | **86%** |
 | British, list | BASIC_KINDS | 46 | 41 | 89% | 4 | 1 | 41 | 0 / 125 | 0 | 89% |
 | American, no list | Spelling | 321 | 44 | 14% | 15 | 262 | 44 | 96 / 125 | 255 | 61% |
 | American, no list | Spelling, lowercase only | 126 | 43 | 34% | 8 | 75 | 43 | 38 / 125 | 60 | 65% |
-| American, no list | BASIC_KINDS | 46 | 41 | 89% | 4 | 1 | 41 | 0 / 125 | 0 | 89% |
-| American, list | Spelling | 182 | 45 | 25% | 8 | 129 | 45 | 56 / 125 | 115 | 65% |
+| American, no list | BASIC_KINDS | 46 | 40 | 87% | 5 | 1 | 40 | 0 / 125 | 0 | 87% |
+| American, list | Spelling | 183 | 45 | 25% | 8 | 130 | 45 | 56 / 125 | 116 | 65% |
 | American, list | Spelling, lowercase only | 109 | 44 | 40% | 6 | 59 | 44 | 29 / 125 | 45 | 69% |
-| American, list | BASIC_KINDS | 46 | 42 | 91% | 3 | 1 | 42 | 0 / 125 | 0 | 91% |
+| American, list | BASIC_KINDS | 46 | 40 | 87% | 5 | 1 | 40 | 0 / 125 | 0 | 87% |
+
+**Note: the BASIC_KINDS rows are not exactly repeatable.** They can move by ±1 or more between runs
+of the same set-up. For regularised verbs Harper offers several suggestions and the first one varies
+from run to run (runned → ran or run, goed → went or gone, growed → grown or grew, drived → drove or
+driven), and the measurement, like the extension, applies only the first. So a difference of one or two
+between rows (for example with and without the list) is this noise, not an effect of the list. The
+Spelling rows were stable in our runs. (Separate issue: the extension also shows only the first
+suggestion, so users get the same random pick.)
 
 Compared with the first rough run on the old 354 cases (53% British / 31% American, lowercase words with
 the list), British lowercase-with-list is a little lower here (46%), because this set has many more
@@ -117,7 +127,8 @@ momo → memo, tsampa → tramp, laphing → lapwing. **All of these are gone wi
 Still flagged with the list (not in it): Siliguri → Sigurd, Lalitpur → Lyallpur, Dolkar → Dollar,
 Dashain → Disdain, Ananya → Ananda, Shimla → Shim's, Chitwan → Chilean, Holi → Hold; foods and terms
 puja → puma, biryani → bani, chai → chad, dal → dab, paneer → pander, masala → mandala, idli → idle,
-lassi → lass, sel (roti) → sell, mela → meal, panchayat → penchant.
+lassi → lass, sel (roti) → sell, mela → meal, panchayat → penchant. Dal (Dal Lake) → Dab is flagged
+since #266 dropped `Dal` from the list (one edit from "day"), the only new flag from the trim.
 
 Lowercase Tibetan terms the list has only with a capital: gompa → Gompa, khata → Khata,
 thangka → Thangka, kora → Kora, delek → Delek. A word listed only with a capital is flagged when written
@@ -135,8 +146,9 @@ lowercase names at the start of a fix: kham → khan (Kham), dashain → disdain
 - American only (British spellings): maths → moths, colour → color, organised → organized,
   travelled → traveled, metres → methes, instalment → installment, practises → practices.
 - BASIC_KINDS: "I have went" → "I have gone" counts as wrong only because the expected text is
-  "I went"; it is a valid fix. The real BASIC_KINDS mistakes were runned → run (ran), layed → laid (lay),
-  "Do you no where" → "nowhere" (know where), "near to" → "near at" (near).
+  "I went"; it is a valid fix. The real BASIC_KINDS mistakes were layed → laid (lay),
+  "Do you no where" → "nowhere" (know where), "near to" → "near at" (near). Regularised verbs
+  (runned, goed, growed, drived) are fixed right in some runs and wrong in others (§3, note).
 
 ## 5. Next steps
 
