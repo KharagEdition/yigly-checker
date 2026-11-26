@@ -44,7 +44,7 @@ describe('OpenRouterProvider', () => {
     new OpenRouterProvider('inclusionai/ling-3.0-flash');
     expect(constructed[0]).toMatchObject({
       model: 'inclusionai/ling-3.0-flash',
-      openAIApiKey: 'test-openrouter-key',
+      apiKey: 'test-openrouter-key',
       configuration: { baseURL: 'https://openrouter.ai/api/v1' },
     });
   });
