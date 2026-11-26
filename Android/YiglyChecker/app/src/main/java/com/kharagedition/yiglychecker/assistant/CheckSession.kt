@@ -112,6 +112,14 @@ class CheckSession(
     private var job: Job? = null
     private var instantJob: Job? = null
 
+    /**
+     * Instant fixes were applied while an AI check was on its way. That check is left to finish: the
+     * server charges a request the client drops (backend `word-quota.middleware.ts`, BE-3). Its
+     * answer is for the old text, so it is not shown, and one check of the current text follows it
+     * ([answerDropped]), however many fixes were applied meanwhile.
+     */
+    private var followUp = false
+
     /** Fixes the user dismissed, so a re-check of similar text does not bring them back. */
     private val dismissed = mutableSetOf<String>()
 
@@ -135,7 +143,7 @@ class CheckSession(
     /** The user typed or switched field. Ignored when the text did not change. */
     fun setText(text: String) {
         if (text == _state.value.text) return
-        job?.cancel()
+        cancelCheck()
         // The user changed the text themselves: earlier versions no longer line up with it.
         forgetHistory()
         _state.value = SessionState(text = text)
@@ -158,13 +166,13 @@ class CheckSession(
         val s = _state.value
         if (s.text.isBlank() || s.status == CheckStatus.CHECKING) return
         if (s.status == CheckStatus.READY && s.checkedText == s.text) return
-        job?.cancel()
+        cancelCheck()
         job = scope.launch { runCheck(s.text, trigger) }
     }
 
     /** Forgets the current text and results (field lost focus or keyboard closed). */
     fun reset() {
-        job?.cancel()
+        cancelCheck()
         instantJob?.cancel()
         dismissed.clear()
         outcomes.clear()
@@ -179,13 +187,30 @@ class CheckSession(
     fun suggestionReport(): List<SuggestionReport> =
         _state.value.issues.filterNot { it.instant }.map { it.report(SuggestionStatus.PENDING) } + outcomes
 
+    /** Stops the AI check (for a change the user made, or a new check) and any follow-up. */
+    private fun cancelCheck() {
+        job?.cancel()
+        followUp = false
+    }
+
+    /** An AI request is on its way (not just an auto-check waiting for typing to stop). */
+    private fun checkRunning(): Boolean = _state.value.status == CheckStatus.CHECKING && job?.isActive == true
+
     private suspend fun runCheck(text: String, trigger: String) {
         val language = writingLanguage(text)
         events.track("check_requested", mapOf("trigger" to trigger, "language" to language, "text_chars" to text.length))
         _state.update { it.copy(status = CheckStatus.CHECKING, error = null, errorCode = null, planError = null, aiUnavailable = false) }
-        when (val result = repository.checkGrammar(text)) {
+        val result = repository.checkGrammar(text)
+        if (_state.value.text != text) {
+            // Yigly put an instant fix in while waiting (typing cancels the check): the answer is
+            // for the old text and is not shown. The check that was waiting for it starts.
+            answerDropped(trigger)
+            return
+        }
+        // This answer is for the current text: no other check needs to follow it.
+        followUp = false
+        when (result) {
             is ApiResult.Success -> {
-                if (_state.value.text != text) return // typed again while waiting
                 val response = result.data
                 if (response.isRulesFallback) {
                     // The AI was down and the server answered with its rules: shown like the instant
@@ -214,7 +239,6 @@ class CheckSession(
                 if (issues.isNotEmpty()) events.track("suggestion_shown", mapOf("count" to issues.size, "language" to language))
             }
             is ApiResult.Error -> {
-                if (_state.value.text != text) return
                 events.track("error_shown", mapOf("code" to (result.errorCode ?: result.code?.toString() ?: "network")))
                 _state.update {
                     it.copy(
@@ -268,8 +292,10 @@ class CheckSession(
 
     /**
      * Only instant fixes were just applied: the AI has still not read the new text, so it is not
-     * marked checked. A check that was running was for the old text: it is started again on the new
-     * one, as is the auto-check; the rules read the new text too.
+     * marked checked. A check that was running was for the old text: it is not cancelled (the server
+     * charges a request the client drops) but left to finish, its answer is not shown, and then one
+     * check of the new text follows ([answerDropped]), not one per fix. Otherwise the auto-check
+     * restarts on the new text. The rules read the new text too.
      *
      * Without either (the keyboard: no auto-check, its panel open after the AI check failed),
      * accepting the last instant fix used to leave the panel with no fixes, no answer and nothing
@@ -279,14 +305,43 @@ class CheckSession(
      * ([SessionState.aiUnavailable]): that is shown as finished with a Retry, never retried by itself.
      */
     private fun afterInstantFixes(text: String, wasChecking: Boolean) {
-        job?.cancel()
+        if (wasChecking && job?.isActive == true) {
+            // Not cancelled: the server charges a dropped request. One check follows it.
+            followUp = true
+        } else {
+            cancelCheck()
+            followUpCheck(text, userWaiting = false)
+        }
+        maybeScheduleInstant(text)
+    }
+
+    /**
+     * The check for [text] after instant fixes (see [afterInstantFixes]): the auto-check when it is
+     * on; otherwise one check when the user was waiting for one ([userWaiting]) or nothing else will
+     * answer the panel.
+     */
+    private fun followUpCheck(text: String, userWaiting: Boolean) {
         val s = _state.value
         if (autoCheck) maybeScheduleAutoCheck(text)
-        else if (wasChecking) job = scope.launch { runCheck(text, TRIGGER_BUTTON) }
+        else if (userWaiting) job = scope.launch { runCheck(text, TRIGGER_BUTTON) }
         else if (s.issues.none { it.instant } && !s.aiUnavailable && text.isNotBlank()) {
             job = scope.launch { runCheck(text, TRIGGER_BUTTON) }
         }
-        maybeScheduleInstant(text)
+    }
+
+    /**
+     * A check's answer is for text Yigly changed since (instant fixes): nothing is shown from it, the
+     * status leaves "Checking", and the one check that was waiting for it starts. A check the user
+     * asked for ([trigger] `button`) is followed even with auto-check off, as before; an auto-check
+     * only while auto-check is on.
+     */
+    private fun answerDropped(trigger: String) {
+        _state.update { if (it.status == CheckStatus.CHECKING) it.copy(status = CheckStatus.IDLE) else it }
+        if (!followUp) return
+        followUp = false
+        val s = _state.value
+        if (s.checkedText == s.text) return
+        followUpCheck(s.text, userWaiting = trigger == TRIGGER_BUTTON)
     }
 
     // ── Acting on fixes ──────────────────────────────────────────────────
@@ -316,16 +371,18 @@ class CheckSession(
         remember(s.text)
         // An instant (rules) fix: the AI has not read this text, so it is not marked checked.
         val instantFix = issue.instant
+        // A check on its way stays on its way (see afterInstantFixes) and keeps saying "Checking".
+        val running = checkRunning()
         _state.value = s.copy(
             text = newText,
             issues = remaining,
             checkedText = if (instantFix) s.checkedText else newText,
             undoText = s.text,
             redoText = null,
-            status = if (instantFix) CheckStatus.IDLE else CheckStatus.READY,
+            status = if (!instantFix) CheckStatus.READY else if (running) CheckStatus.CHECKING else CheckStatus.IDLE,
             writeFailed = false
         )
-        if (instantFix) afterInstantFixes(newText, wasChecking = s.status == CheckStatus.CHECKING)
+        if (instantFix) afterInstantFixes(newText, wasChecking = running)
         return newText
     }
 
@@ -347,16 +404,17 @@ class CheckSession(
         remember(s.text)
         // Only instant (rules) fixes applied: the AI has still not read the text (see accept).
         val onlyInstant = applied.all { it.instant }
+        val running = checkRunning()
         _state.value = s.copy(
             text = newText,
             issues = unapplied,
             checkedText = if (onlyInstant) s.checkedText else newText,
             undoText = s.text,
             redoText = null,
-            status = if (onlyInstant) CheckStatus.IDLE else CheckStatus.READY,
+            status = if (!onlyInstant) CheckStatus.READY else if (running) CheckStatus.CHECKING else CheckStatus.IDLE,
             writeFailed = false
         )
-        if (onlyInstant) afterInstantFixes(newText, wasChecking = s.status == CheckStatus.CHECKING)
+        if (onlyInstant) afterInstantFixes(newText, wasChecking = running)
         return newText
     }
 
@@ -401,7 +459,7 @@ class CheckSession(
     fun replaceWholeText(newText: String, write: (TextEdit) -> Boolean = { true }): String? {
         val s = _state.value
         if (!write(TextEdit.between(s.text, newText))) return writeFailed()
-        job?.cancel()
+        cancelCheck()
         remember(s.text)
         _state.value = SessionState(text = newText, undoText = s.text)
         maybeScheduleAutoCheck(newText)
@@ -416,7 +474,7 @@ class CheckSession(
     fun undo(): String? {
         val previous = undoStack.removeLastOrNull() ?: return null
         val current = _state.value.text
-        job?.cancel()
+        cancelCheck()
         redoStack.addLast(current)
         _state.value = SessionState(text = previous, undoText = undoStack.lastOrNull(), redoText = current)
         maybeScheduleAutoCheck(previous)
@@ -428,7 +486,7 @@ class CheckSession(
     fun redo(): String? {
         val next = redoStack.removeLastOrNull() ?: return null
         val current = _state.value.text
-        job?.cancel()
+        cancelCheck()
         undoStack.addLast(current)
         _state.value = SessionState(text = next, undoText = current, redoText = redoStack.lastOrNull())
         maybeScheduleAutoCheck(next)

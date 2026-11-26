@@ -440,4 +440,80 @@ class InstantCheckSessionTest {
         assertEquals("rules", target.model)
         assertNull(target.provider)
     }
+
+    // ── A cancelled check is still charged (2026-11-26) ─────────────────────────────────────
+    // The server keeps the words of a request the client drops (backend word-quota.middleware.ts,
+    // BE-3). Accepting an instant fix used to cancel the running AI check and send a new one, so the
+    // user paid twice (and again for each accept with auto-check on). Same fix as the desktop app
+    // (session.rs `accepting_two_instant_fixes_during_a_check_lets_it_finish_and_sends_one_more`).
+
+    /** An AI answer that only fits the text as typed: "today" → "tonight". Never right for later text. */
+    private fun staleFixRepo() = FakeAssistantRepository().apply {
+        latency = 3_000
+        grammar = { t -> if (t == text) response(t, fix(t.indexOf("today"), "today", "tonight")) else response(t) }
+    }
+
+    @Test
+    fun `accepting two instant fixes during a check lets it finish and sends one more`() = runTest {
+        val repo = staleFixRepo()
+        val s = session(repo, FakeRules(both = true))
+        s.setText(text)
+        after(1_100) // rules answered at 300 ms, the auto-check is on its way since 1 000 ms
+        assertEquals(CheckStatus.CHECKING, s.state.value.status)
+        assertEquals(2, s.state.value.issues.size)
+        s.accept(s.state.value.issues[0].id)
+        after(1_600) // more than the auto-check's wait apart
+        s.accept(s.state.value.issues.first { it.instant }.id)
+        assertEquals("I have an apple today", s.state.value.text)
+        settle()
+        settle()
+        assertEquals("the running check and one follow-up", 2, repo.grammarCalls)
+        assertEquals("the running check was not cancelled half-way", 2, repo.grammarFinished)
+        val st = s.state.value
+        assertEquals(CheckStatus.READY, st.status)
+        assertEquals("I have an apple today", st.checkedText)
+        assertTrue("the old text's answer is not shown", st.issues.none { it.replacement == "tonight" })
+    }
+
+    @Test
+    fun `dismissing an instant fix during a check does not stop it either`() = runTest {
+        // The keyboard: no auto-check, its panel asked for a check, the rules answered first.
+        val repo = staleFixRepo()
+        val s = session(repo, FakeRules(both = true), auto = false)
+        s.setText(text)
+        s.check()
+        after(300)
+        assertEquals(CheckStatus.CHECKING, s.state.value.status)
+        val ids = s.state.value.issues.map { it.id }
+        s.accept(ids[1])
+        s.dismiss(ids[0])
+        settle()
+        settle()
+        assertEquals("the running check and one follow-up", 2, repo.grammarCalls)
+        assertEquals(2, repo.grammarFinished)
+        val st = s.state.value
+        assertEquals(CheckStatus.READY, st.status)
+        assertEquals("I has an apple today", st.checkedText)
+        assertTrue(st.issues.isEmpty())
+    }
+
+    @Test
+    fun `an auto-check left running after auto-check was turned off sends no follow-up`() = runTest {
+        val repo = staleFixRepo()
+        val s = session(repo, FakeRules(both = true))
+        s.setText(text)
+        after(1_100)
+        assertEquals(CheckStatus.CHECKING, s.state.value.status)
+        s.autoCheck = false // nobody asked for this check: it was the auto-check
+        s.accept(s.state.value.issues[1].id)
+        settle()
+        settle()
+        assertEquals("nothing sent after the running check", 1, repo.grammarCalls)
+        assertEquals(1, repo.grammarFinished)
+        val st = s.state.value
+        assertEquals(CheckStatus.IDLE, st.status)
+        assertNull(st.checkedText)
+        assertTrue("the old text's answer is not shown", st.issues.none { it.replacement == "tonight" })
+        assertEquals("the other instant fix is still on offer", listOf("have"), st.issues.map { it.replacement })
+    }
 }
