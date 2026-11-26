@@ -15,7 +15,7 @@ function Screens() {
   const [route, go] = useRoute();
   const out = async () => {
     await signOut();
-    qc.clear(); // nothing from the last staff member stays in memory
+    qc.clear(); // also cleared by AuthProvider when the user becomes null
   };
 
   if (state.phase === "loading") return <Loading what="Loading…" />;

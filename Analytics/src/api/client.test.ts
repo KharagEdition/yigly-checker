@@ -23,6 +23,11 @@ describe("buildUrl", () => {
       "https://api.x/v1/u/a%2Fb/t/r%201?c=0&z=1",
     );
   });
+  it("refuses dot segments that URL parsing would collapse into another path", () => {
+    expect(() => buildUrl("https://api.x", "/v1/a/users/:uid", { uid: ".." })).toThrow(/Bad path param/);
+    expect(() => buildUrl("https://api.x", "/v1/a/users/:uid", { uid: "." })).toThrow(/Bad path param/);
+    expect(buildUrl("https://api.x", "/u/:uid", { uid: "...x" })).toBe("https://api.x/u/...x");
+  });
   it("throws on a missing path param instead of calling a wrong URL", () => {
     expect(() => buildUrl("https://api.x", "/u/:uid")).toThrow(/:uid/);
   });

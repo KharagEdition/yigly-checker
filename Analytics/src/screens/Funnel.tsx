@@ -83,7 +83,8 @@ export function FunnelScreen({ route, go }: Props) {
         )}
       </Section>
 
-      <Section id="experiments" title="A/B tests" subtitle="Two-proportion test; no winner until both arms have enough people"
+      <Section id="experiments" title="A/B tests"
+        subtitle="Two-proportion test; no winner until both arms have enough people. Decide the run length up front and judge at the end: checking daily and stopping at the first win overstates results."
         meta={q.data?.meta} loading={q.isLoading} error={q.error}>
         {data && data.experiments.length === 0 && <p className="empty">No experiments running.</p>}
         {data?.experiments.map((e) => <ExperimentRow key={e.id} e={e} />)}
@@ -119,7 +120,7 @@ function ExperimentRow({ e }: { e: Experiment }) {
           </thead>
           <tbody>
             {e.variants.map((v, i) => {
-              const verdict = i === 0 ? null : abVerdict(control, v);
+              const verdict = i === 0 ? null : abVerdict(control, v, variants.length);
               return (
                 <tr key={v.name}>
                   <td>{v.name}</td>
@@ -134,7 +135,7 @@ function ExperimentRow({ e }: { e: Experiment }) {
         </table>
       </div>
       {variants.map((v) => {
-        const verdict = abVerdict(control, v);
+        const verdict = abVerdict(control, v, variants.length);
         return (
           <div key={v.name}>
             <span className="verdict" data-kind={verdict.kind}>

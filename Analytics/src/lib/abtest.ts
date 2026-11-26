@@ -41,12 +41,20 @@ export function twoProportion(a: ExperimentVariant, b: ExperimentVariant): { z: 
   return { z, pValue: 2 * (1 - normalCdf(Math.abs(z))) };
 }
 
-export function abVerdict(control: ExperimentVariant, variant: ExperimentVariant): AbVerdict {
+/**
+ * Verdict for one variant against the control. `comparisons` = number of variants tested against the
+ * same control: the threshold is split between them (Bonferroni), so three variants do not triple the
+ * chance of a false winner.
+ */
+export function abVerdict(control: ExperimentVariant, variant: ExperimentVariant, comparisons = 1): AbVerdict {
   const rate = (v: ExperimentVariant) => (v.users > 0 ? v.conversions / v.users : 0);
   const c = { name: control.name, rate: rate(control) };
   const v = { name: variant.name, rate: rate(variant) };
   const lift = c.rate > 0 ? v.rate / c.rate - 1 : null;
-  const small = [control, variant].find((x) => x.users < MIN_USERS_PER_ARM || x.conversions < MIN_CONVERSIONS_PER_ARM);
+  // The normal approximation needs enough of both outcomes in each arm.
+  const small = [control, variant].find(
+    (x) => x.users < MIN_USERS_PER_ARM || x.conversions < MIN_CONVERSIONS_PER_ARM || x.users - x.conversions < MIN_CONVERSIONS_PER_ARM,
+  );
   if (small) {
     return {
       kind: "too_early",
@@ -54,13 +62,14 @@ export function abVerdict(control: ExperimentVariant, variant: ExperimentVariant
       variant: v,
       lift,
       pValue: null,
-      reason: `Too early: "${small.name}" has ${small.users} people and ${small.conversions} conversions; need at least ${MIN_USERS_PER_ARM} and ${MIN_CONVERSIONS_PER_ARM} in each arm.`,
+      reason: `Too early: "${small.name}" has ${small.users} people and ${small.conversions} conversions; need at least ${MIN_USERS_PER_ARM} people and ${MIN_CONVERSIONS_PER_ARM} who converted and ${MIN_CONVERSIONS_PER_ARM} who did not, in each arm.`,
     };
   }
+  const alpha = ALPHA / Math.max(1, comparisons);
   const { pValue } = twoProportion(control, variant);
   const p = pValue < 0.001 ? "p < 0.001" : `p = ${pValue.toFixed(3)}`;
-  if (pValue >= ALPHA) {
-    return { kind: "no_difference", control: c, variant: v, lift, pValue, reason: `No clear difference yet (${p}; we call it below ${ALPHA}).` };
+  if (pValue >= alpha) {
+    return { kind: "no_difference", control: c, variant: v, lift, pValue, reason: `No clear difference yet (${p}; we call it below ${+alpha.toFixed(4)}).` };
   }
   const better = v.rate > c.rate;
   return {

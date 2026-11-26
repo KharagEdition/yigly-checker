@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildCsp, buildHeadersFile, safeHost, safeOrigin } from "./csp";
+import { buildCsp, buildHeadersFile, productionProblem, safeHost, safeOrigin } from "./csp";
 
 const inputs = { apiBaseUrl: "https://api.example.com/base/", firebaseAuthDomain: "proj.firebaseapp.com" };
 
@@ -28,5 +28,19 @@ describe("security headers", () => {
     expect(h).toContain("X-Robots-Tag: noindex, nofollow, noarchive");
     expect(h).toContain("X-Frame-Options: DENY");
     expect(h).toContain("Referrer-Policy: no-referrer");
+  });
+});
+
+describe("productionProblem", () => {
+  const good = { VITE_DATA_SOURCE: "api", VITE_API_BASE_URL: "https://api.example.com" };
+  it("only applies to Netlify's production context", () => {
+    expect(productionProblem(undefined, { VITE_DATA_SOURCE: "sample" })).toBeNull();
+    expect(productionProblem("deploy-preview", { VITE_DATA_SOURCE: "sample" })).toBeNull();
+  });
+  it("refuses sample data and localhost in production", () => {
+    expect(productionProblem("production", good)).toBeNull();
+    expect(productionProblem("production", { ...good, VITE_DATA_SOURCE: "sample" })).toMatch(/VITE_DATA_SOURCE=api/);
+    expect(productionProblem("production", { ...good, VITE_API_BASE_URL: "http://localhost:3000" })).toMatch(/not localhost/);
+    expect(productionProblem("production", { ...good, VITE_API_BASE_URL: "" })).toMatch(/not localhost/);
   });
 });

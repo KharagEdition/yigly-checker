@@ -37,6 +37,18 @@ describe("abtest", () => {
     expect(same.lift).toBeCloseTo(0.025, 5);
   });
 
+  it("is too early when almost everyone converts (too few non-conversions)", () => {
+    expect(abVerdict({ name: "A", users: 200, conversions: 195 }, { name: "B", users: 200, conversions: 199 }).kind).toBe("too_early");
+  });
+
+  it("splits the threshold across variants (Bonferroni)", () => {
+    // p ≈ 0.034: a winner with one variant, not when it is one of three.
+    const control = { name: "A", users: 1000, conversions: 200 };
+    const variant = { name: "B", users: 1000, conversions: 237 };
+    expect(abVerdict(control, variant, 1).kind).toBe("variant_better");
+    expect(abVerdict(control, variant, 3).kind).toBe("no_difference");
+  });
+
   it("handles a zero-rate control without dividing by zero", () => {
     const v = abVerdict({ name: "A", users: 500, conversions: 0 }, { name: "B", users: 500, conversions: 20 });
     expect(v.kind).toBe("too_early");

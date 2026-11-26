@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { AppConfig } from "../config";
 import { createApiClient } from "../api/client";
@@ -54,6 +55,7 @@ export function AuthProvider({ config, children, backendFactory, providerOverrid
   const [state, setState] = useState<AuthState>({ phase: "loading" });
   const [user, setUser] = useState<SignedInUser | null | undefined>(undefined);
   const [attempt, setAttempt] = useState(0);
+  const queryClient = useQueryClient();
 
   const provider = useMemo<DataProvider>(() => {
     if (providerOverride) return providerOverride;
@@ -105,6 +107,8 @@ export function AuthProvider({ config, children, backendFactory, providerOverrid
     }
     if (user === undefined) return;
     if (user === null) {
+      // Signed out by the button, by a refused token, or in another tab: drop every cached answer.
+      queryClient.clear();
       setState((s) => ({ phase: "signed_out", error: s.phase === "signed_out" ? s.error : null }));
       return;
     }
@@ -118,7 +122,7 @@ export function AuthProvider({ config, children, backendFactory, providerOverrid
     };
     // uid, not the user object: a token refresh must not re-check access.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sample, provider, user?.uid, user === null, attempt]);
+  }, [sample, provider, user?.uid, user === null, attempt, queryClient]);
 
   const signIn = useCallback(async () => {
     if (!backend) return;

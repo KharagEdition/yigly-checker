@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render as rtlRender, screen } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type { ReactElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { App } from "../App";
 import { ApiError } from "../api/client";
@@ -10,6 +12,13 @@ import { AuthProvider, signInErrorMessage, useAuth } from "./AuthContext";
 import type { AuthBackend, SignedInUser } from "./firebase";
 
 afterEach(cleanup);
+
+let qc = new QueryClient();
+/** AuthProvider lives inside the app's QueryClientProvider (it clears the cache on sign-out). */
+function render(ui: ReactElement) {
+  qc = new QueryClient();
+  return rtlRender(<QueryClientProvider client={qc}>{ui}</QueryClientProvider>);
+}
 
 const API: AppConfig = {
   dataSource: "api",
@@ -86,6 +95,22 @@ describe("AuthProvider", () => {
     expect(screen.getByTestId("phase").textContent).toBe("ready:not_staff");
   });
 
+  it("signing out (or a refused token) clears every cached answer", async () => {
+    const b = fakeBackend();
+    const me = vi.fn(async () => ({ meta: { computedAt: "", window: { from: "", to: "" }, source: "" }, data: { uid: "s1", email: "e", role: "owner" as const, canRevealText: true } }));
+    render(
+      <AuthProvider config={API} backendFactory={async () => b} providerOverride={providerWith(me)}>
+        <Probe />
+      </AuthProvider>,
+    );
+    await act(async () => {});
+    await act(async () => b.emit(USER));
+    qc.setQueryData(["api", "s1", "user", "x"], { secret: "raw ip" });
+    await act(async () => b.emit(null));
+    expect(screen.getByTestId("phase").textContent).toBe("signed_out");
+    expect(qc.getQueryData(["api", "s1", "user", "x"])).toBeUndefined();
+  });
+
   it("sign-in errors: closing the popup is silent, a blocked popup explains itself", () => {
     expect(signInErrorMessage({ code: "auth/popup-closed-by-user" })).toBeNull();
     expect(signInErrorMessage({ code: "auth/popup-blocked" })).toMatch(/pop-ups/);
@@ -96,27 +121,27 @@ describe("AuthProvider", () => {
 describe("App", () => {
   it("sample mode shows the SAMPLE banner and the Overview without sign-in", async () => {
     location.hash = "";
-    render(<App config={{ ok: true, config: { dataSource: "sample", apiBaseUrl: "", firebase: null } }} />);
+    rtlRender(<App config={{ ok: true, config: { dataSource: "sample", apiBaseUrl: "", firebase: null } }} />);
     expect(await screen.findByText(/SAMPLE DATA/)).toBeTruthy();
     expect(await screen.findByRole("heading", { name: "Overview" })).toBeTruthy();
     expect(await screen.findByText(/Android sign-ups down/, {}, { timeout: 3000 })).toBeTruthy();
   });
 
   it("a build with missing settings says which ones", async () => {
-    render(<App config={{ ok: false, problems: ["VITE_API_BASE_URL must be an https URL (http only on localhost)."] }} />);
+    rtlRender(<App config={{ ok: false, problems: ["VITE_API_BASE_URL must be an https URL (http only on localhost)."] }} />);
     expect(screen.getByRole("heading", { name: "Not configured" })).toBeTruthy();
     expect(screen.getByText(/VITE_API_BASE_URL/)).toBeTruthy();
   });
 
   it("the funnel screen reads filters from the URL and a filter change updates it", async () => {
     location.hash = "#/funnel?platform=android";
-    render(<App config={{ ok: true, config: { dataSource: "sample", apiBaseUrl: "", firebase: null } }} />);
+    rtlRender(<App config={{ ok: true, config: { dataSource: "sample", apiBaseUrl: "", firebase: null } }} />);
     const platform = (await screen.findByLabelText("Platform")) as HTMLSelectElement;
     expect(platform.value).toBe("android");
     await screen.findByRole("option", { name: "iOS" }, { timeout: 3000 });
     fireEvent.change(platform, { target: { value: "ios" } });
     expect(location.hash).toBe("#/funnel?platform=ios");
     expect(await screen.findByText(/Variant wins/, {}, { timeout: 3000 })).toBeTruthy();
-    expect(screen.getByText(/need at least 100 and 10 in each arm/)).toBeTruthy();
+    expect(screen.getByText(/need at least 100 people/)).toBeTruthy();
   });
 });

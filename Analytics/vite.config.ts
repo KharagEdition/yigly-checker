@@ -1,7 +1,7 @@
 import { defineConfig } from "vitest/config";
 import { loadEnv, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
-import { buildCsp, buildHeadersFile } from "./csp.ts";
+import { buildCsp, buildHeadersFile, productionProblem } from "./csp.ts";
 
 /**
  * Writes `_headers` (CSP, noindex, …) next to the build for Netlify. Sample builds (no API, no
@@ -18,6 +18,8 @@ function securityHeaders(env: Record<string, string>): Plugin {
       if (!apiBaseUrl || !firebaseAuthDomain) {
         this.error("Set VITE_API_BASE_URL and VITE_FIREBASE_AUTH_DOMAIN (or VITE_DATA_SOURCE=sample). See Analytics/README.md.");
       }
+      const problem = productionProblem(process.env.CONTEXT, env);
+      if (problem) this.error(problem);
       this.emitFile({ type: "asset", fileName: "_headers", source: buildHeadersFile({ apiBaseUrl, firebaseAuthDomain }) });
     },
   };

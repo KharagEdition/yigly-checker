@@ -27,6 +27,26 @@ export function safeHost(host: string): string {
   return host;
 }
 
+/**
+ * Netlify sets CONTEXT=production for the live deploy. A live build must use real data from a public
+ * https API, never sample data or a localhost URL copied from .env.example.
+ */
+export function productionProblem(context: string | undefined, env: Record<string, string | undefined>): string | null {
+  if (context !== "production") return null;
+  if (env.VITE_DATA_SOURCE !== "api") return "Production build needs VITE_DATA_SOURCE=api (sample data is for development only).";
+  const host = (() => {
+    try {
+      return new URL(env.VITE_API_BASE_URL ?? "").hostname;
+    } catch {
+      return "";
+    }
+  })();
+  if (!host || host === "localhost" || host === "127.0.0.1" || host.endsWith(".invalid")) {
+    return "Production build needs VITE_API_BASE_URL set to the public https backend, not localhost.";
+  }
+  return null;
+}
+
 export function buildCsp({ apiBaseUrl, firebaseAuthDomain }: HeaderInputs): string {
   const api = safeOrigin(apiBaseUrl);
   const authHost = `https://${safeHost(firebaseAuthDomain)}`;

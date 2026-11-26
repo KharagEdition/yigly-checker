@@ -25,6 +25,8 @@ export function buildUrl(base: string, template: string, params: Record<string, 
   const path = template.replace(/:([a-zA-Z]+)/g, (_, name: string) => {
     const v = params[name];
     if (v === undefined || v === "") throw new Error(`Missing path param :${name}`);
+    // encodeURIComponent leaves "." and ".." alone and URL parsing would collapse them into another path.
+    if (v === "." || v === "..") throw new Error(`Bad path param :${name}`);
     return encodeURIComponent(v);
   });
   const qs = new URLSearchParams();

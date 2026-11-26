@@ -8,8 +8,8 @@ Yigly's own Mixpanel-style dashboard (plan [`docs/analytics/ANALYTICS-PLAN.md`](
 - **Sign-in:** Google through Firebase Auth. The backend decides who is staff (`analyst`, `admin`,
   `owner`); the app only hides UI from what `/me` returns. No admin key or other secret is in the
   bundle: every `VITE_*` value is public.
-- **Session:** sign-in lasts until the browser closes (session persistence). Signing out clears all
-  cached data.
+- **Session:** sign-in lasts until the browser closes (session persistence). Signing out, or the
+  backend refusing a fresh token, clears all cached data.
 - **Security:** strict CSP, `noindex`, no framing (headers in `dist/_headers`, built from the env by
   `csp.ts`). ESLint forbids `innerHTML` and `dangerouslySetInnerHTML`.
 
@@ -70,6 +70,7 @@ Its own Netlify site, separate from the website:
 2. Site → Environment variables: `VITE_DATA_SOURCE=api`, `VITE_API_BASE_URL=<backend URL>`,
    `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`,
    `VITE_FIREBASE_APP_ID` (public values, same as the website's `NEXT_PUBLIC_FIREBASE_*`).
+   The build refuses Netlify's production context with sample data or a localhost API URL.
 3. Firebase console → Authentication → Settings → Authorized domains: add the new site's domain.
 4. Backend: allow the site's origin in CORS for `/v1/admin/analytics/*` (backend PR).
 5. Optional: Netlify → Site → Access control → password or Netlify Identity in front, as a second lock.
