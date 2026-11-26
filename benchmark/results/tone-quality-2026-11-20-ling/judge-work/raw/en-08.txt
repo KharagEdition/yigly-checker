@@ -1,0 +1,27 @@
+toneq-en-050 A 95 15 75 40 0 | no humour at all; rewrite 3 near copy of input; dashes; same skeleton
+toneq-en-050 B 90 10 80 45 0 | not funny; "hot topic" opener only; rewrite 3 near copy of input
+toneq-en-050 C 80 55 75 70 1 | mild humour; "lifesaver"/"right pain"/"kicked out entirely" exaggerate points; dash openers
+toneq-en-051 A 100 85 85 60 0 | clean; rewrites 2-3 use "estimate"/"construction"; similar structure
+toneq-en-051 B 100 85 80 60 0 | sentences start with numeral "16"; otherwise simple and complete
+toneq-en-051 C 90 65 85 75 0 | "held the title", "lost their lives", "four decades" not simple; adds "Sadly"
+toneq-en-051 D 100 70 80 45 0 | rewrite 3 near copy of input, not simplified; low variety
+toneq-en-052 A 95 75 80 80 0 | "approximately", "lost their lives", "held the title" slightly fancy
+toneq-en-052 B 100 90 85 75 0 | clean; rewrite 1 near input; "held the title" mildly fancy
+toneq-en-052 C 100 90 85 75 0 | clean; rewrite 1 near input; "held the title" mildly fancy
+toneq-en-052 D 100 80 78 60 0 | rewrite 2 wordy "lost their lives during the building process"; 1 and 3 close
+toneq-en-053 A 75 45 75 55 1 | list turned into prose; "Sam will own" changes tense; "deferred to Q3" firmer
+toneq-en-053 B 85 40 50 65 0 | prose not list; stiff "ownership rests with Sam", "this matter", "Today's Record"
+toneq-en-053 C 75 45 70 55 1 | prose not list; "Sam will handle" changes ownership tense; rewrite 1 plain
+toneq-en-053 D 90 55 70 45 0 | semicolon run-on, barely scannable; same skeleton across three
+toneq-en-054 A 90 55 80 70 0 | bullets lost into prose; otherwise clean and neutral
+toneq-en-054 B 90 45 60 65 0 | prose; stiff "ownership belongs to Sam", "allocated", "tracking"
+toneq-en-054 C 75 55 80 60 1 | "likely a Q3 item" firms up "maybe"; bullets lost
+toneq-en-054 D 100 60 80 50 0 | bullets lost into prose; same skeleton
+toneq-en-055 A 85 0 80 25 1 | no humour, rewrite 1 identical; "Mrs. Lindqvist, please water" changes who is told
+toneq-en-055 B 100 0 80 10 0 | no humour; rewrites 1 and 3 identical to input
+toneq-en-055 C 75 55 75 65 1 | mild humour; rewrite 3 turns task into "she waters, give heads-up"
+toneq-en-055 D 80 30 65 30 1 | two rewrites identical to input; rewrite 2 overloaded jokes, adds "couple"
+toneq-en-056 A 100 85 85 45 0 | clean; only opener and verb tweaks
+toneq-en-056 B 100 85 85 35 0 | near copies, only opening phrase changes
+toneq-en-056 C 100 85 85 30 0 | near copies, only opening phrase changes
+toneq-en-056 D 100 60 80 0 0 | all three identical to input

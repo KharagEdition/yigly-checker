@@ -31,6 +31,15 @@ internal). Merging is releasing.
 - Log, store or send user-typed text somewhere new without stating it in the PR's privacy section.
 - Merge your own PR as an AI. A human approves AI-authored PRs.
 
+## Deploying when CI cannot (billing block, urgent fix)
+
+Only when the user asks. Use the scripts in `scripts/deploy-local/` and follow
+[`docs/engineering/LOCAL-DEPLOY.md`](docs/engineering/LOCAL-DEPLOY.md): only commits already on
+`origin/main`, backend first then web, the user signs in to Heroku and Netlify themselves. Do not ask
+for tokens or site IDs in chat and do not put them in `.env` files. If you cannot see the Netlify
+login, ask the user to run `deploy-web.ps1` rather than asking for a token. Report the commit, the
+release and the live check.
+
 ## If the gate fails
 
 The failing check prints what is wrong, why, and how to fix it, and the job summary lists every

@@ -1,0 +1,35 @@
+toneq-en-043 A 60 75 65 85 1 | r3 invents "passengers and workers", "salvage", "I am applying"; r2 adds "routinely"; some stiff phrasing ("In this manner")
+toneq-en-043 B 92 40 80 15 0 | near copies of input, one or two words swapped; "desire"/"intend" shift want slightly; barely more formal
+toneq-en-043 C 82 65 55 85 0 | "accessible only by" adds a limit; stiff: "My upbringing took place", "stems from the fact that", "entirely without sequence"
+toneq-en-043 D 98 60 88 50 0 | facts clean; r2 and r3 barely changed from input, only r1 clearly formal; same skeleton
+toneq-en-043 E 100 35 88 35 0 | facts clean but almost unchanged from input; hardly more formal; three near copies
+toneq-en-044 A 60 75 82 70 2 | r2 and r3 drop "small town"; r3 "father's delivery truck brought home" odd; fairly shorter
+toneq-en-044 B 40 55 75 60 3 | depot dropped in all three; r2 drops "by bus"; r1 books "from his truck"; r3 barely shorter
+toneq-en-044 C 45 80 60 80 3 | all drop "small town"; adds "relied on", causal "since"; crammed single sentences lose essay voice
+toneq-en-044 D 100 15 90 25 0 | facts clean but barely shorter at all; three near copies of the input
+toneq-en-044 E 95 60 88 55 0 | r2 "the library" loses "nearest"; only modestly shorter; same skeleton across three
+toneq-en-045 A 85 85 88 75 1 | r3 drops "standing" at the counter; r2 "finally" small add; otherwise clean and neutral
+toneq-en-045 B 100 92 92 55 0 | clean; rewrites differ only in the first sentence
+toneq-en-045 C 95 90 90 50 0 | r1 adds "properly"; r2 and r3 identical after first sentence
+toneq-en-045 D 85 85 86 78 1 | r1 drops "standing"; r2 adds "properly"; otherwise clean
+toneq-en-045 E 85 80 70 65 1 | r2 drops "standing"; awkward inversions "half of it I ate", "is still something I do not understand"
+toneq-en-046 A 97 40 78 50 0 | facts clean; barely longer, r3 almost the input; r2 "With the third one, it" awkward
+toneq-en-046 B 35 70 45 60 3 | invents "warm, crusty appeal", "savoring every bite", "wonderful texture", "eager to learn"; "journey" cliche
+toneq-en-046 C 35 70 70 65 3 | invents slicing, plate/chair, flour and water, "Gerald knows more", doubts; dramatic dashes; lively but new content
+toneq-en-046 D 70 85 72 82 1 | r2 "good enough that" and "leaning over" change facts; "kitchen", "immediately" small adds; "literal bricks"
+toneq-en-046 E 100 65 60 60 0 | facts clean; padding is wordy and awkward ("is now that old", "starter began"); r3 barely longer
+toneq-en-047 A 45 55 45 75 3 | adds autotrophic, photosynthesis, chloroplasts, glucose, "other organisms"; inflated ("harnesses", "facilitates", "liberated"); dashes
+toneq-en-047 B 25 30 25 75 3 | adds chloroplasts, photons, carbon skeletons; false "primary component of the atmosphere"; heavily inflated jargon, "flora", H2O
+toneq-en-047 C 80 78 62 75 1 | r3 adds "photosynthesis"; "byproduct" added; some inflation ("harnesses", "facilitate", "growth substrate")
+toneq-en-047 D 80 75 62 78 1 | r3 "forms the basis of the air" changes claim; "self-nourishment", "foliar tissue" odd; "byproduct" added
+toneq-en-047 E 100 72 82 50 0 | facts clean, measured; modest shift only, keeps "we"; same skeleton with synonyms
+toneq-en-048 A 65 88 85 82 2 | adds "Unlike animals", "in the air", "airborne", "other living things"; natural and clearly longer
+toneq-en-048 B 100 5 90 15 0 | not longer at all; r1 and r3 identical near-copies of input, r2 shorter
+toneq-en-048 C 35 65 45 65 3 | adds photosynthesis, soil, roots, animals, "vital for life on Earth"; stock openers "remarkable", "fascinating"
+toneq-en-048 D 35 65 50 65 3 | adds photosynthesis, roots, "other animals", "new leaves, stems, and roots", "life on Earth"; "remarkable", "amazing"
+toneq-en-048 E 95 80 62 70 0 | facts kept; longer by repetition, clunky padding ("they take in" three times, "a gas whose name is")
+toneq-en-049 A 85 60 45 78 0 | "concur" and "contention" firmer than input; inflated: "I posit", "prevailing opinion", "reside with", "universal school-wide regulation"
+toneq-en-049 B 65 50 35 75 2 | r1 "chalkboard"; r2 invents "supervised", "pedagogical tool"; inflated throughout ("regulatory authority", "educator")
+toneq-en-049 C 85 85 78 82 0 | "clear academic benefits", "justify" slightly stronger; r3 leaves "helps a lot" implied; otherwise measured
+toneq-en-049 D 68 55 40 80 2 | r1 "whiteboard"; r3 adds argument "fails to account for legitimate instructional applications"; inflated "utilise", "for the purposes of"
+toneq-en-049 E 100 82 88 72 0 | clean; measured and proportionate; slightly personal still but fits a student essay

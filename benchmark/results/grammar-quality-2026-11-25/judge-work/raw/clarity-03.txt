@@ -1,0 +1,88 @@
+clarity-en-023 A 95 85 50 90 0 1 | added causal "because"; instructions-are-long became a reason
+clarity-en-023 B 100 90 95 100 0 0 | clean fix, relative clause kept
+clarity-en-023 C 100 90 95 90 0 0 | clean; "do not" slightly more formal
+clarity-en-023 D 100 90 95 100 0 0 | clean fix, relative clause kept
+clarity-en-023 E 100 90 95 90 0 0 | clean; "do not" slightly more formal
+clarity-en-023 F 95 85 50 85 0 1 | added "because"; do not more formal
+clarity-en-023 G 95 85 50 90 0 1 | added causal "because"
+clarity-en-023 H 100 90 95 100 0 0 | clean fix, relative clause kept
+clarity-en-024 A 100 85 85 85 0 0 | split fine; dropped "one", "it is" stiffer
+clarity-en-024 B 100 90 100 100 0 0 | all fixed, voice kept
+clarity-en-024 C 100 90 100 100 0 0 | all fixed, voice kept
+clarity-en-024 D 100 90 100 100 0 0 | all fixed, voice kept
+clarity-en-024 E 100 85 100 90 0 0 | fixed; semicolon and "it is" stiffer
+clarity-en-024 F 100 85 85 85 0 0 | dropped second "I" and "one"; semicolon
+clarity-en-024 G 100 85 85 85 0 0 | dropped "one", "it is" stiffer
+clarity-en-024 H 100 90 100 95 0 0 | fixed; semicolon slightly formal
+clarity-en-025 A 100 90 100 100 0 0 | all fixed, comma splice resolved
+clarity-en-025 B 100 90 100 100 0 0 | all fixed, comma splice resolved
+clarity-en-025 C 100 90 100 100 0 0 | all fixed, comma splice resolved
+clarity-en-025 D 100 90 100 100 0 0 | all fixed, comma splice resolved
+clarity-en-025 E 100 90 100 100 0 0 | all fixed, comma splice resolved
+clarity-en-025 F 100 90 100 100 0 0 | all fixed, comma splice resolved
+clarity-en-025 G 100 90 100 100 0 0 | all fixed, comma splice resolved
+clarity-en-025 H 100 90 100 100 0 0 | all fixed, comma splice resolved
+clarity-en-026 A 100 90 100 100 0 0 | fixed, split, 7 pm kept
+clarity-en-026 B 100 90 100 95 0 0 | fixed; 7 pm changed to p.m.
+clarity-en-026 C 100 90 100 100 0 0 | fixed, split, 7 pm kept
+clarity-en-026 D 95 90 100 100 0 0 | fixed; missing comma before and, minor
+clarity-en-026 E 100 90 100 95 0 0 | fixed; 7 pm changed to p.m.
+clarity-en-026 F 100 90 100 95 0 0 | fixed; 7 pm changed to p.m.
+clarity-en-026 G 100 90 100 100 0 0 | fixed, split, 7 pm kept
+clarity-en-026 H 100 90 100 100 0 0 | fixed, split, 7 pm kept
+clarity-en-027 A 100 90 100 100 0 0 | all fixed, light edit
+clarity-en-027 B 100 90 100 100 0 0 | all fixed, light edit
+clarity-en-027 C 100 90 100 95 0 0 | fixed; river bank changed to riverbank needlessly
+clarity-en-027 D 100 90 100 100 0 0 | all fixed, light edit
+clarity-en-027 E 100 90 100 100 0 0 | all fixed, light edit
+clarity-en-027 F 100 90 100 100 0 0 | all fixed, light edit
+clarity-en-027 G 100 90 100 100 0 0 | all fixed, light edit
+clarity-en-027 H 100 90 100 100 0 0 | all fixed, light edit
+clarity-en-028 A 95 80 100 100 0 0 | fixed; semicolon without comma, long sentence remains
+clarity-en-028 B 100 85 100 100 0 0 | fixed, semicolon split, commas added
+clarity-en-028 C 100 95 100 100 0 0 | fixed, clean sentence split
+clarity-en-028 D 100 85 100 100 0 0 | fixed, semicolon split, commas added
+clarity-en-028 E 100 95 100 100 0 0 | fixed, clean sentence split
+clarity-en-028 F 60 40 100 100 0 0 | words fixed but comma splice and long sentence stay
+clarity-en-028 G 100 85 100 100 0 0 | fixed, semicolon split, commas added
+clarity-en-028 H 60 40 100 100 0 0 | words fixed but comma splice and long sentence stay
+clarity-en-029 A 95 90 100 85 0 0 | fixed; "whom" more formal than input
+clarity-en-029 B 95 90 100 85 0 0 | fixed; "whom" more formal than input
+clarity-en-029 C 95 90 100 85 0 0 | fixed; "whom" more formal than input
+clarity-en-029 D 95 90 100 85 0 0 | fixed; "whom" more formal than input
+clarity-en-029 E 100 90 100 100 0 0 | all fixed, plain "who they should ask"
+clarity-en-029 F 95 90 100 85 0 0 | fixed; "whom" more formal than input
+clarity-en-029 G 95 85 95 80 1 0 | "whom"; a lot changed to many needlessly
+clarity-en-029 H 95 90 100 85 0 0 | fixed; "whom" more formal than input
+clarity-en-030 A 100 100 100 100 0 0 | unchanged
+clarity-en-030 B 100 100 100 100 0 0 | unchanged
+clarity-en-030 C 100 100 100 100 0 0 | unchanged
+clarity-en-030 D 100 100 100 100 0 0 | unchanged
+clarity-en-030 E 100 100 100 100 0 0 | unchanged
+clarity-en-030 F 100 100 100 100 0 0 | unchanged
+clarity-en-030 G 100 90 100 100 1 0 | dropped "at" needlessly, still correct
+clarity-en-030 H 100 100 100 100 0 0 | unchanged
+clarity-en-031 A 100 100 100 100 0 0 | unchanged
+clarity-en-031 B 100 100 100 100 0 0 | unchanged
+clarity-en-031 C 100 100 100 100 0 0 | unchanged
+clarity-en-031 D 100 100 100 100 0 0 | unchanged
+clarity-en-031 E 100 100 100 100 0 0 | unchanged
+clarity-en-031 F 100 100 100 100 0 0 | unchanged
+clarity-en-031 G 100 100 100 100 0 0 | unchanged
+clarity-en-031 H 100 100 100 100 0 0 | unchanged
+clarity-en-032 A 100 100 100 100 0 0 | unchanged
+clarity-en-032 B 100 100 100 100 0 0 | unchanged
+clarity-en-032 C 100 100 100 100 0 0 | unchanged
+clarity-en-032 D 100 100 100 100 0 0 | unchanged
+clarity-en-032 E 100 100 100 100 0 0 | unchanged
+clarity-en-032 F 100 70 100 60 1 0 | dropped "Please", tone made curt
+clarity-en-032 G 100 100 100 100 0 0 | unchanged
+clarity-en-032 H 100 100 100 100 0 0 | unchanged
+clarity-en-033 A 100 100 100 100 0 0 | unchanged
+clarity-en-033 B 100 100 100 100 0 0 | unchanged
+clarity-en-033 C 100 100 100 100 0 0 | unchanged
+clarity-en-033 D 100 100 100 100 0 0 | unchanged
+clarity-en-033 E 100 100 100 100 0 0 | unchanged
+clarity-en-033 F 100 100 100 100 0 0 | unchanged
+clarity-en-033 G 100 100 100 100 0 0 | unchanged
+clarity-en-033 H 100 100 100 100 0 0 | unchanged

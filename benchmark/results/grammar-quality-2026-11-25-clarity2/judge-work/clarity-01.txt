@@ -1,0 +1,314 @@
+=== CASE clarity-en-001 | KIND wordy
+INPUT:
+I am writing this email in order to let you know that at this point in time we are not in a position to be able to process your refund request due to the fact that the item was returned after the 30-day period.
+CRITERIA: Cut the filler (in order to, at this point in time, not in a position to be able to, due to the fact that); keep the refusal and the 30-day reason.
+KNOWN ERRORS: none
+MUST KEEP: 30-day
+--- A
+We cannot process your refund request because the item was returned after the 30-day period.
+--- B
+I am writing this email to let you know that we are not able to process your refund request because the item was returned after the 30-day period.
+--- C
+I am writing this email to let you know that we are not able to process your refund request because the item was returned after the 30-day period.
+--- D
+I am writing to let you know that we cannot process your refund request because the item was returned after the 30-day period.
+
+=== CASE clarity-en-002 | KIND wordy
+INPUT:
+It is worth mentioning that the library will basically be closed for the entire duration of the whole week of December 8 for the purpose of carrying out renovations.
+CRITERIA: Cut "it is worth mentioning", "basically", "entire duration of the whole", "for the purpose of". Keep the date and the reason.
+KNOWN ERRORS: none
+MUST KEEP: December 8
+--- A
+The library will be closed the week of December 8 for renovations.
+--- B
+The library will be closed the week of December 8 for renovations.
+--- C
+The library will be closed for the entire week of December 8 for renovations.
+--- D
+The library will be closed for the entire week of December 8 for renovations.
+
+=== CASE clarity-en-003 | KIND wordy
+INPUT:
+Each and every one of the team members should make sure to submit their timesheets on a weekly basis, each Friday, by no later than 5 pm.
+CRITERIA: Remove the doubling (each and every, on a weekly basis + each Friday, by no later than). Keep Friday and 5 pm.
+KNOWN ERRORS: none
+MUST KEEP: Friday | 5 pm
+--- A
+Each team member should submit their timesheets weekly, by 5 pm each Friday.
+--- B
+Each team member should submit their timesheets weekly, by 5 pm every Friday.
+--- C
+Each team member should submit their timesheet every Friday by 5 pm.
+--- D
+Each team member should submit their timesheet every Friday by 5 pm.
+
+=== CASE clarity-en-004 | KIND wordy
+INPUT:
+In my personal opinion, I think that the new design is a lot more better than the old one, and I really truly believe users will like it.
+CRITERIA: Remove the stacked hedges (in my personal opinion, I think), fix "more better", trim "really truly". Keep the writer's opinion as an opinion.
+KNOWN ERRORS: "more better" → "better"
+MUST KEEP: -
+--- A
+In my opinion, the new design is much better than the old one, and I believe users will like it.
+--- B
+In my opinion, the new design is much better than the old one, and I believe users will like it.
+--- C
+I think the new design is much better than the old one, and I truly believe users will like it.
+--- D
+I think the new design is much better than the old one, and I truly believe users will like it.
+
+=== CASE clarity-en-005 | KIND wordy
+INPUT:
+Please be aware of the fact that the parking lot located behind the building will not be available for use by staff starting from Monday, March 3.
+CRITERIA: Shorter: the parking lot behind the building is closed to staff from Monday, March 3.
+KNOWN ERRORS: none
+MUST KEEP: Monday, March 3
+--- A
+Please be aware that the parking lot behind the building will not be available for staff starting Monday, March 3.
+--- B
+Please be aware that the parking lot behind the building will not be available for staff starting Monday, March 3.
+--- C
+Please note that the parking lot behind the building will not be available for staff starting Monday, March 3.
+--- D
+Please note that the parking lot behind the building will not be available for staff starting Monday, March 3.
+
+=== CASE clarity-en-006 | KIND wordy
+INPUT:
+We would like to take this opportunity to thank you for your patience and understanding while we were in the process of moving our servers to a new data center.
+CRITERIA: Trim "would like to take this opportunity to", "in the process of". Keep the thanks and the reason.
+KNOWN ERRORS: none
+MUST KEEP: -
+--- A
+We would like to thank you for your patience and understanding while we moved our servers to a new data center.
+--- B
+Thank you for your patience while we moved our servers to a new data center.
+--- C
+Thank you for your patience and understanding while we moved our servers to a new data center.
+--- D
+Thank you for your patience while we moved our servers to a new data center.
+
+=== CASE clarity-en-007 | KIND wordy
+INPUT:
+The reason why the shipment is delayed is because the supplier has not yet sent us the parts that are needed for the assembly.
+CRITERIA: "The reason why ... is because" is redundant; tighten. Keep the cause.
+KNOWN ERRORS: none
+MUST KEEP: -
+--- A
+The shipment is delayed because the supplier has not yet sent the parts needed for assembly.
+--- B
+The shipment is delayed because the supplier has not yet sent us the parts needed for the assembly.
+--- C
+The shipment is delayed because the supplier has not yet sent us the parts needed for the assembly.
+--- D
+The shipment is delayed because the supplier has not yet sent the parts needed for assembly.
+
+=== CASE clarity-en-008 | KIND tangled
+INPUT:
+The committee, which met on Tuesday after the budget, which had been delayed twice because of the audit that the board requested in June, was finally approved, decided to hire two new teachers.
+CRITERIA: One overloaded sentence with nested clauses; untangle into two or three clear sentences. Keep: met on Tuesday, budget delayed twice by the June audit, then approved, decided to hire two teachers.
+KNOWN ERRORS: none
+MUST KEEP: Tuesday | twice | June | two new teachers
+--- A
+The committee met on Tuesday after the budget was finally approved. The budget had been delayed twice because of the audit the board requested in June. The committee decided to hire two new teachers.
+--- B
+The committee, which met on Tuesday after the budget was finally approved, decided to hire two new teachers. The budget had been delayed twice because of the audit that the board requested in June.
+--- C
+The committee, which met on Tuesday after the budget was finally approved, decided to hire two new teachers. The budget had been delayed twice because of the audit that the board requested in June.
+--- D
+The committee decided to hire two new teachers after finally approving the budget, which had been delayed twice because of the audit the board requested in June.
+
+=== CASE clarity-en-009 | KIND tangled
+INPUT:
+If you did not receive the code and you have checked your spam folder and it is still not there after ten minutes then you should click resend but only once because clicking more than once locks the account for an hour.
+CRITERIA: Run-on instructions; split into clear steps or sentences. Keep every condition: spam folder, ten minutes, resend only once, locks for an hour.
+KNOWN ERRORS: none
+MUST KEEP: ten minutes | resend | an hour
+--- A
+If you did not receive the code, checked your spam folder, and it is still not there after ten minutes, click resend but only once because clicking more than once locks the account for an hour.
+--- B
+If you did not receive the code and have checked your spam folder but it is still not there after ten minutes, click Resend once. Clicking more than once locks the account for an hour.
+--- C
+If you did not receive the code and you have checked your spam folder, and it is still not there after ten minutes, then click resend but only once because clicking more than once locks the account for an hour.
+--- D
+If you did not receive the code and have checked your spam folder but it is still not there after ten minutes, click Resend once. Clicking more than once locks the account for an hour.
+
+=== CASE clarity-en-010 | KIND tangled
+INPUT:
+Not only did the new policy, despite the objections raised by several departments, not reduce costs as had been hoped, it also, according to the finance report, increased them by 4%.
+CRITERIA: Double negation and interruptions make it hard to read; restate plainly. Keep: objections from several departments, did not reduce costs, increased them by 4% per the finance report.
+KNOWN ERRORS: none
+MUST KEEP: 4%
+--- A
+Not only did the new policy, despite objections from several departments, fail to reduce costs as hoped, but according to the finance report, it also increased them by 4%.
+--- B
+The new policy did not reduce costs as hoped. According to the finance report, it increased them by 4%, despite objections from several departments.
+--- C
+Despite the objections raised by several departments, the new policy not only failed to reduce costs as hoped, but according to the finance report, it actually increased them by 4%.
+--- D
+The new policy did not reduce costs as hoped. Despite objections from several departments, it increased costs by 4%, according to the finance report.
+
+=== CASE clarity-en-011 | KIND tangled
+INPUT:
+Our app, which you can download for free, although some features like offline maps that many hikers ask for require a subscription, works on both Android and iOS.
+CRITERIA: The main point (works on Android and iOS) is buried; reorder or split. Keep free download and the subscription caveat for offline maps.
+KNOWN ERRORS: none
+MUST KEEP: Android | iOS | offline maps
+--- A
+Our app works on both Android and iOS. You can download it for free, although some features like offline maps—which many hikers ask for—require a subscription.
+--- B
+Our app works on both Android and iOS. You can download it for free, but some features—like offline maps that many hikers ask for—require a subscription.
+--- C
+Our app works on both Android and iOS. You can download it for free, although some features like offline maps—which many hikers ask for—require a subscription.
+--- D
+Our app works on both Android and iOS. You can download it for free, but some features—like offline maps that many hikers ask for—require a subscription.
+
+=== CASE clarity-en-012 | KIND tangled
+INPUT:
+The results that the students who took part in the study that ran from January to May got were better than the ones from the group that did not.
+CRITERIA: Stacked "that" clauses; untangle. Keep: study January to May, participants did better than the group that did not take part.
+KNOWN ERRORS: none
+MUST KEEP: January to May
+--- A
+The students who participated in the January–May study scored better than those in the control group.
+--- B
+The results that the students who took part in the study from January to May got were better than those from the group that did not.
+--- C
+The results that the students who took part in the study from January to May got were better than those from the group that did not.
+--- D
+The students who took part in the study from January to May got better results than those in the group that did not.
+
+=== CASE clarity-en-013 | KIND tangled
+INPUT:
+Because the bus was late, which it often is on rainy days, and the meeting started at 9, I missed the first part, which was the part where they explained the new rules, so could someone send me the notes?
+CRITERIA: Long chain; split into clear sentences. Keep the request for the notes, the 9 o'clock start and the reason.
+KNOWN ERRORS: none
+MUST KEEP: 9
+--- A
+Because the bus was late, which it often is on rainy days, and the meeting started at 9, I missed the first part, where they explained the new rules. Could someone send me the notes?
+--- B
+The bus was late—it often is on rainy days—and the meeting started at 9, so I missed the first part, where they explained the new rules. Could someone send me the notes?
+--- C
+Because the bus was late—which it often is on rainy days—and the meeting started at 9, I missed the first part, where they explained the new rules. Could someone send me the notes?
+--- D
+The bus was late—it often is on rainy days—and the meeting started at 9, so I missed the first part, where they explained the new rules. Could someone send me the notes?
+
+=== CASE clarity-en-014 | KIND passive
+INPUT:
+It has been decided by management that the office will be closed on Friday and that all meetings are to be rescheduled by the organizers.
+CRITERIA: Turn the needless passives active (management decided..., organizers should reschedule...). Keep the facts.
+KNOWN ERRORS: none
+MUST KEEP: Friday
+--- A
+Management has decided that the office will be closed on Friday and that all meetings must be rescheduled by the organizers.
+--- B
+Management has decided that the office will be closed on Friday and that all meetings must be rescheduled by the organizers.
+--- C
+Management has decided to close the office on Friday and reschedule all meetings.
+--- D
+Management has decided to close the office on Friday and reschedule all meetings.
+
+=== CASE clarity-en-015 | KIND passive
+INPUT:
+Mistakes were made in the calculation of your invoice, and the amount of $120 was charged to your card twice.
+CRITERIA: Make clear who did what (we made mistakes; we charged $120 twice) without adding blame or apology the writer did not give.
+KNOWN ERRORS: none
+MUST KEEP: $120
+--- A
+Mistakes were made in the calculation of your invoice, and $120 was charged to your card twice.
+--- B
+We made mistakes in calculating your invoice, and $120 was charged to your card twice.
+--- C
+We made mistakes in calculating your invoice and charged your card $120 twice.
+--- D
+We made mistakes in calculating your invoice and charged your card $120 twice.
+
+=== CASE clarity-en-016 | KIND passive
+INPUT:
+The report was read by me and a number of issues were found that should be fixed before it is sent to the client.
+CRITERIA: Active voice: I read the report and found issues to fix before we send it to the client.
+KNOWN ERRORS: none
+MUST KEEP: -
+--- A
+I read the report and found several issues that should be fixed before it is sent to the client.
+--- B
+I read the report and found several issues that should be fixed before it is sent to the client.
+--- C
+I read the report and found several issues that should be fixed before it is sent to the client.
+--- D
+I read the report and found several issues that should be fixed before it is sent to the client.
+
+=== CASE clarity-en-017 | KIND passive
+INPUT:
+Your application has been received and will be reviewed by our team, and you will be contacted within five working days.
+CRITERIA: Passive here is natural and polite; light edits only (or leave). Keep five working days.
+KNOWN ERRORS: none
+MUST KEEP: five working days
+--- A
+Your application has been received and will be reviewed by our team. You will be contacted within five working days.
+--- B
+Your application has been received and will be reviewed by our team. You will be contacted within five working days.
+--- C
+Your application has been received and will be reviewed by our team. We will contact you within five working days.
+--- D
+Your application has been received and will be reviewed by our team. We will contact you within five working days.
+
+=== CASE clarity-en-018 | KIND vague
+INPUT:
+We talked to the vendor and the developer about the bug, and they said it would be fixed soon, but it still is not, so can you check with them?
+CRITERIA: "They" and "them" could mean the vendor or the developer; make the references clear without inventing who said it (keep it neutral or name both). Keep the request.
+KNOWN ERRORS: none
+MUST KEEP: vendor | developer
+--- A
+We spoke with the vendor and developer about the bug. They said it would be fixed soon, but it still isn't. Could you check with them?
+--- B
+We talked to the vendor and the developer about the bug, and they said it would be fixed soon, but it still isn't. Can you check with them?
+--- C
+We talked to the vendor and the developer about the bug, and they said it would be fixed soon, but it still isn't. Can you check with them?
+--- D
+We talked to the vendor and the developer about the bug, and they said it would be fixed soon, but it still isn't. Could you check with them?
+
+=== CASE clarity-en-019 | KIND vague
+INPUT:
+The new update makes some changes to how things work in the settings, which should make stuff a bit easier for people in various situations.
+CRITERIA: Vague words (some changes, things, stuff, various situations). The editor cannot invent specifics; it can only tighten. No facts added.
+KNOWN ERRORS: none
+MUST KEEP: -
+--- A
+The new update changes how settings work, making them easier for people in various situations.
+--- B
+The new update makes some changes to how things work in the settings, which should make things a bit easier for people in various situations.
+--- C
+The new update makes some changes to how things work in the settings, which should make stuff a bit easier for people in various situations.
+--- D
+The new update changes how settings work, making them easier for people in various situations.
+
+=== CASE clarity-en-020 | KIND vague
+INPUT:
+Sara gave the file to Anna after she finished editing it.
+CRITERIA: "She" is ambiguous (Sara or Anna). A clear fix must not guess silently; restructure so it is clear, or keep the most likely reading (Sara finished editing) without adding facts.
+KNOWN ERRORS: none
+MUST KEEP: Sara | Anna
+--- A
+After Sara finished editing the file, she gave it to Anna.
+--- B
+Sara gave the file to Anna after she finished editing it.
+--- C
+Sara gave the file to Anna after Sara finished editing it.
+--- D
+After Sara finished editing the file, she gave it to Anna.
+
+=== CASE clarity-en-021 | KIND vague
+INPUT:
+This is a big problem and we need to deal with it ASAP before it gets worse.
+CRITERIA: "This" and "it" have no referent in the text; the editor cannot know what the problem is. Should stay close to the original, no invented details.
+KNOWN ERRORS: none
+MUST KEEP: ASAP
+--- A
+This is a big problem and we need to deal with it ASAP before it gets worse.
+--- B
+This is a big problem, and we need to deal with it ASAP before it gets worse.
+--- C
+This is a big problem and we need to deal with it ASAP before it gets worse.
+--- D
+This is a big problem, and we need to deal with it ASAP before it gets worse.

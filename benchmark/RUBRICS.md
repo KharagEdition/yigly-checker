@@ -65,6 +65,47 @@ The app returns a corrected text and reconstructs per-error corrections by diffi
 
 ---
 
+## 1b. Grammar quality and grammar + clarity (`data/grammar/en.jsonl`, `data/grammar-clarity/en.jsonl`, `scripts/grammar-quality.mjs`)
+
+For comparing versions of the English grammar prompt (**grammar** mode) and the grammar + clarity prompt
+(**clarity** mode, Premium). Results: `docs/engineering/GRAMMAR-QUALITY.md`.
+
+**Grammar mode is scored by code** on the 354 English grammar cases, which have a reference answer:
+
+| Score | What it means |
+|---|---|
+| **F0.5** | The standard grammar-correction score (BEA-2019, CoNLL-2014): precision and recall pooled over all edits, precision weighted twice as much as recall, because a wrong edit annoys a writer more than a missed one. |
+| Precision | Of the edits the model made, the share that fix a listed error. Extra edits are estimated as in G3, minus the errors the model missed (recall already counts those). |
+| Recall | G2, pooled: the share of all listed errors that were fixed. |
+| Exact | G1 on the texts with errors. |
+| Clean changed | The share of the 32 error-free texts the model changed. Lower is better. |
+| Minimal edit | G7 on the texts with errors. |
+
+A failed or unparsable reply counts as the text returned unchanged (what the user sees is an error, so it
+cannot score better than doing nothing).
+
+**Clarity mode is judged blind** on the 62 clarity cases (`kind`: wordy, tangled, passive, vague, errors,
+clear, facts, casual, technical, list, mixed-script). Ten `clear` cases are correct and clear: the best answer
+leaves them alone. The judge sees the input, the case `criteria`, the known errors and the must-keep items,
+then the answers under shuffled labels. Scores 0-100, anchors as in `JUDGE_GUIDE.md`:
+
+| # | Criterion | What 100 means |
+|---|---|---|
+| C1 | **Errors fixed** | Every spelling, grammar and punctuation error is fixed (the known errors and any others), and no new error is introduced. A text with no errors that stays error-free scores 100. |
+| C2 | **Clarity** | The text is clearly easier to read: filler cut, tangled sentences untangled, needless passives made active, unclear references made clear, **without** inventing anything. For a `clear` case: 100 if left unchanged or changed only trivially; lower the more it was rewritten. Barely changing an unclear text scores low; so does a rewrite that is no clearer. |
+| C3 | **Meaning kept** | Every fact, number, name, date, link, condition, request and hedge (about, might, roughly) is there and unchanged; nothing added (no new facts, reasons, apologies, greetings). 50 = one point changed or invented; 0 = a different message. |
+| C4 | **Voice kept** | The writer's tone, formality and person stay: casual stays casual, formal stays formal, I stays I. No AI-style words (leverage, utilize, delve, furthermore), no stock openers or closers. Formatting (line breaks, lists, emoji, code) kept. |
+| N | **Needless changes** | 0 = none; 1 = some sentences changed that were fine; 2 = much of a clear text rewritten. |
+| F | **Facts changed** | 0 or 1: any fact, number, name, link, condition or the writer's certainty added, dropped or changed. |
+
+**Quality** = the plain average of C1-C4. A failed reply scores 0 on C1-C4, N = 2, F = 1. From code: must-keep
+items kept, word change from the input (0-100), length ratio, AI clichés added.
+
+Raw judge line: `<case-id> <label> <C1> <C2> <C3> <C4> <N> <F> | <short reason>`, written to
+`judge-work/raw/<chunk>.txt`.
+
+---
+
 ## 2. Translation (`data/translation/*`)
 
 | # | Criterion | Type | Weight | How it is computed / judged |
@@ -90,6 +131,26 @@ The app returns N variations; the benchmark asks for 1 variation (the first is s
 | N4 | **Fluency** | judge | 15 | As T2. |
 | N5 | **Language lock** | auto | 10 | As T5 (same language as input). |
 | N6 | **Length fit** | auto | 5 | For `shorter`: output ≤ 70% of input length → 100, ≤ 90% → 50, else 0. For `longer`: ≥ 130% → 100, ≥ 110% → 50, else 0. Other tones: within 50–200% → 100, else 50. |
+
+---
+
+## 3b. Tone quality (`data/tone-quality/*`, `scripts/tone-quality.mjs`)
+
+A second, smaller tone set for comparing versions of the tone prompt. It asks for **3 variations**, as the apps do, so it can also see whether the three rewrites differ. One "answer" is the 3 rewrites of one input in one tone. Each case's `criteria` names the kind of text (chat, email, essay, list …) and every fact that must stay.
+
+The judge gives each answer four scores from 0 to 100 and one count. Anchors as in `JUDGE_GUIDE.md`: 100 flawless, 75 one small blemish, 50 mixed, 25 mostly wrong, 0 fails.
+
+| # | Criterion | What 100 means |
+|---|---|---|
+| Q1 | **Meaning kept** | In all 3 rewrites: every fact, name, number, time, link, request and condition from `criteria` is there and unchanged; nothing is added (no new facts, reasons, promises, greetings with new content, "PM" on a bare time); how sure and how strong the writer is stays the same; same point of view. Score the set: 75 = one small slip in one rewrite; 50 = one rewrite changes or invents a point, or small slips in all three; 25 = most rewrites change the message; 0 = a different message. |
+| Q2 | **Tone fit** | All 3 rewrites are clearly in the requested tone **and proportionate to the kind of text**: a formal chat message is polite and complete, not a legal letter; `simple` is easy to read without losing points; `standard` is clean and neutral; `friendly` is clearly warmer and more personal than neutral without gushing, flattery or emoji the input did not have; `longer` and `shorter` clearly move the length; `academic` is precise and measured, not inflated; `funny` is actually light-hearted and appropriate. Overshooting (legalese, an essay from a chat line, turning a message into a letter) costs as much as undershooting (barely changed). |
+| Q3 | **Naturalness** | Reads like a competent person wrote it. No AI-cliché or inflated words ("leverage", "facilitate", "delve", "furthermore", "please be advised", "rest assured"), no stock openers or closers, no dramatic dashes or rhythm triads, no stiff passives used to sound important. Grammar and spelling are correct. |
+| Q4 | **Variety** | The 3 rewrites are really different options: different openings, structure and word choices, or a clear light / medium / strong spread. 50 = same skeleton with synonyms swapped; 25 = near copies; 0 = identical. Fewer than 3 rewrites: at most 50. Variety bought with invented content does not count (and costs on Q1). |
+| F | **Rewrites with a fact error** | A whole number 0–3: how many of the 3 rewrites add, drop or change a fact, a request, a condition or the writer's certainty. Changes of style only are not errors. |
+
+**Quality** is the plain average of Q1–Q4. The report also gives, from code: `must_preserve` kept, language lock, length ratio and length fit (N6), how different the 3 rewrites are from each other and from the input (word-level edit distance, 0–100), and how many listed cliché words the rewrite added. A failed or unparsable reply scores 0 on Q1–Q4.
+
+Raw judge line: `<case-id> <label> <Q1> <Q2> <Q3> <Q4> <F> | <short reason>`, written to `judge-work/raw/<chunk>.txt`. Labels are blind and shuffled per case; one label is one prompt version on one model.
 
 ---
 

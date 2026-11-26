@@ -45,6 +45,8 @@
     <string name="tone_simple_desc">Facile à comprendre</string>
     <string name="tone_standard">Standard</string>
     <string name="tone_standard_desc">Ton équilibré</string>
+    <string name="tone_friendly">Amical</string>
+    <string name="tone_friendly_desc">Ton chaleureux et décontracté</string>
     <string name="tone_longer">Plus long</string>
     <string name="tone_longer_desc">Plus détaillé</string>
     <string name="tone_shorter">Plus court</string>

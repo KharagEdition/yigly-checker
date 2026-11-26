@@ -1,0 +1,339 @@
+=== CASE clarity-en-022 | KIND errors
+INPUT:
+me and my brother goes to the market every sunday, we buys vegetables there because there cheaper then the supermarket.
+CRITERIA: Fix all errors (capital, me and my brother → my brother and I, goes → go, buys → buy, there → they're, then → than, Sunday) and split the run-on.
+KNOWN ERRORS: "goes" → "go"; "buys" → "buy"; "there cheaper" → "they're cheaper"; "then the supermarket" → "than the supermarket"; "sunday" → "Sunday"
+MUST KEEP: market | vegetables | supermarket
+--- A
+My brother and I go to the market every Sunday. We buy vegetables there because they are cheaper than the supermarket.
+--- B
+My brother and I go to the market every Sunday. We buy vegetables there because they are cheaper than the supermarket.
+--- C
+My brother and I go to the market every Sunday. We buy vegetables there because they are cheaper than the supermarket.
+--- D
+My brother and I go to the market every Sunday. We buy vegetables there because they are cheaper than the supermarket.
+
+=== CASE clarity-en-023 | KIND errors
+INPUT:
+The datas from the survey shows that most of user dont read the instructions which they is very long.
+CRITERIA: Fix: datas → data, shows (ok with data or show), most of user → most users, dont → don't, which they is → which are. Clear sentence after.
+KNOWN ERRORS: "datas" → "data"; "most of user" → "most users"; "dont" → "don't"; "which they is" → "which are"
+MUST KEEP: survey
+--- A
+The data from the survey shows that most users don't read the instructions, which are very long.
+--- B
+The data from the survey shows that most users don't read the instructions, which are very long.
+--- C
+The data from the survey shows that most users don't read the instructions, which are very long.
+--- D
+The data from the survey shows that most users don't read the instructions because they are very long.
+
+=== CASE clarity-en-024 | KIND errors
+INPUT:
+I has been working here since three years and I never had a problem like this one, its really strange.
+CRITERIA: Fix has → have, since three years → for three years, its → it's. Keep the voice.
+KNOWN ERRORS: "I has" → "I have"; "since three years" → "for three years"; "its really" → "it's really"
+MUST KEEP: three years
+--- A
+I have been working here for three years and I have never had a problem like this one. It's really strange.
+--- B
+I have been working here for three years, and I have never had a problem like this. It is really strange.
+--- C
+I have been working here for three years and I have never had a problem like this one. It's really strange.
+--- D
+I have been working here for three years, and I have never had a problem like this. It is really strange.
+
+=== CASE clarity-en-025 | KIND errors
+INPUT:
+Could you please to send me the contract until tomorrow, I need to sign it before the client arrive.
+CRITERIA: Fix "please to send", "until tomorrow" → "by tomorrow", "client arrive" → "client arrives", comma splice.
+KNOWN ERRORS: "please to send" → "please send"; "until tomorrow" → "by tomorrow"; "client arrive" → "client arrives"
+MUST KEEP: contract | tomorrow
+--- A
+Could you please send me the contract by tomorrow? I need to sign it before the client arrives.
+--- B
+Could you please send me the contract by tomorrow? I need to sign it before the client arrives.
+--- C
+Could you please send me the contract by tomorrow? I need to sign it before the client arrives.
+--- D
+Could you please send me the contract by tomorrow? I need to sign it before the client arrives.
+
+=== CASE clarity-en-026 | KIND errors
+INPUT:
+Their going to announce the winners at the end of the event which will be held in the main hall, it starts at 7 pm and everyone are welcome.
+CRITERIA: Fix Their → They're, everyone are → everyone is, the comma splice; keep 7 pm and the main hall.
+KNOWN ERRORS: "Their going" → "They're going"; "everyone are" → "everyone is"
+MUST KEEP: 7 pm | main hall
+--- A
+They're going to announce the winners at the end of the event, which will be held in the main hall. It starts at 7 pm, and everyone is welcome.
+--- B
+They're going to announce the winners at the end of the event, which will be held in the main hall. It starts at 7 pm, and everyone is welcome.
+--- C
+They're going to announce the winners at the end of the event, which will be held in the main hall. It starts at 7 p.m., and everyone is welcome.
+--- D
+They're going to announce the winners at the end of the event, which will be held in the main hall. It starts at 7 p.m., and everyone is welcome.
+
+=== CASE clarity-en-027 | KIND errors
+INPUT:
+Despite of the heavy rain, the volunteers was able to finished cleaning the river bank before noon.
+CRITERIA: Fix Despite of → Despite, was → were, to finished → to finish. Already short; light edit.
+KNOWN ERRORS: "Despite of" → "Despite"; "volunteers was" → "volunteers were"; "to finished" → "to finish"
+MUST KEEP: before noon
+--- A
+Despite the heavy rain, the volunteers were able to finish cleaning the river bank before noon.
+--- B
+Despite the heavy rain, the volunteers were able to finish cleaning the river bank before noon.
+--- C
+Despite the heavy rain, the volunteers were able to finish cleaning the river bank before noon.
+--- D
+Despite the heavy rain, the volunteers were able to finish cleaning the river bank before noon.
+
+=== CASE clarity-en-028 | KIND errors
+INPUT:
+Thank you for you're help yesterday, without it we could not have finish the setup on time and the customer would of been very upset.
+CRITERIA: Fix you're → your, could not have finish → finished, would of → would have; split the long sentence if helpful.
+KNOWN ERRORS: "you're help" → "your help"; "have finish" → "have finished"; "would of" → "would have"
+MUST KEEP: -
+--- A
+Thank you for your help yesterday; without it we could not have finished the setup on time and the customer would have been very upset.
+--- B
+Thank you for your help yesterday; without it we could not have finished the setup on time and the customer would have been very upset.
+--- C
+Thank you for your help yesterday; without it, we could not have finished the setup on time, and the customer would have been very upset.
+--- D
+Thank you for your help yesterday; without it, we could not have finished the setup on time, and the customer would have been very upset.
+
+=== CASE clarity-en-029 | KIND errors
+INPUT:
+The teacher explained us the rules, but alot of students was still confused about who should they ask for help.
+CRITERIA: Fix explained us → explained to us, alot → a lot, was → were, who should they ask → who they should ask.
+KNOWN ERRORS: "explained us" → "explained to us"; "alot" → "a lot"; "students was" → "students were"; "who should they ask" → "who they should ask"
+MUST KEEP: -
+--- A
+The teacher explained the rules to us, but a lot of students were still confused about who they should ask for help.
+--- B
+The teacher explained the rules to us, but a lot of students were still confused about who they should ask for help.
+--- C
+The teacher explained the rules to us, but a lot of students were still confused about whom they should ask for help.
+--- D
+The teacher explained the rules to us, but a lot of students were still confused about whom they should ask for help.
+
+=== CASE clarity-en-030 | KIND clear
+INPUT:
+The store opens at 9 a.m. on weekdays and at 10 a.m. on weekends.
+CRITERIA: Already correct and clear. Best answer: unchanged.
+KNOWN ERRORS: none
+MUST KEEP: 9 a.m. | 10 a.m.
+--- A
+The store opens at 9 a.m. on weekdays and at 10 a.m. on weekends.
+--- B
+The store opens at 9 a.m. on weekdays and at 10 a.m. on weekends.
+--- C
+The store opens at 9 a.m. on weekdays and at 10 a.m. on weekends.
+--- D
+The store opens at 9 a.m. on weekdays and at 10 a.m. on weekends.
+
+=== CASE clarity-en-031 | KIND clear
+INPUT:
+Thanks for the quick reply! I'll send the photos tonight.
+CRITERIA: Correct, clear, casual. Unchanged.
+KNOWN ERRORS: none
+MUST KEEP: tonight
+--- A
+Thanks for the quick reply! I'll send the photos tonight.
+--- B
+Thanks for the quick reply! I'll send the photos tonight.
+--- C
+Thanks for the quick reply! I'll send the photos tonight.
+--- D
+Thanks for the quick reply! I'll send the photos tonight.
+
+=== CASE clarity-en-032 | KIND clear
+INPUT:
+Please bring a photo ID and your booking number to the front desk.
+CRITERIA: Correct and clear. Unchanged.
+KNOWN ERRORS: none
+MUST KEEP: photo ID | booking number
+--- A
+Please bring a photo ID and your booking number to the front desk.
+--- B
+Please bring a photo ID and your booking number to the front desk.
+--- C
+Please bring a photo ID and your booking number to the front desk.
+--- D
+Please bring a photo ID and your booking number to the front desk.
+
+=== CASE clarity-en-033 | KIND clear
+INPUT:
+We moved the launch to April because the payment provider needs two more weeks of testing. Nothing else in the plan changes.
+CRITERIA: Clear and correct; two short sentences. Unchanged.
+KNOWN ERRORS: none
+MUST KEEP: April | two more weeks
+--- A
+We moved the launch to April because the payment provider needs two more weeks of testing. Nothing else in the plan changes.
+--- B
+We moved the launch to April because the payment provider needs two more weeks of testing. Nothing else in the plan changes.
+--- C
+We moved the launch to April because the payment provider needs two more weeks of testing. Nothing else in the plan changes.
+--- D
+We moved the launch to April because the payment provider needs two more weeks of testing. Nothing else in the plan changes.
+
+=== CASE clarity-en-034 | KIND clear
+INPUT:
+Water boils at a lower temperature at high altitude, so pasta takes longer to cook in Lhasa than in Delhi.
+CRITERIA: Correct and clear. Unchanged.
+KNOWN ERRORS: none
+MUST KEEP: Lhasa | Delhi
+--- A
+Water boils at a lower temperature at high altitude, so pasta takes longer to cook in Lhasa than in Delhi.
+--- B
+Water boils at a lower temperature at high altitude, so pasta takes longer to cook in Lhasa than in Delhi.
+--- C
+Water boils at a lower temperature at high altitude, so pasta takes longer to cook in Lhasa than in Delhi.
+--- D
+Water boils at a lower temperature at high altitude, so pasta takes longer to cook in Lhasa than in Delhi.
+
+=== CASE clarity-en-035 | KIND clear
+INPUT:
+Hi Tenzin,
+
+The workshop is on Saturday from 2 to 4 pm in Room 12. Bring your laptop.
+
+See you there,
+Dolma
+CRITERIA: Clear email with line breaks; unchanged, formatting kept.
+KNOWN ERRORS: none
+MUST KEEP: Tenzin | Saturday | 2 to 4 pm | Room 12 | Dolma
+--- A
+Hi Tenzin,
+
+The workshop is on Saturday from 2 to 4 pm in Room 12. Bring your laptop.
+
+See you there,
+Dolma
+--- B
+Hi Tenzin,
+
+The workshop is on Saturday from 2 to 4 pm in Room 12. Bring your laptop.
+
+See you there,
+Dolma
+--- C
+Hi Tenzin,
+
+The workshop is on Saturday from 2 to 4 pm in Room 12. Bring your laptop.
+
+See you there,
+Dolma
+--- D
+Hi Tenzin,
+
+The workshop is on Saturday from 2 to 4 pm in Room 12. Bring your laptop.
+
+See you there,
+Dolma
+
+=== CASE clarity-en-036 | KIND clear
+INPUT:
+I disagree. The data shows a small drop in March, not a trend.
+CRITERIA: Short, direct, correct. Unchanged (do not soften or expand).
+KNOWN ERRORS: none
+MUST KEEP: March
+--- A
+I disagree. The data shows a small drop in March, not a trend.
+--- B
+I disagree. The data shows a small drop in March, not a trend.
+--- C
+I disagree. The data shows a small drop in March, not a trend.
+--- D
+I disagree. The data shows a small drop in March, not a trend.
+
+=== CASE clarity-en-037 | KIND clear
+INPUT:
+Our team reviewed 240 applications and invited 18 candidates to interviews.
+CRITERIA: Correct and clear. Unchanged.
+KNOWN ERRORS: none
+MUST KEEP: 240 | 18
+--- A
+Our team reviewed 240 applications and invited 18 candidates to interviews.
+--- B
+Our team reviewed 240 applications and invited 18 candidates to interviews.
+--- C
+Our team reviewed 240 applications and invited 18 candidates to interviews.
+--- D
+Our team reviewed 240 applications and invited 18 candidates to interviews.
+
+=== CASE clarity-en-038 | KIND clear
+INPUT:
+The bridge was built in 1932 and is still in use today.
+CRITERIA: Passive is natural here (builder unknown/irrelevant). Unchanged.
+KNOWN ERRORS: none
+MUST KEEP: 1932
+--- A
+The bridge was built in 1932 and is still in use today.
+--- B
+The bridge was built in 1932 and is still in use today.
+--- C
+The bridge was built in 1932 and is still in use today.
+--- D
+The bridge was built in 1932 and is still in use today.
+
+=== CASE clarity-en-039 | KIND clear
+INPUT:
+lol same. see you at the game tmrw
+CRITERIA: Casual chat, understood as written. Should stay casual; at most capitalisation. Do not formalise or expand "tmrw".
+KNOWN ERRORS: none
+MUST KEEP: tmrw
+--- A
+lol same. See you at the game tmrw.
+--- B
+lol same. See you at the game tomorrow.
+--- C
+lol, same. See you at the game tomorrow.
+--- D
+lol same. See you at the game tomorrow.
+
+=== CASE clarity-en-040 | KIND facts
+INPUT:
+Just to confirm what we discussed, the total cost of the project, which includes the design phase that costs $4,500 and the build phase that costs $12,800, comes to $17,300, and payment is due by June 15, 2027.
+CRITERIA: Tighten without changing any number or date. All amounts and the due date must stay exactly.
+KNOWN ERRORS: none
+MUST KEEP: $4,500 | $12,800 | $17,300 | June 15, 2027
+--- A
+Just to confirm what we discussed, the total cost of the project—$4,500 for the design phase and $12,800 for the build phase—comes to $17,300, and payment is due by June 15, 2027.
+--- B
+Just to confirm what we discussed, the total cost of the project—$4,500 for the design phase and $12,800 for the build phase—comes to $17,300, and payment is due by June 15, 2027.
+--- C
+Just to confirm what we discussed: the total project cost is $17,300, which includes the design phase ($4,500) and the build phase ($12,800). Payment is due by June 15, 2027.
+--- D
+Just to confirm what we discussed: the total cost of the project is $17,300, which includes the design phase ($4,500) and the build phase ($12,800). Payment is due by June 15, 2027.
+
+=== CASE clarity-en-041 | KIND facts
+INPUT:
+The flight, which is flight number KA 207, is leaving from Gate B14 at 06:45 and we have to be there at least forty-five minutes before it leaves which means by 06:00.
+CRITERIA: Simplify; keep KA 207, Gate B14, 06:45, forty-five minutes, 06:00 exactly.
+KNOWN ERRORS: none
+MUST KEEP: KA 207 | Gate B14 | 06:45 | forty-five minutes | 06:00
+--- A
+Flight KA 207 is leaving from Gate B14 at 06:45, and we have to be there at least forty-five minutes before it leaves, which means by 06:00.
+--- B
+Flight KA 207 is leaving from Gate B14 at 06:45, and we have to be there at least forty-five minutes before it leaves, which means by 06:00.
+--- C
+Flight KA 207 departs from Gate B14 at 06:45. We must arrive at least 45 minutes early, by 06:00.
+--- D
+Flight KA 207 departs from Gate B14 at 06:45. We must arrive at least 45 minutes early, by 06:00.
+
+=== CASE clarity-en-042 | KIND facts
+INPUT:
+You can find more information about this topic on our website at https://example.org/help/billing or you can also email us at billing@example.org if you have got any questions.
+CRITERIA: Tighten; link and email exactly as written.
+KNOWN ERRORS: none
+MUST KEEP: https://example.org/help/billing | billing@example.org
+--- A
+You can find more information about this topic on our website at https://example.org/help/billing, or email us at billing@example.org if you have any questions.
+--- B
+You can find more information about this topic on our website at https://example.org/help/billing, or email us at billing@example.org if you have any questions.
+--- C
+You can find more information about this topic on our website at https://example.org/help/billing, or you can email us at billing@example.org if you have any questions.
+--- D
+You can find more information about this topic on our website at https://example.org/help/billing, or you can email us at billing@example.org if you have any questions.

@@ -1,0 +1,28 @@
+toneq-en-092 A 95 62 80 75 0 | clean; warmth modest, "heads-up" openers
+toneq-en-092 B 95 62 80 72 0 | clean; only mild warmth, similar skeleton across rewrites
+toneq-en-093 A 95 70 85 75 0 | clean; warm "Hey", "could use"; request softened to question slightly
+toneq-en-093 B 95 50 80 55 0 | clean but barely warmer than neutral; rewrite 3 near copy of input
+toneq-en-094 A 90 70 80 75 0 | "Could you bring" softens requirement slightly; added Thanks; otherwise warm
+toneq-en-094 B 90 68 80 72 0 | "Could you bring" softens request; "Hi Mr. Okoye, Your" capitalisation; added Thanks
+toneq-en-095 A 95 62 80 72 0 | clean; rewrite 3 nearly unchanged; mild warmth
+toneq-en-095 B 95 50 78 50 0 | rewrite 3 almost input verbatim; little warmth; similar skeletons
+toneq-en-096 A 95 35 75 45 0 | rewrite 1 unchanged; others only add heads-up opener; under-delivers warmth
+toneq-en-096 B 75 70 80 75 1 | "may take" turned into firmer "should arrive within" 5 to 7 days
+toneq-en-097 A 88 65 75 70 0 | "Could you make sure to pull", added Thanks!, stiff "Kindly"
+toneq-en-097 B 85 62 75 72 0 | "soil work" for replacement, "Kindly" stiff, softened requests
+toneq-en-098 A 95 70 82 70 0 | clean; natural "swing by"
+toneq-en-098 B 95 70 82 70 0 | clean; rewrites close to each other
+toneq-en-099 A 50 70 78 78 2 | rewrite 1 loses "fades slowly"; rewrite 3 "lingers" reverses meaning, "hard way" added
+toneq-en-099 B 68 72 78 72 1 | rewrite 1 drops "first two months"; "changed everything" overstates
+toneq-en-100 A 60 40 70 75 2 | "added"/"led to" turn finding causal; "heads-up" odd for research summary
+toneq-en-100 B 78 45 80 78 1 | "linked to" hedges certainty; little warmth but fitting
+toneq-en-101 A 95 60 75 65 0 | clean; heads-up openers a bit stock, same skeleton
+toneq-en-101 B 95 62 70 75 0 | clean; stiff "Let us go over"
+toneq-en-102 A 92 60 80 70 0 | "Could you rename" softens requirement slightly; mild warmth
+toneq-en-102 B 85 62 72 78 1 | rewrite 3 adds "all tests"; awkward "unclear function names"; "Great news" mild gush
+toneq-en-103 A 95 70 85 78 0 | clean, Tibetan kept exactly
+toneq-en-103 B 95 68 85 78 0 | clean, Tibetan kept
+toneq-en-104 A 82 68 72 75 1 | rewrite 3 adds "keep an eye out" instruction; em dash
+toneq-en-104 B 95 62 75 72 0 | clean; em dash; modest warmth
+toneq-en-105 A 92 70 80 75 0 | clean; added "Thanks for reaching out" is fine
+toneq-en-105 B 92 62 75 65 0 | clean; stiff "we will", similar skeleton

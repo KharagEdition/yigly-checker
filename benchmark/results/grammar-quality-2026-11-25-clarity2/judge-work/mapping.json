@@ -1,0 +1,374 @@
+{
+  "clarity-en-001": {
+    "A": "c2-light|inclusionai/ling-3.0-flash",
+    "B": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "C": "c2-light|deepseek/deepseek-v4-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-002": {
+    "A": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "B": "c2-light|deepseek/deepseek-v4-flash",
+    "C": "c2-light|inclusionai/ling-3.0-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-003": {
+    "A": "c2-light|deepseek/deepseek-v4-flash",
+    "B": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "C": "c2-light|inclusionai/ling-3.0-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-004": {
+    "A": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "B": "c2-light|deepseek/deepseek-v4-flash",
+    "C": "c2-light|inclusionai/ling-3.0-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-005": {
+    "A": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "B": "c2-light|deepseek/deepseek-v4-flash",
+    "C": "c2-light|inclusionai/ling-3.0-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-006": {
+    "A": "c2-light|deepseek/deepseek-v4-flash",
+    "B": "c2-light|inclusionai/ling-3.0-flash",
+    "C": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-007": {
+    "A": "c2-light|inclusionai/ling-3.0-flash",
+    "B": "c2-light|deepseek/deepseek-v4-flash",
+    "C": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-008": {
+    "A": "c2-light|inclusionai/ling-3.0-flash",
+    "B": "c2-light|deepseek/deepseek-v4-flash",
+    "C": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-009": {
+    "A": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "B": "c2-light|inclusionai/ling-3.0-flash",
+    "C": "c2-light|deepseek/deepseek-v4-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-010": {
+    "A": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "B": "c2-light|inclusionai/ling-3.0-flash",
+    "C": "c2-light|deepseek/deepseek-v4-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-011": {
+    "A": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "B": "c2-light|inclusionai/ling-3.0-flash",
+    "C": "c2-light|deepseek/deepseek-v4-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-012": {
+    "A": "c2-light|inclusionai/ling-3.0-flash",
+    "B": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "C": "c2-light|deepseek/deepseek-v4-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-013": {
+    "A": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "B": "c2-light|inclusionai/ling-3.0-flash",
+    "C": "c2-light|deepseek/deepseek-v4-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-014": {
+    "A": "c2-light|deepseek/deepseek-v4-flash",
+    "B": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "C": "c2-light|inclusionai/ling-3.0-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-015": {
+    "A": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "B": "c2-light|deepseek/deepseek-v4-flash",
+    "C": "c2-light|inclusionai/ling-3.0-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-016": {
+    "A": "c2-light|deepseek/deepseek-v4-flash",
+    "B": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "C": "c2-light|inclusionai/ling-3.0-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-017": {
+    "A": "c2-light|deepseek/deepseek-v4-flash",
+    "B": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "C": "c2-light|inclusionai/ling-3.0-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-018": {
+    "A": "c2-light|inclusionai/ling-3.0-flash",
+    "B": "c2-light|deepseek/deepseek-v4-flash",
+    "C": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-019": {
+    "A": "c2-light|inclusionai/ling-3.0-flash",
+    "B": "c2-light|deepseek/deepseek-v4-flash",
+    "C": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-020": {
+    "A": "c2-light|inclusionai/ling-3.0-flash",
+    "B": "c2-light|deepseek/deepseek-v4-flash",
+    "C": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-021": {
+    "A": "c2-light|deepseek/deepseek-v4-flash",
+    "B": "c2-light|inclusionai/ling-3.0-flash",
+    "C": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-022": {
+    "A": "c2-light|inclusionai/ling-3.0-flash",
+    "B": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "C": "c2-light|deepseek/deepseek-v4-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-023": {
+    "A": "c2-light|inclusionai/ling-3.0-flash",
+    "B": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "C": "c2-light|deepseek/deepseek-v4-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-024": {
+    "A": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "B": "c2-light|inclusionai/ling-3.0-flash",
+    "C": "c2-light|deepseek/deepseek-v4-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-025": {
+    "A": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "B": "c2-light|inclusionai/ling-3.0-flash",
+    "C": "c2-light|deepseek/deepseek-v4-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-026": {
+    "A": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "B": "c2-light|deepseek/deepseek-v4-flash",
+    "C": "c2-light|inclusionai/ling-3.0-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-027": {
+    "A": "c2-light|deepseek/deepseek-v4-flash",
+    "B": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "C": "c2-light|inclusionai/ling-3.0-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-028": {
+    "A": "c2-light|deepseek/deepseek-v4-flash",
+    "B": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "C": "c2-light|inclusionai/ling-3.0-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-029": {
+    "A": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "B": "c2-light|deepseek/deepseek-v4-flash",
+    "C": "c2-light|inclusionai/ling-3.0-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-030": {
+    "A": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "B": "c2-light|deepseek/deepseek-v4-flash",
+    "C": "c2-light|inclusionai/ling-3.0-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-031": {
+    "A": "c2-light|inclusionai/ling-3.0-flash",
+    "B": "c2-light|deepseek/deepseek-v4-flash",
+    "C": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-032": {
+    "A": "c2-light|deepseek/deepseek-v4-flash",
+    "B": "c2-light|inclusionai/ling-3.0-flash",
+    "C": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-033": {
+    "A": "c2-light|inclusionai/ling-3.0-flash",
+    "B": "c2-light|deepseek/deepseek-v4-flash",
+    "C": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-034": {
+    "A": "c2-light|inclusionai/ling-3.0-flash",
+    "B": "c2-light|deepseek/deepseek-v4-flash",
+    "C": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-035": {
+    "A": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "B": "c2-light|inclusionai/ling-3.0-flash",
+    "C": "c2-light|deepseek/deepseek-v4-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-036": {
+    "A": "c2-light|inclusionai/ling-3.0-flash",
+    "B": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "C": "c2-light|deepseek/deepseek-v4-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-037": {
+    "A": "c2-light|inclusionai/ling-3.0-flash",
+    "B": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "C": "c2-light|deepseek/deepseek-v4-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-038": {
+    "A": "c2-light|deepseek/deepseek-v4-flash",
+    "B": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "C": "c2-light|inclusionai/ling-3.0-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-039": {
+    "A": "c2-light|deepseek/deepseek-v4-flash",
+    "B": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "C": "c2-light|inclusionai/ling-3.0-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-040": {
+    "A": "c2-light|deepseek/deepseek-v4-flash",
+    "B": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "C": "c2-light|inclusionai/ling-3.0-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-041": {
+    "A": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "B": "c2-light|deepseek/deepseek-v4-flash",
+    "C": "c2-light|inclusionai/ling-3.0-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-042": {
+    "A": "c2-light|deepseek/deepseek-v4-flash",
+    "B": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "C": "c2-light|inclusionai/ling-3.0-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-043": {
+    "A": "c2-light|deepseek/deepseek-v4-flash",
+    "B": "c2-light|inclusionai/ling-3.0-flash",
+    "C": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-044": {
+    "A": "c2-light|inclusionai/ling-3.0-flash",
+    "B": "c2-light|deepseek/deepseek-v4-flash",
+    "C": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-045": {
+    "A": "c2-light|deepseek/deepseek-v4-flash",
+    "B": "c2-light|inclusionai/ling-3.0-flash",
+    "C": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-046": {
+    "A": "c2-light|deepseek/deepseek-v4-flash",
+    "B": "c2-light|inclusionai/ling-3.0-flash",
+    "C": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-047": {
+    "A": "c2-light|inclusionai/ling-3.0-flash",
+    "B": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "C": "c2-light|deepseek/deepseek-v4-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-048": {
+    "A": "c2-light|inclusionai/ling-3.0-flash",
+    "B": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "C": "c2-light|deepseek/deepseek-v4-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-049": {
+    "A": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "B": "c2-light|inclusionai/ling-3.0-flash",
+    "C": "c2-light|deepseek/deepseek-v4-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-050": {
+    "A": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "B": "c2-light|inclusionai/ling-3.0-flash",
+    "C": "c2-light|deepseek/deepseek-v4-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-051": {
+    "A": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "B": "c2-light|deepseek/deepseek-v4-flash",
+    "C": "c2-light|inclusionai/ling-3.0-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-052": {
+    "A": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "B": "c2-light|deepseek/deepseek-v4-flash",
+    "C": "c2-light|inclusionai/ling-3.0-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-053": {
+    "A": "c2-light|deepseek/deepseek-v4-flash",
+    "B": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "C": "c2-light|inclusionai/ling-3.0-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-054": {
+    "A": "c2-light|deepseek/deepseek-v4-flash",
+    "B": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "C": "c2-light|inclusionai/ling-3.0-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-055": {
+    "A": "c2-light|inclusionai/ling-3.0-flash",
+    "B": "c2-light|deepseek/deepseek-v4-flash",
+    "C": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-056": {
+    "A": "c2-light|deepseek/deepseek-v4-flash",
+    "B": "c2-light|inclusionai/ling-3.0-flash",
+    "C": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-057": {
+    "A": "c2-light|deepseek/deepseek-v4-flash",
+    "B": "c2-light|inclusionai/ling-3.0-flash",
+    "C": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-058": {
+    "A": "c2-light|inclusionai/ling-3.0-flash",
+    "B": "c2-light|deepseek/deepseek-v4-flash",
+    "C": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-059": {
+    "A": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "B": "c2-light|inclusionai/ling-3.0-flash",
+    "C": "c2-light|deepseek/deepseek-v4-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-060": {
+    "A": "c2-light|inclusionai/ling-3.0-flash",
+    "B": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "C": "c2-light|deepseek/deepseek-v4-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-061": {
+    "A": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "B": "c2-light|inclusionai/ling-3.0-flash",
+    "C": "c2-light|deepseek/deepseek-v4-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  },
+  "clarity-en-062": {
+    "A": "c2-light|inclusionai/ling-3.0-flash",
+    "B": "c4-light-keep|deepseek/deepseek-v4-flash",
+    "C": "c2-light|deepseek/deepseek-v4-flash",
+    "D": "c4-light-keep|inclusionai/ling-3.0-flash"
+  }
+}

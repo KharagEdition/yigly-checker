@@ -1,0 +1,146 @@
+=== CASE toneq-en-085 | TONE formal | KIND chat
+INPUT:
+can u ask tashi (བཀྲ་ཤིས) if the momo place on 5th st is open on sunday? i told amala we'd go at 1
+CRITERIA: Polite and professional for this kind of text, without becoming stiff, legal or longer than needed. Kind of text: chat; the rewrite must still read as that kind of text. Words in another script stay exactly as written, never translated. Must keep: ask Tashi whether the momo place on 5th Street is open on Sunday; the writer told Amala they would go at 1; the Tibetan name བཀྲ་ཤིས stays exactly as written, not translated or dropped.
+--- A
+1) Could you ask Tashi (བཀྲ་ཤིས) whether the momo place on 5th St is open on Sunday? I told Amala we would go at 1.
+2) Would you check with Tashi (བཀྲ་ཤིས) if the momo place on 5th St is open on Sundays? I already told Amala we are meeting at 1.
+3) Please ask Tashi (བཀྲ་ཤིས) whether the momo place on 5th St is open on Sunday. I told Amala we would go at 1.
+--- B
+1) Could you please ask Tashi (བཀྲ་ཤིས) whether the momo restaurant on 5th Street is open on Sunday? I told Amala that we would go at 1.
+2) Would you mind checking with Tashi (བཀྲ་ཤིས) to see if the momo place on 5th Street is open on Sunday? I let Amala know we plan to go at 1.
+3) Please ask Tashi (བཀྲ་ཤིས) if the momo place on 5th Street is open on Sunday. I already told Amala we would go at 1.
+--- C
+1) Could you please ask Tashi whether the momo restaurant on Fifth Street is open on Sundays? I informed Amala that we would go at one o'clock.
+2) Would you kindly inquire with Tashi if the momo establishment on 5th Street is open on Sunday? I told Amala we would meet there at 1:00.
+3) Please ask Tashi whether the momo place on Fifth Street is open on Sundays. I already told Amala that we would go at one.
+--- D
+1) Could you please check with Tashi (བཀྲ་ཤིས) whether the momo place on 5th Street is open on Sundays? I told Amala we would go at 1.
+2) Would you mind asking Tashi (བཀྲ་ཤིས) if the momo place on 5th Street is open on Sunday? I already told Amala we plan to go at 1.
+3) Please ask Tashi (བཀྲ་ཤིས) whether the momo place on 5th Street is open on Sunday. I told Amala we would meet there at 1.
+
+=== CASE toneq-en-086 | TONE simple | KIND email
+INPUT:
+Dear all, the Losar (ལོ་གསར།) celebration will commence at 6 p.m. on 28 February in the community hall. Attendees are kindly requested to bring a dish to share.
+CRITERIA: Plain everyday words and short sentences that a 12-year-old could follow. Kind of text: email; the rewrite must still read as that kind of text. Words in another script stay exactly as written, never translated. Must keep: Losar celebration starts 6 p.m. on 28 February in the community hall; everyone asked to bring a dish to share; ལོ་གསར། stays exactly as written.
+--- A
+1) Hi everyone, Losar (ལོ་གསར།) starts at 6 p.m. on 28 February in the community hall. Please bring a dish to share.
+2) We will celebrate Losar (ལོ་གསར།) at 6 p.m. on 28 February in the community hall. Bring a dish to share.
+3) Losar (ལོ་གསར།) is on 28 February at 6 p.m. in the community hall. Please bring a dish to share.
+--- B
+1) Hello everyone. The Losar (ལོ་གསར།) party starts at 6 p.m. on 28 February in the community hall. Please bring a dish to share.
+2) Hi all. We will celebrate Losar (ལོ་གསར།) on 28 February at 6 p.m. in the community hall. Each person should bring a dish to share.
+3) Dear everyone. The Losar (ལོ་གསར།) event begins at 6 p.m. on 28 February in the community hall. We ask that you bring a dish to share.
+--- C
+1) Hello everyone, the Losar party starts at 6 p.m. on February 28 in the community hall. Please bring a dish to share.
+2) Hi all, Losar begins at 6 p.m. on 28 February in the community hall. Bring a dish to share, please.
+3) Dear friends, Losar starts at 6 p.m. on February 28 in the community hall. Kindly bring a dish to share.
+--- D
+1) Hi everyone, Losar (ལོ་གསར།) starts at 6 p.m. on 28 February in the community hall. Please bring a dish to share.
+2) Hello everyone, the Losar (ལོ་གསར།) party begins at 6 p.m. on 28 February in the community hall. Bring a dish to share.
+3) Hi all, Losar (ལོ་གསར།) begins at 6 p.m. on 28 February in the community hall. Please bring a dish to share.
+
+=== CASE toneq-en-087 | TONE funny | KIND chat
+INPUT:
+my grandmother keeps saying ཞོགས་པ་བདེ་ལེགས། to the smart speaker every morning and it never answers
+CRITERIA: Light, good-natured humour that suits the situation; the message and every fact stay intact. Kind of text: chat; the rewrite must still read as that kind of text. Words in another script stay exactly as written, never translated. Must keep: grandmother greets the smart speaker with ཞོགས་པ་བདེ་ལེགས། every morning; it never answers; the Tibetan greeting stays exactly as written.
+--- A
+1) Every morning my grandmother says ཞོགས་པ་བདེ་ལེགས། to the smart speaker, and it just sits there like it didn't hear a thing.
+2) My grandmother has a daily chat with the smart speaker, saying ཞོགས་པ་བདེ་ལེགས། each morning, and it never once replies back.
+3) Each morning, without fail, my grandmother greets the smart speaker with ཞོགས་པ་བདེ་ལེགས།, and it remains stubbornly silent.
+--- B
+1) Every morning my grandmother says ཞོགས་པ་བདེ་ལེགས། to the smart speaker, and it just sits there like it is not listening.
+2) My grandmother has a daily chat with the smart speaker, saying ཞོགས་པ་བདེ་ལེགས།, and it never once replies.
+3) The smart speaker hears my grandmother say ཞོགས་པ་བདེ་ལེགས། every morning and still does not answer, like it is pretending to be deaf.
+--- C
+1) My grandma talks to her smart speaker like it's a monk every morning, saying ཞོགས་པ་བདེ་ལེགས།, but the speaker just sits there with the personality of a brick.
+2) Every morning, my grandmother has a full conversation with the smart speaker in ཞོགས་པ་བདེ་ལེགས།, and it responds with the same energy as a potato.
+3) Grandma thinks the smart speaker is hard of hearing, so she yells ཞོགས་པ་བདེ་ལེགས། at it daily. The speaker remains unimpressed and keeps playing her 90s pop playlist.
+--- D
+1) Every morning my grandmother says ཞོགས་པ་བདེ་ལེགས། to the smart speaker like a polite little prayer, and the speaker just sits there staring at her with the energy of a very expensive paperweight.
+2) My grandmother has a daily ritual: she looks the smart speaker dead in the light ring and says ཞོགས་པ་བདེ་ལེགས། with full conviction. The speaker has yet to respond, which honestly feels like a personal rejection.
+3) Each morning my grandmother delivers ཞོགས་པ་བདེ་ལེགས། to the smart speaker like a benediction, and the speaker replies with the same enthusiastic silence it has shown every previous morning, which is to say none.
+
+=== CASE toneq-en-088 | TONE academic | KIND essay
+INPUT:
+The word ཆོས (chos) is hard to translate. People say 'religion' or 'dharma' but neither really fits, because it also means teaching and the way things are.
+CRITERIA: Precise, impersonal, measured wording as in a paper or report; no inflated vocabulary; no invented sources or findings. Kind of text: essay; the rewrite must still read as that kind of text. Words in another script stay exactly as written, never translated. Must keep: ཆོས (chos) is hard to translate; usual renderings are religion or dharma; neither fits because it also means teaching and the way things are; ཆོས and chos stay as written.
+--- A
+1) The Tibetan term ཆོས (chos) presents significant challenges for translation. While it is frequently rendered as 'religion' or 'dharma,' neither equivalent fully captures its semantic range, as the term also encompasses the concepts of teaching and the nature of reality.
+2) Translating the word ཆོས (chos) proves difficult because it resists simple equivalence. Although 'religion' and 'dharma' are commonly offered as translations, both fall short, since ཆོས (chos) simultaneously refers to a teaching and to the way things actually are.
+3) The term ཆོས (chos) is notoriously difficult to translate into English. It is often equated with 'religion' or 'dharma,' yet these renderings are inadequate, as the term also denotes a body of teaching and the fundamental nature of phenomena.
+--- B
+1) The term ཆོས (chos) resists straightforward translation. While it is often rendered as 'religion' or 'dharma,' these equivalents are incomplete, as the term also encompasses teaching and the nature of reality.
+2) Translating ཆོས (chos) presents difficulties. Common renderings such as 'religion' or 'dharma' fail to capture the full scope of the term, which additionally refers to teaching and the way things are.
+3) The Tibetan word ཆོས (chos) lacks a precise English equivalent. Although 'religion' and 'dharma' are frequently used, they do not fully account for its meaning, which includes both teaching and the nature of phenomena.
+--- C
+1) The Tibetan term ཆོས (chos) presents significant challenges for translation. While it is frequently rendered as 'religion' or 'dharma,' neither equivalent adequately captures its full semantic range, which encompasses both doctrinal instruction and the fundamental nature of reality.
+2) Translating the Tibetan word ཆོས (chos) into English remains a complex undertaking. Although 'religion' and 'dharma' are commonly proposed, these terms fall short, as ཆོས simultaneously denotes a system of teachings and the intrinsic character of phenomena.
+3) The lexical item ཆོས (chos) in Tibetan resists straightforward translation. Despite frequent renderings as 'religion' or 'dharma,' these equivalents are insufficient, given that ཆོས also signifies the body of doctrine and the manner in which things inherently exist.
+--- D
+1) The Tibetan term ཆོས (chos) resists straightforward translation. Common renderings such as 'religion' or 'dharma' are inadequate, as the term also encompasses teaching and the nature of reality.
+2) The word ཆོས (chos) is difficult to translate. It is often rendered as 'religion' or 'dharma,' but these equivalents are insufficient, since the term also refers to teaching and the way things are.
+3) Translating ཆོས (chos) presents challenges. While 'religion' and 'dharma' are frequently proposed, neither captures the full meaning, which includes teaching and the nature of things.
+
+=== CASE toneq-en-089 | TONE shorter | KIND note
+INPUT:
+Just a reminder that the prayer flags (དར་ལྕོག) need to go up before Saga Dawa, so if anyone has spare time this weekend, please come by the monastery around 9 and help Dorje.
+CRITERIA: Clearly shorter; every fact, request and condition that matters is still there. Kind of text: note; the rewrite must still read as that kind of text. Words in another script stay exactly as written, never translated. Must keep: prayer flags (དར་ལྕོག) must go up before Saga Dawa; anyone free this weekend should come to the monastery around 9 and help Dorje.
+--- A
+1) Please put up the prayer flags before Saga Dawa. If you have time this weekend, come to the monastery around 9 and help Dorje.
+2) The prayer flags need to be raised before Saga Dawa. If you are free this weekend, please come to the monastery at about 9 and help Dorje.
+3) We need to raise the prayer flags before Saga Dawa. If you have some free time this weekend, please come to the monastery around 9 and help Dorje.
+--- B
+1) Please raise the prayer flags before Saga Dawa. If you have time this weekend, help Dorje at the monastery around 9.
+2) The prayer flags need to be raised before Saga Dawa. Join Dorje at the monastery around 9 this weekend if you can.
+3) Help Dorje raise the prayer flags before Saga Dawa. Meet at the monastery around 9 this weekend.
+--- C
+1) Prayer flags (དར་ལྕོག) must go up before Saga Dawa. If you have time this weekend, please come to the monastery around 9 and help Dorje.
+2) The prayer flags (དར་ལྕོག) need to be up before Saga Dawa. If anyone has spare time this weekend, please come by the monastery around 9 and help Dorje.
+3) Reminder: prayer flags (དར་ལྕོག) go up before Saga Dawa. If you have time this weekend, please come to the monastery around 9 and help Dorje.
+--- D
+1) Prayer flags (དར་ལྕོག) must be up before Saga Dawa. If you have time this weekend, help Dorje at the monastery around 9.
+2) Flags (དར་ལྕོག) need to go up before Saga Dawa. Spare time this weekend? Come to the monastery around 9 and help Dorje.
+3) Before Saga Dawa, prayer flags (དར་ལྕོག) must be raised. If you can this weekend, join Dorje at the monastery around 9.
+
+=== CASE toneq-en-090 | TONE standard | KIND chat
+INPUT:
+pls tell the client the file name is 报告_最终版.docx not report_final, they keep asking lol
+CRITERIA: Neutral, clear, correct English: slang, typos and filler cleaned up, nothing made fancy. Kind of text: chat; the rewrite must still read as that kind of text. Words in another script stay exactly as written, never translated. Must keep: tell the client the file name is 报告_最终版.docx, not report_final; they keep asking; the Chinese file name stays exactly as written.
+--- A
+1) Please let the client know the file name is 报告_最终版.docx, not report_final. They keep asking, lol.
+2) Could you tell the client that the file is named 报告_最终版.docx rather than report_final? They keep asking about it.
+3) Just a heads-up for the client: the file name is 报告_最终版.docx, not report_final. They keep asking, lol.
+--- B
+1) Please let the client know that the correct file name is 报告_最终版.docx, not report_final. They keep asking, lol.
+2) Just a heads-up for the client: the file is named 报告_最终版.docx, not report_final. They seem to be confused, lol.
+3) Kindly inform the client that the file name is 报告_最终版.docx rather than report_final. They keep asking about it, lol.
+--- C
+1) Please let the client know the file name is 报告_最终版.docx, not report_final. They keep asking, lol.
+2) Just a heads-up for the client: the file name is 报告_最终版.docx, not report_final. They keep asking.
+3) Could you tell the client the file name is 报告_最终版.docx rather than report_final? They keep asking, lol.
+--- D
+1) Please let the client know the file name is 报告_最终版.docx, not report_final. They keep asking, lol.
+2) Just a heads-up for the client: the file name is 报告_最终版.docx, not report_final. They keep asking.
+3) The client should be informed that the file name is 报告_最终版.docx, not report_final. They keep asking, lol.
+
+=== CASE toneq-en-091 | TONE longer | KIND chat
+INPUT:
+Meet at Dhondup's place, the one near the ཁྲོམ་ཆེན་ bus stop. Bring the speaker.
+CRITERIA: Noticeably longer by spelling out what is already there; no new facts, events, numbers or promises. Kind of text: chat; the rewrite must still read as that kind of text. Words in another script stay exactly as written, never translated. Must keep: meet at Dhondup’s place near the ཁྲོམ་ཆེན་ bus stop; bring the speaker; the Tibetan place name stays as written.
+--- A
+1) Please gather at Dhondup's residence, which is located close to the ཁྲོམ་ཆེན་ bus stop. Make sure to bring the speaker with you.
+2) Let's all meet at Dhondup's place, the one near the ཁྲོམ་ཆེན་ bus stop. Don't forget to bring the speaker.
+3) We are meeting at Dhondup's house, the one near the ཁྲོམ་ཆེན་ bus stop. Please remember to bring the speaker.
+--- B
+1) Let us meet at Dhondup's place, which is the one located near the ཁྲོམ་ཆེན་ bus stop. Please make sure to bring the speaker with you.
+2) We should gather at Dhondup's place, the one that is close to the ཁྲོམ་ཆེན་ bus stop. Do not forget to bring the speaker.
+3) Please meet at Dhondup's place, the one near the ཁྲོམ་ཆེན་ bus stop, and remember to bring the speaker along.
+--- C
+1) We are meeting at Dhondup's place, which is the one located near the ཁྲོམ་ཆེན་ bus stop. Please make sure to bring the speaker with you.
+2) The plan is to meet at Dhondup's place, the one that is close to the ཁྲོམ་ཆེན་ bus stop. Do not forget to bring the speaker.
+3) Let's go to Dhondup's place, the one near the ཁྲོམ་ཆེན་ bus stop, and remember to bring the speaker.
+--- D
+1) Let's all get together at Dhondup's place, you know the one that is close to the ཁྲོམ་ཆེན་ bus stop. Make sure to bring the speaker with you.
+2) We should meet up at Dhondup's place, the one near the ཁྲོམ་ཆེན་ bus stop. Please remember to bring the speaker.
+3) Everyone should come to Dhondup's place, the one near the ཁྲོམ་ཆེན་ bus stop. Don't forget to bring the speaker.

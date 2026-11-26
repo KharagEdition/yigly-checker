@@ -1,60 +1,37 @@
 // The suggestion card opened from the pill: cards, Accept / Accept all, Undo, thumbs feedback and
 // "Report a problem with this check". Same behaviour as the Android assistant sheet.
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { SuggestionCard } from "../components/SuggestionCard";
 import { FeedbackForm } from "../components/FeedbackForm";
+import { FooterSlot } from "../components/FooterSlot";
 import { HumanizePanel, RewritePanel, TABS, type Tab, TranslatePanel } from "../components/Tools";
 import { errorText, ipc } from "../lib/ipc";
 import { draftRating, type Draft, FEEDBACK_NOTICE, openDraft, payload } from "../lib/feedback";
 import type { View } from "../lib/types";
+import { CUT_CHECK_MS, isCut, useFitWindow, wantedHeight } from "../lib/useFitWindow";
 
-/** Space around the panel inside the window (see `.panel` in styles.css). */
-const PANEL_INSET = 6;
-/** Pixels added to the body's measured height (see contentHeight). */
-const BODY_SLACK = 6;
+// The window fitting lives in lib/useFitWindow (shared with the selection popup).
+export { CUT_CHECK_MS, isCut, wantedHeight };
+
 /** Same as CARD_MAX_HEIGHT in assistant.rs: past this the card stops growing and its body scrolls. */
 export const CARD_MAX_HEIGHT = 560;
 
-/**
- * The window height that shows the whole panel without scrolling: the natural height of each
- * part. The scrolling body counts its items (plus padding and gaps), not its scroll height:
- * that never drops below the space the body has now, so the card could grow but never shrink.
- */
-export function wantedHeight(panel: HTMLElement): number {
-  let h = 2; // the panel's border
-  for (const part of Array.from(panel.children) as HTMLElement[]) {
-    h += part.classList.contains("panel-body") ? contentHeight(part) : part.getBoundingClientRect().height;
-  }
-  return Math.ceil(h + PANEL_INSET * 2);
-}
-
-/** The body's natural height: measured for a moment unclamped (no flex sizing, no scrolling). */
-function contentHeight(body: HTMLElement): number {
-  const saved = body.style.cssText;
-  body.style.flex = "none";
-  body.style.height = "auto";
-  body.style.overflow = "visible";
-  const h = body.getBoundingClientRect().height;
-  body.style.cssText = saved;
-  // A little slack: at 125–150 % scaling, rounding can leave the content a few pixels taller.
-  return h + BODY_SLACK;
-}
-
-/** How long the window gets to take a new height before the card checks for cut-off content. */
-export const CUT_CHECK_MS = 300;
-
-/** True when the body's content is taller than the space it has (more than a rounding pixel). */
-export function isCut(body: HTMLElement): boolean {
-  return body.scrollHeight > body.clientHeight + 1;
-}
-
+/** Provides the footer the tool tabs show their result buttons in (see components/FooterSlot). */
 export function CardWindow({ view }: { view: View | null }) {
+  const [toolFooter, setToolFooter] = useState<HTMLElement | null>(null);
+  return (
+    <FooterSlot.Provider value={toolFooter}>
+      <CardPanel view={view} setToolFooter={setToolFooter} />
+    </FooterSlot.Provider>
+  );
+}
+
+function CardPanel({ view, setToolFooter }: { view: View | null; setToolFooter: (el: HTMLElement | null) => void }) {
   const panel = useRef<HTMLDivElement>(null);
-  const lastHeight = useRef(0);
-  /** The height at which the content was seen cut off (see checkCut); a new opening starts clean. */
-  const cutAt = useRef<number | null>(null);
-  const cutTimer = useRef<number | undefined>(undefined);
+  // The window follows the content's height (the core clamps it and keeps it on screen), and
+  // content it cannot show scrolls.
+  const { forgetCut } = useFitWindow(panel, CARD_MAX_HEIGHT, ipc.setCardHeight);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -75,7 +52,7 @@ export function CardWindow({ view }: { view: View | null }) {
   // Each opening starts clean, on Review (what the pill's count is about).
   useEffect(() => {
     if (open) {
-      cutAt.current = null;
+      forgetCut();
       setNote(null);
       setTab("review");
     }
@@ -96,51 +73,6 @@ export function CardWindow({ view }: { view: View | null }) {
   useEffect(() => {
     if (focusGone) void ipc.closeCard().catch(() => {});
   }, [focusGone]);
-
-  // The window follows the content's height (the core clamps it and keeps it on screen): after
-  // each render, and again when a part changes size on its own (fonts loading, text wrapping).
-  const fit = () => {
-    if (!panel.current) return;
-    const h = wantedHeight(panel.current);
-    // Scroll only when the card can't grow any more (the core's CARD_MAX_HEIGHT), and never
-    // hide the scrollbar at a height that was seen cutting the content (see checkCut).
-    panel.current.classList.toggle("fits", h <= CARD_MAX_HEIGHT && h !== cutAt.current);
-    // Sent even when unchanged here: the window may have been sized meanwhile (a word's card
-    // opens at its own starting height). The core skips a size it already has.
-    lastHeight.current = h;
-    ipc.setCardHeight(h).catch(() => {});
-    window.clearTimeout(cutTimer.current);
-    cutTimer.current = window.setTimeout(checkCut, CUT_CHECK_MS);
-  };
-  // Safety net: once the window has had time to take its size, content that is still cut off
-  // must scroll, whatever the measurement said (a missed resize event, a window that could not
-  // grow). The height is sent again too, in case the window never got it.
-  const checkCut = () => {
-    const p = panel.current;
-    const body = p?.querySelector<HTMLElement>(".panel-body");
-    if (!p || !body || !p.classList.contains("fits")) return;
-    if (!isCut(body)) return;
-    const h = wantedHeight(p);
-    if (h !== lastHeight.current) return fit(); // the content changed unnoticed: measure again
-    cutAt.current = h;
-    p.classList.remove("fits");
-    ipc.setCardHeight(h).catch(() => {});
-  };
-  useLayoutEffect(fit);
-  useEffect(() => {
-    if (!panel.current || typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(fit);
-    for (const part of Array.from(panel.current.children)) ro.observe(part);
-    for (const part of Array.from(panel.current.querySelectorAll(".panel-body > *"))) ro.observe(part);
-    // Content can change without this component rendering (a tool's results arriving): fit then too.
-    const mo = typeof MutationObserver === "undefined" ? null : new MutationObserver(fit);
-    mo?.observe(panel.current, { childList: true, subtree: true, characterData: true });
-    return () => {
-      ro.disconnect();
-      mo?.disconnect();
-    };
-  });
-  useEffect(() => () => window.clearTimeout(cutTimer.current), []);
 
   // The card takes keys only while the feedback form is open (it is focusable then, and never
   // otherwise, so the app being written in keeps the caret): Escape closes the form. The card
@@ -341,6 +273,9 @@ export function CardWindow({ view }: { view: View | null }) {
           ))}
         </div>
       )}
+
+      {/* The tool tabs' result buttons, below the scrolling body (empty, so hidden, until there are some). */}
+      {!draft && view.signedIn && tab !== "review" && <footer className="panel-foot tool-foot" ref={setToolFooter} />}
 
       {!draft && checked && tab === "review" && (
         <footer className="panel-foot">

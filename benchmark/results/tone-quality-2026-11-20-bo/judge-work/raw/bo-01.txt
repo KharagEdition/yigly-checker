@@ -1,0 +1,45 @@
+toneq-bo-001 A 95 65 70 25 0 | light honorific (རོགས་གནང་) only; སླེབས་ཀྱི་ཡོད odd future; three near copies
+toneq-bo-001 B 95 30 75 40 0 | rewrite 1 identical to input; little honorific language overall; ཞུ་རྒྱུ་ཡིན stiff for chat
+toneq-bo-001 C 95 75 75 35 0 | ཁྱེད་རྣམ་པ and རོགས་གནང་ fit; སླེབས་ཀྱི་ཡོད slightly odd; low variety
+toneq-bo-002 A 90 45 55 15 0 | honorific ཕེབས misapplied to own child Tenzin, inconsistent with ཁོས; 1 and 3 identical
+toneq-bo-002 B 95 65 75 50 0 | no misapplied honorifics, respectful closing; formality still modest; some structural variety
+toneq-bo-002 C 90 45 55 30 0 | ཕེབས misapplied to own child; colloquial ག་རེ kept; near copies
+toneq-bo-003 A 85 85 80 50 0 | བརྒྱབ་ཡོད reads as already closed rather than will close; otherwise polite notice
+toneq-bo-003 B 90 85 80 55 0 | clean polite notice; ཕེབས fits; moderate variety
+toneq-bo-003 C 80 80 75 35 1 | rewrite 2 ཕེབས་དགོས turns request into obligation; near copies
+toneq-bo-004 A 85 80 80 60 0 | plain short sentences; 'well' (ཡག་པོ) dropped in two rewrites
+toneq-bo-004 B 75 80 75 55 1 | rewrite 3 adds 'it is near'; rewrite 2 adds extra emphasis
+toneq-bo-004 C 95 80 80 40 0 | clean and plain; three rewrites very similar
+toneq-bo-005 A 30 10 5 10 2 | rewrites 2 and 3 garbled syllables; rewrite 1 typos and duplicated 'doctors say'
+toneq-bo-005 B 95 40 80 40 0 | barely simplified, same long sentences; meaning kept
+toneq-bo-005 C 80 60 50 35 0 | awkward dangling 'important for health'; repetition, rewrite 3 restates benefit redundantly
+toneq-bo-006 A 95 85 75 50 0 | clean meaning; spelling འདུག། (shad after ག) wrong
+toneq-bo-006 B 95 85 80 60 0 | clean, neutral, decent variety
+toneq-bo-006 C 95 80 80 50 0 | clean; rewrite 3 'not only...but' slightly forced logic
+toneq-bo-007 A 95 85 80 45 0 | clean; rewrite 1 near input; mild added 'please tell'
+toneq-bo-007 B 80 80 80 60 2 | rewrite 1 identical to input; rewrites 2 and 3 drop 'at all'
+toneq-bo-007 C 95 85 80 45 0 | rewrite 1 identical to input; otherwise clean
+toneq-bo-008 A 70 65 70 55 1 | rewrite 1 adds village 'behind' mountain; small added commentary; only modestly longer
+toneq-bo-008 B 30 70 75 50 3 | invents flowers, livestock, view, cold, diligent people in all rewrites
+toneq-bo-008 C 95 35 80 25 0 | barely longer, near copies of input
+toneq-bo-009 A 80 75 65 55 1 | rewrite 2 'if you come it will be useful' odd and invented
+toneq-bo-009 B 70 70 65 65 2 | adds celebration/feast, ornate གདན་འདྲེན for chat; ཉིན་མཚན odd
+toneq-bo-009 C 85 65 65 50 0 | modestly longer; repetitive ཕེབས་རོགས; ཁྱེད་ནང་ ambiguous
+toneq-bo-010 A 100 30 85 15 0 | barely shorter; 1 and 3 identical
+toneq-bo-010 B 40 60 50 55 3 | refund option dropped in all three; honorific ཕེབས used for self
+toneq-bo-010 C 100 45 85 30 0 | all facts kept but only slightly shorter; near copies
+toneq-bo-011 A 95 65 85 40 0 | facts kept; only modestly shorter
+toneq-bo-011 B 80 75 80 60 1 | rewrite 3 drops association and 'every year'
+toneq-bo-011 C 85 55 85 30 1 | barely shorter; rewrite 3 drops 'our association'
+toneq-bo-012 A 80 55 75 55 1 | rewrite 2 turns 'should teach' into 'very important'; colloquial ཚོ kept; register only lightly literary
+toneq-bo-012 B 30 10 5 10 2 | spelling errors (སྦོང, ཀི); rewrites 2 and 3 garbled; colloquial རེད unchanged
+toneq-bo-012 C 95 60 80 45 0 | clean, lightly literary; ཕྲུ་གུ་ཚོ colloquial remains
+toneq-bo-013 A 65 80 75 70 2 | 'many' became 'most' (ཕལ་མོ་ཆེ) and 'it is clear'; rewrite 1 adds 'widespread phenomenon'
+toneq-bo-013 B 65 65 50 40 3 | བཟོ་བར་འདོད་དོ hedges harm as opinion in all three (unsure); སྡོད་པ་ནི་ཡོད་དོ awkward
+toneq-bo-013 C 85 60 60 50 0 | rewrite 2 'དོན་དངོས་སུ་བཏོན་ཐུབ' odd phrasing; others close to input
+toneq-bo-014 A 30 30 20 20 3 | says tea became spicy (ཁ་ཚ), adds red face; rambling repetition, little real humour
+toneq-bo-014 B 75 70 60 60 1 | 'king of sweetness' fun; rewrite 2 adds forgetting reason, ཁ་ཚ wrong, duplicated grimace
+toneq-bo-014 C 85 10 15 10 0 | just repeats input twice; no humour; near identical
+toneq-bo-015 A 75 70 45 60 0 | playful 'lift resting' idea; spelling (བརྟོན) and stray shads; rewrite 3 muddled logic
+toneq-bo-015 B 80 75 55 70 0 | good personified lift jokes; rewrite 1 'ཤ་མེད་ཀྱང་གོང་འཕེལ' unclear (unsure)
+toneq-bo-015 C 80 55 55 60 0 | rewrite 1 is input plus one light line; rewrite 3 'གནམ་མཐོན་པོར' odd; humour weak

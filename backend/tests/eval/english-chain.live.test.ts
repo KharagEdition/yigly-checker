@@ -128,8 +128,8 @@ const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
   });
 
   it('5. fallback: when ling-3.0-flash fails, deepseek-v4-flash answers', async () => {
-    // DeepInfra returns "Provider returned error" for ling with the app prompts: a real failure.
-    MODEL_REGISTRY[LING].openrouter = { providerOrder: ['deepinfra/bf16'] };
+    // Novita no longer serves ling (2026-11-25): OpenRouter rejects the request, a real failure.
+    MODEL_REGISTRY[LING].openrouter = { providerOrder: ['novita'] };
     resetAiProvider();
 
     const result = await grammarService.check({ text: uniq('He dont like apples and she go home.'), language: 'en' });
