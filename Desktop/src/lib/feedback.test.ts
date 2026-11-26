@@ -17,6 +17,7 @@ const session: SessionState = {
   requestId: "req-1",
   model: "m",
   provider: null,
+  fallback: false,
 };
 
 const card: Card = {

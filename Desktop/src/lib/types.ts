@@ -37,6 +37,8 @@ export interface SessionState {
   requestId: string | null;
   model: string | null;
   provider: string | null;
+  /** The AI could not answer: the fixes shown come from the rules. */
+  fallback: boolean;
 }
 
 export type PillKind = "idle" | "checking" | "found" | "all_good" | "error" | "signed_out";
