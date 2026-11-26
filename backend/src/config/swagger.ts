@@ -1103,6 +1103,14 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
                     default: false,
                     description: 'Send `true` only if the client reads `fallback`: when the AI is down the answer may then be the rules-only answer with `fallback: "rules"` instead of the AI error.',
                   },
+                  dictionary: {
+                    type: 'array',
+                    maxItems: 200,
+                    items: { type: 'string', maxLength: 64 },
+                    description:
+                      'Optional. The user’s personal dictionary words that occur in `text` (send only those, at most 200, each at most 64 characters; more gives 422). Suggestions that would change or remove one of these words are left out of the answer (also the rules fallback answer); the model is also asked to keep them, and they are part of the shared answer cache key as a hash. Entries that are not a valid dictionary word (letters, digits, apostrophes, full stops and hyphens for English, up to 40 characters; 1–8 Tibetan syllables) or do not occur in `text` are ignored, not refused. The words are not charged and not logged.',
+                    example: ['Samye'],
+                  },
                 },
               },
             },
@@ -1195,6 +1203,14 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
                 properties: {
                   text: { type: 'string', maxLength: 5000, description: 'Text to check.', example: 'བཀྲ་ཤིས་བདེ་ལེགས།།' },
                   language: { type: 'string', description: 'Accepted for the same body as `/check`; the script decides the engine.', default: 'auto' },
+                  dictionary: {
+                    type: 'array',
+                    maxItems: 200,
+                    items: { type: 'string', maxLength: 64 },
+                    description:
+                      'Optional. The user’s personal dictionary words that occur in `text` (send only those, at most 200, each at most 64 characters; more gives 422). Suggestions that would change or remove one of these words are left out of the answer. Entries that are not a valid dictionary word (letters, digits, apostrophes, full stops and hyphens for English, up to 40 characters; 1–8 Tibetan syllables) or do not occur in `text` are ignored, not refused. The words are not charged and not logged.',
+                    example: ['Samye'],
+                  },
                 },
               },
             },

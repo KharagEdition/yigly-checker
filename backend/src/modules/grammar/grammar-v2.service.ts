@@ -15,6 +15,8 @@
 import { createCorrectionGroups, grammarService, type GrammarCheckResult } from './grammar.service';
 import type { GrammarCheckV2Dto } from './grammar.schema';
 import { applyInsideSelection, keepInsideSelection, snapSelection } from '../../utils/selection-range';
+import { filterAnswer } from '../../utils/basic-check/dictionary';
+import { dictionaryWords } from './grammar.dictionary';
 import type { IssueType } from '../../types';
 
 export interface GrammarV2Summary {
@@ -70,6 +72,32 @@ function restrictToSelection(
   };
 }
 
+/**
+ * The answer without the suggestions that change or remove a word of the user's dictionary
+ * (docs/engineering/PERSONAL-DICTIONARY-PLAN.md §3.3), on the AI answer, the rules fallback and the
+ * quick check alike: the prompt only asks the model to keep the words, this makes sure. `words` are
+ * the validated words (dictionaryWords); offsets are in `original`, the sent text.
+ * When a correction is dropped, everything made from the corrections is made again from the ones
+ * kept, as restrictToSelection does: `corrected` is the sent text with only those applied. With no
+ * words, or nothing dropped, the answer is returned as it was.
+ */
+export function keepDictionaryWords<R extends GrammarCheckResult & { summary?: GrammarV2Summary }>(result: R, words: readonly string[]): R {
+  if (!words.length) return result;
+  const filtered = filterAnswer(result.original, result, words);
+  if (filtered.corrections.length === result.corrections.length) return filtered;
+  const corrections = [...filtered.corrections].sort((a, b) => a.start_index - b.start_index);
+  const whole = { start: 0, end: result.original.length, innerStart: 0, innerEnd: result.original.length };
+  const out: R = {
+    ...filtered,
+    corrected: applyInsideSelection(result.original, whole, corrections),
+    isCorrect: corrections.length === 0,
+    corrections,
+    correctionGroups: createCorrectionGroups(corrections),
+  };
+  if (result.summary) out.summary = summarize(out);
+  return out;
+}
+
 function summarize(result: GrammarCheckResult): GrammarV2Summary {
   const byType: Record<IssueType, number> = {
     spelling: 0,
@@ -92,8 +120,13 @@ export const grammarV2Service = {
     voter?: string,
   ): Promise<GrammarV2Result> {
     // The core never sees the range: the model call and its cache are those of a whole-text check.
-    const { selection, ...core } = dto;
-    const whole = await grammarService.check(core, requestId, tokenTracking, voter);
+    const { selection, dictionary, ...rest } = dto;
+    const words = dictionaryWords(dto.text, dictionary);
+    // Without words the core gets exactly the request it got before the dictionary existed.
+    const core = words.length ? { ...rest, dictionary: words } : rest;
+    // The dictionary filter first, on the whole answer, then the range: a group dropped for a word
+    // outside the range is dropped inside it too, as it is accepted together.
+    const whole = keepDictionaryWords(await grammarService.check(core, requestId, tokenTracking, voter), words);
     const base = selection ? restrictToSelection(whole, selection) : whole;
     return {
       ...base,

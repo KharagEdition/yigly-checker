@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { languageField } from '../../utils/language-names';
 import { isValidSelection } from '../../utils/selection-range';
+import { DICTIONARY_LIMITS } from '../../utils/basic-check/dictionary';
 import { GRAMMAR_MODES } from './grammar.prompt';
 
 /**
@@ -29,6 +30,20 @@ export const grammarCheckSchema = z.object({
 });
 
 /**
+ * `/check-v2` and `/quick`: the user's personal dictionary words that occur in `text` (the client sends
+ * only those, docs/engineering/PERSONAL-DICTIONARY-PLAN.md §3.3). They are never flagged or replaced.
+ * Bounded here; the service keeps only valid entries (validateWord) that occur in the text, deduped,
+ * so an invalid entry is ignored, never an error. The words are not charged.
+ */
+export const dictionaryField = z
+  .array(z.string().max(DICTIONARY_LIMITS.maxTibetanLength))
+  .max(DICTIONARY_LIMITS.maxWordsPerCheck)
+  .optional();
+
+/** `/quick`: the check body plus the dictionary. */
+export const grammarQuickSchema = grammarCheckSchema.extend({ dictionary: dictionaryField });
+
+/**
  * `/check-v2` only: an optional selected range (selection assist, Premium). UTF-16 offsets into
  * `text` exactly as sent (not trimmed): integers with 0 <= start < end <= text.length, and at least
  * one character in the range that is not whitespace. The field is left out for a normal check;
@@ -48,6 +63,7 @@ export const grammarCheckV2Schema = grammarCheckSchema
      * (grammar-v2.controller.ts canFallBack).
      */
     allowRulesFallback: z.boolean().optional(),
+    dictionary: dictionaryField,
   })
   .superRefine((body, ctx) => {
     if (body.selection === undefined) return;
@@ -65,4 +81,5 @@ export const grammarCheckV2Schema = grammarCheckSchema
   });
 
 export type GrammarCheckDto = z.infer<typeof grammarCheckSchema>;
+export type GrammarQuickDto = z.infer<typeof grammarQuickSchema>;
 export type GrammarCheckV2Dto = z.infer<typeof grammarCheckV2Schema>;

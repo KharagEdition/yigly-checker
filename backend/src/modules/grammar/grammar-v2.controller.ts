@@ -1,7 +1,8 @@
 import type { Request, Response, NextFunction } from 'express';
-import { grammarV2Service } from './grammar-v2.service';
+import { grammarV2Service, keepDictionaryWords } from './grammar-v2.service';
 import { quickService } from './quick.service';
-import type { GrammarCheckDto, GrammarCheckV2Dto } from './grammar.schema';
+import { dictionaryWords } from './grammar.dictionary';
+import type { GrammarCheckV2Dto, GrammarQuickDto } from './grammar.schema';
 import { AppError } from '../../middleware/error.middleware';
 import { markAiFailed } from '../../middleware/word-quota.middleware';
 import logger from '../../utils/logger';
@@ -51,7 +52,8 @@ export const grammarV2Controller = {
         if (!checked) return next(err);
         logger.warn('Grammar check answered by rules: AI failed', { request_id: requestId, code: (err as AppError).code });
         markAiFailed(res);
-        res.status(200).json({ success: true, data: { ...rules, fallback: 'rules' } });
+        const kept = keepDictionaryWords(rules, dictionaryWords(body.text, body.dictionary));
+        res.status(200).json({ success: true, data: { ...kept, fallback: 'rules' } });
       } catch {
         next(err);
       }
@@ -62,8 +64,9 @@ export const grammarV2Controller = {
   async quick(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const requestId = (req as Request & { id?: string }).id || 'unknown';
-      const { result } = await quickService.check((req.body as GrammarCheckDto).text, requestId);
-      res.status(200).json({ success: true, data: result });
+      const body = req.body as GrammarQuickDto;
+      const { result } = await quickService.check(body.text, requestId);
+      res.status(200).json({ success: true, data: keepDictionaryWords(result, dictionaryWords(body.text, body.dictionary)) });
     } catch (err) {
       next(err);
     }

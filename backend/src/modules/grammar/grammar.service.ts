@@ -19,6 +19,7 @@ import logger from '../../utils/logger';
 import { tokenQuotaRepository } from '../../repositories/token-quota.repository';
 import { buildGrammarPrompt, type GrammarMode } from './grammar.prompt';
 import { labelClarityEdits } from './grammar.clarity';
+import { DICTIONARY_HINT_TEMPLATE, dictionaryCacheParam, dictionaryPromptValue, dictionaryWords } from './grammar.dictionary';
 import type { GrammarCheckDto } from './grammar.schema';
 import type { AiMeta, GrammarCorrection, CorrectionGroup, PossibleIssue } from '../../types';
 
@@ -128,7 +129,14 @@ function toSentText(
 export const grammarService = {
   async check(
     /** `mode` may be left out by internal callers (the public try endpoint): it means the grammar check. */
-    dto: Omit<GrammarCheckDto, 'mode'> & { mode?: GrammarMode },
+    dto: Omit<GrammarCheckDto, 'mode'> & {
+      mode?: GrammarMode;
+      /**
+       * The user's dictionary words in this text (check-v2). Only the prompt hint and the cache key use
+       * them here; the caller filters the answer (grammar-v2.service.ts keepDictionaryWords).
+       */
+      dictionary?: readonly string[];
+    },
     requestId = 'unknown',
     tokenTracking?: { uid: string; reservationId: string; dateKey: string; estimatedTokens: number },
     /** The signed-in user's uid: counts once towards confirming a cached answer (API-7). */
@@ -164,6 +172,8 @@ export const grammarService = {
     const tibetanPrompt = detectedLang === 'bo' && env.TIBETAN_PROMPT_HINTS_ENABLED;
     const prompt = buildGrammarPrompt(routingLang === 'bo' ? 'bo' : detectedLang, dto.mode ?? 'grammar', tibetanPrompt);
     const mode = prompt.mode;
+    // Valid entries that occur in the text, sorted: the same set in any order gives the same prompt and key.
+    const dictionary = dictionaryWords(dto.text, dto.dictionary);
 
     // ── Hybrid (PROTOTYPE, English-only, opt-in) ──
     // Try the deterministic LanguageTool engine first. If it resolves the text
@@ -205,6 +215,10 @@ export const grammarService = {
       language: routingLang,
       mode,
       prompt: promptVersion,
+      // Only with words, so a request without words keeps its key. A hash of the sorted words, never the
+      // words: an answer given before a word was added is never reused for a text with that word, and
+      // users with the same words in this text still share answers.
+      ...(dictionary.length ? { dictionary: dictionaryCacheParam(dictionary) } : {}),
     };
     // What the client may key its own copy by: the prompt, the model and (Tibetan) the rules applied after it.
     const resultVersion = cacheVersion(promptVersion, detectedLang === 'bo' && env.TIBETAN_RULES_ENABLED ? TIBETAN_RULES_VERSION : '');
@@ -216,7 +230,14 @@ export const grammarService = {
         const startTime = Date.now();
 
         // Build messages
-        const messages = await templateFor(prompt.system, prompt.human).formatMessages({ text: sanitizedText });
+        // With dictionary words, one line before the text asks the model to keep them; the words are a
+        // template value. Without words, the messages are exactly what they were.
+        const messages = dictionary.length
+          ? await templateFor(prompt.system, DICTIONARY_HINT_TEMPLATE + prompt.human).formatMessages({
+              text: sanitizedText,
+              dictionary: dictionaryPromptValue(dictionary),
+            })
+          : await templateFor(prompt.system, prompt.human).formatMessages({ text: sanitizedText });
 
         // Which model answered (the English chain may fall back to a later model).
         const answered: { value?: AiCallResult } = {};
