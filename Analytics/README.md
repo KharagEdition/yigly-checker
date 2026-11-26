@@ -1,0 +1,80 @@
+# Yigly Analytics (staff dashboard)
+
+Yigly's own Mixpanel-style dashboard (plan [`docs/analytics/ANALYTICS-PLAN.md`](../docs/analytics/ANALYTICS-PLAN.md)
+§7). Staff only. Vite + React + TypeScript, Chart.js for time series, TanStack Query for data.
+
+- **Data:** never touches BigQuery or Firestore. It calls the backend's `GET /v1/admin/analytics/*`
+  with the staff member's Firebase ID token. Shapes: [`shared/analytics-contract`](../shared/analytics-contract/index.ts).
+- **Sign-in:** Google through Firebase Auth. The backend decides who is staff (`analyst`, `admin`,
+  `owner`); the app only hides UI from what `/me` returns. No admin key or other secret is in the
+  bundle: every `VITE_*` value is public.
+- **Session:** sign-in lasts until the browser closes (session persistence). Signing out clears all
+  cached data.
+- **Security:** strict CSP, `noindex`, no framing (headers in `dist/_headers`, built from the env by
+  `csp.ts`). ESLint forbids `innerHTML` and `dangerouslySetInnerHTML`.
+
+## Screens
+
+| Screen | State |
+|---|---|
+| Overview: KPI row (vs previous 7 days, sparklines), attention list, checks per day | built |
+| Funnel: visit → paid, filters (platform, IP country, source, sign-up week) in the URL, A/B verdicts | built |
+| Retention & churn, Users + timeline, Rules vs AI, Who & where, Bots & abuse, Usage & cost, Errors, Payments | later PRs (plan §10 steps 14–15) |
+
+## Develop
+
+```powershell
+cd Analytics
+npm ci
+copy .env.example .env.local   # VITE_DATA_SOURCE=sample works with no backend
+npm run dev                    # http://localhost:5180
+```
+
+`VITE_DATA_SOURCE=sample` shows built-in made-up data with no sign-in, and every page says SAMPLE.
+For real data set `VITE_DATA_SOURCE=api`, `VITE_API_BASE_URL` (your local backend, e.g.
+`http://localhost:3000`) and the four `VITE_FIREBASE_*` values (Firebase console → Project settings →
+Your apps → Web app; the same public values the website uses). Add `localhost` to Firebase Auth's
+authorized domains if it is not there.
+
+```powershell
+npm run typecheck
+npm run lint
+npm test          # Vitest: data shaping, A/B maths, auth and API client handling, CSP
+npm run build     # needs the api env vars, or VITE_DATA_SOURCE=sample
+npm run preview   # serves dist/ under the production CSP on http://localhost:5181
+```
+
+The `bash .github/scripts/pr-gate.sh local` gate does not cover `Analytics/` yet; until the gate PR
+lands (it adds an `analytics` area), run the five commands above before every PR.
+
+## Code map
+
+```
+src/config.ts            env → config (https-only API URL, sample vs api)
+src/auth/                Firebase wrapper, AuthProvider (sign-in → /me → access), access rules
+src/api/client.ts        fetch with ID token; 401 → fresh token, retry once → sign out; error envelope
+src/api/provider.ts      DataProvider interface + the real API implementation
+src/api/sample/          sample-data provider (same contract, deterministic)
+src/api/hooks.ts         TanStack Query hooks (cache keyed by data source and staff uid)
+src/lib/                 pure logic with tests: format, deltas, A/B test, funnel shaping, routes
+src/components/, screens/ UI
+csp.ts                   security headers for Netlify and `vite preview`
+```
+
+## Deploy (for the owner; not set up yet)
+
+Its own Netlify site, separate from the website:
+
+1. Netlify → Add new site → Import from GitHub → this repo. **Base directory:** `Analytics`. Build
+   command and publish folder come from `Analytics/netlify.toml` (`npm ci && npm run build`, `dist`).
+2. Site → Environment variables: `VITE_DATA_SOURCE=api`, `VITE_API_BASE_URL=<backend URL>`,
+   `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`,
+   `VITE_FIREBASE_APP_ID` (public values, same as the website's `NEXT_PUBLIC_FIREBASE_*`).
+3. Firebase console → Authentication → Settings → Authorized domains: add the new site's domain.
+4. Backend: allow the site's origin in CORS for `/v1/admin/analytics/*` (backend PR).
+5. Optional: Netlify → Site → Access control → password or Netlify Identity in front, as a second lock.
+6. Check after the first deploy: response headers show the CSP and `X-Robots-Tag: noindex`; sign-in
+   with a non-staff Google account shows "No access".
+
+Until the gate PR adds `Analytics/` to CI, a push to `main` does not build or deploy this app from
+GitHub Actions; Netlify's own Git integration (step 1) builds it.
