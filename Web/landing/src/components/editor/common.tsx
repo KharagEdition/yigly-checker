@@ -76,6 +76,21 @@ export function ScopeNote({ scope, limit, planLabel, canUpgrade }: { scope: Scop
 
 const UPGRADE_CODES = ["WORD_LIMIT_REACHED", "TOKEN_QUOTA_EXCEEDED", "TEXT_TOO_LONG_FOR_PLAN", "PREMIUM_REQUIRED"];
 
+/**
+ * Premium's fair-use pause (WORD_LIMIT_REACHED with `details.scope = "fair-use"`): AI is back at
+ * `details.resetAt`. The user is already on the top plan, so no upgrade link.
+ */
+export function isFairUsePause(error: ApiError | null): boolean {
+  return !!error && error.code === "WORD_LIMIT_REACHED" && error.details?.scope === "fair-use";
+}
+
+/** "18:40" in the user's own clock, or "" when the time is missing or broken. */
+export function localTime(iso: unknown): string {
+  if (typeof iso !== "string") return "";
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? "" : d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+}
+
 /** A failed request, in plain words, with the way forward. */
 export function ErrorNote({ error }: { error: ApiError | null }) {
   const t = useT();
@@ -83,10 +98,14 @@ export function ErrorNote({ error }: { error: ApiError | null }) {
     if (error) track("error_shown", { code: error.code }, "editor");
   }, [error]);
   if (!error) return null;
+  const fairUse = isFairUsePause(error);
+  // The server says "in about 2 h 10 min" (it does not know the user's clock); add the local time.
+  const backAt = fairUse ? localTime(error.details?.resetAt) : "";
   return (
     <div className="yg-error" role="alert">
       {error.message}
-      {UPGRADE_CODES.includes(error.code) && (
+      {backAt && ` (${backAt})`}
+      {UPGRADE_CODES.includes(error.code) && !fairUse && (
         <>
           {" "}
           <Link className="yg-link" href="/#pricing" onClick={() => markPaywallTrigger("limit")}>

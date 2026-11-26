@@ -6,6 +6,8 @@
  *     days:   { "2026-11-02": 1250, ... }   words used per UTC day
  *     months: { "2026-11": 48200, ... }     words used per UTC month
  *     extrasDays / extrasMonths: same, only for the extra tools (tone, translation, content)
+ *     hours:  { "2026-11-26T13": 900, ... } words per UTC hour, last 24 hours only (older keys are
+ *             deleted on the next write): the rolling fair-use windows (domain/fair-use.ts)
  *     updatedAt: ISO
  *
  * Both counters are bumped on every request, so switching a user between daily and
@@ -15,6 +17,7 @@
 import * as admin from 'firebase-admin';
 import { firestoreDb } from '../config/firebase';
 import { periodKey, periodResetAt, type Plan, type PlanLimits } from '../domain/plans';
+import { fairUseStatus, hourKey, staleHourKeys, type HourlyWords } from '../domain/fair-use';
 
 const WORD_USAGE_COLLECTION = 'user_word_usage';
 
@@ -35,6 +38,11 @@ export interface WordUsageStatus {
   usedToday: number;
   /** The extra tools' own allowance (Free plan), if the plan has one. */
   extras?: { used: number; limit: number; remaining: number; isExceeded: boolean };
+  /**
+   * Fair use on unlimited plans, if the plan has it: whether AI is paused and until when. The caps
+   * themselves are not shown (owner, 2026-11-26: a message and the reset time only).
+   */
+  fairUse?: { limited: boolean; windowHours: number; resetAt: string | null };
 }
 
 export interface UsageCounts {
@@ -42,6 +50,8 @@ export interface UsageCounts {
   thisMonth: number;
   extrasToday: number;
   extrasThisMonth: number;
+  /** Words per UTC hour, for the rolling fair-use windows. */
+  hours: HourlyWords;
 }
 
 /** Words taken by `reserve`, to give back with `release` if the request fails. */
@@ -52,6 +62,7 @@ export interface WordReservation {
   /** The periods the words were counted in (a request can finish after midnight UTC). */
   day: string;
   month: string;
+  hour: string;
 }
 
 function countsFrom(data: admin.firestore.DocumentData | undefined, day: string, month: string): UsageCounts {
@@ -60,14 +71,23 @@ function countsFrom(data: admin.firestore.DocumentData | undefined, day: string,
     thisMonth: data?.months?.[month] ?? 0,
     extrasToday: data?.extrasDays?.[day] ?? 0,
     extrasThisMonth: data?.extrasMonths?.[month] ?? 0,
+    hours: { ...(data?.hours ?? {}) },
   };
 }
 
-function incrementFields(words: number, day: string, month: string, extra: boolean, now: Date) {
+/**
+ * The update for `words` more (or fewer) words. `stale` hour keys are deleted in the same write, so
+ * the hours map never holds more than about 24 entries.
+ */
+function incrementFields(words: number, day: string, month: string, hour: string, extra: boolean, now: Date, stale: string[] = []) {
   const inc = admin.firestore.FieldValue.increment(words);
+  const hours: Record<string, admin.firestore.FieldValue> = {};
+  for (const k of stale) if (k !== hour) hours[k] = admin.firestore.FieldValue.delete();
+  hours[hour] = inc;
   return {
     days: { [day]: inc },
     months: { [month]: inc },
+    hours,
     ...(extra ? { extrasDays: { [day]: inc }, extrasMonths: { [month]: inc } } : {}),
     updatedAt: now.toISOString(),
   };
@@ -85,7 +105,7 @@ export const wordUsageRepository = {
     await firestoreDb
       .collection(WORD_USAGE_COLLECTION)
       .doc(uid)
-      .set(incrementFields(words, periodKey('day', now), periodKey('month', now), extra, now), { merge: true });
+      .set(incrementFields(words, periodKey('day', now), periodKey('month', now), hourKey(now), extra, now), { merge: true });
   },
 
   /**
@@ -102,13 +122,16 @@ export const wordUsageRepository = {
   ): Promise<{ refused: R } | { reservation: WordReservation; counts: UsageCounts }> {
     const day = periodKey('day', now);
     const month = periodKey('month', now);
+    const hour = hourKey(now);
     const ref = firestoreDb.collection(WORD_USAGE_COLLECTION).doc(uid);
     return firestoreDb.runTransaction(async (tx) => {
       const counts = countsFrom((await tx.get(ref)).data(), day, month);
       const refused = refuse(counts);
       if (refused !== null) return { refused };
-      if (words > 0) tx.set(ref, incrementFields(words, day, month, extra, now), { merge: true });
-      return { reservation: { uid, words, extra, day, month }, counts };
+      if (words > 0) {
+        tx.set(ref, incrementFields(words, day, month, hour, extra, now, staleHourKeys(counts.hours, now)), { merge: true });
+      }
+      return { reservation: { uid, words, extra, day, month, hour }, counts };
     });
   },
 
@@ -118,7 +141,7 @@ export const wordUsageRepository = {
     await firestoreDb
       .collection(WORD_USAGE_COLLECTION)
       .doc(r.uid)
-      .set(incrementFields(-r.words, r.day, r.month, r.extra, now), { merge: true });
+      .set(incrementFields(-r.words, r.day, r.month, r.hour, r.extra, now), { merge: true });
   },
 };
 
@@ -137,6 +160,12 @@ export function buildWordStatus(plan: Plan, limits: PlanLimits, counts: UsageCou
     resetAt: periodResetAt(limits.period, now),
     isExceeded: limit !== null && used >= limit,
     usedToday: counts.today,
+    ...(limit === null && limits.fairUse
+      ? (() => {
+          const f = fairUseStatus(limits.fairUse, counts.hours, now);
+          return { fairUse: { limited: f.limited, windowHours: f.windowHours, resetAt: f.resetAt } };
+        })()
+      : {}),
     ...(limits.extrasWords !== undefined
       ? {
           extras: {

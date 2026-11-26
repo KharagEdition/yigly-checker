@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { USER_ROLES } from '../../domain/access';
 import { STORED_TIERS } from '../../domain/plans';
+import { MAX_WINDOW_HOURS } from '../../domain/fair-use';
 
 /** A limit is a positive whole number, or null for "unlimited". */
 const limitValue = z.number().int().positive().nullable();
@@ -87,12 +88,25 @@ const featureSchema = z
 
 const tokenTierSchema = z.object({ dailyTokens: positiveInt, maxRequestTokens: positiveInt }).partial().strict();
 
+/** Fair use on unlimited plans (domain/fair-use.ts). Any field may be sent alone. */
+const fairUseSchema = z
+  .object({
+    windowHours: z.number().int().min(1).max(MAX_WINDOW_HOURS),
+    aiWordsPerWindow: positiveInt,
+    aiWordsPer24h: positiveInt,
+    mode: z.enum(['rules-only', 'block']),
+  })
+  .partial()
+  .strict();
+
 const planLimitsSchema = z
   .object({
     period: z.enum(['day', 'month']),
     words: positiveInt.nullable(),
     maxChars: positiveInt.nullable(),
+    /** @deprecated Ignored since fairUse (2026-11-26); accepted so older saves still validate. */
     fairUseWordsPerDay: positiveInt,
+    fairUse: fairUseSchema,
     extrasWords: z.number().int().min(0),
   })
   .partial()

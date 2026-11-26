@@ -55,7 +55,8 @@ router.post(
   requirePaidTierWhen(hasSelectionField, 'Selection assist'),
   requirePaidTierWhen(asksForPaidMode, 'Clarity'),
   validate(grammarCheckV2Schema),
-  wordQuota('grammar'),
+  // Past fair use (unlimited plans), a whole-text check that opted in gets the rules answer instead of a 429.
+  wordQuota('grammar', { rulesAnswer: true }),
   grammarV2Controller.analyze,
 );
 

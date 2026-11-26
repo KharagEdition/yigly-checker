@@ -1,4 +1,5 @@
 import type { Plan, PlanLimits } from '../domain/plans';
+import type { FairUseLimits } from '../domain/fair-use';
 /**
  * Centralized application configuration schema.
  *
@@ -23,7 +24,7 @@ export interface AppConfig {
   tokenLimits: TokenLimitsConfig;
 
   // Word limits per plan (user-facing). Missing fields fall back to domain/plans.ts defaults.
-  wordLimits?: Partial<Record<Plan, Partial<PlanLimits>>>;
+  wordLimits?: Partial<Record<Plan, Partial<Omit<PlanLimits, 'fairUse'>> & { fairUse?: Partial<FairUseLimits> }>>;
 
   // Version (for cache invalidation)
   version: number;
