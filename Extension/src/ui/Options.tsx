@@ -3,9 +3,11 @@
 // the sites the user turned off, the built-in never-check list (read-only), privacy links.
 
 import { useEffect, useState } from "preact/hooks";
+import { LANGUAGES } from "../core/languages";
+import { languageLabel } from "../overlay/LanguagePicker";
 import { t, type MessageKey } from "../i18n";
 import { BUILT_IN_SITES, type BlockReason } from "../policy/sites";
-import { normalizeHost, TRANSLATE_LANGS, withSite, type Settings, type SettingsStore, type UiLang } from "../settings";
+import { normalizeHost, withSite, type Settings, type SettingsStore, type UiLang } from "../settings";
 
 export const SUPPORT_MAIL = "mailto:support@yiglychecker.com?subject=Yigly%20browser%20extension%3A%20a%20site%20that%20doesn%27t%20work";
 
@@ -75,9 +77,9 @@ export function Options({ settings: store, onLangChange }: { settings: SettingsS
             }}
           >
             <option value="">{t("options.translateTo.auto")}</option>
-            {TRANSLATE_LANGS.map((l) => (
-              <option key={l} value={l}>
-                {t(`lang.${l}` as MessageKey)}
+            {LANGUAGES.map((l) => (
+              <option key={l.code} value={l.code}>
+                {languageLabel(l.code)}
               </option>
             ))}
           </select>

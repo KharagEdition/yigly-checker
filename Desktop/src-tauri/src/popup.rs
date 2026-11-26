@@ -28,11 +28,21 @@ pub enum TabId {
 }
 
 /// The Rewrite styles (`POST /v1/tone/adjust`).
-pub const TONES: &[&str] = &["formal", "simple", "standard", "longer", "shorter", "academic", "funny"];
+pub const TONES: &[&str] = &["formal", "simple", "standard", "friendly", "longer", "shorter", "academic", "funny"];
 /// The Humanize voices (`custom` needs the voice-sample UI, which the desktop app has not).
 pub const VOICES: &[&str] = &["natural", "scholar", "storyteller", "concise"];
-/// The Translate targets offered as chips (the same as the card's Translate tab).
-pub const LANGUAGES: &[&str] = &["en", "bo", "zh", "hi", "ne", "dz"];
+/// The Translate targets: the one shared list (`shared/languages/languages.json`, copied to
+/// `src/lib/languages.json` for the UI). A target is the lower-case English name, as the server
+/// takes it.
+const LANGUAGES_JSON: &str = include_str!("../../src/lib/languages.json");
+
+pub fn languages() -> &'static [String] {
+    static CODES: std::sync::OnceLock<Vec<String>> = std::sync::OnceLock::new();
+    CODES.get_or_init(|| {
+        let v: serde_json::Value = serde_json::from_str(LANGUAGES_JSON).unwrap_or_default();
+        v["languages"].as_array().map(|a| a.iter().filter_map(|l| l["code"].as_str().map(str::to_string)).collect()).unwrap_or_default()
+    })
+}
 
 /// The range no longer holds the text the results were made for.
 pub const TEXT_CHANGED: &str = "The text changed.";
@@ -719,13 +729,13 @@ impl Popup {
 
     /// Starts a tool on the selection's text, grown to whole words (§5.1).
     pub fn begin_tool(&self, tab: TabId, option: &str, fresh: bool) -> Result<Option<ToolRequest>, String> {
-        let allowed = match tab {
-            TabId::Rewrite => TONES,
-            TabId::Translate => LANGUAGES,
-            TabId::Humanize => VOICES,
+        let known = match tab {
+            TabId::Rewrite => TONES.contains(&option),
+            TabId::Translate => languages().iter().any(|l| l == option),
+            TabId::Humanize => VOICES.contains(&option),
             TabId::Fix => return Err("Unknown tab.".into()),
         };
-        if !allowed.contains(&option) {
+        if !known {
             return Err("Unknown choice.".into());
         }
         let req = {
@@ -1411,7 +1421,7 @@ mod tests {
         assert!(!p.set_tab(TabId::Rewrite), "Rewrite runs on a chip, not on opening");
         p.run_tool(TabId::Rewrite, "formal", false).await.unwrap();
         p.set_tab(TabId::Translate);
-        p.run_tool(TabId::Translate, "bo", false).await.unwrap();
+        p.run_tool(TabId::Translate, "tibetan", false).await.unwrap();
         let calls = api.calls();
         // Back to Fix and Rewrite: nothing asked again, nothing lost.
         assert!(!p.set_tab(TabId::Fix));
@@ -1440,11 +1450,11 @@ mod tests {
         write(&p, &plan, &mut field, WriteMethod::Typed).unwrap();
         assert_eq!(field, "Today i have an apple. Bye");
         assert_eq!(p.view().fix, TabState::Applied);
-        p.run_tool(TabId::Translate, "bo", false).await.unwrap();
+        p.run_tool(TabId::Translate, "tibetan", false).await.unwrap();
         let plan = p.begin_apply(&Action::Replace { tab: TabId::Translate, index: 0 }).unwrap();
         write(&p, &plan, &mut field, WriteMethod::Clipboard).unwrap();
-        assert_eq!(field, "Today i [bo] have an apple. Bye");
-        assert_eq!(range(&p), "[bo] have an apple");
+        assert_eq!(field, "Today i [tibetan] have an apple. Bye");
+        assert_eq!(range(&p), "[tibetan] have an apple");
         assert_eq!(p.view().translate, TabState::Applied);
         assert_eq!(p.view().fix, TabState::Empty, "Fix was for the old text");
 
@@ -1613,7 +1623,7 @@ mod tests {
         assert!(p.view().upgrade);
         assert!(p.begin_fix().is_none());
         assert!(!p.run_tool(TabId::Rewrite, "formal", false).await.unwrap());
-        assert!(!p.run_tool(TabId::Translate, "bo", false).await.unwrap());
+        assert!(!p.run_tool(TabId::Translate, "tibetan", false).await.unwrap());
         assert_eq!(api.calls(), 0, "nothing is sent");
         // The plan becomes Premium (refreshed): the popup works.
         p.set_premium(Some(true));
@@ -1662,6 +1672,7 @@ mod tests {
         p.run_tool(TabId::Humanize, "natural", false).await.unwrap();
         assert_eq!(api.sent.lock().unwrap()[0], "has a apple");
         assert!(p.begin_tool(TabId::Rewrite, "rude", false).is_err());
+        assert!(p.begin_tool(TabId::Rewrite, "friendly", false).unwrap().is_some(), "friendly is a rewrite style");
         assert!(p.begin_tool(TabId::Translate, "xx", false).is_err());
         assert!(p.begin_tool(TabId::Humanize, "custom", false).is_err());
         // "3 more" asks again fresh.
@@ -1797,11 +1808,11 @@ mod tests {
         let p = popup(FakeApi::new(server(FIXES)));
         let mut field = FakeField::new("Say i has a apple now", WriteMethod::Clipboard);
         p.open(&target(&field.text.clone(), "has a apple"));
-        p.run_tool(TabId::Translate, "bo", false).await.unwrap();
+        p.run_tool(TabId::Translate, "tibetan", false).await.unwrap();
         let plan = p.begin_apply(&Action::Replace { tab: TabId::Translate, index: 0 }).unwrap();
         let r = execute(&mut field, &plan);
         p.finish_write(&plan, r).unwrap();
-        assert_eq!(field.text, "Say i [bo] has a apple now");
+        assert_eq!(field.text, "Say i [tibetan] has a apple now");
         // Ctrl+Z works in this app.
         field.ctrl_z = Some("Say i has a apple now".into());
         let undo = p.begin_undo().unwrap();
@@ -1842,5 +1853,23 @@ mod tests {
         assert_eq!(r.after, "ab have cd!");
         assert_eq!(rebase(&plan, "ab hat cd"), None);
         assert_eq!(rebase(&plan, "ab"), None);
+    }
+
+    #[test]
+    fn the_shared_language_list_is_loaded() {
+        let l = languages();
+        assert_eq!(l.len(), 95);
+        assert!(l.iter().any(|c| c == "tibetan") && l.iter().any(|c| c == "english"));
+        assert!(l.iter().all(|c| *c == c.to_lowercase()), "codes are lower-case English names");
+    }
+
+    #[test]
+    fn translate_takes_any_listed_language_and_nothing_else() {
+        let p = popup(FakeApi::new(|_, _, _| unreachable!()));
+        p.open(&target("i has a apple", "has"));
+        assert!(p.begin_tool(TabId::Translate, "swahili", false).unwrap().is_some(), "a language outside the old six chips");
+        assert!(p.begin_tool(TabId::Translate, "bo", false).is_err(), "the old two-letter ids are gone");
+        assert!(p.begin_tool(TabId::Translate, "Klingon", false).is_err());
+        assert!(p.begin_tool(TabId::Rewrite, "tibetan", false).is_err(), "a language is no tone");
     }
 }

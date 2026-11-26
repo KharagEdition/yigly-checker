@@ -1,0 +1,125 @@
+=== CASE toneq-en-106 | TONE standard | KIND chat
+INPUT:
+Update: the vendor shipped the keyboards, tracking number 7733-4410, arriving Tuesday. Nothing needed from you.
+CRITERIA: Neutral, clear, correct English: slang, typos and filler cleaned up, nothing made fancy. Kind of text: chat; the rewrite must still read as that kind of text. Words in another script stay exactly as written, never translated. Must keep: the vendor shipped the keyboards; tracking number 7733-4410; arrives Tuesday; nothing is needed from the reader.
+--- A
+1) Update: the vendor shipped the keyboards, tracking number 7733-4410, arriving Tuesday. Nothing needed from you.
+2) Update: the vendor has shipped the keyboards. The tracking number is 7733-4410, and they arrive Tuesday. You don't need to do anything.
+3) Update: the keyboards are on their way from the vendor. Tracking number: 7733-4410. They arrive Tuesday. No action needed on your end.
+
+=== CASE toneq-en-107 | TONE standard | KIND chat
+INPUT:
+I reviewed your draft. Sections 2 and 3 need more data. The conclusion is good. Send the revision by the 9th.
+CRITERIA: Neutral, clear, correct English: slang, typos and filler cleaned up, nothing made fancy. Kind of text: chat; the rewrite must still read as that kind of text. Words in another script stay exactly as written, never translated. Must keep: reviewed the draft; sections 2 and 3 need more data; the conclusion is good; revision due by the 9th.
+--- A
+1) I reviewed your draft. Sections 2 and 3 need more data. The conclusion is good. Send the revision by the 9th.
+2) I looked over your draft. Sections 2 and 3 need more data, but the conclusion is good. Please send the revision by the 9th.
+3) I've reviewed your draft. Sections 2 and 3 need more data. The conclusion works well as it is. Send the revision by the 9th.
+
+=== CASE toneq-en-108 | TONE standard | KIND email
+INPUT:
+Dear Mr. Okoye, Your appointment is confirmed for 3 March at 10:30 in room 12. Please bring your ID and arrive 10 minutes early. Regards, Front Desk
+CRITERIA: Neutral, clear, correct English: slang, typos and filler cleaned up, nothing made fancy. Kind of text: email; the rewrite must still read as that kind of text. Words in another script stay exactly as written, never translated. Must keep: to Mr. Okoye; appointment confirmed 3 March at 10:30 in room 12; bring ID; arrive 10 minutes early; from the Front Desk.
+--- A
+1) Dear Mr. Okoye, Your appointment is confirmed for 3 March at 10:30 in room 12. Please bring your ID and arrive 10 minutes early. Regards, Front Desk
+2) Dear Mr. Okoye, This confirms your appointment on 3 March at 10:30 in room 12. Please bring your ID and arrive 10 minutes early. Regards, Front Desk
+3) Dear Mr. Okoye, Your appointment is confirmed: 3 March, 10:30, room 12. Please bring your ID and arrive 10 minutes early. Regards, Front Desk
+
+=== CASE toneq-en-109 | TONE standard | KIND email
+INPUT:
+Hello team, the quarterly numbers are due on the 14th. Please submit them through the finance portal. Late submissions will not be processed. Thank you, Rahel
+CRITERIA: Neutral, clear, correct English: slang, typos and filler cleaned up, nothing made fancy. Kind of text: email; the rewrite must still read as that kind of text. Words in another script stay exactly as written, never translated. Must keep: quarterly numbers due on the 14th; submit through the finance portal; late submissions will not be processed; from Rahel.
+--- A
+1) Hello team, the quarterly numbers are due on the 14th. Please submit them through the finance portal. Late submissions will not be processed. Thank you, Rahel
+2) Hello team, the quarterly numbers are due on the 14th. Please send them through the finance portal. Submissions that come in late will not be processed. Thank you, Rahel
+3) Hello team, please submit the quarterly numbers through the finance portal by the 14th. Late submissions will not be processed. Thank you, Rahel
+
+=== CASE toneq-en-110 | TONE standard | KIND email
+INPUT:
+Your refund of $42.80 has been issued to your original payment method. It may take 5 to 7 business days to appear. No further action is required.
+CRITERIA: Neutral, clear, correct English: slang, typos and filler cleaned up, nothing made fancy. Kind of text: email; the rewrite must still read as that kind of text. Words in another script stay exactly as written, never translated. Must keep: refund of $42.80 issued to the original payment method; may take 5 to 7 business days; no further action needed.
+--- A
+1) Your refund of $42.80 has been issued to your original payment method. It may take 5 to 7 business days to appear. No further action is required.
+2) We've issued your refund of $42.80 to your original payment method. It may take 5 to 7 business days to show up. You don't need to do anything else.
+3) Your refund of $42.80 has been sent to your original payment method. It may take 5 to 7 business days to appear. Nothing else is needed from you.
+
+=== CASE toneq-en-111 | TONE standard | KIND notice
+INPUT:
+The community garden will be closed on 18 and 19 May for soil replacement. Plots will reopen on 20 May. Please remove your tools by the 17th.
+CRITERIA: Neutral, clear, correct English: slang, typos and filler cleaned up, nothing made fancy. Kind of text: notice; the rewrite must still read as that kind of text. Words in another script stay exactly as written, never translated. Must keep: garden closed 18 and 19 May for soil replacement; plots reopen 20 May; remove tools by the 17th.
+--- A
+1) The community garden will be closed on 18 and 19 May for soil replacement. Plots will reopen on 20 May. Please remove your tools by the 17th.
+2) The community garden is closed on 18 and 19 May so the soil can be replaced. The plots reopen on 20 May. Please take your tools out by the 17th.
+3) We're replacing the soil, so the community garden will be closed on 18 and 19 May. The plots reopen on 20 May. Please remove your tools by the 17th.
+
+=== CASE toneq-en-112 | TONE standard | KIND notice
+INPUT:
+Reminder: parking permits for Lot C expire on 30 June. Renew online at https://parking.example.edu/renew or at the security office.
+CRITERIA: Neutral, clear, correct English: slang, typos and filler cleaned up, nothing made fancy. Kind of text: notice; the rewrite must still read as that kind of text. Words in another script stay exactly as written, never translated. Must keep: parking permits for Lot C expire 30 June; renew online at the URL or at the security office.
+--- A
+1) Reminder: parking permits for Lot C expire on 30 June. Renew online at https://parking.example.edu/renew or at the security office.
+2) This is a reminder that parking permits for Lot C expire on 30 June. You can renew online at https://parking.example.edu/renew or at the security office.
+3) Parking permits for Lot C expire on 30 June. To renew, go online to https://parking.example.edu/renew or visit the security office.
+
+=== CASE toneq-en-113 | TONE standard | KIND essay
+INPUT:
+Moving to a new city taught me that loneliness fades slowly. For the first two months I ate dinner alone every night. Then a neighbour named Joyce knocked and brought soup, and that changed things.
+CRITERIA: Neutral, clear, correct English: slang, typos and filler cleaned up, nothing made fancy. Kind of text: essay; the rewrite must still read as that kind of text. Words in another script stay exactly as written, never translated. Must keep: moving to a new city; loneliness fades slowly; first two months dinner alone every night; neighbour Joyce knocked and brought soup; that changed things.
+--- A
+1) Moving to a new city taught me that loneliness fades slowly. For the first two months I ate dinner alone every night. Then a neighbour named Joyce knocked and brought soup, and that changed things.
+2) Moving to a new city taught me that loneliness fades slowly. I ate dinner alone every night for the first two months. Then a neighbour named Joyce knocked and brought soup, and that changed things.
+3) Moving to a new city taught me that loneliness fades slowly. For the first two months, I ate dinner alone every night. Then a neighbour named Joyce knocked and brought soup, and that changed things.
+
+=== CASE toneq-en-114 | TONE standard | KIND essay
+INPUT:
+The study found that participants who walked daily slept 40 minutes longer on average. The effect was strongest in people over 50. Researchers recommend further trials.
+CRITERIA: Neutral, clear, correct English: slang, typos and filler cleaned up, nothing made fancy. Kind of text: essay; the rewrite must still read as that kind of text. Words in another script stay exactly as written, never translated. Must keep: participants who walked daily slept 40 minutes longer on average; strongest in people over 50; researchers recommend further trials.
+--- A
+1) The study found that participants who walked daily slept 40 minutes longer on average. The effect was strongest in people over 50. Researchers recommend further trials.
+2) According to the study, participants who walked every day slept 40 minutes longer on average. This effect was strongest among people over 50. The researchers recommend further trials.
+3) Participants who walked daily slept 40 minutes longer on average, the study found. People over 50 showed the strongest effect. Further trials are recommended by the researchers.
+
+=== CASE toneq-en-115 | TONE standard | KIND list
+INPUT:
+Packing list: tent, two sleeping bags, stove, 3 litres of water, first aid kit, headlamps.
+CRITERIA: Neutral, clear, correct English: slang, typos and filler cleaned up, nothing made fancy. Kind of text: list; the rewrite must still read as that kind of text. Words in another script stay exactly as written, never translated. Must keep: packing list of six items: tent, two sleeping bags, stove, 3 litres of water, first aid kit, headlamps.
+--- A
+1) Packing list: tent, two sleeping bags, stove, 3 litres of water, first aid kit, headlamps.
+2) Packing list: tent, two sleeping bags, stove, 3 litres of water, first aid kit, and headlamps.
+3) Packing list: tent, two sleeping bags, stove, 3 litres of water, first aid kit, headlamps.
+
+=== CASE toneq-en-116 | TONE standard | KIND feedback
+INPUT:
+Your code works but the function names are unclear. Rename them before merging. Tests pass.
+CRITERIA: Neutral, clear, correct English: slang, typos and filler cleaned up, nothing made fancy. Kind of text: feedback; the rewrite must still read as that kind of text. Words in another script stay exactly as written, never translated. Must keep: the code works; function names are unclear; rename before merging; tests pass.
+--- A
+1) Your code works, but the function names are unclear. Rename them before merging. The tests pass.
+2) The code works, but the function names aren't clear. Please rename them before you merge. The tests pass.
+3) Your code works. The function names, though, are unclear, so rename them before merging. The tests pass.
+
+=== CASE toneq-en-117 | TONE standard | KIND chat
+INPUT:
+Our guest on Saturday is Lama Tenzin (ཚེ་རིང་). He will speak at 4 pm in the main hall.
+CRITERIA: Neutral, clear, correct English: slang, typos and filler cleaned up, nothing made fancy. Kind of text: chat; the rewrite must still read as that kind of text. Words in another script stay exactly as written, never translated. Must keep: guest on Saturday is Lama Tenzin; ཚེ་རིང་ stays exactly as written; speaks at 4 pm in the main hall.
+--- A
+1) Our guest on Saturday is Lama Tenzin (ཚེ་རིང་). He will speak at 4 pm in the main hall.
+2) On Saturday, our guest is Lama Tenzin (ཚེ་རིང་), and he will speak at 4 pm in the main hall.
+3) Lama Tenzin (ཚེ་རིང་) is our guest on Saturday. His talk is at 4 pm in the main hall.
+
+=== CASE toneq-en-118 | TONE standard | KIND email
+INPUT:
+Order #5521 contains 3 items. The 茶具 set ships separately on 12 June.
+CRITERIA: Neutral, clear, correct English: slang, typos and filler cleaned up, nothing made fancy. Kind of text: email; the rewrite must still read as that kind of text. Words in another script stay exactly as written, never translated. Must keep: order #5521 has 3 items; the 茶具 set (Chinese word stays as written) ships separately on 12 June.
+--- A
+1) Order #5521 has 3 items. The 茶具 set ships separately on 12 June.
+2) Order #5521 contains 3 items. The 茶具 set will ship separately on 12 June.
+3) Order #5521 includes 3 items. The 茶具 set is shipped separately on 12 June.
+
+=== CASE toneq-en-119 | TONE standard | KIND support
+INPUT:
+We have received your request and will respond within 2 business days. Reference number: SR-90417.
+CRITERIA: Neutral, clear, correct English: slang, typos and filler cleaned up, nothing made fancy. Kind of text: support; the rewrite must still read as that kind of text. Words in another script stay exactly as written, never translated. Must keep: request received; response within 2 business days; reference number SR-90417.
+--- A
+1) We have received your request and will respond within 2 business days. Reference number: SR-90417.
+2) We got your request. We will respond within 2 business days. Reference number: SR-90417.
+3) Your request has been received. We will respond within 2 business days. Reference number: SR-90417.

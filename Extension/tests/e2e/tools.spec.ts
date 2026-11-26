@@ -107,7 +107,7 @@ test.describe("Translate", () => {
     await expect(panel(page).getByRole("button", { name: "Tibetan" })).toHaveAttribute("aria-pressed", "true");
     await panel(page).getByRole("button", { name: "Translate", exact: true }).click();
     await expect(panel(page).locator(".version")).toHaveText("བཀྲ་ཤིས་བདེ་ལེགས།");
-    expect((await calls("/v1/translation/translate"))[0]!.body).toEqual({ text: TEXT, sourceLang: "auto", targetLang: "bo" });
+    expect((await calls("/v1/translation/translate"))[0]!.body).toEqual({ text: TEXT, sourceLang: "auto", targetLang: "tibetan" });
     await panel(page).getByRole("button", { name: "Use this" }).click();
     await expect(t).toHaveValue("བཀྲ་ཤིས་བདེ་ལེགས།");
   });
@@ -118,7 +118,25 @@ test.describe("Translate", () => {
     await checkedTextarea(page);
     await tab(page, "Translate").click();
     await panel(page).getByRole("button", { name: "Hindi" }).click();
-    await expect(panel(page).locator(".version")).toHaveText(`[hi] ${TEXT}`);
+    await expect(panel(page).locator(".version")).toHaveText(`[hindi] ${TEXT}`);
+  });
+
+  test("search all languages: typing stays in the field, picking translates and shows the chip", async ({ context, worker }) => {
+    await signIn(worker);
+    const page = await context.newPage();
+    const t = await checkedTextarea(page);
+    await tab(page, "Translate").click();
+    const search = panel(page).getByPlaceholder("Search 95 languages…");
+    await search.click();
+    await search.pressSequentially("deut");
+    await expect(t).toHaveValue(TEXT); // nothing leaked into the page's editor
+    const rows = panel(page).locator(".lang-row");
+    await expect(rows).toHaveCount(1);
+    await rows.first().click();
+    await expect(panel(page).locator(".version")).toHaveText(`[german] ${TEXT}`);
+    await expect(panel(page).locator(".lang-list")).toHaveCount(0);
+    await expect(panel(page).getByRole("button", { name: "German", exact: true })).toHaveAttribute("aria-pressed", "true");
+    expect((await calls("/v1/translation/translate"))[0]!.body).toMatchObject({ targetLang: "german" });
   });
 });
 

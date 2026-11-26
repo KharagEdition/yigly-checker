@@ -1,0 +1,35 @@
+{
+  "run": "tone-quality-2026-11-20-round2",
+  "started_at": "2026-11-20T06:54:17.595Z",
+  "variations": 3,
+  "arms": {
+    "baseline": {
+      "prompt_ref": "origin/main",
+      "prompt_hash": "2fe1f73a6ef6",
+      "system_prompt_chars": 1616,
+      "models": [
+        "inclusionai/ling-3.0-flash",
+        "deepseek/deepseek-v4.1-flash",
+        "deepseek/deepseek-v4.1-flash-1017"
+      ]
+    },
+    "new": {
+      "prompt_ref": "working tree",
+      "prompt_hash": "9cdb2d76a130",
+      "system_prompt_chars": 9336,
+      "models": [
+        "inclusionai/ling-3.0-flash",
+        "deepseek/deepseek-v4.1-flash",
+        "gemini-3.8-flash",
+        "deepseek/deepseek-v4.1-flash-1017"
+      ]
+    }
+  },
+  "settings": {
+    "maxConcurrent": 8,
+    "temperature": 0.1,
+    "maxOutputTokens": 4096,
+    "timeoutMs": 90000
+  },
+  "note": "Round 2: a stronger variant of the new prompt (kept in prompt-round2.txt). It scored lower than round 1 and was NOT shipped. Baseline outputs copied from run tone-quality-2026-11-20 (same prompt, same calls), judged again by new judges."
+}

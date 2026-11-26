@@ -32,7 +32,7 @@ import {
 } from "./common";
 import { TONE_KEY } from "./ReviewPanel";
 
-const TONES: ToneType[] = ["formal", "simple", "standard", "shorter", "longer", "academic", "funny"];
+const TONES: ToneType[] = ["formal", "simple", "standard", "friendly", "shorter", "longer", "academic", "funny"];
 
 interface Result {
   scope: Scope;

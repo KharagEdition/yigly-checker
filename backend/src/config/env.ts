@@ -93,6 +93,7 @@ const envSchema = z.object({
   RATE_LIMIT_MAX_REQUESTS: z.string().default('60'),
   SSE_RATE_LIMIT_MAX: z.string().default('5'),
   USER_RATE_LIMIT_MAX: z.string().default('20'),  // per-uid, per window
+  QUICK_RATE_LIMIT_MAX: z.string().default('60'), // per-uid, per window, POST /v1/grammar/quick only
   USER_DAILY_QUOTA: z.string().default('50'),      // AI calls per user per day
 
   // Free try (public tool pages, no sign-in): per-visitor and site-wide daily caps

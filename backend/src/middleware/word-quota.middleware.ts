@@ -139,6 +139,44 @@ export function refusal(
   return null;
 }
 
+/**
+ * TEXT_TOO_LONG_FOR_PLAN (413) if `text` is longer than the plan's characters-per-request, else null.
+ * Trimmed: grammar keeps the sent text untrimmed (audit API-1), and edge whitespace is not checked.
+ */
+export function tooLongForPlan(plan: Plan, limits: PlanLimits, text: string): AppError | null {
+  const length = text.trim().length;
+  if (limits.maxChars === null || length <= limits.maxChars) return null;
+  return new AppError(
+    'TEXT_TOO_LONG_FOR_PLAN',
+    `Your plan checks up to ${limits.maxChars.toLocaleString('en-US')} characters at a time. ` +
+      `This text has ${length.toLocaleString('en-US')}. Shorten it or upgrade your plan.`,
+    413,
+    { maxChars: limits.maxChars, length, plan },
+  );
+}
+
+/**
+ * Only the plan's characters-per-request limit, for a free route that charges no words
+ * (POST /v1/grammar/quick). Must follow `authMiddleware` and `validate`. Fails open like wordQuota
+ * if the plan can't be read (the schema's 5,000-character limit still holds).
+ */
+export function planCharLimit(req: Request, _res: Response, next: NextFunction): void {
+  const uid = req.user?.uid;
+  if (!uid) return next();
+  const text = typeof req.body?.text === 'string' ? (req.body.text as string) : '';
+  accessService
+    .getAccess(uid)
+    .then(
+      (access) => tooLongForPlan(access.plan, access.words, text),
+      (err: unknown) => {
+        logger.error('Failed to read the plan for the character limit, allowing request', { request_id: req.id, uid, err: (err as Error).message });
+        return null;
+      },
+    )
+    // next() is called once, outside the lookup's error handler.
+    .then((tooLong) => next(tooLong ?? undefined));
+}
+
 const AI_FAILED = 'wordQuotaAiFailed';
 
 /**
@@ -163,19 +201,8 @@ export function wordQuota(task: WordTask) {
       const access = await accessService.getAccess(uid);
       const limits = access.words;
 
-      // Trimmed: grammar keeps the sent text untrimmed (audit API-1), and edge whitespace is not checked.
-      const length = text.trim().length;
-      if (limits.maxChars !== null && length > limits.maxChars) {
-        return next(
-          new AppError(
-            'TEXT_TOO_LONG_FOR_PLAN',
-            `Your plan checks up to ${limits.maxChars.toLocaleString('en-US')} characters at a time. ` +
-              `This text has ${length.toLocaleString('en-US')}. Shorten it or upgrade your plan.`,
-            413,
-            { maxChars: limits.maxChars, length, plan: access.plan },
-          ),
-        );
-      }
+      const tooLong = tooLongForPlan(access.plan, limits, text);
+      if (tooLong) return next(tooLong);
 
       // Check and charge in one transaction (BE-6): parallel requests see each other's words.
       const result = await wordUsageRepository.reserve(uid, words, isExtra, (counts) =>

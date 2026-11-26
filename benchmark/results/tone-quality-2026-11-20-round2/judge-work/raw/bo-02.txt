@@ -1,0 +1,14 @@
+toneq-bo-008 A 35 45 40 40 3 | invents flowers, grazing livestock, dreams, "deepest memory"; ornate odd phrases (ཁ་བའི་རྒྱུད); 1 and 3 near copies
+toneq-bo-008 B 50 30 15 30 2 | pads by repeating the whole text twice; 1 adds "village", 2 adds climate-change claim; very unnatural
+toneq-bo-009 A 60 50 65 20 3 | all add a celebration/feast (དགའ་སྟོན); 2 turns invitation into "must come"; barely longer; near copies
+toneq-bo-009 B 85 70 65 60 0 | longer by spelling out momos; ཞེས་ཞུ་རྒྱུ་ཡིན a bit formal for chat; slightly awkward phrasing in 2
+toneq-bo-010 A 60 70 70 30 2 | rewrites 2 and 3 drop "from your shop" and "to the shop"; 2 and 3 near copies
+toneq-bo-010 B 70 65 65 50 1 | rewrite 1 barely shorter; 3 drops "last month" and the shop; ཉོས་པ་ཉིན་བཅུ join choppy
+toneq-bo-011 A 55 80 75 70 2 | good light-to-strong spread, but 2 and 3 drop "every year" and the association
+toneq-bo-011 B 80 75 80 35 1 | rewrite 3 drops who organizes it; three near copies
+toneq-bo-012 A 75 60 50 40 1 | 2 has ungrammatical མེད་པར་ན and turns "should teach" into "very important"; redundant པས + དེར་བརྟེན
+toneq-bo-012 B 90 50 45 30 0 | colloquial ཉམས་འགྲོ་གི་ཡིན in academic text; register barely lifted; odd སློབ་པ་དགོས; near copies
+toneq-bo-013 A 55 65 45 60 3 | "can disrupt" weakens certainty; 1 adds "spread recently", 3 adds "needless to say"; odd ཡིན་མིན་གཉིས་ཀ
+toneq-bo-013 B 85 55 30 40 0 | ungrammatical "སྡོད་པ་ནི་ཡོད་དོ"; mixes colloquial verbs with classical དོ endings; odd conditional in 3
+toneq-bo-014 A 35 45 35 40 3 | invents father's lesson; 2 says sugar was added on purpose, contradicting the mistake; too long for chat
+toneq-bo-014 B 70 55 55 55 2 | 2 and 3 add an invented reason (both white); 2 adds father's distrust; mild humour; unsure on ཚྭ་ཚྭ

@@ -77,6 +77,7 @@ function summarize(result: GrammarCheckResult): GrammarV2Summary {
     punctuation: 0,
     honorific: 0,
     word_choice: 0,
+    clarity: 0,
   };
   for (const c of result.corrections) byType[c.error_type]++;
   return { total: result.corrections.length, byType };
@@ -84,7 +85,8 @@ function summarize(result: GrammarCheckResult): GrammarV2Summary {
 
 export const grammarV2Service = {
   async analyze(
-    dto: GrammarCheckV2Dto,
+    /** `mode` may be left out: it means the grammar check. */
+    dto: Omit<GrammarCheckV2Dto, 'mode'> & { mode?: GrammarCheckV2Dto['mode'] },
     requestId = 'unknown',
     tokenTracking?: { uid: string; reservationId: string; dateKey: string; estimatedTokens: number },
     voter?: string,

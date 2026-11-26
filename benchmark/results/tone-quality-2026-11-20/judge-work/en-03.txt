@@ -1,0 +1,174 @@
+=== CASE toneq-en-015 | TONE simple | KIND chat
+INPUT:
+I looked at the numbers again and I think we were both kinda right. Ads brought more visitors but most of the paying users still come from the newsletter.
+CRITERIA: Plain everyday words and short sentences that a 12-year-old could follow. Kind of text: chat; the rewrite must still read as that kind of text. Must keep: both were partly right; ads brought more visitors; most paying users still come from the newsletter.
+--- A
+1) I checked the numbers again, and I think we were both partly right. The ads brought more people to the site, but most paying users still come from the newsletter.
+2) I looked over the numbers one more time. We were both a bit right. Ads brought in more visitors, but most of the people who pay still come through the newsletter.
+3) I looked at the data again. It turns out we were both partly right. More visitors came from ads, but the newsletter still brings in most of our paying users.
+--- B
+1) I checked the numbers again. I think we were both a little right. Ads did bring more visitors. But most people who pay still come from the newsletter.
+2) I looked at the numbers one more time. We were both kind of right. Ads got more visitors. Still, most paying users come from the newsletter.
+3) I went over the numbers again. It seems we were both sort of right. Ads brought in more visitors, but most paying users still come from the newsletter.
+--- C
+1) I checked the numbers again, and I think we were both right. The ads brought more visitors, but most of the paying users still come from the newsletter.
+2) I looked at the numbers again. I think we were both right. Ads brought more visitors, but most paying users still come from the newsletter.
+3) I checked the numbers again and I think we were both right. Ads brought more visitors but most paying users still come from the newsletter.
+--- D
+1) I checked the numbers again and I think we were both right. Ads brought more visitors, but most paying users still come from the newsletter.
+2) I looked at the numbers again and I think we were both kind of right. Ads brought more visitors, but most paying users still come from the newsletter.
+3) I reviewed the numbers again and I think we were both right. Ads brought more visitors, but most paying users still come from the newsletter.
+--- E
+1) I looked at the numbers again. I think we were both a little right. Ads brought more visitors. But most of the people who pay still come from the newsletter.
+2) I checked the numbers one more time. It looks like we were both partly right. The ads did bring in more visitors. Even so, most paying users still come from the newsletter.
+3) I went back to the numbers. I think we were both right in some ways. More visitors came because of the ads. But the newsletter is still where most paying users come from.
+
+=== CASE toneq-en-016 | TONE academic | KIND chat
+INPUT:
+I looked at the numbers again and I think we were both kinda right. Ads brought more visitors but most of the paying users still come from the newsletter.
+CRITERIA: Precise, impersonal, measured wording as in a paper or report; no inflated vocabulary; no invented sources or findings. Kind of text: chat; the rewrite must still read as that kind of text. Must keep: both were partly right; ads brought more visitors; most paying users still come from the newsletter.
+--- A
+1) Upon reviewing the data once more, I find that both perspectives hold merit. The advertisements generated a higher volume of visitors, yet the majority of paying users continue to originate from the newsletter.
+2) A re-examination of the figures indicates that both assessments were largely accurate. While the ads did attract a greater number of visitors, the newsletter remains the primary source of paying users.
+3) The numerical review supports both positions to a considerable degree. The advertisements drove increased visitor traffic, but the newsletter still accounts for the largest share of paying users.
+--- B
+1) Upon reexamining the data, it appears that both of our assessments possessed a degree of validity. While advertising did generate a greater volume of visitors, the majority of paying users continue to originate from the newsletter.
+2) A second examination of the figures suggests that each of our positions was partially correct. Advertising succeeded in attracting a larger number of visitors; nevertheless, the preponderance of paying users remains attributable to the newsletter.
+3) Reassessment of the metrics indicates that both perspectives were, to some extent, accurate. Advertisements yielded an increase in visitors, yet the predominant share of paying users is still derived from the newsletter.
+--- C
+1) Having reviewed the data again, I believe both of our positions hold some validity. While advertisements yielded a larger volume of site visitors, the newsletter remains the primary source of paying users.
+2) Upon re-examining the figures, it appears our respective assessments were both partially correct: advertising generated greater traffic, yet the majority of paying users continues to originate from the newsletter.
+3) A closer analysis of the metrics suggests that each of our interpretations was partly accurate. The advertisements drove an increase in overall visitors, but paying users still derive predominantly from the newsletter.
+--- D
+1) Upon re-examining the data, it appears that both perspectives hold considerable merit. While advertising campaigns successfully generated a higher volume of site visitors, the newsletter remained the primary source of paying subscribers.
+2) A subsequent review of the metrics suggests that both assessments were largely accurate. Although advertisements attracted a greater number of visitors, the newsletter continued to be the dominant channel for acquiring paying users.
+3) The data, upon further scrutiny, indicates a measure of validity in both positions. Despite the fact that ads drove increased visitor traffic, the newsletter proved to be the principal origin of paying users.
+--- E
+1) On reviewing the figures once more, I think we were both somewhat correct. Advertising did bring in more visitors, but the majority of paying users continue to come from the newsletter.
+2) Having examined the numbers again, I would say that each of us was partly right. It is true that ads generated more visitors; however, most paying users still arrive by way of the newsletter.
+3) A second look at the figures suggests that both of our positions hold some merit. While advertising succeeded in attracting more visitors, the newsletter remains the source of most paying users.
+
+=== CASE toneq-en-017 | TONE standard | KIND chat
+INPUT:
+Not gonna lie, the demo went badly. The login page timed out twice and Priya had to restart the server in front of everyone. They still want a second call next week though.
+CRITERIA: Neutral, clear, correct English: slang, typos and filler cleaned up, nothing made fancy. Kind of text: chat; the rewrite must still read as that kind of text. Must keep: demo went badly; login page timed out twice; Priya restarted the server in front of everyone; they still want a second call next week.
+--- A
+1) The demo did not go well. The login page timed out twice, and Priya had to restart the server in front of everyone. They still want a second call next week.
+2) To be honest, the demo was unsuccessful. The login page timed out twice, and Priya had to restart the server in front of everyone. They still want a second call next week.
+3) The demo went poorly. The login page timed out twice, and Priya had to restart the server in front of everyone. They still want a second call next week.
+--- B
+1) To be honest, the demo went badly. The login page timed out twice, and Priya had to restart the server in front of everyone. Still, they want a second call next week.
+2) I have to admit the demo went poorly. The login page timed out twice and Priya was forced to restart the server in front of the whole group, but they still want to schedule a second call next week.
+3) Honestly, the demo did not go well. The login page timed out two times, and Priya had to restart the server right in front of everyone. Even so, they want to have another call next week.
+--- C
+1) Honestly, the demo did not go well. The login page timed out twice, and Priya had to restart the server in front of everyone. Even so, they still want a second call next week.
+2) To be honest, the demo was a failure. The login page timed out twice, and Priya had to restart the server while everyone watched. Nevertheless, they want another call next week.
+3) The demo went poorly, to be honest. The login page timed out twice, and Priya ended up restarting the server in front of everyone. Still, they want a second call next week.
+--- D
+1) The demo did not go well. The login page timed out twice, and Priya had to restart the server in front of everyone. They still want a second call next week.
+2) To be honest, the demo went poorly. The login page timed out twice, and Priya had to restart the server in front of everyone. They still want a second call next week.
+3) The demo went badly. The login page timed out twice, and Priya had to restart the server in front of everyone. They still want a second call next week.
+--- E
+1) To be honest, the demo went badly. The login page timed out twice, and Priya had to restart the server in front of everyone. They still want a second call next week, though.
+2) The demo did not go well, honestly. The login page timed out twice, and Priya had to restart the server in front of everyone. Even so, they still want a second call next week.
+3) Honestly, the demo went badly: the login page timed out twice, and Priya had to restart the server in front of everyone. They still want a second call next week, though.
+
+=== CASE toneq-en-018 | TONE shorter | KIND chat
+INPUT:
+Not gonna lie, the demo went badly. The login page timed out twice and Priya had to restart the server in front of everyone. They still want a second call next week though.
+CRITERIA: Clearly shorter; every fact, request and condition that matters is still there. Kind of text: chat; the rewrite must still read as that kind of text. Must keep: demo went badly; login page timed out twice; Priya restarted the server in front of everyone; they still want a second call next week.
+--- A
+1) The demo was rough — the login page timed out twice and Priya had to restart the server live. They still want a follow-up call next week.
+2) The demo went poorly. The login page timed out twice, and Priya had to restart the server in front of everyone. They still want a second call next week.
+3) The demo was a mess. Login timeouts twice, and Priya restarted the server on the spot. Still, they want another call next week.
+--- B
+1) The demo went badly. Login timed out twice, Priya restarted the server in front of everyone. They still want a second call next week.
+2) Demo flopped: login timed out twice, Priya restarted the server live. They want another call next week.
+3) Bad demo. Login timed out twice, server restarted in front of everyone. Second call still scheduled for next week.
+--- C
+1) The demo went badly. The login timed out twice, and Priya had to restart the server in front of everyone, but they still want a second call next week.
+2) Honestly, the demo went poorly: the login timed out twice and Priya had to restart the server in front of the group. Still, they want a follow-up call next week.
+3) The demo was rough—login timed out twice and Priya had to restart the server publicly. Even so, they want another call next week.
+--- D
+1) The demo did not go well. The login page timed out twice, and Priya had to restart the server in front of everyone. They still want a second call next week.
+2) The demo went badly. The login page timed out twice, and Priya had to restart the server in front of everyone. They still want a second call next week.
+3) The demo went badly. The login page timed out twice, and Priya had to restart the server in front of everyone. They still want a second call next week.
+--- E
+1) Honestly, the demo went badly. The login page timed out twice and Priya had to restart the server in front of everyone. They still want a second call next week.
+2) The demo went badly: the login page timed out twice, Priya restarted the server in front of everyone, but they still want a second call next week.
+3) The demo went badly. The login page timed out twice, Priya restarted the server in front of everyone. They still want a second call next week.
+
+=== CASE toneq-en-019 | TONE formal | KIND chat
+INPUT:
+quick q - does the office close at 5 or 5:30 on fridays? need to pick up a package from reception
+CRITERIA: Polite and professional for this kind of text, without becoming stiff, legal or longer than needed. Kind of text: chat; the rewrite must still read as that kind of text. Must keep: asks whether the office closes at 5 or 5:30 on Fridays; needs to collect a package from reception.
+--- A
+1) I have a quick question: does the office close at 5 or 5:30 on Fridays? I need to collect a package from reception.
+2) Could you let me know whether the office closes at 5 or 5:30 on Fridays? I need to pick up a package from reception.
+3) Would you mind confirming if the office closes at 5 or 5:30 on Fridays? I have a package to collect from the reception desk.
+--- B
+1) I would like to inquire whether the office closes at 5:00 or 5:30 on Fridays, as I need to collect a package from reception.
+2) Could you kindly confirm whether the office closes at 5:00 or 5:30 on Fridays? I need to pick up a package from reception.
+3) Please advise whether the office closes at 5:00 or 5:30 on Fridays, as I will need to collect a package from reception.
+--- C
+1) Quick inquiry: does the office close at 5:00 or 5:30 on Fridays? I need to collect a package from reception.
+2) Could you please confirm the Friday closing time — is it 5:00 or 5:30? I am planning to pick up a package from reception.
+3) I would like to verify the office closing time on Fridays: is it 5:00 or 5:30? I need to retrieve a package from reception.
+--- D
+1) Could you confirm the office closing time on Fridays? Is it 5:00 or 5:30? I need to collect a package from reception.
+2) I would like to check the Friday closing time. Does the office close at 5:00 or 5:30? I need to pick up a package from reception.
+3) Please let me know the office closing time on Fridays. Is it 5 or 5:30? I need to collect a package from reception.
+--- E
+1) I have a quick question: does the office close at 5 or 5:30 on Fridays? I need to pick up a package from reception.
+2) Could you let me know whether the office closes at 5 or 5:30 on Fridays? I need to collect a package from reception.
+3) I would like to ask a quick question about the office hours on Fridays. Does the office close at 5 or 5:30? I need to pick up a package from reception.
+
+=== CASE toneq-en-020 | TONE simple | KIND chat
+INPUT:
+quick q - does the office close at 5 or 5:30 on fridays? need to pick up a package from reception
+CRITERIA: Plain everyday words and short sentences that a 12-year-old could follow. Kind of text: chat; the rewrite must still read as that kind of text. Must keep: asks whether the office closes at 5 or 5:30 on Fridays; needs to collect a package from reception.
+--- A
+1) Does the office close at 5 or 5:30 on Fridays? I need to pick up a package from reception.
+2) Quick question: what time does the office close on Fridays, 5 or 5:30? I need to grab a package from reception.
+3) Can someone confirm if the office closes at 5 or 5:30 on Fridays? I need to pick up a package from reception.
+--- B
+1) Quick question: does the office close at 5 or 5:30 on Fridays? I need to pick up a package from reception.
+2) Just wondering, what time does the office close on Fridays, 5 or 5:30? I have to grab a package from reception.
+3) Quick question, is the office open until 5 or 5:30 on Friday? I need to get a package from reception.
+--- C
+1) Quick question: does the office close at 5 or 5:30 on Fridays? I need to get a package from reception.
+2) I have a quick question. Does the office close at 5 or 5:30 on Fridays? I have to pick up a package from reception.
+3) Does the office close at 5 or 5:30 on Fridays? I need to pick up a package from reception, so I just wanted to ask quickly.
+--- D
+1) Does the office close at 5 or 5:30 on Fridays? I need to pick up a package from reception.
+2) Quick question about Friday hours. Does the office close at 5 or 5:30? I need to pick up a package from reception.
+3) Can someone tell me what time the office closes on Fridays, 5 or 5:30? I need to pick up a package from reception.
+--- E
+1) Quick question: does the office close at 5 or 5:30 on Fridays? I need to pick up a package from reception.
+2) I have a quick question. On Fridays, does the office close at 5 or at 5:30? I need to pick up a package from reception.
+3) Quick question about Friday hours. Does the office close at 5, or does it close at 5:30? I need to pick up a package from reception, so I want to know the closing time.
+
+=== CASE toneq-en-021 | TONE formal | KIND email
+INPUT:
+Hi Marta, I wanted to follow up on the invoice I sent on 3 March (no. 2217, €1,450). I haven't seen the payment yet and it was due last week. Could you let me know when I can expect it? Thanks, Jonas
+CRITERIA: Polite and professional for this kind of text, without becoming stiff, legal or longer than needed. Kind of text: email; the rewrite must still read as that kind of text. Must keep: to Marta from Jonas; invoice no. 2217 sent 3 March for €1,450; unpaid; was due last week; asks when payment will come.
+--- A
+1) Dear Marta, I am writing to follow up on the invoice I sent on 3 March, reference number 2217, for €1,450. I have not yet received the payment, which was due last week. Could you please let me know when I can expect it? Thank you, Jonas
+2) Marta, I wanted to follow up regarding the invoice I sent on 3 March (no. 2217, €1,450). The payment was due last week, and I have not yet seen it. Could you please let me know when I can expect it? Thank you, Jonas
+3) Dear Marta, I am writing to inquire about the payment for the invoice I sent on 3 March (no. 2217, €1,450). The due date was last week, and I have not yet received it. Could you please let me know when I can expect the payment? Thank you, Jonas
+--- B
+1) Dear Marta, I am writing to follow up on invoice no. 2217 in the amount of €1,450, which I sent on 3 March. As the payment was due last week and I have not yet received it, I would appreciate it if you could kindly advise me as to when I may expect it. Thank you. Best regards, Jonas
+2) Dear Marta, I would like to follow up regarding invoice no. 2217 for €1,450, issued on 3 March. The payment was due last week, and I have not yet seen it arrive. I would be grateful if you could inform me of the expected payment date. Thank you for your attention to this matter. Kind regards, Jonas
+3) Dear Marta, I am following up on the invoice I issued on 3 March, reference no. 2217, in the amount of €1,450. As the due date passed last week and the payment has not yet been received, I would kindly ask you to confirm when it will be settled. Thank you in advance. Sincerely, Jonas
+--- C
+1) Dear Marta, I am writing to follow up on the invoice I sent on 3 March (No. 2217, €1,450). I have not yet received the payment, which was due last week. Could you kindly let me know when I may expect it? Thank you for your attention to this matter. Kind regards, Jonas
+2) Dear Marta, I wish to follow up regarding the invoice I sent on 3 March (No. 2217, €1,450). The payment was due last week, and I have not yet received it. Could you please advise when I can expect the payment? Thank you for your prompt attention. Yours sincerely, Jonas
+3) Dear Marta, I am writing to inquire about the invoice I sent on 3 March (No. 2217, €1,450). As the payment was due last week and has not yet been received, could you please let me know when I may expect it? Thank you for your assistance. Kind regards, Jonas
+--- D
+1) Dear Marta, I am writing to follow up on the invoice I sent on 3 March (no. 2217 for €1,450). I have not yet received payment, which was due last week. Could you please let me know when payment will be made? Thank you, Jonas
+2) Dear Marta, regarding invoice no. 2217 for €1,450 sent on 3 March, payment was due last week and remains outstanding. Could you please inform me when I can expect to receive it? Best regards, Jonas
+3) Dear Marta, I am following up on invoice no. 2217 (€1,450), issued on 3 March. As the due date passed last week and I have not yet received the funds, could you please provide an estimated payment date? Thank you, Jonas
+--- E
+1) Dear Marta, I am writing to follow up on the invoice I sent on 3 March (no. 2217, €1,450). I have not yet received the payment, and it was due last week. Could you please let me know when I can expect it? Thank you, Jonas.
+2) Dear Marta, I would like to follow up on invoice no. 2217 for €1,450, which I sent on 3 March. As the payment was due last week and I have not yet received it, could you please tell me when I can expect it? Thank you, Jonas.
+3) Dear Marta, I am writing regarding invoice no. 2217 for €1,450, which I sent on 3 March. The payment was due last week, and I have not yet seen it. I would be grateful if you could let me know when I can expect the payment. Thank you, Jonas.

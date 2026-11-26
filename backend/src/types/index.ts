@@ -24,7 +24,8 @@ export interface AuthUser {
 
 // ─── Grammar ─────────────────────────────────────────────────────────────────
 
-export type IssueType = 'spelling' | 'grammar' | 'punctuation' | 'honorific' | 'word_choice';
+/** `clarity` appears only in a clarity-mode check (grammar `mode: "clarity"`, Premium, English). */
+export type IssueType = 'spelling' | 'grammar' | 'punctuation' | 'honorific' | 'word_choice' | 'clarity';
 
 export interface GrammarCorrection {
   error_type: IssueType;
@@ -98,7 +99,7 @@ export interface GrammarAiResponse {
 
 // ─── Tone ─────────────────────────────────────────────────────────────────────
 
-export type ToneType = 'formal' | 'simple' | 'standard' | 'longer' | 'shorter' | 'academic' | 'funny';
+export type ToneType = 'formal' | 'simple' | 'standard' | 'friendly' | 'longer' | 'shorter' | 'academic' | 'funny';
 
 export interface ToneAiResponse {
   /** @deprecated Removed from prompt — use sanitizedText instead */

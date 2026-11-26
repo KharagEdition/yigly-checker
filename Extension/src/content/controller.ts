@@ -10,7 +10,7 @@ import { MAX_TOOL_CHARS, type CheckReply, type Tone, type Versions, type WorkerE
 import { bareRating, draftRating, openDraft, payload, type Draft } from "../core/feedback";
 import { emptyTool, defaultTarget, type Tab, type ToolState, type ToolTab } from "../overlay/Tools";
 import * as place from "../core/placement";
-import { CheckSession, DEBOUNCE_MS, cards, checkedPart, longEnough, marks, type AutoTicket, type CheckAnswer, type CheckOutcome, type CheckRequest, type SessionState } from "../core/session";
+import { CheckSession, autoCheckDelay, cards, checkedPart, longEnough, marks, type AutoTicket, type CheckAnswer, type CheckOutcome, type CheckRequest, type SessionState } from "../core/session";
 import type { PillKind } from "../core/types";
 import { OVERLAY_CSS } from "../overlay/css";
 import { Overlay, type CardView, type MarkBox, type OverlayView } from "../overlay/Overlay";
@@ -463,7 +463,7 @@ export class Controller {
       this.autoTimer = null;
       const req = this.session.runScheduled(ticket);
       if (req) void this.run(req);
-    }, DEBOUNCE_MS);
+    }, autoCheckDelay(this.settings().basicCheck));
   }
 
   /**
@@ -491,10 +491,13 @@ export class Controller {
     // need not be loaded at all).
     if (s.status === "checking" || (s.status === "ready" && s.checkedText === text)) return;
     if (text === this.basicText || this.checkOrphaned()) return;
+    // Marks the text as being checked, so a pause in typing does not ask again meanwhile.
     this.basicText = text;
     const res = await this.opts.ask<CheckAnswer>({ action: "basic", text });
     if (!res.ok || this.orphaned || !this.settings().basicCheck) return;
-    this.session.finishBasic(text, res.data ?? {});
+    // Not taken (a full check started meanwhile, or the user typed): forget the run, so a full
+    // check that then fails lets the basic check run on this text again (armBasic skips basicText).
+    if (!this.session.finishBasic(text, res.data ?? {}) && this.basicText === text) this.basicText = null;
     this.schedule();
   }
 

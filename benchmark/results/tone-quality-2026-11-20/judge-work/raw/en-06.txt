@@ -1,0 +1,35 @@
+toneq-en-036 A 65 20 85 20 2 | rewrites 2 and 3 drop the addressee Mr. Brandt; barely shorter than input; near copies
+toneq-en-036 B 62 65 82 65 2 | 1 and 3 weaken "as soon as you can" to "soon" and drop "inside"; rewrite 2 not shorter
+toneq-en-036 C 80 45 78 80 1 | only marginally shorter; 3 drops "at home" and "inside", adds "our"; dangling "With a small child" in 1
+toneq-en-036 D 55 92 85 70 3 | clearly shorter, but all three change urgency ("soon", "urgently") and drop "at home" or "inside"
+toneq-en-036 E 100 30 88 50 0 | facts all kept, but hardly shorter: mostly just drops "Hello"; same skeleton
+toneq-en-037 A 92 90 85 78 0 | plain and clear; "Please remember our earlier message" slightly odd; "these documents" small shift
+toneq-en-037 B 88 55 70 60 0 | one long sentence each, "Please note that", "submit", "Kindly" not simple; "letter" for correspondence
+toneq-en-037 C 95 92 80 45 0 | simple and complete; tacked-on "We talked about this before" a bit abrupt; same skeleton three times
+toneq-en-037 D 90 88 88 75 0 | natural and simple; "Just a reminder" adds framing; date format changed to November 30
+toneq-en-037 E 93 95 82 72 0 | very easy to read; rewrite 2 choppy; "last day to send" slightly shifts from must reach
+toneq-en-038 A 92 70 68 60 0 | still stiff: "please be aware", "kindly note", "In line with"; "promptly" for on time; similar skeleton
+toneq-en-038 B 92 88 85 75 0 | clean and neutral; "aforementioned" reference dropped to plain "the documents"; "timely processing" kept
+toneq-en-038 C 93 88 82 78 0 | clean; "the mentioned documents" awkward; otherwise neutral and complete
+toneq-en-038 D 82 50 50 60 1 | 2 keeps "aforementioned", "no later than", adds "kindly remind", must becomes should; "As per", "timely handling" stiff
+toneq-en-038 E 95 90 88 78 0 | clean; plain neutral wording, all points kept; slightly casual "We discussed this before"
+toneq-en-039 A 60 50 40 60 2 | inflated ("sartorial", "social stratification", "non-trivial"); 2 changes teasing to peer pressure, 3 adds condition; firmer claims
+toneq-en-039 B 85 80 75 78 1 | mostly measured; 2 drops "mostly" hedge and says "I spent"; "visual socioeconomic disparities" inflated; still first person
+toneq-en-039 C 45 50 35 60 3 | own blazer becomes generic "may cost approximately sixty"; adds "families in need"; firm recommendation; heavily inflated wording
+toneq-en-039 D 25 45 40 55 3 | all three drop 60 pounds and the one year; hedge turned firm; inflated and over-compressed
+toneq-en-039 E 93 85 88 82 0 | precise and measured, all facts kept; stays first person; 3 "provided that" slightly firms the suggestion
+toneq-en-040 A 90 88 88 85 0 | clean; 3 has "bullied", "much easier", "quite pricey" small shifts
+toneq-en-040 B 72 62 80 85 1 | 1 is the input unchanged with filler "like"; 2 "schools should provide uniforms" changes point; 3 drops "cheap"
+toneq-en-040 C 90 82 85 75 0 | clean mostly; 3 leaves "like my blazer cost" filler and "bullied"; "can be expensive" softens
+toneq-en-040 D 75 82 80 70 1 | 2 "schools should provide uniforms" changes the suggestion; "bullied", "less stressful" small shifts; similar skeleton
+toneq-en-040 E 97 85 90 60 0 | facts intact and natural; light cleanup only; 1 and 2 near copies of each other
+toneq-en-041 A 88 82 72 70 0 | "We contend" firmer than think; "constitute an equitable compromise", "exhibited", "merely" slightly inflated
+toneq-en-041 B 68 75 68 80 2 | 2 adds "yields mixed outcomes" finding; 3 "We therefore conclude ... offers" firm; 1 "would serve"; "numerous", "personnel"
+toneq-en-041 C 90 85 75 72 0 | sound; "Parents with children" redundant; "balanced and equitable solution" and "requiring" in 3 slightly inflated
+toneq-en-041 D 85 70 55 70 0 | inflated: "perceived deficit in learning opportunities derived from", "posit", "home-based setting"; adds "hybrid model", "informal"
+toneq-en-041 E 98 50 85 50 0 | facts exact; only 1 is academic, 2 and 3 are near copies of the casual input
+toneq-en-042 A 92 90 88 50 0 | simple and clear; 2 "is a fair middle" slightly firmer; three near-identical versions
+toneq-en-042 B 75 82 80 82 1 | 2 drops "watching", adds "fair for everyone", states 61% as fact; 3 adds causal "Because of this"
+toneq-en-042 C 95 40 82 50 0 | barely simplified: long sentences, "productive", "accomplish", "compromise"; "Parents with children" redundant
+toneq-en-042 D 85 82 82 72 1 | 1 "miss seeing how others do their jobs" drops learning; 2 "productive" not simple; otherwise clear
+toneq-en-042 E 98 92 88 65 0 | clean; simple short sentences, all facts kept; 1 and 3 share a skeleton

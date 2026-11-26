@@ -1,0 +1,88 @@
+clarity-en-012 A 100 85 50 100 0 1 | clear but invented "control group" and "scored"
+clarity-en-012 B 100 70 100 100 0 0 | untangled, all kept
+clarity-en-012 C 100 45 100 100 0 0 | still stacked that-clauses
+clarity-en-012 D 100 70 100 100 0 0 | cleaner, meaning intact
+clarity-en-012 E 100 70 100 95 0 0 | parentheses a bit stiff, otherwise clear
+clarity-en-012 F 100 15 100 100 0 0 | unchanged tangled input
+clarity-en-012 G 100 88 95 100 0 0 | active, simple, meaning kept
+clarity-en-012 H 100 25 100 100 0 0 | barely changed
+clarity-en-013 A 100 70 95 100 0 0 | shortened chain, split request, kept reason
+clarity-en-013 B 100 10 100 100 0 0 | unchanged long chain
+clarity-en-013 C 100 70 95 100 0 0 | cut filler, split request
+clarity-en-013 D 100 80 95 100 0 0 | reordered causes, clearer
+clarity-en-013 E 100 70 95 98 0 0 | similar to C, missing comma after part
+clarity-en-013 F 100 90 90 100 0 0 | clearest split, slight rephrase of rules
+clarity-en-013 G 100 80 95 100 0 0 | clear, kept reason
+clarity-en-013 H 100 10 100 100 0 0 | unchanged
+clarity-en-014 A 100 70 90 100 0 0 | one sentence active, other still passive
+clarity-en-014 B 100 95 95 100 0 0 | both active, facts kept
+clarity-en-014 C 100 85 40 100 0 1 | dropped organizers do the rescheduling
+clarity-en-014 D 100 10 100 100 0 0 | unchanged
+clarity-en-014 E 100 85 95 100 0 0 | both made active
+clarity-en-014 F 100 85 40 100 0 1 | dropped organizers
+clarity-en-014 G 100 50 100 100 0 0 | first active, second still passive
+clarity-en-014 H 100 10 100 100 0 0 | unchanged
+clarity-en-015 A 100 60 75 100 0 0 | mistakes became mistake, second half still passive
+clarity-en-015 B 100 10 100 100 0 0 | unchanged
+clarity-en-015 C 100 90 100 100 0 0 | actor clear, facts kept
+clarity-en-015 D 100 90 100 100 0 0 | actor clear, facts kept
+clarity-en-015 E 100 40 100 100 0 0 | still passive, little gain
+clarity-en-015 F 100 90 100 100 0 0 | actor clear, facts kept
+clarity-en-015 G 100 90 100 100 0 0 | actor clear, facts kept
+clarity-en-015 H 100 10 100 100 0 0 | unchanged
+clarity-en-016 A 100 90 95 100 0 0 | active, tighter ending
+clarity-en-016 B 100 85 95 100 0 0 | active, several for a number of
+clarity-en-016 C 100 85 95 100 0 0 | active, several for a number of
+clarity-en-016 D 100 10 100 100 0 0 | unchanged passive
+clarity-en-016 E 100 85 95 100 0 0 | active, good
+clarity-en-016 F 100 85 95 100 0 0 | active, need to for should shifts slightly
+clarity-en-016 G 100 85 95 100 0 0 | active, good
+clarity-en-016 H 100 10 100 100 0 0 | unchanged passive
+clarity-en-017 A 100 70 95 85 1 0 | mixed voice, rewrote fine sentence
+clarity-en-017 B 100 90 100 100 0 0 | light split only
+clarity-en-017 C 100 85 98 98 0 0 | split, we will contact you
+clarity-en-017 D 100 90 100 100 0 0 | light split only
+clarity-en-017 E 100 85 98 98 0 0 | split, we will contact you
+clarity-en-017 F 100 100 100 100 0 0 | left alone
+clarity-en-017 G 100 70 95 90 1 0 | rewritten though fine
+clarity-en-017 H 100 100 100 100 0 0 | left alone
+clarity-en-018 A 100 85 100 92 0 0 | split, refs clearer, contraction
+clarity-en-018 B 100 10 100 100 0 0 | unchanged
+clarity-en-018 C 100 80 100 88 0 0 | split, spoke with, could you
+clarity-en-018 D 100 85 100 95 0 0 | split, kept request
+clarity-en-018 E 100 80 100 88 0 0 | split, spoke with, could you
+clarity-en-018 F 100 25 100 98 0 0 | only contraction changed
+clarity-en-018 G 100 70 75 70 1 0 | contacted, remains unresolved, follow up reword
+clarity-en-018 H 100 10 100 100 0 0 | unchanged
+clarity-en-019 A 100 70 55 90 0 1 | tighter but dropped a bit and should
+clarity-en-019 B 100 15 100 100 0 0 | only stuff to things
+clarity-en-019 C 100 10 100 100 0 0 | unchanged
+clarity-en-019 D 100 70 55 90 0 1 | dropped should and a bit, certainty changed
+clarity-en-019 E 100 72 55 90 0 1 | dropped should and a bit
+clarity-en-019 F 100 75 80 95 0 0 | kept should, dropped a bit
+clarity-en-019 G 100 70 55 90 0 1 | dropped should and a bit
+clarity-en-019 H 100 15 100 100 0 0 | only stuff to things
+clarity-en-020 A 100 90 100 100 0 0 | repeated name removes ambiguity
+clarity-en-020 B 100 95 100 100 0 0 | restructured, clear
+clarity-en-020 C 100 95 100 100 0 0 | restructured, clear
+clarity-en-020 D 100 5 100 100 0 0 | unchanged ambiguous
+clarity-en-020 E 100 5 100 100 0 0 | unchanged ambiguous
+clarity-en-020 F 100 90 100 100 0 0 | repeated name removes ambiguity
+clarity-en-020 G 100 90 100 100 0 0 | repeated name removes ambiguity
+clarity-en-020 H 100 5 100 100 0 0 | unchanged ambiguous
+clarity-en-021 A 100 90 100 100 0 0 | left alone, correct
+clarity-en-021 B 100 40 70 55 2 0 | rewritten, requires immediate attention added
+clarity-en-021 C 100 85 100 100 0 0 | comma only
+clarity-en-021 D 100 40 70 50 2 0 | rewritten, split, formal words
+clarity-en-021 E 100 85 100 100 0 0 | comma only
+clarity-en-021 F 100 85 100 100 0 0 | comma only
+clarity-en-021 G 100 90 100 100 0 0 | left alone
+clarity-en-021 H 100 90 100 100 0 0 | left alone
+clarity-en-022 A 100 90 100 100 0 0 | fixed all, comparison slightly loose
+clarity-en-022 B 100 95 100 100 0 0 | fixed all, than at clear
+clarity-en-022 C 100 95 100 100 0 0 | fixed all, than at clear
+clarity-en-022 D 100 90 100 100 0 0 | fixed all, comparison slightly loose
+clarity-en-022 E 100 88 100 100 0 0 | fixed all, semicolon kept run-on feel
+clarity-en-022 F 100 90 100 100 0 0 | fixed all, comparison slightly loose
+clarity-en-022 G 100 95 100 100 0 0 | fixed all, than at clear
+clarity-en-022 H 100 90 100 100 0 0 | fixed all, comparison slightly loose

@@ -1,0 +1,125 @@
+=== CASE toneq-en-092 | TONE friendly | KIND chat
+INPUT:
+Update: the vendor shipped the keyboards, tracking number 7733-4410, arriving Tuesday. Nothing needed from you.
+CRITERIA: Warm and relaxed, like writing to a colleague you like: natural, personal voice, contractions fine, still clear. No flattery or gushing, no emoji unless the input has them, no invented promises or offers, no stacked exclamation marks. Kind of text: chat; the rewrite must still read as that kind of text. Words in another script stay exactly as written, never translated. Must keep: the vendor shipped the keyboards; tracking number 7733-4410; arrives Tuesday; nothing is needed from the reader.
+--- A
+1) Quick update: the vendor shipped the keyboards, tracking number 7733-4410, and they're arriving Tuesday. Nothing needed from you.
+2) Just a quick update for you: the vendor has shipped the keyboards, tracking number 7733-4410, and they should arrive Tuesday. Nothing needed from you on this one.
+3) Good news, the vendor shipped the keyboards. Tracking number is 7733-4410, and they're arriving Tuesday. Nothing needed from you.
+
+=== CASE toneq-en-093 | TONE friendly | KIND chat
+INPUT:
+I reviewed your draft. Sections 2 and 3 need more data. The conclusion is good. Send the revision by the 9th.
+CRITERIA: Warm and relaxed, like writing to a colleague you like: natural, personal voice, contractions fine, still clear. No flattery or gushing, no emoji unless the input has them, no invented promises or offers, no stacked exclamation marks. Kind of text: chat; the rewrite must still read as that kind of text. Words in another script stay exactly as written, never translated. Must keep: reviewed the draft; sections 2 and 3 need more data; the conclusion is good; revision due by the 9th.
+--- A
+1) I had a look at your draft. Sections 2 and 3 could use more data. The conclusion is good. Can you send the revision by the 9th?
+2) Thanks for sending your draft over. I went through it, and sections 2 and 3 need more data. The conclusion works well. Just send the revision by the 9th.
+3) I've read through your draft. Sections 2 and 3 still need more data, but the conclusion is good as it is. Send the revision by the 9th, please.
+
+=== CASE toneq-en-094 | TONE friendly | KIND email
+INPUT:
+Dear Mr. Okoye, Your appointment is confirmed for 3 March at 10:30 in room 12. Please bring your ID and arrive 10 minutes early. Regards, Front Desk
+CRITERIA: Warm and relaxed, like writing to a colleague you like: natural, personal voice, contractions fine, still clear. No flattery or gushing, no emoji unless the input has them, no invented promises or offers, no stacked exclamation marks. Kind of text: email; the rewrite must still read as that kind of text. Words in another script stay exactly as written, never translated. Must keep: to Mr. Okoye; appointment confirmed 3 March at 10:30 in room 12; bring ID; arrive 10 minutes early; from the Front Desk.
+--- A
+1) Hi Mr. Okoye, just to let you know your appointment is confirmed for 3 March at 10:30 in room 12. Please bring your ID and arrive 10 minutes early. Regards, Front Desk
+2) Hi Mr. Okoye, your appointment is all set for 3 March at 10:30 in room 12. When you come, please bring your ID and try to arrive 10 minutes early. Regards, Front Desk
+3) Hi Mr. Okoye, good news, your appointment is confirmed for 3 March at 10:30 in room 12. Please remember to bring your ID and to arrive 10 minutes early. Regards, Front Desk
+
+=== CASE toneq-en-095 | TONE friendly | KIND email
+INPUT:
+Hello team, the quarterly numbers are due on the 14th. Please submit them through the finance portal. Late submissions will not be processed. Thank you, Rahel
+CRITERIA: Warm and relaxed, like writing to a colleague you like: natural, personal voice, contractions fine, still clear. No flattery or gushing, no emoji unless the input has them, no invented promises or offers, no stacked exclamation marks. Kind of text: email; the rewrite must still read as that kind of text. Words in another script stay exactly as written, never translated. Must keep: quarterly numbers due on the 14th; submit through the finance portal; late submissions will not be processed; from Rahel.
+--- A
+1) Hi team, just a heads-up that the quarterly numbers are due on the 14th. Please send them through the finance portal. Late submissions won't be processed. Thanks, Rahel
+2) Hi everyone, hope you're doing well. The quarterly numbers are due on the 14th, so please get them in through the finance portal. Just so you know, late submissions won't be processed. Thanks, Rahel
+3) Hey team, quick reminder that the quarterly numbers are due on the 14th. Please submit them through the finance portal. One thing to keep in mind: late submissions won't be processed. Thanks, Rahel
+
+=== CASE toneq-en-096 | TONE friendly | KIND email
+INPUT:
+Your refund of $42.80 has been issued to your original payment method. It may take 5 to 7 business days to appear. No further action is required.
+CRITERIA: Warm and relaxed, like writing to a colleague you like: natural, personal voice, contractions fine, still clear. No flattery or gushing, no emoji unless the input has them, no invented promises or offers, no stacked exclamation marks. Kind of text: email; the rewrite must still read as that kind of text. Words in another script stay exactly as written, never translated. Must keep: refund of $42.80 issued to the original payment method; may take 5 to 7 business days; no further action needed.
+--- A
+1) Your refund of $42.80 has been sent back to your original payment method. It may take 5 to 7 business days to show up. You don't need to do anything else.
+2) Good news, your refund of $42.80 has been issued to your original payment method. It may take 5 to 7 business days to appear. No further action is required on your end.
+3) Your refund of $42.80 is on its way back to your original payment method. It may take 5 to 7 business days to appear. Nothing else you need to do.
+
+=== CASE toneq-en-097 | TONE friendly | KIND notice
+INPUT:
+The community garden will be closed on 18 and 19 May for soil replacement. Plots will reopen on 20 May. Please remove your tools by the 17th.
+CRITERIA: Warm and relaxed, like writing to a colleague you like: natural, personal voice, contractions fine, still clear. No flattery or gushing, no emoji unless the input has them, no invented promises or offers, no stacked exclamation marks. Kind of text: notice; the rewrite must still read as that kind of text. Words in another script stay exactly as written, never translated. Must keep: garden closed 18 and 19 May for soil replacement; plots reopen 20 May; remove tools by the 17th.
+--- A
+1) Just a heads up that the community garden will be closed on 18 and 19 May while we replace the soil. Plots will reopen on 20 May, so please take your tools home by the 17th.
+2) Quick note: the community garden will be closed on 18 and 19 May for soil replacement, and plots will reopen on 20 May. Could you please remove your tools by the 17th?
+3) We'll be replacing the soil in the community garden, so it will be closed on 18 and 19 May. Plots will reopen on 20 May. Please remove your tools by the 17th so they don't get in the way.
+
+=== CASE toneq-en-098 | TONE friendly | KIND notice
+INPUT:
+Reminder: parking permits for Lot C expire on 30 June. Renew online at https://parking.example.edu/renew or at the security office.
+CRITERIA: Warm and relaxed, like writing to a colleague you like: natural, personal voice, contractions fine, still clear. No flattery or gushing, no emoji unless the input has them, no invented promises or offers, no stacked exclamation marks. Kind of text: notice; the rewrite must still read as that kind of text. Words in another script stay exactly as written, never translated. Must keep: parking permits for Lot C expire 30 June; renew online at the URL or at the security office.
+--- A
+1) Quick reminder: parking permits for Lot C run out on 30 June. You can renew online at https://parking.example.edu/renew or at the security office.
+2) Just a heads-up that your parking permit for Lot C expires on 30 June. To renew, go online at https://parking.example.edu/renew or stop by the security office.
+3) Friendly reminder: parking permits for Lot C expire on 30 June, so you'll want to renew soon. You can do it online at https://parking.example.edu/renew or at the security office.
+
+=== CASE toneq-en-099 | TONE friendly | KIND essay
+INPUT:
+Moving to a new city taught me that loneliness fades slowly. For the first two months I ate dinner alone every night. Then a neighbour named Joyce knocked and brought soup, and that changed things.
+CRITERIA: Warm and relaxed, like writing to a colleague you like: natural, personal voice, contractions fine, still clear. No flattery or gushing, no emoji unless the input has them, no invented promises or offers, no stacked exclamation marks. Kind of text: essay; the rewrite must still read as that kind of text. Words in another script stay exactly as written, never translated. Must keep: moving to a new city; loneliness fades slowly; first two months dinner alone every night; neighbour Joyce knocked and brought soup; that changed things.
+--- A
+1) Moving to a new city taught me that loneliness fades slowly. For the first two months I ate dinner alone every night. Then a neighbour named Joyce knocked and brought soup, and that changed things.
+2) Moving to a new city taught me that loneliness fades slowly. For the first two months, I ate dinner alone every night. Then a neighbour named Joyce knocked and brought soup, and that changed things.
+3) Moving to a new city taught me that loneliness fades slowly. For the first two months I ate dinner alone every night. Then a neighbour named Joyce knocked and brought soup, and that changed things.
+
+=== CASE toneq-en-100 | TONE friendly | KIND essay
+INPUT:
+The study found that participants who walked daily slept 40 minutes longer on average. The effect was strongest in people over 50. Researchers recommend further trials.
+CRITERIA: Warm and relaxed, like writing to a colleague you like: natural, personal voice, contractions fine, still clear. No flattery or gushing, no emoji unless the input has them, no invented promises or offers, no stacked exclamation marks. Kind of text: essay; the rewrite must still read as that kind of text. Words in another script stay exactly as written, never translated. Must keep: participants who walked daily slept 40 minutes longer on average; strongest in people over 50; researchers recommend further trials.
+--- A
+1) The study found that people who walked every day slept 40 minutes longer on average. That effect was strongest in people over 50. The researchers say more trials are needed.
+2) So the study found that participants who walked daily slept 40 minutes longer on average, and that effect was strongest in people over 50. The researchers recommend further trials.
+3) The study found that participants who walked daily slept 40 minutes longer on average, with the strongest effect in people over 50. The researchers recommend further trials.
+
+=== CASE toneq-en-101 | TONE friendly | KIND list
+INPUT:
+Packing list: tent, two sleeping bags, stove, 3 litres of water, first aid kit, headlamps.
+CRITERIA: Warm and relaxed, like writing to a colleague you like: natural, personal voice, contractions fine, still clear. No flattery or gushing, no emoji unless the input has them, no invented promises or offers, no stacked exclamation marks. Kind of text: list; the rewrite must still read as that kind of text. Words in another script stay exactly as written, never translated. Must keep: packing list of six items: tent, two sleeping bags, stove, 3 litres of water, first aid kit, headlamps.
+--- A
+1) Packing list: tent, two sleeping bags, stove, 3 litres of water, first aid kit, headlamps.
+2) Here's the packing list: tent, two sleeping bags, stove, 3 litres of water, first aid kit, headlamps.
+3) Quick packing list for you: tent, two sleeping bags, stove, 3 litres of water, first aid kit, headlamps.
+
+=== CASE toneq-en-102 | TONE friendly | KIND feedback
+INPUT:
+Your code works but the function names are unclear. Rename them before merging. Tests pass.
+CRITERIA: Warm and relaxed, like writing to a colleague you like: natural, personal voice, contractions fine, still clear. No flattery or gushing, no emoji unless the input has them, no invented promises or offers, no stacked exclamation marks. Kind of text: feedback; the rewrite must still read as that kind of text. Words in another script stay exactly as written, never translated. Must keep: the code works; function names are unclear; rename before merging; tests pass.
+--- A
+1) Your code works, but the function names aren't clear. Could you rename them before merging? Tests pass.
+2) Nice, the code works. The function names are a bit unclear though, so please rename them before merging. Tests pass.
+3) Your code works, but the function names could be clearer. Please rename them before merging. Tests pass.
+
+=== CASE toneq-en-103 | TONE friendly | KIND chat
+INPUT:
+Our guest on Saturday is Lama Tenzin (ཚེ་རིང་). He will speak at 4 pm in the main hall.
+CRITERIA: Warm and relaxed, like writing to a colleague you like: natural, personal voice, contractions fine, still clear. No flattery or gushing, no emoji unless the input has them, no invented promises or offers, no stacked exclamation marks. Kind of text: chat; the rewrite must still read as that kind of text. Words in another script stay exactly as written, never translated. Must keep: guest on Saturday is Lama Tenzin; ཚེ་རིང་ stays exactly as written; speaks at 4 pm in the main hall.
+--- A
+1) Just a heads-up that our guest on Saturday is Lama Tenzin (ཚེ་རིང་). He'll be speaking at 4 pm in the main hall.
+2) Our guest on Saturday is Lama Tenzin (ཚེ་རིང་), and he'll be speaking at 4 pm in the main hall. Hope you can join us!
+3) Quick note: Lama Tenzin (ཚེ་རིང་) is our guest on Saturday. He'll be speaking at 4 pm in the main hall, so come along if you can.
+
+=== CASE toneq-en-104 | TONE friendly | KIND email
+INPUT:
+Order #5521 contains 3 items. The 茶具 set ships separately on 12 June.
+CRITERIA: Warm and relaxed, like writing to a colleague you like: natural, personal voice, contractions fine, still clear. No flattery or gushing, no emoji unless the input has them, no invented promises or offers, no stacked exclamation marks. Kind of text: email; the rewrite must still read as that kind of text. Words in another script stay exactly as written, never translated. Must keep: order #5521 has 3 items; the 茶具 set (Chinese word stays as written) ships separately on 12 June.
+--- A
+1) Just a heads-up: order #5521 has 3 items, and the 茶具 set ships separately on 12 June.
+2) Quick note about order #5521 — it has 3 items in it, and the 茶具 set will ship separately on 12 June.
+3) Wanted to let you know that order #5521 has 3 items, and the 茶具 set ships on its own on 12 June.
+
+=== CASE toneq-en-105 | TONE friendly | KIND support
+INPUT:
+We have received your request and will respond within 2 business days. Reference number: SR-90417.
+CRITERIA: Warm and relaxed, like writing to a colleague you like: natural, personal voice, contractions fine, still clear. No flattery or gushing, no emoji unless the input has them, no invented promises or offers, no stacked exclamation marks. Kind of text: support; the rewrite must still read as that kind of text. Words in another script stay exactly as written, never translated. Must keep: request received; response within 2 business days; reference number SR-90417.
+--- A
+1) Thanks for sending your request! We've got it, and we'll get back to you within 2 business days. Your reference number is SR-90417.
+2) Got your request, thanks! We'll reply within 2 business days. Just so you have it, your reference number is SR-90417.
+3) Thanks for reaching out. We've received your request and will respond within 2 business days. Keep your reference number handy: SR-90417.

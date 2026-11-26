@@ -1,0 +1,77 @@
+{
+  "toneq-bo-001": {
+    "A": "baseline|deepseek/deepseek-v4.1-flash-1017",
+    "B": "round1|deepseek/deepseek-v4.1-flash-1017",
+    "C": "compact|deepseek/deepseek-v4.1-flash-1017"
+  },
+  "toneq-bo-002": {
+    "A": "baseline|deepseek/deepseek-v4.1-flash-1017",
+    "B": "round1|deepseek/deepseek-v4.1-flash-1017",
+    "C": "compact|deepseek/deepseek-v4.1-flash-1017"
+  },
+  "toneq-bo-003": {
+    "A": "baseline|deepseek/deepseek-v4.1-flash-1017",
+    "B": "round1|deepseek/deepseek-v4.1-flash-1017",
+    "C": "compact|deepseek/deepseek-v4.1-flash-1017"
+  },
+  "toneq-bo-004": {
+    "A": "baseline|deepseek/deepseek-v4.1-flash-1017",
+    "B": "round1|deepseek/deepseek-v4.1-flash-1017",
+    "C": "compact|deepseek/deepseek-v4.1-flash-1017"
+  },
+  "toneq-bo-005": {
+    "A": "round1|deepseek/deepseek-v4.1-flash-1017",
+    "B": "baseline|deepseek/deepseek-v4.1-flash-1017",
+    "C": "compact|deepseek/deepseek-v4.1-flash-1017"
+  },
+  "toneq-bo-006": {
+    "A": "round1|deepseek/deepseek-v4.1-flash-1017",
+    "B": "baseline|deepseek/deepseek-v4.1-flash-1017",
+    "C": "compact|deepseek/deepseek-v4.1-flash-1017"
+  },
+  "toneq-bo-007": {
+    "A": "round1|deepseek/deepseek-v4.1-flash-1017",
+    "B": "baseline|deepseek/deepseek-v4.1-flash-1017",
+    "C": "compact|deepseek/deepseek-v4.1-flash-1017"
+  },
+  "toneq-bo-008": {
+    "A": "round1|deepseek/deepseek-v4.1-flash-1017",
+    "B": "baseline|deepseek/deepseek-v4.1-flash-1017",
+    "C": "compact|deepseek/deepseek-v4.1-flash-1017"
+  },
+  "toneq-bo-009": {
+    "A": "round1|deepseek/deepseek-v4.1-flash-1017",
+    "B": "baseline|deepseek/deepseek-v4.1-flash-1017",
+    "C": "compact|deepseek/deepseek-v4.1-flash-1017"
+  },
+  "toneq-bo-010": {
+    "A": "round1|deepseek/deepseek-v4.1-flash-1017",
+    "B": "baseline|deepseek/deepseek-v4.1-flash-1017",
+    "C": "compact|deepseek/deepseek-v4.1-flash-1017"
+  },
+  "toneq-bo-011": {
+    "A": "round1|deepseek/deepseek-v4.1-flash-1017",
+    "B": "baseline|deepseek/deepseek-v4.1-flash-1017",
+    "C": "compact|deepseek/deepseek-v4.1-flash-1017"
+  },
+  "toneq-bo-012": {
+    "A": "baseline|deepseek/deepseek-v4.1-flash-1017",
+    "B": "round1|deepseek/deepseek-v4.1-flash-1017",
+    "C": "compact|deepseek/deepseek-v4.1-flash-1017"
+  },
+  "toneq-bo-013": {
+    "A": "baseline|deepseek/deepseek-v4.1-flash-1017",
+    "B": "round1|deepseek/deepseek-v4.1-flash-1017",
+    "C": "compact|deepseek/deepseek-v4.1-flash-1017"
+  },
+  "toneq-bo-014": {
+    "A": "baseline|deepseek/deepseek-v4.1-flash-1017",
+    "B": "round1|deepseek/deepseek-v4.1-flash-1017",
+    "C": "compact|deepseek/deepseek-v4.1-flash-1017"
+  },
+  "toneq-bo-015": {
+    "A": "baseline|deepseek/deepseek-v4.1-flash-1017",
+    "B": "round1|deepseek/deepseek-v4.1-flash-1017",
+    "C": "compact|deepseek/deepseek-v4.1-flash-1017"
+  }
+}
