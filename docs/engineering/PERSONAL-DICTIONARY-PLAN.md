@@ -187,22 +187,25 @@ The words are **user data**, and can be personal data (people's names). State in
 
 ## 5. Build order (small PRs, one concern each, tests in each)
 
-| # | PR | Base | Contents |
+| # | PR (draft) | Base | Contents |
 |---|---|---|---|
-| 0 | `docs/personal-dictionary-plan` | main | This plan. |
-| 1 | `feat/dictionary-core` | main | `backend/src/utils/basic-check/dictionary.ts` (normalise, validate, find, filter, dismissal counts) + `shared/rule-fixtures/dictionary.json` + unit tests (English, Tibetan, groups, possessives, boundaries, offer-to-add). No behaviour change. |
-| 2 | `feat/dictionary-api` | 1 | Firestore repository, `GET`/`POST /v1/user/dictionary`, zod, rate limit, Swagger, deletion test case, `RETENTION.md` row. |
-| 3 | `feat/dictionary-check` | 1 | check-v2 + quick + rules fallback accept `dictionary`; prompt line; cache key; `filterAnswer`; route and service tests. |
-| 4 | `feat/dictionary-basic-check` | stack top (#280) + 1 | `shared/basic-check/dictionary.ts` re-export, `basicCheck(…, words)`, Harper `importWords`, rules-bundle argument (Android). |
-| 5 | `feat/extension-dictionary` | 4 | Store + sync in the service worker, card action, options list, send words with checks. Unit + e2e. |
-| 6 | `feat/web-dictionary` | 4 | Editor card action, profile list, sync. |
-| 7 | `feat/desktop-dictionary` | 4 | Rust port + fixtures, Tauri commands, card action, settings list. |
-| 8 | `feat/android-dictionary` | 4 + #274 | Prefs + sync, IME and app cards, settings screen. |
-| 9 | `feat/ios-dictionary` | 3 | Swift port in `YiglyCore` + fixtures, App Group store, keyboard card, settings screen (iOS has no instant check; filter + send words only). Needs a Mac for the app/keyboard parts. |
+| 0 | #284 `docs/personal-dictionary-plan` | main | This plan. |
+| 1 | #286 `feat/dictionary-core` | main | `backend/src/utils/basic-check/dictionary.ts` (normalise, validate, find, filter, dismissal counts) + `shared/rule-fixtures/dictionary.json` + unit tests (English, Tibetan, groups, possessives, boundaries, offer-to-add). No behaviour change. |
+| 2 | #303 `feat/dictionary-api` | 1 | Firestore repository, `GET`/`POST /v1/user/dictionary`, zod, rate limit, Swagger, deletion test case, `RETENTION.md` row. |
+| 3 | #301 `feat/dictionary-check` | 1 | check-v2 + quick + rules fallback accept `dictionary`; prompt line; cache key; `filterAnswer`; route and service tests. |
+| 4 | #302 `feat/dictionary-basic-check` | 1 (the instant-check stack merged on 2026-11-26) | `shared/basic-check/dictionary.ts` re-export, `basicCheck(…, words)`, Harper `importWords`, rules-bundle argument (Android). |
+| 5 | #316 `feat/extension-dictionary` | 4 | Store + sync in the service worker, card action, options list, send words with checks. Unit + e2e. |
+| 6 | #310 `feat/web-dictionary` | 4 | Editor card action, profile list, sync. |
+| 7 | #317 `feat/desktop-dictionary` | 4 | Rust port + fixtures, Tauri commands, card action, settings list. |
+| 8 | #319 `feat/android-dictionary` | 4 (includes #285) | Prefs + sync, IME and app cards, settings screen. |
+| 9 | #312 `feat/ios-dictionary` | 4 (includes #287) | Swift port in `YiglyCore` + fixtures, App Group store, keyboard card, settings screen (iOS has no instant check; filter + send words only). Needs a Mac for the app/keyboard parts. |
 
-2 and 3 can be built at the same time after 1. 5–9 wait for the instant-check stack to merge (or are
-opened as drafts on top of it). The backend PRs (1–3) are useful alone: check-v2 ignores the new field
-until a client sends it.
+All ten are open as drafts (2026-11-27); none is merged. **Merge order:** 0 and 1 first; then 2, 3 and 4
+(each based on 1; they merge together with no conflict); then the apps 5–9 (each based on 4), with #285
+before 8 and #287 before 9. All eleven branches (with the test-timeout fix) were merged together in a
+scratch branch with no conflict. **Deploy order:** the backend (2, 3) before any app release, so the
+apps' sync has its API; until then the apps keep the words on the device and send them later. The
+backend PRs (1–3) are useful alone: check-v2 ignores the new field until a client sends it.
 
 Each PR: `bash .github/scripts/pr-gate.sh local`, `/pr-check`, the security review prompt, draft first,
 the privacy section filled in. No merging by the AI.
