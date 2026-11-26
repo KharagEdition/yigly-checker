@@ -57,11 +57,12 @@ cmd_areas() {
     case "$f" in
       # The extension bundles the Tibetan engine from these backend files (Extension/src/bg/tibetan-engine.js),
       # and Android runs it from shared/rules-bundle (built by tools/rules-bundle), so a change to them is
-      # tested and built in all three areas.
+      # tested and built in all three areas. The bundle's test fixture is sampled from
+      # benchmark/data/grammar/bo.jsonl, so a change there must rebuild it too ("Rules bundle out of date").
       backend/src/utils/tibetan/*|backend/src/utils/grammar-diff.ts|backend/src/utils/language.detector.ts) backend=true; extension=true; android=true ;;
       backend/*) backend=true ;;
       Web/landing/*|netlify.toml) web=true ;;
-      Android/*|tools/rules-bundle/*) android=true ;;
+      Android/*|tools/rules-bundle/*|benchmark/data/grammar/bo.jsonl) android=true ;;
       iOS/*) ios=true ;;
       Desktop/*) desktop=true ;;
       Extension/*) extension=true ;;

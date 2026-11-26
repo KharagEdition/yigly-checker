@@ -101,5 +101,15 @@ out=$(gate_areas "$WORK/keyboard")
 result "keyboard fixtures still rebuild Android" "android=true" "$out"
 result "keyboard fixtures do not mark the extension" "extension=false" "$out"
 
+new_repo "$WORK/benchmark"
+mkdir -p benchmark/data/grammar && echo '{}' > benchmark/data/grammar/bo.jsonl
+git add -A && git commit -qm "Tibetan benchmark data"
+out=$(gate_areas "$WORK/benchmark")
+result "the Tibetan benchmark data marks Android (the rules bundle's fixture is sampled from it)" "android=true" "$out"
+echo '{}' > benchmark/data/grammar/en.jsonl
+git add -A && git commit -qm "English benchmark data"
+out=$(cd "$WORK/benchmark" && GITHUB_ACTIONS=false GITHUB_OUTPUT= bash "$GATE" areas HEAD~1 HEAD 2>&1)
+result "the English benchmark data does not mark Android" "android=false" "$out"
+
 echo "$PASS passed, $FAILN failed"
 [ "$FAILN" = 0 ]
