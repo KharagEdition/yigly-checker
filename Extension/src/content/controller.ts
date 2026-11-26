@@ -491,10 +491,13 @@ export class Controller {
     // need not be loaded at all).
     if (s.status === "checking" || (s.status === "ready" && s.checkedText === text)) return;
     if (text === this.basicText || this.checkOrphaned()) return;
+    // Marks the text as being checked, so a pause in typing does not ask again meanwhile.
     this.basicText = text;
     const res = await this.opts.ask<CheckAnswer>({ action: "basic", text });
     if (!res.ok || this.orphaned || !this.settings().basicCheck) return;
-    this.session.finishBasic(text, res.data ?? {});
+    // Not taken (a full check started meanwhile, or the user typed): forget the run, so a full
+    // check that then fails lets the basic check run on this text again (armBasic skips basicText).
+    if (!this.session.finishBasic(text, res.data ?? {}) && this.basicText === text) this.basicText = null;
     this.schedule();
   }
 

@@ -527,11 +527,12 @@ export class CheckSession {
    * runs; they are thrown away when the user has typed since, while a full check runs, or when the
    * full check has already checked this text (its answer is better). Earlier basic fixes are
    * replaced; the full check's fixes stay, and a basic fix on the same words is dropped.
+   * Returns whether the answer was taken.
    */
-  finishBasic(text: string, answer: CheckAnswer): void {
+  finishBasic(text: string, answer: CheckAnswer): boolean {
     const s = this.st;
-    if (s.text !== text || s.status === "checking") return;
-    if (s.checkedText === text && s.status === "ready") return;
+    if (s.text !== text || s.status === "checking") return false;
+    if (s.checkedText === text && s.status === "ready") return false;
     const full = s.issues.filter((i) => !i.basic);
     let next = full.reduce((m, i) => Math.max(m, i.id + 1), 0);
     const found = anchor(toIssues(answer), text)
@@ -539,6 +540,7 @@ export class CheckSession {
       .filter((i) => !full.some((f) => i.start < f.end && f.start < i.end))
       .map((i): ReviewIssue => ({ ...i, id: next++, basic: true }));
     s.issues = [...full, ...found];
+    return true;
   }
 
   /** The basic check was turned off: its fixes go. */
