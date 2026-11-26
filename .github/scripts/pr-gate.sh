@@ -55,11 +55,12 @@ cmd_areas() {
   files=$(changed_files "$base" "$head")
   while IFS= read -r f; do
     case "$f" in
-      # The extension bundles the Tibetan engine from these backend files (Extension/src/bg/tibetan-engine.js),
-      # and Android runs it from shared/rules-bundle (built by tools/rules-bundle), so a change to them is
-      # tested and built in all three areas. The bundle's test fixture is sampled from
-      # benchmark/data/grammar/bo.jsonl, so a change there must rebuild it too ("Rules bundle out of date").
-      backend/src/utils/tibetan/*|backend/src/utils/grammar-diff.ts|backend/src/utils/language.detector.ts) backend=true; extension=true; android=true ;;
+      # The extension and the website bundle the Tibetan engine from these backend files
+      # (shared/basic-check/tibetan-engine.js), and Android runs it from shared/rules-bundle (built by
+      # tools/rules-bundle), so a change to them is tested and built in all four areas. The bundle's test
+      # fixture is sampled from benchmark/data/grammar/bo.jsonl, so a change there must rebuild it too
+      # ("Rules bundle out of date").
+      backend/src/utils/tibetan/*|backend/src/utils/grammar-diff.ts|backend/src/utils/language.detector.ts) backend=true; extension=true; web=true; android=true ;;
       backend/*) backend=true ;;
       Web/landing/*|netlify.toml) web=true ;;
       Android/*|tools/rules-bundle/*|benchmark/data/grammar/bo.jsonl) android=true ;;
@@ -68,6 +69,11 @@ cmd_areas() {
       Extension/*) extension=true ;;
       # Browser-extension review fixtures: not keyboard fixtures, so Android and iOS are not rebuilt.
       shared/review-fixtures/*) extension=true ;;
+      # The basic check's shared code and its contract: the extension and the website's instant check
+      # bundle it (tests in Extension/tests/unit/ and Web/landing/src/), and tools/rules-bundle builds
+      # Android's shared/rules-bundle and shared/rule-fixtures/tibetan-quick-check.json from it, so Android
+      # runs the bundle check and its tests. No iOS code reads them yet.
+      shared/basic-check/*|shared/rule-fixtures/*) extension=true; web=true; android=true ;;
       shared/*) android=true; ios=true ;;
       .github/*) ci=true ;;
     esac

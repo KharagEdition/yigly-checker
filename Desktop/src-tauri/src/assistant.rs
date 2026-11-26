@@ -165,6 +165,9 @@ pub struct Assistant {
     card_anchor: Mutex<Option<Rect>>,
     /// The card was opened by a hover: it closes when the mouse leaves word and card.
     hover_opened: AtomicBool,
+    /// The window that has the keyboard for a text field (the Translate language search) and the
+    /// window that was in front before it.
+    keyboard: Mutex<Option<(String, isize)>>,
     cmd: Mutex<Option<mpsc::Sender<Cmd>>>,
     /// The tray's "Pause Yigly" item (see [Assistant::set_pause_item]).
     pause_item: Mutex<Option<CheckMenuItem<tauri::Wry>>>,
@@ -214,6 +217,7 @@ impl Assistant {
             focus_issue: Mutex::new(None),
             card_anchor: Mutex::new(None),
             hover_opened: AtomicBool::new(false),
+            keyboard: Mutex::new(None),
             cmd: Mutex::new(None),
             pause_item: Mutex::new(None),
             popup,
@@ -449,6 +453,7 @@ impl Assistant {
         self.hover_opened.store(false, Ordering::SeqCst);
         *self.focus_issue.lock().unwrap() = None;
         *self.card_anchor.lock().unwrap() = None;
+        self.drop_keyboard(CARD);
         if let Some(card) = self.window(CARD) {
             let _ = card.set_focusable(false);
             let _ = card.hide();
@@ -672,7 +677,8 @@ impl Assistant {
                     }
                     std::thread::sleep(POPUP_WATCH_TICK);
                     let (esc, down) = (text_access::escape_down(), text_access::mouse_button_down());
-                    if esc && !esc_before {
+                    // Escape in the language search belongs to the field (it clears the search).
+                    if esc && !esc_before && !me.has_keyboard(SELECT_POPUP) {
                         me.close_popup();
                     } else if down && !down_before && me.settings.lock().unwrap().close_selection_popup_on_outside_click {
                         if let Some((x, y)) = text_access::cursor_pos() {
@@ -1136,7 +1142,69 @@ impl Assistant {
         }
     }
 
+    /// Whether `label`'s window has the keyboard for a text field now.
+    pub fn has_keyboard(&self, label: &str) -> bool {
+        self.keyboard.lock().unwrap().as_ref().is_some_and(|k| k.0 == label)
+    }
+
+    /// Lets the card or the popup take the keyboard for a text field (`on`), or gives it back.
+    /// Both windows are never focusable otherwise, so the app being written in keeps its caret and
+    /// selection. On giving back, the app that was in front is brought back, unless the user has
+    /// clicked into another window meanwhile.
+    pub fn set_keyboard(&self, label: &str, on: bool) {
+        if label != CARD && label != SELECT_POPUP {
+            return;
+        }
+        let Some(w) = self.window(label) else { return };
+        if on {
+            let mut k = self.keyboard.lock().unwrap();
+            if k.as_ref().is_some_and(|k| k.0 == label) {
+                return;
+            }
+            // Another window that had it (the card's, then the popup's): it gives way.
+            let previous = match k.take() {
+                Some((other, prev)) => {
+                    drop(k);
+                    if let Some(o) = self.window(&other) {
+                        let _ = o.set_focusable(false);
+                    }
+                    prev
+                }
+                None => {
+                    drop(k);
+                    text_access::foreground_window()
+                }
+            };
+            *self.keyboard.lock().unwrap() = Some((label.to_string(), previous));
+            let _ = w.set_focusable(true);
+            let _ = w.set_focus();
+        } else {
+            let taken = {
+                let mut k = self.keyboard.lock().unwrap();
+                if k.as_ref().is_some_and(|k| k.0 == label) { k.take() } else { None }
+            };
+            let Some((_, previous)) = taken else { return };
+            let own = w.hwnd().map(|h| h.0 as isize).unwrap_or(0);
+            let _ = w.set_focusable(false);
+            text_access::restore_foreground(previous, own);
+        }
+    }
+
+    /// The window closes: it has no keyboard any more, and nothing is brought to the front.
+    fn drop_keyboard(&self, label: &str) {
+        let had = {
+            let mut k = self.keyboard.lock().unwrap();
+            if k.as_ref().is_some_and(|k| k.0 == label) { k.take().is_some() } else { false }
+        };
+        if had {
+            if let Some(w) = self.window(label) {
+                let _ = w.set_focusable(false);
+            }
+        }
+    }
+
     pub fn close_popup(&self) {
+        self.drop_keyboard(SELECT_POPUP);
         self.popup.close();
         {
             let mut w = self.sel.lock().unwrap();

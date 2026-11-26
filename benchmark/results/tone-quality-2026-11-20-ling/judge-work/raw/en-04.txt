@@ -1,0 +1,27 @@
+toneq-en-022 A 95 80 90 55 0 | facts kept; rewrite 2 barely shorter; 1 and 3 share a skeleton
+toneq-en-022 B 70 85 80 60 2 | rewrites 1 and 3 drop explicit "not paid yet"; dash rhythm; "dated" for sent
+toneq-en-022 C 98 75 85 50 0 | facts kept; rewrite 2 barely shorter with dash; 1 and 3 near copies
+toneq-en-022 D 95 90 90 65 0 | clean; all clearly shorter; 1 and 2 similar skeleton
+toneq-en-023 A 92 45 85 35 0 | rewrites 2 and 3 nearly the input, not simplified; 1 drops "each time"
+toneq-en-023 B 100 85 88 70 0 | clean and simple; drops "Dear Sir or Madam", weaker email form
+toneq-en-023 C 100 65 85 20 0 | rewrites 1 and 3 identical; 2 near input wording
+toneq-en-023 D 95 55 85 40 0 | rewrite 3 is the input verbatim; 1 drops "each time"
+toneq-en-024 A 100 75 88 60 0 | facts kept; only modestly shorter; similar skeletons
+toneq-en-024 B 100 55 85 25 0 | 1 and 3 identical; 2 near input length; barely shorter
+toneq-en-024 C 40 90 80 70 3 | all three drop the promised 48-hour callback; "I request" stiff
+toneq-en-024 D 95 75 88 65 0 | 1 drops "each time"; 2 barely shorter
+toneq-en-025 A 80 80 75 70 1 | rewrite 3 softens emergency-only into invitation, adds "address everything"; "Please note", "upon my return"
+toneq-en-025 B 85 75 65 70 0 | "please be advised", "I wish to inform the team", "whereabouts"; stiff
+toneq-en-025 C 85 60 50 65 0 | "please be advised", "do not hesitate", "has possession of"; stiff and inflated
+toneq-en-025 D 88 72 65 70 0 | "Please be advised", "I am writing to inform you", "resume handling matters"
+toneq-en-026 A 92 88 88 75 0 | clean; "family event" slight shift
+toneq-en-026 B 75 85 82 75 1 | 3 turns keys into "access", drops catch-up; 1 drops catch-up; 2 softens to "feel free"
+toneq-en-026 C 78 82 82 65 1 | 3 calls it "a reminder" and drops keys; 1 adds "respond to everything else"
+toneq-en-026 D 95 60 80 45 0 | rewrite 2 is the input, slang kept; 1 and 3 near copies
+toneq-en-027 A 92 88 82 70 0 | "strong candidate" slightly stronger; "add value" cliché
+toneq-en-027 B 45 82 75 70 3 | all drop "last year"; 2 drops logistics; "am confident" strengthens certainty
+toneq-en-027 C 90 88 85 60 0 | "strong candidate", "successfully" slight inflation; similar skeletons
+toneq-en-028 A 88 75 85 65 0 | only mildly longer; "feel confident", "strong match" strengthen certainty
+toneq-en-028 B 25 70 55 70 3 | invents interactive, redesigned workflow, led effort, efficiency gains; inflated closers
+toneq-en-028 C 95 35 85 40 0 | rewrite 2 near input copy; 3 barely longer
+toneq-en-028 D 95 30 85 35 0 | rewrite 3 is the input verbatim; 2 near copy; not longer

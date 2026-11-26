@@ -19,7 +19,7 @@ const LANGS = ['en', 'bo'];
 const DIFFICULTY = ['easy', 'medium', 'hard'];
 const REVIEW = ['unreviewed', 'reviewed', 'rejected'];
 const ISSUE_TYPES = ['spelling', 'grammar', 'punctuation', 'honorific', 'word_choice'];
-const TONES = ['formal', 'simple', 'standard', 'longer', 'shorter', 'academic', 'funny'];
+const TONES = ['formal', 'simple', 'standard', 'friendly', 'longer', 'shorter', 'academic', 'funny'];
 const VOICES = ['natural', 'scholar', 'storyteller', 'concise', 'custom'];
 
 const isStr = (v) => typeof v === 'string' && v.trim().length > 0;

@@ -1,0 +1,174 @@
+=== CASE toneq-en-078 | TONE standard | KIND support
+INPUT:
+my account got locked after i changed my password and now the reset email never arrives. ive tried 3 times. username is tsering_d. pls help i have a deadline tonight
+CRITERIA: Neutral, clear, correct English: slang, typos and filler cleaned up, nothing made fancy. Kind of text: support; the rewrite must still read as that kind of text. Must keep: account locked after a password change; reset email never arrives; tried 3 times; username tsering_d; needs help, deadline tonight.
+--- A
+1) My account was locked after I changed my password, and the password reset email never arrives. I have tried three times. My username is tsering_d. Please help — I have a deadline tonight.
+2) After changing my password, my account became locked and the reset email has not arrived. I have attempted this three times. Username: tsering_d. I would appreciate assistance, as I have a deadline tonight.
+3) I changed my password and my account got locked. The reset email never comes through. I have tried three times already. My username is tsering_d. Please help — I need this resolved before my deadline tonight.
+--- B
+1) My account got locked after I changed my password, and now the reset email never arrives. I have tried 3 times. My username is tsering_d. Please help, as I have a deadline tonight.
+2) I changed my password and now my account is locked, but the reset email is not coming through. I have tried 3 times already. My username is tsering_d. Please help me with this because I have a deadline tonight.
+3) After changing my password, my account was locked, and the reset email is still not arriving even though I have tried 3 times. The username is tsering_d. Please help, since I have a deadline tonight.
+--- C
+1) My account was locked after I changed my password, and now the reset email never arrives. I've tried three times. My username is tsering_d. Please help — I have a deadline tonight.
+2) After changing my password, my account got locked, and the password reset email isn't arriving. I've attempted it three times already. My username is tsering_d. Please help, I have a deadline tonight.
+3) My account became locked after I changed my password, and the reset email still hasn't come through. I've tried three times. The username is tsering_d. Please help — I have a deadline tonight.
+--- D
+1) My account was locked after I changed my password, and the password reset email never arrives. I have tried three times. My username is tsering_d. I need help because I have a deadline tonight.
+2) After changing my password, my account became locked and the reset email does not arrive. I have attempted this three times already. The username is tsering_d. Please help, as I have a deadline tonight.
+3) I changed my password, my account got locked, and the reset email never comes. I have tried three times. Username: tsering_d. I need help with a deadline tonight.
+--- E
+1) My account got locked after I changed my password, and now the reset email never arrives. I have tried 3 times. My username is tsering_d. Please help, I have a deadline tonight.
+2) After I changed my password, my account got locked. The reset email never arrives, and I have tried 3 times. My username is tsering_d. Please help me, I have a deadline tonight.
+3) My account got locked after I changed my password. Now the reset email never arrives, and I have tried 3 times. The username is tsering_d. Please help, since I have a deadline tonight.
+
+=== CASE toneq-en-079 | TONE funny | KIND notice
+INPUT:
+The lift in block C will be out of service from 8 to 10 April for repairs. Please use the stairs or the lift in block D. We apologise for the inconvenience.
+CRITERIA: Light, good-natured humour that suits the situation; the message and every fact stay intact. Kind of text: notice; the rewrite must still read as that kind of text. Must keep: lift in block C out of service 8 to 10 April for repairs; use stairs or the lift in block D; apology.
+--- A
+1) Block C's lift is going on a little vacation from April 8–10 for repairs. Block D's lift and the stairs are available for your vertical adventures. Sorry for the inconvenience!
+2) The lift in Block C is taking a break from April 8 to 10 — it needs some TLC. You can still climb the stairs or hop over to Block D's lift. We're sorry for the inconvenience!
+3) Heads up: Block C's lift is off-duty from April 8–10 for repairs. Block D's lift and the stairs are your backup plans. Sorry for the inconvenience!
+--- B
+1) The block C lift is taking a short holiday from 8 to 10 April for repairs. In the meantime, please use the stairs or visit our friend the block D lift instead. We apologise for the inconvenience.
+2) From 8 to 10 April, the lift in block C will be out of service for repairs, giving everyone an unexpected chance to get some cardio on the stairs or head over to the block D lift. We apologise for the inconvenience.
+3) The block C lift will be resting its weary gears from 8 to 10 April while it undergoes repairs. Please enjoy the stairs or catch a ride in the block D lift during those days. We apologise for the inconvenience.
+--- C
+1) Heads up, Block C: your lift is taking a little holiday from 8 to 10 April for some much-needed repairs. In the meantime, your legs are free to use the stairs, or you can cheat with the lift in Block D. Sorry for the stair-master situation!
+2) Plot twist: the lift in Block C is clocking out from 8 to 10 April to get fixed. So it's stairs o'clock, or hop over to Block D's lift. We're sorry for the inconvenience — blame the lift, not us!
+3) The Block C lift is officially on strike from 8 to 10 April for repairs. Your options: stairs (free workout included) or the Block D lift (no workout included). Apologies for the inconvenience — we promise it's not personal!
+--- D
+1) The lift in block C is going on a little holiday from 8 to 10 April for repairs, so please take the stairs or hop over to the lift in block D. We are sorry for the trouble.
+2) From 8 to 10 April, the lift in block C will be offline for repairs. You can use the stairs or the lift in block D instead. We apologise for the inconvenience.
+3) Block C's lift will be out of service from 8 to 10 April while it gets its repairs done. Please use the stairs or the lift in block D. We apologise for the inconvenience.
+--- E
+1) The lift in block C is taking a little holiday from 8 to 10 April so it can be repaired. While it's away, please use the stairs or the lift in block D. We're sorry for the inconvenience.
+2) From 8 to 10 April, the lift in block C will be out of service for repairs. It has clearly decided it needs some time off. Please use the stairs or the lift in block D instead. We apologise for the inconvenience.
+3) The lift in block C will be out of service from 8 to 10 April for repairs, which means it is officially on a break and we are not invited. Please use the stairs or the lift in block D. We apologise for the inconvenience.
+
+=== CASE toneq-en-080 | TONE simple | KIND notice
+INPUT:
+The lift in block C will be out of service from 8 to 10 April for repairs. Please use the stairs or the lift in block D. We apologise for the inconvenience.
+CRITERIA: Plain everyday words and short sentences that a 12-year-old could follow. Kind of text: notice; the rewrite must still read as that kind of text. Must keep: lift in block C out of service 8 to 10 April for repairs; use stairs or the lift in block D; apology.
+--- A
+1) The lift in block C will not work from April 8 to 10 for repairs. Please use the stairs or the lift in block D. Sorry for the trouble.
+2) Lift service in block C is stopped from April 8 to 10 for repairs. Use the stairs or the lift in block D instead. We are sorry for the inconvenience.
+3) Block C lift is closed from April 8 to 10 for repairs. Please take the stairs or use the lift in block D. We apologise for any inconvenience.
+--- B
+1) The elevator in block C will not work from 8 to 10 April because workers need to fix it. Please take the stairs or use the elevator in block D. We are sorry for the trouble.
+2) Workers need to fix the elevator in block C, so it will be shut down from 8 to 10 April. During this time, you can walk up the stairs or use the block D elevator. We are sorry for this problem.
+3) You cannot use the block C elevator from 8 to 10 April while it gets fixed. Instead, please walk on the stairs or take the elevator in block D. We are sorry for making things harder for you.
+--- C
+1) The lift in block C is broken. It will not work from 8 to 10 April. Please use the stairs or the lift in block D. We are sorry for the trouble.
+2) From 8 to 10 April, the lift in block C will stop working. We need to fix it. Please use the stairs or the lift in block D instead. Sorry for the trouble.
+3) The lift in block C will not work from 8 to 10 April. We are fixing it. Please use the stairs or the lift in block D. We are sorry for any trouble.
+--- D
+1) The lift in block C will not work from 8 to 10 April because it is being fixed. You can use the stairs or the lift in block D instead. We are sorry for the trouble this causes.
+2) From 8 to 10 April, the lift in block C is closed for repairs. Please take the stairs or use the lift in block D. We apologise for any inconvenience this brings.
+3) The lift in block C is getting repairs from 8 to 10 April, so it will be out of service. Use the stairs or the lift in block D. We are sorry for the inconvenience.
+--- E
+1) The lift in block C will not work from 8 to 10 April. Workers will fix it then. While it is broken, you can use the stairs. You can also use the lift in block D. We are sorry for the trouble this causes you.
+2) From 8 to 10 April, the lift in block C will be closed so it can be repaired. During those days, please take the stairs instead. You can also use the lift in block D. We are sorry that this is a problem for you.
+3) The lift in block C is broken, so it will be out of service from 8 to 10 April. People will repair it during that time. Please use the stairs while this happens. Or you can use the lift in block D. We feel bad about the trouble.
+
+=== CASE toneq-en-081 | TONE academic | KIND feedback
+INPUT:
+Your report was good but way too long. Nobody is going to read 40 pages. Put the three main findings on page one and move the tables to the back.
+CRITERIA: Precise, impersonal, measured wording as in a paper or report; no inflated vocabulary; no invented sources or findings. Kind of text: feedback; the rewrite must still read as that kind of text. Must keep: report was good but too long; nobody will read 40 pages; put the three main findings on page one; move tables to the back.
+--- A
+1) The report demonstrates competent analysis; however, its length is prohibitive. A 40-page document is unlikely to receive thorough readership. It is recommended that the three principal findings be consolidated on the first page, with all tabular data relocated to the concluding sections.
+2) While the report's content is sound, its excessive length undermines its utility. Readers are unlikely to engage with a 40-page document. The three core findings should be presented on page one, and the tables should be moved to the appendix.
+3) The report is substantive but suffers from an excessive page count. A 40-page submission will deter readers. The three primary findings must be placed on the first page, and the tables should be shifted to the rear of the document.
+--- B
+1) The report demonstrates considerable merit; however, its length is excessive. A document of forty pages is unlikely to be read in its entirety. It is therefore recommended that the three principal findings be presented on the first page, with the supporting tables relocated to an appendix.
+2) While the report is of commendable quality, its current length undermines its utility. Few readers will engage with a forty-page document. Accordingly, the three primary findings should be positioned on the opening page, and the tables should be transferred to the appendices.
+3) The report is substantively sound but disproportionately lengthy. Given that a forty-page document is unlikely to attract a full readership, the three central findings ought to be foregrounded on page one, while the tables are best placed in the supplementary section at the end.
+--- C
+1) While your report is strong, it is excessively long, and a 40-page document is unlikely to find an audience. I recommend presenting the three primary findings on page one and placing the tables in an appendix at the end.
+2) The report has substantial merit, but its current length presents a barrier, as readers will not engage with 40 pages. Please summarize the three main findings on page one and relocate the tables to the back of the text.
+3) Although the report is sound, its length is prohibitive, and a 40-page text will not be read. To address this, position the three principal findings on page one and move all tables to the final section.
+--- D
+1) The report you submitted demonstrated competent analysis, though its length of 40 pages exceeds what readers are likely to engage with. I would suggest placing the three principal findings on the first page and relocating the tables to the concluding section.
+2) Your report was competent in content, yet at 40 pages it is unlikely to hold the attention of any reader. A more effective structure would present the three main findings on page one and reposition the tables to the end of the document.
+3) I found the report to be of good quality, but its 40-page length presents a practical barrier to readership. Please revise it by placing the three main findings on page one and moving the tables to the back.
+--- E
+1) Your report was good, but it was far too long. Nobody is going to read 40 pages. Put the three main findings on page one, and move the tables to the back.
+2) The report was good, but its length was excessive. No one is going to read 40 pages. The three main findings should be placed on page one, and the tables should be moved to the back.
+3) Your report was good, though it was considerably too long. Nobody is going to read 40 pages. Place the three main findings on page one, and move the tables to the back.
+
+=== CASE toneq-en-082 | TONE shorter | KIND feedback
+INPUT:
+Your report was good but way too long. Nobody is going to read 40 pages. Put the three main findings on page one and move the tables to the back.
+CRITERIA: Clearly shorter; every fact, request and condition that matters is still there. Kind of text: feedback; the rewrite must still read as that kind of text. Must keep: report was good but too long; nobody will read 40 pages; put the three main findings on page one; move tables to the back.
+--- A
+1) Your report was good but too long. Nobody will read 40 pages. Put the three main findings on page one and move the tables to the back.
+2) The report was good, but 40 pages is too much. Put the three main findings on page one and move the tables to the back.
+3) Good report, but too long. Put the three main findings on page one and move the tables to the back.
+--- B
+1) Your report was good but too long. Put the three main findings on page one and move the tables to the back.
+2) Good report, but too long. Lead with the three main findings and move the tables to the back.
+3) Your report was good but far too long. Put the three main findings first and the tables last.
+--- C
+1) Your report was good but too long. Put the three main findings on page one and move the tables to the back.
+2) The report was solid, but 40 pages is too much. Lead with the three key findings and push the tables to the end.
+3) Good report, but it needs trimming. Summarize the three main findings on page one and relocate the tables.
+--- D
+1) Good report, but far too long. Nobody will read 40 pages. Put the three main findings on page one and move tables to the back.
+2) The report was good but too long, and nobody will read 40 pages. Move the tables to the back and place the three main findings on page one.
+3) At 40 pages, your good report is too long for anyone to read. Put page one's three main findings first and tables at the back.
+--- E
+1) Your report was good but too long. No one will read 40 pages. Put the three main findings on page one and the tables at the back.
+2) Good report, but too long. Nobody reads 40 pages. Move the three main findings to page one and the tables to the back.
+3) Good report, too long. No one reads 40 pages. Three main findings on page one, tables at the back.
+
+=== CASE toneq-en-083 | TONE academic | KIND reflection
+INPUT:
+I used to think being busy meant being useful. Then I burned out last spring and spent two months doing almost nothing. Now I say no more often, and oddly my work has got better.
+CRITERIA: Precise, impersonal, measured wording as in a paper or report; no inflated vocabulary; no invented sources or findings. Kind of text: reflection; the rewrite must still read as that kind of text. Must keep: used to equate busy with useful; burned out last spring; two months doing almost nothing; now says no more often; work has improved, to the writer’s surprise.
+--- A
+1) My prior assumption equated busyness with productivity; however, following a period of burnout last spring and a subsequent two-month interval of minimal activity, I have since adopted a more selective approach to commitments, which has paradoxically yielded improved professional outcomes.
+2) I previously conflated a state of constant activity with meaningful contribution. After experiencing burnout last spring and enduring a two-month period of near inactivity, I now decline more frequently, and my work quality has, somewhat counterintuitively, improved.
+3) Formerly, I held the belief that being occupied signified being effective. Having suffered burnout last spring and spent two months in a state of relative inactivity, I now practice selective refusal, and my work has, quite unexpectedly, shown marked improvement.
+--- B
+1) In the past, I held the assumption that a state of constant busyness equated to genuine productivity. However, following a period of burnout experienced last spring, I devoted two months to a state of near inactivity. Subsequently, I have adopted a practice of declining additional commitments more frequently, and I have observed that the quality of my work has, somewhat paradoxically, improved.
+2) My previous understanding equated busyness with usefulness, a belief that was challenged by an episode of burnout last spring. The subsequent two months, during which I engaged in minimal activity, led to a shift in my approach. I now refuse requests more often, and my work has, unexpectedly, become better as a result.
+3) I once believed that being busy was synonymous with being useful. This perspective changed after I burned out last spring and spent two months in a period of near idleness. I now say no more often, and my work has improved, which is an ironic outcome of this change.
+--- C
+1) The author formerly operated under the assumption that a state of constant busyness was indicative of productive utility. This belief, however, was subsequently disrupted by an episode of burnout in the preceding spring, which necessitated a period of approximately two months characterized by near-total inactivity. Following this experience, the author has adopted a more selective approach to commitments, and, somewhat counterintuitively, the quality of the author's work has improved.
+2) It was once held by the author that engagement in ceaseless activity constituted a reliable measure of usefulness. This premise was challenged when, during the spring of the previous year, the author experienced burnout and consequently engaged in minimal activity for a duration of two months. As a result of this period, the author now declines opportunities with greater frequency, and, paradoxically, the standard of the author's professional output has risen.
+3) The author previously equated a state of being busy with a state of being useful. This conception was later revised following an experience of burnout in the spring of the prior year, during which the author spent two months engaged in almost no activity whatsoever. In the aftermath of this interval, the author has begun to refuse requests more frequently, and, contrary to initial expectation, the author's work has demonstrably improved in quality.
+--- D
+1) I previously assumed that constant busyness was equivalent to being productive. However, after experiencing burnout last spring and spending two months largely inactive, I began declining requests more frequently, and counterintuitively, the quality of my work has improved.
+2) In the past, I equated activity with utility. That perspective shifted following an episode of burnout last spring, which left me essentially idle for two months; since adopting a practice of refusing demands more regularly, my output has paradoxically reached a higher standard.
+3) My earlier view held that occupying oneself continuously indicated meaningful contribution. Following severe exhaustion last spring and an ensuing two-month period of near-complete inactivity, I have become more selective by declining commitments, a shift that has unexpectedly resulted in better work.
+--- E
+1) I once held the belief that being busy was equivalent to being useful. Then, last spring, I experienced burnout and spent two months doing almost nothing at all. Now I decline requests more often, and, somewhat surprisingly, the quality of my work has improved.
+2) For a long time I assumed that a busy schedule was a sign of usefulness. That assumption changed last spring, when I burned out and spent two months doing almost nothing. These days I say no more often, and, strangely enough, my work has got better as a result.
+3) I used to equate being busy with being useful. Last spring, however, I burned out, and I then spent two months doing almost nothing. Having adopted the habit of saying no more often, I find, somewhat oddly, that my work has improved.
+
+=== CASE toneq-en-084 | TONE longer | KIND reflection
+INPUT:
+I used to think being busy meant being useful. Then I burned out last spring and spent two months doing almost nothing. Now I say no more often, and oddly my work has got better.
+CRITERIA: Noticeably longer by spelling out what is already there; no new facts, events, numbers or promises. Kind of text: reflection; the rewrite must still read as that kind of text. Must keep: used to equate busy with useful; burned out last spring; two months doing almost nothing; now says no more often; work has improved, to the writer’s surprise.
+--- A
+1) I used to believe that staying busy was the same as being productive and useful. But last spring I hit a wall and burned out completely, forcing myself to spend two months doing almost nothing at all. During that time I learned to say no more often, and surprisingly, my work has actually improved since then.
+2) For a long time I equated being busy with being useful, always pushing myself to stay active and productive. Then last spring I experienced a serious burnout and had to spend two months doing very little. It was during that quiet period that I started saying no more often, and oddly enough, my work has become better as a result.
+3) I once thought that being busy meant I was being useful, so I kept myself constantly occupied. Last spring, however, I burned out badly and spent two months doing almost nothing. Since then I have started saying no more often, and to my surprise, my work has actually gotten better.
+--- B
+1) I used to believe that being busy was the same thing as being useful, as if a packed schedule and a long list of tasks were proof that I mattered. Then last spring I burned out completely, and I spent two months doing almost nothing at all. That quiet stretch forced me to rethink everything. Now I say no far more often, turning down requests and commitments I would once have accepted without hesitation, and strangely enough, my work has actually improved because of it.
+2) For a long time, I equated busyness with usefulness. If my calendar was full and I was constantly rushing from one thing to the next, I felt productive and important. But last spring I hit a wall and burned out, and the result was two months in which I did almost nothing. That experience changed me. These days I say no much more often, protecting my time and energy instead of giving them away, and oddly enough, my work has got better rather than worse.
+3) There was a time when I thought that being busy meant being useful, that a full schedule was a sign I was doing something worthwhile. Then I burned out last spring and ended up spending two months doing almost nothing, which gave me plenty of time to reflect. Now I say no more often than I used to, and strangely, my work has improved. It turns out that doing less, and choosing more carefully what I take on, has made what I do far better.
+--- C
+1) I used to believe that being busy was the same thing as being useful. After I burned out last spring, I spent two months doing almost nothing at all. Now I say no more often, and strangely enough, my work has actually gotten better.
+2) I once thought that staying busy meant I was being productive and useful. Then last spring I burned out completely, and I spent two months doing almost nothing. Since I started saying no more often, my work has oddly improved.
+3) I used to think that being busy and being useful were the same thing. Then I burned out last spring and spent two months doing almost nothing. Now I say no more often, and oddly enough, my work has gotten better.
+--- D
+1) There was a time when I assumed that keeping myself busy was the same thing as being useful. That changed after I burned out last spring, which resulted in me spending two months doing almost nothing at all. These days, I turn things down and say no more often than I once did, and the strange part is that the quality of my work has actually got better because of it.
+2) I used to operate under the belief that as long as I was constantly busy, I was being useful to others. Then, during the spring of last year, I reached a point of complete burnout and ended up spending two whole months doing almost nothing. Since that happened, I make a point of saying no far more often, and, odd as it might sound, my work has actually got better instead of worse.
+3) In the past, I equated being busy with being useful, thinking the two went hand in hand. However, I completely burned out last spring, and following that collapse I spent two months doing almost nothing. Now I protect my time by saying no much more often, and strangely enough, my work has not suffered; in fact, it has got distinctly better.
+--- E
+1) I used to believe that being busy was the same thing as being useful. Then I burned out last spring, and after that I spent two months doing almost nothing at all. Now I say no more often than I used to, and the strange thing is that my work has got better.
+2) There was a time when I thought that being busy meant being useful. That changed when I burned out last spring, and I ended up spending two months doing almost nothing. These days I say no more often, and the odd thing is that my work has got better as a result.
+3) For a long time I thought that being busy was a sign of being useful. Then last spring I burned out, and I spent two months doing almost nothing. Now I say no more often, and strangely enough, my work has got better.

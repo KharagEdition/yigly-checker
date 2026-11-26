@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.SentimentSatisfied
 import androidx.compose.material.icons.filled.ShortText
 import androidx.compose.material.icons.filled.Subject
+import androidx.compose.material.icons.filled.WavingHand
 import androidx.compose.material.icons.filled.Work
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -64,6 +65,7 @@ internal fun RewriteMode.labelRes(): Int = when (this) {
     RewriteMode.IMPROVE -> R.string.a_mode_improve
     RewriteMode.FORMAL -> R.string.a_mode_formal
     RewriteMode.SIMPLE -> R.string.a_mode_simple
+    RewriteMode.FRIENDLY -> R.string.a_mode_friendly
     RewriteMode.SHORTER -> R.string.a_mode_shorter
     RewriteMode.LONGER -> R.string.a_mode_longer
     RewriteMode.ACADEMIC -> R.string.a_mode_academic
@@ -75,6 +77,7 @@ private fun RewriteMode.icon(): ImageVector = when (this) {
     RewriteMode.IMPROVE -> Icons.Filled.AutoAwesome
     RewriteMode.FORMAL -> Icons.Filled.Work
     RewriteMode.SIMPLE -> Icons.Filled.Lightbulb
+    RewriteMode.FRIENDLY -> Icons.Filled.WavingHand
     RewriteMode.SHORTER -> Icons.Filled.ShortText
     RewriteMode.LONGER -> Icons.Filled.Notes
     RewriteMode.ACADEMIC -> Icons.Filled.School
@@ -83,7 +86,7 @@ private fun RewriteMode.icon(): ImageVector = when (this) {
 }
 
 /**
- * Tab 2 (ASSISTANT.md, "Rewrite tab"): a 4 × 2 grid of styles, then up to three version cards, then
+ * Tab 2 (ASSISTANT.md, "Rewrite tab"): a 3 × 3 grid of styles, then up to three version cards, then
  * "↻ 3 more {Style} versions" and Use. Opening the tab only pre-selects the saved style.
  */
 @Composable
@@ -217,11 +220,11 @@ private fun ColumnScope.ResultThumbs(controller: AssistantController, rewrite: R
     )
 }
 
-/** Eight tiles, four per row: an icon above a label. The selected tile is filled with ink. */
+/** Nine tiles, three per row: an icon above a label. The selected tile is filled with ink. */
 @Composable
 private fun ToneGrid(selected: RewriteMode, extrasLocked: Boolean, onSelect: (RewriteMode) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        RewriteMode.entries.chunked(4).forEach { row ->
+        RewriteMode.entries.chunked(3).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 row.forEach { mode ->
                     ToneTile(

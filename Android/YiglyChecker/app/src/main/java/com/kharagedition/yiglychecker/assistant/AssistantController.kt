@@ -26,13 +26,14 @@ import kotlinx.coroutines.launch
 enum class AssistantTab { REVIEW, REWRITE, HUMANIZE, TRANSLATE }
 
 /**
- * The Rewrite grid, in order (4 × 2): Improve, Formal, Simple, Shorter / Longer, Academic, Funny, Standard.
+ * The Rewrite grid, in order (3 × 3): Improve, Formal, Simple / Friendly, Shorter, Longer / Academic, Funny, Standard.
  * [IMPROVE] applies the grammar fixes; the rest change the tone (`POST /v1/tone/adjust`).
  */
 enum class RewriteMode(val apiTone: String?) {
     IMPROVE(null),
     FORMAL("formal"),
     SIMPLE("simple"),
+    FRIENDLY("friendly"),
     SHORTER("shorter"),
     LONGER("longer"),
     ACADEMIC("academic"),
@@ -46,6 +47,7 @@ enum class RewriteMode(val apiTone: String?) {
         /** The mode Rewrite opens on for the account's `preferences.rewriteStyle`. Unset or unknown is Simple. */
         fun fromStyle(style: String?): RewriteMode = when (style?.lowercase()) {
             "formal" -> FORMAL
+            "friendly" -> FRIENDLY
             "shorter" -> SHORTER
             "longer" -> LONGER
             "academic" -> ACADEMIC

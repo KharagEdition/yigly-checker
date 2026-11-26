@@ -294,5 +294,10 @@
 .yg-sa-tab[aria-selected="true"] { color: var(--yg-ink) !important; border-bottom-color: var(--yg-ink); font-weight: 600; }
 .yg-sa-x { flex: none; }
 .yg-sa-body { padding: 10px 12px 12px; overflow-y: auto; }
+.yg-langsearch { margin: -4px 0 12px; border: 1px solid var(--yg-line); border-radius: 8px; overflow: hidden; background: var(--yg-panel); }
+.yg-langsearch input { width: 100%; border: 0; padding: 8px 10px; font: inherit; font-size: 14px; background: var(--yg-panel); color: var(--yg-ink); outline: none; }
+.yg-langsearch-list { max-height: 170px; border-top: 1px solid var(--yg-line); overscroll-behavior: contain; }
+.yg-langsearch .yg-opt { align-items: center; color: var(--yg-ink); }
+.yg-langsearch .yg-opt small { text-align: right; }
 .yg-sa-note { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px; margin-bottom: 10px; border-radius: 6px; background: var(--yg-line-2); font-size: 13px; }
 @media (max-width: 767px) { .yg-sa-btn { display: none; } }

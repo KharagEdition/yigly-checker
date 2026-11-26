@@ -236,6 +236,39 @@ pub fn escape_down() -> bool {
     }
 }
 
+/// The window in front now (0: none or no implementation). Remembered before Yigly's own window
+/// takes the keyboard for a text field, to give the keyboard back afterwards.
+pub fn foreground_window() -> isize {
+    #[cfg(windows)]
+    {
+        use ::windows::Win32::UI::WindowsAndMessaging::GetForegroundWindow;
+        unsafe { GetForegroundWindow() }.0 as isize
+    }
+    #[cfg(not(windows))]
+    {
+        0
+    }
+}
+
+/// Brings `previous` (from [foreground_window]) back to the front, but only while `own` is still
+/// in front: when the user clicked into another window meanwhile, that one stays.
+pub fn restore_foreground(previous: isize, own: isize) -> bool {
+    #[cfg(windows)]
+    {
+        use ::windows::Win32::Foundation::HWND;
+        use ::windows::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, SetForegroundWindow};
+        if previous == 0 || own == 0 || unsafe { GetForegroundWindow() }.0 as isize != own {
+            return false;
+        }
+        unsafe { SetForegroundWindow(HWND(previous as _)) }.as_bool()
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = (previous, own);
+        false
+    }
+}
+
 /// Puts `text` on the clipboard as an ordinary copy (the user's own "Copy"). False when the
 /// clipboard could not be opened or the OS has no implementation yet.
 pub fn copy_text(text: &str) -> bool {
