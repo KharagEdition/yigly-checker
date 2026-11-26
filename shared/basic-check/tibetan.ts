@@ -10,8 +10,8 @@
 // engine's sure fixes become `corrections`, and its flags become `possibleIssues` on the user's text
 // (with the engine's own flagsForOriginal).
 
-import type { Correction, PossibleIssue } from "./types";
-import { computeCorrections, detectRuleFindings, flagsForOriginal, isTibetan, runTibetanRules, type RuleFinding } from "./tibetan-engine";
+import type { Correction, ErrorType, PossibleIssue } from "./types";
+import { computeCorrections, detectRuleFindings, flagsForOriginal, isTibetan, runTibetanRules, type IssueType, type RuleFinding } from "./tibetan-engine";
 
 export { isTibetan };
 
@@ -20,6 +20,14 @@ export interface TibetanAnswer {
   original: string;
   corrections: Partial<Correction>[];
   possibleIssues: Partial<PossibleIssue>[];
+}
+
+/**
+ * The backend's IssueType also has `clarity` (Premium clarity mode, grammar.clarity.ts). The Tibetan rules
+ * and the word diff never produce it; if one ever did, it is shown as a word choice.
+ */
+function ruleType(type: IssueType): ErrorType {
+  return type === "clarity" ? "word_choice" : type;
 }
 
 /** Sure fixes carry this confidence: lower than a full check's, as Harper's basic fixes do (0.8). */
@@ -103,7 +111,7 @@ export function tibetanBasicCheck(text: string): TibetanAnswer {
   const edits = editsOnOriginal(text, ruled.text);
   const corrections: Partial<Correction>[] = edits
     ? edits.map((e) => ({
-        error_type: e.findings[0]!.type,
+        error_type: ruleType(e.findings[0]!.type),
         original: text.slice(e.start, e.end),
         replacement: e.replacement,
         start_index: e.start,
@@ -112,12 +120,12 @@ export function tibetanBasicCheck(text: string): TibetanAnswer {
         confidence: RULE_CONFIDENCE,
       }))
     : // The replay did not reach the engine's text: fall back to the server's own word diff.
-      computeCorrections(text, ruled.text, "bo").map((c) => ({ ...c, confidence: RULE_CONFIDENCE }));
+      computeCorrections(text, ruled.text, "bo").map((c) => ({ ...c, error_type: ruleType(c.error_type), confidence: RULE_CONFIDENCE }));
   const spans = corrections.map((c) => ({ start_index: c.start_index!, end_index: c.end_index!, replacement: c.replacement! }));
   const possibleIssues = flagsForOriginal(ruled.flags, spans, text, ruled.text).map(
     (f): Partial<PossibleIssue> => ({
       rule_id: f.ruleId,
-      error_type: f.type,
+      error_type: ruleType(f.type),
       original: text.slice(f.start, f.end),
       options: f.options?.length ? f.options : f.replacement ? [f.replacement] : [],
       start_index: f.start,
