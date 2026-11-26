@@ -71,8 +71,11 @@ public final class ReviewDictionary: @unchecked Sendable {
     }
 
     /// Adds the card's word. Returns the word and the cards left (those touching it go), or nil
-    /// when the word cannot be added (list full, not one word).
-    public func add(_ card: GrammarCorrection, cards: [GrammarCorrection], text: String)
+    /// when the word cannot be added (list full, not one word). `placed` moves a card onto `text`
+    /// (`ReviewFixes.placed`: fixes accepted before it shifted it); the cards returned are the
+    /// ones passed in.
+    public func add(_ card: GrammarCorrection, cards: [GrammarCorrection], text: String,
+                    placed: (GrammarCorrection) -> GrammarCorrection = { $0 })
         -> (word: String, remaining: [GrammarCorrection])? {
         guard let word = PersonalDictionary.word(fromSpan: card.original) else { return nil }
         switch store.add(word) {
@@ -81,7 +84,9 @@ public final class ReviewDictionary: @unchecked Sendable {
         }
         store.updateDismissals { $0.answering(word, .add, now: DictionaryDismissals.now(self.clock())) }
         pushSoon()
-        let remaining = PersonalDictionary.filter(cards, in: text, words: [word]).filter { $0.id != card.id }
+        let onText = cards.map(placed)
+        let kept = Set(PersonalDictionary.filter(onText, in: text, words: [word]).map(\.id))
+        let remaining = zip(cards, onText).filter { kept.contains($0.1.id) && $0.0.id != card.id }.map(\.0)
         return (word, remaining)
     }
 

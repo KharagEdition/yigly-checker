@@ -320,7 +320,8 @@ final class AssistantModel: ObservableObject {
     /// Adds the card's word and removes every card that touches it, with no new check.
     func addToDictionary(_ correction: GrammarCorrection) {
         guard host?.fieldPrivacy.maySend == true, case .corrections(let cards) = checkPhase,
-              let added = dictionary.add(correction, cards: cards, text: review.text) else { return }
+              let added = dictionary.add(correction, cards: cards, text: review.text, placed: review.placed)
+        else { return }
         checkPhase = added.remaining.isEmpty ? .allGood : .corrections(added.remaining)
         cardsBeforeAdd = (cards, added.remaining)
         addedWord = added.word

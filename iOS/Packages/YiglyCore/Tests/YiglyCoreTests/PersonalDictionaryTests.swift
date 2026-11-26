@@ -279,6 +279,24 @@ final class PersonalDictionaryTests: XCTestCase {
         XCTAssertEqual(store.words, [])
     }
 
+    /// After "Accept" on an earlier fix the cards' offsets are in the checked text; `placed` moves
+    /// them onto the current text before matching (regression: the wrong cards were dropped).
+    func testAddMatchesCardsWhereTheyAreNow() {
+        let review = ReviewDictionary(store: store, sync: nil)
+        // Checked "Hi Samye is far." ; "Hi" → "Hello" was accepted, so the text is now 3 longer.
+        let text = "Hello Samye is far."
+        let cards = [card("Samye", "Same", 3, 8), card("is", "was", 9, 11)]
+        // The shift ReviewFixes.placed applies after that fix.
+        let shifted: (GrammarCorrection) -> GrammarCorrection = {
+            GrammarCorrection(errorType: $0.errorType, original: $0.original, replacement: $0.replacement,
+                              startIndex: $0.startIndex + 3, endIndex: $0.endIndex + 3, explanation: "")
+        }
+        let added = review.add(cards[0], cards: cards, text: text, placed: shifted)
+        XCTAssertEqual(added?.remaining, [cards[1]], "the cards come back as they were passed in")
+        // Without placing them, "is" at 9..11 would land on "ye" of Samye and be dropped.
+        XCTAssertEqual(review.add(cards[0], cards: cards, text: text)?.remaining, [])
+    }
+
     func testThreeDismissalsInThreeFieldSessionsOffer() {
         let review = ReviewDictionary(store: store, sync: nil)
         let samye = card("Samye", "Same", 0, 5)
