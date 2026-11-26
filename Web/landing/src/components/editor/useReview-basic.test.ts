@@ -239,6 +239,26 @@ describe("instant and AI suggestions together", () => {
     await waitFor(() => expect(sent()).toContain(after));
   });
 
+  // Review M1: the condition is "the text was not fully AI-checked before the accept", not "an
+  // instant fix is left". Here the rules find nothing in the new words.
+  it("accepting a kept AI fix after typing more leaves the new words for the AI, with no instant fix", async () => {
+    const text = "She go to school.";
+    basic.check.mockImplementation(async (t: string) => ({ original: t, corrections: [] }));
+    api.checkGrammar.mockResolvedValue(aiAnswer([aiFix("She go", "She goes", 0)]));
+    const { result } = mount();
+    act(() => result.current.checkNow());
+    await waitFor(() => expect(result.current.issues).toHaveLength(1));
+    act(() => {
+      typeAtEndOfFirst(" Its fine");
+    });
+    expect(editor.getText()).toBe(`${text} Its fine`);
+    api.checkGrammar.mockClear();
+    api.checkGrammar.mockResolvedValue(aiAnswer([]));
+    act(() => result.current.accept(result.current.issues[0]!.id));
+    act(() => result.current.checkNow());
+    await waitFor(() => expect(sent()).toEqual(["She goes to school. Its fine"]));
+  });
+
   it("Accept all decides per paragraph: the AI-checked one stays checked, the other gets its AI check", async () => {
     const p1 = "She go to school.";
     const p2 = "The cat sit here.";
