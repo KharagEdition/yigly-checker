@@ -142,6 +142,12 @@ const Footer = () => {
                 </a>
               </li>
               <li>
+                {/* Credits the open data and code the site ships (GeoNames CC BY 4.0 needs it). */}
+                <a href="/THIRD-PARTY-NOTICES.txt" className={linkClass}>
+                  {t("footer.notices")}
+                </a>
+              </li>
+              <li>
                 <Link href="/delete-account" className={linkClass}>
                   {t("profile.delete")}
                 </Link>

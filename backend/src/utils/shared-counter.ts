@@ -121,15 +121,23 @@ export class SharedCounterStore implements Store {
   windowMs = 60_000;
   /** Counts are shared across processes when Redis is up. */
   localKeys = false;
+  /**
+   * The namespace of this store's counts. Must be public: express-rate-limit compares class name +
+   * prefix + key to spot a double count, so without it two per-IP limiters on one request looked
+   * like one counter hit twice (ERR_ERL_DOUBLE_COUNT).
+   */
+  readonly prefix: string;
 
-  constructor(private readonly name: string) {}
+  constructor(name: string) {
+    this.prefix = `${name}:`;
+  }
 
   init(options: Options): void {
     this.windowMs = options.windowMs;
   }
 
   private key(key: string): string {
-    return `${this.name}:${key}`;
+    return this.prefix + key;
   }
 
   async increment(key: string): Promise<ClientRateLimitInfo> {

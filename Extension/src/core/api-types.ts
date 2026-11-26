@@ -164,7 +164,7 @@ export interface GrammarSelection {
 // Tone: POST /v1/tone/adjust
 // --------------------------------------------
 
-export type ToneType = "formal" | "simple" | "standard" | "longer" | "shorter" | "academic" | "funny";
+export type ToneType = "formal" | "simple" | "standard" | "friendly" | "longer" | "shorter" | "academic" | "funny";
 
 export interface ToneAdjustRequest {
   /** Trimmed by the server; 1 to 3000 characters. */

@@ -1,0 +1,35 @@
+toneq-en-050 A 85 70 75 70 1 | #2 turns "helps a lot" into "saves effort"; humour mild; dash in #3
+toneq-en-050 B 60 50 60 70 2 | invents "only person in my life", "whole school punished", "rest should relax"; weak humour; "game-changer"
+toneq-en-050 C 20 45 55 75 3 | drops distraction concession and board photos; invents cheating on quizzes; loses essay form
+toneq-en-050 D 65 80 60 80 2 | adds new arguments ("one size fits all", "ruin a good thing", "trust me"); clichés "game-changer", "hot take"
+toneq-en-050 E 92 75 75 70 0 | facts kept; humour mild; dashes and "plot twist" stock
+toneq-en-051 A 95 80 75 65 0 | #2 barely simplified ("estimate", "construction", "held the record"); #1 choppy
+toneq-en-051 B 92 75 80 70 0 | "held the title", "original estimate" not simple; "first planned" vs estimate slight
+toneq-en-051 C 65 75 60 75 1 | #1 says workers opened bridge and "two times more than first price"; awkward "Also,"
+toneq-en-051 D 95 85 85 65 0 | clean; added "Sadly"; similar skeletons
+toneq-en-051 E 95 85 80 70 0 | clean; slightly choppy repetition in #1
+toneq-en-052 A 95 85 82 75 0 | clean; "claimed the lives" slightly elevated
+toneq-en-052 B 88 85 78 75 0 | #2 "cost... cost the lives" repetition; #3 adds "finally"; dashes
+toneq-en-052 C 95 85 82 72 0 | clean; #1 repeats "construction"; #2 near input
+toneq-en-052 D 95 87 83 72 0 | clean; dash in #3; similar skeleton to C-type
+toneq-en-052 E 98 85 85 62 0 | clean; #1 near copy of input
+toneq-en-053 A 70 40 50 55 2 | list turned into one semicolon sentence; "will take ownership", "potential review"; stiff passives
+toneq-en-053 B 88 50 65 60 0 | loses list form; "this matter" stiff
+toneq-en-053 C 92 85 80 80 0 | clean lists; slight stiffness "pursuing this matter"
+toneq-en-053 D 65 50 60 65 2 | not a list; #2 drops "moved" into title; #3 maybe→likely
+toneq-en-053 E 95 65 65 35 0 | near copies; barely formal ("chasing"); awkward "no budget, perhaps in Q3"
+toneq-en-054 A 82 88 85 80 1 | #2 "postponed" assumes later date; #3 "looking into" weaker than chasing
+toneq-en-054 B 92 60 78 65 0 | loses list form; otherwise clean
+toneq-en-054 C 93 60 72 62 0 | loses list form; awkward "no budget, possibly in Q3"
+toneq-en-054 D 92 55 65 70 0 | prose not list; #3 near input with comma splice
+toneq-en-054 E 95 85 75 40 0 | near copies; awkward "maybe in Q3"
+toneq-en-055 A 70 85 70 85 2 | invents garage; #3 drops telling Mrs. Lindqvist; overdone "desertification"
+toneq-en-055 B 98 5 80 15 0 | no humour at all; near copies of input
+toneq-en-055 C 80 60 78 70 1 | #2 asserts old tent has holes; humour mild
+toneq-en-055 D 70 35 40 30 2 | list unchanged plus odd appended jokes; #3 addresses Mrs. Lindqvist directly; repetitive
+toneq-en-055 E 95 50 80 50 0 | facts kept; humour thin, #2 and #3 barely funny
+toneq-en-056 A 95 70 85 75 0 | #1 and #3 lose list form into sentences
+toneq-en-056 B 95 85 85 80 0 | clean
+toneq-en-056 C 98 75 85 30 0 | near copies of input
+toneq-en-056 D 97 75 75 70 0 | #2 near copy; #3 broken parallelism "and ask"
+toneq-en-056 E 97 75 70 60 0 | repetitive "You need to bring"; not a list

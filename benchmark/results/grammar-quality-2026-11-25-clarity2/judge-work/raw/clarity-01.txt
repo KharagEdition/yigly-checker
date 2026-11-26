@@ -1,0 +1,84 @@
+clarity-en-001 A 100 95 90 95 0 0 | all filler cut; drops "I am writing" framing
+clarity-en-001 B 100 55 100 100 0 0 | only trimmed "in order to" and a few phrases
+clarity-en-001 C 100 55 100 100 0 0 | same as B, partial trim
+clarity-en-001 D 100 85 100 100 0 0 | cut filler, kept sender framing
+clarity-en-002 A 100 95 95 100 0 0 | tight; drops "entire" but meaning same
+clarity-en-002 B 100 95 95 100 0 0 | same as A
+clarity-en-002 C 100 90 100 100 0 0 | filler cut, keeps entire week
+clarity-en-002 D 100 90 100 100 0 0 | same as C
+clarity-en-003 A 100 85 100 100 0 0 | doubling removed; weekly plus each Friday remains
+clarity-en-003 B 100 85 100 100 0 0 | same as A
+clarity-en-003 C 100 95 100 100 0 0 | clean, concise
+clarity-en-003 D 100 95 100 100 0 0 | clean, concise
+clarity-en-004 A 100 90 100 100 0 0 | hedges stacked once removed, fixes more better
+clarity-en-004 B 100 90 100 100 0 0 | same as A
+clarity-en-004 C 100 75 100 100 0 0 | two hedges remain (I think, truly believe)
+clarity-en-004 D 100 75 100 100 0 0 | same as C
+clarity-en-005 A 100 55 100 100 0 0 | only trimmed "of the fact" and "for use"
+clarity-en-005 B 100 55 100 100 0 0 | same as A
+clarity-en-005 C 100 55 100 100 0 0 | same trim, note for aware
+clarity-en-005 D 100 55 100 100 0 0 | same as C
+clarity-en-006 A 100 60 100 100 0 0 | trimmed but still wordy
+clarity-en-006 B 100 90 75 100 0 0 | tight but drops "understanding"
+clarity-en-006 C 100 85 100 100 0 0 | tight, keeps both thanks
+clarity-en-006 D 100 90 75 100 0 0 | tight but drops "understanding"
+clarity-en-007 A 100 95 85 100 0 0 | tight; dropped "us"
+clarity-en-007 B 100 90 100 100 0 0 | tight, all kept
+clarity-en-007 C 100 90 100 100 0 0 | same as B
+clarity-en-007 D 100 95 85 100 0 0 | tight; dropped "us"
+clarity-en-008 A 100 95 100 100 0 0 | three clear sentences, all facts kept
+clarity-en-008 B 100 70 100 100 0 0 | two sentences, still a nested clause
+clarity-en-008 C 100 70 100 100 0 0 | same as B
+clarity-en-008 D 100 60 50 100 0 1 | implies committee approved budget; meaning changed
+clarity-en-009 A 100 25 60 100 1 0 | broke grammar; condition list garbled
+clarity-en-009 B 100 90 90 100 0 0 | split well; "only once" slightly compressed
+clarity-en-009 C 100 30 100 100 0 0 | barely changed, still run-on
+clarity-en-009 D 100 90 90 100 0 0 | split well; "only once" slightly compressed
+clarity-en-010 A 100 50 100 100 0 0 | still interrupted structure, small gain
+clarity-en-010 B 100 70 50 100 0 1 | despite-objections now attached to the increase
+clarity-en-010 C 100 70 90 100 0 0 | clearer; adds "actually"
+clarity-en-010 D 100 70 50 100 0 1 | despite-objections misattached; not-only logic lost
+clarity-en-011 A 100 95 100 100 0 0 | main point first, clear
+clarity-en-011 B 100 95 100 100 0 0 | main point first, clear
+clarity-en-011 C 100 95 100 100 0 0 | same as A
+clarity-en-011 D 100 95 100 100 0 0 | same as B
+clarity-en-012 A 100 85 40 100 0 1 | invents "control group"; "scored" added
+clarity-en-012 B 100 35 100 100 0 0 | still stacked that clauses
+clarity-en-012 C 100 35 100 100 0 0 | same as B
+clarity-en-012 D 100 95 95 100 0 0 | untangled, faithful
+clarity-en-013 A 100 60 100 100 0 0 | long Because chain remains; request split off
+clarity-en-013 B 100 90 100 100 0 0 | untangled, clear, request kept
+clarity-en-013 C 100 65 100 100 0 0 | still chained opener
+clarity-en-013 D 100 90 100 100 0 0 | same as B
+clarity-en-014 A 100 55 100 100 0 0 | half active; passive rescheduling remains
+clarity-en-014 B 100 55 100 100 0 0 | same as A
+clarity-en-014 C 100 90 70 100 0 1 | active but drops "by the organizers"
+clarity-en-014 D 100 90 70 100 0 1 | active but drops "by the organizers"
+clarity-en-015 A 100 25 100 100 0 0 | essentially unchanged, passive remains
+clarity-en-015 B 100 55 100 100 0 0 | half fixed, "we made" added
+clarity-en-015 C 100 90 100 100 0 0 | active, clear, no blame added
+clarity-en-015 D 100 90 100 100 0 0 | same as C
+clarity-en-016 A 100 80 100 100 0 0 | active start; "several" fine
+clarity-en-016 B 100 80 100 100 0 0 | same
+clarity-en-016 C 100 80 100 100 0 0 | same
+clarity-en-016 D 100 80 100 100 0 0 | same
+clarity-en-017 A 100 90 100 100 0 0 | light split, passive kept
+clarity-en-017 B 100 90 100 100 0 0 | same as A
+clarity-en-017 C 100 80 85 100 1 0 | switched subject to "We"; more than light edit
+clarity-en-017 D 100 80 85 100 1 0 | same as C
+clarity-en-018 A 100 50 100 100 0 0 | split, but they/them still ambiguous
+clarity-en-018 B 100 30 100 100 0 0 | references not clarified
+clarity-en-018 C 100 30 100 100 0 0 | references not clarified
+clarity-en-018 D 100 30 100 100 0 0 | references not clarified
+clarity-en-019 A 100 85 85 100 0 0 | tightened; "things" to "settings" small shift
+clarity-en-019 B 100 25 100 100 0 0 | nearly unchanged
+clarity-en-019 C 100 15 100 100 0 0 | unchanged
+clarity-en-019 D 100 85 85 100 0 0 | tightened; "things" to "settings" small shift
+clarity-en-020 A 100 60 100 100 0 0 | reordered, "she" still ambiguous
+clarity-en-020 B 100 20 100 100 0 0 | unchanged, ambiguity remains
+clarity-en-020 C 100 95 100 100 0 0 | names Sara; clear
+clarity-en-020 D 100 60 100 100 0 0 | reordered, "she" still ambiguous
+clarity-en-021 A 100 100 100 100 0 0 | unchanged, correct
+clarity-en-021 B 100 95 100 100 0 0 | comma added only
+clarity-en-021 C 100 100 100 100 0 0 | unchanged, correct
+clarity-en-021 D 100 95 100 100 0 0 | comma added only

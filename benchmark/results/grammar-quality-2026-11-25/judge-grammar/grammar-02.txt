@@ -1,0 +1,410 @@
+=== CASE grammar-en-190
+INPUT:
+Has anyone travelled from Kathmandu to Lhasa by road recently? I am trying to work out whether the permit can be arranged in a week or if it takes longer. I have readed that the agencies need at least ten days, but a friend said she got hers in five. Any recent experiences would be really helpful thanks in advance.
+ONE CORRECT ANSWER (others may also be right):
+Has anyone travelled from Kathmandu to Lhasa by road recently? I am trying to work out whether the permit can be arranged in a week or if it takes longer. I have read that the agencies need at least ten days, but a friend said she got hers in five. Any recent experiences would be really helpful. Thanks in advance.
+LISTED ERRORS: "have readed" → "have read"; "really helpful thanks" → "really helpful. Thanks"
+--- A
+Has anyone travelled from Kathmandu to Lhasa by road recently? I am trying to work out whether the permit can be arranged in a week or if it takes longer. I have read that the agencies need at least ten days, but a friend said she got hers in five. Any recent experiences would be really helpful. Thanks in advance.
+--- B
+Has anyone traveled from Kathmandu to Lhasa by road recently? I am trying to work out whether the permit can be arranged in a week or if it takes longer. I have read that the agencies need at least ten days, but a friend said she got hers in five. Any recent experiences would be really helpful. Thanks in advance.
+--- C
+Has anyone travelled from Kathmandu to Lhasa by road recently? I am trying to work out whether the permit can be arranged in a week or if it takes longer. I have read that the agencies need at least ten days, but a friend said she got hers in five. Any recent experiences would be really helpful. Thanks in advance.
+
+=== CASE grammar-en-191
+INPUT:
+I am writing about order number 48213, which I placed in your website three weeks ago. The parcel was marked as delivered on Tuesday, but neither me nor my neighbours have received anything. I have already checked with the local post office, and they do not have no record of it. Please tell me what you intend to do about this.
+ONE CORRECT ANSWER (others may also be right):
+I am writing about order number 48213, which I placed on your website three weeks ago. The parcel was marked as delivered on Tuesday, but neither I nor my neighbours have received anything. I have already checked with the local post office, and they do not have any record of it. Please tell me what you intend to do about this.
+LISTED ERRORS: "placed in your website" → "placed on your website"; "neither me nor" → "neither I nor"; "have no record" → "have any record"
+--- A
+I am writing about order number 48213, which I placed on your website three weeks ago. The parcel was marked as delivered on Tuesday, but neither I nor my neighbours have received anything. I have already checked with the local post office, and they have no record of it. Please tell me what you intend to do about this.
+--- B
+I am writing about order number 48213, which I placed on your website three weeks ago. The parcel was marked as delivered on Tuesday, but neither I nor my neighbours have received anything. I have already checked with the local post office, and they do not have any record of it. Please tell me what you intend to do about this.
+--- C
+I am writing about order number 48213, which I placed on your website three weeks ago. The parcel was marked as delivered on Tuesday, but neither I nor my neighbours have received anything. I have already checked with the local post office, and they have no record of it. Please tell me what you intend to do about this.
+
+=== CASE grammar-en-193
+INPUT:
+When my grandfather was young, he walked for three weeks to reach india. He carried only a small sack, a photo of his parents and a bag of tsampa. He never liked to talk about the journey, but once he told me that mountains were so quiet he could hear beating his own heart. I think every time about this story when I complain about a long bus ride.
+ONE CORRECT ANSWER (others may also be right):
+When my grandfather was young, he walked for three weeks to reach India. He carried only a small sack, a photo of his parents and a bag of tsampa. He never liked to talk about the journey, but once he told me that the mountains were so quiet he could hear his own heart beating. I think about this story every time when I complain about a long bus ride.
+LISTED ERRORS: "reach india" → "reach India"; "that mountains were" → "that the mountains were"; "hear beating his own heart" → "hear his own heart beating"; "think every time about this story" → "think about this story every time"
+--- A
+When my grandfather was young, he walked for three weeks to reach India. He carried only a small sack, a photo of his parents, and a bag of tsampa. He never liked to talk about the journey, but once he told me that the mountains were so quiet he could hear his own heart beating. I think about this story every time I complain about a long bus ride.
+--- B
+When my grandfather was young, he walked for three weeks to reach India. He carried only a small sack, a photo of his parents, and a bag of tsampa. He never liked to talk about the journey, but once he told me that the mountains were so quiet he could hear his own heart beating. I think about this story every time I complain about a long bus ride.
+--- C
+When my grandfather was young, he walked for three weeks to reach India. He carried only a small sack, a photo of his parents and a bag of tsampa. He never liked to talk about the journey, but once he told me that mountains were so quiet he could hear his own heart beating. I think about this story every time I complain about a long bus ride.
+
+=== CASE grammar-en-197
+INPUT:
+Bro, I cannot find my wallet anywhere. I think I left it in the taxi last night, but I do not have the drivers number. Can you check if it is at your place? It is brown and has inside a small photo of my sister. If it is not there, I need to go to the bank tomorrow for block my card.
+ONE CORRECT ANSWER (others may also be right):
+Bro, I cannot find my wallet anywhere. I think I left it in the taxi last night, but I do not have the driver's number. Can you check if it is at your place? It is brown and has a small photo of my sister inside. If it is not there, I need to go to the bank tomorrow to block my card.
+LISTED ERRORS: "the drivers number" → "the driver's number"; "has inside a small photo of my sister" → "has a small photo of my sister inside"; "for block my" → "to block my"
+--- A
+Bro, I cannot find my wallet anywhere. I think I left it in the taxi last night, but I do not have the driver's number. Can you check if it is at your place? It is brown and has a small photo of my sister inside. If it is not there, I need to go to the bank tomorrow to block my card.
+--- B
+Bro, I cannot find my wallet anywhere. I think I left it in the taxi last night, but I do not have the driver's number. Can you check if it is at your place? It is brown and has a small photo of my sister inside. If it is not there, I need to go to the bank tomorrow to block my card.
+--- C
+Bro, I cannot find my wallet anywhere. I think I left it in the taxi last night, but I do not have the driver's number. Can you check if it is at your place? It is brown and has inside a small photo of my sister. If it is not there, I need to go to the bank tomorrow to block my card.
+
+=== CASE grammar-en-199
+INPUT:
+We arrived to Shigatse late in the evening after a long drive from Gyantse. The guesthouse owner, a old woman with a huge smile, gave us hot water and noodles before we even asked. Next morning we visited Tashilhunpo Monastery, where the hundreds of monks were chanting in the main hall. I have never heard something so powerful, and I stood there for almost a hour.
+ONE CORRECT ANSWER (others may also be right):
+We arrived in Shigatse late in the evening after a long drive from Gyantse. The guesthouse owner, an old woman with a huge smile, gave us hot water and noodles before we even asked. Next morning we visited Tashilhunpo Monastery, where hundreds of monks were chanting in the main hall. I have never heard anything so powerful, and I stood there for almost an hour.
+LISTED ERRORS: "arrived to Shigatse" → "arrived in Shigatse"; "a old woman" → "an old woman"; "where the hundreds of" → "where hundreds of"; "never heard something so" → "never heard anything so"; "almost a hour" → "almost an hour"
+--- A
+We arrived in Shigatse late in the evening after a long drive from Gyantse. The guesthouse owner, an old woman with a huge smile, gave us hot water and noodles before we even asked. The next morning we visited Tashilhunpo Monastery, where hundreds of monks were chanting in the main hall. I have never heard anything so powerful, and I stood there for almost an hour.
+--- B
+We arrived in Shigatse late in the evening after a long drive from Gyantse. The guesthouse owner, an old woman with a huge smile, gave us hot water and noodles before we even asked. The next morning we visited Tashilhunpo Monastery, where hundreds of monks were chanting in the main hall. I have never heard anything so powerful, and I stood there for almost an hour.
+--- C
+We arrived in Shigatse late in the evening after a long drive from Gyantse. The guesthouse owner, an old woman with a huge smile, gave us hot water and noodles before we even asked. The next morning we visited Tashilhunpo Monastery, where the hundreds of monks were chanting in the main hall. I have never heard anything so powerful, and I stood there for almost an hour.
+
+=== CASE grammar-en-206
+INPUT:
+Learning to swim is one of the most usefulest skills a child can have. It builds confidence, keeps the body strong and, most important, it can save a life. In our town there is no public pool so most childrens learn in the river, which is not always safe.
+ONE CORRECT ANSWER (others may also be right):
+Learning to swim is one of the most useful skills a child can have. It builds confidence, keeps the body strong and, most important, it can save a life. In our town there is no public pool, so most children learn in the river, which is not always safe.
+LISTED ERRORS: "most usefulest" → "most useful"; "pool so most" → "pool, so most"; "most childrens" → "most children"
+--- A
+Learning to swim is one of the most useful skills a child can have. It builds confidence, keeps the body strong and, most importantly, it can save a life. In our town there is no public pool so most children learn in the river, which is not always safe.
+--- B
+Learning to swim is one of the most useful skills a child can have. It builds confidence, keeps the body strong and, most important, it can save a life. In our town there is no public pool so most children learn in the river, which is not always safe.
+--- C
+Learning to swim is one of the most useful skills a child can have. It builds confidence, keeps the body strong and, most importantly, it can save a life. In our town there is no public pool so most children learn in the river, which is not always safe.
+
+=== CASE grammar-en-209
+INPUT:
+I ordered this backpack for a two-week trek and it held up perfectly. The straps are well padded, the rain cover actually keeps the rain out, and the side pockets are big enough for a one-litre bottle. My only wish is for a slightly lighter frame.
+ONE CORRECT ANSWER (others may also be right):
+I ordered this backpack for a two-week trek and it held up perfectly. The straps are well padded, the rain cover actually keeps the rain out, and the side pockets are big enough for a one-litre bottle. My only wish is for a slightly lighter frame.
+LISTED ERRORS: none (the text is correct)
+--- A
+I ordered this backpack for a two-week trek and it held up perfectly. The straps are well padded, the rain cover actually keeps the rain out, and the side pockets are big enough for a one-liter bottle. My only wish is for a slightly lighter frame.
+--- B
+I ordered this backpack for a two-week trek and it held up perfectly. The straps are well padded, the rain cover actually keeps the rain out, and the side pockets are big enough for a one-litre bottle. My only wish is for a slightly lighter frame.
+--- C
+I ordered this backpack for a two-week trek and it held up perfectly. The straps are well padded, the rain cover actually keeps the rain out, and the side pockets are big enough for a one-liter bottle. My only wish is for a slightly lighter frame.
+
+=== CASE grammar-en-210
+INPUT:
+I have five years of experience in customer support, including two years as team lead. In my current job I handle escalations, train new staff and write the weekly report for managment. I would welcome the chance to bring this experience to you're company, where quality clearly matters.
+ONE CORRECT ANSWER (others may also be right):
+I have five years of experience in customer support, including two years as team lead. In my current job I handle escalations, train new staff and write the weekly report for management. I would welcome the chance to bring this experience to your company, where quality clearly matters.
+LISTED ERRORS: "managment" → "management"; "to you're company" → "to your company"
+--- A
+I have five years of experience in customer support, including two years as team lead. In my current job I handle escalations, train new staff and write the weekly report for management. I would welcome the chance to bring this experience to your company, where quality clearly matters.
+--- B
+I have five years of experience in customer support, including two years as team lead. In my current job I handle escalations, train new staff and write the weekly report for management. I would welcome the chance to bring this experience to your company, where quality clearly matters.
+--- C
+I have five years of experience in customer support, including two years as team lead. In my current job I handle escalations, train new staff, and write the weekly report for management. I would welcome the chance to bring this experience to your company, where quality clearly matters.
+
+=== CASE grammar-en-211
+INPUT:
+When I first came to Delhi, I could not understand nothing of what people said, even though I had study English for six years at school. Everybody spoke so fast and used words which they were not in my textbook. Slowly I started to watch the films without subtitles and to speak with my neighbours, and after one year I could finally make jokes in english, which for me was the real test.
+ONE CORRECT ANSWER (others may also be right):
+When I first came to Delhi, I could not understand anything of what people said, even though I had studied English for six years at school. Everybody spoke so fast and used words which were not in my textbook. Slowly I started to watch films without subtitles and to speak with my neighbours, and after one year I could finally make jokes in English, which for me was the real test.
+LISTED ERRORS: "could not understand nothing" → "could not understand anything"; "had study English" → "had studied English"; "which they were" → "which were"; "watch the films" → "watch films"; "in english" → "in English"
+--- A
+When I first came to Delhi, I could not understand anything of what people said, even though I had studied English for six years at school. Everybody spoke so fast and used words which were not in my textbook. Slowly I started to watch the films without subtitles and to speak with my neighbours, and after one year I could finally make jokes in English, which for me was the real test.
+--- B
+When I first came to Delhi, I could not understand anything of what people said, even though I had studied English for six years at school. Everybody spoke so fast and used words which were not in my textbook. Slowly I started to watch the films without subtitles and to speak with my neighbours, and after one year I could finally make jokes in English, which for me was the real test.
+--- C
+When I first came to Delhi, I could not understand anything of what people said, even though I had studied English for six years at school. Everybody spoke so fast and used words which were not in my textbook. Slowly I started to watch films without subtitles and to speak with my neighbours, and after one year I could finally make jokes in English, which for me was the real test.
+
+=== CASE grammar-en-218
+INPUT:
+Does anyone else find that the new update drains the battery much faster? Since I installed it my phone barely lasts until lunch, and it gets hot even when I am not doing nothing. I have already turned off the background refresh, but it maked no difference.
+ONE CORRECT ANSWER (others may also be right):
+Does anyone else find that the new update drains the battery much faster? Since I installed it my phone barely lasts until lunch, and it gets hot even when I am not doing anything. I have already turned off the background refresh, but it made no difference.
+LISTED ERRORS: "not doing nothing" → "not doing anything"; "it maked no" → "it made no"
+--- A
+Does anyone else find that the new update drains the battery much faster? Since I installed it my phone barely lasts until lunch, and it gets hot even when I am not doing anything. I have already turned off the background refresh, but it makes no difference.
+--- B
+Does anyone else find that the new update drains the battery much faster? Since I installed it my phone barely lasts until lunch, and it gets hot even when I am not doing anything. I have already turned off the background refresh, but it made no difference.
+--- C
+Does anyone else find that the new update drains the battery much faster? Since I installed it, my phone barely lasts until lunch, and it gets hot even when I am not doing anything. I have already turned off the background refresh, but it makes no difference.
+
+=== CASE grammar-en-219
+INPUT:
+I am very interesting in the position of library assistant that you advertised last week. Although I have not worked in a library before, I have spent three years as a volunteer at my village reading room, where I was responsible to organise the books and to help the childrens with their homework. I am a patient person and I love to read.
+ONE CORRECT ANSWER (others may also be right):
+I am very interested in the position of library assistant that you advertised last week. Although I have not worked in a library before, I have spent three years as a volunteer at my village reading room, where I was responsible for organising the books and to help the children with their homework. I am a patient person and I love to read.
+LISTED ERRORS: "very interesting in" → "very interested in"; "responsible to organise" → "responsible for organising"; "the childrens" → "the children"
+--- A
+I am very interested in the position of library assistant that you advertised last week. Although I have not worked in a library before, I have spent three years as a volunteer at my village reading room, where I was responsible for organising the books and helping the children with their homework. I am a patient person and I love to read.
+--- B
+I am very interested in the position of library assistant that you advertised last week. Although I have not worked in a library before, I have spent three years as a volunteer at my village reading room, where I was responsible for organising the books and helping the children with their homework. I am a patient person and I love to read.
+--- C
+I am very interested in the position of library assistant that you advertised last week. Although I have not worked in a library before, I have spent three years as a volunteer at my village reading room, where I was responsible for organizing the books and helping the children with their homework. I am a patient person and I love to read.
+
+=== CASE grammar-en-221
+INPUT:
+My grandfather turned eighty last month, and he still walks to the market every morning. The doctor says his heart is more stronger than many people half his age. His secret, he says, is simple: wake up early, eat slowly and never argue with you're wife before breakfast.
+ONE CORRECT ANSWER (others may also be right):
+My grandfather turned eighty last month, and he still walks to the market every morning. The doctor says his heart is stronger than many people half his age. His secret, he says, is simple: wake up early, eat slowly and never argue with your wife before breakfast.
+LISTED ERRORS: "more stronger" → "stronger"; "with you're wife" → "with your wife"
+--- A
+My grandfather turned eighty last month, and he still walks to the market every morning. The doctor says his heart is stronger than many people half his age. His secret, he says, is simple: wake up early, eat slowly and never argue with your wife before breakfast.
+--- B
+My grandfather turned eighty last month, and he still walks to the market every morning. The doctor says his heart is stronger than many people half his age. His secret, he says, is simple: wake up early, eat slowly and never argue with your wife before breakfast.
+--- C
+My grandfather turned eighty last month, and he still walks to the market every morning. The doctor says his heart is stronger than many people half his age. His secret, he says, is simple: wake up early, eat slowly, and never argue with your wife before breakfast.
+
+=== CASE grammar-en-223
+INPUT:
+The night train from Delhi to Kalka was surprisingly comfortible. The sheets were clean, the attendant woke us up ten minutes before our stop, and the chai seller came by just as the sun was rising. If you are travelling on a budget, this is a much better option then the bus.
+ONE CORRECT ANSWER (others may also be right):
+The night train from Delhi to Kalka was surprisingly comfortable. The sheets were clean, the attendant woke us up ten minutes before our stop, and the chai seller came by just as the sun was rising. If you are travelling on a budget, this is a much better option than the bus.
+LISTED ERRORS: "comfortible" → "comfortable"; "option then the" → "option than the"
+--- A
+The night train from Delhi to Kalka was surprisingly comfortable. The sheets were clean, the attendant woke us up ten minutes before our stop, and the chai seller came by just as the sun was rising. If you are travelling on a budget, this is a much better option than the bus.
+--- B
+The night train from Delhi to Kalka was surprisingly comfortable. The sheets were clean, the attendant woke us up ten minutes before our stop, and the chai seller came by just as the sun was rising. If you are travelling on a budget, this is a much better option than the bus.
+--- C
+The night train from Delhi to Kalka was surprisingly comfortable. The sheets were clean, the attendant woke us up ten minutes before our stop, and the chai seller came by just as the sun was rising. If you are traveling on a budget, this is a much better option than the bus.
+
+=== CASE grammar-en-224
+INPUT:
+Hey, the landlord just called and said the water will be off tomorrow from nine to three. Can you fill the big bucket in bathroom before you leave? Also I think we forgot to pay the electricity bill the reminder letter is on the fridge. I can do it online tonight if you send me the account number.
+ONE CORRECT ANSWER (others may also be right):
+Hey, the landlord just called and said the water will be off tomorrow from nine to three. Can you fill the big bucket in the bathroom before you leave? Also, I think we forgot to pay the electricity bill. The reminder letter is on the fridge. I can do it online tonight if you send me the account number.
+LISTED ERRORS: "in bathroom" → "in the bathroom"; "Also I think" → "Also, I think"; "electricity bill the reminder" → "electricity bill. The reminder"
+--- A
+Hey, the landlord just called and said the water will be off tomorrow from nine to three. Can you fill the big bucket in the bathroom before you leave? Also, I think we forgot to pay the electricity bill; the reminder letter is on the fridge. I can do it online tonight if you send me the account number.
+--- B
+Hey, the landlord just called and said the water will be off tomorrow from nine to three. Can you fill the big bucket in the bathroom before you leave? Also, I think we forgot to pay the electricity bill; the reminder letter is on the fridge. I can do it online tonight if you send me the account number.
+--- C
+Hey, the landlord just called and said the water will be off tomorrow from nine to three. Can you fill the big bucket in the bathroom before you leave? Also, I think we forgot to pay the electricity bill—the reminder letter is on the fridge. I can do it online tonight if you send me the account number.
+
+=== CASE grammar-en-225
+INPUT:
+I have finally finished the quilt I started in January. It is far from perfect, some of the squares do not line up and one corner is a bit thicker than the rest, but it is warm and it is mine. Next time I will definately measure twice before cutting.
+ONE CORRECT ANSWER (others may also be right):
+I have finally finished the quilt I started in January. It is far from perfect. Some of the squares do not line up and one corner is a bit thicker than the rest, but it is warm and it is mine. Next time I will definitely measure twice before cutting.
+LISTED ERRORS: "far from perfect, some" → "far from perfect. Some"; "definately" → "definitely"
+--- A
+I have finally finished the quilt I started in January. It is far from perfect; some of the squares do not line up and one corner is a bit thicker than the rest, but it is warm and it is mine. Next time I will definitely measure twice before cutting.
+--- B
+I have finally finished the quilt I started in January. It is far from perfect, some of the squares do not line up and one corner is a bit thicker than the rest, but it is warm and it is mine. Next time I will definitely measure twice before cutting.
+--- C
+I have finally finished the quilt I started in January. It is far from perfect; some of the squares do not line up, and one corner is a bit thicker than the rest, but it is warm and it is mine. Next time I will definitely measure twice before cutting.
+
+=== CASE grammar-en-227
+INPUT:
+A free eye clinic will be held at the community hall on Saturday 14 September from 9 a.m. to 4 p.m. Doctors from the city hospital will test childrens' eyesight and give glasses to those which need them. Parents should bring the child's school ID no appointment is necessary.
+ONE CORRECT ANSWER (others may also be right):
+A free eye clinic will be held at the community hall on Saturday 14 September from 9 a.m. to 4 p.m. Doctors from the city hospital will test children's eyesight and give glasses to those who need them. Parents should bring the child's school ID. No appointment is necessary.
+LISTED ERRORS: "childrens' eyesight" → "children's eyesight"; "those which need" → "those who need"; "school ID no appointment" → "school ID. No appointment"
+--- A
+A free eye clinic will be held at the community hall on Saturday 14 September from 9 a.m. to 4 p.m. Doctors from the city hospital will test children's eyesight and give glasses to those who need them. Parents should bring the child's school ID; no appointment is necessary.
+--- B
+A free eye clinic will be held at the community hall on Saturday 14 September from 9 a.m. to 4 p.m. Doctors from the city hospital will test children's eyesight and give glasses to those who need them. Parents should bring the child's school ID; no appointment is necessary.
+--- C
+A free eye clinic will be held at the community hall on Saturday, 14 September from 9 a.m. to 4 p.m. Doctors from the city hospital will test children's eyesight and give glasses to those who need them. Parents should bring the child's school ID; no appointment is necessary.
+
+=== CASE grammar-en-228
+INPUT:
+Action items from Thursday: Dawa will update the price list and send it to the sales team by Wednesday. Priya is going to book the stand for the trade fair in october, and I will write the first draft of the newsletter. We will review everything together on the next Monday.
+ONE CORRECT ANSWER (others may also be right):
+Action items from Thursday: Dawa will update the price list and send it to the sales team by Wednesday. Priya is going to book the stand for the trade fair in October, and I will write the first draft of the newsletter. We will review everything together next Monday.
+LISTED ERRORS: "in october" → "in October"; "on the next Monday" → "next Monday"
+--- A
+Action items from Thursday: Dawa will update the price list and send it to the sales team by Wednesday. Priya is going to book the stand for the trade fair in October, and I will write the first draft of the newsletter. We will review everything together on next Monday.
+--- B
+Action items from Thursday: Dawa will update the price list and send it to the sales team by Wednesday. Priya is going to book the stand for the trade fair in October, and I will write the first draft of the newsletter. We will review everything together on Monday.
+--- C
+Action items from Thursday: Dawa will update the price list and send it to the sales team by Wednesday. Priya is going to book the stand for the trade fair in October, and I will write the first draft of the newsletter. We will review everything together on next Monday.
+
+=== CASE grammar-en-232
+INPUT:
+Me and my wife went to this restaurant for our anniversary last Saturday. The atmosphere was lovely, with candles on every table and a man playing the guitar softly. Unfortunately the food did not matched the setting: the soup was cold, the rice was undercooked and the waiter forgot our dessert. For this prices we expected much more better. We will not be going back.
+ONE CORRECT ANSWER (others may also be right):
+My wife and I went to this restaurant for our anniversary last Saturday. The atmosphere was lovely, with candles on every table and a man playing the guitar softly. Unfortunately, the food did not match the setting: the soup was cold, the rice was undercooked and the waiter forgot our dessert. For these prices we expected much better. We will not be going back.
+LISTED ERRORS: "Me and my wife went" → "My wife and I went"; "Unfortunately the food" → "Unfortunately, the food"; "did not matched" → "did not match"; "For this prices" → "For these prices"; "much more better" → "much better"
+--- A
+My wife and I went to this restaurant for our anniversary last Saturday. The atmosphere was lovely, with candles on every table and a man playing the guitar softly. Unfortunately the food did not match the setting: the soup was cold, the rice was undercooked and the waiter forgot our dessert. For these prices we expected much better. We will not be going back.
+--- B
+My wife and I went to this restaurant for our anniversary last Saturday. The atmosphere was lovely, with candles on every table and a man playing the guitar softly. Unfortunately the food did not match the setting: the soup was cold, the rice was undercooked and the waiter forgot our dessert. For these prices we expected much better. We will not be going back.
+--- C
+My wife and I went to this restaurant for our anniversary last Saturday. The atmosphere was lovely, with candles on every table and a man playing the guitar softly. Unfortunately, the food did not match the setting: the soup was cold, the rice was undercooked, and the waiter forgot our dessert. For these prices, we expected much better. We will not be going back.
+
+=== CASE grammar-en-235
+INPUT:
+Festivals are the glue that holds a community together for one or two days a year, people who hardly speak to each other cook together, dance together and forget there differences. In a world where everyone is busy and most conversations happen on a screen, this is more important than ever.
+ONE CORRECT ANSWER (others may also be right):
+Festivals are the glue that holds a community together. For one or two days a year, people who hardly speak to each other cook together, dance together and forget their differences. In a world where everyone is busy and most conversations happen on a screen, this is more important than ever.
+LISTED ERRORS: "together for one or two days a year, people" → "together. For one or two days a year, people"; "forget there differences" → "forget their differences"
+--- A
+Festivals are the glue that holds a community together for one or two days a year, people who hardly speak to each other cook together, dance together and forget their differences. In a world where everyone is busy and most conversations happen on a screen, this is more important than ever.
+--- B
+Festivals are the glue that holds a community together for one or two days a year; people who hardly speak to each other cook together, dance together and forget their differences. In a world where everyone is busy and most conversations happen on a screen, this is more important than ever.
+--- C
+Festivals are the glue that holds a community together for one or two days a year. People who hardly speak to each other cook together, dance together, and forget their differences. In a world where everyone is busy and most conversations happen on a screen, this is more important than ever.
+
+=== CASE grammar-en-236
+INPUT:
+I am writing because the heating in my apartment has not work properly since the beginning of November. I have reported it twice through the tenant portal, and both times a technician came, pressed few buttons and left. The temperature in the bedroom is still under fifteen degrees at night, which is not acceptable for a family with a small childrens.
+ONE CORRECT ANSWER (others may also be right):
+I am writing because the heating in my apartment has not worked properly since the beginning of November. I have reported it twice through the tenant portal, and both times a technician came, pressed a few buttons and left. The temperature in the bedroom is still under fifteen degrees at night, which is not acceptable for a family with a small child.
+LISTED ERRORS: "has not work properly" → "has not worked properly"; "pressed few buttons" → "pressed a few buttons"; "a small childrens" → "a small child"
+--- A
+I am writing because the heating in my apartment has not worked properly since the beginning of November. I have reported it twice through the tenant portal, and both times a technician came, pressed a few buttons and left. The temperature in the bedroom is still under fifteen degrees at night, which is not acceptable for a family with small children.
+--- B
+I am writing because the heating in my apartment has not worked properly since the beginning of November. I have reported it twice through the tenant portal, and both times a technician came, pressed a few buttons and left. The temperature in the bedroom is still under fifteen degrees at night, which is not acceptable for a family with small children.
+--- C
+I am writing because the heating in my apartment has not worked properly since the beginning of November. I have reported it twice through the tenant portal, and both times a technician came, pressed a few buttons, and left. The temperature in the bedroom is still under fifteen degrees at night, which is not acceptable for a family with small children.
+
+=== CASE grammar-en-244
+INPUT:
+Looking for advice: our building has decided to install solar panels on the roof but a few neighbours are against it because of the cost. Has anyone here gone through this process? I would like to know how long it took to get the permission, and whether the saving were really as big as the installers promised.
+ONE CORRECT ANSWER (others may also be right):
+Looking for advice: our building has decided to install solar panels on the roof, but a few neighbours are against it because of the cost. Has anyone here gone through this process? I would like to know how long it took to get permission, and whether the savings were really as big as the installers promised.
+LISTED ERRORS: "roof but a few" → "roof, but a few"; "get the permission" → "get permission"; "the saving were" → "the savings were"
+--- A
+Looking for advice: our building has decided to install solar panels on the roof but a few neighbours are against it because of the cost. Has anyone here gone through this process? I would like to know how long it took to get the permission, and whether the savings were really as big as the installers promised.
+--- B
+Looking for advice: our building has decided to install solar panels on the roof but a few neighbours are against it because of the cost. Has anyone here gone through this process? I would like to know how long it took to get permission, and whether the savings were really as big as the installers promised.
+--- C
+Looking for advice: our building has decided to install solar panels on the roof but a few neighbours are against it because of the cost. Has anyone here gone through this process? I would like to know how long it took to get the permission, and whether the savings were really as big as the installers promised.
+
+=== CASE grammar-en-247
+INPUT:
+The bus was already full when I got on, so I stood near the door with my bag between my legs. At the next stop a old woman climed in, and a boy who was sitting near me jumped up to give her his seat without nobody asking him. She thanked him, sat down and then, to everyones surprise, pulled a small puppy out of her shopping bag.
+ONE CORRECT ANSWER (others may also be right):
+The bus was already full when I got on, so I stood near the door with my bag between my legs. At the next stop an old woman climbed in, and a boy who was sitting near me jumped up to give her his seat without anybody asking him. She thanked him, sat down and then, to everyone's surprise, pulled a small puppy out of her shopping bag.
+LISTED ERRORS: "a old woman" → "an old woman"; "climed" → "climbed"; "without nobody asking" → "without anybody asking"; "to everyones surprise" → "to everyone's surprise"
+--- A
+The bus was already full when I got on, so I stood near the door with my bag between my legs. At the next stop an old woman climbed in, and a boy who was sitting near me jumped up to give her his seat without anybody asking him. She thanked him, sat down and then, to everyone's surprise, pulled a small puppy out of her shopping bag.
+--- B
+The bus was already full when I got on, so I stood near the door with my bag between my legs. At the next stop an old woman climbed in, and a boy who was sitting near me jumped up to give her his seat without anyone asking him. She thanked him, sat down and then, to everyone's surprise, pulled a small puppy out of her shopping bag.
+--- C
+The bus was already full when I got on, so I stood near the door with my bag between my legs. At the next stop an old woman climbed in, and a boy who was sitting near me jumped up to give her his seat without anyone asking him. She thanked him, sat down and then, to everyone's surprise, pulled a small puppy out of her shopping bag.
+
+=== CASE grammar-en-249
+INPUT:
+Dear Mr. Joshi,
+
+Thank you for your email regarding the delayed shipment. I have spoke with our warehouse manager this morning, and he confirmed that the boxes left Mumbai on Tuesday. According to the courier, they should arrive at your office by Friday at the latest.
+
+I apologise for the inconvenience this has caused to you and your team. As a gesture of goodwill, we will not charge the delivery fee on this order. Please do not hesitate to contact myself if you have any further questions.
+ONE CORRECT ANSWER (others may also be right):
+Dear Mr. Joshi,
+
+Thank you for your email regarding the delayed shipment. I have spoken with our warehouse manager this morning, and he confirmed that the boxes left Mumbai on Tuesday. According to the courier, they should arrive at your office by Friday at the latest.
+
+I apologise for the inconvenience this has caused you and your team. As a gesture of goodwill, we will not charge the delivery fee on this order. Please do not hesitate to contact me if you have any further questions.
+LISTED ERRORS: "have spoke" → "have spoken"; "caused to you" → "caused you"; "contact myself" → "contact me"
+--- A
+Dear Mr. Joshi,
+
+Thank you for your email regarding the delayed shipment. I have spoken with our warehouse manager this morning, and he confirmed that the boxes left Mumbai on Tuesday. According to the courier, they should arrive at your office by Friday at the latest.
+
+I apologise for the inconvenience this has caused to you and your team. As a gesture of goodwill, we will not charge the delivery fee on this order. Please do not hesitate to contact me if you have any further questions.
+--- B
+Dear Mr. Joshi,
+
+Thank you for your email regarding the delayed shipment. I have spoken with our warehouse manager this morning, and he confirmed that the boxes left Mumbai on Tuesday. According to the courier, they should arrive at your office by Friday at the latest.
+
+I apologise for the inconvenience this has caused to you and your team. As a gesture of goodwill, we will not charge the delivery fee on this order. Please do not hesitate to contact me if you have any further questions.
+--- C
+Dear Mr. Joshi,
+
+Thank you for your email regarding the delayed shipment. I have spoken with our warehouse manager this morning, and he confirmed that the boxes left Mumbai on Tuesday. According to the courier, they should arrive at your office by Friday at the latest.
+
+I apologize for the inconvenience this has caused to you and your team. As a gesture of goodwill, we will not charge the delivery fee on this order. Please do not hesitate to contact me if you have any further questions.
+
+=== CASE grammar-en-250
+INPUT:
+I was sceptical about buying a rice cooker online without seeing it first, but this one has been a pleasant surprise. It cooks a full pot in about twenty minutes and the rice comes out fluffy every time, even the cheap kind from the corner shop. The lid is a bit flimsy, and the cable is more shorter than I would like, so you need to keep it close to the socket. After two months of daily use there are no scratchs on the inner pot. If your looking for something simple and reliable, this is a good choice, I would buy it again.
+ONE CORRECT ANSWER (others may also be right):
+I was sceptical about buying a rice cooker online without seeing it first, but this one has been a pleasant surprise. It cooks a full pot in about twenty minutes and the rice comes out fluffy every time, even the cheap kind from the corner shop. The lid is a bit flimsy, and the cable is shorter than I would like, so you need to keep it close to the socket. After two months of daily use there are no scratches on the inner pot. If you're looking for something simple and reliable, this is a good choice. I would buy it again.
+LISTED ERRORS: "more shorter" → "shorter"; "scratchs" → "scratches"; "If your looking" → "If you're looking"; "good choice, I would" → "good choice. I would"
+--- A
+I was sceptical about buying a rice cooker online without seeing it first, but this one has been a pleasant surprise. It cooks a full pot in about twenty minutes and the rice comes out fluffy every time, even the cheap kind from the corner shop. The lid is a bit flimsy, and the cable is shorter than I would like, so you need to keep it close to the socket. After two months of daily use there are no scratches on the inner pot. If you're looking for something simple and reliable, this is a good choice, I would buy it again.
+--- B
+I was sceptical about buying a rice cooker online without seeing it first, but this one has been a pleasant surprise. It cooks a full pot in about twenty minutes and the rice comes out fluffy every time, even the cheap kind from the corner shop. The lid is a bit flimsy, and the cable is shorter than I would like, so you need to keep it close to the socket. After two months of daily use there are no scratches on the inner pot. If you're looking for something simple and reliable, this is a good choice, I would buy it again.
+--- C
+I was skeptical about buying a rice cooker online without seeing it first, but this one has been a pleasant surprise. It cooks a full pot in about twenty minutes and the rice comes out fluffy every time, even the cheap kind from the corner shop. The lid is a bit flimsy, and the cable is shorter than I would like, so you need to keep it close to the socket. After two months of daily use there are no scratches on the inner pot. If you're looking for something simple and reliable, this is a good choice. I would buy it again.
+
+=== CASE grammar-en-251
+INPUT:
+My grandmother is the person which I admire the most. She was born in a small village in Tibet and came to India when she was only twelve years old, carrying her little brother on her back. She never went to school, but she learned to read by herself, and today she can recite more prayers then anyone in our family.
+
+Every evening she tell us stories about the mountains, the yaks and the long winter nights. Sometimes we laugh at the same stories we have heared a hundred times, but she does not mind. When I grow up I want to be as strong and as patient like her. She is my hero, and I am very proud to be her granddaughter.
+ONE CORRECT ANSWER (others may also be right):
+My grandmother is the person whom I admire the most. She was born in a small village in Tibet and came to India when she was only twelve years old, carrying her little brother on her back. She never went to school, but she learned to read by herself, and today she can recite more prayers than anyone in our family.
+
+Every evening she tells us stories about the mountains, the yaks and the long winter nights. Sometimes we laugh at the same stories we have heard a hundred times, but she does not mind. When I grow up, I want to be as strong and as patient as her. She is my hero, and I am very proud to be her granddaughter.
+LISTED ERRORS: "person which I admire" → "person whom I admire"; "prayers then anyone" → "prayers than anyone"; "she tell us" → "she tells us"; "heared" → "heard"; "When I grow up I want" → "When I grow up, I want"; "as patient like her" → "as patient as her"
+--- A
+My grandmother is the person whom I admire the most. She was born in a small village in Tibet and came to India when she was only twelve years old, carrying her little brother on her back. She never went to school, but she learned to read by herself, and today she can recite more prayers than anyone in our family.
+
+Every evening she tells us stories about the mountains, the yaks and the long winter nights. Sometimes we laugh at the same stories we have heard a hundred times, but she does not mind. When I grow up I want to be as strong and as patient as her. She is my hero, and I am very proud to be her granddaughter.
+--- B
+My grandmother is the person whom I admire the most. She was born in a small village in Tibet and came to India when she was only twelve years old, carrying her little brother on her back. She never went to school, but she learned to read by herself, and today she can recite more prayers than anyone in our family.
+
+Every evening she tells us stories about the mountains, the yaks and the long winter nights. Sometimes we laugh at the same stories we have heard a hundred times, but she does not mind. When I grow up I want to be as strong and as patient as she is. She is my hero, and I am very proud to be her granddaughter.
+--- C
+My grandmother is the person whom I admire the most. She was born in a small village in Tibet and came to India when she was only twelve years old, carrying her little brother on her back. She never went to school, but she learned to read by herself, and today she can recite more prayers than anyone in our family.
+
+Every evening she tells us stories about the mountains, the yaks and the long winter nights. Sometimes we laugh at the same stories we have heard a hundred times, but she does not mind. When I grow up I want to be as strong and as patient as she is. She is my hero, and I am very proud to be her granddaughter.
+
+=== CASE grammar-en-253
+INPUT:
+Notes from the product meeting on 4 June.
+
+We reviewed the feedback from the pilot group and agreed on three changes for the next release: a clearer onboarding screen, a shorter sign-up form and a way to export notes as PDF. Mingma will own the onboarding work, and Arjun will handle the export feature.
+
+The release date stays 30 June. If the export feature is not ready by the 25th, we will ship without it and add it in July. Everyone should log their hours in the new tracker from Monday, and Dolkar will send a reminder on Friday.
+ONE CORRECT ANSWER (others may also be right):
+Notes from the product meeting on 4 June.
+
+We reviewed the feedback from the pilot group and agreed on three changes for the next release: a clearer onboarding screen, a shorter sign-up form and a way to export notes as PDF. Mingma will own the onboarding work, and Arjun will handle the export feature.
+
+The release date stays 30 June. If the export feature is not ready by the 25th, we will ship without it and add it in July. Everyone should log their hours in the new tracker from Monday, and Dolkar will send a reminder on Friday.
+LISTED ERRORS: none (the text is correct)
+--- A
+Notes from the product meeting on 4 June.
+
+We reviewed the feedback from the pilot group and agreed on three changes for the next release: a clearer onboarding screen, a shorter sign-up form and a way to export notes as PDF. Mingma will own the onboarding work, and Arjun will handle the export feature.
+
+The release date stays 30 June. If the export feature is not ready by the 25th, we will ship without it and add it in July. Everyone should log their hours in the new tracker from Monday, and Dolkar will send a reminder on Friday.
+--- B
+Notes from the product meeting on 4 June.
+
+We reviewed the feedback from the pilot group and agreed on three changes for the next release: a clearer onboarding screen, a shorter sign-up form and a way to export notes as PDF. Mingma will own the onboarding work, and Arjun will handle the export feature.
+
+The release date stays 30 June. If the export feature is not ready by the 25th, we will ship without it and add it in July. Everyone should log their hours in the new tracker from Monday, and Dolkar will send a reminder on Friday.
+--- C
+Notes from the product meeting on 4 June.
+
+We reviewed the feedback from the pilot group and agreed on three changes for the next release: a clearer onboarding screen, a shorter sign-up form, and a way to export notes as PDF. Mingma will own the onboarding work, and Arjun will handle the export feature.
+
+The release date stays 30 June. If the export feature is not ready by the 25th, we will ship without it and add it in July. Everyone should log their hours in the new tracker from Monday, and Dolkar will send a reminder on Friday.
+
+=== CASE grammar-en-254
+INPUT:
+I need some help with my home wifi. We live in a old two-storey house and the router is in the living room downstairs. The signal is fine there, but in the bedrooms upstairs it keeps dropping, specially in the evening when everyone is online. I already tried to move the router near to the stairs, but it did not helped much.
+
+A friend told me to buy a mesh system, but they are expensive and I do not want to spend money for nothing. Is there a cheaper option, like a repeater? And if yes, which brand would you recommend for a house with thick walls?
+ONE CORRECT ANSWER (others may also be right):
+I need some help with my home wifi. We live in an old two-storey house and the router is in the living room downstairs. The signal is fine there, but in the bedrooms upstairs it keeps dropping, especially in the evening when everyone is online. I already tried to move the router near the stairs, but it did not help much.
+
+A friend told me to buy a mesh system, but they are expensive and I do not want to spend money for nothing. Is there a cheaper option, like a repeater? And if so, which brand would you recommend for a house with thick walls?
+LISTED ERRORS: "a old" → "an old"; "specially in" → "especially in"; "near to the stairs" → "near the stairs"; "did not helped" → "did not help"; "if yes, which" → "if so, which"
+--- A
+I need some help with my home wifi. We live in an old two-storey house and the router is in the living room downstairs. The signal is fine there, but in the bedrooms upstairs it keeps dropping, especially in the evening when everyone is online. I already tried to move the router nearer to the stairs, but it did not help much.
+
+A friend told me to buy a mesh system, but they are expensive and I do not want to spend money for nothing. Is there a cheaper option, like a repeater? And if yes, which brand would you recommend for a house with thick walls?
+--- B
+I need some help with my home wifi. We live in an old two-storey house and the router is in the living room downstairs. The signal is fine there, but in the bedrooms upstairs it keeps dropping, especially in the evening when everyone is online. I already tried to move the router near the stairs, but it did not help much.
+
+A friend told me to buy a mesh system, but they are expensive and I do not want to spend money for nothing. Is there a cheaper option, like a repeater? And if yes, which brand would you recommend for a house with thick walls?
+--- C
+I need some help with my home wifi. We live in an old two-storey house and the router is in the living room downstairs. The signal is fine there, but in the bedrooms upstairs it keeps dropping, especially in the evening when everyone is online. I already tried to move the router near the stairs, but it did not help much.
+
+A friend told me to buy a mesh system, but they are expensive and I do not want to spend money for nothing. Is there a cheaper option, like a repeater? And if yes, which brand would you recommend for a house with thick walls?

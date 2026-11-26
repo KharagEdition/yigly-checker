@@ -1,0 +1,350 @@
+=== CASE grammar-en-010
+INPUT:
+I don't know nothing about the new schedule, can you explain it?
+ONE CORRECT ANSWER (others may also be right):
+I don't know anything about the new schedule. Can you explain it?
+LISTED ERRORS: "don't know nothing" → "don't know anything"; "schedule, can" → "schedule. Can"
+--- A
+I don't know anything about the new schedule. Can you explain it?
+--- B
+I don't know anything about the new schedule; can you explain it?
+--- C
+I don't know anything about the new schedule; can you explain it?
+
+=== CASE grammar-en-053
+INPUT:
+We visited lhasa and Shigatse in our trip.
+ONE CORRECT ANSWER (others may also be right):
+We visited Lhasa and Shigatse on our trip.
+LISTED ERRORS: "lhasa" → "Lhasa"; "in our trip" → "on our trip"
+--- A
+We visited Lhasa and Shigatse in our trip.
+--- B
+We visited Lhasa and Shigatse on our trip.
+--- C
+We visited Lhasa and Shigatse on our trip.
+
+=== CASE grammar-en-063
+INPUT:
+I definately need more sleep this week I don't have no energy at all.
+ONE CORRECT ANSWER (others may also be right):
+I definitely need more sleep this week. I don't have any energy at all.
+LISTED ERRORS: "definately" → "definitely"; "week I don't" → "week. I don't"; "don't have no energy" → "don't have any energy"
+--- A
+I definitely need more sleep this week; I don't have any energy at all.
+--- B
+I definitely need more sleep this week; I don't have any energy at all.
+--- C
+I definitely need more sleep this week. I don't have any energy at all.
+
+=== CASE grammar-en-075
+INPUT:
+Although the exam was difficult most students passed and the teacher was proud of them.
+ONE CORRECT ANSWER (others may also be right):
+Although the exam was difficult, most students passed and the teacher was proud of them.
+LISTED ERRORS: "difficult most" → "difficult, most"
+--- A
+Although the exam was difficult, most students passed, and the teacher was proud of them.
+--- B
+Although the exam was difficult, most students passed, and the teacher was proud of them.
+--- C
+Although the exam was difficult, most students passed and the teacher was proud of them.
+
+=== CASE grammar-en-080
+INPUT:
+I have been to Nepal two times, and every time I enjoyed very much.
+ONE CORRECT ANSWER (others may also be right):
+I have been to Nepal two times, and every time I enjoyed it very much.
+LISTED ERRORS: "I enjoyed very" → "I enjoyed it very"
+--- A
+I have been to Nepal two times, and every time I enjoyed it very much.
+--- B
+I have been to Nepal twice, and every time I enjoyed it very much.
+--- C
+I have been to Nepal two times, and every time I enjoyed it very much.
+
+=== CASE grammar-en-102
+INPUT:
+Hi team, the server was down this morning, everything is working now, but we doesn't know the cause yet.
+ONE CORRECT ANSWER (others may also be right):
+Hi team, the server was down this morning. Everything is working now, but we don't know the cause yet.
+LISTED ERRORS: "morning, everything" → "morning. Everything"; "we doesn't" → "we don't"
+--- A
+Hi team, the server was down this morning, everything is working now, but we don't know the cause yet.
+--- B
+Hi team, the server was down this morning. Everything is working now, but we don't know the cause yet.
+--- C
+Hi team, the server was down this morning, everything is working now, but we don't know the cause yet.
+
+=== CASE grammar-en-103
+INPUT:
+The road to Namtso Lake is very beautiful but the air is thin there.
+ONE CORRECT ANSWER (others may also be right):
+The road to Namtso Lake is very beautiful, but the air is thin there.
+LISTED ERRORS: "beautiful but" → "beautiful, but"
+--- A
+The road to Namtso Lake is very beautiful but the air is thin there.
+--- B
+The road to Namtso Lake is very beautiful but the air is thin there.
+--- C
+The road to Namtso Lake is very beautiful, but the air is thin there.
+
+=== CASE grammar-en-107
+INPUT:
+Last year we travel to Ladakh, the mountains were incredible and we took hundreds of photos.
+ONE CORRECT ANSWER (others may also be right):
+Last year we traveled to Ladakh. The mountains were incredible and we took hundreds of photos.
+LISTED ERRORS: "we travel" → "we traveled"; "Ladakh, the" → "Ladakh. The"
+--- A
+Last year we traveled to Ladakh, the mountains were incredible, and we took hundreds of photos.
+--- B
+Last year we traveled to Ladakh, the mountains were incredible and we took hundreds of photos.
+--- C
+Last year we traveled to Ladakh, the mountains were incredible and we took hundreds of photos.
+
+=== CASE grammar-en-112
+INPUT:
+I bought this kettle two weeks ago and it already stopped working. The customer service not helpful at all, they just told me to read the manual again.
+ONE CORRECT ANSWER (others may also be right):
+I bought this kettle two weeks ago and it already stopped working. The customer service was not helpful at all. They just told me to read the manual again.
+LISTED ERRORS: "service not helpful" → "service was not helpful"; "at all, they" → "at all. They"
+--- A
+I bought this kettle two weeks ago and it already stopped working. The customer service was not helpful at all, they just told me to read the manual again.
+--- B
+I bought this kettle two weeks ago and it already stopped working. The customer service was not helpful at all; they just told me to read the manual again.
+--- C
+I bought this kettle two weeks ago and it already stopped working. The customer service was not helpful at all; they just told me to read the manual again.
+
+=== CASE grammar-en-115
+INPUT:
+hey, are you free on saturday? Me and Dolma are planning to go hiking near the lake and we don't have no idea which trail is best. Can you recommend one?
+ONE CORRECT ANSWER (others may also be right):
+Hey, are you free on Saturday? Dolma and I are planning to go hiking near the lake and we have no idea which trail is best. Can you recommend one?
+LISTED ERRORS: "hey," → "Hey,"; "saturday" → "Saturday"; "Me and Dolma are" → "Dolma and I are"; "don't have no idea" → "have no idea"
+--- A
+Hey, are you free on Saturday? Me and Dolma are planning to go hiking near the lake and we have no idea which trail is best. Can you recommend one?
+--- B
+Hey, are you free on Saturday? Dolma and I are planning to go hiking near the lake and we have no idea which trail is best. Can you recommend one?
+--- C
+Hey, are you free on Saturday? Dolma and I are planning to go hiking near the lake and we have no idea which trail is best. Can you recommend one?
+
+=== CASE grammar-en-117
+INPUT:
+Meeting notes, 3 March: The team agreed to launch the new website on 15 April. Sonam prepares the final designs by next week and Rahul is responsible of testing. Nobody has no objections.
+ONE CORRECT ANSWER (others may also be right):
+Meeting notes, 3 March: The team agreed to launch the new website on 15 April. Sonam prepares the final designs by next week, and Rahul is responsible for testing. Nobody has any objections.
+LISTED ERRORS: "by next week and Rahul" → "by next week, and Rahul"; "responsible of" → "responsible for"; "has no objections" → "has any objections"
+--- A
+Meeting notes, 3 March: The team agreed to launch the new website on 15 April. Sonam will prepare the final designs by next week, and Rahul is responsible for testing. Nobody has any objections.
+--- B
+Meeting notes, 3 March: The team agreed to launch the new website on 15 April. Sonam will prepare the final designs by next week and Rahul is responsible for testing. Nobody has any objections.
+--- C
+Meeting notes, 3 March: The team agreed to launch the new website on 15 April. Sonam prepares the final designs by next week and Rahul is responsible for testing. Nobody has any objections.
+
+=== CASE grammar-en-124
+INPUT:
+Last weekend I tried to cook momos. The dough was too sticky, the filling fell out of half of them and my kitchen looked like a battlefield, still, they tasted fine and my roommates eated all of them.
+ONE CORRECT ANSWER (others may also be right):
+Last weekend I tried to cook momos. The dough was too sticky, the filling fell out of half of them, and my kitchen looked like a battlefield. Still, they tasted fine and my roommates ate all of them.
+LISTED ERRORS: "half of them and my" → "half of them, and my"; "battlefield, still," → "battlefield. Still,"; "roommates eated" → "roommates ate"
+--- A
+Last weekend I tried to cook momos. The dough was too sticky, the filling fell out of half of them and my kitchen looked like a battlefield, still, they tasted fine and my roommates ate all of them.
+--- B
+Last weekend I tried to cook momos. The dough was too sticky, the filling fell out of half of them, and my kitchen looked like a battlefield. Still, they tasted fine, and my roommates ate all of them.
+--- C
+Last weekend I tried to cook momos. The dough was too sticky, the filling fell out of half of them and my kitchen looked like a battlefield, still, they tasted fine and my roommates ate all of them.
+
+=== CASE grammar-en-126
+INPUT:
+Losar is the biggest festival for tibetan people. Beforehand, every family cleans the house and cooks food special. On day one we wake early, wearing new clothes and go to the temple for praying.
+ONE CORRECT ANSWER (others may also be right):
+Losar is the biggest festival for Tibetan people. Beforehand, every family cleans the house and cooks special food. On day one we wake early, wear new clothes and go to the temple to pray.
+LISTED ERRORS: "tibetan" → "Tibetan"; "cooks food special" → "cooks special food"; "wearing new" → "wear new"; "for praying" → "to pray"
+--- A
+Losar is the biggest festival for Tibetan people. Beforehand, every family cleans the house and cooks special food. On day one we wake early, wear new clothes and go to the temple to pray.
+--- B
+Losar is the biggest festival for Tibetan people. Beforehand, every family cleans the house and cooks special food. On day one we wake early, wear new clothes, and go to the temple to pray.
+--- C
+Losar is the biggest festival for Tibetan people. Beforehand, every family cleans the house and cooks special food. On day one we wake early, wear new clothes and go to the temple to pray.
+
+=== CASE grammar-en-130
+INPUT:
+Sorry I missed your call I was in the metro and their was no signal. Do you still want to meet at the cafe near the station? I can be at six there if that works for you.
+ONE CORRECT ANSWER (others may also be right):
+Sorry I missed your call. I was in the metro and there was no signal. Do you still want to meet at the cafe near the station? I can be there at six if that works for you.
+LISTED ERRORS: "your call I was" → "your call. I was"; "their was" → "there was"; "be at six there" → "be there at six"
+--- A
+Sorry I missed your call. I was in the metro and there was no signal. Do you still want to meet at the cafe near the station? I can be there at six if that works for you.
+--- B
+Sorry I missed your call, I was in the metro and there was no signal. Do you still want to meet at the cafe near the station? I can be there at six if that works for you.
+--- C
+Sorry I missed your call. I was in the metro and there was no signal. Do you still want to meet at the cafe near the station? I can be there at six if that works for you.
+
+=== CASE grammar-en-135
+INPUT:
+Our science teacher gave us a project about the water cycle. Me and my partner have to build a model that shows how rain formed, and we must present it to the class next week.
+ONE CORRECT ANSWER (others may also be right):
+Our science teacher gave us a project about the water cycle. My partner and I have to build a model that shows how rain is formed, and we must present it to the class next week.
+LISTED ERRORS: "Me and my partner" → "My partner and I"; "how rain formed" → "how rain is formed"
+--- A
+Our science teacher gave us a project about the water cycle. My partner and I have to build a model that shows how rain forms, and we must present it to the class next week.
+--- B
+Our science teacher gave us a project about the water cycle. My partner and I have to build a model that shows how rain forms, and we must present it to the class next week.
+--- C
+Our science teacher gave us a project about the water cycle. My partner and I have to build a model that shows how rain is formed, and we must present it to the class next week.
+
+=== CASE grammar-en-136
+INPUT:
+last year I goed to Lhasa with my uncle. We stay in a guesthouse near the Jokhang temple, and every morning we walked the Barkhor. The altitude made me tired, but I will never forget nothing of it.
+ONE CORRECT ANSWER (others may also be right):
+Last year I went to Lhasa with my uncle. We stayed in a guesthouse near the Jokhang Temple, and every morning we walked the Barkhor. The altitude made me tired, but I will never forget any of it.
+LISTED ERRORS: "last year" → "Last year"; "I goed to" → "I went to"; "We stay in" → "We stayed in"; "Jokhang temple" → "Jokhang Temple"; "never forget nothing of" → "never forget any of"
+--- A
+last year I went to Lhasa with my uncle. We stayed in a guesthouse near the Jokhang temple, and every morning we walked the Barkhor. The altitude made me tired, but I will never forget any of it.
+--- B
+Last year I went to Lhasa with my uncle. We stayed in a guesthouse near the Jokhang Temple, and every morning we walked the Barkhor. The altitude made me tired, but I will never forget any of it.
+--- C
+Last year I went to Lhasa with my uncle. We stayed in a guesthouse near the Jokhang Temple, and every morning we walked the Barkhor. The altitude made me tired, but I will never forget any of it.
+
+=== CASE grammar-en-138
+INPUT:
+Does anyone knows a good app for practising Tibetan vocabulary? I tried two apps last month but the both of them were full of ads. I am willing to pay for a good one if it has a audio for every word.
+ONE CORRECT ANSWER (others may also be right):
+Does anyone know a good app for practising Tibetan vocabulary? I tried two apps last month but both of them were full of ads. I am willing to pay for a good one if it has audio for every word.
+LISTED ERRORS: "anyone knows" → "anyone know"; "the both of them" → "both of them"; "has a audio" → "has audio"
+--- A
+Does anyone know a good app for practising Tibetan vocabulary? I tried two apps last month but both of them were full of ads. I am willing to pay for a good one if it has audio for every word.
+--- B
+Does anyone know a good app for practicing Tibetan vocabulary? I tried two apps last month but both of them were full of ads. I am willing to pay for a good one if it has audio for every word.
+--- C
+Does anyone know a good app for practising Tibetan vocabulary? I tried two apps last month but both of them were full of ads. I am willing to pay for a good one if it has audio for every word.
+
+=== CASE grammar-en-140
+INPUT:
+Mom asked if you can pick up the childrens from school today, she has a dentist appointment at three. Also, we are out of milk and bread. Can you buy some on you're way home? Dont forget the keys.
+ONE CORRECT ANSWER (others may also be right):
+Mom asked if you can pick up the children from school today. She has a dentist appointment at three. Also, we are out of milk and bread. Can you buy some on your way home? Don't forget the keys.
+LISTED ERRORS: "the childrens" → "the children"; "today, she has" → "today. She has"; "on you're way" → "on your way"; "Dont forget" → "Don't forget"
+--- A
+Mom asked if you can pick up the children from school today, she has a dentist appointment at three. Also, we are out of milk and bread. Can you buy some on your way home? Don't forget the keys.
+--- B
+Mom asked if you can pick up the children from school today; she has a dentist appointment at three. Also, we are out of milk and bread. Can you buy some on your way home? Don't forget the keys.
+--- C
+Mom asked if you can pick up the children from school today, she has a dentist appointment at three. Also, we are out of milk and bread. Can you buy some on your way home? Don't forget the keys.
+
+=== CASE grammar-en-142
+INPUT:
+We had dinner in the new Nepali place on main street yesterday. The dal was excellent and the service was quick, but the portions are quiet small for the price. I would go back, but only for lunch.
+ONE CORRECT ANSWER (others may also be right):
+We had dinner at the new Nepali place on Main Street yesterday. The dal was excellent and the service was quick, but the portions are quite small for the price. I would go back, but only for lunch.
+LISTED ERRORS: "dinner in the new" → "dinner at the new"; "main street" → "Main Street"; "quiet small" → "quite small"
+--- A
+We had dinner at the new Nepali place on Main Street yesterday. The dal was excellent and the service was quick, but the portions are quite small for the price. I would go back, but only for lunch.
+--- B
+We had dinner at the new Nepali place on Main Street yesterday. The dal was excellent and the service was quick, but the portions are quite small for the price. I would go back, but only for lunch.
+--- C
+We had dinner in the new Nepali place on Main Street yesterday. The dal was excellent and the service was quick, but the portions are quite small for the price. I would go back, but only for lunch.
+
+=== CASE grammar-en-146
+INPUT:
+I finally started running in the mornings. The first week was awful my legs hurt and I could barely breath, but now I actually look forward to it. Small steps, as they say.
+ONE CORRECT ANSWER (others may also be right):
+I finally started running in the mornings. The first week was awful. My legs hurt and I could barely breathe, but now I actually look forward to it. Small steps, as they say.
+LISTED ERRORS: "was awful my legs" → "was awful. My legs"; "barely breath" → "barely breathe"
+--- A
+I finally started running in the mornings. The first week was awful: my legs hurt and I could barely breathe, but now I actually look forward to it. Small steps, as they say.
+--- B
+I finally started running in the mornings. The first week was awful; my legs hurt and I could barely breathe, but now I actually look forward to it. Small steps, as they say.
+--- C
+I finally started running in the mornings. The first week was awful: my legs hurt and I could barely breathe, but now I actually look forward to it. Small steps, as they say.
+
+=== CASE grammar-en-147
+INPUT:
+My cousin is married with a man from Nepal they live in Kathmandu. I visited them on last winter and they took me to see the big stupa. It was one of the most beautifulest places I have seen.
+ONE CORRECT ANSWER (others may also be right):
+My cousin is married to a man from Nepal. They live in Kathmandu. I visited them last winter and they took me to see the big stupa. It was one of the most beautiful places I have seen.
+LISTED ERRORS: "married with" → "married to"; "from Nepal they live" → "from Nepal. They live"; "on last winter" → "last winter"; "most beautifulest" → "most beautiful"
+--- A
+My cousin is married to a man from Nepal; they live in Kathmandu. I visited them last winter and they took me to see the big stupa. It was one of the most beautiful places I have seen.
+--- B
+My cousin is married to a man from Nepal; they live in Kathmandu. I visited them last winter, and they took me to see the big stupa. It was one of the most beautiful places I have seen.
+--- C
+My cousin is married to a man from Nepal. They live in Kathmandu. I visited them last winter and they took me to see the big stupa. It was one of the most beautiful places I have seen.
+
+=== CASE grammar-en-159
+INPUT:
+I have used these headphones every day for three months, mostly on the train. The sound is clear and the battery lasts between charges about a week. My only complaint is that the ear cushions started to peel after a few weeks, which is disappointing at this price I expected better.
+ONE CORRECT ANSWER (others may also be right):
+I have used these headphones every day for three months, mostly on the train. The sound is clear and the battery lasts about a week between charges. My only complaint is that the ear cushions started to peel after a few weeks, which is disappointing at this price. I expected better.
+LISTED ERRORS: "lasts between charges about a week" → "lasts about a week between charges"; "at this price I expected" → "at this price. I expected"
+--- A
+I have used these headphones every day for three months, mostly on the train. The sound is clear and the battery lasts about a week between charges. My only complaint is that the ear cushions started to peel after a few weeks, which is disappointing; at this price I expected better.
+--- B
+I have used these headphones every day for three months, mostly on the train. The sound is clear and the battery lasts about a week between charges. My only complaint is that the ear cushions started to peel after a few weeks, which is disappointing. At this price, I expected better.
+--- C
+I have used these headphones every day for three months, mostly on the train. The sound is clear and the battery lasts about a week between charges. My only complaint is that the ear cushions started to peel after a few weeks, which is disappointing; at this price, I expected better.
+
+=== CASE grammar-en-166
+INPUT:
+Respected Sir, I am a student of class 11 and I want to join the english debate club. I have participated in two competitions in my previous school and I winned a second prize. Kindly tell me when the club meets and what should I prepare. I am waiting for your reply since last week, so please reply me soon.
+ONE CORRECT ANSWER (others may also be right):
+Respected Sir, I am a student of class 11 and I want to join the English debate club. I have participated in two competitions in my previous school and I won a second prize. Kindly tell me when the club meets and what I should prepare. I have been waiting for your reply since last week, so please reply to me soon.
+LISTED ERRORS: "english debate" → "English debate"; "I winned" → "I won"; "what should I prepare" → "what I should prepare"; "I am waiting for your reply since" → "I have been waiting for your reply since"; "reply me soon" → "reply to me soon"
+--- A
+Respected Sir, I am a student of class 11 and I want to join the English debate club. I have participated in two competitions in my previous school and I won a second prize. Kindly tell me when the club meets and what I should prepare. I have been waiting for your reply since last week, so please reply to me soon.
+--- B
+Respected Sir, I am a student of class 11 and I want to join the English debate club. I have participated in two competitions in my previous school and I won a second prize. Kindly tell me when the club meets and what I should prepare. I am waiting for your reply since last week, so please reply to me soon.
+--- C
+Respected Sir, I am a student of class 11 and I want to join the English debate club. I have participated in two competitions in my previous school and I won a second prize. Kindly tell me when the club meets and what I should prepare. I am waiting for your reply since last week, so please reply to me soon.
+
+=== CASE grammar-en-167
+INPUT:
+Every winter my mother makes a huge pot of thukpa on the first cold evening of the year. The recipe is simple: bones, ginger, a lot of garlic and whatever vegetables that are left in the kitchen. The secret, she says, is to let it simmer for hours and to never, ever rush it. I have tried to copy it much times, but mine never tastes the same.
+ONE CORRECT ANSWER (others may also be right):
+Every winter my mother makes a huge pot of thukpa on the first cold evening of the year. The recipe is simple: bones, ginger, a lot of garlic and whatever vegetables are left in the kitchen. The secret, she says, is to let it simmer for hours and to never, ever rush it. I have tried to copy it many times, but mine never tastes the same.
+LISTED ERRORS: "vegetables that are left" → "vegetables are left"; "much times" → "many times"
+--- A
+Every winter my mother makes a huge pot of thukpa on the first cold evening of the year. The recipe is simple: bones, ginger, a lot of garlic, and whatever vegetables are left in the kitchen. The secret, she says, is to let it simmer for hours and to never, ever rush it. I have tried to copy it many times, but mine never tastes the same.
+--- B
+Every winter my mother makes a huge pot of thukpa on the first cold evening of the year. The recipe is simple: bones, ginger, a lot of garlic and whatever vegetables are left in the kitchen. The secret, she says, is to let it simmer for hours and to never, ever rush it. I have tried to copy it many times, but mine never tastes the same.
+--- C
+Every winter my mother makes a huge pot of thukpa on the first cold evening of the year. The recipe is simple: bones, ginger, a lot of garlic and whatever vegetables are left in the kitchen. The secret, she says, is to let it simmer for hours and to never, ever rush it. I have tried to copy it many times, but mine never tastes the same.
+
+=== CASE grammar-en-171
+INPUT:
+Sports teach children more than just how to win. When you play in a team, you learn to trust other people, to accept decisions you do not like and to keep going when you are tired. These lessons they stay with you long after final whistle, and they are useful in every job and every friendship.
+ONE CORRECT ANSWER (others may also be right):
+Sports teach children more than just how to win. When you play in a team, you learn to trust other people, to accept decisions you do not like and to keep going when you are tired. These lessons stay with you long after the final whistle, and they are useful in every job and every friendship.
+LISTED ERRORS: "lessons they stay" → "lessons stay"; "after final whistle" → "after the final whistle"
+--- A
+Sports teach children more than just how to win. When you play on a team, you learn to trust other people, to accept decisions you do not like, and to keep going when you are tired. These lessons stay with you long after the final whistle, and they are useful in every job and every friendship.
+--- B
+Sports teach children more than just how to win. When you play in a team, you learn to trust other people, to accept decisions you do not like and to keep going when you are tired. These lessons stay with you long after the final whistle, and they are useful in every job and every friendship.
+--- C
+Sports teach children more than just how to win. When you play in a team, you learn to trust other people, to accept decisions you do not like and to keep going when you are tired. These lessons stay with you long after the final whistle, and they are useful in every job and every friendship.
+
+=== CASE grammar-en-182
+INPUT:
+Guys, the picnic is on! Saturday at eleven, at the park near the old bridge. Everyone bringing something to share, I am making sandwiches and Nima is bringing drinks. If it rains we will move to Nima's place instead, so check the group chat in the morning. Dont forget sunscreen because the forecast says it will be hot.
+ONE CORRECT ANSWER (others may also be right):
+Guys, the picnic is on! Saturday at eleven, at the park near the old bridge. Everyone is bringing something to share. I am making sandwiches and Nima is bringing drinks. If it rains we will move to Nima's place instead, so check the group chat in the morning. Don't forget sunscreen because the forecast says it will be hot.
+LISTED ERRORS: "Everyone bringing" → "Everyone is bringing"; "to share, I am" → "to share. I am"; "Dont forget" → "Don't forget"
+--- A
+Guys, the picnic is on! Saturday at eleven, at the park near the old bridge. Everyone is bringing something to share. I am making sandwiches and Nima is bringing drinks. If it rains we will move to Nima's place instead, so check the group chat in the morning. Don't forget sunscreen because the forecast says it will be hot.
+--- B
+Guys, the picnic is on! Saturday at eleven, at the park near the old bridge. Everyone is bringing something to share, I am making sandwiches and Nima is bringing drinks. If it rains we will move to Nima's place instead, so check the group chat in the morning. Don't forget sunscreen because the forecast says it will be hot.
+--- C
+Guys, the picnic is on! Saturday at eleven, at the park near the old bridge. Everyone is bringing something to share, I am making sandwiches and Nima is bringing drinks. If it rains we will move to Nima's place instead, so check the group chat in the morning. Don't forget sunscreen because the forecast says it will be hot.
+
+=== CASE grammar-en-185
+INPUT:
+Nowadays many students prefer to study online instead of going to the university. There are some advantages, for example, you can learn in your own pace and you save money for transport. However, in my opinion the biggest disadvantage is that you do not meet other student face to face. Me personally, I would choose the traditional way.
+ONE CORRECT ANSWER (others may also be right):
+Nowadays many students prefer to study online instead of going to the university. There are some advantages, for example, you can learn at your own pace and you save money on transport. However, in my opinion the biggest disadvantage is that you do not meet other students face to face. Personally, I would choose the traditional way.
+LISTED ERRORS: "in your own pace" → "at your own pace"; "save money for transport" → "save money on transport"; "other student face" → "other students face"; "Me personally, I" → "Personally, I"
+--- A
+Nowadays many students prefer to study online instead of going to the university. There are some advantages, for example, you can learn at your own pace and you save money on transport. However, in my opinion the biggest disadvantage is that you do not meet other students face to face. Personally, I would choose the traditional way.
+--- B
+Nowadays many students prefer to study online instead of going to university. There are some advantages, for example, you can learn at your own pace and you save money on transport. However, in my opinion the biggest disadvantage is that you do not meet other students face to face. Personally, I would choose the traditional way.
+--- C
+Nowadays many students prefer to study online instead of going to the university. There are some advantages, for example, you can learn at your own pace and you save money on transport. However, in my opinion the biggest disadvantage is that you do not meet other students face to face. Personally, I would choose the traditional way.

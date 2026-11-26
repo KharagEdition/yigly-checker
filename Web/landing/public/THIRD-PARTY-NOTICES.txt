@@ -1,0 +1,24 @@
+Yigly Checker website - third-party notices
+==========================================
+
+Word list for the instant grammar check in the writing editor
+-------------------------------------------------------------
+
+The list of Tibetan, Himalayan and Nepali names and places that the editor adds to the
+spell checker's dictionary (shared/basic-check/himalayan-words-open.json in the source) includes:
+
+* Place names from GeoNames (https://www.geonames.org), used under the Creative Commons
+  Attribution 4.0 International licence (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/).
+  The data was filtered and modified: only single words were kept, and words the spell checker
+  already knows, short fragments and words close to common English words were removed.
+
+* Names and place names from Wikidata (https://www.wikidata.org), dedicated to the public domain
+  under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/). No credit is required; it is
+  given here for completeness.
+
+English grammar rules
+---------------------
+
+Harper (harper.js, https://github.com/Automattic/harper) by Automattic and its contributors,
+licensed under the Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0). It runs in the
+browser as WebAssembly; no text is sent anywhere to check it.

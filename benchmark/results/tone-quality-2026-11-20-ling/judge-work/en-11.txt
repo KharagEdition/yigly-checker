@@ -1,0 +1,146 @@
+=== CASE toneq-en-071 | TONE academic | KIND facts
+INPUT:
+According to the 2021 census, the town has 18,400 residents, of whom about a third are over 60 (Statistics Office, 2022).
+CRITERIA: Precise, impersonal, measured wording as in a paper or report; no inflated vocabulary; no invented sources or findings. Kind of text: facts; the rewrite must still read as that kind of text. Must keep: 2021 census; 18,400 residents; about a third over 60; source Statistics Office, 2022.
+--- A
+1) The 2021 census data indicate that the town's population stands at 18,400, with approximately one-third of residents being aged over 60 (Statistics Office, 2022).
+2) As reported by the Statistics Office (2022), the 2021 census recorded a total of 18,400 inhabitants in the town, roughly a third of whom are senior citizens above the age of 60.
+3) Per the 2021 census, the town comprises 18,400 residents; approximately one-third of this population is aged 60 or older, as documented by the Statistics Office (2022).
+--- B
+1) The 2021 census records a population of 18,400 in the town, with approximately one-third aged over 60 (Statistics Office, 2022).
+2) Data from the 2021 census indicate that the town has 18,400 residents, roughly a third of whom are over the age of 60 (Statistics Office, 2022).
+3) The town's 2021 census population stands at 18,400, of whom about one-third are aged over 60 (Statistics Office, 2022).
+--- C
+1) The 2021 census records a population of 18,400 for the town, with approximately one-third of residents aged over 60 (Statistics Office, 2022).
+2) Data from the 2021 census indicate that the town's population stands at 18,400, and roughly a third of these individuals are over the age of 60 (Statistics Office, 2022).
+3) The town's 2021 census figure is 18,400 residents, approximately one-third of whom are aged over 60, as reported by the Statistics Office (2022).
+--- D
+1) The 2021 census records a population of 18,400 in the town, with roughly one third aged over 60 (Statistics Office, 2022).
+2) Data from the 2021 census indicate that the town has 18,400 residents, approximately one third of whom are over 60 (Statistics Office, 2022).
+3) The 2021 census reports that the town's population stands at 18,400, of whom about a third are aged over 60 (Statistics Office, 2022).
+
+=== CASE toneq-en-072 | TONE simple | KIND facts
+INPUT:
+According to the 2021 census, the town has 18,400 residents, of whom about a third are over 60 (Statistics Office, 2022).
+CRITERIA: Plain everyday words and short sentences that a 12-year-old could follow. Kind of text: facts; the rewrite must still read as that kind of text. Must keep: 2021 census; 18,400 residents; about a third over 60; source Statistics Office, 2022.
+--- A
+1) The 2021 census says the town has 18,400 people. About one third of them are over 60 (Statistics Office, 2022).
+2) The town has 18,400 residents, the 2021 census shows. About a third are over 60 (Statistics Office, 2022).
+3) In the 2021 census, the town counted 18,400 residents. About one third of them are over 60 (Statistics Office, 2022).
+--- B
+1) The 2021 census says the town has 18,400 people. About one third of them are over 60 years old (Statistics Office, 2022).
+2) In 2021, 18,400 people lived in the town. Around a third are older than 60 (Statistics Office, 2022).
+3) The town has 18,400 residents, based on the 2021 census. About one third of them are over 60 (Statistics Office, 2022).
+--- C
+1) The 2021 census says the town has 18,400 people. About one third of them are older than 60 (Statistics Office, 2022).
+2) In the 2021 census, the town had 18,400 residents. About a third of those residents were over the age of 60 (Statistics Office, 2022).
+3) The town has 18,400 residents, based on the 2021 census. About one in three of them is over 60 years old (Statistics Office, 2022).
+--- D
+1) The 2021 census says the town has 18,400 people. About one third of them are over 60 (Statistics Office, 2022).
+2) In the 2021 census, the town had 18,400 residents. About a third were over 60 (Statistics Office, 2022).
+3) The 2021 census counted 18,400 people in the town. About a third of them were over 60 (Statistics Office, 2022).
+
+=== CASE toneq-en-073 | TONE funny | KIND social
+INPUT:
+Finally finished the 10k!! 58 minutes, which is slow, but a year ago I couldn't run to the corner. Thank you to everyone who sponsored me, we raised 740 for the shelter.
+CRITERIA: Light, good-natured humour that suits the situation; the message and every fact stay intact. Kind of text: social; the rewrite must still read as that kind of text. Must keep: finished the 10k in 58 minutes; admits it is slow; a year ago could not run to the corner; thanks sponsors; raised 740 for the shelter.
+--- A
+1) I finally survived the 10k!! It took me 58 minutes, which is gloriously slow, but a year ago I could barely sprint to the corner. Huge thanks to everyone who sponsored me — we pulled in 740 for the shelter.
+2) The 10k is DONE!! 58 minutes, which is a perfectly respectable crawl, but last year I couldn't even make it to the corner without walking. Thank you to every single sponsor — we raised 740 for the shelter.
+3) I did it, the 10k is officially finished!! 58 minutes, which is slow enough that my legs are staging a protest, but a year ago I couldn't run to the corner. Thank you to everyone who sponsored me — we raised 740 for the shelter.
+--- B
+1) I survived the 10k! It took 58 minutes, which is glacial, but last year I could barely sprint to the fridge. Huge thanks to the sponsors - we pulled in 740 for the shelter.
+2) The 10k is done: 58 minutes, a pace that would make a sloth look speedy. A year ago I was gasping after the corner. Thanks to everyone who chipped in, we raised 740 for the shelter.
+3) I crossed the 10k finish line in 58 minutes - a crawl by some standards, but a giant leap from the day I couldn't run to the corner without panicking. Thank you to all the sponsors, we collected 740 for the shelter.
+--- C
+1) I finally survived the 10k! 58 minutes — glacial pace, but a year ago I couldn't sprint to the fridge. Huge thanks to my sponsors, we bagged 740 for the shelter!
+2) 10k DONE. 58 minutes. Slow? Yes. But last year I couldn't run to the corner without a strategic nap. Shoutout to every sponsor — we raised 740 for the shelter!
+3) Just crossed the 10k finish line at 58 minutes. My pace is slower than a yak on vacation, but a year ago I couldn't even jog to the mailbox. Thank you sponsors — 740 raised for the shelter!
+--- D
+1) I survived the 10k!! 58 minutes, which is basically a very long walk, but a year ago I couldn't run to the corner store without a small crisis. Thanks to everyone who sponsored me, we raised 740 for the shelter.
+2) I did the 10k!! 58 minutes, which is slow enough that a tortoise might have asked if I needed a ride, but a year ago I couldn't run to the corner. Huge thanks to everyone who sponsored me, we raised 740 for the shelter.
+3) I finally conquered the 10k!! 58 minutes, which is a glacial pace, but a year ago I couldn't run to the corner. Thank you to everyone who sponsored me, we raised 740 for the shelter.
+
+=== CASE toneq-en-074 | TONE formal | KIND social
+INPUT:
+Finally finished the 10k!! 58 minutes, which is slow, but a year ago I couldn't run to the corner. Thank you to everyone who sponsored me, we raised 740 for the shelter.
+CRITERIA: Polite and professional for this kind of text, without becoming stiff, legal or longer than needed. Kind of text: social; the rewrite must still read as that kind of text. Must keep: finished the 10k in 58 minutes; admits it is slow; a year ago could not run to the corner; thanks sponsors; raised 740 for the shelter.
+--- A
+1) I have finally completed the 10k. The time was 58 minutes, which is slow, but a year ago I was unable to run to the corner. I would like to thank everyone who sponsored me; together we raised 740 for the shelter.
+2) I have at last finished the 10k. It took 58 minutes, which is a slow time, yet a year ago I could not run to the corner. My thanks go to everyone who sponsored me; we raised 740 for the shelter.
+3) The 10k is finally finished. I completed it in 58 minutes, which is a slow pace, but a year ago I was not able to run to the corner. I am grateful to everyone who sponsored me; we raised 740 for the shelter.
+--- B
+1) I have completed the 10k. The time was 58 minutes, which is slow, but a year ago I could not run to the corner. I would like to thank everyone who sponsored me; we raised 740 for the shelter.
+2) I have finished the 10k. It took 58 minutes, which is slow, but a year ago I was unable to run to the corner. Thank you to everyone who sponsored me. We raised 740 for the shelter.
+3) I have now completed the 10k. The time was 58 minutes, which is slow, but a year ago I could not run to the corner. I am grateful to everyone who sponsored me; we raised 740 for the shelter.
+--- C
+1) I have at last completed the 10k run. The time was 58 minutes, which is admittedly slow, yet a year ago I was unable to run even to the corner. My sincere gratitude extends to all who sponsored me; together, we raised 740 for the shelter.
+2) The 10k has finally been completed. A time of 58 minutes is modest, but it represents significant progress from a year ago when running to the corner was beyond my capability. I offer heartfelt thanks to every sponsor; our collective effort raised 740 for the shelter.
+3) I am pleased to announce the completion of the 10k. The final time was 58 minutes, a pace that is slow but a marked improvement from the inability to run to the corner just one year prior. I extend my deepest appreciation to all who contributed financially; we successfully raised 740 for the shelter.
+--- D
+1) I have completed the 10k. The time was 58 minutes, which is slow, but a year ago I was unable to run to the corner. I would like to thank everyone who sponsored me; together we raised 740 for the shelter.
+2) I have now finished the 10k. The time was 58 minutes, which is slow, but a year ago I could not run to the corner. I am grateful to everyone who sponsored me; we raised 740 for the shelter.
+3) I have completed the 10k. The time was 58 minutes, which is slow, but a year ago I could not run to the corner. I would like to express my gratitude to everyone who sponsored me; we raised 740 for the shelter.
+
+=== CASE toneq-en-075 | TONE academic | KIND review
+INPUT:
+The headphones sound great and the battery really does last two days. But the ear cushions started peeling after a month and the app keeps logging me out. Three stars.
+CRITERIA: Precise, impersonal, measured wording as in a paper or report; no inflated vocabulary; no invented sources or findings. Kind of text: review; the rewrite must still read as that kind of text. Must keep: sound is great; battery lasts two days; ear cushions peeled after a month; app keeps logging out; three stars.
+--- A
+1) The audio quality is strong and the battery life meets the two-day claim. However, the ear cushions began to peel after one month, and the application repeatedly logs the user out. The rating is three stars.
+2) The headphones deliver good sound and the battery lasts as long as two days. The ear cushions started peeling after a month, and the app continues to log the user out. The rating is three stars.
+3) Sound quality is satisfactory and battery life extends to two days. The ear cushions began peeling after one month, and the application logs the user out repeatedly. The rating is three stars.
+--- B
+1) The audio quality of the headphones is commendable, and the battery life consistently extends over a two-day period. However, the ear cushions exhibited peeling after approximately one month of use, and the application repeatedly logs the user out. This experience warrants a rating of three stars.
+2) While the headphones deliver excellent sound and the battery reliably lasts for two days, the durability of the ear cushions is compromised, as peeling began after a single month. Additionally, the application persistently logs the user out. Consequently, a three-star rating is assigned.
+3) A three-star rating reflects the headphones' strong performance in sound quality and battery longevity, which lasts two days. The negative aspects include the premature peeling of the ear cushions after one month and the application's tendency to log the user out repeatedly.
+--- C
+1) The audio performance is commendable and the battery life meets the advertised two-day duration. However, the ear cushions exhibited premature delamination after approximately one month of use, and the application suffers from recurrent session termination issues. Overall, a three-star rating is warranted.
+2) Acoustic quality is satisfactory and the battery endurance aligns with the stated two-day claim. Nevertheless, the ear cushion material began to peel after a single month, and the software persistently logs the user out. This results in a three-star assessment.
+3) The headphones deliver satisfactory sound and the battery reliably lasts two days. That said, the ear cushions started to peel after a month, and the application repeatedly logs the user out. A three-star rating is therefore assigned.
+--- D
+1) The audio performance is satisfactory and the battery life meets the stated two-day duration. However, the ear cushions exhibited peeling after one month of use, and the application repeatedly logs the user out. The rating is three stars.
+2) The headphones deliver acceptable sound quality and the battery lasts approximately two days as indicated. The ear cushions began to peel after a month, and the application continues to log the user out. This results in a three-star rating.
+3) Sound quality is adequate and battery life extends to two days. The ear cushions started peeling after one month, and the application logs the user out repeatedly. The product receives a three-star rating.
+
+=== CASE toneq-en-076 | TONE longer | KIND review
+INPUT:
+The headphones sound great and the battery really does last two days. But the ear cushions started peeling after a month and the app keeps logging me out. Three stars.
+CRITERIA: Noticeably longer by spelling out what is already there; no new facts, events, numbers or promises. Kind of text: review; the rewrite must still read as that kind of text. Must keep: sound is great; battery lasts two days; ear cushions peeled after a month; app keeps logging out; three stars.
+--- A
+1) The headphones deliver excellent sound quality, and the battery life genuinely lasts for two full days. However, the ear cushions began to peel after only a month of use, and the application repeatedly logs me out of my account. I am giving this product three stars.
+2) I find that the headphones have a great sound and the battery does indeed last two days. On the other hand, the ear cushions started peeling after a month, and the app keeps logging me out. I am rating this three stars.
+3) Sound quality on these headphones is great, and the battery really does last two days. The downside is that the ear cushions started peeling after a month and the app keeps logging me out. I am giving it three stars.
+--- B
+1) The headphones sound great and the battery really does last two days. But the ear cushions started peeling after a month and the app keeps logging me out. Three stars.
+2) The sound quality is good and the battery life is genuinely two days. However, the ear cushions began peeling after only a month, and the app continues to log me out. I am giving this three stars.
+3) I like how the headphones sound and how the battery lasts two days. On the other hand, the ear cushions started peeling after a month and the app keeps logging me out. Three stars.
+--- C
+1) The audio quality is impressive and the battery life comfortably spans two full days, which is exactly what I was looking for. Unfortunately, the ear cushions began peeling after only a month of regular use, and the companion app has a persistent issue with logging me out unexpectedly. These drawbacks are frustrating enough to bring the overall experience down. I would rate this product three stars.
+2) I genuinely enjoy how these headphones sound and I appreciate that the battery easily lasts for two days on a single charge. However, the ear cushions started to peel after just one month, which is disappointing, and the app frequently logs me out without warning. These issues take a toll on an otherwise solid product. Overall, I am giving it three stars.
+3) Sound quality is excellent and the two-day battery life is a major plus for daily use. On the downside, the ear cushions began peeling after a month, and the app keeps logging me out, which is a recurring annoyance. While the core performance is strong, these build and software problems prevent a higher rating. I am settling on three stars for now.
+--- D
+1) The headphones sound great and the battery really does last two days. But the ear cushions started peeling after a month and the app keeps logging me out. Three stars.
+2) The headphones sound great and the battery really does last two days. However, the ear cushions started peeling after a month and the app keeps logging me out. I would give this three stars.
+3) The headphones sound great and the battery really does last two days. However, the ear cushions started peeling after a month and the app keeps logging me out. I would give this product three stars.
+
+=== CASE toneq-en-077 | TONE formal | KIND support
+INPUT:
+my account got locked after i changed my password and now the reset email never arrives. ive tried 3 times. username is tsering_d. pls help i have a deadline tonight
+CRITERIA: Polite and professional for this kind of text, without becoming stiff, legal or longer than needed. Kind of text: support; the rewrite must still read as that kind of text. Must keep: account locked after a password change; reset email never arrives; tried 3 times; username tsering_d; needs help, deadline tonight.
+--- A
+1) My account was locked following a password change, and the password reset email has not been received despite three attempts. The username is tsering_d. I would appreciate urgent assistance, as I have a deadline this evening.
+2) Following a recent password change, my account became locked and the reset email has failed to arrive after three attempts. My username is tsering_d. I kindly request prompt support, as I am facing a deadline tonight.
+3) After changing my password, my account was locked and the reset email has not been delivered, despite three attempts. The username is tsering_d. I would be grateful for immediate assistance, as I have a deadline this evening.
+--- B
+1) My account was locked after I changed my password, and the password reset email has not arrived. I have attempted this three times. My username is tsering_d. I would appreciate assistance, as I have a deadline this evening.
+2) After changing my password, my account became locked, and the reset email has not been received. I have tried this process three times. The username in question is tsering_d. I would be grateful for help, as I need to meet a deadline tonight.
+3) I changed my password, which resulted in my account being locked, and the password reset email has not arrived. I have made three attempts. My username is tsering_d. I would appreciate your help, as I have a deadline this evening.
+--- C
+1) My account was locked after I changed my password, and the reset email has not arrived. I have attempted this three times. My username is tsering_d. I would appreciate assistance, as I have a deadline this evening.
+2) After changing my password, my account became locked and the password reset email does not arrive. I have tried three times now. The username is tsering_d. I would be grateful for help, as I have a deadline tonight.
+3) I changed my password and my account was locked. The reset email has not been received, despite three attempts. My username is tsering_d. I need help with this before my deadline tonight.
+--- D
+1) I changed my password and my account was locked. The password reset email does not arrive. I have tried three times. My username is tsering_d. I would appreciate assistance, as I have a deadline this evening.
+2) After changing my password, my account became locked and the reset email has not arrived. I have attempted this three times. My username is tsering_d. I would be grateful for help, as I have a deadline tonight.
+3) My account was locked following a password change, and the reset email has not been received despite three attempts. The username is tsering_d. I would appreciate your assistance, as I have a deadline this evening.

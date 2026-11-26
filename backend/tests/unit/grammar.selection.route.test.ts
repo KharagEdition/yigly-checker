@@ -332,7 +332,7 @@ describe('without a selection (unchanged)', () => {
     expect(Object.keys(res.body.data).sort()).toEqual(
       [
         'corrected', 'correctionGroups', 'corrections', 'engine', 'honorificRegister', 'isCorrect',
-        'language', 'meta', 'original', 'possibleIssues', 'suggestions', 'summary',
+        'language', 'meta', 'mode', 'original', 'possibleIssues', 'suggestions', 'summary',
       ].sort(),
     );
   });
