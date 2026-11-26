@@ -23,6 +23,7 @@ import userRouter from './modules/user/user.router';
 import eventsRouter from './modules/events/events.router';
 import feedbackRouter from './modules/feedback/feedback.router';
 import { apiRequestEvents } from './middleware/analytics.middleware';
+import { serverEvents } from './middleware/server-events.middleware';
 
 // ─── CORS origins ─────────────────────────────────────────────────────────────
 
@@ -126,6 +127,7 @@ if (env.NODE_ENV === 'development') {
 
 // ─── Rate Limiting ─────────────────────────────────────────────────────────────
 
+app.use('/v1', serverEvents); // word limit, rate limit, blocked and AI-failed events (before the limiter)
 app.use('/v1', apiRateLimiter);
 app.use(apiRequestEvents); // one analytics event per AI request (no-op when ANALYTICS_SINK=none)
 
