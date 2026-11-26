@@ -1,10 +1,10 @@
 import { Dialect, LocalLinter } from "harper.js";
 import { binaryInlined } from "harper.js/binaryInlined";
 import { describe, expect, it, vi } from "vitest";
-import { basicCheck, cpToUtf16, lazyLinter, MAX_BASIC_CHARS, readable, toCorrections, type LintLike, type Linter } from "../../../src/bg/basic";
+import { basicCheck, lazyLinter, MAX_BASIC_CHARS, readable, toCorrections, type LintLike, type Linter } from "../../../src/bg/basic";
 import { replaceRange } from "../../../src/core/issue";
 
-/** A fake harper.js lint. Spans are code points, as Harper's are. */
+/** A fake harper.js lint. Spans are UTF-16 code units, as Harper's are. */
 function lint(kind: string, start: number, end: number, suggestion: [number, string] | null, message = "msg"): LintLike {
   return {
     lint_kind: () => kind,
@@ -21,10 +21,10 @@ describe("toCorrections", () => {
     expect(out).toEqual([{ error_type: "grammar", original: "a", replacement: "an", start_index: 11, end_index: 12, explanation: "msg", confidence: 0.8 }]);
   });
 
-  it("turns code points into UTF-16 offsets (an emoji is two units)", () => {
+  it("reads Harper's spans as UTF-16 offsets (an emoji before the fix is two units)", () => {
     const text = "😀 He is more better.";
-    // "more better" is code points 8..19, UTF-16 units 9..20.
-    const [c] = toCorrections(text, [lint("Redundancy", 8, 19, [0, "better"])]);
+    // "more better" is UTF-16 units 9..20, as harper.js reports it.
+    const [c] = toCorrections(text, [lint("Redundancy", 9, 20, [0, "better"])]);
     expect(c).toMatchObject({ original: "more better", start_index: 9, end_index: 20, error_type: "word_choice" });
     expect(replaceRange(text, c!.start_index!, c!.end_index!, c!.replacement!)).toBe("😀 He is better.");
   });
@@ -56,10 +56,6 @@ describe("toCorrections", () => {
     expect(readable("`About` is redundant")).toBe("“About” is redundant");
   });
 
-  it("cpToUtf16 maps past the end to the length", () => {
-    expect(cpToUtf16("a😀b", 2)).toBe(3);
-    expect(cpToUtf16("ab", 9)).toBe(2);
-  });
 });
 
 describe("basicCheck", () => {
