@@ -16,7 +16,7 @@ import request from 'supertest';
 import { env } from '../../src/config/env';
 import logger from '../../src/utils/logger';
 import { parseTextKeys, textCrypto } from '../../src/safety/text-crypto';
-import { safety, decryptTextRow, type SafetySink, type SafetyTextRow, type SafetyRequestRow } from '../../src/safety/safety.service';
+import { safety, decryptTextRow, MAX_BATCH_BYTES, MAX_QUEUE_BYTES, type SafetySink, type SafetyTextRow, type SafetyRequestRow } from '../../src/safety/safety.service';
 import { SAFETY_TABLES } from '../../src/safety/safety.sink';
 import { safetyRequests } from '../../src/middleware/safety.middleware';
 import { _clearSafetyUserSnapshotCache } from '../../src/safety/user-snapshot';
@@ -227,6 +227,33 @@ describe('research_ok and under_18 at request time', () => {
     await request(app()).post('/v1/grammar/check').send({ text: USER_TEXT });
     await settle();
     expect(written.texts[0]).toMatchObject({ research_ok: false, under_18: null });
+  });
+});
+
+describe('size limits for large text rows', () => {
+  const big = (id: string, kb: number) => ({ request_id: id, uid: 'u', input_enc: 'x'.repeat(kb * 1000) }) as SafetyTextRow;
+
+  it('splits inserts so none goes over MAX_BATCH_BYTES (BigQuery refuses > 10 MB)', async () => {
+    const sizes: number[] = [];
+    safety._setSinkForTests({
+      write: jest.fn(async (_t, rows) => void sizes.push(rows.reduce((n, r) => n + JSON.stringify(r).length, 0))),
+      eraseUser: jest.fn(),
+    });
+    for (let i = 0; i < 30; i++) safety.record('texts', big(`b${i}`, 400)); // 12 MB in all
+    await safety.flush();
+    await safety.flush();
+    await safety.flush();
+    expect(sizes.length).toBeGreaterThan(1);
+    expect(Math.max(...sizes)).toBeLessThanOrEqual(MAX_BATCH_BYTES + 1_000);
+    expect(safety._queueLengthForTests('texts')).toBe(0);
+  });
+
+  it('drops the oldest rows past MAX_QUEUE_BYTES while the sink is down', async () => {
+    let release: () => void = () => undefined;
+    safety._setSinkForTests({ write: jest.fn(() => new Promise<void>((r) => (release = r))), eraseUser: jest.fn() });
+    for (let i = 0; i < 200; i++) safety.record('texts', big(`d${i}`, 400)); // 80 MB offered
+    expect(safety._queueBytesForTests('texts')).toBeLessThanOrEqual(MAX_QUEUE_BYTES);
+    release();
   });
 });
 
