@@ -4,7 +4,9 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "predev": "node scripts/copy-harper.mjs",
     "dev": "vite",
+    "prebuild": "node scripts/copy-harper.mjs",
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",
     "tauri": "tauri"
@@ -13,6 +15,7 @@
     "@tauri-apps/api": "^2.12.4",
     "@tauri-apps/plugin-autostart": "^2.7.0",
     "@tauri-apps/plugin-opener": "^2.7.3",
+    "harper.js": "3.2.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

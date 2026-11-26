@@ -173,7 +173,7 @@ export function SettingsWindow() {
           </div>
           <label className="switch">
             <input type="checkbox" checked={settings.autoCheck} onChange={(e) => ipc.setAutoCheck(e.target.checked)} />
-            <span>Check while I type: send the field's text to Yigly 3 s after I stop (off: only when I click the pill)</span>
+            <span>Check while I type: send the field's text to Yigly 5 s after I stop (off: only when I click the pill)</span>
           </label>
           <label className="switch">
             <input

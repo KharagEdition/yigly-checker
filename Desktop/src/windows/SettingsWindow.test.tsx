@@ -33,7 +33,7 @@ describe("SettingsWindow → General", () => {
     answer(settings());
     render(<SettingsWindow />);
     fireEvent.click(await screen.findByRole("tab", { name: "General" }));
-    const toggle = screen.getByRole("checkbox", { name: /send the field's text to Yigly 3 s after I stop/i }) as HTMLInputElement;
+    const toggle = screen.getByRole("checkbox", { name: /send the field's text to Yigly 5 s after I stop/i }) as HTMLInputElement;
     expect(toggle.checked).toBe(false);
     fireEvent.click(toggle);
     expect(invoke).toHaveBeenCalledWith("set_auto_check", { on: true });

@@ -130,6 +130,13 @@ async fn accept(app: App<'_>, id: u32, choice: Option<String>) -> Result<(), Str
     app.write(applied, snapshot).await.map(|_| ()).map_err(|e| e.to_string())
 }
 
+/// The instant check's answer for `text` (from the hidden rules window only). Never written into
+/// the field: it only adds suggestions, through the same safety filters as an AI answer.
+#[tauri::command]
+fn rules_result(app: App<'_>, window: tauri::WebviewWindow, text: String, response: api::CheckResponse) -> bool {
+    window.label() == assistant::RULES && app.session.set_instant(&text, &response)
+}
+
 #[tauri::command]
 async fn accept_all(app: App<'_>) -> Result<(), String> {
     // One fix at a time, through the same path as a single Accept: a fix the app can't take is
@@ -560,6 +567,16 @@ fn create_windows(app: &tauri::App) -> tauri::Result<()> {
         .visible(false)
         .build()?;
     let _ = marks.set_ignore_cursor_events(true);
+    // The instant check: never shown, never focused. It loads Harper only when English is checked.
+    WebviewWindowBuilder::new(app, assistant::RULES, WebviewUrl::App("index.html".into()))
+        .title("Yigly rules")
+        .inner_size(10.0, 10.0)
+        .decorations(false)
+        .skip_taskbar(true)
+        .focusable(false)
+        .focused(false)
+        .visible(false)
+        .build()?;
     // Selection assist: the button at the end of a selection and its popup. Neither takes focus,
     // so the app keeps the keyboard and its selection (§1.2 rule 7).
     WebviewWindowBuilder::new(app, SELECT_BUTTON, WebviewUrl::App("index.html".into()))
@@ -714,6 +731,7 @@ pub fn run() {
             set_keyboard,
             accept,
             accept_all,
+            rules_result,
             undo,
             redo,
             dismiss,
