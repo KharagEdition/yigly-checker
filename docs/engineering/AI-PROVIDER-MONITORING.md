@@ -13,7 +13,8 @@ and Tibetan request (fixed in PR #277). The production logger is silent, so noth
 | Heroku log line `ERROR AI provider <name> refused our account (HTTP <status>): check its API key and credit` | same as `refused`; at most once per provider per 10 minutes per dyno | none |
 
 `refused` means 401, 402 (no credit), 403, or Gemini's "API key not valid". `lastResort` means the
-first choice's provider did not answer and another one did. No signal carries user text, replies,
+first choice's provider did not answer and another one did. A single 403 can also be a host's
+moderation of one request; a broken account shows as many refusals, usually 401 or 402. No signal carries user text, replies,
 error messages, user ids or request ids.
 
 Not covered: the `content` feature streams from its provider directly and records nothing. Its
