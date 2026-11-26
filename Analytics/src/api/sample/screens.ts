@@ -39,8 +39,7 @@ export function sampleRetention(now: Date, f: SegmentFilters): Retention {
 
 export function sampleHealth(now: Date): HealthList {
   const rnd = seededRandom(77);
-  const names = ["Tenzin Demo", "Pema Example", "Dolma Sample", "Karma Test", "Sonam Example", "Lhamo Demo", "Norbu Sample", "Dawa Test"];
-  const users: AtRiskUser[] = names.map((displayName, i) => {
+  const users: AtRiskUser[] = Array.from({ length: 8 }, (_, i) => {
     const baseline = Math.round(8 + rnd() * 30);
     const thisWeek = Math.round(baseline * rnd() * 0.4);
     const inactive = Math.round(3 + rnd() * 14);
@@ -54,8 +53,9 @@ export function sampleHealth(now: Date): HealthList {
     const score = Math.max(0, 100 - deductions.reduce((a, d) => a + d.points, 0));
     return {
       uid: `sample-${String(i * 4 + 2).padStart(3, "0")}`,
-      email: `${displayName.split(" ")[0]!.toLowerCase()}.${i}@example.com`,
-      displayName,
+      // Aggregate lists carry no emails or names (the analytics tables hold none); the user page does.
+      email: null,
+      displayName: null,
       plan: i % 3 === 1 ? "premium" : "free",
       score,
       deductions,
@@ -132,27 +132,27 @@ export function sampleBots(now: Date): Bots {
     {
       rule: "many_accounts_ip", label: "Many accounts on one IP", detail: "7 accounts signed up from this IP in 9 minutes; usual is at most 2 a day.",
       firstSeen: iso(6), lastSeen: iso(5.8), score: 85, requests: 1240, accounts: 7, blocked: false,
-      subject: { kind: "ip", id: "203.0.113.77", label: "203.0.113.77", country: "DE", asnOrg: "Hetzner Online GmbH (sample)", isDatacenter: true },
+      subject: { kind: "ip", id: "ip_9f3c21d0a7", label: "IP 9f3c21d0a7", country: "DE", asnOrg: "Hetzner Online GmbH (sample)", isDatacenter: true },
     },
     {
       rule: "too_fast", label: "Checks faster than typing", detail: "41 checks in 3 minutes; 2,900 characters a second between checks.",
       firstSeen: iso(70), lastSeen: iso(4), score: 70, requests: 3100, accounts: 1, blocked: false,
-      subject: { kind: "account", id: "sample-005", label: "sonam.sample5@example.com", country: "DE", asnOrg: "Hetzner Online GmbH (sample)", isDatacenter: true },
+      subject: { kind: "account", id: "sample-005", label: "sample-005", country: "DE", asnOrg: "Hetzner Online GmbH (sample)", isDatacenter: true },
     },
     {
       rule: "same_text_many_accounts", label: "Same text from many accounts", detail: "One text hash sent by 5 accounts in an hour.",
       firstSeen: iso(30), lastSeen: iso(20), score: 55, requests: 220, accounts: 5, blocked: false,
-      subject: { kind: "ip", id: "198.51.100.23", label: "198.51.100.23", country: "US", asnOrg: "Sample Cloud LLC", isDatacenter: true },
+      subject: { kind: "ip", id: "ip_47b0e6c912", label: "IP 47b0e6c912", country: "US", asnOrg: "Sample Cloud LLC", isDatacenter: true },
     },
     {
       rule: "api_no_app_events", label: "API calls without app use", detail: "380 grammar calls, no app_opened or screen events from this account.",
       firstSeen: iso(120), lastSeen: iso(2), score: 45, requests: 380, accounts: 1, blocked: true,
-      subject: { kind: "account", id: "sample-014", label: "karma.example14@example.com", country: "IN", asnOrg: "Sample Broadband", isDatacenter: false },
+      subject: { kind: "account", id: "sample-014", label: "sample-014", country: "IN", asnOrg: "Sample Broadband", isDatacenter: false },
     },
     {
       rule: "signup_burst", label: "Sign-up burst", detail: "19 sign-ups from one network in 10 minutes (usual 1–3); maybe a school class.",
       firstSeen: iso(10), lastSeen: iso(9.7), score: 30, requests: 60, accounts: 19, blocked: false,
-      subject: { kind: "ip", id: "192.0.2.10", label: "192.0.2.10", country: "NP", asnOrg: "Sample Telecom", isDatacenter: false },
+      subject: { kind: "ip", id: "ip_c08a5e3b44", label: "IP c08a5e3b44", country: "NP", asnOrg: "Sample Telecom", isDatacenter: false },
     },
   ];
   return { flags };
@@ -168,7 +168,7 @@ export function sampleUsage(now: Date): Usage {
     byPlan: [
       { plan: "free", users: 1780, words: 1_020_000, costUsd: 61.2 },
       { plan: "premium", users: 140, words: 610_000, costUsd: 48.8 },
-      { plan: "unlimited", users: 6, words: 42_000, costUsd: 3.1 },
+      { plan: "starter", users: 64, words: 142_000, costUsd: 9.4 },
     ],
     byFeature: [
       { feature: "grammar", words: 1_200_000, requests: 31000 },
@@ -185,9 +185,9 @@ export function sampleUsage(now: Date): Usage {
       { platform: "extension", words: 90_000, requests: 3700 },
     ],
     nearLimit: [
-      { uid: "sample-003", email: "dolma.sample3@example.com", displayName: "Dolma Sample", plan: "premium", words: 24_100, limit: 25_000 },
-      { uid: "sample-011", email: "yangchen.sample11@example.com", displayName: "Yangchen Sample", plan: "free", words: 23_400, limit: 25_000 },
-      { uid: "sample-020", email: "kalsang.example20@example.com", displayName: "Kalsang Example", plan: "free", words: 22_900, limit: 25_000 },
+      { uid: "sample-003", email: null, displayName: null, plan: "premium", words: 24_100, limit: 25_000 },
+      { uid: "sample-011", email: null, displayName: null, plan: "free", words: 23_400, limit: 25_000 },
+      { uid: "sample-020", email: null, displayName: null, plan: "free", words: 22_900, limit: 25_000 },
     ],
   };
 }

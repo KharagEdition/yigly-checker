@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { useBots, useErrors, usePayments, useUsage } from "../api/hooks";
+import { useAuth } from "../auth/AuthContext";
 import { BarList } from "../components/Charts";
 import { LineChart } from "../components/LineChart";
 import { Section } from "../components/Section";
@@ -10,6 +11,24 @@ import { PLATFORM_LABEL } from "./Funnel";
 /** Bots & abuse, Usage & cost, Errors, Payments: list-and-chart screens on one pattern. */
 
 export function BotsScreen() {
+  const { state } = useAuth();
+  const role = state.phase === "ready" && state.access.kind === "staff" ? state.access.me.role : null;
+  if (role !== "owner" && role !== "admin") {
+    return (
+      <div className="page">
+        <div className="page-head">
+          <h1>Bots & abuse</h1>
+        </div>
+        <section className="section">
+          <p>Owner and admin only: flags cover accounts that turned analytics off, so analysts do not see them.</p>
+        </section>
+      </div>
+    );
+  }
+  return <BotsList />;
+}
+
+function BotsList() {
   const q = useBots();
   const flags = [...(q.data?.data.flags ?? [])].sort((a, b) => b.score - a.score);
   return (
@@ -36,7 +55,7 @@ export function BotsScreen() {
                   <span className="mono">{f.subject.label}</span>
                 )}{" "}
                 <span className="hint">
-                  {f.subject.kind === "ip" ? "IP" : "account"} · {countryName(f.subject.country)} · {f.subject.asnOrg ?? "unknown network"}
+                  {f.subject.kind === "ip" ? "IP (hashed)" : "account"} · {countryName(f.subject.country)} · {f.subject.asnOrg ?? "unknown network"}
                 </span>
                 {f.subject.isDatacenter && <span className="tag">data centre</span>}
               </div>
