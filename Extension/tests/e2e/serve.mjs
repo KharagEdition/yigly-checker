@@ -52,6 +52,45 @@ function check(text) {
   return { original, language: /[ༀ-࿿]/.test(original) ? "bo" : "en", corrections, possibleIssues, meta: {} };
 }
 
+// Selection assist (docs/engineering/SELECTION-ASSIST.md §3): a ranged check answers in offsets
+// into the text exactly as sent, grows the range to whole words and keeps only the fixes inside it.
+const WORD = /[\p{L}\p{M}\p{Nd}'’-]/u;
+function rangedCheck(text, sel) {
+  let { start, end } = sel;
+  while (start > 0 && WORD.test(text[start - 1]) && WORD.test(text[start])) start--;
+  while (end < text.length && WORD.test(text[end - 1]) && WORD.test(text[end])) end++;
+  const corrections = [];
+  for (const [wrong, right, type] of FIXES) {
+    let from = 0;
+    for (;;) {
+      const i = text.indexOf(wrong, from);
+      if (i < 0) break;
+      if (i >= start && i + wrong.length <= end) {
+        corrections.push({ error_type: type, original: wrong, replacement: right, start_index: i, end_index: i + wrong.length, explanation: `Use “${right}”.` });
+      }
+      from = i + wrong.length;
+    }
+  }
+  corrections.sort((a, b) => a.start_index - b.start_index);
+  let corrected = "";
+  let at = start;
+  for (const c of corrections) {
+    corrected += text.slice(at, c.start_index) + c.replacement;
+    at = c.end_index;
+  }
+  corrected += text.slice(at, end);
+  return {
+    original: text,
+    language: "en",
+    corrections,
+    possibleIssues: [],
+    selection: { start, end, original: text.slice(start, end), corrected },
+    meta: {},
+  };
+}
+
+const premiumRequired = (res, what) => sendJson(res, 403, { success: false, error: { code: "PREMIUM_REQUIRED", message: `${what} is available on the Premium plan.` } });
+
 function sendJson(res, status, body) {
   res.writeHead(status, { "content-type": "application/json" }).end(JSON.stringify(body));
 }
@@ -85,7 +124,16 @@ async function api(req, res, path) {
       return sendJson(res, 200, { success: true });
     case "/v1/user/quota":
       if (!signedIn) return sendJson(res, 401, { success: false, error: { code: "UNAUTHORIZED" } });
-      return sendJson(res, 200, { success: true, data: { quota: { plan: "free", words: { period: "day", used: 120, limit: 5000, maxChars: 500 } } } });
+      // `?plan=premium` on /__reset makes the account Premium (the server's `paid` tier).
+      return sendJson(res, 200, {
+        success: true,
+        data: { quota: { plan: scenario.plan === "premium" ? "premium" : "free", tier: scenario.plan === "premium" ? "paid" : "free", words: { period: "day", used: 120, limit: 5000, maxChars: 500 } } },
+      });
+    case "/v1/humanize": {
+      if (!signedIn) return sendJson(res, 401, { success: false, error: { code: "UNAUTHORIZED" } });
+      if (scenario.plan !== "premium" || scenario.gate) return premiumRequired(res, "The Humanizer");
+      return sendJson(res, 200, { success: true, data: { original: body?.text, humanized: `Human (${body?.voice}): ${body?.text}`, voice: body?.voice, language: "en", meta: {} } });
+    }
     case "/v1/tone/adjust": {
       if (!signedIn) return sendJson(res, 401, { success: false, error: { code: "UNAUTHORIZED" } });
       const text = String(body?.text ?? "");
@@ -94,7 +142,7 @@ async function api(req, res, path) {
     }
     case "/v1/translation/translate": {
       if (!signedIn) return sendJson(res, 401, { success: false, error: { code: "UNAUTHORIZED" } });
-      const translated = body?.targetLang === "bo" ? "བཀྲ་ཤིས་བདེ་ལེགས།" : `[${body?.targetLang}] ${body?.text}`;
+      const translated = body?.targetLang === "tibetan" ? "བཀྲ་ཤིས་བདེ་ལེགས།" : `[${body?.targetLang}] ${body?.text}`;
       return sendJson(res, 200, { success: true, data: { translated, notes: null } });
     }
     case "/v1/feedback":
@@ -104,6 +152,16 @@ async function api(req, res, path) {
       if (!signedIn) return sendJson(res, 401, { success: false, error: { code: "UNAUTHORIZED" } });
       if (scenario.planLimit) {
         return sendJson(res, 429, { success: false, error: { code: "WORD_LIMIT_REACHED", message: "You have used today's 5,000 words." } });
+      }
+      if (body && "selection" in body) {
+        // Any selection field is gated before validation (§3.5). `?gate=1`: the plan changed and the client did not know.
+        if (scenario.plan !== "premium" || scenario.gate) return premiumRequired(res, "Selection assist");
+        const text = String(body.text ?? "");
+        const sel = body.selection;
+        if (!sel || !Number.isInteger(sel.start) || !Number.isInteger(sel.end) || sel.start < 0 || sel.start >= sel.end || sel.end > text.length) {
+          return sendJson(res, 422, { success: false, error: { code: "VALIDATION_ERROR", message: "bad selection" } });
+        }
+        return sendJson(res, 200, { success: true, data: rangedCheck(text, sel) });
       }
       inflight++;
       maxInflight = Math.max(maxInflight, inflight);

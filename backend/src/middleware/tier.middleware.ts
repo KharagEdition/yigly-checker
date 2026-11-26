@@ -31,3 +31,21 @@ export function requirePaidTier(featureName: string) {
     }
   };
 }
+
+/**
+ * `requirePaidTier` for requests that use a Premium option of an otherwise open endpoint
+ * (a ranged grammar check). `uses` gets the RAW body, before validation, so it must not trust its
+ * shape; if it throws, the request is treated as using the option (fails closed).
+ */
+export function requirePaidTierWhen(uses: (req: Request) => boolean, featureName: string) {
+  const gate = requirePaidTier(featureName);
+  return (req: Request, res: Response, next: NextFunction): void | Promise<void> => {
+    let gated = true;
+    try {
+      gated = uses(req);
+    } catch {
+      gated = true;
+    }
+    return gated ? gate(req, res, next) : next();
+  };
+}

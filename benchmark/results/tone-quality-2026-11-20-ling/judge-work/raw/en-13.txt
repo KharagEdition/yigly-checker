@@ -1,0 +1,28 @@
+toneq-en-085 A 85 85 88 60 0 | "Sundays" and "meeting at 1" slightly shift specifics; same skeleton
+toneq-en-085 B 90 88 88 65 0 | "plan to go" softens slightly; otherwise clean
+toneq-en-085 C 25 62 65 60 3 | drops བཀྲ་ཤིས in all three; adds "o'clock"; stiff "inquire", "establishment"
+toneq-en-085 D 88 88 88 60 0 | "Sundays" and "meet there" minor shifts; similar structure
+toneq-en-086 A 95 88 88 60 0 | two rewrites lose email greeting; otherwise clean
+toneq-en-086 B 95 88 78 65 0 | awkward "Dear everyone." opener
+toneq-en-086 C 30 80 82 55 3 | drops ལོ་གསར། in all three rewrites
+toneq-en-086 D 95 88 88 40 0 | near copies of each other
+toneq-en-087 A 95 45 75 55 0 | barely funny; "replies back" redundant
+toneq-en-087 B 95 50 75 60 0 | humour very mild; close to input
+toneq-en-087 C 45 75 70 80 2 | invents yelling, 90s playlist; greeting made "full conversation"
+toneq-en-087 D 82 85 72 80 0 | funny but wordy; invented embellishments like light ring stare
+toneq-en-088 A 80 78 75 65 1 | "notoriously", "significant challenges" amplify claim; adds "into English"
+toneq-en-088 B 92 90 88 70 0 | clean
+toneq-en-088 C 70 60 60 70 1 | inflated "lexical item", "complex undertaking"; "inherently exist" changes meaning
+toneq-en-088 D 92 88 88 65 0 | clean; second rewrite close to input
+toneq-en-089 A 35 65 85 50 3 | drops དར་ལྕོག in all three; only modestly shorter
+toneq-en-089 B 25 80 80 70 3 | drops དར་ལྕོག in all three; third drops "if you can" condition
+toneq-en-089 C 92 65 85 50 0 | second rewrite barely shorter; similar skeletons
+toneq-en-089 D 88 88 82 75 0 | "Flags" drops "prayer" in second; otherwise clean
+toneq-en-090 A 95 70 82 55 0 | "lol" slang kept in two rewrites
+toneq-en-090 B 70 60 70 60 1 | "seem to be confused" replaces keep asking; "Kindly inform" stiff; lol kept
+toneq-en-090 C 95 72 85 55 0 | "lol" kept in two rewrites
+toneq-en-090 D 88 65 72 50 0 | stiff passive "should be informed" loses request; lol kept
+toneq-en-091 A 95 55 80 65 0 | two rewrites barely longer; "residence" stiff
+toneq-en-091 B 95 65 82 65 0 | only modestly longer
+toneq-en-091 C 95 62 82 65 0 | only modestly longer; third barely changed
+toneq-en-091 D 95 60 82 60 0 | second and third barely longer than input

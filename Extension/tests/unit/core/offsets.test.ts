@@ -55,6 +55,15 @@ describe("toFieldOffsets", () => {
     expect(part.slice(out[0]?.start, out[0]?.end)).toBe("ཤིས");
   });
 
+  it("an answer in offsets into exactly the part sent (the server since API-1) only adds the window start", () => {
+    // Regression: with leading whitespace the old path added the trimmed lead a second time, and
+    // the fix only landed through anchor's drift search (and not at all past 40 units).
+    const part = `${" ".repeat(50)}I has a apple`;
+    const out = toFieldOffsets([issue(0, 52, 55, "has", "have")], part, part, 10);
+    expect([out[0]?.start, out[0]?.end]).toEqual([62, 65]);
+    expect(`${"x".repeat(10)}${part}`.slice(out[0]!.start, out[0]!.end)).toBe("has");
+  });
+
   it("drops offsets that would not fit", () => {
     expect(toFieldOffsets([issue(0, Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER, "a", "b")], "a", "a", 5)).toEqual([]);
     expect(toFieldOffsets([issue(0, -9, -8, "a", "b")], "a", "a", 0)).toEqual([]);

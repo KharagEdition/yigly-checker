@@ -1,49 +1,37 @@
 // The suggestion card opened from the pill: cards, Accept / Accept all, Undo, thumbs feedback and
 // "Report a problem with this check". Same behaviour as the Android assistant sheet.
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { SuggestionCard } from "../components/SuggestionCard";
 import { FeedbackForm } from "../components/FeedbackForm";
+import { FooterSlot } from "../components/FooterSlot";
 import { HumanizePanel, RewritePanel, TABS, type Tab, TranslatePanel } from "../components/Tools";
 import { errorText, ipc } from "../lib/ipc";
 import { draftRating, type Draft, FEEDBACK_NOTICE, openDraft, payload } from "../lib/feedback";
 import type { View } from "../lib/types";
+import { CUT_CHECK_MS, isCut, useFitWindow, wantedHeight } from "../lib/useFitWindow";
 
-/** Space around the panel inside the window (see `.panel` in styles.css). */
-const PANEL_INSET = 6;
-/** Pixels added to the body's measured height (see contentHeight). */
-const BODY_SLACK = 6;
+// The window fitting lives in lib/useFitWindow (shared with the selection popup).
+export { CUT_CHECK_MS, isCut, wantedHeight };
+
 /** Same as CARD_MAX_HEIGHT in assistant.rs: past this the card stops growing and its body scrolls. */
 export const CARD_MAX_HEIGHT = 560;
 
-/**
- * The window height that shows the whole panel without scrolling: the natural height of each
- * part. The scrolling body counts its items (plus padding and gaps), not its scroll height:
- * that never drops below the space the body has now, so the card could grow but never shrink.
- */
-export function wantedHeight(panel: HTMLElement): number {
-  let h = 2; // the panel's border
-  for (const part of Array.from(panel.children) as HTMLElement[]) {
-    h += part.classList.contains("panel-body") ? contentHeight(part) : part.getBoundingClientRect().height;
-  }
-  return Math.ceil(h + PANEL_INSET * 2);
-}
-
-/** The body's natural height: measured for a moment unclamped (no flex sizing, no scrolling). */
-function contentHeight(body: HTMLElement): number {
-  const saved = body.style.cssText;
-  body.style.flex = "none";
-  body.style.height = "auto";
-  body.style.overflow = "visible";
-  const h = body.getBoundingClientRect().height;
-  body.style.cssText = saved;
-  // A little slack: at 125–150 % scaling, rounding can leave the content a few pixels taller.
-  return h + BODY_SLACK;
-}
-
+/** Provides the footer the tool tabs show their result buttons in (see components/FooterSlot). */
 export function CardWindow({ view }: { view: View | null }) {
+  const [toolFooter, setToolFooter] = useState<HTMLElement | null>(null);
+  return (
+    <FooterSlot.Provider value={toolFooter}>
+      <CardPanel view={view} setToolFooter={setToolFooter} />
+    </FooterSlot.Provider>
+  );
+}
+
+function CardPanel({ view, setToolFooter }: { view: View | null; setToolFooter: (el: HTMLElement | null) => void }) {
   const panel = useRef<HTMLDivElement>(null);
-  const lastHeight = useRef(0);
+  // The window follows the content's height (the core clamps it and keeps it on screen), and
+  // content it cannot show scrolls.
+  const { forgetCut } = useFitWindow(panel, CARD_MAX_HEIGHT, ipc.setCardHeight);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -64,6 +52,7 @@ export function CardWindow({ view }: { view: View | null }) {
   // Each opening starts clean, on Review (what the pill's count is about).
   useEffect(() => {
     if (open) {
+      forgetCut();
       setNote(null);
       setTab("review");
     }
@@ -84,27 +73,6 @@ export function CardWindow({ view }: { view: View | null }) {
   useEffect(() => {
     if (focusGone) void ipc.closeCard().catch(() => {});
   }, [focusGone]);
-
-  // The window follows the content's height (the core clamps it and keeps it on screen): after
-  // each render, and again when a part changes size on its own (fonts loading, text wrapping).
-  const fit = () => {
-    if (!panel.current) return;
-    const h = wantedHeight(panel.current);
-    // Scroll only when the card can't grow any more (the core's CARD_MAX_HEIGHT).
-    panel.current.classList.toggle("fits", h <= CARD_MAX_HEIGHT);
-    // Sent even when unchanged here: the window may have been sized meanwhile (a word's card
-    // opens at its own starting height). The core skips a size it already has.
-    lastHeight.current = h;
-    ipc.setCardHeight(h).catch(() => {});
-  };
-  useLayoutEffect(fit);
-  useEffect(() => {
-    if (!panel.current || typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(fit);
-    for (const part of Array.from(panel.current.children)) ro.observe(part);
-    for (const part of Array.from(panel.current.querySelectorAll(".panel-body > *"))) ro.observe(part);
-    return () => ro.disconnect();
-  });
 
   // The card takes keys only while the feedback form is open (it is focusable then, and never
   // otherwise, so the app being written in keeps the caret): Escape closes the form. The card
@@ -305,6 +273,9 @@ export function CardWindow({ view }: { view: View | null }) {
           ))}
         </div>
       )}
+
+      {/* The tool tabs' result buttons, below the scrolling body (empty, so hidden, until there are some). */}
+      {!draft && view.signedIn && tab !== "review" && <footer className="panel-foot tool-foot" ref={setToolFooter} />}
 
       {!draft && checked && tab === "review" && (
         <footer className="panel-foot">

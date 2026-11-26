@@ -1,0 +1,14 @@
+toneq-en-106 A 100 90 92 65 0 | clean; rewrite 1 is the input unchanged, so variety is limited
+toneq-en-107 A 85 88 92 50 1 | rewrite 3 "works well as it is" adds a no-changes-needed claim; rewrite 1 unchanged; weak variety
+toneq-en-108 A 100 85 92 45 0 | clean; rewrite 1 unchanged, rewrites 2 and 3 only minor restructuring
+toneq-en-109 A 100 88 92 55 0 | clean; rewrite 1 unchanged, small variation across the others
+toneq-en-110 A 100 90 92 65 0 | clean; neutral and correct, fair spread of phrasing
+toneq-en-111 A 95 90 92 65 0 | minor: rewrite 3 adds "we" as actor; otherwise clean and varied
+toneq-en-112 A 100 90 92 65 0 | clean; rewrite 1 unchanged, others vary opening and structure
+toneq-en-113 A 100 85 92 25 0 | clean but near copies; only comma and word-order tweaks
+toneq-en-114 A 100 90 90 70 0 | clean; rewrite 3 passive "recommended by the researchers" slightly stiff, good variety
+toneq-en-115 A 100 80 92 10 0 | rewrites 1 and 3 identical to the input; rewrite 2 only adds "and"
+toneq-en-116 A 100 90 92 60 0 | clean; modest variety in structure and phrasing
+toneq-en-117 A 100 90 92 60 0 | clean; Tibetan text kept exactly; reasonable variation
+toneq-en-118 A 100 88 92 40 0 | clean; Chinese kept; near copies with verb swaps only
+toneq-en-119 A 100 88 90 60 0 | clean; rewrite 2 "We got" slightly casual but fine

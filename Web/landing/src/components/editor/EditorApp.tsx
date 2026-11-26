@@ -36,6 +36,10 @@ import { RewritePanel, type ToneRequest } from "./RewritePanel";
 import { HumanizePanel } from "./HumanizePanel";
 import { TranslatePanel } from "./TranslatePanel";
 import { WritePanel } from "./WritePanel";
+import { SelectionHighlight } from "./selection/highlight";
+import { useSelectionAssist } from "./selection/useSelectionAssist";
+import { SelectionAssistView } from "./selection/SelectionAssist";
+import { useCloseOnOutsideClick } from "@/lib/selection-prefs";
 
 type Tab = "review" | "rewrite" | "humanize" | "translate" | "write";
 
@@ -83,6 +87,7 @@ export function EditorApp() {
   const [toneRequest, setToneRequest] = useState<ToneRequest | null>(null);
   const onIssueClick = useRef<(id: string) => void>(() => {});
   const resetReview = useRef<() => void>(() => {});
+  const closeSelectionAssist = useRef<() => void>(() => {});
   const tRef = useRef(t);
   tRef.current = t;
 
@@ -96,13 +101,22 @@ export function EditorApp() {
       TextAlign.configure({ types: ["heading", "paragraph"] }),
       Placeholder.configure({ placeholder: () => tRef.current("editor.placeholder") }),
       Highlights.configure({ onIssueClick: (id) => onIssueClick.current(id) }),
+      SelectionHighlight,
     ],
     // No lang here: "bo-en" was not a valid language tag, and a document mixes Tibetan and English,
     // so it inherits the page language (set from the interface language).
     editorProps: { attributes: { spellcheck: "false", "aria-label": tRef.current("editor.documentLabel") } },
   });
 
-  const documents = useDocuments(editor, t("editor.untitled"), () => resetReview.current(), user?.uid ?? null);
+  const documents = useDocuments(
+    editor,
+    t("editor.untitled"),
+    () => {
+      resetReview.current();
+      closeSelectionAssist.current();
+    },
+    user?.uid ?? null,
+  );
 
   /** Save pending edits to the account (briefly), then sign out; sign-out clears this device's copy. */
   const saveAndSignOut = async () => {
@@ -166,6 +180,20 @@ export function EditorApp() {
     uid: user?.uid ?? null,
   });
   resetReview.current = review.reset;
+
+  const [closeOnOutsideClick] = useCloseOnOutsideClick();
+  const selectionAssist = useSelectionAssist(editor, {
+    isPremium: tier === "paid",
+    onCharged: noteWordsUsed,
+    onRunFinished: refreshSoon,
+    refreshPlan: refreshSoon,
+    closeOnOutsideClick,
+    failedMessage: t("editor.failed"),
+    voiceSample: prefs.voiceSample ?? "",
+    choice: { rewrite: prefs.rewriteStyle ?? "simple", translate: prefs.translateTo ?? "tibetan", humanize: "natural" },
+  });
+  // Another document opened: the popup's text is gone.
+  closeSelectionAssist.current = selectionAssist.close;
 
   onIssueClick.current = (id) => {
     setTab("review");
@@ -315,6 +343,15 @@ export function EditorApp() {
             <div className="yg-editor">
               <EditorContent editor={editor} />
             </div>
+            {editor && (
+              <SelectionAssistView
+                editor={editor}
+                assist={selectionAssist}
+                isPremium={tier === "paid"}
+                voiceSample={prefs.voiceSample ?? ""}
+                translateTo={prefs.translateTo ?? "tibetan"}
+              />
+            )}
           </div>
           {editor && <Dock editor={editor} docText={docText} title={documents.title} />}
         </section>

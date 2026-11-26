@@ -15,6 +15,7 @@ import { useLocale, useT, type MessageKey } from "@/lib/i18n";
 import { LANGUAGES } from "@/lib/languages";
 import { planName } from "@/lib/plan-display";
 import { useProfile, type SaveStatus } from "@/lib/profile-store";
+import { useCloseOnOutsideClick } from "@/lib/selection-prefs";
 import { formatNumber } from "@/lib/words";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -28,7 +29,7 @@ const LEVELS = ["beginner", "learning", "fluent", "native"];
 const WRITES = ["school", "work", "social", "religious", "publishing", "personal"];
 const HEARD = ["friend", "school", "facebook_instagram", "youtube", "google", "play_store", "app_store", "other"];
 const COUNTRIES = ["IN", "NP", "BT", "CN", "US", "CA", "CH", "GB", "FR", "DE", "BE", "NL", "AU", "TW", "JP", "KR", "SG", "MN", "RU"];
-const STYLES: RewriteStyle[] = ["simple", "formal", "standard", "shorter", "longer", "academic", "funny"];
+const STYLES: RewriteStyle[] = ["simple", "formal", "standard", "friendly", "shorter", "longer", "academic", "funny"];
 const SUPPORT = "support@yiglychecker.com";
 
 // Same order as Settings in the apps (docs/design/COLORS.md): who you are, writing, then account.
@@ -139,6 +140,7 @@ export function ProfilePage() {
   const { locale, setLocale } = useLocale();
   const { user, plan, wordUsage, refreshQuota, signOut } = useAuth();
   const { profile, status, prefs, save, savePrefs } = useProfile();
+  const [closeOutside, setCloseOutside] = useCloseOnOutsideClick();
   const [me, setMe] = useState<Me | null>(null);
   const [region, setRegion] = useState("");
   const [voice, setVoice] = useState("");
@@ -283,6 +285,13 @@ export function ProfilePage() {
                 <div className="pf-toggle" style={{ padding: "4px 0" }}>
                   <p className="pf-muted">{t("profile.prefs.autoCheckHint")}</p>
                   <Switch on={prefs.autoCheck ?? true} label={t("profile.prefs.autoCheck")} onChange={(v) => savePrefs({ autoCheck: v })} />
+                </div>
+              </div>
+              <div className="pf-field">
+                <span className="pf-lbl">{t("profile.prefs.closeOutside")}</span>
+                <div className="pf-toggle" style={{ padding: "4px 0" }}>
+                  <p className="pf-muted">{t("profile.prefs.closeOutsideHint")}</p>
+                  <Switch on={closeOutside} label={t("profile.prefs.closeOutside")} onChange={setCloseOutside} />
                 </div>
               </div>
               <div className="pf-field pf-full">

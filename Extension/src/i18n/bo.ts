@@ -39,11 +39,39 @@ export const bo: Partial<Record<MessageKey, string>> = {
   "card.signInToCheck": "ཁྱེད་ཀྱི་ཡི་གེ་ཞིབ་བཤེར་བྱེད་པར་ Yigly ལ་ནང་འཛུལ་གནང་།",
   "card.signIn": "ནང་འཛུལ།", // web
   "card.typeMore": "ཅུང་ཙམ་མང་བ་འབྲིས་ནས་ཞིབ་བཤེར་བྱེད་པར་ལྡིང་མཐེབ་ལ་མནན།",
+  "card.basic": "རྨང་གཞིའི་ཞིབ་བཤེར།",
+  "card.basicHint": "མི་བཟོས་རིག་ནུས་མེད་པར་འཕྲུལ་ཆས་འདིའི་ནང་རྙེད། ཞིབ་བཤེར་ཆ་ཚང་ཆེད་ལྡིང་མཐེབ་ལ་མནན།",
   "card.noSuggestions": "གྲོས་འགོ་མེད། མུ་མཐུད་དུ་འབྲི། Yigly ཡིས་འབྲི་བཞིན་ཞིབ་བཤེར་བྱེད།",
   "card.noSuggestionsManual": "གྲོས་འགོ་མེད། མང་བ་འབྲིས་རྗེས་ཡང་བསྐྱར་ཞིབ་བཤེར་བྱེད་པར་ལྡིང་མཐེབ་ལ་མནན།",
   "card.finishTyping": "ཐོག་མར་འབྲི་བ་མཇུག་སྒྲིལ་ནས་ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།",
   "card.reload": "Yigly གསར་བསྒྱུར་བྱས་པའམ་བཀག་ཡོད། འདིར་བེད་སྤྱོད་བྱེད་པར་ཤོག་ངོས་བསྐྱར་འཇུག་གནང་།",
   "card.noLongerMatches": "གྲོས་འགོ་འདི་ད་ལྟའི་ཡི་གེ་དང་མི་མཐུན།",
+
+  // selection assist. Voice names and "Humanize" are the website's (Web editor.ts); the rest are new drafts.
+  "assist.button": "Yigly: འདེམས་པའི་ཡི་གེ་ལ་ལས་ཀ་བྱེད།",
+  "assist.buttonPremium": "Yigly: འདེམས་པའི་ཡི་གེ་ལ་ལས་ཀ་བྱེད། (Premium)",
+  "assist.popupAria": "Yigly: འདེམས་པའི་ཡི་གེ",
+  "assist.tabsAria": "འདེམས་པའི་ཡི་གེ་ལ་ཅི་བྱེད།",
+  "tab.fix": "བཅོས།",
+  "tab.humanize": "རང་བཞིན་དུ་བསྒྱུར།", // web
+  "assist.checking": "འདེམས་པའི་ཡི་གེ་ཞིབ་བཤེར་བྱེད་བཞིན་པ།",
+  "assist.noMistakes": "འདེམས་པའི་ཡི་གེའི་ནང་ནོར་འཁྲུལ་མེད།",
+  "assist.rewriteIntro": "འདེམས་པའི་ཡི་གེ་བཟོ་ལྟ་འོག་གི་གང་རུང་དུ་བསྐྱར་འབྲི།",
+  "assist.translateIntro": "འདེམས་པའི་ཡི་གེ་འོག་གི་སྐད་ཡིག་ཏུ་སྒྱུར།",
+  "assist.humanizeIntro": "འདེམས་པའི་ཡི་གེ་ཁྱེད་རང་གིས་བྲིས་པ་ལྟར་སྐད་ཚུགས་འོག་གི་གང་རུང་དུ་བསྒྱུར།",
+  "assist.replace": "ཚབ་བཙུགས།",
+  "assist.applied": "བཀོལ་ཟིན།",
+  "assist.changed": "ཡི་གེ་འགྱུར་སོང་།",
+  "assist.checkAgain": "ཡང་བསྐྱར་ཞིབ་བཤེར།",
+  "assist.tryAgain": "ཡང་བསྐྱར་ཚོད་ལྟ།",
+  "assist.selectAgain": "ནོར་འཁྲུལ་ཞིག་བྱུང་། ཡི་གེ་ཡང་བསྐྱར་འདེམས།",
+  "assist.cannotUndo": "ཡི་གེ་འདི་འགྱུར་སོང་བས་ Yigly ཡིས་ཕྱིར་ལྡོག་བྱེད་མི་ཐུབ། ཤོག་ངོས་རང་གི་ཕྱིར་ལྡོག་ (Ctrl+Z) བེད་སྤྱོད་གནང་།",
+  "assist.premium": "འདེམས་པའི་ཡི་གེའི་རོགས་རམ་ Premium ནང་ཡོད།",
+  "assist.signIn": "འདེམས་པའི་ཡི་གེའི་རོགས་རམ་བེད་སྤྱོད་བྱེད་པར་ Yigly ལ་ནང་འཛུལ་གནང་།",
+  "voice.natural": "རང་བཞིན།", // web
+  "voice.scholar": "མཁས་པ།", // web
+  "voice.storyteller": "སྒྲུང་བཤད།", // web
+  "voice.concise": "མདོར་བསྡུས།", // web
 
   // card tabs, Rewrite and Translate
   "tab.review": "བསྐྱར་ཞིབ།", // web
@@ -67,6 +95,7 @@ export const bo: Partial<Record<MessageKey, string>> = {
   "tools.versionsAria": "བསྐྱར་འབྲི་ཁག",
   "tone.formal": "ཞེ་ས།", // web
   "tone.simple": "སླ་བོ།", // web
+  "tone.friendly": "མཛའ་མཐུན།", // web
   "tone.shorter": "ཐུང་དུ།", // web
   "tone.longer": "རིང་དུ།", // web
   "tone.academic": "རིག་གཞུང་།", // web
@@ -100,6 +129,8 @@ export const bo: Partial<Record<MessageKey, string>> = {
   "popup.pause": "Yigly ས་ཚང་མར་མཚམས་འཇོག",
   "popup.autoCheck": "འབྲི་བཞིན་ཞིབ་བཤེར།", // web
   "popup.autoCheckHint": "འབྲི་མཚམས་བཞག་རྗེས་སྐར་ཆ་ 3 ནས་ཡི་གེ་གཏོང་།",
+  "popup.basicCheck": "འཕྲུལ་ཆས་འདིའི་ནང་དབྱིན་ཡིག་གི་རྨང་གཞིའི་ཞིབ་བཤེར།",
+  "popup.basicCheckHint": "འབྲི་བཞིན་པའི་སྐབས་བརྡ་སྤྲོད་ཀྱི་ནོར་འཁྲུལ་ཕལ་ཆེ་བའི་འོག་ཐིག་འཐེན། རིན་མེད་ཡིན་ལ་ཡི་གེ་ཁྱེད་ཀྱི་དྲ་བཤར་ཆས་ནང་དུ་སྡོད།",
   "popup.options": "སྒྲིག་འགོད།",
   "plan.free": "Free", // web
   "plan.starter": "Starter", // web
@@ -121,6 +152,9 @@ export const bo: Partial<Record<MessageKey, string>> = {
   "options.translateTo": "ཡིག་སྒྱུར་བྱ་ཡུལ།", // web
   "options.translateTo.auto": "རང་འགུལ། བོད་ཡིག་དབྱིན་ཡིག་ཏུ། ཡི་གེ་གཞན་བོད་ཡིག་ཏུ་སྒྱུར།",
   "options.checking": "ཞིབ་བཤེར།",
+  "options.selection": "འདེམས་པའི་ཡི་གེ",
+  "options.closeOnOutsideClick": "ཕྱི་ལོགས་སུ་མནན་ན་ཁ་རྒྱག",
+  "options.closeOnOutsideClickHint": "གཞན་གང་དུ་མནན་ཡང་འདེམས་པའི་ཡི་གེའི་སྒེའུ་ཁུང་ཁ་རྒྱག བཀག་ཡོད་ན་ ✕ དང་ Escape ཁོ་ནས་ཁ་རྒྱག",
   "options.offSites": "ཁྱེད་ཀྱིས་བཀག་པའི་དྲ་ཚིགས།",
   "options.offSites.none": "མེད། དྲ་ཚིགས་ཤིག་ཐོག་ Yigly བཀག་པར་ཡོ་ཆས་ཕྲེང་གི་མཐེབ་བེད་སྤྱོད་གནང་།",
   "options.remove": "བསྐྱར་དུ་ཁ་ཕྱེ།",
@@ -143,6 +177,10 @@ export const bo: Partial<Record<MessageKey, string>> = {
   "lang.zh": "རྒྱ་ཡིག", // web
   "lang.hi": "ཧིན་དི", // web
   "lang.ne": "བལ་ཡིག", // web
+  "lang.search": "སྐད་ཡིག་ {n} ཁྲོད་ནས་འཚོལ།", // needs native review
+  "lang.suggested": "གྲོས་འཆར་གྱི་སྐད་ཡིག", // needs native review
+  "lang.listAria": "སྐད་ཡིག་ཐམས་ཅད།", // needs native review
+  "lang.none": "སྐད་ཡིག་མ་རྙེད།", // needs native review
   "lang.dz": "རྫོང་ཁ", // web
 
   // welcome tab
@@ -159,6 +197,8 @@ export const bo: Partial<Record<MessageKey, string>> = {
     "ཕྲེང་གཅིག་གི་སྒྲོམ་དང་ཀོཌ་རྩོམ་སྒྲིག་ཆས། དངུལ་ཁང་དང་དངུལ་སྤྲོད། གསང་ཚིག་དོ་དམ་ཆས། འཕྲོད་བསྟེན་གྱི་དྲ་ཚིགས་བཅས་ནམ་ཡང་ཞིབ་བཤེར་མི་བྱེད།",
   "welcome.sends5":
     "བསྐྱར་འབྲི་དང་ཡིག་སྒྱུར་གྱིས་ཁྱེད་ཀྱིས་བཟོ་ལྟ་འམ་སྐད་ཡིག་འདེམས་དུས་ཡི་གེ (ཡང་ན་ཁྱེད་ཀྱིས་འདེམས་པའི་ཆ་ཤས) གཏོང་། ཁྱེད་ཀྱིས་བསམ་འཆར་བཏང་ན། དེའི་ནང་ཁྱེད་ཀྱི་ཡི་གེ་དང་ Yigly ཡི་གྲོས་འགོ་ཚུད་ཡོད།",
+  "welcome.sends6":
+    "ཡི་གེ་འདེམས་དུས་ Yigly མཐེབ་ཆུང་ཞིག་མངོན། འདེམས་པ་ཙམ་གྱིས་ཅི་ཡང་མི་གཏོང་། དེ་ལ་མནན་ན་ (Premium) འདེམས་པའི་ཡི་གེ་དེ་མཐའ་འཁོར་གྱི་ཡི་གེ་དང་མཉམ་དུ་ཞིབ་བཤེར་བྱེད། དེའི་ནང་གི་བསྐྱར་འབྲི། ཡིག་སྒྱུར། རང་བཞིན་དུ་བསྒྱུར་བ་བཅས་ཀྱིས་འདེམས་པའི་ཡི་གེ་ཁོ་ན་གཏོང་།",
   "welcome.controlsTitle": "བཀག་སྟངས།",
   "welcome.controls": "དྲ་ཚིགས་ཤིག་ཐོག་ Yigly བཀག་པའམ་ས་ཚང་མར་མཚམས་འཇོག་པར་ཡོ་ཆས་ཕྲེང་གི་ Yigly མཐེབ་ལ་མནན།",
   "welcome.accountTitle": "ཁྱེད་ཀྱི་ཐོ་ཁོངས།",

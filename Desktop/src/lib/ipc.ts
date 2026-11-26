@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import type { Settings, SuggestionReport, UserInfo, Versions, View } from "./types";
+import type { PopupView, SelectionTab, Settings, SuggestionReport, UserInfo, Versions, View } from "./types";
 
 export const ipc = {
   view: () => invoke<View>("get_view"),
@@ -16,11 +16,13 @@ export const ipc = {
   copyText: (text: string) => invoke<void>("copy_text", { text }),
   resetPill: () => invoke<void>("reset_pill"),
   account: () => invoke<{ plan?: string | null; tier?: string | null; unlimited?: boolean | null }>("account"),
-  openLink:(which: "website" | "privacy" | "terms" | "support") => invoke<void>("open_link", { which }),
+  openLink: (which: "website" | "privacy" | "terms" | "support" | "pricing") => invoke<void>("open_link", { which }),
   showAllSuggestions: () => invoke<void>("show_all_suggestions"),
   closeCard: () => invoke<void>("close_card"),
   setCardHeight: (height: number) => invoke<void>("set_card_height", { height }),
   setCardFocusable: (focusable: boolean) => invoke<void>("set_card_focusable", { focusable }),
+  /** The language search takes the keyboard (the card and the popup are never focusable otherwise). */
+  setKeyboard: (window: "card" | "popup", on: boolean) => invoke<void>("set_keyboard", { window, on }),
   accept: (id: number, choice?: string) => invoke<void>("accept", { id, choice: choice ?? null }),
   acceptAll: () => invoke<void>("accept_all"),
   undo: () => invoke<void>("undo"),
@@ -39,7 +41,36 @@ export const ipc = {
   signOut: () => invoke<void>("sign_out"),
   quota: () => invoke<Record<string, unknown>>("quota"),
   openSettings: () => invoke<void>("open_settings"),
+  // Selection assist
+  selectionView: () => invoke<PopupView>("get_selection_view"),
+  selectionOpen: () => invoke<void>("selection_open"),
+  selectionClose: () => invoke<void>("selection_close"),
+  selectionTab: (tab: SelectionTab) => invoke<void>("selection_tab", { tab }),
+  selectionFix: () => invoke<void>("selection_fix"),
+  selectionRun: (tab: SelectionTab, option: string, fresh = false) => invoke<void>("selection_run", { tab, option, fresh }),
+  selectionAccept: (id: number, choice?: string) => invoke<void>("selection_accept", { id, choice: choice ?? null }),
+  selectionAcceptAll: () => invoke<void>("selection_accept_all"),
+  selectionReplace: (tab: SelectionTab, index: number) => invoke<void>("selection_replace", { tab, index }),
+  selectionDismiss: (id: number) => invoke<void>("selection_dismiss", { id }),
+  selectionUndo: () => invoke<void>("selection_undo"),
+  setPopupHeight: (height: number) => invoke<void>("set_popup_height", { height }),
+  setCloseSelectionPopupOnOutsideClick: (on: boolean) => invoke<void>("set_close_selection_popup_on_outside_click", { on }),
 };
+
+/** The selection popup's view, kept current from the `selection` event. */
+export function useSelectionView(): PopupView | null {
+  const [view, setView] = useState<PopupView | null>(null);
+  useEffect(() => {
+    let alive = true;
+    ipc.selectionView().then((v) => alive && setView(v)).catch(() => {});
+    const off = listen<PopupView>("selection", (e) => setView(e.payload));
+    return () => {
+      alive = false;
+      off.then((f) => f());
+    };
+  }, []);
+  return view;
+}
 
 /** The assistant's view, kept current from the `assistant` event. */
 export function useView(): View | null {

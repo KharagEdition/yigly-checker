@@ -4,13 +4,33 @@ import Foundation
 /// App Group and Keychain access group (see project.yml entitlements).
 public enum AppConfig {
     /// Production API (Heroku). Same base URL the Android app uses.
-    public static let apiBaseURL = URL(string: "https://yiglychecker-api-db06ea020fe1.herokuapp.com/v1/")!
+    public static let productionAPIBaseURL = URL(string: "https://yiglychecker-api-db06ea020fe1.herokuapp.com/v1/")!
+
+    /// The API this build talks to: `YiglyAPIBaseURL` from Info.plist (set from the build
+    /// setting `YIGLY_API_BASE_URL`, e.g. only for Debug in Secrets.xcconfig) when it is
+    /// set, otherwise production. Debug builds can point at a local or staging server without
+    /// a code change (audit AND-IOS-25).
+    public static let apiBaseURL = resolveAPIBaseURL(override: Bundle.main.object(forInfoDictionaryKey: "YiglyAPIBaseURL") as? String)
+
+    /// `override` when it is an https URL, or http on this machine (localhost, 127.0.0.1) for a
+    /// local server; otherwise production. Ends in "/" so paths are appended under it.
+    static func resolveAPIBaseURL(override: String?) -> URL {
+        let value = override?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        guard !value.isEmpty, let url = URL(string: value.hasSuffix("/") ? value : value + "/"),
+              let scheme = url.scheme?.lowercased(), let host = url.host?.lowercased() else {
+            return productionAPIBaseURL
+        }
+        let local = ["localhost", "127.0.0.1"].contains(host)
+        guard scheme == "https" || (scheme == "http" && local) else { return productionAPIBaseURL }
+        return url
+    }
 
     /// The website. Upgrade / Compare plans open its pricing until in-app payments exist.
     public static let websiteURL = URL(string: "https://yiglychecker.kharagedition.com/")!
     public static let pricingURL = URL(string: "https://yiglychecker.kharagedition.com/#pricing")!
 
-    /// Data export and account deletion go to support by email until the server supports them.
+    /// The one support address, everywhere in the app (audit DES-11). Data export still goes
+    /// to it by email; account deletion is in the app (`DELETE /v1/user`).
     public static let supportEmail = "support@yiglychecker.com"
 
     public static func supportMailURL(subject: String) -> URL? {

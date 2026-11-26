@@ -63,12 +63,19 @@ public struct LoginResponse: Decodable, Sendable {
     public let user: BackendUser?
 }
 
+/// DELETE /v1/user. `firebaseToken` must come from a sign-in made just now.
+struct DeleteAccountRequest: Encodable {
+    let firebaseToken: String
+}
+
 struct RefreshRequest: Encodable {
     let refreshToken: String
 }
 
 struct RefreshResponse: Decodable {
     let accessToken: String
+    /// Sent when the server rotates refresh tokens; replaces the stored one.
+    let refreshToken: String?
 }
 
 // MARK: - Grammar (POST /v1/grammar/check-v2)
@@ -132,7 +139,7 @@ public struct GrammarCheckResponse: AIResponse, Sendable {
 // MARK: - Tone (POST /v1/tone/adjust)
 
 public enum Tone: String, CaseIterable, Sendable {
-    case standard, formal, simple, academic, funny, shorter, longer
+    case standard, formal, simple, friendly, academic, funny, shorter, longer
 }
 
 struct ToneRequest: Encodable {

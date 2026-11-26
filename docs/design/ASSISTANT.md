@@ -12,10 +12,10 @@ assistant), and the iPhone keyboard's ✨ panel. Approved design: screen 2 of
 - Nothing runs when the sheet or a tab opens, except Review's grammar check (free) as today.
 
 ## Rewrite tab
-- **4 × 2 grid of tiles**, icon above label, 10 px radius, 1 px `line` border, `ink-2` text.
-  Order: **Improve, Formal, Simple, Shorter / Longer, Academic, Funny, Standard.**
+- **3 × 3 grid of tiles**, icon above label, 10 px radius, 1 px `line` border, `ink-2` text.
+  Order: **Improve, Formal, Simple / Friendly, Shorter, Longer / Academic, Funny, Standard.**
   - Improve = the existing grammar-based rewrite (free).
-  - The others call `POST /v1/tone/adjust` with `tone` = formal | simple | shorter | longer | academic | funny | standard, `variations: 3`.
+  - The others call `POST /v1/tone/adjust` with `tone` = formal | simple | friendly | shorter | longer | academic | funny | standard, `variations: 3`.
 - **Selected tile:** `ink` fill, `paper` icon and label. On open, the saved `preferences.rewriteStyle` (default **Simple**) is selected but **not run**; a short hint shows instead: "Tap a style to rewrite your text."
 - **Tapping a tile runs it** (also the already-selected one). While running: 3 skeleton cards.
 - **Results: 3 cards**, serif text (Tibetan in the Tibetan font, larger), 10 px radius, 1 px `line` border. Tap a card to choose it; the chosen card has a 1.5 px `ink` border. The first card is chosen by default.

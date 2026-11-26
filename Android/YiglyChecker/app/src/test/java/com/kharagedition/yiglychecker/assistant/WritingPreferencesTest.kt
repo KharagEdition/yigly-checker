@@ -39,6 +39,8 @@ class WritingPreferencesTest {
         assertEquals(RewriteMode.FORMAL, RewriteMode.fromStyle("formal"))
         assertEquals(RewriteMode.ACADEMIC, RewriteMode.fromStyle("Academic"))
         assertEquals(RewriteMode.FUNNY, RewriteMode.fromStyle("funny"))
+        assertEquals(RewriteMode.FRIENDLY, RewriteMode.fromStyle("friendly"))
+        assertEquals("friendly", RewriteMode.FRIENDLY.apiTone)
         assertEquals(RewriteMode.STANDARD, RewriteMode.fromStyle("standard"))
     }
 

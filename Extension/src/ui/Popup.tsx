@@ -68,6 +68,12 @@ function Controls({ settings, site, onChange }: { settings: Settings; site: Site
         checked={settings.autoCheck}
         onChange={(on) => onChange((s) => ({ ...s, autoCheck: on }))}
       />
+      <Toggle
+        label={t("popup.basicCheck")}
+        hint={t("popup.basicCheckHint")}
+        checked={settings.basicCheck}
+        onChange={(on) => onChange((s) => ({ ...s, basicCheck: on }))}
+      />
     </section>
   );
 }

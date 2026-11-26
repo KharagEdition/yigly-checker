@@ -1,10 +1,13 @@
 // Options page (plan §4 step 8, §7.5): UI language, translate-to language, "Check while I type",
+// "Close when I click outside" (selection assist),
 // the sites the user turned off, the built-in never-check list (read-only), privacy links.
 
 import { useEffect, useState } from "preact/hooks";
+import { LANGUAGES } from "../core/languages";
+import { languageLabel } from "../overlay/LanguagePicker";
 import { t, type MessageKey } from "../i18n";
 import { BUILT_IN_SITES, type BlockReason } from "../policy/sites";
-import { normalizeHost, TRANSLATE_LANGS, withSite, type Settings, type SettingsStore, type UiLang } from "../settings";
+import { normalizeHost, withSite, type Settings, type SettingsStore, type UiLang } from "../settings";
 
 export const SUPPORT_MAIL = "mailto:support@yiglychecker.com?subject=Yigly%20browser%20extension%3A%20a%20site%20that%20doesn%27t%20work";
 
@@ -74,9 +77,9 @@ export function Options({ settings: store, onLangChange }: { settings: SettingsS
             }}
           >
             <option value="">{t("options.translateTo.auto")}</option>
-            {TRANSLATE_LANGS.map((l) => (
-              <option key={l} value={l}>
-                {t(`lang.${l}` as MessageKey)}
+            {LANGUAGES.map((l) => (
+              <option key={l.code} value={l.code}>
+                {languageLabel(l.code)}
               </option>
             ))}
           </select>
@@ -94,6 +97,33 @@ export function Options({ settings: store, onLangChange }: { settings: SettingsS
           <span>
             {t("popup.autoCheck")}
             <small class="muted">{t("popup.autoCheckHint")}</small>
+          </span>
+        </label>
+        <label class="toggle">
+          <input type="checkbox" role="switch" checked={s.basicCheck} onChange={(e) => void change((cur) => ({ ...cur, basicCheck: (e.currentTarget as HTMLInputElement).checked }))} />
+          <span>
+            {t("popup.basicCheck")}
+            <small class="muted">{t("popup.basicCheckHint")}</small>
+          </span>
+        </label>
+      </section>
+
+      <section>
+        <h2>{t("options.selection")}</h2>
+        <label class="toggle">
+          <input
+            type="checkbox"
+            role="switch"
+            checked={s.closeSelectionPopupOnOutsideClick}
+            onChange={(e) => {
+              // Read now: currentTarget is gone once the event has finished.
+              const on = (e.currentTarget as HTMLInputElement).checked;
+              void change((cur) => ({ ...cur, closeSelectionPopupOnOutsideClick: on }));
+            }}
+          />
+          <span>
+            {t("options.closeOnOutsideClick")}
+            <small class="muted">{t("options.closeOnOutsideClickHint")}</small>
           </span>
         </label>
       </section>

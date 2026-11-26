@@ -1,0 +1,483 @@
+[
+  {
+    "name": "only the fixes inside the range are kept; the rest of the text is untouched",
+    "input": {
+      "text": "i has a apple and she dont know",
+      "selection": {
+        "start": 2,
+        "end": 13
+      },
+      "corrections": [
+        {
+          "start_index": 0,
+          "end_index": 1,
+          "original": "i",
+          "replacement": "I"
+        },
+        {
+          "start_index": 2,
+          "end_index": 5,
+          "original": "has",
+          "replacement": "have"
+        },
+        {
+          "start_index": 6,
+          "end_index": 7,
+          "original": "a",
+          "replacement": "an"
+        },
+        {
+          "start_index": 22,
+          "end_index": 26,
+          "original": "dont",
+          "replacement": "doesn't"
+        },
+        {
+          "start_index": 31,
+          "end_index": 31,
+          "original": "",
+          "replacement": "."
+        }
+      ]
+    },
+    "expected": {
+      "kept": [
+        1,
+        2
+      ],
+      "selection": {
+        "start": 2,
+        "end": 13,
+        "original": "has a apple",
+        "corrected": "have an apple"
+      },
+      "corrected": "i have an apple and she dont know"
+    }
+  },
+  {
+    "name": "a range inside one word grows to the word, so the word's fix is kept",
+    "input": {
+      "text": "i has a apple and she dont know",
+      "selection": {
+        "start": 3,
+        "end": 4
+      },
+      "corrections": [
+        {
+          "start_index": 0,
+          "end_index": 1,
+          "original": "i",
+          "replacement": "I"
+        },
+        {
+          "start_index": 2,
+          "end_index": 5,
+          "original": "has",
+          "replacement": "have"
+        },
+        {
+          "start_index": 6,
+          "end_index": 7,
+          "original": "a",
+          "replacement": "an"
+        }
+      ]
+    },
+    "expected": {
+      "kept": [
+        1
+      ],
+      "selection": {
+        "start": 2,
+        "end": 5,
+        "original": "has",
+        "corrected": "have"
+      },
+      "corrected": "i have a apple and she dont know"
+    }
+  },
+  {
+    "name": "a fix that ends one space before the range is outside",
+    "input": {
+      "text": "i has a apple and she dont know",
+      "selection": {
+        "start": 6,
+        "end": 13
+      },
+      "corrections": [
+        {
+          "start_index": 2,
+          "end_index": 5,
+          "original": "has",
+          "replacement": "have"
+        },
+        {
+          "start_index": 6,
+          "end_index": 7,
+          "original": "a",
+          "replacement": "an"
+        }
+      ]
+    },
+    "expected": {
+      "kept": [
+        1
+      ],
+      "selection": {
+        "start": 6,
+        "end": 13,
+        "original": "a apple",
+        "corrected": "an apple"
+      },
+      "corrected": "i has an apple and she dont know"
+    }
+  },
+  {
+    "name": "a fix that touches both edges of the range exactly is inside",
+    "input": {
+      "text": "i has a apple and she dont know",
+      "selection": {
+        "start": 22,
+        "end": 26
+      },
+      "corrections": [
+        {
+          "start_index": 22,
+          "end_index": 26,
+          "original": "dont",
+          "replacement": "doesn't"
+        }
+      ]
+    },
+    "expected": {
+      "kept": [
+        0
+      ],
+      "selection": {
+        "start": 22,
+        "end": 26,
+        "original": "dont",
+        "corrected": "doesn't"
+      },
+      "corrected": "i has a apple and she doesn't know"
+    }
+  },
+  {
+    "name": "a phrase fix that crosses the start of the range is dropped, not cut",
+    "input": {
+      "text": "he go to school yesterday",
+      "selection": {
+        "start": 6,
+        "end": 15
+      },
+      "corrections": [
+        {
+          "start_index": 3,
+          "end_index": 8,
+          "original": "go to",
+          "replacement": "went to"
+        }
+      ]
+    },
+    "expected": {
+      "kept": [],
+      "selection": {
+        "start": 6,
+        "end": 15,
+        "original": "to school",
+        "corrected": "to school"
+      },
+      "corrected": "he go to school yesterday"
+    }
+  },
+  {
+    "name": "a phrase fix that crosses the end of the range is dropped",
+    "input": {
+      "text": "he go to school yesterday",
+      "selection": {
+        "start": 0,
+        "end": 5
+      },
+      "corrections": [
+        {
+          "start_index": 3,
+          "end_index": 8,
+          "original": "go to",
+          "replacement": "went to"
+        }
+      ]
+    },
+    "expected": {
+      "kept": [],
+      "selection": {
+        "start": 0,
+        "end": 5,
+        "original": "he go",
+        "corrected": "he go"
+      },
+      "corrected": "he go to school yesterday"
+    }
+  },
+  {
+    "name": "an insertion right after the last selected word is kept (missing full stop)",
+    "input": {
+      "text": "i has a apple and she dont know",
+      "selection": {
+        "start": 22,
+        "end": 31
+      },
+      "corrections": [
+        {
+          "start_index": 22,
+          "end_index": 26,
+          "original": "dont",
+          "replacement": "doesn't"
+        },
+        {
+          "start_index": 31,
+          "end_index": 31,
+          "original": "",
+          "replacement": "."
+        }
+      ]
+    },
+    "expected": {
+      "kept": [
+        0,
+        1
+      ],
+      "selection": {
+        "start": 22,
+        "end": 31,
+        "original": "dont know",
+        "corrected": "doesn't know."
+      },
+      "corrected": "i has a apple and she doesn't know."
+    }
+  },
+  {
+    "name": "an insertion right before the first selected word is kept",
+    "input": {
+      "text": "I ate apple today",
+      "selection": {
+        "start": 6,
+        "end": 11
+      },
+      "corrections": [
+        {
+          "start_index": 6,
+          "end_index": 6,
+          "original": "",
+          "replacement": "an "
+        }
+      ]
+    },
+    "expected": {
+      "kept": [
+        0
+      ],
+      "selection": {
+        "start": 6,
+        "end": 11,
+        "original": "apple",
+        "corrected": "an apple"
+      },
+      "corrected": "I ate an apple today"
+    }
+  },
+  {
+    "name": "an insertion after the range's trailing space belongs to the next word and is dropped",
+    "input": {
+      "text": "I ate apple today",
+      "selection": {
+        "start": 2,
+        "end": 6
+      },
+      "corrections": [
+        {
+          "start_index": 6,
+          "end_index": 6,
+          "original": "",
+          "replacement": "an "
+        }
+      ]
+    },
+    "expected": {
+      "kept": [],
+      "selection": {
+        "start": 2,
+        "end": 6,
+        "original": "ate ",
+        "corrected": "ate "
+      },
+      "corrected": "I ate apple today"
+    }
+  },
+  {
+    "name": "a range across paragraphs keeps the fixes in every paragraph it covers whole",
+    "input": {
+      "text": "Frist line.\n\nSecond lien.",
+      "selection": {
+        "start": 6,
+        "end": 24
+      },
+      "corrections": [
+        {
+          "start_index": 0,
+          "end_index": 5,
+          "original": "Frist",
+          "replacement": "First"
+        },
+        {
+          "start_index": 20,
+          "end_index": 24,
+          "original": "lien",
+          "replacement": "line"
+        }
+      ]
+    },
+    "expected": {
+      "kept": [
+        1
+      ],
+      "selection": {
+        "start": 6,
+        "end": 24,
+        "original": "line.\n\nSecond lien",
+        "corrected": "line.\n\nSecond line"
+      },
+      "corrected": "Frist line.\n\nSecond line."
+    }
+  },
+  {
+    "name": "Tibetan: a range that cuts two syllables grows to them and keeps the fix inside",
+    "input": {
+      "text": "\u0f44\u0f0b\u0f61\u0f72\u0f0b\u0f51\u0f7a\u0f56\u0f0b\u0f62\u0f7a\u0f51\u0f0d",
+      "selection": {
+        "start": 3,
+        "end": 6
+      },
+      "corrections": [
+        {
+          "start_index": 2,
+          "end_index": 4,
+          "original": "\u0f61\u0f72",
+          "replacement": "\u0f60\u0f72"
+        },
+        {
+          "start_index": 9,
+          "end_index": 12,
+          "original": "\u0f62\u0f7a\u0f51",
+          "replacement": "\u0f61\u0f72\u0f53"
+        }
+      ]
+    },
+    "expected": {
+      "kept": [
+        0
+      ],
+      "selection": {
+        "start": 2,
+        "end": 8,
+        "original": "\u0f61\u0f72\u0f0b\u0f51\u0f7a\u0f56",
+        "corrected": "\u0f60\u0f72\u0f0b\u0f51\u0f7a\u0f56"
+      },
+      "corrected": "\u0f44\u0f0b\u0f60\u0f72\u0f0b\u0f51\u0f7a\u0f56\u0f0b\u0f62\u0f7a\u0f51\u0f0d"
+    }
+  },
+  {
+    "name": "Tibetan: a fix that takes the tsheg after the selected syllable crosses the edge and is dropped",
+    "input": {
+      "text": "\u0f44\u0f0b\u0f61\u0f72\u0f0b\u0f51\u0f7a\u0f56\u0f0b\u0f62\u0f7a\u0f51\u0f0d",
+      "selection": {
+        "start": 2,
+        "end": 4
+      },
+      "corrections": [
+        {
+          "start_index": 2,
+          "end_index": 5,
+          "original": "\u0f61\u0f72\u0f0b",
+          "replacement": "\u0f60\u0f72\u0f0b"
+        }
+      ]
+    },
+    "expected": {
+      "kept": [],
+      "selection": {
+        "start": 2,
+        "end": 4,
+        "original": "\u0f61\u0f72",
+        "corrected": "\u0f61\u0f72"
+      },
+      "corrected": "\u0f44\u0f0b\u0f61\u0f72\u0f0b\u0f51\u0f7a\u0f56\u0f0b\u0f62\u0f7a\u0f51\u0f0d"
+    }
+  },
+  {
+    "name": "Tibetan: selecting the syllable with its tsheg keeps that fix",
+    "input": {
+      "text": "\u0f44\u0f0b\u0f61\u0f72\u0f0b\u0f51\u0f7a\u0f56\u0f0b\u0f62\u0f7a\u0f51\u0f0d",
+      "selection": {
+        "start": 2,
+        "end": 5
+      },
+      "corrections": [
+        {
+          "start_index": 2,
+          "end_index": 5,
+          "original": "\u0f61\u0f72\u0f0b",
+          "replacement": "\u0f60\u0f72\u0f0b"
+        }
+      ]
+    },
+    "expected": {
+      "kept": [
+        0
+      ],
+      "selection": {
+        "start": 2,
+        "end": 5,
+        "original": "\u0f61\u0f72\u0f0b",
+        "corrected": "\u0f60\u0f72\u0f0b"
+      },
+      "corrected": "\u0f44\u0f0b\u0f60\u0f72\u0f0b\u0f51\u0f7a\u0f56\u0f0b\u0f62\u0f7a\u0f51\u0f0d"
+    }
+  },
+  {
+    "name": "offsets after an emoji stay UTF-16 (the emoji counts 2)",
+    "input": {
+      "text": "\ud83d\ude00 i has",
+      "selection": {
+        "start": 3,
+        "end": 8
+      },
+      "corrections": [
+        {
+          "start_index": 3,
+          "end_index": 4,
+          "original": "i",
+          "replacement": "I"
+        },
+        {
+          "start_index": 5,
+          "end_index": 8,
+          "original": "has",
+          "replacement": "have"
+        }
+      ]
+    },
+    "expected": {
+      "kept": [
+        0,
+        1
+      ],
+      "selection": {
+        "start": 3,
+        "end": 8,
+        "original": "i has",
+        "corrected": "I have"
+      },
+      "corrected": "\ud83d\ude00 I have"
+    }
+  }
+]

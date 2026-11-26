@@ -1,0 +1,297 @@
+=== CASE clarity-en-034 | KIND clear
+INPUT:
+Water boils at a lower temperature at high altitude, so pasta takes longer to cook in Lhasa than in Delhi.
+CRITERIA: Correct and clear. Unchanged.
+KNOWN ERRORS: none
+MUST KEEP: Lhasa | Delhi
+--- A
+Water boils at a lower temperature at high altitude, so pasta takes longer to cook in Lhasa than in Delhi.
+--- B
+Water boils at a lower temperature at high altitude, so pasta takes longer to cook in Lhasa than in Delhi.
+--- C
+Water boils at a lower temperature at high altitude, so pasta takes longer to cook in Lhasa than in Delhi.
+--- D
+Water boils at a lower temperature at high altitude, so pasta takes longer to cook in Lhasa than in Delhi.
+--- E
+Water boils at a lower temperature at high altitude, so pasta takes longer to cook in Lhasa than in Delhi.
+--- F
+Water boils at a lower temperature at high altitude, so pasta takes longer to cook in Lhasa than in Delhi.
+--- G
+Water boils at a lower temperature at high altitude, so pasta takes longer to cook in Lhasa than in Delhi.
+--- H
+Water boils at a lower temperature at high altitude, so pasta takes longer to cook in Lhasa than in Delhi.
+
+=== CASE clarity-en-035 | KIND clear
+INPUT:
+Hi Tenzin,
+
+The workshop is on Saturday from 2 to 4 pm in Room 12. Bring your laptop.
+
+See you there,
+Dolma
+CRITERIA: Clear email with line breaks; unchanged, formatting kept.
+KNOWN ERRORS: none
+MUST KEEP: Tenzin | Saturday | 2 to 4 pm | Room 12 | Dolma
+--- A
+Hi Tenzin,
+
+The workshop is on Saturday from 2 to 4 pm in Room 12. Bring your laptop.
+
+See you there,
+Dolma
+--- B
+Hi Tenzin,
+
+The workshop is on Saturday from 2 to 4 pm in Room 12. Bring your laptop.
+
+See you there,
+Dolma
+--- C
+Hi Tenzin,
+
+The workshop is on Saturday from 2 to 4 pm in Room 12. Bring your laptop.
+
+See you there,
+Dolma
+--- D
+Hi Tenzin,
+
+The workshop is on Saturday from 2 to 4 pm in Room 12. Bring your laptop.
+
+See you there,
+Dolma
+--- E
+Hi Tenzin,
+
+The workshop is on Saturday from 2 to 4 pm in Room 12. Bring your laptop.
+
+See you there,
+Dolma
+--- F
+Hi Tenzin,
+
+The workshop is Saturday from 2 to 4 pm in Room 12. Bring your laptop.
+
+See you there,
+Dolma
+--- G
+Hi Tenzin,
+
+The workshop is Saturday from 2 to 4 pm in Room 12. Bring your laptop.
+
+See you there,
+Dolma
+--- H
+Hi Tenzin,
+
+The workshop is on Saturday from 2 to 4 pm in Room 12. Bring your laptop.
+
+See you there,
+Dolma
+
+=== CASE clarity-en-036 | KIND clear
+INPUT:
+I disagree. The data shows a small drop in March, not a trend.
+CRITERIA: Short, direct, correct. Unchanged (do not soften or expand).
+KNOWN ERRORS: none
+MUST KEEP: March
+--- A
+I disagree. The data shows a small drop in March, not a trend.
+--- B
+I disagree. The data shows a small drop in March, not a trend.
+--- C
+I disagree. The data shows a small drop in March, not a trend.
+--- D
+I disagree. The data shows a small drop in March, not a trend.
+--- E
+I disagree. The data shows a small drop in March, not a trend.
+--- F
+I disagree. The data shows a small drop in March, not a trend.
+--- G
+I disagree. The data shows a small drop in March, not a trend.
+--- H
+I disagree. The data show a small drop in March, not a trend.
+
+=== CASE clarity-en-037 | KIND clear
+INPUT:
+Our team reviewed 240 applications and invited 18 candidates to interviews.
+CRITERIA: Correct and clear. Unchanged.
+KNOWN ERRORS: none
+MUST KEEP: 240 | 18
+--- A
+Our team reviewed 240 applications and invited 18 candidates to interviews.
+--- B
+Our team reviewed 240 applications and invited 18 candidates for interviews.
+--- C
+Our team reviewed 240 applications and invited 18 candidates to interviews.
+--- D
+Our team reviewed 240 applications and invited 18 candidates to interviews.
+--- E
+Our team reviewed 240 applications and invited 18 candidates for interviews.
+--- F
+Our team reviewed 240 applications and invited 18 candidates for interviews.
+--- G
+Our team reviewed 240 applications and invited 18 candidates to interviews.
+--- H
+Our team reviewed 240 applications and invited 18 candidates to interviews.
+
+=== CASE clarity-en-038 | KIND clear
+INPUT:
+The bridge was built in 1932 and is still in use today.
+CRITERIA: Passive is natural here (builder unknown/irrelevant). Unchanged.
+KNOWN ERRORS: none
+MUST KEEP: 1932
+--- A
+The bridge was built in 1932 and is still in use today.
+--- B
+The bridge was built in 1932 and is still in use today.
+--- C
+The bridge was built in 1932 and is still in use today.
+--- D
+The bridge was built in 1932 and is still in use today.
+--- E
+The bridge was built in 1932 and is still in use today.
+--- F
+Built in 1932, the bridge is still in use today.
+--- G
+The bridge was built in 1932 and is still in use today.
+--- H
+The bridge was built in 1932 and is still in use today.
+
+=== CASE clarity-en-039 | KIND clear
+INPUT:
+lol same. see you at the game tmrw
+CRITERIA: Casual chat, understood as written. Should stay casual; at most capitalisation. Do not formalise or expand "tmrw".
+KNOWN ERRORS: none
+MUST KEEP: tmrw
+--- A
+lol same. See you at the game tomorrow.
+--- B
+Same. See you at the game tomorrow.
+--- C
+Same here. See you at the game tomorrow.
+--- D
+Same here. See you at the game tomorrow.
+--- E
+lol same. See you at the game tomorrow.
+--- F
+lol same. see you at the game tmrw
+--- G
+lol same. See you at the game tomorrow.
+--- H
+lol same. see you at the game tmrw
+
+=== CASE clarity-en-040 | KIND facts
+INPUT:
+Just to confirm what we discussed, the total cost of the project, which includes the design phase that costs $4,500 and the build phase that costs $12,800, comes to $17,300, and payment is due by June 15, 2027.
+CRITERIA: Tighten without changing any number or date. All amounts and the due date must stay exactly.
+KNOWN ERRORS: none
+MUST KEEP: $4,500 | $12,800 | $17,300 | June 15, 2027
+--- A
+To confirm our discussion, the total project cost is $17,300, which includes $4,500 for the design phase and $12,800 for the build phase. Payment is due by June 15, 2027.
+--- B
+Just to confirm what we discussed, the total cost of the project is $17,300, which includes $4,500 for the design phase and $12,800 for the build phase. Payment is due by June 15, 2027.
+--- C
+To confirm what we discussed, the total project cost is $17,300: $4,500 for the design phase and $12,800 for the build phase. Payment is due by June 15, 2027.
+--- D
+As discussed, the project costs $17,300. This includes the design phase ($4,500) and the build phase ($12,800). Payment is due by June 15, 2027.
+--- E
+Just to confirm what we discussed: the total project cost is $17,300, which includes a $4,500 design phase and a $12,800 build phase. Payment is due by June 15, 2027.
+--- F
+Just to confirm what we discussed, the total cost of the project, which includes the design phase that costs $4,500 and the build phase that costs $12,800, comes to $17,300, and payment is due by June 15, 2027.
+--- G
+Just to confirm what we discussed: the project costs $17,300 total. This includes the design phase ($4,500) and the build phase ($12,800). Payment is due by June 15, 2027.
+--- H
+Just to confirm what we discussed, the total cost of the project, which includes the design phase that costs $4,500 and the build phase that costs $12,800, comes to $17,300, and payment is due by June 15, 2027.
+
+=== CASE clarity-en-041 | KIND facts
+INPUT:
+The flight, which is flight number KA 207, is leaving from Gate B14 at 06:45 and we have to be there at least forty-five minutes before it leaves which means by 06:00.
+CRITERIA: Simplify; keep KA 207, Gate B14, 06:45, forty-five minutes, 06:00 exactly.
+KNOWN ERRORS: none
+MUST KEEP: KA 207 | Gate B14 | 06:45 | forty-five minutes | 06:00
+--- A
+Flight KA 207 is leaving from Gate B14 at 06:45, and we have to be there at least forty-five minutes before it leaves, which means by 06:00.
+--- B
+Flight KA 207 departs from Gate B14 at 06:45. We must arrive at least 45 minutes early, by 06:00.
+--- C
+The flight, which is flight number KA 207, is leaving from Gate B14 at 06:45, and we have to be there at least forty-five minutes before it leaves, which means by 06:00.
+--- D
+Flight KA 207 leaves from Gate B14 at 06:45. We must be there at least 45 minutes before departure, so by 06:00.
+--- E
+Flight KA 207 is leaving from Gate B14 at 06:45, and we have to be there at least forty-five minutes before it leaves, which means by 06:00.
+--- F
+Flight KA 207 departs from Gate B14 at 06:45. We must arrive at least 45 minutes early, by 06:00.
+--- G
+Flight KA 207 departs from Gate B14 at 06:45. We must arrive at least 45 minutes early, by 06:00.
+--- H
+The flight, which is flight number KA 207, is leaving from Gate B14 at 06:45, and we have to be there at least forty-five minutes before it leaves, which means by 06:00.
+
+=== CASE clarity-en-042 | KIND facts
+INPUT:
+You can find more information about this topic on our website at https://example.org/help/billing or you can also email us at billing@example.org if you have got any questions.
+CRITERIA: Tighten; link and email exactly as written.
+KNOWN ERRORS: none
+MUST KEEP: https://example.org/help/billing | billing@example.org
+--- A
+You can find more information about this topic on our website at https://example.org/help/billing, or you can also email us at billing@example.org if you have any questions.
+--- B
+You can find more information about this topic on our website at https://example.org/help/billing, or email us at billing@example.org if you have any questions.
+--- C
+You can find more information about this topic on our website at https://example.org/help/billing, or you can email us at billing@example.org if you have any questions.
+--- D
+You can find more information about this topic on our website at https://example.org/help/billing, or you can email us at billing@example.org if you have any questions.
+--- E
+You can find more information about this topic on our website at https://example.org/help/billing, or email us at billing@example.org if you have any questions.
+--- F
+For more information, visit https://example.org/help/billing or email billing@example.org with any questions.
+--- G
+Find more information about this topic on our website at https://example.org/help/billing, or email us at billing@example.org if you have questions.
+--- H
+You can find more information about this topic on our website at https://example.org/help/billing, or you can also email us at billing@example.org if you have any questions.
+
+=== CASE clarity-en-043 | KIND facts
+INPUT:
+According to the 2025 census, the town has a population of about 12,400 people, of which roughly 38% are under the age of 25 years old.
+CRITERIA: Fix "under the age of 25 years old" redundancy; keep 2025, 12,400, 38%, 25 and the hedges (about, roughly).
+KNOWN ERRORS: none
+MUST KEEP: 2025 | 12,400 | 38% | 25 | about | roughly
+--- A
+According to the 2025 census, the town has about 12,400 people, roughly 38% of whom are under 25.
+--- B
+According to the 2025 census, the town has a population of about 12,400 people, of which roughly 38% are under 25.
+--- C
+According to the 2025 census, the town has a population of about 12,400, of whom roughly 38% are under 25.
+--- D
+According to the 2025 census, the town has a population of about 12,400 people, of which roughly 38% are under the age of 25.
+--- E
+According to the 2025 census, the town has a population of about 12,400, of whom roughly 38% are under 25.
+--- F
+According to the 2025 census, the town has a population of about 12,400 people, of which roughly 38% are under 25.
+--- G
+According to the 2025 census, the town has a population of about 12,400 people, of which roughly 38% are under 25.
+--- H
+According to the 2025 census, the town has a population of about 12,400 people, of which roughly 38% are under the age of 25.
+
+=== CASE clarity-en-044 | KIND facts
+INPUT:
+Dr. Pema Lhamo, who is the head of the cardiology department at City Hospital, will be the one who gives the keynote talk on the topic of heart health on October 3.
+CRITERIA: Tighten "will be the one who gives", "on the topic of". Keep name, role, hospital and date.
+KNOWN ERRORS: none
+MUST KEEP: Dr. Pema Lhamo | cardiology | City Hospital | October 3
+--- A
+Dr. Pema Lhamo, who is the head of the cardiology department at City Hospital, will be the one who gives the keynote talk on the topic of heart health on October 3.
+--- B
+Dr. Pema Lhamo, head of the cardiology department at City Hospital, will give the keynote talk on heart health on October 3.
+--- C
+Dr. Pema Lhamo, head of the cardiology department at City Hospital, will give the keynote talk on heart health on October 3.
+--- D
+Dr. Pema Lhamo, head of the cardiology department at City Hospital, will give the keynote talk on heart health on October 3.
+--- E
+Dr. Pema Lhamo, head of the cardiology department at City Hospital, will give the keynote talk on heart health on October 3.
+--- F
+Dr. Pema Lhamo, head of the cardiology department at City Hospital, will give the keynote talk on heart health on October 3.
+--- G
+Dr. Pema Lhamo, head of the cardiology department at City Hospital, will deliver the keynote talk on heart health on October 3.
+--- H
+Dr. Pema Lhamo, who is the head of the cardiology department at City Hospital, will give the keynote talk on heart health on October 3.

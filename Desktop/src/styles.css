@@ -58,7 +58,9 @@ body {
 /* Pill and card windows are transparent: only their shapes show. */
 html[data-window="pill"] body,
 html[data-window="card"] body,
-html[data-window="marks"] body {
+html[data-window="marks"] body,
+html[data-window="selbtn"] body,
+html[data-window="selpopup"] body {
   background: transparent;
   overflow: hidden;
   user-select: none;
@@ -549,22 +551,102 @@ button:disabled {
 }
 
 /* Scrollbars that are always drawn: WebView2 on Windows 11 otherwise uses overlay scrollbars
-   that only appear on hover, and the card looked as if it could not scroll. */
+   that only appear on hover, and the card looked as if it could not scroll. The bar is a thin
+   pill set in from the card's border, and the track stops short of the tab and footer lines, so
+   it reads as part of the card and not as a strip on its outer edge. */
 .panel-body::-webkit-scrollbar,
-.version::-webkit-scrollbar {
-  width: 10px;
+.version::-webkit-scrollbar,
+.lang-list::-webkit-scrollbar {
+  width: 12px;
 }
 
 .panel-body::-webkit-scrollbar-thumb,
-.version::-webkit-scrollbar-thumb {
+.version::-webkit-scrollbar-thumb,
+.lang-list::-webkit-scrollbar-thumb {
   background: var(--muted);
-  border: 3px solid var(--bg);
+  /* 4 px bar: 3 px of gap on its left, 5 px between it and the edge. */
+  border: solid transparent;
+  border-width: 0 5px 0 3px;
+  background-clip: padding-box;
   border-radius: 6px;
 }
 
 .panel-body::-webkit-scrollbar-track,
-.version::-webkit-scrollbar-track {
+.version::-webkit-scrollbar-track,
+.lang-list::-webkit-scrollbar-track {
   background: transparent;
+  margin: 8px 0;
+}
+
+/* The Translate tab's language search and its list (about five rows, then it scrolls). */
+.lang-search {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  font-size: 13px;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+
+.lang-search:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.lang-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 160px; /* five rows of 32 px */
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+}
+
+.lang-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 32px;
+  box-sizing: border-box;
+  padding: 0 10px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.lang-row:hover {
+  background: var(--soft);
+}
+
+.lang-row[aria-selected="true"] {
+  font-weight: 600;
+}
+
+.lang-native {
+  color: var(--muted);
+  text-align: right;
+  font-size: 12px;
+}
+
+.lang-native.bo {
+  font-size: 15px;
+  line-height: 1.2;
+}
+
+.lang-none {
+  padding: 8px 10px;
+  font-size: 12px;
+}
+
+/* While the body scrolls, its right padding is smaller: the scrollbar's own gap is the rest. */
+.panel:not(.fits) .panel-body {
+  padding-right: 2px;
 }
 
 .stack {
@@ -613,18 +695,85 @@ button:disabled {
   flex-shrink: 0;
 }
 
-/* "Use this / Copy / 3 more" stay in view at the bottom while the versions scroll. */
-.version-actions {
-  position: sticky;
-  bottom: -10px;
-  margin: 0 -10px -10px;
-  padding: 8px 10px 10px;
-  background: var(--bg);
-  border-top: 1px solid var(--line);
+/* "Use this / Copy / 3 more" (Replace / Copy in the selection popup) sit in the panel's footer,
+   below the scrolling body, so the body's scrollbar stops at the footer line instead of running
+   down beside the buttons (components/FooterSlot). The footer is empty, and hidden, until there
+   are results to apply. */
+.panel-foot:empty {
+  display: none;
+}
+
+.panel-foot .version-actions {
+  flex: 1;
 }
 
 /* A possible issue: the words a rule is unsure about, dotted (nothing is marked as wrong). */
 .diff .flag {
   text-decoration: underline dotted var(--muted);
   text-underline-offset: 3px;
+}
+
+/* ── Selection assist ─────────────────────────────────── */
+
+/* The 24 px round button at the end of a selection. */
+.selbtn {
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  background: var(--bg);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+.selbtn .pill-y {
+  font-size: 12px;
+}
+.selbtn:hover {
+  box-shadow: 0 0 0 3px var(--soft), 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+.selbtn-crown {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  width: 13px;
+  height: 13px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--bg);
+  color: #b8860b;
+}
+.crown {
+  vertical-align: -1px;
+  color: #b8860b;
+}
+
+.selpopup .panel-head {
+  padding: 6px 6px 0 8px;
+  border-bottom: 1px solid var(--line);
+}
+.sel-tabs {
+  flex: 1;
+  border-bottom: none;
+}
+.sel-tabs button:disabled {
+  opacity: 0.45;
+}
+.undo.stale {
+  border-color: var(--del);
+}
+.upgrade p {
+  margin: 0 0 10px;
+}
+
+/* The popup's range, softly, while the popup is open (drawn in the marks window). */
+.sel-highlight {
+  position: absolute;
+  background: rgba(66, 133, 244, 0.16);
+  border-radius: 2px;
 }

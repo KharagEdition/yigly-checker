@@ -19,7 +19,9 @@ src-tauri/src/
   issue.rs, offsets.rs    fixes in UTF-16 offsets, anchoring, NFC remap (ReviewIssue / ServerOffsets)
   api.rs                  /v1/grammar/check-v2, /v1/feedback, quota, token refresh
   auth.rs                 browser sign-in with loopback redirect, refresh token in the OS credential store
-  assistant.rs            focus polling thread → session → pill / card windows
+  assistant.rs            focus polling thread → session → pill / card windows; selection watcher
+  selection.rs            selection assist rules: snapSelection port, in-range filter, Fix window
+  popup.rs                selection popup: tabs, ranged Fix, apply / Undo plans, write executor
   placement.rs            where the pill and card go
   settings.rs             per-app off switch, check while typing, pause
 src/                      React UI: Pill, CardWindow (cards, Accept / Accept all, Undo, thumbs,
@@ -74,7 +76,9 @@ change together: an app from before this change cannot sign in through the curre
 2. Native Win32 / WinForms / WPF edit boxes: `ValuePattern.SetValue`.
 3. Everything else (Notepad, browsers, Electron): find the words with `TextRange.FindText`, select
    them, type the fix as Unicode keystrokes (`SendInput`), wait until the field shows it.
-4. Line breaks, or if typing fails: paste from the clipboard (the user's clipboard is restored).
+4. Line breaks, text over 256 characters, Notepad and Word (which garble or AutoCorrect typed
+   keys), or if typing fails: paste from the clipboard (the user's clipboard is restored).
+   A deletion is the Delete key everywhere.
 5. Read again; if it is not the expected text, the card says so and the session goes back.
    Apps that reword what was typed (Word's AutoCorrect turns `'` into `’`) count as the same
    text, and the session then follows the app's version (`same_text`, `Session::set_text_at`).
@@ -82,6 +86,37 @@ change together: an app from before this change cannot sign in through the curre
 Password fields (`IsPassword`) are never read. Documents longer than the server's 5000
 characters are checked around the caret: the paragraph it is in plus whole neighbouring
 paragraphs that fit (`session::check_window`); fixes land on the full text.
+
+## Selection assist (Premium)
+
+Select text in a field → a small Yigly button appears at the end of the selection (300 ms after it
+stops changing) → click it for a popup with **Fix · Rewrite · Translate · Humanize** on the
+selection only. Design and server contract: [docs/engineering/SELECTION-ASSIST.md](../docs/engineering/SELECTION-ASSIST.md).
+
+- **Reading.** The selection comes from UI Automation `TextPattern.GetSelection()` in the field
+  that has focus, checked first not to be a password or secret field (and again before every read
+  and write). Its place is the length (UTF-16) of the text before it, like the caret's. Apps
+  without a Text Pattern get no button; the selection is never copied with Ctrl+C. The selection's
+  text is compared with the last one only to see when it stops changing: nothing is sent until the
+  button is clicked.
+- **Windows.** `selbtn` (28 px, always on top) and `selpopup` never take focus, so the app keeps
+  its selection. Escape and outside clicks are watched by the core. The range is highlighted in
+  the underline window while the popup is open.
+- **Fix** sends the field's text (a window of at most 5 000 characters around the selection for a
+  longer field, NFC like the server reads it) with `selection`; the answer is placed with the same
+  code as a normal check, and the in-range rule is applied once more on the client.
+  **Rewrite / Translate / Humanize** send the selection grown to whole words (`selection::snap`).
+- **Apply** re-reads the field, follows edits outside the range, refuses if the range changed, and
+  writes through the usual write-back. **Undo** uses the app's own Ctrl+Z only for a single paste
+  with nothing changed since; otherwise it writes the old text back while the range still holds
+  exactly what Yigly wrote.
+- Free / Starter: a crown on the button and an upgrade view, no request. `403 PREMIUM_REQUIRED`
+  shows the same view and refreshes the plan.
+- Settings → General → "Close the selection popup when I click outside it" (off by default).
+
+Tested 2026-11-20 against a local mock backend (screenshots in
+[`docs/desktop/screenshots/selection-assist/`](../docs/desktop/screenshots/selection-assist)):
+Notepad, Word, a Chrome textarea and input, and a password box.
 
 ## Tested on Windows 11 (2026-11-04, local backend)
 

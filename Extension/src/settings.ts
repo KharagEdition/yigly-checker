@@ -1,6 +1,8 @@
 // User settings (plan §4 steps 7–8, §7.5): pause, sites turned off, "Check while I type", UI
-// language and the translate-to language. One object in storage.local; content scripts read it and
+// language, the translate-to language and how the selection popup closes. One object in storage.local; content scripts read it and
 // follow changes live. No tokens and no user text are ever stored here.
+
+import { normalizeLang } from "./core/languages";
 
 export type UiLang = "auto" | "en" | "bo";
 
@@ -9,11 +11,21 @@ export interface Settings {
   paused: boolean;
   /** "Check while I type" (plan decision 3: off by default). */
   autoCheck: boolean;
+  /**
+   * "Basic English check on this device": grammar rules that run inside the extension (Harper),
+   * with no network call and no words from the plan. On by default: the text never leaves the browser.
+   */
+  basicCheck: boolean;
   /** Hosts the user turned off ("Off on this site"); a host also covers its subdomains. */
   offSites: string[];
   uiLang: UiLang;
   /** Translate tab's language; null = Tibetan text → English, anything else → Tibetan. */
   translateTo: string | null;
+  /**
+   * Selection assist: also close the popup on a click outside it and the selection (off by
+   * default: only ✕ and Escape close it). docs/engineering/SELECTION-ASSIST.md §1.2 rule 5.
+   */
+  closeSelectionPopupOnOutsideClick: boolean;
 }
 
 export const SETTINGS_KEY = "settings";
@@ -22,13 +34,13 @@ export const MAX_OFF_SITES = 500;
 export const DEFAULT_SETTINGS: Settings = Object.freeze({
   paused: false,
   autoCheck: false,
+  basicCheck: true,
   offSites: [],
   uiLang: "auto",
   translateTo: null,
+  closeSelectionPopupOnOutsideClick: false,
 }) as Settings;
 
-/** Translate targets offered (Desktop's chips; codes the backend accepts). */
-export const TRANSLATE_LANGS = ["en", "bo", "zh", "hi", "ne", "dz"] as const;
 
 const HOST = /^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)(\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$/;
 
@@ -68,9 +80,11 @@ export function parseSettings(raw: unknown): Settings {
   return {
     paused: r.paused === true,
     autoCheck: r.autoCheck === true,
+    basicCheck: r.basicCheck !== false,
     offSites,
     uiLang: r.uiLang === "en" || r.uiLang === "bo" ? r.uiLang : "auto",
-    translateTo: typeof r.translateTo === "string" && (TRANSLATE_LANGS as readonly string[]).includes(r.translateTo) ? r.translateTo : null,
+    translateTo: normalizeLang(r.translateTo), // an old code ("bo") becomes its language ("tibetan")
+    closeSelectionPopupOnOutsideClick: r.closeSelectionPopupOnOutsideClick === true,
   };
 }
 

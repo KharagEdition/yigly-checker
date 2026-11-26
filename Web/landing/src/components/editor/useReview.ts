@@ -251,6 +251,27 @@ function toIssue(block: Block, st: Stored, check?: ReviewIssue["check"]): Review
   };
 }
 
+/**
+ * Puts suggestions in the text in one transaction: from the end of the document backwards so earlier
+ * positions stay valid, skipping one that overlaps one already applied. Marks the edit as Yigly's own
+ * (OWN_EDIT) so it is not checked again. The one apply path for Review and for selection assist's Fix.
+ * Returns the suggestions applied.
+ */
+export function applyIssues<T extends Pick<ReviewIssue, "from" | "to" | "suggestion">>(tr: Transaction, issues: T[]): T[] {
+  const chosen = [...issues].sort((a, b) => b.from - a.from);
+  const applied: T[] = [];
+  let lastStart = Infinity;
+  for (const i of chosen) {
+    if (i.to > lastStart) continue; // overlaps one already applied; skip
+    if (i.suggestion) tr.insertText(i.suggestion, i.from, i.to);
+    else tr.delete(i.from, i.to);
+    lastStart = i.from;
+    applied.push(i);
+  }
+  if (applied.length) tr.setMeta(OWN_EDIT, applied[applied.length - 1].from);
+  return applied;
+}
+
 export interface ReviewOptions {
   /** Characters per request for the user's plan; null = no plan cap. */
   maxChars: number | null;
@@ -571,9 +592,7 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
       editor
         .chain()
         .command(({ tr }) => {
-          if (suggestion) tr.insertText(suggestion, from, to);
-          else tr.delete(from, to);
-          tr.setMeta(OWN_EDIT, from);
+          applyIssues(tr, [{ from, to, suggestion }]);
           return true;
         })
         .run();
@@ -598,14 +617,7 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
       editor
         .chain()
         .command(({ tr }) => {
-          let lastStart = Infinity;
-          for (const i of chosen) {
-            if (i.to > lastStart) continue; // overlaps one already applied; skip
-            if (i.suggestion) tr.insertText(i.suggestion, i.from, i.to);
-            else tr.delete(i.from, i.to);
-            lastStart = i.from;
-          }
-          if (chosen.length) tr.setMeta(OWN_EDIT, chosen[chosen.length - 1].from);
+          applyIssues(tr, chosen);
           for (const start of touched) {
             const node = tr.doc.nodeAt(tr.mapping.map(start));
             if (node?.isTextblock) touchedTexts.push(blockText(node));

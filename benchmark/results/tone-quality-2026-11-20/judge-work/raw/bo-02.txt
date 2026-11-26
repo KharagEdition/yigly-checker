@@ -1,0 +1,14 @@
+toneq-bo-008 A 30 45 45 50 3 | all three invent content: grazing livestock, flowers, snow garment, deepest memory; ornate; 1 and 3 near copies
+toneq-bo-008 B 85 40 55 60 1 | barely longer; filler like "not behind the mountain"; unnatural "དབྱར་ཁ་བྱེད་པའི་དུས"; rewrite 3 adds "I still remember"
+toneq-bo-009 A 50 55 70 25 3 | all three add "we will celebrate together" and plural guests; near copies; only modestly longer
+toneq-bo-009 B 82 50 62 60 1 | rewrite 2 barely longer; rewrite 3 strengthens invitation to "you must come", awkward padding
+toneq-bo-010 A 70 85 80 40 2 | clearly shorter; rewrites 2 and 3 drop "from your shop" and are near copies; "nobody" softened
+toneq-bo-010 B 75 65 70 65 1 | rewrite 1 barely shorter; rewrite 3 drops "last month" and has broken "རོགས་མ་སོང"
+toneq-bo-011 A 60 88 85 75 2 | good length spread, but rewrite 2 drops "every year/this year", rewrite 3 drops the association too
+toneq-bo-011 B 100 50 88 15 0 | facts kept but only slightly shorter; rewrites 1 and 3 identical, 2 a near copy
+toneq-bo-012 A 80 70 60 55 1 | rewrite 2 strengthens to "inevitably declines", has wrong "མེད་པར་ན"; redundant "པས། དེར་བརྟེན"
+toneq-bo-012 B 98 55 55 50 0 | facts kept; "ཉམས་འགྲོ་གི་ཡིན" wrong auxiliary and colloquial in 2 and 3; only rewrite 1 literary
+toneq-bo-013 A 50 65 50 70 3 | adds "recently spread habit", weakens to "can disrupt", adds "must examine"; odd phrases "ཡིན་མིན་གཉིས་ཀའི"
+toneq-bo-013 B 70 68 58 70 2 | adds "well known" and "seen from experience" claims; "གནོད་ཡོན" is not a word; fairly measured otherwise
+toneq-bo-014 A 40 45 40 45 3 | input copied then long stilted commentary; invents father giving advice, 2 contradicts "by mistake"; too long for chat
+toneq-bo-014 B 60 55 60 45 2 | rewrites 2 and 3 invent "I grimaced too"; rewrite 1 punchline unclear, unsure; humour thin

@@ -102,9 +102,32 @@ pub fn after_failure(err: WriteError, sent: bool, before: &str, now: Option<Stri
     }
 }
 
+/// The selection in the focused field (cheap read: no field text).
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct Selected {
+    /// The selection's text, read up to one unit past [crate::selection::MAX_SELECTION] (longer
+    /// than that means too long for the popup).
+    pub text: String,
+    /// Where it shows: one rectangle per visual line (physical pixels). Empty when it is scrolled
+    /// out of view.
+    pub rects: Vec<Rect>,
+}
+
+/// The selection with its place in the field's text, read together.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct SelectionAt {
+    /// The field's text (the same part `focused_field` reads).
+    pub text: String,
+    /// UTF-16 [start, end) of the selection in `text`.
+    pub start: usize,
+    pub end: usize,
+    pub rects: Vec<Rect>,
+}
+
 /// What the assistant needs from the OS. `focused_field` returns None when no editable text field
-/// has focus or it is a password or other secret field, `Own` when focus is in Yigly's own windows,
-/// and `Blocked` when `allow` refused the app or the app is on the privacy deny-list. The adapter
+/// has focus, `Own` when focus is in Yigly's own windows, and `Blocked` when the focused field is a
+/// password or other secret field (never read), `allow` refused the app or the app is on the
+/// privacy deny-list. The adapter
 /// asks `allow` (and checks [crate::privacy]) before it reads any text.
 pub trait TextAccess {
     fn focused_field(&mut self, allow: &mut dyn FnMut(&AppInfo) -> bool) -> Focus;
@@ -118,6 +141,32 @@ pub trait TextAccess {
     /// out. For the underlines; an OS without it returns nothing (no underlines, cards still work).
     fn locate(&mut self, _key: &str, _text: &str, _spots: &[(u32, usize, usize)]) -> Vec<(u32, Vec<Rect>)> {
         vec![]
+    }
+
+    /// Selection assist: the non-empty selection in the field `key`, which must still have focus
+    /// and must not have become a secret field (checked before the selection is asked for). None
+    /// when there is none, or the app has no selection range to give (no Text Pattern): then there
+    /// is no button. Never copies the selection to find it (that would overwrite the clipboard).
+    fn selection(&mut self, _key: &str) -> Option<Selected> {
+        None
+    }
+
+    /// The selection with its UTF-16 offsets in the field's text, read now (same checks as
+    /// [TextAccess::selection]). None when the offsets can't be trusted.
+    fn selection_at(&mut self, _key: &str) -> Option<SelectionAt> {
+        None
+    }
+
+    /// The field's text read again now (same checks): a write re-checks the range on it.
+    fn read(&mut self, _key: &str) -> Option<String> {
+        None
+    }
+
+    /// The app's own undo (Ctrl+Z) for Yigly's last paste into the field `key`, which shows `now`;
+    /// it must show `expected` after. [WriteError::Failed] when nothing changed (the caller then
+    /// writes the old text back itself), [WriteError::Partial] when something else changed.
+    fn undo_last(&mut self, _key: &str, _now: &str, _expected: &str) -> Result<WriteMethod, WriteError> {
+        Err(WriteError::Failed("The app's undo is not available here.".into()))
     }
 }
 
@@ -169,6 +218,53 @@ pub fn mouse_button_down() -> bool {
     }
     #[cfg(not(windows))]
     {
+        false
+    }
+}
+
+/// Whether Escape is down now, or was pressed since the last call (a quick tap between two looks
+/// still counts). Closes the selection popup, which never takes the keyboard.
+pub fn escape_down() -> bool {
+    #[cfg(windows)]
+    {
+        use ::windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_ESCAPE};
+        (unsafe { GetAsyncKeyState(VK_ESCAPE.0 as i32) } as u16 & 0x8001) != 0
+    }
+    #[cfg(not(windows))]
+    {
+        false
+    }
+}
+
+/// The window in front now (0: none or no implementation). Remembered before Yigly's own window
+/// takes the keyboard for a text field, to give the keyboard back afterwards.
+pub fn foreground_window() -> isize {
+    #[cfg(windows)]
+    {
+        use ::windows::Win32::UI::WindowsAndMessaging::GetForegroundWindow;
+        unsafe { GetForegroundWindow() }.0 as isize
+    }
+    #[cfg(not(windows))]
+    {
+        0
+    }
+}
+
+/// Brings `previous` (from [foreground_window]) back to the front, but only while `own` is still
+/// in front: when the user clicked into another window meanwhile, that one stays.
+pub fn restore_foreground(previous: isize, own: isize) -> bool {
+    #[cfg(windows)]
+    {
+        use ::windows::Win32::Foundation::HWND;
+        use ::windows::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, SetForegroundWindow};
+        if previous == 0 || own == 0 || unsafe { GetForegroundWindow() }.0 as isize != own {
+            return false;
+        }
+        unsafe { SetForegroundWindow(HWND(previous as _)) }.as_bool()
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = (previous, own);
         false
     }
 }
