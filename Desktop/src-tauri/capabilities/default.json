@@ -1,8 +1,8 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "The Yigly windows: pill, suggestion card, settings, underlines, selection button and popup, and the hidden window that runs the instant grammar rules",
-  "windows": ["pill", "card", "settings", "marks", "selbtn", "selpopup", "rules"],
+  "description": "The Yigly windows: pill, suggestion card, settings, underlines, selection button and popup",
+  "windows": ["pill", "card", "settings", "marks", "selbtn", "selpopup"],
   "permissions": [
     "core:default",
     "core:window:allow-hide",

@@ -285,6 +285,10 @@ impl Assistant {
             }
         }
         self.session.set_auto_check(s.auto_check);
+        if s.auto_check {
+            // The instant check's window, made the first time it is needed.
+            crate::ensure_rules_window(&self.handle);
+        }
         // The tray's "Pause Yigly" follows "Show the Yigly pill" in Settings, whichever was used.
         if let Some(item) = self.pause_item.lock().unwrap().as_ref() {
             let _ = item.set_checked(crate::settings::paused(&s));
