@@ -19,7 +19,7 @@ Nothing here runs in the app. No user text is used; the cases are the benchmark'
 | `nano-endfix.mjs` | Puts back the final `.`/`?`/`!` that the Proofreader API drops on about 4 answers in 10. Writes `llm-gemini-nano-proofreader-endfix.json`. |
 | `score.py` | Edit-level precision, recall and F0.5, exact match and false alarms for every engine, every local model and the 16 hosted models. |
 | `detail.py` | The share of errors each system fixes per error type and subtype; which rules fire on texts that need no change. |
-| `results/` | The outputs and scores of the 2026-11-18 run. |
+| `results/` | The outputs and scores of the 2026-11-18 run. `final-scores.txt` and `scores.json` are the safe-rules run (`score.py . safe-results.json`): their `harper` and `languagetool` rows are the safe rule groups only. `final-scores-all-rules.txt` is `score.py . rule-results.json` (every rule). |
 
 ## Run it again
 
@@ -35,6 +35,7 @@ npm i harper.js@3.2.0                       # Apache-2.0
 # LanguageTool 6.6 (LGPL-2.1), Java 17+: https://languagetool.org/download/LanguageTool-stable.zip
 java -cp LanguageTool-6.6/languagetool-server.jar org.languagetool.server.HTTPServer --port 8081 &
 DIALECT=British LT_LANG=en-GB PROPER=1 node run.mjs en.jsonl rule-results.json
+python score.py . rule-results.json > final-scores-all-rules.txt   # all rules
 node perrule.mjs
 python score.py . safe-results.json
 # Small models: llama.cpp (MIT) Windows/Linux CPU build, and GGUF files from the makers' own repos:

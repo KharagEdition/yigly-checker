@@ -1,6 +1,7 @@
 # English without a hosted AI: rule engines and small open models
 
-**Status:** research, no decision yet · **Date:** 2026-11-18 · **Applies to:** English grammar only
+**Status:** research. One decision taken since: the Harper "basic check" (section 8, item 3) was
+adopted and shipped in the extension in PR #247; the rest is still research, no decision yet · **Date:** 2026-11-18 · **Applies to:** English grammar only
 (Tibetan has no open rule engine or small model; it stays on its own AI chain)
 
 Tashi asked whether open-source rule engines (LanguageTool and others) or small models that run on
@@ -56,7 +57,7 @@ The 16 hosted models' answers come from the 2026-10-23 benchmark run, scored the
 | **LanguageTool 6.6** | LGPL-2.1 | Local server (Java 17), its free rules only, no n-gram data | 34 ms per text |
 | **Harper 3.2.0** (`harper.js`) | Apache-2.0 | In-process WASM in Node | 17 ms per text, 0.9 s to load |
 | **Qwen3-1.7B** (Q8 GGUF) | Apache-2.0 | llama.cpp, CPU only, 8 threads, production grammar prompt | median 3.2 s, 24 tokens/s |
-| **Gemma 4 E2B** (official QAT Q4 GGUF, 3.3 GB) | Apache-2.0 | same | median 3.1 s, 27 tokens/s |
+| **Gemma 4 E2B** (official QAT Q4 GGUF, 3.3 GB) | Apache-2.0 (model cards say Apache 2.0, but Google's page also links separate terms of use: read them) | same | median 3.1 s, 27 tokens/s |
 | **Gemini Nano, Prompt API** (Chrome 157) | Google's terms, on the user's device | Extension page in a separate Chrome profile; production prompt, then a "minimal edits" prompt; JSON schema output | median 2.6 s / 2.4 s |
 | **Gemini Nano, Proofreader API** (Chrome 157) | same | same, with the `AIProofreadingAPI` feature switched on | median 1.4 s |
 
@@ -87,8 +88,13 @@ Details and limits are in the folder's [README](../../benchmark/research/english
 | LanguageTool + Harper, safe rules only | 84% | 29% | 60.8 | 20% | 1 of 32 |
 | LanguageTool, all rules (British English, names not flagged) | 60% | 34% | 52.3 | 20% | 7 of 32 |
 | Harper, all rules (British English, names not flagged) | 54% | 23% | 42.5 | 14% | 8 of 32 |
-| LanguageTool, all rules, US English (out of the box) | 46% | 35% | 43.2 | 18% | 14 of 32 |
-| Prototype as built today (LanguageTool US, all rules, else AI) | 51% | 43% | 48.8 | 28% | 17 of 32 |
+| LanguageTool, all rules, US English (out of the box); measured, raw results not committed | 46% | 35% | 43.2 | 18% | 14 of 32 |
+| Prototype as built today (LanguageTool US, all rules, else AI); measured, raw results not committed | 51% | 43% | 48.8 | 28% | 17 of 32 |
+
+The two "all rules, British English" rows come from `results/final-scores-all-rules.txt`
+(`score.py` over `rule-results.json`). `results/final-scores.txt` and `scores.json` are the
+safe-rules run (`score.py` over `safe-results.json`), so their `harper` and `languagetool` rows are
+the safe rule groups only.
 
 **What each finding means:**
 
@@ -155,6 +161,9 @@ Details and limits are in the folder's [README](../../benchmark/research/english
 
 ## 4. Cost: why replacing the AI does not save money
 
+*The per-rule-group precision table (the "safe rules") is in section 3, under "Some rule groups
+are as precise as the AI".*
+
 - **Today:** about $0.012 per 1,000 English grammar checks on ling-3.0-flash, measured on the
   pinned host (ENGLISH-MODEL-ROUTING.md §2).
   - One million checks a month = **$12**; ten million = $120.
@@ -183,7 +192,7 @@ So the money argument is weak. The real gains are speed, privacy, offline use an
 
 | Use | Engine | Why |
 |---|---|---|
-| **Instant underlines while typing**, before or instead of the AI call | Harper, safe rule groups only | About 17 ms, on the device, nothing sent. The AI still runs on the pill click or after the 3 s pause and replaces these underlines with its own. |
+| **Instant underlines while typing**, before or instead of the AI call | Harper, safe rule groups only | About 17 ms, on the device, nothing sent. The AI still runs on the pill click or after the typing pause (3 s at the time of writing) and replaces these underlines with its own. |
 | **Free "basic check" with no word quota** | Same | Free users get the precise rule fixes without spending words. The AI check still counts. |
 | **Offline mode** (keyboards, desktop, extension) | Same | Better than nothing when there is no network. Label it "basic check". |
 | **When OpenRouter is down** | Same, on the server | Today the chain falls back to Gemini, then fails. Harper in Node could answer with a "basic check" instead of an error. |
@@ -270,7 +279,7 @@ That needs a fresh, reviewed set of cases first, because the minimal-edits promp
 | nspell, SymSpell, retext, write-good | MIT | Use them. |
 | SCOWL English dictionaries | Permissive, with notices | Use them, with attribution. |
 | After the Deadline | GPL-2.0 | **No.** |
-| Qwen3, Gemma 4, Phi-4-mini, SmolLM3 weights | Apache-2.0 / MIT | Use them. |
+| Qwen3, Gemma 4, Phi-4-mini, SmolLM3 weights | Apache-2.0 / MIT (Gemma 4: model cards say Apache 2.0, but Google's page also links separate terms of use: read them) | Use them. |
 | Gemma 3 / 3n, Llama 3.2 | Custom terms with use restrictions and naming rules | Avoid. |
 | Ready-made grammar models: CoEdIT, vennify T5, GECToR weights, most Hugging Face GEC models | CC-BY-NC, or trained on BEA-2019 / Lang-8 / NUCLE / JFLEG data, which is non-commercial | **No.** Even an "Apache" model card does not clean non-commercial training data. |
 | Google C4_200M synthetic edits | CC BY 4.0 | The only large clean dataset if we ever train our own small model. |
