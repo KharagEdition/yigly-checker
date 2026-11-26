@@ -2,9 +2,11 @@
  * The quick check: grammar rules only, no model. Behind `POST /v1/grammar/quick` (free, no words
  * charged) and the "AI is down" fallback of `/check-v2` (grammar-v2.controller.ts).
  *
- * The same rules the clients run on the device (shared/basic-check/): the text is split by script,
- * Tibetan runs get the Tibetan rule engine (utils/tibetan/), Latin runs get Harper (Automattic,
- * Apache-2.0, WebAssembly), other scripts are not checked. One engine per language, never mixed.
+ * The same rules, read the same way, as the clients' basic check (shared/basic-check/basic.ts): text
+ * with no Tibetan goes to Harper (Automattic, Apache-2.0, WebAssembly) whole; text with Tibetan is
+ * split by script (utils/basic-check/split.ts), English sentences go to Harper, and the Tibetan rule
+ * engine (utils/tibetan/) reads the whole text with only its results inside the Tibetan stretches
+ * kept. Other scripts are not checked. One engine per language, never mixed.
  * The answer has the shape of a check-v2 answer, with `engine: 'rules'` and `meta.model: 'rules'`.
  *
  * Harper is loaded on first use (about 1 s, about 340 MB of memory), only when English needs it and
@@ -16,10 +18,9 @@ import { env } from '../../config/env';
 import type { GrammarCorrection, IssueType, PossibleIssue } from '../../types';
 import logger from '../../utils/logger';
 import { computeCorrections } from '../../utils/grammar-diff';
-import { isTibetan } from '../../utils/language.detector';
 import { flagsForOriginal, runTibetanRules } from '../../utils/tibetan/engine';
-import { MAX_BASIC_CHARS, MIN_LATIN_WORDS_IN_MIXED_TEXT, toCorrections, type Linter } from '../../utils/basic-check/harper-lints';
-import { dropOverlaps, latinWords, shiftToText, splitByScript } from '../../utils/basic-check/split';
+import { MAX_BASIC_CHARS, MAX_HARPER_RUNS, MIN_LATIN_WORDS_IN_MIXED_TEXT, toCorrections, type Linter } from '../../utils/basic-check/harper-lints';
+import { dropOverlaps, englishAndStretches, inStretches, shiftToText, splitByScript, type Run } from '../../utils/basic-check/split';
 import { harperLinter } from '../../utils/basic-check/harper-node';
 import { createCorrectionGroups } from './grammar.service';
 import type { GrammarV2Result } from './grammar-v2.service';
@@ -48,9 +49,13 @@ function applyCorrections(text: string, corrections: GrammarCorrection[]): strin
   return out;
 }
 
-/** The Tibetan rules on one Tibetan run: sure fixes (word diff, as the full check does) and flags. */
-function tibetanRun(text: string): { corrections: GrammarCorrection[]; possibleIssues: PossibleIssue[]; checked: boolean } {
-  if (!env.TIBETAN_RULES_ENABLED || !isTibetan(text)) return { corrections: [], possibleIssues: [], checked: false };
+/**
+ * The Tibetan rules on the whole `text`, however little of it is Tibetan: sure fixes (word diff, as
+ * the full check does) and flags. The caller keeps only the results inside the Tibetan stretches, as
+ * the clients' basicCheck does (shared/basic-check/basic.ts), so a rule about the end of a sentence
+ * sees what really comes next and no rule judges English.
+ */
+function tibetanRules(text: string): { corrections: GrammarCorrection[]; possibleIssues: PossibleIssue[] } {
   const ruled = runTibetanRules(text);
   const corrections = computeCorrections(text, ruled.text, 'bo').map((c) => ({ ...c, confidence: RULE_CONFIDENCE }));
   const possibleIssues = flagsForOriginal(ruled.flags, corrections, text, ruled.text).map((f) => ({
@@ -62,7 +67,7 @@ function tibetanRun(text: string): { corrections: GrammarCorrection[]; possibleI
     end_index: f.end,
     explanation: f.explanation,
   }));
-  return { corrections, possibleIssues, checked: true };
+  return { corrections, possibleIssues };
 }
 
 export const quickService = {
@@ -78,26 +83,34 @@ export const quickService = {
     let hasTibetan = false;
     let hasEnglish = false;
     let checked = false;
+    const lintRun = async (run: Run): Promise<void> => {
+      hasEnglish = true;
+      try {
+        const lints = await (await getLinter()).lint(run.text);
+        corrections.push(...shiftToText(toCorrections(run.text, lints), run.start));
+        checked = true;
+      } catch (err) {
+        // English stays unchecked; never fail the whole answer for it.
+        logger.warn('Quick check: Harper unavailable', { request_id: requestId, err: (err as Error).message });
+      }
+    };
+    const englishOn = Boolean(linter) || env.QUICK_ENGLISH_ENABLED;
     if (text.trim() && text.length <= MAX_BASIC_CHARS * 4) {
+      // The same reading as the clients' basicCheck (shared/basic-check/basic.ts).
       const runs = splitByScript(text);
       hasTibetan = runs.some((r) => r.script === 'tibetan');
-      for (const run of runs) {
-        if (run.script === 'tibetan') {
-          const found = tibetanRun(run.text);
-          corrections.push(...shiftToText(found.corrections, run.start));
-          possibleIssues.push(...shiftToText(found.possibleIssues, run.start));
-          checked ||= found.checked;
-        } else if ((linter || env.QUICK_ENGLISH_ENABLED) && (!hasTibetan || latinWords(run.text) >= MIN_LATIN_WORDS_IN_MIXED_TEXT)) {
-          hasEnglish = true;
-          try {
-            const lints = await (await getLinter()).lint(run.text);
-            corrections.push(...shiftToText(toCorrections(run.text, lints), run.start));
-            checked = true;
-          } catch (err) {
-            // English stays unchecked; never fail the whole answer for it.
-            logger.warn('Quick check: Harper unavailable', { request_id: requestId, err: (err as Error).message });
-          }
+      if (!hasTibetan) {
+        // No Tibetan: Harper reads the text whole, when there is English in it.
+        if (englishOn && runs.some((r) => r.script === 'latin')) await lintRun({ script: 'latin', start: 0, end: text.length, text });
+      } else {
+        const { english, stretches } = englishAndStretches(runs, MIN_LATIN_WORDS_IN_MIXED_TEXT);
+        if (env.TIBETAN_RULES_ENABLED) {
+          const found = tibetanRules(text);
+          corrections.push(...found.corrections.filter((c) => inStretches(stretches, c)));
+          possibleIssues.push(...found.possibleIssues.filter((f) => inStretches(stretches, f)));
+          checked = true;
         }
+        if (englishOn) for (const run of english.slice(0, MAX_HARPER_RUNS)) await lintRun(run);
       }
     }
     const kept = dropOverlaps(corrections);

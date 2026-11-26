@@ -1,8 +1,7 @@
-// Types of tibetan-engine.js: the part of the backend's Tibetan engine the extension uses. They mirror
+// Types of tibetan-engine.js: the part of the backend's Tibetan engine the clients use. They mirror
 // backend/src/utils/tibetan/engine.ts, rules/types.ts, grammar-diff.ts, language.detector.ts and
 // types/index.ts (GrammarCorrection). Keep them in step when those signatures change.
 
-// `clarity` mirrors the backend type (main #276); the Tibetan rules never produce it.
 export type IssueType = "spelling" | "grammar" | "punctuation" | "honorific" | "word_choice" | "clarity";
 
 /** One rule result. Spans are UTF-16 offsets. */

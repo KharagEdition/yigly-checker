@@ -170,6 +170,25 @@ describe('POST /v1/grammar/quick', () => {
     expect(res.body.data.corrections.some((c: { original: string }) => c.original === 'a')).toBe(true);
   });
 
+  // Regression (same cases as Extension/tests/unit/bg/basic-mixed.test.ts): each Tibetan run was
+  // checked as a text of its own, so the rules for the end of a text fired where the English started
+  // (a shad added mid-sentence). The Tibetan rules now read the whole text, as the clients' basicCheck does.
+  it.each([
+    ['an English phrase in brackets', 'ངས་དེབ་འདི་ཀློག་པ་ཡིན་ (I read this book) ཞེས་བྲིས་སོང་།'],
+    ['a name inside the sentence', 'ཁོང་སློབ་གྲྭར་ཕྱིན་སོང Google Maps བེད་སྤྱོད་བྱས་ནས།'],
+  ])('adds no shad in the middle of a Tibetan sentence with %s', async (_name, text) => {
+    const { result } = await realCheck(text, 't', fakeLinter);
+    expect(result.corrections).toEqual([]);
+    for (const p of result.possibleIssues ?? []) expect(p.rule_id).not.toMatch(/^PUNCT/);
+  });
+
+  it('still adds the shad at the real end of a Tibetan sentence that follows English', async () => {
+    const text = 'I read this book yesterday. ང་ཚོ་སློབ་གྲྭར་འགྲོ་གི་ཡོད';
+    const { result, checked } = await realCheck(text, 't', fakeLinter);
+    expect(checked).toBe(true);
+    expect(result.corrected).toBe(`${text}།`);
+  });
+
   it('a short English name inside Tibetan is not sent to Harper', async () => {
     await post('/v1/grammar/quick', { text: 'བཀྲ་ཤིས། Google བདེ་ལེགས།' });
     expect(fakeLinter).not.toHaveBeenCalled();

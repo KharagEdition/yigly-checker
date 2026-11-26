@@ -4,6 +4,22 @@
 
 export type ErrorType = "spelling" | "grammar" | "punctuation" | "honorific" | "word_choice";
 
+/**
+ * An engine's `error_type` as a client type: anything unknown (the backend's `clarity`) is shown as
+ * grammar, like Extension/src/core/issue.ts issueTypeFromErrorType and Android.
+ */
+export function issueTypeFromErrorType(value: string): ErrorType {
+  switch (value) {
+    case "spelling":
+    case "punctuation":
+    case "honorific":
+    case "word_choice":
+      return value;
+    default:
+      return "grammar";
+  }
+}
+
 export interface Correction {
   error_type: ErrorType;
   original: string;

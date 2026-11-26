@@ -48,7 +48,8 @@ interface Span {
  * The Tibetan and Latin runs of `text`, in order. A run starts at its first letter and ends at its
  * last, and keeps everything between them (spaces, digits, punctuation). Where two scripts meet, the
  * stretch between them is cut: closing punctuation joins the run before, opening punctuation joins the
- * run after, spaces and the rest belong to neither. Text in other scripts is never in a run.
+ * run after, spaces and the rest belong to neither. A Tibetan run next to English takes no punctuation
+ * on that side: it belongs to the English sentence. Text in other scripts is never in a run.
  */
 export function splitByScript(text: string): Run[] {
   // 1. Letter spans: maximal stretches of one script with only neutral characters between letters.
@@ -78,18 +79,35 @@ export function splitByScript(text: string): Run[] {
     const next = spans[k + 1];
     let start = s.start;
     let end = s.end;
+    // A Tibetan word inside English ("we say བཀྲ་ཤིས་བདེ་ལེགས. Then") leaves the punctuation at its edge
+    // to the English: on the side where the nearest checked script is Latin, or on both sides when
+    // there is no checked script on one side and Latin on the other.
+    const before = nearestChecked(spans, k, -1);
+    const after = nearestChecked(spans, k, 1);
+    const english = (side: Script | null, other: Script | null) => side === "latin" || (side === null && other === "latin");
+    const takeOpening = s.script === "latin" || !english(before, after);
+    const takeClosing = s.script === "latin" || !english(after, before);
     // Opening punctuation just before this run joins it.
     const gapStart = prev ? prev.end : 0;
-    while (start > gapStart && OPENING.has(text[start - 1]!)) start--;
+    while (takeOpening && start > gapStart && OPENING.has(text[start - 1]!)) start--;
     // Closing punctuation just after this run joins it, up to the next letter.
     const gapEnd = next ? next.start : text.length;
-    while (end < gapEnd && CLOSING.has(text[end]!)) end++;
+    while (takeClosing && end < gapEnd && CLOSING.has(text[end]!)) end++;
     // A mark the run before already took (as closing) is not taken twice.
-    const before = runs[runs.length - 1];
-    if (before && start < before.end) start = before.end;
+    const last = runs[runs.length - 1];
+    if (last && start < last.end) start = last.end;
     if (end > start) runs.push({ script: s.script, start, end, text: text.slice(start, end) });
   });
   return runs;
+}
+
+/** The script of the nearest Tibetan or Latin span before (`step` -1) or after (+1) span `k`, if any. */
+function nearestChecked(spans: Span[], k: number, step: 1 | -1): Script | null {
+  for (let j = k + step; j >= 0 && j < spans.length; j += step) {
+    const sc = spans[j]!.script;
+    if (sc !== "other") return sc;
+  }
+  return null;
 }
 
 function onlyNeutral(text: string, from: number, to: number): boolean {
@@ -118,6 +136,30 @@ export function dropOverlaps<T extends { start_index?: number; end_index?: numbe
     edge = Math.max(edge, c.end_index ?? s);
   }
   return out;
+}
+
+/**
+ * How a text with Tibetan is read (the clients' basicCheck and the backend's quick check do the same):
+ * `english` are the Latin runs with at least `minWords` words, which go to Harper; `stretches` are the
+ * Tibetan stretches, [start, end) from the first to the last Tibetan run between two English
+ * sentences, with the names and short words inside them. The Tibetan rules read the whole text and
+ * only their results inside a stretch are kept, so they never judge English.
+ */
+export function englishAndStretches(runs: Run[], minWords: number): { english: Run[]; stretches: [number, number][] } {
+  const english = runs.filter((r) => r.script === "latin" && latinWords(r.text) >= minWords);
+  const stretches: [number, number][] = [];
+  for (const r of runs) {
+    if (r.script !== "tibetan") continue;
+    const last = stretches[stretches.length - 1];
+    if (last && !english.some((e) => e.start >= last[1] && e.end <= r.start)) last[1] = r.end;
+    else stretches.push([r.start, r.end]);
+  }
+  return { english, stretches };
+}
+
+/** True when [start_index, end_index) lies inside one of `stretches`. */
+export function inStretches(stretches: [number, number][], c: { start_index?: number; end_index?: number }): boolean {
+  return stretches.some(([a, b]) => (c.start_index ?? 0) >= a && (c.end_index ?? 0) <= b);
 }
 
 /** Number of Latin words (stretches of letters) in `text`. */

@@ -1,0 +1,22 @@
+Yigly Checker - third-party notices
+===================================
+
+Word list for the instant (basic) spelling check
+------------------------------------------------
+
+The list of Tibetan, Himalayan and Nepali names and places that the extension adds to the
+spell checker's dictionary (shared/basic-check/himalayan-words-open.json in the source) includes:
+
+* Place names from GeoNames (https://www.geonames.org), used under the Creative Commons
+  Attribution 4.0 International licence (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/).
+  The data was filtered and modified: only single words were kept, and words the spell checker
+  already knows, short fragments and words close to common English words were removed.
+
+* Names and place names from Wikidata (https://www.wikidata.org), dedicated to the public domain
+  under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/). No credit is required; it is
+  given here for completeness.
+
+Fonts
+-----
+
+Noto Serif Tibetan: SIL Open Font License 1.1, see fonts/LICENSE-NotoSerifTibetan.txt.

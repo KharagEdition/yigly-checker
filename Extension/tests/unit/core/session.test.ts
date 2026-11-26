@@ -507,6 +507,20 @@ describe("fixes follow long edits (EXT-15)", () => {
     expect(followEdit([issue(0, 0, 2, "ab")], before, before)).toEqual([issue(0, 0, 2, "ab")]);
   });
 
+  it("followEdit drops a fix that adds text where the user typed", () => {
+    const issue = (id: number, start: number, end: number, original: string, replacement: string) => ({ id, type: "grammar" as const, start, end, original, replacement, explanation: "", confidence: 1 });
+    const before = "Hello world";
+    const append = issue(0, 0, 5, "Hello", "Hello,");
+    const prepend = issue(1, 6, 11, "world", "the world");
+    const change = issue(2, 0, 5, "Hello", "Hi");
+    // The user types the comma themselves: the append fix is about that place and goes.
+    expect(followEdit([append, change], before, "Hello, world").map((i) => i.id)).toEqual([2]);
+    // Typing right before "world" drops the fix that adds text there (and shifts nothing else).
+    expect(followEdit([prepend, change], before, "Hello big world").map((i) => i.id)).toEqual([2]);
+    // Typing elsewhere keeps both.
+    expect(followEdit([append, prepend], before, "Hello world!").map((i) => i.id)).toEqual([0, 1]);
+  });
+
   it("isCurrent tells a running check from one typed over", () => {
     const s = session();
     s.setText("I has a apple", 13);
