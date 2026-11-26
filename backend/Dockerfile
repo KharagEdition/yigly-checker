@@ -18,16 +18,15 @@ COPY newrelic.js ./
 RUN npm run build
 
 # ---- Stage 2: IP location databases (DB-IP Lite, CC BY 4.0; never committed) ----
-# Read by src/safety/geo.ts from /app/geoip. GEOIP_EDITION=country trades region/city for ~120 MB
-# less memory. The dist copy below is only a cache key: the download re-runs whenever the code
-# changes, so each deploy picks up the month's databases instead of a cached old layer.
+# Read by src/safety/geo.ts from /app/geoip (City, Country and ASN; GEOIP_LOCATION picks City or
+# Country at run time). The dist copy below is only a cache key: the download re-runs whenever the
+# code changes, so each deploy picks up the month's databases instead of a cached old layer.
 FROM node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a AS geoip
-ARG GEOIP_EDITION=city
 ARG GEOIP_REQUIRED=0
 RUN apk add --no-cache curl
 COPY scripts/fetch-geoip.sh /fetch-geoip.sh
 COPY --from=builder /app/dist /tmp/cache-key
-RUN GEOIP_REQUIRED=$GEOIP_REQUIRED sh /fetch-geoip.sh /geoip "$GEOIP_EDITION"
+RUN GEOIP_REQUIRED=$GEOIP_REQUIRED sh /fetch-geoip.sh /geoip
 
 # ---- Stage 3: Production ----
 FROM node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a AS production

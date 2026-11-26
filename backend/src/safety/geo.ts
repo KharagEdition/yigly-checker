@@ -7,8 +7,8 @@
  * Dockerfile) into GEOIP_DIR and never committed. No outside call per request: every lookup is
  * in memory. Missing files: every field is null and a warning is logged once; nothing fails.
  *
- * Memory: the City database takes about 130 MB once loaded. A build can use the Country
- * database instead (build arg GEOIP_EDITION=country, about 8 MB, no region or city).
+ * Memory (measured 2026-11-27 in the production image): City + ASN add about 137 MB; set
+ * GEOIP_LOCATION=country (about 20 MB, no region or city) or off if the dyno runs short.
  */
 import fs from 'fs';
 import path from 'path';
@@ -35,8 +35,12 @@ export const EMPTY_GEO: Readonly<IpGeo> = Object.freeze({
   is_datacenter: null,
 });
 
-/** File names, best first. The City database also answers country. */
-export const LOCATION_FILES = ['dbip-city-lite.mmdb', 'dbip-country-lite.mmdb'];
+/** Location files per GEOIP_LOCATION, best first. The City database also answers country. */
+export const LOCATION_FILES: Record<'city' | 'country' | 'off', string[]> = {
+  city: ['dbip-city-lite.mmdb', 'dbip-country-lite.mmdb'],
+  country: ['dbip-country-lite.mmdb'],
+  off: [],
+};
 export const ASN_FILE = 'dbip-asn-lite.mmdb';
 
 interface Readers {
@@ -73,13 +77,17 @@ function short(v: unknown, max = 80): string | null {
 
 export const geo = {
   /** Loads the databases (once). Called at boot; lookups before it finishes return nulls. */
-  load(dir = env.GEOIP_DIR): Promise<Readers> {
+  load(dir = env.GEOIP_DIR, mode: 'city' | 'country' | 'off' = env.GEOIP_LOCATION): Promise<Readers> {
     if (readers) return Promise.resolve(readers);
     if (!loading) {
       loading = (async () => {
         const base = path.resolve(process.cwd(), dir);
         let location: Reader<CityResponse> | null = null;
-        for (const f of LOCATION_FILES) {
+        if (mode === 'off') {
+          readers = { location: null, asn: null };
+          return readers;
+        }
+        for (const f of LOCATION_FILES[mode]) {
           location = await openReader<CityResponse>(path.join(base, f));
           if (location) break;
         }

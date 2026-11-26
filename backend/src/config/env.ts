@@ -129,6 +129,9 @@ const envSchema = z.object({
   // Folder with the DB-IP Lite databases (downloaded at image build time, never committed).
   // Missing files = no geo / network fields, logged once.
   GEOIP_DIR: z.string().default('geoip'),
+  // Which location database to load: 'city' (country, region, city; ~137 MB of memory), 'country'
+  // (~10 MB) or 'off'. The network (ASN) database (~10 MB) loads unless 'off'. Restart applies it.
+  GEOIP_LOCATION: z.enum(['city', 'country', 'off']).default('city'),
   // The region this backend runs in, stamped on events (server_region) for latency by country.
   SERVER_REGION: z.string().max(40).default('heroku-us'),
 

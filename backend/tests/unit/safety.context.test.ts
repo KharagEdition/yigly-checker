@@ -77,12 +77,29 @@ describe('geo lookup (DB-IP format, fixture database)', () => {
     fs.writeFileSync(path.join(dir, 'dbip-city-lite.mmdb'), CITY);
     fs.writeFileSync(path.join(dir, ASN_FILE), ASN);
     geo._setForTests(null);
-    await geo.load(dir);
+    await geo.load(dir, 'city');
     expect(geo.lookup('81.2.69.1')).toMatchObject({ ip_city: 'London', asn: 20712 });
 
     geo._setForTests(null);
-    await geo.load(path.join(dir, 'nope'));
+    await geo.load(path.join(dir, 'nope'), 'city');
     expect(geo.lookup('81.2.69.1').ip_country).toBeNull();
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
+
+  it('GEOIP_LOCATION=country loads only the Country file; off loads nothing', async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'geoip-'));
+    const COUNTRY = buildMmdb('DBIP-Country-Lite', [['81.2.69.0/24', { country: { iso_code: 'GB' } }]]);
+    fs.writeFileSync(path.join(dir, 'dbip-city-lite.mmdb'), CITY);
+    fs.writeFileSync(path.join(dir, 'dbip-country-lite.mmdb'), COUNTRY);
+    fs.writeFileSync(path.join(dir, ASN_FILE), ASN);
+
+    geo._setForTests(null);
+    await geo.load(dir, 'country');
+    expect(geo.lookup('81.2.69.1')).toMatchObject({ ip_country: 'GB', ip_city: null, asn: 20712 });
+
+    geo._setForTests(null);
+    await geo.load(dir, 'off');
+    expect(geo.lookup('81.2.69.1')).toMatchObject({ ip_country: null, asn: null });
     fs.rmSync(dir, { recursive: true, force: true });
   });
 });

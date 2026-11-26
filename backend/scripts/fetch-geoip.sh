@@ -5,21 +5,17 @@
 # DB-IP Lite: https://db-ip.com/db/lite.php, licensed CC BY 4.0. Attribution is in
 # Web/landing/public/THIRD-PARTY-NOTICES.txt.
 #
-# Usage: fetch-geoip.sh <out-dir> [city|country]
-#   city    (default) dbip-city-lite + dbip-asn-lite: country, region, city, network (~130 MB in RAM)
-#   country           dbip-country-lite + dbip-asn-lite: country and network only (~13 MB in RAM)
+# Usage: fetch-geoip.sh <out-dir>
+# Downloads dbip-city-lite (~127 MB), dbip-country-lite (~8 MB) and dbip-asn-lite (~10 MB). The
+# backend chooses at run time which location database to load (GEOIP_LOCATION=city|country|off):
+# City adds ~137 MB of memory, Country ~10 MB (measured 2026-11-27).
 #
 # DB-IP publishes one file per month; early in a month the new file may not exist yet, so the
 # previous month is tried next. A failed download does not fail the build (GEOIP_REQUIRED=1 makes
 # it fail): the backend then runs without location fields and logs that once.
 set -eu
 
-out="${1:?usage: fetch-geoip.sh <out-dir> [city|country]}"
-edition="${2:-city}"
-case "$edition" in
-  city | country) ;;
-  *) echo "fetch-geoip: edition must be city or country, got '$edition'" >&2; exit 2 ;;
-esac
+out="${1:?usage: fetch-geoip.sh <out-dir>}"
 mkdir -p "$out"
 
 year=$(date -u +%Y)
@@ -27,8 +23,9 @@ month=$(date -u +%m)
 this_month="$year-$month"
 prev_month=$(awk -v y="$year" -v m="$month" 'BEGIN { m = m - 1; if (m == 0) { m = 12; y = y - 1 } printf "%04d-%02d", y, m }')
 
-# A valid .mmdb ends with its metadata, which starts with this marker.
-is_mmdb() { grep -q "MaxMind.com" "$1" 2>/dev/null; }
+# A valid .mmdb ends with its metadata, which starts with bytes AB CD EF + "MaxMind.com". busybox grep
+# does not match inside binary data, so look at the printable strings of the file's tail.
+is_mmdb() { tail -c 131072 "$1" 2>/dev/null | strings | grep -q "MaxMind.com"; }
 
 fetch() { # fetch <db name> -> $out/<db name>.mmdb
   name="$1"
@@ -45,7 +42,8 @@ fetch() { # fetch <db name> -> $out/<db name>.mmdb
 }
 
 failed=0
-fetch "dbip-$edition-lite" || failed=1
+fetch "dbip-city-lite" || failed=1
+fetch "dbip-country-lite" || failed=1
 fetch "dbip-asn-lite" || failed=1
 
 if [ "$failed" -ne 0 ]; then
