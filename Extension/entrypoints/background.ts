@@ -17,6 +17,9 @@ const HARPER_WASM_PATH = "/harper/harper_wasm_bg.wasm";
 export default defineBackground(() => {
   const api = new ApiClient(__YIGLY_API_BASE__, tokens);
   // The personal dictionary: kept in storage.local, synced with the account by this worker only.
+  // Not read from the account when the worker starts (an MV3 worker starts many times a day, and
+  // a selection or a page visit must send nothing): on sign-in, before a check when the copy is
+  // older than 10 minutes, and when the options page opens.
   const dictionary = createDictionary({ area: browser.storage.local, api, store: tokens });
   let fontB64: Promise<string> | null = null;
   // British English: closer to how our users write than American (research run, 2026-11-18).
@@ -75,9 +78,6 @@ export default defineBackground(() => {
     );
     return true;
   });
-
-  // The account's list when the worker starts (only when signed in and the copy is old).
-  void dictionary.refresh();
 
   browser.runtime.onInstalled.addListener((details) => {
     if (details.reason === "install") void browser.tabs.create({ url: browser.runtime.getURL("/welcome.html") });
