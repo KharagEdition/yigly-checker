@@ -20,6 +20,8 @@ public struct KeyboardSettings: @unchecked Sendable {
         public static let keyPreview = "keyPreview"
         public static let recentEmoji = "recentEmoji"
         public static let clipboardHistory = "clipboardHistoryEnabled"
+        /// The Tibetan grammar rules read the field while typing (`TypingRules`).
+        public static let checkWhileTyping = "checkWhileTyping"
     }
 
     /// The App Group defaults; standard defaults where the group isn't available
@@ -43,6 +45,7 @@ public struct KeyboardSettings: @unchecked Sendable {
             Key.keyboardHeight: KeyboardHeight.normal.rawValue,
             Key.keyPreview: true,
             Key.clipboardHistory: true,
+            Key.checkWhileTyping: false,
         ])
     }
 
@@ -86,6 +89,13 @@ public struct KeyboardSettings: @unchecked Sendable {
     public var numberRow: Bool {
         get { defaults.bool(forKey: Key.numberRow) }
         nonmutating set { defaults.set(newValue, forKey: Key.numberRow) }
+    }
+
+    /// The Tibetan grammar rules read the field a moment after typing stops and ✨ shows how many fixes
+    /// they found. Runs on the phone; nothing is sent. Off by default (as Android's "Check while typing").
+    public var checkWhileTyping: Bool {
+        get { defaults.bool(forKey: Key.checkWhileTyping) }
+        nonmutating set { defaults.set(newValue, forKey: Key.checkWhileTyping) }
     }
 
     /// The keyboard keeps what you copy for its 📋 page.

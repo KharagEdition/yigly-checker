@@ -50,6 +50,8 @@ final class AssistantModel: ObservableObject {
     @Published private(set) var checkPhase: Phase = .idle
     /// Above the Tibetan rules' fixes: the AI check is on its way, or failed (`ReviewSession`).
     @Published private(set) var checkBanner: ReviewSession.Banner?
+    /// "Check while typing": how many fixes the Tibetan rules found in the field (shown on ✨).
+    @Published private(set) var typingCount = 0
     @Published private(set) var translatePhase: Phase = .idle
     @Published private(set) var humanizePhase: Phase = .idle
     @Published private(set) var rewrite = AssistantRewriteState()
@@ -88,6 +90,8 @@ final class AssistantModel: ObservableObject {
     /// The Tibetan grammar rules on this device (JavaScriptCore, about 1–2 MB once loaded): their
     /// fixes show while the AI check runs. Loaded on the first Tibetan check, freed by `releaseRules`.
     private let rules = TibetanRules(bundle: .main)
+    /// "Check while typing" (off by default): the same rules, on a typing pause, outside the panel.
+    private var typing: TypingRules!
     /// Closes the panel ("All done" › Close). Set by the keyboard model.
     var onClose: (() -> Void)?
     private var task: Task<Void, Never>?
@@ -107,6 +111,11 @@ final class AssistantModel: ObservableObject {
             events: { [analytics] event, props in analytics.track(event, props, screen: Self.screen) },
             message: Self.message(for:),
             failed: { [weak self] in self?.trackError($0) })
+        typing = TypingRules(instant: { [rules] in await rules.check($0) })
+        typing.onChange = { [weak self] in
+            guard let self else { return }
+            self.typingCount = self.typing.count
+        }
         review.onChange = { [weak self] in
             guard let self else { return }
             self.checkPhase = Phase(self.review.phase)
@@ -118,6 +127,7 @@ final class AssistantModel: ObservableObject {
     /// Re-reads the shared preferences (each time the keyboard appears) and resets
     /// Translate to them. Rewrite picks up the style when the panel opens.
     func loadPreferences() {
+        typing.enabled = KeyboardSettings().checkWhileTyping
         preferences = preferencesStore.load() ?? Profile.Preferences()
         targetLanguage = preferences.translateTarget(for: nil)
     }
@@ -127,6 +137,8 @@ final class AssistantModel: ObservableObject {
     /// The panel became visible: opens on Review, which checks the text if there is any (as on
     /// Android), pre-selects the saved Rewrite style (no request) and reads the quota once.
     func panelOpened() {
+        // Review reads the text now; the count comes back after the next typing pause.
+        typing.reset()
         rewrite.open(preferred: preferences.tone, text: host.flatMap { currentSource($0) }?.text)
         if feature != .check {
             cancel()
@@ -175,7 +187,18 @@ final class AssistantModel: ObservableObject {
     /// Frees the rules' JavaScriptCore context (memory warning, keyboard hidden); the next Tibetan
     /// check loads it again.
     func releaseRules() {
+        typing.reset()
         rules.release()
+    }
+
+    /// After a key or a change in the host app: "Check while typing" reads the field after a pause.
+    /// Never a private field, and only where Review could show the fixes (Full Access, signed in).
+    /// Reads the field's visible text only; nothing is sent.
+    func typingChanged() {
+        // Off (the default): the field is not read at all.
+        guard typing.enabled else { return }
+        guard let host, host.fieldPrivacy.maySend, blocker == nil else { return typing.textChanged(nil) }
+        typing.textChanged(DocumentEditor.snapshot(of: host.document).text)
     }
 
     /// The fix came from the Tibetan rules on this device, not from the AI check.

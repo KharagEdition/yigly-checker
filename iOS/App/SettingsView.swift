@@ -23,6 +23,7 @@ struct SettingsView: View {
     private var keyboardHeight = KeyboardHeight.normal.rawValue
     @AppStorage(Key.keyPreview, store: KeyboardSettings.sharedDefaults) private var keyPreview = true
     @AppStorage(Key.clipboardHistory, store: KeyboardSettings.sharedDefaults) private var clipboardHistory = true
+    @AppStorage(Key.checkWhileTyping, store: KeyboardSettings.sharedDefaults) private var checkWhileTyping = false
 
     @State private var confirmSignOut = false
     @State private var confirmDelete = false
@@ -39,6 +40,9 @@ struct SettingsView: View {
                     Toggle("Autocorrect", isOn: $autocorrect)
                     Toggle("Key sound", isOn: $keySound)
                     Toggle("Haptic feedback", isOn: $haptics)
+                    Toggle(isOn: $checkWhileTyping) {
+                        SettingLabel("Check while typing", "Yigly's Tibetan grammar rules read your text on this iPhone when you pause, and ✨ shows how many fixes they found. Nothing is sent until you open ✨.")
+                    }
                     NavigationLink("Keyboard setup") {
                         List { KeyboardSetupSection() }
                             .navigationTitle("Keyboard setup")
