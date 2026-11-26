@@ -1,0 +1,332 @@
+/**
+ * POST /v1/grammar/quick (rules only, free) and the "AI is down" fallback of /check-v2.
+ * Real router, word-quota middleware, grammar service and Tibetan rules; Harper is a fake linter here
+ * (Jest cannot load ES modules; the real Harper runs in quick.harper.test.ts). Mocks as in
+ * grammar.selection.route.test.ts. No network.
+ */
+
+const mockUserGet = jest.fn();
+const mockReserve = jest.fn();
+const mockInvoke = jest.fn();
+const mockWordLimits = jest.fn();
+const mockRelease = jest.fn();
+
+jest.mock('../../src/config/firebase', () => ({
+  firestoreDb: { collection: () => ({ doc: () => ({ get: (...a: unknown[]) => mockUserGet(...a) }) }) },
+  firebaseAuth: {},
+  firebaseMessaging: {},
+}));
+jest.mock('../../src/config/env', () => ({
+  env: {
+    NODE_ENV: 'test',
+    AI_PROVIDER: 'gemini',
+    GEMINI_MODEL: 'gemini-2.5-flash-lite',
+    OPENAI_MODEL: 'gpt-4o',
+    ANTHROPIC_MODEL: 'claude-opus-4-6',
+    AI_FALLBACK_ENABLED: false,
+    LANGUAGETOOL_ENABLED: false,
+    LANGUAGETOOL_API_URL: 'https://lt.example.com',
+    TIBETAN_RULES_ENABLED: true,
+    TIBETAN_PROMPT_HINTS_ENABLED: false,
+  },
+}));
+jest.mock('../../src/providers/ai/ai.factory', () => ({
+  getAiProvider: jest.fn(() => ({ invoke: mockInvoke, stream: jest.fn(), model: {} })),
+  getAiProviderForTask: jest.fn(() => ({ invoke: mockInvoke, stream: jest.fn(), model: {} })),
+  getAiProviderForModel: jest.fn(() => ({ invoke: mockInvoke, stream: jest.fn(), model: {} })),
+  initAiProvider: jest.fn(),
+  resetAiProvider: jest.fn(),
+}));
+jest.mock('../../src/repositories/config.repository', () => ({
+  configRepository: {
+    getDefaultTier: async () => 'free',
+    getTokenLimitsForTier: async (t: string) =>
+      t === 'free' ? { dailyTokens: 5000, maxRequestTokens: 5000 } : { dailyTokens: 999999999, maxRequestTokens: 65536 },
+    getWordLimits: async () => mockWordLimits(),
+  },
+}));
+jest.mock('../../src/repositories/group.repository', () => ({ groupRepository: { get: async () => null } }));
+jest.mock('../../src/repositories/limit-override.repository', () => ({
+  limitOverrideRepository: { get: async () => null },
+}));
+jest.mock('../../src/repositories/word-usage.repository', () => {
+  const actual = jest.requireActual('../../src/repositories/word-usage.repository');
+  return {
+    ...actual,
+    wordUsageRepository: {
+      reserve: (...a: unknown[]) => mockReserve(...a),
+      add: jest.fn().mockResolvedValue(undefined),
+      release: (...a: unknown[]) => mockRelease(...a),
+    },
+  };
+});
+// Sign-in: the test names the user in a header; without it the request has no user.
+jest.mock('../../src/middleware/auth.middleware', () => ({
+  authMiddleware: (req: { headers: Record<string, string>; user?: { uid: string } }, _res: unknown, next: () => void) => {
+    if (req.headers['x-test-uid']) req.user = { uid: req.headers['x-test-uid'] };
+    next();
+  },
+}));
+jest.mock('../../src/middleware/blocklist.middleware', () => ({
+  blocklistMiddleware: (_req: unknown, _res: unknown, next: () => void) => next(),
+}));
+// The real limiters are tested in grammar.quick.limits.test.ts.
+jest.mock('../../src/middleware/rateLimit.middleware', () => ({
+  userRateLimiter: (_req: unknown, _res: unknown, next: () => void) => next(),
+  quickRateLimiter: (_req: unknown, _res: unknown, next: () => void) => next(),
+}));
+
+import express from 'express';
+import request from 'supertest';
+import { readFileSync } from 'fs';
+import { resolve } from 'path';
+import grammarRouter from '../../src/modules/grammar/grammar.router';
+import { errorMiddleware } from '../../src/middleware/error.middleware';
+import { accessService } from '../../src/services/access.service';
+import { DEFAULT_WORD_LIMITS } from '../../src/domain/plans';
+import { quickService } from '../../src/modules/grammar/quick.service';
+import { runTibetanRules } from '../../src/utils/tibetan/engine';
+import type { LintLike, Linter } from '../../src/utils/basic-check/harper-lints';
+import { splitByScript } from '../../src/utils/basic-check/split';
+
+/** A fake Harper: "a apple" → "an apple" (a Grammar lint on "a"), wherever it is. Spans are UTF-16, as Harper's. */
+const fakeLinter = jest.fn(async (): Promise<Linter> => ({
+  lint: async (text: string): Promise<LintLike[]> => {
+    const at = text.indexOf('a apple');
+    if (at < 0) return [];
+    return [{
+      lint_kind: () => 'Grammar',
+      span: () => ({ start: at, end: at + 1 }),
+      message: () => 'Use `an` before a vowel.',
+      suggestions: () => [{ kind: () => 0, get_replacement_text: () => 'an' }],
+    }];
+  },
+}));
+
+const realCheck = quickService.check.bind(quickService);
+
+function makeApp() {
+  const app = express();
+  app.use(express.json());
+  app.use('/v1/grammar', grammarRouter);
+  app.use(errorMiddleware);
+  return app;
+}
+
+const post = (path: string, body: unknown, uid: string | null = 'free') => {
+  const req = request(makeApp()).post(path);
+  if (uid) req.set('x-test-uid', uid);
+  return req.send(body as object);
+};
+
+let tier = 'free';
+beforeEach(() => {
+  jest.clearAllMocks();
+  accessService.invalidateAll();
+  tier = 'free';
+  mockWordLimits.mockReturnValue(DEFAULT_WORD_LIMITS);
+  mockUserGet.mockImplementation(async () => ({ data: () => ({ tier }) }));
+  mockReserve.mockImplementation(async (uid: string, words: number) => ({
+    reservation: { uid, words, extra: false, day: 'd', month: 'm' },
+  }));
+  mockRelease.mockResolvedValue(undefined);
+  jest.spyOn(quickService, 'check').mockImplementation((text: string, id?: string) => realCheck(text, id, fakeLinter));
+});
+
+// Tibetan samples; the first has mistakes the rules fix for sure (tibetan-punct.test.ts).
+const TIBETAN = ['་ཁྱེད རང་སློབགྲྭར་ཕེབས་་ཀྱི་ཡིན །ང་ཡང་འགྲོ་གི་ཡིན', 'བཀྲ་ཤིས་བདེ་ལེགས།།', 'ང་སློབ་གྲྭ་ལ་འགྲོ་གི་ཡོད། ། ཁྱེད་རང་ག་པར་ཕེབས་ཀྱི་ཡིན།'];
+
+describe('POST /v1/grammar/quick', () => {
+  it('English: Harper rules, no model call, no words charged', async () => {
+    const res = await post('/v1/grammar/quick', { text: 'I ate a apple today.' });
+    expect(res.status).toBe(200);
+    const d = res.body.data;
+    expect(d).toMatchObject({ engine: 'rules', language: 'en', corrected: 'I ate an apple today.', meta: { model: 'rules' } });
+    expect(d.corrections).toEqual([expect.objectContaining({ original: 'a', replacement: 'an', start_index: 6, end_index: 7, error_type: 'grammar' })]);
+    expect(d.summary.total).toBe(1);
+    expect(mockInvoke).not.toHaveBeenCalled();
+    expect(mockReserve).not.toHaveBeenCalled();
+  });
+
+  it('Tibetan: the rule engine, as the full check applies it', async () => {
+    let fixed = 0;
+    for (const text of TIBETAN) {
+      const res = await post('/v1/grammar/quick', { text });
+      expect(res.status).toBe(200);
+      expect(res.body.data.language).toBe('bo');
+      expect(res.body.data.corrected).toBe(runTibetanRules(text).text);
+      for (const c of res.body.data.corrections) expect(text.slice(c.start_index, c.end_index)).toBe(c.original);
+      if (res.body.data.corrections.length) fixed++;
+    }
+    expect(fixed).toBeGreaterThan(0);
+    expect(fakeLinter).not.toHaveBeenCalled(); // no English run: Harper is never asked
+  });
+
+  it('mixed text: each run to its own engine, offsets in the whole text', async () => {
+    const text = 'I ate a apple today. ' + TIBETAN[1];
+    const res = await post('/v1/grammar/quick', { text });
+    expect(res.status).toBe(200);
+    for (const c of res.body.data.corrections) expect(text.slice(c.start_index, c.end_index)).toBe(c.original);
+    expect(res.body.data.corrections.some((c: { original: string }) => c.original === 'a')).toBe(true);
+  });
+
+  // Regression (same cases as Extension/tests/unit/bg/basic-mixed.test.ts): each Tibetan run was
+  // checked as a text of its own, so the rules for the end of a text fired where the English started
+  // (a shad added mid-sentence). The Tibetan rules now read the whole text, as the clients' basicCheck does.
+  it.each([
+    ['an English phrase in brackets', 'ངས་དེབ་འདི་ཀློག་པ་ཡིན་ (I read this book) ཞེས་བྲིས་སོང་།'],
+    ['a name inside the sentence', 'ཁོང་སློབ་གྲྭར་ཕྱིན་སོང Google Maps བེད་སྤྱོད་བྱས་ནས།'],
+  ])('adds no shad in the middle of a Tibetan sentence with %s', async (_name, text) => {
+    const { result } = await realCheck(text, 't', fakeLinter);
+    expect(result.corrections).toEqual([]);
+    for (const p of result.possibleIssues ?? []) expect(p.rule_id).not.toMatch(/^PUNCT/);
+  });
+
+  it('still adds the shad at the real end of a Tibetan sentence that follows English', async () => {
+    const text = 'I read this book yesterday. ང་ཚོ་སློབ་གྲྭར་འགྲོ་གི་ཡོད';
+    const { result, checked } = await realCheck(text, 't', fakeLinter);
+    expect(checked).toBe(true);
+    expect(result.corrected).toBe(`${text}།`);
+  });
+
+  it('a short English name inside Tibetan is not sent to Harper', async () => {
+    await post('/v1/grammar/quick', { text: 'བཀྲ་ཤིས། Google བདེ་ལེགས།' });
+    expect(fakeLinter).not.toHaveBeenCalled();
+  });
+
+  it('Harper failing leaves English unchecked and still answers', async () => {
+    (quickService.check as jest.Mock).mockImplementation((t: string, id?: string) =>
+      realCheck(t, id, async () => {
+        throw new Error('wasm');
+      }),
+    );
+    const res = await post('/v1/grammar/quick', { text: 'I ate a apple today.' });
+    expect(res.status).toBe(200);
+    expect(res.body.data.corrections).toEqual([]);
+  });
+
+  it("applies the plan's characters-per-request limit, still without charging words", async () => {
+    const long = 'I ate a apple today. '.repeat(30); // 630 characters; Free allows 500 per request
+    const free = await post('/v1/grammar/quick', { text: long });
+    expect(free.status).toBe(413);
+    expect(free.body.error.code).toBe('TEXT_TOO_LONG_FOR_PLAN');
+    expect(quickService.check).not.toHaveBeenCalled();
+    tier = 'premium';
+    const premium = await post('/v1/grammar/quick', { text: long }, 'premium');
+    expect(premium.status).toBe(200);
+    expect(mockReserve).not.toHaveBeenCalled();
+  });
+
+  it('validates like a check: text required, at most 5000 characters', async () => {
+    expect((await post('/v1/grammar/quick', { text: '   ' })).status).toBe(422);
+    expect((await post('/v1/grammar/quick', { text: 'x'.repeat(5001) })).status).toBe(422);
+  });
+});
+
+describe('/check-v2 when the AI is down', () => {
+  const down = () => mockInvoke.mockRejectedValue(new Error('503 Service Unavailable'));
+  /** The AI error the client would have got before the fallback existed. */
+  const expectAiError = (res: request.Response) => {
+    expect(res.status).toBeGreaterThanOrEqual(500);
+    expect(res.body.error.code).toMatch(/^AI_/);
+    expect(res.body.data).toBeUndefined();
+  };
+  /** Harper as on production: QUICK_ENGLISH_ENABLED off, so the real check gets no linter. */
+  const englishRulesOff = () =>
+    (quickService.check as jest.Mock).mockImplementation((t: string, id?: string) => realCheck(t, id));
+
+  it('opted in: answers with the rules, marked fallback, and refunds the words', async () => {
+    down();
+    const res = await post('/v1/grammar/check-v2', { text: 'I ate a apple today.', language: 'en', allowRulesFallback: true });
+    expect(res.status).toBe(200);
+    expect(res.body.data).toMatchObject({ engine: 'rules', fallback: 'rules', corrected: 'I ate an apple today.' });
+    expect(mockReserve).toHaveBeenCalled();
+    expect(mockRelease).toHaveBeenCalled(); // refunded: the user did not get an AI check
+  });
+
+  it('Tibetan, opted in: 200 with the Tibetan rules, fallback "rules", words refunded', async () => {
+    down();
+    const text = TIBETAN[0];
+    const res = await post('/v1/grammar/check-v2', { text, allowRulesFallback: true });
+    expect(res.status).toBe(200);
+    expect(res.body.data).toMatchObject({ engine: 'rules', fallback: 'rules', language: 'bo', corrected: runTibetanRules(text).text });
+    expect(res.body.data.corrections.length).toBeGreaterThan(0);
+    expect(mockRelease).toHaveBeenCalled();
+  });
+
+  it('Tibetan, not opted in (old clients: Android, iOS, installed builds): the original AI error', async () => {
+    down();
+    const res = await post('/v1/grammar/check-v2', { text: TIBETAN[0] });
+    expectAiError(res);
+    expect(quickService.check).not.toHaveBeenCalled();
+    expect(mockRelease).toHaveBeenCalled(); // a failed request is refunded as before
+  });
+
+  it('allowRulesFallback: false is the same as leaving it out', async () => {
+    down();
+    expectAiError(await post('/v1/grammar/check-v2', { text: TIBETAN[0], allowRulesFallback: false }));
+  });
+
+  it('English with the English rules off, opted in: the original AI error, never unchecked text as correct', async () => {
+    down();
+    englishRulesOff();
+    const res = await post('/v1/grammar/check-v2', { text: 'I ate a apple today.', language: 'en', allowRulesFallback: true });
+    expectAiError(res);
+    expect(quickService.check).toHaveBeenCalled(); // asked, but the rules read nothing
+  });
+
+  // Text in another script never reaches the model (UNINTELLIGIBLE_INPUT first), so it is checked on the service.
+  it('the rules say whether they read anything: other scripts and English without Harper are not read', async () => {
+    expect((await realCheck('Привет, как у тебя дела сегодня?')).checked).toBe(false);
+    expect((await realCheck('I ate a apple today.')).checked).toBe(false); // QUICK_ENGLISH_ENABLED off
+    expect((await realCheck('I ate a apple today.', 'r', fakeLinter)).checked).toBe(true);
+    expect((await realCheck(TIBETAN[1])).checked).toBe(true); // read, even with nothing to fix
+  });
+
+  it('Harper failing to load, opted in: the original AI error (nothing read)', async () => {
+    down();
+    (quickService.check as jest.Mock).mockImplementation((t: string, id?: string) =>
+      realCheck(t, id, async () => {
+        throw new Error('wasm');
+      }),
+    );
+    expectAiError(await post('/v1/grammar/check-v2', { text: 'I ate a apple today.', allowRulesFallback: true }));
+  });
+
+  it('allowRulesFallback must be a boolean', async () => {
+    const res = await post('/v1/grammar/check-v2', { text: 'Hello there.', allowRulesFallback: 'yes' });
+    expect(res.status).toBe(422);
+  });
+
+  it('a ranged check (selection assist) keeps its error', async () => {
+    down();
+    tier = 'premium';
+    const res = await post('/v1/grammar/check-v2', { text: 'I ate a apple today.', language: 'en', selection: { start: 6, end: 13 }, allowRulesFallback: true }, 'premium');
+    expectAiError(res);
+  });
+
+  it('a clarity check (Premium) keeps its error: the rules do not make text clearer', async () => {
+    down();
+    tier = 'premium';
+    const res = await post('/v1/grammar/check-v2', { text: 'I ate a apple today.', language: 'en', mode: 'clarity', allowRulesFallback: true }, 'premium');
+    expectAiError(res);
+    expect(quickService.check).not.toHaveBeenCalled();
+  });
+
+  it('a normal answer is unchanged (no fallback field)', async () => {
+    mockInvoke.mockResolvedValue(JSON.stringify({ fixed_text: 'I ate an apple today.', honorific_register: 'unknown' }));
+    const res = await post('/v1/grammar/check-v2', { text: 'I ate a apple today.', language: 'en' });
+    expect(res.status).toBe(200);
+    expect(res.body.data.fallback).toBeUndefined();
+    expect(res.body.data.engine).toBe('llm+diff');
+  });
+});
+
+describe('the script splitter in the backend passes the shared contract', () => {
+  const fixture = JSON.parse(readFileSync(resolve(__dirname, '../../../shared/rule-fixtures/script-split.json'), 'utf8')) as {
+    cases: { id: string; text: string; runs: [string, string][] }[];
+  };
+  it.each(fixture.cases.map((c) => [c.id, c] as const))('%s', (_id, c) => {
+    expect(splitByScript(c.text).map((r) => [r.script, r.text])).toEqual(c.runs);
+  });
+});

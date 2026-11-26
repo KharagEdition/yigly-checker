@@ -23,7 +23,10 @@ export interface GrammarV2Summary {
 }
 
 export interface GrammarV2Result extends GrammarCheckResult {
-  engine: 'languagetool' | 'llm+diff';
+  /** 'rules': the quick check (quick.service.ts), also the answer when the AI is down. */
+  engine: 'languagetool' | 'llm+diff' | 'rules';
+  /** Set when the AI failed and this is the rules-only answer instead (no words charged). */
+  fallback?: 'rules';
   summary: GrammarV2Summary;
   /** Only on a ranged check: the range the answer is for, and that part before and after the fixes. */
   selection?: GrammarV2Selection;

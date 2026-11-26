@@ -90,6 +90,14 @@ result "another backend change does not mark the extension area" "extension=fals
 result "another backend change does not mark the web area" "web=false" "$out"
 result "another backend change does not mark the Android area" "android=false" "$out"
 
+new_repo "$WORK/basic-backend"
+mkdir -p backend/src/utils/basic-check && echo 'export const s = 1;' > backend/src/utils/basic-check/split.ts
+git add -A && git commit -qm "basic check code in the backend"
+out=$(gate_areas "$WORK/basic-backend")
+result "backend/src/utils/basic-check marks the backend area" "backend=true" "$out"
+result "backend/src/utils/basic-check marks the extension area (shared/basic-check re-exports it)" "extension=true" "$out"
+result "backend/src/utils/basic-check marks the web area (the instant check bundles it)" "web=true" "$out"
+
 new_repo "$WORK/fixtures"
 mkdir -p shared/review-fixtures && echo '[]' > shared/review-fixtures/offsets.json
 git add -A && git commit -qm "review fixtures"

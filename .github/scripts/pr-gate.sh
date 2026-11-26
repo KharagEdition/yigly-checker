@@ -56,11 +56,12 @@ cmd_areas() {
   while IFS= read -r f; do
     case "$f" in
       # The extension and the website bundle the Tibetan engine from these backend files
-      # (shared/basic-check/tibetan-engine.js), and Android runs it from shared/rules-bundle (built by
-      # tools/rules-bundle), so a change to them is tested and built in all four areas. The bundle's test
-      # fixture is sampled from benchmark/data/grammar/bo.jsonl, so a change there must rebuild it too
-      # ("Rules bundle out of date").
-      backend/src/utils/tibetan/*|backend/src/utils/grammar-diff.ts|backend/src/utils/language.detector.ts) backend=true; extension=true; web=true; android=true ;;
+      # (shared/basic-check/tibetan-engine.js), and the basic check's script splitter and Harper lint
+      # code (shared/basic-check/split.ts, harper-lints.ts re-export backend/src/utils/basic-check/).
+      # Android runs them from shared/rules-bundle (built by tools/rules-bundle), so a change to them is
+      # tested and built in all four areas. The bundle's test fixture is sampled from
+      # benchmark/data/grammar/bo.jsonl, so a change there must rebuild it too ("Rules bundle out of date").
+      backend/src/utils/tibetan/*|backend/src/utils/grammar-diff.ts|backend/src/utils/language.detector.ts|backend/src/utils/basic-check/*) backend=true; extension=true; web=true; android=true ;;
       backend/*) backend=true ;;
       Web/landing/*|netlify.toml) web=true ;;
       Android/*|tools/rules-bundle/*|benchmark/data/grammar/bo.jsonl) android=true ;;
