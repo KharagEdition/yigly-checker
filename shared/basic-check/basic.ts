@@ -11,7 +11,7 @@
 // whole text.
 
 import type { Correction, PossibleIssue } from "./types";
-import { dropOverlaps, englishAndStretches, inStretches, shiftToText, splitByScript } from "./split";
+import { dropOverlaps, englishAndStretches, inStretches, shiftToText, splitByScript, type Run } from "./split";
 import { tibetanRulesOn } from "./tibetan";
 import { MAX_BASIC_CHARS, MAX_HARPER_RUNS, MIN_LATIN_WORDS_IN_MIXED_TEXT, toCorrections, type Linter } from "./harper-lints";
 
@@ -31,6 +31,23 @@ export interface BasicAnswer {
    * this one again later.
    */
   englishSkipped?: true;
+}
+
+/**
+ * The Tibetan half of the basic check on text that has Tibetan (`runs` = splitByScript(text)): the
+ * Tibetan rules on the whole text, keeping only their results inside a Tibetan stretch (split.ts
+ * englishAndStretches), and the English sentences that end those stretches (for Harper). Synchronous and
+ * Harper-free, so the phones' quick check (quick.ts) uses it too and gives exactly basicCheck's Tibetan
+ * results. Results may overlap; the caller drops overlaps.
+ */
+export function tibetanInMixedText(
+  text: string,
+  runs: Run[],
+): { corrections: Partial<Correction>[]; possibleIssues: Partial<PossibleIssue>[]; english: Run[] } {
+  const { english, stretches } = englishAndStretches(runs, MIN_LATIN_WORDS_IN_MIXED_TEXT);
+  const inStretch = (c: { start_index?: number; end_index?: number }) => inStretches(stretches, c);
+  const tibetan = tibetanRulesOn(text);
+  return { corrections: tibetan.corrections.filter(inStretch), possibleIssues: tibetan.possibleIssues.filter(inStretch), english };
 }
 
 /**
@@ -55,12 +72,9 @@ export async function basicCheck(linter: () => Promise<Linter>, text: string): P
     return { original: text, corrections: toCorrections(text, await (await linter()).lint(text)) };
   }
 
-  // English sentences: Harper reads them, and they end a Tibetan stretch (split.ts).
-  const { english, stretches } = englishAndStretches(runs, MIN_LATIN_WORDS_IN_MIXED_TEXT);
-  const inStretch = (c: { start_index?: number; end_index?: number }) => inStretches(stretches, c);
-
-  const tibetan = tibetanRulesOn(text);
-  const corrections: Partial<Correction>[] = tibetan.corrections.filter(inStretch);
+  const tibetan = tibetanInMixedText(text, runs);
+  const corrections: Partial<Correction>[] = [...tibetan.corrections];
+  const english = tibetan.english;
   let englishSkipped = false;
   for (const run of english.slice(0, MAX_HARPER_RUNS)) {
     try {
@@ -70,7 +84,7 @@ export async function basicCheck(linter: () => Promise<Linter>, text: string): P
       englishSkipped = true; // this run is left to the full check; the Tibetan results still count
     }
   }
-  const answer: BasicAnswer = { original: text, corrections: dropOverlaps(corrections), possibleIssues: dropOverlaps(tibetan.possibleIssues.filter(inStretch)) };
+  const answer: BasicAnswer = { original: text, corrections: dropOverlaps(corrections), possibleIssues: dropOverlaps(tibetan.possibleIssues) };
   return englishSkipped ? { ...answer, englishSkipped: true } : answer;
 }
 

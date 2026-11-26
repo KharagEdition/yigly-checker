@@ -54,6 +54,39 @@ class AssistantControllerTest {
     }
 
     @Test
+    fun `improve shows 'AI check unavailable' when only the server's rules answered, and retries on request`() = runTest {
+        // Root cause: Improve mapped every state that was not READY or ERROR to loading, and the
+        // rules answer rests in IDLE, so it showed skeleton cards for ever.
+        var aiDown = true
+        val repo = FakeAssistantRepository()
+        repo.grammar = {
+            if (aiDown) {
+                ApiResult.Success(
+                    com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckResponse(original = it, engine = "rules", fallback = "rules"),
+                    "req-fallback"
+                )
+            } else {
+                response(it, fix(4, "dont", "don't"))
+            }
+        }
+        val c = controller(repo)
+        c.open(english, AssistantTab.REWRITE)
+        settle()
+        val r = c.rewrite.value
+        assertTrue(r.aiUnavailable)
+        assertFalse("finished, not loading", r.loading)
+        assertNull(r.error)
+        assertEquals("no automatic retry", 1, repo.grammarCalls)
+
+        aiDown = false
+        c.retryRewrite()
+        settle()
+        assertFalse(c.rewrite.value.aiUnavailable)
+        assertEquals("She don't like teh cat", c.rewrite.value.current)
+        assertEquals(2, repo.grammarCalls)
+    }
+
+    @Test
     fun `tabs are review, rewrite, humanize, translate in that order`() {
         assertEquals(
             listOf(AssistantTab.REVIEW, AssistantTab.REWRITE, AssistantTab.HUMANIZE, AssistantTab.TRANSLATE),

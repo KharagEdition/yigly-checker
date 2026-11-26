@@ -336,6 +336,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
         with:
           cache-read-only: true
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+      # The app runs a committed JS bundle of the Tibetan rules (shared/rules-bundle): fail when it no
+      # longer matches the TypeScript, so a rule change cannot silently skip the phones.
+      - name: Tibetan rules bundle matches the TypeScript
+        working-directory: tools/rules-bundle
+        run: npm ci --no-audit --no-fund && node build.mjs --check
       - run: ./gradlew -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g" :app:testDebugUnitTest :app:assembleDebug
 
   ios:

@@ -57,20 +57,24 @@ cmd_areas() {
     case "$f" in
       # The extension and the website bundle the Tibetan engine from these backend files
       # (shared/basic-check/tibetan-engine.js), and the basic check's script splitter and Harper lint
-      # code (shared/basic-check/split.ts, harper-lints.ts re-export backend/src/utils/basic-check/),
-      # so a change to them is tested and built in all three areas.
-      backend/src/utils/tibetan/*|backend/src/utils/grammar-diff.ts|backend/src/utils/language.detector.ts|backend/src/utils/basic-check/*) backend=true; extension=true; web=true ;;
+      # code (shared/basic-check/split.ts, harper-lints.ts re-export backend/src/utils/basic-check/).
+      # Android runs them from shared/rules-bundle (built by tools/rules-bundle), so a change to them is
+      # tested and built in all four areas. The bundle's test fixture is sampled from
+      # benchmark/data/grammar/bo.jsonl, so a change there must rebuild it too ("Rules bundle out of date").
+      backend/src/utils/tibetan/*|backend/src/utils/grammar-diff.ts|backend/src/utils/language.detector.ts|backend/src/utils/basic-check/*) backend=true; extension=true; web=true; android=true ;;
       backend/*) backend=true ;;
       Web/landing/*|netlify.toml) web=true ;;
-      Android/*) android=true ;;
+      Android/*|tools/rules-bundle/*|benchmark/data/grammar/bo.jsonl) android=true ;;
       iOS/*) ios=true ;;
       Desktop/*) desktop=true ;;
       Extension/*) extension=true ;;
       # Browser-extension review fixtures: not keyboard fixtures, so Android and iOS are not rebuilt.
       shared/review-fixtures/*) extension=true ;;
       # The basic check's shared code and its contract: the extension and the website's instant check
-      # bundle it (tests in Extension/tests/unit/ and Web/landing/src/); no Android or iOS code reads them.
-      shared/basic-check/*|shared/rule-fixtures/*) extension=true; web=true ;;
+      # bundle it (tests in Extension/tests/unit/ and Web/landing/src/), and tools/rules-bundle builds
+      # Android's shared/rules-bundle and shared/rule-fixtures/tibetan-quick-check.json from it, so Android
+      # runs the bundle check and its tests. No iOS code reads them yet.
+      shared/basic-check/*|shared/rule-fixtures/*) extension=true; web=true; android=true ;;
       shared/*) android=true; ios=true ;;
       .github/*) ci=true ;;
     esac
@@ -242,6 +246,7 @@ cmd_local() {
     cmd_audit Web/landing "$base"
   fi
   if [ "$AREA_android" = true ]; then
+    run_step "android: Tibetan rules bundle matches the TypeScript" bash -c "cd tools/rules-bundle && npm ci --silent --no-audit --no-fund && node build.mjs --check"
     run_step "android: unit tests + debug build" bash -c "cd Android/YiglyChecker && ./gradlew --no-daemon -q :app:testDebugUnitTest :app:assembleDebug"
   fi
   if [ "$AREA_ios" = true ]; then

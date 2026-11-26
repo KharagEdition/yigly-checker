@@ -1,0 +1,15 @@
+{
+  "name": "rules-bundle",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Builds the Tibetan rules (shared/basic-check) into one JS file for the phones, and its test fixture",
+  "license": "UNLICENSED",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "node build.mjs --check"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

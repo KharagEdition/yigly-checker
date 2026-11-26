@@ -160,11 +160,18 @@ android {
         getByName("main") {
             assets.srcDirs(
                 "../../../iOS/Keyboard/Resources",
-                "../../../iOS/Packages/YiglyCore/Sources/YiglyEnglish/Resources"
+                "../../../iOS/Packages/YiglyCore/Sources/YiglyEnglish/Resources",
+                // The Tibetan rules as one JS file, run on the device in QuickJS (assistant/rules/).
+                // Generated from the TypeScript by tools/rules-bundle; CI fails when it is stale.
+                "../../../shared/rules-bundle"
             )
         }
         getByName("test") {
-            resources.srcDirs("../../../shared/keyboard-fixtures")
+            resources.srcDirs(
+                "../../../shared/keyboard-fixtures",
+                "../../../shared/rule-fixtures",
+                "../../../shared/rules-bundle"
+            )
         }
     }
     androidResources {
@@ -261,6 +268,9 @@ dependencies {
     // Encrypted storage for JWT tokens
     implementation("androidx.security:security-crypto:1.1.0")
 
+    // QuickJS (MIT) through quickjs-kt (Apache-2.0): runs the Tibetan rules bundle on the device.
+    implementation(libs.quickjs.kt)
+
     // Unit testing
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
@@ -268,4 +278,13 @@ dependencies {
     testImplementation("com.google.truth:truth:1.4.5")
 
 
+}
+
+// A desktop JVM cannot load quickjs-kt's Android .so: the local unit tests use its JVM artifact (same
+// API, a native library for the desktop), so they run the real bundle in real QuickJS.
+configurations.matching { it.name.endsWith("UnitTestRuntimeClasspath") }.configureEach {
+    resolutionStrategy.dependencySubstitution {
+        substitute(module("io.github.dokar3:quickjs-kt-android"))
+            .using(module("io.github.dokar3:quickjs-kt-jvm:${libs.versions.quickjsKt.get()}"))
+    }
 }

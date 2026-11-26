@@ -31,6 +31,9 @@ class FakeAssistantRepository : AssistantRepository {
     var latency = 0L
 
     var grammarCalls = 0
+
+    /** Grammar checks that got their answer (a request the client cancels never does; the server charges it anyway). */
+    var grammarFinished = 0
     var toneCalls = 0
     var humanizeCalls = 0
     var translateCalls = 0
@@ -38,6 +41,7 @@ class FakeAssistantRepository : AssistantRepository {
     override suspend fun checkGrammar(text: String): ApiResult<GrammarCheckResponse> {
         grammarCalls++
         if (latency > 0) delay(latency)
+        grammarFinished++
         return grammar(text)
     }
 
