@@ -39,7 +39,7 @@ class AssistantRepositoryImpl @Inject constructor(
 
     override suspend fun checkGrammar(text: String, dictionary: List<String>): ApiResult<GrammarCheckResponse> =
         withContext(Dispatchers.IO) {
-            executeApiCall { api.checkGrammar(GrammarCheckRequest(text, "auto", dictionary.takeIf { it.isNotEmpty() })) }
+            executeApiCall { api.checkGrammar(GrammarCheckRequest(text, "auto", dictionary = dictionary.takeIf { it.isNotEmpty() })) }
         }
 
     override suspend fun humanize(text: String, voice: String, voiceSample: String?): ApiResult<HumanizeResponse> =
