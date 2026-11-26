@@ -66,6 +66,9 @@ cmd_areas() {
       Extension/*) extension=true ;;
       # Browser-extension review fixtures: not keyboard fixtures, so Android and iOS are not rebuilt.
       shared/review-fixtures/*) extension=true ;;
+      # The basic check's script split and its contract: only the extension uses and tests them today
+      # (Extension/tests/unit/shared/split.test.ts); no Android or iOS code reads them.
+      shared/basic-check/*|shared/rule-fixtures/*) extension=true ;;
       shared/*) android=true; ios=true ;;
       .github/*) ci=true ;;
     esac

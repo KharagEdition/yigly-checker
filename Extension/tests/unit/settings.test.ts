@@ -31,7 +31,7 @@ describe("parseSettings", () => {
   });
   it("keeps valid values, cleans and de-duplicates sites, and caps the list", () => {
     const s = parseSettings({ paused: true, autoCheck: true, uiLang: "bo", translateTo: "zh", offSites: ["WWW.A.com", "a.com", 5, "bad host", "b.org"] });
-    expect(s).toEqual({ paused: true, autoCheck: true, basicCheck: true, uiLang: "bo", translateTo: "zh", offSites: ["a.com", "b.org"], closeSelectionPopupOnOutsideClick: false });
+    expect(s).toEqual({ paused: true, autoCheck: true, basicCheck: true, uiLang: "bo", translateTo: "chinese", offSites: ["a.com", "b.org"], closeSelectionPopupOnOutsideClick: false });
     const many = Array.from({ length: MAX_OFF_SITES + 20 }, (_, i) => `s${i}.com`);
     expect(parseSettings({ offSites: many }).offSites).toHaveLength(MAX_OFF_SITES);
   });

@@ -1,0 +1,35 @@
+toneq-en-036 A 95 20 80 15 0 | barely shortened, only "Hello" or "The" dropped; three near copies of the input
+toneq-en-036 B 82 65 75 60 0 | "as soon as you can" weakened to "soon" twice; rewrite 2 barely shorter; "Mornings are 12 degrees" awkward
+toneq-en-036 C 90 65 75 70 0 | only modestly shorter, keeps greeting; "has failed since Sunday" ungrammatical
+toneq-en-036 D 82 85 72 65 0 | "soon" softens ASAP in two; rewrite 2 telegraphic fragments for an email
+toneq-en-036 E 85 85 75 55 0 | "soon" softens ASAP in two; fragment in rewrite 3; similar skeleton
+toneq-en-037 A 85 85 88 75 0 | "must" softened to "please send" in rewrite 1; otherwise plain and clear
+toneq-en-037 B 80 50 72 50 0 | not simple: one long sentence, "Please note", "Kindly", "submit"; "moving forward" blurs "on time"
+toneq-en-037 C 92 92 82 65 0 | clean simple sentences; rewrites 1 and 2 near copies; slightly choppy
+toneq-en-037 D 88 85 85 72 0 | rewrite 2 drops the "must" obligation; otherwise clean
+toneq-en-037 E 88 70 60 65 0 | bloated and repetitive, longer than input; rewrite 3 repeats the date twice
+toneq-en-038 A 92 55 60 55 0 | barely de-formalised: "please be aware", "kindly note", "correspondence" kept; same skeleton
+toneq-en-038 B 75 85 82 75 1 | rewrite 1 turns the requirement into a report of what was asked; others clean
+toneq-en-038 C 92 88 82 78 0 | clean; "the mentioned documents" slightly awkward
+toneq-en-038 D 80 55 55 65 1 | keeps "aforementioned", "no later than", "As per"; rewrite 2 weakens "must" to "should"
+toneq-en-038 E 92 88 78 65 0 | clean; rewrite 3 clunky "This is so we can"; similar structure
+toneq-en-039 A 55 50 50 70 2 | inflated ("sartorial", "prudent", "stark"); rewrites 2 and 3 drop the "maybe" hedge; 2 generalises the blazer
+toneq-en-039 B 80 75 75 78 0 | some inflation ("mandates", "peer harassment"); "I argue" a bit stronger; hedges kept
+toneq-en-039 C 40 35 40 65 3 | drops "my" blazer, adds "approximately", "families in need/disadvantaged", firm "recommended"; heavily inflated
+toneq-en-039 D 25 50 50 60 3 | drops 60 pounds in all three; firm "necessitates"; inflated; em dash
+toneq-en-039 E 95 72 88 75 0 | faithful and measured; keeps casual "picked on", "cheap" so only lightly academic
+toneq-en-040 A 85 88 85 78 0 | rewrite 3 adds "much easier" and "bullied"; otherwise clean standard English
+toneq-en-040 B 90 50 60 45 0 | rewrite 1 near copy keeping "like my blazer" filler; rewrite 3 clunky "without choosing"
+toneq-en-040 C 90 75 75 75 0 | rewrite 3 keeps "like my blazer cost" filler; otherwise clean
+toneq-en-040 D 82 78 75 70 0 | rewrite 2 keeps "like" filler and shifts to schools "provide uniforms"; fine elsewhere
+toneq-en-040 E 95 88 88 65 0 | clean; three similar skeletons
+toneq-en-041 A 88 85 80 65 0 | "We contend" slightly stronger; similar structure across rewrites
+toneq-en-041 B 80 85 82 78 1 | rewrite 2 firm "represents" drops "could be" hedge; otherwise good
+toneq-en-041 C 90 85 75 70 0 | "Furthermore" cliché; "Parents with children" redundant
+toneq-en-041 D 85 78 70 70 0 | inflated "perceived deficit in learning opportunities derived from"; adds "informal" learning
+toneq-en-041 E 98 25 70 50 0 | barely changed: "get more done", "kids", "a lot", "fair middle" kept; not academic
+toneq-en-042 A 95 85 82 50 0 | clean and simple; three close copies
+toneq-en-042 B 75 85 80 85 1 | rewrite 1 adds "for everyone" and firm "is"; "nicely" added in 2
+toneq-en-042 C 92 75 80 60 0 | longer joined sentences, less simple; "Parents with children" redundant
+toneq-en-042 D 92 65 80 50 0 | rewrite 1 is the input verbatim; little simplification; near copies
+toneq-en-042 E 97 70 78 45 0 | mostly copies of the input; rewrite 2 reordered awkwardly

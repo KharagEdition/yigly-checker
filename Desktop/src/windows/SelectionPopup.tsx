@@ -3,12 +3,14 @@
 // range and Undo; this window shows them. It never takes the keyboard, so the app keeps its
 // selection: Escape and outside clicks are watched by the core.
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { FooterSlot, InFooter } from "../components/FooterSlot";
 import { SuggestionCard } from "../components/SuggestionCard";
-import { defaultTarget, LANGUAGES, TONES, VOICES } from "../components/Tools";
+import { LanguagePicker } from "../components/LanguagePicker";
+import { defaultTarget, TONES, VOICES } from "../components/Tools";
 import { errorText, ipc } from "../lib/ipc";
 import type { PopupView, SelectionTab, TabState, VersionsView } from "../lib/types";
-import { wantedHeight } from "./CardWindow";
+import { useFitWindow } from "../lib/useFitWindow";
 
 export const SELECTION_TABS: { id: SelectionTab; label: string }[] = [
   { id: "fix", label: "Fix" },
@@ -28,28 +30,31 @@ export function Crown({ size = 12 }: { size?: number }) {
   );
 }
 
+/** Provides the footer the tool tabs show their result buttons in (see components/FooterSlot). */
 export function SelectionPopup({ view }: { view: PopupView | null }) {
+  const [toolFooter, setToolFooter] = useState<HTMLElement | null>(null);
+  return (
+    <FooterSlot.Provider value={toolFooter}>
+      <PopupPanel view={view} setToolFooter={setToolFooter} />
+    </FooterSlot.Provider>
+  );
+}
+
+function PopupPanel({ view, setToolFooter }: { view: PopupView | null; setToolFooter: (el: HTMLElement | null) => void }) {
   const panel = useRef<HTMLDivElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [acting, setActing] = useState(false);
+  // The window follows the content's height (the core clamps it and keeps it on screen), also when
+  // only something inside a tab changes (a result arriving, a version chosen), and content it
+  // cannot show scrolls instead of being cut off.
+  const { forgetCut } = useFitWindow(panel, POPUP_MAX_HEIGHT, ipc.setPopupHeight);
 
   // A new selection (or a new opening) starts without the last one's message.
   const generation = view?.generation ?? 0;
-  useEffect(() => setError(null), [generation]);
-
-  const fit = () => {
-    if (!panel.current) return;
-    const h = wantedHeight(panel.current);
-    panel.current.classList.toggle("fits", h <= POPUP_MAX_HEIGHT);
-    ipc.setPopupHeight(h).catch(() => {});
-  };
-  useLayoutEffect(fit);
   useEffect(() => {
-    if (!panel.current || typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(fit);
-    for (const part of Array.from(panel.current.children)) ro.observe(part);
-    return () => ro.disconnect();
-  });
+    setError(null);
+    forgetCut();
+  }, [generation]);
 
   if (!view || !view.open) return <div className="panel" ref={panel} />;
 
@@ -131,7 +136,7 @@ export function SelectionPopup({ view }: { view: PopupView | null }) {
               key={`t${generation}`}
               tab="translate"
               intro="Translate the selection to:"
-              items={LANGUAGES}
+              items={[]}
               state={view.translate}
               view={view}
               busy={busy}
@@ -145,6 +150,9 @@ export function SelectionPopup({ view }: { view: PopupView | null }) {
           )}
         </div>
       )}
+
+      {/* The tool tabs' result buttons, below the scrolling body (empty, so hidden, until there are some). */}
+      {!view.upgrade && tab !== "fix" && <footer className="panel-foot tool-foot" ref={setToolFooter} />}
 
       {!view.upgrade && tab === "fix" && view.fix.state === "ready" && view.fix.value.sure > 1 && (
         <footer className="panel-foot">
@@ -249,13 +257,17 @@ function ToolTab({
   return (
     <div className="stack">
       <p className="muted">{intro}</p>
-      <div className="opts" role="group">
-        {items.map((i) => (
-          <button key={i.id} type="button" className="chip-btn" aria-pressed={picked === i.id} disabled={loading || busy || view.stale} onClick={() => run(i.id)}>
-            {i.label}
-          </button>
-        ))}
-      </div>
+      {tab === "translate" ? (
+        <LanguagePicker picked={picked} disabled={loading || busy || view.stale} onPick={run} onKeyboard={(on) => ipc.setKeyboard("popup", on)} />
+      ) : (
+        <div className="opts" role="group">
+          {items.map((i) => (
+            <button key={i.id} type="button" className="chip-btn" aria-pressed={picked === i.id} disabled={loading || busy || view.stale} onClick={() => run(i.id)}>
+              {i.label}
+            </button>
+          ))}
+        </div>
+      )}
       {loading && <p className="empty muted">Writing…</p>}
       {state.state === "error" && <TabError message={state.message} retry={state.retry} onRetry={() => picked && run(picked)} />}
       {value && (
@@ -281,30 +293,32 @@ function ToolTab({
               </div>
             ))}
           </div>
-          <div className="row version-actions">
-            <button type="button" className="btn pri" disabled={busy || view.stale} onClick={() => act(() => ipc.selectionReplace(tab, chosen))}>
-              Replace
-            </button>
-            {copy && (
-              <button
-                type="button"
-                className="btn"
-                onClick={() =>
-                  void ipc
-                    .copyText(value.versions[chosen])
-                    .then(() => setCopied("Copied."))
-                    .catch((e) => setCopied(errorText(e)))
-                }
-              >
-                Copy
+          <InFooter>
+            <div className="row version-actions">
+              <button type="button" className="btn pri" disabled={busy || view.stale} onClick={() => act(() => ipc.selectionReplace(tab, chosen))}>
+                Replace
               </button>
-            )}
-            {more && (
-              <button type="button" className="link right" disabled={busy} onClick={() => run(value.option, true)}>
-                3 more
-              </button>
-            )}
-          </div>
+              {copy && (
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() =>
+                    void ipc
+                      .copyText(value.versions[chosen])
+                      .then(() => setCopied("Copied."))
+                      .catch((e) => setCopied(errorText(e)))
+                  }
+                >
+                  Copy
+                </button>
+              )}
+              {more && (
+                <button type="button" className="link right" disabled={busy} onClick={() => run(value.option, true)}>
+                  3 more
+                </button>
+              )}
+            </div>
+          </InFooter>
           {copied && <p className="note">{copied}</p>}
         </div>
       )}

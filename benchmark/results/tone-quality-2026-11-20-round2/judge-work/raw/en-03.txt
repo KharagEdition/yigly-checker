@@ -1,0 +1,35 @@
+toneq-en-015 A 90 90 90 80 0 | "both had a good point" slightly loosens "partly right"; otherwise clean, simple, varied
+toneq-en-015 B 82 90 88 70 1 | rewrite 2 drops "I think" hedge; similar short-sentence skeleton
+toneq-en-015 C 40 55 65 30 2 | 1 and 3 drop "partly"; 3 invents newsletter-converts claim and repeats itself; barely simplified
+toneq-en-015 D 50 50 75 20 2 | 1 and 3 drop "partly" (both right); near copies of input, little simplification
+toneq-en-015 E 92 85 82 80 0 | clean; "It is true that" slightly stiff
+toneq-en-016 A 50 45 50 65 2 | "considerable merit", "substantially correct" overstate kinda right; inflated, not chat; "numerical analysis" invented
+toneq-en-016 B 85 55 55 70 0 | facts kept; inflated "preponderance", "predominant share", "remains attributable"; reads as paper not chat
+toneq-en-016 C 75 70 70 75 1 | 3 "greatest share" weaker than most; 2 "have merit" loses partly; "influx" inflated
+toneq-en-016 D 35 45 50 65 3 | overstates ("considerable merit", "largely accurate"); past tense loses "still"; "subscribers", "campaigns" added
+toneq-en-016 E 92 78 82 75 0 | hedges kept, measured and still chat-like; clean
+toneq-en-017 A 95 88 88 40 0 | clean but only opener changes; near copies
+toneq-en-017 B 88 85 85 80 0 | clean; 3 adds "it was rough" restatement, slightly wordy
+toneq-en-017 C 85 85 85 60 0 | 2 "was a failure" slightly stronger; "Nevertheless" bit formal; similar skeleton
+toneq-en-017 D 95 85 78 35 0 | 3 awkward "I will not hide it:"; near copies beyond opener
+toneq-en-017 E 85 80 78 70 0 | 1 keeps "not going to lie"; 2 attaches "in front of everyone" to timeouts, awkward
+toneq-en-018 A 75 70 70 80 1 | 3 "on the spot" loses in front of everyone; 2 barely shorter; dash and fragment
+toneq-en-018 B 70 88 78 85 1 | 3 drops Priya and turns "want" into "scheduled"; otherwise tight and varied
+toneq-en-018 C 92 65 85 70 0 | facts kept; 1 barely shorter than input
+toneq-en-018 D 95 40 85 20 0 | barely shorter; near-identical copies of input
+toneq-en-018 E 95 60 82 45 0 | facts kept; 1 and 2 barely shorter, similar
+toneq-en-019 A 95 90 90 85 0 | clean; "before then" a tiny addition
+toneq-en-019 B 92 70 65 65 0 | stiff "I would like to inquire", "Please advise"; letter-like for chat
+toneq-en-019 C 92 78 72 75 0 | "Quick inquiry" odd; dash; "retrieve" stiff
+toneq-en-019 D 82 78 70 80 1 | 3 adds "arrive in time" reason; 2 "arrange picking up" awkward
+toneq-en-019 E 92 70 70 75 0 | 2 and 3 padded, "The reason I am asking is" longer than needed
+toneq-en-020 A 95 90 90 75 0 | clean
+toneq-en-020 B 82 90 88 75 1 | 3 "Friday" singular instead of every Friday
+toneq-en-020 C 82 90 85 80 1 | 3 "Do we close" shifts point of view
+toneq-en-020 D 85 88 82 80 0 | 1 "also need" weakens the reason link; otherwise clean
+toneq-en-020 E 92 70 65 75 0 | 2 and 3 wordy and repetitive, not short sentences for simple
+toneq-en-021 A 95 88 82 70 0 | clean; stray period after signature; 2 drops greeting word
+toneq-en-021 B 92 72 65 75 0 | stiff "kindly advise me as to when"; stock closers
+toneq-en-021 C 90 78 70 55 0 | stock closers each; same skeleton
+toneq-en-021 D 75 70 65 80 1 | 3 turns invoice into "my message of 3 March"; "remains outstanding", "these funds" stiff
+toneq-en-021 E 97 90 85 65 0 | clean; similar structure across rewrites

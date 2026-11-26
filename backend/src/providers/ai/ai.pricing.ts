@@ -21,7 +21,7 @@ const MODEL_PRICING: Record<string, { inputPerMillion: number; outputPerMillion:
   'gpt-5-nano':            { inputPerMillion: 0.15, outputPerMillion: 0.60 }, // Estimated, update when official pricing available
   'claude-opus-4-6':       { inputPerMillion: 15.00, outputPerMillion: 75.00 },
   // English model chain (OpenRouter, pinned hosts)
-  'inclusionai/ling-3.0-flash':   { inputPerMillion: 0.021, outputPerMillion: 0.063, cachedInputPerMillion: 0.0042 }, // Novita
+  'inclusionai/ling-3.0-flash':   { inputPerMillion: 0.021, outputPerMillion: 0.063, cachedInputPerMillion: 0.0042 }, // Ant Digital fp8, after a 65% discount (2026-11-25; list 0.06/0.18/0.012)
   'deepseek/deepseek-v4-flash':   { inputPerMillion: 0.09,  outputPerMillion: 0.18,  cachedInputPerMillion: 0.018 },  // DeepInfra fp8
   'deepseek/deepseek-v4.1-flash': { inputPerMillion: 0.14,  outputPerMillion: 0.42,  cachedInputPerMillion: 0.0042 }, // DeepInfra fp8
   // Tibetan model chain: OpenRouter list prices (benchmark/models.json); cached price not measured yet

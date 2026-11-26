@@ -1,5 +1,5 @@
 /**
- * Grammar system prompt — Tibetan-first, English secondary.
+ * Grammar system prompt for Tibetan and every language except English (English: grammar.prompt.en.ts).
  *
  * TOKEN-OPTIMIZED OUTPUT
  * ──────────────────────
@@ -17,6 +17,7 @@
  * template interpolation. Only {text} is a real template variable.
  */
 import { HONORIFIC_PAIRS, HUMBLE_PAIRS } from '../../utils/tibetan/honorifics';
+import { ENGLISH_CLARITY_HUMAN, ENGLISH_CLARITY_PROMPT, ENGLISH_GRAMMAR_HUMAN, ENGLISH_GRAMMAR_PROMPT } from './grammar.prompt.en';
 
 export const GRAMMAR_SYSTEM_PROMPT = `You are a Tibetan/English grammar checker.
 
@@ -80,3 +81,35 @@ Common plain → honorific words: ${pairList(HONORIFIC_PAIRS)}.
 Plain → humble words (the writer's own act toward a respected person): ${pairList(HUMBLE_PAIRS)}.`;
 
 export const GRAMMAR_HUMAN_TEMPLATE = `Check and correct this text:\n{text}`;
+
+// ── Prompt per language and mode ──────────────────────────────────────────────
+
+export const GRAMMAR_MODES = ['grammar', 'clarity'] as const;
+export type GrammarMode = (typeof GRAMMAR_MODES)[number];
+
+export interface GrammarPrompt {
+  system: string;
+  human: string;
+  /** The mode the prompt really does: clarity is English only, any other language gets the grammar check. */
+  mode: GrammarMode;
+  /**
+   * What the cache version is built from. For Tibetan and other languages these are the same parts as
+   * before English got its own prompts, so their cached answers stay valid.
+   */
+  cacheParts: string[];
+}
+
+/**
+ * The prompt for one check. English has its own short prompts per mode (grammar.prompt.en.ts, chosen by the
+ * benchmark in docs/engineering/GRAMMAR-QUALITY.md). Tibetan and every other language keep the shared
+ * prompt above (Tibetan with its checklist when the hints are on) and always get the grammar check.
+ */
+export function buildGrammarPrompt(language: string, mode: GrammarMode, tibetanHints = false): GrammarPrompt {
+  if (language === 'en') {
+    return mode === 'clarity'
+      ? { system: ENGLISH_CLARITY_PROMPT, human: ENGLISH_CLARITY_HUMAN, mode, cacheParts: [ENGLISH_CLARITY_PROMPT, ENGLISH_CLARITY_HUMAN] }
+      : { system: ENGLISH_GRAMMAR_PROMPT, human: ENGLISH_GRAMMAR_HUMAN, mode: 'grammar', cacheParts: [ENGLISH_GRAMMAR_PROMPT, ENGLISH_GRAMMAR_HUMAN] };
+  }
+  const addendum = language === 'bo' && tibetanHints ? GRAMMAR_TIBETAN_ADDENDUM : '';
+  return { system: GRAMMAR_SYSTEM_PROMPT + addendum, human: GRAMMAR_HUMAN_TEMPLATE, mode: 'grammar', cacheParts: [GRAMMAR_SYSTEM_PROMPT, addendum, GRAMMAR_HUMAN_TEMPLATE] };
+}

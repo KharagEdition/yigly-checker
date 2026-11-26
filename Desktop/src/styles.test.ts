@@ -21,6 +21,13 @@ describe("card scrollbar", () => {
   it("is always drawn, on the body and on the chosen version", () => {
     expect(rule(".panel-body::-webkit-scrollbar")).toMatch(/width:\s*12px/);
     expect(rule(".version::-webkit-scrollbar")).toMatch(/width:\s*12px/);
+    expect(rule(".lang-list::-webkit-scrollbar")).toMatch(/width:\s*12px/);
+  });
+
+  it("gives the language list the same pill as the body, and about five rows", () => {
+    expect(rule(".lang-list::-webkit-scrollbar-thumb")).toMatch(/border-width:\s*0 5px 0 3px/);
+    expect(rule(".lang-list")).toMatch(/overflow-y:\s*auto/);
+    expect(rule(".lang-list")).toMatch(/max-height:\s*160px/);
   });
 
   it("is a thin pill set in from the card's border (transparent edges, clipped to the padding)", () => {

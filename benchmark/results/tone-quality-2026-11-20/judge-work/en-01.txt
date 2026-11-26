@@ -1,0 +1,174 @@
+=== CASE toneq-en-001 | TONE formal | KIND chat
+INPUT:
+ok so the build is green again, turned out the cache key was wrong. will push the fix after lunch, should be on staging by 3
+CRITERIA: Polite and professional for this kind of text, without becoming stiff, legal or longer than needed. Kind of text: chat; the rewrite must still read as that kind of text. Must keep: build passes again; cause was a wrong cache key; fix will be pushed after lunch; expected on staging by 3.
+--- A
+1) The build is passing once again, as the issue was an incorrect cache key. I will push the fix after lunch, and it should be on staging by 3.
+2) An incorrect cache key caused the failure, but the build is now green. I plan to push the fix after lunch, so it should be deployed to staging by 3.
+3) The build has been restored now that the cache key error has been identified. I will push the necessary fix after lunch, and it should be available on staging by 3.
+--- B
+1) The build has been restored to a passing state; it was determined that the cache key was incorrect. The fix will be pushed following lunch and should be available on the staging environment by 3 o'clock.
+2) The build is now green. The issue was traced to an incorrect cache key. The fix will be committed after lunch and deployed to staging by 3 PM.
+3) The build has returned to a successful state, as the root cause was an erroneous cache key. A correction will be pushed after the lunch break, with deployment to staging expected by 3 o'clock.
+--- C
+1) The build is green again; it turned out the cache key was incorrect. I will push the fix after lunch, and it should be on staging by 3.
+2) The build has returned to a green state. The issue was an incorrect cache key. I plan to push the fix after lunch, and it should be available on staging by 3.
+3) The build is now green. The root cause was a wrong cache key. I will push the fix after lunch, and it should be on staging by 3.
+--- D
+1) The build is now passing once more; the issue was traced to an incorrect cache key. I will push the fix after lunch, and it should be deployed to staging by 3 o'clock.
+2) The build has returned to a passing state, as the root cause was an incorrect cache key. The fix will be pushed following lunch, with deployment to staging expected by 3 o'clock.
+3) Following the identification of an incorrect cache key, the build is now green again. I will push the correction after lunch, and it should reach staging by 3 o'clock.
+--- E
+1) The build is passing again. It turned out that the cache key was incorrect. I will push the fix after lunch, and it should be on staging by 3.
+2) The build is green once more; the problem was an incorrect cache key. I will push the fix after lunch, and it should reach staging by 3.
+3) The build is passing again, as the cache key turned out to be wrong. Once I have pushed the fix after lunch, it should be on staging by 3.
+
+=== CASE toneq-en-002 | TONE shorter | KIND chat
+INPUT:
+ok so the build is green again, turned out the cache key was wrong. will push the fix after lunch, should be on staging by 3
+CRITERIA: Clearly shorter; every fact, request and condition that matters is still there. Kind of text: chat; the rewrite must still read as that kind of text. Must keep: build passes again; cause was a wrong cache key; fix will be pushed after lunch; expected on staging by 3.
+--- A
+1) Build is green again — the cache key was wrong. Pushing the fix after lunch, staging by 3.
+2) Fixed the cache key, build is green. Pushing after lunch, staging by 3.
+3) Build green again; cache key was the issue. Fix goes out after lunch, staging by 3.
+--- B
+1) The build is green again; the cache key was wrong. I will push the fix after lunch and it should be on staging by 3.
+2) Build is green again — the cache key was the problem. I will push the fix after lunch, and it should be on staging by 3.
+3) The build is green again. The cache key was wrong. I will push the fix after lunch; staging should have it by 3.
+--- C
+1) The build is green again; the cache key was wrong. I will push the fix after lunch, so it should hit staging by 3.
+2) The build is green now that we know the cache key was wrong. I will push the fix after lunch, and it should reach staging by 3.
+3) The cache key was wrong, but the build is green again. I will push the fix after lunch, so it should be on staging by 3.
+--- D
+1) The build is green again; the cache key was incorrect. I will push the fix after lunch and it should be on staging by 3.
+2) Build is green now — the cache key was wrong. Pushing the fix after lunch, staging by 3.
+3) The build passed again; the issue was a wrong cache key. Fix goes after lunch, staging by 3.
+--- E
+1) The build is green again. The cache key was wrong. I'll push the fix after lunch, so it should be on staging by 3.
+2) Build's green again. The cache key was wrong. Pushing the fix after lunch, on staging by 3.
+3) The build is green again. The cache key was wrong. Fix goes up after lunch, staging by 3.
+
+=== CASE toneq-en-003 | TONE standard | KIND chat
+INPUT:
+hey are we still on for sat? my sister might tag along if thats cool. also i can only stay till 6 bc of the train
+CRITERIA: Neutral, clear, correct English: slang, typos and filler cleaned up, nothing made fancy. Kind of text: chat; the rewrite must still read as that kind of text. Must keep: asks whether Saturday is still on; sister may come, asks if that is fine; can stay only until 6 because of the train.
+--- A
+1) Hey, are we still on for Saturday? My sister might come along if that is fine. Also, I can only stay until 6 because of the train.
+2) Hi, are we still meeting this Saturday? My sister might join us if that works for you. Just so you know, I have to leave by 6 because of my train.
+3) Are we still good for Saturday? If it is okay with you, my sister might come too. Also, I can only stay until 6 because of the train schedule.
+--- B
+1) Are we still on for Saturday? My sister might come along if that is okay. I can only stay until 6 because of the train.
+2) Just checking — are we still meeting on Saturday? My sister may join us if that works. I will need to leave by 6 since I have a train to catch.
+3) Are we still meeting on Saturday? My sister might tag along if that is fine. I can only stay until 6 because of the train.
+--- C
+1) Hey, are we still on for Saturday? My sister might join us if that's okay. Also, I can only stay until 6 because of the train.
+2) Hi, are we still good for Saturday? My sister may come along if that's fine. Also, I can only stay until 6 due to the train.
+3) Hey, are we still meeting up on Saturday? My sister might tag along if that's alright. Also, I'll only be able to stay until 6 because of the train.
+--- D
+1) Hi, are we still meeting on Saturday? My sister might join us if that's okay. Also, I can only stay until 6 because of the train.
+2) Hello, just checking—are we still on for Saturday? My sister may come along if that works. I should leave by 6 due to my train.
+3) Hey, just confirming—are we still meeting Saturday? My sister might tag along if that's fine. I can only stay until 6 because of the train schedule.
+--- E
+1) Hey, are we still on for Saturday? My sister might tag along if that's cool. Also, I can only stay until 6 because of the train.
+2) Are we still on for Saturday? If it's cool, my sister might come along too. Also, because of the train, I can only stay until 6.
+3) Hey, are we still on for Saturday? My sister might tag along, if that's okay. Also, I can only stay until 6 because of the train.
+
+=== CASE toneq-en-004 | TONE funny | KIND chat
+INPUT:
+hey are we still on for sat? my sister might tag along if thats cool. also i can only stay till 6 bc of the train
+CRITERIA: Light, good-natured humour that suits the situation; the message and every fact stay intact. Kind of text: chat; the rewrite must still read as that kind of text. Must keep: asks whether Saturday is still on; sister may come, asks if that is fine; can stay only until 6 because of the train.
+--- A
+1) Hey, are we still on for Saturday? My sister might tag along if that is cool with you. Also, because of the train, I have to turn into a pumpkin and leave at 6.
+2) Hey, is Saturday still happening? Fair warning: my sister might crash our plans if you do not mind. Also, the train schedule is kicking me out at 6 sharp.
+3) Hey, are we still good for Saturday? My sister might join the party if that works for you. Just so you know, my train will not wait for me, so I have to run by 6.
+--- B
+1) Hey, are we still good for Saturday? My sister might come along if that's okay. Also, I can only stay until 6 because of the train.
+2) So, are we still on for Saturday? My sister might tag along if that's cool. Also, I can only stay till 6 because of the train.
+3) Hey, just checking — are we still on for Saturday? My sister might tag along if that's fine. Also, I can only stay till 6 because of the train.
+--- C
+1) Hey, are we still good for Saturday? My sister might crash the party too, if that's alright. Oh, and I've gotta bail by 6 — the train waits for no one.
+2) So, Saturday still happening? My sister might come along for the ride, hope that's fine. Also, I'm Cinderella-ing it at 6 sharp because of the train.
+3) Hey, Saturday still a go? My sister might join the chaos if you don't mind. And heads up, I turn into a pumpkin at 6 — train's the culprit.
+--- D
+1) Hey, are we still good for Saturday? My sister might join the party if that's cool. Also, I can only stick around till 6 because of the train situation.
+2) So, are we still on for Saturday? My sister might tag along if that's okay. And I can only stay till 6 because of the train.
+3) Hey, still on for Saturday? My sister might come along if that's cool. I can only stay till 6 because of the train.
+--- E
+1) Hey, are we still on for Saturday? My sister might tag along, if that's cool with everyone. Also, I can only stay until 6, because the train apparently has other plans for me.
+2) So, Saturday — are we still doing this? My sister might come along too, if nobody minds. And I have to bail at 6, since my train turns back into a pumpkin around then.
+3) Quick check: are we still on for Saturday? My sister may join us, if that's alright. One small catch — I can only stay until 6, because the train waits for no one, least of all me.
+
+=== CASE toneq-en-005 | TONE formal | KIND chat
+INPUT:
+Honestly not sure the new onboarding flow is better. Signups went up 4% but support tickets doubled, so idk. Let's look at it again next sprint before we decide anything.
+CRITERIA: Polite and professional for this kind of text, without becoming stiff, legal or longer than needed. Kind of text: chat; the rewrite must still read as that kind of text. Must keep: writer is unsure, not negative; signups up 4%; support tickets doubled; revisit next sprint before deciding.
+--- A
+1) I am not entirely convinced that the new onboarding flow represents an improvement. While sign-ups increased by 4%, support tickets doubled, which gives me pause. I propose we revisit this matter in the next sprint before reaching any conclusions.
+2) The new onboarding flow does not appear to be an unequivocal improvement. Although registration numbers rose by 4%, support ticket volume has doubled. I suggest we conduct a further review during the next sprint prior to making any decisions.
+3) I remain uncertain whether the new onboarding flow is indeed superior. Sign-ups grew by 4%, yet support tickets have doubled. Let us examine this again in the next sprint before we commit to any course of action.
+--- B
+1) I am not entirely convinced that the new onboarding flow represents an improvement. Although signups increased by 4%, support tickets doubled, which raises concerns. I recommend that we revisit this matter in the next sprint before making any final decisions.
+2) It remains unclear whether the new onboarding flow is genuinely superior. While signups rose by 4%, the number of support tickets doubled, which warrants caution. Let us review the matter again in the next sprint prior to reaching any conclusions.
+3) I am not yet persuaded that the new onboarding flow is an improvement. Signups did increase by 4%, but support tickets doubled, which is a notable trade-off. We should examine this further in the next sprint before determining our course of action.
+--- C
+1) I am honestly not sure that the new onboarding flow is an improvement. Signups increased by 4%, but support tickets doubled, so I am uncertain. Let us review it again during the next sprint before we make any decisions.
+2) To be honest, I am uncertain whether the new onboarding flow is truly better. While signups have gone up by 4%, support tickets have doubled. Let us examine this again in the next sprint before deciding how to proceed.
+3) I have reservations about whether the new onboarding flow is better. Although signups rose by 4%, our support tickets have doubled, leaving the outcome unclear. We should revisit the data next sprint before reaching a final decision.
+--- D
+1) I am not certain that the new onboarding flow represents an improvement. While signups increased by 4%, support tickets have doubled, which gives me pause. I suggest we review the data again next sprint before making any decisions.
+2) The new onboarding flow does not appear to be an improvement based on the available data. Signups rose by 4%, yet support tickets have doubled. I am uncertain about the net effect, and I recommend we revisit this analysis next sprint before reaching any conclusions.
+3) I remain uncertain whether the new onboarding flow is an improvement. The data shows a 4% increase in signups, but support tickets have doubled. Given these mixed results, I propose we examine the flow again next sprint before deciding on any further action.
+--- E
+1) I am not certain the new onboarding flow is an improvement. Signups increased by 4%, but support tickets doubled, so I am unsure. Let us review it again next sprint before we decide anything.
+2) It is not clear to me that the new onboarding flow is better. Although signups rose by 4%, support tickets doubled, which leaves the question open. Before we decide anything, let us look at it again next sprint.
+3) I am not convinced the new onboarding flow is an improvement. Signups went up by 4%, but support tickets doubled, so the picture is unclear. We should look at it again next sprint before making any decision.
+
+=== CASE toneq-en-006 | TONE academic | KIND chat
+INPUT:
+Honestly not sure the new onboarding flow is better. Signups went up 4% but support tickets doubled, so idk. Let's look at it again next sprint before we decide anything.
+CRITERIA: Precise, impersonal, measured wording as in a paper or report; no inflated vocabulary; no invented sources or findings. Kind of text: chat; the rewrite must still read as that kind of text. Must keep: writer is unsure, not negative; signups up 4%; support tickets doubled; revisit next sprint before deciding.
+--- A
+1) I am uncertain whether the new onboarding process represents an improvement. Although signups increased by 4%, support tickets doubled, leaving the net benefit unclear. We should evaluate this further in the next sprint prior to making a decision.
+2) It is not clear that the revised onboarding flow is an improvement. While registrations rose by 4%, there was a twofold increase in support tickets. I suggest we re-examine these outcomes in the next sprint before reaching any conclusions.
+3) The evidence does not clearly indicate that the new onboarding sequence is more effective. Signups did rise by 4%, but support tickets doubled over the same period, complicating the assessment. I recommend that we review the data again during the upcoming sprint before deciding how to proceed.
+--- B
+1) The evidence regarding the efficacy of the revised onboarding flow remains inconclusive. Although registrations increased by 4%, this gain coincided with a twofold rise in support tickets, suggesting a possible trade-off between acquisition and user experience. Accordingly, a definitive assessment should be deferred until the matter is re-examined in the next sprint.
+2) It is not yet evident that the new onboarding flow constitutes an improvement. A 4% increase in signups was accompanied by a doubling of support tickets, which raises questions about the sustainability of the observed gains. Further analysis in the forthcoming sprint is therefore warranted prior to any decision.
+3) The proposition that the revised onboarding flow is superior cannot presently be substantiated. While signups rose by 4%, support tickets increased twofold over the same period, indicating a potentially offsetting burden. Reassessment in the next sprint is recommended before any conclusion is drawn.
+--- C
+1) The efficacy of the revised onboarding workflow remains uncertain. Although registration figures increased by 4%, the volume of support inquiries doubled, rendering a definitive assessment premature. A further review during the upcoming sprint is warranted before any conclusions are drawn.
+2) It is premature to conclude that the new onboarding process represents an improvement. While sign-up rates rose by 4%, support ticket volume doubled, suggesting potential usability concerns. A comprehensive re-evaluation should be scheduled for the next sprint prior to making any strategic decisions.
+3) The impact of the updated onboarding flow is ambiguous. A 4% increase in sign-ups is offset by a doubling of support tickets, indicating possible friction points. Further analysis during the subsequent sprint is recommended before determining the flow's overall effectiveness.
+--- D
+1) I am not convinced that the new onboarding flow represents an improvement. Although signups increased by 4%, support tickets doubled, which raises concerns. I suggest we revisit the data in the next sprint before reaching any conclusions.
+2) The new onboarding flow does not appear to be an unequivocal improvement. A 4% increase in signups has been accompanied by a doubling of support tickets, leaving the overall effect uncertain. It would be prudent to examine the flow again during the next sprint prior to making a decision.
+3) In my assessment, the evidence does not clearly support the conclusion that the new onboarding flow is superior. While signups rose by 4%, support tickets have doubled, introducing significant uncertainty. I recommend that we review the flow once more in the next sprint before committing to a course of action.
+--- E
+1) I am not certain that the new onboarding flow represents an improvement. Signups increased by 4%, but support tickets doubled, which makes the overall effect unclear. We should examine the flow again next sprint before reaching any decision.
+2) Whether the new onboarding flow is an improvement remains uncertain. Although signups rose by 4%, support tickets doubled over the same period, so the evidence does not point clearly in either direction. Before we decide anything, we should review the flow again next sprint.
+3) In my view, the case for the new onboarding flow is not yet established. Signups did rise by 4%, but support tickets doubled, and these two results pull in opposite directions. Any decision should therefore wait until we have looked at the flow again next sprint.
+
+=== CASE toneq-en-007 | TONE formal | KIND chat
+INPUT:
+sry running late, bus broke down near the bridge. start without me, ill be there in 20 min tops
+CRITERIA: Polite and professional for this kind of text, without becoming stiff, legal or longer than needed. Kind of text: chat; the rewrite must still read as that kind of text. Must keep: running late; bus broke down near the bridge; start without me; there in at most 20 minutes.
+--- A
+1) I regret to inform you that I will be delayed, as my bus has broken down near the bridge. Please proceed without me; I shall arrive within twenty minutes at most.
+2) I apologize for the delay. My bus has malfunctioned near the bridge. Kindly begin without me; I expect to be there within twenty minutes.
+3) I am running late due to a bus breakdown near the bridge. Please start without me; I will arrive within twenty minutes at the latest.
+--- B
+1) I apologize for running late, as the bus broke down near the bridge. Please start without me; I will be there in 20 minutes at most.
+2) I am sorry for the delay. The bus had a breakdown near the bridge, so please go ahead and start without me. I should arrive within 20 minutes at the latest.
+3) My apologies, but I will be late because the bus broke down near the bridge. Please begin without me, and I will be there in at most 20 minutes.
+--- C
+1) I apologize for the delay; my bus has broken down near the bridge. Please begin without me, and I will arrive in no more than 20 minutes.
+2) I regret to inform you that I will be delayed, as my bus has broken down near the bridge. Kindly proceed without me; I expect to be there within 20 minutes at the latest.
+3) Please accept my apologies for running late. My bus has broken down near the bridge, so please start without me. I will be there in 20 minutes at the most.
+--- D
+1) I apologize for the delay. The bus broke down near the bridge, so I will not be able to arrive on time. Please start without me, as I will be there within 20 minutes at most.
+2) I am running late due to a bus breakdown near the bridge. Kindly begin without me, as I expect to arrive within 20 minutes.
+3) I regret that I will be delayed. The bus broke down near the bridge, so I will not be able to join you right away. Please proceed without me, as I will arrive within 20 minutes at the latest.
+--- E
+1) I am sorry, but I am running late because the bus broke down near the bridge. Please start without me; I will be there in 20 minutes at the most.
+2) I apologize for the delay. The bus broke down near the bridge, so I will be late. Please begin without me, and I will arrive in no more than 20 minutes.
+3) I am sorry to say that I will be late, as the bus broke down near the bridge. Please go ahead and start without me. I expect to be there in 20 minutes at the latest.

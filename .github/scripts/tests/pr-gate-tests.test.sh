@@ -58,7 +58,7 @@ git add -A && git commit -qm "big rust change without a test"
 out=$(gate_tests "$WORK/notest")
 result "a large source change without a test still fails the rule" "desktop: code changed but no tests changed" "$out"
 
-# 4. Browser extension area (Extension/ and shared/review-fixtures/).
+# 4. Browser extension area (Extension/, shared/review-fixtures/, shared/basic-check/, shared/rule-fixtures/).
 gate_areas() { (cd "$1" && GITHUB_ACTIONS=false GITHUB_OUTPUT= bash "$GATE" areas "$(git rev-list --max-parents=0 HEAD)" HEAD 2>&1); }
 new_repo "$WORK/ext"
 mkdir -p Extension/src/core && echo 'export const a = 1;' > Extension/src/core/a.ts
@@ -91,6 +91,16 @@ out=$(gate_areas "$WORK/fixtures")
 result "review fixtures mark the extension area" "extension=true" "$out"
 result "review fixtures do not rebuild Android" "android=false" "$out"
 result "review fixtures do not rebuild iOS" "ios=false" "$out"
+
+for f in shared/basic-check/split.ts shared/rule-fixtures/script-split.json; do
+  new_repo "$WORK/split-$(basename "$f")"
+  mkdir -p "$(dirname "$f")" && echo '{}' > "$f"
+  git add -A && git commit -qm "basic check shared file"
+  out=$(gate_areas "$WORK/split-$(basename "$f")")
+  result "$f marks the extension area" "extension=true" "$out"
+  result "$f does not rebuild Android" "android=false" "$out"
+  result "$f does not rebuild iOS" "ios=false" "$out"
+done
 
 new_repo "$WORK/keyboard"
 mkdir -p shared/keyboard-fixtures && echo '[]' > shared/keyboard-fixtures/a.json

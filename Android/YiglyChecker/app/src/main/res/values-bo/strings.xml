@@ -44,6 +44,8 @@
     <string name="tone_simple_desc">གོ་བདེ་བ།</string>
     <string name="tone_standard">རྒྱུན་ལྡན།</string>
     <string name="tone_standard_desc">འདུ་འགོད་སྒྲ་གདངས།</string>
+    <string name="tone_friendly">མཛའ་མཐུན།</string>
+    <string name="tone_friendly_desc">མཛའ་མཐུན་སྒྲ་གདངས།</string>
     <string name="tone_longer">རིང་བ།</string>
     <string name="tone_longer_desc">རྒྱས་པར་བཤད་པ།</string>
     <string name="tone_shorter">ཐུང་བ།</string>

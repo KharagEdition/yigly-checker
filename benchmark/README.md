@@ -127,6 +127,49 @@ node benchmark/scripts/report.mjs --run <name>                       # report.md
 - **Scoring:** three scores per answer. **Auto** (code), **Judge** (Claude reading every answer, no API key, blind shuffled labels, `JUDGE_GUIDE.md`) and **Combined = 70% Judge + 30% Auto**, which ranks the models: per task (grammar, tone, humanize) and overall. See `RUBRICS.md` §0. A native reviewer's judgments can sit beside Claude's in `judgments/<name>/`.
 - **Charts:** every report also writes `charts.html`, a tab per task with ranking, score vs cost, score vs speed, judge vs automatic, criteria heatmap, length breakdown and a sortable table.
 
+## Tone quality: comparing versions of the tone prompt
+
+`data/tone/*` asks for one rewrite per case, so it cannot tell whether the app's three variations differ, and its cases do not name the kind of text. A second, smaller set does:
+
+- `data/tone-quality/en.jsonl`: 84 cases (42 inputs, each in 2 tones): chat messages, emails, short essays, lists, and texts full of names, numbers and links.
+- `data/tone-quality/bo.jsonl`: 15 Tibetan cases. Written by an AI and **not yet checked by a native speaker**: treat its scores as provisional.
+
+The cases use the tone schema (`SCHEMA.md`) with ids `toneq-<lang>-NNN`. They are not in `manifest.json`, so the main runs and their counts are unchanged.
+
+```bash
+node benchmark/scripts/tone-quality.mjs validate
+node benchmark/scripts/tone-quality.mjs run --run <name> --arm baseline --prompt-ref origin/main   # the prompt on main
+node benchmark/scripts/tone-quality.mjs run --run <name> --arm new                                 # the prompt in the working tree
+node benchmark/scripts/tone-quality.mjs queue --run <name>                                         # blind judge chunks
+# judges score judge-work/<chunk>.txt into judge-work/raw/<chunk>.txt (RUBRICS.md §3b)
+node benchmark/scripts/tone-quality.mjs report --run <name>                                        # report.md + summary.json
+```
+
+It uses the first model of the app's chain for each language unless `--models` is given, pinned to the hosts the app uses, and asks for 3 variations. Scores: meaning kept, tone fit, naturalness and variety from the judge, plus automatic checks (`RUBRICS.md` §3b). First results and the method are in `docs/engineering/TONE-QUALITY.md`.
+
+## Grammar quality: comparing versions of the English grammar and grammar + clarity prompts
+
+- **Grammar mode** uses `data/grammar/en.jsonl` (354 cases with a reference answer), scored by code: F0.5,
+  precision, strict and lenient recall, exact match, error-free texts changed, minimal edit. Where prompts
+  disagree, `gqueue` builds a blind judge queue (a single reference misses other valid fixes).
+- **Clarity mode** uses `data/grammar-clarity/en.jsonl`: 62 English texts (wordy, tangled, passive, vague,
+  errors, 10 clear texts that must stay, facts, casual, technical, lists, mixed script), ids `clarity-en-NNN`,
+  judged blind (`RUBRICS.md` §1b). Not in `manifest.json`.
+- Candidate prompts live in `research/grammar-prompts/` (one module per version).
+
+```bash
+node benchmark/scripts/grammar-quality.mjs validate
+node benchmark/scripts/grammar-quality.mjs run --run <name> --arm main --prompt ref:origin/main --data grammar
+node benchmark/scripts/grammar-quality.mjs run --run <name> --arm g4 --prompt file:benchmark/research/grammar-prompts/g4-kinds-runons.mjs --data grammar
+node benchmark/scripts/grammar-quality.mjs run --run <name> --arm app --prompt tree:clarity --data clarity   # the working tree's prompt
+node benchmark/scripts/grammar-quality.mjs auto --run <name>                                  # grammar data, code scores
+node benchmark/scripts/grammar-quality.mjs gqueue --run <name> --arms main,g4 --model <id>    # judge where they differ
+node benchmark/scripts/grammar-quality.mjs queue --run <name>                                 # clarity data, blind judge
+node benchmark/scripts/grammar-quality.mjs report --run <name>   |   greport --run <name>
+```
+
+Default model: Ling 3.0 Flash; add `--models` for others. Results and method: `docs/engineering/GRAMMAR-QUALITY.md`.
+
 ## Before a run counts (checklist)
 
 1. `validate.mjs` passes and `manifest.json` counts match the data files.
