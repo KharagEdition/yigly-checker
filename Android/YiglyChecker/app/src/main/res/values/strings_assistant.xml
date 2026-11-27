@@ -39,7 +39,12 @@
     <string name="a_quota_desc_day_no_time">You\'ve used all %1$s words for today. They come back tomorrow, or upgrade for more.</string>
     <string name="a_quota_desc_month_no_date">You\'ve used all %1$s words for this month. Upgrade to Premium for unlimited words.</string>
     <string name="a_quota_desc">You\'ve used all your words for now. Try again later, or upgrade for more.</string>
+    <!-- Old servers' daily Premium cap (no details.scope). Rolling fair use uses a_fair_use_paused_*. -->
     <string name="a_fair_use_desc">You\'ve reached today\'s fair-use limit. Please try again tomorrow.</string>
+    <!-- Premium fair use (details.scope = "fair-use"): no word numbers, no upgrade. %1$s = local time, or date and time. -->
+    <string name="a_fair_use_title">AI is paused for now</string>
+    <string name="a_fair_use_paused_until">You\'ve reached the fair-use limit for AI. AI is back at %1$s. Rule-based grammar fixes still work.</string>
+    <string name="a_fair_use_paused_no_time">You\'ve reached the fair-use limit for AI. AI is back in a few hours. Rule-based grammar fixes still work.</string>
     <string name="a_extras_title">Rewrite, Translate and Write are locked</string>
     <string name="a_extras_desc">%1$s includes %2$s words a day for Rewrite, Translate and Write. Upgrade to keep using them — grammar checks still work.</string>
     <string name="a_extras_locked">Locked for today</string>

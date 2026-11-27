@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Tibetan for the assistant (values/strings_assistant.xml). Strings not listed here fall back to English.
+    TODO(bo, native review): the strings below are an AI DRAFT, not checked by a native Tibetan speaker.
+    A native speaker must review and correct each value before release. Keep %1$s (the local time).
+-->
+<resources>
+    <string name="a_fair_use_title">AI གནས་སྐབས་མཚམས་འཇོག་བྱས་ཡོད།</string>
+    <string name="a_fair_use_paused_until">ཁྱེད་ཀྱིས་ AI བེད་སྤྱོད་ཀྱི་ཚད་གཞི་ལ་སླེབས་ཟིན། AI %1$s ལ་ཡང་བསྐྱར་སྤྱོད་ཐུབ། སྒྲིག་གཞིའི་བརྡ་སྤྲོད་ཞུ་དག་ད་དུང་སྤྱོད་ཐུབ།</string>
+    <string name="a_fair_use_paused_no_time">ཁྱེད་ཀྱིས་ AI བེད་སྤྱོད་ཀྱི་ཚད་གཞི་ལ་སླེབས་ཟིན། AI ཆུ་ཚོད་འགའ་ཤས་རྗེས་ཡང་བསྐྱར་སྤྱོད་ཐུབ། སྒྲིག་གཞིའི་བརྡ་སྤྲོད་ཞུ་དག་ད་དུང་སྤྱོད་ཐུབ།</string>
+</resources>
