@@ -45,6 +45,8 @@ final class AssistantModel: ObservableObject {
 
     @Published var feature: Feature = .check
     @Published private(set) var checkPhase: Phase = .idle
+    /// Above the Tibetan rules' fixes: the AI check is on its way, or failed (`ReviewSession`).
+    @Published private(set) var checkBanner: ReviewSession.Banner?
     @Published private(set) var translatePhase: Phase = .idle
     @Published private(set) var humanizePhase: Phase = .idle
     @Published private(set) var rewrite = AssistantRewriteState()
@@ -80,6 +82,9 @@ final class AssistantModel: ObservableObject {
     private var calls: [Feature: AICall] = [:]
     /// Review's check and its fixes (YiglyCore, tested); `checkPhase` mirrors its phase.
     private var review: ReviewSession!
+    /// The Tibetan grammar rules on this device (JavaScriptCore, about 1–2 MB once loaded): their
+    /// fixes show while the AI check runs. Loaded on the first Tibetan check, freed by `releaseRules`.
+    private let rules = TibetanRules(bundle: .main)
     /// Closes the panel ("All done" › Close). Set by the keyboard model.
     var onClose: (() -> Void)?
     private var task: Task<Void, Never>?
@@ -94,10 +99,15 @@ final class AssistantModel: ObservableObject {
         self.feedback = FeedbackCenter(screen: Self.screen, api: api, analytics: analytics, canType: false)
         review = ReviewSession(
             check: { [api] in try await api.checkGrammar($0) },
+            instant: { [rules] in await rules.check($0) },
             events: { [analytics] event, props in analytics.track(event, props, screen: Self.screen) },
             message: Self.message(for:),
             failed: { [weak self] in self?.trackError($0) })
-        review.onChange = { [weak self] in self?.checkPhase = Phase(self?.review.phase ?? .idle) }
+        review.onChange = { [weak self] in
+            guard let self else { return }
+            self.checkPhase = Phase(self.review.phase)
+            self.checkBanner = self.review.banner
+        }
         loadPreferences()
     }
 
@@ -157,6 +167,15 @@ final class AssistantModel: ObservableObject {
         self.feature = feature
         if feature == .check { reviewIfNeeded() }
     }
+
+    /// Frees the rules' JavaScriptCore context (memory warning, keyboard hidden); the next Tibetan
+    /// check loads it again.
+    func releaseRules() {
+        rules.release()
+    }
+
+    /// The fix came from the Tibetan rules on this device, not from the AI check.
+    func isInstant(_ correction: GrammarCorrection) -> Bool { review.isInstant(correction) }
 
     /// Stops waiting for a request (panel closed, tab switched).
     func cancel() {
@@ -390,7 +409,7 @@ final class AssistantModel: ObservableObject {
     /// The finished check (corrections, "Looks good", or everything accepted / dismissed).
     /// Shown whenever a check has finished (1.5); without a request id it gets a local key.
     var checkFeedback: FeedbackSubject? {
-        guard let source = review.source else { return nil }
+        guard let source = review.source, review.hasAIAnswer, checkBanner == nil else { return nil }
         switch checkPhase {
         case .corrections, .allGood: break
         case .idle, .loading, .failed, .result: return nil
@@ -407,8 +426,18 @@ final class AssistantModel: ObservableObject {
         feedback.openCheckReport(subject)
     }
 
-    /// "Wrong suggestion?" on one correction.
+    /// "Wrong suggestion?" on one correction. A rules fix is reported as the rules' (`model: "rules"`,
+    /// no request id), never as the AI check's.
     func suggestionFeedback(_ correction: GrammarCorrection) -> FeedbackSubject {
+        if review.isInstant(correction) {
+            var subject = FeedbackSubject(key: "rules~\(correction.id)", feature: .grammar, call: nil,
+                                          inputText: review.source?.text, language: "bo",
+                                          suggestion: .init(original: correction.original,
+                                                            replacement: correction.replacement,
+                                                            type: correction.errorType))
+            subject.rulesOnly = true
+            return subject
+        }
         let call = review.call
         return FeedbackSubject(key: "\(call?.requestId ?? "check")~\(correction.id)", feature: .grammar,
                                call: call, inputText: review.source?.text, language: review.output?.language,

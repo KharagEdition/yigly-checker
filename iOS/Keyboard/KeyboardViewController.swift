@@ -91,7 +91,15 @@ final class KeyboardViewController: UIInputViewController, KeyboardHost {
         model.showingEmoji = false
         model.showingClipboard = false  // clips don't stay on screen for the next field
         model.assistant.panelClosed()
+        // The Tibetan rules' JS context is not kept while the keyboard is hidden.
+        model.assistant.releaseRules()
         Task { await Analytics.shared.flush() }
+    }
+
+    override func didReceiveMemoryWarning() {
+        super.didReceiveMemoryWarning()
+        // Keyboards are killed at roughly 50–60 MB: give back the rules' JS context first.
+        model.assistant.releaseRules()
     }
 
     override func textDidChange(_ textInput: UITextInput?) {
