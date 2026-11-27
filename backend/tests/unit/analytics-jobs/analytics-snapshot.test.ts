@@ -44,7 +44,7 @@ function input(over: Partial<UsersDailyInput> = {}): UsersDailyInput {
       signupIpCountry: 'IN',
     },
     profile: profile(),
-    usage: { today: 120, thisMonth: 3400, extrasToday: 0, extrasThisMonth: 0 },
+    usage: { today: 120, thisMonth: 3400, extrasToday: 0, extrasThisMonth: 0, hours: {} },
     defaultTier: 'free',
     wordLimits: DEFAULT_WORD_LIMITS,
     now: NOW,
@@ -130,6 +130,7 @@ describe('usageCounts', () => {
       thisMonth: 50,
       extrasToday: 0,
       extrasThisMonth: 0,
+      hours: {},
     });
     expect(usageCounts({ days: { '2026-11-27': 'x' } }, NOW).today).toBe(0);
     expect(usageCounts(null, NOW).thisMonth).toBe(0);

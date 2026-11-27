@@ -5,7 +5,10 @@
  *   0. On plans with an extras allowance (Free), tone/translation/content stop at that allowance.
  *   1. TEXT_TOO_LONG_FOR_PLAN (413) if the text is longer than the plan's characters-per-request.
  *   2. WORD_LIMIT_REACHED (429) if the plan's words for this period are already used up
- *      (or, on unlimited plans, the hidden daily fair-use cap).
+ *      On unlimited plans, fair use instead (domain/fair-use.ts): past a rolling AI-word cap, a
+ *      whole-text grammar check that accepts a rules answer goes on uncharged, marked rules-only
+ *      (`fairUseRulesOnly`, answered by the controller), and every other AI request gets
+ *      WORD_LIMIT_REACHED (429) with `scope: 'fair-use'` and `resetAt`.
  * Steps 0 and 2 check and charge the request's words in one Firestore transaction, so parallel
  * requests can't all pass on the same count (security audit 2026-11-04, BE-6). The words are
  * refunded if the response fails (status >= 400, or a stream that called markAiFailed) and kept if
@@ -30,6 +33,7 @@ import { canonicalLanguage } from '../utils/language-names';
 import { sanitizeForAi } from '../utils/text-sanitizer';
 import { isValidSelection, snapSelection } from '../utils/selection-range';
 import { EXTRA_TASKS, type Plan, type PlanLimits } from '../domain/plans';
+import { fairUseStatus, untilText, type FairUseStatus } from '../domain/fair-use';
 import { AppError } from './error.middleware';
 import logger from '../utils/logger';
 
@@ -98,13 +102,54 @@ export const SELECTION_CONTEXT_SHARE = 10;
 
 const PERIOD_WORD = { day: 'today', month: 'this month' } as const;
 
-/** Why a request is refused with these counts (before its own words), or null if it may run. */
+/**
+ * True when a grammar request may be answered by the rules alone instead of the model: a whole-text
+ * check (not a ranged one), not clarity, from a client that reads `fallback: 'rules'`
+ * (`allowRulesFallback: true`). Other clients would show a rules answer as an AI result.
+ */
+export function acceptsRulesAnswer(body: Record<string, unknown>): boolean {
+  return body.allowRulesFallback === true && body.selection === undefined && (body.mode ?? 'grammar') === 'grammar';
+}
+
+/** Plain words for a fair-use pause and when AI is back (relative: the server does not know the user's clock). */
+export function fairUseMessage(status: FairUseStatus, task: WordTask | 'rules-answer', now = new Date()): string {
+  const which = status.cap === '24h' ? '24-hour' : `${status.windowHours}-hour`;
+  const head = `You have reached the ${which} fair-use limit for AI. AI is back in about ${untilText(status.resetAt!, now)}.`;
+  if (status.mode === 'block') return head;
+  if (task === 'rules-answer') return `${head} Until then, grammar checks use rule-based fixes only.`;
+  if (task === 'grammar') return `${head} Until then, apps with instant checks still show rule-based fixes.`;
+  return `${head} Until then, Rewrite, Translate, Write and Humanize are paused. Grammar checks still work with rule-based fixes.`;
+}
+
+/** The fair-use 429. No word counts in it: the caps are not shown to users. */
+export function fairUseError(plan: Plan, status: FairUseStatus, task: WordTask, now = new Date()): AppError {
+  return new AppError('WORD_LIMIT_REACHED', fairUseMessage(status, task, now), 429, {
+    plan,
+    scope: 'fair-use',
+    resetAt: status.resetAt,
+    windowHours: status.windowHours,
+    cap: status.cap,
+  });
+}
+
+export type Refusal =
+  | { error: AppError; scope: 'extras' | 'words' | 'fair-use' }
+  /** Over fair use, but this grammar check may be answered by the rules: not charged. */
+  | { rulesOnly: FairUseStatus };
+
+/**
+ * Why a request is refused with these counts (before its own words), or null if it may run.
+ * `rulesAnswerOk`: this is a grammar check the route can answer with the rules alone.
+ */
 export function refusal(
   plan: Plan,
   limits: PlanLimits,
   counts: UsageCounts,
   isExtra: boolean,
-): { error: AppError; scope: 'extras' | 'words' } | null {
+  task: WordTask = isExtra ? 'tone' : 'grammar',
+  rulesAnswerOk = false,
+  now = new Date(),
+): Refusal | null {
   const status = buildWordStatus(plan, limits, counts);
   if (isExtra && status.extras?.isExceeded) {
     return {
@@ -119,13 +164,17 @@ export function refusal(
       ),
     };
   }
-  const overFairUse =
-    limits.words === null && limits.fairUseWordsPerDay !== undefined && counts.today >= limits.fairUseWordsPerDay;
-  if (status.isExceeded || overFairUse) {
-    const message = overFairUse
-      ? 'You have reached today’s fair-use limit. Please try again tomorrow.'
-      : `You have used all ${status.limit!.toLocaleString('en-US')} words for ${PERIOD_WORD[status.period]}. ` +
-        'Upgrade your plan or try again when it resets.';
+  if (limits.words === null && limits.fairUse) {
+    const fair = fairUseStatus(limits.fairUse, counts.hours, now);
+    if (fair.limited) {
+      if (fair.mode === 'rules-only' && task === 'grammar' && rulesAnswerOk) return { rulesOnly: fair };
+      return { scope: 'fair-use', error: fairUseError(plan, fair, task, now) };
+    }
+  }
+  if (status.isExceeded) {
+    const message =
+      `You have used all ${status.limit!.toLocaleString('en-US')} words for ${PERIOD_WORD[status.period]}. ` +
+      'Upgrade your plan or try again when it resets.';
     return {
       scope: 'words',
       error: new AppError('WORD_LIMIT_REACHED', message, 429, {
@@ -188,13 +237,29 @@ export function markAiFailed(res: Response): void {
   res.locals[AI_FAILED] = true;
 }
 
-export function wordQuota(task: WordTask) {
+const RULES_ONLY = 'wordQuotaFairUseRulesOnly';
+
+/** Set by wordQuota when this grammar check is over fair use and must be answered by the rules alone. */
+export function fairUseRulesOnly(res: Response): FairUseStatus | undefined {
+  return res.locals?.[RULES_ONLY] as FairUseStatus | undefined;
+}
+
+export interface WordQuotaOptions {
+  /**
+   * The route can answer a grammar check with the rules alone (check-v2), so past fair use such a
+   * check goes on, uncharged, instead of a 429.
+   */
+  rulesAnswer?: boolean;
+}
+
+export function wordQuota(task: WordTask, options: WordQuotaOptions = {}) {
   return async function wordQuotaMiddleware(req: Request, res: Response, next: NextFunction): Promise<void> {
     const uid = req.user?.uid;
     if (!uid) return next();
 
     const { text, words } = wordsForRequest(task, req.body ?? {});
     const isExtra = (EXTRA_TASKS as readonly string[]).includes(task);
+    const rulesAnswerOk = options.rulesAnswer === true && task === 'grammar' && acceptsRulesAnswer(req.body ?? {});
     let reservation: WordReservation | undefined;
 
     try {
@@ -206,11 +271,20 @@ export function wordQuota(task: WordTask) {
 
       // Check and charge in one transaction (BE-6): parallel requests see each other's words.
       const result = await wordUsageRepository.reserve(uid, words, isExtra, (counts) =>
-        refusal(access.plan, limits, counts, isExtra),
+        refusal(access.plan, limits, counts, isExtra, task, rulesAnswerOk),
       );
       if ('refused' in result) {
-        const { error, scope } = result.refused;
-        logger.warn(scope === 'extras' ? 'Extra-tools limit reached' : 'Word limit reached', {
+        const refused = result.refused;
+        if ('rulesOnly' in refused) {
+          // Over fair use: the controller answers with the rules. Nothing charged, nothing to refund.
+          logger.info('Fair-use limit reached, rules-only answer', { request_id: req.id, uid, plan: access.plan, task });
+          res.locals[RULES_ONLY] = refused.rulesOnly;
+          req.chargedWords = 0;
+          return next();
+        }
+        const { error, scope } = refused;
+        const label = { extras: 'Extra-tools limit reached', words: 'Word limit reached', 'fair-use': 'Fair-use limit reached' }[scope];
+        logger.warn(label, {
           request_id: req.id,
           uid,
           plan: access.plan,

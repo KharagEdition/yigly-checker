@@ -322,6 +322,59 @@ describe('/check-v2 when the AI is down', () => {
   });
 });
 
+// Fair use (owner's request 2026-11-26): a Premium user past the rolling AI-word cap gets the rules
+// answer on /check-v2 (no model call, no words), or a 429 with the reset time when rules cannot help.
+describe('/check-v2 past the fair-use limit (Premium)', () => {
+  const overCap = () => {
+    tier = 'premium';
+    const counts = { today: 0, thisMonth: 0, extrasToday: 0, extrasThisMonth: 0, hours: { [new Date().toISOString().slice(0, 13)]: 25_000 } };
+    mockReserve.mockImplementation(async (uid: string, words: number, extra: boolean, refuse: (c: unknown) => unknown) => {
+      const refused = refuse(counts);
+      return refused ? { refused } : { reservation: { uid, words, extra, day: 'd', month: 'm', hour: 'h' }, counts };
+    });
+  };
+
+  it('Tibetan, opted in: the rules answer with the fair-use notice, no model call', async () => {
+    overCap();
+    const res = await post('/v1/grammar/check-v2', { text: TIBETAN[0], allowRulesFallback: true }, 'premium');
+    expect(res.status).toBe(200);
+    expect(res.body.data).toMatchObject({ engine: 'rules', fallback: 'rules', corrected: runTibetanRules(TIBETAN[0]).text });
+    expect(res.body.data.fairUse).toEqual({
+      limited: true,
+      windowHours: 5,
+      resetAt: expect.any(String),
+      message: expect.stringMatching(/5-hour fair-use limit for AI.*grammar checks use rule-based fixes only/),
+    });
+    expect(mockInvoke).not.toHaveBeenCalled();
+    expect(mockRelease).not.toHaveBeenCalled();
+  });
+
+  it('English with server rules off: the fair-use 429 (the apps show their own instant fixes)', async () => {
+    overCap();
+    (quickService.check as jest.Mock).mockImplementation((t: string, id?: string) => realCheck(t, id));
+    const res = await post('/v1/grammar/check-v2', { text: 'I ate a apple today.', language: 'en', allowRulesFallback: true }, 'premium');
+    expect(res.status).toBe(429);
+    expect(res.body.error).toMatchObject({ code: 'WORD_LIMIT_REACHED', details: expect.objectContaining({ scope: 'fair-use' }) });
+    expect(mockInvoke).not.toHaveBeenCalled();
+  });
+
+  it('not opted in: the fair-use 429, never a rules answer shown as an AI result', async () => {
+    overCap();
+    const res = await post('/v1/grammar/check-v2', { text: TIBETAN[0] }, 'premium');
+    expect(res.status).toBe(429);
+    expect(res.body.error.details).toMatchObject({ scope: 'fair-use', windowHours: 5 });
+    expect(quickService.check).not.toHaveBeenCalled();
+    expect(mockInvoke).not.toHaveBeenCalled();
+  });
+
+  it('the v1 /check route has no rules answer: the fair-use 429', async () => {
+    overCap();
+    const res = await post('/v1/grammar/check', { text: TIBETAN[0], allowRulesFallback: true }, 'premium');
+    expect(res.status).toBe(429);
+    expect(mockInvoke).not.toHaveBeenCalled();
+  });
+});
+
 describe('the script splitter in the backend passes the shared contract', () => {
   const fixture = JSON.parse(readFileSync(resolve(__dirname, '../../../shared/rule-fixtures/script-split.json'), 'utf8')) as {
     cases: { id: string; text: string; runs: [string, string][] }[];

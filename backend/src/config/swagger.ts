@@ -281,6 +281,7 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
 - Call \`GET /v1/user/quota\` and read \`quota.words\` to show the counter.
 - Text over the plan's characters-per-request: **413 TEXT_TOO_LONG_FOR_PLAN** (\`error.details.maxChars\`).
 - Words used up: **429 WORD_LIMIT_REACHED** (\`error.details.resetAt\`; \`details.scope = "extras"\` when only the Free plan's 200 words for tone, translation and content are used up — grammar still works).
+- **Fair use on Premium** (the numbers are not shown to users): AI words are counted per rolling window (default 25,000 per 5 hours and 300,000 per 24 hours, \`wordLimits.premium.fairUse\`). Past a cap, until enough old hours roll off: \`/v1/grammar/check-v2\` with \`allowRulesFallback: true\` answers with the rules only (200, \`fallback: "rules"\`, no words charged) and adds \`fairUse: { limited, windowHours, resetAt, message }\`; every other AI request (and a check the rules cannot read) gets **429 WORD_LIMIT_REACHED** with \`details.scope = "fair-use"\`, \`details.resetAt\` and \`details.windowHours\`. Show the message and the reset time; do not offer an upgrade. \`quota.words.fairUse\` says whether AI is paused now.
 
 ## Tibetan Grammar Notes
 - \`data.original\` is exactly the text you sent (not trimmed, not normalised). \`start_index\` / \`end_index\` in corrections and possible issues are **zero-based UTF-16 offsets into that text** (JavaScript/Java/Swift-UTF16 string indices)

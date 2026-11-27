@@ -46,6 +46,8 @@ export function usageCounts(doc: Record<string, unknown> | null, now: Date): Usa
     thisMonth: num(doc?.months, month),
     extrasToday: num(doc?.extrasDays, day),
     extrasThisMonth: num(doc?.extrasMonths, month),
+    // Fair-use hour buckets are not part of the daily snapshot.
+    hours: {},
   };
 }
 
