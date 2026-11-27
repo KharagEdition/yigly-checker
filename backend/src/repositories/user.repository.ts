@@ -12,7 +12,14 @@ export const userRepository = {
     return doc.data() as FirestoreUser;
   },
 
-  async upsert(user: Omit<FirestoreUser, 'createdAt' | 'lastSeenAt'>): Promise<FirestoreUser> {
+  /**
+   * Creates or updates the user doc. `onCreate` fields (sign-up context) are written only when
+   * the doc is created, so a later login never changes where the account was made.
+   */
+  async upsert(
+    user: Omit<FirestoreUser, 'createdAt' | 'lastSeenAt'>,
+    onCreate: Pick<FirestoreUser, 'signupPlatform' | 'signupAppVersion' | 'signupIpCountry'> = {},
+  ): Promise<FirestoreUser> {
     const ref = firestoreDb.collection(USERS_COLLECTION).doc(user.uid);
     const now = admin.firestore.Timestamp.now();
     const existing = await ref.get();
@@ -22,7 +29,7 @@ export const userRepository = {
     if (existing.exists) {
       await ref.update({ ...fields, lastSeenAt: now });
     } else {
-      await ref.set({ email: '', name: '', photoUrl: '', ...fields, role: 'user', schemaVersion: 1, createdAt: now, lastSeenAt: now });
+      await ref.set({ email: '', name: '', photoUrl: '', ...fields, ...onCreate, role: 'user', schemaVersion: 1, createdAt: now, lastSeenAt: now });
     }
 
     const updated = await ref.get();

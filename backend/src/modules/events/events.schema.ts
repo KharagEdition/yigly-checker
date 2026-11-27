@@ -47,6 +47,8 @@ export const eventBatchSchema = z
     osVersion: shortText(30).optional(),
     deviceModel: shortText(60).optional(),
     locale: shortText(15).optional(),
+    /** IANA time zone of the device, e.g. "Asia/Kolkata" (invalid values are ignored). */
+    clientTz: shortText(64).optional(),
     events: z.array(clientEventSchema).min(1).max(50),
   })
   .strict();

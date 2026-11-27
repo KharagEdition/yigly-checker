@@ -234,6 +234,11 @@ export interface FirestoreUser {
   emailVerified?: boolean;
   /** Firebase sign-in provider of the last login: google.com, password, apple.com, … */
   signInProvider?: string;
+  /** Sign-up context, written once when the account is created (analytics plan §5). */
+  signupPlatform?: string;
+  signupAppVersion?: string;
+  /** ISO country of the sign-up request's IP (DB-IP Lite); not the IP itself. */
+  signupIpCountry?: string;
   /** When the tier expires (for temporary tier assignments) */
   tierExpiresAt?: string;
   /** What the user may do. Absent on older accounts = 'user'. */

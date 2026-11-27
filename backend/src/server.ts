@@ -22,6 +22,9 @@ import { configRepository } from './repositories/config.repository';
 import { initCache, closeCache } from './utils/cache';
 import logger, { lifecycleLog } from './utils/logger';
 import { analytics } from './analytics/analytics.service';
+import { safety } from './safety/safety.service';
+import { geo } from './safety/geo';
+import { textCrypto } from './safety/text-crypto';
 
 // Eagerly import Firebase so connection errors surface at startup, not on first use
 import './config/firebase';
@@ -97,6 +100,7 @@ async function shutdown(signal: string): Promise<void> {
 
     try {
       await analytics.flush(); // write queued analytics events before exit
+      await safety.flush(); // and queued safety rows
       await Promise.all([closeCache(), firestoreDb.terminate()]);
       logger.info('All connections closed');
       process.exit(0);
@@ -139,6 +143,8 @@ server.listen(PORT, async () => {
   });
 
   await initializeServices();
+  void geo.load(); // IP location / network databases (in memory; missing files = empty fields)
+  if (safety.enabled()) textCrypto.enabled(); // logs once now if SAFETY_TEXT_KEY is missing or invalid
 });
 
 server.on('error', (err: Error) => {
