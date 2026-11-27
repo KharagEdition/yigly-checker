@@ -66,5 +66,16 @@ export async function getSettings(worker: Worker): Promise<Record<string, unknow
 export const overlay = (page: Page) => page.locator("yigly-overlay");
 export const pill = (page: Page) => overlay(page).locator(".pill");
 export const marks = (page: Page) => overlay(page).locator(".mark");
+/**
+ * The top of the first underline, found and measured in one synchronous page script, or null when
+ * there is none. Use it with expect.poll while underlines move: an underline's element is replaced when
+ * it moves (its key holds its position), so a find-then-measure in two steps (boundingBox, or
+ * locator.evaluate) can measure the old, detached element and get null or 0 (EXT-11 flake).
+ */
+export const firstMarkTop = (page: Page) =>
+  page.evaluate(() => {
+    const m = document.querySelector("yigly-overlay")?.shadowRoot?.querySelector(".mark");
+    return m?.isConnected ? m.getBoundingClientRect().y : null;
+  });
 export const panel = (page: Page) => overlay(page).locator(".panel");
 export { chromeOf };
