@@ -12,12 +12,12 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@tiptap/core": "^3.34.0",
-    "@tiptap/extension-text-align": "^3.34.0",
+    "@tiptap/core": "^3.35.0",
+    "@tiptap/extension-text-align": "^3.35.0",
     "@tiptap/extensions": "^3.32.3",
-    "@tiptap/pm": "^3.34.0",
-    "@tiptap/react": "^3.34.0",
-    "@tiptap/starter-kit": "^3.34.0",
+    "@tiptap/pm": "^3.35.0",
+    "@tiptap/react": "^3.35.0",
+    "@tiptap/starter-kit": "^3.35.0",
     "firebase": "^12.19.0",
     "framer-motion": "^12.43.0",
     "harper.js": "3.2.0",
@@ -30,7 +30,7 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
-    "@netlify/plugin-nextjs": "^5.16.7",
+    "@netlify/plugin-nextjs": "^5.16.9",
     "@tailwindcss/postcss": "^4",
     "@testing-library/react": "^16.3.3",
     "@types/node": "^20",

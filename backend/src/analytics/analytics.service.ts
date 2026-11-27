@@ -8,7 +8,8 @@
  * Privacy: events never contain checked text. If a user has turned analytics consent off,
  * is under 18, or has no profile yet (`consent: false` from user-context), their events are
  * stored without user id, age group or country, and without the ids that would link them
- * back to a person: anon_id, session_id, device model, OS version and request id.
+ * back to a person: anon_id, session_id, device model, OS version, request id, and the region
+ * and city of their IP address. The IP address itself is never in analytics (only in `safety`).
  */
 import { randomUUID } from 'crypto';
 import { env } from '../config/env';
@@ -37,6 +38,13 @@ export interface EventRow {
   country: string | null;
   request_id: string | null;
   props: Record<string, unknown> | null;
+  ip_country: string | null;
+  /** Region and city of the IP: null when consent is off (like the other linkable fields). */
+  ip_region: string | null;
+  ip_city: string | null;
+  client_tz: string | null;
+  server_region: string | null;
+  user_agent_family: string | null;
 }
 
 export type TrackInput = Partial<Omit<EventRow, 'event_id' | 'received_at' | 'event' | 'source'>> & {
@@ -181,6 +189,12 @@ function toRow(input: TrackInput): EventRow {
     country: linkable ? (input.country ?? null) : null,
     request_id: linkable ? (input.request_id ?? null) : null,
     props: input.props ?? null,
+    ip_country: input.ip_country ?? null,
+    ip_region: linkable ? (input.ip_region ?? null) : null,
+    ip_city: linkable ? (input.ip_city ?? null) : null,
+    client_tz: input.client_tz ?? null,
+    server_region: input.server_region ?? null,
+    user_agent_family: input.user_agent_family ?? null,
   };
 }
 
