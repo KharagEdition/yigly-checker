@@ -113,12 +113,28 @@ describe('DATA-11: BigQuery retention', () => {
 
   it('erases a user with a query parameter, never by building SQL from the uid', async () => {
     mockQuery.mockResolvedValue([[]]);
-    await new BigQuerySink('analytics', 'events', 'feedback').eraseUser(INJECTION);
-    expect(mockQuery).toHaveBeenCalledTimes(2);
+    mockExists.mockResolvedValue([true]);
+    mockGetMetadata.mockResolvedValue([{ schema: { fields: [] }, timePartitioning: { type: 'DAY', field: 'ts', expirationMs: String(PARTITION_EXPIRATION_MS) } }]);
+    await new BigQuerySink('analytics', 'events', 'feedback', 'check_results').eraseUser(INJECTION);
+    // events, feedback and the rules-vs-AI check_results (plan step 4)
+    expect(mockQuery).toHaveBeenCalledTimes(3);
+    expect(mockQuery.mock.calls.map(([q]) => q.query)).toEqual([
+      expect.stringContaining('`demo-project.analytics.events`'),
+      expect.stringContaining('`demo-project.analytics.feedback`'),
+      expect.stringContaining('`demo-project.analytics.check_results`'),
+    ]);
     for (const [q] of mockQuery.mock.calls) {
       expect(q.query).toMatch(/WHERE user_id = @uid$/);
       expect(q.params).toEqual({ uid: INJECTION });
     }
+  });
+
+  it('erasing a user creates check_results first when it does not exist yet, so the DELETE cannot fail every retry', async () => {
+    mockQuery.mockResolvedValue([[]]);
+    mockExists.mockResolvedValue([false]);
+    await new BigQuerySink('analytics', 'events', 'feedback', 'check_results').eraseUser('u1');
+    expect(mockCreateTable).toHaveBeenCalledWith('check_results', expect.objectContaining({ clustering: { fields: ['language', 'endpoint', 'provider'] } }));
+    expect(mockCreateTable.mock.invocationCallOrder[0]).toBeLessThan(mockQuery.mock.invocationCallOrder[0]);
   });
 });
 

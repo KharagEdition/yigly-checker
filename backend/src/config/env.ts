@@ -78,6 +78,12 @@ const envSchema = z.object({
   // about 340 MB of memory once loaded (measured 2026-11-25), too much for a 512 MB dyno next to the
   // API. Tibetan rules work either way. Turn on only on a dyno with room (e.g. 1 GB).
   QUICK_ENGLISH_ENABLED: z.string().transform(val => val === 'true').default('false'),
+  // Rules vs AI (docs/analytics/ANALYTICS-PLAN.md D5): on each AI grammar check, also run the quick
+  // check's rules on the original text and record both results side by side (analytics.check_results).
+  // Never slows or fails the answer. 'false' turns it off. English needs QUICK_ENGLISH_ENABLED too.
+  RULES_VS_AI_ENABLED: z.string().transform(val => val !== 'false').default('true'),
+  // Longest the rules may take for the comparison (ms); a slower run is dropped, not waited for.
+  RULES_VS_AI_BUDGET_MS: z.string().default('3000'),
   // Kill switch for the Tibetan checklist added to the grammar prompt (honorific words, ergative).
   TIBETAN_PROMPT_HINTS_ENABLED: z.string().transform(val => val !== 'false').default('true'),
   // Pause between attempts inside the chain, in ms (kept tiny; tests set it to 0).
@@ -113,6 +119,7 @@ const envSchema = z.object({
   BIGQUERY_DATASET: z.string().default('analytics'),
   BIGQUERY_EVENTS_TABLE: z.string().default('events'),
   BIGQUERY_FEEDBACK_TABLE: z.string().default('feedback'),
+  BIGQUERY_CHECK_RESULTS_TABLE: z.string().default('check_results'),
   BIGQUERY_LOCATION: z.string().default('US'),
 
   // Safety records (backend/src/safety, docs/analytics/ANALYTICS-PLAN.md §4.2): raw IP, geo and

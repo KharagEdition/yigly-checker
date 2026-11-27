@@ -12,7 +12,7 @@
  * Behaviour is a strict superset of v1 — same corrections, extra metadata.
  */
 
-import { createCorrectionGroups, grammarService, type GrammarCheckResult } from './grammar.service';
+import { createCorrectionGroups, grammarService, type GrammarCheckResult, type ModelAnswer } from './grammar.service';
 import type { GrammarCheckV2Dto } from './grammar.schema';
 import { applyInsideSelection, keepInsideSelection, snapSelection } from '../../utils/selection-range';
 import type { IssueType } from '../../types';
@@ -90,10 +90,11 @@ export const grammarV2Service = {
     requestId = 'unknown',
     tokenTracking?: { uid: string; reservationId: string; dateKey: string; estimatedTokens: number },
     voter?: string,
+    onModelAnswer?: (answer: ModelAnswer) => void,
   ): Promise<GrammarV2Result> {
     // The core never sees the range: the model call and its cache are those of a whole-text check.
     const { selection, ...core } = dto;
-    const whole = await grammarService.check(core, requestId, tokenTracking, voter);
+    const whole = await grammarService.check(core, requestId, tokenTracking, voter, onModelAnswer);
     const base = selection ? restrictToSelection(whole, selection) : whole;
     return {
       ...base,

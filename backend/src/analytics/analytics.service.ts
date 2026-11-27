@@ -91,9 +91,48 @@ export interface FeedbackRow {
   voice: string | null;
 }
 
+/**
+ * One row of the BigQuery `check_results` table: the rules and the AI on the same grammar check
+ * (docs/analytics/ANALYTICS-PLAN.md §4.1). Counts, rule ids and error types only, never text.
+ * `user_id` and `request_id` follow the analytics consent rule (null without consent).
+ */
+export interface CheckResultRow {
+  row_id: string;
+  ts: string;
+  request_id: string | null;
+  user_id: string | null;
+  role: string | null;
+  tier: string | null;
+  platform: string | null;
+  /** grammar | grammar_v2 | try_grammar */
+  endpoint: string;
+  language: string;
+  /** Which rules ran: 'bo:<TIBETAN_RULES_VERSION>', 'en:harper', or both joined by '+'. */
+  engine_version: string;
+  ranged: boolean;
+  rules_count: number;
+  rules_fix_count: number;
+  rules_flag_count: number;
+  ai_count: number;
+  both_count: number;
+  differ_count: number;
+  rules_only_count: number;
+  ai_only_count: number;
+  /** Fixes in the answer the user got (the model's plus the Tibetan rule repairs). */
+  final_count: number;
+  /** JSON array of {source, kind, rule_id, error_type, outcome}. */
+  per_rule: string;
+  latency_rules_ms: number;
+  latency_ai_ms: number;
+  ai_cached: boolean;
+  model: string | null;
+  provider: string | null;
+}
+
 export interface AnalyticsSink {
   write(rows: EventRow[]): Promise<void>;
   writeFeedback?(rows: FeedbackRow[]): Promise<void>;
+  writeCheckResults?(rows: CheckResultRow[]): Promise<void>;
   ensureTable?(): Promise<void>;
   /** Account deletion: remove every row with this user id. */
   eraseUser?(uid: string): Promise<void>;
@@ -108,6 +147,7 @@ const MAX_QUEUE = 10_000;
 
 let sink: AnalyticsSink | null | undefined; // undefined = not resolved yet
 let queue: EventRow[] = [];
+let checkQueue: CheckResultRow[] = [];
 let timer: NodeJS.Timeout | null = null;
 let flushing: Promise<void> | null = null;
 
@@ -158,6 +198,21 @@ function toRow(input: TrackInput): EventRow {
   };
 }
 
+/** Check results are dropped (logged) on failure without failing the events batch. */
+async function writeChecks(target: AnalyticsSink, rows: CheckResultRow[]): Promise<void> {
+  if (!rows.length || !target.writeCheckResults) return;
+  try {
+    await target.writeCheckResults(rows);
+  } catch (err) {
+    const e = err as Error & { errors?: unknown[] };
+    logger.error('Check results write failed; rows dropped', {
+      count: rows.length,
+      err: e.message,
+      firstError: JSON.stringify(e.errors?.[0] ?? null).slice(0, 300),
+    });
+  }
+}
+
 function schedule(): void {
   if (timer) return;
   timer = setTimeout(() => {
@@ -184,12 +239,16 @@ export const analytics = {
   /** Write everything queued now. Called on a timer, when the batch is full, and on shutdown. */
   async flush(): Promise<void> {
     const target = resolveSink();
-    if (!target || queue.length === 0) return;
+    if (!target || (queue.length === 0 && checkQueue.length === 0)) return;
     if (flushing) return flushing;
 
     const batch = queue.splice(0, MAX_BATCH);
-    flushing = target
-      .write(batch)
+    const checks = checkQueue.splice(0, MAX_BATCH);
+    flushing = Promise.all([
+      writeChecks(target, checks),
+      batch.length ? target.write(batch) : Promise.resolve(),
+    ])
+      .then(() => undefined)
       .catch((err: Error & { errors?: unknown[] }) => {
         logger.error('Analytics write failed; events dropped', {
           count: batch.length,
@@ -199,9 +258,18 @@ export const analytics = {
       })
       .finally(() => {
         flushing = null;
-        if (queue.length > 0) schedule();
+        if (queue.length > 0 || checkQueue.length > 0) schedule();
       });
     return flushing;
+  },
+
+  /** Queue one rules-vs-AI row (check_results). Cheap and synchronous, like track(). */
+  trackCheckResult(row: CheckResultRow): void {
+    if (!resolveSink()) return;
+    checkQueue.push(row);
+    if (checkQueue.length > MAX_QUEUE) checkQueue = checkQueue.slice(checkQueue.length - MAX_QUEUE);
+    if (checkQueue.length >= MAX_BATCH) void analytics.flush();
+    else schedule();
   },
 
   /**
@@ -230,6 +298,7 @@ export const analytics = {
    */
   async eraseUser(uid: string): Promise<void> {
     queue = queue.filter((r) => r.user_id !== uid);
+    checkQueue = checkQueue.filter((r) => r.user_id !== uid);
     await resolveSink()?.eraseUser?.(uid);
   },
 
@@ -261,6 +330,7 @@ export const analytics = {
   _setSinkForTests(s: AnalyticsSink | null): void {
     sink = s;
     queue = [];
+    checkQueue = [];
     if (timer) clearTimeout(timer);
     timer = null;
     flushing = null;
