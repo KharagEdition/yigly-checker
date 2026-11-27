@@ -129,7 +129,7 @@ Typing and English suggestions work offline and without Full Access.
 | **Home** | Keyboard setup steps and a field to try the keyboard. | — |
 | **History** | Results of Review, Tone, Translate and Humanize from the keyboard (input, result, date; copy, swipe to delete, clear). Below them, documents saved in the Android/web editor. | `GET /v1/documents`. There is no history endpoint, so `APIClient` records each successful result in `HistoryStore` (App Group `UserDefaults`, last 100, on the phone only). |
 | **Account** | The "Profile & plan" screen (as on Android): account, Plan & usage (Free / Starter / Premium; words, characters per check; `PlanSummary`), about you, writing preferences, privacy. Upgrade / Compare plans open the website's pricing. | `GET /v1/user/me`, `GET /v1/user/quota` (`quota.words`), `GET`/`PUT /v1/user/profile` |
-| **Settings** | Default script, Wylie, autocorrect (English and Tibetan), key sound, haptics; keyboard layout (number row, keyboard height, key preview, clipboard history); keep history; keyboard setup; privacy policy, terms, support; sign out; delete account. | `POST /v1/auth/logout` |
+| **Settings** | Default script, Wylie, autocorrect (English and Tibetan), key sound, haptics, check while typing (Tibetan rules on the phone, off by default); keyboard layout (number row, keyboard height, key preview, clipboard history); keep history; keyboard setup; privacy policy, terms, support; sign out; delete account. | `POST /v1/auth/logout` |
 
 **Premium**: the app sells nothing yet. The backend decides the plan and has **no
 endpoint to verify App Store purchases**, so no purchase button is shown and
@@ -281,6 +281,9 @@ These behave differently per host app and can't be verified in code:
   replaced by the AI's answer. Accept one while the AI is still checking: no second "Checking your
   text…" from scratch, and the network log (Charles/Proxyman) shows the first request finishing
   and then one request for the new text. In Airplane mode the fixes stay under the error.
+- Check while typing (Settings, off by default): type Tibetan with a mistake, pause; ✨ shows a
+  count within about a second, without any network request (Full Access and sign-in are still needed,
+  because only Review can show the fixes). The count goes away in a password field and for English.
 - English suggestions on the device: that `Bundle.module` finds `en_US.ygld`
   inside the keyboard extension (otherwise the `UITextChecker` fallback is used
   silently; a breakpoint in `EnglishEngineFactory.make` shows which one loaded).
