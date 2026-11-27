@@ -16,7 +16,7 @@ jest.mock('../../src/repositories/profile.repository', () => ({
 
 import express from 'express';
 import request from 'supertest';
-import { analytics, type EventRow } from '../../src/analytics/analytics.service';
+import { analytics, type CheckResultRow, type EventRow } from '../../src/analytics/analytics.service';
 import { _clearEventUserContextCache } from '../../src/analytics/user-context';
 import eventsRouter from '../../src/modules/events/events.router';
 import { apiRequestEvents } from '../../src/middleware/analytics.middleware';
@@ -78,6 +78,26 @@ describe('analytics service', () => {
     analytics.track({ event: 'api_request' });
     await expect(analytics.flush()).resolves.toBeUndefined();
     expect(analytics._queueLengthForTests()).toBe(0);
+  });
+
+  it('check results (rules vs AI) are queued and written in their own batch; a failed write does not drop events', async () => {
+    const checks: CheckResultRow[] = [];
+    const sink = { ...fakeSink, writeCheckResults: jest.fn(async (r: CheckResultRow[]) => void checks.push(...r)) };
+    analytics._setSinkForTests(sink);
+    const row = (user_id: string | null) => ({ row_id: `r-${user_id}`, user_id }) as unknown as CheckResultRow;
+    analytics.trackCheckResult(row('u1'));
+    analytics.trackCheckResult(row('u2'));
+    await analytics.eraseUser('u2'); // account deletion drops queued rows too
+    analytics.track({ event: 'api_request' });
+    await analytics.flush();
+    expect(checks.map((r) => r.user_id)).toEqual(['u1']);
+    expect(written.map((r) => r.event)).toEqual(['api_request']);
+
+    sink.writeCheckResults.mockRejectedValueOnce(new Error('no table'));
+    analytics.trackCheckResult(row('u3'));
+    analytics.track({ event: 'user_logged_in' });
+    await expect(analytics.flush()).resolves.toBeUndefined();
+    expect(written.map((r) => r.event)).toEqual(['api_request', 'user_logged_in']);
   });
 
   it('self test reports success and failure', async () => {
