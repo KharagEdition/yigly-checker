@@ -135,5 +135,26 @@ git add -A && git commit -qm "English benchmark data"
 out=$(cd "$WORK/benchmark" && GITHUB_ACTIONS=false GITHUB_OUTPUT= bash "$GATE" areas HEAD~1 HEAD 2>&1)
 result "the English benchmark data does not mark Android" "android=false" "$out"
 
+# 5. Staff analytics dashboard (Analytics/) and its contract (shared/analytics-contract/): their own
+#    area, so the contract no longer rebuilds Android and iOS (the shared/* rule).
+new_repo "$WORK/analytics"
+mkdir -p Analytics/src/lib && echo 'export const a = 1;' > Analytics/src/lib/a.ts
+git add -A && git commit -qm "dashboard source without a test"
+out=$(gate_areas "$WORK/analytics")
+result "an Analytics/ change marks the analytics area" "analytics=true" "$out"
+result "an Analytics/ change does not mark the web" "web=false" "$out"
+out=$(gate_tests "$WORK/analytics")
+result "dashboard source without a test fails the rule" "analytics: code changed but no tests changed" "$out"
+echo 'test("a", () => {});' > Analytics/src/lib/a.test.ts
+git add -A && git commit -qm "add the test"
+out=$(gate_tests "$WORK/analytics")
+result "dashboard source with a Vitest test passes the rule" "analytics: source changes come with test changes" "$out"
+mkdir -p shared/analytics-contract && echo 'export type A = 1;' > shared/analytics-contract/index.ts
+git add -A && git commit -qm "contract"
+out=$(cd "$WORK/analytics" && GITHUB_ACTIONS=false GITHUB_OUTPUT= bash "$GATE" areas HEAD~1 HEAD 2>&1)
+result "the analytics contract marks the analytics area" "analytics=true" "$out"
+result "the analytics contract does not rebuild Android" "android=false" "$out"
+result "the analytics contract does not rebuild iOS" "ios=false" "$out"
+
 echo "$PASS passed, $FAILN failed"
 [ "$FAILN" = 0 ]
