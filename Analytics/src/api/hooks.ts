@@ -1,0 +1,33 @@
+import { useQuery } from "@tanstack/react-query";
+import type { SegmentFilters } from "../../../shared/analytics-contract";
+import { useAuth } from "../auth/AuthContext";
+import { ApiError } from "./client";
+
+/** Never retry auth failures (401/403) or bad requests; retry other failures twice. */
+export function shouldRetry(failureCount: number, error: unknown): boolean {
+  if (error instanceof ApiError && error.status >= 400 && error.status < 500) return false;
+  return failureCount < 2;
+}
+
+function useKeyBase(): [string, string] {
+  const { provider, state } = useAuth();
+  // Cache per data source and per signed-in staff member, so nothing leaks across sign-ins.
+  const uid = state.phase === "ready" && state.access.kind === "staff" ? state.access.me.uid : "none";
+  return [provider.kind, uid];
+}
+
+export function useOverview() {
+  const { provider } = useAuth();
+  const base = useKeyBase();
+  return useQuery({ queryKey: [...base, "overview"], queryFn: () => provider.overview() });
+}
+
+export function useFunnel(filters: SegmentFilters) {
+  const { provider } = useAuth();
+  const base = useKeyBase();
+  return useQuery({
+    queryKey: [...base, "funnel", filters.platform ?? "", filters.country ?? "", filters.source ?? "", filters.week ?? "", filters.days ?? ""],
+    queryFn: () => provider.funnel(filters),
+    placeholderData: (prev) => prev,
+  });
+}
