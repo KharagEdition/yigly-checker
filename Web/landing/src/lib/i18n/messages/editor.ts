@@ -112,6 +112,7 @@ const en = {
   "editor.autoOff": "Checking while typing is off — use Check now",
   "editor.profile": "Profile & plan",
   "editor.checkedNow": "Checked just now",
+  "editor.aiUnavailable": "AI check unavailable — showing basic fixes",
   "editor.checkedAgo": "Checked {n} min ago",
   "editor.checkNow": "Check now",
   "editor.paragraphTooLong": "Some paragraphs ({n}) are longer than your plan checks at once. Split them into shorter paragraphs to check them.",
@@ -349,6 +350,8 @@ const bo: Record<keyof typeof en, string> = {
   "editor.autoOff": "འབྲི་བཞིན་ཞིབ་བཤེར་བཀག་ཡོད། ད་ལྟ་ཞིབ་བཤེར་མནོན།",
   "editor.profile": "ངོ་སྤྲོད་དང་འཆར་གཞི།",
   "editor.checkedNow": "ད་ལྟ་ཞིབ་བཤེར་བྱས་ཟིན།",
+  // Draft: needs a native speaker's review.
+  "editor.aiUnavailable": "AI ཞིབ་བཤེར་མི་ཐུབ། གཞི་རྩའི་བཅོས་ཚིག་སྟོན་བཞིན་ཡོད།",
   "editor.checkedAgo": "སྐར་མ་ {n} སྔོན་ཞིབ་བཤེར་བྱས།",
   "editor.checkNow": "ད་ལྟ་ཞིབ་བཤེར།",
   "editor.paragraphTooLong": "ཚིག་ཚན་ {n} ཁྱེད་ཀྱི་འཆར་གཞིས་ཐེངས་གཅིག་ལ་ཞིབ་བཤེར་བྱེད་ཚད་ལས་རིང་། ཚིག་ཚན་ཐུང་ངུར་བགོས་ནས་ཞིབ་བཤེར་བྱོས།",

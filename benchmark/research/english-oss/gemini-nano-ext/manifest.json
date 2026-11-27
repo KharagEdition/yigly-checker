@@ -1,0 +1,1 @@
+{"manifest_version":3,"name":"nano-bench","version":"1.0","background":{"service_worker":"sw.js"},"minimum_chrome_version":"138"}

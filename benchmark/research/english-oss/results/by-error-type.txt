@@ -1,0 +1,60 @@
+share of gold errors fixed, by type
+type              n          harper    languagetool  ling-3.0-flash gemini-nano-prompt-minimal gemini-nano-prompt gemini-nano-proofreader-endfix gemini-nano-proofreader      gemma4-e2b      qwen3-1.7b
+grammar         607             25%             33%             89%             80%             82%             58%             58%             86%             30%
+spelling        107             51%             69%             98%             96%             94%             85%             85%             90%             43%
+punctuation     179             21%             31%             56%             58%             59%             48%             48%             56%             27%
+word_choice      42              5%             29%             83%             62%             76%             43%             43%             71%             14%
+
+subtypes the rule engines handle best (n >= 8)
+  verb_tense                       n= 90  harper  20%  LT  37%  ling  94%
+  comma                            n= 68  harper   1%  LT  12%  ling  32%
+  preposition                      n= 65  harper  15%  LT  15%  ling  82%
+  subject_verb_agreement           n= 64  harper   8%  LT  23%  ling  97%
+  homophone                        n= 62  harper  44%  LT  61%  ling  97%
+  article                          n= 58  harper  36%  LT  36%  ling  93%
+  plural_form                      n= 51  harper  43%  LT  37%  ling  94%
+  irregular_verb                   n= 51  harper  61%  LT  69%  ling 100%
+  extra_word                       n= 48  harper  19%  LT  21%  ling  83%
+  spelling                         n= 45  harper  62%  LT  80%  ling 100%
+  confused_words                   n= 42  harper   5%  LT  29%  ling  83%
+  missing_word                     n= 41  harper  10%  LT  22%  ling  78%
+  capitalization                   n= 39  harper  74%  LT  85%  ling  92%
+  word_order                       n= 38  harper   0%  LT  11%  ling  71%
+  run_on                           n= 37  harper   0%  LT   0%  ling  27%
+  comparative_superlative          n= 35  harper  89%  LT  83%  ling 100%
+  apostrophe                       n= 35  harper  23%  LT  43%  ling  94%
+  pronoun_case                     n= 34  harper   3%  LT  18%  ling  82%
+  double_negative                  n= 32  harper   0%  LT  34%  ling  81%
+
+LanguageTool rules firing on clean texts: [('MORFOLOGIK_RULE_EN_GB', 3), ('COMMA_COMPOUND_SENTENCE_2', 1), ('COMMA_COMPOUND_SENTENCE', 1), ('APARTMENT-FLAT', 1), ('OXFORD_SPELLING_Z_NOT_S', 1)]
+Harper lint kinds firing on clean texts: [('Spelling', 4), ('Style', 3), ('WordChoice', 2), ('Miscellaneous', 1)]
+
+ grammar-en-011 
+  in : Thank you for your help with the presentation yesterday. 
+  LT : Thank you for your help with the presentation yesterday. 
+  HAR: Thank you for your help with the presentation yesterday.
+
+ grammar-en-022 
+  in : The monastery is on a hill above the old town, and visitors can walk there in twenty minutes. 
+  LT : The monastery is on a hill above the old town, and visitors can walk there in twenty minutes. 
+  HAR: The monastery is on a hill above the old town, and visitors can walk therein twenty minutes.
+
+ grammar-en-033 
+  in : She has lived in Kathmandu for six years and speaks Nepali fluently. 
+  LT : She has lived in Kathmandu for six years and speaks Nepali fluently. 
+  HAR: She has lived in Kathmandu for six years and speaks Nepali fluently.
+
+ grammar-en-044 
+  in : I've been practicing Tibetan handwriting every evening, and my letters are finally starting to look neat. 
+  LT : I've been practicing Tibetan handwriting every evening, and my letters are finally starting to look neat. 
+  HAR: I've been practicing Tibetan handwriting every evening, and my letters are finally starting to look neat.
+
+ grammar-en-055 
+  in : Can we move our call to Thursday? I'm stuck in meetings all day tomorrow. 
+  LT : Can we move our call to Thursday? I'm stuck in meetings all day tomorrow. 
+  HAR: Can we move our call to Thursday? I'm stuck in meetings all day tomorrow.
+
+ grammar-en-066 
+  in : Although fewer young people speak their heritage language at home, many communities now offer weekend classes for children. 
+  LT : Although fewer young people speak their heritage language at home, many communities now offer weekend classes for children. 
+  HAR: Although fewer young people speak their heritage language at home, many communities now offer weekend classes for children.

@@ -80,6 +80,10 @@ export function createWorker(deps: WorkerDeps) {
   async function check(text: string, selection?: TextRange): Promise<WorkerResult<CheckReply>> {
     const body: Record<string, unknown> = { text, language: "auto" };
     if (selection) body.selection = { start: selection.start, end: selection.end };
+    // A whole-text check may get the server's rules answer when the AI is down (marked fallback:
+    // "rules", shown like the basic check). Never for a ranged check. Set before the cache key, so
+    // an old entry made without it is not reused.
+    else body.allowRulesFallback = true;
     const key = await ResultCache.key(ENDPOINTS.check, body);
     const hit = cache.get(key);
     if (hit !== undefined) return { ok: true, data: hit };
@@ -89,7 +93,8 @@ export function createWorker(deps: WorkerDeps) {
     if (!res.ok) return noteRefusal(res);
     if (selection) remember(true);
     const reply = { answer: res.data, requestId };
-    cache.set(key, reply);
+    // A rules-only answer (the AI was down) is not kept: the next check should ask the AI again.
+    if ((res.data as { fallback?: unknown } | null)?.fallback !== "rules") cache.set(key, reply);
     return { ok: true, data: reply };
   }
 

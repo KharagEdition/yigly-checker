@@ -71,7 +71,7 @@ result "a manual Deploy Web run defaults to a draft, not production" "$([ "$prod
 # The website bundles the instant check's shared code and the backend's Tibetan engine
 # (Web/landing/src/lib/basic-check): a change there must redeploy the site, not only the backend.
 web_paths=$(awk '/^    paths:/ { p = 1; next } p && /^      - / { print $2; next } p && !/^ *#/ { exit }' "$WF/deploy-web.yml")
-problems=$(for p in '"Web/landing/**"' '"shared/basic-check/**"' '"shared/rule-fixtures/**"' '"backend/src/utils/tibetan/**"' '"backend/src/utils/grammar-diff.ts"' '"backend/src/utils/language.detector.ts"'; do
+problems=$(for p in '"Web/landing/**"' '"shared/basic-check/**"' '"shared/rule-fixtures/**"' '"backend/src/utils/tibetan/**"' '"backend/src/utils/grammar-diff.ts"' '"backend/src/utils/language.detector.ts"' '"backend/src/utils/basic-check/**"'; do
   grep -qxF "$p" <<<"$web_paths" || echo "deploy-web.yml: push paths miss $p"
 done)
 result "Deploy Web runs when code the site bundles changes" "$problems"
@@ -108,6 +108,11 @@ problems=$(
   grep -qF 'github.event.pull_request.head.repo.full_name == github.repository' <<<"$review_if" || echo "pr-gate.yml: the ai-review job must skip fork PRs"
 )
 result "AI review skips drafts, fork PRs and Dependabot PRs" "$problems"
+
+# Local gate on Windows (2026-11-27): Git Bash rewrites container paths such as `-w /src/...` into
+# Windows paths, so every `docker run` in the gate must turn that off.
+problems=$(grep -n 'docker run' "$ROOT/.github/scripts/pr-gate.sh" | grep -vF 'env MSYS_NO_PATHCONV=1 docker run' || true)
+result "pr-gate.sh runs docker with MSYS_NO_PATHCONV=1 (Git Bash path rewriting)" "$problems"
 
 echo "$PASS passed, $FAILN failed"
 [ "$FAILN" = 0 ]

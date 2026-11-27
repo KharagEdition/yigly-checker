@@ -98,10 +98,11 @@ describe("worker: the ranged check's cache key includes the range", () => {
     // Another range: a new request.
     await worker.handle({ action: "check", text, selection: { start: 6, end: 13 } });
     expect(call).toHaveBeenCalledTimes(2);
-    // No range: a normal check, never the ranged answer.
+    // No range: a normal check, never the ranged answer. Only it opts in to the rules fallback
+    // (allowRulesFallback); a ranged body never carries it (the exact bodies above).
     await worker.handle({ action: "check", text });
     expect(call).toHaveBeenCalledTimes(3);
-    expect(call).toHaveBeenLastCalledWith(ENDPOINTS.check, "POST", { text, language: "auto" }, "req-3");
+    expect(call).toHaveBeenLastCalledWith(ENDPOINTS.check, "POST", { text, language: "auto", allowRulesFallback: true }, "req-3");
   });
 
   it("the keys differ and never hold the text", async () => {

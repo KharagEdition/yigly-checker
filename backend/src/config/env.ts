@@ -74,6 +74,16 @@ const envSchema = z.object({
   // Kill switch for the Tibetan rule safety net (particle agreement and shad / tsheg repairs applied
   // to the model's corrected text). 'false' returns the model's text unchanged.
   TIBETAN_RULES_ENABLED: z.string().transform(val => val !== 'false').default('true'),
+  // English rules (Harper) in the quick check and the AI-down fallback. Off by default: Harper takes
+  // about 340 MB of memory once loaded (measured 2026-11-25), too much for a 512 MB dyno next to the
+  // API. Tibetan rules work either way. Turn on only on a dyno with room (e.g. 1 GB).
+  QUICK_ENGLISH_ENABLED: z.string().transform(val => val === 'true').default('false'),
+  // Rules vs AI (docs/analytics/ANALYTICS-PLAN.md D5): on each AI grammar check, also run the quick
+  // check's rules on the original text and record both results side by side (analytics.check_results).
+  // Never slows or fails the answer. 'false' turns it off. English needs QUICK_ENGLISH_ENABLED too.
+  RULES_VS_AI_ENABLED: z.string().transform(val => val !== 'false').default('true'),
+  // Longest the rules may take for the comparison (ms); a slower run is dropped, not waited for.
+  RULES_VS_AI_BUDGET_MS: z.string().default('3000'),
   // Kill switch for the Tibetan checklist added to the grammar prompt (honorific words, ergative).
   TIBETAN_PROMPT_HINTS_ENABLED: z.string().transform(val => val !== 'false').default('true'),
   // Pause between attempts inside the chain, in ms (kept tiny; tests set it to 0).
@@ -89,6 +99,7 @@ const envSchema = z.object({
   RATE_LIMIT_MAX_REQUESTS: z.string().default('60'),
   SSE_RATE_LIMIT_MAX: z.string().default('5'),
   USER_RATE_LIMIT_MAX: z.string().default('20'),  // per-uid, per window
+  QUICK_RATE_LIMIT_MAX: z.string().default('60'), // per-uid, per window, POST /v1/grammar/quick only
   USER_DAILY_QUOTA: z.string().default('50'),      // AI calls per user per day
 
   // Free try (public tool pages, no sign-in): per-visitor and site-wide daily caps
@@ -108,7 +119,41 @@ const envSchema = z.object({
   BIGQUERY_DATASET: z.string().default('analytics'),
   BIGQUERY_EVENTS_TABLE: z.string().default('events'),
   BIGQUERY_FEEDBACK_TABLE: z.string().default('feedback'),
+  BIGQUERY_CHECK_RESULTS_TABLE: z.string().default('check_results'),
   BIGQUERY_LOCATION: z.string().default('US'),
+  // Analytics dashboard (Analytics/, its own Netlify site): the only browser origins that may call
+  // /v1/admin/analytics/*. Comma-separated, e.g. https://yigly-analytics.netlify.app. Empty = none
+  // (localhost is still allowed outside production).
+  ANALYTICS_DASHBOARD_ORIGINS: z.string().default(''),
+  // Dataset of the safety layer (plan §4.2), read by the aggregation job for risk flags.
+  BIGQUERY_SAFETY_DATASET: z.string().default('safety'),
+  // Bytes-billed cap per analytics query (jobs and dashboard API): a query that would scan more
+  // fails instead of costing money. Default 5 GB; the free tier is 1 TB a month.
+  ANALYTICS_MAX_BYTES_BILLED: z.coerce.number().int().positive().default(5_000_000_000),
+
+  // Safety records (backend/src/safety, docs/analytics/ANALYTICS-PLAN.md §4.2): raw IP, geo and
+  // network per request and per sign-in, in a separate, locked-down dataset. 'none' (default) keeps
+  // nothing; 'bigquery' writes to SAFETY_DATASET with the Firebase service account.
+  SAFETY_SINK: z.enum(['none', 'bigquery']).default('none'),
+  SAFETY_DATASET: z.string().regex(/^[A-Za-z0-9_]{1,1024}$/, 'SAFETY_DATASET must be a BigQuery dataset id').default('safety'),
+  // HMAC key for ip_hash and text_hash. Unset: derived from JWT_SECRET (HKDF), so the hashes change
+  // if JWT_SECRET is rotated. Set it (32+ random characters) to keep them stable.
+  SAFETY_HASH_KEY: z.preprocess(
+    (v) => (v === '' ? undefined : v),
+    z.string().min(32, 'SAFETY_HASH_KEY must be at least 32 characters').optional(),
+  ),
+  // Key for the encrypted text store `safety.texts` (safety/text-crypto.ts): "v1:<base64 of 32
+  // random bytes>"; to rotate, "v2:<new>,v1:<old>". Unset or invalid = the text store is off (logged
+  // once, never a crash). Back it up: without it the stored texts cannot be read.
+  SAFETY_TEXT_KEY: z.string().optional(),
+  // Folder with the DB-IP Lite databases (downloaded at image build time, never committed).
+  // Missing files = no geo / network fields, logged once.
+  GEOIP_DIR: z.string().default('geoip'),
+  // Which location database to load: 'city' (country, region, city; ~137 MB of memory), 'country'
+  // (~10 MB) or 'off'. The network (ASN) database (~10 MB) loads unless 'off'. Restart applies it.
+  GEOIP_LOCATION: z.enum(['city', 'country', 'off']).default('city'),
+  // The region this backend runs in, stamped on events (server_region) for latency by country.
+  SERVER_REGION: z.string().max(40).default('heroku-us'),
 
   // Redis — Upstash Redis for caching
   REDIS_URL: z.string().optional(),

@@ -65,6 +65,9 @@ pub struct CheckResponse {
     /// A ranged check (selection assist): the range the server used. Absent on a normal check.
     #[serde(default)]
     pub selection: Option<SelectionAnswer>,
+    /// "rules": the AI was down and this is the server's rules-only answer (nothing charged).
+    #[serde(default)]
+    pub fallback: Option<String>,
 }
 
 /// `data.selection` of a ranged check: the range actually used (the requested one grown to whole
@@ -384,7 +387,7 @@ impl CheckApi for ApiClient {
             return Err(ApiError { message: "Sign in to Yigly to check your writing.".into(), code: Some("SIGNED_OUT".into()), status: None, details: None });
         }
         let request_id = uuid::Uuid::new_v4().to_string();
-        let body = serde_json::json!({ "text": text, "language": "auto" });
+        let body = check_body(text);
         let (data, _) = self.send(reqwest::Method::POST, "/v1/grammar/check-v2", Some(&body), Some(&request_id)).await?;
         let response: CheckResponse = serde_json::from_value(data).map_err(|e| ApiError::network(format!("Unexpected answer from Yigly. ({e})")))?;
         Ok(CheckResult { response, request_id })
@@ -420,6 +423,12 @@ impl AssistApi for ApiClient {
     }
 }
 
+/// The body of a whole-text check. It opts in to the server's rules answer when the AI is down
+/// (`fallback: "rules"`, shown like instant fixes); a ranged check never does (selection_body).
+fn check_body(text: &str) -> Value {
+    serde_json::json!({ "text": text, "language": "auto", "allowRulesFallback": true })
+}
+
 /// The body of a ranged check: the text exactly as given (never trimmed) and the range.
 fn selection_body(text: &str, start: usize, end: usize) -> Value {
     serde_json::json!({ "text": text, "language": "auto", "selection": { "start": start, "end": end } })
@@ -435,6 +444,12 @@ mod tests {
         assert_eq!(b["text"], "  i has a apple \n");
         assert_eq!(b["selection"], serde_json::json!({ "start": 4, "end": 7 }));
         assert_eq!(b["selection"].as_object().unwrap().len(), 2, "no other keys");
+        assert!(b.get("allowRulesFallback").is_none(), "a ranged check never opts in to the rules fallback");
+    }
+
+    #[test]
+    fn a_whole_text_check_opts_in_to_the_rules_fallback() {
+        assert_eq!(check_body("Hello wrld"), serde_json::json!({ "text": "Hello wrld", "language": "auto", "allowRulesFallback": true }));
     }
 
     #[test]

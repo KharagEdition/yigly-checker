@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "rules",
+  "description": "The hidden window that runs the instant grammar rules: it only listens for the view and hands its answer back (the get_view and rules_result commands, the latter checked by window label)",
+  "windows": ["rules"],
+  "permissions": ["core:event:allow-listen", "core:event:allow-unlisten"]
+}

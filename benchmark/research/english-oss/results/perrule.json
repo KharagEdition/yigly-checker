@@ -1,0 +1,162 @@
+[
+ {
+  "k": "LT GRAMMAR",
+  "n": 166,
+  "p": 82
+ },
+ {
+  "k": "LT TYPOS (spelling)",
+  "n": 166,
+  "p": 46
+ },
+ {
+  "k": "Harper Spelling",
+  "n": 163,
+  "p": 33
+ },
+ {
+  "k": "Harper Grammar",
+  "n": 80,
+  "p": 85
+ },
+ {
+  "k": "LT PUNCTUATION",
+  "n": 77,
+  "p": 14
+ },
+ {
+  "k": "Harper Miscellaneous",
+  "n": 44,
+  "p": 93
+ },
+ {
+  "k": "LT TYPOS",
+  "n": 39,
+  "p": 82
+ },
+ {
+  "k": "LT CONFUSED_WORDS",
+  "n": 31,
+  "p": 100
+ },
+ {
+  "k": "Harper Redundancy",
+  "n": 29,
+  "p": 97
+ },
+ {
+  "k": "Harper WordChoice",
+  "n": 24,
+  "p": 42
+ },
+ {
+  "k": "LT MISC",
+  "n": 23,
+  "p": 91
+ },
+ {
+  "k": "Harper Typo",
+  "n": 22,
+  "p": 0
+ },
+ {
+  "k": "Harper Style",
+  "n": 22,
+  "p": 0
+ },
+ {
+  "k": "Harper Usage",
+  "n": 16,
+  "p": 75
+ },
+ {
+  "k": "LT BRE_STYLE_OXFORD_SPELLING",
+  "n": 16,
+  "p": 0
+ },
+ {
+  "k": "LT COLLOCATIONS",
+  "n": 13,
+  "p": 92
+ },
+ {
+  "k": "Harper Agreement",
+  "n": 11,
+  "p": 64
+ },
+ {
+  "k": "LT STYLE",
+  "n": 7,
+  "p": 57
+ },
+ {
+  "k": "Harper Capitalization",
+  "n": 6,
+  "p": 67
+ },
+ {
+  "k": "LT REPETITIONS_STYLE",
+  "n": 5,
+  "p": 0
+ },
+ {
+  "k": "LT REDUNDANCY",
+  "n": 3,
+  "p": 67
+ },
+ {
+  "k": "LT NONSTANDARD_PHRASES",
+  "n": 3,
+  "p": 100
+ },
+ {
+  "k": "LT CASING",
+  "n": 3,
+  "p": 100
+ },
+ {
+  "k": "Harper BoundaryError",
+  "n": 3,
+  "p": 100
+ },
+ {
+  "k": "Harper Punctuation",
+  "n": 2,
+  "p": 100
+ },
+ {
+  "k": "LT AMERICAN_ENGLISH",
+  "n": 2,
+  "p": 0
+ },
+ {
+  "k": "Harper Repetition",
+  "n": 1,
+  "p": 0
+ },
+ {
+  "k": "LT TYPOGRAPHY",
+  "n": 1,
+  "p": 0
+ },
+ {
+  "k": "LT COMPOUNDING",
+  "n": 1,
+  "p": 100
+ },
+ {
+  "k": "Harper Enhancement",
+  "n": 1,
+  "p": 0
+ },
+ {
+  "k": "Harper Nonstandard",
+  "n": 1,
+  "p": 100
+ },
+ {
+  "k": "Harper Formatting",
+  "n": 1,
+  "p": 0
+ }
+]
