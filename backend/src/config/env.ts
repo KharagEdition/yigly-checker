@@ -121,6 +121,10 @@ const envSchema = z.object({
   BIGQUERY_FEEDBACK_TABLE: z.string().default('feedback'),
   BIGQUERY_CHECK_RESULTS_TABLE: z.string().default('check_results'),
   BIGQUERY_LOCATION: z.string().default('US'),
+  // Analytics dashboard (Analytics/, its own Netlify site): the only browser origins that may call
+  // /v1/admin/analytics/*. Comma-separated, e.g. https://yigly-analytics.netlify.app. Empty = none
+  // (localhost is still allowed outside production).
+  ANALYTICS_DASHBOARD_ORIGINS: z.string().default(''),
 
   // Safety records (backend/src/safety, docs/analytics/ANALYTICS-PLAN.md §4.2): raw IP, geo and
   // network per request and per sign-in, in a separate, locked-down dataset. 'none' (default) keeps
