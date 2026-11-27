@@ -1,11 +1,41 @@
 import type { Request, Response, NextFunction } from 'express';
-import { grammarV2Service } from './grammar-v2.service';
-import type { GrammarCheckV2Dto } from './grammar.schema';
+import { grammarV2Service, keepDictionaryWords } from './grammar-v2.service';
+import { quickService } from './quick.service';
+import { dictionaryWords } from './grammar.dictionary';
+import { beginRulesVsAi } from './rules-vs-ai.capture';
+import type { GrammarCheckV2Dto, GrammarQuickDto } from './grammar.schema';
+import { AppError } from '../../middleware/error.middleware';
+import { markAiFailed } from '../../middleware/word-quota.middleware';
+import { AI_ERROR_CODE_LOCAL } from '../../middleware/server-events.middleware';
+import logger from '../../utils/logger';
+
+/**
+ * The AI could not answer (provider down, timeout, quota, auth): every AI_* error. A whole-text check
+ * then gets the rules-only answer instead of an error, marked `fallback: 'rules'`, and its words are
+ * refunded (markAiFailed), but only when all of these hold (canFallBack):
+ * - the request opted in with `allowRulesFallback: true`. Clients that do not read `fallback`
+ *   (Android, iOS, installed desktop and extension builds) would show a rules answer as an AI
+ *   result ("all good"), so they keep their error;
+ * - it is not a ranged check (selection assist): the rules cannot restrict to a range the same way,
+ *   and a Premium feature should say it failed;
+ * - it is not a clarity check (Premium): the rules do not make text clearer;
+ * - the rules really read some of the text (QuickResult.checked). Otherwise an empty answer would say
+ *   unchecked text is correct (English while QUICK_ENGLISH_ENABLED is off, other scripts).
+ * In every other case the original AI error is passed on.
+ */
+export function isAiFailure(err: unknown): boolean {
+  return err instanceof AppError && err.code.startsWith('AI_');
+}
+
+export function canFallBack(err: unknown, body: GrammarCheckV2Dto): boolean {
+  return isAiFailure(err) && body.allowRulesFallback === true && !body.selection && body.mode !== 'clarity';
+}
 
 export const grammarV2Controller = {
   async analyze(req: Request, res: Response, next: NextFunction): Promise<void> {
+    const requestId = (req as Request & { id?: string }).id || 'unknown';
+    const body = req.body as GrammarCheckV2Dto;
     try {
-      const requestId = (req as Request & { id?: string }).id || 'unknown';
       const uid = req.user?.uid;
 
       const tokenTracking = req.tokenReservation && uid ? {
@@ -15,8 +45,33 @@ export const grammarV2Controller = {
         estimatedTokens: req.tokenReservation.estimatedTokens,
       } : undefined;
 
-      const result = await grammarV2Service.analyze(req.body as GrammarCheckV2Dto, requestId, tokenTracking, uid);
+      // Rules vs AI: the rules run on the same text beside the model; never awaited here.
+      const observe = beginRulesVsAi(req, res, body.text, { endpoint: 'grammar_v2', mode: body.mode, ranged: Boolean(body.selection) });
+      const result = await grammarV2Service.analyze(body, requestId, tokenTracking, uid, observe);
       res.status(200).json({ success: true, data: result });
+    } catch (err) {
+      if (!canFallBack(err, body)) return next(err);
+      try {
+        const { result: rules, checked } = await quickService.check(body.text, requestId);
+        if (!checked) return next(err);
+        logger.warn('Grammar check answered by rules: AI failed', { request_id: requestId, code: (err as AppError).code });
+        markAiFailed(res);
+        res.locals[AI_ERROR_CODE_LOCAL] = (err as AppError).code;
+        const kept = keepDictionaryWords(rules, dictionaryWords(body.text, body.dictionary));
+        res.status(200).json({ success: true, data: { ...kept, fallback: 'rules' } });
+      } catch {
+        next(err);
+      }
+    }
+  },
+
+  /** `POST /v1/grammar/quick`: the rules only, free (no words charged), for the clients' instant check. */
+  async quick(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const requestId = (req as Request & { id?: string }).id || 'unknown';
+      const body = req.body as GrammarQuickDto;
+      const { result } = await quickService.check(body.text, requestId);
+      res.status(200).json({ success: true, data: keepDictionaryWords(result, dictionaryWords(body.text, body.dictionary)) });
     } catch (err) {
       next(err);
     }

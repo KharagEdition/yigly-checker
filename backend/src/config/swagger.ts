@@ -657,6 +657,127 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
       },
     },
 
+    // ─── User Dictionary ──────────────────────────────────────────────────────
+    '/v1/user/dictionary': {
+      get: {
+        tags: ['👤 User'],
+        summary: "Get the current user's personal dictionary",
+        description:
+          "Words this user's checks never flag or replace (names, places, terms; English or Tibetan). One list per account, 1,000 words at most. An account with no list gets an empty list at version 0.\n\nApps keep a copy on the device and fetch on start, on sign-in, and when the copy is older than 10 minutes.",
+        operationId: 'getUserDictionary',
+        security: [{ BearerAuth: [] }],
+        responses: {
+          '200': {
+            description: 'The list and its version',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: {
+                    success: { type: 'boolean', example: true },
+                    data: {
+                      type: 'object',
+                      properties: {
+                        words: { type: 'array', items: { type: 'string' }, example: ['Samye', 'momo', 'བསམ་ཡས'] },
+                        version: { type: 'integer', example: 3 },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          '401': unauthorizedResponse,
+          '403': {
+            description: 'Account suspended (`ACCOUNT_SUSPENDED`).',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
+          },
+        },
+      },
+      post: {
+        tags: ['👤 User'],
+        summary: 'Add and remove words in the personal dictionary',
+        description:
+          "Set operations, removals first: adding a word that is there, or removing one that is not, does nothing, so two devices never undo each other. At most 100 adds and 100 removes per call (send a bigger list in batches); at least one word.\n\nA word is one English word (1–40 characters: letters, digits, and `' ’ - .` inside) or 1–8 Tibetan syllables (at most 64 characters). Words that are not valid, or do not fit in the 1,000-word list, come back in `rejected` with the reason (`problem`); the others are applied. `version` goes up only when the list changed.\n\nRate limited per user (429 `USER_RATE_LIMIT_EXCEEDED`).",
+        operationId: 'updateUserDictionary',
+        security: [{ BearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                additionalProperties: false,
+                properties: {
+                  add: { type: 'array', maxItems: 100, items: { type: 'string', maxLength: 200 } },
+                  remove: { type: 'array', maxItems: 100, items: { type: 'string', maxLength: 200 } },
+                },
+              },
+              example: { add: ['Samye', 'བསམ་ཡས'], remove: ['momo'] },
+            },
+          },
+        },
+        responses: {
+          '200': {
+            description: 'The new list and version, and the words that could not be added',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: {
+                    success: { type: 'boolean', example: true },
+                    data: {
+                      type: 'object',
+                      properties: {
+                        words: { type: 'array', items: { type: 'string' } },
+                        version: { type: 'integer' },
+                        rejected: {
+                          type: 'array',
+                          items: {
+                            type: 'object',
+                            properties: {
+                              word: { type: 'string' },
+                              problem: {
+                                type: 'string',
+                                enum: [
+                                  'empty',
+                                  'too_long',
+                                  'has_space',
+                                  'mixed_script',
+                                  'unsupported_character',
+                                  'no_letter',
+                                  'too_many_syllables',
+                                  'list_full',
+                                ],
+                              },
+                            },
+                          },
+                        },
+                      },
+                    },
+                  },
+                },
+                example: {
+                  success: true,
+                  data: { words: ['Samye', 'བསམ་ཡས'], version: 4, rejected: [{ word: 'two words', problem: 'has_space' }] },
+                },
+              },
+            },
+          },
+          '401': unauthorizedResponse,
+          '403': {
+            description: 'Account suspended (`ACCOUNT_SUSPENDED`).',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
+          },
+          '422': validationErrorResponse,
+          '429': {
+            description: 'Too many requests for this account (`USER_RATE_LIMIT_EXCEEDED`).',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
+          },
+        },
+      },
+    },
+
     // ─── User Stats ───────────────────────────────────────────────────────────
     '/v1/user/stats': {
       get: {
@@ -1073,7 +1194,7 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
         tags: ['✍️ Grammar'],
         summary: 'Check text for grammar errors (v2, richer response)',
         description:
-          'Same request contract and corrections as `/v1/grammar/check`, plus `engine` (which engine produced the result) and `summary` (correction counts by error type). Stable: the endpoint every Yigly client uses; fields are only ever added. Counts against the word allowance of the user.\n\n**Selection assist (Premium only):** send `selection: { start, end }` to check one selected part. `text` is still the whole text (or a window of it) so the model sees the words around the selection. The server grows the range to whole words (a Tibetan syllable is a word), returns only the corrections that lie wholly inside it (one that crosses an edge is dropped, not cut), and adds `selection: { start, end, original, corrected }` with the range it used. `corrected` is then the sent text with only those corrections applied. The words in the range are charged (at least 1, and at least a tenth of the words in `text`). Any body that has a `selection` field gets 403 `PREMIUM_REQUIRED` for non-Premium users, before validation. Without the field the endpoint is open to every plan and unchanged. Full contract: `docs/engineering/SELECTION-ASSIST.md`.',
+          'Same request contract and corrections as `/v1/grammar/check`, plus `engine` (which engine produced the result) and `summary` (correction counts by error type). Stable: the endpoint every Yigly client uses; fields are only ever added. Counts against the word allowance of the user.\n\n**Selection assist (Premium only):** send `selection: { start, end }` to check one selected part. `text` is still the whole text (or a window of it) so the model sees the words around the selection. The server grows the range to whole words (a Tibetan syllable is a word), returns only the corrections that lie wholly inside it (one that crosses an edge is dropped, not cut), and adds `selection: { start, end, original, corrected }` with the range it used. `corrected` is then the sent text with only those corrections applied. The words in the range are charged (at least 1, and at least a tenth of the words in `text`). Any body that has a `selection` field gets 403 `PREMIUM_REQUIRED` for non-Premium users, before validation. Without the field the endpoint is open to every plan and unchanged. Full contract: `docs/engineering/SELECTION-ASSIST.md`.\n\n**Rules answer when the AI is down (opt-in):** with `allowRulesFallback: true`, a check whose AI call fails (any `AI_*` error) gets 200 with the rules-only answer of `/v1/grammar/quick` and `fallback: "rules"`, and its words are refunded. Only when the rules read some of the text (Tibetan, or English when the server has Harper on), never for `selection` or `mode: "clarity"`; otherwise, and without the field, the AI error as before.',
         operationId: 'grammarCheckV2',
         security: [{ BearerAuth: [] }],
         requestBody: {
@@ -1097,6 +1218,19 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
                       start: { type: 'integer', minimum: 0, example: 4 },
                       end: { type: 'integer', minimum: 1, example: 8 },
                     },
+                  },
+                  allowRulesFallback: {
+                    type: 'boolean',
+                    default: false,
+                    description: 'Send `true` only if the client reads `fallback`: when the AI is down the answer may then be the rules-only answer with `fallback: "rules"` instead of the AI error.',
+                  },
+                  dictionary: {
+                    type: 'array',
+                    maxItems: 200,
+                    items: { type: 'string', maxLength: 64 },
+                    description:
+                      'Optional. The user’s personal dictionary words that occur in `text` (send only those, at most 200, each at most 64 characters; more gives 422). Suggestions that would change or remove one of these words are left out of the answer (also the rules fallback answer); the words are not sent to the model and do not change the shared answer cache. Entries that are not a valid dictionary word (letters, digits, apostrophes, full stops and hyphens for English, up to 40 characters; 1–8 Tibetan syllables) or do not occur in `text` are ignored, not refused. The words are not charged and not logged.',
+                    example: ['Samye'],
                   },
                 },
               },
@@ -1168,6 +1302,77 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
           '422': validationErrorResponse,
           '429': quotaExceededResponse,
           '502': aiProviderErrorResponse,
+        },
+      },
+    },
+
+    '/v1/grammar/quick': {
+      post: {
+        tags: ['✍️ Grammar'],
+        summary: 'Rules-only grammar check (free, no model)',
+        description:
+          'The grammar rules only, no AI model: the text is split by script, Tibetan runs get the Tibetan rule engine, English runs get Harper (only when the server has `QUICK_ENGLISH_ENABLED` on), other scripts are not checked. Same response shape as `/v1/grammar/check-v2` with `engine: "rules"` and `meta.model: "rules"`. Charges no words, but the plan’s characters-per-request limit applies (413 `TEXT_TOO_LONG_FOR_PLAN`). Has its own per-user rate limit (`QUICK_RATE_LIMIT_MAX` per window, default 60/min), separate from the other checks. The text is not stored or logged.',
+        operationId: 'grammarQuick',
+        security: [{ BearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['text'],
+                properties: {
+                  text: { type: 'string', maxLength: 5000, description: 'Text to check.', example: 'བཀྲ་ཤིས་བདེ་ལེགས།།' },
+                  language: { type: 'string', description: 'Accepted for the same body as `/check`; the script decides the engine.', default: 'auto' },
+                  dictionary: {
+                    type: 'array',
+                    maxItems: 200,
+                    items: { type: 'string', maxLength: 64 },
+                    description:
+                      'Optional. The user’s personal dictionary words that occur in `text` (send only those, at most 200, each at most 64 characters; more gives 422). Suggestions that would change or remove one of these words are left out of the answer. Entries that are not a valid dictionary word (letters, digits, apostrophes, full stops and hyphens for English, up to 40 characters; 1–8 Tibetan syllables) or do not occur in `text` are ignored, not refused. The words are not charged and not logged.',
+                    example: ['Samye'],
+                  },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '200': {
+            description: 'Rules check complete',
+            content: {
+              'application/json': {
+                example: {
+                  success: true,
+                  data: {
+                    original: 'I ate a apple today.',
+                    corrected: 'I ate an apple today.',
+                    isCorrect: false,
+                    language: 'en',
+                    honorificRegister: '',
+                    corrections: [
+                      { error_type: 'grammar', original: 'a', replacement: 'an', start_index: 6, end_index: 7, explanation: 'Use “an” before a vowel.', confidence: 0.8 },
+                    ],
+                    correctionGroups: [],
+                    suggestions: [],
+                    engine: 'rules',
+                    summary: { total: 1, byType: { spelling: 0, grammar: 1, punctuation: 0, honorific: 0, word_choice: 0, clarity: 0 } },
+                    meta: { model: 'rules', provider: 'rules', processingTimeMs: 3, cached: false },
+                  },
+                },
+              },
+            },
+          },
+          '401': unauthorizedResponse,
+          '413': {
+            description: 'The text is longer than the plan allows per request (`TEXT_TOO_LONG_FOR_PLAN`).',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
+          },
+          '422': validationErrorResponse,
+          '429': {
+            description: 'Too many quick checks for this account (`USER_RATE_LIMIT_EXCEEDED`).',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
+          },
         },
       },
     },

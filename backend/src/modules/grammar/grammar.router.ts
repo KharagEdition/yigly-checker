@@ -4,10 +4,10 @@ import { grammarV2Controller } from './grammar-v2.controller';
 import { validate } from '../../middleware/validate.middleware';
 import { authMiddleware } from '../../middleware/auth.middleware';
 import { blocklistMiddleware } from '../../middleware/blocklist.middleware';
-import { userRateLimiter } from '../../middleware/rateLimit.middleware';
-import { wordQuota } from '../../middleware/word-quota.middleware';
+import { quickRateLimiter, userRateLimiter } from '../../middleware/rateLimit.middleware';
+import { planCharLimit, wordQuota } from '../../middleware/word-quota.middleware';
 import { requirePaidTierWhen } from '../../middleware/tier.middleware';
-import { grammarCheckSchema, grammarCheckV2Schema } from './grammar.schema';
+import { grammarCheckSchema, grammarCheckV2Schema, grammarQuickSchema } from './grammar.schema';
 
 const router = Router();
 
@@ -57,6 +57,21 @@ router.post(
   validate(grammarCheckV2Schema),
   wordQuota('grammar'),
   grammarV2Controller.analyze,
+);
+
+// Quick check: grammar rules only (Harper for English, the Tibetan rules for Tibetan), no model and no
+// words charged, for clients that cannot run the rules on the device and for the instant layer.
+// Signed in like every check, with its own per-user rate limit (QUICK_RATE_LIMIT_MAX, so calling it on
+// every typing pause does not use up the paid checks' limit) and the plan's characters-per-request
+// limit (no words charged). The text is checked in memory and never stored or logged.
+router.post(
+  '/quick',
+  authMiddleware,
+  blocklistMiddleware,
+  quickRateLimiter,
+  validate(grammarQuickSchema),
+  planCharLimit,
+  grammarV2Controller.quick,
 );
 
 export default router;

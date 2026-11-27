@@ -22,3 +22,14 @@ English grammar rules
 Harper (harper.js, https://github.com/Automattic/harper) by Automattic and its contributors,
 licensed under the Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0). It runs in the
 browser as WebAssembly; no text is sent anywhere to check it.
+
+IP address location (server)
+----------------------------
+
+The Yigly Checker server looks up the country, region, city and network of the IP address a
+request comes from in the IP to City Lite and IP to ASN Lite databases by DB-IP
+(https://db-ip.com), licensed under the Creative Commons Attribution 4.0 International licence
+(CC BY 4.0, https://creativecommons.org/licenses/by/4.0/). The databases are used unmodified and
+read with the maxmind reader (MIT licence, https://github.com/runk/node-maxmind). The look-up runs
+on our server; the address is not sent to DB-IP or anyone else.
+IP Geolocation by DB-IP (https://db-ip.com).
