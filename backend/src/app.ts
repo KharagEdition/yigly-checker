@@ -22,7 +22,10 @@ import translationRouter from './modules/translation/translation.router';
 import userRouter from './modules/user/user.router';
 import eventsRouter from './modules/events/events.router';
 import feedbackRouter from './modules/feedback/feedback.router';
+import analyticsAdminRouter from './modules/analytics-admin/analytics-admin.router';
 import { apiRequestEvents } from './middleware/analytics.middleware';
+import { serverEvents } from './middleware/server-events.middleware';
+import { safetyRequests } from './middleware/safety.middleware';
 
 // ─── CORS origins ─────────────────────────────────────────────────────────────
 
@@ -36,6 +39,25 @@ const allowedOrigins = env.CORS_ORIGINS.split(',')
 function isAllowedOrigin(origin: string): boolean {
   if (allowedOrigins.includes('*') || allowedOrigins.includes(origin)) return true;
   return env.NODE_ENV !== 'production' && LOCAL_ORIGIN.test(origin);
+}
+
+/** The staff analytics API answers browsers on the dashboard's own site only (never '*'). */
+export const ANALYTICS_API_PREFIX = '/v1/admin/analytics';
+
+export function isAllowedAnalyticsOrigin(
+  origin: string,
+  dashboardOrigins: string = env.ANALYTICS_DASHBOARD_ORIGINS,
+  nodeEnv: string = env.NODE_ENV,
+): boolean {
+  const list = dashboardOrigins.split(',').map((o) => o.trim()).filter((o) => o && o !== '*');
+  if (list.includes(origin)) return true;
+  return nodeEnv !== 'production' && LOCAL_ORIGIN.test(origin);
+}
+
+/** Express matches routes case-insensitively, so this check must too. */
+function isAnalyticsPath(path: string): boolean {
+  const p = path.toLowerCase();
+  return p === ANALYTICS_API_PREFIX || p.startsWith(`${ANALYTICS_API_PREFIX}/`);
 }
 
 // ─── App ───────────────────────────────────────────────────────────────────────
@@ -74,12 +96,19 @@ app.use(
 );
 
 app.use(
-  cors({
-    // X-Admin-Key is not allowed: admin calls come from scripts, never from a web page.
-    allowedHeaders: ['Authorization', 'Content-Type', 'X-Request-ID'],
-    exposedHeaders: ['X-Request-ID'], // the website reads it to attach feedback to a result
-    methods: ['DELETE', 'GET', 'PATCH', 'POST'],
-    origin: (origin, callback) => callback(null, origin === undefined || isAllowedOrigin(origin)),
+  cors((req, callback) => {
+    const origin = req.headers.origin;
+    const allowed = isAnalyticsPath(req.path ?? '')
+      ? origin === undefined || isAllowedAnalyticsOrigin(origin)
+      : origin === undefined || isAllowedOrigin(origin);
+    callback(null, {
+      // X-Admin-Key is not allowed: admin calls come from scripts, never from a web page.
+      // X-Client-*: platform, app version and time zone for analytics (safety/request-context.ts).
+      allowedHeaders: ['Authorization', 'Content-Type', 'X-Request-ID', 'X-Client-Platform', 'X-Client-Version', 'X-Client-TZ'],
+      exposedHeaders: ['X-Request-ID'], // the website reads it to attach feedback to a result
+      methods: ['DELETE', 'GET', 'PATCH', 'POST'],
+      origin: allowed,
+    });
   }),
 );
 
@@ -126,6 +155,9 @@ if (env.NODE_ENV === 'development') {
 
 // ─── Rate Limiting ─────────────────────────────────────────────────────────────
 
+app.use('/v1', serverEvents); // word limit, rate limit, blocked and AI-failed events (before the limiter)
+// Before the rate limiter, so refused calls (429) are in the safety records too (no-op unless SAFETY_SINK=bigquery).
+app.use(safetyRequests);
 app.use('/v1', apiRateLimiter);
 app.use(apiRequestEvents); // one analytics event per AI request (no-op when ANALYTICS_SINK=none)
 
@@ -155,6 +187,7 @@ app.use('/admin', adminRouter);
 
 // ─── API v1 Routes ─────────────────────────────────────────────────────────────
 
+app.use(ANALYTICS_API_PREFIX, analyticsAdminRouter); // staff dashboard (Firebase ID token + staff role)
 app.use('/v1/auth', authRouter);
 app.use('/v1/content', contentRouter);
 app.use('/v1/events', eventsRouter); // product analytics from web and apps

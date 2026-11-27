@@ -3,7 +3,8 @@
  * translation, humanize, content, free try), after the response is sent.
  *
  * Records what was asked and how it went — feature, status, latency, text length,
- * language, tone/voice, model and provider, estimated tokens — never the text itself.
+ * language, tone/voice, model and provider, words charged, fix count, engine, cache hit —
+ * never the text itself.
  *
  * Also remembers the model/provider/languages per request id for a while (requestMeta),
  * so feedback sent later about this response is stored with the model that really answered.
@@ -12,6 +13,7 @@ import type { Request, Response, NextFunction } from 'express';
 import { analytics } from '../analytics/analytics.service';
 import { userFields } from '../analytics/user-context';
 import { requestMeta } from '../analytics/request-meta';
+import { eventContextFields } from '../safety/request-context';
 
 const TRACKED = /^\/v1\/(grammar|tone|translation|humanize|content|try)(\/|$)/;
 
@@ -40,6 +42,48 @@ function aiMeta(res: Response, body: unknown): { model: string | null; provider:
  */
 function fallbackOf(body: unknown): string | null {
   return str((body as { data?: { fallback?: unknown } } | undefined)?.data?.fallback);
+}
+
+interface ResultBody {
+  data?: { corrections?: unknown; engine?: unknown; meta?: { cached?: unknown; provider?: unknown } };
+}
+
+/**
+ * Which engine answered: `quick` (POST /v1/grammar/quick, rules only), `rules_fallback` (the AI
+ * failed and the rules answered), `languagetool` (the opt-in English hybrid answered without a
+ * model) or `ai`. Null for a refused or failed request (nothing answered).
+ */
+export function engineOf(path: string, status: number, body: unknown, fallback: string | null): string | null {
+  if (status >= 400) return null;
+  if (/^\/v1\/grammar\/quick\/?$/.test(path)) return 'quick';
+  if (fallback === 'rules') return 'rules_fallback';
+  const data = (body as ResultBody | undefined)?.data;
+  if (data?.engine === 'languagetool' || data?.meta?.provider === 'languagetool') return 'languagetool';
+  return 'ai';
+}
+
+/** Fixes in a grammar answer (`corrections`); null for features without fixes or a failed request. */
+export function fixCountOf(status: number, body: unknown): number | null {
+  if (status >= 400) return null;
+  const corrections = (body as ResultBody | undefined)?.data?.corrections;
+  return Array.isArray(corrections) ? corrections.length : null;
+}
+
+/** True when the answer came from the response cache (`meta.cached`); null when the feature does not say. */
+export function cacheHitOf(status: number, body: unknown): boolean | null {
+  if (status >= 400) return null;
+  const cached = (body as ResultBody | undefined)?.data?.meta?.cached;
+  return typeof cached === 'boolean' ? cached : null;
+}
+
+/**
+ * Words this request was charged (word-quota.middleware sets req.chargedWords). A failed request is
+ * refunded (status >= 400, or markAiFailed), so it counts 0. Null when nothing was charged at all
+ * (signed out, /quick).
+ */
+function wordsCharged(req: Request, res: Response): number | null {
+  if (req.chargedWords === undefined) return null;
+  return res.statusCode >= 400 || res.locals?.wordQuotaAiFailed === true ? 0 : req.chargedWords;
 }
 
 export function apiRequestEvents(req: Request, res: Response, next: NextFunction): void {
@@ -75,6 +119,7 @@ export function apiRequestEvents(req: Request, res: Response, next: NextFunction
     void userFields(req.user?.uid).then((user) =>
       analytics.track({
         ...user,
+        ...eventContextFields(req),
         event: 'api_request',
         request_id: req.id ?? null,
         props: {
@@ -92,7 +137,11 @@ export function apiRequestEvents(req: Request, res: Response, next: NextFunction
           voice: languages.voice,
           model,
           provider,
-          estimated_tokens: req.tokenReservation?.estimatedTokens ?? null,
+          // Refunded when the request failed (word-quota.middleware), so 0 then.
+          words_charged: wordsCharged(req, res),
+          fix_count: fixCountOf(res.statusCode, responseBody),
+          engine: engineOf(path, res.statusCode, responseBody, fallback),
+          cache_hit: cacheHitOf(res.statusCode, responseBody),
           signed_in: Boolean(req.user?.uid),
         },
       }),

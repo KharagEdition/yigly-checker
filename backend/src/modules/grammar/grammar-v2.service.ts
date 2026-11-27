@@ -12,7 +12,7 @@
  * Behaviour is a strict superset of v1 — same corrections, extra metadata.
  */
 
-import { createCorrectionGroups, grammarService, type GrammarCheckResult } from './grammar.service';
+import { createCorrectionGroups, grammarService, type GrammarCheckResult, type ModelAnswer } from './grammar.service';
 import type { GrammarCheckV2Dto } from './grammar.schema';
 import { applyInsideSelection, keepInsideSelection, snapSelection } from '../../utils/selection-range';
 import { filterAnswer } from '../../utils/basic-check/dictionary';
@@ -119,6 +119,7 @@ export const grammarV2Service = {
     requestId = 'unknown',
     tokenTracking?: { uid: string; reservationId: string; dateKey: string; estimatedTokens: number },
     voter?: string,
+    onModelAnswer?: (answer: ModelAnswer) => void,
   ): Promise<GrammarV2Result> {
     // The core never sees the range: the model call and its cache are those of a whole-text check.
     // The words never reach the model or the cache key: every user shares the cached answer for a
@@ -127,7 +128,7 @@ export const grammarV2Service = {
     const words = dictionaryWords(dto.text, dictionary);
     // The dictionary filter first, on the whole answer, then the range: a group dropped for a word
     // outside the range is dropped inside it too, as it is accepted together.
-    const whole = keepDictionaryWords(await grammarService.check(core, requestId, tokenTracking, voter), words);
+    const whole = keepDictionaryWords(await grammarService.check(core, requestId, tokenTracking, voter, onModelAnswer), words);
     const base = selection ? restrictToSelection(whole, selection) : whole;
     return {
       ...base,

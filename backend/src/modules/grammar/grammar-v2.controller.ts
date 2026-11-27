@@ -2,9 +2,11 @@ import type { Request, Response, NextFunction } from 'express';
 import { grammarV2Service, keepDictionaryWords } from './grammar-v2.service';
 import { quickService } from './quick.service';
 import { dictionaryWords } from './grammar.dictionary';
+import { beginRulesVsAi } from './rules-vs-ai.capture';
 import type { GrammarCheckV2Dto, GrammarQuickDto } from './grammar.schema';
 import { AppError } from '../../middleware/error.middleware';
 import { markAiFailed } from '../../middleware/word-quota.middleware';
+import { AI_ERROR_CODE_LOCAL } from '../../middleware/server-events.middleware';
 import logger from '../../utils/logger';
 
 /**
@@ -43,7 +45,9 @@ export const grammarV2Controller = {
         estimatedTokens: req.tokenReservation.estimatedTokens,
       } : undefined;
 
-      const result = await grammarV2Service.analyze(body, requestId, tokenTracking, uid);
+      // Rules vs AI: the rules run on the same text beside the model; never awaited here.
+      const observe = beginRulesVsAi(req, res, body.text, { endpoint: 'grammar_v2', mode: body.mode, ranged: Boolean(body.selection) });
+      const result = await grammarV2Service.analyze(body, requestId, tokenTracking, uid, observe);
       res.status(200).json({ success: true, data: result });
     } catch (err) {
       if (!canFallBack(err, body)) return next(err);
@@ -52,6 +56,7 @@ export const grammarV2Controller = {
         if (!checked) return next(err);
         logger.warn('Grammar check answered by rules: AI failed', { request_id: requestId, code: (err as AppError).code });
         markAiFailed(res);
+        res.locals[AI_ERROR_CODE_LOCAL] = (err as AppError).code;
         const kept = keepDictionaryWords(rules, dictionaryWords(body.text, body.dictionary));
         res.status(200).json({ success: true, data: { ...kept, fallback: 'rules' } });
       } catch {
