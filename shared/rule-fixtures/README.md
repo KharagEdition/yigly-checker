@@ -10,6 +10,7 @@ client is a client bug to fix, never a fixture to edit on one side only.
 |---|---|---|---|
 | `script-split.json` | Which parts of a text are Tibetan, which are Latin (English), and which are in no run (other scripts, spaces, emoji, digits between scripts) | `shared/basic-check/split.ts` | `Extension/tests/unit/shared/split.test.ts`, Android `TibetanRulesTest` (through the bundle) |
 | `tibetan-quick-check.json` | What the Tibetan rules answer on the Tibetan runs of a text (156 cases: every 5th reviewed benchmark text plus mixed-script cases). **Generated**, do not edit: expected answers come from the extension's `basicCheck` with no English linter | `shared/basic-check/quick.ts` → `shared/rules-bundle/yigly-rules.min.js` | Android `TibetanRulesTest` (real QuickJS on the JVM) |
+| `dictionary.json` | The personal dictionary: which words can be added, where they occur (English case and possessives, Tibetan whole syllables and joined particles), which suggestions touch them, list add/remove, and when to offer to add a word the user keeps dismissing ([plan](../../docs/engineering/PERSONAL-DICTIONARY-PLAN.md)) | `backend/src/utils/basic-check/dictionary.ts` | `backend/tests/unit/dictionary.test.ts` |
 
 How the split is used (only when the text has Tibetan; English-only text goes to Harper whole): a
 Latin run of 3 words or more is an English sentence and goes to Harper (at most 20 per check); a

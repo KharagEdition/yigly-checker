@@ -1,0 +1,139 @@
+{
+  "about": "Contract for the personal dictionary (docs/engineering/PERSONAL-DICTIONARY-PLAN.md). Code: backend/src/utils/basic-check/dictionary.ts. Offsets are UTF-16 units, [start, end). Ports (Rust, Swift) must pass every case.",
+  "validate": [
+    { "input": "Samye", "ok": true, "word": "Samye", "script": "latin" },
+    { "input": "  momo ", "ok": true, "word": "momo", "script": "latin" },
+    { "input": "O'Brien", "ok": true, "word": "O'Brien", "script": "latin" },
+    { "input": "Thimphu-based", "ok": true, "word": "Thimphu-based", "script": "latin" },
+    { "input": "Ph.D", "ok": true, "word": "Ph.D", "script": "latin" },
+    { "input": "Zürich", "ok": true, "word": "Zürich", "script": "latin" },
+    { "input": "Zürich", "ok": true, "word": "Zürich", "script": "latin" },
+    { "input": "", "ok": false, "problem": "empty" },
+    { "input": "   ", "ok": false, "problem": "empty" },
+    { "input": "Dalai Lama", "ok": false, "problem": "has_space" },
+    { "input": "2024", "ok": false, "problem": "no_letter" },
+    { "input": "-abc", "ok": false, "problem": "unsupported_character" },
+    { "input": "abc.", "ok": false, "problem": "unsupported_character" },
+    { "input": "a+b", "ok": false, "problem": "unsupported_character" },
+    { "input": "नमस्ते", "ok": false, "problem": "unsupported_character" },
+    { "input": "abcdefghijabcdefghijabcdefghijabcdefghijX", "ok": false, "problem": "too_long" },
+    { "input": "བསམ་ཡས", "ok": true, "word": "བསམ་ཡས", "script": "tibetan" },
+    { "input": "བསམ་ཡས་", "ok": true, "word": "བསམ་ཡས", "script": "tibetan" },
+    { "input": "བསམ་ཡས།", "ok": true, "word": "བསམ་ཡས", "script": "tibetan" },
+    { "input": "བསམ༌ཡས", "ok": true, "word": "བསམ་ཡས", "script": "tibetan" },
+    { "input": "བསམ་ཡསSamye", "ok": false, "problem": "mixed_script" },
+    { "input": "བསམ་།ཡས", "ok": false, "problem": "unsupported_character" },
+    { "input": "བསམ་་ཡས", "ok": false, "problem": "unsupported_character" },
+    { "input": "ཀ་ཁ་ག་ང་ཅ་ཆ་ཇ་ཉ་ཏ", "ok": false, "problem": "too_many_syllables" },
+    { "input": "ཀ་ཁ་ག་ང་ཅ་ཆ་ཇ་ཉ", "ok": true, "word": "ཀ་ཁ་ག་ང་ཅ་ཆ་ཇ་ཉ", "script": "tibetan" }
+  ],
+  "wordFromSpan": [
+    { "span": "Samye", "word": "Samye" },
+    { "span": "Samye's", "word": "Samye" },
+    { "span": "Samye’s", "word": "Samye" },
+    { "span": "Samye is", "word": null },
+    { "span": "བསམ་ཡས་", "word": "བསམ་ཡས" },
+    { "span": "!", "word": null }
+  ],
+  "find": [
+    { "name": "capitalised entry: as written or in capitals, with a possessive after it", "text": "We went to Samye and SAMYE's hall, samye too.", "words": ["Samye"], "matches": [[11, 16, "Samye"], [21, 26, "Samye"]] },
+    { "name": "lowercase entry: any case, whole words only", "text": "Momo, MOMO, momos", "words": ["momo"], "matches": [[0, 4, "momo"], [6, 10, "momo"]] },
+    { "name": "hyphen and full stop are edges; letters are not", "text": "Samye-ling. Samyes. xSamye", "words": ["Samye"], "matches": [[0, 5, "Samye"]] },
+    { "name": "both apostrophes match", "text": "O’Brien and O'Brien", "words": ["O'Brien"], "matches": [[0, 7, "O'Brien"], [12, 19, "O'Brien"]] },
+    { "name": "invalid entries are ignored", "text": "Dalai Lama", "words": ["Dalai Lama", ""], "matches": [] },
+    { "name": "Tibetan: whole syllables, joined particle, non-breaking tsheg, not inside a syllable", "text": "ང་བསམ་ཡས་ལ་ཕྱིན། ལྷ་སར་སོང་། བསམ་ཡས༌དགོན། ཡསབ", "words": ["བསམ་ཡས", "ལྷ་ས", "ཡས"], "matches": [[2, 8, "བསམ་ཡས"], [6, 8, "ཡས"], [17, 21, "ལྷ་ས"], [29, 35, "བསམ་ཡས"], [33, 35, "ཡས"]] },
+    { "name": "Tibetan next to English", "text": "Visit བསམ་ཡས today", "words": ["བསམ་ཡས"], "matches": [[6, 12, "བསམ་ཡས"]] }
+  ],
+  "filter": [
+    {
+      "name": "a fix of the word goes; other fixes and a rewrite that keeps the word stay",
+      "text": "Samye is far.", "words": ["Samye"],
+      "corrections": [
+        { "start_index": 0, "end_index": 5, "replacement": "Same" },
+        { "start_index": 6, "end_index": 8, "replacement": "was" },
+        { "start_index": 0, "end_index": 13, "replacement": "Samye was far." }
+      ],
+      "keepCorrections": [1, 2]
+    },
+    {
+      "name": "a dropped correction takes its group with it",
+      "text": "Samye are far.", "words": ["Samye"],
+      "corrections": [
+        { "start_index": 0, "end_index": 5, "replacement": "Same", "group_id": "g1" },
+        { "start_index": 6, "end_index": 9, "replacement": "is", "group_id": "g1" },
+        { "start_index": 13, "end_index": 14, "replacement": "!" }
+      ],
+      "keepCorrections": [2]
+    },
+    {
+      "name": "an insertion that changes the word goes; one next to it stays",
+      "text": "Samye is far", "words": ["Samye"],
+      "corrections": [
+        { "start_index": 5, "end_index": 5, "replacement": "s" },
+        { "start_index": 5, "end_index": 5, "replacement": "," },
+        { "start_index": 12, "end_index": 12, "replacement": "." }
+      ],
+      "keepCorrections": [1, 2]
+    },
+    {
+      "name": "the possessive is not the word",
+      "text": "Samye's hall", "words": ["Samye"],
+      "corrections": [{ "start_index": 0, "end_index": 7, "replacement": "Samye" }],
+      "keepCorrections": [0]
+    },
+    {
+      "name": "a lowercase entry may be capitalised; a capitalised entry does not cover lowercase",
+      "text": "momo is good. samye is far.", "words": ["momo", "Samye"],
+      "corrections": [
+        { "start_index": 0, "end_index": 4, "replacement": "Momo" },
+        { "start_index": 0, "end_index": 4, "replacement": "memo" },
+        { "start_index": 14, "end_index": 19, "replacement": "same" }
+      ],
+      "keepCorrections": [0, 2]
+    },
+    {
+      "name": "Tibetan: a change of the word goes, a fix of the joined particle stays",
+      "text": "ལྷ་སར་སོང་།", "words": ["ལྷ་ས"],
+      "corrections": [
+        { "start_index": 0, "end_index": 4, "replacement": "ལྷ་ཟ" },
+        { "start_index": 3, "end_index": 5, "replacement": "སའི" },
+        { "start_index": 6, "end_index": 9, "replacement": "ཕྱིན" }
+      ],
+      "keepCorrections": [1, 2]
+    },
+    {
+      "name": "a correction with no valid span is kept",
+      "text": "Samye", "words": ["Samye"],
+      "corrections": [{ "replacement": "Same" }, { "start_index": 3, "end_index": 99, "replacement": "x" }],
+      "keepCorrections": [0, 1]
+    },
+    {
+      "name": "possible issues: advice-only on the word goes; options that all keep the word stay; elsewhere stays",
+      "text": "བསམ་ཡས་ཀྱི་དགོན་པ།", "words": ["བསམ་ཡས"],
+      "corrections": [],
+      "keepCorrections": [],
+      "possibleIssues": [
+        { "start_index": 0, "end_index": 6, "options": [] },
+        { "start_index": 0, "end_index": 6, "options": ["བསམ་ཡེ"] },
+        { "start_index": 4, "end_index": 10, "options": ["ཡས་ཀྱི", "ཡས་གྱི"] },
+        { "start_index": 11, "end_index": 17, "options": [] }
+      ],
+      "keepPossible": [2, 3]
+    }
+  ],
+  "listOps": [
+    { "name": "add, ignore duplicates, refuse bad words", "words": ["Samye"], "add": ["Samye", "momo", "Dalai Lama", " Tenzin "], "remove": [], "max": 1000, "result": ["Samye", "momo", "Tenzin"], "rejected": [["Dalai Lama", "has_space"]] },
+    { "name": "remove first, then add; removing a missing word does nothing", "words": ["Samye", "momo"], "add": ["Lhasa"], "remove": ["momo", "Shigatse"], "max": 2, "result": ["Samye", "Lhasa"], "rejected": [] },
+    { "name": "a full list refuses more", "words": ["a1", "b2"], "add": ["c3"], "remove": [], "max": 2, "result": ["a1", "b2"], "rejected": [["c3", "list_full"]] }
+  ],
+  "dismissals": [
+    { "name": "three dismissals in three texts offer the word", "steps": [["dismiss", "Samye", "t1", 0], ["dismiss", "samye", "t2", 1], ["dismiss", "SAMYE", "t3", 2]], "offer": { "Samye": true, "same": false } },
+    { "name": "dismissing in the same text again does not count", "steps": [["dismiss", "Samye", "t1", 0], ["dismiss", "Samye", "t1", 1], ["dismiss", "Samye", "t2", 2]], "offer": { "Samye": false } },
+    { "name": "not now starts the count again", "steps": [["dismiss", "Samye", "t1", 0], ["dismiss", "Samye", "t2", 1], ["dismiss", "Samye", "t3", 2], ["not_now", "Samye", "", 3], ["dismiss", "Samye", "t4", 4]], "offer": { "Samye": false } },
+    { "name": "never means never", "steps": [["never", "Samye", "", 0], ["dismiss", "Samye", "t1", 1], ["dismiss", "Samye", "t2", 2], ["dismiss", "Samye", "t3", 3]], "offer": { "Samye": false } },
+    { "name": "add clears the count", "steps": [["dismiss", "Samye", "t1", 0], ["dismiss", "Samye", "t2", 1], ["dismiss", "Samye", "t3", 2], ["add", "Samye", "", 3]], "offer": { "Samye": false } },
+    { "name": "a span that is not one word is not counted", "steps": [["dismiss", "Samye is", "t1", 0], ["dismiss", "Samye is", "t2", 1], ["dismiss", "Samye is", "t3", 2]], "offer": { "Samye is": false, "Samye": false } },
+    { "name": "Tibetan words count too", "steps": [["dismiss", "བསམ་ཡས་", "t1", 0], ["dismiss", "བསམ་ཡས", "t2", 1], ["dismiss", "བསམ་ཡས།", "t3", 2]], "offer": { "བསམ་ཡས": true } },
+    { "name": "an entry not seen for 60 days is forgotten", "steps": [["dismiss", "Samye", "t1", 0], ["dismiss", "Samye", "t2", 1], ["dismiss", "Samye", "t3", 5184000001]], "offer": { "Samye": false } }
+  ]
+}
