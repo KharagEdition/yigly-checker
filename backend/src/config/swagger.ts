@@ -658,6 +658,127 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
       },
     },
 
+    // ─── User Dictionary ──────────────────────────────────────────────────────
+    '/v1/user/dictionary': {
+      get: {
+        tags: ['👤 User'],
+        summary: "Get the current user's personal dictionary",
+        description:
+          "Words this user's checks never flag or replace (names, places, terms; English or Tibetan). One list per account, 1,000 words at most. An account with no list gets an empty list at version 0.\n\nApps keep a copy on the device and fetch on start, on sign-in, and when the copy is older than 10 minutes.",
+        operationId: 'getUserDictionary',
+        security: [{ BearerAuth: [] }],
+        responses: {
+          '200': {
+            description: 'The list and its version',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: {
+                    success: { type: 'boolean', example: true },
+                    data: {
+                      type: 'object',
+                      properties: {
+                        words: { type: 'array', items: { type: 'string' }, example: ['Samye', 'momo', 'བསམ་ཡས'] },
+                        version: { type: 'integer', example: 3 },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          '401': unauthorizedResponse,
+          '403': {
+            description: 'Account suspended (`ACCOUNT_SUSPENDED`).',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
+          },
+        },
+      },
+      post: {
+        tags: ['👤 User'],
+        summary: 'Add and remove words in the personal dictionary',
+        description:
+          "Set operations, removals first: adding a word that is there, or removing one that is not, does nothing, so two devices never undo each other. At most 100 adds and 100 removes per call (send a bigger list in batches); at least one word.\n\nA word is one English word (1–40 characters: letters, digits, and `' ’ - .` inside) or 1–8 Tibetan syllables (at most 64 characters). Words that are not valid, or do not fit in the 1,000-word list, come back in `rejected` with the reason (`problem`); the others are applied. `version` goes up only when the list changed.\n\nRate limited per user (429 `USER_RATE_LIMIT_EXCEEDED`).",
+        operationId: 'updateUserDictionary',
+        security: [{ BearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                additionalProperties: false,
+                properties: {
+                  add: { type: 'array', maxItems: 100, items: { type: 'string', maxLength: 200 } },
+                  remove: { type: 'array', maxItems: 100, items: { type: 'string', maxLength: 200 } },
+                },
+              },
+              example: { add: ['Samye', 'བསམ་ཡས'], remove: ['momo'] },
+            },
+          },
+        },
+        responses: {
+          '200': {
+            description: 'The new list and version, and the words that could not be added',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: {
+                    success: { type: 'boolean', example: true },
+                    data: {
+                      type: 'object',
+                      properties: {
+                        words: { type: 'array', items: { type: 'string' } },
+                        version: { type: 'integer' },
+                        rejected: {
+                          type: 'array',
+                          items: {
+                            type: 'object',
+                            properties: {
+                              word: { type: 'string' },
+                              problem: {
+                                type: 'string',
+                                enum: [
+                                  'empty',
+                                  'too_long',
+                                  'has_space',
+                                  'mixed_script',
+                                  'unsupported_character',
+                                  'no_letter',
+                                  'too_many_syllables',
+                                  'list_full',
+                                ],
+                              },
+                            },
+                          },
+                        },
+                      },
+                    },
+                  },
+                },
+                example: {
+                  success: true,
+                  data: { words: ['Samye', 'བསམ་ཡས'], version: 4, rejected: [{ word: 'two words', problem: 'has_space' }] },
+                },
+              },
+            },
+          },
+          '401': unauthorizedResponse,
+          '403': {
+            description: 'Account suspended (`ACCOUNT_SUSPENDED`).',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
+          },
+          '422': validationErrorResponse,
+          '429': {
+            description: 'Too many requests for this account (`USER_RATE_LIMIT_EXCEEDED`).',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
+          },
+        },
+      },
+    },
+
     // ─── User Stats ───────────────────────────────────────────────────────────
     '/v1/user/stats': {
       get: {
@@ -1104,6 +1225,14 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
                     default: false,
                     description: 'Send `true` only if the client reads `fallback`: when the AI is down the answer may then be the rules-only answer with `fallback: "rules"` instead of the AI error.',
                   },
+                  dictionary: {
+                    type: 'array',
+                    maxItems: 200,
+                    items: { type: 'string', maxLength: 64 },
+                    description:
+                      'Optional. The user’s personal dictionary words that occur in `text` (send only those, at most 200, each at most 64 characters; more gives 422). Suggestions that would change or remove one of these words are left out of the answer (also the rules fallback answer); the words are not sent to the model and do not change the shared answer cache. Entries that are not a valid dictionary word (letters, digits, apostrophes, full stops and hyphens for English, up to 40 characters; 1–8 Tibetan syllables) or do not occur in `text` are ignored, not refused. The words are not charged and not logged.',
+                    example: ['Samye'],
+                  },
                 },
               },
             },
@@ -1196,6 +1325,14 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
                 properties: {
                   text: { type: 'string', maxLength: 5000, description: 'Text to check.', example: 'བཀྲ་ཤིས་བདེ་ལེགས།།' },
                   language: { type: 'string', description: 'Accepted for the same body as `/check`; the script decides the engine.', default: 'auto' },
+                  dictionary: {
+                    type: 'array',
+                    maxItems: 200,
+                    items: { type: 'string', maxLength: 64 },
+                    description:
+                      'Optional. The user’s personal dictionary words that occur in `text` (send only those, at most 200, each at most 64 characters; more gives 422). Suggestions that would change or remove one of these words are left out of the answer. Entries that are not a valid dictionary word (letters, digits, apostrophes, full stops and hyphens for English, up to 40 characters; 1–8 Tibetan syllables) or do not occur in `text` are ignored, not refused. The words are not charged and not logged.',
+                    example: ['Samye'],
+                  },
                 },
               },
             },

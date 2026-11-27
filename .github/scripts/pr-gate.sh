@@ -256,7 +256,9 @@ cmd_local() {
     if command -v swift >/dev/null; then
       run_step "ios: YiglyCore swift test" bash -c "cd iOS/Packages/YiglyCore && swift test"
     elif command -v docker >/dev/null && timeout 10 docker info >/dev/null 2>&1; then
-      run_step "ios: YiglyCore swift test (docker)" docker run --rm -v "$ROOT:/src" -w /src/iOS/Packages/YiglyCore swift:6.0 swift test
+      # MSYS_NO_PATHCONV: in Git Bash on Windows, MSYS rewrites the container path in -w
+      # (/src/... becomes C:/Program Files/Git/src/...) and docker fails; Linux and macOS ignore it.
+      run_step "ios: YiglyCore swift test (docker)" env MSYS_NO_PATHCONV=1 docker run --rm -v "$ROOT:/src" -w /src/iOS/Packages/YiglyCore swift:6.0 swift test
     else
       warn "ios: swift not available" "Install Swift or start Docker to run YiglyCore tests locally; CI will run them."
     fi

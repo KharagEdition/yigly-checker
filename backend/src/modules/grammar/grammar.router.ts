@@ -7,7 +7,7 @@ import { blocklistMiddleware } from '../../middleware/blocklist.middleware';
 import { quickRateLimiter, userRateLimiter } from '../../middleware/rateLimit.middleware';
 import { planCharLimit, wordQuota } from '../../middleware/word-quota.middleware';
 import { requirePaidTierWhen } from '../../middleware/tier.middleware';
-import { grammarCheckSchema, grammarCheckV2Schema } from './grammar.schema';
+import { grammarCheckSchema, grammarCheckV2Schema, grammarQuickSchema } from './grammar.schema';
 
 const router = Router();
 
@@ -70,7 +70,7 @@ router.post(
   authMiddleware,
   blocklistMiddleware,
   quickRateLimiter,
-  validate(grammarCheckSchema),
+  validate(grammarQuickSchema),
   planCharLimit,
   grammarV2Controller.quick,
 );

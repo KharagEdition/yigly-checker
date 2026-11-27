@@ -13,6 +13,7 @@
 import type { Correction, PossibleIssue } from "./types";
 import { dropOverlaps, englishAndStretches, inStretches, shiftToText, splitByScript, type Run } from "./split";
 import { tibetanRulesOn } from "./tibetan";
+import { filterAnswer } from "./dictionary";
 import { MAX_BASIC_CHARS, MAX_HARPER_RUNS, MIN_LATIN_WORDS_IN_MIXED_TEXT, toCorrections, type Linter } from "./harper-lints";
 
 // Harper's lints to fixes, and the limits, live with the backend's quick check (one copy, which the
@@ -64,12 +65,15 @@ export function tibetanInMixedText(
  *
  * If Harper fails (the WebAssembly does not load, offline on a first visit), text with no Tibetan
  * rejects; mixed text still gets its Tibetan results, with `englishSkipped`.
+ *
+ * `words` is the user's personal dictionary: after both engines, every suggestion that touches one of
+ * them is dropped (withDictionary). It stays on the device. No words: the answer is unchanged.
  */
-export async function basicCheck(linter: () => Promise<Linter>, text: string): Promise<BasicAnswer> {
+export async function basicCheck(linter: () => Promise<Linter>, text: string, words?: readonly string[]): Promise<BasicAnswer> {
   if (!text.trim() || text.length > MAX_BASIC_CHARS) return { original: text, corrections: [] };
   const runs = splitByScript(text);
   if (!runs.some((r) => r.script === "tibetan")) {
-    return { original: text, corrections: toCorrections(text, await (await linter()).lint(text)) };
+    return withDictionary(text, { original: text, corrections: toCorrections(text, await (await linter()).lint(text)) }, words);
   }
 
   const tibetan = tibetanInMixedText(text, runs);
@@ -85,7 +89,16 @@ export async function basicCheck(linter: () => Promise<Linter>, text: string): P
     }
   }
   const answer: BasicAnswer = { original: text, corrections: dropOverlaps(corrections), possibleIssues: dropOverlaps(tibetan.possibleIssues) };
-  return englishSkipped ? { ...answer, englishSkipped: true } : answer;
+  return withDictionary(text, englishSkipped ? { ...answer, englishSkipped: true } : answer, words);
+}
+
+/**
+ * `answer` without the suggestions that touch a word of the user's dictionary (dictionary.ts
+ * filterAnswer: a fix that changes the word takes its whole group; an unsure place on it goes unless
+ * every option keeps it). The same object when there are no words.
+ */
+export function withDictionary<A extends BasicAnswer>(text: string, answer: A, words: readonly string[] | undefined): A {
+  return words?.length ? filterAnswer(text, answer, words) : answer;
 }
 
 /**
