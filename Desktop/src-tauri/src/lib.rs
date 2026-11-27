@@ -130,6 +130,13 @@ async fn accept(app: App<'_>, id: u32, choice: Option<String>) -> Result<(), Str
     app.write(applied, snapshot).await.map(|_| ()).map_err(|e| e.to_string())
 }
 
+/// The instant check's answer for `text` (from the hidden rules window only). Never written into
+/// the field: it only adds suggestions, through the same safety filters as an AI answer.
+#[tauri::command]
+fn rules_result(app: App<'_>, window: tauri::WebviewWindow, text: String, response: api::CheckResponse) -> bool {
+    window.label() == assistant::RULES && app.session.set_instant(&text, &response)
+}
+
 #[tauri::command]
 async fn accept_all(app: App<'_>) -> Result<(), String> {
     // One fix at a time, through the same path as a single Accept: a fix the app can't take is
@@ -514,6 +521,35 @@ fn open_settings(handle: AppHandle) {
 
 // ── Windows and tray ─────────────────────────────────────────────────────
 
+/// The instant check's hidden window (never shown, never focused; it loads Harper only when English
+/// is checked). Made the first time auto-check is on, not at every start: one WebView2 process less
+/// for users who check by clicking the pill. It stays once made (turning auto-check off pauses it).
+pub(crate) fn ensure_rules_window(handle: &AppHandle) {
+    if handle.get_webview_window(assistant::RULES).is_some() {
+        return;
+    }
+    let handle = handle.clone();
+    // Not on the thread that runs a command or the event loop: making a webview window there can
+    // deadlock on Windows.
+    tauri::async_runtime::spawn(async move {
+        if handle.get_webview_window(assistant::RULES).is_some() {
+            return;
+        }
+        let made = WebviewWindowBuilder::new(&handle, assistant::RULES, WebviewUrl::App("index.html".into()))
+            .title("Yigly rules")
+            .inner_size(10.0, 10.0)
+            .decorations(false)
+            .skip_taskbar(true)
+            .focusable(false)
+            .focused(false)
+            .visible(false)
+            .build();
+        if let Err(e) = made {
+            log::warn!("rules window: {e}");
+        }
+    });
+}
+
 fn create_windows(app: &tauri::App) -> tauri::Result<()> {
     // Pill and card never take focus, so the app being written in keeps the caret.
     WebviewWindowBuilder::new(app, PILL, WebviewUrl::App("index.html".into()))
@@ -560,6 +596,7 @@ fn create_windows(app: &tauri::App) -> tauri::Result<()> {
         .visible(false)
         .build()?;
     let _ = marks.set_ignore_cursor_events(true);
+    // The instant check runs only with auto-check on: its window is made then (ensure_rules_window).
     // Selection assist: the button at the end of a selection and its popup. Neither takes focus,
     // so the app keeps the keyboard and its selection (§1.2 rule 7).
     WebviewWindowBuilder::new(app, SELECT_BUTTON, WebviewUrl::App("index.html".into()))
@@ -668,6 +705,9 @@ pub fn run() {
             app.manage(assistant.clone());
 
             create_windows(app)?;
+            if assistant.settings.lock().unwrap().auto_check {
+                ensure_rules_window(&handle);
+            }
             create_tray(app, assistant.clone())?;
             assistant.start();
             assistant.start_hover();
@@ -714,6 +754,7 @@ pub fn run() {
             set_keyboard,
             accept,
             accept_all,
+            rules_result,
             undo,
             redo,
             dismiss,
@@ -751,6 +792,36 @@ pub fn run() {
 #[cfg(test)]
 mod tests {
     use super::{accept_all_result, assistant::WriteFailure, copy_ok, link_url, rewrite_ok, user_from, MAX_COPY_UNITS, MAX_REWRITE_CHARS};
+
+    fn json(text: &str) -> serde_json::Value {
+        serde_json::from_str(text).unwrap()
+    }
+
+    #[test]
+    fn the_csp_lets_the_app_fetch_its_own_files() {
+        // F1: without 'self' in connect-src, Harper's wasm (fetched from the app) was blocked in
+        // the installed app, and English instant fixes never appeared. Dev has no CSP, so only this
+        // test notices.
+        let conf = json(include_str!("../tauri.conf.json"));
+        let csp = conf["app"]["security"]["csp"].as_str().expect("a CSP is set");
+        let connect = csp.split(';').map(str::trim).find(|d| d.starts_with("connect-src")).expect("connect-src");
+        let sources: Vec<&str> = connect.split_whitespace().skip(1).collect();
+        assert!(sources.contains(&"'self'"), "{connect}");
+        assert!(sources.contains(&"ipc:") && sources.contains(&"http://ipc.localhost"), "{connect}");
+        assert!(!sources.iter().any(|s| *s == "*" || s.starts_with("https:") || s.starts_with("http://") && *s != "http://ipc.localhost"), "no remote hosts: {connect}");
+    }
+
+    #[test]
+    fn the_rules_window_has_its_own_small_capability() {
+        // R5: the hidden window that only reads views and hands back rules answers had every
+        // permission of the visible windows (window control, autostart).
+        let default = json(include_str!("../capabilities/default.json"));
+        let windows: Vec<&str> = default["windows"].as_array().unwrap().iter().filter_map(|w| w.as_str()).collect();
+        assert!(!windows.contains(&super::assistant::RULES), "{windows:?}");
+        let rules = json(include_str!("../capabilities/rules.json"));
+        assert_eq!(rules["windows"], serde_json::json!([super::assistant::RULES]));
+        assert_eq!(rules["permissions"], serde_json::json!(["core:event:allow-listen", "core:event:allow-unlisten"]));
+    }
 
     #[test]
     fn copy_takes_a_version_but_not_an_empty_or_huge_text() {

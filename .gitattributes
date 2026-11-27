@@ -9,3 +9,7 @@ shared/keyboard-fixtures/*.json text eol=lf
 *.sh text eol=lf
 *.yml text eol=lf
 *.yaml text eol=lf
+# The phones' rules bundle and its fixture are generated (tools/rules-bundle) and compared byte for
+# byte with a fresh build, so they keep LF endings on every checkout.
+shared/rules-bundle/*.js -text
+shared/rule-fixtures/*.json text eol=lf

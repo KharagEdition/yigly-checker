@@ -91,11 +91,8 @@ export function createCorrectionGroups(corrections: GrammarCorrection[]): Correc
  * or ended inside a character NFC changed widens to the whole character; its replacement (and each
  * option) widens with the same cleaned characters, so applying it gives the same text.
  */
-function toSentText(
-  sent: SentText,
-  r: Omit<GrammarCheckResult, 'original' | 'correctionGroups'> & { possibleIssues: PossibleIssue[] },
-): GrammarCheckResult {
-  const corrections = r.corrections.map((c) => {
+function correctionsToSent(sent: SentText, list: GrammarCorrection[]): GrammarCorrection[] {
+  return list.map((c) => {
     const span = sent.toRaw(c.start_index, c.end_index);
     return {
       ...c,
@@ -105,6 +102,13 @@ function toSentText(
       end_index: span.end,
     };
   });
+}
+
+function toSentText(
+  sent: SentText,
+  r: Omit<GrammarCheckResult, 'original' | 'correctionGroups'> & { possibleIssues: PossibleIssue[] },
+): GrammarCheckResult {
+  const corrections = correctionsToSent(sent, r.corrections);
   const possibleIssues = r.possibleIssues.map((p) => {
     const span = sent.toRaw(p.start_index, p.end_index);
     return {
@@ -125,6 +129,23 @@ function toSentText(
   };
 }
 
+/**
+ * What the AI model itself changed in a grammar check, before the Tibetan rule repairs are applied to
+ * its answer: the AI side of the rules-vs-AI comparison (modules/grammar/rules-vs-ai.capture.ts). Spans
+ * index the text the client sent, like the answer's.
+ */
+export interface ModelAnswer {
+  corrections: GrammarCorrection[];
+  /** Fixes in the answer the user got (the model's plus the rules' repairs). */
+  finalCount: number;
+  language: string;
+  model: string;
+  provider: string;
+  /** Time of the model call; 0 when the cache answered. */
+  latencyMs: number;
+  cached: boolean;
+}
+
 export const grammarService = {
   async check(
     /** `mode` may be left out by internal callers (the public try endpoint): it means the grammar check. */
@@ -133,6 +154,8 @@ export const grammarService = {
     tokenTracking?: { uid: string; reservationId: string; dateKey: string; estimatedTokens: number },
     /** The signed-in user's uid: counts once towards confirming a cached answer (API-7). */
     voter?: string,
+    /** Told what the model changed, when a model answered a grammar-mode check. Never fails the check. */
+    onModelAnswer?: (answer: ModelAnswer) => void,
   ): Promise<GrammarCheckResult> {
     // The AI time budget counts from here, so waiting for a free AI slot is not added on top (API-4).
     const arrivedAt = Date.now();
@@ -317,6 +340,24 @@ export const grammarService = {
     const routed = getAiModelInfo('grammar', routingLang);
     const model = result.model ?? routed.model;
     const provider = result.provider ?? routed.provider;
+
+    if (onModelAnswer && mode === 'grammar') {
+      try {
+        // The model's own edits: with the rules' repairs in, rule fixes would always count as found by the AI.
+        const own = ruled ? computeCorrections(sanitizedText, modelText, detectedLang) : diffed;
+        onModelAnswer({
+          corrections: correctionsToSent(sent, own),
+          finalCount: corrections.length,
+          language: detectedLang,
+          model,
+          provider,
+          latencyMs: fromCache ? 0 : result.processingTimeMs,
+          cached: fromCache,
+        });
+      } catch (err) {
+        logger.warn('Rules-vs-AI capture skipped', { request_id: requestId, err: (err as Error).message });
+      }
+    }
 
     return toSentText(sent, {
       corrected: fixedText,

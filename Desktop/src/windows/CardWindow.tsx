@@ -250,8 +250,9 @@ function CardPanel({ view, setToolFooter }: { view: View | null; setToolFooter: 
             </div>
           )}
 
+          {session.fallback && <p className="note">AI check unavailable — showing basic fixes.</p>}
           {checking && cards.length === 0 && <p className="empty muted">Checking your text…</p>}
-          {session.status === "idle" && view.signedIn && <p className="empty muted">Type a little more, then click the pill to check.</p>}
+          {session.status === "idle" && !session.fallback && view.signedIn && <p className="empty muted">Type a little more, then click the pill to check.</p>}
           {checked && cards.length === 0 && (
             <div className="empty">
               <p>

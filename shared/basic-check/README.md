@@ -4,6 +4,7 @@ Pure logic shared by every client's instant ("basic") check, so each client beha
 
 | File | What |
 |---|---|
+| `quick.ts` | The Tibetan part of the basic check without Harper, for the phones: the Tibetan rules on the Tibetan runs only. Bundled into `shared/rules-bundle/yigly-rules.min.js` (see `shared/rule-fixtures/README.md`); run on Android in QuickJS. |
 | `split.ts` | Cuts a text into Tibetan and Latin runs, so Harper reads only English and the Tibetan rules read only Tibetan. Contract: `shared/rule-fixtures/script-split.json`. |
 | `words.ts`, `himalayan-words.json`, `himalayan-words-open.json` | Romanized Tibetan, Himalayan and Nepali names, places, foods and terms that English text contains, for Harper's dictionary: about 400 written by us, and about 5,200 gathered from open data (plus possessives). |
 
@@ -33,6 +34,10 @@ no correct text; American changed 6 of 32. Wrong fixes were mostly poor suggesti
 july → jury) and words the list does not have (paratha, puja, masjid, Rahul, Priya). The scoring there
 was a rough one. So the list is ready, and turning Spelling on is a separate decision that needs the fresh
 reviewed English cases first (step 11 of the rules plan).
+
+A first run on 394 fresh (not yet reviewed) cases is in `docs/ai-models/HARPER-SPELLING-FRESH-CASES.md`:
+with the list, no listed word is flagged, but Indian and Nepali words that are not listed (puja, biryani,
+Siliguri) and lowercase Tibetan terms listed only with a capital (gompa, khata) still are.
 
 ## The open-data file
 

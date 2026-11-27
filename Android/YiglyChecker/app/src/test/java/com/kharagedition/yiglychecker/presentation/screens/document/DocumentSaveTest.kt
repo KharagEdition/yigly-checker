@@ -45,7 +45,7 @@ class DocumentSaveTest {
     fun tearDown() = Dispatchers.resetMain()
 
     private fun vm(handle: SavedStateHandle = SavedStateHandle()) =
-        DocumentViewModel(docs, FakeAssistantRepository(), prefs, overlay, handle)
+        DocumentViewModel(docs, FakeAssistantRepository(), prefs, overlay, handle, instantCheck = { null })
 
     @Test
     fun `text typed while a save is on its way stays unsaved`() {

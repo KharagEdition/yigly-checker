@@ -38,6 +38,8 @@ export interface SessionState {
   requestId: string | null;
   model: string | null;
   provider: string | null;
+  /** The last check got the server's rules answer (the AI was down): the card says so, basic fixes only. */
+  fallback: boolean;
 }
 
 export type PillKind = "idle" | "checking" | "found" | "all_good" | "error" | "signed_out";

@@ -51,31 +51,37 @@ changed_files() { git diff --name-only --diff-filter=ACMR "$1...$2"; }
 cmd_areas() {
   # Plain variables, not an associative array: macOS ships bash 3.2.
   local base=$1 head=$2 files f line
-  local backend=false web=false android=false ios=false desktop=false extension=false ci=false
+  local backend=false web=false android=false ios=false desktop=false extension=false analytics=false ci=false
   files=$(changed_files "$base" "$head")
   while IFS= read -r f; do
     case "$f" in
       # The extension and the website bundle the Tibetan engine from these backend files
       # (shared/basic-check/tibetan-engine.js), and the basic check's script splitter and Harper lint
-      # code (shared/basic-check/split.ts, harper-lints.ts re-export backend/src/utils/basic-check/),
-      # so a change to them is tested and built in all three areas.
-      backend/src/utils/tibetan/*|backend/src/utils/grammar-diff.ts|backend/src/utils/language.detector.ts|backend/src/utils/basic-check/*) backend=true; extension=true; web=true ;;
+      # code (shared/basic-check/split.ts, harper-lints.ts re-export backend/src/utils/basic-check/).
+      # Android runs them from shared/rules-bundle (built by tools/rules-bundle), so a change to them is
+      # tested and built in all four areas. The bundle's test fixture is sampled from
+      # benchmark/data/grammar/bo.jsonl, so a change there must rebuild it too ("Rules bundle out of date").
+      backend/src/utils/tibetan/*|backend/src/utils/grammar-diff.ts|backend/src/utils/language.detector.ts|backend/src/utils/basic-check/*) backend=true; extension=true; web=true; android=true ;;
       backend/*) backend=true ;;
       Web/landing/*|netlify.toml) web=true ;;
-      Android/*) android=true ;;
+      Android/*|tools/rules-bundle/*|benchmark/data/grammar/bo.jsonl) android=true ;;
       iOS/*) ios=true ;;
       Desktop/*) desktop=true ;;
       Extension/*) extension=true ;;
+      # Staff analytics dashboard and its API contract (types only; no app or keyboard reads it).
+      Analytics/*|shared/analytics-contract/*) analytics=true ;;
       # Browser-extension review fixtures: not keyboard fixtures, so Android and iOS are not rebuilt.
       shared/review-fixtures/*) extension=true ;;
       # The basic check's shared code and its contract: the extension and the website's instant check
-      # bundle it (tests in Extension/tests/unit/ and Web/landing/src/); no Android or iOS code reads them.
-      shared/basic-check/*|shared/rule-fixtures/*) extension=true; web=true ;;
+      # bundle it (tests in Extension/tests/unit/ and Web/landing/src/), and tools/rules-bundle builds
+      # Android's shared/rules-bundle and shared/rule-fixtures/tibetan-quick-check.json from it, so Android
+      # runs the bundle check and its tests. No iOS code reads them yet.
+      shared/basic-check/*|shared/rule-fixtures/*) extension=true; web=true; android=true ;;
       shared/*) android=true; ios=true ;;
       .github/*) ci=true ;;
     esac
   done <<< "$files"
-  for line in "backend=$backend" "web=$web" "android=$android" "ios=$ios" "desktop=$desktop" "extension=$extension" "ci=$ci"; do
+  for line in "backend=$backend" "web=$web" "android=$android" "ios=$ios" "desktop=$desktop" "extension=$extension" "analytics=$analytics" "ci=$ci"; do
     echo "$line"
     [ -n "${GITHUB_OUTPUT:-}" ] && echo "$line" >> "$GITHUB_OUTPUT"
   done
@@ -144,6 +150,7 @@ cmd_tests() {
   check android '^Android/.*/src/main/.*\.(kt|java)$' '^Android/.*/src/(test|androidTest)/|^shared/keyboard-fixtures/' no "Add a JUnit/MockK test under app/src/test (keyboard engines: add a case to shared/keyboard-fixtures)."
   check ios '^iOS/Packages/.*/Sources/' '^iOS/Packages/.*/Tests/|^shared/keyboard-fixtures/' no "Add an XCTest in iOS/Packages/YiglyCore/Tests (keyboard engines: add a case to shared/keyboard-fixtures)."
   check extension '^Extension/(src|entrypoints)/' '^Extension/.*(/tests?/|\.test\.|\.spec\.)|^shared/review-fixtures/' no "Add a Vitest test in Extension/tests/unit (editor behaviour: add a Playwright case in Extension/tests/e2e)."
+  check analytics '^Analytics/(src/|csp\.ts$|vite\.config\.ts$)' '^Analytics/.*\.test\.tsx?$' no "Add a Vitest test next to the code in Analytics/src (pure logic in src/lib, screens with Testing Library)."
   check desktop '^Desktop/(src|src-tauri/src)/' '^Desktop/.*(/tests?/|\.test\.|\.spec\.)' "$rust_test" "Add a #[test] next to the Rust code or a frontend test in Desktop/."
   return 0
 }
@@ -218,7 +225,7 @@ cmd_local() {
     warn "Uncommitted changes" "Only committed changes are compared with origin/main; commit first so the result matches CI."
   fi
   eval "$(cmd_areas "$base" "$head" | sed 's/^/AREA_/')"
-  echo "Changed areas: backend=$AREA_backend web=$AREA_web android=$AREA_android ios=$AREA_ios desktop=$AREA_desktop extension=$AREA_extension ci=$AREA_ci"
+  echo "Changed areas: backend=$AREA_backend web=$AREA_web android=$AREA_android ios=$AREA_ios desktop=$AREA_desktop extension=$AREA_extension analytics=$AREA_analytics ci=$AREA_ci"
 
   cmd_secrets "$base" "$head"
   cmd_tests "$base" "$head"
@@ -242,6 +249,7 @@ cmd_local() {
     cmd_audit Web/landing "$base"
   fi
   if [ "$AREA_android" = true ]; then
+    run_step "android: Tibetan rules bundle matches the TypeScript" bash -c "cd tools/rules-bundle && npm ci --silent --no-audit --no-fund && node build.mjs --check"
     run_step "android: unit tests + debug build" bash -c "cd Android/YiglyChecker && ./gradlew --no-daemon -q :app:testDebugUnitTest :app:assembleDebug"
   fi
   if [ "$AREA_ios" = true ]; then
@@ -268,6 +276,15 @@ cmd_local() {
     run_step "extension: build" bash -c "cd Extension && NODE_ENV=production npm run build"
     run_step "extension: e2e (Playwright, bundled Chromium)" bash -c "cd Extension && npx playwright install chromium >/dev/null && npm run e2e"
     cmd_audit Extension "$base"
+  fi
+
+  if [ "$AREA_analytics" = true ] && [ -d Analytics ]; then
+    ( cd Analytics && npm ci --silent ) || fail "analytics: npm ci failed" "Dependencies did not install." "Nothing else can be checked." "Sync Analytics/package.json and package-lock.json (npm install, commit the lockfile)."
+    run_step "analytics: typecheck" bash -c "cd Analytics && npm run typecheck"
+    run_step "analytics: lint" bash -c "cd Analytics && npm run lint"
+    run_step "analytics: unit tests" bash -c "cd Analytics && npm test"
+    run_step "analytics: build (sample data)" bash -c "cd Analytics && VITE_DATA_SOURCE=sample npm run build"
+    cmd_audit Analytics "$base"
   fi
 
   printf '\n\033[36m▶ Next: security review of your diff\033[0m\n'

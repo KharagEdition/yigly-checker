@@ -39,6 +39,15 @@ let defaultLinter: (() => Promise<Linter>) | null = null;
 export interface QuickResult {
   result: GrammarV2Result;
   checked: boolean;
+  /**
+   * The rule behind each kept correction (`result.corrections`, by identity): a Tibetan catalogue id
+   * ('CASE-15'), or 'harper' for an English lint. Not part of the JSON answer; read by the rules-vs-AI
+   * comparison (modules/grammar/rules-vs-ai.capture.ts). A Tibetan fix whose rule cannot be told (a
+   * later pass changed it) has none.
+   */
+  ruleIds: ReadonlyMap<GrammarCorrection, string>;
+  /** Which rules really read the text: the Tibetan rules, Harper (English). Not part of the JSON answer. */
+  read: { tibetan: boolean; english: boolean };
 }
 
 function applyCorrections(text: string, corrections: GrammarCorrection[]): string {
@@ -55,9 +64,16 @@ function applyCorrections(text: string, corrections: GrammarCorrection[]): strin
  * the clients' basicCheck does (shared/basic-check/basic.ts), so a rule about the end of a sentence
  * sees what really comes next and no rule judges English.
  */
-function tibetanRules(text: string): { corrections: GrammarCorrection[]; possibleIssues: PossibleIssue[] } {
+function tibetanRules(text: string, ruleIds: Map<GrammarCorrection, string>): { corrections: GrammarCorrection[]; possibleIssues: PossibleIssue[] } {
   const ruled = runTibetanRules(text);
   const corrections = computeCorrections(text, ruled.text, 'bo').map((c) => ({ ...c, confidence: RULE_CONFIDENCE }));
+  // The first pass's findings index `text` itself; a word-diff fix gets the rule of the first one it covers.
+  const firstPass = ruled.applied.filter((f) => f.end <= text.length);
+  for (const c of corrections) {
+    const f = firstPass.find((x) => x.start < c.end_index && c.start_index < x.end) ??
+      firstPass.find((x) => x.start === x.end && c.start_index <= x.start && x.start <= c.end_index);
+    if (f) ruleIds.set(c, f.ruleId);
+  }
   const possibleIssues = flagsForOriginal(ruled.flags, corrections, text, ruled.text).map((f) => ({
     rule_id: f.ruleId,
     error_type: f.type,
@@ -80,15 +96,20 @@ export const quickService = {
     const getLinter = linter ?? (defaultLinter ??= harperLinter());
     const corrections: GrammarCorrection[] = [];
     const possibleIssues: PossibleIssue[] = [];
+    const ruleIds = new Map<GrammarCorrection, string>();
     let hasTibetan = false;
     let hasEnglish = false;
     let checked = false;
+    const read = { tibetan: false, english: false };
     const lintRun = async (run: Run): Promise<void> => {
       hasEnglish = true;
       try {
         const lints = await (await getLinter()).lint(run.text);
-        corrections.push(...shiftToText(toCorrections(run.text, lints), run.start));
+        const found = shiftToText(toCorrections(run.text, lints), run.start);
+        for (const c of found) ruleIds.set(c, 'harper');
+        corrections.push(...found);
         checked = true;
+        read.english = true;
       } catch (err) {
         // English stays unchecked; never fail the whole answer for it.
         logger.warn('Quick check: Harper unavailable', { request_id: requestId, err: (err as Error).message });
@@ -105,10 +126,11 @@ export const quickService = {
       } else {
         const { english, stretches } = englishAndStretches(runs, MIN_LATIN_WORDS_IN_MIXED_TEXT);
         if (env.TIBETAN_RULES_ENABLED) {
-          const found = tibetanRules(text);
+          const found = tibetanRules(text, ruleIds);
           corrections.push(...found.corrections.filter((c) => inStretches(stretches, c)));
           possibleIssues.push(...found.possibleIssues.filter((f) => inStretches(stretches, f)));
           checked = true;
+          read.tibetan = true;
         }
         if (englishOn) for (const run of english.slice(0, MAX_HARPER_RUNS)) await lintRun(run);
       }
@@ -133,6 +155,6 @@ export const quickService = {
       engine: 'rules',
       summary: { total: kept.length, byType },
     };
-    return { result, checked };
+    return { result, checked, ruleIds, read };
   },
 };

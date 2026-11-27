@@ -8,6 +8,7 @@ import com.kharagedition.yiglychecker.data.feedback.SuggestionRef
 import com.kharagedition.yiglychecker.data.feedback.languageCode
 import com.kharagedition.yiglychecker.data.feedback.writingLanguage
 import com.kharagedition.yiglychecker.data.remote.dto.AiMeta
+import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckResponse
 import com.kharagedition.yiglychecker.data.repository.AssistantRepository
 import com.kharagedition.yiglychecker.data.repository.Language
 import com.kharagedition.yiglychecker.data.repository.LanguageRepository
@@ -80,7 +81,12 @@ data class RewriteState(
     /** Refused by the plan: text too long, or out of words. [error] holds the API's message too. */
     val planError: PlanLimitError? = null,
     /** Which call produced [results] and the model that answered (for feedback). */
-    val origin: ResultOrigin? = null
+    val origin: ResultOrigin? = null,
+    /**
+     * Improve only: the AI was down and the server answered with its grammar rules
+     * ([SessionState.aiUnavailable]). Finished, not loading: the tab says so and offers Retry.
+     */
+    val aiUnavailable: Boolean = false
 ) {
     val current: String? get() = results.getOrNull(index)
 }
@@ -313,10 +319,15 @@ class AssistantController(
                         CheckStatus.READY -> {
                             val improved = session.previewAllApplied() ?: s.text
                             val origin = ResultOrigin(s.requestId, s.model, s.provider)
-                            _rewrite.update { it.copy(results = listOf(improved), index = 0, loading = false, error = null, origin = origin) }
+                            _rewrite.update { it.copy(results = listOf(improved), index = 0, loading = false, error = null, origin = origin, aiUnavailable = false) }
                         }
-                        CheckStatus.ERROR -> _rewrite.update { it.copy(loading = false, error = s.error, planError = s.planError) }
-                        else -> _rewrite.update { it.copy(loading = true, error = null, planError = null) }
+                        CheckStatus.ERROR -> _rewrite.update { it.copy(loading = false, error = s.error, planError = s.planError, aiUnavailable = false) }
+                        // The server's rules answered for the AI: finished, shown with a Retry (never "loading").
+                        else -> if (s.aiUnavailable) {
+                            _rewrite.update { it.copy(loading = false, results = emptyList(), error = null, planError = null, aiUnavailable = true) }
+                        } else {
+                            _rewrite.update { it.copy(loading = true, error = null, planError = null, aiUnavailable = false) }
+                        }
                     }
                 }
             }
@@ -580,16 +591,19 @@ class AssistantController(
     /** The document being edited, once it is saved (a new draft has no id yet). */
     private fun savedDocument(): DocumentRef? = document()?.takeIf { it.id.isNotBlank() }
 
-    /** "Wrong suggestion?" on one fix: the suggestion, with the whole text as input. */
+    /**
+     * "Wrong suggestion?" on one fix: the suggestion, with the whole text as input. A grammar rules'
+     * fix (instant) is reported as the rules', never as the last AI check's.
+     */
     fun suggestionTarget(issue: ReviewIssue): FeedbackTarget {
         val s = session.state.value
         return FeedbackTarget(
             feature = FeedbackFeature.GRAMMAR,
             screen = screen,
-            requestId = s.requestId,
+            requestId = if (issue.instant) null else s.requestId,
             inputText = s.text,
-            model = s.model,
-            provider = s.provider,
+            model = if (issue.instant) GrammarCheckResponse.RULES else s.model,
+            provider = if (issue.instant) null else s.provider,
             language = writingLanguage(s.text),
             suggestion = SuggestionRef(issue.original, issue.replacement, issue.type.name.lowercase())
         )

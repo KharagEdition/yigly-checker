@@ -57,6 +57,10 @@ pub struct ReviewIssue {
     /// (the replacement is the first, or the original when it is advice only). It is never applied
     /// without a pick, and never by Accept all. None for an ordinary fix.
     pub options: Option<Vec<String>>,
+    /// From the instant check (grammar rules on this device), not the AI: the AI check replaces it,
+    /// and accepting it does not count as the text having been checked.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub basic: bool,
 }
 
 /// Longest replacement accepted from the API (UTF-16 units): this many, or 4 times the original.
@@ -221,6 +225,7 @@ pub(crate) fn issue(id: u32, start: usize, end: usize, original: &str, replaceme
         explanation: String::new(),
         confidence: 0.9,
         options: None,
+        basic: false,
     }
 }
 

@@ -17,6 +17,7 @@ const session: SessionState = {
   requestId: "req-1",
   model: "m",
   provider: null,
+  fallback: false,
 };
 
 const card: Card = {
@@ -72,6 +73,11 @@ describe("feedback", () => {
   it("describes the pending fixes", () => {
     expect(outputText([card])).toBe('grammar: "has" → "have"');
     expect(outputText([])).toBe("(no suggestions)");
+  });
+
+  it("leaves instant (rules) fixes out of the check's output: they are not the AI's", () => {
+    expect(outputText([card, { ...card, id: 9, original: "a apple", replacement: "an apple", basic: true }])).toBe('grammar: "has" → "have"');
+    expect(outputText([{ ...card, basic: true }])).toBe("(no suggestions)");
   });
 });
 
