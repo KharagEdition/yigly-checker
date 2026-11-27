@@ -18,6 +18,8 @@ export interface Card {
   word: WordChange;
   /** A possible issue (a Tibetan rule is unsure): the replacements to pick from; [] = advice only. null: a fix. */
   options: string[] | null;
+  /** Found by the instant rules (or the server's rules when the AI was down), not by the AI. */
+  basic?: boolean;
 }
 
 export type CheckStatus = "idle" | "checking" | "ready" | "error";
@@ -37,6 +39,8 @@ export interface SessionState {
   requestId: string | null;
   model: string | null;
   provider: string | null;
+  /** The AI could not answer: the fixes shown come from the rules. */
+  fallback: boolean;
 }
 
 export type PillKind = "idle" | "checking" | "found" | "all_good" | "error" | "signed_out";

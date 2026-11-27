@@ -70,6 +70,7 @@ jest.mock('../../src/middleware/blocklist.middleware', () => ({
 }));
 jest.mock('../../src/middleware/rateLimit.middleware', () => ({
   userRateLimiter: (_req: unknown, _res: unknown, next: () => void) => next(),
+  quickRateLimiter: (_req: unknown, _res: unknown, next: () => void) => next(),
 }));
 
 import express from 'express';

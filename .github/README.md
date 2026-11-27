@@ -16,7 +16,7 @@ Every pull request runs two workflows. Rules and reasons: [`docs/engineering/PR-
 
 | Workflow | Check name | What it does |
 |---|---|---|
-| `workflows/pr-gate.yml` | **PR Gate** | secret scan (gitleaks), static security scan of new code (Semgrep), Claude AI review of bugs, security, tests and rules with a ready-to-merge or changes-needed verdict (needs the `CLAUDE_CODE_OAUTH_TOKEN` secret), the deploy guard's own tests when CI changes, and per-area typecheck / lint / tests / build / "no new high-critical npm advisories" for the areas the PR touches (backend, web, Android, iOS YiglyCore, Desktop) |
+| `workflows/pr-gate.yml` | **PR Gate** | secret scan (gitleaks), static security scan of new code (Semgrep), Claude AI review of bugs, security, tests and rules with a ready-to-merge or changes-needed verdict (needs the `CLAUDE_CODE_OAUTH_TOKEN` secret), the deploy guard's own tests when CI changes, and per-area typecheck / lint / tests / build / "no new high-critical npm advisories" for the areas the PR touches (backend, web, Android, iOS YiglyCore, Desktop, Extension, Analytics) |
 | `workflows/pr-rules.yml` | **PR Rules** | PR description has every template section filled in; code changes come with test changes (or the `no-tests-needed` label plus a reason); changes to CI or the rules carry the `gate-change` label |
 
 Every failure prints what is wrong, why it matters and how to fix it, and the PR Gate job summary lists all of them. Run the same checks locally with `bash .github/scripts/pr-gate.sh local`.

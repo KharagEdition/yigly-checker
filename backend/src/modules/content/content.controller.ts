@@ -44,6 +44,7 @@ export const contentController = {
         sseEvent(res, 'chunk', { text: chunk });
       }
 
+      res.locals.safetyOutput = fullText; // the encrypted text store keeps the generated text
       const { model, provider } = getAiModelInfo('content');
       sseEvent(res, 'done', {
         fullText,

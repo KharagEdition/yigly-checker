@@ -23,6 +23,7 @@ import { SharedCounterStore } from '../../utils/shared-counter';
 import { optionalUid } from '../../utils/optional-uid';
 import { analytics } from '../../analytics/analytics.service';
 import { userFields } from '../../analytics/user-context';
+import { eventContextFields } from '../../safety/request-context';
 import { eventBatchSchema, type EventBatch } from './events.schema';
 
 const router = Router();
@@ -65,9 +66,11 @@ router.post('/', maxBodyBytes(EVENTS_MAX_BODY_BYTES), eventsLimiter, validate(ev
     if (analytics.enabled()) {
       const user = await userFields(optionalUid(req));
       const now = Date.now();
+      const context = eventContextFields(req, batch.clientTz);
       for (const e of batch.events) {
         analytics.track({
           ...user,
+          ...context,
           event: e.event,
           event_id: e.eventId,
           source: 'client',

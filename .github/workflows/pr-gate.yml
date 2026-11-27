@@ -41,6 +41,7 @@ jobs:
       ios: ${{ steps.areas.outputs.ios }}
       desktop: ${{ steps.areas.outputs.desktop }}
       extension: ${{ steps.areas.outputs.extension }}
+      analytics: ${{ steps.areas.outputs.analytics }}
       ci: ${{ steps.areas.outputs.ci }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -172,7 +173,7 @@ jobs:
         if: steps.auth.outputs.present == 'true'
         # A run that dies (usage limit, outage) must not block every merge; the Verdict step reports it.
         continue-on-error: true
-        uses: anthropics/claude-code-action@f3b070c88125d33dbae5653df5f143101d4ea9dc # v1.0.276
+        uses: anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67 # v1.0.286
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           anthropic_api_key: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN == '' && secrets.ANTHROPIC_API_KEY || '' }}
@@ -415,12 +416,43 @@ jobs:
         working-directory: .
         run: git show "$BASE:.github/scripts/pr-gate.sh" > "$RUNNER_TEMP/pr-gate.sh" && bash "$RUNNER_TEMP/pr-gate.sh" audit Extension "$BASE"
 
+  analytics:
+    # Staff analytics dashboard (Analytics/). One Linux job: every job is billed >= 1 minute.
+    name: Analytics — typecheck, lint, tests, build, audit
+    needs: changes
+    if: ${{ !cancelled() && (needs.changes.outputs.analytics == 'true') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: Analytics
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: Analytics/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      # Sample data: CI has no Firebase or API settings, and the build refuses to guess them.
+      - run: npm run build
+        env:
+          VITE_DATA_SOURCE: sample
+      - name: No new high/critical advisories
+        working-directory: .
+        run: git show "$BASE:.github/scripts/pr-gate.sh" > "$RUNNER_TEMP/pr-gate.sh" && bash "$RUNNER_TEMP/pr-gate.sh" audit Analytics "$BASE"
+
   gate:
     name: PR Gate
     # The check the deploy guard requires. Skipped jobs (areas not touched) count as passed. On a draft
     # the whole gate is skipped; the deploy guard ignores skipped runs, and a draft cannot be merged.
     if: ${{ always() && !github.event.pull_request.draft }}
-    needs: [changes, ai-review, backend, web, android, ios, desktop, extension]
+    needs: [changes, ai-review, backend, web, android, ios, desktop, extension, analytics]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

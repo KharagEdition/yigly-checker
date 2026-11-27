@@ -1,7 +1,7 @@
 // Phase 6: per-site off, pause, live setting changes, the popup's site question, options page,
 // Tibetan UI, bundled Tibetan font, dark pages.
 import { PAGES, expect, test } from "./fixtures";
-import { calls, getSettings, panel, pill, setSettings, signIn } from "./helpers";
+import { calls, getSettings, openedTab, panel, pill, setSettings, signIn } from "./helpers";
 
 const CHECK = "/v1/grammar/check-v2";
 
@@ -36,11 +36,11 @@ test("pause hides the pill and underlines at once and stops auto-check", async (
   await expect(pill(page)).toBeVisible();
   await setSettings(worker, { autoCheck: true, paused: true });
   await expect(pill(page)).toHaveCount(0);
-  // The 3 s auto-check timer was cancelled.
-  await page.waitForTimeout(3500);
+  // The 5 s auto-check timer was cancelled (waits past it, so a timer still running would have fired).
+  await page.waitForTimeout(5500);
   expect(await calls(CHECK)).toHaveLength(0);
   await page.keyboard.type(" More text.");
-  await page.waitForTimeout(3500);
+  await page.waitForTimeout(5500);
   expect(await calls(CHECK)).toHaveLength(0);
 });
 
@@ -63,7 +63,7 @@ test("popup: the switch saves settings (and Settings opens the options page)", a
   await expect(page.getByText("Yigly can't run on this page")).toBeVisible();
   await page.getByLabel("Pause Yigly everywhere").check();
   await expect.poll(() => getSettings(worker)).toMatchObject({ paused: true });
-  const [options] = await Promise.all([context.waitForEvent("page"), page.getByRole("button", { name: "Settings" }).click()]);
+  const options = await openedTab(context, /options\.html/, () => page.getByRole("button", { name: "Settings" }).click());
   await expect(options).toHaveURL(/options\.html/);
 });
 
