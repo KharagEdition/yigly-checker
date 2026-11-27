@@ -10,7 +10,7 @@ import { MAX_TOOL_CHARS, type CheckReply, type Tone, type Versions, type WorkerE
 import { bareRating, draftRating, openDraft, payload, type Draft } from "../core/feedback";
 import { emptyTool, defaultTarget, type Tab, type ToolState, type ToolTab } from "../overlay/Tools";
 import * as place from "../core/placement";
-import { CheckSession, DEBOUNCE_MS, cards, checkedPart, longEnough, marks, type AutoTicket, type CheckAnswer, type CheckOutcome, type CheckRequest, type SessionState } from "../core/session";
+import { CheckSession, autoCheckDelay, cards, checkedPart, longEnough, marks, type AutoTicket, type CheckAnswer, type CheckOutcome, type CheckRequest, type SessionState } from "../core/session";
 import type { PillKind } from "../core/types";
 import { OVERLAY_CSS } from "../overlay/css";
 import { Overlay, type CardView, type MarkBox, type OverlayView } from "../overlay/Overlay";
@@ -463,7 +463,7 @@ export class Controller {
       this.autoTimer = null;
       const req = this.session.runScheduled(ticket);
       if (req) void this.run(req);
-    }, DEBOUNCE_MS);
+    }, autoCheckDelay(this.settings().basicCheck));
   }
 
   /**
@@ -1009,7 +1009,9 @@ export class Controller {
         this.notice ??
         (s.status === "error"
           ? s.error
-          : s.status === "ready" && all.length === 0
+          : s.fallback
+            ? t("card.aiUnavailable")
+            : s.status === "ready" && all.length === 0
             ? // The promise "checks as you go" holds only while auto-check runs.
               this.settings().autoCheck && !this.session.autoCheckStopped
               ? t("card.noSuggestions")

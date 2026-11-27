@@ -13,7 +13,7 @@ jest.mock('../../../src/services/access.service', () => ({
 }));
 
 jest.mock('firebase-admin', () => ({
-  firestore: { FieldValue: { increment: (n: number) => ({ __increment: n }) } },
+  firestore: { FieldValue: { increment: (n: number) => ({ __increment: n }), delete: () => ({ __delete: true }) } },
 }));
 
 type Doc = Record<string, unknown>;
@@ -21,7 +21,9 @@ const mockDocs = new Map<string, Doc>();
 
 function mockApply(target: Doc, fields: Doc): void {
   for (const [k, v] of Object.entries(fields)) {
-    if (v && typeof v === 'object' && '__increment' in v) {
+    if (v && typeof v === 'object' && '__delete' in v) {
+      delete target[k];
+    } else if (v && typeof v === 'object' && '__increment' in v) {
       target[k] = ((target[k] as number) ?? 0) + (v as { __increment: number }).__increment;
     } else if (v && typeof v === 'object') {
       target[k] = target[k] ?? {};
@@ -79,6 +81,7 @@ import type { Request, Response } from 'express';
 import { DEFAULT_WORD_LIMITS, periodKey } from '../../../src/domain/plans';
 import { wordQuota } from '../../../src/middleware/word-quota.middleware';
 import { wordUsageRepository } from '../../../src/repositories/word-usage.repository';
+import { hourKey } from '../../../src/domain/fair-use';
 
 type FakeRes = Response & { writableFinished: boolean };
 
@@ -152,11 +155,39 @@ describe('BE-6: check and charge are atomic', () => {
   });
 });
 
+describe('fair use: check and charge are atomic too', () => {
+  it('5 concurrent Premium Rewrite requests just under the 5-hour cap: one runs on the AI, four are paused', async () => {
+    mockGetAccess.mockResolvedValue({ plan: 'premium', words: DEFAULT_WORD_LIMITS.premium });
+    const cap = DEFAULT_WORD_LIMITS.premium.fairUse!.aiWordsPerWindow;
+    mockDocs.set('u1', { hours: { [hourKey(new Date())]: cap - 1 } });
+
+    const results = await Promise.all(Array.from({ length: 5 }, () => run({ text: 'one two three' }, 'tone')));
+
+    const passed = results.filter(({ next }) => next.mock.calls[0].length === 0);
+    const paused = results.filter(({ next }) => next.mock.calls[0][0]?.details?.scope === 'fair-use');
+    expect(passed).toHaveLength(1);
+    expect(paused).toHaveLength(4);
+  });
+});
+
 describe('wordUsageRepository.reserve', () => {
   it('charges nothing when refused', async () => {
     const r = await wordUsageRepository.reserve('u1', 5, false, () => 'no', now);
     expect(r).toEqual({ refused: 'no' });
     expect(mockDocs.get('u1')).toBeUndefined();
+  });
+
+  it('counts words in the hour bucket and deletes buckets older than 24 hours in the same write', async () => {
+    const old = hourKey(new Date(now.getTime() - 25 * 3_600_000));
+    const recent = hourKey(new Date(now.getTime() - 2 * 3_600_000));
+    mockDocs.set('u1', { hours: { [old]: 900, [recent]: 40 } });
+    const r = await wordUsageRepository.reserve('u1', 5, false, () => null, now);
+    if (!('reservation' in r)) throw new Error('expected a reservation');
+    expect(r.reservation.hour).toBe(hourKey(now));
+    expect(mockDocs.get('u1')?.hours).toEqual({ [recent]: 40, [hourKey(now)]: 5 });
+
+    await wordUsageRepository.release(r.reservation, new Date(now.getTime() + 3_600_000));
+    expect((mockDocs.get('u1')?.hours as Doc)[hourKey(now)]).toBe(0);
   });
 
   it('release takes back the words in the periods they were reserved in', async () => {

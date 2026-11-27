@@ -2,7 +2,7 @@
 // keyboard (EXT-20), an extension that went away (EXT-12), and the empty
 // card's words when auto-check is off. Input methods (EXT-21): check.spec.ts.
 import { PAGES, expect, test } from "./fixtures";
-import { calls, marks, panel, pill, setSettings, signIn } from "./helpers";
+import { calls, marks, openedTab, panel, pill, setSettings, signIn } from "./helpers";
 
 const CHECK = "/v1/grammar/check-v2";
 
@@ -19,9 +19,9 @@ test("after the words run out, auto-check stops until the pill is clicked (EXT-1
   const t = page.locator("#t");
   await t.click();
   await page.keyboard.type("Hello wrld here.");
-  await expect.poll(async () => (await calls(CHECK)).length, { timeout: 8000 }).toBe(1);
+  await expect.poll(async () => (await calls(CHECK)).length, { timeout: 10_000 }).toBe(1);
   await page.keyboard.type(" And more words.");
-  await page.waitForTimeout(3600);
+  await page.waitForTimeout(5600); // past the 5 s auto-check pause
   expect(await calls(CHECK)).toHaveLength(1);
   // The plan card opened by itself; the first click closes it, the next one checks.
   await expect(panel(page)).toBeVisible();
@@ -59,10 +59,8 @@ test("See plans is a button the keyboard reaches (EXT-20)", async ({ context, wo
   await pill(page).click();
   const plans = panel(page).getByRole("button", { name: "See plans" });
   await expect(plans).toBeVisible();
-  const opened = context.waitForEvent("page");
   await plans.focus();
-  await page.keyboard.press("Enter");
-  const site = await opened;
+  const site = await openedTab(context, /#pricing/, () => page.keyboard.press("Enter"));
   expect(site.url()).toContain("#pricing");
 });
 

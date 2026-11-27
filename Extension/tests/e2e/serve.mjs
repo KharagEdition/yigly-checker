@@ -11,6 +11,9 @@ import { fileURLToPath } from "node:url";
 const root = join(fileURLToPath(new URL(".", import.meta.url)), "pages");
 const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css" };
 
+// Given by playwright.config.ts (the port the e2e build was made for, tests/e2e/port.ts).
+const port = Number(process.argv[2] ?? 4321);
+
 let log = [];
 let scenario = {};
 // Checks being answered right now, and the most at once since the last reset (EXT-16).
@@ -198,4 +201,10 @@ createServer(async (req, res) => {
   } catch {
     res.writeHead(404).end("not found");
   }
-}).listen(4321, "127.0.0.1");
+})
+  .on("error", (e) => {
+    // Fail fast with the reason: another e2e run (often another worktree) may hold the port.
+    console.error(`serve.mjs: cannot listen on 127.0.0.1:${port}: ${e.code ?? e.message}. Is another e2e run using it? Stop it, or rebuild (npm run e2e picks a free port).`);
+    process.exit(1);
+  })
+  .listen(port, "127.0.0.1");

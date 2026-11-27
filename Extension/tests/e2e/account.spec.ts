@@ -1,7 +1,7 @@
 // Sign-in and sign-out reach tabs that are already open (audit EXT-1, EXT-4).
 import type { BrowserContext } from "@playwright/test";
 import { PAGES, expect, test } from "./fixtures";
-import { calls, marks, panel, pill, signIn } from "./helpers";
+import { SIGNIN_PAGE, calls, marks, openedTab, panel, pill, signIn } from "./helpers";
 
 const CHECK = "/v1/grammar/check-v2";
 
@@ -13,9 +13,7 @@ test.beforeEach(async () => {
 async function signInThroughWebsite(context: BrowserContext, extensionId: string) {
   const popup = await context.newPage();
   await popup.goto(`chrome-extension://${extensionId}/popup.html`);
-  const opened = context.waitForEvent("page");
-  await popup.getByRole("button", { name: "Sign in" }).click();
-  const site = await opened;
+  const site = await openedTab(context, SIGNIN_PAGE, () => popup.getByRole("button", { name: "Sign in" }).click());
   await expect(site.locator("#status")).toHaveText("ready");
   await site.getByRole("button", { name: "Sign in to the Yigly extension" }).click();
   await expect(site.locator("#status")).toHaveText("Signed in. You can close this tab.");

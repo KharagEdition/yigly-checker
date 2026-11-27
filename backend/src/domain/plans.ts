@@ -4,11 +4,15 @@
  *   Free     5,000 words a day (of which at most 200 for Rewrite, Translate and Write),
  *            500 characters per request
  *   Starter  200,000 words a month,   2,000 characters per request
- *   Premium  no word limit (a hidden fair-use cap per day), no per-request cap beyond each endpoint's own maximum
+ *   Premium  no word limit, no per-request cap beyond each endpoint's own maximum. Fair use (not shown as a
+ *            number): 25,000 AI words per rolling 5 hours and 300,000 per 24 hours, then rule-based
+ *            grammar only until the window rolls on (domain/fair-use.ts)
  *
  * Defaults live here; `config/settings.wordLimits` in Firestore can override any field
  * without a redeploy. Pure module: no database imports.
  */
+
+import type { FairUseLimits } from './fair-use';
 
 export const PLANS = ['free', 'starter', 'premium'] as const;
 export type Plan = (typeof PLANS)[number];
@@ -25,8 +29,13 @@ export interface PlanLimits {
   words: number | null;
   /** Characters per request; null = only the endpoint's own maximum applies. */
   maxChars: number | null;
-  /** Abuse guard for unlimited plans: words per day. Not shown to users. */
+  /**
+   * @deprecated Replaced by `fairUse` (2026-11-26) and ignored. Still accepted from stored configs and
+   * the admin panel so saving an older config does not fail.
+   */
   fairUseWordsPerDay?: number;
+  /** Fair use on unlimited plans: rolling AI-word caps, then rules only (domain/fair-use.ts). */
+  fairUse?: FairUseLimits;
   /** Cap per period for the extra tools (tone, translation, content), within `words`. Unset = no separate cap. */
   extrasWords?: number;
 }
@@ -39,14 +48,35 @@ export type WordLimitsConfig = Record<Plan, PlanLimits>;
 export const DEFAULT_WORD_LIMITS: WordLimitsConfig = {
   free: { period: 'day', words: 5_000, maxChars: 500, extrasWords: 200 },
   starter: { period: 'month', words: 200_000, maxChars: 2_000 },
-  premium: { period: 'month', words: null, maxChars: null, fairUseWordsPerDay: 100_000 },
+  premium: {
+    period: 'month',
+    words: null,
+    maxChars: null,
+    // About 50 papers per 5 hours (owner, 2026-11-26).
+    fairUse: { windowHours: 5, aiWordsPerWindow: 25_000, aiWordsPer24h: 300_000, mode: 'rules-only' },
+  },
 };
 
+type StoredPlanLimits = Partial<Omit<PlanLimits, 'fairUse'>> & { fairUse?: Partial<FairUseLimits> };
+
 /** Fill any field missing from a stored config with the default. */
-export function mergeWordLimits(stored?: Partial<Record<Plan, Partial<PlanLimits>>> | null): WordLimitsConfig {
+export function mergeWordLimits(stored?: Partial<Record<Plan, StoredPlanLimits>> | null): WordLimitsConfig {
   const out = {} as WordLimitsConfig;
-  for (const plan of PLANS) out[plan] = { ...DEFAULT_WORD_LIMITS[plan], ...(stored?.[plan] ?? {}) };
+  for (const plan of PLANS) {
+    const fromStore = stored?.[plan] ?? {};
+    const merged = { ...DEFAULT_WORD_LIMITS[plan], ...fromStore } as PlanLimits;
+    // fairUse is merged field by field, so the admin panel can change one number. A stored fairUse
+    // on a plan without a default (Free, Starter) needs all its required fields to take effect.
+    const fairUse = { ...DEFAULT_WORD_LIMITS[plan].fairUse, ...(fromStore.fairUse ?? {}) };
+    if (isCompleteFairUse(fairUse)) merged.fairUse = fairUse;
+    else delete merged.fairUse;
+    out[plan] = merged;
+  }
   return out;
+}
+
+function isCompleteFairUse(f: Partial<FairUseLimits>): f is FairUseLimits {
+  return typeof f.windowHours === 'number' && typeof f.aiWordsPerWindow === 'number' && (f.mode === 'rules-only' || f.mode === 'block');
 }
 
 export function planFromTier(tier: string | null | undefined): Plan {

@@ -72,9 +72,9 @@ export function toggleIssue(d: Draft, issue: FeedbackIssue): Draft {
   return { ...d, issues, failed: false };
 }
 
-/** The pending fixes as text, the "output" of the check (as on the web). */
+/** The AI's pending fixes as text, the "output" of the check (as on the web): instant (rules) fixes are left out. */
 export function outputText(cards: Card[]): string {
-  return cards.map((c) => `${c.type}: "${c.original}" → "${c.replacement}"`).join("\n") || "(no suggestions)";
+  return cards.filter((c) => !c.basic).map((c) => `${c.type}: "${c.original}" → "${c.replacement}"`).join("\n") || "(no suggestions)";
 }
 
 /** The body of POST /v1/feedback (the Rust side adds platform, anonId and appVersion). */

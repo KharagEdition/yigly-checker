@@ -11,3 +11,7 @@ Web/landing/CLAUDE.md
 
 # Android Kotlin compiler error logs
 .kotlin/
+
+# DB-IP Lite databases (downloaded at image build time by backend/scripts/fetch-geoip.sh; never commit)
+backend/geoip/
+*.mmdb

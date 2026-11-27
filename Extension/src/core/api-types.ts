@@ -81,6 +81,11 @@ export interface GrammarCheckRequest {
    * for a normal check (`null` is refused). docs/engineering/SELECTION-ASSIST.md §3.
    */
   selection?: { start: number; end: number };
+  /**
+   * Opt-in (whole-text checks only, never with `selection`): when the AI is down the server may
+   * answer with its rules only, marked `fallback: "rules"`. Clients that leave it out get the error.
+   */
+  allowRulesFallback?: boolean;
 }
 
 /** Offsets are UTF-16 units into `original` of the response (trimmed, NFC). */
@@ -141,7 +146,9 @@ export interface GrammarCheckResponse {
   possibleIssues?: PossibleIssue[];
   suggestions: string[];
   meta: AiMeta;
-  engine: "languagetool" | "llm+diff";
+  engine: "languagetool" | "llm+diff" | "rules";
+  /** The AI was down: this is the rules-only answer (nothing charged). Shown like the basic check. */
+  fallback?: "rules";
   summary: {
     total: number;
     byType: Record<ErrorType, number>;

@@ -6,6 +6,8 @@
  *   GET /v1/user/me      — who I am: role, group, plan features, whether onboarding is needed
  *   GET /v1/user/profile — my profile (age group, country, …)
  *   PUT /v1/user/profile — save profile fields (sign-up sends only ageGroup)
+ *   GET /v1/user/dictionary  — my personal dictionary (words never flagged)
+ *   POST /v1/user/dictionary — add / remove words in it
  *   DELETE /v1/user      — delete my account and everything stored about me
  */
 import { Router } from 'express';
@@ -16,6 +18,7 @@ import { userRateLimiter } from '../../middleware/rateLimit.middleware';
 import { AppError } from '../../middleware/error.middleware';
 import { firebaseAuth } from '../../config/firebase';
 import { forgetEventUserContext } from '../../analytics/user-context';
+import { forgetSafetyUserSnapshot } from '../../safety/user-snapshot';
 import logger from '../../utils/logger';
 import { accountService } from './account.service';
 import { documentRepository } from '../../repositories/document.repository';
@@ -27,6 +30,8 @@ import { userRepository } from '../../repositories/user.repository';
 import { accessService } from '../../services/access.service';
 import { validate } from '../../middleware/validate.middleware';
 import { updateProfileSchema, type UpdateProfileDto } from './profile.schema';
+import { updateDictionarySchema, type UpdateDictionaryDto } from './dictionary.schema';
+import { dictionaryRepository } from '../../repositories/dictionary.repository';
 
 const router = Router();
 
@@ -221,7 +226,43 @@ router.put('/profile', validate(updateProfileSchema), async (req, res, next) => 
     const profile = await profileRepository.upsert(req.user!.uid, req.body as UpdateProfileDto);
     // Consent or age may have changed: the next event must not use the cached answer.
     forgetEventUserContext(req.user!.uid);
+    forgetSafetyUserSnapshot(req.user!.uid);
     res.status(200).json({ success: true, data: { profile } });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ─── GET /v1/user/dictionary ──────────────────────────────────────────────────
+
+/**
+ * The signed-in user's personal dictionary: words their checks never flag or replace.
+ * 200 { success: true, data: { words: string[], version: number } } (empty list, version 0, at first).
+ * The words are user data: never log them.
+ */
+router.get('/dictionary', async (req, res, next) => {
+  try {
+    const { words, version } = await dictionaryRepository.get(req.user!.uid);
+    res.status(200).json({ success: true, data: { words, version } });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ─── POST /v1/user/dictionary ─────────────────────────────────────────────────
+
+/**
+ * Adds and removes words as set operations (removals first), so devices never undo each other.
+ * Body: { "add"?: string[] (≤ 100), "remove"?: string[] (≤ 100) }, at least one word.
+ * 200 { success: true, data: { words, version, rejected: [{ word, problem }] } }; the version goes
+ * up only when the list changed. Words that are not valid or do not fit (1,000 per account) are
+ * in `rejected` with the reason; the rest are applied.
+ */
+router.post('/dictionary', userRateLimiter, validate(updateDictionarySchema), async (req, res, next) => {
+  try {
+    const { add, remove } = req.body as UpdateDictionaryDto;
+    const result = await dictionaryRepository.update(req.user!.uid, { add, remove });
+    res.status(200).json({ success: true, data: result });
   } catch (err) {
     next(err);
   }

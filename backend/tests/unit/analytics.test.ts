@@ -16,7 +16,7 @@ jest.mock('../../src/repositories/profile.repository', () => ({
 
 import express from 'express';
 import request from 'supertest';
-import { analytics, type EventRow } from '../../src/analytics/analytics.service';
+import { analytics, type CheckResultRow, type EventRow } from '../../src/analytics/analytics.service';
 import { _clearEventUserContextCache } from '../../src/analytics/user-context';
 import eventsRouter from '../../src/modules/events/events.router';
 import { apiRequestEvents } from '../../src/middleware/analytics.middleware';
@@ -78,6 +78,26 @@ describe('analytics service', () => {
     analytics.track({ event: 'api_request' });
     await expect(analytics.flush()).resolves.toBeUndefined();
     expect(analytics._queueLengthForTests()).toBe(0);
+  });
+
+  it('check results (rules vs AI) are queued and written in their own batch; a failed write does not drop events', async () => {
+    const checks: CheckResultRow[] = [];
+    const sink = { ...fakeSink, writeCheckResults: jest.fn(async (r: CheckResultRow[]) => void checks.push(...r)) };
+    analytics._setSinkForTests(sink);
+    const row = (user_id: string | null) => ({ row_id: `r-${user_id}`, user_id }) as unknown as CheckResultRow;
+    analytics.trackCheckResult(row('u1'));
+    analytics.trackCheckResult(row('u2'));
+    await analytics.eraseUser('u2'); // account deletion drops queued rows too
+    analytics.track({ event: 'api_request' });
+    await analytics.flush();
+    expect(checks.map((r) => r.user_id)).toEqual(['u1']);
+    expect(written.map((r) => r.event)).toEqual(['api_request']);
+
+    sink.writeCheckResults.mockRejectedValueOnce(new Error('no table'));
+    analytics.trackCheckResult(row('u3'));
+    analytics.track({ event: 'user_logged_in' });
+    await expect(analytics.flush()).resolves.toBeUndefined();
+    expect(written.map((r) => r.event)).toEqual(['api_request', 'user_logged_in']);
   });
 
   it('self test reports success and failure', async () => {
@@ -160,6 +180,28 @@ describe('api_request server event', () => {
     await analytics.flush();
     const e = written.find((r) => r.event === 'api_request')!;
     expect(e.props).toMatchObject({ feature: 'grammar', status: 200, ok: true, text_chars: 17, language: 'en' });
+    expect(JSON.stringify(e)).not.toContain('secret words');
+  });
+
+  it('a normal answer has fallback null', async () => {
+    await request(app()).post('/v1/grammar/check').send({ text: 'hi', language: 'en' });
+    await new Promise((r) => setTimeout(r, 20));
+    await analytics.flush();
+    expect(written.find((r) => r.event === 'api_request')!.props).toMatchObject({ ok: true, fallback: null });
+  });
+
+  it('a rules answer because the AI failed (200, fallback "rules") is recorded not ok, with the flag', async () => {
+    const a = express();
+    a.use(express.json());
+    a.use(apiRequestEvents);
+    a.post('/v1/grammar/check-v2', (_req, res) => {
+      res.status(200).json({ success: true, data: { corrections: [], fallback: 'rules', meta: { model: 'rules', provider: 'rules' } } });
+    });
+    await request(a).post('/v1/grammar/check-v2').send({ text: 'secret words here' });
+    await new Promise((r) => setTimeout(r, 20));
+    await analytics.flush();
+    const e = written.find((r) => r.event === 'api_request')!;
+    expect(e.props).toMatchObject({ status: 200, ok: false, fallback: 'rules', model: 'rules' });
     expect(JSON.stringify(e)).not.toContain('secret words');
   });
 });
