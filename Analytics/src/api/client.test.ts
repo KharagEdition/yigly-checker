@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { ApiError, buildUrl, createApiClient, type TokenSource } from "./client";
+import { apiProvider } from "./provider";
 
 const ok = (data: unknown) =>
   new Response(JSON.stringify({ success: true, data: { meta: { computedAt: "x", window: { from: "a", to: "b" }, source: "s" }, data } }), { status: 200 });
@@ -108,5 +109,28 @@ describe("createApiClient", () => {
     expect(url).toBe("https://api.x/u/1");
     expect(init.method).toBe("POST");
     expect(init.body).toBe('{"reason":"support ticket"}');
+  });
+});
+
+describe("apiProvider", () => {
+  it("sends user searches in a POST body, never in the URL (router logs keep URLs)", async () => {
+    const fetchImpl = vi.fn(async () => ok({ users: [] }));
+    const p = apiProvider(createApiClient({ baseUrl: "https://api.x", tokens: tokens(["a"]), fetchImpl }));
+    await p.users("jane@example.com");
+    const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe("https://api.x/v1/admin/analytics/users/search");
+    expect(init.method).toBe("POST");
+    expect(init.body).toBe('{"q":"jane@example.com"}');
+  });
+  it("pages the timeline with the opaque cursor", async () => {
+    const fetchImpl = vi.fn(async () => ok({ items: [], nextCursor: null }));
+    const p = apiProvider(createApiClient({ baseUrl: "https://api.x", tokens: tokens(["a", "b"]), fetchImpl }));
+    await p.userTimeline("u1", null);
+    await p.userTimeline("u1", "abc==");
+    const urls = fetchImpl.mock.calls.map((c) => (c as unknown as [string])[0]);
+    expect(urls).toEqual([
+      "https://api.x/v1/admin/analytics/users/u1/timeline",
+      "https://api.x/v1/admin/analytics/users/u1/timeline?cursor=abc%3D%3D",
+    ]);
   });
 });

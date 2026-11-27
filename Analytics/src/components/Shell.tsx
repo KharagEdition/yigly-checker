@@ -4,7 +4,7 @@ import { SCREENS, toHash, type ScreenId } from "../lib/route";
 import { useTheme, type ThemePref } from "../lib/theme";
 
 /** Screens built in this version; the rest show "coming soon" until their PR lands. */
-export const BUILT: ReadonlySet<ScreenId> = new Set<ScreenId>(["overview", "funnel"]);
+export const BUILT: ReadonlySet<ScreenId> = new Set<ScreenId>(["overview", "funnel", "users"]);
 
 interface Props {
   screen: ScreenId;
