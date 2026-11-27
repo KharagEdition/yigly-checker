@@ -23,6 +23,7 @@ import userRouter from './modules/user/user.router';
 import eventsRouter from './modules/events/events.router';
 import feedbackRouter from './modules/feedback/feedback.router';
 import { apiRequestEvents } from './middleware/analytics.middleware';
+import { serverEvents } from './middleware/server-events.middleware';
 import { safetyRequests } from './middleware/safety.middleware';
 
 // ─── CORS origins ─────────────────────────────────────────────────────────────
@@ -128,6 +129,7 @@ if (env.NODE_ENV === 'development') {
 
 // ─── Rate Limiting ─────────────────────────────────────────────────────────────
 
+app.use('/v1', serverEvents); // word limit, rate limit, blocked and AI-failed events (before the limiter)
 // Before the rate limiter, so refused calls (429) are in the safety records too (no-op unless SAFETY_SINK=bigquery).
 app.use(safetyRequests);
 app.use('/v1', apiRateLimiter);

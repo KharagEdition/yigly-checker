@@ -4,6 +4,7 @@ import { quickService } from './quick.service';
 import type { GrammarCheckDto, GrammarCheckV2Dto } from './grammar.schema';
 import { AppError } from '../../middleware/error.middleware';
 import { markAiFailed } from '../../middleware/word-quota.middleware';
+import { AI_ERROR_CODE_LOCAL } from '../../middleware/server-events.middleware';
 import logger from '../../utils/logger';
 
 /**
@@ -51,6 +52,7 @@ export const grammarV2Controller = {
         if (!checked) return next(err);
         logger.warn('Grammar check answered by rules: AI failed', { request_id: requestId, code: (err as AppError).code });
         markAiFailed(res);
+        res.locals[AI_ERROR_CODE_LOCAL] = (err as AppError).code;
         res.status(200).json({ success: true, data: { ...rules, fallback: 'rules' } });
       } catch {
         next(err);
