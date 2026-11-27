@@ -44,6 +44,9 @@ public final class ReviewSession {
         /// Fixes to show: the AI's, or instant ones (see `banner` and `isInstant`).
         case corrections([GrammarCorrection])
         case allGood
+        /// The AI was down and the server's grammar rules answered with nothing to fix (or every fix
+        /// is done): finished, not "Checking…". Retry (`start`) asks the AI again; never by itself.
+        case aiUnavailable
     }
 
     /// Shown above instant fixes: they are not the AI's answer.
@@ -52,6 +55,8 @@ public final class ReviewSession {
         case checking
         /// The AI check failed; "Try again" runs it again.
         case failed(String)
+        /// The AI was down and these fixes are the server's grammar rules' answer; Retry asks the AI.
+        case aiUnavailable
     }
 
     public typealias Check = (String) async throws -> GrammarCheckResponse
@@ -95,6 +100,12 @@ public final class ReviewSession {
     private var log: [String: FeedbackRequest.SuggestionStatus] = [:]
     /// Ids of the shown fixes that came from the rules, not the AI.
     private var instantIds: Set<String> = []
+    /// Ids of the shown fixes from the server's rules answer (the AI was down). The rules on this
+    /// device reading the text again do not replace them: in mixed text the server also finds what
+    /// the device's rules never do (English, with Harper on the server).
+    private var serverRulesIds: Set<String> = []
+    /// The AI was down and the server's rules answered (`fallback: "rules"`). Cleared by the next check.
+    public private(set) var aiUnavailable = false
     /// `original→replacement` of fixes the user dismissed, so the rules reading the text again do not
     /// bring them back.
     private var dismissed: Set<String> = []
@@ -145,6 +156,9 @@ public final class ReviewSession {
     /// Fixes are shown and every one of them came from the rules.
     private var instantOnly: Bool { !shownFixes.isEmpty && shownFixes.allSatisfy(isInstant) }
 
+    /// The fix came from the server's rules answer (the AI was down), not from this device.
+    public func isServerRules(_ correction: GrammarCorrection) -> Bool { serverRulesIds.contains(correction.id) }
+
     /// The fix came from the rules on this device, not from the AI.
     public func isInstant(_ correction: GrammarCorrection) -> Bool { instantIds.contains(correction.id) }
 
@@ -162,8 +176,10 @@ public final class ReviewSession {
         corrections = []
         log = [:]
         hasAIAnswer = false
+        aiUnavailable = false
         runs += 1
         if keep.isEmpty {
+            serverRulesIds = []
             instantIds = []
             review = ReviewFixes(text: source.text)
             banner = nil
@@ -220,6 +236,7 @@ public final class ReviewSession {
     // MARK: - Answers
 
     private func answered(_ result: GrammarCheckResponse, for text: String) {
+        if result.isRulesFallback { return rulesAnswered(result, for: text) }
         instantTask?.cancel()
         // A fix the user dismissed (an instant one, while the AI was checking) does not come back.
         let placed = CorrectionLocator.place(result.corrections, serverText: result.original, in: text)
@@ -229,6 +246,7 @@ public final class ReviewSession {
         output = (ModelText.clean(result.corrected, replacing: text), result.language)
         corrections = placed
         instantIds = []
+        serverRulesIds = []
         hasAIAnswer = true
         if !placed.isEmpty {
             events(.suggestionShown, ["count": .int(placed.count), "language": .string(result.language)])
@@ -236,6 +254,36 @@ public final class ReviewSession {
         banner = nil
         phase = placed.isEmpty ? .allGood : .corrections(placed)
         checkedText = text
+    }
+
+    /// The AI was down and the server answered with its grammar rules (no words charged). Shown like
+    /// the rules on this device, under "AI unavailable" with Retry: finished, not marked as checked by
+    /// the AI (no report, no thumbs), and not retried by itself (`checkedText` is set, so reopening
+    /// the tab does not send it again). The server's answer covers the whole text, so it replaces every
+    /// instant fix.
+    private func rulesAnswered(_ result: GrammarCheckResponse, for text: String) {
+        // The device's rules may still be loading: their late answer must not land on top of this one.
+        instantTask?.cancel()
+        let fixes = CorrectionLocator.place(result.corrections, serverText: result.original, in: text)
+            .map(\.cleaned)
+            .filter { !dismissed.contains(Self.key($0)) }
+        aiUnavailable = true
+        hasAIAnswer = false
+        checkedText = text
+        // For "Wrong suggestion?" on one of these fixes: the request it came from and its language
+        // (the server's rules also read English when it has Harper).
+        call = result.call
+        output = (ModelText.clean(result.corrected, replacing: text), result.language)
+        review = ReviewFixes(text: text)
+        instantIds = Set(fixes.map(\.id))
+        serverRulesIds = instantIds
+        if fixes.isEmpty {
+            banner = nil
+            phase = .aiUnavailable
+        } else {
+            banner = .aiUnavailable
+            phase = .corrections(fixes)
+        }
     }
 
     private func checkFailed(_ error: Error, for text: String) {
@@ -293,20 +341,20 @@ public final class ReviewSession {
     /// dismissed. Same safety filters and placing as an AI answer.
     func setInstant(_ response: GrammarCheckResponse, for text: String) {
         guard review.text == text, !hasAIAnswer, phase != .idle else { return }
-        let kept: [GrammarCorrection]
-        if case .corrections(let shown) = phase { kept = shown.filter { !isInstant($0) } } else { kept = [] }
+        // The server's rules fixes stay (see `serverRulesIds`); the device's earlier ones are replaced.
+        let kept = shownFixes.filter { !isInstant($0) || serverRulesIds.contains($0.id) }
         let fresh = CorrectionLocator.place(response.corrections, serverText: response.original, in: text)
             .map(\.cleaned)
             .filter { fix in
-                !dismissed.contains(Self.key(fix)) && !kept.contains { Self.overlap($0, fix) }
+                !dismissed.contains(Self.key(fix)) && !kept.contains { Self.overlap(review.placed($0), fix) }
             }
         if kept.isEmpty {
             // Only the rules' fixes are shown, and the fresh ones are placed on the text as it is
             // now: shifts recorded for earlier fixes no longer apply.
             review = ReviewFixes(text: text)
         }
-        instantIds = Set(fresh.map(\.id))
-        let all = (kept + fresh).sorted { $0.startIndex < $1.startIndex }
+        instantIds = Set(fresh.map(\.id)).union(kept.map(\.id).filter(serverRulesIds.contains))
+        let all = (kept + fresh).sorted { review.placed($0).startIndex < review.placed($1).startIndex }
         if all.isEmpty {
             // The rules found nothing (more): back to what the AI check says.
             if case .corrections = phase { noInstantFixesLeft(startCheck: true) }
@@ -315,7 +363,7 @@ public final class ReviewSession {
         switch (phase, banner) {
         case (.failed(let why), _): banner = .failed(why)  // the AI check already failed: say so above them
         case (_, .failed): break
-        default: banner = isChecking ? .checking : nil
+        default: banner = isChecking ? .checking : aiUnavailable ? .aiUnavailable : nil
         }
         phase = .corrections(all)
     }
@@ -343,6 +391,7 @@ public final class ReviewSession {
         let wasInstant = isInstant(correction)
         track(.suggestionAccepted, correction)
         instantIds.remove(correction.id)
+        serverRulesIds.remove(correction.id)
         if wasInstant {
             afterInstantFixes(remaining: remaining)
         } else {
@@ -359,6 +408,7 @@ public final class ReviewSession {
         remaining.removeAll { $0.id == correction.id }
         if isInstant(correction) {
             instantIds.remove(correction.id)
+            serverRulesIds.remove(correction.id)
             if remaining.isEmpty { noInstantFixesLeft(startCheck: false) } else { phase = .corrections(remaining) }
         } else {
             log[correction.id] = .dismissed
@@ -385,6 +435,7 @@ public final class ReviewSession {
         if onlyInstant {
             review = ReviewFixes(text: fixed)
             instantIds = []
+            serverRulesIds = []
             afterInstantFixes(remaining: [])
         } else {
             phase = .allGood
@@ -418,9 +469,14 @@ public final class ReviewSession {
         let failure: String?
         if case .failed(let why) = banner { failure = why } else { failure = nil }
         instantIds = []
+        serverRulesIds = []
         if isChecking {
             banner = nil
             phase = .loading
+        } else if aiUnavailable {
+            // The server said the AI is down: finished, with Retry; never retried by itself.
+            banner = nil
+            phase = .aiUnavailable
         } else if startCheck, source != nil {
             banner = nil
             phase = .loading

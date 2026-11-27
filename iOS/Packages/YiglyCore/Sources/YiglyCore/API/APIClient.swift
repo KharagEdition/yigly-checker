@@ -81,9 +81,15 @@ public final class APIClient: @unchecked Sendable {
     // Each AI call sends its own `X-Request-ID`; the result's `call` keeps it with
     // `data.meta.model/provider` so feedback can point at the answer (FEEDBACK-AND-TRACKING.md 1.5).
 
-    public func checkGrammar(_ text: String, language: String = "auto") async throws -> GrammarCheckResponse {
+    /// - Parameter allowRulesFallback: when the AI is down, take the server's grammar rules answer
+    ///   (`isRulesFallback`) instead of the error. Only for callers that show it as such (Review).
+    public func checkGrammar(_ text: String, language: String = "auto",
+                             allowRulesFallback: Bool = false) async throws -> GrammarCheckResponse {
         let result: GrammarCheckResponse = try await sendAI(
-            "grammar/check-v2", body: GrammarCheckRequest(text: text, language: language))
+            "grammar/check-v2", body: GrammarCheckRequest(text: text, language: language,
+                                                         allowRulesFallback: allowRulesFallback ? true : nil))
+        // The AI did not check it: not a check for History.
+        if result.isRulesFallback { return result }
         history?.record(HistoryEntry(kind: .check, input: text, output: result.corrected,
                                      detail: result.corrections.count == 1
                                         ? "1 correction" : "\(result.corrections.count) corrections"))
