@@ -7,19 +7,20 @@
 // shared/rule-fixtures/tibetan-quick-check.json is generated from basicCheck with no English linter, and
 // the Android tests run this bundle against it.
 
-import { MAX_BASIC_CHARS, tibetanInMixedText, type BasicAnswer } from "./basic";
+import { MAX_BASIC_CHARS, tibetanInMixedText, withDictionary, type BasicAnswer } from "./basic";
 import { dropOverlaps, splitByScript } from "./split";
 
 /**
  * The Tibetan rules on the Tibetan stretches of `text`, exactly as basicCheck reads them (the rules see
  * the whole text; only results inside a Tibetan stretch are kept): sure fixes (`corrections`) and
  * unsure places (`possibleIssues`), offsets in UTF-16 units of `text`. English is not read.
+ * `words` (the user's personal dictionary) drops what touches one of them, as basicCheck does.
  */
-export function tibetanQuickCheck(text: string): Required<Omit<BasicAnswer, "englishSkipped">> {
+export function tibetanQuickCheck(text: string, words?: readonly string[]): Required<Omit<BasicAnswer, "englishSkipped">> {
   const none = { original: text, corrections: [], possibleIssues: [] };
   if (!text.trim() || text.length > MAX_BASIC_CHARS) return none;
   const runs = splitByScript(text);
   if (!runs.some((r) => r.script === "tibetan")) return none;
   const found = tibetanInMixedText(text, runs);
-  return { original: text, corrections: dropOverlaps(found.corrections), possibleIssues: dropOverlaps(found.possibleIssues) };
+  return withDictionary(text, { original: text, corrections: dropOverlaps(found.corrections), possibleIssues: dropOverlaps(found.possibleIssues) }, words);
 }

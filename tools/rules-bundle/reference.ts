@@ -5,7 +5,7 @@ import { basicCheck } from "../../shared/basic-check/basic";
 
 const noEnglish = async () => ({ lint: async () => [] });
 
-export async function reference(text: string) {
-  const a = await basicCheck(noEnglish, text);
+export async function reference(text: string, words?: readonly string[]) {
+  const a = await basicCheck(noEnglish, text, words);
   return { original: a.original, corrections: a.corrections, possibleIssues: a.possibleIssues ?? [] };
 }
