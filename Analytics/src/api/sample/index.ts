@@ -12,6 +12,7 @@ import type {
   StaffMe,
 } from "../../../../shared/analytics-contract";
 import type { DataProvider } from "../provider";
+import { sampleBots, sampleErrors, sampleHealth, samplePayments, sampleRetention, sampleRulesVsAi, sampleUsage, sampleWhoWhere } from "./screens";
 import { sampleReveal, sampleTimeline, sampleUser, sampleUsers } from "./users";
 import { hashString, lastDays, mondayOf, seededRandom, sleep } from "./random";
 
@@ -202,6 +203,14 @@ export function sampleProvider(opts: { delayMs?: number; now?: () => Date } = {}
     user: (uid) => reply(28, "sample:users_daily+safety.requests", () => sampleUser(now(), uid)),
     userTimeline: (uid, cursor) => reply(90, "sample:events+check_results", () => sampleTimeline(now(), uid, cursor)),
     revealText: (uid, requestId, reason) => reply(0, "sample:safety.texts", () => sampleReveal(now(), uid, requestId, reason)),
+    retention: (f) => reply(84, "sample:agg_retention_weekly", () => sampleRetention(now(), f)),
+    health: () => reply(28, "sample:agg_health_daily", () => sampleHealth(now())),
+    rulesVsAi: (language) => reply(28, "sample:agg_rules_vs_ai", () => sampleRulesVsAi(language)),
+    whoWhere: () => reply(28, "sample:agg_geo", sampleWhoWhere),
+    bots: () => reply(7, "sample:agg_risk_flags", () => sampleBots(now())),
+    usage: () => reply(28, "sample:agg_usage_daily", () => sampleUsage(now())),
+    errors: () => reply(14, "sample:agg_errors_daily", () => sampleErrors(now())),
+    payments: () => reply(28, "sample:events", samplePayments),
   };
 }
 

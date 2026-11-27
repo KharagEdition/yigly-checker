@@ -10,6 +10,8 @@ Yigly's own Mixpanel-style dashboard (plan [`docs/analytics/ANALYTICS-PLAN.md`](
   bundle: every `VITE_*` value is public.
 - **Session:** sign-in lasts until the browser closes (session persistence). Signing out, or the
   backend refusing a fresh token, clears all cached data.
+- **Charts:** one series per chart in Yigly blue, sequential blue for heatmaps, every value also as
+  text or a tooltip. Red and green appear only on a user's own text (COLORS.md).
 - **Security:** strict CSP, `noindex`, no framing (headers in `dist/_headers`, built from the env by
   `csp.ts`). ESLint forbids `innerHTML` and `dangerouslySetInnerHTML`.
 
@@ -21,7 +23,13 @@ Yigly's own Mixpanel-style dashboard (plan [`docs/analytics/ANALYTICS-PLAN.md`](
 | Funnel: visit → paid, filters (platform, IP country, source, sign-up week) in the URL, A/B verdicts | built |
 | Users: search (sent as a POST body and kept out of the URL, since it is often an email), per-user page with words, checks, health reasons, stated profile vs IP country, IP/location history, risk flags, feedback, paged timeline | built |
 | "View text" on a check (owner/admin only): asks for a reason, the backend logs the read; text is kept only in the open dialog | built |
-| Retention & churn, Rules vs AI, Who & where, Bots & abuse, Usage & cost, Errors, Payments | later PR (plan §10 step 15) |
+| Retention & churn: weekly cohort heatmap (average uses only cohorts old enough), at-risk list with each point lost explained | built |
+| Rules vs AI: per language agreement / possible false alarms / coverage / accept rates, rules to review (worst false-alarm share first), what the rules miss | built |
+| Who & where: stated vs IP country, median latency country × UTC hour heatmap, demographics | built |
+| Bots & abuse: risk flags per IP and account with the rule and evidence | built |
+| Usage & cost: words and AI cost per day, by plan (cost per user and per 1,000 words), feature, platform; users near a limit | built |
+| Errors: app errors, AI failures and server 5xx (three charts, never one dual-axis chart), by code/version/provider/endpoint | built |
+| Payments: placeholder with the apps' plan/purchase events until billing exists (plan §8) | built |
 
 ## Develop
 

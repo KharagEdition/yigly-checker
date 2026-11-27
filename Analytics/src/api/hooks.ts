@@ -1,8 +1,9 @@
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useState } from "react";
-import type { SegmentFilters } from "../../../shared/analytics-contract";
+import type { AnalyticsResponse, SegmentFilters } from "../../../shared/analytics-contract";
 import { useAuth } from "../auth/AuthContext";
 import { ApiError } from "./client";
+import type { DataProvider } from "./provider";
 
 /** Never retry auth failures (401/403) or bad requests; retry other failures twice. */
 export function shouldRetry(failureCount: number, error: unknown): boolean {
@@ -74,4 +75,33 @@ export function useSearchMemory(): [string, (q: string) => void] {
     [qc, kind, uid],
   );
   return [q, set];
+}
+
+function useSimple<T>(name: string, fetch: (p: DataProvider) => Promise<AnalyticsResponse<T>>) {
+  const { provider } = useAuth();
+  const base = useKeyBase();
+  return useQuery({ queryKey: [...base, name], queryFn: () => fetch(provider) });
+}
+
+export const useHealth = () => useSimple("health", (p) => p.health());
+export const useWhoWhere = () => useSimple("whoWhere", (p) => p.whoWhere());
+export const useBots = () => useSimple("bots", (p) => p.bots());
+export const useUsage = () => useSimple("usage", (p) => p.usage());
+export const useErrors = () => useSimple("errors", (p) => p.errors());
+export const usePayments = () => useSimple("payments", (p) => p.payments());
+
+export function useRetention(filters: SegmentFilters) {
+  const { provider } = useAuth();
+  const base = useKeyBase();
+  return useQuery({
+    queryKey: [...base, "retention", filters.platform ?? "", filters.country ?? "", filters.source ?? ""],
+    queryFn: () => provider.retention(filters),
+    placeholderData: (prev) => prev,
+  });
+}
+
+export function useRulesVsAi(language: string | undefined) {
+  const { provider } = useAuth();
+  const base = useKeyBase();
+  return useQuery({ queryKey: [...base, "rulesVsAi", language ?? ""], queryFn: () => provider.rulesVsAi(language), placeholderData: (prev) => prev });
 }
