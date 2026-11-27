@@ -9,6 +9,27 @@ import logger from '../../utils/logger';
 import { analytics } from '../../analytics/analytics.service';
 import { userFields } from '../../analytics/user-context';
 import { requireVerifiedEmail } from './auth.config';
+import { randomUUID } from 'crypto';
+import { safety } from '../../safety/safety.service';
+import type { RequestContext } from '../../safety/request-context';
+import { PLATFORMS, type Platform } from '../../analytics/event-names';
+
+/** Where a login came from (request IP, geo, User-Agent); absent in scripts and old tests. */
+export interface LoginSource {
+  context: RequestContext;
+  requestId: string | null;
+}
+
+const APP_VERSION = /^[A-Za-z0-9_.+-]{1,30}$/;
+
+/** The client's platform and version: the X-Client-* headers, else the login body. */
+function clientOf(dto: LoginDto, ctx: RequestContext | undefined): { platform: Platform | null; appVersion: string | null } {
+  const bodyPlatform = dto.platform && dto.platform !== 'server' && (PLATFORMS as readonly string[]).includes(dto.platform)
+    ? (dto.platform as Platform)
+    : null;
+  const bodyVersion = dto.appVersion && APP_VERSION.test(dto.appVersion) ? dto.appVersion : null;
+  return { platform: ctx?.platform ?? bodyPlatform, appVersion: ctx?.app_version ?? bodyVersion };
+}
 
 /**
  * Fails open like blocklistMiddleware: a passing Firestore error must not sign users out (Android
@@ -30,7 +51,7 @@ export interface LoginResult {
 }
 
 export const authService = {
-  async login(dto: LoginDto): Promise<LoginResult> {
+  async login(dto: LoginDto, source?: LoginSource): Promise<LoginResult> {
     // 1. Verify Firebase ID token. checkRevoked also refuses tokens of disabled Firebase users and
     //    tokens issued before a revokeRefreshTokens() call (one extra Firebase lookup per login).
     let decodedToken;
@@ -62,16 +83,26 @@ export const authService = {
       picture: decodedToken.picture ?? '',
     };
 
-    // 2. Upsert user in Firestore
-    const saved = await userRepository.upsert({
-      uid: user.uid,
-      email: user.email,
-      name: user.name,
-      photoUrl: user.picture,
-      emailVerified: decodedToken.email_verified === true,
-      signInProvider: provider,
-      ...(dto.fcmToken ? { fcmToken: dto.fcmToken } : {}),
-    });
+    // 2. Upsert user in Firestore. Sign-up context (platform, app version, IP country) is written
+    //    only when the account is created, never overwritten by later logins.
+    const ctx = source?.context;
+    const client = clientOf(dto, ctx);
+    const saved = await userRepository.upsert(
+      {
+        uid: user.uid,
+        email: user.email,
+        name: user.name,
+        photoUrl: user.picture,
+        emailVerified: decodedToken.email_verified === true,
+        signInProvider: provider,
+        ...(dto.fcmToken ? { fcmToken: dto.fcmToken } : {}),
+      },
+      {
+        ...(client.platform ? { signupPlatform: client.platform } : {}),
+        ...(client.appVersion ? { signupAppVersion: client.appVersion } : {}),
+        ...(ctx?.ip_country ? { signupIpCountry: ctx.ip_country } : {}),
+      },
+    );
 
     // 3. Issue custom JWT pair, bound to the user's current token generation
     const tokens = createTokenPair(user, saved?.tokenGen ?? '');
@@ -80,11 +111,43 @@ export const authService = {
 
     // A brand-new account has createdAt === lastSeenAt (both set in the same write).
     const isNew = Boolean(saved?.createdAt && saved.lastSeenAt && saved.createdAt.isEqual?.(saved.lastSeenAt));
+    if (ctx) {
+      safety.record('signins', {
+        signin_id: randomUUID(),
+        ts: new Date().toISOString(),
+        uid: user.uid,
+        kind: isNew ? 'signup' : 'login',
+        provider,
+        request_id: source?.requestId ?? null,
+        ip: ctx.ip,
+        ip_hash: ctx.ip_hash,
+        ip_country: ctx.ip_country,
+        ip_region: ctx.ip_region,
+        ip_city: ctx.ip_city,
+        asn: ctx.asn,
+        asn_org: ctx.asn_org,
+        is_datacenter: ctx.is_datacenter,
+        user_agent: ctx.user_agent,
+        platform: client.platform,
+        app_version: client.appVersion,
+        client_tz: ctx.client_tz,
+      });
+    }
     void userFields(user.uid).then((fields) =>
       analytics.track({
         ...fields,
+        ...(ctx
+          ? {
+              ip_country: ctx.ip_country,
+              ip_region: ctx.ip_region,
+              ip_city: ctx.ip_city,
+              client_tz: ctx.client_tz,
+              server_region: ctx.server_region,
+              user_agent_family: ctx.user_agent_family,
+            }
+          : {}),
         event: isNew ? 'user_signed_up' : 'user_logged_in',
-        props: { provider: decodedToken.firebase?.sign_in_provider ?? null },
+        props: { provider, client_platform: client.platform, client_version: client.appVersion },
       }),
     );
 

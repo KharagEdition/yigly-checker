@@ -16,6 +16,7 @@ import { userRateLimiter } from '../../middleware/rateLimit.middleware';
 import { AppError } from '../../middleware/error.middleware';
 import { firebaseAuth } from '../../config/firebase';
 import { forgetEventUserContext } from '../../analytics/user-context';
+import { forgetSafetyUserSnapshot } from '../../safety/user-snapshot';
 import logger from '../../utils/logger';
 import { accountService } from './account.service';
 import { documentRepository } from '../../repositories/document.repository';
@@ -221,6 +222,7 @@ router.put('/profile', validate(updateProfileSchema), async (req, res, next) => 
     const profile = await profileRepository.upsert(req.user!.uid, req.body as UpdateProfileDto);
     // Consent or age may have changed: the next event must not use the cached answer.
     forgetEventUserContext(req.user!.uid);
+    forgetSafetyUserSnapshot(req.user!.uid);
     res.status(200).json({ success: true, data: { profile } });
   } catch (err) {
     next(err);
