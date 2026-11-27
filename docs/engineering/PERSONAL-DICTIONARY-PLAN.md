@@ -28,7 +28,7 @@ keeps its list as it is (the 35 stay out).
 | Any user word list | **None** in any client or the backend. Dismissed cards are remembered only in memory for the current text (extension `session.ts:366`, web `useReview.ts:348`, desktop `session.rs:188`, Android `CheckSession.kt:124`; iOS not at all). |
 | Harper | Created with `importWords(himalayanWords())` in the extension (`entrypoints/background.ts:24`), web (`src/lib/basic-check/index.ts:35`) and desktop (`src/windows/Rules.tsx:20`). Android and iOS have no Harper. Spelling lints are **off** (`BASIC_KINDS`), so Harper's dictionary matters only for other lints today. |
 | Tibetan rules | `shared/basic-check/tibetan.ts` (extension, web, desktop); Android runs `tibetanQuickCheck` in QuickJS (`tools/rules-bundle`, PR #274), one string in, one string out. iOS: none (the keyboard calls check-v2). |
-| AI check | check-v2: zod body `text, language, selection, allowRulesFallback` (`grammar.schema.ts:20-65`), not `.strict()`. Post-filter precedent: `restrictToSelection` (`grammar-v2.service.ts:50-71`) drops corrections and rebuilds `corrected`. The AI answer cache key is **shared by all users** (`grammar.service.ts:197-210`, `utils/cache.ts`), so anything personal in the prompt must be in the key. |
+| AI check | check-v2: zod body `text, language, selection, allowRulesFallback` (`grammar.schema.ts:20-65`), not `.strict()`. Post-filter precedent: `restrictToSelection` (`grammar-v2.service.ts:50-71`) drops corrections and rebuilds `corrected`. The AI answer cache key is **shared by all users** (`grammar.service.ts:197-210`, `utils/cache.ts`), so anything personal in the prompt would have to be in the key; this is why the words stay out of the prompt (§3.3). |
 | Storage | Firestore through the backend only (client rules deny all). Profile `user_profiles/{uid}` with `PUT /v1/user/profile` (`profile.schema.ts`, `.strict()`). Sub-collections under `users/{uid}` are removed on account deletion by `recursiveDelete` (`account.service.ts:61`). |
 | Settings on devices | Extension `browser.storage.local` (`src/settings.ts`), web `localStorage` + profile sync, desktop `settings.json` (`settings.rs`), Android SharedPreferences (IME is in the same process, `KeyboardAssistant.kt:57`), iOS App Group defaults (keyboard reads them only with Full Access). |
 | iOS word stores | `Predict/PersonalLexicon.swift` (Tibetan syllables the user refused to have corrected) and `YiglyEnglish/LearnedWords.swift` (keyboard-only). Neither is used by grammar checking. |
@@ -91,8 +91,8 @@ stays; `Samye → same` goes. When one correction of a `group_id` is dropped, th
 |---|---|
 | **Harper (English instant)** | `importWords(userWords)` after `importWords(himalayanWords())`, again when the list changes. If harper.js 3.2 cannot remove a word, a removal makes a fresh linter on next use (it is lazy already). With spelling off, this matters once Spelling is turned on; the filter below is what protects words today. |
 | **Instant check answer (English + Tibetan)** | `basicCheck(linter, text, words)`: `filterAnswer` on the whole answer, after both engines, in the shared code. Every client that uses `basicCheck` gets it. Android: the QuickJS bundle takes the words as a second argument. |
-| **AI check** | The client sends `dictionary: string[]` in the check-v2 body: only the words that occur in this text (`findWords`), at most 200. The server validates them, adds one line to the prompt ("Keep these words exactly as written: …", as a template variable, escaped) only when there are any, and **always** runs `filterAnswer` on the model's answer (the prompt is a hint; the filter is the guarantee). Also on the rules fallback answer. |
-| **AI cache** | The key gets a hash of the sorted words sent, so an answer made before a word was added is never served for a text with that word, and users with the same words still share answers. Requests with no words keep today's key. |
+| **AI check** | The client sends `dictionary: string[]` in the check-v2 body: only the words that occur in this text (`findWords`), at most 200. The server validates them and runs `filterAnswer` on the answer, which drops every suggestion that changes one of them. The words are **not** sent to the model (owner decision 2026-11-27: no extra prompt tokens, and the cache stays shared). Also on the rules fallback answer. Trade-off: when the model rewrites a sentence around a word, that whole rewrite is dropped; if this turns out to be common, a prompt line can be added later for clarity mode only. |
+| **AI cache** | Unchanged: the words are not in the key. The cached answer for a text is the same for every user, and each request filters it with that user's words after it is read, so no extra AI calls. |
 | **Quick check** | `POST /v1/grammar/quick` takes the same optional `dictionary` and filters. |
 | **Public `/v1/try`** | No user, no dictionary. Unchanged. |
 
@@ -142,8 +142,8 @@ the next card on that word shows a question instead of waiting for them to find 
 | Limit | Value | Why |
 |---|---|---|
 | Words per account | **1,000, every plan** | Enough for names and terms; one Firestore document; the clash use case (#266) should not be a paid feature. |
-| Word length | English 40 characters; Tibetan 8 syllables / 64 characters | Longer is a phrase, not a word; keeps the prompt line short. |
-| Words sent with one check | 200 (only those in the text) | A 5,000-character text has fewer distinct words than that in practice; caps the prompt. |
+| Word length | English 40 characters; Tibetan 8 syllables / 64 characters | Longer is a phrase, not a word. |
+| Words sent with one check | 200 (only those in the text) | A 5,000-character text has fewer distinct words than that in practice; bounds the filter's work. |
 | One sync call | 100 adds + 100 removes | Bounds a request; first sign-in with a bigger local list sends in batches. |
 | Rate | `userRateLimiter`, 20/min per user | Same as other user writes. |
 
@@ -153,12 +153,12 @@ is never refused by the server.
 ### 3.6 Security
 
 - Only the signed-in user can read or change their list (uid from the token; no uid in the URL).
-- The words go into the AI prompt. They are limited to letters, digits and a few marks (§3.2), at most
-  200 × 64 characters, and passed as a template variable inside a quoted list, so they cannot carry
-  instructions. The post-filter does not depend on the model obeying.
+- The words never go into the AI prompt, so they cannot carry instructions to the model. They are
+  limited to letters, digits and a few marks (§3.2), at most 200 × 64 characters. The filter does not
+  depend on the model.
 - No new Firestore client rule (clients have no direct access); the rules test stays as it is.
-- Tests cover: someone else's list is unreachable, oversize and invalid words are refused, the cache key
-  differs with words.
+- Tests cover: someone else's list is unreachable, oversize and invalid words are refused, the prompt and the
+  cache key are the same with and without words.
 
 ### 3.7 Privacy (for each PR's privacy section)
 
@@ -168,8 +168,8 @@ The words are **user data**, and can be personal data (people's names). State in
   the user removes a word or deletes the account; account deletion removes it (`users/{uid}` recursive
   delete). A new row in `docs/privacy/RETENTION.md`.
 - **Sent:** to our backend to sync; with a check, only the dictionary words that occur in the text being
-  checked, to our backend and from there in the prompt to the AI provider, as part of the same request
-  as that text.
+  checked, to our backend only, as part of the same request as that text. They are **not** sent to the
+  AI provider.
 - **Not logged** (production logs are off; development logs only counts), not used for anything else,
   not shared. Not in analytics events (the "word added" event, if any, has no word in it).
 - The privacy policy page needs one sentence about it before release (owner to approve the wording).
@@ -192,7 +192,7 @@ The words are **user data**, and can be personal data (people's names). State in
 | 0 | #284 `docs/personal-dictionary-plan` | main | This plan. |
 | 1 | #286 `feat/dictionary-core` | main | `backend/src/utils/basic-check/dictionary.ts` (normalise, validate, find, filter, dismissal counts) + `shared/rule-fixtures/dictionary.json` + unit tests (English, Tibetan, groups, possessives, boundaries, offer-to-add). No behaviour change. |
 | 2 | #303 `feat/dictionary-api` | 1 | Firestore repository, `GET`/`POST /v1/user/dictionary`, zod, rate limit, Swagger, deletion test case, `RETENTION.md` row. |
-| 3 | #301 `feat/dictionary-check` | 1 | check-v2 + quick + rules fallback accept `dictionary`; prompt line; cache key; `filterAnswer`; route and service tests. |
+| 3 | #301 `feat/dictionary-check` | 1 | check-v2 + quick + rules fallback accept `dictionary`; `filterAnswer` (words not in the prompt or cache key); route and service tests. |
 | 4 | #302 `feat/dictionary-basic-check` | 1 (the instant-check stack merged on 2026-11-26) | `shared/basic-check/dictionary.ts` re-export, `basicCheck(…, words)`, Harper `importWords`, rules-bundle argument (Android). |
 | 5 | #316 `feat/extension-dictionary` | 4 | Store + sync in the service worker, card action, options list, send words with checks. Unit + e2e. |
 | 6 | #310 `feat/web-dictionary` | 4 | Editor card action, profile list, sync. |
