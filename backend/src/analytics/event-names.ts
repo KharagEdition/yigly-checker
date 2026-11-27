@@ -65,6 +65,11 @@ export const SERVER_EVENTS = [
   'api_request',
   'feedback_submitted',
   'analytics_selftest',
+  // refusals and failures, emitted by middleware/server-events.middleware.ts (codes only, no text)
+  'word_limit_reached',
+  'rate_limited',
+  'blocked_request',
+  'ai_failed',
 ] as const;
 
 export type ClientEventName = (typeof CLIENT_EVENTS)[number];

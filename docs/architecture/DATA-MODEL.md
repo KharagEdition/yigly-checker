@@ -21,8 +21,11 @@ Events, as built (`backend/src/analytics/`):
 - `POST /v1/events` — web and apps send batches (≤ 50) of events from the fixed list in
   `analytics/event-names.ts`; sign-in optional; 60 batches/min per IP; answers 202 at once.
 - Server events: `api_request` (one per AI call: feature, status, latency, text length, language,
-  tone/voice, model, provider, estimated tokens — never the text), `user_signed_up`, `user_logged_in`,
-  `feedback_submitted`.
+  tone/voice, model, provider, words charged, fix count, engine `ai` / `rules_fallback` / `quick` /
+  `languagetool`, cache hit — never the text), `user_signed_up`, `user_logged_in`,
+  `feedback_submitted`, and from `middleware/server-events.middleware.ts`: `word_limit_reached`
+  (scope, plan), `rate_limited` and `blocked_request` (error code; once a minute per user or IP),
+  `ai_failed` (error code, last provider and model tried, whether the rules answered).
 - Consent: analytics off (or under-18 without opting in) → stored without user id, age group, country.
 - Switch: `ANALYTICS_SINK=bigquery` (default `none`). Check: `POST /admin/analytics/selftest`.
 - Feedback (`POST /v1/feedback`): thumbs up/down, issue list, comment, with the input text, the
