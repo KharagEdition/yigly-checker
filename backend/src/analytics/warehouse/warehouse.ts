@@ -25,6 +25,8 @@ export const TABLES = {
   check_results: 'analytics',
   safety_requests: 'safety',
   safety_signins: 'safety',
+  /** Bot / abuse flags (aggregation job): names accounts without analytics consent, so safety only. */
+  safety_agg_risk: 'safety',
 } as const;
 export type KnownTable = keyof typeof TABLES | `agg_${string}`;
 
@@ -102,6 +104,8 @@ export interface BigQueryPort {
     destination?: { dataset: string; table: string };
   }): Promise<Record<string, unknown>[]>;
   load(target: { dataset: string; table: string }, file: string, schema: TableField[]): Promise<void>;
+  /** Validates a query and returns the bytes it would bill, without running it. */
+  dryRun(req: { query: string; params: Record<string, ParamValue>; types?: Record<string, ParamType>; location: string }): Promise<number>;
   ensurePartitionedTable(
     target: { dataset: string; table: string },
     spec: { schema: TableField[]; partitionField: string; partitionType: 'DAY'; expirationMs?: number; clustering?: string[]; description: string },
@@ -123,13 +127,7 @@ export class Warehouse {
    * used, so a typo cannot silently drop a filter (e.g. the recent-partition filter).
    */
   async query<T = Record<string, unknown>>(req: QueryRequest): Promise<T[]> {
-    const used = sqlParamNames(req.sql);
-    const given = Object.keys(req.params).sort();
-    const missing = used.filter((n) => !given.includes(n));
-    const unused = given.filter((n) => !used.includes(n));
-    if (missing.length || unused.length) {
-      throw new Error(`SQL parameters do not match: missing ${missing.join(',') || '-'}, unused ${unused.join(',') || '-'}`);
-    }
+    this.checkParams(req.sql, req.params);
     const destination = req.destinationTable
       ? { dataset: assertIdentifier('dataset', this.cfg.analyticsDataset), table: assertIdentifier('table', req.destinationTable) }
       : undefined;
@@ -142,6 +140,52 @@ export class Warehouse {
       destination,
     });
     return rows as T[];
+  }
+
+  /** Validates the query with BigQuery (free) and returns the bytes it would bill. */
+  async dryRun(req: Omit<QueryRequest, 'destinationTable'>): Promise<number> {
+    this.checkParams(req.sql, req.params);
+    return this.bq.dryRun({ query: this.render(req.sql), params: req.params, types: req.types, location: this.cfg.location });
+  }
+
+  /**
+   * Replaces a whole small table (the agg_* tables written from TypeScript) through a load job.
+   * The load creates the table if needed and replaces its schema too; no partitioning.
+   */
+  async replaceTable(
+    table: string,
+    schema: TableField[],
+    rows: Record<string, unknown>[],
+    opts: { dataset?: 'analytics' | 'safety' } = {},
+  ): Promise<number> {
+    const dataset = assertIdentifier('dataset', opts.dataset === 'safety' ? this.cfg.safetyDataset : this.cfg.analyticsDataset);
+    await this.loadFile({ dataset, table: assertIdentifier('table', table) }, schema, rows);
+    return rows.length;
+  }
+
+  private async loadFile(target: { dataset: string; table: string }, schema: TableField[], rows: Record<string, unknown>[]): Promise<void> {
+    const file = path.join(os.tmpdir(), `yigly-${target.table.replace(/\$/g, '_')}-${randomUUID()}.ndjson`);
+    try {
+      // Owner-only and must not exist yet: the file holds account data until the load finishes.
+      await fs.promises.writeFile(file, rows.map((r) => JSON.stringify(r)).join('\n') + (rows.length ? '\n' : ''), {
+        encoding: 'utf8',
+        mode: 0o600,
+        flag: 'wx',
+      });
+      await this.bq.load(target, file, schema);
+    } finally {
+      await fs.promises.rm(file, { force: true });
+    }
+  }
+
+  private checkParams(sql: string, params: Record<string, ParamValue>): void {
+    const used = sqlParamNames(sql);
+    const given = Object.keys(params).sort();
+    const missing = used.filter((n) => !given.includes(n));
+    const unused = given.filter((n) => !used.includes(n));
+    if (missing.length || unused.length) {
+      throw new Error(`SQL parameters do not match: missing ${missing.join(',') || '-'}, unused ${unused.join(',') || '-'}`);
+    }
   }
 
   /**
@@ -172,18 +216,7 @@ export class Warehouse {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(opts.partitionDay)) throw new Error(`Bad partition day ${opts.partitionDay}`);
       target = `${table}$${opts.partitionDay.replace(/-/g, '')}`;
     }
-    const file = path.join(os.tmpdir(), `yigly-${table}-${randomUUID()}.ndjson`);
-    try {
-      // Owner-only and must not exist yet: the file holds account data until the load finishes.
-      await fs.promises.writeFile(file, rows.map((r) => JSON.stringify(r)).join('\n') + (rows.length ? '\n' : ''), {
-        encoding: 'utf8',
-        mode: 0o600,
-        flag: 'wx',
-      });
-      await this.bq.load({ dataset, table: target }, file, schema);
-    } finally {
-      await fs.promises.rm(file, { force: true });
-    }
+    await this.loadFile({ dataset, table: target }, schema, rows);
     return rows.length;
   }
 }

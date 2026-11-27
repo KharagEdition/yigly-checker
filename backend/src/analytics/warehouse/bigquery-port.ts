@@ -28,6 +28,18 @@ export function bigQueryPort(bq: BigQuery): BigQueryPort {
       return rows as Record<string, unknown>[];
     },
 
+    async dryRun(req) {
+      const [job] = await bq.createQueryJob({
+        query: req.query,
+        params: req.params,
+        types: req.types as Record<string, string | string[]> | undefined,
+        location: req.location,
+        useLegacySql: false,
+        dryRun: true,
+      });
+      return Number((job.metadata as { statistics?: { totalBytesProcessed?: string } }).statistics?.totalBytesProcessed ?? 0);
+    },
+
     async load(target, file, schema: TableField[]) {
       await bq.dataset(target.dataset).table(target.table).load(file, {
         sourceFormat: 'NEWLINE_DELIMITED_JSON',
