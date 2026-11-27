@@ -1,7 +1,7 @@
 /**
  * The personal dictionary in the AI check (docs/engineering/PERSONAL-DICTIONARY-PLAN.md §3.3): the
- * answer never changes a dictionary word (keepDictionaryWords), the prompt asks the model to keep them
- * only when there are any, and the shared cache key holds a hash of them. The AI provider is mocked
+ * answer never changes a dictionary word (keepDictionaryWords), and the words never reach the model
+ * or the cache key: the prompt and the key are those of a check without words. The AI provider is mocked
  * and withCache is spied on, as in grammar.cache-key.test.ts.
  */
 
@@ -38,7 +38,7 @@ jest.mock('../../src/utils/cache', () => {
 
 import { grammarV2Service, keepDictionaryWords, type GrammarV2Result } from '../../src/modules/grammar/grammar-v2.service';
 import { createCorrectionGroups } from '../../src/modules/grammar/grammar.service';
-import { dictionaryCacheParam, dictionaryWords } from '../../src/modules/grammar/grammar.dictionary';
+import { dictionaryWords } from '../../src/modules/grammar/grammar.dictionary';
 import type { GrammarCorrection } from '../../src/types';
 
 const answer = (fixed: string) => mockInvoke.mockResolvedValue(JSON.stringify({ fixed_text: fixed, honorific_register: 'unknown' }));
@@ -104,61 +104,48 @@ describe('AI check with dictionary words', () => {
   });
 });
 
-describe('prompt', () => {
-  it('without words (left out, empty, invalid only, or not in the text) the messages are byte-identical', async () => {
-    answer('We visited Samye in May.');
-    const text = 'We visited Samye in may';
+describe('the words never reach the model or the cache key', () => {
+  const text = 'We visited Samye and Lhasa in may';
+  beforeEach(() => answer('We visited Samye and Lhasa in May.'));
+
+  it('the messages are byte-identical with or without words, and hold no hint', async () => {
     await grammarV2Service.analyze({ text, language: 'en' });
-    await grammarV2Service.analyze({ text, language: 'en', dictionary: [] });
+    await grammarV2Service.analyze({ text, language: 'en', dictionary: ['Samye', 'Lhasa'] });
     await grammarV2Service.analyze({ text, language: 'en', dictionary: ['two words', '{text}', 'Lhasa'] });
     const base = messagesOf(0);
-    expect(base[1][1]).toBe(`Correct this text:\n${text}`);
+    expect(base[1][1]).toBe(`Correct this text:
+${text}`);
     expect(messagesOf(1)).toEqual(base);
     expect(messagesOf(2)).toEqual(base);
   });
 
-  it('with words: one line before the text, the words quoted; the system prompt is unchanged', async () => {
-    answer('We visited Samye in May.');
-    const text = 'We visited Samye and Lhasa in may';
-    await grammarV2Service.analyze({ text, language: 'en' });
-    await grammarV2Service.analyze({ text, language: 'en', dictionary: ['Samye', 'Lhasa', 'Lhasa'] });
-    const [plain, withWords] = [messagesOf(0), messagesOf(1)];
-    expect(withWords[0]).toEqual(plain[0]);
-    expect(withWords[1][1]).toBe(
-      `The writer's own names and terms, keep them exactly as written, they are not errors: "Lhasa", "Samye"\n\nCorrect this text:\n${text}`,
-    );
-  });
-
-  it('a word with braces never reaches the prompt; template syntax in the text stays text', async () => {
-    answer('{dictionary} Samye');
-    await grammarV2Service.analyze({ text: '{dictionary} Samye', language: 'en', dictionary: ['Samye', '{text}'] });
-    const human = messagesOf(0)[1][1];
-    expect(human).toContain(': "Samye"\n');
-    expect(human.endsWith('Correct this text:\n{dictionary} Samye')).toBe(true);
-  });
-});
-
-describe('cache key', () => {
-  const text = 'We visited Samye and Lhasa in may';
-  beforeEach(() => answer('We visited Samye and Lhasa in May.'));
-
-  it('no words: the same key as before (no dictionary part)', async () => {
-    await grammarV2Service.analyze({ text, language: 'en' });
-    await grammarV2Service.analyze({ text, language: 'en', dictionary: ['nowhere'] });
-    expect(Object.keys(keyOf(0)).sort()).toEqual(['language', 'mode', 'prompt', 'text']);
-    expect(keyOf(1)).toEqual(keyOf(0));
-  });
-
-  it('with words: differs from no words, the same for the same set in any order, never the words themselves', async () => {
+  it('the cache key is the same with or without words, so users share the cached answer', async () => {
     await grammarV2Service.analyze({ text, language: 'en' });
     await grammarV2Service.analyze({ text, language: 'en', dictionary: ['Samye', 'Lhasa'] });
-    await grammarV2Service.analyze({ text, language: 'en', dictionary: ['Lhasa', 'Samye', 'Samye', 'not here', 'Tashi'] });
     await grammarV2Service.analyze({ text, language: 'en', dictionary: ['Samye'] });
-    expect(keyOf(1)).not.toEqual(keyOf(0));
-    expect(keyOf(2)).toEqual(keyOf(1));
-    expect(keyOf(3).dictionary).not.toEqual(keyOf(1).dictionary);
-    expect(keyOf(1)).toEqual({ ...keyOf(0), dictionary: dictionaryCacheParam(['Lhasa', 'Samye']) });
-    expect(JSON.stringify(keyOf(1).dictionary)).not.toMatch(/Samye|Lhasa/);
+    expect(Object.keys(keyOf(0)).sort()).toEqual(['language', 'mode', 'prompt', 'text']);
+    expect(keyOf(1)).toEqual(keyOf(0));
+    expect(keyOf(2)).toEqual(keyOf(0));
+  });
+
+  it('one cached answer, filtered per user: each user gets only their own words kept', async () => {
+    // A real shared cache: the first check fills it, the later ones read it without a model call.
+    const store = new Map<string, unknown>();
+    mockWithCache.mockImplementation(async (_s: string, p: unknown, fn: () => Promise<unknown>) => {
+      const k = JSON.stringify(p);
+      if (!store.has(k)) store.set(k, await fn());
+      return store.get(k);
+    });
+    answer('We visited same in May.');
+    const t = 'We visited Samye in may';
+    const plain = await grammarV2Service.analyze({ text: t, language: 'en' });
+    const mine = await grammarV2Service.analyze({ text: t, language: 'en', dictionary: ['Samye'] });
+    const again = await grammarV2Service.analyze({ text: t, language: 'en' });
+    expect(mockInvoke).toHaveBeenCalledTimes(1);
+    expect(plain.corrected).toBe('We visited same in May.');
+    expect(mine.corrected).toBe('We visited Samye in May.');
+    // Filtering one user's answer never changes the cached answer the next user gets.
+    expect(again.corrected).toBe('We visited same in May.');
   });
 });
 

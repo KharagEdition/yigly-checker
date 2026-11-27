@@ -1108,7 +1108,7 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
                     maxItems: 200,
                     items: { type: 'string', maxLength: 64 },
                     description:
-                      'Optional. The user’s personal dictionary words that occur in `text` (send only those, at most 200, each at most 64 characters; more gives 422). Suggestions that would change or remove one of these words are left out of the answer (also the rules fallback answer); the model is also asked to keep them, and they are part of the shared answer cache key as a hash. Entries that are not a valid dictionary word (letters, digits, apostrophes, full stops and hyphens for English, up to 40 characters; 1–8 Tibetan syllables) or do not occur in `text` are ignored, not refused. The words are not charged and not logged.',
+                      'Optional. The user’s personal dictionary words that occur in `text` (send only those, at most 200, each at most 64 characters; more gives 422). Suggestions that would change or remove one of these words are left out of the answer (also the rules fallback answer); the words are not sent to the model and do not change the shared answer cache. Entries that are not a valid dictionary word (letters, digits, apostrophes, full stops and hyphens for English, up to 40 characters; 1–8 Tibetan syllables) or do not occur in `text` are ignored, not refused. The words are not charged and not logged.',
                     example: ['Samye'],
                   },
                 },

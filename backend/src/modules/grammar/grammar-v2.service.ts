@@ -75,7 +75,8 @@ function restrictToSelection(
 /**
  * The answer without the suggestions that change or remove a word of the user's dictionary
  * (docs/engineering/PERSONAL-DICTIONARY-PLAN.md §3.3), on the AI answer, the rules fallback and the
- * quick check alike: the prompt only asks the model to keep the words, this makes sure. `words` are
+ * quick check alike. The model is not told about the words (no prompt tokens, one shared cache entry per
+ * text); this filter alone keeps them. `words` are
  * the validated words (dictionaryWords); offsets are in `original`, the sent text.
  * When a correction is dropped, everything made from the corrections is made again from the ones
  * kept, as restrictToSelection does: `corrected` is the sent text with only those applied. With no
@@ -120,10 +121,10 @@ export const grammarV2Service = {
     voter?: string,
   ): Promise<GrammarV2Result> {
     // The core never sees the range: the model call and its cache are those of a whole-text check.
-    const { selection, dictionary, ...rest } = dto;
+    // The words never reach the model or the cache key: every user shares the cached answer for a
+    // text, and each user's own words are filtered out of it afterwards (keepDictionaryWords).
+    const { selection, dictionary, ...core } = dto;
     const words = dictionaryWords(dto.text, dictionary);
-    // Without words the core gets exactly the request it got before the dictionary existed.
-    const core = words.length ? { ...rest, dictionary: words } : rest;
     // The dictionary filter first, on the whole answer, then the range: a group dropped for a word
     // outside the range is dropped inside it too, as it is accepted together.
     const whole = keepDictionaryWords(await grammarService.check(core, requestId, tokenTracking, voter), words);
