@@ -109,5 +109,10 @@ problems=$(
 )
 result "AI review skips drafts, fork PRs and Dependabot PRs" "$problems"
 
+# Local gate on Windows (2026-11-27): Git Bash rewrites container paths such as `-w /src/...` into
+# Windows paths, so every `docker run` in the gate must turn that off.
+problems=$(grep -n 'docker run' "$ROOT/.github/scripts/pr-gate.sh" | grep -vF 'env MSYS_NO_PATHCONV=1 docker run' || true)
+result "pr-gate.sh runs docker with MSYS_NO_PATHCONV=1 (Git Bash path rewriting)" "$problems"
+
 echo "$PASS passed, $FAILN failed"
 [ "$FAILN" = 0 ]

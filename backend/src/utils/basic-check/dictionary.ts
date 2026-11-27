@@ -60,7 +60,8 @@ export function normalizeWord(raw: string): string {
   let w = raw.normalize('NFC').trim();
   if ([...w].some(isTibetanChar)) {
     w = w.split(TSHEG_NB).join(TSHEG);
-    while (w && isTibetanPunct(w[w.length - 1])) w = w.slice(0, -1).trimEnd();
+    // charAt, not w[i]: the clients compile this with noUncheckedIndexedAccess (w[i] is string | undefined there).
+    while (w && isTibetanPunct(w.charAt(w.length - 1))) w = w.slice(0, -1).trimEnd();
   }
   return w;
 }
