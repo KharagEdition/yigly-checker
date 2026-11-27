@@ -55,6 +55,12 @@ export const EVENTS_TABLE_SCHEMA: TableField[] = [
   { name: 'country', type: 'STRING' },
   { name: 'request_id', type: 'STRING' },
   { name: 'props', type: 'JSON', description: 'Event-specific fields' },
+  { name: 'ip_country', type: 'STRING', description: 'Country of the request IP (DB-IP Lite); never the IP itself' },
+  { name: 'ip_region', type: 'STRING', description: 'Empty when analytics consent is off' },
+  { name: 'ip_city', type: 'STRING', description: 'Empty when analytics consent is off' },
+  { name: 'client_tz', type: 'STRING', description: 'Time zone the client reports' },
+  { name: 'server_region', type: 'STRING', description: 'Region of the backend that answered' },
+  { name: 'user_agent_family', type: 'STRING', description: 'chrome | safari | android_app | curl | …' },
 ];
 
 /** One row per feedback: the input and output text, the model, and the user's verdict. */
@@ -92,7 +98,7 @@ export const FEEDBACK_TABLE_SCHEMA: TableField[] = [
   { name: 'voice', type: 'STRING' },
 ];
 
-function credentials(): { client_email: string; private_key: string } | undefined {
+export function bigQueryCredentials(): { client_email: string; private_key: string } | undefined {
   if (env.FIREBASE_SERVICE_ACCOUNT_PATH) {
     const raw = fs.readFileSync(path.resolve(process.cwd(), env.FIREBASE_SERVICE_ACCOUNT_PATH), 'utf8');
     const json = JSON.parse(raw) as { client_email: string; private_key: string };
@@ -124,7 +130,7 @@ export class BigQuerySink {
   ) {
     this.bq = new BigQuery({
       projectId: env.FIREBASE_PROJECT_ID,
-      credentials: credentials(),
+      credentials: bigQueryCredentials(),
       location: env.BIGQUERY_LOCATION,
     });
     this.events = {

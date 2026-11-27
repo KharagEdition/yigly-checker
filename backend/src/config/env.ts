@@ -115,6 +115,26 @@ const envSchema = z.object({
   BIGQUERY_FEEDBACK_TABLE: z.string().default('feedback'),
   BIGQUERY_LOCATION: z.string().default('US'),
 
+  // Safety records (backend/src/safety, docs/analytics/ANALYTICS-PLAN.md §4.2): raw IP, geo and
+  // network per request and per sign-in, in a separate, locked-down dataset. 'none' (default) keeps
+  // nothing; 'bigquery' writes to SAFETY_DATASET with the Firebase service account.
+  SAFETY_SINK: z.enum(['none', 'bigquery']).default('none'),
+  SAFETY_DATASET: z.string().regex(/^[A-Za-z0-9_]{1,1024}$/, 'SAFETY_DATASET must be a BigQuery dataset id').default('safety'),
+  // HMAC key for ip_hash and text_hash. Unset: derived from JWT_SECRET (HKDF), so the hashes change
+  // if JWT_SECRET is rotated. Set it (32+ random characters) to keep them stable.
+  SAFETY_HASH_KEY: z.preprocess(
+    (v) => (v === '' ? undefined : v),
+    z.string().min(32, 'SAFETY_HASH_KEY must be at least 32 characters').optional(),
+  ),
+  // Folder with the DB-IP Lite databases (downloaded at image build time, never committed).
+  // Missing files = no geo / network fields, logged once.
+  GEOIP_DIR: z.string().default('geoip'),
+  // Which location database to load: 'city' (country, region, city; ~137 MB of memory), 'country'
+  // (~10 MB) or 'off'. The network (ASN) database (~10 MB) loads unless 'off'. Restart applies it.
+  GEOIP_LOCATION: z.enum(['city', 'country', 'off']).default('city'),
+  // The region this backend runs in, stamped on events (server_region) for latency by country.
+  SERVER_REGION: z.string().max(40).default('heroku-us'),
+
   // Redis — Upstash Redis for caching
   REDIS_URL: z.string().optional(),
   // Keys the cache's HMAC key names and encrypts its values (utils/cache.ts). Without it the

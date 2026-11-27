@@ -13,6 +13,7 @@ import type { Request, Response, NextFunction } from 'express';
 import { analytics } from '../analytics/analytics.service';
 import { userFields } from '../analytics/user-context';
 import { requestMeta } from '../analytics/request-meta';
+import { eventContextFields } from '../safety/request-context';
 
 const TRACKED = /^\/v1\/(grammar|tone|translation|humanize|content|try)(\/|$)/;
 
@@ -118,6 +119,7 @@ export function apiRequestEvents(req: Request, res: Response, next: NextFunction
     void userFields(req.user?.uid).then((user) =>
       analytics.track({
         ...user,
+        ...eventContextFields(req),
         event: 'api_request',
         request_id: req.id ?? null,
         props: {
