@@ -49,7 +49,7 @@ import { authService } from '../../src/modules/auth/auth.service';
 import { requestContext } from '../../src/safety/request-context';
 import { createTokenPair } from '../../src/utils/jwt';
 
-const written: { requests: SafetyRequestRow[]; signins: SafetySigninRow[] } = { requests: [], signins: [] };
+const written: { requests: SafetyRequestRow[]; signins: SafetySigninRow[]; texts: unknown[] } = { requests: [], signins: [], texts: [] };
 const fakeSink: SafetySink & { eraseUser: jest.Mock } = {
   write: jest.fn(async (table, rows) => void (written[table] as unknown[]).push(...rows)),
   eraseUser: jest.fn(async () => undefined),
