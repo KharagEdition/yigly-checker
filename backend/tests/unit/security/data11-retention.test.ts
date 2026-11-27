@@ -116,17 +116,39 @@ describe('DATA-11: BigQuery retention', () => {
     mockExists.mockResolvedValue([true]);
     mockGetMetadata.mockResolvedValue([{ schema: { fields: [] }, timePartitioning: { type: 'DAY', field: 'ts', expirationMs: String(PARTITION_EXPIRATION_MS) } }]);
     await new BigQuerySink('analytics', 'events', 'feedback', 'check_results').eraseUser(INJECTION);
-    // events, feedback and the rules-vs-AI check_results (plan step 4)
-    expect(mockQuery).toHaveBeenCalledTimes(3);
+    // events, feedback, the rules-vs-AI check_results (step 4), and the job-built users_daily,
+    // identities, agg_health, agg_usage (plan §10 steps 10, 12)
+    expect(mockQuery).toHaveBeenCalledTimes(7);
     expect(mockQuery.mock.calls.map(([q]) => q.query)).toEqual([
-      expect.stringContaining('`demo-project.analytics.events`'),
-      expect.stringContaining('`demo-project.analytics.feedback`'),
-      expect.stringContaining('`demo-project.analytics.check_results`'),
+      'DELETE FROM `demo-project.analytics.events` WHERE user_id = @uid',
+      'DELETE FROM `demo-project.analytics.feedback` WHERE user_id = @uid',
+      'DELETE FROM `demo-project.analytics.check_results` WHERE user_id = @uid',
+      'DELETE FROM `demo-project.analytics.users_daily` WHERE uid = @uid',
+      'DELETE FROM `demo-project.analytics.identities` WHERE user_id = @uid',
+      'DELETE FROM `demo-project.analytics.agg_health` WHERE uid = @uid',
+      'DELETE FROM `demo-project.analytics.agg_usage` WHERE uid = @uid',
     ]);
-    for (const [q] of mockQuery.mock.calls) {
-      expect(q.query).toMatch(/WHERE user_id = @uid$/);
-      expect(q.params).toEqual({ uid: INJECTION });
-    }
+    for (const [q] of mockQuery.mock.calls) expect(q.params).toEqual({ uid: INJECTION });
+  });
+
+  it('erasure skips a job table that does not exist yet, but fails on any other error', async () => {
+    mockExists.mockResolvedValue([true]);
+    mockGetMetadata.mockResolvedValue([{ schema: { fields: [] }, timePartitioning: { type: 'DAY', field: 'ts', expirationMs: String(PARTITION_EXPIRATION_MS) } }]);
+    mockQuery
+      .mockResolvedValueOnce([[]])
+      .mockResolvedValueOnce([[]])
+      .mockResolvedValueOnce([[]])
+      .mockRejectedValueOnce(Object.assign(new Error('Not found: Table demo-project:analytics.users_daily'), { code: 404 }))
+      .mockResolvedValueOnce([[]]);
+    await expect(new BigQuerySink('analytics', 'events', 'feedback', 'check_results').eraseUser('u1')).resolves.toBeUndefined();
+
+    mockQuery.mockReset();
+    mockQuery
+      .mockResolvedValueOnce([[]])
+      .mockResolvedValueOnce([[]])
+      .mockResolvedValueOnce([[]])
+      .mockRejectedValueOnce(new Error('UPDATE or DELETE statement over table would affect rows in the streaming buffer'));
+    await expect(new BigQuerySink('analytics', 'events', 'feedback', 'check_results').eraseUser('u1')).rejects.toThrow(/streaming buffer/);
   });
 
   it('erasing a user creates check_results first when it does not exist yet, so the DELETE cannot fail every retry', async () => {

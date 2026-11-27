@@ -12,6 +12,8 @@ source of truth; this page names where each rule lives. Change both together.
 | Feedback verdict (rating, issues, model, languages) | Firestore `feedback`, BigQuery `analytics.feedback` | Firestore: until the account is deleted. BigQuery: 400 days | Account deletion; BigQuery partition expiry | `feedback.router.ts`, `bigquery.sink.ts` |
 | Feedback text (input, output, expected text, suggestions, document title; and the comment) | Same | **180 days**. The checked text only on a report (an issue or a comment) from a signed-in user who is 18+ with analytics consent on; the comment (the user's own message to us) always | Daily job nulls the text fields | `domain/feedback.ts` (`FEEDBACK_TEXT_RETENTION_DAYS`), `retention.service.ts` |
 | Analytics events (no text) | BigQuery `analytics.events` | **400 days** (about 13 months) | Partition expiry, set on the table | `bigquery.sink.ts` (`ANALYTICS_RETENTION_DAYS`) |
+| Daily account snapshot (plan, role, profile answers, consent, words used; no text) | BigQuery `analytics.users_daily` | **400 days** | Partition expiry; account deletion | `analytics/snapshot/users-daily.ts` |
+| Anonymous id ↔ account pairs (consenting users only) | BigQuery `analytics.identities` | **400 days** after the pair was last seen | Daily job; account deletion | `analytics/snapshot/identities.sql.ts`, `bigquery.sink.ts` (`ERASE_JOB_TABLES`) |
 | Admin audit log | Firestore `audit_log` | **2 years** | Daily job deletes older entries | `retention.service.ts` (`AUDIT_LOG_RETENTION_DAYS`) |
 | Deletion tombstone (uid) | Firestore `blocked_users`, `reason: account_deleted` | 31 days (longer than a refresh token) | Firestore TTL on `expireAt` (maintainer turns it on) | `account.service.ts` |
 | Failed BigQuery erasure (uid) | Firestore `pending_erasures` | Until the retry succeeds (usually the next daily run) | Daily job | `account.service.ts` |
@@ -24,7 +26,11 @@ A user's events carry their user id, age group, country and the linkable ids (`a
 `session_id`, device model, OS version, request id) only when `allowsPersonalData(profile)`
 is true: a profile exists, the age group is not `under_18`, and analytics consent is on. In
 every other case — consent off, under 18, or no profile yet (age unknown) — those fields are
-stored empty, so the event cannot be joined back to the person. Event `props` and `screen`
+stored empty, so the event cannot be joined back to the person. The daily account snapshot
+(`analytics.users_daily`) follows the same rule: without consent the row has no uid, no dates,
+no group, no sign-in provider and no profile answers; the role is only `user` or `staff` and words
+used only a bucket (0, 1, 100, 1 000, …), so rows of different days cannot be chained to one person.
+An account deleted while the job runs is left out of the load, or deleted again right after it. Event `props` and `screen`
 accept only short codes (`[A-Za-z0-9_.:/+-]{1,64}`); anything else is stored as null, so
 prose cannot reach BigQuery through them.
 
@@ -39,3 +45,7 @@ account (until they expire) and one `user.erase` entry keyed by a SHA-256 of the
 
 `node dist/jobs/retention.js` once a day (Heroku Scheduler). After the first deploy, run it
 once with `--backfill` to give older feedback an expiry date and older documents a word count.
+
+`node dist/jobs/analytics-snapshot.js` once a day (Heroku Scheduler, after midnight UTC): writes
+today's `analytics.users_daily` partition and merges `analytics.identities`. Does nothing unless
+`ANALYTICS_SINK=bigquery`.
