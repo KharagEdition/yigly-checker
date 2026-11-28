@@ -57,7 +57,7 @@ describe('BE-15: CORS allows the website only, never X-Admin-Key', () => {
   it('the website origin is allowed with Authorization and X-Request-ID', async () => {
     const res = await preflight('https://yiglychecker.kharagedition.com', 'authorization,content-type,x-request-id');
     expect(res.headers['access-control-allow-origin']).toBe('https://yiglychecker.kharagedition.com');
-    expect(res.headers['access-control-allow-headers']).toBe('Authorization,Content-Type,X-Request-ID');
+    expect(res.headers['access-control-allow-headers']).toBe('Authorization,Content-Type,X-Request-ID,X-Client-Platform,X-Client-Version,X-Client-TZ');
   });
 
   it('an unknown origin gets no Access-Control-Allow-Origin', async () => {

@@ -126,3 +126,12 @@
 
 /* Notice in the check report form */
 "Your text, the document name and this check's suggestions will be sent to the Yigly team so we can trace the problem. Don't include private information." = "Your text, the document name and this check's suggestions will be sent to the Yigly team so we can trace the problem. Don't include private information.";
+
+/* Review: above the Tibetan grammar rules' fixes while the AI check runs. */
+"Checking with AI…" = "Checking with AI…";
+
+/* Review: under a fix found by the Tibetan grammar rules on the phone, not by the AI. */
+"Grammar rules · on this device" = "Grammar rules · on this device";
+
+/* Review: the AI was down and the server answered with its grammar rules. */
+"The AI check is unavailable right now. Yigly's grammar rules checked your text instead; no words were used." = "The AI check is unavailable right now. Yigly's grammar rules checked your text instead; no words were used.";

@@ -29,6 +29,7 @@ import com.kharagedition.yiglychecker.domain.model.Plan
 import com.kharagedition.yiglychecker.domain.model.PlanLimitError
 import com.kharagedition.yiglychecker.domain.model.UsagePeriod
 import com.kharagedition.yiglychecker.domain.model.formatCount
+import com.kharagedition.yiglychecker.domain.model.formatFairUseResetAt
 import com.kharagedition.yiglychecker.domain.model.formatResetAt
 import com.kharagedition.yiglychecker.presentation.components.planName
 
@@ -38,6 +39,7 @@ fun planLimitTitle(error: PlanLimitError): String = stringResource(
         is PlanLimitError.TextTooLong -> R.string.a_too_long_title
         is PlanLimitError.WordLimitReached -> R.string.a_quota_title
         is PlanLimitError.ExtrasLimitReached -> R.string.a_extras_title
+        is PlanLimitError.FairUsePaused -> R.string.a_fair_use_title
     }
 )
 
@@ -57,11 +59,15 @@ fun planLimitBody(error: PlanLimitError): String {
             planName(error.plan ?: Plan.FREE),
             formatCount(error.limit ?: FREE_EXTRAS_WORDS)
         )
+        // Local strings, not the server's English message; the time is in the device's clock.
+        is PlanLimitError.FairUsePaused -> formatFairUseResetAt(error.resetAt, locale)
+            ?.let { stringResource(R.string.a_fair_use_paused_until, it) }
+            ?: stringResource(R.string.a_fair_use_paused_no_time)
         is PlanLimitError.WordLimitReached -> {
             val limit = error.limit
             val period = error.period
             when {
-                // Unlimited plans only stop at the hidden daily fair-use cap.
+                // Servers before rolling fair use (PR #295) stopped Premium at a daily cap, without a scope.
                 limit == null && error.plan == Plan.PREMIUM -> stringResource(R.string.a_fair_use_desc)
                 limit == null || period == null -> stringResource(R.string.a_quota_desc)
                 else -> {
@@ -85,6 +91,8 @@ fun PlanLimitError.canUpgrade(): Boolean = when (this) {
     is PlanLimitError.TextTooLong -> plan != Plan.PREMIUM
     is PlanLimitError.WordLimitReached -> plan != Plan.PREMIUM
     is PlanLimitError.ExtrasLimitReached -> plan != Plan.PREMIUM
+    // Fair use only applies to Premium, the top plan: nothing to upgrade to.
+    is PlanLimitError.FairUsePaused -> false
 }
 
 /**

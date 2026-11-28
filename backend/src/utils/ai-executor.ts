@@ -19,6 +19,7 @@ import { getModelChain, getPrimaryModel } from '../config/model-routing';
 import type { UsageTrackingOptions } from '../providers/ai/usage-tracking.provider';
 import logger from './logger';
 import { recordAiAnswer, recordAiFailure } from './ai-monitor';
+import { aiFailureMeta } from '../analytics/ai-failure-meta';
 
 /** Fallback model used when primary model fails */
 const FALLBACK_MODEL = 'gemini-2.5-flash-lite';
@@ -275,6 +276,7 @@ async function executeAiChain(options: AiExecutionOptions, chain: ChainStep[]): 
         errorCode: isRejected ? 'REJECTED_REPLY' : code,
         error: err,
       });
+      aiFailureMeta.note(requestId, { provider: providerName, model });
       if (!hasMore) break;
 
       if (retryDelayMs > 0 && deadline - Date.now() > retryDelayMs + CHAIN_MIN_START_MS) {
@@ -414,6 +416,7 @@ export async function executeAiCall(
     if (!isChainStopper(err)) {
       recordAiFailure({ task, language, provider: providerName, model: modelId, errorCode: parsed.code, error: err });
     }
+    aiFailureMeta.note(requestId, { provider: providerName, model: modelId });
 
     logger.error(`AI provider error in ${service}`, {
       request_id: requestId,
@@ -475,6 +478,7 @@ export async function executeAiCall(
             error: fallbackErr,
           });
         }
+        aiFailureMeta.note(requestId, { provider: 'gemini', model: FALLBACK_MODEL });
 
         logger.error(`AI fallback also failed for ${service}`, {
           request_id: requestId,
