@@ -94,8 +94,23 @@ private struct TopBar: View {
                         .fill(model.showingAssistant ? Palette.panel : Palette.ink))
                     .overlay(RoundedRectangle(cornerRadius: 8)
                         .stroke(model.showingAssistant ? Palette.line : Palette.ink, lineWidth: 1))
+                    // "Check while typing": how many fixes the Tibetan rules found (tap to see them).
+                    .overlay(alignment: .topTrailing) {
+                        if !model.showingAssistant && assistant.typingCount > 0 {
+                            Text(assistant.typingCount > 9 ? "9+" : "\(assistant.typingCount)")
+                                .font(.system(size: 9, weight: .bold))
+                                .foregroundColor(Palette.ink)
+                                .padding(.horizontal, 4)
+                                .frame(minWidth: 15, minHeight: 15)
+                                .background(Capsule().fill(Palette.paper))
+                                .overlay(Capsule().stroke(Palette.ink, lineWidth: 1))
+                                .offset(x: 6, y: -6)
+                        }
+                    }
             }
             .accessibilityLabel(model.showingAssistant ? "Back to keyboard" : "Yigly assistant")
+            .accessibilityValue(!model.showingAssistant && assistant.typingCount > 0
+                                ? "\(assistant.typingCount) Tibetan fixes" : "")
             .padding(.horizontal, 8)
 
             if model.showingAssistant {

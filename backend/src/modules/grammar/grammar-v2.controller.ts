@@ -1,9 +1,20 @@
 import type { Request, Response, NextFunction } from 'express';
-import { grammarV2Service } from './grammar-v2.service';
+import { grammarV2Service, keepDictionaryWords } from './grammar-v2.service';
 import { quickService } from './quick.service';
-import type { GrammarCheckDto, GrammarCheckV2Dto } from './grammar.schema';
+import { dictionaryWords } from './grammar.dictionary';
+import { beginRulesVsAi } from './rules-vs-ai.capture';
+import type { GrammarCheckV2Dto, GrammarQuickDto } from './grammar.schema';
 import { AppError } from '../../middleware/error.middleware';
-import { markAiFailed } from '../../middleware/word-quota.middleware';
+import {
+  acceptsRulesAnswer,
+  fairUseError,
+  fairUseMessage,
+  fairUseRulesOnly,
+  markAiFailed,
+} from '../../middleware/word-quota.middleware';
+import { AI_ERROR_CODE_LOCAL } from '../../middleware/server-events.middleware';
+import { accessService } from '../../services/access.service';
+import type { FairUseStatus } from '../../domain/fair-use';
 import logger from '../../utils/logger';
 
 /**
@@ -25,13 +36,49 @@ export function isAiFailure(err: unknown): boolean {
 }
 
 export function canFallBack(err: unknown, body: GrammarCheckV2Dto): boolean {
-  return isAiFailure(err) && body.allowRulesFallback === true && !body.selection && body.mode !== 'clarity';
+  return isAiFailure(err) && acceptsRulesAnswer(body as unknown as Record<string, unknown>);
+}
+
+/**
+ * Over fair use (wordQuota marked the request rules-only, nothing charged): the rules answer, marked
+ * `fallback: 'rules'` like the AI-down answer, plus `fairUse` with the message and when AI is back.
+ * If the rules read none of the text (English while QUICK_ENGLISH_ENABLED is off, other scripts), an
+ * empty answer would say the text is correct, so the fair-use 429 is sent instead and the apps' own
+ * instant checks (Harper on the device) cover English.
+ */
+async function answerFairUseWithRules(req: Request, res: Response, next: NextFunction, fair: FairUseStatus, requestId: string): Promise<void> {
+  const body = req.body as GrammarCheckV2Dto;
+  const plan = (await accessService.getAccess(req.user!.uid).catch(() => null))?.plan ?? 'premium';
+  const { result: rules, checked } = await quickService.check(body.text, requestId);
+  if (!checked) return next(fairUseError(plan, fair, 'grammar'));
+  res.status(200).json({
+    success: true,
+    data: {
+      ...rules,
+      fallback: 'rules',
+      fairUse: {
+        limited: true,
+        windowHours: fair.windowHours,
+        resetAt: fair.resetAt,
+        message: fairUseMessage(fair, 'rules-answer'),
+      },
+    },
+  });
 }
 
 export const grammarV2Controller = {
   async analyze(req: Request, res: Response, next: NextFunction): Promise<void> {
     const requestId = (req as Request & { id?: string }).id || 'unknown';
     const body = req.body as GrammarCheckV2Dto;
+    const fair = fairUseRulesOnly(res);
+    if (fair) {
+      try {
+        await answerFairUseWithRules(req, res, next, fair, requestId);
+      } catch (err) {
+        next(err);
+      }
+      return;
+    }
     try {
       const uid = req.user?.uid;
 
@@ -42,7 +89,9 @@ export const grammarV2Controller = {
         estimatedTokens: req.tokenReservation.estimatedTokens,
       } : undefined;
 
-      const result = await grammarV2Service.analyze(body, requestId, tokenTracking, uid);
+      // Rules vs AI: the rules run on the same text beside the model; never awaited here.
+      const observe = beginRulesVsAi(req, res, body.text, { endpoint: 'grammar_v2', mode: body.mode, ranged: Boolean(body.selection) });
+      const result = await grammarV2Service.analyze(body, requestId, tokenTracking, uid, observe);
       res.status(200).json({ success: true, data: result });
     } catch (err) {
       if (!canFallBack(err, body)) return next(err);
@@ -51,7 +100,9 @@ export const grammarV2Controller = {
         if (!checked) return next(err);
         logger.warn('Grammar check answered by rules: AI failed', { request_id: requestId, code: (err as AppError).code });
         markAiFailed(res);
-        res.status(200).json({ success: true, data: { ...rules, fallback: 'rules' } });
+        res.locals[AI_ERROR_CODE_LOCAL] = (err as AppError).code;
+        const kept = keepDictionaryWords(rules, dictionaryWords(body.text, body.dictionary));
+        res.status(200).json({ success: true, data: { ...kept, fallback: 'rules' } });
       } catch {
         next(err);
       }
@@ -62,8 +113,9 @@ export const grammarV2Controller = {
   async quick(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const requestId = (req as Request & { id?: string }).id || 'unknown';
-      const { result } = await quickService.check((req.body as GrammarCheckDto).text, requestId);
-      res.status(200).json({ success: true, data: result });
+      const body = req.body as GrammarQuickDto;
+      const { result } = await quickService.check(body.text, requestId);
+      res.status(200).json({ success: true, data: keepDictionaryWords(result, dictionaryWords(body.text, body.dictionary)) });
     } catch (err) {
       next(err);
     }

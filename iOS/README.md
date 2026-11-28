@@ -129,7 +129,7 @@ Typing and English suggestions work offline and without Full Access.
 | **Home** | Keyboard setup steps and a field to try the keyboard. | — |
 | **History** | Results of Review, Tone, Translate and Humanize from the keyboard (input, result, date; copy, swipe to delete, clear). Below them, documents saved in the Android/web editor. | `GET /v1/documents`. There is no history endpoint, so `APIClient` records each successful result in `HistoryStore` (App Group `UserDefaults`, last 100, on the phone only). |
 | **Account** | The "Profile & plan" screen (as on Android): account, Plan & usage (Free / Starter / Premium; words, characters per check; `PlanSummary`), about you, writing preferences, privacy. Upgrade / Compare plans open the website's pricing. | `GET /v1/user/me`, `GET /v1/user/quota` (`quota.words`), `GET`/`PUT /v1/user/profile` |
-| **Settings** | Default script, Wylie, autocorrect (English and Tibetan), key sound, haptics; keyboard layout (number row, keyboard height, key preview, clipboard history); keep history; keyboard setup; privacy policy, terms, support; sign out; delete account. | `POST /v1/auth/logout` |
+| **Settings** | Default script, Wylie, autocorrect (English and Tibetan), key sound, haptics, check while typing (Tibetan rules on the phone, off by default); keyboard layout (number row, keyboard height, key preview, clipboard history); keep history; keyboard setup; privacy policy, terms, support; sign out; delete account. | `POST /v1/auth/logout` |
 
 **Premium**: the app sells nothing yet. The backend decides the plan and has **no
 endpoint to verify App Store purchases**, so no purchase button is shown and
@@ -247,7 +247,11 @@ the shared preferences; `AssistantTests` (17 more) cover the `fresh` and
 `voiceSample` request bodies, the `details.scope` extras error, the Rewrite tile order and tone
 mapping, and `AssistantRewriteState` (no request on open, tap runs, per-style results,
 "3 more", extras lock); `EmailAuthTests` (14 more) cover sign-in validation, the Firebase
-error table, the 60 s resend cooldown and the login body's optional `name`. They pass on Swift 6.0 (Linux). The keyboard and app
+error table, the 60 s resend cooldown and the login body's optional `name`. `TibetanRulesTests`
+run the shared rule fixtures (`shared/rule-fixtures/tibetan-quick-check.json`) through the Swift
+side of the on-device Tibetan rules. `JSCRulesEngineTests` run the real rules bundle in
+JavaScriptCore; Linux has no JavaScriptCore, so they compile out there (and in CI). **Run
+`swift test` on a Mac after changing `Sources/YiglyCore/Rules/`.** They pass on Swift 6.0 (Linux). The keyboard and app
 targets (UIKit/SwiftUI) only build in Xcode; they were syntax-checked but not
 type-checked, so the **first Xcode build may need small fixes**.
 
@@ -267,6 +271,19 @@ These behave differently per host app and can't be verified in code:
   (clean, file-backed pages, which iOS doesn't count against the limit),
   +0.6 MB heap after 132 queries, about 1 ms per query in a release build.
   Check the footprint and the speed of typing on an older iPhone.
+- The on-device Tibetan rules (`TibetanRules`, one JavaScriptCore context, about 1–2 MB of JS
+  heap measured on Android): in Instruments (Allocations + VM Tracker, the keyboard's process), note
+  the dirty memory before the first Tibetan check, after it, and after a 1,000-character Tibetan
+  check; then trigger a memory warning (Simulator › Debug) and check that it goes back down. In the
+  Tibetan keyboard, the first check after loading should take well under a second (`loadMillis`).
+- Review's instant fixes: open ✨ on Tibetan text with a mistake the rules know (for example
+  `དཔེ་མཛོད་གི་ནང་ལ`). The rules' fixes should appear at once with "Checking with AI…" and be
+  replaced by the AI's answer. Accept one while the AI is still checking: no second "Checking your
+  text…" from scratch, and the network log (Charles/Proxyman) shows the first request finishing
+  and then one request for the new text. In Airplane mode the fixes stay under the error.
+- Check while typing (Settings, off by default): type Tibetan with a mistake, pause; ✨ shows a
+  count within about a second, without any network request (Full Access and sign-in are still needed,
+  because only Review can show the fixes). The count goes away in a password field and for English.
 - English suggestions on the device: that `Bundle.module` finds `en_US.ygld`
   inside the keyboard extension (otherwise the `UITextChecker` fallback is used
   silently; a breakpoint in `EnglishEngineFactory.make` shows which one loaded).

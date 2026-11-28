@@ -81,15 +81,21 @@ public final class APIClient: @unchecked Sendable {
     // Each AI call sends its own `X-Request-ID`; the result's `call` keeps it with
     // `data.meta.model/provider` so feedback can point at the answer (FEEDBACK-AND-TRACKING.md 1.5).
 
-    /// - Parameter dictionary: the user's personal dictionary words that occur in `text`
-    ///   (`PersonalDictionary.words(in:from:)`, ≤ 200). The server keeps them unchanged; left out
-    ///   of the request when empty.
-    public func checkGrammar(_ text: String, language: String = "auto",
-                             dictionary: [String] = []) async throws -> GrammarCheckResponse {
+    /// - Parameters:
+    ///   - dictionary: the user's personal dictionary words that occur in `text`
+    ///     (`PersonalDictionary.words(in:from:)`, ≤ 200). The server keeps them unchanged; left out
+    ///     of the request when empty.
+    ///   - allowRulesFallback: when the AI is down, take the server's grammar rules answer
+    ///     (`isRulesFallback`) instead of the error. Only for callers that show it as such (Review).
+    public func checkGrammar(_ text: String, language: String = "auto", dictionary: [String] = [],
+                             allowRulesFallback: Bool = false) async throws -> GrammarCheckResponse {
         let words = Array(dictionary.prefix(PersonalDictionary.Limits.maxWordsPerCheck))
         let result: GrammarCheckResponse = try await sendAI(
             "grammar/check-v2", body: GrammarCheckRequest(text: text, language: language,
-                                                          dictionary: words.isEmpty ? nil : words))
+                                                          dictionary: words.isEmpty ? nil : words,
+                                                          allowRulesFallback: allowRulesFallback ? true : nil))
+        // The AI did not check it: not a check for History.
+        if result.isRulesFallback { return result }
         history?.record(HistoryEntry(kind: .check, input: text, output: result.corrected,
                                      detail: result.corrections.count == 1
                                         ? "1 correction" : "\(result.corrections.count) corrections"))

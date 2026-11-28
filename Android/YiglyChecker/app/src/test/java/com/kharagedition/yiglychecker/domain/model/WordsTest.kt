@@ -4,7 +4,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import com.kharagedition.yiglychecker.presentation.assistant.canUpgrade
 import org.junit.Test
+import java.time.Instant
+import java.time.ZoneId
 import java.time.ZoneOffset
 import java.util.Locale
 
@@ -201,5 +204,95 @@ class WordsTest {
         assertNull(formatResetAt(null, UsagePeriod.DAY))
         assertNull(formatResetAt("", UsagePeriod.DAY))
         assertNull(formatResetAt("tomorrow", UsagePeriod.DAY))
+    }
+
+    // ── Premium fair use (rolling windows, details.scope = "fair-use") ──
+
+    private fun fairUseError(details: Map<String, Any?>) = ApiResult.Error(
+        message = "You have reached the 5-hour fair-use limit for AI. AI is back in about 2 h 10 min.",
+        code = 429,
+        errorCode = "WORD_LIMIT_REACHED",
+        details = details
+    )
+
+    @Test
+    fun `429 with scope fair-use is the Premium fair-use pause`() {
+        val e = PlanLimitError.from(
+            fairUseError(
+                mapOf("plan" to "premium", "scope" to "fair-use", "resetAt" to "2026-11-27T18:40:00.000Z", "windowHours" to 5.0, "cap" to "window")
+            )
+        )
+        assertEquals(
+            PlanLimitError.FairUsePaused(
+                resetAt = "2026-11-27T18:40:00.000Z",
+                windowHours = 5,
+                plan = Plan.PREMIUM,
+                message = "You have reached the 5-hour fair-use limit for AI. AI is back in about 2 h 10 min."
+            ),
+            e
+        )
+        // Not the old "try again tomorrow" word limit, and no upgrade for the top plan.
+        assertFalse(e is PlanLimitError.WordLimitReached)
+        assertFalse(e!!.canUpgrade())
+    }
+
+    @Test
+    fun `fair-use pause without resetAt or plan still maps, with no time`() {
+        val e = PlanLimitError.from(fairUseError(mapOf("scope" to "fair-use"))) as PlanLimitError.FairUsePaused
+        assertNull(e.resetAt)
+        assertNull(e.windowHours)
+        assertEquals(Plan.PREMIUM, e.plan)
+        assertNull(formatFairUseResetAt(e.resetAt))
+    }
+
+    @Test
+    fun `fair-use pause with a broken resetAt maps, with no time`() {
+        val e = PlanLimitError.from(
+            fairUseError(mapOf("scope" to "fair-use", "plan" to "premium", "resetAt" to "in 2 hours", "windowHours" to "five"))
+        ) as PlanLimitError.FairUsePaused
+        assertEquals("in 2 hours", e.resetAt)
+        assertNull(e.windowHours)
+        assertNull(formatFairUseResetAt(e.resetAt))
+        assertNull(formatFairUseResetAt(null))
+        assertNull(formatFairUseResetAt(""))
+    }
+
+    @Test
+    fun `fair-use pause round-trips through its api error`() {
+        val e = PlanLimitError.FairUsePaused(resetAt = "2026-11-27T18:40:00.000Z", windowHours = 5, message = "AI is back soon.")
+        val api = e.toApiError()
+        assertEquals(429, api.code)
+        assertEquals("AI is back soon.", api.message)
+        assertEquals(e, PlanLimitError.from(api))
+    }
+
+    @Test
+    fun `free and starter word limits are not fair use`() {
+        val e = PlanLimitError.from(
+            fairUseError(mapOf("plan" to "free", "limit" to 5000.0, "used" to 5000.0, "resetAt" to "2026-11-28T00:00:00.000Z"))
+        )
+        assertTrue(e is PlanLimitError.WordLimitReached)
+    }
+
+    @Test
+    fun `fair-use reset is a local time today and a date and time on another day`() {
+        val now = Instant.parse("2026-11-27T16:30:00Z")
+        val utc = ZoneOffset.UTC
+        assertEquals(
+            "6:40 PM",
+            formatFairUseResetAt("2026-11-27T18:40:00.000Z", Locale.US, utc, now)?.replace(' ', ' ')
+        )
+        // The same instant in India is already the next day.
+        val kolkata = ZoneId.of("Asia/Kolkata")
+        assertEquals(
+            "Nov 28, 2026, 12:10 AM",
+            formatFairUseResetAt("2026-11-27T18:40:00.000Z", Locale.US, kolkata, now)?.replace(' ', ' ')
+        )
+    }
+
+    @Test
+    fun `fair-use reset already past gives null`() {
+        val now = Instant.parse("2026-11-27T19:00:00Z")
+        assertNull(formatFairUseResetAt("2026-11-27T18:40:00.000Z", Locale.US, ZoneOffset.UTC, now))
     }
 }

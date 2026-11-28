@@ -7,7 +7,7 @@ import { blocklistMiddleware } from '../../middleware/blocklist.middleware';
 import { quickRateLimiter, userRateLimiter } from '../../middleware/rateLimit.middleware';
 import { planCharLimit, wordQuota } from '../../middleware/word-quota.middleware';
 import { requirePaidTierWhen } from '../../middleware/tier.middleware';
-import { grammarCheckSchema, grammarCheckV2Schema } from './grammar.schema';
+import { grammarCheckSchema, grammarCheckV2Schema, grammarQuickSchema } from './grammar.schema';
 
 const router = Router();
 
@@ -55,7 +55,8 @@ router.post(
   requirePaidTierWhen(hasSelectionField, 'Selection assist'),
   requirePaidTierWhen(asksForPaidMode, 'Clarity'),
   validate(grammarCheckV2Schema),
-  wordQuota('grammar'),
+  // Past fair use (unlimited plans), a whole-text check that opted in gets the rules answer instead of a 429.
+  wordQuota('grammar', { rulesAnswer: true }),
   grammarV2Controller.analyze,
 );
 
@@ -69,7 +70,7 @@ router.post(
   authMiddleware,
   blocklistMiddleware,
   quickRateLimiter,
-  validate(grammarCheckSchema),
+  validate(grammarQuickSchema),
   planCharLimit,
   grammarV2Controller.quick,
 );

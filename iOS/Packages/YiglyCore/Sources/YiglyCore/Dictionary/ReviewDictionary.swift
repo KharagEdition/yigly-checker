@@ -61,6 +61,12 @@ public final class ReviewDictionary: @unchecked Sendable {
         return PersonalDictionary.filter(result, words: words)
     }
 
+    /// An answer made on the device (the Tibetan rules, `TibetanRules.check`) without the corrections
+    /// that touch a dictionary word in its text. Reads the list as stored; no sync, no network.
+    public func filtered(_ response: GrammarCheckResponse) -> GrammarCheckResponse {
+        PersonalDictionary.filter(response, words: PersonalDictionary.words(in: response.original, from: store.words))
+    }
+
     /// The word "Add to dictionary" would add for this card: its span when it is one valid
     /// entry that is not in the list yet.
     public func word(for card: GrammarCorrection) -> String? {

@@ -1,7 +1,7 @@
 // Editors the content script used to miss (audit EXT-6, EXT-7) and how underlines follow the page
 // (EXT-11, EXT-19).
 import { PAGES, expect, test } from "./fixtures";
-import { marks, overlay, panel, pill, signIn } from "./helpers";
+import { firstMarkTop, marks, overlay, panel, pill, signIn } from "./helpers";
 
 test.beforeEach(async () => {
   await fetch(`${PAGES}/__reset`);
@@ -60,14 +60,16 @@ test("underlines follow the text when the page changes the editor's DOM (EXT-11)
   await page.keyboard.type("Hello wrld, nice day.");
   await pill(page).click();
   await expect(marks(page)).toHaveCount(1);
-  const before = (await marks(page).first().boundingBox())!.y;
+  // Found and measured in one page script (firstMarkTop): the underline's element is replaced as it moves.
+  let before = 0;
+  await expect.poll(async () => (before = (await firstMarkTop(page)) ?? Number.NaN)).not.toBeNaN();
   // A page script adds an empty block above the text (an image loading, a toolbar): no input event.
   await page.evaluate(() => {
     const spacer = document.createElement("div");
     spacer.style.height = "60px";
     document.getElementById("ce")!.prepend(spacer);
   });
-  await expect.poll(async () => (await marks(page).first().boundingBox())!.y).toBeGreaterThan(before + 40);
+  await expect.poll(async () => (await firstMarkTop(page)) ?? -1).toBeGreaterThan(before + 40);
 });
 
 test("the textarea's measuring copy is not in the page's DOM (EXT-19)", async ({ context, worker }) => {

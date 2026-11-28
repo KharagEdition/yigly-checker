@@ -94,6 +94,11 @@ targets:
     sources:
       - path: Keyboard
       - path: Shared
+      # The Tibetan grammar rules (shared/basic-check + the backend's engine, built by
+      # tools/rules-bundle, checked against the TypeScript in CI). One copy in the repository:
+      # copied into the keyboard as a resource, read by YiglyCore's TibetanRules in JavaScriptCore.
+      - path: ../shared/rules-bundle/yigly-rules.min.js
+        buildPhase: resources
     info:
       path: Keyboard/Info.plist
       properties:

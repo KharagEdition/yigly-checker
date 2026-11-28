@@ -53,6 +53,16 @@ final class ReviewSessionDictionaryTests: XCTestCase {
         XCTAssertEqual(shown.map(\.replacement), ["far."])
     }
 
+    /// The on-device rules (`instant`, TibetanRules) go through `filtered`, as `AssistantModel` wires them.
+    func testFilteredDropsDeviceFixesToTheWordsAndKeepsTheRest() async {
+        let text = "བསམ་ཡས་ལ་ far"
+        let answer = ReviewSessionTests.response(text, [ReviewSessionTests.fix(text, "བསམ་ཡས", "བསམ་ཡིས"),
+                                                        ReviewSessionTests.fix(text, "far", "far.")])
+        XCTAssertEqual(dictionary.filtered(answer).corrections.count, 2)
+        store.add("བསམ་ཡས")
+        XCTAssertEqual(dictionary.filtered(answer).corrections.map(\.replacement), ["far."])
+    }
+
     func testAddDropsTheCardsOnTheWordAndUndoBringsThemBack() async {
         let text = "Samye is far. Samye is near"
         let cards = [ReviewSessionTests.fix(text, "Samye", "Same", type: "spelling"),

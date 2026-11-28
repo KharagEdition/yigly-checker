@@ -332,6 +332,12 @@ final class KeyboardModel: ObservableObject {
         sync()
     }
 
+    /// After every change the keyboard makes or sees: "Check while typing" (off by default).
+    private func typingChanged() {
+        guard !showingAssistant else { return }
+        assistant.typingChanged()
+    }
+
     /// Repeats backspace while the key is held.
     func startRepeatingBackspace() {
         stopRepeating()
@@ -355,6 +361,7 @@ final class KeyboardModel: ObservableObject {
     }
 
     private func sync() {
+        typingChanged()
         if script != engine.script {
             script = engine.script
             Analytics.shared.track(.writingLanguageSelected,
