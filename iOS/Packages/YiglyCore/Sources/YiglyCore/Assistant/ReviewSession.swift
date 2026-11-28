@@ -171,6 +171,7 @@ public final class ReviewSession {
         // some, or "Try again" after a failure) stay on screen while the AI reads it.
         let keep = instantOnly && review.text == source.text ? shownFixes : []
         self.source = source
+        dropped = nil
         call = nil
         output = nil
         corrections = []
@@ -231,6 +232,38 @@ public final class ReviewSession {
         instantIds = []
         banner = nil
         phase = .idle
+        dropped = nil
+    }
+
+    // MARK: - Personal dictionary ("Add to dictionary", plan §3.4)
+
+    /// The cards an add removed and the cards left after it, so Undo can put them back.
+    private var dropped: (before: [GrammarCorrection], after: [GrammarCorrection])?
+
+    /// Adds the card's word to `dictionary` and drops every card that touches it (matched on the
+    /// text as it is now, fixes accepted so far included), with no new check. Returns the word,
+    /// or nil when nothing was added (not one word, list full, no cards shown).
+    @discardableResult
+    public func addToDictionary(_ card: GrammarCorrection, with dictionary: ReviewDictionary) -> String? {
+        guard case .corrections(let cards) = phase,
+              let added = dictionary.add(card, cards: cards, text: review.text, placed: review.placed) else { return nil }
+        dropped = (cards, added.remaining)
+        phase = added.remaining.isEmpty ? .allGood : .corrections(added.remaining)
+        return added.word
+    }
+
+    /// Undo after `addToDictionary`: the dropped cards come back, by id, if nothing changed since.
+    public func restoreDropped() {
+        defer { dropped = nil }
+        guard let dropped else { return }
+        switch phase {
+        case .corrections(let now) where now.map(\.id) == dropped.after.map(\.id):
+            phase = .corrections(dropped.before)
+        case .allGood where dropped.after.isEmpty:
+            phase = .corrections(dropped.before)
+        default:
+            break
+        }
     }
 
     // MARK: - Answers

@@ -37,8 +37,12 @@ final class SessionModel: ObservableObject {
     /// Shared with the Profile, Account, History and Settings screens.
     let api: APIClient
 
+    /// The personal dictionary's sync with the account (store in the App Group, shared with the keyboard).
+    let dictionarySync: DictionarySync
+
     init(api: APIClient = APIClient()) {
         self.api = api
+        self.dictionarySync = DictionarySync(remote: api)
         self.isSignedIn = api.isSignedIn
         let user = Auth.isConfigured ? Auth.auth().currentUser : nil
         self.userName = user?.displayName
@@ -60,6 +64,10 @@ final class SessionModel: ObservableObject {
     /// session while the app was in the background (a notification can't cross processes).
     func checkSession() {
         if isSignedIn && !api.isSignedIn { sessionEnded() }
+        // App start and each return to the front: send queued dictionary changes, read the list.
+        if isSignedIn && api.isSignedIn {
+            Task { [dictionarySync] in try? await dictionarySync.sync() }
+        }
     }
 
     /// The tokens are gone without a sign-out here (refresh refused, or cleared by the keyboard):
@@ -265,6 +273,8 @@ final class SessionModel: ObservableObject {
         SharedPreferencesStore().clear()
         HistoryStore.shared.clear()
         ClipboardHistory.shared.clearAll()
+        // The account keeps the list; this phone forgets it and the dismissal counts.
+        DictionaryStore.shared.clear()
         AnalyticsConsent().clear()
         Analytics.shared.resetIdentity()
         GIDSignIn.sharedInstance.signOut()
@@ -356,6 +366,8 @@ final class SessionModel: ObservableObject {
         isEmailVerified = user.isEmailVerified
         errorMessage = nil
         isSignedIn = true
+        // Words added on this phone while signed out join the account's list (a union).
+        Task { [dictionarySync] in await dictionarySync.signedIn() }
     }
 
     private func notConfigured() {

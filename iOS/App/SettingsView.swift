@@ -87,6 +87,9 @@ struct SettingsView: View {
                     NavigationLink("Writing preferences, plan and privacy") {
                         ProfileView(api: session.api)
                     }
+                    NavigationLink("Your dictionary") {
+                        DictionaryView(sync: session.dictionarySync)
+                    }
                     Toggle("Keep history on this iPhone", isOn: $saveHistory)
                     if !saveHistory {
                         Button("Delete saved history", role: .destructive) { HistoryStore.shared.clear() }

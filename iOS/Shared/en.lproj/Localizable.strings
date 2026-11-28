@@ -127,6 +127,74 @@
 /* Notice in the check report form */
 "Your text, the document name and this check's suggestions will be sent to the Yigly team so we can trace the problem. Don't include private information." = "Your text, the document name and this check's suggestions will be sent to the Yigly team so we can trace the problem. Don't include private information.";
 
+/* Personal dictionary (docs/engineering/PERSONAL-DICTIONARY-PLAN.md §3.4): keyboard card and Settings › Your dictionary */
+
+/* Quiet button on a keyboard suggestion card */
+"Add to dictionary" = "Add to dictionary";
+
+/* Shown after a card's Add to dictionary; %@ is the word */
+"Added %@ to your dictionary" = "Added %@ to your dictionary";
+
+/* Button that takes the word out of the dictionary again */
+"Undo" = "Undo";
+
+/* Question on a card after the user dismissed the same word 3 times; %@ is the word */
+"You often keep %@. Add it to your dictionary?" = "You often keep %@. Add it to your dictionary?";
+
+/* Button on that question */
+"Add" = "Add";
+
+/* Button on that question */
+"Not now" = "Not now";
+
+/* Button on that question */
+"Never for this word" = "Never for this word";
+
+/* Settings row and screen title */
+"Your dictionary" = "Your dictionary";
+
+/* Text field placeholder */
+"Add a word" = "Add a word";
+
+/* Section header */
+"Words" = "Words";
+
+/* Search field placeholder */
+"Search your dictionary" = "Search your dictionary";
+
+/* VoiceOver label of the remove button; %@ is the word */
+"Remove %@" = "Remove %@";
+
+/* Footer of the add section */
+"Names, places and terms you add here are never flagged or changed by Yigly, in the keyboard and in every app where you sign in. Only the words in a text are sent with its check." = "Names, places and terms you add here are never flagged or changed by Yigly, in the keyboard and in every app where you sign in. Only the words in a text are sent with its check.";
+
+/* Empty list */
+"No words yet. Add one above, or tap Add to dictionary on a suggestion in the keyboard." = "No words yet. Add one above, or tap Add to dictionary on a suggestion in the keyboard.";
+
+/* Word refused: nothing typed */
+"Type a word first." = "Type a word first.";
+
+/* Word refused: too long */
+"That is too long for one word (English 40 letters, Tibetan 64 characters)." = "That is too long for one word (English 40 letters, Tibetan 64 characters).";
+
+/* Word refused: has a space */
+"Add one word at a time, without spaces." = "Add one word at a time, without spaces.";
+
+/* Word refused: English and Tibetan in one word */
+"Use one script in a word: English or Tibetan." = "Use one script in a word: English or Tibetan.";
+
+/* Word refused: other characters */
+"A word can have letters, digits and ' - . inside it." = "A word can have letters, digits and ' - . inside it.";
+
+/* Word refused: digits only */
+"A word needs at least one letter." = "A word needs at least one letter.";
+
+/* Word refused: more than 8 Tibetan syllables */
+"A Tibetan word can have up to 8 syllables." = "A Tibetan word can have up to 8 syllables.";
+
+/* Word refused: 1,000 words already */
+"Your dictionary is full (1,000 words). Remove a word to add another." = "Your dictionary is full (1,000 words). Remove a word to add another.";
+
 /* Review: above the Tibetan grammar rules' fixes while the AI check runs. */
 "Checking with AI…" = "Checking with AI…";
 

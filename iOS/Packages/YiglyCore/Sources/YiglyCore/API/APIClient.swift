@@ -81,13 +81,19 @@ public final class APIClient: @unchecked Sendable {
     // Each AI call sends its own `X-Request-ID`; the result's `call` keeps it with
     // `data.meta.model/provider` so feedback can point at the answer (FEEDBACK-AND-TRACKING.md 1.5).
 
-    /// - Parameter allowRulesFallback: when the AI is down, take the server's grammar rules answer
-    ///   (`isRulesFallback`) instead of the error. Only for callers that show it as such (Review).
-    public func checkGrammar(_ text: String, language: String = "auto",
+    /// - Parameters:
+    ///   - dictionary: the user's personal dictionary words that occur in `text`
+    ///     (`PersonalDictionary.words(in:from:)`, ≤ 200). The server keeps them unchanged; left out
+    ///     of the request when empty.
+    ///   - allowRulesFallback: when the AI is down, take the server's grammar rules answer
+    ///     (`isRulesFallback`) instead of the error. Only for callers that show it as such (Review).
+    public func checkGrammar(_ text: String, language: String = "auto", dictionary: [String] = [],
                              allowRulesFallback: Bool = false) async throws -> GrammarCheckResponse {
+        let words = Array(dictionary.prefix(PersonalDictionary.Limits.maxWordsPerCheck))
         let result: GrammarCheckResponse = try await sendAI(
             "grammar/check-v2", body: GrammarCheckRequest(text: text, language: language,
-                                                         allowRulesFallback: allowRulesFallback ? true : nil))
+                                                          dictionary: words.isEmpty ? nil : words,
+                                                          allowRulesFallback: allowRulesFallback ? true : nil))
         // The AI did not check it: not a check for History.
         if result.isRulesFallback { return result }
         history?.record(HistoryEntry(kind: .check, input: text, output: result.corrected,
@@ -189,6 +195,19 @@ public final class APIClient: @unchecked Sendable {
         let response: ProfileResponse = try await send("user/profile", method: "PUT",
                                                        payload: try encoder.encode(patch))
         return response.profile
+    }
+
+    // MARK: - Personal dictionary
+
+    /// GET /v1/user/dictionary: the account's words and the list's version.
+    public func getDictionary() async throws -> DictionaryList {
+        try await get("user/dictionary")
+    }
+
+    /// POST /v1/user/dictionary with set operations (≤ 100 adds and ≤ 100 removes; the caller
+    /// batches). Adding a word that is there, or removing one that is not, does nothing.
+    public func updateDictionary(add: [String], remove: [String]) async throws -> DictionaryUpdate {
+        try await send("user/dictionary", body: DictionaryOpsRequest(add: add, remove: remove))
     }
 
     // MARK: - Account deletion

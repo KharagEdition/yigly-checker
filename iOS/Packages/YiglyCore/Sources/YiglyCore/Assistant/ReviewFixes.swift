@@ -23,7 +23,8 @@ public struct ReviewFixes: Equatable, Sendable {
         return GrammarCorrection(errorType: correction.errorType, original: correction.original,
                                  replacement: correction.replacement,
                                  startIndex: correction.startIndex + shift, endIndex: correction.endIndex + shift,
-                                 explanation: correction.explanation, confidence: correction.confidence)
+                                 explanation: correction.explanation, confidence: correction.confidence,
+                                 groupId: correction.groupId)
     }
 
     /// The text with every one of `remaining` applied ("Accept all").
