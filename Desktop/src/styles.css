@@ -302,6 +302,40 @@ button:disabled {
   font-size: 12px;
 }
 
+/* Personal dictionary: the card's action and question, and the list in Settings. */
+.dict-add {
+  align-self: flex-start;
+  margin-top: 4px;
+}
+
+.offer {
+  margin-top: 8px;
+  padding: 8px;
+  background: var(--soft);
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.offer p {
+  margin: 0 0 6px;
+}
+
+.dict-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.dict-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line);
+}
+
 .undo {
   display: flex;
   gap: 10px;

@@ -5,6 +5,8 @@ mod api;
 mod assistant;
 mod auth;
 mod config;
+mod dictionary;
+mod dictionary_store;
 mod issue;
 mod offsets;
 mod placement;
@@ -274,7 +276,91 @@ async fn redo(app: App<'_>) -> Result<(), String> {
 
 #[tauri::command]
 fn dismiss(app: App, id: u32) {
-    app.session.dismiss(id);
+    app.dismiss(id);
+}
+
+/// "Wrong suggestion?" was clicked on a card: counted as a dismissal of its word.
+#[tauri::command]
+fn wrong_suggestion(app: App, window: tauri::WebviewWindow, id: u32) {
+    if window.label() == CARD {
+        app.wrong_suggestion(id);
+    }
+}
+
+// ── Personal dictionary (dictionary.rs, dictionary_store.rs) ─────────────
+
+/// Which windows may use each dictionary command. The list is user data: only Settings (which
+/// shows it) and the rules window (which needs it for the instant check) can read it; the cards
+/// can add, undo an add, and answer the question.
+const DICTIONARY_READERS: &[&str] = &[SETTINGS, assistant::RULES];
+const DICTIONARY_WRITERS: &[&str] = &[SETTINGS, CARD, SELECT_POPUP];
+const DICTIONARY_ASKERS: &[&str] = &[CARD, SELECT_POPUP];
+/// Longer input is refused before it is looked at (a word is at most 64 UTF-16 units).
+const MAX_WORD_INPUT: usize = 256;
+
+fn dictionary_window(window: &tauri::WebviewWindow, allowed: &[&str]) -> Result<(), String> {
+    if allowed.contains(&window.label()) {
+        Ok(())
+    } else {
+        Err("not_allowed".into())
+    }
+}
+
+fn word_input(word: &str) -> Result<&str, String> {
+    if word.len() > MAX_WORD_INPUT {
+        return Err(dictionary::WordProblem::TooLong.code().into());
+    }
+    Ok(word)
+}
+
+#[tauri::command]
+fn dictionary_list(app: App, window: tauri::WebviewWindow) -> Result<dictionary_store::DictionaryView, String> {
+    dictionary_window(&window, DICTIONARY_READERS)?;
+    Ok(app.dictionary.view())
+}
+
+/// Adds a word; Err is a problem code (`too_long`, `list_full`…) the window shows as a sentence.
+/// Sent to the account at once when signed in.
+#[tauri::command]
+fn dictionary_add(app: App, window: tauri::WebviewWindow, word: String) -> Result<String, String> {
+    dictionary_window(&window, DICTIONARY_WRITERS)?;
+    let added = app.dictionary.add(word_input(&word)?).map_err(|p| p.code().to_string())?;
+    spawn_dictionary_sync(&app);
+    Ok(added)
+}
+
+#[tauri::command]
+fn dictionary_remove(app: App, window: tauri::WebviewWindow, word: String) -> Result<bool, String> {
+    dictionary_window(&window, DICTIONARY_WRITERS)?;
+    let removed = app.dictionary.remove(word_input(&word)?);
+    if removed {
+        spawn_dictionary_sync(&app);
+    }
+    Ok(removed)
+}
+
+/// "You often keep X. Add it to your dictionary?": add, not_now or never.
+#[tauri::command]
+fn dictionary_offer_answer(app: App, window: tauri::WebviewWindow, word: String, answer: dictionary::OfferAnswer) -> Result<Option<String>, String> {
+    dictionary_window(&window, DICTIONARY_ASKERS)?;
+    let out = app.dictionary.answer_offer(word_input(&word)?, answer).map_err(|p| p.code().to_string())?;
+    if out.is_some() {
+        spawn_dictionary_sync(&app);
+    }
+    // The question goes from the cards.
+    app.publish();
+    app.publish_selection();
+    Ok(out)
+}
+
+/// Sends what is waiting to the account in the background (signed out: nothing).
+fn spawn_dictionary_sync(app: &Assistant) {
+    let d = app.dictionary.clone();
+    tauri::async_runtime::spawn(async move {
+        if let Err(e) = d.sync().await {
+            log::debug!("dictionary sync failed: {:?}", e.code);
+        }
+    });
 }
 
 /// Most a Copy takes (UTF-16 units): a version is at most a few thousand.
@@ -389,7 +475,7 @@ async fn selection_replace(app: App<'_>, tab: TabId, index: usize) -> Result<(),
 
 #[tauri::command]
 fn selection_dismiss(app: App, id: u32) {
-    app.popup.dismiss(id);
+    app.popup_dismiss(id);
 }
 
 #[tauri::command]
@@ -460,6 +546,9 @@ async fn finish_login(app: &Assistant, data: Value) -> Result<UserInfo, String> 
     auth::store_refresh_token(refresh);
     let user = user_from(data.get("user").unwrap_or(&Value::Null));
     app.set_user(Some(user.clone()));
+    // The words added while signed out join the account's list (a union), then its list comes here.
+    let d = app.dictionary.clone();
+    tauri::async_runtime::spawn(async move { d.signed_in().await });
     // The plan decides the selection button's crown and the popup's upgrade view.
     app.refresh_premium().await;
     Ok(user)
@@ -503,6 +592,8 @@ async fn dev_sign_in(app: App<'_>) -> Result<UserInfo, String> {
 
 #[tauri::command]
 async fn sign_out(app: App<'_>) -> Result<(), String> {
+    // Words added here that have not reached the account yet go first (they are cleared below).
+    let _ = tokio::time::timeout(std::time::Duration::from_secs(5), app.dictionary.sync()).await;
     // The backend signs the account out on every device (it revokes all its refresh tokens).
     app.api.logout().await;
     app.signed_out();
@@ -690,6 +781,8 @@ pub fn run() {
                 }
             }));
             let rt = tauri::async_runtime::block_on(async { tokio::runtime::Handle::current() });
+            let config_dir = app.path().app_config_dir()?;
+            let dictionary = Arc::new(dictionary_store::Dictionary::load(Some(config_dir.join("dictionary.json")), Arc::new(api.clone())));
             let listener_handle = handle.clone();
             let session = session::Session::new(
                 Arc::new(api.clone()),
@@ -699,10 +792,17 @@ pub fn run() {
                         a.publish();
                     }
                 }),
-            );
-            let settings_path = app.path().app_config_dir()?.join("settings.json");
-            let assistant = Arc::new(Assistant::new(handle.clone(), session, api.clone(), tokens.clone(), settings_path));
+            )
+            .with_dictionary(dictionary.clone());
+            let settings_path = config_dir.join("settings.json");
+            let assistant = Arc::new(Assistant::new(handle.clone(), session, api.clone(), tokens.clone(), settings_path, dictionary.clone()));
             app.manage(assistant.clone());
+            let dictionary_handle = handle.clone();
+            dictionary.on_change(Arc::new(move |_words: &[String]| {
+                if let Some(a) = dictionary_handle.try_state::<Arc<Assistant>>() {
+                    a.dictionary_changed();
+                }
+            }));
 
             create_windows(app)?;
             if assistant.settings.lock().unwrap().auto_check {
@@ -726,6 +826,8 @@ pub fn run() {
                         }
                     } else {
                         a.refresh_premium().await;
+                        // The account's dictionary, fresh at start.
+                        a.dictionary.sync_if_stale().await;
                     }
                     a.publish();
                 });
@@ -758,6 +860,11 @@ pub fn run() {
             undo,
             redo,
             dismiss,
+            wrong_suggestion,
+            dictionary_list,
+            dictionary_add,
+            dictionary_remove,
+            dictionary_offer_answer,
             recheck,
             suggestion_report,
             send_feedback,
@@ -791,7 +898,7 @@ pub fn run() {
 
 #[cfg(test)]
 mod tests {
-    use super::{accept_all_result, assistant::WriteFailure, copy_ok, link_url, rewrite_ok, user_from, MAX_COPY_UNITS, MAX_REWRITE_CHARS};
+    use super::{accept_all_result, assistant::WriteFailure, copy_ok, link_url, rewrite_ok, user_from, word_input, MAX_COPY_UNITS, MAX_REWRITE_CHARS};
 
     fn json(text: &str) -> serde_json::Value {
         serde_json::from_str(text).unwrap()
@@ -821,6 +928,27 @@ mod tests {
         let rules = json(include_str!("../capabilities/rules.json"));
         assert_eq!(rules["windows"], serde_json::json!([super::assistant::RULES]));
         assert_eq!(rules["permissions"], serde_json::json!(["core:event:allow-listen", "core:event:allow-unlisten"]));
+    }
+
+    #[test]
+    fn dictionary_commands_are_open_only_to_the_windows_that_need_them() {
+        use super::{DICTIONARY_ASKERS, DICTIONARY_READERS, DICTIONARY_WRITERS};
+        // The list is user data: never the pill, the underlines, the selection button, or the cards.
+        assert_eq!(DICTIONARY_READERS, &[super::SETTINGS, super::assistant::RULES]);
+        for w in [super::PILL, super::MARKS, super::SELECT_BUTTON, super::CARD, super::SELECT_POPUP] {
+            assert!(!DICTIONARY_READERS.contains(&w), "{w}");
+        }
+        assert!(!DICTIONARY_WRITERS.contains(&super::assistant::RULES), "the rules window only reads");
+        assert!(!DICTIONARY_ASKERS.contains(&super::SETTINGS) && !DICTIONARY_ASKERS.contains(&super::assistant::RULES));
+        // The rules window still has its small capability (no new permission for the dictionary).
+        let rules = json(include_str!("../capabilities/rules.json"));
+        assert_eq!(rules["permissions"], serde_json::json!(["core:event:allow-listen", "core:event:allow-unlisten"]));
+    }
+
+    #[test]
+    fn a_huge_word_is_refused_before_it_is_looked_at() {
+        assert_eq!(word_input("Samye"), Ok("Samye"));
+        assert_eq!(word_input(&"a".repeat(10_000)), Err("too_long".to_string()));
     }
 
     #[test]

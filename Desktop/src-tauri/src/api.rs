@@ -9,7 +9,7 @@ use serde_json::Value;
 
 use crate::config;
 
-#[derive(Debug, Clone, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Default, Deserialize, PartialEq)]
 pub struct Correction {
     #[serde(default)]
     pub error_type: String,
@@ -25,6 +25,10 @@ pub struct Correction {
     pub explanation: String,
     #[serde(default)]
     pub confidence: f64,
+    /// Corrections of one group are applied together: the personal dictionary drops the whole
+    /// group when one of them touches a word (dictionary::keep_flags).
+    #[serde(default)]
+    pub group_id: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, Deserialize, Serialize, PartialEq)]
@@ -180,6 +184,12 @@ pub fn acceptable_version(source: &str, version: &str) -> bool {
 #[async_trait]
 pub trait CheckApi: Send + Sync {
     async fn check(&self, text: &str) -> Result<CheckResult, ApiError>;
+    /// `check` with the personal dictionary's words that occur in `text` (at most
+    /// [crate::dictionary::MAX_WORDS_PER_CHECK]), so the AI keeps them as written.
+    async fn check_with(&self, text: &str, dictionary: &[String]) -> Result<CheckResult, ApiError> {
+        let _ = dictionary;
+        self.check(text).await
+    }
 }
 
 /// What the selection popup needs from the backend; a fake in tests.
@@ -187,6 +197,11 @@ pub trait CheckApi: Send + Sync {
 pub trait AssistApi: Send + Sync {
     /// `POST /v1/grammar/check-v2` with `selection` (Premium): fixes inside [start, end) of `text`.
     async fn check_selection(&self, text: &str, start: usize, end: usize) -> Result<CheckResult, ApiError>;
+    /// `check_selection` with the personal dictionary's words that occur in `text`.
+    async fn check_selection_with(&self, text: &str, start: usize, end: usize, dictionary: &[String]) -> Result<CheckResult, ApiError> {
+        let _ = dictionary;
+        self.check_selection(text, start, end).await
+    }
     async fn rewrite(&self, text: &str, tone: &str, fresh: bool) -> Result<Rewrite, ApiError>;
     async fn translate(&self, text: &str, source: &str, target: &str) -> Result<Rewrite, ApiError>;
     async fn humanize(&self, text: &str, voice: &str) -> Result<Rewrite, ApiError>;
@@ -373,6 +388,20 @@ impl ApiClient {
         Ok(Rewrite { versions: vec![out.to_string()], request_id, source: text.to_string() })
     }
 
+    /// `GET /v1/user/dictionary`: the account's personal dictionary.
+    pub async fn get_dictionary(&self) -> Result<Value, ApiError> {
+        self.signed_in_or_err()?;
+        let (data, _) = self.send(reqwest::Method::GET, "/v1/user/dictionary", None, None).await?;
+        Ok(data)
+    }
+
+    /// `POST /v1/user/dictionary` with set operations (at most 100 of each; empty ones left out).
+    pub async fn post_dictionary(&self, add: &[String], remove: &[String]) -> Result<Value, ApiError> {
+        self.signed_in_or_err()?;
+        let (data, _) = self.send(reqwest::Method::POST, "/v1/user/dictionary", Some(&dictionary_ops_body(add, remove)), None).await?;
+        Ok(data)
+    }
+
     /// `POST /v1/feedback`; returns the stored id.
     pub async fn feedback(&self, payload: &Value) -> Result<Option<String>, ApiError> {
         let (data, _) = self.send(reqwest::Method::POST, "/v1/feedback", Some(payload), None).await?;
@@ -383,11 +412,15 @@ impl ApiClient {
 #[async_trait]
 impl CheckApi for ApiClient {
     async fn check(&self, text: &str) -> Result<CheckResult, ApiError> {
+        self.check_with(text, &[]).await
+    }
+
+    async fn check_with(&self, text: &str, dictionary: &[String]) -> Result<CheckResult, ApiError> {
         if self.access().is_none() && self.tokens.lock().unwrap().refresh.is_none() {
             return Err(ApiError { message: "Sign in to Yigly to check your writing.".into(), code: Some("SIGNED_OUT".into()), status: None, details: None });
         }
         let request_id = uuid::Uuid::new_v4().to_string();
-        let body = check_body(text);
+        let body = check_body(text, dictionary);
         let (data, _) = self.send(reqwest::Method::POST, "/v1/grammar/check-v2", Some(&body), Some(&request_id)).await?;
         let response: CheckResponse = serde_json::from_value(data).map_err(|e| ApiError::network(format!("Unexpected answer from Yigly. ({e})")))?;
         Ok(CheckResult { response, request_id })
@@ -397,9 +430,13 @@ impl CheckApi for ApiClient {
 #[async_trait]
 impl AssistApi for ApiClient {
     async fn check_selection(&self, text: &str, start: usize, end: usize) -> Result<CheckResult, ApiError> {
+        self.check_selection_with(text, start, end, &[]).await
+    }
+
+    async fn check_selection_with(&self, text: &str, start: usize, end: usize, dictionary: &[String]) -> Result<CheckResult, ApiError> {
         self.signed_in_or_err()?;
         let request_id = uuid::Uuid::new_v4().to_string();
-        let body = selection_body(text, start, end);
+        let body = with_dictionary(selection_body(text, start, end), dictionary);
         let (data, _) = self.send(reqwest::Method::POST, "/v1/grammar/check-v2", Some(&body), Some(&request_id)).await?;
         let response: CheckResponse = serde_json::from_value(data).map_err(|e| ApiError::network(format!("Unexpected answer from Yigly. ({e})")))?;
         Ok(CheckResult { response, request_id })
@@ -425,8 +462,46 @@ impl AssistApi for ApiClient {
 
 /// The body of a whole-text check. It opts in to the server's rules answer when the AI is down
 /// (`fallback: "rules"`, shown like instant fixes); a ranged check never does (selection_body).
-fn check_body(text: &str) -> Value {
-    serde_json::json!({ "text": text, "language": "auto", "allowRulesFallback": true })
+fn check_body(text: &str, dictionary: &[String]) -> Value {
+    with_dictionary(serde_json::json!({ "text": text, "language": "auto", "allowRulesFallback": true }), dictionary)
+}
+
+/// Adds `dictionary` (the user's words that occur in the text, plan §3.3) to a check's body; no
+/// field at all when there are none. Capped here too, whatever the caller passed.
+fn with_dictionary(mut body: Value, dictionary: &[String]) -> Value {
+    if !dictionary.is_empty() {
+        let words: Vec<&String> = dictionary.iter().take(crate::dictionary::MAX_WORDS_PER_CHECK).collect();
+        body["dictionary"] = serde_json::json!(words);
+    }
+    body
+}
+
+/// `{ add?, remove? }` for `POST /v1/user/dictionary`: at most 100 of each, empty lists left out.
+fn dictionary_ops_body(add: &[String], remove: &[String]) -> Value {
+    let cap = crate::dictionary::MAX_OPS_PER_SYNC;
+    let mut body = serde_json::json!({});
+    if !add.is_empty() {
+        body["add"] = serde_json::json!(add.iter().take(cap).collect::<Vec<_>>());
+    }
+    if !remove.is_empty() {
+        body["remove"] = serde_json::json!(remove.iter().take(cap).collect::<Vec<_>>());
+    }
+    body
+}
+
+#[async_trait]
+impl crate::dictionary_store::DictionaryApi for ApiClient {
+    fn signed_in(&self) -> bool {
+        self.signed_in_or_err().is_ok()
+    }
+
+    async fn get_dictionary(&self) -> Result<crate::dictionary_store::RemoteList, ApiError> {
+        crate::dictionary_store::remote_list(&ApiClient::get_dictionary(self).await?)
+    }
+
+    async fn post_dictionary(&self, add: &[String], remove: &[String]) -> Result<crate::dictionary_store::RemoteList, ApiError> {
+        crate::dictionary_store::remote_list(&ApiClient::post_dictionary(self, add, remove).await?)
+    }
 }
 
 /// The body of a ranged check: the text exactly as given (never trimmed) and the range.
@@ -449,7 +524,35 @@ mod tests {
 
     #[test]
     fn a_whole_text_check_opts_in_to_the_rules_fallback() {
-        assert_eq!(check_body("Hello wrld"), serde_json::json!({ "text": "Hello wrld", "language": "auto", "allowRulesFallback": true }));
+        assert_eq!(check_body("Hello wrld", &[]), serde_json::json!({ "text": "Hello wrld", "language": "auto", "allowRulesFallback": true }));
+    }
+
+    #[test]
+    fn a_check_sends_the_dictionary_words_in_its_text_only_when_there_are_some() {
+        let b = check_body("Samye is far", &["Samye".to_string()]);
+        assert_eq!(b["dictionary"], serde_json::json!(["Samye"]));
+        assert!(check_body("x", &[]).get("dictionary").is_none());
+        let many: Vec<String> = (0..300).map(|i| format!("w{i}x")).collect();
+        assert_eq!(check_body("x", &many)["dictionary"].as_array().unwrap().len(), crate::dictionary::MAX_WORDS_PER_CHECK);
+        let s = with_dictionary(selection_body("Samye is", 0, 5), &["Samye".to_string()]);
+        assert_eq!(s["dictionary"], serde_json::json!(["Samye"]));
+        assert_eq!(s["selection"], serde_json::json!({ "start": 0, "end": 5 }));
+    }
+
+    #[test]
+    fn dictionary_operations_leave_out_empty_lists_and_cap_each_at_100() {
+        assert_eq!(dictionary_ops_body(&["Samye".into()], &[]), serde_json::json!({ "add": ["Samye"] }));
+        assert_eq!(dictionary_ops_body(&[], &["momo".into()]), serde_json::json!({ "remove": ["momo"] }));
+        let many: Vec<String> = (0..150).map(|i| format!("w{i}x")).collect();
+        let b = dictionary_ops_body(&many, &many);
+        assert_eq!(b["add"].as_array().unwrap().len(), 100);
+        assert_eq!(b["remove"].as_array().unwrap().len(), 100);
+    }
+
+    #[test]
+    fn reads_group_ids() {
+        let c: Correction = serde_json::from_str(r#"{"original":"a","replacement":"an","start_index":0,"end_index":1,"group_id":"g1"}"#).unwrap();
+        assert_eq!(c.group_id.as_deref(), Some("g1"));
     }
 
     #[test]

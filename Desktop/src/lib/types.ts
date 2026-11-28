@@ -20,7 +20,21 @@ export interface Card {
   options: string[] | null;
   /** Found by the instant rules (or the server's rules when the AI was down), not by the AI. */
   basic?: boolean;
+  /** The word "Add to dictionary" adds (the span, when it is one valid word); null: no such action. */
+  dictionaryWord?: string | null;
+  /** The user often dismisses this word: ask whether to add it. */
+  offerAdd?: boolean;
 }
+
+/** The personal dictionary as Settings shows it (src-tauri/src/dictionary_store.rs). */
+export interface DictionaryView {
+  words: string[];
+  max: number;
+  /** Changes waiting to reach the account (offline or signed out). */
+  pending: number;
+}
+
+export type OfferAnswer = "add" | "not_now" | "never";
 
 export type CheckStatus = "idle" | "checking" | "ready" | "error";
 

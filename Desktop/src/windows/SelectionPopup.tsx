@@ -9,8 +9,16 @@ import { SuggestionCard } from "../components/SuggestionCard";
 import { LanguagePicker } from "../components/LanguagePicker";
 import { defaultTarget, TONES, VOICES } from "../components/Tools";
 import { errorText, ipc } from "../lib/ipc";
+import { problemText } from "../lib/dictionary";
 import type { PopupView, SelectionTab, TabState, VersionsView } from "../lib/types";
 import { useFitWindow } from "../lib/useFitWindow";
+
+/** A dictionary command in the popup: its refusal (a problem code) as a sentence. The fixes on the word go by themselves. */
+const dictionaryCall = (p: Promise<unknown>): Promise<void> =>
+  p.then(
+    () => undefined,
+    (e: unknown) => Promise.reject(problemText(e)),
+  );
 
 export const SELECTION_TABS: { id: SelectionTab; label: string }[] = [
   { id: "fix", label: "Fix" },
@@ -196,6 +204,8 @@ function FixTab({ view, busy, act }: { view: PopupView; busy: boolean; act: Act 
               busy={busy || view.stale}
               onAccept={(choice) => act(() => ipc.selectionAccept(c.id, choice))}
               onDismiss={() => void ipc.selectionDismiss(c.id)}
+              onAddWord={(word) => act(() => dictionaryCall(ipc.dictionaryAdd(word)))}
+              onOffer={(word, answer) => act(() => dictionaryCall(ipc.dictionaryOfferAnswer(word, answer)))}
             />
           ))}
         </>
