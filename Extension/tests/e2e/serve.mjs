@@ -16,6 +16,8 @@ const port = Number(process.argv[2] ?? 4321);
 
 let log = [];
 let scenario = {};
+// The account's personal dictionary; `?dict=a,b` on /__reset seeds it.
+let dictionary = { words: [], version: 1 };
 // Checks being answered right now, and the most at once since the last reset (EXT-16).
 let inflight = 0;
 let maxInflight = 0;
@@ -148,6 +150,20 @@ async function api(req, res, path) {
       const translated = body?.targetLang === "tibetan" ? "བཀྲ་ཤིས་བདེ་ལེགས།" : `[${body?.targetLang}] ${body?.text}`;
       return sendJson(res, 200, { success: true, data: { translated, notes: null } });
     }
+    case "/v1/user/dictionary": {
+      // The personal dictionary (backend contract: GET → { words, version }; POST { add, remove } → the same and `rejected`).
+      if (!signedIn) return sendJson(res, 401, { success: false, error: { code: "UNAUTHORIZED" } });
+      if (req.method === "POST") {
+        const add = Array.isArray(body?.add) ? body.add : [];
+        const remove = Array.isArray(body?.remove) ? body.remove : [];
+        if (add.length > 100 || remove.length > 100) return sendJson(res, 422, { success: false, error: { code: "VALIDATION_ERROR" } });
+        dictionary.words = dictionary.words.filter((w) => !remove.includes(w));
+        for (const w of add) if (typeof w === "string" && !dictionary.words.includes(w)) dictionary.words.push(w);
+        dictionary.version++;
+        return sendJson(res, 200, { success: true, data: { words: dictionary.words, version: dictionary.version, rejected: [] } });
+      }
+      return sendJson(res, 200, { success: true, data: { words: dictionary.words, version: dictionary.version } });
+    }
     case "/v1/feedback":
       if (!signedIn) return sendJson(res, 401, { success: false, error: { code: "UNAUTHORIZED" } });
       return sendJson(res, 201, { success: true, data: { id: `fb-${log.length}` } });
@@ -190,6 +206,7 @@ createServer(async (req, res) => {
     log = [];
     maxInflight = 0;
     scenario = Object.fromEntries(url.searchParams.entries());
+    dictionary = { words: scenario.dict ? scenario.dict.split(",") : [], version: 1 };
     return sendJson(res, 200, { ok: true });
   }
   const rel = path === "/extension-signin" ? "extension-signin.html" : normalize(decodeURIComponent(path)).replace(/^([/\\])+/, "");

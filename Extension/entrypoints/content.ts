@@ -7,6 +7,8 @@ import { siteInfo, SITE_QUERY } from "../src/content/site";
 import { resolveLang, setLang } from "../src/i18n";
 import { createSettingsStore, DEFAULT_SETTINGS, type Settings } from "../src/settings";
 import { ask } from "../src/ui/ask";
+import { createDictionaryReader, type DictionaryView } from "../src/dictionary";
+import { emptyDismissals } from "../../shared/basic-check/dictionary";
 
 export default defineContentScript({
   matches: ["https://*/*", "http://*/*"],
@@ -25,10 +27,19 @@ export default defineContentScript({
       // Storage unavailable: defaults (auto-check off).
     }
     setLang(resolveLang(settings.uiLang, navigator.languages));
+    // The personal dictionary: read here, changed only through the worker (src/bg/dictionary.ts).
+    const dictStore = createDictionaryReader(browser.storage.local, browser.storage.onChanged);
+    let dict: DictionaryView = { words: [], dismissals: emptyDismissals() };
+    try {
+      dict = await dictStore.get();
+    } catch {
+      // Storage unavailable: no words.
+    }
     const controller = new Controller({
       ask,
       openPlans: () => window.open(`${__YIGLY_WEBSITE__}/#pricing`, "_blank", "noopener"),
       settings: () => settings,
+      dictionary: () => dict,
       // After an update or reload the old content script loses its runtime (audit EXT-12).
       alive: () => {
         try {
@@ -43,6 +54,11 @@ export default defineContentScript({
       setLang(resolveLang(next.uiLang, navigator.languages));
       controller.settingsChanged();
     });
+    dictStore.watch((next) => {
+      dict = next;
+      controller.dictionaryChanged();
+    });
+    controller.dictionaryChanged();
     controller.start();
 
     // Sign-in and sign-out anywhere in this browser (src/bg/tokens.ts writes the signal).

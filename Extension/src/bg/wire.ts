@@ -2,6 +2,7 @@
 // Content scripts and extension pages send these named actions; the worker never accepts a URL.
 
 import { normalizeLang } from "../core/languages";
+import { OFFER_ANSWERS, TEXT_KEY, type OfferAnswer } from "../dictionary";
 
 export type WorkerErrorKind =
   | "signed_out" // no tokens, or refresh refused: show "Sign in"
@@ -211,10 +212,23 @@ export type WorkerRequest =
   | { action: "font" }
   | { action: "rewrite"; text: string; tone: Tone; fresh: boolean }
   | { action: "translate"; text: string; target: string }
-  | { action: "feedback"; payload: Record<string, unknown> };
+  | { action: "feedback"; payload: Record<string, unknown> }
+  | { action: "dictionaryAdd"; word: string }
+  | { action: "dictionaryRemove"; word: string }
+  | { action: "dictionarySync" }
+  | { action: "dictionaryDismissed"; word: string; textKey: string }
+  | { action: "dictionaryOffer"; word: string; answer: OfferAnswer };
+
+/**
+ * Longest word a dictionary message may carry. The worker checks the word itself (validateWord: 40
+ * characters English, 64 Tibetan); this only bounds what it is asked to look at. A dismissed card's
+ * span can be longer than a word (it is then not counted), so it gets more room.
+ */
+export const MAX_DICTIONARY_WORD = 100;
+export const MAX_DISMISSED_SPAN = 500;
 
 /** Actions only the extension's own pages (popup, options, welcome) may send, never a content script. */
-const PAGE_ONLY: ReadonlySet<WorkerRequest["action"]> = new Set(["getAccount", "signOut"]);
+const PAGE_ONLY: ReadonlySet<WorkerRequest["action"]> = new Set(["getAccount", "signOut", "dictionarySync"]);
 
 /**
  * Whether `sender` may send `req`. A content script runs inside web pages, so a compromised page
@@ -273,6 +287,22 @@ export function parseWorkerRequest(raw: unknown): WorkerRequest | null {
       const payload = cleanFeedback(m.payload);
       return payload ? { action: "feedback", payload } : null;
     }
+    // The personal dictionary (src/bg/dictionary.ts). One word at a time, never a list: a sender
+    // cannot replace the list, and no action returns it (pages read it from storage.local).
+    case "dictionaryAdd":
+    case "dictionaryRemove":
+      if (typeof m.word !== "string" || m.word.trim() === "" || m.word.length > MAX_DICTIONARY_WORD) return null;
+      return { action: m.action, word: m.word };
+    case "dictionarySync":
+      return { action: "dictionarySync" };
+    case "dictionaryDismissed":
+      if (typeof m.word !== "string" || m.word.trim() === "" || m.word.length > MAX_DISMISSED_SPAN) return null;
+      if (typeof m.textKey !== "string" || !TEXT_KEY.test(m.textKey)) return null;
+      return { action: "dictionaryDismissed", word: m.word, textKey: m.textKey };
+    case "dictionaryOffer":
+      if (typeof m.word !== "string" || m.word.trim() === "" || m.word.length > MAX_DICTIONARY_WORD) return null;
+      if (!(OFFER_ANSWERS as readonly unknown[]).includes(m.answer)) return null;
+      return { action: "dictionaryOffer", word: m.word, answer: m.answer as OfferAnswer };
     default:
       return null;
   }

@@ -1,7 +1,9 @@
 // The service worker's message handlers, kept free of entrypoint glue so they can be unit tested.
 
+import { filterAnswer, wordsInText } from "../../../shared/basic-check/dictionary";
 import { ApiClient, ENDPOINTS } from "./api";
 import { MinuteLimiter, ResultCache } from "./cache";
+import type { Dictionary } from "./dictionary";
 import { tokens, type TokenStore } from "./tokens";
 import type { AccountState, AssistAccess, CheckReply, QuotaWords, TextRange, Tone, Versions, Voice, WorkerRequest, WorkerResult } from "./wire";
 
@@ -20,6 +22,8 @@ export interface WorkerDeps {
   basic?: (text: string) => Promise<unknown>;
   /** The extension's version, sent with feedback as `extension-<version>`. */
   appVersion?: string;
+  /** The personal dictionary (bg/dictionary.ts). Without it checks are sent with no words. */
+  dictionary?: Dictionary;
   cache?: ResultCache<CheckReply>;
   limiter?: MinuteLimiter;
   feedbackLimiter?: MinuteLimiter;
@@ -61,10 +65,31 @@ export function createWorker(deps: WorkerDeps) {
   const remember = (premium: boolean | null) => {
     access = premium === null ? null : { premium, at: now() };
   };
-  deps.store.onChange(() => {
+  deps.store.onChange((signedIn) => {
     cache.clear();
     access = null;
+    // Signed in: this device's words join the account's list. Signed out: they leave the browser.
+    if (deps.dictionary) void (signedIn ? deps.dictionary.signedIn() : deps.dictionary.signedOut());
   });
+
+  /** The words of the user's dictionary that occur in `text` (at most 200): all a check sends of the list. */
+  async function wordsFor(text: string): Promise<string[]> {
+    if (!deps.dictionary) return [];
+    await deps.dictionary.refresh(); // only when the copy is older than 10 minutes
+    return wordsInText(text, await deps.dictionary.words());
+  }
+
+  /**
+   * A check's answer without the suggestions that touch a dictionary word. The server filters too;
+   * this also covers an answer from the cache and a word added since. Offsets are on `original`.
+   */
+  function withoutWords(answer: unknown, text: string, words: readonly string[]): unknown {
+    if (!words.length || !answer || typeof answer !== "object") return answer;
+    const a = answer as { original?: unknown; corrections?: unknown; possibleIssues?: unknown };
+    if (!Array.isArray(a.corrections) || (a.possibleIssues !== undefined && !Array.isArray(a.possibleIssues))) return answer;
+    const on = typeof a.original === "string" ? a.original : text;
+    return filterAnswer(on, a as { corrections: object[]; possibleIssues?: object[] }, words);
+  }
 
   /** A Premium-only call was refused: the plan changed and nobody told us (SELECTION-ASSIST.md §1.3). */
   function noteRefusal<T>(res: WorkerResult<T>): WorkerResult<T> {
@@ -84,15 +109,20 @@ export function createWorker(deps: WorkerDeps) {
     // "rules", shown like the basic check). Never for a ranged check. Set before the cache key, so
     // an old entry made without it is not reused.
     else body.allowRulesFallback = true;
+    // Only the dictionary words in this text, and only when there are any (the body, and so the
+    // cache key, is as before for everyone else). Part of the key: a word added since is never
+    // answered from an entry made without it.
+    const words = await wordsFor(text);
+    if (words.length) body.dictionary = words;
     const key = await ResultCache.key(ENDPOINTS.check, body);
     const hit = cache.get(key);
-    if (hit !== undefined) return { ok: true, data: hit };
+    if (hit !== undefined) return { ok: true, data: { ...hit, answer: withoutWords(hit.answer, text, words) } };
     if (!limiter.tryTake()) return { ok: false, error: { kind: "rate_limited" } };
     const requestId = newRequestId();
     const res = await deps.api.call<unknown>(ENDPOINTS.check, "POST", body, requestId);
     if (!res.ok) return noteRefusal(res);
     if (selection) remember(true);
-    const reply = { answer: res.data, requestId };
+    const reply = { answer: withoutWords(res.data, text, words), requestId };
     // A rules-only answer (the AI was down) is not kept: the next check should ask the AI again.
     if ((res.data as { fallback?: unknown } | null)?.fallback !== "rules") cache.set(key, reply);
     return { ok: true, data: reply };
@@ -170,6 +200,27 @@ export function createWorker(deps: WorkerDeps) {
     return { ok: true, data: { signedIn: true, user, plan: q.data.quota?.plan, words: q.data.quota?.words } };
   }
 
+  /** The personal dictionary's actions. Replies carry the word changed, never the list. */
+  async function dictionaryAction(
+    req: Extract<WorkerRequest, { action: "dictionaryAdd" | "dictionaryRemove" | "dictionarySync" | "dictionaryDismissed" | "dictionaryOffer" }>,
+  ): Promise<WorkerResult<unknown>> {
+    const dict = deps.dictionary;
+    if (!dict) return { ok: false, error: { kind: "bad_request" } };
+    switch (req.action) {
+      case "dictionaryAdd":
+        return dict.add(req.word);
+      case "dictionaryRemove":
+        return dict.remove(req.word);
+      case "dictionarySync":
+        await dict.refresh();
+        return { ok: true, data: null };
+      case "dictionaryDismissed":
+        return dict.noteDismissal(req.word, req.textKey);
+      case "dictionaryOffer":
+        return dict.answerOffer(req.word, req.answer);
+    }
+  }
+
   async function handle(req: WorkerRequest): Promise<WorkerResult<unknown>> {
     switch (req.action) {
       case "check":
@@ -201,6 +252,12 @@ export function createWorker(deps: WorkerDeps) {
         return translate(req.text, req.target);
       case "feedback":
         return feedback(req.payload);
+      case "dictionaryAdd":
+      case "dictionaryRemove":
+      case "dictionarySync":
+      case "dictionaryDismissed":
+      case "dictionaryOffer":
+        return dictionaryAction(req);
       case "font":
         if (!deps.loadFont) return { ok: false, error: { kind: "bad_request" } };
         try {

@@ -4,6 +4,7 @@
 import type { Card } from "../core/types";
 import { changeKind, isTibetan } from "../core/labels";
 import { t, type MessageKey } from "../i18n";
+import type { OfferAnswer } from "../dictionary";
 
 /**
  * Keeps focus (and the caret, and any selection) in the field when the overlay is clicked. The
@@ -19,11 +20,53 @@ export function typeLabel(type: string): string {
   return t(`type.${type}` as MessageKey);
 }
 
+/** The card's dictionary actions (plan §3.4). */
+export interface WordActions {
+  onAddWord?: (e: MouseEvent) => void;
+  onOffer?: (e: MouseEvent, answer: OfferAnswer) => void;
+}
+
+/**
+ * "Add to dictionary" on a card whose words are one valid entry, or, when the user keeps dismissing
+ * that word, the question "You often keep X. Add it to your dictionary?" with Add / Not now / Never.
+ */
+function DictionaryRow({ card, busy, a }: { card: Card; busy: boolean; a: WordActions }) {
+  const word = card.dictWord;
+  if (!word || !a.onAddWord) return null;
+  const bo = isTibetan(word) ? "bo" : "";
+  if (card.offer && a.onOffer) {
+    const answer = a.onOffer;
+    return (
+      <div class="offer" role="group" aria-label={t("dict.offerAria")}>
+        <p class={`why ${bo}`}>{t("dict.offer", { word })}</p>
+        <div class="row">
+          <button type="button" class="btn" disabled={busy} onMouseDown={keepFocus} onClick={(e) => answer(e, "add")}>
+            {t("dict.offerAdd")}
+          </button>
+          <button type="button" class="btn" disabled={busy} onMouseDown={keepFocus} onClick={(e) => answer(e, "not_now")}>
+            {t("dict.offerNotNow")}
+          </button>
+          <button type="button" class="link" disabled={busy} onMouseDown={keepFocus} onClick={(e) => answer(e, "never")}>
+            {t("dict.offerNever")}
+          </button>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div class="row">
+      <button type="button" class="link add-word" disabled={busy} onMouseDown={keepFocus} onClick={a.onAddWord}>
+        {t("dict.add")}
+      </button>
+    </div>
+  );
+}
+
 /**
  * A possible issue (a Tibetan rule is unsure), as on the web editor: the words, why, one button per
  * option and "Keep as is". Nothing changes unless the user picks an option.
  */
-export function PossibleCard({ card, busy, onPick, onKeep, onWrong }: { card: Card; busy: boolean; onPick: (e: MouseEvent, option: string) => void; onKeep: () => void; onWrong?: (e: MouseEvent) => void }) {
+export function PossibleCard({ card, busy, onPick, onKeep, onWrong, words = {} }: { card: Card; busy: boolean; onPick: (e: MouseEvent, option: string) => void; onKeep: () => void; onWrong?: (e: MouseEvent) => void; words?: WordActions }) {
   const bo = isTibetan(card.original + (card.options ?? []).join("")) ? "bo" : "";
   return (
     <article class="card card-possible" aria-label={t("card.possibleAria")}>
@@ -49,11 +92,12 @@ export function PossibleCard({ card, busy, onPick, onKeep, onWrong }: { card: Ca
           </button>
         ) : null}
       </div>
+      <DictionaryRow card={card} busy={busy} a={words} />
     </article>
   );
 }
 
-export function SuggestionCard({ card, busy, onAccept, onDismiss, onWrong }: { card: Card; busy: boolean; onAccept: (e: MouseEvent) => void; onDismiss: () => void; onWrong?: (e: MouseEvent) => void }) {
+export function SuggestionCard({ card, busy, onAccept, onDismiss, onWrong, words = {} }: { card: Card; busy: boolean; onAccept: (e: MouseEvent) => void; onDismiss: () => void; onWrong?: (e: MouseEvent) => void; words?: WordActions }) {
   const bo = isTibetan(card.word.before + card.word.after) ? "bo" : "";
   const kind = changeKind(card);
   return (
@@ -98,6 +142,7 @@ export function SuggestionCard({ card, busy, onAccept, onDismiss, onWrong }: { c
           </button>
         ) : null}
       </div>
+      <DictionaryRow card={card} busy={busy} a={words} />
     </article>
   );
 }

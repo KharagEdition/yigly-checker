@@ -21,6 +21,10 @@ export interface Card {
   options?: string[];
   /** Found by the basic check on this device, not by the full check. */
   basic?: boolean;
+  /** Extension only: the word "Add to dictionary" would add (the span is one valid entry). */
+  dictWord?: string;
+  /** Extension only: the user often dismisses this word; the card asks whether to add it. */
+  offer?: boolean;
 }
 
 export type CheckStatus = "idle" | "checking" | "ready" | "error";

@@ -173,6 +173,34 @@ export const bo: Partial<Record<MessageKey, string>> = {
   "options.reportSite": "Yigly ལས་ཀ་མི་བྱེད་པའི་དྲ་ཚིགས་སྙན་ཞུ།",
   "options.saved": "ཉར་ཟིན།", // web
 
+  // personal dictionary: drafts, dictionary = ཚིག་མཛོད།
+  "dict.add": "ཚིག་མཛོད་དུ་སྣོན།",
+  "dict.added": "“{word}” ཚིག་མཛོད་དུ་བསྣན་ཟིན།",
+  "dict.offer": "ཁྱེད་ཀྱིས་ “{word}” ཡང་ཡང་རང་འཇགས་བཞག་འདུག ཚིག་མཛོད་དུ་སྣོན་ནམ།",
+  "dict.offerAria": "ཚིག་འདི་ཚིག་མཛོད་དུ་སྣོན་ནམ།",
+  "dict.offerAdd": "སྣོན།",
+  "dict.offerNotNow": "ད་ལྟ་མིན།",
+  "dict.offerNever": "ཚིག་འདིའི་སྐོར་ནམ་ཡང་མ་དྲི།",
+  "dict.title": "ཁྱེད་ཀྱི་ཚིག་མཛོད།",
+  "dict.blurb": "Yigly ཡིས་ཚིག་འདི་དག་ནོར་བར་མི་རྩི་ཞིང་བཟོ་བཅོས་མི་བྱེད། ནང་འཛུལ་བྱས་ཡོད་ན་ཐོ་འདི་ཁྱེད་ཀྱི་ཐོ་ཁོངས་དང་མཉམ་དུ་ཉར་ཞིང་ Yigly མཉེན་ཆས་ཚང་མས་བེད་སྤྱོད་བྱེད།",
+  "dict.search": "ཁྱེད་ཀྱི་ཚིག་འཚོལ།",
+  "dict.addLabel": "ཚིག་སྣོན།",
+  "dict.addPlaceholder": "བསམ་ཡས",
+  "dict.addButton": "སྣོན།",
+  "dict.count": "ཚིག་ {n} / {max}",
+  "dict.none": "ད་དུང་ཚིག་མེད། གྲོས་འདེབས་ཐོག་ “ཚིག་མཛོད་དུ་སྣོན།” མནན་པའམ་འདིར་ཚིག་སྣོན།",
+  "dict.noMatch": "མཐུན་པའི་ཚིག་མེད།",
+  "dict.removeAria": "{word} ཚིག་མཛོད་ནས་འདོར།",
+  "dict.problem.empty": "ཚིག་ཅིག་འབྲི།",
+  "dict.problem.too_long": "ཚིག་འདི་རིང་དྲགས། (དབྱིན་ཡིག་ཡི་གེ་ ༤༠ བོད་ཡིག་ཡིག་འབྲུ་ ༦༤)",
+  "dict.problem.has_space": "ཐེངས་རེར་ཚིག་གཅིག་སྣོན། བར་སྟོང་མ་འཇུག",
+  "dict.problem.mixed_script": "ཡིག་རིགས་གཅིག་བེད་སྤྱོད། དབྱིན་ཡིག་གམ་བོད་ཡིག གཉིས་ཀ་མིན།",
+  "dict.problem.unsupported_character": "ཚིག་འདིའི་ནང་ཚིག་མཛོད་ཀྱི་ཚིག་ལ་མི་ཆོག་པའི་ཡིག་འབྲུ་ཞིག་འདུག",
+  "dict.problem.no_letter": "ཚིག་ལ་ཡི་གེ་ཉུང་མཐར་གཅིག་དགོས།",
+  "dict.problem.too_many_syllables": "བོད་ཡིག་གི་ཚིག་ལ་ཚེག་བར་ ༨ ལས་མང་མི་ཆོག",
+  "dict.problem.list_full": "ཚིག་མཛོད་གང་ཟིན། (ཚིག་ {max}) ཚིག་གཞན་ཞིག་སྣོན་པར་ཚིག་ཅིག་འདོར།",
+  "dict.problem.failed": "ཚིག་སྣོན་མ་ཐུབ། ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།",
+
   // languages
   "lang.en": "དབྱིན་ཡིག", // web
   "lang.bo": "བོད་ཡིག", // web

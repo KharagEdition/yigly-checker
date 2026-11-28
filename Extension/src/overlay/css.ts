@@ -81,6 +81,9 @@ button:disabled { opacity: 0.5; cursor: default; }
 .link { background: none; border: none; padding: 0; text-decoration: underline; text-underline-offset: 2px; color: var(--muted); font-size: 12px; }
 a.link { cursor: pointer; }
 .right { margin-left: auto; }
+.card > .row + .row, .card > .row + .offer { margin-top: 6px; }
+.offer { margin-top: 8px; padding: 8px; background: var(--soft); border-radius: 8px; }
+.note.added { display: flex; align-items: center; gap: 4px; margin-top: 8px; }
 .small { font-size: 12px; margin: 0; }
 
 /* Tabs, Rewrite / Translate, feedback (Desktop styles.css) */

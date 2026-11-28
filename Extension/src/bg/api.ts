@@ -16,6 +16,8 @@ export const ENDPOINTS = {
   translate: "/v1/translation/translate",
   humanize: "/v1/humanize",
   feedback: "/v1/feedback",
+  /** The personal dictionary: GET the list, POST { add, remove } (docs/engineering/PERSONAL-DICTIONARY-PLAN.md §3.1). */
+  dictionary: "/v1/user/dictionary",
 } as const;
 
 type Endpoint = (typeof ENDPOINTS)[keyof typeof ENDPOINTS];
