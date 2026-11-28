@@ -14,7 +14,7 @@ vi.mock("@/contexts/AuthContext", () => ({
     signOut: async () => {},
   }),
 }));
-vi.mock("@/lib/api-client", () => ({ apiClient: { getMe: () => new Promise(() => {}) } }));
+vi.mock("@/lib/api-client", () => ({ apiClient: { getMe: () => new Promise(() => {}), getDictionary: () => new Promise(() => {}) } }));
 vi.mock("@/lib/profile-store", () => ({
   useProfile: () => ({ profile: {}, status: {}, prefs: {}, save: vi.fn(), savePrefs: vi.fn() }),
 }));

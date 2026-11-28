@@ -20,6 +20,7 @@ import { languageOf, track } from "@/lib/analytics";
 import type { FeedbackTarget } from "@/lib/feedback";
 import { countWords } from "@/lib/words";
 import type { IssueType, Severity } from "@/lib/writing-scores";
+import { filterAnswer, wordsInText } from "../../../../../shared/basic-check/dictionary";
 import { basicToStored } from "./basic-issues";
 import { highlightKey, type DrawnIssue } from "./highlights";
 
@@ -70,7 +71,7 @@ const SENTENCE_END = /[.!?…།༎"'”’)\]]\s*$/;
 // ---------- results kept on this device ----------
 
 /** One suggestion, relative to its paragraph. */
-interface Stored {
+export interface Stored {
   type: IssueType;
   s: number;
   e: number;
@@ -148,6 +149,25 @@ function noteVersion(cache: ReviewCache, version: string | undefined) {
   if (!version || version === cache.version) return;
   cache.entries.clear();
   cache.version = version;
+}
+
+/**
+ * The suggestions of a paragraph that do not touch a word of the user's dictionary (plan §3.2, shared
+ * filterAnswer). Run on every answer before it is shown: fresh, kept on this device (it may predate the
+ * word) and instant. `text` is the paragraph; offsets in `items` are relative to it.
+ */
+export function withoutDictionaryWords(text: string, items: Stored[], words: readonly string[]): Stored[] {
+  if (!words.length || !items.length) return items;
+  const kept = filterAnswer(
+    text,
+    {
+      corrections: items.filter((st) => !st.alt).map((st) => ({ start_index: st.s, end_index: st.e, replacement: st.r, st })),
+      possibleIssues: items.filter((st) => st.alt).map((st) => ({ start_index: st.s, end_index: st.e, options: st.alt, st })),
+    },
+    words,
+  );
+  const ok = new Set([...kept.corrections, ...(kept.possibleIssues ?? [])].map((x) => x.st));
+  return items.filter((st) => ok.has(st));
 }
 
 /** Kept suggestions for this paragraph text, if still fresh. */
@@ -305,6 +325,11 @@ export interface ReviewOptions {
   failedMessage: string;
   /** The signed-in user: kept results are stored for this user only (null = not kept). */
   uid: string | null;
+  /**
+   * The user's personal dictionary. No suggestion that changes one of these words is shown; those in
+   * a request's text are sent with it (`dictionary`), the instant check gets them all (on the device).
+   */
+  words?: readonly string[];
 }
 
 /**
@@ -361,6 +386,7 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
   const lastBlock = useRef<number | null>(null);
   const opts = useRef(options);
   opts.current = options;
+  const words = () => opts.current.words ?? [];
 
   const getCache = () => (cache.current ??= loadCache(opts.current.uid));
   const persist = () => {
@@ -450,7 +476,8 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
           // Checked before (on this device): show the saved suggestions, no request.
           checked.current.add(text);
           restoredBlocks.push(b);
-          for (const st of saved) if (!dismissed.current.has(signature({ type: st.type, original: st.o, suggestion: st.r }))) restored.push(toIssue(b, st));
+          // The kept answer may predate a word the user added since: filtered like a fresh one.
+          for (const st of withoutDictionaryWords(text, saved, words())) if (!dismissed.current.has(signature({ type: st.type, original: st.o, suggestion: st.r }))) restored.push(toIssue(b, st));
           return false;
         }
         if (text.length > limit) {
@@ -498,7 +525,10 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
           let result: Awaited<ReturnType<typeof apiClient.checkGrammar>>;
           try {
             // Whole paragraphs: when the AI is down the server may answer with its rules (fallback).
-            result = await apiClient.checkGrammar({ text, language: "auto", allowRulesFallback: true });
+            // Only the dictionary words that occur in this text go with it (none: the field is left out,
+            // so the request, and the browser's kept answer for it, are as before).
+            const dictionary = wordsInText(text, words());
+            result = await apiClient.checkGrammar({ text, language: "auto", allowRulesFallback: true, ...(dictionary.length ? { dictionary } : {}) });
           } catch (e) {
             // The plan allows fewer characters than we assumed (the quota had not loaded yet):
             // batch again under the server's limit instead of stopping.
@@ -615,7 +645,8 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
       const bi = current.findIndex((b, idx) => !used.has(idx) && b.text === paraText);
       if (bi < 0) return; // edited while we were checking; it will be checked again
       used.add(bi);
-      for (const st of stored) {
+      // The server filters too; this is the guarantee for every answer shown (a word added meanwhile).
+      for (const st of withoutDictionaryWords(paraText, stored, words())) {
         if (dismissed.current.has(signature({ type: st.type, original: st.o, suggestion: st.r }))) continue;
         found.push(rulesOnly ? toIssue(current[bi], st, undefined, true) : toIssue(current[bi], st, check));
       }
@@ -684,7 +715,7 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
       for (const text of texts.slice(0, BASIC_MAX_PER_RUN)) {
         let answer;
         try {
-          answer = await lib.basicCheckText(text);
+          answer = await lib.basicCheckText(text, words());
         } catch {
           continue; // Harper could not load (offline on a first visit): read again after its back-off. The AI check still works.
         }
@@ -698,7 +729,8 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
         // two paragraphs with the same text both get the suggestions.
         const targets = blocks(editor.state.doc).filter((x) => x.text === text);
         if (!targets.length) continue;
-        const stored = basicToStored(text, answer).filter((st) => !dismissed.current.has(signature({ type: st.type, original: st.o, suggestion: st.r })));
+        // Filtered again: a word may have been added while the rules ran.
+        const stored = withoutDictionaryWords(text, basicToStored(text, answer), words()).filter((st) => !dismissed.current.has(signature({ type: st.type, original: st.o, suggestion: st.r })));
         const fresh = targets.flatMap((t) => stored.map((st) => toIssue(t, st, undefined, true)));
         const inTargets = (i: ReviewIssue) => targets.some((t) => i.from > t.pos && i.to < t.pos + t.node.nodeSize);
         setIssues((prev) => {
@@ -789,6 +821,43 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
     setActiveId(null);
   }, []);
 
+  /**
+   * The user added `added` to their dictionary: every suggestion shown that changes one of them goes at
+   * once (no new check, nothing charged). Returns them, for Undo (restore).
+   */
+  const dropTouching = useCallback(
+    (added: readonly string[]): ReviewIssue[] => {
+      if (!editor || !added.length) return [];
+      const list = blocks(editor.state.doc);
+      const touching = issuesNow.current.filter((i) => {
+        const b = list.find((x) => i.from > x.pos && i.to < x.pos + x.node.nodeSize);
+        if (!b) return false;
+        const st: Stored = { type: i.type, s: offsetAt(b, i.from), e: offsetAt(b, i.to), o: i.original, r: i.suggestion, x: i.explanation, ...(i.possible ? { alt: i.options ?? [] } : {}) };
+        return withoutDictionaryWords(b.text, [st], added).length === 0;
+      });
+      if (!touching.length) return [];
+      const gone = new Set(touching.map((i) => i.id));
+      setIssues((prev) => prev.filter((i) => !gone.has(i.id)));
+      setActiveId((id) => (id && gone.has(id) ? null : id));
+      return touching;
+    },
+    [editor],
+  );
+
+  /** Undo of an add: the suggestions it took away come back where their text is unchanged. */
+  const restore = useCallback(
+    (back: ReviewIssue[]) => {
+      if (!editor || !back.length) return;
+      const doc = editor.state.doc;
+      const ok = back.filter((i) => i.to <= doc.content.size && i.from <= i.to && doc.textBetween(i.from, i.to, "\n", leafText) === i.original);
+      setIssues((prev) => {
+        const ids = new Set(prev.map((i) => i.id));
+        return [...prev, ...ok.filter((i) => !ids.has(i.id))].sort((a, b) => a.from - b.from);
+      });
+    },
+    [editor],
+  );
+
   const checkNow = useCallback(() => {
     stopped.current = false;
     if (timer.current) clearTimeout(timer.current);
@@ -827,5 +896,5 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
     [issues],
   );
 
-  return { issues, activeId, setActiveId, status, error, tooLong, checkedAt, aiUnavailable, lastCheck, accept, acceptAll, dismiss, checkNow, reset, paragraphOf, reportedSuggestions };
+  return { issues, activeId, setActiveId, status, error, tooLong, checkedAt, aiUnavailable, lastCheck, accept, acceptAll, dismiss, checkNow, reset, paragraphOf, reportedSuggestions, dropTouching, restore };
 }

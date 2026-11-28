@@ -21,6 +21,7 @@ import type { ToneType } from "@/lib/api-types";
 import { useLocale, useT, type MessageKey } from "@/lib/i18n";
 import { planName, usedShare, wordsLeftText } from "@/lib/plan-display";
 import { useProfile } from "@/lib/profile-store";
+import { useDictionary } from "@/lib/dictionary-store";
 import { markPaywallTrigger, track } from "@/lib/analytics";
 import { openReport, ReportProblemSheet } from "@/components/feedback/FeedbackThumbs";
 import { Highlights } from "./highlights";
@@ -170,6 +171,9 @@ export function EditorApp() {
     });
   }, [refreshQuota]);
 
+  // The personal dictionary: synced on load, sign-in and focus; its words are never flagged.
+  const dictionary = useDictionary(user?.uid ?? null);
+
   const review = useReview(editor, {
     maxChars: wordUsage?.maxChars ?? null,
     onCharged: noteWordsUsed,
@@ -178,6 +182,7 @@ export function EditorApp() {
     auto: autoCheck,
     failedMessage: t("editor.failed"),
     uid: user?.uid ?? null,
+    words: dictionary.words,
   });
   resetReview.current = review.reset;
 
@@ -191,6 +196,7 @@ export function EditorApp() {
     failedMessage: t("editor.failed"),
     voiceSample: prefs.voiceSample ?? "",
     choice: { rewrite: prefs.rewriteStyle ?? "simple", translate: prefs.translateTo ?? "tibetan", humanize: "natural" },
+    words: dictionary.words,
   });
   // Another document opened: the popup's text is gone.
   closeSelectionAssist.current = selectionAssist.close;
@@ -381,7 +387,7 @@ export function EditorApp() {
             ))}
           </nav>
           <div className="yg-body" role="tabpanel">
-            {tab === "review" && <ReviewPanel review={review} docText={docText} onTryTone={tryTone} autoOff={!autoCheck} documentId={documents.currentId} documentTitle={documents.title} />}
+            {tab === "review" && <ReviewPanel review={review} docText={docText} onTryTone={tryTone} autoOff={!autoCheck} documentId={documents.currentId} documentTitle={documents.title} dictionary={dictionary} />}
             {ctx && tab === "rewrite" && <RewritePanel ctx={ctx} request={toneRequest} onRequestHandled={() => setToneRequest(null)} />}
             {ctx && tab === "humanize" && <HumanizePanel ctx={ctx} />}
             {ctx && tab === "translate" && <TranslatePanel ctx={ctx} />}

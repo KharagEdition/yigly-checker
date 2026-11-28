@@ -171,6 +171,9 @@
 @keyframes yg-sh { to { background-position: -200% 0; } }
 .yg-scope { font-size: 13px; color: var(--yg-ink-2); background: var(--yg-line-2); border-radius: 8px; padding: 8px 10px; margin-bottom: 12px; }
 .yg-scope.warn { background: var(--yg-red-soft); color: var(--yg-red); }
+/* "You often keep X. Add it to your dictionary?" inside a card (personal dictionary). */
+.yg-offer { background: var(--yg-line-2); border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; }
+.yg-offer .yg-why { margin-bottom: 8px; color: var(--yg-ink); }
 .yg-error { font-size: 14px; color: var(--yg-red); background: var(--yg-red-soft); border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; }
 .yg-premium { border: 1px solid var(--yg-ink); background: var(--yg-gold-soft); border-radius: 10px; padding: 14px; font-size: 14px; color: var(--yg-ink-2); margin-bottom: 12px; }
 .yg-premium b { color: var(--yg-gold); }

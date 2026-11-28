@@ -15,6 +15,8 @@ import { useLocale, useT, type MessageKey } from "@/lib/i18n";
 import { LANGUAGES } from "@/lib/languages";
 import { planName } from "@/lib/plan-display";
 import { useProfile, type SaveStatus } from "@/lib/profile-store";
+import { useDictionary } from "@/lib/dictionary-store";
+import { DictionarySection } from "./DictionarySection";
 import { useCloseOnOutsideClick } from "@/lib/selection-prefs";
 import { formatNumber } from "@/lib/words";
 import { LanguageToggle } from "@/components/LanguageToggle";
@@ -36,6 +38,7 @@ const SUPPORT = "support@yiglychecker.com";
 const SECTIONS = [
   { id: "account", key: "profile.nav.account" },
   { id: "prefs", key: "profile.nav.prefs" },
+  { id: "dictionary", key: "dictionary.title" },
   { id: "plan", key: "profile.nav.plan" },
   { id: "about", key: "profile.nav.about" },
   { id: "privacy", key: "profile.nav.privacy" },
@@ -141,6 +144,7 @@ export function ProfilePage() {
   const { user, plan, wordUsage, refreshQuota, signOut } = useAuth();
   const { profile, status, prefs, save, savePrefs } = useProfile();
   const [closeOutside, setCloseOutside] = useCloseOnOutsideClick();
+  const dictionary = useDictionary(user?.uid ?? null);
   const [me, setMe] = useState<Me | null>(null);
   const [region, setRegion] = useState("");
   const [voice, setVoice] = useState("");
@@ -309,6 +313,8 @@ export function ProfilePage() {
               </div>
             </div>
           </section>
+
+          <DictionarySection dictionary={dictionary} />
 
           <section id="plan" aria-label={t("profile.nav.plan")}>
             <div className="pf-sh">

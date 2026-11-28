@@ -111,10 +111,13 @@ export function WrongSuggestion({
   target,
   suggestion,
   className = "fb-quiet",
+  onSent,
 }: {
   target: FeedbackTarget;
   suggestion: { original: string; replacement: string; type: string };
   className?: string;
+  /** After the report was sent (the editor counts it as a dismissal of the word). */
+  onSent?: () => void;
 }) {
   const t = useT();
   const [open, setOpen] = useState(false);
@@ -151,6 +154,7 @@ export function WrongSuggestion({
             });
             setOpen(false);
             toast.success(t("feedback.sent"));
+            onSent?.();
           }}
           onCancel={() => {
             // Nothing was rated here, so closing sends nothing.

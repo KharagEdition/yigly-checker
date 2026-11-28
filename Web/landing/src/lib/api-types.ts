@@ -53,6 +53,19 @@ export interface GrammarCheckRequest {
    * with its rules only, marked `fallback: "rules"`. Left out, the server returns the error.
    */
   allowRulesFallback?: boolean;
+  /**
+   * Words of the user's personal dictionary that occur in `text` (wordsInText, at most 200): the AI
+   * keeps them as written and the server drops any suggestion that changes them. Left out when none.
+   */
+  dictionary?: string[];
+}
+
+/** GET/POST /v1/user/dictionary: the account's personal dictionary. */
+export interface DictionaryList {
+  words: string[];
+  version: number;
+  /** POST only: words the server refused, and why (same codes as validateWord, or list_full). */
+  rejected?: { word: string; problem: string }[];
 }
 
 export interface Correction {
