@@ -23,7 +23,11 @@ data class ReviewIssue(
     val explanation: String,
     val confidence: Double = 0.0,
     val instant: Boolean = false,
-    val serverRules: Boolean = false
+    val serverRules: Boolean = false,
+    /** The personal-dictionary entry the card is on (its whole word), offered as "Add to dictionary"; null when it is not one word. */
+    val dictionaryWord: String? = null,
+    /** The user kept dismissing [dictionaryWord]: the card asks "Add it to your dictionary?" (plan §3.4). */
+    val offerAdd: Boolean = false
 ) {
     val delta: Int get() = replacement.length - (end - start)
 

@@ -5,6 +5,7 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.UserProfileChangeRequest
 import com.kharagedition.yiglychecker.data.analytics.Analytics
+import com.kharagedition.yiglychecker.data.local.AccountData
 import com.kharagedition.yiglychecker.data.local.TokenManager
 import com.kharagedition.yiglychecker.data.remote.YiglyCheckerApi
 import com.kharagedition.yiglychecker.data.remote.dto.DeleteAccountRequest
@@ -122,6 +123,8 @@ class AuthRepositoryImpl @Inject constructor(
                 if (data != null) {
                     tokenManager.saveTokens(data.accessToken, data.refreshToken)
                     data.user?.uid?.takeIf { it.isNotEmpty() }?.let(Analytics::setUser)
+                    // The personal dictionary sends the words added while signed out, then reads the account's list.
+                    AccountData.signedIn(data.user?.uid?.takeIf { it.isNotEmpty() })
                     Result.success(Unit)
                 } else {
                     Result.failure(Exception("Backend returned empty data"))

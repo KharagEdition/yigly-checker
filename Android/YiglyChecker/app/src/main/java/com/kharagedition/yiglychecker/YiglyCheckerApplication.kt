@@ -5,6 +5,7 @@ import android.content.ComponentCallbacks2
 import android.content.Context
 import com.kharagedition.yiglychecker.assistant.rules.TibetanRules
 import com.kharagedition.yiglychecker.data.analytics.Analytics
+import com.kharagedition.yiglychecker.data.dictionary.PersonalDictionary
 import com.kharagedition.yiglychecker.data.local.LegacyFirestoreCache
 import com.kharagedition.yiglychecker.util.LocaleHelper
 import dagger.hilt.android.HiltAndroidApp
@@ -31,6 +32,8 @@ class YiglyCheckerApplication : Application() {
         Analytics.init(this)
         // Versions before the backend move kept a Firestore cache on the device; the SDK is gone now.
         LegacyFirestoreCache.delete(this)
+        // The personal dictionary: send edits made offline and read the account's list (signed in only).
+        PersonalDictionary.shared(this).syncInBackground()
     }
 
     override fun onTrimMemory(level: Int) {

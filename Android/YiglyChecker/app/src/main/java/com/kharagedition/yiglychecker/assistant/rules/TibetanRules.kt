@@ -21,6 +21,13 @@ import kotlinx.coroutines.withContext
  */
 fun interface InstantCheck {
     suspend fun check(text: String): GrammarCheckResponse?
+
+    /**
+     * The same check, leaving alone the user's personal dictionary [words] (nothing that touches one
+     * is in the answer). A check that does not know the dictionary ignores them; the session filters
+     * every answer as well.
+     */
+    suspend fun check(text: String, words: List<String>): GrammarCheckResponse? = check(text)
 }
 
 /**
@@ -52,9 +59,11 @@ class TibetanRules(
     var loadMillis: Long = -1L
         private set
 
-    override suspend fun check(text: String): GrammarCheckResponse? {
+    override suspend fun check(text: String): GrammarCheckResponse? = check(text, emptyList())
+
+    override suspend fun check(text: String, words: List<String>): GrammarCheckResponse? {
         val started = System.nanoTime()
-        val answer = quickCheck(text) ?: return null
+        val answer = quickCheck(text, words) ?: return null
         log("check: ${answer.corrections.size} fixes, ${answer.possibleIssues.size} unsure, ${text.length} chars, ${(System.nanoTime() - started) / 1_000_000} ms")
         // Only the sure fixes: the app has no card for an unsure place with options yet (possibleIssues
         // from the server are not shown either).
@@ -65,9 +74,10 @@ class TibetanRules(
      * The bundle's whole answer (sure fixes and unsure places), or null for text with no Tibetan,
      * text over [MAX_CHARS], or when the engine failed.
      */
-    suspend fun quickCheck(text: String): QuickCheckAnswer? {
+    suspend fun quickCheck(text: String, words: List<String> = emptyList()): QuickCheckAnswer? {
         if (text.isBlank() || text.length > MAX_CHARS || !hasTibetan(text)) return null
-        val json = call("tibetanQuickCheck", text) ?: return null
+        val json = (if (words.isEmpty()) call("tibetanQuickCheck", text) else call("tibetanQuickCheck", text, gson.toJson(words)))
+            ?: return null
         val answer = runCatching { gson.fromJson(json, QuickCheckAnswer::class.java) }.getOrNull() ?: return null
         return answer.takeIf { it.original == text }
     }
@@ -81,14 +91,32 @@ class TibetanRules(
     /** Frees the QuickJS context (for example when the system is low on memory); the next check loads it again. */
     suspend fun release() = withContext(dispatcher) { mutex.withLock { closeLocked() } }
 
-    private suspend fun call(function: String, text: String): String? = withContext(dispatcher) {
+    /**
+     * `YiglyRules.[function](args…)`: each argument a string (passed as a string literal, never as
+     * code) or a whole number. Returns the function's JSON, or null when the engine is unavailable or
+     * the call failed. The personal dictionary's functions go through this
+     * ([com.kharagedition.yiglychecker.assistant.dictionary.BundleDictionaryEngine]).
+     */
+    suspend fun call(function: String, vararg args: Any): String? {
+        require(function.isNotEmpty() && function.all { it in 'a'..'z' || it in 'A'..'Z' }) { "not a bundle function name" }
+        val literals = args.joinToString(",") {
+            when (it) {
+                is Int, is Long -> it.toString()
+                is String -> asciiLiteral(it)
+                else -> throw IllegalArgumentException("a bundle argument is a string or a whole number")
+            }
+        }
+        return evaluate("YiglyRules.$function($literals)")
+    }
+
+    private suspend fun evaluate(expression: String): String? = withContext(dispatcher) {
         mutex.withLock {
             val engine = js ?: loadLocked() ?: return@withLock null
             try {
-                // The text goes in as a string literal, never as code. Both ways only ASCII crosses the
-                // bridge: JNI passes strings as "modified UTF-8", which writes a character outside the
-                // BMP (an emoji) differently from QuickJS's UTF-8 and would move every offset after it.
-                engine.evaluate<String>("$ASCII_JSON(YiglyRules.$function(${asciiLiteral(text)}))")
+                // Both ways only ASCII crosses the bridge: JNI passes strings as "modified UTF-8", which
+                // writes a character outside the BMP (an emoji) differently from QuickJS's UTF-8 and
+                // would move every offset after it.
+                engine.evaluate<String>("$ASCII_JSON($expression)")
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Throwable) {

@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -42,6 +43,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -53,6 +55,7 @@ import com.kharagedition.yiglychecker.assistant.CheckStatus
 import com.kharagedition.yiglychecker.assistant.ReviewIssue
 import com.kharagedition.yiglychecker.assistant.SessionState
 import com.kharagedition.yiglychecker.assistant.TextEdit
+import com.kharagedition.yiglychecker.assistant.dictionary.OfferAnswer
 import com.kharagedition.yiglychecker.presentation.feedback.GrammarCheckFeedback
 import com.kharagedition.yiglychecker.presentation.feedback.WrongSuggestionButton
 import com.kharagedition.yiglychecker.ui.theme.BwSmallShape
@@ -60,6 +63,7 @@ import com.kharagedition.yiglychecker.ui.theme.PrimaryButton
 import com.kharagedition.yiglychecker.ui.theme.SecondaryButton
 import com.kharagedition.yiglychecker.ui.theme.bw
 import com.kharagedition.yiglychecker.ui.theme.textStyleFor
+import kotlinx.coroutines.delay
 
 /**
  * Tab 1: what Yigly found, one suggestion card at a time.
@@ -127,13 +131,20 @@ fun ReviewTab(
             onAcceptAll = {
                 controller.onReviewAction("accept_all")
                 session.acceptAll(onWriteText)
-            }
+            },
+            onAddWord = { id ->
+                controller.onReviewAction("add_to_dictionary")
+                session.addToDictionary(id)
+            },
+            onOffer = { id, answer -> session.answerOffer(id, answer) },
+            onWrongNoted = session::noteWrong
         )
 
         // The server answered with its rules and they found nothing: finished, not "Checking…".
         state.aiUnavailable -> AiUnavailable(onRetry = { session.check() })
 
         else -> Column(Modifier.padding(top = 4.dp)) {
+            AddedNote(controller)
             Text(
                 text = stringResource(R.string.a_checking),
                 style = SheetBodyStyle,
@@ -153,6 +164,9 @@ private fun IssueList(
     onAccept: (Int) -> Unit,
     onDismiss: (Int) -> Unit,
     onAcceptAll: () -> Unit,
+    onAddWord: (Int) -> Unit,
+    onOffer: (Int, OfferAnswer) -> Unit,
+    onWrongNoted: (Int) -> Unit,
     header: (@Composable () -> Unit)? = null
 ) {
     val issues = state.issues
@@ -186,6 +200,7 @@ private fun IssueList(
         }
         // Thumbs for the check as a whole, under the "N suggestions" summary, and the full report.
         CheckFeedbackRow(controller, state)
+        AddedNote(controller)
         Spacer(Modifier.height(6.dp))
 
         LazyColumn(
@@ -200,7 +215,15 @@ private fun IssueList(
                     onToggle = { expandedId = if (expandedId == issue.id) null else issue.id },
                     onAccept = if (acceptAllOnly) null else { { onAccept(issue.id) } },
                     onDismiss = { onDismiss(issue.id) },
-                    onWrong = controller.feedback?.takeIf { it.canType }?.let { feedback -> { feedback.wrongSuggestion(controller.suggestionTarget(issue)) } },
+                    onWrong = controller.feedback?.takeIf { it.canType }?.let { feedback ->
+                        {
+                            // Counts like a dismissal towards offering the word (the card stays).
+                            onWrongNoted(issue.id)
+                            feedback.wrongSuggestion(controller.suggestionTarget(issue))
+                        }
+                    },
+                    onAddWord = if (issue.dictionaryWord != null) { { onAddWord(issue.id) } } else null,
+                    onOffer = { answer -> onOffer(issue.id, answer) },
                     modifier = Modifier.animateItem()
                 )
             }
@@ -226,6 +249,8 @@ private fun IssueCard(
     onAccept: (() -> Unit)?,
     onDismiss: () -> Unit,
     onWrong: (() -> Unit)?,
+    onAddWord: (() -> Unit)? = null,
+    onOffer: (OfferAnswer) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -273,6 +298,21 @@ private fun IssueCard(
                         modifier = Modifier.padding(top = 6.dp)
                     )
                 }
+                val word = issue.dictionaryWord
+                if (word != null && onAddWord != null) {
+                    if (issue.offerAdd) DictionaryOffer(word, onAdd = onAddWord, onAnswer = onOffer)
+                    else Text(
+                        text = stringResource(R.string.dict_add_to_dictionary),
+                        style = SheetSmallStyle,
+                        color = bw.ink2,
+                        modifier = Modifier
+                            .padding(top = 6.dp)
+                            .clip(BwSmallShape)
+                            .clickable(role = Role.Button, onClick = onAddWord)
+                            .heightIn(min = 32.dp)
+                            .padding(vertical = 8.dp)
+                    )
+                }
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -292,6 +332,86 @@ private fun IssueCard(
     }
 }
 
+/**
+ * "You often keep X. Add it to your dictionary?" on a card whose word the user kept dismissing
+ * (plan §3.4): Add / Not now / Never for this word.
+ */
+@Composable
+private fun DictionaryOffer(word: String, onAdd: () -> Unit, onAnswer: (OfferAnswer) -> Unit) {
+    Column(
+        modifier = Modifier
+            .padding(top = 8.dp)
+            .fillMaxWidth()
+            .clip(BwSmallShape)
+            .background(bw.paper)
+            .border(1.dp, bw.line, BwSmallShape)
+            .padding(10.dp)
+    ) {
+        val question = stringResource(R.string.dict_offer, word)
+        Text(text = question, style = textStyleFor(question, SheetSmallStyle.copy(fontSize = 13.sp)), color = bw.ink)
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = stringResource(R.string.dict_offer_never),
+                style = SheetSmallStyle,
+                color = bw.ink3,
+                modifier = Modifier
+                    .clip(BwSmallShape)
+                    .clickable(role = Role.Button) { onAnswer(OfferAnswer.NEVER) }
+                    .heightIn(min = 32.dp)
+                    .padding(horizontal = 4.dp, vertical = 8.dp)
+            )
+            Spacer(Modifier.weight(1f))
+            SecondaryButton(stringResource(R.string.dict_offer_not_now), onClick = { onAnswer(OfferAnswer.NOT_NOW) })
+            PrimaryButton(stringResource(R.string.dict_offer_add), onClick = onAdd)
+        }
+    }
+}
+
+/** "Added X · Undo" after a word was added from a card; goes away by itself after a few seconds. */
+@Composable
+private fun AddedNote(controller: AssistantController) {
+    val state by controller.session.state.collectAsState()
+    val word = state.addedWord ?: return
+    LaunchedEffect(word) {
+        delay(ADDED_NOTE_MILLIS)
+        controller.session.clearAdded()
+    }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 6.dp)
+            .clip(BwSmallShape)
+            .background(bw.ink)
+            .padding(start = 12.dp, end = 4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        val added = stringResource(R.string.dict_added, word)
+        Text(
+            text = added,
+            style = textStyleFor(added, SheetSmallStyle),
+            color = bw.paper,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
+        )
+        Text(
+            text = stringResource(R.string.dict_undo),
+            style = SheetSmallStyle.copy(fontWeight = FontWeight.SemiBold),
+            color = bw.paper,
+            modifier = Modifier
+                .clickable(role = Role.Button) { controller.session.undoAdd() }
+                .heightIn(min = 40.dp)
+                .padding(horizontal = 10.dp, vertical = 10.dp)
+        )
+    }
+}
+
+private const val ADDED_NOTE_MILLIS = 5_000L
+
 @Composable
 private fun AllDone(controller: AssistantController, onDone: () -> Unit) {
     val state by controller.session.state.collectAsState()
@@ -301,6 +421,8 @@ private fun AllDone(controller: AssistantController, onDone: () -> Unit) {
         body = stringResource(R.string.a_all_done_desc)
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            // The last card went because its word was added: Undo stays on offer here too.
+            AddedNote(controller)
             // Nothing found is a result too ("Missed a mistake"), and so is the end of Accept all.
             CheckFeedbackRow(controller, state, modifier = Modifier.padding(bottom = 8.dp))
             PrimaryButton(stringResource(R.string.a_close), onClick = onDone)

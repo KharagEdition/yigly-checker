@@ -20,5 +20,12 @@ data class GrammarCheckRequest(
     val language: String = "auto",
 
     @SerializedName("allowRulesFallback")
-    val allowRulesFallback: Boolean = true
+    val allowRulesFallback: Boolean = true,
+
+    /**
+     * The user's personal dictionary words that occur in [text] (at most 200), kept as written by the
+     * server. Null (left out of the JSON) when there are none.
+     */
+    @SerializedName("dictionary")
+    val dictionary: List<String>? = null
 )

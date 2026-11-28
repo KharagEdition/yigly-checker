@@ -69,4 +69,25 @@ class ProfileLogoutTest {
         assertNull(WorkingText.current)
         assertEquals(signOuts + 1, AccountData.signOuts.value)
     }
+
+    /**
+     * Deleting the account used to clear only the caches it named, without telling the keyboard, the
+     * floating assistant or the personal dictionary (they watch signOuts), so the deleted account's
+     * dictionary words and dismissal counts stayed on the phone.
+     */
+    @Test
+    fun `deleting the account forgets everything a sign-out does`() {
+        coEvery { auth.deleteAccount(any()) } returns Result.success(Unit)
+        val vm = ProfileViewModel(auth, mockk<UserRepository>(relaxed = true), mockk<DocumentRepository>(relaxed = true), profileRepo, prefs, overlay)
+        WorkingText.current = "the deleted account's draft"
+        val signOuts = AccountData.signOuts.value
+
+        vm.deleteAccount(mockk(relaxed = true))
+
+        assertTrue(vm.state.value.logoutSuccess)
+        verify { prefs.cachedDocuments = null }
+        verify { prefs.cachedProfile = null }
+        assertNull(WorkingText.current)
+        assertEquals(signOuts + 1, AccountData.signOuts.value)
+    }
 }

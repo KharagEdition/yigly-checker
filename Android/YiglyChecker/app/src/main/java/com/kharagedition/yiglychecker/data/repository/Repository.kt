@@ -97,6 +97,12 @@ interface AssistantRepository {
     suspend fun adjustTone(text: String, tone: String, fresh: Boolean = false): ApiResult<ToneAdjustmentResponse>
     suspend fun checkGrammar(text: String): ApiResult<GrammarCheckResponse>
 
+    /**
+     * The same check, sending the personal [dictionary] words that occur in [text] (the server keeps
+     * them as written). A repository that cannot send them checks without them.
+     */
+    suspend fun checkGrammar(text: String, dictionary: List<String>): ApiResult<GrammarCheckResponse> = checkGrammar(text)
+
     /** Premium. [voice] is natural, scholar, storyteller, concise or custom ([voiceSample], 50+ characters). */
     suspend fun humanize(text: String, voice: String, voiceSample: String? = null): ApiResult<HumanizeResponse>
 

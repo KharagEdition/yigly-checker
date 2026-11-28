@@ -3,6 +3,7 @@ package com.kharagedition.yiglychecker.presentation.screens.document
 import androidx.lifecycle.SavedStateHandle
 import com.kharagedition.yiglychecker.R
 import com.kharagedition.yiglychecker.assistant.FakeAssistantRepository
+import com.kharagedition.yiglychecker.assistant.FakeDictionary
 import com.kharagedition.yiglychecker.data.local.AppPreferences
 import com.kharagedition.yiglychecker.data.local.OverlayPreferences
 import com.kharagedition.yiglychecker.data.local.OverlaySettings
@@ -45,7 +46,7 @@ class DocumentSaveTest {
     fun tearDown() = Dispatchers.resetMain()
 
     private fun vm(handle: SavedStateHandle = SavedStateHandle()) =
-        DocumentViewModel(docs, FakeAssistantRepository(), prefs, overlay, handle, instantCheck = { null })
+        DocumentViewModel(docs, FakeAssistantRepository(), prefs, overlay, handle, instantCheck = { null }, dictionary = FakeDictionary())
 
     @Test
     fun `text typed while a save is on its way stays unsaved`() {
