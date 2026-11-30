@@ -4,6 +4,7 @@ import com.kharagedition.yiglychecker.assistant.FakeAssistantRepository.Companio
 import com.kharagedition.yiglychecker.assistant.FakeAssistantRepository.Companion.response
 import com.kharagedition.yiglychecker.assistant.rules.InstantCheck
 import com.kharagedition.yiglychecker.assistant.rules.TibetanRules
+import com.kharagedition.yiglychecker.data.remote.dto.FairUseInfo
 import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckResponse
 import com.kharagedition.yiglychecker.data.remote.dto.GrammarCorrection
 import com.kharagedition.yiglychecker.data.feedback.SuggestionStatus
@@ -281,6 +282,44 @@ class InstantCheckSessionTest {
         assertTrue(s.state.value.aiUnavailable)
         settle()
         assertEquals("no automatic retry", 1, repo.grammarCalls)
+    }
+
+    // Owner's request 2026-11-26: past Premium's fair-use limit the panel says when AI is back.
+    @Test
+    fun `a fair-use rules answer keeps the time AI is back and the next check clears it`() = runTest {
+        val resetAt = "2026-11-30T18:40:00.000Z"
+        var limited = true
+        val repo = FakeAssistantRepository().apply {
+            grammar = {
+                if (limited) ApiResult.Success(
+                    GrammarCheckResponse(
+                        original = it, corrections = emptyList(), engine = "rules", fallback = "rules",
+                        fairUse = FairUseInfo(limited = true, resetAt = resetAt)
+                    ),
+                    "req-fair-use"
+                ) else rulesFallback(it)
+            }
+        }
+        val s = session(repo, FakeRules(), auto = false, instant = false)
+        s.setText(text)
+        s.check()
+        settle()
+        assertTrue(s.state.value.aiUnavailable)
+        assertEquals(resetAt, s.state.value.aiBackAt)
+        // The AI went down instead: no time.
+        limited = false
+        s.check()
+        settle()
+        assertTrue(s.state.value.aiUnavailable)
+        assertNull(s.state.value.aiBackAt)
+    }
+
+    @Test
+    fun `fairUseUntil only for a limited answer with a time`() {
+        assertEquals("t", GrammarCheckResponse(fairUse = FairUseInfo(limited = true, resetAt = "t")).fairUseUntil)
+        assertNull(GrammarCheckResponse(fairUse = FairUseInfo(limited = false, resetAt = "t")).fairUseUntil)
+        assertNull(GrammarCheckResponse(fairUse = FairUseInfo(limited = true, resetAt = null)).fairUseUntil)
+        assertNull(GrammarCheckResponse().fairUseUntil)
     }
 
     // ── Found by review (2026-11-26) ────────────────────────────────────────────────────────

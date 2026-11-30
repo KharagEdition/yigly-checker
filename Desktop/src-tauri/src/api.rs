@@ -72,6 +72,29 @@ pub struct CheckResponse {
     /// "rules": the AI was down and this is the server's rules-only answer (nothing charged).
     #[serde(default)]
     pub fallback: Option<String>,
+    /// With `fallback: "rules"` when the rules answered because Premium's fair-use limit is reached
+    /// (not because the AI is down): AI is back at `reset_at`.
+    #[serde(default)]
+    pub fair_use: Option<FairUseAnswer>,
+}
+
+/// `data.fairUse` of a rules answer past Premium's fair-use limit (owner's request 2026-11-26).
+#[derive(Debug, Clone, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct FairUseAnswer {
+    #[serde(default)]
+    pub limited: bool,
+    /// When AI is back (ISO 8601, UTC).
+    #[serde(default)]
+    pub reset_at: Option<String>,
+}
+
+impl CheckResponse {
+    /// When AI is back, if this rules answer came because Premium's fair-use limit is reached.
+    pub fn fair_use_until(&self) -> Option<&str> {
+        let f = self.fair_use.as_ref()?;
+        if f.limited { f.reset_at.as_deref() } else { None }
+    }
 }
 
 /// `data.selection` of a ranged check: the range actually used (the requested one grown to whole

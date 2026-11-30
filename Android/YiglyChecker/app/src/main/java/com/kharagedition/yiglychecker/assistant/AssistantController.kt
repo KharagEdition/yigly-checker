@@ -86,7 +86,9 @@ data class RewriteState(
      * Improve only: the AI was down and the server answered with its grammar rules
      * ([SessionState.aiUnavailable]). Finished, not loading: the tab says so and offers Retry.
      */
-    val aiUnavailable: Boolean = false
+    val aiUnavailable: Boolean = false,
+    /** With [aiUnavailable]: when AI is back, if Premium's fair-use limit is the reason ([SessionState.aiBackAt]). */
+    val aiBackAt: String? = null
 ) {
     val current: String? get() = results.getOrNull(index)
 }
@@ -319,14 +321,14 @@ class AssistantController(
                         CheckStatus.READY -> {
                             val improved = session.previewAllApplied() ?: s.text
                             val origin = ResultOrigin(s.requestId, s.model, s.provider)
-                            _rewrite.update { it.copy(results = listOf(improved), index = 0, loading = false, error = null, origin = origin, aiUnavailable = false) }
+                            _rewrite.update { it.copy(results = listOf(improved), index = 0, loading = false, error = null, origin = origin, aiUnavailable = false, aiBackAt = null) }
                         }
-                        CheckStatus.ERROR -> _rewrite.update { it.copy(loading = false, error = s.error, planError = s.planError, aiUnavailable = false) }
+                        CheckStatus.ERROR -> _rewrite.update { it.copy(loading = false, error = s.error, planError = s.planError, aiUnavailable = false, aiBackAt = null) }
                         // The server's rules answered for the AI: finished, shown with a Retry (never "loading").
                         else -> if (s.aiUnavailable) {
-                            _rewrite.update { it.copy(loading = false, results = emptyList(), error = null, planError = null, aiUnavailable = true) }
+                            _rewrite.update { it.copy(loading = false, results = emptyList(), error = null, planError = null, aiUnavailable = true, aiBackAt = s.aiBackAt) }
                         } else {
-                            _rewrite.update { it.copy(loading = true, error = null, planError = null, aiUnavailable = false) }
+                            _rewrite.update { it.copy(loading = true, error = null, planError = null, aiUnavailable = false, aiBackAt = null) }
                         }
                     }
                 }

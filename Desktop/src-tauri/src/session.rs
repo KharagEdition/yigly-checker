@@ -69,6 +69,9 @@ pub struct SessionState {
     /// The AI could not answer and the fixes shown come from the rules (the server's or this
     /// device's): the card says so. Cleared by the next check or edit.
     pub fallback: bool,
+    /// When AI is back (ISO), if those rules fixes are there because Premium's fair-use limit is
+    /// reached (owner's request 2026-11-26: the card says so with the time). None otherwise.
+    pub ai_back_at: Option<String>,
 }
 
 /// One replacement in the field: UTF-16 [start, end) of the text as it is just before this edit.
@@ -664,6 +667,7 @@ impl Session {
             s.error_code = None;
             s.plan_limit = false;
             s.fallback = false;
+            s.ai_back_at = None;
             check_window(&text, inner.caret, inner.max_chars)
         };
         self.publish();
@@ -712,7 +716,8 @@ impl Session {
         // as a hiccup too; a second fallback answer is shown.
         let hiccup = match &result {
             Err(e) => e.is_transient(),
-            Ok(r) => r.response.fallback.as_deref() == Some("rules"),
+            // Past the fair-use limit the rules answer is not a hiccup: asking again gets the same.
+            Ok(r) => r.response.fallback.as_deref() == Some("rules") && r.response.fair_use_until().is_none(),
         };
         let result = if hiccup {
             match &result {
@@ -771,6 +776,7 @@ impl Session {
                     inner.state.status = CheckStatus::Idle;
                     inner.state.issues = issues;
                     inner.state.fallback = true;
+                    inner.state.ai_back_at = r.response.fair_use_until().map(str::to_owned);
                 }
                 Ok(r) => {
                     let response = dict::filter_response(&r.response, &words);
@@ -1387,7 +1393,7 @@ mod tests {
                 if t.contains(" a apple") {
                     c.push(correction(t, "a apple", "an apple"));
                 }
-                Ok(CheckResponse { original: t.into(), corrections: c, possible_issues: vec![], honorific_register: None, meta: None, selection: None, fallback: None })
+                Ok(CheckResponse { original: t.into(), corrections: c, possible_issues: vec![], honorific_register: None, meta: None, selection: None, fallback: None, fair_use: None })
             })),
         })
     }
@@ -1422,7 +1428,7 @@ mod tests {
     fn answering(f: impl Fn(&str) -> Vec<Correction> + Send + 'static) -> Arc<FakeApi> {
         Arc::new(FakeApi {
             calls: AtomicUsize::new(0),
-            answer: Mutex::new(Box::new(move |t: &str| Ok(CheckResponse { original: t.into(), corrections: f(t), possible_issues: vec![], honorific_register: None, meta: None, selection: None, fallback: None }))),
+            answer: Mutex::new(Box::new(move |t: &str| Ok(CheckResponse { original: t.into(), corrections: f(t), possible_issues: vec![], honorific_register: None, meta: None, selection: None, fallback: None, fair_use: None }))),
         })
     }
 
@@ -1440,7 +1446,7 @@ mod tests {
                     end_index: at + utf16("ཁོ་ཚོས").len(),
                     explanation: "Maybe no agentive here.".into(),
                 };
-                Ok(CheckResponse { original: t.into(), corrections: vec![correction(t, "has", "have")], possible_issues: vec![p], honorific_register: None, meta: None, selection: None, fallback: None })
+                Ok(CheckResponse { original: t.into(), corrections: vec![correction(t, "has", "have")], possible_issues: vec![p], honorific_register: None, meta: None, selection: None, fallback: None, fair_use: None })
             })),
         })
     }
@@ -2227,7 +2233,7 @@ I has a apple", "fine text. ".repeat(100)); // 1 100 chars, two paragraphs
 
     fn rules_answer(t: &str, pairs: &[(&str, &str)]) -> CheckResponse {
         let corrections = pairs.iter().map(|(o, r)| correction(t, o, r)).collect();
-        CheckResponse { original: t.into(), corrections, possible_issues: vec![], honorific_register: None, meta: None, selection: None, fallback: None }
+        CheckResponse { original: t.into(), corrections, possible_issues: vec![], honorific_register: None, meta: None, selection: None, fallback: None, fair_use: None }
     }
 
     #[tokio::test(start_paused = true)]
@@ -2376,6 +2382,28 @@ I has a apple", "fine text. ".repeat(100)); // 1 100 chars, two paragraphs
         s.check(TRIGGER_BUTTON);
         settle().await;
         assert_eq!(api.calls.load(Ordering::SeqCst), 4);
+    }
+
+    // Owner's request 2026-11-26: past Premium's fair-use limit the card says when AI is back, and
+    // the rules answer is not retried like a hiccup (asking again gets the same).
+    #[tokio::test(start_paused = true)]
+    async fn a_fair_use_rules_answer_keeps_the_time_ai_is_back_and_is_not_retried() {
+        let api = Arc::new(FakeApi {
+            calls: AtomicUsize::new(0),
+            answer: Mutex::new(Box::new(|t: &str| {
+                let mut r = rules_answer(t, &[("a apple", "an apple")]);
+                r.fallback = Some("rules".into());
+                r.fair_use = Some(crate::api::FairUseAnswer { limited: true, reset_at: Some("2026-11-30T18:40:00.000Z".into()) });
+                Ok(r)
+            })),
+        });
+        let s = session(api.clone());
+        s.set_text("I has a apple");
+        settle().await;
+        let st = s.state();
+        assert!(st.fallback);
+        assert_eq!(st.ai_back_at.as_deref(), Some("2026-11-30T18:40:00.000Z"));
+        assert_eq!(api.calls.load(Ordering::SeqCst), 1, "not retried");
     }
 
     #[tokio::test(start_paused = true)]
@@ -2728,7 +2756,7 @@ mod dictionary_tests {
         if t.contains("teh") {
             corrections.push(fix(t, "teh", "the", None));
         }
-        CheckResponse { original: t.into(), corrections, possible_issues: vec![], honorific_register: None, meta: None, selection: None, fallback: None }
+        CheckResponse { original: t.into(), corrections, possible_issues: vec![], honorific_register: None, meta: None, selection: None, fallback: None, fair_use: None }
     }
 
     #[async_trait]

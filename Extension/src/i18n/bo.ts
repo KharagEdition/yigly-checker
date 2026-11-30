@@ -43,6 +43,8 @@ export const bo: Partial<Record<MessageKey, string>> = {
   "card.basicHint": "མི་བཟོས་རིག་ནུས་མེད་པར་འཕྲུལ་ཆས་འདིའི་ནང་རྙེད། ཞིབ་བཤེར་ཆ་ཚང་ཆེད་ལྡིང་མཐེབ་ལ་མནན།",
   // Draft: needs a native speaker's review.
   "card.aiUnavailable": "མི་བཟོས་རིག་ནུས་ཀྱི་ཞིབ་བཤེར་མི་ཐུབ། རྨང་གཞིའི་བཅོས་ཚིག་སྟོན་བཞིན་ཡོད།",
+  // Draft: needs a native speaker's review.
+  "card.fairUseRules": "མི་བཟོས་རིག་ནུས་བེད་སྤྱོད་ཀྱི་ཚད་ལ་སླེབས་ཟིན། ཆུ་ཚོད་ {time} བར་རྨང་གཞིའི་བཅོས་ཚིག་སྟོན་གྱི་ཡོད།",
   "card.noSuggestions": "གྲོས་འགོ་མེད། མུ་མཐུད་དུ་འབྲི། Yigly ཡིས་འབྲི་བཞིན་ཞིབ་བཤེར་བྱེད།",
   "card.noSuggestionsManual": "གྲོས་འགོ་མེད། མང་བ་འབྲིས་རྗེས་ཡང་བསྐྱར་ཞིབ་བཤེར་བྱེད་པར་ལྡིང་མཐེབ་ལ་མནན།",
   "card.finishTyping": "ཐོག་མར་འབྲི་བ་མཇུག་སྒྲིལ་ནས་ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།",

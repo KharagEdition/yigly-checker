@@ -353,7 +353,7 @@ function CardPanel({ view, setToolFooter }: { view: View | null; setToolFooter: 
             </div>
           )}
 
-          {session.fallback && <p className="note">AI check unavailable — showing basic fixes.</p>}
+          {session.fallback && <p className="note">{fallbackNote(session.aiBackAt)}</p>}
           {checking && cards.length === 0 && <p className="empty muted">Checking your text…</p>}
           {/* Instant (rules) fixes show before any AI check: then there is nothing to wait for. */}
           {session.status === "idle" && !session.fallback && view.signedIn && cards.length === 0 && (
@@ -427,4 +427,14 @@ function CardPanel({ view, setToolFooter }: { view: View | null; setToolFooter: 
       )}
     </div>
   );
+}
+
+/**
+ * The card's note on a rules answer: past Premium's fair-use limit it says when AI is back, in the
+ * user's own clock (owner's request 2026-11-26); otherwise the AI was down.
+ */
+export function fallbackNote(aiBackAt: string | null | undefined): string {
+  const d = aiBackAt ? new Date(aiBackAt) : null;
+  if (!d || Number.isNaN(d.getTime())) return "AI check unavailable — showing basic fixes.";
+  return `Fair-use limit for AI reached — basic fixes until ${d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}.`;
 }

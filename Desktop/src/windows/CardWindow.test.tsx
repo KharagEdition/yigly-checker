@@ -6,7 +6,7 @@ const invoke = vi.fn();
 vi.mock("@tauri-apps/api/core", () => ({ invoke: (...args: unknown[]) => invoke(...args) }));
 vi.mock("@tauri-apps/api/event", () => ({ listen: () => Promise.resolve(() => {}) }));
 
-const { CardWindow, CUT_CHECK_MS } = await import("./CardWindow");
+const { CardWindow, CUT_CHECK_MS, fallbackNote } = await import("./CardWindow");
 
 function view(overrides: Partial<View> = {}): View {
   return {
@@ -147,6 +147,16 @@ describe("CardWindow", () => {
     expect(screen.queryByText(/Type a little more/)).toBeNull();
     rerender(<CardWindow view={view()} />);
     expect(screen.queryByText(/AI check unavailable/)).toBeNull();
+  });
+
+  it("past Premium's fair-use limit the note says when AI is back", () => {
+    const aiBackAt = "2026-11-30T18:40:00.000Z";
+    const time = new Date(aiBackAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    const session = { ...view().session, status: "idle" as const, checkedText: null, fallback: true, aiBackAt };
+    render(<CardWindow view={view({ session })} />);
+    expect(screen.getByText(`Fair-use limit for AI reached — basic fixes until ${time}.`)).toBeTruthy();
+    expect(screen.queryByText(/AI check unavailable/)).toBeNull();
+    expect(fallbackNote("not a date")).toBe("AI check unavailable — showing basic fixes.");
   });
 
   it("marks the instant rules' fixes as Basic check, and only those", () => {

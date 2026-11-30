@@ -708,6 +708,24 @@ describe("basic check (local rules)", () => {
 
   // Review H1: the rules answer replaced the basic fixes (English with QUICK_ENGLISH_ENABLED off comes
   // back empty), so the AI being down showed less than a plain error.
+  // Owner's request 2026-11-26: past Premium's fair-use limit the card says when AI is back.
+  it("a rules answer for the fair-use limit keeps the time AI is back until the next check", () => {
+    const s = session();
+    s.setAutoCheck(false);
+    s.setText("I has a apple");
+    const resetAt = "2026-11-30T18:40:00.000Z";
+    const req = s.check();
+    s.finishCheck(req!, {
+      ok: true,
+      response: { original: "I has a apple", corrections: [], fallback: "rules", fairUse: { limited: true, resetAt } },
+      requestId: "r1",
+    });
+    expect(s.state.fallback).toBe(true);
+    expect(s.state.aiBackAt).toBe(resetAt);
+    s.check();
+    expect(s.state.aiBackAt).toBeNull();
+  });
+
   it("an empty 'AI is down' answer keeps the basic fixes and says the AI is unavailable", () => {
     const s = session();
     s.setAutoCheck(false);
@@ -717,6 +735,7 @@ describe("basic check (local rules)", () => {
     s.finishCheck(req!, { ok: true, response: { original: "I has a apple", corrections: [], fallback: "rules" }, requestId: "r1" });
     expect(s.state.issues.map((i) => [i.original, i.basic])).toEqual([["a apple", true]]);
     expect(s.state.fallback).toBe(true);
+    expect(s.state.aiBackAt).toBeNull();
     expect(s.state.status).toBe("idle");
     expect(s.state.checkedText).toBeNull();
     // The next check clears the note; an AI answer replaces the basic fixes as usual.

@@ -44,6 +44,11 @@ export interface SessionState {
   provider: string | null;
   /** The last check got the server's rules answer (the AI was down): the card says so, basic fixes only. */
   fallback: boolean;
+  /**
+   * When AI is back (ISO) if that rules answer came because Premium's fair-use limit is reached
+   * (owner's request 2026-11-26: say so with the time, not "AI unavailable"). Null otherwise.
+   */
+  aiBackAt: string | null;
 }
 
 export type PillKind = "idle" | "checking" | "found" | "all_good" | "error" | "signed_out";
