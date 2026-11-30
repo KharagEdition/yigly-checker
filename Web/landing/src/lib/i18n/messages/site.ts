@@ -15,6 +15,7 @@ const en = {
   "nav.howItWorks": "How It Works",
   "nav.pricing": "Pricing",
   "nav.mobile": "Mobile App",
+  "nav.desktop": "Desktop App",
   "nav.contact": "Contact",
   "nav.writingAssistant": "Writing Assistant",
   "nav.toggleMenu": "Toggle menu",
@@ -98,11 +99,17 @@ const en = {
   "mobile.appStoreTop": "Download on the",
   "mobile.playStoreTop": "Get it on",
 
-  // Windows app
-  "desktop.kicker": "Windows app",
-  "desktop.title": "Yigly for Windows",
+  // Desktop app (Windows now, Mac later)
+  "desktop.kicker": "Desktop app",
+  "desktop.title": "Yigly on your computer",
   "desktop.body":
-    "Yigly checks your writing in any Windows app: Word, Chrome, Slack, Notepad and more. Click the Yigly pill beside your text to see the fixes and accept them in place.",
+    "Yigly checks your writing in any app on your computer: Word, Chrome, Slack, Notepad and more. Click the Yigly pill beside your text to see the fixes and accept them in place.",
+  "desktop.available": "Available now",
+  "desktop.comingSoon": "Coming soon",
+  "desktop.windowsSoon": "The Windows download will be here soon.",
+  "desktop.macBody": "Yigly for Mac is on its way.",
+  "desktop.details": "Version {version} · {size}",
+  "desktop.verify": "Check the download (SHA-256)",
   "desktop.download": "Download for Windows",
   "desktop.requirements": "Windows 10 or 11, 64-bit",
   "desktop.unsigned":
@@ -129,7 +136,7 @@ const en = {
   "pricing.checkoutSoon": "Online payment is coming soon. Until then, email us and we will upgrade your account by hand.",
   "pricing.upgradeSubject": "Upgrade to {plan}",
   "pricing.contactSales": "Contact Sales",
-  "pricing.webAndroid": "Web and Android",
+  "pricing.webAndroid": "Web, Android and Windows",
   "pricing.footnote":
     "Usage is counted in words. Each Tibetan syllable counts as 3 words, because Tibetan takes the AI about three times as much work as English.",
   "pricing.free.name": "Free",
@@ -267,6 +274,7 @@ const bo: Record<keyof typeof en, string> = {
   "nav.howItWorks": "བེད་སྤྱོད་ཚུལ།",
   "nav.pricing": "རིན་གོང་།",
   "nav.mobile": "ཁ་པར་མཉེན་ཆས།",
+  "nav.desktop": "གློག་ཀླད་མཉེན་ཆས།",
   "nav.contact": "འབྲེལ་གཏུག",
   "nav.writingAssistant": "ཡིག་རྩོམ་རོགས་རམ་པ།",
   "nav.toggleMenu": "དཀར་ཆག་ཁ་ཕྱེ་བའམ་ཁ་རྒྱག",
@@ -350,11 +358,16 @@ const bo: Record<keyof typeof en, string> = {
   "mobile.appStoreTop": "ཕབ་ལེན་བྱེད་ས།",
   "mobile.playStoreTop": "ལེན་ས།",
 
-  // Windows app
-  "desktop.kicker": "Windows མཉེན་ཆས།",
-  "desktop.title": "Windows ཐོག་གི་ Yigly",
+  "desktop.kicker": "གློག་ཀླད་མཉེན་ཆས།",
+  "desktop.title": "གློག་ཀླད་ཐོག་གི་ Yigly",
+  "desktop.available": "ད་ལྟ་ཡོད།",
+  "desktop.comingSoon": "མྱུར་དུ་འབྱོར་རྒྱུ།",
+  "desktop.windowsSoon": "Windows ཕབ་ལེན་མྱུར་དུ་འབྱོར་རྒྱུ།",
+  "desktop.macBody": "Mac གི་ Yigly མྱུར་དུ་འབྱོར་རྒྱུ།",
+  "desktop.details": "པར་གཞི་ {version} · {size}",
+  "desktop.verify": "ཕབ་ལེན་ར་སྤྲོད། (SHA-256)",
   "desktop.body":
-    "Yigly ཡིས་ Windows ཐོག་གི་མཉེན་ཆས་གང་རུང་ནང་ཁྱེད་ཀྱི་ཡི་གེ་ཞིབ་བཤེར་བྱེད། Word དང་ Chrome, Slack, Notepad སོགས། ཡི་གེའི་འགྲམ་གྱི་ Yigly མཐེབ་གནོན་ནས་བཅོས་ཚུལ་ལ་ལྟ་ཞིང་ཐད་ཀར་ལེན་ཆོག",
+    "Yigly ཡིས་གློག་ཀླད་ཐོག་གི་མཉེན་ཆས་གང་རུང་ནང་ཁྱེད་ཀྱི་ཡི་གེ་ཞིབ་བཤེར་བྱེད། Word དང་ Chrome, Slack, Notepad སོགས། ཡི་གེའི་འགྲམ་གྱི་ Yigly མཐེབ་གནོན་ནས་བཅོས་ཚུལ་ལ་ལྟ་ཞིང་ཐད་ཀར་ལེན་ཆོག",
   "desktop.download": "Windows ཆེད་ཕབ་ལེན།",
   "desktop.requirements": "Windows 10 ཡང་ན་ 11 (64-bit)",
   "desktop.unsigned":
@@ -381,7 +394,7 @@ const bo: Record<keyof typeof en, string> = {
   "pricing.checkoutSoon": "དྲ་ཐོག་རིན་སྤྲོད་མྱུར་དུ་འབྱོར་རྒྱུ། དེ་བར་ང་ཚོར་གློག་འཕྲིན་གཏོང་དང་། ང་ཚོས་ཁྱེད་ཀྱི་ཐོ་ཁོངས་ལག་བཟོས་རིམ་སྤར་བྱེད།",
   "pricing.upgradeSubject": "Upgrade to {plan}",
   "pricing.contactSales": "ང་ཚོར་འབྲེལ་བ་གནང་།",
-  "pricing.webAndroid": "དྲ་ཚིགས་དང་ Android",
+  "pricing.webAndroid": "དྲ་ཚིགས། Android དང་ Windows",
   "pricing.footnote":
     "བེད་སྤྱོད་ཚིག་གི་གྲངས་ཀྱིས་རྩིས། བོད་ཡིག་ལ་རིག་ནུས་ཀྱི་ལས་ཀ་དབྱིན་ཡིག་ལས་ལྡབ་གསུམ་ཙམ་དགོས་པས། བོད་ཡིག་གི་ཚེག་བར་རེ་རེ་ཚིག་ 3 ལ་རྩིས།",
   "pricing.free.name": "Free",

@@ -44,6 +44,12 @@ wf=$(grep -oE 'netlify-cli@[0-9.]+' "$ROOT/.github/workflows/deploy-web.yml" | h
 sc=$(grep -oE "netlify-cli@[0-9.]+" "$D/common.ps1" | head -1)
 [ -n "$wf" ] && [ "$wf" = "$sc" ] && ok "netlify-cli version matches deploy-web.yml ($wf)" || bad "netlify-cli version matches deploy-web.yml ($wf vs $sc)"
 
+# Windows installer on the website: shipped at deploy time, never committed, never silently dropped.
+has "$D/deploy-web.ps1" 'Copy-WindowsInstaller' "web deploy copies the Windows installer into the site"
+has "$D/deploy-web.ps1" 'NoWindowsInstaller' "deploying without the installer needs an explicit switch"
+has "$D/deploy-web.ps1" 'downloads/\$\(\$script:InstallerName\)' "web deploy checks the installer is live after the deploy"
+has "$ROOT/Web/landing/.gitignore" '^/public/downloads/' "the installer folder is git-ignored"
+
 # PowerShell parses them (skipped when no PowerShell is installed).
 ps=$(command -v pwsh || command -v powershell.exe || true)
 if [ -n "$ps" ]; then
@@ -52,6 +58,18 @@ if [ -n "$ps" ]; then
     n=$("$ps" -NoProfile -Command "\$e=\$null;[void][System.Management.Automation.Language.Parser]::ParseFile('$p',[ref]\$null,[ref]\$e);\$e.Count" 2>/dev/null | tr -d '\r')
     [ "$n" = "0" ] && ok "$f.ps1 parses" || bad "$f.ps1 parses (errors: ${n:-?})"
   done
+
+  # Copy-WindowsInstaller on a fake installer in a temp folder: file, .sha256 and build variables.
+  tmp=$(mktemp -d)
+  printf 'not a real installer' > "$tmp/Yigly_1.2.3_x64-setup.exe"
+  win() { cygpath -w "$1" 2>/dev/null || echo "$1"; }
+  common=$(win "$D/common.ps1"); exe=$(win "$tmp/Yigly_1.2.3_x64-setup.exe"); landing=$(win "$tmp/landing")
+  out=$("$ps" -NoProfile -Command ". '$common'; \$i = Copy-WindowsInstaller '$exe' '$landing'; \"\$(\$i.Version)|\$(\$i.Size)|\$(\$i.Sha256)|\$env:NEXT_PUBLIC_WINDOWS_DOWNLOAD_URL|\$env:NEXT_PUBLIC_WINDOWS_INSTALLER_SHA256\"" 2>&1 | tr -d '\r')
+  want=$(printf 'not a real installer' | sha256sum | cut -d' ' -f1)
+  [ "$out" = "1.2.3|20|$want|/downloads/Yigly-Setup-x64.exe|$want" ] && ok "Copy-WindowsInstaller reports version, size and hash" || bad "Copy-WindowsInstaller reports version, size and hash (got: $out)"
+  cmp -s "$tmp/Yigly_1.2.3_x64-setup.exe" "$tmp/landing/public/downloads/Yigly-Setup-x64.exe" && ok "installer copied to public/downloads under its stable name" || bad "installer copied to public/downloads under its stable name"
+  grep -q "^$want  Yigly-Setup-x64.exe$" "$tmp/landing/public/downloads/Yigly-Setup-x64.exe.sha256" 2>/dev/null && ok ".sha256 file written" || bad ".sha256 file written"
+  rm -rf "$tmp"
 else
   echo "skip - no PowerShell to parse the scripts"
 fi

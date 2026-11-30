@@ -28,6 +28,15 @@ const nextConfig: NextConfig = {
       // Harper's WebAssembly (20 MB, copied by scripts/copy-harper.mjs). The path has the harper.js
       // version, so a file never changes at its URL and can be kept for good.
       { source: "/harper/:version/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
+      // The Windows installer (copied in at deploy time, scripts/deploy-local/deploy-web.ps1) keeps one
+      // URL across versions, so browsers and the CDN must re-check it instead of keeping an old one.
+      {
+        source: "/downloads/:file*",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=0, must-revalidate" },
+          { key: "Content-Disposition", value: "attachment" },
+        ],
+      },
     ];
   },
   // Short, stable links for the apps (the browser extension links <site>/privacy): the policies live

@@ -59,6 +59,12 @@ export default function NavBar() {
               {t("nav.mobile")}
             </Link>
             <Link
+              href="/#desktop"
+              className="px-3 xl:px-4 py-2 text-sm font-medium text-foreground-secondary hover:text-foreground hover:bg-interactive-hover rounded-md transition-all"
+            >
+              {t("nav.desktop")}
+            </Link>
+            <Link
               href="/#contact"
               className="px-3 xl:px-4 py-2 text-sm font-medium text-foreground-secondary hover:text-foreground hover:bg-interactive-hover rounded-md transition-all"
             >
@@ -154,6 +160,13 @@ export default function NavBar() {
               onClick={() => setIsMenuOpen(false)}
             >
               {t("nav.mobile")}
+            </Link>
+            <Link
+              href="/#desktop"
+              className="block px-4 py-2 text-base font-medium text-foreground-secondary hover:text-foreground hover:bg-interactive-hover rounded-md transition-all"
+              onClick={() => setIsMenuOpen(false)}
+            >
+              {t("nav.desktop")}
             </Link>
             <Link
               href="/#contact"
