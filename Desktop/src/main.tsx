@@ -35,23 +35,23 @@ document.documentElement.dataset.window = label;
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <Localized>
-    {label === "pill" ? (
-      <Pill />
-    ) : label === "card" ? (
-      <Card />
-    ) : label === "marks" ? (
-      <Marks />
-    ) : label === "selbtn" ? (
-      <SelectionButtonWindow />
-    ) : label === "selpopup" ? (
-      <Popup />
-    ) : label === "rules" ? (
-      <Suspense fallback={null}>
-        <RulesWindow />
-      </Suspense>
-    ) : (
-      <SettingsWindow />
-    )}
+      {label === "pill" ? (
+        <Pill />
+      ) : label === "card" ? (
+        <Card />
+      ) : label === "marks" ? (
+        <Marks />
+      ) : label === "selbtn" ? (
+        <SelectionButtonWindow />
+      ) : label === "selpopup" ? (
+        <Popup />
+      ) : label === "rules" ? (
+        <Suspense fallback={null}>
+          <RulesWindow />
+        </Suspense>
+      ) : (
+        <SettingsWindow />
+      )}
     </Localized>
   </StrictMode>,
 );
