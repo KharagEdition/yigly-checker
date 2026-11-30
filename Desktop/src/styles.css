@@ -864,3 +864,16 @@ html[lang="bo"] body {
   border-radius: 8px;
   padding: 4px 8px;
 }
+
+/* Tab names stay on one line (in Tibetan "Humanize" is long: the card is about 370 px wide). */
+.card-tabs button {
+  white-space: nowrap;
+}
+
+html[lang="bo"] .card-tabs {
+  gap: 0;
+}
+
+html[lang="bo"] .card-tabs button {
+  padding: 4px 6px;
+}

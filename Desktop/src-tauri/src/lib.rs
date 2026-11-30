@@ -574,11 +574,18 @@ async fn finish_login(app: &Assistant, data: Value) -> Result<UserInfo, String> 
 /// Also brings back the saved name and email if they were lost (the app stays signed in through
 /// its stored refresh token, but Settings would only say "you").
 #[tauri::command]
-async fn account(app: App<'_>) -> Result<Value, String> {
+async fn account(app: App<'_>, handle: AppHandle) -> Result<Value, String> {
     let me = app.api.me().await.map_err(|e| e.message)?;
     let user = user_from(&me);
     if !user.uid.is_empty() && app.settings.lock().unwrap().user.as_ref() != Some(&user) {
         app.set_user(Some(user));
+    }
+    // App language "auto" follows the account's interface language (set on the website).
+    if let Ok(language) = app.api.interface_language().await {
+        if ui_language::set_profile(language.as_deref()) {
+            let setting = app.settings.lock().unwrap().ui_language.clone();
+            ui_language::apply(&handle, ui_language::resolve(&setting));
+        }
     }
     Ok(serde_json::json!({ "plan": me.get("plan"), "tier": me.get("tier"), "unlimited": me.get("unlimited") }))
 }

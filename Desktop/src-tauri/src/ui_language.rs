@@ -1,6 +1,7 @@
 //! The app's language (Settings → General → App language): English or Tibetan, for every window and
-//! the tray menu. The setting is "auto", "en" or "bo"; "auto" follows the Windows display language
-//! (Tibetan if Windows is set to Tibetan, else English). The windows hold all their own text
+//! the tray menu. The setting is "auto", "en" or "bo". "auto" follows the interface language saved
+//! with the signed-in account (the website's Writing preferences, `GET /v1/user/profile`), and
+//! without one the Windows display language (Tibetan if Windows is set to Tibetan, else English). The windows hold all their own text
 //! (src/lib/i18n.tsx); the core only tells them the language (`ui_language` event) and relabels the
 //! tray, so a change shows at once, without a restart.
 //!
@@ -32,17 +33,37 @@ pub fn parse(value: &str) -> Option<&'static str> {
     }
 }
 
-/// The language a setting means here.
-pub fn resolve(setting: &str) -> Locale {
-    resolve_with(setting, system_is_tibetan)
+/// The signed-in account's interface language, once read (None: signed out, or none saved).
+static PROFILE: Mutex<Option<Locale>> = Mutex::new(None);
+
+/// Remembers the account's interface language ("en", "bo" or none); true when it changed.
+pub fn set_profile(language: Option<&str>) -> bool {
+    let new = language.and_then(|l| match l {
+        "en" => Some(Locale::En),
+        "bo" => Some(Locale::Bo),
+        _ => None,
+    });
+    let mut p = PROFILE.lock().unwrap();
+    let changed = *p != new;
+    *p = new;
+    changed
 }
 
-fn resolve_with(setting: &str, system_is_tibetan: impl FnOnce() -> bool) -> Locale {
+/// The language a setting means here.
+pub fn resolve(setting: &str) -> Locale {
+    let profile = *PROFILE.lock().unwrap();
+    resolve_with(setting, profile, system_is_tibetan)
+}
+
+fn resolve_with(setting: &str, profile: Option<Locale>, system_is_tibetan: impl FnOnce() -> bool) -> Locale {
     match setting {
         "en" => Locale::En,
         "bo" => Locale::Bo,
-        _ if system_is_tibetan() => Locale::Bo,
-        _ => Locale::En,
+        _ => match profile {
+            Some(l) => l,
+            None if system_is_tibetan() => Locale::Bo,
+            None => Locale::En,
+        },
     }
 }
 
@@ -114,16 +135,26 @@ mod tests {
 
     #[test]
     fn a_chosen_language_wins_over_windows() {
-        assert_eq!(resolve_with("en", || true), Locale::En);
-        assert_eq!(resolve_with("bo", || false), Locale::Bo);
+        assert_eq!(resolve_with("en", Some(Locale::Bo), || true), Locale::En);
+        assert_eq!(resolve_with("bo", Some(Locale::En), || false), Locale::Bo);
     }
 
     #[test]
-    fn auto_follows_windows() {
-        assert_eq!(resolve_with("auto", || true), Locale::Bo);
-        assert_eq!(resolve_with("auto", || false), Locale::En);
+    fn auto_follows_the_account_then_windows() {
+        assert_eq!(resolve_with("auto", None, || true), Locale::Bo);
+        assert_eq!(resolve_with("auto", None, || false), Locale::En);
+        assert_eq!(resolve_with("auto", Some(Locale::Bo), || false), Locale::Bo);
+        assert_eq!(resolve_with("auto", Some(Locale::En), || true), Locale::En);
         // An unknown value (hand-edited file) is "auto".
-        assert_eq!(resolve_with("fr", || false), Locale::En);
+        assert_eq!(resolve_with("fr", None, || false), Locale::En);
+    }
+
+    #[test]
+    fn the_account_language_is_kept_and_changes_are_noticed() {
+        assert!(set_profile(Some("bo")));
+        assert!(!set_profile(Some("bo")));
+        assert!(set_profile(Some("xx")), "an unknown language is none");
+        assert!(!set_profile(None));
     }
 
     #[test]

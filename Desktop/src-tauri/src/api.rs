@@ -365,6 +365,13 @@ impl ApiClient {
         Ok(data)
     }
 
+    /// `GET /v1/user/profile`: the interface language saved with the account (the website's
+    /// Writing preferences), if any.
+    pub async fn interface_language(&self) -> Result<Option<String>, ApiError> {
+        let (data, _) = self.send(reqwest::Method::GET, "/v1/user/profile", None, None).await?;
+        Ok(interface_language_of(&data).map(str::to_string))
+    }
+
     fn signed_in_or_err(&self) -> Result<(), ApiError> {
         if self.access().is_none() && self.tokens.lock().unwrap().refresh.is_none() {
             return Err(ApiError { message: "Sign in to Yigly to use this.".into(), code: Some("SIGNED_OUT".into()), status: None, details: None });
@@ -499,6 +506,11 @@ fn with_dictionary(mut body: Value, dictionary: &[String]) -> Value {
     body
 }
 
+/// `profile.preferences.interfaceLanguage` of a `GET /v1/user/profile` answer, when it is one the app knows.
+pub fn interface_language_of(data: &Value) -> Option<&str> {
+    data.pointer("/profile/preferences/interfaceLanguage").and_then(Value::as_str).filter(|l| matches!(*l, "en" | "bo"))
+}
+
 /// `{ add?, remove? }` for `POST /v1/user/dictionary`: at most 100 of each, empty lists left out.
 fn dictionary_ops_body(add: &[String], remove: &[String]) -> Value {
     let cap = crate::dictionary::MAX_OPS_PER_SYNC;
@@ -535,6 +547,16 @@ fn selection_body(text: &str, start: usize, end: usize) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn reads_the_accounts_interface_language() {
+        let with = |l: Value| serde_json::json!({ "profile": { "preferences": { "interfaceLanguage": l, "rewriteStyle": "formal" } } });
+        assert_eq!(interface_language_of(&with("bo".into())), Some("bo"));
+        assert_eq!(interface_language_of(&with("en".into())), Some("en"));
+        assert_eq!(interface_language_of(&with("fr".into())), None, "only a language the app has");
+        assert_eq!(interface_language_of(&serde_json::json!({ "profile": null })), None);
+        assert_eq!(interface_language_of(&serde_json::json!({ "profile": { "preferences": {} } })), None);
+    }
 
     #[test]
     fn a_ranged_check_sends_the_text_untrimmed_with_the_range() {

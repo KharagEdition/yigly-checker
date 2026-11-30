@@ -174,13 +174,13 @@ describe("SettingsWindow → Your dictionary", () => {
 });
 
 describe("SettingsWindow → App language", () => {
-  it("offers Same as Windows, English and Tibetan, and saves the choice", async () => {
+  it("offers Automatic, English and Tibetan, and saves the choice", async () => {
     answer(settings());
     render(<SettingsWindow />);
     fireEvent.click(await screen.findByRole("tab", { name: "General" }));
     const select = screen.getByLabelText("App language") as HTMLSelectElement;
     expect(select.value).toBe("auto");
-    expect([...select.options].map((o) => o.textContent)).toEqual(["Same as Windows", "English", "བོད་ཡིག"]);
+    expect([...select.options].map((o) => o.textContent)).toEqual(["Automatic", "English", "བོད་ཡིག"]);
     fireEvent.change(select, { target: { value: "bo" } });
     await waitFor(() => expect(invoke).toHaveBeenCalledWith("set_ui_language", { value: "bo" }));
   });
@@ -199,7 +199,7 @@ describe("SettingsWindow → App language", () => {
     // No English sentence is left in the window (the brand, the language names and the version aside).
     const text = document.body.textContent ?? "";
     const english = text.match(/[A-Za-z]{4,}(?: [A-Za-z]{2,})+/g) ?? [];
-    expect(english.filter((s) => !/^(Yigly Desktop|Same as Windows)$/.test(s))).toEqual([]);
+    expect(english.filter((s) => !/^(Yigly Desktop)$/.test(s))).toEqual([]);
   });
 
   it("links to the right pages", async () => {
