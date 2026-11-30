@@ -2,7 +2,7 @@
 // list itself lives in the Rust core (src-tauri/src/dictionary_store.rs); a word is checked there,
 // with the same rules as the backend (shared/rule-fixtures/dictionary.json).
 
-import { type Locale, type MessageKey, translate } from "./i18n";
+import { type Locale, localNumber, type MessageKey, translate } from "./i18n";
 
 /** Words in one dictionary, on every plan (DICTIONARY_LIMITS.maxWords). */
 export const MAX_WORDS = 1000;
@@ -26,8 +26,8 @@ export function problemText(e: unknown, locale: Locale = "en"): string {
 }
 
 /** "12 / 1,000". */
-export function countLabel(n: number, max = MAX_WORDS): string {
-  return `${n.toLocaleString("en")} / ${max.toLocaleString("en")}`;
+export function countLabel(n: number, max = MAX_WORDS, locale: Locale = "en"): string {
+  return `${localNumber(locale, n)} / ${localNumber(locale, max)}`;
 }
 
 /** The words that contain `query` (English case does not matter), in list order. */

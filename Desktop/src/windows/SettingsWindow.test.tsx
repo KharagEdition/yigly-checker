@@ -213,3 +213,28 @@ describe("SettingsWindow → App language", () => {
     });
   });
 });
+
+describe("SettingsWindow → version line", () => {
+  it("shows the version and the build's date, not today's", async () => {
+    expect(__BUILD_DATE__).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    const { buildDateLabel } = await import("../lib/i18n");
+    answer(settings());
+    render(<SettingsWindow />);
+    const line = await screen.findByText(/^Yigly Desktop 0\.1\.0 · Updated /);
+    expect(line.textContent).toBe(`Yigly Desktop 0.1.0 · Updated ${buildDateLabel("en", __BUILD_DATE__)} · https://api.example.com`);
+  });
+
+  it("says it in Tibetan, with Tibetan digits", async () => {
+    const { LocaleProvider, buildDateLabel } = await import("../lib/i18n");
+    answer(settings({ uiLanguage: "bo" }));
+    render(
+      <LocaleProvider locale="bo">
+        <SettingsWindow />
+      </LocaleProvider>,
+    );
+    const line = await screen.findByText(/^Yigly Desktop 0\.1\.0 · /);
+    expect(line.textContent).toContain(`${buildDateLabel("bo", __BUILD_DATE__)} གསར་སྒྱུར།`);
+    expect(line.textContent).not.toMatch(/Updated/);
+  });
+});
+

@@ -1,7 +1,11 @@
-/* Noto Serif Tibetan (SIL Open Font License 1.1, see fonts/LICENSE-NotoSerifTibetan.txt), bundled:
-   the Tibetan face of docs/design/COLORS.md on every PC, not only where Windows has one. */
+/* Tibetan typography: docs/design/TIBETAN-TYPOGRAPHY.md (one rule for the desktop app and the
+   website). One face, Noto Serif Tibetan (SIL Open Font License 1.1, see
+   fonts/LICENSE-NotoSerifTibetan.txt), bundled so every PC has it. It covers only Tibetan code points,
+   so Latin words, digits and punctuation in a Tibetan line stay in Segoe UI on the same baseline.
+   No size-adjust: at the same px its headline sits at 0.68 em, level with Segoe UI's capitals
+   (0.70 em), so Tibetan and English read the same size (scale 1.0, measured). */
 @font-face {
-  font-family: "Noto Serif Tibetan";
+  font-family: "Yigly Tibetan";
   src: url("./fonts/NotoSerifTibetan-tibetan.woff2") format("woff2");
   font-weight: 100 900;
   font-display: swap;
@@ -20,7 +24,14 @@
   --ins: #1e8e3e;
   --found: #d93025;
   --good: #1e8e3e;
-  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-ui: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  /* Tibetan tokens (docs/design/TIBETAN-TYPOGRAPHY.md). */
+  /* Himalaya last: it has small Latin glyphs, so it must never come before the UI font. */
+  --font-bo: "Yigly Tibetan", var(--font-ui), "Microsoft Himalaya";
+  --bo-line: 1.7; /* running text: vowels reach 1.08 em above the baseline, stacks 0.7 em below */
+  --bo-line-control: 1.45; /* one-line controls (buttons, tabs, inputs); padding keeps stacks off borders */
+  --bo-underline-offset: 0.62em; /* link underlines pass below the stacks, not through them */
+  font-family: var(--font-ui);
   font-size: 14px;
   color: var(--fg);
 }
@@ -66,10 +77,12 @@ html[data-window="selpopup"] body {
   user-select: none;
 }
 
-.bo {
-  font-family: "Noto Serif Tibetan", "Microsoft Himalaya", "Jomolhari", serif;
-  font-size: 1.35em;
-  line-height: 1.6;
+/* Form controls take the page's font (the browser default would draw Tibetan in a tiny fallback). */
+button,
+input,
+select,
+textarea {
+  font: inherit;
 }
 
 .muted {
@@ -391,10 +404,6 @@ button:disabled {
   font-size: 12.5px;
 }
 
-.why.bo {
-  font-size: 1.1em;
-}
-
 /* ── Feedback form ────────────────────────────────────── */
 
 .sheet {
@@ -516,6 +525,26 @@ button:disabled {
   gap: 10px;
 }
 
+/* The section's gap is the only space between its lines (paragraph margins made it uneven). */
+.settings section > p,
+.settings section > h2 {
+  margin: 0;
+}
+
+.settings section > h2 {
+  font-size: 18px;
+}
+
+/* Text fields look like the language menu and are as tall as the buttons beside them. */
+.settings input:not([type="checkbox"]) {
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 4px 8px;
+  min-height: 32px;
+}
+
 .apps {
   list-style: none;
   padding: 0;
@@ -528,10 +557,16 @@ button:disabled {
   border-bottom: 1px solid var(--line);
 }
 
+/* The box sits on the label's first line, also when the label wraps (long Tibetan labels do). */
 .switch {
   display: flex;
   gap: 10px;
-  align-items: center;
+  align-items: flex-start;
+}
+
+.switch > input {
+  flex: none;
+  margin: calc(0.5lh - 6.5px) 0 0;
 }
 
 .switch span {
@@ -691,11 +726,6 @@ button:disabled {
   font-size: 12px;
 }
 
-.lang-native.bo {
-  font-size: 15px;
-  line-height: 1.2;
-}
-
 .lang-none {
   padding: 8px 10px;
   font-size: 12px;
@@ -835,26 +865,6 @@ button:disabled {
   border-radius: 2px;
 }
 
-/* App language Tibetan (lib/i18n.tsx sets <html lang>): menus and buttons in Tibetan use the bundled
-   Noto Serif Tibetan, scaled like the `.bo` text so it is as readable as the English UI. The face
-   covers only Tibetan code points, so Latin text (names, "Yigly", numbers) stays in Segoe UI. */
-@font-face {
-  font-family: "Yigly Tibetan UI";
-  src: url("./fonts/NotoSerifTibetan-tibetan.woff2") format("woff2");
-  font-weight: 100 900;
-  font-display: swap;
-  unicode-range: U+0F00-0FFF, U+200C-200D, U+25CC;
-  size-adjust: 125%;
-}
-
-html[lang="bo"] {
-  font-family: "Yigly Tibetan UI", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
-}
-
-html[lang="bo"] body {
-  line-height: 1.55;
-}
-
 /* Settings → General → App language. */
 .settings select {
   font: inherit;
@@ -865,17 +875,9 @@ html[lang="bo"] body {
   padding: 4px 8px;
 }
 
-/* Tab names stay on one line (in Tibetan "Humanize" is long: the card is about 370 px wide). */
+/* Tab names stay on one line. */
 .card-tabs button {
   white-space: nowrap;
-}
-
-html[lang="bo"] .card-tabs {
-  gap: 0;
-}
-
-html[lang="bo"] .card-tabs button {
-  padding: 4px 6px;
 }
 
 /* The popup's × must never be pushed out by long tab names (Tibetan): the tabs give way, not it. */
@@ -888,7 +890,54 @@ html[lang="bo"] .card-tabs button {
   overflow: hidden;
 }
 
-html[lang="bo"] .card-tabs button {
-  font-size: 11px;
-  padding: 4px 5px;
+/* ── Tibetan (docs/design/TIBETAN-TYPOGRAPHY.md) ──────────────────────────
+   [lang="bo"] is the whole UI when the app language is Tibetan (lib/i18n.tsx sets <html lang="bo">)
+   or one Tibetan item (a language name); .bo is a Tibetan word or sentence inside English UI (a
+   suggestion, a dictionary word). Both get the same face, size and spacing, set on that element and
+   inherited, so a part with its own line-height (the pill's Y, a badge) keeps it. No per-component
+   Tibetan font sizes. */
+[lang="bo"],
+.bo {
+  font-family: var(--font-bo);
+  line-height: var(--bo-line);
+}
+
+/* Tracking breaks the stacks apart: none anywhere in Tibetan (beats the type labels' 0.03em). */
+[lang="bo"],
+[lang="bo"] *,
+.bo {
+  letter-spacing: 0;
+}
+
+/* One-line controls: a tighter line, and padding so vowels and stacks never touch the border. */
+:lang(bo) :is(button, input, select),
+:is(button, input, select).bo {
+  line-height: var(--bo-line-control);
+}
+
+:lang(bo) :is(.btn, .chip-btn),
+.btn.bo {
+  padding-top: 5px;
+  padding-bottom: 7px;
+}
+
+:lang(bo) :is(input:not([type="checkbox"]), select) {
+  min-height: 32px;
+}
+
+/* A checkbox keeps the line-height of its label, so it lines up with the label's first line. */
+.settings .switch > input {
+  line-height: inherit;
+}
+
+/* Links: the underline passes below the stacks instead of striking through them. */
+:lang(bo) :is(a, .link),
+.bo:is(a, .link) {
+  text-underline-offset: var(--bo-underline-offset);
+  text-decoration-thickness: 1px;
+}
+
+/* Headings: one or two lines, so less room between lines than running text. */
+:lang(bo) :is(h1, h2, h3) {
+  line-height: 1.4;
 }
