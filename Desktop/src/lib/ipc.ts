@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
+import type { Locale, UiLanguage } from "./i18n";
 import type { DictionaryView, OfferAnswer, PopupView, SelectionTab, Settings, SuggestionReport, UserInfo, Versions, View } from "./types";
 
 export const ipc = {
@@ -16,7 +17,7 @@ export const ipc = {
   copyText: (text: string) => invoke<void>("copy_text", { text }),
   resetPill: () => invoke<void>("reset_pill"),
   account: () => invoke<{ plan?: string | null; tier?: string | null; unlimited?: boolean | null }>("account"),
-  openLink: (which: "website" | "privacy" | "terms" | "support" | "pricing") => invoke<void>("open_link", { which }),
+  openLink: (which: "website" | "account" | "privacy" | "terms" | "support" | "pricing") => invoke<void>("open_link", { which }),
   showAllSuggestions: () => invoke<void>("show_all_suggestions"),
   closeCard: () => invoke<void>("close_card"),
   setCardHeight: (height: number) => invoke<void>("set_card_height", { height }),
@@ -60,8 +61,17 @@ export const ipc = {
   selectionDismiss: (id: number) => invoke<void>("selection_dismiss", { id }),
   selectionUndo: () => invoke<void>("selection_undo"),
   setPopupHeight: (height: number) => invoke<void>("set_popup_height", { height }),
+  /** The app's language: the setting ("auto" follows Windows) and what it resolves to. */
+  uiLanguage: () => invoke<{ setting: UiLanguage; locale: Locale }>("get_ui_language"),
+  setUiLanguage: (value: UiLanguage) => invoke<void>("set_ui_language", { value }),
   setCloseSelectionPopupOnOutsideClick: (on: boolean) => invoke<void>("set_close_selection_popup_on_outside_click", { on }),
 };
+
+/** Calls `on` with the app's language whenever it changes (the `ui_language` event); returns the unsubscribe. */
+export function onUiLanguage(on: (locale: Locale) => void): () => void {
+  const off = listen<Locale>("ui_language", (e) => on(e.payload));
+  return () => void off.then((f) => f());
+}
 
 /** The selection popup's view, kept current from the `selection` event. */
 export function useSelectionView(): PopupView | null {

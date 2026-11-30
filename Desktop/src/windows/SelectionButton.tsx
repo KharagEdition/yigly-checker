@@ -3,15 +3,17 @@
 
 import { ipc, useSelectionView } from "../lib/ipc";
 import { Crown } from "./SelectionPopup";
+import { useT } from "../lib/i18n";
 
 export function SelectionButton({ premium }: { premium: boolean | null }) {
   const crown = premium === false;
+  const t = useT();
   return (
     <button
       type="button"
       className="selbtn"
-      aria-label={crown ? "Yigly for the selection (Premium)" : "Yigly for the selection"}
-      title={crown ? "Fix, rewrite or translate the selection (Premium)" : "Fix, rewrite or translate the selection"}
+      aria-label={crown ? t("sel.ariaPremium") : t("sel.aria")}
+      title={crown ? t("sel.titlePremium") : t("sel.title")}
       onClick={() => void ipc.selectionOpen().catch(() => {})}
     >
       <span className="pill-y" aria-hidden>

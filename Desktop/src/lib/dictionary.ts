@@ -2,25 +2,27 @@
 // list itself lives in the Rust core (src-tauri/src/dictionary_store.rs); a word is checked there,
 // with the same rules as the backend (shared/rule-fixtures/dictionary.json).
 
+import { type Locale, type MessageKey, translate } from "./i18n";
+
 /** Words in one dictionary, on every plan (DICTIONARY_LIMITS.maxWords). */
 export const MAX_WORDS = 1000;
 
 /** Why a word was refused (the core's and the backend's codes), as a sentence. */
-export const PROBLEM_TEXT: Record<string, string> = {
-  empty: "Type a word first.",
-  too_long: "That's too long for one word: up to 40 letters, or 8 Tibetan syllables.",
-  has_space: "Add one word at a time, without spaces.",
-  mixed_script: "Use one script in a word: English or Tibetan, not both.",
-  unsupported_character: "Use letters and digits, with ' - or . only inside the word.",
-  no_letter: "A word needs at least one letter.",
-  too_many_syllables: "Up to 8 Tibetan syllables in one entry.",
-  list_full: `Your dictionary is full (${MAX_WORDS.toLocaleString("en")} words). Remove a word to add another.`,
-};
+export const PROBLEM_CODES = ["empty", "too_long", "has_space", "mixed_script", "unsupported_character", "no_letter", "too_many_syllables", "list_full"] as const;
 
-/** A refusal from a dictionary command as a sentence (an unknown error as itself). */
-export function problemText(e: unknown): string {
+function problem(code: string, locale: Locale): string | undefined {
+  if (!(PROBLEM_CODES as readonly string[]).includes(code)) return undefined;
+  const max = locale === "bo" ? String(MAX_WORDS) : MAX_WORDS.toLocaleString("en");
+  return translate(locale, `dict.problem.${code}` as MessageKey, { max });
+}
+
+/** The English sentences, by problem code. */
+export const PROBLEM_TEXT: Record<string, string> = Object.fromEntries(PROBLEM_CODES.map((c) => [c, problem(c, "en")!]));
+
+/** A refusal from a dictionary command as a sentence (an unknown error as itself; the caller may pass it through coreText). */
+export function problemText(e: unknown, locale: Locale = "en"): string {
   const code = typeof e === "string" ? e : e instanceof Error ? e.message : "";
-  return PROBLEM_TEXT[code] ?? (code || "Something went wrong. Try again.");
+  return problem(code, locale) ?? (code ? code : translate(locale, "core.failed"));
 }
 
 /** "12 / 1,000". */

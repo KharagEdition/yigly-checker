@@ -104,6 +104,8 @@ export interface Settings {
   pillDock: { right: boolean; y: number } | null;
   /** Selection assist: the popup also closes on a click outside it (off: only ✕ and Escape). */
   closeSelectionPopupOnOutsideClick?: boolean;
+  /** The app's language: "auto" follows Windows (lib/i18n). */
+  uiLanguage?: "auto" | "en" | "bo";
 }
 
 export interface SuggestionReport {

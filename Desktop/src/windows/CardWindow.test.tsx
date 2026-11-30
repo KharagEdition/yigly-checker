@@ -513,3 +513,45 @@ describe("CardWindow → personal dictionary", () => {
     expect(container.querySelector(".offer b.bo")?.textContent).toBe("བསམ་ཡས");
   });
 });
+
+describe("CardWindow in the app's language", () => {
+  it("switches between English and Tibetan at once, without reopening", async () => {
+    const { LocaleProvider } = await import("../lib/i18n");
+    const { rerender } = render(
+      <LocaleProvider locale="en">
+        <CardWindow view={view()} />
+      </LocaleProvider>,
+    );
+    expect(screen.getByText("2 suggestions")).toBeTruthy();
+    expect(screen.getAllByText("Accept").length).toBe(2);
+    rerender(
+      <LocaleProvider locale="bo">
+        <CardWindow view={view()} />
+      </LocaleProvider>,
+    );
+    expect(screen.getByText("གྲོས་འགོ་ ༢")).toBeTruthy();
+    expect(screen.getAllByText("དང་ལེན།").length).toBe(2);
+    expect(screen.getByRole("tab", { name: "བསྐྱར་འབྲི།" })).toBeTruthy();
+    expect(screen.queryByText("Accept")).toBeNull();
+    expect(screen.queryByText("Wrong suggestion?")).toBeNull();
+    // No English UI sentence is left (the explanations come from the server, in the text's language).
+    const english = (document.body.textContent ?? "").match(/[A-Za-z]{3,}(?: [A-Za-z]{2,})+/g) ?? [];
+    expect(english).toEqual([]);
+    // The user's own words stay as they are.
+    expect(screen.getByText("have")).toBeTruthy();
+  });
+
+  it("offers See plans when the plan's limit is reached, and says it in Tibetan", async () => {
+    const { LocaleProvider } = await import("../lib/i18n");
+    const s = view().session;
+    const limited = view({ cards: [], session: { ...s, status: "error", error: "Out of words", errorCode: "WORD_LIMIT_REACHED", planLimit: true } });
+    render(
+      <LocaleProvider locale="bo">
+        <CardWindow view={limited} />
+      </LocaleProvider>,
+    );
+    expect(screen.queryByText("Out of words")).toBeNull();
+    fireEvent.click(screen.getByText("འཆར་གཞི་ལ་ལྟ།"));
+    expect(invoke).toHaveBeenCalledWith("open_link", { which: "pricing" });
+  });
+});

@@ -4,7 +4,8 @@
 // A card on one word also offers "Add to dictionary", and after the user kept the word 3 times
 // asks "You often keep X. Add it to your dictionary?" (plan PERSONAL-DICTIONARY-PLAN.md §3.4).
 
-import { changeKind, isTibetan, TYPE_LABEL } from "../lib/labels";
+import { changeKind, isTibetan, typeLabel } from "../lib/labels";
+import { useT } from "../lib/i18n";
 import type { Card, OfferAnswer } from "../lib/types";
 
 export function SuggestionCard({
@@ -28,13 +29,14 @@ export function SuggestionCard({
   /** The answer to "Add it to your dictionary?". */
   onOffer?: (word: string, answer: OfferAnswer) => void;
 }) {
+  const t = useT();
   const bo = isTibetan(card.word.before + card.word.after) ? " bo" : "";
   const dictionary = <DictionaryAction card={card} busy={busy} onAddWord={onAddWord} onOffer={onOffer} />;
   if (card.options) {
     return (
-      <article className="card possible" aria-label="Possible issue">
+      <article className="card possible" aria-label={t("card.possible")}>
         <header className="card-head">
-          <span className="chip chip-possible">Possible issue</span>
+          <span className="chip chip-possible">{t("card.possible")}</span>
           <BasicBadge card={card} />
         </header>
         <p className="diff">
@@ -48,11 +50,11 @@ export function SuggestionCard({
             </button>
           ))}
           <button type="button" className="btn" disabled={busy} onClick={onDismiss}>
-            Keep as is
+            {t("card.keep")}
           </button>
           {onWrong && (
             <button type="button" className="link right" onClick={onWrong}>
-              Wrong suggestion?
+              {t("card.wrong")}
             </button>
           )}
         </div>
@@ -62,19 +64,19 @@ export function SuggestionCard({
   }
   const kind = changeKind(card);
   return (
-    <article className="card" aria-label={`${TYPE_LABEL[card.type]} suggestion`}>
+    <article className="card" aria-label={t("card.suggestionAria", { type: typeLabel(card.type, t.locale) })}>
       <header className="card-head">
-        <span className={`chip chip-${card.type}`}>{TYPE_LABEL[card.type]}</span>
+        <span className={`chip chip-${card.type}`}>{typeLabel(card.type, t.locale)}</span>
         <BasicBadge card={card} />
       </header>
       <p className="diff">
         {kind === "add" ? (
           <>
-            <span className="muted">Add</span> <ins className={bo}>{card.replacement}</ins>
+            <span className="muted">{t("card.add")}</span> <ins className={bo}>{card.replacement}</ins>
           </>
         ) : kind === "remove" ? (
           <>
-            <span className="muted">Remove</span> <del className={bo}>{card.word.before}</del>
+            <span className="muted">{t("card.remove")}</span> <del className={bo}>{card.word.before}</del>
           </>
         ) : (
           <>
@@ -87,14 +89,14 @@ export function SuggestionCard({
       {card.explanation && <p className={`why${bo}`}>{card.explanation}</p>}
       <div className="row">
         <button type="button" className="btn pri" disabled={busy} onClick={() => onAccept()}>
-          Accept
+          {t("card.accept")}
         </button>
         <button type="button" className="btn" disabled={busy} onClick={onDismiss}>
-          Dismiss
+          {t("card.dismiss")}
         </button>
         {onWrong && (
           <button type="button" className="link right" onClick={onWrong}>
-            Wrong suggestion?
+            {t("card.wrong")}
           </button>
         )}
       </div>
@@ -109,10 +111,11 @@ export function SuggestionCard({
  * later, so the user cannot tell the instant check ran.
  */
 function BasicBadge({ card }: { card: Card }) {
+  const t = useT();
   if (!card.basic) return null;
   return (
-    <span className="chip chip-basic" title="Found on this device without AI. The AI check follows when you pause.">
-      Basic check
+    <span className="chip chip-basic" title={t("card.basicHint")}>
+      {t("card.basic")}
     </span>
   );
 }
@@ -129,32 +132,33 @@ function DictionaryAction({
   onAddWord?: (word: string) => void;
   onOffer?: (word: string, answer: OfferAnswer) => void;
 }) {
+  const t = useT();
   const word = card.dictionaryWord;
   if (!word || !onAddWord) return null;
   const bo = isTibetan(word) ? "bo" : undefined;
   if (card.offerAdd && onOffer) {
     return (
-      <div className="offer" role="group" aria-label="Add to your dictionary?">
+      <div className="offer" role="group" aria-label={t("dict.offerAria")}>
         <p>
-          You often keep <b className={bo}>{word}</b>. Add it to your dictionary?
+          {t("dict.offerBefore")} <b className={bo}>{word}</b>{t("dict.offerAfter")}
         </p>
         <div className="row">
           <button type="button" className="btn pri" disabled={busy} onClick={() => onOffer(word, "add")}>
-            Add
+            {t("dict.offerAdd")}
           </button>
           <button type="button" className="btn" disabled={busy} onClick={() => onOffer(word, "not_now")}>
-            Not now
+            {t("dict.offerNotNow")}
           </button>
           <button type="button" className="link" disabled={busy} onClick={() => onOffer(word, "never")}>
-            Never for this word
+            {t("dict.offerNever")}
           </button>
         </div>
       </div>
     );
   }
   return (
-    <button type="button" className="link dict-add" disabled={busy} aria-label={`Add ${word} to your dictionary`} onClick={() => onAddWord(word)}>
-      Add to dictionary
+    <button type="button" className="link dict-add" disabled={busy} aria-label={t("dict.addAria", { word })} onClick={() => onAddWord(word)}>
+      {t("dict.addAction")}
     </button>
   );
 }

@@ -7,24 +7,25 @@ import { useEffect, useRef, useState } from "react";
 import { FooterSlot, InFooter } from "../components/FooterSlot";
 import { SuggestionCard } from "../components/SuggestionCard";
 import { LanguagePicker } from "../components/LanguagePicker";
-import { defaultTarget, TONES, VOICES } from "../components/Tools";
+import { defaultTarget, type Item, TONES, VOICES } from "../components/Tools";
 import { errorText, ipc } from "../lib/ipc";
 import { problemText } from "../lib/dictionary";
 import type { PopupView, SelectionTab, TabState, VersionsView } from "../lib/types";
 import { useFitWindow } from "../lib/useFitWindow";
+import { type T, useT } from "../lib/i18n";
 
 /** A dictionary command in the popup: its refusal (a problem code) as a sentence. The fixes on the word go by themselves. */
-const dictionaryCall = (p: Promise<unknown>): Promise<void> =>
+const dictionaryCall = (p: Promise<unknown>, t: T): Promise<void> =>
   p.then(
     () => undefined,
-    (e: unknown) => Promise.reject(problemText(e)),
+    (e: unknown) => Promise.reject(problemText(e, t.locale)),
   );
 
-export const SELECTION_TABS: { id: SelectionTab; label: string }[] = [
-  { id: "fix", label: "Fix" },
-  { id: "rewrite", label: "Rewrite" },
-  { id: "translate", label: "Translate" },
-  { id: "humanize", label: "Humanize" },
+export const SELECTION_TABS: Item<SelectionTab>[] = [
+  { id: "fix", label: "tab.fix" },
+  { id: "rewrite", label: "tab.rewrite" },
+  { id: "translate", label: "tab.translate" },
+  { id: "humanize", label: "tab.humanize" },
 ];
 
 /** Same as POPUP_MAX_HEIGHT in assistant.rs. */
@@ -50,6 +51,7 @@ export function SelectionPopup({ view }: { view: PopupView | null }) {
 
 function PopupPanel({ view, setToolFooter }: { view: PopupView | null; setToolFooter: (el: HTMLElement | null) => void }) {
   const panel = useRef<HTMLDivElement>(null);
+  const t = useT();
   const [error, setError] = useState<string | null>(null);
   const [acting, setActing] = useState(false);
   // The window follows the content's height (the core clamps it and keeps it on screen), also when
@@ -85,20 +87,20 @@ function PopupPanel({ view, setToolFooter }: { view: PopupView | null; setToolFo
     <div className="panel selpopup" ref={panel}>
       <header className="panel-head">
         <nav className="tabs card-tabs sel-tabs" role="tablist">
-          {SELECTION_TABS.map((t) => (
+          {SELECTION_TABS.map((tb) => (
             <button
-              key={t.id}
+              key={tb.id}
               type="button"
               role="tab"
-              aria-selected={!view.upgrade && tab === t.id}
+              aria-selected={!view.upgrade && tab === tb.id}
               disabled={view.upgrade}
-              onClick={() => void ipc.selectionTab(t.id).catch(() => {})}
+              onClick={() => void ipc.selectionTab(tb.id).catch(() => {})}
             >
-              {t.label}
+              {t(tb.label)}
             </button>
           ))}
         </nav>
-        <button type="button" className="icon" aria-label="Close" onClick={() => void ipc.selectionClose()}>
+        <button type="button" className="icon" aria-label={t("panel.close")} onClick={() => void ipc.selectionClose()}>
           ×
         </button>
       </header>
@@ -107,10 +109,10 @@ function PopupPanel({ view, setToolFooter }: { view: PopupView | null; setToolFo
         <div className="panel-body">
           <div className="empty upgrade">
             <p>
-              <Crown size={14} /> <b>Selection assist is part of Premium.</b>
+              <Crown size={14} /> <b>{t("sel.premium")}</b>
             </p>
             <button type="button" className="btn pri" onClick={() => void ipc.openLink("pricing").catch(() => {})}>
-              See plans
+              {t("sel.seePlans")}
             </button>
           </div>
         </div>
@@ -118,32 +120,32 @@ function PopupPanel({ view, setToolFooter }: { view: PopupView | null; setToolFo
         <div className="panel-body">
           {view.stale && (
             <div className="undo stale" role="status">
-              <span>The text changed.</span>
+              <span>{t("sel.changed")}</span>
               <button type="button" className="link" onClick={() => void ipc.selectionFix()}>
-                Check again
+                {t("sel.checkAgain")}
               </button>
             </div>
           )}
           {undoHere && (
             <div className="undo" role="status">
-              <span>Applied</span>
-              <button type="button" className="link" disabled={busy || !undoHere.enabled} title={undoHere.hint ?? undefined} onClick={() => act(ipc.selectionUndo)}>
-                Undo
+              <span>{t("sel.applied")}</span>
+              <button type="button" className="link" disabled={busy || !undoHere.enabled} title={undoHere.hint ? t.core(undoHere.hint) : undefined} onClick={() => act(ipc.selectionUndo)}>
+                {t("sel.undo")}
               </button>
-              {!undoHere.enabled && undoHere.hint && <span className="muted">{undoHere.hint}</span>}
+              {!undoHere.enabled && undoHere.hint && <span className="muted">{t.core(undoHere.hint)}</span>}
             </div>
           )}
-          {(error ?? view.note) && <p className="note">{error ?? view.note}</p>}
+          {(error ?? view.note) && <p className="note">{t.core(error ?? view.note)}</p>}
 
           {tab === "fix" && <FixTab view={view} busy={busy} act={act} />}
           {tab === "rewrite" && (
-            <ToolTab key={`r${generation}`} tab="rewrite" intro="Rewrite the selection in a style:" items={TONES} state={view.rewrite} view={view} busy={busy} act={act} more />
+            <ToolTab key={`r${generation}`} tab="rewrite" intro={t("sel.rewriteIntro")} items={TONES} state={view.rewrite} view={view} busy={busy} act={act} more />
           )}
           {tab === "translate" && (
             <ToolTab
               key={`t${generation}`}
               tab="translate"
-              intro="Translate the selection to:"
+              intro={t("sel.translateIntro")}
               items={[]}
               state={view.translate}
               view={view}
@@ -154,7 +156,7 @@ function PopupPanel({ view, setToolFooter }: { view: PopupView | null; setToolFo
             />
           )}
           {tab === "humanize" && (
-            <ToolTab key={`h${generation}`} tab="humanize" intro="Make the selection read like a person wrote it. Voice:" items={VOICES} state={view.humanize} view={view} busy={busy} act={act} />
+            <ToolTab key={`h${generation}`} tab="humanize" intro={t("sel.humanizeIntro")} items={VOICES} state={view.humanize} view={view} busy={busy} act={act} />
           )}
         </div>
       )}
@@ -165,7 +167,7 @@ function PopupPanel({ view, setToolFooter }: { view: PopupView | null; setToolFo
       {!view.upgrade && tab === "fix" && view.fix.state === "ready" && view.fix.value.sure > 1 && (
         <footer className="panel-foot">
           <button type="button" className="btn pri" disabled={busy || view.stale} onClick={() => act(ipc.selectionAcceptAll)}>
-            Accept all {view.fix.value.sure}
+            {t("panel.acceptAll", { n: t.num(view.fix.value.sure) })}
           </button>
         </footer>
       )}
@@ -176,11 +178,12 @@ function PopupPanel({ view, setToolFooter }: { view: PopupView | null; setToolFo
 type Act = (f: () => Promise<void>) => Promise<void>;
 
 function FixTab({ view, busy, act }: { view: PopupView; busy: boolean; act: Act }) {
+  const t = useT();
   const fix = view.fix;
   switch (fix.state) {
     case "empty":
     case "loading":
-      return view.stale ? null : <p className="empty muted">Checking the selection…</p>;
+      return view.stale ? null : <p className="empty muted">{t("sel.checking")}</p>;
     case "applied":
       return null;
     case "error":
@@ -190,7 +193,7 @@ function FixTab({ view, busy, act }: { view: PopupView; busy: boolean; act: Act 
         return view.undo?.tab === "fix" ? null : (
           <div className="empty">
             <p>
-              <b>No mistakes in the selection.</b>
+              <b>{t("sel.noMistakes")}</b>
             </p>
           </div>
         );
@@ -204,8 +207,8 @@ function FixTab({ view, busy, act }: { view: PopupView; busy: boolean; act: Act 
               busy={busy || view.stale}
               onAccept={(choice) => act(() => ipc.selectionAccept(c.id, choice))}
               onDismiss={() => void ipc.selectionDismiss(c.id)}
-              onAddWord={(word) => act(() => dictionaryCall(ipc.dictionaryAdd(word)))}
-              onOffer={(word, answer) => act(() => dictionaryCall(ipc.dictionaryOfferAnswer(word, answer)))}
+              onAddWord={(word) => act(() => dictionaryCall(ipc.dictionaryAdd(word), t))}
+              onOffer={(word, answer) => act(() => dictionaryCall(ipc.dictionaryOfferAnswer(word, answer), t))}
             />
           ))}
         </>
@@ -214,12 +217,13 @@ function FixTab({ view, busy, act }: { view: PopupView; busy: boolean; act: Act 
 }
 
 function TabError({ message, retry, onRetry }: { message: string; retry: boolean; onRetry: () => void }) {
+  const t = useT();
   return (
     <div className="empty">
-      <p className="error">{message}</p>
+      <p className="error">{t.core(message)}</p>
       {retry && (
         <button type="button" className="btn" onClick={onRetry}>
-          Try again
+          {t("panel.tryAgain")}
         </button>
       )}
     </div>
@@ -240,7 +244,7 @@ function ToolTab({
 }: {
   tab: SelectionTab;
   intro: string;
-  items: { id: string; label: string }[];
+  items: Item[];
   state: TabState<VersionsView>;
   view: PopupView;
   busy: boolean;
@@ -250,6 +254,7 @@ function ToolTab({
   /** The chip shown as chosen before any is clicked (Translate's default language). */
   suggested?: string;
 }) {
+  const t = useT();
   const [chosen, setChosen] = useState(0);
   const [copied, setCopied] = useState<string | null>(null);
   const loading = state.state === "loading";
@@ -273,16 +278,16 @@ function ToolTab({
         <div className="opts" role="group">
           {items.map((i) => (
             <button key={i.id} type="button" className="chip-btn" aria-pressed={picked === i.id} disabled={loading || busy || view.stale} onClick={() => run(i.id)}>
-              {i.label}
+              {t(i.label)}
             </button>
           ))}
         </div>
       )}
-      {loading && <p className="empty muted">Writing…</p>}
+      {loading && <p className="empty muted">{t("tools.writing")}</p>}
       {state.state === "error" && <TabError message={state.message} retry={state.retry} onRetry={() => picked && run(picked)} />}
       {value && (
         <div className="stack">
-          <div className="stack" role="radiogroup" aria-label="Versions">
+          <div className="stack" role="radiogroup" aria-label={t("tools.versions")}>
             {value.versions.map((text, i) => (
               <div
                 key={i}
@@ -306,7 +311,7 @@ function ToolTab({
           <InFooter>
             <div className="row version-actions">
               <button type="button" className="btn pri" disabled={busy || view.stale} onClick={() => act(() => ipc.selectionReplace(tab, chosen))}>
-                Replace
+                {t("sel.replace")}
               </button>
               {copy && (
                 <button
@@ -315,21 +320,21 @@ function ToolTab({
                   onClick={() =>
                     void ipc
                       .copyText(value.versions[chosen])
-                      .then(() => setCopied("Copied."))
+                      .then(() => setCopied(t("tools.copied")))
                       .catch((e) => setCopied(errorText(e)))
                   }
                 >
-                  Copy
+                  {t("tools.copy")}
                 </button>
               )}
               {more && (
                 <button type="button" className="link right" disabled={busy} onClick={() => run(value.option, true)}>
-                  3 more
+                  {t("tools.more")}
                 </button>
               )}
             </div>
           </InFooter>
-          {copied && <p className="note">{copied}</p>}
+          {copied && <p className="note">{t.core(copied)}</p>}
         </div>
       )}
     </div>
