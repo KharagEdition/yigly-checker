@@ -10,6 +10,11 @@
 //!   and close again at once, the fix being gone), and a click on it is kept for a moment, until
 //!   the underlines carry the new ids.
 //! - Leaving word and card closes a hover-opened card, except while its feedback form is open.
+//! - A word under the open card does not count: the card covers it. The mouse on its way to a
+//!   button in the card (or clicking one) passed over underlines hidden below the card; each one
+//!   switched the card to that word, so the card jumped away from the mouse, which followed it
+//!   onto the next hidden word, again and again (30 Nov 2026: the card and underlines blinking
+//!   until Yigly stopped responding, see `Assistant::place_card`).
 
 use crate::text_access::Rect;
 
@@ -35,6 +40,8 @@ pub struct Seen {
     pub focus: Option<u32>,
     /// The card's feedback form is open: the card has the keyboard and stays.
     pub keyboard: bool,
+    /// The mouse is over the open card's window (which covers whatever underline is below it).
+    pub in_card: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -62,9 +69,11 @@ impl Hover {
         if s.pressed && !s.keyboard {
             self.click = CLICK_WAIT_TICKS;
         }
-        let Some((id, word, live)) = s.hit else {
+        // The card is on top: an underline it covers is not under the mouse.
+        let hit = s.hit.filter(|_| !(s.card_open && s.in_card));
+        let Some((id, word, live)) = hit else {
             (self.on, self.ticks, self.click) = (None, 0, 0);
-            if !s.card_open || !s.hover_opened || s.keyboard || near() {
+            if !s.card_open || !s.hover_opened || s.keyboard || s.in_card || near() {
                 self.away = 0;
                 return Act::Stay;
             }
@@ -202,6 +211,28 @@ mod tests {
         let form = Seen { card_open: true, hover_opened: true, focus: Some(4), keyboard: true, ..Default::default() };
         assert_eq!(run(&mut h, form, CLOSE_TICKS * 2), vec![Act::Stay; (CLOSE_TICKS * 2) as usize]);
         assert_eq!(h.step(Seen { pressed: true, hit: Some((7, WORD, true)), ..form }, || false), Act::Stay);
+    }
+
+    #[test]
+    fn a_word_under_the_open_card_does_not_switch_the_card() {
+        // The bug: the card for word 4 covered word 7 on the next line. The mouse moving into the
+        // card (to a suggestion) rested on 7's hidden underline and the card jumped to 7, away from
+        // the mouse; following it led onto the next hidden word, again and again.
+        let mut h = Hover::default();
+        let in_card = Seen { card_open: true, hover_opened: true, focus: Some(4), in_card: true, hit: Some((7, WORD, true)), ..Default::default() };
+        assert_eq!(run(&mut h, in_card, OPEN_TICKS * 3), vec![Act::Stay; (OPEN_TICKS * 3) as usize]);
+        // Clicking a suggestion over a hidden underline is a click in the card, not on the word.
+        assert_eq!(h.step(Seen { pressed: true, ..in_card }, || false), Act::Stay);
+        // And the card stays while the mouse is in it, whatever `near` says.
+        assert_eq!(run(&mut h, Seen { hit: None, ..in_card }, CLOSE_TICKS * 2), vec![Act::Stay; (CLOSE_TICKS * 2) as usize]);
+    }
+
+    #[test]
+    fn a_word_beside_the_card_still_switches_it() {
+        let mut h = Hover::default();
+        let beside = Seen { card_open: true, hover_opened: true, focus: Some(4), hit: Some((7, WORD, true)), ..Default::default() };
+        let acts = run(&mut h, beside, OPEN_TICKS);
+        assert_eq!(acts.last(), Some(&Act::Open(7, WORD)));
     }
 
     #[test]
