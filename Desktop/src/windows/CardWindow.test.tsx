@@ -287,6 +287,31 @@ describe("CardWindow", () => {
     }
   });
 
+  it("grows a word's card to the whole feedback form, and back", async () => {
+    // The bug: the form sat outside the measured body, so the small word's card never grew and
+    // the form scrolled inside about 100 px.
+    const heights = { "panel-head": 40, "panel-body": 300, "panel-foot": 30 } as Record<string, number>;
+    const spy = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      const height = heights[this.className.split(" ")[0]] ?? 0;
+      return { height, width: 0, x: 0, y: 0, top: 0, left: 0, right: 0, bottom: height, toJSON: () => ({}) } as DOMRect;
+    });
+    try {
+      const { container } = render(<CardWindow view={view({ focusIssue: 1 })} />);
+      fireEvent.click(screen.getByText("Wrong suggestion?"));
+      expect(screen.getByRole("dialog", { name: "What went wrong?" }).closest(".panel-body")).toBeTruthy();
+      invoke.mockClear();
+      heights["panel-body"] = 420;
+      fireEvent.change(container.querySelector("textarea")!, { target: { value: "x" } });
+      await waitFor(() => expect(invoke).toHaveBeenCalledWith("set_card_height", { height: 40 + 420 + 6 + 2 + 12 }));
+      expect(container.querySelector(".panel")?.classList.contains("fits")).toBe(true);
+      heights["panel-body"] = 100;
+      fireEvent.click(screen.getByText("Cancel"));
+      await waitFor(() => expect(invoke).toHaveBeenCalledWith("set_card_height", { height: 100 + 6 + 30 + 2 + 12 }));
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
   it("lets the body scroll only when the card is at its tallest", async () => {
     const heights = { "panel-head": 40, tabs: 30, "panel-body": 900, "panel-foot": 50 } as Record<string, number>;
     const spy = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
@@ -424,6 +449,52 @@ describe("CardWindow → personal dictionary", () => {
     render(<CardWindow view={view({ cards: [samye()] })} />);
     fireEvent.click(screen.getByText("Wrong suggestion?"));
     expect(invoke).toHaveBeenCalledWith("wrong_suggestion", { id: 5 });
+  });
+
+  it("a word's card says the word was added, with Undo, after its fix went", async () => {
+    // The bug: the word's card closed as soon as its fix went, so nothing said the word was added.
+    invoke.mockImplementation((cmd: string) => Promise.resolve(cmd === "dictionary_add" ? "Samye" : undefined));
+    const { rerender } = render(<CardWindow view={view({ cards: [samye(), view().cards[0]], focusIssue: 5 })} />);
+    fireEvent.click(screen.getByRole("button", { name: "Add Samye to your dictionary" }));
+    // The core keeps the card open without a fix in focus (the fix is gone).
+    rerender(<CardWindow view={view({ cards: [view().cards[0]], focusIssue: null })} />);
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("dictionary_add", { word: "Samye" }));
+    expect((await screen.findByRole("status")).textContent).toBe("Added “Samye” to your dictionary · Undo");
+    // Still the small card: not the whole list.
+    expect(screen.queryByText("have")).toBeNull();
+    expect(screen.queryByRole("tab")).toBeNull();
+    fireEvent.click(screen.getByText("Undo"));
+    expect(invoke).toHaveBeenCalledWith("dictionary_remove", { word: "Samye" });
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("close_card"));
+  });
+
+  it("a word's card can go on to the rest after adding its word", async () => {
+    invoke.mockImplementation((cmd: string) => Promise.resolve(cmd === "dictionary_add" ? "Samye" : undefined));
+    const { rerender } = render(<CardWindow view={view({ cards: [samye(), view().cards[0]], focusIssue: 5 })} />);
+    fireEvent.click(screen.getByRole("button", { name: "Add Samye to your dictionary" }));
+    rerender(<CardWindow view={view({ cards: [view().cards[0]], focusIssue: null })} />);
+    await screen.findByRole("status");
+    fireEvent.click(screen.getByText("Open Yigly"));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("show_all_suggestions"));
+    expect(screen.getByText("have")).toBeTruthy();
+    expect(screen.getByRole("status").textContent).toContain("Added “Samye”");
+  });
+
+  it("shows the added word outside the scrolling list, so it is seen when the list is scrolled", async () => {
+    invoke.mockImplementation((cmd: string) => Promise.resolve(cmd === "dictionary_add" ? "Samye" : undefined));
+    const { container } = render(<CardWindow view={view({ cards: [samye()] })} />);
+    fireEvent.click(screen.getByText("Add to dictionary"));
+    const status = await screen.findByRole("status");
+    expect(container.querySelector(".panel-body")?.contains(status)).toBe(false);
+    expect(status.closest(".panel")).toBeTruthy();
+  });
+
+  it("a word's card that fails to add its word says why and keeps the fix", async () => {
+    invoke.mockImplementation((cmd: string) => (cmd === "dictionary_add" ? Promise.reject("list_full") : Promise.resolve()));
+    render(<CardWindow view={view({ cards: [samye()], focusIssue: 5 })} />);
+    fireEvent.click(screen.getByText("Add to dictionary"));
+    expect(await screen.findByText(/Your dictionary is full/)).toBeTruthy();
+    expect(screen.getByText("Same")).toBeTruthy();
   });
 
   it("shows a Tibetan word in the Tibetan font", () => {
