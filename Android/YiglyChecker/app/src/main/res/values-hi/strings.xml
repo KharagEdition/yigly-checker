@@ -147,6 +147,7 @@
     <string name="logout">लॉगआउट</string>
     <string name="logout_confirm_message">क्या आप वाकई लॉगआउट करना चाहते हैं?</string>
     <string name="version_format">संस्करण %s</string>
+    <string name="version_updated_format">संस्करण %1$s · अपडेट %2$s</string>
 
     <!-- Notification Settings -->
     <string name="notification_settings_title">सूचनाएं</string>
