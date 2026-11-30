@@ -28,13 +28,11 @@ Harper's spell checker flags these words as misspelt: 357 of the 404 hand-writte
 Tenzin → "Tenpin", Potala → "Portal", Dolma → "Dogma", Losar → "Lobar". With the list, none are flagged
 (`Extension/tests/unit/shared/words.test.ts`, both English dialects).
 
-**The extension still shows no spelling underlines.** `BASIC_KINDS` leaves Spelling out on purpose.
-Measured on the benchmark's 354 English cases with the list loaded and a "lowercase words only" rule,
-Harper's spelling fixes were about 53% right in British English (31% in American). British English changed
-no correct text; American changed 6 of 32. Wrong fixes were mostly poor suggestions (homeworks → homework's,
-july → jury) and words the list does not have (paratha, puja, masjid, Rahul, Priya). The scoring there
-was a rough one. So the list is ready, and turning Spelling on is a separate decision that needs the fresh
-reviewed English cases first (step 11 of the rules plan).
+**Spelling is on since 2026-11-30** (`docs/ai-models/HARPER-SPELLING-FRESH-CASES.md` §6): misspelt
+lowercase words are possible issues with Harper's options, never one-click fixes, and names, loan words,
+code and Wylie are left alone (`backend/src/utils/basic-check/harper-lints.ts` `spellingIssues`). The
+`everyday` group of the hand-written file holds everyday South Asian words English text uses (chai,
+roti, puja, kurta), so they are not underlined.
 
 A first run on 394 fresh (not yet reviewed) cases is in `docs/ai-models/HARPER-SPELLING-FRESH-CASES.md`:
 with the list, no listed word is flagged, but Indian and Nepali words that are not listed (puja, biryani,

@@ -1,9 +1,9 @@
 // The basic check: English grammar rules that run on the device (the extension's service worker, the
-// web editor), with no network call and no words from the user's plan. Harper (Automattic,
-// Apache-2.0) runs as WebAssembly. Only the rule groups that were right 75–100% of the time on the benchmark's 354 English
-// cases are used (docs/ai-models/ENGLISH-OPEN-SOURCE-ENGINES.md §4): spelling is left out because
-// its dictionary flags Tibetan names and British spellings. The full AI check replaces these
-// results when it runs.
+// web editor, the desktop app), with no network call and no words from the user's plan. Harper
+// (Automattic, Apache-2.0) runs as WebAssembly. Grammar, agreement, capitals, word use and punctuation
+// come as fixes (BASIC_KINDS); misspelt lowercase words come as possible issues with Harper's options
+// (spellingIssues), names and loan words left alone (harper-lints.ts). The full AI check replaces
+// these results when it runs.
 //
 // One engine per language, never mixed: text with Tibetan is split by script (shared/basic-check/split.ts),
 // English sentences go to Harper and the Tibetan rule engine (tibetan.ts) judges only the Tibetan
@@ -14,12 +14,24 @@ import type { Correction, PossibleIssue } from "./types";
 import { dropOverlaps, englishAndStretches, inStretches, shiftToText, splitByScript, type Run } from "./split";
 import { tibetanRulesOn } from "./tibetan";
 import { filterAnswer } from "./dictionary";
-import { MAX_BASIC_CHARS, MAX_HARPER_RUNS, MIN_LATIN_WORDS_IN_MIXED_TEXT, toCorrections, type Linter } from "./harper-lints";
+import { MAX_BASIC_CHARS, MAX_HARPER_RUNS, MIN_LATIN_WORDS_IN_MIXED_TEXT, spellingIssues, toCorrections, type Linter, type LintLike } from "./harper-lints";
 
 // Harper's lints to fixes, and the limits, live with the backend's quick check (one copy, which the
 // backend's own build can read): backend/src/utils/basic-check/harper-lints.ts.
-export { BASIC_KINDS, MAX_BASIC_CHARS, MAX_HARPER_RUNS, MIN_LATIN_WORDS_IN_MIXED_TEXT, readable, toCorrections } from "./harper-lints";
-export type { LintLike, Linter } from "./harper-lints";
+export {
+  BASIC_KINDS,
+  MAX_BASIC_CHARS,
+  MAX_HARPER_RUNS,
+  MAX_SPELLING_OPTIONS,
+  MIN_LATIN_WORDS_IN_MIXED_TEXT,
+  MIN_SPELLING_LENGTH,
+  looksEnglish,
+  readable,
+  skipSpelling,
+  spellingIssues,
+  toCorrections,
+} from "./harper-lints";
+export type { LintLike, LintOptions, LintPossibleIssue, Linter } from "./harper-lints";
 
 /** What a basic check returns: the shape of a /v1/grammar/check-v2 answer, offsets in `original`. */
 export interface BasicAnswer {
@@ -73,23 +85,38 @@ export async function basicCheck(linter: () => Promise<Linter>, text: string, wo
   if (!text.trim() || text.length > MAX_BASIC_CHARS) return { original: text, corrections: [] };
   const runs = splitByScript(text);
   if (!runs.some((r) => r.script === "tibetan")) {
-    return withDictionary(text, { original: text, corrections: toCorrections(text, await (await linter()).lint(text)) }, words);
+    const found = harperFindings(text, await (await linter()).lint(text));
+    return withDictionary(text, { original: text, ...found }, words);
   }
 
   const tibetan = tibetanInMixedText(text, runs);
   const corrections: Partial<Correction>[] = [...tibetan.corrections];
+  const possibleIssues: Partial<PossibleIssue>[] = [...tibetan.possibleIssues];
   const english = tibetan.english;
   let englishSkipped = false;
   for (const run of english.slice(0, MAX_HARPER_RUNS)) {
     try {
-      const lints = await (await linter()).lint(run.text);
-      corrections.push(...shiftToText(toCorrections(run.text, lints), run.start));
+      // A run that starts after Tibetan in the middle of a sentence keeps its lowercase first word.
+      const midSentence = run.start > 0 && !/[.!?\u0F0D-\u0F12\n]\s*$/u.test(text.slice(0, run.start));
+      const found = harperFindings(run.text, await (await linter()).lint(run.text), midSentence);
+      corrections.push(...shiftToText(found.corrections, run.start));
+      possibleIssues.push(...shiftToText(found.possibleIssues ?? [], run.start));
     } catch {
       englishSkipped = true; // this run is left to the full check; the Tibetan results still count
     }
   }
-  const answer: BasicAnswer = { original: text, corrections: dropOverlaps(corrections), possibleIssues: dropOverlaps(tibetan.possibleIssues) };
+  const answer: BasicAnswer = { original: text, corrections: dropOverlaps(corrections), possibleIssues: dropOverlaps(possibleIssues) };
   return withDictionary(text, englishSkipped ? { ...answer, englishSkipped: true } : answer, words);
+}
+
+/**
+ * Harper's lints on an English text: sure fixes, and misspelt words as possible issues (only when
+ * there are some, so an answer with none keeps its old shape).
+ */
+function harperFindings(text: string, lints: LintLike[], midSentence = false): Pick<BasicAnswer, "corrections" | "possibleIssues"> {
+  const corrections = toCorrections(text, lints, { midSentence });
+  const spelling = spellingIssues(text, lints, corrections);
+  return spelling.length ? { corrections, possibleIssues: spelling } : { corrections };
 }
 
 /**
