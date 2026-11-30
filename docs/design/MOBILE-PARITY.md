@@ -1,6 +1,6 @@
 # Android ↔ iOS parity (2026-11-30)
 
-What each mobile app has, where they differ, what was aligned in this round and what is left.
+What each mobile app has, where they differ, what was aligned in this round (Android + docs: #346, iOS: #345) and what is left.
 The shared look both follow: [`MOBILE-DESIGN.md`](MOBILE-DESIGN.md).
 
 **How this was checked.**
