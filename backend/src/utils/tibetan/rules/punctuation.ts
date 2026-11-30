@@ -44,6 +44,8 @@ const FINAL_AUX = new Set(['ཡིན', 'མིན', 'རེད', 'ཡོད', '
 const STRONG_AUX = new Set(['ཡིན', 'མིན', 'རེད', 'ཡོད', 'མེད', 'སོང', 'བྱུང', 'དགོས']);
 /** Question particles after an auxiliary: ཡིན་ནམ, རེད་དམ, ཡོད་པས. */
 const QUESTION = new Set(['ནམ', 'དམ', 'པས']);
+/** Sentence-final (concluding) particles that are not also common noun endings. */
+const CONCLUDING = new Set(['གོ', 'ངོ', 'དོ', 'ནོ', 'རོ', 'སོ', 'ཏོ', 'འོ']);
 /**
  * After an auxiliary these continue the SAME sentence (nominaliser, connective, second auxiliary, negation),
  * so a space before them is a missed tsheg, not a missed shad: ཡོད པ་རེད, ཡོད རེད, ཡིན ན.
@@ -63,6 +65,9 @@ function endsSentence(ctx: RuleContext, sy: Syl, strong: boolean): boolean {
   const before = ctx.prev(sy.i);
   if (!before) return false;
   if (QUESTION.has(sy.t) && FINAL_AUX.has(before.t)) return true;
+  // a concluding particle after a verb or auxiliary: བྲིས་སོ, ཡིན་ནོ, ཐོབ་དོ (reviewed answers end sentences like this).
+  // WHY not མོ / བོ / ལོ: they also end nouns after a verb-looking syllable (རྒྱལ་མོ "queen", ལོ "year").
+  if (CONCLUDING.has(sy.t) && (VERB_FORMS.has(before.t) || FINAL_AUX.has(before.t))) return true;
   // a negated verb is a finite verb: མ་ཐོན, མི་འགྲོ. WHY not any verb: a heading can end in one (སློབ་སྦྱོང).
   return (before.t === 'མ' || before.t === 'མི') && VERB_FORMS.has(sy.t);
 }

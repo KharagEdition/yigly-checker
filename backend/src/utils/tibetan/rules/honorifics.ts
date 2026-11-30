@@ -740,6 +740,17 @@ function checkLightVerb(ctx: RuleContext, i: number, s: State, push: Push): void
 
 /** HON-08 (honorific noun + plain verb) and HON-09 (plain noun + honorific verb), for the listed compounds. */
 function checkCompound(ctx: RuleContext, i: number, s: State, push: Push): void {
+  // HON-01, own meal in honorific: ངས་ཞལ་ལག་མཆོད / བཞེས → ངས་ཁ་ལག་བཟས (reviewer round 2, 2026-11-30). Both words go
+  // plain. Only when the writer is clearly the doer and nothing is given to a respected person (that would be ཕུལ).
+  if (s.doer?.who === 'self' && s.link !== 'switch' && !s.respRecipient && ctx.wordAt(i, 'ཞལ་ལག')) {
+    const v = ctx.next(i, 2);
+    const tail = v && ['མཆོད', 'བཞེས'].includes(v.t) ? tailOf(ctx, v.i) : null;
+    if (v && tail && ctx.syls[i + 1].sep === 'tsheg') {
+      const eat = tail.past ? 'བཟས' : 'ཟ';
+      push(verbFinding(ctx, ctx.syls[i].s, v.i, tail, [eat], 'ཁ་ལག་', { ruleId: 'HON-01', action: 'auto', subtype: SELF, explanation: `ཞལ་ལག་${v.t} is honorific; for your own meal write ཁ་ལག་${eat}.` }));
+      return;
+    }
+  }
   for (const [noun, verbs, hon] of HON_NOUN_VERB) {
     if (!ctx.wordAt(i, noun)) continue;
     const v = ctx.next(i, noun.split('་').length);
@@ -876,8 +887,36 @@ function checkSick(ctx: RuleContext, i: number, s: State, push: Push): void {
   }
 }
 
+/** Titles for which "he is a …" suggests the respectful ཁོང (strong titles, and a teacher). */
+const POLITE_PRONOUN_TITLES: ReadonlyArray<string> = [...TITLES.filter(([, strong]) => strong).map(([t]) => t), 'དགེ་རྒན'];
+
+/**
+ * HON-16 (FLAG): "ཁོ / ཁོ་མོ is a teacher / lama …": a respected person is spoken of as ཁོང. Reviewer round 2
+ * (2026-11-30): ཁོ་སློབ་དཔོན་རེད → ཁོང་སློབ་དཔོན་རེད. Only the plain "X is Y" clause, where the title is what the
+ * person IS; a flag, because which pronoun to use for a person stays the writer's choice (model-veto.ts keeps the
+ * writer's pronoun for the same reason).
+ */
+function politePronoun(ctx: RuleContext, out: RuleFinding[]): void {
+  for (const c of ctx.syls) {
+    if (!c.clauseEnd || !['ཡིན', 'རེད'].includes(c.t)) continue;
+    let a = c.i;
+    while (a > 0 && !ctx.syls[a - 1].clauseEnd) a--;
+    const p = ctx.syls[a];
+    if (p.t !== 'ཁོ' || p.guarded || p.sep !== 'tsheg') continue;
+    const herself = ctx.syls[a + 1]?.t === 'མོ';
+    const k = herself ? a + 2 : a + 1;
+    if (k >= c.i || NOT_A_PRONOUN_BEFORE['ཁོ']?.has(ctx.syls[a + 1]?.t ?? '')) continue;
+    const middle = ctx.syls.slice(k, c.i).map((s) => s.t).join('་');
+    const title = POLITE_PRONOUN_TITLES.find((t) => middle === t || middle.startsWith(`${t}་`) || middle.endsWith(`་${t}`));
+    if (!title) continue;
+    const end = herself ? ctx.syls[a + 1].e : p.e;
+    out.push({ ruleId: 'HON-16', action: 'flag', start: p.s, end, replacement: 'ཁོང', options: ['ཁོང'], type: 'honorific', subtype: MISMATCH, explanation: `A ${title} is usually spoken of with the respectful ཁོང instead of ${herself ? 'ཁོ་མོ' : 'ཁོ'}.` });
+  }
+}
+
 function detect(ctx: RuleContext): RuleFinding[] {
   const out: RuleFinding[] = [];
+  politePronoun(ctx, out);
   let from = 0;
   for (let i = 0; i < ctx.syls.length; i++) {
     if (endsSentence(ctx.syls[i])) {

@@ -239,6 +239,8 @@ function detectAuxPa(ctx: RuleContext): RuleFinding[] {
 // ── NEW-PART-17 / 18: conditional གལ་ཏེ / གལ་སྲིད … ན ──────────────────────────────────────────────────────
 
 const CONDITION_ENDS = words('ན ནའང ཚེ རུང དུས སྐབས ཀྱང ཡང');
+/** དུས as the first syllable of a noun (དུས་ཚོད "time", དུས་ཆེན "festival") is not "when". */
+const TIME_NOUN_AFTER_DUS = words('ཚོད ཆེན རབས ཡུན སྐབས ཐོག རྒྱུན');
 
 function detectConditional(ctx: RuleContext): RuleFinding[] {
   const out: RuleFinding[] = [];
@@ -259,7 +261,7 @@ function detectConditional(ctx: RuleContext): RuleFinding[] {
     if (ctx.prev(s.i)) continue;
     let has = false;
     let k = n.i + 1;
-    for (; k < syls.length && syls[k].clause === s.clause; k++) if (CONDITION_ENDS.has(syls[k].t) || /^ན(འང|་)?$/.test(syls[k].t) || syls[k].t.endsWith('ན་')) has = true;
+    for (; k < syls.length && syls[k].clause === s.clause; k++) if ((CONDITION_ENDS.has(syls[k].t) && !(syls[k].t === 'དུས' && TIME_NOUN_AFTER_DUS.has(syls[k + 1]?.t ?? ''))) || /^ན(འང|་)?$/.test(syls[k].t) || syls[k].t.endsWith('ན་')) has = true;
     // WHY: a clause too short to hold a condition is a heading or cut text.
     if (has || k - n.i < 3) continue;
     out.push(flag('NEW-PART-17', s.s, n.e, [], 'grammar', 'conditional_form', `A clause that starts with གལ་${n.t} "if" needs ན (or ཚེ) at the end of the condition.`));

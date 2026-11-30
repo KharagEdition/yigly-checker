@@ -448,6 +448,10 @@ const CLAUSE_BREAK: ReadonlySet<string> = new Set([
   'ཙང', 'དུས', 'སྐབས', 'རྗེས', 'ཚེ', 'ཟེར', 'ཞེས', 'ཅེས', 'ལབ', 'གསུངས', 'བསམས', 'སྙམ', 'མཁན', 'ནའང', 'ཏེ', 'སྟེ', 'ཞིང', 'ཅིང', 'ཤིང', 'སྟབས', 'ཕྱིན',
 ]);
 const EMBEDDED: ReadonlySet<string> = new Set(['ཡོད', 'ཡིན', 'རེད', 'འདུག', 'མེད', 'མིན', 'རྒྱུ', 'དགོས', 'འཆར']);
+/** Second syllables that make ཞིང / ཤིང a noun (field, farmer, tree, wood). */
+const NOUN_AFTER_ZHING: ReadonlySet<string> = new Set(['ཁ', 'ཁར', 'ཁའི', 'ཁས', 'པ', 'པས', 'པའི', 'ལས', 'ཚོང', 'སྡོང', 'ཐོག', 'ཆ', 'ཁང']);
+/** Everyday nouns ending in པ / བ, whose genitive (ཁང་པའི) is not a relative clause. */
+const NOUN_PA: ReadonlySet<string> = new Set(['ཁང་པ', 'སློབ་གྲྭ་པ', 'ཞིང་པ', 'གྲྭ་པ', 'སྨན་པ', 'བོད་པ', 'ཆར་པ', 'ལག་པ', 'རྐང་པ', 'གྲོགས་པ', 'ཟླ་བ', 'རྣ་བ', 'ཚོང་པ', 'འབྲོག་པ', 'མགྲོན་པོ']);
 /** Saying and thinking: the time word usually belongs to what was said, not to the saying. */
 const SPEECH_VERBS: ReadonlySet<string> = new Set(['གསུངས', 'གསུང', 'ཟེར', 'བཤད', 'ཤོད', 'ལབ', 'ཞུས', 'ཞུ', 'བསམས', 'སེམས', 'དྲིས', 'འདྲི']);
 const SICK_NEXT: ReadonlySet<string> = new Set(['ནས', 'གི', 'ཀྱི', 'སོང', 'བྱུང', 'ཚ', 'ནིང']);
@@ -460,8 +464,14 @@ function clauseBreakBetween(ctx: RuleContext, from: number, to: number, strict: 
   for (let k = from; k < to; k++) {
     const t = ctx.syls[k].t;
     const prev = k > from ? ctx.syls[k - 1].t : '';
-    if (CLAUSE_BREAK.has(t) && !(t === 'ཕྱིན' && !strict)) return true;
-    if (/[པབ]འི$/.test(t)) return true; // relative clause: ཁ་སང་ཉོས་པའི་དེབ
+    // ཞིང / ཤིང as the first syllable of a noun is not the connective: ཞིང་ཁ "field", ཞིང་པ "farmer", ཤིང་སྡོང "tree"
+    // (found by the rule-case drafts, 2026-11-30: ཁོ་ཁ་སང་ཞིང་ཁར་འགྲོ་གི་རེད was not flagged)
+    const nounStart = (t === 'ཞིང' || t === 'ཤིང') && NOUN_AFTER_ZHING.has(ctx.syls[k + 1]?.t ?? '') && ctx.syls[k].sep === 'tsheg';
+    if (CLAUSE_BREAK.has(t) && !(t === 'ཕྱིན' && !strict) && !nounStart) return true;
+    // relative clause: ཁ་སང་ཉོས་པའི་དེབ (not a noun ending in པ / བ: ཁང་པའི་ནང "inside the house")
+    if (/[པབ]འི$/.test(t) && !(prev && !isTableVerb(prev) && NOUN_PA.has(`${prev}་${t.slice(0, -2)}`))) return true;
+    // verb + རྒྱུའི / རྒྱུར: "to go" clause (…འགྲོ་རྒྱུའི་ཐག་བཅད): a time word before it dates that verb, not the main one
+    if (t === 'རྒྱུའི' || t === 'རྒྱུར') return true;
     if (t === 'ན' && (strict ? ctx.syls[k + 1]?.t !== 'ནིང' : !SICK_NEXT.has(ctx.syls[k + 1]?.t ?? ''))) return true;
     if (strict && ['ནས', 'ཀྱང', 'ཡང'].includes(t) && isTableVerb(prev) && !NEVER_VERB.has(prev)) return true;
     // an auxiliary before the final verb closes an embedded statement: སང་ཉིན་ཚོགས་འདུ་ཡོད་གསུངས་པ་རེད "said there is a meeting tomorrow"
@@ -630,6 +640,58 @@ function personAuxiliary(ctx: RuleContext): RuleFinding[] {
   return out;
 }
 
+/** Pronouns that may open a "X is Y" sentence, by person. ཁོ་མོ, ང་ཚོ, ཁོང་ཚོ are the pronoun plus PRONOUN_TAIL-like syllables. */
+const COPULA_FIRST: ReadonlySet<string> = new Set(['ང', 'ངེད']);
+const COPULA_THIRD: ReadonlySet<string> = new Set(['ཁོ', 'ཁོང']);
+const COPULA_TAIL: ReadonlySet<string> = new Set(['ཚོ', 'རང', 'མོ', 'གཉིས', 'ཅག']);
+/** Between the pronoun and the copula these mean it is not a plain "X is Y" (a doer, place, receiver, source, verb chain). */
+const NOT_EQUATIONAL: ReadonlySet<string> = new Set([
+  'གིས', 'ཀྱིས', 'གྱིས', 'ཡིས', 'ལ', 'ར', 'དུ', 'ཏུ', 'སུ', 'རུ', 'ནས', 'ལས', 'གི', 'ཀྱི', 'གྱི', 'འི', 'ཡི', 'ནི', 'དང', 'ཀྱང', 'ཡང', 'ན', 'ཙམ', 'ལྟར',
+]);
+
+/**
+ * VERB-PER-04: "X is Y" with a pronoun subject (no verb): ང / ང་ཚོ takes ཡིན, ཁོ / ཁོང / ཁོ་མོ takes རེད in everyday
+ * Tibetan. Reviewer round 2 (2026-11-30): ཁོ་སློབ་དཔོན་ཡིན → ཁོ་སློབ་དཔོན་རེད, ང་བོད་པ་རེད → ང་བོད་པ་ཡིན.
+ * Only the plain shape is touched: the clause starts with the bare pronoun (no ergative, no case particle after it),
+ * then one to five syllables of noun phrase with no particle, no verb before the copula, then ཡིན / རེད / མིན / མ་རེད
+ * and the end of the clause. Literary writing uses ཡིན for every person (ཁོ་ནི་…ཞིག་ཡིན in the reviewed answers), so a
+ * third-person ཡིན is left alone when the clause has ནི (excluded above) or the text uses literary endings; a
+ * first-person རེད is never right in this shape.
+ */
+function copulaPerson(ctx: RuleContext): RuleFinding[] {
+  const out: RuleFinding[] = [];
+  const literary = ctx.syls.some((s) => s.clauseEnd && /^(ངོ|སོ|དོ|ནོ|བོ|མོ|རོ|ལོ|གོ|འོ|ཏོ)$/.test(s.t)) || ctx.syls.some((s) => s.t === 'ནི');
+  for (const c of ctx.syls) {
+    if (!c.clauseEnd) continue;
+    const neg = c.t === 'རེད' && ctx.syls[c.i - 1]?.t === 'མ';
+    if (!['ཡིན', 'རེད', 'མིན'].includes(c.t)) continue;
+    const copStart = neg ? c.i - 1 : c.i;
+    const [a] = clauseBounds(ctx, c.i);
+    const p = ctx.syls[a].t;
+    const person = COPULA_FIRST.has(p) ? 1 : COPULA_THIRD.has(p) ? 3 : null;
+    if (person === null) continue;
+    let k = a + 1;
+    while (k < copStart && COPULA_TAIL.has(ctx.syls[k].t)) k++;
+    // ཁོ་མོ is third person even though མོ is a tail; ང་མོ is not a word
+    if (person === 1 && ctx.syls[a + 1]?.t === 'མོ') continue;
+    const n = copStart - k;
+    if (n < 1 || n > 5) continue;
+    const between = ctx.syls.slice(k, copStart);
+    if (between.some((s) => NOT_EQUATIONAL.has(s.t) || s.sep !== 'tsheg' || s.guarded)) continue;
+    // a verb (or verb + པ / བ) right before the copula is VERB-PER-01 / 02 territory
+    const last = between[between.length - 1].t;
+    const beforeLast = between.length > 1 ? between[between.length - 2].t : '';
+    if (isTableVerb(last) || CONNECTORS.has(last) || ((last === 'པ' || last === 'བ') && isTableVerb(beforeLast) && !['བོད', 'ཕྱི', 'ནང'].includes(beforeLast))) continue;
+    const isYin = c.t === 'ཡིན' || c.t === 'མིན';
+    if (person === 1 && !isYin) {
+      out.push(over(ctx, 'VERB-PER-04', 'auto', 'verb_auxiliary', copStart, c.i, [neg ? 'མིན' : 'ཡིན'], `With "I / we" the copula is ${neg ? 'མིན' : 'ཡིན'}, not ${neg ? 'མ་རེད' : 'རེད'}.`));
+    } else if (person === 3 && isYin && !literary) {
+      out.push(over(ctx, 'VERB-PER-04', 'auto', 'verb_auxiliary', copStart, c.i, [c.t === 'མིན' ? 'མ་རེད' : 'རེད'], `With "he / she / they" everyday Tibetan uses ${c.t === 'མིན' ? 'མ་རེད' : 'རེད'}; ${c.t} is for "I / we".`));
+    }
+  }
+  return out;
+}
+
 const rule = (id: string, detect: (ctx: RuleContext) => RuleFinding[]): TibetanRule => ({ id, group: 'verb', detect });
 
 /** In priority order: the automatic fixes first, so a flag never hides one. */
@@ -650,4 +712,5 @@ export const VERB_RULES: TibetanRule[] = [
   rule('VERB-TIME-01', futureTimeWord),
   rule('VERB-TIME-02', pastTimeWord),
   rule('VERB-PER-01', personAuxiliary),
+  rule('VERB-PER-04', copulaPerson),
 ];
