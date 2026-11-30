@@ -24,7 +24,8 @@ enum AppLanguage {
     static let english = "en"
     static let tibetan = "bo"
 
-    static var defaults: UserDefaults { UserDefaults(suiteName: AppConfig.appGroupID) ?? .standard }
+    /// Created once: `code` is read on every string lookup (Bundle.main override), so no new suite per call.
+    static let defaults: UserDefaults = UserDefaults(suiteName: AppConfig.appGroupID) ?? .standard
 
     /// "en" or "bo": the saved choice, else Tibetan only when the device prefers it.
     static var code: String {
