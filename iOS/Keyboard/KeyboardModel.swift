@@ -177,7 +177,7 @@ final class KeyboardModel: ObservableObject {
 
     private var baseRows: KeyRows {
         let globe = host?.needsInputModeSwitchKey ?? true
-        let returnLabel = host?.returnKeyLabel ?? "return"
+        let returnLabel = host?.returnKeyLabel ?? L("return")
         switch script {
         case .english:
             return EnglishLayout.rows(page: page, showGlobe: globe, returnLabel: returnLabel)

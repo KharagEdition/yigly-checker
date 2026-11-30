@@ -16,6 +16,8 @@ final class AssistantModel: ObservableObject {
     enum Feature: String, CaseIterable, Identifiable {
         case check = "Review", rewrite = "Rewrite", humanize = "Humanize", translate = "Translate"
         var id: String { rawValue }
+        /// Tab label in the app language (the raw value is its English key).
+        var title: String { L(rawValue) }
     }
 
     /// State of a one-shot feature (Check, Translate, Humanize).

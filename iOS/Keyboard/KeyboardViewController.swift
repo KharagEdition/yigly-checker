@@ -9,7 +9,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardHost {
     private lazy var model = KeyboardModel()
     private lazy var proxyDocument = ProxyDocument(controller: self)
     private lazy var feedback = KeyFeedbackPlayer()
-    private var hosting: UIHostingController<KeyboardRootView>?
+    private var hosting: UIHostingController<LocalizedKeyboardRoot>?
     private var heightConstraint: NSLayoutConstraint?
 
     /// A `UIInputView` that adopts `UIInputViewAudioFeedback`, which
@@ -33,7 +33,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardHost {
             (self?.hasFullAccess ?? false) && consent.isGranted
         }, identified: { consent.isGranted })
 
-        let hosting = UIHostingController(rootView: KeyboardRootView(model: model, assistant: model.assistant))
+        AppLanguage.installBundleOverride()
+        let hosting = UIHostingController(rootView: LocalizedKeyboardRoot(model: model, language: AppLanguage.code))
         self.hosting = hosting
         hosting.view.backgroundColor = .clear
         hosting.view.translatesAutoresizingMaskIntoConstraints = false
@@ -73,6 +74,11 @@ final class KeyboardViewController: UIInputViewController, KeyboardHost {
         super.viewWillAppear(animated)
         // The switches may have changed in the app while the keyboard was hidden.
         feedback.reload(hasFullAccess: hasFullAccess)
+        // The interface language may have changed in the app (AppLanguage, App Group).
+        let language = AppLanguage.code
+        if let hosting, hosting.rootView.language != language {
+            hosting.rootView = LocalizedKeyboardRoot(model: model, language: language)
+        }
         model.applySettings()
         updateHeight()
         applyTheme()
@@ -207,15 +213,28 @@ final class KeyboardViewController: UIInputViewController, KeyboardHost {
 
     var returnKeyLabel: String {
         switch textDocumentProxy.returnKeyType ?? .default {
-        case .go: return "go"
-        case .search, .google, .yahoo: return "search"
-        case .send: return "send"
-        case .done: return "done"
-        case .next: return "next"
-        case .join: return "join"
-        case .route: return "route"
-        default: return "return"
+        case .go: return L("go")
+        case .search, .google, .yahoo: return L("search")
+        case .send: return L("send")
+        case .done: return L("done")
+        case .next: return L("next")
+        case .join: return L("join")
+        case .route: return L("route")
+        default: return L("return")
         }
+    }
+}
+
+/// The keyboard in the app's interface language (`AppLanguage`): English or Tibetan labels.
+/// Rebuilt by `viewWillAppear` when the language changed in the app.
+struct LocalizedKeyboardRoot: View {
+    let model: KeyboardModel
+    let language: String
+
+    var body: some View {
+        KeyboardRootView(model: model, assistant: model.assistant)
+            .environment(\.locale, Locale(identifier: language))
+            .id(language)
     }
 }
 

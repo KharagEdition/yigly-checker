@@ -72,7 +72,7 @@ private struct CheckTab: View {
             HStack(alignment: .lastTextBaseline) {
                 Text("Review suggestions").font(.system(size: 15, weight: .semibold)).foregroundColor(Palette.ink)
                 Spacer(minLength: 4)
-                Text(AssistantReview.countLabel(corrections.count))
+                Text(corrections.count == 1 ? L("1 suggestion") : L("%lld suggestions", corrections.count))
                     .font(.system(size: 12)).foregroundColor(Palette.ink3)
             }
             ScrollView {
@@ -148,8 +148,8 @@ private struct StateMessage<Actions: View>: View {
                 .frame(width: 44, height: 44)
                 .background(Circle().fill(Palette.paper))
                 .overlay(Circle().stroke(Palette.line, lineWidth: 1))
-            Text(title).font(.system(size: 15, weight: .semibold)).foregroundColor(Palette.ink)
-            Text(text).font(.system(size: 13)).foregroundColor(Palette.ink2).multilineTextAlignment(.center)
+            Text(L(title)).font(.system(size: 15, weight: .semibold)).foregroundColor(Palette.ink)
+            Text(L(text)).font(.system(size: 13)).foregroundColor(Palette.ink2).multilineTextAlignment(.center)
             actions.padding(.top, 6)
         }
         .frame(maxWidth: .infinity)
@@ -252,7 +252,7 @@ private struct CorrectionCard: View {
                     Text(correction.original).foregroundColor(Palette.ink2)
                     Image(systemName: "arrow.right").font(.system(size: 10)).foregroundColor(Palette.ink3)
                 }
-                Text(correction.replacement.isEmpty ? "(remove)" : correction.replacement)
+                Text(correction.replacement.isEmpty ? L("(remove)") : correction.replacement)
                     .fontWeight(.semibold)
                     .foregroundColor(Palette.ink)
             }
@@ -361,7 +361,7 @@ private struct RewriteTab: View {
                 }
                 if state.canAskForMore {
                     Button(action: assistant.moreVersions) {
-                        Label("3 more \(state.selected.title) versions", systemImage: "arrow.clockwise")
+                        Label(L("3 more %@ versions", L(state.selected.title)), systemImage: "arrow.clockwise")
                             .lineLimit(1)
                     }
                     .buttonStyle(.yiglySecondary)
@@ -385,7 +385,7 @@ private struct Tile: View {
         Button(action: action) {
             VStack(spacing: 2) {
                 Image(systemName: style.symbol).font(.system(size: 13))
-                Text(style.title).font(.system(size: 11)).lineLimit(1).minimumScaleFactor(0.8)
+                Text(L(style.title)).font(.system(size: 11)).lineLimit(1).minimumScaleFactor(0.8)
             }
             .foregroundColor(selected ? Palette.paper : Palette.ink2)
             .frame(maxWidth: .infinity)
@@ -397,7 +397,7 @@ private struct Tile: View {
         .buttonStyle(.plain)
         .disabled(!enabled)
         .opacity(enabled ? 1 : 0.4)
-        .accessibilityLabel(style.title)
+        .accessibilityLabel(L(style.title))
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
     }
 }
@@ -430,7 +430,7 @@ private struct HumanizeTab: View {
             HStack(spacing: 6) {
                 ForEach(HumanizeChoice.allCases) { choice in
                     let ready = choice.isReady(voiceSample: assistant.preferences.voiceSample)
-                    Chip(title: choice == .myVoice && !ready ? "My voice · add sample" : choice.title,
+                    Chip(title: choice == .myVoice && !ready ? L("My voice · add sample") : L(choice.title),
                          selected: assistant.humanizeChoice == choice) {
                         assistant.humanizeChoice = choice
                     }
@@ -446,7 +446,8 @@ private struct HumanizeTab: View {
                     NoticeCard(icon: "crown", text: "Humanize is part of Premium.", upgrade: true)
                 } else if !assistant.voiceSampleReady {
                     NoticeCard(icon: "person.wave.2",
-                               text: "My voice needs a sample of at least \(HumanizeChoice.minVoiceSampleLength) characters. Add a sample in Profile: open the Yigly Checker app › Profile › Writing preferences › My voice.")
+                               text: L("My voice needs a sample of at least %lld characters. Add a sample in Profile: open the Yigly Checker app › Profile › Writing preferences › My voice.",
+                                       HumanizeChoice.minVoiceSampleLength))
                 } else {
                     switch assistant.humanizePhase {
                     case .idle, .allGood, .corrections, .aiUnavailable:
@@ -538,11 +539,11 @@ private struct TranslateTab: View {
         }
     }
 
+    /// Tibetan is always བོད་ཡིག (as before); the others in the app language.
     static func title(_ target: String) -> String {
         switch target {
-        case "en": return "English"
         case "bo": return "བོད་ཡིག"
-        default: return target.capitalized
+        default: return LocalizedNames.language(target)
         }
     }
 }
@@ -681,7 +682,8 @@ private struct NoticeCard: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .top, spacing: 8) {
                 Image(systemName: icon).font(.system(size: 13)).foregroundColor(Palette.ink)
-                Text(text).font(.system(size: 13)).foregroundColor(Palette.ink2)
+                // English messages (literals, the model, YiglyCore) in the app language.
+                Text(LMessage(text)).font(.system(size: 13)).foregroundColor(Palette.ink2)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if upgrade {
@@ -707,7 +709,7 @@ private struct Hint: View {
     let text: String
 
     var body: some View {
-        Text(text)
+        Text(L(text))
             .font(.system(size: 12))
             .foregroundColor(Palette.ink3)
             .multilineTextAlignment(.center)

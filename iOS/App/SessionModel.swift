@@ -254,6 +254,17 @@ final class SessionModel: ObservableObject {
             SharedPreferencesStore().save(profile?.preferences)
             // The keyboard sends events only with the account's analytics consent.
             AnalyticsConsent().save((profile ?? Profile()).analyticsConsent)
+            // The account's interface language applies on this phone; one picked on the sign-in
+            // screen before this sign-in is sent to the account instead (AppLanguage.reconcile).
+            if let pending = AppLanguage.reconcile(account: profile?.preferences?.interfaceLanguage) {
+                let patch = ProfilePatch(preferences: Profile.Preferences(interfaceLanguage: pending))
+                do {
+                    _ = try await api.updateProfile(patch)
+                    AppLanguage.clearPickedSignedOut()
+                } catch {
+                    // Sent again the next time the profile loads.
+                }
+            }
         } catch {
             // Offline or signed out: keep what the keyboard already has.
         }

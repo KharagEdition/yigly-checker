@@ -150,7 +150,7 @@ private struct BarButton: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(label)
+        .accessibilityLabel(L(label))
     }
 }
 
@@ -203,7 +203,7 @@ private struct FeatureTabs: View {
                 let selected = assistant.feature == feature
                 Button { assistant.select(feature) } label: {
                     HStack(spacing: 3) {
-                        Text(feature.rawValue)
+                        Text(feature.title)
                         if feature == .humanize && assistant.humanizeLocked {
                             Image(systemName: "crown").font(.system(size: 9))
                         }

@@ -68,7 +68,7 @@ enum EnglishLayout {
     /// Without the globe (iPhones with Face ID, where the system bar switches keyboards) comma and
     /// period sit either side of space, as on the Android keyboard.
     static func bottomRow(pageKey: KeySpec, scriptLabel: String, showGlobe: Bool,
-                          returnLabel: String, spaceLabel: String = "space") -> [KeySpec] {
+                          returnLabel: String, spaceLabel: String = L("space")) -> [KeySpec] {
         var row = [pageKey]
         if showGlobe { row.append(KeySpec("🌐", .nextKeyboard, width: 1.25, style: .function)) }
         row.append(KeySpec(scriptLabel, .switchScript, width: 1.25, style: .function))

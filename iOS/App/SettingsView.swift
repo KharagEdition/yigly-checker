@@ -62,7 +62,7 @@ struct SettingsView: View {
                         Text("Keyboard height")
                         Picker("Keyboard height", selection: $keyboardHeight) {
                             ForEach(KeyboardHeight.allCases, id: \.self) { height in
-                                Text(height.title).tag(height.rawValue)
+                                Text(L(height.title)).tag(height.rawValue)
                             }
                         }
                         .pickerStyle(.segmented)
@@ -138,6 +138,7 @@ struct SettingsView: View {
 }
 
 /// A settings row title with a one-line description under it, as on Android.
+/// Both are English keys, shown in the app language (`L`).
 private struct SettingLabel: View {
     let title: String
     let detail: String
@@ -149,8 +150,8 @@ private struct SettingLabel: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(title)
-            Text(detail).font(.footnote).foregroundColor(.secondary)
+            Text(L(title))
+            Text(L(detail)).font(.footnote).foregroundColor(.secondary)
         }
     }
 }

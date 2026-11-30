@@ -83,7 +83,8 @@ final class ProfileModel: ObservableObject {
             loadError = (error as? LocalizedError)?.errorDescription ?? "Couldn't load your profile."
         }
         if let quota = try? await quota {
-            plan = PlanSummary(quota: quota)
+            // Words, dates and numbers in the app language (`AppLanguage`).
+            plan = PlanSummary(quota: quota, locale: AppLanguage.locale, text: AppLanguage.textFormat)
         }
         do {
             let loaded = try await profile ?? Profile()
@@ -92,6 +93,13 @@ final class ProfileModel: ObservableObject {
                 self.profile = loaded
             }
             sharedPreferences.save(loaded.preferences)
+            // The account's interface language is applied here, or the one picked on the
+            // sign-in screen is sent to the account.
+            if let pending = AppLanguage.reconcile(account: loaded.preferences?.interfaceLanguage) {
+                AppLanguage.clearPickedSignedOut()
+                setPreference { $0.interfaceLanguage = pending }
+                save(.interfaceLanguage)
+            }
         } catch {
             if loadError == nil {
                 loadError = (error as? LocalizedError)?.errorDescription ?? "Couldn't load your profile."
@@ -209,9 +217,13 @@ final class ProfileModel: ObservableObject {
 
     // MARK: - Editing helpers
 
-    /// Interface language picked: saves it and sends `ui_language_changed` (en/bo).
+    /// Interface language picked: saves it to the account, applies it on this phone (app and
+    /// keyboard, `AppLanguage`) and sends `ui_language_changed` (en/bo).
     func setInterfaceLanguage(_ language: String, from previous: String) {
         setPreference { $0.interfaceLanguage = language }
+        save(.interfaceLanguage)
+        AppLanguage.clearPickedSignedOut()
+        AppLanguage.set(language)
         Analytics.shared.track(.uiLanguageChanged, ["from": .string(previous), "to": .string(language)],
                                screen: "profile")
     }
