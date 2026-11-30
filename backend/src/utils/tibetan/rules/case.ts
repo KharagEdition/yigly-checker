@@ -354,6 +354,13 @@ function placeEndingAt(ctx: RuleContext, e: number, lastAs?: string): number {
  * CASE-03 in context: a la-don written སུ after a syllable that does not end in ས (ཁྱིམ་སུ → ཁྱིམ་དུ,
  * ལྷ་ས་སུ → ལྷ་སར). སུ is also "who", so the legacy rule never touches it.
  */
+/** Time words after which a separate སུ is "who" (སང་ཉིན་སུ་འགྲོ "who will go tomorrow"). */
+const WHO_AFTER_TIME = ['སང་ཉིན', 'དེ་རིང', 'ཁ་སང', 'གནངས་ཉིན', 'ད་ལྟ', 'སང་ཞོགས', 'ད་ནང', 'དོ་དགོང'];
+const wordEndsAt = (ctx: RuleContext, i: number, w: string): boolean => {
+  const n = w.split('་').length;
+  return i - n + 1 >= 0 && ctx.wordAt(i - n + 1, w);
+};
+
 function detectLadonSu(ctx: RuleContext): RuleFinding[] {
   const out: RuleFinding[] = [];
   for (const s of ctx.syls) {
@@ -368,6 +375,9 @@ function detectLadonSu(ctx: RuleContext): RuleFinding[] {
     if (LEX.AFTER_WHO.has(n.t) || n.t.startsWith('ཡིན') || n.t.startsWith('ཡོད')) continue;
     // མི་སུ "which person", ཁྱེད་རང་སུ, …ལ་སུ: "who" after a person word or a case particle
     if (LEX.BEFORE_WHO.has(p.t)) continue;
+    // སང་ཉིན་སུ་འགྲོ "who will go tomorrow": after a time word སུ is "who" (found by the rule-case drafts, 2026-11-30).
+    // Not done for a word ending in ར (སློབ་གྲྭར་སུ "who … to school"): སྐོར, ཁྱེར, བར end in ར too and do take a la-don.
+    if (WHO_AFTER_TIME.some((w) => wordEndsAt(ctx, p.i, w))) continue;
     // ལས་ཁུང་སུ is a misspelled ལས་ཁུངས་སུ "to the office": the spelling is wrong, not the particle
     if (p.t === 'ཁུང' && ctx.prev(p.i)?.t === 'ལས') continue;
     const want = ladonFor(cls);
@@ -832,6 +842,8 @@ function detectMissingErgative(ctx: RuleContext): RuleFinding[] {
       }
       const verb = ctx.syls[main].t;
       if (!finishedTransitive(verb, ending, part.linked)) continue;
+      // ཟེར་བ་རེད "is called" (ཁོ་མོ་སྒྲོལ་མ་ཟེར་བ་རེད) and hearsay ཟེར take no ergative (rule-case drafts, 2026-11-30)
+      if (verb === 'ཟེར') continue;
       const found = findBareSubject(ctx, part.start, main);
       if (!found) continue;
       const { subj } = found;
@@ -1028,6 +1040,42 @@ function detectGenitiveForErgative(ctx: RuleContext): RuleFinding[] {
   return out;
 }
 
+/** Countries, regions and cities: names that are rarely the doer of a sentence. */
+const PLACE_NAMES: ReadonlyArray<string> = [
+  'བོད', 'འབྲུག', 'རྒྱ་གར', 'རྒྱ་ནག', 'བལ་ཡུལ', 'ལྷ་ས', 'ཨ་རི', 'དབྱིན་ཇི', 'ཉི་ཧོང', 'ཧོར', 'ལ་དྭགས', 'མདོ་སྨད', 'མདོ་སྟོད', 'དབུས་གཙང',
+  'ཨ་མདོ', 'གཞིས་ཀ་རྩེ', 'པེ་ཅིན', 'དྷ་རམ་ས་ལ', 'རྡོ་རྗེ་གདན', 'ཀ་ན་ཌ', 'ཡུ་རོབ', 'ཧྥ་རན་སི', 'འཇར་མན', 'རི་ཤི', 'ཀོ་རི',
+];
+/** Nouns that are "X's …" after a place: the history, culture, language, people … of a country. */
+const OF_A_PLACE: ReadonlyArray<string> = [
+  'ལོ་རྒྱུས', 'རིག་གཞུང', 'སྐད་ཡིག', 'སྐད', 'མི་མང', 'མི་རིགས', 'ས་ཁུལ', 'རྒྱལ་ས', 'ས་བབས', 'གནམ་གཤིས', 'ཟས་རིགས', 'སྲོལ་རྒྱུན',
+  'ཆོས་ལུགས', 'གྲོང་ཁྱེར', 'ཡུལ་ཕྱོགས', 'རི་ཆུ', 'དཔལ་འབྱོར', 'མཛེས་ལྗོངས', 'ཁ་ཟས', 'གོས་ཆས', 'ཡིག་རིགས', 'ས་ཁྲ', 'རྒྱལ་དར',
+];
+const ERG_TO_GEN: Readonly<Record<string, string>> = { གིས: 'གི', ཀྱིས: 'ཀྱི', གྱིས: 'གྱི', ཡིས: 'ཡི' };
+
+/**
+ * CASE-24 (AUTO): a place name + ergative + a noun that belongs to the place: the genitive was meant.
+ * འབྲུག་གིས་ལོ་རྒྱུས → འབྲུག་གི་ལོ་རྒྱུས "the history of Bhutan" (reviewer round 2, 2026-11-30). The noun list is
+ * the guard: a country can be a doer (རྒྱ་ནག་གིས་…བཟོས), but not of "history" or "language" right after it.
+ */
+function detectErgativeForGenitive(ctx: RuleContext): RuleFinding[] {
+  const out: RuleFinding[] = [];
+  for (const s of ctx.syls) {
+    const gen = ERG_TO_GEN[s.t];
+    if (!gen || s.guarded) continue;
+    const p = ctx.prev(s.i);
+    if (!p || p.sep !== 'tsheg') continue;
+    const place = PLACE_NAMES.find((w) => {
+      const n = w.split('་').length;
+      return s.i - n >= 0 && ctx.wordAt(s.i - n, w);
+    });
+    if (!place || s.sep !== 'tsheg') continue;
+    const nx = ctx.next(s.i);
+    if (!nx || !OF_A_PLACE.some((w) => ctx.wordAt(nx.i, w))) continue;
+    out.push(finding('CASE-24', 'auto', s.s, s.e, [gen], 'wrong_case', `"${place}'s …": before a noun that belongs to the place, use the genitive ${gen}, not the ergative ${s.t}.`));
+  }
+  return out;
+}
+
 // ───────────────────────────── the rule list ─────────────────────────────
 
 const rule = (id: string, group: 'particle' | 'case', detect: (ctx: RuleContext) => RuleFinding[]): TibetanRule => ({ id, group, detect });
@@ -1052,4 +1100,5 @@ export const CASE_RULES: TibetanRule[] = [
   rule('CASE-19', 'case', detectFromThan),
   rule('CASE-22', 'case', detectVerseForms),
   rule('CASE-23', 'case', detectGenitiveForErgative),
+  rule('CASE-24', 'case', detectErgativeForGenitive),
 ];

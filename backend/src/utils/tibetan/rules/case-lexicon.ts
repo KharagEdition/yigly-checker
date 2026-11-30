@@ -128,6 +128,7 @@ export const BEFORE_WHO = words('མི རང ལགས མཁན རྒན ལ
 export const AFTER_FIELD_OR_WOOD = words(`
   ཁ ཁར ཁའི ཏོག པ པས པའི ཁང ལས ཚལ སྡོང རྟ ཁམས མཁན གཞི ཆས བཟོ སྒྲོམ ལེབ ནགས རྩེ ཁྲོད འབྲས ཆ ཤུན
   གི ཀྱི གྱི གིས ཀྱིས གྱིས ལ ནས དང ནི དུ ཏུ ཆེན
+  རྨོས རྨོ འཐུ འཐུས བཏུས
 `);
 /** After ཞིང་ཁ these show that ཁ starts the next word (ཁ་པར phone, ཁ་ལག food, ཁ་སང yesterday), so ཞིང is not ཞིང་ཁ "field". */
 export const AFTER_KHA_WORD = words('པར ལག སང ཤས བརྡ ཆེམས བཏགས ཟས');

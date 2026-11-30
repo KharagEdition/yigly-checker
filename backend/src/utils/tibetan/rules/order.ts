@@ -9,6 +9,8 @@
  */
 import type { RuleContext, RuleFinding, TibetanRule } from './types';
 import { CONNECTORS, negBeforeCompound, verbPhraseStart } from './verbs';
+import { COMMON_WORDS } from '../data/common-words';
+import { VERBS, VERB_CLASS } from '../data/verbs';
 import { clauseBounds, clausePeople, endsSubjectOrTime, hasRole, isPlainVerb, isTableVerb, shadSafe, subjectPrefixEnd, timeWords } from './verb-lexicon';
 
 const tx = (ctx: RuleContext, i: number, n = 1): string => ctx.next(i, n)?.t ?? '';
@@ -63,8 +65,12 @@ const MANNER: ReadonlySet<string> = new Set(['ཡག་པོ', 'མགྱོག
 const INDEFINITE: ReadonlySet<string> = new Set(['ཞིག', 'ཅིག', 'ཤིག']);
 const AFTER_VERB: ReadonlySet<string> = new Set(['གི', 'ཀྱི', 'གྱི', 'པ', 'བ', 'རྒྱུ', 'དང', 'རོགས', 'ཤིག']);
 const MAX_TAIL = 8;
+/** ངས, ཁོས, ཁོང་གིས …: a syllable that is (or ends in) the ergative. */
+const ERGATIVE_SYLLABLE: ReadonlySet<string> = new Set(['ངས', 'ཁོས', 'ཁྱོས', 'མོས', 'ཚོས', 'གིས', 'ཀྱིས', 'གྱིས', 'ཡིས']);
+const isTransitive = (form: string): boolean =>
+  VERB_CLASS[form] === 'transitive' || VERBS.some((x) => x.transitive && [x.present, x.past, x.future, ...x.presentVariants, ...x.pastVariants].includes(form));
 
-type TailKind = 'time' | 'phrase' | 'manner' | 'object' | null;
+type TailKind = 'time' | 'phrase' | 'manner' | 'object' | 'bare' | null;
 
 /** What the syllables e+1..b after a finite verb phrase are, when they are clearly one stray phrase. */
 function tailKind(ctx: RuleContext, e: number, b: number): TailKind {
@@ -88,6 +94,8 @@ function tailKind(ctx: RuleContext, e: number, b: number): TailKind {
   if (n >= 2 && TIME_STARTS.some((w) => ctx.wordAt(e + 1, w)) && (PHRASE_END.has(last) || n <= 4)) return 'time';
   if (PHRASE_END.has(last) && n >= 2) return 'phrase';
   if (INDEFINITE.has(last) && n >= 2 && n <= 6) return 'object';
+  // a bare everyday noun (ཁ་ལག, དེབ) closing the sentence: the caller checks that the verb takes an object
+  if (n <= 3 && ctx.syls[b].clauseEnd && COMMON_WORDS.has(ctx.join(e + 1, b))) return 'bare';
   return null;
 }
 
@@ -100,8 +108,15 @@ function afterFinalVerb(ctx: RuleContext): RuleFinding[] {
     const e = finiteEnd(ctx, v.i);
     if (e < 0 || ctx.syls[e].clauseEnd) continue;
     const [a, b] = clauseBounds(ctx, v.i);
-    const kind = tailKind(ctx, e, b);
+    let kind = tailKind(ctx, e, b);
     if (!kind) continue;
+    const [a0] = clauseBounds(ctx, v.i);
+    // ངས་ཟོས་པ་ཡིན་ཁ་ལག → ངས་ཁ་ལག་ཟོས་པ་ཡིན (reviewer round 2, 2026-11-30): a noun after the final verb is its object
+    // only when the verb takes one and the doer is already named with the ergative (else it may start a new sentence)
+    if (kind === 'bare') {
+      if (!isTransitive(v.t) || !ctx.syls.slice(a0, v.i).some((s) => ERGATIVE_SYLLABLE.has(s.t))) continue;
+      kind = 'object';
+    }
     doneClause = v.clause;
     const tail = ctx.text.slice(ctx.syls[e + 1].s, ctx.syls[b].e);
     // a manner adverb goes straight before the verb; other phrases after the subject and the leading time words

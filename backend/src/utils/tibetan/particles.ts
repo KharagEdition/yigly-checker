@@ -148,6 +148,9 @@ function isLexicalException({ kind, prev, tok, next, next2, before2, atEnd, next
   if (prev.endsWith('འི')) return true;
   // Nor does a separate genitive / ergative take a second one (ཁོང་གི་གི is a doubled particle, not "གིའི").
   if ((kind === 'genitive' || kind === 'ergative') && DOUBLED_CASE_FORMS.has(prev)) return true;
+  // The same for a doubled concessive / la-don (བྱས་ཀྱང་ཀྱང, ཐོག་ཏུ་ཏུ): NEW-SENT-01 removes the second one; rewriting it
+  // (ཀྱང་ཡང, ཏུ་ཏུར) would hide the doubling (found by the rule-case drafts, 2026-11-30).
+  if ((kind === 'concessive' || kind === 'ladon') && prev === tok) return true;
   if (kind === 'genitive') {
     // WHY: the syllable starts a word (ཡི་གེ letter, also misspelled ཡི་གི; ཡི་རང rejoice; གི་གུ the vowel sign; གྱི་ལིང horse; ཀྱི་ཧུད alas).
     if (tok === 'ཡི' && next !== null && (next.startsWith('གེ') || next === 'གི')) return true;
@@ -267,7 +270,10 @@ export function detectParticleErrors(text: string): ParticleIssue[] {
         // sentence is the imperfective marker (འགྲོ་གི་མི་འདུག, spoken ང་འགྲོ་གི།): a genitive cannot end a sentence.
         const imperfective = kind === 'genitive' && tk.t === 'གི' && isPredicate(prev.t) && (atEnd || auxFollows(nextSyl, next2Syl));
         if (imperfective) break;
-        const accepted = (kind === 'genitive' && (tk.t === 'ཡི' || (nextSyl !== null && isAux(nextSyl)))) || (kind === 'ergative' && tk.t === 'ཡིས') || (kind === 'ladon' && tk.t === 'རུ');
+        // མི / མ after the particle is the negation of "verb + གི + མི་འདུག" only after a verb; after a noun it is the
+        // noun མི "person" (ས་ཁུལ་དེ་གྱི་མི་ཚོ → དེའི་མི་ཚོ, found by the rule-case drafts, 2026-11-30)
+        const negationAux = nextSyl === 'མི' || nextSyl === 'མ';
+        const accepted = (kind === 'genitive' && (tk.t === 'ཡི' || (nextSyl !== null && isAux(nextSyl) && (!negationAux || isPredicate(prev.t))))) || (kind === 'ergative' && tk.t === 'ཡིས') || (kind === 'ladon' && tk.t === 'རུ');
         if (accepted) break;
         // A suffix འ is dropped when the particle joins: དགའ + འི = དགའི, མཐའ + ར = མཐར (never དགའའི, མཐའར).
         const start = cls === 'འ' ? prev.e - 1 : sep.s;
@@ -297,7 +303,11 @@ export function detectParticleErrors(text: string): ParticleIssue[] {
       const accepted = isOpen(cls) && (tk.t === 'འོ' || tk.t === 'ཝོ' || tk.t === 'འམ');
       const classicalTo = (cls === 'ར' && tk.t === 'ཏོ') || isDaDragForm(prev.t, tk.t); // classical "གྱུར་ཏོ"
       if (tk.t !== want && !accepted && !classicalTo) {
-        issues.push({ start: tk.s, end: tk.e, found: tk.t, suggest: want, kind, subtype: 'final_particle', risky: NOUN_ENDINGS.has(tk.t) || NOUN_ENDINGS.has(want), anchor: prev.t, cls });
+        // Risky only when the syllable AS WRITTEN is a common word ending (ཆེན་པོ, བུ་མོ): then it may be part of a noun.
+        // The form we would write does not matter: after a verb, བབ་དོ is surely the particle and བབ་བོ its right form
+        // (reviewer round 2, 2026-11-30: ཆར་པ་བབ་དོ was left unfixed because བོ is also a word ending).
+        // A separate འོ (བཏབ་འོ) stays with CASE-11 (rules/case.ts), which owns that pattern.
+        issues.push({ start: tk.s, end: tk.e, found: tk.t, suggest: want, kind, subtype: 'final_particle', risky: NOUN_ENDINGS.has(tk.t) || (tk.t === 'འོ' && NOUN_ENDINGS.has(want)), anchor: prev.t, cls });
       }
     }
   }

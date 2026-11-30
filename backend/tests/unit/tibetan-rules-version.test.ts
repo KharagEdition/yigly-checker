@@ -15,6 +15,8 @@ import { applyTibetanRuleFixes, TIBETAN_RULES_VERSION } from '../../src/utils/ti
 const KNOWN: Record<string, string> = {
   '2026-11-10': '9fe96b57b1bc3e32',
   '2026-11-14': 'fcf34143851c3dd1', // rule engine (PR #186)
+  // reviewer round 2 + rule-case drafts: copula person, own meal, place genitive, bare object order, final particles.
+  '2026-11-30': '5ac31262d56b08e7',
 };
 
 describe('Tibetan rules version', () => {
