@@ -96,6 +96,14 @@ export function shownTitle(title: string, untitled: string): string {
   return !title.trim() || DEFAULT_TITLES.has(title) ? untitled : title;
 }
 
+/**
+ * The title field's value: a saved default title in the interface language, anything else as typed.
+ * An empty field stays empty, so a user who deletes the title can type a new one.
+ */
+export function titleFieldValue(title: string, untitled: string): string {
+  return title.trim() ? shownTitle(title, untitled) : title;
+}
+
 /** "18:40" in the user's own clock, or "" when the time is missing or broken. Tibetan: always 24-hour (no AM/PM). */
 export function localTime(iso: unknown, locale: Locale = "en"): string {
   if (typeof iso !== "string") return "";

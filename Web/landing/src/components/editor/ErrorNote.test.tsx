@@ -22,7 +22,7 @@ vi.mock("next/link", () => ({
 }));
 
 import { ApiError } from "@/lib/api-client";
-import { ErrorNote, isFairUsePause, localTime, shownTitle } from "./common";
+import { ErrorNote, isFairUsePause, localTime, shownTitle, titleFieldValue } from "./common";
 
 afterEach(cleanup);
 
@@ -77,5 +77,11 @@ describe("Tibetan interface", () => {
     expect(shownTitle("ཁ་བྱང་མེད་པའི་ཡིག་ཆ།", "Untitled document")).toBe("Untitled document");
     expect(shownTitle("  ", "Untitled document")).toBe("Untitled document");
     expect(shownTitle("My letter", "ཁ་བྱང་མེད་པའི་ཡིག་ཆ།")).toBe("My letter");
+  });
+
+  it("the title field translates a saved default but stays empty while the user retypes the title", () => {
+    expect(titleFieldValue("Untitled document", "ཁ་བྱང་མེད་པའི་ཡིག་ཆ།")).toBe("ཁ་བྱང་མེད་པའི་ཡིག་ཆ།");
+    expect(titleFieldValue("", "ཁ་བྱང་མེད་པའི་ཡིག་ཆ།")).toBe("");
+    expect(titleFieldValue("ཁ", "Untitled document")).toBe("ཁ");
   });
 });

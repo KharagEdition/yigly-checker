@@ -28,7 +28,7 @@ import { Highlights } from "./highlights";
 import { useReview } from "./useReview";
 import { useDocuments, type SaveState } from "./useDocuments";
 import { currentScope, type Scope } from "./doc-text";
-import { shownTitle, type PanelContext } from "./common";
+import { titleFieldValue, type PanelContext } from "./common";
 import { Dock } from "./Dock";
 import { VerifyBanner } from "./VerifyBanner";
 import { DocsSidebar } from "./DocsSidebar";
@@ -253,7 +253,7 @@ export function EditorApp() {
         </Link>
         <input
           className="yg-title"
-          value={shownTitle(documents.title, t("editor.untitled"))}
+          value={titleFieldValue(documents.title, t("editor.untitled"))}
           aria-label={t("editor.titleLabel")}
           onChange={(e) => documents.setTitle(e.target.value)}
           onFocus={(e) => e.target.select()}
