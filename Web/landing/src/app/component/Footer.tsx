@@ -5,7 +5,9 @@ import Link from "next/link";
 import { PUBLISHER, PRIVACY_URL, TERMS_URL, SUPPORT_EMAIL } from "@/lib/site";
 import { APP_STORE_URL, PLAY_STORE_URL, WINDOWS_DOWNLOAD_URL } from "@/lib/config";
 import { TOOLS, toolNameKey } from "@/data/tools";
-import { useT, type MessageKey } from "@/lib/i18n";
+import { useLocale, type MessageKey } from "@/lib/i18n";
+import { BUILD_DATE } from "@/lib/build-date";
+import { formatDate } from "@/lib/dates";
 
 // Only real destinations: footer links are internal links search engines follow.
 // Tool names follow the language; the tool pages' long copy is English only (they say so in Tibetan).
@@ -19,8 +21,10 @@ const PRODUCT_LINKS: { href: string; label: MessageKey }[] = [
 
 const linkClass = "text-foreground-secondary hover:text-primary transition-colors text-sm";
 
-const Footer = () => {
-  const t = useT();
+const Footer = ({ buildDate = BUILD_DATE }: { buildDate?: string }) => {
+  const { t, locale } = useLocale();
+  // UTC, so the date is the same for every visitor.
+  const updated = buildDate ? formatDate(buildDate, locale, "full", { timeZone: "UTC" }) : "";
   const currentYear = new Date().getFullYear();
   const hasAppStore = APP_STORE_URL.startsWith("http");
 
@@ -158,9 +162,14 @@ const Footer = () => {
 
         {/* Bottom Bar */}
         <div className="mt-12 pt-8 border-t border-border">
-          <p className="text-sm text-foreground-tertiary text-center md:text-left">
-            {t("footer.copyright", { year: currentYear, publisher: PUBLISHER.name })}
-          </p>
+          <div className="flex flex-col md:flex-row md:justify-between gap-2 text-sm text-foreground-tertiary text-center md:text-left">
+            <p>{t("footer.copyright", { year: currentYear, publisher: PUBLISHER.name })}</p>
+            {updated && (
+              <p data-testid="last-updated">
+                <time dateTime={buildDate}>{t("footer.lastUpdated", { date: updated })}</time>
+              </p>
+            )}
+          </div>
         </div>
       </div>
     </footer>

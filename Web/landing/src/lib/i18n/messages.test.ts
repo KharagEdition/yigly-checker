@@ -21,17 +21,10 @@ const AREAS = {
   tools: toolMessages,
 } as const;
 
-/** Latin script on purpose: brand, plan, store and device names. */
+/** Latin script on purpose: brand, store and device names (plan names are Tibetan since 2026-11-30). */
 const NAMES = [
   "feature.humanizer.title",
   "feature.humanizer.label",
-  "pricing.free.name",
-  "pricing.starter.name",
-  "pricing.premium.name",
-  "pricing.enterprise.name",
-  "plan.free",
-  "plan.starter",
-  "plan.premium",
   "footer.android",
   "footer.iphone",
   "profile.heard.facebook_instagram",
@@ -52,14 +45,7 @@ const EMPTY_BY_DESIGN = ["hero.titleBefore"];
  * Waiting for a native Tibetan translator (marked TODO(bo-review) in their files: "Do not
  * machine-translate"). Shrink this list as translations arrive; never add a key to hide new English.
  */
-const AWAITING_TRANSLATOR = [
-  ...Object.keys(feedbackMessages.en),
-  "profile.deleteTitle",
-  "profile.cancel",
-  "profile.deleteBody",
-  "profile.exportHint",
-  ...Object.keys(profileMessages.en).filter((k) => k.startsWith("profile.del.")),
-];
+const AWAITING_TRANSLATOR: string[] = [];
 
 const ENGLISH_OK = new Set([...NAMES, ...ENGLISH_BY_DESIGN, ...EMPTY_BY_DESIGN, ...AWAITING_TRANSLATOR]);
 

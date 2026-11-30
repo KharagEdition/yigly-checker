@@ -20,7 +20,7 @@ function StoreButton({ href, top, bottom, cta }: { href: string; top: string; bo
     >
       <Smartphone size={24} aria-hidden="true" />
       <span className="flex flex-col leading-tight text-left">
-        <span className="text-[11px] opacity-80">{top}</span>
+        <span className="text-(length:--ui-fs-2xs) opacity-80">{top}</span>
         <span className="text-base font-semibold">{bottom}</span>
       </span>
     </a>

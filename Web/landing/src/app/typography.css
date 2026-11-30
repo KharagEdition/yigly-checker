@@ -1,0 +1,80 @@
+/* ============================================
+   Typography tokens, English and Tibetan (docs/design/TIBETAN-TYPOGRAPHY.md).
+   Tibetan letters stack vertically, so the Tibetan interface ([lang="bo"] on <html>, or on any
+   element that holds Tibetan inside an English page) gets larger small sizes, taller lines and more
+   room around controls. Components use these tokens instead of their own [lang="bo"] rules.
+   ============================================ */
+
+:root {
+  --ui-fs-3xs: 10px;
+  --ui-fs-2xs: 11px;
+  --ui-fs-xs: 12px;
+  --ui-fs-sm: 13px;
+  --ui-fs-md: 14px;
+  --ui-fs-base: 15px;
+  --ui-fs-lg: 16px;
+  --ui-lh: 1.5;
+  --ui-lh-control: 1.5;
+  --ui-lh-heading: 1.2;
+  --ui-heading-scale: 1;
+  --ui-label-gap: 6px;
+  --ui-hint-gap: 4px;
+  --ui-control-min-h: 34px;
+  --ui-chip-min-h: 28px;
+  /* Small all-caps labels in English; Tibetan has no capitals and must not be spaced out. */
+  /* Side-panel tabs: narrower in Tibetan, whose labels are longer, so six tabs fit. */
+  --ui-tab-pad-x: 8px;
+  --ui-caps-tracking: 0.06em;
+  --ui-caps-transform: uppercase;
+}
+
+[lang="bo"] {
+  --ui-fs-3xs: 14px;
+  --ui-fs-2xs: 14px;
+  --ui-fs-xs: 14px;
+  --ui-fs-sm: 15px;
+  --ui-fs-md: 16px;
+  --ui-fs-base: 17px;
+  --ui-fs-lg: 18px;
+  --ui-lh: 1.75;
+  --ui-lh-control: 1.6;
+  --ui-lh-heading: 1.5;
+  --ui-heading-scale: 0.9;
+  --ui-label-gap: 8px;
+  --ui-hint-gap: 6px;
+  --ui-control-min-h: 40px;
+  --ui-chip-min-h: 34px;
+  --ui-tab-pad-x: 5px;
+  --ui-caps-tracking: 0;
+  --ui-caps-transform: none;
+
+  /* Tailwind (marketing pages): every text-* utility sets its own line height (1.0–1.43), which
+     made Tibetan stacks touch. Same utilities, Tibetan sizes and line heights. */
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.7;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.7;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.75;
+  --text-lg--line-height: 1.75;
+  --text-xl--line-height: 1.65;
+  --text-2xl--line-height: 1.6;
+  --text-3xl: 1.75rem;
+  --text-3xl--line-height: 1.5;
+  --text-4xl: 2rem;
+  --text-4xl--line-height: 1.5;
+  --text-5xl: 2.625rem;
+  --text-5xl--line-height: 1.45;
+  --text-6xl: 3.25rem;
+  --text-6xl--line-height: 1.4;
+  --leading-tight: 1.5;
+  --leading-snug: 1.6;
+  --leading-normal: 1.75;
+  --leading-relaxed: 1.8;
+  --tracking-tighter: 0;
+  --tracking-tight: 0;
+  --tracking-wide: 0;
+  --tracking-wider: 0;
+  --tracking-widest: 0;
+  letter-spacing: 0;
+}

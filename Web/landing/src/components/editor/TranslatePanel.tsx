@@ -8,11 +8,11 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { apiClient, ApiError } from "@/lib/api-client";
-import { useT } from "@/lib/i18n";
+import { useLocale } from "@/lib/i18n";
 import { track } from "@/lib/analytics";
 import type { FeedbackTarget } from "@/lib/feedback";
 import { FeedbackThumbs } from "@/components/feedback/FeedbackThumbs";
-import { findLanguage, LANGUAGES, searchLanguages, SUGGESTED_LANGUAGES, type Language } from "@/lib/languages";
+import { findLanguage, LANGUAGES, languageLabel, languageSubLabel, searchLanguages, SUGGESTED_LANGUAGES, type Language } from "@/lib/languages";
 import { countWords } from "@/lib/words";
 import { insertAfterScope, replaceScope, type Scope } from "./doc-text";
 import {
@@ -55,7 +55,7 @@ function LanguagePicker({
   onPick: (code: string) => void;
   onClose: () => void;
 }) {
-  const t = useT();
+  const { t, locale } = useLocale();
   const [query, setQuery] = useState("");
   const [kb, setKb] = useState(0);
   const input = useRef<HTMLInputElement>(null);
@@ -126,8 +126,8 @@ function LanguagePicker({
                   className={`yg-opt${kb === i && query.trim() ? " kb" : ""}`}
                   onClick={() => onPick(l.code)}
                 >
-                  <span>{l.name}</span>
-                  {l.nativeName !== l.name && <small className={isTibetan(l.nativeName) ? "yg-bo" : undefined}>{l.nativeName}</small>}
+                  <span>{languageLabel(l, locale)}</span>
+                  {languageSubLabel(l, locale) && <small className={isTibetan(languageSubLabel(l, locale)) ? "yg-bo" : undefined}>{languageSubLabel(l, locale)}</small>}
                 </button>
               );
             })}
@@ -147,7 +147,7 @@ interface Result {
 }
 
 export function TranslatePanel({ ctx }: { ctx: PanelContext }) {
-  const t = useT();
+  const { t, locale } = useLocale();
   const { editor, scope, maxChars, planLabel, isPremium, extras } = ctx;
   const [from, setFrom] = useState<string>(AUTO);
   // The saved default, except that Tibetan text goes to English when the default is Tibetan.
@@ -164,7 +164,7 @@ export function TranslatePanel({ ctx }: { ctx: PanelContext }) {
   const tooLong = scope.text.length > limit;
   const locked = !!extras?.isExceeded;
 
-  const nameOf = (code: string) => (code === AUTO ? t("editor.lang.detect") : findLanguage(code)?.name ?? code);
+  const nameOf = (code: string) => (code === AUTO ? t("editor.lang.detect") : (findLanguage(code) ? languageLabel(findLanguage(code)!, locale) : code));
   const key = `${from}\u0000${to}\u0000${scope.text}`;
   const result = cache.current.get(key);
 

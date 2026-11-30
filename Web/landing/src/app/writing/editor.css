@@ -49,9 +49,13 @@
   height: 100dvh;
   background: var(--yg-paper);
   color: var(--yg-ink);
-  font: 15px/1.5 var(--font-ui), system-ui, sans-serif;
+  /* Type tokens (src/app/typography.css). Noto Serif Tibetan follows the Latin face, so Tibetan never
+     falls back to a system font (Windows: Microsoft Himalaya, much smaller). */
+  font-family: var(--font-ui), var(--font-tibetan), system-ui, sans-serif;
+  font-size: var(--ui-fs-base);
+  line-height: var(--ui-lh);
 }
-.yg button { font: inherit; color: inherit; cursor: pointer; }
+.yg button { font: inherit; line-height: var(--ui-lh-control); color: inherit; cursor: pointer; }
 .yg button:disabled { cursor: not-allowed; opacity: 0.5; }
 .yg :focus-visible { outline: 2px solid var(--yg-accent); outline-offset: 2px; }
 
@@ -60,13 +64,13 @@
 .yg-logo { width: 28px; height: 28px; border: 1.5px solid var(--yg-ink); border-radius: 6px; display: grid; place-items: center; font-weight: 600; font-size: 11px; flex: none; }
 .yg-title { border: 0; background: transparent; color: inherit; font: inherit; font-weight: 500; padding: 4px 6px; border-radius: 6px; width: 240px; min-width: 0; }
 .yg-title:hover, .yg-title:focus { background: var(--yg-hover); outline: none; }
-.yg-saved { color: var(--yg-ink-3); font-size: 13px; white-space: nowrap; }
+.yg-saved { color: var(--yg-ink-3); font-size: var(--ui-fs-sm); white-space: nowrap; }
 .yg-saved.warn { color: var(--yg-red); }
 .yg-lang-toggle { border-color: var(--yg-line) !important; }
 .yg .yg-lang-toggle button { color: var(--yg-ink-2); background: transparent; }
 .yg .yg-lang-toggle button[aria-pressed="true"] { color: var(--yg-paper); background: var(--yg-ink); }
 .yg-spacer { flex: 1; }
-.yg-plan { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--yg-ink-2); text-decoration: none; padding: 4px 8px; border-radius: 8px; white-space: nowrap; }
+.yg-plan { display: flex; align-items: center; gap: 8px; font-size: var(--ui-fs-sm); color: var(--yg-ink-2); text-decoration: none; padding: 4px 8px; border-radius: 8px; white-space: nowrap; }
 .yg-plan:hover { background: var(--yg-hover); }
 .yg-meter { width: 72px; height: 4px; border-radius: 2px; background: var(--yg-line); overflow: hidden; }
 .yg-meter i { display: block; height: 100%; background: var(--yg-ink-2); }
@@ -107,43 +111,45 @@
 .yg-dock { gap: 2px; }
 .yg-dock button { border: 0; background: transparent; min-width: 34px; height: 32px; border-radius: 8px; color: var(--yg-ink-2); display: grid; place-items: center; }
 .yg-dock button:hover, .yg-dock button.on { background: var(--yg-hover); color: var(--yg-ink); }
-.yg-dock .count { padding: 0 8px 0 10px; font-size: 13px; white-space: nowrap; display: inline-flex !important; align-items: center; gap: 4px; }
+.yg-dock .count { padding: 0 8px 0 10px; font-size: var(--ui-fs-sm); white-space: nowrap; display: inline-flex !important; align-items: center; gap: 4px; }
 .yg-dock .wide { display: inline-flex !important; align-items: center; gap: 2px; padding: 0 6px; }
-.yg-notice { max-width: 720px; margin: 0 auto 16px; padding: 10px 14px; border: 1px solid var(--yg-line); border-radius: 10px; font-size: 14px; color: var(--yg-ink-2); background: var(--yg-panel); }
+.yg-notice { max-width: 720px; margin: 0 auto 16px; padding: 10px 14px; border: 1px solid var(--yg-line); border-radius: 10px; font-size: var(--ui-fs-md); color: var(--yg-ink-2); background: var(--yg-panel); }
 
 /* ---------- side panel ---------- */
 .yg-side { border-left: 1px solid var(--yg-line); background: var(--yg-panel); display: flex; flex-direction: column; min-height: 0; }
 .yg-tabs { display: flex; gap: 2px; padding: 10px 10px 0; border-bottom: 1px solid var(--yg-line); overflow-x: auto; scrollbar-width: none; }
-.yg-tab { border: 0; background: transparent; padding: 8px 8px 10px; font-size: 14px; font-weight: 500; color: var(--yg-ink-3); border-bottom: 2px solid transparent; margin-bottom: -1px; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+/* `.yg button` (font: inherit) sets tabs to the base size: 15 px in English, as before, and in Tibetan, so the tabs fit the panel. */
+.yg .yg-tab { font-size: max(15px, var(--ui-fs-sm)); }
+.yg-tab { border: 0; background: transparent; padding: 8px var(--ui-tab-pad-x) 10px; font-size: var(--ui-fs-md); font-weight: 500; color: var(--yg-ink-3); border-bottom: 2px solid transparent; margin-bottom: -1px; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
 .yg-tab:hover { color: var(--yg-ink); }
 .yg-tab[aria-selected="true"] { color: var(--yg-ink); border-color: var(--yg-ink); }
-.yg-badge { font-size: 12px; background: var(--yg-red-soft); color: var(--yg-red); border-radius: 10px; padding: 0 6px; font-weight: 600; }
+.yg-badge { font-size: var(--ui-fs-xs); background: var(--yg-red-soft); color: var(--yg-red); border-radius: 10px; padding: 0 6px; font-weight: 600; }
 .yg-crown { color: var(--yg-gold); }
 .yg-body { overflow: auto; padding: 16px; flex: 1; }
 
-.yg-hint { color: var(--yg-ink-3); font-size: 13px; margin: 0 0 12px; }
-.yg-label { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--yg-ink-3); font-weight: 600; margin: 16px 0 8px; }
+.yg-hint { color: var(--yg-ink-3); font-size: var(--ui-fs-sm); margin: 0 0 12px; }
+.yg-label { font-size: var(--ui-fs-2xs); letter-spacing: var(--ui-caps-tracking); text-transform: var(--ui-caps-transform); color: var(--yg-ink-3); font-weight: 600; margin: 16px 0 8px; }
 .yg-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
-.yg-chip { border: 1px solid var(--yg-line); background: var(--yg-panel); border-radius: 999px; padding: 5px 12px; font-size: 14px; color: var(--yg-ink-2); display: inline-flex; align-items: center; gap: 4px; }
+.yg-chip { border: 1px solid var(--yg-line); background: var(--yg-panel); border-radius: 999px; padding: 5px 12px; font-size: var(--ui-fs-md); color: var(--yg-ink-2); display: inline-flex; align-items: center; gap: 4px; }
 .yg-chip:hover { border-color: var(--yg-ink-3); color: var(--yg-ink); }
 .yg-chip[aria-pressed="true"] { background: var(--yg-ink); border-color: var(--yg-ink); color: var(--yg-paper); }
 .yg-chip .n { opacity: 0.7; }
 .yg-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-.yg-btn { border: 1px solid var(--yg-line); background: var(--yg-panel); border-radius: 8px; padding: 6px 12px; font-size: 14px; }
+.yg-btn { border: 1px solid var(--yg-line); background: var(--yg-panel); border-radius: 8px; padding: 6px 12px; font-size: var(--ui-fs-md); }
 .yg-btn:hover:not(:disabled) { background: var(--yg-hover); }
 .yg-btn.pri { background: var(--yg-ink); border-color: var(--yg-ink); color: var(--yg-paper); }
 .yg-btn.pri:hover:not(:disabled) { opacity: 0.9; background: var(--yg-ink); }
 .yg-btn.block { width: 100%; padding: 9px 12px; }
-.yg-link { border: 0; background: none; color: var(--yg-accent); padding: 0; font-size: 13px; font-weight: 500; text-decoration: none; }
+.yg-link { border: 0; background: none; color: var(--yg-accent); padding: 0; font-size: var(--ui-fs-sm); font-weight: 500; text-decoration: none; }
 .yg-link:hover { text-decoration: underline; }
-.yg-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 13px; color: var(--yg-ink-3); gap: 8px; }
+.yg-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: var(--ui-fs-sm); color: var(--yg-ink-3); gap: 8px; }
 
 /* scores */
 .yg-scores { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
 .yg-score { border: 1px solid var(--yg-line); border-radius: 10px; padding: 10px 12px; }
 .yg-score b { display: block; font-size: 22px; font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; }
-.yg-score span { font-size: 13px; color: var(--yg-ink-2); }
-.yg-read { font-size: 13px; color: var(--yg-ink-2); margin: 0 0 16px; }
+.yg-score span { font-size: var(--ui-fs-sm); color: var(--yg-ink-2); }
+.yg-read { font-size: var(--ui-fs-sm); color: var(--yg-ink-2); margin: 0 0 16px; }
 
 /* issue cards */
 .yg-card { border: 1px solid var(--yg-line); border-radius: 10px; margin-bottom: 8px; background: var(--yg-panel); transition: border-color 0.15s; }
@@ -153,13 +159,13 @@
 .yg-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--yg-red); flex: none; }
 .yg-dot.clarity { background: var(--yg-blue); }
 .yg-card-w { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-.yg-card-t { margin-left: auto; font-size: 13px; color: var(--yg-ink-3); white-space: nowrap; }
+.yg-card-t { margin-left: auto; font-size: var(--ui-fs-sm); color: var(--yg-ink-3); white-space: nowrap; }
 .yg-card-x { padding: 0 12px 12px; }
 .yg-diff { font-size: 15px; margin: 2px 0 8px; display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
 .yg-del { text-decoration: line-through; color: var(--yg-ink-3); }
 .yg-del.bo { text-decoration: none; color: var(--yg-red); }
 .yg-ins { background: var(--yg-green-soft); color: var(--yg-green); padding: 1px 5px; border-radius: 4px; font-weight: 500; }
-.yg-why { font-size: 13px; color: var(--yg-ink-2); margin: 0 0 10px; }
+.yg-why { font-size: var(--ui-fs-sm); color: var(--yg-ink-2); margin: 0 0 10px; }
 .yg-good { text-align: center; padding: 36px 10px; color: var(--yg-ink-2); }
 .yg-good b { display: block; color: var(--yg-green); font-size: 17px; margin-bottom: 4px; }
 
@@ -169,13 +175,13 @@
 .yg-result p.bo { font-family: var(--font-tibetan), serif; font-size: 20px; line-height: 1.9; }
 .yg-skel { height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--yg-line-2), var(--yg-line), var(--yg-line-2)); background-size: 200% 100%; animation: yg-sh 1.2s infinite; margin: 6px 0; }
 @keyframes yg-sh { to { background-position: -200% 0; } }
-.yg-scope { font-size: 13px; color: var(--yg-ink-2); background: var(--yg-line-2); border-radius: 8px; padding: 8px 10px; margin-bottom: 12px; }
+.yg-scope { font-size: var(--ui-fs-sm); color: var(--yg-ink-2); background: var(--yg-line-2); border-radius: 8px; padding: 8px 10px; margin-bottom: 12px; }
 .yg-scope.warn { background: var(--yg-red-soft); color: var(--yg-red); }
 /* "You often keep X. Add it to your dictionary?" inside a card (personal dictionary). */
 .yg-offer { background: var(--yg-line-2); border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; }
 .yg-offer .yg-why { margin-bottom: 8px; color: var(--yg-ink); }
-.yg-error { font-size: 14px; color: var(--yg-red); background: var(--yg-red-soft); border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; }
-.yg-premium { border: 1px solid var(--yg-ink); background: var(--yg-gold-soft); border-radius: 10px; padding: 14px; font-size: 14px; color: var(--yg-ink-2); margin-bottom: 12px; }
+.yg-error { font-size: var(--ui-fs-md); color: var(--yg-red); background: var(--yg-red-soft); border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; }
+.yg-premium { border: 1px solid var(--yg-ink); background: var(--yg-gold-soft); border-radius: 10px; padding: 14px; font-size: var(--ui-fs-md); color: var(--yg-ink-2); margin-bottom: 12px; }
 .yg-premium b { color: var(--yg-gold); }
 .yg-textarea { width: 100%; border: 1px solid var(--yg-line); border-radius: 10px; padding: 10px; font: inherit; background: var(--yg-panel); color: var(--yg-ink); resize: vertical; }
 .yg-textarea:focus { outline: none; border-color: var(--yg-ink-3); }
@@ -189,7 +195,7 @@
 .yg-picker { border: 1px solid var(--yg-line); border-radius: 10px; overflow: hidden; margin-bottom: 12px; box-shadow: var(--yg-shadow); background: var(--yg-panel); }
 .yg-picker input { width: 100%; border: 0; border-bottom: 1px solid var(--yg-line); padding: 10px 12px; font: inherit; background: var(--yg-panel); color: var(--yg-ink); outline: none; }
 .yg-plist { max-height: 280px; overflow: auto; padding: 4px; }
-.yg-plist h6 { margin: 8px 8px 4px; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--yg-ink-3); font-weight: 600; }
+.yg-plist h6 { margin: 8px 8px 4px; font-size: var(--ui-fs-2xs); letter-spacing: var(--ui-caps-tracking); text-transform: var(--ui-caps-transform); color: var(--yg-ink-3); font-weight: 600; }
 .yg-opt { display: flex; justify-content: space-between; gap: 8px; width: 100%; border: 0; background: transparent; padding: 7px 8px; border-radius: 6px; text-align: left; }
 .yg-opt:hover, .yg-opt[aria-selected="true"], .yg-opt.kb { background: var(--yg-hover); }
 .yg-opt small { color: var(--yg-ink-3); }
@@ -210,7 +216,7 @@
 }
 
 /* small outlined buttons (Check now, Accept all) */
-.yg-btn.sm { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; font-size: 13px; font-weight: 500; border-color: var(--yg-ink-3); color: var(--yg-ink); border-radius: 999px; }
+.yg-btn.sm { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; font-size: var(--ui-fs-sm); font-weight: 500; border-color: var(--yg-ink-3); color: var(--yg-ink); border-radius: 999px; }
 .yg-btn.sm.pri, .yg-btn.sm.pri:hover:not(:disabled) { border-color: var(--yg-ink); background: var(--yg-ink); color: var(--yg-paper); }
 .yg-spin { animation: yg-spin 0.9s linear infinite; }
 @keyframes yg-spin { to { transform: rotate(360deg); } }
@@ -224,17 +230,17 @@
 .yg-pop-row { display: flex; gap: 2px; min-width: 0; }
 .yg-pop-right { bottom: auto; top: 40px; left: auto; right: 0; transform: none; width: 230px; }
 .yg-pop .yg-opt { color: var(--yg-ink); text-decoration: none; }
-.yg-stats { display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; margin: 0; font-size: 14px; }
+.yg-stats { display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; margin: 0; font-size: var(--ui-fs-md); }
 .yg-stats dt { color: var(--yg-ink-2); }
 .yg-stats dd { margin: 0; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
 
 /* documents sidebar */
 .yg-docs { border-right: 1px solid var(--yg-line); background: var(--yg-paper); display: flex; flex-direction: column; min-height: 0; padding: 12px 10px; gap: 10px; }
 .yg-docs-head { display: flex; align-items: center; justify-content: space-between; padding: 0 4px; }
-.yg-docs-head b { font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--yg-ink-3); }
+.yg-docs-head b { font-size: var(--ui-fs-sm); letter-spacing: calc(var(--ui-caps-tracking) * 2 / 3); text-transform: var(--ui-caps-transform); color: var(--yg-ink-3); }
 .yg-docs-new { display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 500; }
 .yg-docs-search { display: flex; align-items: center; gap: 6px; border: 1px solid var(--yg-line); border-radius: 8px; padding: 6px 8px; color: var(--yg-ink-3); background: var(--yg-panel); }
-.yg-docs-search input { border: 0; outline: none; background: transparent; color: var(--yg-ink); font: inherit; font-size: 14px; width: 100%; }
+.yg-docs-search input { border: 0; outline: none; background: transparent; color: var(--yg-ink); font: inherit; font-size: var(--ui-fs-md); width: 100%; }
 .yg-docs-list { overflow: auto; flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .yg-doc-item { display: flex; align-items: center; border-radius: 8px; gap: 8px; padding: 0 4px 0 0; color: var(--yg-ink-2); }
 .yg-doc-item > svg { margin-left: 10px; flex: none; }
@@ -242,24 +248,16 @@
 .yg-doc-item:hover, .yg-doc-item.active { background: var(--yg-hover); color: var(--yg-ink); }
 .yg-doc-open { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; border: 0; background: transparent; padding: 8px 4px 8px 10px; text-align: left; }
 .yg-doc-text { display: flex; flex-direction: column; min-width: 0; }
-.yg-doc-title { font-size: 14px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.yg-doc-meta { font-size: 12px; color: var(--yg-ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.yg-doc-title { font-size: var(--ui-fs-md); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.yg-doc-meta { font-size: var(--ui-fs-xs); color: var(--yg-ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .yg-doc-del { opacity: 0; width: 28px; height: 28px; flex: none; }
 .yg-doc-item:hover .yg-doc-del, .yg-doc-item.active .yg-doc-del, .yg-doc-del:focus-visible { opacity: 1; }
 /* Touch screens have no hover: always show the delete button there. */
 @media (hover: none) { .yg-doc-del { opacity: 1; } }
 .yg-doc-del:hover { color: var(--yg-red); }
 .yg-docs-close { display: none; }
-.yg-docs-foot { margin: 0; padding: 0 4px; font-size: 12px; }
+.yg-docs-foot { margin: 0; padding: 0 4px; font-size: var(--ui-fs-xs); }
 
-/* Tibetan interface: Tibetan script reads small at Latin sizes, so the interface text is larger. */
-:root[lang="bo"] .yg { font-size: 19px; }
-:root[lang="bo"] .yg-tab { font-size: 18px; padding-left: 5px; padding-right: 5px; }
-:root[lang="bo"] .yg-hint, :root[lang="bo"] .yg-read, :root[lang="bo"] .yg-scope, :root[lang="bo"] .yg-bar,
-:root[lang="bo"] .yg-card-t, :root[lang="bo"] .yg-score span, :root[lang="bo"] .yg-why, :root[lang="bo"] .yg-doc-meta,
-:root[lang="bo"] .yg-saved, :root[lang="bo"] .yg-plan, :root[lang="bo"] .yg-dock .count, :root[lang="bo"] .yg-btn.sm { font-size: 17px; }
-:root[lang="bo"] .yg-chip, :root[lang="bo"] .yg-btn, :root[lang="bo"] .yg-opt, :root[lang="bo"] .yg-doc-title, :root[lang="bo"] .yg-premium, :root[lang="bo"] .yg-stats { font-size: 18px; }
-:root[lang="bo"] .yg-label, :root[lang="bo"] .yg-docs-head b { font-size: 16px; letter-spacing: 0; text-transform: none; }
 
 @media (max-width: 1200px) {
   .yg.docs-open .yg-main { grid-template-columns: 1fr 360px; }
@@ -293,14 +291,14 @@
 }
 .yg-sa-head { display: flex; align-items: center; gap: 4px; padding: 6px 6px 0 10px; border-bottom: 1px solid var(--yg-line); }
 .yg-sa-tabs { display: flex; gap: 2px; flex: 1; min-width: 0; overflow-x: auto; }
-.yg-sa-tab { background: none; border: 0; border-bottom: 2px solid transparent; padding: 6px 8px; font-size: 13px; color: var(--yg-ink-2) !important; white-space: nowrap; }
+.yg-sa-tab { background: none; border: 0; border-bottom: 2px solid transparent; padding: 6px 8px; font-size: var(--ui-fs-sm); color: var(--yg-ink-2) !important; white-space: nowrap; }
 .yg-sa-tab[aria-selected="true"] { color: var(--yg-ink) !important; border-bottom-color: var(--yg-ink); font-weight: 600; }
 .yg-sa-x { flex: none; }
 .yg-sa-body { padding: 10px 12px 12px; overflow-y: auto; }
 .yg-langsearch { margin: -4px 0 12px; border: 1px solid var(--yg-line); border-radius: 8px; overflow: hidden; background: var(--yg-panel); }
-.yg-langsearch input { width: 100%; border: 0; padding: 8px 10px; font: inherit; font-size: 14px; background: var(--yg-panel); color: var(--yg-ink); outline: none; }
+.yg-langsearch input { width: 100%; border: 0; padding: 8px 10px; font: inherit; font-size: var(--ui-fs-md); background: var(--yg-panel); color: var(--yg-ink); outline: none; }
 .yg-langsearch-list { max-height: 170px; border-top: 1px solid var(--yg-line); overscroll-behavior: contain; }
 .yg-langsearch .yg-opt { align-items: center; color: var(--yg-ink); }
 .yg-langsearch .yg-opt small { text-align: right; }
-.yg-sa-note { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px; margin-bottom: 10px; border-radius: 6px; background: var(--yg-line-2); font-size: 13px; }
+.yg-sa-note { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px; margin-bottom: 10px; border-radius: 6px; background: var(--yg-line-2); font-size: var(--ui-fs-sm); }
 @media (max-width: 767px) { .yg-sa-btn { display: none; } }

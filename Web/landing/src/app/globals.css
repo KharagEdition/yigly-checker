@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* English and Tibetan type tokens (docs/design/TIBETAN-TYPOGRAPHY.md). */
+@import "./typography.css";
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
@@ -269,8 +271,8 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Tibetan interface: Tibetan script needs more size and line height to be readable. */
-:root[lang="bo"] body { font-size: 1.05em; line-height: 1.7; }
+/* Tibetan interface: body text at the Tibetan base size and line height (typography.css). */
+:root[lang="bo"] body { font-size: var(--text-base); line-height: var(--ui-lh); }
 
 /* ============================================
    FOCUS STYLES - Accessibility First

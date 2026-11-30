@@ -10,8 +10,9 @@ import { Lock } from "lucide-react";
 import type { Editor } from "@tiptap/react";
 import { ApiError } from "@/lib/api-client";
 import type { ProfilePreferences, WordUsage } from "@/lib/api-types";
-import { useT } from "@/lib/i18n";
+import { useLocale, useT, type Locale } from "@/lib/i18n";
 import { formatNumber, TIBETAN_CHAR } from "@/lib/words";
+import { editorMessages } from "@/lib/i18n/messages/editor";
 import { markPaywallTrigger, track } from "@/lib/analytics";
 import type { FeedbackFeature } from "@/lib/api-types";
 import type { Scope } from "./doc-text";
@@ -84,23 +85,37 @@ export function isFairUsePause(error: ApiError | null): boolean {
   return !!error && error.code === "WORD_LIMIT_REACHED" && error.details?.scope === "fair-use";
 }
 
-/** "18:40" in the user's own clock, or "" when the time is missing or broken. */
-export function localTime(iso: unknown): string {
+const DEFAULT_TITLES = new Set([editorMessages.en["editor.untitled"], editorMessages.bo["editor.untitled"]]);
+
+/**
+ * A document title to show: the default title ("Untitled document" in any interface language) is
+ * shown in the current one. A new document is saved with the default of the language at that moment,
+ * so a Tibetan reader would otherwise see "Untitled document".
+ */
+export function shownTitle(title: string, untitled: string): string {
+  return !title.trim() || DEFAULT_TITLES.has(title) ? untitled : title;
+}
+
+/** "18:40" in the user's own clock, or "" when the time is missing or broken. Tibetan: always 24-hour (no AM/PM). */
+export function localTime(iso: unknown, locale: Locale = "en"): string {
   if (typeof iso !== "string") return "";
   const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? "" : d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  if (Number.isNaN(d.getTime())) return "";
+  return locale === "bo"
+    ? d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+    : d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 }
 
 /** A failed request, in plain words, with the way forward. */
 export function ErrorNote({ error }: { error: ApiError | null }) {
-  const t = useT();
+  const { t, locale } = useLocale();
   useEffect(() => {
     if (error) track("error_shown", { code: error.code }, "editor");
   }, [error]);
   if (!error) return null;
   const fairUse = isFairUsePause(error);
   // The server says "in about 2 h 10 min" (it does not know the user's clock); add the local time.
-  const backAt = fairUse ? localTime(error.details?.resetAt) : "";
+  const backAt = fairUse ? localTime(error.details?.resetAt, locale) : "";
   return (
     <div className="yg-error" role="alert">
       {error.message}

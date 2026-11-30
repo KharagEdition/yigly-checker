@@ -37,7 +37,7 @@ sizes (11–13 px) turn the vowel signs into dots. Letter-spacing breaks the sha
 
 4. **Line height.** Body and paragraphs **1.75** (`--ui-lh`), single-line controls (buttons, chips,
    inputs, tabs) **1.6** (`--ui-lh-control`), headings **1.5** (`--ui-lh-heading`). English keeps 1.5 /
-   1.4 / 1.25. Never `line-height: 1` on Tibetan.
+   1.5 / 1.2. Never `line-height: 1` on Tibetan.
 5. **No letter-spacing, no uppercase transforms** on Tibetan (`letter-spacing: 0`).
 6. **Room around stacks.** Padding grows with the line height, and a control is never shorter than
    its text: buttons and inputs at least **40 px** tall (`--ui-control-min-h`; English 34 px), chips

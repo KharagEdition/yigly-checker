@@ -28,7 +28,7 @@ import { Highlights } from "./highlights";
 import { useReview } from "./useReview";
 import { useDocuments, type SaveState } from "./useDocuments";
 import { currentScope, type Scope } from "./doc-text";
-import type { PanelContext } from "./common";
+import { shownTitle, type PanelContext } from "./common";
 import { Dock } from "./Dock";
 import { VerifyBanner } from "./VerifyBanner";
 import { DocsSidebar } from "./DocsSidebar";
@@ -253,7 +253,7 @@ export function EditorApp() {
         </Link>
         <input
           className="yg-title"
-          value={documents.title}
+          value={shownTitle(documents.title, t("editor.untitled"))}
           aria-label={t("editor.titleLabel")}
           onChange={(e) => documents.setTitle(e.target.value)}
           onFocus={(e) => e.target.select()}
@@ -379,7 +379,7 @@ export function EditorApp() {
                 {t(tb.label)}
                 {tb.id === "review" && review.issues.length > 0 && <span className="yg-badge">{review.issues.length}</span>}
                 {tb.id === "humanize" && tier !== "paid" && (
-                  <span className="yg-crown" title="Premium" aria-label="Premium">
+                  <span className="yg-crown" title={t("plan.premium")} aria-label={t("plan.premium")}>
                     ♛
                   </span>
                 )}

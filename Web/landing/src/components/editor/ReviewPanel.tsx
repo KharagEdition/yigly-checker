@@ -7,7 +7,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import type { ToneType } from "@/lib/api-types";
-import { useT, type MessageKey } from "@/lib/i18n";
+import { useLocale, useT, type MessageKey } from "@/lib/i18n";
 import { toneHint } from "@/lib/tone-hint";
 import { scoreWriting } from "@/lib/writing-scores";
 import { formatNumber } from "@/lib/words";
@@ -92,7 +92,7 @@ export function ReviewPanel({
   /** The personal dictionary: "Add to dictionary" on cards, and the offer after repeated Dismiss. */
   dictionary?: Dictionary;
 }) {
-  const t = useT();
+  const { t, locale } = useLocale();
   const { issues, activeId, setActiveId, status, error, tooLong, checkedAt, aiUnavailable, aiBackAt, lastCheck, accept, acceptAll, dismiss, checkNow, paragraphOf, reportedSuggestions, dropTouching, restore } = review;
   const [filter, setFilter] = useState<Filter>("all");
   const [note, setNote] = useState<DictionaryNote | null>(null);
@@ -160,8 +160,8 @@ export function ReviewPanel({
       : status === "waiting"
         ? t("editor.waiting")
         : aiUnavailable
-          ? aiBackAt && localTime(aiBackAt)
-            ? t("editor.fairUseRules", { time: localTime(aiBackAt) })
+          ? aiBackAt && localTime(aiBackAt, locale)
+            ? t("editor.fairUseRules", { time: localTime(aiBackAt, locale) })
             : t("editor.aiUnavailable")
           : since() || (autoOff ? t("editor.autoOff") : "");
   const tibetan = isTibetan(docText);

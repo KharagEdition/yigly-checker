@@ -11,9 +11,9 @@ import Link from "next/link";
 import { RefreshCw, X } from "lucide-react";
 import { ApiError } from "@/lib/api-client";
 import type { ToneType } from "@/lib/api-types";
-import { useT, type MessageKey } from "@/lib/i18n";
+import { useLocale, useT, type MessageKey } from "@/lib/i18n";
 import { markPaywallTrigger, track } from "@/lib/analytics";
-import { findLanguage, SUGGESTED_LANGUAGES } from "@/lib/languages";
+import { findLanguage, languageLabel, SUGGESTED_LANGUAGES } from "@/lib/languages";
 import { Change, TONE_KEY } from "../ReviewPanel";
 import { LanguageSearch } from "../LanguageSearch";
 import { CopyButton, ErrorNote, isTibetan, Skeleton } from "../common";
@@ -299,7 +299,7 @@ function RewriteTab({ assist }: { assist: Assist }) {
 }
 
 function TranslateTab({ assist, translateTo }: { assist: Assist; translateTo: string }) {
-  const t = useT();
+  const { t, locale } = useLocale();
   const { state } = assist;
   const lang = state.choice.translate;
   const slot = state.results.translate[lang];
@@ -313,7 +313,7 @@ function TranslateTab({ assist, translateTo }: { assist: Assist; translateTo: st
   const data = slot?.status === "done" ? (slot.data as TranslateData) : null;
   return (
     <div>
-      <Chips options={codes.map((c) => ({ value: c, label: findLanguage(c)!.name }))} value={lang} onPick={pick} label={t("editor.lang.to")} />
+      <Chips options={codes.map((c) => ({ value: c, label: languageLabel(findLanguage(c)!, locale) }))} value={lang} onPick={pick} label={t("editor.lang.to")} />
       <LanguageSearch value={lang} label={t("editor.lang.to")} onPick={pick} />
       {!slot && <p className="yg-hint">{t("editor.sa.pickLanguage")}</p>}
       {slot?.status === "loading" && <Skeleton lines={3} />}

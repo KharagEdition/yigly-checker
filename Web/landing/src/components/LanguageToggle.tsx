@@ -24,7 +24,7 @@ export function LanguageToggle({ className = "", onChange }: { className?: strin
             setLocale(l.code);
             onChange?.(l.code);
           }}
-          className={`px-2 py-1 rounded ${l.code === "bo" ? "font-tibetan text-sm leading-none" : "font-medium"} ${
+          className={`h-6 inline-flex items-center px-2 rounded ${l.code === "bo" ? "font-tibetan text-sm leading-[1.4]" : "font-medium"} ${
             locale === l.code ? "bg-foreground text-background" : "text-foreground-secondary hover:text-foreground"
           }`}
         >
