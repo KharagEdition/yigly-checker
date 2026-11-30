@@ -8,6 +8,17 @@ import YiglyCore
 struct SettingsView: View {
     private typealias Key = KeyboardSettings.Key
 
+    /// English keys (en.lproj / bo.lproj); Android: faq_q1…faq_a3.
+    struct FAQItem { let question: String; let answer: String }
+    static let faq: [FAQItem] = [
+        FAQItem(question: "How does grammar checking work?",
+                answer: "Yigly Checker uses AI to detect grammar, spelling, and style issues in your text and suggests improvements."),
+        FAQItem(question: "Is my data safe?",
+                answer: "Your text is sent over an encrypted connection to be checked. Documents you save are stored in your account so you can open them on your devices, and you can delete them, or your whole account, at any time. Fields marked private, such as passwords, are never read."),
+        FAQItem(question: "What languages are supported?",
+                answer: "Yigly checks Tibetan and English, and can translate between them and other languages."),
+    ]
+
     @EnvironmentObject private var session: SessionModel
 
     // Defaults here must match KeyboardSettings.init's registered defaults.
@@ -98,13 +109,29 @@ struct SettingsView: View {
                     Text("App")
                 }
 
+                // The same three questions as Android's Help and feedback screen.
+                Section {
+                    ForEach(Self.faq, id: \.question) { item in
+                        DisclosureGroup {
+                            Text(L(item.answer)).font(.footnote).foregroundColor(.secondary)
+                        } label: {
+                            Text(L(item.question))
+                        }
+                    }
+                } header: {
+                    Text("Frequently Asked Questions")
+                }
+
                 Section("About") {
                     Link("Privacy Policy", destination: AppLinks.privacyPolicy)
                     Link("Terms of Service", destination: AppLinks.terms)
                     if let mail = AppLinks.mail(subject: "Yigly Checker for iOS") {
                         Link("Contact support", destination: mail)
                     }
-                    LabeledContent("Version", value: Bundle.main.versionString)
+                    // Version, build and commit date, as on Android (Help & support).
+                    Text(AppVersionLine.text(bundle: .main, text: AppLanguage.textFormat))
+                        .font(.footnote)
+                        .foregroundColor(.secondary)
                 }
 
                 Section {
@@ -153,13 +180,5 @@ private struct SettingLabel: View {
             Text(L(title))
             Text(L(detail)).font(.footnote).foregroundColor(.secondary)
         }
-    }
-}
-
-private extension Bundle {
-    var versionString: String {
-        let version = object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
-        let build = object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "?"
-        return "\(version) (\(build))"
     }
 }

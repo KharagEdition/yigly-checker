@@ -143,8 +143,8 @@ struct ReportProblemView: View {
                 .scrollContentBackground(.hidden)
                 .padding(6)
         }
-        .background(RoundedRectangle(cornerRadius: 8).fill(Palette.panel))
-        .overlay(RoundedRectangle(cornerRadius: 8)
+        .background(RoundedRectangle(cornerRadius: 10).fill(Palette.panel))
+        .overlay(RoundedRectangle(cornerRadius: 10)
             .stroke(focus == field ? Palette.ink : Palette.line, lineWidth: 1))
         .accessibilityLabel(Text(label))
     }

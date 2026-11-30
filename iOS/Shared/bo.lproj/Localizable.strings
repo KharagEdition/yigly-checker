@@ -741,6 +741,8 @@
 
 /* Used in SettingsView.swift */
 "Version" = "པར་གཞི།";
+"Version %1$@ · Updated %2$@" = "པར་གཞི། %1$@ · གསར་བསྒྱུར། %2$@";
+"Version %@" = "པར་གཞི། %@";
 
 /* Used in SettingsView.swift */
 "Signed in as" = "ནང་འཛུལ་བྱས་མཁན།";
@@ -1167,3 +1169,12 @@
 
 /* Used in code */
 "route" = "ལམ་སྟོན";
+
+/* Settings › Frequently Asked Questions (same text as Android Help and feedback) */
+"Frequently Asked Questions" = "སྐད་ཆ་འདྲི་ལན།";
+"How does grammar checking work?" = "བརྡ་སྤྲོད་ཞིབ་བཤེར་ཇི་ལྟར་བྱེད།";
+"Yigly Checker uses AI to detect grammar, spelling, and style issues in your text and suggests improvements." = "Yigly Checker གིས་AI བེད་སྤྱོད་ཀྱིས་ཁྱེད་ཀྱི་ཡིག་ཆ་ནང་བརྡ་སྤྲོད་དང་ཚིག་གྲུབ་ཀྱི་སྐྱོན་ངོས་འཛིན་བྱེད།";
+"Is my data safe?" = "ངའི་གནས་ཚུལ་སྲུང་བ་ཡིན་ནམ།";
+"Your text is sent over an encrypted connection to be checked. Documents you save are stored in your account so you can open them on your devices, and you can delete them, or your whole account, at any time. Fields marked private, such as passwords, are never read." = "ཁྱེད་ཀྱི་ཡི་གེ་ཞིབ་བཤེར་ཆེད་གསང་སྦས་ཅན་གྱི་འབྲེལ་ལམ་བརྒྱུད་ནས་གཏོང་། ཁྱེད་ཀྱིས་ཉར་བའི་ཡིག་ཆ་རྣམས་ཁྱེད་ཀྱི་ཐོ་ཁོངས་ནང་ཉར་བས་ཁྱེད་ཀྱི་སྒྲིག་ཆས་གང་ནས་ཀྱང་ཁ་ཕྱེ་ཐུབ། ཡིག་ཆ་དང་ཐོ་ཁོངས་ཧྲིལ་པོ་དུས་ནམ་ཡིན་ཡང་སུབ་ཆོག གསང་ཚིག་ལྟ་བུའི་སྒེར་གྱི་ས་སྒོ་རྣམས་ནམ་ཡང་མི་ཀློག";
+"What languages are supported?" = "སྐད་ཡིག་གང་རྣམས་ལག་ལེན་ཆོག";
+"Yigly checks Tibetan and English, and can translate between them and other languages." = "Yigly ཡིས་བོད་ཡིག་དང་དབྱིན་ཡིག་ཞིབ་བཤེར་བྱེད་ཅིང་། དེ་གཉིས་དང་སྐད་ཡིག་གཞན་དག་བར་ཡིག་སྒྱུར་ཡང་བྱེད་ཐུབ།";
