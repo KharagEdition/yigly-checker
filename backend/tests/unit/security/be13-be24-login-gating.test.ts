@@ -16,6 +16,11 @@ jest.mock('../../../src/config/firebase', () => ({
       doc: (id: string) => ({
         get: async () => ({ exists: store.has(id), data: () => store.get(id) }),
         set: async (v: Record<string, unknown>) => void store.set(id, { ...v }),
+        // Like Firestore: create() refuses a doc that exists (gRPC ALREADY_EXISTS).
+        create: async (v: Record<string, unknown>) => {
+          if (store.has(id)) throw Object.assign(new Error('6 ALREADY_EXISTS: Document already exists'), { code: 6 });
+          store.set(id, { ...v });
+        },
         update: async (v: Record<string, unknown>) => void store.set(id, { ...store.get(id), ...v }),
       }),
     }),
