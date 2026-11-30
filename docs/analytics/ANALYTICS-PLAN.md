@@ -108,6 +108,8 @@ New or changed names go into `event-names.ts` first (one list for all apps).
 
 Rule: events never carry typed text (they go to the analytics layer). Text only ever goes to `safety.texts`, encrypted.
 
+Rule (owner, 2026-11-30): only the **final** text of a draft is stored. Checks run on every typing pause, so one sentence reaches the server as "i", "i wnat", … "i wnat to go to delhi and visit india gate."; the safety layer holds such rows per source and keeps the last version only (`safety.hold`, `backend/src/safety/same-draft.ts`; `superseded` = versions replaced). Applies to `safety.texts` of grammar checks and `safety.requests` of the rules-only quick check.
+
 ## 6. Analysis (computed hourly by the backend, stored in `agg_*`)
 
 | View | How |

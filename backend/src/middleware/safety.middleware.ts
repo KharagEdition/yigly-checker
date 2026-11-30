@@ -10,10 +10,21 @@
  * `safety.texts` row: the request body and the answer, AES-256-GCM encrypted (safety/text-crypto),
  * with research_ok / under_18 from the profile at that moment. Off when SAFETY_TEXT_KEY is unset.
  * Streamed content sets res.locals.safetyOutput to the full text (content.controller).
+ *
+ * Only the final text of a draft is kept (owner decision 2026-11-30). Clients check while the user
+ * types (the rules on every pause, the AI grammar check after a longer pause), so one sentence
+ * arrives as "i", "i wnat", "i wnat to go", …. Rows that carry such text go through `safety.hold`
+ * (safety.service): per source, a newer version of the same draft replaces the waiting row, and only
+ * the last is written (with `superseded` = how many it replaced). That covers:
+ * - `safety.texts` of grammar checks (TYPING_TEXT_FEATURES; the text itself, encrypted);
+ * - `safety.requests` of the rules-only quick check that answered (its `text_hash`; the call count
+ *   stays visible in `superseded`). Refused quick calls (401, 429) are still one row each.
+ * The other AI requests rows (billed model calls: words, model, abuse review) stay one per call; they
+ * carry a hash and a length, never text.
  */
 import { randomUUID } from 'crypto';
 import type { Request, Response, NextFunction } from 'express';
-import { safety } from '../safety/safety.service';
+import { safety, type SafetyRequestRow, type SafetyTextRow } from '../safety/safety.service';
 import { requestContext } from '../safety/request-context';
 import { safetyHash } from '../safety/hash';
 import { safetyUserSnapshot, type SafetyUserSnapshot } from '../safety/user-snapshot';
@@ -32,6 +43,17 @@ const VERSION = /^[A-Za-z0-9_.+-]{1,30}$/;
  */
 export const TEXT_FEATURES = /^\/v1\/(grammar\/check(-v2)?|tone\/adjust|translation\/translate|humanize|content\/generate)\/?$/;
 
+/** AI checks that clients run on a typing pause: their text rows keep only the final draft. */
+export const TYPING_TEXT_FEATURES = /^\/v1\/grammar\/check(-v2)?\/?$/;
+
+/** The rules-only quick check (no model, called on every typing pause). */
+export const QUICK_CHECK = /^\/v1\/grammar\/quick\/?$/;
+
+/** Who is typing: the account, else the anonymous id, else the hashed IP. */
+function sourceOf(uid: string | null, anonId: string | null, ipHash: string | null): string {
+  return uid ? `u:${uid}` : anonId ? `a:${anonId}` : `ip:${ipHash ?? 'unknown'}`;
+}
+
 function featureOf(path: string): string {
   return path.split('/')[2] ?? 'unknown';
 }
@@ -44,16 +66,19 @@ function outputOf(res: Response, body: unknown): string | null {
   return JSON.stringify(data === undefined ? body : data);
 }
 
-function recordText(req: Request, res: Response, responseBody: unknown, requestId: string, ts: string, uid: string | null, snap: SafetyUserSnapshot): void {
+function recordText(req: Request, res: Response, responseBody: unknown, requestId: string, ts: string, uid: string | null, snap: SafetyUserSnapshot, source: string): void {
   try {
     const version = textCrypto.keyVersion();
     if (!version) return; // SAFETY_TEXT_KEY missing or invalid: logged once by text-crypto
-    safety.record('texts', {
+    const path = req.originalUrl.split('?')[0];
+    const body = req.body as Record<string, unknown> | undefined;
+    const text = requestText(body);
+    const row: SafetyTextRow = {
       request_id: requestId,
       ts,
       uid,
-      feature: featureOf(req.originalUrl.split('?')[0]),
-      language: str((req.body as Record<string, unknown> | undefined)?.language),
+      feature: featureOf(path),
+      language: str(body?.language),
       input_enc: textCrypto.encrypt(JSON.stringify(req.body ?? null), requestId, 'input_enc'),
       output_enc: textCrypto.encrypt(outputOf(res, responseBody), requestId, 'output_enc'),
       rules_enc: null,
@@ -61,7 +86,10 @@ function recordText(req: Request, res: Response, responseBody: unknown, requestI
       key_version: version,
       research_ok: snap.research_ok,
       under_18: snap.under_18,
-    });
+    };
+    // A grammar check on a typing pause: only the final version of the draft is kept.
+    if (text && TYPING_TEXT_FEATURES.test(path)) safety.hold('texts', `texts|${source}|${str(body?.mode) ?? 'grammar'}`, text, row);
+    else safety.record('texts', row);
   } catch (err) {
     logger.error('Safety text record failed', { err: (err as Error).message });
   }
@@ -111,13 +139,16 @@ export function safetyRequests(req: Request, res: Response, next: NextFunction):
     const requestId = req.id ?? randomUUID();
     const keepText = req.method === 'POST' && res.statusCode < 400 && TEXT_FEATURES.test(path);
 
+    const anonId = str(body.anonId, 64);
+    const source = sourceOf(uid, anonId, ctx.ip_hash);
+
     void safetyUserSnapshot(uid).then((snap) => {
-      if (keepText) recordText(req, res, responseBody, requestId, ts, uid, snap);
-      safety.record('requests', {
+      if (keepText) recordText(req, res, responseBody, requestId, ts, uid, snap, source);
+      const row: SafetyRequestRow = {
         request_id: requestId,
         ts,
         uid,
-        anon_id: str(body.anonId, 64),
+        anon_id: anonId,
         ip: ctx.ip,
         ip_hash: ctx.ip_hash,
         ip_country: ctx.ip_country,
@@ -145,7 +176,10 @@ export function safetyRequests(req: Request, res: Response, next: NextFunction):
         consent_analytics: snap.analytics,
         consent_research: snap.research,
         age_group: snap.age_group,
-      });
+      };
+      // A quick check that answered: one row per draft, not per typing pause (see the note at the top).
+      if (text && res.statusCode < 400 && QUICK_CHECK.test(path)) safety.hold('requests', `quick|${source}`, text, row);
+      else safety.record('requests', row);
     });
   });
   next();
