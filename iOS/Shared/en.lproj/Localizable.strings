@@ -1,5 +1,6 @@
-/* Feedback strings (docs/design/FEEDBACK-AND-TRACKING.md), shared by the app and the keyboard.
-   Keys are the English text used in SwiftUI. Other screens are not localized yet. */
+/* App and keyboard strings (English), shared by both targets (project.yml: Shared/).
+   Keys are the English text: SwiftUI literals look them up, code uses L("…") (AppLanguage.swift).
+   Every key must also be in bo.lproj (LocalizationParityTests). */
 
 /* Shown for 2 s after thumbs up */
 "Thanks!" = "Thanks!";
@@ -127,8 +128,6 @@
 /* Notice in the check report form */
 "Your text, the document name and this check's suggestions will be sent to the Yigly team so we can trace the problem. Don't include private information." = "Your text, the document name and this check's suggestions will be sent to the Yigly team so we can trace the problem. Don't include private information.";
 
-/* Personal dictionary (docs/engineering/PERSONAL-DICTIONARY-PLAN.md §3.4): keyboard card and Settings › Your dictionary */
-
 /* Quiet button on a keyboard suggestion card */
 "Add to dictionary" = "Add to dictionary";
 
@@ -203,3 +202,966 @@
 
 /* Review: the AI was down and the server answered with its grammar rules. */
 "The AI check is unavailable right now. Yigly's grammar rules checked your text instead; no words were used." = "The AI check is unavailable right now. Yigly's grammar rules checked your text instead; no words were used.";
+
+/* Used in CheckInboxView.swift */
+"Check your inbox" = "Check your inbox";
+
+/* Used in CheckInboxView.swift */
+"We sent a link to %@. Open it to verify your email." = "We sent a link to %@. Open it to verify your email.";
+
+/* Used in CheckInboxView.swift */
+"your email" = "your email";
+
+/* Used in CheckInboxView.swift */
+"I've verified" = "I've verified";
+
+/* Used in CheckInboxView.swift */
+"Continue to the app" = "Continue to the app";
+
+/* Used in CheckInboxView.swift */
+"Use a different email" = "Use a different email";
+
+/* Used in CheckInboxView.swift */
+"Resend email" = "Resend email";
+
+/* Used in CheckInboxView.swift */
+"Resend" = "Resend";
+
+/* Used in CheckInboxView.swift */
+"%@ (%lld s)" = "%@ (%lld s)";
+
+/* Used in CheckInboxView.swift */
+"Verify your email to keep your account safe." = "Verify your email to keep your account safe.";
+
+/* Used in DeleteAccountSheet.swift */
+"Your account, documents and plan will be deleted for good. This can’t be undone. An App Store subscription must be cancelled separately in your Apple ID settings." = "Your account, documents and plan will be deleted for good. This can’t be undone. An App Store subscription must be cancelled separately in your Apple ID settings.";
+
+/* Used in DeleteAccountSheet.swift */
+"Type %@ to confirm." = "Type %@ to confirm.";
+
+/* Used in DeleteAccountSheet.swift */
+"Password" = "Password";
+
+/* Used in DeleteAccountSheet.swift */
+"Delete account" = "Delete account";
+
+/* Used in DeleteAccountSheet.swift */
+"Delete your account?" = "Delete your account?";
+
+/* Used in HistoryView.swift */
+"Nothing yet. Results from Check, Tone, Translate and Humanize in the Yigly keyboard show up here." = "Nothing yet. Results from Check, Tone, Translate and Humanize in the Yigly keyboard show up here.";
+
+/* Used in HistoryView.swift */
+"On this iPhone" = "On this iPhone";
+
+/* Used in HistoryView.swift */
+"Kept only on this iPhone (last %lld). Turn it off in Settings." = "Kept only on this iPhone (last %lld). Turn it off in Settings.";
+
+/* Used in HistoryView.swift */
+"Saved documents" = "Saved documents";
+
+/* Used in HistoryView.swift */
+"Try again" = "Try again";
+
+/* Used in HistoryView.swift */
+"History" = "History";
+
+/* Used in HistoryView.swift */
+"Clear" = "Clear";
+
+/* Used in HistoryView.swift */
+"Clear the history on this iPhone?" = "Clear the history on this iPhone?";
+
+/* Used in HistoryView.swift */
+"Clear history" = "Clear history";
+
+/* Used in HistoryView.swift */
+"Your text" = "Your text";
+
+/* Used in HistoryView.swift */
+"Tool" = "Tool";
+
+/* Used in HistoryView.swift */
+"Details" = "Details";
+
+/* Used in HistoryView.swift */
+"Date" = "Date";
+
+/* Used in HistoryView.swift */
+"Last edited" = "Last edited";
+
+/* Used in HistoryView.swift */
+"Corrections applied" = "Corrections applied";
+
+/* Used in HistoryView.swift */
+"Edit documents in the Yigly Checker app on Android or on the web." = "Edit documents in the Yigly Checker app on Android or on the web.";
+
+/* Used in HistoryView.swift */
+"Copy" = "Copy";
+
+/* Used in HistoryView.swift */
+"1 correction" = "1 correction";
+
+/* Used in HistoryView.swift */
+"%lld corrections" = "%lld corrections";
+
+/* Used in HistoryView.swift */
+"to %@" = "to %@";
+
+/* Used in HistoryView.swift */
+"Check" = "Check";
+
+/* Used in HistoryView.swift */
+"Tone" = "Tone";
+
+/* Used in HistoryView.swift */
+"Corrected" = "Corrected";
+
+/* Used in HistoryView.swift */
+"Rewritten" = "Rewritten";
+
+/* Used in HistoryView.swift */
+"Translation" = "Translation";
+
+/* Used in HistoryView.swift */
+"Humanized" = "Humanized";
+
+/* Used in HomeView.swift */
+"Try it here" = "Try it here";
+
+/* Used in HomeView.swift */
+"Switch to Yigly with 🌐, type, then tap ✨ to check your text." = "Switch to Yigly with 🌐, type, then tap ✨ to check your text.";
+
+/* Used in HomeView.swift */
+"Something wrong with a check, a rewrite or the keyboard? Tell us. Sign out is in Settings. What you send for checking goes to the Yigly server and its AI provider to produce suggestions; typing and word suggestions stay on your phone." = "Something wrong with a check, a rewrite or the keyboard? Tell us. Sign out is in Settings. What you send for checking goes to the Yigly server and its AI provider to produce suggestions; typing and word suggestions stay on your phone.";
+
+/* Used in HomeView.swift */
+"Yigly Checker" = "Yigly Checker";
+
+/* Used in HomeView.swift */
+"Profile & plan" = "Profile & plan";
+
+/* Used in HomeView.swift */
+"Open Settings › General › Keyboard › Keyboards." = "Open Settings › General › Keyboard › Keyboards.";
+
+/* Used in HomeView.swift */
+"Tap Add New Keyboard… and choose Yigly." = "Tap Add New Keyboard… and choose Yigly.";
+
+/* Used in HomeView.swift */
+"Tap Yigly and turn on Allow Full Access. It's needed only to send text to Yigly for Check, Tone, Translate and Humanize; typing works without it." = "Tap Yigly and turn on Allow Full Access. It's needed only to send text to Yigly for Check, Tone, Translate and Humanize; typing works without it.";
+
+/* Used in HomeView.swift */
+"In any app, hold 🌐 and pick Yigly." = "In any app, hold 🌐 and pick Yigly.";
+
+/* Used in HomeView.swift */
+"Open Settings" = "Open Settings";
+
+/* Used in HomeView.swift */
+"Turn on the keyboard" = "Turn on the keyboard";
+
+/* Used in MainTabView.swift */
+"Home" = "Home";
+
+/* Used in MainTabView.swift */
+"Account" = "Account";
+
+/* Used in MainTabView.swift */
+"Settings" = "Settings";
+
+/* Used in ProfileModel.swift */
+"Couldn't load your profile." = "Couldn't load your profile.";
+
+/* Used in ProfileView.swift */
+"Help" = "Help";
+
+/* Used in ProfileView.swift */
+"Your account" = "Your account";
+
+/* Used in ProfileView.swift */
+"Signed in with Google" = "Signed in with Google";
+
+/* Used in ProfileView.swift */
+"Sign out" = "Sign out";
+
+/* Used in ProfileView.swift */
+"Sign out of Yigly Checker?" = "Sign out of Yigly Checker?";
+
+/* Used in ProfileView.swift */
+"The keyboard keeps typing, but Check, Tone, Translate and Humanize need you to sign in again." = "The keyboard keeps typing, but Check, Tone, Translate and Humanize need you to sign in again.";
+
+/* Used in ProfileView.swift */
+"%@ plan" = "%@ plan";
+
+/* Used in ProfileView.swift */
+"Plan & usage" = "Plan & usage";
+
+/* Used in ProfileView.swift */
+"Upgrade" = "Upgrade";
+
+/* Used in ProfileView.swift */
+"Compare plans" = "Compare plans";
+
+/* Used in ProfileView.swift */
+"Loading…" = "Loading…";
+
+/* Used in ProfileView.swift */
+"Usage isn't available right now." = "Usage isn't available right now.";
+
+/* Used in ProfileView.swift */
+"About you" = "About you";
+
+/* Used in ProfileView.swift */
+"Optional. It helps us improve Tibetan checks for people like you. We never show it to anyone or sell it." = "Optional. It helps us improve Tibetan checks for people like you. We never show it to anyone or sell it.";
+
+/* Used in ProfileView.swift */
+"Age group" = "Age group";
+
+/* Used in ProfileView.swift */
+"Gender" = "Gender";
+
+/* Used in ProfileView.swift */
+"Country" = "Country";
+
+/* Used in ProfileView.swift */
+"Choose…" = "Choose…";
+
+/* Used in ProfileView.swift */
+"Not set" = "Not set";
+
+/* Used in ProfileView.swift */
+"City or region" = "City or region";
+
+/* Used in ProfileView.swift */
+"e.g. Dharamsala" = "e.g. Dharamsala";
+
+/* Used in ProfileView.swift */
+"What you do" = "What you do";
+
+/* Used in ProfileView.swift */
+"Your Tibetan" = "Your Tibetan";
+
+/* Used in ProfileView.swift */
+"What you write in Tibetan" = "What you write in Tibetan";
+
+/* Used in ProfileView.swift */
+"Pick any that apply." = "Pick any that apply.";
+
+/* Used in ProfileView.swift */
+"How did you hear about us?" = "How did you hear about us?";
+
+/* Used in ProfileView.swift */
+"Saved to your account — used on web, Android and iPhone" = "Saved to your account — used on web, Android and iPhone";
+
+/* Used in ProfileView.swift */
+"Writing preferences" = "Writing preferences";
+
+/* Used in ProfileView.swift */
+"Interface language" = "Interface language";
+
+/* Used in ProfileView.swift */
+"Default Rewrite style" = "Default Rewrite style";
+
+/* Used in ProfileView.swift */
+"Translate to" = "Translate to";
+
+/* Used in ProfileView.swift */
+"Used when you open Translate." = "Used when you open Translate.";
+
+/* Used in ProfileView.swift */
+"Check while I type" = "Check while I type";
+
+/* Used in ProfileView.swift */
+"Suggestions after each finished sentence" = "Suggestions after each finished sentence";
+
+/* Used in ProfileView.swift */
+"My voice (Humanize)" = "My voice (Humanize)";
+
+/* Used in ProfileView.swift */
+"%@ / 1,500 · at least 50 characters · Premium" = "%@ / 1,500 · at least 50 characters · Premium";
+
+/* Used in ProfileView.swift */
+"My voice" = "My voice";
+
+/* Used in ProfileView.swift */
+"Privacy & data" = "Privacy & data";
+
+/* Used in ProfileView.swift */
+"Help improve the app" = "Help improve the app";
+
+/* Used in ProfileView.swift */
+"Anonymous usage, like which tools are used. Never your text." = "Anonymous usage, like which tools are used. Never your text.";
+
+/* Used in ProfileView.swift */
+"Research on Tibetan writing" = "Research on Tibetan writing";
+
+/* Used in ProfileView.swift */
+"Let us use corrections you accept (without your name) to make Tibetan checks better." = "Let us use corrections you accept (without your name) to make Tibetan checks better.";
+
+/* Used in ProfileView.swift */
+"News and offers by email" = "News and offers by email";
+
+/* Used in ProfileView.swift */
+"A few emails a year. Unsubscribe any time." = "A few emails a year. Unsubscribe any time.";
+
+/* Used in ProfileView.swift */
+"Your devices" = "Your devices";
+
+/* Used in ProfileView.swift */
+"Web" = "Web";
+
+/* Used in ProfileView.swift */
+"This device" = "This device";
+
+/* Used in ProfileView.swift */
+"Download my data" = "Download my data";
+
+/* Used in ProfileView.swift */
+"Download my data opens an email to %@." = "Download my data opens an email to %@.";
+
+/* Used in ProfileView.swift */
+"Saving…" = "Saving…";
+
+/* Used in ProfileView.swift */
+"All changes saved" = "All changes saved";
+
+/* Used in ProfileView.swift */
+"Couldn't save — check your connection" = "Couldn't save — check your connection";
+
+/* Used in ProfileView.swift */
+"Under 18" = "Under 18";
+
+/* Used in ProfileView.swift */
+"Prefer not to say" = "Prefer not to say";
+
+/* Used in ProfileView.swift */
+"Female" = "Female";
+
+/* Used in ProfileView.swift */
+"Male" = "Male";
+
+/* Used in ProfileView.swift */
+"Non-binary" = "Non-binary";
+
+/* Used in ProfileView.swift */
+"Student" = "Student";
+
+/* Used in ProfileView.swift */
+"Teacher" = "Teacher";
+
+/* Used in ProfileView.swift */
+"Monastic" = "Monastic";
+
+/* Used in ProfileView.swift */
+"Writer" = "Writer";
+
+/* Used in ProfileView.swift */
+"Translator" = "Translator";
+
+/* Used in ProfileView.swift */
+"Office or professional" = "Office or professional";
+
+/* Used in ProfileView.swift */
+"Beginner" = "Beginner";
+
+/* Used in ProfileView.swift */
+"Learning" = "Learning";
+
+/* Used in ProfileView.swift */
+"Fluent" = "Fluent";
+
+/* Used in ProfileView.swift */
+"Native" = "Native";
+
+/* Used in ProfileView.swift */
+"School & study" = "School & study";
+
+/* Used in ProfileView.swift */
+"Work" = "Work";
+
+/* Used in ProfileView.swift */
+"Social media" = "Social media";
+
+/* Used in ProfileView.swift */
+"Dharma & prayers" = "Dharma & prayers";
+
+/* Used in ProfileView.swift */
+"Books & articles" = "Books & articles";
+
+/* Used in ProfileView.swift */
+"Personal & letters" = "Personal & letters";
+
+/* Used in ProfileView.swift */
+"A friend" = "A friend";
+
+/* Used in ProfileView.swift */
+"School or teacher" = "School or teacher";
+
+/* Used in ProfileView.swift */
+"Google search" = "Google search";
+
+/* Used in ProfileView.swift */
+"English" = "English";
+
+/* Used in ProfileView.swift */
+"Simple" = "Simple";
+
+/* Used in ProfileView.swift */
+"Formal" = "Formal";
+
+/* Used in ProfileView.swift */
+"Standard" = "Standard";
+
+/* Used in ProfileView.swift */
+"Friendly" = "Friendly";
+
+/* Used in ProfileView.swift */
+"Shorter" = "Shorter";
+
+/* Used in ProfileView.swift */
+"Longer" = "Longer";
+
+/* Used in ProfileView.swift */
+"Academic" = "Academic";
+
+/* Used in ProfileView.swift */
+"Funny" = "Funny";
+
+/* Used in ProfileView.swift */
+"Tibetan" = "Tibetan";
+
+/* Used in ProfileView.swift */
+"Hindi" = "Hindi";
+
+/* Used in ProfileView.swift */
+"Nepali" = "Nepali";
+
+/* Used in ProfileView.swift */
+"Chinese" = "Chinese";
+
+/* Used in SessionModel.swift */
+"You were signed out. Please sign in again." = "You were signed out. Please sign in again.";
+
+/* Used in SessionModel.swift */
+"Google didn't return an ID token. Please try again." = "Google didn't return an ID token. Please try again.";
+
+/* Used in SessionModel.swift */
+"Not verified yet. Open the link in the email, then try again." = "Not verified yet. Open the link in the email, then try again.";
+
+/* Used in SessionModel.swift */
+"Deletion cancelled." = "Deletion cancelled.";
+
+/* Used in SessionModel.swift */
+"Firebase isn't set up in this build. Add GoogleService-Info.plist (see iOS/README.md)." = "Firebase isn't set up in this build. Add GoogleService-Info.plist (see iOS/README.md).";
+
+/* Used in SettingsView.swift */
+"Default script" = "Default script";
+
+/* Used in SettingsView.swift */
+"བོད་ཡིག Tibetan" = "བོད་ཡིག Tibetan";
+
+/* Used in SettingsView.swift */
+"Type Tibetan in Wylie" = "Type Tibetan in Wylie";
+
+/* Used in SettingsView.swift */
+"Autocorrect" = "Autocorrect";
+
+/* Used in SettingsView.swift */
+"Key sound" = "Key sound";
+
+/* Used in SettingsView.swift */
+"Haptic feedback" = "Haptic feedback";
+
+/* Used in SettingsView.swift */
+"Check while typing" = "Check while typing";
+
+/* Used in SettingsView.swift */
+"Yigly's Tibetan grammar rules read your text on this iPhone when you pause, and ✨ shows how many fixes they found. Nothing is sent until you open ✨." = "Yigly's Tibetan grammar rules read your text on this iPhone when you pause, and ✨ shows how many fixes they found. Nothing is sent until you open ✨.";
+
+/* Used in SettingsView.swift */
+"Keyboard setup" = "Keyboard setup";
+
+/* Used in SettingsView.swift */
+"Writing" = "Writing";
+
+/* Used in SettingsView.swift */
+"Wylie: type bkra shis to get བཀྲ་ཤིས. The keyboard also remembers the last script you used. Key sound and haptics need Allow Full Access; the sound also follows Keyboard Clicks in iOS Settings › Sounds & Haptics." = "Wylie: type bkra shis to get བཀྲ་ཤིས. The keyboard also remembers the last script you used. Key sound and haptics need Allow Full Access; the sound also follows Keyboard Clicks in iOS Settings › Sounds & Haptics.";
+
+/* Used in SettingsView.swift */
+"Number row" = "Number row";
+
+/* Used in SettingsView.swift */
+"Always show 1–0 (Tibetan ༡–༠) above the letters." = "Always show 1–0 (Tibetan ༡–༠) above the letters.";
+
+/* Used in SettingsView.swift */
+"Keyboard height" = "Keyboard height";
+
+/* Used in SettingsView.swift */
+"Key preview" = "Key preview";
+
+/* Used in SettingsView.swift */
+"Show a larger letter above the key you press." = "Show a larger letter above the key you press.";
+
+/* Used in SettingsView.swift */
+"Clipboard history" = "Clipboard history";
+
+/* Used in SettingsView.swift */
+"Tap 📋 in the keyboard to paste something you copied. Items stay on this iPhone for an hour unless you pin them. Off clears the list." = "Tap 📋 in the keyboard to paste something you copied. Items stay on this iPhone for an hour unless you pin them. Off clears the list.";
+
+/* Used in SettingsView.swift */
+"Keyboard layout" = "Keyboard layout";
+
+/* Used in SettingsView.swift */
+"The ⚙ button in the keyboard opens this page. Clipboard history needs Allow Full Access." = "The ⚙ button in the keyboard opens this page. Clipboard history needs Allow Full Access.";
+
+/* Used in SettingsView.swift */
+"Writing preferences, plan and privacy" = "Writing preferences, plan and privacy";
+
+/* Used in SettingsView.swift */
+"Keep history on this iPhone" = "Keep history on this iPhone";
+
+/* Used in SettingsView.swift */
+"Delete saved history" = "Delete saved history";
+
+/* Used in SettingsView.swift */
+"App" = "App";
+
+/* Used in SettingsView.swift */
+"About" = "About";
+
+/* Used in SettingsView.swift */
+"Privacy Policy" = "Privacy Policy";
+
+/* Used in SettingsView.swift */
+"Terms of Service" = "Terms of Service";
+
+/* Used in SettingsView.swift */
+"Contact support" = "Contact support";
+
+/* Used in SettingsView.swift */
+"Version" = "Version";
+
+/* Used in SettingsView.swift */
+"Signed in as" = "Signed in as";
+
+/* Used in SettingsView.swift */
+"What you send for checking goes to the Yigly server and its AI provider to produce suggestions. Typing and English word suggestions stay on your phone." = "What you send for checking goes to the Yigly server and its AI provider to produce suggestions. Typing and English word suggestions stay on your phone.";
+
+/* Used in SignInView.swift */
+"This build has no Firebase configuration, so sign-in is disabled. Add GoogleService-Info.plist (see iOS/README.md)." = "This build has no Firebase configuration, so sign-in is disabled. Add GoogleService-Info.plist (see iOS/README.md).";
+
+/* Used in SignInView.swift */
+"Continue with Google" = "Continue with Google";
+
+/* Used in SignInView.swift */
+"You can type with the Yigly keyboard without signing in. Signing in turns on Check, Rewrite, Humanize and Translate." = "You can type with the Yigly keyboard without signing in. Signing in turns on Check, Rewrite, Humanize and Translate.";
+
+/* Used in SignInView.swift */
+"By continuing you agree to the [Terms of Service](%@) and [Privacy Policy](%@)." = "By continuing you agree to the [Terms of Service](%@) and [Privacy Policy](%@).";
+
+/* Used in SignInView.swift */
+"Sign in to keep your writing and plan on every device." = "Sign in to keep your writing and plan on every device.";
+
+/* Used in SignInView.swift */
+"Create an account to keep your writing and plan on every device." = "Create an account to keep your writing and plan on every device.";
+
+/* Used in SignInView.swift */
+"Enter your email and we'll send a link to reset your password." = "Enter your email and we'll send a link to reset your password.";
+
+/* Used in SignInView.swift */
+"Continue" = "Continue";
+
+/* Used in SignInView.swift */
+"Forgot password?" = "Forgot password?";
+
+/* Used in SignInView.swift */
+"New here?" = "New here?";
+
+/* Used in SignInView.swift */
+"Create an account" = "Create an account";
+
+/* Used in SignInView.swift */
+"Name" = "Name";
+
+/* Used in SignInView.swift */
+"At least 8 characters" = "At least 8 characters";
+
+/* Used in SignInView.swift */
+"Create account" = "Create account";
+
+/* Used in SignInView.swift */
+"Already have an account?" = "Already have an account?";
+
+/* Used in SignInView.swift */
+"Sign in" = "Sign in";
+
+/* Used in SignInView.swift */
+"Send reset link" = "Send reset link";
+
+/* Used in SignInView.swift */
+"If an account exists for %@, we've sent a link to reset the password." = "If an account exists for %@, we've sent a link to reset the password.";
+
+/* Used in SignInView.swift */
+"Back to sign in" = "Back to sign in";
+
+/* Used in SignInView.swift */
+"Email" = "Email";
+
+/* Used in SignInView.swift */
+"Hide" = "Hide";
+
+/* Used in SignInView.swift */
+"Show" = "Show";
+
+/* Used in SignInView.swift */
+"Hide password" = "Hide password";
+
+/* Used in SignInView.swift */
+"Show password" = "Show password";
+
+/* Used in AssistantModel.swift */
+"Review" = "Review";
+
+/* Used in AssistantModel.swift */
+"Yigly is off in password and private fields. Nothing here is read or sent." = "Yigly is off in password and private fields. Nothing here is read or sent.";
+
+/* Used in AssistantModel.swift */
+"Turn on Allow Full Access for Yigly in Settings › General › Keyboard › Keyboards › Yigly to use Check, Rewrite, Humanize and Translate. Typing works without it." = "Turn on Allow Full Access for Yigly in Settings › General › Keyboard › Keyboards › Yigly to use Check, Rewrite, Humanize and Translate. Typing works without it.";
+
+/* Used in AssistantModel.swift */
+"Open the Yigly Checker app and sign in. The keyboard uses the same account." = "Open the Yigly Checker app and sign in. The keyboard uses the same account.";
+
+/* Used in AssistantModel.swift */
+"Type or select some text first." = "Type or select some text first.";
+
+/* Used in AssistantModel.swift */
+"Select up to %lld characters and try again." = "Select up to %lld characters and try again.";
+
+/* Used in AssistantModel.swift */
+"That text changed. Tap a style to rewrite it again." = "That text changed. Tap a style to rewrite it again.";
+
+/* Used in AssistantModel.swift */
+"That text changed. Run it again." = "That text changed. Run it again.";
+
+/* Used in AssistantModel.swift */
+"Something went wrong." = "Something went wrong.";
+
+/* Used in AssistantPanel.swift */
+"Checking your text…" = "Checking your text…";
+
+/* Used in AssistantPanel.swift */
+"All done" = "All done";
+
+/* Used in AssistantPanel.swift */
+"Your text reads well." = "Your text reads well.";
+
+/* Used in AssistantPanel.swift */
+"Close" = "Close";
+
+/* Used in AssistantPanel.swift */
+"Review suggestions" = "Review suggestions";
+
+/* Used in AssistantPanel.swift */
+"1 suggestion" = "1 suggestion";
+
+/* Used in AssistantPanel.swift */
+"%lld suggestions" = "%lld suggestions";
+
+/* Used in AssistantPanel.swift */
+"Accept all (%lld)" = "Accept all (%lld)";
+
+/* Used in AssistantPanel.swift */
+"Works on the text in this field, or on your selection." = "Works on the text in this field, or on your selection.";
+
+/* Used in AssistantPanel.swift */
+"Write something first" = "Write something first";
+
+/* Used in AssistantPanel.swift */
+"Type or paste text in the field, then open Yigly again." = "Type or paste text in the field, then open Yigly again.";
+
+/* Used in AssistantPanel.swift */
+"Retry" = "Retry";
+
+/* Used in AssistantPanel.swift */
+"(remove)" = "(remove)";
+
+/* Used in AssistantPanel.swift */
+"Dismiss" = "Dismiss";
+
+/* Used in AssistantPanel.swift */
+"Accept" = "Accept";
+
+/* Used in AssistantPanel.swift */
+"Tap a style to rewrite your text." = "Tap a style to rewrite your text.";
+
+/* Used in AssistantPanel.swift */
+"Looks good. Nothing to improve." = "Looks good. Nothing to improve.";
+
+/* Used in AssistantPanel.swift */
+"3 more %@ versions" = "3 more %@ versions";
+
+/* Used in AssistantPanel.swift */
+"Use" = "Use";
+
+/* Used in AssistantPanel.swift */
+"My voice · add sample" = "My voice · add sample";
+
+/* Used in AssistantPanel.swift */
+"Humanize is part of Premium." = "Humanize is part of Premium.";
+
+/* Used in AssistantPanel.swift */
+"My voice needs a sample of at least %lld characters. Add a sample in Profile: open the Yigly Checker app › Profile › Writing preferences › My voice." = "My voice needs a sample of at least %lld characters. Add a sample in Profile: open the Yigly Checker app › Profile › Writing preferences › My voice.";
+
+/* Used in AssistantPanel.swift */
+"Makes your text sound like a person wrote it, in the voice you pick." = "Makes your text sound like a person wrote it, in the voice you pick.";
+
+/* Used in AssistantPanel.swift */
+"To" = "To";
+
+/* Used in AssistantPanel.swift */
+"Working" = "Working";
+
+/* Used in AssistantPanel.swift */
+"Free includes 200 words a day for Rewrite, Translate and Write. Upgrade to keep using them — grammar checks still work." = "Free includes 200 words a day for Rewrite, Translate and Write. Upgrade to keep using them — grammar checks still work.";
+
+/* Used in KeyboardPages.swift */
+"Recent" = "Recent";
+
+/* Used in KeyboardPages.swift */
+"Emoji you use show up here." = "Emoji you use show up here.";
+
+/* Used in KeyboardPages.swift */
+"Smileys" = "Smileys";
+
+/* Used in KeyboardPages.swift */
+"People" = "People";
+
+/* Used in KeyboardPages.swift */
+"Hearts" = "Hearts";
+
+/* Used in KeyboardPages.swift */
+"Animals" = "Animals";
+
+/* Used in KeyboardPages.swift */
+"Food" = "Food";
+
+/* Used in KeyboardPages.swift */
+"Activity" = "Activity";
+
+/* Used in KeyboardPages.swift */
+"Travel" = "Travel";
+
+/* Used in KeyboardPages.swift */
+"Objects" = "Objects";
+
+/* Used in KeyboardPages.swift */
+"Symbols" = "Symbols";
+
+/* Used in KeyboardPages.swift */
+"Clipboard" = "Clipboard";
+
+/* Used in KeyboardPages.swift */
+"Clipboard history is hidden in password and private fields. Nothing is read here." = "Clipboard history is hidden in password and private fields. Nothing is read here.";
+
+/* Used in KeyboardPages.swift */
+"Copy text in any app and it shows up here for an hour. Pin an item to keep it." = "Copy text in any app and it shows up here for an hour. Pin an item to keep it.";
+
+/* Used in KeyboardPages.swift */
+"Clipboard history is off, or Allow Full Access is off. Turn them on in Yigly Checker › Settings and in iOS Settings › Keyboards." = "Clipboard history is off, or Allow Full Access is off. Turn them on in Yigly Checker › Settings and in iOS Settings › Keyboards.";
+
+/* Used in KeyboardPages.swift */
+"Paste %@" = "Paste %@";
+
+/* Used in KeyboardPages.swift */
+"Unpin" = "Unpin";
+
+/* Used in KeyboardPages.swift */
+"Pin" = "Pin";
+
+/* Used in KeyboardPages.swift */
+"Remove" = "Remove";
+
+/* Used in KeyboardPages.swift */
+"Back to the keyboard" = "Back to the keyboard";
+
+/* Used in KeyboardPages.swift */
+"Delete" = "Delete";
+
+/* Used in KeyboardRootView.swift */
+"Back to keyboard" = "Back to keyboard";
+
+/* Used in KeyboardRootView.swift */
+"Yigly assistant" = "Yigly assistant";
+
+/* Used in KeyboardRootView.swift */
+"%lld Tibetan fixes" = "%lld Tibetan fixes";
+
+/* Used in KeyboardRootView.swift */
+"Emoji" = "Emoji";
+
+/* Used in KeyboardRootView.swift */
+"Keyboard settings" = "Keyboard settings";
+
+/* Used in AppLanguage.swift */
+"This account is turned off. Contact %@." = "This account is turned off. Contact %@.";
+
+/* Used in LocalizedNames.swift */
+"Improve" = "Improve";
+
+/* Used in LocalizedNames.swift */
+"Natural" = "Natural";
+
+/* Used in LocalizedNames.swift */
+"Scholar" = "Scholar";
+
+/* Used in LocalizedNames.swift */
+"Storyteller" = "Storyteller";
+
+/* Used in LocalizedNames.swift */
+"Concise" = "Concise";
+
+/* Used in EmailAuth.swift */
+"Enter your name." = "Enter your name.";
+
+/* Used in EmailAuth.swift */
+"Check the email address." = "Check the email address.";
+
+/* Used in EmailAuth.swift */
+"Enter your password." = "Enter your password.";
+
+/* Used in EmailAuth.swift */
+"Use at least 8 characters." = "Use at least 8 characters.";
+
+/* Used in EmailAuth.swift */
+"Email or password is wrong." = "Email or password is wrong.";
+
+/* Used in EmailAuth.swift */
+"An account with this email already exists. Sign in instead — or use Continue with Google if you signed up with Google." = "An account with this email already exists. Sign in instead — or use Continue with Google if you signed up with Google.";
+
+/* Used in EmailAuth.swift */
+"Too many tries. Wait a moment and try again." = "Too many tries. Wait a moment and try again.";
+
+/* Used in EmailAuth.swift */
+"No connection. Check your internet and try again." = "No connection. Check your internet and try again.";
+
+/* Used in EmailAuth.swift */
+"Something went wrong. Please try again." = "Something went wrong. Please try again.";
+
+/* Used in AccountDeletion.swift */
+"Sign out, sign in again, then delete your account within five minutes." = "Sign out, sign in again, then delete your account within five minutes.";
+
+/* Used in AccountDeletion.swift */
+"For your security, type your password to delete your account." = "For your security, type your password to delete your account.";
+
+/* Used in APIError.swift */
+"Open the Yigly Checker app and sign in first." = "Open the Yigly Checker app and sign in first.";
+
+/* Used in APIError.swift */
+"Unexpected response from the server." = "Unexpected response from the server.";
+
+/* Used in AccountModels.swift */
+"Couldn't refresh your saved documents. Pull down to try again." = "Couldn't refresh your saved documents. Pull down to try again.";
+
+/* Used in AccountModels.swift */
+"Couldn't load your saved documents. Pull down to try again." = "Couldn't load your saved documents. Pull down to try again.";
+
+/* Used in ProfileModels.swift */
+"Signed in with email" = "Signed in with email";
+
+/* Used in ProfileModels.swift */
+"Signed in with Apple" = "Signed in with Apple";
+
+/* Used in ReviewSession.swift */
+"That text changed. Run the check again." = "That text changed. Run the check again.";
+
+/* Used in AssistantRewrite.swift */
+"No versions came back. Try again." = "No versions came back. Try again.";
+
+/* Used in KeyboardSettings.swift */
+"Short" = "Short";
+
+/* Used in KeyboardSettings.swift */
+"Normal" = "Normal";
+
+/* Used in KeyboardSettings.swift */
+"Tall" = "Tall";
+
+/* Used in PlanCards.swift */
+"Unlimited" = "Unlimited";
+
+/* Used in PlanCards.swift */
+"%@ used this month" = "%@ used this month";
+
+/* Used in PlanCards.swift */
+"%@ used today" = "%@ used today";
+
+/* Used in PlanCards.swift */
+"characters per check" = "characters per check";
+
+/* Used in PlanCards.swift */
+"Humanize: %@" = "Humanize: %@";
+
+/* Used in PlanCards.swift */
+"of %1$@ · resets %2$@" = "of %1$@ · resets %2$@";
+
+/* Used in PlanCards.swift */
+"of %@" = "of %@";
+
+/* Used in PlanCards.swift */
+"words left this month" = "words left this month";
+
+/* Used in PlanCards.swift */
+"Resets on %@" = "Resets on %@";
+
+/* Used in PlanCards.swift */
+"words left today" = "words left today";
+
+/* Used in PlanCards.swift */
+"of %@ a day" = "of %@ a day";
+
+/* Used in PlanCards.swift */
+"Resets daily at %@" = "Resets daily at %@";
+
+/* Used in PlanCards.swift */
+"Premium: %@" = "Premium: %@";
+
+/* Used in PlanCards.swift */
+"left for Rewrite, Translate, Write" = "left for Rewrite, Translate, Write";
+
+/* Used in PlanCards.swift */
+"Starter: %@" = "Starter: %@";
+
+/* Used in PlanCards.swift */
+"Member since %@" = "Member since %@";
+
+/* Used in code */
+"words" = "words";
+
+/* Used in code */
+"or" = "or";
+
+/* Used in code */
+"space" = "space";
+
+/* Used in code */
+"return" = "return";
+
+/* Used in code */
+"go" = "go";
+
+/* Used in code */
+"search" = "search";
+
+/* Used in code */
+"send" = "send";
+
+/* Used in code */
+"done" = "done";
+
+/* Used in code */
+"next" = "next";
+
+/* Used in code */
+"join" = "join";
+
+/* Used in code */
+"route" = "route";

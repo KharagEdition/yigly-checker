@@ -1,206 +1,1169 @@
-/* Tibetan feedback strings: PLACEHOLDERS (English) awaiting native review.
-   TODO(bo): a native Tibetan speaker must translate every value below.
-   Do not machine-translate. Until then Tibetan users see English. */
+/* Tibetan (བོད་ཡིག) strings for the app and the keyboard.
+   AI DRAFT — needs review by a native Tibetan speaker. Wording reused from the website, the
+   extension and the Android app where it existed (provenance: PR description / ios_prov.json);
+   the rest is drafted with the same terms. iOS Settings paths (Settings › General › …), brand
+   and plan names (Yigly, Free, Starter, Premium) and typed words like DELETE stay English. */
 
-/* Shown for 2 s after thumbs up. TODO(bo): native review */
-"Thanks!" = "Thanks!";
+/* Shown for 2 s after thumbs up */
+"Thanks!" = "ཐུགས་རྗེ་ཆེ།";
 
-/* VoiceOver label of thumbs up. TODO(bo): native review */
-"Good result" = "Good result";
+/* VoiceOver label of thumbs up */
+"Good result" = "འབྲས་བུ་ཡག་པོ།";
 
-/* VoiceOver label of thumbs down. TODO(bo): native review */
-"Bad result" = "Bad result";
+/* VoiceOver label of thumbs down */
+"Bad result" = "འབྲས་བུ་ཡག་པོ་མིན།";
 
-/* Title of the thumbs-down sheet. TODO(bo): native review */
-"What went wrong?" = "What went wrong?";
+/* Title of the thumbs-down sheet */
+"What went wrong?" = "ནོར་འཁྲུལ་ཅི་ཞིག་བྱུང་།";
 
-/* Notice in the feedback sheet. TODO(bo): native review */
-"Your text and the result will be sent to the Yigly team so we can improve. Don't include private information." = "Your text and the result will be sent to the Yigly team so we can improve. Don't include private information.";
+/* Notice in the feedback sheet */
+"Your text and the result will be sent to the Yigly team so we can improve. Don't include private information." = "ཁྱེད་ཀྱི་ཡི་གེ་དང་འབྲས་བུ་ཡག་པོ་བཟོ་ཆེད་ Yigly རུ་ཁག་ལ་གཏོང་། སྒེར་གྱི་གནས་ཚུལ་མ་འཇུག";
 
-/* Feedback failed to send. TODO(bo): native review */
-"Couldn't send — try again" = "Couldn't send — try again";
+/* Feedback failed to send */
+"Couldn't send — try again" = "གཏོང་མ་ཐུབ། ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།";
 
-/* Button. TODO(bo): native review */
-"Cancel" = "Cancel";
+/* Button */
+"Cancel" = "ཕྱིར་འཐེན།";
 
-/* Button. TODO(bo): native review */
-"Send" = "Send";
+/* Button */
+"Send" = "གཏོང་།";
 
-/* Quiet button on a grammar suggestion. TODO(bo): native review */
-"Wrong suggestion?" = "Wrong suggestion?";
+/* Quiet button on a grammar suggestion */
+"Wrong suggestion?" = "གྲོས་འགོ་ནོར་འདུག་གམ།";
 
-/* Issue chip. TODO(bo): native review */
-"Wrong correction" = "Wrong correction";
+/* Issue chip */
+"Wrong correction" = "ཞུ་དག་ནོར་འདུག";
 
-/* Issue chip. TODO(bo): native review */
-"Missed a mistake" = "Missed a mistake";
+/* Issue chip */
+"Missed a mistake" = "ནོར་འཁྲུལ་ཞིག་ཤོར་འདུག";
 
-/* Issue chip. TODO(bo): native review */
-"Wrong translation" = "Wrong translation";
+/* Issue chip */
+"Wrong translation" = "ཡིག་སྒྱུར་ནོར་འདུག";
 
-/* Issue chip. TODO(bo): native review */
-"Changed my meaning" = "Changed my meaning";
+/* Issue chip */
+"Changed my meaning" = "ངའི་དོན་དག་འགྱུར་འདུག";
 
-/* Issue chip. TODO(bo): native review */
-"Sounds unnatural" = "Sounds unnatural";
+/* Issue chip */
+"Sounds unnatural" = "རང་བཞིན་མ་ཡིན་པ་འདྲ།";
 
-/* Issue chip. TODO(bo): native review */
-"Tibetan spelling / grammar is wrong" = "Tibetan spelling / grammar is wrong";
+/* Issue chip */
+"Tibetan spelling / grammar is wrong" = "བོད་ཡིག་གི་དག་ཆའམ་བརྡ་སྤྲོད་ནོར་འདུག";
 
-/* Issue chip. TODO(bo): native review */
-"Wrong language" = "Wrong language";
+/* Issue chip */
+"Wrong language" = "སྐད་ཡིག་ནོར་འདུག";
 
-/* Issue chip. TODO(bo): native review */
-"Too slow" = "Too slow";
+/* Issue chip */
+"Too slow" = "དལ་དྲགས།";
 
-/* Issue chip. TODO(bo): native review */
-"Offensive or harmful" = "Offensive or harmful";
+/* Issue chip */
+"Offensive or harmful" = "སེམས་ཕམ་པའམ་གནོད་འཚེ་ཅན།";
 
-/* Issue chip. TODO(bo): native review */
-"Something didn't work" = "Something didn't work";
+/* Issue chip */
+"Something didn't work" = "ལས་ཀ་མ་བྱས།";
 
-/* Issue chip. TODO(bo): native review */
-"Other" = "Other";
+/* Issue chip */
+"Other" = "གཞན།";
 
-/* Button and screen title. TODO(bo): native review */
-"Report a problem" = "Report a problem";
+/* Button and screen title */
+"Report a problem" = "དཀའ་ངལ་སྙན་ཞུ།";
 
-/* Report a problem: topic. TODO(bo): native review */
-"What is it about?" = "What is it about?";
+/* Report a problem: topic */
+"What is it about?" = "གང་གི་སྐོར་ཡིན།";
 
-/* Report a problem topic. TODO(bo): native review */
-"Grammar" = "Grammar";
+/* Report a problem topic */
+"Grammar" = "བརྡ་སྤྲོད།";
 
-/* Report a problem topic. TODO(bo): native review */
-"Rewrite" = "Rewrite";
+/* Report a problem topic */
+"Rewrite" = "བསྐྱར་འབྲི།";
 
-/* Report a problem topic. TODO(bo): native review */
-"Humanize" = "Humanize";
+/* Report a problem topic */
+"Humanize" = "རང་བཞིན་དུ་བསྒྱུར།";
 
-/* Report a problem topic. TODO(bo): native review */
-"Translate" = "Translate";
+/* Report a problem topic */
+"Translate" = "ཡིག་སྒྱུར།";
 
-/* Report a problem topic. TODO(bo): native review */
-"Write" = "Write";
+/* Report a problem topic */
+"Write" = "འབྲི་བ།";
 
-/* Report a problem topic. TODO(bo): native review */
-"Keyboard" = "Keyboard";
+/* Report a problem topic */
+"Keyboard" = "མཐེབ་གཞོང་།";
 
-/* Report a problem topic. TODO(bo): native review */
-"Something else" = "Something else";
+/* Report a problem topic */
+"Something else" = "གཞན་ཞིག";
 
-/* Report a problem: comment label. TODO(bo): native review */
-"Tell us what happened" = "Tell us what happened";
+/* Report a problem: comment label */
+"Tell us what happened" = "ཅི་ཞིག་བྱུང་བ་ང་ཚོར་ཤོད།";
 
-/* Report a problem: comment placeholder. TODO(bo): native review */
-"Tell us more" = "Tell us more";
+/* Report a problem: comment placeholder */
+"Tell us more" = "ཞིབ་ཕྲ་ང་ཚོར་ཤོད།";
 
-/* Comment length counter. TODO(bo): native review */
+/* Comment length counter */
 "%lld / 2000" = "%lld / 2000";
 
-/* Report a problem checkbox. TODO(bo): native review */
-"Include the text I'm working on" = "Include the text I'm working on";
+/* Report a problem checkbox */
+"Include the text I'm working on" = "ངས་འབྲི་བཞིན་པའི་ཡི་གེ་ཚུད།";
 
-/* Keyboard toolbar button. TODO(bo): native review */
-"Done" = "Done";
+/* Keyboard toolbar button */
+"Done" = "ཚར་བ།";
 
-/* Alert after Report a problem is sent. TODO(bo): native review */
-"Thanks — we got your report." = "Thanks — we got your report.";
+/* Alert after Report a problem is sent */
+"Thanks — we got your report." = "ཐུགས་རྗེ་ཆེ། ཁྱེད་ཀྱི་སྙན་ཞུ་འབྱོར་སོང་།";
 
-/* Button. TODO(bo): native review */
-"OK" = "OK";
+/* Button */
+"OK" = "འགྲིགས།";
 
-/* Footer under Report a problem. TODO(bo): native review */
-"Something wrong with a check, a rewrite or the keyboard? Tell us." = "Something wrong with a check, a rewrite or the keyboard? Tell us.";
+/* Footer under Report a problem */
+"Something wrong with a check, a rewrite or the keyboard? Tell us." = "ཞིབ་བཤེར་དང་བསྐྱར་འབྲི། ཡང་ན་མཐེབ་གཞོང་ལ་དཀའ་ངལ་ཡོད་དམ། ང་ཚོར་ཤོད།";
 
-/* Quiet button beside a grammar check's thumbs (1.5) and the title of its form. TODO(bo): native review */
-"Report a problem with this check" = "Report a problem with this check";
+/* Quiet button beside a grammar check's thumbs (1.5) and the title of its form */
+"Report a problem with this check" = "ཞིབ་བཤེར་འདིའི་དཀའ་ངལ་སྙན་ཞུ།";
 
-/* Check report: required comment label. TODO(bo): native review */
-"What happened?" = "What happened?";
+/* Check report: required comment label */
+"What happened?" = "ཅི་ཞིག་བྱུང་།";
 
-/* Optional text box: the corrected text the user expected. TODO(bo): native review */
-"What should it be?" = "What should it be?";
+/* Optional text box: the corrected text the user expected */
+"What should it be?" = "ག་རེ་ཡིན་དགོས།";
 
-/* Placeholder of the empty "What should it be?" box. TODO(bo): native review */
-"Correct the text here (optional)" = "Correct the text here (optional)";
+/* Placeholder of the empty "What should it be?" box */
+"Correct the text here (optional)" = "ཡི་གེ་འདིར་ཞུ་དག་གནང་། (འདེམས་རུང་)";
 
-/* Notice in the check report form. TODO(bo): native review */
-"Your text, the document name and this check's suggestions will be sent to the Yigly team so we can trace the problem. Don't include private information." = "Your text, the document name and this check's suggestions will be sent to the Yigly team so we can trace the problem. Don't include private information.";
+/* Notice in the check report form */
+"Your text, the document name and this check's suggestions will be sent to the Yigly team so we can trace the problem. Don't include private information." = "ཁྱེད་ཀྱི་ཡི་གེ་དང་ཡིག་ཆའི་མིང་། ཞིབ་བཤེར་འདིའི་གྲོས་འགོ་བཅས་དཀའ་ངལ་འཚོལ་ཆེད་ Yigly རུ་ཁག་ལ་གཏོང་། སྒེར་གྱི་གནས་ཚུལ་མ་འཇུག";
 
-/* Personal dictionary (docs/engineering/PERSONAL-DICTIONARY-PLAN.md §3.4): keyboard card and Settings › Your dictionary */
+/* Quiet button on a keyboard suggestion card */
+"Add to dictionary" = "ཚིག་མཛོད་དུ་སྣོན།";
 
-/* Quiet button on a keyboard suggestion card. TODO(bo): native review */
-"Add to dictionary" = "Add to dictionary";
+/* Shown after a card's Add to dictionary; %@ is the word */
+"Added %@ to your dictionary" = "%@ ཁྱེད་ཀྱི་ཚིག་མཛོད་དུ་བསྣན་ཟིན།";
 
-/* Shown after a card's Add to dictionary; %@ is the word. TODO(bo): native review */
-"Added %@ to your dictionary" = "Added %@ to your dictionary";
+/* Button that takes the word out of the dictionary again */
+"Undo" = "ཕྱིར་ལྡོག";
 
-/* Button that takes the word out of the dictionary again. TODO(bo): native review */
-"Undo" = "Undo";
+/* Question on a card after the user dismissed the same word 3 times; %@ is the word */
+"You often keep %@. Add it to your dictionary?" = "ཁྱེད་ཀྱིས་ %@ རྟག་ཏུ་མ་བཅོས་པར་བཞག་འདུག ཚིག་མཛོད་དུ་སྣོན་ནམ།";
 
-/* Question on a card after the user dismissed the same word 3 times; %@ is the word. TODO(bo): native review */
-"You often keep %@. Add it to your dictionary?" = "You often keep %@. Add it to your dictionary?";
+/* Button on that question */
+"Add" = "སྣོན།";
 
-/* Button on that question. TODO(bo): native review */
-"Add" = "Add";
+/* Button on that question */
+"Not now" = "ད་ལྟ་མིན།";
 
-/* Button on that question. TODO(bo): native review */
-"Not now" = "Not now";
+/* Button on that question */
+"Never for this word" = "ཚིག་འདིའི་སྐོར་ནམ་ཡང་མ་དྲི།";
 
-/* Button on that question. TODO(bo): native review */
-"Never for this word" = "Never for this word";
+/* Settings row and screen title */
+"Your dictionary" = "ཁྱེད་ཀྱི་ཚིག་མཛོད།";
 
-/* Settings row and screen title. TODO(bo): native review */
-"Your dictionary" = "Your dictionary";
+/* Text field placeholder */
+"Add a word" = "ཚིག་གསར་པ་སྣོན།";
 
-/* Text field placeholder. TODO(bo): native review */
-"Add a word" = "Add a word";
+/* Section header */
+"Words" = "ཚིག";
 
-/* Section header. TODO(bo): native review */
-"Words" = "Words";
+/* Search field placeholder */
+"Search your dictionary" = "ཁྱེད་ཀྱི་ཚིག་མཛོད་ནང་འཚོལ།";
 
-/* Search field placeholder. TODO(bo): native review */
-"Search your dictionary" = "Search your dictionary";
+/* VoiceOver label of the remove button; %@ is the word */
+"Remove %@" = "%@ འདོར།";
 
-/* VoiceOver label of the remove button; %@ is the word. TODO(bo): native review */
-"Remove %@" = "Remove %@";
+/* Footer of the add section */
+"Names, places and terms you add here are never flagged or changed by Yigly, in the keyboard and in every app where you sign in. Only the words in a text are sent with its check." = "འདིར་བསྣན་པའི་མིང་དང་ས་མིང་། ཐ་སྙད་རྣམས་ Yigly ཡིས་མཐེབ་གཞོང་དང་ཁྱེད་ཀྱིས་ནང་འཛུལ་བྱས་པའི་ཉེར་སྤྱོད་ཚང་མའི་ནང་ནོར་བར་མི་རྩི་ཞིང་བཟོ་བཅོས་མི་བྱེད། ཡི་གེ་ཞིག་ཞིབ་བཤེར་དུས་དེའི་ནང་ཡོད་པའི་ཚིག་ཁོ་ན་མཉམ་དུ་གཏོང་།";
 
-/* Footer of the add section. TODO(bo): native review */
-"Names, places and terms you add here are never flagged or changed by Yigly, in the keyboard and in every app where you sign in. Only the words in a text are sent with its check." = "Names, places and terms you add here are never flagged or changed by Yigly, in the keyboard and in every app where you sign in. Only the words in a text are sent with its check.";
+/* Empty list */
+"No words yet. Add one above, or tap Add to dictionary on a suggestion in the keyboard." = "ད་དུང་ཚིག་མེད། གོང་དུ་ཚིག་ཅིག་སྣོན་པའམ། མཐེབ་གཞོང་ནང་གྲོས་འགོ་ཞིག་གི་སྟེང་ “ཚིག་མཛོད་དུ་སྣོན།” ལ་མནན།";
 
-/* Empty list. TODO(bo): native review */
-"No words yet. Add one above, or tap Add to dictionary on a suggestion in the keyboard." = "No words yet. Add one above, or tap Add to dictionary on a suggestion in the keyboard.";
+/* Word refused: nothing typed */
+"Type a word first." = "སྔོན་ལ་ཚིག་ཅིག་འབྲི་རོགས།";
 
-/* Word refused: nothing typed. TODO(bo): native review */
-"Type a word first." = "Type a word first.";
+/* Word refused: too long */
+"That is too long for one word (English 40 letters, Tibetan 64 characters)." = "ཚིག་གཅིག་ལ་རིང་དྲགས། (དབྱིན་ཡིག་ཡི་གེ་ 40 དང་བོད་ཡིག་ཡིག་འབྲུ་ 64)";
 
-/* Word refused: too long. TODO(bo): native review */
-"That is too long for one word (English 40 letters, Tibetan 64 characters)." = "That is too long for one word (English 40 letters, Tibetan 64 characters).";
+/* Word refused: has a space */
+"Add one word at a time, without spaces." = "ཐེངས་རེར་ཚིག་གཅིག་སྣོན། བར་སྟོང་མ་འཇུག";
 
-/* Word refused: has a space. TODO(bo): native review */
-"Add one word at a time, without spaces." = "Add one word at a time, without spaces.";
+/* Word refused: English and Tibetan in one word */
+"Use one script in a word: English or Tibetan." = "ཚིག་གཅིག་ནང་ཡི་གཟུགས་གཅིག་ཁོ་ན་བེད་སྤྱོད་གནང་། དབྱིན་ཡིག་གམ་བོད་ཡིག";
 
-/* Word refused: English and Tibetan in one word. TODO(bo): native review */
-"Use one script in a word: English or Tibetan." = "Use one script in a word: English or Tibetan.";
+/* Word refused: other characters */
+"A word can have letters, digits and ' - . inside it." = "ཚིག་ནང་ཡི་གེ་དང་ཨང་ཀི། ' - . བཅས་ཡོད་ཆོག";
 
-/* Word refused: other characters. TODO(bo): native review */
-"A word can have letters, digits and ' - . inside it." = "A word can have letters, digits and ' - . inside it.";
+/* Word refused: digits only */
+"A word needs at least one letter." = "ཚིག་ལ་ཡི་གེ་ཉུང་མཐར་གཅིག་དགོས།";
 
-/* Word refused: digits only. TODO(bo): native review */
-"A word needs at least one letter." = "A word needs at least one letter.";
+/* Word refused: more than 8 Tibetan syllables */
+"A Tibetan word can have up to 8 syllables." = "བོད་ཡིག་གི་ཚིག་ལ་ཚེག་བར་ 8 བར་ཡོད་ཆོག";
 
-/* Word refused: more than 8 Tibetan syllables. TODO(bo): native review */
-"A Tibetan word can have up to 8 syllables." = "A Tibetan word can have up to 8 syllables.";
+/* Word refused: 1,000 words already */
+"Your dictionary is full (1,000 words). Remove a word to add another." = "ཁྱེད་ཀྱི་ཚིག་མཛོད་ཁེངས་ཟིན། (ཚིག་ ༡༠༠༠) ཚིག་གསར་པ་སྣོན་པར་ཚིག་ཅིག་སུབ་རོགས།";
 
-/* Word refused: 1,000 words already. TODO(bo): native review */
-"Your dictionary is full (1,000 words). Remove a word to add another." = "Your dictionary is full (1,000 words). Remove a word to add another.";
+/* Review: above the Tibetan grammar rules' fixes while the AI check runs. */
+"Checking with AI…" = "AI ཡིས་ཞིབ་བཤེར་བྱེད་བཞིན་འདུག…";
 
-/* Review: above the Tibetan grammar rules' fixes while the AI check runs. TODO(bo): native review */
-"Checking with AI…" = "Checking with AI…";
+/* Review: under a fix found by the Tibetan grammar rules on the phone, not by the AI. */
+"Grammar rules · on this device" = "བརྡ་སྤྲོད་སྒྲིག་གཞི། · སྒྲིག་ཆས་འདིའི་ནང་";
 
-/* Review: under a fix found by the Tibetan grammar rules on the phone, not by the AI. TODO(bo): native review */
-"Grammar rules · on this device" = "Grammar rules · on this device";
+/* Review: the AI was down and the server answered with its grammar rules. */
+"The AI check is unavailable right now. Yigly's grammar rules checked your text instead; no words were used." = "ད་ལྟ་ AI ཞིབ་བཤེར་མི་ཐུབ། དེའི་ཚབ་ཏུ་ Yigly ཡི་བརྡ་སྤྲོད་སྒྲིག་གཞིས་ཁྱེད་ཀྱི་ཡི་གེ་ཞིབ་བཤེར་བྱས། ཚིག་གང་ཡང་བེད་སྤྱོད་མ་བྱས།";
 
-/* Review: the AI was down and the server answered with its grammar rules. TODO(bo): native review */
-"The AI check is unavailable right now. Yigly's grammar rules checked your text instead; no words were used." = "The AI check is unavailable right now. Yigly's grammar rules checked your text instead; no words were used.";
+/* Used in CheckInboxView.swift */
+"Check your inbox" = "འཕྲིན་སྒམ་ལ་ལྟོས།";
+
+/* Used in CheckInboxView.swift */
+"We sent a link to %@. Open it to verify your email." = "%@ ལ་སྦྲེལ་ཐག་བཏང་ཡོད། དེ་ཁ་ཕྱེ་ནས་གློག་འཕྲིན་ར་སྤྲོད་གནང་།";
+
+/* Used in CheckInboxView.swift */
+"your email" = "ཁྱེད་ཀྱི་གློག་འཕྲིན།";
+
+/* Used in CheckInboxView.swift */
+"I've verified" = "ར་སྤྲོད་བྱས་ཟིན།";
+
+/* Used in CheckInboxView.swift */
+"Continue to the app" = "ཉེར་སྤྱོད་ལ་མུ་མཐུད།";
+
+/* Used in CheckInboxView.swift */
+"Use a different email" = "གློག་འཕྲིན་གཞན་ཞིག་བེད་སྤྱོད།";
+
+/* Used in CheckInboxView.swift */
+"Resend email" = "ཡང་བསྐྱར་གཏོང་།";
+
+/* Used in CheckInboxView.swift */
+"Resend" = "ཡང་བསྐྱར་གཏོང་།";
+
+/* Used in CheckInboxView.swift */
+"%@ (%lld s)" = "%@ (སྐར་ཆ་ %lld)";
+
+/* Used in CheckInboxView.swift */
+"Verify your email to keep your account safe." = "ཐོ་ཁོངས་བདེ་འཇགས་ཆེད་གློག་འཕྲིན་ར་སྤྲོད་གནང་།";
+
+/* Used in DeleteAccountSheet.swift */
+"Your account, documents and plan will be deleted for good. This can’t be undone. An App Store subscription must be cancelled separately in your Apple ID settings." = "ཁྱེད་ཀྱི་ཐོ་ཁོངས་དང་ཡིག་ཆ། འཆར་གཞི་བཅས་གཏན་དུ་སུབ་རྒྱུ་ཡིན། འདི་ཕྱིར་ལྡོག་བྱེད་མི་ཐུབ། App Store གི་མངགས་ཉོ་ཡོད་ན་ཁྱེད་ཀྱི་ Apple ID སྒྲིག་འཇུག་ནང་ལོགས་སུ་མཚམས་གཅོད་དགོས།";
+
+/* Used in DeleteAccountSheet.swift */
+"Type %@ to confirm." = "ངེས་གཏན་ཆེད་ %@ འབྲིས།";
+
+/* Used in DeleteAccountSheet.swift */
+"Password" = "གསང་ཚིག";
+
+/* Used in DeleteAccountSheet.swift */
+"Delete account" = "ཐོ་ཁོངས་སུབ།";
+
+/* Used in DeleteAccountSheet.swift */
+"Delete your account?" = "ཁྱེད་ཀྱི་ཐོ་ཁོངས་སུབ་བམ།";
+
+/* Used in HistoryView.swift */
+"Nothing yet. Results from Check, Tone, Translate and Humanize in the Yigly keyboard show up here." = "ད་དུང་ཅི་ཡང་མེད། Yigly མཐེབ་གཞོང་གི་ཞིབ་བཤེར་དང་སྐད་ཚུགས། ཡིག་སྒྱུར། རང་བཞིན་དུ་བསྒྱུར་བའི་འབྲས་བུ་འདིར་མངོན།";
+
+/* Used in HistoryView.swift */
+"On this iPhone" = "iPhone འདིའི་ནང་";
+
+/* Used in HistoryView.swift */
+"Kept only on this iPhone (last %lld). Turn it off in Settings." = "iPhone འདིའི་ནང་ཁོ་ནར་ཉར་ཡོད། (མཇུག་མ་ %lld) སྒྲིག་འཇུག་ནང་བཀག་ཆོག";
+
+/* Used in HistoryView.swift */
+"Saved documents" = "ཉར་ཟིན་པའི་ཡིག་ཆ།";
+
+/* Used in HistoryView.swift */
+"Try again" = "ཡང་བསྐྱར་ཚོད་ལྟ།";
+
+/* Used in HistoryView.swift */
+"History" = "ལོ་རྒྱུས།";
+
+/* Used in HistoryView.swift */
+"Clear" = "གཙང་སེལ།";
+
+/* Used in HistoryView.swift */
+"Clear the history on this iPhone?" = "iPhone འདིའི་ལོ་རྒྱུས་གཙང་སེལ་བྱེད་དམ།";
+
+/* Used in HistoryView.swift */
+"Clear history" = "ལོ་རྒྱུས་གཙང་སེལ།";
+
+/* Used in HistoryView.swift */
+"Your text" = "ཁྱེད་ཀྱི་ཡི་གེ";
+
+/* Used in HistoryView.swift */
+"Tool" = "ཡོ་ཆས།";
+
+/* Used in HistoryView.swift */
+"Details" = "ཞིབ་ཕྲ།";
+
+/* Used in HistoryView.swift */
+"Date" = "ཚེས་གྲངས།";
+
+/* Used in HistoryView.swift */
+"Last edited" = "མཐའ་མའི་རྩོམ་སྒྲིག";
+
+/* Used in HistoryView.swift */
+"Corrections applied" = "ལག་ལེན་བྱས་པའི་ཞུ་དག";
+
+/* Used in HistoryView.swift */
+"Edit documents in the Yigly Checker app on Android or on the web." = "Android ཐོག་གི་ Yigly Checker ཉེར་སྤྱོད་དམ་དྲ་ངོས་ནས་ཡིག་ཆ་རྩོམ་སྒྲིག་གནང་།";
+
+/* Used in HistoryView.swift */
+"Copy" = "འདྲ་བཤུས།";
+
+/* Used in HistoryView.swift */
+"1 correction" = "ཞུ་དག་ 1";
+
+/* Used in HistoryView.swift */
+"%lld corrections" = "ཞུ་དག་ %lld";
+
+/* Used in HistoryView.swift */
+"to %@" = "%@ ལ།";
+
+/* Used in HistoryView.swift */
+"Check" = "ཞིབ་བཤེར།";
+
+/* Used in HistoryView.swift */
+"Tone" = "སྐད་ཚུགས།";
+
+/* Used in HistoryView.swift */
+"Corrected" = "ཞུ་དག་བྱས་ཟིན།";
+
+/* Used in HistoryView.swift */
+"Rewritten" = "བསྐྱར་འབྲི་བྱས་ཟིན།";
+
+/* Used in HistoryView.swift */
+"Translation" = "ཡིག་སྒྱུར།";
+
+/* Used in HistoryView.swift */
+"Humanized" = "རང་བཞིན་དུ་བསྒྱུར་ཟིན།";
+
+/* Used in HomeView.swift */
+"Try it here" = "འདིར་ཚོད་ལྟ་གནང་།";
+
+/* Used in HomeView.swift */
+"Switch to Yigly with 🌐, type, then tap ✨ to check your text." = "🌐 ཡིས་ Yigly ལ་བརྗེ་ནས་ཡི་གེ་འབྲིས། དེ་ནས་ཡི་གེ་ཞིབ་བཤེར་ཆེད་ ✨ ལ་མནན།";
+
+/* Used in HomeView.swift */
+"Something wrong with a check, a rewrite or the keyboard? Tell us. Sign out is in Settings. What you send for checking goes to the Yigly server and its AI provider to produce suggestions; typing and word suggestions stay on your phone." = "ཞིབ་བཤེར་དང་བསྐྱར་འབྲི། ཡང་ན་མཐེབ་གཞོང་ལ་དཀའ་ངལ་ཡོད་དམ། ང་ཚོར་ཤོད། ཕྱིར་ཐོན་ནི་སྒྲིག་འཇུག་ནང་ཡོད། ཞིབ་བཤེར་ཆེད་ཁྱེད་ཀྱིས་བཏང་བ་རྣམས་གྲོས་འགོ་བཟོ་ཆེད་ Yigly ཞབས་ཞུ་འཕྲུལ་ཆས་དང་དེའི་ AI མཁོ་སྤྲོད་པར་འགྲོ། ཡི་གེ་འབྲི་བ་དང་ཚིག་གི་གྲོས་འགོ་ཁྱེད་ཀྱི་ཁ་པར་ནང་ཁོ་ནར་སྡོད།";
+
+/* Used in HomeView.swift */
+"Yigly Checker" = "Yigly Checker";
+
+/* Used in HomeView.swift */
+"Profile & plan" = "ངོ་སྤྲོད་དང་འཆར་གཞི།";
+
+/* Used in HomeView.swift */
+"Open Settings › General › Keyboard › Keyboards." = "Settings › General › Keyboard › Keyboards ཁ་ཕྱེ།";
+
+/* Used in HomeView.swift */
+"Tap Add New Keyboard… and choose Yigly." = "Add New Keyboard… ལ་མནན་ནས་ Yigly འདེམས།";
+
+/* Used in HomeView.swift */
+"Tap Yigly and turn on Allow Full Access. It's needed only to send text to Yigly for Check, Tone, Translate and Humanize; typing works without it." = "Yigly ལ་མནན་ནས་ Allow Full Access ཁ་ཕྱེ། དེ་ནི་ཞིབ་བཤེར་དང་སྐད་ཚུགས། ཡིག་སྒྱུར། རང་བཞིན་དུ་བསྒྱུར་བ་ཆེད་ Yigly ལ་ཡི་གེ་གཏོང་བར་ཁོ་ན་དགོས། ཡི་གེ་འབྲི་བ་དེ་མེད་ཀྱང་འགྲོ།";
+
+/* Used in HomeView.swift */
+"In any app, hold 🌐 and pick Yigly." = "ཉེར་སྤྱོད་གང་རུང་ནང་ 🌐 མནན་འཛིན་བྱས་ནས་ Yigly འདེམས།";
+
+/* Used in HomeView.swift */
+"Open Settings" = "སྒྲིག་འཇུག་ཁ་ཕྱེ།";
+
+/* Used in HomeView.swift */
+"Turn on the keyboard" = "མཐེབ་གཞོང་ཁ་ཕྱེ།";
+
+/* Used in MainTabView.swift */
+"Home" = "གཙོ་ངོས།";
+
+/* Used in MainTabView.swift */
+"Account" = "ཐོ་ཁོངས།";
+
+/* Used in MainTabView.swift */
+"Settings" = "སྒྲིག་འཇུག";
+
+/* Used in ProfileModel.swift */
+"Couldn't load your profile." = "ཁྱེད་ཀྱི་ངོ་སྤྲོད་ཕབ་ལེན་བྱེད་མ་ཐུབ།";
+
+/* Used in ProfileView.swift */
+"Help" = "རོགས་རམ།";
+
+/* Used in ProfileView.swift */
+"Your account" = "ཁྱེད་ཀྱི་ཐོ་ཁོངས།";
+
+/* Used in ProfileView.swift */
+"Signed in with Google" = "Google བརྒྱུད་ནང་འཛུལ་བྱས།";
+
+/* Used in ProfileView.swift */
+"Sign out" = "ཕྱིར་ཐོན།";
+
+/* Used in ProfileView.swift */
+"Sign out of Yigly Checker?" = "Yigly Checker ནས་ཕྱིར་ཐོན་ནམ།";
+
+/* Used in ProfileView.swift */
+"The keyboard keeps typing, but Check, Tone, Translate and Humanize need you to sign in again." = "མཐེབ་གཞོང་གིས་ཡི་གེ་འབྲི་ཐུབ་མོད། ཞིབ་བཤེར་དང་སྐད་ཚུགས། ཡིག་སྒྱུར། རང་བཞིན་དུ་བསྒྱུར་བ་ཆེད་ཡང་བསྐྱར་ནང་འཛུལ་དགོས།";
+
+/* Used in ProfileView.swift */
+"%@ plan" = "%@ འཆར་གཞི།";
+
+/* Used in ProfileView.swift */
+"Plan & usage" = "འཆར་གཞི་དང་བེད་སྤྱོད།";
+
+/* Used in ProfileView.swift */
+"Upgrade" = "རིམ་སྤོར།";
+
+/* Used in ProfileView.swift */
+"Compare plans" = "འཆར་གཞི་བསྡུར།";
+
+/* Used in ProfileView.swift */
+"Loading…" = "ཕབ་ལེན་བྱེད་བཞིན་པ།";
+
+/* Used in ProfileView.swift */
+"Usage isn't available right now." = "ད་ལྟ་བེད་སྤྱོད་ཀྱི་གནས་ཚུལ་མི་འདུག";
+
+/* Used in ProfileView.swift */
+"About you" = "ཁྱེད་ཀྱི་སྐོར།";
+
+/* Used in ProfileView.swift */
+"Optional. It helps us improve Tibetan checks for people like you. We never show it to anyone or sell it." = "འདེམས་རུང་ཡིན། ཁྱེད་འདྲ་བའི་མི་རྣམས་ཀྱི་བོད་ཡིག་ཞིབ་བཤེར་ཡག་པོ་བཟོ་བར་རོགས་བྱེད། སུ་ལའང་མི་སྟོན་ཞིང་མི་འཚོང་།";
+
+/* Used in ProfileView.swift */
+"Age group" = "ལོ་ཚད།";
+
+/* Used in ProfileView.swift */
+"Gender" = "ཕོ་མོ།";
+
+/* Used in ProfileView.swift */
+"Country" = "རྒྱལ་ཁབ།";
+
+/* Used in ProfileView.swift */
+"Choose…" = "འདེམས།";
+
+/* Used in ProfileView.swift */
+"Not set" = "གཏན་འཁེལ་བྱས་མེད།";
+
+/* Used in ProfileView.swift */
+"City or region" = "གྲོང་ཁྱེར་རམ་ས་ཁུལ།";
+
+/* Used in ProfileView.swift */
+"e.g. Dharamsala" = "དཔེར་ན། ཌཱ་རམ་ས་ལ།";
+
+/* Used in ProfileView.swift */
+"What you do" = "ཁྱེད་ཀྱི་ལས་ཀ";
+
+/* Used in ProfileView.swift */
+"Your Tibetan" = "ཁྱེད་ཀྱི་བོད་ཡིག";
+
+/* Used in ProfileView.swift */
+"What you write in Tibetan" = "བོད་ཡིག་ཐོག་ག་རེ་འབྲི་གི་ཡོད།";
+
+/* Used in ProfileView.swift */
+"Pick any that apply." = "འབྲེལ་ཡོད་ཚང་མ་འདེམས།";
+
+/* Used in ProfileView.swift */
+"How did you hear about us?" = "ཁྱེད་ཀྱིས་ང་ཚོའི་སྐོར་ག་ནས་ཐོས།";
+
+/* Used in ProfileView.swift */
+"Saved to your account — used on web, Android and iPhone" = "ཐོ་ཁོངས་སུ་ཉར་ཡོད། དྲ་ངོས། Android། iPhone གསུམ་ཀར་བེད་སྤྱོད་བྱེད།";
+
+/* Used in ProfileView.swift */
+"Writing preferences" = "ཡིག་རྩོམ་འདེམས་ཀ";
+
+/* Used in ProfileView.swift */
+"Interface language" = "མཐུད་ངོས་སྐད་ཡིག";
+
+/* Used in ProfileView.swift */
+"Default Rewrite style" = "བསྐྱར་འབྲིའི་བཟོ་ལྟ་སྔོན་སྒྲིག";
+
+/* Used in ProfileView.swift */
+"Translate to" = "ཡིག་སྒྱུར་བྱ་ཡུལ།";
+
+/* Used in ProfileView.swift */
+"Used when you open Translate." = "ཡིག་སྒྱུར་ཁ་ཕྱེ་དུས་བེད་སྤྱོད་བྱེད།";
+
+/* Used in ProfileView.swift */
+"Check while I type" = "འབྲི་བཞིན་ཞིབ་བཤེར།";
+
+/* Used in ProfileView.swift */
+"Suggestions after each finished sentence" = "ཚིག་གྲུབ་རེ་རྫོགས་རྗེས་གྲོས་འགོ་སྟོན།";
+
+/* Used in ProfileView.swift */
+"My voice (Humanize)" = "ངའི་སྐད་ཚུགས། (རང་བཞིན་དུ་བསྒྱུར།)";
+
+/* Used in ProfileView.swift */
+"%@ / 1,500 · at least 50 characters · Premium" = "%@ / 1,500 · ཉུང་མཐར་ཡིག་འབྲུ་ 50 · Premium";
+
+/* Used in ProfileView.swift */
+"My voice" = "ངའི་སྐད་ཚུགས།";
+
+/* Used in ProfileView.swift */
+"Privacy & data" = "སྒེར་དོན་དང་གཞི་གྲངས།";
+
+/* Used in ProfileView.swift */
+"Help improve the app" = "ཉེར་སྤྱོད་ཡག་པོ་བཟོ་བར་རོགས།";
+
+/* Used in ProfileView.swift */
+"Anonymous usage, like which tools are used. Never your text." = "མིང་མེད་པའི་བེད་སྤྱོད་གནས་ཚུལ། ཁྱེད་ཀྱི་ཡི་གེ་ནམ་ཡང་མིན།";
+
+/* Used in ProfileView.swift */
+"Research on Tibetan writing" = "བོད་ཡིག་ཞིབ་འཇུག";
+
+/* Used in ProfileView.swift */
+"Let us use corrections you accept (without your name) to make Tibetan checks better." = "ཁྱེད་ཀྱིས་དང་ལེན་བྱས་པའི་བཟོ་བཅོས་ (མིང་མེད་པར་) བོད་ཡིག་ཞིབ་བཤེར་ཡག་པོ་བཟོ་བར་བེད་སྤྱོད་ཆོག";
+
+/* Used in ProfileView.swift */
+"News and offers by email" = "གསར་འགྱུར་དང་ཕན་ཐོགས་གློག་འཕྲིན།";
+
+/* Used in ProfileView.swift */
+"A few emails a year. Unsubscribe any time." = "ལོ་རེར་གློག་འཕྲིན་ཉུང་ཤས། ནམ་ཡིན་རུང་མཚམས་འཇོག་ཆོག";
+
+/* Used in ProfileView.swift */
+"Your devices" = "ཁྱེད་ཀྱི་སྒྲིག་ཆས།";
+
+/* Used in ProfileView.swift */
+"Web" = "དྲ་ངོས།";
+
+/* Used in ProfileView.swift */
+"This device" = "སྒྲིག་ཆས་འདི།";
+
+/* Used in ProfileView.swift */
+"Download my data" = "ངའི་གཞི་གྲངས་ཕབ་ལེན།";
+
+/* Used in ProfileView.swift */
+"Download my data opens an email to %@." = "ངའི་གཞི་གྲངས་ཕབ་ལེན་གྱིས་ %@ ལ་གློག་འཕྲིན་ཞིག་ཁ་ཕྱེ།";
+
+/* Used in ProfileView.swift */
+"Saving…" = "ཉར་བཞིན་པ།";
+
+/* Used in ProfileView.swift */
+"All changes saved" = "བསྒྱུར་བཅོས་ཚང་མ་ཉར་ཟིན།";
+
+/* Used in ProfileView.swift */
+"Couldn't save — check your connection" = "ཉར་མ་ཐུབ། དྲ་རྒྱའི་འབྲེལ་མཐུད་ལ་ལྟོས།";
+
+/* Used in ProfileView.swift */
+"Under 18" = "ལོ་ 18 མན།";
+
+/* Used in ProfileView.swift */
+"Prefer not to say" = "བཤད་མི་འདོད།";
+
+/* Used in ProfileView.swift */
+"Female" = "མོ།";
+
+/* Used in ProfileView.swift */
+"Male" = "ཕོ།";
+
+/* Used in ProfileView.swift */
+"Non-binary" = "གཞན།";
+
+/* Used in ProfileView.swift */
+"Student" = "སློབ་མ།";
+
+/* Used in ProfileView.swift */
+"Teacher" = "དགེ་རྒན།";
+
+/* Used in ProfileView.swift */
+"Monastic" = "དགེ་འདུན་པ།";
+
+/* Used in ProfileView.swift */
+"Writer" = "རྩོམ་པ་པོ།";
+
+/* Used in ProfileView.swift */
+"Translator" = "ལོ་ཙཱ་བ།";
+
+/* Used in ProfileView.swift */
+"Office or professional" = "ལས་ཁུངས་སམ་ཆེད་ལས།";
+
+/* Used in ProfileView.swift */
+"Beginner" = "འགོ་འཛུགས།";
+
+/* Used in ProfileView.swift */
+"Learning" = "སློབ་བཞིན་པ།";
+
+/* Used in ProfileView.swift */
+"Fluent" = "བདེ་བླག";
+
+/* Used in ProfileView.swift */
+"Native" = "ཕ་སྐད།";
+
+/* Used in ProfileView.swift */
+"School & study" = "སློབ་གྲྭ་དང་སློབ་སྦྱོང་།";
+
+/* Used in ProfileView.swift */
+"Work" = "ལས་ཀ";
+
+/* Used in ProfileView.swift */
+"Social media" = "སྤྱི་ཚོགས་དྲ་བ།";
+
+/* Used in ProfileView.swift */
+"Dharma & prayers" = "ཆོས་དང་སྨོན་ལམ།";
+
+/* Used in ProfileView.swift */
+"Books & articles" = "དེབ་དང་རྩོམ་ཡིག";
+
+/* Used in ProfileView.swift */
+"Personal & letters" = "སྒེར་དང་འཕྲིན་ཡིག";
+
+/* Used in ProfileView.swift */
+"A friend" = "གྲོགས་པོ།";
+
+/* Used in ProfileView.swift */
+"School or teacher" = "སློབ་གྲྭའམ་དགེ་རྒན།";
+
+/* Used in ProfileView.swift */
+"Google search" = "Google འཚོལ་བཤེར།";
+
+/* Used in ProfileView.swift */
+"English" = "དབྱིན་ཡིག";
+
+/* Used in ProfileView.swift */
+"Simple" = "སླ་བོ།";
+
+/* Used in ProfileView.swift */
+"Formal" = "ཞེ་ས།";
+
+/* Used in ProfileView.swift */
+"Standard" = "རྒྱུན་ལྡན།";
+
+/* Used in ProfileView.swift */
+"Friendly" = "མཛའ་མཐུན།";
+
+/* Used in ProfileView.swift */
+"Shorter" = "ཐུང་དུ།";
+
+/* Used in ProfileView.swift */
+"Longer" = "རིང་དུ།";
+
+/* Used in ProfileView.swift */
+"Academic" = "རིག་གཞུང་།";
+
+/* Used in ProfileView.swift */
+"Funny" = "ཞེད་སྣང་།";
+
+/* Used in ProfileView.swift */
+"Tibetan" = "བོད་ཡིག";
+
+/* Used in ProfileView.swift */
+"Hindi" = "ཧིན་དི";
+
+/* Used in ProfileView.swift */
+"Nepali" = "བལ་ཡིག";
+
+/* Used in ProfileView.swift */
+"Chinese" = "རྒྱ་ཡིག";
+
+/* Used in SessionModel.swift */
+"You were signed out. Please sign in again." = "ཁྱེད་ཕྱིར་ཐོན་ཟིན། ཡང་བསྐྱར་ནང་འཛུལ་གནང་།";
+
+/* Used in SessionModel.swift */
+"Google didn't return an ID token. Please try again." = "Google ནས་ ID token ཕྱིར་སློག་མ་བྱུང་། ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།";
+
+/* Used in SessionModel.swift */
+"Not verified yet. Open the link in the email, then try again." = "ད་དུང་ར་སྤྲོད་མ་བྱུང་། གློག་འཕྲིན་ནང་གི་སྦྲེལ་ཐག་ཁ་ཕྱེ་ནས་ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།";
+
+/* Used in SessionModel.swift */
+"Deletion cancelled." = "སུབ་པ་མཚམས་བཅད་ཟིན།";
+
+/* Used in SessionModel.swift */
+"Firebase isn't set up in this build. Add GoogleService-Info.plist (see iOS/README.md)." = "པར་གཞི་འདིའི་ནང་ Firebase སྒྲིག་འཛུགས་བྱས་མེད། GoogleService-Info.plist སྣོན། (iOS/README.md ལ་ལྟོས།)";
+
+/* Used in SettingsView.swift */
+"Default script" = "སྔོན་སྒྲིག་ཡི་གཟུགས།";
+
+/* Used in SettingsView.swift */
+"བོད་ཡིག Tibetan" = "བོད་ཡིག";
+
+/* Used in SettingsView.swift */
+"Type Tibetan in Wylie" = "Wylie ཡིས་བོད་ཡིག་འབྲི།";
+
+/* Used in SettingsView.swift */
+"Autocorrect" = "རང་འགུལ་ཞུ་དག";
+
+/* Used in SettingsView.swift */
+"Key sound" = "མཐེབ་སྒྲ།";
+
+/* Used in SettingsView.swift */
+"Haptic feedback" = "རེག་འགུལ་ལན་འདེབས།";
+
+/* Used in SettingsView.swift */
+"Check while typing" = "འབྲི་བཞིན་ཞིབ་བཤེར།";
+
+/* Used in SettingsView.swift */
+"Yigly's Tibetan grammar rules read your text on this iPhone when you pause, and ✨ shows how many fixes they found. Nothing is sent until you open ✨." = "ཁྱེད་ཀྱིས་མཚམས་བཞག་དུས་ Yigly ཡི་བོད་ཡིག་བརྡ་སྤྲོད་སྒྲིག་གཞིས་ iPhone འདིའི་ནང་ཁྱེད་ཀྱི་ཡི་གེ་ཀློག་ཅིང་། བཅོས་ག་ཚོད་རྙེད་པ་ ✨ ཡིས་སྟོན། ✨ ཁ་མ་ཕྱེ་བར་དུ་ཅི་ཡང་མི་གཏོང་།";
+
+/* Used in SettingsView.swift */
+"Keyboard setup" = "མཐེབ་གཞོང་སྒྲིག་འཛུགས།";
+
+/* Used in SettingsView.swift */
+"Writing" = "ཡིག་རྩོམ།";
+
+/* Used in SettingsView.swift */
+"Wylie: type bkra shis to get བཀྲ་ཤིས. The keyboard also remembers the last script you used. Key sound and haptics need Allow Full Access; the sound also follows Keyboard Clicks in iOS Settings › Sounds & Haptics." = "Wylie: bkra shis འབྲིས་ན་ བཀྲ་ཤིས ཐོབ། མཐེབ་གཞོང་གིས་ཁྱེད་ཀྱིས་མཐའ་མར་བེད་སྤྱོད་པའི་ཡི་གཟུགས་ཀྱང་དྲན་པར་བྱེད། མཐེབ་སྒྲ་དང་རེག་འགུལ་ལ་ Allow Full Access དགོས། སྒྲ་ནི་ iOS Settings › Sounds & Haptics ནང་གི་ Keyboard Clicks ལྟར་ཡང་འགྲོ།";
+
+/* Used in SettingsView.swift */
+"Number row" = "ཨང་གྲངས་ཕྲེང་།";
+
+/* Used in SettingsView.swift */
+"Always show 1–0 (Tibetan ༡–༠) above the letters." = "ཡི་གེའི་སྟེང་དུ་རྟག་ཏུ་ 1–0 (བོད་ཡིག ༡–༠) སྟོན།";
+
+/* Used in SettingsView.swift */
+"Keyboard height" = "མཐེབ་གཞོང་གི་མཐོ་ཚད།";
+
+/* Used in SettingsView.swift */
+"Key preview" = "མཐེབ་སྔོན་ལྟ།";
+
+/* Used in SettingsView.swift */
+"Show a larger letter above the key you press." = "ཁྱེད་ཀྱིས་མནན་པའི་མཐེབ་ཀྱི་སྟེང་དུ་ཡི་གེ་ཆེ་བ་སྟོན།";
+
+/* Used in SettingsView.swift */
+"Clipboard history" = "འདྲ་བཤུས་ལོ་རྒྱུས།";
+
+/* Used in SettingsView.swift */
+"Tap 📋 in the keyboard to paste something you copied. Items stay on this iPhone for an hour unless you pin them. Off clears the list." = "ཁྱེད་ཀྱིས་འདྲ་བཤུས་བྱས་པ་སྦྱར་ཆེད་མཐེབ་གཞོང་ནང་ 📋 ལ་མནན། ཁྱེད་ཀྱིས་གཟེར་མ་བཏབ་ན་རྣམ་གྲངས་རྣམས་ iPhone འདིའི་ནང་ཆུ་ཚོད་གཅིག་སྡོད། བཀག་ན་ཐོ་གཙང་སེལ་བྱེད།";
+
+/* Used in SettingsView.swift */
+"Keyboard layout" = "མཐེབ་གཞོང་བཀོད་པ།";
+
+/* Used in SettingsView.swift */
+"The ⚙ button in the keyboard opens this page. Clipboard history needs Allow Full Access." = "མཐེབ་གཞོང་ནང་གི་ ⚙ མཐེབ་ཀྱིས་ཤོག་ངོས་འདི་ཁ་ཕྱེ། འདྲ་བཤུས་ལོ་རྒྱུས་ལ་ Allow Full Access དགོས།";
+
+/* Used in SettingsView.swift */
+"Writing preferences, plan and privacy" = "ཡིག་རྩོམ་འདེམས་ཀ། འཆར་གཞི། སྒེར་དོན།";
+
+/* Used in SettingsView.swift */
+"Keep history on this iPhone" = "iPhone འདིའི་ནང་ལོ་རྒྱུས་ཉར།";
+
+/* Used in SettingsView.swift */
+"Delete saved history" = "ཉར་ཟིན་པའི་ལོ་རྒྱུས་སུབ།";
+
+/* Used in SettingsView.swift */
+"App" = "ཉེར་སྤྱོད།";
+
+/* Used in SettingsView.swift */
+"About" = "སྐོར།";
+
+/* Used in SettingsView.swift */
+"Privacy Policy" = "སྒེར་དོན་སྲུང་སྐྱོབ་སྒྲིག་གཞི།";
+
+/* Used in SettingsView.swift */
+"Terms of Service" = "ཞབས་ཞུའི་ཆ་རྐྱེན།";
+
+/* Used in SettingsView.swift */
+"Contact support" = "རོགས་སྐྱོར་ལ་འབྲེལ་བ་གནང་།";
+
+/* Used in SettingsView.swift */
+"Version" = "པར་གཞི།";
+
+/* Used in SettingsView.swift */
+"Signed in as" = "ནང་འཛུལ་བྱས་མཁན།";
+
+/* Used in SettingsView.swift */
+"What you send for checking goes to the Yigly server and its AI provider to produce suggestions. Typing and English word suggestions stay on your phone." = "ཞིབ་བཤེར་ཆེད་ཁྱེད་ཀྱིས་བཏང་བ་རྣམས་གྲོས་འགོ་བཟོ་ཆེད་ Yigly ཞབས་ཞུ་འཕྲུལ་ཆས་དང་དེའི་ AI མཁོ་སྤྲོད་པར་འགྲོ། ཡི་གེ་འབྲི་བ་དང་དབྱིན་ཡིག་ཚིག་གི་གྲོས་འགོ་ཁྱེད་ཀྱི་ཁ་པར་ནང་ཁོ་ནར་སྡོད།";
+
+/* Used in SignInView.swift */
+"This build has no Firebase configuration, so sign-in is disabled. Add GoogleService-Info.plist (see iOS/README.md)." = "པར་གཞི་འདིར་ Firebase སྒྲིག་བཀོད་མེད་པས་ནང་འཛུལ་བཀག་ཡོད། GoogleService-Info.plist སྣོན། (iOS/README.md ལ་ལྟོས།)";
+
+/* Used in SignInView.swift */
+"Continue with Google" = "Google གིས་མུ་མཐུད།";
+
+/* Used in SignInView.swift */
+"You can type with the Yigly keyboard without signing in. Signing in turns on Check, Rewrite, Humanize and Translate." = "ནང་འཛུལ་མ་བྱས་ཀྱང་ Yigly མཐེབ་གཞོང་གིས་ཡི་གེ་འབྲི་ཆོག ནང་འཛུལ་བྱས་ན་ཞིབ་བཤེར་དང་བསྐྱར་འབྲི། རང་བཞིན་དུ་བསྒྱུར། ཡིག་སྒྱུར་བཅས་ཁ་ཕྱེ།";
+
+/* Used in SignInView.swift */
+"By continuing you agree to the [Terms of Service](%@) and [Privacy Policy](%@)." = "མུ་མཐུད་ན་[ཞབས་ཞུའི་ཆ་རྐྱེན](%@)དང་[སྒེར་དོན་སྲུང་སྐྱོབ་སྒྲིག་གཞི](%@)ཁས་བླངས་པ་ཡིན།";
+
+/* Used in SignInView.swift */
+"Sign in to keep your writing and plan on every device." = "ཁྱེད་ཀྱི་ཡིག་རྩོམ་དང་འཆར་གཞི་སྒྲིག་ཆས་ཚང་མར་ཉར་ཆེད་ནང་འཛུལ་གནང་།";
+
+/* Used in SignInView.swift */
+"Create an account to keep your writing and plan on every device." = "ཁྱེད་ཀྱི་ཡིག་རྩོམ་དང་འཆར་གཞི་སྒྲིག་ཆས་ཚང་མར་ཉར་ཆེད་ཐོ་ཁོངས་གསར་བཟོ་གནང་།";
+
+/* Used in SignInView.swift */
+"Enter your email and we'll send a link to reset your password." = "ཁྱེད་ཀྱི་གློག་འཕྲིན་ཁ་བྱང་འབྲིས། གསང་ཚིག་བསྐྱར་སྒྲིག་བྱེད་པའི་སྦྲེལ་ཐག་གཏོང་།";
+
+/* Used in SignInView.swift */
+"Continue" = "མུ་མཐུད།";
+
+/* Used in SignInView.swift */
+"Forgot password?" = "གསང་ཚིག་བརྗེད་སོང་ངམ།";
+
+/* Used in SignInView.swift */
+"New here?" = "གསར་པ་ཡིན་ནམ།";
+
+/* Used in SignInView.swift */
+"Create an account" = "ཐོ་ཁོངས་གསར་བཟོ།";
+
+/* Used in SignInView.swift */
+"Name" = "མིང་།";
+
+/* Used in SignInView.swift */
+"At least 8 characters" = "ཉུང་མཐར་ཡིག་འབྲུ་ 8";
+
+/* Used in SignInView.swift */
+"Create account" = "ཐོ་ཁོངས་གསར་བཟོ།";
+
+/* Used in SignInView.swift */
+"Already have an account?" = "ཐོ་ཁོངས་ཡོད་དམ།";
+
+/* Used in SignInView.swift */
+"Sign in" = "ནང་འཛུལ།";
+
+/* Used in SignInView.swift */
+"Send reset link" = "བསྐྱར་སྒྲིག་སྦྲེལ་ཐག་གཏོང་།";
+
+/* Used in SignInView.swift */
+"If an account exists for %@, we've sent a link to reset the password." = "%@ ལ་ཐོ་ཁོངས་ཡོད་ན། གསང་ཚིག་བསྐྱར་སྒྲིག་གི་སྦྲེལ་ཐག་བཏང་ཟིན།";
+
+/* Used in SignInView.swift */
+"Back to sign in" = "ནང་འཛུལ་ལ་ཕྱིར་ལོག";
+
+/* Used in SignInView.swift */
+"Email" = "གློག་འཕྲིན།";
+
+/* Used in SignInView.swift */
+"Hide" = "སྦས།";
+
+/* Used in SignInView.swift */
+"Show" = "སྟོན།";
+
+/* Used in SignInView.swift */
+"Hide password" = "གསང་ཚིག་སྦས།";
+
+/* Used in SignInView.swift */
+"Show password" = "གསང་ཚིག་སྟོན།";
+
+/* Used in AssistantModel.swift */
+"Review" = "བསྐྱར་ཞིབ།";
+
+/* Used in AssistantModel.swift */
+"Yigly is off in password and private fields. Nothing here is read or sent." = "གསང་ཚིག་དང་སྒེར་གྱི་ས་སྒོའི་ནང་ Yigly བཀག་ཡོད། འདི་ནས་ཅི་ཡང་མི་ཀློག་མི་གཏོང་།";
+
+/* Used in AssistantModel.swift */
+"Turn on Allow Full Access for Yigly in Settings › General › Keyboard › Keyboards › Yigly to use Check, Rewrite, Humanize and Translate. Typing works without it." = "ཞིབ་བཤེར་དང་བསྐྱར་འབྲི། རང་བཞིན་དུ་བསྒྱུར། ཡིག་སྒྱུར་བེད་སྤྱོད་ཆེད་ Settings › General › Keyboard › Keyboards › Yigly ནང་ Allow Full Access ཁ་ཕྱེ། ཡི་གེ་འབྲི་བ་དེ་མེད་ཀྱང་འགྲོ།";
+
+/* Used in AssistantModel.swift */
+"Open the Yigly Checker app and sign in. The keyboard uses the same account." = "Yigly Checker ཉེར་སྤྱོད་ཁ་ཕྱེ་ནས་ནང་འཛུལ་གནང་། མཐེབ་གཞོང་གིས་ཐོ་ཁོངས་གཅིག་པ་བེད་སྤྱོད་བྱེད།";
+
+/* Used in AssistantModel.swift */
+"Type or select some text first." = "སྔོན་ལ་ཡི་གེ་འབྲི་བའམ་འདེམས།";
+
+/* Used in AssistantModel.swift */
+"Select up to %lld characters and try again." = "ཡིག་འབྲུ་ %lld བར་འདེམས་ནས་ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།";
+
+/* Used in AssistantModel.swift */
+"That text changed. Tap a style to rewrite it again." = "ཡི་གེ་དེ་འགྱུར་སོང་། ཡང་བསྐྱར་བསྐྱར་འབྲི་ཆེད་བཟོ་ལྟ་ཞིག་ལ་མནན།";
+
+/* Used in AssistantModel.swift */
+"That text changed. Run it again." = "ཡི་གེ་དེ་འགྱུར་སོང་། ཡང་བསྐྱར་ལག་བསྟར་གནང་།";
+
+/* Used in AssistantModel.swift */
+"Something went wrong." = "ནོར་འཁྲུལ་ཞིག་བྱུང་།";
+
+/* Used in AssistantPanel.swift */
+"Checking your text…" = "ཡིག་ཆ་ཞིབ་བཤེར་བྱེད་བཞིན་འདུག…";
+
+/* Used in AssistantPanel.swift */
+"All done" = "ཚང་མ་ཚར་སོང་།";
+
+/* Used in AssistantPanel.swift */
+"Your text reads well." = "ཁྱེད་ཀྱི་ཡི་གེ་ཀློག་བདེ་པོ་འདུག";
+
+/* Used in AssistantPanel.swift */
+"Close" = "ཁ་རྒྱག";
+
+/* Used in AssistantPanel.swift */
+"Review suggestions" = "གྲོས་འགོ་བསྐྱར་ཞིབ།";
+
+/* Used in AssistantPanel.swift */
+"1 suggestion" = "གྲོས་འགོ་ 1";
+
+/* Used in AssistantPanel.swift */
+"%lld suggestions" = "གྲོས་འགོ་ %lld";
+
+/* Used in AssistantPanel.swift */
+"Accept all (%lld)" = "ཚང་མ་དང་ལེན། (%lld)";
+
+/* Used in AssistantPanel.swift */
+"Works on the text in this field, or on your selection." = "ས་སྒོ་འདིའི་ཡི་གེའམ་ཁྱེད་ཀྱིས་འདེམས་པའི་ཆ་ལ་ལས་ཀ་བྱེད།";
+
+/* Used in AssistantPanel.swift */
+"Write something first" = "སྔོན་ལ་ཡི་གེ་འབྲི།";
+
+/* Used in AssistantPanel.swift */
+"Type or paste text in the field, then open Yigly again." = "ས་སྒོའི་ནང་ཡི་གེ་འབྲི་བའམ་སྦྱར་ནས་ Yigly ཡང་བསྐྱར་ཁ་ཕྱེ།";
+
+/* Used in AssistantPanel.swift */
+"Retry" = "ཡང་བསྐྱར་ཚོད་ལྟ།";
+
+/* Used in AssistantPanel.swift */
+"(remove)" = "(འདོར།)";
+
+/* Used in AssistantPanel.swift */
+"Dismiss" = "དོར།";
+
+/* Used in AssistantPanel.swift */
+"Accept" = "དང་ལེན།";
+
+/* Used in AssistantPanel.swift */
+"Tap a style to rewrite your text." = "ཁྱེད་ཀྱི་ཡི་གེ་བསྐྱར་འབྲི་ཆེད་བཟོ་ལྟ་ཞིག་ལ་མནན།";
+
+/* Used in AssistantPanel.swift */
+"Looks good. Nothing to improve." = "ཡག་པོ་འདུག ལེགས་བཅོས་བྱ་རྒྱུ་མི་འདུག";
+
+/* Used in AssistantPanel.swift */
+"3 more %@ versions" = "%@ བསྐྱར་འབྲི་གཞན་ 3";
+
+/* Used in AssistantPanel.swift */
+"Use" = "བེད་སྤྱོད།";
+
+/* Used in AssistantPanel.swift */
+"My voice · add sample" = "ངའི་སྐད་ཚུགས། · དཔེ་སྣོན།";
+
+/* Used in AssistantPanel.swift */
+"Humanize is part of Premium." = "རང་བཞིན་དུ་བསྒྱུར་བ་ Premium ནང་ཚུད་ཡོད།";
+
+/* Used in AssistantPanel.swift */
+"My voice needs a sample of at least %lld characters. Add a sample in Profile: open the Yigly Checker app › Profile › Writing preferences › My voice." = "ངའི་སྐད་ཚུགས་ལ་ཉུང་མཐར་ཡིག་འབྲུ་ %lld ཡི་དཔེ་དགོས། ངོ་སྤྲོད་ནང་དཔེ་སྣོན། Yigly Checker ཉེར་སྤྱོད་ › ངོ་སྤྲོད་ › ཡིག་རྩོམ་འདེམས་ཀ › ངའི་སྐད་ཚུགས།";
+
+/* Used in AssistantPanel.swift */
+"Makes your text sound like a person wrote it, in the voice you pick." = "ཁྱེད་ཀྱིས་འདེམས་པའི་སྐད་ཚུགས་སུ་ཁྱེད་ཀྱི་ཡི་གེ་མི་ཞིག་གིས་བྲིས་པ་ལྟར་བཟོ།";
+
+/* Used in AssistantPanel.swift */
+"To" = "བྱ་ཡུལ།";
+
+/* Used in AssistantPanel.swift */
+"Working" = "ལས་ཀ་བྱེད་བཞིན་པ།";
+
+/* Used in AssistantPanel.swift */
+"Free includes 200 words a day for Rewrite, Translate and Write. Upgrade to keep using them — grammar checks still work." = "Free ནང་བསྐྱར་འབྲི། ཡིག་སྒྱུར། འབྲི་བའི་ཆེད་ཉིན་རེར་ཚིག་ 200 ཚུད་ཡོད། མུ་མཐུད་དུ་བེད་སྤྱོད་ཆེད་རིམ་སྤོར་གནང་། བརྡ་སྤྲོད་ཞིབ་བཤེར་ད་དུང་སྤྱོད་ཐུབ།";
+
+/* Used in KeyboardPages.swift */
+"Recent" = "ཉེ་ཆར།";
+
+/* Used in KeyboardPages.swift */
+"Emoji you use show up here." = "ཁྱེད་ཀྱིས་བེད་སྤྱོད་པའི་ཨི་མོ་ཇི་འདིར་མངོན།";
+
+/* Used in KeyboardPages.swift */
+"Smileys" = "འཛུམ་མདངས།";
+
+/* Used in KeyboardPages.swift */
+"People" = "མི།";
+
+/* Used in KeyboardPages.swift */
+"Hearts" = "སྙིང་།";
+
+/* Used in KeyboardPages.swift */
+"Animals" = "སྲོག་ཆགས།";
+
+/* Used in KeyboardPages.swift */
+"Food" = "ཟས།";
+
+/* Used in KeyboardPages.swift */
+"Activity" = "བྱ་འགུལ།";
+
+/* Used in KeyboardPages.swift */
+"Travel" = "འགྲུལ་བཞུད།";
+
+/* Used in KeyboardPages.swift */
+"Objects" = "དངོས་པོ།";
+
+/* Used in KeyboardPages.swift */
+"Symbols" = "མཚོན་རྟགས།";
+
+/* Used in KeyboardPages.swift */
+"Clipboard" = "འདྲ་བཤུས་སྒམ།";
+
+/* Used in KeyboardPages.swift */
+"Clipboard history is hidden in password and private fields. Nothing is read here." = "གསང་ཚིག་དང་སྒེར་གྱི་ས་སྒོའི་ནང་འདྲ་བཤུས་ལོ་རྒྱུས་སྦས་ཡོད། འདི་ནས་ཅི་ཡང་མི་ཀློག";
+
+/* Used in KeyboardPages.swift */
+"Copy text in any app and it shows up here for an hour. Pin an item to keep it." = "ཉེར་སྤྱོད་གང་རུང་ནང་ཡི་གེ་འདྲ་བཤུས་བྱས་ན་འདིར་ཆུ་ཚོད་གཅིག་མངོན། ཉར་འདོད་ན་གཟེར་མ་ཐོབ།";
+
+/* Used in KeyboardPages.swift */
+"Clipboard history is off, or Allow Full Access is off. Turn them on in Yigly Checker › Settings and in iOS Settings › Keyboards." = "འདྲ་བཤུས་ལོ་རྒྱུས་སམ་ Allow Full Access བཀག་ཡོད། Yigly Checker › སྒྲིག་འཇུག་དང་ iOS Settings › Keyboards ནང་ཁ་ཕྱེ།";
+
+/* Used in KeyboardPages.swift */
+"Paste %@" = "%@ སྦྱར།";
+
+/* Used in KeyboardPages.swift */
+"Unpin" = "གཟེར་མ་འདོར།";
+
+/* Used in KeyboardPages.swift */
+"Pin" = "གཟེར་མ་ཐོབ།";
+
+/* Used in KeyboardPages.swift */
+"Remove" = "འདོར།";
+
+/* Used in KeyboardPages.swift */
+"Back to the keyboard" = "མཐེབ་གཞོང་ལ་ཕྱིར་ལོག";
+
+/* Used in KeyboardPages.swift */
+"Delete" = "སུབ།";
+
+/* Used in KeyboardRootView.swift */
+"Back to keyboard" = "མཐེབ་གཞོང་ལ་ཕྱིར་ལོག";
+
+/* Used in KeyboardRootView.swift */
+"Yigly assistant" = "Yigly རོགས་པ།";
+
+/* Used in KeyboardRootView.swift */
+"%lld Tibetan fixes" = "བོད་ཡིག་བཅོས་ %lld";
+
+/* Used in KeyboardRootView.swift */
+"Emoji" = "ཨི་མོ་ཇི།";
+
+/* Used in KeyboardRootView.swift */
+"Keyboard settings" = "མཐེབ་གཞོང་སྒྲིག་འཇུག";
+
+/* Used in AppLanguage.swift */
+"This account is turned off. Contact %@." = "ཐོ་ཁོངས་འདི་བཀག་ཡོད། %@ ལ་འབྲེལ་བ་གནང་།";
+
+/* Used in LocalizedNames.swift */
+"Improve" = "ལེགས་བཅོས།";
+
+/* Used in LocalizedNames.swift */
+"Natural" = "རང་བཞིན།";
+
+/* Used in LocalizedNames.swift */
+"Scholar" = "མཁས་པ།";
+
+/* Used in LocalizedNames.swift */
+"Storyteller" = "སྒྲུང་བཤད།";
+
+/* Used in LocalizedNames.swift */
+"Concise" = "མདོར་བསྡུས།";
+
+/* Used in EmailAuth.swift */
+"Enter your name." = "ཁྱེད་ཀྱི་མིང་འབྲིས།";
+
+/* Used in EmailAuth.swift */
+"Check the email address." = "གློག་འཕྲིན་ཁ་བྱང་ལ་བལྟ་རོགས།";
+
+/* Used in EmailAuth.swift */
+"Enter your password." = "ཁྱེད་ཀྱི་གསང་ཚིག་འབྲིས།";
+
+/* Used in EmailAuth.swift */
+"Use at least 8 characters." = "ཉུང་མཐར་ཡིག་འབྲུ་ 8 བེད་སྤྱོད་གནང་།";
+
+/* Used in EmailAuth.swift */
+"Email or password is wrong." = "གློག་འཕྲིན་ནམ་གསང་ཚིག་ནོར་འདུག";
+
+/* Used in EmailAuth.swift */
+"An account with this email already exists. Sign in instead — or use Continue with Google if you signed up with Google." = "གློག་འཕྲིན་འདིའི་ཐོ་ཁོངས་ཡོད་ཟིན། ནང་འཛུལ་གནང་། ཡང་ན་ Google གིས་ཐོ་འགོད་བྱས་ན་ Google གིས་མུ་མཐུད་གནང་།";
+
+/* Used in EmailAuth.swift */
+"Too many tries. Wait a moment and try again." = "ཚོད་ལྟ་མང་དྲགས། ཅུང་ཙམ་སྒུག་ནས་ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།";
+
+/* Used in EmailAuth.swift */
+"No connection. Check your internet and try again." = "དྲ་རྒྱ་མི་འདུག དྲ་བ་ལ་བལྟ་ནས་ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།";
+
+/* Used in EmailAuth.swift */
+"Something went wrong. Please try again." = "ནོར་འཁྲུལ་ཞིག་བྱུང་། ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།";
+
+/* Used in AccountDeletion.swift */
+"Sign out, sign in again, then delete your account within five minutes." = "ཕྱིར་ཐོན་ནས་ཡང་བསྐྱར་ནང་འཛུལ་གནང་། དེ་ནས་སྐར་མ་ལྔའི་ནང་ཐོ་ཁོངས་སུབ།";
+
+/* Used in AccountDeletion.swift */
+"For your security, type your password to delete your account." = "ཁྱེད་ཀྱི་བདེ་འཇགས་ཆེད་ཐོ་ཁོངས་སུབ་པར་གསང་ཚིག་འབྲིས།";
+
+/* Used in APIError.swift */
+"Open the Yigly Checker app and sign in first." = "སྔོན་ལ་ Yigly Checker ཉེར་སྤྱོད་ཁ་ཕྱེ་ནས་ནང་འཛུལ་གནང་།";
+
+/* Used in APIError.swift */
+"Unexpected response from the server." = "ཞབས་ཞུ་འཕྲུལ་ཆས་ནས་རེ་བ་མེད་པའི་ལན་ཞིག་ཐོབ།";
+
+/* Used in AccountModels.swift */
+"Couldn't refresh your saved documents. Pull down to try again." = "ཉར་ཟིན་པའི་ཡིག་ཆ་གསར་བསྒྱུར་བྱེད་མ་ཐུབ། ཡང་བསྐྱར་ཚོད་ལྟ་ཆེད་མར་འཐེན།";
+
+/* Used in AccountModels.swift */
+"Couldn't load your saved documents. Pull down to try again." = "ཉར་ཟིན་པའི་ཡིག་ཆ་ཕབ་ལེན་བྱེད་མ་ཐུབ། ཡང་བསྐྱར་ཚོད་ལྟ་ཆེད་མར་འཐེན།";
+
+/* Used in ProfileModels.swift */
+"Signed in with email" = "གློག་འཕྲིན་བརྒྱུད་ནང་འཛུལ་བྱས།";
+
+/* Used in ProfileModels.swift */
+"Signed in with Apple" = "Apple བརྒྱུད་ནང་འཛུལ་བྱས།";
+
+/* Used in ReviewSession.swift */
+"That text changed. Run the check again." = "ཡི་གེ་དེ་འགྱུར་སོང་། ཡང་བསྐྱར་ཞིབ་བཤེར་གནང་།";
+
+/* Used in AssistantRewrite.swift */
+"No versions came back. Try again." = "བསྐྱར་འབྲི་ཐོན་མ་བྱུང་། ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།";
+
+/* Used in KeyboardSettings.swift */
+"Short" = "ཐུང་ངུ།";
+
+/* Used in KeyboardSettings.swift */
+"Normal" = "རྒྱུན་ལྡན།";
+
+/* Used in KeyboardSettings.swift */
+"Tall" = "མཐོ་བ།";
+
+/* Used in PlanCards.swift */
+"Unlimited" = "ཚད་མེད།";
+
+/* Used in PlanCards.swift */
+"%@ used this month" = "ཟླ་བ་འདིར་ %@ བེད་སྤྱོད་བྱས།";
+
+/* Used in PlanCards.swift */
+"%@ used today" = "དེ་རིང་ %@ བེད་སྤྱོད་བྱས།";
+
+/* Used in PlanCards.swift */
+"characters per check" = "ཞིབ་བཤེར་རེར་ཡིག་འབྲུ།";
+
+/* Used in PlanCards.swift */
+"Humanize: %@" = "རང་བཞིན་དུ་བསྒྱུར། %@";
+
+/* Used in PlanCards.swift */
+"of %1$@ · resets %2$@" = "%1$@ ལས། · %2$@ ལ་བསྐྱར་སྒྲིག";
+
+/* Used in PlanCards.swift */
+"of %@" = "%@ ལས།";
+
+/* Used in PlanCards.swift */
+"words left this month" = "ཟླ་བ་འདིར་ལྷག་པའི་ཚིག";
+
+/* Used in PlanCards.swift */
+"Resets on %@" = "%@ ལ་བསྐྱར་སྒྲིག";
+
+/* Used in PlanCards.swift */
+"words left today" = "དེ་རིང་ལྷག་པའི་ཚིག";
+
+/* Used in PlanCards.swift */
+"of %@ a day" = "ཉིན་རེར་ %@ ལས།";
+
+/* Used in PlanCards.swift */
+"Resets daily at %@" = "ཉིན་རེར་ %@ ལ་བསྐྱར་སྒྲིག";
+
+/* Used in PlanCards.swift */
+"Premium: %@" = "Premium ལ་ %@";
+
+/* Used in PlanCards.swift */
+"left for Rewrite, Translate, Write" = "བསྐྱར་འབྲི། ཡིག་སྒྱུར། འབྲི་བའི་ཆེད་ལྷག་མ།";
+
+/* Used in PlanCards.swift */
+"Starter: %@" = "Starter ལ་ %@";
+
+/* Used in PlanCards.swift */
+"Member since %@" = "%@ ནས་ཚོགས་མི།";
+
+/* Used in code */
+"words" = "ཚིག";
+
+/* Used in code */
+"or" = "ཡང་ན།";
+
+/* Used in code */
+"space" = "བར་སྟོང";
+
+/* Used in code */
+"return" = "ཕྱིར་ལོག";
+
+/* Used in code */
+"go" = "འགྲོ";
+
+/* Used in code */
+"search" = "འཚོལ";
+
+/* Used in code */
+"send" = "གཏོང";
+
+/* Used in code */
+"done" = "ཚར";
+
+/* Used in code */
+"next" = "རྗེས་མ";
+
+/* Used in code */
+"join" = "མཉམ་ཞུགས";
+
+/* Used in code */
+"route" = "ལམ་སྟོན";
