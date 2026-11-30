@@ -159,6 +159,17 @@ describe("CardWindow", () => {
     expect(screen.getByText("have").closest("article")!.textContent).not.toContain("Basic check");
   });
 
+  it("shows the instant (rules) fixes at once, before any AI check, with their count", () => {
+    // The owner's report: with auto-check off the card said "Type a little more, then click the
+    // pill to check." over the rules' fixes, and the header gave no count.
+    const session = { ...view().session, status: "idle" as const, checkedText: null, checkedPart: null, requestId: null };
+    const cards = view().cards.map((c) => ({ ...c, basic: true }));
+    render(<CardWindow view={view({ session, cards })} />);
+    expect(screen.getByText("2 suggestions")).toBeTruthy();
+    expect(screen.getByText("have")).toBeTruthy();
+    expect(screen.queryByText(/Type a little more/)).toBeNull();
+  });
+
   it("says how to check again: by the pill, or as you type when that is on", () => {
     const none = { cards: [], count: 0, pill: "all_good" as const };
     const { rerender } = render(<CardWindow view={view(none)} />);

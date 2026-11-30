@@ -20,8 +20,12 @@ export interface RulesDeps {
 }
 
 /**
- * Decides when to run the rules. `onView` is called with every view the core broadcasts. A text is
- * read once; nothing runs while auto-check is off, for an empty field, or once the AI has checked it.
+ * Decides when to run the rules. `onView` is called with every view the core broadcasts. The rules
+ * are free and local, so they run whenever the text changes, whether auto-check (the AI check while
+ * typing) is on or off. Nothing runs while signed out, for an empty field (the per-app off switch
+ * and the global pause empty it), or once the AI has checked the text. A text is read once while it
+ * stays in the field; when it comes back after another text (A, B, A) it is read again, as the
+ * fixes for it went when the text changed.
  */
 export function createRulesRunner(deps: RulesDeps) {
   let timer: ReturnType<typeof setTimeout> | null = null;
@@ -33,7 +37,7 @@ export function createRulesRunner(deps: RulesDeps) {
     running = text;
     try {
       const answer = await deps.check(text);
-      // Only an answer that was handed over counts: if the text changed or auto-check went off
+      // Only an answer that was handed over counts: if the text changed or the user signed out
       // meanwhile, the next view decides again.
       if (pending !== text) return;
       await deps.send(text, answer);
@@ -48,7 +52,10 @@ export function createRulesRunner(deps: RulesDeps) {
     onView(view: View | null) {
       const s = view?.session;
       const text = s?.text ?? "";
-      const wanted = !!view?.autoCheck && !!text.trim() && s?.checkedText !== text && text !== done;
+      // Another text (an edit, another field, an empty field): the fixes for `done` are gone, so
+      // it is read again when it comes back.
+      if (text !== done) done = "";
+      const wanted = !!view?.signedIn && !!text.trim() && s?.checkedText !== text && text !== done;
       if (!wanted) {
         if (text !== pending && timer) {
           clearTimeout(timer);

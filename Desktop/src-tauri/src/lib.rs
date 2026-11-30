@@ -135,11 +135,12 @@ async fn accept(app: App<'_>, id: u32, choice: Option<String>) -> Result<(), Str
     app.write(applied, snapshot).await.map(|_| ()).map_err(|e| e.to_string())
 }
 
-/// The instant check's answer for `text` (from the hidden rules window only). Never written into
-/// the field: it only adds suggestions, through the same safety filters as an AI answer.
+/// The instant check's answer for `text` (from the hidden rules window only, while signed in).
+/// Never written into the field: it only adds suggestions, through the same safety filters as an
+/// AI answer. Auto-check does not matter: the rules run on every change.
 #[tauri::command]
 fn rules_result(app: App<'_>, window: tauri::WebviewWindow, text: String, response: api::CheckResponse) -> bool {
-    window.label() == assistant::RULES && app.session.set_instant(&text, &response)
+    assistant::takes_instant(window.label(), app.signed_in()) && app.session.set_instant(&text, &response)
 }
 
 #[tauri::command]
@@ -695,7 +696,7 @@ fn create_windows(app: &tauri::App) -> tauri::Result<()> {
         .visible(false)
         .build()?;
     let _ = marks.set_ignore_cursor_events(true);
-    // The instant check runs only with auto-check on: its window is made then (ensure_rules_window).
+    // The instant check's window is made in setup (ensure_rules_window), off this thread.
     // Selection assist: the button at the end of a selection and its popup. Neither takes focus,
     // so the app keeps the keyboard and its selection (§1.2 rule 7).
     WebviewWindowBuilder::new(app, SELECT_BUTTON, WebviewUrl::App("index.html".into()))
@@ -813,9 +814,9 @@ pub fn run() {
             }));
 
             create_windows(app)?;
-            if assistant.settings.lock().unwrap().auto_check {
-                ensure_rules_window(&handle);
-            }
+            // The instant rules run on every change, auto-check on or off (only the AI check waits
+            // for it): their window is always there. Harper itself loads on the first English text.
+            ensure_rules_window(&handle);
             create_tray(app, assistant.clone())?;
             assistant.start();
             assistant.start_hover();

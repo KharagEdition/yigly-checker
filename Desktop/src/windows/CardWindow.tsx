@@ -279,7 +279,13 @@ function CardPanel({ view, setToolFooter }: { view: View | null; setToolFooter: 
       <header className="panel-head" data-tauri-drag-region>
         <strong data-tauri-drag-region>Yigly</strong>
         <span className="muted" data-tauri-drag-region>
-          {checking ? "Checking…" : checked ? (cards.length ? `${cards.length} suggestion${cards.length === 1 ? "" : "s"}` : "No suggestions") : ""}
+          {checking
+            ? "Checking…"
+            : checked || cards.length
+              ? cards.length
+                ? `${cards.length} suggestion${cards.length === 1 ? "" : "s"}`
+                : "No suggestions"
+              : ""}
         </span>
         <button type="button" className="icon" aria-label="Close" onClick={() => ipc.closeCard()}>
           ×
@@ -349,7 +355,10 @@ function CardPanel({ view, setToolFooter }: { view: View | null; setToolFooter: 
 
           {session.fallback && <p className="note">AI check unavailable — showing basic fixes.</p>}
           {checking && cards.length === 0 && <p className="empty muted">Checking your text…</p>}
-          {session.status === "idle" && !session.fallback && view.signedIn && <p className="empty muted">Type a little more, then click the pill to check.</p>}
+          {/* Instant (rules) fixes show before any AI check: then there is nothing to wait for. */}
+          {session.status === "idle" && !session.fallback && view.signedIn && cards.length === 0 && (
+            <p className="empty muted">Type a little more, then click the pill to check.</p>
+          )}
           {checked && cards.length === 0 && (
             <div className="empty">
               <p>

@@ -6,8 +6,8 @@ import { createRulesRunner, createWordList, RULES_PAUSE_MS } from "./rules";
 import type { View } from "./types";
 import { DEV_FS_ALLOW } from "../../vite.config";
 
-const view = (text: string, o: { autoCheck?: boolean; checkedText?: string | null } = {}) =>
-  ({ autoCheck: o.autoCheck ?? true, session: { text, checkedText: o.checkedText ?? null } }) as unknown as View;
+const view = (text: string, o: { autoCheck?: boolean; signedIn?: boolean; checkedText?: string | null } = {}) =>
+  ({ autoCheck: o.autoCheck ?? false, signedIn: o.signedIn ?? true, session: { text, checkedText: o.checkedText ?? null } }) as unknown as View;
 const answer = (text: string) => ({ original: text, corrections: [] });
 
 describe("when the desktop rules run", () => {
@@ -31,10 +31,52 @@ describe("when the desktop rules run", () => {
     expect(check).toHaveBeenCalledTimes(1);
   });
 
-  it("does nothing with auto-check off, an empty field, or text the AI has checked", async () => {
+  it("runs as the user types with auto-check off too (the rules are free and local)", async () => {
+    // The owner's report: with auto-check off (the default) no rule fix ever showed until the pill
+    // was clicked, because the runner waited for auto-check.
+    const check = vi.fn(async (t: string) => answer(t));
+    const send = vi.fn(async () => true);
+    const r = createRulesRunner({ check, send });
+    r.onView(view("She go to school.", { autoCheck: false }));
+    await vi.advanceTimersByTimeAsync(RULES_PAUSE_MS + 10);
+    expect(send).toHaveBeenCalledWith("She go to school.", answer("She go to school."));
+    r.onView(view("She go to school today.", { autoCheck: true }));
+    await vi.advanceTimersByTimeAsync(RULES_PAUSE_MS + 10);
+    expect(send).toHaveBeenCalledWith("She go to school today.", answer("She go to school today."));
+  });
+
+  it("reads the new text after the AI checked the old one and the user edited it", async () => {
+    const check = vi.fn(async (t: string) => answer(t));
+    const send = vi.fn(async () => true);
+    const r = createRulesRunner({ check, send });
+    r.onView(view("She go to school.", { checkedText: "She go to school." }));
+    await vi.advanceTimersByTimeAsync(RULES_PAUSE_MS + 10);
+    expect(check).not.toHaveBeenCalled();
+    r.onView(view("She go to school. He go too.", { checkedText: null }));
+    await vi.advanceTimersByTimeAsync(RULES_PAUSE_MS + 10);
+    expect(send).toHaveBeenCalledWith("She go to school. He go too.", answer("She go to school. He go too."));
+  });
+
+  it("reads a text again when it comes back after another (A, B, A), as its fixes went meanwhile", async () => {
+    // The core drops fixes on edited words; without a new read, going back to A left it bare.
+    const check = vi.fn(async (t: string) => answer(t));
+    const send = vi.fn(async () => true);
+    const r = createRulesRunner({ check, send });
+    r.onView(view("Text A here."));
+    await vi.advanceTimersByTimeAsync(RULES_PAUSE_MS + 10);
+    r.onView(view("Text B here."));
+    await vi.advanceTimersByTimeAsync(RULES_PAUSE_MS + 10);
+    // Another field and back: the core's views go through an empty field in between.
+    r.onView(view(""));
+    r.onView(view("Text A here."));
+    await vi.advanceTimersByTimeAsync(RULES_PAUSE_MS + 10);
+    expect(send.mock.calls.map((c) => (c as unknown[])[0])).toEqual(["Text A here.", "Text B here.", "Text A here."]);
+  });
+
+  it("does nothing signed out, for an empty field, or for text the AI has checked", async () => {
     const check = vi.fn(async (t: string) => answer(t));
     const r = createRulesRunner({ check, send: vi.fn() });
-    r.onView(view("Some text here.", { autoCheck: false }));
+    r.onView(view("Some text here.", { signedIn: false }));
     r.onView(view("   "));
     r.onView(view("Checked text.", { checkedText: "Checked text." }));
     r.onView(null);
@@ -55,14 +97,14 @@ describe("when the desktop rules run", () => {
     expect(send).not.toHaveBeenCalledWith("First text.", expect.anything());
   });
 
-  it("a text whose answer was not sent is checked again later (auto-check off, then on)", async () => {
+  it("a text whose answer was not sent is checked again later (signed out, then in)", async () => {
     let release: () => void = () => {};
     const check = vi.fn((t: string) => new Promise<ReturnType<typeof answer>>((res) => (release = () => res(answer(t)))));
     const send = vi.fn(async () => true);
     const r = createRulesRunner({ check, send });
     r.onView(view("Some text here."));
     await vi.advanceTimersByTimeAsync(RULES_PAUSE_MS + 10);
-    r.onView(view("Some text here.", { autoCheck: false }));
+    r.onView(view("Some text here.", { signedIn: false }));
     release();
     await vi.advanceTimersByTimeAsync(1);
     expect(send).not.toHaveBeenCalled();
