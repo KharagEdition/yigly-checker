@@ -19,6 +19,7 @@ const session: SessionState = {
   model: "m",
   provider: null,
   fallback: false,
+  aiBackAt: null,
 };
 
 const card: Card = {

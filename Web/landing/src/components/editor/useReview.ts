@@ -364,6 +364,11 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
   const [checkedAt, setCheckedAt] = useState<Date | null>(null);
   /** The last run got the server's rules answer (the AI was down) for some paragraphs: they show basic fixes only. */
   const [aiUnavailable, setAiUnavailable] = useState(false);
+  /**
+   * When AI is back (ISO) if the rules answered because Premium's fair-use limit is reached (owner's
+   * request 2026-11-26: say so with the time, not "AI unavailable"). Null otherwise.
+   */
+  const [aiBackAt, setAiBackAt] = useState<string | null>(null);
   /** The last check that went to the server: what the thumbs under the summary rate. */
   const [lastCheck, setLastCheck] = useState<FeedbackTarget | null>(null);
 
@@ -512,6 +517,7 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
       /** Requests the AI answered, and requests answered by the server's rules (the AI was down). */
       let aiAnswered = 0;
       let fallbacks = 0;
+      let backAt: string | null = null;
       let language = "";
       const inputs: string[] = [];
       const outputs: string[] = [];
@@ -556,6 +562,7 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
           shown += applyResult(editor, batch, text, result.corrections, check, result.possibleIssues ?? [], result.meta?.cacheVersion, fallback);
           if (fallback) {
             fallbacks++;
+            if (result.fairUse?.limited && result.fairUse.resetAt) backAt = result.fairUse.resetAt;
             continue;
           }
           aiAnswered++;
@@ -578,7 +585,10 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
       } finally {
         running.current = false;
         setStatus("idle");
-        if (sent) setAiUnavailable(fallbacks > 0);
+        if (sent) {
+          setAiUnavailable(fallbacks > 0);
+          setAiBackAt(fallbacks > 0 ? backAt : null);
+        }
         if (last) setLastCheck(last);
         if (sent) opts.current.onRunFinished();
         const again = rerun.current;
@@ -896,5 +906,5 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
     [issues],
   );
 
-  return { issues, activeId, setActiveId, status, error, tooLong, checkedAt, aiUnavailable, lastCheck, accept, acceptAll, dismiss, checkNow, reset, paragraphOf, reportedSuggestions, dropTouching, restore };
+  return { issues, activeId, setActiveId, status, error, tooLong, checkedAt, aiUnavailable, aiBackAt, lastCheck, accept, acceptAll, dismiss, checkNow, reset, paragraphOf, reportedSuggestions, dropTouching, restore };
 }

@@ -173,13 +173,7 @@ private fun ResultArea(
             onAction = controller::retryRewrite
         )
         // Improve: the AI was down and only the server's grammar rules answered. Finished, not loading.
-        rewrite.aiUnavailable -> NoticeCard(
-            icon = Icons.Filled.ErrorOutline,
-            title = stringResource(R.string.a_ai_unavailable_title),
-            body = stringResource(R.string.a_ai_unavailable_desc),
-            actionLabel = stringResource(R.string.a_retry),
-            onAction = controller::retryRewrite
-        )
+        rewrite.aiUnavailable -> AiUnavailable(aiBackAt = rewrite.aiBackAt, onRetry = controller::retryRewrite)
         rewrite.loading -> SkeletonCards(if (rewrite.mode == RewriteMode.IMPROVE) 1 else 3)
         // A style runs only when its tile is tapped: until then, say so instead of spinning.
         rewrite.current == null && rewrite.mode.usesExtras -> SheetHint(stringResource(R.string.a_rewrite_pick))

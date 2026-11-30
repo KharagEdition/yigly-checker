@@ -1429,14 +1429,14 @@ mod tests {
                 .map(|s| Correction { error_type: "grammar".into(), original: "has".into(), replacement: "have".into(), start_index: s, end_index: s + 3, explanation: String::new(), confidence: 0.9, group_id: None })
                 .into_iter()
                 .collect();
-            Ok(CheckResult { response: CheckResponse { original: text.into(), corrections, possible_issues: vec![], honorific_register: None, meta: None, selection: None, fallback: None }, request_id: "r".into() })
+            Ok(CheckResult { response: CheckResponse { original: text.into(), corrections, possible_issues: vec![], honorific_register: None, meta: None, selection: None, fallback: None, fair_use: None }, request_id: "r".into() })
         }
     }
 
     fn rules_answer(text: &str, original: &str, replacement: &str) -> CheckResponse {
         let s = text[..text.find(original).unwrap()].encode_utf16().count();
         let c = Correction { error_type: "grammar".into(), original: original.into(), replacement: replacement.into(), start_index: s, end_index: s + original.encode_utf16().count(), explanation: String::new(), confidence: 0.9, group_id: None };
-        CheckResponse { original: text.into(), corrections: vec![c], possible_issues: vec![], honorific_register: None, meta: None, selection: None, fallback: None }
+        CheckResponse { original: text.into(), corrections: vec![c], possible_issues: vec![], honorific_register: None, meta: None, selection: None, fallback: None, fair_use: None }
     }
 
     #[test]

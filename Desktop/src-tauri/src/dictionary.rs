@@ -738,7 +738,7 @@ mod answer_tests {
     }
 
     fn response(original: &str, corrections: Vec<Correction>, possible_issues: Vec<PossibleIssue>) -> CheckResponse {
-        CheckResponse { original: original.into(), corrections, possible_issues, honorific_register: Some("x".into()), meta: None, selection: None, fallback: None }
+        CheckResponse { original: original.into(), corrections, possible_issues, honorific_register: Some("x".into()), meta: None, selection: None, fallback: None, fair_use: None }
     }
 
     #[test]

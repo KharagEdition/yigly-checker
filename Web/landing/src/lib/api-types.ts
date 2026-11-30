@@ -108,6 +108,11 @@ export interface GrammarCheckResponse {
   engine?: "languagetool" | "llm+diff" | "rules";
   /** The AI was down: this is the rules-only answer (nothing charged). Shown like the instant check. */
   fallback?: "rules";
+  /**
+   * Set with `fallback: "rules"` when the rules answered because Premium's fair-use limit is reached
+   * (not because the AI is down): AI is back at `resetAt`.
+   */
+  fairUse?: { limited: boolean; windowHours: number; resetAt: string | null; message?: string };
   /** Correction counts by error type (v2 only). */
   summary?: {
     total: number;

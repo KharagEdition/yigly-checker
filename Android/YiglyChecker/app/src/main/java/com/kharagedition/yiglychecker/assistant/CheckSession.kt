@@ -58,6 +58,11 @@ data class SessionState(
      */
     val aiUnavailable: Boolean = false,
     /**
+     * With [aiUnavailable]: when AI is back (ISO), if the rules answered because Premium's fair-use
+     * limit is reached (owner's request 2026-11-26: say so with the time, and no Retry). Null otherwise.
+     */
+    val aiBackAt: String? = null,
+    /**
      * A word the user just added to their dictionary from a card: "Added X · Undo" is on offer.
      * Cleared by [CheckSession.clearAdded], [CheckSession.undoAdd] and any change of text.
      */
@@ -229,7 +234,7 @@ class CheckSession(
     private suspend fun runCheck(text: String, trigger: String) {
         val language = writingLanguage(text)
         events.track("check_requested", mapOf("trigger" to trigger, "language" to language, "text_chars" to text.length))
-        _state.update { it.copy(status = CheckStatus.CHECKING, error = null, errorCode = null, planError = null, aiUnavailable = false) }
+        _state.update { it.copy(status = CheckStatus.CHECKING, error = null, errorCode = null, planError = null, aiUnavailable = false, aiBackAt = null) }
         val words = dictionaryWords()
         val result = if (words.isEmpty()) repository.checkGrammar(text)
         else repository.checkGrammar(text, dictionary?.wordsInText(text, words).orEmpty())
@@ -258,7 +263,7 @@ class CheckSession(
                     // rate. The server charged no words for it. Marked as finished (aiUnavailable),
                     // so the panel never shows "Checking…" for a check that has already answered.
                     setInstantShown(text, response, fromServer = true)
-                    _state.update { it.copy(status = CheckStatus.IDLE, aiUnavailable = true) }
+                    _state.update { it.copy(status = CheckStatus.IDLE, aiUnavailable = true, aiBackAt = response.fairUseUntil) }
                     return
                 }
                 val issues = prepared.orEmpty()
