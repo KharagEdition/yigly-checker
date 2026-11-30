@@ -361,6 +361,15 @@ button:disabled {
   color: var(--muted);
 }
 
+.chip-basic {
+  margin-left: 8px;
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
 .diff {
   margin: 2px 0 4px;
   font-size: 15px;
@@ -393,6 +402,20 @@ button:disabled {
   overflow-y: auto;
   padding: 12px 14px;
   user-select: text;
+}
+
+/* In the card the form is an item of the body, which the window measures and grows to; the body
+   scrolls only when the screen has no more room. */
+.panel-body > .sheet {
+  flex: none;
+  overflow: visible;
+  padding: 2px 4px;
+}
+
+/* "Added X · Undo" above the card's list: outside the scrolling body, so it shows however far the
+   list is scrolled. */
+.panel-notice {
+  padding: 8px 10px 0;
 }
 
 .sheet h2 {

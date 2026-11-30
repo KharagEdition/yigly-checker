@@ -35,6 +35,7 @@ export function SuggestionCard({
       <article className="card possible" aria-label="Possible issue">
         <header className="card-head">
           <span className="chip chip-possible">Possible issue</span>
+          <BasicBadge card={card} />
         </header>
         <p className="diff">
           <span className={`flag${bo}`}>{card.original}</span>
@@ -64,6 +65,7 @@ export function SuggestionCard({
     <article className="card" aria-label={`${TYPE_LABEL[card.type]} suggestion`}>
       <header className="card-head">
         <span className={`chip chip-${card.type}`}>{TYPE_LABEL[card.type]}</span>
+        <BasicBadge card={card} />
       </header>
       <p className="diff">
         {kind === "add" ? (
@@ -98,6 +100,20 @@ export function SuggestionCard({
       </div>
       {dictionary}
     </article>
+  );
+}
+
+/**
+ * "Basic check" on a fix the instant rules found on this device (no AI), as the extension shows it:
+ * without it the rule fixes look exactly like the AI's, and the AI answer replaces them a few seconds
+ * later, so the user cannot tell the instant check ran.
+ */
+function BasicBadge({ card }: { card: Card }) {
+  if (!card.basic) return null;
+  return (
+    <span className="chip chip-basic" title="Found on this device without AI. The AI check follows when you pause.">
+      Basic check
+    </span>
   );
 }
 
