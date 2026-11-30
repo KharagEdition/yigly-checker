@@ -40,6 +40,7 @@ import com.kharagedition.yiglychecker.service.utils.RepositoryFactory
 import com.kharagedition.yiglychecker.ui.theme.BwTheme
 import com.kharagedition.yiglychecker.ui.theme.bw
 import kotlinx.coroutines.CoroutineScope
+import com.kharagedition.yiglychecker.utils.withAppLocale
 
 /**
  * The ✨ panel behind the keys (the iOS `AssistantModel`): Review · Rewrite · Humanize · Translate on
@@ -121,9 +122,10 @@ class KeyboardAssistant(
      */
     val blocker: String?
         get() = when {
-            !privacy.maySend -> context.getString(R.string.kb_private_field)
+            // The service's own context follows the phone's language; these follow the app's.
+            !privacy.maySend -> context.withAppLocale().getString(R.string.kb_private_field)
             tokenManager.hasValidToken() || (BuildConfig.DEBUG && overlayPrefs.useDemoBackend) -> null
-            else -> context.getString(R.string.kb_sign_in_first)
+            else -> context.withAppLocale().getString(R.string.kb_sign_in_first)
         }
 
     /** Humanize is Premium-only. */

@@ -1,6 +1,7 @@
 package com.kharagedition.yiglychecker.presentation.assistant
 
 import androidx.annotation.StringRes
+import com.kharagedition.yiglychecker.assistant.assistantErrorText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -127,7 +128,7 @@ fun HumanizeTab(
                 state.error != null -> NoticeCard(
                     icon = Icons.Filled.ErrorOutline,
                     title = stringResource(R.string.a_humanize_error),
-                    body = state.error.orEmpty(),
+                    body = assistantErrorText(state.error),
                     actionLabel = stringResource(R.string.a_retry),
                     onAction = controller::runHumanize
                 )

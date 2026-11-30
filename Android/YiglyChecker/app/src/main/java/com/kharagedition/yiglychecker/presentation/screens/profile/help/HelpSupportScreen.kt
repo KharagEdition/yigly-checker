@@ -131,7 +131,7 @@ fun HelpSupportScreen(onBackClick: () -> Unit) {
                             label = stringResource(R.string.visit_website),
                             onClick = {
                                 try {
-                                    uriHandler.openUri(AppConstant.KharagEditionWebsite)
+                                    uriHandler.openUri(AppConstant.YiglyWebsite)
                                 } catch (e: Exception) { /* no browser */
                                 }
                             }

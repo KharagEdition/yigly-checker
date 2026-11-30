@@ -41,6 +41,7 @@ class AppPreferences(context: Context, private val gson: Gson) {
         private const val KEY_CACHED_PROFILE = "cached_profile"
         private const val KEY_SETUP_COMPLETED = "setup_completed"
         private const val KEY_TUTORIAL_SEEN = "tutorial_seen"
+        private const val KEY_LANGUAGE_UNSYNCED = "language_unsynced"
     }
 
     private fun loadThemeMode(): ThemeMode =
@@ -68,6 +69,14 @@ class AppPreferences(context: Context, private val gson: Gson) {
             }
         }
         set(value) = prefs.edit().putString(KEY_LANGUAGE, value.code).apply()
+
+    /**
+     * The language was picked on this device where it could not reach the account yet (the sign-in
+     * screen). The next profile refresh sends it to the account instead of replacing it.
+     */
+    var languageUnsynced: Boolean
+        get() = prefs.getBoolean(KEY_LANGUAGE_UNSYNCED, false)
+        set(value) = prefs.edit().putBoolean(KEY_LANGUAGE_UNSYNCED, value).apply()
 
     /** The user went through (or skipped) the setup checklist. */
     var setupCompleted: Boolean

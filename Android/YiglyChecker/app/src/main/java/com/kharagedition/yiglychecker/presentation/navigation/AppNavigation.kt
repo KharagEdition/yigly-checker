@@ -157,6 +157,8 @@ fun AppNavigation(
                                 Analytics.track("ui_language_changed", mapOf("from" to language.code, "to" to it.code))
                                 language = it
                                 appPrefs.appLanguage = it
+                                // Not signed in yet: the first profile refresh sends it to the account.
+                                appPrefs.languageUnsynced = true
                                 (context as? Activity)?.recreate()
                             }
                         }

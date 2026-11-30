@@ -10,8 +10,13 @@ class AppConstant {
             "https://kharagedition.github.io/term-and-condition/yigly-checker.html"
         const val YiglyPrivacyPolicy =
             "https://kharagedition.github.io/privacy-policy/yigly-checker.html"
-        const val KharagEditionWebsite =
-            "https://kharagedition.com"
+
+        /**
+         * "Visit Website" in Help and support: the Yigly Checker website, not the Kharag Edition
+         * company site (kharagedition.com) it used to open. Same as iOS `AppConfig.websiteURL`.
+         */
+        const val YiglyWebsite =
+            "https://yiglychecker.kharagedition.com/"
 
         /** Where "Upgrade" and "See plans" send people: the website's pricing, as on iOS (`AppConfig.pricingURL`). */
         const val PricingUrl =
