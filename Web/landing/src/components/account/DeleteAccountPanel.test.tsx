@@ -52,7 +52,7 @@ function signedIn(method: "google" | "password" | null, email = "tashi@example.c
 
 const deleteButton = () => screen.getByRole("button", { name: "profile.delete" }) as HTMLButtonElement;
 const typeWord = (value: string) => fireEvent.change(screen.getByLabelText("profile.del.confirmLabel"), { target: { value } });
-const supportLinks = () => screen.getAllByRole("link").filter((a) => a.getAttribute("href")?.startsWith("mailto:support@yiglychecker.com"));
+const supportLinks = () => screen.getAllByRole("link").filter((a) => a.getAttribute("href")?.startsWith("mailto:support@kharagedition.com"));
 
 beforeEach(() => {
   h.auth.user = null;

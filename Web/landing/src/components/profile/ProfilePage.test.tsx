@@ -40,6 +40,6 @@ describe("ProfilePage, privacy section", () => {
 
   it("still sends Download my data by email", () => {
     const { container } = render(<ProfilePage />);
-    expect(hrefs(container).some((h) => h.startsWith("mailto:support@yiglychecker.com") && h.includes("Data%20export%20request"))).toBe(true);
+    expect(hrefs(container).some((h) => h.startsWith("mailto:support@kharagedition.com") && h.includes("Data%20export%20request"))).toBe(true);
   });
 });
