@@ -26,8 +26,9 @@ import { VERBS } from './data/verbs';
 
 const strip = (s: string): string => s.replace(/[་༌\s།༎]/g, '');
 
-/** Marks found only in Sanskrit transliteration and mantras (as rules/context.ts), and the aspirated stacks དྷ བྷ གྷ ཛྷ ཌྷ (ལྷ is Tibetan). */
-const SANSKRIT_MARKS = /[ཱཾཿྂ-྄ཊ-ཎཥྚ-ྞྵ]|[ཱྀྀ]|[དབགཛཌ]ྷ/;
+/** Marks found only in Sanskrit transliteration and mantras (as rules/context.ts, plus the reversed gigu ྀ / ཱྀ), and the aspirated stacks དྷ བྷ གྷ ཛྷ ཌྷ (ལྷ is Tibetan). */
+// eslint-disable-next-line no-misleading-character-class -- Tibetan vowel signs and subjoined letters are listed one code point at a time on purpose
+const SANSKRIT_MARKS = /[\u0F71\u0F7E\u0F7F\u0F80-\u0F84\u0F4A-\u0F4E\u0F65\u0F9A-\u0F9E\u0FB5]|དྷ|བྷ|གྷ|ཛྷ|ཌྷ/;
 const SHADS = /[།༎]/g;
 const ZWSP = /\u200b/g;
 
@@ -71,10 +72,12 @@ function isPunctuationTakeaway(edit: RawEdit, original: string): boolean {
   if (o === r) return false;
   // ག + space + shad is the written convention; the model joining the shad to the ག (འདུག ། → འདུག།) breaks it.
   // The diff sees this as the space taken off the word before the shad.
-  if (/ག\s+$/.test(o) && r === o.replace(/\s+$/, '') && /^[།༎]/.test(original.slice(edit.end))) return true;
+  // (trimEnd and charAt, not /\s+$/: that pattern is quadratic on a long run of spaces in user text)
+  const oTrim = o.trimEnd();
+  if (oTrim !== o && oTrim.endsWith('ག') && r === oTrim && '།༎'.includes(original.charAt(edit.end) || '-')) return true;
   if (/\u200b/.test(o) && o.replace(ZWSP, '') === r.replace(ZWSP, '')) return true;
   if (o.includes('༌') && o.replace(/༌/g, '་') === r) return true;
-  if (o.includes(':') && o.replace(/\s*:\s*/g, '') === r.replace(/\s*།\s*/g, '')) return true;
+  if (o.includes(':') && !r.includes(':') && o.replace(/:/g, '').replace(/\s+/g, '') === r.replace(/།/g, '').replace(/\s+/g, '')) return true;
   const shadsIn = (s: string) => (s.match(SHADS) ?? []).length;
   const bare = (s: string) => s.replace(SHADS, '').replace(/\s+/g, '');
   // a shad joined straight to a final ག (ཆོག།) is wrong; the model taking it away is right

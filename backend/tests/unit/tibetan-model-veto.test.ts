@@ -76,3 +76,13 @@ describe('the prompt does not teach pronoun upgrades', () => {
     expect(prompt).toContain('Do not add it in the present or future');
   });
 });
+
+describe('the punctuation veto stays fast on long runs of spaces', () => {
+  it('handles 50,000 spaces in well under a second', () => {
+    const spaces = ' '.repeat(50_000);
+    const t0 = Date.now();
+    vetoModelEdits(`ཁོ་ག${spaces}x:`, `ཁོ་ག${spaces}y།`);
+    vetoModelEdits(`ཁོ་ག${spaces}ཀ`, `ཁོ་གཀ`);
+    expect(Date.now() - t0).toBeLessThan(1000);
+  });
+});
