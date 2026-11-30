@@ -120,7 +120,8 @@ test("the full check replaces the basic underlines when the pill is clicked", as
   const t = page.locator("#t");
   await t.click();
   await t.pressSequentially("Hello wrld, it is more better.");
-  await expect(marks(page)).toHaveCount(1, { timeout: 10_000 }); // "more better": "wrld" is spelling, left out
+  // "more better" (a fix) and "wrld" (a misspelling, shown as a possible issue since 2026-11-30).
+  await expect(overlay(page).locator(".mark.mark-basic")).toHaveCount(2, { timeout: 10_000 });
   expect(await calls("/v1/grammar/check-v2")).toHaveLength(0);
   await pill(page).click();
   // The mock server knows only "wrld": its answer is what the card now shows.

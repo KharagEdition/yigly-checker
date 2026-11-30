@@ -9,7 +9,8 @@ import { HumanizePanel, RewritePanel, TABS, type Tab, TranslatePanel } from "../
 import { errorText, ipc } from "../lib/ipc";
 import { problemText } from "../lib/dictionary";
 import { isTibetan } from "../lib/labels";
-import { draftRating, type Draft, FEEDBACK_NOTICE, openDraft, payload } from "../lib/feedback";
+import { type Locale, translate, useT } from "../lib/i18n";
+import { draftRating, type Draft, openDraft, payload } from "../lib/feedback";
 import type { Card, OfferAnswer, View } from "../lib/types";
 import { CUT_CHECK_MS, isCut, useFitWindow, wantedHeight } from "../lib/useFitWindow";
 
@@ -31,6 +32,7 @@ export function CardWindow({ view }: { view: View | null }) {
 
 function CardPanel({ view, setToolFooter }: { view: View | null; setToolFooter: (el: HTMLElement | null) => void }) {
   const panel = useRef<HTMLDivElement>(null);
+  const t = useT();
   // The window follows the content's height (the core clamps it and keeps it on screen), and
   // content it cannot show scrolls.
   const { forgetCut } = useFitWindow(panel, CARD_MAX_HEIGHT, ipc.setCardHeight);
@@ -44,6 +46,8 @@ function CardPanel({ view, setToolFooter }: { view: View | null; setToolFooter: 
   const [tab, setTab] = useState<Tab>("review");
   /** The word just added to the dictionary: "Added X · Undo". */
   const [added, setAdded] = useState<string | null>(null);
+  /** A word's card added its word: the core keeps the card open (its fix is gone) to say so. */
+  const [wordAdd, setWordAdd] = useState(false);
 
   // The form needs the keyboard; otherwise the card must leave focus in the app being written in.
   const formOpen = draft !== null;
@@ -59,6 +63,7 @@ function CardPanel({ view, setToolFooter }: { view: View | null; setToolFooter: 
       forgetCut();
       setNote(null);
       setAdded(null);
+      setWordAdd(false);
       setTab("review");
     }
   }, [open]);
@@ -74,6 +79,12 @@ function CardPanel({ view, setToolFooter }: { view: View | null; setToolFooter: 
 
   // A hovered word's card closes once its fix is accepted or dismissed.
   const focusId = view?.focusIssue ?? null;
+  // Another word's card: the last word's "Added X" is not about it.
+  useEffect(() => {
+    if (focusId === null) return;
+    setWordAdd(false);
+    setAdded(null);
+  }, [focusId]);
   const focusGone = focusId !== null && !(view?.cards ?? []).some((c) => c.id === focusId);
   useEffect(() => {
     if (focusGone) void ipc.closeCard().catch(() => {});
@@ -115,8 +126,10 @@ function CardPanel({ view, setToolFooter }: { view: View | null; setToolFooter: 
     try {
       const word = await action();
       if (word) setAdded(word);
+      else setWordAdd(false);
     } catch (e) {
-      setNote(problemText(e));
+      setWordAdd(false);
+      setNote(problemText(e, t.locale));
     } finally {
       setBusy(false);
     }
@@ -125,18 +138,39 @@ function CardPanel({ view, setToolFooter }: { view: View | null; setToolFooter: 
   const answerOffer = (word: string, answer: OfferAnswer) => dictionary(() => ipc.dictionaryOfferAnswer(word, answer));
   const undoAdd = (word: string) => {
     setAdded(null);
-    void ipc.dictionaryRemove(word).catch((e) => setNote(problemText(e)));
+    void ipc.dictionaryRemove(word).catch((e) => setNote(problemText(e, t.locale)));
+    // A word's card has nothing left to show.
+    if (wordAdd) {
+      setWordAdd(false);
+      void ipc.closeCard().catch(() => {});
+    }
+  };
+  /** From a word's card: it stays open to say "Added X · Undo" (see wordAdd). */
+  const addWordHere = (word: string) => {
+    setWordAdd(true);
+    void addWord(word);
+  };
+  const answerOfferHere = (word: string, answer: OfferAnswer) => {
+    if (answer === "add") setWordAdd(true);
+    void answerOffer(word, answer);
+  };
+  const seeAll = () => {
+    setWordAdd(false);
+    void ipc.showAllSuggestions().catch(() => {});
   };
   /** "Wrong suggestion?": the form opens, and the word is counted as kept. */
   const wrong = (c: Card) => {
     void ipc.wrongSuggestion(c.id).catch(() => {});
     setDraft(openDraft("suggestion", session, c));
   };
+  // Same words as the website's editor: Added “X” to your dictionary · Undo.
   const addedNote = added && (
-    <p className="note">
-      Added <b className={isTibetan(added) ? "bo" : undefined}>{added}</b> to your dictionary ·{" "}
+    <p className="note added" role="status">
+      {t("dict.addedBefore")}
+      <span className={isTibetan(added) ? "bo" : undefined}>{added}</span>
+      {t("dict.addedAfter")} ·{" "}
       <button type="button" className="link" onClick={() => undoAdd(added)}>
-        Undo
+        {t("dict.undo")}
       </button>
     </p>
   );
@@ -186,7 +220,7 @@ function CardPanel({ view, setToolFooter }: { view: View | null; setToolFooter: 
     if (ok) {
       if (d.entry === "suggestion") setRated({ ...rated, [ratingKey]: "down" });
       setDraft(null);
-      setNote("Thanks — we got your feedback.");
+      setNote(t("panel.feedbackSent"));
     } else {
       setDraft({ ...d, sending: false, failed: true });
     }
@@ -199,11 +233,31 @@ function CardPanel({ view, setToolFooter }: { view: View | null; setToolFooter: 
 
   // Opened by hovering an underlined word: just that fix (Grammarly-style), and "See all".
   const word = focusId !== null && !draft ? cards.find((c) => c.id === focusId) : undefined;
+  const seeAllLabel = cards.length > 1 ? t("panel.seeAll", { n: t.num(cards.length) }) : t("panel.open");
+
+  // A word's card whose word was just added: it says so, with Undo, and leads on to the rest.
+  if (!word && !draft && wordAdd) {
+    return (
+      <div className="panel word" ref={panel}>
+        <div className="panel-body">
+          {note && <p className="note">{t.core(note)}</p>}
+          {addedNote}
+        </div>
+        <footer className="panel-foot">
+          <button type="button" className="link" onClick={seeAll}>
+            {seeAllLabel}
+          </button>
+        </footer>
+      </div>
+    );
+  }
+
   if (word) {
     return (
       <div className="panel word" ref={panel}>
         <div className="panel-body">
-          {note && <p className="note">{note}</p>}
+          {note && <p className="note">{t.core(note)}</p>}
+          {addedNote}
           <SuggestionCard
             key={`${session.requestId}-${word.id}`}
             card={word}
@@ -211,13 +265,13 @@ function CardPanel({ view, setToolFooter }: { view: View | null; setToolFooter: 
             onAccept={(choice) => run(() => ipc.accept(word.id, choice))}
             onDismiss={() => ipc.dismiss(word.id)}
             onWrong={() => wrong(word)}
-            onAddWord={addWord}
-            onOffer={answerOffer}
+            onAddWord={addWordHere}
+            onOffer={answerOfferHere}
           />
         </div>
         <footer className="panel-foot">
-          <button type="button" className="link" onClick={() => ipc.showAllSuggestions()}>
-            {cards.length > 1 ? `See all ${cards.length} suggestions` : "Open Yigly"}
+          <button type="button" className="link" onClick={seeAll}>
+            {seeAllLabel}
           </button>
         </footer>
       </div>
@@ -229,25 +283,40 @@ function CardPanel({ view, setToolFooter }: { view: View | null; setToolFooter: 
       <header className="panel-head" data-tauri-drag-region>
         <strong data-tauri-drag-region>Yigly</strong>
         <span className="muted" data-tauri-drag-region>
-          {checking ? "Checking…" : checked ? (cards.length ? `${cards.length} suggestion${cards.length === 1 ? "" : "s"}` : "No suggestions") : ""}
+          {checking
+            ? t("panel.checking")
+            : checked || cards.length
+              ? cards.length
+                ? cards.length === 1
+                  ? t("panel.count1")
+                  : t("panel.countN", { n: t.num(cards.length) })
+                : t("panel.none")
+              : ""}
         </span>
-        <button type="button" className="icon" aria-label="Close" onClick={() => ipc.closeCard()}>
+        <button type="button" className="icon" aria-label={t("panel.close")} onClick={() => ipc.closeCard()}>
           ×
         </button>
       </header>
 
       {!draft && view.signedIn && (
         <nav className="tabs card-tabs" role="tablist">
-          {TABS.map((t) => (
-            <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}>
-              {t.label}
+          {TABS.map((tb) => (
+            <button key={tb.id} type="button" role="tab" aria-selected={tab === tb.id} onClick={() => setTab(tb.id)}>
+              {t(tb.label)}
             </button>
           ))}
         </nav>
       )}
 
+      {/* Outside the scrolling list, so it is seen however far the list is scrolled. */}
+      {!draft && tab === "review" && addedNote && <div className="panel-notice">{addedNote}</div>}
+
       {draft ? (
-        <FeedbackForm draft={draft} onChange={setDraft} onSend={submit} onClose={closeForm} />
+        // In the measured body, so the window grows to the whole form (and the form scrolls only
+        // when the screen has no more room).
+        <div className="panel-body">
+          <FeedbackForm draft={draft} onChange={setDraft} onSend={submit} onClose={closeForm} />
+        </div>
       ) : view.signedIn && tab !== "review" ? (
         <div className="panel-body">
           {tab === "rewrite" && <RewritePanel />}
@@ -258,47 +327,53 @@ function CardPanel({ view, setToolFooter }: { view: View | null; setToolFooter: 
         <div className="panel-body">
           {!view.signedIn && (
             <div className="empty">
-              <p>Sign in to Yigly to check your writing.</p>
+              <p>{t("panel.signInPrompt")}</p>
               <button type="button" className="btn pri" onClick={() => ipc.openSettings()}>
-                Sign in
+                {t("panel.signIn")}
               </button>
             </div>
           )}
 
           {(session.undoText !== null || session.redoText !== null) && (
             <div className="undo">
-              <span>Changed</span>
+              <span>{t("panel.changed")}</span>
               <button type="button" className="link" disabled={busy || session.undoText === null} onClick={() => run(ipc.undo)}>
-                Undo
+                {t("panel.undo")}
               </button>
               <button type="button" className="link" disabled={busy || session.redoText === null} onClick={() => run(ipc.redo)}>
-                Redo
+                {t("panel.redo")}
               </button>
             </div>
           )}
 
-          {note && <p className="note">{note}</p>}
-          {addedNote}
+          {note && <p className="note">{t.core(note)}</p>}
 
           {session.status === "error" && (
             <div className="empty">
-              <p className="error">{session.error}</p>
-              {!session.planLimit && (
+              <p className="error">{t.core(session.error, session.errorCode)}</p>
+              {session.planLimit ? (
+                // Out of words, or the text is longer than the plan checks: the way to more.
+                <button type="button" className="btn pri" onClick={() => void ipc.openLink("pricing").catch(() => {})}>
+                  {t("panel.seePlans")}
+                </button>
+              ) : (
                 <button type="button" className="btn" onClick={() => ipc.recheck()}>
-                  Try again
+                  {t("panel.tryAgain")}
                 </button>
               )}
             </div>
           )}
 
-          {session.fallback && <p className="note">AI check unavailable — showing basic fixes.</p>}
-          {checking && cards.length === 0 && <p className="empty muted">Checking your text…</p>}
-          {session.status === "idle" && !session.fallback && view.signedIn && <p className="empty muted">Type a little more, then click the pill to check.</p>}
+          {session.fallback && <p className="note">{fallbackNote(session.aiBackAt, t.locale)}</p>}
+          {checking && cards.length === 0 && <p className="empty muted">{t("panel.checkingText")}</p>}
+          {/* Instant (rules) fixes show before any AI check: then there is nothing to wait for. */}
+          {session.status === "idle" && !session.fallback && view.signedIn && cards.length === 0 && (
+            <p className="empty muted">{t("panel.idle")}</p>
+          )}
           {checked && cards.length === 0 && (
             <div className="empty">
               <p>
-                <b>No suggestions.</b>{" "}
-                {view.autoCheck ? "Keep writing — Yigly checks as you go." : "Keep writing, then click the pill to check again."}
+                <b>{t("panel.noSuggestions")}</b> {view.autoCheck ? t("panel.keepWritingAuto") : t("panel.keepWritingClick")}
               </p>
             </div>
           )}
@@ -325,35 +400,35 @@ function CardPanel({ view, setToolFooter }: { view: View | null; setToolFooter: 
         <footer className="panel-foot">
           {sure.length > 1 && (
             <button type="button" className="btn pri" disabled={busy} onClick={() => run(ipc.acceptAll)}>
-              Accept all {sure.length}
+              {t("panel.acceptAll", { n: t.num(sure.length) })}
             </button>
           )}
           <span className="thumbs">
             {thanks ? (
-              <span className="muted">Thanks!</span>
+              <span className="muted">{t("panel.thanks")}</span>
             ) : (
               <>
-                <button type="button" className="icon" aria-label="Good result" aria-pressed={rating === "up"} onClick={thumbsUp}>
+                <button type="button" className="icon" aria-label={t("panel.good")} aria-pressed={rating === "up"} onClick={thumbsUp}>
                   👍
                 </button>
-                <button type="button" className="icon" aria-label="Bad result" aria-pressed={rating === "down"} onClick={thumbsDown}>
+                <button type="button" className="icon" aria-label={t("panel.bad")} aria-pressed={rating === "down"} onClick={thumbsDown}>
                   👎
                 </button>
               </>
             )}
           </span>
           <button type="button" className="link" onClick={() => setDraft(openDraft("check", session))}>
-            Report a problem with this check
+            {t("panel.report")}
           </button>
           {confirmUp && (
-            <div className="stack" role="group" aria-label="Send a good rating">
-              <p className="notice">{FEEDBACK_NOTICE}</p>
+            <div className="stack" role="group" aria-label={t("panel.sendUpAria")}>
+              <p className="notice">{t("fb.notice")}</p>
               <div className="row">
                 <button type="button" className="btn pri" onClick={sendThumbsUp}>
-                  Send 👍
+                  {t("panel.sendUp")}
                 </button>
                 <button type="button" className="btn" onClick={() => setConfirmUp(false)}>
-                  Cancel
+                  {t("panel.cancel")}
                 </button>
               </div>
             </div>
@@ -362,4 +437,14 @@ function CardPanel({ view, setToolFooter }: { view: View | null; setToolFooter: 
       )}
     </div>
   );
+}
+
+/**
+ * The card's note on a rules answer: past Premium's fair-use limit it says when AI is back, in the
+ * user's own clock (owner's request 2026-11-26); otherwise the AI was down.
+ */
+export function fallbackNote(aiBackAt: string | null | undefined, locale: Locale = "en"): string {
+  const d = aiBackAt ? new Date(aiBackAt) : null;
+  if (!d || Number.isNaN(d.getTime())) return translate(locale, "panel.fallback");
+  return translate(locale, "panel.fairUse", { time: d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
 }

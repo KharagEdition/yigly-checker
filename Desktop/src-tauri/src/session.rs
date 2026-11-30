@@ -69,6 +69,9 @@ pub struct SessionState {
     /// The AI could not answer and the fixes shown come from the rules (the server's or this
     /// device's): the card says so. Cleared by the next check or edit.
     pub fallback: bool,
+    /// When AI is back (ISO), if those rules fixes are there because Premium's fair-use limit is
+    /// reached (owner's request 2026-11-26: the card says so with the time). None otherwise.
+    pub ai_back_at: Option<String>,
 }
 
 /// One replacement in the field: UTF-16 [start, end) of the text as it is just before this edit.
@@ -175,9 +178,19 @@ pub type Listener = Arc<dyn Fn(&SessionState) + Send + Sync>;
 pub struct Snapshot {
     state: SessionState,
     outcomes: Vec<SuggestionReport>,
-    undo: VecDeque<String>,
-    redo: VecDeque<String>,
-    pushed: u64,
+    undo: VecDeque<Step>,
+    redo: VecDeque<Step>,
+}
+
+/// One Undo (or Redo) step: the session to go back to (its text, its fixes and how far the AI has
+/// checked it), and the edits that turn the text it is undone from into that text. The edits are
+/// the change itself taken back fix by fix: one diff over the whole change would span lines and
+/// list items, and rich editors (contenteditable) can't take such a write without losing them.
+#[derive(Debug, Clone)]
+struct Step {
+    state: SessionState,
+    outcomes: Vec<SuggestionReport>,
+    edits: Vec<Edit>,
 }
 
 /// Why a new version (Rewrite, Humanize, Translate) was not put in.
@@ -199,11 +212,8 @@ struct Inner {
     job: Option<JoinHandle<()>>,
     dismissed: HashSet<String>,
     outcomes: Vec<SuggestionReport>,
-    undo: VecDeque<String>,
-    redo: VecDeque<String>,
-    /// Steps ever added to `undo` (trimming the oldest does not lower it): marks where a run of
-    /// accepts started, for [Session::squash_undo].
-    pushed: u64,
+    undo: VecDeque<Step>,
+    redo: VecDeque<Step>,
     /// Goes up every time Yigly changes the text (and again when the write into the field is
     /// done), so a field read made before that can be told apart and ignored.
     revision: u64,
@@ -227,7 +237,6 @@ impl Default for Inner {
             outcomes: Vec::new(),
             undo: VecDeque::new(),
             redo: VecDeque::new(),
-            pushed: 0,
             revision: 0,
             next_id: 0,
             follow_up: false,
@@ -586,7 +595,7 @@ impl Session {
                 state.status = CheckStatus::Ready;
                 let entry = Parked {
                     key: key.into(),
-                    snap: Snapshot { state, outcomes: inner.outcomes.clone(), undo: inner.undo.clone(), redo: inner.redo.clone(), pushed: inner.pushed },
+                    snap: Snapshot { state, outcomes: inner.outcomes.clone(), undo: inner.undo.clone(), redo: inner.redo.clone() },
                     dismissed: inner.dismissed.clone(),
                     at: Instant::now(),
                 };
@@ -623,7 +632,6 @@ impl Session {
             inner.outcomes = entry.snap.outcomes;
             inner.undo = entry.snap.undo;
             inner.redo = entry.snap.redo;
-            inner.pushed = entry.snap.pushed;
             inner.dismissed = entry.dismissed;
         }
         // Follows any change made while away (and starts the auto-check for it).
@@ -659,6 +667,7 @@ impl Session {
             s.error_code = None;
             s.plan_limit = false;
             s.fallback = false;
+            s.ai_back_at = None;
             check_window(&text, inner.caret, inner.max_chars)
         };
         self.publish();
@@ -707,7 +716,8 @@ impl Session {
         // as a hiccup too; a second fallback answer is shown.
         let hiccup = match &result {
             Err(e) => e.is_transient(),
-            Ok(r) => r.response.fallback.as_deref() == Some("rules"),
+            // Past the fair-use limit the rules answer is not a hiccup: asking again gets the same.
+            Ok(r) => r.response.fallback.as_deref() == Some("rules") && r.response.fair_use_until().is_none(),
         };
         let result = if hiccup {
             match &result {
@@ -766,6 +776,7 @@ impl Session {
                     inner.state.status = CheckStatus::Idle;
                     inner.state.issues = issues;
                     inner.state.fallback = true;
+                    inner.state.ai_back_at = r.response.fair_use_until().map(str::to_owned);
                 }
                 Ok(r) => {
                     let response = dict::filter_response(&r.response, &words);
@@ -818,6 +829,7 @@ impl Session {
                 return None;
             };
             let new_text = replace_range(&s.text, start, end, &issue.replacement);
+            let outcomes = inner.outcomes.clone();
             record(&mut inner.outcomes, &issue, "accepted");
             let shift = utf16(&issue.replacement).len() as isize - (end - start) as isize;
             let remaining: Vec<ReviewIssue> = s
@@ -832,7 +844,8 @@ impl Session {
                     }
                 })
                 .collect();
-            remember(&mut inner, &s.text);
+            let edits = vec![Edit { start, end, original: issue.original.clone(), replacement: issue.replacement.clone() }];
+            remember(&mut inner, s.clone(), outcomes, &edits);
             // The new text counts as AI-checked only when the AI had read all of the text before
             // this accept (the extension's `checkedAfter`). An instant (rules) fix, or an AI fix
             // kept on words the user did not touch while new words wait for a check, leaves the
@@ -853,11 +866,7 @@ impl Session {
             if basic {
                 self.recheck_after_change(&mut inner, &new_text);
             }
-            Applied {
-                before: s.text.clone(),
-                after: new_text,
-                edits: vec![Edit { start, end, original: issue.original.clone(), replacement: issue.replacement.clone() }],
-            }
+            Applied { before: s.text.clone(), after: new_text, edits }
         };
         self.publish();
         Some(applied)
@@ -878,7 +887,10 @@ impl Session {
                 return Err(ReplaceRefused::Unchanged);
             }
             Self::cancel(&mut inner);
-            remember(&mut inner, &before);
+            // A whole new version: Undo puts the whole old text back the same way.
+            let whole = Edit { start: 0, end: utf16(&before).len(), original: before.clone(), replacement: new_text.into() };
+            let (state, outcomes) = (inner.state.clone(), inner.outcomes.clone());
+            remember(&mut inner, state, outcomes, &[whole]);
             inner.state = SessionState { text: new_text.into(), undo_text: Some(before.clone()), ..Default::default() };
             Applied::diff(&before, new_text)
         };
@@ -888,6 +900,7 @@ impl Session {
 
     /// The open fixes, last in the text first: accepting them in this order leaves the offsets of
     /// the ones still to come untouched.
+    #[cfg(test)]
     pub fn issue_ids_back_to_front(&self) -> Vec<u32> {
         let inner = self.inner.lock().unwrap();
         // Possible issues wait for the user's pick: never part of Accept all.
@@ -902,49 +915,33 @@ impl Session {
         self.inner.lock().unwrap().undo.len()
     }
 
-    /// Marks the start of a run of changes (pass to [Session::squash_undo] after it). A count of
-    /// steps ever added, not the list's length: the list stops growing at [MAX_HISTORY].
-    pub fn undo_mark(&self) -> u64 {
-        self.inner.lock().unwrap().pushed
-    }
-
-    /// Turns the steps added since `mark` into one that puts back `first_before` (the text before
-    /// the run), so Undo after "Accept all" restores it in one go, even when the list was full.
-    pub fn squash_undo(&self, mark: u64, first_before: &str) {
-        {
-            let mut inner = self.inner.lock().unwrap();
-            let added = inner.pushed.saturating_sub(mark);
-            if added <= 1 {
-                return;
-            }
-            let remove = (added as usize).min(inner.undo.len());
-            let keep = inner.undo.len() - remove;
-            inner.undo.truncate(keep);
-            push_undo(&mut inner, first_before);
-            let back = inner.undo.back().cloned();
-            inner.state.undo_text = back;
-        }
-        self.publish();
-    }
-
     /// Applies every fix at once (back to front, so each edit's offsets hold when it is made).
+    #[cfg(test)]
     pub fn accept_all(&self) -> Option<Applied> {
+        self.accept_all_but(&[]).map(|(applied, _)| applied)
+    }
+
+    /// [Session::accept_all] leaving the fixes `skip` in the list (the field can't take them). Also
+    /// returns the fix each edit is for, in the edits' order. One change, one Undo step.
+    pub fn accept_all_but(&self, skip: &[u32]) -> Option<(Applied, Vec<u32>)> {
         let applied = {
             let mut inner = self.inner.lock().unwrap();
             let s = inner.state.clone();
-            if s.issues.iter().all(|i| i.options.is_some()) {
+            if s.issues.iter().all(|i| i.options.is_some() || skip.contains(&i.id)) {
                 return None;
             }
+            let outcomes = inner.outcomes.clone();
             let mut ordered = s.issues.clone();
             ordered.sort_by(|a, b| b.start.cmp(&a.start));
             let mut text = s.text.clone();
             let mut edits = Vec::new();
+            let mut ids = Vec::new();
             let mut unapplied = Vec::new();
             // As in accept: AI-checked afterwards only if the AI had read all of the text before.
             let mut only_basic = !inner.fully_checked();
             let mut all_basic = true;
             for issue in ordered {
-                if issue.options.is_some() {
+                if issue.options.is_some() || skip.contains(&issue.id) {
                     unapplied.push(issue);
                     continue;
                 }
@@ -952,6 +949,7 @@ impl Session {
                     Some((start, end)) if edits.last().map_or(true, |e: &Edit| end <= e.start) => {
                         text = replace_range(&text, start, end, &issue.replacement);
                         edits.push(Edit { start, end, original: issue.original.clone(), replacement: issue.replacement.clone() });
+                        ids.push(issue.id);
                         record(&mut inner.outcomes, &issue, "accepted");
                         all_basic &= issue.basic;
                     }
@@ -965,7 +963,7 @@ impl Session {
             // Instant fixes left (possible issues from the rules): the text is not fully AI-checked.
             only_basic |= all_basic || unapplied.iter().any(|i| i.basic);
             let status = s.status;
-            remember(&mut inner, &s.text);
+            remember(&mut inner, s.clone(), outcomes, &edits);
             // Only instant (rules) fixes applied: the AI has still not read the text (see accept).
             inner.state = SessionState {
                 text: text.clone(),
@@ -979,7 +977,7 @@ impl Session {
             if only_basic {
                 self.recheck_after_change(&mut inner, &text);
             }
-            Applied { before: s.text, after: text, edits }
+            (Applied { before: s.text, after: text, edits }, ids)
         };
         self.publish();
         Some(applied)
@@ -1006,37 +1004,54 @@ impl Session {
         self.inner.lock().unwrap().state.issues.iter().find(|i| i.id == id).cloned()
     }
 
-    /// Puts back the text from before the last change, one step at a time.
+    /// Puts back the text from before the last change, one step at a time, with the fixes that were
+    /// showing then (no new check when the AI had read that text).
     pub fn undo(&self) -> Option<Applied> {
-        let applied = {
-            let mut inner = self.inner.lock().unwrap();
-            let previous = inner.undo.pop_back()?;
-            let current = inner.state.text.clone();
-            Self::cancel(&mut inner);
-            inner.redo.push_back(current.clone());
-            inner.revision += 1;
-            let undo_text = inner.undo.back().cloned();
-            inner.state = SessionState { text: previous.clone(), undo_text, redo_text: Some(current.clone()), ..Default::default() };
-            self.schedule_auto(&mut inner, &previous);
-            Applied::diff(&current, &previous)
-        };
-        self.publish();
-        Some(applied)
+        self.step(false)
     }
 
-    /// Brings back the text the last `undo` took away.
+    /// Brings back the text the last `undo` took away, and the fixes that were showing with it.
     pub fn redo(&self) -> Option<Applied> {
+        self.step(true)
+    }
+
+    /// Undo (or, `forward`, Redo): the step's session comes back, and the session it leaves goes
+    /// on the other list. The edits written are the step's own (fix by fix), not a diff of the
+    /// two texts, so text between the fixes (line breaks, list items) is never written over.
+    fn step(&self, forward: bool) -> Option<Applied> {
         let applied = {
             let mut inner = self.inner.lock().unwrap();
-            let next = inner.redo.pop_back()?;
-            let current = inner.state.text.clone();
+            let step = if forward { inner.redo.pop_back()? } else { inner.undo.pop_back()? };
+            let current = inner.state.clone();
             Self::cancel(&mut inner);
-            push_undo(&mut inner, &current);
+            // The field's text may have been reworded by the app since (line endings, Word's
+            // quotes): then the step's edits no longer line up, and one diff is written instead.
+            let edits = match apply_edits(&current.text, &step.edits) {
+                Some(t) if t == step.state.text => step.edits,
+                _ => Applied::diff(&current.text, &step.state.text).edits,
+            };
+            let back = Step { state: current.clone(), outcomes: inner.outcomes.clone(), edits: invert(&edits) };
+            if forward {
+                push_undo(&mut inner, back);
+            } else {
+                inner.redo.push_back(back);
+            }
             inner.revision += 1;
-            let redo_text = inner.redo.back().cloned();
-            inner.state = SessionState { text: next.clone(), undo_text: Some(current.clone()), redo_text, ..Default::default() };
-            self.schedule_auto(&mut inner, &next);
-            Applied::diff(&current, &next)
+            inner.outcomes = step.outcomes;
+            let mut state = step.state;
+            // No check is running for it now (a check on its way when the step was taken is gone).
+            if state.status == CheckStatus::Checking {
+                state.status = if state.issues.is_empty() { CheckStatus::Idle } else { CheckStatus::Ready };
+            }
+            state.undo_text = inner.undo.back().map(|s| s.state.text.clone());
+            state.redo_text = inner.redo.back().map(|s| s.state.text.clone());
+            let text = state.text.clone();
+            inner.state = state;
+            // The AI check that text was waiting for, if any; none when the AI had read it.
+            if !inner.fully_checked() {
+                self.schedule_auto(&mut inner, &text);
+            }
+            Applied { before: current.text, after: text, edits }
         };
         self.publish();
         Some(applied)
@@ -1045,7 +1060,7 @@ impl Session {
     /// Everything but a running check, to put back if writing a change into the field failed.
     pub fn snapshot(&self) -> Snapshot {
         let inner = self.inner.lock().unwrap();
-        Snapshot { state: inner.state.clone(), outcomes: inner.outcomes.clone(), undo: inner.undo.clone(), redo: inner.redo.clone(), pushed: inner.pushed }
+        Snapshot { state: inner.state.clone(), outcomes: inner.outcomes.clone(), undo: inner.undo.clone(), redo: inner.redo.clone() }
     }
 
     /// Nothing was written into the field: everything goes back to `snap`.
@@ -1063,7 +1078,6 @@ impl Session {
             inner.outcomes = snap.outcomes;
             inner.undo = snap.undo;
             inner.redo = snap.redo;
-            inner.pushed = snap.pushed;
             inner.revision += 1;
             if !following {
                 if inner.state.status == CheckStatus::Checking {
@@ -1087,11 +1101,15 @@ impl Session {
         {
             let mut inner = self.inner.lock().unwrap();
             Self::cancel(&mut inner);
-            inner.outcomes = snap.outcomes;
+            inner.outcomes = snap.outcomes.clone();
             inner.undo = snap.undo;
             inner.redo = snap.redo;
-            inner.pushed = snap.pushed;
-            remember(&mut inner, before);
+            // Undo puts `before` back, with the fixes that were showing for it. What went in is
+            // not known edit by edit: one diff takes it back.
+            let back = Step { state: SessionState { text: before.into(), ..snap.state.clone() }, outcomes: snap.outcomes, edits: Applied::diff(now, before).edits };
+            push_undo(&mut inner, back);
+            inner.redo.clear();
+            inner.revision += 1;
             let old = snap.state;
             let issues = ReviewIssue::anchor(old.issues, now);
             inner.state = SessionState {
@@ -1258,20 +1276,64 @@ fn apply_error(s: &mut SessionState, e: ApiError) {
     s.error_code = e.code;
 }
 
-/// A change Yigly makes: `before` goes on the Undo list, Redo is gone, and field reads from before
-/// it no longer count (see [Session::set_text_read_at]).
-fn remember(inner: &mut Inner, before: &str) {
-    push_undo(inner, before);
+/// A change Yigly makes with `edits` from the session `before`: Undo will bring `before` back (its
+/// text and its fixes), Redo is gone, and field reads from before it no longer count (see
+/// [Session::set_text_read_at]).
+fn remember(inner: &mut Inner, before: SessionState, outcomes: Vec<SuggestionReport>, edits: &[Edit]) {
+    push_undo(inner, Step { state: before, outcomes, edits: invert(edits) });
     inner.redo.clear();
     inner.revision += 1;
 }
 
-fn push_undo(inner: &mut Inner, before: &str) {
-    inner.undo.push_back(before.into());
-    inner.pushed += 1;
+fn push_undo(inner: &mut Inner, step: Step) {
+    inner.undo.push_back(step);
     while inner.undo.len() > MAX_HISTORY {
         inner.undo.pop_front();
     }
+}
+
+/// `text` after `edits` (each on the text the one before left), or None when one does not match.
+fn apply_edits(text: &str, edits: &[Edit]) -> Option<String> {
+    let mut units = utf16(text);
+    for e in edits {
+        if e.start > e.end || e.end > units.len() || units[e.start..e.end] != *utf16(&e.original) {
+            return None;
+        }
+        units.splice(e.start..e.end, utf16(&e.replacement));
+    }
+    Some(String::from_utf16_lossy(&units))
+}
+
+/// The edits that take `edits` back: the same spots, from the new words to the old ones. Back to
+/// front where possible (as [Session::accept_all] makes them), so every edit's offsets hold in the
+/// text as it is before the first one and a writer can find all the spots before writing any.
+fn invert(edits: &[Edit]) -> Vec<Edit> {
+    let undo: Vec<Edit> = edits
+        .iter()
+        .rev()
+        .map(|e| Edit { start: e.start, end: e.start + utf16(&e.replacement).len(), original: e.replacement.clone(), replacement: e.original.clone() })
+        .collect();
+    back_to_front(undo)
+}
+
+/// Edits made front to back (each on the text the one before left) as the same change made back
+/// to front, all offsets in the first text. Anything else (overlaps, another order) is kept as is.
+fn back_to_front(edits: Vec<Edit>) -> Vec<Edit> {
+    let mut out = Vec::with_capacity(edits.len());
+    let mut shift: isize = 0;
+    let mut written_to = 0usize;
+    for (k, e) in edits.iter().enumerate() {
+        if k > 0 && e.start < written_to {
+            return edits;
+        }
+        let (Some(start), Some(end)) = (e.start.checked_add_signed(-shift), e.end.checked_add_signed(-shift)) else { return edits };
+        out.push(Edit { start, end, ..e.clone() });
+        let added = utf16(&e.replacement).len();
+        written_to = e.start + added;
+        shift += added as isize - (e.end - e.start) as isize;
+    }
+    out.reverse();
+    out
 }
 
 /// Logs what the user did with `issue`; the same fix decided again replaces the earlier entry.
@@ -1331,7 +1393,7 @@ mod tests {
                 if t.contains(" a apple") {
                     c.push(correction(t, "a apple", "an apple"));
                 }
-                Ok(CheckResponse { original: t.into(), corrections: c, possible_issues: vec![], honorific_register: None, meta: None, selection: None, fallback: None })
+                Ok(CheckResponse { original: t.into(), corrections: c, possible_issues: vec![], honorific_register: None, meta: None, selection: None, fallback: None, fair_use: None })
             })),
         })
     }
@@ -1366,7 +1428,7 @@ mod tests {
     fn answering(f: impl Fn(&str) -> Vec<Correction> + Send + 'static) -> Arc<FakeApi> {
         Arc::new(FakeApi {
             calls: AtomicUsize::new(0),
-            answer: Mutex::new(Box::new(move |t: &str| Ok(CheckResponse { original: t.into(), corrections: f(t), possible_issues: vec![], honorific_register: None, meta: None, selection: None, fallback: None }))),
+            answer: Mutex::new(Box::new(move |t: &str| Ok(CheckResponse { original: t.into(), corrections: f(t), possible_issues: vec![], honorific_register: None, meta: None, selection: None, fallback: None, fair_use: None }))),
         })
     }
 
@@ -1384,7 +1446,7 @@ mod tests {
                     end_index: at + utf16("ཁོ་ཚོས").len(),
                     explanation: "Maybe no agentive here.".into(),
                 };
-                Ok(CheckResponse { original: t.into(), corrections: vec![correction(t, "has", "have")], possible_issues: vec![p], honorific_register: None, meta: None, selection: None, fallback: None })
+                Ok(CheckResponse { original: t.into(), corrections: vec![correction(t, "has", "have")], possible_issues: vec![p], honorific_register: None, meta: None, selection: None, fallback: None, fair_use: None })
             })),
         })
     }
@@ -1860,36 +1922,135 @@ mod tests {
         s.check(TRIGGER_BUTTON);
         settle().await;
         assert_eq!(s.undo_depth(), MAX_HISTORY);
-        let mark = s.undo_mark();
-        let first_before = s.state().text;
-        for id in s.issue_ids_back_to_front() {
-            s.accept(id, None).unwrap();
-        }
+        s.accept_all().unwrap();
         assert_eq!(s.state().text, "I have an apple");
-        s.squash_undo(mark, &first_before);
+        assert_eq!(s.undo_depth(), MAX_HISTORY);
         assert_eq!(s.undo().unwrap().after, "I has a apple", "one step back is the text before Accept all");
         assert_eq!(s.undo().unwrap().after, format!("version {}", MAX_HISTORY - 1));
     }
 
+    /// Two lines of a chat box with list items, as Chromium reads a contenteditable: the bullet
+    /// and its space come with the text but are drawn by the page.
+    const LIST: &str = "Two quick decisions:\n\u{2022} yes good we can keep ur ideas.\n\u{25E6} ok lets see. i will share teh answer";
+
+    fn list_fixes() -> Arc<FakeApi> {
+        answering(|t| {
+            let mut c = vec![];
+            for (o, r) in [("ur ideas", "your ideas"), ("teh", "the")] {
+                if t.contains(o) {
+                    c.push(correction(t, o, r));
+                }
+            }
+            c
+        })
+    }
+
     #[tokio::test(start_paused = true)]
-    async fn accepting_one_by_one_back_to_front_is_one_undo_step() {
-        let s = session(fake());
-        s.set_text("I has a apple");
+    async fn undo_brings_back_the_fixes_that_were_showing_without_a_new_check() {
+        // Owner report: after Undo the card said "Type a little more, then click the pill to
+        // check" and the suggestions had to be checked for again.
+        let api = list_fixes();
+        let s = session(api.clone());
+        s.set_text(LIST);
         settle().await;
-        let mark = s.undo_mark();
-        let ids = s.issue_ids_back_to_front();
-        assert_eq!(ids.len(), 2);
-        let starts: Vec<usize> = ids.iter().map(|id| s.state().issues.iter().find(|i| i.id == *id).unwrap().start).collect();
-        assert!(starts[0] > starts[1]);
-        for id in ids {
-            s.accept(id, None).unwrap();
-        }
-        assert_eq!(s.state().text, "I have an apple");
-        s.squash_undo(mark, "I has a apple");
-        assert_eq!(s.state().undo_text.as_deref(), Some("I has a apple"));
+        assert_eq!(api.calls.load(Ordering::SeqCst), 1);
+        let shown = s.state();
+        assert_eq!(shown.issues.len(), 2);
+        s.accept_all().unwrap();
+        assert!(s.state().issues.is_empty());
         let back = s.undo().unwrap();
-        assert_eq!(back.after, "I has a apple");
-        assert!(s.undo().is_none());
+        assert_eq!(back.after, LIST);
+        let st = s.state();
+        assert_eq!(st.text, LIST);
+        assert_eq!(st.issues, shown.issues, "the same suggestions, same ids, same places");
+        assert_eq!(st.status, CheckStatus::Ready);
+        assert_eq!(st.checked_text.as_deref(), Some(LIST));
+        assert_eq!(st.redo_text.as_deref(), Some(back.before.as_str()));
+        assert!(st.undo_text.is_none());
+        assert!(s.suggestion_report().iter().all(|r| r.status == "pending"), "the fixes are open again, not accepted");
+        settle().await;
+        assert_eq!(api.calls.load(Ordering::SeqCst), 1, "no new AI check for text the AI has read");
+        // Redo: the fixed text again, with what was left of the list then (nothing).
+        let again = s.redo().unwrap();
+        assert_eq!(again.before, LIST);
+        let st = s.state();
+        assert_eq!(st.text, again.after);
+        assert!(st.issues.is_empty());
+        assert_eq!(st.undo_text.as_deref(), Some(LIST));
+        settle().await;
+        assert_eq!(api.calls.load(Ordering::SeqCst), 1);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn undo_of_one_accept_keeps_the_other_fix_and_its_place() {
+        let s = session(list_fixes());
+        s.set_text(LIST);
+        settle().await;
+        let before = s.state().issues;
+        let teh = before.iter().find(|i| i.original == "teh").unwrap().id;
+        s.accept(teh, None).unwrap();
+        s.undo().unwrap();
+        assert_eq!(s.state().issues, before);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn undo_and_redo_write_only_the_fixes_never_the_lines_between() {
+        // Owner report: Undo after Accept all turned the list and its line breaks into one
+        // paragraph. Undo wrote one diff from the first fix to the last, across the line break
+        // and the bullet, which a rich editor can't take back as they were.
+        let s = session(list_fixes());
+        s.set_text(LIST);
+        settle().await;
+        let all = s.accept_all().unwrap();
+        for applied in [s.undo().unwrap(), s.redo().unwrap()] {
+            assert_eq!(applied.edits.len(), 2, "{applied:?}");
+            for e in &applied.edits {
+                assert!(!e.original.contains('\n') && !e.replacement.contains('\n'), "{e:?}");
+                assert!(!e.original.contains('\u{2022}') && !e.original.contains('\u{25E6}'), "{e:?}");
+            }
+            // Back to front: each edit's offsets hold in the text as it is before the first one.
+            assert!(applied.edits[0].start >= applied.edits[1].end);
+            let mut t = applied.before.clone();
+            for e in &applied.edits {
+                assert_eq!(utf16(&applied.before)[e.start..e.end], *utf16(&e.original));
+                t = replace_range(&t, e.start, e.end, &e.replacement);
+            }
+            assert_eq!(t, applied.after);
+        }
+        assert_eq!(s.state().text, all.after);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn accept_all_but_leaves_the_fixes_the_field_cant_take() {
+        let s = session(list_fixes());
+        s.set_text(LIST);
+        settle().await;
+        let teh = s.state().issues.iter().find(|i| i.original == "teh").unwrap().id;
+        let (applied, ids) = s.accept_all_but(&[teh]).unwrap();
+        assert_eq!(applied.edits.len(), 1);
+        assert_eq!(ids.len(), 1);
+        assert_ne!(ids[0], teh);
+        assert!(applied.after.contains("your ideas") && applied.after.contains("teh"));
+        assert_eq!(s.state().issues.iter().map(|i| i.id).collect::<Vec<_>>(), vec![teh]);
+        assert!(s.accept_all_but(&[teh]).is_none(), "nothing left but the skipped one");
+    }
+
+    #[test]
+    fn edits_are_taken_back_back_to_front() {
+        let text = "ab cd ef";
+        // Back to front, offsets in the first text (as accept_all makes them).
+        let edits = vec![
+            Edit { start: 6, end: 8, original: "ef".into(), replacement: "EFG".into() },
+            Edit { start: 0, end: 2, original: "ab".into(), replacement: "A".into() },
+        ];
+        let after = apply_edits(text, &edits).unwrap();
+        assert_eq!(after, "A cd EFG");
+        let back = invert(&edits);
+        assert!(back[0].start > back[1].start, "{back:?}");
+        assert_eq!(apply_edits(&after, &back).as_deref(), Some(text));
+        assert_eq!(apply_edits(text, &invert(&back)).as_deref(), Some(after.as_str()));
+        // A mismatch is refused, not written somewhere else.
+        assert_eq!(apply_edits("xx", &edits), None);
     }
 
     #[tokio::test(start_paused = true)]
@@ -2072,7 +2233,7 @@ I has a apple", "fine text. ".repeat(100)); // 1 100 chars, two paragraphs
 
     fn rules_answer(t: &str, pairs: &[(&str, &str)]) -> CheckResponse {
         let corrections = pairs.iter().map(|(o, r)| correction(t, o, r)).collect();
-        CheckResponse { original: t.into(), corrections, possible_issues: vec![], honorific_register: None, meta: None, selection: None, fallback: None }
+        CheckResponse { original: t.into(), corrections, possible_issues: vec![], honorific_register: None, meta: None, selection: None, fallback: None, fair_use: None }
     }
 
     #[tokio::test(start_paused = true)]
@@ -2221,6 +2382,28 @@ I has a apple", "fine text. ".repeat(100)); // 1 100 chars, two paragraphs
         s.check(TRIGGER_BUTTON);
         settle().await;
         assert_eq!(api.calls.load(Ordering::SeqCst), 4);
+    }
+
+    // Owner's request 2026-11-26: past Premium's fair-use limit the card says when AI is back, and
+    // the rules answer is not retried like a hiccup (asking again gets the same).
+    #[tokio::test(start_paused = true)]
+    async fn a_fair_use_rules_answer_keeps_the_time_ai_is_back_and_is_not_retried() {
+        let api = Arc::new(FakeApi {
+            calls: AtomicUsize::new(0),
+            answer: Mutex::new(Box::new(|t: &str| {
+                let mut r = rules_answer(t, &[("a apple", "an apple")]);
+                r.fallback = Some("rules".into());
+                r.fair_use = Some(crate::api::FairUseAnswer { limited: true, reset_at: Some("2026-11-30T18:40:00.000Z".into()) });
+                Ok(r)
+            })),
+        });
+        let s = session(api.clone());
+        s.set_text("I has a apple");
+        settle().await;
+        let st = s.state();
+        assert!(st.fallback);
+        assert_eq!(st.ai_back_at.as_deref(), Some("2026-11-30T18:40:00.000Z"));
+        assert_eq!(api.calls.load(Ordering::SeqCst), 1, "not retried");
     }
 
     #[tokio::test(start_paused = true)]
@@ -2573,7 +2756,7 @@ mod dictionary_tests {
         if t.contains("teh") {
             corrections.push(fix(t, "teh", "the", None));
         }
-        CheckResponse { original: t.into(), corrections, possible_issues: vec![], honorific_register: None, meta: None, selection: None, fallback: None }
+        CheckResponse { original: t.into(), corrections, possible_issues: vec![], honorific_register: None, meta: None, selection: None, fallback: None, fair_use: None }
     }
 
     #[async_trait]

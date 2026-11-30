@@ -157,3 +157,42 @@ lowercase names at the start of a fix: kham → khan (Kham), dashain → disdain
    South-Asian everyday words. Then write a second small fresh set the list was not built from.
 3. Re-run this measurement on both sets. Turn on Spelling (lowercase only, British, with the list)
    only if it reaches the bar in §1.
+
+## 6. Decision 2026-11-30: spelling and more rule groups on
+
+The owner reported that the desktop app's instant check said "No suggestions" on an ordinary
+paragraph full of typos and lowercase sentence starts. Harper did find them; the lints were dropped
+because only `Grammar, Miscellaneous, Redundancy, Usage, BoundaryError` were shown. The owner chose
+to turn spelling on (with the personal dictionary now available as the escape hatch), before the
+human review of §5.
+
+What is shown now (`backend/src/utils/basic-check/harper-lints.ts`, used by every client through
+`shared/basic-check/basic.ts`):
+
+- **Spelling is a possible issue, not a one-click fix:** the word is underlined with up to three of
+  Harper's suggestions to pick from (none = advice only). "Accept all" does not change it.
+- **Guards:** lowercase words only; three letters or more; not when Harper knows the word with a
+  capital (gompa → Gompa); not inside a token with a digit, `@`, `/`, `\`, `_`, `#` or a dot (code,
+  links, e-mail, files, tags); nothing at all when half or more of the words are unknown (Wylie,
+  Nepali); the personal dictionary and the names list as before. The names list gained a hand-written
+  `everyday` group (chai, roti, puja, kurta, masjid, …; words one edit from a common English word,
+  such as dal, sel, mani and bhat, stay out, as the list's own test requires).
+- **Fix groups added:** Agreement, Capitalization (not when it makes an acronym of a name: Ama → AMA;
+  not on the first word of an English run that continues a sentence after Tibetan), Punctuation,
+  Repetition, Eggcorn, Malapropism, Nonstandard, WordOrder.
+- **Still off:** Typo (0 of 12 right: "roti" → "rot i"), WordChoice (7 of 12: joins correct compounds,
+  "guest house" → "guesthouse"), Style (0 of 6: Oxford commas), Regionalism (flags British or
+  American spelling), Enhancement, Readability, Formatting.
+
+Measured on the 394 fresh cases (British, names list), with the scoring of §2. These words were seen
+when the `everyday` group was written, so the spelling numbers are optimistic:
+
+| | Before | After |
+|---|---|---|
+| Fixes | BASIC_KINDS only (87–91% right, §1) | 65 fixes, 58 right (89%) |
+| Spelling possible issues | none | 51; first option right 35 (69%), a right option among the three 39 (76%) |
+| Clean texts with any underline | 0 of 125 | 6 of 125 (spelling only; no fix) |
+
+Remaining wrong spelling flags are words in no list (sel, dal, bhat, mani, cham, akka, makhani,
+dashain, wifi): a user adds them to the personal dictionary once. Re-run on the reviewed set when §5
+step 1 is done.

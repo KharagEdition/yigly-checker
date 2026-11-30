@@ -85,6 +85,7 @@ export function emptyState(text = ""): SessionState {
     provider: null,
     checkedWindow: null,
     fallback: false,
+    aiBackAt: null,
   };
 }
 
@@ -220,6 +221,8 @@ export interface CheckAnswer {
   meta?: { model?: string | null; provider?: string | null } | null;
   /** "rules": the AI was down and this is the server's rules-only answer (shown like the basic check). */
   fallback?: string | null;
+  /** With that rules answer when Premium's fair-use limit is reached: AI is back at `resetAt`. */
+  fairUse?: { limited?: boolean; resetAt?: string | null } | null;
 }
 
 export type CheckOutcome = { ok: true; response: CheckAnswer; requestId: string } | { ok: false; error: CheckError };
@@ -532,6 +535,7 @@ export class CheckSession {
     s.errorCode = null;
     s.planLimit = false;
     s.fallback = false;
+    s.aiBackAt = null;
     const w = checkWindow(text, this.caret, this.maxChars);
     return { job, text, offset: w.start, part: w.part, trigger, retry: false };
   }
@@ -569,6 +573,7 @@ export class CheckSession {
         .map((i): ReviewIssue => ({ ...i, id: next++, basic: true }));
       s.status = "idle";
       s.fallback = true;
+      s.aiBackAt = r.fairUse?.limited && r.fairUse.resetAt ? r.fairUse.resetAt : null;
       s.issues = withoutWords([...shown, ...found].sort((a, b) => a.start - b.start), req.text, this.words);
       return null;
     }

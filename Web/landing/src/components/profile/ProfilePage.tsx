@@ -23,6 +23,8 @@ import { LanguageToggle } from "@/components/LanguageToggle";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ReportProblem } from "@/components/feedback/FeedbackThumbs";
 import { markPaywallTrigger } from "@/lib/analytics";
+import { SUPPORT_EMAIL } from "@/lib/site";
+import { PLAY_STORE_URL } from "@/lib/config";
 
 const AGES = ["under_18", "18_24", "25_34", "35_44", "45_54", "55_plus", "undisclosed"];
 const GENDERS = ["female", "male", "non_binary", "undisclosed"];
@@ -32,7 +34,7 @@ const WRITES = ["school", "work", "social", "religious", "publishing", "personal
 const HEARD = ["friend", "school", "facebook_instagram", "youtube", "google", "play_store", "app_store", "other"];
 const COUNTRIES = ["IN", "NP", "BT", "CN", "US", "CA", "CH", "GB", "FR", "DE", "BE", "NL", "AU", "TW", "JP", "KR", "SG", "MN", "RU"];
 const STYLES: RewriteStyle[] = ["simple", "formal", "standard", "friendly", "shorter", "longer", "academic", "funny"];
-const SUPPORT = "support@yiglychecker.com";
+const SUPPORT = SUPPORT_EMAIL;
 
 // Same order as Settings in the apps (docs/design/COLORS.md): who you are, writing, then account.
 const SECTIONS = [
@@ -473,7 +475,7 @@ export function ProfilePage() {
               <div className="pf-dev">
                 <b>{t("profile.device.android")}</b>
                 <span className="pf-muted">
-                  <a href="https://play.google.com/store/apps/details?id=com.kharagedition.yiglychecker">{t("profile.device.getApp")}</a>
+                  <a href={PLAY_STORE_URL}>{t("profile.device.getApp")}</a>
                 </span>
               </div>
               <div className="pf-dev">

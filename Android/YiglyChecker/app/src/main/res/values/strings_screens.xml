@@ -204,4 +204,9 @@
         <item quantity="one">%1$d suggestion</item>
         <item quantity="other">%1$d suggestions</item>
     </plurals>
+
+    <!-- Hard-coded in Kotlin until 2026-11-30 (i18n audit). -->
+    <string name="s_demo_tsheg">Add a tsheg (་) after the syllable རང.</string>
+    <string name="s_demo_zhabkyu">Needs the zhabkyu vowel (ུ).</string>
+    <string name="s_demo_agent">Use ངས་ when ང is the one doing the action (བྲིས་).</string>
 </resources>

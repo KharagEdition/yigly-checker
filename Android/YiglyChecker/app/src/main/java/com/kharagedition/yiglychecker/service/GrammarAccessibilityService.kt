@@ -57,6 +57,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import com.kharagedition.yiglychecker.utils.withAppLocale
 
 /**
  * Runs while the accessibility service is on. Watches the text field you are typing in, keeps a
@@ -404,7 +405,9 @@ class GrammarAccessibilityService : AccessibilityService(),
             } catch (_: Exception) {
                 pkg
             }
-            Toast.makeText(this, getString(R.string.a_pill_blocked_toast, label), Toast.LENGTH_LONG).show()
+            // In the app's language, not the phone's (the service's own context follows the phone).
+            val localized = withAppLocale()
+            Toast.makeText(this, localized.getString(R.string.a_pill_blocked_toast, label), Toast.LENGTH_LONG).show()
         }
         hiddenForSession = true
         refreshPill()

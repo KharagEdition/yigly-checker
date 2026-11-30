@@ -20,6 +20,15 @@ import type { AiCall, FeedbackFeature } from "@/lib/api-types";
 import { track } from "@/lib/analytics";
 import type { FeedbackTarget } from "@/lib/feedback";
 import { FeedbackThumbs } from "@/components/feedback/FeedbackThumbs";
+import { useLocale, useT, type MessageKey } from "@/lib/i18n";
+
+/** Our own text for the errors we know; the server's (English) message otherwise. */
+const ERROR_KEYS: Record<string, MessageKey> = {
+  FREE_TRY_LIMIT: "try.err.limit",
+  FREE_TRY_BUSY: "try.err.busy",
+  NETWORK: "try.err.network",
+  ERROR: "try.err.generic",
+};
 
 const TIBETAN = /[ༀ-࿿]/;
 
@@ -36,6 +45,7 @@ function textClass(text: string): string {
 }
 
 function CopyButton({ text, feature }: { text: string; feature: FeedbackFeature }) {
+  const t = useT();
   const [copied, setCopied] = useState(false);
   return (
     <button
@@ -49,18 +59,19 @@ function CopyButton({ text, feature }: { text: string; feature: FeedbackFeature 
       className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border border-border bg-surface hover:bg-surface-hover text-foreground-secondary"
     >
       <Copy size={14} />
-      {copied ? "Copied" : "Copy"}
+      {copied ? t("editor.copied") : t("editor.copy")}
     </button>
   );
 }
 
 /** "add ་", "remove …" or "old → new"; Tibetan isn't struck through (hard to read). */
 function CorrectionChange({ original, replacement }: { original: string; replacement: string }) {
+  const t = useT();
   const strike = TIBETAN.test(original) ? "" : "line-through";
   if (!original) {
     return (
       <>
-        <span className="text-foreground-tertiary">add</span>
+        <span className="text-foreground-tertiary">{t("try.add")}</span>
         <span className={`${textClass(replacement)} text-success font-semibold`}>{replacement}</span>
       </>
     );
@@ -68,7 +79,7 @@ function CorrectionChange({ original, replacement }: { original: string; replace
   if (!replacement) {
     return (
       <>
-        <span className="text-foreground-tertiary">remove</span>
+        <span className="text-foreground-tertiary">{t("try.remove")}</span>
         <span className={`${textClass(original)} text-error`}>{original}</span>
       </>
     );
@@ -98,13 +109,14 @@ function grammarOutput(d: TryGrammarResult): string {
 }
 
 export default function FreeTryWidget({ widget, slug }: { widget: Exclude<ToolWidget, { kind: "none" }>; slug: string }) {
+  const { t, locale } = useLocale();
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
   const [error, setError] = useState<FreeTryError | null>(null);
 
   const actionLabel =
-    widget.kind === "grammar" ? "Check" : widget.kind === "translate" ? "Translate" : widget.actionLabel;
+    widget.kind === "grammar" ? t("try.check") : widget.kind === "translate" ? t("editor.translate") : t(widget.actionLabel);
 
   const run = async () => {
     const input = text.trim();
@@ -139,13 +151,13 @@ export default function FreeTryWidget({ widget, slug }: { widget: Exclude<ToolWi
     <div className="bg-surface-elevated border border-border rounded-2xl shadow-lg overflow-hidden">
       <div className="p-5 md:p-6">
         <label htmlFor="free-try-input" className="sr-only">
-          Your text
+          {t("try.yourText")}
         </label>
         <textarea
           id="free-try-input"
           value={text}
           onChange={(e) => setText(e.target.value.slice(0, FREE_TRY_MAX_CHARS))}
-          placeholder={widget.placeholder}
+          placeholder={locale === "en" ? widget.placeholder : t("try.placeholder")}
           rows={4}
           className={`w-full resize-none bg-background border border-border rounded-xl p-4 text-foreground placeholder:text-foreground-tertiary focus:outline-none focus:border-primary ${textClass(text)}`}
         />
@@ -159,7 +171,7 @@ export default function FreeTryWidget({ widget, slug }: { widget: Exclude<ToolWi
               onClick={() => setText(widget.sample)}
               className="text-primary font-medium hover:underline"
             >
-              Insert example
+              {t("try.insertExample")}
             </button>
           </div>
           <button
@@ -173,7 +185,7 @@ export default function FreeTryWidget({ widget, slug }: { widget: Exclude<ToolWi
             ) : (
               <Sparkles size={16} />
             )}
-            {busy ? "Working…" : actionLabel}
+            {busy ? t("try.working") : actionLabel}
           </button>
         </div>
       </div>
@@ -182,7 +194,7 @@ export default function FreeTryWidget({ widget, slug }: { widget: Exclude<ToolWi
         <div className="border-t border-border bg-surface p-5 md:p-6" aria-live="polite">
           {error && (
             <div>
-              <p className="text-sm text-foreground mb-3">{error.message}</p>
+              <p className="text-sm text-foreground mb-3">{ERROR_KEYS[error.code] ? t(ERROR_KEYS[error.code]) : error.message}</p>
               {limitReached && (
                 <Link
                   href="/writing"
@@ -190,7 +202,7 @@ export default function FreeTryWidget({ widget, slug }: { widget: Exclude<ToolWi
                   data-cta-location="free_try"
                   className="inline-block px-4 py-2 rounded-lg bg-primary text-on-primary text-sm font-medium hover:bg-primary-hover"
                 >
-                  Sign in free to continue
+                  {t("try.signInToContinue")}
                 </Link>
               )}
             </div>
@@ -201,14 +213,14 @@ export default function FreeTryWidget({ widget, slug }: { widget: Exclude<ToolWi
               {result.data.corrections.length === 0 ? (
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="flex items-center gap-2 text-success font-medium">
-                    <CheckCircle2 size={18} /> No issues found.
+                    <CheckCircle2 size={18} /> {t("try.noIssues")}
                   </p>
                   <FeedbackThumbs target={feedbackTarget(result, widget, grammarOutput(result.data))} />
                 </div>
               ) : (
                 <>
                   <p className="text-xs font-semibold uppercase tracking-wide text-foreground-tertiary mb-2">
-                    Corrected text
+                    {t("try.corrected")}
                   </p>
                   <p className={`text-foreground mb-4 ${textClass(result.data.corrected)}`}>{result.data.corrected}</p>
                   <ul className="space-y-2 mb-4">
@@ -237,7 +249,7 @@ export default function FreeTryWidget({ widget, slug }: { widget: Exclude<ToolWi
 
           {result?.kind === "translate" && (
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-foreground-tertiary mb-2">Translation</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-foreground-tertiary mb-2">{t("login.translation")}</p>
               <p className={`text-foreground mb-4 ${textClass(result.data.translated)}`}>{result.data.translated}</p>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <CopyButton text={result.data.translated} feature="translation" />
@@ -251,7 +263,7 @@ export default function FreeTryWidget({ widget, slug }: { widget: Exclude<ToolWi
               {result.data.variations.map((v, i) => (
                 <div key={i} className="bg-background border border-border rounded-xl p-4">
                   <p className="text-xs font-semibold uppercase tracking-wide text-foreground-tertiary mb-2">
-                    Version {i + 1}
+                    {t("try.version", { n: i + 1 })}
                   </p>
                   <p className={`text-foreground mb-3 ${textClass(v)}`}>{v}</p>
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -265,11 +277,10 @@ export default function FreeTryWidget({ widget, slug }: { widget: Exclude<ToolWi
 
           {result && (
             <p className="text-xs text-foreground-tertiary mt-4">
-              AI suggestions can be wrong — review before you use them.{" "}
+              {t("try.disclaimer")}{" "}
               <Link href="/writing" className="text-primary hover:underline">
-                Open the full editor
-              </Link>{" "}
-              for longer text and more tools.
+                {t("try.openFullEditor")}
+              </Link>
             </p>
           )}
         </div>

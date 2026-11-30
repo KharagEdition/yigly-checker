@@ -23,14 +23,14 @@ interface DemoRow {
 }
 
 // Tibetan samples need a native speaker's review before launch.
-// The demos themselves (sample text, app names, suggestion titles) stay in English.
+// The sample text stays as written (it shows Tibetan and English checks); app names and suggestion titles follow the language.
 const DEMOS: DemoRow[] = [
   {
     kicker: "how.proof.kicker",
     title: "how.proof.title",
     description: "how.proof.desc",
     demo: {
-      appName: "Document",
+      appName: "editor.documentLabel",
       AppIcon: FileText,
       appIconClass: "bg-[#1155cc] text-white",
       tibetan: true,
@@ -41,7 +41,7 @@ const DEMOS: DemoRow[] = [
         { text: "ངས་", changed: true },
         { text: "བྲིས་པ་ཡིན། ཡི་གེ་འདི་ཞིབ་བཤེར་བྱེད་རོགས།" },
       ],
-      suggestionTitle: "Fix grammar and spelling",
+      suggestionTitle: "feature.proof.label",
     },
   },
   {
@@ -49,7 +49,7 @@ const DEMOS: DemoRow[] = [
     title: "how.rewrite.title",
     description: "how.rewrite.desc",
     demo: {
-      appName: "Email",
+      appName: "auth.email",
       AppIcon: Mail,
       appIconClass: "bg-[#d93025] text-white",
       before:
@@ -60,7 +60,7 @@ const DEMOS: DemoRow[] = [
         { text: "We should " },
         { text: "check them again later.", changed: true },
       ],
-      suggestionTitle: "Improve clarity",
+      suggestionTitle: "demo.improveClarity",
     },
   },
   {
@@ -68,7 +68,7 @@ const DEMOS: DemoRow[] = [
     title: "how.tone.title",
     description: "how.tone.desc",
     demo: {
-      appName: "Message",
+      appName: "demo.app.message",
       AppIcon: MessageCircle,
       appIconClass: "bg-[#1e8e3e] text-white",
       tibetan: true,
@@ -79,7 +79,7 @@ const DEMOS: DemoRow[] = [
         { text: "ཕེབས་ཀྱི་", changed: true },
         { text: "ཡིན་ནམ།" },
       ],
-      suggestionTitle: "Make it more respectful",
+      suggestionTitle: "demo.moreRespectful",
     },
   },
 ];

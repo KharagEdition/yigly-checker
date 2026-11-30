@@ -72,6 +72,29 @@ pub struct CheckResponse {
     /// "rules": the AI was down and this is the server's rules-only answer (nothing charged).
     #[serde(default)]
     pub fallback: Option<String>,
+    /// With `fallback: "rules"` when the rules answered because Premium's fair-use limit is reached
+    /// (not because the AI is down): AI is back at `reset_at`.
+    #[serde(default)]
+    pub fair_use: Option<FairUseAnswer>,
+}
+
+/// `data.fairUse` of a rules answer past Premium's fair-use limit (owner's request 2026-11-26).
+#[derive(Debug, Clone, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct FairUseAnswer {
+    #[serde(default)]
+    pub limited: bool,
+    /// When AI is back (ISO 8601, UTC).
+    #[serde(default)]
+    pub reset_at: Option<String>,
+}
+
+impl CheckResponse {
+    /// When AI is back, if this rules answer came because Premium's fair-use limit is reached.
+    pub fn fair_use_until(&self) -> Option<&str> {
+        let f = self.fair_use.as_ref()?;
+        if f.limited { f.reset_at.as_deref() } else { None }
+    }
 }
 
 /// `data.selection` of a ranged check: the range actually used (the requested one grown to whole
@@ -342,6 +365,13 @@ impl ApiClient {
         Ok(data)
     }
 
+    /// `GET /v1/user/profile`: the interface language saved with the account (the website's
+    /// Writing preferences), if any.
+    pub async fn interface_language(&self) -> Result<Option<String>, ApiError> {
+        let (data, _) = self.send(reqwest::Method::GET, "/v1/user/profile", None, None).await?;
+        Ok(interface_language_of(&data).map(str::to_string))
+    }
+
     fn signed_in_or_err(&self) -> Result<(), ApiError> {
         if self.access().is_none() && self.tokens.lock().unwrap().refresh.is_none() {
             return Err(ApiError { message: "Sign in to Yigly to use this.".into(), code: Some("SIGNED_OUT".into()), status: None, details: None });
@@ -476,6 +506,11 @@ fn with_dictionary(mut body: Value, dictionary: &[String]) -> Value {
     body
 }
 
+/// `profile.preferences.interfaceLanguage` of a `GET /v1/user/profile` answer, when it is one the app knows.
+pub fn interface_language_of(data: &Value) -> Option<&str> {
+    data.pointer("/profile/preferences/interfaceLanguage").and_then(Value::as_str).filter(|l| matches!(*l, "en" | "bo"))
+}
+
 /// `{ add?, remove? }` for `POST /v1/user/dictionary`: at most 100 of each, empty lists left out.
 fn dictionary_ops_body(add: &[String], remove: &[String]) -> Value {
     let cap = crate::dictionary::MAX_OPS_PER_SYNC;
@@ -512,6 +547,16 @@ fn selection_body(text: &str, start: usize, end: usize) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn reads_the_accounts_interface_language() {
+        let with = |l: Value| serde_json::json!({ "profile": { "preferences": { "interfaceLanguage": l, "rewriteStyle": "formal" } } });
+        assert_eq!(interface_language_of(&with("bo".into())), Some("bo"));
+        assert_eq!(interface_language_of(&with("en".into())), Some("en"));
+        assert_eq!(interface_language_of(&with("fr".into())), None, "only a language the app has");
+        assert_eq!(interface_language_of(&serde_json::json!({ "profile": null })), None);
+        assert_eq!(interface_language_of(&serde_json::json!({ "profile": { "preferences": {} } })), None);
+    }
 
     #[test]
     fn a_ranged_check_sends_the_text_untrimmed_with_the_range() {

@@ -69,7 +69,12 @@ private const val DEMO_TEXT = "ཁྱེད་རངསྐུ་གཟགས་�
 @Composable
 fun TutorialScreen(onFinish: () -> Unit) {
     val scope = rememberCoroutineScope()
-    val demo = remember { DemoAssistantRepository(latencyMillis = 500) }
+    val explanations = mapOf(
+        "རངསྐུ" to stringResource(R.string.s_demo_tsheg),
+        "གཟགས" to stringResource(R.string.s_demo_zhabkyu),
+        "ང་ཡིག་ཆ" to stringResource(R.string.s_demo_agent),
+    )
+    val demo = remember { DemoAssistantRepository(latencyMillis = 500, explanations = explanations) }
     val session = remember { CheckSession(demo, scope, debounceMillis = 700).also { it.autoCheck = true } }
     val controller = remember { AssistantController(demo, session, scope, isPaid = { false }) }
     val pillState = remember { PillState(session, scope) }

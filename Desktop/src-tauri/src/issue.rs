@@ -79,7 +79,7 @@ pub fn is_hidden_char(c: char) -> bool {
 /// Bullets that browsers report as part of a list item's text (`•This` for a bulleted line in
 /// Slack or a web editor) but that are drawn by the page, not typed: they can't be selected or
 /// deleted, so a fix that removes or changes one could never be written.
-const LIST_MARKERS: [char; 5] = ['•', '◦', '▪', '‣', '⁃'];
+pub const LIST_MARKERS: [char; 5] = ['•', '◦', '▪', '‣', '⁃'];
 
 /// False when the fix would remove a list bullet.
 pub fn keeps_list_markers(original: &str, replacement: &str) -> bool {

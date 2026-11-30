@@ -1,6 +1,7 @@
 package com.kharagedition.yiglychecker.keyboard.ime
 
 import androidx.compose.foundation.background
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -214,6 +215,7 @@ private fun TopBar(model: KeyboardModel, assistant: KeyboardAssistant, modifier:
     val showing = model.showingAssistant
     val bwColors = bw
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        val assistantLabel = if (showing) stringResource(R.string.kb_cd_back_to_keyboard) else stringResource(R.string.kb_cd_assistant)
         Box(
             Modifier
                 .padding(horizontal = 8.dp)
@@ -230,7 +232,7 @@ private fun TopBar(model: KeyboardModel, assistant: KeyboardAssistant, modifier:
                         assistant.panelOpened()
                     }
                 }
-                .semantics { contentDescription = if (showing) "Back to keyboard" else "Yigly assistant" },
+                .semantics { contentDescription = assistantLabel },
             contentAlignment = Alignment.Center
         ) {
             Icon(
@@ -250,16 +252,16 @@ private fun TopBar(model: KeyboardModel, assistant: KeyboardAssistant, modifier:
         if (!showing) {
             BarButton(
                 icon = if (model.showingClipboard) Icons.Filled.Keyboard else Icons.Filled.ContentPaste,
-                description = if (model.showingClipboard) "Back to keyboard" else "Clipboard"
+                description = if (model.showingClipboard) stringResource(R.string.kb_cd_back_to_keyboard) else stringResource(R.string.kb_clipboard_title)
             ) { model.toggleClipboard() }
             BarButton(
                 icon = if (model.showingEmoji) Icons.Filled.Keyboard else Icons.Filled.EmojiEmotions,
-                description = if (model.showingEmoji) "Back to keyboard" else "Emoji"
+                description = if (model.showingEmoji) stringResource(R.string.kb_cd_back_to_keyboard) else stringResource(R.string.kb_cd_emoji)
             ) {
                 model.showingEmoji = !model.showingEmoji
                 if (model.showingEmoji) model.showingClipboard = false
             }
-            BarButton(Icons.Filled.Settings, "Keyboard settings") { model.host?.openSettings() }
+            BarButton(Icons.Filled.Settings, stringResource(R.string.kb_settings_section)) { model.host?.openSettings() }
             Spacer(Modifier.width(4.dp))
         }
     }

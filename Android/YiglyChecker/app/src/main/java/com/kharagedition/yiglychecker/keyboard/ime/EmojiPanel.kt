@@ -1,6 +1,8 @@
 package com.kharagedition.yiglychecker.keyboard.ime
 
 import android.graphics.Paint
+import com.kharagedition.yiglychecker.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -86,7 +88,7 @@ fun EmojiPanel(recent: List<String>, colors: KeyboardColors, onEmoji: (String) -
         }
         Box(Modifier.weight(1f).fillMaxWidth()) {
             if (list.isEmpty()) {
-                Text("Emoji you use show up here.", color = colors.secondary, fontSize = 13.sp, modifier = Modifier.align(Alignment.Center))
+                Text(stringResource(R.string.kb_emoji_recent_empty), color = colors.secondary, fontSize = 13.sp, modifier = Modifier.align(Alignment.Center))
             } else {
                 LazyVerticalGrid(columns = GridCells.Fixed(8), modifier = Modifier.fillMaxSize().padding(horizontal = 4.dp)) {
                     items(list, key = { it }) { emoji ->
@@ -98,6 +100,7 @@ fun EmojiPanel(recent: List<String>, colors: KeyboardColors, onEmoji: (String) -
                 }
             }
         }
+        val deleteLabel = stringResource(R.string.kb_cd_delete)
         Row(Modifier.fillMaxWidth().height(46.dp).padding(horizontal = 6.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Box(
                 Modifier.weight(1.5f).fillMaxSize().clip(RoundedCornerShape(6.dp)).background(colors.functionKey).clickable(onClick = onLetters),
@@ -106,7 +109,7 @@ fun EmojiPanel(recent: List<String>, colors: KeyboardColors, onEmoji: (String) -
             Box(Modifier.weight(6f))
             Box(
                 Modifier.weight(1.5f).fillMaxSize().clip(RoundedCornerShape(6.dp)).background(colors.functionKey)
-                    .clickable(onClick = onBackspace).semantics { contentDescription = "Delete" },
+                    .clickable(onClick = onBackspace).semantics { contentDescription = deleteLabel },
                 contentAlignment = Alignment.Center
             ) { Icon(Icons.AutoMirrored.Filled.Backspace, contentDescription = null, tint = colors.keyText, modifier = Modifier.size(20.dp)) }
         }

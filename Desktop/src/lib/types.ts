@@ -55,6 +55,8 @@ export interface SessionState {
   provider: string | null;
   /** The AI could not answer: the fixes shown come from the rules. */
   fallback: boolean;
+  /** When AI is back (ISO), if the rules answered because Premium's fair-use limit is reached. */
+  aiBackAt?: string | null;
 }
 
 export type PillKind = "idle" | "checking" | "found" | "all_good" | "error" | "signed_out";
@@ -104,6 +106,8 @@ export interface Settings {
   pillDock: { right: boolean; y: number } | null;
   /** Selection assist: the popup also closes on a click outside it (off: only ✕ and Escape). */
   closeSelectionPopupOnOutsideClick?: boolean;
+  /** The app's language: "auto" follows Windows (lib/i18n). */
+  uiLanguage?: "auto" | "en" | "bo";
 }
 
 export interface SuggestionReport {

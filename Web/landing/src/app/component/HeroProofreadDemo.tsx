@@ -8,13 +8,14 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { graphemes, usePrefersReducedMotion } from "@/lib/demo-animation";
+import { useT, type MessageKey } from "@/lib/i18n";
 
 type Segment =
   | { kind: "text"; text: string }
-  | { kind: "error"; wrong: string; right: string; label: string };
+  | { kind: "error"; wrong: string; right: string; label: MessageKey };
 
 interface Scenario {
-  language: string;
+  language: MessageKey;
   tibetan: boolean;
   segments: Segment[];
 }
@@ -22,35 +23,35 @@ interface Scenario {
 // Tibetan samples need a native speaker's review before launch.
 const SCENARIOS: Scenario[] = [
   {
-    language: "Tibetan",
+    language: "demo.lang.tibetan",
     tibetan: true,
     segments: [
       { kind: "text", text: "འདི་ནི་" },
-      { kind: "error", wrong: "བོདཡིག་", right: "བོད་ཡིག་", label: "Punctuation" },
+      { kind: "error", wrong: "བོདཡིག་", right: "བོད་ཡིག་", label: "editor.type.punctuation" },
       { kind: "text", text: "བརྡ་སྤྲོད་ཞིབ་བཤེར་མཉེན་ཆས་ཤིག་ཡིན། " },
-      { kind: "error", wrong: "ང་", right: "ངས་", label: "Grammar" },
+      { kind: "error", wrong: "ང་", right: "ངས་", label: "editor.type.grammar" },
       { kind: "text", text: "ཡིག་ཆ་ཞིག་བྲིས་སོང་།" },
     ],
   },
   {
-    language: "English",
+    language: "demo.lang.english",
     tibetan: false,
     segments: [
-      { kind: "error", wrong: "Their", right: "They're", label: "Grammar" },
+      { kind: "error", wrong: "Their", right: "They're", label: "editor.type.grammar" },
       { kind: "text", text: " going to the meeting " },
-      { kind: "error", wrong: "tomorow", right: "tomorrow", label: "Spelling" },
+      { kind: "error", wrong: "tomorow", right: "tomorrow", label: "editor.type.spelling" },
       { kind: "text", text: " and will bring " },
-      { kind: "error", wrong: "there", right: "their", label: "Grammar" },
+      { kind: "error", wrong: "there", right: "their", label: "editor.type.grammar" },
       { kind: "text", text: " notes." },
     ],
   },
   {
-    language: "Tibetan",
+    language: "demo.lang.tibetan",
     tibetan: true,
     segments: [
-      { kind: "error", wrong: "ཁྱེདརང་", right: "ཁྱེད་རང་", label: "Punctuation" },
+      { kind: "error", wrong: "ཁྱེདརང་", right: "ཁྱེད་རང་", label: "editor.type.punctuation" },
       { kind: "text", text: "ག་པར་" },
-      { kind: "error", wrong: "འགྲོ་གི་", right: "ཕེབས་ཀྱི་", label: "Honorific" },
+      { kind: "error", wrong: "འགྲོ་གི་", right: "ཕེབས་ཀྱི་", label: "editor.type.honorific" },
       { kind: "text", text: "ཡོད།" },
     ],
   },
@@ -65,6 +66,7 @@ const HOLD_MS = 2200;
 type Phase = "typing" | "checking" | "flagged" | "fixing" | "done";
 
 export default function HeroProofreadDemo() {
+  const t = useT();
   const reducedMotion = usePrefersReducedMotion();
   const [scenarioIndex, setScenarioIndex] = useState(0);
   const scenario = SCENARIOS[scenarioIndex];
@@ -165,9 +167,9 @@ export default function HeroProofreadDemo() {
   return (
     <div>
       <div className="flex items-center justify-between mb-2">
-        <span className="text-xs font-medium text-foreground-tertiary">Example {scenarioIndex + 1} of {SCENARIOS.length}</span>
+        <span className="text-xs font-medium text-foreground-tertiary">{t("demo.example", { n: scenarioIndex + 1, total: SCENARIOS.length })}</span>
         <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-primary-subtle text-primary">
-          {scenario.language}
+          {t(scenario.language)}
         </span>
       </div>
 
@@ -190,7 +192,7 @@ export default function HeroProofreadDemo() {
         {phase === "checking" && (
           <div className="flex items-center gap-2 text-sm text-foreground-secondary">
             <span className="h-4 w-4 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-            Checking your text…
+            {t("demo.checking")}
           </div>
         )}
 
@@ -206,14 +208,14 @@ export default function HeroProofreadDemo() {
                 }`}
               >
                 {i < fixedCount && <CheckCircle2 size={14} />}
-                {e.label}
+                {t(e.label)}
                 <span className={scenario.tibetan ? "font-tibetan text-sm" : ""}>
                   {e.wrong} → {e.right}
                 </span>
               </span>
             ))}
             <span className="text-xs text-foreground-tertiary self-center">
-              {issuesLeft} {issuesLeft === 1 ? "issue" : "issues"} left
+              {t(issuesLeft === 1 ? "demo.issueLeft" : "demo.issuesLeft", { n: issuesLeft })}
             </span>
           </div>
         )}
@@ -221,7 +223,7 @@ export default function HeroProofreadDemo() {
         {phase === "done" && (
           <div className="flex items-center gap-2 text-sm font-medium text-success animate-fade-in">
             <CheckCircle2 size={18} />
-            No issues found — {errorCount} {errorCount === 1 ? "fix" : "fixes"} applied
+            {t(errorCount === 1 ? "demo.doneOne" : "demo.done", { n: errorCount })}
           </div>
         )}
       </div>

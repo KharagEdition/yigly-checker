@@ -1,6 +1,7 @@
 package com.kharagedition.yiglychecker.presentation.assistant
 
 import android.content.ClipData
+import com.kharagedition.yiglychecker.assistant.assistantErrorText
 import android.content.ClipboardManager
 import android.content.Context
 import androidx.compose.animation.core.animateFloatAsState
@@ -160,7 +161,7 @@ private fun LanguagePair(translate: TranslateState, onSwap: () -> Unit, onPickSo
     val rotation by animateFloatAsState(turns * 180f, tween(300), label = "swapTurn")
 
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        LanguageChip(translate.source?.name.orEmpty(), Modifier.weight(1f), onPickSource)
+        LanguageChip(translate.source?.label().orEmpty(), Modifier.weight(1f), onPickSource)
         IconButton(
             onClick = { turns++; onSwap() },
             modifier = Modifier
@@ -176,7 +177,7 @@ private fun LanguagePair(translate: TranslateState, onSwap: () -> Unit, onPickSo
                 modifier = Modifier.graphicsLayer { rotationZ = rotation }
             )
         }
-        LanguageChip(translate.target?.name.orEmpty(), Modifier.weight(1f), onPickTarget)
+        LanguageChip(translate.target?.label().orEmpty(), Modifier.weight(1f), onPickTarget)
     }
 }
 
@@ -214,7 +215,7 @@ private fun ResultBox(translate: TranslateState, controller: AssistantController
         error != null -> NoticeCard(
             icon = Icons.Filled.ErrorOutline,
             title = stringResource(R.string.a_translate_error),
-            body = error,
+            body = assistantErrorText(error),
             actionLabel = stringResource(R.string.a_retry),
             onAction = onRetry
         )

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- The Yigly keyboard (input method) and its setup screen; wording follows the iOS KeyboardSetupSection. -->
-    <string name="kb_ime_label">Yigly</string>
+    <string name="kb_ime_label" translatable="false">Yigly</string>
     <string name="kb_setup_title">Yigly keyboard</string>
     <string name="kb_home_card_on">Yigly keyboard is on</string>
     <string name="kb_home_card_on_desc">Tibetan and English typing with suggestions, and the ✨ panel in any app.</string>
@@ -47,4 +47,19 @@
     <string name="kb_setting_clipboard_desc">Tap 📋 in the keyboard to paste something you copied. Items stay on this phone for an hour unless you pin them. Off clears the list.</string>
     <string name="kb_private_field">Yigly is off in password and private fields. Nothing here is read or sent.</string>
     <string name="kb_sign_in_first">Open the Yigly Checker app and sign in. The keyboard uses the same account.</string>
+
+    <!-- Hard-coded in Kotlin until 2026-11-30 (i18n audit). -->
+    <string name="kb_clipboard_title">Clipboard</string>
+    <string name="kb_clipboard_clear">Clear</string>
+    <string name="kb_clipboard_empty">Copy text in any app and it shows up here for an hour. Pin an item to keep it.</string>
+    <string name="kb_clipboard_off">Clipboard history is off. Turn it on in Yigly › Keyboard settings.</string>
+    <string name="kb_cd_delete">Delete</string>
+    <string name="kb_cd_paste">Paste %1$s</string>
+    <string name="kb_cd_pin">Pin</string>
+    <string name="kb_cd_unpin">Unpin</string>
+    <string name="kb_cd_remove">Remove</string>
+    <string name="kb_emoji_recent_empty">Emoji you use show up here.</string>
+    <string name="kb_cd_back_to_keyboard">Back to keyboard</string>
+    <string name="kb_cd_assistant">Yigly assistant</string>
+    <string name="kb_cd_emoji">Emoji</string>
 </resources>

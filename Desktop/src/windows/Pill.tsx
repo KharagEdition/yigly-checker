@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { ipc, useView } from "../lib/ipc";
 import { pillLabel } from "../lib/labels";
+import { useT } from "../lib/i18n";
 import type { PillKind } from "../lib/types";
 
 /** The green "All good" shows this long after a clean check, then the pill goes quiet. */
@@ -14,9 +15,10 @@ export const DRAG_THRESHOLD = 4;
 
 export function Pill() {
   const view = useView();
+  const t = useT();
   const kind = useShownKind(view?.pill ?? "idle");
   const count = view?.count ?? 0;
-  const label = pillLabel(kind, count);
+  const label = pillLabel(kind, count, t.locale);
   const press = useRef<{ x: number; y: number } | null>(null);
   const dragged = useRef(false);
 
@@ -52,8 +54,8 @@ export function Pill() {
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onClick={onClick}
-      title={`Yigly: ${label}. Click to check, drag to move.`}
-      aria-label={`Yigly: ${label}`}
+      title={t("pill.title", { label })}
+      aria-label={t("pill.aria", { label })}
     >
       {/* Just the Y; a small badge says how many fixes (or ✓ / !). */}
       <span className="pill-y" aria-hidden>

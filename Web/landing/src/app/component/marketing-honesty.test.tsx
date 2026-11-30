@@ -15,11 +15,11 @@ import PricingSection from "./PricingSection";
 afterEach(cleanup);
 
 describe("WEB-3: the contact section really reaches us", () => {
-  it("is a mailto to support@yiglychecker.com, not a form that only logs", () => {
+  it("is a mailto to support@kharagedition.com, not a form that only logs", () => {
     const { container } = render(<ContactUs />);
     expect(container.querySelector("form")).toBeNull();
     const links = [...container.querySelectorAll("a")].map((a) => a.getAttribute("href") ?? "");
-    expect(links.some((h) => h.startsWith("mailto:support@yiglychecker.com"))).toBe(true);
+    expect(links.some((h) => h.startsWith("mailto:support@kharagedition.com"))).toBe(true);
   });
 
   it("shows no made-up phone number, address or opening hours", () => {
@@ -57,7 +57,7 @@ describe("WEB-11: pricing does not loop between the plans and the editor", () =>
     const { container } = render(<PricingSection />);
     const buttons = [...container.querySelectorAll('a[href]')].map((a) => ({ href: a.getAttribute("href")!, text: a.textContent }));
     expect(buttons.filter((b) => b.href === "/writing")).toEqual([{ href: "/writing", text: "Start free" }]);
-    const upgrades = buttons.filter((b) => b.href.startsWith("mailto:support@yiglychecker.com"));
+    const upgrades = buttons.filter((b) => b.href.startsWith("mailto:support@kharagedition.com"));
     expect(upgrades.map((b) => b.text)).toEqual(["Email us to upgrade", "Email us to upgrade"]);
     expect(decodeURIComponent(upgrades[1].href)).toContain("Upgrade to Premium");
     expect(container.textContent).toMatch(/Online payment is coming soon/);

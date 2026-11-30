@@ -6,7 +6,7 @@ const invoke = vi.fn();
 vi.mock("@tauri-apps/api/core", () => ({ invoke: (...args: unknown[]) => invoke(...args) }));
 vi.mock("@tauri-apps/api/event", () => ({ listen: () => Promise.resolve(() => {}) }));
 
-const { CardWindow, CUT_CHECK_MS } = await import("./CardWindow");
+const { CardWindow, CUT_CHECK_MS, fallbackNote } = await import("./CardWindow");
 
 function view(overrides: Partial<View> = {}): View {
   return {
@@ -149,6 +149,37 @@ describe("CardWindow", () => {
     expect(screen.queryByText(/AI check unavailable/)).toBeNull();
   });
 
+  it("past Premium's fair-use limit the note says when AI is back", () => {
+    const aiBackAt = "2026-11-30T18:40:00.000Z";
+    const time = new Date(aiBackAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    const session = { ...view().session, status: "idle" as const, checkedText: null, fallback: true, aiBackAt };
+    render(<CardWindow view={view({ session })} />);
+    expect(screen.getByText(`Fair-use limit for AI reached — basic fixes until ${time}.`)).toBeTruthy();
+    expect(screen.queryByText(/AI check unavailable/)).toBeNull();
+    expect(fallbackNote("not a date")).toBe("AI check unavailable — showing basic fixes.");
+  });
+
+  it("marks the instant rules' fixes as Basic check, and only those", () => {
+    // Without the mark the rule fixes looked exactly like the AI's, so the instant check seemed off.
+    const [ai, rule] = view().cards;
+    render(<CardWindow view={view({ cards: [ai, { ...rule, basic: true }] })} />);
+    expect(screen.getAllByText("Basic check")).toHaveLength(1);
+    const ruleCard = screen.getByText("an").closest("article")!;
+    expect(ruleCard.textContent).toContain("Basic check");
+    expect(screen.getByText("have").closest("article")!.textContent).not.toContain("Basic check");
+  });
+
+  it("shows the instant (rules) fixes at once, before any AI check, with their count", () => {
+    // The owner's report: with auto-check off the card said "Type a little more, then click the
+    // pill to check." over the rules' fixes, and the header gave no count.
+    const session = { ...view().session, status: "idle" as const, checkedText: null, checkedPart: null, requestId: null };
+    const cards = view().cards.map((c) => ({ ...c, basic: true }));
+    render(<CardWindow view={view({ session, cards })} />);
+    expect(screen.getByText("2 suggestions")).toBeTruthy();
+    expect(screen.getByText("have")).toBeTruthy();
+    expect(screen.queryByText(/Type a little more/)).toBeNull();
+  });
+
   it("says how to check again: by the pill, or as you type when that is on", () => {
     const none = { cards: [], count: 0, pill: "all_good" as const };
     const { rerender } = render(<CardWindow view={view(none)} />);
@@ -272,6 +303,31 @@ describe("CardWindow", () => {
       await waitFor(() => expect(invoke).toHaveBeenCalledWith("set_card_height", { height: 40 + 30 + 300 + 6 + 50 + 2 + 12 }));
       // It fits, so the body never shows a scrollbar (not even while the window is resizing).
       expect(container.querySelector(".panel")?.classList.contains("fits")).toBe(true);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it("grows a word's card to the whole feedback form, and back", async () => {
+    // The bug: the form sat outside the measured body, so the small word's card never grew and
+    // the form scrolled inside about 100 px.
+    const heights = { "panel-head": 40, "panel-body": 300, "panel-foot": 30 } as Record<string, number>;
+    const spy = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      const height = heights[this.className.split(" ")[0]] ?? 0;
+      return { height, width: 0, x: 0, y: 0, top: 0, left: 0, right: 0, bottom: height, toJSON: () => ({}) } as DOMRect;
+    });
+    try {
+      const { container } = render(<CardWindow view={view({ focusIssue: 1 })} />);
+      fireEvent.click(screen.getByText("Wrong suggestion?"));
+      expect(screen.getByRole("dialog", { name: "What went wrong?" }).closest(".panel-body")).toBeTruthy();
+      invoke.mockClear();
+      heights["panel-body"] = 420;
+      fireEvent.change(container.querySelector("textarea")!, { target: { value: "x" } });
+      await waitFor(() => expect(invoke).toHaveBeenCalledWith("set_card_height", { height: 40 + 420 + 6 + 2 + 12 }));
+      expect(container.querySelector(".panel")?.classList.contains("fits")).toBe(true);
+      heights["panel-body"] = 100;
+      fireEvent.click(screen.getByText("Cancel"));
+      await waitFor(() => expect(invoke).toHaveBeenCalledWith("set_card_height", { height: 100 + 6 + 30 + 2 + 12 }));
     } finally {
       spy.mockRestore();
     }
@@ -416,8 +472,96 @@ describe("CardWindow → personal dictionary", () => {
     expect(invoke).toHaveBeenCalledWith("wrong_suggestion", { id: 5 });
   });
 
+  it("a word's card says the word was added, with Undo, after its fix went", async () => {
+    // The bug: the word's card closed as soon as its fix went, so nothing said the word was added.
+    invoke.mockImplementation((cmd: string) => Promise.resolve(cmd === "dictionary_add" ? "Samye" : undefined));
+    const { rerender } = render(<CardWindow view={view({ cards: [samye(), view().cards[0]], focusIssue: 5 })} />);
+    fireEvent.click(screen.getByRole("button", { name: "Add Samye to your dictionary" }));
+    // The core keeps the card open without a fix in focus (the fix is gone).
+    rerender(<CardWindow view={view({ cards: [view().cards[0]], focusIssue: null })} />);
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("dictionary_add", { word: "Samye" }));
+    expect((await screen.findByRole("status")).textContent).toBe("Added “Samye” to your dictionary · Undo");
+    // Still the small card: not the whole list.
+    expect(screen.queryByText("have")).toBeNull();
+    expect(screen.queryByRole("tab")).toBeNull();
+    fireEvent.click(screen.getByText("Undo"));
+    expect(invoke).toHaveBeenCalledWith("dictionary_remove", { word: "Samye" });
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("close_card"));
+  });
+
+  it("a word's card can go on to the rest after adding its word", async () => {
+    invoke.mockImplementation((cmd: string) => Promise.resolve(cmd === "dictionary_add" ? "Samye" : undefined));
+    const { rerender } = render(<CardWindow view={view({ cards: [samye(), view().cards[0]], focusIssue: 5 })} />);
+    fireEvent.click(screen.getByRole("button", { name: "Add Samye to your dictionary" }));
+    rerender(<CardWindow view={view({ cards: [view().cards[0]], focusIssue: null })} />);
+    await screen.findByRole("status");
+    fireEvent.click(screen.getByText("Open Yigly"));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("show_all_suggestions"));
+    expect(screen.getByText("have")).toBeTruthy();
+    expect(screen.getByRole("status").textContent).toContain("Added “Samye”");
+  });
+
+  it("shows the added word outside the scrolling list, so it is seen when the list is scrolled", async () => {
+    invoke.mockImplementation((cmd: string) => Promise.resolve(cmd === "dictionary_add" ? "Samye" : undefined));
+    const { container } = render(<CardWindow view={view({ cards: [samye()] })} />);
+    fireEvent.click(screen.getByText("Add to dictionary"));
+    const status = await screen.findByRole("status");
+    expect(container.querySelector(".panel-body")?.contains(status)).toBe(false);
+    expect(status.closest(".panel")).toBeTruthy();
+  });
+
+  it("a word's card that fails to add its word says why and keeps the fix", async () => {
+    invoke.mockImplementation((cmd: string) => (cmd === "dictionary_add" ? Promise.reject("list_full") : Promise.resolve()));
+    render(<CardWindow view={view({ cards: [samye()], focusIssue: 5 })} />);
+    fireEvent.click(screen.getByText("Add to dictionary"));
+    expect(await screen.findByText(/Your dictionary is full/)).toBeTruthy();
+    expect(screen.getByText("Same")).toBeTruthy();
+  });
+
   it("shows a Tibetan word in the Tibetan font", () => {
     const { container } = render(<CardWindow view={view({ cards: [samye({ original: "བསམ་ཡས", dictionaryWord: "བསམ་ཡས", offerAdd: true, word: { before: "བསམ་ཡས", after: "བསམ་ཡེ", start: 0, end: 6 } })] })} />);
     expect(container.querySelector(".offer b.bo")?.textContent).toBe("བསམ་ཡས");
+  });
+});
+
+describe("CardWindow in the app's language", () => {
+  it("switches between English and Tibetan at once, without reopening", async () => {
+    const { LocaleProvider } = await import("../lib/i18n");
+    const { rerender } = render(
+      <LocaleProvider locale="en">
+        <CardWindow view={view()} />
+      </LocaleProvider>,
+    );
+    expect(screen.getByText("2 suggestions")).toBeTruthy();
+    expect(screen.getAllByText("Accept").length).toBe(2);
+    rerender(
+      <LocaleProvider locale="bo">
+        <CardWindow view={view()} />
+      </LocaleProvider>,
+    );
+    expect(screen.getByText("གྲོས་འགོ་ ༢")).toBeTruthy();
+    expect(screen.getAllByText("དང་ལེན།").length).toBe(2);
+    expect(screen.getByRole("tab", { name: "བསྐྱར་འབྲི།" })).toBeTruthy();
+    expect(screen.queryByText("Accept")).toBeNull();
+    expect(screen.queryByText("Wrong suggestion?")).toBeNull();
+    // No English UI sentence is left (the explanations come from the server, in the text's language).
+    const english = (document.body.textContent ?? "").match(/[A-Za-z]{3,}(?: [A-Za-z]{2,})+/g) ?? [];
+    expect(english).toEqual([]);
+    // The user's own words stay as they are.
+    expect(screen.getByText("have")).toBeTruthy();
+  });
+
+  it("offers See plans when the plan's limit is reached, and says it in Tibetan", async () => {
+    const { LocaleProvider } = await import("../lib/i18n");
+    const s = view().session;
+    const limited = view({ cards: [], session: { ...s, status: "error", error: "Out of words", errorCode: "WORD_LIMIT_REACHED", planLimit: true } });
+    render(
+      <LocaleProvider locale="bo">
+        <CardWindow view={limited} />
+      </LocaleProvider>,
+    );
+    expect(screen.queryByText("Out of words")).toBeNull();
+    fireEvent.click(screen.getByText("འཆར་གཞི་ལ་ལྟ།"));
+    expect(invoke).toHaveBeenCalledWith("open_link", { which: "pricing" });
   });
 });

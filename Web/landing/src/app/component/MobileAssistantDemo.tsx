@@ -11,16 +11,17 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useInView } from "react-intersection-observer";
 import { Check, Undo2 } from "lucide-react";
 import { graphemes, usePrefersReducedMotion } from "@/lib/demo-animation";
+import { useT, type MessageKey } from "@/lib/i18n";
 
 type Segment =
   | { kind: "text"; text: string }
-  | { kind: "error"; wrong: string; right: string; label: string };
+  | { kind: "error"; wrong: string; right: string; label: MessageKey };
 
 // Tibetan sample needs a native speaker's review before launch.
 const SEGMENTS: Segment[] = [
-  { kind: "error", wrong: "ང་", right: "ངས་", label: "Grammar" },
+  { kind: "error", wrong: "ང་", right: "ངས་", label: "editor.type.grammar" },
   { kind: "text", text: "ཡིག་ཆ་ཞིག་བྲིས་སོང་། " },
-  { kind: "error", wrong: "བོདཡིག་", right: "བོད་ཡིག་", label: "Punctuation" },
+  { kind: "error", wrong: "བོདཡིག་", right: "བོད་ཡིག་", label: "editor.type.punctuation" },
   { kind: "text", text: "སློབ་ཀྱི་ཡོད།" },
 ];
 const ERRORS = SEGMENTS.filter((s): s is Extract<Segment, { kind: "error" }> => s.kind === "error");
@@ -53,6 +54,7 @@ const KEY_ROWS = [10, 9, 7];
 const KEY_COUNT = KEY_ROWS.reduce((a, b) => a + b, 0);
 
 export default function MobileAssistantDemo() {
+  const t = useT();
   const reducedMotion = usePrefersReducedMotion();
   const { ref, inView } = useInView({ threshold: 0.35 });
 
@@ -124,7 +126,7 @@ export default function MobileAssistantDemo() {
       <div className="relative rounded-[2.5rem] border-[10px] border-foreground bg-surface-elevated shadow-xl overflow-hidden h-[600px]">
         {/* Compose screen */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-border">
-          <span className="text-lg text-foreground-secondary">Compose</span>
+          <span className="text-lg text-foreground-secondary">{t("demo.compose")}</span>
           <span className="w-5 h-5 rounded bg-border-strong" />
         </div>
         <div className="px-5 pt-5 h-[230px]">
@@ -165,7 +167,7 @@ export default function MobileAssistantDemo() {
                   <span className="absolute inset-0 rounded-full bg-error/40 animate-ping" />
                 </span>
                 <span className="flex flex-col leading-tight pr-1">
-                  <span className="text-[11px] text-foreground-secondary">{ERRORS[0].label}</span>
+                  <span className="text-[11px] text-foreground-secondary">{t(ERRORS[0].label)}</span>
                   <span className="font-tibetan text-base font-semibold text-primary">{ERRORS[0].right}</span>
                 </span>
               </>
@@ -173,7 +175,7 @@ export default function MobileAssistantDemo() {
             {phase === "undo" && (
               <span className="flex items-center gap-1.5 px-2.5 py-2 text-background text-sm font-semibold">
                 <Undo2 size={16} />
-                Undo
+                {t("editor.sa.undo")}
               </span>
             )}
             {phase === "good" && (
@@ -220,15 +222,15 @@ export default function MobileAssistantDemo() {
         >
           <span className="block mx-auto w-10 h-1 rounded-full bg-border-strong mb-3" />
           <div className="flex gap-1 p-1 rounded-xl bg-surface mb-4 text-xs font-medium">
-            <span className="flex-1 text-center py-1.5 rounded-lg bg-surface-elevated text-primary shadow-sm">Review</span>
-            <span className="flex-1 text-center py-1.5 text-foreground-secondary">Rewrite</span>
-            <span className="flex-1 text-center py-1.5 text-foreground-secondary">Translate</span>
+            <span className="flex-1 text-center py-1.5 rounded-lg bg-surface-elevated text-primary shadow-sm">{t("editor.review")}</span>
+            <span className="flex-1 text-center py-1.5 text-foreground-secondary">{t("editor.rewrite")}</span>
+            <span className="flex-1 text-center py-1.5 text-foreground-secondary">{t("editor.translate")}</span>
           </div>
-          <p className="text-sm font-semibold text-foreground mb-3">Review suggestions</p>
+          <p className="text-sm font-semibold text-foreground mb-3">{t("demo.reviewSuggestions")}</p>
           <div className="space-y-2 mb-3">
             {ERRORS.map((e) => (
               <div key={e.label} className="border border-border rounded-xl px-3 py-2">
-                <p className="text-[11px] text-foreground-secondary mb-0.5">{e.label}</p>
+                <p className="text-[11px] text-foreground-secondary mb-0.5">{t(e.label)}</p>
                 <p className="font-tibetan text-lg leading-snug">
                   <span className="text-error line-through">{e.wrong}</span>
                   <span className="text-foreground-tertiary mx-1.5">→</span>
@@ -244,7 +246,7 @@ export default function MobileAssistantDemo() {
                 : "border border-primary text-primary"
             }`}
           >
-            Accept all ({ERRORS.length})
+            {t("editor.acceptAll", { n: ERRORS.length })}
           </span>
         </div>
       </div>

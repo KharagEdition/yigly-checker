@@ -88,7 +88,7 @@ describe("SettingsWindow → links", () => {
     expect(await screen.findByText("Plan: Starter")).toBeTruthy();
     expect(invoke).toHaveBeenCalledWith("account");
     fireEvent.click(await screen.findByText("Your account and plan on the website"));
-    expect(invoke).toHaveBeenCalledWith("open_link", { which: "website" });
+    expect(invoke).toHaveBeenCalledWith("open_link", { which: "account" });
   });
 
   it("says that signing out signs out every device", async () => {
@@ -170,5 +170,46 @@ describe("SettingsWindow → Your dictionary", () => {
     expect(await screen.findByText(/No words yet/)).toBeTruthy();
     expect(screen.getByText(/they stay on this computer/)).toBeTruthy();
     expect(screen.getByText("0 / 1,000")).toBeTruthy();
+  });
+});
+
+describe("SettingsWindow → App language", () => {
+  it("offers Automatic, English and Tibetan, and saves the choice", async () => {
+    answer(settings());
+    render(<SettingsWindow />);
+    fireEvent.click(await screen.findByRole("tab", { name: "General" }));
+    const select = screen.getByLabelText("App language") as HTMLSelectElement;
+    expect(select.value).toBe("auto");
+    expect([...select.options].map((o) => o.textContent)).toEqual(["Automatic", "English", "བོད་ཡིག"]);
+    fireEvent.change(select, { target: { value: "bo" } });
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("set_ui_language", { value: "bo" }));
+  });
+
+  it("shows every tab in Tibetan when Tibetan is chosen", async () => {
+    const { LocaleProvider } = await import("../lib/i18n");
+    answer(settings({ uiLanguage: "bo" }));
+    render(
+      <LocaleProvider locale="bo">
+        <SettingsWindow />
+      </LocaleProvider>,
+    );
+    for (const name of ["ཐོ་ཁོངས།", "མཉེན་ཆས།", "ཚིག་མཛོད།", "སྤྱིར་བཏང་།"]) expect(await screen.findByRole("tab", { name })).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: "སྤྱིར་བཏང་།" }));
+    expect((screen.getByLabelText("མཐུད་ངོས་སྐད་ཡིག") as HTMLSelectElement).value).toBe("bo");
+    // No English sentence is left in the window (the brand, the language names and the version aside).
+    const text = document.body.textContent ?? "";
+    const english = text.match(/[A-Za-z]{4,}(?: [A-Za-z]{2,})+/g) ?? [];
+    expect(english.filter((s) => !/^(Yigly Desktop)$/.test(s))).toEqual([]);
+  });
+
+  it("links to the right pages", async () => {
+    answer(settings());
+    render(<SettingsWindow />);
+    fireEvent.click(await screen.findByText("Help & feedback"));
+    fireEvent.click(screen.getByText("Privacy Policy"));
+    fireEvent.click(screen.getByText("Terms of Service"));
+    await waitFor(() => {
+      for (const which of ["support", "privacy", "terms"]) expect(invoke).toHaveBeenCalledWith("open_link", { which });
+    });
   });
 });

@@ -90,7 +90,14 @@ pub enum WriteError {
     /// The write failed after input went into the field, and the field now shows this text: not
     /// the text from before, not the expected one.
     Partial(String),
+    /// Nothing was written: the edits at these indexes can't be made safely in this field (the
+    /// words were not found where they should be, the app would not select them, or the change
+    /// would write over a list bullet). Every edit was checked before any went in.
+    Unwritable(Vec<usize>),
 }
+
+/// Said when a change was refused before anything was written ([WriteError::Unwritable]).
+pub const UNWRITABLE: &str = "Yigly can't make this change here without risking your formatting, so nothing was changed.";
 
 /// The error to report for a write that failed with `err`. When input was `sent` and the field
 /// (read again: `now`) no longer shows `before`, it is [WriteError::Partial], so the caller keeps

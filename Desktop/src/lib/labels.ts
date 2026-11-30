@@ -1,14 +1,12 @@
 // Words shown in the pill and on the cards (same as the web editor and Android).
 
 import type { Card, IssueType, PillKind } from "./types";
+import { type Locale, translate } from "./i18n";
 
-export const TYPE_LABEL: Record<IssueType, string> = {
-  spelling: "Spelling",
-  grammar: "Grammar",
-  punctuation: "Punctuation",
-  honorific: "Honorific",
-  word_choice: "Word choice",
-};
+/** An issue type's name in the app's language. */
+export function typeLabel(type: IssueType, locale: Locale = "en"): string {
+  return translate(locale, `type.${type}`);
+}
 
 /** Tibetan script: cards use the Tibetan font and line height. */
 export function isTibetan(text: string): boolean {
@@ -16,20 +14,20 @@ export function isTibetan(text: string): boolean {
 }
 
 /** What the pill says. */
-export function pillLabel(kind: PillKind, count: number): string {
+export function pillLabel(kind: PillKind, count: number, locale: Locale = "en"): string {
   switch (kind) {
     case "checking":
-      return "Checking";
+      return translate(locale, "pill.checking");
     case "found":
-      return count === 1 ? "1 fix" : `${count} fixes`;
+      return count === 1 ? translate(locale, "pill.fix") : translate(locale, "pill.fixes", { n: count });
     case "all_good":
-      return "All good";
+      return translate(locale, "pill.allGood");
     case "error":
-      return "Retry";
+      return translate(locale, "pill.retry");
     case "signed_out":
-      return "Sign in";
+      return translate(locale, "pill.signIn");
     default:
-      return "Check";
+      return translate(locale, "pill.check");
   }
 }
 

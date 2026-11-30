@@ -1,6 +1,7 @@
 package com.kharagedition.yiglychecker.presentation.assistant
 
 import androidx.annotation.StringRes
+import com.kharagedition.yiglychecker.assistant.assistantErrorText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -168,18 +169,12 @@ private fun ResultArea(
         rewrite.error != null -> NoticeCard(
             icon = Icons.Filled.ErrorOutline,
             title = stringResource(R.string.a_rewrite_error),
-            body = rewrite.error,
+            body = assistantErrorText(rewrite.error),
             actionLabel = stringResource(R.string.a_retry),
             onAction = controller::retryRewrite
         )
         // Improve: the AI was down and only the server's grammar rules answered. Finished, not loading.
-        rewrite.aiUnavailable -> NoticeCard(
-            icon = Icons.Filled.ErrorOutline,
-            title = stringResource(R.string.a_ai_unavailable_title),
-            body = stringResource(R.string.a_ai_unavailable_desc),
-            actionLabel = stringResource(R.string.a_retry),
-            onAction = controller::retryRewrite
-        )
+        rewrite.aiUnavailable -> AiUnavailable(aiBackAt = rewrite.aiBackAt, onRetry = controller::retryRewrite)
         rewrite.loading -> SkeletonCards(if (rewrite.mode == RewriteMode.IMPROVE) 1 else 3)
         // A style runs only when its tile is tapped: until then, say so instead of spinning.
         rewrite.current == null && rewrite.mode.usesExtras -> SheetHint(stringResource(R.string.a_rewrite_pick))

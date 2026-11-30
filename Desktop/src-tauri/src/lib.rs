@@ -7,6 +7,7 @@ mod auth;
 mod config;
 mod dictionary;
 mod dictionary_store;
+mod hover;
 mod issue;
 mod offsets;
 mod placement;
@@ -16,6 +17,7 @@ mod selection;
 mod session;
 mod settings;
 mod text_access;
+mod ui_language;
 
 use std::sync::{Arc, Mutex};
 
@@ -79,9 +81,12 @@ fn link_url(which: &str) -> Option<String> {
             let signin = config::signin_url();
             signin.strip_suffix("/desktop-signin").unwrap_or(&signin).to_string()
         }
+        // "Your account and plan on the website": the profile page (plan, words left, upgrade).
+        "account" => format!("{}/writing/profile", link_url("website")?),
         "privacy" => "https://kharagedition.github.io/privacy-policy/yigly-checker.html".into(),
         "terms" => "https://kharagedition.github.io/term-and-condition/yigly-checker.html".into(),
-        "support" => "mailto:support@kharagedition.com?subject=Yigly%20Desktop".into(),
+        // The same support address as the website and the phone apps.
+        "support" => "mailto:support@yiglychecker.com?subject=Yigly%20Desktop".into(),
         // Selection assist's "See plans" (§1.3): the website's pricing section.
         "pricing" => format!("{}/#pricing", link_url("website")?),
         _ => return None,
@@ -108,7 +113,9 @@ fn set_card_height(app: App, height: f64) {
 /// The card's feedback form needs the keyboard; the rest of the time the card must not take focus
 /// from the app the user is writing in.
 #[tauri::command]
-fn set_card_focusable(handle: AppHandle, focusable: bool) {
+fn set_card_focusable(app: App, handle: AppHandle, focusable: bool) {
+    // The form is open while the card is focusable: moving the mouse away must not close it.
+    app.set_card_form(focusable);
     if let Some(card) = handle.get_webview_window(CARD) {
         let _ = card.set_focusable(focusable);
         if focusable {
@@ -132,50 +139,38 @@ async fn accept(app: App<'_>, id: u32, choice: Option<String>) -> Result<(), Str
     app.write(applied, snapshot).await.map(|_| ()).map_err(|e| e.to_string())
 }
 
-/// The instant check's answer for `text` (from the hidden rules window only). Never written into
-/// the field: it only adds suggestions, through the same safety filters as an AI answer.
+/// The instant check's answer for `text` (from the hidden rules window only, while signed in).
+/// Never written into the field: it only adds suggestions, through the same safety filters as an
+/// AI answer. Auto-check does not matter: the rules run on every change.
 #[tauri::command]
 fn rules_result(app: App<'_>, window: tauri::WebviewWindow, text: String, response: api::CheckResponse) -> bool {
-    window.label() == assistant::RULES && app.session.set_instant(&text, &response)
+    assistant::takes_instant(window.label(), app.signed_in()) && app.session.set_instant(&text, &response)
 }
 
 #[tauri::command]
 async fn accept_all(app: App<'_>) -> Result<(), String> {
-    // One fix at a time, through the same path as a single Accept: a fix the app can't take is
-    // skipped and stays in the list instead of stopping (and losing) all the others.
-    let ids = app.session.issue_ids_back_to_front();
-    if ids.is_empty() {
-        return Err("Nothing to change.".into());
-    }
-    let mark = app.session.undo_mark();
-    let first_before = app.session.state().text;
-    let (mut done, mut skipped) = (0usize, 0usize);
-    let mut last_error = None;
-    for id in ids {
+    // All the fixes in one write (back to front, so each one's place holds), one Undo step. The
+    // adapter checks every fix's place before writing any; a fix the field can't take safely is
+    // left in the list and the others go in, in a second try.
+    let mut skip: Vec<u32> = Vec::new();
+    for _ in 0..2 {
         let snapshot = app.session.snapshot();
-        let Some(applied) = app.session.accept(id, None) else {
-            skipped += 1;
-            continue;
+        let Some((applied, ids)) = app.session.accept_all_but(&skip) else {
+            return if skip.is_empty() { Err("Nothing to change.".into()) } else { accept_all_result(0, skip.len(), Some(assistant::WriteFailure::Unwritable(vec![]))) };
         };
+        let done = ids.len();
         match app.write(applied, snapshot).await {
-            Ok(_) => done += 1,
-            Err(e) => {
-                skipped += 1;
-                // Focus left the field, or the field is half-changed: stop here.
-                let stop = matches!(e, assistant::WriteFailure::Gone | assistant::WriteFailure::Partial);
-                last_error = Some(e);
-                if stop {
-                    break;
+            Ok(_) => return accept_all_result(done, skip.len(), (!skip.is_empty()).then(|| assistant::WriteFailure::Unwritable(vec![]))),
+            Err(assistant::WriteFailure::Unwritable(bad)) if skip.is_empty() && !bad.is_empty() => {
+                skip = bad.iter().filter_map(|&i| ids.get(i).copied()).collect();
+                if skip.is_empty() {
+                    return Err(text_access::UNWRITABLE.into());
                 }
             }
+            Err(e) => return accept_all_result(0, done + skip.len(), Some(e)),
         }
     }
-    // One Undo step back to the text from before "Accept all" (a half-written fix included).
-    let partial = last_error == Some(assistant::WriteFailure::Partial);
-    if done > 0 || partial {
-        app.session.squash_undo(mark, &first_before);
-    }
-    accept_all_result(done, skipped, last_error)
+    Err(text_access::UNWRITABLE.into())
 }
 
 /// What "Accept all" says after `done` fixes went in and `skipped` did not.
@@ -324,7 +319,10 @@ fn dictionary_list(app: App, window: tauri::WebviewWindow) -> Result<dictionary_
 #[tauri::command]
 fn dictionary_add(app: App, window: tauri::WebviewWindow, word: String) -> Result<String, String> {
     dictionary_window(&window, DICTIONARY_WRITERS)?;
-    let added = app.dictionary.add(word_input(&word)?).map_err(|p| p.code().to_string())?;
+    let word = word_input(&word)?;
+    // From a word's card, the card stays open to say "Added X · Undo".
+    let add = || app.dictionary.add(word).map_err(|p| p.code().to_string());
+    let added = if window.label() == CARD { app.card_adds_word(add) } else { add() }?;
     spawn_dictionary_sync(&app);
     Ok(added)
 }
@@ -343,7 +341,9 @@ fn dictionary_remove(app: App, window: tauri::WebviewWindow, word: String) -> Re
 #[tauri::command]
 fn dictionary_offer_answer(app: App, window: tauri::WebviewWindow, word: String, answer: dictionary::OfferAnswer) -> Result<Option<String>, String> {
     dictionary_window(&window, DICTIONARY_ASKERS)?;
-    let out = app.dictionary.answer_offer(word_input(&word)?, answer).map_err(|p| p.code().to_string())?;
+    let word = word_input(&word)?;
+    let answer_offer = || app.dictionary.answer_offer(word, answer).map_err(|p| p.code().to_string());
+    let out = if window.label() == CARD { app.card_adds_word(answer_offer) } else { answer_offer() }?;
     if out.is_some() {
         spawn_dictionary_sync(&app);
     }
@@ -499,6 +499,22 @@ fn get_settings(app: App) -> Settings {
     app.settings.lock().unwrap().clone()
 }
 
+/// The app's language: the setting and what it means now (ui_language.rs).
+#[tauri::command]
+fn get_ui_language(app: App) -> ui_language::Answer {
+    let setting = app.settings.lock().unwrap().ui_language.clone();
+    ui_language::answer(&setting)
+}
+
+/// Settings → General → App language: every window and the tray switch at once.
+#[tauri::command]
+fn set_ui_language(app: App, handle: AppHandle, value: String) -> Result<(), String> {
+    let value = ui_language::parse(&value).ok_or("Unknown language.")?;
+    app.update_settings(|s| s.ui_language = value.into());
+    ui_language::apply(&handle, ui_language::resolve(value));
+    Ok(())
+}
+
 #[tauri::command]
 fn set_auto_check(app: App, on: bool) {
     app.update_settings(|s| s.auto_check = on);
@@ -558,11 +574,18 @@ async fn finish_login(app: &Assistant, data: Value) -> Result<UserInfo, String> 
 /// Also brings back the saved name and email if they were lost (the app stays signed in through
 /// its stored refresh token, but Settings would only say "you").
 #[tauri::command]
-async fn account(app: App<'_>) -> Result<Value, String> {
+async fn account(app: App<'_>, handle: AppHandle) -> Result<Value, String> {
     let me = app.api.me().await.map_err(|e| e.message)?;
     let user = user_from(&me);
     if !user.uid.is_empty() && app.settings.lock().unwrap().user.as_ref() != Some(&user) {
         app.set_user(Some(user));
+    }
+    // App language "auto" follows the account's interface language (set on the website).
+    if let Ok(language) = app.api.interface_language().await {
+        if ui_language::set_profile(language.as_deref()) {
+            let setting = app.settings.lock().unwrap().ui_language.clone();
+            ui_language::apply(&handle, ui_language::resolve(&setting));
+        }
     }
     Ok(serde_json::json!({ "plan": me.get("plan"), "tier": me.get("tier"), "unlimited": me.get("unlimited") }))
 }
@@ -687,7 +710,7 @@ fn create_windows(app: &tauri::App) -> tauri::Result<()> {
         .visible(false)
         .build()?;
     let _ = marks.set_ignore_cursor_events(true);
-    // The instant check runs only with auto-check on: its window is made then (ensure_rules_window).
+    // The instant check's window is made in setup (ensure_rules_window), off this thread.
     // Selection assist: the button at the end of a selection and its popup. Neither takes focus,
     // so the app keeps the keyboard and its selection (§1.2 rule 7).
     WebviewWindowBuilder::new(app, SELECT_BUTTON, WebviewUrl::App("index.html".into()))
@@ -734,11 +757,14 @@ fn create_windows(app: &tauri::App) -> tauri::Result<()> {
 }
 
 fn create_tray(app: &tauri::App, assistant: Arc<Assistant>) -> tauri::Result<()> {
-    let open = MenuItem::with_id(app, "open", "Open Yigly", true, None::<&str>)?;
+    let locale = ui_language::resolve(&assistant.settings.lock().unwrap().ui_language);
+    let [open_label, pause_label, quit_label] = ui_language::tray_labels(locale);
+    let open = MenuItem::with_id(app, "open", open_label, true, None::<&str>)?;
     let paused = settings::paused(&assistant.settings.lock().unwrap());
-    let pause = CheckMenuItem::with_id(app, "pause", "Pause Yigly", true, paused, None::<&str>)?;
+    let pause = CheckMenuItem::with_id(app, "pause", pause_label, true, paused, None::<&str>)?;
     assistant.set_pause_item(pause.clone());
-    let quit = MenuItem::with_id(app, "quit", "Quit Yigly", true, None::<&str>)?;
+    let quit = MenuItem::with_id(app, "quit", quit_label, true, None::<&str>)?;
+    ui_language::keep_tray_items(open.clone(), pause.clone(), quit.clone());
     let menu = Menu::with_items(app, &[&open, &pause, &PredefinedMenuItem::separator(app)?, &quit])?;
     TrayIconBuilder::with_id("yigly")
         .icon(app.default_window_icon().cloned().expect("app icon"))
@@ -805,9 +831,9 @@ pub fn run() {
             }));
 
             create_windows(app)?;
-            if assistant.settings.lock().unwrap().auto_check {
-                ensure_rules_window(&handle);
-            }
+            // The instant rules run on every change, auto-check on or off (only the AI check waits
+            // for it): their window is always there. Harper itself loads on the first English text.
+            ensure_rules_window(&handle);
             create_tray(app, assistant.clone())?;
             assistant.start();
             assistant.start_hover();
@@ -869,6 +895,8 @@ pub fn run() {
             suggestion_report,
             send_feedback,
             get_settings,
+            get_ui_language,
+            set_ui_language,
             set_auto_check,
             set_enabled,
             set_app_enabled,
@@ -976,6 +1004,9 @@ mod tests {
         assert!(accept_all_result(0, 1, Some(WriteFailure::Partial)).unwrap_err().contains("Undo"));
         assert_eq!(accept_all_result(0, 1, Some(WriteFailure::Other("No.".into()))), Err("No.".into()));
         assert!(accept_all_result(1, 1, Some(WriteFailure::Gone)).unwrap_err().starts_with("Fixed 1."));
+        // Fixes the field can't take safely were left in the list, the others went in.
+        assert!(accept_all_result(2, 1, Some(WriteFailure::Unwritable(vec![]))).unwrap_err().starts_with("Fixed 2. 1 couldn't"));
+        assert_eq!(accept_all_result(0, 1, Some(WriteFailure::Unwritable(vec![0]))), Err(crate::text_access::UNWRITABLE.into()));
     }
 
     #[test]
@@ -993,7 +1024,8 @@ mod tests {
         assert_eq!(link_url("website").as_deref(), Some("https://yiglychecker.kharagedition.com"));
         assert!(link_url("privacy").unwrap().starts_with("https://"));
         assert!(link_url("terms").unwrap().starts_with("https://"));
-        assert!(link_url("support").unwrap().starts_with("mailto:"));
+        assert_eq!(link_url("support").as_deref(), Some("mailto:support@yiglychecker.com?subject=Yigly%20Desktop"));
+        assert_eq!(link_url("account").as_deref(), Some("https://yiglychecker.kharagedition.com/writing/profile"));
         assert_eq!(link_url("pricing").as_deref(), Some("https://yiglychecker.kharagedition.com/#pricing"));
         assert_eq!(link_url("https://evil.example"), None);
         assert_eq!(link_url(""), None);

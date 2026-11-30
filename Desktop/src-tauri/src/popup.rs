@@ -217,7 +217,7 @@ pub fn execute(access: &mut dyn TextAccess, plan: &WritePlan) -> WriteResult {
                 return WriteResult::Done { rebased: Rebased { before: now, edits: plan.edits.clone(), after, delta: 0 }, method };
             }
             // Nothing happened: the old text is written back below.
-            Err(WriteError::Failed(_)) => log::info!("selection undo: the app's undo did nothing; writing the old text back"),
+            Err(WriteError::Failed(_) | WriteError::Unwritable(_)) => log::info!("selection undo: the app's undo did nothing; writing the old text back"),
             Err(WriteError::Partial(_)) => return WriteResult::Partial,
             Err(WriteError::FieldGone) => return WriteResult::Gone,
             Err(WriteError::TextChanged) => return WriteResult::Changed,
@@ -230,6 +230,7 @@ pub fn execute(access: &mut dyn TextAccess, plan: &WritePlan) -> WriteResult {
         Err(WriteError::FieldGone) => WriteResult::Gone,
         Err(WriteError::Partial(_)) => WriteResult::Partial,
         Err(WriteError::Failed(m)) => WriteResult::Failed(m),
+        Err(WriteError::Unwritable(_)) => WriteResult::Failed(crate::text_access::UNWRITABLE.into()),
     }
 }
 
@@ -1291,6 +1292,7 @@ mod tests {
                     corrected: selection::apply_inside(&units, &used, &fixes),
                 }),
                 fallback: None,
+                fair_use: None,
             })
         }
     }
@@ -1349,7 +1351,7 @@ mod tests {
     async fn the_client_drops_a_fix_outside_the_range_even_if_the_server_sends_it() {
         // A misbehaving server: every fix, whatever the range.
         let api = FakeApi::new(|text: &str, _, _| {
-            Ok(CheckResponse { original: text.into(), corrections: vec![correction(text, "dont", "doesn't"), correction(text, "has", "have")], possible_issues: vec![], honorific_register: None, meta: None, selection: None, fallback: None })
+            Ok(CheckResponse { original: text.into(), corrections: vec![correction(text, "dont", "doesn't"), correction(text, "has", "have")], possible_issues: vec![], honorific_register: None, meta: None, selection: None, fallback: None, fair_use: None })
         });
         let p = popup(api);
         p.open(&target("i has a apple and she dont know", "has a"));
@@ -1395,6 +1397,7 @@ mod tests {
                     meta: None,
                     selection: Some(SelectionAnswer { start: n(&e["start"]), end: n(&e["end"]), original: e["original"].as_str().unwrap().into(), corrected: e["corrected"].as_str().unwrap().into() }),
                     fallback: None,
+                    fair_use: None,
                 })
             });
             let p = popup(api);
