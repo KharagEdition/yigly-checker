@@ -167,7 +167,7 @@
     <string name="language_title">སྐད་ཡིག</string>
     <string name="language_english">English</string>
     <string name="language_tibetan">བོད་སྐད།</string>
-    <string name="language_hindi">हिनྦ</string>
+    <string name="language_hindi">ཧིན་དི།</string>
     <string name="app_restart_notice">སྐད་ཡིག་གི་བཅོས་སྒྲིག་ཐད་ཀར་ལག་ལེན་ཆེད་ཉེར་སྤྱོད་སླར་གསོ་བྱེད།</string>
 
     <!-- Help &amp; Support -->
@@ -249,4 +249,13 @@
     <string name="generating_content">བཟོ་བཞིན་འདུག…</string>
     <string name="generated_content_label">བཟོས་ཟིན་པའི་ནང་དོན།</string>
 
+
+    <!-- Added 2026-11-30 (mobile i18n audit). Reused web/extension wording where the English
+         is the same; the rest is an AI draft. TODO(bo, native review). -->
+    <string name="faq_a2">ཁྱེད་ཀྱི་ཡི་གེ་ཞིབ་བཤེར་ཆེད་གསང་སྦས་ཅན་གྱི་འབྲེལ་ལམ་བརྒྱུད་ནས་གཏོང་། ཁྱེད་ཀྱིས་ཉར་བའི་ཡིག་ཆ་རྣམས་ཁྱེད་ཀྱི་ཐོ་ཁོངས་ནང་ཉར་བས་ཁྱེད་ཀྱི་སྒྲིག་ཆས་གང་ནས་ཀྱང་ཁ་ཕྱེ་ཐུབ། ཡིག་ཆ་དང་ཐོ་ཁོངས་ཧྲིལ་པོ་དུས་ནམ་ཡིན་ཡང་སུབ་ཆོག གསང་ཚིག་ལྟ་བུའི་སྒེར་གྱི་ས་སྒོ་རྣམས་ནམ་ཡང་མི་ཀློག</string>
+    <string name="faq_a3">Yigly ཡིས་བོད་ཡིག་དང་དབྱིན་ཡིག་ཞིབ་བཤེར་བྱེད་ཅིང་། དེ་གཉིས་དང་སྐད་ཡིག་གཞན་དག་བར་ཡིག་སྒྱུར་ཡང་བྱེད་ཐུབ།</string>
+    <string name="d_err_not_found">ཡིག་ཆ་འདི་ད་ལྟ་མི་འདུག</string>
+    <string name="d_err_load">ཡིག་ཆ་འདི་ཁ་ཕྱེ་མ་ཐུབ། དྲ་རྒྱའི་འབྲེལ་མཐུད་ལ་ལྟོས་ནས་ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།</string>
+    <string name="d_err_save">ཉར་མ་ཐུབ། ཁྱེད་ཀྱི་ཡི་གེ་ད་དུང་འདིར་ཡོད། ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།</string>
+    <string name="h_err_delete">ཡིག་ཆ་སུབ་མ་ཐུབ། ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།</string>
 </resources>
