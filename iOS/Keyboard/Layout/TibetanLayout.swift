@@ -88,7 +88,7 @@ enum TibetanLayout {
         if showGlobe { row.append(KeySpec("🌐", .nextKeyboard, width: 1.25, style: .function)) }
         row.append(KeySpec("ABC", .switchScript, width: 1.25, style: .function))
         row.append(KeySpec("wylie", .toggleWylie, width: 1.25, style: .function))
-        row.append(KeySpec("space ་", .space, width: showGlobe ? 3.25 : 4.5, id: "space"))
+        row.append(KeySpec(L("space") + " ་", .space, width: showGlobe ? 3.25 : 4.5, id: "space"))
         row.append(KeySpec(returnLabel, .returnKey, width: 1.75, style: .primary, id: "return"))
         return row
     }

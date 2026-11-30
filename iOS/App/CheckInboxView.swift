@@ -11,7 +11,8 @@ struct CheckInboxView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 Text("Check your inbox").font(.heading(26))
-                Text(AuthValidation.verificationSent(email: session.userEmail ?? "your email"))
+                Text(L("We sent a link to %@. Open it to verify your email.",
+                       session.userEmail.map(AuthValidation.normalizedEmail) ?? L("your email")))
                     .font(.body)
                     .foregroundColor(Palette.ink2)
                     .fixedSize(horizontal: false, vertical: true)
@@ -65,7 +66,9 @@ struct ResendButton: View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
             let cooldown = session.resendCooldown
             let canSend = cooldown.canSend(at: context.date)
-            Button(cooldown.buttonTitle(wide ? "Resend email" : "Resend", at: context.date)) {
+            let base = wide ? L("Resend email") : L("Resend")
+            let left = cooldown.secondsRemaining(at: context.date)
+            Button(left == 0 ? base : L("%@ (%lld s)", base, left)) {
                 Task { await session.resendVerification() }
             }
             .disabled(!canSend)

@@ -46,7 +46,7 @@ struct HistoryView: View {
                 if !documents.isEmpty || documentsError != nil {
                     Section("Saved documents") {
                         if let documentsError {
-                            Text(documentsError).font(.footnote).foregroundColor(Palette.ink2)
+                            Text(LMessage(documentsError)).font(.footnote).foregroundColor(Palette.ink2)
                             Button("Try again") { Task { await reload() } }
                                 .foregroundColor(Palette.blue)
                         }
@@ -59,7 +59,7 @@ struct HistoryView: View {
                                     Text(document.preview ?? document.content)
                                         .writingText(document.preview ?? document.content, .footnote)
                                         .foregroundColor(.secondary).lineLimit(2)
-                                    Text(document.lastEditedDate.formatted(date: .abbreviated, time: .shortened))
+                                    Text(document.lastEditedDate.formatted(Self.dateStyle))
                                         .font(.caption2).foregroundColor(.secondary)
                                 }
                             }
@@ -93,6 +93,11 @@ struct HistoryView: View {
         entries = store.entries
     }
 
+    /// Dates in the app language (`AppLanguage.locale`), not the device's.
+    static var dateStyle: Date.FormatStyle {
+        Date.FormatStyle(date: .abbreviated, time: .shortened).locale(AppLanguage.locale)
+    }
+
     private func reload() async {
         reloadLocal()
         do {
@@ -113,11 +118,11 @@ private struct HistoryRow: View {
                 Label(entry.kind.title, systemImage: entry.kind.symbol)
                     .font(.caption.weight(.semibold))
                     .foregroundColor(Palette.blue)
-                if let detail = entry.detail {
+                if let detail = entry.detailText {
                     Text(detail).font(.caption).foregroundColor(.secondary)
                 }
                 Spacer()
-                Text(entry.date.formatted(.relative(presentation: .named)))
+                Text(entry.date.formatted(.relative(presentation: .named).locale(AppLanguage.locale)))
                     .font(.caption2).foregroundColor(.secondary)
             }
             Text(entry.input).writingText(entry.input).lineLimit(2)
@@ -135,8 +140,8 @@ private struct HistoryDetailView: View {
             Section(entry.kind.resultTitle) { CopyableText(text: entry.output) }
             Section {
                 LabeledContent("Tool", value: entry.kind.title)
-                if let detail = entry.detail { LabeledContent("Details", value: detail) }
-                LabeledContent("Date", value: entry.date.formatted(date: .abbreviated, time: .shortened))
+                if let detail = entry.detailText { LabeledContent("Details", value: detail) }
+                LabeledContent("Date", value: entry.date.formatted(HistoryView.dateStyle))
             }
         }
         .navigationTitle(entry.kind.title)
@@ -152,7 +157,7 @@ private struct DocumentDetailView: View {
             Section { CopyableText(text: document.content) }
             Section {
                 LabeledContent("Last edited",
-                               value: document.lastEditedDate.formatted(date: .abbreviated, time: .shortened))
+                               value: document.lastEditedDate.formatted(HistoryView.dateStyle))
                 if let corrections = document.corrections {
                     LabeledContent("Corrections applied", value: corrections.formatted())
                 }
@@ -209,22 +214,36 @@ private extension Font.TextStyle {
     }
 }
 
+private extension HistoryEntry {
+    /// `detail` in the app language: "2 corrections", "Formal", "to Tibetan", "Natural".
+    var detailText: String? {
+        switch parsedDetail {
+        case nil: return nil
+        case .corrections(let count): return count == 1 ? L("1 correction") : L("%lld corrections", count)
+        case .tone(let tone): return LocalizedNames.tone(tone)
+        case .target(let target): return L("to %@", LocalizedNames.language(target))
+        case .voice(let voice): return LocalizedNames.voice(voice)
+        case .other(let text): return text
+        }
+    }
+}
+
 private extension HistoryEntry.Kind {
     var title: String {
         switch self {
-        case .check: return "Check"
-        case .tone: return "Tone"
-        case .translate: return "Translate"
-        case .humanize: return "Humanize"
+        case .check: return L("Check")
+        case .tone: return L("Tone")
+        case .translate: return L("Translate")
+        case .humanize: return L("Humanize")
         }
     }
 
     var resultTitle: String {
         switch self {
-        case .check: return "Corrected"
-        case .tone: return "Rewritten"
-        case .translate: return "Translation"
-        case .humanize: return "Humanized"
+        case .check: return L("Corrected")
+        case .tone: return L("Rewritten")
+        case .translate: return L("Translation")
+        case .humanize: return L("Humanized")
         }
     }
 

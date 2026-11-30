@@ -28,7 +28,7 @@ struct EmojiPage: View {
                 HStack(spacing: 2) {
                     tab("🕘", id: Self.recent, label: "Recent")
                     ForEach(EmojiCatalog.categories) { category in
-                        tab(category.icon, id: category.id, label: category.id.capitalized)
+                        tab(category.icon, id: category.id, label: Self.categoryName(category.id))
                     }
                 }
                 .padding(.horizontal, 6)
@@ -74,8 +74,24 @@ struct EmojiPage: View {
                 .background(RoundedRectangle(cornerRadius: 8).fill(current == id ? Color.characterKey : Color.clear))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(label)
+        .accessibilityLabel(L(label))
         .accessibilityAddTraits(current == id ? [.isButton, .isSelected] : .isButton)
+    }
+
+    /// English key of an `EmojiCatalog` category, for VoiceOver.
+    static func categoryName(_ id: String) -> String {
+        switch id {
+        case "smileys": return "Smileys"
+        case "people": return "People"
+        case "hearts": return "Hearts"
+        case "animals": return "Animals"
+        case "food": return "Food"
+        case "activity": return "Activity"
+        case "travel": return "Travel"
+        case "objects": return "Objects"
+        case "symbols": return "Symbols"
+        default: return id
+        }
     }
 }
 
@@ -150,7 +166,7 @@ private struct ClipRow: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Paste " + String(item.text.prefix(60)))
+            .accessibilityLabel(L("Paste %@", String(item.text.prefix(60))))
 
             SmallIconButton(systemImage: item.pinned ? "pin.fill" : "pin",
                             label: item.pinned ? "Unpin" : "Pin",
@@ -181,7 +197,7 @@ private struct SmallIconButton: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(label)
+        .accessibilityLabel(L(label))
     }
 }
 

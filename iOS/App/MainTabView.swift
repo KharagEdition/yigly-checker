@@ -43,9 +43,11 @@ final class AppRouter: ObservableObject {
 
 /// Links shared with the Android app (AppConstant.kt).
 enum AppLinks {
-    static let privacyPolicy = URL(string: "https://kharagedition.github.io/privacy-policy/yigly-checker.html")!
-    static let terms = URL(string: "https://kharagedition.github.io/term-and-condition/yigly-checker.html")!
-    static let website = URL(string: "https://kharagedition.com")!
+    /// One copy of each URL: `AppConfig` (YiglyCore), so the sign-in footer and Settings agree.
+    static let privacyPolicy = AppConfig.privacyURL
+    static let terms = AppConfig.termsURL
+    /// The Yigly Checker website (not the Kharag Edition company site).
+    static let website = AppConfig.websiteURL
     /// One support address everywhere (DES-11): `AppConfig.supportEmail`, support@yiglychecker.com.
     static let supportEmail = AppConfig.supportEmail
     /// Apple's standard EULA, required next to auto-renewing subscriptions

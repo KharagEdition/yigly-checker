@@ -17,7 +17,7 @@ struct ProfileView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 if let error = model.loadError {
-                    Text(error)
+                    Text(LMessage(error))
                         .font(.footnote)
                         .foregroundColor(Palette.ink2)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -83,15 +83,18 @@ private struct AccountSection: View {
                 Avatar(name: name, email: model.me?.email, picture: model.me?.picture, size: 72)
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text(name.isEmpty ? "Your account" : name)
+                        Text(name.isEmpty ? L("Your account") : name)
                             .font(.heading(24))
                             .fixedSize(horizontal: false, vertical: true)
                         PlanBadge(plan: plan)
                     }
                     VStack(alignment: .leading, spacing: 2) {
                         if let email = model.me?.email { Text(email) }
-                        Text(model.me?.signInText ?? "Signed in with Google")
-                        if let since = model.me?.memberSinceText() { Text(since) }
+                        Text(L(model.me?.signInText ?? "Signed in with Google"))
+                        if let since = model.me?.memberSinceText(locale: AppLanguage.locale,
+                                                                 text: AppLanguage.textFormat) {
+                            Text(since)
+                        }
                     }
                     .font(.footnote)
                     .foregroundColor(Palette.ink3)
@@ -152,7 +155,8 @@ private struct PlanBadge: View {
             .padding(.horizontal, 10)
             .padding(.vertical, 2)
             .overlay(Capsule().stroke(Palette.ink, lineWidth: 1))
-            .accessibilityLabel("\(plan.rawValue.capitalized) plan")
+            // Plan names stay English (Free, Starter, Premium).
+            .accessibilityLabel(Text("\(plan.name) plan"))
     }
 }
 
@@ -270,7 +274,7 @@ private struct AboutSection: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Country")
-                    .accessibilityValue(model.profile.country.flatMap(Options.countryName) ?? "Not set")
+                    .accessibilityValue(model.profile.country.flatMap(Options.countryName) ?? L("Not set"))
                 }
                 Field(label: "City or region") {
                     TextField("e.g. Dharamsala", text: Binding(
@@ -370,19 +374,22 @@ private struct PreferencesSection: View {
     private static let savedCaption = "Saved to your account — used on web, Android and iPhone"
     private static let voiceLimit = 1_500
 
-    /// Device language until the user picks one.
-    private static var deviceLanguage: String {
-        Locale.preferredLanguages.first?.hasPrefix("bo") == true ? "bo" : "en"
-    }
-
     var body: some View {
         Card {
             SectionHeader(title: "Writing preferences",
                           trailing: statusText(model.status[.preferences], idle: Self.savedCaption))
             VStack(alignment: .leading, spacing: 16) {
-                // "Interface language" is hidden until the app is translated (AND-IOS-11): the app
-                // has only 42 Tibetan strings and never applied the saved value, so the picker did
-                // nothing. The saved preference is kept and still synced for web and Android.
+                // Applies at once on this phone (app and keyboard, `AppLanguage`) and is saved to
+                // the account for web and Android. Labels stay in their own language.
+                Field(label: "Interface language") {
+                    SingleChips(options: Options.interfaceLanguages, value: Binding(
+                        get: { AppLanguage.code },
+                        set: { language in
+                            let previous = AppLanguage.code
+                            guard language != previous else { return }
+                            model.setInterfaceLanguage(language, from: previous)
+                        }))
+                }
                 Field(label: "Default Rewrite style") {
                     SelectField(options: Options.rewriteStyles, value: model.binding(
                         .rewriteStyle,
@@ -409,7 +416,7 @@ private struct PreferencesSection: View {
                 }
                 .tint(Palette.blue)
                 Field(label: "My voice (Humanize)",
-                      hint: "\(voiceCount) / 1,500 · at least 50 characters · Premium") {
+                      hint: L("%@ / 1,500 · at least 50 characters · Premium", voiceCount)) {
                     TextEditor(text: Binding(
                         get: { model.preferences.voiceSample ?? "" },
                         set: { text in
@@ -443,6 +450,7 @@ private struct PreferencesSection: View {
 
     private var voiceCount: String {
         let formatter = NumberFormatter()
+        formatter.locale = AppLanguage.locale
         formatter.numberStyle = .decimal
         let count = (model.preferences.voiceSample ?? "").count
         return formatter.string(from: NSNumber(value: count)) ?? String(count)
@@ -519,8 +527,8 @@ private struct ConsentRow: View {
     var body: some View {
         Toggle(isOn: $isOn) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.subheadline)
-                Text(detail)
+                Text(L(title)).font(.subheadline)
+                Text(L(detail))
                     .font(.footnote)
                     .foregroundColor(Palette.ink3)
                     .fixedSize(horizontal: false, vertical: true)
@@ -537,8 +545,8 @@ private struct DeviceRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(name).font(.subheadline.weight(.semibold))
-            Text(detail).font(.footnote).foregroundColor(Palette.ink3)
+            Text(L(name)).font(.subheadline.weight(.semibold))
+            Text(L(detail)).font(.footnote).foregroundColor(Palette.ink3)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
@@ -549,7 +557,8 @@ private struct DeviceRow: View {
 
 // MARK: - Building blocks
 
-/// Section status text: "Saving…", "All changes saved", or the failure line.
+/// Section status text: "Saving…", "All changes saved", or the failure line (English keys;
+/// `SectionHeader` shows them in the app language).
 private func statusText(_ status: ProfileModel.SaveStatus?, idle: String?) -> String? {
     switch status ?? .idle {
     case .idle: return idle
@@ -571,16 +580,17 @@ private struct Card<Content: View>: View {
     }
 }
 
+/// `title` and `trailing` are English keys (or text already in the app language), shown with `L`.
 private struct SectionHeader: View {
     let title: String
     let trailing: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(title)
+            Text(L(title))
                 .font(.heading(19))
                 .accessibilityAddTraits(.isHeader)
-            if let trailing {
+            if let trailing = trailing.map({ L($0) }) {
                 Text(trailing)
                     .font(.caption)
                     .foregroundColor(Palette.ink3)
@@ -598,10 +608,10 @@ private struct Field<Content: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(label).font(.footnote.weight(.semibold))
+            Text(L(label)).font(.footnote.weight(.semibold))
             content
             if let hint {
-                Text(hint).font(.caption).foregroundColor(Palette.ink3)
+                Text(L(hint)).font(.caption).foregroundColor(Palette.ink3)
             }
         }
     }
@@ -613,7 +623,7 @@ private struct FieldBox: View {
 
     var body: some View {
         HStack {
-            Text(text ?? placeholder)
+            Text(text ?? L(placeholder))
                 .foregroundColor(text == nil ? Palette.ink3 : Palette.ink)
                 .lineLimit(1)
             Spacer()
@@ -652,14 +662,14 @@ private struct SelectField: View {
                     selection = option.value
                 } label: {
                     if option.value == selection {
-                        Label(option.label, systemImage: "checkmark")
+                        Label(option.title, systemImage: "checkmark")
                     } else {
-                        Text(option.label)
+                        Text(option.title)
                     }
                 }
             }
         } label: {
-            FieldBox(text: options.first { $0.value == selection }?.label ?? selection, placeholder: "Choose…")
+            FieldBox(text: options.first { $0.value == selection }?.title ?? selection, placeholder: "Choose…")
         }
         .tint(Palette.blue)
     }
@@ -718,7 +728,7 @@ private struct Chip: View {
 
     var body: some View {
         Button(action: action) {
-            Text(option.label)
+            Text(option.title)
                 // Tibetan one step larger than Latin.
                 .font(option.isTibetan ? .system(size: 17) : .subheadline)
                 .foregroundColor(isSelected ? Palette.paper : Palette.ink2)
@@ -819,9 +829,15 @@ struct Country: Hashable {
 
 struct Option: Identifiable, Hashable {
     let value: String
+    /// English key (or a name that stays as it is, e.g. a language in its own script).
     let label: String
     var isTibetan = false
+    /// False for labels shown as they are in every language (English / བོད་ཡིག, a saved free text).
+    var localized = true
     var id: String { value }
+
+    /// The label in the app language.
+    var title: String { localized ? L(label) : label }
 }
 
 enum Options {
@@ -867,27 +883,43 @@ enum Options {
         guard let current, !current.isEmpty, !heardFromOffered.contains(where: { $0.value == current }) else {
             return heardFromOffered
         }
-        return heardFromOffered + [Option(value: current, label: current)]
+        return heardFromOffered + [Option(value: current, label: current, localized: false)]
     }
 
+    /// Each language in its own script, whatever the app language is (as on Android).
     static let interfaceLanguages: [Option] = [
-        .init(value: "en", label: "English"), .init(value: "bo", label: "བོད་ཡིག", isTibetan: true),
+        .init(value: "en", label: "English", localized: false),
+        .init(value: "bo", label: "བོད་ཡིག", isTibetan: true, localized: false),
+    ]
+
+    /// English keys of the Rewrite styles (`Profile.Preferences.rewriteStyles`).
+    private static let rewriteStyleNames: [String: String] = [
+        "simple": "Simple", "formal": "Formal", "standard": "Standard", "friendly": "Friendly",
+        "shorter": "Shorter", "longer": "Longer", "academic": "Academic", "funny": "Funny",
     ]
 
     static let rewriteStyles: [Option] = Profile.Preferences.rewriteStyles.map {
-        Option(value: $0, label: $0.capitalized)
+        Option(value: $0, label: rewriteStyleNames[$0] ?? $0, localized: rewriteStyleNames[$0] != nil)
     }
+
+    /// English keys of the Translate languages (`Profile.Preferences.translateLanguages`).
+    private static let languageNames: [String: String] = [
+        "tibetan": "Tibetan", "english": "English", "hindi": "Hindi", "nepali": "Nepali", "chinese": "Chinese",
+    ]
 
     static func translateLanguages(current: String?) -> [Option] {
         var names = Profile.Preferences.translateLanguages
         if let current, !current.isEmpty, !names.contains(current) { names.append(current) }
-        return names.map { Option(value: $0, label: $0.capitalized) }
+        return names.map { Option(value: $0, label: languageNames[$0] ?? $0, localized: languageNames[$0] != nil) }
     }
 
     /// Countries people pick most come first, then the rest A–Z.
     private static let pinned = ["IN", "NP", "BT", "CN", "US", "CA", "CH"]
 
-    static let countries: [Country] = {
+    /// In the app language; built once per language.
+    static var countries: [Country] {
+        let language = AppLanguage.code
+        if let cached = countryCache, cached.language == language { return cached.list }
         let codes = Locale.Region.isoRegions
             .map(\.identifier)
             .filter { $0.count == 2 && $0.allSatisfy(\.isLetter) }
@@ -895,10 +927,15 @@ enum Options {
         let top = pinned.compactMap { code in named.first { $0.code == code } }
         let rest = named.filter { !pinned.contains($0.code) }
             .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
-        return top + rest
-    }()
+        let list = top + rest
+        countryCache = (language, list)
+        return list
+    }
 
+    private static var countryCache: (language: String, list: [Country])?
+
+    /// The region's name in the app language; English where iOS has no Tibetan name for it.
     static func countryName(_ code: String) -> String? {
-        Locale(identifier: "en").localizedString(forRegionCode: code)
+        AppLanguage.regionName(code)
     }
 }

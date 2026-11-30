@@ -82,12 +82,13 @@ private struct SetupStep: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
-            Text("\(number)")
+            Text(verbatim: "\(number)")
                 .font(.footnote.bold())
                 .frame(width: 22, height: 22)
                 .foregroundColor(Palette.blue)
                 .background(Circle().fill(Palette.blueSoft))
-            Text(text).font(.callout)
+            // `text` is an English key; iOS Settings paths in it stay English (no Tibetan iOS).
+            Text(L(text)).font(.callout)
         }
     }
 }

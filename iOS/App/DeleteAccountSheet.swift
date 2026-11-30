@@ -33,7 +33,7 @@ struct DeleteAccountSheet: View {
                     .padding(10)
                     .overlay(RoundedRectangle(cornerRadius: 8).stroke(Palette.line, lineWidth: 1))
                 if needsPassword {
-                    Text(AccountDeletion.passwordPrompt)
+                    Text(L(AccountDeletion.passwordPrompt))
                         .foregroundColor(Palette.ink2)
                         .fixedSize(horizontal: false, vertical: true)
                     SecureField("Password", text: $password)
@@ -42,7 +42,7 @@ struct DeleteAccountSheet: View {
                         .overlay(RoundedRectangle(cornerRadius: 8).stroke(Palette.line, lineWidth: 1))
                 }
                 if let errorMessage {
-                    Text(errorMessage)
+                    Text(LMessage(errorMessage))
                         .font(.footnote)
                         .foregroundColor(Palette.ink2)
                         .fixedSize(horizontal: false, vertical: true)
