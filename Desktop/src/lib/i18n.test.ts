@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { asLocale, BO_FROM_WEBSITE, CORE_SENTENCES, coreText, localNumber, MESSAGES, translate, type MessageKey } from "./i18n";
+import { asLocale, BO_FROM_WEBSITE, buildDateLabel, CORE_SENTENCES, coreText, localNumber, MESSAGES, translate, type MessageKey } from "./i18n";
 import { pillLabel, typeLabel } from "./labels";
 import { problemText } from "./dictionary";
 
 const TIBETAN = /[ༀ-࿿]/;
 /** Keys whose Tibetan is the same as the English on purpose (a brand, a number, a developer-only button). */
-const SAME_IN_BOTH: MessageKey[] = ["pill.aria", "set.version", "set.devSignIn"];
+const SAME_IN_BOTH: MessageKey[] = ["pill.aria", "set.devSignIn"];
 /** Keys whose Tibetan is only punctuation (the word sits between them). */
 const PUNCTUATION_ONLY: MessageKey[] = ["dict.addedBefore"];
 
@@ -81,3 +81,20 @@ describe("sentences from the core", () => {
     expect(coreText("en", "Out of words", "WORD_LIMIT_REACHED")).toBe("Out of words");
   });
 });
+
+describe("buildDateLabel", () => {
+  it("writes the build date as day, short month and year in English", () => {
+    expect(buildDateLabel("en", "2026-11-30")).toBe("30 Nov 2026");
+    expect(buildDateLabel("en", "2027-01-05")).toBe("5 Jan 2027");
+  });
+
+  it("writes year, month and day with Tibetan digits in Tibetan", () => {
+    expect(buildDateLabel("bo", "2026-11-30")).toBe("སྤྱི་ལོ་ ༢༠༢༦ ཟླ་ ༡༡ ཚེས་ ༣༠");
+  });
+
+  it("shows anything that is not a date as given", () => {
+    expect(buildDateLabel("en", "unknown")).toBe("unknown");
+    expect(buildDateLabel("en", "2026-13-01")).toBe("2026-13-01");
+  });
+});
+

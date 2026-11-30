@@ -207,7 +207,7 @@ const en = {
   "set.help": "Help & feedback",
   "set.privacy": "Privacy Policy",
   "set.terms": "Terms of Service",
-  "set.version": "Yigly Desktop {version}",
+  "set.version": "Yigly Desktop {version} · Updated {date}",
 
   // Dictionary in Settings
   "dict.title": "Your dictionary",
@@ -281,11 +281,11 @@ export type MessageKey = keyof typeof en;
 
 const bo: Record<MessageKey, string> = {
   "pill.check": "ཞིབ་བཤེར།",
-  "pill.checking": "ཞིབ་བཤེར་བྱེད་བཞིན་པ།",
+  "pill.checking": "ཞིབ་བཤེར་བཞིན།",
   "pill.fix": "བཅོས་ཚིག ༡",
   "pill.fixes": "བཅོས་ཚིག {n}",
   "pill.allGood": "ནོར་འཁྲུལ་མེད།",
-  "pill.retry": "ཡང་བསྐྱར་ཚོད་ལྟ།",
+  "pill.retry": "བསྐྱར་ཚོད།",
   "pill.signIn": "ནང་འཛུལ།",
   "pill.title": "Yigly: {label}། ཞིབ་བཤེར་ལ་མནན། སྤོ་བར་འཐེན།",
   "pill.aria": "Yigly: {label}",
@@ -319,7 +319,7 @@ const bo: Record<MessageKey, string> = {
   "dict.undo": "ཕྱིར་ལྡོག",
 
   "panel.close": "ཁ་རྒྱག",
-  "panel.checking": "ཞིབ་བཤེར་བྱེད་བཞིན་པ།",
+  "panel.checking": "ཞིབ་བཤེར་བཞིན།",
   "panel.count1": "གྲོས་འགོ ༡",
   "panel.countN": "གྲོས་འགོ་ {n}",
   "panel.none": "གྲོས་འགོ་མེད།",
@@ -330,7 +330,7 @@ const bo: Record<MessageKey, string> = {
   "panel.changed": "བསྒྱུར་ཟིན།",
   "panel.undo": "ཕྱིར་ལྡོག",
   "panel.redo": "བསྐྱར་བཟོ།",
-  "panel.tryAgain": "ཡང་བསྐྱར་ཚོད་ལྟ།",
+  "panel.tryAgain": "བསྐྱར་ཚོད།",
   "panel.seePlans": "འཆར་གཞི་ལ་ལྟ།",
   "panel.fallback": "AI ཞིབ་བཤེར་མི་ཐུབ། གཞི་རྩའི་བཅོས་ཚིག་སྟོན་བཞིན་ཡོད།",
   "panel.fairUse": "AI བེད་སྤྱོད་ཀྱི་ཚད་གཞི་ལ་སླེབས་ཟིན། {time} བར་གཞི་རྩའི་བཅོས་ཚིག་སྟོན།",
@@ -398,7 +398,7 @@ const bo: Record<MessageKey, string> = {
   "tools.showVersion": "འགྱུར་བ་འདི་སྟོན།",
   "tools.useThis": "འདི་བེད་སྤྱོད།",
   "tools.copy": "འདྲ་བཤུས།",
-  "tools.more": "དེ་ལས་ ༣ མང་བ།",
+  "tools.more": "གཞན་ ༣",
   "tools.done": "ཚར། ཕྱིར་ལྡོག་ནི་བསྐྱར་ཞིབ་ཀྱི་ཤོག་བྱང་ནང་ཡོད།",
   "tools.copied": "འདྲ་བཤུས་ཟིན།",
 
@@ -421,7 +421,7 @@ const bo: Record<MessageKey, string> = {
   "sel.checking": "འདེམས་ཟིན་པ་ཞིབ་བཤེར་བྱེད་བཞིན་པ།",
   "sel.noMistakes": "འདེམས་ཟིན་པའི་ནང་ནོར་འཁྲུལ་མི་འདུག",
   "sel.rewriteIntro": "འདེམས་ཟིན་པ་བསྐྱར་འབྲི་བྱེད་པར་བཟོ་ལྟ་ཞིག་འདེམས།",
-  "sel.translateIntro": "འདེམས་ཟིན་པ་ཡིག་སྒྱུར་བྱེད་ས་སྐད་ཡིག་ཅིག་འདེམས།",
+  "sel.translateIntro": "ཡིག་སྒྱུར་བྱ་ཡུལ་གྱི་སྐད་ཡིག",
   "sel.humanizeIntro": "འདེམས་ཟིན་པ་རང་བཞིན་དུ་ཀློག་ཐུབ་པར་སྐད་ཚུགས་ཤིག་འདེམས།",
   "sel.replace": "ཚབ་བརྗེ།",
 
@@ -462,7 +462,7 @@ const bo: Record<MessageKey, string> = {
   "set.help": "རོགས་རམ་དང་བསམ་འཆར།",
   "set.privacy": "སྒེར་དོན་སྲུང་སྐྱོབ།",
   "set.terms": "ཞབས་ཞུའི་ཆ་རྐྱེན།",
-  "set.version": "Yigly Desktop {version}",
+  "set.version": "Yigly Desktop {version} · {date} གསར་སྒྱུར།",
 
   "dict.title": "ཁྱེད་ཀྱི་ཚིག་མཛོད།",
   "dict.caption": "འདིར་བསྣན་པའི་མིང་དང་ས་མིང་། ཐ་སྙད་རྣམས་ནོར་འཁྲུལ་དུ་ནམ་ཡང་མི་བརྩི་ཞིང་མི་བསྒྱུར། དབྱིན་ཡིག་གི་ཚིག་དང་བོད་ཡིག་གི་ཚིག (ཚེག་བར་ ༨ བར།)",
@@ -564,6 +564,21 @@ export function translate(locale: Locale, key: MessageKey, vars?: Vars): string 
 export function localNumber(locale: Locale, n: number): string {
   const s = n.toLocaleString("en");
   return locale === "bo" ? s.replace(/[0-9]/g, (d) => String.fromCharCode(0x0f20 + Number(d))).replace(/,/g, "") : s;
+}
+
+const MONTHS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/**
+ * A build date ("2026-11-30") as Settings shows it: "30 Nov 2026", or in Tibetan
+ * "སྤྱི་ལོ་ ༢༠༢༦ ཟླ་ ༡༡ ཚེས་ ༣༠" (year, month, day, Tibetan digits). Anything else is shown as given.
+ */
+export function buildDateLabel(locale: Locale, isoDate: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(isoDate);
+  if (!m) return isoDate;
+  const [year, month, day] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  if (month < 1 || month > 12) return isoDate;
+  if (locale === "bo") return `སྤྱི་ལོ་ ${localNumber("bo", year)} ཟླ་ ${localNumber("bo", month)} ཚེས་ ${localNumber("bo", day)}`;
+  return `${day} ${MONTHS_EN[month - 1]} ${year}`;
 }
 
 // ── Sentences from the core and the server ──────────────────────────────────────────────────────
