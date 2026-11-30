@@ -290,8 +290,8 @@ private struct AboutSection: View {
                         .onSubmit { regionFocused = false }
                         .padding(.horizontal, 10)
                         .padding(.vertical, 9)
-                        .background(RoundedRectangle(cornerRadius: 8).fill(Palette.panel))
-                        .overlay(RoundedRectangle(cornerRadius: 8)
+                        .background(RoundedRectangle(cornerRadius: 10).fill(Palette.panel))
+                        .overlay(RoundedRectangle(cornerRadius: 10)
                             .stroke(regionFocused ? Palette.ink : Palette.line, lineWidth: 1))
                 }
                 Field(label: "What you do") {
@@ -429,8 +429,8 @@ private struct PreferencesSection: View {
                         .frame(minHeight: 100)
                         .scrollContentBackground(.hidden)
                         .padding(6)
-                        .background(RoundedRectangle(cornerRadius: 8).fill(Palette.panel))
-                        .overlay(RoundedRectangle(cornerRadius: 8)
+                        .background(RoundedRectangle(cornerRadius: 10).fill(Palette.panel))
+                        .overlay(RoundedRectangle(cornerRadius: 10)
                             .stroke(voiceFocused ? Palette.ink : Palette.line, lineWidth: 1))
                         .accessibilityLabel("My voice")
                 }
@@ -633,8 +633,8 @@ private struct FieldBox: View {
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 9)
-        .background(RoundedRectangle(cornerRadius: 8).fill(Palette.panel))
-        .overlay(RoundedRectangle(cornerRadius: 8).stroke(Palette.line, lineWidth: 1))
+        .background(RoundedRectangle(cornerRadius: 10).fill(Palette.panel))
+        .overlay(RoundedRectangle(cornerRadius: 10).stroke(Palette.line, lineWidth: 1))
         .contentShape(Rectangle())
     }
 }
@@ -749,7 +749,7 @@ struct PrimaryButtonStyle: ButtonStyle {
             .foregroundColor(Palette.paper)
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
-            .background(RoundedRectangle(cornerRadius: 8).fill(Palette.ink))
+            .background(RoundedRectangle(cornerRadius: 10).fill(Palette.ink))
             .opacity(configuration.isPressed ? 0.85 : 1)
     }
 }
@@ -766,8 +766,8 @@ struct SecondaryButtonStyle: ButtonStyle {
             .foregroundColor(danger ? Palette.red : Palette.ink)
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
-            .background(RoundedRectangle(cornerRadius: 8).fill(configuration.isPressed ? Palette.line : Palette.panel))
-            .overlay(RoundedRectangle(cornerRadius: 8).stroke(danger ? Palette.red : strong ? Palette.ink : Palette.line, lineWidth: 1))
+            .background(RoundedRectangle(cornerRadius: 10).fill(configuration.isPressed ? Palette.line : Palette.panel))
+            .overlay(RoundedRectangle(cornerRadius: 10).stroke(danger ? Palette.red : strong ? Palette.ink : Palette.line, lineWidth: 1))
     }
 }
 
