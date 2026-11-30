@@ -44,6 +44,8 @@ function CardPanel({ view, setToolFooter }: { view: View | null; setToolFooter: 
   const [tab, setTab] = useState<Tab>("review");
   /** The word just added to the dictionary: "Added X · Undo". */
   const [added, setAdded] = useState<string | null>(null);
+  /** A word's card added its word: the core keeps the card open (its fix is gone) to say so. */
+  const [wordAdd, setWordAdd] = useState(false);
 
   // The form needs the keyboard; otherwise the card must leave focus in the app being written in.
   const formOpen = draft !== null;
@@ -59,6 +61,7 @@ function CardPanel({ view, setToolFooter }: { view: View | null; setToolFooter: 
       forgetCut();
       setNote(null);
       setAdded(null);
+      setWordAdd(false);
       setTab("review");
     }
   }, [open]);
@@ -74,6 +77,12 @@ function CardPanel({ view, setToolFooter }: { view: View | null; setToolFooter: 
 
   // A hovered word's card closes once its fix is accepted or dismissed.
   const focusId = view?.focusIssue ?? null;
+  // Another word's card: the last word's "Added X" is not about it.
+  useEffect(() => {
+    if (focusId === null) return;
+    setWordAdd(false);
+    setAdded(null);
+  }, [focusId]);
   const focusGone = focusId !== null && !(view?.cards ?? []).some((c) => c.id === focusId);
   useEffect(() => {
     if (focusGone) void ipc.closeCard().catch(() => {});
@@ -115,7 +124,9 @@ function CardPanel({ view, setToolFooter }: { view: View | null; setToolFooter: 
     try {
       const word = await action();
       if (word) setAdded(word);
+      else setWordAdd(false);
     } catch (e) {
+      setWordAdd(false);
       setNote(problemText(e));
     } finally {
       setBusy(false);
@@ -126,15 +137,34 @@ function CardPanel({ view, setToolFooter }: { view: View | null; setToolFooter: 
   const undoAdd = (word: string) => {
     setAdded(null);
     void ipc.dictionaryRemove(word).catch((e) => setNote(problemText(e)));
+    // A word's card has nothing left to show.
+    if (wordAdd) {
+      setWordAdd(false);
+      void ipc.closeCard().catch(() => {});
+    }
+  };
+  /** From a word's card: it stays open to say "Added X · Undo" (see wordAdd). */
+  const addWordHere = (word: string) => {
+    setWordAdd(true);
+    void addWord(word);
+  };
+  const answerOfferHere = (word: string, answer: OfferAnswer) => {
+    if (answer === "add") setWordAdd(true);
+    void answerOffer(word, answer);
+  };
+  const seeAll = () => {
+    setWordAdd(false);
+    void ipc.showAllSuggestions().catch(() => {});
   };
   /** "Wrong suggestion?": the form opens, and the word is counted as kept. */
   const wrong = (c: Card) => {
     void ipc.wrongSuggestion(c.id).catch(() => {});
     setDraft(openDraft("suggestion", session, c));
   };
+  // Same words as the website's editor: Added “X” to your dictionary · Undo.
   const addedNote = added && (
-    <p className="note">
-      Added <b className={isTibetan(added) ? "bo" : undefined}>{added}</b> to your dictionary ·{" "}
+    <p className="note added" role="status">
+      Added “<span className={isTibetan(added) ? "bo" : undefined}>{added}</span>” to your dictionary ·{" "}
       <button type="button" className="link" onClick={() => undoAdd(added)}>
         Undo
       </button>
@@ -199,11 +229,31 @@ function CardPanel({ view, setToolFooter }: { view: View | null; setToolFooter: 
 
   // Opened by hovering an underlined word: just that fix (Grammarly-style), and "See all".
   const word = focusId !== null && !draft ? cards.find((c) => c.id === focusId) : undefined;
+  const seeAllLabel = cards.length > 1 ? `See all ${cards.length} suggestions` : "Open Yigly";
+
+  // A word's card whose word was just added: it says so, with Undo, and leads on to the rest.
+  if (!word && !draft && wordAdd) {
+    return (
+      <div className="panel word" ref={panel}>
+        <div className="panel-body">
+          {note && <p className="note">{note}</p>}
+          {addedNote}
+        </div>
+        <footer className="panel-foot">
+          <button type="button" className="link" onClick={seeAll}>
+            {seeAllLabel}
+          </button>
+        </footer>
+      </div>
+    );
+  }
+
   if (word) {
     return (
       <div className="panel word" ref={panel}>
         <div className="panel-body">
           {note && <p className="note">{note}</p>}
+          {addedNote}
           <SuggestionCard
             key={`${session.requestId}-${word.id}`}
             card={word}
@@ -211,13 +261,13 @@ function CardPanel({ view, setToolFooter }: { view: View | null; setToolFooter: 
             onAccept={(choice) => run(() => ipc.accept(word.id, choice))}
             onDismiss={() => ipc.dismiss(word.id)}
             onWrong={() => wrong(word)}
-            onAddWord={addWord}
-            onOffer={answerOffer}
+            onAddWord={addWordHere}
+            onOffer={answerOfferHere}
           />
         </div>
         <footer className="panel-foot">
-          <button type="button" className="link" onClick={() => ipc.showAllSuggestions()}>
-            {cards.length > 1 ? `See all ${cards.length} suggestions` : "Open Yigly"}
+          <button type="button" className="link" onClick={seeAll}>
+            {seeAllLabel}
           </button>
         </footer>
       </div>
@@ -246,8 +296,15 @@ function CardPanel({ view, setToolFooter }: { view: View | null; setToolFooter: 
         </nav>
       )}
 
+      {/* Outside the scrolling list, so it is seen however far the list is scrolled. */}
+      {!draft && tab === "review" && addedNote && <div className="panel-notice">{addedNote}</div>}
+
       {draft ? (
-        <FeedbackForm draft={draft} onChange={setDraft} onSend={submit} onClose={closeForm} />
+        // In the measured body, so the window grows to the whole form (and the form scrolls only
+        // when the screen has no more room).
+        <div className="panel-body">
+          <FeedbackForm draft={draft} onChange={setDraft} onSend={submit} onClose={closeForm} />
+        </div>
       ) : view.signedIn && tab !== "review" ? (
         <div className="panel-body">
           {tab === "rewrite" && <RewritePanel />}
@@ -278,7 +335,6 @@ function CardPanel({ view, setToolFooter }: { view: View | null; setToolFooter: 
           )}
 
           {note && <p className="note">{note}</p>}
-          {addedNote}
 
           {session.status === "error" && (
             <div className="empty">

@@ -7,6 +7,7 @@ mod auth;
 mod config;
 mod dictionary;
 mod dictionary_store;
+mod hover;
 mod issue;
 mod offsets;
 mod placement;
@@ -108,7 +109,9 @@ fn set_card_height(app: App, height: f64) {
 /// The card's feedback form needs the keyboard; the rest of the time the card must not take focus
 /// from the app the user is writing in.
 #[tauri::command]
-fn set_card_focusable(handle: AppHandle, focusable: bool) {
+fn set_card_focusable(app: App, handle: AppHandle, focusable: bool) {
+    // The form is open while the card is focusable: moving the mouse away must not close it.
+    app.set_card_form(focusable);
     if let Some(card) = handle.get_webview_window(CARD) {
         let _ = card.set_focusable(focusable);
         if focusable {
@@ -324,7 +327,10 @@ fn dictionary_list(app: App, window: tauri::WebviewWindow) -> Result<dictionary_
 #[tauri::command]
 fn dictionary_add(app: App, window: tauri::WebviewWindow, word: String) -> Result<String, String> {
     dictionary_window(&window, DICTIONARY_WRITERS)?;
-    let added = app.dictionary.add(word_input(&word)?).map_err(|p| p.code().to_string())?;
+    let word = word_input(&word)?;
+    // From a word's card, the card stays open to say "Added X · Undo".
+    let add = || app.dictionary.add(word).map_err(|p| p.code().to_string());
+    let added = if window.label() == CARD { app.card_adds_word(add) } else { add() }?;
     spawn_dictionary_sync(&app);
     Ok(added)
 }
@@ -343,7 +349,9 @@ fn dictionary_remove(app: App, window: tauri::WebviewWindow, word: String) -> Re
 #[tauri::command]
 fn dictionary_offer_answer(app: App, window: tauri::WebviewWindow, word: String, answer: dictionary::OfferAnswer) -> Result<Option<String>, String> {
     dictionary_window(&window, DICTIONARY_ASKERS)?;
-    let out = app.dictionary.answer_offer(word_input(&word)?, answer).map_err(|p| p.code().to_string())?;
+    let word = word_input(&word)?;
+    let answer_offer = || app.dictionary.answer_offer(word, answer).map_err(|p| p.code().to_string());
+    let out = if window.label() == CARD { app.card_adds_word(answer_offer) } else { answer_offer() }?;
     if out.is_some() {
         spawn_dictionary_sync(&app);
     }

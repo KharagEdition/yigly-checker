@@ -395,6 +395,20 @@ button:disabled {
   user-select: text;
 }
 
+/* In the card the form is an item of the body, which the window measures and grows to; the body
+   scrolls only when the screen has no more room. */
+.panel-body > .sheet {
+  flex: none;
+  overflow: visible;
+  padding: 2px 4px;
+}
+
+/* "Added X · Undo" above the card's list: outside the scrolling body, so it shows however far the
+   list is scrolled. */
+.panel-notice {
+  padding: 8px 10px 0;
+}
+
 .sheet h2 {
   font-size: 15px;
   margin: 0 0 10px;

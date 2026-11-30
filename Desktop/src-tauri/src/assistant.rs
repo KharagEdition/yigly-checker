@@ -50,11 +50,10 @@ const SELECTION_SETTLE: Duration = Duration::from_millis(300);
 const POPUP_WATCH_TICK: Duration = Duration::from_millis(20);
 /// After Yigly writes into the field, selection changes are its own, not the user's.
 const SELECTION_QUIET: Duration = Duration::from_millis(700);
-/// How often the mouse is checked for hovering an underlined word.
+/// How often the mouse is checked for hovering an underlined word (see hover.rs).
 const HOVER_TICK: Duration = Duration::from_millis(100);
-/// Ticks on a word before its card opens, and away from word and card before it closes.
-const HOVER_OPEN_TICKS: u32 = 3;
-const HOVER_CLOSE_TICKS: u32 = 6;
+/// How often the mouse button is looked at between those checks, so a quick click is not missed.
+const BUTTON_TICK: Duration = Duration::from_millis(20);
 
 /// One underlined fix: its rectangles on screen (physical pixels), one per line.
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -168,6 +167,12 @@ pub struct Assistant {
     card_anchor: Mutex<Option<Rect>>,
     /// The card was opened by a hover: it closes when the mouse leaves word and card.
     hover_opened: AtomicBool,
+    /// The card's feedback form is open (the card has the keyboard): the mouse leaving does not
+    /// close it.
+    card_form: AtomicBool,
+    /// A word is being added to the dictionary from the card: its word's card stays open to say
+    /// "Added X · Undo" (see [Assistant::card_adds_word]).
+    card_adding: AtomicBool,
     /// The window that has the keyboard for a text field (the Translate language search) and the
     /// window that was in front before it.
     keyboard: Mutex<Option<(String, isize)>>,
@@ -201,6 +206,33 @@ pub fn ask_to_add(cards: &mut [Card], dictionary: &Dictionary) {
 /// dismissed, replaced by a new answer) is never shown, and never names a different fix.
 fn live_focus(focus: Option<u32>, s: &SessionState) -> Option<u32> {
     focus.filter(|id| s.issues.iter().any(|i| i.id == *id))
+}
+
+/// What happens to a word's card when its fix goes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum FocusGone {
+    Close,
+    /// The card stays open, without a fix in focus: the card added the word to the dictionary and
+    /// says "Added X · Undo".
+    KeepOpen,
+}
+
+fn focus_gone(card_open: bool, card_adding: bool) -> FocusGone {
+    if card_open && card_adding {
+        FocusGone::KeepOpen
+    } else {
+        FocusGone::Close
+    }
+}
+
+/// Room kept between the card and the screen's top and bottom edges.
+const CARD_SCREEN_MARGIN: f64 = 8.0;
+
+/// The card's height (logical pixels): within [CARD_MIN_HEIGHT]..[CARD_MAX_HEIGHT], and never
+/// taller than the screen's work area (`area_height`, logical pixels) less a margin.
+fn card_height(wanted: f64, area_height: Option<f64>) -> f64 {
+    let max = area_height.map_or(CARD_MAX_HEIGHT, |a| CARD_MAX_HEIGHT.min(a - 2.0 * CARD_SCREEN_MARGIN));
+    wanted.min(max).max(CARD_MIN_HEIGHT)
 }
 
 fn pill_kind(s: &SessionState, signed_in: bool) -> PillKind {
@@ -247,6 +279,8 @@ impl Assistant {
             focus_issue: Mutex::new(None),
             card_anchor: Mutex::new(None),
             hover_opened: AtomicBool::new(false),
+            card_form: AtomicBool::new(false),
+            card_adding: AtomicBool::new(false),
             keyboard: Mutex::new(None),
             cmd: Mutex::new(None),
             pause_item: Mutex::new(None),
@@ -332,13 +366,33 @@ impl Assistant {
     /// Sends the view to every window.
     pub fn publish(&self) {
         // The hovered fix went (accepted, dismissed, or replaced by a new answer): its card closes
-        // (close_card publishes again, with no fix in focus).
+        // (close_card publishes again, with no fix in focus). When the card itself added the word
+        // to the dictionary, it stays open without a fix in focus, to say so and offer Undo.
         let focus = *self.focus_issue.lock().unwrap();
         if focus.is_some() && live_focus(focus, &self.session.state()).is_none() {
-            self.close_card();
-            return;
+            match focus_gone(self.card_open.load(Ordering::SeqCst), self.card_adding.load(Ordering::SeqCst)) {
+                FocusGone::Close => {
+                    self.close_card();
+                    return;
+                }
+                FocusGone::KeepOpen => *self.focus_issue.lock().unwrap() = None,
+            }
         }
         let _ = self.handle.emit("assistant", self.view());
+    }
+
+    /// Runs a dictionary command from the card (add, or Add on "You often keep X"): the word's
+    /// card stays open when its fix goes because of it.
+    pub fn card_adds_word<R>(&self, add: impl FnOnce() -> R) -> R {
+        self.card_adding.store(true, Ordering::SeqCst);
+        let out = add();
+        self.card_adding.store(false, Ordering::SeqCst);
+        out
+    }
+
+    /// The card's feedback form opened or closed (the card takes the keyboard while it is open).
+    pub fn set_card_form(&self, open: bool) {
+        self.card_form.store(open, Ordering::SeqCst);
     }
 
     /// Changes the settings and saves them under one lock (see [crate::settings::update]), then
@@ -517,8 +571,10 @@ impl Assistant {
     /// Sets the card's height (logical pixels, within [CARD_MIN_HEIGHT]..[CARD_MAX_HEIGHT]).
     pub fn resize_card(&self, height: f64) {
         let Some(card) = self.window(CARD) else { return };
-        let height = height.clamp(CARD_MIN_HEIGHT, CARD_MAX_HEIGHT);
         let scale = card.scale_factor().unwrap_or(1.0);
+        // Never taller than the screen it is on (a feedback form on a small or zoomed screen).
+        let area = card.outer_position().map(|p| self.work_area(p.x, p.y)).ok();
+        let height = card_height(height, area.map(|a| a.height as f64 / scale));
         let wanted = (height * scale).round() as u32;
         if card.inner_size().ok().map(|s| s.height) != Some(wanted) {
             let _ = card.set_size(LogicalSize::new(CARD_WIDTH, height));
@@ -542,6 +598,7 @@ impl Assistant {
     pub fn close_card(&self) {
         self.card_open.store(false, Ordering::SeqCst);
         self.hover_opened.store(false, Ordering::SeqCst);
+        self.card_form.store(false, Ordering::SeqCst);
         *self.focus_issue.lock().unwrap() = None;
         *self.card_anchor.lock().unwrap() = None;
         self.drop_keyboard(CARD);
@@ -700,9 +757,17 @@ impl Assistant {
         std::thread::Builder::new()
             .name("hover".into())
             .spawn(move || {
-                let (mut on, mut ticks, mut away) = (None::<u32>, 0u32, 0u32);
+                let mut hover = crate::hover::Hover::default();
+                let mut down_before = false;
                 loop {
-                    std::thread::sleep(HOVER_TICK);
+                    // The button is looked at more often than the rest, so a quick click counts.
+                    let mut pressed = false;
+                    for _ in 0..(HOVER_TICK.as_millis() / BUTTON_TICK.as_millis()) {
+                        std::thread::sleep(BUTTON_TICK);
+                        let down = text_access::mouse_button_down();
+                        pressed |= down && !down_before;
+                        down_before = down;
+                    }
                     let Some((x, y)) = text_access::cursor_pos() else { continue };
                     let hit = me
                         .marks
@@ -710,40 +775,27 @@ impl Assistant {
                         .unwrap()
                         .iter()
                         .find_map(|m| m.rects.iter().find(|r| placement::contains(**r, x, y, 2)).map(|r| (m.id, *r)));
-                    match hit {
-                        Some((id, word)) => {
-                            away = 0;
-                            if on == Some(id) {
-                                ticks += 1;
-                            } else {
-                                (on, ticks) = (Some(id), 1);
-                            }
-                            // A card the user opened from the pill is not taken over by a hover.
-                            let user_card = me.card_open.load(Ordering::SeqCst) && !me.hover_opened.load(Ordering::SeqCst);
-                            if ticks == HOVER_OPEN_TICKS && !user_card && *me.focus_issue.lock().unwrap() != Some(id) {
-                                me.open_card_for(id, word);
-                            }
-                        }
-                        None => {
-                            on = None;
-                            if !me.hover_opened.load(Ordering::SeqCst) {
-                                continue;
-                            }
-                            let in_card = me
-                                .window(CARD)
-                                .and_then(|c| Some((c.outer_position().ok()?, Self::size_of(&c))))
-                                .is_some_and(|(p, (w, h))| placement::contains(Rect { x: p.x, y: p.y, width: w, height: h }, x, y, 8));
-                            let near_word = me.card_anchor.lock().unwrap().is_some_and(|r| placement::contains(r, x, y, 8));
-                            if in_card || near_word {
-                                away = 0;
-                            } else {
-                                away += 1;
-                                if away >= HOVER_CLOSE_TICKS {
-                                    away = 0;
-                                    me.close_card();
-                                }
-                            }
-                        }
+                    // An underline placed before the last answer can carry a fix that is gone.
+                    let hit = hit.map(|(id, word)| (id, word, me.session.state().issues.iter().any(|i| i.id == id)));
+                    let seen = crate::hover::Seen {
+                        hit,
+                        pressed,
+                        card_open: me.card_open.load(Ordering::SeqCst),
+                        hover_opened: me.hover_opened.load(Ordering::SeqCst),
+                        focus: *me.focus_issue.lock().unwrap(),
+                        keyboard: me.card_form.load(Ordering::SeqCst),
+                    };
+                    let near = || {
+                        let in_card = me
+                            .window(CARD)
+                            .and_then(|c| Some((c.outer_position().ok()?, Self::size_of(&c))))
+                            .is_some_and(|(p, (w, h))| placement::contains(Rect { x: p.x, y: p.y, width: w, height: h }, x, y, 8));
+                        in_card || me.card_anchor.lock().unwrap().is_some_and(|r| placement::contains(r, x, y, 8))
+                    };
+                    match hover.step(seen, near) {
+                        crate::hover::Act::Open(id, word) => me.open_card_for(id, word),
+                        crate::hover::Act::Close => me.close_card(),
+                        crate::hover::Act::Stay => {}
                     }
                 }
             })
@@ -1433,6 +1485,24 @@ mod tests {
         assert_eq!(live_focus(Some(7), &s), Some(7));
         assert_eq!(live_focus(Some(3), &s), None, "the hovered fix went: the card does not name another");
         assert_eq!(live_focus(None, &s), None);
+    }
+
+    #[test]
+    fn a_words_card_stays_open_only_when_the_card_added_the_word() {
+        assert_eq!(focus_gone(true, true), FocusGone::KeepOpen, "Added X · Undo shows in the card");
+        assert_eq!(focus_gone(true, false), FocusGone::Close, "accepted, dismissed, or a new answer");
+        assert_eq!(focus_gone(false, true), FocusGone::Close);
+    }
+
+    #[test]
+    fn the_card_grows_to_its_content_within_the_screen() {
+        // The feedback form asks for more than the word's card had: it gets it.
+        assert_eq!(card_height(480.0, Some(1040.0)), 480.0);
+        assert_eq!(card_height(900.0, Some(1040.0)), CARD_MAX_HEIGHT);
+        // A short screen (or a large zoom): the card stops at the screen, less a margin.
+        assert_eq!(card_height(480.0, Some(400.0)), 400.0 - 2.0 * CARD_SCREEN_MARGIN);
+        assert_eq!(card_height(40.0, Some(1040.0)), CARD_MIN_HEIGHT);
+        assert_eq!(card_height(480.0, None), 480.0);
     }
 
     #[tokio::test(start_paused = true)]
