@@ -51,6 +51,9 @@ pub struct Settings {
     /// ✕ and Escape close it). Missing in files from before selection assist: off.
     #[serde(default)]
     pub close_selection_popup_on_outside_click: bool,
+    /// The app's language: "auto" (the Windows display language), "en" or "bo" (ui_language.rs).
+    /// Missing in older files: "auto".
+    pub ui_language: String,
     /// Settings format. Below 1: written before auto-check became opt-in, so it is turned off once.
     /// A file without it is from before versions: 0, not the new default.
     #[serde(default)]
@@ -71,6 +74,7 @@ impl Default for Settings {
             anon_id: uuid::Uuid::new_v4().to_string(),
             pill_dock: None,
             close_selection_popup_on_outside_click: false,
+            ui_language: "auto".into(),
             version: VERSION,
         }
     }
@@ -291,6 +295,22 @@ mod tests {
         let old = Settings::load(&path);
         assert!(!old.auto_check && old.version == VERSION && old.disabled_apps == vec!["word.exe"]);
         assert!(partial.enabled);
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn app_language_defaults_to_auto_and_is_kept() {
+        let dir = std::env::temp_dir().join(format!("yigly-test-{}", uuid::Uuid::new_v4()));
+        let path = dir.join("settings.json");
+        std::fs::create_dir_all(&dir).unwrap();
+        // A file from before the App language setting: it follows Windows.
+        std::fs::write(&path, r#"{"autoCheck":true,"version":1}"#).unwrap();
+        assert_eq!(Settings::load(&path).ui_language, "auto");
+        let mut s = Settings::load(&path);
+        s.ui_language = "bo".into();
+        s.save(&path);
+        assert_eq!(Settings::load(&path).ui_language, "bo");
+        assert!(std::fs::read_to_string(&path).unwrap().contains("\"uiLanguage\": \"bo\""));
         let _ = std::fs::remove_dir_all(dir);
     }
 }

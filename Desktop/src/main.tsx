@@ -1,6 +1,6 @@
 // One page for every window; the window's label picks what it shows.
 
-import { lazy, StrictMode, Suspense } from "react";
+import { lazy, StrictMode, Suspense, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { Pill } from "./windows/Pill";
@@ -9,7 +9,8 @@ import { SettingsWindow } from "./windows/SettingsWindow";
 import { Marks } from "./windows/Marks";
 import { SelectionButtonWindow } from "./windows/SelectionButton";
 import { SelectionPopup } from "./windows/SelectionPopup";
-import { useSelectionView, useView } from "./lib/ipc";
+import { ipc, onUiLanguage, useSelectionView, useView } from "./lib/ipc";
+import { LocaleProvider, useUiLocale } from "./lib/i18n";
 import "./styles.css";
 
 // Only the hidden rules window loads the rules (Tibetan engine, word list, Harper): the other windows stay small.
@@ -23,27 +24,34 @@ function Popup() {
   return <SelectionPopup view={useSelectionView()} />;
 }
 
+/** Every window shows the app's language, and changes with it at once. */
+function Localized({ children }: { children: ReactNode }) {
+  return <LocaleProvider locale={useUiLocale(ipc.uiLanguage, onUiLanguage)}>{children}</LocaleProvider>;
+}
+
 const label = getCurrentWindow().label;
 document.documentElement.dataset.window = label;
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    {label === "pill" ? (
-      <Pill />
-    ) : label === "card" ? (
-      <Card />
-    ) : label === "marks" ? (
-      <Marks />
-    ) : label === "selbtn" ? (
-      <SelectionButtonWindow />
-    ) : label === "selpopup" ? (
-      <Popup />
-    ) : label === "rules" ? (
-      <Suspense fallback={null}>
-        <RulesWindow />
-      </Suspense>
-    ) : (
-      <SettingsWindow />
-    )}
+    <Localized>
+      {label === "pill" ? (
+        <Pill />
+      ) : label === "card" ? (
+        <Card />
+      ) : label === "marks" ? (
+        <Marks />
+      ) : label === "selbtn" ? (
+        <SelectionButtonWindow />
+      ) : label === "selpopup" ? (
+        <Popup />
+      ) : label === "rules" ? (
+        <Suspense fallback={null}>
+          <RulesWindow />
+        </Suspense>
+      ) : (
+        <SettingsWindow />
+      )}
+    </Localized>
   </StrictMode>,
 );

@@ -14,21 +14,12 @@ export type Entry = "thumbs_down" | "suggestion" | "check";
 
 export const MAX_COMMENT = 2000;
 
-/** Said before a rating or report goes out (👍, 👎 and "Wrong suggestion?"). */
-export const FEEDBACK_NOTICE = "Your text and the result will be sent to the Yigly team so we can improve. Don't include private information.";
 const MAX_INPUT = 10_000;
 const MAX_OUTPUT = 20_000;
 
 export const GRAMMAR_ISSUES: FeedbackIssue[] = ["wrong_correction", "missed_error", "changed_meaning", "bad_tibetan", "too_slow", "other"];
 
-export const ISSUE_LABEL: Record<FeedbackIssue, string> = {
-  wrong_correction: "Wrong correction",
-  missed_error: "Missed a mistake",
-  changed_meaning: "Changed my meaning",
-  bad_tibetan: "Tibetan spelling / grammar is wrong",
-  too_slow: "Too slow",
-  other: "Other",
-};
+// The chips' names are in lib/i18n.tsx ("fb.issue.<id>").
 
 export interface Draft {
   entry: Entry;

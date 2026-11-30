@@ -9,6 +9,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ALL_LANGUAGES, filterLanguages, languageName, SUGGESTED } from "../lib/languages";
+import { type Locale, useT } from "../lib/i18n";
+
+/** A chip's name: in a Tibetan UI, Tibetan and English in Tibetan (as the website's Write tab); others in English. */
+export function chipName(code: string, locale: Locale): string {
+  if (locale === "bo" && code === "tibetan") return "བོད་ཡིག";
+  if (locale === "bo" && code === "english") return "དབྱིན་ཡིག";
+  return languageName(code);
+}
 
 export function LanguagePicker({
   picked,
@@ -22,6 +30,7 @@ export function LanguagePicker({
   onPick: (code: string) => void;
   onKeyboard: (on: boolean) => Promise<void> | void;
 }) {
+  const t = useT();
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const input = useRef<HTMLInputElement>(null);
@@ -66,10 +75,10 @@ export function LanguagePicker({
 
   return (
     <div className="stack lang-picker">
-      <div className="opts" role="group" aria-label="Suggested languages">
+      <div className="opts" role="group" aria-label={t("lang.suggested")}>
         {chips.map((code) => (
           <button key={code} type="button" className="chip-btn" aria-pressed={picked === code} disabled={disabled} onClick={() => pick(code)}>
-            {languageName(code)}
+            {chipName(code, t.locale)}
           </button>
         ))}
       </div>
@@ -80,8 +89,8 @@ export function LanguagePicker({
         role="combobox"
         aria-expanded={open}
         aria-controls="lang-list"
-        aria-label="Search languages"
-        placeholder={`Search ${ALL_LANGUAGES.length} languages…`}
+        aria-label={t("lang.search")}
+        placeholder={t("lang.searchPlaceholder", { n: t.num(ALL_LANGUAGES.length) })}
         autoComplete="off"
         spellCheck={false}
         value={query}
@@ -111,8 +120,8 @@ export function LanguagePicker({
       />
       {open && (
         // Mouse down on a row must not blur the field before the click lands.
-        <ul id="lang-list" className="lang-list" role="listbox" aria-label="Languages" onMouseDown={(e) => e.preventDefault()}>
-          {matches.length === 0 && <li className="lang-none muted">No language found</li>}
+        <ul id="lang-list" className="lang-list" role="listbox" aria-label={t("lang.list")} onMouseDown={(e) => e.preventDefault()}>
+          {matches.length === 0 && <li className="lang-none muted">{t("lang.none")}</li>}
           {matches.map((l) => (
             <li key={l.code} role="option" aria-selected={picked === l.code} className="lang-row" onClick={() => pick(l.code)}>
               <span>{l.name}</span>

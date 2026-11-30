@@ -17,6 +17,7 @@ mod selection;
 mod session;
 mod settings;
 mod text_access;
+mod ui_language;
 
 use std::sync::{Arc, Mutex};
 
@@ -80,9 +81,12 @@ fn link_url(which: &str) -> Option<String> {
             let signin = config::signin_url();
             signin.strip_suffix("/desktop-signin").unwrap_or(&signin).to_string()
         }
+        // "Your account and plan on the website": the profile page (plan, words left, upgrade).
+        "account" => format!("{}/writing/profile", link_url("website")?),
         "privacy" => "https://kharagedition.github.io/privacy-policy/yigly-checker.html".into(),
         "terms" => "https://kharagedition.github.io/term-and-condition/yigly-checker.html".into(),
-        "support" => "mailto:support@kharagedition.com?subject=Yigly%20Desktop".into(),
+        // The same support address as the website and the phone apps.
+        "support" => "mailto:support@yiglychecker.com?subject=Yigly%20Desktop".into(),
         // Selection assist's "See plans" (§1.3): the website's pricing section.
         "pricing" => format!("{}/#pricing", link_url("website")?),
         _ => return None,
@@ -495,6 +499,22 @@ fn get_settings(app: App) -> Settings {
     app.settings.lock().unwrap().clone()
 }
 
+/// The app's language: the setting and what it means now (ui_language.rs).
+#[tauri::command]
+fn get_ui_language(app: App) -> ui_language::Answer {
+    let setting = app.settings.lock().unwrap().ui_language.clone();
+    ui_language::answer(&setting)
+}
+
+/// Settings → General → App language: every window and the tray switch at once.
+#[tauri::command]
+fn set_ui_language(app: App, handle: AppHandle, value: String) -> Result<(), String> {
+    let value = ui_language::parse(&value).ok_or("Unknown language.")?;
+    app.update_settings(|s| s.ui_language = value.into());
+    ui_language::apply(&handle, ui_language::resolve(value));
+    Ok(())
+}
+
 #[tauri::command]
 fn set_auto_check(app: App, on: bool) {
     app.update_settings(|s| s.auto_check = on);
@@ -554,11 +574,18 @@ async fn finish_login(app: &Assistant, data: Value) -> Result<UserInfo, String> 
 /// Also brings back the saved name and email if they were lost (the app stays signed in through
 /// its stored refresh token, but Settings would only say "you").
 #[tauri::command]
-async fn account(app: App<'_>) -> Result<Value, String> {
+async fn account(app: App<'_>, handle: AppHandle) -> Result<Value, String> {
     let me = app.api.me().await.map_err(|e| e.message)?;
     let user = user_from(&me);
     if !user.uid.is_empty() && app.settings.lock().unwrap().user.as_ref() != Some(&user) {
         app.set_user(Some(user));
+    }
+    // App language "auto" follows the account's interface language (set on the website).
+    if let Ok(language) = app.api.interface_language().await {
+        if ui_language::set_profile(language.as_deref()) {
+            let setting = app.settings.lock().unwrap().ui_language.clone();
+            ui_language::apply(&handle, ui_language::resolve(&setting));
+        }
     }
     Ok(serde_json::json!({ "plan": me.get("plan"), "tier": me.get("tier"), "unlimited": me.get("unlimited") }))
 }
@@ -730,11 +757,14 @@ fn create_windows(app: &tauri::App) -> tauri::Result<()> {
 }
 
 fn create_tray(app: &tauri::App, assistant: Arc<Assistant>) -> tauri::Result<()> {
-    let open = MenuItem::with_id(app, "open", "Open Yigly", true, None::<&str>)?;
+    let locale = ui_language::resolve(&assistant.settings.lock().unwrap().ui_language);
+    let [open_label, pause_label, quit_label] = ui_language::tray_labels(locale);
+    let open = MenuItem::with_id(app, "open", open_label, true, None::<&str>)?;
     let paused = settings::paused(&assistant.settings.lock().unwrap());
-    let pause = CheckMenuItem::with_id(app, "pause", "Pause Yigly", true, paused, None::<&str>)?;
+    let pause = CheckMenuItem::with_id(app, "pause", pause_label, true, paused, None::<&str>)?;
     assistant.set_pause_item(pause.clone());
-    let quit = MenuItem::with_id(app, "quit", "Quit Yigly", true, None::<&str>)?;
+    let quit = MenuItem::with_id(app, "quit", quit_label, true, None::<&str>)?;
+    ui_language::keep_tray_items(open.clone(), pause.clone(), quit.clone());
     let menu = Menu::with_items(app, &[&open, &pause, &PredefinedMenuItem::separator(app)?, &quit])?;
     TrayIconBuilder::with_id("yigly")
         .icon(app.default_window_icon().cloned().expect("app icon"))
@@ -865,6 +895,8 @@ pub fn run() {
             suggestion_report,
             send_feedback,
             get_settings,
+            get_ui_language,
+            set_ui_language,
             set_auto_check,
             set_enabled,
             set_app_enabled,
@@ -992,7 +1024,8 @@ mod tests {
         assert_eq!(link_url("website").as_deref(), Some("https://yiglychecker.kharagedition.com"));
         assert!(link_url("privacy").unwrap().starts_with("https://"));
         assert!(link_url("terms").unwrap().starts_with("https://"));
-        assert!(link_url("support").unwrap().starts_with("mailto:"));
+        assert_eq!(link_url("support").as_deref(), Some("mailto:support@yiglychecker.com?subject=Yigly%20Desktop"));
+        assert_eq!(link_url("account").as_deref(), Some("https://yiglychecker.kharagedition.com/writing/profile"));
         assert_eq!(link_url("pricing").as_deref(), Some("https://yiglychecker.kharagedition.com/#pricing"));
         assert_eq!(link_url("https://evil.example"), None);
         assert_eq!(link_url(""), None);
