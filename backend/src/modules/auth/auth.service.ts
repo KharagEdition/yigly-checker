@@ -87,7 +87,7 @@ export const authService = {
     //    only when the account is created, never overwritten by later logins.
     const ctx = source?.context;
     const client = clientOf(dto, ctx);
-    const saved = await userRepository.upsert(
+    const { user: saved, created: isNew } = await userRepository.upsert(
       {
         uid: user.uid,
         email: user.email,
@@ -109,8 +109,6 @@ export const authService = {
 
     logger.info('User logged in', { uid: user.uid });
 
-    // A brand-new account has createdAt === lastSeenAt (both set in the same write).
-    const isNew = Boolean(saved?.createdAt && saved.lastSeenAt && saved.createdAt.isEqual?.(saved.lastSeenAt));
     if (ctx) {
       safety.record('signins', {
         signin_id: randomUUID(),

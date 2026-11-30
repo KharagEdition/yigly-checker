@@ -16,6 +16,10 @@ jest.mock('../../../src/config/firebase', () => ({
       doc: (id: string) => ({
         get: async () => ({ exists: store.has(id), data: () => store.get(id) }),
         set: async (v: Record<string, unknown>) => void store.set(id, { ...v }),
+        create: async (v: Record<string, unknown>) => {
+          if (store.has(id)) throw Object.assign(new Error('exists'), { code: 6 });
+          store.set(id, { ...v });
+        },
         update: async (v: Record<string, unknown>) => void store.set(id, { ...store.get(id), ...v }),
       }),
     }),

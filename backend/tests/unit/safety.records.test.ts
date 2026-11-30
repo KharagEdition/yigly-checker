@@ -17,6 +17,10 @@ jest.mock('../../src/config/firebase', () => ({
       doc: (id: string) => ({
         get: async () => ({ exists: store.has(id), data: () => store.get(id) }),
         set: async (v: Record<string, unknown>) => void store.set(id, { ...v }),
+        create: async (v: Record<string, unknown>) => {
+          if (store.has(id)) throw Object.assign(new Error('exists'), { code: 6 });
+          store.set(id, { ...v });
+        },
         update: async (v: Record<string, unknown>) => void store.set(id, { ...store.get(id), ...v }),
       }),
     }),
@@ -30,6 +34,7 @@ jest.mock('../../src/repositories/profile.repository', () => ({
   profileRepository: { get: (...a: unknown[]) => mockGetProfile(...a) },
 }));
 
+import * as admin from 'firebase-admin';
 import express from 'express';
 import rateLimit from 'express-rate-limit';
 import request from 'supertest';
@@ -279,6 +284,37 @@ describe('sign-in records', () => {
     expect(store.get('n2')).toMatchObject({ signupPlatform: 'web' });
     expect(store.get('n2')).not.toHaveProperty('signupAppVersion');
     expect(written.signins.map((r) => r.kind)).toEqual(['signup', 'login']);
+  });
+
+  // Regression: "new" used to be inferred from createdAt === lastSeenAt, and Timestamp.now() has
+  // millisecond resolution, so a second login in the same millisecond was recorded as a sign-up.
+  it('a second login in the same millisecond is still kind=login', async () => {
+    const frozen = admin.firestore.Timestamp.fromMillis(1_800_000_000_000);
+    const now = jest.spyOn(admin.firestore.Timestamp, 'now').mockReturnValue(frozen);
+    try {
+      mockVerify.mockResolvedValue({ uid: 'n4', email: 'n@x.org', email_verified: true, firebase: { sign_in_provider: 'google.com' } });
+      await authService.login({ firebaseToken: 't', platform: 'web' }, { context: ctxFor({}), requestId: null });
+      await authService.login({ firebaseToken: 't', platform: 'ios' }, { context: ctxFor({}), requestId: null });
+      await settle();
+      expect(written.signins.map((r) => r.kind)).toEqual(['signup', 'login']);
+    } finally {
+      now.mockRestore();
+    }
+  });
+
+  // Regression: two first logins at once (two devices, a client retry) both saw no user doc and
+  // both wrote a sign-up; the second write also replaced the first one's sign-up context.
+  it('two concurrent first logins record exactly one sign-up and keep its context', async () => {
+    mockVerify.mockResolvedValue({ uid: 'n5', email: 'n@x.org', email_verified: true, firebase: { sign_in_provider: 'google.com' } });
+    await Promise.all([
+      authService.login({ firebaseToken: 't', platform: 'web' }, { context: ctxFor({}), requestId: 'a' }),
+      authService.login({ firebaseToken: 't', platform: 'ios' }, { context: ctxFor({}), requestId: 'b' }),
+    ]);
+    await settle();
+    const kinds = written.signins.map((r) => r.kind).sort();
+    expect(kinds).toEqual(['login', 'signup']);
+    const signup = written.signins.find((r) => r.kind === 'signup')!;
+    expect(store.get('n5')).toMatchObject({ signupPlatform: signup.platform });
   });
 
   it('ignores an invalid platform or version in the login body', async () => {

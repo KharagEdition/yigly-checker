@@ -4,6 +4,8 @@ import { firestoreDb } from '../config/firebase';
 import type { FirestoreUser } from '../types';
 
 const USERS_COLLECTION = 'users';
+/** gRPC status Firestore returns when create() finds the doc already there. */
+const ALREADY_EXISTS = 6;
 
 export const userRepository = {
   async getById(uid: string): Promise<FirestoreUser | null> {
@@ -15,25 +17,34 @@ export const userRepository = {
   /**
    * Creates or updates the user doc. `onCreate` fields (sign-up context) are written only when
    * the doc is created, so a later login never changes where the account was made.
+   *
+   * `created` says whether this call made the doc. It comes from Firestore's `create()`, which
+   * fails with ALREADY_EXISTS if the doc exists, so exactly one of two concurrent first logins
+   * creates the account; the other updates it. Do not infer "new" from createdAt === lastSeenAt:
+   * timestamps have millisecond resolution, so a second login in the same millisecond matches too.
    */
   async upsert(
     user: Omit<FirestoreUser, 'createdAt' | 'lastSeenAt'>,
     onCreate: Pick<FirestoreUser, 'signupPlatform' | 'signupAppVersion' | 'signupIpCountry'> = {},
-  ): Promise<FirestoreUser> {
+  ): Promise<{ user: FirestoreUser; created: boolean }> {
     const ref = firestoreDb.collection(USERS_COLLECTION).doc(user.uid);
     const now = admin.firestore.Timestamp.now();
-    const existing = await ref.get();
 
     // Empty values from a token (e.g. no name or photo yet) never overwrite saved ones.
     const fields = Object.fromEntries(Object.entries(user).filter(([, v]) => v !== '' && v !== undefined));
-    if (existing.exists) {
-      await ref.update({ ...fields, lastSeenAt: now });
-    } else {
-      await ref.set({ email: '', name: '', photoUrl: '', ...fields, ...onCreate, role: 'user', schemaVersion: 1, createdAt: now, lastSeenAt: now });
+    let created = false;
+    if (!(await ref.get()).exists) {
+      try {
+        await ref.create({ email: '', name: '', photoUrl: '', ...fields, ...onCreate, role: 'user', schemaVersion: 1, createdAt: now, lastSeenAt: now });
+        created = true;
+      } catch (err) {
+        if ((err as { code?: unknown }).code !== ALREADY_EXISTS) throw err;
+      }
     }
+    if (!created) await ref.update({ ...fields, lastSeenAt: now });
 
     const updated = await ref.get();
-    return updated.data() as FirestoreUser;
+    return { user: updated.data() as FirestoreUser, created };
   },
 
   async getByEmail(email: string): Promise<FirestoreUser | null> {
