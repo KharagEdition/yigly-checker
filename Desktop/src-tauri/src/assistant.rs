@@ -968,6 +968,8 @@ pub enum WriteFailure {
     Gone,
     /// Part of the change is in the field; Undo is on offer.
     Partial,
+    /// Nothing was written: the edits at these indexes can't be made safely in this field.
+    Unwritable(Vec<usize>),
     Other(String),
 }
 
@@ -976,6 +978,7 @@ impl std::fmt::Display for WriteFailure {
         f.write_str(match self {
             WriteFailure::Gone => FIELD_GONE,
             WriteFailure::Partial => PARTIAL,
+            WriteFailure::Unwritable(_) => text_access::UNWRITABLE,
             WriteFailure::Other(m) => m,
         })
     }
@@ -1016,6 +1019,7 @@ impl Assistant {
                 Err(match e {
                     WriteError::FieldGone => WriteFailure::Gone,
                     WriteError::TextChanged => WriteFailure::Other("The text changed. Check again.".into()),
+                    WriteError::Unwritable(edits) => WriteFailure::Unwritable(edits),
                     WriteError::Failed(m) | WriteError::Partial(m) => WriteFailure::Other(m),
                 })
             }

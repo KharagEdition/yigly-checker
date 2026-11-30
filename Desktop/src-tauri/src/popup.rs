@@ -217,7 +217,7 @@ pub fn execute(access: &mut dyn TextAccess, plan: &WritePlan) -> WriteResult {
                 return WriteResult::Done { rebased: Rebased { before: now, edits: plan.edits.clone(), after, delta: 0 }, method };
             }
             // Nothing happened: the old text is written back below.
-            Err(WriteError::Failed(_)) => log::info!("selection undo: the app's undo did nothing; writing the old text back"),
+            Err(WriteError::Failed(_) | WriteError::Unwritable(_)) => log::info!("selection undo: the app's undo did nothing; writing the old text back"),
             Err(WriteError::Partial(_)) => return WriteResult::Partial,
             Err(WriteError::FieldGone) => return WriteResult::Gone,
             Err(WriteError::TextChanged) => return WriteResult::Changed,
@@ -230,6 +230,7 @@ pub fn execute(access: &mut dyn TextAccess, plan: &WritePlan) -> WriteResult {
         Err(WriteError::FieldGone) => WriteResult::Gone,
         Err(WriteError::Partial(_)) => WriteResult::Partial,
         Err(WriteError::Failed(m)) => WriteResult::Failed(m),
+        Err(WriteError::Unwritable(_)) => WriteResult::Failed(crate::text_access::UNWRITABLE.into()),
     }
 }
 
