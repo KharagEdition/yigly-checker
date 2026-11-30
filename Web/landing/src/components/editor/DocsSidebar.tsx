@@ -7,14 +7,18 @@
 import React, { useState } from "react";
 import { FilePlus2, FileText, Search, Trash2, X } from "lucide-react";
 import type { DocumentSummary } from "@/lib/api-types";
-import { useLocale, useT } from "@/lib/i18n";
-import { isTibetan } from "./common";
+import { useLocale, useT, type Locale } from "@/lib/i18n";
+import { formatDate } from "@/lib/dates";
+import { isTibetan, shownTitle } from "./common";
 
-function when(ms: number, locale: string): string {
+function when(ms: number, locale: Locale): string {
   const d = new Date(ms);
   const now = new Date();
-  if (d.toDateString() === now.toDateString()) return d.toLocaleTimeString(locale === "bo" ? "en" : undefined, { hour: "numeric", minute: "2-digit" });
-  return d.toLocaleDateString(locale === "bo" ? "en" : undefined, { month: "short", day: "numeric", ...(d.getFullYear() !== now.getFullYear() ? { year: "numeric" } : {}) });
+  // Tibetan: 24-hour time (no AM/PM) and Tibetan date words.
+  if (d.toDateString() === now.toDateString())
+    return locale === "bo" ? d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }) : d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  if (locale === "bo") return formatDate(d, "bo", d.getFullYear() !== now.getFullYear() ? "full" : "day");
+  return d.toLocaleDateString(undefined, { month: "short", day: "numeric", ...(d.getFullYear() !== now.getFullYear() ? { year: "numeric" } : {}) });
 }
 
 export function DocsSidebar({
@@ -66,7 +70,7 @@ export function DocsSidebar({
           <div className="yg-doc-item active" aria-current="true">
             <FileText size={15} aria-hidden />
             <span className="yg-doc-text">
-              <span className="yg-doc-title">{currentTitle || t("editor.untitled")}</span>
+              <span className="yg-doc-title">{shownTitle(currentTitle, t("editor.untitled"))}</span>
               <span className="yg-doc-meta">{t("editor.docs.unsaved")}</span>
             </span>
           </div>
@@ -79,7 +83,7 @@ export function DocsSidebar({
             <button type="button" className="yg-doc-open" aria-current={d.id === currentId ? "true" : undefined} onClick={() => onOpen(d.id)}>
               <FileText size={15} aria-hidden />
               <span className="yg-doc-text">
-                <span className={`yg-doc-title${isTibetan(d.title) ? " yg-bo" : ""}`}>{d.title || t("editor.untitled")}</span>
+                <span className={`yg-doc-title${isTibetan(d.title) ? " yg-bo" : ""}`}>{shownTitle(d.title, t("editor.untitled"))}</span>
                 <span className="yg-doc-meta">
                   {d.lastEdited ? when(d.lastEdited, locale) : ""}
                   {d.preview ? ` · ${d.preview.slice(0, 40)}` : ""}
@@ -92,7 +96,7 @@ export function DocsSidebar({
               aria-label={t("editor.docs.delete", { title: d.title })}
               title={t("editor.docs.deleteShort")}
               onClick={() => {
-                if (window.confirm(t("editor.docs.confirmDelete", { title: d.title || t("editor.untitled") }))) onDelete(d.id);
+                if (window.confirm(t("editor.docs.confirmDelete", { title: shownTitle(d.title, t("editor.untitled")) }))) onDelete(d.id);
               }}
             >
               <Trash2 size={14} />

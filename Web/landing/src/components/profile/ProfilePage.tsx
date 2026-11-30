@@ -12,13 +12,14 @@ import { useAuth } from "@/contexts/AuthContext";
 import { apiClient } from "@/lib/api-client";
 import type { Me, ProfilePatch, RewriteStyle, WordUsage } from "@/lib/api-types";
 import { useLocale, useT, type MessageKey } from "@/lib/i18n";
-import { LANGUAGES } from "@/lib/languages";
+import { LANGUAGES, languageLabel } from "@/lib/languages";
 import { planName } from "@/lib/plan-display";
 import { useProfile, type SaveStatus } from "@/lib/profile-store";
 import { useDictionary } from "@/lib/dictionary-store";
 import { DictionarySection } from "./DictionarySection";
 import { useCloseOnOutsideClick } from "@/lib/selection-prefs";
 import { formatNumber } from "@/lib/words";
+import { formatDate } from "@/lib/dates";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ReportProblem } from "@/components/feedback/FeedbackThumbs";
@@ -95,7 +96,7 @@ function PlanCards({ usage, plan }: { usage: WordUsage | null; plan: "free" | "s
   const { locale } = useLocale();
   if (!usage) return <p className="pf-muted">{t("profile.plan.loading")}</p>;
   const reset = new Date(usage.resetAt);
-  const dateFmt = reset.toLocaleDateString(locale === "bo" ? "en" : undefined, { month: "short", day: "numeric" });
+  const dateFmt = formatDate(reset, locale, "day");
   const share = (u: number, l: number) => (l > 0 ? (l - u) / l : 0);
 
   if (plan === "premium" || usage.limit === null) {
@@ -115,7 +116,7 @@ function PlanCards({ usage, plan }: { usage: WordUsage | null; plan: "free" | "s
           left={share(usage.used, usage.limit)}
           caption={t("profile.plan.ofMonth", { n: formatNumber(usage.limit), date: dateFmt })}
         />
-        <Stat value={formatNumber(usage.maxChars ?? 2000)} label={t("profile.plan.charsPerCheck")} caption={t("profile.plan.nextPlanChars", { plan: "Premium", n: "5,000" })} />
+        <Stat value={formatNumber(usage.maxChars ?? 2000)} label={t("profile.plan.charsPerCheck")} caption={t("profile.plan.nextPlanChars", { plan: planName("premium", t), n: "5,000" })} />
       </div>
     );
   }
@@ -135,7 +136,7 @@ function PlanCards({ usage, plan }: { usage: WordUsage | null; plan: "free" | "s
           caption={t("profile.plan.ofDay", { n: formatNumber(usage.extras.limit) })}
         />
       )}
-      <Stat value={formatNumber(usage.maxChars ?? 500)} label={t("profile.plan.charsPerCheck")} caption={t("profile.plan.nextPlanChars", { plan: "Starter", n: "2,000" })} />
+      <Stat value={formatNumber(usage.maxChars ?? 500)} label={t("profile.plan.charsPerCheck")} caption={t("profile.plan.nextPlanChars", { plan: planName("starter", t), n: "2,000" })} />
     </div>
   );
 }
@@ -174,15 +175,8 @@ export function ProfilePage() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const countries = useMemo(() => {
-    let names: Intl.DisplayNames | null = null;
-    try {
-      names = new Intl.DisplayNames(["en"], { type: "region" });
-    } catch {
-      /* old browser: codes only */
-    }
-    return COUNTRIES.map((c) => ({ code: c, name: names?.of(c) ?? c }));
-  }, []);
+  // Names from the messages (Intl has few Tibetan country names), in the interface language.
+  const countries = useMemo(() => COUNTRIES.map((c) => ({ code: c, name: t(`profile.country.${c}` as MessageKey) })), [t]);
 
   const about = (patch: ProfilePatch) => save(patch, "about");
   const writes = profile?.writesFor ?? [];
@@ -190,9 +184,11 @@ export function ProfilePage() {
   const name = me?.name || user?.name || "";
   const initial = (name || user?.email || "?").trim().charAt(0).toUpperCase();
   const picture = me?.picture || user?.picture;
-  const memberSince = me?.memberSince ? new Date(me.memberSince).toLocaleDateString(locale === "bo" ? "en" : undefined, { month: "long", year: "numeric" }) : null;
-  const resetTime = wordUsage ? new Date(wordUsage.resetAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
-  const resetDate = wordUsage ? new Date(wordUsage.resetAt).toLocaleDateString(locale === "bo" ? "en" : undefined, { month: "short", day: "numeric" }) : "";
+  const memberSince = me?.memberSince ? formatDate(me.memberSince, locale, "month") : null;
+  const resetTime = wordUsage
+    ? new Date(wordUsage.resetAt).toLocaleTimeString(locale === "bo" ? "en-GB" : [], { hour: "2-digit", minute: "2-digit", ...(locale === "bo" ? { hourCycle: "h23" as const } : {}) })
+    : "";
+  const resetDate = wordUsage ? formatDate(wordUsage.resetAt, locale, "day") : "";
   const mail = (subject: string) => `mailto:${SUPPORT}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(`Account: ${user?.email ?? ""}`)}`;
 
   return (
@@ -280,7 +276,7 @@ export function ProfilePage() {
                 <select id="pf-to" value={prefs.translateTo ?? "tibetan"} onChange={(e) => savePrefs({ translateTo: e.target.value })}>
                   {LANGUAGES.map((l) => (
                     <option key={l.code} value={l.code}>
-                      {l.name}
+                      {languageLabel(l, locale)}
                     </option>
                   ))}
                 </select>

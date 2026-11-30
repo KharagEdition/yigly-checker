@@ -15,14 +15,14 @@ const api = vi.hoisted(() => {
   return { ApiError };
 });
 vi.mock("@/lib/api-client", () => ({ ApiError: api.ApiError }));
-vi.mock("@/lib/i18n", () => ({ useT: () => (k: string) => k }));
+vi.mock("@/lib/i18n", () => ({ useT: () => (k: string) => k, useLocale: () => ({ t: (k: string) => k, locale: "en" }) }));
 vi.mock("@/lib/analytics", () => ({ track: vi.fn(), markPaywallTrigger: vi.fn() }));
 vi.mock("next/link", () => ({
   default: ({ children, href }: { children: React.ReactNode; href: string }) => <a href={href}>{children}</a>,
 }));
 
 import { ApiError } from "@/lib/api-client";
-import { ErrorNote, isFairUsePause, localTime } from "./common";
+import { ErrorNote, isFairUsePause, localTime, shownTitle, titleFieldValue } from "./common";
 
 afterEach(cleanup);
 
@@ -62,5 +62,26 @@ describe("isFairUsePause / localTime", () => {
     expect(localTime(undefined)).toBe("");
     expect(localTime("not a date")).toBe("");
     expect(localTime(RESET)).toMatch(/\d/);
+  });
+});
+
+describe("Tibetan interface", () => {
+  it("localTime is 24-hour in Tibetan (no AM/PM)", () => {
+    expect(localTime(RESET, "bo")).toMatch(/^\d{2}:\d{2}$/);
+  });
+
+  // A new document is saved with the default title of the language at that moment ("Untitled
+  // document"), so the Tibetan editor showed English. A default title is shown in the current language.
+  it("shownTitle shows the default title in the interface language, and a real title as it is", () => {
+    expect(shownTitle("Untitled document", "ཁ་བྱང་མེད་པའི་ཡིག་ཆ།")).toBe("ཁ་བྱང་མེད་པའི་ཡིག་ཆ།");
+    expect(shownTitle("ཁ་བྱང་མེད་པའི་ཡིག་ཆ།", "Untitled document")).toBe("Untitled document");
+    expect(shownTitle("  ", "Untitled document")).toBe("Untitled document");
+    expect(shownTitle("My letter", "ཁ་བྱང་མེད་པའི་ཡིག་ཆ།")).toBe("My letter");
+  });
+
+  it("the title field translates a saved default but stays empty while the user retypes the title", () => {
+    expect(titleFieldValue("Untitled document", "ཁ་བྱང་མེད་པའི་ཡིག་ཆ།")).toBe("ཁ་བྱང་མེད་པའི་ཡིག་ཆ།");
+    expect(titleFieldValue("", "ཁ་བྱང་མེད་པའི་ཡིག་ཆ།")).toBe("");
+    expect(titleFieldValue("ཁ", "Untitled document")).toBe("ཁ");
   });
 });

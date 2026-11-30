@@ -167,7 +167,7 @@ export default function MobileAssistantDemo() {
                   <span className="absolute inset-0 rounded-full bg-error/40 animate-ping" />
                 </span>
                 <span className="flex flex-col leading-tight pr-1">
-                  <span className="text-[11px] text-foreground-secondary">{t(ERRORS[0].label)}</span>
+                  <span className="text-(length:--ui-fs-2xs) text-foreground-secondary">{t(ERRORS[0].label)}</span>
                   <span className="font-tibetan text-base font-semibold text-primary">{ERRORS[0].right}</span>
                 </span>
               </>
@@ -230,7 +230,7 @@ export default function MobileAssistantDemo() {
           <div className="space-y-2 mb-3">
             {ERRORS.map((e) => (
               <div key={e.label} className="border border-border rounded-xl px-3 py-2">
-                <p className="text-[11px] text-foreground-secondary mb-0.5">{t(e.label)}</p>
+                <p className="text-(length:--ui-fs-2xs) text-foreground-secondary mb-0.5">{t(e.label)}</p>
                 <p className="font-tibetan text-lg leading-snug">
                   <span className="text-error line-through">{e.wrong}</span>
                   <span className="text-foreground-tertiary mx-1.5">→</span>

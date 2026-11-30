@@ -1,9 +1,11 @@
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { NextConfig } from "next";
 import pkg from "./package.json";
 import { securityHeaders, type HeaderEnv } from "./src/lib/security-headers";
 import { PRIVACY_URL, TERMS_URL } from "./src/lib/site";
+import { resolveBuildDate } from "./src/lib/build-date";
 
 const headerEnv: HeaderEnv = {
   apiBaseUrl: process.env.NEXT_PUBLIC_API_BASE_URL,
@@ -14,6 +16,11 @@ const headerEnv: HeaderEnv = {
 
 /** The installed harper.js: its WebAssembly is served from /harper/<version>/ (scripts/copy-harper.mjs). */
 const harperVersion: string = JSON.parse(readFileSync(resolve(__dirname, "node_modules/harper.js/package.json"), "utf8")).version;
+
+/** The built commit's date, for the footer's "Last updated" line (src/lib/build-date.ts). */
+const buildDate = resolveBuildDate(process.env, () =>
+  execFileSync("git", ["log", "-1", "--format=%cI"], { cwd: __dirname, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }),
+);
 
 const nextConfig: NextConfig = {
   // The instant check (src/lib/basic-check) imports the shared rule code from ../../shared and the backend's
@@ -52,6 +59,8 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_APP_VERSION: process.env.NODE_ENV === "production" ? pkg.version : `${pkg.version}-dev`,
     // Where the instant check loads Harper's WebAssembly (src/lib/basic-check harperWasmUrl).
     NEXT_PUBLIC_HARPER_VERSION: harperVersion,
+    // "Last updated" in the footer: the built commit's date, not the visitor's clock.
+    NEXT_PUBLIC_BUILD_DATE: buildDate,
   },
   images: {
     remotePatterns: [

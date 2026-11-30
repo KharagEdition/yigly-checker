@@ -248,9 +248,9 @@ const en = {
 };
 
 const bo: Record<keyof typeof en, string> = {
-  "plan.free": "Free",
-  "plan.starter": "Starter",
-  "plan.premium": "Premium",
+  "plan.free": "རིན་མེད།",
+  "plan.starter": "འགོ་རྩོམ།",
+  "plan.premium": "མཐོ་རིམ།",
   "plan.loading": "ཕབ་ལེན་བྱེད་བཞིན་པ།",
   "plan.unlimited": "ཚིག་གྲངས་ཚད་མེད།",
   "plan.leftToday": "དེ་རིང་ཚིག་ {n} ལྷག་ཡོད།",
@@ -403,7 +403,7 @@ const bo: Record<keyof typeof en, string> = {
   "editor.scope.selectShorter": "ཆ་ཤས་ཐུང་བ་ཞིག་འདེམས།",
   "editor.scope.selectPart": "ཡི་གེའི་ཆ་ཤས་ཤིག་འདེམས།",
   "editor.locked.title": "དེ་རིང་ཟྭ་བརྒྱབ།",
-  "editor.locked.body": "Free ལ་བསྐྱར་འབྲི། ཡིག་སྒྱུར། འབྲི་བ་བཅས་ཀྱི་ཆེད་ཉིན་རེར་ཚིག་ {limit} ཡོད། དེ་ཚོ་བེད་སྤྱོད་ཟིན། མུ་མཐུད་བེད་སྤྱོད་ཆེད་རིམ་སྤོར་གནང་། བརྡ་སྤྲོད་ཞིབ་བཤེར་ད་དུང་བྱེད་ཐུབ།",
+  "editor.locked.body": "རིན་མེད་ལ་བསྐྱར་འབྲི། ཡིག་སྒྱུར། འབྲི་བ་བཅས་ཀྱི་ཆེད་ཉིན་རེར་ཚིག་ {limit} ཡོད། དེ་ཚོ་བེད་སྤྱོད་ཟིན། མུ་མཐུད་བེད་སྤྱོད་ཆེད་རིམ་སྤོར་གནང་། བརྡ་སྤྲོད་ཞིབ་བཤེར་ད་དུང་བྱེད་ཐུབ།",
   "editor.locked.cta": "རིམ་སྤོར།",
   "editor.extras.left": "བསྐྱར་འབྲི། ཡིག་སྒྱུར། འབྲི་བའི་ཆེད་དེ་རིང་ཚིག་ {limit} ནས་ {remaining} ལྷག་ཡོད།",
 
@@ -415,7 +415,7 @@ const bo: Record<keyof typeof en, string> = {
 
   "editor.humanize.introShort": "སྐྱོ་བའམ་ AI ལྟ་བུའི་ཡི་གེ་ཁྱེད་རང་གིས་བྲིས་པ་ལྟར་བསྒྱུར། བོད་ཡིག་དང་དབྱིན་ཡིག་གཉིས་ཀ",
   "editor.humanize.intro": "སྐྱོ་བའམ་ AI ལྟ་བུའི་ཡི་གེ་ཁྱེད་རང་གིས་བྲིས་པ་ལྟར་བསྒྱུར། དོན་དང་དངོས་ཡོད་གནས་ཚུལ་མི་འགྱུར།",
-  "editor.humanize.premium": "རང་བཞིན་དུ་བསྒྱུར་བ་ Premium ནང་ཡོད། ཚིག་གྲངས་ཚད་མེད་དང་ཡི་གེ་རིང་བ།",
+  "editor.humanize.premium": "རང་བཞིན་དུ་བསྒྱུར་བ་མཐོ་རིམ་ནང་ཡོད། ཚིག་གྲངས་ཚད་མེད་དང་ཡི་གེ་རིང་བ།",
   "editor.humanize.run": "རང་བཞིན་དུ་བསྒྱུར།",
   "editor.humanize.running": "བསྒྱུར་བཞིན་པ།",
   "editor.humanize.done": "ཚར། འོག་ཏུ་ལྟོས།",
@@ -466,7 +466,7 @@ const bo: Record<keyof typeof en, string> = {
   "editor.sa.dialog": "འདེམས་ཟིན་པའི་ཡི་གེའི་ཆེད་དུ་ Yigly",
   "editor.sa.fix": "དག་བཅོས།",
   "editor.sa.close": "ཁ་རྒྱག",
-  "editor.sa.premium": "འདེམས་ཡིག་རོགས་རམ་ནི་ Premium ནང་ཚུད་ཡོད།",
+  "editor.sa.premium": "འདེམས་ཡིག་རོགས་རམ་ནི་མཐོ་རིམ་ནང་ཚུད་ཡོད།",
   "editor.sa.noMistakes": "འདེམས་ཟིན་པའི་ནང་ནོར་འཁྲུལ་མི་འདུག",
   "editor.sa.applied": "བཀོལ་ཟིན།",
   "editor.sa.undo": "ཕྱིར་ལྡོག",

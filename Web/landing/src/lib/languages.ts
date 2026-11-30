@@ -121,3 +121,18 @@ export function searchLanguages(query: string): Language[] {
   if (!q) return LANGUAGES;
   return LANGUAGES.filter((l) => l.name.toLowerCase().includes(q) || l.nativeName.toLowerCase().includes(q));
 }
+
+/**
+ * A language's name in the interface language: the English name in English; in Tibetan, the
+ * language's own name (བོད་སྐད་ for Tibetan, Français for French): we have no Tibetan names for the 95
+ * languages, and an English name is what the Tibetan interface must not show.
+ */
+export function languageLabel(language: Language, locale: "en" | "bo"): string {
+  return locale === "bo" ? language.nativeName : language.name;
+}
+
+/** The other name, shown small next to the label in pickers ("" when both are the same). */
+export function languageSubLabel(language: Language, locale: "en" | "bo"): string {
+  const other = locale === "bo" ? language.name : language.nativeName;
+  return other === languageLabel(language, locale) ? "" : other;
+}

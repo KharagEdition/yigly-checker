@@ -3,7 +3,7 @@
 // Keys are "area.name". Tibetan needs a native speaker's review before it is final.
 // Terms used: ཡིག་སྒྲིག་ཞིབ་བཤེར། grammar check, དག་ཆ། spelling, ཡིག་སྒྱུར། translate,
 // འཆར་གཞི། plan, ཚིག word, ཚེག་བར། syllable, མི་བཟོས་རིག་ནུས། AI.
-// Plan names (Free, Starter, Premium, Enterprise) and brand names stay in Latin script.
+// Brand names stay in Latin script. Plan names are Tibetan in Tibetan (2026-11-30, native review pending).
 // ============================================
 
 import { FAQ } from "@/data/faq";
@@ -222,6 +222,7 @@ const en = {
   "footer.terms": "Terms of Service",
   "footer.notices": "Third-party notices",
   "footer.copyright": "© {year} Yigly Checker by {publisher}. All rights reserved.",
+  "footer.lastUpdated": "Last updated {date}",
 
   // Sign-in
   "auth.signIn": "Sign In",
@@ -397,7 +398,7 @@ const bo: Record<keyof typeof en, string> = {
   "pricing.webAndroid": "དྲ་ཚིགས། Android དང་ Windows",
   "pricing.footnote":
     "བེད་སྤྱོད་ཚིག་གི་གྲངས་ཀྱིས་རྩིས། བོད་ཡིག་ལ་རིག་ནུས་ཀྱི་ལས་ཀ་དབྱིན་ཡིག་ལས་ལྡབ་གསུམ་ཙམ་དགོས་པས། བོད་ཡིག་གི་ཚེག་བར་རེ་རེ་ཚིག་ 3 ལ་རྩིས།",
-  "pricing.free.name": "Free",
+  "pricing.free.name": "རིན་མེད།",
   "pricing.free.desc": "ཉིན་རེར་ཡི་གེ་ཐུང་ངུ་ཞིབ་བཤེར།",
   "pricing.free.words": "ཉིན་རེར་ཚིག་ 5,000",
   "pricing.free.sub": "དེའི་ནང་ནས་བསྐྱར་འབྲི་དང་ཡིག་སྒྱུར། རྩོམ་འབྲི་ལ་ཚིག་ 200 བར།",
@@ -405,23 +406,23 @@ const bo: Record<keyof typeof en, string> = {
   "pricing.free.f2": "བརྗོད་སྟངས་མི་འདྲ་བར་བསྐྱར་འབྲི།",
   "pricing.free.f3": "སྐད་ཡིག་ 95 བར་ཡིག་སྒྱུར།",
   "pricing.free.f4": "ཐེངས་རེར་ཡིག་འབྲུ་ 500 བར།",
-  "pricing.starter.name": "Starter",
+  "pricing.starter.name": "འགོ་རྩོམ།",
   "pricing.starter.desc": "སློབ་ཕྲུག་དང་རྒྱུན་དུ་ཡི་གེ་འབྲི་མཁན་ཚོའི་ཉིན་རེའི་ཞིབ་བཤེར།",
   "pricing.starter.words": "ཟླ་རེར་ཚིག་ 200,000",
   "pricing.starter.sub": "དབྱིན་ཡིག་ A4 ཤོག་ངོས་ 400 ཙམ།",
-  "pricing.starter.f1": "Free ནང་གི་ཚང་མ།",
+  "pricing.starter.f1": "རིན་མེད་ནང་གི་ཚང་མ།",
   "pricing.starter.f2": "ཐེངས་རེར་ཡིག་འབྲུ་ 2,000 བར།",
   "pricing.starter.f3": "ཚིག་ཉིན་རེར་མིན་པར་ཟླ་བ་ཧྲིལ་པོར་བེད་སྤྱོད་ཆོག",
-  "pricing.premium.name": "Premium",
+  "pricing.premium.name": "མཐོ་རིམ།",
   "pricing.premium.desc": "ཡི་གེ་མང་པོ་འབྲི་མཁན་གྱི་རྩོམ་པ་པོ་ཚོའི་ཆེད་དུ།",
   "pricing.premium.words": "ཚིག་ཚད་མེད།",
-  "pricing.premium.f1": "Starter ནང་གི་ཚང་མ།",
+  "pricing.premium.f1": "འགོ་རྩོམ་ནང་གི་ཚང་མ།",
   "pricing.premium.f2": "Humanizer དང་ “ངའི་བརྗོད་སྟངས།”",
   "pricing.premium.f3": "ཐེངས་རེར་ཡིག་འབྲུ་ 5,000 བར།",
-  "pricing.enterprise.name": "Enterprise",
+  "pricing.enterprise.name": "ཚོགས་པ།",
   "pricing.enterprise.desc": "སློབ་གྲྭ་དང་ཚོགས་པའི་ཆེད་དུ།",
   "pricing.enterprise.words": "ཁྱེད་ཀྱི་རུ་ཁག་ལ་འཚམ་པའི་ཚད་གཞི།",
-  "pricing.enterprise.f1": "Premium ནང་གི་ཚང་མ།",
+  "pricing.enterprise.f1": "མཐོ་རིམ་ནང་གི་ཚང་མ།",
   "pricing.enterprise.f2": "རུ་ཁག་ཧྲིལ་པོའི་ཐོ་ཁོངས།",
   "pricing.enterprise.f3": "སྒྲིག་འཛུགས་ལ་རོགས་རམ།",
 
@@ -435,7 +436,7 @@ const bo: Record<keyof typeof en, string> = {
     "Yigly Checker ནི་བོད་ཡིག་དང་དབྱིན་ཡིག་གི་ཆེད་དུ་བཟོས་པའི་མི་བཟོས་རིག་ནུས་ཡིག་རྩོམ་རོགས་རམ་པ་ཞིག་ཡིན། དེས་ཡིག་སྒྲིག་དང་དག་ཆ། ཚེག་ཤད་སོགས་ཞིབ་བཤེར་བྱེད་པ་དང་། བརྗོད་ཚུལ་ལེགས་སྒྲིག བོད་ཡིག་དང་དབྱིན་ཡིག་སོགས་སྐད་ཡིག་གཞན་དག་བར་ཡིག་སྒྱུར། ཡི་གེ་རང་བཞིན་དུ་ཀློག་བདེ་བར་བསྐྱར་འབྲི་བཅས་བྱེད་ཐུབ། དྲ་ཚིགས་དང་ཁ་པར་མཉེན་ཆས་གཉིས་ཀའི་ཐོག་བེད་སྤྱོད་ཐུབ།",
   "faq.free.q": "Yigly Checker རིན་མེད་ཡིན་ནམ།",
   "faq.free.a":
-    "ཡིན། Free འཆར་གཞིར་ཡིག་སྒྲིག་ཞིབ་བཤེར་ལ་ཉིན་རེར་ཚིག་ 5,000 ཡོད་ལ། དེའི་ནང་ནས་བསྐྱར་འབྲི་དང་ཡིག་སྒྱུར། རྩོམ་འབྲི་ལ་ཚིག་ 200 བར་བེད་སྤྱོད་ཆོག Starter ལ་ཟླ་རེར་ཚིག་ 200,000 ཡོད། Premium ལ་ཚིག་ཚད་མེད་དང་ Humanizer ཡོད། བོད་ཡིག་གི་ཚེག་བར་རེ་རེ་ཚིག་ 3 ལ་རྩིས།",
+    "ཡིན། རིན་མེད་འཆར་གཞིར་ཡིག་སྒྲིག་ཞིབ་བཤེར་ལ་ཉིན་རེར་ཚིག་ 5,000 ཡོད་ལ། དེའི་ནང་ནས་བསྐྱར་འབྲི་དང་ཡིག་སྒྱུར། རྩོམ་འབྲི་ལ་ཚིག་ 200 བར་བེད་སྤྱོད་ཆོག འགོ་རྩོམ་ལ་ཟླ་རེར་ཚིག་ 200,000 ཡོད། མཐོ་རིམ་ལ་ཚིག་ཚད་མེད་དང་ Humanizer ཡོད། བོད་ཡིག་གི་ཚེག་བར་རེ་རེ་ཚིག་ 3 ལ་རྩིས།",
   "faq.honorifics.q": "Yigly Checker གྱིས་བོད་ཡིག་གི་ཞེ་ས་ཞིབ་བཤེར་བྱེད་ཐུབ་བམ།",
   "faq.honorifics.a":
     "ཐུབ། ཡིག་སྒྲིག་ཞིབ་བཤེར་གྱིས་ཁྱེད་ཀྱི་ཡི་གེའི་ཞེ་སའི་རིམ་པ་ངོས་འཛིན་བྱེད། བརྗོད་ཚུལ་གྱི་གྲོས་འགོས་རྒན་རབས་དང་དགེ་རྒན། ཉོ་མཁན་ལ་འཚམ་པའི་ཞེ་སའི་བརྗོད་སྟངས་སུ་འཕྲིན་བསྐྱར་འབྲི་བྱེད་ཐུབ།",
@@ -444,7 +445,7 @@ const bo: Record<keyof typeof en, string> = {
     "བོད་ཡིག་དང་དབྱིན་ཡིག་ཕན་ཚུན་ཡིག་སྒྱུར་བྱེད་ཐུབ། དེ་མིན་ཧིན་དི་དང་བལ་ཡིག རྒྱ་ཡིག་སོགས་སྐད་ཡིག་གཞན་མང་པོ་ཡང་ཡིག་སྒྱུར་བྱེད་ཐུབ།",
   "faq.humanizer.q": "Humanizer གྱིས་ཅི་ཞིག་བྱེད་དམ།",
   "faq.humanizer.a":
-    "Humanizer གྱིས་ཁྱེད་ཀྱིས་བདམས་པའི་བརྗོད་སྟངས་ཏེ། རང་བཞིན་དང་མཁས་པ། སྒྲུང་མཁན། མདོར་བསྡུས། ཡང་ན་ཁྱེད་རང་གི་འབྲི་སྟངས་ཐོག་ཡི་གེ་རང་བཞིན་དུ་ཀློག་བདེ་བར་བསྐྱར་འབྲི་བྱེད། ཡི་གེའི་དོན་དང་དོན་དངོས་མི་འགྱུར། དེ་ནི་ Premium འཆར་གཞིའི་ཁོངས་སུ་གཏོགས།",
+    "Humanizer གྱིས་ཁྱེད་ཀྱིས་བདམས་པའི་བརྗོད་སྟངས་ཏེ། རང་བཞིན་དང་མཁས་པ། སྒྲུང་མཁན། མདོར་བསྡུས། ཡང་ན་ཁྱེད་རང་གི་འབྲི་སྟངས་ཐོག་ཡི་གེ་རང་བཞིན་དུ་ཀློག་བདེ་བར་བསྐྱར་འབྲི་བྱེད། ཡི་གེའི་དོན་དང་དོན་དངོས་མི་འགྱུར། དེ་ནི་མཐོ་རིམ་འཆར་གཞིའི་ཁོངས་སུ་གཏོགས།",
   "faq.otherApps.q": "ངའི་ཁ་པར་གྱི་མཉེན་ཆས་གཞན་ནང་བེད་སྤྱོད་ཐུབ་བམ།",
   "faq.otherApps.a":
     "Android ཐོག་ཐུབ། མཉེན་ཆས་གང་རུང་ནང་ཡི་གེ་རྒྱག་སྐབས་མཐེབ་གཅུས་ལྡིང་པོ་ཞིག་མངོན་ཞིང་། རྙེད་པའི་ནོར་འཁྲུལ་སྟོན་པ་དང་། བཅོས་ཟིན་པའི་ཡི་གེ་ས་སྒོ་དེའི་ནང་བསྐྱར་དུ་འབྲི།",
@@ -488,6 +489,7 @@ const bo: Record<keyof typeof en, string> = {
   // English until a native speaker reviews a Tibetan label (a licence notice, read in English).
   "footer.notices": "Third-party notices",
   "footer.copyright": "© {year} {publisher} གྱི་ Yigly Checker། པར་དབང་ཡོངས་རྫོགས་ཉར་ཡོད།",
+  "footer.lastUpdated": "མཐའ་མའི་གསར་བསྒྱུར། {date}",
 
   // Sign-in
   "auth.signIn": "ནང་འཛུལ།",
@@ -507,7 +509,7 @@ const bo: Record<keyof typeof en, string> = {
   "login.translation": "ཡིག་སྒྱུར།",
   "login.generation": "རིག་ནུས་ཀྱིས་རྩོམ་འབྲི།",
   "login.withGoogle": "Google གིས་ནང་འཛུལ།",
-  "login.freeNote": "Free འཆར་གཞི། ཉིན་རེར་ཚིག་ 5,000 • བུ་ལོན་ཁཱ་ཌི་མི་དགོས།",
+  "login.freeNote": "རིན་མེད་འཆར་གཞི། ཉིན་རེར་ཚིག་ 5,000 • བུ་ལོན་ཁཱ་ཌི་མི་དགོས།",
   "login.requiredTitle": "ནང་འཛུལ་དགོས།",
   "login.requiredBody": "ནུས་པ་འདི་བེད་སྤྱོད་པར་ནང་འཛུལ་གནང་།",
 
