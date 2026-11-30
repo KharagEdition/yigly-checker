@@ -361,6 +361,15 @@ button:disabled {
   color: var(--muted);
 }
 
+.chip-basic {
+  margin-left: 8px;
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
 .diff {
   margin: 2px 0 4px;
   font-size: 15px;

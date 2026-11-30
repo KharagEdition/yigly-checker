@@ -149,6 +149,16 @@ describe("CardWindow", () => {
     expect(screen.queryByText(/AI check unavailable/)).toBeNull();
   });
 
+  it("marks the instant rules' fixes as Basic check, and only those", () => {
+    // Without the mark the rule fixes looked exactly like the AI's, so the instant check seemed off.
+    const [ai, rule] = view().cards;
+    render(<CardWindow view={view({ cards: [ai, { ...rule, basic: true }] })} />);
+    expect(screen.getAllByText("Basic check")).toHaveLength(1);
+    const ruleCard = screen.getByText("an").closest("article")!;
+    expect(ruleCard.textContent).toContain("Basic check");
+    expect(screen.getByText("have").closest("article")!.textContent).not.toContain("Basic check");
+  });
+
   it("says how to check again: by the pill, or as you type when that is on", () => {
     const none = { cards: [], count: 0, pill: "all_good" as const };
     const { rerender } = render(<CardWindow view={view(none)} />);
