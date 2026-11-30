@@ -6,6 +6,7 @@ import type { AccountState } from "../bg/wire";
 import type { SiteInfo } from "../content/site";
 import { num, t, type MessageKey } from "../i18n";
 import { hostOff, withSite, type Settings, type SettingsStore } from "../settings";
+import { VersionLine } from "./version";
 import type { Ask } from "./ask";
 
 export const PLANS_URL = `${__YIGLY_WEBSITE__}/#pricing`;
@@ -104,11 +105,14 @@ export function Popup({ ask, settings: store, site: getSite, openOptions }: Popu
   if (!state || !settings) return <main class="popup" aria-busy="true" />;
 
   const footer = (
-    <p class="links">
-      <button type="button" class="link" onClick={openOptions}>
-        {t("popup.options")}
-      </button>
-    </p>
+    <>
+      <p class="links">
+        <button type="button" class="link" onClick={openOptions}>
+          {t("popup.options")}
+        </button>
+      </p>
+      <VersionLine />
+    </>
   );
 
   if (!state.signedIn) {

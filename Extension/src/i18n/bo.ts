@@ -6,6 +6,8 @@ import type { MessageKey } from "./en";
 
 export const bo: Partial<Record<MessageKey, string>> = {
   "app.name": "Yigly Checker", // web
+  "app.version": "པར་གཞི་ {version}", // new 2026-11-30, native review
+  "app.versionBuilt": "པར་གཞི་ {version} · {date} ལ་བཟོས།", // new 2026-11-30, native review
 
   // pill
   "pill.check": "ཞིབ་བཤེར།",

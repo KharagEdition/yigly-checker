@@ -265,6 +265,7 @@ extension-signin).
 | Fair use / plans / upgrade links | `u/content/fair-use-note.test.ts`, `u/ui/popup.test.tsx`, `e/behaviour.spec.ts` (EXT-10, EXT-20 See plans), `e/check.spec.ts` (plan limit), `e/selection.spec.ts` (403 `PREMIUM_REQUIRED`) | — | 2026-11-30 (#333) | — |
 | Feedback | `u/core/feedback.test.ts`, `e/tools.spec.ts` (EXT-14) | — | 2026-11-17 (#206) | Tibetan feedback-form strings stay English on purpose |
 | Settings, popup, options, dark mode | `u/ui/{popup,options,options-dictionary}.test.tsx`, `u/settings.test.ts`, `u/overlay/theme.test.ts`, `e/controls.spec.ts`, `e/smoke.spec.ts` (permissions) | — | 2026-11-18 (#245) | — |
+| Version line (version + build date) in Options and popup | `u/ui/version.test.tsx` (en/bo, UTC, no date, `resolveBuildDate`), `u/ui/pages-css.test.ts` (bundled Tibetan font on body before system-ui, Tibetan ≥ 14 px) | `npm run build`, open Options and the popup: "Version 0.1.0 · built <commit date>" | 2026-11-30 (Tibetan layout round) | — |
 | UI language English ↔ Tibetan | `u/i18n.test.ts`, `e/controls.spec.ts` (Tibetan UI, bundled Tibetan font) | dev profile | 2026-11-30 (#338/#339 links) | `bo.ts` drafts need native review |
 | Analytics events | none | — | — | **extension sends no analytics events** (decision 11: no analytics in v1) |
 | Store release | none | real-site checklist before each release (§3.6) | never released | store accounts + real extension IDs pending (phase 8) |
