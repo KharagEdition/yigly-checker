@@ -10,9 +10,10 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useInView } from "react-intersection-observer";
 import { CheckCircle2, Sparkles, type LucideIcon } from "lucide-react";
 import { graphemes, usePrefersReducedMotion } from "@/lib/demo-animation";
+import { useT, type MessageKey } from "@/lib/i18n";
 
 export interface AppFixDemoProps {
-  appName: string;
+  appName: MessageKey;
   AppIcon: LucideIcon;
   /** Tailwind classes for the app icon tile (background + text color). */
   appIconClass: string;
@@ -22,7 +23,7 @@ export interface AppFixDemoProps {
   /** The text after the fix, split so changed parts can be highlighted. */
   after: { text: string; changed?: boolean }[];
   /** The suggestion card's title, e.g. "Fix grammar and spelling". */
-  suggestionTitle: string;
+  suggestionTitle: MessageKey;
 }
 
 type Phase = "idle" | "select" | "suggest" | "press" | "apply" | "hold";
@@ -59,6 +60,7 @@ export default function AppFixDemo({
   after,
   suggestionTitle,
 }: AppFixDemoProps) {
+  const t = useT();
   const reducedMotion = usePrefersReducedMotion();
   const { ref, inView } = useInView({ threshold: 0.35 });
 
@@ -111,7 +113,7 @@ export default function AppFixDemo({
           <span className={`w-8 h-8 rounded-lg flex items-center justify-center ${appIconClass}`}>
             <AppIcon size={18} />
           </span>
-          <span className="text-sm font-medium text-foreground-secondary">{appName}</span>
+          <span className="text-sm font-medium text-foreground-secondary">{t(appName)}</span>
         </div>
 
         <div className="relative px-6 py-6 min-h-[170px]">
@@ -163,7 +165,7 @@ export default function AppFixDemo({
           <div className="border-l-2 border-primary pl-4">
             <p className="flex items-center gap-2 text-sm font-semibold text-primary mb-2">
               <Sparkles size={16} />
-              {suggestionTitle}
+              {t(suggestionTitle)}
             </p>
             <p className={`text-foreground-secondary ${tibetan ? "font-tibetan text-lg leading-loose" : "text-sm leading-relaxed"}`}>
               {after.map((part, i) =>
@@ -184,9 +186,9 @@ export default function AppFixDemo({
                     : "bg-surface border border-border text-foreground"
                 }`}
               >
-                Accept
+                {t("feature.accept")}
               </span>
-              <span className="text-xs text-foreground-tertiary">Dismiss</span>
+              <span className="text-xs text-foreground-tertiary">{t("feature.dismiss")}</span>
               {/* Cursor travels to Accept */}
               <Cursor
                 className={`absolute transition-all duration-700 ${

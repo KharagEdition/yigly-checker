@@ -217,8 +217,8 @@ export function LoginPrompt({ onSignIn, isLoading = false, className = "" }: Log
 
           <p className="text-xs text-foreground-tertiary text-center mt-5">
             {t("auth.terms")}{" "}
-            <Link href={TERMS_URL} className="underline">Terms</Link> ·{" "}
-            <Link href={PRIVACY_URL} className="underline">Privacy</Link>
+            <Link href={TERMS_URL} className="underline">{t("footer.terms")}</Link> ·{" "}
+            <Link href={PRIVACY_URL} className="underline">{t("footer.privacy")}</Link>
           </p>
           <p className="text-xs text-foreground-tertiary text-center mt-2">{t("login.freeNote")}</p>
         </div>

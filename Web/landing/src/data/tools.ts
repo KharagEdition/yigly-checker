@@ -3,13 +3,19 @@
 // and Tibetan examples need a native speaker's review (see docs/seo/PLAN.md).
 
 import type { FaqItem } from "./faq";
+import type { MessageKey } from "@/lib/i18n";
 
 /** Which live widget the page embeds (free try, no sign-in) — or none. */
 export type ToolWidget =
   | { kind: "grammar"; placeholder: string; sample: string }
   | { kind: "translate"; source: "en" | "bo"; target: "en" | "bo"; placeholder: string; sample: string }
-  | { kind: "tone"; tone: "formal" | "standard" | "simple"; actionLabel: string; placeholder: string; sample: string }
+  | { kind: "tone"; tone: "formal" | "standard" | "simple"; actionLabel: MessageKey; placeholder: string; sample: string }
   | { kind: "none" };
+
+/** Message key of a tool's short name, "tool.<slug>.name" (src/lib/i18n/messages/tools.ts). */
+export function toolNameKey(slug: string): MessageKey {
+  return `tool.${slug}.name` as MessageKey;
+}
 
 export interface ToolExample {
   label: string;
@@ -190,7 +196,7 @@ export const TOOLS: ToolPage[] = [
     widget: {
       kind: "tone",
       tone: "formal",
-      actionLabel: "Make it respectful",
+      actionLabel: "demo.moreRespectful",
       placeholder: "Paste a Tibetan message to rewrite in honorific (ཞེ་ས)…",
       sample: "ཁྱོད་སང་ཉིན་ཡོང་གི་ཡིན་ནམ།",
     },
@@ -223,7 +229,7 @@ export const TOOLS: ToolPage[] = [
     widget: {
       kind: "tone",
       tone: "simple",
-      actionLabel: "Rewrite",
+      actionLabel: "editor.rewrite",
       placeholder: "Paste a sentence to rewrite…",
       sample: "Things didn't really go the way that we had planned, so we will need to check the numbers again later.",
     },

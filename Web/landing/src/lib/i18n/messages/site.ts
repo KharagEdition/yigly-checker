@@ -237,6 +237,27 @@ const en = {
   "login.freeNote": "Free plan: 5,000 words a day • No credit card needed",
   "login.requiredTitle": "Sign In Required",
   "login.requiredBody": "Sign in to use this feature",
+
+  // Home page demos (the sample text itself stays as written)
+  "demo.example": "Example {n} of {total}",
+  "demo.lang.tibetan": "Tibetan",
+  "demo.lang.english": "English",
+  "demo.checking": "Checking your text…",
+  "demo.issueLeft": "{n} issue left",
+  "demo.issuesLeft": "{n} issues left",
+  "demo.doneOne": "No issues found — {n} fix applied",
+  "demo.done": "No issues found — {n} fixes applied",
+  "demo.app.message": "Message",
+  "demo.improveClarity": "Improve clarity",
+  "demo.moreRespectful": "Make it more respectful",
+  "demo.compose": "Compose",
+  "demo.reviewSuggestions": "Review suggestions",
+
+  // Theme toggle
+  "theme.toLight": "Switch to light mode",
+  "theme.toDark": "Switch to dark mode",
+  "theme.light": "Light mode",
+  "theme.dark": "Dark mode",
 };
 
 const bo: Record<keyof typeof en, string> = {
@@ -476,6 +497,25 @@ const bo: Record<keyof typeof en, string> = {
   "login.freeNote": "Free འཆར་གཞི། ཉིན་རེར་ཚིག་ 5,000 • བུ་ལོན་ཁཱ་ཌི་མི་དགོས།",
   "login.requiredTitle": "ནང་འཛུལ་དགོས།",
   "login.requiredBody": "ནུས་པ་འདི་བེད་སྤྱོད་པར་ནང་འཛུལ་གནང་།",
+
+  "demo.example": "དཔེ་ {n} / {total}",
+  "demo.lang.tibetan": "བོད་ཡིག",
+  "demo.lang.english": "དབྱིན་ཡིག",
+  "demo.checking": "ཞིབ་བཤེར་བྱེད་བཞིན་པ།",
+  "demo.issueLeft": "ནོར་འཁྲུལ་ {n} ལྷག་ཡོད།",
+  "demo.issuesLeft": "ནོར་འཁྲུལ་ {n} ལྷག་ཡོད།",
+  "demo.doneOne": "ནོར་འཁྲུལ་མེད། བཅོས་ས་ {n} བཅོས་ཟིན།",
+  "demo.done": "ནོར་འཁྲུལ་མེད། བཅོས་ས་ {n} བཅོས་ཟིན།",
+  "demo.app.message": "འཕྲིན་ཡིག",
+  "demo.improveClarity": "གསལ་ཚད་ལེགས་བཅོས།",
+  "demo.moreRespectful": "ཞེ་སའི་བརྗོད་སྟངས་སུ་སྒྱུར།",
+  "demo.compose": "ཡི་གེ་འབྲི།",
+  "demo.reviewSuggestions": "གྲོས་འགོ་བསྐྱར་ཞིབ།",
+
+  "theme.toLight": "དཀར་མདོག་རྣམ་པར་སྒྱུར།",
+  "theme.toDark": "ནག་མདོག་རྣམ་པར་སྒྱུར།",
+  "theme.light": "དཀར་མདོག་རྣམ་པ།",
+  "theme.dark": "ནག་མདོག་རྣམ་པ།",
 };
 
 export const siteMessages = { en, bo };

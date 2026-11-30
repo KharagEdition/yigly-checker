@@ -7,8 +7,10 @@
 import React, { useEffect, useState } from "react";
 import { Moon, Sun } from "lucide-react";
 import { getTheme, setTheme, type Theme } from "@/lib/theme";
+import { useT } from "@/lib/i18n";
 
 export function ThemeToggle({ className = "" }: { className?: string }) {
+  const t = useT();
   // null until mounted: the server can't know the theme, so render a neutral button first.
   const [theme, setThemeState] = useState<Theme | null>(null);
 
@@ -28,8 +30,8 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
     <button
       type="button"
       onClick={toggle}
-      aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
-      title={isDark ? "Light mode" : "Dark mode"}
+      aria-label={isDark ? t("theme.toLight") : t("theme.toDark")}
+      title={isDark ? t("theme.light") : t("theme.dark")}
       className={`inline-flex items-center justify-center w-9 h-9 rounded-md text-foreground-secondary hover:text-foreground hover:bg-interactive-hover transition-all ${className}`}
     >
       {theme === null ? (

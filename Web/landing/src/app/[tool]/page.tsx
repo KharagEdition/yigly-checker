@@ -9,8 +9,9 @@ import Footer from "../component/Footer";
 import MobileAssistantDemo from "../component/MobileAssistantDemo";
 import FreeTryWidget from "@/components/tools/FreeTryWidget";
 import { BreadcrumbStructuredData, FaqStructuredData } from "@/components/seo/StructuredData";
-import { TOOLS, getTool } from "@/data/tools";
+import { TOOLS, getTool, toolNameKey } from "@/data/tools";
 import { PLAY_STORE_URL } from "@/lib/config";
+import { BreadcrumbNav, EnglishOnly, T, TibetanOnly } from "@/components/T";
 
 export const dynamicParams = false;
 
@@ -52,13 +53,16 @@ export default async function ToolPage({ params }: { params: Promise<{ tool: str
       <main className="pt-24 md:pt-28">
         {/* Hero + tool */}
         <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
-          <nav aria-label="Breadcrumb" className="text-sm text-foreground-tertiary mb-6">
+          <BreadcrumbNav className="text-sm text-foreground-tertiary mb-6">
             <Link href="/" className="hover:text-primary">
-              Home
+              <T k="tool.home" />
             </Link>
             <span className="mx-2">/</span>
-            <span className="text-foreground-secondary">{tool.name}</span>
-          </nav>
+            <span className="text-foreground-secondary"><T k={toolNameKey(tool.slug)} /></span>
+          </BreadcrumbNav>
+          <TibetanOnly>
+            <p className="mb-4 text-sm text-foreground-secondary bg-surface border border-border rounded-lg px-3 py-2"><T k="tool.englishOnly" /></p>
+          </TibetanOnly>
           <h1 className="text-4xl md:text-5xl font-bold text-foreground tracking-tight mb-5">{tool.h1}</h1>
           <p className="text-lg md:text-xl text-foreground-secondary leading-relaxed mb-10 max-w-3xl">{tool.intro}</p>
 
@@ -73,14 +77,13 @@ export default async function ToolPage({ params }: { params: Promise<{ tool: str
                   data-cta-location="tool_hero"
                   className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-foreground text-background font-semibold hover:opacity-90"
                 >
-                  Get it on Google Play <ArrowRight size={18} />
+                  <T k="tool.getOnPlay" /> <ArrowRight size={18} />
                 </a>
                 <p className="text-sm text-foreground-secondary">
-                  No Android phone?{" "}
+                  <T k="tool.noAndroid" />{" "}
                   <Link href="/writing" className="text-primary hover:underline">
-                    Use the web editor
+                    <T k="tool.useWebEditor" />
                   </Link>
-                  .
                 </p>
               </div>
               <MobileAssistantDemo />
@@ -90,11 +93,11 @@ export default async function ToolPage({ params }: { params: Promise<{ tool: str
               <div>
                 {tool.premium && (
                   <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-warning mb-2">
-                    <Crown size={14} /> Premium feature
+                    <Crown size={14} /> <T k="tool.premiumFeature" />
                   </span>
                 )}
                 <p className="text-foreground font-medium">
-                  {tool.premium ? "Available in the editor on the Premium plan." : "Free in the editor with a Yigly Checker account."}
+                  <T k={tool.premium ? "tool.premiumBody" : "tool.freeBody"} />
                 </p>
               </div>
               <div className="flex flex-wrap gap-3">
@@ -104,7 +107,7 @@ export default async function ToolPage({ params }: { params: Promise<{ tool: str
                   data-cta-location="tool_hero"
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-on-primary font-medium hover:bg-primary-hover"
                 >
-                  Open the editor <ArrowRight size={16} />
+                  <T k="tool.openEditor" /> <ArrowRight size={16} />
                 </Link>
                 {tool.premium && (
                   <Link
@@ -114,7 +117,7 @@ export default async function ToolPage({ params }: { params: Promise<{ tool: str
                     data-paywall-trigger="feature"
                     className="inline-flex items-center px-5 py-2.5 rounded-lg border border-border text-foreground font-medium hover:bg-surface-hover"
                   >
-                    See plans
+                    <T k="editor.seePlans" />
                   </Link>
                 )}
               </div>
@@ -125,7 +128,7 @@ export default async function ToolPage({ params }: { params: Promise<{ tool: str
         {/* What it does */}
         <section className="bg-surface border-y border-border">
           <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-            <h2 className="text-2xl md:text-3xl font-bold text-foreground tracking-tight mb-8">What it does</h2>
+            <h2 className="text-2xl md:text-3xl font-bold text-foreground tracking-tight mb-8"><T k="tool.whatItDoes" /></h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               {tool.highlights.map((h) => (
                 <div key={h.title} className="bg-surface-elevated border border-border rounded-xl p-5">
@@ -140,7 +143,7 @@ export default async function ToolPage({ params }: { params: Promise<{ tool: str
         {/* How it works + examples */}
         <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-16 grid grid-cols-1 lg:grid-cols-2 gap-12">
           <div>
-            <h2 className="text-2xl md:text-3xl font-bold text-foreground tracking-tight mb-6">How to use it</h2>
+            <h2 className="text-2xl md:text-3xl font-bold text-foreground tracking-tight mb-6"><T k="tool.howToUse" /></h2>
             <ol className="space-y-4">
               {tool.steps.map((s, i) => (
                 <li key={i} className="flex gap-4">
@@ -154,7 +157,7 @@ export default async function ToolPage({ params }: { params: Promise<{ tool: str
           </div>
           {tool.examples && tool.examples.length > 0 && (
             <div>
-              <h2 className="text-2xl md:text-3xl font-bold text-foreground tracking-tight mb-6">Examples</h2>
+              <h2 className="text-2xl md:text-3xl font-bold text-foreground tracking-tight mb-6"><T k="tool.examples" /></h2>
               <div className="space-y-4">
                 {tool.examples.map((ex) => (
                   <div key={ex.label} className="border border-border rounded-xl p-4 bg-surface-elevated">
@@ -175,17 +178,17 @@ export default async function ToolPage({ params }: { params: Promise<{ tool: str
           <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
             <div className="rounded-2xl bg-[#1155cc] text-white p-8 md:p-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
               <div>
-                <h2 className="text-2xl font-bold mb-2">Check Tibetan everywhere you write</h2>
+                <h2 className="text-2xl font-bold mb-2"><T k="tool.ctaTitle" /></h2>
                 <p className="text-white/85">
-                  Use the full editor on the web, or the Android app that checks as you type in any app.
+                  <T k="tool.ctaBody" />
                 </p>
               </div>
               <div className="flex flex-wrap gap-3">
                 <Link href="/writing" data-cta="open_editor" data-cta-location="tool_footer" className="px-5 py-2.5 rounded-lg bg-white text-[#1155cc] font-semibold">
-                  Open the editor
+                  <T k="tool.openEditor" />
                 </Link>
                 <a href={PLAY_STORE_URL} data-cta="play_store" data-cta-location="tool_footer" className="px-5 py-2.5 rounded-lg border border-white/40 font-semibold hover:bg-white/10">
-                  Android app
+                  <T k="tool.androidApp" />
                 </a>
               </div>
             </div>
@@ -195,7 +198,7 @@ export default async function ToolPage({ params }: { params: Promise<{ tool: str
         {/* FAQ */}
         <section className="bg-surface border-t border-border">
           <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-            <h2 className="text-2xl md:text-3xl font-bold text-foreground tracking-tight mb-6">Questions</h2>
+            <h2 className="text-2xl md:text-3xl font-bold text-foreground tracking-tight mb-6"><T k="tool.questions" /></h2>
             <div className="divide-y divide-border border-y border-border">
               {tool.faqs.map((f) => (
                 <details key={f.question} className="group py-4">
@@ -213,7 +216,7 @@ export default async function ToolPage({ params }: { params: Promise<{ tool: str
         {/* Related tools */}
         {related.length > 0 && (
           <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-            <h2 className="text-xl font-bold text-foreground mb-5">More Tibetan writing tools</h2>
+            <h2 className="text-xl font-bold text-foreground mb-5"><T k="tool.moreTools" /></h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {related.map((r) => (
                 <Link
@@ -221,8 +224,10 @@ export default async function ToolPage({ params }: { params: Promise<{ tool: str
                   href={`/${r.slug}`}
                   className="border border-border rounded-xl p-4 bg-surface-elevated hover:border-primary transition-colors"
                 >
-                  <span className="font-semibold text-foreground">{r.name}</span>
-                  <span className="block text-sm text-foreground-secondary mt-1 line-clamp-2">{r.metaDescription}</span>
+                  <span className="font-semibold text-foreground"><T k={toolNameKey(r.slug)} /></span>
+                  <EnglishOnly>
+                    <span className="block text-sm text-foreground-secondary mt-1 line-clamp-2">{r.metaDescription}</span>
+                  </EnglishOnly>
                 </Link>
               ))}
             </div>
