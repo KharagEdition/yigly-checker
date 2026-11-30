@@ -107,7 +107,10 @@ test.describe("textarea", () => {
     await t.pressSequentially(" typed while checking");
     await page.waitForTimeout(1200);
     expect(await checks()).toHaveLength(1);
-    await expect(marks(page)).toHaveCount(0);
+    // No full-check underline: the stale answer was dropped. The instant check (on by default) still
+    // marks, dashed, "recieve" (a misspelling) and "typed" (a sentence starting lowercase).
+    await expect(overlay(page).locator(".mark:not(.mark-basic)")).toHaveCount(0);
+    await expect(overlay(page).locator(".mark.mark-basic")).toHaveCount(2);
   });
 
   test("a React-style controlled field keeps the accepted fix", async ({ context, worker }) => {

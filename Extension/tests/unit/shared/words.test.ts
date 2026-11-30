@@ -8,7 +8,7 @@ import { himalayanWords } from "../../../../shared/basic-check/words";
 const raw = JSON.parse(readFileSync(resolve(process.cwd(), "../shared/basic-check/himalayan-words.json"), "utf8")) as Record<string, string[] | string>;
 const openRaw = JSON.parse(readFileSync(resolve(process.cwd(), "../shared/basic-check/himalayan-words-open.json"), "utf8")) as Record<string, string[] | string>;
 const lists = [
-  ...["given_names", "places", "terms", "foods"].map((k) => [k, raw[k] as string[]] as const),
+  ...["given_names", "places", "terms", "foods", "everyday"].map((k) => [k, raw[k] as string[]] as const),
   ...["names_open", "places_open"].map((k) => [k, openRaw[k] as string[]] as const),
 ];
 
@@ -100,7 +100,7 @@ describe("with the list, Harper's spell checker leaves these words alone (and wi
       await known.importWords(himalayanWords());
       const all = himalayanWords();
       // The list really does something: without it, Harper flags most of the hand-written words.
-      const handWritten = lists.slice(0, 4).flatMap(([, ws]) => ws);
+      const handWritten = lists.slice(0, 5).flatMap(([, ws]) => ws);
       expect((await flaggedWords(plain, handWritten)).length).toBeGreaterThan(300);
       expect(await flaggedWords(known, all)).toEqual([]);
     });

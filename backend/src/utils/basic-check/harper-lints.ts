@@ -2,9 +2,13 @@
 // check (modules/grammar/quick.service.ts) and, through shared/basic-check/basic.ts, by the extension,
 // web app and desktop app. Harper (Automattic, Apache-2.0) itself is loaded by each caller.
 //
-// Only the rule groups that were right 75–100% of the time on the benchmark's 354 English cases are
-// used (docs/ai-models/ENGLISH-OPEN-SOURCE-ENGINES.md §4): spelling is left out because its dictionary
-// flags Tibetan names and British spellings.
+// Two outputs:
+// - toCorrections: sure fixes from the rule groups in BASIC_KINDS (grammar, agreement, capitals,
+//   word use, punctuation; docs/ai-models/HARPER-SPELLING-FRESH-CASES.md §6).
+// - spellingIssues: misspelt words as possible issues (the user picks one of Harper's options, or
+//   keeps the word), never a one-click fix: Harper's first suggestion is right only about half the
+//   time. Guards keep names and loan words alone: capitalised words, short words, words Harper knows
+//   with a capital, and code, links and addresses are never flagged.
 
 /** The fields of a correction this file fills (a subset of the API's GrammarCorrection). */
 export interface LintCorrection {
@@ -17,8 +21,41 @@ export interface LintCorrection {
   confidence: number;
 }
 
-/** Harper lint kinds that are shown. Precision on the benchmark: 85, 93, 97, 75, 100 %. */
-export const BASIC_KINDS: ReadonlySet<string> = new Set(["Grammar", "Miscellaneous", "Redundancy", "Usage", "BoundaryError"]);
+/**
+ * Harper lint kinds shown as fixes. Right on the fresh English cases (British, names list; 2026-11-30):
+ * Grammar 13/17, Miscellaneous 12/13, Redundancy 8/8, Usage 4/5, BoundaryError 3/3, Agreement 7/7,
+ * Capitalization 9/9 once acronyms are left out (capitalFix), Punctuation 2/2. Eggcorn, Malapropism,
+ * Nonstandard, Repetition and WordOrder are fixed phrases ("could of", "the the") and did not fire.
+ *
+ * Kept off (docs/ai-models/HARPER-SPELLING-FRESH-CASES.md §6): Spelling (spellingIssues instead),
+ * Typo (0 of 12: splits loan words, "roti" → "rot i"), WordChoice (7 of 12: joins correct compounds,
+ * "guest house" → "guesthouse"), Style (0 of 6: Oxford commas), Enhancement, Readability and
+ * Formatting (taste, not errors), Regionalism (flags British or American spelling as wrong).
+ */
+export const BASIC_KINDS: ReadonlySet<string> = new Set([
+  "Grammar",
+  "Miscellaneous",
+  "Redundancy",
+  "Usage",
+  "BoundaryError",
+  "Agreement",
+  "Capitalization",
+  "Eggcorn",
+  "Malapropism",
+  "Nonstandard",
+  "Punctuation",
+  "Repetition",
+  "WordOrder",
+]);
+
+/** The Harper lint kind shown as possible issues (spellingIssues). */
+export const SPELLING_KIND = "Spelling";
+
+/** Most options a spelling issue offers (Harper's suggestions, best first). */
+export const MAX_SPELLING_OPTIONS = 3;
+
+/** Shortest word flagged as misspelt: Harper's suggestions for two letters ("ai" → "a") are guesses. */
+export const MIN_SPELLING_LENGTH = 3;
 
 /** Longest text the basic check reads (the same limit as a full check). */
 export const MAX_BASIC_CHARS = 5000;
@@ -61,18 +98,55 @@ export function readable(message: string): string {
   return message.replace(/`([^`]*)`/g, "“$1”");
 }
 
+/** A place Harper thinks a word is misspelt: the check-v2 answer's `possibleIssues` shape. */
+export interface LintPossibleIssue {
+  rule_id: string;
+  error_type: "spelling";
+  original: string;
+  /** Harper's suggestions, best first; empty = it has none (advice only). */
+  options: string[];
+  start_index: number;
+  end_index: number;
+  explanation: string;
+}
+
 function errorType(kind: string): LintCorrection["error_type"] {
   return kind === "Redundancy" || kind === "Usage" ? "word_choice" : kind === "BoundaryError" ? "spelling" : "grammar";
+}
+
+/**
+ * Harper's lints are about English only when most words are English: when half or more of the
+ * words (at least three) are unknown to it (Spelling, or Typo: "shis" → "sh is"), the text is
+ * something else written in Latin letters (Wylie "bkra shis bde legs", Nepali, a list of names) and
+ * nothing is shown. A sentence with that many typos is left to the AI check.
+ */
+export function looksEnglish(text: string, lints: LintLike[]): boolean {
+  const words = text.match(/\p{L}+/gu)?.length ?? 0;
+  if (words < 3) return true;
+  const unknown = lints.filter((l) => l.lint_kind() === SPELLING_KIND || l.lint_kind() === "Typo").length;
+  return unknown * 2 < words;
+}
+
+/** Options of toCorrections. */
+export interface LintOptions {
+  /**
+   * The text continues a sentence begun before it (an English run after Tibetan in mixed text):
+   * Harper's "start the sentence with a capital" on its first word is not shown.
+   */
+  midSentence?: boolean;
 }
 
 /**
  * The fixes of Harper's lints in the answer's shape (`corrections` of /v1/grammar/check-v2), with
  * UTF-16 offsets. Only BASIC_KINDS, only the first suggestion, and never two fixes on the same
  * text. An insertion is turned into a change of the word it follows, so it has an underline.
+ * Nothing when the text does not look English (looksEnglish).
  */
-export function toCorrections(text: string, lints: LintLike[]): LintCorrection[] {
+export function toCorrections(text: string, lints: LintLike[], options: LintOptions = {}): LintCorrection[] {
   const out: LintCorrection[] = [];
   const taken: [number, number][] = [];
+  if (!looksEnglish(text, lints)) return out;
+  const firstWord = text.search(/\S/);
   for (const l of lints) {
     const kind = l.lint_kind();
     if (!BASIC_KINDS.has(kind)) continue;
@@ -86,9 +160,85 @@ export function toCorrections(text: string, lints: LintLike[]): LintCorrection[]
     const k = s.kind();
     const replacement = k === REPLACE ? s.get_replacement_text() : k === REMOVE ? "" : k === INSERT_AFTER ? original + s.get_replacement_text() : null;
     if (replacement === null || replacement === original) continue;
+    if (kind === "Capitalization" && (!capitalFix(original, replacement) || (options.midSentence && start === firstWord))) continue;
     if (taken.some(([a, b]) => start < b && a < end)) continue;
     taken.push([start, end]);
     out.push({ error_type: errorType(kind), original, replacement, start_index: start, end_index: end, explanation: readable(l.message()), confidence: 0.8 });
+  }
+  return out;
+}
+
+/**
+ * A capitals fix worth showing: not an acronym made of a word ("Ama" → "AMA", a name Harper takes
+ * for an abbreviation). "i" → "I" and "what" → "What" are kept.
+ */
+function capitalFix(original: string, replacement: string): boolean {
+  const letters = original.replace(/[^\p{L}]/gu, "");
+  return !(letters.length > 1 && replacement === replacement.toUpperCase() && original !== original.toUpperCase());
+}
+
+/**
+ * The whitespace-separated token around [start, end), without the punctuation that ends a sentence
+ * or closes a bracket or quote.
+ */
+function tokenAround(text: string, start: number, end: number): string {
+  let a = start;
+  let b = end;
+  while (a > 0 && !/\s/.test(text[a - 1]!)) a--;
+  while (b < text.length && !/\s/.test(text[b]!)) b++;
+  // A loop, not /[…]+$/: that regex is quadratic on a long run of punctuation.
+  while (b > end && `.,!?;:)]}"'”’`.includes(text[b - 1]!)) b--;
+  return text.slice(a, b);
+}
+
+/**
+ * True when a flagged word is not an English word to spell-check: a name or loan word (starts with a
+ * capital, or Harper only knows it with one: "gompa" → "Gompa"), too short to judge, or part of code,
+ * a link, an address, a file name or a tag (the token has a digit, @, /, \, _, #, or a dot inside).
+ */
+export function skipSpelling(text: string, start: number, end: number, suggestions: readonly string[]): boolean {
+  const word = text.slice(start, end);
+  if (!/^\p{Ll}/u.test(word)) return true;
+  if ([...word].length < MIN_SPELLING_LENGTH) return true;
+  const lower = word.toLowerCase();
+  if (suggestions.some((s) => s.toLowerCase() === lower)) return true;
+  if (/[\d@/\\_#]|\.\p{L}/u.test(tokenAround(text, start, end))) return true;
+  return false;
+}
+
+/**
+ * Harper's spelling lints as possible issues (UTF-16 offsets, like toCorrections): lowercase words
+ * only, with up to MAX_SPELLING_OPTIONS of Harper's replacements (none = advice only), never on a
+ * span a fix in `fixes` already covers, never two on the same text. See skipSpelling for what is
+ * left alone. The user's personal dictionary is applied later, by the caller (basic.ts withDictionary).
+ */
+export function spellingIssues(text: string, lints: LintLike[], fixes: readonly LintCorrection[] = []): LintPossibleIssue[] {
+  const out: LintPossibleIssue[] = [];
+  const taken: [number, number][] = fixes.map((f) => [f.start_index, f.end_index]);
+  if (!looksEnglish(text, lints)) return out;
+  for (const l of lints) {
+    if (l.lint_kind() !== SPELLING_KIND) continue;
+    const { start, end } = l.span();
+    if (end <= start || end > text.length) continue;
+    const original = text.slice(start, end);
+    const options: string[] = [];
+    for (const s of l.suggestions()) {
+      if (s.kind() !== REPLACE) continue;
+      const r = s.get_replacement_text();
+      if (r && r !== original && !options.includes(r)) options.push(r);
+    }
+    if (skipSpelling(text, start, end, options)) continue;
+    if (taken.some(([a, b]) => start < b && a < end)) continue;
+    taken.push([start, end]);
+    out.push({
+      rule_id: "harper:spelling",
+      error_type: "spelling",
+      original,
+      options: options.slice(0, MAX_SPELLING_OPTIONS),
+      start_index: start,
+      end_index: end,
+      explanation: readable(l.message()),
+    });
   }
   return out;
 }

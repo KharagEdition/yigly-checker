@@ -1,8 +1,8 @@
 // The user's personal dictionary in Harper's word list (plan docs/engineering/PERSONAL-DICTIONARY-PLAN.md §3.3).
 //
-// Harper's spelling lints are off today (BASIC_KINDS), so what keeps a dictionary word from being
-// changed is basicCheck's filter (withDictionary). This matters once Spelling is turned on: Harper must
-// then know the user's words as it knows the Himalayan list.
+// Harper's spelling lints are shown (as possible issues: harper-lints.ts spellingIssues), so Harper must
+// know the user's words as it knows the Himalayan list; basicCheck's filter (withDictionary) is the
+// second guard.
 //
 // harper.js 3.2 can add words (importWords) and clear every added word (clearWords), but cannot remove
 // one word. So a removal clears the added words and imports the Himalayan list and the user's words
