@@ -48,6 +48,7 @@ export const REQUESTS_TABLE_SCHEMA: TableField[] = [
   { name: 'consent_analytics', type: 'BOOLEAN', description: 'Analytics consent at the time' },
   { name: 'consent_research', type: 'BOOLEAN', description: 'Research consent at the time' },
   { name: 'age_group', type: 'STRING', description: 'Age group at the time' },
+  { name: 'superseded', type: 'INTEGER', description: 'Earlier versions of this text (typing pauses) this row replaced; null = not a typing check' },
 ];
 
 export const SIGNINS_TABLE_SCHEMA: TableField[] = [
@@ -73,6 +74,7 @@ export const TEXTS_TABLE_SCHEMA: TableField[] = [
   { name: 'key_version', type: 'STRING', mode: 'REQUIRED', description: 'Which SAFETY_TEXT_KEY encrypted the row' },
   { name: 'research_ok', type: 'BOOLEAN', mode: 'REQUIRED', description: 'Adult with research consent at the time' },
   { name: 'under_18', type: 'BOOLEAN', description: 'Under 18 at the time (null = unknown): safety use only' },
+  { name: 'superseded', type: 'INTEGER', description: 'Earlier versions of this text (typing pauses) this row replaced: only the final text is kept' },
 ];
 
 interface TableSpec {
