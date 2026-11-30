@@ -1,6 +1,7 @@
 package com.kharagedition.yiglychecker.presentation.assistant
 
 import androidx.annotation.StringRes
+import com.kharagedition.yiglychecker.assistant.assistantErrorText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -168,7 +169,7 @@ private fun ResultArea(
         rewrite.error != null -> NoticeCard(
             icon = Icons.Filled.ErrorOutline,
             title = stringResource(R.string.a_rewrite_error),
-            body = rewrite.error,
+            body = assistantErrorText(rewrite.error),
             actionLabel = stringResource(R.string.a_retry),
             onAction = controller::retryRewrite
         )

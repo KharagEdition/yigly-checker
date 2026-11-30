@@ -1,6 +1,8 @@
 package com.kharagedition.yiglychecker.keyboard.ime
 
 import androidx.compose.foundation.background
+import com.kharagedition.yiglychecker.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -60,10 +62,10 @@ fun ClipboardPanel(
             Modifier.fillMaxWidth().height(36.dp).padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("Clipboard", color = colors.keyText, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.kb_clipboard_title), color = colors.keyText, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
             if (items.any { !it.pinned }) {
                 Text(
-                    "Clear",
+                    stringResource(R.string.kb_clipboard_clear),
                     color = colors.yigly,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Medium,
@@ -75,8 +77,8 @@ fun ClipboardPanel(
         Box(Modifier.weight(1f).fillMaxWidth()) {
             if (items.isEmpty()) {
                 Text(
-                    if (enabled) "Copy text in any app and it shows up here for an hour. Pin an item to keep it."
-                    else "Clipboard history is off. Turn it on in Yigly › Keyboard settings.",
+                    if (enabled) stringResource(R.string.kb_clipboard_empty)
+                    else stringResource(R.string.kb_clipboard_off),
                     color = colors.secondary,
                     fontSize = 13.sp,
                     textAlign = TextAlign.Center,
@@ -91,6 +93,7 @@ fun ClipboardPanel(
                 }
             }
         }
+        val deleteLabel = stringResource(R.string.kb_cd_delete)
         Row(Modifier.fillMaxWidth().height(46.dp).padding(horizontal = 6.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Box(
                 Modifier.weight(1.5f).fillMaxSize().clip(RoundedCornerShape(6.dp)).background(colors.functionKey).clickable(onClick = onLetters),
@@ -99,7 +102,7 @@ fun ClipboardPanel(
             Box(Modifier.weight(6f))
             Box(
                 Modifier.weight(1.5f).fillMaxSize().clip(RoundedCornerShape(6.dp)).background(colors.functionKey)
-                    .clickable(onClick = onBackspace).semantics { contentDescription = "Delete" },
+                    .clickable(onClick = onBackspace).semantics { contentDescription = deleteLabel },
                 contentAlignment = Alignment.Center
             ) { Icon(Icons.AutoMirrored.Filled.Backspace, contentDescription = null, tint = colors.keyText, modifier = Modifier.size(20.dp)) }
         }
@@ -114,10 +117,11 @@ private fun ClipRow(
     onPin: (String, Boolean) -> Unit,
     onRemove: (String) -> Unit
 ) {
+    val pasteLabel = stringResource(R.string.kb_cd_paste, item.text.take(60))
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(colors.characterKey)
             .clickable { onPaste(item.text) }
-            .semantics { contentDescription = "Paste ${item.text.take(60)}" }
+            .semantics { contentDescription = pasteLabel }
             .padding(start = 12.dp, top = 6.dp, bottom = 6.dp, end = 2.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -131,10 +135,10 @@ private fun ClipRow(
         )
         SmallIcon(
             if (item.pinned) Icons.Filled.PushPin else Icons.Outlined.PushPin,
-            if (item.pinned) "Unpin" else "Pin",
+            if (item.pinned) stringResource(R.string.kb_cd_unpin) else stringResource(R.string.kb_cd_pin),
             if (item.pinned) colors.yigly else colors.secondary
         ) { onPin(item.text, !item.pinned) }
-        SmallIcon(Icons.Filled.Close, "Remove", colors.secondary) { onRemove(item.text) }
+        SmallIcon(Icons.Filled.Close, stringResource(R.string.kb_cd_remove), colors.secondary) { onRemove(item.text) }
     }
 }
 

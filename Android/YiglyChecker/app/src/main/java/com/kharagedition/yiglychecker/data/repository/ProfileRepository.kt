@@ -58,7 +58,14 @@ class ProfileRepositoryImpl @Inject constructor(
         if (!response.isSuccessful || body?.success != true) error("HTTP ${response.code()}")
         val profile = body.data?.profile.toUserProfile()
         appPreferences.cachedProfile = profile
-        applyOnDevice(profile.preferences)
+        val (language, push) = languageAfterRefresh(
+            device = appPreferences.appLanguage,
+            account = profile.preferences.interfaceLanguage,
+            deviceChoiceUnsynced = appPreferences.languageUnsynced,
+        )
+        applyOnDevice(profile.preferences.copy(interfaceLanguage = interfaceLanguageFor(language)))
+        if (push != null) saveInBackground(ProfileChange.InterfaceLanguage(push))
+        appPreferences.languageUnsynced = false
         profile
     }
 
@@ -110,6 +117,28 @@ class ProfileRepositoryImpl @Inject constructor(
             "en" -> AppLanguage.ENGLISH
             "bo" -> AppLanguage.TIBETAN
             else -> null
+        }
+
+        /**
+         * The app language after a profile refresh, and the `interfaceLanguage` to send to the account
+         * (null: nothing to send).
+         *
+         * The account's value is the one shared by every device, so it normally wins. Two exceptions,
+         * which used to switch a Tibetan user back to English "by itself" at the next screen rebuild:
+         * a language picked on the sign-in screen before the account existed or was known
+         * ([deviceChoiceUnsynced]) is sent to the account instead, and a device language the account
+         * cannot store (Hindi) is kept.
+         */
+        fun languageAfterRefresh(
+            device: AppLanguage,
+            account: String?,
+            deviceChoiceUnsynced: Boolean,
+        ): Pair<AppLanguage, String?> {
+            val deviceCode = interfaceLanguageFor(device)
+            if (deviceChoiceUnsynced) return device to deviceCode?.takeIf { it != account }
+            val fromAccount = appLanguageFor(account) ?: return device to null
+            if (deviceCode == null) return device to null
+            return fromAccount to null
         }
 
         /** The app's language setting as `interfaceLanguage`; null for languages the account does not store. */

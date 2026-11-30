@@ -1,6 +1,8 @@
 package com.kharagedition.yiglychecker.presentation.assistant
 
 import androidx.compose.animation.AnimatedVisibility
+import com.kharagedition.yiglychecker.assistant.assistantErrorText
+import com.kharagedition.yiglychecker.assistant.AssistantErrors
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -190,9 +192,9 @@ private fun IssueList(
                 color = bw.ink3
             )
         }
-        state.honorific?.takeIf { it.isNotBlank() && it != "unknown" }?.let {
+        AssistantErrors.registerLabel(state.honorific)?.let { label ->
             Text(
-                text = stringResource(R.string.a_register, it),
+                text = stringResource(R.string.a_register, stringResource(label)),
                 style = SheetSmallStyle,
                 color = bw.ink3,
                 modifier = Modifier.padding(top = 2.dp)
@@ -457,7 +459,7 @@ private fun ErrorState(state: SessionState, onRetry: () -> Unit, onUpgrade: () -
     NoticeCard(
         icon = Icons.Filled.ErrorOutline,
         title = stringResource(R.string.a_error_title),
-        body = state.error.orEmpty(),
+        body = assistantErrorText(state.error),
         actionLabel = stringResource(R.string.a_retry),
         onAction = onRetry
     )

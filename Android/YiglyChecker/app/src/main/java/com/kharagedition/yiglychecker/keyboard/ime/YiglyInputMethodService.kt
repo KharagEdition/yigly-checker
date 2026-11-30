@@ -40,6 +40,7 @@ import com.kharagedition.yiglychecker.keyboard.core.KeyboardTheme
 import com.kharagedition.yiglychecker.keyboard.core.Throttle
 import com.kharagedition.yiglychecker.keyboard.core.TypingEngine
 import com.kharagedition.yiglychecker.service.GrammarAccessibilityService
+import com.kharagedition.yiglychecker.utils.LocaleContextWrapper
 import com.kharagedition.yiglychecker.utils.withAppLocale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -72,6 +73,9 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
     private var dark by mutableStateOf(false)
     private var feedback = KeyFeedback(sound = true, haptics = true)
     private var composeView: ComposeView? = null
+
+    /** The app language the keyboard view was built with (null until it is built). */
+    private var builtForLanguage: String? = null
     private lateinit var clipboardHistory: ClipboardHistory
     private val clipboardManager by lazy { getSystemService(ClipboardManager::class.java) }
     /**
@@ -118,6 +122,7 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
             decor.setViewTreeViewModelStoreOwner(this)
             decor.setViewTreeSavedStateRegistryOwner(this)
         }
+        builtForLanguage = LocaleContextWrapper.getSavedLanguage(this)
         val view = ComposeView(withAppLocale()).apply {
             setViewTreeLifecycleOwner(this@YiglyInputMethodService)
             setViewTreeViewModelStoreOwner(this@YiglyInputMethodService)
@@ -150,6 +155,11 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
 
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
+        // The app language changed since the keys were built (the system builds them once per
+        // keyboard process): build them again so the panel and notices follow it.
+        if (builtForLanguage != null && builtForLanguage != LocaleContextWrapper.getSavedLanguage(this)) {
+            setInputView(onCreateInputView())
+        }
         lifecycleRegistry.currentState = Lifecycle.State.RESUMED
         // The switches may have changed in the app while the keyboard was hidden.
         val settings = KeyboardEngines.settings(this)

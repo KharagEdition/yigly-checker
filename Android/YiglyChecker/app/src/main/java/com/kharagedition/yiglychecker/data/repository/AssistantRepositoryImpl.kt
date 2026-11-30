@@ -1,6 +1,7 @@
 package com.kharagedition.yiglychecker.data.repository
 
 import com.google.gson.Gson
+import com.kharagedition.yiglychecker.assistant.AssistantErrors
 import com.kharagedition.yiglychecker.data.remote.YiglyCheckerApi
 import com.kharagedition.yiglychecker.data.remote.interceptor.RequestIdInterceptor
 import com.kharagedition.yiglychecker.data.remote.dto.ApiResponse
@@ -119,7 +120,7 @@ class AssistantRepositoryImpl @Inject constructor(
             } else {
                 val errorBody = response.errorBody()?.string()
                 ApiResult.Error(
-                    message = if (response.code() == 401) "Sign in to Yigly Checker to use this." else parseErrorBody(errorBody),
+                    message = if (response.code() == 401) AssistantErrors.SIGN_IN else parseErrorBody(errorBody),
                     code = response.code(),
                     errorCode = parseErrorCode(errorBody),
                     details = parseErrorDetails(errorBody)
@@ -175,8 +176,8 @@ class AssistantRepositoryImpl @Inject constructor(
     /** A person-readable reason for a failed request; the raw exception text names hosts and sockets. */
     private fun friendlyMessage(e: Exception): String = when (e) {
         is java.net.UnknownHostException, is java.net.ConnectException ->
-            "Can't reach Yigly. Check your internet connection and try again."
-        is java.net.SocketTimeoutException -> "Yigly took too long to answer. Try again."
-        else -> e.localizedMessage ?: "Something went wrong. Try again."
+            AssistantErrors.NETWORK
+        is java.net.SocketTimeoutException -> AssistantErrors.TIMEOUT
+        else -> AssistantErrors.GENERIC
     }
 }

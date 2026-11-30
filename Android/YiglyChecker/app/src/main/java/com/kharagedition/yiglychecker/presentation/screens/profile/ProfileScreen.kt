@@ -1,6 +1,7 @@
 package com.kharagedition.yiglychecker.presentation.screens.profile
 
 import android.app.Activity
+import com.kharagedition.yiglychecker.presentation.assistant.label
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -641,12 +642,12 @@ private fun PreferencesSection(state: ProfileState, vm: ProfileViewModel) {
             vm.onChange(ProfileChange.RewriteStyle(it))
         }
 
-        val languages = remember(state.translateTo) {
+        val languageList = remember(state.translateTo) {
             val suggested = LanguageRepository.getSuggestedLanguages()
             val current = LanguageRepository.getLanguageByCode(state.translateTo)
-            (if (current != null && suggested.none { it.code == current.code }) suggested + current else suggested)
-                .map { it.code to it.name }
+            if (current != null && suggested.none { it.code == current.code }) suggested + current else suggested
         }
+        val languages = languageList.map { it.code to it.label() }
         SelectField(
             stringResource(R.string.p_translate_to),
             languages.labelOf(state.translateTo) ?: state.translateTo.replaceFirstChar { it.uppercase() },
