@@ -877,3 +877,18 @@ html[lang="bo"] .card-tabs {
 html[lang="bo"] .card-tabs button {
   padding: 4px 6px;
 }
+
+/* The popup's × must never be pushed out by long tab names (Tibetan): the tabs give way, not it. */
+.panel-head > .icon {
+  flex-shrink: 0;
+}
+
+.sel-tabs {
+  min-width: 0;
+  overflow: hidden;
+}
+
+html[lang="bo"] .card-tabs button {
+  font-size: 11px;
+  padding: 4px 5px;
+}
