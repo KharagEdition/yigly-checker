@@ -18,7 +18,8 @@
   --accent-fg: #ffffff;
   --del: #d93025;
   --ins: #1e8e3e;
-  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Yigly Noto Serif Tibetan", sans-serif;
+  --font-ui: "Segoe UI Variable Text", "Segoe UI", "Yigly Noto Serif Tibetan", system-ui, -apple-system, sans-serif;
+  font-family: var(--font-ui);
   font-size: 14px;
   color: var(--fg);
   color-scheme: light dark;
@@ -42,10 +43,22 @@
 :root:lang(bo) { line-height: 1.6; }
 
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--fg); }
+/* On body as well: Chrome gives extension pages its own body { font-family: "Segoe UI", Tahoma }, which
+   hid the stack above, so Tibetan was drawn in Windows' tiny Microsoft Himalaya and the bundled font
+   was never loaded. Noto comes before system-ui; its unicode-range keeps it to Tibetan. */
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-ui); }
 h1 { font-size: 16px; margin: 0 0 8px; }
 h2 { font-size: 14px; margin: 16px 0 6px; }
 p { margin: 0 0 8px; line-height: 1.45; }
+/* Tibetan: paragraphs need the taller line too (docs/design/TIBETAN-TYPOGRAPHY.md); 1.45 made stacks touch. */
+:root:lang(bo) p { line-height: 1.75; }
+/* Version and build date at the bottom of Options and the popup. */
+.version { font-size: 12px; margin-top: 12px; }
+:root:lang(bo) .version { font-size: 14px; }
+/* Chrome also gives extension pages body { font-size: 75% } (10.5 px here): too small for Tibetan.
+   Tibetan text at least 14 px (docs/design/TIBETAN-TYPOGRAPHY.md). */
+:root:lang(bo) body { font-size: 15px; }
+:root:lang(bo) .toggle small, :root:lang(bo) .hosts, :root:lang(bo) .dictionary .count { font-size: 14px; }
 a { color: inherit; }
 .muted { color: var(--muted); }
 .error { color: var(--del); }

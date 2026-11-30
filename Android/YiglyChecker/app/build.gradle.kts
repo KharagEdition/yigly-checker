@@ -1,4 +1,6 @@
 import java.net.URI
+import java.time.LocalDate
+import java.time.ZoneOffset
 import java.util.Properties
 
 plugins {
@@ -35,7 +37,20 @@ val amplitudeApiKey: String =
     providers.environmentVariable("AMPLITUDE_API_KEY").orNull?.takeIf { it.isNotBlank() }
         ?: providers.gradleProperty("amplitudeApiKey").getOrElse("")
 
-val hasReleaseSigning = releaseStoreFile != null && releaseStorePassword != null &&
+// "Last updated" date on the About line: the date of the commit being built (YYYY-MM-DD, UTC), so every
+// build of the same commit shows the same date and the phone's clock never matters. CI may pass
+// -PbuildDate=YYYY-MM-DD; without git (a source zip) it falls back to today's UTC date at build time.
+val buildDate: String = providers.gradleProperty("buildDate").orNull?.takeIf { it.matches(Regex("""\d{4}-\d{2}-\d{2}""")) }
+    ?: runCatching {
+        providers.exec {
+            commandLine("git", "log", "-1", "--format=%cd", "--date=format-local:%Y-%m-%d")
+            environment("TZ", "UTC")
+            isIgnoreExitValue = true
+        }.standardOutput.asText.get().trim()
+    }.getOrNull()?.takeIf { it.matches(Regex("""\d{4}-\d{2}-\d{2}""")) }
+    ?: LocalDate.now(ZoneOffset.UTC).toString()
+
+val hasReleaseSigning =releaseStoreFile != null && releaseStorePassword != null &&
         releaseKeyAlias != null && releaseKeyPassword != null
 
 // API the builds talk to. Release: always production. Debug: a backend on this computer (10.0.2.2 is
@@ -83,6 +98,7 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField("String", "AMPLITUDE_API_KEY", "\"$amplitudeApiKey\"")
+        buildConfigField("String", "BUILD_DATE", "\"$buildDate\"")
 
         vectorDrawables {
             useSupportLibrary = true

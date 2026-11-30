@@ -739,6 +739,8 @@
 
 /* Used in SettingsView.swift */
 "Version" = "Version";
+"Version %1$@ · Updated %2$@" = "Version %1$@ · Updated %2$@";
+"Version %@" = "Version %@";
 
 /* Used in SettingsView.swift */
 "Signed in as" = "Signed in as";
@@ -1165,3 +1167,12 @@
 
 /* Used in code */
 "route" = "route";
+
+/* Settings › Frequently Asked Questions (same text as Android Help and feedback) */
+"Frequently Asked Questions" = "Frequently Asked Questions";
+"How does grammar checking work?" = "How does grammar checking work?";
+"Yigly Checker uses AI to detect grammar, spelling, and style issues in your text and suggests improvements." = "Yigly Checker uses AI to detect grammar, spelling, and style issues in your text and suggests improvements.";
+"Is my data safe?" = "Is my data safe?";
+"Your text is sent over an encrypted connection to be checked. Documents you save are stored in your account so you can open them on your devices, and you can delete them, or your whole account, at any time. Fields marked private, such as passwords, are never read." = "Your text is sent over an encrypted connection to be checked. Documents you save are stored in your account so you can open them on your devices, and you can delete them, or your whole account, at any time. Fields marked private, such as passwords, are never read.";
+"What languages are supported?" = "What languages are supported?";
+"Yigly checks Tibetan and English, and can translate between them and other languages." = "Yigly checks Tibetan and English, and can translate between them and other languages.";

@@ -10,6 +10,7 @@ import { t, type MessageKey } from "../i18n";
 import { BUILT_IN_SITES, type BlockReason } from "../policy/sites";
 import { normalizeHost, withSite, type Settings, type SettingsStore, type UiLang } from "../settings";
 import type { DictionaryAccess } from "../dictionary";
+import { VersionLine } from "./version";
 import { DictionarySection } from "./DictionarySection";
 
 export const SUPPORT_MAIL = "mailto:support@kharagedition.com?subject=Yigly%20browser%20extension%3A%20a%20site%20that%20doesn%27t%20work";
@@ -200,6 +201,7 @@ export function Options({ settings: store, onLangChange, dictionary }: { setting
           <a href={SUPPORT_MAIL}>{t("options.reportSite")}</a>
         </p>
       </section>
+      <VersionLine />
     </main>
   );
 }

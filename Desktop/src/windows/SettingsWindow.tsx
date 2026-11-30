@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { disable, enable, isEnabled } from "@tauri-apps/plugin-autostart";
 import { errorText, ipc, useDictionary, useSettings, useView } from "../lib/ipc";
 import { countLabel, isTibetanWord, problemText, searchWords } from "../lib/dictionary";
-import { type Locale, type MessageKey, translate, type UiLanguage, useT } from "../lib/i18n";
+import { buildDateLabel, type Locale, type MessageKey, translate, type UiLanguage, useT } from "../lib/i18n";
 
 type Tab = "account" | "apps" | "dictionary" | "general";
 
@@ -231,8 +231,10 @@ export function SettingsWindow() {
             {t("set.terms")}
           </button>
         </span>
-        {t("set.version", { version: info?.version ?? "" })}
-        {info && !info.apiBaseUrl.includes("herokuapp.com") ? ` · ${info.apiBaseUrl}` : ""}
+        <span className="app-version">
+          {t("set.version", { version: info?.version ?? "", date: buildDateLabel(t.locale, __BUILD_DATE__) })}
+          {info && !info.apiBaseUrl.includes("herokuapp.com") ? ` · ${info.apiBaseUrl}` : ""}
+        </span>
       </footer>
     </main>
   );
@@ -288,7 +290,7 @@ export function DictionarySection({ signedIn }: { signedIn: boolean }) {
         <button type="submit" className="btn pri" disabled={busy || !draft.trim()}>
           {t("dict.add")}
         </button>
-        <span className="muted right">{countLabel(words.length, list?.max)}</span>
+        <span className="muted right">{countLabel(words.length, list?.max, t.locale)}</span>
       </form>
       {problem && (
         <p className="error" role="alert">

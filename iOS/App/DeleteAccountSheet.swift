@@ -31,7 +31,7 @@ struct DeleteAccountSheet: View {
                     .textInputAutocapitalization(.characters)
                     .autocorrectionDisabled()
                     .padding(10)
-                    .overlay(RoundedRectangle(cornerRadius: 8).stroke(Palette.line, lineWidth: 1))
+                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(Palette.line, lineWidth: 1))
                 if needsPassword {
                     Text(L(AccountDeletion.passwordPrompt))
                         .foregroundColor(Palette.ink2)
@@ -39,7 +39,7 @@ struct DeleteAccountSheet: View {
                     SecureField("Password", text: $password)
                         .textContentType(.password)
                         .padding(10)
-                        .overlay(RoundedRectangle(cornerRadius: 8).stroke(Palette.line, lineWidth: 1))
+                        .overlay(RoundedRectangle(cornerRadius: 10).stroke(Palette.line, lineWidth: 1))
                 }
                 if let errorMessage {
                     Text(LMessage(errorMessage))

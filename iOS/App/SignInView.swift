@@ -268,8 +268,8 @@ struct AuthField<Content: View>: View {
             content
                 .padding(.horizontal, 12)
                 .frame(minHeight: 44)
-                .background(RoundedRectangle(cornerRadius: 8).fill(Palette.panel))
-                .overlay(RoundedRectangle(cornerRadius: 8).stroke(Palette.line, lineWidth: 1))
+                .background(RoundedRectangle(cornerRadius: 10).fill(Palette.panel))
+                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Palette.line, lineWidth: 1))
             if let hint {
                 Text(L(hint)).font(.caption).foregroundColor(Palette.ink3)
             }

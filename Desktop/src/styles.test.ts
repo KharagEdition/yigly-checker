@@ -46,3 +46,41 @@ describe("card scrollbar", () => {
     expect(rule(".panel:not(.fits) .panel-body")).toMatch(/padding-right:\s*2px/);
   });
 });
+
+// Tibetan typography (docs/design/TIBETAN-TYPOGRAPHY.md): one face, one size, set by tokens.
+describe("Tibetan typography", () => {
+  it("has one Tibetan face, at the English size (no size-adjust)", () => {
+    const faces = css.match(/@font-face\s*{[^}]*}/g) ?? [];
+    expect(faces).toHaveLength(1);
+    expect(faces[0]).toMatch(/font-family:\s*"Yigly Tibetan"/);
+    expect(faces[0]).toMatch(/unicode-range:\s*U\+0F00-0FFF/);
+    expect(faces[0]).not.toMatch(/size-adjust/);
+  });
+
+  it("keeps Latin in the UI font: Microsoft Himalaya (tiny Latin) only after it", () => {
+    expect(css).toMatch(/--font-bo:\s*"Yigly Tibetan",\s*var\(--font-ui\),\s*"Microsoft Himalaya";/);
+  });
+
+  it("styles Tibetan with the tokens, on the element that carries it", () => {
+    const r = rule('[lang="bo"]');
+    expect(r).toMatch(/font-family:\s*var\(--font-bo\)/);
+    expect(r).toMatch(/line-height:\s*var\(--bo-line\)/);
+    expect(rule('[lang="bo"] *')).toMatch(/letter-spacing:\s*0/);
+    expect(css).toMatch(/--bo-line:\s*1\.7;/);
+  });
+
+  it("never gives Tibetan its own font size or width (no per-component hacks)", () => {
+    // Every rule whose selector mentions Tibetan.
+    for (const m of css.matchAll(/([^{}]*(?:lang\(bo\)|lang="bo"|\.bo\b)[^{}]*){([^}]*)}/g)) {
+      expect(m[2], m[1].trim()).not.toMatch(/(^|[\s;])(font-size|width|max-width|size-adjust)\s*:/);
+    }
+  });
+
+  it("lets form controls take the page's font (a bare input would draw Tibetan tiny)", () => {
+    expect(rule("textarea")).toMatch(/font:\s*inherit/);
+  });
+
+  it("puts link underlines below the stacks", () => {
+    expect(css).toMatch(/:lang\(bo\) :is\(a, \.link\)[^{]*{[^}]*text-underline-offset:\s*var\(--bo-underline-offset\)/);
+  });
+});

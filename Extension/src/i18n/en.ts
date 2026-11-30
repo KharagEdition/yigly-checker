@@ -3,6 +3,8 @@
 
 export const en = {
   "app.name": "Yigly Checker",
+  "app.version": "Version {version}",
+  "app.versionBuilt": "Version {version} · built {date}",
 
   // pill (Desktop labels.ts)
   "pill.check": "Check",

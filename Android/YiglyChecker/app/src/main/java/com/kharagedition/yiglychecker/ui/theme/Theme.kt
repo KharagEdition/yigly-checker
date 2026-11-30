@@ -39,7 +39,7 @@ object YiglyPalette {
     val DarkBackground = Color(0xFF0E1013)
     val DarkSurface = Color(0xFF17191D)
     val DarkCard = Color(0xFF1F2227)
-    val DarkInk = Color(0xFFECEDEF)
+    val DarkInk = Color(0xFFECEEF1) // COLORS.md Ink (dark), same as BwDark and iOS Palette
     val DarkMute = Color(0xFF9AA1AB)
     val DarkLine = Color(0xFF2C3036)
     val DarkAccent = Color(0xFF8AB4F8)

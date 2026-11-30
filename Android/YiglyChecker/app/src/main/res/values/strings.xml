@@ -149,6 +149,7 @@
     <string name="logout">Logout</string>
     <string name="logout_confirm_message">Are you sure you want to logout?</string>
     <string name="version_format">Version %s</string>
+    <string name="version_updated_format">Version %1$s · Updated %2$s</string>
 
     <!-- Notification Settings -->
     <string name="notification_settings_title">Notifications</string>

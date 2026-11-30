@@ -38,6 +38,7 @@ import com.kharagedition.yiglychecker.presentation.screens.login.LoginViewModel
 import com.kharagedition.yiglychecker.presentation.screens.profile.ProfileScreen
 import com.kharagedition.yiglychecker.presentation.screens.profile.appsettings.AppSettingsScreen
 import com.kharagedition.yiglychecker.presentation.screens.profile.help.HelpSupportScreen
+import com.kharagedition.yiglychecker.presentation.screens.profile.appsettings.DictionaryScreen
 import com.kharagedition.yiglychecker.presentation.screens.profile.notifications.NotificationSettingsScreen
 import com.kharagedition.yiglychecker.presentation.screens.settings.AppearanceScreen
 import com.kharagedition.yiglychecker.presentation.screens.settings.BlockedAppsScreen
@@ -64,6 +65,7 @@ sealed class Screen(val route: String) {
     object Notifications : Screen("notifications")
     object AppSettings : Screen("app_settings")
     object HelpSupport : Screen("help_support")
+    object Dictionary : Screen("dictionary")
     object KeyboardSetup : Screen("keyboard_setup")
     object Document : Screen("document?documentId={documentId}&tool={tool}") {
         fun createRoute(documentId: String = "", tool: String = "") = "document?documentId=$documentId&tool=$tool"
@@ -210,6 +212,7 @@ fun AppNavigation(
                         onAppSettingsClick = { navController.navigate(Screen.AppSettings.route) },
                         onNotificationsClick = { navController.navigate(Screen.Notifications.route) },
                         onHelpSupportClick = { navController.navigate(Screen.HelpSupport.route) },
+                        onDictionaryClick = { navController.navigate(Screen.Dictionary.route) },
                         onKeyboardClick = { navController.navigate(Screen.KeyboardSetup.route) },
                         onUpgradeClick = openPlans,
                         onOpenPage = { navController.navigate(Screen.SettingsPage.createRoute(it)) }
@@ -226,6 +229,7 @@ fun AppNavigation(
                         onAppSettingsClick = { navController.navigate(Screen.AppSettings.route) },
                         onNotificationsClick = { navController.navigate(Screen.Notifications.route) },
                         onHelpSupportClick = { navController.navigate(Screen.HelpSupport.route) },
+                        onDictionaryClick = { navController.navigate(Screen.Dictionary.route) },
                         onKeyboardClick = { navController.navigate(Screen.KeyboardSetup.route) },
                         onUpgradeClick = openPlans,
                         page = com.kharagedition.yiglychecker.presentation.screens.profile.SettingsPage.of(entry.arguments?.getString("page"))
@@ -262,6 +266,10 @@ fun AppNavigation(
 
                 composable(Screen.HelpSupport.route) {
                     HelpSupportScreen(onBackClick = { navController.popBackStack() })
+                }
+
+                composable(Screen.Dictionary.route) {
+                    DictionaryScreen(onBackClick = { navController.popBackStack() })
                 }
 
                 composable(

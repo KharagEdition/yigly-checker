@@ -79,6 +79,19 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.kharagedition.yiglychecker
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        # The build-date phase below runs git in the repository; Xcode's script sandbox would block it.
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+    # "Last updated" on Settings › About (YiglyCore AppVersionLine): the date of the commit being built,
+    # written into the built Info.plist as YiglyBuildDate. Same source as Android (app/build.gradle.kts),
+    # never the device clock. Without git (a source zip) it uses today's UTC date at build time.
+    postBuildScripts:
+      - name: Stamp build date
+        basedOnDependencyAnalysis: false
+        script: |
+          DATE=$(TZ=UTC git -C "$SRCROOT" log -1 --format=%cd --date=format-local:%Y-%m-%d 2>/dev/null)
+          case "$DATE" in [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]) ;; *) DATE=$(date -u +%Y-%m-%d) ;; esac
+          PLIST="$TARGET_BUILD_DIR/$INFOPLIST_PATH"
+          /usr/libexec/PlistBuddy -c "Set :YiglyBuildDate $DATE" "$PLIST" 2>/dev/null             || /usr/libexec/PlistBuddy -c "Add :YiglyBuildDate string $DATE" "$PLIST"
     dependencies:
       - package: YiglyCore
       - package: Firebase
