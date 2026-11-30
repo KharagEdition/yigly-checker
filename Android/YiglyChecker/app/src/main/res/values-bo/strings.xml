@@ -148,6 +148,7 @@
     <string name="logout">ཕྱིར་འབུད།</string>
     <string name="logout_confirm_message">ཁྱེད་ངེས་པར་ཕྱིར་འབུད་ཀྱི་ཡིན་ནམ།</string>
     <string name="version_format">པར་གཞི། %s</string>
+    <string name="version_updated_format">པར་གཞི། %1$s · གསར་བསྒྱུར། %2$s</string>
 
     <!-- Notification Settings -->
     <string name="notification_settings_title">བརྡ་ཐོ།</string>

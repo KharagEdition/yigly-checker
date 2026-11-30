@@ -147,6 +147,7 @@
     <string name="logout">Déconnexion</string>
     <string name="logout_confirm_message">Êtes-vous sûr de vouloir vous déconnecter ?</string>
     <string name="version_format">Version %s</string>
+    <string name="version_updated_format">Version %1$s · Mise à jour %2$s</string>
 
     <!-- Notification Settings -->
     <string name="notification_settings_title">Notifications</string>

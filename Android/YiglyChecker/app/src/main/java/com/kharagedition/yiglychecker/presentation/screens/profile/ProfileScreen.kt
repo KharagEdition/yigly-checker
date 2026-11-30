@@ -114,6 +114,7 @@ fun ProfileScreen(
     onAppSettingsClick: () -> Unit,
     onNotificationsClick: () -> Unit,
     onHelpSupportClick: () -> Unit,
+    onDictionaryClick: () -> Unit = {},
     onKeyboardClick: () -> Unit,
     onUpgradeClick: () -> Unit,
     onOpenPage: (SettingsPage) -> Unit = {},
@@ -182,6 +183,9 @@ fun ProfileScreen(
                                 LinksCard {
                                     LinkRow(stringResource(R.string.p_link_language_theme), null, onClick = onAppSettingsClick)
                                     HorizontalDivider(color = bw.line)
+                                    // Its own row, as on iOS (Settings › App › Your dictionary).
+                                    LinkRow(stringResource(R.string.dict_title), null, onClick = onDictionaryClick)
+                                    HorizontalDivider(color = bw.line)
                                     LinkRow(stringResource(R.string.s_notifications), null, onClick = onNotificationsClick)
                                 }
 
@@ -236,7 +240,7 @@ fun ProfileScreen(
 }
 
 @Composable
-private fun TopBar(title: String, onBack: () -> Unit) {
+internal fun TopBar(title: String, onBack: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -774,7 +778,7 @@ private fun emailSupport(context: Context, subject: String, noEmailMessage: Stri
 
 /** Small uppercase label over a group of settings: Writing, App, Account. */
 @Composable
-private fun GroupLabel(text: String) {
+internal fun GroupLabel(text: String) {
     Text(
         text.uppercase(),
         fontSize = 12.sp,
@@ -787,7 +791,7 @@ private fun GroupLabel(text: String) {
 
 /** A card of rows that open another screen. */
 @Composable
-private fun LinksCard(content: @Composable () -> Unit) {
+internal fun LinksCard(content: @Composable () -> Unit) {
     Column(
         Modifier
             .fillMaxWidth()
@@ -799,7 +803,7 @@ private fun LinksCard(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun LinkRow(text: String, description: String?, chevron: Boolean = true, onClick: () -> Unit) {
+internal fun LinkRow(text: String, description: String?, chevron: Boolean = true, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
