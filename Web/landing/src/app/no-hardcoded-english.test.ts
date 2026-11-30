@@ -20,7 +20,7 @@ const EXEMPT_FILES: Record<string, string> = {
 };
 
 /** Text that is the same in both languages. */
-const SAME_IN_BOTH = /^(Yigly( Checker| Desktop)?|Premium|Starter|Free|Enterprise|Google Play|App Store|Kharag Edition|EN|AI|Language \/ སྐད་ཡིག|English)$/;
+const SAME_IN_BOTH = /^(Yigly( Checker| Desktop)?|Premium|Starter|Free|Enterprise|Google Play|App Store|Kharag Edition|EN|AI|Windows|Mac|Language \/ སྐད་ཡིག|English)$/;
 
 const ATTRIBUTES = new Set(["placeholder", "aria-label", "title", "alt", "label"]);
 
