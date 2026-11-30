@@ -48,3 +48,6 @@ next-env.d.ts
 
 # Harper's WebAssembly, copied from node_modules by scripts/copy-harper.mjs (public/harper/<version>/)
 /public/harper/
+
+# Windows installer, copied in at deploy time (scripts/deploy-local/deploy-web.ps1). Never commit it.
+/public/downloads/

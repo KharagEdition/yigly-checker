@@ -7,7 +7,13 @@
 #
 #   .\scripts\deploy-local\deploy-web.ps1              # deploy origin/main
 #   .\scripts\deploy-local\deploy-web.ps1 -Ref <sha>   # a specific commit that is on origin/main
-param([string]$Ref = 'origin/main')
+#
+# Windows installer: every deploy replaces the whole site, so each one must ship the installer again.
+# By default the newest Desktop\src-tauri\target\release\bundle\nsis\Yigly_*_x64-setup.exe of this
+# checkout is copied to /downloads/Yigly-Setup-x64.exe (never committed to git).
+#   -WindowsInstaller <path>   ship this installer instead
+#   -NoWindowsInstaller        ship none (the home page then says the Windows download is coming soon)
+param([string]$Ref = 'origin/main', [string]$WindowsInstaller = '', [switch]$NoWindowsInstaller)
 
 . "$PSScriptRoot\common.ps1"
 $sha = Resolve-DeploySha $Ref
@@ -20,6 +26,26 @@ $landing = Join-Path $work 'Web\landing'
 
 foreach ($v in Get-RepoVariables) {
     if ($v.name -like 'NEXT_PUBLIC_*') { Set-Item "env:$($v.name)" $v.value }
+}
+
+# After the repository variables, so the shipped installer wins over any NEXT_PUBLIC_WINDOWS_* there.
+$installer = $null
+if (-not $NoWindowsInstaller) {
+    if (-not $WindowsInstaller) {
+        $found = Find-WindowsInstaller
+        if (-not $found) {
+            throw 'No Windows installer found in Desktop\src-tauri\target\release\bundle\nsis. Build it (cd Desktop; npm run tauri build), pass -WindowsInstaller <path>, or pass -NoWindowsInstaller to deploy without one (the live download then disappears).'
+        }
+        $WindowsInstaller = $found.FullName
+    }
+    $installer = Copy-WindowsInstaller $WindowsInstaller $landing
+    Write-Host "Windows installer $($installer.Version), $($installer.Size) bytes, SHA-256 $($installer.Sha256)"
+    Write-Host "  from $($installer.Source)"
+} else {
+    Write-Host 'No Windows installer in this deploy: the home page will say the Windows download is coming soon.'
+    foreach ($n in 'NEXT_PUBLIC_WINDOWS_DOWNLOAD_URL', 'NEXT_PUBLIC_WINDOWS_INSTALLER_VERSION', 'NEXT_PUBLIC_WINDOWS_INSTALLER_SIZE', 'NEXT_PUBLIC_WINDOWS_INSTALLER_SHA256') {
+        Remove-Item "env:$n" -ErrorAction SilentlyContinue
+    }
 }
 
 Push-Location $landing
@@ -69,5 +95,12 @@ $page = Invoke-WebRequest 'https://yiglychecker.kharagedition.com/' -UseBasicPar
 $asset = [regex]::Match($page.Content, '/_next/static/[^"]+\.js').Value
 if (-not $asset) { throw 'Live page references no /_next/static script.' }
 $js = Invoke-WebRequest "https://yiglychecker.kharagedition.com$asset" -UseBasicParsing -TimeoutSec 30
+if ($installer) {
+    $exe = Invoke-WebRequest "https://yiglychecker.kharagedition.com/downloads/$($script:InstallerName)" -Method Head -UseBasicParsing -TimeoutSec 60
+    $len = [int64]"$($exe.Headers['Content-Length'])"
+    if ($exe.StatusCode -ne 200) { throw "Installer URL returned $($exe.StatusCode)." }
+    if ($len -and $len -ne $installer.Size) { throw "Installer on the site is $len bytes, expected $($installer.Size)." }
+    Write-Host "OK: installer $($installer.Version) live at /downloads/$($script:InstallerName)."
+}
 Write-Host "OK: site $($page.StatusCode), script $($js.StatusCode). Deployed $short at $(Get-DeployStamp)."
 Write-Host 'Roll back: Netlify dashboard > Deploys > pick the previous deploy > Publish deploy.'

@@ -53,6 +53,39 @@ one new English and one new Tibetan check in the web app, both answered by OpenR
 no `refused our account` line in the Heroku logs. After a change to models, hosts, keys or AI
 libraries, also [check every chain model](AI-PROVIDER-MONITORING.md#check-every-chain-model).
 
+## Windows installer on the website
+
+The home page's "Download for Windows" button points at `/downloads/Yigly-Setup-x64.exe` on this site.
+The `.exe` is never committed (`Web/landing/.gitignore`): `deploy-web.ps1` copies a locally built
+installer into the exported site, writes `Yigly-Setup-x64.exe.sha256` next to it, and passes its
+version, size and SHA-256 to the build (`NEXT_PUBLIC_WINDOWS_*`), which shows them under the button.
+
+```powershell
+.\scripts\deploy-local\deploy-web.ps1                                   # newest Desktop\src-tauri\target\release\bundle\nsis\Yigly_*_x64-setup.exe of this checkout
+.\scripts\deploy-local\deploy-web.ps1 -WindowsInstaller C:\path\to\Yigly_0.1.0_x64-setup.exe
+.\scripts\deploy-local\deploy-web.ps1 -NoWindowsInstaller               # no installer: the page says "coming soon"
+```
+
+- **Every web deploy replaces the whole site**, so every deploy must ship the installer again. The script
+  stops when it finds none, unless you pass `-NoWindowsInstaller`.
+- A **CI web deploy** (`deploy-web.yml`) has no installer, so it removes the download (the page then
+  says "coming soon"). Until the installer has a permanent home (below), redeploy from this PC after a
+  CI deploy.
+- The installer is **unsigned**: Windows SmartScreen warns "Windows protected your PC". The page tells
+  people to click "More info" → "Run anyway". Set `NEXT_PUBLIC_WINDOWS_INSTALLER_SIGNED=true` once it is
+  code-signed to remove that tip.
+- After the deploy the script checks the installer URL returns 200 with the right size. To check a
+  download by hand: `certutil -hashfile Yigly-Setup-x64.exe SHA256` and compare with the page.
+- The installer comes from whatever commit you built the Desktop app from, not from the deployed web
+  commit: build it from `origin/main`.
+
+**Cleaner later:** host the installer outside the website and set `NEXT_PUBLIC_WINDOWS_DOWNLOAD_URL`
+(https) instead, so web deploys (local or CI) never have to carry it. A GitHub release of this repository
+does not work while the repository is private (its assets need a GitHub login); a public
+releases-only repository, or a public bucket (Firebase Storage, Cloudflare R2), does. The page already
+accepts an https URL; version, size and SHA-256 then come from `NEXT_PUBLIC_WINDOWS_INSTALLER_VERSION`,
+`_SIZE` and `_SHA256` repository variables.
+
 ## Rollback
 
 - Backend: `npx --yes heroku@latest releases:rollback -a yiglychecker-api` (previous release).
@@ -64,7 +97,7 @@ libraries, also [check every chain model](AI-PROVIDER-MONITORING.md#check-every-
 |---|---|---|
 | Android | Needs the Play upload keystore and service-account key (GitHub secrets, not on PCs) | Wait for CI (`Deploy Android`), or build a bundle with the keystore and upload it in Play Console |
 | iOS | Needs a Mac, Xcode and TestFlight | Build on a Mac |
-| Desktop (Windows) | No hosting; the installer is a file | `cd Desktop; npx tauri build --ci`, output `src-tauri/target/release/bundle/nsis/`, run the installer |
+| Desktop (Windows) | The installer is a file, not a deploy | Build it (`cd Desktop; npx tauri build --ci`); the web deploy publishes it, see [Windows installer on the website](#windows-installer-on-the-website) |
 | Browser extension | Store upload is manual | Build with `npm run build` in `Extension/` and upload |
 
 ## Pitfalls we already hit (do not rediscover them)

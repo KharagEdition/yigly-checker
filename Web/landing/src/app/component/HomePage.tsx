@@ -216,7 +216,7 @@ export default function HomePage() {
       {/* Mobile App */}
       <MobileAppSection />
 
-      {/* Windows app (shown once its download URL is configured) */}
+      {/* Desktop app: Windows download (once configured) and Mac coming soon */}
       <DesktopAppSection />
 
       {/* Testimonials */}

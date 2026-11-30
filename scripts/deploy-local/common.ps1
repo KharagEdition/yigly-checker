@@ -52,3 +52,41 @@ function Get-RepoVariables {
 }
 
 function Get-DeployStamp { return (Get-Date -Format 'yyyy-MM-dd HH:mm') }
+
+# ---- Windows installer on the website (Web/landing/public/downloads) ----
+# The .exe is never committed: the web deploy copies a locally built installer into the exported
+# site at deploy time and tells the build its version, size and SHA-256 (shown on the home page).
+$script:InstallerName = 'Yigly-Setup-x64.exe'   # stable URL: /downloads/Yigly-Setup-x64.exe
+
+# Newest Tauri NSIS build in this checkout, or $null.
+function Find-WindowsInstaller {
+    $root = Get-RepoRoot
+    $dir = Join-Path $root 'Desktop\src-tauri\target\release\bundle\nsis'
+    if (-not (Test-Path $dir)) { return $null }
+    return Get-ChildItem $dir -Filter 'Yigly_*_x64-setup.exe' | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+}
+
+# Copy $Installer to <landing>\public\downloads\Yigly-Setup-x64.exe (+ .sha256) and set the
+# NEXT_PUBLIC_WINDOWS_* variables the build reads. Returns version, size and hash.
+function Copy-WindowsInstaller([string]$Installer, [string]$Landing) {
+    if (-not (Test-Path $Installer -PathType Leaf)) { throw "Installer not found: $Installer" }
+    $file = Get-Item $Installer
+    if ($file.Extension -ne '.exe') { throw "Not an .exe: $Installer" }
+    $m = [regex]::Match($file.Name, '_(\d+\.\d+\.\d+)_')
+    $version = if ($m.Success) { $m.Groups[1].Value } else { "$($file.VersionInfo.ProductVersion)".Trim() }
+    if ($version -notmatch '^\d+\.\d+\.\d+') { throw "Cannot tell the installer's version from $($file.Name). Name it like Yigly_0.1.0_x64-setup.exe." }
+    $hash = (Get-FileHash $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+
+    $downloads = Join-Path $Landing 'public\downloads'
+    New-Item -ItemType Directory -Path $downloads -Force | Out-Null
+    $dest = Join-Path $downloads $script:InstallerName
+    Copy-Item $file.FullName $dest -Force
+    # sha256sum format, so "certutil -hashfile" or "sha256sum -c" can check a download.
+    [IO.File]::WriteAllText("$dest.sha256", "$hash  $($script:InstallerName)`n")
+
+    $env:NEXT_PUBLIC_WINDOWS_DOWNLOAD_URL = "/downloads/$($script:InstallerName)"
+    $env:NEXT_PUBLIC_WINDOWS_INSTALLER_VERSION = $version
+    $env:NEXT_PUBLIC_WINDOWS_INSTALLER_SIZE = "$($file.Length)"
+    $env:NEXT_PUBLIC_WINDOWS_INSTALLER_SHA256 = $hash
+    return [pscustomobject]@{ Version = $version; Size = $file.Length; Sha256 = $hash; Source = $file.FullName }
+}
