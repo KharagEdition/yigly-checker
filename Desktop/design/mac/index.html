@@ -1,0 +1,783 @@
+<!doctype html>
+<!--
+  Yigly Desktop for macOS: clickable design (no Mac build exists yet).
+
+  The windows below use the REAL desktop stylesheet (../../src/styles.css) and the same class names
+  the React components render (src/windows/*, src/components/*), so the card, pill and popup look is
+  the shipping Windows look. Only the macOS chrome (menu bar, traffic lights, toolbar tabs, the
+  permission screen, the system dialogs) is drawn here. Words come from src/lib/i18n.tsx (copied in
+  the STRINGS block below); the "mac.*" keys are new for macOS (Tibetan = AI draft, needs review).
+
+  View it served, so the bundled Tibetan font loads (browsers block fonts from file://):
+    cd Desktop && npx vite --port 1421      then open http://localhost:1421/design/mac/
+  Opened as a plain file it still works, with the system's Tibetan font instead.
+
+  Plan and parity table: docs/design/MAC-PARITY.md
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Yigly for Mac — design</title>
+<link rel="stylesheet" href="../../src/styles.css" />
+<style>
+  /* ── Design page only (dp-*) and macOS chrome (mac-*) ─────────────────── */
+  html, body { height: auto; }
+  [hidden] { display: none !important; }
+  body.dp { margin: 0; background: var(--dp-page); color: var(--dp-ink); font: 14px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif; }
+  :root { --dp-page: #f2f2f4; --dp-ink: #1d1d1f; --dp-mute: #6e6e73; --dp-line: #d9d9de; }
+  body.dp.dark-page { --dp-page: #111214; --dp-ink: #ececef; --dp-mute: #9a9aa2; --dp-line: #2d2f33; }
+
+  .dp-bar { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; padding: 10px 20px; background: var(--dp-page); border-bottom: 1px solid var(--dp-line); }
+  .dp-bar h1 { font-size: 16px; margin: 0 auto 0 0; }
+  .dp-seg { display: inline-flex; border: 1px solid var(--dp-line); border-radius: 8px; overflow: hidden; }
+  .dp-seg button { border: 0; background: transparent; color: var(--dp-ink); padding: 5px 12px; font-size: 13px; }
+  .dp-seg button[aria-pressed="true"] { background: var(--dp-ink); color: var(--dp-page); }
+  .dp-toc { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12.5px; padding: 8px 20px 0; }
+  .dp-toc a { color: var(--dp-mute); }
+  .dp-sec { padding: 22px 20px 8px; max-width: 1320px; }
+  .dp-sec > h2 { font-size: 18px; margin: 0 0 4px; }
+  .dp-sec > p.dp-why { margin: 0 0 14px; color: var(--dp-mute); max-width: 860px; font-size: 13px; }
+  .dp-why b { color: var(--dp-ink); }
+  .dp-grid { display: flex; flex-wrap: wrap; gap: 22px; align-items: flex-start; }
+  .dp-frame { display: flex; flex-direction: column; gap: 6px; }
+  .dp-cap { font-size: 12px; color: var(--dp-mute); max-width: 380px; }
+  .dp-cap b { color: var(--dp-ink); font-weight: 600; }
+
+  /* ── Theme tokens: the stage forces light or dark, whatever the OS is (styles.css uses a media query) ── */
+  .theme-light {
+    --bg: #ffffff; --fg: #111418; --muted: #5f6670; --line: #e3e6ea; --soft: #f6f7f9; --accent: #111418; --accent-fg: #ffffff;
+    --del: #d93025; --ins: #1e8e3e; --found: #d93025; --good: #1e8e3e; --mark-error: #d93025; --mark-style: #1155cc;
+    --desk: linear-gradient(135deg, #a8c0e8 0%, #d9c3e6 45%, #f3d6c2 100%);
+    --mac-window: #ffffff; --mac-chrome: #f6f6f6; --mac-chrome-line: #dcdcdc; --mac-title: #3c3c43;
+    --mac-menu: rgba(246, 246, 246, 0.86); --mac-menu-line: rgba(0, 0, 0, 0.12); --mac-menu-ink: #1d1d1f; --mac-menu-mute: #8a8a8e;
+    --mac-bar: rgba(255, 255, 255, 0.55); --mac-bar-ink: #111; --mac-blue: #007aff; --mac-sel-tab: rgba(0, 0, 0, 0.07);
+    --mac-side: #ececec; --mac-switch-off: #e3e3e6;
+  }
+  .theme-dark {
+    --bg: #0e1013; --fg: #eceef1; --muted: #9aa1ab; --line: #2c3036; --soft: #17191d; --accent: #eceef1; --accent-fg: #111418;
+    --del: #f28b82; --ins: #81c995; --found: #d93025; --good: #1e8e3e; --mark-error: #f28b82; --mark-style: #8ab4f8;
+    --desk: linear-gradient(135deg, #1d2742 0%, #33264a 50%, #4a2d2a 100%);
+    --mac-window: #1e1e1e; --mac-chrome: #2a2a2c; --mac-chrome-line: #3a3a3c; --mac-title: #dcdce0;
+    --mac-menu: rgba(40, 40, 42, 0.88); --mac-menu-line: rgba(255, 255, 255, 0.12); --mac-menu-ink: #f2f2f4; --mac-menu-mute: #8d8d93;
+    --mac-bar: rgba(30, 30, 32, 0.55); --mac-bar-ink: #f2f2f4; --mac-blue: #0a84ff; --mac-sel-tab: rgba(255, 255, 255, 0.10);
+    --mac-side: #252527; --mac-switch-off: #3a3a3c;
+  }
+  /* Yigly's own windows on macOS: the system font (SF Pro) at the macOS body size. Everything else
+     (colours, radii, spacing) is the shared stylesheet. */
+  #stage { color: var(--fg); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Segoe UI", system-ui, sans-serif; font-size: 13px; }
+  /* App language Tibetan: the rules styles.css puts on html[lang="bo"], scoped to the stage. */
+  #stage[lang="bo"] { font-family: "Yigly Tibetan UI", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif; line-height: 1.55; }
+  #stage[lang="bo"] .card-tabs { gap: 0; }
+  #stage[lang="bo"] .card-tabs button { font-size: 11px; padding: 4px 5px; }
+
+  /* Windows of Yigly, framed as they appear (the transparent window margin is dropped). */
+  .dp-desk { background: var(--desk); border-radius: 12px; padding: 18px; position: relative; }
+  .dp-cardwin { width: 368px; }
+  .dp-popwin { width: 388px; }
+  .dp-cardwin > .panel, .dp-popwin > .panel { position: relative; inset: auto; box-shadow: 0 10px 30px rgba(0,0,0,.18), 0 0 0 .5px rgba(0,0,0,.12); }
+  .dp-pillwin { position: relative; width: 44px; height: 44px; }
+  .dp-selbtnwin { position: relative; width: 28px; height: 28px; display: inline-block; vertical-align: middle; }
+  .pill-checking.dp-still { animation-play-state: paused; }
+
+  /* ── macOS menu bar + menu ── */
+  .mac-menubar { height: 26px; display: flex; align-items: center; gap: 16px; padding: 0 12px; background: var(--mac-bar); backdrop-filter: blur(20px); color: var(--mac-bar-ink); font-size: 13px; border-radius: 8px 8px 0 0; }
+  .mac-menubar .apple { font-size: 15px; }
+  .mac-menubar b { font-weight: 700; }
+  .mac-menubar .extras { margin-left: auto; display: flex; gap: 14px; align-items: center; }
+  .mac-extra { display: grid; place-items: center; height: 22px; min-width: 24px; border-radius: 5px; padding: 0 4px; border: 0; background: none; color: inherit; }
+  .mac-extra.open { background: var(--mac-sel-tab); }
+  .mac-extra svg { display: block; }
+  .mac-extra.paused svg { opacity: .45; }
+  .mac-menu { position: absolute; z-index: 5; min-width: 248px; padding: 5px; border-radius: 9px; background: var(--mac-menu); backdrop-filter: blur(30px); color: var(--mac-menu-ink);
+    box-shadow: 0 10px 34px rgba(0,0,0,.28), 0 0 0 .5px var(--mac-menu-line); font-size: 13px; }
+  .mac-menu .mi { display: flex; align-items: center; gap: 6px; padding: 3px 10px 3px 22px; border-radius: 5px; position: relative; min-height: 22px; white-space: nowrap; }
+  .mac-menu .mi:hover:not(.off) { background: var(--mac-blue); color: #fff; }
+  .mac-menu .mi:hover:not(.off) .key { color: rgba(255,255,255,.8); }
+  .mac-menu .mi.off { color: var(--mac-menu-mute); }
+  .mac-menu .mi .check { position: absolute; left: 7px; }
+  .mac-menu .mi .key { margin-left: auto; padding-left: 24px; color: var(--mac-menu-mute); }
+  .mac-menu .sep { height: 1px; margin: 5px 10px; background: var(--mac-menu-line); }
+  .mac-menu .warn { color: #ff9f0a; }
+
+  /* ── macOS document window (the app being written in) ── */
+  .mac-win { background: var(--mac-window); border-radius: 10px; overflow: hidden; box-shadow: 0 18px 50px rgba(0,0,0,.28), 0 0 0 .5px rgba(0,0,0,.25); color: var(--fg); }
+  .mac-titlebar { height: 28px; display: flex; align-items: center; gap: 8px; padding: 0 10px; background: var(--mac-chrome); border-bottom: 1px solid var(--mac-chrome-line); position: relative; }
+  .mac-titlebar .t { position: absolute; left: 0; right: 0; text-align: center; font-size: 13px; font-weight: 600; color: var(--mac-title); pointer-events: none; }
+  .lights { display: flex; gap: 8px; position: relative; z-index: 1; }
+  .lights i { width: 12px; height: 12px; border-radius: 50%; display: block; box-shadow: inset 0 0 0 .5px rgba(0,0,0,.2); }
+  .lights i:nth-child(1) { background: #ff5f57; } .lights i:nth-child(2) { background: #febc2e; } .lights i:nth-child(3) { background: #28c840; }
+  .lights.idle i { background: var(--mac-switch-off); }
+
+  /* Notes-like editor with Yigly's underlines (marks window) and pill. */
+  .doc { position: relative; padding: 18px 22px 26px; font: 15px/1.7 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif; color: var(--fg); min-height: 210px; }
+  .doc .u { text-decoration: underline 2px var(--mark-error); text-underline-offset: 4px; text-decoration-skip-ink: none; cursor: pointer; }
+  .doc .u.style { text-decoration-color: var(--mark-style); }
+  .doc .bo { font-size: 1.3em; }
+  .doc .sel { background: rgba(66,133,244,.28); border-radius: 2px; }
+  .doc .caret { display: inline-block; width: 1.5px; height: 1.15em; background: var(--fg); vertical-align: -2px; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* ── Settings window, macOS style: traffic lights, title = tab, toolbar tabs with icons ── */
+  .mac-settings { width: 520px; }
+  .mac-settings .mac-titlebar { height: auto; flex-direction: column; align-items: stretch; padding: 8px 10px 0; gap: 4px; border-bottom: 1px solid var(--mac-chrome-line); }
+  .mac-settings .mac-titlebar .t { position: static; }
+  .mac-settings .toprow { display: flex; align-items: center; height: 16px; position: relative; }
+  .mac-settings .toprow .t { position: absolute; left: 0; right: 0; }
+  .mac-tabs { display: flex; justify-content: center; gap: 2px; padding: 2px 0 6px; }
+  .mac-tabs button { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 70px; padding: 4px 8px 3px; border: 0; border-radius: 6px; background: none; color: var(--muted); font-size: 11px; }
+  .mac-tabs button svg { width: 22px; height: 22px; }
+  .mac-tabs button[aria-selected="true"] { background: var(--mac-sel-tab); color: var(--mac-blue); }
+  #stage[lang="bo"] .mac-tabs button { font-size: 12px; line-height: 1.3; }
+  /* The shared Settings page inside: the tabs moved to the toolbar, the heading stays as a tagline. */
+  .mac-settings .settings { min-height: 500px; padding: 16px 22px 14px; max-width: none; background: var(--bg); }
+  .mac-settings .settings-head p { margin: 0 0 14px; }
+  .mac-settings .apps li .switch span b { font-weight: 600; }
+  .mac-settings input[type="checkbox"] { accent-color: var(--mac-blue); width: 14px; height: 14px; }
+  .mac-settings input[type="search"], .mac-settings form input { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; }
+  .appicon { width: 22px; height: 22px; border-radius: 5px; display: inline-grid; place-items: center; color: #fff; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+
+  /* ── First run: permission window + the system's own dialog and pane ── */
+  .mac-perm { width: 460px; }
+  .perm-body { padding: 22px 26px 20px; display: flex; flex-direction: column; gap: 12px; background: var(--bg); }
+  .perm-logo { width: 56px; height: 56px; border-radius: 14px; background: var(--fg); color: var(--bg); display: grid; place-items: center; font-weight: 800; font-size: 28px; }
+  .perm-body h3 { margin: 0; font-size: 17px; }
+  .perm-body ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+  .perm-status { display: flex; align-items: center; gap: 8px; font-size: 12.5px; }
+  .perm-status .dot { width: 8px; height: 8px; border-radius: 50%; background: #ff9f0a; }
+  .perm-status.ok .dot { background: #28c840; }
+  .perm-perms { border: 1px solid var(--line); border-radius: 8px; }
+  .perm-perms > div { display: flex; gap: 10px; align-items: center; padding: 8px 10px; }
+  .perm-perms > div + div { border-top: 1px solid var(--line); }
+  .perm-perms .tag { margin-left: auto; font-size: 11px; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+  .perm-perms .tag.req { border-color: #ff9f0a; color: #c77700; }
+  .perm-perms .tag.ok { border-color: #28c840; color: #1e8e3e; }
+  .sysdlg { width: 260px; padding: 18px 16px 14px; border-radius: 12px; background: var(--mac-menu); backdrop-filter: blur(30px); color: var(--mac-menu-ink); text-align: center; box-shadow: 0 18px 50px rgba(0,0,0,.35), 0 0 0 .5px var(--mac-menu-line); font-size: 12px; }
+  .sysdlg .ico { width: 54px; height: 54px; margin: 0 auto 8px; border-radius: 12px; background: #111418; color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 26px; position: relative; }
+  .sysdlg .ico::after { content: "🔒"; position: absolute; right: -6px; bottom: -6px; font-size: 18px; }
+  .sysdlg b { display: block; font-size: 13px; margin-bottom: 6px; }
+  .sysdlg .btns { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+  .sysdlg .btns span { padding: 4px; border-radius: 6px; background: var(--mac-sel-tab); }
+  .sysdlg .btns span.pri { background: var(--mac-blue); color: #fff; }
+  .syspane { width: 560px; display: grid; grid-template-columns: 170px 1fr; }
+  .syspane aside { background: var(--mac-side); padding: 10px 8px; font-size: 12px; display: flex; flex-direction: column; gap: 2px; }
+  .syspane aside span { padding: 3px 8px; border-radius: 6px; }
+  .syspane aside span.on { background: var(--mac-blue); color: #fff; }
+  .syspane section { padding: 12px 16px; font-size: 12px; display: flex; flex-direction: column; gap: 8px; background: var(--mac-window); }
+  .syspane .list { border: 1px solid var(--mac-chrome-line); border-radius: 8px; }
+  .syspane .list div { display: flex; align-items: center; gap: 8px; padding: 6px 10px; }
+  .syspane .list div + div { border-top: 1px solid var(--mac-chrome-line); }
+  .mac-switch { margin-left: auto; width: 32px; height: 18px; border-radius: 999px; background: var(--mac-switch-off); position: relative; border: 0; padding: 0; }
+  .mac-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.3); transition: left .15s; }
+  .mac-switch[aria-checked="true"] { background: var(--mac-blue); }
+  .mac-switch[aria-checked="true"]::after { left: 16px; }
+
+  .dp-note { font-size: 12px; color: var(--dp-mute); border-left: 3px solid var(--dp-line); padding: 2px 0 2px 10px; max-width: 520px; }
+  .dp-table { border-collapse: collapse; font-size: 12.5px; max-width: 980px; }
+  .dp-table td, .dp-table th { border: 1px solid var(--dp-line); padding: 5px 8px; text-align: left; vertical-align: top; }
+  .dp-table th { background: rgba(127,127,127,.08); }
+</style>
+</head>
+<body class="dp">
+<header class="dp-bar">
+  <h1>Yigly Desktop for macOS · design</h1>
+  <span class="dp-seg" role="group" aria-label="Theme">
+    <button type="button" data-theme="light" aria-pressed="true">Light</button>
+    <button type="button" data-theme="dark" aria-pressed="false">Dark</button>
+  </span>
+  <span class="dp-seg" role="group" aria-label="App language">
+    <button type="button" data-lang="en" aria-pressed="true">English</button>
+    <button type="button" data-lang="bo" aria-pressed="false" lang="bo" style="font-family:'Noto Serif Tibetan',serif">བོད་ཡིག</button>
+  </span>
+</header>
+<nav class="dp-toc">
+  <a href="#menubar">1 Menu bar</a><a href="#firstrun">2 First run</a><a href="#inapp">3 In an app</a><a href="#pill">4 Pill</a>
+  <a href="#cards">5 Card types</a><a href="#toasts">6 Notes &amp; toasts</a><a href="#states">7 Card states</a><a href="#selection">8 Selection</a>
+  <a href="#settings">9 Settings &amp; sign-in</a><a href="#diff">10 What differs from Windows</a>
+</nav>
+
+<main id="stage" class="theme-light" lang="en">
+
+<!-- 1 ───────────────────────────── Menu bar -->
+<section class="dp-sec" id="menubar">
+  <h2>1 · Menu-bar icon and menu (instead of the Windows tray)</h2>
+  <p class="dp-why">A monochrome <b>template</b> icon (macOS tints it for light/dark menu bars). On macOS a click on a menu-bar icon opens its menu (Windows: left-click opens Settings), so <b>Open Yigly</b> moves to the top of the menu with ⌘,. Same three commands as the tray. No Dock icon (accessory app). Click the Y.</p>
+  <div class="dp-grid">
+    <div class="dp-frame">
+      <div class="dp-desk" style="width:560px;height:250px;padding:0">
+        <div class="mac-menubar">
+          <b>Notes</b><span>File</span><span>Edit</span><span>Format</span><span>View</span><span>Window</span>
+          <span class="extras">
+            
+            <button type="button" class="mac-extra open" id="yicon" aria-label="Yigly menu">
+              <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden><circle cx="9" cy="9" r="7.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5.9 5.2 9 9.3l3.1-4.1M9 9.3v3.9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <span>Mon 30 Nov 09:41</span>
+          </span>
+        </div>
+        <div class="mac-menu" id="ymenu" style="right:96px;top:28px">
+          <div class="mi off" data-t="mac.menu.on" id="ystatus">Yigly is on</div>
+          <div class="mi off" style="font-size:12px"><span data-t="set.signedInAs">Signed in as</span>&nbsp;Tashi</div>
+          <div class="sep"></div>
+          <div class="mi" data-go="#settings"><span data-t="mac.tray.open">Open Yigly</span><span class="key">⌘,</span></div>
+          <div class="mi" id="ypause"><span class="check" hidden>✓</span><span data-t="mac.tray.pause">Pause Yigly</span></div>
+          <div class="sep"></div>
+          <div class="mi"><span data-t="mac.tray.quit">Quit Yigly</span><span class="key">⌘Q</span></div>
+        </div>
+      </div>
+      <span class="dp-cap"><b>Menu, signed in.</b> First two rows are status (greyed). “Pause Yigly” gets a ✓ and the icon dims while paused (click it).</span>
+    </div>
+    <div class="dp-frame">
+      <div class="dp-desk" style="width:330px;height:250px;padding:0">
+        <div class="mac-menubar"><span class="extras">
+          <span class="mac-extra open"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden><circle cx="9" cy="9" r="7.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5.9 5.2 9 9.3l3.1-4.1M9 9.3v3.9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="14.5" cy="3.5" r="3" fill="#ff9f0a"/></svg></span>
+          <span>09:41</span></span></div>
+        <div class="mac-menu" style="right:40px;top:28px">
+          <div class="mi warn"><span>⚠︎</span><span data-t="mac.menu.needsAccess">Allow Accessibility access…</span></div>
+          <div class="mi off" style="white-space:normal;max-width:240px;font-size:12px" data-t="mac.menu.needsAccessWhy">Yigly can’t see the field you type in until you allow it.</div>
+          <div class="sep"></div>
+          <div class="mi"><span data-t="mac.tray.open">Open Yigly</span><span class="key">⌘,</span></div>
+          <div class="mi"><span data-t="mac.tray.pause">Pause Yigly</span></div>
+          <div class="sep"></div>
+          <div class="mi"><span data-t="mac.tray.quit">Quit Yigly</span><span class="key">⌘Q</span></div>
+        </div>
+      </div>
+      <span class="dp-cap"><b>Accessibility not allowed (or taken away later).</b> An orange dot on the icon and a first menu row that opens the permission window. Mac-only.</span>
+    </div>
+  </div>
+</section>
+
+<!-- 2 ───────────────────────────── First run -->
+<section class="dp-sec" id="firstrun">
+  <h2>2 · First run: the Accessibility permission</h2>
+  <p class="dp-why">macOS lets an app read and write other apps’ text fields only after the user turns it on in <b>System Settings → Privacy &amp; Security → Accessibility</b>. Yigly shows its own window first (why + privacy promise), then opens the system prompt. The window watches <code>AXIsProcessTrusted()</code> and moves on by itself. Click “Open System Settings”, then the switch.</p>
+  <div class="dp-grid">
+    <div class="dp-frame">
+      <div class="mac-win mac-perm">
+        <div class="mac-titlebar"><span class="lights"><i></i><i></i><i></i></span><span class="t">Yigly</span></div>
+        <div class="perm-body">
+          <div class="perm-logo">Y</div>
+          <h3 data-t="mac.perm.title">Let Yigly see the text you type</h3>
+          <p style="margin:0" data-t="mac.perm.body">Yigly reads the text field you are typing in and writes a fix back when you click Accept. macOS asks you to allow this once, under Accessibility.</p>
+          <div class="perm-perms">
+            <div><span>♿︎</span><span><b>Accessibility</b><br /><small class="muted" data-t="mac.perm.axWhy">Read the field you type in, place the pill, write fixes.</small></span><span class="tag req" id="axtag" data-t="mac.perm.needed">Needed</span></div>
+          </div>
+          <ol>
+            <li data-t="mac.perm.step1">Click Open System Settings.</li>
+            <li data-t="mac.perm.step2">Turn on Yigly in the list.</li>
+            <li data-t="mac.perm.step3">Come back here: Yigly starts by itself.</li>
+          </ol>
+          <div class="perm-status" id="permstatus"><span class="dot"></span><span data-t="mac.perm.waiting">Waiting for permission…</span></div>
+          <p class="muted" style="margin:0;font-size:12px" data-t="set.neverReads"></p>
+          <div class="row">
+            <button type="button" class="btn" data-t="mac.perm.later">Later</button>
+            <button type="button" class="btn pri right" id="openSys" data-t="mac.perm.open">Open System Settings</button>
+          </div>
+        </div>
+      </div>
+      <span class="dp-cap"><b>Yigly’s permission window</b> (Mac-only, shared CSS). Shown on first launch and from the menu’s “Allow Accessibility access…”. After “Allowed” it closes and opens Settings → Account to sign in.</span>
+    </div>
+    <div class="dp-frame">
+      <div class="dp-desk" style="width:300px;display:grid;place-items:center;min-height:300px">
+        <div class="sysdlg">
+          <div class="ico">Y</div>
+          <b>“Yigly” would like to control this computer using accessibility features.</b>
+          Grant access to this application in Privacy &amp; Security settings, located in System Settings.
+          <div class="btns"><span class="pri">Open System Settings</span><span>Deny</span></div>
+        </div>
+      </div>
+      <span class="dp-cap"><b>The system’s own prompt</b> (macOS words, always in the Mac’s language; Yigly cannot change it). Triggered by <code>AXIsProcessTrustedWithOptions(prompt: true)</code>.</span>
+    </div>
+    <div class="dp-frame" id="syspaneframe" style="opacity:.45">
+      <div class="mac-win syspane-wrap">
+        <div class="mac-titlebar"><span class="lights"><i></i><i></i><i></i></span><span class="t">Accessibility</span></div>
+        <div class="syspane">
+          <aside><span>Wi‑Fi</span><span>Bluetooth</span><span>Notifications</span><span>General</span><span>Appearance</span><span class="on">Privacy &amp; Security</span><span>Desktop &amp; Dock</span><span>Keyboard</span></aside>
+          <section>
+            <b style="font-size:13px">‹ Accessibility</b>
+            <span class="muted">Allow the applications below to control your computer.</span>
+            <div class="list">
+              <div><span class="appicon" style="background:#5856d6">K</span>Keyboard Maestro<button type="button" class="mac-switch" role="switch" aria-checked="true"></button></div>
+              <div><span class="appicon" style="background:#111418">Y</span>Yigly<button type="button" class="mac-switch" role="switch" aria-checked="false" id="axswitch"></button></div>
+            </div>
+            <span class="muted">macOS may ask for your Mac password or Touch ID here. Yigly never sees it.</span>
+          </section>
+        </div>
+      </div>
+      <span class="dp-cap"><b>System Settings</b> (drawn for context). Turning Yigly on flips the permission window to “Allowed”.</span>
+    </div>
+  </div>
+  <p class="dp-note"><b>Input Monitoring is not asked for.</b> Typing a fix (CGEvent) and seeing Escape / mouse clicks (NSEvent global monitors) work with Accessibility alone. If a test on a real Mac shows Escape needs it, it becomes a second row in the list above, marked “Only for Escape to close the popup”, never required to use Yigly. See docs/design/MAC-PARITY.md, decision D4.</p>
+</section>
+
+<!-- 3 ───────────────────────────── In an app -->
+<section class="dp-sec" id="inapp">
+  <h2>3 · Yigly in an app (Notes)</h2>
+  <p class="dp-why">Same as Windows: underlines drawn over the app (a click-through window), the round Y pill at the field’s corner with the count, the card beside it. Click the pill to open or close the card; click an underlined word for its own card. Windows are non-activating panels, so the caret stays in Notes.</p>
+  <div class="dp-grid">
+    <div class="dp-frame">
+      <div class="dp-desk" style="width:880px;min-height:650px">
+        <div class="mac-win" style="width:470px;position:relative">
+          <div class="mac-titlebar"><span class="lights"><i></i><i></i><i></i></span><span class="t">Notes</span></div>
+          <div class="doc">
+            <div><b>Trip plan</b></div>
+            I <span class="u" data-word="1">has</span> a ticket for Friday. <span class="u style" data-word="2">Their</span> going to the
+            <span class="u" data-word="3">libary</span> first, then to Tashi’s house.<span class="caret"></span>
+            <div class="bo" style="margin-top:10px">ཁོང་<span class="u" data-word="4">ཟས་ཟ</span>་གི་འདུག</div>
+            <div class="dp-pillwin" style="position:absolute;right:4px;bottom:2px"><button type="button" class="pill pill-found open" id="docpill"><span class="pill-y">Y</span><span class="pill-badge">4</span></button></div>
+          </div>
+        </div>
+        <div class="dp-cardwin" id="doccard" style="position:absolute;left:500px;top:40px"></div>
+      </div>
+      <span class="dp-cap"><b>Notes with 4 fixes.</b> Red = mistake, blue = style (docs/design/COLORS.md). Card = the shared CardWindow.</span>
+    </div>
+  </div>
+</section>
+
+<!-- 4 ───────────────────────────── Pill -->
+<section class="dp-sec" id="pill">
+  <h2>4 · The pill (unchanged)</h2>
+  <p class="dp-why">Same 44-pt window and states as Windows. Docking works on any screen edge of the screen the field is on (macOS screens can be above/below each other; the dock uses the visible frame, below the menu bar and beside the Dock).</p>
+  <div class="dp-grid dp-desk" style="gap:26px;padding:22px 26px">
+    <div class="dp-frame"><div class="dp-pillwin"><button type="button" class="pill pill-idle"><span class="pill-y">Y</span></button></div><span class="dp-cap">idle</span></div>
+    <div class="dp-frame"><div class="dp-pillwin"><button type="button" class="pill pill-checking"><span class="pill-y">Y</span></button></div><span class="dp-cap">checking</span></div>
+    <div class="dp-frame"><div class="dp-pillwin"><button type="button" class="pill pill-found"><span class="pill-y">Y</span><span class="pill-badge">3</span></button></div><span class="dp-cap">3 fixes</span></div>
+    <div class="dp-frame"><div class="dp-pillwin"><button type="button" class="pill pill-all_good"><span class="pill-y">Y</span><span class="pill-badge">✓</span></button></div><span class="dp-cap">all good</span></div>
+    <div class="dp-frame"><div class="dp-pillwin"><button type="button" class="pill pill-error"><span class="pill-y">Y</span><span class="pill-badge">!</span></button></div><span class="dp-cap">error</span></div>
+    <div class="dp-frame"><div class="dp-pillwin"><button type="button" class="pill pill-found docked docked-right"><span class="pill-y">Y</span><span class="pill-badge">2</span></button></div><span class="dp-cap">docked right</span></div>
+    <div class="dp-frame"><div class="dp-pillwin"><button type="button" class="pill pill-idle docked docked-left"><span class="pill-y">Y</span></button></div><span class="dp-cap">docked left</span></div>
+  </div>
+</section>
+
+<!-- 5 ───────────────────────────── Card types -->
+<section class="dp-sec" id="cards">
+  <h2>5 · Card types (unchanged)</h2>
+  <p class="dp-why">The shared SuggestionCard in every variant. Nothing here changes for macOS except the font (SF Pro, 13 pt, like other Mac apps; Windows keeps Segoe UI 14 px).</p>
+  <div class="dp-grid">
+    <div class="dp-frame"><div class="dp-cardwin" data-tpl="cardFull"></div><span class="dp-cap"><b>Opened from the pill:</b> tabs, Undo/Redo bar, three fixes (one from the instant check: “Basic check”), Accept all, 👍 👎, report link.</span></div>
+    <div class="dp-frame"><div class="dp-cardwin" data-tpl="cardWord"></div><span class="dp-cap"><b>Hover / click on an underlined word:</b> just that fix and “See all”.</span></div>
+    <div class="dp-frame"><div class="dp-cardwin" data-tpl="cardPossible"></div><span class="dp-cap"><b>Possible issue</b> (Tibetan rule unsure): options + Keep as is. Tibetan text in the bundled Noto Serif Tibetan.</span></div>
+    <div class="dp-frame"><div class="dp-cardwin" data-tpl="cardAddRemove"></div><span class="dp-cap"><b>Add / Remove</b> fixes and a Tibetan honorific fix.</span></div>
+    <div class="dp-frame"><div class="dp-cardwin" data-tpl="cardOffer"></div><span class="dp-cap"><b>Dictionary offer</b> after keeping a word 3 times.</span></div>
+    <div class="dp-frame"><div class="dp-cardwin" data-tpl="cardRewrite"></div><span class="dp-cap"><b>Rewrite tab</b> (Humanize, Translate same pattern): versions, Use this / Copy / 3 more in the footer.</span></div>
+  </div>
+</section>
+
+<!-- 6 ───────────────────────────── Notes / toasts -->
+<section class="dp-sec" id="toasts">
+  <h2>6 · Notes and toasts in the card (unchanged)</h2>
+  <p class="dp-why">Yigly’s “toasts” are notes inside the card, never system notifications, so they look the same on both systems.</p>
+  <div class="dp-grid"><div class="dp-frame"><div class="dp-cardwin" data-tpl="cardToasts"></div><span class="dp-cap">Added-to-dictionary with Undo · feedback sent · AI down · fair-use limit · 👍 confirm.</span></div>
+  <div class="dp-frame"><div class="dp-cardwin" data-tpl="cardWordAdded"></div><span class="dp-cap">A word’s card after “Add to dictionary”.</span></div></div>
+</section>
+
+<!-- 7 ───────────────────────────── States -->
+<section class="dp-sec" id="states">
+  <h2>7 · Card states (unchanged)</h2>
+  <div class="dp-grid">
+    <div class="dp-frame"><div class="dp-cardwin" data-tpl="cardChecking"></div><span class="dp-cap">Checking</span></div>
+    <div class="dp-frame"><div class="dp-cardwin" data-tpl="cardNone"></div><span class="dp-cap">No suggestions</span></div>
+    <div class="dp-frame"><div class="dp-cardwin" data-tpl="cardSignedOut"></div><span class="dp-cap">Signed out</span></div>
+    <div class="dp-frame"><div class="dp-cardwin" data-tpl="cardLimit"></div><span class="dp-cap">Plan limit (413) → See plans</span></div>
+  </div>
+</section>
+
+<!-- 8 ───────────────────────────── Selection -->
+<section class="dp-sec" id="selection">
+  <h2>8 · Selection button and popup (unchanged)</h2>
+  <p class="dp-why">Select text → the small Y at the end of the selection → the popup (Fix · Rewrite · Translate · Humanize). On macOS the selection comes from <code>kAXSelectedTextRangeAttribute</code> and its rectangles from <code>kAXBoundsForRangeParameterizedAttribute</code>; the clipboard is never used to find it.</p>
+  <div class="dp-grid">
+    <div class="dp-frame">
+      <div class="dp-desk" style="width:860px;min-height:400px">
+        <div class="mac-win" style="width:430px">
+          <div class="mac-titlebar"><span class="lights"><i></i><i></i><i></i></span><span class="t">Mail — New Message</span></div>
+          <div class="doc" style="min-height:150px">Hi Pema,<br /><span class="sel">Thank you for you help yesterday, it were really kind.</span><span class="dp-selbtnwin"><button type="button" class="selbtn"><span class="pill-y">Y</span></button></span><br />See you soon.</div>
+        </div>
+        <div class="dp-popwin" data-tpl="popFix" style="position:absolute;left:452px;top:40px"></div>
+      </div>
+      <span class="dp-cap"><b>Fix tab</b> on a selection in Mail.</span>
+    </div>
+    <div class="dp-frame"><div class="dp-popwin" data-tpl="popUpgrade"></div><span class="dp-cap"><b>Free plan:</b> tabs off, Premium note.</span></div>
+  </div>
+</section>
+
+<!-- 9 ───────────────────────────── Settings -->
+<section class="dp-sec" id="settings">
+  <h2>9 · Settings and sign-in (macOS window style)</h2>
+  <p class="dp-why">The one window whose frame changes: native title bar with traffic lights, the four tabs as a <b>toolbar with icons</b> (the macOS settings convention, like Safari or Mail), the window title is the tab’s name. The content is the shared Settings page. Sign-in is the same browser hand-off as Windows. Click the tabs.</p>
+  <div class="dp-grid">
+    <div class="dp-frame">
+      <div class="mac-win mac-settings" id="setwin">
+        <div class="mac-titlebar">
+          <div class="toprow"><span class="lights"><i></i><i></i><i></i></span><span class="t" id="settitle">Account</span></div>
+          <nav class="mac-tabs" role="tablist">
+            <button type="button" role="tab" aria-selected="true" data-tab="account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 19.5c1.2-3.6 4-5.3 7.2-5.3s6 1.7 7.2 5.3"/></svg><span data-t="set.tab.account">Account</span></button>
+            <button type="button" role="tab" aria-selected="false" data-tab="apps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg><span data-t="set.tab.apps">Apps</span></button>
+            <button type="button" role="tab" aria-selected="false" data-tab="dictionary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 4.5h10.5a2 2 0 0 1 2 2V20H7a2 2 0 0 1-2-2z"/><path d="M5 18a2 2 0 0 1 2-2h10.5M9 8.5h5"/></svg><span data-t="set.tab.dictionary">Dictionary</span></button>
+            <button type="button" role="tab" aria-selected="false" data-tab="general"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4 18 18M6 18l1.6-1.6M16.4 7.6 18 6"/></svg><span data-t="set.tab.general">General</span></button>
+          </nav>
+        </div>
+        <main class="settings" id="setbody"></main>
+      </div>
+      <span class="dp-cap"><b>Settings, signed in.</b> Footer: links + “Yigly Desktop 0.1.0 · Updated …”.</span>
+    </div>
+    <div class="dp-frame">
+      <div class="mac-win mac-settings">
+        <div class="mac-titlebar">
+          <div class="toprow"><span class="lights"><i></i><i></i><i></i></span><span class="t" data-t="set.tab.account">Account</span></div>
+          <nav class="mac-tabs" role="tablist" data-clone-tabs></nav>
+        </div>
+        <main class="settings" data-tpl="setSignedOut"></main>
+      </div>
+      <span class="dp-cap"><b>Sign-in.</b> “Sign in with your browser” opens the website’s /desktop-signin; the button shows “Waiting for the browser…” until the loopback answer arrives. Tokens go to the macOS Keychain.</span>
+    </div>
+  </div>
+</section>
+
+<!-- 10 ───────────────────────────── Differences -->
+<section class="dp-sec" id="diff">
+  <h2>10 · Everything that differs from Windows</h2>
+  <table class="dp-table">
+    <tr><th>Where</th><th>Windows</th><th>macOS</th><th>Why</th></tr>
+    <tr><td>App entry</td><td>Tray icon; left-click opens Settings, right-click menu</td><td>Menu-bar template icon; click opens the menu; “Open Yigly ⌘,” first</td><td>macOS menu-bar convention; no Dock icon</td></tr>
+    <tr><td>Status in menu</td><td>—</td><td>Two grey rows: on/paused, signed-in name</td><td>A menu-bar app has no other place to show state</td></tr>
+    <tr><td>First run</td><td>Nothing to allow</td><td>Permission window + system prompt (Accessibility)</td><td>macOS privacy (TCC)</td></tr>
+    <tr><td>Settings frame</td><td>Plain window, underline tabs, “Yigly” heading</td><td>Traffic lights, toolbar tabs with icons, title = tab</td><td>macOS settings-window convention</td></tr>
+    <tr><td>Apps list</td><td>exe name bold, product name small</td><td>App name bold, bundle id small, app icon</td><td>Bundle ids (com.tinyspeck.slackmacgap) are unreadable</td></tr>
+    <tr><td>Font</td><td>Segoe UI 14 px</td><td>SF Pro 13 pt</td><td>System font and size</td></tr>
+    <tr><td>Words</td><td>“tray”, “Windows language”, “Start Yigly when I sign in”</td><td>“menu bar”, “macOS language”, “Open Yigly at login”</td><td>Platform names (3 strings get a mac variant)</td></tr>
+    <tr><td>Version line</td><td colspan="2">Both: “Yigly Desktop 0.1.0 · Updated 30 Nov 2026”</td><td>Shared footer</td></tr>
+    <tr><td>Pill, card, underlines, selection popup</td><td colspan="2">Identical (same CSS, same components)</td><td>One design</td></tr>
+  </table>
+</section>
+</main>
+
+<!-- ───────────────────────── Window contents (markup = what the React components render) ───── -->
+<template id="cardFull">
+  <div class="panel">
+    <header class="panel-head"><strong>Yigly</strong><span class="muted" data-t="panel.countN" data-n="3">3 suggestions</span><button type="button" class="icon" aria-label="Close">×</button></header>
+    <nav class="tabs card-tabs" role="tablist" data-cardtabs>
+      <button type="button" role="tab" aria-selected="true" data-t="tab.review" data-ct="review">Review</button><button type="button" role="tab" aria-selected="false" data-t="tab.rewrite" data-ct="rewrite">Rewrite</button><button type="button" role="tab" aria-selected="false" data-t="tab.humanize" data-ct="rewrite">Humanize</button><button type="button" role="tab" aria-selected="false" data-t="tab.translate" data-ct="rewrite">Translate</button>
+    </nav>
+    <div class="panel-body" data-ctpane="review">
+      <div class="undo"><span data-t="panel.changed">Changed</span><button type="button" class="link" data-t="panel.undo">Undo</button><button type="button" class="link" disabled data-t="panel.redo">Redo</button></div>
+      <article class="card"><header class="card-head"><span class="chip" data-t="type.grammar">Grammar</span></header>
+        <p class="diff"><del>has</del><span aria-hidden> → </span><ins>have</ins></p><p class="why">Use “have” with “I”.</p>
+        <div class="row"><button type="button" class="btn pri" data-t="card.accept">Accept</button><button type="button" class="btn" data-t="card.dismiss">Dismiss</button><button type="button" class="link right" data-t="card.wrong">Wrong suggestion?</button></div></article>
+      <article class="card"><header class="card-head"><span class="chip" data-t="type.word_choice">Word choice</span></header>
+        <p class="diff"><del>Their</del><span aria-hidden> → </span><ins>They’re</ins></p><p class="why">“They’re” means “they are”.</p>
+        <div class="row"><button type="button" class="btn pri" data-t="card.accept">Accept</button><button type="button" class="btn" data-t="card.dismiss">Dismiss</button><button type="button" class="link right" data-t="card.wrong">Wrong suggestion?</button></div></article>
+      <article class="card"><header class="card-head"><span class="chip" data-t="type.spelling">Spelling</span><span class="chip chip-basic" data-t="card.basic">Basic check</span></header>
+        <p class="diff"><del>libary</del><span aria-hidden> → </span><ins>library</ins></p>
+        <div class="row"><button type="button" class="btn pri" data-t="card.accept">Accept</button><button type="button" class="btn" data-t="card.dismiss">Dismiss</button><button type="button" class="link right" data-t="card.wrong">Wrong suggestion?</button></div>
+        <button type="button" class="link dict-add" data-t="dict.addAction">Add to dictionary</button></article>
+    </div>
+    <div class="panel-body" data-ctpane="rewrite" hidden>
+      <div class="stack"><p class="muted" data-t="tools.rewriteIntro">Rewrite the whole text in a style:</p>
+        <div class="opts"><button type="button" class="chip-btn" aria-pressed="true" data-t="tone.formal">Formal</button><button type="button" class="chip-btn" data-t="tone.simple">Simple</button><button type="button" class="chip-btn" data-t="tone.friendly">Friendly</button><button type="button" class="chip-btn" data-t="tone.shorter">Shorter</button></div>
+        <div class="stack"><div class="version" role="radio" aria-checked="true"><span class="version-text">I have a ticket for Friday. They are going to the library first, and then to Tashi’s house.</span></div>
+        <div class="version" role="radio" aria-checked="false"><span class="version-text">My ticket is for Friday. They will visit the library first and then go on to Tashi’s house.</span></div></div></div>
+    </div>
+    <footer class="panel-foot" data-ctfoot="review"><button type="button" class="btn pri" data-t="panel.acceptAll" data-n="3">Accept all 3</button><span class="thumbs"><button type="button" class="icon">👍</button><button type="button" class="icon">👎</button></span><button type="button" class="link" data-t="panel.report">Report a problem with this check</button></footer>
+    <footer class="panel-foot" data-ctfoot="rewrite" hidden><div class="row version-actions"><button type="button" class="btn pri" data-t="tools.useThis">Use this</button><button type="button" class="btn" data-t="tools.copy">Copy</button><button type="button" class="link right" data-t="tools.more">3 more</button></div></footer>
+  </div>
+</template>
+
+<template id="cardWord">
+  <div class="panel word"><div class="panel-body">
+    <article class="card"><header class="card-head"><span class="chip" data-t="type.spelling">Spelling</span></header>
+      <p class="diff"><del>libary</del><span aria-hidden> → </span><ins>library</ins></p>
+      <div class="row"><button type="button" class="btn pri" data-t="card.accept">Accept</button><button type="button" class="btn" data-t="card.dismiss">Dismiss</button><button type="button" class="link right" data-t="card.wrong">Wrong suggestion?</button></div>
+      <button type="button" class="link dict-add" data-t="dict.addAction">Add to dictionary</button></article>
+  </div><footer class="panel-foot"><button type="button" class="link" data-t="panel.seeAll" data-n="4">See all 4 suggestions</button></footer></div>
+</template>
+
+<template id="cardPossible">
+  <div class="panel word"><div class="panel-body">
+    <article class="card possible"><header class="card-head"><span class="chip chip-possible" data-t="card.possible">Possible issue</span><span class="chip chip-basic" data-t="card.basic">Basic check</span></header>
+      <p class="diff"><span class="flag bo">བཀྲ་ཤིས་བདེ་ལེགས་</span></p><p class="why bo">ཚེག་དང་ཤད་ཀྱི་བར་དུ་བལྟ་རོགས།</p>
+      <div class="row"><button type="button" class="btn bo">བཀྲ་ཤིས་བདེ་ལེགས།</button><button type="button" class="btn" data-t="card.keep">Keep as is</button><button type="button" class="link right" data-t="card.wrong">Wrong suggestion?</button></div></article>
+  </div><footer class="panel-foot"><button type="button" class="link" data-t="panel.seeAll" data-n="2">See all 2 suggestions</button></footer></div>
+</template>
+
+<template id="cardAddRemove">
+  <div class="panel"><header class="panel-head"><strong>Yigly</strong><span class="muted" data-t="panel.countN" data-n="3">3 suggestions</span><button type="button" class="icon">×</button></header>
+    <div class="panel-body">
+      <article class="card"><header class="card-head"><span class="chip" data-t="type.grammar">Grammar</span></header><p class="diff"><span class="muted" data-t="card.add">Add</span> <ins>the</ins></p>
+        <div class="row"><button type="button" class="btn pri" data-t="card.accept">Accept</button><button type="button" class="btn" data-t="card.dismiss">Dismiss</button><button type="button" class="link right" data-t="card.wrong">Wrong suggestion?</button></div></article>
+      <article class="card"><header class="card-head"><span class="chip" data-t="type.word_choice">Word choice</span></header><p class="diff"><span class="muted" data-t="card.remove">Remove</span> <del>very</del></p>
+        <div class="row"><button type="button" class="btn pri" data-t="card.accept">Accept</button><button type="button" class="btn" data-t="card.dismiss">Dismiss</button><button type="button" class="link right" data-t="card.wrong">Wrong suggestion?</button></div></article>
+      <article class="card"><header class="card-head"><span class="chip" data-t="type.honorific">Honorific</span></header><p class="diff"><del class="bo">ཟས་ཟ</del><span aria-hidden> → </span><ins class="bo">ཞལ་ལག་མཆོད</ins></p><p class="why bo">ཁོང་ལ་ཞེ་ས་བེད་སྤྱོད་གནང་།</p>
+        <div class="row"><button type="button" class="btn pri" data-t="card.accept">Accept</button><button type="button" class="btn" data-t="card.dismiss">Dismiss</button><button type="button" class="link right" data-t="card.wrong">Wrong suggestion?</button></div></article>
+    </div>
+    <footer class="panel-foot"><button type="button" class="btn pri" data-t="panel.acceptAll" data-n="3">Accept all 3</button><span class="thumbs"><button type="button" class="icon">👍</button><button type="button" class="icon">👎</button></span><button type="button" class="link" data-t="panel.report">Report a problem with this check</button></footer></div>
+</template>
+
+<template id="cardOffer">
+  <div class="panel word"><div class="panel-body">
+    <article class="card"><header class="card-head"><span class="chip" data-t="type.spelling">Spelling</span></header>
+      <p class="diff"><del>Tashi</del><span aria-hidden> → </span><ins>Taxi</ins></p>
+      <div class="row"><button type="button" class="btn pri" data-t="card.accept">Accept</button><button type="button" class="btn" data-t="card.dismiss">Dismiss</button><button type="button" class="link right" data-t="card.wrong">Wrong suggestion?</button></div>
+      <div class="offer"><p><span data-t="dict.offerBefore">You often keep</span> <b>Tashi</b><span data-t="dict.offerAfter">. Add it to your dictionary?</span></p>
+        <div class="row"><button type="button" class="btn pri" data-t="dict.offerAdd">Add</button><button type="button" class="btn" data-t="dict.offerNotNow">Not now</button><button type="button" class="link" data-t="dict.offerNever">Never for this word</button></div></div></article>
+  </div><footer class="panel-foot"><button type="button" class="link" data-t="panel.open">Open Yigly</button></footer></div>
+</template>
+
+<template id="cardRewrite">
+  <div class="panel"><header class="panel-head"><strong>Yigly</strong><span class="muted" data-t="panel.countN" data-n="3">3 suggestions</span><button type="button" class="icon">×</button></header>
+    <nav class="tabs card-tabs"><button type="button" aria-selected="false" data-t="tab.review">Review</button><button type="button" aria-selected="true" data-t="tab.rewrite">Rewrite</button><button type="button" aria-selected="false" data-t="tab.humanize">Humanize</button><button type="button" aria-selected="false" data-t="tab.translate">Translate</button></nav>
+    <div class="panel-body"><div class="stack"><p class="muted" data-t="tools.rewriteIntro">Rewrite the whole text in a style:</p>
+      <div class="opts"><button type="button" class="chip-btn" data-t="tone.formal">Formal</button><button type="button" class="chip-btn" data-t="tone.simple">Simple</button><button type="button" class="chip-btn" aria-pressed="true" data-t="tone.friendly">Friendly</button><button type="button" class="chip-btn" data-t="tone.shorter">Shorter</button><button type="button" class="chip-btn" data-t="tone.longer">Longer</button><button type="button" class="chip-btn" data-t="tone.academic">Academic</button></div>
+      <div class="stack"><div class="version" aria-checked="true"><span class="version-text">Got my ticket for Friday! They’re heading to the library first, then over to Tashi’s place.</span></div>
+        <div class="version" aria-checked="false"><span class="version-text">My ticket’s for Friday. They’ll stop by the library first and then go to Tashi’s house together.</span></div>
+        <div class="version" aria-checked="false"><span class="version-text">Friday it is! First the library, then Tashi’s.</span></div></div></div></div>
+    <footer class="panel-foot"><div class="row version-actions"><button type="button" class="btn pri" data-t="tools.useThis">Use this</button><button type="button" class="btn" data-t="tools.copy">Copy</button><button type="button" class="link right" data-t="tools.more">3 more</button></div></footer></div>
+</template>
+
+<template id="cardToasts">
+  <div class="panel"><header class="panel-head"><strong>Yigly</strong><span class="muted" data-t="panel.count1">1 suggestion</span><button type="button" class="icon">×</button></header>
+    <div class="panel-notice"><p class="note added"><span data-t="dict.addedBefore">Added “</span>Dharamsala<span data-t="dict.addedAfter">” to your dictionary</span> · <button type="button" class="link" data-t="dict.undo">Undo</button></p></div>
+    <div class="panel-body">
+      <p class="note" data-t="panel.feedbackSent">Thanks — we got your feedback.</p>
+      <p class="note" data-t="panel.fallback">AI check unavailable — showing basic fixes.</p>
+      <p class="note" data-t="panel.fairUse" data-time="14:30">Fair-use limit for AI reached — basic fixes until 14:30.</p>
+      <article class="card"><header class="card-head"><span class="chip" data-t="type.punctuation">Punctuation</span><span class="chip chip-basic" data-t="card.basic">Basic check</span></header>
+        <p class="diff"><del>soon .</del><span aria-hidden> → </span><ins>soon.</ins></p>
+        <div class="row"><button type="button" class="btn pri" data-t="card.accept">Accept</button><button type="button" class="btn" data-t="card.dismiss">Dismiss</button><button type="button" class="link right" data-t="card.wrong">Wrong suggestion?</button></div></article>
+    </div>
+    <footer class="panel-foot"><span class="thumbs"><button type="button" class="icon" aria-pressed="true">👍</button><button type="button" class="icon">👎</button></span><button type="button" class="link" data-t="panel.report">Report a problem with this check</button>
+      <div class="stack"><p class="notice" data-t="fb.notice"></p><div class="row"><button type="button" class="btn pri" data-t="panel.sendUp">Send 👍</button><button type="button" class="btn" data-t="panel.cancel">Cancel</button></div></div></footer></div>
+</template>
+
+<template id="cardWordAdded">
+  <div class="panel word"><div class="panel-body"><p class="note added"><span data-t="dict.addedBefore">Added “</span><span class="bo">བཀྲ་ཤིས་</span><span data-t="dict.addedAfter">” to your dictionary</span> · <button type="button" class="link" data-t="dict.undo">Undo</button></p></div>
+    <footer class="panel-foot"><button type="button" class="link" data-t="panel.seeAll" data-n="3">See all 3 suggestions</button></footer></div>
+</template>
+
+<template id="cardChecking">
+  <div class="panel"><header class="panel-head"><strong>Yigly</strong><span class="muted" data-t="panel.checking">Checking…</span><button type="button" class="icon">×</button></header>
+    <nav class="tabs card-tabs"><button type="button" aria-selected="true" data-t="tab.review">Review</button><button type="button" data-t="tab.rewrite">Rewrite</button><button type="button" data-t="tab.humanize">Humanize</button><button type="button" data-t="tab.translate">Translate</button></nav>
+    <div class="panel-body"><p class="empty muted" data-t="panel.checkingText">Checking your text…</p></div></div>
+</template>
+<template id="cardNone">
+  <div class="panel"><header class="panel-head"><strong>Yigly</strong><span class="muted" data-t="panel.none">No suggestions</span><button type="button" class="icon">×</button></header>
+    <nav class="tabs card-tabs"><button type="button" aria-selected="true" data-t="tab.review">Review</button><button type="button" data-t="tab.rewrite">Rewrite</button><button type="button" data-t="tab.humanize">Humanize</button><button type="button" data-t="tab.translate">Translate</button></nav>
+    <div class="panel-body"><div class="empty"><p><b data-t="panel.noSuggestions">No suggestions.</b> <span data-t="panel.keepWritingClick"></span></p></div></div>
+    <footer class="panel-foot"><span class="thumbs"><button type="button" class="icon">👍</button><button type="button" class="icon">👎</button></span><button type="button" class="link" data-t="panel.report">Report a problem with this check</button></footer></div>
+</template>
+<template id="cardSignedOut">
+  <div class="panel"><header class="panel-head"><strong>Yigly</strong><span class="muted"></span><button type="button" class="icon">×</button></header>
+    <div class="panel-body"><div class="empty"><p data-t="panel.signInPrompt">Sign in to Yigly to check your writing.</p><button type="button" class="btn pri" data-t="panel.signIn">Sign in</button></div></div></div>
+</template>
+<template id="cardLimit">
+  <div class="panel"><header class="panel-head"><strong>Yigly</strong><span class="muted"></span><button type="button" class="icon">×</button></header>
+    <nav class="tabs card-tabs"><button type="button" aria-selected="true" data-t="tab.review">Review</button><button type="button" data-t="tab.rewrite">Rewrite</button><button type="button" data-t="tab.humanize">Humanize</button><button type="button" data-t="tab.translate">Translate</button></nav>
+    <div class="panel-body"><div class="empty"><p class="error">You’ve used today’s 2,000 free words.</p><button type="button" class="btn pri" data-t="panel.seePlans">See plans</button></div></div></div>
+</template>
+
+<template id="popFix">
+  <div class="panel selpopup"><header class="panel-head"><nav class="tabs card-tabs sel-tabs"><button type="button" aria-selected="true" data-t="tab.fix">Fix</button><button type="button" data-t="tab.rewrite">Rewrite</button><button type="button" data-t="tab.translate">Translate</button><button type="button" data-t="tab.humanize">Humanize</button></nav><button type="button" class="icon">×</button></header>
+    <div class="panel-body">
+      <article class="card"><header class="card-head"><span class="chip" data-t="type.grammar">Grammar</span></header><p class="diff"><del>you</del><span aria-hidden> → </span><ins>your</ins></p>
+        <div class="row"><button type="button" class="btn pri" data-t="card.accept">Accept</button><button type="button" class="btn" data-t="card.dismiss">Dismiss</button></div></article>
+      <article class="card"><header class="card-head"><span class="chip" data-t="type.grammar">Grammar</span></header><p class="diff"><del>were</del><span aria-hidden> → </span><ins>was</ins></p>
+        <div class="row"><button type="button" class="btn pri" data-t="card.accept">Accept</button><button type="button" class="btn" data-t="card.dismiss">Dismiss</button></div></article>
+    </div>
+    <footer class="panel-foot"><button type="button" class="btn pri" data-t="panel.acceptAll" data-n="2">Accept all 2</button></footer></div>
+</template>
+<template id="popUpgrade">
+  <div class="panel selpopup"><header class="panel-head"><nav class="tabs card-tabs sel-tabs"><button type="button" disabled data-t="tab.fix">Fix</button><button type="button" disabled data-t="tab.rewrite">Rewrite</button><button type="button" disabled data-t="tab.translate">Translate</button><button type="button" disabled data-t="tab.humanize">Humanize</button></nav><button type="button" class="icon">×</button></header>
+    <div class="panel-body"><div class="empty upgrade"><p><svg class="crown" width="14" height="14" viewBox="0 0 16 16" aria-hidden><path d="M2 12h12l1-8-4 3-3-5-3 5-4-3z" fill="currentColor"/></svg> <b data-t="sel.premium">Selection assist is part of Premium.</b></p><button type="button" class="btn pri" data-t="sel.seePlans">See plans</button></div></div></div>
+</template>
+
+<template id="set-account">
+  <header class="settings-head"><p class="muted" data-t="set.tagline"></p></header>
+  <section>
+    <p><span data-t="set.signedInAs">Signed in as</span> <b>Tashi Dhondup</b><span class="muted"> · tashi@example.com</span></p>
+    <p class="muted" data-t="set.plan" data-plan="Premium">Plan: Premium</p>
+    <p class="muted"><span data-t="set.usedMonth">Words used this month</span>: <span data-t="set.usedOf" data-used="12480" data-limit="100000">12,480 of 100,000</span></p>
+    <div class="links"><button type="button" class="btn" data-t="set.accountLink"></button><button type="button" class="btn" data-t="set.signOut"></button></div>
+    <p class="muted" data-t="set.signOutNote"></p>
+  </section>
+</template>
+<template id="set-apps">
+  <header class="settings-head"><p class="muted" data-t="set.tagline"></p></header>
+  <section><p class="muted" data-t="set.appsIntro"></p>
+    <ul class="apps">
+      <li><label class="switch"><input type="checkbox" checked /><span class="appicon" style="background:#f5c400">N</span><span><b>Notes</b><small class="muted">com.apple.Notes</small></span></label></li>
+      <li><label class="switch"><input type="checkbox" checked /><span class="appicon" style="background:#1d8cf8">M</span><span><b>Mail</b><small class="muted">com.apple.mail</small></span></label></li>
+      <li><label class="switch"><input type="checkbox" checked /><span class="appicon" style="background:#4a154b">S</span><span><b>Slack</b><small class="muted">com.tinyspeck.slackmacgap</small></span></label></li>
+      <li><label class="switch"><input type="checkbox" checked /><span class="appicon" style="background:#1a73e8">G</span><span><b>Google Chrome</b><small class="muted">com.google.Chrome</small></span></label></li>
+      <li><label class="switch"><input type="checkbox" /><span class="appicon" style="background:#185abd">W</span><span><b>Microsoft Word</b><small class="muted">com.microsoft.Word</small></span></label></li>
+    </ul></section>
+</template>
+<template id="set-dictionary">
+  <header class="settings-head"><p class="muted" data-t="set.tagline"></p></header>
+  <section class="stack"><h2 data-t="dict.title" style="font-size:15px;margin:0">Your dictionary</h2>
+    <p class="muted"><span data-t="dict.caption"></span> <span data-t="dict.captionSignedIn"></span></p>
+    <form class="row" onsubmit="return false"><input data-ph="dict.addPlaceholder" placeholder="Add a word" /><button type="submit" class="btn pri" disabled data-t="dict.add">Add</button><span class="muted right">4 / 500</span></form>
+    <input type="search" data-ph="dict.search" placeholder="Search" />
+    <ul class="dict-list"><li><span>Dharamsala</span><button type="button" class="icon">×</button></li><li><span>Kharag</span><button type="button" class="icon">×</button></li><li><span>Tashi</span><button type="button" class="icon">×</button></li><li><span class="bo">བཀྲ་ཤིས་</span><button type="button" class="icon">×</button></li></ul></section>
+</template>
+<template id="set-general">
+  <header class="settings-head"><p class="muted" data-t="set.tagline"></p></header>
+  <section class="stack">
+    <label class="row"><span data-t="set.language">App language</span><select class="right"><option data-t="set.language.auto">Automatic</option><option>English</option><option lang="bo">བོད་ཡིག</option></select></label>
+    <p class="muted" data-t="mac.set.language.hint"></p>
+    <label class="switch"><input type="checkbox" checked /><span data-t="set.showPill"></span></label>
+    <div class="row"><span data-t="set.followsText"></span></div>
+    <label class="switch"><input type="checkbox" /><span data-t="set.autoCheck"></span></label>
+    <label class="switch"><input type="checkbox" /><span data-t="set.closeOutside"></span></label>
+    <p class="muted" data-t="set.neverReads"></p>
+    <label class="switch"><input type="checkbox" checked /><span data-t="mac.set.atLogin"></span></label>
+  </section>
+</template>
+<template id="set-foot">
+  <footer class="settings-foot muted"><span class="links"><button type="button" class="link" data-t="set.help"></button><button type="button" class="link" data-t="set.privacy"></button><button type="button" class="link" data-t="set.terms"></button></span>
+    <span data-t="mac.set.versionUpdated" data-version="0.1.0" data-date="2026-11-30">Yigly Desktop 0.1.0 · Updated 30 Nov 2026</span></footer>
+</template>
+<template id="setSignedOut">
+  <header class="settings-head"><p class="muted" data-t="set.tagline"></p></header>
+  <section><p data-t="set.signInText"></p><button type="button" class="btn pri" data-signin data-t="set.signIn"></button></section>
+</template>
+
+<script>
+// Words from Desktop/src/lib/i18n.tsx (en + bo), copied 2026-11-30. "mac.*" = new for macOS.
+const STRINGS = /*STRINGS*/{"en":{"pill.check":"Check","pill.checking":"Checking","pill.fix":"1 fix","pill.fixes":"{n} fixes","pill.allGood":"All good","pill.retry":"Retry","pill.signIn":"Sign in","pill.title":"Yigly: {label}. Click to check, drag to move.","pill.aria":"Yigly: {label}","type.spelling":"Spelling","type.grammar":"Grammar","type.punctuation":"Punctuation","type.honorific":"Honorific","type.word_choice":"Word choice","card.suggestionAria":"{type} suggestion","card.possible":"Possible issue","card.basic":"Basic check","card.basicHint":"Found on this device without AI. The AI check follows when you pause.","card.add":"Add","card.remove":"Remove","card.accept":"Accept","card.dismiss":"Dismiss","card.keep":"Keep as is","card.wrong":"Wrong suggestion?","dict.addAction":"Add to dictionary","dict.addAria":"Add {word} to your dictionary","dict.offerAria":"Add to your dictionary?","dict.offerBefore":"You often keep","dict.offerAfter":". Add it to your dictionary?","dict.offerAdd":"Add","dict.offerNotNow":"Not now","dict.offerNever":"Never for this word","dict.addedBefore":"Added “","dict.addedAfter":"” to your dictionary","dict.undo":"Undo","panel.close":"Close","panel.checking":"Checking…","panel.count1":"1 suggestion","panel.countN":"{n} suggestions","panel.none":"No suggestions","panel.seeAll":"See all {n} suggestions","panel.open":"Open Yigly","panel.signInPrompt":"Sign in to Yigly to check your writing.","panel.signIn":"Sign in","panel.changed":"Changed","panel.undo":"Undo","panel.redo":"Redo","panel.tryAgain":"Try again","panel.seePlans":"See plans","panel.fallback":"AI check unavailable — showing basic fixes.","panel.fairUse":"Fair-use limit for AI reached — basic fixes until {time}.","panel.checkingText":"Checking your text…","panel.idle":"Type a little more, then click the pill to check.","panel.noSuggestions":"No suggestions.","panel.keepWritingAuto":"Keep writing — Yigly checks as you go.","panel.keepWritingClick":"Keep writing, then click the pill to check again.","panel.acceptAll":"Accept all {n}","panel.thanks":"Thanks!","panel.good":"Good result","panel.bad":"Bad result","panel.report":"Report a problem with this check","panel.sendUpAria":"Send a good rating","panel.sendUp":"Send 👍","panel.cancel":"Cancel","panel.feedbackSent":"Thanks — we got your feedback.","tab.review":"Review","tab.rewrite":"Rewrite","tab.humanize":"Humanize","tab.translate":"Translate","tab.fix":"Fix","tone.formal":"Formal","tone.simple":"Simple","tone.friendly":"Friendly","tone.shorter":"Shorter","tone.longer":"Longer","tone.academic":"Academic","tone.funny":"Funny","tone.standard":"Standard","voice.natural":"Natural","voice.scholar":"Scholar","voice.storyteller":"Storyteller","voice.concise":"Concise","tools.rewriteIntro":"Rewrite the whole text in a style:","tools.humanizeIntro":"Make AI-sounding text read like a person wrote it. Voice:","tools.translateIntro":"Translate the whole text to:","tools.humanize":"Humanize","tools.translate":"Translate","tools.writing":"Writing…","tools.versions":"Versions","tools.showVersion":"Show this version","tools.useThis":"Use this","tools.copy":"Copy","tools.more":"3 more","tools.done":"Done. Undo is on the Review tab.","tools.copied":"Copied.","sel.aria":"Yigly for the selection","sel.ariaPremium":"Yigly for the selection (Premium)","sel.title":"Fix, rewrite or translate the selection","sel.titlePremium":"Fix, rewrite or translate the selection (Premium)","sel.premium":"Selection assist is part of Premium.","sel.seePlans":"See plans","sel.changed":"The text changed.","sel.checkAgain":"Check again","sel.applied":"Applied","sel.undo":"Undo","sel.checking":"Checking the selection…","sel.noMistakes":"No mistakes in the selection.","sel.rewriteIntro":"Rewrite the selection in a style:","sel.translateIntro":"Translate the selection to:","sel.humanizeIntro":"Make the selection read like a person wrote it. Voice:","sel.replace":"Replace","set.tagline":"Grammar help in every app. Click the pill beside the field you type in.","set.tab.account":"Account","set.tab.apps":"Apps","set.tab.dictionary":"Dictionary","set.tab.general":"General","set.signedInAs":"Signed in as","set.you":"you","set.plan":"Plan: {plan}","set.unlimited":"Unlimited","set.usedDay":"Words used today","set.usedMonth":"Words used this month","set.usedPeriod":"Words used this period","set.usedOf":"{used} of {limit}","set.accountLink":"Your account and plan on the website","set.signOut":"Sign out on all devices","set.signOutNote":"Signing out here also signs you out of Yigly on your phone, the website and your other computers.","set.signInText":"Sign in with your Yigly account — the same one as the phone app and the website.","set.waiting":"Waiting for the browser…","set.signIn":"Sign in with your browser","set.devSignIn":"Dev sign-in (local backend)","set.appsIntro":"Turn Yigly off in apps where you don't want the pill. Apps appear here once you type in them.","set.noApps":"No apps yet.","set.language":"App language","set.language.auto":"Automatic","set.language.hint":"Menus and buttons in every Yigly window and the tray. Automatic uses the language saved with your account on the website, else the Windows language. Your text is checked in its own language either way.","set.showPill":"Show the Yigly pill","set.dockedLeft":"The pill is docked at the left edge of the screen.","set.dockedRight":"The pill is docked at the right edge of the screen.","set.followsText":"The pill sits next to the text you type. Drag it to the side of the screen to keep it there.","set.resetPill":"Put the pill back next to the text","set.autoCheck":"Check while I type: send the field's text to Yigly 5 s after I stop (off: only when I click the pill). Basic fixes on this device show as you type either way.","set.closeOutside":"Close the selection popup when I click outside it (off: close it with × or Escape)","set.neverReads":"Yigly never reads password fields, card, PIN or one-time-code fields, terminals, password managers, remote desktops, or bank and payment pages.","set.atLogin":"Start Yigly when I sign in to the computer","set.help":"Help & feedback","set.privacy":"Privacy Policy","set.terms":"Terms of Service","set.version":"Yigly Desktop {version}","dict.title":"Your dictionary","dict.caption":"Names, places and terms you add here are never flagged or changed — English words and Tibetan words (up to 8 syllables).","dict.captionSignedIn":"They are kept with your account, so every Yigly app you sign in to uses them.","dict.captionSignedOut":"Sign in to keep them with your account; until then they stay on this computer.","dict.wordLabel":"Word to add","dict.addPlaceholder":"Add a word","dict.add":"Add","dict.searchLabel":"Search your dictionary","dict.search":"Search","dict.empty":"No words yet. Add one here, or use \"Add to dictionary\" on a suggestion.","dict.noMatch":"No word matches \"{query}\".","dict.remove":"Remove {word}","dict.pending":"Some changes will reach your account when Yigly is online.","dict.problem.empty":"Type a word first.","dict.problem.too_long":"That's too long for one word: up to 40 letters, or 8 Tibetan syllables.","dict.problem.has_space":"Add one word at a time, without spaces.","dict.problem.mixed_script":"Use one script in a word: English or Tibetan, not both.","dict.problem.unsupported_character":"Use letters and digits, with ' - or . only inside the word.","dict.problem.no_letter":"A word needs at least one letter.","dict.problem.too_many_syllables":"Up to 8 Tibetan syllables in one entry.","dict.problem.list_full":"Your dictionary is full ({max} words). Remove a word to add another."},"bo":{"pill.check":"ཞིབ་བཤེར།","pill.checking":"ཞིབ་བཤེར་བྱེད་བཞིན་པ།","pill.fix":"བཅོས་ཚིག ༡","pill.fixes":"བཅོས་ཚིག {n}","pill.allGood":"ནོར་འཁྲུལ་མེད།","pill.retry":"ཡང་བསྐྱར་ཚོད་ལྟ།","pill.signIn":"ནང་འཛུལ།","pill.title":"Yigly: {label}། ཞིབ་བཤེར་ལ་མནན། སྤོ་བར་འཐེན།","pill.aria":"Yigly: {label}","type.spelling":"དག་ཆ།","type.grammar":"བརྡ་སྤྲོད།","type.punctuation":"ཚེག་ཤད།","type.honorific":"ཞེ་ས།","type.word_choice":"ཚིག་གདམ།","card.suggestionAria":"{type} གྲོས་འགོ།","card.possible":"དོགས་གནས།","card.basic":"གཞི་རྩའི་ཞིབ་བཤེར།","card.basicHint":"AI མེད་པར་གློག་ཀླད་འདིའི་སྟེང་རྙེད་པ། ཁྱེད་ཀྱིས་མཚམས་བཞག་རྗེས་ AI ཞིབ་བཤེར་བྱེད།","card.add":"སྣོན།","card.remove":"འདོར།","card.accept":"དང་ལེན།","card.dismiss":"དོར།","card.keep":"རང་འཇགས་འཇོག","card.wrong":"གྲོས་འགོ་ནོར་འདུག་གམ།","dict.addAction":"ཚིག་མཛོད་དུ་སྣོན།","dict.addAria":"{word} ཚིག་མཛོད་དུ་སྣོན།","dict.offerAria":"ཚིག་མཛོད་དུ་སྣོན་ནམ།","dict.offerBefore":"ཁྱེད་ཀྱིས་","dict.offerAfter":" རྒྱུན་དུ་རང་འཇགས་འཇོག་གི་འདུག ཚིག་མཛོད་དུ་སྣོན་ནམ།","dict.offerAdd":"སྣོན།","dict.offerNotNow":"ད་ལྟ་མིན།","dict.offerNever":"ཚིག་འདིའི་སྐོར་ནམ་ཡང་མ་དྲི།","dict.addedBefore":"“","dict.addedAfter":"” ཁྱེད་ཀྱི་ཚིག་མཛོད་དུ་བསྣན་ཟིན།","dict.undo":"ཕྱིར་ལྡོག","panel.close":"ཁ་རྒྱག","panel.checking":"ཞིབ་བཤེར་བྱེད་བཞིན་པ།","panel.count1":"གྲོས་འགོ ༡","panel.countN":"གྲོས་འགོ་ {n}","panel.none":"གྲོས་འགོ་མེད།","panel.seeAll":"གྲོས་འགོ་ {n} ཚང་མ་ལྟ།","panel.open":"Yigly ཁ་ཕྱེ།","panel.signInPrompt":"ཡི་གེ་ཞིབ་བཤེར་བྱེད་པར་ Yigly ལ་ནང་འཛུལ་གནང་།","panel.signIn":"ནང་འཛུལ།","panel.changed":"བསྒྱུར་ཟིན།","panel.undo":"ཕྱིར་ལྡོག","panel.redo":"བསྐྱར་བཟོ།","panel.tryAgain":"ཡང་བསྐྱར་ཚོད་ལྟ།","panel.seePlans":"འཆར་གཞི་ལ་ལྟ།","panel.fallback":"AI ཞིབ་བཤེར་མི་ཐུབ། གཞི་རྩའི་བཅོས་ཚིག་སྟོན་བཞིན་ཡོད།","panel.fairUse":"AI བེད་སྤྱོད་ཀྱི་ཚད་གཞི་ལ་སླེབས་ཟིན། {time} བར་གཞི་རྩའི་བཅོས་ཚིག་སྟོན།","panel.checkingText":"ཁྱེད་ཀྱི་ཡི་གེ་ཞིབ་བཤེར་བྱེད་བཞིན་པ།","panel.idle":"ཅུང་ཟད་མུ་མཐུད་དུ་འབྲི། དེ་ནས་ཞིབ་བཤེར་ཆེད་ Yigly མཐེབ་ལ་མནན།","panel.noSuggestions":"གྲོས་འགོ་མེད།","panel.keepWritingAuto":"མུ་མཐུད་དུ་འབྲི། Yigly ཡིས་འབྲི་བཞིན་ཞིབ་བཤེར་བྱེད།","panel.keepWritingClick":"མུ་མཐུད་དུ་འབྲི། དེ་ནས་ཡང་བསྐྱར་ཞིབ་བཤེར་ཆེད་ Yigly མཐེབ་ལ་མནན།","panel.acceptAll":"{n} ཚང་མ་དང་ལེན།","panel.thanks":"ཐུགས་རྗེ་ཆེ།","panel.good":"འབྲས་བུ་ཡག་པོ།","panel.bad":"འབྲས་བུ་ཡག་པོ་མིན།","panel.report":"ཞིབ་བཤེར་འདིའི་དཀའ་ངལ་ཞུ།","panel.sendUpAria":"འབྲས་བུ་ཡག་པོ་ཞེས་གཏོང་།","panel.sendUp":"👍 གཏོང་།","panel.cancel":"མི་དགོས།","panel.feedbackSent":"ཐུགས་རྗེ་ཆེ། ཁྱེད་ཀྱི་བསམ་འཆར་འབྱོར་སོང་།","tab.review":"བསྐྱར་ཞིབ།","tab.rewrite":"བསྐྱར་འབྲི།","tab.humanize":"རང་བཞིན་དུ་བསྒྱུར།","tab.translate":"ཡིག་སྒྱུར།","tab.fix":"དག་བཅོས།","tone.formal":"ཞེ་ས།","tone.simple":"སླ་བོ།","tone.friendly":"མཛའ་མཐུན།","tone.shorter":"ཐུང་དུ།","tone.longer":"རིང་དུ།","tone.academic":"རིག་གཞུང་།","tone.funny":"ཞེད་སྣང་།","tone.standard":"རྒྱུན་ལྡན།","voice.natural":"རང་བཞིན།","voice.scholar":"མཁས་པ།","voice.storyteller":"སྒྲུང་བཤད།","voice.concise":"མདོར་བསྡུས།","tools.rewriteIntro":"ཡི་གེ་ཧྲིལ་པོ་བཟོ་ལྟ་ཞིག་ཏུ་བསྐྱར་འབྲི།","tools.humanizeIntro":"AI ལྟ་བུའི་ཡི་གེ་མི་ཞིག་གིས་བྲིས་པ་ལྟར་བསྒྱུར། སྐད་ཚུགས།","tools.translateIntro":"ཡི་གེ་ཧྲིལ་པོ་འདིར་སྒྱུར།","tools.humanize":"རང་བཞིན་དུ་བསྒྱུར།","tools.translate":"ཡིག་སྒྱུར།","tools.writing":"འབྲི་བཞིན་པ།","tools.versions":"འགྱུར་བ།","tools.showVersion":"འགྱུར་བ་འདི་སྟོན།","tools.useThis":"འདི་བེད་སྤྱོད།","tools.copy":"འདྲ་བཤུས།","tools.more":"དེ་ལས་ ༣ མང་བ།","tools.done":"ཚར། ཕྱིར་ལྡོག་ནི་བསྐྱར་ཞིབ་ཀྱི་ཤོག་བྱང་ནང་ཡོད།","tools.copied":"འདྲ་བཤུས་ཟིན།","sel.aria":"འདེམས་ཟིན་པའི་ཡི་གེའི་ཆེད་དུ་ Yigly","sel.ariaPremium":"འདེམས་ཟིན་པའི་ཡི་གེའི་ཆེད་དུ་ Yigly (Premium)","sel.title":"Yigly: འདེམས་ཟིན་པའི་ཡི་གེ་དག་བཅོས། བསྐྱར་འབྲི། ཡིག་སྒྱུར།","sel.titlePremium":"Yigly: འདེམས་ཟིན་པའི་ཡི་གེ་དག་བཅོས། བསྐྱར་འབྲི། ཡིག་སྒྱུར། (Premium)","sel.premium":"འདེམས་ཡིག་རོགས་རམ་ནི་ Premium ནང་ཚུད་ཡོད།","sel.seePlans":"འཆར་གཞི་ལ་ལྟ།","sel.changed":"ཡི་གེ་བསྒྱུར་འདུག","sel.checkAgain":"ཡང་བསྐྱར་ཞིབ་བཤེར།","sel.applied":"བཀོལ་ཟིན།","sel.undo":"ཕྱིར་ལྡོག","sel.checking":"འདེམས་ཟིན་པ་ཞིབ་བཤེར་བྱེད་བཞིན་པ།","sel.noMistakes":"འདེམས་ཟིན་པའི་ནང་ནོར་འཁྲུལ་མི་འདུག","sel.rewriteIntro":"འདེམས་ཟིན་པ་བསྐྱར་འབྲི་བྱེད་པར་བཟོ་ལྟ་ཞིག་འདེམས།","sel.translateIntro":"འདེམས་ཟིན་པ་ཡིག་སྒྱུར་བྱེད་ས་སྐད་ཡིག་ཅིག་འདེམས།","sel.humanizeIntro":"འདེམས་ཟིན་པ་རང་བཞིན་དུ་ཀློག་ཐུབ་པར་སྐད་ཚུགས་ཤིག་འདེམས།","sel.replace":"ཚབ་བརྗེ།","set.tagline":"མཉེན་ཆས་ཚང་མའི་ནང་ཡི་གེ་ཞིབ་བཤེར། ཁྱེད་ཀྱིས་ཡི་གེ་འབྲི་སའི་འགྲམ་གྱི་ Yigly མཐེབ་ལ་མནན།","set.tab.account":"ཐོ་ཁོངས།","set.tab.apps":"མཉེན་ཆས།","set.tab.dictionary":"ཚིག་མཛོད།","set.tab.general":"སྤྱིར་བཏང་།","set.signedInAs":"ནང་འཛུལ་བྱས་མཁན།","set.you":"ཁྱེད།","set.plan":"འཆར་གཞི། {plan}","set.unlimited":"ཚད་མེད།","set.usedDay":"དེ་རིང་བེད་སྤྱོད་བྱས་པའི་ཚིག","set.usedMonth":"ཟླ་བ་འདིར་བེད་སྤྱོད་བྱས་པའི་ཚིག","set.usedPeriod":"དུས་ཡུན་འདིར་བེད་སྤྱོད་བྱས་པའི་ཚིག","set.usedOf":"{limit} ལས་ {used}","set.accountLink":"དྲ་ཚིགས་སྟེང་གི་ངོ་སྤྲོད་དང་འཆར་གཞི།","set.signOut":"སྒྲིག་ཆས་ཚང་མ་ནས་ཕྱིར་ཐོན།","set.signOutNote":"འདི་ནས་ཕྱིར་ཐོན་ན་ཁྱེད་ཀྱི་ཁ་པར་དང་དྲ་ཚིགས། གློག་ཀླད་གཞན་གྱི་ Yigly ནས་ཀྱང་ཕྱིར་ཐོན་འགྱུར།","set.signInText":"ཁྱེད་ཀྱི་ Yigly ཐོ་ཁོངས་ཐོག་ནང་འཛུལ་གནང་། ཁ་པར་མཉེན་ཆས་དང་དྲ་ཚིགས་ཀྱི་ཐོ་ཁོངས་དེ་ཉིད་ཡིན།","set.waiting":"དྲ་བཤར་ཆས་ལ་སྒུག་བཞིན་པ།","set.signIn":"ཁྱེད་ཀྱི་དྲ་བཤར་ཆས་ནས་ནང་འཛུལ།","set.devSignIn":"Dev sign-in (local backend)","set.appsIntro":"Yigly མཐེབ་མི་དགོས་པའི་མཉེན་ཆས་ནང་ Yigly བཀག་ཆོག ཁྱེད་ཀྱིས་ཡི་གེ་བྲིས་པའི་མཉེན་ཆས་འདིར་སྟོན།","set.noApps":"ད་དུང་མཉེན་ཆས་མེད།","set.language":"མཐུད་ངོས་སྐད་ཡིག","set.language.auto":"རང་འགུལ།","set.language.hint":"Yigly སྒེའུ་ཁུང་ཚང་མ་དང་ཞབས་ཞུའི་ཐོ་ཡིག་གི་སྐད་ཡིག རང་འགུལ་ལ་དྲ་ཚིགས་སྟེང་ཁྱེད་ཀྱི་ཐོ་ཁོངས་དང་མཉམ་དུ་ཉར་བའི་སྐད་ཡིག་བེད་སྤྱོད་བྱེད། དེ་མེད་ན་ Windows ཀྱི་སྐད་ཡིག ཁྱེད་ཀྱི་ཡི་གེ་ནི་གང་ལྟར་ཡང་རང་གི་སྐད་ཡིག་ཐོག་ཞིབ་བཤེར་བྱེད།","set.showPill":"Yigly མཐེབ་སྟོན།","set.dockedLeft":"Yigly མཐེབ་འཆར་ངོས་ཀྱི་གཡོན་ཟུར་དུ་བཞག་ཡོད།","set.dockedRight":"Yigly མཐེབ་འཆར་ངོས་ཀྱི་གཡས་ཟུར་དུ་བཞག་ཡོད།","set.followsText":"Yigly མཐེབ་ཁྱེད་ཀྱིས་འབྲི་བའི་ཡི་གེའི་འགྲམ་དུ་ཡོད། དེར་འཇོག་འདོད་ན་འཆར་ངོས་ཀྱི་ཟུར་དུ་འཐེན།","set.resetPill":"Yigly མཐེབ་ཡི་གེའི་འགྲམ་དུ་ཕྱིར་བཞག","set.autoCheck":"འབྲི་བཞིན་ཞིབ་བཤེར། ངས་འབྲི་མཚམས་བཞག་རྗེས་སྐར་ཆ་ ༥ ལ་ཡི་གེ་ Yigly ལ་གཏོང་། (བཀག་ན། Yigly མཐེབ་ལ་མནན་དུས་ཁོ་ན།) གློག་ཀླད་འདིའི་གཞི་རྩའི་བཅོས་ཚིག་ནི་གང་ལྟར་ཡང་འབྲི་བཞིན་སྟོན།","set.closeOutside":"ཕྱི་ལོགས་སུ་མནན་ན་འདེམས་ཡིག་གི་སྒྲོམ་ཆུང་ཁ་རྒྱག (བཀག་ན། × ཡང་ན་ Escape ཡིས་ཁ་རྒྱག)","set.neverReads":"Yigly ཡིས་གསང་གྲངས་དང་དངུལ་ཁང་ཤོག་བྱང་། PIN དང་ཐེངས་གཅིག་གི་ཨང་རྟགས་ཀྱི་སྒྲོམ། terminal དང་གསང་གྲངས་དོ་དམ་ཆས། རྒྱང་འབྲེལ་ཅོག་ངོས། དངུལ་ཁང་དང་རིན་སྤྲོད་ཤོག་ངོས་བཅས་ནམ་ཡང་མི་ཀློག","set.atLogin":"གློག་ཀླད་ལ་ནང་འཛུལ་དུས་ Yigly འགོ་འཛུགས།","set.help":"རོགས་རམ་དང་བསམ་འཆར།","set.privacy":"སྒེར་དོན་སྲུང་སྐྱོབ།","set.terms":"ཞབས་ཞུའི་ཆ་རྐྱེན།","set.version":"Yigly Desktop {version}","dict.title":"ཁྱེད་ཀྱི་ཚིག་མཛོད།","dict.caption":"འདིར་བསྣན་པའི་མིང་དང་ས་མིང་། ཐ་སྙད་རྣམས་ནོར་འཁྲུལ་དུ་ནམ་ཡང་མི་བརྩི་ཞིང་མི་བསྒྱུར། དབྱིན་ཡིག་གི་ཚིག་དང་བོད་ཡིག་གི་ཚིག (ཚེག་བར་ ༨ བར།)","dict.captionSignedIn":"ཁྱེད་ཀྱི་ཐོ་ཁོངས་དང་མཉམ་དུ་ཉར་བས། ཁྱེད་ཀྱིས་ནང་འཛུལ་བྱས་པའི་ Yigly མཉེན་ཆས་ཚང་མས་བེད་སྤྱོད་བྱེད།","dict.captionSignedOut":"ཐོ་ཁོངས་དང་མཉམ་དུ་ཉར་བར་ནང་འཛུལ་གནང་། དེ་བར་གློག་ཀླད་འདིའི་སྟེང་ཉར་ཡོད།","dict.wordLabel":"ཚིག་གསར་པ་སྣོན།","dict.addPlaceholder":"ཚིག་གསར་པ་སྣོན།","dict.add":"སྣོན།","dict.searchLabel":"ཁྱེད་ཀྱི་ཚིག་འཚོལ།","dict.search":"འཚོལ།","dict.empty":"ད་ལྟ་ཚིག་མེད། འདིར་སྣོན་པའམ། གྲོས་འགོ་ཞིག་གི་སྟེང་“ཚིག་མཛོད་དུ་སྣོན།”འདེམས།","dict.noMatch":"“{query}” དང་མཐུན་པའི་ཚིག་མེད།","dict.remove":"“{word}” འདོར།","dict.pending":"Yigly དྲ་ཐོག་ཡོང་དུས་བཟོ་བཅོས་འགའ་ཞིག་ཁྱེད་ཀྱི་ཐོ་ཁོངས་སུ་འབྱོར།","dict.problem.empty":"སྔོན་ལ་ཚིག་ཅིག་འབྲི་རོགས།","dict.problem.too_long":"རིང་དྲགས། (དབྱིན་ཡིག་ཡིག་འབྲུ་ ༤༠ དང་། བོད་ཡིག་ཚེག་བར་ ༨ ལས་མི་མང་།)","dict.problem.has_space":"བར་སྟོང་མེད་པའི་ཚིག་གཅིག་ཁོ་ན།","dict.problem.mixed_script":"བོད་ཡིག་གམ་དབྱིན་ཡིག་གང་རུང་གཅིག་སྤྱོད། གཉིས་ཀ་མཉམ་དུ་མིན།","dict.problem.unsupported_character":"ཡི་གེ་དང་ཨང་ཀི་ཁོ་ན་སྤྱོད། (ཚིག་ནང་དུ་ ' - . ཆོག)","dict.problem.no_letter":"ཡི་གེ་གཅིག་ངེས་པར་དགོས།","dict.problem.too_many_syllables":"བོད་ཡིག་ཚིག་ལ་ཚེག་བར་ ༨ ལས་མི་ཆོག","dict.problem.list_full":"ཁྱེད་ཀྱི་ཚིག་མཛོད་ཁེངས་ཟིན། (ཚིག་ {max}) སྔོན་ལ་ཚིག་ཅིག་འདོར་རོགས།"}};
+const MAC = {
+  en: {
+    "mac.tray.open": "Open Yigly", "mac.tray.pause": "Pause Yigly", "mac.tray.quit": "Quit Yigly",
+    "mac.menu.on": "Yigly is on", "mac.menu.paused": "Yigly is paused",
+    "mac.menu.needsAccess": "Allow Accessibility access…",
+    "mac.menu.needsAccessWhy": "Yigly can’t see the field you type in until you allow it.",
+    "mac.perm.title": "Let Yigly see the text you type",
+    "mac.perm.body": "Yigly reads the text field you are typing in and writes a fix back when you click Accept. macOS asks you to allow this once, under Accessibility.",
+    "mac.perm.axWhy": "Read the field you type in, place the pill, write fixes.",
+    "mac.perm.needed": "Needed", "mac.perm.allowed": "Allowed",
+    "mac.perm.step1": "Click Open System Settings.", "mac.perm.step2": "Turn on Yigly in the list.", "mac.perm.step3": "Come back here: Yigly starts by itself.",
+    "mac.perm.waiting": "Waiting for permission…", "mac.perm.granted": "Allowed. Yigly is ready.",
+    "mac.perm.open": "Open System Settings", "mac.perm.later": "Later",
+    "mac.set.language.hint": "Menus and buttons in every Yigly window and the menu bar. Automatic uses the language saved with your account on the website, else the macOS language. Your text is checked in its own language either way.",
+    "mac.set.atLogin": "Open Yigly at login",
+    "mac.set.versionUpdated": "Yigly Desktop {version} · Updated {date}",
+  },
+  // Tibetan: tray words from src-tauri/src/ui_language.rs; the rest an AI draft for native review.
+  // "System Settings" and "Accessibility" stay in English: they are the names macOS shows (no Tibetan macOS UI).
+  bo: {
+    "mac.tray.open": "Yigly ཁ་ཕྱེ།", "mac.tray.pause": "Yigly མཚམས་འཇོག", "mac.tray.quit": "Yigly ཁ་རྒྱག",
+    "mac.menu.on": "Yigly ལས་ཀ་བྱེད་བཞིན་ཡོད།", "mac.menu.paused": "Yigly མཚམས་བཞག་ཡོད།",
+    "mac.menu.needsAccess": "Accessibility ཆོག་མཆན་སྤྲོད།…",
+    "mac.menu.needsAccessWhy": "ཁྱེད་ཀྱིས་ཆོག་མཆན་མ་སྤྲད་བར་ Yigly ཡིས་ཡི་གེའི་སྒྲོམ་མཐོང་མི་ཐུབ།",
+    "mac.perm.title": "ཁྱེད་ཀྱིས་འབྲི་བཞིན་པའི་ཡི་གེ་ Yigly ལ་མཐོང་དུ་ཆུག",
+    "mac.perm.body": "Yigly ཡིས་ཁྱེད་ཀྱིས་འབྲི་བཞིན་པའི་ཡི་གེའི་སྒྲོམ་ཀློག་ཅིང་། ཁྱེད་ཀྱིས་དང་ལེན་ལ་མནན་དུས་བཅོས་ཚིག་འབྲི། macOS ཡིས་ Accessibility འོག་ཐེངས་གཅིག་ཆོག་མཆན་ཞུ།",
+    "mac.perm.axWhy": "ཡི་གེའི་སྒྲོམ་ཀློག Yigly མཐེབ་འཇོག བཅོས་ཚིག་འབྲི།",
+    "mac.perm.needed": "དགོས།", "mac.perm.allowed": "ཆོག་མཆན་ཐོབ།",
+    "mac.perm.step1": "System Settings ཁ་ཕྱེ་ལ་མནན།", "mac.perm.step2": "ཐོ་ཡིག་ནང་ Yigly ཁ་ཕྱེ།", "mac.perm.step3": "འདིར་ཕྱིར་ལོག་ཤོག Yigly རང་འགུལ་གྱིས་འགོ་འཛུགས།",
+    "mac.perm.waiting": "ཆོག་མཆན་ལ་སྒུག་བཞིན་པ།", "mac.perm.granted": "ཆོག་མཆན་ཐོབ་སོང་། Yigly གྲ་སྒྲིག་ཡོད།",
+    "mac.perm.open": "System Settings ཁ་ཕྱེ།", "mac.perm.later": "རྗེས་སུ།",
+    "mac.set.language.hint": "Yigly སྒེའུ་ཁུང་ཚང་མ་དང་ menu bar གྱི་སྐད་ཡིག རང་འགུལ་ལ་དྲ་ཚིགས་སྟེང་ཁྱེད་ཀྱི་ཐོ་ཁོངས་དང་མཉམ་དུ་ཉར་བའི་སྐད་ཡིག་བེད་སྤྱོད་བྱེད། དེ་མེད་ན་ macOS ཀྱི་སྐད་ཡིག ཁྱེད་ཀྱི་ཡི་གེ་ནི་གང་ལྟར་ཡང་རང་གི་སྐད་ཡིག་ཐོག་ཞིབ་བཤེར་བྱེད།",
+    "mac.set.atLogin": "གློག་ཀླད་ལ་ནང་འཛུལ་དུས་ Yigly ཁ་ཕྱེ།",
+    "mac.set.versionUpdated": "Yigly Desktop {version} · གསར་བསྒྱུར། {date}",
+  },
+};
+const TIB = "༠༡༢༣༤༥༦༧༨༩";
+let lang = "en";
+const num = (n) => { const s = Number(n).toLocaleString("en-US"); return lang === "bo" ? s.replace(/\d/g, (d) => TIB[d]).replace(/,/g, "") : s; };
+const date = (iso) => lang === "bo" ? iso.replace(/\d/g, (d) => TIB[d]) : new Date(iso + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+function tr(key, el) {
+  const s = (MAC[lang][key] ?? STRINGS[lang][key] ?? MAC.en[key] ?? STRINGS.en[key]);
+  if (s == null) return null;
+  const d = el ? el.dataset : {};
+  return s.replace(/\{(\w+)\}/g, (_, k) => k === "n" || k === "used" || k === "limit" ? num(d[k]) : k === "date" ? date(d.date) : (d[k] ?? ""));
+}
+function translateAll(root = document.getElementById("stage")) {
+  root.querySelectorAll("[data-t]").forEach((el) => { const s = tr(el.dataset.t, el); if (s != null) el.textContent = s; });
+  root.querySelectorAll("[data-ph]").forEach((el) => { const s = tr(el.dataset.ph); if (s != null) el.placeholder = s; });
+}
+// Fill each window from its template.
+document.querySelectorAll("[data-tpl]").forEach((host) => host.append(document.getElementById(host.dataset.tpl).content.cloneNode(true)));
+document.getElementById("doccard").append(document.getElementById("cardFull").content.cloneNode(true));
+document.querySelectorAll("[data-clone-tabs]").forEach((nav) => {
+  nav.innerHTML = document.querySelector("#setwin .mac-tabs").innerHTML;
+});
+// Settings tabs
+const setbody = document.getElementById("setbody");
+function showTab(tab) {
+  setbody.innerHTML = "";
+  setbody.append(document.getElementById("set-" + tab).content.cloneNode(true));
+  document.querySelectorAll("#setwin .mac-tabs button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === tab)));
+  document.getElementById("settitle").dataset.t = "set.tab." + tab;
+  translateAll(setbody.parentElement);
+}
+document.querySelectorAll(".mac-settings").forEach((w) => {
+  w.querySelector(".settings").append(document.getElementById("set-foot").content.cloneNode(true));
+});
+document.querySelector("#setwin .mac-tabs").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-tab]"); if (!b) return;
+  const foot = setbody.querySelector(".settings-foot"); showTab(b.dataset.tab); setbody.append(foot);
+});
+showTab("account"); setbody.append(document.getElementById("set-foot").content.cloneNode(true));
+// Sign-in button: waiting state
+document.addEventListener("click", (e) => {
+  const s = e.target.closest("[data-signin]"); if (!s) return;
+  s.dataset.t = s.dataset.t === "set.waiting" ? "set.signIn" : "set.waiting"; s.disabled = s.dataset.t === "set.waiting"; translateAll();
+  if (s.disabled) setTimeout(() => { s.dataset.t = "set.signIn"; s.disabled = false; translateAll(); }, 2500);
+});
+// Card tabs (Review ↔ Rewrite)
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-cardtabs] button"); if (!b) return;
+  const panel = b.closest(".panel");
+  panel.querySelectorAll("[data-cardtabs] button").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+  const pane = b.dataset.ct;
+  panel.querySelectorAll("[data-ctpane]").forEach((p) => (p.hidden = p.dataset.ctpane !== pane));
+  panel.querySelectorAll("[data-ctfoot]").forEach((p) => (p.hidden = p.dataset.ctfoot !== pane));
+});
+// Versions: click to choose
+document.addEventListener("click", (e) => {
+  const v = e.target.closest(".version"); if (!v) return;
+  v.parentElement.querySelectorAll(".version").forEach((x) => x.setAttribute("aria-checked", String(x === v)));
+});
+// Menu bar
+const yicon = document.getElementById("yicon"), ymenu = document.getElementById("ymenu");
+yicon.addEventListener("click", () => { ymenu.hidden = !ymenu.hidden; yicon.classList.toggle("open", !ymenu.hidden); });
+document.getElementById("ypause").addEventListener("click", () => {
+  const c = document.querySelector("#ypause .check"); c.hidden = !c.hidden;
+  yicon.classList.toggle("paused", !c.hidden);
+  document.getElementById("ystatus").dataset.t = c.hidden ? "mac.menu.on" : "mac.menu.paused"; translateAll();
+});
+document.querySelector("[data-go]").addEventListener("click", (e) => document.querySelector(e.currentTarget.dataset.go).scrollIntoView({ behavior: "smooth" }));
+// Pill in Notes opens / closes the card; an underlined word opens its own card.
+const doccard = document.getElementById("doccard"), docpill = document.getElementById("docpill");
+docpill.addEventListener("click", () => { doccard.hidden = !doccard.hidden; docpill.classList.toggle("open", !doccard.hidden);
+  if (!doccard.hidden) { doccard.innerHTML = ""; doccard.append(document.getElementById("cardFull").content.cloneNode(true)); translateAll(doccard); } });
+document.querySelectorAll(".doc .u").forEach((u) => u.addEventListener("click", () => {
+  doccard.hidden = false; doccard.innerHTML = ""; doccard.append(document.getElementById("cardWord").content.cloneNode(true)); translateAll(doccard);
+}));
+// Permission flow
+const axswitch = document.getElementById("axswitch");
+document.getElementById("openSys").addEventListener("click", () => { document.getElementById("syspaneframe").style.opacity = 1; document.getElementById("syspaneframe").scrollIntoView({ behavior: "smooth", block: "nearest" }); });
+axswitch.addEventListener("click", () => {
+  const on = axswitch.getAttribute("aria-checked") !== "true"; axswitch.setAttribute("aria-checked", String(on));
+  const st = document.getElementById("permstatus"); st.classList.toggle("ok", on); st.querySelector("[data-t]").dataset.t = on ? "mac.perm.granted" : "mac.perm.waiting";
+  const tag = document.getElementById("axtag"); tag.dataset.t = on ? "mac.perm.allowed" : "mac.perm.needed"; tag.className = "tag " + (on ? "ok" : "req");
+  translateAll();
+});
+// Theme + language
+document.querySelectorAll("[data-theme]").forEach((b) => b.addEventListener("click", () => {
+  const dark = b.dataset.theme === "dark";
+  document.getElementById("stage").className = dark ? "theme-dark" : "theme-light";
+  document.body.classList.toggle("dark-page", dark);
+  document.querySelectorAll("[data-theme]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+}));
+document.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => {
+  lang = b.dataset.lang; document.getElementById("stage").lang = lang; translateAll();
+  document.querySelectorAll("[data-lang]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+}));
+// ?theme=dark&lang=bo for screenshots
+const q = new URLSearchParams(location.search);
+if (q.get("theme")) document.querySelector(`[data-theme="${q.get("theme")}"]`)?.click();
+if (q.get("lang")) document.querySelector(`[data-lang="${q.get("lang")}"]`)?.click();
+translateAll();
+</script>
+</body>
+</html>
