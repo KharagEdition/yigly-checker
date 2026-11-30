@@ -17,6 +17,11 @@ jest.mock('../../src/config/firebase', () => ({
       doc: (id: string) => ({
         get: async () => ({ exists: store.has(id), data: () => store.get(id) }),
         set: async (v: Record<string, unknown>) => void store.set(id, { ...v }),
+        // Like Firestore: create() refuses a doc that exists (gRPC ALREADY_EXISTS).
+        create: async (v: Record<string, unknown>) => {
+          if (store.has(id)) throw Object.assign(new Error('6 ALREADY_EXISTS: Document already exists'), { code: 6 });
+          store.set(id, { ...v });
+        },
         update: async (v: Record<string, unknown>) => void store.set(id, { ...store.get(id), ...v }),
       }),
     }),
@@ -287,5 +292,37 @@ describe('sign-in records', () => {
     await settle();
     expect(store.get('n3')).not.toHaveProperty('signupPlatform');
     expect(written.signins[0]).toMatchObject({ platform: null, app_version: null });
+  });
+
+  // Regression: "new account" was guessed from createdAt === lastSeenAt, so a second login in the
+  // same millisecond as the sign-up was recorded as another sign-up (the flaky test above).
+  it('a login in the same millisecond as the sign-up is still kind=login', async () => {
+    mockVerify.mockResolvedValue({ uid: 'n4', email: 'n@x.org', email_verified: true, firebase: { sign_in_provider: 'google.com' } });
+    const now = jest.spyOn(Date, 'now').mockReturnValue(Date.UTC(2026, 10, 30, 12, 0, 0));
+    try {
+      await authService.login({ firebaseToken: 't', platform: 'web' }, { context: ctxFor({}), requestId: null });
+      await authService.login({ firebaseToken: 't', platform: 'ios' }, { context: ctxFor({}), requestId: null });
+    } finally {
+      now.mockRestore();
+    }
+    await settle();
+    expect(written.signins.map((r) => r.kind)).toEqual(['signup', 'login']);
+    expect(events.filter((e) => e.event === 'user_signed_up')).toHaveLength(1);
+  });
+
+  // Regression: two logins at the same moment (web and app) both saw no user doc, both wrote it
+  // with set() and both were sign-ups; the second overwrote the first one's sign-up context.
+  it('two simultaneous first logins give exactly one sign-up and keep its context', async () => {
+    mockVerify.mockResolvedValue({ uid: 'n5', email: 'n@x.org', email_verified: true, firebase: { sign_in_provider: 'google.com' } });
+    await Promise.all([
+      authService.login({ firebaseToken: 't', platform: 'web', appVersion: '1.0.0' }, { context: ctxFor({}), requestId: 'a' }),
+      authService.login({ firebaseToken: 't', platform: 'android', appVersion: '2.0.0' }, { context: ctxFor({}), requestId: 'b' }),
+    ]);
+    await settle();
+    const kinds = written.signins.map((r) => r.kind).sort();
+    expect(kinds).toEqual(['login', 'signup']);
+    const signup = written.signins.find((r) => r.kind === 'signup')!;
+    expect(store.get('n5')).toMatchObject({ signupPlatform: signup.platform, signupAppVersion: signup.app_version });
+    expect(events.filter((e) => e.event === 'user_signed_up')).toHaveLength(1);
   });
 });
