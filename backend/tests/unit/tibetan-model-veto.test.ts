@@ -43,6 +43,29 @@ describe('vetoModelEdits()', () => {
   });
 });
 
+describe('punctuation and Sanskrit the writer chose (rule cases, 2026-11-30)', () => {
+  // Inputs and model answers are real: benchmark/results/tibetan-rule-cases-ai-2026-11-30.
+  it.each([
+    ['a shad after ག with a space taken away', 'གནམ་གཤིས་གྲང་མོ་ཡོད་ཀྱང་ཉི་མ་ཤར་འདུག །', 'གནམ་གཤིས་གྲང་མོ་ཡོད་ཀྱང་ཉི་མ་ཤར་འདུག།'],
+    ['a double shad made single', 'ཁོ་ཚོ་ལྷ་སར་སླེབས་སོང་།།', 'ཁོ་ཚོ་ལྷ་སར་སླེབས་སོང་།'],
+    ['the non-breaking tsheg turned into a tsheg', 'ཨ་ཅག་གིས་ང་ལ་ལག་རྟགས་ཤིག་སྤྲད་བྱུང༌།', 'ཨ་ཅག་གིས་ང་ལ་ལག་རྟགས་ཤིག་སྤྲད་བྱུང་།'],
+    ['zero-width spaces removed', 'ང་\u200bཚོ་\u200bའགྲོ།', 'ང་ཚོ་འགྲོ།'],
+    ['a colon turned into a shad', 'མིང་: ཚེ་རིང', 'མིང་། ཚེ་རིང'],
+    ['a Sanskrit stack split', 'ཁོ་བུདདྷ་གཡཱ་ལ་ཕྱིན་སོང་།', 'ཁོ་བུད་དྷ་ག་ཡཱ་ལ་ཕྱིན་སོང་།'],
+    ['a Sanskrit reversed vowel removed', 'ཀྲྀཥྞ་ནི་ལྷ་ཞིག་རེད།', 'ཀྲཥྞ་ནི་ལྷ་ཞིག་རེད།'],
+  ])('undoes: %s', (_name, original, model) => {
+    expect(vetoModelEdits(original, model)).toEqual({ text: original, reverted: expect.any(Number) });
+  });
+
+  it.each([
+    ['a shad joined straight to a final ག taken away (benchmark grammar-bo-575)', 'དཔེ་དེབ་གཡར་མི་ཆོག། གསུམ་པ།', 'དཔེ་དེབ་གཡར་མི་ཆོག གསུམ་པ།'],
+    ['a tsheg added inside ལྷ words (ལྷ is Tibetan, not Sanskrit)', 'ཤོགལྷེ་འདྲལ་བ།', 'ཤོག་ལྷེ་འདྲལ་བ།'],
+    ['a shad added at the end', 'ང་ཚོ་འགྲོ', 'ང་ཚོ་འགྲོ།'],
+  ])('keeps: %s', (_name, original, model) => {
+    expect(vetoModelEdits(original, model)).toEqual({ text: model, reverted: 0 });
+  });
+});
+
 describe('the prompt does not teach pronoun upgrades', () => {
   const prompt = GRAMMAR_SYSTEM_PROMPT + GRAMMAR_TIBETAN_ADDENDUM;
   it('tells the model to keep the writer\'s pronouns', () => {

@@ -10,6 +10,12 @@
  *      to use for a person is the writer's choice.
  *   2. པ ↔ བ (པོ ↔ བོ) swapped at the end of a noun (གྲྭ་པ → གྲྭ་བ). After a verb stem the letter rule is real
  *      (ཕུལ་པ → ཕུལ་བ is a correct fix), so an edit after a known verb form is kept.
+ *   3. Punctuation the writer chose, taken away or swapped (measured on the 750 rule cases, 2026-11-30): a shad
+ *      or double shad removed (ག །, ། །, a shad at the start of a line), the non-breaking tsheg ༌ turned into ་,
+ *      a zero-width space removed, a colon turned into a shad. A shad joined straight to a final ག (ཆོག།) is
+ *      wrong, so the model may take that one away. Where a shad really is wrong, the punctuation rules
+ *      still fix it afterwards.
+ *   4. Sanskrit and mantra spelling (བུདདྷ, ཀྲྀཥྞ, གཡཱ): the model "repairs" stacks and marks that are correct there.
  *
  * Not vetoed: an ergative the model adds. The model over-adds it in present-tense clauses, but the reviewed
  * answers also add it there in some sentences (ང་ཚོས་ཆུ་ལ་དོ་སྣང་…བྱེད་ཀྱི་མེད), so code cannot tell the two apart;
@@ -19,6 +25,11 @@ import { diffWords, type RawEdit } from './word-diff';
 import { VERBS } from './data/verbs';
 
 const strip = (s: string): string => s.replace(/[་༌\s།༎]/g, '');
+
+/** Marks found only in Sanskrit transliteration and mantras (as rules/context.ts), and the aspirated stacks དྷ བྷ གྷ ཛྷ ཌྷ (ལྷ is Tibetan). */
+const SANSKRIT_MARKS = /[ཱཾཿྂ-྄ཊ-ཎཥྚ-ྞྵ]|[ཱྀྀ]|[དབགཛཌ]ྷ/;
+const SHADS = /[།༎]/g;
+const ZWSP = /\u200b/g;
 
 /** Plain pronoun (as written, without tsheg) → the polite forms a model swaps in. */
 const PRONOUN_UPGRADES: ReadonlyArray<readonly [RegExp, RegExp]> = [
@@ -53,6 +64,30 @@ function isNounSuffixSwap(edit: RawEdit): boolean {
   return !(VERB_FORMS.has(before) || VERB_LIKE.has(before));
 }
 
+/** The model only took away or swapped punctuation the writer typed (see 3 above). */
+function isPunctuationTakeaway(edit: RawEdit, original: string): boolean {
+  const o = edit.original;
+  const r = edit.replacement;
+  if (o === r) return false;
+  // ག + space + shad is the written convention; the model joining the shad to the ག (འདུག ། → འདུག།) breaks it.
+  // The diff sees this as the space taken off the word before the shad.
+  if (/ག\s+$/.test(o) && r === o.replace(/\s+$/, '') && /^[།༎]/.test(original.slice(edit.end))) return true;
+  if (/\u200b/.test(o) && o.replace(ZWSP, '') === r.replace(ZWSP, '')) return true;
+  if (o.includes('༌') && o.replace(/༌/g, '་') === r) return true;
+  if (o.includes(':') && o.replace(/\s*:\s*/g, '') === r.replace(/\s*།\s*/g, '')) return true;
+  const shadsIn = (s: string) => (s.match(SHADS) ?? []).length;
+  const bare = (s: string) => s.replace(SHADS, '').replace(/\s+/g, '');
+  // a shad joined straight to a final ག (ཆོག།) is wrong; the model taking it away is right
+  if (/ག[།༎]/.test(o) && !/ག[།༎]/.test(r)) return false;
+  if (/ག\s+[།༎]/.test(o) && /ག[།༎]/.test(r) && bare(o) === bare(r)) return true;
+  return shadsIn(r) < shadsIn(o) && bare(o) === bare(r);
+}
+
+/** The model changed a Sanskrit or mantra syllable (see 4 above). */
+function isSanskritEdit(edit: RawEdit): boolean {
+  return SANSKRIT_MARKS.test(edit.original);
+}
+
 export interface VetoResult {
   /** The model's text with the vetoed edits undone. */
   text: string;
@@ -74,7 +109,7 @@ export function vetoModelEdits(original: string, modelText: string): VetoResult 
     return out + original.slice(at);
   };
   if (apply(() => true) !== modelText) return { text: modelText, reverted: 0 };
-  const vetoed = new Set(edits.filter((e) => isPronounUpgrade(e, original) || isNounSuffixSwap(e)));
+  const vetoed = new Set(edits.filter((e) => isPronounUpgrade(e, original) || isNounSuffixSwap(e) || isPunctuationTakeaway(e, original) || isSanskritEdit(e)));
   if (!vetoed.size) return { text: modelText, reverted: 0 };
   return { text: apply((e) => !vetoed.has(e)), reverted: vetoed.size };
 }
