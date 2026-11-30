@@ -1,0 +1,568 @@
+# Yigly testing playbook
+
+The single source of truth for **how each feature in each app is tested**: the automated tests that
+guard it, the live check a person or agent runs before saying "it works", when it was last verified,
+and what is still not covered. Every session (human or AI) follows this before it moves on to a new
+feature.
+
+Related rules: [`PR-RULES.md`](PR-RULES.md) (the gate), [`LOCAL-DEPLOY.md`](LOCAL-DEPLOY.md)
+(deploying from a PC), [`AI-PROVIDER-MONITORING.md`](AI-PROVIDER-MONITORING.md) (post-deploy AI
+check), [`.github/README.md`](../../.github/README.md) (CI/CD).
+
+**Keep it current.** When you add or change a feature, update its row in §2 in the same PR: the test
+files, the live recipe, "last verified" (date + PR) and the gaps. A row that says "none" under
+automated tests is a known gap, not a licence to add more untested code to it.
+
+Contents: [1. Rules for every change](#1-rules-for-every-change) ·
+[2. Feature matrix](#2-feature-matrix) · [3. Live-test recipes](#3-live-test-recipes) ·
+[4. Before starting a new feature](#4-before-starting-a-new-feature) ·
+[5. Top gaps](#5-top-gaps-no-or-weak-tests)
+
+---
+
+## 1. Rules for every change
+
+### 1.1 The gate (run it before every PR, and before `gh pr ready`)
+
+```bash
+bash .github/scripts/pr-gate.sh local
+```
+
+It compares your branch with `origin/main`, works out which areas changed (`cmd_areas`), and runs
+for each one exactly what CI runs:
+
+| Area (changed paths) | What the gate runs |
+|---|---|
+| backend (`backend/`) | `npm ci`, `npm run typecheck`, `npm run lint`, `npm test -- --ci tests/unit`, npm audit (new High/Critical only) |
+| web (`Web/landing/`, `netlify.toml`) | `npm ci`, `npm run lint`, `npm run build` (with dummy `NEXT_PUBLIC_FIREBASE_*`), audit. **Not** `npm test`: see §5 |
+| android (`Android/`, `tools/rules-bundle/`, `benchmark/data/grammar/bo.jsonl`) | `node build.mjs --check` in `tools/rules-bundle` (bundle matches the TypeScript), `./gradlew :app:testDebugUnitTest :app:assembleDebug` |
+| ios (`iOS/`, `shared/*` except the ones below) | `swift test` in `iOS/Packages/YiglyCore` (local Swift, else Docker `swift:6.0`) |
+| desktop (`Desktop/`) | `cargo test` in `Desktop/src-tauri`, `npm ci && npm test` in `Desktop/`, audit |
+| extension (`Extension/`, `shared/review-fixtures/`) | `npm ci`, typecheck, lint, `npm test`, `NODE_ENV=production npm run build`, `npm run e2e` (Playwright, bundled Chromium), audit |
+| analytics (`Analytics/`, `shared/analytics-contract/`) | `npm ci`, typecheck, lint, `npm test`, `VITE_DATA_SOURCE=sample npm run build`, audit |
+| shared rules (`backend/src/utils/tibetan/*`, `basic-check/*`, `grammar-diff.ts`, `language.detector.ts`, `shared/basic-check/*`, `shared/rule-fixtures/*`) | backend + extension + web + android (the clients bundle that code) |
+| ci (`.github/`) | every `.github/scripts/tests/*.test.sh` (deploy guard, boot test, Play version, workflow rules, local deploy, gate tests) |
+
+Always, whatever changed: gitleaks secret scan of the new commits and the "tests changed with code"
+rule (`cmd_tests`: backend, Android, iOS, Extension, Analytics, Desktop source changes need a test
+change, or the `no-tests-needed` label plus a reason in **Testing**). Then run `/pr-check` (Claude)
+or review `git diff origin/main...HEAD` with
+[`prompts/security-review.md`](prompts/security-review.md) and paste the verdict into the PR.
+
+Open PRs as drafts (`gh pr create --draft`); the PR Gate does not run on drafts. Mark ready
+(`gh pr ready`) only after the local gate passes: Actions minutes are limited (PR-RULES §8).
+
+### 1.2 Running the gate on Windows (this project's PC)
+
+The gate is a bash script: run it from **Git Bash**. Known environment quirks (none of them are code
+problems; fix the environment, never the test):
+
+| Symptom | Fix |
+|---|---|
+| Android step: `SDK location not found` | `export ANDROID_HOME="$LOCALAPPDATA/Android/Sdk"`, or copy `Android/YiglyChecker/local.properties` (`sdk.dir=...`, gitignored) from the main checkout into a new worktree. JDK 17: `JAVA_HOME="C:/Program Files/Microsoft/jdk-17.0.20.101-hotspot"`; `--offline` works when Gradle has its cache. |
+| iOS step: Docker `-w` path becomes `C:/Program Files/Git/src/...` | Fixed in the script (#322): it runs `env MSYS_NO_PATHCONV=1 docker run ...` itself, and `workflows.test.sh` keeps it that way. Do **not** export `MSYS_NO_PATHCONV=1` for the whole shell: other steps (and Windows paths passed to `node`/`npm`) need MSYS path conversion. If you set it globally, run the gate as `env -u MSYS_NO_PATHCONV bash .github/scripts/pr-gate.sh local`. |
+| iOS step by hand | From the repo root (the tests read `shared/` and `iOS/` by path, so mount the **whole repo**): `MSYS_NO_PATHCONV=1 docker run --rm -v "$PWD:/src" -w /src/iOS/Packages/YiglyCore swift:6.0 swift test` |
+| iOS step: `docker` hangs, or Docker Desktop dies at start with "The file cannot be accessed by the system" | Stale sockets. Quit every Docker process, rename `%LOCALAPPDATA%\Docker\run` and `%LOCALAPPDATA%\docker-secrets-engine` (e.g. `*.broken-<time>`), start Docker Desktop again. Wrap `docker info` in `timeout 10`: it hangs while the engine is down. |
+| iOS step skipped: "swift not available" | Start Docker Desktop (image `swift:6.0`). CI runs it anyway, but run it locally when `iOS/` or `shared/` changed. |
+| `npm ci` wipes another checkout's `node_modules` | Never junction (`mklink /J`) a worktree's `node_modules` to the main checkout; run a real `npm ci` per worktree. |
+| Desktop vitest: `Could not resolve vitest/config` | A dev/preview server was running during `npm ci`. Stop it, `rm -rf Desktop/node_modules && npm ci`. Same for `vite preview` in `Analytics/` (EPERM on rolldown's `.node`). |
+| gitleaks / jq "not installed" | `winget install gitleaks jqlang.jq`, then restart Git Bash (PATH). Without them the secret scan and audit are skipped locally (CI still runs them). |
+| A backend test run leaves `benchmark/research/tibetan-engine/results/ground-truth-check.md` modified | `git checkout` it; never commit it. |
+| `tests/eval/*` fail to load locally | They need Firebase env / real keys; the gate runs only `tests/unit`. |
+| Tibetan output garbled from Python | `python -X utf8` (Windows writes cp1252 by default). |
+| Disk full during parallel builds | Gradle, Cargo and Tauri output in old worktrees is large; clean `target/`, `build/`, `.output*` in finished worktrees (ask first). |
+
+### 1.3 Tests with code
+
+- **New behaviour → a test** in the same PR. **Bug fix → a regression test that fails before the fix
+  and passes after.** State the symptom *and* the root cause in the PR (PR-RULES §3).
+- If a test is truly impossible (UI-only, device-only, WebView2 timing), say why in **Testing** and
+  attach evidence (screenshot, log, video). Add the gap to this file.
+- Shared behaviour is tested once, from shared fixtures, by every app that implements it (see
+  [§2.9](#29-shared-fixtures-the-contract-between-apps)). Change a fixture only when every consumer
+  changes with it.
+- Any new UI string needs an English **and** a Tibetan entry: the parity tests in every app fail
+  otherwise. Mark self-drafted Tibetan "needs native review".
+- Search for the same bug in the other apps (Android, iOS, Desktop, Extension share designs).
+
+### 1.4 Never
+
+- Call production from tests or reviews (Heroku API, Netlify site, the Firebase project, Upstash
+  Redis, real AI providers). Tests use fakes, the Firestore emulator (`demo-` project id), a local
+  backend, or Playwright's mocked backend. Live/eval suites (`npm run eval*`, `benchmark/`) are run by
+  hand on purpose and their numbers pasted into the PR.
+- Skip, delete, weaken or loosen a test or CI check to get green. Never disable a gate check; ask for a
+  narrow, commented exception (PR-RULES §10).
+- Put secrets, tokens, `.env` files or real user text in tests, fixtures, screenshots or PRs.
+  Emulator/app screenshots can show the owner's signed-in account: don't attach those.
+
+### 1.5 Flaky tests (known) and how to handle them
+
+A flaky test is a bug in the test or the code, not noise. Procedure: (1) re-run **that test alone**;
+(2) if it passes alone and fails under the full gate's parallel load, note it in the PR with the
+command and both results; (3) open/fix it in its own PR with the root cause. Never add a skip, a
+longer sleep without a reason, or a retry to hide it. CI's Playwright `retries: 1`
+(`Extension/playwright.config.ts`) hides flakes that the local gate (`retries: 0`) shows: trust the
+local result.
+
+| Test | Symptom | Status |
+|---|---|---|
+| `Extension/tests/e2e/signin.spec.ts` (welcome tab) | race on the welcome tab opening | fixed in #283 (2026-11-26); watch for it |
+| Extension e2e "EXT-11 underline" + Tibetan font card | measured a detached node / font applied on next frame | fixed in #324 (2026-11-27): measure in one page script (`firstMarkTop`), poll the card's font |
+| `Extension/tests/e2e/frames.spec.ts` "underlines follow the text" | fails only under full-gate load | open; re-run alone |
+| Extension Tibetan 1,000-text unit test | timeout under parallel gate load | fixed in #320 (30 s timeout) |
+| `backend/tests/unit/safety.records.test.ts` (sign-in kinds) | failed 1 run in 3 on main | open; re-run alone, then fix the ordering/timing cause |
+| Deploy guard (CI) "unexpected end of JSON input" | GitHub API flake | retries added (#150); re-run the job |
+| Web `next build` "An error occurred in next/font" (CI) | Google Fonts download from the runner | the gate retries the build 3× |
+---
+
+## 2. Feature matrix
+
+How to read a row: **Automated** = files that run in the gate (unless marked "not in gate") ·
+**Live** = the check to run by hand, recipe in §3 · **Last verified** = the last date and PR where the
+feature was tested in a running app (not just unit tests); "unit only" means no live run is recorded ·
+**Gaps** = what nothing checks. Paths are shortened per table (prefix given above each table).
+
+"Live" runs before 2026-11-30 were recorded in PRs, `Desktop/README.md`, and session notes; where none
+was recorded the cell says so. Production deploy state is not tracked here (see
+[`LOCAL-DEPLOY.md`](LOCAL-DEPLOY.md) and the PRs).
+
+### 2.1 Backend (`backend/`)
+
+Runner: Jest + ts-jest + Supertest, `npm test -- --ci tests/unit` (gate). Mocks Firebase, BigQuery and
+Redis; no emulator needed. `tests/setup.ts` sets fake keys. Prefix `u/` = `backend/tests/unit/`,
+`s/` = `backend/tests/unit/security/`, `e/` = `backend/tests/eval/` (eval = by hand, not in gate).
+
+| Feature | Automated | Live | Last verified | Gaps |
+|---|---|---|---|---|
+| Sign-in / auth / tokens | `u/jwt`, `u/auth.email`, `u/access.resolve`, `u/access.service`, `u/tier.middleware`, `s/be01-refresh-token-not-access`, `s/be05-auth-revocation`, `s/be13-be24-login-gating`, `s/data01-account-deletion` | sign in on the web app against a local backend (§3.1); `/dev/token` for clients | 2026-11-30 (#330 sign-in/sign-up race) | dev-token users can't refresh (by design) |
+| Grammar check (AI) `/v1/grammar/check-v2` | `u/grammar.service`, `u/grammar-v2.service`, `u/grammar.prompt`, `u/grammar.mode.route` (grammar/clarity, paid-only clarity), `u/grammar.cache-key`, `u/grammar.sent-offsets`, `u/grammar-diff`, `u/gibberish-detector`, `u/language.detector`, `u/text-sanitizer`, `u/cache*`, `u/try.router`, `s/be11-llm02-model-output-shape`, `s/llm06-languagetool-offsets`, `s/llm08-language-canonical`; eval: `e/grammar-eval`, `e/benchmark` | new English + new Tibetan sentence through a client; post-deploy AI check (§3.9) | 2026-11-30 (#327 gibberish false positive); quality: `GRAMMAR-QUALITY.md` (#276, 2026-11-26) | eval suites never run in CI (by design: billed) |
+| Instant rules: server quick check `/v1/grammar/quick` + AI-down fallback | `u/grammar.quick.route`, `u/grammar.quick.limits`, `u/quick.harper` (Harper behind `QUICK_ENGLISH_ENABLED`, off in prod), `u/rules-vs-ai.capture`, `u/rules-vs-ai.compare` | `allowRulesFallback` client with the AI faked down | 2026-11-26 (#271, #280) | English quick check off in production (memory cost ~340 MB) |
+| Tibetan rules engine (`src/utils/tibetan/`) | `u/tibetan-{case,corrections,guards,honorifics,model-veto,numbers,order,orth,possible-issues,punct,sentence,verbs,rules,rules-version,extension-contract}`; eval: `e/tibetan-ground-truth`, `e/tibetan-rules-safety`; bundle drift: `node tools/rules-bundle/build.mjs --check` (android area) | Tibetan text in web editor / extension | 2026-11-26 (#256–#273 stack) | `u/tibetan-corrections` corpus part skips when the corpus file is absent; native-speaker review of rules pending |
+| Tone (incl. friendly) | `u/tone.service`, `u/tone.prompt`, `u/tone.fresh`, `u/profile` | Rewrite tab in any client | 2026-11-23 (#250, #263); quality `TONE-QUALITY.md` | friendly warmth judged mild (doc); Tibetan tone cases need native review |
+| Translation | `u/translation.service`, `u/language-names` | Translate tab in any client | unit only | the gibberish detector refused non-Latin, non-Tibetan text (audit 2026-11-27); #327 (2026-11-30) now counts letters in any script, but no live translate run is recorded |
+| Humanize | `u/humanize.service`, `u/english-chain.services`; eval: `e/humanize-eval`, `e/english-chain.live` | Humanize tab (Premium) | unit only | — |
+| Selection assist (ranged check) | `u/grammar.selection.route`, `u/grammar-v2.selection`, `u/selection-range`; fixtures `shared/selection-fixtures/` | via clients (§2.2/2.5/2.6) | 2026-11-22 (#249) | — |
+| Personal dictionary `/v1/user/dictionary` + check filter | `u/dictionary`, `u/dictionary.route`, `u/grammar.dictionary`, `u/grammar.dictionary.route`; fixtures `shared/rule-fixtures/dictionary.json` | local e2e: Firestore emulator + Redis on 6390 + fake AI + dev JWT (§3.1) | 2026-11-27 (#286, #301–#303, local e2e) | — |
+| Fair use / plans / quota | `u/fair-use` (rolling 5 h / 24 h windows, rules-only answer), `u/word-plans`, `u/tier.middleware`, `u/ai-queue-and-stream-refund`, `s/be03-word-quota-on-close`, `s/be06-word-quota-atomic`, `s/be20-one-quota` | admin config with a tiny window, check until `429 WORD_LIMIT_REACHED` `scope:'fair-use'` | 2026-11-28 (#295, backend v39) | AI budget is a lifetime total per provider with no alert (audit 2026-11-27 H-list) |
+| Upgrade / `PREMIUM_REQUIRED` | `u/grammar.selection.route`, `u/grammar.mode.route`, `u/tier.middleware`, `u/app.smoke` | — | unit only | no payments/billing provider exists (no tests possible yet) |
+| Feedback | `u/feedback`, `s/data02-feedback-text-consent` | 👎 / "Wrong suggestion?" from a client | unit only | `platform` enum has no `desktop` (desktop sends `web` + screen) |
+| Rate limiting | `u/rate-limit.double-count`, `s/be25-shared-rate-limits`, `s/be04-admin-limiter-shared`, `s/be07-public-write-caps`, `s/be04-be12-be16-public-surface.fixed` | — | 2026-11-26 (#281) | production has no Redis: limits are per dyno, in memory (audit 2026-11-27) |
+| AI providers, chains, monitoring | `u/model-chain`, `u/model-routing`, `u/models`, `u/ai-executor`, `u/ai-monitor`, `u/ai.error`, `u/ai.pricing`, `u/openrouter.provider*`, `u/check-ai-models.script`, `s/be08-llm03-chain-amplification` | post-deploy check + `check-ai-models.js` on a one-off dyno (§3.9) | 2026-11-26 (#277, #278, #282: all 8 chain models answered) | green CI does not prove providers work: always run §3.9 after a dependency bump |
+| Analytics events + aggregates | `u/analytics`, `u/analytics.server-events`, `analytics-agg/{aggregate-job,calculations,screens}`, `analytics-jobs/{analytics-snapshot,warehouse}` (fake warehouse), `s/data10-analytics-linkability`, `s/data11-retention` | `analytics-aggregate.js --dry-run` against BigQuery (owner) | unit only (merged 2026-11-27, #304–#318) | SQL never run against real BigQuery; no Heroku Scheduler in prod, so jobs never run |
+| Safety layer (IP/geo, encrypted texts) | `u/safety.context` (fake MaxMind DB via `tests/helpers/mmdb-writer.ts`), `u/safety.records`, `u/safety.texts` (AES-256-GCM), `u/safety.final-text`, `u/logger.policy`, `s/data06-cache-privacy` | off unless `SAFETY_SINK` + `SAFETY_TEXT_KEY`; watch dyno memory (+137 MB geo) | unit only (#313, #314, #332) | `u/safety.records` flaky (§1.5); never enabled in production |
+| Staff analytics API / admin | `u/admin.access.api`, `u/admin.config.api`, `u/config.repository`, `u/config.schema`, `analytics-admin/{analytics-admin.api,staff-auth}`, `s/be14-be15-be18-platform-config`, `s/be17-be21-errors-and-admin-input`, `s/be23-blocklist-last-good` | dashboard against a local backend (§3.7) | unit only | dashboard sign-in reply shape mismatched the backend (audit 2026-11-27) |
+| Firestore rules (deny-all) | `firebase/test/rules.test.mjs` (emulator, **not in gate**), `s/data07-firestore-rules` (rules file stays deny-all) | `cd firebase && npm test` | — | emulator test not in the gate; rules not deployed by CI |
+| Boot / config | `u/app.smoke`, `u/customer-errors`, CI `heroku-boot-test.test.sh`; deploy workflow boot-tests the image | `/health` after deploy | every deploy | production logger silent unless `NODE_ENV=development` (by design) |
+
+### 2.2 Website (`Web/landing/`)
+
+Runner: Vitest + jsdom + Testing Library, `npm test`. **The gate and CI do not run these tests** (only
+lint + build): run `npm test` yourself for every web change (§5). Prefix `src/`.
+
+| Feature | Automated (not in gate) | Live | Last verified | Gaps |
+|---|---|---|---|---|
+| Sign-in / auth (+ desktop and extension hand-off) | `contexts/AuthContext.test.tsx`, `contexts/AuthContext.session.test.tsx`, `lib/auth.test.ts`, `lib/api-client.test.ts`, `lib/desktop-signin.test.ts`, `lib/extension-signin.test.ts` (dev extension ID on the allow-list), `components/DesktopHandoff.test.tsx`, `components/ExtensionHandoff.test.tsx` | sign in/out on `npm run dev` (§3.2); desktop sign-in through `/desktop-signin` | 2026-11-30 (#330) | — |
+| Grammar check (AI) in the editor | `components/editor/useReview.test.ts`, `lib/ai-result-cache.test.ts`, `components/editor/{doc-roundtrip,possible-issues,useDocuments}.test.ts` | editor, English + Tibetan, local backend | 2026-11-26 (#268) | no browser e2e for the editor |
+| Instant rules (Harper + Tibetan) + basic label | `lib/basic-check/index.test.ts`, `lib/basic-check/harper-words.test.ts`, `components/editor/basic-issues.test.ts` (real Harper, 60 s), `components/editor/useReview-basic.test.ts` (`i.basic` flag) | instant-check harness `e2e/instant-check/` (§3.2) | 2026-11-30 (#334 spelling on, pick-from-3) | web says "basic fixes" (no "Basic check" label test) |
+| Accept / Accept all / Undo | `components/editor/useReview-basic.test.ts`, `useReview-dictionary.test.ts`, `ReviewPanel-dictionary.test.tsx` (Undo), `components/editor/selection/state.test.ts` | editor | 2026-11-18 (#220) | — |
+| Tone | `lib/tone-hint.test.ts` | Rewrite in editor | unit only | — |
+| Translation / Humanize | only via selection assist: `selection/{state,SelectionAssist,useSelectionAssist}.test.ts(x)` | selection-assist harness | 2026-11-22 (#251) | no dedicated test for the editor's translate/humanize screens |
+| Selection assist | `components/editor/selection/{SelectionAssist,useSelectionAssist,state,snap,text-map}.test.*`, `lib/selection-prefs.test.ts` | `e2e/selection-assist/` harness, `?plan=premium|free` | 2026-11-22 (#251) | — |
+| Personal dictionary | `lib/dictionary-store.test.ts`, `components/profile/DictionarySection.test.tsx`, `useReview-dictionary.test.ts`, `ReviewPanel-dictionary.test.tsx` | — | unit only (#310, 2026-11-28) | no live run recorded |
+| Fair use / plans / upgrade links | `components/editor/ErrorNote.test.tsx` (429, fair-use "basic fixes until …"), `lib/links.test.ts`, `app/component/marketing-honesty.test.tsx` | — | 2026-11-30 (#333, web deploy live check) | "Upgrade" is `mailto:` (no checkout); `/#pricing` lands on the footer (mobile audit) |
+| Feedback ("Wrong suggestion?", thumbs) | `ReviewPanel-dictionary.test.tsx`, `components/feedback/FeedbackThumbs.test.tsx` | — | unit only | — |
+| UI language English ↔ Tibetan | `lib/i18n/messages.test.ts` (every Tibetan key, placeholders, Tibetan script unless allow-listed, no stale allow-list, no duplicate keys), `app/no-hardcoded-english.test.ts` (fails on English JSX text/attributes), `app/a11y-i18n.test.tsx`, `app/fonts.test.ts`, `lib/languages.test.ts` | switch language, both themes | 2026-11-30 (#339; audit `i18n-audit-2026-11-30-web.md`) | ~drafted Tibetan needs native review; no `?lang=bo` link |
+| Links (support, privacy, terms) | `lib/links.test.ts`, `app/component/Footer.test.tsx` | click each link on the deployed site | 2026-11-30 (#338) | `support@kharagedition.com` routing to be confirmed by owner |
+| Desktop download section | `app/component/DesktopAppSection.test.tsx` (en/bo, with/without installer, URL + installer validation); `.github/scripts/tests/local-deploy.test.sh` (installer copy) | after web deploy: `/downloads/Yigly-Setup-x64.exe` 200 + size/SHA-256 match (§3.9) | 2026-11-30 (#340) | a CI web deploy removes the installer (by design, see LOCAL-DEPLOY) |
+| Account deletion / local data | `app/delete-account/page.test.tsx`, `components/account/DeleteAccountPanel.test.tsx`, `lib/account-deletion.test.ts`, `lib/local-user-data.test.ts`, `components/profile/ProfilePage.test.tsx` | — | 2026-11-18 (#212) | — |
+| Analytics (client) / security headers / SEO | `lib/analytics.test.ts`, `lib/security-headers.test.ts`, `app/sitemap.test.ts`, `app/writing/editor-css.test.ts` | — | unit only | — |
+
+### 2.3 Android (`Android/YiglyChecker/`, one `:app` module: app + floating pill + keyboard)
+
+Runner: JUnit4 + MockK + Truth, `./gradlew :app:testDebugUnitTest` (gate), plus the rules-bundle check.
+Prefix `T/` = `app/src/test/java/com/kharagedition/yiglychecker/`, `AT/` = `app/src/androidTest/...`
+(instrumented Compose tests: **not run by the gate or CI**; `./gradlew :app:connectedDebugAndroidTest`
+with an emulator).
+
+| Feature | Automated | Live | Last verified | Gaps |
+|---|---|---|---|---|
+| Sign-in / auth | `T/presentation/screens/login/{LoginViewModelTest,EmailAuthTest}`, `T/data/repository/AuthRepositoryImplTest` (Google), `T/data/remote/interceptor/{TokenAuthenticatorTest,AuthInterceptorTest}`, `T/data/repository/{AccountDeletionTest,LanguageAfterRefreshTest}`, `T/presentation/screens/profile/ProfileLogoutTest`, `T/assistant/ForgetAccountTest` | emulator, debug build → local backend (§3.3) | 2026-11-18 (#211 Google sign-in) | — |
+| Grammar check (AI) in pill / app / keyboard ✨ | `T/assistant/{CheckSessionTest,AssistantControllerTest,TibetanFixPlacementTest,WordChangeTest,TextDiffTest,WriteFirstTest,ModelTextTest,AssistantErrorsTest,ReviewFixturesTest,TibetanGroundTruthTest}`, `T/data/repository/GrammarCheckRequestTest` (`allowRulesFallback`), `T/service/{NodeTextHandlerTest,BubbleWriteTest}` | pill in any app's field; keyboard ✨ panel | 2026-11-18 (#218, #237) | — |
+| Instant rules (Tibetan, QuickJS) | `T/assistant/rules/TibetanRulesTest` (real bundle on the JVM), `T/assistant/InstantCheckSessionTest`, `T/TrimMemoryTest`; fixtures `shared/rule-fixtures/` + `shared/rules-bundle/` | type Tibetan with auto-check on | 2026-11-26 (#274: release build never run on a phone) | **no English instant rules on Android** (Harper not bundled); no "Basic check" label; release build untested on device |
+| Accept / Accept all / Undo | `T/assistant/{CheckSessionTest,PillStateTest,CheckReportTest,InstantCheckSessionTest,DictionarySessionTest}`, `T/keyboard/{ReplaceSpanTest,ReplaceSelectionTest}` | pill + keyboard | 2026-11-18 (#218) | — |
+| Tone / Translation / Humanize | `T/assistant/{AssistantControllerTest,WritingPreferencesTest,PlanLimitTest,LanguageRepositoryTest}`, `AT/keyboard/KeyboardAssistantTabsTest` (not in gate) | keyboard and pill tabs | 2026-11-23 (#263 friendly) | `LanguageRepository` list not compared with `shared/languages/languages.json` |
+| Personal dictionary | `T/data/dictionary/{PersonalDictionaryTest,ApiDictionaryRemoteTest}`, `T/assistant/DictionarySessionTest`, `T/assistant/rules/DictionaryBundleTest`, `T/presentation/screens/profile/appsettings/DictionaryViewModelTest`, `AT/keyboard/DictionaryCardTest` (not in gate) | — | unit only (#319, 2026-11-28) | **never run on a device** |
+| Fair use / plans / upgrade links | `T/assistant/PlanLimitTest`, `T/assistant/InstantCheckSessionTest` (`fairUseUntil`), `T/data/repository/QuotaMapperTest`, `T/domain/model/{PlanCardsTest,UserQuotaTest,WordsTest}`, `T/utils/AppLinksTest` (Upgrade → `#pricing`, legal links), `T/keyboard/KeyboardParityTest` | — | unit only (#321, #333) | not on Play internal until Actions runs |
+| Feedback (thumbs, "Wrong suggestion?") | `T/assistant/{FeedbackSessionTest,CheckReportTest}`, `T/data/feedback/FeedbackRequestTest`, `T/keyboard/KeyboardParityTest` | — | unit only | keyboard panel has no 👍/👎 (comment box can't be typed into from the IME) |
+| UI language English ↔ Tibetan | `T/utils/TibetanStringsTest` (every `values/strings*.xml` key has a non-English `values-bo` value with the same placeholders), `T/utils/NumberLocalizationTest`, `T/data/repository/LanguageAfterRefreshTest` (regression), `T/presentation/screens/profile/appsettings/AppSettingsViewModelTest`, `T/assistant/AssistantErrorsTest` | switch to བོད་ཡིག: keyboard view, pill and toasts rebuild (§3.3) | 2026-11-30 (#336, emulator) | ~299 drafted Tibetan strings need native review |
+| Keyboard (IME): Tibetan standard + Wylie, English, prediction | shared fixtures: `T/keyboard/{WylieFixtureTest,TibetanScriptFixtureTest,TypingFixtureTest,TibetanPredictFixtureTest,EnglishFixtureTest,AlternatesFixtureTest,LayoutFixtureTest}` via `SharedFixtures.kt`; also `T/keyboard/{KeyboardOptionsTest,ClipboardHistoryTest,FieldPrivacyTest,TypingEnginePrivacyTest,KeyboardParityTest}`, `T/service/{FieldPolicyTest,BubblePrivacyTest}` | IME on emulator: `DemoFieldActivity` (§3.3) | 2026-11-18 (#226 parity, #218) | backspace per code point, Return performs editor action (KEYBOARD.md) |
+| Analytics events | `T/data/analytics/{EventTrackerTest,FirebaseEventMapperTest,CompositeEventSinkTest,ConsentGatedDestinationTest}` | — | unit only | tracking numbers wrong on the dashboard (audit 2026-11-27) |
+
+### 2.4 iOS (`iOS/`: app + keyboard extension; only `iOS/Packages/YiglyCore` is tested)
+
+Runner: XCTest via `swift test` in Docker `swift:6.0` (gate, Linux). Prefix `Y/` =
+`iOS/Packages/YiglyCore/Tests/YiglyCoreTests/`. **The App and Keyboard targets have no tests and are
+never compiled outside a Mac.** `JSCRulesEngineTests` and Keychain/`Security` tests compile out on
+Linux (Mac only).
+
+| Feature | Automated | Live | Last verified | Gaps |
+|---|---|---|---|---|
+| Sign-in / auth | `Y/EmailAuthTests`, `Y/AuthRefreshTests`, `Y/APIClientTests`, `Y/AccountDeletionTests`, `Y/HistoryStoreTests` (Keychain, Mac only) | Mac + device only | 2026-11-21 (#224, unit only) | no Mac build since the November changes |
+| Grammar check (AI) in keyboard Review | `Y/ReviewSessionTests`, `Y/AssistantReviewTests`, `Y/AIUnavailableReviewTests`, `Y/APIClientTests` (`RulesFallbackAPITests`), `Y/CorrectionLocatorTests`, `Y/ReviewFixtureTests`, `Y/ModelTextTests`, `Y/DocumentEditorTests`, `Y/WordReplaceTests` | Mac + device | unit only | UIKit code never compiled (owner's Mac build owed) |
+| Instant rules (Tibetan, JavaScriptCore) + check while typing | `Y/TibetanRulesTests` (156 fixture cases via `CorrectionLocator`; `JSCRulesEngineTests` Mac only), `Y/InstantReviewTests`, `Y/TypingRulesTests` | by hand in WebKitGTK `jsc` (§3.4); device memory check in Instruments | 2026-11-27 (#296–#299; jsc 159/159) | JSC tests never in CI; keyboard memory (50–60 MB limit) unmeasured; no English rules; no "Basic check" label |
+| Accept / Accept all / Undo | `Y/ReviewFixesTests` (KBD-2), `Y/InstantReviewTests`, `Y/ReviewSessionDictionaryTests`, `Y/TypingEngineTests` (autocorrect undo) | device | 2026-11-21 (#213, unit only) | — |
+| Tone / Translation / Humanize | `Y/AssistantTests` (tone, Rewrite tiles, Humanize choices), `Y/AccountAPITests`, `Y/FeedbackTests`, `Y/ProfileTests` | device | unit only | no translate UI / language-list test |
+| Personal dictionary | `Y/PersonalDictionaryTests`, `Y/PersonalDictionaryFixtureTests` (`shared/rule-fixtures/dictionary.json`), `Y/ReviewSessionDictionaryTests` | device | unit only (#312, 2026-11-28) | never built or run |
+| Fair use / plans / upgrade links | `Y/ProfileTests` (plan cards, quota), `Y/AuthRefreshTests` (plan-limit codes), `Y/AssistantTests` (extras 429) | StoreKit sandbox (`iOS/docs/ios-purchases.md`) | 2026-11-21 (#228, unit only) | no upgrade/pricing URL test |
+| Feedback | `Y/FeedbackTests` (Wrong suggestion, thumbs, check report), `Y/KeyboardUILogicTests` | device | unit only | — |
+| UI language English ↔ Tibetan | **none on main**. Draft PR #337 adds `LocalizationParityTests` (en/bo `.lproj` parity) | Mac build | — | **#337 not merged (needs a Mac build)**; iOS shows English in Tibetan mode until then |
+| Keyboard: Tibetan standard + Wylie, English (LatinIME), prediction | shared fixtures: `Y/SharedFixtureTests` (Wylie, TibetanScript, Typing, TibetanPredict, English, Alternates, Layout), `Y/WylieConverterTests` (210 EWTS vectors), `Y/TibetanPredictionTests` (`.ylm` parity); also `Y/{TypingEngineTests,TibetanScriptTests,LatinEnglishEngineTests,KeyboardOptionsTests,KeyboardUILogicTests,EmojiClipboardTests,FieldPrivacyTests,SuggestionTests}` | device checklist in `iOS/README.md` | 2026-11-21 (#240, unit only) | `LayoutFixtureTests` covers only the letter grid + QWERTY geometry (Kotlin covers all pages) |
+| Analytics events | `Y/AnalyticsTests` (batching, event names from `backend/src/analytics/event-names.ts`, consent) | — | unit only | — |
+
+### 2.5 Desktop (`Desktop/`, Tauri 2, Windows)
+
+Runners: `cargo test` in `src-tauri` (inline `#[cfg(test)]` modules) + Vitest/jsdom `npm test` (both in
+gate, Windows runner). Prefix `rs/` = `Desktop/src-tauri/src/`, `D/` = `Desktop/src/`.
+
+| Feature | Automated | Live | Last verified | Gaps |
+|---|---|---|---|---|
+| Sign-in (browser loopback, refresh token in OS store) | `rs/auth.rs`, `rs/api.rs` (refresh), `rs/lib.rs`, `D/windows/SettingsWindow.test.tsx` (sign out on all devices), `D/windows/CardWindow.test.tsx` (signed-out prompt) | dev sign-in against local backend; production sign-in via website `/desktop-signin` | 2026-11-18 (#225) | dev sign-in lost on restart (dev token can't refresh) |
+| Grammar check (AI), check window around the caret | `rs/api.rs`, `rs/session.rs` (5 s debounce, unchanged text, undo/redo), `rs/issue.rs`, `rs/offsets.rs`, `D/windows/CardWindow.test.tsx`; fixtures `shared/review-fixtures/windows.json` | app matrix (§3.5) | 2026-11-30 (#328, #329; app installed from cb26d543) | — |
+| Instant rules (Harper + Tibetan in hidden webview) + "Basic check" label | `D/lib/rules.test.ts` (Harper, mixed English/Tibetan), `D/windows/CardWindow.test.tsx` ("marks the instant rules' fixes as Basic check") | type with rules always on | 2026-11-30 (#325, #328) | gate's `cmd_areas` does not mark Desktop changed for `shared/basic-check/*` (audit 2026-11-27) |
+| Accept / Accept all / Undo (write-back) | `D/windows/CardWindow.test.tsx`, `rs/session.rs`, `rs/popup.rs`, `rs/lib.rs` (accept-all undo), `rs/text_access/windows.rs` (18 tests) | Notepad, Word, Chrome, Edge, Claude app | 2026-11-30 (#329 write in place) | Slack Accept never tested in a real workspace; Outlook/Teams untested; insertions get no underline |
+| Pill, placement | `rs/placement.rs`, `rs/assistant.rs` | real app | 2026-11-30 (#326) | `Pill.tsx` has no test |
+| Card (layout, scroll) | `D/windows/CardWindow.test.tsx`, `D/styles.test.ts`, `D/windows/Marks.test.ts` | card harness (layout only) + real app | 2026-11-30 (#326) | "card cut off at 150 % scaling" never reproduced; #248 added a safety check |
+| Hover cards | `rs/hover.rs` (11), `CardWindow.test.tsx` | real app | 2026-11-30 | — |
+| Tray (Pause), per-app switch, autostart | `rs/settings.rs`, `rs/privacy.rs`, `rs/config.rs`, `SettingsWindow.test.tsx` (autostart only mocked) | by hand: Pause from tray, Settings → Apps | 2026-11-04 (README matrix) | **tray has no test; autostart has no test; no auto-update exists** |
+| Selection assist (Premium) | `D/windows/SelectionPopup.test.tsx`, `Marks.test.ts`, `rs/selection.rs`, `rs/popup.rs` (21); fixtures `shared/selection-fixtures/` | local mock backend: Notepad, Word, Chrome textarea/input, password box | 2026-11-20 (#253; screenshots `docs/desktop/screenshots/selection-assist/`) | — |
+| Tone / Translation / Humanize tabs | `CardWindow.test.tsx`, `SelectionPopup.test.tsx` (Friendly chip), `D/lib/languages.test.ts`, `rs/lib.rs` (rewrite limit) | real app | 2026-11-23 (#263) | — |
+| Personal dictionary (Rust port) | `D/lib/dictionary.test.ts`, `rs/dictionary.rs` (every case of `shared/rule-fixtures/dictionary.json`), `rs/dictionary_store.rs`, `SettingsWindow.test.tsx`, `CardWindow.test.tsx` | — | unit only (#317, 2026-11-28) | never run in the real app |
+| Fair use / plans / upgrade links | `CardWindow.test.tsx` (fair-use note, See plans), `SelectionPopup.test.tsx` (crown), `SettingsWindow.test.tsx` (plan links) | — | 2026-11-30 (#333, unit) | — |
+| Feedback (thumbs, "Wrong suggestion?", report) | `D/lib/feedback.test.ts`, `CardWindow.test.tsx`, `rs/hover.rs`, `rs/api.rs` | — | unit only | — |
+| UI language English ↔ Tibetan | `D/lib/i18n.test.ts` (same keys, Tibetan script, placeholders, Rust strings), `rs/ui_language.rs`, `SettingsWindow.test.tsx`, `CardWindow.test.tsx` | Settings → App language, real app | 2026-11-30 (#335, live) | drafted Tibetan needs native review |
+| Privacy (password/secret fields, terminals, never-read apps) | `rs/privacy.rs`, `rs/text_access/*`, `rs/lib.rs` (CSP, capabilities) | Edge password field: no pill | 2026-11-04 | — |
+| Analytics events | none | — | — | **Desktop sends no analytics events** (audit 2026-11-27) |
+| Installer build | none (CI `build-desktop.yml` builds it, main only) | `npx tauri build --ci`, install, launch | 2026-11-30 (installer from 1d3dfce9) | unsigned (SmartScreen warning) |
+
+### 2.6 Browser extension (`Extension/`, WXT + Preact, Chrome/Edge)
+
+Runners: Vitest/jsdom `npm test` + Playwright `npm run e2e` (both in gate). Prefix `u/` =
+`Extension/tests/unit/`, `e/` = `Extension/tests/e2e/` (fixture pages in `e/pages/`: textarea,
+controlled, contenteditable, lexical, prosemirror, quill, model-editor, mail, frames, dark, tibetan,
+extension-signin).
+
+| Feature | Automated | Live | Last verified | Gaps |
+|---|---|---|---|---|
+| Sign-in (website hand-off, dev ID) | `u/bg/signin.test.ts`, `u/ui/popup.test.tsx`, `u/config-build.test.ts`, `e/signin.spec.ts`, `e/account.spec.ts` | dev profile + local backend (§3.6) | 2026-11-18 (#217) | `e/signin.spec.ts` welcome-tab race (§1.5) |
+| Grammar check (AI), underlines, hover card | `u/bg/{api,worker}.test.ts`, `u/core/{issue,offsets,session,review-fixtures,placement,window}.test.ts`, `e/check.spec.ts`, `e/behaviour.spec.ts`, `e/possible.spec.ts`; fixtures `shared/review-fixtures/` | dev profile on a local page | 2026-11-27 (#324 e2e fix) | real sites never checked (§3.6) |
+| Instant rules (Harper + Tibetan) + "Basic check" (dashed underline) | `u/bg/basic*.test.ts` (basic, basic-real, basic-spelling, basic-mixed, basic-dictionary), `u/bg/tibetan.test.ts`, `u/content/controller-basic.test.ts`, `e/basic.spec.ts`; measurements by hand: `HARPER_MEASURE=1`, `MEASURE_MIXED=1` | — | 2026-11-30 (#334) | — |
+| Accept / Accept all / Undo | `e/check.spec.ts` (check, underline, hover card, accept, accept all, undo), `e/selection.spec.ts`, `e/tools.spec.ts` | — | 2026-11-27 | — |
+| Rich editors, frames, shadow DOM | `e/check.spec.ts` (Lexical, ProseMirror, Quill, model editor, controlled), `e/tools.spec.ts` (Rewrite in rich editors), `e/mail.spec.ts` + `u/adapters/contenteditable.test.ts` (Gmail/Outlook quoted text), `e/frames.spec.ts` (EXT-6 iframes, EXT-7 shadow DOM, EXT-11, EXT-19), `u/content/frame.test.ts`, `u/content/site.test.ts` | — | 2026-11-27 (#324) | Google Docs only asserted "unsupported" (`u/policy/sites.test.ts`); `frames.spec.ts:54` flaky under load |
+| Field / site policy (password, card, never-check) | `u/policy/{fields,sites}.test.ts`, `e/check.spec.ts` (password and card fields), `e/controls.spec.ts` | — | 2026-11-18 | — |
+| Tone / Translate / Humanize, selection assist | `e/tools.spec.ts`, `e/selection.spec.ts`, `u/content/assist.test.ts`, `u/core/{selection-tabs,languages,selection-fixtures}.test.ts`, `u/bg/selection.test.ts`, `u/overlay/{selection-popup,language-picker}.test.tsx`, `u/adapters/selection-rects.test.ts` | — | 2026-11-22 (#252) | — |
+| Personal dictionary | `u/bg/{dictionary,worker-dictionary,basic-dictionary}.test.ts`, `u/core/session-dictionary.test.ts`, `u/shared/{dictionary,words,split}.test.ts`, `u/overlay/cards-dictionary.test.tsx`, `u/ui/options-dictionary.test.tsx`, `e/dictionary.spec.ts` | — | 2026-11-28 (#316, e2e) | not tried in a real browser profile |
+| Fair use / plans / upgrade links | `u/content/fair-use-note.test.ts`, `u/ui/popup.test.tsx`, `e/behaviour.spec.ts` (EXT-10, EXT-20 See plans), `e/check.spec.ts` (plan limit), `e/selection.spec.ts` (403 `PREMIUM_REQUIRED`) | — | 2026-11-30 (#333) | — |
+| Feedback | `u/core/feedback.test.ts`, `e/tools.spec.ts` (EXT-14) | — | 2026-11-17 (#206) | Tibetan feedback-form strings stay English on purpose |
+| Settings, popup, options, dark mode | `u/ui/{popup,options,options-dictionary}.test.tsx`, `u/settings.test.ts`, `u/overlay/theme.test.ts`, `e/controls.spec.ts`, `e/smoke.spec.ts` (permissions) | — | 2026-11-18 (#245) | — |
+| UI language English ↔ Tibetan | `u/i18n.test.ts`, `e/controls.spec.ts` (Tibetan UI, bundled Tibetan font) | dev profile | 2026-11-30 (#338/#339 links) | `bo.ts` drafts need native review |
+| Analytics events | none | — | — | **extension sends no analytics events** (decision 11: no analytics in v1) |
+| Store release | none | real-site checklist before each release (§3.6) | never released | store accounts + real extension IDs pending (phase 8) |
+
+### 2.7 Analytics dashboard (`Analytics/`, Vite + React)
+
+Runner: Vitest/jsdom `npm test` (gate) + `VITE_DATA_SOURCE=sample npm run build`.
+
+| Feature | Automated | Live | Last verified | Gaps |
+|---|---|---|---|---|
+| Staff sign-in, 401 → refresh → retry once → sign out | `Analytics/src/auth/{AuthContext.test.tsx,access.test.ts}`, `Analytics/src/api/client.test.ts` | `VITE_DATA_SOURCE=api` against a local backend (§3.7) | unit only (#307, 2026-11-27) | sign-in reply shape mismatched the backend (audit 2026-11-27); never deployed |
+| Screens (Overview, Funnel, Users, timeline, audited "view text") | `Analytics/src/screens/{screens,Users}.test.tsx`, `Analytics/src/lib/{lib,screens,users}.test.ts`, `Analytics/src/api/sample/{sample,users}.test.ts` | sample data: `npm run dev` | unit + sample (#308, #311) | real data never shown |
+| Config / CSP | `Analytics/src/config.test.ts`, `Analytics/csp.test.ts` | `npm run preview` (production CSP) | unit only | — |
+
+### 2.8 CI, gate and deploy (`.github/`, `scripts/deploy-local/`)
+
+| Feature | Automated | Live | Last verified | Gaps |
+|---|---|---|---|---|
+| PR gate areas + tests-with-code | `.github/scripts/tests/pr-gate-tests.test.sh`, `workflows.test.sh` (actions pinned, no `${{ inputs.* }}` in scripts, production jobs on `main`, Docker digests, `MSYS_NO_PATHCONV` docker call) | `bash .github/scripts/pr-gate.sh local` | every PR | web unit tests not run; `shared/basic-check` doesn't mark Desktop; firebase rules test not run |
+| Deploy guard | `.github/scripts/tests/deploy-guard.test.sh` | first job of every deploy | 2026-11 deploys | — |
+| Backend boot test | `.github/scripts/tests/heroku-boot-test.test.sh` | deploy workflow boot-tests the image | — | cannot run locally (needs config vars); local deploy says so |
+| Android versioning | `.github/scripts/tests/play-check-version.test.sh` | — | — | — |
+| Local deploy scripts | `.github/scripts/tests/local-deploy.test.sh` | `deploy-backend.ps1`, `deploy-web.ps1` + post-deploy checks (§3.9) | backend v43 (cb26d543) and web 2026-11-30 | — |
+
+### 2.9 Shared fixtures: the contract between apps
+
+A case that passes on one app and fails on another is a bug in that app, never a fixture to edit on
+one side. Change a fixture only together with every consumer.
+
+| Folder | Contents | Consumers (tests) | Gate area |
+|---|---|---|---|
+| `shared/keyboard-fixtures/` | EWTS vectors (210), Wylie extras, Tibetan script, typing engine, prediction model + parity, English (LatinIME), long-press alternates, layout | Android `T/keyboard/*FixtureTest` · iOS `SharedFixtureTests`, `WylieConverterTests`, `TibetanPredictionTests` | android + ios |
+| `shared/rule-fixtures/` | `tibetan-quick-check.json` (156 cases, generated by `tools/rules-bundle`), `script-split.json`, `dictionary.json` | Android `TibetanRulesTest`, `DictionaryBundleTest` · iOS `TibetanRulesTests`, `PersonalDictionaryFixtureTests` · Desktop `rs/dictionary.rs` · Extension `u/shared/*` · backend `u/dictionary` | extension + web + android (**not ios, not desktop**) |
+| `shared/rules-bundle/` | `yigly-rules.min.js` built by `tools/rules-bundle/build.mjs` from `shared/basic-check` | Android assets + tests · iOS app resource, `JSCRulesEngineTests` (Mac) | android (`build.mjs --check`) + ios |
+| `shared/basic-check/` | instant-check TypeScript (re-exports `backend/src/utils/basic-check/`), Tibetan engine wrapper, Harper lints, Himalayan words | Web, Extension, Desktop (frontend), Android via the bundle | extension + web + android (**not desktop**) |
+| `shared/review-fixtures/` | offsets, safety filters, follow-edits, windows | Extension `u/core/review-fixtures` · Desktop `rs/session.rs` (windows) · Android `ReviewFixturesTest` · iOS `ReviewFixtureTests` | extension only (**android, ios, desktop not run**) |
+| `shared/selection-fixtures/` | `snap.json`, `filter.json` (server is the reference) | backend, Desktop `rs/selection.rs`/`popup.rs`, Extension `u/core/selection-fixtures` | android + ios (catch-all; **not backend/desktop/extension**) |
+| `shared/languages/` | 95 translation languages + suggested | Web `lib/languages.test.ts`, Extension `u/core/languages.test.ts`, Desktop `D/lib/languages.test.ts` | android + ios (catch-all) |
+| `shared/analytics-contract/` | staff analytics API types | Analytics | analytics |
+
+The "Gate area" column is what `cmd_areas` in `pr-gate.sh` triggers today. Where it is narrower than
+the consumers list, **run the other consumers' tests by hand** when you change the fixture (and see §5).
+---
+
+## 3. Live-test recipes
+
+Automated tests prove logic. A feature is "verified" only after a live run of the changed flow in the
+real app (or the closest local stand-in below), with the result written in the PR's **Testing**
+section and the row's "last verified" updated here. None of these recipes touch production unless the
+step says so (post-deploy checks only).
+
+### 3.1 Local backend (the base for most live tests)
+
+```bash
+cd backend
+cp .env.example .env          # never commit .env; fill only what the test needs
+# NODE_ENV=development enables /dev/token and /docs (both 404 in production)
+npm ci && npm run dev         # http://127.0.0.1:3000
+```
+
+- **Sign-in without Firebase:** `POST http://127.0.0.1:3000/dev/token` (development only) returns a dev
+  JWT. Dev-token users fail `/v1/auth/refresh` ("User no longer exists"), so dev sign-in is lost when a
+  client restarts: sign in again.
+- **Firestore without the real project:** the Firestore emulator (`firebase/`, Java 21+; Android
+  Studio's bundled `jbr` works) with `FIRESTORE_EMULATOR_HOST` set for the backend. Rules test:
+  `cd firebase && npm ci && npm test` (project id `demo-yigly-rules`, cannot reach a real project).
+- **Redis** (shared cache, shared rate limits): `docker run -d -p 6390:6379 redis:7` and
+  `REDIS_URL=redis://127.0.0.1:6390`. The shared AI cache serves an answer only after 3 distinct users
+  confirmed it (`CONFIRMATIONS_NEEDED`): use three dev users to test cache hits.
+- **AI without paying or calling a provider:** a fake AI server plus a Node preload that redirects the
+  provider host (the grammar task is wired to Gemini: `generativelanguage.googleapis.com`), as used for
+  the personal-dictionary e2e (#301–#303). Real models only through the eval scripts (§3.8).
+- Clients point at it: website `NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:3000`; Android debug builds
+  use `http://10.0.2.2:3000/v1/` by default (real phone: `adb reverse tcp:3000 tcp:3000`); Desktop
+  `Desktop/.env` `YIGLY_API_BASE_URL=http://127.0.0.1:3000` + `YIGLY_DEV_SIGNIN=1`; Extension
+  `YIGLY_ALLOW_LOCAL=1 YIGLY_API_BASE_URL=http://127.0.0.1:3000 npm run dev`.
+
+### 3.2 Website (Web/landing)
+
+```bash
+cd Web/landing && npm ci
+npm test                      # vitest: run it yourself, the gate does not (§5)
+npm run dev                   # http://localhost:3000 (pick another port if the backend uses 3000: npx next dev -p 3001)
+```
+
+- Needs `NEXT_PUBLIC_FIREBASE_*` in `.env.local` (public values; GitHub repository variables, read
+  with `gh variable list`). Never commit `.env.local`.
+- **Instant check harness** (real Harper + Tibetan engine, mocked API, no Firebase):
+  `node scripts/copy-harper.mjs`, `node e2e/selection-assist/mock-api.mjs` (127.0.0.1:4010), then
+  `npx vite --config e2e/instant-check/vite.config.mts` → `http://localhost:5179/`.
+- **Selection assist harness:** same mock API, `npx vite --config e2e/selection-assist/vite.config.mts`
+  → `http://localhost:5178/?plan=premium` | `?plan=free` | `?plan=premium&token=free`. Steps:
+  `Web/landing/e2e/selection-assist/README.md`.
+- **Tibetan UI:** switch the language in the header; the locale is stored in localStorage
+  `yigly.locale` (no `?lang=` parameter exists). Check the changed screen in both languages, light and
+  dark.
+- **Preview of a branch on Netlify:** GitHub Actions → Deploy Web → `prod` unticked (draft URL). Uses
+  Actions minutes.
+
+### 3.3 Android (app, floating pill, keyboard)
+
+```bash
+cd Android/YiglyChecker
+./gradlew :app:testDebugUnitTest                         # all unit tests
+./gradlew :app:testDebugUnitTest --tests "com.kharagedition.yiglychecker.keyboard.*"   # keyboard + shared fixtures
+./gradlew :app:assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+- Emulator: AVD `Medium_Phone_API_37.0` (1080×2400). Debug builds call `10.0.2.2:3000` (your local
+  backend), never production.
+- **Keyboard (IME):**
+  `adb shell ime enable com.kharagedition.yiglychecker/.keyboard.ime.YiglyInputMethodService`,
+  `adb shell ime set com.kharagedition.yiglychecker/.keyboard.ime.YiglyInputMethodService`,
+  `adb shell am start -n com.kharagedition.yiglychecker/.DemoFieldActivity` (debug-only plain field).
+  The emulator reports a hardware keyboard, so the IME overrides `onEvaluateInputViewShown`.
+- **Floating pill:** enable the accessibility service in the emulator's Settings, open any app's text
+  field, type, wait 5 s (auto-check) or tap the pill.
+- **Tibetan UI:** Profile → app language → བོད་ཡིག; the keyboard view and floating pill must rebuild,
+  toasts must be Tibetan.
+- The emulator may hold a signed-in session of the owner's account: don't attach those screenshots to
+  PRs.
+- Release builds (`assembleRelease`/bundle) need the keystore; not part of a normal test.
+
+### 3.4 iOS (YiglyCore on Windows/Linux; app + keyboard on a Mac only)
+
+```bash
+# from the repo root, Docker running (Git Bash: keep MSYS_NO_PATHCONV=1 on this one command)
+MSYS_NO_PATHCONV=1 docker run --rm -v "$PWD:/src" -w /src/iOS/Packages/YiglyCore swift:6.0 swift test
+```
+
+- Mount the whole repo: the tests read `shared/` and `iOS/App`, `iOS/Shared` by path.
+- Everything under `iOS/App`, `iOS/Keyboard`, `iOS/Shared` (UIKit/SwiftUI) is **not compiled** by CI
+  or on Windows. A Mac build (xcodegen, Xcode) is owed before merging changes there and is the only
+  live test: install on a device, enable the keyboard (Settings → General → Keyboard → Keyboards →
+  Add → Yigly → Allow Full Access), test in Notes/Messages. Device checklist: `iOS/README.md`
+  ("Check on a real device").
+- `JSCRulesEngine` tests (`#if canImport(JavaScriptCore)`) run only on macOS. On Linux the same bundle
+  can be checked by hand in WebKitGTK's `jsc` (Ubuntu 24.04 `libjavascriptcoregtk-bin`,
+  `JSC_useJIT=false` ≈ iOS): 159/159 identical on 2026-11-27.
+
+### 3.5 Desktop (Windows)
+
+```bash
+cd Desktop && npm ci
+npm test                                   # vitest (frontend)
+(cd src-tauri && cargo test)               # Rust
+npm run tauri dev                          # the real app, hot reload, reads Desktop/.env (debug only)
+npx tauri build --ci                       # installer: src-tauri/target/release/bundle/nsis/Yigly_<ver>_x64-setup.exe
+```
+
+- **Real app, local backend:** `Desktop/.env` with `YIGLY_API_BASE_URL=http://127.0.0.1:3000` and
+  `YIGLY_DEV_SIGNIN=1` → "Dev sign-in" button (uses `/dev/token`). Logs: run with `RUST_LOG=debug` and
+  redirect stderr.
+- **Apps to try** (the 2026-11-04 matrix in `Desktop/README.md`): Notepad (also Tibetan, a 7,000-char
+  file is checked around the caret), Word (AutoCorrect curly apostrophe), Chrome textarea/
+  contenteditable, Edge input (password field: no pill, never read), the Claude desktop app, Slack
+  (Accept not yet tested in a real workspace). Rich-editor repro: a local Quill 1.3.7 page.
+- **Card harness (layout only, not committed):** a scratch `Desktop/mock-card.html` that defines
+  `window.__TAURI_INTERNALS__` (`metadata.currentWindow.label = "card"`, `invoke`,
+  `transformCallback`) and `window.__TAURI_EVENT_PLUGIN_INTERNALS__`, then loads `/src/main.tsx` from
+  `npm run dev` (vite, port 1420). Never commit it. Good for static layout and CSS; **not** for
+  resize/timing: the background browser pane skips `ResizeObserver` callbacks, which once looked like a
+  real bug and was not.
+- **Test hazards on this PC:** `SetForegroundWindow` can fail silently (use WScript.Shell
+  `AppActivate(pid)` and check the foreground before typing); never coordinate-click into Electron apps
+  (Slack can overlap the Claude window); Edge throwaway profiles auto-sign into the owner's Microsoft
+  account; Windows 11 Notepad garbles fast SendInput (Yigly pastes there); UIA counts a Tibetan stack as
+  one character.
+- Tray (Pause), Settings → Apps (per-app off switch), autostart and "Check while I type" are checked
+  by hand only (§5).
+
+### 3.6 Browser extension (Chrome/Edge)
+
+```bash
+cd Extension && npm ci
+npm test                                   # vitest
+npx playwright install chromium            # once
+npm run e2e                                # builds .output-e2e/chrome-mv3, mock backend on 127.0.0.1:4321 (or a free port)
+YIGLY_ALLOW_LOCAL=1 YIGLY_API_BASE_URL=http://127.0.0.1:3000 npm run dev   # dev build against the local backend
+```
+
+- e2e: headless bundled Chromium, fresh profile per run, extension loaded with `--load-extension`,
+  backend mocked by `tests/e2e/serve.mjs` (fixed answers, fake `/extension-signin`, `/__log`,
+  `/__reset?dict=`), open shadow root only in e2e builds (`YIGLY_E2E=1`). Port: `YIGLY_E2E_PORT`;
+  `YIGLY_E2E_REUSE=1` reuses a server you started.
+- **Dev profile by hand:** `npm run build` (or `npm run dev`), then `chrome://extensions` → Developer
+  mode → Load unpacked → `.output/chrome-mv3`. Non-store builds have the fixed dev ID
+  `focjkdfkblkchdadpkcbcldapobfnpho`, which the website's sign-in allow-list
+  (`Web/landing/src/lib/extension-signin.ts`) must match (a unit test checks).
+- **Real sites** (Gmail, Outlook web, Slack, WhatsApp Web, Facebook, LinkedIn, X) by hand before each
+  store release, with the checklist in `docs/extension/BROWSER-EXTENSION-PLAN.md` §12–13. Not done yet
+  (phase 8).
+- Store build: `YIGLY_STORE_BUILD=1 npm run zip` (leaves the dev key out). Merging publishes nothing.
+
+### 3.7 Analytics dashboard
+
+```bash
+cd Analytics && npm ci && npm test
+VITE_DATA_SOURCE=sample npm run dev        # http://localhost:5180, made-up data, no backend, no sign-in
+npm run build && npm run preview           # :5181 with the production CSP (stop it before npm ci)
+```
+
+`VITE_DATA_SOURCE=api` needs a backend with `/v1/admin/analytics/*` and a staff Firebase login; the
+build refuses Netlify production with sample data or a localhost API.
+
+### 3.8 Live AI quality (by hand, billed, never in CI)
+
+When a prompt, model or chain changes, run the matching eval and paste the numbers into the PR:
+`npm run eval` / `eval:humanize` / `eval:chain` (`RUN_LIVE_AI=1` + key) in `backend/`, and the
+benchmark scripts in `benchmark/` (tone: `benchmark/scripts/tone-quality.mjs`; grammar prompts:
+`benchmark/research/grammar-prompts/`). Results docs: `GRAMMAR-QUALITY.md`, `TONE-QUALITY.md`. Keys
+come from your local `backend/.env`; never print them.
+
+### 3.9 Deploy and post-deploy smoke checks
+
+Normal path: merge → workflows deploy (backend Heroku, web Netlify, Android Play internal). When
+Actions cannot run: [`LOCAL-DEPLOY.md`](LOCAL-DEPLOY.md) (`scripts/deploy-local/deploy-backend.ps1`,
+then `deploy-web.ps1`; only commits on `origin/main`; the user signs in; never ask for tokens).
+Script tests: `.github/scripts/tests/local-deploy.test.sh` (also runs the installer copy on a fake
+file). After **every** backend deploy (CI or local):
+
+1. `https://yiglychecker-api-db06ea020fe1.herokuapp.com/health` = 200 and a new release in
+   `npx --yes heroku@latest releases -a yiglychecker-api -n 3`.
+2. AI providers ([`AI-PROVIDER-MONITORING.md`](AI-PROVIDER-MONITORING.md#check-after-every-backend-deploy)):
+   one **new** English and one **new** Tibetan check in the web app; New Relic shows `AiAnswer` rows from
+   `openrouter` for `en` and `bo`, no `refused = true`; no `refused our account` in the Heroku logs.
+   After a model/host/key/AI-library change, also run `backend/scripts/check-ai-models.js` on a
+   one-off dyno (every model `OK`).
+3. Web: the site returns 200 **and serves the new scripts** (not just HTTP 200: a failed deploy once
+   printed "OK" against the old site); the installer URL `/downloads/Yigly-Setup-x64.exe` returns 200
+   with the size and SHA-256 shown on the page.
+4. Report the commit, the release/deploy id and the check results in the chat/PR.
+---
+
+## 4. Before starting a new feature
+
+1. **Read the area's rows in §2** and the gaps. If your feature builds on a row with no live
+   verification, verify it first (or say in the PR that you built on an unverified base).
+2. **Run the existing suite for the area** on a clean `origin/main` branch, so you know what was
+   green before you touched anything:
+   - backend `cd backend && npm ci && npm test -- tests/unit`
+   - web `cd Web/landing && npm ci && npm test && npm run lint`
+   - Android `cd Android/YiglyChecker && ./gradlew :app:testDebugUnitTest`
+   - iOS (Docker) `MSYS_NO_PATHCONV=1 docker run --rm -v "$PWD:/src" -w /src/iOS/Packages/YiglyCore swift:6.0 swift test`
+   - Desktop `cd Desktop && npm ci && npm test && (cd src-tauri && cargo test)`
+   - Extension `cd Extension && npm ci && npm test && npm run e2e`
+   - Analytics `cd Analytics && npm ci && npm test`
+
+   A failure on clean main is a separate bug: note it, don't build on it, don't "fix" it inside your
+   feature PR.
+3. **Add the feature's row** (or extend the existing row) in §2 in the same PR: the test files, the
+   live recipe and the gaps. A feature that spans apps gets a row in every app it touches.
+4. **Write the tests with the code.** Logic → unit test; shared behaviour → a shared fixture case
+   that every implementing app runs; route → 400/401/403 cases, not only success; UI strings →
+   English + Tibetan entries (parity tests fail otherwise); bug → regression test that fails first.
+5. **Run the live recipe** (§3) for the changed flow, in both UI languages when there is UI, and put
+   the result (and screenshots without personal data) in the PR's **Testing** section.
+6. **Update "last verified"** for the row (date + PR) and the gaps (remove what you closed, add what
+   you found).
+7. Run `bash .github/scripts/pr-gate.sh local` and `/pr-check`; open the PR as a draft; mark it ready
+   only when the local gate is green.
+
+---
+
+## 5. Top gaps (no or weak tests)
+
+Ordered by risk. Each is a candidate for its own PR; none is fixed by this document.
+
+1. **Website unit tests never run in the gate or CI.** `Web/landing` has 48 Vitest files (auth,
+   editor, instant check, i18n parity, desktop download) but `pr-gate.sh` and `pr-gate.yml` run only
+   lint + build, and `cmd_tests` has no web rule. A broken web test merges silently. Fix: add
+   `npm test` to the web step (a `gate-change` PR).
+2. **iOS app and keyboard are never compiled outside a Mac**, have no test target, and there is no
+   iOS UI-language parity test on `main` (#337 waits for a Mac build). Every November iOS feature
+   (instant rules, dictionary, Tibetan UI) is unit-tested in YiglyCore only; `JSCRulesEngineTests` and
+   keyboard memory have never run.
+3. **Personal dictionary never run in a real app** on any client (web, extension, desktop, Android,
+   iOS): unit + extension e2e only.
+4. **Shared-fixture gate gaps:** `shared/review-fixtures/` runs only the Extension (Android, iOS,
+   Desktop also read it); `shared/selection-fixtures/` and `shared/languages/` trigger only
+   Android/iOS (their real consumers are backend, Desktop, Extension, Web); `shared/basic-check/` and
+   `shared/rule-fixtures/` don't trigger Desktop or iOS. Until `cmd_areas` is fixed, run the other
+   consumers by hand.
+5. **No client sends analytics from Desktop or the Extension**, and dashboard numbers were wrong in
+   the 2026-11-27 audit; the BigQuery aggregate SQL has never run against BigQuery, and production has
+   no Scheduler to run it.
+6. **Android instrumented tests** (`DictionaryCardTest`, `KeyboardAssistantTabsTest`) never run in
+   the gate or CI; the Android Tibetan-rules release build was never run on a phone; Android has no
+   English instant rules.
+7. **Desktop tray, autostart and `Pill.tsx` have no tests**; real-app runs are manual and Slack /
+   Outlook / Teams Accept were never tested.
+8. **Extension real sites never checked** (Gmail, Outlook web, Slack, WhatsApp Web, Facebook,
+   LinkedIn, X); Google Docs is only asserted "unsupported".
+9. **Firestore rules emulator test** (`firebase/`) is not in the gate; rules are deployed by hand.
+10. **Known flaky tests** still open: `backend/tests/unit/safety.records.test.ts`,
+    `Extension/tests/e2e/frames.spec.ts` "underlines follow the text" (§1.5).
+11. **Live AI quality** is measured by hand only (eval scripts, benchmarks); after a dependency bump,
+    green CI says nothing about the providers: run the post-deploy check (§3.9).
+12. **~800 drafted Tibetan UI strings** across apps need native review; the parity tests check that a
+    Tibetan value exists, not that it is right.

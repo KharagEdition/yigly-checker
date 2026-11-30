@@ -20,6 +20,9 @@ internal). Merging is releasing.
 5. Fill in every section of the PR template (Why, What changed, Risk & rollback, Testing,
    Security & privacy, AI-authored). AI agents set `AI-authored: yes` with model and session.
 6. Keep PRs to one concern. Do not mix refactors with behaviour changes.
+7. Test the way [`docs/engineering/TESTING-PLAYBOOK.md`](docs/engineering/TESTING-PLAYBOOK.md) says:
+   run the area's suite before you start, and when you add or change a feature, update its row in
+   the feature matrix (tests, live check, last verified, gaps) in the same PR.
 
 ## Never
 
