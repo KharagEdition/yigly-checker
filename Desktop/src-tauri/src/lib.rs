@@ -145,41 +145,28 @@ fn rules_result(app: App<'_>, window: tauri::WebviewWindow, text: String, respon
 
 #[tauri::command]
 async fn accept_all(app: App<'_>) -> Result<(), String> {
-    // One fix at a time, through the same path as a single Accept: a fix the app can't take is
-    // skipped and stays in the list instead of stopping (and losing) all the others.
-    let ids = app.session.issue_ids_back_to_front();
-    if ids.is_empty() {
-        return Err("Nothing to change.".into());
-    }
-    let mark = app.session.undo_mark();
-    let first_before = app.session.state().text;
-    let (mut done, mut skipped) = (0usize, 0usize);
-    let mut last_error = None;
-    for id in ids {
+    // All the fixes in one write (back to front, so each one's place holds), one Undo step. The
+    // adapter checks every fix's place before writing any; a fix the field can't take safely is
+    // left in the list and the others go in, in a second try.
+    let mut skip: Vec<u32> = Vec::new();
+    for _ in 0..2 {
         let snapshot = app.session.snapshot();
-        let Some(applied) = app.session.accept(id, None) else {
-            skipped += 1;
-            continue;
+        let Some((applied, ids)) = app.session.accept_all_but(&skip) else {
+            return if skip.is_empty() { Err("Nothing to change.".into()) } else { accept_all_result(0, skip.len(), Some(assistant::WriteFailure::Unwritable(vec![]))) };
         };
+        let done = ids.len();
         match app.write(applied, snapshot).await {
-            Ok(_) => done += 1,
-            Err(e) => {
-                skipped += 1;
-                // Focus left the field, or the field is half-changed: stop here.
-                let stop = matches!(e, assistant::WriteFailure::Gone | assistant::WriteFailure::Partial);
-                last_error = Some(e);
-                if stop {
-                    break;
+            Ok(_) => return accept_all_result(done, skip.len(), (!skip.is_empty()).then(|| assistant::WriteFailure::Unwritable(vec![]))),
+            Err(assistant::WriteFailure::Unwritable(bad)) if skip.is_empty() && !bad.is_empty() => {
+                skip = bad.iter().filter_map(|&i| ids.get(i).copied()).collect();
+                if skip.is_empty() {
+                    return Err(text_access::UNWRITABLE.into());
                 }
             }
+            Err(e) => return accept_all_result(0, done + skip.len(), Some(e)),
         }
     }
-    // One Undo step back to the text from before "Accept all" (a half-written fix included).
-    let partial = last_error == Some(assistant::WriteFailure::Partial);
-    if done > 0 || partial {
-        app.session.squash_undo(mark, &first_before);
-    }
-    accept_all_result(done, skipped, last_error)
+    Err(text_access::UNWRITABLE.into())
 }
 
 /// What "Accept all" says after `done` fixes went in and `skipped` did not.
@@ -985,6 +972,9 @@ mod tests {
         assert!(accept_all_result(0, 1, Some(WriteFailure::Partial)).unwrap_err().contains("Undo"));
         assert_eq!(accept_all_result(0, 1, Some(WriteFailure::Other("No.".into()))), Err("No.".into()));
         assert!(accept_all_result(1, 1, Some(WriteFailure::Gone)).unwrap_err().starts_with("Fixed 1."));
+        // Fixes the field can't take safely were left in the list, the others went in.
+        assert!(accept_all_result(2, 1, Some(WriteFailure::Unwritable(vec![]))).unwrap_err().starts_with("Fixed 2. 1 couldn't"));
+        assert_eq!(accept_all_result(0, 1, Some(WriteFailure::Unwritable(vec![0]))), Err(crate::text_access::UNWRITABLE.into()));
     }
 
     #[test]

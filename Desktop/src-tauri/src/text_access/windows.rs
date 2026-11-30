@@ -7,6 +7,12 @@
 //!     which editors in browsers and Electron apps see as real typing,
 //!  3. select the range and paste the fix from the clipboard (the clipboard is put back after).
 //!
+//! Only the fix's own words are selected: found by its text and by the exact length of the text
+//! before it (Chromium's own counts are off by one per list bullet and empty paragraph), never
+//! across a line break that stays, never over a list bullet, and only once the app is seen to
+//! have selected them. Several fixes go in back to front in one write, each spot checked before
+//! the first key goes out.
+//!
 //! The text is read again before writing (nothing is written if it changed) and after.
 //! Before any simulated key or paste, the target window must be in front and the target element
 //! focused, or nothing is sent. A field longer than [MAX_CHARS] is never written whole.
@@ -67,6 +73,9 @@ struct Current {
     window: Option<i32>,
     /// Fixes go in by paste, never typed (see [PASTE_APPS]).
     paste_only: bool,
+    /// Not a plain edit box (a browser or Electron contenteditable, Word): list bullets are read
+    /// as text but drawn by the app, so no write may touch one.
+    rich: bool,
 }
 
 /// Apps where typed keys don't come out as typed. Windows 11 Notepad drops or mixes up typed
@@ -442,6 +451,13 @@ fn type_chars(units: &[u16], ready: impl Fn() -> bool, mut key: impl FnMut(&[u16
     true
 }
 
+/// Why one edit was not written.
+enum Step {
+    /// Its words could not be found exactly, or the app would not select them: nothing was sent.
+    Unplaceable,
+    Write(WriteError),
+}
+
 /// How a replacement goes into the selected range.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Keys {
@@ -656,22 +672,170 @@ const MIN_FIND_UNITS: usize = 12;
 
 /// An edit that can be found in the field: never empty, and at least [MIN_FIND_UNITS] long where
 /// its line allows, by taking whole neighbouring words along (they are typed back unchanged).
+#[cfg(test)]
 fn findable(text: &[u16], e: &Edit) -> Edit {
     widen(text, &with_neighbour(text, e))
+}
+
+fn is_break(u: u16) -> bool {
+    u == '\n' as u16 || u == '\r' as u16
+}
+
+fn is_marker(u: u16) -> bool {
+    crate::issue::LIST_MARKERS.iter().any(|&m| m as u32 == u as u32)
+}
+
+/// Length of the list marker that starts the line at `line_start`: Chromium reads a list item of a
+/// contenteditable as "• text" or "2. text", with the marker and its space, though the page draws
+/// them: they can't be selected or typed over, and a range that starts on one (or is narrowed
+/// across one) can't be selected either. 0 when the line has none.
+fn marker_len(text: &[u16], line_start: usize) -> usize {
+    let at = |i: usize| text.get(line_start + i).copied();
+    let space = |i: usize| usize::from(at(i) == Some(' ' as u16));
+    match at(0) {
+        Some(u) if is_marker(u) => 1 + space(1),
+        Some(u) if (b'0' as u16..=b'9' as u16).contains(&u) => {
+            // "1. ", "12) ": digits, a dot or bracket, a space.
+            let digits = (0..4).take_while(|&i| at(i).is_some_and(|u| (b'0' as u16..=b'9' as u16).contains(&u))).count();
+            let ends = matches!(at(digits), Some(u) if u == '.' as u16 || u == ')' as u16);
+            if digits <= 3 && ends && space(digits + 1) == 1 {
+                digits + 2
+            } else {
+                0
+            }
+        }
+        _ => 0,
+    }
+}
+
+/// Where the line holding `at` starts.
+fn line_start(text: &[u16], at: usize) -> usize {
+    let mut s = at.min(text.len());
+    while s > 0 && !is_break(text[s - 1]) {
+        s -= 1;
+    }
+    s
+}
+
+/// Where the words of the line holding `at` start: after its line break and its list bullet.
+fn content_start(text: &[u16], at: usize) -> usize {
+    let s = line_start(text, at);
+    s + marker_len(text, s)
+}
+
+/// Whether writing `e` in a rich editor would touch a list bullet the app draws: a bullet inside
+/// the range (or an insertion inside one), or, for a change across lines, a bullet on any line it
+/// touches or on the line right after it (joining or splitting lines there would turn list items
+/// into paragraphs).
+fn touches_marker(text: &[u16], e: &Edit) -> bool {
+    let end = e.end.min(text.len());
+    let multi = text[e.start.min(end)..end].iter().any(|&u| is_break(u)) || e.replacement.chars().any(|c| c == '\n' || c == '\r');
+    let mut ls = line_start(text, e.start);
+    loop {
+        let m = marker_len(text, ls);
+        if m > 0 {
+            let (ms, me) = (ls, ls + m);
+            let hit = if multi {
+                true
+            } else if e.start == e.end {
+                ms < e.start && e.start < me
+            } else {
+                e.start < me && ms < e.end
+            };
+            if hit {
+                return true;
+            }
+        }
+        let mut next = ls;
+        while next < text.len() && !is_break(text[next]) {
+            next += 1;
+        }
+        while next < text.len() && is_break(text[next]) {
+            next += 1;
+        }
+        if next <= ls || next >= text.len() || next > end || (!multi && next >= end) {
+            return false;
+        }
+        ls = next;
+    }
+}
+
+/// A change that keeps every line break where it was, as one smallest edit per line it changes,
+/// back to front (each edit's offsets hold in the text before the first): written that way, no
+/// line break, empty paragraph or list item between the changed words is ever selected. Rich
+/// editors don't read empty paragraphs into their text at all, so writing over a line break there
+/// would delete them. Any other change comes back as it is.
+fn split_lines(e: &Edit) -> Vec<Edit> {
+    let (o, r) = (utf16(&e.original), utf16(&e.replacement));
+    let breaks = |v: &[u16]| v.iter().copied().filter(|&u| is_break(u)).collect::<Vec<u16>>();
+    if !o.iter().any(|&u| is_break(u)) || breaks(&o) != breaks(&r) {
+        return vec![e.clone()];
+    }
+    let (os, rs): (Vec<&[u16]>, Vec<&[u16]>) = (o.split(|&u| is_break(u)).collect(), r.split(|&u| is_break(u)).collect());
+    let mut out = vec![];
+    let mut at = e.start;
+    for (so, sr) in os.iter().zip(rs.iter()) {
+        if so != sr {
+            let mut p = 0;
+            while p < so.len() && p < sr.len() && so[p] == sr[p] {
+                p += 1;
+            }
+            let mut q = 0;
+            while q < so.len() - p && q < sr.len() - p && so[so.len() - 1 - q] == sr[sr.len() - 1 - q] {
+                q += 1;
+            }
+            // Never inside a surrogate pair.
+            while p > 0 && (0xDC00..0xE000).contains(&so.get(p).copied().unwrap_or(0)) {
+                p -= 1;
+            }
+            while q > 0 && (0xDC00..0xE000).contains(&so.get(so.len() - q).copied().unwrap_or(0)) {
+                q -= 1;
+            }
+            out.push(Edit { start: at + p, end: at + so.len() - q, original: from_utf16(&so[p..so.len() - q]), replacement: from_utf16(&sr[p..sr.len() - q]) });
+        }
+        at += so.len() + 1;
+    }
+    out.reverse();
+    out
+}
+
+/// `e` grown to whole user-perceived characters (a Tibetan stack, an emoji, a letter with its
+/// marks): apps select and count those whole, so a range can only start and end between them.
+fn to_clusters(text: &[u16], e: &Edit) -> Edit {
+    use unicode_segmentation::UnicodeSegmentation;
+    // Lossy decoding keeps lengths: a lone surrogate becomes U+FFFD, also one unit.
+    let s = from_utf16(text);
+    let mut bounds = vec![0usize];
+    for g in s.graphemes(true) {
+        bounds.push(bounds[bounds.len() - 1] + g.encode_utf16().count());
+    }
+    let gs = bounds.iter().copied().filter(|&b| b <= e.start).max().unwrap_or(0);
+    let ge = bounds.iter().copied().filter(|&b| b >= e.end).min().unwrap_or(text.len());
+    if (gs, ge) == (e.start, e.end) || ge > text.len() {
+        return e.clone();
+    }
+    Edit {
+        start: gs,
+        end: ge,
+        original: from_utf16(&text[gs..ge]),
+        replacement: format!("{}{}{}", from_utf16(&text[gs..e.start]), e.replacement, from_utf16(&text[e.end..ge])),
+    }
 }
 
 fn widen(text: &[u16], e: &Edit) -> Edit {
     let nl = '\n' as u16;
     // Word breaks: spaces, and Tibetan's tsheg (་) and shad (།), which separate its syllables.
     let space = |u: u16| u == ' ' as u16 || u == '\t' as u16 || u == 0x0F0B || u == 0x0F0D || u == 0x0F0E;
+    // Never into the line's list bullet: it can't be selected (see [marker_len]).
+    let floor = { let c = content_start(text, e.start); if c <= e.start { c } else { line_start(text, e.start) } };
     let (mut s, mut end) = (e.start, e.end);
     while end - s < MIN_FIND_UNITS {
         let (s0, e0) = (s, end);
         // One word (and the spaces before it) to the left, then one to the right; never past a line.
-        while s > 0 && space(text[s - 1]) {
+        while s > floor && space(text[s - 1]) {
             s -= 1;
         }
-        while s > 0 && !space(text[s - 1]) && text[s - 1] != nl {
+        while s > floor && !space(text[s - 1]) && text[s - 1] != nl {
             s -= 1;
         }
         if end - s >= MIN_FIND_UNITS {
@@ -700,7 +864,10 @@ fn with_neighbour(text: &[u16], e: &Edit) -> Edit {
     if !e.original.is_empty() {
         return e.clone();
     }
-    if e.start > 0 {
+    // At the start of a line's words the character before is a line break or a list bullet, which
+    // can't be selected in a rich editor: the one after is taken then.
+    let at_line_start = e.start <= content_start(text, e.start) && e.end < text.len() && !is_break(text[e.end]);
+    if e.start > 0 && !at_line_start {
         let mut s = e.start - 1;
         if s > 0 && (0xDC00..0xE000).contains(&text[s]) {
             s -= 1;
@@ -811,6 +978,133 @@ fn find_nth(doc: &UITextRange, needle: &str, n: usize) -> Option<UITextRange> {
     }
 }
 
+/// Where `r` starts in the text read from `doc` (UTF-16 units): the length of the text before it.
+/// The one count every app gets right: Chromium's `FindText` ranges and its character moves are off
+/// by one for every list bullet and empty paragraph before them, but the text before a range is
+/// read exactly as the field's text is.
+fn offset_in(doc: &UITextRange, r: &UITextRange) -> Option<usize> {
+    let before = clone_range(doc)?;
+    before.move_endpoint_by_range(TextPatternRangeEndpoint::End, r, TextPatternRangeEndpoint::Start).ok()?;
+    Some(before.get_text(MAX_CHARS + 1).ok()?.encode_utf16().count())
+}
+
+/// Grows the empty range `r` character by character until it holds exactly `want`.
+fn grow_exact(r: &UITextRange, want: &[u16]) -> bool {
+    for _ in 0..=want.len() {
+        if r.move_endpoint_by_unit(TextPatternRangeEndpoint::End, TextUnit::Character, 1).ok() != Some(1) {
+            return false;
+        }
+        let got = utf16(&r.get_text(-1).unwrap_or_default());
+        if got == want {
+            return true;
+        }
+        if got.len() >= want.len() || !want.starts_with(&got) {
+            return false;
+        }
+    }
+    false
+}
+
+/// `found` (a `FindText` match of `needle`) moved to where `needle` starts at `at` units into the
+/// text: as is, or shifted by up to [MAX_DRIFT] characters. Only a range that holds exactly
+/// `needle` and has exactly `at` units of text before it counts, so a nearby repeat of the same
+/// words is never taken for it.
+fn align_at(doc: &UITextRange, found: UITextRange, needle: &str, at: usize) -> Option<UITextRange> {
+    let want = utf16(needle);
+    if utf16(&found.get_text(-1).unwrap_or_default()) == want && offset_in(doc, &found) == Some(at) {
+        return Some(found);
+    }
+    // Rebuilt from the match's start (Chromium's match of a line's last words takes the line break
+    // along), then shifted: its matches come late, one character per bullet or empty paragraph
+    // before them.
+    for d in std::iter::once(0).chain((1..=MAX_DRIFT).flat_map(|d| [-d, d])) {
+        let r = clone_range(&found)?;
+        let _ = r.move_endpoint_by_range(TextPatternRangeEndpoint::End, &found, TextPatternRangeEndpoint::Start);
+        if r.move_endpoint_by_unit(TextPatternRangeEndpoint::Start, TextUnit::Character, d).ok()? != d {
+            continue;
+        }
+        let _ = r.move_endpoint_by_range(TextPatternRangeEndpoint::End, &r, TextPatternRangeEndpoint::Start);
+        if grow_exact(&r, &want) && offset_in(doc, &r) == Some(at) {
+            log::debug!("match realigned by {d} characters");
+            return Some(r);
+        }
+    }
+    None
+}
+
+/// `r`, which holds UTF-16 [ws, we) of `text`, narrowed to [s, e) inside it, by moving its ends
+/// a character at a time (no counting: apps count Tibetan stacks and other clusters their own way).
+fn narrow(doc: &UITextRange, r: UITextRange, text: &[u16], (ws, we): (usize, usize), (s, e): (usize, usize)) -> Option<UITextRange> {
+    if (s, e) == (ws, we) {
+        return Some(r);
+    }
+    let text_of = |r: &UITextRange| utf16(&r.get_text(-1).unwrap_or_default());
+    let tail = &text[s..we];
+    // A few spare moves: Chromium has empty "characters" around list bullets.
+    for _ in 0..(s - ws) + 4 {
+        let got = text_of(&r);
+        if got == tail || got.len() < tail.len() {
+            break;
+        }
+        if r.move_endpoint_by_unit(TextPatternRangeEndpoint::Start, TextUnit::Character, 1).ok()? != 1 {
+            return None;
+        }
+    }
+    if text_of(&r) != tail {
+        return None;
+    }
+    let want = &text[s..e];
+    for _ in 0..(we - e) + 4 {
+        let got = text_of(&r);
+        if got == want || got.len() < want.len() {
+            break;
+        }
+        if r.move_endpoint_by_unit(TextPatternRangeEndpoint::End, TextUnit::Character, -1).ok()? != -1 {
+            return None;
+        }
+    }
+    (text_of(&r) == want && offset_in(doc, &r) == Some(s)).then_some(r)
+}
+
+/// The range that holds exactly UTF-16 [start, end) of `text` (the field's text as read from `doc`),
+/// checked by its text and by the length of the text before it. Found with neighbouring words
+/// (enough to be found by `FindText`), then narrowed to the spot. None when it is not there.
+fn locate_exact(doc: &UITextRange, text: &[u16], start: usize, end: usize) -> Option<UITextRange> {
+    if start >= end || end > text.len() {
+        return None;
+    }
+    let spot = Edit { start, end, original: from_utf16(&text[start..end]), replacement: String::new() };
+    let wide = widen(text, &spot);
+    let n = occurrences_before(text, &utf16(&wide.original), wide.start);
+    let found = find_nth(doc, &wide.original, n)?;
+    let range = align_at(doc, found, &wide.original, wide.start)?;
+    narrow(doc, range, text, (wide.start, wide.end), (start, end))
+}
+
+/// The edits to write for `edits` (each on the text the one before left): a change that keeps
+/// its line breaks is split into one edit per line ([split_lines]), each with the index of the
+/// edit it came from. A whole new version (Rewrite, Translate) stays whole.
+fn plan_edits(text: &[u16], edits: &[Edit], truncated: bool) -> Vec<(usize, Edit)> {
+    let mut len = text.len();
+    let mut out = vec![];
+    for (i, e) in edits.iter().enumerate() {
+        let whole = e.start == 0 && e.end == len && !truncated;
+        if whole {
+            out.push((i, e.clone()));
+        } else {
+            out.extend(split_lines(e).into_iter().map(|p| (i, p)));
+        }
+        len = (len + utf16(&e.replacement).len()).saturating_sub(e.end.saturating_sub(e.start));
+    }
+    out
+}
+
+/// Whether every planned edit lies before the one written ahead of it, so all their offsets hold in
+/// the text as it is before the first one is written (and all can be checked before any is).
+fn back_to_front(plan: &[(usize, Edit)]) -> bool {
+    plan.windows(2).all(|w| w[1].1.end <= w[0].1.start)
+}
+
 /// Underlines drawn at most (each costs a few `FindText` calls per poll).
 const MAX_MARKS: usize = 40;
 
@@ -909,88 +1203,195 @@ impl UiaTextAccess {
         write_allowed(in_front, focused.as_deref(), &cur.runtime_id)
     }
 
+    /// Where `e` (on `working`, the field's text now) is in the field: the range to select and the
+    /// edit as it will be written there. The spot itself when the app lets it be found exactly,
+    /// else the spot with neighbouring words (typed back unchanged). None when it can't be found
+    /// exactly, or when writing it would touch a list bullet the app draws.
+    fn place(&self, cur: &Current, pattern: &UITextPattern, working: &[u16], e: &Edit) -> Option<(UITextRange, Edit)> {
+        if e.end > working.len() || working[e.start..e.end] != *utf16(&e.original) {
+            return None;
+        }
+        let e = to_clusters(working, &with_neighbour(working, e));
+        if e.start >= e.end || (cur.rich && touches_marker(working, &e)) {
+            log::debug!("place: {} units at {} can't be written here", e.end.saturating_sub(e.start), e.start);
+            return None;
+        }
+        // A long document read from window on: offsets are counted from there too.
+        let doc = doc_from(pattern, cur.window)?;
+        if let Some(r) = locate_exact(&doc, working, e.start, e.end) {
+            return Some((r, e));
+        }
+        let w = widen(working, &e);
+        if (w.start, w.end) != (e.start, e.end) && !(cur.rich && touches_marker(working, &w)) {
+            if let Some(r) = locate_exact(&doc, working, w.start, w.end) {
+                return Some((r, w));
+            }
+        }
+        log::debug!("place: {} units at {} not found", e.end - e.start, e.start);
+        None
+    }
+
+    /// Selects `range` and checks the app really selected it. Apps ignore a selection they can't
+    /// make (Chromium keeps the old one when a range starts on a list bullet): typing then would go
+    /// wherever the caret was.
+    fn select_checked(&self, pattern: &UITextPattern, doc: Option<&UITextRange>, range: &UITextRange, original: &str) -> bool {
+        if range.select().is_err() {
+            return false;
+        }
+        sleep(Duration::from_millis(30));
+        let Some(sel) = pattern.get_selection().ok().and_then(|v| v.into_iter().next()) else { return false };
+        if sel.compare(range).unwrap_or(false) {
+            return true;
+        }
+        // Some apps answer Compare with a copy of the range: the same text at the same place is it.
+        utf16(&sel.get_text(-1).unwrap_or_default()) == utf16(original) && doc.is_some_and(|d| offset_in(d, &sel).is_some() && offset_in(d, &sel) == offset_in(d, range))
+    }
+
+    /// Writes one planned edit `e` on `working` (the field shows it now) and waits until the field
+    /// shows the result. Returns the new text and the edit as written (widened or grown to whole
+    /// characters), or why not: [Step::Unplaceable] before anything was sent for it.
+    fn write_one(&self, cur: &Current, pattern: &UITextPattern, working: &[u16], e: &Edit, sent: &mut bool, method: &mut WriteMethod) -> Result<(Vec<u16>, Edit), Step> {
+        // A whole new version (Rewrite, Translate): select everything and paste it.
+        if e.start == 0 && e.end == working.len() && !cur.truncated {
+            let doc = pattern.get_document_range().map_err(|err| Step::Write(WriteError::Failed(err.to_string())))?;
+            doc.select().map_err(|err| Step::Write(WriteError::Failed(err.to_string())))?;
+            sleep(Duration::from_millis(30));
+            if !self.on_target(cur) {
+                return Err(Step::Write(WriteError::FieldGone));
+            }
+            *sent = true;
+            paste_text(&e.replacement, || self.on_target(cur), || shows_now(&cur.element, cur.window, &e.replacement, false)).map_err(Step::Write)?;
+            *method = WriteMethod::Clipboard;
+            if !wait_for_text(&cur.element, cur.window, &e.replacement, false) {
+                return Err(Step::Write(WriteError::Failed("The app changed the text differently than expected.".into())));
+            }
+            return Ok((utf16(&e.replacement), e.clone()));
+        }
+        let (range, w) = self.place(cur, pattern, working, e).ok_or(Step::Unplaceable)?;
+        let doc = doc_from(pattern, cur.window);
+        if !self.select_checked(pattern, doc.as_ref(), &range, &w.original) {
+            log::debug!("the app did not select {} units at {}", w.end - w.start, w.start);
+            return Err(Step::Unplaceable);
+        }
+        if !self.on_target(cur) {
+            return Err(Step::Write(WriteError::FieldGone));
+        }
+        let mut next = working[..w.start].to_vec();
+        next.extend(utf16(&w.replacement));
+        next.extend_from_slice(&working[w.end..]);
+        let expected = from_utf16(&next);
+        // Enter in a chat box would send the message, and a typed control character acts as a
+        // key (U+0008 is Backspace): line breaks, tabs and other hidden characters go in by paste.
+        let mode = write_mode(cur.paste_only, &w.replacement);
+        if mode != Keys::Paste {
+            *sent = true;
+        }
+        // A deletion is the Delete key everywhere: pasting nothing would change nothing.
+        let ok = mode != Keys::Paste && type_text(&w.replacement, || self.on_target(cur));
+        if !ok && mode != Keys::Paste && !self.on_target(cur) {
+            // Focus moved away while typing: nothing more goes out (the caller reads the field
+            // again to see what went in).
+            return Err(Step::Write(WriteError::FieldGone));
+        }
+        if !ok && mode == Keys::Delete {
+            return Err(Step::Write(WriteError::Failed("The app didn't accept the change.".into())));
+        }
+        if !ok {
+            *sent = true;
+            paste_text(&w.replacement, || self.on_target(cur), || shows_now(&cur.element, cur.window, &expected, cur.truncated)).map_err(Step::Write)?;
+            *method = WriteMethod::Clipboard;
+        }
+        // Keystrokes are queued: selecting the next range before they land would type into it.
+        if !wait_for_text(&cur.element, cur.window, &expected, cur.truncated) {
+            return Err(Step::Write(WriteError::Failed("The app changed the text differently than expected.".into())));
+        }
+        Ok((next, w))
+    }
+
+    /// Writes `edits` (each on the text the one before left) by selecting each spot and typing or
+    /// pasting its replacement, back to front. Every spot is found and selected once before any
+    /// key goes out: a change that can't be made whole is refused ([WriteError::Unwritable])
+    /// rather than started. If one still fails half-way, the edits already made are taken back.
     /// `sent` turns true once any key or paste went to the field (then a failure may leave it
     /// half-changed: see [super::after_failure]).
     fn select_and_write(&self, cur: &Current, before: &str, edits: &[Edit], sent: &mut bool) -> Result<WriteMethod, WriteError> {
         let pattern = cur.element.get_pattern::<UITextPattern>().map_err(|_| WriteError::Failed("This field can't be edited by Yigly.".into()))?;
         let mut method = WriteMethod::Typed;
-        let mut working = utf16(before);
+        let first = utf16(before);
+        let plan = plan_edits(&first, edits, cur.truncated);
         self.focus_target(cur);
         // Keys go to whatever is in front: if focus moved, nothing is sent.
         if !self.on_target(cur) {
             return Err(WriteError::FieldGone);
         }
-        for edit in edits {
-            // A whole new version (Rewrite, Translate): select everything and paste it.
-            if edit.start == 0 && edit.end == working.len() && !cur.truncated {
-                let doc = pattern.get_document_range().map_err(|e| WriteError::Failed(e.to_string()))?;
-                doc.select().map_err(|err| WriteError::Failed(err.to_string()))?;
-                sleep(Duration::from_millis(30));
+        // Every spot checked first (all offsets hold in the text now when the plan goes back to
+        // front, as Accept all and Undo make it; else only the first can be checked ahead).
+        if plan.len() > 1 {
+            let ahead = if back_to_front(&plan) { plan.len() } else { 1 };
+            let doc = doc_from(&pattern, cur.window);
+            let mut bad: Vec<usize> = vec![];
+            for (i, e) in plan.iter().take(ahead) {
+                if e.start == 0 && e.end == first.len() && !cur.truncated {
+                    continue;
+                }
+                let ok = self.place(cur, &pattern, &first, e).is_some_and(|(range, w)| self.select_checked(&pattern, doc.as_ref(), &range, &w.original));
+                if !ok && !bad.contains(i) {
+                    bad.push(*i);
+                }
                 if !self.on_target(cur) {
                     return Err(WriteError::FieldGone);
                 }
-                *sent = true;
-                paste_text(&edit.replacement, || self.on_target(cur), || shows_now(&cur.element, cur.window, &edit.replacement, false))?;
-                method = WriteMethod::Clipboard;
-                working = utf16(&edit.replacement);
-                if !wait_for_text(&cur.element, cur.window, &edit.replacement, false) {
-                    return Err(WriteError::Failed("The app changed the text differently than expected.".into()));
+            }
+            if !bad.is_empty() {
+                log::info!("write refused before anything went in: {} of {} edits can't be made here", bad.len(), edits.len());
+                return Err(WriteError::Unwritable(bad));
+            }
+        }
+        let mut working = first;
+        let mut written: Vec<Edit> = vec![];
+        for (i, e) in &plan {
+            match self.write_one(cur, &pattern, &working, e, sent, &mut method) {
+                Ok((next, w)) => {
+                    working = next;
+                    written.push(w);
                 }
-                continue;
-            }
-            let e = findable(&working, edit);
-            let original = utf16(&e.original);
-            if e.end > working.len() || working[e.start..e.end] != *original {
-                return Err(WriteError::TextChanged);
-            }
-            let n = occurrences_before(&working, &original, e.start);
-            // A long document read from window on: occurrences are counted from there too.
-            let doc = doc_from(&pattern, cur.window).ok_or_else(|| WriteError::Failed("Couldn't find the words to fix.".into()))?;
-            let breaks = working[..e.start].iter().filter(|&&u| u == '\n' as u16).count() as i32;
-            let range = find_nth(&doc, &e.original, n).and_then(|r| align(r, &e.original, breaks)).ok_or_else(|| {
-                log::debug!("find failed: {} units, n={} start={}", original.len(), n, e.start);
-                WriteError::Failed("Couldn't find the words to fix.".into())
-            })?;
-            if !same_text(&range.get_text(-1).unwrap_or_default(), &e.original) {
-                return Err(WriteError::Failed("Couldn't find the words to fix.".into()));
-            }
-            range.select().map_err(|err| WriteError::Failed(err.to_string()))?;
-            sleep(Duration::from_millis(30));
-            if !self.on_target(cur) {
-                return Err(WriteError::FieldGone);
-            }
-            // Enter in a chat box would send the message, and a typed control character acts as a
-            // key (U+0008 is Backspace): line breaks, tabs and other hidden characters go in by paste.
-            let mut next = working[..e.start].to_vec();
-            next.extend(utf16(&e.replacement));
-            next.extend_from_slice(&working[e.end..]);
-            let expected = from_utf16(&next);
-            let mode = write_mode(cur.paste_only, &e.replacement);
-            if mode != Keys::Paste {
-                *sent = true;
-            }
-            // A deletion is the Delete key everywhere: pasting nothing would change nothing.
-            let ok = mode != Keys::Paste && type_text(&e.replacement, || self.on_target(cur));
-            if !ok && mode != Keys::Paste && !self.on_target(cur) {
-                // Focus moved away while typing: nothing more goes out (the caller reads the field
-                // again to see what went in).
-                return Err(WriteError::FieldGone);
-            }
-            if !ok && mode == Keys::Delete {
-                return Err(WriteError::Failed("The app didn't accept the change.".into()));
-            }
-            if !ok {
-                *sent = true;
-                paste_text(&e.replacement, || self.on_target(cur), || shows_now(&cur.element, cur.window, &expected, cur.truncated))?;
-                method = WriteMethod::Clipboard;
-            }
-            working = next;
-            // Keystrokes are queued: selecting the next range before they land would type into it.
-            if !wait_for_text(&cur.element, cur.window, &from_utf16(&working), cur.truncated) {
-                return Err(WriteError::Failed("The app changed the text differently than expected.".into()));
+                Err(Step::Unplaceable) if !*sent => return Err(WriteError::Unwritable(vec![*i])),
+                Err(err) => {
+                    let err = match err {
+                        Step::Unplaceable => WriteError::Unwritable(vec![*i]),
+                        Step::Write(w) => w,
+                    };
+                    // The edits already in are taken back, so the field is never left half-changed
+                    // when it can be helped. Only when the field shows exactly what they made.
+                    if !written.is_empty() && self.take_back(cur, &pattern, &working, &written, sent, &mut method) {
+                        log::info!("write failed half-way; the edits made were taken back");
+                        return Err(match err {
+                            WriteError::Partial(_) => WriteError::Failed("The app didn't accept the change.".into()),
+                            other => other,
+                        });
+                    }
+                    return Err(err);
+                }
             }
         }
         Ok(method)
+    }
+
+    /// Takes `written` (made in order, the field showing `working` after them) back, last first.
+    /// True when the field shows the text from before them again.
+    fn take_back(&self, cur: &Current, pattern: &UITextPattern, working: &[u16], written: &[Edit], sent: &mut bool, method: &mut WriteMethod) -> bool {
+        if !self.on_target(cur) || !shows_now(&cur.element, cur.window, &from_utf16(working), cur.truncated) {
+            return false;
+        }
+        let mut now = working.to_vec();
+        for w in written.iter().rev() {
+            let back = Edit { start: w.start, end: w.start + utf16(&w.replacement).len(), original: w.replacement.clone(), replacement: w.original.clone() };
+            match self.write_one(cur, pattern, &now, &back, sent, method) {
+                Ok((next, _)) => now = next,
+                Err(_) => return false,
+            }
+        }
+        true
     }
 }
 
@@ -1104,7 +1505,8 @@ impl TextAccess for UiaTextAccess {
             }
         }
         let paste_only = PASTE_APPS.contains(&app.id.to_lowercase().as_str());
-        self.current = Some(Current { key: key.clone(), element: el, hwnd, runtime_id: runtime, truncated, window, paste_only });
+        let rich = el.get_control_type().ok() != Some(ControlType::Edit);
+        self.current = Some(Current { key: key.clone(), element: el, hwnd, runtime_id: runtime, truncated, window, paste_only, rich });
         Focus::Field(Field { key, app, text, bounds, caret, caret_offset })
     }
 
@@ -1364,6 +1766,97 @@ mod tests {
         assert_eq!(e, Edit { start: 0, end: 1, original: "d".into(), replacement: "I d".into() });
         // The whole word, since the line holds nothing more.
         assert_eq!(findable(&t, &Edit { start: 3, end: 3, original: String::new(), replacement: "'".into() }).original, "dont");
+    }
+
+    /// A Claude-app chat box as Chromium's UI Automation reads it: list bullets (and the space
+    /// after them) come with the text, the empty paragraph after "base." does not.
+    const CHAT: &str = "Two quick decisions:\n\u{2022} Cases per rule: 3 fixes.\n\u{25E6} yes good we can keep ur ideas.\nhere apply all is not working and also when ever the rule base.\nalso when i click";
+
+    fn at(text: &str, word: &str) -> usize {
+        utf16(&text[..text.find(word).unwrap()]).len()
+    }
+
+    #[test]
+    fn neighbouring_words_never_take_a_list_bullet_along() {
+        // Owner report: Accept on "yes" -> "Yes" typed "\u{25E6} Yes good we" into another line.
+        // The bullet was taken along as a "word"; Chromium can't select a range starting on it,
+        // kept the old selection, and the keys went wherever the caret was.
+        let t = utf16(CHAT);
+        let s = at(CHAT, "yes");
+        let e = findable(&t, &Edit { start: s, end: s + 3, original: "yes".into(), replacement: "Yes".into() });
+        assert_eq!(e.start, s, "{e:?}");
+        assert!(!e.original.contains('\u{25E6}') && !e.original.starts_with(' '), "{e:?}");
+        assert_eq!(from_utf16(&t[e.start..e.end]), e.original);
+        // An insertion at the start of the item takes the next character, not the bullet's space.
+        let n = with_neighbour(&t, &Edit { start: s, end: s, original: String::new(), replacement: "Oh ".into() });
+        assert_eq!((n.start, n.original.as_str(), n.replacement.as_str()), (s, "y", "Oh y"));
+        // Plain lines are unchanged.
+        let a = at(CHAT, "also when i");
+        assert_eq!(content_start(&t, a + 3), a);
+    }
+
+    #[test]
+    fn a_write_over_a_list_bullet_is_refused() {
+        let t = utf16(CHAT);
+        let edit = |start: usize, end: usize, replacement: &str| Edit { start, end, original: from_utf16(&t[start..end]), replacement: replacement.into() };
+        let yes = at(CHAT, "yes");
+        assert!(!touches_marker(&t, &edit(yes, yes + 3, "Yes")));
+        assert!(touches_marker(&t, &edit(yes - 2, yes + 3, "\u{25E6} Yes")), "the bullet itself");
+        assert!(touches_marker(&t, &edit(yes - 1, yes + 3, " Yes")), "the bullet's space");
+        assert!(touches_marker(&t, &edit(yes - 1, yes - 1, "x")), "an insertion inside the bullet");
+        assert!(!touches_marker(&t, &edit(yes, yes, "Oh ")), "an insertion after it is fine");
+        // Joining a line into the list item after it, or a list item into the next line.
+        let ideas = at(CHAT, "ideas.");
+        assert!(touches_marker(&t, &edit(ideas, ideas + 11, "ideas. here")));
+        let colon = at(CHAT, "decisions:") + 10;
+        assert!(touches_marker(&t, &edit(colon, colon + 1, " ")), "the line after starts with a bullet");
+        // Across plain lines it is the line breaks' business, not the bullets'.
+        let base = at(CHAT, "base.");
+        assert!(!touches_marker(&t, &edit(base, base + 10, "base. Also")));
+    }
+
+    #[test]
+    fn a_change_that_keeps_its_line_breaks_is_written_line_by_line() {
+        // Undo used to write one diff from the first fix to the last, across the line breaks;
+        // a rich editor turned that into one paragraph.
+        let before = "keep ur ideas.\nhere apply\nwhen ever teh rule";
+        let after = "keep your ideas.\nhere apply\nwhenever the rule";
+        let t = utf16(before);
+        let whole = Edit { start: 0, end: t.len(), original: before.into(), replacement: after.into() };
+        let start = 5;
+        let e = Edit { start, end: t.len(), original: from_utf16(&t[start..]), replacement: from_utf16(&utf16(after)[start..]) };
+        let parts = split_lines(&e);
+        assert!(parts.len() >= 2, "{parts:?}");
+        for p in &parts {
+            assert!(!p.original.contains('\n') && !p.replacement.contains('\n'), "{p:?}");
+            assert_eq!(from_utf16(&t[p.start..p.end]), p.original);
+        }
+        assert!(parts.windows(2).all(|w| w[1].end <= w[0].start), "back to front");
+        let mut out = before.to_string();
+        for p in &parts {
+            out = crate::issue::replace_range(&out, p.start, p.end, &p.replacement);
+        }
+        assert_eq!(out, after);
+        // A change that adds or removes a line break stays as it is; a whole new version too.
+        let join = Edit { start: 9, end: 16, original: "ideas.\nh".into(), replacement: "ideas. H".into() };
+        assert_eq!(split_lines(&join), vec![join.clone()]);
+        assert_eq!(plan_edits(&t, &[whole.clone()], false), vec![(0, whole)]);
+        // Plans keep the index of the edit each part came from.
+        let plan = plan_edits(&t, &[e.clone()], false);
+        assert!(plan.iter().all(|(i, _)| *i == 0) && back_to_front(&plan));
+    }
+
+    #[test]
+    fn a_spot_grows_to_whole_characters() {
+        // A Tibetan vowel sign alone can't be selected: the whole stack is.
+        let t = utf16("ཀྱི་ཁོ");
+        let e = to_clusters(&t, &Edit { start: 2, end: 3, original: "\u{0F72}".into(), replacement: "\u{0F74}".into() });
+        assert_eq!((e.start, e.end), (0, 3));
+        assert_eq!(e.original, "ཀྱི");
+        assert_eq!(e.replacement, "ཀྱུ");
+        // Already whole: unchanged.
+        let w = Edit { start: 4, end: 6, original: "ཁོ".into(), replacement: "ཁོང".into() };
+        assert_eq!(to_clusters(&t, &w), w);
     }
 
     #[test]
