@@ -4,11 +4,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { PUBLISHER, PRIVACY_URL, TERMS_URL, SUPPORT_EMAIL } from "@/lib/site";
 import { APP_STORE_URL, PLAY_STORE_URL, WINDOWS_DOWNLOAD_URL } from "@/lib/config";
-import { TOOLS } from "@/data/tools";
+import { TOOLS, toolNameKey } from "@/data/tools";
 import { useT, type MessageKey } from "@/lib/i18n";
 
 // Only real destinations: footer links are internal links search engines follow.
-// Tool names (TOOLS) stay in English to match the English-only tool pages.
+// Tool names follow the language; the tool pages' long copy is English only (they say so in Tibetan).
 const PRODUCT_LINKS: { href: string; label: MessageKey }[] = [
   { href: "/#features", label: "footer.features" },
   { href: "/#how-it-works", label: "footer.howItWorks" },
@@ -56,10 +56,10 @@ const Footer = () => {
               {t("footer.freeTools")}
             </h3>
             <ul className="space-y-3">
-              {TOOLS.map((t) => (
-                <li key={t.slug}>
-                  <Link href={`/${t.slug}`} className={linkClass}>
-                    {t.name}
+              {TOOLS.map((tool) => (
+                <li key={tool.slug}>
+                  <Link href={`/${tool.slug}`} className={linkClass}>
+                    {t(toolNameKey(tool.slug))}
                   </Link>
                 </li>
               ))}
