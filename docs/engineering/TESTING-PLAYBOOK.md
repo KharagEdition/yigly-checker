@@ -70,7 +70,7 @@ problems; fix the environment, never the test):
 | A backend test run leaves `benchmark/research/tibetan-engine/results/ground-truth-check.md` modified | `git checkout` it; never commit it. |
 | `tests/eval/*` fail to load locally | They need Firebase env / real keys; the gate runs only `tests/unit`. |
 | Tibetan output garbled from Python | `python -X utf8` (Windows writes cp1252 by default). |
-| Disk full during parallel builds | Gradle, Cargo and Tauri output in old worktrees is large; clean `target/`, `build/`, `.output*` in finished worktrees (ask first). |
+| Disk full (C: at 0 MB) during builds | Old worktrees' `target/`, `build/`, `.output*` and `node_modules` once filled ~230 GB and stopped a session. Check free space before parallel builds; delete build output in finished worktrees only with the owner's OK. |
 
 ### 1.3 Tests with code
 
@@ -111,7 +111,7 @@ local result.
 | Extension e2e "EXT-11 underline" + Tibetan font card | measured a detached node / font applied on next frame | fixed in #324 (2026-11-27): measure in one page script (`firstMarkTop`), poll the card's font |
 | `Extension/tests/e2e/frames.spec.ts` "underlines follow the text" | fails only under full-gate load | open; re-run alone |
 | Extension Tibetan 1,000-text unit test | timeout under parallel gate load | fixed in #320 (30 s timeout) |
-| `backend/tests/unit/safety.records.test.ts` (sign-in kinds) | failed 1 run in 3 on main | open; re-run alone, then fix the ordering/timing cause |
+| `backend/tests/unit/safety.records.test.ts` (sign-in kinds: sign-up counted twice) | failed 1 run in 3 on main | fixed in #330 (2026-11-30, backend v40): `isNew` was guessed from `createdAt === lastSeenAt` (a second login in the same millisecond) and a real concurrent-first-login race; now a Firestore `create()`. #331 was a duplicate |
 | Deploy guard (CI) "unexpected end of JSON input" | GitHub API flake | retries added (#150); re-run the job |
 | Web `next build` "An error occurred in next/font" (CI) | Google Fonts download from the runner | the gate retries the build 3× |
 ---
@@ -150,7 +150,7 @@ Redis; no emulator needed. `tests/setup.ts` sets fake keys. Prefix `u/` = `backe
 | Rate limiting | `u/rate-limit.double-count`, `s/be25-shared-rate-limits`, `s/be04-admin-limiter-shared`, `s/be07-public-write-caps`, `s/be04-be12-be16-public-surface.fixed` | — | 2026-11-26 (#281) | production has no Redis: limits are per dyno, in memory (audit 2026-11-27) |
 | AI providers, chains, monitoring | `u/model-chain`, `u/model-routing`, `u/models`, `u/ai-executor`, `u/ai-monitor`, `u/ai.error`, `u/ai.pricing`, `u/openrouter.provider*`, `u/check-ai-models.script`, `s/be08-llm03-chain-amplification` | post-deploy check + `check-ai-models.js` on a one-off dyno (§3.9) | 2026-11-26 (#277, #278, #282: all 8 chain models answered) | green CI does not prove providers work: always run §3.9 after a dependency bump |
 | Analytics events + aggregates | `u/analytics`, `u/analytics.server-events`, `analytics-agg/{aggregate-job,calculations,screens}`, `analytics-jobs/{analytics-snapshot,warehouse}` (fake warehouse), `s/data10-analytics-linkability`, `s/data11-retention` | `analytics-aggregate.js --dry-run` against BigQuery (owner) | unit only (merged 2026-11-27, #304–#318) | SQL never run against real BigQuery; no Heroku Scheduler in prod, so jobs never run |
-| Safety layer (IP/geo, encrypted texts) | `u/safety.context` (fake MaxMind DB via `tests/helpers/mmdb-writer.ts`), `u/safety.records`, `u/safety.texts` (AES-256-GCM), `u/safety.final-text`, `u/logger.policy`, `s/data06-cache-privacy` | off unless `SAFETY_SINK` + `SAFETY_TEXT_KEY`; watch dyno memory (+137 MB geo) | unit only (#313, #314, #332) | `u/safety.records` flaky (§1.5); never enabled in production |
+| Safety layer (IP/geo, encrypted texts) | `u/safety.context` (fake MaxMind DB via `tests/helpers/mmdb-writer.ts`), `u/safety.records`, `u/safety.texts` (AES-256-GCM), `u/safety.final-text`, `u/logger.policy`, `s/data06-cache-privacy` | off unless `SAFETY_SINK` + `SAFETY_TEXT_KEY`; watch dyno memory (+137 MB geo) | unit only (#313, #314, #332) never enabled in production |
 | Staff analytics API / admin | `u/admin.access.api`, `u/admin.config.api`, `u/config.repository`, `u/config.schema`, `analytics-admin/{analytics-admin.api,staff-auth}`, `s/be14-be15-be18-platform-config`, `s/be17-be21-errors-and-admin-input`, `s/be23-blocklist-last-good` | dashboard against a local backend (§3.7) | unit only | dashboard sign-in reply shape mismatched the backend (audit 2026-11-27) |
 | Firestore rules (deny-all) | `firebase/test/rules.test.mjs` (emulator, **not in gate**), `s/data07-firestore-rules` (rules file stays deny-all) | `cd firebase && npm test` | — | emulator test not in the gate; rules not deployed by CI |
 | Boot / config | `u/app.smoke`, `u/customer-errors`, CI `heroku-boot-test.test.sh`; deploy workflow boot-tests the image | `/health` after deploy | every deploy | production logger silent unless `NODE_ENV=development` (by design) |
@@ -560,8 +560,8 @@ Ordered by risk. Each is a candidate for its own PR; none is fixed by this docum
 8. **Extension real sites never checked** (Gmail, Outlook web, Slack, WhatsApp Web, Facebook,
    LinkedIn, X); Google Docs is only asserted "unsupported".
 9. **Firestore rules emulator test** (`firebase/`) is not in the gate; rules are deployed by hand.
-10. **Known flaky tests** still open: `backend/tests/unit/safety.records.test.ts`,
-    `Extension/tests/e2e/frames.spec.ts` "underlines follow the text" (§1.5).
+10. **Known flaky test** still open: `Extension/tests/e2e/frames.spec.ts` "underlines follow the text"
+    (§1.5). (`safety.records.test.ts` was fixed in #330.)
 11. **Live AI quality** is measured by hand only (eval scripts, benchmarks); after a dependency bump,
     green CI says nothing about the providers: run the post-deploy check (§3.9).
 12. **~800 drafted Tibetan UI strings** across apps need native review; the parity tests check that a
