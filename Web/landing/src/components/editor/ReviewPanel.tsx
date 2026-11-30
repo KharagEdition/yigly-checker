@@ -15,7 +15,7 @@ import { FeedbackThumbs, ReportCheck, WrongSuggestion } from "@/components/feedb
 import type { FeedbackTarget } from "@/lib/feedback";
 import type { Dictionary, Rejected } from "@/lib/dictionary-store";
 import { shouldOffer, wordFromSpan } from "../../../../../shared/basic-check/dictionary";
-import { ErrorNote, isTibetan } from "./common";
+import { ErrorNote, isTibetan, localTime } from "./common";
 import { pendingOutputText, type ReviewIssue, type useReview } from "./useReview";
 
 type Review = ReturnType<typeof useReview>;
@@ -93,7 +93,7 @@ export function ReviewPanel({
   dictionary?: Dictionary;
 }) {
   const t = useT();
-  const { issues, activeId, setActiveId, status, error, tooLong, checkedAt, aiUnavailable, lastCheck, accept, acceptAll, dismiss, checkNow, paragraphOf, reportedSuggestions, dropTouching, restore } = review;
+  const { issues, activeId, setActiveId, status, error, tooLong, checkedAt, aiUnavailable, aiBackAt, lastCheck, accept, acceptAll, dismiss, checkNow, paragraphOf, reportedSuggestions, dropTouching, restore } = review;
   const [filter, setFilter] = useState<Filter>("all");
   const [note, setNote] = useState<DictionaryNote | null>(null);
   // Dismissals are counted per document (its id, never its text); an unsaved draft is one "document".
@@ -160,7 +160,9 @@ export function ReviewPanel({
       : status === "waiting"
         ? t("editor.waiting")
         : aiUnavailable
-          ? t("editor.aiUnavailable")
+          ? aiBackAt && localTime(aiBackAt)
+            ? t("editor.fairUseRules", { time: localTime(aiBackAt) })
+            : t("editor.aiUnavailable")
           : since() || (autoOff ? t("editor.autoOff") : "");
   const tibetan = isTibetan(docText);
   // Feedback on the check, whatever it found — also "No suggestions", after Accept all, and

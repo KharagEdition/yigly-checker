@@ -9,7 +9,7 @@ import { HumanizePanel, RewritePanel, TABS, type Tab, TranslatePanel } from "../
 import { errorText, ipc } from "../lib/ipc";
 import { problemText } from "../lib/dictionary";
 import { isTibetan } from "../lib/labels";
-import { useT } from "../lib/i18n";
+import { type Locale, translate, useT } from "../lib/i18n";
 import { draftRating, type Draft, openDraft, payload } from "../lib/feedback";
 import type { Card, OfferAnswer, View } from "../lib/types";
 import { CUT_CHECK_MS, isCut, useFitWindow, wantedHeight } from "../lib/useFitWindow";
@@ -364,7 +364,7 @@ function CardPanel({ view, setToolFooter }: { view: View | null; setToolFooter: 
             </div>
           )}
 
-          {session.fallback && <p className="note">{t("panel.fallback")}</p>}
+          {session.fallback && <p className="note">{fallbackNote(session.aiBackAt, t.locale)}</p>}
           {checking && cards.length === 0 && <p className="empty muted">{t("panel.checkingText")}</p>}
           {/* Instant (rules) fixes show before any AI check: then there is nothing to wait for. */}
           {session.status === "idle" && !session.fallback && view.signedIn && cards.length === 0 && (
@@ -437,4 +437,14 @@ function CardPanel({ view, setToolFooter }: { view: View | null; setToolFooter: 
       )}
     </div>
   );
+}
+
+/**
+ * The card's note on a rules answer: past Premium's fair-use limit it says when AI is back, in the
+ * user's own clock (owner's request 2026-11-26); otherwise the AI was down.
+ */
+export function fallbackNote(aiBackAt: string | null | undefined, locale: Locale = "en"): string {
+  const d = aiBackAt ? new Date(aiBackAt) : null;
+  if (!d || Number.isNaN(d.getTime())) return translate(locale, "panel.fallback");
+  return translate(locale, "panel.fairUse", { time: d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
 }

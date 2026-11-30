@@ -40,8 +40,18 @@ data class GrammarCheckResponse(
 
     /** "rules": the AI was down and the server answered with its grammar rules instead (no words charged). */
     @SerializedName("fallback")
-    val fallback: String? = null
+    val fallback: String? = null,
+
+    /**
+     * With `fallback: "rules"` when the rules answered because Premium's fair-use limit is reached
+     * (not because the AI is down): AI is back at [FairUseInfo.resetAt].
+     */
+    @SerializedName("fairUse")
+    val fairUse: FairUseInfo? = null
 ) {
+    /** When AI is back (ISO), if this rules answer came because Premium's fair-use limit is reached. */
+    val fairUseUntil: String? get() = fairUse?.takeIf { it.limited }?.resetAt?.takeIf { it.isNotBlank() }
+
     /**
      * The AI did not read this text: the server's rules answered because the AI was down. Shown like
      * the on-device rules' fixes, and the text stays unchecked so the next check asks the AI again.
@@ -52,6 +62,15 @@ data class GrammarCheckResponse(
         const val RULES = "rules"
     }
 }
+
+/** `data.fairUse` of a rules answer past Premium's fair-use limit (owner's request 2026-11-26). */
+data class FairUseInfo(
+    @SerializedName("limited")
+    val limited: Boolean = false,
+    /** When AI is back (ISO 8601, UTC). */
+    @SerializedName("resetAt")
+    val resetAt: String? = null
+)
 
 /**
  * Individual grammar correction with new confidence and group_id fields.

@@ -373,6 +373,35 @@ describe("instant suggestions are not reported as the AI's", () => {
     expect(result.current.aiUnavailable).toBe(false);
   });
 
+  // Owner's request 2026-11-26: past Premium's fair-use limit the rules answer says when AI is back,
+  // not "AI unavailable".
+  it("a rules answer for the fair-use limit keeps the time AI is back; an 'AI is down' answer does not", async () => {
+    const { result } = mount();
+    await waitFor(() => expect(result.current.issues).toHaveLength(1), { timeout: 1200 });
+    const resetAt = "2026-11-30T18:40:00.000Z";
+    api.checkGrammar.mockResolvedValue({
+      ...aiAnswer([]),
+      fallback: "rules",
+      engine: "rules",
+      fairUse: { limited: true, windowHours: 5, resetAt, message: "You have reached the 5-hour fair-use limit for AI." },
+    });
+    act(() => result.current.checkNow());
+    await waitFor(() => expect(result.current.aiBackAt).toBe(resetAt));
+    expect(result.current.aiUnavailable).toBe(true);
+    expect(result.current.checkedAt).toBeNull();
+    // The AI went down instead: no time to show.
+    api.checkGrammar.mockResolvedValue({ ...aiAnswer([]), fallback: "rules", engine: "rules" });
+    act(() => result.current.checkNow());
+    await waitFor(() => expect(result.current.aiBackAt).toBeNull());
+    expect(result.current.aiUnavailable).toBe(true);
+    // AI is back: both notes go.
+    api.checkGrammar.mockResolvedValue(aiAnswer([]));
+    act(() => result.current.checkNow());
+    await waitFor(() => expect(result.current.checkedAt).not.toBeNull());
+    expect(result.current.aiUnavailable).toBe(false);
+    expect(result.current.aiBackAt).toBeNull();
+  });
+
   it("an 'AI is down' answer adds only the server's fixes that do not overlap the shown ones", async () => {
     const text = "She go to school and the cat sit.";
     editor.commands.setContent(`<p>${text}</p>`);

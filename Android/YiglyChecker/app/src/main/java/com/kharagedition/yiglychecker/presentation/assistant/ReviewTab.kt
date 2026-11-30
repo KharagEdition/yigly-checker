@@ -41,6 +41,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -56,6 +57,7 @@ import com.kharagedition.yiglychecker.assistant.ReviewIssue
 import com.kharagedition.yiglychecker.assistant.SessionState
 import com.kharagedition.yiglychecker.assistant.TextEdit
 import com.kharagedition.yiglychecker.assistant.dictionary.OfferAnswer
+import com.kharagedition.yiglychecker.domain.model.formatFairUseResetAt
 import com.kharagedition.yiglychecker.presentation.feedback.GrammarCheckFeedback
 import com.kharagedition.yiglychecker.presentation.feedback.WrongSuggestionButton
 import com.kharagedition.yiglychecker.ui.theme.BwSmallShape
@@ -114,7 +116,7 @@ fun ReviewTab(
                 }
                 state.aiUnavailable -> {
                     {
-                        AiUnavailable(onRetry = { session.check() })
+                        AiUnavailable(aiBackAt = state.aiBackAt, onRetry = { session.check() })
                         Spacer(Modifier.height(10.dp))
                     }
                 }
@@ -141,7 +143,7 @@ fun ReviewTab(
         )
 
         // The server answered with its rules and they found nothing: finished, not "Checking…".
-        state.aiUnavailable -> AiUnavailable(onRetry = { session.check() })
+        state.aiUnavailable -> AiUnavailable(aiBackAt = state.aiBackAt, onRetry = { session.check() })
 
         else -> Column(Modifier.padding(top = 4.dp)) {
             AddedNote(controller)
@@ -465,7 +467,19 @@ private fun ErrorState(state: SessionState, onRetry: () -> Unit, onUpgrade: () -
 
 /** The AI was down and only the grammar rules answered: Retry asks the AI again (never by itself). */
 @Composable
-private fun AiUnavailable(onRetry: () -> Unit) {
+internal fun AiUnavailable(aiBackAt: String?, onRetry: () -> Unit) {
+    if (aiBackAt != null) {
+        // Premium's fair-use limit (owner's request 2026-11-26): when AI is back, in the device's
+        // clock. No Retry: asking again before then gets the same rules answer.
+        NoticeCard(
+            icon = Icons.Filled.ErrorOutline,
+            title = stringResource(R.string.a_fair_use_title),
+            body = formatFairUseResetAt(aiBackAt, LocalConfiguration.current.locales[0])
+                ?.let { stringResource(R.string.a_fair_use_paused_until, it) }
+                ?: stringResource(R.string.a_fair_use_paused_no_time)
+        )
+        return
+    }
     NoticeCard(
         icon = Icons.Filled.ErrorOutline,
         title = stringResource(R.string.a_ai_unavailable_title),

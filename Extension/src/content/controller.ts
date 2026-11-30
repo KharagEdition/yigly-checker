@@ -1125,7 +1125,7 @@ export class Controller {
         (s.status === "error"
           ? s.error
           : s.fallback
-            ? t("card.aiUnavailable")
+            ? fairUseNote(s.aiBackAt) ?? t("card.aiUnavailable")
             : s.status === "ready" && all.length === 0
             ? // The promise "checks as you go" holds only while auto-check runs.
               this.settings().autoCheck && !this.session.autoCheckStopped
@@ -1305,4 +1305,15 @@ export function frameOff(doc: Document, s: Settings): boolean {
     }
   }
   return false;
+}
+
+/**
+ * The card's note when the rules answered because Premium's fair-use limit is reached: the time AI is
+ * back, in the user's own clock. Null when there is no (valid) time: the plain "AI unavailable" note.
+ */
+export function fairUseNote(aiBackAt: string | null): string | null {
+  if (!aiBackAt) return null;
+  const d = new Date(aiBackAt);
+  if (Number.isNaN(d.getTime())) return null;
+  return t("card.fairUseRules", { time: d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
 }
