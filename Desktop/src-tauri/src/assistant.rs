@@ -420,7 +420,9 @@ impl Assistant {
         // Only the AI check follows auto-check; the instant rules run either way.
         self.session.set_auto_check(s.auto_check);
         // The tray's "Pause Yigly" follows "Show the Yigly pill" in Settings, whichever was used.
-        if let Some(item) = self.pause_item.lock().unwrap().as_ref() {
+        // Cloned out of the lock: the menu call waits for the main thread (see place_card).
+        let pause_item = self.pause_item.lock().unwrap().clone();
+        if let Some(item) = pause_item {
             let _ = item.set_checked(crate::settings::paused(&s));
         }
         let _ = self.handle.emit("settings", s);
@@ -505,7 +507,13 @@ impl Assistant {
         let Ok(p) = pill.outer_position() else { return };
         let (pw, ph) = Self::size_of(&pill);
         let pill_rect = Rect { x: p.x, y: p.y, width: pw, height: ph };
-        if let Some(word) = *self.card_anchor.lock().unwrap() {
+        // Copied out first: an `if let` on the lock itself would hold it through the window calls
+        // below, which wait for the main thread. `set_card_height` runs on the main thread and
+        // comes here too, so it waited for the lock while the lock's holder (the field poll or the
+        // hover thread) waited for it: Yigly hung for good ("Yigly underlines (Not Responding)",
+        // 30 Nov 2026). See also tests::no_lock_is_held_in_an_if_let.
+        let anchor = *self.card_anchor.lock().unwrap();
+        if let Some(word) = anchor {
             let area = self.work_area(word.x, word.y);
             let (x, y) = placement::card_at_word(word, Self::size_of(&card), area);
             let _ = card.set_position(PhysicalPosition::new(x, y));
@@ -781,20 +789,26 @@ impl Assistant {
                         .find_map(|m| m.rects.iter().find(|r| placement::contains(**r, x, y, 2)).map(|r| (m.id, *r)));
                     // An underline placed before the last answer can carry a fix that is gone.
                     let hit = hit.map(|(id, word)| (id, word, me.session.state().issues.iter().any(|i| i.id == id)));
+                    let card_open = me.card_open.load(Ordering::SeqCst);
+                    // The open card's window, looked at only while it is open (no lock is held:
+                    // these calls wait for the main thread).
+                    let card = if card_open {
+                        me.window(CARD).and_then(|c| Some((c.outer_position().ok()?, Self::size_of(&c)))).map(|(p, (w, h))| Rect { x: p.x, y: p.y, width: w, height: h })
+                    } else {
+                        None
+                    };
                     let seen = crate::hover::Seen {
                         hit,
                         pressed,
-                        card_open: me.card_open.load(Ordering::SeqCst),
+                        card_open,
                         hover_opened: me.hover_opened.load(Ordering::SeqCst),
                         focus: *me.focus_issue.lock().unwrap(),
                         keyboard: me.card_form.load(Ordering::SeqCst),
+                        in_card: card.is_some_and(|r| placement::contains(r, x, y, 0)),
                     };
                     let near = || {
-                        let in_card = me
-                            .window(CARD)
-                            .and_then(|c| Some((c.outer_position().ok()?, Self::size_of(&c))))
-                            .is_some_and(|(p, (w, h))| placement::contains(Rect { x: p.x, y: p.y, width: w, height: h }, x, y, 8));
-                        in_card || me.card_anchor.lock().unwrap().is_some_and(|r| placement::contains(r, x, y, 8))
+                        let anchor = *me.card_anchor.lock().unwrap();
+                        card.is_some_and(|r| placement::contains(r, x, y, 8)) || anchor.is_some_and(|r| placement::contains(r, x, y, 8))
                     };
                     match hover.step(seen, near) {
                         crate::hover::Act::Open(id, word) => me.open_card_for(id, word),
@@ -963,12 +977,14 @@ impl Assistant {
     /// The fixes stay, and a card the user opened stays open until they close it, like
     /// Grammarly's. `blocked` (a password field, a denied app) closes the card too.
     fn on_no_field(&self, blocked: bool) {
-        if let Some(f) = self.field.lock().unwrap().take() {
+        let field = self.field.lock().unwrap().take();
+        if let Some(f) = field {
             *self.last_key.lock().unwrap() = Some(f.key);
         }
         self.hide_selection_button();
         if blocked {
-            if let Some(key) = self.last_key.lock().unwrap().take() {
+            let last = self.last_key.lock().unwrap().take();
+            if let Some(key) = last {
                 self.session.park(&key);
             }
             self.hide_all();
@@ -1421,6 +1437,32 @@ pub fn forget_account(session: &Session, tokens: &Mutex<Tokens>) {
 mod tests {
     use super::*;
     use crate::api::{ApiError, CheckApi, CheckResponse, CheckResult, Correction};
+
+    /// Lines of `source` (outside its tests) where a lock taken in the head of an `if let`,
+    /// `while let` or `match` is held for the whole block.
+    fn locks_held_in_a_block(source: &str) -> Vec<String> {
+        let code = source.split("#[cfg(test)]
+mod tests").next().unwrap_or(source);
+        code.lines()
+            .map(str::trim)
+            .filter(|l| !l.starts_with("//"))
+            .filter(|l| l.starts_with("if let ") || l.starts_with("} else if let ") || l.starts_with("while let ") || l.starts_with("match "))
+            .filter(|l| l.split(" = ").nth(1).unwrap_or(l).contains(".lock()"))
+            .map(String::from)
+            .collect()
+    }
+
+    #[test]
+    fn no_lock_is_held_in_an_if_let() {
+        // The bug: `if let Some(word) = *self.card_anchor.lock().unwrap() { ... }` held the lock
+        // through window calls that wait for the main thread, while the main thread (the card's
+        // `set_card_height`) waited for the lock: Yigly hung for good. The window code here runs
+        // on several threads, so a lock is taken, copied out and let go in one statement.
+        assert_eq!(locks_held_in_a_block(include_str!("assistant.rs")), Vec::<String>::new());
+        assert_eq!(locks_held_in_a_block("if let Some(w) = *self.card_anchor.lock().unwrap() {"), vec!["if let Some(w) = *self.card_anchor.lock().unwrap() {"]);
+        assert!(locks_held_in_a_block("let a = *self.card_anchor.lock().unwrap();
+if let Some(w) = a {").is_empty());
+    }
 
     /// Finds "has" → "have".
     struct FakeApi;
