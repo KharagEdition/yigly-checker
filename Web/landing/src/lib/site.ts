@@ -18,7 +18,9 @@ export const PUBLISHER = {
   url: "https://kharagedition.com",
 };
 
-export const SUPPORT_EMAIL = "support@yiglychecker.com";
+// yiglychecker.com is not registered (no DNS, no mail), so mail to it bounced and whoever registered
+// the domain would receive it. kharagedition.com has mail routing; the Desktop app uses the same address.
+export const SUPPORT_EMAIL = "support@kharagedition.com";
 
 export const PRIVACY_URL = "https://kharagedition.github.io/privacy-policy/yigly-checker.html";
 export const TERMS_URL = "https://kharagedition.github.io/term-and-condition/yigly-checker.html";

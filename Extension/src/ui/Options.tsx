@@ -12,7 +12,7 @@ import { normalizeHost, withSite, type Settings, type SettingsStore, type UiLang
 import type { DictionaryAccess } from "../dictionary";
 import { DictionarySection } from "./DictionarySection";
 
-export const SUPPORT_MAIL = "mailto:support@yiglychecker.com?subject=Yigly%20browser%20extension%3A%20a%20site%20that%20doesn%27t%20work";
+export const SUPPORT_MAIL = "mailto:support@kharagedition.com?subject=Yigly%20browser%20extension%3A%20a%20site%20that%20doesn%27t%20work";
 
 const REASON_ORDER: BlockReason[] = ["payment", "password", "signin", "health", "government", "yigly", "unsupported"];
 

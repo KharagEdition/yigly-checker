@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import type { NextConfig } from "next";
 import pkg from "./package.json";
 import { securityHeaders, type HeaderEnv } from "./src/lib/security-headers";
+import { PRIVACY_URL, TERMS_URL } from "./src/lib/site";
 
 const headerEnv: HeaderEnv = {
   apiBaseUrl: process.env.NEXT_PUBLIC_API_BASE_URL,
@@ -27,6 +28,14 @@ const nextConfig: NextConfig = {
       // Harper's WebAssembly (20 MB, copied by scripts/copy-harper.mjs). The path has the harper.js
       // version, so a file never changes at its URL and can be kept for good.
       { source: "/harper/:version/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
+    ];
+  },
+  // Short, stable links for the apps (the browser extension links <site>/privacy): the policies live
+  // on GitHub Pages. Permanent, so they can be cached.
+  async redirects() {
+    return [
+      { source: "/privacy", destination: PRIVACY_URL, permanent: true },
+      { source: "/terms", destination: TERMS_URL, permanent: true },
     ];
   },
   // Sent with analytics events and feedback; "-dev" lets the dashboard leave out local runs.

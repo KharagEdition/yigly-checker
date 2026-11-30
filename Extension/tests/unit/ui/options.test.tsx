@@ -89,3 +89,18 @@ describe("Options", () => {
     expect(builtInByReason().every((g) => g.hosts.length > 0)).toBe(true);
   });
 });
+
+describe("Options links", () => {
+  it("'report a site' mails an address on a domain that receives mail", async () => {
+    await mount();
+    const mail = [...host.querySelectorAll<HTMLAnchorElement>('a[href^="mailto:"]')].map((a) => a.getAttribute("href"));
+    expect(mail.length).toBeGreaterThan(0);
+    for (const href of mail) expect(href).toMatch(/^mailto:support@kharagedition\.com\?/);
+  });
+
+  it("the privacy link uses the website's /privacy (redirected to the policy by the website)", async () => {
+    await mount();
+    const privacy = host.querySelector<HTMLAnchorElement>('a[href$="/privacy"]');
+    expect(privacy).not.toBeNull();
+  });
+});

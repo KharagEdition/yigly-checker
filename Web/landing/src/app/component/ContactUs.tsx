@@ -5,8 +5,9 @@
 // office address and opening hours are gone.
 
 import { useT } from "@/lib/i18n";
+import { SUPPORT_EMAIL } from "@/lib/site";
 
-export const SUPPORT_EMAIL = "support@yiglychecker.com";
+export { SUPPORT_EMAIL };
 
 const ContactUs = () => {
   const t = useT();

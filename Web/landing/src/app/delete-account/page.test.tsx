@@ -23,7 +23,7 @@ describe("/delete-account", () => {
 
   it("gives the support address to email a deletion request to", () => {
     render(<DeleteAccountPage />);
-    const mail = screen.getAllByRole("link").filter((a) => a.getAttribute("href")?.startsWith("mailto:support@yiglychecker.com"));
+    const mail = screen.getAllByRole("link").filter((a) => a.getAttribute("href")?.startsWith("mailto:support@kharagedition.com"));
     expect(mail.length).toBeGreaterThan(0);
     expect(mail[0].getAttribute("href")).toContain("Account%20deletion%20request");
   });
