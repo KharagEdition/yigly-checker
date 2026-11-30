@@ -203,6 +203,13 @@ fn live_focus(focus: Option<u32>, s: &SessionState) -> Option<u32> {
     focus.filter(|id| s.issues.iter().any(|i| i.id == *id))
 }
 
+/// Whether an instant (rules) answer is taken: only from the hidden rules window, and only while
+/// signed in (signed out, the pill and card ask the user to sign in and show no fixes). Auto-check
+/// plays no part: the rules are free and local and run on every change.
+pub fn takes_instant(window: &str, signed_in: bool) -> bool {
+    window == RULES && signed_in
+}
+
 fn pill_kind(s: &SessionState, signed_in: bool) -> PillKind {
     if !signed_in {
         return PillKind::SignedOut;
@@ -356,11 +363,8 @@ impl Assistant {
                 self.close_popup();
             }
         }
+        // Only the AI check follows auto-check; the instant rules run either way.
         self.session.set_auto_check(s.auto_check);
-        if s.auto_check {
-            // The instant check's window, made the first time it is needed.
-            crate::ensure_rules_window(&self.handle);
-        }
         // The tray's "Pause Yigly" follows "Show the Yigly pill" in Settings, whichever was used.
         if let Some(item) = self.pause_item.lock().unwrap().as_ref() {
             let _ = item.set_checked(crate::settings::paused(&s));
@@ -1375,6 +1379,55 @@ mod tests {
                 .collect();
             Ok(CheckResult { response: CheckResponse { original: text.into(), corrections, possible_issues: vec![], honorific_register: None, meta: None, selection: None, fallback: None }, request_id: "r".into() })
         }
+    }
+
+    fn rules_answer(text: &str, original: &str, replacement: &str) -> CheckResponse {
+        let s = text[..text.find(original).unwrap()].encode_utf16().count();
+        let c = Correction { error_type: "grammar".into(), original: original.into(), replacement: replacement.into(), start_index: s, end_index: s + original.encode_utf16().count(), explanation: String::new(), confidence: 0.9, group_id: None };
+        CheckResponse { original: text.into(), corrections: vec![c], possible_issues: vec![], honorific_register: None, meta: None, selection: None, fallback: None }
+    }
+
+    #[test]
+    fn instant_answers_are_taken_from_the_rules_window_while_signed_in_only() {
+        assert!(takes_instant(RULES, true));
+        assert!(!takes_instant(RULES, false), "signed out: the pill and card ask to sign in, no fixes");
+        assert!(!takes_instant(CARD, true), "never from another window");
+        assert!(!takes_instant(PILL, true));
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn with_auto_check_off_instant_fixes_show_a_count_on_the_pill_at_once() {
+        // The owner's report: the pill showed nothing while typing, only after a click (or the 5 s
+        // AI wait with auto-check on). The rules' fixes must count on the pill before any AI check.
+        let session = Session::new(Arc::new(FakeApi), tokio::runtime::Handle::current(), Arc::new(|_| {}));
+        session.set_auto_check(false);
+        session.set_text("I has a apple");
+        assert!(session.set_instant("I has a apple", &rules_answer("I has a apple", "a apple", "an apple")));
+        let st = session.state();
+        assert_eq!(st.status, CheckStatus::Idle, "no AI check ran");
+        assert!(matches!(pill_kind(&st, true), PillKind::Found));
+        assert_eq!(cards(&st).len(), 1);
+        assert!(cards(&st)[0].basic);
+        tokio::time::sleep(Duration::from_secs(30)).await;
+        assert_eq!(session.state().status, CheckStatus::Idle, "auto-check off: the AI still waits for the pill");
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn after_the_ai_checked_an_edit_gets_instant_fixes_for_the_new_text() {
+        let session = Session::new(Arc::new(FakeApi), tokio::runtime::Handle::current(), Arc::new(|_| {}));
+        session.set_auto_check(false);
+        session.set_text("I has a apple");
+        session.check(TRIGGER_BUTTON);
+        tokio::time::sleep(Duration::from_secs(1)).await;
+        assert_eq!(session.state().checked_text.as_deref(), Some("I has a apple"));
+        assert!(!session.set_instant("I has a apple", &rules_answer("I has a apple", "a apple", "an apple")), "the AI read it");
+        let edited = "I has a apple and a orange";
+        session.set_text(edited);
+        assert!(session.set_instant(edited, &rules_answer(edited, "a orange", "an orange")));
+        let st = session.state();
+        assert!(matches!(pill_kind(&st, true), PillKind::Found));
+        assert_eq!(st.issues.iter().filter(|i| i.basic).count(), 1, "the rules' fix on the new words");
+        assert_eq!(st.issues.iter().filter(|i| !i.basic).count(), 1, "the AI's fix on untouched words stays");
     }
 
     #[test]
