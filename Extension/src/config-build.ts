@@ -76,3 +76,20 @@ export function apiHostPermission(apiBase: string): string {
   const u = new URL(apiBase);
   return `${u.protocol}//${u.hostname}/*`;
 }
+
+/**
+ * The build's date for the version line in Options and the popup (ISO string): YIGLY_BUILD_DATE when
+ * set, else the last commit's date (`git log -1 --format=%cI`), else the build time. Fixed at build
+ * time, never the user's clock. Same rule as the website's footer (Web/landing/src/lib/build-date.ts).
+ */
+export function resolveBuildDate(env: Record<string, string | undefined>, gitCommitDate: () => string, now: () => Date = () => new Date()): string {
+  const valid = (s: string | undefined) => !!s && !Number.isNaN(new Date(s).getTime());
+  if (valid(env.YIGLY_BUILD_DATE)) return new Date(env.YIGLY_BUILD_DATE!).toISOString();
+  try {
+    const out = gitCommitDate().trim();
+    if (valid(out)) return new Date(out).toISOString();
+  } catch {
+    /* no git: the build time */
+  }
+  return now().toISOString();
+}
