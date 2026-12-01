@@ -10,10 +10,12 @@
 //! Only the fix's own words are selected: found by its text and by the exact length of the text
 //! before it (Chromium's own counts are off by one per list bullet and empty paragraph), never
 //! across a line break that stays, never over a list bullet, and only once the app is seen to
-//! have selected them. Several fixes go in back to front in one write, each spot checked before
-//! the first key goes out.
+//! have selected them. Fixes on one line go in together, as one paste of the span from the first
+//! to the last; lines are written back to front, each spot checked before the first key goes out.
+//! A write that comes out wrong is taken back, working from the text the field really shows.
 //!
-//! The text is read again before writing (nothing is written if it changed) and after.
+//! The text is read again before writing (nothing is written if it changed) and after, waiting
+//! until it stops changing (bounded) before a write is called failed.
 //! Before any simulated key or paste, the target window must be in front and the target element
 //! focused, or nothing is sent. A field longer than [MAX_CHARS] is never written whole.
 //! Apps on the privacy deny-list, bank or payment pages and secret fields are not read at all.
@@ -49,8 +51,13 @@ const MAX_CHARS: i32 = 20_000;
 const CF_UNICODETEXT: u32 = 13;
 /// Most clipboard data (bytes) kept to put back after a paste; above it only the text is kept.
 const MAX_CLIPBOARD_BYTES: usize = 32 * 1024 * 1024;
-/// Reads (50 ms apart) after writing until the field shows the expected text.
-const VERIFY_TRIES: u32 = 40;
+/// Reads (50 ms apart) after writing: a write is given up only when the field still does not show
+/// the expected text and has not changed for [SETTLE_STABLE] reads, or after [SETTLE_MAX] reads.
+const SETTLE_STABLE: u32 = 40;
+const SETTLE_MAX: u32 = 200;
+const SETTLE_GAP: Duration = Duration::from_millis(50);
+/// Longest span of one line merged into one paste (UTF-16 units).
+const MAX_MERGE_UNITS: usize = 2_000;
 
 /// Frameworks whose edit boxes take `ValuePattern.SetValue` without losing anything.
 const NATIVE_FRAMEWORKS: [&str; 3] = ["Win32", "WinForm", "WPF"];
@@ -379,10 +386,42 @@ fn shows_now(el: &UIElement, window: Option<i32>, expected: &str, was_truncated:
     read_part(el, window).is_some_and(|(read, truncated)| shows_expected(&read, truncated || was_truncated, expected))
 }
 
-/// Typed keys are handled asynchronously: reads until the field shows `expected` (or gives up).
+/// Reads until `shows` says yes, or the read has not changed for `stable` reads (nor after `max`
+/// reads at all): input is handled asynchronously, and an app still applying it has not failed.
+/// Returns the last read and whether it shows what was wanted.
+fn settle<T: PartialEq>(stable: u32, max: u32, gap: Duration, mut read: impl FnMut() -> Option<T>, shows: impl Fn(&T) -> bool) -> (Option<T>, bool) {
+    let mut last = None;
+    let mut unchanged = 0;
+    for i in 0..max {
+        let now = read();
+        if now.as_ref().is_some_and(&shows) {
+            return (now, true);
+        }
+        if now == last {
+            unchanged += 1;
+            if unchanged >= stable {
+                break;
+            }
+        } else {
+            unchanged = 0;
+            last = now;
+        }
+        if i + 1 < max {
+            sleep(gap);
+        }
+    }
+    (last, false)
+}
+
+/// The field's text once it shows `expected` or stops changing, and whether it shows it.
 /// `was_truncated`: the text the edits were made on was cut, so `expected` is only the start.
+fn settled_text(el: &UIElement, window: Option<i32>, expected: &str, was_truncated: bool) -> (Option<String>, bool) {
+    let (read, ok) = settle(SETTLE_STABLE, SETTLE_MAX, SETTLE_GAP, || read_part(el, window), |(t, cut)| shows_expected(t, *cut || was_truncated, expected));
+    (read.map(|(t, _)| t), ok)
+}
+
 fn wait_for_text(el: &UIElement, window: Option<i32>, expected: &str, was_truncated: bool) -> bool {
-    poll_until(VERIFY_TRIES, Duration::from_millis(50), || shows_now(el, window, expected, was_truncated))
+    settled_text(el, window, expected, was_truncated).1
 }
 
 /// The field's text, at most [MAX_CHARS] units, and whether it holds more.
@@ -1105,6 +1144,308 @@ fn back_to_front(plan: &[(usize, Edit)]) -> bool {
     plan.windows(2).all(|w| w[1].1.end <= w[0].1.start)
 }
 
+/// One write: `edit` on the text, made for the planned edits `parts` (index of the caller's edit,
+/// and the edit). Two or more parts are a merged span of one line, which goes in by paste.
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct Planned {
+    edit: Edit,
+    parts: Vec<(usize, Edit)>,
+}
+
+impl Planned {
+    fn single(i: usize, edit: Edit) -> Planned {
+        Planned { parts: vec![(i, edit.clone())], edit }
+    }
+    fn merged(&self) -> bool {
+        self.parts.len() > 1
+    }
+}
+
+/// Whether [start, end) of `text` may go in as one paste: one line, not too long, and no embedded
+/// object (a picture or a mention, U+FFFC) that a paste of plain text would remove.
+fn mergeable(text: &[u16], start: usize, end: usize) -> bool {
+    start <= end && end <= text.len() && end - start <= MAX_MERGE_UNITS && !text[start..end].iter().any(|&u| is_break(u) || u == 0xFFFC)
+}
+
+/// The planned edits with those on one line merged into one span, from the first change on the
+/// line to the last (never across a line break). Only for a back-to-front plan, whose offsets all
+/// hold in `text`. The words between the changes are put back as they are.
+fn merge_lines(text: &[u16], plan: &[(usize, Edit)]) -> Vec<Planned> {
+    if !back_to_front(plan) {
+        return plan.iter().map(|(i, e)| Planned::single(*i, e.clone())).collect();
+    }
+    let fits = |e: &Edit| e.start <= e.end && e.end <= text.len() && text[e.start..e.end] == *utf16(&e.original) && !e.replacement.contains(['\n', '\r']);
+    let mut out: Vec<Planned> = vec![];
+    for (i, e) in plan {
+        if let Some(last) = out.last_mut() {
+            let end = last.edit.end;
+            if fits(e) && last.parts.iter().all(|(_, p)| fits(p)) && mergeable(text, e.start, end) {
+                last.parts.push((*i, e.clone()));
+                let mut replacement = text[e.start..end].to_vec();
+                // Last part first: the offsets of the ones before it stay as they are.
+                for (_, p) in &last.parts {
+                    replacement.splice(p.start - e.start..p.end - e.start, utf16(&p.replacement));
+                }
+                last.edit = Edit { start: e.start, end, original: from_utf16(&text[e.start..end]), replacement: from_utf16(&replacement) };
+                continue;
+            }
+        }
+        out.push(Planned::single(*i, e.clone()));
+    }
+    out
+}
+
+/// What [write_plan] needs from the field (the tests use a fake one).
+trait Target {
+    /// Whether `e`, on `text` (the field's text now), can be found and selected. Nothing is sent.
+    fn can_write(&mut self, text: &[u16], e: &Edit) -> Result<bool, WriteError>;
+    /// Selects `e`'s spot, checks the selection holds exactly it, and sends the replacement
+    /// (pasted when `paste`), without waiting for it to show. Returns the edit as written.
+    fn put(&mut self, text: &[u16], e: &Edit, paste: bool, sent: &mut bool) -> Result<Edit, Step>;
+    /// The field's text once it shows `expected` or stops changing, and whether it shows it.
+    fn settled(&mut self, expected: &str) -> (Option<String>, bool);
+}
+
+fn applied(text: &[u16], e: &Edit) -> Vec<u16> {
+    let mut out = text[..e.start].to_vec();
+    out.extend(utf16(&e.replacement));
+    out.extend_from_slice(&text[e.end..]);
+    out
+}
+
+/// A unit as apps may rewrite it without changing its length: curly quotes and no-break spaces.
+fn plain(u: u16) -> u16 {
+    match u {
+        0x2018 | 0x2019 | 0x02BC => '\'' as u16,
+        0x201C | 0x201D => '"' as u16,
+        0x00A0 => ' ' as u16,
+        other => other,
+    }
+}
+
+fn plain_eq(a: &[u16], b: &[u16]) -> bool {
+    a.len() == b.len() && a.iter().zip(b).all(|(x, y)| plain(*x) == plain(*y))
+}
+
+/// The edit that repairs a write of `e` (on `working`) that came out wrong, the field showing
+/// `now`: only when everything around the spot is as it was and what stands there is made of
+/// nothing but the old and new words (else it may be the user's own typing, which stays).
+fn repair(working: &[u16], now: &[u16], e: &Edit) -> Option<Edit> {
+    let (before, after) = (&working[..e.start], &working[e.end..]);
+    if (before.is_empty() && after.is_empty()) || now.len() < before.len() + after.len() {
+        return None;
+    }
+    let tail = now.len() - after.len();
+    if !plain_eq(&now[..before.len()], before) || !plain_eq(&now[tail..], after) {
+        return None;
+    }
+    let middle = &now[before.len()..tail];
+    let (old, new) = (utf16(&e.original), utf16(&e.replacement));
+    let ours = |u: &u16| !is_break(*u) && old.iter().chain(&new).any(|&k| plain(k) == plain(*u));
+    if middle.len() > old.len() + new.len() || !middle.iter().all(ours) {
+        return None;
+    }
+    Some(Edit { start: e.start, end: e.start + middle.len(), original: from_utf16(middle), replacement: e.original.clone() })
+}
+
+/// Writes `e` on `text` and says whether the field then shows `expected`.
+fn put_and_see(target: &mut dyn Target, text: &[u16], e: &Edit, paste: bool, expected: &[u16], sent: &mut bool) -> bool {
+    target.put(text, e, paste, sent).is_ok() && target.settled(&from_utf16(expected)).1
+}
+
+/// Puts the text from before the write back, working from what the field really shows: first the
+/// spot of the write that failed (see [repair]), then the writes already in, last first. True when
+/// the field shows the old text again. Anything unexpected stops it, and the user's Undo stays.
+fn take_back(target: &mut dyn Target, working: &[u16], failed: Option<&Planned>, written: &[(Edit, bool)], sent: &mut bool) -> bool {
+    // No text is expected here: this waits until the field stops changing.
+    let (Some(now), _) = target.settled("\0") else { return false };
+    if !same_text(&now, &from_utf16(working)) {
+        let Some(failed) = failed else { return false };
+        let now = utf16(&now);
+        let Some(back) = repair(working, &now, &failed.edit) else { return false };
+        if !put_and_see(target, &now, &back, failed.merged(), working, sent) {
+            return false;
+        }
+    }
+    let mut now = working.to_vec();
+    for (w, paste) in written.iter().rev() {
+        let back = Edit { start: w.start, end: w.start + utf16(&w.replacement).len(), original: w.replacement.clone(), replacement: w.original.clone() };
+        let next = applied(&now, &back);
+        if !put_and_see(target, &now, &back, *paste, &next, sent) {
+            return false;
+        }
+        now = next;
+    }
+    true
+}
+
+/// The plan with every spot checked before anything goes in (all offsets hold in `first` when the
+/// plan goes back to front, as Accept all and Undo make it; else only the first can be checked). A
+/// merged span that can't be selected is split back into its fixes. [WriteError::Unwritable] names
+/// the edits that can't be made.
+fn checked_plan(target: &mut dyn Target, first: &[u16], plan: Vec<Planned>, truncated: bool) -> Result<Vec<Planned>, WriteError> {
+    if plan.len() == 1 && !plan[0].merged() {
+        return Ok(plan);
+    }
+    let ordered = plan.windows(2).all(|w| w[1].edit.end <= w[0].edit.start);
+    let (mut out, mut bad) = (vec![], vec![]);
+    for (n, p) in plan.into_iter().enumerate() {
+        let whole = p.edit.start == 0 && p.edit.end == first.len() && !truncated;
+        if (n > 0 && !ordered) || (whole && !p.merged()) || target.can_write(first, &p.edit)? {
+            out.push(p);
+            continue;
+        }
+        if !p.merged() {
+            bad.extend(p.parts.iter().map(|(i, _)| *i));
+            continue;
+        }
+        for (i, e) in p.parts {
+            if target.can_write(first, &e)? {
+                out.push(Planned::single(i, e));
+            } else {
+                bad.push(i);
+            }
+        }
+    }
+    bad.sort_unstable();
+    bad.dedup();
+    if bad.is_empty() {
+        Ok(out)
+    } else {
+        Err(WriteError::Unwritable(bad))
+    }
+}
+
+/// Makes the planned writes on a field showing `first`. A change that can't be made whole is
+/// refused ([WriteError::Unwritable]) before it starts; if a write still fails half-way, what went
+/// in is taken back. `sent` turns true once any key or paste went to the field.
+fn write_plan(target: &mut dyn Target, first: Vec<u16>, plan: Vec<Planned>, truncated: bool, sent: &mut bool) -> Result<(), WriteError> {
+    let plan = checked_plan(target, &first, plan, truncated)?;
+    let mut working = first;
+    let mut written: Vec<(Edit, bool)> = vec![];
+    for p in &plan {
+        let indices = || p.parts.iter().map(|(i, _)| *i).collect::<Vec<_>>();
+        let (err, failed) = match target.put(&working, &p.edit, p.merged(), sent) {
+            Ok(w) => {
+                let next = applied(&working, &w);
+                // Keys are queued: selecting the next spot before they land would type into it.
+                let (read, shows) = target.settled(&from_utf16(&next));
+                if shows {
+                    // What the app really shows (a no-break space, its own quotes) is what the
+                    // next spot is found in.
+                    working = read.map(|r| utf16(&r)).filter(|r| r.len() == next.len()).unwrap_or(next);
+                    written.push((w, p.merged()));
+                    continue;
+                }
+                // The edit as written, which may hold neighbouring words too.
+                let failed = Planned { edit: w, parts: p.parts.clone() };
+                (WriteError::Failed("The app changed the text differently than expected.".into()), Some(failed))
+            }
+            Err(Step::Unplaceable) if !*sent => return Err(WriteError::Unwritable(indices())),
+            Err(Step::Unplaceable) => (WriteError::Unwritable(indices()), None),
+            Err(Step::Write(e)) => (e, Some(p.clone())),
+        };
+        if *sent && take_back(target, &working, failed.as_ref(), &written, sent) {
+            log::info!("write failed half-way; what went in was taken back");
+            return Err(match err {
+                WriteError::Partial(_) => WriteError::Failed("The app didn't accept the change.".into()),
+                other => other,
+            });
+        }
+        return Err(err);
+    }
+    Ok(())
+}
+
+/// The field of `cur`, written through UI Automation.
+struct UiaTarget<'a> {
+    access: &'a UiaTextAccess,
+    cur: &'a Current,
+    pattern: UITextPattern,
+    method: WriteMethod,
+}
+
+impl Target for UiaTarget<'_> {
+    fn can_write(&mut self, text: &[u16], e: &Edit) -> Result<bool, WriteError> {
+        let (access, cur) = (self.access, self.cur);
+        let doc = doc_from(&self.pattern, cur.window);
+        let ok = access.place(cur, &self.pattern, text, e).is_some_and(|(range, w)| access.select_checked(&self.pattern, doc.as_ref(), &range, &w.original));
+        if access.on_target(cur) {
+            Ok(ok)
+        } else {
+            Err(WriteError::FieldGone)
+        }
+    }
+
+    fn put(&mut self, text: &[u16], e: &Edit, paste: bool, sent: &mut bool) -> Result<Edit, Step> {
+        let (access, cur) = (self.access, self.cur);
+        // A whole new version (Rewrite, Translate): select everything and paste it.
+        if e.start == 0 && e.end == text.len() && !cur.truncated {
+            let doc = self.pattern.get_document_range().map_err(|err| Step::Write(WriteError::Failed(err.to_string())))?;
+            doc.select().map_err(|err| Step::Write(WriteError::Failed(err.to_string())))?;
+            sleep(Duration::from_millis(30));
+            if !access.on_target(cur) {
+                return Err(Step::Write(WriteError::FieldGone));
+            }
+            *sent = true;
+            // The field must still show exactly the text this replaces: what the user typed since stays.
+            let before = from_utf16(text);
+            let ready = || access.on_target(cur) && shows_now(&cur.element, cur.window, &before, false);
+            paste_text(&e.replacement, ready, || shows_now(&cur.element, cur.window, &e.replacement, false)).map_err(Step::Write)?;
+            self.method = WriteMethod::Clipboard;
+            return Ok(e.clone());
+        }
+        let (range, w) = access.place(cur, &self.pattern, text, e).ok_or(Step::Unplaceable)?;
+        let doc = doc_from(&self.pattern, cur.window);
+        if !access.select_checked(&self.pattern, doc.as_ref(), &range, &w.original) {
+            log::debug!("the app did not select {} units at {}", w.end - w.start, w.start);
+            return Err(Step::Unplaceable);
+        }
+        if !access.on_target(cur) {
+            return Err(Step::Write(WriteError::FieldGone));
+        }
+        let expected = from_utf16(&applied(text, &w));
+        // Enter in a chat box would send the message, and a typed control character acts as a
+        // key (U+0008 is Backspace): line breaks, tabs and other hidden characters go in by paste.
+        let mode = write_mode(cur.paste_only || paste, &w.replacement);
+        // Asked right before the input goes out: still this field, and still exactly these words
+        // selected (a click elsewhere in the field would move the paste there).
+        let pattern = &self.pattern;
+        let ready = || access.on_target(cur) && selected_text(pattern).is_some_and(|t| utf16(&t) == utf16(&w.original));
+        if mode != Keys::Paste {
+            if !ready() {
+                return Err(Step::Unplaceable);
+            }
+            *sent = true;
+        }
+        // A deletion is the Delete key everywhere: pasting nothing would change nothing.
+        let ok = mode != Keys::Paste && type_text(&w.replacement, || access.on_target(cur));
+        if !ok && mode != Keys::Paste && !access.on_target(cur) {
+            // Focus moved away while typing: nothing more goes out (the caller reads the field
+            // again to see what went in).
+            return Err(Step::Write(WriteError::FieldGone));
+        }
+        if !ok && mode == Keys::Delete {
+            return Err(Step::Write(WriteError::Failed("The app didn't accept the change.".into())));
+        }
+        if !ok {
+            *sent = true;
+            paste_text(&w.replacement, ready, || shows_now(&cur.element, cur.window, &expected, cur.truncated)).map_err(Step::Write)?;
+            self.method = WriteMethod::Clipboard;
+        }
+        Ok(w)
+    }
+
+    fn settled(&mut self, expected: &str) -> (Option<String>, bool) {
+        settled_text(&self.cur.element, self.cur.window, expected, self.cur.truncated)
+    }
+}
+
+/// The text of the first selected range.
+fn selected_text(pattern: &UITextPattern) -> Option<String> {
+    pattern.get_selection().ok()?.into_iter().next()?.get_text(-1).ok()
+}
+
 /// Underlines drawn at most (each costs a few `FindText` calls per poll).
 const MAX_MARKS: usize = 40;
 
@@ -1240,158 +1581,33 @@ impl UiaTextAccess {
         }
         sleep(Duration::from_millis(30));
         let Some(sel) = pattern.get_selection().ok().and_then(|v| v.into_iter().next()) else { return false };
-        if sel.compare(range).unwrap_or(false) {
-            return true;
+        // Nothing is written over words other than the expected ones.
+        if utf16(&sel.get_text(-1).unwrap_or_default()) != utf16(original) {
+            return false;
         }
         // Some apps answer Compare with a copy of the range: the same text at the same place is it.
-        utf16(&sel.get_text(-1).unwrap_or_default()) == utf16(original) && doc.is_some_and(|d| offset_in(d, &sel).is_some() && offset_in(d, &sel) == offset_in(d, range))
-    }
-
-    /// Writes one planned edit `e` on `working` (the field shows it now) and waits until the field
-    /// shows the result. Returns the new text and the edit as written (widened or grown to whole
-    /// characters), or why not: [Step::Unplaceable] before anything was sent for it.
-    fn write_one(&self, cur: &Current, pattern: &UITextPattern, working: &[u16], e: &Edit, sent: &mut bool, method: &mut WriteMethod) -> Result<(Vec<u16>, Edit), Step> {
-        // A whole new version (Rewrite, Translate): select everything and paste it.
-        if e.start == 0 && e.end == working.len() && !cur.truncated {
-            let doc = pattern.get_document_range().map_err(|err| Step::Write(WriteError::Failed(err.to_string())))?;
-            doc.select().map_err(|err| Step::Write(WriteError::Failed(err.to_string())))?;
-            sleep(Duration::from_millis(30));
-            if !self.on_target(cur) {
-                return Err(Step::Write(WriteError::FieldGone));
-            }
-            *sent = true;
-            paste_text(&e.replacement, || self.on_target(cur), || shows_now(&cur.element, cur.window, &e.replacement, false)).map_err(Step::Write)?;
-            *method = WriteMethod::Clipboard;
-            if !wait_for_text(&cur.element, cur.window, &e.replacement, false) {
-                return Err(Step::Write(WriteError::Failed("The app changed the text differently than expected.".into())));
-            }
-            return Ok((utf16(&e.replacement), e.clone()));
-        }
-        let (range, w) = self.place(cur, pattern, working, e).ok_or(Step::Unplaceable)?;
-        let doc = doc_from(pattern, cur.window);
-        if !self.select_checked(pattern, doc.as_ref(), &range, &w.original) {
-            log::debug!("the app did not select {} units at {}", w.end - w.start, w.start);
-            return Err(Step::Unplaceable);
-        }
-        if !self.on_target(cur) {
-            return Err(Step::Write(WriteError::FieldGone));
-        }
-        let mut next = working[..w.start].to_vec();
-        next.extend(utf16(&w.replacement));
-        next.extend_from_slice(&working[w.end..]);
-        let expected = from_utf16(&next);
-        // Enter in a chat box would send the message, and a typed control character acts as a
-        // key (U+0008 is Backspace): line breaks, tabs and other hidden characters go in by paste.
-        let mode = write_mode(cur.paste_only, &w.replacement);
-        if mode != Keys::Paste {
-            *sent = true;
-        }
-        // A deletion is the Delete key everywhere: pasting nothing would change nothing.
-        let ok = mode != Keys::Paste && type_text(&w.replacement, || self.on_target(cur));
-        if !ok && mode != Keys::Paste && !self.on_target(cur) {
-            // Focus moved away while typing: nothing more goes out (the caller reads the field
-            // again to see what went in).
-            return Err(Step::Write(WriteError::FieldGone));
-        }
-        if !ok && mode == Keys::Delete {
-            return Err(Step::Write(WriteError::Failed("The app didn't accept the change.".into())));
-        }
-        if !ok {
-            *sent = true;
-            paste_text(&w.replacement, || self.on_target(cur), || shows_now(&cur.element, cur.window, &expected, cur.truncated)).map_err(Step::Write)?;
-            *method = WriteMethod::Clipboard;
-        }
-        // Keystrokes are queued: selecting the next range before they land would type into it.
-        if !wait_for_text(&cur.element, cur.window, &expected, cur.truncated) {
-            return Err(Step::Write(WriteError::Failed("The app changed the text differently than expected.".into())));
-        }
-        Ok((next, w))
+        sel.compare(range).unwrap_or(false) || doc.is_some_and(|d| offset_in(d, &sel).is_some() && offset_in(d, &sel) == offset_in(d, range))
     }
 
     /// Writes `edits` (each on the text the one before left) by selecting each spot and typing or
-    /// pasting its replacement, back to front. Every spot is found and selected once before any
-    /// key goes out: a change that can't be made whole is refused ([WriteError::Unwritable])
-    /// rather than started. If one still fails half-way, the edits already made are taken back.
-    /// `sent` turns true once any key or paste went to the field (then a failure may leave it
-    /// half-changed: see [super::after_failure]).
+    /// pasting its replacement, back to front, the changes of one line as one paste (see
+    /// [write_plan]). `sent` turns true once any key or paste went to the field (then a failure may
+    /// leave it half-changed: see [super::after_failure]).
     fn select_and_write(&self, cur: &Current, before: &str, edits: &[Edit], sent: &mut bool) -> Result<WriteMethod, WriteError> {
         let pattern = cur.element.get_pattern::<UITextPattern>().map_err(|_| WriteError::Failed("This field can't be edited by Yigly.".into()))?;
-        let mut method = WriteMethod::Typed;
         let first = utf16(before);
-        let plan = plan_edits(&first, edits, cur.truncated);
+        let plan = merge_lines(&first, &plan_edits(&first, edits, cur.truncated));
         self.focus_target(cur);
         // Keys go to whatever is in front: if focus moved, nothing is sent.
         if !self.on_target(cur) {
             return Err(WriteError::FieldGone);
         }
-        // Every spot checked first (all offsets hold in the text now when the plan goes back to
-        // front, as Accept all and Undo make it; else only the first can be checked ahead).
-        if plan.len() > 1 {
-            let ahead = if back_to_front(&plan) { plan.len() } else { 1 };
-            let doc = doc_from(&pattern, cur.window);
-            let mut bad: Vec<usize> = vec![];
-            for (i, e) in plan.iter().take(ahead) {
-                if e.start == 0 && e.end == first.len() && !cur.truncated {
-                    continue;
-                }
-                let ok = self.place(cur, &pattern, &first, e).is_some_and(|(range, w)| self.select_checked(&pattern, doc.as_ref(), &range, &w.original));
-                if !ok && !bad.contains(i) {
-                    bad.push(*i);
-                }
-                if !self.on_target(cur) {
-                    return Err(WriteError::FieldGone);
-                }
-            }
-            if !bad.is_empty() {
-                log::info!("write refused before anything went in: {} of {} edits can't be made here", bad.len(), edits.len());
-                return Err(WriteError::Unwritable(bad));
-            }
+        let mut target = UiaTarget { access: self, cur, pattern, method: WriteMethod::Typed };
+        let result = write_plan(&mut target, first, plan, cur.truncated, sent);
+        if let Err(WriteError::Unwritable(bad)) = &result {
+            log::info!("write refused: {} of {} edits can't be made here", bad.len(), edits.len());
         }
-        let mut working = first;
-        let mut written: Vec<Edit> = vec![];
-        for (i, e) in &plan {
-            match self.write_one(cur, &pattern, &working, e, sent, &mut method) {
-                Ok((next, w)) => {
-                    working = next;
-                    written.push(w);
-                }
-                Err(Step::Unplaceable) if !*sent => return Err(WriteError::Unwritable(vec![*i])),
-                Err(err) => {
-                    let err = match err {
-                        Step::Unplaceable => WriteError::Unwritable(vec![*i]),
-                        Step::Write(w) => w,
-                    };
-                    // The edits already in are taken back, so the field is never left half-changed
-                    // when it can be helped. Only when the field shows exactly what they made.
-                    if !written.is_empty() && self.take_back(cur, &pattern, &working, &written, sent, &mut method) {
-                        log::info!("write failed half-way; the edits made were taken back");
-                        return Err(match err {
-                            WriteError::Partial(_) => WriteError::Failed("The app didn't accept the change.".into()),
-                            other => other,
-                        });
-                    }
-                    return Err(err);
-                }
-            }
-        }
-        Ok(method)
-    }
-
-    /// Takes `written` (made in order, the field showing `working` after them) back, last first.
-    /// True when the field shows the text from before them again.
-    fn take_back(&self, cur: &Current, pattern: &UITextPattern, working: &[u16], written: &[Edit], sent: &mut bool, method: &mut WriteMethod) -> bool {
-        if !self.on_target(cur) || !shows_now(&cur.element, cur.window, &from_utf16(working), cur.truncated) {
-            return false;
-        }
-        let mut now = working.to_vec();
-        for w in written.iter().rev() {
-            let back = Edit { start: w.start, end: w.start + utf16(&w.replacement).len(), original: w.replacement.clone(), replacement: w.original.clone() };
-            match self.write_one(cur, pattern, &now, &back, sent, method) {
-                Ok((next, _)) => now = next,
-                Err(_) => return false,
-            }
-        }
-        true
+        result.map(|()| target.method)
     }
 }
 
@@ -1518,10 +1734,17 @@ impl TextAccess for UiaTextAccess {
         }
         let mut sent = false;
         let result = self.write_into(cur, before, edits, after, now_truncated, &mut sent);
-        result.map_err(|e| {
-            // Part of the change may be in the field: read it again, so the caller can keep Undo.
-            let now = if sent { read_part(&cur.element, cur.window).map(|(t, _)| t) } else { None };
-            super::after_failure(e, sent, before, now)
+        result.or_else(|e| {
+            if !sent {
+                return Err(e);
+            }
+            // Part of the change may be in the field: read it once it stops changing. A slow app
+            // may have taken all of it after all; else the caller keeps Undo from what it shows.
+            let (now, shows) = settled_text(&cur.element, cur.window, after, cur.truncated || now_truncated);
+            if shows {
+                return Ok(WriteMethod::Clipboard);
+            }
+            Err(super::after_failure(e, sent, before, now))
         })
     }
 
@@ -1844,6 +2067,170 @@ mod tests {
         // Plans keep the index of the edit each part came from.
         let plan = plan_edits(&t, &[e.clone()], false);
         assert!(plan.iter().all(|(i, _)| *i == 0) && back_to_front(&plan));
+    }
+
+    /// A field that takes writes as told: `faults[n]` says what the n-th write really leaves there.
+    struct Fake {
+        field: String,
+        /// For the n-th write: None as asked, Some(text) what is put there instead.
+        faults: Vec<Option<&'static str>>,
+        refuse: fn(&Edit) -> bool,
+        /// (replacement, pasted) of every write.
+        puts: Vec<(String, bool)>,
+    }
+
+    impl Fake {
+        fn new(field: &str) -> Fake {
+            Fake { field: field.into(), faults: vec![], refuse: |_| false, puts: vec![] }
+        }
+    }
+
+    impl Target for Fake {
+        fn can_write(&mut self, _: &[u16], e: &Edit) -> Result<bool, WriteError> {
+            Ok(!(self.refuse)(e))
+        }
+        fn put(&mut self, text: &[u16], e: &Edit, paste: bool, sent: &mut bool) -> Result<Edit, Step> {
+            let field = utf16(&self.field);
+            // The writer must know what the field shows, and write only over what it expects.
+            assert!(plain_eq(&field, text), "{:?} != {:?}", self.field, from_utf16(text));
+            assert!(plain_eq(&field[e.start..e.end], &utf16(&e.original)));
+            if (self.refuse)(e) {
+                return Err(Step::Unplaceable);
+            }
+            let fault = self.faults.get(self.puts.len()).copied().flatten();
+            self.puts.push((e.replacement.clone(), paste));
+            *sent = true;
+            let put = Edit { replacement: fault.map_or_else(|| e.replacement.clone(), str::to_string), ..e.clone() };
+            self.field = from_utf16(&applied(&field, &put));
+            Ok(e.clone())
+        }
+        fn settled(&mut self, expected: &str) -> (Option<String>, bool) {
+            (Some(self.field.clone()), same_text(&self.field, expected))
+        }
+    }
+
+    /// Edits for these (word, replacement) on `text`, back to front as Accept all makes them.
+    fn fixes(text: &str, words: &[(&str, &str)]) -> Vec<Edit> {
+        let mut out: Vec<Edit> = words.iter().map(|(w, r)| Edit { start: at(text, w), end: at(text, w) + utf16(w).len(), original: w.to_string(), replacement: r.to_string() }).collect();
+        out.sort_by_key(|e| std::cmp::Reverse(e.start));
+        out
+    }
+
+    fn run(fake: &mut Fake, edits: &[Edit]) -> (Result<(), WriteError>, bool) {
+        let first = utf16(&fake.field);
+        let plan = merge_lines(&first, &plan_edits(&first, edits, false));
+        let mut sent = false;
+        (write_plan(fake, first, plan, false, &mut sent), sent)
+    }
+
+    const TWO_LINES: &str = "teh cat sat form here\nand teh dog ran form there";
+
+    #[test]
+    fn the_fixes_of_a_line_are_merged_never_across_a_break() {
+        let t = utf16(TWO_LINES);
+        let mut edits = fixes(TWO_LINES, &[("teh", "the"), ("form", "from")]);
+        let second = at(TWO_LINES, "and teh") + 4;
+        edits.insert(0, Edit { start: second, end: second + 3, original: "teh".into(), replacement: "the".into() });
+        edits.sort_by_key(|e| std::cmp::Reverse(e.start));
+        let plan = merge_lines(&t, &plan_edits(&t, &edits, false));
+        assert_eq!(plan.len(), 2, "one write per line: {plan:?}");
+        assert_eq!(plan[1].edit.original, "teh cat sat form");
+        assert_eq!(plan[1].edit.replacement, "the cat sat from");
+        assert_eq!(plan[1].parts.iter().map(|(i, _)| *i).collect::<Vec<_>>(), vec![1, 2], "the caller's indices are kept");
+        for p in &plan {
+            assert!(!p.edit.original.contains('\n'));
+        }
+        // A picture or mention between two fixes: a plain-text paste would remove it.
+        let object = "teh \u{FFFC} form";
+        assert_eq!(merge_lines(&utf16(object), &plan_edits(&utf16(object), &fixes(object, &[("teh", "the"), ("form", "from")]), false)).len(), 2);
+    }
+
+    #[test]
+    fn a_line_goes_in_as_one_paste() {
+        let mut fake = Fake::new("teh cat sat form here");
+        let edits = fixes(&fake.field, &[("teh", "the"), ("form", "from")]);
+        assert_eq!(run(&mut fake, &edits).0, Ok(()));
+        assert_eq!(fake.field, "the cat sat from here");
+        assert_eq!(fake.puts, vec![("the cat sat from".to_string(), true)]);
+    }
+
+    #[test]
+    fn a_write_that_fails_midway_is_taken_back() {
+        // The second line comes out garbled ("fothat"-like): both lines go back to how they were.
+        let mut fake = Fake::new("teh cat\nform here");
+        fake.faults = vec![None, Some("thhe")];
+        let edits = fixes(&fake.field, &[("teh", "the"), ("form", "from")]);
+        let (result, sent) = run(&mut fake, &edits);
+        assert!(sent);
+        assert_eq!(result, Err(WriteError::Failed("The app changed the text differently than expected.".into())));
+        assert_eq!(fake.field, "teh cat\nform here");
+    }
+
+    #[test]
+    fn text_that_is_not_ours_is_never_written_over() {
+        // Something else stands where the fix went (the user typing): it stays, the caller offers Undo.
+        let mut fake = Fake::new("say teh word");
+        fake.faults = vec![Some("xyz")];
+        let edits = fixes(&fake.field, &[("teh", "the")]);
+        assert!(run(&mut fake, &edits).0.is_err());
+        assert_eq!(fake.field, "say xyz word");
+        assert_eq!(fake.puts.len(), 1);
+        // The same when the words around changed.
+        let working = utf16("say teh word");
+        let e = &edits[0];
+        assert_eq!(repair(&working, &utf16("say thh words"), e), None);
+        assert_eq!(repair(&working, &utf16("say thh word"), e).map(|r| (r.original, r.replacement)), Some(("thh".to_string(), "teh".to_string())));
+    }
+
+    #[test]
+    fn the_apps_own_spaces_do_not_fail_a_write() {
+        let mut fake = Fake::new("say teh word\nform here");
+        fake.faults = vec![Some("from\u{a0}"), None];
+        let edits = vec![
+            Edit { start: 13, end: 17, original: "form".into(), replacement: "from ".into() },
+            Edit { start: 4, end: 7, original: "teh".into(), replacement: "the".into() },
+        ];
+        assert_eq!(run(&mut fake, &edits).0, Ok(()));
+        assert_eq!(fake.field, "say the word\nfrom\u{a0} here");
+    }
+
+    #[test]
+    fn a_span_the_app_will_not_select_is_written_fix_by_fix() {
+        let mut fake = Fake::new("teh cat sat form here");
+        fake.refuse = |e| e.original.contains("cat");
+        let edits = fixes(&fake.field, &[("teh", "the"), ("form", "from")]);
+        assert_eq!(run(&mut fake, &edits).0, Ok(()));
+        assert_eq!(fake.puts.len(), 2);
+        // One fix that can't be made: named, and nothing is written.
+        let mut fake = Fake::new("teh cat sat form here");
+        fake.refuse = |e| e.original.contains("form");
+        assert_eq!(run(&mut fake, &edits), (Err(WriteError::Unwritable(vec![0])), false));
+        assert!(fake.puts.is_empty());
+    }
+
+    #[test]
+    fn a_slow_app_is_waited_for_while_its_text_still_changes() {
+        // 100 reads of steady change, far past the 40 the old fixed wait took.
+        let mut n = 0;
+        let (read, ok) = settle(40, 200, Duration::ZERO, || {
+            n += 1;
+            Some(n)
+        }, |&v| v == 100);
+        assert_eq!((read, ok), (Some(100), true));
+        // Unchanged for the stable count: given up with what is there.
+        let mut reads = 0;
+        let (read, ok) = settle(5, 200, Duration::ZERO, || {
+            reads += 1;
+            Some(1)
+        }, |_| false);
+        assert_eq!((read, ok, reads), (Some(1), false, 6));
+        // Never stops changing: bounded.
+        let mut n = 0;
+        assert!(!settle(5, 20, Duration::ZERO, || {
+            n += 1;
+            Some(n)
+        }, |_| false).1);
+        assert_eq!(n, 20);
     }
 
     #[test]

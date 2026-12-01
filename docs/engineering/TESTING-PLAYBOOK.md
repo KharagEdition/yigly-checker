@@ -236,7 +236,7 @@ gate, Windows runner). Prefix `rs/` = `Desktop/src-tauri/src/`, `D/` = `Desktop/
 | Grammar check (AI), check window around the caret | `rs/api.rs`, `rs/session.rs` (5 s debounce, unchanged text, undo/redo), `rs/issue.rs`, `rs/offsets.rs`, `D/windows/CardWindow.test.tsx`; fixtures `shared/review-fixtures/windows.json` | app matrix (§3.5) | 2026-11-30 (#328, #329; app installed from cb26d543) | — |
 | Instant rules (Harper + Tibetan in hidden webview) + "Basic check" label | `D/lib/rules.test.ts` (Harper, mixed English/Tibetan), `D/windows/CardWindow.test.tsx` ("marks the instant rules' fixes as Basic check") | type with rules always on | 2026-11-30 (#325, #328) | gate's `cmd_areas` does not mark Desktop changed for `shared/basic-check/*` (audit 2026-11-27) |
 | Suggestions left after a change (typing, Accept, Accept all, half-finished write) | `rs/session.rs` (`stale_tests`: one per reported bad card), `rs/issue.rs` (`follow`, `changes`, whole-word search, tsheg/shad), `u/core/stale-fixes.test.ts` (same in the extension) | accept some fixes, type before the others, check every card still shows a sensible word | 2026-12-01 (unit only) | Android and iOS still search inside words and keep old offsets; not tried in a real app |
-| Accept / Accept all / Undo (write-back) | `D/windows/CardWindow.test.tsx`, `rs/session.rs`, `rs/popup.rs`, `rs/lib.rs` (accept-all undo), `rs/text_access/windows.rs` (18 tests) | Notepad, Word, Chrome, Edge, Claude app | 2026-11-30 (#329 write in place) | Slack Accept never tested in a real workspace; Outlook/Teams untested; insertions get no underline |
+| Accept / Accept all / Undo (write-back) | `D/windows/CardWindow.test.tsx`, `rs/session.rs`, `rs/popup.rs`, `rs/lib.rs` (accept-all undo), `rs/text_access/windows.rs` (merging a line's fixes, a fake field failing midway, waiting for a slow app; the real UIA write has no test, check by hand: §3.5) | Notepad, Word, Chrome, Edge, Claude app | 2026-11-30 (#329 write in place) | Slack Accept never tested in a real workspace; Outlook/Teams untested; insertions get no underline |
 | Pill, placement | `rs/placement.rs`, `rs/assistant.rs` | real app | 2026-11-30 (#326) | `Pill.tsx` has no test |
 | Card (layout, scroll) | `D/windows/CardWindow.test.tsx`, `D/styles.test.ts`, `D/windows/Marks.test.ts` | card harness (layout only) + real app | 2026-11-30 (#326) | "card cut off at 150 % scaling" never reproduced; #248 added a safety check |
 | Hover cards | `rs/hover.rs` (13, incl. a word under the open card), `rs/assistant.rs` (`no_lock_is_held_in_an_if_let`), `CardWindow.test.tsx` | real app, Notepad (two lines of mistakes, mouse into the card over the next line, fast switching between words) | 2026-11-30 (hover hang fix) | hang itself is a timing race: no live repro, guarded by the lock test; Claude app chat box not re-tested |
@@ -442,6 +442,12 @@ npx tauri build --ci                       # installer: src-tauri/target/release
   (Slack can overlap the Claude window); Edge throwaway profiles auto-sign into the owner's Microsoft
   account; Windows 11 Notepad garbles fast SendInput (Yigly pastes there); UIA counts a Tibetan stack as
   one character.
+- **Accept all by hand (after any write-back change):** in the Claude desktop app's chat box and a
+  Chrome contenteditable, type three lines with two or three mistakes each, one line a bulleted
+  list item, one with a bold word between two mistakes, plus a Tibetan line. Check, then Accept all:
+  each line changes at once, no "partly changed" message, lines and bullets stay (bold between two
+  fixes on a line is expected to be lost), your clipboard is as before and Win+V shows nothing new.
+  Press Undo: the text is as typed. Repeat in Notepad and Word.
 - Tray (Pause), Settings → Apps (per-app off switch), autostart and "Check while I type" are checked
   by hand only (§5).
 

@@ -18,7 +18,7 @@ use tokio::task::JoinHandle;
 use crate::api::{ApiError, CheckApi, CheckResponse};
 use crate::dictionary::{self as dict, MAX_WORDS_PER_CHECK};
 use crate::dictionary_store::Dictionary;
-use crate::issue::{follow, replace_range, utf16, Change, Hunk, IssueType, ReviewIssue, WordChange};
+use crate::issue::{changes, follow, replace_range, utf16, Change, Hunk, IssueType, ReviewIssue, WordChange};
 use crate::offsets;
 use crate::text_access::same_text;
 
@@ -1019,11 +1019,12 @@ impl Session {
             let step = if forward { inner.redo.pop_back()? } else { inner.undo.pop_back()? };
             let current = inner.state.clone();
             Self::cancel(&mut inner);
-            // The field's text may have been reworded by the app since (line endings, Word's
-            // quotes): then the step's edits no longer line up, and one diff is written instead.
-            let edits = match apply_edits(&current.text, &step.edits) {
-                Some(t) if t == step.state.text => step.edits,
-                _ => Applied::diff(&current.text, &step.state.text).edits,
+            // The field's text may have been reworded by the app since (a no-break space, Word's
+            // quotes): the step's edits take the words as they are now. When they no longer line
+            // up at all, the differences are written one by one.
+            let edits = match edits_on(&current.text, &step.edits) {
+                Some((edits, t)) if same_text(&t, &step.state.text) => edits,
+                _ => edits_between(&current.text, &step.state.text),
             };
             let back = Step { state: current.clone(), outcomes: inner.outcomes.clone(), edits: invert(&edits) };
             if forward {
@@ -1100,8 +1101,9 @@ impl Session {
             inner.undo = snap.undo;
             inner.redo = snap.redo;
             // Undo puts `before` back, with the fixes that were showing for it. What went in is
-            // not known edit by edit: one diff takes it back.
-            let back = Step { state: SessionState { text: before.into(), ..snap.state.clone() }, outcomes: snap.outcomes, edits: Applied::diff(now, before).edits };
+            // read from the field, and taken back difference by difference: one span from the first
+            // to the last would write over the lines between them.
+            let back = Step { state: SessionState { text: before.into(), ..snap.state.clone() }, outcomes: snap.outcomes, edits: edits_between(now, before) };
             push_undo(&mut inner, back);
             inner.redo.clear();
             inner.revision += 1;
@@ -1287,7 +1289,40 @@ fn push_undo(inner: &mut Inner, step: Step) {
     }
 }
 
+/// The differences from `from` to `to`, word by word, last first: all offsets in `from`.
+fn edits_between(from: &str, to: &str) -> Vec<Edit> {
+    let (a, b) = (utf16(from), utf16(to));
+    let mut delta: isize = 0;
+    let mut out: Vec<Edit> = changes(from, to)
+        .into_iter()
+        .filter_map(|h| {
+            let at = h.start.checked_add_signed(delta)?;
+            delta += h.len as isize - (h.end - h.start) as isize;
+            Some(Edit { start: h.start, end: h.end, original: String::from_utf16_lossy(&a[h.start..h.end]), replacement: String::from_utf16_lossy(b.get(at..at + h.len)?) })
+        })
+        .collect();
+    out.reverse();
+    out
+}
+
+/// `edits` with each `original` as `text` shows it now (the app's own quotes and no-break spaces),
+/// and the text after them; None when one is not there.
+fn edits_on(text: &str, edits: &[Edit]) -> Option<(Vec<Edit>, String)> {
+    let mut units = utf16(text);
+    let mut out = Vec::with_capacity(edits.len());
+    for e in edits {
+        let now = String::from_utf16_lossy(units.get(e.start..e.end)?);
+        if now != e.original && (utf16(&now).len() != utf16(&e.original).len() || !same_text(&format!("{now}."), &format!("{}.", e.original))) {
+            return None;
+        }
+        units.splice(e.start..e.end, utf16(&e.replacement));
+        out.push(Edit { original: now, ..e.clone() });
+    }
+    Some((out, String::from_utf16_lossy(&units)))
+}
+
 /// `text` after `edits` (each on the text the one before left), or None when one does not match.
+#[cfg(test)]
 fn apply_edits(text: &str, edits: &[Edit]) -> Option<String> {
     let mut units = utf16(text);
     for e in edits {
@@ -2939,6 +2974,30 @@ mod stale_tests {
         s.accept_all().unwrap();
         s.keep_partial(snap, before, "You to to go. They have to wait.");
         assert!(s.state().issues.is_empty(), "{:?}", shown(&s));
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn undo_after_a_half_written_change_never_writes_across_lines() {
+        let before = "teh cat\nsat here\nform there";
+        let s = checked(before, vec![(0, "teh", "the"), (17, "form", "from")]).await;
+        let snap = s.snapshot();
+        s.accept_all().unwrap();
+        s.keep_partial(snap, before, "the cat\nsat here\nfromm there");
+        let back = s.undo().unwrap();
+        assert_eq!(back.after, before);
+        assert_eq!(back.edits.len(), 2, "{back:?}");
+        assert!(back.edits.iter().all(|e| !e.original.contains('\n') && !e.replacement.contains('\n')), "{back:?}");
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn undo_takes_the_words_as_the_app_shows_them() {
+        let s = checked("say teh word\nand form here", vec![(4, "teh", "the one"), (17, "form", "from")]).await;
+        s.accept_all().unwrap();
+        // The app turned the typed space into a no-break space.
+        s.set_text("say the\u{a0}one word\nand from here");
+        let back = s.undo().unwrap();
+        assert_eq!(back.edits.len(), 2, "{back:?}");
+        assert!(back.edits.iter().any(|e| e.original == "the\u{a0}one"), "{back:?}");
     }
 
     #[tokio::test(start_paused = true)]
