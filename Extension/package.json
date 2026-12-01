@@ -24,9 +24,9 @@
     "@lexical/plain-text": "^0.53.0",
     "@playwright/test": "^1.65.1",
     "@preact/preset-vite": "^2.10.6",
-    "@types/chrome": "^0.3.7",
-    "@types/node": "^22.20.5",
-    "eslint": "^10.15.0",
+    "@types/chrome": "^0.3.9",
+    "@types/node": "^22.20.7",
+    "eslint": "^10.16.0",
     "fake-indexeddb": "^6.2.8",
     "jsdom": "^31.0.1",
     "lexical": "^0.53.0",
@@ -35,11 +35,11 @@
     "prosemirror-model": "^1.25.13",
     "prosemirror-schema-basic": "^1.2.5",
     "prosemirror-state": "^1.4.4",
-    "prosemirror-view": "^1.43.1",
+    "prosemirror-view": "^1.44.0",
     "quill": "^2.0.3",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.74.0",
-    "vitest": "^5.1.1",
+    "vitest": "^5.1.2",
     "wxt": "^0.21.5"
   }
 }
