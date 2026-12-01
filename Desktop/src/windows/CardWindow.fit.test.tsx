@@ -153,6 +153,20 @@ describe("CardWindow: a height that depends on `fits`", () => {
     expect(fitsClass(container)).toBe(true);
   });
 
+  // The measurement keeps the body's overflow (for its width), so the browser scrolls an unclamped
+  // body back to the top: the place the user had scrolled to must be put back.
+  it("keeps the scroll position through a measurement", () => {
+    const { container } = render(<CardWindow view={view(1)} />);
+    const el = container.querySelector(".panel-body") as HTMLElement;
+    vi.mocked(HTMLElement.prototype.getBoundingClientRect).mockImplementation(function (this: HTMLElement) {
+      if (this === el && el.style.height === "auto") el.scrollTop = 0;
+      return { height: 100, width: 0, x: 0, y: 0, top: 0, left: 0, right: 0, bottom: 100, toJSON: () => ({}) } as DOMRect;
+    });
+    el.scrollTop = 150;
+    resize();
+    expect(el.scrollTop).toBe(150);
+  });
+
   it("does not carry one word's cut-off height over to the next word", () => {
     body = { fits: 240, scrolls: 240 };
     const { container, rerender } = render(<CardWindow view={view(0)} />);

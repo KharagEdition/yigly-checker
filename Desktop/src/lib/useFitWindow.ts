@@ -27,13 +27,17 @@ export function wantedHeight(panel: HTMLElement): number {
 /**
  * The body's natural height: measured for a moment unclamped (no flex sizing). Its overflow is
  * left alone: changing it would drop the scrollbar's gutter and measure at a wider width than shown.
+ * An unclamped body has nothing to scroll, so the browser puts it back at the top: the place the
+ * user had scrolled to is restored.
  */
 function contentHeight(body: HTMLElement): number {
   const saved = body.style.cssText;
+  const scrolled = body.scrollTop;
   body.style.flex = "none";
   body.style.height = "auto";
   const h = body.getBoundingClientRect().height;
   body.style.cssText = saved;
+  body.scrollTop = scrolled;
   // A little slack: at 125–150 % scaling, rounding can leave the content a few pixels taller.
   return h + BODY_SLACK;
 }
