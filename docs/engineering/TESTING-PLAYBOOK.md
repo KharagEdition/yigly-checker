@@ -110,6 +110,7 @@ local result.
 | `Extension/tests/e2e/signin.spec.ts` (welcome tab) | race on the welcome tab opening | fixed in #283 (2026-11-26); watch for it |
 | Extension e2e "EXT-11 underline" + Tibetan font card | measured a detached node / font applied on next frame | fixed in #324 (2026-11-27): measure in one page script (`firstMarkTop`), poll the card's font |
 | Extension e2e feedback form (4 tests in `e/tools.spec.ts`): `element is outside of the viewport` | not a flake: the card was placed for 420 px and grew past the window's bottom; shows with Linux fonts (CI) | fixed 2026-12-01: the card moves up when it grows; `e/tools.spec.ts` "stays inside the window" |
+| `Extension/tests/e2e/controls.spec.ts` "the top frame tells the popup which site" | "Receiving end does not exist": a fixed 300 ms wait for the content script, once in a full gate run (2026-12-01) | open; passed 5 times alone and in the next full run |
 | `Extension/tests/e2e/frames.spec.ts` "underlines follow the text" | fails only under full-gate load | open; re-run alone |
 | Extension Tibetan 1,000-text unit test | timeout under parallel gate load | fixed in #320 (30 s timeout) |
 | `backend/tests/unit/safety.records.test.ts` (sign-in kinds: sign-up counted twice) | failed 1 run in 3 on main | fixed in #330 (2026-11-30, backend v40): `isNew` was guessed from `createdAt === lastSeenAt` (a second login in the same millisecond) and a real concurrent-first-login race; now a Firestore `create()`. #331 was a duplicate |
