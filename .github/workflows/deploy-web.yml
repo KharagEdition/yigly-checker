@@ -8,6 +8,11 @@ name: Deploy Web
 # guard checks it; security audit 2026-11-04, finding CI-2).
 # Only KharagEdition/yigly-checker holds the Netlify secrets, so in forks (such as the old
 # CodingWithTashi/yigly-checker) both jobs are skipped instead of failing.
+# Every deploy ships the Windows installer at /downloads/Yigly-Setup-x64.exe (a Netlify deploy
+# replaces the whole site, so a deploy without it would break the download link). The installer is
+# reused from the newest successful Build Desktop run whose Desktop/ folder is identical to this
+# commit's; if there is none, it is built here on a Windows runner. Same result as
+# scripts/deploy-local/deploy-web.ps1 -WindowsInstaller.
 on:
   push:
     branches:
@@ -24,6 +29,8 @@ on:
       - "backend/src/utils/grammar-diff.ts"
       - "backend/src/utils/language.detector.ts"
       - "backend/src/utils/basic-check/**"
+      # The site ships the Windows installer, so a Desktop change must reach /downloads too.
+      - "Desktop/**"
   workflow_dispatch:
     inputs:
       prod:
@@ -92,16 +99,96 @@ jobs:
       - name: Lint
         run: npm run lint
 
+  # Looks for a Build Desktop artifact made from the same Desktop/ folder as this commit (compared by
+  # git tree hash, so any commit that left Desktop/ alone matches). Empty run_id → build it below.
+  installer-find:
+    name: Find Windows installer
+    if: github.repository == 'KharagEdition/yigly-checker'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      run_id: ${{ steps.find.outputs.run_id }}
+    steps:
+      - name: Find a Build Desktop run with the same Desktop/ tree
+        id: find
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          tree() { gh api "repos/$REPO/git/trees/$1" --jq '.tree[] | select(.path == "Desktop") | .sha'; }
+          want=$(tree "$SHA")
+          echo "Desktop/ tree at ${SHA::8}: $want"
+          run_id=""
+          while read -r id head; do
+            [ -n "$id" ] || continue
+            [ "$(tree "$head")" = "$want" ] || continue
+            # Artifacts are kept 14 days; an expired one cannot be reused.
+            n=$(gh api "repos/$REPO/actions/runs/$id/artifacts" --jq '[.artifacts[] | select(.expired == false and (.name | startswith("yigly-desktop-windows-")))] | length')
+            if [ "$n" -gt 0 ]; then run_id=$id; echo "Reusing the installer from Build Desktop run $id (${head::8})"; break; fi
+          done < <(gh run list --repo "$REPO" --workflow build-desktop.yml --branch main --status success \
+                     --limit 20 --json databaseId,headSha --jq '.[] | "\(.databaseId) \(.headSha)"')
+          [ -n "$run_id" ] || echo "No reusable installer; it will be built in this run"
+          echo "run_id=$run_id" >> "$GITHUB_OUTPUT"
+
+  # Same build as build-desktop.yml. Runs only when no matching installer exists.
+  installer-build:
+    name: Build Windows installer
+    needs: installer-find
+    if: needs.installer-find.outputs.run_id == ''
+    runs-on: windows-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: bash
+        working-directory: Desktop
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+
+      - name: Setup Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: Desktop/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build installer
+        run: npx tauri build --ci
+
+      - name: Keep installer for the deploy job
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        with:
+          name: yigly-desktop-windows-${{ github.sha }}
+          path: Desktop/src-tauri/target/release/bundle/nsis/*.exe
+          if-no-files-found: error
+          retention-days: 14
+
   deploy:
     name: Build & Deploy → Netlify
-    needs: [lint, guard]
+    needs: [lint, guard, installer-find, installer-build]
     # Previews skip the guard; production deploys need it to pass and only ever run from main.
+    # The installer comes from an earlier Build Desktop run (installer-build skipped) or this run.
     if: >-
       always() && github.repository == 'KharagEdition/yigly-checker' && needs.lint.result == 'success' &&
+      needs.installer-find.result == 'success' &&
+      (needs.installer-build.result == 'success' || needs.installer-build.result == 'skipped') &&
       ((needs.guard.result == 'success' && github.ref == 'refs/heads/main') ||
       (needs.guard.result == 'skipped' && github.event_name == 'workflow_dispatch' && inputs.prod != true))
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read # download the installer artifact of an earlier Build Desktop run
     # One web deploy at a time, never cancelled mid-upload. GitHub keeps only the newest pending
     # run, so the latest commit still wins.
     concurrency:
@@ -149,6 +236,51 @@ jobs:
         run: npm ci
 
       # The CLI runs from the repo root so netlify.toml (base = Web/landing, Next.js plugin) applies.
+      - name: Download installer (earlier Build Desktop run)
+        if: needs.installer-find.outputs.run_id != ''
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
+        with:
+          pattern: yigly-desktop-windows-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/installer
+          run-id: ${{ needs.installer-find.outputs.run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Download installer (built in this run)
+        if: needs.installer-find.outputs.run_id == ''
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
+        with:
+          pattern: yigly-desktop-windows-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/installer
+
+      # Same as Copy-WindowsInstaller in scripts/deploy-local/common.ps1: a stable URL, a .sha256 file
+      # next to it, and the NEXT_PUBLIC_WINDOWS_* values the home page shows. public/downloads/ is
+      # git-ignored, so the installer is never committed.
+      - name: Add Windows installer to the site
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=("$RUNNER_TEMP"/installer/Yigly_*_x64-setup.exe)
+          [ "${#files[@]}" -eq 1 ] || { echo "::error::Expected one Yigly_<version>_x64-setup.exe, found ${#files[@]}"; exit 1; }
+          src=${files[0]}
+          [[ $(basename "$src") =~ _([0-9]+\.[0-9]+\.[0-9]+)_ ]] || { echo "::error::No version in $(basename "$src")"; exit 1; }
+          version=${BASH_REMATCH[1]}
+          name=Yigly-Setup-x64.exe
+          dest=Web/landing/public/downloads
+          mkdir -p "$dest"
+          cp "$src" "$dest/$name"
+          hash=$(sha256sum "$dest/$name" | cut -d' ' -f1)
+          size=$(stat -c %s "$dest/$name")
+          printf '%s  %s\n' "$hash" "$name" > "$dest/$name.sha256"
+          {
+            echo "NEXT_PUBLIC_WINDOWS_DOWNLOAD_URL=/downloads/$name"
+            echo "NEXT_PUBLIC_WINDOWS_INSTALLER_VERSION=$version"
+            echo "NEXT_PUBLIC_WINDOWS_INSTALLER_SIZE=$size"
+            echo "NEXT_PUBLIC_WINDOWS_INSTALLER_SHA256=$hash"
+          } >> "$GITHUB_ENV"
+          echo "Windows installer $version, $size bytes, SHA-256 $hash"
+
       - name: Preflight (resolved Netlify config)
         run: npx --yes "$NETLIFY_CLI" build --dry --context "$CONTEXT"
 
@@ -192,6 +324,9 @@ jobs:
           acode=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 "${URL%/}$asset" || true)
           echo "  ${URL%/}$asset → $acode"
           [ "$acode" = "200" ] || { echo "::error::Static asset returned $acode, so the wrong folder was deployed"; exit 1; }
+          icode=$(curl -sS -o /dev/null -I -w '%{http_code}' --max-time 30 "${URL%/}/downloads/Yigly-Setup-x64.exe" || true)
+          echo "  ${URL%/}/downloads/Yigly-Setup-x64.exe → $icode"
+          [ "$icode" = "200" ] || { echo "::error::The Windows installer returned $icode"; exit 1; }
           {
             echo "### ✅ Web deployed to Netlify ($([ "$PUBLISH" = "true" ] && echo production || echo draft))"
             echo "- URL: $URL"

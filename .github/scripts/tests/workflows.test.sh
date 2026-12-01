@@ -76,6 +76,20 @@ problems=$(for p in '"Web/landing/**"' '"shared/basic-check/**"' '"shared/rule-f
 done)
 result "Deploy Web runs when code the site bundles changes" "$problems"
 
+# A Netlify deploy replaces the whole site, so a deploy without the Windows installer deletes the live
+# download (/downloads/Yigly-Setup-x64.exe). Deploy Web must add it, wait for it, check it, and run on
+# Desktop changes so the site always ships the current installer.
+w="$WF/deploy-web.yml"
+problems=$(
+  grep -qxF '      - "Desktop/**"' <<<"$(awk '/^    paths:/{p=1;next} p&&/^      - /{print;next} p&&!/^ *#/{exit}' "$w")" || echo "deploy-web.yml: push paths miss \"Desktop/**\""
+  grep -qE '^    needs: \[.*installer-find.*installer-build.*\]' "$w" || echo "deploy-web.yml: deploy job does not need installer-find and installer-build"
+  grep -qE 'needs\.installer-build\.result == .success.' "$w" || echo "deploy-web.yml: deploy job does not check the installer build result"
+  grep -qF 'public/downloads' "$w" || echo "deploy-web.yml: installer is not copied into Web/landing/public/downloads"
+  grep -qF 'NEXT_PUBLIC_WINDOWS_DOWNLOAD_URL=/downloads/' "$w" || echo "deploy-web.yml: NEXT_PUBLIC_WINDOWS_DOWNLOAD_URL is not set"
+  grep -qF '/downloads/Yigly-Setup-x64.exe' "$w" || echo "deploy-web.yml: smoke test does not check the installer URL"
+)
+result "Deploy Web ships the Windows installer" "$problems"
+
 # CI-9: FROM image@sha256:... (a FROM that names an earlier build stage is exempt).
 problems=$(find "$ROOT" -name Dockerfile -not -path '*/node_modules/*' -print0 | while IFS= read -r -d '' f; do
   awk -v file="${f#"$ROOT"/}" '
