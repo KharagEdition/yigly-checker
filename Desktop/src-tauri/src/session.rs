@@ -18,7 +18,7 @@ use tokio::task::JoinHandle;
 use crate::api::{ApiError, CheckApi, CheckResponse};
 use crate::dictionary::{self as dict, MAX_WORDS_PER_CHECK};
 use crate::dictionary_store::Dictionary;
-use crate::issue::{replace_range, utf16, IssueType, ReviewIssue, WordChange};
+use crate::issue::{changes, follow, replace_range, utf16, Change, Hunk, IssueType, ReviewIssue, WordChange};
 use crate::offsets;
 use crate::text_access::same_text;
 
@@ -288,6 +288,27 @@ fn key(i: &ReviewIssue) -> String {
     format!("{}→{}", i.original, i.replacement)
 }
 
+/// A misspelt English word this device's rules found (Harper's possible issue). It stays when the
+/// AI answers without a fix on that word: the AI often skips obvious misspellings, and the underline
+/// would vanish. Not Tibetan: the server's answer already carries what its Tibetan rules say.
+fn is_rule_spelling(i: &ReviewIssue) -> bool {
+    i.basic && i.options.is_some() && i.kind == IssueType::Spelling && !i.original.chars().any(|c| ('\u{0F00}'..='\u{0FFF}').contains(&c))
+}
+
+/// Whether the AI's fix `ai` is about the words of `rule`: they overlap, or it adds letters at an
+/// end of them (a full stop added after a misspelt word is not about its spelling).
+fn covers(ai: &ReviewIssue, rule: &ReviewIssue) -> bool {
+    (ai.start < rule.end && rule.start < ai.end)
+        || (ai.start == ai.end && (ai.start == rule.start || ai.start == rule.end) && ai.replacement.chars().any(char::is_alphabetic))
+}
+
+/// Whether `i` is still a whole word of `text` (a word typed on to is no longer the one flagged).
+fn whole_word(i: &ReviewIssue, text: &str) -> bool {
+    let units = utf16(text);
+    let letter = |u: Option<&u16>| u.and_then(|&u| char::from_u32(u.into())).is_some_and(char::is_alphabetic);
+    units.get(i.start..i.end) == Some(&utf16(&i.original)[..]) && !(i.start > 0 && letter(units.get(i.start - 1))) && !letter(units.get(i.end))
+}
+
 /// The safe fixes and possible issues of an answer, numbered from 0 (offsets as the server sent them).
 pub(crate) fn to_issues(r: &CheckResponse) -> Vec<ReviewIssue> {
     let fixes = r
@@ -475,11 +496,13 @@ impl Session {
             // the results and follow the app's version of the text.
             if same_text(text, &inner.state.text) {
                 let s = &mut inner.state;
-                s.text = text.into();
+                let before = std::mem::replace(&mut s.text, text.into());
                 if s.checked_text.is_some() {
                     s.checked_text = Some(text.into());
                 }
-                s.issues = ReviewIssue::anchor(std::mem::take(&mut s.issues), text);
+                // Quotes and no-break spaces keep every offset; line endings move them.
+                let issues = std::mem::take(&mut s.issues);
+                s.issues = if utf16(&before).len() == utf16(text).len() { ReviewIssue::anchor(issues, text) } else { follow(issues, &before, text, Change::Known) };
                 drop(inner);
                 self.publish();
                 return true;
@@ -491,7 +514,7 @@ impl Session {
             // Fixes for words the user did not touch stay (like Grammarly's underlines); a fix
             // whose words were edited or are gone is dropped. The new words wait for a check.
             let old = std::mem::take(&mut inner.state);
-            let kept = if old.issues.is_empty() { vec![] } else { ReviewIssue::anchor(old.issues, text) };
+            let kept = if old.issues.is_empty() { vec![] } else { follow(old.issues, &old.text, text, Change::Unknown) };
             inner.state = if kept.is_empty() {
                 SessionState { text: text.into(), ..Default::default() }
             } else {
@@ -786,11 +809,23 @@ impl Session {
                         let (start, end) = (i.start.checked_add(offset)?, i.end.checked_add(offset)?);
                         Some(ReviewIssue { start, end, ..i })
                     });
-                    let found: Vec<ReviewIssue> = dict::drop_touching(ReviewIssue::anchor(on_text.collect(), &text), &text, &words)
-                        .into_iter()
-                        .filter(|i| !inner.dismissed.contains(&key(i)))
+                    let answered = dict::drop_touching(ReviewIssue::anchor(on_text.collect(), &text), &text, &words);
+                    // The rules' misspelt words the AI said nothing about stay, anywhere in the text
+                    // (also outside the part sent). Judged against every AI fix, so one the user
+                    // dismissed does not bring the rules' underline back on the same word.
+                    let kept: Vec<ReviewIssue> = inner
+                        .state
+                        .issues
+                        .iter()
+                        .filter(|r| is_rule_spelling(r) && whole_word(r, &text))
+                        .filter(|r| !inner.dismissed.contains(&key(r)) && !answered.iter().any(|a| covers(a, r)))
+                        .cloned()
                         .collect();
-                    let issues: Vec<ReviewIssue> = found.into_iter().map(|i| ReviewIssue { id: inner.take_id(), ..i }).collect();
+                    let kept = dict::drop_touching(kept, &text, &words);
+                    let found: Vec<ReviewIssue> = answered.into_iter().filter(|i| !inner.dismissed.contains(&key(i))).collect();
+                    let mut issues: Vec<ReviewIssue> = found.into_iter().map(|i| ReviewIssue { id: inner.take_id(), ..i }).collect();
+                    issues.extend(kept);
+                    issues.sort_by_key(|i| i.start);
                     let meta = r.response.meta.clone().unwrap_or_default();
                     let s = &mut inner.state;
                     s.status = CheckStatus::Ready;
@@ -831,26 +866,17 @@ impl Session {
             let new_text = replace_range(&s.text, start, end, &issue.replacement);
             let outcomes = inner.outcomes.clone();
             record(&mut inner.outcomes, &issue, "accepted");
-            let shift = utf16(&issue.replacement).len() as isize - (end - start) as isize;
-            let remaining: Vec<ReviewIssue> = s
-                .issues
-                .iter()
-                .filter(|i| i.id != id)
-                .filter_map(|i| {
-                    if i.start >= end {
-                        Some(ReviewIssue { start: i.start.checked_add_signed(shift)?, end: i.end.checked_add_signed(shift)?, ..i.clone() })
-                    } else {
-                        Some(i.clone())
-                    }
-                })
-                .collect();
+            // The others move with the change; one it overlaps no longer applies.
+            let hunk = Hunk { start, end, len: utf16(&issue.replacement).len() };
+            let remaining: Vec<ReviewIssue> = s.issues.iter().filter(|i| i.id != id).filter_map(|i| i.shifted(&[hunk], Change::Known)).collect();
             let edits = vec![Edit { start, end, original: issue.original.clone(), replacement: issue.replacement.clone() }];
             remember(&mut inner, s.clone(), outcomes, &edits);
             // The new text counts as AI-checked only when the AI had read all of the text before
-            // this accept (the extension's `checkedAfter`). An instant (rules) fix, or an AI fix
-            // kept on words the user did not touch while new words wait for a check, leaves the
-            // text for the AI: the auto-check runs on the new text as it would after typing.
-            let basic = issue.basic || !inner.fully_checked() || remaining.iter().any(|i| i.basic);
+            // this accept (the extension's `checkedAfter`). An instant fix, or an AI fix kept on
+            // words the user did not touch while new words wait for a check, leaves the text for
+            // the AI: the auto-check runs on the new text as it would after typing. A rules' word
+            // kept next to the AI's answer changes nothing here: no second (charged) check for it.
+            let basic = !inner.fully_checked();
             // A check on its way stays on its way (see recheck_after_change); its answer is dropped
             // and the pill leaves "Checking" then (answer_dropped).
             let status = s.status;
@@ -959,9 +985,11 @@ impl Session {
             if edits.is_empty() {
                 return None;
             }
+            // The fixes left in the list move with the edits; one they overlap no longer applies.
+            let hunks: Vec<Hunk> = edits.iter().map(|e| Hunk { start: e.start, end: e.end, len: utf16(&e.replacement).len() }).collect();
+            let mut unapplied: Vec<ReviewIssue> = unapplied.iter().filter_map(|i| i.shifted(&hunks, Change::Known)).collect();
             unapplied.sort_by_key(|i| i.id);
-            // Instant fixes left (possible issues from the rules): the text is not fully AI-checked.
-            only_basic |= all_basic || unapplied.iter().any(|i| i.basic);
+            only_basic |= all_basic;
             let status = s.status;
             remember(&mut inner, s.clone(), outcomes, &edits);
             // Only instant (rules) fixes applied: the AI has still not read the text (see accept).
@@ -1024,11 +1052,12 @@ impl Session {
             let step = if forward { inner.redo.pop_back()? } else { inner.undo.pop_back()? };
             let current = inner.state.clone();
             Self::cancel(&mut inner);
-            // The field's text may have been reworded by the app since (line endings, Word's
-            // quotes): then the step's edits no longer line up, and one diff is written instead.
-            let edits = match apply_edits(&current.text, &step.edits) {
-                Some(t) if t == step.state.text => step.edits,
-                _ => Applied::diff(&current.text, &step.state.text).edits,
+            // The field's text may have been reworded by the app since (a no-break space, Word's
+            // quotes): the step's edits take the words as they are now. When they no longer line
+            // up at all, the differences are written one by one.
+            let edits = match edits_on(&current.text, &step.edits) {
+                Some((edits, t)) if same_text(&t, &step.state.text) => edits,
+                _ => edits_between(&current.text, &step.state.text),
             };
             let back = Step { state: current.clone(), outcomes: inner.outcomes.clone(), edits: invert(&edits) };
             if forward {
@@ -1095,7 +1124,7 @@ impl Session {
     }
 
     /// A write failed after part of it went into the field: the field now holds `now`, neither
-    /// `before` nor the change. The fixes from `snap` stay (placed on `now`), and Undo puts
+    /// `before` nor the change. The fixes from `snap` on words that did not change stay, and Undo puts
     /// `before` back, so the user is never left with a half-changed text and no way back.
     pub fn keep_partial(&self, snap: Snapshot, before: &str, now: &str) {
         {
@@ -1105,13 +1134,14 @@ impl Session {
             inner.undo = snap.undo;
             inner.redo = snap.redo;
             // Undo puts `before` back, with the fixes that were showing for it. What went in is
-            // not known edit by edit: one diff takes it back.
-            let back = Step { state: SessionState { text: before.into(), ..snap.state.clone() }, outcomes: snap.outcomes, edits: Applied::diff(now, before).edits };
+            // read from the field, and taken back difference by difference: one span from the first
+            // to the last would write over the lines between them.
+            let back = Step { state: SessionState { text: before.into(), ..snap.state.clone() }, outcomes: snap.outcomes, edits: edits_between(now, before) };
             push_undo(&mut inner, back);
             inner.redo.clear();
             inner.revision += 1;
             let old = snap.state;
-            let issues = ReviewIssue::anchor(old.issues, now);
+            let issues = follow(old.issues, &old.text, now, Change::Unknown);
             inner.state = SessionState {
                 text: now.into(),
                 status: if issues.is_empty() { CheckStatus::Idle } else { CheckStatus::Ready },
@@ -1292,7 +1322,40 @@ fn push_undo(inner: &mut Inner, step: Step) {
     }
 }
 
+/// The differences from `from` to `to`, word by word, last first: all offsets in `from`.
+fn edits_between(from: &str, to: &str) -> Vec<Edit> {
+    let (a, b) = (utf16(from), utf16(to));
+    let mut delta: isize = 0;
+    let mut out: Vec<Edit> = changes(from, to)
+        .into_iter()
+        .filter_map(|h| {
+            let at = h.start.checked_add_signed(delta)?;
+            delta += h.len as isize - (h.end - h.start) as isize;
+            Some(Edit { start: h.start, end: h.end, original: String::from_utf16_lossy(&a[h.start..h.end]), replacement: String::from_utf16_lossy(b.get(at..at + h.len)?) })
+        })
+        .collect();
+    out.reverse();
+    out
+}
+
+/// `edits` with each `original` as `text` shows it now (the app's own quotes and no-break spaces),
+/// and the text after them; None when one is not there.
+fn edits_on(text: &str, edits: &[Edit]) -> Option<(Vec<Edit>, String)> {
+    let mut units = utf16(text);
+    let mut out = Vec::with_capacity(edits.len());
+    for e in edits {
+        let now = String::from_utf16_lossy(units.get(e.start..e.end)?);
+        if now != e.original && (utf16(&now).len() != utf16(&e.original).len() || !same_text(&format!("{now}."), &format!("{}.", e.original))) {
+            return None;
+        }
+        units.splice(e.start..e.end, utf16(&e.replacement));
+        out.push(Edit { original: now, ..e.clone() });
+    }
+    Some((out, String::from_utf16_lossy(&units)))
+}
+
 /// `text` after `edits` (each on the text the one before left), or None when one does not match.
+#[cfg(test)]
 fn apply_edits(text: &str, edits: &[Edit]) -> Option<String> {
     let mut units = utf16(text);
     for e in edits {
@@ -2254,6 +2317,104 @@ I has a apple", "fine text. ".repeat(100)); // 1 100 chars, two paragraphs
         assert!(st.issues.iter().all(|i| !i.basic));
     }
 
+    /// The rules' misspelt words (Harper's possible issues) of `t`: (word, first option).
+    fn spelling_answer(t: &str, words: &[(&str, &str)]) -> CheckResponse {
+        let possible_issues = words
+            .iter()
+            .map(|(w, option)| {
+                let c = correction(t, w, option);
+                crate::api::PossibleIssue {
+                    error_type: "spelling".into(),
+                    original: c.original,
+                    options: vec![c.replacement],
+                    start_index: c.start_index,
+                    end_index: c.end_index,
+                    explanation: String::new(),
+                }
+            })
+            .collect();
+        CheckResponse { possible_issues, ..rules_answer(t, &[]) }
+    }
+
+    const TYPOS: &str = "I has speeling chekcing and flickeing";
+
+    fn originals(s: &Session) -> Vec<(String, bool)> {
+        s.state().issues.iter().map(|i| (i.original.clone(), i.basic)).collect()
+    }
+
+    // Owner report: obvious misspellings lost their underline once the AI answered without them.
+    #[tokio::test(start_paused = true)]
+    async fn a_rules_misspelling_the_ai_skips_stays_after_its_answer() {
+        let api = answering(|t| vec![correction(t, "has", "have"), correction(t, "chekcing", "checking")]);
+        let s = session(api);
+        s.set_text(TYPOS);
+        s.set_instant(TYPOS, &spelling_answer(TYPOS, &[("speeling", "spelling"), ("chekcing", "checking"), ("flickeing", "flickering")]));
+        let before = s.state().issues.iter().find(|i| i.original == "speeling").unwrap().id;
+        settle().await;
+        let st = s.state();
+        assert_eq!(st.status, CheckStatus::Ready);
+        let expected = [("has", false), ("speeling", true), ("chekcing", false), ("flickeing", true)];
+        assert_eq!(originals(&s), expected.map(|(o, b)| (o.to_string(), b)));
+        let kept = st.issues.iter().find(|i| i.original == "speeling").unwrap();
+        assert!(kept.options.is_some() && kept.id == before, "still a possible issue, same card");
+        let ids: HashSet<u32> = st.issues.iter().map(|i| i.id).collect();
+        assert_eq!(ids.len(), st.issues.len());
+        assert!(s.suggestion_report().iter().all(|r| r.original == "has" || r.original == "chekcing"), "not the AI's output");
+        // Accept all leaves them for the user.
+        let applied = s.accept_all().expect("applied");
+        assert_eq!(applied.after, "I have speeling checking and flickeing");
+        assert_eq!(originals(&s), [("speeling".to_string(), true), ("flickeing".to_string(), true)]);
+        assert_eq!(s.state().checked_text.as_deref(), Some(applied.after.as_str()));
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn kept_misspellings_cause_no_new_check_and_follow_later_edits() {
+        let api = answering(|t| if t.contains("has") { vec![correction(t, "has", "have")] } else { vec![] });
+        let s = session(api.clone());
+        s.set_text(TYPOS);
+        s.set_instant(TYPOS, &spelling_answer(TYPOS, &[("speeling", "spelling"), ("flickeing", "flickering")]));
+        settle().await;
+        let has = s.state().issues.iter().find(|i| i.original == "has").unwrap().id;
+        s.accept(has, None).expect("applied");
+        let word = s.state().issues.iter().find(|i| i.original == "speeling").unwrap().id;
+        let applied = s.accept(word, Some("spelling")).expect("applied");
+        settle().await;
+        assert_eq!(api.calls.load(Ordering::SeqCst), 1, "no second (charged) check");
+        assert_eq!(s.state().checked_text.as_deref(), Some(applied.after.as_str()));
+        // A later edit: the other word's underline stays, then the rules read the new text.
+        let typed = format!("{} agian", applied.after);
+        s.set_text(&typed);
+        assert_eq!(originals(&s), [("flickeing".to_string(), true)]);
+        assert!(s.set_instant(&typed, &spelling_answer(&typed, &[("flickeing", "flickering"), ("agian", "again")])));
+        assert_eq!(s.state().issues.len(), 2);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn kept_misspellings_stay_outside_the_checked_part_of_a_long_text() {
+        let long = format!("speeling {}\nchekcing end", "word ".repeat(WINDOW_CHARS / 5));
+        let s = session(answering(|_| vec![]));
+        s.set_text_at(&long, Some(utf16(&long).len()));
+        s.set_instant(&long, &spelling_answer(&long, &[("speeling", "spelling"), ("chekcing", "checking")]));
+        settle().await;
+        assert!(!s.state().checked_part.unwrap().contains("speeling"));
+        assert_eq!(originals(&s), [("speeling".to_string(), true), ("chekcing".to_string(), true)]);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_dismissed_misspelling_or_one_the_ai_adds_letters_to_is_not_kept() {
+        let s = session(answering(|t| {
+            let at = utf16(&t[..t.find("appd").unwrap() + 4]).len();
+            vec![Correction { start_index: at, end_index: at, original: String::new(), replacement: "ed".into(), ..correction(t, "appd", "x") }]
+        }));
+        let t = "my appd speeling is bad";
+        s.set_text(t);
+        s.set_instant(t, &spelling_answer(t, &[("appd", "app"), ("speeling", "spelling")]));
+        let id = s.state().issues.iter().find(|i| i.original == "speeling").unwrap().id;
+        s.dismiss(id);
+        settle().await;
+        assert!(s.state().issues.iter().all(|i| !i.basic), "{:?}", originals(&s));
+    }
+
     #[tokio::test(start_paused = true)]
     async fn an_instant_answer_for_old_or_ai_checked_text_is_ignored() {
         let s = session(fake());
@@ -2853,5 +3014,131 @@ mod dictionary_tests {
         let card = cards(&s.state());
         assert_eq!(card[0].dictionary_word.as_deref(), Some("teh"), "one valid word: the card can add it");
         assert!(!card[0].offer_add, "the assistant fills the question in");
+    }
+}
+
+/// Suggestions left after a change (owner report 2026-12-01: after a half-finished Accept all the
+/// card offered "format → fothat rmat", "written → writtenadd", "Safety → SAfety", "have to → to").
+#[cfg(test)]
+mod stale_tests {
+    use super::*;
+    use crate::api::{CheckResult, Correction};
+    use async_trait::async_trait;
+
+    /// Answers every check with these (start, original, replacement) fixes.
+    struct Fixed(Vec<(usize, &'static str, &'static str)>);
+
+    #[async_trait]
+    impl CheckApi for Fixed {
+        async fn check(&self, text: &str) -> Result<CheckResult, ApiError> {
+            let corrections = self
+                .0
+                .iter()
+                .map(|&(start, original, replacement)| Correction {
+                    error_type: "grammar".into(),
+                    original: original.into(),
+                    replacement: replacement.into(),
+                    start_index: start,
+                    end_index: start + utf16(original).len(),
+                    explanation: "fix".into(),
+                    confidence: 0.9,
+                    group_id: None,
+                })
+                .collect();
+            let response = CheckResponse { original: text.into(), corrections, possible_issues: vec![], honorific_register: None, meta: None, selection: None, fallback: None, fair_use: None };
+            Ok(CheckResult { response, request_id: "req-1".into() })
+        }
+    }
+
+    async fn checked(text: &str, fixes: Vec<(usize, &'static str, &'static str)>) -> Session {
+        let s = Session::new(Arc::new(Fixed(fixes)), Handle::current(), Arc::new(|_| {}));
+        s.set_text(text);
+        s.check(TRIGGER_BUTTON);
+        tokio::time::sleep(Duration::from_secs(2)).await;
+        s
+    }
+
+    /// What each card would show: the whole word before and after.
+    fn shown(s: &Session) -> Vec<(String, String)> {
+        cards(&s.state()).into_iter().map(|c| (c.word.before, c.word.after)).collect()
+    }
+
+    fn places(s: &Session) -> Vec<(usize, String)> {
+        s.state().issues.into_iter().map(|i| (i.start, i.original)).collect()
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn accept_all_moves_an_insertion_it_leaves_in_the_list() {
+        // Was: "format → fothat rmat".
+        let s = checked("I tthinkk format is fine", vec![(2, "tthinkk", "think"), (10, "", "that ")]).await;
+        let skip = s.state().issues[1].id;
+        s.accept_all_but(&[skip]).unwrap();
+        assert_eq!(s.state().text, "I think format is fine");
+        assert_eq!(places(&s), vec![(8, String::new())], "before \"format\", not inside it: {:?}", shown(&s));
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn an_insertion_follows_text_typed_before_it_or_goes() {
+        // Was: "written → writtenadd".
+        let s = checked("Well, we can to the list", vec![(13, "", "add ")]).await;
+        s.set_text("I had written. Well, we can to the list");
+        assert_eq!(places(&s), vec![(28, String::new())], "{:?}", shown(&s));
+        // Typing right at the place leaves nothing to guess from: the insertion goes.
+        s.set_text("I had written. Well, we can now to the list");
+        assert!(s.state().issues.is_empty(), "{:?}", shown(&s));
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_short_fix_is_never_moved_into_another_word() {
+        // Was: "Safety → SAfety".
+        let s = checked("We saw a dog", vec![(7, "a", "A")]).await;
+        s.set_text("Safety first. We saw a dog");
+        assert_eq!(places(&s), vec![(21, "a".to_string())], "{:?}", shown(&s));
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_fix_that_already_went_in_is_not_moved_to_another_copy() {
+        // Was: "have to → to".
+        let before = "You have to to go. They have to wait.";
+        let s = checked(before, vec![(4, "have to", "to")]).await;
+        let snap = s.snapshot();
+        s.accept_all().unwrap();
+        s.keep_partial(snap, before, "You to to go. They have to wait.");
+        assert!(s.state().issues.is_empty(), "{:?}", shown(&s));
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn undo_after_a_half_written_change_never_writes_across_lines() {
+        let before = "teh cat\nsat here\nform there";
+        let s = checked(before, vec![(0, "teh", "the"), (17, "form", "from")]).await;
+        let snap = s.snapshot();
+        s.accept_all().unwrap();
+        s.keep_partial(snap, before, "the cat\nsat here\nfromm there");
+        let back = s.undo().unwrap();
+        assert_eq!(back.after, before);
+        assert_eq!(back.edits.len(), 2, "{back:?}");
+        assert!(back.edits.iter().all(|e| !e.original.contains('\n') && !e.replacement.contains('\n')), "{back:?}");
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn undo_takes_the_words_as_the_app_shows_them() {
+        let s = checked("say teh word\nand form here", vec![(4, "teh", "the one"), (17, "form", "from")]).await;
+        s.accept_all().unwrap();
+        // The app turned the typed space into a no-break space.
+        s.set_text("say the\u{a0}one word\nand from here");
+        let back = s.undo().unwrap();
+        assert_eq!(back.edits.len(), 2, "{back:?}");
+        assert!(back.edits.iter().any(|e| e.original == "the\u{a0}one"), "{back:?}");
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_half_written_change_moves_the_fixes_it_did_not_reach() {
+        let before = "teh cat saw a dog and it ran form the garden";
+        let s = checked(before, vec![(0, "teh", "the one"), (12, "a", "A"), (29, "", "away ")]).await;
+        let snap = s.snapshot();
+        s.accept_all().unwrap();
+        // Only the first fix landed.
+        s.keep_partial(snap, before, "the one cat saw a dog and it ran form the garden");
+        assert_eq!(places(&s), vec![(16, "a".to_string()), (33, String::new())], "{:?}", shown(&s));
     }
 }

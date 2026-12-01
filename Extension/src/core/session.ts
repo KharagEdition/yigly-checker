@@ -14,12 +14,14 @@ import type { Correction, PossibleIssue } from "./api-types";
 import {
   acceptableReplacement,
   anchor,
+  follow,
   issueTypeFromErrorType,
   keepsListMarkers,
   locateIn,
   replaceRange,
   rustTrim,
   rustTrimEnd,
+  shifted,
   wordChange,
   type ReviewIssue,
 } from "./issue";
@@ -44,7 +46,7 @@ export const MIN_CHARS = 6;
 /** How many changes Undo can step back through. */
 export const MAX_HISTORY = 20;
 /** Underlines drawn at most per field (Desktop `text_access/windows.rs` MAX_MARKS). */
-export const MAX_MARKS = 40;
+export const MAX_MARKS = 100;
 /** How many other fields keep their fixes, and for how long. */
 export const PARKED_FIELDS = 10;
 export const PARKED_FOR_MS = 60 * 60 * 1000;
@@ -294,25 +296,16 @@ export function toIssues(r: CheckAnswer): ReviewIssue[] {
 }
 
 /**
- * The fixes with offsets moved past the one edit that turns `before` into `after`: fixes after it
- * shift by its length; fixes before it stay; fixes it touches keep their offsets for anchor to
- * judge. Anchor still checks every fix against the text.
+ * The fixes on `after`, moved through what the user changed in `before`; one a change overlaps is
+ * dropped (see `follow`).
  *
  * A fix that adds text right after its words (`རེད` → `རེད།`, Harper's `Hello` → `Hello,`) is about
- * that very place, so it is dropped when the user types there: its words are still in the text and
- * anchor would keep it, and Accept would then add the shad or comma in the middle of what was typed.
- * The same for a fix that adds text right before its words and an edit there.
+ * that very place, so it is dropped when the user types there: its words are still in the text, and
+ * Accept would then add the shad or comma in the middle of what was typed. The same for a fix that
+ * adds text right before its words and an edit there.
  */
 export function followEdit(issues: ReviewIssue[], before: string, after: string): ReviewIssue[] {
-  const edit = diff(before, after).edits[0];
-  if (!edit) return issues;
-  const touchesAddedText = (i: ReviewIssue) =>
-    i.replacement.length > i.original.length &&
-    ((edit.start === i.end && i.replacement.startsWith(i.original)) || (edit.end === i.start && i.replacement.endsWith(i.original)));
-  const live = issues.filter((i) => !touchesAddedText(i));
-  const shift = edit.replacement.length - (edit.end - edit.start);
-  if (shift === 0) return live;
-  return live.map((i) => (i.start >= edit.end ? { ...i, start: i.start + shift, end: i.end + shift } : i));
+  return follow(issues, before, after, "unknown");
 }
 
 /**
@@ -360,6 +353,27 @@ export function dictionaryWordFor(issue: ReviewIssue, text: string): string | nu
 function maxCharsOf(e: CheckError): number | null {
   const m = e.details?.maxChars;
   return typeof m === "number" && Number.isSafeInteger(m) && m >= 0 ? m : null;
+}
+
+/**
+ * A misspelt English word the basic check found (Harper's possible issue). It stays when the full
+ * check answers without a fix on that word: the AI often skips obvious misspellings, and the
+ * underline would vanish. Not Tibetan: the server's answer carries what its Tibetan rules say.
+ * Port of `is_rule_spelling` in Desktop/src-tauri/src/session.rs (with `covers`, `wholeWord`).
+ */
+function isRuleSpelling(i: ReviewIssue): boolean {
+  return i.basic === true && i.options !== undefined && i.type === "spelling" && !/[\u0F00-\u0FFF]/.test(i.original);
+}
+
+/** Whether the AI's fix is about the words of `rule`: they overlap, or it adds letters at an end of them. */
+function covers(ai: ReviewIssue, rule: ReviewIssue): boolean {
+  if (ai.start < rule.end && rule.start < ai.end) return true;
+  return ai.start === ai.end && (ai.start === rule.start || ai.start === rule.end) && /\p{L}/u.test(ai.replacement);
+}
+
+/** Whether `i` is still a whole word of `text` (a word typed on to is no longer the one flagged). */
+function wholeWord(i: ReviewIssue, text: string): boolean {
+  return text.slice(i.start, i.end) === i.original && !/\p{L}$/u.test(text.slice(0, i.start)) && !/^\p{L}/u.test(text.slice(i.end));
 }
 
 export interface Snapshot {
@@ -472,9 +486,11 @@ export class CheckSession {
     // results and follow the editor's version of the text.
     if (sameText(text, this.st.text)) {
       const s = this.st;
+      const before = s.text;
       s.text = text;
       if (s.checkedText !== null) s.checkedText = text;
-      s.issues = anchor(s.issues, text);
+      // Quotes and no-break spaces keep every offset; line endings move them.
+      s.issues = anchor(before.length === text.length ? s.issues : follow(s.issues, before, text, "known"), text);
       return null;
     }
     this.cancel();
@@ -581,11 +597,15 @@ export class CheckSession {
       const r = outcome.response;
       const onText = toFieldOffsets(toIssues(r), req.part, r.original ?? "", req.offset);
       s.status = "ready";
-      s.issues = withoutWords(
-        anchor(onText, req.text).filter((i) => !this.dismissed.has(keyOf(i))),
-        req.text,
-        this.words,
-      );
+      const answered = anchor(onText, req.text);
+      const found = answered.filter((i) => !this.dismissed.has(keyOf(i)));
+      // The basic check's misspelt words the AI said nothing about stay, also outside the part
+      // sent. Judged against every AI fix, so a dismissed one does not bring the underline back.
+      let next = found.reduce((m, i) => Math.max(m, i.id + 1), 0);
+      const kept = s.issues
+        .filter((r) => isRuleSpelling(r) && wholeWord(r, req.text) && !this.dismissed.has(keyOf(r)) && !answered.some((a) => covers(a, r)))
+        .map((r): ReviewIssue => ({ ...r, id: next++ }));
+      s.issues = withoutWords([...found, ...kept].sort((a, b) => a.start - b.start), req.text, this.words);
       s.honorific = r.honorificRegister ?? null;
       s.checkedText = req.text;
       s.requestId = outcome.requestId;
@@ -731,18 +751,12 @@ export class CheckSession {
     const [start, end] = at;
     const newText = replaceRange(s.text, start, end, issue.replacement);
     this.record(issue, "accepted");
-    const shift = issue.replacement.length - (end - start);
+    // The others move with the change; one it overlaps no longer applies.
+    const hunk = { start, end, len: issue.replacement.length };
     const remaining: ReviewIssue[] = [];
     for (const i of s.issues) {
-      if (i.id === id) continue;
-      if (i.start >= end) {
-        const ns = i.start + shift;
-        const ne = i.end + shift;
-        if (ns < 0 || ne < 0) continue; // Rust `checked_add_signed` fails below zero
-        remaining.push({ ...i, start: ns, end: ne });
-      } else {
-        remaining.push({ ...i });
-      }
+      const moved = i.id === id ? null : shifted(i, [hunk], "known");
+      if (moved) remaining.push(moved);
     }
     this.remember(s.text);
     this.st = {
@@ -820,12 +834,19 @@ export class CheckSession {
       }
     }
     if (edits.length === 0) return null;
-    unapplied.sort((a, b) => a.id - b.id);
+    // The fixes left in the list move with the edits; one they overlap no longer applies.
+    const hunks = edits.map((e) => ({ start: e.start, end: e.end, len: e.replacement.length }));
+    const left: ReviewIssue[] = [];
+    for (const i of unapplied) {
+      const moved = shifted(i, hunks, "known");
+      if (moved) left.push(moved);
+    }
+    left.sort((a, b) => a.id - b.id);
     this.remember(s.text);
     // Edits run back to front, so each one's offsets hold on the window as moved by the ones before.
     let checkedWindow = s.checkedWindow;
     for (const ed of edits) checkedWindow = shiftWindow(checkedWindow, ed.start, ed.end, ed.replacement.length);
-    this.st = { ...s, checkedWindow, text, issues: unapplied, checkedText: checkedAfter(s, text), undoText: s.text, redoText: null, status: "ready" };
+    this.st = { ...s, checkedWindow, text, issues: left, checkedText: checkedAfter(s, text), undoText: s.text, redoText: null, status: "ready" };
     return { before: s.text, after: text, edits };
   }
 

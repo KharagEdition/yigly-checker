@@ -34,6 +34,10 @@ code and Wylie are left alone (`backend/src/utils/basic-check/harper-lints.ts` `
 `everyday` group of the hand-written file holds everyday South Asian words English text uses (chai,
 roti, puja, kurta), so they are not underlined.
 
+A line with half or more unknown words is still English when most of them look like a slip in an
+English word (`looksEnglish`, since 2026-12-01). The misspelt words the AI answer says nothing about
+stay underlined after the AI check (web, extension, desktop).
+
 A first run on 394 fresh (not yet reviewed) cases is in `docs/ai-models/HARPER-SPELLING-FRESH-CASES.md`:
 with the list, no listed word is flagged, but Indian and Nepali words that are not listed (puja, biryani,
 Siliguri) and lowercase Tibetan terms listed only with a capital (gompa, khata) still are.

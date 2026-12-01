@@ -286,10 +286,15 @@ button:disabled {
   line-height: 1;
 }
 
+/* The body is exactly as wide inside whether it scrolls or not (`fits`): if a few pixels came and
+   went, a row of buttons wrapped in one state only, the height changed, `fits` flipped back and the
+   card flickered for ever. So the scrollbar's gutter is always kept, and the right padding is small:
+   the scrollbar's own gap is the rest. */
 .panel-body {
   flex: 1;
   overflow-y: auto;
-  padding: 10px;
+  scrollbar-gutter: stable;
+  padding: 10px 2px 10px 10px;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -737,11 +742,6 @@ button:disabled {
   font-size: var(--fs-12);
 }
 
-/* While the body scrolls, its right padding is smaller: the scrollbar's own gap is the rest. */
-.panel:not(.fits) .panel-body {
-  padding-right: 2px;
-}
-
 .stack {
   display: flex;
   flex-direction: column;
@@ -777,10 +777,12 @@ button:disabled {
   opacity: 0.9;
 }
 
-/* The card for one hovered word. */
+/* The card for one hovered word: it never shows a scrollbar, so it keeps no gutter for one. */
 .panel.word .panel-body {
   padding-top: 4px;
+  padding-right: 10px;
   overflow: hidden;
+  scrollbar-gutter: auto;
 }
 
 /* Items keep their natural height, so the window can measure and fit them (no squeeze-then-shrink loop). */

@@ -92,6 +92,25 @@ describe("the instant check in the editor", () => {
     expect(result.current.issues[0]!.basic).toBeUndefined();
   });
 
+  // Owner report: obvious misspellings lost their underline once the AI answered without them.
+  it("keeps the instant check's misspelt words that the AI answer says nothing about", async () => {
+    const text = "She go speeling chekcing.";
+    const spelt = (original: string, option: string) => ({ error_type: "spelling", original, options: [option], start_index: text.indexOf(original), end_index: text.indexOf(original) + original.length, explanation: "x" });
+    basic.check.mockResolvedValue({ original: text, corrections: [], possibleIssues: [spelt("speeling", "spelling"), spelt("chekcing", "checking")] });
+    editor.commands.setContent(`<p>${text}</p>`);
+    const { result } = mount();
+    await waitFor(() => expect(result.current.issues).toHaveLength(2), { timeout: 1200 });
+    const fix = (original: string, replacement: string) => ({ error_type: "grammar", original, replacement, start_index: text.indexOf(original), end_index: text.indexOf(original) + original.length, explanation: "x", confidence: 0.9 });
+    api.checkGrammar.mockResolvedValue(aiAnswer([fix("go", "goes"), fix("chekcing", "checking")]));
+    act(() => result.current.checkNow());
+    await waitFor(() => expect(result.current.issues.some((i) => !i.basic)).toBe(true));
+    expect(result.current.issues.map((i) => [i.original, i.basic ?? false, i.possible ?? false])).toEqual([
+      ["go", false, false],
+      ["speeling", true, true],
+      ["chekcing", false, false],
+    ]);
+  });
+
   it("accepting an instant fix still leaves the paragraph for the AI check", async () => {
     const { result } = mount();
     await waitFor(() => expect(result.current.issues).toHaveLength(1), { timeout: 1200 });

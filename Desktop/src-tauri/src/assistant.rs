@@ -165,6 +165,8 @@ pub struct Assistant {
     focus_issue: Mutex<Option<u32>>,
     /// The card sits at this word instead of at the pill.
     card_anchor: Mutex<Option<Rect>>,
+    /// The card went above the word at [Self::card_anchor] at its own height: it stays there.
+    card_above: AtomicBool,
     /// The card was opened by a hover: it closes when the mouse leaves word and card.
     hover_opened: AtomicBool,
     /// The card's feedback form is open (the card has the keyboard): the mouse leaving does not
@@ -285,6 +287,7 @@ impl Assistant {
             marks: Mutex::new(vec![]),
             focus_issue: Mutex::new(None),
             card_anchor: Mutex::new(None),
+            card_above: AtomicBool::new(false),
             hover_opened: AtomicBool::new(false),
             card_form: AtomicBool::new(false),
             card_adding: AtomicBool::new(false),
@@ -503,6 +506,13 @@ impl Assistant {
     }
 
     fn place_card(&self) {
+        self.place_card_at(false);
+    }
+
+    /// Places the card. `sized`: its height is the one its content just asked for, so the side of
+    /// the word it takes now is the side it keeps (before that, the window can still have the last
+    /// card's height).
+    fn place_card_at(&self, sized: bool) {
         let (Some(pill), Some(card)) = (self.window(PILL), self.window(CARD)) else { return };
         let Ok(p) = pill.outer_position() else { return };
         let (pw, ph) = Self::size_of(&pill);
@@ -515,7 +525,11 @@ impl Assistant {
         let anchor = *self.card_anchor.lock().unwrap();
         if let Some(word) = anchor {
             let area = self.work_area(word.x, word.y);
-            let (x, y) = placement::card_at_word(word, Self::size_of(&card), area);
+            let was_above = self.card_above.load(Ordering::SeqCst);
+            let (x, y, above) = placement::card_at_word_from(word, Self::size_of(&card), area, was_above);
+            if sized {
+                self.card_above.store(above, Ordering::SeqCst);
+            }
             let _ = card.set_position(PhysicalPosition::new(x, y));
             return;
         }
@@ -592,7 +606,7 @@ impl Assistant {
             let _ = card.set_size(LogicalSize::new(CARD_WIDTH, height));
         }
         if self.card_open.load(Ordering::SeqCst) {
-            self.place_card();
+            self.place_card_at(true);
         }
     }
 
@@ -624,6 +638,7 @@ impl Assistant {
     /// Opens the small card for one underlined fix, at its word.
     fn open_card_for(&self, id: u32, word: Rect) {
         *self.focus_issue.lock().unwrap() = Some(id);
+        self.card_above.store(false, Ordering::SeqCst);
         *self.card_anchor.lock().unwrap() = Some(word);
         self.hover_opened.store(true, Ordering::SeqCst);
         self.open_card();

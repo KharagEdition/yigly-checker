@@ -270,6 +270,17 @@ function toBatches(texts: string[], limit: number): string[][] {
   return batches;
 }
 
+/**
+ * True for a misspelt English word the instant check found (a possible issue) that no AI suggestion in
+ * `ai` is about: it stays when the AI answers, which often skips obvious misspellings. An AI suggestion
+ * is about it when they overlap, or it adds letters at an end of it. Same rule as the extension and the
+ * desktop app (Extension/src/core/session.ts isRuleSpelling).
+ */
+function keptSpelling(i: ReviewIssue, ai: ReviewIssue[]): boolean {
+  if (!i.basic || !i.possible || i.type !== "spelling" || /[\u0F00-\u0FFF]/.test(i.original)) return false;
+  return !ai.some((a) => (a.from < i.to && i.from < a.to) || (a.from === a.to && (a.from === i.from || a.from === i.to) && /\p{L}/u.test(a.suggestion)));
+}
+
 let nextId = 0;
 
 function toIssue(block: Block, st: Stored, check?: ReviewIssue["check"], basic?: boolean): ReviewIssue {
@@ -497,7 +508,7 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
         // The AI's saved answer replaces any instant-check suggestions in the same paragraphs, also when
         // it had no suggestions at all (as a fresh answer with none does).
         const inRestored = (i: ReviewIssue) => restoredBlocks.some((b) => i.from > b.pos && i.to < b.pos + b.node.nodeSize);
-        setIssues((prev) => [...prev.filter((i) => !(i.basic && inRestored(i))), ...restored].sort((a, b) => a.from - b.from));
+        setIssues((prev) => [...prev.filter((i) => !(i.basic && inRestored(i)) || keptSpelling(i, restored)), ...restored].sort((a, b) => a.from - b.from));
         setCheckedAt((d) => d ?? new Date());
       }
       if (!pending.length) {
@@ -623,6 +634,8 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
     const current = blocks(ed.state.doc);
     const used = new Set<number>();
     const found: ReviewIssue[] = [];
+    /** Every suggestion of the answer, dismissed ones too. */
+    const answered: ReviewIssue[] = [];
     const c = getCache();
     if (!rulesOnly) noteVersion(c, version);
     const now = Date.now();
@@ -657,6 +670,7 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
       used.add(bi);
       // The server filters too; this is the guarantee for every answer shown (a word added meanwhile).
       for (const st of withoutDictionaryWords(paraText, stored, words())) {
+        answered.push(toIssue(current[bi], st));
         if (dismissed.current.has(signature({ type: st.type, original: st.o, suggestion: st.r }))) continue;
         found.push(rulesOnly ? toIssue(current[bi], st, undefined, true) : toIssue(current[bi], st, check));
       }
@@ -672,7 +686,7 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
       return fresh.length;
     }
     const covered = (pos: number) => batch.some((t) => current.find((b) => b.text === t && pos > b.pos && pos < b.pos + b.node.nodeSize));
-    setIssues((prev) => [...prev.filter((i) => !covered(i.from)), ...found].sort((a, b) => a.from - b.from));
+    setIssues((prev) => [...prev.filter((i) => !covered(i.from) || keptSpelling(i, answered)), ...found].sort((a, b) => a.from - b.from));
     return found.length;
   }
 
