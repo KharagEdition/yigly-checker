@@ -112,6 +112,44 @@ describe("looksEnglish", () => {
   });
 });
 
+describe("a typo-heavy line with the real Harper (owner report: no underline at all)", () => {
+  const harper = new LocalLinter({ binary: binaryInlined, dialect: Dialect.British });
+  const ready = harper.setup().then(() => harper.importWords(himalayanWords()));
+  const linter = async (): Promise<Linter> => {
+    await ready;
+    return { lint: (t) => harper.lint(t, { language: "plaintext" }) };
+  };
+  const spelt = async (text: string) => ((await basicCheck(linter, text)).possibleIssues ?? []).map((p) => p.original);
+
+  it("flags the misspelt words although most words are unknown", { timeout: 60_000 }, async () => {
+    // "windoes" is a Typo lint to Harper ("win does"), which is not shown.
+    expect(await spelt("so whcih windoes speeling chekcing scrreenhot flickeing appd chrashed")).toEqual(["whcih", "speeling", "chekcing", "scrreenhot", "flickeing", "appd", "chrashed"]);
+    expect(await spelt("whcih speeling chekcing invistigate chrashed suggeting scrreenhot flickeing")).toHaveLength(8);
+  });
+
+  it("still shows nothing for other languages in Latin letters", { timeout: 60_000 }, async () => {
+    for (const text of [
+      "bkra shis bde legs, thugs rje che",
+      "kyerang kusu debo yinbe",
+      "tashi delek kusho la, kerang kusu debo yinpe",
+      "aap kaise ho mera naam kya hai",
+      "mujhe nahi pata ki wo kahan gaya",
+      "ma timilai maya garchu",
+      "je ne sais pas ce que tu veux dire",
+      "la situacion economica es muy importante",
+      "una solucion diferente para este problema",
+      "necesitamos informacion adicional sobre el documento",
+      "die organisation braucht neue informationen",
+      "saya tidak tahu apa yang kamu maksud",
+      "habari yako leo rafiki yangu",
+    ]) {
+      const r = await basicCheck(linter, text);
+      expect(r.corrections, text).toEqual([]);
+      expect(r.possibleIssues ?? [], text).toEqual([]);
+    }
+  });
+});
+
 describe("basicCheck with a fake Harper", () => {
   it("returns spelling as possibleIssues next to the fixes, and the personal dictionary removes a word", async () => {
     const text = "what we need is to test loally";

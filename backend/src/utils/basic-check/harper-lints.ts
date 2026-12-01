@@ -115,16 +115,67 @@ function errorType(kind: string): LintCorrection["error_type"] {
 }
 
 /**
- * Harper's lints are about English only when most words are English: when half or more of the
- * words (at least three) are unknown to it (Spelling, or Typo: "shis" → "sh is"), the text is
- * something else written in Latin letters (Wylie "bkra shis bde legs", Nepali, a list of names) and
- * nothing is shown. A sentence with that many typos is left to the AI check.
+ * Harper's lints are about English only when most words are English. With fewer than half of the
+ * words (of at least three) unknown to it (Spelling, or Typo: "shis" → "sh is"), the text is
+ * English. With half or more unknown, a typo-heavy English line ("whcih speeling chekcing") is told
+ * from other text in Latin letters (Wylie "bkra shis bde legs", Nepali, a list of names) by the
+ * suggestions: it is English only when most of the unknown words look like a slip in an English
+ * word (likelyTypo). Otherwise nothing is shown.
  */
 export function looksEnglish(text: string, lints: LintLike[]): boolean {
   const words = text.match(/\p{L}+/gu)?.length ?? 0;
   if (words < 3) return true;
-  const unknown = lints.filter((l) => l.lint_kind() === SPELLING_KIND || l.lint_kind() === "Typo").length;
-  return unknown * 2 < words;
+  const unknown = lints.filter((l) => l.lint_kind() === SPELLING_KIND || l.lint_kind() === "Typo");
+  if (unknown.length * 2 < words) return true;
+  const typos = unknown.filter((l) => {
+    const { start, end } = l.span();
+    return likelyTypo(text.slice(start, end), l);
+  }).length;
+  return typos * 2 > unknown.length;
+}
+
+/**
+ * True when one of Harper's first suggestions is so near the word that it is most likely a slip in
+ * an English word. Strict on purpose, as almost any short foreign word is one letter from some
+ * English one ("kya" → "ya", "naam" → "naan"): two neighbouring letters swapped (4 letters or more),
+ * one letter off (6 or more) or two (10 or more). Never a split into two words or a name, and not a
+ * final vowel added or dropped ("importante" → "important" is another language, not a typo).
+ */
+function likelyTypo(word: string, lint: LintLike): boolean {
+  if (!/^[a-z]{4,}$/.test(word)) return false;
+  const allowed = word.length >= 10 ? 2 : word.length >= 6 ? 1 : 0;
+  return lint
+    .suggestions()
+    .slice(0, MAX_SPELLING_OPTIONS)
+    .some((s) => {
+      const to = s.get_replacement_text();
+      if (s.kind() !== REPLACE || to === word || !/^[a-z]+$/.test(to)) return false;
+      if (swappedNeighbours(word, to)) return true;
+      const [short, long] = word.length < to.length ? [word, to] : [to, word];
+      if (long.length === short.length + 1 && long.startsWith(short) && /[aeiou]$/.test(long)) return false;
+      return Math.abs(word.length - to.length) <= allowed && editDistance(word, to) <= allowed;
+    });
+}
+
+/** `b` is `a` with one pair of neighbouring letters swapped. */
+function swappedNeighbours(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let i = 0;
+  while (i < a.length && a[i] === b[i]) i++;
+  return a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2);
+}
+
+/** Letters to add, remove or change to turn `a` into `b` (Levenshtein). */
+function editDistance(a: string, b: string): number {
+  let row = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++) {
+      next[j] = Math.min(next[j - 1]! + 1, row[j]! + 1, row[j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    row = next;
+  }
+  return row[b.length]!;
 }
 
 /** Options of toCorrections. */

@@ -44,7 +44,7 @@ export const MIN_CHARS = 6;
 /** How many changes Undo can step back through. */
 export const MAX_HISTORY = 20;
 /** Underlines drawn at most per field (Desktop `text_access/windows.rs` MAX_MARKS). */
-export const MAX_MARKS = 40;
+export const MAX_MARKS = 100;
 /** How many other fields keep their fixes, and for how long. */
 export const PARKED_FIELDS = 10;
 export const PARKED_FOR_MS = 60 * 60 * 1000;
@@ -362,6 +362,27 @@ function maxCharsOf(e: CheckError): number | null {
   return typeof m === "number" && Number.isSafeInteger(m) && m >= 0 ? m : null;
 }
 
+/**
+ * A misspelt English word the basic check found (Harper's possible issue). It stays when the full
+ * check answers without a fix on that word: the AI often skips obvious misspellings, and the
+ * underline would vanish. Not Tibetan: the server's answer carries what its Tibetan rules say.
+ * Port of `is_rule_spelling` in Desktop/src-tauri/src/session.rs (with `covers`, `wholeWord`).
+ */
+function isRuleSpelling(i: ReviewIssue): boolean {
+  return i.basic === true && i.options !== undefined && i.type === "spelling" && !/[\u0F00-\u0FFF]/.test(i.original);
+}
+
+/** Whether the AI's fix is about the words of `rule`: they overlap, or it adds letters at an end of them. */
+function covers(ai: ReviewIssue, rule: ReviewIssue): boolean {
+  if (ai.start < rule.end && rule.start < ai.end) return true;
+  return ai.start === ai.end && (ai.start === rule.start || ai.start === rule.end) && /\p{L}/u.test(ai.replacement);
+}
+
+/** Whether `i` is still a whole word of `text` (a word typed on to is no longer the one flagged). */
+function wholeWord(i: ReviewIssue, text: string): boolean {
+  return text.slice(i.start, i.end) === i.original && !/\p{L}$/u.test(text.slice(0, i.start)) && !/^\p{L}/u.test(text.slice(i.end));
+}
+
 export interface Snapshot {
   state: SessionState;
   outcomes: SuggestionReport[];
@@ -581,11 +602,15 @@ export class CheckSession {
       const r = outcome.response;
       const onText = toFieldOffsets(toIssues(r), req.part, r.original ?? "", req.offset);
       s.status = "ready";
-      s.issues = withoutWords(
-        anchor(onText, req.text).filter((i) => !this.dismissed.has(keyOf(i))),
-        req.text,
-        this.words,
-      );
+      const answered = anchor(onText, req.text);
+      const found = answered.filter((i) => !this.dismissed.has(keyOf(i)));
+      // The basic check's misspelt words the AI said nothing about stay, also outside the part
+      // sent. Judged against every AI fix, so a dismissed one does not bring the underline back.
+      let next = found.reduce((m, i) => Math.max(m, i.id + 1), 0);
+      const kept = s.issues
+        .filter((r) => isRuleSpelling(r) && wholeWord(r, req.text) && !this.dismissed.has(keyOf(r)) && !answered.some((a) => covers(a, r)))
+        .map((r): ReviewIssue => ({ ...r, id: next++ }));
+      s.issues = withoutWords([...found, ...kept].sort((a, b) => a.start - b.start), req.text, this.words);
       s.honorific = r.honorificRegister ?? null;
       s.checkedText = req.text;
       s.requestId = outcome.requestId;

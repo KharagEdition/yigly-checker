@@ -430,13 +430,15 @@ describe("session limits", () => {
     expect(longEnough("བཀྲ་ཤིས")).toBe(true);
   });
 
-  it("draws at most 40 underlines", () => {
-    const text = "teh ".repeat(60);
-    const api = answering((t) => Array.from({ length: 60 }, (_, n) => ({ ...correction(t, "teh", "the"), start_index: n * 4, end_index: n * 4 + 3 })));
-    const s = session();
-    settle(s, api, s.setText(text));
-    expect(s.state.issues).toHaveLength(60);
-    expect(marks(s.state)).toHaveLength(MAX_MARKS);
+  it("underlines all of 46 fixes, and at most MAX_MARKS", () => {
+    for (const [n, drawn] of [[46, 46], [MAX_MARKS + 20, MAX_MARKS]] as const) {
+      const text = "teh ".repeat(n);
+      const api = answering((t) => Array.from({ length: n }, (_, k) => ({ ...correction(t, "teh", "the"), start_index: k * 4, end_index: k * 4 + 3 })));
+      const s = session();
+      settle(s, api, s.setText(text));
+      expect(s.state.issues).toHaveLength(n);
+      expect(marks(s.state)).toHaveLength(drawn);
+    }
   });
 
   it("a cancelled request is ignored even when the text is back", () => {
@@ -834,6 +836,70 @@ describe("basic check (local rules)", () => {
     expect(originals(s)).toEqual(["a apple"]);
     s.clearBasic();
     expect(s.state.issues).toEqual([]);
+  });
+});
+
+// Owner report: obvious misspellings lost their underline once the AI answered without them.
+describe("the basic check's misspelt words after the full check", () => {
+  const TYPOS = "I has speeling chekcing and flickeing";
+  const spelling = (t: string, words: string[]) => ({
+    original: t,
+    corrections: [],
+    possibleIssues: words.map((w) => ({ error_type: "spelling" as const, original: w, options: ["x" + w], start_index: t.indexOf(w), end_index: t.indexOf(w) + w.length })),
+  });
+  const shown = (s: CheckSession) => s.state.issues.map((i) => [i.original, i.basic === true]);
+  const checked = (t: string, words: string[], answer: (t: string) => Partial<Correction>[], caret: number | null = null) => {
+    const s = session();
+    s.setAutoCheck(false);
+    s.setText(t, caret);
+    s.finishBasic(t, spelling(t, words));
+    run(s, answering(answer), s.check());
+    return s;
+  };
+
+  it("stay where no AI fix is, as possible issues that Accept all leaves alone", () => {
+    const s = checked(TYPOS, ["speeling", "chekcing", "flickeing"], (t) => [correction(t, "has", "have"), correction(t, "chekcing", "checking")]);
+    expect(shown(s)).toEqual([
+      ["has", false],
+      ["speeling", true],
+      ["chekcing", false],
+      ["flickeing", true],
+    ]);
+    expect(new Set(s.state.issues.map((i) => i.id)).size).toBe(4);
+    expect(s.suggestionReport().map((r) => r.original).sort()).toEqual(["chekcing", "has"]);
+    const applied = s.acceptAll()!;
+    expect(applied.after).toBe("I have speeling checking and flickeing");
+    expect(shown(s)).toEqual([
+      ["speeling", true],
+      ["flickeing", true],
+    ]);
+    expect(s.state.checkedText).toBe(applied.after);
+    // A later edit keeps the untouched word's underline.
+    s.setText(applied.after + " agian");
+    expect(shown(s)).toContainEqual(["flickeing", true]);
+  });
+
+  it("stay outside the part of a long text that was checked", () => {
+    const long = `speeling ${"word ".repeat(1000)}\nchekcing end`;
+    const s = checked(long, ["speeling", "chekcing"], () => [], long.length);
+    expect(s.state.checkedWindow!.start).toBeGreaterThan(0);
+    expect(shown(s)).toEqual([
+      ["speeling", true],
+      ["chekcing", true],
+    ]);
+  });
+
+  it("go when dismissed, in the dictionary, or covered by an AI fix that adds letters", () => {
+    const t = "my appd speeling is bad";
+    const s = session();
+    s.setAutoCheck(false);
+    s.setText(t);
+    s.finishBasic(t, spelling(t, ["appd", "speeling", "bad"]));
+    s.dismiss(idOf(s, "speeling"));
+    s.setDictionary(["bad"]);
+    const at = t.indexOf("appd") + 4;
+    run(s, answering(() => [{ ...correction(t, "appd", "ed"), original: "", start_index: at, end_index: at }]), s.check());
+    expect(s.state.issues.filter((i) => i.basic)).toEqual([]);
   });
 });
 

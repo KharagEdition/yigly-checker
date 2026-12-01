@@ -288,6 +288,27 @@ fn key(i: &ReviewIssue) -> String {
     format!("{}→{}", i.original, i.replacement)
 }
 
+/// A misspelt English word this device's rules found (Harper's possible issue). It stays when the
+/// AI answers without a fix on that word: the AI often skips obvious misspellings, and the underline
+/// would vanish. Not Tibetan: the server's answer already carries what its Tibetan rules say.
+fn is_rule_spelling(i: &ReviewIssue) -> bool {
+    i.basic && i.options.is_some() && i.kind == IssueType::Spelling && !i.original.chars().any(|c| ('\u{0F00}'..='\u{0FFF}').contains(&c))
+}
+
+/// Whether the AI's fix `ai` is about the words of `rule`: they overlap, or it adds letters at an
+/// end of them (a full stop added after a misspelt word is not about its spelling).
+fn covers(ai: &ReviewIssue, rule: &ReviewIssue) -> bool {
+    (ai.start < rule.end && rule.start < ai.end)
+        || (ai.start == ai.end && (ai.start == rule.start || ai.start == rule.end) && ai.replacement.chars().any(char::is_alphabetic))
+}
+
+/// Whether `i` is still a whole word of `text` (a word typed on to is no longer the one flagged).
+fn whole_word(i: &ReviewIssue, text: &str) -> bool {
+    let units = utf16(text);
+    let letter = |u: Option<&u16>| u.and_then(|&u| char::from_u32(u.into())).is_some_and(char::is_alphabetic);
+    units.get(i.start..i.end) == Some(&utf16(&i.original)[..]) && !(i.start > 0 && letter(units.get(i.start - 1))) && !letter(units.get(i.end))
+}
+
 /// The safe fixes and possible issues of an answer, numbered from 0 (offsets as the server sent them).
 pub(crate) fn to_issues(r: &CheckResponse) -> Vec<ReviewIssue> {
     let fixes = r
@@ -786,11 +807,23 @@ impl Session {
                         let (start, end) = (i.start.checked_add(offset)?, i.end.checked_add(offset)?);
                         Some(ReviewIssue { start, end, ..i })
                     });
-                    let found: Vec<ReviewIssue> = dict::drop_touching(ReviewIssue::anchor(on_text.collect(), &text), &text, &words)
-                        .into_iter()
-                        .filter(|i| !inner.dismissed.contains(&key(i)))
+                    let answered = dict::drop_touching(ReviewIssue::anchor(on_text.collect(), &text), &text, &words);
+                    // The rules' misspelt words the AI said nothing about stay, anywhere in the text
+                    // (also outside the part sent). Judged against every AI fix, so one the user
+                    // dismissed does not bring the rules' underline back on the same word.
+                    let kept: Vec<ReviewIssue> = inner
+                        .state
+                        .issues
+                        .iter()
+                        .filter(|r| is_rule_spelling(r) && whole_word(r, &text))
+                        .filter(|r| !inner.dismissed.contains(&key(r)) && !answered.iter().any(|a| covers(a, r)))
+                        .cloned()
                         .collect();
-                    let issues: Vec<ReviewIssue> = found.into_iter().map(|i| ReviewIssue { id: inner.take_id(), ..i }).collect();
+                    let kept = dict::drop_touching(kept, &text, &words);
+                    let found: Vec<ReviewIssue> = answered.into_iter().filter(|i| !inner.dismissed.contains(&key(i))).collect();
+                    let mut issues: Vec<ReviewIssue> = found.into_iter().map(|i| ReviewIssue { id: inner.take_id(), ..i }).collect();
+                    issues.extend(kept);
+                    issues.sort_by_key(|i| i.start);
                     let meta = r.response.meta.clone().unwrap_or_default();
                     let s = &mut inner.state;
                     s.status = CheckStatus::Ready;
@@ -847,10 +880,11 @@ impl Session {
             let edits = vec![Edit { start, end, original: issue.original.clone(), replacement: issue.replacement.clone() }];
             remember(&mut inner, s.clone(), outcomes, &edits);
             // The new text counts as AI-checked only when the AI had read all of the text before
-            // this accept (the extension's `checkedAfter`). An instant (rules) fix, or an AI fix
-            // kept on words the user did not touch while new words wait for a check, leaves the
-            // text for the AI: the auto-check runs on the new text as it would after typing.
-            let basic = issue.basic || !inner.fully_checked() || remaining.iter().any(|i| i.basic);
+            // this accept (the extension's `checkedAfter`). An instant fix, or an AI fix kept on
+            // words the user did not touch while new words wait for a check, leaves the text for
+            // the AI: the auto-check runs on the new text as it would after typing. A rules' word
+            // kept next to the AI's answer changes nothing here: no second (charged) check for it.
+            let basic = !inner.fully_checked();
             // A check on its way stays on its way (see recheck_after_change); its answer is dropped
             // and the pill leaves "Checking" then (answer_dropped).
             let status = s.status;
@@ -960,8 +994,7 @@ impl Session {
                 return None;
             }
             unapplied.sort_by_key(|i| i.id);
-            // Instant fixes left (possible issues from the rules): the text is not fully AI-checked.
-            only_basic |= all_basic || unapplied.iter().any(|i| i.basic);
+            only_basic |= all_basic;
             let status = s.status;
             remember(&mut inner, s.clone(), outcomes, &edits);
             // Only instant (rules) fixes applied: the AI has still not read the text (see accept).
@@ -2252,6 +2285,104 @@ I has a apple", "fine text. ".repeat(100)); // 1 100 chars, two paragraphs
         assert_eq!(st.status, CheckStatus::Ready);
         assert_eq!(st.issues.len(), 2, "the AI answer replaced the instant one");
         assert!(st.issues.iter().all(|i| !i.basic));
+    }
+
+    /// The rules' misspelt words (Harper's possible issues) of `t`: (word, first option).
+    fn spelling_answer(t: &str, words: &[(&str, &str)]) -> CheckResponse {
+        let possible_issues = words
+            .iter()
+            .map(|(w, option)| {
+                let c = correction(t, w, option);
+                crate::api::PossibleIssue {
+                    error_type: "spelling".into(),
+                    original: c.original,
+                    options: vec![c.replacement],
+                    start_index: c.start_index,
+                    end_index: c.end_index,
+                    explanation: String::new(),
+                }
+            })
+            .collect();
+        CheckResponse { possible_issues, ..rules_answer(t, &[]) }
+    }
+
+    const TYPOS: &str = "I has speeling chekcing and flickeing";
+
+    fn originals(s: &Session) -> Vec<(String, bool)> {
+        s.state().issues.iter().map(|i| (i.original.clone(), i.basic)).collect()
+    }
+
+    // Owner report: obvious misspellings lost their underline once the AI answered without them.
+    #[tokio::test(start_paused = true)]
+    async fn a_rules_misspelling_the_ai_skips_stays_after_its_answer() {
+        let api = answering(|t| vec![correction(t, "has", "have"), correction(t, "chekcing", "checking")]);
+        let s = session(api);
+        s.set_text(TYPOS);
+        s.set_instant(TYPOS, &spelling_answer(TYPOS, &[("speeling", "spelling"), ("chekcing", "checking"), ("flickeing", "flickering")]));
+        let before = s.state().issues.iter().find(|i| i.original == "speeling").unwrap().id;
+        settle().await;
+        let st = s.state();
+        assert_eq!(st.status, CheckStatus::Ready);
+        let expected = [("has", false), ("speeling", true), ("chekcing", false), ("flickeing", true)];
+        assert_eq!(originals(&s), expected.map(|(o, b)| (o.to_string(), b)));
+        let kept = st.issues.iter().find(|i| i.original == "speeling").unwrap();
+        assert!(kept.options.is_some() && kept.id == before, "still a possible issue, same card");
+        let ids: HashSet<u32> = st.issues.iter().map(|i| i.id).collect();
+        assert_eq!(ids.len(), st.issues.len());
+        assert!(s.suggestion_report().iter().all(|r| r.original == "has" || r.original == "chekcing"), "not the AI's output");
+        // Accept all leaves them for the user.
+        let applied = s.accept_all().expect("applied");
+        assert_eq!(applied.after, "I have speeling checking and flickeing");
+        assert_eq!(originals(&s), [("speeling".to_string(), true), ("flickeing".to_string(), true)]);
+        assert_eq!(s.state().checked_text.as_deref(), Some(applied.after.as_str()));
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn kept_misspellings_cause_no_new_check_and_follow_later_edits() {
+        let api = answering(|t| if t.contains("has") { vec![correction(t, "has", "have")] } else { vec![] });
+        let s = session(api.clone());
+        s.set_text(TYPOS);
+        s.set_instant(TYPOS, &spelling_answer(TYPOS, &[("speeling", "spelling"), ("flickeing", "flickering")]));
+        settle().await;
+        let has = s.state().issues.iter().find(|i| i.original == "has").unwrap().id;
+        s.accept(has, None).expect("applied");
+        let word = s.state().issues.iter().find(|i| i.original == "speeling").unwrap().id;
+        let applied = s.accept(word, Some("spelling")).expect("applied");
+        settle().await;
+        assert_eq!(api.calls.load(Ordering::SeqCst), 1, "no second (charged) check");
+        assert_eq!(s.state().checked_text.as_deref(), Some(applied.after.as_str()));
+        // A later edit: the other word's underline stays, then the rules read the new text.
+        let typed = format!("{} agian", applied.after);
+        s.set_text(&typed);
+        assert_eq!(originals(&s), [("flickeing".to_string(), true)]);
+        assert!(s.set_instant(&typed, &spelling_answer(&typed, &[("flickeing", "flickering"), ("agian", "again")])));
+        assert_eq!(s.state().issues.len(), 2);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn kept_misspellings_stay_outside_the_checked_part_of_a_long_text() {
+        let long = format!("speeling {}\nchekcing end", "word ".repeat(WINDOW_CHARS / 5));
+        let s = session(answering(|_| vec![]));
+        s.set_text_at(&long, Some(utf16(&long).len()));
+        s.set_instant(&long, &spelling_answer(&long, &[("speeling", "spelling"), ("chekcing", "checking")]));
+        settle().await;
+        assert!(!s.state().checked_part.unwrap().contains("speeling"));
+        assert_eq!(originals(&s), [("speeling".to_string(), true), ("chekcing".to_string(), true)]);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_dismissed_misspelling_or_one_the_ai_adds_letters_to_is_not_kept() {
+        let s = session(answering(|t| {
+            let at = utf16(&t[..t.find("appd").unwrap() + 4]).len();
+            vec![Correction { start_index: at, end_index: at, original: String::new(), replacement: "ed".into(), ..correction(t, "appd", "x") }]
+        }));
+        let t = "my appd speeling is bad";
+        s.set_text(t);
+        s.set_instant(t, &spelling_answer(t, &[("appd", "app"), ("speeling", "spelling")]));
+        let id = s.state().issues.iter().find(|i| i.original == "speeling").unwrap().id;
+        s.dismiss(id);
+        settle().await;
+        assert!(s.state().issues.iter().all(|i| !i.basic), "{:?}", originals(&s));
     }
 
     #[tokio::test(start_paused = true)]

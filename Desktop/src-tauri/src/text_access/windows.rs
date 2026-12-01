@@ -1105,8 +1105,16 @@ fn back_to_front(plan: &[(usize, Edit)]) -> bool {
     plan.windows(2).all(|w| w[1].1.end <= w[0].1.start)
 }
 
-/// Underlines drawn at most (each costs a few `FindText` calls per poll).
-const MAX_MARKS: usize = 40;
+/// Underlines drawn at most, and fixes looked for at most (each costs a few `FindText` calls per
+/// poll). Only found (on-screen) ones count as drawn, so fixes scrolled out of view never take the
+/// place of ones that show.
+const MAX_MARKS: usize = 100;
+const MAX_SEARCHED: usize = 200;
+
+/// What `find` shows of `spots`, within the two limits above.
+fn locate_spots(spots: &[(u32, usize, usize)], find: impl FnMut(&(u32, usize, usize)) -> Option<(u32, Vec<Rect>)>) -> Vec<(u32, Vec<Rect>)> {
+    spots.iter().take(MAX_SEARCHED).filter_map(find).take(MAX_MARKS).collect()
+}
 
 /// The on-screen rectangles of UTF-16 [start, end) of `text`: found with neighbouring words (as a
 /// fix is), then narrowed back to the spot itself.
@@ -1584,16 +1592,12 @@ impl TextAccess for UiaTextAccess {
         let Ok(pattern) = cur.element.get_pattern::<UITextPattern>() else { return vec![] };
         let Some(doc) = doc_from(&pattern, cur.window) else { return vec![] };
         let working = utf16(text);
-        let mut out = vec![];
-        for &(id, start, end) in spots.iter().take(MAX_MARKS) {
+        locate_spots(spots, |&(id, start, end)| {
             if start > end || end > working.len() {
-                continue;
+                return None;
             }
-            if let Some(rects) = locate_spot(&doc, &working, start, end) {
-                out.push((id, rects));
-            }
-        }
-        out
+            locate_spot(&doc, &working, start, end).map(|rects| (id, rects))
+        })
     }
 }
 
@@ -1637,6 +1641,26 @@ mod tests {
         assert_eq!(write_mode(false, &"a".repeat(TYPE_MAX_UNITS)), Keys::Type);
         assert_eq!(write_mode(false, &"a".repeat(TYPE_MAX_UNITS + 1)), Keys::Paste, "3 000 typed keys would take 18 s");
         assert!(PASTE_APPS.contains(&"winword.exe"), "Word's AutoCorrect rewrites typed words");
+    }
+
+    // Owner report: the pill said 46 and the words past the 40th had no underline.
+    #[test]
+    fn every_fix_on_screen_gets_an_underline() {
+        let spots = |n: u32| (0..n).map(|i| (i, 0, 1)).collect::<Vec<_>>();
+        let shows = |id: u32| Some((id, vec![Rect::default()]));
+        assert_eq!(locate_spots(&spots(46), |&(id, ..)| shows(id)).len(), 46);
+        // Scrolled out of view (not found): they take no place from the ones that show.
+        let drawn = locate_spots(&spots(180), |&(id, ..)| (id >= 150).then(|| shows(id)).flatten());
+        assert_eq!(drawn.len(), 30);
+        // The work per poll stays bounded.
+        let mut asked = 0;
+        assert!(locate_spots(&spots(1000), |_| {
+            asked += 1;
+            None
+        })
+        .is_empty());
+        assert_eq!(asked, MAX_SEARCHED);
+        assert_eq!(locate_spots(&spots(1000), |&(id, ..)| shows(id)).len(), MAX_MARKS);
     }
 
     #[test]
