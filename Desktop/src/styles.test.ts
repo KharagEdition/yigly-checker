@@ -42,8 +42,20 @@ describe("card scrollbar", () => {
     expect(rule(".panel-body::-webkit-scrollbar-track")).toMatch(/margin:\s*8px 0/);
   });
 
-  it("leaves the body less right padding while it scrolls, so the bar sits next to the cards", () => {
-    expect(rule(".panel:not(.fits) .panel-body")).toMatch(/padding-right:\s*2px/);
+  it("leaves the body little right padding beside the bar, so the bar sits next to the cards", () => {
+    expect(rule(".panel-body")).toMatch(/padding:\s*10px 2px 10px 10px/);
+  });
+
+  // The flicker: a body 8 px wider in one state wrapped a row of buttons in that state only.
+  it("keeps the body's content width the same with and without `fits`", () => {
+    expect(rule(".panel-body")).toMatch(/scrollbar-gutter:\s*stable/);
+    // A word's card has no bar, so no gutter: the same padding on both sides.
+    expect(rule(".panel.word .panel-body")).toMatch(/scrollbar-gutter:\s*auto/);
+    expect(rule(".panel.word .panel-body")).toMatch(/padding-right:\s*10px/);
+    // `fits` switches scrolling off, and nothing else.
+    const fitsRules = [...css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]*\.fits\b[^{}]*){([^}]*)}/g)];
+    expect(fitsRules.length).toBeGreaterThan(0);
+    for (const m of fitsRules) expect(m[2].trim(), m[1].trim()).toMatch(/^overflow:\s*hidden;$/);
   });
 });
 

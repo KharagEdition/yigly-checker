@@ -236,8 +236,8 @@ gate, Windows runner). Prefix `rs/` = `Desktop/src-tauri/src/`, `D/` = `Desktop/
 | Grammar check (AI), check window around the caret | `rs/api.rs`, `rs/session.rs` (5 s debounce, unchanged text, undo/redo), `rs/issue.rs`, `rs/offsets.rs`, `D/windows/CardWindow.test.tsx`; fixtures `shared/review-fixtures/windows.json` | app matrix (§3.5) | 2026-11-30 (#328, #329; app installed from cb26d543) | — |
 | Instant rules (Harper + Tibetan in hidden webview) + "Basic check" label | `D/lib/rules.test.ts` (Harper, mixed English/Tibetan), `D/windows/CardWindow.test.tsx` ("marks the instant rules' fixes as Basic check") | type with rules always on | 2026-11-30 (#325, #328) | gate's `cmd_areas` does not mark Desktop changed for `shared/basic-check/*` (audit 2026-11-27) |
 | Accept / Accept all / Undo (write-back) | `D/windows/CardWindow.test.tsx`, `rs/session.rs`, `rs/popup.rs`, `rs/lib.rs` (accept-all undo), `rs/text_access/windows.rs` (18 tests) | Notepad, Word, Chrome, Edge, Claude app | 2026-11-30 (#329 write in place) | Slack Accept never tested in a real workspace; Outlook/Teams untested; insertions get no underline |
-| Pill, placement | `rs/placement.rs`, `rs/assistant.rs` | real app | 2026-11-30 (#326) | `Pill.tsx` has no test |
-| Card (layout, scroll) | `D/windows/CardWindow.test.tsx`, `D/styles.test.ts`, `D/windows/Marks.test.ts` | card harness (layout only) + real app | 2026-11-30 (#326) | "card cut off at 150 % scaling" never reproduced; #248 added a safety check |
+| Pill, placement | `rs/placement.rs` (incl. a word card above its word stays above), `rs/assistant.rs` | real app | 2026-11-30 (#326) | `Pill.tsx` has no test; the sticky side (2026-12-01) not seen in the real app |
+| Card (layout, scroll) | `D/windows/CardWindow.test.tsx`, `D/windows/CardWindow.fit.test.tsx` (height that depends on `fits`: no flicker), `D/styles.test.ts` (same body width with and without `fits`), `D/windows/Marks.test.ts` | card harness (body width equal in both states, 2026-12-01) + real app: hover a word near the screen's bottom, the card stays still | 2026-12-01 (harness); real app 2026-11-30 (#326) | flicker fix not seen in the real app; "card cut off at 150 % scaling" never reproduced; #248 added a safety check |
 | Hover cards | `rs/hover.rs` (13, incl. a word under the open card), `rs/assistant.rs` (`no_lock_is_held_in_an_if_let`), `CardWindow.test.tsx` | real app, Notepad (two lines of mistakes, mouse into the card over the next line, fast switching between words) | 2026-11-30 (hover hang fix) | hang itself is a timing race: no live repro, guarded by the lock test; Claude app chat box not re-tested |
 | Tray (Pause), per-app switch, autostart | `rs/settings.rs`, `rs/privacy.rs`, `rs/config.rs`, `SettingsWindow.test.tsx` (autostart only mocked) | by hand: Pause from tray, Settings → Apps | 2026-11-04 (README matrix) | **tray has no test; autostart has no test; no auto-update exists** |
 | Selection assist (Premium) | `D/windows/SelectionPopup.test.tsx`, `Marks.test.ts`, `rs/selection.rs`, `rs/popup.rs` (21); fixtures `shared/selection-fixtures/` | local mock backend: Notepad, Word, Chrome textarea/input, password box | 2026-11-20 (#253; screenshots `docs/desktop/screenshots/selection-assist/`) | — |
@@ -436,6 +436,10 @@ npx tauri build --ci                       # installer: src-tauri/target/release
   `npm run dev` (vite, port 1420). Never commit it. Good for static layout and CSS; **not** for
   resize/timing: the background browser pane skips `ResizeObserver` callbacks, which once looked like a
   real bug and was not.
+- **Card width check (in the harness):** give `body` the window's 380 px (`position: relative`), then toggle
+  `.panel`'s `fits` class: the `.panel-body` content width (`clientWidth` less padding) must not change,
+  also while it is measured (`flex: none; height: auto`). If it changes, a wrapping row can make the
+  card flicker for ever (2026-12-01).
 - **Test hazards on this PC:** `SetForegroundWindow` can fail silently (use WScript.Shell
   `AppActivate(pid)` and check the foreground before typing); never coordinate-click into Electron apps
   (Slack can overlap the Claude window); Edge throwaway profiles auto-sign into the owner's Microsoft

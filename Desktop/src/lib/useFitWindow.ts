@@ -24,12 +24,14 @@ export function wantedHeight(panel: HTMLElement): number {
   return Math.ceil(h + PANEL_INSET * 2);
 }
 
-/** The body's natural height: measured for a moment unclamped (no flex sizing, no scrolling). */
+/**
+ * The body's natural height: measured for a moment unclamped (no flex sizing). Its overflow is
+ * left alone: changing it would drop the scrollbar's gutter and measure at a wider width than shown.
+ */
 function contentHeight(body: HTMLElement): number {
   const saved = body.style.cssText;
   body.style.flex = "none";
   body.style.height = "auto";
-  body.style.overflow = "visible";
   const h = body.getBoundingClientRect().height;
   body.style.cssText = saved;
   // A little slack: at 125–150 % scaling, rounding can leave the content a few pixels taller.
@@ -38,6 +40,9 @@ function contentHeight(body: HTMLElement): number {
 
 /** How long the window gets to take a new height before the panel checks for cut-off content. */
 export const CUT_CHECK_MS = 300;
+
+/** Two heights taking turns, each change within this long of the last, is a layout loop. */
+export const FLIP_MS = 1000;
 
 /** True when the body's content is taller than the space it has (more than a rounding pixel). */
 export function isCut(body: HTMLElement): boolean {
@@ -55,7 +60,12 @@ export function isCut(body: HTMLElement): boolean {
  * event, a window that could not grow): the panel then loses its `fits` class, which is what hides
  * the body's scrollbar.
  *
- * Returns `forgetCut`, for a new opening: it starts without the last one's cut-off memory.
+ * `fits` can change the height itself (it switches scrolling off), so two heights could take turns
+ * for ever (A, B, A, B). When they do, the window takes the larger one and the panel stays without
+ * `fits`, until the content has another height or the user clicks or types.
+ *
+ * Returns `forgetCut`, for a new opening or another word's card: it starts without the last one's
+ * memory (the cut-off height, and heights taking turns).
  */
 export function useFitWindow(
   panel: RefObject<HTMLDivElement | null>,
@@ -66,15 +76,40 @@ export function useFitWindow(
   /** The height at which the content was seen cut off (see checkCut). */
   const cutAt = useRef<number | null>(null);
   const cutTimer = useRef<number | undefined>(undefined);
+  /** The last few different heights, to see two of them taking turns. */
+  const trail = useRef<{ h: number; at: number }[]>([]);
+  /** The two heights that were taking turns: while the content has one of them, nothing changes. */
+  const held = useRef<readonly [number, number] | null>(null);
 
   const send = (h: number) => void setHeight(h).catch(() => {});
 
+  const release = () => {
+    trail.current = [];
+    held.current = null;
+  };
+
+  /** Notes a measured height; returns the one to use instead while two heights take turns. */
+  const steady = (h: number): number | null => {
+    if (held.current && !held.current.includes(h)) release();
+    const last = trail.current.at(-1);
+    if (!held.current && last?.h !== h) {
+      const now = Date.now();
+      const recent = last && now - last.at <= FLIP_MS ? trail.current : [];
+      trail.current = [...recent, { h, at: now }].slice(-4);
+      const [a, b, c, d] = trail.current;
+      if (d && a.h === c.h && b.h === d.h) held.current = [c.h, d.h];
+    }
+    return held.current && Math.max(...held.current);
+  };
+
   const fit = () => {
     if (!panel.current) return;
-    const h = wantedHeight(panel.current);
-    // Scroll only when the window can't grow any more, and never hide the scrollbar at a height
-    // that was seen cutting the content (see checkCut).
-    panel.current.classList.toggle("fits", h <= maxHeight && h !== cutAt.current);
+    const measured = wantedHeight(panel.current);
+    const larger = steady(measured);
+    const h = larger ?? measured;
+    // Scroll only when the window can't grow any more, never hide the scrollbar at a height that
+    // was seen cutting the content (see checkCut), and stay put while two heights take turns.
+    panel.current.classList.toggle("fits", larger === null && h <= maxHeight && h !== cutAt.current);
     // Sent even when unchanged here: the window may have been sized meanwhile (a word's card
     // opens at its own starting height). The core skips a size it already has.
     lastHeight.current = h;
@@ -110,7 +145,11 @@ export function useFitWindow(
     // Content can change without the component rendering (a tool's own state): fit then too.
     const mo = typeof MutationObserver === "undefined" ? null : new MutationObserver(fit);
     mo?.observe(p, { childList: true, subtree: true, characterData: true });
+    // What the user does may well bring an earlier height back: that is no loop.
+    const acts = ["click", "keydown", "input"] as const;
+    for (const type of acts) p.addEventListener(type, release, true);
     return () => {
+      for (const type of acts) p.removeEventListener(type, release, true);
       ro?.disconnect();
       mo?.disconnect();
     };
@@ -120,6 +159,7 @@ export function useFitWindow(
   return {
     forgetCut: () => {
       cutAt.current = null;
+      release();
     },
   };
 }
