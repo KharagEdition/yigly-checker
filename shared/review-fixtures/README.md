@@ -38,6 +38,12 @@ An **issue** is `{ "id", "type", "start", "end", "original", "replacement" }`.
 In `offsets.json` the TypeScript port undoes the trim explicitly while Desktop finds such fixes by
 drift (within 40 units); both give the same results for these cases.
 
+Desktop and the extension search away from the old offset only for an `original` of 3 units or more,
+and only where it is whole words (Tibetan: between tsheg or shad). Android and iOS do not yet; every
+case here holds for both rules, so add none that depends on the difference. When the text changes,
+Desktop and the extension first move fixes through the change and drop the ones it overlaps
+(`follow`), which these files do not cover.
+
 ## Adding a case
 
 Add the input with `"expected": null`, compute the expected value with Desktop's Rust functions,

@@ -10,6 +10,11 @@ export type { IssueType, WordChange };
 
 /** How far (in UTF-16 units) a fix may have drifted from its reported offset and still be found. */
 export const MAX_DRIFT = 40;
+/**
+ * Shortest `original` (UTF-16 units) searched for away from its offset: shorter ones ("a", "i",
+ * ",", "to") are everywhere, so the nearest copy is a guess.
+ */
+export const MIN_DRIFT_UNITS = 3;
 
 /** Longest replacement accepted from the API (UTF-16 units): this many, or 4 times the original. */
 export const MAX_REPLACEMENT = 200;
@@ -160,8 +165,151 @@ function validRange(start: number, end: number): boolean {
 }
 
 /**
+ * Whether a unit ends a word, for the search near a fix's offset: isWordBoundary, Tibetan's other
+ * tsheg and shad marks, dashes and the list bullets.
+ */
+function isSearchBoundary(unit: number): boolean {
+  if (isWordBoundary(unit)) return true;
+  return (unit >= 0x0f0f && unit <= 0x0f12) || [0x0f0c, 0x0f14, 0x2013, 0x2014, 0x2026, 0x2022, 0x25e6, 0x25aa, 0x2023, 0x2043, 0x2d, 0x2f].includes(unit);
+}
+
+/** Whether [at, at + needle) of `text` is whole words (or Tibetan syllables): not a piece of one. */
+function wholeWords(text: string, needle: string, at: number): boolean {
+  const end = at + needle.length;
+  const left = at === 0 || isSearchBoundary(text.charCodeAt(at - 1)) || isSearchBoundary(needle.charCodeAt(0));
+  const right = end === text.length || isSearchBoundary(text.charCodeAt(end)) || isSearchBoundary(needle.charCodeAt(needle.length - 1));
+  return left && right;
+}
+
+/** One changed stretch between two texts: [start, end) of the old one became `len` units. */
+export interface Hunk {
+  start: number;
+  end: number;
+  len: number;
+}
+
+/** Largest word-by-word comparison made (old words x new words); a bigger change counts as one. */
+const MAX_DIFF_CELLS = 4_000_000;
+
+/** `text` cut into words and single boundary characters, each with where it starts. */
+function tokens(text: string): { at: number; word: string }[] {
+  const out: { at: number; word: string }[] = [];
+  let i = 0;
+  while (i < text.length) {
+    let end = i + 1;
+    if (!isSearchBoundary(text.charCodeAt(i))) {
+      while (end < text.length && !isSearchBoundary(text.charCodeAt(end))) end++;
+    }
+    out.push({ at: i, word: text.slice(i, end) });
+    i = end;
+  }
+  return out;
+}
+
+/**
+ * The stretches that turn `before` into `after`, word by word (syllable by syllable in Tibetan), in
+ * order. Separate changes stay separate, so a fix between two of them is not "touched".
+ */
+export function changes(before: string, after: string): Hunk[] {
+  const a = tokens(before);
+  const b = tokens(after);
+  const same = (i: number, j: number): boolean => a[i]?.word === b[j]?.word;
+  let p = 0;
+  while (p < a.length && p < b.length && same(p, p)) p++;
+  let q = 0;
+  while (q < a.length - p && q < b.length - p && same(a.length - 1 - q, b.length - 1 - q)) q++;
+  const n = a.length - p - q;
+  const m = b.length - p - q;
+  if (n === 0 && m === 0) return [];
+  // The unit where token `k` starts (the text's end past the last one).
+  const start = (t: { at: number }[], length: number, k: number): number => t[k]?.at ?? length;
+  const hunk = (i0: number, i1: number, j0: number, j1: number): Hunk => ({
+    start: start(a, before.length, p + i0),
+    end: start(a, before.length, p + i1),
+    len: start(b, after.length, p + j1) - start(b, after.length, p + j0),
+  });
+  if (n === 0 || m === 0 || n * m > MAX_DIFF_CELLS) return [hunk(0, n, 0, m)];
+  // Longest common subsequence of the words in between (`lcs[i * w + j]`: of the ones from i, j on).
+  const w = m + 1;
+  const lcs = new Uint32Array((n + 1) * w);
+  const get = (i: number, j: number): number => lcs[i * w + j] ?? 0;
+  for (let i = n - 1; i >= 0; i--) {
+    for (let j = m - 1; j >= 0; j--) {
+      lcs[i * w + j] = same(p + i, p + j) ? get(i + 1, j + 1) + 1 : Math.max(get(i + 1, j), get(i, j + 1));
+    }
+  }
+  const out: Hunk[] = [];
+  let i = 0;
+  let j = 0;
+  let i0 = 0;
+  let j0 = 0;
+  while (i < n && j < m) {
+    if (same(p + i, p + j)) {
+      if (i > i0 || j > j0) out.push(hunk(i0, i, j0, j));
+      i0 = ++i;
+      j0 = ++j;
+    } else if (get(i + 1, j) >= get(i, j + 1)) {
+      i++;
+    } else {
+      j++;
+    }
+  }
+  if (i0 < n || j0 < m) out.push(hunk(i0, n, j0, m));
+  return out;
+}
+
+/**
+ * Whose change a fix is moved through. "known": Yigly's own edits, or the editor rewording the same
+ * text (a fix next to one stays). "unknown": the user typed, so an insertion right where the change
+ * is, or a fix that adds text there, is about a place that is not the same any more.
+ */
+export type Change = "known" | "unknown";
+
+/**
+ * `issue` after `hunks` (offsets in the text they change, none overlapping each other): moved by
+ * what changed before it, or null when one overlaps it.
+ */
+export function shifted(issue: ReviewIssue, hunks: Hunk[], change: Change): ReviewIssue | null {
+  const { start: s, end: e, original, replacement } = issue;
+  if (s > e) return null;
+  const adds = replacement.length > original.length;
+  let delta = 0;
+  for (const h of hunks) {
+    let overlaps: boolean;
+    if (s === e) {
+      overlaps = change === "known" ? (h.start < s && s < h.end) || (h.start === s && h.end === s) : h.start <= s && s <= h.end;
+    } else {
+      const inside = h.start === h.end ? s < h.start && h.start < e : h.start < e && s < h.end;
+      // `Hello` -> `Hello,`: a change right where the comma would go.
+      overlaps =
+        inside ||
+        (change === "unknown" && adds && ((h.start === e && replacement.startsWith(original)) || (h.end === s && replacement.endsWith(original))));
+    }
+    if (overlaps) return null;
+    if (h.end <= s) delta += h.len - (h.end - h.start);
+  }
+  return { ...issue, start: s + delta, end: e + delta };
+}
+
+/**
+ * `issues` (offsets in `before`) on `after`, moved through what changed between them. A fix that a
+ * change overlaps is dropped, never searched for again.
+ */
+export function follow(issues: ReviewIssue[], before: string, after: string, change: Change): ReviewIssue[] {
+  const hunks = changes(before, after);
+  const out: ReviewIssue[] = [];
+  for (const issue of issues) {
+    const moved = shifted(issue, hunks, change);
+    if (moved && after.slice(moved.start, moved.end) === moved.original) out.push(moved);
+  }
+  return out;
+}
+
+/**
  * Where `issue.original` really is in `text`: at start..end when it matches, otherwise the nearest
- * place within MAX_DRIFT units. null when it is not there any more.
+ * place within MAX_DRIFT units where it is whole words. null when it is not there any more, or is
+ * too short (MIN_DRIFT_UNITS; an insertion has nothing) to be searched for. After the text changes,
+ * fixes are moved by `follow` instead.
  */
 export function locateIn(issue: ReviewIssue, text: string): [number, number] | null {
   const { original } = issue;
@@ -171,14 +319,14 @@ export function locateIn(issue: ReviewIssue, text: string): [number, number] | n
   if (s <= e && e <= text.length && e - s === original.length && text.slice(s, e) === original) {
     return [s, e];
   }
-  if (original.length === 0) return null;
+  if (original.length < MIN_DRIFT_UNITS) return null;
   const from = Math.max(0, s - MAX_DRIFT);
   const to = Math.min(s + MAX_DRIFT, text.length);
   let best: number | null = null;
   let at = text.indexOf(original, from);
   while (at !== -1) {
     if (at > to) break;
-    if (best === null || Math.abs(at - s) < Math.abs(best - s)) best = at;
+    if (wholeWords(text, original, at) && (best === null || Math.abs(at - s) < Math.abs(best - s))) best = at;
     at = text.indexOf(original, at + 1);
   }
   return best === null ? null : [best, best + original.length];
