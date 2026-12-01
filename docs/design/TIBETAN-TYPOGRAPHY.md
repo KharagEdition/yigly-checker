@@ -138,11 +138,10 @@ review. Longer sentences in a paragraph are fine: they wrap.
 | Digits | Tibetan digits | Western digits | **Tibetan digits** (rule) | Desktop and Android already do; the web and extension convert in a follow-up. |
 | Plan names | kept ("Premium") | translated | **translated** | Tashi listed "Premium" as leftover English in Tibetan mode (2026-11-30). |
 
-Changes the desktop needs to match (not done in #348, which only touches the website):
-- Tibetan text below 14 px: `Desktop/src/styles.css` has 10–13 px text (11× 12 px, 4× 13 px and
-  others); under `[lang="bo"]` / `.bo` those need 14 px.
-- Plan names in `Desktop/src/lib/i18n.tsx` (Tibetan) to the translated names above.
-- Dates: nothing to do; `buildDateLabel` already writes `སྤྱི་ལོ་ … ཟླ་ … ཚེས་ …` (with Tibetan digits).
+Desktop, done after #348: the small text sizes in `Desktop/src/styles.css` are tokens (`--fs-11` …
+`--fs-13`) that `[lang="bo"]` / `.bo` raise to 14 px (the pill's count badge and Y logo are symbols and
+stay small), pinned by `styles.test.ts`; plan names in Settings and in the Premium messages are the
+translated names above. A new size under 14 px must use a token, not a literal.
 
 ## Where it is implemented
 

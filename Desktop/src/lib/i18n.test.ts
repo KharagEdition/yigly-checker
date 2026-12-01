@@ -98,3 +98,9 @@ describe("buildDateLabel", () => {
   });
 });
 
+
+describe("plan names in Tibetan", () => {
+  it("are translated, not left in English", () => {
+    for (const [key, value] of Object.entries(MESSAGES.bo)) expect(value, key).not.toMatch(/(Free|Starter|Premium)/);
+  });
+});

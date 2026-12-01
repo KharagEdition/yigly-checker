@@ -83,4 +83,19 @@ describe("Tibetan typography", () => {
   it("puts link underlines below the stacks", () => {
     expect(css).toMatch(/:lang\(bo\) :is\(a, \.link\)[^{]*{[^}]*text-underline-offset:\s*var\(--bo-underline-offset\)/);
   });
+
+  it("never shows Tibetan below 14 px: every small size is a token that Tibetan raises", () => {
+    // The pill's count badge and Y logo are Latin / symbols, not Tibetan text.
+    const symbols = [".pill-badge", ".selbtn .pill-y"];
+    const small = [...css.matchAll(/([^{}]+){([^}]*)}/g)].flatMap((m) => {
+      const selector = m[1].replace(/\/\*[\s\S]*?\*\//g, "").trim();
+      const px = /(?:^|[\s;])font-size:\s*([\d.]+)px/.exec(m[2]);
+      return px && Number(px[1]) < 14 && !symbols.includes(selector) ? [`${selector}: ${px[1]}px`] : [];
+    });
+    expect(small).toEqual([]);
+    const used = new Set([...css.matchAll(/font-size:\s*var\((--fs-[\w]+)\)/g)].map((m) => m[1]));
+    expect(used.size).toBeGreaterThan(0);
+    const tibetan = [...css.matchAll(/\[lang="bo"\],\s*\.bo\s*{([^}]*)}/g)].map((m) => m[1]).join("\n");
+    for (const token of used) expect(tibetan, token).toContain(`${token}: 14px;`);
+  });
 });
