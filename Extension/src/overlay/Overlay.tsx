@@ -2,7 +2,7 @@
 // text by Preact (never as HTML), inside a closed shadow root owned by the content script.
 
 import type { Card, PillKind } from "../core/types";
-import { t } from "../i18n";
+import { num, t } from "../i18n";
 import { keepFocus, PossibleCard, SuggestionCard, typeLabel, type WordActions } from "./Cards";
 import { SelectionLayer } from "./SelectionPopup";
 import type { AssistActions, AssistView } from "../content/assist";
@@ -109,7 +109,7 @@ export function pillText(kind: PillKind, count: number): string {
 }
 
 function badge(kind: PillKind, count: number): string | null {
-  if (kind === "found") return count > 99 ? "99+" : String(count);
+  if (kind === "found") return count > 99 ? `${num(99)}+` : num(count);
   if (kind === "all_good") return "✓";
   if (kind === "error" || kind === "signed_out") return "!";
   return null;

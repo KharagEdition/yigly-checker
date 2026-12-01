@@ -7,7 +7,8 @@
 import React from "react";
 import { FileText, Mail, MessageCircle } from "lucide-react";
 import AppFixDemo, { type AppFixDemoProps } from "./AppFixDemo";
-import { useT, type MessageKey } from "@/lib/i18n";
+import { useLocale, type MessageKey } from "@/lib/i18n";
+import { localNumber } from "@/lib/numbers";
 
 const STEPS: { title: MessageKey; description: MessageKey }[] = [
   { title: "how.step1.title", description: "how.step1.desc" },
@@ -85,7 +86,7 @@ const DEMOS: DemoRow[] = [
 ];
 
 export default function HowItWorksSection() {
-  const t = useT();
+  const { t, locale } = useLocale();
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div className="text-center mb-12">
@@ -105,7 +106,7 @@ export default function HowItWorksSection() {
             className="flex items-start gap-3 bg-surface-elevated border border-border rounded-xl px-4 py-3"
           >
             <span className="w-8 h-8 flex-shrink-0 rounded-full bg-primary text-on-primary flex items-center justify-center text-sm font-bold">
-              {i + 1}
+              {localNumber(locale, i + 1)}
             </span>
             <span>
               <span className="block text-sm font-semibold text-foreground">{t(step.title)}</span>

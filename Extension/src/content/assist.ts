@@ -16,7 +16,7 @@ import { SelectionTabs, emptySlot, type AssistTab, type Slot, type Ticket } from
 import { CheckSession, cards, type CheckAnswer, type CheckRequest, type Snapshot } from "../core/session";
 import type { Card } from "../core/types";
 import { defaultTarget, emptyTool, type ToolState } from "../overlay/Tools";
-import { t } from "../i18n";
+import { num, t } from "../i18n";
 import type { Settings } from "../settings";
 import type { Ask } from "../ui/ask";
 
@@ -507,7 +507,7 @@ export class SelectionAssist {
     if (!base.trim()) return;
     if (base.length > MAX_TOOL_CHARS) {
       this.tabs.begin(tab, { pick });
-      this.tabs.slots[tab] = { ...this.tabs.slots[tab], status: "error", error: t("tools.tooLong", { n: MAX_TOOL_CHARS.toLocaleString("en-US") }) };
+      this.tabs.slots[tab] = { ...this.tabs.slots[tab], status: "error", error: t("tools.tooLong", { n: num(MAX_TOOL_CHARS) }) };
       return this.host.schedule();
     }
     this.tabs.setRange(range);

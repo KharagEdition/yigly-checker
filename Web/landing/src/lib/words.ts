@@ -32,8 +32,3 @@ export function countWords(text: string): WordCount {
     .filter((w) => OTHER_WORD.test(w)).length;
   return { billable: words + tibetanSyllables * TIBETAN_WORD_WEIGHT, words, tibetanSyllables };
 }
-
-/** "1,250" */
-export function formatNumber(n: number): string {
-  return n.toLocaleString("en-US");
-}

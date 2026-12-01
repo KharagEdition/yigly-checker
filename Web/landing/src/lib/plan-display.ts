@@ -4,7 +4,8 @@
 
 import type { Plan, WordUsage } from "./api-types";
 import type { MessageKey } from "./i18n";
-import { formatNumber } from "./words";
+import { localNumber } from "./numbers";
+import type { Locale } from "./i18n";
 
 type T = (key: MessageKey, vars?: Record<string, string | number>) => string;
 
@@ -26,15 +27,15 @@ export function planName(plan: Plan, t: T): string {
 }
 
 /** "1,700 words left today", "Unlimited words", or "Loading…" before the server answers. */
-export function wordsLeftText(usage: WordUsage | null, t?: T): string {
+export function wordsLeftText(usage: WordUsage | null, t?: T, locale: Locale = "en"): string {
   if (!t) {
     if (!usage) return "Loading…";
     if (usage.limit === null) return "Unlimited words";
-    return `${formatNumber(usage.remaining ?? 0)} words left ${usage.period === "day" ? "today" : "this month"}`;
+    return `${localNumber("en", usage.remaining ?? 0)} words left ${usage.period === "day" ? "today" : "this month"}`;
   }
   if (!usage) return t("plan.loading");
   if (usage.limit === null) return t("plan.unlimited");
-  return t(usage.period === "day" ? "plan.leftToday" : "plan.leftMonth", { n: formatNumber(usage.remaining ?? 0) });
+  return t(usage.period === "day" ? "plan.leftToday" : "plan.leftMonth", { n: localNumber(locale, usage.remaining ?? 0) });
 }
 
 /** 0–1 share of the period's words used; 0 for unlimited. */

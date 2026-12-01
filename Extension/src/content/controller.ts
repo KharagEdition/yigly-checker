@@ -17,7 +17,7 @@ import { Overlay, type CardView, type MarkBox, type OverlayView } from "../overl
 import { editableRoot, skipReason } from "../policy/fields";
 import { blockedHost, blockedUrl } from "../policy/sites";
 import type { Ask } from "../ui/ask";
-import { getLang, t } from "../i18n";
+import { getLang, localDigits, num, t } from "../i18n";
 import { DEFAULT_SETTINGS, hostOff, type Settings } from "../settings";
 import { ensureTibetanFont } from "../overlay/font";
 import { pageIsDark } from "../overlay/theme";
@@ -841,7 +841,7 @@ export class Controller {
     const selection = part.start > 0 || part.end < full.length;
     if (!text.trim()) return this.setTool(tab, { ...emptyTool(pick), error: t("tools.empty") });
     if (text.length > MAX_TOOL_CHARS) {
-      return this.setTool(tab, { ...emptyTool(pick), error: t("tools.tooLong", { n: MAX_TOOL_CHARS.toLocaleString("en-US") }) });
+      return this.setTool(tab, { ...emptyTool(pick), error: t("tools.tooLong", { n: num(MAX_TOOL_CHARS) }) });
     }
     const field = this.field;
     this.setTool(tab, { ...emptyTool(pick), loading: true });
@@ -1315,5 +1315,7 @@ export function fairUseNote(aiBackAt: string | null): string | null {
   if (!aiBackAt) return null;
   const d = new Date(aiBackAt);
   if (Number.isNaN(d.getTime())) return null;
-  return t("card.fairUseRules", { time: d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
+  // Tibetan: 24-hour (no AM/PM) with Tibetan digits.
+  const time = getLang() === "bo" ? localDigits(d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })) : d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  return t("card.fairUseRules", { time });
 }

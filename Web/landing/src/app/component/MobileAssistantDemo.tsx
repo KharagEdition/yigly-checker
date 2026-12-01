@@ -11,7 +11,8 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useInView } from "react-intersection-observer";
 import { Check, Undo2 } from "lucide-react";
 import { graphemes, usePrefersReducedMotion } from "@/lib/demo-animation";
-import { useT, type MessageKey } from "@/lib/i18n";
+import { useLocale, type MessageKey } from "@/lib/i18n";
+import { localNumber } from "@/lib/numbers";
 
 type Segment =
   | { kind: "text"; text: string }
@@ -54,7 +55,7 @@ const KEY_ROWS = [10, 9, 7];
 const KEY_COUNT = KEY_ROWS.reduce((a, b) => a + b, 0);
 
 export default function MobileAssistantDemo() {
-  const t = useT();
+  const { t, locale } = useLocale();
   const reducedMotion = usePrefersReducedMotion();
   const { ref, inView } = useInView({ threshold: 0.35 });
 
@@ -163,7 +164,7 @@ export default function MobileAssistantDemo() {
             {flagged && (
               <>
                 <span className="relative w-9 h-9 rounded-full bg-error text-white flex items-center justify-center font-bold animate-[pill-pop_0.5s_ease-out]">
-                  {ERRORS.length}
+                  {localNumber(locale, ERRORS.length)}
                   <span className="absolute inset-0 rounded-full bg-error/40 animate-ping" />
                 </span>
                 <span className="flex flex-col leading-tight pr-1">

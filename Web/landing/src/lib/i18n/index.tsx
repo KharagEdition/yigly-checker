@@ -9,6 +9,7 @@
 // ============================================
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { localNumber } from "../numbers";
 import { editorMessages } from "./messages/editor";
 import { siteMessages } from "./messages/site";
 import { profileMessages } from "./messages/profile";
@@ -33,9 +34,17 @@ const DICTS: Record<Locale, Record<MessageKey, string>> = { en, bo };
 
 type Vars = Record<string, string | number>;
 
-function format(template: string, vars?: Vars): string {
+/**
+ * Fills {name} placeholders. A number is a count the interface shows, so Tibetan gets Tibetan digits;
+ * a string is inserted as it is (names, email addresses, version strings, typed words).
+ */
+function format(locale: Locale, template: string, vars?: Vars): string {
   if (!vars) return template;
-  return template.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
+  return template.replace(/\{(\w+)\}/g, (m, k: string) => {
+    if (!(k in vars)) return m;
+    const v = vars[k];
+    return locale === "bo" && typeof v === "number" ? localNumber(locale, v) : String(v);
+  });
 }
 
 interface LocaleValue {
@@ -75,7 +84,7 @@ export function LocaleProvider({ children }: { children: React.ReactNode }) {
     () => ({
       locale,
       setLocale,
-      t: (key, vars) => format(DICTS[locale][key] ?? DICTS.en[key] ?? String(key), vars),
+      t: (key, vars) => format(locale, DICTS[locale][key] ?? DICTS.en[key] ?? String(key), vars),
     }),
     [locale, setLocale],
   );
@@ -87,7 +96,7 @@ export function LocaleProvider({ children }: { children: React.ReactNode }) {
 const FALLBACK: LocaleValue = {
   locale: "en",
   setLocale: () => {},
-  t: (key, vars) => format(DICTS.en[key] ?? String(key), vars),
+  t: (key, vars) => format("en", DICTS.en[key] ?? String(key), vars),
 };
 
 export function useLocale(): LocaleValue {

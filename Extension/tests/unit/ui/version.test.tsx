@@ -14,12 +14,12 @@ describe("version line (Options and popup)", () => {
 
   it("shows them in Tibetan, with no English month", () => {
     setLang("bo");
-    expect(versionLine("0.1.0", "2026-11-30T17:30:00.000Z", "bo")).toBe("པར་གཞི་ 0.1.0 · སྤྱི་ལོ་ 2026 ཟླ་ 11 ཚེས་ 30 ལ་བཟོས།");
+    expect(versionLine("0.1.0", "2026-11-30T17:30:00.000Z", "bo")).toBe("པར་གཞི་ 0.1.0 · སྤྱི་ལོ་ ༢༠༢༦ ཟླ་ ༡༡ ཚེས་ ༣༠ ལ་བཟོས།");
   });
 
   it("uses UTC, so the date is the same for every user", () => {
     expect(formatBuildDate("2026-11-30T23:30:00.000Z", "en")).toBe("30 Nov 2026");
-    expect(formatBuildDate("2026-11-30T23:30:00.000Z", "bo")).toBe("སྤྱི་ལོ་ 2026 ཟླ་ 11 ཚེས་ 30");
+    expect(formatBuildDate("2026-11-30T23:30:00.000Z", "bo")).toBe("སྤྱི་ལོ་ ༢༠༢༦ ཟླ་ ༡༡ ཚེས་ ༣༠");
   });
 
   it("shows only the version when the build has no date", () => {

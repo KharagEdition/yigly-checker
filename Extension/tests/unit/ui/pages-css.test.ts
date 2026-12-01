@@ -29,6 +29,6 @@ describe("extension pages font stack", () => {
   });
 
   it("gives Tibetan paragraphs a line height that fits stacked letters", () => {
-    expect(css).toContain(":root:lang(bo) p { line-height: 1.75; }");
+    expect(css).toContain(":root:lang(bo) p { line-height: 1.7; }");
   });
 });

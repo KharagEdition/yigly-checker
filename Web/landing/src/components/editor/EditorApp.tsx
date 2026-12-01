@@ -19,6 +19,7 @@ import { Avatar } from "@/components/Avatar";
 import { useAuth } from "@/contexts/AuthContext";
 import type { ToneType } from "@/lib/api-types";
 import { useLocale, useT, type MessageKey } from "@/lib/i18n";
+import { localNumber } from "@/lib/numbers";
 import { planName, usedShare, wordsLeftText } from "@/lib/plan-display";
 import { useProfile } from "@/lib/profile-store";
 import { useDictionary } from "@/lib/dictionary-store";
@@ -265,7 +266,7 @@ export function EditorApp() {
         <Link href="/#pricing" className="yg-plan" onClick={() => markPaywallTrigger("menu")}>
           <span>
             {planName(plan, t)}
-            <span className="txt"> · {wordsLeftText(wordUsage, t)}</span>
+            <span className="txt"> · {wordsLeftText(wordUsage, t, locale)}</span>
           </span>
           {wordUsage?.limit !== null && wordUsage && (
             <span className={`yg-meter${share > 0.8 ? " low" : ""}`} aria-hidden>
@@ -377,7 +378,7 @@ export function EditorApp() {
                 }}
               >
                 {t(tb.label)}
-                {tb.id === "review" && review.issues.length > 0 && <span className="yg-badge">{review.issues.length}</span>}
+                {tb.id === "review" && review.issues.length > 0 && <span className="yg-badge">{localNumber(locale, review.issues.length)}</span>}
                 {tb.id === "humanize" && tier !== "paid" && (
                   <span className="yg-crown" title={t("plan.premium")} aria-label={t("plan.premium")}>
                     ♛

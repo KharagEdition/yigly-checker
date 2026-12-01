@@ -66,8 +66,8 @@ describe("isFairUsePause / localTime", () => {
 });
 
 describe("Tibetan interface", () => {
-  it("localTime is 24-hour in Tibetan (no AM/PM)", () => {
-    expect(localTime(RESET, "bo")).toMatch(/^\d{2}:\d{2}$/);
+  it("localTime is 24-hour in Tibetan (no AM/PM), in Tibetan digits", () => {
+    expect(localTime(RESET, "bo")).toMatch(/^[༠-༩]{2}:[༠-༩]{2}$/);
   });
 
   // A new document is saved with the default title of the language at that moment ("Untitled

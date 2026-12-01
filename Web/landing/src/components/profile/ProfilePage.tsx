@@ -18,7 +18,7 @@ import { useProfile, type SaveStatus } from "@/lib/profile-store";
 import { useDictionary } from "@/lib/dictionary-store";
 import { DictionarySection } from "./DictionarySection";
 import { useCloseOnOutsideClick } from "@/lib/selection-prefs";
-import { formatNumber } from "@/lib/words";
+import { localDigits, localNumber } from "@/lib/numbers";
 import { formatDate } from "@/lib/dates";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -102,8 +102,8 @@ function PlanCards({ usage, plan }: { usage: WordUsage | null; plan: "free" | "s
   if (plan === "premium" || usage.limit === null) {
     return (
       <div className="pf-usage">
-        <Stat value={t("profile.plan.unlimited")} label={t("profile.plan.words")} caption={t("profile.plan.usedMonth", { n: formatNumber(usage.used) })} />
-        <Stat value={formatNumber(usage.maxChars ?? 5000)} label={t("profile.plan.charsPerCheck")} caption={t("profile.plan.humanizeChars")} />
+        <Stat value={t("profile.plan.unlimited")} label={t("profile.plan.words")} caption={t("profile.plan.usedMonth", { n: localNumber(locale, usage.used) })} />
+        <Stat value={localNumber(locale, usage.maxChars ?? 5000)} label={t("profile.plan.charsPerCheck")} caption={t("profile.plan.humanizeChars")} />
       </div>
     );
   }
@@ -111,32 +111,32 @@ function PlanCards({ usage, plan }: { usage: WordUsage | null; plan: "free" | "s
     return (
       <div className="pf-usage">
         <Stat
-          value={formatNumber(usage.remaining ?? 0)}
+          value={localNumber(locale, usage.remaining ?? 0)}
           label={t("profile.plan.leftMonth")}
           left={share(usage.used, usage.limit)}
-          caption={t("profile.plan.ofMonth", { n: formatNumber(usage.limit), date: dateFmt })}
+          caption={t("profile.plan.ofMonth", { n: localNumber(locale, usage.limit), date: dateFmt })}
         />
-        <Stat value={formatNumber(usage.maxChars ?? 2000)} label={t("profile.plan.charsPerCheck")} caption={t("profile.plan.nextPlanChars", { plan: planName("premium", t), n: "5,000" })} />
+        <Stat value={localNumber(locale, usage.maxChars ?? 2000)} label={t("profile.plan.charsPerCheck")} caption={t("profile.plan.nextPlanChars", { plan: planName("premium", t), n: localNumber(locale, 5000) })} />
       </div>
     );
   }
   return (
     <div className="pf-usage">
       <Stat
-        value={formatNumber(usage.remaining ?? 0)}
+        value={localNumber(locale, usage.remaining ?? 0)}
         label={t("profile.plan.leftToday")}
         left={share(usage.used, usage.limit)}
-        caption={t("profile.plan.ofDay", { n: formatNumber(usage.limit) })}
+        caption={t("profile.plan.ofDay", { n: localNumber(locale, usage.limit) })}
       />
       {usage.extras && (
         <Stat
-          value={formatNumber(usage.extras.remaining)}
+          value={localNumber(locale, usage.extras.remaining)}
           label={t("profile.plan.extras")}
           left={share(usage.extras.used, usage.extras.limit)}
-          caption={t("profile.plan.ofDay", { n: formatNumber(usage.extras.limit) })}
+          caption={t("profile.plan.ofDay", { n: localNumber(locale, usage.extras.limit) })}
         />
       )}
-      <Stat value={formatNumber(usage.maxChars ?? 500)} label={t("profile.plan.charsPerCheck")} caption={t("profile.plan.nextPlanChars", { plan: planName("starter", t), n: "2,000" })} />
+      <Stat value={localNumber(locale, usage.maxChars ?? 500)} label={t("profile.plan.charsPerCheck")} caption={t("profile.plan.nextPlanChars", { plan: planName("starter", t), n: localNumber(locale, 2000) })} />
     </div>
   );
 }
@@ -186,7 +186,7 @@ export function ProfilePage() {
   const picture = me?.picture || user?.picture;
   const memberSince = me?.memberSince ? formatDate(me.memberSince, locale, "month") : null;
   const resetTime = wordUsage
-    ? new Date(wordUsage.resetAt).toLocaleTimeString(locale === "bo" ? "en-GB" : [], { hour: "2-digit", minute: "2-digit", ...(locale === "bo" ? { hourCycle: "h23" as const } : {}) })
+    ? localDigits(locale, new Date(wordUsage.resetAt).toLocaleTimeString(locale === "bo" ? "en-GB" : [], { hour: "2-digit", minute: "2-digit", ...(locale === "bo" ? { hourCycle: "h23" as const } : {}) }))
     : "";
   const resetDate = wordUsage ? formatDate(wordUsage.resetAt, locale, "day") : "";
   const mail = (subject: string) => `mailto:${SUPPORT}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(`Account: ${user?.email ?? ""}`)}`;

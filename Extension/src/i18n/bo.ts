@@ -12,7 +12,7 @@ export const bo: Partial<Record<MessageKey, string>> = {
   // pill
   "pill.check": "ཞིབ་བཤེར།",
   "pill.checking": "ཞིབ་བཤེར་བྱེད་བཞིན་པ།", // web
-  "pill.fix": "བཅོས་ས་ 1",
+  "pill.fix": "བཅོས་ས་ ༡",
   "pill.fixes": "བཅོས་ས་ {n}",
   "pill.allGood": "ནོར་འཁྲུལ་མེད།",
   "pill.retry": "ཡང་བསྐྱར་ཚོད་ལྟ།",
@@ -92,7 +92,7 @@ export const bo: Partial<Record<MessageKey, string>> = {
   "tools.use": "འདི་བེད་སྤྱོད།", // android
   "tools.copy": "འདྲ་བཤུས།", // web
   "tools.copied": "འདྲ་བཤུས་ཟིན།", // web
-  "tools.more": "གཞན་ 3",
+  "tools.more": "གཞན་ ༣",
   "tools.done": "ཚར། ཕྱིར་ལྡོག་ནི་བསྐྱར་ཞིབ་ཤོག་བྱང་ན་ཡོད།",
   "tools.empty": "སྔོན་ལ་ཅུང་ཙམ་འབྲིས་ནས་ཅི་བྱེད་འདེམས།",
   "tools.tooLong": "འདིས་ཡིག་འབྲུ་ {n} བར་ཆོག ཆ་ཤས་ཐུང་བ་ཞིག་འདེམས་པའམ་ཡི་གེ་བགོས།",
@@ -134,7 +134,7 @@ export const bo: Partial<Record<MessageKey, string>> = {
   "popup.pausedBy": "ས་ཚང་མར་མཚམས་བཞག་ཡོད། འདིར་ཞིབ་བཤེར་བྱེད་ན་ “Yigly ས་ཚང་མར་མཚམས་འཇོག” བཀག",
   "popup.pause": "Yigly ས་ཚང་མར་མཚམས་འཇོག",
   "popup.autoCheck": "འབྲི་བཞིན་ཞིབ་བཤེར།", // web
-  "popup.autoCheckHint": "འབྲི་མཚམས་བཞག་རྗེས་སྐར་ཆ་ 5 ནས་ཡི་གེ་གཏོང་།",
+  "popup.autoCheckHint": "འབྲི་མཚམས་བཞག་རྗེས་སྐར་ཆ་ ༥ ནས་ཡི་གེ་གཏོང་།",
   "popup.basicCheck": "འཕྲུལ་ཆས་འདིའི་ནང་དབྱིན་ཡིག་དང་བོད་ཡིག་གི་རྨང་གཞིའི་ཞིབ་བཤེར།",
   "popup.basicCheckHint": "འབྲི་བཞིན་པའི་སྐབས་བརྡ་སྤྲོད་ཀྱི་ནོར་འཁྲུལ་ཕལ་ཆེ་བའི་འོག་ཐིག་འཐེན། རིན་མེད་ཡིན་ལ་ཡི་གེ་ཁྱེད་ཀྱི་དྲ་བཤར་ཆས་ནང་དུ་སྡོད།",
   "popup.options": "སྒྲིག་འགོད།",

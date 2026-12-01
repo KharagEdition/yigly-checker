@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { getLang, resolveLang, setLang, t } from "../../src/i18n";
+import { getLang, localDigits, num, resolveLang, setLang, t } from "../../src/i18n";
 import { bo } from "../../src/i18n/bo";
 import { en, type MessageKey } from "../../src/i18n/en";
 
@@ -48,6 +48,28 @@ describe("t", () => {
     setLang("bo");
     expect(getLang()).toBe("bo");
     expect(t("card.accept")).toBe(bo["card.accept"]);
+  });
+});
+
+describe("Tibetan digits (docs/design/TIBETAN-TYPOGRAPHY.md §6)", () => {
+  it("num writes Tibetan digits without commas; English is unchanged", () => {
+    expect(num(1234567890, "bo")).toBe("༡༢༣༤༥༦༧༨༩༠");
+    expect(num(3000, "en")).toBe("3,000");
+    expect(localDigits("99+", "bo")).toBe("༩༩+");
+    expect(localDigits("99+", "en")).toBe("99+");
+  });
+
+  it("t() converts counts but never strings", () => {
+    setLang("bo");
+    expect(t("card.acceptAll", { n: 12 })).toContain("༡༢");
+    expect(t("popup.onThisSite", { host: "site1.example" })).toContain("site1.example");
+    expect(t("app.version", { version: "0.1.0" })).toContain("0.1.0");
+  });
+
+  it("no Tibetan string has Western digits (the allow-list is empty)", () => {
+    const allowed: MessageKey[] = [];
+    const bad = Object.entries(bo).filter(([k, v]) => !allowed.includes(k as MessageKey) && /[0-9]/.test(v.replace(/\{\w+\}/g, "")));
+    expect(bad).toEqual([]);
   });
 });
 

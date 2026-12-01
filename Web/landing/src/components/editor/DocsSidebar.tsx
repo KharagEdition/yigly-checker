@@ -9,6 +9,7 @@ import { FilePlus2, FileText, Search, Trash2, X } from "lucide-react";
 import type { DocumentSummary } from "@/lib/api-types";
 import { useLocale, useT, type Locale } from "@/lib/i18n";
 import { formatDate } from "@/lib/dates";
+import { localDigits } from "@/lib/numbers";
 import { isTibetan, shownTitle } from "./common";
 
 function when(ms: number, locale: Locale): string {
@@ -16,7 +17,7 @@ function when(ms: number, locale: Locale): string {
   const now = new Date();
   // Tibetan: 24-hour time (no AM/PM) and Tibetan date words.
   if (d.toDateString() === now.toDateString())
-    return locale === "bo" ? d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }) : d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+    return locale === "bo" ? localDigits(locale, d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })) : d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
   if (locale === "bo") return formatDate(d, "bo", d.getFullYear() !== now.getFullYear() ? "full" : "day");
   return d.toLocaleDateString(undefined, { month: "short", day: "numeric", ...(d.getFullYear() !== now.getFullYear() ? { year: "numeric" } : {}) });
 }

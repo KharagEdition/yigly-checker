@@ -11,7 +11,8 @@ import { createPortal } from "react-dom";
 import type { FeedbackFeature, FeedbackIssue } from "@/lib/api-types";
 import { track } from "@/lib/analytics";
 import { ISSUES_BY_FEATURE, MAX_COMMENT } from "@/lib/feedback";
-import { useT, type MessageKey } from "@/lib/i18n";
+import { useLocale, type MessageKey } from "@/lib/i18n";
+import { localNumber } from "@/lib/numbers";
 import "./feedback.css";
 
 export interface SheetValues {
@@ -48,7 +49,7 @@ export function FeedbackSheet({
   /** Closed without sending (Cancel, Escape, a click outside). */
   onCancel: () => void;
 }) {
-  const t = useT();
+  const { t, locale } = useLocale();
   const titleId = useId();
   const [feature, setFeature] = useState<FeedbackFeature>(initialFeature);
   const [issues, setIssues] = useState<FeedbackIssue[]>(initialIssues);
@@ -165,7 +166,7 @@ export function FeedbackSheet({
           }}
         />
         <div className="fb-count" aria-hidden>
-          {comment.length} / {MAX_COMMENT}
+          {localNumber(locale, comment.length)} / {localNumber(locale, MAX_COMMENT)}
         </div>
 
         {!report && (
