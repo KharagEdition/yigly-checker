@@ -59,10 +59,20 @@ pub fn card_beside(pill: Rect, size: (i32, i32), area: Rect, right: bool) -> (i3
 /// The small card for one underlined word: just below the word (above it when there is no room),
 /// left edges aligned.
 pub fn card_at_word(word: Rect, size: (i32, i32), area: Rect) -> (i32, i32) {
+    let (x, y, _) = card_at_word_from(word, size, area, false);
+    (x, y)
+}
+
+/// [card_at_word] for a card that may already be above its word (`was_above`): it stays there while
+/// there is room, so a card that gets shorter does not jump below and, taller again, back above.
+/// Returns also whether the card is above the word now.
+pub fn card_at_word_from(word: Rect, size: (i32, i32), area: Rect, was_above: bool) -> (i32, i32, bool) {
     let (w, h) = size;
     let below = word.bottom() + GAP;
-    let y = if below + h <= area.bottom() { below } else { word.y - h - GAP };
-    clamp_into(word.x, y, w, h, area)
+    let top = word.y - h - GAP;
+    let above = below + h > area.bottom() || (was_above && top >= area.y);
+    let (x, y) = clamp_into(word.x, if above { top } else { below }, w, h, area);
+    (x, y, above)
 }
 
 /// The smallest rectangle around all of `rects` (None for none).
@@ -167,6 +177,23 @@ mod tests {
         assert_eq!(y, 950 - 200 - GAP);
         assert!(x + 380 <= 1920);
         assert!(contains(word, 299, 419, 2) && !contains(word, 290, 400, 2));
+    }
+
+    #[test]
+    fn a_word_card_above_its_word_stays_above_while_it_fits() {
+        let low = Rect { x: 300, y: 800, width: 60, height: 20 };
+        // Too tall for below: above. Shorter (it would fit below now): still above.
+        let (_, y, above) = card_at_word_from(low, (380, 300), SCREEN, false);
+        assert!(above && y == 800 - 300 - GAP);
+        let (_, y, above) = card_at_word_from(low, (380, 150), SCREEN, above);
+        assert!(above && y == 800 - 150 - GAP);
+        // A card not yet above goes below at that size.
+        assert_eq!(card_at_word_from(low, (380, 150), SCREEN, false), (300, 820 + GAP, false));
+        // No room above any more, but room below: it goes below.
+        let high = Rect { x: 300, y: 100, width: 60, height: 20 };
+        assert_eq!(card_at_word_from(high, (380, 200), SCREEN, true), (300, 120 + GAP, false));
+        // Room on neither side: above, kept on screen.
+        assert_eq!(card_at_word_from(high, (380, 1000), SCREEN, false), (300, 0, true));
     }
 
     #[test]

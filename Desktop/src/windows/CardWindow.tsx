@@ -79,8 +79,10 @@ function CardPanel({ view, setToolFooter }: { view: View | null; setToolFooter: 
 
   // A hovered word's card closes once its fix is accepted or dismissed.
   const focusId = view?.focusIssue ?? null;
-  // Another word's card: the last word's "Added X" is not about it.
+  // Another word's card: the last word's "Added X" is not about it, nor is what the window
+  // fitting remembers of its height.
   useEffect(() => {
+    forgetCut();
     if (focusId === null) return;
     setWordAdd(false);
     setAdded(null);
