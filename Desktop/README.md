@@ -90,10 +90,16 @@ change together: an app from before this change cannot sign in through the curre
 2. Native Win32 / WinForms / WPF edit boxes: `ValuePattern.SetValue`.
 3. Everything else (Notepad, browsers, Electron): find the words with `TextRange.FindText`, select
    them, type the fix as Unicode keystrokes (`SendInput`), wait until the field shows it.
+   Several fixes on one line (Accept all, Undo) go in as **one paste** of the span from the first
+   to the last, never across a line break; bold, italics or links inside that span are not kept.
+   A span holding a picture or mention, or one the app won't select, is written fix by fix.
 4. Line breaks, text over 256 characters, Notepad and Word (which garble or AutoCorrect typed
    keys), or if typing fails: paste from the clipboard (the user's clipboard is restored).
    A deletion is the Delete key everywhere.
-5. Read again; if it is not the expected text, the card says so and the session goes back.
+5. Read again, waiting while the field is still changing (up to 2 s unchanged, bounded at
+   about 10 s). If it is not the expected text, what went in is taken back from the text the field
+   really shows (never over words Yigly did not put there); if that can't be done, the card says the
+   text is partly changed and Undo takes the differences back one by one.
    Apps that reword what was typed (Word's AutoCorrect turns `'` into `’`) count as the same
    text, and the session then follows the app's version (`same_text`, `Session::set_text_at`).
 

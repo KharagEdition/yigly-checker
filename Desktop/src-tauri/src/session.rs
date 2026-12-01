@@ -18,7 +18,7 @@ use tokio::task::JoinHandle;
 use crate::api::{ApiError, CheckApi, CheckResponse};
 use crate::dictionary::{self as dict, MAX_WORDS_PER_CHECK};
 use crate::dictionary_store::Dictionary;
-use crate::issue::{replace_range, utf16, IssueType, ReviewIssue, WordChange};
+use crate::issue::{changes, follow, replace_range, utf16, Change, Hunk, IssueType, ReviewIssue, WordChange};
 use crate::offsets;
 use crate::text_access::same_text;
 
@@ -496,11 +496,13 @@ impl Session {
             // the results and follow the app's version of the text.
             if same_text(text, &inner.state.text) {
                 let s = &mut inner.state;
-                s.text = text.into();
+                let before = std::mem::replace(&mut s.text, text.into());
                 if s.checked_text.is_some() {
                     s.checked_text = Some(text.into());
                 }
-                s.issues = ReviewIssue::anchor(std::mem::take(&mut s.issues), text);
+                // Quotes and no-break spaces keep every offset; line endings move them.
+                let issues = std::mem::take(&mut s.issues);
+                s.issues = if utf16(&before).len() == utf16(text).len() { ReviewIssue::anchor(issues, text) } else { follow(issues, &before, text, Change::Known) };
                 drop(inner);
                 self.publish();
                 return true;
@@ -512,7 +514,7 @@ impl Session {
             // Fixes for words the user did not touch stay (like Grammarly's underlines); a fix
             // whose words were edited or are gone is dropped. The new words wait for a check.
             let old = std::mem::take(&mut inner.state);
-            let kept = if old.issues.is_empty() { vec![] } else { ReviewIssue::anchor(old.issues, text) };
+            let kept = if old.issues.is_empty() { vec![] } else { follow(old.issues, &old.text, text, Change::Unknown) };
             inner.state = if kept.is_empty() {
                 SessionState { text: text.into(), ..Default::default() }
             } else {
@@ -864,19 +866,9 @@ impl Session {
             let new_text = replace_range(&s.text, start, end, &issue.replacement);
             let outcomes = inner.outcomes.clone();
             record(&mut inner.outcomes, &issue, "accepted");
-            let shift = utf16(&issue.replacement).len() as isize - (end - start) as isize;
-            let remaining: Vec<ReviewIssue> = s
-                .issues
-                .iter()
-                .filter(|i| i.id != id)
-                .filter_map(|i| {
-                    if i.start >= end {
-                        Some(ReviewIssue { start: i.start.checked_add_signed(shift)?, end: i.end.checked_add_signed(shift)?, ..i.clone() })
-                    } else {
-                        Some(i.clone())
-                    }
-                })
-                .collect();
+            // The others move with the change; one it overlaps no longer applies.
+            let hunk = Hunk { start, end, len: utf16(&issue.replacement).len() };
+            let remaining: Vec<ReviewIssue> = s.issues.iter().filter(|i| i.id != id).filter_map(|i| i.shifted(&[hunk], Change::Known)).collect();
             let edits = vec![Edit { start, end, original: issue.original.clone(), replacement: issue.replacement.clone() }];
             remember(&mut inner, s.clone(), outcomes, &edits);
             // The new text counts as AI-checked only when the AI had read all of the text before
@@ -993,6 +985,9 @@ impl Session {
             if edits.is_empty() {
                 return None;
             }
+            // The fixes left in the list move with the edits; one they overlap no longer applies.
+            let hunks: Vec<Hunk> = edits.iter().map(|e| Hunk { start: e.start, end: e.end, len: utf16(&e.replacement).len() }).collect();
+            let mut unapplied: Vec<ReviewIssue> = unapplied.iter().filter_map(|i| i.shifted(&hunks, Change::Known)).collect();
             unapplied.sort_by_key(|i| i.id);
             only_basic |= all_basic;
             let status = s.status;
@@ -1057,11 +1052,12 @@ impl Session {
             let step = if forward { inner.redo.pop_back()? } else { inner.undo.pop_back()? };
             let current = inner.state.clone();
             Self::cancel(&mut inner);
-            // The field's text may have been reworded by the app since (line endings, Word's
-            // quotes): then the step's edits no longer line up, and one diff is written instead.
-            let edits = match apply_edits(&current.text, &step.edits) {
-                Some(t) if t == step.state.text => step.edits,
-                _ => Applied::diff(&current.text, &step.state.text).edits,
+            // The field's text may have been reworded by the app since (a no-break space, Word's
+            // quotes): the step's edits take the words as they are now. When they no longer line
+            // up at all, the differences are written one by one.
+            let edits = match edits_on(&current.text, &step.edits) {
+                Some((edits, t)) if same_text(&t, &step.state.text) => edits,
+                _ => edits_between(&current.text, &step.state.text),
             };
             let back = Step { state: current.clone(), outcomes: inner.outcomes.clone(), edits: invert(&edits) };
             if forward {
@@ -1128,7 +1124,7 @@ impl Session {
     }
 
     /// A write failed after part of it went into the field: the field now holds `now`, neither
-    /// `before` nor the change. The fixes from `snap` stay (placed on `now`), and Undo puts
+    /// `before` nor the change. The fixes from `snap` on words that did not change stay, and Undo puts
     /// `before` back, so the user is never left with a half-changed text and no way back.
     pub fn keep_partial(&self, snap: Snapshot, before: &str, now: &str) {
         {
@@ -1138,13 +1134,14 @@ impl Session {
             inner.undo = snap.undo;
             inner.redo = snap.redo;
             // Undo puts `before` back, with the fixes that were showing for it. What went in is
-            // not known edit by edit: one diff takes it back.
-            let back = Step { state: SessionState { text: before.into(), ..snap.state.clone() }, outcomes: snap.outcomes, edits: Applied::diff(now, before).edits };
+            // read from the field, and taken back difference by difference: one span from the first
+            // to the last would write over the lines between them.
+            let back = Step { state: SessionState { text: before.into(), ..snap.state.clone() }, outcomes: snap.outcomes, edits: edits_between(now, before) };
             push_undo(&mut inner, back);
             inner.redo.clear();
             inner.revision += 1;
             let old = snap.state;
-            let issues = ReviewIssue::anchor(old.issues, now);
+            let issues = follow(old.issues, &old.text, now, Change::Unknown);
             inner.state = SessionState {
                 text: now.into(),
                 status: if issues.is_empty() { CheckStatus::Idle } else { CheckStatus::Ready },
@@ -1325,7 +1322,40 @@ fn push_undo(inner: &mut Inner, step: Step) {
     }
 }
 
+/// The differences from `from` to `to`, word by word, last first: all offsets in `from`.
+fn edits_between(from: &str, to: &str) -> Vec<Edit> {
+    let (a, b) = (utf16(from), utf16(to));
+    let mut delta: isize = 0;
+    let mut out: Vec<Edit> = changes(from, to)
+        .into_iter()
+        .filter_map(|h| {
+            let at = h.start.checked_add_signed(delta)?;
+            delta += h.len as isize - (h.end - h.start) as isize;
+            Some(Edit { start: h.start, end: h.end, original: String::from_utf16_lossy(&a[h.start..h.end]), replacement: String::from_utf16_lossy(b.get(at..at + h.len)?) })
+        })
+        .collect();
+    out.reverse();
+    out
+}
+
+/// `edits` with each `original` as `text` shows it now (the app's own quotes and no-break spaces),
+/// and the text after them; None when one is not there.
+fn edits_on(text: &str, edits: &[Edit]) -> Option<(Vec<Edit>, String)> {
+    let mut units = utf16(text);
+    let mut out = Vec::with_capacity(edits.len());
+    for e in edits {
+        let now = String::from_utf16_lossy(units.get(e.start..e.end)?);
+        if now != e.original && (utf16(&now).len() != utf16(&e.original).len() || !same_text(&format!("{now}."), &format!("{}.", e.original))) {
+            return None;
+        }
+        units.splice(e.start..e.end, utf16(&e.replacement));
+        out.push(Edit { original: now, ..e.clone() });
+    }
+    Some((out, String::from_utf16_lossy(&units)))
+}
+
 /// `text` after `edits` (each on the text the one before left), or None when one does not match.
+#[cfg(test)]
 fn apply_edits(text: &str, edits: &[Edit]) -> Option<String> {
     let mut units = utf16(text);
     for e in edits {
@@ -2984,5 +3014,131 @@ mod dictionary_tests {
         let card = cards(&s.state());
         assert_eq!(card[0].dictionary_word.as_deref(), Some("teh"), "one valid word: the card can add it");
         assert!(!card[0].offer_add, "the assistant fills the question in");
+    }
+}
+
+/// Suggestions left after a change (owner report 2026-12-01: after a half-finished Accept all the
+/// card offered "format → fothat rmat", "written → writtenadd", "Safety → SAfety", "have to → to").
+#[cfg(test)]
+mod stale_tests {
+    use super::*;
+    use crate::api::{CheckResult, Correction};
+    use async_trait::async_trait;
+
+    /// Answers every check with these (start, original, replacement) fixes.
+    struct Fixed(Vec<(usize, &'static str, &'static str)>);
+
+    #[async_trait]
+    impl CheckApi for Fixed {
+        async fn check(&self, text: &str) -> Result<CheckResult, ApiError> {
+            let corrections = self
+                .0
+                .iter()
+                .map(|&(start, original, replacement)| Correction {
+                    error_type: "grammar".into(),
+                    original: original.into(),
+                    replacement: replacement.into(),
+                    start_index: start,
+                    end_index: start + utf16(original).len(),
+                    explanation: "fix".into(),
+                    confidence: 0.9,
+                    group_id: None,
+                })
+                .collect();
+            let response = CheckResponse { original: text.into(), corrections, possible_issues: vec![], honorific_register: None, meta: None, selection: None, fallback: None, fair_use: None };
+            Ok(CheckResult { response, request_id: "req-1".into() })
+        }
+    }
+
+    async fn checked(text: &str, fixes: Vec<(usize, &'static str, &'static str)>) -> Session {
+        let s = Session::new(Arc::new(Fixed(fixes)), Handle::current(), Arc::new(|_| {}));
+        s.set_text(text);
+        s.check(TRIGGER_BUTTON);
+        tokio::time::sleep(Duration::from_secs(2)).await;
+        s
+    }
+
+    /// What each card would show: the whole word before and after.
+    fn shown(s: &Session) -> Vec<(String, String)> {
+        cards(&s.state()).into_iter().map(|c| (c.word.before, c.word.after)).collect()
+    }
+
+    fn places(s: &Session) -> Vec<(usize, String)> {
+        s.state().issues.into_iter().map(|i| (i.start, i.original)).collect()
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn accept_all_moves_an_insertion_it_leaves_in_the_list() {
+        // Was: "format → fothat rmat".
+        let s = checked("I tthinkk format is fine", vec![(2, "tthinkk", "think"), (10, "", "that ")]).await;
+        let skip = s.state().issues[1].id;
+        s.accept_all_but(&[skip]).unwrap();
+        assert_eq!(s.state().text, "I think format is fine");
+        assert_eq!(places(&s), vec![(8, String::new())], "before \"format\", not inside it: {:?}", shown(&s));
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn an_insertion_follows_text_typed_before_it_or_goes() {
+        // Was: "written → writtenadd".
+        let s = checked("Well, we can to the list", vec![(13, "", "add ")]).await;
+        s.set_text("I had written. Well, we can to the list");
+        assert_eq!(places(&s), vec![(28, String::new())], "{:?}", shown(&s));
+        // Typing right at the place leaves nothing to guess from: the insertion goes.
+        s.set_text("I had written. Well, we can now to the list");
+        assert!(s.state().issues.is_empty(), "{:?}", shown(&s));
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_short_fix_is_never_moved_into_another_word() {
+        // Was: "Safety → SAfety".
+        let s = checked("We saw a dog", vec![(7, "a", "A")]).await;
+        s.set_text("Safety first. We saw a dog");
+        assert_eq!(places(&s), vec![(21, "a".to_string())], "{:?}", shown(&s));
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_fix_that_already_went_in_is_not_moved_to_another_copy() {
+        // Was: "have to → to".
+        let before = "You have to to go. They have to wait.";
+        let s = checked(before, vec![(4, "have to", "to")]).await;
+        let snap = s.snapshot();
+        s.accept_all().unwrap();
+        s.keep_partial(snap, before, "You to to go. They have to wait.");
+        assert!(s.state().issues.is_empty(), "{:?}", shown(&s));
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn undo_after_a_half_written_change_never_writes_across_lines() {
+        let before = "teh cat\nsat here\nform there";
+        let s = checked(before, vec![(0, "teh", "the"), (17, "form", "from")]).await;
+        let snap = s.snapshot();
+        s.accept_all().unwrap();
+        s.keep_partial(snap, before, "the cat\nsat here\nfromm there");
+        let back = s.undo().unwrap();
+        assert_eq!(back.after, before);
+        assert_eq!(back.edits.len(), 2, "{back:?}");
+        assert!(back.edits.iter().all(|e| !e.original.contains('\n') && !e.replacement.contains('\n')), "{back:?}");
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn undo_takes_the_words_as_the_app_shows_them() {
+        let s = checked("say teh word\nand form here", vec![(4, "teh", "the one"), (17, "form", "from")]).await;
+        s.accept_all().unwrap();
+        // The app turned the typed space into a no-break space.
+        s.set_text("say the\u{a0}one word\nand from here");
+        let back = s.undo().unwrap();
+        assert_eq!(back.edits.len(), 2, "{back:?}");
+        assert!(back.edits.iter().any(|e| e.original == "the\u{a0}one"), "{back:?}");
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_half_written_change_moves_the_fixes_it_did_not_reach() {
+        let before = "teh cat saw a dog and it ran form the garden";
+        let s = checked(before, vec![(0, "teh", "the one"), (12, "a", "A"), (29, "", "away ")]).await;
+        let snap = s.snapshot();
+        s.accept_all().unwrap();
+        // Only the first fix landed.
+        s.keep_partial(snap, before, "the one cat saw a dog and it ran form the garden");
+        assert_eq!(places(&s), vec![(16, "a".to_string()), (33, String::new())], "{:?}", shown(&s));
     }
 }
