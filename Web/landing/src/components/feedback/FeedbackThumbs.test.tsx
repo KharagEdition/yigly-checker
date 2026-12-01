@@ -8,7 +8,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 vi.mock("@/lib/config", () => ({ API_BASE_URL: "http://localhost:9" }));
 vi.mock("@/lib/auth", () => ({ getAccessToken: () => null }));
 vi.mock("./feedback.css", () => ({}));
-vi.mock("@/lib/i18n", () => ({ useT: () => (k: string) => k }));
+vi.mock("@/lib/i18n", () => ({ useT: () => (k: string) => k, useLocale: () => ({ locale: "en", t: (k: string) => k }) }));
 
 import { FeedbackThumbs } from "./FeedbackThumbs";
 import { ratingFields } from "@/lib/feedback";

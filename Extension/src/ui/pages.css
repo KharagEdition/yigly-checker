@@ -51,7 +51,7 @@ h1 { font-size: 16px; margin: 0 0 8px; }
 h2 { font-size: 14px; margin: 16px 0 6px; }
 p { margin: 0 0 8px; line-height: 1.45; }
 /* Tibetan: paragraphs need the taller line too (docs/design/TIBETAN-TYPOGRAPHY.md); 1.45 made stacks touch. */
-:root:lang(bo) p { line-height: 1.75; }
+:root:lang(bo) p { line-height: 1.7; }
 /* Version and build date at the bottom of Options and the popup. */
 .version { font-size: 12px; margin-top: 12px; }
 :root:lang(bo) .version { font-size: 14px; }

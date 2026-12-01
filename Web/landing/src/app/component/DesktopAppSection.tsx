@@ -7,11 +7,12 @@
 import React from "react";
 import { Laptop, Monitor } from "lucide-react";
 import { WINDOWS_DOWNLOAD_URL, WINDOWS_INSTALLER, WINDOWS_INSTALLER_SIGNED, type InstallerInfo } from "@/lib/config";
-import { useT } from "@/lib/i18n";
+import { useLocale, type Locale } from "@/lib/i18n";
+import { localDigits } from "@/lib/numbers";
 
-/** 10_485_760 -> "10.0 MB". */
-export function formatSize(bytes: number): string {
-  return bytes >= 1024 * 1024 ? `${(bytes / (1024 * 1024)).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+/** 10_485_760 -> "10.0 MB" (Tibetan digits in Tibetan). */
+export function formatSize(bytes: number, locale: Locale = "en"): string {
+  return localDigits(locale, bytes >= 1024 * 1024 ? `${(bytes / (1024 * 1024)).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`);
 }
 
 /**
@@ -28,7 +29,7 @@ export default function DesktopAppSection({
   installer?: InstallerInfo | null;
   signed?: boolean;
 }) {
-  const t = useT();
+  const { t, locale } = useLocale();
   const card = "flex flex-col items-start text-left bg-surface-elevated border border-border rounded-2xl p-6";
   const badge = "text-xs font-semibold px-2 py-0.5 rounded-full";
   return (
@@ -69,7 +70,7 @@ export default function DesktopAppSection({
                 </a>
                 {installer && (
                   <p className="mt-3 text-sm text-foreground-secondary">
-                    {t("desktop.details", { version: installer.version, size: formatSize(installer.size) })}
+                    {t("desktop.details", { version: installer.version, size: formatSize(installer.size, locale) })}
                   </p>
                 )}
                 {installer && (

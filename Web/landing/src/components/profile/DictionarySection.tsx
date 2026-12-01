@@ -9,8 +9,8 @@
 
 import React, { useMemo, useState } from "react";
 import { X } from "lucide-react";
-import { useT, type MessageKey } from "@/lib/i18n";
-import { formatNumber } from "@/lib/words";
+import { useLocale, type MessageKey } from "@/lib/i18n";
+import { localNumber } from "@/lib/numbers";
 import type { Dictionary, Rejected } from "@/lib/dictionary-store";
 import { DICTIONARY_LIMITS, normalizeWord } from "../../../../../shared/basic-check/dictionary";
 
@@ -20,7 +20,7 @@ type Note = { kind: "refused"; word: string; problem: Rejected["problem"] } | { 
 const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
 export function DictionarySection({ dictionary }: { dictionary: Dictionary }) {
-  const t = useT();
+  const { t, locale } = useLocale();
   const [query, setQuery] = useState("");
   const [draft, setDraft] = useState("");
   const [note, setNote] = useState<Note>(null);
@@ -53,7 +53,7 @@ export function DictionarySection({ dictionary }: { dictionary: Dictionary }) {
       <div className="pf-sh">
         <h2>{t("dictionary.title")}</h2>
         <span className="pf-status">
-          {t("dictionary.count", { n: formatNumber(words.length), max: formatNumber(DICTIONARY_LIMITS.maxWords) })}
+          {t("dictionary.count", { n: localNumber(locale, words.length), max: localNumber(locale, DICTIONARY_LIMITS.maxWords) })}
         </span>
       </div>
       <p className="pf-why">{t("dictionary.caption")}</p>

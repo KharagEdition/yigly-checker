@@ -8,7 +8,8 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { useInView } from "react-intersection-observer";
-import { useT, type MessageKey } from "@/lib/i18n";
+import { useLocale, useT, type Locale, type MessageKey } from "@/lib/i18n";
+import { localDigits } from "@/lib/numbers";
 import { track, trackPaywallViewed } from "@/lib/analytics";
 import { SUPPORT_EMAIL } from "./ContactUs";
 
@@ -68,17 +69,17 @@ export function planHref(plan: Pick<Plan, "id" | "monthlyPrice">, t: (key: Messa
   return `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}`;
 }
 
-function formatUsd(amount: number): string {
-  return Number.isInteger(amount) ? `$${amount}` : `$${amount.toFixed(2)}`;
+function formatUsd(amount: number, locale: Locale): string {
+  return localDigits(locale, Number.isInteger(amount) ? `$${amount}` : `$${amount.toFixed(2)}`);
 }
 
 function PriceBlock({ plan, billing }: { plan: Plan; billing: Billing }) {
-  const t = useT();
+  const { t, locale } = useLocale();
   if (plan.monthlyPrice === null) {
     return <span className="text-3xl font-bold text-foreground">{t("pricing.custom")}</span>;
   }
   if (plan.monthlyPrice === 0) {
-    return <span className="text-4xl font-bold text-foreground">$0</span>;
+    return <span className="text-4xl font-bold text-foreground">{formatUsd(0, locale)}</span>;
   }
 
   const perMonth =
@@ -89,15 +90,15 @@ function PriceBlock({ plan, billing }: { plan: Plan; billing: Billing }) {
       <div className="flex items-baseline gap-2">
         {billing === "yearly" && (
           <span className="text-xl text-foreground-tertiary line-through">
-            {formatUsd(plan.monthlyPrice)}
+            {formatUsd(plan.monthlyPrice, locale)}
           </span>
         )}
-        <span className="text-4xl font-bold text-foreground">{formatUsd(perMonth)}</span>
+        <span className="text-4xl font-bold text-foreground">{formatUsd(perMonth, locale)}</span>
         <span className="text-foreground-secondary">{t("pricing.perMonth")}</span>
       </div>
       <p className="text-xs text-foreground-tertiary mt-1">
         {billing === "yearly"
-          ? t("pricing.billedYearly", { amount: formatUsd(perMonth * 12) })
+          ? t("pricing.billedYearly", { amount: formatUsd(perMonth * 12, locale) })
           : t("pricing.billedMonthly")}
       </p>
     </div>

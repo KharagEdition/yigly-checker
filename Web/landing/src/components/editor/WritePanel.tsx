@@ -7,11 +7,12 @@
 import React, { useState } from "react";
 import { apiClient, ApiError } from "@/lib/api-client";
 import type { ContentStyle } from "@/lib/api-types";
-import { useT, type MessageKey } from "@/lib/i18n";
+import { useLocale, type MessageKey } from "@/lib/i18n";
 import { track } from "@/lib/analytics";
 import type { FeedbackTarget } from "@/lib/feedback";
 import { FeedbackThumbs } from "@/components/feedback/FeedbackThumbs";
-import { countWords, formatNumber, TIBETAN_WORD_WEIGHT } from "@/lib/words";
+import { countWords, TIBETAN_WORD_WEIGHT } from "@/lib/words";
+import { localNumber } from "@/lib/numbers";
 import { insertAtCursor } from "./doc-text";
 import {
   CopyButton,
@@ -55,7 +56,7 @@ function estimateWords(prompt: string, chars: number, language: string): number 
 }
 
 export function WritePanel({ ctx }: { ctx: PanelContext }) {
-  const t = useT();
+  const { t, locale } = useLocale();
   const { editor, maxChars, extras } = ctx;
   const [prompt, setPrompt] = useState("");
   const [language, setLanguage] = useState("tibetan");
@@ -117,7 +118,7 @@ export function WritePanel({ ctx }: { ctx: PanelContext }) {
         aria-label={t("editor.write.prompt")}
       />
       <p className="yg-hint">
-        {prompt.length} / {formatNumber(limit)} {t("editor.scope.characters")}
+        {localNumber(locale, prompt.length)} / {localNumber(locale, limit)} {t("editor.scope.characters")}
       </p>
 
       <p className="yg-label">{t("editor.write.language")}</p>
@@ -152,7 +153,7 @@ export function WritePanel({ ctx }: { ctx: PanelContext }) {
         {loading ? t("editor.write.running") : t("editor.write.run")}
       </button>
       <p className="yg-hint" style={{ marginTop: 6 }}>
-        {t("editor.write.cost", { n: formatNumber(cost) })}
+        {t("editor.write.cost", { n: localNumber(locale, cost) })}
       </p>
       {(!isExtrasExhausted(error) || !extras) && <ErrorNote error={error} />}
       {loading && !draft && <Skeleton lines={4} />}

@@ -10,7 +10,7 @@ import type { ToneType } from "@/lib/api-types";
 import { useLocale, useT, type MessageKey } from "@/lib/i18n";
 import { toneHint } from "@/lib/tone-hint";
 import { scoreWriting } from "@/lib/writing-scores";
-import { formatNumber } from "@/lib/words";
+import { localNumber } from "@/lib/numbers";
 import { FeedbackThumbs, ReportCheck, WrongSuggestion } from "@/components/feedback/FeedbackThumbs";
 import type { FeedbackTarget } from "@/lib/feedback";
 import type { Dictionary, Rejected } from "@/lib/dictionary-store";
@@ -184,11 +184,11 @@ export function ReviewPanel({
     <div>
       <div className="yg-scores" aria-label={t("editor.scores")}>
         <div className="yg-score" title={t("editor.correctness.help")}>
-          <b>{scores.correctness ?? "—"}</b>
+          <b>{scores.correctness === null ? "—" : localNumber(locale, scores.correctness)}</b>
           <span>{t("editor.correctness")}</span>
         </div>
         <div className="yg-score" title={t("editor.clarity.help")}>
-          <b>{scores.clarity ?? "—"}</b>
+          <b>{scores.clarity === null ? "—" : localNumber(locale, scores.clarity)}</b>
           <span>{t("editor.clarity")}</span>
         </div>
       </div>
@@ -212,7 +212,7 @@ export function ReviewPanel({
       </div>
 
       <ErrorNote error={error} />
-      {tooLong > 0 && <p className="yg-scope warn">{t("editor.paragraphTooLong", { n: formatNumber(tooLong) })}</p>}
+      {tooLong > 0 && <p className="yg-scope warn">{t("editor.paragraphTooLong", { n: localNumber(locale, tooLong) })}</p>}
       {note && (
         <p className={`yg-scope${note.kind === "refused" ? " warn" : ""}`} role="status">
           {note.kind === "added" ? (
@@ -249,7 +249,7 @@ export function ReviewPanel({
           <div className="yg-chips" role="group" aria-label={t("editor.filter")}>
             {(["all", "correctness", "clarity"] as Filter[]).map((f) => (
               <button key={f} type="button" className="yg-chip" aria-pressed={filter === f} onClick={() => setFilter(f)}>
-                {t(f === "all" ? "editor.all" : f === "correctness" ? "editor.correctness" : "editor.clarity")} <span className="n">{counts[f]}</span>
+                {t(f === "all" ? "editor.all" : f === "correctness" ? "editor.correctness" : "editor.clarity")} <span className="n">{localNumber(locale, counts[f])}</span>
               </button>
             ))}
           </div>

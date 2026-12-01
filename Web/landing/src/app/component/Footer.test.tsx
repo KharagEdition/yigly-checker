@@ -40,7 +40,7 @@ describe("Footer: Last updated", () => {
         <Footer buildDate={BUILT} />
       </LocaleProvider>,
     );
-    expect(await findByText("མཐའ་མའི་གསར་བསྒྱུར། སྤྱི་ལོ་ 2026 ཟླ་ 11 ཚེས་ 30")).toBeTruthy();
+    expect(await findByText("མཐའ་མའི་གསར་བསྒྱུར། སྤྱི་ལོ་ ༢༠༢༦ ཟླ་ ༡༡ ཚེས་ ༣༠")).toBeTruthy();
   });
 
   it("shows no line when the build has no date", () => {

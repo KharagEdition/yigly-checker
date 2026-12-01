@@ -42,7 +42,7 @@ describe("DesktopAppSection", () => {
     const windows = screen.getByTestId("desktop-windows");
     await waitFor(() => expect(within(windows).getByRole("link", { name: "Windows ཆེད་ཕབ་ལེན།" })).toBeTruthy());
     expect(within(windows).getByText("ད་ལྟ་ཡོད།")).toBeTruthy();
-    expect(within(windows).getByText("པར་གཞི་ 0.1.0 · 10.0 MB")).toBeTruthy();
+    expect(within(windows).getByText("པར་གཞི་ 0.1.0 · ༡༠.༠ MB")).toBeTruthy();
     // SmartScreen's buttons are English on the user's PC too, so they stay quoted in English.
     expect(within(windows).getByText(/“More info” དེ་ནས་ “Run anyway”/)).toBeTruthy();
     expect(within(screen.getByTestId("desktop-mac")).getByText("མྱུར་དུ་འབྱོར་རྒྱུ།")).toBeTruthy();

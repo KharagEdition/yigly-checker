@@ -74,6 +74,31 @@ describe("Tibetan messages", () => {
   });
 });
 
+/** Names that contain Western digits and stay so (product, standard and paper names), per key. */
+const DIGIT_NAMES: Record<string, string[]> = {
+  "desktop.requirements": ["Windows 10", "ཡང་ན་ 11", "64-bit"], // "Windows 10 or 11 (64-bit)"
+  "desktop.verify": ["SHA-256"],
+  "pricing.starter.sub": ["A4"],
+};
+
+describe("Tibetan digits", () => {
+  const all = Object.fromEntries(Object.values(AREAS).flatMap((m) => Object.entries(m.bo))) as Record<string, string>;
+  const stripped = (key: string, value: string) => (DIGIT_NAMES[key] ?? []).reduce((s, name) => s.replace(name, ""), value.replace(/\{\w+\}/g, ""));
+
+  it("no Tibetan string has Western digits, except inside the listed names", () => {
+    const bad = Object.entries(all).filter(([k, v]) => /[0-9]/.test(stripped(k, v)));
+    expect(bad).toEqual([]);
+  });
+
+  it("no Tibetan number has a thousands comma", () => {
+    expect(Object.entries(all).filter(([, v]) => /[༠-༩],[༠-༩]/.test(v))).toEqual([]);
+  });
+
+  it("the digit allow-list is not stale", () => {
+    for (const [key, names] of Object.entries(DIGIT_NAMES)) for (const name of names) expect(all[key], key).toContain(name);
+  });
+});
+
 describe("tool names", () => {
   it("every tool page has a short name in both languages", () => {
     const missing = TOOLS.map((t) => toolNameKey(t.slug)).filter((k) => !(k in toolMessages.en) || !(k in toolMessages.bo));

@@ -21,6 +21,7 @@ import { track } from "@/lib/analytics";
 import type { FeedbackTarget } from "@/lib/feedback";
 import { FeedbackThumbs } from "@/components/feedback/FeedbackThumbs";
 import { useLocale, useT, type MessageKey } from "@/lib/i18n";
+import { localNumber } from "@/lib/numbers";
 
 /** Our own text for the errors we know; the server's (English) message otherwise. */
 const ERROR_KEYS: Record<string, MessageKey> = {
@@ -164,7 +165,7 @@ export default function FreeTryWidget({ widget, slug }: { widget: Exclude<ToolWi
         <div className="flex flex-wrap items-center justify-between gap-3 mt-3">
           <div className="flex items-center gap-3 text-xs text-foreground-tertiary">
             <span>
-              {text.length} / {FREE_TRY_MAX_CHARS}
+              {localNumber(locale, text.length)} / {localNumber(locale, FREE_TRY_MAX_CHARS)}
             </span>
             <button
               type="button"

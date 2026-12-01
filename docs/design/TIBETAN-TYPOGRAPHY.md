@@ -109,12 +109,18 @@ the body's line height; under `[lang="bo"]` their `--text-*--line-height`, `--le
 
 ## 6. Numbers, dates and names
 
-- **Numbers inside a Tibetan sentence use Tibetan digits** (desktop `localNumber`, Android
-  `NumberLocalizationTest`), without thousands commas. The website and the extension still use
-  Western digits everywhere (counts, prices, dates): consistent within each page, to be converted
-  in one follow-up, not piecemeal.
-- **Dates** never show an English month name. Tibetan: `ཟླ་ 11 ཚེས་ 30` (day), `སྤྱི་ལོ་ 2026 ཟླ་ 11`
-  (month and year), `སྤྱི་ལོ་ 2026 ཟླ་ 11 ཚེས་ 30` (full); times 24-hour (`14:05`, no AM/PM). A build
+- **Numbers the interface writes in Tibetan mode use Tibetan digits** (༠-༩), without thousands
+  commas: counts, limits, prices (`$༢.༥༠`), times, dates, sizes, and numbers written inside Tibetan
+  strings. All clients do this (desktop `localNumber`, Android `NumberLocalizationTest`, website
+  `src/lib/numbers.ts`, extension `src/i18n`). In the website's and extension's `t()`, a placeholder
+  given as a **number** is converted; a **string** is inserted as it is.
+- **Western digits stay** in: text the user typed; names with a number (Windows 10, SHA-256, 64-bit,
+  A4); email addresses and URLs; version strings that identify a build (`0.1.0`, as on the desktop
+  Settings line); checksums; values code reads (attributes such as `dateTime`, payloads, analytics);
+  English content shown in Tibetan mode (English-only pages such as the tool pages and
+  `/delete-account`, server error messages); and everything in English mode.
+- **Dates** never show an English month name. Tibetan: `ཟླ་ ༡༡ ཚེས་ ༣༠` (day), `སྤྱི་ལོ་ ༢༠༢༦ ཟླ་ ༡༡`
+  (month and year), `སྤྱི་ལོ་ ༢༠༢༦ ཟླ་ ༡༡ ཚེས་ ༣༠` (full); times 24-hour (`༡༤:༠༥`, no AM/PM). A build
   date ("Last updated", "Updated", version lines) is the built commit's date in UTC, never the
   user's clock.
 - Brand and product names stay as they are (Yigly, Windows, Google, PIN, Escape, email addresses).
@@ -135,7 +141,7 @@ review. Longer sentences in a paragraph are fine: they wrap.
 | Line heights | 1.7 / 1.45 / 1.4 | 1.75 / 1.6 / 1.5 | **1.7 / 1.45 / 1.4** | Measured (ink 1.78 em); the extra room on the web was making up for the missing font. |
 | Big headings | same size | ×0.9 | **same size** | Scale 1.0; line height 1.4 already keeps stacks apart. |
 | Control room | padding 5/7 | min-heights 40/34 | **+2 px below; never shorter than English** | Same intent; the web keeps min-heights (38/34) because its controls use several paddings. |
-| Digits | Tibetan digits | Western digits | **Tibetan digits** (rule) | Desktop and Android already do; the web and extension convert in a follow-up. |
+| Digits | Tibetan digits | Western digits | **Tibetan digits** (rule) | Desktop and Android already did; the web and extension were converted after (done). |
 | Plan names | kept ("Premium") | translated | **translated** | Tashi listed "Premium" as leftover English in Tibetan mode (2026-11-30). |
 
 Desktop, done after #348: the small text sizes in `Desktop/src/styles.css` are tokens (`--fs-11` …
@@ -148,8 +154,9 @@ translated names above. A new size under 14 px must use a token, not a literal.
 - Desktop: `Desktop/src/styles.css` (tokens in `:root`, Tibetan section at the end), pinned by
   `Desktop/src/styles.test.ts` ("Tibetan typography").
 - Website: `Web/landing/src/app/typography.css` (tokens on `:root` and `[lang="bo"]`, imported by
-  `globals.css`), dates in `src/lib/dates.ts`; pinned by `src/app/typography.test.ts` and
-  `src/lib/dates.test.ts`.
+  `globals.css`), digits in `src/lib/numbers.ts` and `t()` (`src/lib/i18n`), dates in
+  `src/lib/dates.ts`; pinned by `src/app/typography.test.ts`, `src/lib/numbers.test.tsx`,
+  `src/lib/dates.test.ts` and "Tibetan digits" in `src/lib/i18n/messages.test.ts`.
 - Extension: `Extension/src/ui/pages.css` (stack on body, Tibetan at least 14 px), pinned by
-  `tests/unit/ui/pages-css.test.ts`. Its paragraph line height (1.75) moves to 1.7 with the digits
-  follow-up.
+  `tests/unit/ui/pages-css.test.ts` (paragraph line height 1.7). Digits: `num` / `localDigits` in
+  `src/i18n/index.ts`, pinned by `tests/unit/i18n.test.ts` and `tests/unit/ui/version.test.tsx`.

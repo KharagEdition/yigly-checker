@@ -11,7 +11,8 @@ import type { Editor } from "@tiptap/react";
 import { ApiError } from "@/lib/api-client";
 import type { ProfilePreferences, WordUsage } from "@/lib/api-types";
 import { useLocale, useT, type Locale } from "@/lib/i18n";
-import { formatNumber, TIBETAN_CHAR } from "@/lib/words";
+import { TIBETAN_CHAR } from "@/lib/words";
+import { localDigits, localNumber } from "@/lib/numbers";
 import { editorMessages } from "@/lib/i18n/messages/editor";
 import { markPaywallTrigger, track } from "@/lib/analytics";
 import type { FeedbackFeature } from "@/lib/api-types";
@@ -47,14 +48,14 @@ export function isTibetan(text: string): boolean {
 
 /** "Using your selection · 320 / 500 characters", with a warning when too long. */
 export function ScopeNote({ scope, limit, planLabel, canUpgrade }: { scope: Scope; limit: number; planLabel: string; canUpgrade: boolean }) {
-  const t = useT();
+  const { t, locale } = useLocale();
   const len = scope.text.length;
   if (!len) return <div className="yg-scope">{t("editor.scope.empty")}</div>;
   const where = scope.range ? t("editor.scope.selection") : t("editor.scope.document");
   if (len > limit) {
     return (
       <div className="yg-scope warn" role="status">
-        {t("editor.scope.tooLong", { plan: planLabel, limit: formatNumber(limit), where, length: formatNumber(len) })}{" "}
+        {t("editor.scope.tooLong", { plan: planLabel, limit: localNumber(locale, limit), where, length: localNumber(locale, len) })}{" "}
         {scope.range ? t("editor.scope.selectShorter") : t("editor.scope.selectPart")}
         {canUpgrade && (
           <>
@@ -69,8 +70,8 @@ export function ScopeNote({ scope, limit, planLabel, canUpgrade }: { scope: Scop
   }
   return (
     <div className="yg-scope">
-      {t("editor.scope.using", { where, length: formatNumber(len) })}
-      {limit < ENDPOINT_MAX_CHARS ? ` / ${formatNumber(limit)}` : ""} {t("editor.scope.characters")}
+      {t("editor.scope.using", { where, length: localNumber(locale, len) })}
+      {limit < ENDPOINT_MAX_CHARS ? ` / ${localNumber(locale, limit)}` : ""} {t("editor.scope.characters")}
     </div>
   );
 }
@@ -104,13 +105,13 @@ export function titleFieldValue(title: string, untitled: string): string {
   return title.trim() ? shownTitle(title, untitled) : title;
 }
 
-/** "18:40" in the user's own clock, or "" when the time is missing or broken. Tibetan: always 24-hour (no AM/PM). */
+/** "18:40" in the user's own clock, or "" when the time is missing or broken. Tibetan: always 24-hour (no AM/PM), Tibetan digits. */
 export function localTime(iso: unknown, locale: Locale = "en"): string {
   if (typeof iso !== "string") return "";
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "";
   return locale === "bo"
-    ? d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+    ? localDigits(locale, d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }))
     : d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 }
 
@@ -147,13 +148,13 @@ export function isExtrasExhausted(error: ApiError | null): boolean {
 
 /** Rewrite, Translate and Write when the Free plan's daily allowance for them is used up. */
 export function LockedNote({ limit }: { limit: number }) {
-  const t = useT();
+  const { t, locale } = useLocale();
   return (
     <div className="yg-premium" role="status">
       <b className="yg-row" style={{ gap: 6 }}>
         <Lock size={15} aria-hidden /> {t("editor.locked.title")}
       </b>
-      <p style={{ margin: "6px 0 10px" }}>{t("editor.locked.body", { limit: formatNumber(limit) })}</p>
+      <p style={{ margin: "6px 0 10px" }}>{t("editor.locked.body", { limit: localNumber(locale, limit) })}</p>
       <Link className="yg-btn pri" href="/#pricing" onClick={() => markPaywallTrigger("limit")}>
         {t("editor.locked.cta")}
       </Link>
@@ -163,9 +164,9 @@ export function LockedNote({ limit }: { limit: number }) {
 
 /** "160 of 200 words left today for Rewrite, Translate and Write" (Free plan only). */
 export function ExtrasLeft({ extras }: { extras: PanelContext["extras"] }) {
-  const t = useT();
+  const { t, locale } = useLocale();
   if (!extras) return null;
-  return <p className="yg-hint">{t("editor.extras.left", { remaining: formatNumber(extras.remaining), limit: formatNumber(extras.limit) })}</p>;
+  return <p className="yg-hint">{t("editor.extras.left", { remaining: localNumber(locale, extras.remaining), limit: localNumber(locale, extras.limit) })}</p>;
 }
 
 export function toApiError(e: unknown, fallback: string): ApiError {
