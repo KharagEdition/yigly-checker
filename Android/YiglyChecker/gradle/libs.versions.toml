@@ -31,7 +31,7 @@ playServicesAuth = "21.4.0"
 retrofit = "3.0.0"
 firebaseAuthKtx = "24.0.1"
 firebaseAuthCommon = "9.8.0"
-amplitude = "1.37.1"
+amplitude = "1.37.2"
 quickjsKt = "1.0.5"
 
 [libraries]
