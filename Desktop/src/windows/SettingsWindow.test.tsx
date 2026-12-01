@@ -91,6 +91,24 @@ describe("SettingsWindow → links", () => {
     expect(invoke).toHaveBeenCalledWith("open_link", { which: "account" });
   });
 
+  it("translates the plan name in Tibetan", async () => {
+    const { LocaleProvider } = await import("../lib/i18n");
+    invoke.mockImplementation((cmd: string) => {
+      if (cmd === "get_settings") return Promise.resolve(settings({ uiLanguage: "bo", user: { uid: "u1", email: "a@example.com", name: "A" } }));
+      if (cmd === "get_view") return Promise.resolve({ signedIn: true });
+      if (cmd === "quota") return Promise.reject(new Error("offline"));
+      if (cmd === "account") return Promise.resolve({ plan: "premium", tier: "premium", unlimited: false });
+      return Promise.resolve(null);
+    });
+    render(
+      <LocaleProvider locale="bo">
+        <SettingsWindow />
+      </LocaleProvider>,
+    );
+    expect(await screen.findByText("འཆར་གཞི། མཐོ་རིམ།")).toBeTruthy();
+    expect(screen.queryByText(/Premium/)).toBeNull();
+  });
+
   it("says that signing out signs out every device", async () => {
     // DSK-A-14: the backend's logout revokes every refresh token of the account.
     invoke.mockImplementation((cmd: string) => {

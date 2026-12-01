@@ -18,7 +18,7 @@ const UI_LANGUAGES: { value: UiLanguage; label: string | null }[] = [
 ];
 
 /** The backend's plan ids, as the website names them. */
-const PLAN_NAMES: Record<string, string> = { free: "Free", starter: "Starter", premium: "Premium" };
+const PLAN_KEYS: Record<string, MessageKey> = { free: "plan.free", starter: "plan.starter", premium: "plan.premium" };
 
 interface Words {
   used?: number;
@@ -44,6 +44,8 @@ export function SettingsWindow() {
   const [plan, setPlan] = useState<string | null>(null);
 
   const signedIn = view?.signedIn ?? false;
+  // Plan names are translated; an id the app does not know shows nothing.
+  const planKey: MessageKey | undefined = plan === "unlimited" ? "set.unlimited" : PLAN_KEYS[plan ?? ""];
 
   useEffect(() => {
     ipc.appInfo().then(setInfo).catch(() => {});
@@ -63,7 +65,7 @@ export function SettingsWindow() {
     // Also brings back the name and email if the app only knew "you".
     ipc
       .account()
-      .then((a) => setPlan(a.unlimited ? "unlimited" : (PLAN_NAMES[a.plan ?? ""] ?? null)))
+      .then((a) => setPlan(a.unlimited ? "unlimited" : (a.plan ?? null)))
       .catch(() => setPlan(null));
   }, [signedIn]);
 
@@ -111,7 +113,7 @@ export function SettingsWindow() {
               {t("set.signedInAs")} <b>{user?.name || user?.email || t("set.you")}</b>
               {user?.email && user?.name ? <span className="muted"> · {user.email}</span> : null}
             </p>
-            {plan && <p className="muted">{t("set.plan", { plan: plan === "unlimited" ? t("set.unlimited") : plan })}</p>}
+            {planKey && <p className="muted">{t("set.plan", { plan: t(planKey) })}</p>}
             {words && typeof words.used === "number" && (
               <p className="muted">
                 {wordsUsedLabel(words.period, t.locale)}:{" "}

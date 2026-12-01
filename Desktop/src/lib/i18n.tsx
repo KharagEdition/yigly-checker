@@ -178,6 +178,9 @@ const en = {
   "set.signedInAs": "Signed in as",
   "set.you": "you",
   "set.plan": "Plan: {plan}",
+  "plan.free": "Free",
+  "plan.starter": "Starter",
+  "plan.premium": "Premium",
   "set.unlimited": "Unlimited",
   "set.usedDay": "Words used today",
   "set.usedMonth": "Words used this month",
@@ -409,10 +412,10 @@ const bo: Record<MessageKey, string> = {
   "lang.none": "སྐད་ཡིག་མ་རྙེད།",
 
   "sel.aria": "འདེམས་ཟིན་པའི་ཡི་གེའི་ཆེད་དུ་ Yigly",
-  "sel.ariaPremium": "འདེམས་ཟིན་པའི་ཡི་གེའི་ཆེད་དུ་ Yigly (Premium)",
+  "sel.ariaPremium": "འདེམས་ཟིན་པའི་ཡི་གེའི་ཆེད་དུ་ Yigly (མཐོ་རིམ)",
   "sel.title": "Yigly: འདེམས་ཟིན་པའི་ཡི་གེ་དག་བཅོས། བསྐྱར་འབྲི། ཡིག་སྒྱུར།",
-  "sel.titlePremium": "Yigly: འདེམས་ཟིན་པའི་ཡི་གེ་དག་བཅོས། བསྐྱར་འབྲི། ཡིག་སྒྱུར། (Premium)",
-  "sel.premium": "འདེམས་ཡིག་རོགས་རམ་ནི་ Premium ནང་ཚུད་ཡོད།",
+  "sel.titlePremium": "Yigly: འདེམས་ཟིན་པའི་ཡི་གེ་དག་བཅོས། བསྐྱར་འབྲི། ཡིག་སྒྱུར། (མཐོ་རིམ)",
+  "sel.premium": "འདེམས་ཡིག་རོགས་རམ་ནི་ མཐོ་རིམ་ནང་ཚུད་ཡོད།",
   "sel.seePlans": "འཆར་གཞི་ལ་ལྟ།",
   "sel.changed": "ཡི་གེ་བསྒྱུར་འདུག",
   "sel.checkAgain": "ཡང་བསྐྱར་ཞིབ་བཤེར།",
@@ -433,6 +436,9 @@ const bo: Record<MessageKey, string> = {
   "set.signedInAs": "ནང་འཛུལ་བྱས་མཁན།",
   "set.you": "ཁྱེད།",
   "set.plan": "འཆར་གཞི། {plan}",
+  "plan.free": "རིན་མེད།",
+  "plan.starter": "འགོ་རྩོམ།",
+  "plan.premium": "མཐོ་རིམ།",
   "set.unlimited": "ཚད་མེད།",
   "set.usedDay": "དེ་རིང་བེད་སྤྱོད་བྱས་པའི་ཚིག",
   "set.usedMonth": "ཟླ་བ་འདིར་བེད་སྤྱོད་བྱས་པའི་ཚིག",
@@ -527,7 +533,7 @@ const bo: Record<MessageKey, string> = {
   "core.outOfWords": "ད་ལྟ་ཁྱེད་ཀྱི་འཆར་གཞིའི་ཚིག་ཚང་མ་བེད་སྤྱོད་ཟིན། མང་བ་དགོས་ན་རིམ་སྤོར་གནང་། ཡང་ན་རྗེས་སུ་ཡང་བསྐྱར་ཞིབ་བཤེར།",
   "core.tooLongPlan": "ཡི་གེ་འདི་ཁྱེད་ཀྱི་འཆར་གཞིས་ཐེངས་གཅིག་ལ་ཞིབ་བཤེར་བྱེད་ཚད་ལས་རིང་། ཆ་ཤས་ཐུང་བ་ཞིག་ཞིབ་བཤེར་བྱོས། ཡང་ན་རིམ་སྤོར་གནང་།",
   "core.unintelligible": "Yigly ཡིས་ཡི་གེ་འདིའི་དོན་གོ་མ་ཐུབ། དབྱིན་ཡིག་གམ་བོད་ཡིག་ཡིན་མིན་ལ་བརྟག",
-  "core.premium": "འདི་ Premium ནང་ཚུད་ཡོད།",
+  "core.premium": "འདི་ མཐོ་རིམ་ནང་ཚུད་ཡོད།",
 };
 
 export const MESSAGES: Record<Locale, Record<MessageKey, string>> = { en, bo };

@@ -31,6 +31,12 @@
   --bo-line: 1.7; /* running text: vowels reach 1.08 em above the baseline, stacks 0.7 em below */
   --bo-line-control: 1.45; /* one-line controls (buttons, tabs, inputs); padding keeps stacks off borders */
   --bo-underline-offset: 0.62em; /* link underlines pass below the stacks, not through them */
+  /* Small text sizes. Tibetan raises all of them to the 14 px floor (Tibetan section below). */
+  --fs-11: 11px;
+  --fs-11h: 11.5px;
+  --fs-12: 12px;
+  --fs-12h: 12.5px;
+  --fs-13: 13px;
   font-family: var(--font-ui);
   font-size: 14px;
   color: var(--fg);
@@ -124,7 +130,7 @@ button:disabled {
   text-decoration: underline;
   text-underline-offset: 2px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--fs-12);
 }
 
 .icon {
@@ -312,7 +318,7 @@ button:disabled {
   padding: 6px 8px;
   background: var(--soft);
   border-radius: 8px;
-  font-size: 12px;
+  font-size: var(--fs-12);
 }
 
 /* Personal dictionary: the card's action and question, and the list in Settings. */
@@ -326,7 +332,7 @@ button:disabled {
   padding: 8px;
   background: var(--soft);
   border-radius: 8px;
-  font-size: 12px;
+  font-size: var(--fs-12);
 }
 
 .offer p {
@@ -353,7 +359,7 @@ button:disabled {
   display: flex;
   gap: 10px;
   align-items: center;
-  font-size: 12px;
+  font-size: var(--fs-12);
 }
 
 .card {
@@ -367,7 +373,7 @@ button:disabled {
 }
 
 .chip {
-  font-size: 11px;
+  font-size: var(--fs-11);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.03em;
@@ -401,7 +407,7 @@ button:disabled {
 .why {
   margin: 0 0 8px;
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: var(--fs-12h);
 }
 
 /* ── Feedback form ────────────────────────────────────── */
@@ -444,7 +450,7 @@ button:disabled {
   background: var(--bg);
   border-radius: 999px;
   padding: 4px 10px;
-  font-size: 12px;
+  font-size: var(--fs-12);
 }
 
 .chip-btn[aria-pressed="true"] {
@@ -456,7 +462,7 @@ button:disabled {
 .field {
   display: block;
   margin-bottom: 8px;
-  font-size: 12px;
+  font-size: var(--fs-12);
 }
 
 .field textarea {
@@ -464,7 +470,7 @@ button:disabled {
   width: 100%;
   margin-top: 4px;
   font: inherit;
-  font-size: 13px;
+  font-size: var(--fs-13);
   color: var(--fg);
   background: var(--bg);
   border: 1px solid var(--line);
@@ -475,7 +481,7 @@ button:disabled {
 
 .notice,
 .hint {
-  font-size: 11.5px;
+  font-size: var(--fs-11h);
   color: var(--muted);
 }
 
@@ -577,7 +583,7 @@ button:disabled {
 .settings-foot {
   margin-top: auto;
   padding-top: 24px;
-  font-size: 12px;
+  font-size: var(--fs-12);
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -606,7 +612,7 @@ button:disabled {
 
 .card-tabs button {
   padding: 6px 8px;
-  font-size: 12px;
+  font-size: var(--fs-12);
 }
 
 .version {
@@ -616,7 +622,7 @@ button:disabled {
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--bg);
-  font-size: 13px;
+  font-size: var(--fs-13);
   line-height: 1.4;
 }
 
@@ -676,7 +682,7 @@ button:disabled {
   width: 100%;
   box-sizing: border-box;
   font: inherit;
-  font-size: 13px;
+  font-size: var(--fs-13);
   color: var(--fg);
   background: var(--bg);
   border: 1px solid var(--line);
@@ -708,7 +714,7 @@ button:disabled {
   min-height: 32px;
   box-sizing: border-box;
   padding: 0 10px;
-  font-size: 13px;
+  font-size: var(--fs-13);
   cursor: pointer;
 }
 
@@ -723,12 +729,12 @@ button:disabled {
 .lang-native {
   color: var(--muted);
   text-align: right;
-  font-size: 12px;
+  font-size: var(--fs-12);
 }
 
 .lang-none {
   padding: 8px 10px;
-  font-size: 12px;
+  font-size: var(--fs-12);
 }
 
 /* While the body scrolls, its right padding is smaller: the scrollbar's own gap is the rest. */
@@ -900,6 +906,17 @@ button:disabled {
 .bo {
   font-family: var(--font-bo);
   line-height: var(--bo-line);
+}
+
+/* Never below 14 px: vowel signs and subscribed letters turn into dots (section 2 of the rule). A
+   rule that reads a size token picks this up; the pill's badge and Y are symbols and stay small. */
+[lang="bo"],
+.bo {
+  --fs-11: 14px;
+  --fs-11h: 14px;
+  --fs-12: 14px;
+  --fs-12h: 14px;
+  --fs-13: 14px;
 }
 
 /* Tracking breaks the stacks apart: none anywhere in Tibetan (beats the type labels' 0.03em). */
