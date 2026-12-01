@@ -1,6 +1,7 @@
 // In-page overlay: pill, underline bars and the card (plan §5.2, §9). Everything is rendered as
 // text by Preact (never as HTML), inside a closed shadow root owned by the content script.
 
+import { useLayoutEffect, useRef } from "preact/hooks";
 import type { Card, PillKind } from "../core/types";
 import { num, t } from "../i18n";
 import { keepFocus, PossibleCard, SuggestionCard, typeLabel, type WordActions } from "./Cards";
@@ -138,6 +139,27 @@ function wordActions(a: OverlayActions, id: number): WordActions {
   };
 }
 
+/**
+ * The card is placed before it is drawn, from a guess at its height, and grows afterwards (the
+ * feedback form, rewrite versions). Moves it up as far as needed to keep all of it in the window.
+ */
+function useKeptInWindow(top: number) {
+  const ref = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const fit = () => {
+      el.style.top = `${Math.max(0, Math.min(top, Math.floor(window.innerHeight - el.getBoundingClientRect().height)))}px`;
+    };
+    fit();
+    if (typeof ResizeObserver === "undefined") return;
+    const watch = new ResizeObserver(fit);
+    watch.observe(el);
+    return () => watch.disconnect();
+  });
+  return ref;
+}
+
 function Panel({ v, a }: { v: CardView; a: OverlayActions }) {
   const shown = v.focus === null ? v.cards : v.cards.filter((c) => c.id === v.focus);
   // Tabs and feedback belong to the card opened from the pill, not to a word's hover card.
@@ -145,8 +167,10 @@ function Panel({ v, a }: { v: CardView; a: OverlayActions }) {
   const tab: Tab = full ? v.tab : "review";
   // What Accept all applies: possible issues are left for the user to decide one by one.
   const sure = v.cards.filter((c) => !c.options).length;
+  const ref = useKeptInWindow(v.at.y);
   return (
     <section
+      ref={ref}
       class="panel"
       role="dialog"
       aria-label={t("card.panelAria")}

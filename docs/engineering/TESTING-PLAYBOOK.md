@@ -109,6 +109,7 @@ local result.
 |---|---|---|
 | `Extension/tests/e2e/signin.spec.ts` (welcome tab) | race on the welcome tab opening | fixed in #283 (2026-11-26); watch for it |
 | Extension e2e "EXT-11 underline" + Tibetan font card | measured a detached node / font applied on next frame | fixed in #324 (2026-11-27): measure in one page script (`firstMarkTop`), poll the card's font |
+| Extension e2e feedback form (4 tests in `e/tools.spec.ts`): `element is outside of the viewport` | not a flake: the card was placed for 420 px and grew past the window's bottom; shows with Linux fonts (CI) | fixed 2026-12-01: the card moves up when it grows; `e/tools.spec.ts` "stays inside the window" |
 | `Extension/tests/e2e/frames.spec.ts` "underlines follow the text" | fails only under full-gate load | open; re-run alone |
 | Extension Tibetan 1,000-text unit test | timeout under parallel gate load | fixed in #320 (30 s timeout) |
 | `backend/tests/unit/safety.records.test.ts` (sign-in kinds: sign-up counted twice) | failed 1 run in 3 on main | fixed in #330 (2026-11-30, backend v40): `isNew` was guessed from `createdAt === lastSeenAt` (a second login in the same millisecond) and a real concurrent-first-login race; now a Firestore `create()`. #331 was a duplicate |
@@ -260,7 +261,7 @@ extension-signin).
 | Feature | Automated | Live | Last verified | Gaps |
 |---|---|---|---|---|
 | Sign-in (website hand-off, dev ID) | `u/bg/signin.test.ts`, `u/ui/popup.test.tsx`, `u/config-build.test.ts`, `e/signin.spec.ts`, `e/account.spec.ts` | dev profile + local backend (§3.6) | 2026-11-18 (#217) | `e/signin.spec.ts` welcome-tab race (§1.5) |
-| Grammar check (AI), underlines, hover card | `u/bg/{api,worker}.test.ts`, `u/core/{issue,offsets,session,review-fixtures,placement,window}.test.ts`, `e/check.spec.ts`, `e/behaviour.spec.ts`, `e/possible.spec.ts`; fixtures `shared/review-fixtures/` | dev profile on a local page | 2026-11-27 (#324 e2e fix) | real sites never checked (§3.6) |
+| Grammar check (AI), underlines, hover card | `u/bg/{api,worker}.test.ts`, `u/core/{issue,offsets,session,review-fixtures,placement,window}.test.ts`, `e/check.spec.ts`, `e/behaviour.spec.ts`, `e/possible.spec.ts`; fixtures `shared/review-fixtures/` | dev profile on a local page | 2026-12-01 (card kept in the window) | real sites never checked (§3.6) |
 | Instant rules (Harper + Tibetan) + "Basic check" (dashed underline) | `u/bg/basic*.test.ts` (basic, basic-real, basic-spelling, basic-mixed, basic-dictionary), `u/bg/tibetan.test.ts`, `u/content/controller-basic.test.ts`, `e/basic.spec.ts`; measurements by hand: `HARPER_MEASURE=1`, `MEASURE_MIXED=1` | — | 2026-11-30 (#334) | — |
 | Accept / Accept all / Undo | `e/check.spec.ts` (check, underline, hover card, accept, accept all, undo), `e/selection.spec.ts`, `e/tools.spec.ts` | — | 2026-11-27 | — |
 | Rich editors, frames, shadow DOM | `e/check.spec.ts` (Lexical, ProseMirror, Quill, model editor, controlled), `e/tools.spec.ts` (Rewrite in rich editors), `e/mail.spec.ts` + `u/adapters/contenteditable.test.ts` (Gmail/Outlook quoted text), `e/frames.spec.ts` (EXT-6 iframes, EXT-7 shadow DOM, EXT-11, EXT-19), `u/content/frame.test.ts`, `u/content/site.test.ts` | — | 2026-11-27 (#324) | Google Docs only asserted "unsupported" (`u/policy/sites.test.ts`); `frames.spec.ts:54` flaky under load |

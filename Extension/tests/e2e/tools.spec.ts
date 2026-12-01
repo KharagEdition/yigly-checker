@@ -176,6 +176,20 @@ test.describe("feedback", () => {
     expect((await calls("/v1/feedback"))[0]!.body!.inputText).toBeUndefined();
   });
 
+  // The card grows after it is placed (the form is taller than the suggestions): it must move up, or
+  // its buttons end up below the window where nobody can reach them.
+  test("the card stays inside the window when the form makes it taller", async ({ context, worker }) => {
+    await signIn(worker);
+    const page = await context.newPage();
+    await checkedTextarea(page);
+    // A window with just enough room under the pill for the card as it was placed.
+    await page.setViewportSize({ width: 1280, height: 640 });
+    await panel(page).getByRole("button", { name: "Bad result" }).click();
+    await expect(panel(page).locator(".sheet")).toBeVisible();
+    await expect.poll(() => panel(page).evaluate((el) => el.getBoundingClientRect().bottom - window.innerHeight)).toBeLessThanOrEqual(0);
+    expect(await panel(page).evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(0);
+  });
+
   test("a page script's Escape does not close the form or send anything", async ({ context, worker }) => {
     await signIn(worker);
     const page = await context.newPage();
