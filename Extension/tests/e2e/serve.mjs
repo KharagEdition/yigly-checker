@@ -18,6 +18,14 @@ let log = [];
 let scenario = {};
 // The account's personal dictionary; `?dict=a,b` on /__reset seeds it.
 let dictionary = { words: [], version: 1 };
+/** The dictionary as GET and POST answer it: the whole list with the plan's limit. */
+const dictionaryAnswer = () => ({
+  full: true,
+  words: dictionary.words,
+  version: dictionary.version,
+  count: dictionary.words.length,
+  limit: scenario.plan === "premium" ? 50_000 : 100,
+});
 // Checks being answered right now, and the most at once since the last reset (EXT-16).
 let inflight = 0;
 let maxInflight = 0;
@@ -151,7 +159,9 @@ async function api(req, res, path) {
       return sendJson(res, 200, { success: true, data: { translated, notes: null } });
     }
     case "/v1/user/dictionary": {
-      // The personal dictionary (backend contract: GET → { words, version }; POST { add, remove } → the same and `rejected`).
+      // The personal dictionary (backend contract: GET[?since=N] → { full: true, words, version, count, limit };
+      // POST { add, remove, since } → the same and `rejected`). This mock always answers with the whole
+      // list (allowed for any `since`); the limit is the plan's (free 100, premium 50,000).
       if (!signedIn) return sendJson(res, 401, { success: false, error: { code: "UNAUTHORIZED" } });
       if (req.method === "POST") {
         const add = Array.isArray(body?.add) ? body.add : [];
@@ -160,9 +170,9 @@ async function api(req, res, path) {
         dictionary.words = dictionary.words.filter((w) => !remove.includes(w));
         for (const w of add) if (typeof w === "string" && !dictionary.words.includes(w)) dictionary.words.push(w);
         dictionary.version++;
-        return sendJson(res, 200, { success: true, data: { words: dictionary.words, version: dictionary.version, rejected: [] } });
+        return sendJson(res, 200, { success: true, data: { ...dictionaryAnswer(), rejected: [] } });
       }
-      return sendJson(res, 200, { success: true, data: { words: dictionary.words, version: dictionary.version } });
+      return sendJson(res, 200, { success: true, data: dictionaryAnswer() });
     }
     case "/v1/feedback":
       if (!signedIn) return sendJson(res, 401, { success: false, error: { code: "UNAUTHORIZED" } });

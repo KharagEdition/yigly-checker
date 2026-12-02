@@ -4,6 +4,9 @@ Status: **approved by the owner 2026-11-26** with the recommendations in §6, pl
 owner: the list is stored in the database so every app with the same sign-in shares the same words
 (§3.1), and repeated Dismiss on a word leads to an offer to add it (§3.4).
 
+**Changed 2026-12-02 (owner):** the list size depends on the plan (Free 100, Starter 5,000, Premium
+50,000), the server stores it in shards, and devices sync only what changed (§3.1, §3.5, §3.8).
+
 ## 1. Goal
 
 A user can add their own words (names, places, terms, Tibetan words) to a personal dictionary, like
@@ -37,21 +40,25 @@ keeps its list as it is (the 35 stay out).
 
 ### 3.1 One list per account, kept on the server, cached on every device
 
-- **Source of truth:** Firestore `users/{uid}/settings/dictionary`, one document:
-  `{ words: [{ w: string, added: Timestamp }], version: number, updatedAt }`. One document is enough
-  (1,000 words × 64 characters is far under Firestore's 1 MB) and is read in one call. Being under
-  `users/{uid}`, it is **deleted with the account** with no new code (the deletion test gets a case).
-- **Every device keeps a copy** (extension storage, web `localStorage`, desktop `settings.json`, Android
+- **Source of truth:** Firestore, a head document `users/{uid}/settings/dictionary`
+  `{ format: 2, version, count, shards, log, logFrom, updatedAt }` and shard documents
+  `users/{uid}/settings/dictionary/shards/{0…n-1}` `{ words: string[] }` of at most 5,000 words each
+  (§3.8). Being under `users/{uid}`, all of it is **deleted with the account** by the recursive delete
+  (the deletion test covers the head and a shard).
+- **Every device keeps a copy** (extension storage, web `localStorage`, desktop `dictionary.json`, Android
   prefs, iOS App Group), so the instant check works offline and with no request.
 - **Signed out:** the list works on that device only. On sign-in, the device's words are added to the
   account's list (a union; nothing is removed).
 - **Sync** is by operations, not by overwriting the list, so two devices never undo each other:
-  - `GET /v1/user/dictionary` → `{ words, version }` (clients fetch on start, on sign-in, and when the
-    window gets focus if the copy is older than 10 minutes).
-  - `POST /v1/user/dictionary` with `{ add?: string[], remove?: string[] }` (each ≤ 100) → the new
-    `{ words, version }`. Applied in a Firestore transaction as set operations; adding a word that is
-    there, or removing one that is not, does nothing. A device that is offline queues its operations
-    and sends them later.
+  - `GET /v1/user/dictionary[?since=N]` → `{ full: true, words, version, count, limit }`, or with
+    `since` (the version the device has) `{ full: false, changes: { add, remove }, version, count, limit }`
+    (clients fetch on start, on sign-in, and when the window gets focus if the copy is older than 10
+    minutes; §3.8).
+  - `POST /v1/user/dictionary` with `{ add?: string[], remove?: string[], since?: number }` (each ≤ 100)
+    → the same answer plus `rejected: [{ word, problem }]`. Applied in a Firestore transaction as set
+    operations; adding a word that is there, or removing one that is not, does nothing. A device that is
+    offline queues its operations and sends them later.
+  - `limit` is the most words the user's plan allows (§3.5). Clients use it; they never have their own number.
   - Behind `authMiddleware` + `blocklistMiddleware` + `userRateLimiter` (20/min per user), zod `.strict()`.
 - Not in `PUT /v1/user/profile`: that replaces `preferences` whole, and a list edited from several devices
   needs add/remove, not replace.
@@ -111,7 +118,7 @@ Common to all:
 - **Card action "Add to dictionary"** on any card whose span is one valid entry (English word or 1–8
   Tibetan syllables), whatever its type, because names get flagged as spelling, word choice or grammar.
   The word added is the span as the user typed it (possessive dropped). A short "Added `Samye` · Undo".
-- **"Your dictionary" list** in settings: search, add a word by typing, remove (×), count `n / 1,000`,
+- **"Your dictionary" list** in settings: search, add a word by typing, remove (×), count `n / limit` (the server's `limit`),
   and the error text when a word is refused (too long, spaces, mixed script, list full).
 - Localised strings in English and Tibetan, like the rest of each app.
 
@@ -141,7 +148,8 @@ the next card on that word shows a question instead of waiting for them to find 
 
 | Limit | Value | Why |
 |---|---|---|
-| Words per account | **1,000, every plan** | Enough for names and terms; one Firestore document; the clash use case (#266) should not be a paid feature. |
+| Words per account | **By plan (owner, 2026-12-02): Free 100, Starter 5,000, Premium 50,000** | Was 1,000 on every plan. Plans as named in `backend/src/domain/plans.ts`; Premium is the plan with unlimited words. `DICTIONARY_WORDS_BY_PLAN` in the core module, `dictionaryWordLimit(plan)` in `domain/plans.ts`. Roles that get Premium (tester, admin, owner) get 50,000; a group whose `tier` is higher than the member's gives that plan's number; group `limits` and per-user overrides (word quotas) do not change it. 50,000 is also the most a device copy holds. Before the server has said (and signed out) a device uses Free's 100. |
+| After a downgrade | Every word is kept | A list over the new limit is not cut. Adds are refused (`list_full`) until removals bring it under the limit; removes always work. The count shows e.g. `120 / 100`. |
 | Word length | English 40 characters; Tibetan 8 syllables / 64 characters | Longer is a phrase, not a word. |
 | Words sent with one check | 200 (only those in the text) | A 5,000-character text has fewer distinct words than that in practice; bounds the filter's work. |
 | One sync call | 100 adds + 100 removes | Bounds a request; first sign-in with a bigger local list sends in batches. |
@@ -173,6 +181,41 @@ The words are **user data**, and can be personal data (people's names). State in
 - **Not logged** (production logs are off; development logs only counts), not used for anything else,
   not shared. Not in analytics events (the "word added" event, if any, has no word in it).
 - The privacy policy page needs one sentence about it before release (owner to approve the wording).
+
+### 3.8 Storage in shards, and incremental sync (2026-12-02)
+
+**Why.** 50,000 words do not fit one Firestore document: a Tibetan entry is up to 64 UTF-16 units, about
+193 bytes in Firestore, and a document is at most 1 MiB. Sending 50,000 words to every device on every
+start would also be slow and costly.
+
+**Shards** (`backend/src/repositories/dictionary.repository.ts`):
+- The head document holds `version`, `count`, `shards` (how many) and the change log; each shard holds
+  at most 5,000 words (worst case ~965 KB).
+- Every change runs in one transaction that reads the head and all shards (at most 11 documents), so two
+  devices changing the list at once never lose a word (Firestore runs the transaction again on a
+  conflict). Only the shards that changed are written. Removed words leave their shard; new words fill
+  the first shard with room, then a new one; empty shards at the end are deleted. The worst case (100
+  removes spread over all ten full shards of 64-unit Tibetan words) writes about 9.7 MB, under
+  Firestore's 10 MiB per transaction; the log is kept small (1,000 words) for that reason too.
+- **Old lists** (one document `{ words, version }` at the same path, before 2026-12-02) are read as they
+  are. The first change turns them into the new format in the same transaction, keeping every word and
+  the version; no migration job is needed. A read never writes.
+
+**Incremental sync:**
+- The head keeps a log of the last changes (`{ v, add, remove }` per version, at most 1,000 words in all).
+- A device sends `since` = the version it has. If the log covers it, the answer is only the net changes
+  (`full: false`, `changes`; the last change to each word wins), and an up-to-date device costs one small
+  read. Otherwise (too old, or a version the server does not know) the answer is the whole list
+  (`full: true`, `words`).
+- The device removes `changes.remove`, adds `changes.add` (`applyListChanges` in the core module, no limit
+  and no validation: the server's list is the truth), then applies its unsent operations on top. Adds
+  this call sent that come back in `rejected` are removed too, because the device had added them already
+  and the log never mentions them.
+- Clients of the older shape (no `since`) still get `{ words, version }` plus the new fields.
+
+**Client status** (PR for this change): web, extension, desktop (Rust store + TS), Android (prefs) and iOS
+(`YiglyCore`) keep the server's `limit`, send `since`, and show `n / limit` and the plan's number in the
+"full" message. iOS app views and Android/iOS devices are not tested on a device yet.
 
 ## 4. Tibetan as well as English
 
@@ -214,7 +257,7 @@ the privacy section filled in. No merging by the AI.
 
 | # | Question | Recommendation |
 |---|---|---|
-| 1 | Words per account | 1,000 on every plan (not a paid feature). |
+| 1 | Words per account | 1,000 on every plan (not a paid feature). **Changed 2026-12-02:** Free 100, Starter 5,000, Premium 50,000 (§3.5). |
 | 2 | Allow a list when signed out (device only, merged on sign-in)? | Yes. |
 | 3 | Which cards show "Add to dictionary"? | Any card on a single word, not only spelling. |
 | 4 | Client sends the words in the text with each check, or server reads the stored list? | Client sends (§3.3). |

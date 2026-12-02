@@ -10,8 +10,12 @@ import Foundation
 /// Offsets are UTF-16 units, like every other offset in the API (`GrammarCorrection`).
 public enum PersonalDictionary {
     public enum Limits {
-        /// Words in one account's dictionary, on every plan.
-        public static let maxWords = 1000
+        /// The most words any plan allows (Premium): a device's copy is never longer than this.
+        /// An account's own limit is the server's `limit` (Free 100, Starter 5,000, Premium
+        /// 50,000), kept in `DictionaryStore`; never use a number of the app's own.
+        public static let maxWords = 50_000
+        /// A device's limit before the server has said the plan's (and when signed out): Free's.
+        public static let defaultMaxWords = 100
         /// An English (Latin-script) word, in UTF-16 units.
         public static let maxLatinLength = 40
         /// A Tibetan entry: syllables, and UTF-16 units.
@@ -375,25 +379,43 @@ public enum PersonalDictionary {
 
     /// A list after removing `remove` and adding `add` (in that order), as set operations: adding
     /// a word that is there or removing one that is not does nothing. Words that cannot be added
-    /// are returned with the reason; the list never grows past `max`.
+    /// are returned with the reason; the list never grows past `max` (the account's limit: the
+    /// server's `limit`, or `Limits.defaultMaxWords` before it is known). A list over the limit
+    /// (the plan went down) keeps every word but takes no new one.
     public static func applyOps(_ words: [String], add: [String] = [], remove: [String] = [],
-                                max: Int = Limits.maxWords) -> (words: [String], rejected: [Rejection]) {
+                                max: Int) -> (words: [String], rejected: [Rejection]) {
         let removing = Set(remove.map(normalize))
         var out = words.filter { !removing.contains($0) }
+        var have = Set(out)
         var rejected: [Rejection] = []
         for raw in add {
             switch validate(raw) {
             case .invalid(let problem):
                 rejected.append(Rejection(word: raw, problem: problem))
             case .ok(let word, _):
-                if out.contains(word) { continue }
+                if have.contains(word) { continue }
                 if out.count >= max {
                     rejected.append(Rejection(word: word, problem: .listFull))
                     continue
                 }
+                have.insert(word)
                 out.append(word)
             }
         }
         return (out, rejected)
+    }
+
+    /// A list after the server's changes since a version (or this device's queued operations):
+    /// removes, then adds, with no limit and no validation (the server's list is the truth, even
+    /// when it is over the plan's limit after a downgrade). Port of `applyListChanges`.
+    public static func applyListChanges(_ words: [String], add: [String] = [], remove: [String] = []) -> [String] {
+        let removing = Set(remove)
+        var out = words.filter { !removing.contains($0) }
+        var have = Set(out)
+        for word in add where !have.contains(word) {
+            have.insert(word)
+            out.append(word)
+        }
+        return out
     }
 }

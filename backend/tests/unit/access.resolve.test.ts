@@ -8,6 +8,7 @@ import {
   type GroupDoc,
   type LimitOverrideDoc,
 } from '../../src/domain/access';
+import { dictionaryWordLimit } from '../../src/domain/plans';
 
 const tierLimitsFor = (t: 'free' | 'paid') =>
   t === 'free'
@@ -117,5 +118,33 @@ describe('resolveAccess', () => {
       now: new Date('2026-10-30T00:00:00.000Z'),
     });
     expect(a.limits.dailyTokens).toBe(20000);
+  });
+});
+
+describe('personal dictionary limit by plan (dictionaryWordLimit)', () => {
+  const limitOf = (input: Partial<Parameters<typeof resolveAccess>[0]>) =>
+    dictionaryWordLimit(resolveAccess({ userTier: 'free', tierLimitsFor, ...input }).plan);
+
+  it.each([
+    ['free', 100],
+    ['starter', 5_000],
+    ['premium', 50_000],
+    ['paid', 50_000], // the old name for Premium
+  ] as const)('a %s user may keep %d words', (tier, n) => {
+    expect(limitOf({ userTier: tier })).toBe(n);
+  });
+
+  it.each(['tester', 'admin', 'owner'] as const)('%s gets Premium, so 50,000', (role) => {
+    expect(limitOf({ role })).toBe(50_000);
+  });
+
+  it.each(['support', 'analyst'] as const)('%s keeps their own plan', (role) => {
+    expect(limitOf({ role })).toBe(100);
+  });
+
+  it("a group's higher plan raises it; group and per-user word limits do not change it", () => {
+    expect(limitOf({ group: group({ tier: 'starter' }) })).toBe(5_000);
+    expect(limitOf({ group: group({ limits: { wordsPerPeriod: null, tokensPerDay: null } }) })).toBe(100);
+    expect(limitOf({ override: override({ limits: { wordsPerPeriod: null } }) })).toBe(100);
   });
 });

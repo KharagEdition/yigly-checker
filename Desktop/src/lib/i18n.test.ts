@@ -52,7 +52,7 @@ describe("messages", () => {
     expect(pillLabel("found", 3, "bo")).toMatch(TIBETAN);
     expect(typeLabel("word_choice", "bo")).toBe("ཚིག་གདམ།");
     expect(problemText("has_space", "bo")).toMatch(TIBETAN);
-    expect(problemText("list_full", "bo")).toContain("1000");
+    expect(problemText("list_full:5000", "bo")).toContain("5000");
   });
 });
 

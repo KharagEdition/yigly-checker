@@ -6,8 +6,10 @@ import fs from 'fs';
 import path from 'path';
 import {
   answerOffer,
+  applyListChanges,
   applyListOps,
   DICTIONARY_LIMITS,
+  DICTIONARY_WORDS_BY_PLAN,
   emptyDismissals,
   filterAnswer,
   findWords,
@@ -80,7 +82,7 @@ describe('dictionary', () => {
     expect(wordsInText(text, ['Tenzin', 'Samye', 'momo', 'Lhasa'], 2)).toEqual(['momo', 'Samye']);
   });
 
-  it('a list of 1,000 words is searched quickly in a long text', () => {
+  it('the largest list (50,000 words) is searched quickly in a long text', () => {
     const words = Array.from({ length: DICTIONARY_LIMITS.maxWords }, (_, i) => `Wordx${i.toString(36)}`);
     const text = 'Samye is far and the road is long. '.repeat(140); // about 5,000 characters
     const t0 = Date.now();
@@ -99,5 +101,28 @@ describe('dictionary', () => {
     expect(state.entries.some((e) => e.word === 'word0x')).toBe(false); // the oldest went first
     for (let i = 0; i < 350; i++) state = answerOffer(state, `name${i.toString(36)}x`, 'never', 400 + i);
     expect(state.never).toHaveLength(300);
+  });
+
+  it('limits the list by plan: free 100, starter 5,000, premium 50,000 (owner, 2026-12-02)', () => {
+    expect(DICTIONARY_WORDS_BY_PLAN).toEqual({ free: 100, starter: 5_000, premium: 50_000 });
+    expect(DICTIONARY_LIMITS.maxWords).toBe(50_000);
+    expect(DICTIONARY_LIMITS.defaultMaxWords).toBe(100);
+  });
+
+  it('a list over its limit (a downgrade) keeps every word, refuses adds, and takes them again once under', () => {
+    const words = Array.from({ length: 120 }, (_, i) => `word${i}`);
+    let out = applyListOps(words, { add: ['Samye'] }, 100);
+    expect(out.words).toEqual(words);
+    expect(out.rejected).toEqual([{ word: 'Samye', problem: 'list_full' }]);
+    out = applyListOps(words, { remove: words.slice(0, 21), add: ['Samye', 'Lhasa'] }, 100);
+    expect(out.words).toHaveLength(100);
+    expect(out.rejected).toEqual([{ word: 'Lhasa', problem: 'list_full' }]);
+  });
+
+  it("applyListChanges applies the server's changes: removes, then adds, with no limit", () => {
+    expect(applyListChanges(['Samye', 'momo'], { add: ['Lhasa', 'Samye'], remove: ['momo', 'gone'] })).toEqual(['Samye', 'Lhasa']);
+    const big = Array.from({ length: 150 }, (_, i) => `word${i}`);
+    expect(applyListChanges(big, { add: ['Samye'] })).toHaveLength(151);
+    expect(applyListChanges(['a1'], {})).toEqual(['a1']);
   });
 });

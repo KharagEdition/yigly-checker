@@ -15,8 +15,11 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-/** A line under the "Add a word" box: what happened to the last word typed there. */
-data class DictionaryNote(@StringRes val text: Int, val word: String? = null, val isError: Boolean = false)
+/**
+ * A line under the "Add a word" box: what happened to the last word typed there. [limit]: the
+ * account's limit, for the "full" message (its format argument).
+ */
+data class DictionaryNote(@StringRes val text: Int, val word: String? = null, val isError: Boolean = false, val limit: Int? = null)
 
 data class DictionaryUiState(
     val query: String = "",
@@ -25,7 +28,7 @@ data class DictionaryUiState(
     val signedIn: Boolean = true
 )
 
-/** "Your dictionary" in App settings: search, add by typing, remove, `n / 1,000`. */
+/** "Your dictionary" in App settings: search, add by typing, remove, `n / limit` (the account's plan's). */
 @HiltViewModel
 class DictionaryViewModel @Inject constructor(
     private val dictionary: PersonalDictionary,
@@ -34,6 +37,9 @@ class DictionaryViewModel @Inject constructor(
 
     /** Every word, in the order added. */
     val words: StateFlow<List<String>> = dictionary.list
+
+    /** The account's limit as the server last said (Free's before that, and signed out). */
+    val limit: StateFlow<Int> = dictionary.limit
 
     private val _state = MutableStateFlow(DictionaryUiState(signedIn = tokenManager.hasValidToken()))
     val state: StateFlow<DictionaryUiState> = _state.asStateFlow()
@@ -53,7 +59,11 @@ class DictionaryViewModel @Inject constructor(
             val note = when (val result = dictionary.addWord(raw)) {
                 is AddResult.Added -> DictionaryNote(R.string.dict_added_settings, result.word)
                 is AddResult.AlreadyThere -> DictionaryNote(R.string.dict_already, result.word)
-                is AddResult.Rejected -> DictionaryNote(problemText(result.problem), isError = true)
+                is AddResult.Rejected -> DictionaryNote(
+                    problemText(result.problem),
+                    isError = true,
+                    limit = if (result.problem == "list_full") dictionary.limit.value else null
+                )
                 AddResult.Unavailable -> DictionaryNote(R.string.dict_problem_unavailable, isError = true)
             }
             _state.update { it.copy(input = if (note.isError) it.input else "", note = note, signedIn = tokenManager.hasValidToken()) }
@@ -65,8 +75,6 @@ class DictionaryViewModel @Inject constructor(
     }
 
     companion object {
-        const val MAX_WORDS = PersonalDictionary.MAX_WORDS
-
         /** The words matching [query] (any case), in list order. */
         fun filtered(words: List<String>, query: String): List<String> {
             val q = query.trim()

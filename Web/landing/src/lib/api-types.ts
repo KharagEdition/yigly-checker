@@ -60,10 +60,23 @@ export interface GrammarCheckRequest {
   dictionary?: string[];
 }
 
-/** GET/POST /v1/user/dictionary: the account's personal dictionary. */
+/**
+ * GET/POST /v1/user/dictionary: the account's personal dictionary. Either the whole list
+ * (`full: true`, `words`) or, when the request gave `since` and the server still has the changes, only
+ * what changed since that version (`full: false`, `changes`). An older server sends `{ words, version }`
+ * only: `words` present means the whole list, and no `limit` means keep the one already known.
+ */
 export interface DictionaryList {
-  words: string[];
+  full?: boolean;
+  /** The whole list (full answers). */
+  words?: string[];
+  /** What changed since the request's `since` (incremental answers): removes, then adds. */
+  changes?: { add: string[]; remove: string[] };
   version: number;
+  /** How many words the account's list has (may be over `limit` after the plan went down). */
+  count?: number;
+  /** The most words this account's plan allows (free 100, starter 5,000, premium 50,000). */
+  limit?: number;
   /** POST only: words the server refused, and why (same codes as validateWord, or list_full). */
   rejected?: { word: string; problem: string }[];
 }

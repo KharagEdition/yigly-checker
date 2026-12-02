@@ -67,6 +67,28 @@ class DictionaryViewModelTest {
     }
 
     @Test
+    fun `the count and the full message use the account's limit`() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val rules = TibetanRules(
+            { javaClass.classLoader!!.getResourceAsStream(TibetanRules.BUNDLE_NAME)!!.bufferedReader().use { it.readText() } },
+            dispatcher = StandardTestDispatcher(testScheduler)
+        )
+        // A Starter account whose list was synced at its limit.
+        val store = MemoryDictionaryStore().apply { words = (1..5000).map { "w$it" }; limit = 5000 }
+        val dictionary = PersonalDictionary(store, BundleDictionaryEngine(rules), FakeDictionaryServer(), { false }, backgroundScope)
+        val tokens: TokenManager = mockk { every { hasValidToken() } returns false }
+        val vm = DictionaryViewModel(dictionary, tokens)
+        assertEquals(5000, vm.limit.value)
+
+        vm.onInput("Samye")
+        vm.add()
+        advanceUntilIdle()
+        assertEquals(DictionaryNote(R.string.dict_problem_list_full, isError = true, limit = 5000), vm.state.value.note)
+        assertEquals(5000, vm.words.value.size)
+        rules.release()
+    }
+
+    @Test
     fun `every refusal has its own text`() {
         val problems = listOf("empty", "too_long", "has_space", "mixed_script", "no_letter", "too_many_syllables", "list_full", "unsupported_character")
         val texts = problems.map(DictionaryViewModel::problemText)

@@ -9,9 +9,18 @@
 //
 // Offsets are UTF-16 units (JavaScript string indexes), like every other offset in the API.
 
+/**
+ * Words one account's dictionary may hold, by plan (owner decision 2026-12-02). The keys are the plan
+ * names of backend/src/domain/plans.ts. The server sends the user's own limit with the list
+ * (`limit`); clients use that, never a number of their own.
+ */
+export const DICTIONARY_WORDS_BY_PLAN = { free: 100, starter: 5_000, premium: 50_000 } as const;
+
 export const DICTIONARY_LIMITS = {
-  /** Words in one account's dictionary, on every plan. */
-  maxWords: 1000,
+  /** The most words any plan allows (Premium): a device's copy of a list is never longer than this. */
+  maxWords: DICTIONARY_WORDS_BY_PLAN.premium,
+  /** A device's limit before the server has said the plan's (and when signed out): Free's. */
+  defaultMaxWords: DICTIONARY_WORDS_BY_PLAN.free,
   /** An English (Latin-script) word, in UTF-16 units. */
   maxLatinLength: 40,
   /** A Tibetan entry: syllables, and UTF-16 units. */
@@ -234,15 +243,17 @@ export type ListRejection = WordProblem | 'list_full';
 /**
  * A list after removing `remove` and adding `add` (in that order), as set operations: adding a word
  * that is there or removing one that is not does nothing. Words that cannot be added are returned
- * with the reason; the list never grows past `max`.
+ * with the reason; the list never grows past `max` (the account's limit: the server's `limit`, or
+ * DICTIONARY_LIMITS.defaultMaxWords before it is known).
  */
 export function applyListOps(
   words: readonly string[],
   ops: { add?: readonly string[]; remove?: readonly string[] },
-  max: number = DICTIONARY_LIMITS.maxWords,
+  max: number,
 ): { words: string[]; rejected: { word: string; problem: ListRejection }[] } {
   const removing = new Set((ops.remove ?? []).map(normalizeWord));
   const out = words.filter((w) => !removing.has(w));
+  const have = new Set(out);
   const rejected: { word: string; problem: ListRejection }[] = [];
   for (const raw of ops.add ?? []) {
     const check = validateWord(raw);
@@ -250,14 +261,39 @@ export function applyListOps(
       rejected.push({ word: raw, problem: check.problem });
       continue;
     }
-    if (out.includes(check.word)) continue;
+    if (have.has(check.word)) continue;
+    // A list over the limit (the plan went down) keeps every word but takes no new one.
     if (out.length >= max) {
       rejected.push({ word: check.word, problem: 'list_full' });
       continue;
     }
+    have.add(check.word);
     out.push(check.word);
   }
   return { words: out, rejected };
+}
+
+/** Changes to a list since a version, as the server sends them (GET/POST `since`). */
+export interface ListChanges {
+  add: string[];
+  remove: string[];
+}
+
+/**
+ * A list after the server's changes since a version: removes, then adds, with no limit and no
+ * validation (the server's list is the truth, even when it is over the plan's limit after a
+ * downgrade). Adding a word that is there, or removing one that is not, does nothing.
+ */
+export function applyListChanges(words: readonly string[], changes: Partial<ListChanges>): string[] {
+  const removing = new Set(changes.remove ?? []);
+  const out = words.filter((w) => !removing.has(w));
+  const have = new Set(out);
+  for (const w of changes.add ?? []) {
+    if (have.has(w)) continue;
+    have.add(w);
+    out.push(w);
+  }
+  return out;
 }
 
 // ---------------------------------------------------------------------------------------------

@@ -31,8 +31,14 @@ export interface PendingOps {
 }
 
 export interface StoredDictionary {
-  /** The list, normalised (validateWord), at most DICTIONARY_LIMITS.maxWords. */
+  /** The list, normalised (validateWord), at most DICTIONARY_LIMITS.maxWords (the most any plan allows). */
   words: string[];
+  /**
+   * The most words the account's plan allows (the server's `limit`): local adds stop there. Until the
+   * server has said, and signed out, DICTIONARY_LIMITS.defaultMaxWords. The list may be over it after
+   * the plan went down: it keeps every word, only adds are refused.
+   */
+  limit: number;
   /** The account's version this copy was built on; 0 when never synced. */
   version: number;
   /** Changes made on this device that the account has not got yet (signed in only). */
@@ -41,7 +47,18 @@ export interface StoredDictionary {
   syncedAt: number;
 }
 
-export const emptyDictionary = (): StoredDictionary => ({ words: [], version: 0, pending: { add: [], remove: [] }, syncedAt: 0 });
+export const emptyDictionary = (): StoredDictionary => ({
+  words: [],
+  limit: DICTIONARY_LIMITS.defaultMaxWords,
+  version: 0,
+  pending: { add: [], remove: [] },
+  syncedAt: 0,
+});
+
+/** A plan's word limit from the server or storage: a whole number above 0, else null. */
+export function parseLimit(v: unknown): number | null {
+  return typeof v === "number" && Number.isSafeInteger(v) && v > 0 ? v : null;
+}
 
 /** Valid, normalised, unique words from `raw`, at most `max`. */
 export function cleanWords(raw: unknown, max: number = DICTIONARY_LIMITS.maxWords): string[] {
@@ -64,6 +81,8 @@ export function parseDictionary(raw: unknown): StoredDictionary {
   const p = r.pending && typeof r.pending === "object" ? (r.pending as Record<string, unknown>) : {};
   return {
     words: cleanWords(r.words),
+    // Stored by an older version (no limit): the default until the server says.
+    limit: parseLimit(r.limit) ?? DICTIONARY_LIMITS.defaultMaxWords,
     version: count(r.version),
     // A queue longer than the list could ever be is cut: it is the device's own changes.
     pending: { add: cleanWords(p.add), remove: cleanWords(p.remove) },
@@ -101,9 +120,9 @@ export function parseProblem(v: unknown): DictionaryProblem {
   return (PROBLEMS as readonly unknown[]).includes(v) ? (v as DictionaryProblem) : "failed";
 }
 
-/** The text shown for a refused word, in the UI language. */
-export function problemText(problem: DictionaryProblem): string {
-  return t(`dict.problem.${problem}` as MessageKey, { max: num(DICTIONARY_LIMITS.maxWords) });
+/** The text shown for a refused word, in the UI language; `max` is the account's limit (list_full). */
+export function problemText(problem: DictionaryProblem, max: number): string {
+  return t(`dict.problem.${problem}` as MessageKey, { max: num(max) });
 }
 
 interface StorageAreaLike {
@@ -117,8 +136,13 @@ interface ChangedLike {
 
 export interface DictionaryView {
   words: string[];
+  /** The account's word limit (StoredDictionary.limit). */
+  limit: number;
   dismissals: DismissalState;
 }
+
+/** The view before anything is read. */
+export const emptyDictionaryView = (): DictionaryView => ({ words: [], limit: DICTIONARY_LIMITS.defaultMaxWords, dismissals: emptyDismissals() });
 
 export interface DictionaryReader {
   get(): Promise<DictionaryView>;
@@ -154,10 +178,11 @@ export function createDictionaryAccess(ask: Ask, reader: DictionaryReader): Dict
 
 /** Read-only access for content scripts and pages: the worker is the only writer. */
 export function createDictionaryReader(area: StorageAreaLike, changed: ChangedLike, areaName = "local"): DictionaryReader {
-  let last: DictionaryView = { words: [], dismissals: emptyDismissals() };
+  let last: DictionaryView = emptyDictionaryView();
   const get = async (): Promise<DictionaryView> => {
     const [d, s] = await Promise.all([area.get(DICTIONARY_KEY), area.get(DISMISSALS_KEY)]);
-    last = { words: parseDictionary(d[DICTIONARY_KEY]).words, dismissals: parseDismissals(s[DISMISSALS_KEY]) };
+    const dict = parseDictionary(d[DICTIONARY_KEY]);
+    last = { words: dict.words, limit: dict.limit, dismissals: parseDismissals(s[DISMISSALS_KEY]) };
     return last;
   };
   return {
@@ -166,8 +191,10 @@ export function createDictionaryReader(area: StorageAreaLike, changed: ChangedLi
       const listener: ChangeListener = (changes, name) => {
         if (name !== areaName) return;
         if (!(DICTIONARY_KEY in changes) && !(DISMISSALS_KEY in changes)) return;
+        const dict = DICTIONARY_KEY in changes ? parseDictionary(changes[DICTIONARY_KEY]?.newValue) : null;
         last = {
-          words: DICTIONARY_KEY in changes ? parseDictionary(changes[DICTIONARY_KEY]?.newValue).words : last.words,
+          words: dict ? dict.words : last.words,
+          limit: dict ? dict.limit : last.limit,
           dismissals: DISMISSALS_KEY in changes ? parseDismissals(changes[DISMISSALS_KEY]?.newValue) : last.dismissals,
         };
         cb(last);
