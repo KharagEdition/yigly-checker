@@ -65,11 +65,71 @@ final class PersonalDictionaryTests: XCTestCase {
         XCTAssertEqual(store.state.pending.add, ["Samye"])
     }
 
-    func testAFullListRefusesMore() {
-        let words = (0..<PersonalDictionary.Limits.maxWords).map { "w\($0)" }
-        store.applyServer(words: words, version: 1, sent: .init(), at: Date())
+    /// Before the server has said (and signed out) the limit is Free's 100.
+    func testAFullListRefusesMoreAtTheDefaultLimit() {
+        XCTAssertEqual(store.limit, 100)
+        for i in 0..<100 { XCTAssertEqual(store.add("w\(i)"), .added("w\(i)")) }
         XCTAssertEqual(store.add("Samye"), .refused(.listFull))
-        XCTAssertEqual(store.words.count, PersonalDictionary.Limits.maxWords)
+        XCTAssertEqual(store.words.count, 100)
+    }
+
+    func testTheServerLimitIsUsedForListFull() {
+        // Free: the 101st word is refused.
+        let hundred = (0..<100).map { "w\($0)" }
+        store.applyServer(DictionaryList(words: hundred, version: 1, count: 100, limit: 100),
+                          since: nil, sent: .init(), at: Date())
+        XCTAssertEqual(store.add("Samye"), .refused(.listFull))
+
+        // Premium: far more than the old 1,000.
+        let many = (0..<1_200).map { "w\($0)" }
+        store.applyServer(DictionaryList(words: many, version: 2, count: 1_200, limit: 50_000),
+                          since: nil, sent: .init(), at: Date())
+        XCTAssertEqual(store.limit, 50_000)
+        XCTAssertEqual(store.add("Samye"), .added("Samye"))
+        XCTAssertEqual(store.words.count, 1_201)
+    }
+
+    /// A downgrade: every word stays, no new one fits until removes bring the list under.
+    func testAListOverTheLimitKeepsItsWordsAndRefusesAdds() {
+        let words = (0..<120).map { "w\($0)" }
+        store.applyServer(DictionaryList(words: words, version: 3, count: 120, limit: 100),
+                          since: nil, sent: .init(), at: Date())
+        XCTAssertEqual(store.words.count, 120)
+        XCTAssertEqual(DictionaryScreen.countLabel(store.words.count, limit: store.limit), "120 / 100")
+        XCTAssertEqual(store.add("Samye"), .refused(.listFull))
+        store.remove("w0")
+        XCTAssertEqual(store.state.pending.remove, ["w0"], "removes always work")
+        XCTAssertEqual(store.words.count, 119)
+    }
+
+    func testAnAnswerWithoutALimitKeepsTheStoredOne() {
+        store.applyServer(DictionaryList(words: [], version: 1, limit: 5_000), since: nil, sent: .init(), at: Date())
+        store.applyServer(words: ["Samye"], version: 2, sent: .init(), at: Date())
+        XCTAssertEqual(store.limit, 5_000)
+    }
+
+    /// A copy saved by the app before limits existed (no `limit` key) still loads.
+    func testOldStoredStateDecodesWithTheDefaultLimit() throws {
+        let old = #"{"words":["Samye"],"version":4,"pending":{"add":["momo"],"remove":[]}}"#
+        defaults.set(Data(old.utf8), forKey: DictionaryStore.key)
+        XCTAssertEqual(store.words, ["Samye"])
+        XCTAssertEqual(store.state.version, 4)
+        XCTAssertEqual(store.state.pending.add, ["momo"])
+        XCTAssertEqual(store.limit, 100)
+    }
+
+    func testClearForgetsTheLimit() {
+        store.applyServer(DictionaryList(words: [], version: 1, limit: 50_000), since: nil, sent: .init(), at: Date())
+        store.clear()
+        XCTAssertEqual(store.limit, 100)
+    }
+
+    func testApplyListChanges() {
+        XCTAssertEqual(PersonalDictionary.applyListChanges(["a", "b", "c"], add: ["d", "b", "d"], remove: ["b", "x"]),
+                       ["a", "c", "d", "b"])
+        // No limit and no validation: the server's list is the truth.
+        XCTAssertEqual(PersonalDictionary.applyListChanges(["a"], add: ["Dalai Lama"]), ["a", "Dalai Lama"])
+        XCTAssertEqual(PersonalDictionary.applyListChanges(["a"]), ["a"])
     }
 
     func testClearRemovesWordsAndDismissals() {
@@ -110,6 +170,45 @@ final class PersonalDictionaryTests: XCTestCase {
         let body = try json(stub.requests[1])
         XCTAssertEqual(body["add"] as? [String], ["momo", "a b"])
         XCTAssertNil(body["remove"], "an empty list is left out")
+    }
+
+    func testOnlyANameAndWholeNumberBecomeAQuery() {
+        XCTAssertTrue(APIClient.isNumericQuery("since=7"))
+        XCTAssertFalse(APIClient.isNumericQuery("since=7&x=1"))
+        XCTAssertFalse(APIClient.isNumericQuery("since="))
+        XCTAssertFalse(APIClient.isNumericQuery("a/b=1"))
+        XCTAssertFalse(APIClient.isNumericQuery(""))
+    }
+
+    func testSinceIsSentAndTheNewAnswersDecode() async throws {
+        let stub = StubTransport([
+            (200, #"{"success":true,"data":{"full":false,"changes":{"add":["Lhasa"],"remove":["momo"]},"version":9,"count":2,"limit":100}}"#),
+            (200, #"{"success":true,"data":{"full":true,"words":["Samye"],"version":10,"count":1,"limit":5000,"rejected":[{"word":"w1","problem":"list_full"}]}}"#),
+            (200, #"{"success":true,"data":{"full":false,"changes":{"add":[],"remove":[]},"version":10,"count":1,"limit":5000,"rejected":[]}}"#),
+        ])
+        let api = client(stub)
+
+        let list = try await api.getDictionary(since: 7)
+        XCTAssertEqual(list, DictionaryList(changes: .init(add: ["Lhasa"], remove: ["momo"]), version: 9, count: 2, limit: 100))
+        XCTAssertNil(list.words)
+        XCTAssertEqual(stub.requests[0].url?.path, "/v1/user/dictionary")
+        XCTAssertEqual(stub.requests[0].url?.query, "since=7")
+
+        let update = try await api.updateDictionary(add: ["w1"], remove: [], since: 9)
+        XCTAssertEqual(update.words, ["Samye"])
+        XCTAssertEqual(update.limit, 5_000)
+        XCTAssertEqual(update.rejected, [.init(word: "w1", problem: "list_full")])
+        XCTAssertEqual(try json(stub.requests[1])["since"] as? Int, 9)
+
+        let empty = try await api.updateDictionary(add: [], remove: ["x"], since: 10)
+        XCTAssertEqual(empty.changes, DictionaryChanges())
+
+        // Without since: no query, and nothing extra in the body.
+        let plain = StubTransport([(200, Self.listJSON([], version: 1)), (200, Self.listJSON([], version: 2))])
+        _ = try await client(plain).getDictionary()
+        _ = try await client(plain).updateDictionary(add: ["a"], remove: [])
+        XCTAssertNil(plain.requests[0].url?.query)
+        XCTAssertNil(try json(plain.requests[1])["since"])
     }
 
     func testCheckSendsDictionaryOnlyWhenThereAreWords() async throws {
@@ -158,7 +257,93 @@ final class PersonalDictionaryTests: XCTestCase {
         XCTAssertTrue(store.state.pending.isEmpty)
     }
 
+    // MARK: - Incremental sync (since)
+
+    private static func changesJSON(add: [String] = [], remove: [String] = [], version: Int,
+                                    limit: Int = 100, rejected: String = "") -> String {
+        func list(_ words: [String]) -> String { "[" + words.map { "\"\($0)\"" }.joined(separator: ",") + "]" }
+        return #"{"success":true,"data":{"full":false,"changes":{"add":\#(list(add)),"remove":\#(list(remove))},"version":\#(version),"count":0,"limit":\#(limit),"rejected":[\#(rejected)]}}"#
+    }
+
+    func testAFirstSyncAsksForTheWholeList() async throws {
+        let stub = StubTransport([(200, Self.listJSON(["Samye"], version: 3))])
+        try await DictionarySync(store: store, remote: client(stub)).sync()
+        XCTAssertNil(stub.requests[0].url?.query, "version 0: no since")
+    }
+
+    func testAGetWithSinceAppliesTheChanges() async throws {
+        store.applyServer(DictionaryList(words: ["Samye", "momo"], version: 5, limit: 5_000),
+                          since: nil, sent: .init(), at: Date())
+        let stub = StubTransport([(200, Self.changesJSON(add: ["Lhasa"], remove: ["momo"], version: 6, limit: 5_000))])
+        try await DictionarySync(store: store, remote: client(stub)).sync()
+        XCTAssertEqual(stub.requests[0].url?.query, "since=5")
+        XCTAssertEqual(store.words, ["Samye", "Lhasa"])
+        XCTAssertEqual(store.state.version, 6)
+        XCTAssertEqual(store.limit, 5_000)
+    }
+
+    func testAPostWithSinceAppliesTheChangesAndDropsRefusedAdds() async throws {
+        store.applyServer(DictionaryList(words: ["Samye"], version: 5, limit: 100), since: nil, sent: .init(), at: Date())
+        store.add("momo")
+        store.add("Tenzin")
+        XCTAssertEqual(store.words, ["Samye", "momo", "Tenzin"])
+        // The server took momo, refused Tenzin (another device filled the list) and another
+        // device added Lhasa meanwhile. The change log never mentions Tenzin.
+        let stub = StubTransport([(200, Self.changesJSON(add: ["Lhasa", "momo"], version: 7,
+                                                         rejected: #"{"word":"Tenzin","problem":"list_full"}"#))])
+        try await DictionarySync(store: store, remote: client(stub)).sync()
+        let body = try json(stub.requests[0])
+        XCTAssertEqual(body["since"] as? Int, 5)
+        XCTAssertEqual(body["add"] as? [String], ["momo", "Tenzin"])
+        XCTAssertEqual(store.words, ["Samye", "momo", "Lhasa"])
+        XCTAssertEqual(store.state.version, 7)
+        XCTAssertTrue(store.state.pending.isEmpty)
+    }
+
+    func testAWholeListAnswerReplacesTheCopy() async throws {
+        store.applyServer(DictionaryList(words: ["Samye", "old"], version: 5), since: nil, sent: .init(), at: Date())
+        // The log no longer covers version 5: the whole list comes back.
+        let stub = StubTransport([(200, #"{"success":true,"data":{"full":true,"words":["Lhasa"],"version":40,"count":1,"limit":100}}"#)])
+        try await DictionarySync(store: store, remote: client(stub)).sync()
+        XCTAssertEqual(stub.requests[0].url?.query, "since=5")
+        XCTAssertEqual(store.words, ["Lhasa"])
+        XCTAssertEqual(store.state.version, 40)
+    }
+
+    func testOperationsQueuedMeanwhileStayOnTopOfChanges() {
+        store.applyServer(DictionaryList(words: ["Samye", "momo"], version: 5), since: nil, sent: .init(), at: Date())
+        store.add("Lhasa")   // queued, not sent
+        store.remove("Samye") // queued, not sent
+        // Another device removed momo and added Samye back (already there): changes since 5.
+        store.applyServer(DictionaryList(changes: .init(add: ["Samye"], remove: ["momo"]), version: 6),
+                          since: 5, sent: .init(), at: Date())
+        XCTAssertEqual(store.words, ["Lhasa"])
+        XCTAssertEqual(store.state.pending.add, ["Lhasa"])
+        XCTAssertEqual(store.state.pending.remove, ["Samye"])
+    }
+
+    /// The keyboard and the app share the copy: changes against a version the copy no longer has
+    /// are not applied; the next sync reads the whole list.
+    func testChangesForAnOlderCopyAreNotApplied() {
+        store.applyServer(DictionaryList(words: ["Samye"], version: 8), since: nil, sent: .init(), at: Date())
+        store.applyServer(DictionaryList(changes: .init(add: ["momo"]), version: 7), since: 5, sent: .init(), at: Date())
+        XCTAssertEqual(store.words, ["Samye"])
+        XCTAssertNil(store.since, "the next call asks for the whole list")
+        XCTAssertNil(store.state.syncedAt)
+    }
+
+    func testSignInAsksForTheWholeList() async throws {
+        // A copy with a version (e.g. left from an earlier sync) must not be patched after sign-in.
+        store.applyServer(words: ["Samye"], version: 9, sent: .init(), at: Date())
+        let stub = StubTransport([(200, Self.listJSON(["Lhasa", "Samye"], version: 2))])
+        await DictionarySync(store: store, remote: client(stub)).signedIn()
+        XCTAssertNil(try json(stub.requests[0])["since"])
+        XCTAssertEqual(store.words, ["Lhasa", "Samye"])
+    }
+
     func testSyncSendsInBatchesOf100() async throws {
+        // A Starter account (the default 100 would refuse words 101–150).
+        store.applyServer(DictionaryList(words: [], version: 0, limit: 5_000), since: nil, sent: .init(), at: Date())
         for i in 0..<150 { store.add("w\(i)") }
         let stub = StubTransport([
             (200, Self.listJSON((0..<100).map { "w\($0)" }, version: 1)),
@@ -200,12 +385,12 @@ final class PersonalDictionaryTests: XCTestCase {
             let store: DictionaryStore
             var isSignedIn = true
             init(store: DictionaryStore) { self.store = store }
-            func getDictionary() async throws -> DictionaryList {
+            func getDictionary(since: Int?) async throws -> DictionaryList {
                 isSignedIn = false
                 store.clear()
                 return DictionaryList(words: ["Samye"], version: 2)
             }
-            func updateDictionary(add: [String], remove: [String]) async throws -> DictionaryUpdate {
+            func updateDictionary(add: [String], remove: [String], since: Int?) async throws -> DictionaryUpdate {
                 XCTFail("nothing queued")
                 return DictionaryUpdate(words: [], version: 0)
             }
@@ -339,7 +524,11 @@ final class PersonalDictionaryTests: XCTestCase {
     // MARK: - Screen
 
     func testScreenRules() {
-        XCTAssertEqual(DictionaryScreen.countLabel(12), "12 / 1,000")
+        XCTAssertEqual(DictionaryScreen.countLabel(12, limit: 100), "12 / 100")
+        XCTAssertEqual(DictionaryScreen.countLabel(1_200, limit: 50_000), "1,200 / 50,000")
+        XCTAssertEqual(DictionaryScreen.message(for: .listFull, limit: 5_000),
+                       "Your dictionary is full (5,000 words on your plan). Remove a word to add another.")
+        XCTAssertEqual(DictionaryScreen.message(for: .hasSpace, limit: 100), "Add one word at a time, without spaces.")
         XCTAssertEqual(DictionaryScreen.visible(["Samye", "momo", "O'Brien"], query: ""), ["O'Brien", "momo", "Samye"])
         XCTAssertEqual(DictionaryScreen.visible(["Samye", "momo", "O'Brien"], query: "o’b"), ["O'Brien"])
         XCTAssertEqual(DictionaryScreen.visible(["Samye", "momo"], query: "SAM"), ["Samye"])

@@ -335,12 +335,13 @@ class ApiClient {
   }
 
   // Personal dictionary (lib/dictionary-store.ts): the account's list, changed by add/remove operations.
-  async getDictionary(): Promise<DictionaryList> {
-    return this.request("/v1/user/dictionary");
+  // `since` = the list version this device has: the server may then answer with only the changes.
+  async getDictionary(since?: number): Promise<DictionaryList> {
+    return this.request(since ? `/v1/user/dictionary?since=${encodeURIComponent(String(since))}` : "/v1/user/dictionary");
   }
 
   /** At most 100 adds and 100 removes per call. Words the server refuses come back in `rejected`. */
-  async updateDictionary(ops: { add?: string[]; remove?: string[] }): Promise<DictionaryList> {
+  async updateDictionary(ops: { add?: string[]; remove?: string[]; since?: number }): Promise<DictionaryList> {
     return this.request("/v1/user/dictionary", { method: "POST", body: JSON.stringify(ops) });
   }
 }

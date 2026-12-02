@@ -39,6 +39,7 @@ import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.HTTP
 import retrofit2.http.PATCH
+import retrofit2.http.Query
 import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Path
@@ -111,11 +112,16 @@ interface YiglyCheckerApi {
         @Body request: ProfileUpdateRequest
     ): Response<ApiResponse<ProfileResponse>>
 
-    /** The personal dictionary: the account's whole list and its version. */
+    /**
+     * The personal dictionary: the account's whole list, its version and the plan's limit; with
+     * [since] (the version the device has) only what changed since then, when the server still knows.
+     */
     @GET("user/dictionary")
-    suspend fun getDictionary(): Response<ApiResponse<DictionaryResponse>>
+    suspend fun getDictionary(
+        @Query("since") since: Long? = null
+    ): Response<ApiResponse<DictionaryResponse>>
 
-    /** Adds and removes words (set operations, at most 100 of each); answers with the new list. */
+    /** Adds and removes words (set operations, at most 100 of each); answers like [getDictionary]. */
     @POST("user/dictionary")
     suspend fun updateDictionary(
         @Body request: DictionaryUpdateRequest

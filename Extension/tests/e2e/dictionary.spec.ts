@@ -48,12 +48,12 @@ test("sends only the dictionary words in the text; Add to dictionary drops the c
   await card(page, "teh").getByRole("button", { name: "Add to dictionary" }).click();
   await expect(card(page, "teh")).toHaveCount(0);
   await expect(panel(page).locator(".note.added")).toContainText("Added “teh”");
-  await expect.poll(async () => (await calls(DICT)).filter((c) => c.method === "POST").map((c) => c.body)).toContainEqual({ add: ["teh"] });
+  await expect.poll(async () => (await calls(DICT)).filter((c) => c.method === "POST").map((c) => c.body)).toContainEqual({ add: ["teh"], since: 1 });
   await expect.poll(() => storedWords(worker)).toContain("teh");
 
   await panel(page).locator(".note.added").getByRole("button", { name: "Undo" }).click();
   await expect(card(page, "teh")).toHaveCount(1);
-  await expect.poll(async () => (await calls(DICT)).filter((c) => c.method === "POST").map((c) => c.body)).toContainEqual({ remove: ["teh"] });
+  await expect.poll(async () => (await calls(DICT)).filter((c) => c.method === "POST").map((c) => c.body)).toContainEqual({ remove: ["teh"], since: 2 });
   await expect.poll(() => storedWords(worker)).not.toContain("teh");
 });
 
@@ -80,7 +80,7 @@ test("offers to add a word after it was dismissed in 3 different texts", async (
   await expect(card(page, "teh")).toContainText("You often keep “teh”. Add it to your dictionary?");
   await card(page, "teh").getByRole("button", { name: "Add", exact: true }).click();
   await expect(card(page, "teh")).toHaveCount(0);
-  await expect.poll(async () => (await calls(DICT)).filter((c) => c.method === "POST").map((c) => c.body)).toContainEqual({ add: ["teh"] });
+  await expect.poll(async () => (await calls(DICT)).filter((c) => c.method === "POST").map((c) => c.body)).toContainEqual({ add: ["teh"], since: 1 });
   // The counts never left the device.
   for (const c of await calls(DICT)) expect(JSON.stringify(c.body ?? {})).not.toContain("count");
 });
@@ -92,7 +92,8 @@ test("options page: list, add, refuse with a reason, remove", async ({ context, 
   const section = page.locator("section.dictionary");
   // The account's words arrive (the page asks the worker to sync).
   await expect(section.locator(".words li")).toHaveCount(2);
-  await expect(section.locator("h2")).toContainText("2 / 1,000");
+  // The free plan's limit, from the account's answer.
+  await expect(section.locator("h2")).toContainText("2 / 100");
 
   const input = section.getByLabel("Add a word");
   await input.fill("two words");
@@ -102,9 +103,9 @@ test("options page: list, add, refuse with a reason, remove", async ({ context, 
   await input.fill("Lhasa");
   await section.getByRole("button", { name: "Add", exact: true }).click();
   await expect(section.locator(".words li")).toHaveCount(3);
-  await expect.poll(async () => (await calls(DICT)).filter((c) => c.method === "POST").map((c) => c.body)).toContainEqual({ add: ["Lhasa"] });
+  await expect.poll(async () => (await calls(DICT)).filter((c) => c.method === "POST").map((c) => c.body)).toContainEqual({ add: ["Lhasa"], since: 1 });
 
   await section.getByRole("button", { name: "Remove momo from your dictionary" }).click();
   await expect(section.locator(".words li")).toHaveCount(2);
-  await expect.poll(async () => (await calls(DICT)).filter((c) => c.method === "POST").map((c) => c.body)).toContainEqual({ remove: ["momo"] });
+  await expect.poll(async () => (await calls(DICT)).filter((c) => c.method === "POST").map((c) => c.body)).toContainEqual({ remove: ["momo"], since: 2 });
 });

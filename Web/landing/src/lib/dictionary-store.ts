@@ -8,6 +8,11 @@
 // (`pending`) and sent as add/remove, never as the whole list, so two devices never undo each other.
 // A change that could not be sent stays pending and is sent on the next sync.
 //
+// The list's size limit is the account's plan's (free 100, starter 5,000, premium 50,000): the server
+// says it with every answer (`limit`) and this copy keeps it; before that (and signed out) it is Free's.
+// Once the copy has a version, sync asks only for what changed since it (`since`); the server answers
+// with the changes, or with the whole list when it no longer has them.
+//
 // Signed out, the list is this device's only (`owner: null`). On sign-in its words are added to the
 // account's list (a union; nothing is removed). Sign-out forgets the copy (local-user-data.ts): the
 // words are the user's data and the next person on this browser must not get them.
@@ -22,6 +27,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import type { DictionaryList } from "./api-types";
 import {
   answerOffer as answerOfferState,
+  applyListChanges,
   applyListOps,
   DICTIONARY_LIMITS,
   emptyDismissals,
@@ -52,6 +58,11 @@ export interface DictionaryState {
   pending: PendingOps;
   /** When the copy was last synced (ms since the epoch; 0 = never). */
   syncedAt: number;
+  /**
+   * The most words the list may hold: the server's `limit` for the account's plan, Free's before the
+   * server has said (and signed out). After a downgrade the list may hold more; it then takes no new word.
+   */
+  limit: number;
 }
 
 export type { ListRejection };
@@ -60,7 +71,17 @@ export interface Rejected {
   problem: ListRejection;
 }
 
-const empty = (owner: string | null = null): DictionaryState => ({ owner, words: [], version: 0, pending: { add: [], remove: [] }, syncedAt: 0 });
+const empty = (owner: string | null = null): DictionaryState => ({
+  owner,
+  words: [],
+  version: 0,
+  pending: { add: [], remove: [] },
+  syncedAt: 0,
+  limit: DICTIONARY_LIMITS.defaultMaxWords,
+});
+
+/** A limit the server (or a stored copy) gave, or `fallback` when it gave none or not a usable one. */
+const limitOr = (v: unknown, fallback: number): number => (typeof v === "number" && Number.isInteger(v) && v > 0 ? Math.min(v, DICTIONARY_LIMITS.maxWords) : fallback);
 
 function storage(): Storage | null {
   try {
@@ -83,6 +104,7 @@ function readState(): DictionaryState {
       version: typeof v.version === "number" ? v.version : 0,
       pending: { add: strings(v.pending?.add), remove: strings(v.pending?.remove) },
       syncedAt: typeof v.syncedAt === "number" ? v.syncedAt : 0,
+      limit: limitOr(v.limit, DICTIONARY_LIMITS.defaultMaxWords), // a copy stored before limits: Free's until the next sync
     };
   } catch {
     return empty();
@@ -150,7 +172,7 @@ const without = (list: string[], words: string[]) => list.filter((w) => !words.i
  */
 export function addWords(raw: readonly string[]): Rejected[] {
   const d = current().dict;
-  const { words, rejected } = applyListOps(d.words, { add: raw });
+  const { words, rejected } = applyListOps(d.words, { add: raw }, d.limit);
   const added = without(words, d.words);
   if (added.length) {
     set({ dict: { ...d, words, pending: { add: [...without(d.pending.add, added), ...added], remove: without(d.pending.remove, added) } } });
@@ -198,8 +220,21 @@ function afterSent(p: PendingOps, sent: PendingOps): PendingOps {
 }
 
 /** The server's list with this device's unconfirmed changes applied on top (removes first, then adds). */
-function onTop(words: string[], p: PendingOps): string[] {
-  return applyListOps(words, { remove: p.remove, add: p.add }).words;
+function onTop(words: string[], p: PendingOps, limit: number): string[] {
+  return applyListOps(words, { remove: p.remove, add: p.add }, limit).words;
+}
+
+/**
+ * The server's list after an answer. A full answer is the list itself. An incremental one is the
+ * changes since the version sent, applied to this copy; the adds this call sent that the server refused
+ * are dropped too (this device added them already, and the server's change log never mentions them).
+ * Applying them to a copy that already has the pending changes is fine: they are set operations, and
+ * the pending changes are applied again on top.
+ */
+function serverWords(copy: string[], result: DictionaryList, sentAdds: string[]): string[] {
+  if (result.full !== false && Array.isArray(result.words)) return strings(result.words); // an older server: words = the whole list
+  const refused = (result.rejected ?? []).map((r) => normalizeWord(String(r.word))).filter((w) => sentAdds.includes(w));
+  return applyListChanges(copy, { add: strings(result.changes?.add), remove: [...strings(result.changes?.remove), ...refused] });
 }
 
 async function syncOnce(): Promise<void> {
@@ -219,11 +254,15 @@ async function syncOnce(): Promise<void> {
   for (;;) {
     const sent = batchOf(d.pending);
     const hasOps = sent.add.length > 0 || sent.remove.length > 0;
-    result = hasOps ? await apiClient.updateDictionary(sent) : await apiClient.getDictionary();
+    // Only what changed since this copy's version, once it has one (it is this account's: see above).
+    const since = d.owner === uid && d.version > 0 ? d.version : undefined;
+    result = hasOps ? await apiClient.updateDictionary(since ? { ...sent, since } : sent) : await apiClient.getDictionary(since);
     if (account !== uid) return; // signed out (or another account) while waiting: drop the answer
     d = current().dict;
     const pending = hasOps ? afterSent(d.pending, sent) : d.pending;
-    d = { owner: uid, words: onTop(strings(result.words), pending), version: Number(result.version) || 0, pending, syncedAt: Date.now() };
+    const limit = limitOr(result.limit, d.limit); // an older server sends none: keep the one known
+    const words = onTop(serverWords(d.words, result, hasOps ? sent.add : []), pending, limit);
+    d = { owner: uid, words, version: Number(result.version) || 0, pending, syncedAt: Date.now(), limit };
     set({ dict: d });
     if (!hasOps || (!pending.add.length && !pending.remove.length)) break;
   }
@@ -323,6 +362,8 @@ export function useDictionary(uid: string | null) {
   }, []);
   return {
     words: s.dict.words,
+    /** The most words the list may hold (the account's plan's; Free's until the server says). */
+    limit: s.dict.limit,
     offers: s.offers,
     syncing: s.syncing,
     pending: s.dict.pending.add.length + s.dict.pending.remove.length,

@@ -445,11 +445,11 @@ describe("CardWindow → personal dictionary", () => {
     expect(screen.queryByText("Add to dictionary")).toBeNull();
   });
 
-  it("says why a word can't be added (the list is full)", async () => {
-    invoke.mockImplementation((cmd: string) => (cmd === "dictionary_add" ? Promise.reject("list_full") : Promise.resolve()));
+  it("says why a word can't be added (the list is full, at the account's limit)", async () => {
+    invoke.mockImplementation((cmd: string) => (cmd === "dictionary_add" ? Promise.reject("list_full:5000") : Promise.resolve()));
     render(<CardWindow view={view({ cards: [samye()] })} />);
     fireEvent.click(screen.getByText("Add to dictionary"));
-    expect(await screen.findByText(/Your dictionary is full \(1,000 words\)/)).toBeTruthy();
+    expect(await screen.findByText("Your dictionary is full (5,000 words on your plan). Remove a word to add another.")).toBeTruthy();
   });
 
   it("asks about a word the user keeps dismissing: Add, Not now, Never", async () => {
@@ -511,7 +511,7 @@ describe("CardWindow → personal dictionary", () => {
   });
 
   it("a word's card that fails to add its word says why and keeps the fix", async () => {
-    invoke.mockImplementation((cmd: string) => (cmd === "dictionary_add" ? Promise.reject("list_full") : Promise.resolve()));
+    invoke.mockImplementation((cmd: string) => (cmd === "dictionary_add" ? Promise.reject("list_full:5000") : Promise.resolve()));
     render(<CardWindow view={view({ cards: [samye()], focusIssue: 5 })} />);
     fireEvent.click(screen.getByText("Add to dictionary"));
     expect(await screen.findByText(/Your dictionary is full/)).toBeTruthy();

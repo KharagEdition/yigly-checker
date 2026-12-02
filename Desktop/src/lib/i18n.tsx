@@ -233,7 +233,7 @@ const en = {
   "dict.problem.unsupported_character": "Use letters and digits, with ' - or . only inside the word.",
   "dict.problem.no_letter": "A word needs at least one letter.",
   "dict.problem.too_many_syllables": "Up to 8 Tibetan syllables in one entry.",
-  "dict.problem.list_full": "Your dictionary is full ({max} words). Remove a word to add another.",
+  "dict.problem.list_full": "Your dictionary is full ({max} words on your plan). Remove a word to add another.",
 
   // Sentences from the core (src-tauri/src) and the server, by meaning (see coreText)
   "core.failed": "Something went wrong. Try again.",

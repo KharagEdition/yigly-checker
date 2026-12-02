@@ -16,13 +16,25 @@ export const ENDPOINTS = {
   translate: "/v1/translation/translate",
   humanize: "/v1/humanize",
   feedback: "/v1/feedback",
-  /** The personal dictionary: GET the list, POST { add, remove } (docs/engineering/PERSONAL-DICTIONARY-PLAN.md §3.1). */
+  /** The personal dictionary: GET the list (`?since=N`), POST { add, remove, since } (docs/engineering/PERSONAL-DICTIONARY-PLAN.md §3.1). */
   dictionary: "/v1/user/dictionary",
   /** The final text the basic check read on this device, with its results (bg/rules-upload.ts). */
   rulesResults: "/v1/rules/results",
 } as const;
 
 type Endpoint = (typeof ENDPOINTS)[keyof typeof ENDPOINTS];
+
+/** Query parameters: whole numbers only, so a caller cannot change the URL beyond them. */
+export type Query = Readonly<Record<string, number>>;
+
+/** `?a=1&b=2` from `query` (keys and values encoded; anything not a safe whole number left out). */
+export function queryString(query?: Query): string {
+  if (!query) return "";
+  const params = new URLSearchParams();
+  for (const [k, v] of Object.entries(query)) if (Number.isSafeInteger(v)) params.set(k, String(v));
+  const q = params.toString();
+  return q ? `?${q}` : "";
+}
 
 /** The backend's longest AI deadline is 25 s; the worker's fetch limit is 30 s. */
 export const REQUEST_TIMEOUT_MS = 28_000;
@@ -67,7 +79,7 @@ export class ApiClient {
     private readonly timeoutMs = REQUEST_TIMEOUT_MS,
   ) {}
 
-  private async send(path: Endpoint, method: "GET" | "POST", body: unknown, token: string | null, requestId?: string): Promise<Response> {
+  private async send(path: Endpoint, method: "GET" | "POST", body: unknown, token: string | null, requestId?: string, query?: Query): Promise<Response> {
     const headers: Record<string, string> = { Accept: "application/json" };
     if (body !== undefined) headers["Content-Type"] = "application/json";
     if (token) headers.Authorization = `Bearer ${token}`;
@@ -76,7 +88,7 @@ export class ApiClient {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), this.timeoutMs);
     try {
-      return await this.fetchImpl(`${this.base}${path}`, {
+      return await this.fetchImpl(`${this.base}${path}${queryString(query)}`, {
         method,
         headers,
         body: body === undefined ? undefined : JSON.stringify(body),
@@ -120,8 +132,8 @@ export class ApiClient {
     return true;
   }
 
-  /** Authenticated call. `requestId` is sent as X-Request-ID (a new random one per AI request). */
-  async call<T>(path: Endpoint, method: "GET" | "POST", body?: unknown, requestId?: string): Promise<WorkerResult<T>> {
+  /** Authenticated call. `requestId` is sent as X-Request-ID (a new random one per AI request); `query` as the URL's query. */
+  async call<T>(path: Endpoint, method: "GET" | "POST", body?: unknown, requestId?: string, query?: Query): Promise<WorkerResult<T>> {
     if (!(await this.store.refresh()) && !(await this.store.access())) {
       return { ok: false, error: { kind: "signed_out" } };
     }
@@ -129,12 +141,12 @@ export class ApiClient {
     if (!token && !(await this.refreshOnce())) return { ok: false, error: { kind: "signed_out" } };
     token = await this.store.access();
     try {
-      let res = await this.send(path, method, body, token, requestId);
+      let res = await this.send(path, method, body, token, requestId, query);
       if (res.status === 401) {
         if (!(await this.refreshOnce())) {
           return { ok: false, error: { kind: (await this.store.refresh()) ? "network" : "signed_out" } };
         }
-        res = await this.send(path, method, body, await this.store.access(), requestId);
+        res = await this.send(path, method, body, await this.store.access(), requestId, query);
       }
       const json = await readJson(res);
       if (!res.ok) {

@@ -325,20 +325,29 @@ fn word_input(word: &str) -> Result<&str, String> {
     Ok(word)
 }
 
+/// A refusal as the code the windows show as a sentence; `list_full` carries the account's limit
+/// (`list_full:5000`), since the cards cannot read the list.
+fn problem_code(d: &dictionary_store::Dictionary, p: dictionary::WordProblem) -> String {
+    match p {
+        dictionary::WordProblem::ListFull => format!("{}:{}", p.code(), d.limit()),
+        p => p.code().to_string(),
+    }
+}
+
 #[tauri::command]
 fn dictionary_list(app: App, window: tauri::WebviewWindow) -> Result<dictionary_store::DictionaryView, String> {
     dictionary_window(&window, DICTIONARY_READERS)?;
     Ok(app.dictionary.view())
 }
 
-/// Adds a word; Err is a problem code (`too_long`, `list_full`…) the window shows as a sentence.
+/// Adds a word; Err is a problem code (`too_long`, `list_full:<limit>`…) the window shows as a sentence.
 /// Sent to the account at once when signed in.
 #[tauri::command]
 fn dictionary_add(app: App, window: tauri::WebviewWindow, word: String) -> Result<String, String> {
     dictionary_window(&window, DICTIONARY_WRITERS)?;
     let word = word_input(&word)?;
     // From a word's card, the card stays open to say "Added X · Undo".
-    let add = || app.dictionary.add(word).map_err(|p| p.code().to_string());
+    let add = || app.dictionary.add(word).map_err(|p| problem_code(&app.dictionary, p));
     let added = if window.label() == CARD { app.card_adds_word(add) } else { add() }?;
     spawn_dictionary_sync(&app);
     Ok(added)
@@ -359,7 +368,7 @@ fn dictionary_remove(app: App, window: tauri::WebviewWindow, word: String) -> Re
 fn dictionary_offer_answer(app: App, window: tauri::WebviewWindow, word: String, answer: dictionary::OfferAnswer) -> Result<Option<String>, String> {
     dictionary_window(&window, DICTIONARY_ASKERS)?;
     let word = word_input(&word)?;
-    let answer_offer = || app.dictionary.answer_offer(word, answer).map_err(|p| p.code().to_string());
+    let answer_offer = || app.dictionary.answer_offer(word, answer).map_err(|p| problem_code(&app.dictionary, p));
     let out = if window.label() == CARD { app.card_adds_word(answer_offer) } else { answer_offer() }?;
     if out.is_some() {
         spawn_dictionary_sync(&app);
@@ -974,6 +983,18 @@ mod tests {
         let rules = json(include_str!("../capabilities/rules.json"));
         assert_eq!(rules["windows"], serde_json::json!([super::assistant::RULES]));
         assert_eq!(rules["permissions"], serde_json::json!(["core:event:allow-listen", "core:event:allow-unlisten"]));
+    }
+
+    #[tokio::test]
+    async fn list_full_says_the_accounts_limit() {
+        use crate::dictionary::{WordProblem, DEFAULT_MAX_WORDS};
+        use crate::dictionary_store::{tests::FakeServer, Dictionary};
+        let server = FakeServer::with_limit(&[], 5000);
+        let d = Dictionary::load(None, server);
+        assert_eq!(super::problem_code(&d, WordProblem::ListFull), format!("list_full:{DEFAULT_MAX_WORDS}"));
+        d.sync().await.unwrap();
+        assert_eq!(super::problem_code(&d, WordProblem::ListFull), "list_full:5000");
+        assert_eq!(super::problem_code(&d, WordProblem::HasSpace), "has_space");
     }
 
     #[test]

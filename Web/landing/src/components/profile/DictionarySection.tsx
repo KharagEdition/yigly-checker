@@ -2,7 +2,7 @@
 
 // ============================================
 // Profile → "Your dictionary": the user's personal dictionary (docs/engineering/PERSONAL-DICTIONARY-PLAN.md
-// §3.4). Search, add a word by typing, remove (×), count n / 1,000, and why a word was refused.
+// §3.4). Search, add a word by typing, remove (×), count n / the plan's limit, and why a word was refused.
 // The list is kept by lib/dictionary-store.ts (this browser's copy, synced with the account).
 // Words are rendered as React text only.
 // ============================================
@@ -12,7 +12,7 @@ import { X } from "lucide-react";
 import { useLocale, type MessageKey } from "@/lib/i18n";
 import { localNumber } from "@/lib/numbers";
 import type { Dictionary, Rejected } from "@/lib/dictionary-store";
-import { DICTIONARY_LIMITS, normalizeWord } from "../../../../../shared/basic-check/dictionary";
+import { normalizeWord } from "../../../../../shared/basic-check/dictionary";
 
 type Note = { kind: "refused"; word: string; problem: Rejected["problem"] } | { kind: "already"; word: string } | null;
 
@@ -24,7 +24,8 @@ export function DictionarySection({ dictionary }: { dictionary: Dictionary }) {
   const [query, setQuery] = useState("");
   const [draft, setDraft] = useState("");
   const [note, setNote] = useState<Note>(null);
-  const { words, pending } = dictionary;
+  const { words, pending, limit } = dictionary;
+  const max = localNumber(locale, limit);
 
   const shown = useMemo(() => {
     const q = fold(query.trim());
@@ -53,7 +54,7 @@ export function DictionarySection({ dictionary }: { dictionary: Dictionary }) {
       <div className="pf-sh">
         <h2>{t("dictionary.title")}</h2>
         <span className="pf-status">
-          {t("dictionary.count", { n: localNumber(locale, words.length), max: localNumber(locale, DICTIONARY_LIMITS.maxWords) })}
+          {t("dictionary.count", { n: localNumber(locale, words.length), max })}
         </span>
       </div>
       <p className="pf-why">{t("dictionary.caption")}</p>
@@ -82,7 +83,7 @@ export function DictionarySection({ dictionary }: { dictionary: Dictionary }) {
             <div className="pf-hint" role="alert">
               {note.kind === "already"
                 ? t("dictionary.already", { word: note.word })
-                : t("dictionary.notAdded", { word: note.word, problem: t(`dictionary.problem.${note.problem}` as MessageKey) })}
+                : t("dictionary.notAdded", { word: note.word, problem: t(`dictionary.problem.${note.problem}` as MessageKey, { max }) })}
             </div>
           )}
         </form>

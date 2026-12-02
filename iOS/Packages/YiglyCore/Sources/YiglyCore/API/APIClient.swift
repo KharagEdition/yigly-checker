@@ -102,6 +102,14 @@ public final class APIClient: @unchecked Sendable {
         return result
     }
 
+    /// POST /v1/grammar/quick: the server's grammar rules only (Harper for English), free, no words
+    /// charged, its own rate limit (a 429 when over). Used by `EnglishQuickCheck` for English, which
+    /// does not fit on the device in the keyboard. Not a check for History (the AI did not read it).
+    public func quickCheck(_ text: String, dictionary: [String] = []) async throws -> QuickCheckResponse {
+        let words = Array(dictionary.prefix(PersonalDictionary.Limits.maxWordsPerCheck))
+        return try await send("grammar/quick", body: QuickCheckRequest(text: text, dictionary: words.isEmpty ? nil : words))
+    }
+
     /// - Parameter fresh: "3 more versions" — ask for new versions instead of cached ones.
     public func adjustTone(_ text: String, tone: Tone, language: String = "auto",
                            variations: Int = 3, fresh: Bool = false) async throws -> ToneResponse {
@@ -199,15 +207,17 @@ public final class APIClient: @unchecked Sendable {
 
     // MARK: - Personal dictionary
 
-    /// GET /v1/user/dictionary: the account's words and the list's version.
-    public func getDictionary() async throws -> DictionaryList {
-        try await get("user/dictionary")
+    /// GET /v1/user/dictionary: the account's words, the list's version and the plan's limit.
+    /// With `since` (the version this device has) the answer may carry only what changed since.
+    public func getDictionary(since: Int? = nil) async throws -> DictionaryList {
+        try await get(since.map { "user/dictionary?since=\($0)" } ?? "user/dictionary")
     }
 
     /// POST /v1/user/dictionary with set operations (≤ 100 adds and ≤ 100 removes; the caller
-    /// batches). Adding a word that is there, or removing one that is not, does nothing.
-    public func updateDictionary(add: [String], remove: [String]) async throws -> DictionaryUpdate {
-        try await send("user/dictionary", body: DictionaryOpsRequest(add: add, remove: remove))
+    /// batches). Adding a word that is there, or removing one that is not, does nothing. With
+    /// `since` the answer may carry only what changed since that version.
+    public func updateDictionary(add: [String], remove: [String], since: Int? = nil) async throws -> DictionaryUpdate {
+        try await send("user/dictionary", body: DictionaryOpsRequest(add: add, remove: remove, since: since))
     }
 
     // MARK: - Account deletion
@@ -267,8 +277,25 @@ public final class APIClient: @unchecked Sendable {
 
     // MARK: - Plumbing
 
+    /// "since=12": one lowercase name and a whole number, nothing else.
+    static func isNumericQuery(_ query: Substring) -> Bool {
+        let pair = query.split(separator: "=", omittingEmptySubsequences: false)
+        guard pair.count == 2, !pair[0].isEmpty, !pair[1].isEmpty, pair[1].count <= 15 else { return false }
+        return pair[0].allSatisfy { $0 >= "a" && $0 <= "z" } && pair[1].allSatisfy { $0 >= "0" && $0 <= "9" }
+    }
+
     private func makeRequest(_ path: String, method: String = "POST", body: Data?) -> URLRequest {
-        var request = URLRequest(url: baseURL.appendingPathComponent(path))
+        // A query ("user/dictionary?since=3") must not be escaped into the path. Only one
+        // `name=<digits>` pair is taken as a query; any other "?" (an id from the server) stays
+        // escaped in the path as before.
+        let parts = path.split(separator: "?", maxSplits: 1, omittingEmptySubsequences: false)
+        var url = baseURL.appendingPathComponent(path)
+        if parts.count == 2, Self.isNumericQuery(parts[1]),
+           var components = URLComponents(url: baseURL.appendingPathComponent(String(parts[0])), resolvingAgainstBaseURL: false) {
+            components.percentEncodedQuery = String(parts[1])
+            url = components.url ?? url
+        }
+        var request = URLRequest(url: url)
         request.httpMethod = method
         if let body {
             request.httpBody = body

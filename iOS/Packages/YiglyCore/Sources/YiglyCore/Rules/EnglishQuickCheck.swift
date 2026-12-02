@@ -1,0 +1,149 @@
+import Foundation
+
+/// English grammar rules for the iOS app and keyboard, read by the server: `POST /v1/grammar/quick`
+/// (Harper on the server, free, no words charged). Harper itself does not fit in the keyboard
+/// extension (about 60–70 MB of memory in all; Harper needs hundreds), so unlike the web, extension
+/// and desktop apps, iOS sends English sentences to the server. Tibetan stays on this device
+/// (`TibetanRules`, JavaScriptCore).
+///
+/// When it calls, and what it sends, is `QuickCheckThrottle`: never per word (a 2-second pause or 8
+/// finished words), only English sentences it has no answer for, one call at a time, cached per
+/// sentence for the session, back-off after errors, nothing queued offline. This class only runs
+/// the timer and the calls. The personal dictionary words that occur in the sent text go with it,
+/// and the server leaves them alone (the caller filters the answer on the device too).
+///
+/// Never given a private field (the keyboard passes nil). The text is sent only while "Check while
+/// typing" is on, or when the Review panel asks (`check(_:)`), where the AI check sends it anyway.
+@MainActor
+public final class EnglishQuickCheck {
+    /// Sends one batch: the text and the dictionary words in it (`APIClient.quickCheck`).
+    public typealias Send = @Sendable (String, [String]) async throws -> QuickCheckResponse
+
+    /// New answers arrived (a call finished): read `answer(for:)` again.
+    public var onAnswer: (() -> Void)?
+    /// Calls sent so far (for tests and logs; never the text).
+    public private(set) var calls = 0
+
+    private var throttle: QuickCheckThrottle
+    private let send: Send
+    private let words: (String) -> [String]
+    private let now: () -> UInt64
+    private let sleep: @Sendable (UInt64) async throws -> Void
+    private var timer: Task<Void, Never>?
+    private var call: Task<Void, Never>?
+
+    /// - Parameters:
+    ///   - send: the call (`APIClient.quickCheck`).
+    ///   - words: the personal dictionary words that occur in a text (`PersonalDictionary.words`).
+    ///   - now / sleep: the clock (tests pass a fake one and drive `tick()` themselves).
+    public init(send: @escaping Send,
+                words: @escaping (String) -> [String] = { _ in [] },
+                config: QuickCheckThrottle.Config = .init(),
+                now: @escaping () -> UInt64 = { DispatchTime.now().uptimeNanoseconds },
+                sleep: @escaping @Sendable (UInt64) async throws -> Void = { try await Task.sleep(nanoseconds: $0) }) {
+        self.send = send
+        self.words = words
+        self.throttle = QuickCheckThrottle(config: config)
+        self.now = now
+        self.sleep = sleep
+    }
+
+    /// The field's text changed (after a key or a change in the host app). nil = nothing may be read.
+    public func textChanged(_ text: String?) {
+        run(throttle.textChanged(text, now: now()))
+    }
+
+    /// The timer's work: calls if the pause (or back-off) is over. The timer calls it; tests call it
+    /// after moving their clock.
+    public func tick() {
+        guard let deadline = throttle.deadline, now() >= deadline else { return armTimer() }
+        run(throttle.fire(now: now()))
+    }
+
+    /// The Review panel opened on `text`: sends its new English sentences now (no pause), waits for
+    /// the answer, and returns what is known about the text. Cached sentences are not sent again;
+    /// during a back-off nothing is sent and the cache answers.
+    public func check(_ text: String) async -> QuickCheckAnswer? {
+        _ = throttle.textChanged(text, now: now())
+        run(throttle.fire(now: now()))
+        await call?.value
+        return throttle.answer(for: text)
+    }
+
+    /// What is known about `text` from earlier calls; never calls.
+    public func answer(for text: String) -> QuickCheckAnswer? { throttle.answer(for: text) }
+
+    /// The keyboard went away or the setting went off: no timer, no call on its way. The cache stays
+    /// for the session; `clearCache()` empties it.
+    public func reset() {
+        timer?.cancel()
+        timer = nil
+        call?.cancel()
+        call = nil
+        throttle.reset()
+    }
+
+    public func clearCache() { throttle.clearCache() }
+
+    // MARK: - Inside
+
+    private func run(_ step: QuickCheckThrottle.Step) {
+        switch step {
+        case .none:
+            break
+        case .cancel:
+            call?.cancel()
+            call = nil
+        case .send(let batch, let cancelling):
+            if cancelling { call?.cancel() }
+            start(batch)
+        }
+        armTimer()
+    }
+
+    private func start(_ batch: QuickCheckBatch) {
+        calls += 1
+        let dictionary = words(batch.text)
+        call = Task { [send] in
+            do {
+                let response = try await send(batch.text, dictionary)
+                guard !Task.isCancelled else { return }
+                if self.throttle.completed(batch, with: response, now: self.now()) { self.onAnswer?() }
+            } catch {
+                guard !Task.isCancelled else { return }
+                self.throttle.failed(batch, now: self.now())
+            }
+            self.armTimer()
+        }
+    }
+
+    private func armTimer() {
+        timer?.cancel()
+        timer = nil
+        guard let deadline = throttle.deadline else { return }
+        let wait = deadline > now() ? deadline - now() : 0
+        timer = Task { [sleep] in
+            do { try await sleep(wait) } catch { return }
+            guard !Task.isCancelled else { return }
+            self.tick()
+        }
+    }
+}
+
+/// The instant answer of a text: the Tibetan rules on this device and the server's English rules
+/// (`EnglishQuickCheck`), in the grammar check's shape (`engine: "rules"`), offsets in `text`.
+public enum InstantAnswer {
+    /// Both answers as one; an English fix that overlaps a Tibetan one is dropped. nil when neither
+    /// has anything for `text`.
+    public static func merge(_ text: String, tibetan: GrammarCheckResponse?, english: QuickCheckAnswer?) -> GrammarCheckResponse? {
+        let englishFits = english?.original == text
+        guard tibetan != nil || englishFits else { return nil }
+        let bo = tibetan.map { CorrectionLocator.place($0.corrections, serverText: $0.original, in: text) } ?? []
+        let en = englishFits ? english?.corrections ?? [] : []
+        let kept = en.filter { e in !bo.contains { $0.startIndex < e.endIndex && e.startIndex < $0.endIndex } }
+        let all = (bo + kept).sorted { ($0.startIndex, $0.endIndex) < ($1.startIndex, $1.endIndex) }
+        return GrammarCheckResponse(
+            original: text, corrected: CorrectionLocator.applying(all, to: text), isCorrect: all.isEmpty,
+            language: tibetan != nil ? "bo" : "en", corrections: all, engine: TibetanRules.engineName, meta: nil)
+    }
+}

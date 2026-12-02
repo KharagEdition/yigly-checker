@@ -418,17 +418,18 @@ impl ApiClient {
         Ok(Rewrite { versions: vec![out.to_string()], request_id, source: text.to_string() })
     }
 
-    /// `GET /v1/user/dictionary`: the account's personal dictionary.
-    pub async fn get_dictionary(&self) -> Result<Value, ApiError> {
+    /// `GET /v1/user/dictionary[?since=N]`: the account's personal dictionary, or (with the version
+    /// this computer has) only what changed since it.
+    pub async fn get_dictionary(&self, since: Option<u64>) -> Result<Value, ApiError> {
         self.signed_in_or_err()?;
-        let (data, _) = self.send(reqwest::Method::GET, "/v1/user/dictionary", None, None).await?;
+        let (data, _) = self.send(reqwest::Method::GET, &dictionary_path(since), None, None).await?;
         Ok(data)
     }
 
-    /// `POST /v1/user/dictionary` with set operations (at most 100 of each; empty ones left out).
-    pub async fn post_dictionary(&self, add: &[String], remove: &[String]) -> Result<Value, ApiError> {
+    /// `POST /v1/user/dictionary` with set operations (at most 100 of each; empty ones left out) and `since`.
+    pub async fn post_dictionary(&self, add: &[String], remove: &[String], since: Option<u64>) -> Result<Value, ApiError> {
         self.signed_in_or_err()?;
-        let (data, _) = self.send(reqwest::Method::POST, "/v1/user/dictionary", Some(&dictionary_ops_body(add, remove)), None).await?;
+        let (data, _) = self.send(reqwest::Method::POST, "/v1/user/dictionary", Some(&dictionary_ops_body(add, remove, since)), None).await?;
         Ok(data)
     }
 
@@ -519,10 +520,21 @@ pub fn interface_language_of(data: &Value) -> Option<&str> {
     data.pointer("/profile/preferences/interfaceLanguage").and_then(Value::as_str).filter(|l| matches!(*l, "en" | "bo"))
 }
 
-/// `{ add?, remove? }` for `POST /v1/user/dictionary`: at most 100 of each, empty lists left out.
-fn dictionary_ops_body(add: &[String], remove: &[String]) -> Value {
+/// The path of `GET /v1/user/dictionary`, with `?since=` when this computer has a version.
+fn dictionary_path(since: Option<u64>) -> String {
+    match since {
+        Some(v) => format!("/v1/user/dictionary?since={v}"),
+        None => "/v1/user/dictionary".into(),
+    }
+}
+
+/// `{ add?, remove?, since? }` for `POST /v1/user/dictionary`: at most 100 of each, empty lists left out.
+fn dictionary_ops_body(add: &[String], remove: &[String], since: Option<u64>) -> Value {
     let cap = crate::dictionary::MAX_OPS_PER_SYNC;
     let mut body = serde_json::json!({});
+    if let Some(v) = since {
+        body["since"] = serde_json::json!(v);
+    }
     if !add.is_empty() {
         body["add"] = serde_json::json!(add.iter().take(cap).collect::<Vec<_>>());
     }
@@ -538,12 +550,12 @@ impl crate::dictionary_store::DictionaryApi for ApiClient {
         self.signed_in_or_err().is_ok()
     }
 
-    async fn get_dictionary(&self) -> Result<crate::dictionary_store::RemoteList, ApiError> {
-        crate::dictionary_store::remote_list(&ApiClient::get_dictionary(self).await?)
+    async fn get_dictionary(&self, since: Option<u64>) -> Result<crate::dictionary_store::RemoteList, ApiError> {
+        crate::dictionary_store::remote_list(&ApiClient::get_dictionary(self, since).await?)
     }
 
-    async fn post_dictionary(&self, add: &[String], remove: &[String]) -> Result<crate::dictionary_store::RemoteList, ApiError> {
-        crate::dictionary_store::remote_list(&ApiClient::post_dictionary(self, add, remove).await?)
+    async fn post_dictionary(&self, add: &[String], remove: &[String], since: Option<u64>) -> Result<crate::dictionary_store::RemoteList, ApiError> {
+        crate::dictionary_store::remote_list(&ApiClient::post_dictionary(self, add, remove, since).await?)
     }
 }
 
@@ -594,12 +606,19 @@ mod tests {
 
     #[test]
     fn dictionary_operations_leave_out_empty_lists_and_cap_each_at_100() {
-        assert_eq!(dictionary_ops_body(&["Samye".into()], &[]), serde_json::json!({ "add": ["Samye"] }));
-        assert_eq!(dictionary_ops_body(&[], &["momo".into()]), serde_json::json!({ "remove": ["momo"] }));
+        assert_eq!(dictionary_ops_body(&["Samye".into()], &[], None), serde_json::json!({ "add": ["Samye"] }));
+        assert_eq!(dictionary_ops_body(&[], &["momo".into()], None), serde_json::json!({ "remove": ["momo"] }));
         let many: Vec<String> = (0..150).map(|i| format!("w{i}x")).collect();
-        let b = dictionary_ops_body(&many, &many);
+        let b = dictionary_ops_body(&many, &many, None);
         assert_eq!(b["add"].as_array().unwrap().len(), 100);
         assert_eq!(b["remove"].as_array().unwrap().len(), 100);
+    }
+
+    #[test]
+    fn dictionary_calls_carry_the_version_this_computer_has() {
+        assert_eq!(dictionary_ops_body(&["Samye".into()], &[], Some(12)), serde_json::json!({ "add": ["Samye"], "since": 12 }));
+        assert_eq!(dictionary_path(Some(12)), "/v1/user/dictionary?since=12");
+        assert_eq!(dictionary_path(None), "/v1/user/dictionary");
     }
 
     #[test]

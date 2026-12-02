@@ -47,8 +47,8 @@ class DictionaryCardTest {
     fun tearDown() = scope.cancel()
 
     private object Offline : DictionaryRemote {
-        override suspend fun get() = RemoteResult.Failed(retry = true)
-        override suspend fun update(add: List<String>, remove: List<String>) = RemoteResult.Failed(retry = true)
+        override suspend fun get(since: Long?) = RemoteResult.Failed(retry = true)
+        override suspend fun update(add: List<String>, remove: List<String>, since: Long?) = RemoteResult.Failed(retry = true)
     }
 
     @Test

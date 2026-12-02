@@ -3,13 +3,15 @@ import YiglyCore
 
 /// "Your dictionary" (Settings › App): the words Yigly never flags or changes, shared with the
 /// keyboard (App Group) and every app signed in to the account. Search, add by typing, remove,
-/// and the count out of 1,000. Rules (validation, messages, search) are in YiglyCore
+/// and the count out of the plan's limit (the server's `limit`, kept by `DictionaryStore`; after a
+/// downgrade the count may be over it). Rules (validation, messages, search) are in YiglyCore
 /// (`PersonalDictionary`, `DictionaryScreen`), tested on Linux.
 struct DictionaryView: View {
     let sync: DictionarySync
     private let store = DictionaryStore.shared
 
     @State private var words: [String] = []
+    @State private var limit = PersonalDictionary.Limits.defaultMaxWords
     @State private var query = ""
     @State private var newWord = ""
     @State private var problem: String?
@@ -26,7 +28,8 @@ struct DictionaryView: View {
                         .disabled(newWord.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
                 if let problem {
-                    Text(LocalizedStringKey(problem)).font(.footnote).foregroundColor(Palette.red)
+                    // Already in the app's language (DictionaryScreen.message with textFormat).
+                    Text(verbatim: problem).font(.footnote).foregroundColor(Palette.red)
                 }
             } footer: {
                 Text("Names, places and terms you add here are never flagged or changed by Yigly, in the keyboard and in every app where you sign in. Only the words in a text are sent with its check.")
@@ -54,7 +57,7 @@ struct DictionaryView: View {
                 HStack {
                     Text("Words")
                     Spacer()
-                    Text(DictionaryScreen.countLabel(words.count))
+                    Text(verbatim: DictionaryScreen.countLabel(words.count, limit: limit))
                 }
             }
         }
@@ -73,6 +76,7 @@ struct DictionaryView: View {
 
     private func reload() {
         words = store.words
+        limit = store.limit
     }
 
     private func add() {
@@ -81,7 +85,7 @@ struct DictionaryView: View {
             newWord = ""
             problem = nil
         case .refused(let reason):
-            problem = DictionaryScreen.message(for: reason)
+            problem = DictionaryScreen.message(for: reason, limit: store.limit, text: AppLanguage.textFormat)
         }
         reload()
         push()

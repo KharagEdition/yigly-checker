@@ -23,8 +23,8 @@ import { ensureTibetanFont } from "../overlay/font";
 import { pageIsDark } from "../overlay/theme";
 import { isTibetan } from "../core/labels";
 import { SelectionAssist } from "./assist";
-import { emptyDismissals, shouldOffer, wordFromSpan } from "../../../shared/basic-check/dictionary";
-import { parseProblem, problemText, type DictionaryView, type OfferAnswer } from "../dictionary";
+import { shouldOffer, wordFromSpan } from "../../../shared/basic-check/dictionary";
+import { emptyDictionaryView, parseProblem, problemText, type DictionaryView, type OfferAnswer } from "../dictionary";
 
 const PILL = { width: 30, height: 30 };
 const CARD = { width: 380, height: 420 };
@@ -189,7 +189,7 @@ export class Controller {
   }
 
   private dict(): DictionaryView {
-    return this.opts.dictionary?.() ?? { words: [], dismissals: emptyDismissals() };
+    return this.opts.dictionary?.() ?? emptyDictionaryView();
   }
 
   /** The dictionary changed (here, in another tab, on the options page): its words' fixes go at once. */
@@ -800,7 +800,7 @@ export class Controller {
     // Refused (list full, or a word the worker does not take): the cards come back if nothing changed since.
     this.added = null;
     if (this.session.state.text === snap.state.text) this.session.restore(snap);
-    this.notice = problemText(parseProblem(res.error.code));
+    this.notice = problemText(parseProblem(res.error.code), this.dict().limit);
     this.schedule();
   }
 

@@ -191,8 +191,8 @@
 /* Word refused: more than 8 Tibetan syllables */
 "A Tibetan word can have up to 8 syllables." = "A Tibetan word can have up to 8 syllables.";
 
-/* Word refused: 1,000 words already */
-"Your dictionary is full (1,000 words). Remove a word to add another." = "Your dictionary is full (1,000 words). Remove a word to add another.";
+/* Word refused: the list is at the plan's limit; %@ is that limit (e.g. 100, 5,000) */
+"Your dictionary is full (%@ words on your plan). Remove a word to add another." = "Your dictionary is full (%@ words on your plan). Remove a word to add another.";
 
 /* Review: above the Tibetan grammar rules' fixes while the AI check runs. */
 "Checking with AI…" = "Checking with AI…";
@@ -675,7 +675,7 @@
 "Check while typing" = "Check while typing";
 
 /* Used in SettingsView.swift */
-"Yigly's Tibetan grammar rules read your text on this iPhone when you pause, and ✨ shows how many fixes they found. Nothing is sent until you open ✨." = "Yigly's Tibetan grammar rules read your text on this iPhone when you pause, and ✨ shows how many fixes they found. Nothing is sent until you open ✨.";
+"Yigly's Tibetan grammar rules read your text on this iPhone when you pause. New English sentences go to Yigly's grammar rules on our server (never every key). ✨ shows how many fixes they found." = "Yigly's Tibetan grammar rules read your text on this iPhone when you pause. New English sentences go to Yigly's grammar rules on our server (never every key). ✨ shows how many fixes they found.";
 
 /* Used in SettingsView.swift */
 "Keyboard setup" = "Keyboard setup";

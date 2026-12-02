@@ -132,13 +132,16 @@ describe("SettingsWindow → words", () => {
 
 describe("SettingsWindow → Your dictionary", () => {
   let words: string[];
+  let max: number;
   beforeEach(() => {
     words = ["Samye", "momo", "བསམ་ཡས"];
+    max = 5000;
     invoke.mockImplementation((cmd: string, args?: { word?: string }) => {
       if (cmd === "get_settings") return Promise.resolve(settings());
-      if (cmd === "dictionary_list") return Promise.resolve({ words, max: 1000, pending: 0 });
+      if (cmd === "dictionary_list") return Promise.resolve({ words, max, pending: 0 });
       if (cmd === "dictionary_add") {
         if (args?.word?.includes(" ")) return Promise.reject("has_space");
+        if (words.length >= max) return Promise.reject(`list_full:${max}`);
         return Promise.resolve(args?.word);
       }
       if (cmd === "dictionary_remove") return Promise.resolve(true);
@@ -149,7 +152,7 @@ describe("SettingsWindow → Your dictionary", () => {
   it("lists the words with the count, and searches them", async () => {
     render(<SettingsWindow />);
     fireEvent.click(await screen.findByRole("tab", { name: "Dictionary" }));
-    expect(await screen.findByText("3 / 1,000")).toBeTruthy();
+    expect(await screen.findByText("3 / 5,000")).toBeTruthy();
     expect(screen.getByText("Samye")).toBeTruthy();
     expect(screen.getByText("བསམ་ཡས").className).toBe("bo");
     fireEvent.change(screen.getByRole("searchbox", { name: "Search your dictionary" }), { target: { value: "MO" } });
@@ -183,11 +186,24 @@ describe("SettingsWindow → Your dictionary", () => {
 
   it("says where the words are kept when signed out, and when the list is empty", async () => {
     words = [];
+    max = 100;
     render(<SettingsWindow />);
     fireEvent.click(await screen.findByRole("tab", { name: "Dictionary" }));
     expect(await screen.findByText(/No words yet/)).toBeTruthy();
     expect(screen.getByText(/they stay on this computer/)).toBeTruthy();
-    expect(screen.getByText("0 / 1,000")).toBeTruthy();
+    expect(screen.getByText("0 / 100")).toBeTruthy();
+  });
+
+  it("counts against the account's limit, over it after a downgrade, and says it when full", async () => {
+    words = Array.from({ length: 120 }, (_, i) => `w${i}x`);
+    max = 100;
+    render(<SettingsWindow />);
+    fireEvent.click(await screen.findByRole("tab", { name: "Dictionary" }));
+    expect(await screen.findByText("120 / 100")).toBeTruthy();
+    const input = (await screen.findByRole("textbox", { name: "Word to add" })) as HTMLInputElement;
+    fireEvent.change(input, { target: { value: "Tenzin" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add" }));
+    expect(await screen.findByRole("alert")).toHaveProperty("textContent", "Your dictionary is full (100 words on your plan). Remove a word to add another.");
   });
 });
 

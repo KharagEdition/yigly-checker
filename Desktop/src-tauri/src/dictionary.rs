@@ -6,6 +6,7 @@
 //! Offsets are UTF-16 units, like the backend and the rest of the session. Pure string logic: the
 //! list itself (file, sync) is in `dictionary_store.rs`.
 
+use std::collections::HashSet;
 use std::sync::OnceLock;
 
 use regex::Regex;
@@ -15,8 +16,11 @@ use unicode_normalization::UnicodeNormalization;
 use crate::api::CheckResponse;
 use crate::issue::ReviewIssue;
 
-/// Words in one account's dictionary, on every plan.
-pub const MAX_WORDS: usize = 1000;
+/// The most words any plan allows (Premium): the cap for the copy on this computer. The account's
+/// own limit comes from the server (`limit`): Free 100, Starter 5,000, Premium 50,000.
+pub const MAX_WORDS: usize = 50_000;
+/// The limit before the server has said (and signed out): the Free plan's.
+pub const DEFAULT_MAX_WORDS: usize = 100;
 /// An English (Latin-script) word, in UTF-16 units.
 pub const MAX_LATIN_LENGTH: usize = 40;
 pub const MAX_TIBETAN_SYLLABLES: usize = 8;
@@ -44,7 +48,7 @@ pub enum WordProblem {
     UnsupportedCharacter,
     NoLetter,
     TooManySyllables,
-    /// Only from list operations: the list has [MAX_WORDS] already.
+    /// Only from list operations: the list has the account's limit of words already.
     ListFull,
 }
 
@@ -266,9 +270,8 @@ fn tibetan_edge(c: Option<char>) -> bool {
     }
 }
 
-fn find_tibetan(text: &str, index: &Utf16Index, word: &str, out: &mut Vec<WordMatch>) {
-    // The non-breaking tsheg is a tsheg here; both are 3 bytes (one UTF-16 unit), so offsets do not move.
-    let hay = if text.contains(TSHEG_NB) { text.replace(TSHEG_NB, &TSHEG.to_string()) } else { text.to_string() };
+/// `hay`: the text with every non-breaking tsheg made a tsheg (same byte offsets).
+fn find_tibetan(hay: &str, index: &Utf16Index, word: &str, out: &mut Vec<WordMatch>) {
     let mut from = 0;
     while let Some(rel) = hay[from..].find(word) {
         let at = from + rel;
@@ -288,18 +291,23 @@ fn find_tibetan(text: &str, index: &Utf16Index, word: &str, out: &mut Vec<WordMa
 /// Every place an entry of `words` occurs in `text`, in text order. Invalid entries are ignored.
 pub fn find_words<S: AsRef<str>>(text: &str, words: &[S]) -> Vec<WordMatch> {
     let mut out = Vec::new();
-    let mut seen: Vec<&str> = Vec::new();
+    // A set: a list may have 50,000 entries.
+    let mut seen: HashSet<&str> = HashSet::new();
     let index = Utf16Index::new(text);
     let mut folded: Option<String> = None;
+    let mut tibetan_hay: Option<String> = None;
     for raw in words {
         let raw = raw.as_ref();
-        if seen.contains(&raw) {
+        if !seen.insert(raw) {
             continue;
         }
-        seen.push(raw);
         let Ok((word, script)) = validate_word(raw) else { continue };
         match script {
-            WordScript::Tibetan => find_tibetan(text, &index, &word, &mut out),
+            WordScript::Tibetan => {
+                // The non-breaking tsheg is a tsheg here; both are 3 bytes (one UTF-16 unit), so offsets do not move.
+                let hay = tibetan_hay.get_or_insert_with(|| text.replace(TSHEG_NB, &TSHEG.to_string()));
+                find_tibetan(hay, &index, &word, &mut out)
+            }
             WordScript::Latin => {
                 let f = folded.get_or_insert_with(|| fold(text));
                 find_latin(text, &index, f, &word, &mut out)
@@ -454,21 +462,41 @@ pub fn drop_touching(issues: Vec<ReviewIssue>, text: &str, words: &[String]) -> 
 }
 
 /// A list after removing `remove` and adding `add` (in that order), as set operations. Words that
-/// cannot be added come back with the reason; the list never grows past `max`.
+/// cannot be added come back with the reason; an add never takes the list past `max` (the
+/// account's limit). A list already over it (the plan went down) keeps every word.
 pub fn apply_list_ops<S: AsRef<str>, T: AsRef<str>>(words: &[String], add: &[S], remove: &[T], max: usize) -> (Vec<String>, Vec<(String, WordProblem)>) {
-    let removing: Vec<String> = remove.iter().map(|w| normalize_word(w.as_ref())).collect();
-    let mut out: Vec<String> = words.iter().filter(|w| !removing.contains(w)).cloned().collect();
+    let removing: HashSet<String> = remove.iter().map(|w| normalize_word(w.as_ref())).collect();
+    let mut out: Vec<String> = words.iter().filter(|w| !removing.contains(*w)).cloned().collect();
+    let mut have: HashSet<String> = out.iter().cloned().collect();
     let mut rejected = Vec::new();
     for raw in add {
         let raw = raw.as_ref();
         match validate_word(raw) {
             Err(p) => rejected.push((raw.to_string(), p)),
-            Ok((w, _)) if out.contains(&w) => {}
+            Ok((w, _)) if have.contains(&w) => {}
             Ok((w, _)) if out.len() >= max => rejected.push((w, WordProblem::ListFull)),
-            Ok((w, _)) => out.push(w),
+            Ok((w, _)) => {
+                have.insert(w.clone());
+                out.push(w);
+            }
         }
     }
     (out, rejected)
+}
+
+/// A list after removing `remove` then adding `add`: changes the server already made (its change
+/// log) or that wait to be sent. No limit and no checks (the caller has checked the words).
+pub fn apply_list_changes<S: AsRef<str>, T: AsRef<str>>(words: &[String], add: &[S], remove: &[T]) -> Vec<String> {
+    let removing: HashSet<&str> = remove.iter().map(|w| w.as_ref()).collect();
+    let mut out: Vec<String> = words.iter().filter(|w| !removing.contains(w.as_str())).cloned().collect();
+    let mut have: HashSet<String> = out.iter().cloned().collect();
+    for w in add {
+        let w = w.as_ref();
+        if have.insert(w.to_string()) {
+            out.push(w.to_string());
+        }
+    }
+    out
 }
 
 // ── Offer to add a word the user keeps dismissing (plan §3.4). On the device only. ──────────
@@ -704,12 +732,46 @@ mod tests {
 
     #[test]
     fn a_list_of_1000_words_is_searched_quickly_in_a_long_text() {
-        let words: Vec<String> = (0..MAX_WORDS).map(|i| format!("Wordx{i:x}")).chain(["Samye".to_string()]).collect();
+        let words: Vec<String> = (0..1000).map(|i| format!("Wordx{i:x}")).chain(["Samye".to_string()]).collect();
         let text = "Samye is far and the road is long. ".repeat(140);
         let t0 = std::time::Instant::now();
         assert_eq!(find_words(&text, &words).len(), 140);
         // Generous for a debug build on a busy machine.
         assert!(t0.elapsed() < std::time::Duration::from_secs(3), "{:?}", t0.elapsed());
+    }
+
+    #[test]
+    fn a_premium_list_of_50000_words_is_searched_in_a_long_text() {
+        let words: Vec<String> = (0..MAX_WORDS).map(|i| format!("Wordx{i:x}")).chain(["Samye".to_string(), "བསམ་ཡས".to_string()]).collect();
+        let text = "Samye is far and the road is long. བསམ་ཡས་ ".repeat(140);
+        let t0 = std::time::Instant::now();
+        assert_eq!(find_words(&text, &words).len(), 280);
+        // Generous for a debug build on a busy machine (each entry is looked at once).
+        assert!(t0.elapsed() < std::time::Duration::from_secs(10), "{:?}", t0.elapsed());
+    }
+
+    #[test]
+    fn a_list_over_its_limit_keeps_every_word_refuses_adds_and_allows_removes() {
+        let words: Vec<String> = (0..120).map(|i| format!("w{i}x")).collect();
+        let (out, rejected) = apply_list_ops(&words, &["Samye"], &[] as &[&str], DEFAULT_MAX_WORDS);
+        assert_eq!(out, words, "120 words on a plan of 100: none dropped");
+        assert_eq!(rejected, vec![("Samye".to_string(), WordProblem::ListFull)]);
+        let (out, rejected) = apply_list_ops(&words, &[] as &[&str], &["w0x"], DEFAULT_MAX_WORDS);
+        assert_eq!(out.len(), 119);
+        assert!(rejected.is_empty());
+        let (out, _) = apply_list_ops(&words[..99], &["Samye", "momo"], &[] as &[&str], DEFAULT_MAX_WORDS);
+        assert_eq!(out.len(), 100, "takes words again up to the limit");
+        assert_eq!(out.last().map(String::as_str), Some("Samye"));
+    }
+
+    #[test]
+    fn list_changes_remove_then_add_with_no_limit() {
+        let words: Vec<String> = vec!["Samye".into(), "momo".into()];
+        assert_eq!(apply_list_changes(&words, &["Lhasa", "Samye", "Lhasa"], &["momo", "Shigatse"]), vec!["Samye", "Lhasa"]);
+        // Removed and added in the same changes: removed first, so it is there (at the end).
+        assert_eq!(apply_list_changes(&words, &["Samye"], &["Samye"]), vec!["momo", "Samye"]);
+        let many: Vec<String> = (0..DEFAULT_MAX_WORDS + 5).map(|i| format!("w{i}x")).collect();
+        assert_eq!(apply_list_changes(&[], &many, &[] as &[&str]).len(), DEFAULT_MAX_WORDS + 5);
     }
 
     #[test]

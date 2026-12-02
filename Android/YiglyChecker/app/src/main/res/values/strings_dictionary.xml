@@ -32,6 +32,6 @@
     <string name="dict_problem_unsupported_character">That word has a character that can\'t be added. Use letters, digits and \' - . only.</string>
     <string name="dict_problem_no_letter">A word needs at least one letter.</string>
     <string name="dict_problem_too_many_syllables">At most 8 Tibetan syllables in one entry.</string>
-    <string name="dict_problem_list_full">Your dictionary is full (1,000 words). Remove a word to add another.</string>
+    <string name="dict_problem_list_full">Your dictionary is full (%1$s words on your plan). Remove a word to add another.</string>
     <string name="dict_problem_unavailable">Couldn\'t add the word right now. Try again.</string>
 </resources>

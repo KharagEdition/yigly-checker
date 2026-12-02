@@ -7,8 +7,7 @@ import { siteInfo, SITE_QUERY } from "../src/content/site";
 import { resolveLang, setLang } from "../src/i18n";
 import { createSettingsStore, DEFAULT_SETTINGS, type Settings } from "../src/settings";
 import { ask } from "../src/ui/ask";
-import { createDictionaryReader, type DictionaryView } from "../src/dictionary";
-import { emptyDismissals } from "../../shared/basic-check/dictionary";
+import { createDictionaryReader, emptyDictionaryView, type DictionaryView } from "../src/dictionary";
 
 export default defineContentScript({
   matches: ["https://*/*", "http://*/*"],
@@ -29,7 +28,7 @@ export default defineContentScript({
     setLang(resolveLang(settings.uiLang, navigator.languages));
     // The personal dictionary: read here, changed only through the worker (src/bg/dictionary.ts).
     const dictStore = createDictionaryReader(browser.storage.local, browser.storage.onChanged);
-    let dict: DictionaryView = { words: [], dismissals: emptyDismissals() };
+    let dict: DictionaryView = emptyDictionaryView();
     try {
       dict = await dictStore.get();
     } catch {

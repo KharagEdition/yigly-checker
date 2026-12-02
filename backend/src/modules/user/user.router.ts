@@ -30,7 +30,8 @@ import { userRepository } from '../../repositories/user.repository';
 import { accessService } from '../../services/access.service';
 import { validate } from '../../middleware/validate.middleware';
 import { updateProfileSchema, type UpdateProfileDto } from './profile.schema';
-import { updateDictionarySchema, type UpdateDictionaryDto } from './dictionary.schema';
+import { getDictionaryQuerySchema, updateDictionarySchema, type UpdateDictionaryDto } from './dictionary.schema';
+import { dictionaryWordLimit } from '../../domain/plans';
 import { dictionaryRepository } from '../../repositories/dictionary.repository';
 
 const router = Router();
@@ -235,15 +236,25 @@ router.put('/profile', validate(updateProfileSchema), async (req, res, next) => 
 
 // ─── GET /v1/user/dictionary ──────────────────────────────────────────────────
 
+/** The most words this user's dictionary may hold, from their plan (free 100, starter 5,000, premium 50,000). */
+async function dictionaryLimit(uid: string): Promise<number> {
+  return dictionaryWordLimit((await accessService.getAccess(uid)).plan);
+}
+
 /**
  * The signed-in user's personal dictionary: words their checks never flag or replace.
- * 200 { success: true, data: { words: string[], version: number } } (empty list, version 0, at first).
+ * `?since=N` (the version the device has): only what changed since N, when the server still has it.
+ * 200 { success: true, data: { full: true, words, version, count, limit } }
+ *   or { full: false, changes: { add, remove }, version, count, limit } (with since).
  * The words are user data: never log them.
  */
-router.get('/dictionary', async (req, res, next) => {
+router.get('/dictionary', userRateLimiter, async (req, res, next) => {
   try {
-    const { words, version } = await dictionaryRepository.get(req.user!.uid);
-    res.status(200).json({ success: true, data: { words, version } });
+    const query = getDictionaryQuerySchema.safeParse(req.query);
+    if (!query.success) throw new AppError('VALIDATION_ERROR', 'since: expected a list version (a whole number).', 422);
+    const uid = req.user!.uid;
+    const [list, limit] = await Promise.all([dictionaryRepository.get(uid, query.data.since), dictionaryLimit(uid)]);
+    res.status(200).json({ success: true, data: { ...list, limit } });
   } catch (err) {
     next(err);
   }
@@ -253,16 +264,19 @@ router.get('/dictionary', async (req, res, next) => {
 
 /**
  * Adds and removes words as set operations (removals first), so devices never undo each other.
- * Body: { "add"?: string[] (≤ 100), "remove"?: string[] (≤ 100) }, at least one word.
- * 200 { success: true, data: { words, version, rejected: [{ word, problem }] } }; the version goes
- * up only when the list changed. Words that are not valid or do not fit (1,000 per account) are
- * in `rejected` with the reason; the rest are applied.
+ * Body: { "add"?: string[] (≤ 100), "remove"?: string[] (≤ 100), "since"?: number }, at least one word.
+ * 200 { success: true, data: { …as GET, rejected: [{ word, problem }] } }; the version goes up only
+ * when the list changed. Words that are not valid or do not fit the plan's limit are in `rejected`
+ * with the reason (`list_full`); the rest are applied. A list over the limit (the plan went down)
+ * keeps every word, and takes new ones again once removals bring it under the limit.
  */
 router.post('/dictionary', userRateLimiter, validate(updateDictionarySchema), async (req, res, next) => {
   try {
-    const { add, remove } = req.body as UpdateDictionaryDto;
-    const result = await dictionaryRepository.update(req.user!.uid, { add, remove });
-    res.status(200).json({ success: true, data: result });
+    const { add, remove, since } = req.body as UpdateDictionaryDto;
+    const uid = req.user!.uid;
+    const limit = await dictionaryLimit(uid);
+    const result = await dictionaryRepository.update(uid, { add, remove }, { limit, since });
+    res.status(200).json({ success: true, data: { ...result, limit } });
   } catch (err) {
     next(err);
   }

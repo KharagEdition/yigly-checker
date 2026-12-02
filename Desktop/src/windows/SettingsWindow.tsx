@@ -258,7 +258,7 @@ export function DictionarySection({ signedIn }: { signedIn: boolean }) {
       await ipc.dictionaryAdd(draft);
       setDraft("");
     } catch (e) {
-      setProblem(problemText(e, t.locale));
+      setProblem(problemText(e, t.locale, list?.max));
     } finally {
       setBusy(false);
     }
@@ -269,7 +269,7 @@ export function DictionarySection({ signedIn }: { signedIn: boolean }) {
     try {
       await ipc.dictionaryRemove(word);
     } catch (e) {
-      setProblem(problemText(e, t.locale));
+      setProblem(problemText(e, t.locale, list?.max));
     }
   };
 

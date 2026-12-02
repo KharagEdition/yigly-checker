@@ -27,6 +27,8 @@ import androidx.compose.material3.Text
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -37,14 +39,18 @@ import com.kharagedition.yiglychecker.ui.theme.BwSmallShape
 import com.kharagedition.yiglychecker.ui.theme.CardShape
 import com.kharagedition.yiglychecker.ui.theme.bw
 import com.kharagedition.yiglychecker.ui.theme.textStyleFor
+import com.kharagedition.yiglychecker.utils.NumberLocalization
+import java.text.NumberFormat
 
 /**
  * "Your dictionary" ([DictionaryScreen], Settings › App; plan §3.4): a short note, add a word by typing (with the reason
- * when it is refused), search, the words with a remove button each, and the count `n / 1,000`.
+ * when it is refused), search, the words with a remove button each, and the count `n / limit`
+ * ([limit]: the account's plan's; after a downgrade the count may be over it, e.g. `120 / 100`).
  * Items of the settings screen's LazyColumn, so a long list scrolls with the page.
  */
 fun LazyListScope.dictionarySection(
     words: List<String>,
+    limit: Int,
     state: DictionaryUiState,
     onQuery: (String) -> Unit,
     onInput: (String) -> Unit,
@@ -56,7 +62,7 @@ fun LazyListScope.dictionarySection(
         Row(modifier = Modifier.fillMaxWidth().padding(top = 4.dp, start = 4.dp)) {
             Spacer(Modifier.weight(1f))
             Text(
-                text = stringResource(R.string.dict_count, words.size, DictionaryViewModel.MAX_WORDS),
+                text = stringResource(R.string.dict_count, words.size, limit),
                 style = MaterialTheme.typography.bodySmall,
                 color = bw.ink3,
                 modifier = Modifier.testTag("dict_count")
@@ -109,7 +115,11 @@ fun LazyListScope.dictionarySection(
                 }
                 state.note?.let { note ->
                     Text(
-                        text = if (note.word != null) stringResource(note.text, note.word) else stringResource(note.text),
+                        text = when {
+                            note.limit != null -> stringResource(note.text, wordCount(note.limit))
+                            note.word != null -> stringResource(note.text, note.word)
+                            else -> stringResource(note.text)
+                        },
                         style = MaterialTheme.typography.bodySmall,
                         color = if (note.isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.testTag("dict_note")
@@ -152,4 +162,12 @@ fun LazyListScope.dictionarySection(
         }
     }
     item(key = "dict_end") { Spacer(Modifier.height(8.dp)) }
+}
+
+/** [n] for a message: Tibetan (and Hindi) digits in those languages, grouped (`5,000`) otherwise. */
+@Composable
+private fun wordCount(n: Int): String {
+    val locale = NumberLocalization.getAppLocale(LocalContext.current)
+    return if (locale.language == "bo" || locale.language == "hi") NumberLocalization.localizeNumber(n, locale)
+    else NumberFormat.getIntegerInstance(locale).format(n)
 }
