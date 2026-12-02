@@ -25,6 +25,8 @@ export const TABLES = {
   check_results: 'analytics',
   safety_requests: 'safety',
   safety_signins: 'safety',
+  /** Encrypted texts: the user drill-down reads only request_id/uid/ts (which checks have a text), never the text. */
+  safety_texts: 'safety',
   /** Bot / abuse flags (aggregation job): names accounts without analytics consent, so safety only. */
   safety_agg_risk: 'safety',
 } as const;

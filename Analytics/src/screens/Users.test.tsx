@@ -85,6 +85,17 @@ describe("Users", () => {
     expect(screen.queryByText(/read logged as/)).toBeNull();
   });
 
+  it("analyst: the server's redacted IP list says why it is empty", async () => {
+    const p = asRole("analyst", false);
+    const user = p.user;
+    p.user = async (uid) => {
+      const r = await user(uid);
+      return { ...r, data: { ...r.data, ipHistory: [], ipHistoryRedacted: true } };
+    };
+    renderUser(p);
+    expect(await screen.findByText("Raw IPs are shown to owner and admin only.", {}, { timeout: 3000 })).toBeTruthy();
+  });
+
   it("analyst: no View text button, and says why", async () => {
     renderUser(asRole("analyst", true));
     expect(await screen.findByText(/limited to owner and admin/, {}, { timeout: 3000 })).toBeTruthy();

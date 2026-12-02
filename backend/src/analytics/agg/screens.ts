@@ -39,9 +39,9 @@ export function plain(v: unknown): string | number | boolean | null {
   if (typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean') return v;
   return String(v);
 }
-const num = (v: unknown): number => Number(plain(v) ?? 0) || 0;
+export const num = (v: unknown): number => Number(plain(v) ?? 0) || 0;
 const numOrNull = (v: unknown): number | null => (plain(v) === null ? null : Number(plain(v)));
-const str = (v: unknown): string | null => (plain(v) === null ? null : String(plain(v)));
+export const str = (v: unknown): string | null => (plain(v) === null ? null : String(plain(v)));
 const day = (v: unknown): string => String(plain(v) ?? '').slice(0, 10);
 /** ISO text ("…T…Z") or BigQuery's "YYYY-MM-DD HH:MM:SS[.fff] UTC". */
 export function toIso(v: unknown): string | null {
@@ -53,7 +53,7 @@ export function toIso(v: unknown): string | null {
   }
   return null;
 }
-function json<T>(v: unknown, fallback: T): T {
+export function json<T>(v: unknown, fallback: T): T {
   if (v === null || v === undefined) return fallback;
   if (typeof v === 'string') {
     try {

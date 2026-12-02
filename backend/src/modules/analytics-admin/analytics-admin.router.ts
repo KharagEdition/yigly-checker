@@ -5,6 +5,7 @@
  * X-Admin-Key. Response shapes: ./contract.ts (imported by the dashboard in Analytics/).
  *
  *   GET  /me                          — who is signed in and what they may do
+ *   POST /users/search, GET /users/:uid, GET /users/:uid/timeline — one user's drill-down (users.router.ts)
  *   POST /users/:uid/texts/:requestId/reveal — one user's decrypted text; owner/admin, reason required, audited
  *   GET  /overview, /funnel, /retention, /health, /rules-vs-ai, /who-where, /bots, /usage, /errors,
  *        /payments — the dashboard screens (screens.router.ts)
@@ -26,6 +27,7 @@ import logger from '../../utils/logger';
 import type { RevealTextRequest, StaffMe } from './contract';
 import { readSafetyText } from './text-reader';
 import { createScreensRouter, type ScreensDeps } from './screens.router';
+import { createUsersRouter, type UsersDeps } from './users.router';
 import { getWarehouse } from '../../analytics/warehouse/bigquery-port';
 
 export const ANALYTICS_FAILED_AUTH_PER_MINUTE = 10;
@@ -57,7 +59,25 @@ const defaultScreensDeps: ScreensDeps = {
   },
 };
 
-export function createAnalyticsAdminRouter(staffAuth: Handler = defaultStaffAuth, screensDeps: ScreensDeps = defaultScreensDeps): Router {
+const defaultUsersDeps: UsersDeps = {
+  getWarehouse,
+  directory: {
+    async getMany(uids) {
+      const { firestoreUserDirectory } = await import('./user-directory');
+      return firestoreUserDirectory.getMany(uids);
+    },
+    async searchEmailPrefix(prefix, limit) {
+      const { firestoreUserDirectory } = await import('./user-directory');
+      return firestoreUserDirectory.searchEmailPrefix(prefix, limit);
+    },
+  },
+};
+
+export function createAnalyticsAdminRouter(
+  staffAuth: Handler = defaultStaffAuth,
+  screensDeps: ScreensDeps = defaultScreensDeps,
+  usersDeps: UsersDeps = defaultUsersDeps,
+): Router {
   const router = Router();
 
   router.use(
@@ -147,6 +167,7 @@ export function createAnalyticsAdminRouter(staffAuth: Handler = defaultStaffAuth
     },
   );
 
+  router.use(createUsersRouter(usersDeps));
   router.use(createScreensRouter(screensDeps));
 
   return router;
