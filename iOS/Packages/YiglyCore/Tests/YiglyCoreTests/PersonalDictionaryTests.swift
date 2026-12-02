@@ -172,6 +172,14 @@ final class PersonalDictionaryTests: XCTestCase {
         XCTAssertNil(body["remove"], "an empty list is left out")
     }
 
+    func testOnlyANameAndWholeNumberBecomeAQuery() {
+        XCTAssertTrue(APIClient.isNumericQuery("since=7"))
+        XCTAssertFalse(APIClient.isNumericQuery("since=7&x=1"))
+        XCTAssertFalse(APIClient.isNumericQuery("since="))
+        XCTAssertFalse(APIClient.isNumericQuery("a/b=1"))
+        XCTAssertFalse(APIClient.isNumericQuery(""))
+    }
+
     func testSinceIsSentAndTheNewAnswersDecode() async throws {
         let stub = StubTransport([
             (200, #"{"success":true,"data":{"full":false,"changes":{"add":["Lhasa"],"remove":["momo"]},"version":9,"count":2,"limit":100}}"#),

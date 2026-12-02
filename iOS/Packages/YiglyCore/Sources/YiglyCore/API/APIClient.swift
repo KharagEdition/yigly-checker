@@ -261,11 +261,21 @@ public final class APIClient: @unchecked Sendable {
 
     // MARK: - Plumbing
 
+    /// "since=12": one lowercase name and a whole number, nothing else.
+    static func isNumericQuery(_ query: Substring) -> Bool {
+        let pair = query.split(separator: "=", omittingEmptySubsequences: false)
+        guard pair.count == 2, !pair[0].isEmpty, !pair[1].isEmpty, pair[1].count <= 15 else { return false }
+        return pair[0].allSatisfy { $0 >= "a" && $0 <= "z" } && pair[1].allSatisfy { $0 >= "0" && $0 <= "9" }
+    }
+
     private func makeRequest(_ path: String, method: String = "POST", body: Data?) -> URLRequest {
-        // A query ("user/dictionary?since=3") must not be escaped into the path.
+        // A query ("user/dictionary?since=3") must not be escaped into the path. Only one
+        // `name=<digits>` pair is taken as a query; any other "?" (an id from the server) stays
+        // escaped in the path as before.
         let parts = path.split(separator: "?", maxSplits: 1, omittingEmptySubsequences: false)
-        var url = baseURL.appendingPathComponent(String(parts[0]))
-        if parts.count == 2, var components = URLComponents(url: url, resolvingAgainstBaseURL: false) {
+        var url = baseURL.appendingPathComponent(path)
+        if parts.count == 2, Self.isNumericQuery(parts[1]),
+           var components = URLComponents(url: baseURL.appendingPathComponent(String(parts[0])), resolvingAgainstBaseURL: false) {
             components.percentEncodedQuery = String(parts[1])
             url = components.url ?? url
         }
