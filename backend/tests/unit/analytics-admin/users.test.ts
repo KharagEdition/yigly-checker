@@ -70,7 +70,7 @@ function fakeWarehouse(extra: { texts?: boolean } = {}) {
   return { warehouse: new Warehouse(port, CFG), calls };
 }
 
-function fakeDirectory(): UserDirectory & { searchEmailPrefix: jest.Mock; getMany: jest.Mock } {
+function fakeDirectory(optedOutToday: string[] = []): UserDirectory & { searchEmailPrefix: jest.Mock; getMany: jest.Mock; consentingNow: jest.Mock } {
   const all: Record<string, { email: string; name: string; role: string }> = {
     u1: { email: 'pema@example.com', name: 'Pema', role: 'user' },
     u2: { email: 'pema.d@example.com', name: '', role: 'user' },
@@ -79,6 +79,8 @@ function fakeDirectory(): UserDirectory & { searchEmailPrefix: jest.Mock; getMan
   return {
     getMany: jest.fn(async (uids: string[]) => new Map(uids.filter((u) => all[u]).map((u) => [u, { uid: u, ...all[u], name: all[u].name || null }]))),
     searchEmailPrefix: jest.fn(async (prefix: string) => Object.keys(all).filter((u) => all[u].email.startsWith(prefix))),
+    // Live Firestore consent: u3 never consented; `optedOutToday` turned it off after the snapshot.
+    consentingNow: jest.fn(async (uids: string[]) => new Set(uids.filter((u) => u !== 'u3' && !optedOutToday.includes(u)))),
   };
 }
 
@@ -110,7 +112,7 @@ describe('POST /users/search', () => {
     const { app, calls, directory } = appWith('analyst');
     const res = await request(app).post('/users/search').send({ q: '  PEM ' });
     expect(res.status).toBe(200);
-    expect(directory.searchEmailPrefix).toHaveBeenCalledWith('pem', 50);
+    expect(directory.searchEmailPrefix).toHaveBeenCalledWith('pem', 100);
     expect(res.body.data.data.users.map((u: { uid: string }) => u.uid)).toEqual(['u1', 'u2']);
     const snaps = calls.filter((c) => c.query.includes('FROM latest_users'));
     expect(snaps[0].params.uids).toEqual(['PEM']); // uid-shaped: tried as a uid first
@@ -123,6 +125,12 @@ describe('POST /users/search', () => {
     expect((await request(appWith('analyst').app).post('/users/search').send({ q: 'u2' })).body.data.data.users.map((u: { uid: string }) => u.uid)).toEqual(['u2']);
     const none = await request(appWith('analyst').app).post('/users/search').send({ q: 'nobody@x.org' });
     expect(none.body.data.data.users).toEqual([]);
+  });
+
+  it('someone who turned analytics off after the snapshot is dropped at once (live Firestore check)', async () => {
+    const { app } = appWith('analyst', fakeWarehouse(), fakeDirectory(['u2']));
+    const res = await request(app).post('/users/search').send({ q: '' });
+    expect(res.body.data.data.users.map((u: { uid: string }) => u.uid)).toEqual(['u1']);
   });
 
   it('422 on a missing or extra body field, or a q over 200 characters', async () => {
@@ -177,6 +185,13 @@ describe('GET /users/:uid', () => {
     expect(res.status).toBe(404);
     expect(res.body.error.code).toBe('NOT_FOUND');
     expect(calls).toHaveLength(1);
+  });
+
+  it('404 right after an opt-out or account deletion, before the next snapshot', async () => {
+    const { app, calls } = appWith('owner', fakeWarehouse(), fakeDirectory(['u1']));
+    expect((await request(app).get('/users/u1')).status).toBe(404);
+    expect((await request(app).get('/users/u1/timeline')).status).toBe(404);
+    expect(calls.some((c) => c.query.includes('safety.requests') || c.query.includes('safety.texts'))).toBe(false);
   });
 
   it('422 for a bad uid or any query parameter', async () => {
@@ -243,6 +258,10 @@ describe('mapping', () => {
         note: 'two words here',
         long: 'x'.repeat(65),
         nested: { a: 1 },
+        word: 'ཀ',
+        term: 'myword',
+        value: 'abc',
+        suggestion: 'fixme',
         'bad key': 'v',
       }),
     ).toEqual({ feature: 'grammar', words: 12, accepted: true, rule_id: 'bo.particle.gi' });
@@ -268,6 +287,9 @@ describe('mapping', () => {
     expect(decodeCursor(Buffer.from('["nope","e1"]').toString('base64url'))).toBeNull();
     expect(decodeCursor(Buffer.from('["2026-11-26T10:10:00Z","a b"]').toString('base64url'))).toBeNull();
     expect(decodeCursor(Buffer.from('{"ts":"2026-11-26T10:10:00Z"}').toString('base64url'))).toBeNull();
+    // Date.parse accepts these; BigQuery would not (a 500): only ISO UTC passes.
+    expect(decodeCursor(Buffer.from('["1","e1"]').toString('base64url'))).toBeNull();
+    expect(decodeCursor(Buffer.from('["Dec 1 2026","e1"]').toString('base64url'))).toBeNull();
   });
 
   it('a short page has no next cursor', () => {

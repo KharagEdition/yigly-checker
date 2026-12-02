@@ -11,6 +11,8 @@ import { CHECK_FEATURES, IS_SERVER_CHECK, LATEST_USERS_CTE } from '../../analyti
 /** How far back the drill-down reads events, requests and feedback. */
 export const DRILL_DAYS = 90;
 export const SEARCH_LIMIT = 50;
+/** Firestore email-prefix candidates read per search (before the consent filter). */
+export const EMAIL_CANDIDATES = 100;
 export const TIMELINE_PAGE = 50;
 export const IP_HISTORY_LIMIT = 50;
 export const FEEDBACK_LIMIT = 20;

@@ -70,6 +70,10 @@ const defaultUsersDeps: UsersDeps = {
       const { firestoreUserDirectory } = await import('./user-directory');
       return firestoreUserDirectory.searchEmailPrefix(prefix, limit);
     },
+    async consentingNow(uids) {
+      const { firestoreUserDirectory } = await import('./user-directory');
+      return firestoreUserDirectory.consentingNow(uids);
+    },
   },
 };
 

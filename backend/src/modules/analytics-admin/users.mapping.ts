@@ -38,6 +38,9 @@ const nonEmpty = (v: string | null | undefined): string | null => (v && v.trim()
 /** Query kinds: an email (or its start), an exact uid, or empty (most recently active). */
 export type SearchQuery = { kind: 'recent' } | { kind: 'uid'; uid: string } | { kind: 'email'; prefix: string };
 
+/** Timestamps the cursor may carry: ISO UTC with up to nanoseconds, as BigQuery writes them. */
+const ISO_UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,9})?Z$/;
+
 export const UID_RE = /^[A-Za-z0-9_-]{1,128}$/;
 
 /**
@@ -191,8 +194,8 @@ export function timelineKind(event: string): TimelineKind {
 
 /** Short codes only: a value must look like an identifier or a number, never free text. */
 const SAFE_CODE = /^[A-Za-z0-9_.:/@+-]{1,64}$/;
-/** Keys whose values could hold user text, whatever they look like. */
-const NEVER_KEYS = /text|input|output|comment|message|query|content|original|replacement|suggestion_text|email|name|title|url|ip$/i;
+/** Keys whose string values could hold user text, however code-like they look. */
+const NEVER_KEYS = /text|input|output|comment|message|query|content|original|replacement|suggestion|word$|^word|term|phrase|value|email|name|title|url|ip$/i;
 const MAX_PROPS = 12;
 
 /** Props an event may show staff: scalar, short, code-like, and not under a text-ish key. */
@@ -202,10 +205,11 @@ export function safeProps(raw: unknown): Record<string, string | number | boolea
   const out: Record<string, string | number | boolean | null> = {};
   for (const [k, v] of Object.entries(obj)) {
     if (Object.keys(out).length >= MAX_PROPS) break;
-    if (!/^[a-z][a-z0-9_]{0,40}$/i.test(k) || NEVER_KEYS.test(k)) continue;
+    if (!/^[a-z][a-z0-9_]{0,40}$/i.test(k)) continue;
+    // Numbers and booleans cannot carry text (word counts are fine); strings must be codes under a safe key.
     if (typeof v === 'number' && Number.isFinite(v)) out[k] = v;
     else if (typeof v === 'boolean' || v === null) out[k] = v;
-    else if (typeof v === 'string' && SAFE_CODE.test(v)) out[k] = v;
+    else if (typeof v === 'string' && !NEVER_KEYS.test(k) && SAFE_CODE.test(v)) out[k] = v;
   }
   return out;
 }
@@ -244,7 +248,7 @@ export function decodeCursor(s: string): Cursor | null {
   try {
     const v = JSON.parse(Buffer.from(s, 'base64url').toString('utf8')) as unknown;
     if (!Array.isArray(v) || v.length !== 2 || typeof v[0] !== 'string' || typeof v[1] !== 'string') return null;
-    if (Number.isNaN(Date.parse(v[0])) || !/^[A-Za-z0-9_-]{1,128}$/.test(v[1])) return null;
+    if (!ISO_UTC.test(v[0]) || Number.isNaN(Date.parse(v[0])) || !/^[A-Za-z0-9_-]{1,128}$/.test(v[1])) return null;
     return { ts: v[0], id: v[1] };
   } catch {
     return null;

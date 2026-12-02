@@ -23,6 +23,7 @@ import type { AnalyticsResponse, UserDetail, UserSearch, UserSearchRequest, User
 import { isMissingTable } from './screens.router';
 import {
   CHECK_PARAMS,
+  EMAIL_CANDIDATES,
   CHECKS_SQL,
   DRILL_DAYS,
   FEEDBACK_LIMIT,
@@ -43,8 +44,13 @@ type Rows = Record<string, unknown>[];
 /** Firestore `users/{uid}`: names and emails live only there. */
 export interface UserDirectory {
   getMany(uids: string[]): Promise<Map<string, DirectoryEntry & { role: string | null }>>;
-  /** Uids whose (lower-case) email starts with `prefix`, at most `limit`. */
+  /** Uids whose email starts with `prefix` (as typed or lower-case), at most `limit`. */
   searchEmailPrefix(prefix: string, limit: number): Promise<string[]>;
+  /**
+   * Of `uids`, those whose account exists and whose profile allows analytics right now (live
+   * Firestore, D3). The daily snapshot can lag a day; this closes the gap after an opt-out or deletion.
+   */
+  consentingNow(uids: string[]): Promise<Set<string>>;
 }
 
 export interface UsersDeps {
@@ -84,10 +90,12 @@ export function createUsersRouter(deps: UsersDeps): Router {
     }
   }
 
-  /** The user's newest snapshot row, only if they are a consenting adult; otherwise 404. */
+  /** The user's newest snapshot row, only if they are a consenting adult in the snapshot and now; otherwise 404. */
   async function consentingUser(w: Warehouse, uid: string, now: Date): Promise<Rows[number]> {
     const [row] = await rows(w, USERS_SQL, { now, uids: [uid], limit: 1 });
-    if (!row) throw new AppError('NOT_FOUND', 'No such user, or the user has analytics turned off.', 404);
+    if (!row || !(await deps.directory.consentingNow([uid])).has(uid)) {
+      throw new AppError('NOT_FOUND', 'No such user, or the user has analytics turned off.', 404);
+    }
     return row;
   }
 
@@ -114,14 +122,20 @@ export function createUsersRouter(deps: UsersDeps): Router {
         }
       };
       for (const s of parseSearch(q)) {
+        // An email search keeps the prefix as typed too: older accounts stored mixed-case emails.
         if (s.kind === 'recent') add(await rows(w, USERS_SQL, { now, uids: [], limit: SEARCH_LIMIT }));
         if (s.kind === 'uid') add(await rows(w, USERS_SQL, { now, uids: [s.uid], limit: 1 }));
         if (s.kind === 'email') {
-          const uids = await deps.directory.searchEmailPrefix(s.prefix, SEARCH_LIMIT);
+          // More candidates than we show: the consent filter below drops some.
+          const uids = await deps.directory.searchEmailPrefix(s.prefix, EMAIL_CANDIDATES);
           // The snapshot decides who may be shown: only consenting users come back.
           if (uids.length) add(await rows(w, USERS_SQL, { now, uids, limit: SEARCH_LIMIT }));
         }
       }
+      const live = found.length ? await deps.directory.consentingNow(found.map((r) => String(r.uid))) : new Set<string>();
+      const shown = found.filter((r) => live.has(String(r.uid)));
+      found.length = 0;
+      found.push(...shown);
       const uids = found.map((r) => String(r.uid));
       const [directory, risk] = uids.length
         ? await Promise.all([deps.directory.getMany(uids), rows(w, RISK_COUNT_SQL, { uids })])
