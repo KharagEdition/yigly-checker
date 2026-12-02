@@ -20,7 +20,13 @@ jest.mock('../../../src/config/firebase', () => ({
         path: `${c}/${id}`,
         delete: async () => void deletedDocs.push(`${c}/${id}`),
         set: async (data: unknown) => void setDocs.push({ path: `${c}/${id}`, data }),
-        collection: (sub: string) => ({ doc: (subId: string) => ({ path: `${c}/${id}/${sub}/${subId}` }) }),
+        collection: (sub: string) => ({
+          doc: (subId: string) => ({
+            path: `${c}/${id}/${sub}/${subId}`,
+            // The dictionary's shards are one level further down.
+            collection: (sub2: string) => ({ doc: (id2: string) => ({ path: `${c}/${id}/${sub}/${subId}/${sub2}/${id2}` }) }),
+          }),
+        }),
       }),
     }),
   },
@@ -57,7 +63,7 @@ import userRouter from '../../../src/modules/user/user.router';
 import { errorMiddleware } from '../../../src/middleware/error.middleware';
 import { createTokenPair } from '../../../src/utils/jwt';
 import { PER_USER_COLLECTIONS } from '../../../src/modules/user/account.service';
-import { dictionaryRef } from '../../../src/repositories/dictionary.repository';
+import { dictionaryRef, dictionaryShardRef } from '../../../src/repositories/dictionary.repository';
 
 function app() {
   const a = express();
@@ -134,8 +140,11 @@ describe('DATA-1: DELETE /v1/user', () => {
   it('removes the personal dictionary: it lives under users/{uid}, which is deleted recursively', async () => {
     await request(app()).delete('/v1/user').set('Authorization', bearer('u1')).send({ firebaseToken: 't' });
     expect(dictionaryRef('u1').path).toBe('users/u1/settings/dictionary');
+    // The shards of a big list are below the head document, so the same delete takes them.
+    expect(dictionaryShardRef('u1', 3).path).toBe('users/u1/settings/dictionary/shards/3');
     const deletedRoots = mockRecursiveDelete.mock.calls.map((c) => c[0] as string);
     expect(deletedRoots.some((root) => dictionaryRef('u1').path.startsWith(`${root}/`))).toBe(true);
+    expect(deletedRoots.some((root) => dictionaryShardRef('u1', 3).path.startsWith(`${root}/`))).toBe(true);
   });
 
   it('blocks first and deletes the Firebase user after the data', async () => {

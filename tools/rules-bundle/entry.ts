@@ -13,7 +13,8 @@
 //   YiglyRules.wordsInText(text, words, max?)       -> JSON string[]: the words to send with an AI check
 //   YiglyRules.validateWord(raw)                    -> JSON { ok: true, word, script } | { ok: false, problem }
 //   YiglyRules.wordFromSpan(span)                   -> JSON string | null
-//   YiglyRules.applyListOps(words, ops, max?)       -> JSON { words, rejected: [{ word, problem }] }; ops = JSON { add?, remove? }
+//   YiglyRules.applyListOps(words, ops, max?)       -> JSON { words, rejected: [{ word, problem }] }; ops = JSON { add?, remove? };
+//                                                      max = the account's limit (the server's `limit`), Free's when left out
 //   YiglyRules.emptyDismissals()                    -> JSON { entries, never }
 //   YiglyRules.noteDismissal(state, word, textKey, now) -> JSON state; state = JSON, now = ms since the epoch
 //   YiglyRules.shouldOffer(state, word)             -> JSON true | false
@@ -25,6 +26,7 @@ import { tibetanQuickCheck } from "../../shared/basic-check/quick";
 import {
   answerOffer,
   applyListOps,
+  DICTIONARY_LIMITS,
   emptyDismissals,
   filterAnswer,
   findWords,
@@ -79,7 +81,7 @@ const api = {
     const ops = object<{ add?: unknown; remove?: unknown }>(opsJson, "ops");
     const add = ops.add === undefined ? undefined : strings(ops.add, "ops.add");
     const remove = ops.remove === undefined ? undefined : strings(ops.remove, "ops.remove");
-    return JSON.stringify(applyListOps(words(wordsJson), { add, remove }, max));
+    return JSON.stringify(applyListOps(words(wordsJson), { add, remove }, max ?? DICTIONARY_LIMITS.defaultMaxWords));
   },
   emptyDismissals: (): string => JSON.stringify(emptyDismissals()),
   noteDismissal: (stateJson: string, word: string, textKey: string, now: number): string =>

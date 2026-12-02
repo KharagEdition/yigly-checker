@@ -1,45 +1,18 @@
 /**
  * GET / POST /v1/user/dictionary: the real router, schema, repository and list operations, with
- * Firestore in memory (path → doc). No network.
+ * Firestore in memory (tests/helpers/memory-firestore.ts). No network. The repository's sharding,
+ * migration and concurrency are in dictionary.repository.test.ts.
  */
 
-const store = new Map<string, Record<string, unknown>>();
-const writes: string[] = [];
-
-function mockRef(path: string): unknown {
-  return {
-    path,
-    get: async () => ({ exists: store.has(path), data: () => store.get(path) }),
-    set: async (v: Record<string, unknown>) => {
-      writes.push(path);
-      store.set(path, v);
-    },
-    collection: (c: string) => ({ doc: (id: string) => mockRef(`${path}/${c}/${id}`) }),
-  };
-}
-
-jest.mock('../../src/config/firebase', () => ({
-  firebaseAuth: {},
-  firebaseMessaging: {},
-  firestoreDb: {
-    collection: (c: string) => ({ doc: (id: string) => mockRef(`${c}/${id}`) }),
-    runTransaction: async (fn: (tx: unknown) => Promise<unknown>) => {
-      type R = { get: () => Promise<unknown>; set: (v: unknown) => Promise<void> };
-      const pending: Array<() => Promise<void>> = [];
-      const out = await fn({
-        get: (ref: R) => ref.get(),
-        set: (ref: R, v: unknown) => void pending.push(() => ref.set(v)),
-      });
-      for (const p of pending) await p();
-      return out;
-    },
-  },
-}));
+jest.mock('../../src/config/firebase', () => require('../helpers/memory-firestore').firebaseModule());
 const mockIsBlocked = jest.fn();
 jest.mock('../../src/repositories/blocklist.repository', () => ({
   blocklistRepository: { isBlocked: (...a: unknown[]) => mockIsBlocked(...a), blockUser: jest.fn() },
 }));
-jest.mock('../../src/services/access.service', () => ({ accessService: { invalidate: jest.fn(), getAccess: jest.fn() } }));
+const mockGetAccess = jest.fn();
+jest.mock('../../src/services/access.service', () => ({
+  accessService: { invalidate: jest.fn(), getAccess: (...a: unknown[]) => mockGetAccess(...a) },
+}));
 jest.mock('../../src/analytics/analytics.service', () => ({
   analytics: { eraseUser: jest.fn(), enabled: () => false, track: () => undefined },
 }));
@@ -49,7 +22,13 @@ import request from 'supertest';
 import userRouter from '../../src/modules/user/user.router';
 import { errorMiddleware } from '../../src/middleware/error.middleware';
 import { createTokenPair } from '../../src/utils/jwt';
-import { DICTIONARY_LIMITS } from '../../src/utils/basic-check/dictionary';
+import { dictionaryRepository } from '../../src/repositories/dictionary.repository';
+import { memoryFirestore } from '../helpers/memory-firestore';
+
+const writes = memoryFirestore.writes;
+type PlanName = 'free' | 'starter' | 'premium';
+let plan: PlanName = 'premium';
+const LIMIT: Record<PlanName, number> = { free: 100, starter: 5_000, premium: 50_000 };
 
 function app() {
   const a = express();
@@ -63,23 +42,40 @@ const bearer = (uid: string) =>
 // The real per-user rate limiter (20/min) runs here, so each test gets its own uids.
 let testNo = 0;
 const U = (uid: string) => `${uid}-t${testNo}`;
-const get = (uid: string) => request(app()).get('/v1/user/dictionary').set('Authorization', bearer(U(uid)));
+const get = (uid: string, query = '') => request(app()).get(`/v1/user/dictionary${query}`).set('Authorization', bearer(U(uid)));
 const post = (uid: string, body: unknown) =>
   request(app()).post('/v1/user/dictionary').set('Authorization', bearer(U(uid))).send(body as object);
 const DOC = (uid: string) => `users/${U(uid)}/settings/dictionary`;
 
+/** Fills a user's list straight through the repository (the route's rate limit would stop a test). */
+async function fill(uid: string, words: string[]) {
+  for (let i = 0; i < words.length; i += 100) {
+    await dictionaryRepository.update(U(uid), { add: words.slice(i, i + 100) }, { limit: LIMIT.premium });
+  }
+}
+
+const full = (words: string[], version: number, extra: Record<string, unknown> = {}) => ({
+  full: true,
+  words,
+  version,
+  count: words.length,
+  limit: LIMIT[plan],
+  ...extra,
+});
+
 beforeEach(() => {
   testNo += 1;
-  store.clear();
-  writes.length = 0;
+  memoryFirestore.clear();
   mockIsBlocked.mockResolvedValue(false);
+  plan = 'premium';
+  mockGetAccess.mockImplementation(async () => ({ plan }));
 });
 
 describe('GET /v1/user/dictionary', () => {
-  it('returns an empty list at version 0 when the user has none', async () => {
+  it('returns an empty list at version 0 when the user has none, with the plan limit', async () => {
     const res = await get('u1');
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ success: true, data: { words: [], version: 0 } });
+    expect(res.body).toEqual({ success: true, data: full([], 0) });
   });
 
   it('needs an access token', async () => {
@@ -93,21 +89,61 @@ describe('GET /v1/user/dictionary', () => {
     expect((await post('u1', { add: ['Samye'] })).status).toBe(403);
     expect(writes).toEqual([]);
   });
+
+  it.each([
+    ['free', 100],
+    ['starter', 5_000],
+    ['premium', 50_000],
+  ] as const)('says the limit of the %s plan: %d', async (p, n) => {
+    plan = p;
+    expect((await get('u1')).body.data.limit).toBe(n);
+    expect((await post('u1', { add: ['Samye'] })).body.data.limit).toBe(n);
+  });
+
+  it('with since, sends only what changed since that version', async () => {
+    await post('u1', { add: ['Samye', 'momo'] }); // v1
+    await post('u1', { add: ['Lhasa'], remove: ['momo'] }); // v2
+    let res = await get('u1', '?since=1');
+    expect(res.body.data).toEqual({ full: false, version: 2, count: 2, limit: LIMIT.premium, changes: { add: ['Lhasa'], remove: ['momo'] } });
+    res = await get('u1', '?since=2');
+    expect(res.body.data).toEqual({ full: false, version: 2, count: 2, limit: LIMIT.premium, changes: { add: [], remove: [] } });
+    // A version the server does not know (newer than the list): the whole list.
+    res = await get('u1', '?since=9');
+    expect(res.body.data).toEqual(full(['Samye', 'Lhasa'], 2));
+  });
+
+  it.each(['-1', '1.5', 'abc', '1e3'])('returns 422 for since=%s', async (since) => {
+    expect((await get('u1', `?since=${since}`)).status).toBe(422);
+  });
 });
 
 describe('POST /v1/user/dictionary', () => {
   it('adds and removes words, stored under users/{uid}', async () => {
     let res = await post('u1', { add: ['Samye', 'momo', 'བསམ་ཡས'] });
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ success: true, data: { words: ['Samye', 'momo', 'བསམ་ཡས'], version: 1, rejected: [] } });
-    expect(store.get(DOC('u1'))).toMatchObject({ words: ['Samye', 'momo', 'བསམ་ཡས'], version: 1 });
-    expect(typeof store.get(DOC('u1'))!.updatedAt).toBe('string');
+    expect(res.body).toEqual({ success: true, data: full(['Samye', 'momo', 'བསམ་ཡས'], 1, { rejected: [] }) });
+    expect(memoryFirestore.data(DOC('u1'))).toMatchObject({ format: 2, version: 1, count: 3, shards: 1 });
+    expect(memoryFirestore.data(`${DOC('u1')}/shards/0`)).toEqual({ words: ['Samye', 'momo', 'བསམ་ཡས'] });
+    expect(typeof memoryFirestore.data(DOC('u1'))!.updatedAt).toBe('string');
 
     res = await post('u1', { remove: ['momo'] });
-    expect(res.body.data).toEqual({ words: ['Samye', 'བསམ་ཡས'], version: 2, rejected: [] });
+    expect(res.body.data).toEqual(full(['Samye', 'བསམ་ཡས'], 2, { rejected: [] }));
 
     res = await get('u1');
-    expect(res.body.data).toEqual({ words: ['Samye', 'བསམ་ཡས'], version: 2 });
+    expect(res.body.data).toEqual(full(['Samye', 'བསམ་ཡས'], 2));
+  });
+
+  it('with since, answers with the changes only', async () => {
+    await post('u1', { add: ['Samye'] }); // v1
+    const res = await post('u1', { add: ['momo', 'two words'], since: 1 });
+    expect(res.body.data).toEqual({
+      full: false,
+      version: 2,
+      count: 2,
+      limit: LIMIT.premium,
+      changes: { add: ['momo'], remove: [] },
+      rejected: [{ word: 'two words', problem: 'has_space' }],
+    });
   });
 
   it('normalises words (trim, trailing tsheg) before storing', async () => {
@@ -118,7 +154,7 @@ describe('POST /v1/user/dictionary', () => {
   it('ignores duplicates, in the request and against the list', async () => {
     await post('u1', { add: ['Samye'] });
     const res = await post('u1', { add: ['Samye', 'Thimphu', 'Thimphu'] });
-    expect(res.body.data).toEqual({ words: ['Samye', 'Thimphu'], version: 2, rejected: [] });
+    expect(res.body.data).toEqual(full(['Samye', 'Thimphu'], 2, { rejected: [] }));
   });
 
   it('rejects invalid words with the problem and still applies the valid ones', async () => {
@@ -145,26 +181,55 @@ describe('POST /v1/user/dictionary', () => {
     expect(writes).toEqual([]);
   });
 
-  it(`stops at ${DICTIONARY_LIMITS.maxWords} words and reports list_full`, async () => {
-    const full = Array.from({ length: DICTIONARY_LIMITS.maxWords }, (_, i) => `word${i}`);
-    store.set(DOC('u1'), { words: full, version: 7, updatedAt: '2026-11-27T00:00:00.000Z' });
-    let res = await post('u1', { add: ['Samye'] });
+  it.each([
+    ['free', 100],
+    ['starter', 5_000],
+    ['premium', 50_000],
+  ] as const)('on %s, stops at %d words and reports list_full', async (p, n) => {
+    plan = p;
+    const words = Array.from({ length: n }, (_, i) => `word${i.toString(36)}`);
+    await fill('u1', words);
+    let res = await post('u1', { add: ['Samye'], since: n / 100 });
     expect(res.status).toBe(200);
-    expect(res.body.data.rejected).toEqual([{ word: 'Samye', problem: 'list_full' }]);
-    expect(res.body.data.words).toHaveLength(DICTIONARY_LIMITS.maxWords);
-    expect(res.body.data.version).toBe(7);
+    expect(res.body.data).toMatchObject({ count: n, limit: n, rejected: [{ word: 'Samye', problem: 'list_full' }] });
 
     // Removing one makes room in the same call.
-    res = await post('u1', { remove: ['word0'], add: ['Samye'] });
-    expect(res.body.data.words).toHaveLength(DICTIONARY_LIMITS.maxWords);
+    res = await post('u1', { remove: [words[0]], add: ['Samye'], since: n / 100 });
+    expect(res.body.data).toMatchObject({ count: n, rejected: [], changes: { add: ['Samye'], remove: [words[0]] } });
+  }, 60_000);
+
+  it('a downgrade keeps every word, and refuses adds until the list is under the new limit', async () => {
+    const words = Array.from({ length: 120 }, (_, i) => `word${i}`);
+    await fill('u1', words); // on Starter
+    plan = 'free'; // 100
+    let res = await get('u1');
+    expect(res.body.data).toMatchObject({ count: 120, limit: 100 });
+    expect(res.body.data.words).toEqual(words);
+
+    res = await post('u1', { add: ['Samye'] });
+    expect(res.body.data.rejected).toEqual([{ word: 'Samye', problem: 'list_full' }]);
+    expect(res.body.data.count).toBe(120);
+
+    // Removing 10 leaves 110: still full, and the removal is kept.
+    res = await post('u1', { remove: words.slice(0, 10), add: ['Samye'] });
+    expect(res.body.data.rejected).toEqual([{ word: 'Samye', problem: 'list_full' }]);
+    expect(res.body.data.count).toBe(110);
+
+    // Under 100: adds work again, up to the limit.
+    res = await post('u1', { remove: words.slice(10, 21), add: ['Samye', 'Lhasa'] });
+    expect(res.body.data.count).toBe(100);
     expect(res.body.data.words).toContain('Samye');
-    expect(res.body.data.version).toBe(8);
+    expect(res.body.data.rejected).toEqual([{ word: 'Lhasa', problem: 'list_full' }]);
   });
 
   it.each([
     ['an unknown field', { add: ['Samye'], uid: 'u2' }],
     ['an empty body', {}],
     ['empty lists only', { add: [], remove: [] }],
+    ['since alone', { since: 1 }],
+    ['a negative since', { add: ['Samye'], since: -1 }],
+    ['a fractional since', { add: ['Samye'], since: 1.5 }],
+    ['a string since', { add: ['Samye'], since: '1' }],
     ['more than 100 adds', { add: Array.from({ length: 101 }, (_, i) => `w${i}`) }],
     ['more than 100 removes', { remove: Array.from({ length: 101 }, (_, i) => `w${i}`) }],
     ['a word over 200 characters', { add: ['a'.repeat(201)] }],
@@ -188,9 +253,10 @@ describe('POST /v1/user/dictionary', () => {
     await post('u1', { add: ['Samye'] });
     await post('u2', { add: ['Lhasa'] });
     await post('u2', { remove: ['Samye'] });
-    expect((await get('u1')).body.data).toEqual({ words: ['Samye'], version: 1 });
-    expect((await get('u2')).body.data).toEqual({ words: ['Lhasa'], version: 1 });
-    expect([...store.keys()].sort()).toEqual([DOC('u1'), DOC('u2')]);
+    expect((await get('u1')).body.data).toEqual(full(['Samye'], 1));
+    expect((await get('u2')).body.data).toEqual(full(['Lhasa'], 1));
+    const paths = [...memoryFirestore.docs.keys()];
+    expect(paths.every((k) => k.startsWith(`users/${U('u1')}/`) || k.startsWith(`users/${U('u2')}/`))).toBe(true);
   });
 
   it('is rate limited per user', async () => {
@@ -203,7 +269,7 @@ describe('POST /v1/user/dictionary', () => {
   });
 
   it('reads a malformed stored doc as an empty list', async () => {
-    store.set(DOC('u1'), { words: 'oops', version: 'x' });
-    expect((await get('u1')).body.data).toEqual({ words: [], version: 0 });
+    memoryFirestore.put(DOC('u1'), { words: 'oops', version: 'x' });
+    expect((await get('u1')).body.data).toEqual(full([], 0));
   });
 });

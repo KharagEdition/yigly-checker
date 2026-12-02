@@ -664,12 +664,21 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
         tags: ['👤 User'],
         summary: "Get the current user's personal dictionary",
         description:
-          "Words this user's checks never flag or replace (names, places, terms; English or Tibetan). One list per account, 1,000 words at most. An account with no list gets an empty list at version 0.\n\nApps keep a copy on the device and fetch on start, on sign-in, and when the copy is older than 10 minutes.",
+          "Words this user's checks never flag or replace (names, places, terms; English or Tibetan). One list per account. `limit` is the most words the user's plan allows: Free 100, Starter 5,000, Premium 50,000. After a downgrade the list keeps every word (`count` can be over `limit`), and adds are refused until it is under. An account with no list gets an empty list at version 0.\n\nApps keep a copy on the device and fetch on start, on sign-in, and when the copy is older than 10 minutes, with `?since=<the version they have>`: the answer is then only what changed since (`full: false`, `changes`), or the whole list (`full: true`, `words`) when the server no longer has the changes that far back.",
         operationId: 'getUserDictionary',
         security: [{ BearerAuth: [] }],
+        parameters: [
+          {
+            name: 'since',
+            in: 'query',
+            required: false,
+            description: 'The list version this device has. Leave out to get the whole list.',
+            schema: { type: 'integer', minimum: 0 },
+          },
+        ],
         responses: {
           '200': {
-            description: 'The list and its version',
+            description: 'The whole list, or the changes since `since`, with the version and the plan limit',
             content: {
               'application/json': {
                 schema: {
@@ -679,8 +688,19 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
                     data: {
                       type: 'object',
                       properties: {
+                        full: { type: 'boolean', description: 'true: `words` is the whole list; false: `changes` since `since`', example: true },
                         words: { type: 'array', items: { type: 'string' }, example: ['Samye', 'momo', 'བསམ་ཡས'] },
+                        changes: {
+                          type: 'object',
+                          description: 'Only when `full` is false: remove these, then add these.',
+                          properties: {
+                            add: { type: 'array', items: { type: 'string' } },
+                            remove: { type: 'array', items: { type: 'string' } },
+                          },
+                        },
                         version: { type: 'integer', example: 3 },
+                        count: { type: 'integer', description: 'Words in the list', example: 3 },
+                        limit: { type: 'integer', description: "Most words the user's plan allows", example: 100 },
                       },
                     },
                   },
@@ -699,7 +719,7 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
         tags: ['👤 User'],
         summary: 'Add and remove words in the personal dictionary',
         description:
-          "Set operations, removals first: adding a word that is there, or removing one that is not, does nothing, so two devices never undo each other. At most 100 adds and 100 removes per call (send a bigger list in batches); at least one word.\n\nA word is one English word (1–40 characters: letters, digits, and `' ’ - .` inside) or 1–8 Tibetan syllables (at most 64 characters). Words that are not valid, or do not fit in the 1,000-word list, come back in `rejected` with the reason (`problem`); the others are applied. `version` goes up only when the list changed.\n\nRate limited per user (429 `USER_RATE_LIMIT_EXCEEDED`).",
+          "Set operations, removals first: adding a word that is there, or removing one that is not, does nothing, so two devices never undo each other. At most 100 adds and 100 removes per call (send a bigger list in batches); at least one word.\n\nA word is one English word (1–40 characters: letters, digits, and `' ’ - .` inside) or 1–8 Tibetan syllables (at most 64 characters). Words that are not valid, or do not fit in the plan's limit (`list_full`; Free 100, Starter 5,000, Premium 50,000), come back in `rejected` with the reason (`problem`); the others are applied. `version` goes up only when the list changed. With `since` (the version the device has), the answer holds only the changes since then, as for GET.\n\nRate limited per user (429 `USER_RATE_LIMIT_EXCEEDED`).",
         operationId: 'updateUserDictionary',
         security: [{ BearerAuth: [] }],
         requestBody: {
@@ -712,15 +732,16 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
                 properties: {
                   add: { type: 'array', maxItems: 100, items: { type: 'string', maxLength: 200 } },
                   remove: { type: 'array', maxItems: 100, items: { type: 'string', maxLength: 200 } },
+                  since: { type: 'integer', minimum: 0, description: 'The list version this device has (optional).' },
                 },
               },
-              example: { add: ['Samye', 'བསམ་ཡས'], remove: ['momo'] },
+              example: { add: ['Samye', 'བསམ་ཡས'], remove: ['momo'], since: 3 },
             },
           },
         },
         responses: {
           '200': {
-            description: 'The new list and version, and the words that could not be added',
+            description: 'As GET (the whole list, or the changes since `since`), and the words that could not be added',
             content: {
               'application/json': {
                 schema: {
@@ -730,8 +751,18 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
                     data: {
                       type: 'object',
                       properties: {
+                        full: { type: 'boolean' },
                         words: { type: 'array', items: { type: 'string' } },
+                        changes: {
+                          type: 'object',
+                          properties: {
+                            add: { type: 'array', items: { type: 'string' } },
+                            remove: { type: 'array', items: { type: 'string' } },
+                          },
+                        },
                         version: { type: 'integer' },
+                        count: { type: 'integer' },
+                        limit: { type: 'integer' },
                         rejected: {
                           type: 'array',
                           items: {
