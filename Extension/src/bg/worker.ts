@@ -4,6 +4,7 @@ import { filterAnswer, wordsInText } from "../../../shared/basic-check/dictionar
 import { ApiClient, ENDPOINTS } from "./api";
 import { MinuteLimiter, ResultCache } from "./cache";
 import type { Dictionary } from "./dictionary";
+import type { ExtensionUploader } from "./rules-upload";
 import { tokens, type TokenStore } from "./tokens";
 import type { AccountState, AssistAccess, CheckReply, QuotaWords, TextRange, Tone, Versions, Voice, WorkerRequest, WorkerResult } from "./wire";
 
@@ -24,6 +25,11 @@ export interface WorkerDeps {
   appVersion?: string;
   /** The personal dictionary (bg/dictionary.ts). Without it checks are sent with no words. */
   dictionary?: Dictionary;
+  /**
+   * The rules results upload (bg/rules-upload.ts): signed in and online, the final text the basic
+   * check read in a field goes to the server with its results. Without it nothing is uploaded.
+   */
+  rulesUpload?: ExtensionUploader;
   cache?: ResultCache<CheckReply>;
   limiter?: MinuteLimiter;
   feedbackLimiter?: MinuteLimiter;
@@ -221,9 +227,17 @@ export function createWorker(deps: WorkerDeps) {
     }
   }
 
-  async function handle(req: WorkerRequest): Promise<WorkerResult<unknown>> {
+  /**
+   * `ctx.incognito`: the message came from an incognito tab (sender.tab.incognito). Nothing typed
+   * there is ever uploaded: its field id is ignored, so the rules upload never sees the text.
+   */
+  async function handle(req: WorkerRequest, ctx: { incognito?: boolean } = {}): Promise<WorkerResult<unknown>> {
+    const upload = ctx.incognito ? undefined : deps.rulesUpload;
     switch (req.action) {
       case "check":
+        // An AI check of the field starts: the text the basic check last read there is final.
+        // Not awaited: the check must not wait for the upload.
+        if (req.fieldId && !req.selection && upload) void upload.settle(req.fieldId, "ai_check").catch(() => undefined);
         return check(req.text, req.selection);
       case "humanize":
         return humanize(req.text, req.voice);
@@ -232,10 +246,20 @@ export function createWorker(deps: WorkerDeps) {
       case "basic":
         if (!deps.basic) return { ok: false, error: { kind: "bad_request" } };
         try {
-          return { ok: true, data: await deps.basic(req.text) };
+          const answer = await deps.basic(req.text);
+          // Remembered (not sent) until the field's text settles; see bg/rules-upload.ts.
+          if (req.fieldId && upload) upload.update(req.fieldId, req.text, answer);
+          return { ok: true, data: answer };
         } catch {
           return { ok: false, error: { kind: "server" } };
         }
+      case "rulesSettle":
+        // Awaited, so the open message keeps the worker alive until the upload is done.
+        if (upload) await upload.settle(req.fieldId, req.trigger).catch(() => 0);
+        return { ok: true, data: null };
+      case "rulesForget":
+        upload?.forget(req.fieldId);
+        return { ok: true, data: null };
       case "getAccount":
         return account();
       case "signIn":

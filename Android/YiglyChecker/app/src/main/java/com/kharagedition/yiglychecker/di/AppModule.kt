@@ -2,7 +2,9 @@ package com.kharagedition.yiglychecker.di
 
 import android.content.Context
 import com.kharagedition.yiglychecker.assistant.dictionary.SessionDictionary
+import com.kharagedition.yiglychecker.assistant.RulesUploadSink
 import com.kharagedition.yiglychecker.assistant.rules.InstantCheck
+import com.kharagedition.yiglychecker.service.utils.RulesUploads
 import com.kharagedition.yiglychecker.data.dictionary.PersonalDictionary
 import com.kharagedition.yiglychecker.assistant.rules.DeviceRules
 import com.kharagedition.yiglychecker.data.repository.AssistantRepository
@@ -67,6 +69,15 @@ object AppModule {
         repository: AssistantRepository
     ): InstantCheck {
         return DeviceRules.forSession(context, repository)
+    }
+
+    /** The rules-results upload, the same instance the keyboard and the floating assistant use. */
+    @Provides
+    @Singleton
+    fun provideRulesUploadSink(
+        @ApplicationContext context: Context
+    ): RulesUploadSink {
+        return RulesUploads.shared(context)
     }
 
     /** The personal dictionary, the same instance the keyboard and the floating assistant use. */

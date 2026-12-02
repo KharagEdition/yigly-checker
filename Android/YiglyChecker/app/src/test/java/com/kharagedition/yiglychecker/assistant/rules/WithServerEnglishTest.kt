@@ -1,5 +1,8 @@
 package com.kharagedition.yiglychecker.assistant.rules
 
+import com.kharagedition.yiglychecker.assistant.RulesUpload
+import com.kharagedition.yiglychecker.assistant.UploadFix
+import com.kharagedition.yiglychecker.assistant.UploadTrigger
 import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckResponse
 import com.kharagedition.yiglychecker.data.remote.dto.GrammarCorrection
 import com.kharagedition.yiglychecker.data.remote.dto.QuickPossibleIssue
@@ -153,6 +156,43 @@ class WithServerEnglishTest {
         assertEquals(listOf("friend", "fiend"), issue.options)
         assertEquals(answer.spelling, c.check(text)!!.spelling)
         assertEquals("from the cache", 1, server.sent.size)
+    }
+
+    @Test
+    fun `the upload has what this device read, and English from the server is shown, never uploaded`() = runTest {
+        val server = FakeServer()
+        val text = "She go home.\nཁོང་གི་བོད་སཀད་ཡག་པོ་འདུག"
+        val run = check(server).run(text, emptyList())!!
+        assertTrue("the server's English fix is shown", run.response.corrections.any { it.original == "go" })
+        val upload = run.upload!!
+        assertEquals(text, upload.text)
+        assertEquals("English was not read on this device", mapOf("bo" to RulesUpload.ENGINE_TIBETAN), upload.engines)
+        assertTrue("no server fix in the upload", upload.fixes.none { it.original == "go" })
+        assertTrue("the device's Tibetan fix is", upload.fixes.any { it.original.any { ch -> ch in 'ༀ'..'࿿' } })
+        val items = RulesUpload.itemsToSend(upload.text, upload.fixes, emptySet(), UploadTrigger.ACCEPT, engineFor = { upload.engines[it] })
+        assertEquals("only the Tibetan paragraph is sent", listOf("bo"), items.map { it.language })
+    }
+
+    @Test
+    fun `with Harper on the phone the English results are uploaded as harper`() = runTest {
+        val server = FakeServer()
+        // "go" → "goes" as Harper would lint it (the bundle's filter keeps an agreement fix).
+        val harper = object : EnglishLinter {
+            override suspend fun lint(inputs: List<String>, words: suspend () -> WordLists) = inputs.map { input ->
+                Regex("""\bgo\b""").findAll(input).joinToString(",", "[", "]") {
+                    """{"kind":"Agreement","start":${it.range.first},"end":${it.range.last + 1},"message":"m","suggestions":[{"kind":0,"text":"goes"}]}"""
+                }
+            }
+        }
+        val text = "She go to school every day."
+        val run = check(server, harper).run(text, emptyList())!!
+        assertTrue(server.sent.isEmpty())
+        assertTrue("Harper's fix is shown", run.response.corrections.any { it.replacement == "goes" })
+        val upload = run.upload!!
+        assertEquals(mapOf("bo" to RulesUpload.ENGINE_TIBETAN, "en" to RulesUpload.ENGINE_HARPER), upload.engines)
+        assertEquals(run.response.corrections.map { it.startIndex to it.replacement }, upload.fixes.filter { it.kind == UploadFix.KIND_FIX }.map { it.start to it.replacement })
+        val items = RulesUpload.itemsToSend(upload.text, upload.fixes, emptySet(), UploadTrigger.ACCEPT, engineFor = { upload.engines[it] })
+        assertEquals(listOf("en" to "harper"), items.map { it.language to it.engine })
     }
 
     @Test

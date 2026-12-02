@@ -103,6 +103,12 @@ data class SessionState(
  * is filtered so no card changes a dictionary word. A card on one word offers "Add to dictionary"
  * ([addToDictionary]); dismissing cards on a word in different fields counts towards offering it
  * ([SessionState.issues] `offerAdd`). The count's text key is random per field, never the text.
+ *
+ * The rules-results upload ([rulesUpload], shared/basic-check/rules-upload.ts): every run of the
+ * on-device rules is reported with its results under this field's random id, and the text is final
+ * (sent when signed in and online, by [RulesUploader]) on an AI check of the same text, an accepted fix
+ * or rewrite, [reset] (the field lost focus, the keyboard or panel closed) or 12 s without a new run.
+ * [rulesUploadAllowed] off (a private keyboard field) reports nothing and drops what is pending.
  */
 class CheckSession(
     private val repository: AssistantRepository,
@@ -112,7 +118,8 @@ class CheckSession(
     private val events: EventSink = EventSink.None,
     private val instant: InstantCheck? = null,
     private val instantDelayMillis: Long = 300,
-    private val dictionary: SessionDictionary? = null
+    private val dictionary: SessionDictionary? = null,
+    private val rulesUpload: RulesUploadSink? = null
 ) {
     private val _state = MutableStateFlow(SessionState())
     val state: StateFlow<SessionState> = _state.asStateFlow()
@@ -139,6 +146,21 @@ class CheckSession(
 
     /** The field being worked on, for the dismissal counter: random, new with each field, never the text. */
     private var textKey: String = newTextKey()
+
+    /**
+     * The rules runs of this field may be uploaded. Callers turn it off for a field where nothing may
+     * be sent (the keyboard's password, incognito, no-learning or number fields); turning it off drops
+     * whatever was waiting. Password fields never reach a session at all.
+     */
+    @Volatile
+    var rulesUploadAllowed: Boolean = true
+        set(value) {
+            field = value
+            if (!value) rulesUpload?.forget(uploadFieldId)
+        }
+
+    /** This field's id for the rules-results upload: random, new with each field, never the text or the app. */
+    private var uploadFieldId: String = newTextKey()
 
     /** The cards the last [addToDictionary] took away, for its Undo. */
     private var lastAdded: Pair<String, List<ReviewIssue>>? = null
@@ -204,8 +226,17 @@ class CheckSession(
         job = scope.launch { runCheck(s.text, trigger) }
     }
 
-    /** Forgets the current text and results (field lost focus or keyboard closed). */
-    fun reset() {
+    /**
+     * Forgets the current text and results (field lost focus or keyboard closed). The rules' last
+     * reading of the text is final now and uploaded as [upload]; null drops it unsent (sign-out, a
+     * field that must not be read).
+     */
+    fun reset(upload: UploadTrigger? = UploadTrigger.BLUR) {
+        rulesUpload?.let { sink ->
+            if (upload != null && rulesUploadAllowed) sink.settle(uploadFieldId, upload)
+            sink.forget(uploadFieldId)
+        }
+        uploadFieldId = newTextKey()
         cancelCheck()
         instantJob?.cancel()
         dismissed.clear()
@@ -233,6 +264,8 @@ class CheckSession(
     private fun checkRunning(): Boolean = _state.value.status == CheckStatus.CHECKING && job?.isActive == true
 
     private suspend fun runCheck(text: String, trigger: String) {
+        // The AI reads this text: the rules' reading of the same text is final.
+        if (rulesUploadAllowed) rulesUpload?.settle(uploadFieldId, UploadTrigger.AI_CHECK, onlyText = text)
         val language = writingLanguage(text)
         events.track("check_requested", mapOf("trigger" to trigger, "language" to language, "text_chars" to text.length))
         _state.update { it.copy(status = CheckStatus.CHECKING, error = null, errorCode = null, planError = null, aiUnavailable = false, aiBackAt = null) }
@@ -343,9 +376,40 @@ class CheckSession(
         instantJob = scope.launch {
             delay(instantDelayMillis)
             val words = dictionaryWords()
-            val response = (if (words.isEmpty()) check.check(text) else check.check(text, words)) ?: return@launch
-            setInstantShown(text, response)
+            val run = check.run(text, words) ?: return@launch
+            setInstantShown(text, run.response)
+            run.upload?.let { reportRulesRun(text, it) }
         }
+    }
+
+    /** The rules read [text] (still the field's text): the upload gets their results; nothing is sent yet. */
+    private fun reportRulesRun(text: String, run: RulesRun) {
+        val sink = rulesUpload ?: return
+        if (!rulesUploadAllowed || run.text != text || _state.value.text != text) return
+        sink.update(uploadFieldId, run)
+    }
+
+    /** The user took a fix or a rewrite: the rules' reading of the text before it is final. */
+    private fun settleOnAccept() {
+        if (rulesUploadAllowed) rulesUpload?.settle(uploadFieldId, UploadTrigger.ACCEPT)
+    }
+
+    /**
+     * The user moved to another field (the keyboard's next field, or the keyboard went away) without
+     * this session's text and results being reset: the rules' last reading is final now ([trigger];
+     * null drops it), and the next one counts as a new field with a new random id.
+     */
+    fun newUploadField(trigger: UploadTrigger? = UploadTrigger.BLUR) {
+        rulesUpload?.let { sink ->
+            if (trigger != null && rulesUploadAllowed) sink.settle(uploadFieldId, trigger)
+            sink.forget(uploadFieldId)
+        }
+        uploadFieldId = newTextKey()
+    }
+
+    /** The text is final now for a reason the caller knows ([UploadTrigger.CLOSE] when the editor closes). */
+    fun settleRulesUpload(trigger: UploadTrigger) {
+        if (rulesUploadAllowed) rulesUpload?.settle(uploadFieldId, trigger)
     }
 
     /**
@@ -429,6 +493,7 @@ class CheckSession(
         }
         val edit = TextEdit(s.text, range.first, range.last + 1, issue.replacement)
         if (!write(edit)) return writeFailed()
+        settleOnAccept()
         val newText = edit.after
         trackSuggestion("suggestion_accepted", issue, s.text)
         record(issue, SuggestionStatus.ACCEPTED)
@@ -466,6 +531,7 @@ class CheckSession(
         if (sure.isEmpty()) return null
         val newText = applyAll(s.text, sure) ?: return null
         if (!write(TextEdit.between(s.text, newText))) return writeFailed()
+        settleOnAccept()
         val unapplied = sure.filter { locate(it, s.text) == null }
         val applied = sure - unapplied.toSet()
         val waiting = s.issues.filter { it.unsure }
@@ -650,6 +716,7 @@ class CheckSession(
     fun replaceWholeText(newText: String, write: (TextEdit) -> Boolean = { true }): String? {
         val s = _state.value
         if (!write(TextEdit.between(s.text, newText))) return writeFailed()
+        settleOnAccept()
         cancelCheck()
         remember(s.text)
         _state.value = SessionState(text = newText, undoText = s.text)

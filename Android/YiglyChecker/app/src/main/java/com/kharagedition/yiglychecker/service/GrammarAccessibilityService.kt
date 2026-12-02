@@ -45,6 +45,7 @@ import com.kharagedition.yiglychecker.service.managers.FloatingButtonManager
 import com.kharagedition.yiglychecker.service.managers.KeyboardDetector
 import com.kharagedition.yiglychecker.service.managers.NodeTextHandler
 import com.kharagedition.yiglychecker.service.utils.RepositoryFactory
+import com.kharagedition.yiglychecker.service.utils.RulesUploads
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -143,7 +144,9 @@ class GrammarAccessibilityService : AccessibilityService(),
         session = CheckSession(
             repository, serviceScope, events = Analytics, instant = DeviceRules.forSession(this, repository),
             // Only fields FieldPolicy lets the service read reach the session (never a password field).
-            dictionary = PersonalDictionary.shared(this)
+            dictionary = PersonalDictionary.shared(this),
+            // The rules' final reading of a field, when signed in and online. Not with the demo backend.
+            rulesUpload = if (BuildConfig.DEBUG && overlayPrefs.useDemoBackend) null else RulesUploads.shared(this)
         ).also {
             it.autoCheck = settings.value.checkWhileTyping
             it.instantRules = settings.value.checkWhileTyping
@@ -321,7 +324,8 @@ class GrammarAccessibilityService : AccessibilityService(),
     /** Drops whatever was read from the field, so nothing of it can be checked or sent. */
     private fun forgetField() {
         nodeTextHandler.cleanup()
-        session.reset()
+        // Nothing read from it is uploaded either.
+        session.reset(upload = null)
         controller.onTextChanged()
     }
 

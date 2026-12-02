@@ -18,9 +18,11 @@ import { apiClient, ApiError } from "@/lib/api-client";
 import type { Correction, PossibleIssue, ReportedSuggestion } from "@/lib/api-types";
 import { languageOf, track } from "@/lib/analytics";
 import type { FeedbackTarget } from "@/lib/feedback";
+import { composeAnswer, createWebRulesUploader, EDITOR_FIELD_ID } from "@/lib/rulesUpload";
 import { countWords } from "@/lib/words";
 import type { IssueType, Severity } from "@/lib/writing-scores";
 import { filterAnswer, wordsInText } from "../../../../../shared/basic-check/dictionary";
+import type { BasicAnswer } from "../../../../../shared/basic-check/basic";
 import { basicToStored } from "./basic-issues";
 import { highlightKey, type DrawnIssue } from "./highlights";
 
@@ -403,6 +405,14 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
   const opts = useRef(options);
   opts.current = options;
   const words = () => opts.current.words ?? [];
+  /**
+   * Rules results upload (lib/rulesUpload.ts): the instant check's answers per paragraph text, and the
+   * uploader that sends the document's final rules-read text once it settles (signed in and online only).
+   */
+  const rulesRead = useRef(new Map<string, BasicAnswer>());
+  const uploader = useRef<ReturnType<typeof createWebRulesUploader> | null>(null);
+  uploader.current ??= createWebRulesUploader({ isSignedIn: () => !!opts.current.uid });
+  const settleRules = (trigger: "blur" | "ai_check" | "accept" | "close") => void uploader.current!.settle(EDITOR_FIELD_ID, trigger);
 
   const getCache = () => (cache.current ??= loadCache(opts.current.uid));
   const persist = () => {
@@ -516,6 +526,8 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
         return;
       }
 
+      // An AI check of this text starts: what the rules read is final now (sent once, if signed in and online).
+      settleRules("ai_check");
       let queue = toBatches(pending.map((b) => b.text), limit);
 
       running.current = true;
@@ -722,12 +734,21 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
     if (!editor) return;
     const seq = basicSeq;
     let timer: ReturnType<typeof setTimeout> | null = null;
+    /** The document's rules-read text now, to the uploader (it sends only once the text settles). */
+    const noteRules = () => {
+      if (editor.isDestroyed) return;
+      const answer = composeAnswer(blocks(editor.state.doc).map((b) => b.text), rulesRead.current);
+      if (answer) uploader.current!.update(EDITOR_FIELD_ID, answer.original, answer);
+    };
     const runBasic = async () => {
       if (editor.isDestroyed || !opts.current.enabled || !opts.current.auto) return;
       const seq = ++basicSeq.current;
       const unseen = blocks(editor.state.doc).filter((b) => b.text.trim() && !checked.current.has(b.text) && !basicSeen.current.has(b.text));
       const texts = [...new Set(unseen.map((b) => b.text))];
-      if (!texts.length) return;
+      if (!texts.length) {
+        noteRules(); // e.g. a paragraph deleted: the pending text follows the document
+        return;
+      }
       // Loaded on first use: the Tibetan engine and the word lists are not in the page's first download.
       let lib: typeof import("@/lib/basic-check");
       try {
@@ -747,7 +768,12 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
         read++;
         if (basicSeen.current.size >= BASIC_SEEN_MAX) basicSeen.current.clear();
         // Mixed text whose English Harper could not read: its Tibetan results are shown, and it is read again later.
-        if (!answer.englishSkipped) basicSeen.current.add(text);
+        if (!answer.englishSkipped) {
+          basicSeen.current.add(text);
+          // Only a complete reading is uploaded (englishSkipped: read again later).
+          if (rulesRead.current.size >= BASIC_SEEN_MAX) rulesRead.current.delete(rulesRead.current.keys().next().value as string);
+          rulesRead.current.set(text, answer);
+        }
         if (checked.current.has(text)) continue; // AI-checked while the rules ran
         // Every paragraph with this text now (they may have moved or been edited while the rules ran):
         // two paragraphs with the same text both get the suggestions.
@@ -764,6 +790,7 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
           return [...prev.filter((i) => !(i.basic && inTargets(i))), ...kept].sort((a, c) => a.from - c.from);
         });
       }
+      if (seq === basicSeq.current) noteRules();
       // More paragraphs than one run reads: read the next ones right after (not if nothing could be read).
       if (texts.length > BASIC_MAX_PER_RUN && read > 0 && seq === basicSeq.current) schedule();
     };
@@ -785,10 +812,41 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
     };
   }, [editor]);
 
+  // The rules-read text is final when the editor loses focus or the page is hidden or closed.
+  useEffect(() => {
+    if (!editor) return;
+    const up = uploader.current!;
+    const onBlur = () => void up.settle(EDITOR_FIELD_ID, "blur");
+    const onHide = () => void up.settleAll("close");
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") onHide();
+    };
+    editor.on("blur", onBlur);
+    window.addEventListener("pagehide", onHide);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      editor.off("blur", onBlur);
+      window.removeEventListener("pagehide", onHide);
+      document.removeEventListener("visibilitychange", onVisibility);
+      onHide(); // the editor goes away (another page in the app)
+    };
+  }, [editor]);
+
+  // Signed out or another user: nothing pending or remembered from the previous session is sent.
+  const uid = options.uid;
+  const lastUid = useRef(uid);
+  useEffect(() => {
+    if (lastUid.current === uid) return;
+    lastUid.current = uid;
+    uploader.current!.forget();
+    rulesRead.current.clear();
+  }, [uid]);
+
   const accept = useCallback(
     (id: string, choice?: string) => {
       const issue = issues.find((i) => i.id === id);
       if (!editor || !issue) return;
+      settleRules("accept"); // the text the rules read, before the fix changes it
       track("suggestion_accepted", suggestionProps(issue));
       const { from, to } = issue;
       // A possible issue offers several replacements; `choice` is the one picked.
@@ -815,6 +873,7 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
       // Possible issues are never applied in bulk: the user decides each one.
       const chosen = issues.filter((i) => ids.includes(i.id) && !i.possible).sort((a, b) => b.from - a.from);
       ids = chosen.map((i) => i.id);
+      if (chosen.length) settleRules("accept");
       for (const i of chosen) track("suggestion_accepted", { ...suggestionProps(i), bulk: true });
       // Which edited paragraphs stay AI-checked is decided per paragraph by the transaction listener
       // (only those whose text was checked before the edit).
@@ -890,6 +949,9 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
 
   /** Forget what is shown (e.g. before opening another document); saved results stay. */
   const reset = useCallback(() => {
+    // The user leaves this document: its rules-read text is final.
+    void uploader.current!.settle(EDITOR_FIELD_ID, "blur");
+    rulesRead.current.clear();
     checked.current.clear();
     basicSeen.current.clear();
     history.current = [];

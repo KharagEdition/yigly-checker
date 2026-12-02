@@ -1,13 +1,17 @@
 // The instant check of the desktop app: grammar rules on this device (Harper for English, the Tibetan
 // rules for Tibetan, never mixed), run in a hidden window (label "rules"). It watches the live view,
 // and shortly after the field's text changes it checks the text and hands the answer to the Rust
-// session (`rules_result`), which shows the fixes until the AI check answers. No text leaves the
-// device; nothing is stored.
+// session (`rules_result`), which shows the fixes until the AI check answers. Checking needs no
+// network. While signed in and online, the FINAL text of a field the rules read, with the rules'
+// results, is sent to Yigly once it settles (createUploadWatcher below; owner decision 2026-12-02, so
+// rules and AI results can be compared): never each pause while typing, only changed paragraphs, and
+// offline or signed out nothing is sent or kept for later. Nothing is stored on this device.
 //
 // The rules are the shared code (shared/basic-check/), the same as the extension and the web editor.
 
 import type { BasicAnswer } from "../../../shared/basic-check/basic";
 import { importDictionaryWords, type HarperWordList } from "../../../shared/basic-check/harper-words";
+import type { RulesUploader, UploadTrigger } from "../../../shared/basic-check/rules-upload";
 import type { View } from "./types";
 
 /** Pause after the last change before the rules read the text (they are free and local). */
@@ -122,6 +126,61 @@ export function createWordList(importWords: ImportWords = importDictionaryWords)
       harper = h;
       imported = [];
       return follow();
+    },
+  };
+}
+
+/**
+ * Feeds the shared rules uploader (shared/basic-check/rules-upload.ts) from the core's views: `read`
+ * after each rules answer the core took, `onView` with every view. A field's final text settles
+ * when the user leaves the field or the app ('blur': the view's field id changes or goes), closes
+ * the card ('close'), when an AI check of the text the rules read starts ('ai_check'), or when Yigly
+ * writes into the field (a fix accepted, 'accept'); else 12 s after the last read ('idle', in the
+ * uploader). Signed out, everything pending is dropped. The core sends it (`upload_rules_results`),
+ * and only for fields in apps Yigly is still on for (rules_upload.rs).
+ */
+export function createUploadWatcher(uploader: Pick<RulesUploader, "update" | "settle" | "forget">) {
+  let last: View | null = null;
+  /** The text the rules last read in the current field (the uploader's pending text). */
+  let read = "";
+  const settle = (fieldId: string, trigger: UploadTrigger) => {
+    read = "";
+    void uploader.settle(fieldId, trigger).catch(() => {});
+  };
+  return {
+    signedIn: () => !!last?.signedIn,
+    /** The core took the rules' answer for `text` (rules_result said yes). */
+    read(text: string, answer: BasicAnswer) {
+      const id = last?.fieldId;
+      // Only while the field still holds it: an answer for another field's text is not this one's.
+      if (!last?.signedIn || !id || last.session.text !== text) return;
+      read = text;
+      uploader.update(id, text, answer);
+    },
+    onView(view: View | null) {
+      const prev = last;
+      last = view;
+      if (!view?.signedIn) {
+        read = "";
+        uploader.forget();
+        return;
+      }
+      if (!prev?.signedIn) return;
+      const was = prev.fieldId ?? null;
+      const now = view.fieldId ?? null;
+      if (was && was !== now) {
+        settle(was, "blur");
+        return;
+      }
+      if (!now) return;
+      if (prev.cardOpen && !view.cardOpen) {
+        settle(now, "close");
+      } else if (prev.session.status !== "checking" && view.session.status === "checking" && read && read === view.session.text) {
+        settle(now, "ai_check");
+      } else if (view.session.text !== prev.session.text && view.session.undoText != null && view.session.undoText === prev.session.text) {
+        // Yigly wrote into the field (a fix accepted, Accept all, a rewrite used).
+        settle(now, "accept");
+      }
     },
   };
 }

@@ -40,6 +40,7 @@ import com.kharagedition.yiglychecker.keyboard.core.KeyboardTheme
 import com.kharagedition.yiglychecker.keyboard.core.Throttle
 import com.kharagedition.yiglychecker.keyboard.core.TypingEngine
 import com.kharagedition.yiglychecker.service.GrammarAccessibilityService
+import com.kharagedition.yiglychecker.assistant.UploadTrigger
 import com.kharagedition.yiglychecker.utils.LocaleContextWrapper
 import com.kharagedition.yiglychecker.utils.withAppLocale
 import kotlinx.coroutines.CoroutineScope
@@ -143,13 +144,16 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
     override fun onStartInput(attribute: EditorInfo?, restarting: Boolean) {
         super.onStartInput(attribute, restarting)
         if (!::engine.isInitialized) return
+        // A new field (not the same one restarting): the last field's rules reading is final, under
+        // the last field's privacy, and the new field gets a new upload id.
+        if (!restarting) assistant.fieldLeft()
         val privacy = if (attribute == null) FieldPrivacy.NORMAL else FieldPrivacy.of(attribute.inputType, attribute.imeOptions)
         engine.privacy = privacy
         assistant.privacy = privacy
         KeyboardField.started(attribute?.packageName, privacy)
         if (!privacy.maySend && model.showingAssistant) {
             model.showingAssistant = false
-            assistant.panelClosed()
+            assistant.panelClosed(UploadTrigger.BLUR)
         }
     }
 
@@ -192,7 +196,10 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
         stopClipboardListener()
         if (model.showingAssistant) {
             model.showingAssistant = false
-            assistant.panelClosed()
+            assistant.panelClosed(UploadTrigger.BLUR)
+        } else {
+            // No idle timer left behind for a field the user has left.
+            assistant.fieldLeft()
         }
         lifecycleRegistry.currentState = Lifecycle.State.STARTED
     }

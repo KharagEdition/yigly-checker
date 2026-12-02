@@ -49,8 +49,18 @@ class WithServerEnglish(
 
     override suspend fun check(text: String): GrammarCheckResponse? = check(text, emptyList())
 
-    override suspend fun check(text: String, words: List<String>): GrammarCheckResponse? {
+    override suspend fun check(text: String, words: List<String>): GrammarCheckResponse? = run(text, words)?.response
+
+    /**
+     * The answer to show, and for the rules-results upload only what this device read
+     * ([DeviceRules.uploadOf]): the server's English answers are shown, never uploaded.
+     */
+    override suspend fun run(text: String, words: List<String>): InstantRun? {
         val result = device.basicCheck(text, words) ?: return null
+        return InstantRun(withServerEnglish(text, words, result), DeviceRules.uploadOf(text, result))
+    }
+
+    private suspend fun withServerEnglish(text: String, words: List<String>, result: DeviceRules.DeviceAnswer): GrammarCheckResponse {
         val response = result.answer.toResponse(text)
         if (result.englishChecked) return response
 

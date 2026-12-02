@@ -32,6 +32,7 @@ import com.kharagedition.yiglychecker.data.remote.dto.TranslateRequest
 import com.kharagedition.yiglychecker.data.remote.dto.TranslateResponse
 import com.kharagedition.yiglychecker.data.remote.dto.UpdateDocumentRequest
 import com.kharagedition.yiglychecker.data.remote.dto.UserStatsResponse
+import okhttp3.RequestBody
 import okhttp3.ResponseBody
 import retrofit2.Response
 import retrofit2.http.Body
@@ -171,6 +172,15 @@ interface YiglyCheckerApi {
     @POST("events")
     suspend fun sendEvents(
         @Body batch: EventBatch
+    ): Response<ResponseBody>
+
+    /**
+     * Rules results upload (shared/basic-check/rules-upload.ts): the final text the on-device rules
+     * checked, with their results. Signed in only; answers 202. Built by [com.kharagedition.yiglychecker.assistant.RulesUpload.toJson].
+     */
+    @POST("rules/results")
+    suspend fun sendRulesResults(
+        @Body body: RequestBody
     ): Response<ResponseBody>
 
     /** Thumbs, issues and comment on an AI result (or the app). Answers 201. Sign-in optional. */

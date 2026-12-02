@@ -4,6 +4,8 @@ import android.content.Context
 import android.util.Log
 import com.google.gson.Gson
 import com.kharagedition.yiglychecker.BuildConfig
+import com.kharagedition.yiglychecker.assistant.RulesRun
+import com.kharagedition.yiglychecker.assistant.RulesUpload
 import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckResponse
 import com.kharagedition.yiglychecker.data.remote.dto.HarperPlan
 import com.kharagedition.yiglychecker.data.remote.dto.QuickCheckAnswer
@@ -46,6 +48,10 @@ class DeviceRules(
 
     override suspend fun check(text: String, words: List<String>): GrammarCheckResponse? =
         basicCheck(text, words)?.answer?.toResponse(text)
+
+    /** The answer, and every result for the rules-results upload ([uploadOf]). */
+    override suspend fun run(text: String, words: List<String>): InstantRun? =
+        basicCheck(text, words)?.let { InstantRun(it.answer.toResponse(text), uploadOf(text, it)) }
 
     /**
      * The whole basic check of [text]: null for blank or over-long text, or when the rules bundle
@@ -90,6 +96,22 @@ class DeviceRules(
         const val SPELLING_RULE = "harper:spelling"
 
         private val gson = Gson()
+
+        /**
+         * What this device's rules found in [text], for the rules-results upload, as the web app and
+         * extension upload their basic check: every sure fix and every unsure place (Harper's misspelt
+         * words with their options), and the engine that read each language. Tibetan is always read
+         * here; English only when Harper on this phone read it ([DeviceAnswer.englishChecked]), so
+         * English paragraphs the device did not read (Harper unavailable: the server answered them)
+         * are not uploaded.
+         */
+        internal fun uploadOf(text: String, result: DeviceAnswer): RulesRun =
+            RulesRun(
+                text,
+                RulesUpload.fixesFromAnswer(result.answer),
+                if (result.englishChecked) mapOf("bo" to RulesUpload.ENGINE_TIBETAN, "en" to RulesUpload.ENGINE_HARPER)
+                else mapOf("bo" to RulesUpload.ENGINE_TIBETAN)
+            )
 
         private fun parseStrings(json: String): List<String> =
             runCatching { gson.fromJson(json, Array<String>::class.java)?.toList() }.getOrNull() ?: emptyList()

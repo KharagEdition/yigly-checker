@@ -96,6 +96,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardHost {
         model.showingAssistant = false
         model.showingEmoji = false
         model.showingClipboard = false  // clips don't stay on screen for the next field
+        // The rules' last text in this field is final: sent now if signed in and online, else dropped.
+        model.assistant.fieldLeft()
         model.assistant.panelClosed()
         // The Tibetan rules' JS context is not kept while the keyboard is hidden.
         model.assistant.releaseRules()
