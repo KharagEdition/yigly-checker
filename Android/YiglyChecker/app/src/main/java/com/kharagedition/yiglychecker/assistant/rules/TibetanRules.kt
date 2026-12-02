@@ -4,6 +4,8 @@ import android.content.Context
 import android.util.Log
 import com.kharagedition.yiglychecker.BuildConfig
 import com.dokar.quickjs.QuickJs
+import com.kharagedition.yiglychecker.assistant.RulesRun
+import com.kharagedition.yiglychecker.assistant.RulesUpload
 import com.google.gson.Gson
 import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckResponse
 import com.kharagedition.yiglychecker.data.remote.dto.QuickCheckAnswer
@@ -28,7 +30,20 @@ fun interface InstantCheck {
      * every answer as well.
      */
     suspend fun check(text: String, words: List<String>): GrammarCheckResponse? = check(text)
+
+    /**
+     * One run for the session: the answer to show and, when this check can say what it found for the
+     * rules-results upload ([com.kharagedition.yiglychecker.assistant.RulesUploader]), every result
+     * with the engine that read each language. A check that cannot leaves [InstantRun.upload] null
+     * and nothing is uploaded for it. An English engine on this device overrides this with
+     * `engines = mapOf("en" to "<its name>")`.
+     */
+    suspend fun run(text: String, words: List<String>): InstantRun? =
+        (if (words.isEmpty()) check(text) else check(text, words))?.let { InstantRun(it, null) }
 }
+
+/** [InstantCheck.run]'s answer: what to show, and what the rules found for the upload (null = nothing). */
+data class InstantRun(val response: GrammarCheckResponse, val upload: RulesRun?)
 
 /**
  * The Tibetan grammar rules, run on the device: the same TypeScript the extension, web app and
@@ -61,13 +76,21 @@ class TibetanRules(
 
     override suspend fun check(text: String): GrammarCheckResponse? = check(text, emptyList())
 
-    override suspend fun check(text: String, words: List<String>): GrammarCheckResponse? {
+    override suspend fun check(text: String, words: List<String>): GrammarCheckResponse? = run(text, words)?.response
+
+    /**
+     * Shows only the sure fixes (the app has no card for an unsure place with options yet;
+     * possibleIssues from the server are not shown either), and hands the upload every result, the
+     * unsure places as flags, read by [RulesUpload.ENGINE_TIBETAN].
+     */
+    override suspend fun run(text: String, words: List<String>): InstantRun? {
         val started = System.nanoTime()
         val answer = quickCheck(text, words) ?: return null
         log("check: ${answer.corrections.size} fixes, ${answer.possibleIssues.size} unsure, ${text.length} chars, ${(System.nanoTime() - started) / 1_000_000} ms")
-        // Only the sure fixes: the app has no card for an unsure place with options yet (possibleIssues
-        // from the server are not shown either).
-        return GrammarCheckResponse(original = text, language = "bo", corrections = answer.corrections)
+        return InstantRun(
+            response = GrammarCheckResponse(original = text, language = "bo", corrections = answer.corrections),
+            upload = RulesRun(text, RulesUpload.fixesFromAnswer(answer), mapOf("bo" to RulesUpload.ENGINE_TIBETAN))
+        )
     }
 
     /**

@@ -136,7 +136,7 @@ export const bo: Partial<Record<MessageKey, string>> = {
   "popup.autoCheck": "འབྲི་བཞིན་ཞིབ་བཤེར།", // web
   "popup.autoCheckHint": "འབྲི་མཚམས་བཞག་རྗེས་སྐར་ཆ་ ༥ ནས་ཡི་གེ་གཏོང་།",
   "popup.basicCheck": "འཕྲུལ་ཆས་འདིའི་ནང་དབྱིན་ཡིག་དང་བོད་ཡིག་གི་རྨང་གཞིའི་ཞིབ་བཤེར།",
-  "popup.basicCheckHint": "འབྲི་བཞིན་པའི་སྐབས་བརྡ་སྤྲོད་ཀྱི་ནོར་འཁྲུལ་ཕལ་ཆེ་བའི་འོག་ཐིག་འཐེན། རིན་མེད་ཡིན་ལ་ཡི་གེ་ཁྱེད་ཀྱི་དྲ་བཤར་ཆས་ནང་དུ་སྡོད།",
+  "popup.basicCheckHint": "འབྲི་བཞིན་པའི་སྐབས་བརྡ་སྤྲོད་ཀྱི་ནོར་འཁྲུལ་ཕལ་ཆེ་བའི་འོག་ཐིག་འཐེན། རིན་མེད་ཡིན།",
   "popup.options": "སྒྲིག་འགོད།",
   "plan.free": "Free", // web
   "plan.starter": "Starter", // web

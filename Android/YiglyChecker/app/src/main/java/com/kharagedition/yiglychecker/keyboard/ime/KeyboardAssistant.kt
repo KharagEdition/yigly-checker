@@ -21,6 +21,8 @@ import com.kharagedition.yiglychecker.assistant.AssistantTab
 import com.kharagedition.yiglychecker.assistant.CheckSession
 import com.kharagedition.yiglychecker.assistant.RewriteMode
 import com.kharagedition.yiglychecker.assistant.TextEdit
+import com.kharagedition.yiglychecker.assistant.UploadTrigger
+import com.kharagedition.yiglychecker.service.utils.RulesUploads
 import com.kharagedition.yiglychecker.assistant.rules.TibetanRules
 import com.kharagedition.yiglychecker.data.analytics.Analytics
 import com.kharagedition.yiglychecker.data.dictionary.PersonalDictionary
@@ -71,7 +73,10 @@ class KeyboardAssistant(
     val session = CheckSession(
         repository, scope, events = Analytics, instant = TibetanRules.shared(context),
         // The same personal dictionary as the app (one copy in this process's prefs).
-        dictionary = PersonalDictionary.shared(context)
+        dictionary = PersonalDictionary.shared(context),
+        // The rules' final reading of the field, when signed in and online (never from a private
+        // field: see [privacy]). Not with the debug demo backend.
+        rulesUpload = if (BuildConfig.DEBUG && overlayPrefs.useDemoBackend) null else RulesUploads.shared(context)
     )
 
     /** The plan, read fresh each time the panel opens (KBD-8, as iOS). */
@@ -114,6 +119,8 @@ class KeyboardAssistant(
             field = value
             // No "Add to dictionary" and no dismissal counting where nothing may be learned.
             session.dictionaryActions = value.mayLearn
+            // Nothing uploaded from a password, incognito, no-learning or number field (drops anything pending).
+            session.rulesUploadAllowed = value.maySend
         }
 
     /**
@@ -151,10 +158,21 @@ class KeyboardAssistant(
         source = null
     }
 
-    /** The panel closed or the keyboard went away. */
-    fun panelClosed() {
-        session.reset()
+    /**
+     * The panel closed ([UploadTrigger.CLOSE], the user's tap) or the keyboard went away
+     * ([UploadTrigger.BLUR]): the rules' last reading of the field is final.
+     */
+    fun panelClosed(trigger: UploadTrigger = UploadTrigger.CLOSE) {
+        session.reset(trigger)
         source = null
+    }
+
+    /**
+     * The keyboard started on another field, or went away with the panel closed: whatever the rules
+     * read is final, and the next field gets its own upload id (never one id across apps or fields).
+     */
+    fun fieldLeft() {
+        session.newUploadField(UploadTrigger.BLUR)
     }
 
     fun select(tab: AssistantTab) {

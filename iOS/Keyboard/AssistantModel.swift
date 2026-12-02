@@ -101,6 +101,14 @@ final class AssistantModel: ObservableObject {
     private var english: EnglishQuickCheck!
     /// "Check while typing" (off by default): the same rules, on a typing pause, outside the panel.
     private var typing: TypingRules!
+    /// Sends the final text the rules above read, with their results, to POST /v1/rules/results when
+    /// signed in, online and with Full Access (YiglyCore `RulesUploader`, tested): once the field's
+    /// text settles (12 s idle, the AI check, accept, close, the keyboard going away), never per pause.
+    /// Offline or signed out nothing is sent or kept. Never for a private field.
+    private var uploader: RulesUploader!
+    private let network = NetworkStatus()
+    /// Opaque id of the field session (a new one each time the keyboard appears); never a name or URL.
+    private var fieldId = UUID().uuidString
     /// Closes the panel ("All done" › Close). Set by the keyboard model.
     var onClose: (() -> Void)?
     private var task: Task<Void, Never>?
@@ -129,17 +137,27 @@ final class AssistantModel: ObservableObject {
                 }
             },
             // The Tibetan rules on this device and the server's English rules (new English sentences
-            // only; cached ones answer at once), leaving the dictionary words alone too.
-            instant: { [rules] text in
-                let tibetan = await rules.check(text)
+            // only; cached ones answer at once), leaving the dictionary words alone too. The AI check
+            // of the same text has started, so the device rules' answer is final for the upload at
+            // once (only the Tibetan rules run here; the server's English answer is not uploaded).
+            instant: { [weak self] text in
+                let tibetan = await self?.rulesAnswer(text, settle: .aiCheck)
                 let english = await english.check(text)
                 return InstantAnswer.merge(text, tibetan: tibetan, english: english).map(dictionary.filtered)
             },
             events: { [analytics] event, props in analytics.track(event, props, screen: Self.screen) },
             message: Self.message(for:),
             failed: { [weak self] in self?.trackError($0) })
-        typing = TypingRules(instant: { [rules] text in await rules.check(text).map(dictionary.filtered) },
+        typing = TypingRules(instant: { [weak self] text in await self?.rulesAnswer(text, settle: nil) },
                              english: english, filter: dictionary.filtered)
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
+        uploader = RulesUploader(
+            appVersion: version,
+            // Only the Tibetan rules run on this device: English paragraphs were not checked here.
+            languages: [.bo],
+            send: { [api] in try await api.uploadRulesResults($0) },
+            isOnline: { [weak self, network] in network.isOnline && (self?.host?.hasFullAccess ?? false) },
+            isSignedIn: { [api] in api.isSignedIn })
         typing.onChange = { [weak self] in
             guard let self else { return }
             self.typingCount = self.typing.count
@@ -163,6 +181,28 @@ final class AssistantModel: ObservableObject {
         // A new field: the English answers of the last one are not kept.
         english.reset()
         english.clearCache()
+        fieldId = UUID().uuidString
+    }
+
+    /// The Tibetan rules on this device for `text` (dictionary words left alone), as Review and
+    /// "Check while typing" show them. The whole answer (sure fixes and unsure places) goes to the
+    /// upload; `settle` sends it at once instead of after the idle time.
+    private func rulesAnswer(_ text: String, settle trigger: RulesUpload.Trigger?) async -> GrammarCheckResponse? {
+        guard let answer = await rules.quickCheck(text) else { return nil }
+        let response = dictionary.filtered(TibetanRules.response(for: answer))
+        // Never a private field (the callers already skip them; checked again here).
+        if host?.fieldPrivacy.maySend == true {
+            uploader.update(fieldId, text: text,
+                            fixes: RulesUpload.fixes(corrections: response.corrections,
+                                                     possibleIssues: answer.possibleIssues))
+            if let trigger { uploader.settle(fieldId, trigger) }
+        }
+        return response
+    }
+
+    /// The keyboard is going away (the user left the field): the rules' last text is final now.
+    func fieldLeft() {
+        uploader.settleAll(.blur)
     }
 
     // MARK: - Opening
@@ -184,6 +224,7 @@ final class AssistantModel: ObservableObject {
     /// The panel closed or the keyboard went away. An open 👎 sheet still sends its 👎.
     /// The next opening checks again, as Android resets its session.
     func panelClosed() {
+        uploader.settle(fieldId, .close)
         cancel()
         feedback.dismiss()
         review.reset()
@@ -307,6 +348,7 @@ final class AssistantModel: ObservableObject {
 
     func apply(_ correction: GrammarCorrection) {
         guard let host else { return }
+        uploader.settle(fieldId, .accept)
         review.accept(correction, in: host.document) { self.currentSource(host)?.text }
     }
 
@@ -316,6 +358,7 @@ final class AssistantModel: ObservableObject {
     }
 
     func applyAll() {
+        uploader.settle(fieldId, .accept)
         review.acceptAll(replace: { self.replace($0, with: $1) },
                          currentText: { self.host.flatMap { self.currentSource($0) }?.text })
     }

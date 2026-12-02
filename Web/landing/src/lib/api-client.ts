@@ -217,6 +217,14 @@ class ApiClient {
     return this.aiKept<GrammarCheckResponse & AiCall>("/v1/grammar/check-v2", data);
   }
 
+  /**
+   * The instant check's final text and rule results (lib/rulesUpload.ts; JSON body of a
+   * RulesUploadBatch). `keepalive` lets a send started on pagehide finish after the page is gone.
+   */
+  async uploadRulesResults(body: string, keepalive: boolean): Promise<void> {
+    await this.send("/v1/rules/results", { method: "POST", body, keepalive });
+  }
+
   // Tone
   async adjustTone(data: ToneAdjustRequest): Promise<ToneAdjustResponse & AiCall> {
     return this.ai<ToneAdjustResponse>("/v1/tone/adjust", data);

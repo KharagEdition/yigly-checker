@@ -6,7 +6,7 @@ import { h, render } from "preact";
 import { ContentEditableAdapter } from "../adapters/contenteditable";
 import { TextareaAdapter } from "../adapters/textarea";
 import type { EditorAdapter } from "../adapters/types";
-import { MAX_TOOL_CHARS, type CheckReply, type Tone, type Versions, type WorkerError, type WorkerResult } from "../bg/wire";
+import { MAX_TOOL_CHARS, type CheckReply, type SettleTrigger, type Tone, type Versions, type WorkerError, type WorkerResult } from "../bg/wire";
 import { bareRating, draftRating, openDraft, payload, type Draft } from "../core/feedback";
 import { emptyTool, defaultTarget, type Tab, type ToolState, type ToolTab } from "../overlay/Tools";
 import * as place from "../core/placement";
@@ -57,6 +57,11 @@ export interface ControllerOptions {
   alive?: () => boolean;
   /** The personal dictionary's words and dismissal counts (storage.local, written by the worker). */
   dictionary?: () => DictionaryView;
+  /**
+   * False where the rules upload must never see the text (incognito: content.ts passes
+   * !browser.extension.inIncognitoContext): the field id is then never sent. Default: true.
+   */
+  rulesUpload?: () => boolean;
   doc?: Document;
 }
 
@@ -114,6 +119,14 @@ export class Controller {
   private inFlight = false;
   /** The newest check asked for while one was in flight: sent when that one is answered. */
   private queued: CheckRequest | null = null;
+  /** The field the queued check is for (its opaque id, for the rules upload). */
+  private queuedField: string | null = null;
+  /**
+   * Fields (their opaque ids) whose text the basic check read since they last settled: the worker
+   * may hold their final text for the rules upload (bg/rules-upload.ts), so blur, accept and close
+   * tell it. Other fields send nothing on blur.
+   */
+  private readonly unsettled = new Set<string>();
   /** The extension went away under this page: only "reload the page" is left to say. */
   private orphaned = false;
   /** Yigly is writing into the field (its input events are not the user's typing). */
@@ -156,6 +169,7 @@ export class Controller {
     d.addEventListener("scroll", this.schedule, true);
     d.addEventListener("mousemove", this.onMouseMove, true);
     d.addEventListener("keydown", this.onKeyDown, true);
+    d.addEventListener("visibilitychange", this.onVisibility);
     d.defaultView?.addEventListener("resize", this.schedule);
     // A field that already has focus when the script loads.
     const a = deepActive(d);
@@ -243,6 +257,8 @@ export class Controller {
     if (this.hoverClose) clearTimeout(this.hoverClose);
     this.hoverOpen = this.hoverClose = null;
     this.assist.fieldGone();
+    // Paused or turned off for this site: whatever the basic check read here is dropped, not sent.
+    this.forgetRules();
     if (this.field) {
       this.session.park(this.field.key);
       this.field.adapter.dispose();
@@ -282,6 +298,8 @@ export class Controller {
     // Another field: the selection popup belongs to the old one and closes (§5.3).
     this.assist.fieldGone();
     if (this.field) {
+      // The user left the old field for this one: its text is final.
+      this.settleRules("blur");
       this.session.park(this.field.key);
       this.field.adapter.dispose();
       this.unwatch();
@@ -378,6 +396,7 @@ export class Controller {
     d.removeEventListener("scroll", this.schedule, true);
     d.removeEventListener("mousemove", this.onMouseMove, true);
     d.removeEventListener("keydown", this.onKeyDown, true);
+    d.removeEventListener("visibilitychange", this.onVisibility);
     d.defaultView?.removeEventListener("resize", this.schedule);
     this.assist.fieldGone();
     if (this.field) {
@@ -401,9 +420,39 @@ export class Controller {
     setTimeout(() => {
       const a = deepActive(this.doc);
       if (this.field && a && (this.field.el === a || this.field.el.contains(a))) return;
-      if (!this.inCard) this.deactivate();
+      if (!this.inCard) {
+        this.settleRules("blur");
+        this.deactivate();
+      }
     }, 0);
   };
+
+  /** The tab was hidden (switched away, minimised, closing): the field's text is final. */
+  private readonly onVisibility = () => {
+    if (this.doc.visibilityState === "hidden") this.settleRules("blur");
+  };
+
+  /**
+   * Tells the worker that the field's text is final (bg/rules-upload.ts): signed in and online it
+   * uploads the text the basic check last read there, once. Only for a field the basic check read
+   * since it last settled; the id is opaque (never the URL or the field's name).
+   */
+  private settleRules(trigger: SettleTrigger, fieldId: string | null = this.textKey()): void {
+    if (!fieldId || this.orphaned || !this.unsettled.delete(fieldId)) return;
+    void this.opts.ask({ action: "rulesSettle", fieldId, trigger });
+  }
+
+  /** Tells the worker to drop every pending text of this frame's fields (paused, site off). */
+  private forgetRules(): void {
+    if (this.orphaned) return;
+    for (const fieldId of this.unsettled) void this.opts.ask({ action: "rulesForget", fieldId });
+    this.unsettled.clear();
+  }
+
+  /** The field's id for the rules upload, or null where the text must never be uploaded (incognito). */
+  private uploadId(): string | null {
+    return this.opts.rulesUpload?.() === false ? null : this.textKey();
+  }
 
   private readonly onTrusted = (e: Event) => {
     const t = targetOf(e);
@@ -454,6 +503,7 @@ export class Controller {
     if (e.key === "Escape" && this.cardOpen) {
       const fromCard = this.inCardFocus();
       this.cardOpen = false;
+      this.settleRules("close");
       this.focusIssue = null;
       this.schedule();
       if (fromCard) this.field?.el.focus();
@@ -520,7 +570,11 @@ export class Controller {
     if (text === this.basicText || this.checkOrphaned()) return;
     // Marks the text as being checked, so a pause in typing does not ask again meanwhile.
     this.basicText = text;
-    const res = await this.opts.ask<CheckAnswer>({ action: "basic", text });
+    // The field's opaque id: signed in, the worker keeps this run for the rules upload until the
+    // text settles (bg/rules-upload.ts).
+    const fieldId = this.uploadId();
+    const res = await this.opts.ask<CheckAnswer>(fieldId ? { action: "basic", text, fieldId } : { action: "basic", text });
+    if (res.ok && fieldId) this.unsettled.add(fieldId);
     if (!res.ok || this.orphaned || !this.settings().basicCheck) return;
     // Not taken (a full check started meanwhile, or the user typed): forget the run, so a full
     // check that then fails lets the basic check run on this text again (armBasic skips basicText).
@@ -558,21 +612,27 @@ export class Controller {
     // The session already ignores the answer to an older job, so it would only cost words.
     if (this.inFlight) {
       this.queued = first;
+      this.queuedField = this.uploadId();
       this.schedule();
       return;
     }
     if (this.checkOrphaned()) return;
     this.inFlight = true;
     let req: CheckRequest | null = first;
+    // With the field's id the worker settles the rules upload of that field ('ai_check').
+    let fieldId = this.uploadId();
     this.schedule();
     while (req) {
-      const res = await this.opts.ask<CheckReply>({ action: "check", text: req.part });
+      if (fieldId) this.unsettled.delete(fieldId);
+      const res = await this.opts.ask<CheckReply>(fieldId ? { action: "check", text: req.part, fieldId } : { action: "check", text: req.part });
       if (res.ok) this.signedOut = false;
       req = this.session.finishCheck(req, this.toOutcome(res));
       if (!req && this.queued) {
         // Skip a waiting request the user has typed over since (its answer would be thrown away).
         req = this.session.isCurrent(this.queued) ? this.queued : null;
+        fieldId = this.queuedField;
         this.queued = null;
+        this.queuedField = null;
       }
     }
     this.inFlight = false;
@@ -617,6 +677,7 @@ export class Controller {
     // whose answer replaces them.
     const onlyBasic = s.issues.length > 0 && s.issues.every((i) => i.basic) && !(s.status === "ready" && s.checkedText === s.text);
     if ((s.issues.length > 0 && !onlyBasic) || this.cardOpen) {
+      if (this.cardOpen) this.settleRules("close");
       this.cardOpen = !this.cardOpen;
       this.focusIssue = null;
       this.schedule();
@@ -681,6 +742,7 @@ export class Controller {
     const ok = await this.acceptOne(id, choice);
     this.busy = false;
     this.notice = ok ? null : this.failNote();
+    if (ok) this.settleRules("accept");
     if (ok && this.focusIssue === id) {
       this.focusIssue = null;
       this.cardOpen = false;
@@ -694,11 +756,16 @@ export class Controller {
     this.schedule();
     const depth = this.session.undoDepth();
     let failed = 0;
+    let done = 0;
     // One at a time, last in the text first; a fix the editor refuses stays in the list (plan §4).
-    for (const id of this.session.issueIdsBackToFront()) if (!(await this.acceptOne(id))) failed++;
+    for (const id of this.session.issueIdsBackToFront()) {
+      if (await this.acceptOne(id)) done++;
+      else failed++;
+    }
     this.session.squashUndo(depth);
     this.busy = false;
     this.notice = failed > 0 ? this.failNote() : null;
+    if (done > 0) this.settleRules("accept");
     this.syncText();
   };
 
@@ -1185,6 +1252,7 @@ export class Controller {
           close: () => {
             if (this.orphaned) return this.teardown();
             if (this.draft) this.draftClose();
+            if (this.cardOpen) this.settleRules("close");
             this.cardOpen = false;
             this.focusIssue = null;
             this.notice = null;

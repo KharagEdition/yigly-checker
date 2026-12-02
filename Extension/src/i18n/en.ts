@@ -156,7 +156,7 @@ export const en = {
   "popup.autoCheck": "Check while I type",
   "popup.autoCheckHint": "Sends the text 5 seconds after you stop typing.",
   "popup.basicCheck": "Basic check on this device (English and Tibetan)",
-  "popup.basicCheckHint": "Underlines common grammar mistakes as you type. Free, and the text stays in your browser.",
+  "popup.basicCheckHint": "Underlines common grammar mistakes as you type. Free. While you are signed in and online, the final text and what the rules found are kept with your checks (see the privacy policy).",
   "popup.options": "Settings",
   "plan.free": "Free",
   "plan.starter": "Starter",
