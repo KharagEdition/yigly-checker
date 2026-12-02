@@ -5,7 +5,12 @@
 // Sync is by operations, never by overwriting: a change made here is applied to the copy at once
 // (optimistic) and queued; the queue goes to POST /v1/user/dictionary when signed in, in batches of
 // at most 100 adds and 100 removes, and the account's answer becomes the copy (with anything still
-// queued applied on top). Signed out, the list is this device's only. On sign-in the device's words
+// queued applied on top). Signed out, the list is this device's only.
+//
+// The account's plan sets how many words the list may hold (the server's `limit`: free 100, starter
+// 5,000, premium 50,000); it is stored with the copy and local adds stop there. Once the copy is the
+// signed-in account's (version > 0), reads and writes send `since: version` and the server may answer
+// with only the changes since then, which are applied to the copy. On sign-in the device's words
 // are added to the account (a union: nothing is removed). Signing out clears the copy (the account
 // keeps its words) and the dismissal counts, so the next person to sign in on this browser does
 // not get them.
@@ -16,6 +21,7 @@
 import { importDictionaryWords, type HarperWordList } from "../../../shared/basic-check/harper-words";
 import {
   answerOffer as answerOfferState,
+  applyListChanges,
   applyListOps,
   DICTIONARY_LIMITS,
   noteDismissal as noteDismissalState,
@@ -29,6 +35,7 @@ import {
   DISMISSALS_KEY,
   emptyDictionary,
   parseDictionary,
+  parseLimit,
   parseDismissals,
   type DictionaryProblem,
   type OfferAnswer,
@@ -59,25 +66,73 @@ export interface DictionaryDeps {
 
 export type ChangeResult = { ok: true; data: { word: string } } | { ok: false; error: { kind: "bad_request"; code: DictionaryProblem } };
 
-interface ServerList {
-  words: string[];
-  version: number;
-}
+/**
+ * The account's answer, GET or POST: the whole list (`full`), or only the changes since the version
+ * the request sent. `limit` is null when the server did not say (an older server). `rejected` holds
+ * the normalised words a POST refused (any reason).
+ */
+export type ServerList =
+  | { full: true; words: string[]; version: number; limit: number | null; rejected: string[] }
+  | { full: false; changes: { add: string[]; remove: string[] }; version: number; limit: number | null; rejected: string[] };
 
-/** The account's answer: `{ words, version }` with valid words only. Null for anything else. */
-export function parseServerList(data: unknown): ServerList | null {
+const LIST_CAP = DICTIONARY_LIMITS.maxWords;
+
+/**
+ * Reads the account's answer, keeping valid words only. `{ words, version }` with no `full` (an older
+ * server) is the whole list. Changes are taken only when the request sent `since` (`incremental`).
+ * Null for anything else.
+ */
+export function parseServerList(data: unknown, incremental = false): ServerList | null {
   if (!data || typeof data !== "object") return null;
   const r = data as Record<string, unknown>;
-  if (!Array.isArray(r.words) || typeof r.version !== "number" || !Number.isSafeInteger(r.version) || r.version < 0) return null;
-  return { words: cleanWords(r.words), version: r.version };
+  if (typeof r.version !== "number" || !Number.isSafeInteger(r.version) || r.version < 0) return null;
+  const limit = parseLimit(r.limit);
+  const rejected = Array.isArray(r.rejected)
+    ? cleanWords(
+        r.rejected.map((x) => (x && typeof x === "object" ? (x as Record<string, unknown>).word : null)),
+        LIST_CAP,
+      )
+    : [];
+  if (r.full !== false) {
+    if (!Array.isArray(r.words)) return null;
+    return { full: true, words: cleanWords(r.words), version: r.version, limit, rejected };
+  }
+  if (!incremental) return null;
+  const c = r.changes && typeof r.changes === "object" ? (r.changes as Record<string, unknown>) : null;
+  if (!c || !Array.isArray(c.add) || !Array.isArray(c.remove)) return null;
+  return { full: false, changes: { add: cleanWords(c.add), remove: cleanWords(c.remove) }, version: r.version, limit, rejected };
 }
 
 const without = (list: readonly string[], word: string) => list.filter((w) => w !== word);
 
-/** `words` with the queued changes applied (removes, then adds), as the account will have them. */
+/**
+ * `words` with the queued changes applied (removes, then adds), as the account will have them. No
+ * limit here: each queued add was taken under the limit when made, and one the account refuses is
+ * dropped when its answer comes.
+ */
 function withPending(words: readonly string[], pending: StoredDictionary["pending"]): string[] {
-  return applyListOps(words, pending).words;
+  return applyListChanges(words, pending);
 }
+
+/**
+ * The copy after the account's answer to a request built on `d`, with `pending` (still to send) on
+ * top. A full answer replaces the account's part. Changes are applied to the copy, and so are the
+ * adds this request sent that came back refused: they were added here at once and the account's
+ * change log never mentions them.
+ */
+function merge(d: StoredDictionary, list: ServerList, pending: StoredDictionary["pending"], sentAdds: readonly string[], syncedAt: number): StoredDictionary {
+  let words: string[];
+  if (list.full) {
+    words = list.words;
+  } else {
+    const refused = sentAdds.filter((w) => list.rejected.includes(w));
+    words = applyListChanges(d.words, { add: list.changes.add, remove: [...list.changes.remove, ...refused] });
+  }
+  return { words: withPending(words, pending), limit: list.limit ?? d.limit, version: list.version, pending, syncedAt };
+}
+
+/** `since` for a request built on `d`: its version when the copy is the account's, else none. */
+const sinceOf = (d: StoredDictionary): number | undefined => (d.version > 0 ? d.version : undefined);
 
 export function createDictionary(deps: DictionaryDeps) {
   const now = deps.now ?? Date.now;
@@ -131,9 +186,11 @@ export function createDictionary(deps: DictionaryDeps) {
       if (!(await signedIn())) return false;
       const add = d.pending.add.slice(0, DICTIONARY_LIMITS.maxOpsPerSync);
       const remove = d.pending.remove.slice(0, DICTIONARY_LIMITS.maxOpsPerSync);
-      const body: { add?: string[]; remove?: string[] } = {};
+      const body: { add?: string[]; remove?: string[]; since?: number } = {};
       if (add.length) body.add = add;
       if (remove.length) body.remove = remove;
+      const since = sinceOf(d);
+      if (since !== undefined) body.since = since;
       const res = await deps.api.call<unknown>(ENDPOINTS.dictionary, "POST", body);
       const rest = { add: d.pending.add.slice(add.length), remove: d.pending.remove.slice(remove.length) };
       if (!res.ok) {
@@ -147,9 +204,10 @@ export function createDictionary(deps: DictionaryDeps) {
         }
         return false; // signed out, network, rate limit: try again later
       }
-      const list = parseServerList(res.data);
+      const list = parseServerList(res.data, since !== undefined);
       if (!list) return false;
-      d = { words: withPending(list.words, rest), version: list.version, pending: rest, syncedAt: now() };
+      // Queued words are normalised already (change(), parseDictionary).
+      d = merge(d, list, rest, add, now());
       await save(d);
     }
     return true;
@@ -160,12 +218,13 @@ export function createDictionary(deps: DictionaryDeps) {
     triedAt = now();
     if (!(await signedIn())) return;
     if (!(await flushInner())) return;
-    const res = await deps.api.call<unknown>(ENDPOINTS.dictionary, "GET");
-    if (!res.ok) return;
-    const list = parseServerList(res.data);
-    if (!list) return;
     const d = await load();
-    await save({ words: withPending(list.words, d.pending), version: list.version, pending: d.pending, syncedAt: now() });
+    const since = sinceOf(d);
+    const res = await deps.api.call<unknown>(ENDPOINTS.dictionary, "GET", undefined, undefined, since === undefined ? undefined : { since });
+    if (!res.ok) return;
+    const list = parseServerList(res.data, since !== undefined);
+    if (!list) return;
+    await save(merge(d, list, d.pending, [], now()));
   }
 
   /** Sends the queue in the background; the caller does not wait for the account. */
@@ -179,7 +238,8 @@ export function createDictionary(deps: DictionaryDeps) {
     const word = check.word;
     const result = await serial(async (): Promise<ChangeResult> => {
       const d = await load();
-      const next = applyListOps(d.words, op === "add" ? { add: [word] } : { remove: [word] });
+      // Adds stop at the account's limit; a list over it (the plan went down) keeps every word.
+      const next = applyListOps(d.words, op === "add" ? { add: [word] } : { remove: [word] }, d.limit);
       const refused = next.rejected[0];
       if (refused) return { ok: false, error: { kind: "bad_request", code: refused.problem } };
       // Signed out the copy is the whole list: on sign-in all of it goes to the account (signedIn below).

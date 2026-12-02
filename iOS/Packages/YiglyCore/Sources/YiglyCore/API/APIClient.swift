@@ -199,15 +199,17 @@ public final class APIClient: @unchecked Sendable {
 
     // MARK: - Personal dictionary
 
-    /// GET /v1/user/dictionary: the account's words and the list's version.
-    public func getDictionary() async throws -> DictionaryList {
-        try await get("user/dictionary")
+    /// GET /v1/user/dictionary: the account's words, the list's version and the plan's limit.
+    /// With `since` (the version this device has) the answer may carry only what changed since.
+    public func getDictionary(since: Int? = nil) async throws -> DictionaryList {
+        try await get(since.map { "user/dictionary?since=\($0)" } ?? "user/dictionary")
     }
 
     /// POST /v1/user/dictionary with set operations (≤ 100 adds and ≤ 100 removes; the caller
-    /// batches). Adding a word that is there, or removing one that is not, does nothing.
-    public func updateDictionary(add: [String], remove: [String]) async throws -> DictionaryUpdate {
-        try await send("user/dictionary", body: DictionaryOpsRequest(add: add, remove: remove))
+    /// batches). Adding a word that is there, or removing one that is not, does nothing. With
+    /// `since` the answer may carry only what changed since that version.
+    public func updateDictionary(add: [String], remove: [String], since: Int? = nil) async throws -> DictionaryUpdate {
+        try await send("user/dictionary", body: DictionaryOpsRequest(add: add, remove: remove, since: since))
     }
 
     // MARK: - Account deletion
@@ -260,7 +262,14 @@ public final class APIClient: @unchecked Sendable {
     // MARK: - Plumbing
 
     private func makeRequest(_ path: String, method: String = "POST", body: Data?) -> URLRequest {
-        var request = URLRequest(url: baseURL.appendingPathComponent(path))
+        // A query ("user/dictionary?since=3") must not be escaped into the path.
+        let parts = path.split(separator: "?", maxSplits: 1, omittingEmptySubsequences: false)
+        var url = baseURL.appendingPathComponent(String(parts[0]))
+        if parts.count == 2, var components = URLComponents(url: url, resolvingAgainstBaseURL: false) {
+            components.percentEncodedQuery = String(parts[1])
+            url = components.url ?? url
+        }
+        var request = URLRequest(url: url)
         request.httpMethod = method
         if let body {
             request.httpBody = body

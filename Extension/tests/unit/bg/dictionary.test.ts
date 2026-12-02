@@ -24,36 +24,82 @@ function area(initial: Record<string, unknown> = {}) {
   };
 }
 
-/** A mock account: GET and POST /v1/user/dictionary as the backend contract says. */
-function account(words: string[] = [], opts: { signedIn?: boolean } = {}) {
-  const state = { words: [...words], version: 1, signedIn: opts.signedIn ?? true, fail: null as null | "network" | { kind: "bad_request"; code: string } };
-  const calls: { method: string; body?: { add?: string[]; remove?: string[] } }[] = [];
-  const call = vi.fn(async (path: string, method: "GET" | "POST", body?: unknown): Promise<WorkerResult<unknown>> => {
+type Body = { add?: string[]; remove?: string[]; since?: number };
+
+/**
+ * A mock account: GET and POST /v1/user/dictionary as the backend contract says. `limit` is the
+ * plan's (null: an older server that answers `{ words, version }` only). With `since` it answers
+ * with the changes since then while its log covers that version (`logFrom`), else the whole list.
+ */
+function account(words: string[] = [], opts: { signedIn?: boolean; limit?: number | null } = {}) {
+  const state = {
+    words: [...words],
+    version: 1,
+    limit: opts.limit === undefined ? 50_000 : opts.limit,
+    signedIn: opts.signedIn ?? true,
+    fail: null as null | "network" | { kind: "bad_request"; code: string },
+    /** The oldest version the change log still covers. */
+    logFrom: 1,
+  };
+  /** The list at each version (the change log). */
+  const history = new Map<number, string[]>([[1, [...words]]]);
+  const calls: { method: string; body?: Body; query?: { since: number } }[] = [];
+  /** What each answer was: the whole list or the changes. */
+  const answers: ("full" | "changes")[] = [];
+  /** Another device changes the list. */
+  const elsewhere = (add: string[], remove: string[] = []) => {
+    state.words = state.words.filter((w) => !remove.includes(w));
+    for (const w of add) if (!state.words.includes(w)) state.words.push(w);
+    state.version++;
+    history.set(state.version, [...state.words]);
+  };
+  const answer = (since: number | undefined, rejected?: { word: string; problem: string }[]) => {
+    const extra = rejected ? { rejected } : {};
+    if (state.limit === null) return { words: [...state.words], version: state.version, ...extra };
+    const old = since === undefined || since < state.logFrom ? undefined : history.get(since);
+    const base = { version: state.version, count: state.words.length, limit: state.limit, ...extra };
+    if (!old) {
+      answers.push("full");
+      return { full: true, words: [...state.words], ...base };
+    }
+    answers.push("changes");
+    return { full: false, changes: { add: state.words.filter((w) => !old.includes(w)), remove: old.filter((w) => !state.words.includes(w)) }, ...base };
+  };
+  const call = vi.fn(async (path: string, method: "GET" | "POST", body?: unknown, _id?: string, query?: { since: number }): Promise<WorkerResult<unknown>> => {
     expect(path).toBe(ENDPOINTS.dictionary);
-    calls.push({ method, body: body as { add?: string[]; remove?: string[] } });
+    calls.push({ method, body: body as Body, ...(query ? { query } : {}) });
     if (!state.signedIn) return { ok: false, error: { kind: "signed_out" } };
     if (state.fail) return { ok: false, error: typeof state.fail === "string" ? { kind: state.fail } : state.fail };
     if (method === "POST") {
-      const b = body as { add?: string[]; remove?: string[] };
+      const b = body as Body;
       expect((b.add ?? []).length).toBeLessThanOrEqual(100);
       expect((b.remove ?? []).length).toBeLessThanOrEqual(100);
+      const before = [...state.words];
       state.words = state.words.filter((w) => !(b.remove ?? []).includes(w));
-      for (const w of b.add ?? []) if (!state.words.includes(w)) state.words.push(w);
-      state.version++;
-      return { ok: true, data: { words: [...state.words], version: state.version, rejected: [] } };
+      const rejected: { word: string; problem: string }[] = [];
+      for (const w of b.add ?? []) {
+        if (state.words.includes(w)) continue;
+        if (state.limit !== null && state.words.length >= state.limit) rejected.push({ word: w, problem: "list_full" });
+        else state.words.push(w);
+      }
+      if (before.join() !== state.words.join()) {
+        state.version++;
+        history.set(state.version, [...state.words]);
+      }
+      return { ok: true, data: answer(b.since, rejected) };
     }
-    return { ok: true, data: { words: [...state.words], version: state.version } };
+    return { ok: true, data: answer(query?.since) };
   });
   const store = {
     refresh: async () => (state.signedIn ? "refresh-1" : null),
     access: async () => (state.signedIn ? "access-1" : null),
   };
-  return { state, calls, api: { call } as never, store };
+  return { state, calls, answers, elsewhere, api: { call } as never, store };
 }
 
-function setup(opts: { words?: string[]; signedIn?: boolean; stored?: Record<string, unknown> } = {}) {
+function setup(opts: { words?: string[]; signedIn?: boolean; limit?: number | null; stored?: Record<string, unknown> } = {}) {
   const storage = area(opts.stored);
-  const acct = account(opts.words, { signedIn: opts.signedIn });
+  const acct = account(opts.words, { signedIn: opts.signedIn, limit: opts.limit });
   let t = 1_000_000;
   const dict = createDictionary({ area: storage, api: acct.api, store: acct.store, now: () => t });
   const stored = () => parseDictionary(storage.data[DICTIONARY_KEY]);
@@ -66,6 +112,7 @@ describe("the stored dictionary", () => {
   it("keeps only valid, unique words and a sane queue", () => {
     expect(parseDictionary({ words: ["Samye", "Samye", "two words", 5, "བསམ་ཡས།"], version: -1, pending: { add: ["x y"], remove: "no" }, syncedAt: "x" })).toEqual({
       words: ["Samye", "བསམ་ཡས"],
+      limit: 100,
       version: 0,
       pending: { add: [], remove: [] },
       syncedAt: 0,
@@ -73,8 +120,34 @@ describe("the stored dictionary", () => {
     expect(parseDictionary(null).words).toEqual([]);
   });
 
+  it("loads a copy stored before limits (no limit) with the default limit", () => {
+    expect(parseDictionary({ words: ["Samye"], version: 3, pending: { add: [], remove: [] }, syncedAt: 5 })).toEqual({
+      words: ["Samye"],
+      limit: 100,
+      version: 3,
+      pending: { add: [], remove: [] },
+      syncedAt: 5,
+    });
+    expect(parseDictionary({ words: [], limit: 5000 }).limit).toBe(5000);
+    for (const bad of [0, -1, 1.5, "5000", null]) expect(parseDictionary({ words: [], limit: bad }).limit).toBe(100);
+  });
+
   it("reads the account's answer strictly", () => {
-    expect(parseServerList({ words: ["Samye", "a b"], version: 3 })).toEqual({ words: ["Samye"], version: 3 });
+    // An older server: no `full`, no `limit`.
+    expect(parseServerList({ words: ["Samye", "a b"], version: 3 })).toEqual({ full: true, words: ["Samye"], version: 3, limit: null, rejected: [] });
+    expect(parseServerList({ full: true, words: ["Samye"], version: 3, count: 1, limit: 5000, rejected: [{ word: " momo ", problem: "list_full" }, 7] })).toEqual({
+      full: true,
+      words: ["Samye"],
+      version: 3,
+      limit: 5000,
+      rejected: ["momo"],
+    });
+    const changes = { full: false, changes: { add: ["Samye", "a b"], remove: ["momo"] }, version: 4, count: 9, limit: 100 };
+    expect(parseServerList(changes, true)).toEqual({ full: false, changes: { add: ["Samye"], remove: ["momo"] }, version: 4, limit: 100, rejected: [] });
+    // Changes are taken only as the answer to a request that sent `since`.
+    expect(parseServerList(changes)).toBeNull();
+    expect(parseServerList({ full: false, changes: { add: [] }, version: 4 }, true)).toBeNull();
+    expect(parseServerList({ full: true, version: 3 })).toBeNull();
     expect(parseServerList({ words: "Samye", version: 3 })).toBeNull();
     expect(parseServerList({ words: [], version: "3" })).toBeNull();
     expect(parseServerList(null)).toBeNull();
@@ -93,14 +166,17 @@ describe("signed out: a list on this device only", () => {
     expect(acct.calls).toEqual([]);
   });
 
-  it("refuses a word with the reason, and a full list", async () => {
-    const { dict } = setup({ signedIn: false, stored: { [DICTIONARY_KEY]: { words: Array.from({ length: 1000 }, (_, i) => `word${i}x`) } } });
+  it("refuses a word with the reason, and a full list (100 words until an account says more)", async () => {
+    const { dict } = setup({ signedIn: false, stored: { [DICTIONARY_KEY]: { words: Array.from({ length: 100 }, (_, i) => `word${i}x`) } } });
     expect(await dict.add("two words")).toEqual({ ok: false, error: { kind: "bad_request", code: "has_space" } });
     expect(await dict.add("x".repeat(41))).toEqual({ ok: false, error: { kind: "bad_request", code: "too_long" } });
     expect(await dict.add("Samyeབསམ")).toEqual({ ok: false, error: { kind: "bad_request", code: "mixed_script" } });
     expect(await dict.add("Samye")).toEqual({ ok: false, error: { kind: "bad_request", code: "list_full" } });
     // A word that is there already is fine.
     expect(await dict.add("word5x")).toEqual({ ok: true, data: { word: "word5x" } });
+    // With room again it takes one more.
+    await dict.remove("word5x");
+    expect(await dict.add("Samye")).toEqual({ ok: true, data: { word: "Samye" } });
   });
 });
 
@@ -126,7 +202,7 @@ describe("signed in: operations synced with the account", () => {
     acct.state.fail = null;
     await dict.refresh(true);
     expect(acct.calls.at(-2)).toEqual({ method: "POST", body: { add: ["Samye"], remove: ["Lhasa"] } });
-    expect(acct.calls.at(-1)).toEqual({ method: "GET", body: undefined });
+    expect(acct.calls.at(-1)).toEqual({ method: "GET", body: undefined, query: { since: 2 } });
     expect(stored()).toMatchObject({ words: ["Samye"], pending: { add: [], remove: [] } });
   });
 
@@ -185,6 +261,115 @@ describe("signed in: operations synced with the account", () => {
     expect(acct.calls.filter((c) => c.method === "POST").map((c) => c.body?.add?.length)).toEqual([100, 100, 50]);
     expect(stored().words).toHaveLength(250);
     expect(stored().pending.add).toEqual([]);
+  });
+});
+
+const many = (n: number, tag = "w") => Array.from({ length: n }, (_, i) => `${tag}${i}x`);
+
+describe("the plan's limit comes from the account", () => {
+  it("free (100): the 101st word is refused as list_full", async () => {
+    const { dict, stored } = setup({ words: many(100), limit: 100, stored: { [DICTIONARY_KEY]: { words: [], limit: 5000 } } });
+    await dict.refresh(true);
+    expect(stored()).toMatchObject({ limit: 100 });
+    expect(stored().words).toHaveLength(100);
+    expect(await dict.add("Samye")).toEqual({ ok: false, error: { kind: "bad_request", code: "list_full" } });
+  });
+
+  it("premium (50,000): takes more than 1,000 words", async () => {
+    const { dict, acct, stored, settle } = setup({ words: many(1000), limit: 50_000 });
+    await dict.refresh(true);
+    expect(stored().limit).toBe(50_000);
+    expect(await dict.add("Samye")).toEqual({ ok: true, data: { word: "Samye" } });
+    await settle();
+    expect(acct.state.words).toHaveLength(1001);
+    expect(stored().words).toHaveLength(1001);
+  });
+
+  it("after a downgrade a list over the limit keeps every word: removes work, adds are refused", async () => {
+    const { dict, acct, stored, settle } = setup({ words: many(120), limit: 100 });
+    await dict.refresh(true);
+    expect(stored()).toMatchObject({ limit: 100 });
+    expect(stored().words).toHaveLength(120);
+    expect(await dict.add("Samye")).toEqual({ ok: false, error: { kind: "bad_request", code: "list_full" } });
+    expect(await dict.remove("w0x")).toEqual({ ok: true, data: { word: "w0x" } });
+    await settle();
+    expect(acct.state.words).toHaveLength(119);
+    expect(stored().words).toHaveLength(119);
+  });
+
+  it("keeps the stored limit when an older server does not send one", async () => {
+    const { dict, stored } = setup({ words: ["Lhasa"], limit: null, stored: { [DICTIONARY_KEY]: { words: [], limit: 5000 } } });
+    await dict.refresh(true);
+    expect(stored()).toMatchObject({ words: ["Lhasa"], limit: 5000, version: 1 });
+  });
+
+  it("goes back to the default limit on sign-out", async () => {
+    const { dict, acct, stored } = setup({ words: ["Lhasa"], limit: 50_000 });
+    await dict.refresh(true);
+    expect(stored().limit).toBe(50_000);
+    acct.state.signedIn = false;
+    await dict.signedOut();
+    expect(await dict.words()).toEqual([]);
+    for (const w of many(100)) await dict.add(w);
+    expect(await dict.add("Samye")).toMatchObject({ ok: false, error: { code: "list_full" } });
+  });
+});
+
+describe("incremental sync (since)", () => {
+  it("reads only the changes since the copy's version and applies them", async () => {
+    const { dict, acct, stored } = setup({ words: ["Lhasa", "momo"] });
+    await dict.refresh(true);
+    // The first read has no version to build on: the whole list.
+    expect(acct.calls[0]).toEqual({ method: "GET", body: undefined });
+    expect(acct.answers).toEqual(["full"]);
+    acct.elsewhere(["Samye"], ["momo"]);
+    await dict.refresh(true);
+    expect(acct.calls.at(-1)).toEqual({ method: "GET", body: undefined, query: { since: 1 } });
+    expect(acct.answers.at(-1)).toBe("changes");
+    expect(stored()).toMatchObject({ words: ["Lhasa", "Samye"], version: 2 });
+  });
+
+  it("sends since with a change and applies the changes it gets back (with others' changes)", async () => {
+    const { dict, acct, stored, settle } = setup({ words: ["Lhasa"] });
+    await dict.refresh(true);
+    acct.elsewhere(["Tashi"]);
+    await dict.add("Samye");
+    await settle();
+    expect(acct.calls.at(-1)).toEqual({ method: "POST", body: { add: ["Samye"], since: 1 } });
+    expect(acct.answers.at(-1)).toBe("changes");
+    expect([...stored().words].sort()).toEqual(["Lhasa", "Samye", "Tashi"]);
+    expect(stored()).toMatchObject({ version: 3, pending: { add: [], remove: [] } });
+  });
+
+  it("drops a sent add the account refused (the plan went down): the change log never has it", async () => {
+    const { dict, acct, stored, settle } = setup({ words: many(100), limit: 5000 });
+    await dict.refresh(true);
+    acct.state.limit = 100; // downgraded on another device
+    // The copy still says 5,000: the add is taken here at once...
+    expect(await dict.add("Samye")).toEqual({ ok: true, data: { word: "Samye" } });
+    expect(stored().words).toContain("Samye");
+    await settle();
+    // ...and refused by the account, which answers with (no) changes since the copy's version.
+    expect(acct.calls.at(-1)).toEqual({ method: "POST", body: { add: ["Samye"], since: 1 } });
+    expect(acct.answers.at(-1)).toBe("changes");
+    expect(stored().words).not.toContain("Samye");
+    expect(stored()).toMatchObject({ limit: 100, pending: { add: [], remove: [] } });
+    expect(stored().words).toHaveLength(100);
+  });
+
+  it("a whole-list answer replaces the account's part, with queued changes on top", async () => {
+    const { dict, acct, stored, settle } = setup({ words: ["Lhasa", "momo"] });
+    await dict.refresh(true);
+    acct.elsewhere(["Samye"], ["momo"]);
+    acct.state.logFrom = 99; // the server's log no longer covers the copy's version
+    acct.state.fail = "network";
+    await dict.add("Tashi");
+    await settle();
+    acct.state.fail = null;
+    await dict.refresh(true);
+    expect(acct.calls.filter((c) => c.method === "POST").at(-1)).toEqual({ method: "POST", body: { add: ["Tashi"], since: 1 } });
+    expect(acct.answers.at(-1)).toBe("full");
+    expect([...stored().words].sort()).toEqual(["Lhasa", "Samye", "Tashi"]);
   });
 });
 

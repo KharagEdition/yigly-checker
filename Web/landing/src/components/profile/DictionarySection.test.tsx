@@ -3,11 +3,18 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // Profile → "Your dictionary" (docs/engineering/PERSONAL-DICTIONARY-PLAN.md §3.4): add by typing, why a
-// word is refused, search, remove, and the count n / 1,000. Signed out here, so nothing is sent.
+// word is refused, search, remove, and the count n / the plan's limit. Signed out here, so nothing is sent.
 
 vi.mock("@/lib/api-client", () => ({ apiClient: { getDictionary: vi.fn(), updateDictionary: vi.fn() } }));
 
-import { addWords, reloadDictionaryForTests, useDictionary } from "@/lib/dictionary-store";
+import { addWords, DICTIONARY_KEY, reloadDictionaryForTests, useDictionary } from "@/lib/dictionary-store";
+
+/** A copy as a sync with the server left it: `limit` is the account's plan's. */
+const stored = (words: string[], limit: number) => {
+  localStorage.setItem(DICTIONARY_KEY, JSON.stringify({ owner: null, words, version: 0, pending: { add: [], remove: [] }, syncedAt: 0, limit }));
+  reloadDictionaryForTests();
+};
+const many = (n: number) => Array.from({ length: n }, (_, i) => `word${i}`);
 import { DictionarySection } from "./DictionarySection";
 
 function Harness() {
@@ -32,11 +39,11 @@ afterEach(cleanup);
 describe("Your dictionary", () => {
   it("adds a typed word, shows it with the count, and removes it", () => {
     render(<Harness />);
-    expect(screen.getByText("0 / 1,000")).toBeTruthy();
+    expect(screen.getByText("0 / 100")).toBeTruthy(); // Free's until the server says
     typeAndAdd("  Samye ");
     typeAndAdd("བསམ་ཡས");
     expect(listed().sort()).toEqual(["Samye", "བསམ་ཡས"].sort());
-    expect(screen.getByText("2 / 1,000")).toBeTruthy();
+    expect(screen.getByText("2 / 100")).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Remove “Samye”" }));
     expect(listed()).toEqual(["བསམ་ཡས"]);
@@ -54,12 +61,31 @@ describe("Your dictionary", () => {
     expect(listed()).toEqual(["momo"]);
   });
 
-  it("says when the list is full", () => {
-    addWords(Array.from({ length: 1000 }, (_, i) => `word${i}`));
+  it("says when the list is full, naming the plan's limit", () => {
+    addWords(many(100));
     render(<Harness />);
     typeAndAdd("Samye");
-    expect(screen.getByRole("alert").textContent).toContain("your dictionary is full (1,000 words)");
-    expect(screen.getByText("1,000 / 1,000")).toBeTruthy();
+    expect(screen.getByRole("alert").textContent).toBe("“Samye” was not added: your dictionary is full (100 words on your plan). Remove a word first.");
+    expect(screen.getByText("100 / 100")).toBeTruthy();
+  });
+
+  it("shows the server's limit, and takes more than 1,000 words on a bigger plan", () => {
+    stored(many(1000), 5000);
+    render(<Harness />);
+    expect(screen.getByText("1,000 / 5,000")).toBeTruthy();
+    typeAndAdd("Samye");
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.getByText("1,001 / 5,000")).toBeTruthy();
+  });
+
+  it("over the limit after a downgrade: shows the count past it and refuses adds", () => {
+    stored(many(120), 100);
+    render(<Harness />);
+    expect(screen.getByText("120 / 100")).toBeTruthy();
+    typeAndAdd("Samye");
+    expect(screen.getByRole("alert").textContent).toContain("your dictionary is full (100 words on your plan)");
+    fireEvent.click(screen.getByRole("button", { name: "Remove “word0”" }));
+    expect(screen.getByText("119 / 100")).toBeTruthy();
   });
 
   it("searches without case or accents", () => {

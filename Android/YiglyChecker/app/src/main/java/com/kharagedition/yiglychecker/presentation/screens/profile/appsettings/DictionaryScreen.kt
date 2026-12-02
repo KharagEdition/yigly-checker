@@ -31,6 +31,7 @@ fun DictionaryScreen(
 ) {
     val words by viewModel.words.collectAsState()
     val state by viewModel.state.collectAsState()
+    val limit by viewModel.limit.collectAsState()
 
     BwTheme {
         Column(
@@ -49,6 +50,7 @@ fun DictionaryScreen(
             ) {
                 dictionarySection(
                     words = words,
+                    limit = limit,
                     state = state,
                     onQuery = viewModel::onQuery,
                     onInput = viewModel::onInput,

@@ -30,7 +30,18 @@ interface DictionaryStore {
     /** The account the list belongs to (its uid); null for a list made signed out, or before the first sign-in. */
     var owner: String?
 
+    /**
+     * The most words the account's plan allows, as the server last said (`limit`); [DEFAULT_LIMIT]
+     * (Free's) before it has, and signed out. Local adds stop here.
+     */
+    var limit: Int
+
     fun clear()
+
+    companion object {
+        /** Free's limit: a device's before the server has said the account's plan (and signed out). */
+        const val DEFAULT_LIMIT = 100
+    }
 }
 
 class PrefsDictionaryStore(private val prefs: SharedPreferences, private val gson: Gson = Gson()) : DictionaryStore {
@@ -70,6 +81,11 @@ class PrefsDictionaryStore(private val prefs: SharedPreferences, private val gso
         get() = prefs.getString(KEY_OWNER, null)
         set(value) = prefs.edit().putString(KEY_OWNER, value).apply()
 
+    // A file written before limits existed has no key: Free's until the next sync says the plan's.
+    override var limit: Int
+        get() = prefs.getInt(KEY_LIMIT, DictionaryStore.DEFAULT_LIMIT)
+        set(value) = prefs.edit().putInt(KEY_LIMIT, value).apply()
+
     override fun clear() = prefs.edit().clear().apply()
 
     companion object {
@@ -81,6 +97,7 @@ class PrefsDictionaryStore(private val prefs: SharedPreferences, private val gso
         private const val KEY_SYNCED_AT = "synced_at"
         private const val KEY_DISMISSALS = "dismissals"
         private const val KEY_OWNER = "owner"
+        private const val KEY_LIMIT = "limit"
     }
 }
 
@@ -93,8 +110,10 @@ class MemoryDictionaryStore : DictionaryStore {
     override var syncedAt: Long = 0
     override var dismissals: String? = null
     override var owner: String? = null
+    override var limit: Int = DictionaryStore.DEFAULT_LIMIT
 
     override fun clear() {
         words = emptyList(); version = 0; pendingAdd = emptyList(); pendingRemove = emptyList(); syncedAt = 0; dismissals = null; owner = null
+        limit = DictionaryStore.DEFAULT_LIMIT
     }
 }

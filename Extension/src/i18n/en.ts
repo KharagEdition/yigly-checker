@@ -221,7 +221,7 @@ export const en = {
   "dict.problem.unsupported_character": "That word has a character a dictionary word cannot have.",
   "dict.problem.no_letter": "A word needs at least one letter.",
   "dict.problem.too_many_syllables": "A Tibetan word can have at most 8 syllables.",
-  "dict.problem.list_full": "Your dictionary is full ({max} words). Remove a word to add another.",
+  "dict.problem.list_full": "Your dictionary is full ({max} words on your plan). Remove a word to add another.",
   "dict.problem.failed": "Could not add the word. Try again.",
 
   // languages

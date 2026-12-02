@@ -18,6 +18,11 @@ public final class DictionaryStore: @unchecked Sendable {
         public var remove: [String] = []
 
         public var isEmpty: Bool { add.isEmpty && remove.isEmpty }
+
+        public init(add: [String] = [], remove: [String] = []) {
+            self.add = add
+            self.remove = remove
+        }
     }
 
     public struct State: Codable, Equatable, Sendable {
@@ -27,6 +32,31 @@ public final class DictionaryStore: @unchecked Sendable {
         public var pending = Pending()
         /// Last successful sync; nil before the first.
         public var syncedAt: Date?
+        /// The most words the account's plan allows, as the server last said (Free's 100 before
+        /// it has, and signed out). A list over it after a downgrade keeps its words but takes
+        /// no new one.
+        public var limit: Int = PersonalDictionary.Limits.defaultMaxWords
+
+        public init(words: [String] = [], version: Int = 0, pending: Pending = Pending(),
+                    syncedAt: Date? = nil, limit: Int = PersonalDictionary.Limits.defaultMaxWords) {
+            self.words = words
+            self.version = version
+            self.pending = pending
+            self.syncedAt = syncedAt
+            self.limit = limit
+        }
+
+        enum CodingKeys: String, CodingKey { case words, version, pending, syncedAt, limit }
+
+        /// A copy saved by an older app (no `limit`) still loads, with the default limit.
+        public init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            words = try c.decodeIfPresent([String].self, forKey: .words) ?? []
+            version = try c.decodeIfPresent(Int.self, forKey: .version) ?? 0
+            pending = try c.decodeIfPresent(Pending.self, forKey: .pending) ?? Pending()
+            syncedAt = try c.decodeIfPresent(Date.self, forKey: .syncedAt)
+            limit = try c.decodeIfPresent(Int.self, forKey: .limit) ?? PersonalDictionary.Limits.defaultMaxWords
+        }
     }
 
     public enum AddResult: Equatable, Sendable {
@@ -59,6 +89,14 @@ public final class DictionaryStore: @unchecked Sendable {
 
     public var words: [String] { state.words }
 
+    /// The account's limit (the server's `limit`; 100 before it has said, and signed out), never
+    /// more than a device's copy may hold.
+    public var limit: Int { Self.effectiveLimit(state.limit) }
+
+    static func effectiveLimit(_ limit: Int) -> Int {
+        Swift.max(0, Swift.min(limit, PersonalDictionary.Limits.maxWords))
+    }
+
     public func contains(_ word: String) -> Bool {
         guard let w = PersonalDictionary.validate(word).word else { return false }
         return words.contains(w)
@@ -83,7 +121,8 @@ public final class DictionaryStore: @unchecked Sendable {
             case .ok(let valid, _): word = valid
             }
             if state.words.contains(word) { return .alreadyThere(word) }
-            if state.words.count >= PersonalDictionary.Limits.maxWords { return .refused(.listFull) }
+            // Over the limit after a downgrade too: every word stays, none is added.
+            if state.words.count >= Self.effectiveLimit(state.limit) { return .refused(.listFull) }
             state.words.append(word)
             state.pending.remove.removeAll { $0 == word }
             if !state.pending.add.contains(word) { state.pending.add.append(word) }
@@ -109,26 +148,71 @@ public final class DictionaryStore: @unchecked Sendable {
         return Pending(add: Array(pending.add.prefix(max)), remove: Array(pending.remove.prefix(max)))
     }
 
-    /// The server's list after `sent` was applied. Operations queued meanwhile stay queued and are
-    /// applied on top, so a word added a second ago still counts.
-    func applyServer(words: [String], version: Int, sent: Pending, at date: Date) {
+    /// The version to send as `since`: the copy's version once it came from this account's list
+    /// (nil before the first answer, and after sign-in until the first one: a whole list then).
+    var since: Int? {
+        let version = state.version
+        return version > 0 ? version : nil
+    }
+
+    /// The server's answer after `sent` was applied (nothing sent for a GET).
+    ///
+    /// - A whole list replaces the copy; operations queued meanwhile are applied on top, so a
+    ///   word added a second ago still counts.
+    /// - Only the changes since our version: they are applied to the copy here (which has `sent`
+    ///   applied already), sent adds the server refused (`rejected`) are taken out (they were
+    ///   added here at once and the change log never mentions them), then the queue on top.
+    ///
+    /// `since` is the version the request sent. When the copy moved on meanwhile (the app and
+    /// the keyboard share it), the changes are not applied to it; the version is forgotten so the
+    /// next sync reads the whole list.
+    ///
+    /// The server's `limit` is kept; an older server that sends none leaves it as it was.
+    func applyServer(_ list: DictionaryList, since: Int?, sent: Pending, rejected: [String] = [], at date: Date) {
         mutate { state in
             state.pending.add.removeAll { sent.add.contains($0) }
             state.pending.remove.removeAll { sent.remove.contains($0) }
-            state.words = PersonalDictionary.applyOps(words, add: state.pending.add,
-                                                      remove: state.pending.remove).words
-            state.version = version
-            state.syncedAt = date
+            if let limit = list.limit { state.limit = limit }
+            let base: [String]
+            switch list.content {
+            case .full(let words):
+                base = words
+                state.version = list.version
+                state.syncedAt = date
+            case .changes(let changes):
+                let refused = Set(rejected.map(PersonalDictionary.normalize))
+                    .intersection(sent.add)
+                    .subtracting(changes.add)
+                if let since, since == state.version {
+                    base = PersonalDictionary.applyListChanges(state.words, add: changes.add,
+                                                               remove: changes.remove + Array(refused))
+                    state.version = list.version
+                    state.syncedAt = date
+                } else {
+                    base = state.words.filter { !refused.contains($0) }
+                    state.version = 0
+                    state.syncedAt = nil
+                }
+            }
+            state.words = PersonalDictionary.applyListChanges(base, add: state.pending.add,
+                                                              remove: state.pending.remove)
         }
     }
 
+    /// A whole list from the server (tests, and an answer with no changes log).
+    func applyServer(words: [String], version: Int, sent: Pending, at date: Date) {
+        applyServer(DictionaryList(words: words, version: version), since: nil, sent: sent, at: date)
+    }
+
     /// Signed in: every word on this device goes to the account (union), so a list made while
-    /// signed out is kept.
+    /// signed out is kept. The version is forgotten so the next answer is the account's whole
+    /// list, not changes against a copy that was never the account's.
     func queueAllForAccount() {
         mutate { state in
             for word in state.words where !state.pending.add.contains(word) {
                 state.pending.add.append(word)
             }
+            state.version = 0
             state.syncedAt = nil
         }
     }

@@ -34,7 +34,7 @@ const en = {
   "dictionary.problem.unsupported_character": "use letters and digits only (and ' - . inside a word)",
   "dictionary.problem.no_letter": "it needs at least one letter",
   "dictionary.problem.too_many_syllables": "Tibetan words can have up to 8 syllables",
-  "dictionary.problem.list_full": "your dictionary is full (1,000 words). Remove a word first.",
+  "dictionary.problem.list_full": "your dictionary is full ({max} words on your plan). Remove a word first.",
 };
 
 const bo: Record<keyof typeof en, string> = {
@@ -67,7 +67,7 @@ const bo: Record<keyof typeof en, string> = {
   "dictionary.problem.unsupported_character": "ཡི་གེ་དང་ཨང་ཀི་ཁོ་ན་སྤྱོད། (ཚིག་ནང་དུ་ ' - . ཆོག)",
   "dictionary.problem.no_letter": "ཡི་གེ་གཅིག་ངེས་པར་དགོས།",
   "dictionary.problem.too_many_syllables": "བོད་ཡིག་ཚིག་ལ་ཚེག་བར་ ༨ ལས་མི་ཆོག",
-  "dictionary.problem.list_full": "ཁྱེད་ཀྱི་ཚིག་མཛོད་ཁེངས་ཟིན། (ཚིག་ ༡༠༠༠) སྔོན་ལ་ཚིག་ཅིག་འདོར་རོགས།",
+  "dictionary.problem.list_full": "ཁྱེད་ཀྱི་ཚིག་མཛོད་ཁེངས་ཟིན། (ཚིག་ {max}) སྔོན་ལ་ཚིག་ཅིག་འདོར་རོགས།",
 };
 
 export const dictionaryMessages = { en, bo };

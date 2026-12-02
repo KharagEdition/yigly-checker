@@ -14,7 +14,7 @@ import { localNumber } from "@/lib/numbers";
 import { FeedbackThumbs, ReportCheck, WrongSuggestion } from "@/components/feedback/FeedbackThumbs";
 import type { FeedbackTarget } from "@/lib/feedback";
 import type { Dictionary, Rejected } from "@/lib/dictionary-store";
-import { shouldOffer, wordFromSpan } from "../../../../../shared/basic-check/dictionary";
+import { DICTIONARY_LIMITS, shouldOffer, wordFromSpan } from "../../../../../shared/basic-check/dictionary";
 import { ErrorNote, isTibetan, localTime } from "./common";
 import { pendingOutputText, type ReviewIssue, type useReview } from "./useReview";
 
@@ -223,7 +223,7 @@ export function ReviewPanel({
               </button>
             </>
           ) : (
-            t("dictionary.notAdded", { word: note.word, problem: t(`dictionary.problem.${note.problem}` as MessageKey) })
+            t("dictionary.notAdded", { word: note.word, problem: t(`dictionary.problem.${note.problem}` as MessageKey, { max: localNumber(locale, dictionary?.limit ?? DICTIONARY_LIMITS.defaultMaxWords) }) })
           )}
         </p>
       )}

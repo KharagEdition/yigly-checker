@@ -21,18 +21,23 @@ sealed interface RemoteResult {
     data class Failed(val retry: Boolean) : RemoteResult
 }
 
-/** `GET` / `POST /v1/user/dictionary`. */
+/**
+ * `GET` / `POST /v1/user/dictionary`. [since]: the version of the device's copy, so the answer may
+ * carry only the changes since then; null asks for the whole list.
+ */
 interface DictionaryRemote {
-    suspend fun get(): RemoteResult
-    suspend fun update(add: List<String>, remove: List<String>): RemoteResult
+    suspend fun get(since: Long?): RemoteResult
+    suspend fun update(add: List<String>, remove: List<String>, since: Long?): RemoteResult
 }
 
 /** [DictionaryRemote] through the app's signed-in Retrofit client. Nothing is logged. */
 class ApiDictionaryRemote(private val api: () -> YiglyCheckerApi) : DictionaryRemote {
-    override suspend fun get(): RemoteResult = call { api().getDictionary() }
+    override suspend fun get(since: Long?): RemoteResult = call { api().getDictionary(since) }
 
-    override suspend fun update(add: List<String>, remove: List<String>): RemoteResult = call {
-        api().updateDictionary(DictionaryUpdateRequest(add = add.takeIf { it.isNotEmpty() }, remove = remove.takeIf { it.isNotEmpty() }))
+    override suspend fun update(add: List<String>, remove: List<String>, since: Long?): RemoteResult = call {
+        api().updateDictionary(
+            DictionaryUpdateRequest(add = add.takeIf { it.isNotEmpty() }, remove = remove.takeIf { it.isNotEmpty() }, since = since)
+        )
     }
 
     private suspend fun call(request: suspend () -> Response<ApiResponse<DictionaryResponse>>): RemoteResult =

@@ -1,5 +1,6 @@
 // "Your dictionary" on the options page (docs/engineering/PERSONAL-DICTIONARY-PLAN.md §3.4): search,
-// add a word by typing (with the reason when it is refused), remove one, and the count n / 1,000.
+// add a word by typing (with the reason when it is refused), remove one, and the count n / limit (the
+// account's plan limit, from the stored copy; it can read e.g. 120 / 100 after the plan went down).
 // The list is read from storage.local; every change goes through the worker (src/bg/dictionary.ts).
 
 import { useEffect, useState } from "preact/hooks";
@@ -8,11 +9,11 @@ import { isTibetan } from "../core/labels";
 import { problemText, type DictionaryAccess, type DictionaryProblem } from "../dictionary";
 import { num, t } from "../i18n";
 
-/** Why `raw` cannot be added to `words` here, before asking the worker; null when it can. */
-export function localProblem(words: readonly string[], raw: string): DictionaryProblem | null {
+/** Why `raw` cannot be added to `words` (at most `limit`) here, before asking the worker; null when it can. */
+export function localProblem(words: readonly string[], raw: string, limit: number): DictionaryProblem | null {
   const check = validateWord(raw);
   if (!check.ok) return check.problem;
-  return applyListOps(words, { add: [check.word] }).rejected[0]?.problem ?? null;
+  return applyListOps(words, { add: [check.word] }, limit).rejected[0]?.problem ?? null;
 }
 
 /** The words that contain `query` (any case), in the list's order. */
@@ -23,14 +24,19 @@ export function searchWords(words: readonly string[], query: string): string[] {
 
 export function DictionarySection({ access }: { access: DictionaryAccess }) {
   const [words, setWords] = useState<string[] | null>(null);
+  const [limit, setLimit] = useState<number>(DICTIONARY_LIMITS.defaultMaxWords);
   const [query, setQuery] = useState("");
   const [draft, setDraft] = useState("");
   const [problem, setProblem] = useState<DictionaryProblem | null>(null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    void access.reader.get().then((v) => setWords(v.words), () => setWords([]));
-    const stop = access.reader.watch((v) => setWords(v.words));
+    const show = (v: { words: string[]; limit: number }) => {
+      setWords(v.words);
+      setLimit(v.limit);
+    };
+    void access.reader.get().then(show, () => setWords([]));
+    const stop = access.reader.watch(show);
     access.sync();
     return stop;
   }, []);
@@ -41,7 +47,7 @@ export function DictionarySection({ access }: { access: DictionaryAccess }) {
   const add = async (e: Event) => {
     e.preventDefault();
     if (busy) return;
-    const local = localProblem(list, draft);
+    const local = localProblem(list, draft, limit);
     if (local) {
       setProblem(local);
       return;
@@ -60,7 +66,7 @@ export function DictionarySection({ access }: { access: DictionaryAccess }) {
   return (
     <section class="dictionary" aria-busy={words === null}>
       <h2>
-        {t("dict.title")} <small class="muted count">{t("dict.count", { n: num(list.length), max: num(DICTIONARY_LIMITS.maxWords) })}</small>
+        {t("dict.title")} <small class="muted count">{t("dict.count", { n: num(list.length), max: num(limit) })}</small>
       </h2>
       <p class="muted">{t("dict.blurb")}</p>
       <form class="add-word" onSubmit={(e) => void add(e)}>
@@ -85,7 +91,7 @@ export function DictionarySection({ access }: { access: DictionaryAccess }) {
         </button>
         {problem ? (
           <p class="error" role="alert">
-            {problemText(problem)}
+            {problemText(problem, limit)}
           </p>
         ) : null}
       </form>
