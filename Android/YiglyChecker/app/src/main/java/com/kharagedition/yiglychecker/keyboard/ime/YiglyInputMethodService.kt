@@ -40,6 +40,7 @@ import com.kharagedition.yiglychecker.keyboard.core.KeyboardTheme
 import com.kharagedition.yiglychecker.keyboard.core.Throttle
 import com.kharagedition.yiglychecker.keyboard.core.TypingEngine
 import com.kharagedition.yiglychecker.service.GrammarAccessibilityService
+import com.kharagedition.yiglychecker.assistant.UploadTrigger
 import com.kharagedition.yiglychecker.utils.LocaleContextWrapper
 import com.kharagedition.yiglychecker.utils.withAppLocale
 import kotlinx.coroutines.CoroutineScope
@@ -149,7 +150,7 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
         KeyboardField.started(attribute?.packageName, privacy)
         if (!privacy.maySend && model.showingAssistant) {
             model.showingAssistant = false
-            assistant.panelClosed()
+            assistant.panelClosed(UploadTrigger.BLUR)
         }
     }
 
@@ -192,7 +193,7 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
         stopClipboardListener()
         if (model.showingAssistant) {
             model.showingAssistant = false
-            assistant.panelClosed()
+            assistant.panelClosed(UploadTrigger.BLUR)
         }
         lifecycleRegistry.currentState = Lifecycle.State.STARTED
     }

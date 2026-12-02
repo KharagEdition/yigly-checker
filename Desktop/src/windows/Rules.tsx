@@ -1,13 +1,15 @@
 // The hidden "rules" window: runs the instant grammar rules on this device (src/lib/rules.ts).
-// It shows nothing. It also holds the user's personal dictionary (from the core), so no instant fix
-// ever touches one of its words.
+// It shows nothing. When signed in and online it also sends the final text the rules read, with
+// their results, once it settles (createUploadWatcher; never while typing, never queued). It holds
+// the user's personal dictionary (from the core), so no instant fix ever touches one of its words.
 
 import { useEffect } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { basicCheck, lazyLinter, type BasicAnswer, type Linter } from "../../../shared/basic-check/basic";
 import { himalayanWords } from "../../../shared/basic-check/words";
-import { createRulesRunner, createWordList } from "../lib/rules";
+import { createRulesUploader, type RulesUploadBatch } from "../../../shared/basic-check/rules-upload";
+import { createRulesRunner, createUploadWatcher, createWordList } from "../lib/rules";
 import type { DictionaryView, View } from "../lib/types";
 
 /** Where scripts/copy-harper.mjs puts Harper's WebAssembly (bundled with the app, never downloaded). */
@@ -27,10 +29,28 @@ const linter = lazyLinter(async (): Promise<Linter> => {
 
 export function RulesWindow() {
   useEffect(() => {
+    // The final text the rules read goes to Yigly once it settles (signed in and online only; the
+    // core holds the token and refuses fields in apps Yigly is off for). Offline: dropped, not queued.
+    const watcher = createUploadWatcher(
+      createRulesUploader({
+        platform: "desktop",
+        send: (batch: RulesUploadBatch) => invoke("upload_rules_results", { items: batch.items }),
+        isOnline: () => navigator.onLine,
+        isSignedIn: () => watcher.signedIn(),
+      }),
+    );
     const runner = createRulesRunner({
       check: (text) => basicCheck(linter, text, wordList.words()),
-      send: (text: string, answer: BasicAnswer) => invoke("rules_result", { text, response: answer }),
+      send: async (text: string, answer: BasicAnswer) => {
+        const taken = await invoke<boolean>("rules_result", { text, response: answer });
+        if (taken) watcher.read(text, answer);
+        return taken;
+      },
     });
+    const onView = (v: View | null) => {
+      watcher.onView(v);
+      runner.onView(v);
+    };
     let alive = true;
     // The event says only that the list changed: the words come from the core, which hands them
     // to this window and Settings only.
@@ -42,8 +62,8 @@ export function RulesWindow() {
         .catch(() => {});
     void readWords();
     const offWords = listen("dictionary_changed", () => void readWords());
-    invoke<View>("get_view").then((v) => alive && runner.onView(v)).catch(() => {});
-    const off = listen<View>("assistant", (e) => runner.onView(e.payload));
+    invoke<View>("get_view").then((v) => alive && onView(v)).catch(() => {});
+    const off = listen<View>("assistant", (e) => onView(e.payload));
     return () => {
       alive = false;
       void off.then((f) => f());

@@ -18,6 +18,8 @@ export const ENDPOINTS = {
   feedback: "/v1/feedback",
   /** The personal dictionary: GET the list, POST { add, remove } (docs/engineering/PERSONAL-DICTIONARY-PLAN.md §3.1). */
   dictionary: "/v1/user/dictionary",
+  /** The final text the basic check read on this device, with its results (bg/rules-upload.ts). */
+  rulesResults: "/v1/rules/results",
 } as const;
 
 type Endpoint = (typeof ENDPOINTS)[keyof typeof ENDPOINTS];

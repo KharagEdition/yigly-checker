@@ -9,6 +9,7 @@ import { tokens } from "../src/bg/tokens";
 import { allowedSender, parseWorkerRequest } from "../src/bg/wire";
 import { createWorker, toBase64 } from "../src/bg/worker";
 import { createDictionary, withUserWords } from "../src/bg/dictionary";
+import { createExtensionUploader } from "../src/bg/rules-upload";
 
 const FONT_PATH = "/fonts/NotoSerifTibetan-tibetan.woff2";
 /** Harper's WebAssembly, copied into the package at build time (wxt.config.ts). */
@@ -37,12 +38,17 @@ export default defineBackground(() => {
       },
     };
   });
+  const appVersion = browser.runtime.getManifest().version;
+  // Signed in and online: the final text the basic check read, with its results, for the rules-vs-AI
+  // comparison (bg/rules-upload.ts). Offline nothing is sent and nothing is queued.
+  const rulesUpload = createExtensionUploader({ api, store: tokens, appVersion, isOnline: () => self.navigator.onLine });
   const worker = createWorker({
     api,
     store: tokens,
     dictionary,
     startSignIn: () => startSignIn(__YIGLY_WEBSITE__),
-    appVersion: browser.runtime.getManifest().version,
+    appVersion,
+    rulesUpload,
     basic: async (text) => basicCheck(linter, text, await dictionary.words()),
     openTab: async (url) => {
       await browser.tabs.create({ url });

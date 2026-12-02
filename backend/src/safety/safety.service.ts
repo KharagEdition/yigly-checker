@@ -109,7 +109,10 @@ export interface SafetyTextRow {
   input_enc: string | null;
   /** The answer as JSON (or the generated text for streamed content). */
   output_enc: string | null;
-  /** Rule fixes and AI fixes with spans: filled by the rules-vs-AI capture (plan step 4). */
+  /**
+   * Rule results with spans. Today: the rules run on the device (POST /v1/rules/results), as
+   * `{ device: DeviceRules[] }`, joined into the AI row of the same text or in a 'rules' row.
+   */
   rules_enc: string | null;
   ai_enc: string | null;
   key_version: string;
@@ -182,6 +185,24 @@ const HOLD_PER_SOURCE = 8;
 const HOLD_MAX_ROWS = 5_000;
 const HOLD_MAX_BYTES = 20_000_000;
 
+/**
+ * Rules results from the device (POST /v1/rules/results, owner decision 2026-12-02): `safety.texts`
+ * rows with this feature. When the same account's AI check of a text that contains the paragraph is
+ * still waiting here (or arrives while the rules row waits), the rules go into that check's
+ * `rules_enc` instead of a row of their own, so rules and AI sit side by side. Only rows within this
+ * time of each other are joined.
+ */
+export const RULES_FEATURE = 'rules';
+export const RULES_JOIN_WINDOW_MS = 10 * 60_000;
+
+/** One device rules result as stored in `rules_enc` (a JSON `{ device: DeviceRules[] }`). */
+export interface DeviceRules {
+  /** UTF-16 offset of the paragraph in the row's text (input). */
+  offset: number;
+  text_chars: number;
+  [key: string]: unknown;
+}
+
 type HeldTable = 'requests' | 'texts';
 interface Held {
   table: HeldTable;
@@ -225,6 +246,131 @@ function release(h: Held): void {
 
 function releaseAll(): void {
   for (const h of [...heldOrder]) release(h);
+}
+
+function isRulesRow(row: RowByTable[HeldTable]): boolean {
+  return (row as SafetyTextRow).feature === RULES_FEATURE;
+}
+
+/** Device rules from a rules row's `rules_enc` (decrypted in memory), or null when it cannot be read. */
+function deviceRulesOf(row: SafetyTextRow): DeviceRules[] | null {
+  try {
+    const plain = textCrypto.decrypt(row.rules_enc, row.key_version, row.request_id, 'rules_enc');
+    const parsed = plain ? (JSON.parse(plain) as { device?: unknown }) : null;
+    return Array.isArray(parsed?.device) ? (parsed.device as DeviceRules[]) : [];
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Whether a rules row (paragraph `rulesText`) may join an AI row (text `aiText`): same account, both
+ * written with the current key, within the join window, and the paragraph is in the AI's text.
+ * Returns the paragraph's offset in the AI text, or -1.
+ */
+function joinOffset(ai: Held, rulesRow: SafetyTextRow, rulesText: string): number {
+  const aiRow = ai.row as SafetyTextRow;
+  if (ai.table !== 'texts' || isRulesRow(aiRow) || ai.uid === null || ai.uid !== rulesRow.uid) return -1;
+  if (aiRow.key_version !== rulesRow.key_version || aiRow.key_version !== textCrypto.keyVersion()) return -1;
+  if (Math.abs(Date.parse(aiRow.ts) - Date.parse(rulesRow.ts)) > RULES_JOIN_WINDOW_MS) return -1;
+  return paragraphAt(ai.text, rulesText);
+}
+
+/** CR, LF, LINE SEPARATOR, PARAGRAPH SEPARATOR (the client's paragraph split). */
+const LINE_BREAKS = new Set([13, 10, 0x2028, 0x2029]);
+const isLineBreak = (ch: string) => LINE_BREAKS.has(ch.charCodeAt(0));
+
+/**
+ * Where `para` is a whole paragraph of `text` (clients send exact slices between line breaks), or -1.
+ * A paragraph found inside another one ("ok" in "it is ok here") does not count.
+ */
+export function paragraphAt(text: string, para: string): number {
+  if (!para.trim()) return -1;
+  for (let at = text.indexOf(para); at >= 0; at = text.indexOf(para, at + 1)) {
+    const before = at === 0 || isLineBreak(text[at - 1]);
+    const end = at + para.length;
+    const after = end === text.length || isLineBreak(text[end]);
+    if (before && after) return at;
+  }
+  return -1;
+}
+
+/**
+ * Adds device rules to the waiting AI row's `rules_enc` (re-encrypted for that row). False when the
+ * rules could not be read; the caller then keeps the rules row on its own.
+ */
+function attachRules(ai: Held, device: DeviceRules[]): boolean {
+  const aiRow = ai.row as SafetyTextRow;
+  const existing = aiRow.rules_enc ? deviceRulesOf(aiRow) : [];
+  if (existing === null) return false;
+  try {
+    // A newer result for the same paragraph replaces the older one.
+    const key = (d: DeviceRules) => `${d.offset}:${d.text_chars}`;
+    const fresh = new Set(device.map(key));
+    const merged = [...existing.filter((d) => !fresh.has(key(d))), ...device];
+    const rules_enc = textCrypto.encrypt(JSON.stringify({ device: merged }), aiRow.request_id, 'rules_enc');
+    const row: SafetyTextRow = { ...aiRow, rules_enc };
+    const size = rowBytes(row) + ai.text.length;
+    heldBytes += size - ai.bytes;
+    ai.bytes = size;
+    ai.row = row;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** The rules row's results moved to `offset` within the AI text. */
+function shifted(rulesRow: SafetyTextRow, offset: number): DeviceRules[] | null {
+  const device = deviceRulesOf(rulesRow);
+  if (!device) return null;
+  return device.map((d) => ({ ...d, offset: offset + (typeof d.offset === 'number' ? d.offset : 0) }));
+}
+
+/**
+ * The device rules joined to a waiting AI row whose paragraph is still in `newText`, moved to their
+ * place there. Read before the row is replaced (they are bound to the old row's id).
+ */
+function carriedRules(ai: Held, newText: string): DeviceRules[] {
+  const aiRow = ai.row as SafetyTextRow;
+  if (!aiRow.rules_enc) return [];
+  const device = deviceRulesOf(aiRow) ?? [];
+  const out: DeviceRules[] = [];
+  for (const d of device) {
+    const para = ai.text.slice(d.offset, d.offset + d.text_chars);
+    const at = para ? newText.indexOf(para) : -1;
+    if (at >= 0) out.push({ ...d, offset: at });
+  }
+  return out;
+}
+
+/**
+ * Joins rules and AI rows of one account that are both waiting. `h` was just held (new or replaced).
+ * A rules row joins the newest matching AI row and stops waiting itself; an AI row takes every
+ * matching rules row. Returns true when `h` (a rules row) was joined and must not stay.
+ */
+function joinRulesAndAi(h: Held): boolean {
+  if (h.table !== 'texts' || h.uid === null) return false;
+  const row = h.row as SafetyTextRow;
+  if (isRulesRow(row)) {
+    const candidates = [...heldOrder].reverse();
+    for (const ai of candidates) {
+      if (ai === h) continue;
+      const at = joinOffset(ai, row, h.text);
+      if (at < 0) continue;
+      const device = shifted(row, at);
+      if (device && attachRules(ai, device)) return true;
+    }
+    return false;
+  }
+  for (const r of [...heldOrder]) {
+    if (r === h || r.table !== 'texts' || !isRulesRow(r.row)) continue;
+    const at = joinOffset(h, r.row as SafetyTextRow, r.text);
+    if (at < 0) continue;
+    const device = shifted(r.row as SafetyTextRow, at);
+    if (device && attachRules(h, device)) unhold(r);
+  }
+  return false;
 }
 
 function resolveSink(): SafetySink | null {
@@ -308,7 +454,11 @@ export const safety = {
     const list = heldBySource.get(source) ?? [];
     const same = list.find((h) => h.table === table && sameDraft(h.text, text));
     const size = rowBytes(row) + text.length;
+    let h: Held;
     if (same) {
+      // An AI row replaced by a newer version keeps the device rules already joined to it whose
+      // paragraph is still in the new text (re-encrypted for the new row below).
+      const carried = table === 'texts' && !isRulesRow(same.row) ? carriedRules(same, text) : [];
       heldBytes += size - same.bytes;
       same.text = text;
       same.uid = (row as { uid: string | null }).uid;
@@ -318,8 +468,10 @@ export const safety = {
       heldOrder.delete(same); // now the newest
       heldOrder.add(same);
       same.timer.refresh();
+      if (carried.length) attachRules(same, carried);
+      h = same;
     } else {
-      const h: Held = {
+      const created: Held = {
         table,
         source,
         text,
@@ -327,15 +479,18 @@ export const safety = {
         row,
         superseded: 0,
         bytes: size,
-        timer: setTimeout(() => release(h), holdIdleMs),
+        timer: setTimeout(() => release(created), holdIdleMs),
       };
-      h.timer.unref();
-      list.push(h);
+      created.timer.unref();
+      list.push(created);
       heldBySource.set(source, list);
-      heldOrder.add(h);
+      heldOrder.add(created);
       heldBytes += size;
-      if (list.length > HOLD_PER_SOURCE) release(list[0]);
+      h = created;
     }
+    // Device rules and the AI check of the same text end up in one row (RULES_FEATURE).
+    if (joinRulesAndAi(h)) unhold(h);
+    else if (list.length > HOLD_PER_SOURCE) release(list[0]);
     while (heldOrder.size > 0 && (heldOrder.size > HOLD_MAX_ROWS || heldBytes > HOLD_MAX_BYTES)) {
       release(heldOrder.values().next().value as Held);
     }

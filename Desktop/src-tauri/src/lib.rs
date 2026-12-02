@@ -13,6 +13,7 @@ mod offsets;
 mod placement;
 mod popup;
 mod privacy;
+mod rules_upload;
 mod selection;
 mod session;
 mod settings;
@@ -145,6 +146,22 @@ async fn accept(app: App<'_>, id: u32, choice: Option<String>) -> Result<(), Str
 #[tauri::command]
 fn rules_result(app: App<'_>, window: tauri::WebviewWindow, text: String, response: api::CheckResponse) -> bool {
     assistant::takes_instant(window.label(), app.signed_in()) && app.session.set_instant(&text, &response)
+}
+
+/// The rules window's final text for a field, with the rules' results (rules_upload.rs; when to send
+/// is decided there by the shared uploader). Only from the rules window, signed in, and only for
+/// fields in apps Yigly is still on for; a failed request is dropped, never retried or queued.
+#[tauri::command]
+async fn upload_rules_results(app: App<'_>, window: tauri::WebviewWindow, items: Vec<rules_upload::UploadItem>) -> Result<usize, String> {
+    if window.label() != assistant::RULES {
+        return Ok(0);
+    }
+    let items = app.rules_items_allowed(items);
+    if items.is_empty() {
+        return Ok(0);
+    }
+    app.api.post_rules_results(&rules_upload::body(&items)).await.map_err(|e| e.message)?;
+    Ok(items.len())
 }
 
 #[tauri::command]
@@ -883,6 +900,7 @@ pub fn run() {
             accept,
             accept_all,
             rules_result,
+            upload_rules_results,
             undo,
             redo,
             dismiss,

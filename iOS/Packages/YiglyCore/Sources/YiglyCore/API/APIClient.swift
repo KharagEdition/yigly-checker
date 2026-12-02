@@ -257,6 +257,14 @@ public final class APIClient: @unchecked Sendable {
         }
     }
 
+    /// POST /v1/rules/results: the final text the rules on this device checked, with their results
+    /// (`RulesUploader`). Bearer token as for the grammar check, one refresh on a 401; the server
+    /// answers 202. The caller drops the batch on any error (no retry, no queue).
+    public func uploadRulesResults(_ batch: RulesUpload.Batch) async throws {
+        _ = try await sendRaw("rules/results", method: "POST", payload: try encoder.encode(batch),
+                              authorized: true, headers: [:])
+    }
+
     // MARK: - Plumbing
 
     private func makeRequest(_ path: String, method: String = "POST", body: Data?) -> URLRequest {

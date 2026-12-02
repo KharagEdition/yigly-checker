@@ -4,6 +4,20 @@
 import { normalizeLang } from "../core/languages";
 import { OFFER_ANSWERS, TEXT_KEY, type OfferAnswer } from "../dictionary";
 
+/**
+ * The content script's opaque id for a field (its random page id and a counter): the rules upload
+ * (bg/rules-upload.ts) keeps each field's text apart by it. Never a URL, a host or a field's name.
+ */
+export const FIELD_ID = TEXT_KEY;
+
+/** Why a field's text is final now, as a content script may say it (bg/rules-upload.ts). */
+export const SETTLE_TRIGGERS = ["blur", "accept", "close"] as const;
+export type SettleTrigger = (typeof SETTLE_TRIGGERS)[number];
+
+function fieldIdOf(v: unknown): string | undefined {
+  return typeof v === "string" && FIELD_ID.test(v) ? v : undefined;
+}
+
 export type WorkerErrorKind =
   | "signed_out" // no tokens, or refresh refused: show "Sign in"
   | "plan_limit" // 413 TEXT_TOO_LONG_FOR_PLAN or 429 WORD_LIMIT_REACHED: show the server's message
@@ -202,10 +216,11 @@ export function validRange(text: string, v: unknown): TextRange | null {
 }
 
 export type WorkerRequest =
-  | { action: "check"; text: string; selection?: TextRange }
+  | { action: "check"; text: string; selection?: TextRange; fieldId?: string }
   | { action: "humanize"; text: string; voice: Voice }
   | { action: "assistAccess"; fetch: boolean }
-  | { action: "basic"; text: string }
+  | { action: "basic"; text: string; fieldId?: string }
+  | { action: "rulesSettle"; fieldId: string; trigger: SettleTrigger }
   | { action: "getAccount" }
   | { action: "signIn" }
   | { action: "signOut" }
@@ -251,7 +266,10 @@ export function parseWorkerRequest(raw: unknown): WorkerRequest | null {
     case "check":
       if (typeof m.text !== "string") return null;
       if (m.text.trim().length === 0 || m.text.length > MAX_CHECK_CHARS) return null;
-      if (m.selection === undefined) return { action: "check", text: m.text };
+      if (m.selection === undefined) {
+        const fieldId = fieldIdOf(m.fieldId);
+        return fieldId ? { action: "check", text: m.text, fieldId } : { action: "check", text: m.text };
+      }
       {
         const selection = validRange(m.text, m.selection);
         return selection ? { action: "check", text: m.text, selection } : null;
@@ -267,7 +285,16 @@ export function parseWorkerRequest(raw: unknown): WorkerRequest | null {
       // The basic check runs in the extension (bg/basic.ts): the text never leaves the browser.
       if (typeof m.text !== "string") return null;
       if (m.text.trim().length === 0 || m.text.length > MAX_CHECK_CHARS) return null;
-      return { action: "basic", text: m.text };
+      {
+        // With a field id, a signed-in worker may upload the final text it checked (bg/rules-upload.ts).
+        const fieldId = fieldIdOf(m.fieldId);
+        return fieldId ? { action: "basic", text: m.text, fieldId } : { action: "basic", text: m.text };
+      }
+    case "rulesSettle": {
+      const fieldId = fieldIdOf(m.fieldId);
+      if (!fieldId || !(SETTLE_TRIGGERS as readonly unknown[]).includes(m.trigger)) return null;
+      return { action: "rulesSettle", fieldId, trigger: m.trigger as SettleTrigger };
+    }
     case "getAccount":
     case "signIn":
     case "signOut":

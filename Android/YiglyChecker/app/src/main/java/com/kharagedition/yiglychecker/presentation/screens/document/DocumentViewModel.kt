@@ -10,6 +10,8 @@ import com.kharagedition.yiglychecker.assistant.RewriteMode
 import com.kharagedition.yiglychecker.assistant.AssistantTab
 import com.kharagedition.yiglychecker.assistant.CheckSession
 import com.kharagedition.yiglychecker.assistant.dictionary.SessionDictionary
+import com.kharagedition.yiglychecker.assistant.RulesUploadSink
+import com.kharagedition.yiglychecker.assistant.UploadTrigger
 import com.kharagedition.yiglychecker.assistant.rules.InstantCheck
 import com.kharagedition.yiglychecker.data.analytics.Analytics
 import com.kharagedition.yiglychecker.data.feedback.DocumentRef
@@ -46,7 +48,8 @@ class DocumentViewModel @Inject constructor(
     overlayPreferences: OverlayPreferences,
     private val savedStateHandle: SavedStateHandle,
     instantCheck: InstantCheck,
-    dictionary: SessionDictionary
+    dictionary: SessionDictionary,
+    rulesUpload: RulesUploadSink = RulesUploadSink.None
 ) : ViewModel() {
 
     /** The document's id: from navigation, or the id a new draft got on its first save. */
@@ -59,7 +62,11 @@ class DocumentViewModel @Inject constructor(
     val state: StateFlow<DocumentState> = _state.asStateFlow()
 
     /** The same checker the floating assistant uses, running on this document. */
-    val session = CheckSession(assistantRepository, viewModelScope, events = Analytics, instant = instantCheck, dictionary = dictionary).also {
+    val session = CheckSession(
+        assistantRepository, viewModelScope, events = Analytics, instant = instantCheck, dictionary = dictionary,
+        // The on-device rules' final reading of the document is uploaded when signed in and online.
+        rulesUpload = rulesUpload
+    ).also {
         val whileTyping = overlayPreferences.read().checkWhileTyping
         it.autoCheck = whileTyping
         // The Tibetan rules on this device show fixes until the AI check answers.
@@ -232,6 +239,12 @@ class DocumentViewModel @Inject constructor(
 
     fun clearSaveSuccess() {
         _state.value = _state.value.copy(saveSuccess = false)
+    }
+
+    /** The editor closed: the rules' last reading of the document is final (uploaded if signed in and online). */
+    override fun onCleared() {
+        session.settleRulesUpload(UploadTrigger.CLOSE)
+        super.onCleared()
     }
 
     private companion object {

@@ -432,6 +432,14 @@ impl ApiClient {
         Ok(data)
     }
 
+    /// `POST /v1/rules/results`: the final text the rules on this device read, with their results
+    /// (rules_upload.rs). 202; the answer is not needed.
+    pub async fn post_rules_results(&self, body: &Value) -> Result<(), ApiError> {
+        self.signed_in_or_err()?;
+        self.send(reqwest::Method::POST, "/v1/rules/results", Some(body), None).await?;
+        Ok(())
+    }
+
     /// `POST /v1/feedback`; returns the stored id.
     pub async fn feedback(&self, payload: &Value) -> Result<Option<String>, ApiError> {
         let (data, _) = self.send(reqwest::Method::POST, "/v1/feedback", Some(payload), None).await?;
