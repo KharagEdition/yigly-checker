@@ -2,6 +2,7 @@ package com.kharagedition.yiglychecker.assistant.rules
 
 import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckResponse
 import com.kharagedition.yiglychecker.data.remote.dto.GrammarCorrection
+import com.kharagedition.yiglychecker.data.remote.dto.QuickPossibleIssue
 import com.kharagedition.yiglychecker.domain.model.ApiResult
 import kotlinx.coroutines.delay
 
@@ -13,7 +14,8 @@ import kotlinx.coroutines.delay
  * Thrifty, because it is called as the user types (owner's rules, 2026-12-02):
  * - only after a [PAUSE_MILLIS] pause in typing, or at once when [WORDS_BURST] or more words were
  *   written since the last call;
- * - only the sentences that changed: each English sentence's answer is cached ([MAX_CACHED]
+ * - only the sentences that changed: each English sentence's answer (sure fixes, and misspelt words
+ *   with their options, as the device gives them) is cached ([MAX_CACHED]
  *   sentences), so unchanged text is never sent again, and a text whose sentences are all cached makes
  *   no call;
  * - after a failure (offline, signed out, rate limit) no call for [BACKOFF_MILLIS].
@@ -30,9 +32,12 @@ class WithServerEnglish(
     private val alreadyWaitedMillis: Long = 300
 ) : InstantCheck {
 
-    /** English sentence → its sure fixes, offsets in the sentence. Access order: the oldest goes first. */
-    private val cache = object : LinkedHashMap<String, List<GrammarCorrection>>(64, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, List<GrammarCorrection>>?) = size > MAX_CACHED
+    /** One sentence's answer: sure fixes and spelling issues, offsets in the sentence. */
+    private data class Found(val fixes: List<GrammarCorrection>, val spelling: List<QuickPossibleIssue>)
+
+    /** English sentence → its answer. Access order: the oldest goes first. */
+    private val cache = object : LinkedHashMap<String, Found>(64, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Found>?) = size > MAX_CACHED
     }
     private var wordsAtLastCall = 0
     private var blockedUntil = 0L
@@ -59,12 +64,17 @@ class WithServerEnglish(
             ask(missing, words.filter { w -> missing.any { it.text.contains(w) } })
             wordsAtLastCall = wordCount
         }
-        val english = synchronized(cache) {
-            sentences.flatMap { s -> cache[s.text].orEmpty().map { it.copy(startIndex = it.startIndex + s.start, endIndex = it.endIndex + s.start) } }
-        }
+        val found = synchronized(cache) { sentences.mapNotNull { s -> cache[s.text]?.let { s.start to it } } }
+        val english = found.flatMap { (at, f) -> f.fixes.map { it.copy(startIndex = it.startIndex + at, endIndex = it.endIndex + at) } }
         val tibetan = response.corrections
         val kept = english.filter { e -> tibetan.none { t -> e.startIndex < t.endIndex && t.startIndex < e.endIndex } }
-        return response.copy(corrections = (tibetan + kept).sortedBy { it.startIndex })
+        val taken = tibetan + kept
+        val spelling = found.flatMap { (at, f) -> f.spelling.map { it.copy(startIndex = it.startIndex + at, endIndex = it.endIndex + at) } }
+            .filter { s -> taken.none { t -> s.startIndex < t.endIndex && t.startIndex < s.endIndex } }
+        return response.copy(
+            corrections = taken.sortedBy { it.startIndex },
+            spellingIssues = (response.spelling + spelling).sortedBy { it.startIndex }
+        )
     }
 
     /** One request for [missing]; their answers go into the cache (empty when the server found nothing). */
@@ -81,9 +91,14 @@ class WithServerEnglish(
                     missing.forEachIndexed { i, s ->
                         val from = at[i]
                         val to = from + s.text.length
-                        cache[s.text] = answer.corrections
+                        val fixes = answer.corrections
                             .filter { it.startIndex >= from && it.endIndex <= to && it.endIndex > it.startIndex }
                             .map { it.copy(startIndex = it.startIndex - from, endIndex = it.endIndex - from) }
+                        // Misspelt words: the user picks one of the server's options, as with the device's.
+                        val spelling = answer.possibleIssues.orEmpty()
+                            .filter { it.ruleId == DeviceRules.SPELLING_RULE && it.startIndex >= from && it.endIndex <= to && it.endIndex > it.startIndex }
+                            .map { it.copy(startIndex = it.startIndex - from, endIndex = it.endIndex - from) }
+                        cache[s.text] = Found(fixes, spelling)
                     }
                 }
             }

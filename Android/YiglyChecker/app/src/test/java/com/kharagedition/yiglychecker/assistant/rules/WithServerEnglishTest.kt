@@ -2,6 +2,7 @@ package com.kharagedition.yiglychecker.assistant.rules
 
 import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckResponse
 import com.kharagedition.yiglychecker.data.remote.dto.GrammarCorrection
+import com.kharagedition.yiglychecker.data.remote.dto.QuickPossibleIssue
 import com.kharagedition.yiglychecker.domain.model.ApiResult
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.runBlocking
@@ -38,7 +39,10 @@ class WithServerEnglishTest {
         fun close() = runBlocking { rules.release() }
     }
 
-    /** A server that fixes "go" → "goes" wherever it is, and records what it was sent. */
+    /**
+     * A server that fixes "go" → "goes" and flags "freind" as a misspelt word (as the backend's quick
+     * check, possibleIssues with rule_id harper:spelling) wherever they are, and records what it was sent.
+     */
     private class FakeServer {
         val sent = mutableListOf<String>()
         var fail = false
@@ -48,7 +52,10 @@ class WithServerEnglishTest {
             val fixes = Regex("""\bgo\b""").findAll(text).map {
                 GrammarCorrection(errorType = "grammar", original = "go", replacement = "goes", startIndex = it.range.first, endIndex = it.range.last + 1, confidence = 0.8)
             }.toList()
-            return ApiResult.Success(GrammarCheckResponse(original = text, corrections = fixes))
+            val spelling = Regex("""\bfreind\b""").findAll(text).map {
+                QuickPossibleIssue(ruleId = DeviceRules.SPELLING_RULE, errorType = "spelling", original = "freind", options = listOf("friend", "fiend"), startIndex = it.range.first, endIndex = it.range.last + 1)
+            }.toList() + QuickPossibleIssue(ruleId = "CASE-1", original = "x", startIndex = 0, endIndex = 1)
+            return ApiResult.Success(GrammarCheckResponse(original = text, corrections = fixes, possibleIssues = spelling))
         }
     }
 
@@ -132,6 +139,20 @@ class WithServerEnglishTest {
         val answer = check(server, harper).check("She go home.")!!
         assertTrue(server.sent.isEmpty())
         assertTrue(answer.corrections.isEmpty())
+    }
+
+    @Test
+    fun `the server's misspelt words become spelling options, mapped and cached per sentence`() = runTest {
+        val server = FakeServer()
+        val c = check(server)
+        val text = "She go home. My freind is here."
+        val answer = c.check(text)!!
+        assertEquals("only harper:spelling issues are kept", 1, answer.spelling.size)
+        val issue = answer.spelling.single()
+        assertEquals("freind", text.substring(issue.startIndex, issue.endIndex))
+        assertEquals(listOf("friend", "fiend"), issue.options)
+        assertEquals(answer.spelling, c.check(text)!!.spelling)
+        assertEquals("from the cache", 1, server.sent.size)
     }
 
     @Test

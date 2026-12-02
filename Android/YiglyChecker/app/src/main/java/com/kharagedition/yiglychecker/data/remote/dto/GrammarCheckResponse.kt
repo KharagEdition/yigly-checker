@@ -50,6 +50,14 @@ data class GrammarCheckResponse(
     val fairUse: FairUseInfo? = null,
 
     /**
+     * The server's possible issues (the quick check's misspelt English words, rule_id `harper:spelling`).
+     * Read only by [com.kharagedition.yiglychecker.assistant.rules.WithServerEnglish], which turns the
+     * spelling ones into [spellingIssues].
+     */
+    @SerializedName("possibleIssues")
+    val possibleIssues: List<QuickPossibleIssue>? = null,
+
+    /**
      * Misspelt English words the on-device rules found (assistant/rules/DeviceRules.kt): the user picks
      * one of up to three options, never a one-click fix. Set on the device only, never read from or
      * sent to the server (transient: Gson skips it, so a parsed answer has null).
