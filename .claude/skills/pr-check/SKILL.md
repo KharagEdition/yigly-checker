@@ -17,7 +17,10 @@ so every problem you report must say **what is wrong, why it matters and exactly
 2. **Mechanical gate.** Run `bash .github/scripts/pr-gate.sh local` (Git Bash on Windows). It runs
    the secret scan, "tests changed with code", and per-area typecheck/lint/tests/build/audit for the
    areas the branch touches. Fix failures that are clearly within the branch's scope (a missing
-   test, a lint error); for anything bigger, report it.
+   test, a lint error); for anything bigger, report it. CI does not re-run the app tests on the PR
+   (only the scan, the AI review and the backend tests), so this run is the test run: commit first,
+   and keep the `Local gate: PASS — <commit> …` line it prints for the PR's **Testing** section
+   (PR Rules fails without it). Run it again after every new commit.
 3. **Security review.** Read `docs/engineering/prompts/security-review.md` and follow it on
    `git diff origin/main...HEAD`, reading the surrounding code for every changed entry point. For a
    large diff, review one area per subagent and give each the prompt file. Then, for each Critical

@@ -77,18 +77,24 @@ done)
 result "Deploy Web runs when code the site bundles changes" "$problems"
 
 # A Netlify deploy replaces the whole site, so a deploy without the Windows installer deletes the live
-# download (/downloads/Yigly-Setup-x64.exe). Deploy Web must add it, wait for it, check it, and run on
-# Desktop changes so the site always ships the current installer.
+# download (/downloads/Yigly-Setup-x64.exe). Since 2026-12-02 Deploy Web builds none (Windows
+# minutes): it carries the live installer forward, checked against its published SHA-256, and the
+# smoke test checks it is still there. New installers come from deploy-web.ps1 -WindowsInstaller.
 w="$WF/deploy-web.yml"
 problems=$(
-  grep -qxF '      - "Desktop/**"' <<<"$(awk '/^    paths:/{p=1;next} p&&/^      - /{print;next} p&&!/^ *#/{exit}' "$w")" || echo "deploy-web.yml: push paths miss \"Desktop/**\""
-  grep -qE '^    needs: \[.*installer-find.*installer-build.*\]' "$w" || echo "deploy-web.yml: deploy job does not need installer-find and installer-build"
-  grep -qE 'needs\.installer-build\.result == .success.' "$w" || echo "deploy-web.yml: deploy job does not check the installer build result"
+  grep -qF 'windows-latest' "$w" && echo "deploy-web.yml: builds on a Windows runner (carry the live installer forward instead)"
+  grep -qE '^    needs: \[lint, guard\]$' "$w" || echo "deploy-web.yml: deploy job must need exactly [lint, guard]"
+  grep -qF 'name: Carry the live Windows installer forward' "$w" || echo "deploy-web.yml: no step carries the live installer forward"
+  grep -qF '[ "$hash" = "$want" ]' "$w" || echo "deploy-web.yml: the carried installer is not checked against its published SHA-256"
   grep -qF 'public/downloads' "$w" || echo "deploy-web.yml: installer is not copied into Web/landing/public/downloads"
   grep -qF 'NEXT_PUBLIC_WINDOWS_DOWNLOAD_URL=/downloads/' "$w" || echo "deploy-web.yml: NEXT_PUBLIC_WINDOWS_DOWNLOAD_URL is not set"
   grep -qF '/downloads/Yigly-Setup-x64.exe' "$w" || echo "deploy-web.yml: smoke test does not check the installer URL"
 )
-result "Deploy Web ships the Windows installer" "$problems"
+result "Deploy Web carries the live Windows installer forward without a Windows build" "$problems"
+
+# Build Desktop is manual only (2026-12-02): the installer is published from a maintainer's PC.
+on_block=$(awk '/^on:/{p=1;next} p&&/^[a-z]/{exit} p{print}' "$WF/build-desktop.yml")
+result "Build Desktop runs only by hand" "$(grep -qE '^  (push|pull_request)' <<<"$on_block" && echo "build-desktop.yml: has a push or pull_request trigger")"
 
 # CI-9: FROM image@sha256:... (a FROM that names an earlier build stage is exempt).
 problems=$(find "$ROOT" -name Dockerfile -not -path '*/node_modules/*' -print0 | while IFS= read -r -d '' f; do
@@ -122,6 +128,25 @@ problems=$(
   grep -qF 'github.event.pull_request.head.repo.full_name == github.repository' <<<"$review_if" || echo "pr-gate.yml: the ai-review job must skip fork PRs"
 )
 result "AI review skips drafts, fork PRs and Dependabot PRs" "$problems"
+
+# Local-first (2026-12-02): on a PR, CI runs the app jobs only for Dependabot (authors run them with
+# `pr-gate.sh local`); the backend job runs for everyone, because every app stops when it breaks.
+problems=$(
+  for job in web android ios desktop extension analytics; do
+    cond=$(awk -v j="  $job:" '$0 == j { inj = 1; next } inj && /^    if:/ { print; exit }' "$gate")
+    grep -qF "github.event.pull_request.user.login == 'dependabot[bot]'" <<<"$cond" || echo "pr-gate.yml: the $job job must run only for Dependabot PRs"
+  done
+  cond=$(awk '$0 == "  backend:" { inj = 1; next } inj && /^    if:/ { print; exit }' "$gate")
+  grep -qF 'dependabot' <<<"$cond" && echo "pr-gate.yml: the backend job must run on every PR"
+  grep -qF "needs.changes.outputs.backend == 'true'" <<<"$cond" || echo "pr-gate.yml: the backend job must run when the backend changes"
+  grep -qF 'HEAD: ${{ github.event.pull_request.head.sha }}' "$WF/pr-rules.yml" || echo "pr-rules.yml: the description check needs HEAD to check the local gate line"
+)
+result "PR Gate: app tests run locally (CI only for Dependabot), backend tests always in CI" "$problems"
+
+# The AI review failed silently for weeks (7 Nov – 2 Dec 2026): a run without a verdict must say so
+# on the PR.
+problems=$(grep -qF 'gh pr comment "$PR" --body "$body"' "$gate" || echo "pr-gate.yml: the AI review does not comment on the PR when it gets no verdict")
+result "AI review reports a failed run on the PR" "$problems"
 
 # Local gate on Windows (2026-11-27): Git Bash rewrites container paths such as `-w /src/...` into
 # Windows paths, so every `docker run` in the gate must turn that off.

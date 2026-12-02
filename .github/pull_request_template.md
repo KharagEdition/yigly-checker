@@ -16,8 +16,10 @@ TODO
 TODO
 
 ## Testing
-<!-- Tests added/changed and what they prove. Output of `bash .github/scripts/pr-gate.sh local`.
-     Manual checks (device, screenshot, preview URL). If no tests: label `no-tests-needed` and say why here. -->
+<!-- Tests added/changed and what they prove. Manual checks (device, screenshot, preview URL).
+     If no tests: label `no-tests-needed` and say why here.
+     App code changed? CI does not run the app tests: run `bash .github/scripts/pr-gate.sh local` and
+     paste the "Local gate: PASS — <commit> ..." line it prints (PR Rules checks for it; re-run after each push). -->
 TODO
 
 ## Security & privacy
@@ -30,7 +32,7 @@ TODO
 TODO
 
 ## Checklist
-- [ ] Ran `bash .github/scripts/pr-gate.sh local` and it passed
+- [ ] Ran `bash .github/scripts/pr-gate.sh local` on the latest commit, it passed, and its "Local gate: PASS" line is under Testing
 - [ ] Tests added/updated (or `no-tests-needed` label with a reason above)
 - [ ] No secrets, `.env`, keystores or service-account files in the diff
 - [ ] No new GPL/AGPL/non-commercial dependencies

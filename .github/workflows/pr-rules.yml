@@ -44,6 +44,9 @@ jobs:
           PR_BODY: ${{ github.event.pull_request.body }}
           PR_AUTHOR: ${{ github.event.pull_request.user.login }}
           BASE: ${{ github.event.pull_request.base.sha }}
+          # The description must carry the "Local gate: PASS — <commit>" line when app code changed
+          # (CI runs the app tests only for Dependabot; PR-RULES.md §8).
+          HEAD: ${{ github.event.pull_request.head.sha }}
         # Dependabot writes its own description, so this one check is skipped for it. The author
         # login is set by GitHub and cannot be faked by a person; every other check still runs.
         run: |

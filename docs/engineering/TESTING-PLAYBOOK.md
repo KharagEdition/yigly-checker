@@ -29,7 +29,11 @@ bash .github/scripts/pr-gate.sh local
 ```
 
 It compares your branch with `origin/main`, works out which areas changed (`cmd_areas`), and runs
-for each one exactly what CI runs:
+the checks below for each one. **This is the only place the app tests run before merge** (since
+2026-12-02): on a PR, CI runs only the scan, the Claude review and the backend row (every row for
+Dependabot PRs). When everything passes on committed code it prints
+`Local gate: PASS — <commit> — areas: … — <n> warning(s)`; paste that line under **Testing** (PR
+Rules requires it when app code changed) and run the gate again after every push.
 
 | Area (changed paths) | What the gate runs |
 |---|---|
@@ -292,7 +296,9 @@ Runner: Vitest/jsdom `npm test` (gate) + `VITE_DATA_SOURCE=sample npm run build`
 
 | Feature | Automated | Live | Last verified | Gaps |
 |---|---|---|---|---|
-| PR gate areas + tests-with-code | `.github/scripts/tests/pr-gate-tests.test.sh`, `workflows.test.sh` (actions pinned, no `${{ inputs.* }}` in scripts, production jobs on `main`, Docker digests, `MSYS_NO_PATHCONV` docker call) | `bash .github/scripts/pr-gate.sh local` | every PR | web unit tests not run; `shared/basic-check` doesn't mark Desktop; firebase rules test not run |
+| PR gate areas + tests-with-code | `.github/scripts/tests/pr-gate-tests.test.sh`, `workflows.test.sh` (actions pinned, no `${{ inputs.* }}` in scripts, production jobs on `main`, Docker digests, `MSYS_NO_PATHCONV` docker call, app jobs only for Dependabot and backend always, AI review comments when it fails, Deploy Web carries the installer without a Windows build, Build Desktop manual) | `bash .github/scripts/pr-gate.sh local` | every PR | web unit tests not run; `shared/basic-check` doesn't mark Desktop; firebase rules test not run |
+| Local gate receipt | `.github/scripts/tests/pr-gate-receipt.test.sh` (app change without the line fails, head commit passes, older commit warns, HTML-comment hint and docs/CI-only PRs) | PR Rules on every PR | 2026-12-02 | trust-based: CI cannot prove the run happened; `print_receipt` itself has no test (needs `origin/main`) |
+| Windows installer carried forward | `workflows.test.sh`, `local-deploy.test.sh` (`.json` written) | Deploy Web smoke test checks `/downloads/Yigly-Setup-x64.exe` | 2026-12-02 dry run of the step against the live site | the home-page version fallback breaks if that text changes; it is only used until the first local installer deploy writes `.json` |
 | Deploy guard | `.github/scripts/tests/deploy-guard.test.sh` | first job of every deploy | 2026-11 deploys | — |
 | Backend boot test | `.github/scripts/tests/heroku-boot-test.test.sh` | deploy workflow boot-tests the image | — | cannot run locally (needs config vars); local deploy says so |
 | Android versioning | `.github/scripts/tests/play-check-version.test.sh` | — | — | — |

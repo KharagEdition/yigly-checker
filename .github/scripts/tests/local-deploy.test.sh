@@ -69,6 +69,9 @@ if [ -n "$ps" ]; then
   [ "$out" = "1.2.3|20|$want|/downloads/Yigly-Setup-x64.exe|$want" ] && ok "Copy-WindowsInstaller reports version, size and hash" || bad "Copy-WindowsInstaller reports version, size and hash (got: $out)"
   cmp -s "$tmp/Yigly_1.2.3_x64-setup.exe" "$tmp/landing/public/downloads/Yigly-Setup-x64.exe" && ok "installer copied to public/downloads under its stable name" || bad "installer copied to public/downloads under its stable name"
   grep -q "^$want  Yigly-Setup-x64.exe$" "$tmp/landing/public/downloads/Yigly-Setup-x64.exe.sha256" 2>/dev/null && ok ".sha256 file written" || bad ".sha256 file written"
+  # The CI web deploy carries the live installer forward and reads its version from this file.
+  meta=$(tr -d '\r\n ' < "$tmp/landing/public/downloads/Yigly-Setup-x64.json" 2>/dev/null)
+  [ "$meta" = "{\"version\":\"1.2.3\",\"size\":20,\"sha256\":\"$want\"}" ] && ok ".json file written (version, size, sha256)" || bad ".json file written (got: $meta)"
   rm -rf "$tmp"
 else
   echo "skip - no PowerShell to parse the scripts"

@@ -9,6 +9,14 @@ name: PR Gate
 # Every job runs main's copy of pr-gate.sh (git show "$BASE:..."), so a PR cannot weaken the script
 # that judges it. A PR that edits the script is checked by the old one until it merges.
 # Nothing runs on draft PRs (see the changes job); marking a PR ready for review runs everything.
+#
+# Local-first (2026-12-02, Actions minutes): on a pull request CI runs only what a laptop cannot be
+# trusted to have done, or what production cannot live without: the scan (secrets, Semgrep), the
+# Claude review and the backend tests (every app stops when the backend breaks, and Deploy Backend
+# tests again before Heroku). The web, Android, iOS, Desktop, extension and analytics tests run on
+# the author's machine (`bash .github/scripts/pr-gate.sh local`), and PR Rules requires the
+# "Local gate: PASS — <commit>" line it prints. Those jobs still run here for Dependabot PRs, which
+# no one runs locally. Deploy Web and Deploy Android build and test their app again before release.
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
@@ -217,6 +225,10 @@ jobs:
         env:
           RESULT: ${{ steps.review.outputs.structured_output }}
           REVIEW: ${{ steps.review.outcome }}
+          EXEC_FILE: ${{ steps.review.outputs.execution_file }}
+          PR: ${{ github.event.pull_request.number }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           verdict=$(printf '%s' "$RESULT" | jq -r '.verdict // empty' 2>/dev/null || true)
           blocking=$(printf '%s' "$RESULT" | jq -r '.blocking_count // 0' 2>/dev/null || echo 0)
@@ -239,13 +251,26 @@ jobs:
             *)
               # No verdict usually means the Claude plan hit its usage limit or the run errored. Skip
               # rather than block every merge; the human reviewer covers this PR or re-runs the job later.
-              echo "::warning title=AI review skipped (no verdict)::Claude finished without a verdict (review step: $REVIEW; usage limit, out of turns or an error, see the log). The PR is not blocked. Re-run this job once the limit resets to get a review."
+              # From 7 Nov to 2 Dec 2026 an expired token failed every review in 2 seconds and the job
+              # stayed green, so nobody noticed: say why on the PR itself, where people look.
+              # The reason is Claude Code's own error line (the result of an errored run), cut short;
+              # a run that errors after reading the PR could echo PR text, which is the author's own.
+              reason=""
+              if [ -n "$EXEC_FILE" ] && [ -f "$EXEC_FILE" ]; then
+                reason=$(jq -r '[.[] | select(.type == "result")] | last | select(. != null)
+                  | "\(.subtype // "error")\(if .is_error then " (is_error)" else "" end): \((.result // "") | tostring | gsub("[\r\n`]"; " ") | .[0:200])"' \
+                  "$EXEC_FILE" 2>/dev/null || true)
+              fi
+              reason=${reason:-"no result from Claude Code (review step: $REVIEW)"}
+              echo "::warning title=AI review did not run::$reason. The PR is not blocked. Re-run this job once fixed to get a review."
               {
-                echo "### ⚠️ AI review skipped — no verdict"
-                echo "- **What:** Claude did not finish the review (review step: $REVIEW)."
-                echo "- **Why:** usually the Claude plan's usage limit, the turn limit or an outage. Merges are not blocked for this."
-                echo "- **How to fix:** re-run this job once the limit resets, or review the PR fully by hand."
+                echo "### ⚠️ AI review did not run — no verdict"
+                echo "- **What:** Claude did not finish the review. Reason: \`$reason\`"
+                echo "- **Why:** usually an expired CLAUDE_CODE_OAUTH_TOKEN (renew with \`claude setup-token\`), the Claude plan's usage limit, the turn limit or an outage. Merges are not blocked for this."
+                echo "- **How to fix:** fix the cause, then re-run this job, or review the PR fully by hand."
               } >> "$GITHUB_STEP_SUMMARY"
+              body="⚠️ **AI review did not run** on ${HEAD:0:8}. Reason: \`$reason\`"$'\n\n'"Usually an expired \`CLAUDE_CODE_OAUTH_TOKEN\` (renew it with \`claude setup-token\`, then \`gh secret set CLAUDE_CODE_OAUTH_TOKEN\`) or the Claude plan's usage limit. The PR is not blocked; re-run the *AI review (Claude)* job once fixed, or review this PR fully by hand."
+              gh pr comment "$PR" --body "$body" || echo "::warning::Could not comment on the PR"
               ;;
           esac
 
@@ -276,10 +301,12 @@ jobs:
         working-directory: .
         run: git show "$BASE:.github/scripts/pr-gate.sh" > "$RUNNER_TEMP/pr-gate.sh" && bash "$RUNNER_TEMP/pr-gate.sh" audit backend "$BASE"
 
+  # The app jobs below run only on Dependabot PRs (see the header): a person or an agent runs the same
+  # checks with `bash .github/scripts/pr-gate.sh local` and pastes the result into the PR.
   web:
     name: Web — lint, build, audit
     needs: changes
-    if: ${{ !cancelled() && (needs.changes.outputs.web == 'true' || needs.changes.outputs.ci == 'true') }}
+    if: ${{ !cancelled() && (needs.changes.outputs.web == 'true' && github.event.pull_request.user.login == 'dependabot[bot]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -322,7 +349,7 @@ jobs:
   android:
     name: Android — unit tests, debug build
     needs: changes
-    if: ${{ !cancelled() && (needs.changes.outputs.android == 'true') }}
+    if: ${{ !cancelled() && (needs.changes.outputs.android == 'true' && github.event.pull_request.user.login == 'dependabot[bot]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     defaults:
@@ -350,7 +377,7 @@ jobs:
   ios:
     name: iOS — YiglyCore swift test
     needs: changes
-    if: ${{ !cancelled() && (needs.changes.outputs.ios == 'true') }}
+    if: ${{ !cancelled() && (needs.changes.outputs.ios == 'true' && github.event.pull_request.user.login == 'dependabot[bot]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     container: swift:6.0
@@ -362,7 +389,7 @@ jobs:
   desktop:
     name: Desktop — cargo test, frontend tests, audit
     needs: changes
-    if: ${{ !cancelled() && (needs.changes.outputs.desktop == 'true') }}
+    if: ${{ !cancelled() && (needs.changes.outputs.desktop == 'true' && github.event.pull_request.user.login == 'dependabot[bot]') }}
     runs-on: windows-latest
     timeout-minutes: 40
     defaults:
@@ -388,7 +415,7 @@ jobs:
     # Browser extension (Extension/). One Linux job for everything: every job is billed >= 1 minute.
     name: Extension — typecheck, lint, tests, build, e2e, audit
     needs: changes
-    if: ${{ !cancelled() && (needs.changes.outputs.extension == 'true') }}
+    if: ${{ !cancelled() && (needs.changes.outputs.extension == 'true' && github.event.pull_request.user.login == 'dependabot[bot]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -420,7 +447,7 @@ jobs:
     # Staff analytics dashboard (Analytics/). One Linux job: every job is billed >= 1 minute.
     name: Analytics — typecheck, lint, tests, build, audit
     needs: changes
-    if: ${{ !cancelled() && (needs.changes.outputs.analytics == 'true') }}
+    if: ${{ !cancelled() && (needs.changes.outputs.analytics == 'true' && github.event.pull_request.user.login == 'dependabot[bot]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:

@@ -9,7 +9,9 @@ internal). Merging is releasing.
 
 1. Work on a branch; open a pull request. Never push to `main`.
 2. Before opening or updating a PR, run the local gate and fix what it reports:
-   `bash .github/scripts/pr-gate.sh local`. Open the PR as a draft (`gh pr create --draft`) and
+   `bash .github/scripts/pr-gate.sh local`. CI does not run the app tests on PRs (only the scan,
+   the AI review and the backend tests), so this is the test run: paste the `Local gate: PASS — …`
+   line it prints under **Testing**, and run it again after every push.. Open the PR as a draft (`gh pr create --draft`) and
    mark it ready (`gh pr ready`) only when the local gate passes: the PR Gate does not run on
    drafts, which saves GitHub Actions minutes ([PR-RULES §8](docs/engineering/PR-RULES.md)).
 3. Review your own diff for security with
