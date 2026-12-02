@@ -112,6 +112,13 @@ describe('GET /v1/user/dictionary', () => {
     expect(res.body.data).toEqual(full(['Samye', 'Lhasa'], 2));
   });
 
+  it('is rate limited per user (a whole 50,000-word list is up to 11 document reads)', async () => {
+    const statuses: number[] = [];
+    for (let i = 0; i < 25; i++) statuses.push((await get('u1')).status);
+    expect(statuses).toContain(429);
+    expect(statuses[0]).toBe(200);
+  });
+
   it.each(['-1', '1.5', 'abc', '1e3'])('returns 422 for since=%s', async (since) => {
     expect((await get('u1', `?since=${since}`)).status).toBe(422);
   });

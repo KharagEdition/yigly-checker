@@ -248,7 +248,7 @@ async function dictionaryLimit(uid: string): Promise<number> {
  *   or { full: false, changes: { add, remove }, version, count, limit } (with since).
  * The words are user data: never log them.
  */
-router.get('/dictionary', async (req, res, next) => {
+router.get('/dictionary', userRateLimiter, async (req, res, next) => {
   try {
     const query = getDictionaryQuerySchema.safeParse(req.query);
     if (!query.success) throw new AppError('VALIDATION_ERROR', 'since: expected a list version (a whole number).', 422);
