@@ -378,6 +378,9 @@ function detectLadonSu(ctx: RuleContext): RuleFinding[] {
     // སང་ཉིན་སུ་འགྲོ "who will go tomorrow": after a time word སུ is "who" (found by the rule-case drafts, 2026-11-30).
     // Not done for a word ending in ར (སློབ་གྲྭར་སུ "who … to school"): སྐོར, ཁྱེར, བར end in ར too and do take a la-don.
     if (WHO_AFTER_TIME.some((w) => wordEndsAt(ctx, p.i, w))) continue;
+    // སློབ་གྲྭར་སུ་འགྲོ "who goes to school" (reviewer, 2026-12-02): a place that already carries the joined la-don ར
+    // cannot take a second one, so སུ is "who". Only for a known place: སྐོར, ཁྱེར, བར end in ར and do take a la-don.
+    if (p.t.length > 1 && p.t.endsWith('ར') && finalClass(p.t.slice(0, -1)) === 'V' && placeEndingAt(ctx, p.i, p.t.slice(0, -1)) >= 0) continue;
     // ལས་ཁུང་སུ is a misspelled ལས་ཁུངས་སུ "to the office": the spelling is wrong, not the particle
     if (p.t === 'ཁུང' && ctx.prev(p.i)?.t === 'ལས') continue;
     const want = ladonFor(cls);
@@ -940,8 +943,9 @@ function detectClockTime(ctx: RuleContext): RuleFinding[] {
     // ནས "from", བར "until", ཙམ "about", རིང "for", ཡིན / རེད "it is", དང་ཕྱེད་ཀ "and a half" …
     if (LEX.AFTER_CLOCK_TIME.has(n.t) || LEX.isNumber(n.t)) continue;
     const t = ctx.syls[k];
-    const options = ordinal ? ['པར', 'པ་ལ'] : [`${t.t}་ལ`];
-    out.push(finding('CASE-18', 'flag', t.s, t.e, options, 'missing_ladon', `A clock time takes ལ ("at"): ${ctx.text.slice(s.s, t.s)}${options[0]}.`));
+    // A clock time is an ordinal: ཆུ་ཚོད་བདུན་པར / བདུན་པ་ལ "at seven o'clock" (reviewer, 2026-12-02; བདུན་ལ was not their answer)
+    const options = ordinal ? ['པར', 'པ་ལ'] : [`${t.t}་པར`, `${t.t}་པ་ལ`];
+    out.push(finding('CASE-18', 'flag', t.s, t.e, options, 'missing_ladon', `A clock time is an ordinal and takes ར or ལ ("at"): ${ctx.text.slice(s.s, t.s)}${options[0]}.`));
   }
   return out;
 }

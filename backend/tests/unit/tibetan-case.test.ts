@@ -331,7 +331,7 @@ describe('CASE-17: no la-don on a destination', () => {
 
 describe('CASE-18: a clock time without ལ', () => {
   it.each<Flag>([
-    ['after a part of the day', 'ཚོགས་འདུ་ཕྱི་དྲོ་ཆུ་ཚོད་གསུམ་འཚོགས་ཀྱི་རེད།', 'CASE-18', 'གསུམ', ['གསུམ་ལ']],
+    ['after a part of the day', 'ཚོགས་འདུ་ཕྱི་དྲོ་ཆུ་ཚོད་གསུམ་འཚོགས་ཀྱི་རེད།', 'CASE-18', 'གསུམ', ['གསུམ་པར', 'གསུམ་པ་ལ']], // reviewer 2026-12-02: a clock time is an ordinal
     ['an ordinal', 'ང་ཆུ་ཚོད་བརྒྱད་པ་ལངས་པ་ཡིན།', 'CASE-18', 'པ', ['པར', 'པ་ལ']],
   ])('flag: %s', (_n, input, id, flagged, options) => expectFlag(input, id, flagged, options));
 

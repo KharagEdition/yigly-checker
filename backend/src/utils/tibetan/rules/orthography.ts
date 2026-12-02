@@ -28,6 +28,8 @@ function* matches(text: string, re: RegExp): Generator<RegExpMatchArray & { inde
 
 /** Zero-width space / joiners, word joiner, BOM, soft hyphen. */
 const INVISIBLE = /(?<=[ཀ-ྼ])[\u200B-\u200D\u2060\uFEFF\u00AD]+(?=[ཀ-ྼ])/g;
+/** One invisible character (as in INVISIBLE). */
+const INVISIBLE_ONE = /^[\u200B-\u200D\u2060\uFEFF\u00AD]$/;
 /** Dots from other scripts typed for a tsheg: middle dot, hyphenation point, dot operator, bullet operator, katakana dot. */
 const DOT_FOR_TSHEG = /(?<=[ཀ-ྼ])[·‧⋅∙・](?=[ཀ-ཬ])/g;
 /** The Devanagari danda / double danda look exactly like the shad. */
@@ -254,6 +256,10 @@ const validator: TibetanRule = {
     for (const sy of ctx.syls) {
       // WHY: Sanskrit, mantra and transliterated syllables (ORTH-12) and anything in quotes are not ours to judge.
       if (sy.guarded || !isImpossibleSyllable(sy.t)) continue;
+      // WHY: an invisible character inside a word (བཟ + U+200B + ོས) cuts it into two pieces that look impossible;
+      // ORTH-06 removes the character and the word is whole again, so the pieces are not split or repaired
+      // (the cut gave བ་ཟོས, reviewer 2026-12-02).
+      if (INVISIBLE_ONE.test(ctx.text.charAt(sy.e)) || INVISIBLE_ONE.test(ctx.text.charAt(sy.s - 1))) continue;
       const splits = splitIntoSyllables(sy.t).map((x) => x.parts);
       const near = nearSyllables(sy.t);
       const known = splits.filter(isKnownWord);

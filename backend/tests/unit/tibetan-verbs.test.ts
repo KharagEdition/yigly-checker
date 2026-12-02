@@ -20,9 +20,9 @@ function expectUntouched(text: string): void {
 }
 
 describe('verb lexicon', () => {
-  it('pairs present and past stems from the table, everyday past first', () => {
+  it('pairs present and past stems from the table, the written past first (reviewer 2026-12-02: བཟས, also ཟོས)', () => {
     expect(pastsOf('ཉོ').forms).toEqual(['ཉོས']);
-    expect(pastsOf('ཟ').forms).toEqual(['ཟོས', 'བཟས']);
+    expect(pastsOf('ཟ').forms).toEqual(['བཟས', 'ཟོས']);
     expect(pastsOf('འགྲོ').forms).toEqual(['ཕྱིན']);
     expect(presentsOf('ཕྱིན').forms).toEqual(['འགྲོ']);
     expect(pastsOf('འཆད')).toEqual({ forms: ['བཤད', 'ཆད'], ambiguous: true });
@@ -71,7 +71,7 @@ describe('VERB-CONN-02: auxiliary + ནས', () => {
 describe('VERB-CONN-01: present stem + ནས', () => {
   it.each([
     ['ཨ་མས་ཚལ་ཉོ་ནས་ཁྱིམ་དུ་ལོག་སོང་།', 'ཨ་མས་ཚལ་ཉོས་ནས་ཁྱིམ་དུ་ལོག་སོང་།'],
-    ['ཁོས་ཁ་ལག་ཟ་ནས་ཉལ་སོང་།', 'ཁོས་ཁ་ལག་ཟོས་ནས་ཉལ་སོང་།'],
+    ['ཁོས་ཁ་ལག་ཟ་ནས་ཉལ་སོང་།', 'ཁོས་ཁ་ལག་བཟས་ནས་ཉལ་སོང་།'],
     ['བུ་དེས་ལག་པ་འཁྲུད་ནས་ཁ་ལག་ཟོས་སོང་།', 'བུ་དེས་ལག་པ་བཀྲུས་ནས་ཁ་ལག་ཟོས་སོང་།'],
     ['ཁོས་ང་ལ་དྲི་བ་འདྲི་ནས་ཕྱིན་སོང་།', 'ཁོས་ང་ལ་དྲི་བ་དྲིས་ནས་ཕྱིན་སོང་།'],
   ])('auto when the sentence reports one witnessed event: %s', (input, expected) => {
@@ -147,7 +147,7 @@ describe('VERB-NEG-01: prohibitive with an imperative-only stem', () => {
   });
 
   it('flags with both readings when the subject is "he" or the time is past', () => {
-    expect(flags('ཁོས་ཁ་ལག་མ་ཟོ།')).toEqual([['VERB-NEG-01', 'ཟོ', ['ཟོས', 'ཟ']]]);
+    expect(flags('ཁོས་ཁ་ལག་མ་ཟོ།')).toEqual([['VERB-NEG-01', 'ཟོ', ['བཟས', 'ཟོས', 'ཟ']]]);
     expect(flags('ཁ་སང་ཁྱོད་ཀྱིས་ལས་ཀ་མ་བྱོས།')).toEqual([['VERB-NEG-01', 'བྱོས', ['བྱས', 'བྱེད']]]);
   });
 
@@ -230,7 +230,7 @@ describe('VERB-STEM-02: present stem before སོང / བྱུང', () => {
   it.each([
     ['ཁོས་དེབ་གསར་པ་ཞིག་ཉོ་སོང་།', 'ཁོས་དེབ་གསར་པ་ཞིག་ཉོས་སོང་།'],
     ['ཁོས་ང་ལ་ཡི་གེ་གཏོང་བྱུང་།', 'ཁོས་ང་ལ་ཡི་གེ་བཏང་བྱུང་།'],
-    ['བྱི་ལས་ཤ་ཚང་མ་ཟ་སོང་།', 'བྱི་ལས་ཤ་ཚང་མ་ཟོས་སོང་།'],
+    ['བྱི་ལས་ཤ་ཚང་མ་ཟ་སོང་།', 'བྱི་ལས་ཤ་ཚང་མ་བཟས་སོང་།'],
     ['ཁོང་གིས་ཤིང་སྡོང་གཅོད་སོང་།', 'ཁོང་གིས་ཤིང་སྡོང་བཅད་སོང་།'],
   ])('auto at the end of a sentence: %s', (input, expected) => {
     const r = run(input);
@@ -239,7 +239,7 @@ describe('VERB-STEM-02: present stem before སོང / བྱུང', () => {
   });
 
   it('flags in the middle of a sentence', () => {
-    expect(flags('ཁོས་ཤ་ཟ་སོང་བས་ང་སེམས་སྡུག་བྱུང་།')).toEqual([['VERB-STEM-02', 'ཟ', ['ཟོས', 'བཟས']]]);
+    expect(flags('ཁོས་ཤ་ཟ་སོང་བས་ང་སེམས་སྡུག་བྱུང་།')).toEqual([['VERB-STEM-02', 'ཟ', ['བཟས', 'ཟོས']]]);
   });
 
   it.each([

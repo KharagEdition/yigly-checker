@@ -103,6 +103,12 @@ const FINAL_LOOKALIKE_FORMS = new Set(['ལམ']);
 const isFinalLookalike = (prev: string, tok: string): boolean =>
   FINAL_LOOKALIKE_FORMS.has(tok) || (tok === 'ལོ' && BEFORE_LO.has(prev)) || FINAL_LOOKALIKE_WORDS.has(`${prev}་${tok}`);
 
+/** Last syllable of a personal pronoun (ཁོ, ཁོ་མོ, མོ, ང; with ཚོ after one of them). */
+const PRONOUN_LAST = new Set(['ཁོ', 'མོ', 'ང']);
+
+/** The linker after a verb (ཟ་གི, བྱེད་ཀྱི, ཉལ་གྱི), spelled like the genitive. */
+const CONNECTOR_FORMS = new Set(['གི', 'ཀྱི', 'གྱི']);
+
 /** Final-particle forms that are also very common word endings (པོ་ བོ་ མོ་: ཆེན་པོ, བུ་མོ). */
 const NOUN_ENDINGS = new Set(['མོ', 'བོ', 'བམ', 'མམ']);
 
@@ -268,13 +274,22 @@ export function detectParticleErrors(text: string): ParticleIssue[] {
       if (want.joined) {
         // WHY: after a verb, གི before an auxiliary (also a negated or questioned one) or at the very end of a
         // sentence is the imperfective marker (འགྲོ་གི་མི་འདུག, spoken ང་འགྲོ་གི།): a genitive cannot end a sentence.
-        const imperfective = kind === 'genitive' && tk.t === 'གི' && isPredicate(prev.t) && (atEnd || auxFollows(nextSyl, next2Syl));
+        // A main verb + གི + སོང / བྱུང is the linker in the wrong place (VERB-AUX-01 offers the past stem: ཟ་གི་སོང →
+        // བཟས་སོང / ཟོས་སོང), not a genitive: joining it (ཟའི་སོང) made it worse (reviewer 2026-12-02).
+        const linkerBeforePast = kind === 'genitive' && CONNECTOR_FORMS.has(tk.t) && isMainVerb(prev.t) && (nextSyl === 'སོང' || nextSyl === 'བྱུང');
+        const imperfective = linkerBeforePast || (kind === 'genitive' && tk.t === 'གི' && isPredicate(prev.t) && (atEnd || auxFollows(nextSyl, next2Syl)));
         if (imperfective) break;
         // མི / མ after the particle is the negation of "verb + གི + མི་འདུག" only after a verb; after a noun it is the
         // noun མི "person" (ས་ཁུལ་དེ་གྱི་མི་ཚོ → དེའི་མི་ཚོ, found by the rule-case drafts, 2026-11-30)
         const negationAux = nextSyl === 'མི' || nextSyl === 'མ';
         const accepted = (kind === 'genitive' && (tk.t === 'ཡི' || (nextSyl !== null && isAux(nextSyl) && (!negationAux || isPredicate(prev.t))))) || (kind === 'ergative' && tk.t === 'ཡིས') || (kind === 'ladon' && tk.t === 'རུ');
         if (accepted) break;
+        // A wrong la-don after a pronoun becomes ལ, not the joined ར: ཁོ་མོ་དུ → ཁོ་མོ་ལ (reviewer 2026-12-02; ཁོ་མོར
+        // is also written, but ལ is what they chose for a person who receives something).
+        if (kind === 'ladon' && want.form === 'ར' && (PRONOUN_LAST.has(prev.t) || (prev.t === 'ཚོ' && before2 !== null && PRONOUN_LAST.has(before2)))) {
+          issues.push({ start: sep.s, end: tk.e, found: text.slice(sep.s, tk.e), suggest: `${text.slice(sep.s, tk.s)}ལ`, kind, subtype: `${kind}_allomorph`, risky: tk.t === 'སུ', anchor: prev.t, cls });
+          break;
+        }
         // A suffix འ is dropped when the particle joins: དགའ + འི = དགའི, མཐའ + ར = མཐར (never དགའའི, མཐའར).
         const start = cls === 'འ' ? prev.e - 1 : sep.s;
         issues.push({ start, end: tk.e, found: text.slice(start, tk.e), suggest: want.form, kind, subtype: `${kind}_allomorph`, risky: kind === 'ladon' && tk.t === 'སུ', anchor: prev.t, cls });
@@ -307,7 +322,10 @@ export function detectParticleErrors(text: string): ParticleIssue[] {
         // The form we would write does not matter: after a verb, བབ་དོ is surely the particle and བབ་བོ its right form
         // (reviewer round 2, 2026-11-30: ཆར་པ་བབ་དོ was left unfixed because བོ is also a word ending).
         // A separate འོ (བཏབ་འོ) stays with CASE-11 (rules/case.ts), which owns that pattern.
-        issues.push({ start: tk.s, end: tk.e, found: tk.t, suggest: want, kind, subtype: 'final_particle', risky: NOUN_ENDINGS.has(tk.t) || (tk.t === 'འོ' && NOUN_ENDINGS.has(want)), anchor: prev.t, cls });
+        // Right after a main verb the syllable is the particle, not a noun ending (འབབ་མོ → འབབ་བོ, ཟོས་བམ → ཟོས་སམ;
+        // reviewer 2026-12-02); nouns built on a verb stem (སློབ་མོ "female student") are in FINAL_LOOKALIKE_WORDS.
+        const nounEnding = NOUN_ENDINGS.has(tk.t) && !isMainVerb(prev.t);
+        issues.push({ start: tk.s, end: tk.e, found: tk.t, suggest: want, kind, subtype: 'final_particle', risky: nounEnding || (tk.t === 'འོ' && NOUN_ENDINGS.has(want)), anchor: prev.t, cls });
       }
     }
   }
@@ -326,6 +344,9 @@ export function explainParticle(issue: ParticleIssue): string {
   }
   if (issue.subtype === 'final_particle') {
     return `After ${where} the ${FINAL_NAMES[issue.kind as 'statement' | 'question']} is ${issue.suggest}, not ${wrong}.`;
+  }
+  if (issue.kind === 'ladon' && issue.suggest.endsWith('ལ')) {
+    return `After a pronoun the la-don is ལ (${issue.anchor}་ལ), not ${wrong}.`;
   }
   const spec = PARTICLES[issue.kind as keyof typeof PARTICLES];
   if (isOpen(issue.cls) && spec.joined) {

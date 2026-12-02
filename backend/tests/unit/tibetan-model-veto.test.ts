@@ -21,14 +21,37 @@ describe('vetoModelEdits()', () => {
     ['ergative added to a completed action', 'ང་ཡི་གེ་བྲིས་པ་ཡིན།', 'ངས་ཡི་གེ་བྲིས་པ་ཡིན།'],
     ['ergative added before སོང', 'ཁོ་ཁ་ལག་བཟས་སོང་།', 'ཁོས་ཁ་ལག་བཟས་སོང་།'],
     ['a particle fix', 'བོད་གི་སྐད་ཡིག', 'བོད་ཀྱི་སྐད་ཡིག'],
-    // the reviewed answers add an ergative in some present-tense sentences, so this is the model's call
-    ['ergative added in the present', 'ང་ཚོ་ཆུ་ལ་དོ་སྣང་བྱེད་ཀྱི་མེད།', 'ང་ཚོས་ཆུ་ལ་དོ་སྣང་བྱེད་ཀྱི་མེད།'],
+    ['a lost ས put back on a verb (spelling, not an ergative)', 'ང་ཚོས་དེ་ཤེ་ཀྱི་ཡོད།', 'ང་ཚོས་དེ་ཤེས་ཀྱི་ཡོད།'],
     ['པ → བ after a verb (the real letter rule)', 'ང་ཚོས་ཁ་བཏགས་ཕུལ་པ་ཡིན།', 'ང་ཚོས་ཁ་བཏགས་ཕུལ་བ་ཡིན།'],
     ['an honorific verb', 'རྒན་ལགས་ཕྱིན་སོང་།', 'རྒན་ལགས་ཕེབས་སོང་།'],
     ['a spelling fix', 'སློབ་གྲ་ཆེན་པོ།', 'སློབ་གྲྭ་ཆེན་པོ།'],
     ['a different pronoun the writer did not have', 'ཁོང་ཕེབས་སོང་།', 'ཁོང་ཕེབས་སོང་།'],
   ])('keeps: %s', (_name, original, model) => {
     expect(vetoModelEdits(original, model)).toEqual({ text: model, reverted: 0 });
+  });
+
+  // Reviewer 2026-12-02: in a present-tense clause the ergative is optional and the sentence without it is
+  // correct, so an ergative the model adds there is undone (it was the main harm on the 750 rule cases).
+  it.each([
+    ['ཨ་མ → ཨ་མས before བྱེད་ཀྱི་ཡོད་རེད', 'ཨ་མ་ལས་ཀ་བྱེད་ཀྱི་ཡོད་རེད།', 'ཨ་མས་ལས་ཀ་བྱེད་ཀྱི་ཡོད་རེད།'],
+    ['ཚོ → ཚོས before བྱེད་ཀྱི་འདུག', 'ཞིང་པ་ཚོ་ཞིང་ཁར་ལས་ཀ་བྱེད་ཀྱི་འདུག', 'ཞིང་པ་ཚོས་ཞིང་ཁར་ལས་ཀ་བྱེད་ཀྱི་འདུག'],
+    ['ང → ངས before ཤེས་ཀྱི་ཡོད', 'ཁོ་ག་པར་ཡོད་པ་ང་ཤེས་ཀྱི་ཡོད།', 'ཁོ་ག་པར་ཡོད་པ་ངས་ཤེས་ཀྱི་ཡོད།'],
+    ['ང་ཚོ → ང་ཚོས before བྱེད་ཀྱི་མེད', 'ང་ཚོ་ཆུ་ལ་དོ་སྣང་བྱེད་ཀྱི་མེད།', 'ང་ཚོས་ཆུ་ལ་དོ་སྣང་བྱེད་ཀྱི་མེད།'],
+    ['ཁོ → ཁོས when the verb is coming (ཡོང་བ་རེད)', 'ཁོ་ལས་ཀ་བྱེད་པར་ཡོང་བ་རེད།', 'ཁོས་ལས་ཀ་བྱེད་པར་ཡོང་བ་རེད།'],
+    ['a separate particle (ཁོང → ཁོང་གིས)', 'ཁོང་དེབ་ཀློག་གི་ཡོད།', 'ཁོང་གིས་དེབ་ཀློག་གི་ཡོད།'],
+  ])('undoes an ergative added in the present, and offers it as an optional card: %s', (_name, original, model) => {
+    const r = vetoModelEdits(original, model);
+    expect(r).toMatchObject({ text: original, reverted: 1 });
+    expect(r.suggestions).toHaveLength(1);
+    const s = r.suggestions![0];
+    expect(s.ruleId).toBe('CASE-25');
+    expect(original.slice(s.start, s.end)).toBe(s.original);
+    // accepting the card gives the model's sentence back
+    expect(original.slice(0, s.start) + s.replacement + original.slice(s.end)).toBe(model);
+  });
+
+  it('keeps the other fixes in a sentence where it undoes the ergative', () => {
+    expect(vetoModelEdits('ཨ་མ་ལས་ཀ་བྱེད་ཀྱི་ཡོད་རེད། ཁོ་ཁ་ལག་བཟས་སོང་།', 'ཨ་མས་ལས་ཀ་བྱེད་ཀྱི་ཡོད་རེད། ཁོས་ཁ་ལག་བཟས་སོང་།').text).toBe('ཨ་མ་ལས་ཀ་བྱེད་ཀྱི་ཡོད་རེད། ཁོས་ཁ་ལག་བཟས་སོང་།');
   });
 
   it('undoes only the bad edit and keeps the good one in the same text', () => {

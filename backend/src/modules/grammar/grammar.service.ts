@@ -303,7 +303,8 @@ export const grammarService = {
     // repairs are applied to its answer (see utils/tibetan/rule-fixes.ts). English is never touched.
     // First undo the model's known bad habits (pronoun upgrades, གྲྭ་པ → གྲྭ་བ, an ergative on a present-tense
     // subject), then run the rules on what is left.
-    const ruled = detectedLang === 'bo' && env.TIBETAN_RULES_ENABLED ? runTibetanRules(vetoModelEdits(sanitizedText, modelText).text) : null;
+    const vetoed = detectedLang === 'bo' && env.TIBETAN_RULES_ENABLED ? vetoModelEdits(sanitizedText, modelText) : null;
+    const ruled = vetoed ? runTibetanRules(vetoed.text) : null;
     const fixedText = ruled ? ruled.text : modelText;
 
     // Reconstruct corrections by diffing original against the model's output.
@@ -329,6 +330,14 @@ export const grammarService = {
           explanation: f.explanation,
         }))
       : [];
+    // Edits of the model that were undone but are still a fair choice (an ergative in a present-tense clause):
+    // offered as a card on the original words, when no correction touches them.
+    for (const s of vetoed?.suggestions ?? []) {
+      if (sanitizedText.slice(s.start, s.end) !== s.original) continue;
+      if (corrections.some((c) => c.start_index < s.end && s.start < c.end_index)) continue;
+      if (possibleIssues.some((p) => p.start_index < s.end && s.start < p.end_index)) continue;
+      possibleIssues.push({ rule_id: s.ruleId, error_type: 'grammar', original: s.original, options: [s.replacement], start_index: s.start, end_index: s.end, explanation: s.explanation });
+    }
 
     logger.info('Grammar corrections computed', {
       request_id: requestId,

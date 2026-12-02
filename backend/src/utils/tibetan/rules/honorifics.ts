@@ -279,6 +279,9 @@ function skipPlainVerb(ctx: RuleContext, i: number, plain: PlainVerb, tail: Tail
   const bbt = before ? ctx.prev(before.i)?.t : undefined;
   // WHY: after a genitive the word is a noun (ཁོང་གི་ལྟ་བ "his view", ངའི་འགྲོ་སོང "my expenses")
   if (genitiveBefore(bt)) return true;
+  // WHY: "X, Y and Z བཅས་བཤད" closes a list of what someone reported; the speaker is the doer at the start of the
+  // sentence, not the respected person named inside the list (ཁོ་མོས་…དགེ་རྒན་ལགས་ཀྱིས་…གནང་བ་བཅས་བཤད, reviewer 2026-12-02)
+  if (bt === 'བཅས') return true;
   // WHY: མཇལ་བར་ཡོང "come to meet (humbly)": the one who comes is the humble side, not the respected one
   if (bt !== undefined && /^[པབ]ར$/.test(bt) && bbt !== undefined && HUMBLE_VERBS.has(bbt)) return true;
   // WHY: ལོག alone is also "wrong / reversed"; only ཕྱིར་ལོག "go back" has the honorific ཕྱིར་ཕེབས
