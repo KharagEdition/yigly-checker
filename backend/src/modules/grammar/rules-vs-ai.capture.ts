@@ -2,7 +2,7 @@
  * Rules vs AI on AI grammar checks (docs/analytics/ANALYTICS-PLAN.md D5, §4.1, §10 step 4).
  *
  * When an AI grammar check runs (`/v1/grammar/check`, `/v1/grammar/check-v2`, `/v1/try/grammar`), the
- * quick check's rules (quick.service.ts: the Tibetan rule engine and, when QUICK_ENGLISH_ENABLED is on,
+ * quick check's rules (quick.service.ts: the Tibetan rule engine and, while QUICK_ENGLISH_ENABLED is on (the default),
  * Harper; the same single Harper instance, never a second copy) also run on the ORIGINAL text, and
  * their fixes are compared with what the model itself changed (grammar.service ModelAnswer, before the
  * Tibetan rule repairs are applied to its answer). One row per check goes to `analytics.check_results`:

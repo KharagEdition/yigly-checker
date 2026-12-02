@@ -28,7 +28,7 @@ import logger from '../../utils/logger';
  *   and a Premium feature should say it failed;
  * - it is not a clarity check (Premium): the rules do not make text clearer;
  * - the rules really read some of the text (QuickResult.checked). Otherwise an empty answer would say
- *   unchecked text is correct (English while QUICK_ENGLISH_ENABLED is off, other scripts).
+ *   unchecked text is correct (English with QUICK_ENGLISH_ENABLED=false or Harper failing, other scripts).
  * In every other case the original AI error is passed on.
  */
 export function isAiFailure(err: unknown): boolean {
@@ -42,7 +42,7 @@ export function canFallBack(err: unknown, body: GrammarCheckV2Dto): boolean {
 /**
  * Over fair use (wordQuota marked the request rules-only, nothing charged): the rules answer, marked
  * `fallback: 'rules'` like the AI-down answer, plus `fairUse` with the message and when AI is back.
- * If the rules read none of the text (English while QUICK_ENGLISH_ENABLED is off, other scripts), an
+ * If the rules read none of the text (English with QUICK_ENGLISH_ENABLED=false, other scripts), an
  * empty answer would say the text is correct, so the fair-use 429 is sent instead and the apps' own
  * instant checks (Harper on the device) cover English.
  */
