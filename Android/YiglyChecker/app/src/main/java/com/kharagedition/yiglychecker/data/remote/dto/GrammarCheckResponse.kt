@@ -47,7 +47,15 @@ data class GrammarCheckResponse(
      * (not because the AI is down): AI is back at [FairUseInfo.resetAt].
      */
     @SerializedName("fairUse")
-    val fairUse: FairUseInfo? = null
+    val fairUse: FairUseInfo? = null,
+
+    /**
+     * Misspelt English words the on-device rules found (assistant/rules/DeviceRules.kt): the user picks
+     * one of up to three options, never a one-click fix. Set on the device only, never read from or
+     * sent to the server (transient: Gson skips it, so a parsed answer has null).
+     */
+    @Transient
+    val spellingIssues: List<QuickPossibleIssue>? = null
 ) {
     /** When AI is back (ISO), if this rules answer came because Premium's fair-use limit is reached. */
     val fairUseUntil: String? get() = fairUse?.takeIf { it.limited }?.resetAt?.takeIf { it.isNotBlank() }

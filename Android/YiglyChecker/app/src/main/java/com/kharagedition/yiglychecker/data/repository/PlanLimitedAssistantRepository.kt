@@ -75,6 +75,9 @@ class PlanLimitedAssistantRepository(
     override suspend fun checkGrammar(text: String, dictionary: List<String>): ApiResult<GrammarCheckResponse> =
         tooLong(text) ?: delegate.checkGrammar(text, dictionary)
 
+    override suspend fun quickCheck(text: String, dictionary: List<String>): ApiResult<GrammarCheckResponse> =
+        tooLong(text) ?: delegate.quickCheck(text, dictionary)
+
     override suspend fun humanize(text: String, voice: String, voiceSample: String?): ApiResult<HumanizeResponse> =
         tooLong(text) ?: delegate.humanize(text, voice, voiceSample)
 

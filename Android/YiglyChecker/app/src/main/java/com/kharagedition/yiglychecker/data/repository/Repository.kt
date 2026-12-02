@@ -103,6 +103,14 @@ interface AssistantRepository {
      */
     suspend fun checkGrammar(text: String, dictionary: List<String>): ApiResult<GrammarCheckResponse> = checkGrammar(text)
 
+    /**
+     * The server's quick check (`POST /v1/grammar/quick`): grammar rules only, no AI, no words charged.
+     * Used for English only while the rules cannot run on this phone (assistant/rules/WithServerEnglish).
+     * A repository without it answers with an error (no quick check).
+     */
+    suspend fun quickCheck(text: String, dictionary: List<String>): ApiResult<GrammarCheckResponse> =
+        ApiResult.Error("quick check not available")
+
     /** Premium. [voice] is natural, scholar, storyteller, concise or custom ([voiceSample], 50+ characters). */
     suspend fun humanize(text: String, voice: String, voiceSample: String? = null): ApiResult<HumanizeResponse>
 

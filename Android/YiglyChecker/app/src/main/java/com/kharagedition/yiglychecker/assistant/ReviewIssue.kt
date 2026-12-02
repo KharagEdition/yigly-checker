@@ -12,6 +12,11 @@ import com.kharagedition.yiglychecker.domain.model.IssueType
  * check. Shown until the AI answers; accepting one does not mark the text as checked by the AI.
  * [serverRules]: an instant fix from the server's rules answer when the AI was down, not from this
  * device. The device's rules re-reading the text do not replace it.
+ *
+ * [unsure]: a place the rules are not sure about (a misspelt English word, harper-lints.ts
+ * spellingIssues): the user picks one of [options] (best first; [replacement] is the first), or
+ * keeps the word. Never part of Accept all. No options: advice only ([replacement] == [original]),
+ * nothing to accept.
  */
 data class ReviewIssue(
     val id: Int,
@@ -27,8 +32,13 @@ data class ReviewIssue(
     /** The personal-dictionary entry the card is on (its whole word), offered as "Add to dictionary"; null when it is not one word. */
     val dictionaryWord: String? = null,
     /** The user kept dismissing [dictionaryWord]: the card asks "Add it to your dictionary?" (plan §3.4). */
-    val offerAdd: Boolean = false
+    val offerAdd: Boolean = false,
+    val options: List<String> = emptyList(),
+    val unsure: Boolean = false
 ) {
+    /** An unsure place with nothing to accept (Harper had no suggestion). */
+    val adviceOnly: Boolean get() = unsure && options.isEmpty()
+
     val delta: Int get() = replacement.length - (end - start)
 
     /**

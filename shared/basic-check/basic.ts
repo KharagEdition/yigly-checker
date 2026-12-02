@@ -82,10 +82,48 @@ export function tibetanInMixedText(
  * them is dropped (withDictionary). It stays on the device. No words: the answer is unchanged.
  */
 export async function basicCheck(linter: () => Promise<Linter>, text: string, words?: readonly string[]): Promise<BasicAnswer> {
+  const { inputs, mixed } = harperPlan(text);
+  const lints: (LintLike[] | null)[] = [];
+  for (const input of inputs) {
+    if (!mixed) {
+      lints.push(await (await linter()).lint(input));
+      continue;
+    }
+    try {
+      lints.push(await (await linter()).lint(input));
+    } catch {
+      lints.push(null); // this run is left to the full check; the Tibetan results still count
+    }
+  }
+  return basicCheckFromLints(text, lints, words);
+}
+
+/**
+ * The texts Harper must read for the basic check of `text`, in order: none for an empty or too long
+ * text, the whole text when it has no Tibetan, otherwise the English runs long enough to be a
+ * sentence (at most MAX_HARPER_RUNS). `mixed`: the text has Tibetan (a failed run is skipped, not
+ * an error); `starts`: where each input begins in `text` (UTF-16). The phones lint these with their own
+ * Harper and pass the lints to basicCheckFromLints.
+ */
+export function harperPlan(text: string): { inputs: string[]; starts: number[]; mixed: boolean } {
+  if (!text.trim() || text.length > MAX_BASIC_CHARS) return { inputs: [], starts: [], mixed: false };
+  const runs = splitByScript(text);
+  if (!runs.some((r) => r.script === "tibetan")) return { inputs: [text], starts: [0], mixed: false };
+  const english = englishAndStretches(runs, MIN_LATIN_WORDS_IN_MIXED_TEXT).english.slice(0, MAX_HARPER_RUNS);
+  return { inputs: english.map((r) => r.text), starts: english.map((r) => r.start), mixed: true };
+}
+
+/**
+ * basicCheck with Harper's lints already in hand: `lints[i]` are Harper's lints of
+ * harperPlan(text).inputs[i], or null when Harper failed on that run. basicCheck is this function
+ * after linting, so a phone that lints with its own Harper (Android: native harper-core of the same
+ * version) and calls this gives exactly basicCheck's answer (shared/rule-fixtures/english-basic-check.json).
+ */
+export function basicCheckFromLints(text: string, lints: readonly (LintLike[] | null)[], words?: readonly string[]): BasicAnswer {
   if (!text.trim() || text.length > MAX_BASIC_CHARS) return { original: text, corrections: [] };
   const runs = splitByScript(text);
   if (!runs.some((r) => r.script === "tibetan")) {
-    const found = harperFindings(text, await (await linter()).lint(text));
+    const found = harperFindings(text, lintsAt(lints, 0));
     return withDictionary(text, { original: text, ...found }, words);
   }
 
@@ -94,19 +132,27 @@ export async function basicCheck(linter: () => Promise<Linter>, text: string, wo
   const possibleIssues: Partial<PossibleIssue>[] = [...tibetan.possibleIssues];
   const english = tibetan.english;
   let englishSkipped = false;
-  for (const run of english.slice(0, MAX_HARPER_RUNS)) {
-    try {
-      // A run that starts after Tibetan in the middle of a sentence keeps its lowercase first word.
-      const midSentence = run.start > 0 && !/[.!?\u0F0D-\u0F12\n]\s*$/u.test(text.slice(0, run.start));
-      const found = harperFindings(run.text, await (await linter()).lint(run.text), midSentence);
-      corrections.push(...shiftToText(found.corrections, run.start));
-      possibleIssues.push(...shiftToText(found.possibleIssues ?? [], run.start));
-    } catch {
+  english.slice(0, MAX_HARPER_RUNS).forEach((run, i) => {
+    const found = lints[i];
+    if (!found) {
       englishSkipped = true; // this run is left to the full check; the Tibetan results still count
+      return;
     }
-  }
+    // A run that starts after Tibetan in the middle of a sentence keeps its lowercase first word.
+    const midSentence = run.start > 0 && !/[.!?\u0F0D-\u0F12\n]\s*$/u.test(text.slice(0, run.start));
+    const result = harperFindings(run.text, found, midSentence);
+    corrections.push(...shiftToText(result.corrections, run.start));
+    possibleIssues.push(...shiftToText(result.possibleIssues ?? [], run.start));
+  });
   const answer: BasicAnswer = { original: text, corrections: dropOverlaps(corrections), possibleIssues: dropOverlaps(possibleIssues) };
   return withDictionary(text, englishSkipped ? { ...answer, englishSkipped: true } : answer, words);
+}
+
+/** The lints of the only input of an English-only text: missing means Harper failed, an error as in basicCheck. */
+function lintsAt(lints: readonly (LintLike[] | null)[], i: number): LintLike[] {
+  const found = lints[i];
+  if (!found) throw new Error("Harper did not lint the text");
+  return found;
 }
 
 /**

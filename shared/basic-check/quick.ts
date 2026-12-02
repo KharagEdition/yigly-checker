@@ -1,7 +1,8 @@
 // The Tibetan part of the basic check, for the phones: the Tibetan rule engine on the Tibetan stretches of a
 // text, with no Harper. The mobile apps run it on the device from one JS bundle
 // (tools/rules-bundle → shared/rules-bundle/yigly-rules.min.js), in QuickJS on Android and later in
-// JavaScriptCore on iOS. English stays on the server there for now (docs/ai-models/MOBILE-RULES-SPIKE.md).
+// JavaScriptCore on iOS. Android also runs the English (native Harper + basic.ts basicCheckFromLints);
+// this Tibetan-only check is its answer while Harper is not loaded. iOS: Tibetan only for now.
 //
 // It must give exactly what basicCheck (basic.ts) gives for the Tibetan runs: the fixture
 // shared/rule-fixtures/tibetan-quick-check.json is generated from basicCheck with no English linter, and

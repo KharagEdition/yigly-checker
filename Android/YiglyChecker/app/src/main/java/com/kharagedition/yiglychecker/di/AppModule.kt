@@ -4,7 +4,8 @@ import android.content.Context
 import com.kharagedition.yiglychecker.assistant.dictionary.SessionDictionary
 import com.kharagedition.yiglychecker.assistant.rules.InstantCheck
 import com.kharagedition.yiglychecker.data.dictionary.PersonalDictionary
-import com.kharagedition.yiglychecker.assistant.rules.TibetanRules
+import com.kharagedition.yiglychecker.assistant.rules.DeviceRules
+import com.kharagedition.yiglychecker.data.repository.AssistantRepository
 import com.google.firebase.auth.FirebaseAuth
 import com.kharagedition.yiglychecker.data.local.AppPreferences
 import com.kharagedition.yiglychecker.data.local.OverlayPreferences
@@ -55,13 +56,17 @@ object AppModule {
         return AppPreferences(context, gson)
     }
 
-    /** The Tibetan grammar rules on this device (QuickJS), shared by the whole process. */
+    /**
+     * The grammar rules on this device, English (Harper) and Tibetan (QuickJS), shared by the whole
+     * process; the server's quick check for English while Harper cannot run on this phone.
+     */
     @Provides
     @Singleton
     fun provideInstantCheck(
-        @ApplicationContext context: Context
+        @ApplicationContext context: Context,
+        repository: AssistantRepository
     ): InstantCheck {
-        return TibetanRules.shared(context)
+        return DeviceRules.forSession(context, repository)
     }
 
     /** The personal dictionary, the same instance the keyboard and the floating assistant use. */

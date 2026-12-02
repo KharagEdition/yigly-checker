@@ -29,3 +29,16 @@ data class GrammarCheckRequest(
     @SerializedName("dictionary")
     val dictionary: List<String>? = null
 )
+
+/**
+ * Request for `POST grammar/quick`: the grammar rules only (no AI, no words charged). Sent only for the
+ * English of a text while the rules cannot run on this phone (assistant/rules/WithServerEnglish).
+ */
+data class QuickCheckRequest(
+    @SerializedName("text")
+    val text: String,
+
+    /** The personal dictionary words that occur in [text]; null (left out) when there are none. */
+    @SerializedName("dictionary")
+    val dictionary: List<String>? = null
+)

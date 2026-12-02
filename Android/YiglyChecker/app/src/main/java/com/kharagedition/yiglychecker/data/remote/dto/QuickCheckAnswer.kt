@@ -10,7 +10,19 @@ import com.google.gson.annotations.SerializedName
 data class QuickCheckAnswer(
     val original: String = "",
     val corrections: List<GrammarCorrection> = emptyList(),
-    val possibleIssues: List<QuickPossibleIssue> = emptyList()
+    val possibleIssues: List<QuickPossibleIssue> = emptyList(),
+    /**
+     * `basicCheckFromLints` only: true when Harper failed on an English run of mixed text (the
+     * Tibetan results are here, that English was not checked). Null otherwise.
+     */
+    val englishSkipped: Boolean? = null
+)
+
+/** `YiglyRules.harperPlan`: the texts the English rules read, where each starts, and whether the text has Tibetan. */
+data class HarperPlan(
+    val inputs: List<String> = emptyList(),
+    val starts: List<Int> = emptyList(),
+    val mixed: Boolean = false
 )
 
 /** A place a Tibetan rule is unsure about: nothing changed; [options] are replacements, best first. */

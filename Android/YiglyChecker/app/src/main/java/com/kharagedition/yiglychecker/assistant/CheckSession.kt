@@ -3,6 +3,7 @@ package com.kharagedition.yiglychecker.assistant
 import com.kharagedition.yiglychecker.assistant.dictionary.OfferAnswer
 import com.kharagedition.yiglychecker.assistant.dictionary.SessionDictionary
 import com.kharagedition.yiglychecker.assistant.rules.InstantCheck
+import com.kharagedition.yiglychecker.assistant.rules.spelling
 import com.kharagedition.yiglychecker.data.analytics.EventSink
 import com.kharagedition.yiglychecker.data.feedback.SuggestionReport
 import com.kharagedition.yiglychecker.data.feedback.SuggestionStatus
@@ -407,9 +408,20 @@ class CheckSession(
      * Applies one fix: [write] puts it into the field first. Returns the new full text, or null if
      * that spot no longer matches or the field did not take it (then the fix stays on offer).
      */
-    fun accept(id: Int, write: (TextEdit) -> Boolean = { true }): String? {
+    fun accept(id: Int, write: (TextEdit) -> Boolean = { true }): String? = acceptWith(id, null, write)
+
+    /**
+     * [accept] for an unsure place (a misspelt word): writes [option], one of its own options. Any
+     * other option is ignored (the first is written). Nothing for an advice-only place.
+     */
+    fun acceptOption(id: Int, option: String, write: (TextEdit) -> Boolean = { true }): String? = acceptWith(id, option, write)
+
+    private fun acceptWith(id: Int, option: String?, write: (TextEdit) -> Boolean): String? {
         val s = _state.value
-        val issue = s.issues.firstOrNull { it.id == id } ?: return null
+        val found = s.issues.firstOrNull { it.id == id } ?: return null
+        if (found.adviceOnly) return null
+        // An unsure place: the option the user picked (one of its own), else its first.
+        val issue = option?.takeIf { it in found.options }?.let { found.copy(replacement = it) } ?: found
         val range = locate(issue, s.text) ?: run {
             // The text moved under us; drop the stale fix instead of corrupting the field.
             _state.update { it.copy(issues = it.issues.filterNot { i -> i.id == id }) }
@@ -449,11 +461,14 @@ class CheckSession(
      */
     fun acceptAll(write: (TextEdit) -> Boolean = { true }): String? {
         val s = _state.value
-        if (s.issues.isEmpty()) return null
-        val newText = applyAll(s.text, s.issues) ?: return null
+        // Unsure places (a misspelt word with options) wait for the user's pick: never in Accept all.
+        val sure = s.issues.filterNot { it.unsure }
+        if (sure.isEmpty()) return null
+        val newText = applyAll(s.text, sure) ?: return null
         if (!write(TextEdit.between(s.text, newText))) return writeFailed()
-        val unapplied = s.issues.filter { locate(it, s.text) == null }
-        val applied = s.issues - unapplied.toSet()
+        val unapplied = sure.filter { locate(it, s.text) == null }
+        val applied = sure - unapplied.toSet()
+        val waiting = s.issues.filter { it.unsure }
         applied.forEach {
             trackSuggestion("suggestion_accepted", it, s.text)
             record(it, SuggestionStatus.ACCEPTED)
@@ -464,7 +479,7 @@ class CheckSession(
         val running = checkRunning()
         _state.value = s.copy(
             text = newText,
-            issues = unapplied,
+            issues = (unapplied + shiftedPast(waiting, s.text, applied)).sortedBy { it.start },
             checkedText = if (onlyInstant) s.checkedText else newText,
             undoText = s.text,
             redoText = null,
@@ -473,6 +488,19 @@ class CheckSession(
         )
         if (onlyInstant) afterInstantFixes(newText, wasChecking = running)
         return newText
+    }
+
+    /**
+     * [waiting] (unsure places Accept all left alone) moved to where they are after [applied] were
+     * written into [text]; one a fix overlaps is dropped.
+     */
+    private fun shiftedPast(waiting: List<ReviewIssue>, text: String, applied: List<ReviewIssue>): List<ReviewIssue> {
+        val ranges = applied.mapNotNull { a -> locate(a, text)?.let { it to a.replacement.length - (it.last + 1 - it.first) } }
+        return waiting.mapNotNull { w ->
+            if (ranges.any { (r, _) -> w.start <= r.last && r.first < w.end }) return@mapNotNull null
+            val shift = ranges.filter { (r, _) -> r.last < w.start }.sumOf { it.second }
+            w.copy(start = w.start + shift, end = w.end + shift)
+        }
     }
 
     /** The field refused the write: keep everything as it was and say so. */
@@ -695,7 +723,30 @@ class CheckSession(
      * no change) are dropped first, as the shared review fixtures require; what is left is cleaned
      * ([ModelText], as on iOS), and a fix that cleaning turns into no change is dropped too.
      */
-    private fun GrammarCheckResponse.toIssues(): List<ReviewIssue> =
+    private fun GrammarCheckResponse.toIssues(): List<ReviewIssue> {
+        val fixes = fixIssues()
+        // Misspelt English words from the device's rules: unsure places with up to three options.
+        val unsure = spelling.mapIndexed { i, p ->
+            val options = p.options
+                .filter { it != p.original && ReviewIssue.acceptableReplacement(p.original, it) && ReviewIssue.keepsListMarkers(p.original, it) }
+                .distinct()
+                .take(MAX_OPTIONS)
+            ReviewIssue(
+                id = fixes.size + i,
+                type = IssueType.SPELLING,
+                start = p.startIndex,
+                end = p.endIndex,
+                original = p.original,
+                replacement = options.firstOrNull() ?: p.original,
+                explanation = ModelText.clean(p.explanation, allowNewlines = true, maxLength = MAX_EXPLANATION),
+                options = options,
+                unsure = true
+            )
+        }
+        return fixes + unsure
+    }
+
+    private fun GrammarCheckResponse.fixIssues(): List<ReviewIssue> =
         corrections
             .filter { ReviewIssue.isSafeFix(it.original, it.replacement) }
             .map { c -> c to ModelText.clean(c.replacement, replacing = c.original) }
@@ -751,6 +802,9 @@ class CheckSession(
 
         /** How many changes Undo can step back through. */
         const val MAX_HISTORY = 20
+
+        /** Most options an unsure place offers (shared/basic-check harper-lints.ts MAX_SPELLING_OPTIONS). */
+        const val MAX_OPTIONS = 3
 
         /** Longest explanation shown under a fix (characters), as on iOS. */
         const val MAX_EXPLANATION = 2000

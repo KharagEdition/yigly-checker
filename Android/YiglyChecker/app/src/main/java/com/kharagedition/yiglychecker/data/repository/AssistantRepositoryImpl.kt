@@ -7,6 +7,7 @@ import com.kharagedition.yiglychecker.data.remote.interceptor.RequestIdIntercept
 import com.kharagedition.yiglychecker.data.remote.dto.ApiResponse
 import com.kharagedition.yiglychecker.data.remote.dto.ContentGenerateRequest
 import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckRequest
+import com.kharagedition.yiglychecker.data.remote.dto.QuickCheckRequest
 import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckResponse
 import com.kharagedition.yiglychecker.data.remote.dto.HumanizeRequest
 import com.kharagedition.yiglychecker.data.remote.dto.HumanizeResponse
@@ -41,6 +42,11 @@ class AssistantRepositoryImpl @Inject constructor(
     override suspend fun checkGrammar(text: String, dictionary: List<String>): ApiResult<GrammarCheckResponse> =
         withContext(Dispatchers.IO) {
             executeApiCall { api.checkGrammar(GrammarCheckRequest(text, "auto", dictionary = dictionary.takeIf { it.isNotEmpty() })) }
+        }
+
+    override suspend fun quickCheck(text: String, dictionary: List<String>): ApiResult<GrammarCheckResponse> =
+        withContext(Dispatchers.IO) {
+            executeApiCall { api.quickCheck(QuickCheckRequest(text, dictionary.takeIf { it.isNotEmpty() })) }
         }
 
     override suspend fun humanize(text: String, voice: String, voiceSample: String?): ApiResult<HumanizeResponse> =
