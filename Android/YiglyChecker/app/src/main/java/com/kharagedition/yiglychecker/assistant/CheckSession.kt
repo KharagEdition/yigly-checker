@@ -393,6 +393,19 @@ class CheckSession(
         if (rulesUploadAllowed) rulesUpload?.settle(uploadFieldId, UploadTrigger.ACCEPT)
     }
 
+    /**
+     * The user moved to another field (the keyboard's next field, or the keyboard went away) without
+     * this session's text and results being reset: the rules' last reading is final now ([trigger];
+     * null drops it), and the next one counts as a new field with a new random id.
+     */
+    fun newUploadField(trigger: UploadTrigger? = UploadTrigger.BLUR) {
+        rulesUpload?.let { sink ->
+            if (trigger != null && rulesUploadAllowed) sink.settle(uploadFieldId, trigger)
+            sink.forget(uploadFieldId)
+        }
+        uploadFieldId = newTextKey()
+    }
+
     /** The text is final now for a reason the caller knows ([UploadTrigger.CLOSE] when the editor closes). */
     fun settleRulesUpload(trigger: UploadTrigger) {
         if (rulesUploadAllowed) rulesUpload?.settle(uploadFieldId, trigger)

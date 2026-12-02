@@ -221,6 +221,7 @@ export type WorkerRequest =
   | { action: "assistAccess"; fetch: boolean }
   | { action: "basic"; text: string; fieldId?: string }
   | { action: "rulesSettle"; fieldId: string; trigger: SettleTrigger }
+  | { action: "rulesForget"; fieldId: string }
   | { action: "getAccount" }
   | { action: "signIn" }
   | { action: "signOut" }
@@ -294,6 +295,11 @@ export function parseWorkerRequest(raw: unknown): WorkerRequest | null {
       const fieldId = fieldIdOf(m.fieldId);
       if (!fieldId || !(SETTLE_TRIGGERS as readonly unknown[]).includes(m.trigger)) return null;
       return { action: "rulesSettle", fieldId, trigger: m.trigger as SettleTrigger };
+    }
+    case "rulesForget": {
+      // Yigly was paused or turned off for the site: the field's pending text is dropped, not sent.
+      const fieldId = fieldIdOf(m.fieldId);
+      return fieldId ? { action: "rulesForget", fieldId } : null;
     }
     case "getAccount":
     case "signIn":

@@ -40,6 +40,14 @@ export default defineContentScript({
       openPlans: () => window.open(`${__YIGLY_WEBSITE__}/#pricing`, "_blank", "noopener"),
       settings: () => settings,
       dictionary: () => dict,
+      // Text typed in an incognito window is never uploaded (the worker checks the tab too).
+      rulesUpload: () => {
+        try {
+          return browser.extension?.inIncognitoContext !== true;
+        } catch {
+          return false;
+        }
+      },
       // After an update or reload the old content script loses its runtime (audit EXT-12).
       alive: () => {
         try {

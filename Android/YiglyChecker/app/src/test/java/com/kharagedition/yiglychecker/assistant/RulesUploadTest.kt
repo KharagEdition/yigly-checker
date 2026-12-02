@@ -68,10 +68,31 @@ class RulesUploadTest {
 
     @Test
     fun `paragraphs split on every line break and keep UTF-16 offsets`() {
-        val text = "a b c\r\nd\re\nf"
+        val text = "a\u2028b\u2029c\r\nd\re\nf"
         assertEquals(listOf("a", "b", "c", "d", "e", "f"), RulesUpload.paragraphsOf(text).map { it.text })
         val p = RulesUpload.paragraphsOf("😀 x\ny").first()
         assertEquals(0 to 4, p.start to p.end) // the emoji is two UTF-16 units, as in the TS module
+    }
+
+    @Test
+    fun `blank means JavaScript's trim, so a BOM-only line is never sent (the server would refuse the batch)`() {
+        assertEquals(listOf("Hi", "there"), RulesUpload.paragraphsOf("Hi\n\uFEFF\nthere\n\u3000\u00A0").map { it.text })
+        // U+001C to U+001F are not white space in JavaScript (they are in Kotlin): kept, as the server keeps them.
+        assertEquals(listOf("a", "\u001F"), RulesUpload.paragraphsOf("a\n\u001F").map { it.text })
+        assertEquals("x", RulesUpload.jsTrim("\uFEFF\u2000x\u205F"))
+        // The 5000 limit counts the JS-trimmed length.
+        val padded = "\uFEFF".repeat(10) + "a".repeat(5000)
+        assertEquals(1, RulesUpload.itemsToSend(padded, emptyList(), emptySet(), UploadTrigger.IDLE).size)
+    }
+
+    @Test
+    fun `a BOM-only text is never sent`() = runTest {
+        val net = Net()
+        val up = uploader(net)
+        up.update("f1", englishRun("\uFEFF"))
+        assertEquals(0, up.settle("f1", UploadTrigger.BLUR))
+        after(RulesUpload.IDLE_MILLIS * 2)
+        assertTrue(net.batches.isEmpty())
     }
 
     @Test
@@ -122,7 +143,7 @@ class RulesUploadTest {
 
     // ── Uploader ─────────────────────────────────────────────────────────
 
-    private class Net(var online: Boolean = true, var signedIn: Boolean = true) {
+    private class Net(var online: Boolean = true, var signedIn: Boolean = true, var account: String = "A") {
         val batches = mutableListOf<RulesUploadBatch>()
         val items get() = batches.flatMap { it.items }
     }
@@ -132,7 +153,8 @@ class RulesUploadTest {
         send = { net.batches += it },
         isOnline = { net.online },
         isSignedIn = { net.signedIn },
-        appVersion = "1.60"
+        appVersion = "1.60",
+        account = { net.account }
     )
 
     private fun TestScope.after(ms: Long) {
@@ -218,6 +240,43 @@ class RulesUploadTest {
         assertEquals(0, up.settle("f1", UploadTrigger.CLOSE))
         up.update("f1", englishRun("Still nobody."))
         after(RulesUpload.IDLE_MILLIS)
+        assertTrue(net.batches.isEmpty())
+    }
+
+    @Test
+    fun `update then sign-out then 12 s sends nothing`() = runTest {
+        val net = Net()
+        val up = uploader(net)
+        up.update("f1", englishRun("Typed by account A."))
+        // Sign-out: the token is gone, the generation changes and RulesUploads forgets every field.
+        net.signedIn = false
+        net.account = "signed-out"
+        up.forget()
+        after(RulesUpload.IDLE_MILLIS)
+        assertTrue(net.batches.isEmpty())
+    }
+
+    @Test
+    fun `text read under account A is never sent with account B's token`() = runTest {
+        val net = Net()
+        val up = uploader(net)
+        up.update("f1", englishRun("Typed by account A."))
+        net.account = "B" // B signed in within the 12 s (even without the forget subscription)
+        after(RulesUpload.IDLE_MILLIS)
+        up.update("f2", englishRun("Typed by account A too."))
+        net.account = "C"
+        assertEquals(0, up.settle("f2", UploadTrigger.BLUR))
+        assertTrue(net.batches.isEmpty())
+    }
+
+    @Test
+    fun `text typed while signed out is not sent after a sign-in`() = runTest {
+        val net = Net(signedIn = false, account = "none")
+        val up = uploader(net)
+        up.update("f1", englishRun("Typed while signed out."))
+        net.signedIn = true
+        assertEquals(0, up.settle("f1", UploadTrigger.BLUR))
+        after(RulesUpload.IDLE_MILLIS * 2)
         assertTrue(net.batches.isEmpty())
     }
 
@@ -312,6 +371,26 @@ class RulesUploadTest {
         runCurrent()
         assertEquals(listOf("ai_check", "close"), net.items.map { it.trigger.wire })
         assertEquals("i want to go home", net.items.last().text)
+    }
+
+    @Test
+    fun `a new keyboard field settles the last one and gets a new upload id`() = runTest {
+        val net = Net()
+        val s = session(uploader(net))
+        s.setText("first field text")
+        after(400)
+        s.newUploadField(UploadTrigger.BLUR)
+        runCurrent()
+        s.setText("second field text")
+        after(400)
+        s.newUploadField(UploadTrigger.BLUR)
+        runCurrent()
+        assertEquals(listOf("first field text", "second field text"), net.items.map { it.text })
+        assertEquals(listOf("blur", "blur"), net.items.map { it.trigger.wire })
+        assertEquals(2, net.items.map { it.fieldId }.distinct().size)
+        // Nothing left for the idle timer.
+        after(RulesUpload.IDLE_MILLIS * 2)
+        assertEquals(2, net.items.size)
     }
 
     @Test

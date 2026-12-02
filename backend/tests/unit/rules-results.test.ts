@@ -25,7 +25,7 @@ import request from 'supertest';
 import { env } from '../../src/config/env';
 import logger from '../../src/utils/logger';
 import rulesRouter from '../../src/modules/rules/rules-results.router';
-import { RULES_RESULTS_PER_MINUTE } from '../../src/modules/rules/rules-results.router';
+import { RULES_RESULTS_PER_MINUTE, RULES_RESULTS_ITEMS_PER_DAY } from '../../src/modules/rules/rules-results.router';
 import { RULES_RESULTS_LIMITS, rulesResultsSchema } from '../../src/modules/rules/rules-results.schema';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
@@ -396,6 +396,51 @@ describe('joined with the AI check of the same text', () => {
     await settle();
     await safety.flush();
     expect(textRows().map((r) => r.feature).sort()).toEqual(['grammar', RULES_FEATURE]);
+  });
+});
+
+describe('documents and batches', () => {
+  it('a 15-paragraph batch all waits and joins the AI check of the document', async () => {
+    const app = makeApp();
+    const paras = Array.from({ length: 15 }, (_, i) => `Paragraph number ${i} talks about topic ${i * 7}.`);
+    await post(app, 'u1', paras.map((p) => item(p, { trigger: 'ai_check', fieldId: 'doc' })));
+    await settle();
+    await request(app).post('/v1/grammar/check-v2').set('x-uid', 'u1').send({ text: paras.join('\n') }).expect(200);
+    await settle();
+    await safety.flush();
+    expect(textRows()).toHaveLength(1);
+    expect(rulesOf(textRows()[0]).device).toHaveLength(15);
+  });
+
+  it('two paragraphs of one batch that look like drafts are both kept', async () => {
+    await post(makeApp(), 'u1', [item('Hello'), item('Hello world')]);
+    await settle();
+    await safety.flush();
+    expect(textRows().map(inputTextOf).sort()).toEqual(['Hello', 'Hello world']);
+  });
+
+  it('joined rules move with their whole paragraph, not a word inside another', async () => {
+    const app = makeApp();
+    await request(app).post('/v1/grammar/check-v2').set('x-uid', 'u1').send({ text: 'first line\nok' }).expect(200);
+    await settle();
+    await post(app, 'u1', [item('ok')]);
+    await settle();
+    await request(app).post('/v1/grammar/check-v2').set('x-uid', 'u1').send({ text: 'first line it is ok\nok' }).expect(200);
+    await settle();
+    await safety.flush();
+    expect(textRows()).toHaveLength(1);
+    expect(rulesOf(textRows()[0]).device.map((d) => d.offset)).toEqual(['first line it is ok\n'.length]);
+  });
+
+  it('caps the texts per account per day (items, not requests)', async () => {
+    const app = makeApp();
+    // The day's count so far: 10 short of the cap.
+    const key = `rules-results:items:u-cap:${new Date().toISOString().slice(0, 10)}`;
+    for (let i = 0; i < RULES_RESULTS_ITEMS_PER_DAY - 10; i++) await sharedCounter.increment(key, 86_400_000);
+    expect((await post(app, 'u-cap', Array.from({ length: 10 }, (_, i) => item(`daily text ${i}`)))).status).toBe(202);
+    const res = await post(app, 'u-cap', [item('one more text')]);
+    expect(res.status).toBe(429);
+    expect((await post(app, 'u-other', [item('one more text')])).status).toBe(202);
   });
 });
 

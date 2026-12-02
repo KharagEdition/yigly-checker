@@ -181,6 +181,8 @@ function batchSize(queue: object[]): number {
 export const HOLD_IDLE_MS = 45_000;
 /** Drafts waiting per source (a user switching between a few fields or documents). */
 const HOLD_PER_SOURCE = 8;
+/** Rules rows: one per paragraph of a field, so a document needs more (all wait for the AI check to join). */
+const RULES_PER_SOURCE = 64;
 /** All waiting rows: past either limit the oldest is written (never dropped). */
 const HOLD_MAX_ROWS = 5_000;
 const HOLD_MAX_BYTES = 20_000_000;
@@ -214,6 +216,8 @@ interface Held {
   superseded: number;
   bytes: number;
   timer: NodeJS.Timeout;
+  /** Rows from one request (one rules batch): never versions of each other. */
+  batch?: string;
 }
 
 let sink: SafetySink | null | undefined;
@@ -338,7 +342,7 @@ function carriedRules(ai: Held, newText: string): DeviceRules[] {
   const out: DeviceRules[] = [];
   for (const d of device) {
     const para = ai.text.slice(d.offset, d.offset + d.text_chars);
-    const at = para ? newText.indexOf(para) : -1;
+    const at = paragraphAt(newText, para);
     if (at >= 0) out.push({ ...d, offset: at });
   }
   return out;
@@ -449,10 +453,10 @@ export const safety = {
    * while a row from `source` waits, a newer one whose `text` is the same draft (same-draft.ts)
    * replaces it. `text` is used for the comparison in memory only. See HOLD_IDLE_MS.
    */
-  hold<T extends HeldTable>(table: T, source: string, text: string, row: RowByTable[T]): void {
+  hold<T extends HeldTable>(table: T, source: string, text: string, row: RowByTable[T], opts: { batch?: string } = {}): void {
     if (!resolveSink()) return;
     const list = heldBySource.get(source) ?? [];
-    const same = list.find((h) => h.table === table && sameDraft(h.text, text));
+    const same = list.find((h) => h.table === table && !(opts.batch && h.batch === opts.batch) && sameDraft(h.text, text));
     const size = rowBytes(row) + text.length;
     let h: Held;
     if (same) {
@@ -465,6 +469,7 @@ export const safety = {
       same.row = row;
       same.superseded++;
       same.bytes = size;
+      same.batch = opts.batch;
       heldOrder.delete(same); // now the newest
       heldOrder.add(same);
       same.timer.refresh();
@@ -480,6 +485,7 @@ export const safety = {
         superseded: 0,
         bytes: size,
         timer: setTimeout(() => release(created), holdIdleMs),
+        batch: opts.batch,
       };
       created.timer.unref();
       list.push(created);
@@ -490,7 +496,7 @@ export const safety = {
     }
     // Device rules and the AI check of the same text end up in one row (RULES_FEATURE).
     if (joinRulesAndAi(h)) unhold(h);
-    else if (list.length > HOLD_PER_SOURCE) release(list[0]);
+    else if (list.length > (isRulesRow(row) ? RULES_PER_SOURCE : HOLD_PER_SOURCE)) release(list[0]);
     while (heldOrder.size > 0 && (heldOrder.size > HOLD_MAX_ROWS || heldBytes > HOLD_MAX_BYTES)) {
       release(heldOrder.values().next().value as Held);
     }

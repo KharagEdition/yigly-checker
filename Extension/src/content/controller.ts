@@ -57,6 +57,11 @@ export interface ControllerOptions {
   alive?: () => boolean;
   /** The personal dictionary's words and dismissal counts (storage.local, written by the worker). */
   dictionary?: () => DictionaryView;
+  /**
+   * False where the rules upload must never see the text (incognito: content.ts passes
+   * !browser.extension.inIncognitoContext): the field id is then never sent. Default: true.
+   */
+  rulesUpload?: () => boolean;
   doc?: Document;
 }
 
@@ -252,8 +257,9 @@ export class Controller {
     if (this.hoverClose) clearTimeout(this.hoverClose);
     this.hoverOpen = this.hoverClose = null;
     this.assist.fieldGone();
+    // Paused or turned off for this site: whatever the basic check read here is dropped, not sent.
+    this.forgetRules();
     if (this.field) {
-      this.settleRules("blur");
       this.session.park(this.field.key);
       this.field.adapter.dispose();
       this.unwatch();
@@ -436,6 +442,18 @@ export class Controller {
     void this.opts.ask({ action: "rulesSettle", fieldId, trigger });
   }
 
+  /** Tells the worker to drop every pending text of this frame's fields (paused, site off). */
+  private forgetRules(): void {
+    if (this.orphaned) return;
+    for (const fieldId of this.unsettled) void this.opts.ask({ action: "rulesForget", fieldId });
+    this.unsettled.clear();
+  }
+
+  /** The field's id for the rules upload, or null where the text must never be uploaded (incognito). */
+  private uploadId(): string | null {
+    return this.opts.rulesUpload?.() === false ? null : this.textKey();
+  }
+
   private readonly onTrusted = (e: Event) => {
     const t = targetOf(e);
     if (e.isTrusted && this.field && t instanceof Node && this.field.el.contains(t)) this.lastTrustedInput = Date.now();
@@ -554,7 +572,7 @@ export class Controller {
     this.basicText = text;
     // The field's opaque id: signed in, the worker keeps this run for the rules upload until the
     // text settles (bg/rules-upload.ts).
-    const fieldId = this.textKey();
+    const fieldId = this.uploadId();
     const res = await this.opts.ask<CheckAnswer>(fieldId ? { action: "basic", text, fieldId } : { action: "basic", text });
     if (res.ok && fieldId) this.unsettled.add(fieldId);
     if (!res.ok || this.orphaned || !this.settings().basicCheck) return;
@@ -594,7 +612,7 @@ export class Controller {
     // The session already ignores the answer to an older job, so it would only cost words.
     if (this.inFlight) {
       this.queued = first;
-      this.queuedField = this.textKey();
+      this.queuedField = this.uploadId();
       this.schedule();
       return;
     }
@@ -602,7 +620,7 @@ export class Controller {
     this.inFlight = true;
     let req: CheckRequest | null = first;
     // With the field's id the worker settles the rules upload of that field ('ai_check').
-    let fieldId = this.textKey();
+    let fieldId = this.uploadId();
     this.schedule();
     while (req) {
       if (fieldId) this.unsettled.delete(fieldId);

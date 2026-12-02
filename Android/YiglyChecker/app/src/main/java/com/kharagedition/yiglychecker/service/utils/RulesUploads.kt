@@ -6,10 +6,13 @@ import android.net.NetworkCapabilities
 import com.kharagedition.yiglychecker.BuildConfig
 import com.kharagedition.yiglychecker.assistant.RulesUpload
 import com.kharagedition.yiglychecker.assistant.RulesUploader
+import com.kharagedition.yiglychecker.data.local.AccountData
 import com.kharagedition.yiglychecker.data.local.TokenManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.launch
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.toRequestBody
 
@@ -36,9 +39,10 @@ object RulesUploads {
 
     private fun create(app: Context): RulesUploader {
         val tokens = TokenManager(app)
-        return RulesUploader(
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        val uploader = RulesUploader(
             // Outlives any one screen or field: the idle timer of a closed editor still fires.
-            scope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
+            scope = scope,
             send = { batch ->
                 val body = RulesUpload.toJson(batch).toString().toRequestBody(JSON)
                 val response = RepositoryFactory.api(app).sendRulesResults(body)
@@ -48,9 +52,18 @@ object RulesUploads {
             },
             isOnline = { isOnline(app) },
             isSignedIn = { runCatching { tokens.hasValidToken() }.getOrDefault(false) },
-            appVersion = BuildConfig.VERSION_NAME
+            appVersion = BuildConfig.VERSION_NAME,
+            // Every sign-in and sign-out is a new generation: text read under one is dropped under another.
+            account = { accountGeneration() }
         )
+        // A sign-out or a (new) sign-in drops every pending text and timer at once.
+        scope.launch { AccountData.signOuts.drop(1).collect { uploader.forget() } }
+        scope.launch { AccountData.signIns.drop(1).collect { uploader.forget() } }
+        return uploader
     }
+
+    /** Changes on every sign-in and sign-out of this process. */
+    internal fun accountGeneration(): String = "${AccountData.signIns.value}/${AccountData.signOuts.value}"
 
     /** A network that reaches the internet right now (validated by the system). */
     fun isOnline(context: Context): Boolean = try {

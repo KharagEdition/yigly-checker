@@ -128,7 +128,7 @@ object RulesUpload {
     /** A paragraph of a text: [start, end) of the whole text, without its line break. */
     data class Paragraph(val text: String, val start: Int, val end: Int)
 
-    private val LINE_BREAK = Regex("\r\n|\r|\n| | ")
+    private val LINE_BREAK = Regex("\r\n|\r|\n|\u2028|\u2029")
 
     /** Splits on line breaks (CRLF, CR, LF, U+2028, U+2029); blank paragraphs are left out. */
     fun paragraphsOf(text: String): List<Paragraph> {
@@ -136,12 +136,30 @@ object RulesUpload {
         var at = 0
         for (m in LINE_BREAK.findAll(text)) {
             val slice = text.substring(at, m.range.first)
-            if (slice.isNotBlank()) out += Paragraph(slice, at, m.range.first)
+            if (jsTrim(slice).isNotEmpty()) out += Paragraph(slice, at, m.range.first)
             at = m.range.last + 1
         }
         val last = text.substring(at)
-        if (last.isNotBlank()) out += Paragraph(last, at, text.length)
+        if (jsTrim(last).isNotEmpty()) out += Paragraph(last, at, text.length)
         return out
+    }
+
+    /**
+     * JavaScript's `String.prototype.trim` (the server's and the TS module's): its white space and line
+     * terminators, which are not Kotlin's. U+FEFF is white space in JS and not in Kotlin; U+001C–U+001F
+     * the other way round. A paragraph Kotlin keeps and the server trims to "" fails the whole batch (422).
+     */
+    fun jsTrim(s: String): String {
+        var start = 0
+        var end = s.length
+        while (start < end && isJsSpace(s[start])) start++
+        while (end > start && isJsSpace(s[end - 1])) end--
+        return s.substring(start, end)
+    }
+
+    fun isJsSpace(c: Char): Boolean = when (c.code) {
+        in 0x09..0x0D, 0x20, 0xA0, 0x1680, in 0x2000..0x200A, 0x2028, 0x2029, 0x202F, 0x205F, 0x3000, 0xFEFF -> true
+        else -> false
     }
 
     /** Tibetan ("bo") when the paragraph has at least as many Tibetan characters as Latin letters, and one. */
@@ -176,7 +194,7 @@ object RulesUpload {
     ): List<UploadItem> {
         val items = mutableListOf<UploadItem>()
         for (p in paragraphsOf(text)) {
-            if (p.text in sent || p.text.trim().length > MAX_CHARS) continue
+            if (p.text in sent || jsTrim(p.text).length > MAX_CHARS) continue
             val language = languageOf(p.text)
             val engine = engineFor(language) ?: continue
             items += UploadItem(
@@ -273,12 +291,19 @@ class RulesUploader(
     private val isOnline: () -> Boolean,
     private val isSignedIn: () -> Boolean,
     private val appVersion: String? = null,
+    /**
+     * Which sign-in is current (changes on every sign-in and sign-out). Text read under one is never
+     * sent under another: a pending text whose account differs at the moment of sending is dropped.
+     */
+    private val account: () -> Any? = { null },
     private val idleMillis: Long = RulesUpload.IDLE_MILLIS,
     private val platform: String = RulesUpload.PLATFORM
 ) : RulesUploadSink {
 
     private class FieldState {
         var run: RulesRun? = null
+        /** [account] when [run] was read. */
+        var account: Any? = null
         var timer: Job? = null
         val sent = LinkedHashSet<String>()
     }
@@ -292,7 +317,9 @@ class RulesUploader(
             val s = stateOf(fieldId)
             s.timer?.cancel()
             s.timer = null
-            s.run = run.takeIf { it.text.isNotBlank() }
+            // Text read while signed out is never kept (it could otherwise go out under the next sign-in).
+            s.run = run.takeIf { RulesUpload.jsTrim(it.text).isNotEmpty() && isSignedIn() }
+            s.account = account()
             if (s.run == null) return
             s.timer = scope.launch {
                 delay(idleMillis)
@@ -311,7 +338,9 @@ class RulesUploader(
             if (trigger != UploadTrigger.IDLE) s.timer?.cancel()
             s.timer = null
             s.run = null
-            if (run.text.isBlank() || !isSignedIn() || !isOnline()) return 0
+            if (RulesUpload.jsTrim(run.text).isEmpty() || !isSignedIn() || !isOnline()) return 0
+            // Read under another sign-in (or signed out): never sent with this account's token.
+            if (s.account != account()) return 0
             items = RulesUpload.itemsToSend(
                 run.text, run.fixes, s.sent, trigger, fieldId,
                 engineFor = { run.engines[it] },

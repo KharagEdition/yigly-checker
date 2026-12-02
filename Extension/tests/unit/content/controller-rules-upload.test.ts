@@ -14,7 +14,7 @@ function box(el: HTMLElement) {
   el.getBoundingClientRect = () => ({ x: 0, y: 0, top: 0, left: 0, right: 400, bottom: 100, width: 400, height: 100, toJSON: () => ({}) });
 }
 
-function setup(autoCheck = false) {
+function setup(autoCheck = false, extra: { incognito?: boolean } = {}) {
   const ta = document.createElement("textarea");
   box(ta);
   ta.name = "comment-body";
@@ -27,11 +27,12 @@ function setup(autoCheck = false) {
     if (req.action === "check") return { ok: true, data: { answer: { corrections: [] }, requestId: "r" } };
     return { ok: true, data: null };
   }) as Ask;
-  const c = new Controller({ ask, openPlans: () => {}, settings: () => ({ ...DEFAULT_SETTINGS, autoCheck, basicCheck: true }) });
+  const settings = { ...DEFAULT_SETTINGS, autoCheck, basicCheck: true };
+  const c = new Controller({ ask, openPlans: () => {}, settings: () => settings, rulesUpload: () => !extra.incognito });
   ta.focus();
   c.start();
   const of = <A extends WorkerRequest["action"]>(action: A) => asks.filter((r): r is Extract<WorkerRequest, { action: A }> => r.action === action);
-  return { ta, c, of };
+  return { ta, c, of, settings };
 }
 
 describe("the controller's rules upload messages", () => {
@@ -59,6 +60,31 @@ describe("the controller's rules upload messages", () => {
     expect(fieldId).toMatch(FIELD_ID);
     expect(fieldId).not.toContain("comment");
     expect(fieldId).not.toContain(location.host || "localhost");
+  });
+
+  it("paused: the field's pending text is forgotten, not sent", async () => {
+    const { c, of, settings } = setup();
+    await vi.advanceTimersByTimeAsync(BASIC_DEBOUNCE_MS + 10);
+    const fieldId = of("basic")[0]?.fieldId;
+    settings.paused = true;
+    c.settingsChanged();
+    await vi.advanceTimersByTimeAsync(10);
+    expect(of("rulesForget")).toEqual([{ action: "rulesForget", fieldId }]);
+    expect(of("rulesSettle")).toHaveLength(0);
+  });
+
+  it("incognito: no field id is ever sent, and nothing settles", async () => {
+    const { of } = setup(true, { incognito: true });
+    await vi.advanceTimersByTimeAsync(BASIC_DEBOUNCE_MS + 10);
+    await vi.advanceTimersByTimeAsync(DEBOUNCE_MS);
+    expect(of("basic")).toHaveLength(1);
+    expect(of("basic")[0]?.fieldId).toBeUndefined();
+    for (const check of of("check")) expect(check.fieldId).toBeUndefined();
+    const button = document.createElement("button");
+    document.body.appendChild(button);
+    button.focus();
+    await vi.advanceTimersByTimeAsync(10);
+    expect(of("rulesSettle")).toHaveLength(0);
   });
 
   it("settles the field on blur, once", async () => {

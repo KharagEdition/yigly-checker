@@ -227,12 +227,17 @@ export function createWorker(deps: WorkerDeps) {
     }
   }
 
-  async function handle(req: WorkerRequest): Promise<WorkerResult<unknown>> {
+  /**
+   * `ctx.incognito`: the message came from an incognito tab (sender.tab.incognito). Nothing typed
+   * there is ever uploaded: its field id is ignored, so the rules upload never sees the text.
+   */
+  async function handle(req: WorkerRequest, ctx: { incognito?: boolean } = {}): Promise<WorkerResult<unknown>> {
+    const upload = ctx.incognito ? undefined : deps.rulesUpload;
     switch (req.action) {
       case "check":
         // An AI check of the field starts: the text the basic check last read there is final.
         // Not awaited: the check must not wait for the upload.
-        if (req.fieldId && !req.selection && deps.rulesUpload) void deps.rulesUpload.settle(req.fieldId, "ai_check").catch(() => undefined);
+        if (req.fieldId && !req.selection && upload) void upload.settle(req.fieldId, "ai_check").catch(() => undefined);
         return check(req.text, req.selection);
       case "humanize":
         return humanize(req.text, req.voice);
@@ -243,14 +248,17 @@ export function createWorker(deps: WorkerDeps) {
         try {
           const answer = await deps.basic(req.text);
           // Remembered (not sent) until the field's text settles; see bg/rules-upload.ts.
-          if (req.fieldId && deps.rulesUpload) deps.rulesUpload.update(req.fieldId, req.text, answer);
+          if (req.fieldId && upload) upload.update(req.fieldId, req.text, answer);
           return { ok: true, data: answer };
         } catch {
           return { ok: false, error: { kind: "server" } };
         }
       case "rulesSettle":
         // Awaited, so the open message keeps the worker alive until the upload is done.
-        if (deps.rulesUpload) await deps.rulesUpload.settle(req.fieldId, req.trigger).catch(() => 0);
+        if (upload) await upload.settle(req.fieldId, req.trigger).catch(() => 0);
+        return { ok: true, data: null };
+      case "rulesForget":
+        upload?.forget(req.fieldId);
         return { ok: true, data: null };
       case "getAccount":
         return account();

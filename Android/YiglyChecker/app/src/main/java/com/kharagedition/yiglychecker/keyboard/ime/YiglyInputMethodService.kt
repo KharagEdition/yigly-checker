@@ -144,6 +144,9 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
     override fun onStartInput(attribute: EditorInfo?, restarting: Boolean) {
         super.onStartInput(attribute, restarting)
         if (!::engine.isInitialized) return
+        // A new field (not the same one restarting): the last field's rules reading is final, under
+        // the last field's privacy, and the new field gets a new upload id.
+        if (!restarting) assistant.fieldLeft()
         val privacy = if (attribute == null) FieldPrivacy.NORMAL else FieldPrivacy.of(attribute.inputType, attribute.imeOptions)
         engine.privacy = privacy
         assistant.privacy = privacy
@@ -194,6 +197,9 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
         if (model.showingAssistant) {
             model.showingAssistant = false
             assistant.panelClosed(UploadTrigger.BLUR)
+        } else {
+            // No idle timer left behind for a field the user has left.
+            assistant.fieldLeft()
         }
         lifecycleRegistry.currentState = Lifecycle.State.STARTED
     }

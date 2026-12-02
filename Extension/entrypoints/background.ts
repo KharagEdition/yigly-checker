@@ -71,7 +71,8 @@ export default defineBackground(() => {
       sendResponse({ ok: false, error: { kind: "bad_request" } });
       return false;
     }
-    void worker.handle(req).then(sendResponse, () => sendResponse({ ok: false, error: { kind: "server" } }));
+    // An incognito tab's text is never uploaded (bg/rules-upload.ts).
+    void worker.handle(req, { incognito: sender.tab?.incognito === true }).then(sendResponse, () => sendResponse({ ok: false, error: { kind: "server" } }));
     return true; // async reply
   });
 

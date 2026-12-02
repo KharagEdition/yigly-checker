@@ -158,6 +158,59 @@ describe("rules upload through the worker", () => {
     expect(uploads()).toHaveLength(0);
   });
 
+  it("incognito: a basic check, an AI check and a settle from an incognito tab make no API call for the upload", async () => {
+    const { worker, call, uploads } = setup();
+    const incognito = { incognito: true };
+    await worker.handle({ action: "basic", text: "i wnat tea.", fieldId: FIELD }, incognito);
+    await worker.handle({ action: "rulesSettle", fieldId: FIELD, trigger: "blur" }, incognito);
+    await vi.advanceTimersByTimeAsync(RULES_UPLOAD_IDLE_MS * 2);
+    expect(call).not.toHaveBeenCalled();
+    // An incognito AI check still runs, but settles nothing.
+    await worker.handle({ action: "check", text: "i wnat tea.", fieldId: FIELD }, incognito);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(uploads()).toHaveLength(0);
+  });
+
+  it("rulesForget (paused, site off) drops the pending text: nothing is sent, then or later", async () => {
+    const { worker, uploads } = setup();
+    await worker.handle({ action: "basic", text: "Hello wrld.", fieldId: FIELD });
+    expect(await worker.handle({ action: "rulesForget", fieldId: FIELD })).toEqual({ ok: true, data: null });
+    await vi.advanceTimersByTimeAsync(RULES_UPLOAD_IDLE_MS * 2);
+    await worker.handle({ action: "rulesSettle", fieldId: FIELD, trigger: "blur" });
+    expect(uploads()).toHaveLength(0);
+  });
+
+  it("an account change while a settle waits for the token read: the old text is not sent under the new account", async () => {
+    const api = new ApiClient("https://api.test.invalid", tokens);
+    const call = vi.spyOn(api, "call").mockResolvedValue({ ok: true, data: {} });
+    const store = fakeStore(true);
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    const slow = { ...store, refresh: async () => (await gate, store.state.signedIn ? "R" : null) };
+    const up = createExtensionUploader({ api, store: slow, isOnline: () => true });
+    up.update(FIELD, "Old account text.", null);
+    const settling = up.settle(FIELD, "blur");
+    store.set(false); // sign-out...
+    store.set(true); // ...and another account signs in, before the token read returns
+    release();
+    expect(await settling).toBe(0);
+    expect(call).not.toHaveBeenCalled();
+  });
+
+  it("an account change between chunks of a long text: the later chunks are dropped", async () => {
+    const api = new ApiClient("https://api.test.invalid", tokens);
+    const store = fakeStore(true);
+    const call = vi.spyOn(api, "call").mockImplementation(async () => {
+      store.set(false);
+      store.set(true);
+      return { ok: true, data: {} };
+    });
+    const up = createExtensionUploader({ api, store, isOnline: () => true });
+    up.update(FIELD, Array.from({ length: 25 }, (_, i) => `Paragraph ${i}.`).join("\n"), null);
+    await up.settle(FIELD, "blur");
+    expect(call).toHaveBeenCalledTimes(1);
+  });
+
   it("drops uploads past the per-minute limit (never queued)", async () => {
     const api = new ApiClient("https://api.test.invalid", tokens);
     const call = vi.spyOn(api, "call").mockResolvedValue({ ok: true, data: {} });
@@ -178,6 +231,12 @@ describe("rules upload messages", () => {
     for (const bad of ["https://example.com/a", "my field", "x".repeat(65), 5, ""]) {
       expect(parseWorkerRequest({ action: "basic", text: "Hello", fieldId: bad })).toEqual({ action: "basic", text: "Hello" });
     }
+  });
+
+  it("accepts rulesForget with an opaque field id only", () => {
+    expect(parseWorkerRequest({ action: "rulesForget", fieldId: FIELD })).toEqual({ action: "rulesForget", fieldId: FIELD });
+    expect(parseWorkerRequest({ action: "rulesForget", fieldId: "https://x" })).toBeNull();
+    expect(parseWorkerRequest({ action: "rulesForget" })).toBeNull();
   });
 
   it("accepts rulesSettle with the content script's triggers only", () => {

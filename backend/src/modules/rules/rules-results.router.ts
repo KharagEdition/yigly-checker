@@ -25,7 +25,8 @@ import { validate } from '../../middleware/validate.middleware';
 import { dailyCaps, maxBodyBytes } from '../../middleware/write-caps.middleware';
 import { tooLongForPlan } from '../../middleware/word-quota.middleware';
 import { accessService } from '../../services/access.service';
-import { SharedCounterStore } from '../../utils/shared-counter';
+import { SharedCounterStore, sharedCounter } from '../../utils/shared-counter';
+import { AppError } from '../../middleware/error.middleware';
 import { RULES_FEATURE, safety, type SafetyTextRow } from '../../safety/safety.service';
 import { textCrypto } from '../../safety/text-crypto';
 import { safetyUserSnapshot } from '../../safety/user-snapshot';
@@ -59,6 +60,28 @@ const rulesResultsDailyCaps = dailyCaps({
   code: 'RATE_LIMITED',
   message: 'Too many rules results today.',
 });
+
+/**
+ * Texts per account per day (each request may carry up to 20): bounds what one free account can
+ * put into the safety store (cost, and memory of the hold shared with other users).
+ */
+export const RULES_RESULTS_ITEMS_PER_DAY = 10_000;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+async function itemsDailyCap(req: Request, _res: Response, next: NextFunction): Promise<void> {
+  try {
+    const uid = req.user!.uid;
+    const day = new Date().toISOString().slice(0, 10);
+    const key = `rules-results:items:${uid}:${day}`;
+    const n = (req.body as RulesResultsBatch).items.length;
+    let count = 0;
+    for (let i = 0; i < n; i++) count = (await sharedCounter.increment(key, DAY_MS)).count;
+    if (count > RULES_RESULTS_ITEMS_PER_DAY) return next(new AppError('RATE_LIMITED', 'Too many rules results today.', 429));
+    next();
+  } catch (err) {
+    next(err);
+  }
+}
 
 /** The plan's characters-per-request limit on every item (as the quick check, planCharLimit). Fails open. */
 async function planCharLimitEach(req: Request, _res: Response, next: NextFunction): Promise<void> {
@@ -109,6 +132,7 @@ router.post(
   rulesResultsLimiter,
   validate(rulesResultsSchema),
   rulesResultsDailyCaps,
+  itemsDailyCap,
   planCharLimitEach,
   async (req, res, next) => {
     try {
@@ -119,6 +143,8 @@ router.post(
       if (stored) {
         const snap = await safetyUserSnapshot(uid);
         const ts = new Date().toISOString();
+        // Paragraphs of one request are different texts: never coalesced with each other.
+        const batchTag = randomUUID();
         for (const item of batch.items) {
           const requestId = randomUUID();
           const row: SafetyTextRow = {
@@ -135,7 +161,7 @@ router.post(
             research_ok: snap.research_ok,
             under_18: snap.under_18,
           };
-          safety.hold('texts', `rules|u:${uid}|${batch.platform}|${item.fieldId ?? '-'}`, item.text, row);
+          safety.hold('texts', `rules|u:${uid}|${batch.platform}|${item.fieldId ?? '-'}`, item.text, row, { batch: batchTag });
         }
       }
       res.status(202).json({ success: true, data: { accepted: batch.items.length, stored } });

@@ -167,6 +167,14 @@ class KeyboardAssistant(
         source = null
     }
 
+    /**
+     * The keyboard started on another field, or went away with the panel closed: whatever the rules
+     * read is final, and the next field gets its own upload id (never one id across apps or fields).
+     */
+    fun fieldLeft() {
+        session.newUploadField(UploadTrigger.BLUR)
+    }
+
     fun select(tab: AssistantTab) {
         if (blocker != null) return
         refreshSource()
