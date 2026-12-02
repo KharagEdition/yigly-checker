@@ -677,7 +677,7 @@
 "Check while typing" = "འབྲི་བཞིན་ཞིབ་བཤེར།";
 
 /* Used in SettingsView.swift */
-"Yigly's Tibetan grammar rules read your text on this iPhone when you pause, and ✨ shows how many fixes they found. Nothing is sent until you open ✨." = "ཁྱེད་ཀྱིས་མཚམས་བཞག་དུས་ Yigly ཡི་བོད་ཡིག་བརྡ་སྤྲོད་སྒྲིག་གཞིས་ iPhone འདིའི་ནང་ཁྱེད་ཀྱི་ཡི་གེ་ཀློག་ཅིང་། བཅོས་ག་ཚོད་རྙེད་པ་ ✨ ཡིས་སྟོན། ✨ ཁ་མ་ཕྱེ་བར་དུ་ཅི་ཡང་མི་གཏོང་།";
+"Yigly's Tibetan grammar rules read your text on this iPhone when you pause. New English sentences go to Yigly's grammar rules on our server (never every key). ✨ shows how many fixes they found." = "ཁྱེད་ཀྱིས་མཚམས་བཞག་དུས་ Yigly ཡི་བོད་ཡིག་བརྡ་སྤྲོད་སྒྲིག་གཞིས་ iPhone འདིའི་ནང་ཁྱེད་ཀྱི་ཡི་གེ་ཀློག། དབྱིན་ཡིག་གི་ཚིག་གྲུབ་གསར་པ་རྣམས་ང་ཚོའི་ཞབས་ཞུ་འཕྲུལ་ཆས་སྟེང་གི་ Yigly ཡི་བརྡ་སྤྲོད་སྒྲིག་གཞིར་གཏོང་། (མཐེབ་རེ་རེར་མི་གཏོང་།) བཅོས་ག་ཚོད་རྙེད་པ་ ✨ ཡིས་སྟོན།";
 
 /* Used in SettingsView.swift */
 "Keyboard setup" = "མཐེབ་གཞོང་སྒྲིག་འཛུགས།";

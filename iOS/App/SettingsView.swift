@@ -52,7 +52,7 @@ struct SettingsView: View {
                     Toggle("Key sound", isOn: $keySound)
                     Toggle("Haptic feedback", isOn: $haptics)
                     Toggle(isOn: $checkWhileTyping) {
-                        SettingLabel("Check while typing", "Yigly's Tibetan grammar rules read your text on this iPhone when you pause, and ✨ shows how many fixes they found. Nothing is sent until you open ✨.")
+                        SettingLabel("Check while typing", "Yigly's Tibetan grammar rules read your text on this iPhone when you pause. New English sentences go to Yigly's grammar rules on our server (never every key). ✨ shows how many fixes they found.")
                     }
                     NavigationLink("Keyboard setup") {
                         List { KeyboardSetupSection() }

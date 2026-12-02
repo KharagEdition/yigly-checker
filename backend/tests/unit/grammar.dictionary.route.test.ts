@@ -96,10 +96,22 @@ const lintAt = (text: string, find: string, len: number, kind: string, replaceme
     suggestions: () => [{ kind: () => 0, get_replacement_text: () => replacement }],
   }];
 };
+/** A fake spelling lint on `find` with Harper's suggestions, best first. */
+const spellAt = (text: string, find: string, options: string[]): LintLike[] => {
+  const at = text.indexOf(find);
+  if (at < 0) return [];
+  return [{
+    lint_kind: () => 'Spelling',
+    span: () => ({ start: at, end: at + find.length }),
+    message: () => `Did you mean to spell \`${find}\` this way?`,
+    suggestions: () => options.map((o) => ({ kind: () => 0, get_replacement_text: () => o })),
+  }];
+};
 const fakeLinter = jest.fn(async (): Promise<Linter> => ({
   lint: async (text: string): Promise<LintLike[]> => [
     ...lintAt(text, 'Samye', 5, 'Usage', 'Same'),
     ...lintAt(text, 'a apple', 1, 'Grammar', 'an'),
+    ...spellAt(text, 'realy', ['really', 'ready', 'real', 'relay']),
   ],
 }));
 
@@ -213,6 +225,20 @@ describe('POST /v1/grammar/quick with a dictionary', () => {
     const res = (await post('/v1/grammar/quick', { text, dictionary: ['སློབགྲྭ'] })).body.data;
     expect(res.corrected).toContain('སློབགྲྭ');
     expect(res.corrections.length).toBeLessThan(plain.corrections.length);
+  });
+
+  // The shared filter (harper-lints.ts spellingIssues): a misspelt word is a possible issue with up to
+  // three of Harper's options, never a one-click fix, and the dictionary keeps it out like the clients.
+  it('English spelling: pick from up to 3 options, never a fix; a dictionary word is not flagged', async () => {
+    const text = 'I realy ate a apple.';
+    const plain = (await post('/v1/grammar/quick', { text })).body.data;
+    expect(originals(plain)).toEqual(['a']);
+    expect(plain.possibleIssues).toEqual([
+      expect.objectContaining({ rule_id: 'harper:spelling', error_type: 'spelling', original: 'realy', options: ['really', 'ready', 'real'], start_index: 2, end_index: 7 }),
+    ]);
+    const kept = (await post('/v1/grammar/quick', { text, dictionary: ['realy'] })).body.data;
+    expect(kept.possibleIssues).toEqual([]);
+    expect(originals(kept)).toEqual(['a']);
   });
 
   it('without a dictionary, or with words not in the text, the answer is the same', async () => {

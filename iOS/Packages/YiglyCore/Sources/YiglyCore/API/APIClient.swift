@@ -102,6 +102,14 @@ public final class APIClient: @unchecked Sendable {
         return result
     }
 
+    /// POST /v1/grammar/quick: the server's grammar rules only (Harper for English), free, no words
+    /// charged, its own rate limit (a 429 when over). Used by `EnglishQuickCheck` for English, which
+    /// does not fit on the device in the keyboard. Not a check for History (the AI did not read it).
+    public func quickCheck(_ text: String, dictionary: [String] = []) async throws -> QuickCheckResponse {
+        let words = Array(dictionary.prefix(PersonalDictionary.Limits.maxWordsPerCheck))
+        return try await send("grammar/quick", body: QuickCheckRequest(text: text, dictionary: words.isEmpty ? nil : words))
+    }
+
     /// - Parameter fresh: "3 more versions" — ask for new versions instead of cached ones.
     public func adjustTone(_ text: String, tone: Tone, language: String = "auto",
                            variations: Int = 3, fresh: Bool = false) async throws -> ToneResponse {

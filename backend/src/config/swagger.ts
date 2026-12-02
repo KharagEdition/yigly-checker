@@ -1312,7 +1312,7 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
         tags: ['✍️ Grammar'],
         summary: 'Rules-only grammar check (free, no model)',
         description:
-          'The grammar rules only, no AI model: the text is split by script, Tibetan runs get the Tibetan rule engine, English runs get Harper (only when the server has `QUICK_ENGLISH_ENABLED` on), other scripts are not checked. Same response shape as `/v1/grammar/check-v2` with `engine: "rules"` and `meta.model: "rules"`. Charges no words, but the plan’s characters-per-request limit applies (413 `TEXT_TOO_LONG_FOR_PLAN`). Has its own per-user rate limit (`QUICK_RATE_LIMIT_MAX` per window, default 60/min), separate from the other checks. The text is not stored or logged.',
+          'The grammar rules only, no AI model: the text is split by script, Tibetan runs get the Tibetan rule engine, English runs get Harper (on by default; `QUICK_ENGLISH_ENABLED=false` turns it off): sure fixes in `corrections`, misspelt lowercase words in `possibleIssues` (`rule_id: "harper:spelling"`, up to 3 `options`, never a one-click fix); other scripts are not checked. Same response shape as `/v1/grammar/check-v2` with `engine: "rules"` and `meta.model: "rules"`. Charges no words, but the plan’s characters-per-request limit applies (413 `TEXT_TOO_LONG_FOR_PLAN`). Has its own per-user rate limit (`QUICK_RATE_LIMIT_MAX` per window, default 60/min), separate from the other checks. The text is not stored or logged.',
         operationId: 'grammarQuick',
         security: [{ BearerAuth: [] }],
         requestBody: {

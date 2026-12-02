@@ -74,10 +74,14 @@ const envSchema = z.object({
   // Kill switch for the Tibetan rule safety net (particle agreement and shad / tsheg repairs applied
   // to the model's corrected text). 'false' returns the model's text unchanged.
   TIBETAN_RULES_ENABLED: z.string().transform(val => val !== 'false').default('true'),
-  // English rules (Harper) in the quick check and the AI-down fallback. Off by default: Harper takes
-  // about 340 MB of memory once loaded (measured 2026-11-25), too much for a 512 MB dyno next to the
-  // API. Tibetan rules work either way. Turn on only on a dyno with room (e.g. 1 GB).
-  QUICK_ENGLISH_ENABLED: z.string().transform(val => val === 'true').default('false'),
+  // English rules (Harper) in the quick check, the AI-down fallback and the rules-vs-AI comparison.
+  // On by default since 2026-12-02 (owner decision): the iOS app and keyboard have no room for Harper
+  // on the device and read English through /v1/grammar/quick. Harper is loaded once, on the first
+  // English text: measured 2026-12-02 on Linux (Node 20 and 22, whole app loaded, no traffic) the
+  // process went from about 85-100 MB to about 600 MB RSS and stayed at 560-650 MB over 300 checks.
+  // It needs a dyno of 1 GB or more, never the 512 MB Eco dyno. 'false' turns English off again
+  // (Tibetan rules work either way).
+  QUICK_ENGLISH_ENABLED: z.string().transform(val => val !== 'false').default('true'),
   // Rules vs AI (docs/analytics/ANALYTICS-PLAN.md D5): on each AI grammar check, also run the quick
   // check's rules on the original text and record both results side by side (analytics.check_results).
   // Never slows or fails the answer. 'false' turns it off. English needs QUICK_ENGLISH_ENABLED too.

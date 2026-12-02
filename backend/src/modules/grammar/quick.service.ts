@@ -7,11 +7,16 @@
  * split by script (utils/basic-check/split.ts), English sentences go to Harper, and the Tibetan rule
  * engine (utils/tibetan/) reads the whole text with only its results inside the Tibetan stretches
  * kept. Other scripts are not checked. One engine per language, never mixed.
+ * English gets exactly the clients' filter (utils/basic-check/harper-lints.ts): sure fixes from
+ * toCorrections, and misspelt words as possible issues with up to three of Harper's options
+ * (spellingIssues, rule_id 'harper:spelling'), never a one-click spelling fix. The personal
+ * dictionary is applied by the caller (grammar-v2.service.ts keepDictionaryWords), as on the clients.
  * The answer has the shape of a check-v2 answer, with `engine: 'rules'` and `meta.model: 'rules'`.
  *
- * Harper is loaded on first use (about 1 s, about 340 MB of memory), only when English needs it and
- * QUICK_ENGLISH_ENABLED is on (off by default, for memory). Otherwise, or if it cannot load, English
- * runs are left unchecked and the Tibetan part still answers.
+ * Harper is loaded once, lazily, on the first text with English (about 1.5 s; about +500 MB RSS,
+ * measured 2026-12-02, see env.ts), only while QUICK_ENGLISH_ENABLED is on (on by default since
+ * 2026-12-02; needs a dyno of 1 GB or more). Off, or if Harper cannot load, English runs are left unchecked and
+ * the Tibetan part still answers.
  */
 
 import { env } from '../../config/env';
@@ -19,7 +24,7 @@ import type { GrammarCorrection, IssueType, PossibleIssue } from '../../types';
 import logger from '../../utils/logger';
 import { computeCorrections } from '../../utils/grammar-diff';
 import { flagsForOriginal, runTibetanRules } from '../../utils/tibetan/engine';
-import { MAX_BASIC_CHARS, MAX_HARPER_RUNS, MIN_LATIN_WORDS_IN_MIXED_TEXT, toCorrections, type Linter } from '../../utils/basic-check/harper-lints';
+import { MAX_BASIC_CHARS, MAX_HARPER_RUNS, MIN_LATIN_WORDS_IN_MIXED_TEXT, spellingIssues, toCorrections, type Linter } from '../../utils/basic-check/harper-lints';
 import { dropOverlaps, englishAndStretches, inStretches, shiftToText, splitByScript, type Run } from '../../utils/basic-check/split';
 import { harperLinter } from '../../utils/basic-check/harper-node';
 import { createCorrectionGroups } from './grammar.service';
@@ -33,7 +38,7 @@ let defaultLinter: (() => Promise<Linter>) | null = null;
 /**
  * A quick check's answer, plus `checked`: true when the rules really read some of the text (a Tibetan
  * run went through the Tibetan rules, or a Latin run was linted by Harper). False means nothing was
- * read (English with QUICK_ENGLISH_ENABLED off, Harper failing, other scripts, Tibetan rules off), so
+ * read (English with QUICK_ENGLISH_ENABLED set to 'false', Harper failing, other scripts, Tibetan rules off), so
  * an empty `corrections` says nothing about the text. Not part of the JSON answer.
  */
 export interface QuickResult {
@@ -105,9 +110,14 @@ export const quickService = {
       hasEnglish = true;
       try {
         const lints = await (await getLinter()).lint(run.text);
-        const found = shiftToText(toCorrections(run.text, lints), run.start);
+        // As the clients' basicCheck (shared/basic-check/basic.ts harperFindings): a run that starts
+        // after Tibetan in the middle of a sentence keeps its lowercase first word.
+        const midSentence = run.start > 0 && !/[.!?།-༒\n]\s*$/u.test(text.slice(0, run.start));
+        const fixes = toCorrections(run.text, lints, { midSentence });
+        const found = shiftToText(fixes, run.start);
         for (const c of found) ruleIds.set(c, 'harper');
         corrections.push(...found);
+        possibleIssues.push(...shiftToText(spellingIssues(run.text, lints, fixes), run.start));
         checked = true;
         read.english = true;
       } catch (err) {
@@ -136,7 +146,7 @@ export const quickService = {
       }
     }
     const kept = dropOverlaps(corrections);
-    const flags = hasTibetan ? dropOverlaps(possibleIssues) : [];
+    const flags = dropOverlaps(possibleIssues);
     // Every IssueType, so a new type fails to compile here instead of counting into a missing key.
     const byType: Record<IssueType, number> = { spelling: 0, grammar: 0, punctuation: 0, honorific: 0, word_choice: 0, clarity: 0 };
     for (const c of kept) byType[c.error_type]++;
@@ -149,7 +159,8 @@ export const quickService = {
       mode: 'grammar',
       corrections: kept,
       correctionGroups: createCorrectionGroups(kept),
-      ...(hasTibetan ? { possibleIssues: flags } : {}),
+      // English with no misspelt word keeps the old shape (no possibleIssues), as the clients' answer.
+      ...(hasTibetan || flags.length ? { possibleIssues: flags } : {}),
       suggestions: [],
       meta: { model: 'rules', provider: 'rules', processingTimeMs: Date.now() - started, cached: false },
       engine: 'rules',

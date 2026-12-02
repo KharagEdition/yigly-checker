@@ -148,6 +148,26 @@ describe('POST /v1/grammar/quick', () => {
     expect(mockReserve).not.toHaveBeenCalled();
   });
 
+  it('English with no misspelt word keeps the old shape: no possibleIssues', async () => {
+    const res = await post('/v1/grammar/quick', { text: 'I ate a apple today.' });
+    expect(res.body.data.possibleIssues).toBeUndefined();
+  });
+
+  it('English after Tibetan mid-sentence keeps its lowercase first word (as the clients)', async () => {
+    const capitals = jest.fn(async (): Promise<Linter> => ({
+      lint: async (t: string): Promise<LintLike[]> => {
+        const at = t.search(/\S/);
+        return /^\s*[a-z]/.test(t)
+          ? [{ lint_kind: () => 'Capitalization', span: () => ({ start: at, end: at + 1 }), message: () => 'Capital', suggestions: () => [{ kind: () => 0, get_replacement_text: () => t[at]!.toUpperCase() }] }]
+          : [];
+      },
+    }));
+    const mid = 'ང་ཚོ་ཕྱིན་ we went to the shop today ཡིན།';
+    expect((await realCheck(mid, 't', capitals)).result.corrections.filter((c) => c.original === 'w')).toEqual([]);
+    const start = 'ང་ཚོ་ཕྱིན་སོང་། we went to the shop today.';
+    expect((await realCheck(start, 't', capitals)).result.corrections.map((c) => c.replacement)).toContain('W');
+  });
+
   it('Tibetan: the rule engine, as the full check applies it', async () => {
     let fixed = 0;
     for (const text of TIBETAN) {

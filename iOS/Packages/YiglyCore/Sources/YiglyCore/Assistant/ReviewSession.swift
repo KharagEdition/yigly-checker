@@ -21,7 +21,8 @@ public struct AssistantSource: Equatable, Sendable {
 /// sent by the shared rules (`CorrectionLocator.place`: unsafe and no-op fixes dropped, the server's
 /// trim and NFC undone, overlaps dropped), then cleaned like all model text.
 ///
-/// **The instant check.** `instant` (the Tibetan grammar rules on this device, `TibetanRules`) reads
+/// **The instant check.** `instant` (the Tibetan grammar rules on this device, `TibetanRules`, and
+/// the server's English rules through `EnglishQuickCheck`, merged by `InstantAnswer.merge`) reads
 /// the text when a check starts and again after an instant fix is accepted. Its fixes ("instant")
 /// are shown while the AI check runs and are replaced by the AI's answer. When the AI check fails
 /// they stay, under the error. They never come from the AI, so they stay out of the check report,
@@ -553,7 +554,9 @@ public final class ReviewSession {
     }
 
     private func track(_ event: AnalyticsEvent, _ correction: GrammarCorrection) {
-        let language = output?.language ?? (isInstant(correction) ? "bo" : "auto")
+        // Instant fixes are Tibetan (this device) or English (the server's rules, Latin letters).
+        let latin = (correction.original + correction.replacement).unicodeScalars.contains { $0.isASCII && $0.properties.isAlphabetic }
+        let language = output?.language ?? (isInstant(correction) ? (latin ? "en" : "bo") : "auto")
         events(event, ["type": .string(correction.errorType), "language": .string(language)])
     }
 }
