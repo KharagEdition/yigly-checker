@@ -91,6 +91,12 @@ struct GrammarCheckRequest: Encodable {
     var allowRulesFallback: Bool? = nil
 }
 
+/// POST /v1/grammar/quick (the server's rules only). `dictionary` as in `GrammarCheckRequest`.
+struct QuickCheckRequest: Encodable {
+    let text: String
+    var dictionary: [String]? = nil
+}
+
 public struct GrammarCorrection: Decodable, Hashable, Identifiable, Sendable {
     public let errorType: String
     public let original: String

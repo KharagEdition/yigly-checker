@@ -96,6 +96,9 @@ final class AssistantModel: ObservableObject {
     /// The Tibetan grammar rules on this device (JavaScriptCore, about 1–2 MB once loaded): their
     /// fixes show while the AI check runs. Loaded on the first Tibetan check, freed by `releaseRules`.
     private let rules = TibetanRules(bundle: .main)
+    /// English grammar rules on the server (`/v1/grammar/quick`; Harper does not fit in the keyboard's
+    /// memory): only changed English sentences, after a 2 s pause or 8 words, cached for the session.
+    private var english: EnglishQuickCheck!
     /// "Check while typing" (off by default): the same rules, on a typing pause, outside the panel.
     private var typing: TypingRules!
     /// Closes the panel ("All done" › Close). Set by the keyboard model.
@@ -112,6 +115,11 @@ final class AssistantModel: ObservableObject {
         self.dictionary = dictionary
         // canType: false — an extension can't type into its own fields, so its forms have no text boxes.
         self.feedback = FeedbackCenter(screen: Self.screen, api: api, analytics: analytics, canType: false)
+        // The dictionary words in the sent sentences go with them; the server leaves them alone.
+        let english = EnglishQuickCheck(
+            send: { [api] text, words in try await api.quickCheck(text, dictionary: words) },
+            words: { PersonalDictionary.words(in: $0, from: dictionary.store.words) })
+        self.english = english
         review = ReviewSession(
             // With the dictionary words in the text; the answer comes back without fixes to them.
             // Review reads `fallback: "rules"` (the AI is down), so it opts in; Improve does not.
@@ -120,12 +128,18 @@ final class AssistantModel: ObservableObject {
                     try await api.checkGrammar($0, dictionary: $1, allowRulesFallback: true)
                 }
             },
-            // The rules on this device leave the dictionary words alone too.
-            instant: { [rules] text in await rules.check(text).map(dictionary.filtered) },
+            // The Tibetan rules on this device and the server's English rules (new English sentences
+            // only; cached ones answer at once), leaving the dictionary words alone too.
+            instant: { [rules] text in
+                let tibetan = await rules.check(text)
+                let english = await english.check(text)
+                return InstantAnswer.merge(text, tibetan: tibetan, english: english).map(dictionary.filtered)
+            },
             events: { [analytics] event, props in analytics.track(event, props, screen: Self.screen) },
             message: Self.message(for:),
             failed: { [weak self] in self?.trackError($0) })
-        typing = TypingRules(instant: { [rules] text in await rules.check(text).map(dictionary.filtered) })
+        typing = TypingRules(instant: { [rules] text in await rules.check(text).map(dictionary.filtered) },
+                             english: english, filter: dictionary.filtered)
         typing.onChange = { [weak self] in
             guard let self else { return }
             self.typingCount = self.typing.count
@@ -146,6 +160,9 @@ final class AssistantModel: ObservableObject {
         preferences = preferencesStore.load() ?? Profile.Preferences()
         targetLanguage = preferences.translateTarget(for: nil)
         dictionary.newFieldSession()
+        // A new field: the English answers of the last one are not kept.
+        english.reset()
+        english.clearCache()
     }
 
     // MARK: - Opening
@@ -210,7 +227,8 @@ final class AssistantModel: ObservableObject {
 
     /// After a key or a change in the host app: "Check while typing" reads the field after a pause.
     /// Never a private field, and only where Review could show the fixes (Full Access, signed in).
-    /// Reads the field's visible text only; nothing is sent.
+    /// Reads the field's visible text only. Tibetan stays on this device; new English sentences go to
+    /// the server's rules (`/v1/grammar/quick`) after a 2 s pause or 8 words, never per key.
     func typingChanged() {
         // Off (the default): the field is not read at all.
         guard typing.enabled else { return }

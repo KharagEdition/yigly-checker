@@ -1,10 +1,11 @@
 import Foundation
 
-/// "Check while typing" in the keyboard: the Tibetan grammar rules on this device read the field a
-/// moment after typing stops, and ✨ shows how many fixes they found. Tapping ✨ opens Review, which
-/// shows those fixes at once and asks the AI. Nothing is sent while typing: the rules run here, and
-/// the AI check still runs only when the panel opens (as on Android, where the keyboard sets
-/// `instantRules` without turning on `autoCheck`).
+/// "Check while typing" in the keyboard: a moment after typing stops, the Tibetan grammar rules on
+/// this device read the field, and English sentences go to the server's rules (`EnglishQuickCheck`:
+/// never per word, only changed sentences, cached); ✨ shows how many fixes they found. Tapping ✨
+/// opens Review, which shows those fixes at once and asks the AI. The AI check still runs only when
+/// the panel opens (as on Android, where the keyboard sets `instantRules` without turning on
+/// `autoCheck`).
 ///
 /// Off unless the user turns on "Check while typing" in the app (default off, like Android). Never
 /// reads a private field (the keyboard passes nil). Plain Swift, tested on Linux.
@@ -12,6 +13,7 @@ import Foundation
 public final class TypingRules {
     /// How long typing must pause before the rules read the field (Android's instant delay is
     /// 300 ms after a change; the keyboard waits longer so fast typing never runs them per key).
+    /// English has its own, longer pause (`QuickCheckThrottle`).
     public static let pauseNanos: UInt64 = 700_000_000
 
     /// How many fixes the rules found in the field's text; 0 for none, or when off.
@@ -26,29 +28,41 @@ public final class TypingRules {
     }
 
     private let instant: ReviewSession.Instant
+    private let english: EnglishQuickCheck?
+    private let filter: (GrammarCheckResponse) -> GrammarCheckResponse
     private let pause: @Sendable (UInt64) async throws -> Void
     private var lastText: String?
+    private var tibetanCount = 0
     private var task: Task<Void, Never>?
 
     /// - Parameters:
-    ///   - instant: the rules (`TibetanRules.check`).
+    ///   - instant: the Tibetan rules (`TibetanRules.check`).
+    ///   - english: the server's English rules; nil = English is not read.
+    ///   - filter: applied to the English answer (the personal dictionary, `ReviewDictionary.filtered`).
     ///   - pause: waits the given nanoseconds (tests pass a short one).
     public init(instant: @escaping ReviewSession.Instant,
+                english: EnglishQuickCheck? = nil,
+                filter: @escaping (GrammarCheckResponse) -> GrammarCheckResponse = { $0 },
                 pause: @escaping @Sendable (UInt64) async throws -> Void = { try await Task.sleep(nanoseconds: $0) }) {
         self.instant = instant
+        self.english = english
+        self.filter = filter
         self.pause = pause
+        english?.onAnswer = { [weak self] in self?.recount() }
     }
 
     /// The field's text changed (after a key, or the host app changed it). `nil` = nothing may be read
-    /// (a private field, or no field). Text with no Tibetan clears the count at once; otherwise the
-    /// count stays until the rules have read the new text, so it does not flicker while typing.
+    /// (a private field, or no field). Text with no Tibetan clears the Tibetan count at once; otherwise
+    /// the count stays until the rules have read the new text, so it does not flicker while typing.
     public func textChanged(_ text: String?) {
         guard enabled else { return }
         guard text != lastText else { return }
         lastText = text
         task?.cancel()
+        english?.textChanged(text)
         guard let text, TibetanRules.worthChecking(text) else {
-            count = 0
+            tibetanCount = 0
+            recount()
             return
         }
         task = Task { [instant, pause] in
@@ -57,9 +71,10 @@ public final class TypingRules {
             let response = await instant(text)
             guard !Task.isCancelled, self.lastText == text else { return }
             // The same filters as the panel uses, so the number matches the cards it will show.
-            self.count = response.map {
+            self.tibetanCount = response.map {
                 CorrectionLocator.place($0.corrections, serverText: $0.original, in: text).count
             } ?? 0
+            self.recount()
         }
     }
 
@@ -67,7 +82,20 @@ public final class TypingRules {
     public func reset() {
         task?.cancel()
         task = nil
+        english?.reset()
         lastText = nil
+        tibetanCount = 0
         count = 0
+    }
+
+    /// The Tibetan count, plus the English fixes known for the text as it is now (cached sentences
+    /// keep counting while another one is typed).
+    private func recount() {
+        guard let text = lastText else { return count = 0 }
+        let fixes = english?.answer(for: text)
+            .flatMap { InstantAnswer.merge(text, tibetan: nil, english: $0) }
+            .map(filter)
+            .map { CorrectionLocator.place($0.corrections, serverText: $0.original, in: text).count } ?? 0
+        count = tibetanCount + fixes
     }
 }
