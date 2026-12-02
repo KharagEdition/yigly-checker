@@ -17,6 +17,7 @@ const KNOWN: Record<string, string> = {
   '2026-11-14': 'fcf34143851c3dd1', // rule engine (PR #186)
   // reviewer round 2 + rule-case drafts: copula person, own meal, place genitive, bare object order, final particles.
   '2026-11-30': '5ac31262d56b08e7',
+  '2026-12-02': 'd987a01b4044abc6',
 };
 
 describe('Tibetan rules version', () => {

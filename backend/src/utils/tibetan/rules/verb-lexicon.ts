@@ -74,8 +74,11 @@ export const NOUN_HOMOGRAPHS: ReadonlySet<string> = new Set([
 /** A table verb form that is not also a common noun or particle. */
 export const isPlainVerb = (s: string): boolean => isTableVerb(s) && !NOUN_HOMOGRAPHS.has(s);
 
-/** The everyday past where the table lists the classical one first (research 02, §2). */
-const MODERN_PAST: Readonly<Record<string, string>> = { ཟ: 'ཟོས', འཐུང: 'འཐུངས' };
+/**
+ * The everyday past where the table lists the classical one first (research 02, §2). Not ཟ: the reviewer chose
+ * བཟས as the written form a fix gives, with ཟོས offered as the other spelling (2026-12-02).
+ */
+const MODERN_PAST: Readonly<Record<string, string>> = { འཐུང: 'འཐུངས' };
 
 /** The form is a present stem and never a past stem: its verb's past is written differently. */
 export const isPresentOnly = (s: string): boolean => hasRole(s, 'present') && !hasRole(s, 'past');

@@ -144,6 +144,13 @@ function androidAcceptOneByOne(text: string, corrections: GrammarCorrection[]): 
   return text;
 }
 
+/** Apply non-overlapping edits (offsets in `text`) from the end. */
+function applyAll(text: string, edits: Array<{ start_index: number; end_index: number; replacement: string }>): string {
+  let out = text;
+  for (const e of [...edits].sort((a, b) => b.start_index - a.start_index)) out = out.slice(0, e.start_index) + e.replacement + out.slice(e.end_index);
+  return out;
+}
+
 const reply = (fixed: string) => JSON.stringify({ fixed_text: fixed, honorific_register: 'standard' });
 
 describe('Tibetan ground truth, end to end', () => {
@@ -154,7 +161,7 @@ describe('Tibetan ground truth, end to end', () => {
 
   it('matches the ground truth error by error', async () => {
     const tally = {
-      cases: cases.length, detectedAsTibetan: 0, rulesChangedGroundTruth: 0, correctedEqualsExpected: 0,
+      cases: cases.length, detectedAsTibetan: 0, rulesChangedGroundTruth: 0, correctedEqualsExpected: 0, optionalErgativeCards: 0,
       webListed: 0, webReverse: 0, androidAll: 0, androidOneByOne: 0, offsetsPointAtOriginal: 0, corrections: 0,
       goldErrors: 0, oneToOne: 0, sameFix: 0, merged: 0, split: 0, missed: 0, extra: 0, typeAgree: 0, subtypeAgree: 0, reasonIdentical: 0,
       cleanCasesWithCorrections: 0, nonNfcInputs: 0,
@@ -170,17 +177,26 @@ describe('Tibetan ground truth, end to end', () => {
       if (c.input !== c.input.normalize('NFC')) tally.nonNfcInputs++;
       const r = await grammarService.check({ text: c.input, language: 'auto' });
       if (r.language === 'bo') tally.detectedAsTibetan++;
-      if (r.corrected === c.expected) tally.correctedEqualsExpected++;
+      // Reviewer 2026-12-02: an ergative added in a present-tense clause is optional. The app leaves it out of the
+      // fix and offers it as a CASE-25 card; the ground truth (written before that decision) has it applied. Such a
+      // case matches when accepting those cards gives the ground truth, and the apply checks below then expect
+      // the corrected text without the cards.
+      const cards = (r.possibleIssues ?? []).filter((p) => p.rule_id === 'CASE-25');
+      const withCards = applyAll(r.original, [...r.corrections, ...cards.map((p) => ({ start_index: p.start_index, end_index: p.end_index, replacement: p.options[0] }))]);
+      const optionalOnly = r.corrected !== c.expected && cards.length > 0 && withCards === c.expected;
+      const target = optionalOnly ? r.corrected : c.expected;
+      if (optionalOnly) tally.optionalErgativeCards++;
+      if (r.corrected === c.expected || optionalOnly) tally.correctedEqualsExpected++;
       else { tally.rulesChangedGroundTruth++; problems.push(`${c.id} RULES CHANGED THE GROUND TRUTH\n   expected ${c.expected}\n   got      ${r.corrected}`); }
 
       const corr = r.corrections;
       dump.push({ id: c.id, input: c.input, expected: c.expected, response: { original: r.original, corrected: r.corrected, isCorrect: r.isCorrect, language: r.language, honorificRegister: r.honorificRegister, corrections: r.corrections } });
       tally.corrections += corr.length;
       if (corr.every((x) => c.input.slice(x.start_index, x.end_index) === x.original)) tally.offsetsPointAtOriginal++;
-      if (webApplyOneByOne(c.input, corr, 'listed') === c.expected) tally.webListed++; else problems.push(`${c.id} web apply (in order) does not give expected`);
-      if (webApplyOneByOne(c.input, corr, 'reverse') === c.expected) tally.webReverse++; else problems.push(`${c.id} web apply (reverse order) does not give expected`);
-      if (androidAcceptAll(c.input, corr) === c.expected) tally.androidAll++; else problems.push(`${c.id} Android "accept all" does not give expected`);
-      if (androidAcceptOneByOne(c.input, corr) === c.expected) tally.androidOneByOne++; else problems.push(`${c.id} Android accept one by one does not give expected`);
+      if (webApplyOneByOne(c.input, corr, 'listed') === target) tally.webListed++; else problems.push(`${c.id} web apply (in order) does not give expected`);
+      if (webApplyOneByOne(c.input, corr, 'reverse') === target) tally.webReverse++; else problems.push(`${c.id} web apply (reverse order) does not give expected`);
+      if (androidAcceptAll(c.input, corr) === target) tally.androidAll++; else problems.push(`${c.id} Android "accept all" does not give expected`);
+      if (androidAcceptOneByOne(c.input, corr) === target) tally.androidOneByOne++; else problems.push(`${c.id} Android accept one by one does not give expected`);
 
       if (!c.errors.length) { if (corr.length) { tally.cleanCasesWithCorrections++; problems.push(`${c.id} correct text but ${corr.length} correction(s)`); } continue; }
       if (staleIds.has(c.id)) {
@@ -233,6 +249,7 @@ describe('Tibetan ground truth, end to end', () => {
       `|---|---|`,
       `| Detected as Tibetan (language: auto, as Android sends) | ${t.detectedAsTibetan} / ${t.cases} |`,
       `| Final corrected text equals the ground truth (rules did not change it) | ${t.correctedEqualsExpected} / ${t.cases} |`,
+      `| … of which only after accepting the optional-ergative card (CASE-25) | ${t.optionalErgativeCards} |`,
       `| Every offset points at the original text | ${t.offsetsPointAtOriginal} / ${t.cases} |`,
       `| Web: applying each suggestion in order gives the ground truth | ${t.webListed} / ${t.cases} |`,
       `| Web: applying in reverse order gives the ground truth | ${t.webReverse} / ${t.cases} |`,

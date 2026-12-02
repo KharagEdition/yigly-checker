@@ -17,12 +17,14 @@
  *      still fix it afterwards.
  *   4. Sanskrit and mantra spelling (བུདདྷ, ཀྲྀཥྞ, གཡཱ): the model "repairs" stacks and marks that are correct there.
  *
- * Not vetoed: an ergative the model adds. The model over-adds it in present-tense clauses, but the reviewed
- * answers also add it there in some sentences (ང་ཚོས་ཆུ་ལ་དོ་སྣང་…བྱེད་ཀྱི་མེད), so code cannot tell the two apart;
- * the prompt now limits it instead.
+ *   5. An ergative added in a present-tense or going / coming clause (ཨ་མ་ལས་ཀ་བྱེད་ཀྱི་ཡོད་རེད → ཨ་མས…). The reviewer
+ *      (2026-12-02): without the ergative such a sentence is correct and often preferred in neutral prose; adding it
+ *      is optional emphasis, so it is the writer's choice. In a past clause (ང་ཡི་གེ་བྲིས་པ་ཡིན → ངས) the model's
+ *      ergative is kept: there a transitive verb's doer takes it.
  */
 import { diffWords, type RawEdit } from './word-diff';
 import { VERBS } from './data/verbs';
+import { isPredicate } from './rules/particle-lexicon';
 
 const strip = (s: string): string => s.replace(/[་༌\s།༎]/g, '');
 
@@ -86,9 +88,63 @@ function isPunctuationTakeaway(edit: RawEdit, original: string): boolean {
   return shadsIn(r) < shadsIn(o) && bare(o) === bare(r);
 }
 
+/** Ergative endings the model adds: joined ས or a separate particle. */
+const ERGATIVE_ADDED = ['ས', 'ཀྱིས', 'གྱིས', 'གིས', 'ཡིས'];
+/** Last syllables that are surely a doer: the plural ཚོ, pronouns, and the polite ལགས. */
+const DOER_LAST = new Set(['ཚོ', 'ང', 'ཁོ', 'མོ', 'ཁོང', 'ཁྱོད', 'ཁྱེད', 'རང', 'ལགས']);
+/** "verb + linker + auxiliary" (present / habitual / future): བྱེད་ཀྱི་ཡོད, ཤེས་ཀྱི་ཡོད, ཟ་གི་འདུག, བྱེད་ཀྱི་མེད. */
+const PRESENT_CLAUSE = /(?:གི|ཀྱི|གྱི|ཡི)་(?:ཡོད|ཡིན|རེད|འདུག|མེད|མིན|མི་འདུག|མ་རེད)/;
+/** The clause's verb is going or coming (ཡོང་བ་རེད, འགྲོ་གི): the one who goes takes no ergative. */
+const MOTION_CLAUSE = /(?:ཡོང|འོང|འགྲོ|ཕྱིན|སླེབས)་(?:[བཔ]་(?:རེད|ཡིན)|གི་|ཡི་)/;
+
+/** The model added an ergative to a doer in a present-tense or motion clause (see 5 above). */
+function isPresentErgative(edit: RawEdit, original: string): boolean {
+  const o = strip(edit.original);
+  const r = strip(edit.replacement);
+  if (!o || !ERGATIVE_ADDED.some((e) => r === o + e)) return false;
+  // ཤེ → ཤེས, ལེག → ལེགས: a lost ས put back on a verb or adjective is a spelling fix, not an ergative
+  // (ཚོ → ཚོས and ང → ངས stay ergatives: a plural or a pronoun is a doer, even where the form is also a word)
+  const lastOf = (t: string): string => t.split('་').map((x) => x.replace(/[\s།༎]/g, '')).filter(Boolean).pop() ?? '';
+  if (!DOER_LAST.has(lastOf(edit.original)) && isPredicate(lastOf(edit.replacement))) return false;
+  const clause = ownClause(original.slice(edit.end));
+  return PRESENT_CLAUSE.test(clause) || (MOTION_CLAUSE.test(clause) && !/(?:ཁྱེར|འཁྱེར|བསྐྱལ|སྐྱེལ)་(?:ཡོང|འོང|འགྲོ|ཕྱིན|སླེབས)/.test(clause));
+}
+
+/** Syllables that end a clause: the doer before them may belong to the next verb, not to the last one. */
+// (not པ / བ, common inside nouns: རོགས་པ; not པར / བར: "in order to" belongs to the verb after it, བྱེད་པར་ཡོང)
+const CLAUSE_LINKS = new Set(['ནས', 'ཞིང', 'ཤིང', 'ཅིང', 'སྟེ', 'ཏེ', 'དེ', 'ཀྱང', 'ཡང', 'འང', 'པས', 'བས', 'ན', 'དུས', 'སྐབས', 'རྗེས', 'མཁན', 'པའི', 'བའི']);
+/** ཞིང / ཤིང are also the nouns "field" and "wood/tree" (ཞིང་ཁ, ཞིང་པ, ཤིང་ཆ). */
+const NOUN_AFTER_ZHING = /^(?:ཁ|ཁར|ཁའི|ཁས|ཁང|པ|ཆ|སྡོང|ལས)$/;
+
+/** The text after the doer up to the end of its own clause (the first clause link or shad), with ' ' between syllables. */
+function ownClause(rest: string): string {
+  const out: string[] = [];
+  const syls = rest.split(/[་\s]+/).filter(Boolean);
+  for (let k = 0; k < syls.length; k++) {
+    const shad = syls[k].search(/[།༎]/);
+    const word = shad < 0 ? syls[k] : syls[k].slice(0, shad);
+    if (word) out.push(word);
+    if (shad >= 0) break;
+    const nounZhing = (word === 'ཞིང' || word === 'ཤིང') && NOUN_AFTER_ZHING.test(syls[k + 1] ?? '');
+    if (CLAUSE_LINKS.has(word) && !nounZhing) break;
+  }
+  return out.join('་');
+}
+
 /** The model changed a Sanskrit or mantra syllable (see 4 above). */
 function isSanskritEdit(edit: RawEdit): boolean {
   return SANSKRIT_MARKS.test(edit.original);
+}
+
+/** An undone edit the writer may still want: shown as a possible issue on the ORIGINAL text, never applied. */
+export interface VetoSuggestion {
+  ruleId: string;
+  /** Offsets in the original text. */
+  start: number;
+  end: number;
+  original: string;
+  replacement: string;
+  explanation: string;
 }
 
 export interface VetoResult {
@@ -96,7 +152,12 @@ export interface VetoResult {
   text: string;
   /** How many of the model's edits were undone. */
   reverted: number;
+  /** Undone edits offered as an optional card (the ergative in a present-tense clause, see 5 above). */
+  suggestions?: VetoSuggestion[];
 }
+
+/** Rule id of the optional-ergative card (reviewer 2026-12-02). */
+export const OPTIONAL_ERGATIVE_RULE = 'CASE-25';
 
 export function vetoModelEdits(original: string, modelText: string): VetoResult {
   if (original === modelText) return { text: modelText, reverted: 0 };
@@ -112,7 +173,16 @@ export function vetoModelEdits(original: string, modelText: string): VetoResult 
     return out + original.slice(at);
   };
   if (apply(() => true) !== modelText) return { text: modelText, reverted: 0 };
-  const vetoed = new Set(edits.filter((e) => isPronounUpgrade(e, original) || isNounSuffixSwap(e) || isPunctuationTakeaway(e, original) || isSanskritEdit(e)));
+  const ergatives = edits.filter((e) => isPresentErgative(e, original));
+  const vetoed = new Set([...edits.filter((e) => isPronounUpgrade(e, original) || isNounSuffixSwap(e) || isPunctuationTakeaway(e, original) || isSanskritEdit(e)), ...ergatives]);
   if (!vetoed.size) return { text: modelText, reverted: 0 };
-  return { text: apply((e) => !vetoed.has(e)), reverted: vetoed.size };
+  const suggestions = ergatives.map((e): VetoSuggestion => ({
+    ruleId: OPTIONAL_ERGATIVE_RULE,
+    start: e.start,
+    end: e.end,
+    original: e.original,
+    replacement: e.replacement,
+    explanation: `Optional: ${e.replacement.trim()} marks the doer with the ergative for emphasis or clarity. In a present-tense sentence it can be left out; ${e.original.trim()} is also correct.`,
+  }));
+  return { text: apply((e) => !vetoed.has(e)), reverted: vetoed.size, ...(suggestions.length ? { suggestions } : {}) };
 }

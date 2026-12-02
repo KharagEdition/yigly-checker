@@ -67,6 +67,19 @@ describe('grammar service possible issues', () => {
     for (const p of r.possibleIssues ?? []) expect(text.slice(p.start_index, p.end_index)).toBe(p.original);
   });
 
+  // Reviewer 2026-12-02: an ergative is optional in a present-tense clause. The model's added ergative is not
+  // applied; the user gets it as a card on their own words and can accept it.
+  it('offers an ergative the model added in a present-tense clause as an optional card, not a fix', async () => {
+    const text = 'དཔེ་མཛོད་གི་ནང་ལ་ཨ་མ་ལས་ཀ་བྱེད་ཀྱི་ཡོད་རེད།';
+    modelAnswer.mockResolvedValue(reply('དཔེ་མཛོད་ཀྱི་ནང་ལ་ཨ་མས་ལས་ཀ་བྱེད་ཀྱི་ཡོད་རེད།'));
+    const r = await grammarService.check({ text, language: 'bo' });
+    expect(r.corrected).toBe('དཔེ་མཛོད་ཀྱི་ནང་ལ་ཨ་མ་ལས་ཀ་བྱེད་ཀྱི་ཡོད་རེད།');
+    const card = r.possibleIssues?.find((p) => p.rule_id === 'CASE-25');
+    expect(card).toBeDefined();
+    expect(text.slice(card!.start_index, card!.end_index)).toBe(card!.original);
+    expect(card!.options).toEqual(['མས']);
+  });
+
   it('no possible issues on correct text', async () => {
     const text = 'ཁོ་ཚོ་སློབ་གྲྭར་འགྲོ་གི་ཡོད།';
     modelAnswer.mockResolvedValue(reply(text));

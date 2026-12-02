@@ -93,6 +93,9 @@ function over(ctx: RuleContext, ruleId: string, action: 'auto' | 'flag', subtype
 
 const uniq = (xs: string[]): string[] => [...new Set(xs.filter(Boolean))];
 
+/** An automatic fix writes the first past stem; the explanation names the other accepted spellings (བཟས, also ཟོས). */
+const alsoWritten = (forms: string[]): string => (forms.length > 1 ? ` ${forms.slice(1).join(' / ')} is also written.` : '');
+
 // ───────────────────────── connectives ─────────────────────────
 
 /** VERB-CONN-02: "verb + གི་ཡོད(་རེད) / གི་འདུག + ནས" is never correct: the connective ནས takes the past stem. */
@@ -150,7 +153,7 @@ function connPresentStem(ctx: RuleContext): RuleFinding[] {
     const [, b] = clauseBounds(ctx, v.i);
     const ending = perfectiveEnding(ctx, b);
     if (!ending || hasHabitWord(ctx, v.i)) continue;
-    const say = `Before the connective ནས ("having done") the verb takes its past stem: ${past.forms[0]}་ནས, not ${v.t}་ནས.`;
+    const say = `Before the connective ནས ("having done") the verb takes its past stem: ${past.forms[0]}་ནས, not ${v.t}་ནས.${alsoWritten(past.forms)}`;
     // AUTO when the sentence reports one witnessed event (… སོང / བྱུང): there ནས is "and then". With the
     // narrative པ་ཡིན / པ་རེད, and for motion or "doing" verbs, present + ནས can also be "while / by doing"
     // (རྡོ་འཕེན་ནས་རྩེད་མོ་རྩེས་པ་རེད stands in reviewed text), so the writer decides.
@@ -167,6 +170,12 @@ function negOnAuxiliary(ctx: RuleContext): RuleFinding[] {
   const out: RuleFinding[] = [];
   for (const v of ctx.syls) {
     const i = v.i;
+    // ཐུབ "can" is not a deliberate act, so "can not" is ཐུབ་ཀྱི་མེད / ཐུབ་ཀྱི་མ་རེད, never the volitional
+    // ཀྱི་མི་ཡིན (reviewer 2026-12-02: སླེབས་ཐུབ་ཀྱི་མི་ཡིན → སླེབས་ཐུབ་ཀྱི་མེད; མིན was wrong)
+    if (v.t === 'ཐུབ' && CONNECTORS.has(tx(ctx, i)) && tx(ctx, i, 2) === 'མི' && tx(ctx, i, 3) === 'ཡིན') {
+      out.push(over(ctx, 'VERB-NEG-02', 'auto', 'verb_negation', i + 2, i + 3, ['མེད', 'མ་རེད'], `"Can not" is ཐུབ་${tx(ctx, i)}་མེད (or ཐུབ་${tx(ctx, i)}་མ་རེད), not ཐུབ་${tx(ctx, i)}་མི་ཡིན: ཐུབ is not something one decides to do.`));
+      continue;
+    }
     // only after a real verb: བོད་ཀྱི་མི་ཡོད "there are people of Tibet" has a noun before the genitive
     if (!isPlainVerb(v.t) || NEVER_VERB.has(v.t) || !CONNECTORS.has(tx(ctx, i))) continue;
     const neg = tx(ctx, i, 2);
@@ -233,7 +242,8 @@ function negProhibitive(ctx: RuleContext): RuleFinding[] {
     const v = ctx.syls[ma.i + 1];
     const [a] = clauseBounds(ctx, ma.i);
     const people = clausePeople(ctx, a, ma.i);
-    const past = pastsOf(present).forms[0] ?? '';
+    const pasts = pastsOf(present).forms;
+    const past = pasts[0] ?? '';
     const pastTime = timeWords(ctx, a, ma.i).some((w) => w.kind === 'past');
     // a command: the verb ends the clause (or a command particle follows), and the subject is "you" or left out
     const command = (v.clauseEnd || COMMAND_NEXT.has(tx(ctx, v.i))) && people.subject !== 1 && people.subject !== 3 && !pastTime;
@@ -241,7 +251,7 @@ function negProhibitive(ctx: RuleContext): RuleFinding[] {
       out.push(finding('VERB-NEG-01', 'auto', 'verb_negation', v.s, v.e, [present], `"Don't" is མ + the present stem: མ་${present}, not མ་${v.t} (${v.t} is the command stem).`));
     } else {
       // with "he" or "I" as subject it may be a slip for the past negative (མ་ཟོ for མ་ཟོས)
-      out.push(finding('VERB-NEG-01', 'flag', 'verb_negation', v.s, v.e, uniq([past, present]), `མ is not used with the command stem ${v.t}: write མ་${past} for "did not", or མ་${present} for "don't".`));
+      out.push(finding('VERB-NEG-01', 'flag', 'verb_negation', v.s, v.e, uniq([...pasts, present]), `མ is not used with the command stem ${v.t}: write མ་${past} for "did not", or མ་${present} for "don't".`));
     }
   }
   return out;
@@ -327,10 +337,12 @@ function negFirstPersonPresent(ctx: RuleContext): RuleFinding[] {
     const people = clausePeople(ctx, a, ma.i);
     if (people.subject !== 1) continue;
     const times = timeWords(ctx, a, ma.i);
-    const past = pastsOf(v.t).forms[0];
+    // every past spelling is offered (མ་བཟས / མ་ཟོས), the written one first
+    const pasts = pastsOf(v.t).forms;
     const wont = `མི་${v.t}`;
-    const didnt = past ? `མ་${past}` : '';
-    const options = times.some((w) => w.kind === 'past') ? uniq([didnt, wont]) : uniq([wont, didnt]);
+    const didnt = pasts.length ? `མ་${pasts[0]}` : '';
+    const didnts = pasts.map((p) => `མ་${p}`);
+    const options = times.some((w) => w.kind === 'past') ? uniq([...didnts, wont]) : uniq([wont, ...didnts]);
     out.push(over(ctx, 'VERB-NEG-06', 'flag', 'verb_negation', ma.i, v.i, options, `མ + present stem is a command ("don't"). For "I won't" write ${wont}; for "I didn't" write ${didnt || 'མ + the past stem'}.`));
   }
   return out;
@@ -372,7 +384,7 @@ function stemBeforePerfective(ctx: RuleContext): RuleFinding[] {
       // འགྲོ་སོང is the noun "expense"
       if (v.t === 'འགྲོ' && n1 === 'སོང') continue;
       const aux = ctx.syls[v.i + 1];
-      const say = `The auxiliary ${n1} takes the past stem: ${past.forms[0]}་${n1}, not ${v.t}་${n1}.`;
+      const say = `The auxiliary ${n1} takes the past stem: ${past.forms[0]}་${n1}, not ${v.t}་${n1}.${alsoWritten(past.forms)}`;
       // AUTO only for a clear verb whose auxiliary ends the sentence; a noun look-alike or mid-sentence use is flagged
       out.push(finding('VERB-STEM-02', clear && aux.clauseEnd ? 'auto' : 'flag', 'verb_tense', v.s, v.e, clear && aux.clauseEnd ? [past.forms[0]] : past.forms, say));
     }
@@ -391,9 +403,10 @@ function linkerBeforePerfective(ctx: RuleContext): RuleFinding[] {
     // only clear verbs: ཁོང་གི་སོང … is a genitive
     const clearPast = isPastOnly(v.t) && !NOUN_HOMOGRAPHS.has(v.t);
     if (!(CLEAR_PRESENT.has(v.t) && !inCompound(ctx, v.i)) && !clearPast) continue;
-    const past = clearPast ? v.t : pastsOf(v.t).forms[0];
-    if (!past) continue;
-    out.push(over(ctx, 'VERB-AUX-01', 'flag', 'verb_auxiliary', v.i, aux.i, [`${past}་${aux.t}`], `${aux.t} follows the past stem directly, without གི: ${past}་${aux.t}.`));
+    // every past spelling is offered, the written one first (ཟ་གི་སོང → བཟས་སོང / ཟོས་སོང, reviewer 2026-12-02)
+    const pasts = clearPast ? [v.t] : pastsOf(v.t).forms;
+    if (!pasts.length) continue;
+    out.push(over(ctx, 'VERB-AUX-01', 'flag', 'verb_auxiliary', v.i, aux.i, pasts.map((p) => `${p}་${aux.t}`), `${aux.t} follows the past stem directly, without གི: ${pasts[0]}་${aux.t}.`));
   }
   return out;
 }
@@ -430,12 +443,13 @@ function imperativeWithAuxiliary(ctx: RuleContext): RuleFinding[] {
     if (!present || v.t === 'ཤོག') continue;
     const n1 = tx(ctx, v.i);
     const n2 = tx(ctx, v.i, 2);
-    const past = pastsOf(present).forms[0] ?? present;
+    const pasts = pastsOf(present).forms;
+    const past = pasts[0] ?? present;
     if (CONNECTORS.has(n1) && ['ཡོད', 'འདུག', 'ཡིན', 'རེད', 'མེད'].includes(n2)) {
       const fix = `${present}་${connectorAfter(present)}`;
       out.push(finding('VERB-IMP-02', 'flag', 'verb_imperative', v.s, ctx.syls[v.i + 1].e, [fix], `${v.t} is the command stem; before གི་${n2} use the present stem: ${fix}་${n2}.`));
     } else if (['སོང', 'བྱུང'].includes(n1) || (['པ', 'བ'].includes(n1) && ['ཡིན', 'རེད'].includes(n2))) {
-      out.push(finding('VERB-IMP-02', 'flag', 'verb_imperative', v.s, v.e, [past], `${v.t} is the command stem; for a finished action use the past stem ${past}.`));
+      out.push(finding('VERB-IMP-02', 'flag', 'verb_imperative', v.s, v.e, pasts.length ? pasts : [past], `${v.t} is the command stem; for a finished action use the past stem ${past}.`));
     }
   }
   return out;

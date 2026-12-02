@@ -162,7 +162,15 @@ function score() {
   const setups = {
     'Rules only': (c) => rules(c.input),
     'AI only': (c) => (ai[c.id] == null ? null : { text: ai[c.id], flags: [] }),
-    'AI + rules (app)': (c) => (ai[c.id] == null ? null : engine.runTibetanRules(engine.vetoModelEdits(c.input, ai[c.id]).text)),
+    'AI + rules (app)': (c) => {
+      if (ai[c.id] == null) return null;
+      const vetoed = engine.vetoModelEdits(c.input, ai[c.id]);
+      const ruled = engine.runTibetanRules(vetoed.text);
+      // undone edits the app still offers as a card (the optional ergative, CASE-25); offsets are in the input,
+      // which is the same as the output wherever no correction was made
+      const cards = (vetoed.suggestions ?? []).map((s) => ({ ruleId: s.ruleId, action: 'flag', start: s.start, end: s.end, replacement: s.replacement, options: [s.replacement] }));
+      return { ...ruled, flags: [...ruled.flags, ...cards] };
+    },
   };
   const names = Object.keys(setups);
   const rows = cases.map((c) => {

@@ -3268,10 +3268,10 @@
     {
      "error_type": "grammar",
      "original": "་དུ",
-     "replacement": "ར",
+     "replacement": "་ལ",
      "start_index": 80,
      "end_index": 83,
-     "explanation": "After a syllable ending in a vowel (or འ) the la-don is ར joined to the syllable (མོར), not a separate དུ.",
+     "explanation": "After a pronoun the la-don is ལ (མོ་ལ), not དུ.",
      "confidence": 0.8
     },
     {
