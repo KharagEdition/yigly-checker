@@ -18,6 +18,14 @@ Apache-2.0) behind a small JNI wrapper (`src/lib.rs`), called from Kotlin
   extension's `basicCheck`): `HarperParityTest` (JVM, this crate built for the computer) and
   `HarperDeviceParityTest` (instrumentation, the phone's `.so`) must give the same lints and answers.
 
+## Memory
+
+harper-core keeps its curated dictionaries in process-wide statics: about 240 MB of native heap once
+loaded, of which only ~20 MB is freed with the linter (measured on the x86_64 emulator,
+`HarperDeviceParityTest`). So the app runs it in its own process, `:english` (`HarperService`, bound by
+`RemoteHarper`), which ends after 3 minutes without a check or when the app is low on memory. Phones
+with less than 3 GB of RAM, or that report low-RAM, do not run it.
+
 ## Build
 
 Gradle builds it (`app/build.gradle.kts`: `buildHarperAndroid` for the APK, `buildHarperHost` for the unit

@@ -13,7 +13,7 @@ import com.kharagedition.yiglychecker.data.repository.AssistantRepository
 /**
  * The instant check on this device, English and Tibetan, exactly as the web app, extension and desktop
  * app run it (shared/basic-check/basic.ts `basicCheck`): the QuickJS rules bundle ([rules]) decides
- * what Harper reads (`harperPlan`), Harper ([harper], native harper-core 3.2.0) lints it, and the
+ * what Harper reads (`harperPlan`), Harper ([harper], native harper-core 3.2.0, in its own process: [RemoteHarper]) lints it, and the
  * bundle turns the lints into fixes with the shared filter (`basicCheckFromLints`: the same lint
  * groups, the spelling guards, the "is this English" test, the Himalayan words and the personal
  * dictionary). Nothing of the filter is in Kotlin, so it cannot drift; the parity fixture
@@ -21,6 +21,7 @@ import com.kharagedition.yiglychecker.data.repository.AssistantRepository
  *
  * Misspelt words come back as [GrammarCheckResponse.spellingIssues] (pick one of up to three options),
  * sure fixes as corrections. When Harper is unavailable (no library for this ABI, it failed to load),
+ * or the phone has too little memory ([HarperService.phoneCanRunHarper]),
  * the Tibetan rules still answer and [DeviceAnswer.englishChecked] is false, so the caller may ask
  * the server for the English ([WithServerEnglish]). The text never leaves the device here.
  */
@@ -102,7 +103,8 @@ class DeviceRules(
             return synchronized(this) {
                 shared ?: DeviceRules(
                     TibetanRules.shared(context),
-                    NativeHarper(log = { if (BuildConfig.DEBUG) Log.d(TibetanRules.LOG_TAG, "harper $it") }),
+                    // Harper in its own process (HarperService), on phones with the memory for it.
+                    if (HarperService.phoneCanRunHarper(context)) RemoteHarper(context) else null,
                     log = { if (BuildConfig.DEBUG) Log.d(TibetanRules.LOG_TAG, it) }
                 ).also { shared = it }
             }

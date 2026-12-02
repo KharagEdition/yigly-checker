@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.ComponentCallbacks2
 import android.content.Context
 import com.kharagedition.yiglychecker.assistant.rules.DeviceRules
+import com.kharagedition.yiglychecker.assistant.rules.HarperService
 import com.kharagedition.yiglychecker.assistant.rules.TibetanRules
 import com.kharagedition.yiglychecker.data.analytics.Analytics
 import com.kharagedition.yiglychecker.data.dictionary.PersonalDictionary
@@ -29,6 +30,8 @@ class YiglyCheckerApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // The English rules' own process (HarperService) needs none of the app's start-up work.
+        if (HarperService.isHarperProcess(this)) return
         // Product events for the app and the floating assistant (docs/design/FEEDBACK-AND-TRACKING.md).
         Analytics.init(this)
         // Versions before the backend move kept a Firestore cache on the device; the SDK is gone now.

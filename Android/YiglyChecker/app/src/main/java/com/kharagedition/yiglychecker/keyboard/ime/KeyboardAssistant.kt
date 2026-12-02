@@ -70,7 +70,8 @@ class KeyboardAssistant(
     /**
      * The grammar rules run on this device too, English and Tibetan (no network): their fixes show
      * while the AI check runs. Device only, never the server's quick check: the keyboard sends text
-     * only when its panel asks (if Harper cannot run here, English simply has no instant fixes).
+     * only when its panel asks. English is checked by Harper in its own process (HarperService) on phones
+     * with the memory for it; otherwise English simply has no instant fixes here.
      */
     val session = CheckSession(
         repository, scope, events = Analytics, instant = DeviceRules.shared(context),

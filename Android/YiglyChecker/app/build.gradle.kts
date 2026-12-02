@@ -156,6 +156,8 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+        // IEnglishRules: the app talks to Harper in its own process (assistant/rules/HarperService.kt).
+        aidl = true
     }
 
     composeOptions {
