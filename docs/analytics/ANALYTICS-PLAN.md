@@ -80,7 +80,7 @@ Separate dataset so access can be granted separately: the backend writes; only t
 | `signins` | sign-up / login | `uid`, `ts`, `kind`, `provider`, `ip`, geo, `asn`, `user_agent`, `platform`, `app_version` |
 | `text_access_log` | staff read of a text | who, when, which request, reason (also mirrored to Firestore `audit_log`) |
 
-**Encryption:** AES-256-GCM in the backend with a key from a new config var (`SAFETY_TEXT_KEY`, versioned so it can rotate). BigQuery only ever sees ciphertext. Losing the key makes the texts unreadable, so the key is backed up with the other secrets.
+**Encryption:** AES-256-GCM in the backend with a key from a new config var (`SAFETY_TEXT_KEY`, versioned so it can rotate). BigQuery only ever sees ciphertext. Losing the key makes the texts unreadable, so the key is backed up with the other secrets. Owner's guide (key format, rotation, decrypting for analytics or training): [TEXT-ENCRYPTION.md](../privacy/TEXT-ENCRYPTION.md).
 
 **Retention:** none set for now (D2, D4); the tables are built so a retention period can be added later as a partition expiry. **Account deletion** still erases the user's rows in both layers (as `eraseUser` does today), unless a row is under a safety hold (a later decision; until then, delete erases).
 

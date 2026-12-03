@@ -22,6 +22,14 @@ source of truth; this page names where each rule lives. Change both together.
 | AI result cache | Redis | 6 hours | Key TTL | `utils/cache.ts` |
 | Request metadata (model per request id, no text) | Memory | 2 hours | In-process expiry | `analytics/request-meta.ts` |
 
+## Encrypted texts (safety layer)
+
+When the safety layer is on (`SAFETY_SINK=bigquery` with `SAFETY_TEXT_KEY` set), the text of AI
+requests is kept in BigQuery `safety.texts`, encrypted in the backend; no retention period is set yet
+(owner decisions D2, D4 in `docs/analytics/ANALYTICS-PLAN.md` §4.2) and account deletion erases the
+user's rows. What is encrypted, the key, rotation, and how the owner decrypts rows for analytics or
+training (only `research_ok` rows; delete the export after use): [TEXT-ENCRYPTION.md](TEXT-ENCRYPTION.md).
+
 ## Analytics consent
 
 A user's events carry their user id, age group, country and the linkable ids (`anon_id`,
