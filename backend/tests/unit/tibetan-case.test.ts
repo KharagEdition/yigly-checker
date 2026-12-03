@@ -163,9 +163,7 @@ describe('CASE-09: ཅེས / ཞེས', () => {
 describe('CASE-10: ཅིག / ཞིག / ཤིག', () => {
   it.each<Auto>([
     ['ཤིག after བ is ཅིག', 'ངས་དེབ་ཤིག་ཉོས་པ་ཡིན།', 'ངས་དེབ་ཅིག་ཉོས་པ་ཡིན།'],
-    ['ཅིག after a vowel is ཞིག', 'ལམ་ཁར་མི་ཅིག་འདུག', 'ལམ་ཁར་མི་ཞིག་འདུག'],
     ['ཤིག after པ is ཞིག', 'ཁོང་སྨན་པ་ཤིག་རེད།', 'ཁོང་སྨན་པ་ཞིག་རེད།'],
-    ['ཅིག after ང is ཞིག', 'ཁྲོམ་དུ་ཚོང་ཁང་ཅིག་བཙུགས་འདུག', 'ཁྲོམ་དུ་ཚོང་ཁང་ཞིག་བཙུགས་འདུག'],
     ['ཅིག after ས is ཤིག', 'ཁོས་དཔེ་རིས་ཅིག་བྲིས་འདུག', 'ཁོས་དཔེ་རིས་ཤིག་བྲིས་འདུག'],
     ['a command: ཤིག after ག is ཅིག', 'འདིར་ཤོག་ཤིག', 'འདིར་ཤོག་ཅིག'],
   ])('%s', (_n, input, expected) => expectAuto('CASE-10', input, expected));
@@ -173,6 +171,9 @@ describe('CASE-10: ཅིག / ཞིག / ཤིག', () => {
   it.each<Flag>([
     ['a written ཞིག after བ (the everyday form)', 'ངས་དེབ་ཞིག་ཉོས་པ་ཡིན།', 'CASE-10', 'ཞིག', ['ཅིག']],
     ['a written ཞིག after ས', 'ལམ་ཁར་རྟགས་ཞིག་བཙུགས་འདུག', 'CASE-10', 'ཞིག', ['ཤིག']],
+    // spoken ཅིག "a" after a vowel or ང ན མ ར ལ: a card since the real-text sweep (2026-12-03), the option is unchanged
+    ['ཅིག after a vowel (spoken style)', 'ལམ་ཁར་མི་ཅིག་འདུག', 'CASE-10', 'ཅིག', ['ཞིག']],
+    ['ཅིག after ང (spoken style)', 'ཁྲོམ་དུ་ཚོང་ཁང་ཅིག་བཙུགས་འདུག', 'CASE-10', 'ཅིག', ['ཞིག']],
   ])('flag: %s', (_n, input, id, flagged, options) => expectFlag(input, id, flagged, options));
 
   it.each([
