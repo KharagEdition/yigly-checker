@@ -26,7 +26,7 @@ import type { GrammarCheckDto } from './grammar.schema';
 import type { AiMeta, GrammarCorrection, CorrectionGroup, PossibleIssue } from '../../types';
 
 /** Names the choice prompt in the cache keys: a changed prompt never reuses an old choice. */
-const CHOICE_PROMPT_VERSION = cacheVersion('tibetan-choice-v1', CHOICE_SYSTEM_PROMPT);
+const choicePromptVersion = (): string => cacheVersion('tibetan-choice-v1', CHOICE_SYSTEM_PROMPT);
 
 interface ChoiceContext {
   routingLang: string;
@@ -51,7 +51,7 @@ async function pickTibetanOptions(ruled: { text: string; flags: RuleFinding[] },
       text: user,
       language: ctx.routingLang,
       mode: 'tibetan-choice',
-      prompt: cacheVersion(CHOICE_PROMPT_VERSION, routedModel),
+      prompt: cacheVersion(choicePromptVersion(), routedModel),
     }, () => aiRequestLimiter.execute(async () => {
       const raw = await executeAiCall({
         service: 'grammar',
@@ -297,7 +297,7 @@ export const grammarService = {
     // What the client may key its own copy by: the prompt, the model and (Tibetan) the rules applied after it.
     const tibetanRules = detectedLang === 'bo' && env.TIBETAN_RULES_ENABLED;
     const aiChoice = tibetanRules && mode === 'grammar' && env.TIBETAN_AI_CHOICE_ENABLED;
-    const resultVersion = cacheVersion(promptVersion, tibetanRules ? TIBETAN_RULES_VERSION : '', aiChoice ? CHOICE_PROMPT_VERSION : '');
+    const resultVersion = cacheVersion(promptVersion, tibetanRules ? TIBETAN_RULES_VERSION : '', aiChoice ? choicePromptVersion() : '');
     let fromCache = false;
 
     // Execute with caching and concurrency control
