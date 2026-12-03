@@ -13,6 +13,7 @@
 # Env: GH_TOKEN, REPO (owner/name), SHA (commit to deploy), REF (e.g. refs/heads/main)
 #      REQUIRED_CHECKS (optional, comma-separated; default "PR Gate,PR Rules")
 #      GH_RETRY_DELAYS (optional, seconds between GitHub API attempts; default "5 15" = 3 attempts)
+#      PR_LINK_DELAYS (optional, seconds to wait for GitHub to link a merge to its PR; default "10 20 30")
 # Exit 0 = deploy may continue.
 
 set -uo pipefail
@@ -68,13 +69,34 @@ done
 
 # The merged PR whose merge (or squash) commit is exactly this commit. A direct push on top of a
 # merge has no such PR and is refused.
-pulls=$(gh_json "repos/$REPO/commits/$SHA/pulls") \
-  || block "GitHub API error" "Could not list the pull requests for $SHA." "The guard fails closed." "Re-run the job; if it keeps failing check the job has 'pull-requests: read'."
-pr=$(jq -c --arg sha "$SHA" '[.[] | select(.merged_at != null and .base.ref == "main" and .merge_commit_sha == $sha)] | first // empty' <<<"$pulls")
-[ -n "$pr" ] || block "no merged pull request" \
-  "Commit ${SHA:0:7} was pushed to main directly, not merged from a pull request." \
-  "Direct pushes skip the PR Gate, the AI review and human review (PR-RULES rule 1)." \
-  "Revert the direct push, then open a pull request with the change and merge it once its checks pass."
+#
+# GitHub links a merge commit to its PR a little after the push event fires: deploy runs
+# 46926732120 and 46930235433 (2 Dec 2026) asked 14 s after merging #368/#369, got an empty list and
+# were blocked as "direct pushes"; the same call answered correctly minutes later. So when nothing
+# matches, the guard also searches recently closed PRs into main for one whose merge_commit_sha is
+# exactly this commit (same strength of proof), and waits and asks again after each delay in
+# PR_LINK_DELAYS (default "10 20 30" = about a minute) before refusing.
+PR_LINK_DELAYS=${PR_LINK_DELAYS:-10 20 30}
+MATCH='[.[] | select(.merged_at != null and .base.ref == "main" and .merge_commit_sha == $sha)] | first // empty'
+find_pr() { # prints the matching PR JSON (or nothing); returns 1 on an API error
+  local reply found
+  reply=$(gh_json "repos/$REPO/commits/$SHA/pulls") || return 1
+  found=$(jq -c --arg sha "$SHA" "$MATCH" <<<"$reply")
+  if [ -z "$found" ]; then
+    reply=$(gh_json -X GET "repos/$REPO/pulls" -f state=closed -f base=main -f sort=updated -f direction=desc -f per_page=50) || return 1
+    found=$(jq -c --arg sha "$SHA" "$MATCH" <<<"$reply")
+  fi
+  printf '%s' "$found"
+}
+pr=""
+for delay in $PR_LINK_DELAYS last; do
+  pr=$(find_pr)     || block "GitHub API error" "Could not list the pull requests for $SHA." "The guard fails closed." "Re-run the job; if it keeps failing check the job has 'pull-requests: read'."
+  [ -n "$pr" ] && break
+  [ "$delay" = last ] && break
+  echo "No merged pull request linked to ${SHA:0:7} yet; GitHub can take a moment after a merge. Asking again in ${delay}s"
+  sleep "$delay"
+done
+[ -n "$pr" ] || block "no merged pull request"   "Commit ${SHA:0:7} was pushed to main directly, not merged from a pull request."   "Direct pushes skip the PR Gate, the AI review and human review (PR-RULES rule 1)."   "Revert the direct push, then open a pull request with the change and merge it once its checks pass. If it really was merged from a PR, re-run this job: GitHub may have been slow to link the merge."
 
 number=$(jq -r .number <<<"$pr")
 head=$(jq -r .head.sha <<<"$pr")
