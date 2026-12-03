@@ -41,6 +41,11 @@ final class ReviewSessionDictionaryTests: XCTestCase {
         session.start(AssistantSource(text: text, isSelection: false))
         await checker.waitForRequest()
         checker.answer(ReviewSessionTests.response(text, corrections))
+        // Wait for the answer to land, not for a fixed number of yields: the answer goes through
+        // ReviewDictionary.check as well, and 50 yields were not always enough on a busy CI runner
+        // (#366's PR Gate: `shown` was still [] while the session was loading).
+        for _ in 0..<5_000 where session.phase == .loading { await Task.yield() }
+        XCTAssertNotEqual(session.phase, .loading, "the check's answer never reached the session")
         for _ in 0..<50 { await Task.yield() }
     }
 
