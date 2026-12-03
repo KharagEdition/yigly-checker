@@ -146,6 +146,9 @@ result "PR Gate: app tests run locally (CI only for Dependabot), backend tests a
 # The AI review failed silently for weeks (7 Nov – 2 Dec 2026): a run without a verdict must say so
 # on the PR.
 problems=$(grep -qF 'gh pr comment "$PR" --body "$body"' "$gate" || echo "pr-gate.yml: the AI review does not comment on the PR when it gets no verdict")
+# The reason is Claude Code's own error text: strip @ so it can never mention (notify) anyone.
+grep -qF 'gsub("[\r\n`@]"; " ")' "$gate" || problems="$problems${problems:+
+}pr-gate.yml: the AI review failure reason does not strip @ (an @name in it would notify someone)"
 result "AI review reports a failed run on the PR" "$problems"
 
 # Local gate on Windows (2026-11-27): Git Bash rewrites container paths such as `-w /src/...` into

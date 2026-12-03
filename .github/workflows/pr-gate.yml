@@ -258,7 +258,7 @@ jobs:
               reason=""
               if [ -n "$EXEC_FILE" ] && [ -f "$EXEC_FILE" ]; then
                 reason=$(jq -r '[.[] | select(.type == "result")] | last | select(. != null)
-                  | "\(.subtype // "error")\(if .is_error then " (is_error)" else "" end): \((.result // "") | tostring | gsub("[\r\n`]"; " ") | .[0:200])"' \
+                  | "\(.subtype // "error")\(if .is_error then " (is_error)" else "" end): \((.result // "") | tostring | gsub("[\r\n`@]"; " ") | .[0:200])"' \
                   "$EXEC_FILE" 2>/dev/null || true)
               fi
               reason=${reason:-"no result from Claude Code (review step: $REVIEW)"}
