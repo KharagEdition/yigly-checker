@@ -3,7 +3,9 @@
 # Rules and reasons: docs/engineering/PR-RULES.md
 #
 # Used by .github/workflows/pr-gate.yml and by people/agents locally:
-#   bash .github/scripts/pr-gate.sh local            # everything CI runs, against origin/main
+#   bash .github/scripts/pr-gate.sh local            # every check for the areas you changed, against
+#                                                    # origin/main; prints the "Local gate: PASS" line
+#                                                    # the PR description must carry (PR-RULES.md §8)
 #   bash .github/scripts/pr-gate.sh areas BASE HEAD  # which parts of the repo changed
 #   bash .github/scripts/pr-gate.sh body             # PR description (reads $PR_BODY)
 #   bash .github/scripts/pr-gate.sh tests BASE HEAD  # source changed => tests changed
@@ -17,6 +19,8 @@ set -uo pipefail
 ROOT=$(git rev-parse --show-toplevel)
 cd "$ROOT" || exit 2
 FAILS=0
+WARNS=0
+SKIPPED=""
 IN_CI=${GITHUB_ACTIONS:-false}
 
 # ---------- output helpers ----------
@@ -32,6 +36,7 @@ fail() {
   summary "### ❌ $1" "- **What:** $2" "- **Why:** $3" "- **How to fix:** $4" ""
 }
 warn() {
+  WARNS=$((WARNS + 1))
   [ "$IN_CI" = true ] && echo "::warning title=$1::$2"
   printf '\n\033[33m! %s\033[0m\n  %s\n' "$1" "$2"
   summary "### ⚠️ $1" "$2" ""
@@ -119,7 +124,35 @@ cmd_body() {
         "Replace TODO under '## $section' with real content. For AI-authored write 'no' or 'yes — <model>, <session>'."
     fi
   done
+  check_receipt "$body"
   [ "$FAILS" -eq 0 ] && ok "PR description complete"
+  return 0
+}
+
+# Local-first (2026-12-02): CI runs only the scan, the AI review and the backend tests on a PR; the
+# app tests (web, Android, iOS, Desktop, extension, analytics) run on the author's machine. The
+# proof is the receipt line `pr-gate.sh local` prints on a pass, pasted into the description. It is
+# trust-based, like a signed-off checklist: a reviewer can ask for the full output.
+# Needs $BASE and $HEAD (set by pr-rules.yml); without them (a local `body` run) it is skipped.
+RECEIPT_RE='Local gate: PASS [^0-9a-f]*([0-9a-f]{7,40})'
+check_receipt() {
+  local body=$1 areas sha
+  [ -n "${BASE:-}" ] && [ -n "${HEAD:-}" ] || return 0
+  areas=$(GITHUB_OUTPUT='' cmd_areas "$BASE" "$HEAD" | grep '=true$' | grep -v '^ci=' | cut -d= -f1 | tr '\n' ' ')
+  [ -n "$areas" ] || return 0
+  if [[ ! $body =~ $RECEIPT_RE ]]; then
+    fail "No local gate result in the PR description" \
+      "This PR changes app code (${areas% }) but the description has no 'Local gate: PASS — <commit>' line." \
+      "CI no longer runs the app tests on pull requests (only the scan, the AI review and the backend tests), to keep GitHub Actions inside its monthly minutes. Running them on your machine is the author's job." \
+      "Run 'bash .github/scripts/pr-gate.sh local' on the PR branch until it passes, then paste the 'Local gate: PASS — ...' line it prints under '## Testing'."
+    return 0
+  fi
+  sha=${BASH_REMATCH[1]}
+  case "$HEAD" in
+    "$sha"*) ok "Local gate passed on the PR's head commit (${sha:0:8})" ;;
+    *) warn "Local gate result is for an older commit" \
+         "The pasted result is for ${sha:0:8}, but the PR is now at ${HEAD:0:8}. Run 'bash .github/scripts/pr-gate.sh local' again and replace the line, so reviewers know the latest push was tested." ;;
+  esac
   return 0
 }
 
@@ -209,7 +242,21 @@ cmd_secrets() {
   return 0
 }
 
-# ---------- local: everything CI runs ----------
+# The line the PR description must carry (check_receipt). Only on a pass, and only for committed
+# code: a result for files that were never committed proves nothing about the PR.
+print_receipt() {
+  local areas
+  if [ "$FAILS" -gt 0 ]; then return 0; fi
+  if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
+    warn "No local gate result printed" "You have uncommitted changes to tracked files. Commit them and run this script again to get the line for the PR description."
+    return 0
+  fi
+  areas=$(GITHUB_OUTPUT='' cmd_areas "$(git merge-base origin/main HEAD)" HEAD | grep '=true$' | cut -d= -f1 | tr '\n' ' ')
+  printf '\n\033[32mPaste this line under "## Testing" in the PR description:\033[0m\n'
+  printf 'Local gate: PASS — %s — areas: %s— %d warning(s)%s\n' "$(git rev-parse HEAD)" "${areas:-none }" "$WARNS" "${SKIPPED:+ — NOT run:$SKIPPED}"
+}
+
+# ---------- local: every check for the changed areas ----------
 run_step() { # title, command...
   local title=$1; shift
   printf '\n\033[36m▶ %s\033[0m\n' "$title"
@@ -260,7 +307,8 @@ cmd_local() {
       # (/src/... becomes C:/Program Files/Git/src/...) and docker fails; Linux and macOS ignore it.
       run_step "ios: YiglyCore swift test (docker)" env MSYS_NO_PATHCONV=1 docker run --rm -v "$ROOT:/src" -w /src/iOS/Packages/YiglyCore swift:6.0 swift test
     else
-      warn "ios: swift not available" "Install Swift or start Docker to run YiglyCore tests locally; CI will run them."
+      warn "ios: swift not available" "Install Swift or start Docker to run YiglyCore tests locally. CI does not run them on pull requests, so they were NOT run: say so in the PR."
+      SKIPPED="$SKIPPED ios"
     fi
   fi
   if [ "$AREA_desktop" = true ] && [ -d Desktop ]; then
@@ -289,6 +337,7 @@ cmd_local() {
     cmd_audit Analytics "$base"
   fi
 
+  print_receipt
   printf '\n\033[36m▶ Next: security review of your diff\033[0m\n'
   echo "  Claude: run /pr-check. Other AI or human: review 'git diff origin/main...HEAD' with docs/engineering/prompts/security-review.md"
   echo "  and paste the verdict into the PR's 'Security & privacy' section."

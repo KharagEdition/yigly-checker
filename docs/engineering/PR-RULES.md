@@ -64,7 +64,10 @@ PR is checked against it. The most common blockers in this codebase:
 
 ## 4. Testing rules per area
 
-| Area | Must pass (CI runs these) | New code needs |
+All of these run in `bash .github/scripts/pr-gate.sh local` (§8). On a pull request CI runs only
+the backend row (and every row for Dependabot PRs).
+
+| Area | Must pass | New code needs |
 |---|---|---|
 | backend | `npm run typecheck`, `npm run lint`, `npm test -- tests/unit` | unit test for every new route/service/util; route tests for auth and validation failures (401/403/400), not just the happy path |
 | Web/landing | `npm run lint`, `npm run build` | a test once a test runner is added; until then a screenshot or preview URL in the PR |
@@ -116,11 +119,30 @@ and deploy the branch there by hand first.
 
 ## 8. Before you open a PR (humans and AIs)
 
-Run the same checks CI runs, locally:
+**The app tests are the author's job, on the author's machine.** Since 2026-12-02 CI runs only
+three things on a pull request: the scan (secrets, Semgrep), the Claude review and the backend
+tests (the backend is tested in CI because every app stops when it breaks, and Deploy Backend tests
+it again before Heroku). The web, Android, iOS, Desktop, extension and analytics checks in §4 run
+on your PC:
 
 ```bash
 bash .github/scripts/pr-gate.sh local
 ```
+
+It runs every check for the areas your branch changes and, when they all pass on committed code,
+prints one line such as `Local gate: PASS — 3f9c…e21 — areas: extension — 0 warning(s)`. Paste
+that line under **Testing**. PR Rules fails a PR that changes app code without it, and warns when
+the line names an older commit than the PR's head: run the script again after every push and
+replace the line. If a check could not run on your machine (for example iOS without Docker), the
+line says `NOT run: ios`; say why in the PR, and the reviewer decides. Pasting a line for a run
+that did not pass is a false statement in a release document; treat it like faking a test.
+
+Why: GitHub's free plan gives 2,000 Actions minutes a month and every job is billed as at least
+one minute. Re-running every app's tests on every push used the month up in a week (November
+2026), and then every check and deploy stopped. The deploys still build and test their own app
+before releasing (Deploy Web builds the site, Deploy Android runs the unit tests, Deploy Backend
+runs the tests and a boot test), so a broken build stops at the deploy, not in production.
+Dependabot PRs, which no one runs locally, still get the app jobs in CI.
 
 Claude: run the `/pr-check` skill, which runs that script, does the AI security review of your diff
 with [`prompts/security-review.md`](prompts/security-review.md), and fills the PR template. Paste
@@ -134,9 +156,9 @@ runs nothing. So:
 2. Run the local gate (and `/pr-check`) on your PC until it passes.
 3. `gh pr ready <number>`: the PR Gate runs once on GitHub. Push again only for real fixes.
 
-Every push to a ready PR runs the whole gate again: the scan, the Claude review, PR Rules, the
-summary job, and the build of every area the PR touches. That is at least 5 billed minutes even
-for a one-line change, and much more when Android or Desktop (Windows minutes) are touched. If a PR
+Every push to a ready PR runs the gate again: the scan, the Claude review, PR Rules, the summary
+job, and the backend tests when the backend changed. That is about 4 billed minutes even for a
+one-line change. If a PR
 needs several more fixes, turn it back into a draft (`gh pr ready --undo <number>`), push them, and
 mark it ready once more. Dependabot PRs get no Claude review (the bot cannot read the Claude secret).
 

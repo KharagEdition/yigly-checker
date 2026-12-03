@@ -8,7 +8,12 @@ Three independent GitHub Actions workflows. Each runs automatically on a push to
 | **Deploy Web** (`workflows/deploy-web.yml`) | `Web/landing/**`, `netlify.toml`, the workflow | Netlify project `yiglychecker` | `prod` (off by default: a draft deploy with a preview URL, from any branch; tick it on `main` to publish) |
 | **Deploy Backend** (`workflows/deploy-backend.yml`) | `backend/**`, the workflow, `scripts/heroku.sh` | Heroku app `yiglychecker-api` (Docker) | none; deploys `main` only |
 | **Sync Heroku Config** (`workflows/sync-heroku-config.yml`) | manual only | Heroku config vars | none |
-| **Build Desktop** (`workflows/build-desktop.yml`) | `Desktop/**`, the workflow | nothing: builds the unsigned Windows installer and keeps it as a workflow artifact for 14 days | none |
+| **Build Desktop** (`workflows/build-desktop.yml`) | manual only (since 2026-12-02) | nothing: builds the unsigned Windows installer and keeps it as a workflow artifact for 14 days | none |
+
+**Windows installer.** CI builds none. Deploy Web carries the installer that is live on the site
+forward into every deploy (checked against its published SHA-256), because a Netlify deploy replaces
+the whole site. A new installer is built and published from a maintainer's PC:
+`scripts/deploy-local/deploy-web.ps1 -WindowsInstaller <path>` (or with the newest local Tauri build).
 
 ## PR Gate (required before merging)
 
@@ -16,8 +21,8 @@ Every pull request runs two workflows. Rules and reasons: [`docs/engineering/PR-
 
 | Workflow | Check name | What it does |
 |---|---|---|
-| `workflows/pr-gate.yml` | **PR Gate** | secret scan (gitleaks), static security scan of new code (Semgrep), Claude AI review of bugs, security, tests and rules with a ready-to-merge or changes-needed verdict (needs the `CLAUDE_CODE_OAUTH_TOKEN` secret), the deploy guard's own tests when CI changes, and per-area typecheck / lint / tests / build / "no new high-critical npm advisories" for the areas the PR touches (backend, web, Android, iOS YiglyCore, Desktop, Extension, Analytics) |
-| `workflows/pr-rules.yml` | **PR Rules** | PR description has every template section filled in; code changes come with test changes (or the `no-tests-needed` label plus a reason); changes to CI or the rules carry the `gate-change` label |
+| `workflows/pr-gate.yml` | **PR Gate** | secret scan (gitleaks), static security scan of new code (Semgrep), Claude AI review of bugs, security, tests and rules with a ready-to-merge or changes-needed verdict (needs the `CLAUDE_CODE_OAUTH_TOKEN` secret; a run that fails says why in a PR comment), the CI script tests when CI changes, and the backend's typecheck / lint / tests / audit when the backend changes. The other areas' jobs (web, Android, iOS YiglyCore, Desktop, Extension, Analytics) run only on Dependabot PRs: people run them with `pr-gate.sh local` |
+| `workflows/pr-rules.yml` | **PR Rules** | PR description has every template section filled in, and the `Local gate: PASS — <commit>` line when app code changed; code changes come with test changes (or the `no-tests-needed` label plus a reason); changes to CI or the rules carry the `gate-change` label |
 
 Every failure prints what is wrong, why it matters and how to fix it, and the PR Gate job summary lists all of them. Run the same checks locally with `bash .github/scripts/pr-gate.sh local`.
 
@@ -33,7 +38,7 @@ Both gate workflows run `main`'s copy of `scripts/pr-gate.sh`, so a PR cannot we
 
 | Name | Kind | Used by |
 |---|---|---|
-| `CLAUDE_CODE_OAUTH_TOKEN` | secret | PR Gate — Claude AI review on a Claude Pro/Max plan. Create it on your PC with `claude setup-token` and paste it here. Reviews count against that plan's usage limits; drafts are not reviewed. Skipped with a warning when missing, or when a review ends without a verdict (usage limit or error): re-run the job later. |
+| `CLAUDE_CODE_OAUTH_TOKEN` | secret | PR Gate — Claude AI review on a Claude Pro/Max plan. Create it on your PC with `claude setup-token` and paste it here with no space or newline around it (a trailing space made every review fail with "Not logged in" from 7 Nov to 3 Dec 2026). Reviews count against that plan's usage limits; drafts are not reviewed. Skipped with a warning when missing, or when a review ends without a verdict (usage limit or error): re-run the job later. |
 | `ANTHROPIC_API_KEY` | secret (optional) | Pay-per-use alternative for the AI review, used only when `CLAUDE_CODE_OAUTH_TOKEN` is not set |
 | `AI_REVIEW_MODEL` | variable (optional) | Claude model for the review, e.g. `claude-opus-5-5`; empty uses the plan's default |
 
