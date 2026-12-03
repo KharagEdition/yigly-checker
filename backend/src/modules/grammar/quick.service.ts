@@ -14,7 +14,7 @@
  * The answer has the shape of a check-v2 answer, with `engine: 'rules'` and `meta.model: 'rules'`.
  *
  * Harper is loaded once, lazily, on the first text with English (about 1.5 s; about +500 MB RSS,
- * measured 2026-12-02, see env.ts), only while QUICK_ENGLISH_ENABLED is on (on by default since
+ * measured 2026-12-02, see env.ts; about 130 MB less on Alpine since 2026-12-03, harper-node.ts), only while QUICK_ENGLISH_ENABLED is on (on by default since
  * 2026-12-02; needs a dyno of 1 GB or more). Off, or if Harper cannot load, English runs are left unchecked and
  * the Tibetan part still answers.
  */
