@@ -29,8 +29,8 @@ const args = process.argv.slice(2);
 const val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d);
 const RUN = val('--run', null);
 const STAGE = val('--stage', null);
-if (!RUN || !['ai', 'rules-ai', 'score'].includes(STAGE)) {
-  console.error('usage: tibetan-four-way.mjs --run <name> --stage ai|rules-ai|score [--models a,b] [--files f1,f2] [--workers N] [--limit N]');
+if (!RUN || !['ai', 'rules-ai', 'hint', 'pick', 'score'].includes(STAGE)) {
+  console.error('usage: tibetan-four-way.mjs --run <name> --stage ai|rules-ai|hint|pick|score [--models a,b] [--files f1,f2] [--workers N] [--limit N]');
   process.exit(1);
 }
 const WORKERS = Number(val('--workers', 16));
@@ -51,15 +51,31 @@ const fileOf = (model, stage) => join(outDir, `${model.id.replace(/\//g, '__')}.
 // ---------- the app's rule engine, compiled from backend/src ----------
 function loadEngine() {
   const out = mkdtempSync(join(tmpdir(), 'tibetan-engine-'));
-  execSync(`npx tsc src/utils/tibetan/engine.ts src/utils/tibetan/model-veto.ts --outDir "${out}" --rootDir src --module commonjs --target es2022 --skipLibCheck --esModuleInterop --noCheck`, { cwd: join(REPO, 'backend'), stdio: 'inherit' });
+  execSync(`npx tsc src/utils/tibetan/engine.ts src/utils/tibetan/model-veto.ts src/utils/tibetan/ai-choice.ts --outDir "${out}" --rootDir src --module commonjs --target es2022 --skipLibCheck --esModuleInterop --noCheck`, { cwd: join(REPO, 'backend'), stdio: 'inherit' });
   const req = createRequire(import.meta.url);
-  return { ...req(join(out, 'utils', 'tibetan', 'engine.js')), ...req(join(out, 'utils', 'tibetan', 'model-veto.js')) };
+  return { ...req(join(out, 'utils', 'tibetan', 'engine.js')), ...req(join(out, 'utils', 'tibetan', 'model-veto.js')), ...req(join(out, 'utils', 'tibetan', 'ai-choice.js')) };
 }
 const engine = loadEngine();
 const rules = (t) => engine.runTibetanRules(t);
 /** What the app does with a model answer: undo the model's known bad habits, then run the rules. */
 const afterModel = (sent, answer) => engine.runTibetanRules(engine.vetoModelEdits(sent, answer).text);
 
+const answerCache = new Map();
+/** The saved first answers of a model ("ai" stage), by case id. */
+const aiAnswers = (model) => {
+  if (!answerCache.has(model.id)) answerCache.set(model.id, Object.fromEntries(readJsonl(fileOf(model, 'ai')).filter((r) => r.ok).map((r) => [r.case, r.text])));
+  return answerCache.get(model.id);
+};
+/** "AI, then rules", then the model's picks applied; the possible issues it kept stay as cards. */
+const withPicks = (c, first, choices) => {
+  const after = afterModel(c.input, first);
+  const spots = engine.choiceSpots(after.text, after.flags);
+  const picked = engine.applyChoices(after.text, spots, choices ?? []);
+  if (!picked.applied.length) return after;
+  // the picks can make a new rule apply (a particle after a changed verb): run the rules once more
+  const again = rules(picked.text);
+  return { text: again.text, flags: again.flags };
+};
 const cases = FILES.flatMap((f) => readJsonl(f).map((c) => ({ ...c, set: basename(f) === 'bo.jsonl' ? 'reviewed' : 'draft' }))).slice(0, LIMIT ?? undefined);
 
 // ---------- model stages ----------
@@ -83,8 +99,26 @@ async function runStage(stage) {
     const worker = async () => {
       while (next < todo.length) {
         const c = todo[next++];
-        const sent = stage === 'rules-ai' ? rules(c.input).text : c.input;
-        const { system, user } = buildMessages(prompts, { ...c, task: 'grammar', language: 'bo', input: sent });
+        // ai: the user's text. rules-ai: the text after the rules' safe fixes. hint: that text plus the rules'
+        // possible issues and their options. pick: a second request after "AI, then rules", asking only which
+        // option of each remaining possible issue is right (no call when there is none).
+        let sent = stage === 'ai' ? c.input : rules(c.input).text;
+        let spots = null;
+        let { system, user } = buildMessages(prompts, { ...c, task: 'grammar', language: 'bo', input: sent });
+        if (stage === 'hint') {
+          const r = rules(c.input);
+          user += engine.choiceHint(engine.choiceSpots(r.text, r.flags));
+        }
+        if (stage === 'pick') {
+          const first = aiAnswers(model)[c.id];
+          if (first == null) { appendFileSync(file, JSON.stringify({ case: c.id, ok: false, error: 'no first answer' }) + '\n'); failCount++; continue; }
+          const after = afterModel(c.input, first);
+          sent = after.text;
+          spots = engine.choiceSpots(after.text, after.flags);
+          if (!spots.length) { appendFileSync(file, JSON.stringify({ case: c.id, ok: true, sent, choices: [], cost_usd: 0 }) + '\n'); okCount++; continue; }
+          system = engine.CHOICE_SYSTEM_PROMPT;
+          user = engine.choiceUserMessage(after.text, spots);
+        }
         let row = null;
         for (let attempt = 1; attempt <= 4; attempt++) {
           const ctl = new AbortController();
@@ -97,7 +131,11 @@ async function runStage(stage) {
           } finally {
             clearTimeout(timer);
           }
-          if (res.ok) {
+          if (res.ok && stage === 'pick') {
+            const choices = engine.parseChoices(String(res.text), spots.length);
+            if (choices) { row = { case: c.id, ok: true, sent, choices, ms: res.ms, cost_usd: res.cost_usd ?? null, attempts: attempt }; break; }
+            row = { case: c.id, ok: false, sent, error: 'unparseable choices', raw: String(res.text).slice(0, 300), attempts: attempt };
+          } else if (res.ok) {
             const parsed = parseOutput('grammar', res.text);
             const text = parsed?.parsed?.text ?? parsed?.text ?? null;
             if (typeof text === 'string' && text.trim()) { row = { case: c.id, ok: true, sent, text, ms: res.ms, cost_usd: res.cost_usd ?? null, attempts: attempt }; break; }
@@ -161,6 +199,8 @@ function score() {
   for (const model of models) {
     const ai = Object.fromEntries(readJsonl(fileOf(model, 'ai')).filter((r) => r.ok).map((r) => [r.case, r.text]));
     const rai = Object.fromEntries(readJsonl(fileOf(model, 'rules-ai')).filter((r) => r.ok).map((r) => [r.case, r.text]));
+    const hint = Object.fromEntries(readJsonl(fileOf(model, 'hint')).filter((r) => r.ok).map((r) => [r.case, r.text]));
+    const pick = Object.fromEntries(readJsonl(fileOf(model, 'pick')).filter((r) => r.ok).map((r) => [r.case, r.choices]));
     const configs = {
       'Rules only': (c) => rules(c.input),
       'AI only': (c) => (ai[c.id] == null ? null : { text: ai[c.id], flags: [] }),
@@ -168,6 +208,8 @@ function score() {
       'Rules, then AI': (c) => (rai[c.id] == null ? null : { text: rai[c.id], flags: [] }),
       'Rules, then AI, then rules': (c) => (rai[c.id] == null ? null : afterModel(rules(c.input).text, rai[c.id])),
     };
+    if (Object.keys(hint).length) configs['Rules, then AI with the options, then rules'] = (c) => (hint[c.id] == null ? null : afterModel(rules(c.input).text, hint[c.id]));
+    if (Object.keys(pick).length) configs['AI, then rules, then AI picks an option'] = (c) => (ai[c.id] == null || pick[c.id] == null ? null : withPicks(c, ai[c.id], pick[c.id]));
     result.models[model.id] = {};
     for (const set of ['reviewed', 'draft', 'all']) {
       const subset = cases.filter((c) => set === 'all' || c.set === set);

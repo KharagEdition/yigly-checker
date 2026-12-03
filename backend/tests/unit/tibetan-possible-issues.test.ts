@@ -97,3 +97,51 @@ describe('grammar service possible issues', () => {
     mockEnv.TIBETAN_RULES_ENABLED = true;
   });
 });
+
+// Step 5 of the Tibetan plan: the model picks among the options of a possible issue in a second, small call.
+describe('grammar service: the model chooses a rule option', () => {
+  const text = 'ཁོ་ཚོས་སློབ་གྲྭར་འགྲོ་གི་ཡོད།'; // CASE-15 card: an ergative with "go"
+  beforeEach(() => {
+    modelAnswer.mockReset();
+    mockEnv.TIBETAN_AI_CHOICE_ENABLED = true;
+  });
+  afterEach(() => {
+    mockEnv.TIBETAN_AI_CHOICE_ENABLED = undefined;
+  });
+
+  it('applies the option the model picks, and asks only about the possible issues', async () => {
+    const [flag] = runTibetanRules(text).flags;
+    modelAnswer.mockResolvedValueOnce(reply(text)).mockResolvedValueOnce('{"choices": [1]}');
+    const r = await grammarService.check({ text: `${text} `, language: 'bo' });
+    expect(modelAnswer).toHaveBeenCalledTimes(2);
+    const expected = text.slice(0, flag.start) + flag.options![0] + text.slice(flag.end);
+    expect(r.corrected.trim()).toBe(expected);
+    expect(r.corrections.length).toBeGreaterThan(0);
+    expect(r.possibleIssues?.some((p) => p.rule_id === flag.ruleId && p.start_index === flag.start)).toBe(false);
+    // the second call carries the choice prompt and the spot, not the grammar prompt
+    const [messages] = modelAnswer.mock.calls[1] as [Array<{ content: string }>];
+    expect(String(messages[0].content)).toContain('rule checker');
+    expect(String(messages[1].content)).toContain(flag.options![0]);
+  });
+
+  it('keeps the words and the card when the model picks 0', async () => {
+    modelAnswer.mockResolvedValueOnce(reply(text)).mockResolvedValueOnce('{"choices": [0]}');
+    const r = await grammarService.check({ text: `${text}  `, language: 'bo' });
+    expect(r.corrected.trim()).toBe(text);
+    expect(r.possibleIssues?.length).toBeGreaterThan(0);
+  });
+
+  it('keeps the card when the choice answer is unreadable (never fails the check)', async () => {
+    modelAnswer.mockResolvedValueOnce(reply(text)).mockResolvedValue('I think the first one');
+    const r = await grammarService.check({ text: `${text}   `, language: 'bo' });
+    expect(r.corrected.trim()).toBe(text);
+    expect(r.possibleIssues?.length).toBeGreaterThan(0);
+  });
+
+  it('makes no second call when there is nothing to choose', async () => {
+    const clean = 'ཁོ་ཚོ་སློབ་གྲྭར་འགྲོ་གི་ཡོད།';
+    modelAnswer.mockResolvedValue(reply(clean));
+    await grammarService.check({ text: clean, language: 'bo' });
+    expect(modelAnswer).toHaveBeenCalledTimes(1);
+  });
+});
