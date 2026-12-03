@@ -156,6 +156,8 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+        // IEnglishRules: the app talks to Harper in its own process (assistant/rules/HarperService.kt).
+        aidl = true
     }
 
     composeOptions {
@@ -181,6 +183,10 @@ android {
                 // Generated from the TypeScript by tools/rules-bundle; CI fails when it is stale.
                 "../../../shared/rules-bundle"
             )
+        }
+        // The on-device parity test (HarperDeviceParityTest) reads the English fixture from its assets.
+        getByName("androidTest") {
+            assets.srcDirs("../../../shared/rule-fixtures")
         }
         getByName("test") {
             resources.srcDirs(
@@ -294,6 +300,47 @@ dependencies {
     testImplementation("com.google.truth:truth:1.4.5")
 
 
+}
+
+// The English rule check on the device: harper-core (Automattic, Apache-2.0), the version of the
+// harper.js every other client pins, built from Android/harper-native (Rust, a small JNI wrapper) with
+// cargo-ndk for arm64-v8a (phones) and x86_64 (emulator). Needs rustup with the two Android targets and
+// cargo-ndk (Android/harper-native/README.md). -Pyigly.skipHarper=true builds without it: the app then
+// asks the server's quick check for English instead (assistant/rules/DeviceRules.kt).
+val harperDir: File = rootProject.file("../harper-native")
+val harperJniLibs = layout.buildDirectory.dir("harperJniLibs")
+val skipHarper = providers.gradleProperty("yigly.skipHarper").map { it == "true" }.getOrElse(false)
+val harperSources = fileTree(harperDir) { include("src/**", "Cargo.toml", "Cargo.lock") }
+
+val buildHarperAndroid by tasks.registering(Exec::class) {
+    description = "Builds libyigly_harper.so (harper-core) for arm64-v8a and x86_64 with cargo-ndk."
+    workingDir = harperDir
+    inputs.files(harperSources)
+    outputs.dir(harperJniLibs)
+    val outDir = harperJniLibs.get().asFile.absolutePath
+    commandLine("cargo", "ndk", "-t", "arm64-v8a", "-t", "x86_64", "-P", "26", "-o", outDir, "build", "--release", "--locked")
+    doFirst { environment("ANDROID_NDK_HOME", android.ndkDirectory.absolutePath) }
+}
+
+// The same crate for this computer, so the JVM unit tests run the real Harper (HarperParityTest).
+val harperHostLib: File = harperDir.resolve("target/release").resolve(System.mapLibraryName("yigly_harper"))
+val buildHarperHost by tasks.registering(Exec::class) {
+    description = "Builds the Harper JNI library for this computer, for the unit tests."
+    workingDir = harperDir
+    inputs.files(harperSources)
+    outputs.file(harperHostLib)
+    commandLine("cargo", "build", "--release", "--locked")
+}
+
+if (!skipHarper) {
+    android.sourceSets.getByName("main").jniLibs.srcDir(harperJniLibs)
+    tasks.matching { it.name.startsWith("merge") && it.name.endsWith("JniLibFolders") }.configureEach {
+        dependsOn(buildHarperAndroid)
+    }
+    tasks.withType<Test>().configureEach {
+        dependsOn(buildHarperHost)
+        systemProperty("yigly.harperLib", harperHostLib.absolutePath)
+    }
 }
 
 // A desktop JVM cannot load quickjs-kt's Android .so: the local unit tests use its JVM artifact (same

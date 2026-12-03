@@ -61,6 +61,14 @@
                 android:resource="@xml/method" />
         </service>
 
+        <!-- The English rules (Harper, native) in their own process: harper-core keeps about 220 MB of
+             dictionaries for the life of a process, so this process is ended when the rules are released
+             (idle, low memory) and the app, keyboard and accessibility service never carry them. -->
+        <service
+            android:name=".assistant.rules.HarperService"
+            android:process=":english"
+            android:exported="false" />
+
         <!-- Accessibility Service -->
         <service
             android:name=".service.GrammarAccessibilityService"

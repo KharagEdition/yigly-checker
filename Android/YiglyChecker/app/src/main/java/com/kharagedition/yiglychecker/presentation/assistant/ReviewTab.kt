@@ -16,6 +16,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -128,6 +129,10 @@ fun ReviewTab(
                 controller.onReviewAction("accept")
                 session.accept(id, onWriteText)
             },
+            onPick = { id, option ->
+                controller.onReviewAction("accept")
+                session.acceptOption(id, option, onWriteText)
+            },
             onDismiss = { id ->
                 controller.onReviewAction("dismiss")
                 session.dismiss(id)
@@ -166,6 +171,7 @@ private fun IssueList(
     controller: AssistantController,
     acceptAllOnly: Boolean,
     onAccept: (Int) -> Unit,
+    onPick: (Int, String) -> Unit,
     onDismiss: (Int) -> Unit,
     onAcceptAll: () -> Unit,
     onAddWord: (Int) -> Unit,
@@ -217,7 +223,8 @@ private fun IssueList(
                     text = state.text,
                     expanded = issue.id == expandedId,
                     onToggle = { expandedId = if (expandedId == issue.id) null else issue.id },
-                    onAccept = if (acceptAllOnly) null else { { onAccept(issue.id) } },
+                    onAccept = if (acceptAllOnly || issue.unsure) null else { { onAccept(issue.id) } },
+                    onPick = if (acceptAllOnly || issue.options.isEmpty()) null else { option -> onPick(issue.id, option) },
                     onDismiss = { onDismiss(issue.id) },
                     onWrong = controller.feedback?.takeIf { it.canType }?.let { feedback ->
                         {
@@ -234,12 +241,16 @@ private fun IssueList(
         }
 
         WriteFailedNote(state)
-        Spacer(Modifier.height(10.dp))
-        SecondaryButton(
-            text = stringResource(R.string.a_accept_all, issues.size),
-            onClick = onAcceptAll,
-            modifier = Modifier.fillMaxWidth()
-        )
+        // Unsure places (a misspelt word with options) wait for the user's pick: not in Accept all.
+        val sure = issues.count { !it.unsure }
+        if (sure > 0) {
+            Spacer(Modifier.height(10.dp))
+            SecondaryButton(
+                text = stringResource(R.string.a_accept_all, sure),
+                onClick = onAcceptAll,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
     }
 }
 
@@ -253,6 +264,8 @@ private fun IssueCard(
     onAccept: (() -> Unit)?,
     onDismiss: () -> Unit,
     onWrong: (() -> Unit)?,
+    /** An unsure place: write the option the user taps (one button per option). */
+    onPick: ((String) -> Unit)? = null,
     onAddWord: (() -> Unit)? = null,
     onOffer: (OfferAnswer) -> Unit = {},
     modifier: Modifier = Modifier
@@ -316,6 +329,21 @@ private fun IssueCard(
                             .heightIn(min = 32.dp)
                             .padding(vertical = 8.dp)
                     )
+                }
+                if (onPick != null) {
+                    // A misspelt word: the user picks one of up to three spellings, best first.
+                    FlowRow(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        issue.options.forEachIndexed { i, option ->
+                            if (i == 0) PrimaryButton(option, onClick = { onPick(option) })
+                            else SecondaryButton(option, onClick = { onPick(option) })
+                        }
+                    }
                 }
                 Row(
                     modifier = Modifier

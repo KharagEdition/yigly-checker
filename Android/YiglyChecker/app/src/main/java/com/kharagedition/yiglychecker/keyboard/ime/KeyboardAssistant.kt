@@ -22,8 +22,8 @@ import com.kharagedition.yiglychecker.assistant.CheckSession
 import com.kharagedition.yiglychecker.assistant.RewriteMode
 import com.kharagedition.yiglychecker.assistant.TextEdit
 import com.kharagedition.yiglychecker.assistant.UploadTrigger
+import com.kharagedition.yiglychecker.assistant.rules.DeviceRules
 import com.kharagedition.yiglychecker.service.utils.RulesUploads
-import com.kharagedition.yiglychecker.assistant.rules.TibetanRules
 import com.kharagedition.yiglychecker.data.analytics.Analytics
 import com.kharagedition.yiglychecker.data.dictionary.PersonalDictionary
 import com.kharagedition.yiglychecker.data.local.AppPreferences
@@ -69,9 +69,14 @@ class KeyboardAssistant(
             onExtrasUsedUp = { refusal -> appPrefs.cachedQuota?.let { appPrefs.cachedQuota = it.withExtrasUsedUp(refusal) } }
         ) { appPrefs.cachedQuota }
 
-    /** The Tibetan grammar rules run on this device too (no network): their fixes show while the AI check runs. */
+    /**
+     * The grammar rules run on this device too, English and Tibetan (no network): their fixes show
+     * while the AI check runs. Device only, never the server's quick check: the keyboard sends text
+     * only when its panel asks. English is checked by Harper in its own process (HarperService) on phones
+     * with the memory for it; otherwise English simply has no instant fixes here.
+     */
     val session = CheckSession(
-        repository, scope, events = Analytics, instant = TibetanRules.shared(context),
+        repository, scope, events = Analytics, instant = DeviceRules.shared(context),
         // The same personal dictionary as the app (one copy in this process's prefs).
         dictionary = PersonalDictionary.shared(context),
         // The rules' final reading of the field, when signed in and online (never from a private

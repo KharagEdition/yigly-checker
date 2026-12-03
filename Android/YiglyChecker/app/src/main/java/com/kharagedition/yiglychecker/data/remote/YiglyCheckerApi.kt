@@ -13,6 +13,7 @@ import com.kharagedition.yiglychecker.data.remote.dto.DictionaryUpdateRequest
 import com.kharagedition.yiglychecker.data.remote.dto.DocumentListResponse
 import com.kharagedition.yiglychecker.data.remote.dto.DocumentResponse
 import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckRequest
+import com.kharagedition.yiglychecker.data.remote.dto.QuickCheckRequest
 import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckResponse
 import com.kharagedition.yiglychecker.data.remote.dto.HumanizeRequest
 import com.kharagedition.yiglychecker.data.remote.dto.HumanizeResponse
@@ -72,6 +73,12 @@ interface YiglyCheckerApi {
     suspend fun humanize(
         @Body request: HumanizeRequest
     ): Response<ApiResponse<HumanizeResponse>>
+
+    /** Grammar rules only, free (the instant check's English while the phone cannot run the rules). */
+    @POST("grammar/quick")
+    suspend fun quickCheck(
+        @Body request: QuickCheckRequest
+    ): Response<ApiResponse<GrammarCheckResponse>>
 
     @POST("grammar/check-v2")
     suspend fun checkGrammar(

@@ -6,6 +6,15 @@
 //   YiglyRules.split(text)                          -> JSON of splitByScript(text)
 //   YiglyRules.tibetanQuickCheck(text, words?)      -> JSON { original, corrections, possibleIssues }; words = JSON string[]
 //
+// The English (and whole) basic check with Harper's lints from the host (Android: native harper-core,
+// the same version as harper.js; contract shared/rule-fixtures/english-basic-check.json):
+//
+//   YiglyRules.harperPlan(text)                     -> JSON { inputs: string[], starts: number[], mixed }: the texts Harper must lint, in order
+//   YiglyRules.basicCheckFromLints(text, lints, words?) -> JSON of basicCheck's answer; lints = JSON [ [lint] | null ] for each input,
+//                                                      lint = { kind, start, end, message, suggestions: [{ kind, text }] } (UTF-16 spans)
+//   YiglyRules.himalayanWords()                     -> JSON string[]: the words Harper is given at setup (names, places, everyday words)
+//   YiglyRules.harperWordsFor(words)                -> JSON string[]: the personal dictionary's words for Harper (English, with possessives)
+//
 // The personal dictionary (shared/basic-check/dictionary.ts; contract shared/rule-fixtures/dictionary.json):
 //
 //   YiglyRules.filterAnswer(text, answer, words)    -> JSON of the answer without what touches a word; answer = JSON { corrections, possibleIssues? }
@@ -23,6 +32,10 @@
 // A malformed JSON argument throws (a bug in the host, never hidden as "no words").
 import { splitByScript } from "../../shared/basic-check/split";
 import { tibetanQuickCheck } from "../../shared/basic-check/quick";
+import { basicCheckFromLints, harperPlan } from "../../shared/basic-check/basic";
+import type { LintLike } from "../../shared/basic-check/harper-lints";
+import { harperWordsFor } from "../../shared/basic-check/harper-words";
+import { himalayanWords } from "../../shared/basic-check/words";
 import {
   answerOffer,
   applyListOps,
@@ -60,11 +73,47 @@ function dismissals(json: string): DismissalState {
   return state;
 }
 
+/** One lint as the host sends it, read through harper.js's Lint methods (the filter's LintLike). */
+interface HostLint {
+  kind: string;
+  start: number;
+  end: number;
+  message: string;
+  suggestions: { kind: number; text: string }[];
+}
+
+function lintLike(l: HostLint): LintLike {
+  if (typeof l?.kind !== "string" || !Number.isInteger(l.start) || !Number.isInteger(l.end) || typeof l.message !== "string" || !Array.isArray(l.suggestions)) {
+    throw new TypeError("lints: expected { kind, start, end, message, suggestions }");
+  }
+  const suggestions = l.suggestions.map((s) => {
+    if (!Number.isInteger(s?.kind) || typeof s.text !== "string") throw new TypeError("lints: expected a suggestion { kind, text }");
+    return { kind: () => s.kind, get_replacement_text: () => s.text };
+  });
+  return { lint_kind: () => l.kind, span: () => ({ start: l.start, end: l.end }), message: () => l.message, suggestions: () => suggestions };
+}
+
+function lintLists(json: string): (LintLike[] | null)[] {
+  const value: unknown = JSON.parse(json);
+  if (!Array.isArray(value)) throw new TypeError("lints: expected a JSON array (one entry per input)");
+  return value.map((list) => {
+    if (list === null) return null;
+    if (!Array.isArray(list)) throw new TypeError("lints: expected an array of lints or null");
+    return list.map((l) => lintLike(l as HostLint));
+  });
+}
+
 const offerAnswers = ["add", "not_now", "never"] as const;
 
 const api = {
   split: (text: string): string => JSON.stringify(splitByScript(text)),
   tibetanQuickCheck: (text: string, wordsJson?: string): string => JSON.stringify(tibetanQuickCheck(text, words(wordsJson))),
+
+  harperPlan: (text: string): string => JSON.stringify(harperPlan(text)),
+  basicCheckFromLints: (text: string, lintsJson: string, wordsJson?: string): string =>
+    JSON.stringify(basicCheckFromLints(text, lintLists(lintsJson), words(wordsJson))),
+  himalayanWords: (): string => JSON.stringify(himalayanWords()),
+  harperWordsFor: (wordsJson: string): string => JSON.stringify(harperWordsFor(words(wordsJson))),
 
   filterAnswer: (text: string, answerJson: string, wordsJson: string): string => {
     const answer = object<{ corrections: unknown; possibleIssues?: unknown }>(answerJson, "answer");
