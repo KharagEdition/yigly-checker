@@ -2,7 +2,8 @@ import { Dialect, LocalLinter } from "harper.js";
 import { binaryInlined } from "harper.js/binaryInlined";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { basicCheck, lazyLinter } from "../../../shared/basic-check/basic";
-import { createRulesRunner, createWordList, RULES_PAUSE_MS } from "./rules";
+import { createRulesUploader, RULES_UPLOAD_IDLE_MS, type RulesUploadBatch } from "../../../shared/basic-check/rules-upload";
+import { createRulesRunner, createUploadWatcher, createWordList, RULES_PAUSE_MS } from "./rules";
 import type { View } from "./types";
 import { DEV_FS_ALLOW } from "../../vite.config";
 
@@ -256,5 +257,160 @@ describe("the personal dictionary in the rules window", () => {
     fail = false;
     await list.set(["Samye", "momo"]);
     expect(seen).toEqual([["Samye", "momo"]]);
+  });
+});
+
+describe("uploading the final text the rules read (rules results upload)", () => {
+  type Status = "idle" | "checking" | "ready";
+  const fview = (
+    text: string,
+    o: { fieldId?: string | null; signedIn?: boolean; cardOpen?: boolean; status?: Status; undoText?: string | null } = {},
+  ) =>
+    ({
+      signedIn: o.signedIn ?? true,
+      cardOpen: o.cardOpen ?? false,
+      fieldId: o.fieldId === undefined ? "f1" : o.fieldId,
+      session: { text, status: o.status ?? "idle", checkedText: null, undoText: o.undoText ?? null },
+    }) as unknown as View;
+
+  const setup = (o: { online?: boolean } = {}) => {
+    const sent: RulesUploadBatch[] = [];
+    let online = o.online ?? true;
+    const holder: { w?: ReturnType<typeof createUploadWatcher> } = {};
+    const uploader = createRulesUploader({
+      platform: "desktop",
+      send: async (b) => void sent.push(b),
+      isOnline: () => online,
+      isSignedIn: () => holder.w!.signedIn(),
+    });
+    const w = createUploadWatcher(uploader);
+    holder.w = w;
+    /** The user typed `text` and the rules read it (the core took the answer). */
+    const type = (text: string, extra: Parameters<typeof fview>[1] = {}) => {
+      w.onView(fview(text, extra));
+      w.read(text, answer(text));
+    };
+    return { sent, w, type, setOnline: (v: boolean) => (online = v), texts: () => sent.flatMap((b) => b.items.map((i) => [i.text, i.trigger])) };
+  };
+
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it("sends only the final text once, after the field is quiet, not each pause while typing", async () => {
+    const t = setup();
+    for (const s of ["i", "i wnat", "i wnat to", "i wnat to go"]) {
+      t.type(s);
+      await vi.advanceTimersByTimeAsync(2_000);
+    }
+    expect(t.sent).toEqual([]);
+    await vi.advanceTimersByTimeAsync(RULES_UPLOAD_IDLE_MS);
+    expect(t.texts()).toEqual([["i wnat to go", "idle"]]);
+    expect(t.sent[0].platform).toBe("desktop");
+    expect(t.sent[0].items[0].fieldId).toBe("f1");
+    // Nothing more later: the text did not change.
+    await vi.advanceTimersByTimeAsync(RULES_UPLOAD_IDLE_MS * 3);
+    expect(t.sent).toHaveLength(1);
+  });
+
+  it("sends the rules' fixes with the text, on the paragraph's offsets", async () => {
+    const t = setup();
+    t.w.onView(fview("i wnat to go"));
+    t.w.read("i wnat to go", {
+      original: "i wnat to go",
+      corrections: [{ start_index: 2, end_index: 6, original: "wnat", replacement: "want", error_type: "spelling" }],
+    } as unknown as Parameters<typeof t.w.read>[1]);
+    await vi.advanceTimersByTimeAsync(RULES_UPLOAD_IDLE_MS + 10);
+    expect(t.sent[0].items[0].fixes).toEqual([
+      { start: 2, end: 6, original: "wnat", replacement: "want", ruleId: null, errorType: "spelling", kind: "fix" },
+    ]);
+  });
+
+  it("sends at once when an AI check of the same text starts, and not again when idle", async () => {
+    const t = setup();
+    t.type("She go to school.");
+    t.w.onView(fview("She go to school.", { status: "checking" }));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(t.texts()).toEqual([["She go to school.", "ai_check"]]);
+    await vi.advanceTimersByTimeAsync(RULES_UPLOAD_IDLE_MS * 2);
+    expect(t.sent).toHaveLength(1);
+  });
+
+  it("does not settle on an AI check of a newer text than the rules read", async () => {
+    const t = setup();
+    t.type("She go");
+    t.w.onView(fview("She go to school.", { status: "checking" }));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(t.sent).toEqual([]);
+  });
+
+  it("sends when the user leaves the field or the app (blur), naming the field left", async () => {
+    const t = setup();
+    t.type("First field text.");
+    t.w.onView(fview("Other field.", { fieldId: "f2" }));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(t.sent.flatMap((b) => b.items.map((i) => [i.text, i.trigger, i.fieldId]))).toEqual([["First field text.", "blur", "f1"]]);
+    t.type("Other field.", { fieldId: "f2" });
+    t.w.onView(fview("", { fieldId: null })); // focus left for another app
+    await vi.advanceTimersByTimeAsync(0);
+    expect(t.texts()).toEqual([
+      ["First field text.", "blur"],
+      ["Other field.", "blur"],
+    ]);
+  });
+
+  it("sends when the card closes and when a fix is accepted", async () => {
+    const t = setup();
+    t.type("i wnat to go", { cardOpen: true });
+    t.w.onView(fview("i want to go", { cardOpen: true, undoText: "i wnat to go" }));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(t.texts()).toEqual([["i wnat to go", "accept"]]);
+    t.type("i want to go. Me too", { cardOpen: true, undoText: "i wnat to go" });
+    t.w.onView(fview("i want to go. Me too", { cardOpen: false, undoText: "i wnat to go" }));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(t.texts()).toEqual([
+      ["i wnat to go", "accept"],
+      ["i want to go. Me too", "close"],
+    ]);
+  });
+
+  it("offline sends nothing, and nothing later when back online (never queued)", async () => {
+    const t = setup({ online: false });
+    t.type("Written offline.");
+    await vi.advanceTimersByTimeAsync(RULES_UPLOAD_IDLE_MS + 10);
+    t.w.onView(fview("", { fieldId: null }));
+    t.setOnline(true);
+    await vi.advanceTimersByTimeAsync(RULES_UPLOAD_IDLE_MS * 3);
+    t.w.onView(fview("Written offline."));
+    t.w.onView(fview("", { fieldId: null }));
+    await vi.advanceTimersByTimeAsync(RULES_UPLOAD_IDLE_MS * 3);
+    expect(t.sent).toEqual([]);
+  });
+
+  it("signed out sends nothing, and drops what was pending when the user signs out", async () => {
+    const t = setup();
+    t.type("Typed while signed out.", { signedIn: false });
+    await vi.advanceTimersByTimeAsync(RULES_UPLOAD_IDLE_MS + 10);
+    expect(t.sent).toEqual([]);
+    t.type("Typed while signed in.");
+    t.w.onView(fview("Typed while signed in.", { signedIn: false }));
+    await vi.advanceTimersByTimeAsync(RULES_UPLOAD_IDLE_MS * 2);
+    expect(t.sent).toEqual([]);
+  });
+
+  it("sends nothing for a field the core does not read (no field id)", async () => {
+    // Password fields, denied apps, paused or switched-off apps: the core reads no field, so the
+    // view has no field id (and the core refuses ids of apps that are off, rules_upload.rs).
+    const t = setup();
+    t.type("secret", { fieldId: null });
+    await vi.advanceTimersByTimeAsync(RULES_UPLOAD_IDLE_MS * 2);
+    expect(t.sent).toEqual([]);
+  });
+
+  it("ignores a rules answer for a text the field no longer holds", async () => {
+    const t = setup();
+    t.w.onView(fview("Field B text."));
+    t.w.read("Field A text.", answer("Field A text."));
+    await vi.advanceTimersByTimeAsync(RULES_UPLOAD_IDLE_MS * 2);
+    expect(t.sent).toEqual([]);
   });
 });

@@ -99,6 +99,20 @@ class TibetanRulesTest {
     }
 
     @Test
+    fun `run gives the same answer and the upload's results for the Tibetan rules engine`() = runBlocking {
+        val text = "I wrote: དཔེ་མཛོད་གི་ནང་ལ་དཔེ་ཆ་མང་པོ་ཡོད།"
+        val run = rules.run(text, emptyList())!!
+        assertEquals(rules.check(text), run.response)
+        val upload = run.upload!!
+        assertEquals(text, upload.text)
+        assertEquals(mapOf("bo" to "tibetan-rules"), upload.engines)
+        val fix = upload.fixes.single { it.kind == "fix" }
+        assertEquals("གི" to "ཀྱི", fix.original to fix.replacement)
+        assertEquals(text.indexOf("གི"), fix.start)
+        assertNull(fix.ruleId)
+    }
+
+    @Test
     fun `a missing shad is a change of the syllable before it, and a name does not end the sentence`() = runBlocking {
         // The bundle now widens an insertion (start == end) to the syllable before it, so a fix always
         // has words to underline and to find again (ReviewIssue.locateIn); and the rules read the

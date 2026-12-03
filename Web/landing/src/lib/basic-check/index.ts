@@ -1,6 +1,8 @@
 // The instant ("basic") check of the web editor: English grammar rules (Harper, WebAssembly) and the
-// Tibetan rules, run in the browser. No text leaves the device, no words from the plan are used. The
-// full AI check replaces these results for a paragraph when it runs.
+// Tibetan rules, run in the browser; no words from the plan are used. Signed in and online, the final
+// text and the rule results are sent to the server's safety layer once the text settles
+// (lib/rulesUpload.ts, shared/basic-check/rules-upload.ts). The full AI check replaces these results
+// for a paragraph when it runs.
 //
 // The logic is shared with the extension and the desktop app (shared/basic-check/); this file only loads
 // Harper for the browser. One engine per language: Tibetan runs go to the Tibetan rules, English runs

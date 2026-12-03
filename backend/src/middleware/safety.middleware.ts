@@ -33,7 +33,7 @@ import logger from '../utils/logger';
 import { optionalUid } from '../utils/optional-uid';
 import { PLATFORMS, type Platform } from '../analytics/event-names';
 
-export const SAFETY_TRACKED = /^\/v1\/(grammar|tone|translation|humanize|content|try|auth|events)(\/|$)/;
+export const SAFETY_TRACKED = /^\/v1\/(grammar|tone|translation|humanize|content|try|auth|events|rules)(\/|$)/;
 
 const VERSION = /^[A-Za-z0-9_.+-]{1,30}$/;
 

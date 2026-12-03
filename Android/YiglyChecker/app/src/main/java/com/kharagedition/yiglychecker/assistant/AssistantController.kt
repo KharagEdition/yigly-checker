@@ -231,7 +231,8 @@ class AssistantController(
         translateJob?.cancel()
         toneResults.clear()
         extrasRefusal = null
-        session.reset()
+        // Nothing of the last account's text is uploaded.
+        session.reset(upload = null)
         _tab.value = AssistantTab.REVIEW
         _rewrite.value = RewriteState()
         _humanize.value = HumanizeState()

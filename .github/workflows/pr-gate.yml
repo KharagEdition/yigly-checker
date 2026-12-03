@@ -372,6 +372,11 @@ jobs:
       - name: Tibetan rules bundle matches the TypeScript
         working-directory: tools/rules-bundle
         run: npm ci --no-audit --no-fund && node build.mjs --check
+      # The English rules (harper-core, Android/harper-native) are Rust: cargo-ndk builds them for the
+      # phone (arm64-v8a, x86_64) and cargo for the JVM unit tests (HarperParityTest). The runner image
+      # has rustup with stable Rust and NDK 27.3 (app/build.gradle.kts ndkVersion).
+      - name: Rust Android targets and cargo-ndk
+        run: rustup target add aarch64-linux-android x86_64-linux-android && cargo install cargo-ndk --version 4.1.2 --locked
       - run: ./gradlew -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g" :app:testDebugUnitTest :app:assembleDebug
 
   ios:

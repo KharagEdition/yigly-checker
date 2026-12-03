@@ -3,6 +3,8 @@ package com.kharagedition.yiglychecker
 import android.app.Application
 import android.content.ComponentCallbacks2
 import android.content.Context
+import com.kharagedition.yiglychecker.assistant.rules.DeviceRules
+import com.kharagedition.yiglychecker.assistant.rules.HarperService
 import com.kharagedition.yiglychecker.assistant.rules.TibetanRules
 import com.kharagedition.yiglychecker.data.analytics.Analytics
 import com.kharagedition.yiglychecker.data.dictionary.PersonalDictionary
@@ -28,6 +30,8 @@ class YiglyCheckerApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // The English rules' own process (HarperService) needs none of the app's start-up work.
+        if (HarperService.isHarperProcess(this)) return
         // Product events for the app and the floating assistant (docs/design/FEEDBACK-AND-TRACKING.md).
         Analytics.init(this)
         // Versions before the backend move kept a Firestore cache on the device; the SDK is gone now.
@@ -40,7 +44,7 @@ class YiglyCheckerApplication : Application() {
         super.onTrimMemory(level)
         // The app went to the background, or the system is running low while it is in front (the
         // keyboard and the floating pill live in this process too): free the on-device rules' JS
-        // context (about 1.5 MB); the next check loads it again.
+        // context (about 1.5 MB) and Harper (the English rules, see DeviceRules); the next check loads them again.
         if (shouldFreeRules(level)) releaseRules()
     }
 
@@ -50,7 +54,10 @@ class YiglyCheckerApplication : Application() {
     }
 
     private fun releaseRules() {
-        CoroutineScope(Dispatchers.Default).launch { TibetanRules.releaseShared() }
+        CoroutineScope(Dispatchers.Default).launch {
+            TibetanRules.releaseShared()
+            DeviceRules.releaseShared()
+        }
     }
 }
 

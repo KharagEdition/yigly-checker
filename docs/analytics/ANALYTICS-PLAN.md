@@ -110,6 +110,8 @@ Rule: events never carry typed text (they go to the analytics layer). Text only 
 
 Rule (owner, 2026-11-30): only the **final** text of a draft is stored. Checks run on every typing pause, so one sentence reaches the server as "i", "i wnat", … "i wnat to go to delhi and visit india gate."; the safety layer holds such rows per source and keeps the last version only (`safety.hold`, `backend/src/safety/same-draft.ts`; `superseded` = versions replaced). Applies to `safety.texts` of grammar checks and `safety.requests` of the rules-only quick check.
 
+Rule (owner, 2026-12-02): **rules run on the device are stored too.** When a signed-in client is online it sends the final text it checked locally with the rule results (`POST /v1/rules/results`, contract `shared/basic-check/rules-upload.ts`): only once the text settles (12 s idle, leaving the field, an AI check of the same text, accept or close), only paragraphs not sent before, never queued offline. The server encrypts them into the same account's waiting AI check row of a text that has the paragraph (`rules_enc` = `{ device: [{ offset, text_chars, platform, engine, engine_version, trigger, language, fixes }] }`, joined within 10 minutes), else into a `safety.texts` row with `feature = 'rules'` (`input_enc` = the text). Drafts are coalesced by `safety.hold` per account, platform and field. Same consent as every text row: kept for everyone (D2/D4), `research_ok` only for adults with research consent, under-18 never research.
+
 ## 6. Analysis (computed hourly by the backend, stored in `agg_*`)
 
 | View | How |

@@ -17,6 +17,7 @@ use tokio::sync::oneshot;
 
 use crate::api::{ApiClient, AssistApi, Tokens};
 use crate::dictionary_store::Dictionary;
+use crate::rules_upload::{field_id, FieldApps, UploadItem};
 use crate::issue::{from_utf16, utf16};
 use crate::placement;
 use crate::popup::{self, Popup, PopupView, Target, WritePlan, WriteResult};
@@ -123,6 +124,9 @@ pub struct View {
     pub focus_issue: Option<u32>,
     /// Checks run while typing (else only when the pill is clicked): the card's words say which.
     pub auto_check: bool,
+    /// The field being read, as an opaque id (rules_upload::field_id); None when focus is not in a
+    /// field. The rules window sends a field's final text when this changes (the user left it).
+    pub field_id: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, PartialEq, Eq)]
@@ -186,6 +190,8 @@ pub struct Assistant {
     sel: Mutex<SelWatch>,
     /// The personal dictionary (dictionary_store.rs).
     pub dictionary: Arc<Dictionary>,
+    /// The app of each field read lately: rules results are uploaded only while it is still on.
+    field_apps: Mutex<FieldApps>,
 }
 
 /// The key a dismissal is counted under for "you often keep this word": the field (and app), as a
@@ -297,6 +303,7 @@ impl Assistant {
             popup,
             sel: Mutex::new(SelWatch::default()),
             dictionary,
+            field_apps: Mutex::new(FieldApps::default()),
         }
     }
 
@@ -345,6 +352,12 @@ impl Assistant {
         }
     }
 
+    /// The rules results that may be uploaded now (rules_upload::allowed).
+    pub fn rules_items_allowed(&self, items: Vec<UploadItem>) -> Vec<UploadItem> {
+        let settings = self.settings.lock().unwrap().clone();
+        crate::rules_upload::allowed(items, self.signed_in(), &self.field_apps.lock().unwrap(), &settings)
+    }
+
     pub fn signed_in(&self) -> bool {
         let t = self.tokens.lock().unwrap();
         t.access.is_some() || t.refresh.is_some()
@@ -359,11 +372,16 @@ impl Assistant {
         };
         let mut cards = cards(&session);
         ask_to_add(&mut cards, &self.dictionary);
+        let (app, field_id) = match self.field.lock().unwrap().as_ref() {
+            Some(f) => (Some(f.app.clone()), Some(field_id(&f.key))),
+            None => (None, None),
+        };
         View {
             cards,
             pill: pill_kind(&session, signed_in),
             count: session.issues.len(),
-            app: self.field.lock().unwrap().as_ref().map(|f| f.app.clone()),
+            app,
+            field_id,
             signed_in,
             card_open: self.card_open.load(Ordering::SeqCst),
             docked: dock.map(|d| if d.right { PillSide::Right } else { PillSide::Left }),
@@ -954,6 +972,7 @@ impl Assistant {
     }
 
     fn on_field(&self, f: text_access::Field, revision: u64) {
+        self.field_apps.lock().unwrap().note(&field_id(&f.key), &f.app.id);
         let previous = {
             let mut field = self.field.lock().unwrap();
             let previous = field.as_ref().map(|v| v.key.clone()).or_else(|| self.last_key.lock().unwrap().take());

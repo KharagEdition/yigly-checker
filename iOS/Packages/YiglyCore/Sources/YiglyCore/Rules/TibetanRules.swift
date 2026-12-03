@@ -80,11 +80,16 @@ public final class TibetanRules: @unchecked Sendable {
     /// nothing to say (no Tibetan, too long) or the engine is unavailable. Unsure places are left out:
     /// the panel has no card for an option list yet (Android leaves them out too).
     public func check(_ text: String) async -> GrammarCheckResponse? {
-        guard let answer = await quickCheck(text) else { return nil }
-        return GrammarCheckResponse(
-            original: text, corrected: CorrectionLocator.applying(answer.corrections, to: text),
+        await quickCheck(text).map(Self.response(for:))
+    }
+
+    /// The sure fixes of a whole answer as a grammar check answer (`engine: "rules"`); unsure places
+    /// are left out. For callers that need both (the keyboard also uploads the whole answer).
+    public static func response(for answer: QuickCheckAnswer) -> GrammarCheckResponse {
+        GrammarCheckResponse(
+            original: answer.original, corrected: CorrectionLocator.applying(answer.corrections, to: answer.original),
             isCorrect: answer.corrections.isEmpty, language: "bo", corrections: answer.corrections,
-            engine: Self.engineName, meta: nil)
+            engine: engineName, meta: nil)
     }
 
     /// The bundle's whole answer (sure fixes and unsure places), or nil for text with no Tibetan,

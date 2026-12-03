@@ -4,6 +4,8 @@
 
     <!-- Permissions -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Online check before the rules-results upload: offline, the text is dropped, never queued. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Merged in by Firebase Analytics; Yigly never uses an advertising id (FEEDBACK-AND-TRACKING.md). -->
     <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove" />
     <uses-permission android:name="android.permission.ACCESS_ADSERVICES_AD_ID" tools:node="remove" />
@@ -58,6 +60,14 @@
                 android:name="android.view.im"
                 android:resource="@xml/method" />
         </service>
+
+        <!-- The English rules (Harper, native) in their own process: harper-core keeps about 220 MB of
+             dictionaries for the life of a process, so this process is ended when the rules are released
+             (idle, low memory) and the app, keyboard and accessibility service never carry them. -->
+        <service
+            android:name=".assistant.rules.HarperService"
+            android:process=":english"
+            android:exported="false" />
 
         <!-- Accessibility Service -->
         <service

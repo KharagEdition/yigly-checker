@@ -80,6 +80,8 @@ export interface View {
   focusIssue: number | null;
   /** Yigly checks while typing (else only when the pill is clicked). */
   autoCheck: boolean;
+  /** The field being read, as an opaque id; null when focus is not in a field (rules_upload.rs). */
+  fieldId?: string | null;
 }
 
 /** Versions of the whole text from Rewrite, Humanize or Translate. */

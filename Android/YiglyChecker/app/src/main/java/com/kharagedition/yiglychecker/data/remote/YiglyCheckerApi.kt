@@ -13,6 +13,7 @@ import com.kharagedition.yiglychecker.data.remote.dto.DictionaryUpdateRequest
 import com.kharagedition.yiglychecker.data.remote.dto.DocumentListResponse
 import com.kharagedition.yiglychecker.data.remote.dto.DocumentResponse
 import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckRequest
+import com.kharagedition.yiglychecker.data.remote.dto.QuickCheckRequest
 import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckResponse
 import com.kharagedition.yiglychecker.data.remote.dto.HumanizeRequest
 import com.kharagedition.yiglychecker.data.remote.dto.HumanizeResponse
@@ -31,6 +32,7 @@ import com.kharagedition.yiglychecker.data.remote.dto.TranslateRequest
 import com.kharagedition.yiglychecker.data.remote.dto.TranslateResponse
 import com.kharagedition.yiglychecker.data.remote.dto.UpdateDocumentRequest
 import com.kharagedition.yiglychecker.data.remote.dto.UserStatsResponse
+import okhttp3.RequestBody
 import okhttp3.ResponseBody
 import retrofit2.Response
 import retrofit2.http.Body
@@ -71,6 +73,12 @@ interface YiglyCheckerApi {
     suspend fun humanize(
         @Body request: HumanizeRequest
     ): Response<ApiResponse<HumanizeResponse>>
+
+    /** Grammar rules only, free (the instant check's English while the phone cannot run the rules). */
+    @POST("grammar/quick")
+    suspend fun quickCheck(
+        @Body request: QuickCheckRequest
+    ): Response<ApiResponse<GrammarCheckResponse>>
 
     @POST("grammar/check-v2")
     suspend fun checkGrammar(
@@ -164,6 +172,15 @@ interface YiglyCheckerApi {
     @POST("events")
     suspend fun sendEvents(
         @Body batch: EventBatch
+    ): Response<ResponseBody>
+
+    /**
+     * Rules results upload (shared/basic-check/rules-upload.ts): the final text the on-device rules
+     * checked, with their results. Signed in only; answers 202. Built by [com.kharagedition.yiglychecker.assistant.RulesUpload.toJson].
+     */
+    @POST("rules/results")
+    suspend fun sendRulesResults(
+        @Body body: RequestBody
     ): Response<ResponseBody>
 
     /** Thumbs, issues and comment on an AI result (or the app). Answers 201. Sign-in optional. */
