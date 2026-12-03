@@ -106,6 +106,9 @@ describe('VERB-NEG-02: negative of the auxiliary after verb + གི', () => {
     ['ཁོ་མོ་སང་ཉིན་འགྲོ་གི་མི་རེད།', 'ཁོ་མོ་སང་ཉིན་འགྲོ་གི་མ་རེད།'],
     ['ངས་དེ་ཉོ་གི་མི་ཡིན།', 'ངས་དེ་ཉོ་གི་མིན།'],
     ['ཁོ་ཚོ་ཆང་འཐུང་གི་མི་ཡོད་རེད།', 'ཁོ་ཚོ་ཆང་འཐུང་གི་ཡོད་མ་རེད།'],
+    // ཐུབ "can" and ཤེས "know" are not deliberate acts: never ཀྱི་མི་ཡིན (reviewer 2026-12-02 and 2026-12-03)
+    ['ང་དེ་རིང་སླེབས་ཐུབ་ཀྱི་མི་ཡིན།', 'ང་དེ་རིང་སླེབས་ཐུབ་ཀྱི་མེད།'],
+    ['ཁོ་ཨིན་ཇི་ཤེས་ཀྱི་མི་ཡིན།', 'ཁོ་ཨིན་ཇི་ཤེས་ཀྱི་མེད།'],
   ])('%s', (input, expected) => {
     const r = run(input);
     expect(r.text).toBe(expected);
@@ -119,7 +122,13 @@ describe('VERB-NEG-02: negative of the auxiliary after verb + གི', () => {
     'ཁོ་ཤ་ཟ་གི་མི་འདུག',
     'ང་ད་ལྟ་འགྲོ་གི་མེད།',
     'ཁོ་ཡོང་གི་མ་རེད།',
+    'ཁོ་ཨིན་ཇི་ཤེས་ཀྱི་མི་འདུག',
   ])('leaves alone: %s', expectUntouched);
+
+  it('names the other negative of ཤེས in the explanation', () => {
+    const r = run('ཁོ་ཨིན་ཇི་ཤེས་ཀྱི་མི་ཡིན།');
+    expect(r.applied[0].explanation).toContain('ཤེས་ཀྱི་མི་འདུག');
+  });
 });
 
 describe('VERB-NEG-03: ཡོད་མ་རེད', () => {

@@ -950,7 +950,7 @@
      "replacement": "ར",
      "start_index": 37,
      "end_index": 40,
-     "explanation": "After a syllable ending in a vowel (or འ) the la-don is ར joined to the syllable (ཚོར), not a separate དུ.",
+     "explanation": "After a syllable ending in a vowel (or འ) the la-don is ར joined to the syllable (ཚོར), not a separate དུ. After a person, a separate ལ is also correct.",
      "confidence": 0.8
     },
     {
@@ -1975,7 +1975,7 @@
      "replacement": "ར",
      "start_index": 277,
      "end_index": 280,
-     "explanation": "After a syllable ending in a vowel (or འ) the la-don is ར joined to the syllable (ཚོར), not a separate ཏུ.",
+     "explanation": "After a syllable ending in a vowel (or འ) the la-don is ར joined to the syllable (ཚོར), not a separate ཏུ. After a person, a separate ལ is also correct.",
      "confidence": 0.8
     }
    ],
@@ -2295,6 +2295,18 @@
     }
    ],
    "possibleIssues": [
+    {
+     "rule_id": "HON-03",
+     "error_type": "honorific",
+     "original": "བཤད",
+     "options": [
+      "གསུངས",
+      "གསུང"
+     ],
+     "start_index": 136,
+     "end_index": 139,
+     "explanation": "Use the honorific གསུངས instead of བཤད when speaking about or to a respected person."
+    },
     {
      "rule_id": "HON-02",
      "error_type": "honorific",
@@ -3014,6 +3026,18 @@
      "start_index": 242,
      "end_index": 245,
      "explanation": "After a final ས the quotation particle is ཞེས, not ཅེས."
+    },
+    {
+     "rule_id": "HON-03",
+     "error_type": "honorific",
+     "original": "ཟེར",
+     "options": [
+      "གསུངས",
+      "གསུང"
+     ],
+     "start_index": 246,
+     "end_index": 249,
+     "explanation": "Use the honorific གསུངས instead of ཟེར when speaking about or to a respected person."
     }
    ]
   },
@@ -3268,10 +3292,10 @@
     {
      "error_type": "grammar",
      "original": "་དུ",
-     "replacement": "་ལ",
+     "replacement": "ར",
      "start_index": 80,
      "end_index": 83,
-     "explanation": "After a pronoun the la-don is ལ (མོ་ལ), not དུ.",
+     "explanation": "After a syllable ending in a vowel (or འ) the la-don is ར joined to the syllable (མོར), not a separate དུ. After a person, a separate ལ is also correct.",
      "confidence": 0.8
     },
     {

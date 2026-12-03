@@ -18,6 +18,8 @@ const KNOWN: Record<string, string> = {
   // reviewer round 2 + rule-case drafts: copula person, own meal, place genitive, bare object order, final particles.
   '2026-11-30': '5ac31262d56b08e7',
   '2026-12-02': 'd987a01b4044abc6',
+  // reviewer round 4: la-don after a pronoun joins again (ཁོ་མོར), ཤེས་ཀྱི་མེད, doctor / leader "said" card.
+  '2026-12-03': '777de2d3e1909f5a',
 };
 
 describe('Tibetan rules version', () => {

@@ -176,6 +176,12 @@ function negOnAuxiliary(ctx: RuleContext): RuleFinding[] {
       out.push(over(ctx, 'VERB-NEG-02', 'auto', 'verb_negation', i + 2, i + 3, ['མེད', 'མ་རེད'], `"Can not" is ཐུབ་${tx(ctx, i)}་མེད (or ཐུབ་${tx(ctx, i)}་མ་རེད), not ཐུབ་${tx(ctx, i)}་མི་ཡིན: ཐུབ is not something one decides to do.`));
       continue;
     }
+    // ཤེས "know" is not a deliberate act either: ཤེས་ཀྱི་མེད / ཤེས་ཀྱི་མི་འདུག, never ཤེས་ཀྱི་མི་ཡིན (reviewer 2026-12-03;
+    // ཆོག, དགོས, གོ, མཐོང are asked and wait for the answer)
+    if (v.t === 'ཤེས' && CONNECTORS.has(tx(ctx, i)) && tx(ctx, i, 2) === 'མི' && tx(ctx, i, 3) === 'ཡིན') {
+      out.push(over(ctx, 'VERB-NEG-02', 'auto', 'verb_negation', i + 2, i + 3, ['མེད', 'མི་འདུག'], `"Does not know" is ཤེས་${tx(ctx, i)}་མེད (or ཤེས་${tx(ctx, i)}་མི་འདུག), not ཤེས་${tx(ctx, i)}་མི་ཡིན: ཤེས is not something one decides to do.`));
+      continue;
+    }
     // only after a real verb: བོད་ཀྱི་མི་ཡོད "there are people of Tibet" has a noun before the genitive
     if (!isPlainVerb(v.t) || NEVER_VERB.has(v.t) || !CONNECTORS.has(tx(ctx, i))) continue;
     const neg = tx(ctx, i, 2);

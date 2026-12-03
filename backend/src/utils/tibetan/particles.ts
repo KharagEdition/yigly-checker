@@ -284,12 +284,6 @@ export function detectParticleErrors(text: string): ParticleIssue[] {
         const negationAux = nextSyl === 'མི' || nextSyl === 'མ';
         const accepted = (kind === 'genitive' && (tk.t === 'ཡི' || (nextSyl !== null && isAux(nextSyl) && (!negationAux || isPredicate(prev.t))))) || (kind === 'ergative' && tk.t === 'ཡིས') || (kind === 'ladon' && tk.t === 'རུ');
         if (accepted) break;
-        // A wrong la-don after a pronoun becomes ལ, not the joined ར: ཁོ་མོ་དུ → ཁོ་མོ་ལ (reviewer 2026-12-02; ཁོ་མོར
-        // is also written, but ལ is what they chose for a person who receives something).
-        if (kind === 'ladon' && want.form === 'ར' && (PRONOUN_LAST.has(prev.t) || (prev.t === 'ཚོ' && before2 !== null && PRONOUN_LAST.has(before2)))) {
-          issues.push({ start: sep.s, end: tk.e, found: text.slice(sep.s, tk.e), suggest: `${text.slice(sep.s, tk.s)}ལ`, kind, subtype: `${kind}_allomorph`, risky: tk.t === 'སུ', anchor: prev.t, cls });
-          break;
-        }
         // A suffix འ is dropped when the particle joins: དགའ + འི = དགའི, མཐའ + ར = མཐར (never དགའའི, མཐའར).
         const start = cls === 'འ' ? prev.e - 1 : sep.s;
         issues.push({ start, end: tk.e, found: text.slice(start, tk.e), suggest: want.form, kind, subtype: `${kind}_allomorph`, risky: kind === 'ladon' && tk.t === 'སུ', anchor: prev.t, cls });
@@ -345,15 +339,15 @@ export function explainParticle(issue: ParticleIssue): string {
   if (issue.subtype === 'final_particle') {
     return `After ${where} the ${FINAL_NAMES[issue.kind as 'statement' | 'question']} is ${issue.suggest}, not ${wrong}.`;
   }
-  if (issue.kind === 'ladon' && issue.suggest.endsWith('ལ')) {
-    return `After a pronoun the la-don is ལ (${issue.anchor}་ལ), not ${wrong}.`;
-  }
   const spec = PARTICLES[issue.kind as keyof typeof PARTICLES];
   if (isOpen(issue.cls) && spec.joined) {
     // same wording as the reviewed data: "the genitive is འི joined to the syllable (ཁོའི), not a separate ཀྱི"
     const short = spec.name.replace(' particle', '');
     const stem = issue.cls === 'འ' ? issue.anchor.replace(/འ$/, '') : issue.anchor;
-    return `After ${where} the ${short} is ${issue.suggest} joined to the syllable (${stem}${issue.suggest}), not a separate ${wrong.replace(/^འ/, '')}.`;
+    const base = `After ${where} the ${short} is ${issue.suggest} joined to the syllable (${stem}${issue.suggest}), not a separate ${wrong.replace(/^འ/, '')}.`;
+    // After a person (ཁོ་མོར, ང་ཚོར) a separate ལ is also correct: ར is the default, ལ the other option
+    // (reviewer 2026-12-03, which reverses the 2026-12-02 choice of ལ).
+    return issue.kind === 'ladon' && (PRONOUN_LAST.has(issue.anchor) || issue.anchor === 'ཚོ') ? `${base} After a person, a separate ལ is also correct.` : base;
   }
   return `After ${where} the ${spec.name} is ${issue.suggest}, not ${wrong}.`;
 }
