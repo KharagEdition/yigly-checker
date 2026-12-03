@@ -28,7 +28,7 @@ const { spellingIssues, toCorrections } = require('./src/utils/basic-check/harpe
   const caps = toCorrections(capsText, await linter.lint(capsText));
   const spellText = 'I realy like it.';
   const spelling = spellingIssues(spellText, await linter.lint(spellText));
-  process.stdout.write(JSON.stringify({ loadMs, lintMs, fixes, names, emoji, caps, spelling, rssMb: Math.round(process.memoryUsage().rss / 1e6) }));
+  process.stdout.write(JSON.stringify({ loadMs, lintMs, fixes, names, emoji, caps, spelling, rssMb: Math.round(process.memoryUsage().rss / 1e6), heapMb: Math.round(process.memoryUsage().heapUsed / 1e6) }));
 })().catch((e) => { process.stderr.write(String(e && e.stack || e)); process.exit(1); });
 `;
 
@@ -39,6 +39,7 @@ describe('Harper in Node (the quick check and the AI-down fallback)', () => {
       loadMs: number;
       lintMs: number;
       rssMb: number;
+      heapMb: number;
       fixes: { original: string; start_index: number; end_index: number }[];
       names: unknown[];
       emoji: { original: string; start_index: number; end_index: number }[];
@@ -60,8 +61,14 @@ describe('Harper in Node (the quick check and the AI-down fallback)', () => {
     expect(r.spelling[0]!.options.length).toBeGreaterThan(0);
     expect(r.spelling[0]!.options.length).toBeLessThanOrEqual(3);
     expect(r.spelling[0]!.options).toContain('really');
-    // Loose bounds, to catch a real regression only (measured: about 1 s, about 400 MB for the whole process).
+    // Loose bound, to catch a real regression only (measured: about 1 s).
     expect(r.lintMs).toBeLessThan(2_000);
-    expect(r.rssMb).toBeLessThan(800);
+    // Memory (harper-node.ts wasmBlobUrl, 2026-12-03). The V8 heap is the steady signal: about 25 MB
+    // with the wasm bytes from a blob URL, about 135 MB when the 27 MB base64 harper.js/binaryInlined
+    // is loaded (its source and string stay on the heap). RSS of this whole process (ts-node, 5 lints):
+    // Ubuntu 24.04 + Node 22 as in CI 467-565 MB over 152 runs (662-1009 MB with the inlined binary),
+    // Alpine as in production 383 MB (536 MB before).
+    expect(r.heapMb).toBeLessThan(80);
+    expect(r.rssMb).toBeLessThan(700);
   }, 90_000);
 });
