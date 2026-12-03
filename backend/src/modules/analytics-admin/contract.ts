@@ -58,9 +58,9 @@ export const ANALYTICS_PATHS = {
   retention: "/v1/admin/analytics/retention",
   health: "/v1/admin/analytics/health",
   /** POST `{ q }` (UserSearchRequest): the query is often an email, so it goes in the body, never the URL (router logs keep URLs). */
-  usersSearch: "/v1/admin/analytics/users/search", // plan step 14, not built yet
-  user: "/v1/admin/analytics/users/:uid", // plan step 14, not built yet
-  userTimeline: "/v1/admin/analytics/users/:uid/timeline", // plan step 14, not built yet
+  usersSearch: "/v1/admin/analytics/users/search",
+  user: "/v1/admin/analytics/users/:uid",
+  userTimeline: "/v1/admin/analytics/users/:uid/timeline",
   revealText: "/v1/admin/analytics/users/:uid/texts/:requestId/reveal",
   rulesVsAi: "/v1/admin/analytics/rules-vs-ai",
   whoWhere: "/v1/admin/analytics/who-where",
@@ -341,7 +341,10 @@ export interface UserDetail extends UserRef {
   words: { today: number; month: number; monthLimit: number | null };
   checks: { last7: number; last28: number };
   health: { score: number; deductions: HealthDeduction[] } | null;
+  /** Owner/admin only; empty for an analyst, with `ipHistoryRedacted: true`. */
   ipHistory: IpLocation[];
+  /** True when the caller's role may not see raw IPs (analyst): `ipHistory` is empty on purpose. */
+  ipHistoryRedacted?: boolean;
   riskFlags: RiskFlag[];
   feedback: FeedbackItem[];
 }

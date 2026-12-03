@@ -101,7 +101,7 @@ export function estimateCostUsd(model: string, tokens: number): number | null {
 
 type Rows = Record<string, unknown>[];
 
-function isMissingTable(err: unknown): boolean {
+export function isMissingTable(err: unknown): boolean {
   const e = err as { code?: number; message?: string };
   return e.code === 404 || /Not found: Table/i.test(e.message ?? '');
 }

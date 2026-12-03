@@ -100,7 +100,9 @@ function Summary({ d }: { d: UserDetail }) {
 function IpHistory({ d }: { d: UserDetail }) {
   return (
     <Section id="ips" title="IP and location history" subtitle="Raw IPs are safety data: use them for abuse and support only">
-      {d.ipHistory.length === 0 ? (
+      {d.ipHistoryRedacted ? (
+        <p className="empty">Raw IPs are shown to owner and admin only.</p>
+      ) : d.ipHistory.length === 0 ? (
         <p className="empty">No requests recorded.</p>
       ) : (
         <div className="table-wrap">

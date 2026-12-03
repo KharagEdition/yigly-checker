@@ -188,3 +188,23 @@ describe('CORS', () => {
     expect((await preflight('/v1/grammar/check', 'https://dash.example.org')).headers['access-control-allow-origin']).toBeUndefined();
   });
 });
+
+describe('user drill-down through the app', () => {
+  it('is mounted behind staff sign-in: 401 without a token, 403 for a non-staff user', async () => {
+    const ip = nextIp();
+    expect((await request(app).post(`${BASE}/users/search`).set('X-Forwarded-For', ip).send({ q: '' })).status).toBe(401);
+    const user = await request(app).get(`${BASE}/users/u9`).set('X-Forwarded-For', ip).set('Authorization', 'Bearer tok-u1');
+    expect(user.status).toBe(403);
+  });
+
+  it('staff reach the routes (503 here: no BigQuery in tests), body and query still validated first', async () => {
+    const ip = nextIp();
+    const search = await request(app).post(`${BASE}/users/search`).set('X-Forwarded-For', ip).set('Authorization', 'Bearer tok-a1').send({ q: 'pema@' });
+    expect(search.status).toBe(503);
+    expect(search.body.error.code).toBe('ANALYTICS_UNAVAILABLE');
+    const bad = await request(app).post(`${BASE}/users/search`).set('X-Forwarded-For', ip).set('Authorization', 'Bearer tok-a1').send({ q: 1 });
+    expect(bad.status).toBe(422);
+    const timeline = await request(app).get(`${BASE}/users/u9/timeline?cursor=nope`).set('X-Forwarded-For', ip).set('Authorization', 'Bearer tok-o1');
+    expect(timeline.status).toBe(422);
+  });
+});
