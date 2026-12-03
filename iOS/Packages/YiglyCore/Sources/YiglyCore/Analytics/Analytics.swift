@@ -358,8 +358,15 @@ public extension Profile {
     /// == true`) and the backend (`allowsPersonalData`: no profile means the age is unknown).
     var analyticsConsent: Bool { ageGroup != "under_18" && consent?.analytics == true }
 
+    /// Under-18s can never allow research use: the switch is shown off and cannot be changed
+    /// (the backend refuses it too).
+    var researchLocked: Bool { ageGroup == "under_18" }
+
     /// The Privacy switches as shown: the saved choices, or all off when none were saved.
+    /// Research is always off under 18.
     var shownConsent: Consent {
-        consent ?? Consent(analytics: false, marketing: false, research: false)
+        var shown = consent ?? Consent(analytics: false, marketing: false, research: false)
+        if researchLocked { shown.research = false }
+        return shown
     }
 }

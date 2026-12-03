@@ -372,6 +372,21 @@ impl ApiClient {
         Ok(interface_language_of(&data).map(str::to_string))
     }
 
+    /// `GET /v1/user/profile`: the account's "Help improve Yigly" (research) choice, nothing else.
+    pub async fn research_consent(&self) -> Result<ResearchConsent, ApiError> {
+        self.signed_in_or_err()?;
+        let (data, _) = self.send(reqwest::Method::GET, "/v1/user/profile", None, None).await?;
+        Ok(research_consent_of(&data))
+    }
+
+    /// `PUT /v1/user/profile` with only `consent.research`; answers the choice as saved (the server
+    /// keeps it off for under-18s).
+    pub async fn set_research_consent(&self, on: bool) -> Result<ResearchConsent, ApiError> {
+        self.signed_in_or_err()?;
+        let (data, _) = self.send(reqwest::Method::PUT, "/v1/user/profile", Some(&research_consent_body(on)), None).await?;
+        Ok(research_consent_of(&data))
+    }
+
     fn signed_in_or_err(&self) -> Result<(), ApiError> {
         if self.access().is_none() && self.tokens.lock().unwrap().refresh.is_none() {
             return Err(ApiError { message: "Sign in to Yigly to use this.".into(), code: Some("SIGNED_OUT".into()), status: None, details: None });
@@ -520,6 +535,26 @@ pub fn interface_language_of(data: &Value) -> Option<&str> {
     data.pointer("/profile/preferences/interfaceLanguage").and_then(Value::as_str).filter(|l| matches!(*l, "en" | "bo"))
 }
 
+/// The account's research consent as Settings shows it. `locked`: under 18, where it is always off.
+#[derive(Debug, Clone, Copy, Serialize, PartialEq, Eq)]
+pub struct ResearchConsent {
+    pub research: bool,
+    pub locked: bool,
+}
+
+/// Reads `{ profile }` from `/v1/user/profile`. No profile, or no saved choice, is off; under-18 is
+/// always off and locked, whatever is stored.
+pub fn research_consent_of(data: &Value) -> ResearchConsent {
+    let locked = data.pointer("/profile/ageGroup").and_then(Value::as_str) == Some("under_18");
+    let research = !locked && data.pointer("/profile/consent/research").and_then(Value::as_bool) == Some(true);
+    ResearchConsent { research, locked }
+}
+
+/// The body that changes only the research choice.
+fn research_consent_body(on: bool) -> Value {
+    serde_json::json!({ "consent": { "research": on } })
+}
+
 /// The path of `GET /v1/user/dictionary`, with `?since=` when this computer has a version.
 fn dictionary_path(since: Option<u64>) -> String {
     match since {
@@ -567,6 +602,25 @@ fn selection_body(text: &str, start: usize, end: usize) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn reads_the_research_choice() {
+        let p = |v: Value| research_consent_of(&serde_json::json!({ "profile": v }));
+        let adult_on = p(serde_json::json!({ "ageGroup": "25_34", "consent": { "research": true } }));
+        assert_eq!(adult_on, ResearchConsent { research: true, locked: false });
+        let adult_off = p(serde_json::json!({ "ageGroup": "25_34", "consent": { "research": false } }));
+        assert_eq!(adult_off, ResearchConsent { research: false, locked: false });
+        let minor = p(serde_json::json!({ "ageGroup": "under_18", "consent": { "research": true } }));
+        assert_eq!(minor, ResearchConsent { research: false, locked: true }, "under-18 is always off");
+        assert_eq!(p(Value::Null), ResearchConsent { research: false, locked: false }, "no profile yet");
+        assert_eq!(p(serde_json::json!({ "ageGroup": "35_44" })), ResearchConsent { research: false, locked: false });
+    }
+
+    #[test]
+    fn the_research_body_changes_only_that_choice() {
+        assert_eq!(research_consent_body(true), serde_json::json!({ "consent": { "research": true } }));
+        assert_eq!(research_consent_body(false), serde_json::json!({ "consent": { "research": false } }));
+    }
 
     #[test]
     fn reads_the_accounts_interface_language() {

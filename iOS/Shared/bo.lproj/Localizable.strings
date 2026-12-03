@@ -494,10 +494,12 @@
 "Anonymous usage, like which tools are used. Never your text." = "མིང་མེད་པའི་བེད་སྤྱོད་གནས་ཚུལ། ཁྱེད་ཀྱི་ཡི་གེ་ནམ་ཡང་མིན།";
 
 /* Used in ProfileView.swift */
-"Research on Tibetan writing" = "བོད་ཡིག་ཞིབ་འཇུག";
+/* AI draft 2026-12-03, native review pending: research consent wording. */
+"Help improve Yigly" = "Yigly ཡག་པོ་བཟོ་བར་རོགས།";
 
 /* Used in ProfileView.swift */
-"Let us use corrections you accept (without your name) to make Tibetan checks better." = "ཁྱེད་ཀྱིས་དང་ལེན་བྱས་པའི་བཟོ་བཅོས་ (མིང་མེད་པར་) བོད་ཡིག་ཞིབ་བཤེར་ཡག་པོ་བཟོ་བར་བེད་སྤྱོད་ཆོག";
+"Allow your writing to be used to train and improve Yigly. We never sell your data or share it with third parties." = "ཁྱེད་ཀྱི་ཡི་གེ་ Yigly སྦྱོང་བརྡར་དང་ཡག་པོ་བཟོ་བར་བེད་སྤྱོད་ཆོག ང་ཚོས་ཁྱེད་ཀྱི་གནས་ཚུལ་ནམ་ཡང་མི་འཚོང་། ཕྱོགས་གསུམ་པ་སུ་ལའང་མི་སྤྲོད།";
+"Always off for under-18s." = "ལོ་ ༡༨ མན་ལ་རྟག་ཏུ་བཀག་ཡོད།";
 
 /* Used in ProfileView.swift */
 "News and offers by email" = "གསར་འགྱུར་དང་ཕན་ཐོགས་གློག་འཕྲིན།";

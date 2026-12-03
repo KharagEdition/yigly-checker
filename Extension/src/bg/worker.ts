@@ -6,7 +6,8 @@ import { MinuteLimiter, ResultCache } from "./cache";
 import type { Dictionary } from "./dictionary";
 import type { ExtensionUploader } from "./rules-upload";
 import { tokens, type TokenStore } from "./tokens";
-import type { AccountState, AssistAccess, CheckReply, QuotaWords, TextRange, Tone, Versions, Voice, WorkerRequest, WorkerResult } from "./wire";
+import { researchConsentFrom } from "./wire";
+import type { AccountState, AssistAccess, CheckReply, QuotaWords, ResearchConsent, TextRange, Tone, Versions, Voice, WorkerRequest, WorkerResult } from "./wire";
 
 /** Feedback goes in as `web` until the backend has an `extension` platform value (plan §10.2). */
 export const FEEDBACK_PLATFORM = "web";
@@ -206,6 +207,15 @@ export function createWorker(deps: WorkerDeps) {
     return { ok: true, data: { signedIn: true, user, plan: q.data.quota?.plan, words: q.data.quota?.words } };
   }
 
+  /** The "Help improve Yigly" choice: read from the profile, or saved on its own (`{ consent: { research } }`). */
+  async function researchConsent(on?: boolean): Promise<WorkerResult<ResearchConsent>> {
+    const res =
+      on === undefined
+        ? await deps.api.call<{ profile?: unknown }>(ENDPOINTS.profile, "GET")
+        : await deps.api.call<{ profile?: unknown }>(ENDPOINTS.profile, "PUT", { consent: { research: on } });
+    return res.ok ? { ok: true, data: researchConsentFrom(res.data.profile) } : res;
+  }
+
   /** The personal dictionary's actions. Replies carry the word changed, never the list. */
   async function dictionaryAction(
     req: Extract<WorkerRequest, { action: "dictionaryAdd" | "dictionaryRemove" | "dictionarySync" | "dictionaryDismissed" | "dictionaryOffer" }>,
@@ -262,6 +272,10 @@ export function createWorker(deps: WorkerDeps) {
         return { ok: true, data: null };
       case "getAccount":
         return account();
+      case "getResearchConsent":
+        return researchConsent();
+      case "setResearchConsent":
+        return researchConsent(req.on);
       case "signIn":
         await deps.openTab(await deps.startSignIn());
         return { ok: true, data: null };

@@ -193,6 +193,9 @@ export const en = {
   "options.builtIn.blurb": "Yigly never runs on these sites, or on pages inside them. The list is part of the extension.",
   "options.privacy": "Privacy",
   "options.privacyPolicy": "Privacy policy",
+  "options.research": "Help improve Yigly",
+  "options.researchHint": "Allow your writing to be used to train and improve Yigly. We never sell your data or share it with third parties.",
+  "options.researchUnder18": "Always off for under-18s.",
   "options.reportSite": "Report a site where Yigly doesn't work",
   "options.saved": "Saved",
 

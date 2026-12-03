@@ -172,11 +172,17 @@ fun ChipGroup(content: @Composable () -> Unit) {
 
 /** A row that is one switch: the whole row toggles, and it is announced as a switch. */
 @Composable
-fun InkSwitchRow(title: String, description: String?, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+fun InkSwitchRow(
+    title: String,
+    description: String?,
+    checked: Boolean,
+    enabled: Boolean = true,
+    onCheckedChange: (Boolean) -> Unit
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
+            .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange)
             .padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -188,6 +194,7 @@ fun InkSwitchRow(title: String, description: String?, checked: Boolean, onChecke
         Switch(
             checked = checked,
             onCheckedChange = null,
+            enabled = enabled,
             colors = SwitchDefaults.colors(
                 // Switches that are on are blue (docs/design/COLORS.md).
                 checkedTrackColor = MaterialTheme.colorScheme.primary,

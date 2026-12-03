@@ -616,6 +616,28 @@ async fn account(app: App<'_>, handle: AppHandle) -> Result<Value, String> {
     Ok(serde_json::json!({ "plan": me.get("plan"), "tier": me.get("tier"), "unlimited": me.get("unlimited") }))
 }
 
+/// Settings → Account: the "Help improve Yigly" switch (the account's research consent). Only the
+/// Settings window may read or change it.
+#[tauri::command]
+async fn get_research_consent(app: App<'_>, window: tauri::WebviewWindow) -> Result<api::ResearchConsent, String> {
+    settings_window_only(&window)?;
+    app.api.research_consent().await.map_err(|e| e.message)
+}
+
+#[tauri::command]
+async fn set_research_consent(app: App<'_>, window: tauri::WebviewWindow, on: bool) -> Result<api::ResearchConsent, String> {
+    settings_window_only(&window)?;
+    app.api.set_research_consent(on).await.map_err(|e| e.message)
+}
+
+fn settings_window_only(window: &tauri::WebviewWindow) -> Result<(), String> {
+    if window.label() == SETTINGS {
+        Ok(())
+    } else {
+        Err("not_allowed".into())
+    }
+}
+
 /// Opens the sign-in page in the default browser and waits for it to come back on 127.0.0.1.
 #[tauri::command]
 async fn sign_in(handle: AppHandle, app: App<'_>) -> Result<UserInfo, String> {
@@ -896,6 +918,8 @@ pub fn run() {
             reset_pill,
             open_link,
             account,
+            get_research_consent,
+            set_research_consent,
             show_all_suggestions,
             rewrite,
             humanize,

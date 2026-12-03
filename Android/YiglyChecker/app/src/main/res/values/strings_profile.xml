@@ -121,8 +121,9 @@
     <string name="p_section_privacy">Privacy and data</string>
     <string name="p_consent_analytics">Help improve the app</string>
     <string name="p_consent_analytics_desc">Anonymous usage, like which tools are used. Never your text.</string>
-    <string name="p_consent_research">Research on Tibetan writing</string>
-    <string name="p_consent_research_desc">Let us use corrections you accept (without your name) to make Tibetan checks better.</string>
+    <string name="p_consent_research">Help improve Yigly</string>
+    <string name="p_consent_research_desc">Allow your writing to be used to train and improve Yigly. We never sell your data or share it with third parties.</string>
+    <string name="p_consent_research_under_18">Always off for under-18s.</string>
     <string name="p_consent_marketing">News and offers by email</string>
     <string name="p_consent_marketing_desc">A few emails a year. Unsubscribe any time.</string>
     <string name="p_devices">Your devices</string>
