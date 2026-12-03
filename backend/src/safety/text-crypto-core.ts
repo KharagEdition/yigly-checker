@@ -45,7 +45,7 @@ function aad(requestId: string, column: string): Buffer {
 export function encryptWithKeys(keys: TextKeys, plain: string | null, requestId: string, column: string): string | null {
   if (plain === null) return null;
   const iv = randomBytes(IV_BYTES);
-  const cipher = createCipheriv('aes-256-gcm', keys.current.key, iv);
+  const cipher = createCipheriv('aes-256-gcm', keys.current.key, iv, { authTagLength: TAG_BYTES });
   cipher.setAAD(aad(requestId, column));
   const ct = Buffer.concat([cipher.update(plain, 'utf8'), cipher.final()]);
   return Buffer.concat([iv, ct, cipher.getAuthTag()]).toString('base64');
@@ -64,7 +64,7 @@ export function decryptWithKeys(
   if (!key) throw new Error(`No key for version ${version}`);
   const buf = Buffer.from(enc, 'base64');
   if (buf.length < IV_BYTES + TAG_BYTES) throw new Error('Ciphertext too short');
-  const decipher = createDecipheriv('aes-256-gcm', key, buf.subarray(0, IV_BYTES));
+  const decipher = createDecipheriv('aes-256-gcm', key, buf.subarray(0, IV_BYTES), { authTagLength: TAG_BYTES });
   decipher.setAAD(aad(requestId, column));
   decipher.setAuthTag(buf.subarray(buf.length - TAG_BYTES));
   return Buffer.concat([decipher.update(buf.subarray(IV_BYTES, buf.length - TAG_BYTES)), decipher.final()]).toString('utf8');
