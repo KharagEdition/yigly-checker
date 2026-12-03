@@ -3980,49 +3980,52 @@
   "rules": ""
  },
  {
-  "id": "num-17-fix-1",
+  "id": "num-17-flag-rt-1",
   "rule": "NEW-NUM-17",
-  "kind": "fix",
+  "kind": "flag",
   "input": "ང་འཛིན་གྲྭ་ལྔ་བ་ཡིན།",
   "expected": "ང་འཛིན་གྲྭ་ལྔ་པ་ཡིན།",
   "why": "An ordinal is the number + པ (always པ, also after a vowel), \"first\" is དང་པོ, and in a date the month is an ordinal.",
   "source": "claude-draft",
   "status": "draft",
+  "note": "2026-12-03: a card, not a fix: published Amdo writing uses བ after a vowel (real-text sweep).",
   "file": "numbers.jsonl",
   "pass": true,
   "got": "ང་འཛིན་གྲྭ་ལྔ་པ་ཡིན།",
   "reason": "",
-  "rules": "NEW-NUM-17=auto"
+  "rules": "NEW-NUM-17=flag"
  },
  {
-  "id": "num-17-fix-2",
+  "id": "num-17-flag-rt-2",
   "rule": "NEW-NUM-17",
-  "kind": "fix",
+  "kind": "flag",
   "input": "ཁོ་དང་བོ་ཐོབ་སོང་།",
   "expected": "ཁོ་དང་པོ་ཐོབ་སོང་།",
   "why": "An ordinal is the number + པ (always པ, also after a vowel), \"first\" is དང་པོ, and in a date the month is an ordinal.",
   "source": "claude-draft",
   "status": "draft",
+  "note": "2026-12-03: a card, not a fix: published Amdo writing uses བ after a vowel (real-text sweep).",
   "file": "numbers.jsonl",
   "pass": true,
   "got": "ཁོ་དང་པོ་ཐོབ་སོང་།",
   "reason": "",
-  "rules": "NEW-NUM-17=auto"
+  "rules": "NEW-NUM-17=flag"
  },
  {
-  "id": "num-17-fix-3",
+  "id": "num-17-flag-rt-3",
   "rule": "NEW-NUM-17",
-  "kind": "fix",
+  "kind": "flag",
   "input": "ལེའུ་བཞི་བའི་ནང་དཔེ་རིས་ཡོད།",
   "expected": "ལེའུ་བཞི་པའི་ནང་དཔེ་རིས་ཡོད།",
   "why": "An ordinal is the number + པ (always པ, also after a vowel), \"first\" is དང་པོ, and in a date the month is an ordinal.",
   "source": "claude-draft",
   "status": "draft",
+  "note": "2026-12-03: a card, not a fix: published Amdo writing uses བ after a vowel (real-text sweep).",
   "file": "numbers.jsonl",
   "pass": true,
   "got": "ལེའུ་བཞི་པའི་ནང་དཔེ་རིས་ཡོད།",
   "reason": "",
-  "rules": "NEW-NUM-17=auto"
+  "rules": "NEW-NUM-17=flag"
  },
  {
   "id": "num-17-flag-1",

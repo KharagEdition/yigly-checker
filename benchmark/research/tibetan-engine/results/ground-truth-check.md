@@ -1,7 +1,7 @@
 # Tibetan ground-truth check
 
-File: C:\@work_file\@Kharag_Edition\Yigly_Checker\yigly-checker\.claude\worktrees\tib-round4\benchmark\data\grammar\bo.jsonl  (734 cases; 0 with an expected the reviewer changed, listed at the end)
-The model's answer is the ground-truth fix, so this measures only our code. Run 2026-12-03T15:40:05.072Z.
+File: C:\@work_file\@Kharag_Edition\Yigly_Checker\yigly-checker\.claude\worktrees\tib-realtext\benchmark\data\grammar\bo.jsonl  (734 cases; 0 with an expected the reviewer changed, listed at the end)
+The model's answer is the ground-truth fix, so this measures only our code. Run 2026-12-03T16:32:59.326Z.
 
 ## Whole text
 | Check | Result |

@@ -176,12 +176,14 @@ function detectOrdinals(ctx: RuleContext): RuleFinding[] {
     if ((s.t === 'བ' || s.t === 'བའི') && (UNIT_SET.has(p.t) || p.t === 'བཅུ')) {
       // WHY: "ལུག་གསུམ་བ་གཉིས" (three sheep, two cows): a counted or named cow follows the number.
       if (s.t === 'བ' && n && (isCardinal(n.t) || COW_NEXT.has(n.t))) continue;
-      out.push(auto('NEW-NUM-17', s.s, s.s + 1, 'པ', 'spelling', 'ordinal_form', 'An ordinal is the number + པ, always པ (also after a vowel): བཞི་པ, ལྔ་པ, བཅུ་པ.'));
+      // a card, not a fix: published Amdo writing spells the ordinal with བ after a vowel (ལྔ་བ, བཞི་བའི) about a third
+      // of the time (real-text sweep, 2026-12-03); the standard is པ
+      out.push(flag('NEW-NUM-17', s.s, s.s + 1, ['པ'], 'spelling', 'ordinal_form', 'The standard ordinal is the number + པ, also after a vowel: བཞི་པ, ལྔ་པ, བཅུ་པ (བ is a regional spelling).'));
       continue;
     }
     // དང་བོ → དང་པོ
     if (p.t === 'དང' && /^བོ(འི|ར|ས)?$/.test(s.t)) {
-      out.push(auto('NEW-NUM-17', s.s, s.s + 1, 'པ', 'spelling', 'ordinal_form', '"First" is དང་པོ, with པ.'));
+      out.push(flag('NEW-NUM-17', s.s, s.s + 1, ['པ'], 'spelling', 'ordinal_form', 'The standard spelling of "first" is དང་པོ, with པ (དང་བོ is a regional spelling).'));
       continue;
     }
     // heading word + གཅིག་པ → དང་པོ
