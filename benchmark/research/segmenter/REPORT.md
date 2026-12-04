@@ -3,6 +3,10 @@
 Research run on 2026-10-26. Summary of the findings; the decision and how it fits the product are in
 [`docs/ai-models/TIBETAN-GRAMMAR-ENGINE.md`](../../../docs/ai-models/TIBETAN-GRAMMAR-ENGINE.md) section 7.
 
+> **Update 2026-12-04:** the production segmenter now exists in `backend/src/utils/tibetan/segmenter/`.
+> It is measured against hand-segmented text (Nanhai corpus) in [`RESULTS.md`](RESULTS.md). This report is the
+> October research and is kept as it was.
+
 ## Recommendation
 
 Build our own JavaScript segmenter if one is ever needed, and keep the syllable diff as the ground truth for
