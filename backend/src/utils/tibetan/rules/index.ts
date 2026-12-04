@@ -8,6 +8,7 @@ import { ORDER_RULES } from './order';
 import { HONORIFIC_RULES } from './honorifics';
 import { NUMBER_RULES } from './numbers';
 import { SENTENCE_RULES } from './sentence';
+import { WORD_SPELLING_RULES } from './word-spelling';
 
 /** Every rule, in priority order: when two findings overlap, the earlier rule wins. */
 export const ALL_RULES: ReadonlyArray<TibetanRule> = [
@@ -21,4 +22,5 @@ export const ALL_RULES: ReadonlyArray<TibetanRule> = [
   ...ORDER_RULES,
   ...SENTENCE_RULES,
   ...LATE_ORTH_RULES,
+  ...WORD_SPELLING_RULES,
 ];
