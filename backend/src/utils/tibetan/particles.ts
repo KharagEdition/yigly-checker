@@ -119,6 +119,8 @@ const NOUN_ENDINGS = new Set(['མོ', 'བོ', 'བམ', 'མམ']);
  * Classical forms after ར (གྱུར་ཏོ) are accepted separately below.
  */
 const DA_DRAG_WORDS = new Set(['ཀུན']);
+/** The first syllable of a Chinese place name that ends in ཅིང (པེ་ཅིང, ནན་ཅིང, ཏུང་ཅིང). */
+const CING_PLACE_STARTS = new Set(['པེ', 'ནན', 'ཏུང']);
 const DA_DRAG_FORMS = new Set(['ཏུ', 'ཀྱང', 'ཅིང', 'ཏེ', 'ཅེས', 'ཅིག', 'ཏོ', 'ཏམ']);
 const isDaDragForm = (prev: string, tok: string): boolean => DA_DRAG_WORDS.has(prev) && DA_DRAG_FORMS.has(tok);
 
@@ -183,6 +185,8 @@ function isLexicalException({ kind, prev, tok, next, next2, before2, atEnd, next
     // WHY: རུ is also "horn" and "wing, division": གཡག་རུ yak horn, དབུས་རུ, རུ་ཁག team, རུ་སྦལ turtle.
     if (tok === 'རུ' && (BEFORE_RU_WORD.has(prev) || (next !== null && AFTER_RU_WORD.has(next)))) return true;
   }
+  // པེ་ཅིང Beijing, ནན་ཅིང Nanjing, ཏུང་ཅིང Tokyo: Chinese place names, not a connective (real-text sweep, 2026-12-03)
+  if (kind === 'connective' && tok === 'ཅིང' && CING_PLACE_STARTS.has(prev)) return true;
   if (kind === 'concessive') {
     if (prev === 'འོན') return true; // འོན་ཀྱང however
     if (tok === 'ཡང') {

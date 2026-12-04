@@ -381,6 +381,8 @@ function detectLadonSu(ctx: RuleContext): RuleFinding[] {
     // སློབ་གྲྭར་སུ་འགྲོ "who goes to school" (reviewer, 2026-12-02): a place that already carries the joined la-don ར
     // cannot take a second one, so སུ is "who". Only for a known place: སྐོར, ཁྱེར, བར end in ར and do take a la-don.
     if (p.t.length > 1 && p.t.endsWith('ར') && finalClass(p.t.slice(0, -1)) === 'V' && placeEndingAt(ctx, p.i, p.t.slice(0, -1)) >= 0) continue;
+    // ཨུ་རུ་སུ Russia (real-text sweep, 2026-12-03)
+    if (p.t === 'རུ' && ctx.prev(p.i)?.t === 'ཨུ') continue;
     // ལས་ཁུང་སུ is a misspelled ལས་ཁུངས་སུ "to the office": the spelling is wrong, not the particle
     if (p.t === 'ཁུང' && ctx.prev(p.i)?.t === 'ལས') continue;
     const want = ladonFor(cls);
@@ -439,10 +441,16 @@ function detectConnective(ctx: RuleContext): RuleFinding[] {
     const want = connectiveFor(cls);
     if (want === s.t) continue;
     const n = ctx.next(s.i);
+    // after a clause particle (མཚོན་ན་ཤིང་བཟོ "for example, carpentry"), "now" (ད་ལྟ་ཤིང་…) or a genitive phrase
+    // (སྐྱབས་འགྲོའི་ཚོགས་ཞིང "the field of merit"), a connective cannot follow: this is the noun (real-text sweep, 2026-12-03)
+    if (LEX.CLAUSE_PARTICLES_BEFORE_NOUN.has(p.t) || (p.t === 'ལྟ' && ctx.prev(p.i)?.t === 'ད')) continue;
+    // …but ཀྱི / གི before an auxiliary is the verb linker (སྤྲོད་ཀྱི་ཡོད་ཞིང → ཅིང), not a genitive
+    const pp = ctx.prev(p.i);
+    if (pp && (/འི$/.test(pp.t) || (LEX.GENITIVE_FORMS.has(pp.t) && !LEX.AUXILIARIES.has(p.t)))) continue;
     // ཞིང་ཁ field, ཤིང་ཏོག fruit, ཤིང་གི "of the wood", ཤིང་ཆེན་པོ: the noun with its compound part, case or adjective
     // …unless that ཁ starts the next word: འཇུག་ཞིང་ཁ་པར "… and the phone"
     const khaWord = n?.t === 'ཁ' && LEX.AFTER_KHA_WORD.has(ctx.next(n.i)?.t ?? '');
-    if (n && LEX.AFTER_FIELD_OR_WOOD.has(n.t) && !khaWord) continue;
+    if (n && (LEX.AFTER_FIELD_OR_WOOD.has(n.t) || LEX.AFTER_FIELD_OR_WOOD.has(n.t.replace(/འི$/, ''))) && !khaWord) continue;
     // མེ་ཤིང firewood, ལྗོན་ཤིང tree, ས་ཞིང farmland
     if (LEX.BEFORE_FIELD_OR_WOOD.has(p.t)) continue;
     // ཁོའི་ཞིང "his field", གསུམ་ཤིང, དེ་ཤིང: a genitive, number or demonstrative comes before a noun
@@ -540,13 +548,19 @@ function detectIndefinite(ctx: RuleContext): RuleFinding[] {
     if (CASE_PARTICLES.has(p.t) || /འི$/.test(p.t)) continue;
     // ལན་ཅིག once, ཁ་ཅིག some, ཐབས་ཅིག together: ཅིག is "one" in a fixed word; ཅིག་ཤོས the other, ཅིག་ཅར at once
     if (s.t === 'ཅིག' && (LEX.BEFORE_FIXED_CIG.has(p.t) || (n && LEX.AFTER_CIG_WORD.has(n.t)))) continue;
+    // གྱུར་ཅིག "may it be": གྱུར kept the old silent ད (da-drag), so the classical wish particle after it is ཅིག
+    // (བཀྲ་ཤིས་པར་གྱུར་ཅིག, real-text sweep 2026-12-03)
+    if (s.t === 'ཅིག' && p.t === 'གྱུར') continue;
     // ཞིག་རལ ruin, ཞིག་གསོ repair, ཁང་པ་ཞིག་སོང "the house fell down": the verb, not "a"
     if (s.t === 'ཞིག' && n && LEX.AFTER_ZHIG_VERB.has(n.t)) continue;
     // ཅིག་ཅིག / ཞིག་ཞིག: a doubled or misspelled word, not one particle after another
     if (p.t === 'ཅིག' || p.t === 'ཞིག' || p.t === 'ཤིག') continue;
     // a written ཞིག is the everyday form many writers use after every letter (the reviewed data has it after ག):
-    // a flag. A written ཅིག or ཤིག in the wrong place has no such excuse.
-    out.push(finding('CASE-10', s.t === 'ཞིག' ? 'flag' : 'auto', s.s, s.e, [want], 'indefinite_allomorph', `After ${afterWhat(cls)} the particle is ${want}, not ${s.t}.`));
+    // a flag. So is a written ཅིག after a vowel or ང ན མ ར ལ: spoken Tibetan says ཅིག ("a, one": ང་ཅིག, ཡག་པོ་ཅིག) and
+    // writing in the spoken style keeps it (a third of the real-text hits, 2026-12-03). ཅིག after ས (the reviewed
+    // data corrects ལག་རྟགས་ཅིག → ཤིག) and a misplaced ཤིག are fixed.
+    const casual = s.t === 'ཞིག' || (s.t === 'ཅིག' && cls !== 'ས');
+    out.push(finding('CASE-10', casual ? 'flag' : 'auto', s.s, s.e, [want], 'indefinite_allomorph', `After ${afterWhat(cls)} the particle is ${want}, not ${s.t}.`));
   }
   return out;
 }
@@ -578,6 +592,8 @@ function detectNominaliser(ctx: RuleContext): RuleFinding[] {
     if (s.t.length === 1 && !(n && AFTER_NOMINALISED_VERB.has(n.t))) continue;
     // ཆགས་བར་དུ "until it forms": བར is "until", not the nominaliser with a la-don
     if (s.t === 'བར' && n && (n.t === 'དུ' || n.t === 'ལ')) continue;
+    // ཐོན་སྐྱེད་བར་ཁྱད "the gap in production", བར་ཆད obstacle: བར starts a noun (real-text sweep, 2026-12-03)
+    if (s.t === 'བར' && n && LEX.AFTER_BAR_NOUN.has(n.t)) continue;
     out.push(finding('CASE-14', 'auto', s.s, s.e, [other], 'nominalizer_allomorph', `After a verb ending in ${isOpen(cls) ? 'a vowel (or འ)' : cls} the nominaliser is ${wantB ? 'བ' : 'པ'}, not ${wantB ? 'པ' : 'བ'}.`));
   }
   return out;
