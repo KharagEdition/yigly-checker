@@ -25,6 +25,9 @@ const KNOWN: Record<string, string> = {
   // same output on the reviewed texts again: the injection-test fixes (ཤིན་ཏུ, ཡིན་ལམ།, ངེས་ལོ།, a card for བལྟས་དེ།) touch
   // mistakes the benchmark does not have
   '2026-12-04': '777de2d3e1909f5a',
+  // same output on the reviewed texts: the ergative before a shad, the closers and the final-particle cards only touch
+  // writing the benchmark does not have
+  '2026-12-04b': '777de2d3e1909f5a',
 };
 
 describe('Tibetan rules version', () => {

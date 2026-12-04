@@ -65,6 +65,29 @@ const FINAL_ADJECTIVE_STEMS = words(`
   ངེས མཚུངས མངོན སྣང འདྲ ལྡན
 `);
 
+
+/**
+ * Words that are not verbs but close a sentence in written prose, so a sentence-final particle can follow them
+ * directly: numbers (…གསུམ་མོ། "they are three"), plural / list markers (རྣམས་སོ། དག་གོ། སོགས་སོ།), ཙམ (ཙམ་མོ།), the
+ * quotation ཞེས (ཞེས་སོ།) and ལྟར / བཞིན / ཕྱིར / ཆེད (ལྟར་རོ། ཕྱིར་རོ།). The injection test on published text (2026-12-04)
+ * found the particle after them unchecked. Not predicates: nothing else treats them as verbs. After a number a final
+ * ལོ is left alone (ལོ "year"); a final བོ / མོ after them may be "the N" (ལྔ་བོ) and only gets a card.
+ */
+export const FINAL_CLOSERS: ReadonlySet<string> = words(`
+  གཅིག གཉིས གསུམ བཞི ལྔ དྲུག བདུན བརྒྱད དགུ བཅུ བརྒྱ སྟོང ཁྲི འབུམ
+  རྣམས དག སོགས ཙམ ཞེས ལྟར བཞིན ཕྱིར ཆེད
+`);
+/** The number words of FINAL_CLOSERS: a ལོ after them is "year", not a particle. */
+export const NUMBER_CLOSERS: ReadonlySet<string> = words('གཅིག གཉིས གསུམ བཞི ལྔ དྲུག བདུན བརྒྱད དགུ བཅུ བརྒྱ སྟོང ཁྲི འབུམ');
+
+/**
+ * Words after which a final བོ / མོ that has the wrong form is surely the particle, not a word ending, but the
+ * rules still only offer a card: the closers (ལྔ་བོ may be "the five") and stative verbs that do not form an
+ * adjective in བོ / མོ (ངེས་མོ། → ངེས་སོ།). After an adjective stem བོ / མོ is the adjective itself (བཟང་བོ "good",
+ * a name བཟང་མོ, འདྲ་བོ "alike"), so nothing is said there.
+ */
+export const FINAL_CARD_ANCHORS: ReadonlySet<string> = new Set([...words('ངེས མཚུངས མངོན སྣང ལྡན'), ...FINAL_CLOSERS]);
+
 /** Every single-syllable form in the verb table: stems, variants, honorific counterparts, class keys. */
 function tableForms(): Set<string> {
   const out = new Set<string>();
