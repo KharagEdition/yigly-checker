@@ -94,8 +94,11 @@ final class AssistantModel: ObservableObject {
     /// Review's check and its fixes (YiglyCore, tested); `checkPhase` mirrors its phase.
     private var review: ReviewSession!
     /// The Tibetan grammar rules on this device (JavaScriptCore, about 1–2 MB once loaded): their
-    /// fixes show while the AI check runs. Loaded on the first Tibetan check, freed by `releaseRules`.
-    private let rules = TibetanRules(bundle: .main)
+    /// fixes show while the AI check runs. Loaded on the first check (Tibetan or English), freed by `releaseRules`.
+    private let rules: TibetanRules
+    /// A few English rules of our own (a/an, "the the", capitals, spacing), in the same JS context as
+    /// the Tibetan rules: offline sure fixes (YiglyCore `EnglishRules`, tested).
+    private let englishRules: EnglishRules
     /// English grammar rules on the server (`/v1/grammar/quick`; Harper does not fit in the keyboard's
     /// memory): only changed English sentences, after a 2 s pause or 8 words, cached for the session.
     private var english: EnglishQuickCheck!
@@ -121,6 +124,10 @@ final class AssistantModel: ObservableObject {
     init(api: APIClient, preferencesStore: SharedPreferencesStore = SharedPreferencesStore(),
          analytics: Analytics = .shared) {
         self.api = api
+        let rules = TibetanRules(bundle: .main)
+        self.rules = rules
+        let englishRules = EnglishRules(sharing: rules)
+        self.englishRules = englishRules
         self.preferencesStore = preferencesStore
         self.analytics = analytics
         let dictionary = ReviewDictionary(sync: DictionarySync(remote: api))
@@ -145,11 +152,14 @@ final class AssistantModel: ObservableObject {
             // of the same text has started, so the device rules' answer is final for the upload at
             // once (only the Tibetan rules run here; the server's English answer is not uploaded).
             // The spelling alerts are found on this device and are never uploaded or sent.
-            instant: { [weak self, speller] text in
+            // This device's English rules are not uploaded either.
+            instant: { [weak self, speller, englishRules] text in
                 let tibetan = await self?.rulesAnswer(text, settle: .aiCheck)
                 let english = await english.check(text)
+                let own = await englishRules.fixes(text, includeUnfinished: true)
                 let spelling = SpellingAlerts.find(in: text, checker: speller, includeUnfinished: true)
-                return InstantAnswer.merge(text, tibetan: tibetan, english: english, spelling: spelling)
+                return InstantAnswer.merge(text, tibetan: tibetan, english: english, englishRules: own,
+                                           spelling: spelling)
                     .map(dictionary.filtered)
             },
             events: { [analytics] event, props in analytics.track(event, props, screen: Self.screen) },
@@ -159,11 +169,12 @@ final class AssistantModel: ObservableObject {
                              english: english,
                              // The word still being typed is not judged.
                              spelling: { [speller] in SpellingAlerts.find(in: $0, checker: speller, includeUnfinished: false) },
+                             englishRules: { [englishRules] in await englishRules.fixes($0, includeUnfinished: false) },
                              filter: dictionary.filtered)
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
         uploader = RulesUploader(
             appVersion: version,
-            // Only the Tibetan rules run on this device: English paragraphs were not checked here.
+            // Only the Tibetan rules' results are uploaded: this device's English rules are not.
             languages: [.bo],
             send: { [api] in try await api.uploadRulesResults($0) },
             isOnline: { [weak self, network] in network.isOnline && (self?.host?.hasFullAccess ?? false) },
@@ -598,9 +609,9 @@ final class AssistantModel: ObservableObject {
             let server = review.isServerRules(correction)
             var subject = FeedbackSubject(key: "rules~\(correction.id)", feature: .grammar,
                                           call: server ? review.call : nil, inputText: review.source?.text,
-                                          // A spelling alert is English (the phone's spell checker).
+                                          // A spelling alert or an English rule's fix is English.
                                           language: server ? review.output?.language
-                                              : SpellingAlerts.isAlert(correction) ? "en" : "bo",
+                                              : InstantAnswer.language(of: correction),
                                           suggestion: .init(original: correction.original,
                                                             replacement: correction.replacement,
                                                             type: correction.errorType))
