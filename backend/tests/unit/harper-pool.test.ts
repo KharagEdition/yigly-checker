@@ -173,6 +173,17 @@ describe('HarperPool', () => {
     expect((await c)[0]!.message).toBe('c');
   });
 
+  // Regression (2026-12-04): a worker that died while loading was started again at once, in a loop.
+  it('a worker that exits before it is ready counts as a load failure, not a restart loop', async () => {
+    const { pool, workers } = setup();
+    const a = pool.lint('a').catch((e) => e);
+    workers[0]!.emit('exit', 1);
+    expect(((await a) as Error).message).toMatch(/could not load/);
+    expect(workers).toHaveLength(1);
+    await expect(pool.lint('b')).rejects.toThrow(/could not load/);
+    expect(workers).toHaveLength(1);
+  });
+
   it('spreads texts over several workers', async () => {
     const { pool, workers } = setup({ workers: 2 });
     const all = [pool.lint('a'), pool.lint('b'), pool.lint('c')];

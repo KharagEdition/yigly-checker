@@ -127,6 +127,8 @@ export const quickService = {
     const read = { tibetan: false, english: false };
     const lintRun = async (run: Run): Promise<void> => {
       hasEnglish = true;
+      // One run refused (busy, failing): the answer is refused anyway, so the others are not queued.
+      if (englishSkipped) return;
       try {
         const lints = await (await getLinter()).lint(run.text);
         // As the clients' basicCheck (shared/basic-check/basic.ts harperFindings): a run that starts

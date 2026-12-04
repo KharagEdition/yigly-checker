@@ -179,6 +179,22 @@ describe('POST /v1/grammar/quick', () => {
     expect(ok.englishSkipped).toBe(false);
   });
 
+  // Regression (2026-12-04): after one refused run, every other English run still queued (up to 20,
+  // each waiting up to HARPER_MAX_WAIT_MS) for an answer that is refused anyway.
+  it('Harper busy: the other English runs of a mixed text are not queued', async () => {
+    let asked = 0;
+    const counting = async (): Promise<Linter> => ({
+      lint: async (): Promise<LintLike[]> => {
+        asked++;
+        throw new HarperBusyError();
+      },
+    });
+    const text = `I ate a apple today. ${TIBETAN[1]} We went to the shop yesterday. ${TIBETAN[1]} They like the new house.`;
+    const q = await realCheck(text, 't', counting);
+    expect(q.englishSkipped).toBe(true);
+    expect(asked).toBe(1);
+  });
+
   it('English after Tibetan mid-sentence keeps its lowercase first word (as the clients)', async () => {
     const capitals = jest.fn(async (): Promise<Linter> => ({
       lint: async (t: string): Promise<LintLike[]> => {

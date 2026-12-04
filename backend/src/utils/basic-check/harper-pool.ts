@@ -244,6 +244,8 @@ export class HarperPool {
   /** A worker crashed or exited: its text fails, and a new worker starts if texts are waiting. */
   private onGone(slot: Slot, err: Error): void {
     if (slot.dead) return;
+    // Gone before it was ready: a load failure (cool down), never a restart loop.
+    if (!slot.ready) return this.loadFailed(slot, err.message);
     logger.warn('Harper worker stopped', { err: err.message });
     this.drop(slot, err);
     if (this.high.length + this.low.length) this.fill();
