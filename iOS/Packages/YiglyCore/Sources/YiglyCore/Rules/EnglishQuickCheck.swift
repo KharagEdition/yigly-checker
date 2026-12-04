@@ -7,8 +7,10 @@ import Foundation
 /// (`TibetanRules`, JavaScriptCore).
 ///
 /// When it calls, and what it sends, is `QuickCheckThrottle`: never per word (a 2-second pause or 8
-/// finished words), only English sentences it has no answer for, one call at a time, cached per
-/// sentence for the session, back-off after errors, nothing queued offline. This class only runs
+/// finished words), only when there is enough text (finished sentences, at least 6 English words;
+/// the sentence being typed after a 5-second pause), only English sentences it has no answer for,
+/// one call at a time, cached per sentence for the session, back-off after errors (at least the
+/// server's `Retry-After` on a 503 `RULES_BUSY`), nothing queued offline. This class only runs
 /// the timer and the calls. The personal dictionary words that occur in the sent text go with it,
 /// and the server leaves them alone (the caller filters the answer on the device too).
 ///
@@ -60,13 +62,18 @@ public final class EnglishQuickCheck {
         run(throttle.fire(now: now()))
     }
 
-    /// The Review panel opened on `text`: sends its new English sentences now (no pause), waits for
-    /// the answer, and returns what is known about the text. Cached sentences are not sent again;
-    /// during a back-off nothing is sent and the cache answers.
+    /// The Review panel opened on `text`: sends its new English sentences now (no pause, any length,
+    /// finished or not: the AI check reads the text then anyway), waits for the answer, and returns
+    /// what is known about the text. Cached sentences are not sent again; during a back-off nothing
+    /// is sent and the cache answers.
     public func check(_ text: String) async -> QuickCheckAnswer? {
-        _ = throttle.textChanged(text, now: now())
-        run(throttle.fire(now: now()))
+        run(throttle.checkNow(text, now: now()))
         await call?.value
+        // A typing call that was on its way sent only finished sentences: the rest goes now.
+        if throttle.inFlight == nil, throttle.hasUncached(text) {
+            run(throttle.checkNow(text, now: now()))
+            await call?.value
+        }
         return throttle.answer(for: text)
     }
 
@@ -111,7 +118,9 @@ public final class EnglishQuickCheck {
                 if self.throttle.completed(batch, with: response, now: self.now()) { self.onAnswer?() }
             } catch {
                 guard !Task.isCancelled else { return }
-                self.throttle.failed(batch, now: self.now())
+                // 503 RULES_BUSY: wait at least as long as the server asks; cache nothing.
+                let retryAfter = (error as? RulesBusyError).map { UInt64($0.retryAfterSeconds) * 1_000_000_000 }
+                self.throttle.failed(batch, now: self.now(), retryAfterNanos: retryAfter)
             }
             self.armTimer()
         }
@@ -130,20 +139,42 @@ public final class EnglishQuickCheck {
     }
 }
 
-/// The instant answer of a text: the Tibetan rules on this device and the server's English rules
-/// (`EnglishQuickCheck`), in the grammar check's shape (`engine: "rules"`), offsets in `text`.
+/// The instant answer of a text: the Tibetan rules on this device, the server's English rules
+/// (`EnglishQuickCheck`), this device's own English rules (`EnglishRules`) and its spelling alerts
+/// (`SpellingAlerts`), in the grammar check's shape (`engine: "rules"`), offsets in `text`.
 public enum InstantAnswer {
-    /// Both answers as one; an English fix that overlaps a Tibetan one is dropped. nil when neither
-    /// has anything for `text`.
-    public static func merge(_ text: String, tibetan: GrammarCheckResponse?, english: QuickCheckAnswer?) -> GrammarCheckResponse? {
+    /// The answers as one. A fix that overlaps one before it in this order is dropped: Tibetan, the
+    /// server's English (Harper), this device's English rules, then the spelling alerts (the rules'
+    /// fix for a word replaces the alert on it). The device's answers need no server: they stay while
+    /// the server is busy or out of reach. nil when nothing has anything for `text`. `corrected` has
+    /// the sure fixes only, never an alert's guess.
+    ///
+    /// - Parameter englishRules: `EnglishRules.fixes` of `text` (offsets in `text`).
+    public static func merge(_ text: String, tibetan: GrammarCheckResponse?, english: QuickCheckAnswer?,
+                             englishRules: [GrammarCorrection] = [],
+                             spelling: [GrammarCorrection] = []) -> GrammarCheckResponse? {
         let englishFits = english?.original == text
-        guard tibetan != nil || englishFits else { return nil }
+        guard tibetan != nil || englishFits || !englishRules.isEmpty || !spelling.isEmpty else { return nil }
         let bo = tibetan.map { CorrectionLocator.place($0.corrections, serverText: $0.original, in: text) } ?? []
         let en = englishFits ? english?.corrections ?? [] : []
-        let kept = en.filter { e in !bo.contains { $0.startIndex < e.endIndex && e.startIndex < $0.endIndex } }
-        let all = (bo + kept).sorted { ($0.startIndex, $0.endIndex) < ($1.startIndex, $1.endIndex) }
+        let kept = en.filter { e in !bo.contains { overlap($0, e) } }
+        let own = englishRules.filter { r in !(bo + kept).contains { overlap($0, r) } }
+        let sure = bo + kept + own
+        let alerts = spelling.filter { a in !sure.contains { overlap($0, a) } }
+        let all = (sure + alerts).sorted { ($0.startIndex, $0.endIndex) < ($1.startIndex, $1.endIndex) }
         return GrammarCheckResponse(
-            original: text, corrected: CorrectionLocator.applying(all, to: text), isCorrect: all.isEmpty,
+            original: text, corrected: CorrectionLocator.applying(sure, to: text), isCorrect: all.isEmpty,
             language: tibetan != nil ? "bo" : "en", corrections: all, engine: TibetanRules.engineName, meta: nil)
+    }
+
+    /// The language of one fix of a device answer (for "Wrong suggestion?"): Tibetan when it reads or
+    /// writes a Tibetan character, else English (a spelling alert, this device's English rules).
+    public static func language(of correction: GrammarCorrection) -> String {
+        if SpellingAlerts.isAlert(correction) { return "en" }
+        return TibetanRules.hasTibetan(correction.original + correction.replacement) ? "bo" : "en"
+    }
+
+    private static func overlap(_ a: GrammarCorrection, _ b: GrammarCorrection) -> Bool {
+        a.startIndex < b.endIndex && b.startIndex < a.endIndex
     }
 }

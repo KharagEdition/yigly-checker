@@ -62,6 +62,6 @@ public extension GrammarCorrection {
                           replacement: ModelText.clean(replacement, replacing: original),
                           startIndex: startIndex, endIndex: endIndex,
                           explanation: ModelText.clean(explanation, allowNewlines: true, maxLength: 2000),
-                          confidence: confidence, groupId: groupId)
+                          confidence: confidence, groupId: groupId, options: options)
     }
 }

@@ -67,7 +67,7 @@ export interface CaptureOptions {
 
 const MAX_IN_FLIGHT = 4;
 let inFlight = 0;
-let runRules: (text: string, requestId: string) => Promise<QuickResult> = (text, id) => quickService.check(text, id);
+let runRules: (text: string, requestId: string) => Promise<QuickResult> = (text, id) => quickService.check(text, id, undefined, { priority: 'low' });
 
 const TIBETAN = /[ༀ-࿿]/;
 
@@ -235,7 +235,7 @@ export function beginRulesVsAi(req: Request, res: Response, text: string, opts: 
 
 /** Test hooks. */
 export function _setRulesRunnerForTests(fn: ((text: string, requestId: string) => Promise<QuickResult>) | null): void {
-  runRules = fn ?? ((text, id) => quickService.check(text, id));
+  runRules = fn ?? ((text, id) => quickService.check(text, id, undefined, { priority: 'low' }));
 }
 export function _inFlightForTests(): number {
   return inFlight;

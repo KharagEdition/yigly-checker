@@ -406,11 +406,14 @@ public final class ReviewSession {
 
     /// Writes one fix into `doc`. `currentText` reads the field's text after the write (the
     /// remaining cards still apply to it, so coming back to Review keeps them). On failure the
-    /// tab says the text changed.
-    public func accept(_ correction: GrammarCorrection, in doc: TextDocument, currentText: () -> String?) {
+    /// tab says the text changed. `option` is one of a spelling alert's `options` (`SpellingAlerts`):
+    /// that word is written instead of the first guess; anything else is ignored.
+    public func accept(_ correction: GrammarCorrection, as option: String? = nil, in doc: TextDocument,
+                       currentText: () -> String?) {
         guard case .corrections(var remaining) = phase else { return }
+        let chosen = option.flatMap { correction.options?.contains($0) == true ? $0 : nil }
         // `review` keeps the text with this fix in it, so a later "Accept all" starts from it.
-        guard review.accept(correction, others: remaining, in: doc) else {
+        guard review.accept(correction, as: chosen, others: remaining, in: doc) else {
             if isInstant(correction) {
                 // The field moved under the rules' fix: drop it, keep the rest.
                 drop(correction)
@@ -450,13 +453,23 @@ public final class ReviewSession {
         }
     }
 
-    /// Applies every fix left, from the text as it is now (fixes accepted one by one included), not
+    /// True when "Accept all" has something to apply: a fix that is not a spelling alert.
+    public var hasSureFixes: Bool {
+        guard case .corrections(let shown) = phase else { return false }
+        return shown.contains { !SpellingAlerts.isAlert($0) }
+    }
+
+    /// Applies every fix left (spelling alerts excepted), from the text as it is now (fixes accepted one by one included), not
     /// the checked text. `replace` writes the fixed text in place of that source and says whether
     /// the field took it.
     public func acceptAll(replace: (AssistantSource, String) -> Bool, currentText: () -> String?) {
-        guard let source, case .corrections(let remaining) = phase else { return }
+        guard let source, case .corrections(let shown) = phase else { return }
+        // A spelling alert is a choice of words, never applied in bulk: the user picks on its card.
+        // Alerts are only ever shown with instant fixes, and the rules read the new text again below.
+        let remaining = shown.filter { !SpellingAlerts.isAlert($0) }
+        guard !remaining.isEmpty else { return }
         let fixed = review.applyingAll(remaining)
-        let onlyInstant = remaining.allSatisfy(isInstant)
+        let onlyInstant = shown.allSatisfy(isInstant)
         guard replace(AssistantSource(text: review.text, isSelection: source.isSelection), fixed) else {
             banner = nil
             phase = .failed(Self.textChanged)

@@ -7,17 +7,20 @@ import FoundationNetworking
 /// Scripted transport: returns queued responses in order and records requests.
 final class StubTransport: @unchecked Sendable {
     var responses: [(status: Int, body: String)]
+    /// Header fields of every response.
+    var headers: [String: String]?
     private(set) var requests: [URLRequest] = []
 
-    init(_ responses: [(Int, String)]) {
+    init(_ responses: [(Int, String)], headers: [String: String]? = nil) {
         self.responses = responses.map { (status: $0.0, body: $0.1) }
+        self.headers = headers
     }
 
     func handle(_ request: URLRequest) async throws -> (Data, URLResponse) {
         requests.append(request)
         let next = responses.removeFirst()
         let response = HTTPURLResponse(url: request.url!, statusCode: next.status,
-                                       httpVersion: nil, headerFields: nil)!
+                                       httpVersion: nil, headerFields: headers)!
         return (Data(next.body.utf8), response)
     }
 }
@@ -101,6 +104,48 @@ final class APIClientTests: XCTestCase {
         } catch {
             XCTFail("unexpected \(error)")
         }
+    }
+
+    // MARK: - Quick check: 503 RULES_BUSY
+
+    private let busyBody = #"{"success":false,"error":{"code":"RULES_BUSY","message":"The English rules are busy.","statusCode":503,"details":{"retryAfterSeconds":7}}}"#
+
+    private func quickCheckError(_ stub: StubTransport) async -> Error? {
+        let api = client(stub, tokens: MemoryTokenStore(accessToken: "A1", refreshToken: "R1"))
+        do {
+            _ = try await api.quickCheck("She go home after school.")
+            return nil
+        } catch {
+            return error
+        }
+    }
+
+    func testQuickCheckBusyReadsRetryAfterHeader() async {
+        let error = await quickCheckError(StubTransport([(503, busyBody)], headers: ["Retry-After": "12"]))
+        let busy = error as? RulesBusyError
+        XCTAssertEqual(busy?.retryAfterSeconds, 12, "the header wins")
+        XCTAssertEqual(busy?.error, .server(code: "RULES_BUSY", message: "The English rules are busy.", status: 503))
+        XCTAssertEqual(busy?.errorDescription, "The English rules are busy.")
+    }
+
+    func testQuickCheckBusyFallsBackToTheBodyThenFiveSeconds() async {
+        let fromBody = await quickCheckError(StubTransport([(503, busyBody)]))
+        XCTAssertEqual((fromBody as? RulesBusyError)?.retryAfterSeconds, 7)
+        let bad = await quickCheckError(StubTransport([(503, busyBody)], headers: ["Retry-After": "Wed, 21 Oct 2026 07:28:00 GMT"]))
+        XCTAssertEqual((bad as? RulesBusyError)?.retryAfterSeconds, 7, "a date header is not used")
+        let bare = await quickCheckError(StubTransport([(503, #"{"success":false,"error":{"code":"RULES_BUSY","message":"busy"}}"#)]))
+        XCTAssertEqual((bare as? RulesBusyError)?.retryAfterSeconds, 5)
+        let huge = await quickCheckError(StubTransport([(503, busyBody)], headers: ["Retry-After": "999999"]))
+        XCTAssertEqual((huge as? RulesBusyError)?.retryAfterSeconds, 300, "capped at 5 minutes")
+    }
+
+    func testOtherQuickCheckErrorsStayAPIErrors() async {
+        let limited = await quickCheckError(StubTransport(
+            [(429, #"{"success":false,"error":{"code":"RATE_LIMIT_EXCEEDED","message":"Slow down"}}"#)],
+            headers: ["Retry-After": "60"]))
+        XCTAssertEqual(limited as? APIError, .server(code: "RATE_LIMIT_EXCEEDED", message: "Slow down", status: 429))
+        let down = await quickCheckError(StubTransport([(503, "<html>")]))
+        XCTAssertEqual(down as? APIError, .server(code: "HTTP_503", message: "Server error (503).", status: 503))
     }
 
     func testNotSignedInWithoutToken() async {
