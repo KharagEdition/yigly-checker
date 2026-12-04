@@ -74,6 +74,9 @@ const envSchema = z.object({
   // Kill switch for the Tibetan rule safety net (particle agreement and shad / tsheg repairs applied
   // to the model's corrected text). 'false' returns the model's text unchanged.
   TIBETAN_RULES_ENABLED: z.string().transform(val => val !== 'false').default('true'),
+  // Tibetan: after the rules, a second small model call picks among the options of the rules' possible issues
+  // (utils/tibetan/ai-choice.ts). 'false' leaves them as cards only.
+  TIBETAN_AI_CHOICE_ENABLED: z.string().transform(val => val !== 'false').default('true'),
   // English rules (Harper) in the quick check, the AI-down fallback and the rules-vs-AI comparison.
   // On by default since 2026-12-02 (owner decision): the iOS app and keyboard have no room for Harper
   // on the device and read English through /v1/grammar/quick. Harper is loaded once, on the first

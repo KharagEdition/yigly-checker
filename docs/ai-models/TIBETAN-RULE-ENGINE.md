@@ -104,6 +104,27 @@ What it shows:
 
 Overall, first run → final: errors fixed 83.0% → 86.7%, fully correct 67.4% → 74.4%, correct texts changed 24 → 12.
 
+### The model chooses a rule option (2026-12-03)
+
+A possible issue knows the legal answers for a spot (honorific or plain verb, past or present stem) but not
+which one the sentence needs. Since 2026-12-03 the app asks the model, in a second small call made only when
+there are possible issues: for each spot, "0 = keep as written, 1-3 = this option"
+(`backend/src/utils/tibetan/ai-choice.ts`, called from `grammar.service.ts`). Only an offered form can enter
+the text; then the rules run once more. Any failure keeps the cards. Kill switch: `TIBETAN_AI_CHOICE_ENABLED`.
+Results in `benchmark/results/tib-4way-2026-12-03/` (rules version 2026-12-03):
+
+| Setup | Errors fixed | Fixed or flagged | Fully correct | Precision | Correct texts changed (of 174) |
+|---|---|---|---|---|---|
+| AI, then rules (the app before) | 86.4% | 92.6% | 74.3% | 94.9% | 8 |
+| Rules, then AI with the options in the prompt, then rules | 91.2% | 92.0% | 83.1% | 98.2% | 10 |
+| **AI, then rules, then AI picks an option (the app now)** | **90.6%** | **92.2%** | **80.6%** | **97.0%** | **7** |
+
+Reviewed set: 89.4% → 91.3% fixed, 73.2% → 75.2% fully correct, harm 1 → 1. The biggest gains are where the
+rules only flagged before: honorifics 62% → 76%, verb tense 8% → 58%, wrong verb auxiliary 0% → 80%,
+intransitive ergative 18% → 88%. The "options in the prompt" setup fixes a little more but changes more correct
+texts and loses some particle fixes, so the app uses the separate pick. The pick call costs about 1% of the
+first call (it sends only the text and the spots; $0.010 for the 1,305 cases).
+
 ## 5. Limits
 
 - **In-sample tuning.** Several rules (honorifics especially) were tuned on the 734 reviewed cases, so the
