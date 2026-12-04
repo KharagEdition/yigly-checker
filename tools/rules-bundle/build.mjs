@@ -10,7 +10,8 @@
 // host globals, like QuickJS) it must pass shared/rule-fixtures/script-split.json and give, on all
 // 734 reviewed Tibetan benchmark texts and the mixed-script cases below, exactly what the extension's
 // basicCheck gives for Tibetan. It must also pass every case of shared/rule-fixtures/dictionary.json
-// (the personal dictionary) and, with dictionary words, give what basicCheck gives with the same words.
+// (the personal dictionary) and, with dictionary words, give what basicCheck gives with the same words,
+// and every case of shared/rule-fixtures/english-rules.json (the iOS keyboard's own English rules).
 import { build } from "esbuild";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -121,6 +122,23 @@ for (const c of dict.dismissals) {
   for (const [word, want] of Object.entries(c.offer)) if (call("shouldOffer", state, word) !== want) problems.push(`dictionary dismissals ${c.name}: ${word}`);
 }
 if (!same(call("wordsInText", "momo and Samye, then momo.", JSON.stringify(["Samye", "momo", "Lhasa"]), 1), ["momo"])) problems.push("dictionary wordsInText");
+// The iOS keyboard's own English rules (english-rules.ts; iOS only, the other apps keep Harper): every
+// case of their hand-written contract, each fix's `original` the exact span of the text.
+const englishRulesCases = JSON.parse(readFileSync(join(ROOT, "shared", "rule-fixtures", "english-rules.json"), "utf8")).cases;
+for (const c of englishRulesCases) {
+  const got = call("englishRules", c.text);
+  const fixes = got.corrections.map((f) => ({ rule: f.rule_id, start: f.start_index, end: f.end_index, original: f.original, replacement: f.replacement }));
+  if (got.original !== c.text || !same(fixes, c.fixes)) problems.push(`englishRules ${c.id}: ${JSON.stringify(fixes)}`);
+  if (got.corrections.some((f) => c.text.slice(f.start_index, f.end_index) !== f.original)) problems.push(`englishRules ${c.id}: an original is not its span`);
+}
+// The bundle's functions: each one is a contract the phones call by name, so adding or removing one is
+// deliberate (and englishRules is iOS only: Android's TibetanRules.kt and HarperParity never call it).
+const BUNDLE_API = [
+  "split", "tibetanQuickCheck", "harperPlan", "basicCheckFromLints", "himalayanWords", "harperWordsFor",
+  "filterAnswer", "findWords", "wordsInText", "validateWord", "wordFromSpan", "applyListOps",
+  "emptyDismissals", "noteDismissal", "shouldOffer", "answerOffer", "englishRules",
+];
+if (!same(Object.keys(rules).sort(), [...BUNDLE_API].sort())) problems.push(`the bundle's functions changed: ${Object.keys(rules).join(", ")}`);
 // tibetanQuickCheck with words gives basicCheck's answer with the same words. The words: each
 // syllable of the text's first fix (what a user would add after dismissing it), and an English word
 // that is in no Tibetan text. Checked on every text; the fixes it drops must be many.
@@ -216,7 +234,7 @@ if (check) {
     process.exit(1);
   }
   console.log(
-    `rules bundle up to date (${source.length} bytes; ${all.length} texts match basicCheck, with and without dictionary words (${droppedByWords} fixes dropped); ${splitCases.length} split cases and the dictionary contract pass)`,
+    `rules bundle up to date (${source.length} bytes; ${all.length} texts match basicCheck, with and without dictionary words (${droppedByWords} fixes dropped); ${splitCases.length} split cases, the dictionary contract and ${englishRulesCases.length} iOS English rule cases pass)`,
   );
 } else {
   for (const [path, text] of outputs) {
