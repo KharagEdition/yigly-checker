@@ -120,8 +120,11 @@ function detectUnfinished(ctx: RuleContext): RuleFinding[] {
   if (!last || syls.length < 4 || !/^[་།༎\s]*$/.test(text.slice(last.e))) return [];
   const p = ctx.prev(last.i);
   if (!p) return [];
-  // WHY: after a verb གི is the imperfective marker cut short in speech (ཡོང་གི), not a genitive.
-  if (GENITIVES.has(last.t) && VERB_FORMS.has(p.t)) return [];
+  // After a verb གི is the imperfective marker cut short in speech (ཡོང་གི), not a genitive. Fine in speech and chat,
+  // but writing needs the auxiliary (reviewer 2026-12-05: ཡོང་གི → ཡོང་གི་འདུག): a card, never a change.
+  if (GENITIVES.has(last.t) && VERB_FORMS.has(p.t)) {
+    return [flag('NEW-SENT-02', last.s, last.e, [`${last.t}་འདུག`], 'grammar', 'sentence_form', `${p.t}་${last.t} without an auxiliary is spoken style; in writing the sentence ends with one: ${p.t}་${last.t}་འདུག.`)];
+  }
   if (!GENITIVES.has(last.t) && last.t !== 'ནི') return [];
   return [flag('NEW-SENT-02', last.s, last.e, [], 'grammar', 'sentence_form', `The sentence ends in ${last.t}, which links to a word after it: the sentence looks unfinished.`)];
 }
@@ -264,7 +267,13 @@ function detectConditional(ctx: RuleContext): RuleFinding[] {
     for (; k < syls.length && syls[k].clause === s.clause; k++) if ((CONDITION_ENDS.has(syls[k].t) && !(syls[k].t === 'དུས' && TIME_NOUN_AFTER_DUS.has(syls[k + 1]?.t ?? ''))) || /^ན(འང|་)?$/.test(syls[k].t) || syls[k].t.endsWith('ན་')) has = true;
     // WHY: a clause too short to hold a condition is a heading or cut text.
     if (has || k - n.i < 3) continue;
-    out.push(flag('NEW-PART-17', s.s, n.e, [], 'grammar', 'conditional_form', `A clause that starts with གལ་${n.t} "if" needs ན (or ཚེ) at the end of the condition.`));
+    // The condition ends at its first verb that has more words after it (ཁྱོད་ཡོང་[ན]་ང་དགའ་པོ་ཡོང): offer ན there
+    // (reviewer 2026-12-05). With no such verb the card only points at གལ་ཏེ.
+    let verb: Syl | null = null;
+    for (let j = n.i + 1; j < k - 1; j++) if (VERB_FORMS.has(syls[j].t) || AUX.has(syls[j].t)) { verb = syls[j]; break; }
+    const why = `A clause that starts with གལ་${n.t} "if" needs ན (or ཚེ) at the end of the condition.`;
+    if (verb) out.push(flag('NEW-PART-17', verb.s, verb.e, [`${verb.t}་ན`], 'grammar', 'conditional_form', why));
+    else out.push(flag('NEW-PART-17', s.s, n.e, [], 'grammar', 'conditional_form', why));
   }
   return out;
 }
@@ -357,6 +366,31 @@ function detectCopula(ctx: RuleContext): RuleFinding[] {
   return out;
 }
 
+// ── CASE-26: "I know" in writing takes the ergative (ངས་ཤེས) ───────────────────────────────────────────────
+
+const KNOWER_ERGATIVE: Readonly<Record<string, string>> = { ང: 'ངས', ཁོ: 'ཁོས', མོ: 'མོས', ཁྱོད: 'ཁྱོད་ཀྱིས', ཁོང: 'ཁོང་གིས' };
+const KNOW_LINKS = words('ཀྱི གི');
+
+/**
+ * A bare pronoun right before ཤེས + ཀྱི (ང་ཤེས་ཀྱི་ཡོད): spoken style; writing uses the ergative, ངས་ཤེས་ཀྱི་ཡོད
+ * (reviewer 2026-12-05, "correct in informal terms"). A card, never a change.
+ */
+function detectKnower(ctx: RuleContext): RuleFinding[] {
+  const out: RuleFinding[] = [];
+  for (const s of ctx.syls) {
+    if (s.t !== 'ཤེས') continue;
+    const p = ctx.prev(s.i);
+    const n = ctx.next(s.i);
+    if (!p || !n || !KNOW_LINKS.has(n.t) || !(p.t in KNOWER_ERGATIVE)) continue;
+    // WHY: another person straight before (ཁྱོད་ང་ཤེས་ཀྱི་འདུག་གམ "do you know me?"): the pronoun is the one known
+    const pp = ctx.prev(p.i);
+    if (pp && (pp.t in KNOWER_ERGATIVE || ERGATIVE_PRONOUNS.has(pp.t) || /ས$/.test(pp.t) || pp.t === 'རང')) continue;
+    const erg = KNOWER_ERGATIVE[p.t];
+    out.push(flag('CASE-26', p.s, p.e, [erg], 'grammar', 'missing_ergative', `In writing, the one who knows takes the ergative: ${erg}་ཤེས. ${p.t}་ཤེས is spoken style.`));
+  }
+  return out;
+}
+
 const rule = (id: string, detect: (ctx: RuleContext) => RuleFinding[]): TibetanRule => ({ id, group: 'sentence', detect });
 
 export const SENTENCE_RULES: TibetanRule[] = [
@@ -371,4 +405,5 @@ export const SENTENCE_RULES: TibetanRule[] = [
   rule('NEW-SENT-05', detectReceiver),
   rule('NEW-VERB-05', detectQuestionWord),
   rule('NEW-VERB-20', detectCopula),
+  rule('CASE-26', detectKnower),
 ];

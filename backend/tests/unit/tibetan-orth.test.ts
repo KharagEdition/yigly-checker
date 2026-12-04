@@ -114,11 +114,15 @@ describe('spelling rules: possible issues (the text is not changed)', () => {
     ['ORTH-08 two different vowel signs', 'ཁོ་ཀིོ་རེད།', 'ORTH-08', 'ཀིོ', ['ཀི', 'ཀོ']],
     ['ORTH-08 a final letter that is no suffix, and a possible cut', 'ད་ལྟ་ཆུ་ཚོཏ་གཅིག་རེད།', 'ORTH-08', 'ཚོཏ', ['ཚོད', 'ཚོ་ཏ']],
     ['ORTH-11 two cuts, neither a known word', 'མེགསོད་ཡོ་བྱད་ཡོད།', 'ORTH-11', 'མེགསོད', ['མེ་གསོད', 'མེག་སོད']],
-    ['ORTH-07 nothing to offer', 'ཁོ་ིཀ་རེད།', 'ORTH-07', 'ིཀ', []],
+    // a vowel sign typed at the start of a syllable: the text without it is offered (reviewer 2026-12-05)
+    ['ORTH-07 a stray vowel sign', 'ཁོ་ིཀ་རེད།', 'ORTH-07', 'ིཀ', ['ཀ']],
+    ['ORTH-07 a lone vowel sign goes with its tsheg', 'ཁོ་སྨན་པ་ཡིན་ནོ་ོ།', 'ORTH-07', '་ོ', ['']],
     ['ORTH-NEW-01 a wrong form that could be right elsewhere', 'ང་ཚོས་ཨ་མར་ཡི་གི་ཞིག་བྲིས་པ་ཡིན།', 'ORTH-NEW-01', 'ཡི་གི', ['ཡི་གེ']],
     ['ORTH-06 reversed gigu', 'ཁོ་ཡྀན་པ་རེད།', 'ORTH-06', 'ཡྀན', ['ཡིན']],
     ['ORTH-15 Latin letters stuck to Tibetan', 'བཀྲa་ཤིས་བདེ་ལེགས།', 'ORTH-15', 'a', []],
-    ['ORTH-13 mixed digits', 'སྤྱི་ལོ་༢༠2༥ ལོར་རེད།', 'ORTH-13', '༢༠2༥', []],
+    // the number in Tibetan digits, the reviewer's spacing first (2026-12-05)
+    ['ORTH-13 mixed digits', 'སྤྱི་ལོ་༢༠2༥ ལོར་རེད།', 'ORTH-13', '༢༠2༥', [' ༢༠༢༥', '༢༠༢༥']],
+    ['ORTH-13 mixed digits before a tsheg', 'ཁོ་ལོ་༡5་ལོན་སོང་།', 'ORTH-13', '༡5་', [' ༡༥ ', '༡༥་']],
     ['ORTH-13 a digit inside a word', 'ཁོ་ཡ2ན་པ་རེད།', 'ORTH-13', '2', []],
   ])('%s', (_name, input, id, on, options) => {
     const r = run(input);

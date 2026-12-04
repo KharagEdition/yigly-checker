@@ -307,6 +307,11 @@ export function detectParticleErrors(text: string): ParticleIssue[] {
         if (accepted) break;
         // A suffix འ is dropped when the particle joins: དགའ + འི = དགའི, མཐའ + ར = མཐར (never དགའའི, མཐའར).
         const start = cls === 'འ' ? prev.e - 1 : sep.s;
+        // WHY: ང་ལ is easier to say than ངར (reviewer 2026-12-05): after ང the la-don is the separate ལ
+        if (kind === 'ladon' && prev.t === 'ང' && cls !== 'འ') {
+          issues.push({ start, end: tk.e, found: text.slice(start, tk.e), suggest: '་ལ', kind, subtype: `${kind}_allomorph`, risky: tk.t === 'སུ', anchor: prev.t, cls });
+          break;
+        }
         issues.push({ start, end: tk.e, found: text.slice(start, tk.e), suggest: want.form, kind, subtype: `${kind}_allomorph`, risky: kind === 'ladon' && tk.t === 'སུ', anchor: prev.t, cls });
       } else if (tk.t !== want.form && !(kind === 'concessive' && isOpen(cls) && tk.t === 'འང')) {
         issues.push({ start: tk.s, end: tk.e, found: tk.t, suggest: want.form, kind, subtype: `${kind}_allomorph`, risky: (kind === 'connective' && tk.t !== 'ཅིང') || (kind === 'ladon' && tk.t === 'སུ' && prev.t !== 'ཤིན'), anchor: prev.t, cls }); // སུ is usually "who"
@@ -362,6 +367,9 @@ export function explainParticle(issue: ParticleIssue): string {
     return `After ${where} the ${FINAL_NAMES[issue.kind as 'statement' | 'question']} is ${issue.suggest}, not ${wrong}.`;
   }
   const spec = PARTICLES[issue.kind as keyof typeof PARTICLES];
+  if (issue.kind === 'ladon' && issue.suggest === '་ལ') {
+    return `After ང the la-don is ལ: ང་ལ, not ${wrong}. (ངར is also correct, but ང་ལ is easier to say.)`;
+  }
   if (isOpen(issue.cls) && spec.joined) {
     // same wording as the reviewed data: "the genitive is འི joined to the syllable (ཁོའི), not a separate ཀྱི"
     const short = spec.name.replace(' particle', '');
