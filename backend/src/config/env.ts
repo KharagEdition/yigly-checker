@@ -91,6 +91,15 @@ const envSchema = z.object({
   RULES_VS_AI_ENABLED: z.string().transform(val => val !== 'false').default('true'),
   // Longest the rules may take for the comparison (ms); a slower run is dropped, not waited for.
   RULES_VS_AI_BUDGET_MS: z.string().default('3000'),
+  // Harper runs in worker threads with a short queue (utils/basic-check/harper-pool.ts, 2026-12-04).
+  // Each worker is its own copy of Harper (about 250-300 MB on Alpine): keep 1 on a 1 GB dyno.
+  HARPER_WORKERS: z.string().default('1'),
+  // Longest a text waits for a worker (ms); past it the text is refused ("busy, try again").
+  HARPER_MAX_WAIT_MS: z.string().default('1000'),
+  // Most texts waiting at once; more are refused at once.
+  HARPER_QUEUE_MAX: z.string().default('200'),
+  // A lint running longer than this (ms) restarts its worker (the slowest measured is about 500 ms).
+  HARPER_LINT_TIMEOUT_MS: z.string().default('5000'),
   // Kill switch for the Tibetan checklist added to the grammar prompt (honorific words, ergative).
   TIBETAN_PROMPT_HINTS_ENABLED: z.string().transform(val => val !== 'false').default('true'),
   // Pause between attempts inside the chain, in ms (kept tiny; tests set it to 0).
