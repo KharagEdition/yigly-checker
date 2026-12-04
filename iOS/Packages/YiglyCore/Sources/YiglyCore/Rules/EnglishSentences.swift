@@ -72,6 +72,25 @@ public enum EnglishSentences {
         return count
     }
 
+    /// Words in `text`, the one at the very end included (`finishedWords` leaves that one out).
+    public static func words(_ text: String) -> Int {
+        finishedWords(text + " ")
+    }
+
+    /// The sentence is finished: it ends in `.` `!` `?` (closing quotes or brackets after it allowed),
+    /// or a line break follows it. `split` ends every sentence but the last that way, so only the
+    /// last sentence of a text can be unfinished: the one still being typed.
+    public static func isFinished(_ sentence: TextSentence, in text: String) -> Bool {
+        let closers: Set<Character> = ["\"", "'", "\u{201D}", "\u{2019}", ")", "]"]
+        var tail = Substring(sentence.text)
+        while let last = tail.last, closers.contains(last) { tail = tail.dropLast() }
+        if let last = tail.last, last == "." || last == "!" || last == "?" { return true }
+        if let last = sentence.text.unicodeScalars.last, (0x0F0D...0x0F12).contains(last.value) { return true }
+        let units = Array(text.utf16)
+        let end = min(sentence.start + sentence.length, units.count)
+        return units[end...].contains { $0 == 0x0A || $0 == 0x0D }
+    }
+
     /// Latin letters and no Tibetan.
     static func isEnglish(_ s: String) -> Bool {
         var latin = false

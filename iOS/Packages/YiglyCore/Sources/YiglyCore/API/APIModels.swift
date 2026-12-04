@@ -20,6 +20,8 @@ struct APIErrorEnvelope: Decodable {
     struct Details: Decodable {
         /// "extras" on a 429 when only the Free plan's Rewrite/Translate/Write words are used up.
         let scope: String?
+        /// Seconds to wait on a 503 RULES_BUSY (also sent as the `Retry-After` header).
+        let retryAfterSeconds: Int?
     }
     let error: Body?
 }
