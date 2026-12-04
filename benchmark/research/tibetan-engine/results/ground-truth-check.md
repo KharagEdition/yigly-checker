@@ -1,7 +1,7 @@
 # Tibetan ground-truth check
 
-File: C:\@work_file\@Kharag_Edition\Yigly_Checker\yigly-checker\.claude\worktrees\tib-review2\benchmark\data\grammar\bo.jsonl  (734 cases; 0 with an expected the reviewer changed, listed at the end)
-The model's answer is the ground-truth fix, so this measures only our code. Run 2026-12-02T13:41:22.277Z.
+File: C:\@work_file\@Kharag_Edition\Yigly_Checker\yigly-checker\.claude\worktrees\tib-realtext\benchmark\data\grammar\bo.jsonl  (734 cases; 0 with an expected the reviewer changed, listed at the end)
+The model's answer is the ground-truth fix, so this measures only our code. Run 2026-12-03T16:32:59.326Z.
 
 ## Whole text
 | Check | Result |
@@ -22,8 +22,8 @@ The model's answer is the ground-truth fix, so this measures only our code. Run 
 |---|---|
 | One correction for exactly one gold error | 1979 (98.7%) |
 | ...and the same change (wrong → right) | 1940 (96.8%) |
-| ...same type (spelling / grammar / punctuation / honorific) | 1957 (97.6%) |
-| ...same detailed kind (e.g. genitive_allomorph) | 1946 (97.1%) |
+| ...same type (spelling / grammar / punctuation / honorific) | 1961 (97.8%) |
+| ...same detailed kind (e.g. genitive_allomorph) | 1950 (97.3%) |
 | ...word-for-word the same reason | 833 (41.5%) |
 | Two gold errors shown as one correction | 6 |
 | One gold error shown as two corrections | 6 |
@@ -35,7 +35,7 @@ The model's answer is the ground-truth fix, so this measures only our code. Run 
 |---|---|---|---|
 | genitive_allomorph | 317 | 99.4% | 99.1% |
 | ergative_allomorph | 304 | 100.0% | 100.0% |
-| ladon_allomorph | 249 | 98.8% | 97.2% |
+| ladon_allomorph | 249 | 98.8% | 98.8% |
 | missing_tsheg | 238 | 99.2% | 96.2% |
 | honorific_mismatch | 224 | 99.1% | 94.6% |
 | missing_ergative | 189 | 92.1% | 88.9% |
@@ -65,7 +65,6 @@ grammar-bo-155 MERGED སློབ་གྲ་→སློབ་གྲྭ་ + �
 grammar-bo-167 DIFFERENT FIX gold བཀྲ་ཤིས་ང་ལ→བཀྲ་ཤིས་ཀྱིས་ང་ལ  ours ཤིས→ཤིས་ཀྱིས
 grammar-bo-212 DIFFERENT FIX gold དོན་གྲུབ་སློབ→དོན་གྲུབ་ཀྱིས་སློབ  ours གྲུབ→གྲུབ་ཀྱིས
 grammar-bo-224 TYPE gold final_particle ours spelling (མོ→བོ)
-grammar-bo-224 TYPE gold ladon_allomorph ours spelling (མོ་དུ→མོར)
 grammar-bo-225 TYPE gold spelling ours word_choice (དུ་གདན→དུ)
 grammar-bo-273 TYPE gold honorific_mismatch ours word_choice (སྦྱོང→གནང)
 grammar-bo-276 DIFFERENT FIX gold འགོ་ཁྲིད་ལས→འགོ་ཁྲིད་ཀྱིས་ལས  ours ཁྲིད→ཁྲིད་ཀྱིས
@@ -115,7 +114,6 @@ grammar-bo-549 MERGED བོད་གྱི་སྐད→བོད་ཀྱི�
 grammar-bo-550 TYPE gold spelling ours missing_ergative (གཤི→གཤིས)
 grammar-bo-551 MISSED gold ཉེན་རྟོག་པ་ཚོ་གཞུང→ཉེན་རྟོག་པ་ཚོས་གཞུང
 grammar-bo-565 TYPE gold missing_ergative ours spelling (ཞིང→ཀྱིས་ཞིང)
-grammar-bo-567 TYPE gold ladon_allomorph ours spelling (མོ་དུ→མོར)
 grammar-bo-577 DIFFERENT FIX gold ལས་བྱེད་པ་གསུམ་ཉིན་ལྟར→ལས་བྱེད་པ་གསུམ་གྱིས་ཉིན་ལྟར  ours གསུམ→གསུམ་གྱིས
 grammar-bo-587 TYPE gold missing_tsheg ours shad_tsheg (ཕྱགའཚལ→ཕྱག་འཚལ)
 grammar-bo-587 MISSED gold ད་ལྟ་ང་རྐུ་མ་མི་བྱེད→ད་ལྟ་ངས་རྐུ་མ་མི་བྱེད
@@ -123,12 +121,10 @@ grammar-bo-589 DIFFERENT FIX gold ཨ་ཕ་ལགས་ཆང་གསར་�
 grammar-bo-590 TYPE gold missing_ergative ours spelling (གཤམ→གིས་གཤམ)
 grammar-bo-596 DIFFERENT FIX gold ཚེ་རིང་གཉིས་ཁ་དོག→ཚེ་རིང་གཉིས་ཀྱིས་ཁ་དོག  ours གཉིས→གཉིས་ཀྱིས
 grammar-bo-597 MISSED gold ཁོ་མོ་བཟོ་པ་གསར་པ→ཁོ་མོས་བཟོ་པ་གསར་པ
-grammar-bo-598 TYPE gold ladon_allomorph ours spelling (མོ་དུ→མོར)
 grammar-bo-598 TYPE gold missing_tsheg ours shad_tsheg (ཀྱིསཁེངས→ཀྱིས་ཁེངས)
 grammar-bo-600 TYPE gold genitive_allomorph ours word_choice (ཀྱི→གི)
 grammar-bo-604 DIFFERENT FIX gold ཁ་ཤས་ཤོ་རྒྱག→ཁ་ཤས་ཀྱིས་ཤོ་རྒྱག  ours ཤས→ཤས་ཀྱིས
 grammar-bo-610 DIFFERENT FIX gold ཉན་མཁན་ཞིག་ཁ་པར→ཉན་མཁན་ཞིག་གིས་ཁ་པར  ours ཞིག→ཞིག་གིས
-grammar-bo-611 TYPE gold ladon_allomorph ours spelling (མོ་དུ→མོར)
 grammar-bo-612 TYPE gold honorific_mismatch ours word_choice (ན→སྐུ་བསྙུང)
 grammar-bo-615 MISSED gold ཁོང་ང་ཚོར་སྤོ་ལོ→ཁོང་གིས་ང་ཚོར་སྤོ་ལོ
 grammar-bo-633 TYPE gold missing_tsheg ours shad_tsheg (ཟདགོས→ཟ་དགོས)

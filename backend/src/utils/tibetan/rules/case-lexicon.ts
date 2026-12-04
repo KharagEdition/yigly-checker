@@ -129,7 +129,16 @@ export const AFTER_FIELD_OR_WOOD = words(`
   ཁ ཁར ཁའི ཏོག པ པས པའི ཁང ལས ཚལ སྡོང རྟ ཁམས མཁན གཞི ཆས བཟོ སྒྲོམ ལེབ ནགས རྩེ ཁྲོད འབྲས ཆ ཤུན
   གི ཀྱི གྱི གིས ཀྱིས གྱིས ལ ནས དང ནི དུ ཏུ ཆེན
   རྨོས རྨོ འཐུ འཐུས བཏུས
+  འབྲོག
 `);
+/** A clause particle before ཞིང / ཤིང shows the noun: a connective follows a verb, never ན "if", ནས, ཀྱང, ཡང. */
+export const CLAUSE_PARTICLES_BEFORE_NOUN = words('ན ཀྱང ཡང འང');
+/** The separate genitive forms (a genitive before X + ཞིང makes X a noun: ཚོགས་ཞིང "field of merit"). */
+export const GENITIVE_FORMS = words('གི ཀྱི གྱི ཡི');
+/** Auxiliaries: after verb + གི / ཀྱི they show the linker, not a genitive. */
+export const AUXILIARIES = words('ཡོད ཡིན འདུག རེད མེད མིན');
+/** After བར these start a noun, so བར is not the nominaliser + la-don: བར་ཁྱད gap, བར་ཆད obstacle, བར་སྐབས interval. */
+export const AFTER_BAR_NOUN = words('ཁྱད ཆད སྐབས མཚམས གསེང');
 /** After ཞིང་ཁ these show that ཁ starts the next word (ཁ་པར phone, ཁ་ལག food, ཁ་སང yesterday), so ཞིང is not ཞིང་ཁ "field". */
 export const AFTER_KHA_WORD = words('པར ལག སང ཤས བརྡ ཆེམས བཏགས ཟས');
 /**
@@ -191,7 +200,7 @@ export const COMMON_NOUNS = words(`
 export const PA_BA_KEEP = words('གྱུར བསྒྱུར སྦྱར འབྱོར གསོལ བསྐུལ བཟོ ལྟ ཁྱེར བསྐོར འཁོར སྐོར ཤར ཐར ཕུལ འཕེལ སྤེལ');
 
 /** Fixed words that keep ཅིག whatever the letter before: ལན་ཅིག once, ཁ་ཅིག some, ཐབས་ཅིག together … (ཅིག = "one"). */
-export const BEFORE_FIXED_CIG = words('ལན ཁ ཐབས ཐེངས སྟབས ལྷན སྐད དུས གང ཚར ལྷན་ཅིག');
+export const BEFORE_FIXED_CIG = words('ལན ཁ ཐབས ཐེངས སྟབས ལྷན སྐད དུས གང ཚར ལྷན་ཅིག ཆབས');
 /** After ཅིག these make a word: ཅིག་ཤོས the other, ཅིག་ཅར at once, ཅིག་པུ alone. */
 export const AFTER_CIG_WORD = words('ཤོས ཅར པུ ཀྱང');
 /** After ཞིག these show the verb "fall apart": ཞིག་རལ ruin, ཞིག་གསོ repair, ཞིག་སོང collapsed. */

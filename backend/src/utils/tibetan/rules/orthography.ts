@@ -240,6 +240,9 @@ function isCommonHere(ctx: RuleContext, sy: Syl, candidate: string): boolean {
   return (!!before && COMMON_PAIRS.has(`${before.t}${TSHEG}${candidate}`)) || (!!after && COMMON_PAIRS.has(`${candidate}${TSHEG}${stemOfJoined(after.t)}`));
 }
 
+/** One letter (with subjoined letters and a vowel) + འ + ེ / ོ / ུ: the spelling of a Chinese syllable (ཚའེ, ཧུའེ). */
+const CHINESE_SYLLABLE = /^[ཀ-ཬ][ྐ-ྼ]*[ིེོུ]?འ[ེོུ]$/;
+
 const tshegExplanation = (fixed: string): string => `A tsheg (་) is needed between the syllables of ${fixed}.`;
 
 function impossibleReason(t: string, best: string | undefined): string {
@@ -256,6 +259,10 @@ const validator: TibetanRule = {
     for (const sy of ctx.syls) {
       // WHY: Sanskrit, mantra and transliterated syllables (ORTH-12) and anything in quotes are not ours to judge.
       if (sy.guarded || !isImpossibleSyllable(sy.t)) continue;
+      // WHY: Chinese names and loanwords are spelled with one letter (and vowel) + འ + a vowel: ཚའེ Cai, ཕའེ Pai,
+      // ཧུའེ Hui. A native word never ends in a bare འེ / འོ / འུ syllable, so this is not a missed tsheg (ཚ་འེ was
+      // the wrong fix, real-text sweep 2026-12-03).
+      if (CHINESE_SYLLABLE.test(sy.t)) continue;
       // WHY: an invisible character inside a word (བཟ + U+200B + ོས) cuts it into two pieces that look impossible;
       // ORTH-06 removes the character and the word is whole again, so the pieces are not split or repaired
       // (the cut gave བ་ཟོས, reviewer 2026-12-02).

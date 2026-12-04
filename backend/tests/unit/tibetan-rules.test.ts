@@ -25,6 +25,9 @@ describe('applyTibetanRuleFixes()', () => {
     ['genitive after a suffix འ joins and drops the འ', 'ཁོ་དགའ་གི་ཁང་པ་རེད།', 'ཁོ་དགའི་ཁང་པ་རེད།'],
     ['ergative after a suffix འ joins and drops the འ', 'བཀའ་གིས་བསྒྲགས་སོང་།', 'བཀས་བསྒྲགས་སོང་།'],
     ['la-don after a suffix འ joins and drops the འ', 'མཐའ་དུ་སླེབས་སོང་།', 'མཐར་སླེབས་སོང་།'],
+    // after a pronoun the joined ར is the default too (reviewer 2026-12-03; ལ is named as the other option)
+    ['la-don after a pronoun joins', 'ངས་ཁོ་མོ་དུ་དྲིན་ལན་འཇལ་བར་འདོད།', 'ངས་ཁོ་མོར་དྲིན་ལན་འཇལ་བར་འདོད།'],
+    ['la-don after ཚོ joins', 'ང་ཚོ་ཏུ་ཡི་གེ་ཞིག་སྐུར་སོང་།', 'ང་ཚོར་ཡི་གེ་ཞིག་སྐུར་སོང་།'],
     ['la-don ཏུ after ཕྱིན is still corrected (only ཀུན keeps ཏུ)', 'ཕྱིན་ཏུ་སོང་།', 'ཕྱིན་དུ་སོང་།'],
     // the guards for look-alike words must not switch the real rule off
     ['sentence-final particle after ལ is still ལོ', 'དོན་དེ་རྒྱལ་སོ།', 'དོན་དེ་རྒྱལ་ལོ།'],
@@ -80,6 +83,14 @@ describe('applyTibetanRuleFixes()', () => {
     expect(issues[0]).toMatchObject({ found: 'འ་དུ', suggest: 'ར', cls: 'འ' });
     expect(explainParticle(issues[0])).toContain('(མཐར)');
     expect(explainParticle(issues[0])).not.toContain('མཐའར');
+  });
+
+  it('after a person, names the separate ལ as the other correct la-don', () => {
+    const [person] = detectParticleErrors('ངས་ཁོ་མོ་དུ་དྲིན་ལན་འཇལ།');
+    expect(person.suggest).toBe('ར');
+    expect(explainParticle(person)).toContain('a separate ལ is also correct');
+    const [place] = detectParticleErrors('ལྷ་ས་དུ་སོང་།');
+    expect(explainParticle(place)).not.toContain('ལ is also correct');
   });
 
   it('is idempotent', () => {

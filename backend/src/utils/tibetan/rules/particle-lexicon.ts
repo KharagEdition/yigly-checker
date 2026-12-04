@@ -116,6 +116,9 @@ export const FINAL_LOOKALIKE_WORDS: ReadonlySet<string> = pairs([
   ['ཧ', 'གོ'], ['སོ', 'སོ'], ['གོ', 'གོ'],
   // a verb stem + མོ / བོ that is a noun: "female student" (reviewer 2026-12-02: སློབ་མོ stays), "craftsman"
   ['སློབ', 'མོ'], ['བཟོ', 'བོ'], ['སྐྱེ', 'བོ'], ['ཉེ', 'བོ'], ['དཔའ', 'བོ'], ['མཛའ', 'བོ'], ['རྒྱལ', 'མོ'], ['རྒད', 'མོ'], ['རྒན', 'མོ'], ['བཙུན', 'མོ'],
+  // reviewer 2026-12-03: all of the above confirmed, and these added (པོ is never a final particle, listed so the
+  // nouns stay together if that changes)
+  ['དཔའ', 'མོ'], ['རྒྱལ', 'པོ'], ['བཙན', 'པོ'],
   // year, age (ལོ)
   ['སྐྱེ', 'ལོ'], ['སྐྱེས', 'ལོ'], ['ན', 'ལོ'], ['མི', 'ལོ'], ['ཏི', 'ལོ'], ['ཨ', 'ལོ'], ['གནས', 'ལོ'], ['འདས', 'ལོ'], ['ཤི', 'ལོ'], ['འཁྲུངས', 'ལོ'],
   // taste, corpse, remains (རོ)

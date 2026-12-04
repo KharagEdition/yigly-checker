@@ -703,9 +703,17 @@ function checkPlainVerb(ctx: RuleContext, i: number, plain: PlainVerb, s: State,
       }
     }
   }
+  // A doctor, a leader or a teacher without ལགས who "said" (སྨན་པས་…ཅེས་བཤད): the reviewer suggests གསུངས (and calls
+  // ལབ informal), but many reviewed texts keep the plain verb, so it is only a card (reviewer 2026-12-03).
+  const titled = d?.mention ?? null;
+  if (s.afterCloser && plain.kind === 'speech' && titled !== null && titled.level === 1 && titled.who === 'resp' && !titled.group && d?.role === 'erg' && s.link !== 'switch') {
+    push(verbFinding(ctx, sy.s, i, tail, [plain.hon, ...(plain.alt ? [plain.alt] : [])], '', { ruleId: 'HON-03', action: 'flag', subtype: MISMATCH, explanation: explainHonorific(plain.hon, sy.t) }));
+    return;
+  }
   // WHY: after དུས / ན / པས a new doer may start without any mark (རྒན་ལགས་ཕེབས་དུས་སློབ་ཕྲུག་ཚང་མ་ལངས་སོང)
   if (!d || d.who !== 'resp' || s.link === 'switch') return;
-  // WHY: a doctor or a leader "said" is plain in most reviewed texts even next to honorific words
+  // WHY: a doctor or a leader "said" is plain in most reviewed texts even next to honorific words (the card above
+  // covers the verb of saying when it is the title's own; anything else stays quiet)
   if (s.afterCloser && d.mention !== null && d.mention.level === 1) return;
   const compound = nounBeforeVerb(ctx, i, plain.hon);
   // WHY: the one who goes is not marked with the ergative, the one who does or gives something is; a doer

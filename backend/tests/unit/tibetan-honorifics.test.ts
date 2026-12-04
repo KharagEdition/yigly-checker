@@ -79,10 +79,13 @@ describe('HON-03: a respected doer takes an honorific verb', () => {
     ['འགོ་ཁྲིད་མཛད་སྒོར་ཡོང་ནས་སློབ་ཕྲུག་ཚོར་བཀའ་སློབ་གནང་ཡོད།', 'ཡོང', ['ཕེབས']],
     ['རྒན་ལགས་ཀྱིས་ཁྱོད་ག་པར་ཕྱིན་པ་ཡིན་ཞེས་སྐད་ཆ་དྲིས་སོང་།', 'སྐད་ཆ་དྲིས', ['བཀའ་འདྲི་གནང']],
     ['མཁན་པོ་ལགས་ཞག་ཁ་ཤས་ནས་ན་གི་འདུག', 'ན་གི་འདུག', ['སྙུང་གི་འདུག', 'སྐུ་ཁམས་བདེ་པོ་མི་འདུག']],
+    // a doctor or a leader who said something: a card for གསུངས (reviewer 2026-12-03), never an automatic fix
+    ['སྨན་པས་ཉིན་རེར་སྨན་ཟ་དགོས་ཞེས་བཤད་སོང་།', 'བཤད', ['གསུངས', 'གསུང']],
   ])('flags %s', (text, flagged, options) => expectFlag(text, 'HON-03', flagged, options));
 
   it.each([
     'རྒན་ལགས་ཁ་སང་ལྷ་སར་ཕེབས་སོང་།', // already honorific
+    'ཁོས་སྨན་པ་ཡག་པོ་རེད་ཞེས་བཤད་སོང་།', // the doctor is inside what HE said; the speaker is plain
     'ཁོ་ཁ་སང་ལྷ་སར་ཕྱིན་སོང་།', // a plain "he"
     'ང་ལྷ་སར་ཕྱིན་པ་ཡིན།', // the writer
     'ང་དང་རྒན་ལགས་གཉིས་ལྷ་སར་ཕྱིན་པ་ཡིན།', // the writer is part of the group
