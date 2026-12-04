@@ -208,3 +208,13 @@ quotes or foreign-looking syllables; at most 40 places per text. Held-out: right
 24.9% → 27.6%, false alarms 1.28 → 1.33 per 1,000 words
 (`benchmark/results/tibetan-spelling-injection-2026-12-04-orth21/`). Looking inside guessed words too was measured
 and left off: about one false card per extra typo found.
+
+### ORTH-22: a typo that breaks a compound (2026-12-04)
+
+Same file, server only. Some typos leave two short real syllables (ལོ་རྒུས for ལོ་རྒྱུས, སྡུག་སྔལ for སྡུག་བསྔལ), which
+the segmenter reads as words. ORTH-22 takes a syllable that makes no dictionary pair with either neighbour and
+tries the attested syllables one key press away that do; a card when the stretch gets at least 14 cheaper. Not on
+a joined particle (པའི), not for a candidate that only adds or drops a final ས ད ར, only typed syllables of class
+≤ 8, at most 400 syllables per text. Held-out: right card 35.3% → 37.3%, false alarms 1.33 → 1.40 per 1,000
+words (`benchmark/results/tibetan-spelling-injection-2026-12-04-compound/`, which also says which guards came
+from reading held-out false alarms).
