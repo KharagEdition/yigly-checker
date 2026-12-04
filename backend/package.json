@@ -16,6 +16,8 @@
     "eval:humanize": "jest tests/eval/humanize-eval.test.ts --runInBand",
     "eval:chain": "jest tests/eval/english-chain.live.test.ts --runInBand",
     "typecheck": "tsc --noEmit",
+    "texts:check-key": "ts-node --transpile-only scripts/export-texts.ts --check-key",
+    "texts:export": "ts-node --transpile-only scripts/export-texts.ts",
     "test:tibetan-cases": "node -e \"process.env.RULE_CASES_OUT='../benchmark/results/tibetan-rule-cases';require('jest').run(['tests/unit/tibetan-rule-cases.test.ts','--runInBand'])\""
   },
   "dependencies": {
