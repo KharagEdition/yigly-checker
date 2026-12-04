@@ -92,7 +92,7 @@ function pieces(raw) {
 
 const stats = new Map();
 const bucket = (fam) => {
-  if (!stats.has(fam)) stats.set(fam, { n: 0, restored: 0, other: 0, card: 0, missed: 0, groups: new Map(), examples: { other: [], card: [], missed: [] } });
+  if (!stats.has(fam)) stats.set(fam, { n: 0, restored: 0, other: 0, card: 0, missed: 0, groups: new Map(), byPrev: new Map(), examples: { other: [], card: [], missed: [] } });
   return stats.get(fam);
 };
 let seen = 0, used = 0, skippedDirty = 0;
@@ -138,6 +138,7 @@ for (const f of readdirSync(DIR).filter((x) => x.endsWith('.txt')).sort()) {
       const g = b.groups.get(key) ?? { n: 0, restored: 0, other: 0, card: 0, missed: 0 };
       g.n++; g[kind]++;
       b.groups.set(key, g);
+      if (kind === 'missed' || kind === 'other') b.byPrev.set(prev, (b.byPrev.get(prev) ?? 0) + 1);
       if (kind !== 'restored' && b.examples[kind].length < EXAMPLES * 4) {
         b.examples[kind].push(`${toks[at]}→${wrong}: ${snip(input)}${kind === 'other' ? `  ⇒  ${snip(r.text)}` : ''} (${f})`);
       }
@@ -160,11 +161,13 @@ for (const [id, b] of rows) {
   if (!worst.length) continue;
   md.push(`### ${id}`, '', '| Mistake | Count | Restored | Other | Card | Missed |', '|---|---|---|---|---|---|',
     ...worst.map(([k, g]) => `| ${k} | ${g.n} | ${g.restored} | ${g.other} | ${g.card} | ${g.missed} |`), '');
+  const prevs = [...b.byPrev.entries()].sort((x, y) => y[1] - x[1]).slice(0, 15);
+  if (prevs.length) md.push(`Words before a missed / other mistake: ${prevs.map(([w, n]) => `${w} ${n}`).join(' · ')}`, '');
   for (const kind of ['missed', 'other', 'card']) {
     if (b.examples[kind].length) md.push(`${kind}:`, '', ...b.examples[kind].slice(0, EXAMPLES).map((e) => `- ${e}`), '');
   }
 }
 mkdirSync(join(RESULTS, OUT), { recursive: true });
 writeFileSync(join(RESULTS, OUT, 'report.md'), md.join('\n'));
-writeFileSync(join(RESULTS, OUT, 'summary.json'), JSON.stringify({ pieces: used, skippedDirty, total: tot, families: rows.map(([id, b]) => ({ id, n: b.n, restored: b.restored, other: b.other, card: b.card, missed: b.missed, groups: [...b.groups.entries()].map(([k, g]) => ({ mistake: k, ...g })), examples: b.examples })) }, null, 1));
+writeFileSync(join(RESULTS, OUT, 'summary.json'), JSON.stringify({ pieces: used, skippedDirty, total: tot, families: rows.map(([id, b]) => ({ id, n: b.n, restored: b.restored, other: b.other, card: b.card, missed: b.missed, groups: [...b.groups.entries()].map(([k, g]) => ({ mistake: k, ...g })), byPrev: Object.fromEntries([...b.byPrev.entries()].sort((x, y) => y[1] - x[1])), examples: b.examples })) }, null, 1));
 console.log(md.slice(0, 8 + rows.length).join('\n'));

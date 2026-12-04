@@ -11,8 +11,8 @@
 
 import { finalClass, isOpen, tokenize, type FinalClass, type Token } from './syllables';
 import {
-  AFTER_IMPERATIVE_GYIS, AFTER_RU_WORD, BEFORE_LO, BEFORE_RU_WORD, FINAL_LOOKALIKE_WORDS, FINAL_YA_PHA_GA_WORDS, GENITIVE_SHAPED_WORDS,
-  GI_DEMONSTRATIVE_STARTS, IMPERFECTIVE_AUX, LOST_SA_WORDS, NEGATION_BEFORE_AUX, QUESTION_BEFORE_AUX, WORD_CLOSERS, YANG_NAME_CHEN_NOT_BEFORE,
+  AFTER_IMPERATIVE_GYIS, AFTER_RU_WORD, BEFORE_LO, BEFORE_RU_WORD, FINAL_CLOSERS, FINAL_LOOKALIKE_WORDS, FINAL_YA_PHA_GA_WORDS, GENITIVE_SHAPED_WORDS,
+  GI_DEMONSTRATIVE_STARTS, IMPERFECTIVE_AUX, LOST_SA_WORDS, NEGATION_BEFORE_AUX, NUMBER_CLOSERS, QUESTION_BEFORE_AUX, WORD_CLOSERS, YANG_NAME_CHEN_NOT_BEFORE,
   YANG_WORD_SECONDS, YANG_WORD_SECONDS_AFTER_NON_VERB, isMainVerb, isPredicate,
 } from './rules/particle-lexicon';
 
@@ -107,7 +107,7 @@ const FINAL_LOOKALIKE_FORMS = new Set(['ལམ']);
 const COPULA_OR_MODAL = new Set(['ཡིན', 'ཡོད', 'རེད', 'འདུག', 'མེད', 'མིན', 'ལགས', 'ཐུབ', 'དགོས', 'ཆོག', 'ནུས']);
 /** ལོ "year" / hearsay ལོ, and whole words whose last syllable looks like a sentence-final particle (ཧ་གོ, འཁོར་ལོ). */
 const isFinalLookalike = (prev: string, tok: string): boolean =>
-  (FINAL_LOOKALIKE_FORMS.has(tok) && !COPULA_OR_MODAL.has(prev)) || (tok === 'ལོ' && BEFORE_LO.has(prev)) || FINAL_LOOKALIKE_WORDS.has(`${prev}་${tok}`);
+  (FINAL_LOOKALIKE_FORMS.has(tok) && !COPULA_OR_MODAL.has(prev)) || (tok === 'ལོ' && (BEFORE_LO.has(prev) || NUMBER_CLOSERS.has(prev))) || FINAL_LOOKALIKE_WORDS.has(`${prev}་${tok}`);
 
 /** Last syllable of a personal pronoun (ཁོ, ཁོ་མོ, མོ, ང; with ཚོ after one of them). */
 const PRONOUN_LAST = new Set(['ཁོ', 'མོ', 'ང']);
@@ -187,7 +187,10 @@ function isLexicalException({ kind, prev, tok, next, next2, before2, atEnd, next
     // particle (བྱ་བ་གྱིས་ཤིག) or a clause-final དང / ཨང. An ergative is never followed by these: the indefinite
     // ཞིག stands BEFORE the case particle (མི་ཞིག་གིས). དང / ཨང also start words (དང་པོ, ཨང་གྲངས), so they count
     // only when they end the clause.
-    if (atEnd) return true;
+    // Only གྱིས itself can be that imperative, and after an open syllable a misspelt imperative (དགེ་བ་གིས།) would be
+    // "fixed" to a joined ས (དགེ་བས།). A wrong ཀྱིས / གིས after a closed syllable before a shad is the ergative
+    // (ཚུལ་ཀྱིས། → ཚུལ་གྱིས།, ཁ་སང་ཀྱིས། → གིས; injection test on published text, 2026-12-04).
+    if (atEnd && (tok === 'གྱིས' || isOpen(finalClass(prev) ?? 'འ'))) return true;
     if (next !== null && AFTER_IMPERATIVE_GYIS.has(next) && (nextAtEnd || (next !== 'དང' && next !== 'ཨང'))) return true;
   }
   if (kind === 'ladon') {
@@ -326,7 +329,7 @@ export function detectParticleErrors(text: string): ParticleIssue[] {
       // or an adjective stem (ཡིན་ནོ, བྱས་སོ, ལེགས་སོ), or the nominaliser པ / བ of a verb (བྱེད་པ་འོ). After anything
       // else the last syllable belongs to a noun (ཀྲུང་གོ China, ཡི་དམ, བུ་རམ, མི་རོ, ཁྱི་སོ, ཞལ་ངོ): not touched.
       // …པས་སོ། "because …": after verb + པས / བས the particle is always སོ (ཡིན་པས་ངོ། → ཡིན་པས་སོ།)
-      const afterPredicate = isPredicate(prev.t) || ((prev.t === 'པ' || prev.t === 'བ' || prev.t === 'པས' || prev.t === 'བས') && before2 !== null && isPredicate(before2));
+      const afterPredicate = isPredicate(prev.t) || FINAL_CLOSERS.has(prev.t) || ((prev.t === 'པ' || prev.t === 'བ' || prev.t === 'པས' || prev.t === 'བས') && before2 !== null && isPredicate(before2));
       if (!afterPredicate) continue;
       const accepted = isOpen(cls) && (tk.t === 'འོ' || tk.t === 'ཝོ' || tk.t === 'འམ');
       const classicalTo = (cls === 'ར' && tk.t === 'ཏོ') || isDaDragForm(prev.t, tk.t); // classical "གྱུར་ཏོ"
