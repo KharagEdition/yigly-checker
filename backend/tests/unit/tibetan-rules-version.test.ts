@@ -22,6 +22,9 @@ const KNOWN: Record<string, string> = {
   '2026-12-03': '777de2d3e1909f5a',
   // same output on the reviewed texts as 2026-12-03: the real-text fixes only touch writing the benchmark does not have
   '2026-12-03b': '777de2d3e1909f5a',
+  // same output on the reviewed texts again: the injection-test fixes (ཤིན་ཏུ, ཡིན་ལམ།, ངེས་ལོ།, a card for བལྟས་དེ།) touch
+  // mistakes the benchmark does not have
+  '2026-12-04': '777de2d3e1909f5a',
 };
 
 describe('Tibetan rules version', () => {

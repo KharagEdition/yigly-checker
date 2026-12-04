@@ -16,6 +16,7 @@ import { VERBS, VERB_CLASS, type VerbEntry } from '../data/verbs';
 import { finalClass, isOpen, type FinalClass } from '../syllables';
 import type { RuleContext, RuleFinding, Syl, TibetanRule } from './types';
 import * as LEX from './case-lexicon';
+import { PAST_ONLY_STEMS } from '../data/past-stems';
 
 // ───────────────────────────── small helpers ─────────────────────────────
 
@@ -155,6 +156,8 @@ const pastOnly = (t: string): boolean => {
   const uses = stemUses(t);
   return uses.length > 0 && uses.every((u) => u.slots.has('past') && !u.slots.has('present') && !u.slots.has('future'));
 };
+/** As pastOnly, plus the past-only forms of verbs the table does not have (བརྒྱབས, བསྐྱངས): only to ask "surely a verb?". */
+const surelyPast = (t: string): boolean => pastOnly(t) || (stemUses(t).length === 0 && PAST_ONLY_STEMS.has(t));
 
 /** After a verb: connectives, nominalisers, auxiliaries, modals. A table form before one of these is used as a verb. */
 const VERB_FOLLOWERS = new Set([
@@ -474,7 +477,7 @@ const lhagBcasFor = (c: FinalClass): string => (c === 'ད' ? 'དེ' : inSet('
 /**
  * CASE-08: the connective ཏེ / སྟེ / དེ by final letter. A written ཏེ or སྟེ is always this particle, so it is
  * corrected. A written དེ is also "that": it is never rewritten, only flagged straight after a past verb
- * stem when a new clause follows (ལངས་དེ་ཁ་ལག་བཟས).
+ * stem or a helper verb when a new clause follows (ལངས་དེ་ཁ་ལག་བཟས, བལྟས་དེ། …).
  */
 function detectLhagBcas(ctx: RuleContext): RuleFinding[] {
   const out: RuleFinding[] = [];
@@ -491,15 +494,26 @@ function detectLhagBcas(ctx: RuleContext): RuleFinding[] {
       out.push(finding('CASE-08', 'auto', s.s, s.e, [want], 'connective_allomorph', why));
       continue;
     }
-    // དེ "that" follows a noun (ཁང་པ་དེ); straight after a form that is only a past verb stem it is the connective
-    if (!pastOnly(p.t)) continue;
-    // ཁ་བཏགས་དེ "that scarf", ཟིན་བྲིས་དེ "those notes": a past stem is often the second half of a noun. Only when an
-    // adverb or a case-marked phrase stands before the stem (སྔ་པོ་ལངས་དེ, ཁྱིམ་ལ་ལོག་དེ) is it surely the verb.
-    const before = ctx.prev(p.i);
-    if (!before || !BEFORE_A_VERB.has(before.t)) continue;
+    // དེ "that" follows a noun (ཁང་པ་དེ). Straight after a form that is only a past verb stem (བལྟས་དེ), or after "to be"
+    // or a helper verb (ཡིན་དེ, དགོས་དེ), it is the connective: no noun phrase ends there. Until 2026-12-04 the card
+    // also needed an adverb or case particle before the stem; the injection test on published text showed that this
+    // missed 9 of 10 real cases, while the wider test puts a card on about 1 correct piece in 1,000.
+    // ཚིག "word", ཁུར "burden", བབ in གནས་བབ "situation" are far more often nouns than past stems.
+    if (!LEX.HELPER_BEFORE_CONNECTIVE.has(p.t) && (!surelyPast(p.t) || LEX.PAST_STEM_USUALLY_NOUN.has(p.t))) continue;
+    // ཁ་བཏགས་དེ "that scarf", ཕྱག་བྲིས་དེ "that letter": some past stems are often the second half of a noun. After these
+    // the card still needs an adverb or a case-marked phrase before the stem (སྔ་པོ་ལངས་དེ, ཁྱིམ་ལ་བྲིས་དེ).
+    if (LEX.NOUN_FORMING_PAST_STEMS.has(p.t)) {
+      const before = ctx.prev(p.i);
+      if (!before || !BEFORE_A_VERB.has(before.t)) continue;
+    }
     const n = ctx.next(s.i);
-    // དེ་རིང, དེ་ནས, དེ་ཚོ, དེ་ལ: the demonstrative starting the next phrase; at the clause end nothing follows to connect
-    if (!n || LEX.AFTER_DEMONSTRATIVE.has(n.t) || CASE_PARTICLES.has(n.t)) continue;
+    if (n) {
+      // དེ་རིང, དེ་ནས, དེ་ཚོ, དེ་ལ: the demonstrative starting the next phrase
+      if (LEX.AFTER_DEMONSTRATIVE.has(n.t) || CASE_PARTICLES.has(n.t)) continue;
+    } else if (!(s.sep === 'shad' && ctx.syls[s.i + 1])) {
+      // བལྟས་དེ། before a shad with more text after it runs on, as after ཏེ།; at the very end nothing follows to connect
+      continue;
+    }
     out.push(finding('CASE-08', 'flag', s.s, s.e, [want], 'connective_allomorph', `If this དེ links two actions, after ${afterWhat(cls)} the connective is ${want}.`));
   }
   return out;
