@@ -16,12 +16,10 @@
 //   card      the text is unchanged but a card points at the mistake and offers the published form
 //   missed    nothing
 // The texts are NOT copied into the repo: only counts and snippets of at most 40 characters.
-import { readdirSync, readFileSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { tmpdir } from 'node:os';
-import { execSync } from 'node:child_process';
-import { createRequire } from 'node:module';
-import { REPO, RESULTS } from './lib/paths.mjs';
+import { RESULTS } from './lib/paths.mjs';
+import { loadBackend, unsegment, pick, pieces, SHAD, TIB_WORD } from './lib/tibetan-corpus.mjs';
 
 const args = process.argv.slice(2);
 const val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d);
@@ -35,23 +33,7 @@ const SKIP = Number(val('--skip', 0));
 const OUT = val('--out', 'tibetan-injection-test');
 const EXAMPLES = Number(val('--examples', 8));
 
-const out = mkdtempSync(join(tmpdir(), 'tibetan-engine-'));
-execSync(`npx tsc src/utils/tibetan/engine.ts --outDir "${out}" --rootDir src --module commonjs --target es2022 --skipLibCheck --esModuleInterop --noCheck`, { cwd: join(REPO, 'backend'), stdio: 'inherit' });
-const { runTibetanRules } = createRequire(import.meta.url)(join(out, 'utils', 'tibetan', 'engine.js'));
-
-/** Undo the corpus word split (same as tibetan-real-text-sweep.mjs). */
-function unsegment(line) {
-  return line
-    .replace(/^﻿/, '')
-    .replace(/_/g, ' ')
-    .replace(/ ?\+ ?/g, '')
-    .replace(/-/g, '')
-    .replace(/[ \t]+/g, ' ')
-    .trim()
-    .replace(/([ཀ-ྼ]) (?=[ཀ-ྼ])/g, '$1་')
-    .replace(/་? *([།༎]+) */g, (_m, shad, offset, s) => `${/ང$/.test(s.slice(0, offset).replace(/་$/, '')) ? '་' : ''}${shad} `)
-    .trim();
-}
+const [{ runTibetanRules }] = loadBackend(['utils/tibetan/engine.ts']);
 
 // The forms of one particle. `anywhere: false` = only right before a shad (the form is also a common word).
 const FAMILIES = [
@@ -66,30 +48,6 @@ const FAMILIES = [
   { id: 'final ངོ', forms: ['གོ', 'ངོ', 'དོ', 'ནོ', 'བོ', 'མོ', 'རོ', 'ལོ', 'སོ', 'ཏོ'], extraWrong: [], beforeShad: true },
   { id: 'question གམ', forms: ['གམ', 'ངམ', 'དམ', 'ནམ', 'བམ', 'མམ', 'རམ', 'ལམ', 'སམ', 'ཏམ'], extraWrong: [], beforeShad: true },
 ];
-const SHAD = /^[།༎]+$/;
-const TIB_WORD = /^[ཀ-ྼ་]+(-[ཀ-ྼ]+)?$/;
-
-/** A small repeatable random number from a string, so every run injects the same mistakes. */
-function pick(seed, n) {
-  let h = 2166136261;
-  for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 16777619);
-  return (h >>> 0) % n;
-}
-
-/** Corpus tokens of one file, cut into pieces of at least 40 tokens that end on a shad. */
-function pieces(raw) {
-  const res = [];
-  let cur = [];
-  for (const line of raw.split(/\r?\n/)) {
-    for (const t of line.replace(/^﻿/, '').trim().split(/[ \t]+/).filter(Boolean)) {
-      cur.push(t);
-      if (SHAD.test(t) && cur.length >= 40) { res.push(cur); cur = []; }
-    }
-  }
-  if (cur.length >= 10) res.push(cur);
-  return res;
-}
-
 const stats = new Map();
 const bucket = (fam) => {
   if (!stats.has(fam)) stats.set(fam, { n: 0, restored: 0, other: 0, card: 0, missed: 0, groups: new Map(), byPrev: new Map(), examples: { other: [], card: [], missed: [] } });
