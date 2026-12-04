@@ -36,6 +36,15 @@ describe('syllable list', () => {
     expect(e.has('ཕག')).toBe(true);
   });
 
+  it('counts a superscript added or left out as one key press', () => {
+    expect(oneEditAway('ཀད').has('སྐད')).toBe(true); // superscript left out
+    expect(oneEditAway('ཇོངས').has('ལྗོངས')).toBe(true);
+    expect(oneEditAway('རྐྱི').has('ཀྱི')).toBe(true); // superscript added
+    expect(oneEditAway('ཨ').has('རྸ')).toBe(false); // ཨ has no subjoined form in the list
+    expect(slipBonus('ཀད', 'སྐད')).toBe(2);
+    expect(slipBonus('རྐྱི', 'ཀྱི')).toBe(2);
+  });
+
   it('scores sound and prefix slips above other edits', () => {
     expect(slipBonus('པྱག', 'ཕྱག')).toBe(2);
     expect(slipBonus('དབྱོར', 'འབྱོར')).toBe(0); // a prefix swapped, not dropped: an ordinary edit
@@ -49,6 +58,10 @@ describe('ORTH-20 cards', () => {
   it.each([
     ['ང་ཚོས་པྱག་འཚལ་ལོ།', 'པྱག', 'ཕྱག'],
     ['ཁོང་གིས་དབྱོར་ལྡན་བྱས་སོང་།', 'དབྱོར', 'འབྱོར'],
+    // a superscript left out or added (before 2026-12-04e the right form was never offered)
+    ['ཁོང་གི་ཀད་ཆ་ཡག་པོ་རེད།', 'ཀད', 'སྐད'],
+    ['བོད་ཇོངས་སུ་སོང་།', 'ཇོངས', 'ལྗོངས'],
+    ['ཁོང་ཚོ་སློབ་གྲྭར་རྐྱི་སོང་།', 'རྐྱི', 'ཀྱི'],
   ])('%s: a card on %s with %s first', (text, at, best) => {
     const c = cards(text);
     expect(c).toHaveLength(1);
