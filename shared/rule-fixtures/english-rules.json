@@ -1,0 +1,553 @@
+{
+ "about": "Written by hand. What YiglyRules.englishRules (shared/basic-check/english-rules.ts, in shared/rules-bundle/yigly-rules.min.js) must answer: the iOS keyboard's own sure English fixes, offsets in UTF-16 units of `text` (emoji count as two). Cases named none-* are false alarms that must never fire. iOS only: the other apps keep Harper. Checked by tools/rules-bundle/build.mjs (the bundle) and Extension/tests/unit/shared/english-rules.test.ts (the TypeScript).",
+ "cases": [
+  {
+   "id": "repeated-word",
+   "text": "I have to to go to the the shop with with you.",
+   "fixes": [
+    {
+     "rule": "repeated-word",
+     "start": 7,
+     "end": 12,
+     "original": "to to",
+     "replacement": "to"
+    },
+    {
+     "rule": "repeated-word",
+     "start": 19,
+     "end": 26,
+     "original": "the the",
+     "replacement": "the"
+    },
+    {
+     "rule": "repeated-word",
+     "start": 32,
+     "end": 41,
+     "original": "with with",
+     "replacement": "with"
+    }
+   ]
+  },
+  {
+   "id": "repeated-word-capital",
+   "text": "The the cat is here and you know it.",
+   "fixes": [
+    {
+     "rule": "repeated-word",
+     "start": 0,
+     "end": 7,
+     "original": "The the",
+     "replacement": "The"
+    }
+   ]
+  },
+  {
+   "id": "repeated-word-before-comma",
+   "text": "I saw it in the the, well, the garden with you.",
+   "fixes": [
+    {
+     "rule": "repeated-word",
+     "start": 12,
+     "end": 19,
+     "original": "the the",
+     "replacement": "the"
+    }
+   ]
+  },
+  {
+   "id": "a-before-vowel",
+   "text": "I have a apple and you have a orange.",
+   "fixes": [
+    {
+     "rule": "a-an",
+     "start": 7,
+     "end": 8,
+     "original": "a",
+     "replacement": "an"
+    },
+    {
+     "rule": "a-an",
+     "start": 28,
+     "end": 29,
+     "original": "a",
+     "replacement": "an"
+    }
+   ]
+  },
+  {
+   "id": "an-before-consonant",
+   "text": "It is an car and an house, you know.",
+   "fixes": [
+    {
+     "rule": "a-an",
+     "start": 6,
+     "end": 8,
+     "original": "an",
+     "replacement": "a"
+    },
+    {
+     "rule": "a-an",
+     "start": 17,
+     "end": 19,
+     "original": "an",
+     "replacement": "a"
+    }
+   ]
+  },
+  {
+   "id": "a-an-silent-h",
+   "text": "We waited a hour for a honest answer from you.",
+   "fixes": [
+    {
+     "rule": "a-an",
+     "start": 10,
+     "end": 11,
+     "original": "a",
+     "replacement": "an"
+    },
+    {
+     "rule": "a-an",
+     "start": 21,
+     "end": 22,
+     "original": "a",
+     "replacement": "an"
+    }
+   ]
+  },
+  {
+   "id": "a-an-university",
+   "text": "She is an university student and an European citizen.",
+   "fixes": [
+    {
+     "rule": "a-an",
+     "start": 7,
+     "end": 9,
+     "original": "an",
+     "replacement": "a"
+    },
+    {
+     "rule": "a-an",
+     "start": 33,
+     "end": 35,
+     "original": "an",
+     "replacement": "a"
+    }
+   ]
+  },
+  {
+   "id": "a-an-one",
+   "text": "It was an one-off, and that is an once in a lifetime thing for you.",
+   "fixes": [
+    {
+     "rule": "a-an",
+     "start": 7,
+     "end": 9,
+     "original": "an",
+     "replacement": "a"
+    },
+    {
+     "rule": "a-an",
+     "start": 31,
+     "end": 33,
+     "original": "an",
+     "replacement": "a"
+    }
+   ]
+  },
+  {
+   "id": "a-an-capital",
+   "text": "I like an apple. An car is not what I want. A apple is.",
+   "fixes": [
+    {
+     "rule": "a-an",
+     "start": 17,
+     "end": 19,
+     "original": "An",
+     "replacement": "A"
+    },
+    {
+     "rule": "a-an",
+     "start": 44,
+     "end": 45,
+     "original": "A",
+     "replacement": "An"
+    }
+   ]
+  },
+  {
+   "id": "sentence-start",
+   "text": "We met for an hour. it was fun! then we ate? sure.",
+   "fixes": [
+    {
+     "rule": "sentence-start",
+     "start": 20,
+     "end": 21,
+     "original": "i",
+     "replacement": "I"
+    },
+    {
+     "rule": "sentence-start",
+     "start": 32,
+     "end": 33,
+     "original": "t",
+     "replacement": "T"
+    },
+    {
+     "rule": "sentence-start",
+     "start": 45,
+     "end": 46,
+     "original": "s",
+     "replacement": "S"
+    }
+   ]
+  },
+  {
+   "id": "sentence-start-after-tibetan-sentence",
+   "text": "ཁོ་སློབ་གྲྭར་འགྲོ་གི་རེད། I am here. it is good.",
+   "fixes": [
+    {
+     "rule": "sentence-start",
+     "start": 37,
+     "end": 38,
+     "original": "i",
+     "replacement": "I"
+    }
+   ]
+  },
+  {
+   "id": "capital-i",
+   "text": "i think i'm right and i've said it, so i.",
+   "fixes": [
+    {
+     "rule": "capital-i",
+     "start": 0,
+     "end": 1,
+     "original": "i",
+     "replacement": "I"
+    },
+    {
+     "rule": "capital-i",
+     "start": 8,
+     "end": 9,
+     "original": "i",
+     "replacement": "I"
+    },
+    {
+     "rule": "capital-i",
+     "start": 22,
+     "end": 23,
+     "original": "i",
+     "replacement": "I"
+    },
+    {
+     "rule": "capital-i",
+     "start": 39,
+     "end": 40,
+     "original": "i",
+     "replacement": "I"
+    }
+   ]
+  },
+  {
+   "id": "double-space",
+   "text": "This is  good and that is   bad, you know.",
+   "fixes": [
+    {
+     "rule": "double-space",
+     "start": 7,
+     "end": 9,
+     "original": "  ",
+     "replacement": " "
+    },
+    {
+     "rule": "double-space",
+     "start": 25,
+     "end": 28,
+     "original": "   ",
+     "replacement": " "
+    }
+   ]
+  },
+  {
+   "id": "space-before",
+   "text": "This is fine . And this is fine , you know ! Is it ?",
+   "fixes": [
+    {
+     "rule": "space-before",
+     "start": 12,
+     "end": 14,
+     "original": " .",
+     "replacement": "."
+    },
+    {
+     "rule": "space-before",
+     "start": 31,
+     "end": 33,
+     "original": " ,",
+     "replacement": ","
+    },
+    {
+     "rule": "space-before",
+     "start": 42,
+     "end": 44,
+     "original": " !",
+     "replacement": "!"
+    },
+    {
+     "rule": "space-before",
+     "start": 50,
+     "end": 52,
+     "original": " ?",
+     "replacement": "?"
+    }
+   ]
+  },
+  {
+   "id": "space-before-semicolon",
+   "text": "It is late ; we go home now, you and I.",
+   "fixes": [
+    {
+     "rule": "space-before",
+     "start": 10,
+     "end": 12,
+     "original": " ;",
+     "replacement": ";"
+    }
+   ]
+  },
+  {
+   "id": "space-after-comma",
+   "text": "I went home,then I slept,and it was fine,ok.",
+   "fixes": [
+    {
+     "rule": "space-after",
+     "start": 11,
+     "end": 12,
+     "original": ",",
+     "replacement": ", "
+    },
+    {
+     "rule": "space-after",
+     "start": 24,
+     "end": 25,
+     "original": ",",
+     "replacement": ", "
+    },
+    {
+     "rule": "space-after",
+     "start": 40,
+     "end": 41,
+     "original": ",",
+     "replacement": ", "
+    }
+   ]
+  },
+  {
+   "id": "space-after-full-stop",
+   "text": "It is late.The car is here. You know it.Yes.",
+   "fixes": [
+    {
+     "rule": "space-after",
+     "start": 10,
+     "end": 11,
+     "original": ".",
+     "replacement": ". "
+    },
+    {
+     "rule": "space-after",
+     "start": 39,
+     "end": 40,
+     "original": ".",
+     "replacement": ". "
+    }
+   ]
+  },
+  {
+   "id": "emoji-utf16",
+   "text": "😊 I have a apple 😊 and the the cat. 👍🏽 it is  ok .",
+   "fixes": [
+    {
+     "rule": "a-an",
+     "start": 10,
+     "end": 11,
+     "original": "a",
+     "replacement": "an"
+    },
+    {
+     "rule": "repeated-word",
+     "start": 25,
+     "end": 32,
+     "original": "the the",
+     "replacement": "the"
+    },
+    {
+     "rule": "double-space",
+     "start": 48,
+     "end": 50,
+     "original": "  ",
+     "replacement": " "
+    },
+    {
+     "rule": "space-before",
+     "start": 52,
+     "end": 54,
+     "original": " .",
+     "replacement": "."
+    }
+   ]
+  },
+  {
+   "id": "tibetan-mixed",
+   "text": "ཁོ་སློབ་གྲྭར་འགྲོ་གི་རེད the the cat is here with you",
+   "fixes": [
+    {
+     "rule": "repeated-word",
+     "start": 25,
+     "end": 32,
+     "original": "the the",
+     "replacement": "the"
+    }
+   ]
+  },
+  {
+   "id": "none-correct",
+   "text": "I have an apple and a university degree. It is an hour away.",
+   "fixes": []
+  },
+  {
+   "id": "none-legit-doubles",
+   "text": "I know that that is what I had had, and her her book is here.",
+   "fixes": []
+  },
+  {
+   "id": "none-not-english-spanish",
+   "text": "Voy a la escuela con mi amigo y tu",
+   "fixes": []
+  },
+  {
+   "id": "none-not-english-french",
+   "text": "Je suis a la maison et tu es la",
+   "fixes": []
+  },
+  {
+   "id": "none-not-english-german",
+   "text": "Ich bin an der Uni und du",
+   "fixes": []
+  },
+  {
+   "id": "none-not-english-polish",
+   "text": "kot i pies to jest na stole",
+   "fixes": []
+  },
+  {
+   "id": "none-wylie",
+   "text": "Tashi said bkra shis bde legs to me and you",
+   "fixes": []
+  },
+  {
+   "id": "none-acronyms",
+   "text": "It is an FBI agent, an MBA, an html file and a SQL query for you.",
+   "fixes": []
+  },
+  {
+   "id": "none-unsure-sounds",
+   "text": "It is a historic day or an historic one, a x-ray and an herb for you.",
+   "fixes": []
+  },
+  {
+   "id": "none-u-words",
+   "text": "It is a unanimous vote and an unimportant one, a unit and an umbrella.",
+   "fixes": []
+  },
+  {
+   "id": "none-letters",
+   "text": "Plan a is better than plan b, and a and b are letters to you.",
+   "fixes": []
+  },
+  {
+   "id": "none-abbreviations",
+   "text": "Mr. smith is here. Use e.g. this one. The U.S. is big. Wait... and then you go.",
+   "fixes": []
+  },
+  {
+   "id": "none-initial-and-times",
+   "text": "J. smith came at 5 p.m. tomorrow. It is vs. them and etc. and you.",
+   "fixes": []
+  },
+  {
+   "id": "none-first-word",
+   "text": "the car is here and you know it",
+   "fixes": []
+  },
+  {
+   "id": "none-quoted-question",
+   "text": "I said \"really?\" she said, and you know.",
+   "fixes": []
+  },
+  {
+   "id": "none-links",
+   "text": "Visit yigly.app now, or https://yigly.app/the the page. Mail me@x.com for you.",
+   "fixes": []
+  },
+  {
+   "id": "none-handles-code",
+   "text": "Ask @the the_the and #the the path /the/the for you.",
+   "fixes": []
+  },
+  {
+   "id": "none-files-domains",
+   "text": "Open report.pdf now. It is file.Txt and Node.JS and Google.Com for you.",
+   "fixes": []
+  },
+  {
+   "id": "none-numbers",
+   "text": "The price is 1,000.5 and it is 3.14 for you.",
+   "fixes": []
+  },
+  {
+   "id": "none-smileys",
+   "text": "Hello ;) how are you ;-) and you :)",
+   "fixes": []
+  },
+  {
+   "id": "none-ellipsis",
+   "text": "I think ... maybe you are right and I am not.",
+   "fixes": []
+  },
+  {
+   "id": "none-list-roman",
+   "text": "i. the first one is here\nii. the second one is here",
+   "fixes": []
+  },
+  {
+   "id": "none-line-indent",
+   "text": "This is the list:\n  an item that you know",
+   "fixes": []
+  },
+  {
+   "id": "none-camel",
+   "text": "It is an iPhone and a eBay thing. iOS is here. iPad too, you know.",
+   "fixes": []
+  },
+  {
+   "id": "none-yahoo",
+   "text": "I use Yahoo! is what you said.",
+   "fixes": []
+  },
+  {
+   "id": "none-other-languages-mixed",
+   "text": "The menu is a la carte and you know it.",
+   "fixes": []
+  },
+  {
+   "id": "none-empty",
+   "text": "",
+   "fixes": []
+  },
+  {
+   "id": "none-spaces",
+   "text": "   \n  ",
+   "fixes": []
+  }
+ ]
+}

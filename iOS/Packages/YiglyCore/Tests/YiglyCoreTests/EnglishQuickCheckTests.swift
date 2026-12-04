@@ -63,7 +63,7 @@ final class EnglishQuickCheckTests: XCTestCase {
 
     func testTypingCallsOnlyAtThePause() async {
         var typed = ""
-        for ch in "She go to school." {
+        for ch in "She go to school every day." {
             typed.append(ch)
             english.textChanged(typed)
             await advance(seconds: 0.15)
@@ -72,14 +72,14 @@ final class EnglishQuickCheckTests: XCTestCase {
         await advance(seconds: 1.0)
         XCTAssertEqual(server.sent.count, 0, "1.15 s is not a pause")
         await advance(seconds: 1.0)
-        XCTAssertEqual(server.sent.map(\.text), ["She go to school."])
-        XCTAssertEqual(english.answer(for: "She go to school.")?.corrections.map(\.replacement), ["goes"])
+        XCTAssertEqual(server.sent.map(\.text), ["She go to school every day."])
+        XCTAssertEqual(english.answer(for: "She go to school every day.")?.corrections.map(\.replacement), ["goes"])
     }
 
     func testOnAnswerTellsTheKeyboard() async {
         var answers = 0
         english.onAnswer = { answers += 1 }
-        english.textChanged("She go home.")
+        english.textChanged("She go home after school today.")
         await advance(seconds: 2)
         XCTAssertEqual(answers, 1)
     }
@@ -106,12 +106,46 @@ final class EnglishQuickCheckTests: XCTestCase {
         _ = await english.check("She go home.")
         XCTAssertEqual(server.sent.count, 1)
         server.failWith = nil
-        english.textChanged("She go home now.")
+        english.textChanged("She go home now after school.")
         await advance(seconds: 2)
         XCTAssertEqual(server.sent.count, 1, "backing off")
         await advance(seconds: 60)
         XCTAssertEqual(server.sent.count, 2, "after the back-off, the text as it is now; nothing queued")
-        XCTAssertEqual(server.sent.last?.text, "She go home now.")
+        XCTAssertEqual(server.sent.last?.text, "She go home now after school.")
+    }
+
+    func testTypingSendsNothingBelowSixWordsButReviewDoes() async {
+        english.textChanged("She go home.")
+        await advance(seconds: 2)
+        await advance(seconds: 30)
+        XCTAssertEqual(server.sent.count, 0, "3 words: no server call while typing")
+        let answer = await english.check("She go home.")
+        XCTAssertEqual(server.sent.map(\.text), ["She go home."], "Review sends what it has")
+        XCTAssertEqual(answer?.corrections.map(\.replacement), ["goes"])
+    }
+
+    func testReviewSendsTheSentenceStillBeingTyped() async {
+        // Regression guard: Review used to go through the typing rule first, which now holds back the
+        // unfinished sentence, so it would have answered without it.
+        let text = "When she go to the shop every day she buy"
+        _ = await english.check(text)
+        XCTAssertEqual(server.sent.map(\.text), [text])
+    }
+
+    func testServerBusyBacksOffForRetryAfterAndCachesNothing() async {
+        server.failWith = RulesBusyError(retryAfterSeconds: 30,
+                                         error: .server(code: "RULES_BUSY", message: "busy", status: 503))
+        let busy = await english.check("She go home after school today.")
+        XCTAssertNil(busy, "a busy server is not \"no mistakes\"")
+        XCTAssertNil(english.answer(for: "She go home after school today."))
+        server.failWith = nil
+        english.textChanged("She go home after school today, I think.")
+        await advance(seconds: 2)
+        await advance(seconds: 10)
+        XCTAssertEqual(server.sent.count, 1, "no call before Retry-After (30 s), though our own back-off is 5 s")
+        await advance(seconds: 20)
+        XCTAssertEqual(server.sent.count, 2)
+        XCTAssertEqual(server.sent.last?.text, "She go home after school today, I think.")
     }
 
     func testResetStopsTheTimer() async {
@@ -126,12 +160,12 @@ final class EnglishQuickCheckTests: XCTestCase {
     func testCheckWhileTypingCountsEnglishFixes() async {
         let typing = TypingRules(instant: { _ in nil }, english: english, pause: { _ in await Task.yield() })
         typing.enabled = true
-        typing.textChanged("She go home.")
+        typing.textChanged("She go home after school today.")
         await settle()
         XCTAssertEqual(typing.count, 0, "before the pause")
         await advance(seconds: 2)
         XCTAssertEqual(typing.count, 1)
-        typing.textChanged("She go home. And")
+        typing.textChanged("She go home after school today. And")
         await settle()
         XCTAssertEqual(typing.count, 1, "the cached sentence keeps counting while the next is typed")
         typing.enabled = false
@@ -142,7 +176,7 @@ final class EnglishQuickCheckTests: XCTestCase {
         let typing = TypingRules(instant: { _ in nil }, english: english,
                                  filter: { PersonalDictionary.filter($0, words: ["go"]) }, pause: { _ in })
         typing.enabled = true
-        typing.textChanged("She go home.")
+        typing.textChanged("She go home after school today.")
         await advance(seconds: 2)
         XCTAssertEqual(server.sent.count, 1)
         XCTAssertEqual(typing.count, 0, "a fix on a dictionary word is not counted")
