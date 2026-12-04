@@ -75,7 +75,18 @@ const SUBJOINED = 'ྐྒྔྕྗྙྟྡྣྤྦྨྩྫྭྱྲླྷ';
 const VOWELS = 'ིེོུ';
 const LETTERS = BASE + SUBJOINED + VOWELS;
 
-/** Every string one key press away: a letter left out, added, swapped for another, or two letters swapped. */
+/** A head letter's subjoined form (ཀ → ྐ), or '' when it has none in SUBJOINED. */
+const toSub = (c: string): string => {
+  const sub = String.fromCharCode(c.charCodeAt(0) + 0x50);
+  return SUBJOINED.includes(sub) ? sub : '';
+};
+const toHead = (c: string): string => String.fromCharCode(c.charCodeAt(0) - 0x50);
+const SUPERS = 'རལས';
+
+/**
+ * Every string one key press away: a letter left out, added, swapped for another, or two letters swapped.
+ * Also a superscript ར ལ ས added or left out (ཀ ↔ རྐ): one slip for the writer, though two code points change.
+ */
 export function oneEditAway(s: string): Set<string> {
   const out = new Set<string>();
   for (let i = 0; i <= s.length; i++) {
@@ -85,15 +96,39 @@ export function oneEditAway(s: string): Set<string> {
       out.add(s.slice(0, i) + c + s.slice(i));
       if (i < s.length) out.add(s.slice(0, i) + c + s.slice(i + 1));
     }
+    if (i < s.length && BASE.includes(s[i])) {
+      const sub = toSub(s[i]);
+      if (sub) for (const sup of SUPERS) out.add(s.slice(0, i) + sup + sub + s.slice(i + 1));
+      if (SUPERS.includes(s[i]) && i + 1 < s.length && SUBJOINED.includes(s[i + 1])) {
+        out.add(s.slice(0, i) + toHead(s[i + 1]) + s.slice(i + 2));
+      }
+    }
   }
   out.delete(s);
   out.delete('');
   return out;
 }
 
+/** Is one a superscript slip of the other (ཀ ↔ རྐ / ལྐ / སྐ)? */
+function superscriptSlip(a: string, b: string): boolean {
+  const [long, short] = a.length > b.length ? [a, b] : [b, a];
+  if (long.length !== short.length + 1) return false;
+  let k = 0;
+  while (k < short.length && long[k] === short[k]) k++;
+  return (
+    k < short.length &&
+    SUPERS.includes(long[k]) &&
+    toSub(short[k]) === long[k + 1] &&
+    long.slice(k + 2) === short.slice(k + 1)
+  );
+}
+
 /** Letters that are confused by sound or shape: a swap inside one group is a likely slip. */
 const LIKE = ['གཀཁ', 'དཏཐ', 'བཔཕ', 'ཇཅཆ', 'ཛཙཚ', 'ཞཤ', 'ཟས', 'ངཉན', 'ྒྐ', 'ྡྟ', 'ྦྤ', 'ྱྲ', 'ིེ', 'ོུ', 'མབ'];
 const likeGroup = (c: string): number => LIKE.findIndex((g) => g.includes(c));
+
+/** A superscript added or left out (ཀ ↔ རྐ) scores like a sound / shape slip (measured: 2 ranks better than 1). */
+const SUPER_SLIP = 2;
 
 /** How likely `typed` is a slip for `meant` (one edit apart): 2 for a sound / shape slip, else 0. */
 export function slipBonus(typed: string, meant: string): number {
@@ -106,6 +141,7 @@ export function slipBonus(typed: string, meant: string): number {
     }
     return 1; // two letters swapped
   }
+  if (superscriptSlip(typed, meant)) return SUPER_SLIP;
   // a prefix letter or a second suffix ས / ད left out or added, a subjoined letter left out or added
   const [long, short] = typed.length > meant.length ? [typed, meant] : [meant, typed];
   let k = 0;

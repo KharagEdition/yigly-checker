@@ -187,6 +187,9 @@ whether the syllable makes a known pair with its neighbour.
   foreign-looking syllable within two syllables (a transliterated name), no attested candidate, a hand-written
   spoken spelling (`SPOKEN`: སྐྱལ).
 - Runs after every other rule, so a rule that knows the word (NEW-NUM-05: ཁགས → ཁག) gives its card instead.
+- "One key press" also covers a superscript ར ལ ས added or left out (ཀད → སྐད, རྐྱི → ཀྱི), scored like a sound
+  slip (2026-12-04e). Before that, superscript typos got a card at the right place but never the right form.
+  ORTH-21 uses the same candidates.
 - On the server, `server-lexicon.ts` also ranks with the segmenter's dictionary words (pairs of syllables in a
   word). The apps' rules bundle does not have that dictionary; the list itself adds 44 KB (13 KB gzip) to it.
 
