@@ -153,7 +153,8 @@ public enum CorrectionLocator {
         var correction: GrammarCorrection {
             GrammarCorrection(errorType: CorrectionLocator.issueType(base.errorType), original: original,
                               replacement: replacement, startIndex: start, endIndex: end,
-                              explanation: base.explanation, confidence: base.confidence, groupId: base.groupId)
+                              explanation: base.explanation, confidence: base.confidence, groupId: base.groupId,
+                              options: base.options)
         }
     }
 

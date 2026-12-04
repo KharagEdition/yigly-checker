@@ -200,6 +200,12 @@
 /* Review: under a fix found by the Tibetan grammar rules on the phone, not by the AI. */
 "Grammar rules · on this device" = "Grammar rules · on this device";
 
+/* Review: on a spelling alert from the phone's own spell checker (a guess, with words to pick from). */
+"Possible spelling mistake" = "Possible spelling mistake";
+
+/* Review: under a spelling alert, found by the phone's spell checker, not by the AI. */
+"Spelling · on this device" = "Spelling · on this device";
+
 /* Review: the AI was down and the server answered with its grammar rules. */
 "The AI check is unavailable right now. Yigly's grammar rules checked your text instead; no words were used." = "The AI check is unavailable right now. Yigly's grammar rules checked your text instead; no words were used.";
 

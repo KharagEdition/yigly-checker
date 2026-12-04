@@ -130,20 +130,26 @@ public final class EnglishQuickCheck {
     }
 }
 
-/// The instant answer of a text: the Tibetan rules on this device and the server's English rules
-/// (`EnglishQuickCheck`), in the grammar check's shape (`engine: "rules"`), offsets in `text`.
+/// The instant answer of a text: the Tibetan rules on this device, the server's English rules
+/// (`EnglishQuickCheck`) and this device's spelling alerts (`SpellingAlerts`), in the grammar
+/// check's shape (`engine: "rules"`), offsets in `text`.
 public enum InstantAnswer {
-    /// Both answers as one; an English fix that overlaps a Tibetan one is dropped. nil when neither
-    /// has anything for `text`.
-    public static func merge(_ text: String, tibetan: GrammarCheckResponse?, english: QuickCheckAnswer?) -> GrammarCheckResponse? {
+    /// The answers as one; an English fix that overlaps a Tibetan one is dropped, and a spelling
+    /// alert that overlaps any fix is dropped (the rules' fix for a word replaces the alert on it).
+    /// The alerts need no server answer: they stay while the server is busy or out of reach. nil
+    /// when nothing has anything for `text`. `corrected` has the sure fixes only, never an alert's guess.
+    public static func merge(_ text: String, tibetan: GrammarCheckResponse?, english: QuickCheckAnswer?,
+                             spelling: [GrammarCorrection] = []) -> GrammarCheckResponse? {
         let englishFits = english?.original == text
-        guard tibetan != nil || englishFits else { return nil }
+        guard tibetan != nil || englishFits || !spelling.isEmpty else { return nil }
         let bo = tibetan.map { CorrectionLocator.place($0.corrections, serverText: $0.original, in: text) } ?? []
         let en = englishFits ? english?.corrections ?? [] : []
         let kept = en.filter { e in !bo.contains { $0.startIndex < e.endIndex && e.startIndex < $0.endIndex } }
-        let all = (bo + kept).sorted { ($0.startIndex, $0.endIndex) < ($1.startIndex, $1.endIndex) }
+        let sure = bo + kept
+        let alerts = spelling.filter { a in !sure.contains { $0.startIndex < a.endIndex && a.startIndex < $0.endIndex } }
+        let all = (sure + alerts).sorted { ($0.startIndex, $0.endIndex) < ($1.startIndex, $1.endIndex) }
         return GrammarCheckResponse(
-            original: text, corrected: CorrectionLocator.applying(all, to: text), isCorrect: all.isEmpty,
+            original: text, corrected: CorrectionLocator.applying(sure, to: text), isCorrect: all.isEmpty,
             language: tibetan != nil ? "bo" : "en", corrections: all, engine: TibetanRules.engineName, meta: nil)
     }
 }

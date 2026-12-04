@@ -111,6 +111,10 @@ public struct GrammarCorrection: Decodable, Hashable, Identifiable, Sendable {
     /// Corrections with the same group are applied together; dropping one (personal dictionary)
     /// drops the group.
     public let groupId: String?
+    /// Set on this device only, never by the server: the fix is a choice, not a sure fix (a
+    /// spelling alert, `SpellingAlerts`). The words to pick from, best first; the first is
+    /// `replacement`. "Accept all" leaves a choice alone.
+    public var options: [String]? = nil
 
     public var id: String { "\(startIndex):\(endIndex):\(original)>\(replacement)" }
 
@@ -125,7 +129,7 @@ public struct GrammarCorrection: Decodable, Hashable, Identifiable, Sendable {
 
     public init(errorType: String, original: String, replacement: String,
                 startIndex: Int, endIndex: Int, explanation: String, confidence: Double? = nil,
-                groupId: String? = nil) {
+                groupId: String? = nil, options: [String]? = nil) {
         self.errorType = errorType
         self.original = original
         self.replacement = replacement
@@ -134,6 +138,7 @@ public struct GrammarCorrection: Decodable, Hashable, Identifiable, Sendable {
         self.explanation = explanation
         self.confidence = confidence
         self.groupId = groupId
+        self.options = options
     }
 }
 
