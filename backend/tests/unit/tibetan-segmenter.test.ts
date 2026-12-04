@@ -279,6 +279,13 @@ describe('dictionary', () => {
     expect(isKnownWord('སློབ་གྲྭ་')).toBe(true); // a final tsheg does not matter
     expect(isKnownWord('སློབ༌གྲྭ')).toBe(true);
     expect(isKnownWord('ཀྐྐ')).toBe(false);
+    expect(wordKey('  ་་སློབ༌༌གྲྭ་་ ')).toBe('སློབ་གྲྭ');
+    expect(wordKey('')).toBe('');
+    expect(wordKey('་་་')).toBe('');
+    // a very long run of tshegs must not make the key slow
+    const t0 = Date.now();
+    expect(wordKey('་'.repeat(200000) + 'ཀ' + '་'.repeat(200000) + 'ཁ')).toBe('ཀ་ཁ');
+    expect(Date.now() - t0).toBeLessThan(2000);
     for (const c of m.cost.values()) expect(c >= 0 && c < 16).toBe(true);
   });
 

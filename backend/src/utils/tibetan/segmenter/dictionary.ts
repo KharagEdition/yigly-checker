@@ -95,13 +95,18 @@ function addSyllables(word: string, syllables: Map<string, number>, rows: number
 
 /** Lookup key of a word as a user writes it: tsheg variants → ་, outer tshegs and spaces dropped, NFC. */
 export function wordKey(word: string): string {
-  return word
-    .trim()
-    .replace(/༌/g, '་')
-    .replace(/^་+|་+$/g, '')
-    .split(/་+/)
-    .map(lookupForm)
-    .join('་');
+  // plain loops, no regular expression: the time stays linear for any input
+  const parts: string[] = [];
+  let from = -1;
+  for (let i = 0; i <= word.length; i++) {
+    const c = i < word.length ? word.charCodeAt(i) : 0x0f0b;
+    const cut = c === 0x0f0b || c === 0x0f0c || c <= 0x20 || c === 0xa0;
+    if (cut) {
+      if (from >= 0) parts.push(lookupForm(word.slice(from, i)));
+      from = -1;
+    } else if (from < 0) from = i;
+  }
+  return parts.join('་');
 }
 
 /**
