@@ -31,6 +31,9 @@ import logger from '../../utils/logger';
  *   unchecked text is correct (English with QUICK_ENGLISH_ENABLED=false or Harper failing, other scripts).
  * In every other case the original AI error is passed on.
  */
+/** Seconds an app should wait before asking /v1/grammar/quick again after RULES_BUSY. */
+export const RULES_BUSY_RETRY_SECONDS = 5;
+
 export function isAiFailure(err: unknown): boolean {
   return err instanceof AppError && err.code.startsWith('AI_');
 }
@@ -49,8 +52,8 @@ export function canFallBack(err: unknown, body: GrammarCheckV2Dto): boolean {
 async function answerFairUseWithRules(req: Request, res: Response, next: NextFunction, fair: FairUseStatus, requestId: string): Promise<void> {
   const body = req.body as GrammarCheckV2Dto;
   const plan = (await accessService.getAccess(req.user!.uid).catch(() => null))?.plan ?? 'premium';
-  const { result: rules, checked } = await quickService.check(body.text, requestId);
-  if (!checked) return next(fairUseError(plan, fair, 'grammar'));
+  const { result: rules, checked, englishSkipped } = await quickService.check(body.text, requestId);
+  if (!checked || englishSkipped) return next(fairUseError(plan, fair, 'grammar'));
   res.status(200).json({
     success: true,
     data: {
@@ -96,8 +99,8 @@ export const grammarV2Controller = {
     } catch (err) {
       if (!canFallBack(err, body)) return next(err);
       try {
-        const { result: rules, checked } = await quickService.check(body.text, requestId);
-        if (!checked) return next(err);
+        const { result: rules, checked, englishSkipped } = await quickService.check(body.text, requestId);
+        if (!checked || englishSkipped) return next(err);
         logger.warn('Grammar check answered by rules: AI failed', { request_id: requestId, code: (err as AppError).code });
         markAiFailed(res);
         res.locals[AI_ERROR_CODE_LOCAL] = (err as AppError).code;
@@ -109,12 +112,21 @@ export const grammarV2Controller = {
     }
   },
 
-  /** `POST /v1/grammar/quick`: the rules only, free (no words charged), for the clients' instant check. */
+  /**
+   * `POST /v1/grammar/quick`: the rules only, free (no words charged), for the clients' instant check.
+   * When Harper could not read the English (busy, timed out, not loaded): 503 RULES_BUSY with
+   * Retry-After, never an empty answer, which the apps would cache as "no mistakes" (iOS
+   * EnglishQuickCheck, Android WithServerEnglish back off after an error and ask again).
+   */
   async quick(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const requestId = (req as Request & { id?: string }).id || 'unknown';
       const body = req.body as GrammarQuickDto;
-      const { result } = await quickService.check(body.text, requestId);
+      const { result, englishSkipped } = await quickService.check(body.text, requestId);
+      if (englishSkipped) {
+        res.setHeader('Retry-After', String(RULES_BUSY_RETRY_SECONDS));
+        return next(new AppError('RULES_BUSY', 'The English rules are busy. Please try again in a few seconds.', 503, { retryAfterSeconds: RULES_BUSY_RETRY_SECONDS }));
+      }
       res.status(200).json({ success: true, data: keepDictionaryWords(result, dictionaryWords(body.text, body.dictionary)) });
     } catch (err) {
       next(err);

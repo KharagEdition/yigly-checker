@@ -88,6 +88,14 @@ import { quickService } from '../../src/modules/grammar/quick.service';
 import { runTibetanRules } from '../../src/utils/tibetan/engine';
 import type { LintLike, Linter } from '../../src/utils/basic-check/harper-lints';
 import { splitByScript } from '../../src/utils/basic-check/split';
+import { HarperBusyError } from '../../src/utils/basic-check/harper-pool';
+
+/** Harper's pool refusing (queue full or waited too long: harper-pool.ts). */
+const busyLinter = jest.fn(async (): Promise<Linter> => ({
+  lint: async (): Promise<LintLike[]> => {
+    throw new HarperBusyError();
+  },
+}));
 
 /** A fake Harper: "a apple" → "an apple" (a Grammar lint on "a"), wherever it is. Spans are UTF-16, as Harper's. */
 const fakeLinter = jest.fn(async (): Promise<Linter> => ({
@@ -153,6 +161,24 @@ describe('POST /v1/grammar/quick', () => {
     expect(res.body.data.possibleIssues).toBeUndefined();
   });
 
+  // Regression (2026-12-04): Harper refusing (busy) gave a 200 with no fixes, which the iOS and
+  // Android apps cache per sentence as "no mistakes". Now a 503 the apps back off from.
+  it('Harper busy: 503 RULES_BUSY with Retry-After, never an empty "all good" answer', async () => {
+    (quickService.check as jest.Mock).mockImplementation((t: string, id?: string) => realCheck(t, id, busyLinter));
+    const res = await post('/v1/grammar/quick', { text: 'I ate a apple today.' });
+    expect(res.status).toBe(503);
+    expect(res.headers['retry-after']).toBe('5');
+    expect(res.body.error).toMatchObject({ code: 'RULES_BUSY' });
+    expect(res.body.data).toBeUndefined();
+  });
+
+  it('Harper busy on mixed text: English marked skipped, Tibetan still read', async () => {
+    const q = await realCheck('I ate a apple today. ' + TIBETAN[1], 't', busyLinter);
+    expect(q).toMatchObject({ englishSkipped: true, checked: true, read: { tibetan: true, english: false } });
+    const ok = await realCheck('I ate a apple today.', 't', fakeLinter);
+    expect(ok.englishSkipped).toBe(false);
+  });
+
   it('English after Tibetan mid-sentence keeps its lowercase first word (as the clients)', async () => {
     const capitals = jest.fn(async (): Promise<Linter> => ({
       lint: async (t: string): Promise<LintLike[]> => {
@@ -214,15 +240,16 @@ describe('POST /v1/grammar/quick', () => {
     expect(fakeLinter).not.toHaveBeenCalled();
   });
 
-  it('Harper failing leaves English unchecked and still answers', async () => {
+  // Changed 2026-12-04: was a 200 with no fixes, which the apps cached as "no mistakes".
+  it('Harper failing: English unchecked, so 503 RULES_BUSY instead of an empty answer', async () => {
     (quickService.check as jest.Mock).mockImplementation((t: string, id?: string) =>
       realCheck(t, id, async () => {
         throw new Error('wasm');
       }),
     );
     const res = await post('/v1/grammar/quick', { text: 'I ate a apple today.' });
-    expect(res.status).toBe(200);
-    expect(res.body.data.corrections).toEqual([]);
+    expect(res.status).toBe(503);
+    expect(res.body.error.code).toBe('RULES_BUSY');
   });
 
   it("applies the plan's characters-per-request limit, still without charging words", async () => {
@@ -262,6 +289,12 @@ describe('/check-v2 when the AI is down', () => {
     expect(res.body.data).toMatchObject({ engine: 'rules', fallback: 'rules', corrected: 'I ate an apple today.' });
     expect(mockReserve).toHaveBeenCalled();
     expect(mockRelease).toHaveBeenCalled(); // refunded: the user did not get an AI check
+  });
+
+  it('mixed text with Harper busy, opted in: the original AI error, not a half-read answer', async () => {
+    down();
+    (quickService.check as jest.Mock).mockImplementation((t: string, id?: string) => realCheck(t, id, busyLinter));
+    expectAiError(await post('/v1/grammar/check-v2', { text: 'I ate a apple today. ' + TIBETAN[0], allowRulesFallback: true }));
   });
 
   it('Tibetan, opted in: 200 with the Tibetan rules, fallback "rules", words refunded', async () => {

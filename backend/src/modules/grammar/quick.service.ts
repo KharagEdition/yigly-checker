@@ -13,10 +13,11 @@
  * dictionary is applied by the caller (grammar-v2.service.ts keepDictionaryWords), as on the clients.
  * The answer has the shape of a check-v2 answer, with `engine: 'rules'` and `meta.model: 'rules'`.
  *
- * Harper is loaded once, lazily, on the first text with English (about 1.5 s; about +500 MB RSS,
- * measured 2026-12-02, see env.ts; about 130 MB less on Alpine since 2026-12-03, harper-node.ts), only while QUICK_ENGLISH_ENABLED is on (on by default since
- * 2026-12-02; needs a dyno of 1 GB or more). Off, or if Harper cannot load, English runs are left unchecked and
- * the Tibetan part still answers.
+ * Harper runs in a worker thread with a short queue (utils/basic-check/harper-pool.ts, since
+ * 2026-12-04), started at server start or on the first English text (about 1.5 s; about +370 MB RSS
+ * on Alpine, see env.ts), only while QUICK_ENGLISH_ENABLED is on (on by default since 2026-12-02;
+ * needs a dyno of 1 GB or more). Off, busy, or if Harper cannot load, English runs are left unchecked
+ * (QuickResult.englishSkipped) and the Tibetan part still answers.
  */
 
 import { env } from '../../config/env';
@@ -26,14 +27,25 @@ import { computeCorrections } from '../../utils/grammar-diff';
 import { flagsForOriginal, runTibetanRules } from '../../utils/tibetan/engine';
 import { MAX_BASIC_CHARS, MAX_HARPER_RUNS, MIN_LATIN_WORDS_IN_MIXED_TEXT, spellingIssues, toCorrections, type Linter } from '../../utils/basic-check/harper-lints';
 import { dropOverlaps, englishAndStretches, inStretches, shiftToText, splitByScript, type Run } from '../../utils/basic-check/split';
-import { harperLinter } from '../../utils/basic-check/harper-node';
+import { HarperPool, poolOptionsFromEnv, type HarperPriority } from '../../utils/basic-check/harper-pool';
 import { createCorrectionGroups } from './grammar.service';
 import type { GrammarV2Result } from './grammar-v2.service';
 
 /** Sure rule fixes carry this confidence, lower than a model's (the clients use the same). */
 const RULE_CONFIDENCE = 0.8;
 
-let defaultLinter: (() => Promise<Linter>) | null = null;
+let pool: HarperPool | null = null;
+
+/** The server's one Harper pool (utils/basic-check/harper-pool.ts: worker threads, short queue). */
+export function harperPool(): HarperPool {
+  return (pool ??= new HarperPool(poolOptionsFromEnv(env)));
+}
+
+/** Options of quickService.check. */
+export interface QuickOptions {
+  /** 'low' for work no user waits for (the rules-vs-AI comparison); default 'high'. */
+  priority?: HarperPriority;
+}
 
 /**
  * A quick check's answer, plus `checked`: true when the rules really read some of the text (a Tibetan
@@ -53,6 +65,12 @@ export interface QuickResult {
   ruleIds: ReadonlyMap<GrammarCorrection, string>;
   /** Which rules really read the text: the Tibetan rules, Harper (English). Not part of the JSON answer. */
   read: { tibetan: boolean; english: boolean };
+  /**
+   * English was to be read but Harper did not read some of it: busy (queue full or waited too long),
+   * timed out, or not loaded. The answer then says nothing about that English, so /v1/grammar/quick
+   * answers 503 RULES_BUSY instead (the apps back off and ask again). Not part of the JSON answer.
+   */
+  englishSkipped: boolean;
 }
 
 function applyCorrections(text: string, corrections: GrammarCorrection[]): string {
@@ -96,15 +114,16 @@ export const quickService = {
    * Rules-only check of `text` (offsets index `text` exactly as given). `linter` is for tests; the
    * default loads Harper once per process. `checked` says whether any of the text was read (QuickResult).
    */
-  async check(text: string, requestId = 'unknown', linter?: () => Promise<Linter>): Promise<QuickResult> {
+  async check(text: string, requestId = 'unknown', linter?: () => Promise<Linter>, options: QuickOptions = {}): Promise<QuickResult> {
     const started = Date.now();
-    const getLinter = linter ?? (defaultLinter ??= harperLinter());
+    const getLinter = linter ?? (async () => harperPool().linter(options.priority ?? 'high'));
     const corrections: GrammarCorrection[] = [];
     const possibleIssues: PossibleIssue[] = [];
     const ruleIds = new Map<GrammarCorrection, string>();
     let hasTibetan = false;
     let hasEnglish = false;
     let checked = false;
+    let englishSkipped = false;
     const read = { tibetan: false, english: false };
     const lintRun = async (run: Run): Promise<void> => {
       hasEnglish = true;
@@ -121,8 +140,9 @@ export const quickService = {
         checked = true;
         read.english = true;
       } catch (err) {
-        // English stays unchecked; never fail the whole answer for it.
-        logger.warn('Quick check: Harper unavailable', { request_id: requestId, err: (err as Error).message });
+        // English stays unchecked; never fail the whole answer for it. Busy is logged by the pool.
+        englishSkipped = true;
+        if ((err as Error).name !== 'HarperBusyError') logger.warn('Quick check: Harper unavailable', { request_id: requestId, err: (err as Error).message });
       }
     };
     const englishOn = Boolean(linter) || env.QUICK_ENGLISH_ENABLED;
@@ -166,6 +186,6 @@ export const quickService = {
       engine: 'rules',
       summary: { total: kept.length, byType },
     };
-    return { result, checked, ruleIds, read };
+    return { result, checked, ruleIds, read, englishSkipped };
   },
 };
