@@ -49,9 +49,49 @@ describe('ORTH-21 on the server', () => {
   });
 });
 
+describe('ORTH-22: a typo that breaks a compound into two short real words (server)', () => {
+  const card22 = (text: string): { at: string; options: string[] } | null => {
+    const r = runTibetanRules(text);
+    const f = r.flags.find((x) => x.ruleId === 'ORTH-22');
+    return f ? { at: r.text.slice(f.start, f.end), options: f.options ?? [] } : null;
+  };
+  beforeAll(() => {
+    enableDictionaryPairs();
+    enableWordCheck();
+  });
+  afterAll(() => {
+    setWordChecker(null);
+    setPairLookup(null);
+  });
+
+  it.each([
+    ['ཁོང་གིས་བོད་ཀྱི་ལོ་རྒུས་བྲིས་པ་རེད།', 'རྒུས', 'རྒྱུས'],
+    ['མི་ཚེ་འདིར་སྡུག་སྔལ་མང་པོ་མྱོང་།', 'སྔལ', 'བསྔལ'],
+    ['ང་ཚོ་གློག་རྙན་ལྟ་བར་སོང་།', 'རྙན', 'བརྙན'],
+    ['བོད་ཀྱི་སྒུ་རྩལ་ཡར་རྒྱས་བྱུང་།', 'སྒུ', 'སྒྱུ'],
+  ])('%s: card on %s with %s first, text unchanged', (text, at, best) => {
+    const c = card22(text);
+    expect(c?.at).toBe(at);
+    expect(c?.options[0]).toBe(best);
+    expect(runTibetanRules(text).text).toBe(text);
+  });
+
+  it.each([
+    'ཁོང་གིས་བོད་ཀྱི་ལོ་རྒྱུས་བྲིས་པ་རེད།',
+    'མི་ཚེ་འདིར་སྡུག་བསྔལ་མང་པོ་མྱོང་།',
+    'ང་ཚོ་གློག་བརྙན་ལྟ་བར་སོང་།',
+    'བོད་ཀྱི་སྒྱུ་རྩལ་ཡར་རྒྱས་བྱུང་།',
+    'ནང་པའི་ཆོས་ཀྱི་མདོ་བཀླགས།', // joined particle: not looked at
+    'ཁོས་ལས་ཀ་བྱས་ཚར་རྗེས་ཁང་པར་ལོག',
+  ])('says nothing on correct text: %s', (t) => {
+    expect(card22(t)).toBeNull();
+  });
+});
+
 describe('ORTH-21 without the server word check (the apps\' bundle)', () => {
   it('says nothing', () => {
     setWordChecker(null);
     expect(card('རྒྱལ་ཁབ་ཀྲི་དཔལ་འབྱོར་འཕེལ་རྒྱས་བྱུང་བ་རེད།')).toBeNull();
+    expect(runTibetanRules('ཁོང་གིས་བོད་ཀྱི་ལོ་རྒུས་བྲིས་པ་རེད།').flags.some((f) => f.ruleId === 'ORTH-22')).toBe(false);
   });
 });

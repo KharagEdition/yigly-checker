@@ -8,7 +8,8 @@
  * The apps' rules bundle has no segmenter dictionary, so the rule says nothing there.
  */
 import { looksForeign } from './orthography';
-import { attestedClass, oneEditAway } from './syllable-lexicon';
+import { isStandardSyllable } from './syllable-structure';
+import { attestedClass, isKnownPair, oneEditAway } from './syllable-lexicon';
 import type { RuleContext, RuleFinding, Syl, TibetanRule } from './types';
 
 export interface WordChecker {
@@ -110,4 +111,86 @@ const wordSpelling: TibetanRule = {
   },
 };
 
-export const WORD_SPELLING_RULES: TibetanRule[] = [wordSpelling];
+/**
+ * ORTH-22 (server only): a typo inside a compound that leaves two short real words (དགེ་རྒལ for དགེ་རྒན,
+ * བཀྲ་ཤེས for བཀྲ་ཤིས). The segmenter reads those as words, so ORTH-21 never looks there. Here a syllable that makes
+ * no dictionary pair with either neighbour is tried: a one-key-press candidate that does make a pair, and makes
+ * the stretch much more likely, is a card.
+ */
+/*
+ * Tuned on the dev split of the spelling injection test (2026-12-04), letter typos that make a non-word, on top of
+ * ORTH-20 + ORTH-21 (right card 37.4%, false alarms 4.01 per 1,000 words):
+ *   gain 12, any class: 44.5%, +0.73 false alarms (too noisy)    gain 12, class ≤ 5: 42.5%, +0.18
+ *   gain 14, class ≤ 8: 41.1%, +0.06 (chosen)                     gain 16+: ≤ 39.1%
+ */
+export const BROKEN_COMPOUND = {
+  enabled: true,
+  /** The candidate must make the stretch cheaper by at least this much (in −ln probability). */
+  minGain: 14,
+  /** A syllable more common than this is not touched (particles, very common words). */
+  maxTypedClass: 8,
+  /** Only a candidate at least this common is tried. */
+  minCandidateClass: 2,
+};
+const JOINED_PARTICLE = /(?:འི|འོ|འམ|འང)$/;
+/**
+ * Do the two differ only by a final ས / ད / ར (བཀྲམས / བཀྲམ, སྟེངས / སྟེང, མོར / མོ)? That is tense or a joined
+ * particle, a grammar choice the other rules handle, not a broken word.
+ */
+const suffixOnly = (a: string, b: string): boolean => {
+  const [long, short] = a.length > b.length ? [a, b] : [b, a];
+  return long.length === short.length + 1 && long.startsWith(short) && 'སདར'.includes(long[long.length - 1]);
+};
+/** Look at most this many syllables per text. */
+const MAX_COMPOUND_SPOTS = 400;
+
+const brokenCompound: TibetanRule = {
+  id: 'ORTH-22',
+  group: 'orth',
+  detect: (ctx) => {
+    if (!checker || !BROKEN_COMPOUND.enabled) return [];
+    const out: RuleFinding[] = [];
+    let looked = 0;
+    for (const sy of ctx.syls) {
+      if (sy.guarded || !isStandardSyllable(sy.t)) continue;
+      const prev = ctx.prev(sy.i);
+      const next = ctx.next(sy.i);
+      if (!prev && !next) continue;
+      // already inside a dictionary word: nothing broken here
+      if ((prev && isKnownPair(prev.t, sy.t)) || (next && isKnownPair(sy.t, next.t))) continue;
+      // WHY: a joined particle (ནང་པའི, མཐའི) hides the stem from the pair lookup; it is not a broken compound
+      if (JOINED_PARTICLE.test(sy.t)) continue;
+      const cls = attestedClass(sy.t);
+      if (cls < 0 || cls > BROKEN_COMPOUND.maxTypedClass) continue; // unknown syllables are ORTH-20 / ORTH-21's
+      if (++looked > MAX_COMPOUND_SPOTS) break;
+      const cands = [...oneEditAway(sy.t)].filter(
+        (c) =>
+          !suffixOnly(sy.t, c) &&
+          ((prev && isKnownPair(prev.t, c)) || (next && isKnownPair(c, next.t))) &&
+          attestedClass(c) >= BROKEN_COMPOUND.minCandidateClass,
+      );
+      if (!cands.length) continue;
+      const win = windowOf(ctx, sy, 2);
+      if (win.some((x) => x.guarded || looksForeign(x.t))) continue;
+      const w0 = join(win, sy);
+      const base = checker.score(w0.text, w0.at, w0.end);
+      const options: Array<[string, number]> = [];
+      for (const c of cands) {
+        const w1 = join(win, sy, c);
+        const r = checker.score(w1.text, w1.at, w1.end);
+        if (r.clean && base.cost - r.cost >= BROKEN_COMPOUND.minGain) options.push([c, base.cost - r.cost]);
+      }
+      if (!options.length) continue;
+      options.sort((x, y) => y[1] - x[1]);
+      const opts = options.slice(0, 3).map(([c]) => c);
+      out.push({
+        ruleId: 'ORTH-22', action: 'flag', start: sy.s, end: sy.e, replacement: opts[0], options: opts,
+        type: 'spelling', subtype: 'spelling',
+        explanation: `${sy.t} makes no known word with the syllables next to it. Did you mean ${opts[0]}?`,
+      });
+    }
+    return out;
+  },
+};
+
+export const WORD_SPELLING_RULES: TibetanRule[] = [wordSpelling, brokenCompound];
