@@ -598,7 +598,9 @@ final class AssistantModel: ObservableObject {
             let server = review.isServerRules(correction)
             var subject = FeedbackSubject(key: "rules~\(correction.id)", feature: .grammar,
                                           call: server ? review.call : nil, inputText: review.source?.text,
-                                          language: server ? review.output?.language : "bo",
+                                          // A spelling alert is English (the phone's spell checker).
+                                          language: server ? review.output?.language
+                                              : SpellingAlerts.isAlert(correction) ? "en" : "bo",
                                           suggestion: .init(original: correction.original,
                                                             replacement: correction.replacement,
                                                             type: correction.errorType))
