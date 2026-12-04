@@ -28,6 +28,8 @@ const KNOWN: Record<string, string> = {
   // same output on the reviewed texts: the ergative before a shad, the closers and the final-particle cards only touch
   // writing the benchmark does not have
   '2026-12-04b': '777de2d3e1909f5a',
+  // same output text on the reviewed texts: ORTH-20 (a possible syllable no dictionary uses) only adds cards
+  '2026-12-04c': '777de2d3e1909f5a',
 };
 
 describe('Tibetan rules version', () => {

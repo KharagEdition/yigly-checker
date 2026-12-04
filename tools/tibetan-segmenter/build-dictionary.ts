@@ -307,7 +307,8 @@ if (require.main === module) {
   const outFile = path.join(outDir, 'data.ts');
   if (process.argv.includes('--check')) {
     // --check: write nothing, only say whether the committed file is what these inputs give
-    const same = fs.existsSync(outFile) && fs.readFileSync(outFile, 'utf8') === ts;
+    // a Windows checkout has CRLF line ends (core.autocrlf); the generated text is the same
+    const same = fs.existsSync(outFile) && fs.readFileSync(outFile, 'utf8').replace(/\r\n/g, '\n') === ts;
     console.log(same ? 'data.ts is up to date' : 'data.ts DIFFERS from what these inputs build');
     process.exit(same ? 0 : 1);
   }

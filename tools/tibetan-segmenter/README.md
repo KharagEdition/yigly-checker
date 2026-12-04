@@ -35,6 +35,13 @@ node -r ts-node/register/transpile-only ../tools/tibetan-segmenter/build-diction
 
 Add `--check` to write nothing and only say whether the committed `data.ts` is what the inputs give.
 
+## The syllable list for the spelling rules
+
+`build-syllables.ts` writes `backend/src/utils/tibetan/data/syllable-lexicon.ts` (attested syllables with a
+frequency class, used by the rule ORTH-20) from the same three inputs, with the same arguments and `--check`.
+It also reads the frequency column of the 2019 `entry_data/mgd.tsv` and `entry_data/tc.tsv`. Credits:
+`backend/src/utils/tibetan/data/syllable-lexicon.NOTICE.md`.
+
 ## Rules
 
 - Counts come from the **train** files only. Never count dev or test files: the numbers in
