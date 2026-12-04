@@ -197,8 +197,8 @@ export default function DeleteAccountPage() {
                 <Link href="/writing/profile#privacy" className={link}>
                   Settings → Privacy and data
                 </Link>
-                , turn off “Help improve the app” (usage events are then stored without your account id) and “Research on Tibetan
-                writing”.
+                , turn off “Help improve the app” (usage events are then stored without your account id) and “Help improve
+                Yigly” (your writing is then not used to train or improve Yigly).
               </li>
               <li>
                 <b className="text-foreground">Anything else.</b> For example one feedback message you sent. Email{" "}

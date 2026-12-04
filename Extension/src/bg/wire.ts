@@ -81,6 +81,24 @@ export interface AccountState {
   words?: QuotaWords;
 }
 
+/**
+ * The account's "Help improve Yigly" choice (consent.research), as the options page shows it. Only
+ * these two answers leave the worker, never the rest of the profile.
+ */
+export interface ResearchConsent {
+  research: boolean;
+  /** Under 18: research is always off and cannot be turned on. */
+  locked: boolean;
+}
+
+/** The choice from a `GET /v1/user/profile` answer. No profile yet: off, not locked. */
+export function researchConsentFrom(profile: unknown): ResearchConsent {
+  if (!profile || typeof profile !== "object") return { research: false, locked: false };
+  const p = profile as { ageGroup?: unknown; consent?: { research?: unknown } | null };
+  const locked = p.ageGroup === "under_18";
+  return { research: !locked && p.consent?.research === true, locked };
+}
+
 /** Longest text the worker accepts for a check (the server's own limit is 5,000). */
 export const MAX_CHECK_CHARS = 5000;
 
@@ -223,6 +241,8 @@ export type WorkerRequest =
   | { action: "rulesSettle"; fieldId: string; trigger: SettleTrigger }
   | { action: "rulesForget"; fieldId: string }
   | { action: "getAccount" }
+  | { action: "getResearchConsent" }
+  | { action: "setResearchConsent"; on: boolean }
   | { action: "signIn" }
   | { action: "signOut" }
   | { action: "font" }
@@ -244,7 +264,13 @@ export const MAX_DICTIONARY_WORD = 100;
 export const MAX_DISMISSED_SPAN = 500;
 
 /** Actions only the extension's own pages (popup, options, welcome) may send, never a content script. */
-const PAGE_ONLY: ReadonlySet<WorkerRequest["action"]> = new Set(["getAccount", "signOut", "dictionarySync"]);
+const PAGE_ONLY: ReadonlySet<WorkerRequest["action"]> = new Set([
+  "getAccount",
+  "signOut",
+  "dictionarySync",
+  "getResearchConsent",
+  "setResearchConsent",
+]);
 
 /**
  * Whether `sender` may send `req`. A content script runs inside web pages, so a compromised page
@@ -301,6 +327,10 @@ export function parseWorkerRequest(raw: unknown): WorkerRequest | null {
       const fieldId = fieldIdOf(m.fieldId);
       return fieldId ? { action: "rulesForget", fieldId } : null;
     }
+    case "getResearchConsent":
+      return { action: "getResearchConsent" };
+    case "setResearchConsent":
+      return typeof m.on === "boolean" ? { action: "setResearchConsent", on: m.on } : null;
     case "getAccount":
     case "signIn":
     case "signOut":

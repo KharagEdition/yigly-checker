@@ -12,6 +12,8 @@ export const ENDPOINTS = {
   logout: "/v1/auth/logout",
   quota: "/v1/user/quota",
   me: "/v1/user/me",
+  /** The account's profile: GET for the research choice and age group, PUT `{ consent: { research } }` only. */
+  profile: "/v1/user/profile",
   rewrite: "/v1/tone/adjust",
   translate: "/v1/translation/translate",
   humanize: "/v1/humanize",
@@ -23,6 +25,7 @@ export const ENDPOINTS = {
 } as const;
 
 type Endpoint = (typeof ENDPOINTS)[keyof typeof ENDPOINTS];
+type Method = "GET" | "POST" | "PUT";
 
 /** Query parameters: whole numbers only, so a caller cannot change the URL beyond them. */
 export type Query = Readonly<Record<string, number>>;
@@ -79,7 +82,7 @@ export class ApiClient {
     private readonly timeoutMs = REQUEST_TIMEOUT_MS,
   ) {}
 
-  private async send(path: Endpoint, method: "GET" | "POST", body: unknown, token: string | null, requestId?: string, query?: Query): Promise<Response> {
+  private async send(path: Endpoint, method: Method, body: unknown, token: string | null, requestId?: string, query?: Query): Promise<Response> {
     const headers: Record<string, string> = { Accept: "application/json" };
     if (body !== undefined) headers["Content-Type"] = "application/json";
     if (token) headers.Authorization = `Bearer ${token}`;
@@ -133,7 +136,7 @@ export class ApiClient {
   }
 
   /** Authenticated call. `requestId` is sent as X-Request-ID (a new random one per AI request); `query` as the URL's query. */
-  async call<T>(path: Endpoint, method: "GET" | "POST", body?: unknown, requestId?: string, query?: Query): Promise<WorkerResult<T>> {
+  async call<T>(path: Endpoint, method: Method, body?: unknown, requestId?: string, query?: Query): Promise<WorkerResult<T>> {
     if (!(await this.store.refresh()) && !(await this.store.access())) {
       return { ok: false, error: { kind: "signed_out" } };
     }

@@ -492,10 +492,11 @@
 "Anonymous usage, like which tools are used. Never your text." = "Anonymous usage, like which tools are used. Never your text.";
 
 /* Used in ProfileView.swift */
-"Research on Tibetan writing" = "Research on Tibetan writing";
+"Help improve Yigly" = "Help improve Yigly";
 
 /* Used in ProfileView.swift */
-"Let us use corrections you accept (without your name) to make Tibetan checks better." = "Let us use corrections you accept (without your name) to make Tibetan checks better.";
+"Allow your writing to be used to train and improve Yigly. We never sell your data or share it with third parties." = "Allow your writing to be used to train and improve Yigly. We never sell your data or share it with third parties.";
+"Always off for under-18s." = "Always off for under-18s.";
 
 /* Used in ProfileView.swift */
 "News and offers by email" = "News and offers by email";

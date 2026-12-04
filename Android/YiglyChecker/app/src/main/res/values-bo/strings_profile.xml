@@ -115,8 +115,10 @@
     <string name="p_section_privacy">སྒེར་དོན་དང་གཞི་གྲངས།</string>
     <string name="p_consent_analytics">ཉེར་སྤྱོད་ཡག་པོ་བཟོ་བར་རོགས།</string>
     <string name="p_consent_analytics_desc">མིང་མེད་པའི་བེད་སྤྱོད་གནས་ཚུལ། ཁྱེད་ཀྱི་ཡི་གེ་ནམ་ཡང་མིན།</string>
-    <string name="p_consent_research">བོད་ཡིག་ཞིབ་འཇུག</string>
-    <string name="p_consent_research_desc">ཁྱེད་ཀྱིས་དང་ལེན་བྱས་པའི་བཟོ་བཅོས་ (མིང་མེད་པར་) བོད་ཡིག་ཞིབ་བཤེར་ཡག་པོ་བཟོ་བར་བེད་སྤྱོད་ཆོག</string>
+    <!-- AI draft 2026-12-03, TODO(bo, native review): research consent wording. -->
+    <string name="p_consent_research">Yigly ཡག་པོ་བཟོ་བར་རོགས།</string>
+    <string name="p_consent_research_desc">ཁྱེད་ཀྱི་ཡི་གེ་ Yigly སྦྱོང་བརྡར་དང་ཡག་པོ་བཟོ་བར་བེད་སྤྱོད་ཆོག ང་ཚོས་ཁྱེད་ཀྱི་གནས་ཚུལ་ནམ་ཡང་མི་འཚོང་། ཕྱོགས་གསུམ་པ་སུ་ལའང་མི་སྤྲོད།</string>
+    <string name="p_consent_research_under_18">ལོ་ ༡༨ མན་ལ་རྟག་ཏུ་བཀག་ཡོད།</string>
     <string name="p_consent_marketing">གསར་འགྱུར་དང་ཕན་ཐོགས་གློག་འཕྲིན།</string>
     <string name="p_consent_marketing_desc">ལོ་རེར་གློག་འཕྲིན་ཉུང་ཤས། ནམ་ཡིན་རུང་མཚམས་འཇོག་ཆོག</string>
     <string name="p_devices">ཁྱེད་ཀྱི་སྒྲིག་ཆས།</string>

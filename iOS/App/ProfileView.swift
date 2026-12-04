@@ -474,10 +474,14 @@ private struct PrivacySection: View {
                            isOn: model.binding(.analytics, get: { $0.consent.analytics },
                                                set: { model, value in model.setConsent { $0.analytics = value } }))
                 Divider().overlay(Palette.line)
-                ConsentRow(title: "Research on Tibetan writing",
-                           detail: "Let us use corrections you accept (without your name) to make Tibetan checks better.",
+                // Research use is never allowed under 18: shown off and locked.
+                ConsentRow(title: "Help improve Yigly",
+                           detail: model.profile.researchLocked
+                               ? "Always off for under-18s."
+                               : "Allow your writing to be used to train and improve Yigly. We never sell your data or share it with third parties.",
                            isOn: model.binding(.research, get: { $0.consent.research },
-                                               set: { model, value in model.setConsent { $0.research = value } }))
+                                               set: { model, value in model.setConsent { $0.research = value } }),
+                           disabled: model.profile.researchLocked)
                 Divider().overlay(Palette.line)
                 ConsentRow(title: "News and offers by email",
                            detail: "A few emails a year. Unsubscribe any time.",
@@ -523,6 +527,7 @@ private struct ConsentRow: View {
     let title: String
     let detail: String
     @Binding var isOn: Bool
+    var disabled = false
 
     var body: some View {
         Toggle(isOn: $isOn) {
@@ -535,6 +540,7 @@ private struct ConsentRow: View {
             }
         }
         .tint(Palette.blue)
+        .disabled(disabled)
         .padding(.vertical, 12)
     }
 }

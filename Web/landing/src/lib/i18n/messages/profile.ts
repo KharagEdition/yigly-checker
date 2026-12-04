@@ -116,8 +116,9 @@ const en = {
 
   "profile.privacy.analytics": "Help improve the app",
   "profile.privacy.analyticsHint": "Anonymous usage, like which tools are used. Never your text.",
-  "profile.privacy.research": "Research on Tibetan writing",
-  "profile.privacy.researchHint": "Let us use corrections you accept (without your name) to make Tibetan checks better.",
+  "profile.privacy.research": "Help improve Yigly",
+  "profile.privacy.researchHint": "Allow your writing to be used to train and improve Yigly. We never sell your data or share it with third parties.",
+  "profile.privacy.researchUnder18": "Always off for under-18s.",
   "profile.privacy.marketing": "News and offers by email",
   "profile.privacy.marketingHint": "A few emails a year. Unsubscribe any time.",
   "profile.devices": "Your devices",
@@ -266,8 +267,10 @@ const bo: Record<keyof typeof en, string> = {
 
   "profile.privacy.analytics": "ཉེར་སྤྱོད་ཡག་པོ་བཟོ་བར་རོགས།",
   "profile.privacy.analyticsHint": "མིང་མེད་པའི་བེད་སྤྱོད་གནས་ཚུལ། ཁྱེད་ཀྱི་ཡི་གེ་ནམ་ཡང་མིན།",
-  "profile.privacy.research": "བོད་ཡིག་ཞིབ་འཇུག",
-  "profile.privacy.researchHint": "ཁྱེད་ཀྱིས་དང་ལེན་བྱས་པའི་བཟོ་བཅོས་ (མིང་མེད་པར་) བོད་ཡིག་ཞིབ་བཤེར་ཡག་པོ་བཟོ་བར་བེད་སྤྱོད་ཆོག",
+  // AI draft 2026-12-03, native review pending (research consent wording).
+  "profile.privacy.research": "Yigly ཡག་པོ་བཟོ་བར་རོགས།",
+  "profile.privacy.researchHint": "ཁྱེད་ཀྱི་ཡི་གེ་ Yigly སྦྱོང་བརྡར་དང་ཡག་པོ་བཟོ་བར་བེད་སྤྱོད་ཆོག ང་ཚོས་ཁྱེད་ཀྱི་གནས་ཚུལ་ནམ་ཡང་མི་འཚོང་། ཕྱོགས་གསུམ་པ་སུ་ལའང་མི་སྤྲོད།",
+  "profile.privacy.researchUnder18": "ལོ་ ༡༨ མན་ལ་རྟག་ཏུ་བཀག་ཡོད།",
   "profile.privacy.marketing": "གསར་འགྱུར་དང་ཕན་ཐོགས་གློག་འཕྲིན།",
   "profile.privacy.marketingHint": "ལོ་རེར་གློག་འཕྲིན་ཉུང་ཤས། ནམ་ཡིན་རུང་མཚམས་འཇོག་ཆོག",
   "profile.devices": "ཁྱེད་ཀྱི་སྒྲིག་ཆས།",

@@ -712,10 +712,13 @@ private fun PrivacySection(state: ProfileState, vm: ProfileViewModel, context: C
             stringResource(R.string.p_consent_analytics_desc),
             consent.analytics
         ) { vm.onChange(ProfileChange.Analytics(it)) }
+        // Research use is never allowed under 18 (the server refuses it too): shown off and locked.
+        val researchLocked = state.profile.researchLocked
         InkSwitchRow(
             stringResource(R.string.p_consent_research),
-            stringResource(R.string.p_consent_research_desc),
-            consent.research
+            stringResource(if (researchLocked) R.string.p_consent_research_under_18 else R.string.p_consent_research_desc),
+            state.profile.shownResearch,
+            enabled = !researchLocked
         ) { vm.onChange(ProfileChange.Research(it)) }
         InkSwitchRow(
             stringResource(R.string.p_consent_marketing),

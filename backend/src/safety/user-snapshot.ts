@@ -9,7 +9,7 @@
  *                 user chose not to say. Under-18 text is kept for safety only (D4.4).
  */
 import { profileRepository } from '../repositories/profile.repository';
-import { allowsPersonalData, type ProfileDoc } from '../domain/profile';
+import { allowsPersonalData, isAdultAgeGroup, type ProfileDoc } from '../domain/profile';
 import logger from '../utils/logger';
 
 export interface SafetyUserSnapshot {
@@ -28,8 +28,6 @@ export const NO_USER_SNAPSHOT: Readonly<SafetyUserSnapshot> = Object.freeze({
   research_ok: false,
 });
 
-const ADULT_AGE_GROUPS = new Set(['18_24', '25_34', '35_44', '45_54', '55_plus']);
-
 export function snapshotFromProfile(profile: Pick<ProfileDoc, 'ageGroup' | 'consent'> | null | undefined): SafetyUserSnapshot {
   if (!profile) return { ...NO_USER_SNAPSHOT };
   const age = profile.ageGroup ?? null;
@@ -38,8 +36,8 @@ export function snapshotFromProfile(profile: Pick<ProfileDoc, 'ageGroup' | 'cons
     analytics: allowsPersonalData(profile),
     research,
     age_group: age,
-    under_18: age === 'under_18' ? true : age && ADULT_AGE_GROUPS.has(age) ? false : null,
-    research_ok: research && age !== null && ADULT_AGE_GROUPS.has(age),
+    under_18: age === 'under_18' ? true : isAdultAgeGroup(age) ? false : null,
+    research_ok: research && isAdultAgeGroup(age),
   };
 }
 

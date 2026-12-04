@@ -18,6 +18,7 @@ import { userAgentFamily } from '../../src/safety/user-agent';
 import { safetyHash, _resetSafetyHashKeyForTests } from '../../src/safety/hash';
 import { requestContext, eventContextFields, validTimeZone } from '../../src/safety/request-context';
 import { snapshotFromProfile } from '../../src/safety/user-snapshot';
+import { defaultConsent } from '../../src/domain/profile';
 import { env } from '../../src/config/env';
 
 const CITY = buildMmdb('DBIP-City-Lite', [
@@ -243,6 +244,15 @@ describe('consent snapshot', () => {
       research_ok: false,
       analytics: false,
     });
+  });
+
+  it('a new adult profile (research on by default) is research_ok; a new under-18 or unknown-age one is not', () => {
+    const now = '2026-12-03T00:00:00.000Z';
+    expect(snapshotFromProfile({ ageGroup: '35_44', consent: defaultConsent('35_44', now) }).research_ok).toBe(true);
+    expect(snapshotFromProfile({ ageGroup: 'under_18', consent: defaultConsent('under_18', now) }).research_ok).toBe(false);
+    expect(snapshotFromProfile({ ageGroup: 'undisclosed', consent: defaultConsent('undisclosed', now) }).research_ok).toBe(false);
+    expect(snapshotFromProfile({ consent: defaultConsent(undefined, now) }).research_ok).toBe(false);
+    expect(snapshotFromProfile(undefined).research_ok).toBe(false);
   });
 
   it('undisclosed age is not research_ok (adulthood unknown) and under_18 is unknown', () => {
