@@ -1,6 +1,6 @@
 import type { TibetanRule } from './types';
 import { LEGACY_RULES } from './legacy';
-import { ORTH_RULES } from './orthography';
+import { LATE_ORTH_RULES, ORTH_RULES } from './orthography';
 import { PUNCT_RULES } from './punctuation';
 import { CASE_RULES } from './case';
 import { VERB_RULES } from './verbs';
@@ -20,4 +20,5 @@ export const ALL_RULES: ReadonlyArray<TibetanRule> = [
   ...HONORIFIC_RULES,
   ...ORDER_RULES,
   ...SENTENCE_RULES,
+  ...LATE_ORTH_RULES,
 ];

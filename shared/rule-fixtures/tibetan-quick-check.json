@@ -4352,7 +4352,21 @@
      "confidence": 0.8
     }
    ],
-   "possibleIssues": []
+   "possibleIssues": [
+    {
+     "rule_id": "ORTH-20",
+     "error_type": "spelling",
+     "original": "འཇམས",
+     "options": [
+      "འཇམ",
+      "འཇོམས",
+      "འཆམས"
+     ],
+     "start_index": 438,
+     "end_index": 442,
+     "explanation": "འཇམས is not found in the dictionary. Did you mean འཇམ?"
+    }
+   ]
   },
   {
    "id": "mixed-english-around-tibetan",
