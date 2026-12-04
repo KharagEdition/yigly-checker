@@ -30,6 +30,8 @@ const KNOWN: Record<string, string> = {
   '2026-12-04b': '777de2d3e1909f5a',
   // same output text on the reviewed texts: ORTH-20 (a possible syllable no dictionary uses) only adds cards
   '2026-12-04c': '777de2d3e1909f5a',
+  // same again: ORTH-21 (server word check) only adds cards
+  '2026-12-04d': '777de2d3e1909f5a',
 };
 
 describe('Tibetan rules version', () => {

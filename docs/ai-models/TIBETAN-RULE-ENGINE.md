@@ -194,3 +194,14 @@ Measured with `benchmark/scripts/tibetan-spelling-injection-test.mjs` (results i
 `benchmark/results/tibetan-spelling-injection-2026-12-04-orth20/`): see that README for the numbers. Typos that give
 another attested syllable (about 60% of the remaining misses) need word context: that is the segmenter's job on the
 server, next.
+
+### ORTH-21: the server word check (2026-12-04)
+
+`rules/word-spelling.ts`, server only (`server-lexicon.ts` sets the segmenter as its word checker; the apps' bundle
+has none, so it says nothing there). Where the segmenter finds an unknown syllable, every attested syllable one key
+press away is tried; if one makes the words around it (two syllables each way) dictionary words and much more
+likely (gain ≥ 6 in −ln probability), that is a card (up to three options). Never a change; never near Sanskrit,
+quotes or foreign-looking syllables; at most 40 places per text. Held-out: right card for non-word letter typos
+24.9% → 27.6%, false alarms 1.28 → 1.33 per 1,000 words
+(`benchmark/results/tibetan-spelling-injection-2026-12-04-orth21/`). Looking inside guessed words too was measured
+and left off: about one false card per extra typo found.

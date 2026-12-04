@@ -350,7 +350,7 @@ export function unattestedOptions(ctx: RuleContext, sy: Syl): string[] {
 }
 
 /** Looks like a transliterated foreign name or word rather than a typo. */
-function looksForeign(t: string): boolean {
+export function looksForeign(t: string): boolean {
   return CHINESE_SYLLABLE.test(t) || /འ[ེོུ]/.test(t) || hasForeignStack(t) || isSanskritSyllable(t) || !isNativeAlphabet(t);
 }
 

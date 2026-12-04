@@ -9,8 +9,9 @@
  * The pair set is built on the first lookup, which only happens when a text has a syllable that no dictionary
  * knows; most checks never load it.
  */
-import { getDefaultModel } from './segmenter';
+import { getDefaultModel, segment, wordKey } from './segmenter';
 import { setPairLookup } from './rules/syllable-lexicon';
+import { setWordChecker, WORD_SPELLING } from './rules/word-spelling';
 
 let pairs: Set<string> | null = null;
 
@@ -27,4 +28,38 @@ function loadPairs(): Set<string> {
 
 export function enableDictionaryPairs(): void {
   setPairLookup((a, b) => loadPairs().has(`${a}་${b}`));
+}
+
+// ── ORTH-21: the word check ─────────────────────────────────────────────────────────────────────────────────
+
+/** Cost of a guessed word (not in the dictionary), per syllable: between a rare word and an unknown syllable. */
+const GUESS_COST_PER_SYLLABLE = 8;
+
+const syllableCount = (t: string): number => t.split('་').filter((x) => /[ཀ-ྼ]/.test(x)).length || 1;
+
+function scoreText(text: string, focusStart: number, focusEnd: number): { cost: number; clean: boolean } {
+  const model = getDefaultModel();
+  let cost = 0;
+  let clean = true;
+  for (const t of segment(text, { splitAffixes: true })) {
+    const touches = t.start < focusEnd && focusStart < t.end;
+    if (t.kind === 'unknown') { cost += model.unknownCost * syllableCount(t.text); if (touches) clean = false; continue; }
+    if (t.kind !== 'word' && t.kind !== 'particle') continue;
+    const key = wordKey(t.text);
+    const c = model.cost.get(key) ?? model.affixCost.get(key);
+    if (c === undefined) { cost += GUESS_COST_PER_SYLLABLE * syllableCount(t.text); if (touches) clean = false; continue; }
+    cost += c;
+  }
+  return { cost, clean };
+}
+
+function unreadable(text: string, guessed: boolean): Array<[number, number]> {
+  const out: Array<[number, number]> = [];
+  for (const t of segment(text)) if (t.kind === 'unknown' || (guessed && t.kind === 'word' && !t.known)) out.push([t.start, t.end]);
+  return out;
+}
+
+export function enableWordCheck(tune?: Partial<typeof WORD_SPELLING>): void {
+  if (tune) Object.assign(WORD_SPELLING, tune);
+  setWordChecker({ unreadable, score: scoreText });
 }
