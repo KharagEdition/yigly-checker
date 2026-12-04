@@ -65,12 +65,25 @@ export interface ProfileDoc {
 
 export const PROFILE_SCHEMA_VERSION = 1;
 
-/** Consent defaults for a new profile: analytics is off for under-18s, research/marketing always opt-in. */
+/** Age groups of 18 or over. `undisclosed` and no answer are not in it: adulthood is unknown. */
+export const ADULT_AGE_GROUPS: ReadonlySet<AgeGroup> = new Set<AgeGroup>(['18_24', '25_34', '35_44', '45_54', '55_plus']);
+
+export function isAdultAgeGroup(ageGroup: AgeGroup | string | null | undefined): boolean {
+  return !!ageGroup && ADULT_AGE_GROUPS.has(ageGroup as AgeGroup);
+}
+
+/**
+ * Consent defaults for a NEW profile (owner decision 2026-12-03, "option A"):
+ *   analytics — on, except for under-18s;
+ *   research  — on only for a known adult age group; off for under-18s, `undisclosed` and no age.
+ *               Every app has a switch to turn it off. Existing profiles keep what they stored.
+ *   marketing — always opt-in.
+ */
 export function defaultConsent(ageGroup: AgeGroup | undefined, now: string): ProfileConsent {
   return {
     analytics: ageGroup !== 'under_18',
     marketing: false,
-    research: false,
+    research: isAdultAgeGroup(ageGroup),
     consentedAt: now,
   };
 }

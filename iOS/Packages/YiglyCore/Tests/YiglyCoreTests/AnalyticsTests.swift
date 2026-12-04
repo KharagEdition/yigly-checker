@@ -311,4 +311,19 @@ final class AnalyticsTests: XCTestCase {
         let saved = Profile.Consent(analytics: true, marketing: false, research: true)
         XCTAssertEqual(Profile(consent: saved).shownConsent, saved)
     }
+
+    func testResearchSwitchIsLockedOffUnder18() {
+        let saved = Profile.Consent(analytics: true, marketing: false, research: true)
+        let adult = Profile(ageGroup: "25_34", consent: saved)
+        XCTAssertFalse(adult.researchLocked)
+        XCTAssertTrue(adult.shownConsent.research)
+
+        let minor = Profile(ageGroup: "under_18", consent: saved)
+        XCTAssertTrue(minor.researchLocked)
+        XCTAssertFalse(minor.shownConsent.research, "never research under 18, as the backend")
+        XCTAssertTrue(minor.shownConsent.analytics, "only research is forced off here")
+
+        XCTAssertFalse(Profile().researchLocked, "no profile: not locked, shown off")
+        XCTAssertFalse(Profile().shownConsent.research)
+    }
 }

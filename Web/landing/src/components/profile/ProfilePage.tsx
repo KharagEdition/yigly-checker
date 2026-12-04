@@ -70,8 +70,8 @@ function Chips({ options, value, onToggle, label }: { options: { v: string; labe
   );
 }
 
-function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
-  return <button type="button" role="switch" className="pf-sw" aria-checked={on} aria-label={label} onClick={() => onChange(!on)} />;
+function Switch({ on, onChange, label, disabled = false }: { on: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean }) {
+  return <button type="button" role="switch" className="pf-sw" aria-checked={on} aria-label={label} disabled={disabled} onClick={() => onChange(!on)} />;
 }
 
 function Stat({ value, label, left, caption }: { value: string; label: string; left?: number; caption: string }) {
@@ -181,6 +181,8 @@ export function ProfilePage() {
   const about = (patch: ProfilePatch) => save(patch, "about");
   const writes = profile?.writesFor ?? [];
   const consent = profile?.consent ?? { analytics: true, research: false, marketing: false };
+  // Research use is never allowed under 18 (the server refuses it too): shown off and locked.
+  const researchLocked = profile?.ageGroup === "under_18";
   const name = me?.name || user?.name || "";
   const initial = (name || user?.email || "?").trim().charAt(0).toUpperCase();
   const picture = me?.picture || user?.picture;
@@ -453,15 +455,23 @@ export function ProfilePage() {
                 ["research", "profile.privacy.research", "profile.privacy.researchHint"],
                 ["marketing", "profile.privacy.marketing", "profile.privacy.marketingHint"],
               ] as const
-            ).map(([k, title, hint]) => (
-              <div key={k} className="pf-toggle">
-                <p>
-                  {t(title)}
-                  <small>{t(hint)}</small>
-                </p>
-                <Switch on={!!consent[k]} label={t(title)} onChange={(v) => save({ consent: { [k]: v } }, "privacy")} />
-              </div>
-            ))}
+            ).map(([k, title, hint]) => {
+              const locked = k === "research" && researchLocked;
+              return (
+                <div key={k} className="pf-toggle">
+                  <p>
+                    {t(title)}
+                    <small>{t(locked ? "profile.privacy.researchUnder18" : hint)}</small>
+                  </p>
+                  <Switch
+                    on={!locked && !!consent[k]}
+                    disabled={locked}
+                    label={t(title)}
+                    onChange={(v) => save({ consent: { [k]: v } }, "privacy")}
+                  />
+                </div>
+              );
+            })}
             <h2 style={{ fontSize: 16, margin: "22px 0 10px" }}>{t("profile.devices")}</h2>
             <div className="pf-devices">
               <div className="pf-dev">

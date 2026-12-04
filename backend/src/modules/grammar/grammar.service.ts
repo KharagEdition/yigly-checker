@@ -14,6 +14,7 @@ import { env } from '../../config/env';
 import { runTibetanRules, flagsForOriginal } from '../../utils/tibetan/engine';
 import { vetoModelEdits } from '../../utils/tibetan/model-veto';
 import { TIBETAN_RULES_VERSION } from '../../utils/tibetan/rule-fixes';
+import { enableDictionaryPairs, enableWordCheck } from '../../utils/tibetan/server-lexicon';
 import { choiceSpots, choiceUserMessage, parseChoices, applyChoices, CHOICE_SYSTEM_PROMPT } from '../../utils/tibetan/ai-choice';
 import type { RuleFinding } from '../../utils/tibetan/rules/types';
 import { isLanguageToolEnabled, tryLanguageTool } from '../../providers/languagetool/languagetool.provider';
@@ -26,6 +27,10 @@ import type { GrammarCheckDto } from './grammar.schema';
 import type { AiMeta, GrammarCorrection, CorrectionGroup, PossibleIssue } from '../../types';
 
 /** Names the choice prompt in the cache keys: a changed prompt never reuses an old choice. */
+// the full check ranks spelling suggestions with the segmenter's dictionary (server only; the apps' bundle does not)
+enableDictionaryPairs();
+enableWordCheck();
+
 const choicePromptVersion = (): string => cacheVersion('tibetan-choice-v1', CHOICE_SYSTEM_PROMPT);
 
 interface ChoiceContext {

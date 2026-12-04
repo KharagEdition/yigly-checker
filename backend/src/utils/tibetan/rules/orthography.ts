@@ -11,7 +11,8 @@
  */
 import { finalClass, isOpen } from '../syllables';
 import { COMMON_PAIRS, COMMON_SYLLABLES, COMMON_WORDS, MERGED_WORDS, MISSPELLINGS, MISSPELLING_STARTS, SUSPECT_SPELLINGS } from '../data/common-words';
-import { isImpossibleSyllable, isStandardSyllable, nearSyllables, splitIntoSyllables } from './syllable-structure';
+import { hasForeignStack, isImpossibleSyllable, isNativeAlphabet, isSanskritSyllable, isStandardSyllable, nearSyllables, splitIntoSyllables } from './syllable-structure';
+import { attestedClass, isAttestedSyllable, isKnownPair, oneEditAway, slipBonus } from './syllable-lexicon';
 import type { RuleContext, RuleFinding, Syl, TibetanRule } from './types';
 
 const TSHEG = '་';
@@ -300,7 +301,10 @@ const validator: TibetanRule = {
       // Everything else: say it is impossible and offer the readings, best first (ORTH-18).
       const cuts = (list: string[][]): string[] => list.map((p) => p.join(TSHEG));
       const others = splits.filter((p) => !known.includes(p) && !frequent.includes(p));
-      const options = [...new Set([...cuts(known), ...commonNear, ...cuts(frequent), ...near, ...cuts(others)])].slice(0, 3);
+      // WHY ranked by the dictionary lists: of several repairs, the syllable people actually write comes first
+      // (སཀད → སྐད before a rare one); a repair nobody writes goes last (2026-12-04)
+      const byUse = (list: string[]): string[] => list.map((c, k) => [c, attestedClass(c), k] as const).sort((a, b) => b[1] - a[1] || a[2] - b[2]).map((x) => x[0]);
+      const options = [...new Set([...cuts(known), ...byUse(commonNear), ...cuts(frequent), ...byUse(near), ...cuts(others)])].slice(0, 3);
       const best = options[0];
       const asTsheg = best !== undefined && best.includes(TSHEG);
       out.push({
@@ -308,6 +312,68 @@ const validator: TibetanRule = {
         action: 'flag', ...span, replacement: best ?? '', ...(options.length ? { options } : {}),
         type: asTsheg ? 'punctuation' : 'spelling', subtype: asTsheg ? 'missing_tsheg' : 'spelling',
         explanation: asTsheg ? `${sy.t} is not one syllable; a tsheg (་) seems to be missing (${best}).` : impossibleReason(sy.t, best),
+      });
+    }
+    return out;
+  },
+};
+
+// ── ORTH-20: a possible syllable that nobody writes ────────────────────────────────────────────────────────
+
+/** Only a candidate at least this common is offered (class 1 is under one in a million). */
+const MIN_OPTION_CLASS = 2;
+
+/** Candidates for an unattested syllable, best first: attested, one key press away, ranked by use, slip and context. */
+export function unattestedOptions(ctx: RuleContext, sy: Syl): string[] {
+  const before = ctx.prev(sy.i);
+  const after = ctx.next(sy.i);
+  const scored: Array<[string, number]> = [];
+  for (const c of oneEditAway(sy.t)) {
+    const cls = attestedClass(c);
+    if (cls < MIN_OPTION_CLASS || !isStandardSyllable(c)) continue;
+    const pair = (!!before && (COMMON_PAIRS.has(`${before.t}${TSHEG}${c}`) || isKnownPair(before.t, c))) || (!!after && (COMMON_PAIRS.has(`${c}${TSHEG}${stemOfJoined(after.t)}`) || isKnownPair(c, after.t) || isKnownPair(c, stemOfJoined(after.t))));
+    scored.push([c, cls + 2 * slipBonus(sy.t, c) + (pair ? 6 : 0)]);
+  }
+  // a missed tsheg can also give a possible syllable (ཡིགཚང): offer the cut into two attested syllables, first
+  // when they make a known pair
+  // WHY not splitIntoSyllables: it only cuts runs that are no syllable, and this one is a possible syllable
+  for (let k = 1; k < sy.t.length; k++) {
+    const parts = [sy.t.slice(0, k), sy.t.slice(k)];
+    if (!/^[ཀ-ཬ]/.test(parts[1]) || !parts.every(isStandardSyllable)) continue;
+    const cls = Math.min(...parts.map(attestedClass));
+    if (cls < MIN_OPTION_CLASS) continue;
+    const pair = COMMON_PAIRS.has(parts.join(TSHEG)) || isKnownPair(parts[0], parts[1]);
+    scored.push([parts.join(TSHEG), cls + (pair ? 10 : -2)]);
+  }
+  scored.sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
+  return scored.slice(0, 3).map(([c]) => c);
+}
+
+/** Looks like a transliterated foreign name or word rather than a typo. */
+export function looksForeign(t: string): boolean {
+  return CHINESE_SYLLABLE.test(t) || /འ[ེོུ]/.test(t) || hasForeignStack(t) || isSanskritSyllable(t) || !isNativeAlphabet(t);
+}
+
+const unattested: TibetanRule = {
+  id: 'ORTH-20',
+  group: 'orth',
+  detect: (ctx) => {
+    const out: RuleFinding[] = [];
+    for (const sy of ctx.syls) {
+      // impossible syllables are ORTH-07's; protected spans, names and loanwords are not judged
+      if (sy.guarded || !isStandardSyllable(sy.t) || isAttestedSyllable(sy.t) || looksForeign(sy.t)) continue;
+      // WHY: an unknown syllable next to another unknown or foreign-looking one is a transliterated name
+      // (ཀྲན་ཞིན་ཧྲུའུ), not two typos side by side; two syllables each way
+      const near = [ctx.prev(sy.i, 2), ctx.prev(sy.i), ctx.next(sy.i), ctx.next(sy.i, 2)];
+      if (near.some((x) => x && (!isAttestedSyllable(x.t) || looksForeign(x.t)))) continue;
+      const options = unattestedOptions(ctx, sy);
+      // WHY quiet without an option: a rare real word missing from the lists is more likely than a typo nobody can repair
+      if (!options.length) continue;
+      const asTsheg = options[0].includes(TSHEG);
+      out.push({
+        ruleId: 'ORTH-20', action: 'flag', start: sy.s, end: sy.e, replacement: options[0], options,
+        type: asTsheg ? 'punctuation' : 'spelling', subtype: asTsheg ? 'missing_tsheg' : 'spelling',
+        explanation: asTsheg ? `${sy.t} is not found in the dictionary; a tsheg (་) seems to be missing (${options[0]}).` : `${sy.t} is not found in the dictionary. Did you mean ${options[0]}?`,
       });
     }
     return out;
@@ -340,3 +406,6 @@ const foreignCharacters: TibetanRule = {
 };
 
 export const ORTH_RULES: TibetanRule[] = [lookAlikes, unicodeForm, marks, doubledTsheg, wordList, validator, foreignCharacters];
+
+/** ORTH-20 runs after every other rule: a rule that knows the word (ཁགས → ཁག, NEW-NUM-05) gives the better card. */
+export const LATE_ORTH_RULES: TibetanRule[] = [unattested];

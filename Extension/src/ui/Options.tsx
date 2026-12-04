@@ -1,7 +1,7 @@
 // Options page (plan §4 step 8, §7.5): UI language, translate-to language, "Check while I type",
 // "Close when I click outside" (selection assist),
 // the personal dictionary, the sites the user turned off, the built-in never-check list (read-only),
-// privacy links.
+// privacy: the account's "Help improve Yigly" switch (signed in only) and links.
 
 import { useEffect, useState } from "preact/hooks";
 import { LANGUAGES } from "../core/languages";
@@ -12,6 +12,8 @@ import { normalizeHost, withSite, type Settings, type SettingsStore, type UiLang
 import type { DictionaryAccess } from "../dictionary";
 import { VersionLine } from "./version";
 import { DictionarySection } from "./DictionarySection";
+import { ResearchSection } from "./ResearchSection";
+import type { Ask } from "./ask";
 
 export const SUPPORT_MAIL = "mailto:support@kharagedition.com?subject=Yigly%20browser%20extension%3A%20a%20site%20that%20doesn%27t%20work";
 
@@ -21,7 +23,18 @@ export function builtInByReason(): { reason: BlockReason; hosts: string[] }[] {
   return REASON_ORDER.map((reason) => ({ reason, hosts: BUILT_IN_SITES.filter(([, r]) => r === reason).map(([h]) => h) }));
 }
 
-export function Options({ settings: store, onLangChange, dictionary }: { settings: SettingsStore; onLangChange?: (lang: UiLang) => void; dictionary?: DictionaryAccess }) {
+export function Options({
+  settings: store,
+  onLangChange,
+  dictionary,
+  ask,
+}: {
+  settings: SettingsStore;
+  onLangChange?: (lang: UiLang) => void;
+  dictionary?: DictionaryAccess;
+  /** The worker, for the account's "Help improve Yigly" choice (shown only when signed in). */
+  ask?: Ask;
+}) {
   const [s, setS] = useState<Settings | null>(null);
   const [draft, setDraft] = useState("");
   const [invalid, setInvalid] = useState(false);
@@ -192,6 +205,7 @@ export function Options({ settings: store, onLangChange, dictionary }: { setting
 
       <section>
         <h2>{t("options.privacy")}</h2>
+        {ask ? <ResearchSection ask={ask} /> : null}
         <p>
           <a href={`${__YIGLY_WEBSITE__}/privacy`} target="_blank" rel="noopener noreferrer">
             {t("options.privacyPolicy")}

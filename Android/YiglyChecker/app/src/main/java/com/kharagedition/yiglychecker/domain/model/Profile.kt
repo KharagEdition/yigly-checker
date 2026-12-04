@@ -39,7 +39,13 @@ data class UserProfile(
     val heardFrom: String? = null,
     val preferences: WritingPreferences = WritingPreferences(),
     val consent: Consent = Consent()
-)
+) {
+    /** Under-18s can never allow research use: the switch is shown off and cannot be changed. */
+    val researchLocked: Boolean get() = ageGroup == "under_18"
+
+    /** The research switch as shown: the saved choice, always off under 18. */
+    val shownResearch: Boolean get() = consent.research && !researchLocked
+}
 
 /** Who is signed in (`GET /v1/user/me`). */
 data class AccountInfo(
@@ -146,7 +152,11 @@ sealed class ProfileChange(val section: ProfileSection) {
 
     /** [profile] with this change made (what the screen shows straight away). */
     fun applyTo(profile: UserProfile): UserProfile = when (this) {
-        is AgeGroup -> profile.copy(ageGroup = value)
+        // Moving into under-18 switches research off, as the server does.
+        is AgeGroup -> profile.copy(
+            ageGroup = value,
+            consent = if (value == "under_18") profile.consent.copy(research = false) else profile.consent
+        )
         is Gender -> profile.copy(gender = value)
         is Country -> profile.copy(country = value.uppercase())
         is Region -> profile.copy(region = value)

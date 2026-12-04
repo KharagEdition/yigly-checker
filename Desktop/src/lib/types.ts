@@ -112,6 +112,12 @@ export interface Settings {
   uiLanguage?: "auto" | "en" | "bo";
 }
 
+/** The account's "Help improve Yigly" choice (research consent). `locked`: under 18, always off. */
+export interface ResearchConsent {
+  research: boolean;
+  locked: boolean;
+}
+
 export interface SuggestionReport {
   original: string;
   replacement: string;

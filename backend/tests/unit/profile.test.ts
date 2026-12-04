@@ -53,15 +53,52 @@ describe('updateProfileSchema', () => {
 describe('profileRepository.upsert', () => {
   beforeEach(() => store.clear());
 
-  it('creates a profile with analytics on and research/marketing off', async () => {
+  it('creates an adult profile with analytics and research on, marketing off', async () => {
     const p = await profileRepository.upsert('u1', { ageGroup: '25_34' });
-    expect(p.consent).toMatchObject({ analytics: true, marketing: false, research: false });
+    expect(p.consent).toMatchObject({ analytics: true, marketing: false, research: true });
     expect(p).toMatchObject({ userId: 'u1', ageGroup: '25_34', schemaVersion: 1 });
   });
 
-  it('switches analytics off by default for under-18s', async () => {
+  it('switches analytics and research off by default for under-18s', async () => {
     const p = await profileRepository.upsert('u2', { ageGroup: 'under_18' });
-    expect(p.consent.analytics).toBe(false);
+    expect(p.consent).toMatchObject({ analytics: false, research: false });
+  });
+
+  it.each(['undisclosed', undefined] as const)('leaves research off for a new profile with age %s (adulthood unknown)', async (ageGroup) => {
+    const p = await profileRepository.upsert('u2b', ageGroup ? { ageGroup } : { country: 'IN' });
+    expect(p.consent.research).toBe(false);
+  });
+
+  it('lets an adult turn research off and keeps it off on later saves', async () => {
+    await profileRepository.upsert('u2c', { ageGroup: '18_24' });
+    expect((await profileRepository.upsert('u2c', { consent: { research: false } })).consent.research).toBe(false);
+    expect((await profileRepository.upsert('u2c', { country: 'NP' })).consent.research).toBe(false);
+  });
+
+  it('does not change the stored research choice of an existing profile (no migration)', async () => {
+    store.set('u2d', {
+      userId: 'u2d',
+      ageGroup: '25_34',
+      consent: { analytics: true, marketing: false, research: false, consentedAt: '2026-11-01T00:00:00.000Z' },
+      createdAt: '2026-11-01T00:00:00.000Z',
+      updatedAt: '2026-11-01T00:00:00.000Z',
+      schemaVersion: 1,
+    });
+    const p = await profileRepository.upsert('u2d', { occupation: 'writer' });
+    expect(p.consent.research).toBe(false);
+  });
+
+  it('never lets an under-18 turn research on', async () => {
+    await profileRepository.upsert('u2e', { ageGroup: 'under_18' });
+    expect((await profileRepository.upsert('u2e', { consent: { research: true } })).consent.research).toBe(false);
+    // Not even in the same request that sets the age group.
+    expect((await profileRepository.upsert('u2f', { ageGroup: 'under_18', consent: { research: true } })).consent.research).toBe(false);
+  });
+
+  it('switches research off when an adult moves into under-18', async () => {
+    await profileRepository.upsert('u2g', { ageGroup: '25_34' });
+    const p = await profileRepository.upsert('u2g', { ageGroup: 'under_18' });
+    expect(p.consent.research).toBe(false);
   });
 
   it('switches analytics off when a user moves into under-18 later', async () => {
@@ -78,8 +115,8 @@ describe('profileRepository.upsert', () => {
 
   it('only changes the consent flags that were sent', async () => {
     await profileRepository.upsert('u5', { ageGroup: '35_44' });
-    const p = await profileRepository.upsert('u5', { consent: { research: true } });
-    expect(p.consent).toMatchObject({ analytics: true, marketing: false, research: true });
+    const p = await profileRepository.upsert('u5', { consent: { marketing: true } });
+    expect(p.consent).toMatchObject({ analytics: true, marketing: true, research: true });
   });
 
   it('merges preferences one setting at a time', async () => {

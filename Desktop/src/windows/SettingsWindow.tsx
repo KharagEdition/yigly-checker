@@ -5,6 +5,7 @@ import { disable, enable, isEnabled } from "@tauri-apps/plugin-autostart";
 import { errorText, ipc, useDictionary, useSettings, useView } from "../lib/ipc";
 import { countLabel, isTibetanWord, problemText, searchWords } from "../lib/dictionary";
 import { buildDateLabel, type Locale, type MessageKey, translate, type UiLanguage, useT } from "../lib/i18n";
+import type { ResearchConsent } from "../lib/types";
 
 type Tab = "account" | "apps" | "dictionary" | "general";
 
@@ -42,6 +43,7 @@ export function SettingsWindow() {
   const [words, setWords] = useState<Words | null>(null);
   const [atLogin, setAtLogin] = useState<boolean | null>(null);
   const [plan, setPlan] = useState<string | null>(null);
+  const [research, setResearch] = useState<ResearchConsent | null>(null);
 
   const signedIn = view?.signedIn ?? false;
   // Plan names are translated; an id the app does not know shows nothing.
@@ -56,8 +58,14 @@ export function SettingsWindow() {
     if (!signedIn) {
       setWords(null);
       setPlan(null);
+      setResearch(null);
       return;
     }
+    // Not shown until the account's own choice is known (never a guessed default).
+    ipc
+      .researchConsent()
+      .then((r) => setResearch(r ?? null))
+      .catch(() => setResearch(null));
     ipc
       .quota()
       .then((q) => setWords((q.words as Words) ?? null))
@@ -85,6 +93,19 @@ export function SettingsWindow() {
     act(async () => {
       await (on ? enable() : disable());
       setAtLogin(await isEnabled());
+    });
+
+  // The switch moves at once; the saved answer from the server is what stays.
+  const toggleResearch = (on: boolean) =>
+    act(async () => {
+      const before = research;
+      setResearch(research && { ...research, research: on });
+      try {
+        setResearch(await ipc.setResearchConsent(on));
+      } catch (e) {
+        setResearch(before);
+        throw e;
+      }
     });
 
   if (!settings) return <main className="settings" />;
@@ -119,6 +140,20 @@ export function SettingsWindow() {
                 {wordsUsedLabel(words.period, t.locale)}:{" "}
                 {words.limit ? t("set.usedOf", { used: t.num(words.used), limit: t.num(words.limit) }) : t.num(words.used)}
               </p>
+            )}
+            {research && (
+              <label className="switch">
+                <input
+                  type="checkbox"
+                  checked={research.research && !research.locked}
+                  disabled={research.locked || busy}
+                  onChange={(e) => toggleResearch(e.target.checked)}
+                />
+                <span>
+                  <b>{t("set.research")}</b>
+                  <small className="muted">{t(research.locked ? "set.researchUnder18" : "set.researchHint")}</small>
+                </span>
+              </label>
             )}
             <div className="links">
               <button type="button" className="btn" onClick={() => act(() => ipc.openLink("account"))}>

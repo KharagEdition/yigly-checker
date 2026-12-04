@@ -11,7 +11,7 @@ const root = document.getElementById("root");
 // The personal dictionary: read from storage.local, changed through the worker.
 const dictionary = createDictionaryAccess(ask, createDictionaryReader(browser.storage.local, browser.storage.onChanged));
 const draw = () => {
-  if (root) render(<Options settings={settingsStore} onLangChange={relang} dictionary={dictionary} />, root);
+  if (root) render(<Options settings={settingsStore} onLangChange={relang} dictionary={dictionary} ask={ask} />, root);
 };
 // A new language takes effect at once: re-render everything with it.
 const relang = (lang: "auto" | "en" | "bo") => {

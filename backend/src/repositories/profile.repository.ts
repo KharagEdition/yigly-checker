@@ -42,6 +42,8 @@ export const profileRepository = {
     if (patch.ageGroup === 'under_18' && consentPatch?.analytics === undefined) {
       consent.analytics = false;
     }
+    // Research use is never allowed for under-18s, not even when asked for in the request (D4.4).
+    if (ageGroup === 'under_18') consent.research = false;
 
     const next: ProfileDoc = {
       ...(current ?? { userId: uid, createdAt: now }),

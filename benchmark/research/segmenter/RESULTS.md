@@ -157,6 +157,12 @@ Also tried, not kept: merging a standalone པ / པོ / བ / བོ / མ / �
 step does it better, from counts); a higher or lower cost for an unknown syllable (no effect between 14 and
 20); other steps for the guessing cost (within ±0.05).
 
+**Monlam frequencies (2026-12-04), not kept.** The 2019 `entry_data/mgd.tsv` and `tc.tsv` have a frequency column
+(76 M and 41 M counts). Giving dictionary-only words a cost from it instead of the flat `dictOnlyCount` (15
+settings: weight 0.05–1, floor 0.1–0.5) moved dev F1 by −0.02 to 0.00. Words that the train text never shows are
+also rare in the dev text, so their cost hardly matters. The frequencies are used instead to rank spelling
+suggestions (`build-syllables.ts`, rule ORTH-20).
+
 ## 6. Error analysis (dev split, 7,682 places where output and gold differ)
 
 Kinds of disagreement, from `nanhai-eval.ts --split dev --errors 30`:

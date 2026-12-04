@@ -123,6 +123,56 @@ describe("SettingsWindow → links", () => {
   });
 });
 
+describe("SettingsWindow → Help improve Yigly (research consent)", () => {
+  function signedIn(consent: { research: boolean; locked: boolean } | null, save?: (on: boolean) => Promise<unknown>) {
+    invoke.mockImplementation((cmd: string, args?: { on?: boolean }) => {
+      if (cmd === "get_settings") return Promise.resolve(settings({ user: { uid: "u1", email: "a@example.com", name: "A" } }));
+      if (cmd === "get_view") return Promise.resolve({ signedIn: true });
+      if (cmd === "get_research_consent") return Promise.resolve(consent);
+      if (cmd === "set_research_consent") return save ? save(args!.on!) : Promise.resolve({ research: args!.on, locked: false });
+      return Promise.resolve(null);
+    });
+  }
+
+  it("shows the account's choice with the plain wording, and saves a change", async () => {
+    signedIn({ research: true, locked: false });
+    render(<SettingsWindow />);
+    const toggle = (await screen.findByRole("checkbox", { name: /Help improve Yigly/ })) as HTMLInputElement;
+    expect(toggle.checked).toBe(true);
+    expect(toggle.disabled).toBe(false);
+    expect(screen.getByText(/We never sell your data or share it with third parties\./)).toBeTruthy();
+    fireEvent.click(toggle);
+    expect(invoke).toHaveBeenCalledWith("set_research_consent", { on: false });
+    await waitFor(() => expect(toggle.checked).toBe(false));
+  });
+
+  it("is off and cannot be turned on for under-18s", async () => {
+    signedIn({ research: false, locked: true });
+    render(<SettingsWindow />);
+    const toggle = (await screen.findByRole("checkbox", { name: /Help improve Yigly/ })) as HTMLInputElement;
+    expect(toggle.checked).toBe(false);
+    expect(toggle.disabled).toBe(true);
+    expect(screen.getByText("Always off for under-18s.")).toBeTruthy();
+  });
+
+  it("puts the switch back when saving fails", async () => {
+    signedIn({ research: false, locked: false }, () => Promise.reject("Can't reach Yigly. Check your connection."));
+    render(<SettingsWindow />);
+    const toggle = (await screen.findByRole("checkbox", { name: /Help improve Yigly/ })) as HTMLInputElement;
+    fireEvent.click(toggle);
+    expect(await screen.findByText(/Can't reach Yigly/)).toBeTruthy();
+    expect(toggle.checked).toBe(false);
+  });
+
+  it("is not shown when signed out", async () => {
+    answer(settings());
+    render(<SettingsWindow />);
+    await screen.findByText("Sign in with your browser");
+    expect(screen.queryByText("Help improve Yigly")).toBeNull();
+    expect(invoke).not.toHaveBeenCalledWith("get_research_consent");
+  });
+});
+
 describe("SettingsWindow → words", () => {
   it("says today for a daily allowance", () => {
     expect(wordsUsedLabel("day")).toBe("Words used today");

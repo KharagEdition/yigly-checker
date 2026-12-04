@@ -14,7 +14,7 @@ import { runTibetanRules } from './engine';
  * it (via meta.cacheVersion), so a rule change reaches users at once instead of after their copy expires.
  * tests/unit/tibetan-rules-version.test.ts fails when the rules' output changes and this was not bumped.
  */
-export const TIBETAN_RULES_VERSION = '2026-12-04b';
+export const TIBETAN_RULES_VERSION = '2026-12-04d';
 
 export interface RuleFixResult {
   text: string;

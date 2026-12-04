@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import type { Locale, UiLanguage } from "./i18n";
-import type { DictionaryView, OfferAnswer, PopupView, SelectionTab, Settings, SuggestionReport, UserInfo, Versions, View } from "./types";
+import type { DictionaryView, OfferAnswer, PopupView, ResearchConsent, SelectionTab, Settings, SuggestionReport, UserInfo, Versions, View } from "./types";
 
 export const ipc = {
   view: () => invoke<View>("get_view"),
@@ -17,6 +17,8 @@ export const ipc = {
   copyText: (text: string) => invoke<void>("copy_text", { text }),
   resetPill: () => invoke<void>("reset_pill"),
   account: () => invoke<{ plan?: string | null; tier?: string | null; unlimited?: boolean | null }>("account"),
+  researchConsent: () => invoke<ResearchConsent>("get_research_consent"),
+  setResearchConsent: (on: boolean) => invoke<ResearchConsent>("set_research_consent", { on }),
   openLink: (which: "website" | "account" | "privacy" | "terms" | "support" | "pricing") => invoke<void>("open_link", { which }),
   showAllSuggestions: () => invoke<void>("show_all_suggestions"),
   closeCard: () => invoke<void>("close_card"),

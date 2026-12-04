@@ -174,6 +174,10 @@ export const bo: Partial<Record<MessageKey, string>> = {
     "Yigly དྲ་ཚིགས་འདི་དག་དང་དེའི་ནང་གི་ཤོག་ངོས་ཐོག་ནམ་ཡང་ལས་ཀ་མི་བྱེད། ཐོ་འདི་ཁ་སྣོན་ཆས་ཀྱི་ཆ་ཤས་ཤིག་ཡིན།",
   "options.privacy": "སྒེར་དོན་སྲུང་སྐྱོབ།",
   "options.privacyPolicy": "སྒེར་དོན་སྲུང་སྐྱོབ་སྒྲིག་གཞི།", // web
+  // AI draft 2026-12-03, native review pending.
+  "options.research": "Yigly ཡག་པོ་བཟོ་བར་རོགས།",
+  "options.researchHint": "ཁྱེད་ཀྱི་ཡི་གེ་ Yigly སྦྱོང་བརྡར་དང་ཡག་པོ་བཟོ་བར་བེད་སྤྱོད་ཆོག ང་ཚོས་ཁྱེད་ཀྱི་གནས་ཚུལ་ནམ་ཡང་མི་འཚོང་། ཕྱོགས་གསུམ་པ་སུ་ལའང་མི་སྤྲོད།",
+  "options.researchUnder18": "ལོ་ ༡༨ མན་ལ་རྟག་ཏུ་བཀག་ཡོད།",
   "options.reportSite": "Yigly ལས་ཀ་མི་བྱེད་པའི་དྲ་ཚིགས་སྙན་ཞུ།",
   "options.saved": "ཉར་ཟིན།", // web
 

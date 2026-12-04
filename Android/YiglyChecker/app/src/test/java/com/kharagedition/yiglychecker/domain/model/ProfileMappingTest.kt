@@ -105,6 +105,28 @@ class ProfileMappingTest {
     }
 
     @Test
+    fun `research switch shows the saved choice for adults and is locked off under 18`() {
+        val adult = UserProfile(ageGroup = "25_34", consent = Consent(research = true))
+        assertTrue(adult.shownResearch)
+        assertFalse(adult.researchLocked)
+
+        val minor = UserProfile(ageGroup = "under_18", consent = Consent(research = true))
+        assertFalse(minor.shownResearch)
+        assertTrue(minor.researchLocked)
+
+        // No profile yet: off and not locked.
+        assertFalse(UserProfile().shownResearch)
+        assertFalse(UserProfile().researchLocked)
+    }
+
+    @Test
+    fun `moving into under-18 switches research off on screen, like the server`() {
+        val adult = UserProfile(ageGroup = "25_34", consent = Consent(analytics = true, research = true))
+        assertFalse(ProfileChange.AgeGroup("under_18").applyTo(adult).consent.research)
+        assertTrue(ProfileChange.AgeGroup("35_44").applyTo(adult).consent.research)
+    }
+
+    @Test
     fun `interface language maps to the app language setting`() {
         assertEquals(AppLanguage.ENGLISH, ProfileRepositoryImpl.appLanguageFor("en"))
         assertEquals(AppLanguage.TIBETAN, ProfileRepositoryImpl.appLanguageFor("bo"))
