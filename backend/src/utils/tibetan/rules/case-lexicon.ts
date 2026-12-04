@@ -223,3 +223,10 @@ export const AFTER_CLOCK_TIME = words(`
 
 /** Verbs whose present stem + བ / པ is an everyday noun (ལྟ་བ view, འགྲོ་བ beings, འཚོ་བ life): not a purpose clause. */
 export const VERBAL_NOUN_STEMS = words('ལྟ འགྲོ སྐྱེ འཚོ ན ཚོར འཁོར སྐོར ལང ཤེས དགའ འདོད');
+
+/** Past stems that are often the second half of a noun (ཕྱག་བྲིས letter, ཁ་བཏགས scarf, ཚིགས་བཅད verse, རྣམ་བཤད commentary). */
+export const NOUN_FORMING_PAST_STEMS = words('བྲིས བཏགས བཅད བཤད བཀོད བཟོས');
+/** Past stems in the verb table that are usually a noun: དེ after them is "that" (published-text sweep, 2026-12-04). */
+export const PAST_STEM_USUALLY_NOUN = words('ཚིག ཁུར བབ');
+/** "To be" and helper verbs that close a clause: a དེ right after one is the connective, not "that". */
+export const HELPER_BEFORE_CONNECTIVE = words('ཡིན དགོས ཐུབ ཆོག ནུས སོང བྱུང ཚར ཟིན མྱོང ལགས');

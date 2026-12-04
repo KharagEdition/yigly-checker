@@ -99,9 +99,15 @@ const isAux = (syl: string): boolean => AUX.has(syl) || AUX_STEMS.some((a) => sy
  * read as a (wrong) particle.
  */
 const FINAL_LOOKALIKE_FORMS = new Set(['ལམ']);
+/**
+ * … except straight after "to be" or a modal verb, where no noun in ལམ / མོ / བོ starts: ཡིན་ལམ། is a wrong ཡིན་ནམ།,
+ * ཐུབ་ལམ། a wrong ཐུབ་བམ།, ཡོད་བོ། a wrong ཡོད་དོ། (injection test on published text, 2026-12-04). Verbs of motion and
+ * doing are not here: འགྲོ་ལམ "path", འབྲེལ་ལམ "connection" are nouns.
+ */
+const COPULA_OR_MODAL = new Set(['ཡིན', 'ཡོད', 'རེད', 'འདུག', 'མེད', 'མིན', 'ལགས', 'ཐུབ', 'དགོས', 'ཆོག', 'ནུས']);
 /** ལོ "year" / hearsay ལོ, and whole words whose last syllable looks like a sentence-final particle (ཧ་གོ, འཁོར་ལོ). */
 const isFinalLookalike = (prev: string, tok: string): boolean =>
-  FINAL_LOOKALIKE_FORMS.has(tok) || (tok === 'ལོ' && BEFORE_LO.has(prev)) || FINAL_LOOKALIKE_WORDS.has(`${prev}་${tok}`);
+  (FINAL_LOOKALIKE_FORMS.has(tok) && !COPULA_OR_MODAL.has(prev)) || (tok === 'ལོ' && BEFORE_LO.has(prev)) || FINAL_LOOKALIKE_WORDS.has(`${prev}་${tok}`);
 
 /** Last syllable of a personal pronoun (ཁོ, ཁོ་མོ, མོ, ང; with ཚོ after one of them). */
 const PRONOUN_LAST = new Set(['ཁོ', 'མོ', 'ང']);
@@ -123,6 +129,12 @@ const DA_DRAG_WORDS = new Set(['ཀུན']);
 const CING_PLACE_STARTS = new Set(['པེ', 'ནན', 'ཏུང']);
 const DA_DRAG_FORMS = new Set(['ཏུ', 'ཀྱང', 'ཅིང', 'ཏེ', 'ཅེས', 'ཅིག', 'ཏོ', 'ཏམ']);
 const isDaDragForm = (prev: string, tok: string): boolean => DA_DRAG_WORDS.has(prev) && DA_DRAG_FORMS.has(tok);
+/**
+ * ཤིན་ཏུ "very" and ཀུན་ཏུ "always" are fixed words: whatever la-don is written after ཤིན / ཀུན, the right one is ཏུ
+ * (ཤིན་དུ, ཤིན་རུ → ཤིན་ཏུ). Found by the injection test on published text (2026-12-04): ཤིན་རུ was "fixed" to ཤིན་དུ,
+ * a form the 1,894 corpus files never use (ཤིན་ཏུ: 665 times). ཀུན་དུ is also written, so it is left alone.
+ */
+const TU_WORDS = new Set(['ཤིན', 'ཀུན']);
 
 /** What stands around one particle-shaped syllable. */
 interface Around {
@@ -261,7 +273,9 @@ export function detectParticleErrors(text: string): ParticleIssue[] {
 
     for (const [kind, spec] of Object.entries(PARTICLES) as Array<[keyof typeof PARTICLES, ParticleSpec]>) {
       if (!spec.forms.includes(tk.t)) continue;
-      const want = correctParticle(kind, cls);
+      const fixedTu = kind === 'ladon' && TU_WORDS.has(prev.t);
+      const want = fixedTu ? { form: 'ཏུ', joined: false } : correctParticle(kind, cls);
+      if (fixedTu && prev.t === 'ཀུན' && tk.t === 'དུ') break;
       if (lostSa && tk.t === spec.pick('ས') && !(want && !want.joined && want.form === tk.t)) {
         issues.push(wordFix(kind));
         break;
@@ -292,7 +306,7 @@ export function detectParticleErrors(text: string): ParticleIssue[] {
         const start = cls === 'འ' ? prev.e - 1 : sep.s;
         issues.push({ start, end: tk.e, found: text.slice(start, tk.e), suggest: want.form, kind, subtype: `${kind}_allomorph`, risky: kind === 'ladon' && tk.t === 'སུ', anchor: prev.t, cls });
       } else if (tk.t !== want.form && !(kind === 'concessive' && isOpen(cls) && tk.t === 'འང')) {
-        issues.push({ start: tk.s, end: tk.e, found: tk.t, suggest: want.form, kind, subtype: `${kind}_allomorph`, risky: (kind === 'connective' && tk.t !== 'ཅིང') || (kind === 'ladon' && tk.t === 'སུ'), anchor: prev.t, cls }); // སུ is usually "who"
+        issues.push({ start: tk.s, end: tk.e, found: tk.t, suggest: want.form, kind, subtype: `${kind}_allomorph`, risky: (kind === 'connective' && tk.t !== 'ཅིང') || (kind === 'ladon' && tk.t === 'སུ' && prev.t !== 'ཤིན'), anchor: prev.t, cls }); // སུ is usually "who"
       }
       break;
     }
@@ -311,7 +325,8 @@ export function detectParticleErrors(text: string): ParticleIssue[] {
       // NEW-GUARD-01. WHY: a statement / question particle closes a clause, so it follows a verb, an auxiliary
       // or an adjective stem (ཡིན་ནོ, བྱས་སོ, ལེགས་སོ), or the nominaliser པ / བ of a verb (བྱེད་པ་འོ). After anything
       // else the last syllable belongs to a noun (ཀྲུང་གོ China, ཡི་དམ, བུ་རམ, མི་རོ, ཁྱི་སོ, ཞལ་ངོ): not touched.
-      const afterPredicate = isPredicate(prev.t) || ((prev.t === 'པ' || prev.t === 'བ') && before2 !== null && isPredicate(before2));
+      // …པས་སོ། "because …": after verb + པས / བས the particle is always སོ (ཡིན་པས་ངོ། → ཡིན་པས་སོ།)
+      const afterPredicate = isPredicate(prev.t) || ((prev.t === 'པ' || prev.t === 'བ' || prev.t === 'པས' || prev.t === 'བས') && before2 !== null && isPredicate(before2));
       if (!afterPredicate) continue;
       const accepted = isOpen(cls) && (tk.t === 'འོ' || tk.t === 'ཝོ' || tk.t === 'འམ');
       const classicalTo = (cls === 'ར' && tk.t === 'ཏོ') || isDaDragForm(prev.t, tk.t); // classical "གྱུར་ཏོ"
@@ -322,7 +337,7 @@ export function detectParticleErrors(text: string): ParticleIssue[] {
         // A separate འོ (བཏབ་འོ) stays with CASE-11 (rules/case.ts), which owns that pattern.
         // Right after a main verb the syllable is the particle, not a noun ending (འབབ་མོ → འབབ་བོ, ཟོས་བམ → ཟོས་སམ;
         // reviewer 2026-12-02); nouns built on a verb stem (སློབ་མོ "female student") are in FINAL_LOOKALIKE_WORDS.
-        const nounEnding = NOUN_ENDINGS.has(tk.t) && !isMainVerb(prev.t);
+        const nounEnding = NOUN_ENDINGS.has(tk.t) && !isMainVerb(prev.t) && !COPULA_OR_MODAL.has(prev.t);
         issues.push({ start: tk.s, end: tk.e, found: tk.t, suggest: want, kind, subtype: 'final_particle', risky: nounEnding || (tk.t === 'འོ' && NOUN_ENDINGS.has(want)), anchor: prev.t, cls });
       }
     }

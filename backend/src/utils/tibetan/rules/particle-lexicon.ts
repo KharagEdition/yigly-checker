@@ -56,11 +56,13 @@ const EXTRA_VERB_FORMS = words(`
 
 /**
  * Adjective stems that take a sentence-final particle directly, as a verb does (ལེགས་སོ, བཟང་ངོ, མང་ངོ,
- * དཀའོ, བདེའོ). Needs review.
+ * དཀའོ, བདེའོ). Needs review. The last row are stative verbs that close a sentence in written prose (ངེས་སོ, མཚུངས་སོ,
+ * མངོན་ནོ, སྣང་ངོ, འདྲའོ, ལྡན་ནོ): the injection test on published text (2026-12-04) found their particle unchecked.
  */
 const FINAL_ADJECTIVE_STEMS = words(`
   ལེགས བཟང ངན མང ཉུང ཆེ ཆུང དཀའ སླ བདེ དགའ སྐྱིད སྡུག ཡག དྲག ཞན མཛེས མཁས གསལ ཞིམ མཐོ དམའ རིང ཐུང མགྱོགས མྱུར
   དཀོན མོད ཕྱུག དབུལ ཟབ ཡངས གཙང འཇམ རྩུབ སྙན ལྕི གསར རྙིང ཚ གྲང དྲོ བསིལ བདེན རྫུན འཐད རིགས འོས ནུས ཉེ ཐག
+  ངེས མཚུངས མངོན སྣང འདྲ ལྡན
 `);
 
 /** Every single-syllable form in the verb table: stems, variants, honorific counterparts, class keys. */
