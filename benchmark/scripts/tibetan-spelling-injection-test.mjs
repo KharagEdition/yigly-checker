@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Put one spelling or tsheg mistake into real, published Tibetan and see whether the rule engine repairs it.
 //
-//   node benchmark/scripts/tibetan-spelling-injection-test.mjs --dir <Nanhai/CORPUS_TEXT_UTF8SIG> [--limit N] [--skip N] [--out <name>] [--examples N]
+//   node benchmark/scripts/tibetan-spelling-injection-test.mjs --dir <Nanhai/CORPUS_TEXT_UTF8SIG> [--limit N] [--skip N] [--out <name>] [--examples N] [--server]
 //
 // Same corpus, pieces and "clean piece" filter as tibetan-injection-test.mjs (particle swaps). Here each clean
 // piece gets two separate mistakes, each checked on its own copy of the piece:
@@ -44,7 +44,13 @@ const SKIP = Number(val('--skip', 0));
 const OUT = val('--out', 'tibetan-spelling-injection-test');
 const EXAMPLES = Number(val('--examples', 1));
 
-const [{ runTibetanRules }, { isKnownWord }] = loadBackend(['utils/tibetan/engine.ts', 'utils/tibetan/segmenter/index.ts']);
+// --server: also run the server-only spelling help (dictionary pairs, word check) when this checkout has it
+const SERVER = process.argv.includes('--server');
+const [{ runTibetanRules }, { isKnownWord }, server] = loadBackend(['utils/tibetan/engine.ts', 'utils/tibetan/segmenter/index.ts', ...(SERVER ? ['utils/tibetan/server-lexicon.ts'] : [])]);
+if (server) {
+  server.enableDictionaryPairs?.();
+  server.enableWordCheck?.();
+}
 
 // ---------- syllable surgery ----------
 const cp = (c) => c.codePointAt(0);
