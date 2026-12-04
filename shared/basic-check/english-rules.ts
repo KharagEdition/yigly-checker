@@ -85,7 +85,6 @@ interface Token {
 const isSpace = (c: string) => c === " " || c === "\t" || c === "\n" || c === "\r" || c === " " || c === "　";
 const isAsciiLetter = (c: string | undefined) => !!c && ((c >= "a" && c <= "z") || (c >= "A" && c <= "Z"));
 const isLower = (c: string | undefined) => !!c && c >= "a" && c <= "z";
-const isUpper = (c: string | undefined) => !!c && c >= "A" && c <= "Z";
 /** Latin letters with accents (Latin-1 and Extended-A/B), not × ÷. */
 const isLatinLetter = (c: string | undefined) => {
   if (!c) return false;
@@ -102,7 +101,7 @@ function tokenize(text: string): Token[] {
   let lineBreak = true;
   let spaces = 0;
   while (i < text.length) {
-    const c = text[i];
+    const c = text[i]!;
     if (isSpace(c)) {
       if (c === "\n" || c === "\r") lineBreak = true;
       else if (c === " ") spaces++;
@@ -111,7 +110,7 @@ function tokenize(text: string): Token[] {
       continue;
     }
     let end = i;
-    while (end < text.length && !isSpace(text[end])) end++;
+    while (end < text.length && !isSpace(text[end]!)) end++;
     const t = text.slice(i, end);
     out.push({ start: i, end, text: t, skip: skipped(t), dotted: /[A-Za-z]\.[A-Za-z]/.test(t), lineStart: lineBreak, spacesBefore: lineBreak ? 0 : spaces });
     lineBreak = false;
@@ -126,7 +125,7 @@ function skipped(t: string): boolean {
   if (/:[A-Za-z/]/.test(t) || /^www\./i.test(t)) return true; // http:, mailto:, www.
   let letter = false;
   for (let k = 0; k < t.length; k++) {
-    const c = t[k];
+    const c = t[k]!;
     const u = c.charCodeAt(0);
     if (u >= 0x0f00 && u <= 0x0fff) return true; // Tibetan
     if (isLatinLetter(c)) letter = true;
@@ -204,8 +203,8 @@ const NEVER_DOUBLED = new Set(
 function repeatedWords(text: string, tokens: Token[]): EnglishRuleFix[] {
   const out: EnglishRuleFix[] = [];
   for (let k = 1; k < tokens.length; k++) {
-    const a = tokens[k - 1];
-    const b = tokens[k];
+    const a = tokens[k - 1]!;
+    const b = tokens[k]!;
     if (b.lineStart || b.spacesBefore !== 1) continue;
     // The first may carry an opening quote or bracket; nothing may stand between the two.
     const first = core(a);
@@ -246,7 +245,7 @@ const isVowel = (c: string) => "aeiou".includes(c);
 export function articleSound(word: string): "vowel" | "consonant" | null {
   const w = word.toLowerCase();
   if (w.length < 2 || !/^[a-z]+(?:['-][a-z]+)*$/.test(w)) return null;
-  const c = w[0];
+  const c = w.charAt(0);
   if (c === "u") {
     if (/^(unin|unim)/.test(w)) return "vowel";
     if (/^unid/.test(w)) return null; // unidentified / unidirectional
@@ -266,22 +265,23 @@ export function articleSound(word: string): "vowel" | "consonant" | null {
     if (BOTH_H.some((s) => w.startsWith(s))) return null;
   }
   if (c === "x") return null; // x-ray / xylophone
-  if (c === "y") return isVowel(w[1]) ? "consonant" : null;
+  if (c === "y") return isVowel(w.charAt(1)) ? "consonant" : null;
   // A consonant: a real word opens with a vowel or a known pair, else it is read letter by letter.
-  if (isVowel(w[1]) || w[1] === "y" || (ONSETS.has(w.slice(0, 2)) && !(w.slice(0, 2) === "sq" && w[2] !== "u"))) return "consonant";
+  if (isVowel(w.charAt(1)) || w.charAt(1) === "y" || (ONSETS.has(w.slice(0, 2)) && !(w.slice(0, 2) === "sq" && w.charAt(2) !== "u"))) return "consonant";
   return null;
 }
 
 function articles(text: string, tokens: Token[]): EnglishRuleFix[] {
   const out: EnglishRuleFix[] = [];
   for (let k = 0; k + 1 < tokens.length; k++) {
-    const art = tokens[k];
-    const next = tokens[k + 1];
+    const art = tokens[k]!;
+    const next = tokens[k + 1]!;
     if (art.text !== "a" && art.text !== "A" && art.text !== "an" && art.text !== "An") continue;
     if (next.lineStart || next.spacesBefore < 1 || next.spacesBefore > 2) continue;
-    const prev = k > 0 && !tokens[k].lineStart ? core(tokens[k - 1]) : null;
-    if (prev && prev.end === tokens[k - 1].end && LETTER_BEFORE.has(prev.word.toLowerCase())) continue;
-    if (art.text === "A" && prev && prev.end === tokens[k - 1].end && !/[.!?]$/.test(tokens[k - 1].text)) continue; // "Type A blood"
+    const before = k > 0 && !art.lineStart ? tokens[k - 1] : undefined;
+    const prev = before ? core(before) : null;
+    if (before && prev && prev.end === before.end && LETTER_BEFORE.has(prev.word.toLowerCase())) continue;
+    if (art.text === "A" && before && prev && prev.end === before.end && !/[.!?]$/.test(before.text)) continue; // "Type A blood"
     const n = core(next);
     if (!n || n.start !== next.start) continue;
     // ALL CAPS (an FBI agent) and camelCase (an iPhone) are read letter by letter or are names.
@@ -324,14 +324,14 @@ function endsSentence(t: Token): boolean {
 function sentenceStarts(text: string, tokens: Token[]): EnglishRuleFix[] {
   const out: EnglishRuleFix[] = [];
   for (let k = 1; k < tokens.length; k++) {
-    const t = tokens[k];
-    if (!endsSentence(tokens[k - 1])) continue;
+    const t = tokens[k]!;
+    if (!endsSentence(tokens[k - 1]!)) continue;
     const c = core(t);
     // One plain lowercase word of 2+ letters at the token's start (punctuation after it is fine; a
     // lone "a" or "i" goes on: "i" has its own rule).
     if (!c || c.start !== t.start || !/^[a-z]{2,}(?:['’][a-z]+)?$/.test(c.word)) continue;
     const word = c.word;
-    out.push(fix("sentence-start", "grammar", text, t.start, t.start + 1, word[0].toUpperCase(), "Start a sentence with a capital letter"));
+    out.push(fix("sentence-start", "grammar", text, t.start, t.start + 1, word.charAt(0).toUpperCase(), "Start a sentence with a capital letter"));
   }
   return out;
 }
@@ -339,13 +339,13 @@ function sentenceStarts(text: string, tokens: Token[]): EnglishRuleFix[] {
 function capitalI(text: string, tokens: Token[]): EnglishRuleFix[] {
   const out: EnglishRuleFix[] = [];
   for (let k = 0; k < tokens.length; k++) {
-    const t = tokens[k];
+    const t = tokens[k]!;
     if (t.skip || t.dotted) continue;
     // "i", "i'm", "i've", "i'll", "i'd", then at most , ; : ! ? or a full stop not at a line start ("i." is a list item).
     const m = /^(i)(?:['’](?:m|ve|ll|d))?([,;:!?]|\.)?$/.exec(t.text);
     if (!m) continue;
     if (m[2] === "." && t.lineStart) continue;
-    if (t.lineStart && tokens[k + 1] && /^[).]/.test(tokens[k + 1].text)) continue;
+    if (t.lineStart && /^[).]/.test(tokens[k + 1]?.text ?? "")) continue;
     out.push(fix("capital-i", "grammar", text, t.start, t.start + 1, "I", 'Write "I" as a capital letter'));
   }
   return out;
@@ -356,8 +356,8 @@ function capitalI(text: string, tokens: Token[]): EnglishRuleFix[] {
 function spacing(text: string, tokens: Token[]): EnglishRuleFix[] {
   const out: EnglishRuleFix[] = [];
   for (let k = 1; k < tokens.length; k++) {
-    const a = tokens[k - 1];
-    const b = tokens[k];
+    const a = tokens[k - 1]!;
+    const b = tokens[k]!;
     if (b.lineStart || a.skip || b.skip) continue;
     const gapStart = a.end;
     // A space before , . ! ? ; that ends a word: "word ," → "word,".
@@ -381,7 +381,7 @@ function spacing(text: string, tokens: Token[]): EnglishRuleFix[] {
     // Only one mark inside the token, so "a.b.c", "e.g.," and "U.S." are left alone.
     const inner = [...s.slice(1, -1).matchAll(/[,.]/g)];
     if (inner.length !== 1) continue;
-    const at = inner[0].index! + 1;
+    const at = inner[0]!.index! + 1;
     const left = s.slice(0, at).replace(/^[("'‘“]+/, "");
     const right = s.slice(at + 1).replace(/[)"'’”,.!?;:]+$/, "");
     if (!/^[A-Za-z]{2,}$/.test(left) || !/^[A-Za-z]{2,}$/.test(right)) continue;
