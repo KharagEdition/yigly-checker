@@ -99,6 +99,10 @@ final class AssistantModel: ObservableObject {
     /// English grammar rules on the server (`/v1/grammar/quick`; Harper does not fit in the keyboard's
     /// memory): only changed English sentences, after a 2 s pause or 8 words, cached for the session.
     private var english: EnglishQuickCheck!
+    /// Spelling alerts from the phone's own spell checker (`UITextChecker`): offline, no memory of
+    /// ours, nothing sent. They show with the rules' fixes until the AI answers, and stay when the
+    /// server's English rules are busy or out of reach (YiglyCore `SpellingAlerts`, tested).
+    private let speller = SystemSpellChecker()
     /// "Check while typing" (off by default): the same rules, on a typing pause, outside the panel.
     private var typing: TypingRules!
     /// Sends the final text the rules above read, with their results, to POST /v1/rules/results when
@@ -140,16 +144,22 @@ final class AssistantModel: ObservableObject {
             // only; cached ones answer at once), leaving the dictionary words alone too. The AI check
             // of the same text has started, so the device rules' answer is final for the upload at
             // once (only the Tibetan rules run here; the server's English answer is not uploaded).
-            instant: { [weak self] text in
+            // The spelling alerts are found on this device and are never uploaded or sent.
+            instant: { [weak self, speller] text in
                 let tibetan = await self?.rulesAnswer(text, settle: .aiCheck)
                 let english = await english.check(text)
-                return InstantAnswer.merge(text, tibetan: tibetan, english: english).map(dictionary.filtered)
+                let spelling = SpellingAlerts.find(in: text, checker: speller, includeUnfinished: true)
+                return InstantAnswer.merge(text, tibetan: tibetan, english: english, spelling: spelling)
+                    .map(dictionary.filtered)
             },
             events: { [analytics] event, props in analytics.track(event, props, screen: Self.screen) },
             message: Self.message(for:),
             failed: { [weak self] in self?.trackError($0) })
         typing = TypingRules(instant: { [weak self] text in await self?.rulesAnswer(text, settle: nil) },
-                             english: english, filter: dictionary.filtered)
+                             english: english,
+                             // The word still being typed is not judged.
+                             spelling: { [speller] in SpellingAlerts.find(in: $0, checker: speller, includeUnfinished: false) },
+                             filter: dictionary.filtered)
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
         uploader = RulesUploader(
             appVersion: version,
@@ -181,6 +191,7 @@ final class AssistantModel: ObservableObject {
         // A new field: the English answers of the last one are not kept.
         english.reset()
         english.clearCache()
+        speller.forget()
         fieldId = UUID().uuidString
     }
 
@@ -346,10 +357,16 @@ final class AssistantModel: ObservableObject {
         review.start(source)
     }
 
-    func apply(_ correction: GrammarCorrection) {
+    /// `option`: one of a spelling alert's other words, written instead of its first guess.
+    func apply(_ correction: GrammarCorrection, as option: String? = nil) {
         guard let host else { return }
         uploader.settle(fieldId, .accept)
-        review.accept(correction, in: host.document) { self.currentSource(host)?.text }
+        review.accept(correction, as: option, in: host.document) { self.currentSource(host)?.text }
+    }
+
+    /// How many fixes "Accept all" applies: spelling alerts are a choice and are left alone.
+    func sureFixCount(in corrections: [GrammarCorrection]) -> Int {
+        corrections.filter { !SpellingAlerts.isAlert($0) }.count
     }
 
     func dismiss(_ correction: GrammarCorrection) {
@@ -581,7 +598,9 @@ final class AssistantModel: ObservableObject {
             let server = review.isServerRules(correction)
             var subject = FeedbackSubject(key: "rules~\(correction.id)", feature: .grammar,
                                           call: server ? review.call : nil, inputText: review.source?.text,
-                                          language: server ? review.output?.language : "bo",
+                                          // A spelling alert is English (the phone's spell checker).
+                                          language: server ? review.output?.language
+                                              : SpellingAlerts.isAlert(correction) ? "en" : "bo",
                                           suggestion: .init(original: correction.original,
                                                             replacement: correction.replacement,
                                                             type: correction.errorType))
