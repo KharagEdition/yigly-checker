@@ -130,7 +130,9 @@ public final class TibetanRules: @unchecked Sendable {
         text.unicodeScalars.contains { (0x0F00...0x0FFF).contains($0.value) }
     }
 
-    private func call(_ function: String, _ text: String) async -> String? {
+    /// `YiglyRules.<function>(text)` on this type's queue and engine; `EnglishRules` shares them, so
+    /// the keyboard holds one JS context for both languages.
+    func call(_ function: String, _ text: String) async -> String? {
         await withCheckedContinuation { done in
             queue.async {
                 guard self.callFailures < Self.maxCallFailures, let engine = self.loadedEngine() else {
