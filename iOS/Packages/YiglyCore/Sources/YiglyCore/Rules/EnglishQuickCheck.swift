@@ -7,8 +7,10 @@ import Foundation
 /// (`TibetanRules`, JavaScriptCore).
 ///
 /// When it calls, and what it sends, is `QuickCheckThrottle`: never per word (a 2-second pause or 8
-/// finished words), only English sentences it has no answer for, one call at a time, cached per
-/// sentence for the session, back-off after errors, nothing queued offline. This class only runs
+/// finished words), only when there is enough text (finished sentences, at least 6 English words;
+/// the sentence being typed after a 5-second pause), only English sentences it has no answer for,
+/// one call at a time, cached per sentence for the session, back-off after errors (at least the
+/// server's `Retry-After` on a 503 `RULES_BUSY`), nothing queued offline. This class only runs
 /// the timer and the calls. The personal dictionary words that occur in the sent text go with it,
 /// and the server leaves them alone (the caller filters the answer on the device too).
 ///
@@ -60,13 +62,18 @@ public final class EnglishQuickCheck {
         run(throttle.fire(now: now()))
     }
 
-    /// The Review panel opened on `text`: sends its new English sentences now (no pause), waits for
-    /// the answer, and returns what is known about the text. Cached sentences are not sent again;
-    /// during a back-off nothing is sent and the cache answers.
+    /// The Review panel opened on `text`: sends its new English sentences now (no pause, any length,
+    /// finished or not: the AI check reads the text then anyway), waits for the answer, and returns
+    /// what is known about the text. Cached sentences are not sent again; during a back-off nothing
+    /// is sent and the cache answers.
     public func check(_ text: String) async -> QuickCheckAnswer? {
-        _ = throttle.textChanged(text, now: now())
-        run(throttle.fire(now: now()))
+        run(throttle.checkNow(text, now: now()))
         await call?.value
+        // A typing call that was on its way sent only finished sentences: the rest goes now.
+        if throttle.inFlight == nil, throttle.hasUncached(text) {
+            run(throttle.checkNow(text, now: now()))
+            await call?.value
+        }
         return throttle.answer(for: text)
     }
 
@@ -111,7 +118,9 @@ public final class EnglishQuickCheck {
                 if self.throttle.completed(batch, with: response, now: self.now()) { self.onAnswer?() }
             } catch {
                 guard !Task.isCancelled else { return }
-                self.throttle.failed(batch, now: self.now())
+                // 503 RULES_BUSY: wait at least as long as the server asks; cache nothing.
+                let retryAfter = (error as? RulesBusyError).map { UInt64($0.retryAfterSeconds) * 1_000_000_000 }
+                self.throttle.failed(batch, now: self.now(), retryAfterNanos: retryAfter)
             }
             self.armTimer()
         }

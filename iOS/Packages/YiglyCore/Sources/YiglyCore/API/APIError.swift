@@ -75,3 +75,33 @@ public enum APIError: Error, Equatable, LocalizedError {
         return false
     }
 }
+
+/// 503 `RULES_BUSY` from `POST /v1/grammar/quick`: the server's English rules (one Harper worker)
+/// could not read the text in time. Not "no mistakes": the caller caches nothing and asks again no
+/// sooner than `retryAfterSeconds` (the `Retry-After` header, else `error.details.retryAfterSeconds`,
+/// else 5). Thrown only by `APIClient.quickCheck`; `error` is the plain server error.
+public struct RulesBusyError: Error, Equatable, LocalizedError {
+    public static let code = "RULES_BUSY"
+    /// Used when the server names no wait.
+    public static let defaultRetryAfterSeconds = 5
+    /// A wait longer than this from the server is cut to it (the client backs off at most 5 minutes).
+    public static let maxRetryAfterSeconds = 300
+
+    public let retryAfterSeconds: Int
+    public let error: APIError
+
+    public init(retryAfterSeconds: Int, error: APIError) {
+        self.retryAfterSeconds = min(max(retryAfterSeconds, 0), Self.maxRetryAfterSeconds)
+        self.error = error
+    }
+
+    public var errorDescription: String? { error.errorDescription }
+
+    /// `Retry-After` in seconds (`"5"`); nil when missing or not a whole number of seconds (an HTTP
+    /// date is not used by our server).
+    static func seconds(fromHeader value: String?) -> Int? {
+        guard let value = value?.trimmingCharacters(in: .whitespaces), !value.isEmpty,
+              value.allSatisfy(\.isASCII), let n = Int(value), n >= 0 else { return nil }
+        return n
+    }
+}
