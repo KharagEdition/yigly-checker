@@ -1,0 +1,311 @@
+{
+ "model": "deepseek/deepseek-v4.1-flash-1017",
+ "costUsd": 0.062,
+ "costOfCasesUsd": 0.0479,
+ "sample": {
+  "limit": 3000,
+  "pieces": 3000,
+  "dirtyPiece": 417,
+  "tooLong": 102,
+  "artifact": 677,
+  "dirtySentence": 5,
+  "notNfc": 0,
+  "noSpan": 3,
+  "nonwordCaught": 744,
+  "typos": 3000,
+  "available": {
+   "real": 583,
+   "nonword": 886,
+   "clean": 2225
+  },
+  "chosen": {
+   "real": 300,
+   "nonword": 200,
+   "clean": 300
+  }
+ },
+ "cases": 800,
+ "failed": 0,
+ "choice": {
+  "calls": 35,
+  "failed": 0,
+  "changedText": 24
+ },
+ "results": {
+  "real": {
+   "Rules only": {
+    "n": 300,
+    "elsewhere": 7,
+    "restored": 16,
+    "card": 4,
+    "flag_wrong": 3,
+    "other": 5,
+    "missed": 272,
+    "changed": 0
+   },
+   "AI only": {
+    "n": 300,
+    "elsewhere": 52,
+    "restored": 120,
+    "card": 0,
+    "flag_wrong": 0,
+    "other": 19,
+    "missed": 161,
+    "changed": 0
+   },
+   "App (AI, rules, AI choice)": {
+    "n": 300,
+    "elsewhere": 49,
+    "restored": 120,
+    "card": 1,
+    "flag_wrong": 0,
+    "other": 20,
+    "missed": 159,
+    "changed": 0
+   }
+  },
+  "nonword": {
+   "Rules only": {
+    "n": 200,
+    "elsewhere": 1,
+    "restored": 0,
+    "card": 0,
+    "flag_wrong": 0,
+    "other": 0,
+    "missed": 200,
+    "changed": 0
+   },
+   "AI only": {
+    "n": 200,
+    "elsewhere": 37,
+    "restored": 57,
+    "card": 0,
+    "flag_wrong": 0,
+    "other": 14,
+    "missed": 129,
+    "changed": 0
+   },
+   "App (AI, rules, AI choice)": {
+    "n": 200,
+    "elsewhere": 26,
+    "restored": 57,
+    "card": 0,
+    "flag_wrong": 0,
+    "other": 14,
+    "missed": 129,
+    "changed": 0
+   }
+  },
+  "clean": {
+   "Rules only": {
+    "n": 300,
+    "elsewhere": 0,
+    "restored": 0,
+    "card": 0,
+    "flag_wrong": 0,
+    "other": 0,
+    "missed": 0,
+    "changed": 0
+   },
+   "AI only": {
+    "n": 300,
+    "elsewhere": 0,
+    "restored": 0,
+    "card": 0,
+    "flag_wrong": 0,
+    "other": 0,
+    "missed": 0,
+    "changed": 59
+   },
+   "App (AI, rules, AI choice)": {
+    "n": 300,
+    "elsewhere": 0,
+    "restored": 0,
+    "card": 0,
+    "flag_wrong": 0,
+    "other": 0,
+    "missed": 0,
+    "changed": 50
+   }
+  }
+ },
+ "cleanChangeKinds": {
+  "AI only": {
+   "tsheg_form": 9,
+   "punctuation": 25,
+   "spelling": 17,
+   "particle": 13
+  },
+  "App (AI, rules, AI choice)": {
+   "punctuation": 20,
+   "spelling": 20,
+   "particle": 16
+  }
+ },
+ "appByKind": {
+  "real": {
+   "superscript_drop": {
+    "n": 18,
+    "restored": 5,
+    "card": 0,
+    "flag_wrong": 0,
+    "other": 2,
+    "missed": 11
+   },
+   "vowel": {
+    "n": 30,
+    "restored": 15,
+    "card": 0,
+    "flag_wrong": 0,
+    "other": 0,
+    "missed": 15
+   },
+   "suffix_drop": {
+    "n": 46,
+    "restored": 19,
+    "card": 0,
+    "flag_wrong": 0,
+    "other": 3,
+    "missed": 24
+   },
+   "subjoined_drop": {
+    "n": 43,
+    "restored": 31,
+    "card": 0,
+    "flag_wrong": 0,
+    "other": 2,
+    "missed": 10
+   },
+   "subjoined_add": {
+    "n": 27,
+    "restored": 9,
+    "card": 1,
+    "flag_wrong": 0,
+    "other": 2,
+    "missed": 15
+   },
+   "consonant": {
+    "n": 39,
+    "restored": 9,
+    "card": 0,
+    "flag_wrong": 0,
+    "other": 1,
+    "missed": 29
+   },
+   "prefix_drop": {
+    "n": 30,
+    "restored": 4,
+    "card": 0,
+    "flag_wrong": 0,
+    "other": 4,
+    "missed": 22
+   },
+   "superscript_add": {
+    "n": 28,
+    "restored": 8,
+    "card": 0,
+    "flag_wrong": 0,
+    "other": 5,
+    "missed": 15
+   },
+   "suffix_add": {
+    "n": 29,
+    "restored": 18,
+    "card": 0,
+    "flag_wrong": 0,
+    "other": 1,
+    "missed": 10
+   },
+   "prefix_add": {
+    "n": 10,
+    "restored": 2,
+    "card": 0,
+    "flag_wrong": 0,
+    "other": 0,
+    "missed": 8
+   }
+  },
+  "nonword": {
+   "prefix_drop": {
+    "n": 34,
+    "restored": 6,
+    "card": 0,
+    "flag_wrong": 0,
+    "other": 2,
+    "missed": 26
+   },
+   "subjoined_add": {
+    "n": 14,
+    "restored": 1,
+    "card": 0,
+    "flag_wrong": 0,
+    "other": 1,
+    "missed": 12
+   },
+   "subjoined_drop": {
+    "n": 22,
+    "restored": 7,
+    "card": 0,
+    "flag_wrong": 0,
+    "other": 2,
+    "missed": 13
+   },
+   "suffix_drop": {
+    "n": 16,
+    "restored": 8,
+    "card": 0,
+    "flag_wrong": 0,
+    "other": 0,
+    "missed": 8
+   },
+   "suffix_add": {
+    "n": 15,
+    "restored": 12,
+    "card": 0,
+    "flag_wrong": 0,
+    "other": 0,
+    "missed": 3
+   },
+   "consonant": {
+    "n": 20,
+    "restored": 6,
+    "card": 0,
+    "flag_wrong": 0,
+    "other": 1,
+    "missed": 13
+   },
+   "superscript_add": {
+    "n": 24,
+    "restored": 7,
+    "card": 0,
+    "flag_wrong": 0,
+    "other": 3,
+    "missed": 14
+   },
+   "superscript_drop": {
+    "n": 32,
+    "restored": 5,
+    "card": 0,
+    "flag_wrong": 0,
+    "other": 4,
+    "missed": 23
+   },
+   "vowel": {
+    "n": 17,
+    "restored": 4,
+    "card": 0,
+    "flag_wrong": 0,
+    "other": 0,
+    "missed": 13
+   },
+   "prefix_add": {
+    "n": 6,
+    "restored": 1,
+    "card": 0,
+    "flag_wrong": 0,
+    "other": 1,
+    "missed": 4
+   }
+  }
+ }
+}

@@ -89,6 +89,49 @@ describe('punctuation and Sanskrit the writer chose (rule cases, 2026-11-30)', (
   });
 });
 
+// Regression: on correct published text (benchmark/results/tibetan-spelling-ai-2026-12-04) the model dropped part of a
+// word (ལག་འདྲུད་འཁོར་ལོ → ལག་འཁོར་ལོ) and respelled a syllable inside a dictionary word into a non-word
+// (ནང་བྱན་ཆུད → ནང་བྱོན་ཆུད). Both were applied; now they are undone. These tests fail on the veto before 2026-12-04.
+describe('words the model breaks (spelling benchmark, 2026-12-04)', () => {
+  it.each([
+    ['a syllable of a word dropped', 'ལམ་ལ་ལག་འདྲུད་འཁོར་ལོ་མང་པོ་འདུག', 'ལམ་ལ་ལག་འཁོར་ལོ་མང་པོ་འདུག'],
+    ['a whole word dropped', 'ཁོང་ནི་ཕྱི་ལོ་དུས་རབས་བཅུ་དྲུག་པའི་མི་ཞིག་རེད།', 'ཁོང་ནི་དུས་རབས་བཅུ་དྲུག་པའི་མི་ཞིག་རེད།'],
+    ['a syllable inside a dictionary word respelled (ནང་བྱན་ཆུད)', 'ཁོ་ཆོས་ལུགས་ལ་ནང་བྱན་ཆུད་པ་རེད།', 'ཁོ་ཆོས་ལུགས་ལ་ནང་བྱོན་ཆུད་པ་རེད།'],
+  ])('undoes: %s', (_name, original, model) => {
+    expect(vetoModelEdits(original, model)).toEqual({ text: original, reverted: expect.any(Number) });
+  });
+
+  it('keeps a typo fix in the same sentence', () => {
+    // the model drops ལག་འདྲུད's second syllable and fixes བེད → བྱེད: only the drop is undone
+    expect(vetoModelEdits('ལག་འདྲུད་འཁོར་ལོ་བེད་སྤྱོད་བྱས།', 'ལག་འཁོར་ལོ་བྱེད་སྤྱོད་བྱས།').text).toBe('ལག་འདྲུད་འཁོར་ལོ་བྱེད་སྤྱོད་བྱས།');
+  });
+
+  it.each([
+    ['a typo fix that leaves the word next to it (རྟ་ལ་ཏའི: ལ་ཏ is also a word)', 'ཁྱི་ལ་ཁྱིའི་མཚན་ཉིད། རྟ་ལ་ཏའི་མཚན་ཉིད།', 'ཁྱི་ལ་ཁྱིའི་མཚན་ཉིད། རྟ་ལ་རྟའི་མཚན་ཉིད།'],
+    ['particles only taken away (དེ་ཡིས → དེས)', 'དེ་ཡིས་མི་དེའི་སེམས་དྲངས།', 'དེས་མི་དེའི་སེམས་དྲངས།'],
+    ['a doubled particle taken away', 'ཁེ་ཕན་དང་དང་མི་ཚེ།', 'ཁེ་ཕན་དང་མི་ཚེ།'],
+    ['a shorter honorific word (ལག་པ → ཕྱག)', 'རྒན་ལགས་ཀྱི་ལག་པ་ལ་དཔེ་དེབ་གཅིག་ཡོད།', 'རྒན་ལགས་ཀྱི་ཕྱག་ལ་དཔེ་དེབ་གཅིག་ཡོད།'],
+    ['an honorific verb the diff cuts into pieces', 'བླ་མ་སང་ཉིན་དགོན་པ་དུ་ཡོང་གི་རེད།', 'བླ་མ་སང་ཉིན་དགོན་པར་ཕེབས་ཀྱི་རེད།'],
+    ['an ergative joined to a dictionary word (ར་མོ → ར་མོས, benchmark grammar-bo-585)', 'ས་གཞི་ནི་ར་མོ་ས་འཁྱེར་ནས་བཀང་བ་རེད།', 'ས་གཞི་ནི་ར་མོས་ས་འཁྱེར་ནས་བཀང་བ་རེད།'],
+    ['another stem of the same verb (གཏོང → བཏང)', 'ཁ་སང་ངས་ཨ་མ་ལ་ཁ་པར་མ་གཏོང་།', 'ཁ་སང་ངས་ཨ་མ་ལ་ཁ་པར་མ་བཏང་།'],
+    ['the negation follows the tense (མ → མི)', 'ང་སང་ཉིན་ལས་ཁུངས་ལ་མ་འགྲོ།', 'ང་སང་ཉིན་ལས་ཁུངས་ལ་མི་འགྲོ།'],
+    ['the negation moved', 'ཁོ་མོ་སང་ཉིན་མི་ཡོང་གི་རེད།', 'ཁོ་མོ་སང་ཉིན་ཡོང་གི་མ་རེད།'],
+    ['a word moved (word order)', 'རྒྱལ་པོ་བཀྲོངས་དུས་དགུང་ལོ་དྲུག་ཅུ་ཡིན།', 'རྒྱལ་པོ་བཀྲོངས་དུས་དྲུག་ཅུ་ཡི་དགུང་ལོར་ཕེབས།'],
+  ])('keeps: %s', (_name, original, model) => {
+    expect(vetoModelEdits(original, model)).toEqual({ text: model, reverted: 0 });
+  });
+
+  it('stays fast on a text with many respelled words', () => {
+    // 70 sentences (about 2,300 characters): still under word-diff's exact-alignment limit, so every edit is judged
+    const original = 'ཁོ་ཆོས་ལུགས་ལ་ནང་བྱན་ཆུད་པ་རེད། '.repeat(70);
+    const model = original.replace(/བྱན/g, 'བྱོན');
+    const t0 = Date.now();
+    const r = vetoModelEdits(original, model);
+    expect(Date.now() - t0).toBeLessThan(3000);
+    expect(r.reverted).toBe(70);
+  });
+});
+
 describe('the prompt does not teach pronoun upgrades', () => {
   const prompt = GRAMMAR_SYSTEM_PROMPT + GRAMMAR_TIBETAN_ADDENDUM;
   it('tells the model to keep the writer\'s pronouns', () => {
