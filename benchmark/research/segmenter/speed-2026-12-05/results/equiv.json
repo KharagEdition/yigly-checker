@@ -1,0 +1,88 @@
+{
+ "sentences.txt:default": {
+  "inputs": 13085,
+  "chars": 760261,
+  "tsTokens": 147248,
+  "nativeIdenticalTokens": 147248,
+  "wasmIdenticalTokens": 147248,
+  "inputsIdentical": 13085,
+  "matchRate": 100
+ },
+ "sentences.txt:splitAffixes": {
+  "inputs": 13085,
+  "chars": 760261,
+  "tsTokens": 159820,
+  "nativeIdenticalTokens": 159820,
+  "wasmIdenticalTokens": 159820,
+  "inputsIdentical": 13085,
+  "matchRate": 100
+ },
+ "texts-50.txt:default": {
+  "inputs": 1000,
+  "chars": 48372,
+  "tsTokens": 10505,
+  "nativeIdenticalTokens": 10505,
+  "wasmIdenticalTokens": 10505,
+  "inputsIdentical": 1000,
+  "matchRate": 100
+ },
+ "texts-50.txt:splitAffixes": {
+  "inputs": 1000,
+  "chars": 48372,
+  "tsTokens": 11242,
+  "nativeIdenticalTokens": 11242,
+  "wasmIdenticalTokens": 11242,
+  "inputsIdentical": 1000,
+  "matchRate": 100
+ },
+ "texts-1000.txt:default": {
+  "inputs": 1000,
+  "chars": 998422,
+  "tsTokens": 206033,
+  "nativeIdenticalTokens": 206033,
+  "wasmIdenticalTokens": 206033,
+  "inputsIdentical": 1000,
+  "matchRate": 100
+ },
+ "texts-1000.txt:splitAffixes": {
+  "inputs": 1000,
+  "chars": 998422,
+  "tsTokens": 222309,
+  "nativeIdenticalTokens": 222309,
+  "wasmIdenticalTokens": 222309,
+  "inputsIdentical": 1000,
+  "matchRate": 100
+ },
+ "texts-20000.txt:default": {
+  "inputs": 1000,
+  "chars": 19998442,
+  "tsTokens": 4144347,
+  "nativeIdenticalTokens": 4144347,
+  "wasmIdenticalTokens": 4144347,
+  "inputsIdentical": 1000,
+  "matchRate": 100
+ },
+ "texts-20000.txt:splitAffixes": {
+  "inputs": 1000,
+  "chars": 19998442,
+  "tsTokens": 4473758,
+  "nativeIdenticalTokens": 4473758,
+  "wasmIdenticalTokens": 4473758,
+  "inputsIdentical": 1000,
+  "matchRate": 100
+ },
+ "nfc": {
+  "cases": 200000,
+  "rustEqualsTsLookupForm": 200000,
+  "firstDifferences": [],
+  "tsLookupFormNotFullNfc": 519,
+  "tsNotNfcExamples": [
+   "f97 f86 f35 f49 f35 fa3",
+   "f86 f39",
+   "fb7 f80 fab f86 f74",
+   "f86 f37 f86 f66 fa6 fa6",
+   "fba f7d f87 f18"
+  ]
+ },
+ "firstDifferences": []
+}

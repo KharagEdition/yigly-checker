@@ -1,0 +1,65 @@
+{
+ "system": "ts-node",
+ "node": "v24.18.0",
+ "loadMs": 76.84,
+ "rssBeforeLoadMB": 81.8,
+ "heapBeforeLoadMB": 26,
+ "rssIdleMB": 107.9,
+ "heapIdleMB": 36.8,
+ "externalIdleMB": 13.9,
+ "lengths": [
+  {
+   "len": 50,
+   "requests": 1000,
+   "chars": 48372,
+   "p50": 0.0093,
+   "p95": 0.0167,
+   "p99": 0.026,
+   "totalMs": 10.19,
+   "charsPerSec": 4747007
+  },
+  {
+   "len": 200,
+   "requests": 1000,
+   "chars": 198379,
+   "p50": 0.0286,
+   "p95": 0.0405,
+   "p99": 0.0584,
+   "totalMs": 30.76,
+   "charsPerSec": 6449001
+  },
+  {
+   "len": 1000,
+   "requests": 1000,
+   "chars": 998422,
+   "p50": 0.1326,
+   "p95": 0.1499,
+   "p99": 0.2225,
+   "totalMs": 133.74,
+   "charsPerSec": 7465306
+  },
+  {
+   "len": 5000,
+   "requests": 1000,
+   "chars": 4998445,
+   "p50": 0.6445,
+   "p95": 0.7701,
+   "p99": 0.8623,
+   "totalMs": 651.35,
+   "charsPerSec": 7673954
+  },
+  {
+   "len": 20000,
+   "requests": 1000,
+   "chars": 19998442,
+   "p50": 2.589,
+   "p95": 2.9587,
+   "p99": 3.1873,
+   "totalMs": 2595.9,
+   "charsPerSec": 7703857,
+   "peakRssSampledMB": 277.9,
+   "peakHeapSampledMB": 157.1
+  }
+ ],
+ "peakRssProcessMB": 278.7
+}
