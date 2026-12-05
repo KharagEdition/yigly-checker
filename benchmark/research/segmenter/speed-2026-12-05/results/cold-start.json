@@ -1,0 +1,55 @@
+[
+ {
+  "system": "node-bare",
+  "runs": 10,
+  "medianMs": 38.1,
+  "minMs": 37.1
+ },
+ {
+  "system": "ts-node (compiled JS)",
+  "runs": 10,
+  "medianMs": 66.8,
+  "minMs": 64.7,
+  "insideProcess": {
+   "tokens": 6,
+   "firstResultMs": 35.59
+  }
+ },
+ {
+  "system": "rust-wasm-node",
+  "runs": 10,
+  "medianMs": 58.4,
+  "minMs": 56.8,
+  "insideProcess": {
+   "tokens": 6,
+   "firstResultMs": 40.95
+  }
+ },
+ {
+  "system": "rust-native",
+  "runs": 10,
+  "medianMs": 21.6,
+  "minMs": 20.7,
+  "insideProcess": {
+   "tokens": 6,
+   "loadMs": 14.333,
+   "firstResultMs": 14.421
+  }
+ },
+ {
+  "system": "python-bare",
+  "runs": 10,
+  "medianMs": 164.3,
+  "minMs": 158.3
+ },
+ {
+  "system": "botok-python",
+  "runs": 10,
+  "medianMs": 631.7,
+  "minMs": 604.9,
+  "insideProcess": {
+   "tokens": 6,
+   "firstResultMs": 484.8
+  }
+ }
+]

@@ -1,0 +1,28 @@
+{
+ "node": "v24.18.0",
+ "requests": 1000,
+ "meanChars": 998.4,
+ "segmentAlone": {
+  "p50": 0.316,
+  "p95": 0.431,
+  "p99": 0.512,
+  "totalMs": 325
+ },
+ "runTibetanRules": {
+  "p50": 7.236,
+  "p95": 11.976,
+  "p99": 14.394,
+  "totalMs": 7191.1
+ },
+ "segmentInsideRules": {
+  "totalMs": 449.7,
+  "callsPerRequest": 27.75
+ },
+ "shareOfRulesTimeInsideSegment": 0.0625,
+ "shareIfRequestAlsoSegmentsOnce": 0.1031,
+ "burstOf1000": {
+  "wallMs": 7254.8,
+  "p50": 3601.593,
+  "p99": 7175.167
+ }
+}
