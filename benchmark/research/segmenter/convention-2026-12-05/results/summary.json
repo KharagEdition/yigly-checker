@@ -1,0 +1,74 @@
+{
+ "trainDevWords": 1059593,
+ "pairsWrittenBothWays": 4386,
+ "minorityWords": 24615,
+ "minorityShare": 2.32,
+ "rewrites": {
+  "joins": 15688,
+  "splits": 10395
+ },
+ "byKind": {
+  "connective / topic": {
+   "pairs": 77,
+   "minority": 823
+  },
+  "la-don / ablative": {
+   "pairs": 539,
+   "minority": 6634
+  },
+  "genitive / ergative": {
+   "pairs": 43,
+   "minority": 392
+  },
+  "other compound": {
+   "pairs": 3080,
+   "minority": 13357
+  },
+  "verb + auxiliary": {
+   "pairs": 204,
+   "minority": 1687
+  },
+  "nominaliser": {
+   "pairs": 326,
+   "minority": 1238
+  },
+  "plural ཚོ / རྣམས": {
+   "pairs": 18,
+   "minority": 154
+  },
+  "negation + verb": {
+   "pairs": 99,
+   "minority": 330
+  }
+ },
+ "coveragePercentOfMinority": {
+  "top 50": 23.3,
+  "top 100": 31.6,
+  "top 200": 41.4,
+  "top 300": 48.1,
+  "top 500": 57.5,
+  "top 1000": 71.5
+ },
+ "runs": {
+  "A: today (committed model, original test)": {
+   "f1": 90.27,
+   "sentencesRight": 58.45,
+   "f1ParticlesNormalised": 91.83
+  },
+  "A2: rebuilt from original train (sanity: equals A)": {
+   "f1": 90.27,
+   "sentencesRight": 58.45,
+   "f1ParticlesNormalised": 91.83
+  },
+  "B: committed model, test written consistently": {
+   "f1": 92.28,
+   "sentencesRight": 65.77,
+   "f1ParticlesNormalised": 92.96
+  },
+  "C: rebuilt from consistent train, consistent test": {
+   "f1": 92.79,
+   "sentencesRight": 67.97,
+   "f1ParticlesNormalised": 93.39
+  }
+ }
+}
