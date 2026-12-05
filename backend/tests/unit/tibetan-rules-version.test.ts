@@ -36,6 +36,8 @@ const KNOWN: Record<string, string> = {
   '2026-12-04e': '777de2d3e1909f5a',
   // same again: ORTH-22 (a typo that breaks a compound, server only) only adds cards
   '2026-12-04f': '777de2d3e1909f5a',
+  // same again: CASE-16 quiet across a clause link, CASE-03 quiet on a name (སུ་རུ): fewer cards only
+  '2026-12-04g': '777de2d3e1909f5a',
 };
 
 describe('Tibetan rules version', () => {

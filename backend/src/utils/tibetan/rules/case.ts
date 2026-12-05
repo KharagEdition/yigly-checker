@@ -386,6 +386,9 @@ function detectLadonSu(ctx: RuleContext): RuleFinding[] {
     if (p.t.length > 1 && p.t.endsWith('ར') && finalClass(p.t.slice(0, -1)) === 'V' && placeEndingAt(ctx, p.i, p.t.slice(0, -1)) >= 0) continue;
     // ཨུ་རུ་སུ Russia (real-text sweep, 2026-12-03)
     if (p.t === 'རུ' && ctx.prev(p.i)?.t === 'ཨུ') continue;
+    // བློན་པོ་སུ་རུ "minister Suru" (AI spelling run, 2026-12-04): a la-don is never followed by another la-don or
+    // case particle, so སུ starts a word here (a name)
+    if (['རུ', 'ཏུ', 'དུ', 'ལ', 'ན', 'ར'].includes(n.t)) continue;
     // ལས་ཁུང་སུ is a misspelled ལས་ཁུངས་སུ "to the office": the spelling is wrong, not the particle
     if (p.t === 'ཁུང' && ctx.prev(p.i)?.t === 'ལས') continue;
     const want = ladonFor(cls);
@@ -650,6 +653,17 @@ function onlyVerbsBetween(ctx: RuleContext, a: number, b: number, allow: (t: str
   return true;
 }
 
+/** A clause link (ཏེ སྟེ ཅིང ཀྱང, ཞིང / ཤིང or ནས after a verb-like syllable) among syllables a+1 .. b-1. */
+function clauseLinkBetween(ctx: RuleContext, a: number, b: number): boolean {
+  for (let j = a + 1; j < b; j++) {
+    const t = ctx.syls[j].t;
+    if (['ཏེ', 'སྟེ', 'ཅིང', 'ཀྱང'].includes(t)) return true;
+    if ((t === 'ཞིང' || t === 'ཤིང') && isVerbish(ctx.syls[j - 1].t)) return true;
+    if (t === 'ནས' && j - 1 > a && !ablativeHost(ctx, j - 1)) return true;
+  }
+  return false;
+}
+
 /** A noun that ནས "from / since" follows: a place, a time word, a relator noun, a pronoun, a number. */
 function ablativeHost(ctx: RuleContext, j: number): boolean {
   const t = ctx.syls[j].t;
@@ -725,6 +739,9 @@ function detectExtraErgative(ctx: RuleContext): RuleFinding[] {
 
     if (kind && b > erg.end && nominalAt(ctx, b) && onlyVerbsBetween(ctx, erg.end, b, () => false)) {
       if (kind === 'copula') {
+        // ཨ་ཞང་གིས་བསྙོར་ཏེ་ནར་སོན་པ་ཞིག་ཡིན: a clause link between means the ergative belongs to the verb before
+        // it (བསྙོར "raised"), not to the final "is" (AI spelling run, 2026-12-04). The verb list may not know that verb.
+        if (clauseLinkBetween(ctx, erg.end, b)) continue;
         out.push(dropErgative(erg, 'CASE-16', `"${who}" has the ergative, but the sentence only says what it is (ཡིན / རེད): the subject takes no ergative.`));
         continue;
       }
