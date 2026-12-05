@@ -82,6 +82,7 @@ describe('CASE-03 in context: a la-don written སུ (also "who")', () => {
     'ཁོ་ཚོ་ལྷོ་ཕྱོགས་སུ་ཕྱིན་སོང་།', // སུ after ས is right
     'དཔེ་མཛོད་ཁང་དུ་དཔེ་ཆ་དུ་མ་ཡོད།', // དུ་མ "many"
     'དེ་སུ།', // "who is that?"
+    'བློན་པོ་སུ་རུ་དང་གནང་གཉིས།', // the name སུ་རུ: a la-don never comes before another (AI spelling run, 2026-12-04)
   ])('left alone: %s', expectUntouched);
 });
 
@@ -304,6 +305,8 @@ describe('CASE-15 / CASE-16 / CASE-21: an ergative with nothing to do', () => {
     'ཁོ་དལ་བུས་ཁྱིམ་དུ་ལོག', // དལ་བུས "slowly"
     'ང་ཚོས་སྤོ་ལོ་རྩེས་པ་ཡིན།', // "played" takes an ergative subject
     'དེས་ན་ང་ཚོ་སང་ཉིན་འགྲོ་གི་ཡིན།', // དེས་ན "therefore"
+    // the ergative belongs to "raised" before the link ཏེ, not to the final ཡིན (AI spelling run, 2026-12-04)
+    'ཆུང་ངུའི་དུས་ནས་ཨ་ཞང་གིས་བསྙོར་ཏེ་ནར་སོན་པ་ཞིག་ཡིན།',
   ])('left alone: %s', expectUntouched);
 });
 
