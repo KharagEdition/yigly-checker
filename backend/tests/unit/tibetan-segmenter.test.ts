@@ -4,8 +4,8 @@
  */
 import fs from 'fs';
 import path from 'path';
-import { createSegmenter, getDefaultModel, isKnownWord, loadModel, segment, wordKey } from '../../src/utils/tibetan/segmenter';
-import type { Token } from '../../src/utils/tibetan/segmenter';
+import { createSegmenter, getDefaultModel, isKnownWord, loadModel, segment, segmentWith, withWords, wordCost, wordKey } from '../../src/utils/tibetan/segmenter';
+import type { Model, Token } from '../../src/utils/tibetan/segmenter';
 import { lookupForm } from '../../src/utils/tibetan/segmenter/chars';
 import { GOLD } from './tibetan-segmenter.gold';
 
@@ -329,6 +329,71 @@ describe('dictionary', () => {
     expect(mine.segment(`${name}འི་དེབ།`)[0].affix?.text).toBe('འི');
     expect(isKnownWord(name)).toBe(false);
     expect(segment(`${name}་ཡིན།`)).toEqual(plain);
+  });
+
+  it('withWords shares the built-in maps instead of copying them', () => {
+    const base = getDefaultModel();
+    const size = base.cost.size;
+    const m = withWords(base, ['ཀླུ་ཧྥང་ཀྲུའུ', 'བོད']);
+    expect(m.cost).toBe(base.cost);
+    expect(m.maxLen).toBe(base.maxLen);
+    expect(m.syllables).toBe(base.syllables);
+    expect(base.cost.size).toBe(size);
+    expect(base.extra).toBeUndefined();
+    expect(m.extra?.cost.size).toBe(1); // བོད is built in and cheaper than the default cost
+    // only the new syllables get rows
+    expect(m.emit.length - base.emit.length).toBe(3 * m.extra!.syllables.size);
+    expect(withWords(base, []).emit).toBe(base.emit);
+  });
+
+  it('withWords segments exactly like a full copy of the dictionary with the words merged in', () => {
+    const base = getDefaultModel();
+    // reference: the old way, every map copied and the words merged into it
+    const merged = (words: Array<string | [string, number]>): Model => {
+      const cost = new Map(base.cost);
+      const maxLen = new Map(base.maxLen);
+      const syllables = new Map(base.syllables);
+      const rows = Array.from(base.emit);
+      for (const e of words) {
+        const key = wordKey(typeof e === 'string' ? e : e[0]);
+        const c = typeof e === 'string' ? 12 : e[1];
+        const old = cost.get(key);
+        if (old === undefined || c < old) cost.set(key, c);
+        const syls = key.split('་');
+        if (syls.length > 1 && (maxLen.get(syls[0]) ?? 0) < syls.length) maxLen.set(syls[0], syls.length);
+        for (const s of syls) if (!syllables.has(s)) (syllables.set(s, rows.length / 3), rows.push(...base.unseenEmit));
+      }
+      return { ...base, cost, maxLen, syllables, emit: Float32Array.from(rows) };
+    };
+    const words: Array<string | [string, number]> = [
+      'ཀླུ་ཧྥང་ཀྲུའུ', // new name, new syllables
+      'སྒྲྭུ', // new one-syllable word: found before a fused particle too (སྒྲྭུའི)
+      'བོད་ཟླཀ་ཟླཁ་ཟླག་ཟླང', // longer than any built-in word starting with བོད
+      ['སྐད་ཡིག', 2], // built-in word, lower cost wins
+      ['བོད', 15], // built-in word, higher cost is ignored
+      'ཡིག་ལི',
+    ];
+    const texts = [
+      ...GOLD.sentences.map((s) => s.text),
+      'ཀླུ་ཧྥང་ཀྲུའུའི་དེབ་དང་སྒྲྭུའི་མིང་། སྒྲྭུས་བྱས། སྒྲྭུར་སོང་།',
+      'བོད་ཟླཀ་ཟླཁ་ཟླག་ཟླང་ཡིན། བོད་ཀྱི་སྐད་ཡིག་ནི་ཡིག་ལི་རེད།',
+    ];
+    const ref = merged(words);
+    const once = withWords(base, words);
+    const twice = withWords(withWords(base, words.slice(0, 3)), words.slice(3)); // nested
+    for (const t of texts) {
+      for (const opt of [undefined, { splitAffixes: true }]) {
+        const want = segmentWith(ref, t, opt);
+        expect(segmentWith(once, t, opt)).toEqual(want);
+        expect(segmentWith(twice, t, opt)).toEqual(want);
+      }
+    }
+    const mine = createSegmenter({ words });
+    expect(mine.segment('སྒྲྭུའི་')[0]).toMatchObject({ known: true, affix: { text: 'འི' } });
+    expect(mine.segment('བོད་ཟླཀ་ཟླཁ་ཟླག་ཟླང')).toHaveLength(1);
+    for (const w of ['སྒྲྭུ', 'བོད', 'སྐད་ཡིག', 'ཡིག་ལི']) expect(mine.isKnownWord(w)).toBe(true);
+    expect(wordCost(once, 'སྐད་ཡིག')).toBe(2);
+    expect(wordCost(once, 'བོད')).toBe(base.cost.get('བོད'));
   });
 
   it('rejects dictionary data in a format it does not know', () => {

@@ -109,24 +109,49 @@ export function wordKey(word: string): string {
   return parts.join('་');
 }
 
+/** Cost of a dictionary word in `model`, its added words included; undefined when it is no word. */
+export function wordCost(model: Model, key: string): number | undefined {
+  const c = model.cost.get(key);
+  const x = model.extra;
+  if (x === undefined) return c;
+  const e = x.cost.get(key);
+  return e !== undefined && (c === undefined || e < c) ? e : c;
+}
+
 /**
- * A copy of `base` with extra words (a personal dictionary, names, new terms). `cost` is optional:
- * smaller = preferred more strongly; the default makes the word win over guessing but not over a
- * common dictionary word.
+ * `base` with extra words (a personal dictionary, names, new terms). `cost` is optional: smaller =
+ * preferred more strongly; the default makes the word win over guessing but not over a common
+ * dictionary word. The built-in maps are shared, not copied (copying them took ~5 ms and ~2 MB per
+ * call): the added words go to `extra`, and only their new syllables get rows appended to `emit`.
  */
 export function withWords(base: Model, words: Iterable<string | readonly [string, number]>, defaultCost = 12): Model {
-  const cost = new Map(base.cost);
-  const maxLen = new Map(base.maxLen);
-  const syllables = new Map(base.syllables);
-  const rows = Array.from(base.emit);
+  const prev = base.extra;
+  const extra = { cost: new Map(prev?.cost), maxLen: new Map(prev?.maxLen), syllables: new Map(prev?.syllables) };
+  const firstRow = base.emit.length / 3;
+  const rows: number[] = [];
   for (const entry of words) {
     const key = wordKey(typeof entry === 'string' ? entry : entry[0]);
     if (!key) continue;
     const c = typeof entry === 'string' ? defaultCost : entry[1];
-    const old = cost.get(key);
-    if (old === undefined || c < old) cost.set(key, c);
-    setMaxLen(maxLen, key);
-    addSyllables(key, syllables, rows, base.unseenEmit);
+    const old = wordCost({ ...base, extra }, key);
+    if (old === undefined || c < old) extra.cost.set(key, c);
+    // every added word's first syllable gets an entry: the search looks in `extra` only there
+    const t = key.indexOf('་');
+    let k = 1;
+    for (let i = t; i >= 0; i = key.indexOf('་', i + 1)) k++;
+    const first = t < 0 ? key : key.slice(0, t);
+    if ((extra.maxLen.get(first) ?? 0) < k) extra.maxLen.set(first, k);
+    for (const syl of key.split('་')) {
+      if (base.syllables.has(syl) || extra.syllables.has(syl)) continue;
+      extra.syllables.set(syl, firstRow + rows.length / 3);
+      rows.push(base.unseenEmit[0], base.unseenEmit[1], base.unseenEmit[2]);
+    }
   }
-  return { ...base, cost, maxLen, syllables, emit: Float32Array.from(rows) };
+  let emit = base.emit;
+  if (rows.length) {
+    emit = new Float32Array(base.emit.length + rows.length);
+    emit.set(base.emit);
+    emit.set(rows, base.emit.length);
+  }
+  return { ...base, emit, extra };
 }

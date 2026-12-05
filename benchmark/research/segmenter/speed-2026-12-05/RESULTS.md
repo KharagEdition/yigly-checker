@@ -128,9 +128,21 @@ bottleneck, profile the rules (94%), not the segmenter.
 `segment()` on its own measured 0.13 ms per 1,000 characters in section 1, but 0.32 ms here: interleaved with
 the rules it runs with colder caches. Both are far below everything else in a request.
 
-A side finding: `createSegmenter({ words })` (personal dictionary) copies the whole dictionary each call, about
-13 ms. Built per request, it would cost more than the segmentation itself. A user dictionary needs an overlay
-(look up the user's words first, then the shared model) or a per-user cache.
+A side finding: `createSegmenter({ words })` (personal dictionary) copied the whole dictionary each call, about
+13 ms. Built per request, it would cost more than the segmentation itself. **Fixed on 2026-12-05:** the added
+words now sit in their own small maps (`Model.extra`), looked up only at syllables where one of them starts.
+Measured on an idle machine (texts-1000, 100 added words):
+
+| | Before (copy) | After |
+|---|---|---|
+| `createSegmenter({ words })`, 100 words | 4.6 ms | 0.1 ms |
+| Heap per segmenter | 2.2 MB | ~0 |
+| Segment with added words, ms per 1,000 chars | 0.134 | 0.148 (+10%) |
+| Default `segment()`, ms per 1,000 chars | 0.131 | 0.131 (unchanged) |
+
+Output is identical to the copy, token for token (4,000 inputs, both affix modes, 100 and 3,400 added
+words). A segmenter with added words breaks even with the copy after ~300,000 characters; a first try
+that subclassed `Map` made the default path 5–13% slower and was dropped.
 
 ## 5. The Rust port: identical output
 
