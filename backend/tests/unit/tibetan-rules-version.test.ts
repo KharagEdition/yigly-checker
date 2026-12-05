@@ -36,6 +36,8 @@ const KNOWN: Record<string, string> = {
   '2026-12-04e': '777de2d3e1909f5a',
   // same again: ORTH-22 (a typo that breaks a compound, server only) only adds cards
   '2026-12-04f': '777de2d3e1909f5a',
+  // same output text on the reviewed texts: reviewer round 5 (medium cases) changes cards and new negation fixes only
+  '2026-12-05': '777de2d3e1909f5a',
 };
 
 describe('Tibetan rules version', () => {

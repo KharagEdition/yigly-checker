@@ -93,6 +93,8 @@ function tailKind(ctx: RuleContext, e: number, b: number): TailKind {
   // ལོ alone after a verb is the hearsay particle, so these need a second syllable
   if (n >= 2 && TIME_STARTS.some((w) => ctx.wordAt(e + 1, w)) && (PHRASE_END.has(last) || n <= 4)) return 'time';
   if (PHRASE_END.has(last) && n >= 2) return 'phrase';
+  // the la-don joined to a known word (ལྷ་ས + ར = ལྷ་སར) ends a place phrase too; a word that just ends in ར (གསར) does not
+  if (n >= 2 && last.endsWith('ར') && COMMON_WORDS.has(`${ctx.join(e + 1, b - 1)}་${last.slice(0, -1)}`)) return 'phrase';
   if (INDEFINITE.has(last) && n >= 2 && n <= 6) return 'object';
   // a bare everyday noun (ཁ་ལག, དེབ) closing the sentence: the caller checks that the verb takes an object
   if (n <= 3 && ctx.syls[b].clauseEnd && COMMON_WORDS.has(ctx.join(e + 1, b))) return 'bare';
