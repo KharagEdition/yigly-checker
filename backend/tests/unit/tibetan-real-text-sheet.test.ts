@@ -95,6 +95,15 @@ describe('sheet', () => {
     expect(parseCsv('a,"b,c"\r\n"x""y",z')).toEqual([['a', 'b,c'], ['x"y', 'z']]);
     expect(() => readSheet('id,foo\n1,2')).toThrow(/"text"/);
   });
+
+  it('never lets a cell run as a formula in Excel, and reads the text back unchanged', () => {
+    const evil = '=HYPERLINK("http://x","ང")ཚོ་སློབ་གྲྭ་ལ་འགྲོ།';
+    const rows = makeSheet([{ source: '@src', text: evil }, { source: 'x', text: '-ང་ཚོ་ཡིན།' }]);
+    const csv = toCsv(rows);
+    for (const line of parseCsv(csv).slice(1)) for (const cell of line) expect(cell).not.toMatch(/^[=+\-@\t\r]/);
+    expect(readSheet(csv)).toEqual(rows);
+    expect(readSheet(csv)[0].text).toBe(evil);
+  });
 });
 
 describe('scoreSheet', () => {

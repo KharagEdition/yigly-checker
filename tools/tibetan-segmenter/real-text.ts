@@ -222,7 +222,19 @@ export function makeSheet(picked: Candidate[]): SheetRow[] {
 
 // ---------------------------------------------------------------- CSV (RFC 4180, UTF-8 with BOM for Excel)
 
-const csvCell = (v: string): string => (/[",\r\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
+/**
+ * A cell that starts with = + - @ (or a tab / carriage return) runs as a formula in Excel and Sheets
+ * (CSV injection), and the sheet holds text that users typed. Such cells get a leading ', which shows
+ * the cell as plain text; `readSheet` takes it off again, so the letters stay what the user wrote.
+ */
+const FORMULA_START = /^[=+\-@\t\r]/;
+const neutralise = (v: string): string => (FORMULA_START.test(v) ? `'${v}` : v);
+const restore = (v: string): string => (v.startsWith("'") && FORMULA_START.test(v.slice(1)) ? v.slice(1) : v);
+
+const csvCell = (raw: string): string => {
+  const v = neutralise(raw);
+  return /[",\r\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
+};
 
 export function toCsv(rows: SheetRow[]): string {
   const lines = [SHEET_COLUMNS.join(',')];
@@ -261,7 +273,7 @@ export function readSheet(raw: string): SheetRow[] {
   if (!head) throw new Error('the sheet is empty');
   const col = new Map(head.map((h, i) => [h.trim().toLowerCase(), i]));
   for (const need of ['id', 'text', 'words'] as const) if (!col.has(need)) throw new Error(`the sheet has no "${need}" column`);
-  const get = (r: string[], k: keyof SheetRow): string => (col.has(k) ? (r[col.get(k) as number] ?? '') : '');
+  const get = (r: string[], k: keyof SheetRow): string => (col.has(k) ? restore(r[col.get(k) as number] ?? '') : '');
   return body.map((r) => ({ id: get(r, 'id'), source: get(r, 'source'), text: get(r, 'text'), words: get(r, 'words'), check_these: get(r, 'check_these'), note: get(r, 'note') }));
 }
 
