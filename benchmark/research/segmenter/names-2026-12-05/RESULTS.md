@@ -25,6 +25,37 @@ monasteries), not the people, places and organisations that Yigly users and Nanh
 mention. Where Nanhai does contain such a name, its gold often cuts it into parts, so a one-word name
 scores as an error.
 
-**Next, if we try again.** A modern list (people, places, organisations, countries) with Tibetan labels
-from Wikidata (CC0), measured on the real-text sheet of step 3a, not on Nanhai: Nanhai cannot show a
-gain for names its gold splits. Nothing was downloaded for this.
+## Second try: Wikidata (CC0), 2026-12-06 — measured, not used
+
+Script: `wikidata.ts`. Result: `wikidata-result.json`. The data was downloaded with the owner's OK
+(2026-12-06) from query.wikidata.org; it is not in the repo. Only queries were sent, no user data.
+
+**Source.** Two SPARQL queries:
+
+- every item with a Tibetan Wikipedia article (13,956 titles):
+  `SELECT ?item ?name (GROUP_CONCAT(DISTINCT ?cls; separator="|") AS ?classes) WHERE { ?a schema:isPartOf <https://bo.wikipedia.org/> ; schema:about ?item ; schema:name ?name . OPTIONAL { ?item wdt:P31 ?cls } } GROUP BY ?item ?name`
+- every item with a Tibetan label inside a Tibetan-speaking region (P131+ of Tibet AR Q17269, Qinghai
+  Q45833, Sichuan Q19770, Gansu Q42392, Nepal Q837, Bhutan Q917 and a few more; about 4,700 labels):
+  `SELECT DISTINCT ?item ?l WHERE { ?item wdt:P131+ wd:<region> . ?item rdfs:label ?l . FILTER(LANG(?l)="bo") }`
+
+A query for "every human with a Tibetan label" timed out on the public endpoint; people come from the
+Wikipedia titles (P31 = human).
+
+15,573 multi-syllable names after clean-up (981 people, 4,474 places, 10,118 other titles); 1,915 are
+already in our dictionary.
+
+| | Added | Times in test gold | Nanhai dev F1 | Nanhai test F1 |
+|---|---|---|---|---|
+| No names (today) | 0 | 0 | 90.39 | 90.27 |
+| People + places, cost 8 | 5,105 | 53 | 90.33 | 90.20 |
+| People + places, cost 14 | 5,105 | 53 | 90.35 | 90.23 |
+| All Wikipedia titles, cost 8 | 13,658 | 191 | 90.07 | 89.80 |
+| All Wikipedia titles, cost 14 | 13,658 | 191 | 90.15 | 89.90 |
+
+**Result: no gain on Nanhai.** The 5,105 new people and places appear only 53 times in 129,401 test
+gold words. Each one can at most fix one word, and a long name sometimes swallows a real word boundary
+elsewhere. Adding all Wikipedia titles is worse: many titles are ordinary phrases.
+
+**What is left.** Nanhai has too few modern names to show a gain. The list is kept outside the repo.
+It should be measured again on the real-text sheet of step 3a (news and user writing), people +
+places only, before any decision. Until then we don't use it.
