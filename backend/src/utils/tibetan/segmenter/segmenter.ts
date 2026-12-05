@@ -16,7 +16,7 @@
  * Time is linear in the length of the text: each syllable starts at most 12 dictionary lookups.
  */
 import { isAsciiDigit, isOtherPunctuation, isSpace, isTibetanBlock, isTibetanDigit, isTibetanLetter, isTsheg, lookupForm } from './chars';
-import type { Model, SegmentOptions, Token, TokenKind } from './types';
+import type { ExtraWords, Model, SegmentOptions, Token, TokenKind } from './types';
 
 /** Particles that stand alone as their own syllable. Decided by form only, not by context. */
 const PARTICLES = new Set(
@@ -77,9 +77,23 @@ const eM = new Float64Array(MAX_CHUNK);
 const eE = new Float64Array(MAX_CHUNK);
 const eEa = new Float64Array(MAX_CHUNK);
 
+/** Row of a syllable in `emit`: built-in first, then the added words' new syllables. */
+function rowOf(syllables: Map<string, number>, extra: ExtraWords | undefined, syl: string): number | undefined {
+  const r = syllables.get(syl);
+  return r === undefined && extra !== undefined ? extra.syllables.get(syl) : r;
+}
+
+/** Cost of a word: the built-in one, or an added word's when that is lower (same rule as `withWords`). */
+function costOf(cost: Map<string, number>, extra: ExtraWords | undefined, key: string): number | undefined {
+  const c = cost.get(key);
+  if (extra === undefined) return c;
+  const e = extra.cost.get(key);
+  return e !== undefined && (c === undefined || e < c) ? e : c;
+}
+
 function segmentChunk(model: Model, text: string, syls: Syl[], split: boolean, out: Token[]): void {
   const n = syls.length;
-  const { cost, maxLen, affixCost, unknownCost, syllables, emit, unseenEmit, guessCost } = model;
+  const { cost, maxLen, affixCost, unknownCost, syllables, emit, unseenEmit, guessCost, extra } = model;
   const maxGuess = guessCost.length - 1;
   best[0] = 0;
   for (let i = 1; i <= n; i++) best[i] = Infinity;
@@ -87,7 +101,7 @@ function segmentChunk(model: Model, text: string, syls: Syl[], split: boolean, o
     // position costs of every syllable, for guessed words
     for (let i = 0; i < n; i++) {
       const sy = syls[i];
-      const row = syllables.get(sy.core);
+      const row = rowOf(syllables, extra, sy.core);
       if (row === undefined) {
         eB[i] = unseenEmit[0];
         eM[i] = unseenEmit[1];
@@ -101,8 +115,8 @@ function segmentChunk(model: Model, text: string, syls: Syl[], split: boolean, o
       if (sy.aff > 0) {
         const cut = sy.core.length - sy.aff;
         const stem = sy.core.slice(0, cut);
-        let r2 = sy.open ? syllables.get(stem) : undefined;
-        if (r2 === undefined) r2 = syllables.get(stem + 'འ');
+        let r2 = sy.open ? rowOf(syllables, extra, stem) : undefined;
+        if (r2 === undefined) r2 = rowOf(syllables, extra, stem + 'འ');
         if (r2 !== undefined) eEa[i] = emit[r2 * 3 + 2] + (affixCost.get(sy.core.slice(cut)) as number);
       }
     }
@@ -118,7 +132,20 @@ function segmentChunk(model: Model, text: string, syls: Syl[], split: boolean, o
       backAff[i + 1] = 0;
       backHow[i + 1] = 0;
     }
-    const dictMax = maxLen.get(first.core) ?? 1;
+    let dictMax = maxLen.get(first.core) ?? 1;
+    // added words are looked up only where one of them starts: at this syllable, or (a one-syllable
+    // word with a fused particle, ཡིག་ལིའི) at its stem
+    let x: ExtraWords | undefined;
+    if (extra !== undefined) {
+      const extraLen = extra.maxLen.get(first.core);
+      if (extraLen !== undefined) {
+        x = extra;
+        if (extraLen > dictMax) dictMax = extraLen;
+      } else if (first.aff > 0) {
+        const stem = first.core.slice(0, first.core.length - first.aff);
+        if (extra.maxLen.has(stem) || extra.maxLen.has(stem + 'འ')) x = extra;
+      }
+    }
     const kMax = Math.min(n - i, Math.max(dictMax, maxGuess), MAX_WORD_SYLLABLES);
     let head = ''; // key of the first k-1 syllables, with a tsheg at the end
     let inner = 0; // guessed word: cost of syllable 1 as "first" + syllables 2..k-1 as "middle"
@@ -130,7 +157,7 @@ function segmentChunk(model: Model, text: string, syls: Syl[], split: boolean, o
       let c: number | undefined;
       let blocked = false;
       if (inDict) {
-        c = cost.get(head + last.core);
+        c = costOf(cost, x, head + last.core);
         if (c !== undefined) {
           if (c === Infinity) blocked = true;
           else if (base + c < best[j]) {
@@ -145,8 +172,8 @@ function segmentChunk(model: Model, text: string, syls: Syl[], split: boolean, o
       if (last.aff > 0 && inDict) {
         const cut = last.core.length - last.aff;
         const stem = last.core.slice(0, cut);
-        if (last.open) cs = cost.get(head + stem);
-        const cs2 = cost.get(head + stem + 'འ');
+        if (last.open) cs = costOf(cost, x, head + stem);
+        const cs2 = costOf(cost, x, head + stem + 'འ');
         if (cs2 !== undefined && (cs === undefined || cs2 < cs)) cs = cs2;
         if (cs !== undefined) {
           if (cs === Infinity) blocked = true;
@@ -198,7 +225,7 @@ function segmentChunk(model: Model, text: string, syls: Syl[], split: boolean, o
       kind = 'word';
       for (let x = j - k; x < j; x++) {
         const sy = syls[x];
-        if (syllables.has(sy.core)) continue;
+        if (rowOf(syllables, extra, sy.core) !== undefined) continue;
         if (x === j - 1 && backAff[j] > 0) continue; // its stem was found when the affix was scored
         kind = 'unknown';
       }

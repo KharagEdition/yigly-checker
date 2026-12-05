@@ -8,12 +8,12 @@
  * See README.md in this folder for the design, the numbers and the limits.
  */
 import { DICTIONARY_DATA } from './data';
-import { loadModel, withWords, wordKey } from './dictionary';
+import { loadModel, withWords, wordCost, wordKey } from './dictionary';
 import { segmentWith } from './segmenter';
 import type { Model, SegmentOptions, Token } from './types';
 
-export type { Affix, Model, SegmentOptions, Token, TokenKind } from './types';
-export { loadModel, withWords, wordKey } from './dictionary';
+export type { Affix, ExtraWords, Model, SegmentOptions, Token, TokenKind } from './types';
+export { loadModel, withWords, wordCost, wordKey } from './dictionary';
 export { segmentWith } from './segmenter';
 
 let defaultModel: Model | undefined;
@@ -44,7 +44,7 @@ export function createSegmenter(config?: { words?: Iterable<string | readonly [s
   const model = config?.words ? withWords(base, config.words) : base;
   return {
     segment: (text, options) => segmentWith(model, typeof text === 'string' ? text : String(text ?? ''), options),
-    isKnownWord: (word) => model.cost.has(wordKey(word)),
+    isKnownWord: (word) => wordCost(model, wordKey(word)) !== undefined,
   };
 }
 

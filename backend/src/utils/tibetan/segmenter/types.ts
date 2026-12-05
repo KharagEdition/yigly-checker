@@ -60,4 +60,19 @@ export interface Model {
   unseenEmit: [number, number, number];
   /** Extra cost of guessing a word of k syllables that is not in the dictionary (index k; Infinity = not allowed). */
   guessCost: number[];
+  /**
+   * Words added with `withWords` (personal dictionary, names, new terms), kept apart so the built-in
+   * maps above are shared, never copied. The search reads these only when they are present. Their new
+   * syllables have rows appended to `emit`.
+   */
+  extra?: ExtraWords;
+}
+
+/** Added words: lower cost wins over `Model.cost`, higher length wins over `Model.maxLen`. */
+export interface ExtraWords {
+  cost: Map<string, number>;
+  /** First syllable of every added word (one-syllable words too) → the longest added word starting with it. */
+  maxLen: Map<string, number>;
+  /** Only syllables that `Model.syllables` does not have. */
+  syllables: Map<string, number>;
 }
