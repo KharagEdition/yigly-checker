@@ -1,0 +1,346 @@
+{
+ "args": {
+  "skip": 4000,
+  "limit": 3000
+ },
+ "pieces": 3000,
+ "skippedDirty": 533,
+ "injected": 5996,
+ "noSpan": 4,
+ "origKnown": 5580,
+ "letter": {
+  "nonWord": {
+   "n": 2250,
+   "restored": 15,
+   "card": 840,
+   "flag_wrong": 146,
+   "other": 63,
+   "missed": 1186,
+   "otherAtWord": 46
+  },
+  "realWord": {
+   "n": 746,
+   "restored": 25,
+   "card": 1,
+   "flag_wrong": 5,
+   "other": 18,
+   "missed": 697,
+   "otherAtWord": 4
+  },
+  "all": {
+   "n": 2996,
+   "restored": 40,
+   "card": 841,
+   "flag_wrong": 151,
+   "other": 81,
+   "missed": 1883,
+   "otherAtWord": 50
+  }
+ },
+ "tsheg": {
+  "nonWord": {
+   "n": 2922,
+   "restored": 2559,
+   "card": 300,
+   "flag_wrong": 6,
+   "other": 7,
+   "missed": 50,
+   "otherAtWord": 7
+  },
+  "realWord": {
+   "n": 78,
+   "restored": 25,
+   "card": 15,
+   "flag_wrong": 0,
+   "other": 0,
+   "missed": 38,
+   "otherAtWord": 0
+  },
+  "all": {
+   "n": 3000,
+   "restored": 2584,
+   "card": 315,
+   "flag_wrong": 6,
+   "other": 7,
+   "missed": 88,
+   "otherAtWord": 7
+  }
+ },
+ "byKind": {
+  "consonant|non-word": {
+   "n": 231,
+   "restored": 1,
+   "card": 70,
+   "flag_wrong": 33,
+   "other": 0,
+   "missed": 127,
+   "otherAtWord": 0
+  },
+  "consonant|real word": {
+   "n": 85,
+   "restored": 0,
+   "card": 0,
+   "flag_wrong": 0,
+   "other": 0,
+   "missed": 85,
+   "otherAtWord": 0
+  },
+  "prefix_add|non-word": {
+   "n": 271,
+   "restored": 0,
+   "card": 212,
+   "flag_wrong": 10,
+   "other": 15,
+   "missed": 34,
+   "otherAtWord": 15
+  },
+  "prefix_add|real word": {
+   "n": 34,
+   "restored": 0,
+   "card": 0,
+   "flag_wrong": 0,
+   "other": 1,
+   "missed": 33,
+   "otherAtWord": 1
+  },
+  "prefix_drop|non-word": {
+   "n": 203,
+   "restored": 1,
+   "card": 33,
+   "flag_wrong": 18,
+   "other": 0,
+   "missed": 151,
+   "otherAtWord": 0
+  },
+  "prefix_drop|real word": {
+   "n": 88,
+   "restored": 0,
+   "card": 0,
+   "flag_wrong": 2,
+   "other": 0,
+   "missed": 86,
+   "otherAtWord": 0
+  },
+  "subjoined_add|non-word": {
+   "n": 231,
+   "restored": 1,
+   "card": 108,
+   "flag_wrong": 27,
+   "other": 5,
+   "missed": 90,
+   "otherAtWord": 5
+  },
+  "subjoined_add|real word": {
+   "n": 62,
+   "restored": 2,
+   "card": 0,
+   "flag_wrong": 1,
+   "other": 0,
+   "missed": 59,
+   "otherAtWord": 0
+  },
+  "subjoined_drop|non-word": {
+   "n": 186,
+   "restored": 2,
+   "card": 45,
+   "flag_wrong": 14,
+   "other": 2,
+   "missed": 123,
+   "otherAtWord": 2
+  },
+  "subjoined_drop|real word": {
+   "n": 89,
+   "restored": 18,
+   "card": 0,
+   "flag_wrong": 0,
+   "other": 1,
+   "missed": 70,
+   "otherAtWord": 1
+  },
+  "suffix_add|non-word": {
+   "n": 219,
+   "restored": 0,
+   "card": 95,
+   "flag_wrong": 2,
+   "other": 16,
+   "missed": 106,
+   "otherAtWord": 7
+  },
+  "suffix_add|real word": {
+   "n": 68,
+   "restored": 0,
+   "card": 1,
+   "flag_wrong": 0,
+   "other": 7,
+   "missed": 60,
+   "otherAtWord": 0
+  },
+  "suffix_drop|non-word": {
+   "n": 190,
+   "restored": 9,
+   "card": 17,
+   "flag_wrong": 3,
+   "other": 20,
+   "missed": 141,
+   "otherAtWord": 12
+  },
+  "suffix_drop|real word": {
+   "n": 110,
+   "restored": 1,
+   "card": 0,
+   "flag_wrong": 1,
+   "other": 9,
+   "missed": 99,
+   "otherAtWord": 2
+  },
+  "superscript_add|non-word": {
+   "n": 259,
+   "restored": 1,
+   "card": 83,
+   "flag_wrong": 18,
+   "other": 4,
+   "missed": 153,
+   "otherAtWord": 4
+  },
+  "superscript_add|real word": {
+   "n": 76,
+   "restored": 1,
+   "card": 0,
+   "flag_wrong": 0,
+   "other": 0,
+   "missed": 75,
+   "otherAtWord": 0
+  },
+  "superscript_drop|non-word": {
+   "n": 270,
+   "restored": 0,
+   "card": 104,
+   "flag_wrong": 15,
+   "other": 1,
+   "missed": 150,
+   "otherAtWord": 1
+  },
+  "superscript_drop|real word": {
+   "n": 40,
+   "restored": 3,
+   "card": 0,
+   "flag_wrong": 0,
+   "other": 0,
+   "missed": 37,
+   "otherAtWord": 0
+  },
+  "tsheg|non-word": {
+   "n": 2922,
+   "restored": 2559,
+   "card": 300,
+   "flag_wrong": 6,
+   "other": 7,
+   "missed": 50,
+   "otherAtWord": 7
+  },
+  "tsheg|real word": {
+   "n": 78,
+   "restored": 25,
+   "card": 15,
+   "flag_wrong": 0,
+   "other": 0,
+   "missed": 38,
+   "otherAtWord": 0
+  },
+  "vowel|non-word": {
+   "n": 190,
+   "restored": 0,
+   "card": 73,
+   "flag_wrong": 6,
+   "other": 0,
+   "missed": 111,
+   "otherAtWord": 0
+  },
+  "vowel|real word": {
+   "n": 94,
+   "restored": 0,
+   "card": 0,
+   "flag_wrong": 1,
+   "other": 0,
+   "missed": 93,
+   "otherAtWord": 0
+  }
+ },
+ "falseAlarms": {
+  "pieces": 3533,
+  "words": 157349,
+  "findings": 221,
+  "auto": 56,
+  "flag": 165,
+  "per1000Words": 1.4,
+  "piecesWithFinding": 185,
+  "unicodeOrInvisible": 7,
+  "byRule": {
+   "NEW-NUM-17 flag": 45,
+   "ORTH-20 flag": 42,
+   "ORTH-11 auto": 16,
+   "PUNCT-NEW-02 flag": 14,
+   "ORTH-04 auto": 13,
+   "ORTH-03 auto": 13,
+   "ORTH-22 flag": 12,
+   "ORTH-NEW-01 flag": 11,
+   "ORTH-08 flag": 9,
+   "PUNCT-NEW-03 auto": 7,
+   "ORTH-21 flag": 7,
+   "ORTH-11 flag": 5,
+   "NEW-NUM-12 flag": 4,
+   "ORTH-06 flag": 4,
+   "NEW-NUM-25 flag": 3,
+   "ORTH-13 flag": 3,
+   "ORTH-07 flag": 3,
+   "NEW-NUM-25 auto": 2,
+   "NEW-NUM-22 auto": 2,
+   "NEW-NUM-14 auto": 1,
+   "NEW-NUM-03 flag": 1,
+   "ORTH-15 flag": 1,
+   "ORTH-NEW-01 auto": 1,
+   "NEW-NUM-07 auto": 1,
+   "NEW-NUM-10 flag": 1
+  }
+ },
+ "answeredBy": {
+  "tsheg · restored · ORTH-11": 2582,
+  "letter · card · ORTH-20": 517,
+  "tsheg · card · ORTH-11": 243,
+  "letter · card · ORTH-11": 114,
+  "letter · card · ORTH-21": 95,
+  "letter · card · ORTH-08": 68,
+  "tsheg · card · ORTH-20": 51,
+  "letter · flag_wrong · ORTH-08": 50,
+  "letter · card · ORTH-22": 45,
+  "letter · other · CASE-01": 38,
+  "letter · flag_wrong · ORTH-21": 33,
+  "letter · other · ORTH-11": 33,
+  "letter · flag_wrong · ORTH-11": 33,
+  "letter · restored · CASE-01": 30,
+  "letter · flag_wrong · ORTH-20": 22,
+  "tsheg · card · ORTH-08": 21,
+  "tsheg · other · ORTH-11": 6,
+  "letter · restored · CASE-08": 5,
+  "tsheg · flag_wrong · ORTH-21": 4,
+  "letter · flag_wrong · ORTH-22": 4,
+  "letter · other · CASE-08": 4,
+  "letter · other · CASE-14": 4,
+  "letter · restored · ORTH-NEW-01": 3,
+  "letter · flag_wrong · CASE-10": 3,
+  "tsheg · flag_wrong · ORTH-20": 2,
+  "letter · flag_wrong · PUNCT-03": 2,
+  "letter · flag_wrong · CASE-03": 2,
+  "letter · card · CASE-15": 1,
+  "letter · flag_wrong · CASE-15": 1,
+  "letter · card · NEW-NUM-07": 1,
+  "tsheg · restored · ORTH-11+CASE-01+CASE-01": 1,
+  "letter · restored · NEW-NUM-15": 1,
+  "tsheg · other · ORTH-16": 1,
+  "letter · other · ORTH-16": 1,
+  "letter · restored · CASE-14": 1,
+  "letter · flag_wrong · ORTH-07": 1,
+  "tsheg · restored · NEW-NUM-25+ORTH-11+NEW-NUM-22+NEW-NUM-25+NEW-NUM-22": 1,
+  "letter · other · ORTH-11+CASE-01": 1
+ }
+}

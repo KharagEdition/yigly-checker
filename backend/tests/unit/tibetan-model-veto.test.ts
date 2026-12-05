@@ -50,6 +50,17 @@ describe('vetoModelEdits()', () => {
     expect(original.slice(0, s.start) + s.replacement + original.slice(s.end)).toBe(model);
   });
 
+  it("explains the optional ergative card in the reviewer's Tibetan wording, then in English", () => {
+    const r = vetoModelEdits('ཨ་མ་ལས་ཀ་བྱེད་ཀྱི་ཡོད་རེད།', 'ཨ་མས་ལས་ཀ་བྱེད་ཀྱི་ཡོད་རེད།');
+    expect(r.suggestions![0].explanation).toBe(
+      'འདེམས་ཀ། ཨ་མས་ཞེས་བྱེད་སྒྲ་སྦྱར་ན་བྱེད་པ་པོ་གསལ་པོར་སྟོན། ད་ལྟའི་ཚིག་གྲུབ་ནང་བྱེད་སྒྲ་མ་སྦྱར་ཡང་ཆོག ཨ་མ་ཞེས་པ་ཡང་ཡང་དག་རེད། '
+        + 'Optional: ཨ་མས marks the doer with the ergative for emphasis or clarity. In a present-tense sentence it can be left out; ཨ་མ is also correct.',
+    );
+    // a separate particle keeps its own tsheg inside the quoted words
+    expect(vetoModelEdits('ཁོང་དེབ་ཀློག་གི་ཡོད།', 'ཁོང་གིས་དེབ་ཀློག་གི་ཡོད།').suggestions![0].explanation)
+      .toMatch(/^འདེམས་ཀ། ཁོང་གིས་ཞེས་.*ཁོང་ཞེས་པ་ཡང་ཡང་དག་རེད། Optional: ཁོང་གིས /);
+  });
+
   it('keeps the other fixes in a sentence where it undoes the ergative', () => {
     expect(vetoModelEdits('ཨ་མ་ལས་ཀ་བྱེད་ཀྱི་ཡོད་རེད། ཁོ་ཁ་ལག་བཟས་སོང་།', 'ཨ་མས་ལས་ཀ་བྱེད་ཀྱི་ཡོད་རེད། ཁོས་ཁ་ལག་བཟས་སོང་།').text).toBe('ཨ་མ་ལས་ཀ་བྱེད་ཀྱི་ཡོད་རེད། ཁོས་ཁ་ལག་བཟས་སོང་།');
   });

@@ -243,6 +243,8 @@ function isCommonHere(ctx: RuleContext, sy: Syl, candidate: string): boolean {
 
 /** One letter (with subjoined letters and a vowel) + འ + ེ / ོ / ུ: the spelling of a Chinese syllable (ཚའེ, ཧུའེ). */
 const CHINESE_SYLLABLE = /^[ཀ-ཬ][ྐ-ྼ]*[ིེོུ]?འ[ེོུ]$/;
+/** Vowel signs (and the a-chung, anusvara) at the very start of a syllable. */
+const STRAY_VOWEL = /^[ཱ-ཾྀ-྄]+/;
 
 const tshegExplanation = (fixed: string): string => `A tsheg (་) is needed between the syllables of ${fixed}.`;
 
@@ -268,6 +270,15 @@ const validator: TibetanRule = {
       // ORTH-06 removes the character and the word is whole again, so the pieces are not split or repaired
       // (the cut gave བ་ཟོས, reviewer 2026-12-02).
       if (INVISIBLE_ONE.test(ctx.text.charAt(sy.e)) || INVISIBLE_ONE.test(ctx.text.charAt(sy.s - 1))) continue;
+      // A vowel sign typed at the start of a syllable belongs to nothing (པོ་ེརེད, ནོ་ོ།): offer the text without it
+      // (reviewer 2026-12-05). A card, so a vowel meant for the syllable before is the writer's call.
+      const stray = STRAY_VOWEL.exec(sy.t);
+      if (stray) {
+        const rest = sy.t.slice(stray[0].length);
+        const start = rest || ctx.text[sy.s - 1] !== TSHEG ? sy.s : sy.s - 1; // a lone vowel goes with its tsheg
+        out.push(spelling({ ruleId: 'ORTH-07', action: 'flag', start, end: sy.e, replacement: rest, options: [rest], subtype: 'spelling', explanation: `A vowel sign (${stray[0]}) stands at the start of a syllable, with no letter to carry it. It looks typed by mistake.` }));
+        continue;
+      }
       const splits = splitIntoSyllables(sy.t).map((x) => x.parts);
       const near = nearSyllables(sy.t);
       const known = splits.filter(isKnownWord);
@@ -396,7 +407,13 @@ const foreignCharacters: TibetanRule = {
       out.push(spelling({ ruleId: 'ORTH-15', action: 'flag', start: m.index, end: m.index + m[0].length, replacement: '', subtype: 'spelling', explanation: `The Latin letters "${m[0]}" are attached to Tibetan letters; this looks like leftover Wylie or a typing slip.` }));
     }
     for (const m of matches(ctx.text, MIXED_DIGITS)) {
-      out.push(spelling({ ruleId: 'ORTH-13', action: 'flag', start: m.index, end: m.index + m[0].length, replacement: '', subtype: 'spelling', explanation: 'Tibetan and Western digits are mixed in one number.' }));
+      // Offer the number in Tibetan digits. The reviewer writes a number with a space on each side (སྤྱི་ལོ་ ༢༠༢༥ ལོར,
+      // 2026-12-05), so that comes first; the same number with the tsheg kept is the other option.
+      const tib = m[0].replace(/[0-9]/g, (d) => String.fromCharCode(0x0f20 + Number(d)));
+      const tsheg = ctx.text[m.index + m[0].length] === TSHEG;
+      const end = m.index + m[0].length + (tsheg ? 1 : 0);
+      const options = [` ${tib}${tsheg ? ' ' : ''}`, `${tib}${tsheg ? TSHEG : ''}`];
+      out.push(spelling({ ruleId: 'ORTH-13', action: 'flag', start: m.index, end, replacement: options[0], options, subtype: 'spelling', explanation: `Tibetan and Western digits are mixed in one number: ${tib}.` }));
     }
     for (const m of matches(ctx.text, DIGIT_IN_WORD)) {
       out.push(spelling({ ruleId: 'ORTH-13', action: 'flag', start: m.index, end: m.index + m[0].length, replacement: '', subtype: 'spelling', explanation: 'A digit is typed inside a Tibetan word.' }));

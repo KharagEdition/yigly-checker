@@ -29,6 +29,11 @@
 //   YiglyRules.shouldOffer(state, word)             -> JSON true | false
 //   YiglyRules.answerOffer(state, word, answer, now) -> JSON state; answer = "add" | "not_now" | "never"
 //
+// iOS only (layer 2 of the keyboard's English checking; the other apps keep Harper and must not call it):
+//
+//   YiglyRules.englishRules(text)                   -> JSON { original, corrections }: a few sure English fixes of our own
+//                                                      (shared/basic-check/english-rules.ts; contract shared/rule-fixtures/english-rules.json)
+//
 // A malformed JSON argument throws (a bug in the host, never hidden as "no words").
 import { splitByScript } from "../../shared/basic-check/split";
 import { tibetanQuickCheck } from "../../shared/basic-check/quick";
@@ -36,6 +41,7 @@ import { basicCheckFromLints, harperPlan } from "../../shared/basic-check/basic"
 import type { LintLike } from "../../shared/basic-check/harper-lints";
 import { harperWordsFor } from "../../shared/basic-check/harper-words";
 import { himalayanWords } from "../../shared/basic-check/words";
+import { englishRules } from "../../shared/basic-check/english-rules";
 import {
   answerOffer,
   applyListOps,
@@ -140,6 +146,9 @@ const api = {
     if (!(offerAnswers as readonly string[]).includes(answer)) throw new TypeError(`answer: expected one of ${offerAnswers.join(", ")}`);
     return JSON.stringify(answerOffer(dismissals(stateJson), word, answer as (typeof offerAnswers)[number], now));
   },
+
+  // iOS only: see the header.
+  englishRules: (text: string): string => JSON.stringify(englishRules(text)),
 };
 
 (globalThis as unknown as { YiglyRules: typeof api }).YiglyRules = api;

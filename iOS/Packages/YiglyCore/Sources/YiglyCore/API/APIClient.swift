@@ -105,9 +105,23 @@ public final class APIClient: @unchecked Sendable {
     /// POST /v1/grammar/quick: the server's grammar rules only (Harper for English), free, no words
     /// charged, its own rate limit (a 429 when over). Used by `EnglishQuickCheck` for English, which
     /// does not fit on the device in the keyboard. Not a check for History (the AI did not read it).
+    /// Throws `RulesBusyError` (with the server's `Retry-After`) on a 503 `RULES_BUSY`.
     public func quickCheck(_ text: String, dictionary: [String] = []) async throws -> QuickCheckResponse {
         let words = Array(dictionary.prefix(PersonalDictionary.Limits.maxWordsPerCheck))
-        return try await send("grammar/quick", body: QuickCheckRequest(text: text, dictionary: words.isEmpty ? nil : words))
+        let payload = try encoder.encode(QuickCheckRequest(text: text, dictionary: words.isEmpty ? nil : words))
+        var retryAfter: String?
+        var body = Data()
+        do {
+            return try await send("grammar/quick", method: "POST", payload: payload, onFailure: { response, data in
+                retryAfter = response?.value(forHTTPHeaderField: "Retry-After")
+                body = data
+            })
+        } catch let error as APIError {
+            guard case .server(let code, _, 503, _) = error, code == RulesBusyError.code else { throw error }
+            let detail = (try? decoder.decode(APIErrorEnvelope.self, from: body))?.error?.details?.retryAfterSeconds
+            let seconds = RulesBusyError.seconds(fromHeader: retryAfter) ?? detail ?? RulesBusyError.defaultRetryAfterSeconds
+            throw RulesBusyError(retryAfterSeconds: seconds, error: error)
+        }
     }
 
     /// - Parameter fresh: "3 more versions" — ask for new versions instead of cached ones.
@@ -332,9 +346,10 @@ public final class APIClient: @unchecked Sendable {
     /// Bearer auth, one refresh + retry on 401, then the `{ success, data }` envelope.
     private func send<Response: Decodable>(
         _ path: String, method: String, payload: Data?, authorized: Bool = true,
-        headers: [String: String] = [:]
+        headers: [String: String] = [:], onFailure: (HTTPURLResponse?, Data) -> Void = { _, _ in }
     ) async throws -> Response {
-        let data = try await sendRaw(path, method: method, payload: payload, authorized: authorized, headers: headers)
+        let data = try await sendRaw(path, method: method, payload: payload, authorized: authorized, headers: headers,
+                                     onFailure: onFailure)
         do {
             let envelope = try decoder.decode(APIEnvelope<Response>.self, from: data)
             guard let value = envelope.data else { throw APIError.decoding("missing data") }
@@ -346,10 +361,13 @@ public final class APIClient: @unchecked Sendable {
         }
     }
 
+    /// `onFailure` sees the last answer when it is not a 2xx, before the error is thrown (headers
+    /// such as `Retry-After`).
     private func sendRaw(
-        _ path: String, method: String, payload: Data?, authorized: Bool, headers: [String: String]
+        _ path: String, method: String, payload: Data?, authorized: Bool, headers: [String: String],
+        onFailure: (HTTPURLResponse?, Data) -> Void = { _, _ in }
     ) async throws -> Data {
-        func attempt() async throws -> (Data, Int) {
+        func attempt() async throws -> (Data, Int, HTTPURLResponse?) {
             var request = makeRequest(path, method: method, body: payload)
             for (field, value) in headers {
                 request.setValue(value, forHTTPHeaderField: field)
@@ -360,7 +378,8 @@ public final class APIClient: @unchecked Sendable {
             }
             do {
                 let (data, response) = try await transport(request)
-                return (data, (response as? HTTPURLResponse)?.statusCode ?? 0)
+                let http = response as? HTTPURLResponse
+                return (data, http?.statusCode ?? 0, http)
             } catch let error as APIError {
                 throw error
             } catch {
@@ -368,14 +387,17 @@ public final class APIClient: @unchecked Sendable {
             }
         }
 
-        var (data, status) = try await attempt()
+        var (data, status, response) = try await attempt()
         // A 401 REAUTH_REQUIRED is about the Firebase sign-in in the body, not the access
         // token: refreshing would not help, so it goes straight to the caller.
         if status == 401 && authorized && !serverError(data, status: status).isReauthRequired {
             try await refreshAccessToken()
-            (data, status) = try await attempt()
+            (data, status, response) = try await attempt()
         }
-        guard (200..<300).contains(status) else { throw serverError(data, status: status) }
+        guard (200..<300).contains(status) else {
+            onFailure(response, data)
+            throw serverError(data, status: status)
+        }
         return data
     }
 

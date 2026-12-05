@@ -332,6 +332,28 @@ export interface VetoResult {
 /** Rule id of the optional-ergative card (reviewer 2026-12-02). */
 export const OPTIONAL_ERGATIVE_RULE = 'CASE-25';
 
+/**
+ * The edit covers only the last syllable (ཨ་མ → ཨ་མས changes མ); the card quotes the whole word, so take the
+ * syllables of the segmenter's word before the edit (ཨ་). Empty when the edit starts a word.
+ */
+function wordHeadBefore(text: string, at: number): string {
+  const tok = segment(text).find((t) => t.start < at && at < t.end);
+  return tok ? text.slice(tok.start, at) : '';
+}
+
+/**
+ * The CASE-25 card text: the native reviewer's Tibetan wording (2026-12-05, "འདེམས་ཀ། ཨ་མས་ཞེས་…"),
+ * with the writer's words filled in, then the same in English.
+ */
+export function optionalErgativeExplanation(original: string, replacement: string, wordHead = ''): string {
+  const word = (s: string) => (wordHead + s.trim()).replace(/་+$/, '');
+  const withErg = word(replacement);
+  const without = word(original);
+  const bo = `འདེམས་ཀ། ${withErg}་ཞེས་བྱེད་སྒྲ་སྦྱར་ན་བྱེད་པ་པོ་གསལ་པོར་སྟོན། ད་ལྟའི་ཚིག་གྲུབ་ནང་བྱེད་སྒྲ་མ་སྦྱར་ཡང་ཆོག ${without}་ཞེས་པ་ཡང་ཡང་དག་རེད།`;
+  const en = `Optional: ${withErg} marks the doer with the ergative for emphasis or clarity. In a present-tense sentence it can be left out; ${without} is also correct.`;
+  return `${bo} ${en}`;
+}
+
 export function vetoModelEdits(original: string, modelText: string): VetoResult {
   if (original === modelText) return { text: modelText, reverted: 0 };
   const edits = diffWords(original, modelText);
@@ -359,7 +381,7 @@ export function vetoModelEdits(original: string, modelText: string): VetoResult 
     end: e.end,
     original: e.original,
     replacement: e.replacement,
-    explanation: `Optional: ${e.replacement.trim()} marks the doer with the ergative for emphasis or clarity. In a present-tense sentence it can be left out; ${e.original.trim()} is also correct.`,
+    explanation: optionalErgativeExplanation(e.original, e.replacement, wordHeadBefore(original, e.start)),
   }));
   return { text: apply((e) => !vetoed.has(e)), reverted: vetoed.size, ...(suggestions.length ? { suggestions } : {}) };
 }

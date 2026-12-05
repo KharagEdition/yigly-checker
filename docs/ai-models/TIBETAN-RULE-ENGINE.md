@@ -195,6 +195,9 @@ whether the syllable makes a known pair with its neighbour.
   foreign-looking syllable within two syllables (a transliterated name), no attested candidate, a hand-written
   spoken spelling (`SPOKEN`: སྐྱལ).
 - Runs after every other rule, so a rule that knows the word (NEW-NUM-05: ཁགས → ཁག) gives its card instead.
+- "One key press" also covers a superscript ར ལ ས added or left out (ཀད → སྐད, རྐྱི → ཀྱི), scored like a sound
+  slip (2026-12-04e). Before that, superscript typos got a card at the right place but never the right form.
+  ORTH-21 uses the same candidates.
 - On the server, `server-lexicon.ts` also ranks with the segmenter's dictionary words (pairs of syllables in a
   word). The apps' rules bundle does not have that dictionary; the list itself adds 44 KB (13 KB gzip) to it.
 
@@ -213,3 +216,42 @@ quotes or foreign-looking syllables; at most 40 places per text. Held-out: right
 24.9% → 27.6%, false alarms 1.28 → 1.33 per 1,000 words
 (`benchmark/results/tibetan-spelling-injection-2026-12-04-orth21/`). Looking inside guessed words too was measured
 and left off: about one false card per extra typo found.
+
+### ORTH-22: a typo that breaks a compound (2026-12-04)
+
+Same file, server only. Some typos leave two short real syllables (ལོ་རྒུས for ལོ་རྒྱུས, སྡུག་སྔལ for སྡུག་བསྔལ), which
+the segmenter reads as words. ORTH-22 takes a syllable that makes no dictionary pair with either neighbour and
+tries the attested syllables one key press away that do; a card when the stretch gets at least 14 cheaper. Not on
+a joined particle (པའི), not for a candidate that only adds or drops a final ས ད ར, only typed syllables of class
+≤ 8, at most 400 syllables per text. Held-out: right card 35.3% → 37.3%, false alarms 1.33 → 1.40 per 1,000
+words (`benchmark/results/tibetan-spelling-injection-2026-12-04-compound/`, which also says which guards came
+from reading held-out false alarms).
+
+## Reviewer round 5: the 70 medium cases (2026-12-05)
+
+The native reviewer checked the 70 medium-confidence rule cases: 53 right, 17 wrong. They also answered the
+follow-up questions. Changes (rules version 2026-12-05):
+
+- **Not deliberate verbs** (VERB-NEG-02): ཆོག, དགོས, གོ, མཐོང + གི / ཀྱི / ཡི + མི་ཡིན → མེད (or མ་རེད), like ཐུབ and
+  ཤེས. ཤེས་ཀྱི་མ་རེད is also offered.
+- **La-don after ང** is the separate ལ (ང་ལ is easier to say than ངར). Other pronouns keep ར first, ལ offered.
+- **Destination before འགྲོ་མཁན** takes the la-don (སློབ་གྲྭར་འགྲོ་མཁན): CASE-17 no longer skips མཁན.
+- **Conditional** (NEW-PART-17): the card now offers ན after the condition's verb (གལ་ཏེ་ཁྱོད་ཡོང་ན་…).
+- **Verb + གི at the end** (NEW-SENT-02): a card for writing, ཡོང་གི → ཡོང་གི་འདུག (spoken style is fine).
+- **ང་ཤེས → ངས་ཤེས** (new CASE-26): a card; informal ང is fine. Quiet when another person comes first
+  (ཁྱོད་ང་ཤེས "do you know me").
+- **A stray vowel sign** at the start of a syllable (པོ་ེརེད, ནོ་ོ): ORTH-07 offers the text without it.
+- **Mixed digits** (ORTH-13): offers the number in Tibetan digits, the reviewer's spacing first (ལོ་ ༢༠༢༥ ལོར).
+- **A shad at the start of a line** (PUNCT-10): moved to the end of the line before (a heading may end in a shad),
+  never deleted. At the start of the text it is still removed.
+- **A place phrase after the verb** (ORDER-01) is also found with the joined la-don (…རེད་ལྷ་སར).
+- Nouns that look like a stem + ending: ཉིན་མོ མཚན་མོ སླ་བོ བདེ་མོ གྲོགས་མོ སྲས་མོ སྲིན་མོ སེར་མོ མཁན་མོ གྲོགས་པོ
+  དྲང་པོ དྲག་པོ.
+
+Asked again before any change: ཀློག་གོ without a shad (standard grammar writes ཀློག་གོ།), ཕྱི་ལོ vs སྤྱི་ལོ, which
+la-don comes first after ཁོ / ཁོ་མོ / ང་ཚོ and after names. Known gap: the ergative across an English word
+(ཁོ་ iPhone ཞིག་ཉོས → ཁོས).
+
+Measured: rule cases 778/781 → 786/789 (the 2 old failures and the new known gap); reviewed benchmark text
+unchanged (same fingerprint); 3,000 held-out published pieces give exactly the same automatic fixes and cards as
+before.

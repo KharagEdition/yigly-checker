@@ -87,6 +87,7 @@ private struct CheckTab: View {
                                        instant: assistant.isInstant(correction),
                                        canAccept: assistant.canApplySingle,
                                        accept: { assistant.apply(correction) },
+                                       choose: { assistant.apply(correction, as: $0) },
                                        dismiss: { assistant.dismiss(correction) },
                                        wrong: {
                                            // "Wrong suggestion" counts as a dismissal for the offer to add.
@@ -100,10 +101,14 @@ private struct CheckTab: View {
                     }
                 }
             }
-            Button(action: assistant.applyAll) {
-                Text("Accept all (\(corrections.count))").frame(maxWidth: .infinity)
+            // Spelling alerts are a choice of words: "Accept all" leaves them alone.
+            let sure = assistant.sureFixCount(in: corrections)
+            if sure > 0 {
+                Button(action: assistant.applyAll) {
+                    Text("Accept all (\(sure))").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.yiglySecondary)
             }
-            .buttonStyle(.yiglySecondary)
         case .aiUnavailable:
             // Finished, not "Checking…": the server's rules found nothing; Retry asks the AI.
             ScrollView { AIUnavailableNotice(retry: assistant.runCheck) }
@@ -235,6 +240,8 @@ private struct CorrectionCard: View {
     let instant: Bool
     let canAccept: Bool
     let accept: () -> Void
+    /// Writes another of a spelling alert's words (`GrammarCorrection.options`).
+    let choose: (String) -> Void
     let dismiss: () -> Void
     /// "Wrong suggestion?"
     let wrong: () -> Void
@@ -258,11 +265,25 @@ private struct CorrectionCard: View {
             }
             .font(.system(size: isTibetan(correction.original + correction.replacement) ? 17 : 15))
             .lineLimit(1)
-            if !correction.explanation.isEmpty {
-                Text(correction.explanation).font(.system(size: 12)).foregroundColor(Palette.ink3).lineLimit(1)
-            }
-            if instant {
-                Text("Grammar rules · on this device").font(.system(size: 10)).foregroundColor(Palette.ink3)
+            if SpellingAlerts.isAlert(correction) {
+                // From the phone's spell checker (YiglyCore `SpellingAlerts`): a guess, with its
+                // other words to pick from. Never the AI's answer.
+                Text("Possible spelling mistake").font(.system(size: 12)).foregroundColor(Palette.ink3).lineLimit(1)
+                if canAccept, let others = correction.options?.dropFirst(), !others.isEmpty {
+                    HStack(spacing: 6) {
+                        ForEach(Array(others), id: \.self) { word in
+                            Chip(title: word, selected: false) { choose(word) }
+                        }
+                    }
+                }
+                Text("Spelling · on this device").font(.system(size: 10)).foregroundColor(Palette.ink3)
+            } else {
+                if !correction.explanation.isEmpty {
+                    Text(correction.explanation).font(.system(size: 12)).foregroundColor(Palette.ink3).lineLimit(1)
+                }
+                if instant {
+                    Text("Grammar rules · on this device").font(.system(size: 10)).foregroundColor(Palette.ink3)
+                }
             }
             HStack(spacing: 6) {
                 Button("Wrong suggestion?", action: wrong)
