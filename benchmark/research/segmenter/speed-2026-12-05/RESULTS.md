@@ -164,10 +164,12 @@ is no second copy of the data in the repository. Offsets are UTF-16, as in TS.
 The port has its own small NFC code for Tibetan (Rust's std has no Unicode normalisation). On 200,000 random
 strings of Tibetan letters it gives exactly what TS `lookupForm` gives.
 
-One thing found in the TS code while checking this (not changed here): `lookupForm` does not treat U+0F86 and
-U+0F87 as reorderable marks, so a syllable such as ྆ + ༹ keeps its order and its lookup key is not full NFC.
-519 of the 200,000 random strings hit this. These two signs are almost never in real text; the effect is at
-most one unknown syllable. A one-line fix in `chars.ts` (add 0F86, 0F87 to `isReorderable`) would close it.
+One thing found in the TS code while checking this: `lookupForm` did not treat U+0F86 and U+0F87 as
+reorderable marks, so a syllable such as ྆ + ༹ kept its order and its lookup key was not full NFC. 519 of
+the 200,000 random strings hit this. These two signs are almost never in real text; the effect was at most
+one unknown syllable. **Fixed on 2026-12-05** (0F86, 0F87 and 0FC6 added to `isReorderable` in `chars.ts`
+and in the Rust port; a unit test now checks `lookupForm` against `normalize('NFC')` for every pair).
+After the fix the count is 0, and TS, Rust and wasm still match token for token.
 
 ## 6. Should it be open-sourced, and in which form?
 

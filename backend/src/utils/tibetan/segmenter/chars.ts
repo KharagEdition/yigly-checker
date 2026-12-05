@@ -53,8 +53,21 @@ const NFC_CHANGES = new Set([
   0x0f43, 0x0f4d, 0x0f52, 0x0f57, 0x0f5c, 0x0f69, 0x0f73, 0x0f75, 0x0f76, 0x0f77, 0x0f78, 0x0f79, 0x0f81, 0x0f93, 0x0f9d, 0x0fa2,
   0x0fa7, 0x0fac, 0x0fb9,
 ]);
-/** Marks that NFC may put in another order when two of them follow each other. */
-const isReorderable = (c: number): boolean => (c >= 0x0f71 && c <= 0x0f84) || c === 0x0f18 || c === 0x0f19 || c === 0x0f35 || c === 0x0f37 || c === 0x0f39;
+/**
+ * Marks that NFC may put in another order when two of them follow each other: every Tibetan code point
+ * with a non-zero combining class (a few extra ones only cost an unneeded `normalize`). A test checks
+ * this against `normalize` for every pair.
+ */
+const isReorderable = (c: number): boolean =>
+  (c >= 0x0f71 && c <= 0x0f84) ||
+  c === 0x0f86 ||
+  c === 0x0f87 ||
+  c === 0x0fc6 ||
+  c === 0x0f18 ||
+  c === 0x0f19 ||
+  c === 0x0f35 ||
+  c === 0x0f37 ||
+  c === 0x0f39;
 
 /**
  * Lookup form of one syllable (no tsheg): its NFC form. `normalize` is only called when it can change
