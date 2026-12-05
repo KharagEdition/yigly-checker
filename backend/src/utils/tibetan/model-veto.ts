@@ -21,11 +21,26 @@
  *      (2026-12-02): without the ergative such a sentence is correct and often preferred in neutral prose; adding it
  *      is optional emphasis, so it is the writer's choice. In a past clause (ང་ཡི་གེ་བྲིས་པ་ཡིན → ངས) the model's
  *      ergative is kept: there a transitive verb's doer takes it.
+ *
+ * Measured on published text (Nanhai dev split, benchmark/results/tibetan-spelling-ai-2026-12-04): the model changed
+ * 17% of correct sentences. Two more habits there are plain damage, and are undone (2026-12-04):
+ *
+ *   6. A word dropped: the model leaves out a syllable of a word, not just a particle, and puts no other word in its
+ *      place (ལག་འདྲུད་འཁོར་ལོ → ལག་འཁོར་ལོ, ཕྱི་ལོ་སྔོན → སྔོན). A one-letter typo never needs a syllable taken away.
+ *      Kept: a shorter word in its place (ལག་པ → ཕྱག), particles, པ / བ and negations, a word moved elsewhere.
+ *   7. A dictionary word respelled into a worse one: a syllable inside a word of two or more syllables that the
+ *      dictionary knows is changed by one or two letters, the result is no longer such a word, and the sentence
+ *      becomes less likely Tibetan by the segmenter's word costs (ནང་བྱན་ཆུད → ནང་བྱོན་ཆུད). A typo fix gives a known
+ *      word back or makes the sentence more likely, so it stays. Kept as grammar, not spelling: a particle joined or
+ *      taken off (ར་མོ → ར་མོས), another stem of the same verb (གཏོང → བཏང), མ ↔ མི.
+ *   Edits with only a tsheg or space between them are judged and undone together, as one rewording: the word diff
+ *   can cut one change into pieces (དགོན་པ་དུ་ཡོང་གི → དགོན་པར་ཕེབས་ཀྱི), and half of a rewording makes no sense.
  */
 import { diffWords, type RawEdit } from './word-diff';
+import { DEPENDENT_FORMS } from './particles';
 import { VERBS } from './data/verbs';
 import { isPredicate } from './rules/particle-lexicon';
-import { segment } from './segmenter';
+import { getDefaultModel, segment, wordKey, type Token } from './segmenter';
 
 const strip = (s: string): string => s.replace(/[་༌\s།༎]/g, '');
 
@@ -137,6 +152,163 @@ function isSanskritEdit(edit: RawEdit): boolean {
   return SANSKRIT_MARKS.test(edit.original);
 }
 
+/** Particles that can be joined to the syllable before them (དེ་ཡིས → དེས, འདི་ལ → འདིར). */
+const JOINED = /^(?:འི|འིས|ས|ར|འམ|འང|འོ)$/;
+/** Negations: མ ↔ མི follows the tense (མ་འགྲོ → མི་འགྲོ), and the negation may move (མི་ཡོང་གི་རེད → ཡོང་གི་མ་རེད). */
+const NEGATIONS = new Set(['མ', 'མི']);
+const SYLLABLE = /[^་༌།༎\s]+/g;
+const sylsOf = (s: string): string[] => s.split(/[་༌།༎\s]+/).filter(Boolean);
+
+/** The token of `tokens` that holds offset `at`. */
+const tokenAt = (tokens: readonly Token[], at: number): Token | undefined => tokens.find((t) => t.start <= at && at < t.end);
+
+/** `syllables` has `s`, alone or with a particle joined to it (དེ → དེས, ལོ → ལོར). */
+const hasSyllable = (syllables: readonly string[], s: string): boolean =>
+  syllables.some((r) => r === s || (r.startsWith(s) && JOINED.test(r.slice(s.length))));
+
+/**
+ * 6: the edit leaves out a syllable of a word (a syllable that is not a particle), and the text gets shorter.
+ * Returns the syllables left out ([] when none).
+ */
+function droppedWordSyllables(edit: RawEdit, original: string, tokens: readonly Token[]): string[] {
+  const repl = sylsOf(edit.replacement);
+  const orig = sylsOf(edit.original);
+  if (repl.length >= orig.length) return [];
+  // a shorter word in the place of a longer one (ལག་པ → ཕྱག) is a new word, not a drop
+  if (repl.some((r) => !DEPENDENT_FORMS.has(r) && !orig.some((o) => hasSyllable([r], o)))) return [];
+  const out: string[] = [];
+  for (const m of original.slice(edit.start, edit.end).matchAll(SYLLABLE)) {
+    const kind = tokenAt(tokens, edit.start + (m.index ?? 0))?.kind;
+    // པ / བ, པོ / བོ and particles follow the word before them (གྲྭ་པ་ཚོ་ཀྱིས → གྲྭ་བ་ཚོས), and a negation may move
+    // (མི་ཡོང་གི་རེད → ཡོང་གི་མ་རེད): not words of their own
+    if ((kind === 'word' || kind === 'unknown') && !DEPENDENT_FORMS.has(m[0]) && !NEGATIONS.has(m[0]) && !hasSyllable(repl, m[0])) out.push(m[0]);
+  }
+  return out;
+}
+
+/** A dictionary word of two or more syllables (a fused particle does not count: རྒྱལ་སྤྱིའི is still རྒྱལ་སྤྱི). */
+const isLongKnownWord = (t: Token): boolean => t.kind === 'word' && t.known && sylsOf(t.text).length >= 2;
+
+/** Letters added, taken away or swapped to turn `a` into `b` (both short: one syllable). */
+function letterDistance(a: string, b: string): number {
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[b.length];
+}
+
+/** Verb form → the verbs (rows of the verb table) it is a form of. */
+const VERB_OF = new Map<string, Set<number>>();
+VERBS.forEach((v, i) => {
+  for (const f of [v.present, v.past, v.future, v.imperative, v.honorific ?? '', ...v.presentVariants, ...v.pastVariants]) {
+    if (f) VERB_OF.set(f, (VERB_OF.get(f) ?? new Set()).add(i));
+  }
+});
+const sameVerb = (a: string, b: string): boolean => [...(VERB_OF.get(a) ?? [])].some((i) => VERB_OF.get(b)?.has(i));
+
+/**
+ * The edit respells syllables: as many syllables before and after, each changed one by at most two letters
+ * (བྱན → བྱོན, གསས → གསང). A typo fix always is one; a word swapped for another (ལག་པ → ཕྱག, བཤད → གསུངས) is not,
+ * and neither is a grammar change that looks like one: a particle joined or taken off (ར་མོ → ར་མོས), another form
+ * of the same verb (གཏོང → བཏང), or མ ↔ མི.
+ */
+function isRespelling(edit: RawEdit): boolean {
+  const o = sylsOf(edit.original);
+  const r = sylsOf(edit.replacement);
+  if (o.length !== r.length || o.join() === r.join()) return false;
+  const grammar = (a: string, b: string): boolean => hasSyllable([a], b) || hasSyllable([b], a) || sameVerb(a, b) || (NEGATIONS.has(a) && NEGATIONS.has(b));
+  return o.every((s, i) => s === r[i] || (letterDistance(s, r[i]) <= 2 && !grammar(s, r[i])));
+}
+
+/** Cost of guessing a word the dictionary does not have, per syllable (as server-lexicon.ts). */
+const GUESS_COST_PER_SYLLABLE = 8;
+
+/** How unlikely the text is as Tibetan words (−ln probability under the segmenter's dictionary). */
+function textCost(text: string): number {
+  const model = getDefaultModel();
+  let cost = 0;
+  for (const t of segment(text, { splitAffixes: true })) {
+    const n = sylsOf(t.text).length || 1;
+    if (t.kind === 'unknown') cost += model.unknownCost * n;
+    else if (t.kind === 'word' || t.kind === 'particle') cost += model.cost.get(wordKey(t.text)) ?? model.affixCost.get(wordKey(t.text)) ?? GUESS_COST_PER_SYLLABLE * n;
+  }
+  return cost;
+}
+
+/**
+ * 7: the edit changes a syllable inside a dictionary word of two or more syllables, in the model's text there is no
+ * such word left at that place, and the sentence reads as less likely Tibetan than before. The last check keeps the
+ * fix of a typo that happened to make a word with its neighbour (རྟ་ལ་ཏའི → རྟ་ལ་རྟའི: ལ་ཏ is a word).
+ * `at` / `to` are where the replacement sits in the model's text.
+ */
+function breaksWord(edit: RawEdit, original: string, tokens: readonly Token[], modelTokens: readonly Token[], at: number, to: number): boolean {
+  if (!isRespelling(edit)) return false;
+  if (!tokens.some((t) => t.start < edit.end && edit.start < t.end && isLongKnownWord(t))) return false;
+  const end = Math.max(to, at + 1);
+  if (modelTokens.some((t) => t.start < end && at < t.end && isLongKnownWord(t))) return false;
+  // the words around the edit (about 60 characters each way, cut at a syllable edge) are enough to compare
+  const s = edgeBefore(original, edit.start - COST_WINDOW);
+  const e = edgeAfter(original, edit.end + COST_WINDOW);
+  const before = original.slice(s, e);
+  const after = original.slice(s, edit.start) + edit.replacement + original.slice(edit.end, e);
+  return textCost(after) > textCost(before);
+}
+
+const COST_WINDOW = 60;
+const EDGE = /[་༌།༎\s]/;
+/** The start of the syllable at or after `i` (0 at the start of the text). */
+function edgeBefore(text: string, i: number): number {
+  if (i <= 0) return 0;
+  while (i < text.length && !EDGE.test(text[i - 1])) i++;
+  return i;
+}
+/** The end of the syllable at or before `i` (the text's length at its end). */
+function edgeAfter(text: string, i: number): number {
+  if (i >= text.length) return text.length;
+  while (i > 0 && !EDGE.test(text[i])) i--;
+  return i;
+}
+
+/**
+ * Edits with only a tsheg or space between them are one rewording (the diff may cut དགོན་པ་དུ་ཡོང་གི → དགོན་པར་ཕེབས་ཀྱི
+ * into པ→པར, དུ→ཕེབས, ཡོང་གི→ཀྱི): each group is judged, and undone, as a whole. Returns the groups with the
+ * whole span as one edit, and where its replacement starts in the model's text.
+ */
+function rewordings(edits: readonly RawEdit[], original: string): Array<{ parts: RawEdit[]; whole: RawEdit; at: number }> {
+  const out: Array<{ parts: RawEdit[]; whole: RawEdit; at: number }> = [];
+  let shift = 0;
+  for (const e of edits) {
+    const last = out[out.length - 1];
+    if (last && /^[་༌\s]*$/.test(original.slice(last.whole.end, e.start))) {
+      const w = last.whole;
+      last.parts.push(e);
+      last.whole = { ...w, end: e.end, original: original.slice(w.start, e.end), replacement: w.replacement + original.slice(w.end, e.start) + e.replacement };
+    } else {
+      out.push({ parts: [e], whole: { ...e }, at: e.start + shift });
+    }
+    shift += e.replacement.length - e.original.length;
+  }
+  return out;
+}
+
+/** 6 and 7. A word dropped in one place and put back in another was moved (word order), not lost: kept. */
+function damagedWords(edits: readonly RawEdit[], original: string, modelText: string): Set<RawEdit> {
+  const tokens = segment(original);
+  const modelTokens = segment(modelText);
+  const groups = rewordings(edits, original);
+  const added = groups.map((g) => sylsOf(g.whole.replacement).filter((s) => !sylsOf(g.whole.original).includes(s)));
+  const out = new Set<RawEdit>();
+  groups.forEach((g, i) => {
+    const gone = droppedWordSyllables(g.whole, original, tokens);
+    const moved = gone.some((d) => added.some((a, j) => j !== i && hasSyllable(a, d)));
+    if ((gone.length && !moved) || breaksWord(g.whole, original, tokens, modelTokens, g.at, g.at + g.whole.replacement.length)) g.parts.forEach((e) => out.add(e));
+  });
+  return out;
+}
+
 /** An undone edit the writer may still want: shown as a possible issue on the ORIGINAL text, never applied. */
 export interface VetoSuggestion {
   ruleId: string;
@@ -197,7 +369,11 @@ export function vetoModelEdits(original: string, modelText: string): VetoResult 
   };
   if (apply(() => true) !== modelText) return { text: modelText, reverted: 0 };
   const ergatives = edits.filter((e) => isPresentErgative(e, original));
-  const vetoed = new Set([...edits.filter((e) => isPronounUpgrade(e, original) || isNounSuffixSwap(e) || isPunctuationTakeaway(e, original) || isSanskritEdit(e)), ...ergatives]);
+  const vetoed = new Set([
+    ...edits.filter((e) => isPronounUpgrade(e, original) || isNounSuffixSwap(e) || isPunctuationTakeaway(e, original) || isSanskritEdit(e)),
+    ...ergatives,
+    ...damagedWords(edits, original, modelText),
+  ]);
   if (!vetoed.size) return { text: modelText, reverted: 0 };
   const suggestions = ergatives.map((e): VetoSuggestion => ({
     ruleId: OPTIONAL_ERGATIVE_RULE,
