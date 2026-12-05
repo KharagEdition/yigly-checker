@@ -20,7 +20,6 @@ describe('punctuation rules: fixes', () => {
     ['PUNCT-09 tsheg, space, shad', 'ཁོ་བོད་པ་ཡིན་ །', 'ཁོ་བོད་པ་ཡིན།'],
     // PUNCT-10 stray shad at the start
     ['PUNCT-10 shad at the start of the text', '། ཁོ་ཡོང་གི་རེད།', 'ཁོ་ཡོང་གི་རེད།'],
-    ['PUNCT-10 shad at the start of a line', 'ཁོ་ཡོང་གི་འདུག\n།ང་འགྲོ་གི་ཡིན།', 'ཁོ་ཡོང་གི་འདུག\nང་འགྲོ་གི་ཡིན།'],
     // PUNCT-04 a space where a sentence ends
     ['PUNCT-04 auxiliary, space, new sentence', 'ཁོ་ཡོང་གི་རེད ང་འགྲོ་གི་ཡིན།', 'ཁོ་ཡོང་གི་རེད། ང་འགྲོ་གི་ཡིན།'],
     ['PUNCT-04 after ང the shad keeps its tsheg', 'ཁོ་ཕྱིན་སོང ད་ལྟ་མི་འདུག', 'ཁོ་ཕྱིན་སོང་། ད་ལྟ་མི་འདུག'],
@@ -55,7 +54,9 @@ describe('punctuation rules: possible issues (the text is not changed)', () => {
     ['PUNCT-NEW-02 a space that may be a tsheg or a shad', 'ངས་ཞོགས་ཇ བཟོས་པ་ཡིན།', 'PUNCT-NEW-02', ' ', ['་', '། ']],
     ['PUNCT-NEW-02 the auxiliary goes on (ཡོད་པ་རེད)', 'ཁོ་ལ་དེབ་ཡོད པ་རེད།', 'PUNCT-NEW-02', ' ', ['་', '། ']],
     ['PUNCT-NEW-02 after ང the shad option keeps the tsheg', 'ཁོང ཁྱེད་ཀྱི་གྲོགས་པོ་རེད།', 'PUNCT-NEW-02', ' ', ['་', '་། ']],
-    ['PUNCT-11 question mark', 'ཁྱེད་རང་བདེ་པོ་ཡིན་ནམ?', 'PUNCT-11', '?', ['།']],
+    // a shad at the start of a line belongs to the line before (a heading may end in a shad, reviewer 2026-12-05)
+    ['PUNCT-10 shad at the start of a line moves up', 'ཁོ་ཡོང་གི་འདུག\n།ང་འགྲོ་གི་ཡིན།', 'PUNCT-10', '\n།', ['།\n']],
+    ['PUNCT-11 question mark','ཁྱེད་རང་བདེ་པོ་ཡིན་ནམ?', 'PUNCT-11', '?', ['།']],
     ['PUNCT-11 full stop after ང', 'ཁོ་ལྷ་སར་ཕྱིན་སོང.', 'PUNCT-11', '.', ['་།']],
     ['PUNCT-11 comma', 'ཆར་པ་བབས་ན, ང་མི་འགྲོ།', 'PUNCT-11', ',', ['།']],
     ['PUNCT-11 after a shad', 'ཁྱེད་རང་བདེ་པོ་ཡིན་ནམ།?', 'PUNCT-11', '།?', ['།']],

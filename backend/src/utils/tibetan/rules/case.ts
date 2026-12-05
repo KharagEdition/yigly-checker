@@ -950,7 +950,7 @@ function detectMissingLadon(ctx: RuleContext): RuleFinding[] {
     const p = ctx.prev(s.i);
     if (!p) continue;
     const n = ctx.next(s.i);
-    // འགྲོ་མཁན "goer", འགྲོ་ལམ "route", འགྲོ་གྲོན / འགྲོ་སོང "expenses": a noun, the place word belongs to it
+    // འགྲོ་ལམ "route", འགྲོ་གྲོན / འགྲོ་སོང "expenses": a noun, the place word belongs to it (འགྲོ་མཁན is not: the goer still goes somewhere)
     if (n && (LEX.MOTION_NOUN_ENDINGS.has(n.t) || (s.t === 'འགྲོ' && n.t === 'སོང'))) continue;
     const cls = finalClass(p.t);
     if (!cls) continue;

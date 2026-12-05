@@ -144,6 +144,9 @@ export const FINAL_LOOKALIKE_WORDS: ReadonlySet<string> = pairs([
   // reviewer 2026-12-03: all of the above confirmed, and these added (པོ is never a final particle, listed so the
   // nouns stay together if that changes)
   ['དཔའ', 'མོ'], ['རྒྱལ', 'པོ'], ['བཙན', 'པོ'],
+  // reviewer 2026-12-05: more nouns and adjectives that look like a stem + ending
+  ['ཉིན', 'མོ'], ['མཚན', 'མོ'], ['སླ', 'བོ'], ['བདེ', 'མོ'], ['གྲོགས', 'མོ'], ['སྲས', 'མོ'], ['སྲིན', 'མོ'], ['སེར', 'མོ'],
+  ['མཁན', 'མོ'], ['གྲོགས', 'པོ'], ['དྲང', 'པོ'], ['དྲག', 'པོ'],
   // year, age (ལོ)
   ['སྐྱེ', 'ལོ'], ['སྐྱེས', 'ལོ'], ['ན', 'ལོ'], ['མི', 'ལོ'], ['ཏི', 'ལོ'], ['ཨ', 'ལོ'], ['གནས', 'ལོ'], ['འདས', 'ལོ'], ['ཤི', 'ལོ'], ['འཁྲུངས', 'ལོ'],
   // taste, corpse, remains (རོ)

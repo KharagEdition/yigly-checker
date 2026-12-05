@@ -165,6 +165,9 @@ function connPresentStem(ctx: RuleContext): RuleFinding[] {
 
 // ───────────────────────── negation ─────────────────────────
 
+/** Verbs that are not a deliberate act, so never take the volitional མི་ཡིན (reviewer 2026-12-05). */
+const NON_VOLITIONAL_NEG: ReadonlySet<string> = new Set(['ཆོག', 'དགོས', 'གོ', 'མཐོང']);
+
 /** VERB-NEG-02: the negative of the auxiliary after "verb + གི": གི་མེད, གི་མི་འདུག, གི་མ་རེད, གི་མིན. */
 function negOnAuxiliary(ctx: RuleContext): RuleFinding[] {
   const out: RuleFinding[] = [];
@@ -176,10 +179,17 @@ function negOnAuxiliary(ctx: RuleContext): RuleFinding[] {
       out.push(over(ctx, 'VERB-NEG-02', 'auto', 'verb_negation', i + 2, i + 3, ['མེད', 'མ་རེད'], `"Can not" is ཐུབ་${tx(ctx, i)}་མེད (or ཐུབ་${tx(ctx, i)}་མ་རེད), not ཐུབ་${tx(ctx, i)}་མི་ཡིན: ཐུབ is not something one decides to do.`));
       continue;
     }
-    // ཤེས "know" is not a deliberate act either: ཤེས་ཀྱི་མེད / ཤེས་ཀྱི་མི་འདུག, never ཤེས་ཀྱི་མི་ཡིན (reviewer 2026-12-03;
-    // ཆོག, དགོས, གོ, མཐོང are asked and wait for the answer)
+    // ཤེས "know" is not a deliberate act either: ཤེས་ཀྱི་མེད / ཤེས་ཀྱི་མི་འདུག / ཤེས་ཀྱི་མ་རེད, never ཤེས་ཀྱི་མི་ཡིན
+    // (reviewer 2026-12-03; མ་རེད confirmed 2026-12-05)
     if (v.t === 'ཤེས' && CONNECTORS.has(tx(ctx, i)) && tx(ctx, i, 2) === 'མི' && tx(ctx, i, 3) === 'ཡིན') {
-      out.push(over(ctx, 'VERB-NEG-02', 'auto', 'verb_negation', i + 2, i + 3, ['མེད', 'མི་འདུག'], `"Does not know" is ཤེས་${tx(ctx, i)}་མེད (or ཤེས་${tx(ctx, i)}་མི་འདུག), not ཤེས་${tx(ctx, i)}་མི་ཡིན: ཤེས is not something one decides to do.`));
+      out.push(over(ctx, 'VERB-NEG-02', 'auto', 'verb_negation', i + 2, i + 3, ['མེད', 'མི་འདུག', 'མ་རེད'], `"Does not know" is ཤེས་${tx(ctx, i)}་མེད (or ཤེས་${tx(ctx, i)}་མི་འདུག, ཤེས་${tx(ctx, i)}་མ་རེད), not ཤེས་${tx(ctx, i)}་མི་ཡིན: ཤེས is not something one decides to do.`));
+      continue;
+    }
+    // ཆོག "may", དགོས "need", གོ "understand", མཐོང "see" are not deliberate acts either: ཆོག་གི་མེད / ཆོག་གི་མ་རེད,
+    // never ཆོག་གི་མི་ཡིན (reviewer 2026-12-05; the reviewer writes གོ་ཡི)
+    if (NON_VOLITIONAL_NEG.has(v.t) && (CONNECTORS.has(tx(ctx, i)) || tx(ctx, i) === 'ཡི') && tx(ctx, i, 2) === 'མི' && tx(ctx, i, 3) === 'ཡིན') {
+      const c = tx(ctx, i);
+      out.push(over(ctx, 'VERB-NEG-02', 'auto', 'verb_negation', i + 2, i + 3, ['མེད', 'མ་རེད'], `The negative is ${v.t}་${c}་མེད (or ${v.t}་${c}་མ་རེད), not ${v.t}་${c}་མི་ཡིན: ${v.t} is not something one decides to do.`));
       continue;
     }
     // only after a real verb: བོད་ཀྱི་མི་ཡོད "there are people of Tibet" has a noun before the genitive

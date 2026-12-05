@@ -102,7 +102,8 @@ export const MOTION_TO = words('འགྲོ ཕྱིན སོང ཡོང �
 /** Motion verbs that take a starting point ("came from …"). */
 export const MOTION_FROM = words('ཡོང འོང ཕྱིན སླེབས ལོག ཐོན འབྱོར ཕེབས བྱོན');
 /** After a motion verb these make a noun, not a clause: འགྲོ་མཁན "goer", འགྲོ་ལམ "route", འགྲོ་གྲོན / འགྲོ་སོང "expenses". */
-export const MOTION_NOUN_ENDINGS = words('མཁན ལམ གྲོན སྟངས ལུགས');
+// WHY no མཁན: "those who go to school" still takes the la-don, སློབ་གྲྭར་འགྲོ་མཁན (reviewer 2026-12-05)
+export const MOTION_NOUN_ENDINGS = words('ལམ གྲོན སྟངས ལུགས');
 
 /** Adjective stems used for a comparison ("bigger than"). Distance words (རིང, ཉེ) are left out: they take ནས. */
 export const COMPARE_ADJECTIVES = words('ཆེ ཆུང མང ཉུང མཐོ དམའ ལེགས བཟང ཡག སྡུག རྒས གཞོན མགྱོགས དཀའ སླ ལྕི ཡང ཕྱུག དྲག ཞན');

@@ -131,6 +131,12 @@ const leadingShad: TibetanRule = {
       // WHY: a line that follows a line ending in a shad may be a wrapped "། །".
       if (/།\s*$/.test(ctx.text.slice(0, m.index))) continue;
       const at = m.index + m[1].length;
+      // WHY: after a line with no shad (a heading, a letter's greeting) the shad belongs to that line: ལོ་གསར་།
+      // (reviewer 2026-12-05: a heading may end in a shad). Offer moving it up; never delete it.
+      if (m.index > 0 && ctx.text[m.index - 1] === '\n') {
+        out.push(punct({ ruleId: 'PUNCT-10', action: 'flag', start: m.index - 1, end: at + 1, replacement: '།\n', options: ['།\n'], subtype: 'extra_shad', explanation: 'A shad (།) ends a line; this one seems to belong to the end of the line before.' }));
+        continue;
+      }
       out.push(punct({ ruleId: 'PUNCT-10', action: 'auto', start: at, end: m.index + m[0].length, replacement: '', subtype: 'extra_shad', explanation: 'A shad (།) ends a sentence; it is not written at the start.' }));
     }
     return out;

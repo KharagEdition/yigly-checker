@@ -319,12 +319,13 @@ describe('CASE-17: no la-don on a destination', () => {
     ['a place name', 'ཁོང་ལོ་རྗེས་མ་རྒྱ་གར་ཕེབས་ཀྱི་རེད།', 'CASE-17', 'གར', ['གར་ལ', 'གར་དུ']],
     ['"went" as the main verb', 'ཉི་མ་ཁ་སང་དགོན་པ་སོང་།', 'CASE-17', 'པ', ['པར', 'པ་ལ']],
     ['a purpose clause', 'ཨ་མ་ཚོད་མ་ཉོ་བ་ཕྱིན་སོང་།', 'CASE-17', 'བ', ['བར']],
+    // "those who go to school" still go somewhere (reviewer 2026-12-05)
+    ['before འགྲོ་མཁན', 'སློབ་གྲྭ་འགྲོ་མཁན་མང་པོ་འདུག', 'CASE-17', 'གྲྭ', ['གྲྭར', 'གྲྭ་ལ']],
   ])('flag: %s', (_n, input, id, flagged, options) => expectFlag(input, id, flagged, options));
 
   it.each([
     'ང་སློབ་གྲྭར་འགྲོ་གི་ཡིན།',
     'ང་ཚོ་ཕ་ཡུལ་དུ་ལོག་གི་ཡིན།',
-    'སློབ་གྲྭ་འགྲོ་མཁན་མང་པོ་འདུག', // "those who go to school"
     'ལམ་འགྲོ་ཡག་པོ་བྱུང་།', // ལམ་འགྲོ "luck"
     'སློབ་གྲྭའི་འགྲོ་སོང་ཆེན་པོ་རེད།', // འགྲོ་སོང "expenses"
     'མཁའ་འགྲོ་མ་ཞིག་ཕེབས་སོང་།', // dakini
