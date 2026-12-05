@@ -75,14 +75,8 @@
   "cases": 200000,
   "rustEqualsTsLookupForm": 200000,
   "firstDifferences": [],
-  "tsLookupFormNotFullNfc": 519,
-  "tsNotNfcExamples": [
-   "f97 f86 f35 f49 f35 fa3",
-   "f86 f39",
-   "fb7 f80 fab f86 f74",
-   "f86 f37 f86 f66 fa6 fa6",
-   "fba f7d f87 f18"
-  ]
+  "tsLookupFormNotFullNfc": 0,
+  "tsNotNfcExamples": []
  },
  "firstDifferences": []
 }

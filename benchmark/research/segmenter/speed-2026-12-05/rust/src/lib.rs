@@ -105,7 +105,15 @@ fn nfc_changes(c: u16) -> bool {
 }
 #[inline]
 fn is_reorderable(c: u16) -> bool {
-    (0x0f71..=0x0f84).contains(&c) || c == 0x0f18 || c == 0x0f19 || c == 0x0f35 || c == 0x0f37 || c == 0x0f39
+    (0x0f71..=0x0f84).contains(&c)
+        || c == 0x0f86
+        || c == 0x0f87
+        || c == 0x0fc6
+        || c == 0x0f18
+        || c == 0x0f19
+        || c == 0x0f35
+        || c == 0x0f37
+        || c == 0x0f39
 }
 
 /// Canonical combining class of the Tibetan marks (Unicode Character Database); 0 for everything else.

@@ -6,6 +6,7 @@ import fs from 'fs';
 import path from 'path';
 import { createSegmenter, getDefaultModel, isKnownWord, loadModel, segment, wordKey } from '../../src/utils/tibetan/segmenter';
 import type { Token } from '../../src/utils/tibetan/segmenter';
+import { lookupForm } from '../../src/utils/tibetan/segmenter/chars';
 import { GOLD } from './tibetan-segmenter.gold';
 
 const show = (toks: Token[]): string =>
@@ -266,6 +267,33 @@ describe('segment(): normalisation is for lookup only', () => {
     expect(a).toHaveLength(1);
     expect(a[0]).toMatchObject({ text: composed, known: true });
     expect(seg.segment(plain)[0].known).toBe(true);
+  });
+
+  it('finds a word whose marks U+0F86 / U+0F87 are typed in a different order (NFC reorders them)', () => {
+    // U+0F86/U+0F87 have combining class 230, U+0F74 has 132: NFC puts U+0F74 first.
+    for (const mark of ['྆', '྇']) {
+      const stored = 'ཀུ' + mark;
+      const typed = 'ཀ' + mark + 'ུ';
+      const seg = createSegmenter({ words: [stored] });
+      const toks = seg.segment(typed);
+      expect(toks).toHaveLength(1);
+      expect(toks[0]).toMatchObject({ text: typed, known: true });
+    }
+  });
+
+  it('lookupForm equals NFC for every Tibetan character and every pair after a letter', () => {
+    const cps: number[] = [];
+    for (let c = 0x0f00; c <= 0x0fff; c++) cps.push(c);
+    const bad: string[] = [];
+    for (const x of cps) {
+      const one = String.fromCharCode(x);
+      if (lookupForm(one) !== one.normalize('NFC')) bad.push(x.toString(16));
+      for (const y of cps) {
+        const s = String.fromCharCode(0x0f40, x, y);
+        if (lookupForm(s) !== s.normalize('NFC')) bad.push(`${x.toString(16)}+${y.toString(16)}`);
+      }
+    }
+    expect(bad).toEqual([]);
   });
 });
 
