@@ -51,3 +51,8 @@ It also reads the frequency column of the 2019 `entry_data/mgd.tsv` and `entry_d
 - A new source needs a line in `backend/src/utils/tibetan/segmenter/NOTICE.md` and a licence that allows
   commercial closed-source use.
 - After a rebuild, run `npx jest tests/unit/tibetan-segmenter.test.ts` in `backend/`.
+
+## A real-text test set
+
+`real-text-sheet.ts` makes a review sheet from real Tibetan writing (exported Yigly texts with research
+consent, or public text), and scores the segmenter against the corrected sheet. See [REAL-TEXT.md](REAL-TEXT.md).
