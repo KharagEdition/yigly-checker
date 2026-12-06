@@ -62,7 +62,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -325,6 +327,22 @@ private fun SuggestionStrip(model: KeyboardModel) = BoxWithConstraints(Modifier.
     val band = remember(model.suggestions, barHeight, cellWidth) {
         TibetanBand.of(model.suggestions.map { Pair(it.text, cellWidth) }, barHeight, barHeight * 0.6f, fill = 0.72f)
     }
+    // English suggestions share one size too: the one the longest needs to fit its cell, down to
+    // [SUGGESTION_MIN_SIZE] (below that it is ellipsized), so the three words look even.
+    val measurer = rememberTextMeasurer()
+    val count = model.suggestions.size.coerceAtLeast(1)
+    val labelWidth = with(density) { ((maxWidth - 1.dp * (count - 1)) / count - 8.dp).toPx() } * 0.92f
+    val latinSize = remember(model.suggestions, labelWidth) {
+        val widths = model.suggestions.filter { !it.text.hasTibetanScript() }.map { s ->
+            measurer.measure(
+                suggestionLabel(s),
+                TextStyle(fontSize = SUGGESTION_MAX_SIZE, fontWeight = if (s.isAutocorrect) FontWeight.SemiBold else FontWeight.Normal),
+                maxLines = 1,
+                softWrap = false
+            ).size.width.toFloat()
+        }
+        sharedLatinSize(widths, labelWidth, SUGGESTION_MAX_SIZE.value, SUGGESTION_MIN_SIZE.value).sp
+    }
     Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
         model.suggestions.forEachIndexed { index, suggestion ->
             if (index > 0) Box(Modifier.width(1.dp).height(22.dp).background(colors.keyText.copy(alpha = 0.25f)))
@@ -336,8 +354,9 @@ private fun SuggestionStrip(model: KeyboardModel) = BoxWithConstraints(Modifier.
                 contentAlignment = Alignment.Center
             ) {
                 FittedLabel(
-                    text = if (suggestion.kind == Suggestion.Kind.VERBATIM) "“${suggestion.text}”" else suggestion.text,
-                    maxSize = 16.sp,
+                    text = suggestionLabel(suggestion),
+                    // Tibetan: the band. English: the shared size, still shrinking past it if needed.
+                    maxSize = if (suggestion.text.hasTibetanScript()) SUGGESTION_MAX_SIZE else latinSize,
                     bold = suggestion.isAutocorrect,
                     color = colors.keyText,
                     band = band,
@@ -645,6 +664,11 @@ private fun KeySpec.usesLetterBand(): Boolean = style == KeyStyle.CHARACTER && a
 
 /** The smallest a long Latin suggestion shrinks to before it is ellipsized. */
 private val SUGGESTION_MIN_SIZE = 11.sp
+private val SUGGESTION_MAX_SIZE = 16.sp
+
+/** What the bar shows for a suggestion: the word, in quotes when it is what was typed. */
+private fun suggestionLabel(suggestion: Suggestion): String =
+    if (suggestion.kind == Suggestion.Kind.VERBATIM) "“${suggestion.text}”" else suggestion.text
 
 /** How long space is held, without sliding, before the keyboard picker opens. */
 private const val SPACE_HOLD_MILLIS = 600L

@@ -34,6 +34,14 @@ fun fittedLatinSize(widthAtMaxPx: Float, availablePx: Float, maxSp: Float, minSp
     return maxOf(minSp, minOf(maxSp, maxSp * availablePx / widthAtMaxPx))
 }
 
+/**
+ * One size for a group of Latin labels shown side by side (the suggestion bar), so they look even:
+ * the size the widest one needs ([fittedLatinSize] of each, the smallest), never under [minSp].
+ * [widthsAtMaxPx] are the labels' widths at [maxSp]; [maxSp] when there are none.
+ */
+fun sharedLatinSize(widthsAtMaxPx: List<Float>, availablePx: Float, maxSp: Float, minSp: Float): Float =
+    widthsAtMaxPx.minOfOrNull { fittedLatinSize(it, availablePx, maxSp, minSp) } ?: maxSp
+
 /** True when [text] has Tibetan letters, marks or punctuation (U+0F00–U+0FFF). */
 fun String.hasTibetanScript(): Boolean = any { it.code in 0x0F00..0x0FFF }
 
