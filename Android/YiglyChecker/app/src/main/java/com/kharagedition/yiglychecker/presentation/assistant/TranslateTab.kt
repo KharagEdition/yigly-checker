@@ -94,6 +94,7 @@ fun TranslateTab(
         return
     }
 
+    val compact = LocalAssistantCompact.current
     Column {
         LanguagePair(
             translate,
@@ -101,12 +102,12 @@ fun TranslateTab(
             onPickSource = { picking = PickerFor.SOURCE },
             onPickTarget = { picking = PickerFor.TARGET }
         )
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(if (compact) 6.dp else 12.dp))
 
         Box(
             modifier = Modifier
                 .weight(1f, fill = false)
-                .heightIn(min = 72.dp)
+                .heightIn(min = if (compact) 0.dp else 72.dp)
                 .verticalScroll(rememberScrollState())
         ) {
             Column {
@@ -124,7 +125,7 @@ fun TranslateTab(
         }
 
         WriteFailedNote(session)
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(if (compact) 6.dp else 10.dp))
         Row(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,

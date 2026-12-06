@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
@@ -73,12 +74,9 @@ fun HumanizeTab(
     val premium = !state.premiumRequired && controller.isPaidUser()
     val voiceReady = controller.canUseVoice(state.voice)
 
+    val compact = LocalAssistantCompact.current
     Column {
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.alpha(if (premium) 1f else 0.4f)
-        ) {
+        val chips: @Composable () -> Unit = {
             HumanizeVoice.entries.forEach { voice ->
                 VoiceChip(
                     label = stringResource(voice.labelRes()),
@@ -87,6 +85,19 @@ fun HumanizeTab(
                     onClick = { controller.selectVoice(voice) }
                 )
             }
+        }
+        if (compact) {
+            // Landscape: one row that scrolls sideways.
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.alpha(if (premium) 1f else 0.4f).horizontalScroll(rememberScrollState())
+            ) { chips() }
+        } else {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.alpha(if (premium) 1f else 0.4f)
+            ) { chips() }
         }
 
         if (premium && state.voice == HumanizeVoice.MY_VOICE && !voiceReady) {
@@ -108,12 +119,12 @@ fun HumanizeTab(
                 }
             }
         }
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(if (compact) 6.dp else 12.dp))
 
         Box(
             modifier = Modifier
                 .weight(1f, fill = false)
-                .heightIn(min = 72.dp)
+                .heightIn(min = if (compact) 0.dp else 72.dp)
                 .verticalScroll(rememberScrollState())
         ) {
             when {
@@ -150,7 +161,7 @@ fun HumanizeTab(
 
         if (premium) {
             WriteFailedNote(session)
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(if (compact) 6.dp else 10.dp))
             if (state.result == null || state.loading) {
                 PrimaryButton(
                     text = stringResource(R.string.a_humanize_action),

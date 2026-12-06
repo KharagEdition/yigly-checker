@@ -186,7 +186,9 @@ private fun IssueList(
         if (issues.none { it.id == expandedId }) expandedId = issues.firstOrNull()?.id
     }
 
-    Column {
+    val compact = LocalAssistantCompact.current
+    // Title, counts and thumbs: above the cards, or (compact) scrolling with them so the cards get the room.
+    val summary: @Composable () -> Unit = { Column {
         header?.invoke()
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -212,11 +214,15 @@ private fun IssueList(
         CheckFeedbackRow(controller, state)
         AddedNote(controller)
         Spacer(Modifier.height(6.dp))
+    } }
 
+    Column {
+        if (!compact) summary()
         LazyColumn(
             modifier = Modifier.weight(1f, fill = false),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+            if (compact) item(key = "summary") { summary() }
             items(issues, key = { it.id }) { issue ->
                 IssueCard(
                     issue = issue,
@@ -244,7 +250,7 @@ private fun IssueList(
         // Unsure places (a misspelt word with options) wait for the user's pick: not in Accept all.
         val sure = issues.count { !it.unsure }
         if (sure > 0) {
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(if (compact) 6.dp else 10.dp))
             SecondaryButton(
                 text = stringResource(R.string.a_accept_all, sure),
                 onClick = onAcceptAll,

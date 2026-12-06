@@ -25,6 +25,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -51,6 +52,13 @@ import com.kharagedition.yiglychecker.ui.theme.CardShape
 import com.kharagedition.yiglychecker.ui.theme.PrimaryButton
 import com.kharagedition.yiglychecker.ui.theme.bw
 import com.kharagedition.yiglychecker.ui.theme.textStyleFor
+
+/**
+ * True where the tabs get little height (the keyboard's ✨ panel in landscape, ~40 % of a phone's
+ * short side): controls take one row, the header scrolls with the results, and less room is kept
+ * empty, so the results scroll and the main buttons (Accept all, Use, Copy) stay on screen.
+ */
+val LocalAssistantCompact = staticCompositionLocalOf { false }
 
 /** The small blue rounded square with a "Y" that stands for the app (login, home; not the sheet). */
 @Composable

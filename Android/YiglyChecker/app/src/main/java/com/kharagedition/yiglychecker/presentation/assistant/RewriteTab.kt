@@ -15,6 +15,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
@@ -102,18 +108,27 @@ fun RewriteTab(
     // Tone styles use the daily words for Rewrite/Translate/Write; Improve is grammar and stays open.
     val extrasLock = remember(rewrite) { controller.extrasLock() }
 
+    val compact = LocalAssistantCompact.current
     Column {
-        ToneGrid(
-            selected = rewrite.mode,
-            extrasLocked = extrasLock != null,
-            onSelect = controller::selectRewriteMode
-        )
-        Spacer(Modifier.height(10.dp))
+        if (compact) {
+            ToneChips(
+                selected = rewrite.mode,
+                extrasLocked = extrasLock != null,
+                onSelect = controller::selectRewriteMode
+            )
+        } else {
+            ToneGrid(
+                selected = rewrite.mode,
+                extrasLocked = extrasLock != null,
+                onSelect = controller::selectRewriteMode
+            )
+        }
+        Spacer(Modifier.height(if (compact) 6.dp else 10.dp))
 
         Box(
             modifier = Modifier
                 .weight(1f, fill = false)
-                .heightIn(min = 72.dp)
+                .heightIn(min = if (compact) 0.dp else 72.dp)
                 .verticalScroll(rememberScrollState())
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -130,7 +145,7 @@ fun RewriteTab(
 
         val hasResult = rewrite.current != null && !rewrite.loading
         WriteFailedNote(session)
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(if (compact) 6.dp else 10.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -230,6 +245,41 @@ private fun ToneGrid(selected: RewriteMode, extrasLocked: Boolean, onSelect: (Re
                         modifier = Modifier.weight(1f)
                     )
                 }
+            }
+        }
+    }
+}
+
+/** Landscape: the nine styles in one row of chips that scrolls sideways (the selected one in view). */
+@Composable
+private fun ToneChips(selected: RewriteMode, extrasLocked: Boolean, onSelect: (RewriteMode) -> Unit) {
+    val state = rememberLazyListState()
+    LaunchedEffect(Unit) { state.scrollToItem(RewriteMode.entries.indexOf(selected).coerceAtLeast(0)) }
+    LazyRow(state = state, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        items(RewriteMode.entries) { mode ->
+            val isSelected = mode == selected
+            val enabled = !(mode.usesExtras && extrasLocked)
+            val content = if (isSelected && enabled) bw.paper else bw.ink2
+            Row(
+                modifier = Modifier
+                    .height(34.dp)
+                    .clip(CircleShape)
+                    .background(if (isSelected && enabled) bw.ink else bw.panel)
+                    .border(1.dp, if (isSelected && enabled) bw.ink else bw.line, CircleShape)
+                    .selectable(selected = isSelected, enabled = enabled, role = Role.Button, onClick = { onSelect(mode) })
+                    .alpha(if (enabled) 1f else 0.4f)
+                    .padding(horizontal = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(mode.icon(), contentDescription = null, tint = content, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    text = stringResource(mode.labelRes()),
+                    color = content,
+                    fontSize = 13.sp,
+                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                    maxLines = 1
+                )
             }
         }
     }

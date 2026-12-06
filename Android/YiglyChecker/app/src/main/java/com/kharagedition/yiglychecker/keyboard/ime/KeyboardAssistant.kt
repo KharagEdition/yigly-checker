@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import com.kharagedition.yiglychecker.presentation.assistant.LocalAssistantCompact
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -227,15 +229,20 @@ class KeyboardAssistant(
 
 /** The panel's body: the current tab's content, in the black-and-white look of docs/design/ASSISTANT.md. */
 @Composable
-fun KeyboardAssistantPanel(assistant: KeyboardAssistant, onUpgrade: () -> Unit, onClose: () -> Unit) {
+fun KeyboardAssistantPanel(assistant: KeyboardAssistant, compact: Boolean, onUpgrade: () -> Unit, onClose: () -> Unit) {
     BwTheme {
-        Box(Modifier.fillMaxSize().padding(start = 10.dp, end = 10.dp, top = 8.dp, bottom = 6.dp)) {
+        Box(
+            Modifier.fillMaxSize().padding(start = 10.dp, end = 10.dp, top = if (compact) 4.dp else 8.dp, bottom = if (compact) 4.dp else 6.dp)
+        ) {
             val blocker = assistant.blocker
             if (blocker != null) {
                 Text(blocker, fontSize = 13.sp, color = bw.ink2)
                 return@Box
             }
-            KeyboardAssistantTabs(assistant.controller, assistant::applyEdit, onUpgrade, onClose, acceptAllOnly = assistant.isSelection)
+            // Landscape: the panel is capped with the keys at half the screen (KeyboardSizing).
+            CompositionLocalProvider(LocalAssistantCompact provides compact) {
+                KeyboardAssistantTabs(assistant.controller, assistant::applyEdit, onUpgrade, onClose, acceptAllOnly = assistant.isSelection)
+            }
         }
     }
 }
