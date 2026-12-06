@@ -126,11 +126,32 @@ final class KeyboardOptionsTests: XCTestCase {
     func testNumberRowIsShorterAndOtherPagesKeepTheLetterPageHeight() {
         let letters = KeyboardSizing(numberRow: true, pageRows: 5, pageHasNumberRow: true, letterPageRows: 4)
         XCTAssertEqual(letters.keysHeight, 200 + 41 + 8, accuracy: 0.001)
-        // 123 has no number row but keeps the shape: its four rows stretch.
+        // A page without a number row keeps the shape: its rows stretch.
         let numbers = KeyboardSizing(numberRow: true, pageRows: 4, letterPageRows: 4)
         XCTAssertEqual(numbers.keysHeight, letters.keysHeight, accuracy: 0.001)
         XCTAssertEqual(numbers.stretch, 241.0 / 200.0, accuracy: 0.001)
         XCTAssertEqual(KeyboardSizing(pageRows: 4, letterPageRows: 4).stretch, 1)
+    }
+
+    func testEnglishSymbolPagesStartWithANumberRow() {
+        XCTAssertTrue(KeyboardSizing.pageHasNumberRow(page: .letters, english: true, numberRow: true))
+        XCTAssertFalse(KeyboardSizing.pageHasNumberRow(page: .letters, english: true, numberRow: false))
+        for page in [KeyboardPage.numbers, .symbols] {
+            XCTAssertTrue(KeyboardSizing.pageHasNumberRow(page: page, english: true, numberRow: false))
+            XCTAssertTrue(KeyboardSizing.pageHasNumberRow(page: page, english: true, numberRow: true))
+            XCTAssertFalse(KeyboardSizing.pageHasNumberRow(page: page, english: false, numberRow: true))
+        }
+    }
+
+    func testSymbolPagesKeepTheLetterPagesShape() {
+        // Number row on: digits + four rows, exactly the letter page.
+        let on = KeyboardSizing(numberRow: true, pageRows: 5, pageHasNumberRow: true, letterPageRows: 4)
+        XCTAssertEqual(on.keysHeight, on.pageHeight, accuracy: 0.001)
+        XCTAssertEqual(on.stretch, 1, accuracy: 0.001)
+        // Number row off: the symbol pages' own digit row fits in the four-row letter page.
+        let off = KeyboardSizing(pageRows: 5, pageHasNumberRow: true, letterPageRows: 4)
+        XCTAssertEqual(off.keysHeight, 208, accuracy: 0.001)
+        XCTAssertEqual(off.stretch, 200.0 / 241.0, accuracy: 0.001)
     }
 
     func testPanelsKeepFiveRowsAndTheAssistantIsTaller() {

@@ -282,8 +282,9 @@ private fun BarButton(icon: androidx.compose.ui.graphics.vector.ImageVector, des
     ) { Icon(icon, contentDescription = null, tint = kb.secondary, modifier = Modifier.size(22.dp)) }
 }
 
-/** The page shows the number row on top. */
-private fun hasNumberRow(model: KeyboardModel): Boolean = model.numberRow && model.page == KeyboardPage.LETTERS
+/** The page starts with a number row: letters with the setting on, the English symbol pages always. */
+private fun hasNumberRow(model: KeyboardModel): Boolean =
+    KeyboardSizing.pageHasNumberRow(model.page, model.script == TypingEngine.Script.ENGLISH, model.numberRow)
 
 /**
  * The keyboard's heights for what is on screen now ([KeyboardSizing]): rows of 50 dp times the
@@ -405,8 +406,9 @@ private fun KeysView(model: KeyboardModel, sizing: KeyboardSizing, rootCoordinat
         val rows = model.rows
         val unit = (maxWidth - KeyboardMetrics.sidePadding * 2) / 10
         val numberRow = hasNumberRow(model)
-        // A page with fewer rows than the letter page stretches its rows to the same height.
-        val stretch = ((maxHeight - 8.dp) / (sizing.pageHeight.dp - 8.dp)).coerceAtLeast(1f)
+        // Every page fills the letter page's height: fewer rows get taller, the English symbol
+        // pages' extra digit row (number row setting off) makes their rows shorter.
+        val stretch = (maxHeight - 8.dp) / (sizing.pageHeight.dp - 8.dp)
         val rowH = sizing.rowHeight.dp * stretch
         val numH = sizing.numberRowHeight.dp * stretch
         val inset = sizing.keyVerticalInset.dp

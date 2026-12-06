@@ -46,36 +46,56 @@ object EnglishLayout {
                 listOf(KeySpec("⌫", KeyAction.Backspace, 1.4, KeyStyle.FUNCTION)),
             bottomRow(KeySpec("123", KeyAction.Page(KeyboardPage.NUMBERS), 1.25, KeyStyle.FUNCTION), SCRIPT_LABEL, showGlobe, returnLabel)
         )
-        KeyboardPage.NUMBERS -> listOf(
-            "1234567890".map { KeySpec.char(it.toString()) },
-            listOf("-", "/", ":", ";", "(", ")", "$", "&", "@", "\"").map(KeySpec::char),
-            listOf(KeySpec("#+=", KeyAction.Page(KeyboardPage.SYMBOLS), 1.4, KeyStyle.FUNCTION)) +
-                listOf(".", ",", "?", "!", "'").map { KeySpec(it, KeyAction.Text(it), 1.44, id = "n:$it") } +
-                listOf(KeySpec("⌫", KeyAction.Backspace, 1.4, KeyStyle.FUNCTION)),
-            bottomRow(KeySpec("ABC", KeyAction.Page(KeyboardPage.LETTERS), 1.25, KeyStyle.FUNCTION), SCRIPT_LABEL, showGlobe, returnLabel)
+        KeyboardPage.NUMBERS -> symbolPage(
+            listOf("+", "×", "÷", "=", "/", "_", "<", ">", "[", "]"),
+            listOf("!", "@", "#", "$", "%", "^", "&", "*", "(", ")"),
+            KeySpec("1/2", KeyAction.Page(KeyboardPage.SYMBOLS), 1.4, KeyStyle.FUNCTION),
+            listOf("-", "'", "\"", ":", ";", ",", "?"),
+            showGlobe, returnLabel
         )
-        KeyboardPage.SYMBOLS -> listOf(
-            listOf("[", "]", "{", "}", "#", "%", "^", "*", "+", "=").map(KeySpec::char),
-            listOf("_", "\\", "|", "~", "<", ">", "€", "£", "¥", "•").map(KeySpec::char),
-            listOf(KeySpec("123", KeyAction.Page(KeyboardPage.NUMBERS), 1.4, KeyStyle.FUNCTION)) +
-                listOf(".", ",", "?", "!", "'").map { KeySpec(it, KeyAction.Text(it), 1.44, id = "s:$it") } +
-                listOf(KeySpec("⌫", KeyAction.Backspace, 1.4, KeyStyle.FUNCTION)),
-            bottomRow(KeySpec("ABC", KeyAction.Page(KeyboardPage.LETTERS), 1.25, KeyStyle.FUNCTION), SCRIPT_LABEL, showGlobe, returnLabel)
+        KeyboardPage.SYMBOLS -> symbolPage(
+            listOf("`", "~", "\\", "|", "{", "}", "€", "£", "¥", "₹"),
+            listOf("°", "•", "○", "●", "□", "■", "♤", "♡", "◇", "♧"),
+            KeySpec("2/2", KeyAction.Page(KeyboardPage.NUMBERS), 1.4, KeyStyle.FUNCTION),
+            listOf("☆", "▪", "¤", "«", "»", "¡", "¿"),
+            showGlobe, returnLabel
         )
     }
 
     /**
+     * The two symbol pages (1/2 and 2/2) have the letter page's grid, so 123 does not change the
+     * keyboard's shape: the digits on top (sized as the number row), two rows of ten, a row of seven
+     * between the page key and ⌫ (the widths of ⇧ z…m ⌫), and the letters' bottom row with ABC.
+     * Every symbol the earlier pages had is on one of them, "." in the bottom row.
+     */
+    private fun symbolPage(
+        first: List<String>, second: List<String>, pageKey: KeySpec, third: List<String>,
+        showGlobe: Boolean, returnLabel: String
+    ): KeyRows = listOf(
+        "1234567890".map { KeySpec.char(it.toString()) },
+        first.map(KeySpec::char),
+        second.map(KeySpec::char),
+        listOf(pageKey) + third.map(KeySpec::char) + listOf(KeySpec("⌫", KeyAction.Backspace, 1.4, KeyStyle.FUNCTION)),
+        bottomRow(KeySpec("ABC", KeyAction.Page(KeyboardPage.LETTERS), 1.25, KeyStyle.FUNCTION), SCRIPT_LABEL, showGlobe, returnLabel, period = true)
+    )
+
+    /**
      * Shared bottom row: page key, 🌐 (only when the system asks for it), script key, space, return.
      * Without the globe (Android, where the navigation bar switches keyboards) comma and period sit
-     * either side of space, as on Samsung's and Gboard's keyboards.
+     * either side of space, as on Samsung's and Gboard's keyboards. With the globe, [period] puts a
+     * "." after space (the symbol pages, where it is the only period).
      */
-    fun bottomRow(pageKey: KeySpec, scriptLabel: String, showGlobe: Boolean, returnLabel: String, spaceLabel: String = "space"): List<KeySpec> {
+    fun bottomRow(
+        pageKey: KeySpec, scriptLabel: String, showGlobe: Boolean, returnLabel: String,
+        spaceLabel: String = "space", period: Boolean = false
+    ): List<KeySpec> {
         val row = ArrayList<KeySpec>()
         row.add(pageKey)
         if (showGlobe) row.add(KeySpec("🌐", KeyAction.NextKeyboard, 1.25, KeyStyle.FUNCTION))
         row.add(KeySpec(scriptLabel, KeyAction.SwitchScript, 1.25, KeyStyle.FUNCTION))
         if (showGlobe) {
-            row.add(KeySpec(spaceLabel, KeyAction.Space, 4.5, id = "space"))
+            row.add(KeySpec(spaceLabel, KeyAction.Space, if (period) 3.5 else 4.5, id = "space"))
+            if (period) row.add(KeySpec(".", KeyAction.Text("."), 1.0, id = "b:."))
             row.add(KeySpec(returnLabel, KeyAction.Return, 1.75, KeyStyle.PRIMARY, id = "return"))
         } else {
             row.add(KeySpec(",", KeyAction.Text(","), 1.0, id = "b:,"))

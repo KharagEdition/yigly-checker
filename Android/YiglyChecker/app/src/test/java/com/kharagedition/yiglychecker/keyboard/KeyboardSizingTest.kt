@@ -2,7 +2,9 @@ package com.kharagedition.yiglychecker.keyboard
 
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardSizing
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardSizing.Body
+import com.kharagedition.yiglychecker.keyboard.core.KeyboardPage
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -31,6 +33,37 @@ class KeyboardSizingTest {
         assertEquals(44f, assistant.barHeight, eps)
         assertEquals(5f, assistant.keyVerticalInset, eps)
         assertEquals(1f, assistant.labelScale, eps)
+    }
+
+    @Test
+    fun englishSymbolPagesStartWithANumberRow() {
+        assertTrue(KeyboardSizing.pageHasNumberRow(KeyboardPage.LETTERS, english = true, numberRowSetting = true))
+        assertFalse(KeyboardSizing.pageHasNumberRow(KeyboardPage.LETTERS, english = true, numberRowSetting = false))
+        for (page in listOf(KeyboardPage.NUMBERS, KeyboardPage.SYMBOLS)) {
+            assertTrue(KeyboardSizing.pageHasNumberRow(page, english = true, numberRowSetting = false))
+            assertTrue(KeyboardSizing.pageHasNumberRow(page, english = true, numberRowSetting = true))
+            assertFalse(KeyboardSizing.pageHasNumberRow(page, english = false, numberRowSetting = true))
+        }
+    }
+
+    @Test
+    fun symbolPagesHaveTheLetterPagesRowsWhenTheNumberRowIsOn() {
+        // Same rows as the letters (digits + 4): the same heights, nothing stretched, in both orientations.
+        for (land in listOf(null, phoneLandscape)) {
+            val symbols = KeyboardSizing(numberRow = true, pageRows = 5, pageHasNumberRow = true, letterPageRows = 4, landscapeScreenHeight = land)
+            assertEquals(symbols.pageHeight, symbols.keysHeight, eps)
+            assertEquals(1f, symbols.stretch, eps)
+        }
+    }
+
+    @Test
+    fun symbolPagesFitTheLetterPageWhenTheNumberRowIsOff() {
+        val letters = KeyboardSizing(pageRows = 4, letterPageRows = 4)
+        val symbols = KeyboardSizing(pageRows = 5, pageHasNumberRow = true, letterPageRows = 4)
+        assertEquals(letters.keysHeight, symbols.keysHeight, eps)
+        assertEquals(200f / 241f, symbols.stretch, eps)
+        val landscape = symbols.copy(landscapeScreenHeight = phoneLandscape)
+        assertEquals(letters.copy(landscapeScreenHeight = phoneLandscape).totalHeight, landscape.totalHeight, eps)
     }
 
     @Test
