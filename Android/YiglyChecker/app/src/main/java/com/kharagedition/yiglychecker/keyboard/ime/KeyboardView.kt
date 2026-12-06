@@ -249,7 +249,11 @@ private fun TopBar(model: KeyboardModel, assistant: KeyboardAssistant, modifier:
                 else -> SuggestionStrip(model)
             }
         }
-        if (!showing) {
+        // Like Gboard: while a word is being typed its completions and fixes (or the Wylie preview)
+        // get the bar's whole width, and the 📋 😊 ⚙ buttons come back between words (empty bar or
+        // short next-word guesses), so they stay in reach. A page they opened keeps its way back.
+        val barBusy = model.suggestions.any { it.kind != Suggestion.Kind.PREDICTION } || model.wylieBuffer.isNotEmpty()
+        if (!showing && (!barBusy || model.showingClipboard || model.showingEmoji)) {
             BarButton(
                 icon = if (model.showingClipboard) Icons.Filled.Keyboard else Icons.Filled.ContentPaste,
                 description = if (model.showingClipboard) stringResource(R.string.kb_cd_back_to_keyboard) else stringResource(R.string.kb_clipboard_title)
@@ -338,6 +342,8 @@ private fun SuggestionStrip(model: KeyboardModel) = BoxWithConstraints(Modifier.
                     color = colors.keyText,
                     band = band,
                     fillWidth = 0.92f,
+                    // A long English word shrinks to fit before it is cut ("transac…").
+                    minSize = SUGGESTION_MIN_SIZE,
                     modifier = Modifier.padding(horizontal = 4.dp)
                 )
             }
@@ -636,6 +642,9 @@ private fun KeyPopupOverlay(press: KeyPressState) {
 
 /** Character keys that type text share the page's letter size; space, return and function keys don't. */
 private fun KeySpec.usesLetterBand(): Boolean = style == KeyStyle.CHARACTER && action is KeyAction.Text
+
+/** The smallest a long Latin suggestion shrinks to before it is ellipsized. */
+private val SUGGESTION_MIN_SIZE = 11.sp
 
 /** How long space is held, without sliding, before the keyboard picker opens. */
 private const val SPACE_HOLD_MILLIS = 600L

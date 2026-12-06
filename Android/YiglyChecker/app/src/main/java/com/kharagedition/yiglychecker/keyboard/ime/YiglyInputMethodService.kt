@@ -37,6 +37,7 @@ import com.kharagedition.yiglychecker.keyboard.core.FieldPrivacy
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardField
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardSettings
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardTheme
+import com.kharagedition.yiglychecker.keyboard.core.ReturnKey
 import com.kharagedition.yiglychecker.keyboard.core.Throttle
 import com.kharagedition.yiglychecker.keyboard.core.TypingEngine
 import com.kharagedition.yiglychecker.service.GrammarAccessibilityService
@@ -293,19 +294,9 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
     // holding space opens the picker.
     override val needsInputModeSwitchKey: Boolean get() = false
 
+    /** Same rule as the action the key performs ([InputConnectionDocument.insertText]): [ReturnKey]. */
     override val returnKeyLabel: String
-        get() {
-            val info = currentInputEditorInfo ?: return "return"
-            if (info.imeOptions and EditorInfo.IME_FLAG_NO_ENTER_ACTION != 0) return "return"
-            return when (info.imeOptions and EditorInfo.IME_MASK_ACTION) {
-                EditorInfo.IME_ACTION_GO -> "go"
-                EditorInfo.IME_ACTION_SEARCH -> "search"
-                EditorInfo.IME_ACTION_SEND -> "send"
-                EditorInfo.IME_ACTION_DONE -> "done"
-                EditorInfo.IME_ACTION_NEXT -> "next"
-                else -> "return"
-            }
-        }
+        get() = ReturnKey.label(currentInputEditorInfo?.imeOptions ?: 0)
 
     override fun advanceToNextInputMode() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {

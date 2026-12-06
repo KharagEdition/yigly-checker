@@ -4,20 +4,35 @@ import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.Typeface
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.sp
+
+/**
+ * The size, in sp, a one-line Latin label is drawn at so it fits [availablePx]: [maxSp] when it fits,
+ * else shrunk in proportion, but never under [minSp] (then it is ellipsized). [widthAtMaxPx] is the
+ * label's width at [maxSp].
+ */
+fun fittedLatinSize(widthAtMaxPx: Float, availablePx: Float, maxSp: Float, minSp: Float): Float {
+    if (widthAtMaxPx <= availablePx || widthAtMaxPx <= 0f || availablePx <= 0f) return maxSp
+    return maxOf(minSp, minOf(maxSp, maxSp * availablePx / widthAtMaxPx))
+}
 
 /** True when [text] has Tibetan letters, marks or punctuation (U+0F00–U+0FFF). */
 fun String.hasTibetanScript(): Boolean = any { it.code in 0x0F00..0x0FFF }
@@ -89,7 +104,9 @@ data class TibetanBand(val sizePx: Float, val baselineFromCentrePx: Float) {
  *   a label wider than [fillWidth] of its box shrinks on the same baseline;
  * - without one, at [maxSize], shrunk to fit and centred on its own outline (one-off labels such as
  *   the long-press cells and the key balloon).
- * Latin labels keep ordinary text layout, so their baselines line up as on the stock keyboard.
+ * Latin labels keep ordinary text layout, so their baselines line up as on the stock keyboard. With
+ * [minSize] (the suggestion bar), a Latin label too wide for [fillWidth] of its box shrinks, down to
+ * [minSize], before it is ellipsized.
  */
 @Composable
 fun FittedLabel(
@@ -100,8 +117,13 @@ fun FittedLabel(
     bold: Boolean = false,
     band: TibetanBand? = null,
     fillWidth: Float = 0.86f,
-    fillHeight: Float = 0.8f
+    fillHeight: Float = 0.8f,
+    minSize: TextUnit? = null
 ) {
+    if (!text.hasTibetanScript() && minSize != null) {
+        ShrinkingLatinLabel(text, color, maxSize, minSize, modifier, bold, fillWidth)
+        return
+    }
     if (!text.hasTibetanScript()) {
         Text(
             text,
@@ -161,5 +183,36 @@ fun FittedLabel(
         val x = size.width / 2f - (bounds.left + bounds.width() / 2f)
         val y = size.height / 2f - (bounds.top + bounds.height() / 2f)
         canvas.drawText(text, x, y, paint)
+    }
+}
+
+/** A one-line Latin label that shrinks to fit its box (down to [minSize]) before it is ellipsized. */
+@Composable
+private fun ShrinkingLatinLabel(
+    text: String,
+    color: Color,
+    maxSize: TextUnit,
+    minSize: TextUnit,
+    modifier: Modifier,
+    bold: Boolean,
+    fillWidth: Float
+) {
+    val measurer = rememberTextMeasurer()
+    val weight = if (bold) FontWeight.SemiBold else FontWeight.Normal
+    BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
+        val available = if (constraints.hasBoundedWidth) constraints.maxWidth * fillWidth else Float.MAX_VALUE
+        val size = remember(text, bold, maxSize, minSize, available) {
+            val width = measurer.measure(text, TextStyle(fontSize = maxSize, fontWeight = weight), maxLines = 1, softWrap = false).size.width
+            fittedLatinSize(width.toFloat(), available, maxSize.value, minSize.value).sp
+        }
+        Text(
+            text,
+            fontSize = size,
+            fontWeight = weight,
+            color = color,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }

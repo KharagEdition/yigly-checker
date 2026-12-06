@@ -199,7 +199,7 @@ public final class TypingEngine {
     /// The app's `autocorrect` setting (KeyboardSettings.Key.autocorrect), read on each use
     /// so the switch applies without reloading the keyboard; never in a private field.
     private var autocorrectOn: Bool {
-        privacy.maySuggest && (settings.object(forKey: KeyboardSettings.Key.autocorrect) as? Bool ?? true)
+        privacy.mayAutocorrect && (settings.object(forKey: KeyboardSettings.Key.autocorrect) as? Bool ?? true)
     }
 
     private func observeCommit(_ text: String, context: TypingContext) {
@@ -381,6 +381,11 @@ public final class TypingEngine {
             suggestions = tibetan?.suggestions(for: .tibetan(textBeforeCursor: before)) ?? []
         case .tibetan:
             suggestions = []
+        }
+        // Where autocorrect is off for the field (autocorrection .no), no word is marked as the
+        // one space will type.
+        if !privacy.mayAutocorrect {
+            suggestions = suggestions.map { Suggestion($0.text, kind: $0.kind, isAutocorrect: false) }
         }
     }
 }

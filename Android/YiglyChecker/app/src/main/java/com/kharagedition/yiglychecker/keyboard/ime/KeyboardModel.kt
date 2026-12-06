@@ -50,6 +50,12 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
     var subjoinArmed by mutableStateOf(engine.subjoinArmed); private set
     var suggestions by mutableStateOf(engine.suggestions); private set
     var wylieBuffer by mutableStateOf(engine.wylieBuffer); private set
+    /**
+     * The Return key's label for the current field (search, send…), re-read on [refresh]: Compose
+     * only redraws the keys for state it watches, so a label read straight from the host stayed the
+     * last field's ("search" in a chat box).
+     */
+    var returnLabel by mutableStateOf("return"); private set
     var showingAssistant by mutableStateOf(false)
     /** The emoji page is showing instead of the keys. */
     var showingEmoji by mutableStateOf(false)
@@ -115,7 +121,6 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
     private val baseRows: KeyRows
         get() {
             val globe = host?.needsInputModeSwitchKey ?: true
-            val returnLabel = host?.returnKeyLabel ?: "return"
             return when (script) {
                 TypingEngine.Script.ENGLISH -> EnglishLayout.rows(page, globe, returnLabel)
                 TypingEngine.Script.TIBETAN ->
@@ -235,6 +240,8 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
     fun refresh() {
         engine.refresh()
         sync()
+        val label = host?.returnKeyLabel ?: "return"
+        if (returnLabel != label) returnLabel = label
     }
 
     /** Repeats backspace while the key is held. */

@@ -206,7 +206,7 @@ class TypingEngine(
     }
 
     private fun autocorrectOn(): Boolean =
-        privacy.maySuggest && (settings.getBoolean(KeyboardSettings.Key.AUTOCORRECT) ?: true)
+        privacy.mayAutocorrect && (settings.getBoolean(KeyboardSettings.Key.AUTOCORRECT) ?: true)
 
     private fun observeCommit(text: String, context: TypingContext) {
         if (!privacy.mayLearn) return
@@ -380,12 +380,15 @@ class TypingEngine(
             if (sentenceStart) shift = Shift.ONCE
         }
 
-        suggestions = when {
+        val found = when {
             !privacy.maySuggest -> emptyList()
             script == Script.ENGLISH -> english.suggestions(TypingContext.of(before))
             page == KeyboardPage.LETTERS && wylieBuffer.isEmpty() ->
                 tibetan?.suggestions(TibetanText.typingContext(before)) ?: emptyList()
             else -> emptyList()
         }
+        // Where autocorrect is off for the field (no-suggestions flag), no word is marked as the
+        // one space will type.
+        suggestions = if (privacy.mayAutocorrect) found else found.map { if (it.isAutocorrect) it.copy(isAutocorrect = false) else it }
     }
 }

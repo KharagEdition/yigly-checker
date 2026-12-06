@@ -7,8 +7,11 @@ package com.kharagedition.yiglychecker.keyboard.core
  *
  * - Password fields (text, web, visible and number passwords): nothing is learned, no suggestions
  *   or autocorrect, and nothing is read for or sent to the server.
- * - `IME_FLAG_NO_PERSONALIZED_LEARNING` (incognito tabs, banking apps) and
- *   `TYPE_TEXT_FLAG_NO_SUGGESTIONS`: nothing is learned or sent; suggestions follow the flag.
+ * - `IME_FLAG_NO_PERSONALIZED_LEARNING` (incognito tabs, banking apps): nothing is learned or sent;
+ *   suggestions and autocorrect stay.
+ * - `TYPE_TEXT_FLAG_NO_SUGGESTIONS` (chat boxes in games, some AI apps): nothing is learned or sent
+ *   and nothing is autocorrected, but the suggestion bar still shows, as on Samsung's keyboard; its
+ *   words come from the keyboard's own on-device dictionaries.
  * - Number and phone fields (PINs, one-time codes, card numbers, phone numbers): nothing is
  *   learned or sent, as iOS does for number pads.
  */
@@ -20,8 +23,11 @@ data class FieldPrivacy(
     /** Words typed here may be remembered (learned words, the Tibetan personal lexicon). */
     val mayLearn: Boolean get() = !isPassword && !noLearning && !noSuggestions
 
-    /** The suggestion bar and autocorrect may run. */
-    val maySuggest: Boolean get() = !isPassword && !noSuggestions
+    /** The suggestion bar may show (on-device only; tapping a word teaches it only when [mayLearn]). */
+    val maySuggest: Boolean get() = !isPassword
+
+    /** A typed word may be replaced by the bar's correction when it ends. */
+    val mayAutocorrect: Boolean get() = !isPassword && !noSuggestions
 
     /** The field's text may be read and sent for a check, rewrite or translation. */
     val maySend: Boolean get() = mayLearn
