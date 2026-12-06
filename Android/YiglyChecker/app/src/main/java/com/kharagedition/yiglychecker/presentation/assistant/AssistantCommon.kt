@@ -195,7 +195,25 @@ fun ResultCard(
         .background(bw.panel)
         .border(if (selected) 1.5.dp else 1.dp, if (selected) bw.ink else bw.line, BwSmallShape)
     val clickable = if (onClick != null) Modifier.selectable(selected = selected, role = Role.RadioButton, onClick = onClick) else Modifier
-    Column(base.then(clickable).padding(horizontal = 14.dp, vertical = 12.dp), content = content)
+    val vertical = if (LocalAssistantCompact.current) 8.dp else 12.dp
+    Column(base.then(clickable).padding(horizontal = 14.dp, vertical = vertical), content = content)
+}
+
+/**
+ * A result's text and its 👍 / 👎: the thumbs under the text, or (compact) beside it, so the card is a
+ * row shorter and the result fits above the pinned buttons.
+ */
+@Composable
+fun ColumnScope.ResultBody(text: @Composable (Modifier) -> Unit, thumbs: @Composable (Modifier) -> Unit) {
+    if (LocalAssistantCompact.current) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+            text(Modifier.weight(1f))
+            thumbs(Modifier)
+        }
+    } else {
+        text(Modifier)
+        thumbs(Modifier.align(Alignment.End))
+    }
 }
 
 /**

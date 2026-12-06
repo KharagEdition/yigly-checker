@@ -7,7 +7,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -199,8 +198,10 @@ private fun ResultArea(
             // Improve is a small edit, so what changed is worth marking.
             val changed = remember(originalText, result) { TextDiff.changedRanges(originalText, result) }
             ResultCard(selected = true) {
-                HighlightedText(text = result, changed = changed, modifier = Modifier.fillMaxWidth())
-                ResultThumbs(controller, rewrite, 0)
+                ResultBody(
+                    text = { m -> HighlightedText(text = result, changed = changed, modifier = m.fillMaxWidth()) },
+                    thumbs = { m -> ResultThumbs(controller, rewrite, 0, m) }
+                )
             }
         }
         else -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -211,22 +212,24 @@ private fun ResultArea(
                     onClick = { controller.selectVersion(i) },
                     modifier = Modifier.semantics { contentDescription = "$label. $version" }
                 ) {
-                    Text(version, style = resultStyle(version), color = bw.ink)
-                    ResultThumbs(controller, rewrite, i)
+                    ResultBody(
+                        text = { m -> Text(version, style = resultStyle(version), color = bw.ink, modifier = m) },
+                        thumbs = { m -> ResultThumbs(controller, rewrite, i, m) }
+                    )
                 }
             }
         }
     }
 }
 
-/** 👍 / 👎 at the foot of a result card, for version [index]. */
+/** 👍 / 👎 on a result card, for version [index]. */
 @Composable
-private fun ColumnScope.ResultThumbs(controller: AssistantController, rewrite: RewriteState, index: Int) {
+private fun ResultThumbs(controller: AssistantController, rewrite: RewriteState, index: Int, modifier: Modifier) {
     val feedback = controller.feedback ?: return
     FeedbackThumbs(
         feedback,
         remember(rewrite.origin, rewrite.results, index) { controller.rewriteTarget(index) },
-        modifier = Modifier.align(Alignment.End)
+        modifier = modifier
     )
 }
 

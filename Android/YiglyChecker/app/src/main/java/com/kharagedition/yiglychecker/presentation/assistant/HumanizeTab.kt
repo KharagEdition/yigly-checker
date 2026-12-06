@@ -146,14 +146,14 @@ fun HumanizeTab(
                 state.loading -> SkeletonCards(1)
                 state.result != null -> ResultCard(selected = true) {
                     val result = state.result.orEmpty()
-                    Text(result, style = resultStyle(result), color = bw.ink)
-                    controller.feedback?.let { feedback ->
-                        FeedbackThumbs(
-                            feedback,
-                            remember(state.origin, state.result) { controller.humanizeTarget() },
-                            modifier = Modifier.align(Alignment.End)
-                        )
-                    }
+                    ResultBody(
+                        text = { m -> Text(result, style = resultStyle(result), color = bw.ink, modifier = m) },
+                        thumbs = { m ->
+                            controller.feedback?.let { feedback ->
+                                FeedbackThumbs(feedback, remember(state.origin, state.result) { controller.humanizeTarget() }, modifier = m)
+                            }
+                        }
+                    )
                 }
                 else -> SheetHint(stringResource(R.string.a_humanize_hint))
             }
