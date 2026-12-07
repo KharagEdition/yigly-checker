@@ -32,6 +32,7 @@ import { validate } from '../../middleware/validate.middleware';
 import { updateProfileSchema, type UpdateProfileDto } from './profile.schema';
 import { getDictionaryQuerySchema, updateDictionarySchema, type UpdateDictionaryDto } from './dictionary.schema';
 import { dictionaryWordLimit } from '../../domain/plans';
+import { activeGrantUntil } from '../../domain/premium-grants';
 import { dictionaryRepository } from '../../repositories/dictionary.repository';
 import { aiPreferencesRepository } from '../../repositories/ai-preferences.repository';
 import { updateAiPreferencesSchema, type UpdateAiPreferencesDto } from '../assist/ai-preferences.schema';
@@ -197,6 +198,8 @@ router.get('/me', async (req, res, next) => {
         tier: access.tier,
         plan: access.plan,
         unlimited: access.unlimited,
+        // End of Premium from a Play purchase or a reward (null: none running). The plan above already includes it.
+        premiumGrantUntil: activeGrantUntil(user?.premiumGrants),
         picture: user?.photoUrl ?? null,
         memberSince: user?.createdAt?.toDate?.().toISOString() ?? null,
         emailVerified: user?.emailVerified ?? true,

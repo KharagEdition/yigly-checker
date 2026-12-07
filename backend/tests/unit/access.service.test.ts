@@ -58,6 +58,20 @@ describe('accessService', () => {
     expect((await accessService.getAccess('u1')).tier).toBe('free');
   });
 
+  it('gives Premium while a Play or reward grant runs, and drops it after the grant ends', async () => {
+    const future = new Date(Date.now() + 86_400_000).toISOString();
+    mockUserGet.mockResolvedValue(user({ tier: 'free', premiumGrants: { 'play:x': { source: 'play', until: future, updatedAt: '' } } }));
+    expect((await accessService.getAccess('u1')).plan).toBe('premium');
+    accessService.invalidate('u1');
+    mockUserGet.mockResolvedValue(user({ tier: 'free', premiumGrants: { 'play:x': { source: 'play', until: '2020-01-01T00:00:00.000Z', updatedAt: '' } } }));
+    expect((await accessService.getAccess('u1')).plan).toBe('free');
+  });
+
+  it('an ended grant never lowers Premium the user has from their own tier', async () => {
+    mockUserGet.mockResolvedValue(user({ tier: 'premium', premiumGrants: { 'play:x': { source: 'play', until: '2020-01-01T00:00:00.000Z', updatedAt: '' } } }));
+    expect((await accessService.getAccess('u1')).plan).toBe('premium');
+  });
+
   it("applies the user's group", async () => {
     mockUserGet.mockResolvedValue(user({ groupId: 'qa-team' }));
     mockGroupGet.mockResolvedValue({ id: 'qa-team', limits: { tokensPerDay: null }, tier: 'paid' });

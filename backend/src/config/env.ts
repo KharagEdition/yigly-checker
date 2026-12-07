@@ -187,6 +187,21 @@ const envSchema = z.object({
     z.string().min(32, 'CACHE_KEY_SECRET must be at least 32 characters').optional(),
   ),
 
+  // Google Play Billing (docs/billing/PLAY-BILLING-POLICY.md, modules/billing). Until the service-account
+  // key is set, the billing routes answer 503 "billing not configured" and nothing else changes.
+  GOOGLE_PLAY_PACKAGE_NAME: z.string().default('com.kharagedition.yiglychecker'),
+  // The service account's JSON key (or that JSON in base64). Needs "View financial data" and
+  // "Manage orders and subscriptions" in Play Console. Never commit it; never log it.
+  GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: z.string().optional(),
+  // Comma-separated subscription product ids that mean Premium (Play Console → Subscriptions).
+  GOOGLE_PLAY_PREMIUM_PRODUCT_IDS: z.string().default('yigly_premium'),
+  // Secret in the Pub/Sub push URL for Real-time Developer Notifications
+  // (…/v1/billing/play/rtdn?token=<this>). Unset = the notification route answers 404.
+  GOOGLE_PLAY_RTDN_TOKEN: z.preprocess(
+    (v) => (v === '' ? undefined : v),
+    z.string().min(32, 'GOOGLE_PLAY_RTDN_TOKEN must be at least 32 characters').optional(),
+  ),
+
   // AI Fallback — enable/disable fallback to backup model on primary failure
   AI_FALLBACK_ENABLED: z.string().transform(val => val === 'true').default('true'),
 

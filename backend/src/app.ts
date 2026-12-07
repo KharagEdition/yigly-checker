@@ -11,6 +11,7 @@ import { requestIdMiddleware } from './middleware/request-id.middleware';
 
 // Routers
 import authRouter from './modules/auth/auth.router';
+import billingRouter from './modules/billing/billing.router';
 import adminRouter from './modules/admin/admin.router';
 import contentRouter from './modules/content/content.router';
 import documentRouter from './modules/document/document.router';
@@ -192,6 +193,7 @@ app.use('/admin', adminRouter);
 
 app.use(ANALYTICS_API_PREFIX, analyticsAdminRouter); // staff dashboard (Firebase ID token + staff role)
 app.use('/v1/auth', authRouter);
+app.use('/v1/billing', billingRouter); // Google Play purchases and Google's notifications
 app.use('/v1/content', contentRouter);
 app.use('/v1/events', eventsRouter); // product analytics from web and apps
 app.use('/v1/feedback', feedbackRouter); // thumbs up/down and problem reports
