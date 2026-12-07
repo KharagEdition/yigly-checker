@@ -74,6 +74,13 @@ public enum APIError: Error, Equatable, LocalizedError {
         if case .server(let code, _, _, _) = self { return code == "PREMIUM_REQUIRED" }
         return false
     }
+
+    /// 422 LANGUAGE_NOT_AVAILABLE: the AI actions are not on for Tibetan yet (waiting for a native
+    /// reviewer). Shown as a notice with no retry; nothing was charged.
+    public var isLanguageNotAvailable: Bool {
+        if case .server(let code, _, _, _) = self { return code == "LANGUAGE_NOT_AVAILABLE" }
+        return false
+    }
 }
 
 /// 503 `RULES_BUSY` from `POST /v1/grammar/quick`: the server's English rules (one Harper worker)

@@ -1186,3 +1186,21 @@
 "Your text is sent over an encrypted connection to be checked. Documents you save are stored in your account so you can open them on your devices, and you can delete them, or your whole account, at any time. Fields marked private, such as passwords, are never read." = "ཁྱེད་ཀྱི་ཡི་གེ་ཞིབ་བཤེར་ཆེད་གསང་སྦས་ཅན་གྱི་འབྲེལ་ལམ་བརྒྱུད་ནས་གཏོང་། ཁྱེད་ཀྱིས་ཉར་བའི་ཡིག་ཆ་རྣམས་ཁྱེད་ཀྱི་ཐོ་ཁོངས་ནང་ཉར་བས་ཁྱེད་ཀྱི་སྒྲིག་ཆས་གང་ནས་ཀྱང་ཁ་ཕྱེ་ཐུབ། ཡིག་ཆ་དང་ཐོ་ཁོངས་ཧྲིལ་པོ་དུས་ནམ་ཡིན་ཡང་སུབ་ཆོག གསང་ཚིག་ལྟ་བུའི་སྒེར་གྱི་ས་སྒོ་རྣམས་ནམ་ཡང་མི་ཀློག";
 "What languages are supported?" = "སྐད་ཡིག་གང་རྣམས་ལག་ལེན་ཆོག";
 "Yigly checks Tibetan and English, and can translate between them and other languages." = "Yigly ཡིས་བོད་ཡིག་དང་དབྱིན་ཡིག་ཞིབ་བཤེར་བྱེད་ཅིང་། དེ་གཉིས་དང་སྐད་ཡིག་གཞན་དག་བར་ཡིག་སྒྱུར་ཡང་བྱེད་ཐུབ།";
+
+/* Keyboard ✨ Reply tab (A1). Tibetan: AI draft 2026-12-07, needs native review. */
+"Reply" = "ལན་འདེབས།";
+"Positive" = "ལེགས་ཕྱོགས།";
+"Neutral" = "བར་མ།";
+"Decline politely" = "ཞི་འཇམ་ངང་ཁས་མི་ལེན།";
+"Respectful" = "ཞེ་ས་ཅན།";
+"Paste" = "སྦྱར།";
+"Message: %@" = "འཕྲིན། %@";
+"Select the message you got, or copy it and tap Paste." = "ཁྱེད་ལ་འབྱོར་བའི་འཕྲིན་དེ་འདེམས། ཡང་ན་འདྲ་བཤུས་བྱས་ནས་སྦྱར་ལ་མནན།";
+"Replies are written to the message you select or paste. Nothing is sent until you tap Write replies." = "ཁྱེད་ཀྱིས་འདེམས་པའམ་སྦྱར་བའི་འཕྲིན་ལ་ལན་འབྲི། ལན་འབྲི་ལ་མ་མནན་བར་ཅི་ཡང་མི་གཏོང་།";
+"Pick a mood, then tap Write replies." = "སེམས་ཚོར་ཞིག་འདེམས་ནས་ལན་འབྲི་ལ་མནན།";
+"3 more replies" = "ལན་གཞན་ 3";
+"Write replies" = "ལན་འབྲི།";
+"Reply in Tibetan is coming soon. It is waiting for review by a Tibetan speaker." = "བོད་ཡིག་གི་ལན་འདེབས་མྱུར་དུ་འབྱོར་རྒྱུ། བོད་ཀྱི་ཕ་སྐད་སྨྲ་མཁན་གྱི་བསྐྱར་ཞིབ་ལ་སྒུག་བཞིན་ཡོད།";
+"No replies came back. Try again." = "ལན་ཅི་ཡང་མ་འབྱོར། ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།";
+"Copy the message you got, then tap Paste." = "འབྱོར་བའི་འཕྲིན་འདྲ་བཤུས་བྱས་ནས་སྦྱར་ལ་མནན།";
+"The message is no longer selected. Select it again, or paste it." = "འཕྲིན་དེ་ད་ལྟ་འདེམས་མེད། ཡང་བསྐྱར་འདེམས་སམ་སྦྱར།";

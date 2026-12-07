@@ -25,6 +25,7 @@ struct AssistantPanel: View {
                 switch assistant.feature {
                 case .check: CheckTab(assistant: assistant)
                 case .rewrite: RewriteTab(assistant: assistant)
+                case .reply: ReplyTab(assistant: assistant)
                 case .humanize: HumanizeTab(assistant: assistant)
                 case .translate: TranslateTab(assistant: assistant)
                 }
@@ -436,6 +437,101 @@ private extension RewriteStyle {
         case .academic: return "graduationcap"
         case .funny: return "face.smiling"
         case .standard: return "text.alignleft"
+        }
+    }
+}
+
+// MARK: - Reply
+
+/// Reply (KEYBOARD-FEATURE-PLAN.md A1): the message received (the selection, or pasted with
+/// Paste — the pasteboard is read only on that tap), mood chips, Write replies, three cards and
+/// Use. Rules in YiglyCore `ReplySession`. No intent box: a keyboard can't type into its own fields.
+private struct ReplyTab: View {
+    @ObservedObject var assistant: AssistantModel
+
+    var body: some View {
+        let state = assistant.reply
+        HStack(alignment: .center, spacing: 8) {
+            if let message = state.message {
+                Text(message.text)
+                    .font(.system(size: isTibetan(message.text) ? 15 : 12))
+                    .foregroundColor(Palette.ink2)
+                    .lineLimit(2)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityLabel(L("Message: %@", message.text))
+            } else {
+                Text("Select the message you got, or copy it and tap Paste.")
+                    .font(.system(size: 12))
+                    .foregroundColor(Palette.ink3)
+                    .lineLimit(2)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            Button(action: assistant.pasteMessage) {
+                Label("Paste", systemImage: "doc.on.clipboard").lineLimit(1)
+            }
+            .buttonStyle(.yiglySecondary)
+        }
+        .padding(8)
+        .cardBorder(selected: false)
+
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 6) {
+                ForEach(ReplyMood.allCases) { mood in
+                    Chip(title: L(mood.title), selected: state.mood == mood) { assistant.chooseMood(mood) }
+                }
+            }
+        }
+
+        ScrollView {
+            VStack(alignment: .leading, spacing: 6) {
+                if let notice = assistant.replyNotice {
+                    NoticeCard(icon: "exclamationmark.triangle", text: notice)
+                }
+                switch state.status {
+                case .noMessage:
+                    Hint(text: "Replies are written to the message you select or paste. Nothing is sent until you tap Write replies.")
+                case .tooLong(let limit):
+                    NoticeCard(icon: "exclamationmark.triangle", text: "Select up to \(limit) characters and try again.")
+                case .ready:
+                    Hint(text: "Pick a mood, then tap Write replies.")
+                case .running:
+                    SkeletonCards(count: 3)
+                case .results(let replies):
+                    ForEach(Array(replies.texts.enumerated()), id: \.offset) { index, text in
+                        ResultCard(text: text, selected: index == replies.chosen,
+                                   selectable: replies.texts.count > 1) {
+                            assistant.chooseReply(index)
+                        }
+                    }
+                case .languageNotAvailable:
+                    NoticeCard(icon: "globe", text: ReplySession.languageNotAvailableMessage)
+                case .locked:
+                    ExtrasLockCard()
+                case .failed(let message):
+                    NoticeCard(icon: "exclamationmark.triangle", text: message)
+                }
+            }
+        }
+
+        if case .results = state.status {
+            HStack(spacing: 8) {
+                if state.canAskForMore {
+                    Button { assistant.writeReplies(more: true) } label: {
+                        Label("3 more replies", systemImage: "arrow.clockwise").lineLimit(1)
+                    }
+                    .buttonStyle(.yiglySecondary)
+                }
+                Spacer(minLength: 0)
+                Button("Use", action: assistant.useReply)
+                    .buttonStyle(.yiglyPrimary)
+                    .disabled(state.chosenText == nil)
+            }
+        } else if state.message != nil, state.status != .languageNotAvailable, state.status != .locked {
+            Button { assistant.writeReplies() } label: {
+                Text("Write replies").frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.yiglyPrimary)
+            .disabled(!state.canWrite)
         }
     }
 }
