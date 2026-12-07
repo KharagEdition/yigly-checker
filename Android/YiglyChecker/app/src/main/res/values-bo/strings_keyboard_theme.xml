@@ -12,4 +12,11 @@
     <string name="kb_theme_maroon">དམར་སྨུག</string>
     <string name="kb_theme_turquoise">གཡུ།</string>
     <string name="kb_theme_juniper">ཤུག་པ།</string>
+    <string name="kb_photo_title">ངའི་པར་བེད་སྤྱོད།</string>
+    <string name="kb_photo_desc">ཁྱེད་ཀྱི་ཁ་པར་ནང་གི་པར་ཞིག་མཐེབ་གཞོང་གི་རྒྱབ་ཏུ་འཇོག ཁ་པར་འདིའི་ Yigly ནང་འདྲ་བཤུས་བྱེད་ཅིང་ནམ་ཡང་སྤེལ་གཏོང་མི་བྱེད།</string>
+    <string name="kb_photo_premium_title">རང་ཉིད་ཀྱི་པར་ནི་ Premium གྱི་ཆ་ཤས་ཡིན།</string>
+    <string name="kb_photo_change">པར་བརྗེ་བ།</string>
+    <string name="kb_photo_remove">པར་སུབ་པ།</string>
+    <string name="kb_photo_dim">མདོག་སྒྲིབ།</string>
+    <string name="kb_photo_failed">པར་དེ་ཁ་ཕྱེ་མ་ཐུབ། པར་གཞན་ཞིག་ཚོད་ལྟ་གྱིས།</string>
 </resources>

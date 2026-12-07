@@ -280,7 +280,10 @@ fun AppNavigation(
                 }
 
                 composable(Screen.KeyboardTheme.route) {
-                    KeyboardThemeScreen(onBackClick = { navController.popBackStack() })
+                    KeyboardThemeScreen(
+                        onBackClick = { navController.popBackStack() },
+                        onUpgrade = { openPlansFrom("keyboard_photo") }
+                    )
                 }
 
                 composable(Screen.HelpSupport.route) {
