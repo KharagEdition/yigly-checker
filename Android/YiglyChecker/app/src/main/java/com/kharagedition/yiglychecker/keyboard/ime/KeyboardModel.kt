@@ -170,6 +170,9 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
 
     val wyliePreview: String get() = engine.wyliePreview
 
+    /** The ✨ panel's tabs in the user's order (their bar buttons first). */
+    val panelTabs: List<AiAction> get() = AiBar.panelOrder(aiButtons)
+
     /** The AI buttons to draw in the bar now (none in private fields or while typing Wylie). */
     val shownAiButtons: List<AiAction>
         get() = AiBar.shown(aiButtons, fieldPrivacy, typingWylie = wylieBuffer.isNotEmpty())

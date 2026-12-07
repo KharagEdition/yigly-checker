@@ -42,4 +42,26 @@ object AiBar {
 
     /** Names next to the icons only when the bar has no words to show. */
     fun showsLabels(suggestionCount: Int): Boolean = suggestionCount == 0
+
+    // MARK: - Choose your AI buttons (A3)
+
+    /** The actions not in the bar, in the panel's usual order, for the chooser's "More" list. */
+    fun others(chosen: List<AiAction>): List<AiAction> = AiAction.entries.filter { it !in chosen }
+
+    /** Adds [action] at the end; unchanged when it is there already or the bar is full. */
+    fun add(chosen: List<AiAction>, action: AiAction): List<AiAction> =
+        if (action in chosen || chosen.size >= MAX) chosen else chosen + action
+
+    fun remove(chosen: List<AiAction>, action: AiAction): List<AiAction> = chosen - action
+
+    /** Moves the button at [from] to [to] (drag handle, or the move up/down actions). Out of range: unchanged. */
+    fun move(chosen: List<AiAction>, from: Int, to: Int): List<AiAction> {
+        if (from !in chosen.indices || to !in chosen.indices || from == to) return chosen
+        val list = chosen.toMutableList()
+        list.add(to, list.removeAt(from))
+        return list
+    }
+
+    /** The ✨ panel's tabs: the user's buttons first, in their order, then the rest. */
+    fun panelOrder(chosen: List<AiAction>): List<AiAction> = chosen.distinct() + others(chosen)
 }
