@@ -22,6 +22,7 @@ class TibetanStringsTest {
         "app_name", "app_title", "default_web_client_id", "kb_ime_label",
         "language_english", "s_language_en", "s_language_bo", "p_lang_bo", "p_lang_en",
         "s_plan_free", "s_plan_starter", "s_plan_premium", "a_premium",
+        "cc_windows",
         "p_badge_free", "p_badge_starter", "p_badge_premium", "p_delete_word",
         "p_age_18_24", "p_age_25_34", "p_age_35_44", "p_age_45_54",
         "p_heard_facebook_instagram", "p_heard_youtube", "p_heard_play_store", "p_heard_app_store",

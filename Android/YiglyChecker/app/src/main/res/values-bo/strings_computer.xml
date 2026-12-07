@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Same keys as values/strings_computer.xml. Needs native review. -->
+<resources>
+    <string name="cc_title">Yigly ཁྱེད་ཀྱི་གློག་ཀླད་ཐོག་ལེན།</string>
+    <string name="cc_available_on">%1$s ཐོག་ཡོད།</string>
+    <string name="cc_windows">Windows</string>
+    <string name="cc_same_everywhere">ཐོ་ཁོངས་གཅིག་པས་ནང་འཛུལ་གནང་། ཁྱེད་ཀྱི་ཐོ་ཁོངས་དང་འཆར་གཞི། སྒེར་གྱི་ཚིག་མཛོད་བཅས་ས་ཆ་ཚང་མར་གཅིག་མཚུངས་ཡིན། ཕབ་ལེན་བྱེད་པར་དྲ་འབྲེལ་འདི་ཁྱེད་ཀྱི་གློག་ཀླད་ཐོག་ཁ་ཕྱེ་རོགས།</string>
+    <string name="cc_copy">དྲ་འབྲེལ་འདྲ་བཤུས།</string>
+    <string name="cc_share">མཉམ་སྤྱོད།</string>
+    <string name="cc_copied">དྲ་འབྲེལ་འདྲ་བཤུས་བྱས་ཟིན།</string>
+    <string name="cc_share_text">ཁྱེད་ཀྱི་གློག་ཀླད་ཆེད་ Yigly ཉེར་སྤྱོད་གང་རུང་ནང་བོད་ཡིག་དང་དབྱིན་ཡིག་ཞིབ་བཤེར།</string>
+</resources>

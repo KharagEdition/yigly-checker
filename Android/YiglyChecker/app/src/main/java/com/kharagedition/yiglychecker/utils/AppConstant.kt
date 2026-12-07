@@ -22,6 +22,14 @@ class AppConstant {
         const val PricingUrl =
             "https://yiglychecker.kharagedition.com/#pricing"
 
+        /**
+         * "Get Yigly on your computer" (Copy link, Share): the website's desktop section, which offers
+         * the Windows installer (and Mac once that app exists). Not the installer itself, so the link
+         * keeps working when a new version is uploaded.
+         */
+        const val DesktopDownloadUrl =
+            "https://yiglychecker.kharagedition.com/#desktop"
+
         /** The one support address on every client (docs/design, DES-11). */
         const val SUPPORT_EMAIL = "support@yiglychecker.com"
 
