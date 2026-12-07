@@ -1,6 +1,8 @@
 package com.kharagedition.yiglychecker.keyboard
 
+import com.kharagedition.yiglychecker.keyboard.core.ColorContrast
 import com.kharagedition.yiglychecker.keyboard.core.InMemoryKeyValueStore
+import com.kharagedition.yiglychecker.keyboard.core.KeyboardColorTheme
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardLookSettings
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardPhoto
 import org.junit.Assert.assertEquals
@@ -85,5 +87,41 @@ class KeyboardPhotoTest {
         // filesDir/keyboard/background.jpg: no external path, no gallery.
         assertEquals("keyboard", KeyboardPhoto.DIRECTORY)
         assertEquals("background.jpg", KeyboardPhoto.FILE_NAME)
+    }
+
+    @Test
+    fun borderlessKeysRaiseTheDimmingToTheFloor() {
+        assertEquals(0.35f, KeyboardPhoto.dimAlpha(35), 0.0001f)
+        assertEquals(0.70f, KeyboardPhoto.dimAlpha(35, borderless = true), 0.0001f)
+        assertEquals(0.70f, KeyboardPhoto.dimAlpha(0, borderless = true), 0.0001f)
+        // Above the floor the user's choice stands; the 80 % cap still holds.
+        assertEquals(0.75f, KeyboardPhoto.dimAlpha(75, borderless = true), 0.0001f)
+        assertEquals(0.80f, KeyboardPhoto.dimAlpha(95, borderless = true), 0.0001f)
+    }
+
+    @Test
+    fun borderlessLettersStayReadableOnAnyPhotoAtTheFloor() {
+        // Worst photos: pure black and pure white behind the dimming layer of the theme's ground.
+        val alpha = KeyboardPhoto.BORDERLESS_MIN_DIM / 100.0
+        val failures = KeyboardColorTheme.entries.flatMap { theme ->
+            listOf(false, true).flatMap { dark ->
+                val t = theme.tokens(dark)
+                listOf(0xFF000000L, 0xFFFFFFFFL).mapNotNull { photo ->
+                    val ratio = ColorContrast.ratio(t.keyText, over(t.ground, photo, alpha))
+                    if (ratio < 4.5) "${theme.raw} dark=$dark photo=${photo.toString(16)} ${"%.2f".format(ratio)}" else null
+                }
+            }
+        }
+        assertTrue("Below 4.5:1: $failures", failures.isEmpty())
+    }
+
+    /** [top] at [alpha] over [bottom], per sRGB channel, as Compose draws the dimming layer. */
+    private fun over(top: Long, bottom: Long, alpha: Double): Long {
+        var out = 0xFF000000L
+        for (shift in intArrayOf(16, 8, 0)) {
+            val c = ((top shr shift) and 0xFF) * alpha + ((bottom shr shift) and 0xFF) * (1 - alpha)
+            out = out or (Math.round(c) shl shift)
+        }
+        return out
     }
 }

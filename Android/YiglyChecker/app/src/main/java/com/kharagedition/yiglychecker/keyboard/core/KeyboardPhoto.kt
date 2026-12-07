@@ -21,8 +21,18 @@ object KeyboardPhoto {
 
     fun clampDim(percent: Int): Int = percent.coerceIn(MIN_DIM, MAX_DIM)
 
-    /** 0–0.8: the alpha of the dimming layer. */
-    fun dimAlpha(percent: Int): Float = clampDim(percent) / 100f
+    /**
+     * With "Borderless keys" the letters sit straight on the photo, with no key shape behind them, so
+     * the dimming never goes below this: at 70 % every theme's key text keeps 4.5:1 even on a pure
+     * black or white photo (tested).
+     */
+    const val BORDERLESS_MIN_DIM = 70
+
+    /** 0–0.8: the alpha of the dimming layer; at least [BORDERLESS_MIN_DIM] with borderless keys. */
+    fun dimAlpha(percent: Int, borderless: Boolean = false): Float {
+        val dim = clampDim(percent)
+        return (if (borderless) maxOf(dim, BORDERLESS_MIN_DIM) else dim) / 100f
+    }
 
     /**
      * The photo shows only when it is switched on, a copy exists, and the plan is Premium. When

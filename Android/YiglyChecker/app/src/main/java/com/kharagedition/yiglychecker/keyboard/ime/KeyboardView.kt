@@ -81,6 +81,7 @@ import com.kharagedition.yiglychecker.assistant.AssistantTab
 import com.kharagedition.yiglychecker.keyboard.core.KeyAction
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardColorTheme
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardPage
+import com.kharagedition.yiglychecker.keyboard.core.KeyboardPhoto
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardSizing
 import com.kharagedition.yiglychecker.keyboard.core.AiAction
 import com.kharagedition.yiglychecker.keyboard.core.AiBar
@@ -179,7 +180,8 @@ fun KeyboardScreen(
     theme: KeyboardColorTheme = KeyboardColorTheme.DEFAULT,
     /** "Use my photo" (Premium): drawn behind the keys under a layer of the theme's ground. */
     photo: ImageBitmap? = null,
-    photoDim: Float = 0f
+    /** Dimming in percent ([KeyboardPhoto.dimAlpha]); raised with borderless keys. */
+    photoDim: Int = KeyboardPhoto.DEFAULT_DIM
 ) {
     val colors = remember(theme, dark) { KeyboardColors.from(theme.tokens(dark)) }
     val bwColors = if (dark) BwDark else BwLight
@@ -209,7 +211,7 @@ fun KeyboardScreen(
                     Box(Modifier.fillMaxWidth().height(bodyHeight)) {
                         if (photo != null && !model.showingAssistant) {
                             Image(photo, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
-                            Box(Modifier.matchParentSize().background(colors.keyboardBackground.copy(alpha = photoDim)))
+                            Box(Modifier.matchParentSize().background(colors.keyboardBackground.copy(alpha = KeyboardPhoto.dimAlpha(photoDim, model.borderlessKeys))))
                         }
                         when {
                             model.showingAssistant ->

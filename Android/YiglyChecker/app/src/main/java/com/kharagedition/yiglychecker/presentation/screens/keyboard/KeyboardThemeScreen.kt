@@ -78,6 +78,7 @@ import com.kharagedition.yiglychecker.keyboard.core.KeyboardColorTheme
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardLookSettings
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardTokens
 import com.kharagedition.yiglychecker.keyboard.ime.KeyboardEngines
+import com.kharagedition.yiglychecker.keyboard.core.KeyboardSettings
 
 /**
  * Settings › Keyboard › Theme: a grid of small keyboards, the chosen one ringed in Blue, and the
@@ -89,6 +90,8 @@ import com.kharagedition.yiglychecker.keyboard.ime.KeyboardEngines
 fun KeyboardThemeScreen(onBackClick: () -> Unit, onUpgrade: () -> Unit = {}) {
     val context = LocalContext.current
     val look = remember { KeyboardLookSettings(KeyboardEngines.store(context)) }
+    // Set in Keyboard settings; the preview draws letter keys the same way.
+    val borderless = remember { KeyboardSettings(KeyboardEngines.store(context)).borderlessKeys }
     var chosen by remember { mutableStateOf(look.theme) }
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val premium = remember { AppPreferences(context.applicationContext, Gson()).cachedQuota?.isPremium() == true }
@@ -146,7 +149,8 @@ fun KeyboardThemeScreen(onBackClick: () -> Unit, onUpgrade: () -> Unit = {}) {
                 chosen.tokens(dark),
                 Modifier.fillMaxWidth(),
                 photo = if (photo.showing) photo.bitmap else null,
-                photoDim = KeyboardPhoto.dimAlpha(photo.dim)
+                photoDim = KeyboardPhoto.dimAlpha(photo.dim, borderless),
+                borderless = borderless
             )
         }
     }
@@ -332,7 +336,9 @@ fun KeyboardThemePreview(
     tokens: KeyboardTokens,
     modifier: Modifier = Modifier,
     photo: ImageBitmap? = null,
-    photoDim: Float = 0f
+    photoDim: Float = 0f,
+    /** "Borderless keys": letter keys without a key shape, as on the keyboard. */
+    borderless: Boolean = false
 ) {
     Column(
         modifier
@@ -362,8 +368,8 @@ fun KeyboardThemePreview(
                 Box(Modifier.matchParentSize().background(Color(tokens.ground).copy(alpha = photoDim)))
             }
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                PreviewRow(tokens, listOf("ཀ", "ཁ", "ག", "ང", "ཅ", "ཆ", "ཇ", "ཉ", "ཏ", "ཐ"), tibetan = true)
-                PreviewRow(tokens, listOf("q", "w", "e", "r", "t", "y", "u", "i", "o", "p"), tibetan = false)
+                PreviewRow(tokens, listOf("ཀ", "ཁ", "ག", "ང", "ཅ", "ཆ", "ཇ", "ཉ", "ཏ", "ཐ"), tibetan = true, borderless)
+                PreviewRow(tokens, listOf("q", "w", "e", "r", "t", "y", "u", "i", "o", "p"), tibetan = false, borderless)
                 Row(Modifier.fillMaxWidth().height(42.dp).padding(horizontal = 2.dp), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                     PreviewKey("123", tokens.keyFn, tokens.keyText, Modifier.weight(1.5f))
                     PreviewKey("ྐྱ", tokens.key, tokens.keyText, Modifier.weight(1f), tibetan = true)
@@ -377,9 +383,9 @@ fun KeyboardThemePreview(
 }
 
 @Composable
-private fun PreviewRow(tokens: KeyboardTokens, letters: List<String>, tibetan: Boolean) {
+private fun PreviewRow(tokens: KeyboardTokens, letters: List<String>, tibetan: Boolean, borderless: Boolean = false) {
     Row(Modifier.fillMaxWidth().height(42.dp).padding(horizontal = 2.dp), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-        letters.forEach { PreviewKey(it, tokens.key, tokens.keyText, Modifier.weight(1f), tibetan) }
+        letters.forEach { PreviewKey(it, if (borderless) 0L else tokens.key, tokens.keyText, Modifier.weight(1f), tibetan) }
     }
 }
 

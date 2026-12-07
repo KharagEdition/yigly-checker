@@ -81,7 +81,7 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
     private var dark by mutableStateOf(false)
     private var colorTheme by mutableStateOf(KeyboardColorTheme.DEFAULT)
     private var photo by mutableStateOf<ImageBitmap?>(null)
-    private var photoDim by mutableStateOf(0f)
+    private var photoDim by mutableStateOf(KeyboardPhoto.DEFAULT_DIM)
     /** Last-modified time of the photo copy in [photo], so it is decoded again only when it changed. */
     private var photoStamp = 0L
     /** Bumped on every [applyPhoto], so a slow decode from an earlier opening is dropped. */
@@ -316,7 +316,7 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
             photoStamp = 0L
             return
         }
-        photoDim = KeyboardPhoto.dimAlpha(look.photoDim)
+        photoDim = look.photoDim
         val stamp = file.lastModified()
         if (photo != null && stamp == photoStamp) return
         scope.launch {
