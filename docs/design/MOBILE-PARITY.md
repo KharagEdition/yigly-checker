@@ -39,6 +39,7 @@ Legend:
 | Plan & usage, Upgrade, Compare plans | ✅ Stat cards; Upgrade opens the website `#pricing` | ✅ Same | ✅ | ✅ | — |
 | Usage on Home | ✅ Usage row | ❌ | — | — | Covered by F1 |
 | In-app purchase | ❌ (website) | Dormant StoreKit code, not started | ✅ (both use the website) | — | — |
+| "Get Yigly on your computer" card (Copy link, Share; Windows) | ✅ Settings, under Account (2026-12-07, H4) | ❌ | ❌ iOS | — | ⏭ iOS: same card in Settings with `ShareLink` and `UIPasteboard`; same strings (`cc_*`) |
 | Feedback: 👍 / 👎, Wrong suggestion, Report a problem | ✅ | ✅ | ✅ Same topic chips (Grammar, Rewrite, Humanize, Translate, Write, Keyboard, Something else) | ✅ | — |
 | Help: contact, website, privacy, terms | ✅ Help and feedback screen | ✅ Settings › About | ✅ | 🛠 Android Help moved from the old blue style to the Settings style. Email subject is now "Yigly Checker for Android" (iOS: "… for iOS") | — |
 | FAQ | ✅ 3 questions + 5 Premium and payment questions and a Contact support row (2026-12-07, H3) | 3 questions in Settings (en + bo); ❌ no Premium questions | ≈ iOS lacks the Premium questions | ≈ native disclosure rows | ⏭ iOS: add the Premium questions once StoreKit purchase exists (answers say "App Store" instead of "Google Play") |

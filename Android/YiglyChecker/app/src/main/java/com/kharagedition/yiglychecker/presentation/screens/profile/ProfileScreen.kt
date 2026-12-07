@@ -201,6 +201,8 @@ fun ProfileScreen(
                                     HorizontalDivider(color = bw.line)
                                     LinkRow(stringResource(R.string.f_report_title), null, onClick = viewModel::reportProblem)
                                 }
+                                // Phone users take Yigly to their computer (H4).
+                                ComputerCardSection()
                                 LinksCard {
                                     LinkRow(stringResource(R.string.p_sign_out), null, chevron = false) { confirmLogout = true }
                                 }
