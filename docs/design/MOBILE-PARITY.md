@@ -66,6 +66,8 @@ Legend:
 | ✨ assistant panel: Review · Rewrite · Humanize · Translate | ✅ | ✅ | ✅ (Translate differs, see F4) | ✅ | — |
 | Settings: open with script, Wylie, autocorrect, sound, vibration / haptic, number row, height (Short / Normal / Tall), key preview, clipboard history | ✅ | ✅ | ✅ Autocap always on in both; no "suggestions off" switch in either | ≈ "Check while typing" is under Keyboard on iOS and under "Assistant in other apps" on Android | — |
 | Private / password fields | Off | Off | ✅ | — | — |
+| Undo key (K7): ↶ in the bar after the ✨ panel changed the text; undoes the run of AI changes back to what was written; only while the field is exactly as the panel left it | ✅ (2026-12-07) | ❌ (Undo only after "Added to dictionary") | — | — | ⏭ iOS gap: port `AiUndo.kt` into `AssistantModel`; overlaps F3 |
+| Voice key (K7): 🎤 in the bar switches to the phone's voice keyboard; hidden when there is none and in password fields | ✅ (2026-12-07) | ❌ | — | — | ⏭ iOS gap: a keyboard extension cannot switch to dictation; the iOS answer is the system 🎤 under the keys, so only a hint is possible. Decide with B1 (Tibetan voice) |
 | Typing switches (K4): double space adds a full stop, backspace undoes autocorrect, capitalise the first word (all on by default) | ✅ Keyboard settings (2026-12-07) | ❌ always on | ≈ Same defaults; iOS has no switches | — | ⏭ iOS gap: same three keys (`doubleSpacePeriod`, `backspaceUndoesAutocorrect`, `autoCapitalize`) in `KeyboardSettings.swift`, read in `TypingEngine.swift`, rows in `SettingsView` |
 
 ### Design tokens

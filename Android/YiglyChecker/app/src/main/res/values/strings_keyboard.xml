@@ -84,4 +84,6 @@
     <string name="kb_cd_back_to_keyboard">Back to keyboard</string>
     <string name="kb_cd_assistant">Yigly assistant</string>
     <string name="kb_cd_emoji">Emoji</string>
+    <string name="kb_cd_undo_ai">Undo the assistant’s change</string>
+    <string name="kb_cd_voice">Voice typing</string>
 </resources>

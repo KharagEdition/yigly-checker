@@ -39,6 +39,8 @@ interface KeyboardHost {
     fun openSettings()
     /** Opens the system list of keyboards (long press on space). */
     fun showKeyboardPicker()
+    /** The 🎤 key: switch to the phone's voice keyboard ([VoiceInput]). */
+    fun switchToVoiceInput()
 }
 
 /**
@@ -62,6 +64,8 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
     var showingAssistant by mutableStateOf(false)
     /** The emoji page is showing instead of the keys. */
     var showingEmoji by mutableStateOf(false)
+    /** The 🎤 key shows: the phone has a voice keyboard and the field is not a password. Set by the service. */
+    var showsVoiceKey by mutableStateOf(false)
     /** The clipboard page (📋 in the bar) is showing instead of the keys. */
     var showingClipboard by mutableStateOf(false)
     var clipboardItems by mutableStateOf<List<ClipboardHistory.Item>>(emptyList()); private set

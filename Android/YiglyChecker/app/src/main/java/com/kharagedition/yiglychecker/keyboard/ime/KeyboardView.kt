@@ -31,6 +31,8 @@ import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.EmojiEmotions
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material3.Icon
@@ -265,6 +267,10 @@ private fun TopBar(model: KeyboardModel, assistant: KeyboardAssistant, modifier:
         // get the bar's whole width, and the 📋 😊 ⚙ buttons come back between words (empty bar or
         // short next-word guesses), so they stay in reach. A page they opened keeps its way back.
         val barBusy = model.suggestions.any { it.kind != Suggestion.Kind.PREDICTION } || model.wylieBuffer.isNotEmpty()
+        // Undo after the ✨ panel changed the text: only while the field is exactly as it left it.
+        if (!showing && assistant.canUndo) {
+            BarButton(Icons.AutoMirrored.Filled.Undo, stringResource(R.string.kb_cd_undo_ai)) { assistant.undoLast() }
+        }
         if (!showing && (!barBusy || model.showingClipboard || model.showingEmoji)) {
             BarButton(
                 icon = if (model.showingClipboard) Icons.Filled.Keyboard else Icons.Filled.ContentPaste,
@@ -276,6 +282,9 @@ private fun TopBar(model: KeyboardModel, assistant: KeyboardAssistant, modifier:
             ) {
                 model.showingEmoji = !model.showingEmoji
                 if (model.showingEmoji) model.showingClipboard = false
+            }
+            if (model.showsVoiceKey && !model.showingClipboard && !model.showingEmoji) {
+                BarButton(Icons.Filled.Mic, stringResource(R.string.kb_cd_voice)) { model.host?.switchToVoiceInput() }
             }
             BarButton(Icons.Filled.Settings, stringResource(R.string.kb_settings_section)) { model.host?.openSettings() }
             Spacer(Modifier.width(4.dp))

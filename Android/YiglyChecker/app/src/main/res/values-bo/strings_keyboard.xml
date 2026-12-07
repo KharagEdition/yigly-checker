@@ -88,5 +88,7 @@
     <string name="kb_emoji_recent_empty">ཁྱེད་ཀྱིས་བེད་སྤྱོད་བྱས་པའི་ Emoji འདིར་མངོན།</string>
     <string name="kb_cd_back_to_keyboard">མཐེབ་གཞོང་ལ་ཕྱིར་ལོག</string>
     <string name="kb_cd_assistant">Yigly རོགས་པ།</string>
+    <string name="kb_cd_undo_ai">ལག་རོགས་པས་བཟོས་པའི་འགྱུར་བ་ཕྱིར་ལྡོག</string>
+    <string name="kb_cd_voice">སྐད་ཀྱིས་ཡི་གེ་འབྲི།</string>
     <string name="kb_cd_emoji">Emoji</string>
 </resources>

@@ -76,6 +76,32 @@ class InputConnectionDocument(
         return ReturnKey.editorAction(info.imeOptions)
     }
 
+    /** The cursor's UTF-16 position in the whole field, or null when the editor does not say. */
+    val cursorPosition: Int?
+        get() {
+            val extracted = connection()?.getExtractedText(ExtractedTextRequest(), 0) ?: return null
+            return extracted.startOffset + extracted.selectionEnd
+        }
+
+    /**
+     * Replaces the [remove] right before the cursor with [insert] in one edit, if it is still there
+     * and nothing is selected. Measured in UTF-16 units, not key presses (an emoji with U+FE0F goes
+     * in one backspace, so counting presses would eat a character of the user's text).
+     */
+    fun replaceBeforeCursor(remove: String, insert: String): Boolean {
+        val ic = connection() ?: return false
+        ic.beginBatchEdit()
+        try {
+            if (!ic.getSelectedText(0).isNullOrEmpty()) return false
+            if (ic.getTextBeforeCursor(remove.length, 0)?.toString() != remove) return false
+            ic.deleteSurroundingText(remove.length, 0)
+            ic.commitText(insert, 1)
+            return true
+        } finally {
+            ic.endBatchEdit()
+        }
+    }
+
     // MARK: Whole-field access for the ✨ panel
 
     /** The whole field's text, or the window around the cursor when the app won't give the whole field. */

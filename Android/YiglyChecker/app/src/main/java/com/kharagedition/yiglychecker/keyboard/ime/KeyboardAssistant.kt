@@ -11,6 +11,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import com.kharagedition.yiglychecker.presentation.assistant.LocalAssistantCompact
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -35,6 +37,7 @@ import com.kharagedition.yiglychecker.data.repository.AssistantRepository
 import com.kharagedition.yiglychecker.data.repository.DemoAssistantRepository
 import com.kharagedition.yiglychecker.data.repository.PlanLimitedAssistantRepository
 import com.kharagedition.yiglychecker.data.repository.QuotaRefresh
+import com.kharagedition.yiglychecker.keyboard.core.AiUndo
 import com.kharagedition.yiglychecker.keyboard.core.FieldPrivacy
 import com.kharagedition.yiglychecker.presentation.assistant.HumanizeTab
 import com.kharagedition.yiglychecker.presentation.assistant.ReviewTab
@@ -115,6 +118,13 @@ class KeyboardAssistant(
         )
     )
 
+    /** The toolbar's undo of the panel's last changes ([AiUndo]). */
+    private val undo = AiUndo()
+
+    /** The toolbar shows the undo button: the field still holds exactly what the panel wrote. */
+    var canUndo by mutableStateOf(false)
+        private set
+
     /** The text a request was made on, so results are applied only while it is still there. */
     private var source: Source? = null
 
@@ -160,6 +170,7 @@ class KeyboardAssistant(
 
     /** Signed out in the app: forget the text, results and plan refusals of the last account. */
     fun forgetAccount() {
+        clearUndo()
         controller.forgetAccount()
         (repository as? PlanLimitedAssistantRepository)?.forgetAccount()
         source = null
@@ -180,6 +191,36 @@ class KeyboardAssistant(
      */
     fun fieldLeft() {
         session.newUploadField(UploadTrigger.BLUR)
+        clearUndo()
+    }
+
+    /** The field's text or cursor changed: undo stays only while the field is as the panel left it. */
+    fun refreshUndo() {
+        if (undo.change == null) { if (canUndo) canUndo = false; return }
+        val available = privacy.maySend && currentRevert() != null
+        if (!available) undo.clear()
+        if (canUndo != available) canUndo = available
+    }
+
+    /** The toolbar's undo: puts back what the user had before the panel's changes. */
+    fun undoLast() {
+        val revert = if (privacy.maySend) currentRevert() else null
+        when (revert) {
+            is AiUndo.Revert.Span -> document.replaceSpan(revert.edit)
+            is AiUndo.Revert.Tail -> document.replaceBeforeCursor(revert.remove, revert.insert)
+            null -> {}
+        }
+        if (revert != null) Analytics.track("keyboard_action", mapOf("action" to "undo_ai_change"), SCREEN)
+        clearUndo()
+    }
+
+    private fun currentRevert(): AiUndo.Revert? =
+        undo.revert(document.visibleText(), document.textBeforeCursor, document.cursorPosition, hasSelection = document.selectedText != null)
+
+    /** Undo belongs to one field: forgotten on every new or restarted input (browsers restart between fields). */
+    fun clearUndo() {
+        undo.clear()
+        canUndo = false
     }
 
     fun select(tab: AssistantTab) {
@@ -217,7 +258,11 @@ class KeyboardAssistant(
         val src = source ?: return false
         if (src.text != edit.before) return false
         val ok = if (src.isSelection) document.replaceSelection(src.text, edit.after) else document.replaceSpan(edit)
-        if (ok) source = Source(edit.after, src.isSelection)
+        if (ok) {
+            source = Source(edit.after, src.isSelection)
+            undo.record(src.text, edit.after, src.isSelection, cursor = if (src.isSelection) document.cursorPosition else null)
+            refreshUndo()
+        }
         return ok
     }
 
