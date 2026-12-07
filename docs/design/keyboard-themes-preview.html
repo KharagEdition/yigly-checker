@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Design preview for the keyboard colour themes (docs/design/COLORS.md, "Keyboard themes"). Open in a browser.
+     The THEMES table below is the source the Android and iOS token tables copy; keep them in step. -->
+<title>Yigly Keyboard Themes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Noto+Serif+Tibetan:wght@400;600&display=swap">
+<style>
+/* VOICE: a calm spec sheet for one decision: which seven keyboards ship.
+   IDEA: a swatch book: each theme is a real keyboard, Tibetan and English, light and dark.
+   PICTURE: the keyboards themselves, large, plus the picker screen as it will look.
+   COLOUR and TYPE: the app palette (ink, paper, one blue) around the themes; Geist + Noto Serif Tibetan.
+   LAYOUT: controls, grid of keyboards, picker, contrast table. Stacks to one column on a phone. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#F6F7F9,#0E1013);--card:light-dark(#FFFFFF,#17191D);--ink:light-dark(#111418,#ECEEF1);
+  --mute:light-dark(#5F6670,#9AA1AB);--line:light-dark(#E3E6EA,#2C3036);--blue:light-dark(#1155CC,#8AB4F8);
+  --blue-soft:light-dark(#E8F0FE,#1A2A44);--red:light-dark(#D93025,#F28B82);--green:light-dark(#1E8E3E,#81C995);
+  --sans:"Geist",Roboto,system-ui,-apple-system,"Segoe UI",sans-serif;--tib:"Noto Serif Tibetan","Microsoft Himalaya",serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1320px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0 0 10px;font-weight:600;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:22px;margin:0 0 6px;font-weight:600}
+p{max-width:70ch;margin:0 0 12px}.mute{color:var(--mute)}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.seg button{font:500 15px var(--sans);color:var(--ink);background:none;border:0;padding:0 16px;min-height:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.seg button:focus-visible,.pick:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:22px;margin-top:22px}
+.theme{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.theme header{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:2px 4px 10px}
+.theme b{font-size:17px;font-weight:600}.theme small{color:var(--mute);font-size:13px;text-align:right}
+/* The keyboard mock: proportions follow the Android keyboard (50 dp rows, 6 dp gaps, 6 dp radius). */
+.kb{border-radius:10px;padding:4px 3px 6px;background:var(--g)}
+.bar{display:flex;align-items:center;height:42px;gap:0;padding:0 4px}
+.spark{width:30px;height:26px;border-radius:7px;display:grid;place-items:center;background:#111418;color:#fff;font-size:13px;flex:none;margin-right:6px}
+.dark .spark{background:#ECEEF1;color:#111418}
+.sug{flex:1;text-align:center;color:var(--t);font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-left:1px solid color-mix(in srgb,var(--t) 25%,transparent)}
+.sug:first-of-type{border-left:0}.sug.auto{font-weight:600}
+.ico{color:var(--s);font-size:17px;width:30px;text-align:center;flex:none}
+.row{display:flex;gap:5px;margin:6px 0;padding:0 2px}
+.k{flex:1;height:44px;border-radius:6px;background:var(--k);color:var(--t);display:grid;place-items:center;font-size:19px;
+   box-shadow:0 1px 0 rgba(0,0,0,.3);overflow:hidden;white-space:nowrap}
+.tib .k:not(.f){font-family:var(--tib);font-size:21px;line-height:1}
+.k.f{background:var(--f);font-size:15px}.k.p{background:var(--pr)}.k.a{background:var(--a);color:var(--oa);font-size:15px}
+.k.w2{flex:1.5}.k.sp{flex:4.6}.row.inset{padding:0 5%}
+.tib .sug{font-family:var(--tib);font-size:19px;line-height:1.1}
+.note{font-size:13px;color:var(--mute);margin:8px 4px 0}
+/* Picker screen */
+.picker{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:28px;align-items:start;margin-top:18px}
+.phone{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:18px 14px}
+.phone h3{margin:2px 6px 12px;font-size:17px;font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pick{border:0;background:none;padding:0;cursor:pointer;font:500 13px var(--sans);color:var(--ink);text-align:center}
+.mini{border-radius:10px;padding:5px 4px;background:var(--g);height:62px;display:grid;gap:3px;align-content:center;outline:2px solid transparent;outline-offset:2px}
+.pick[aria-checked=true] .mini{outline:3px solid var(--blue)}
+.mini i{display:flex;gap:2px}.mini i span{flex:1;height:10px;border-radius:2px;background:var(--k)}
+.mini i span.a{background:var(--a)}.mini i span.f{background:var(--f)}
+.photo .mini{background:linear-gradient(160deg,#5b6f8a,#c7a46a 55%,#3d4a3a)}
+.lock{font-size:11px;color:var(--mute)}
+.live{margin-top:16px}
+table{border-collapse:collapse;width:100%;font-size:14px;background:var(--card)}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+td.bad{color:var(--red);font-weight:600}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.fixed{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px;font-size:15px}
+.fixed span{padding:2px 6px;border-radius:4px}
+@media(max-width:760px){.picker{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.k{font-size:16px}.tib .k:not(.f){font-size:17px}.row{gap:3px}.k.f{font-size:12px}}
+</style>
+</head>
+<body>
+<section class="band">
+  <h1>Seven keyboard themes, our own colours</h1>
+  <p class="mute">Paper is today's keyboard. Night, Snow, Saffron, Maroon, Turquoise and Juniper take their colours from the
+  night sky over the plateau, snow peaks, robes, the turquoise stone and juniper smoke. Every theme has a light and a dark set, and
+  "follow the app" picks between them as today. Colour themes are free; "Use my photo" is Premium.</p>
+  <p class="mute">Draft for Tashi's review (7 Dec 2026). Values may change; the Android and iOS tables copy this page's table.</p>
+  <div class="controls">
+    <div class="seg" role="group" aria-label="Light or dark set"><button id="mLight" aria-pressed="true">Light</button><button id="mDark" aria-pressed="false">Dark</button></div>
+    <div class="seg" role="group" aria-label="Keyboard language"><button id="lBo" aria-pressed="true">Tibetan</button><button id="lEn" aria-pressed="false">English</button></div>
+  </div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section class="band">
+  <h2>The picker</h2>
+  <p class="mute">Settings → Keyboard → Theme. A grid of small previews; the chosen one has the Blue ring. The live keyboard at
+  the bottom changes as you tap. "Use my photo" sits last, with a dimming slider once a photo is chosen.</p>
+  <div class="picker">
+    <div class="phone">
+      <h3>Theme</h3>
+      <div class="tiles" id="tiles" role="radiogroup" aria-label="Keyboard theme"></div>
+      <div class="live" id="live"></div>
+    </div>
+    <div>
+      <h2>Never change with the theme</h2>
+      <p class="mute">Mistake red and fix green belong to writing, not to the keyboard. They show in the ✨ panel, which keeps the app's
+      own palette in every theme, so a red underline means the same thing everywhere.</p>
+      <div class="fixed"><span style="color:var(--red);text-decoration:underline wavy var(--red)">mistake</span><span style="color:var(--green);background:color-mix(in srgb,var(--green) 14%,transparent)">fix</span></div>
+      <h2 style="margin-top:22px">Rules for a theme</h2>
+      <p class="mute">Key text on every key face, the pressed key and the popup: at least 4.5 : 1 (WCAG AA), checked with Tibetan
+      stacks such as བསྒྲུབས and ཕྱོགས, whose subjoined letters are the thinnest strokes we draw. The accent is a blue in every theme
+      (one blue per theme), tuned for its ground. No theme uses red or green as its accent.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <h2>Contrast</h2>
+  <p class="mute">Worked out on this page from the table, so it always matches. Red marks a pair below its target.</p>
+  <div class="scroll"><table id="ct"></table></div>
+</section>
+
+<script>
+{
+const THEMES = [
+  ["paper","Paper","Today's keyboard",
+    {g:"#D1D4D9",b:"#D1D4D9",k:"#FFFFFF",f:"#ABB0BA",t:"#000000",s:"#555557",pr:"#ABB0BA",a:"#1155CC",oa:"#FFFFFF",pp:"#FFFFFF"},
+    {g:"#2B2B2D",b:"#2B2B2D",k:"#6B6B6D",f:"#464648",t:"#FFFFFF",s:"#B0B0B0",pr:"#464648",a:"#8AB4F8",oa:"#062E6F",pp:"#717174"}],
+  ["night","Night","The sky over the plateau",
+    {g:"#C9CEE0",b:"#C9CEE0",k:"#F1F3FA",f:"#A9B0CC",t:"#14182B",s:"#434A66",pr:"#A9B0CC",a:"#1F4FB8",oa:"#FFFFFF",pp:"#F1F3FA"},
+    {g:"#0B1020",b:"#0B1020",k:"#28304C",f:"#181E33",t:"#E8ECF8",s:"#9AA3C0",pr:"#181E33",a:"#8AB4F8",oa:"#0B1F4A",pp:"#323B5C"}],
+  ["snow","Snow","Snow peaks",
+    {g:"#DCE7EE",b:"#DCE7EE",k:"#FFFFFF",f:"#B9CBD8",t:"#0E1A24",s:"#45596A",pr:"#B9CBD8",a:"#1155CC",oa:"#FFFFFF",pp:"#FFFFFF"},
+    {g:"#1A2229",b:"#1A2229",k:"#3A4853",f:"#27323B",t:"#F2F7FA",s:"#A9BAC6",pr:"#27323B",a:"#9CC2FA",oa:"#0B2550",pp:"#45545F"}],
+  ["saffron","Saffron","Robes and marigolds",
+    {g:"#F0D49C",b:"#F0D49C",k:"#FFF8EA",f:"#DDB461",t:"#2A1A05",s:"#5E4313",pr:"#DDB461",a:"#1150C0",oa:"#FFFFFF",pp:"#FFF8EA"},
+    {g:"#2A1C0A",b:"#2A1C0A",k:"#5A3E14",f:"#3D2A0D",t:"#FFF1D6",s:"#D9B98A",pr:"#3D2A0D",a:"#9CC2FA",oa:"#0B2550",pp:"#6A4A1A"}],
+  ["maroon","Maroon","Monastic robes",
+    {g:"#E6CFCF",b:"#E6CFCF",k:"#FFF7F6",f:"#C79797",t:"#2B0D10",s:"#62323A",pr:"#C79797",a:"#1155CC",oa:"#FFFFFF",pp:"#FFF7F6"},
+    {g:"#2A0E12",b:"#2A0E12",k:"#5C1F27",f:"#40141A",t:"#FBEDEE",s:"#D7A9AE",pr:"#40141A",a:"#9CC2FA",oa:"#0B2550",pp:"#6B2731"}],
+  ["turquoise","Turquoise","The stone",
+    {g:"#BFE3DF",b:"#BFE3DF",k:"#F4FBFA",f:"#8CC9C2",t:"#06231F",s:"#2A5550",pr:"#8CC9C2",a:"#1150C0",oa:"#FFFFFF",pp:"#F4FBFA"},
+    {g:"#0C2624",b:"#0C2624",k:"#1E4A46",f:"#143532",t:"#E6F7F5",s:"#9CCFC8",pr:"#143532",a:"#9CC2FA",oa:"#0B2550",pp:"#285A55"}],
+  ["juniper","Juniper","Juniper smoke (sang)",
+    {g:"#CFDCCB",b:"#CFDCCB",k:"#F7FAF5",f:"#A6BDA0",t:"#13200F",s:"#3A5034",pr:"#A6BDA0",a:"#1155CC",oa:"#FFFFFF",pp:"#F7FAF5"},
+    {g:"#141E13",b:"#141E13",k:"#2F432C",f:"#1F2D1D",t:"#EEF5EC",s:"#A9C2A3",pr:"#1F2D1D",a:"#9CC2FA",oa:"#0B2550",pp:"#3A5236"}]
+];
+const BO = {sug:["བསྒྲུབས།","ཕྱོགས་","སྐྱོང་"],rows:[["ཀ","ཁ","ག","ང","ཅ","ཆ","ཇ","ཉ","ཏ","ཐ"],["ད","ན","པ","ཕ","བ","མ","ཙ","ཚ","ཛ","ཝ"],["ཞ","ཟ","འ","ཡ","ར","ལ","ཤ","ས"]],shift:"ྐྱ",space:"ཚེག",ret:"ཤད"};
+const EN = {sug:["keyboard","key","keep"],rows:[["q","w","e","r","t","y","u","i","o","p"],["a","s","d","f","g","h","j","k","l"],["z","x","c","v","b","n","m"]],shift:"⇧",space:"space",ret:"return"};
+let mode = "light", lang = "bo", chosen = "paper";
+const vars = v => `--g:${v.g};--k:${v.k};--f:${v.f};--t:${v.t};--s:${v.s};--pr:${v.pr};--a:${v.a};--oa:${v.oa}`;
+const setOf = th => mode === "light" ? th[3] : th[4];
+function keyboard(v) {
+  const L = lang === "bo" ? BO : EN;
+  const r3 = L.rows[2].map((c, i) => `<span class="k${i === 3 ? " p" : ""}">${c}</span>`).join("");
+  return `<div class="kb ${mode} ${lang === "bo" ? "tib" : ""}" style="${vars(v)}">
+    <div class="bar"><span class="spark" aria-hidden="true">✦</span>${L.sug.map((s, i) => `<span class="sug${i === 0 ? " auto" : ""}">${s}</span>`).join("")}<span class="ico">⚙</span></div>
+    <div class="row">${L.rows[0].map(c => `<span class="k">${c}</span>`).join("")}</div>
+    <div class="row${lang === "en" ? " inset" : ""}">${L.rows[1].map(c => `<span class="k">${c}</span>`).join("")}</div>
+    <div class="row"><span class="k f w2">${L.shift}</span>${r3}<span class="k f w2">⌫</span></div>
+    <div class="row"><span class="k f w2">123</span><span class="k f">${lang === "bo" ? "ABC" : "ཀཁ"}</span><span class="k sp">${L.space}</span><span class="k a w2">${L.ret}</span></div>
+  </div>`;
+}
+function render() {
+  document.getElementById("grid").innerHTML = THEMES.map(th =>
+    `<article class="theme"><header><b>${th[1]}</b><small>${th[2]}</small></header>${keyboard(setOf(th))}</article>`).join("") ;
+  document.getElementById("tiles").innerHTML = THEMES.map(th => {
+    const v = setOf(th);
+    return `<button class="pick" role="radio" aria-checked="${th[0] === chosen}" data-id="${th[0]}"><div class="mini" style="${vars(v)}">
+      <i><span></span><span></span><span></span><span></span></i><i><span></span><span></span><span></span><span></span></i><i><span class="f"></span><span></span><span></span><span class="a"></span></i></div>${th[1]}</button>`;
+  }).join("") + `<button class="pick photo" role="radio" aria-checked="false" disabled title="Premium"><div class="mini"><i><span style="background:rgba(255,255,255,.75)"></span><span style="background:rgba(255,255,255,.75)"></span><span style="background:rgba(255,255,255,.75)"></span></i></div>My photo <span class="lock">· Premium</span></button>`;
+  document.getElementById("live").innerHTML = keyboard(setOf(THEMES.find(t => t[0] === chosen)));
+}
+document.getElementById("tiles").addEventListener("click", e => { const b = e.target.closest(".pick[data-id]"); if (b) { chosen = b.dataset.id; render(); } });
+const seg = (a, b, set) => { a.onclick = () => { set(0); a.ariaPressed = "true"; b.ariaPressed = "false"; render(); }; b.onclick = () => { set(1); b.ariaPressed = "true"; a.ariaPressed = "false"; render(); }; };
+const $ = id => document.getElementById(id);
+seg($("mLight"), $("mDark"), i => mode = i ? "dark" : "light");
+seg($("lBo"), $("lEn"), i => lang = i ? "en" : "bo");
+// Contrast (WCAG 2 relative luminance).
+const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16) / 255).map(x => x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
+const cr = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+const PAIRS = [["Text on key","t","k",4.5],["Text on fn key","t","f",4.5],["Text pressed","t","pr",4.5],["Text on popup","t","pp",4.5],["Suggestion on bar","t","b",4.5],["Icons on bar","s","b",4.5],["Return text","oa","a",4.5],["Key on ground","k","g",0]];
+const ct = document.getElementById("ct");
+ct.innerHTML = `<thead><tr><th>Theme</th>${PAIRS.map(p => `<th>${p[0]}${p[3] ? ` ≥ ${p[3]}` : ""}</th>`).join("")}</tr></thead><tbody>` +
+  THEMES.flatMap(th => [["light", th[3]], ["dark", th[4]]].map(([m, v]) =>
+    `<tr><td>${th[1]} ${m}</td>${PAIRS.map(p => { const r = cr(v[p[1]], v[p[2]]); return `<td class="${p[3] && r < p[3] ? "bad" : ""}">${r.toFixed(1)}</td>`; }).join("")}</tr>`)).join("") + "</tbody>";
+render();
+}
+</script>
+</body>
+</html>
