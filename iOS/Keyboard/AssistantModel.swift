@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 import YiglyCore
 
-/// The ✨ panel (docs/design/ASSISTANT.md): Review · Rewrite · Reply · Humanize · Translate
+/// The ✨ panel (docs/design/ASSISTANT.md): Review · Rewrite · Reply · Humanize · Translate · More
 /// on the text the keyboard can see (or the selection). Server features need Full
 /// Access and a signed-in app; typing never does.
 ///
@@ -10,11 +10,12 @@ import YiglyCore
 /// grammar check, the one request the design lets run on open; `AssistantReview`, tested),
 /// plus one quota read (`GET /v1/user/quota`) per opening, so the panel knows the plan and
 /// the Free extras lock. Every other tab waits for a tap. Rewrite's rules live in
-/// `AssistantRewriteState` and Reply's in `ReplySession` (YiglyCore, tested).
+/// `AssistantRewriteState`, Reply's in `ReplySession` and More's in `AssistSession` (YiglyCore, tested).
 @MainActor
 final class AssistantModel: ObservableObject {
     enum Feature: String, CaseIterable, Identifiable {
-        case check = "Review", rewrite = "Rewrite", reply = "Reply", humanize = "Humanize", translate = "Translate"
+        case check = "Review", rewrite = "Rewrite", reply = "Reply", humanize = "Humanize", translate = "Translate",
+             more = "More"
         var id: String { rawValue }
         /// Tab label in the app language (the raw value is its English key).
         var title: String { L(rawValue) }
@@ -63,6 +64,10 @@ final class AssistantModel: ObservableObject {
     @Published private(set) var reply = ReplySession()
     /// Shown in Reply above the state's status (nothing to paste, selection gone).
     @Published private(set) var replyNotice: String?
+    /// More (A2): Summary, Continue writing, Explain, Honorific (YiglyCore `AssistSession`, tested).
+    @Published private(set) var more = AssistSession()
+    /// Shown in More instead of the state's status (no text, too long, text changed).
+    @Published private(set) var moreNotice: String?
     @Published var humanizeChoice: HumanizeChoice = .natural {
         didSet {
             if humanizeChoice != oldValue {
@@ -124,6 +129,8 @@ final class AssistantModel: ObservableObject {
     var onClose: (() -> Void)?
     private var task: Task<Void, Never>?
     private var quotaTask: Task<Void, Never>?
+    /// `GET /v1/assist/capabilities`, once per panel opening, when More first opens.
+    private var capabilitiesTask: Task<Void, Never>?
 
     init(api: APIClient, preferencesStore: SharedPreferencesStore = SharedPreferencesStore(),
          analytics: Analytics = .shared) {
@@ -255,6 +262,10 @@ final class AssistantModel: ObservableObject {
         feedback.dismiss()
         review.reset()
         addedWord = nil
+        // Read the capabilities again next time (Honorific switched on, plan changed).
+        capabilitiesTask?.cancel()
+        capabilitiesTask = nil
+        more.setCapabilities(nil)
     }
 
     /// Review's own check: runs when the panel or the tab opens, if the text is new.
@@ -282,6 +293,10 @@ final class AssistantModel: ObservableObject {
             // The selection is the message received; without one the user pastes it. Sends nothing.
             replyNotice = nil
             reply.open(selection: host.flatMap { $0.fieldPrivacy.maySend ? $0.selectedText : nil })
+        case .more:
+            moreNotice = nil
+            more.open(text: host.flatMap { currentSource($0) }?.text)
+            loadCapabilities()
         case .check, .humanize:
             break
         }
@@ -316,6 +331,7 @@ final class AssistantModel: ObservableObject {
         task = nil
         rewrite.cancel()
         reply.cancel()
+        more.cancel()
         review.cancel()
         if translatePhase == .loading { translatePhase = .idle }
         if humanizePhase == .loading { humanizePhase = .idle }
@@ -329,6 +345,7 @@ final class AssistantModel: ObservableObject {
             self.quota = quota
             self.rewrite.setExtrasLocked(quota.extrasExhausted)
             self.reply.setExtrasLocked(quota.extrasExhausted)
+            self.more.setExtrasLocked(quota.extrasExhausted)
             if quota.isPremium { self.premiumDenied = false }
         }
     }
@@ -509,7 +526,10 @@ final class AssistantModel: ObservableObject {
                 guard !Task.isCancelled else { return }
                 let extrasLimit = (error as? APIError)?.isExtrasLimit == true
                 self.rewrite.fail(request, message: Self.message(for: error), extrasLimit: extrasLimit)
-                if extrasLimit { self.reply.setExtrasLocked(true) }
+                if extrasLimit {
+                    self.reply.setExtrasLocked(true)
+                    self.more.setExtrasLocked(true)
+                }
                 self.trackError(error, paywall: extrasLimit)
             }
         }
@@ -553,7 +573,10 @@ final class AssistantModel: ObservableObject {
                 let apiError = error as? APIError
                 let extrasLimit = apiError?.isExtrasLimit == true
                 let notAvailable = apiError?.isLanguageNotAvailable == true
-                if extrasLimit { self.rewrite.setExtrasLocked(true) }
+                if extrasLimit {
+                    self.rewrite.setExtrasLocked(true)
+                    self.more.setExtrasLocked(true)
+                }
                 self.reply.fail(request, message: Self.message(for: error), extrasLimit: extrasLimit,
                                 languageNotAvailable: notAvailable)
                 // Tibetan not on yet is a notice, not an error.
@@ -579,6 +602,127 @@ final class AssistantModel: ObservableObject {
         }
         host.document.insertText(text)
         reply.used()
+    }
+
+    // MARK: - More (Summary, Continue writing, Explain, Honorific)
+
+    /// Honorific shows only when the server has it on: read once per panel opening, when More opens.
+    private func loadCapabilities() {
+        guard blocker == nil, capabilitiesTask == nil, more.capabilities == nil else { return }
+        capabilitiesTask = Task { [api] in
+            // On an error Honorific stays hidden; the other tiles don't need the answer.
+            guard let capabilities = try? await api.assistCapabilities(), !Task.isCancelled else { return }
+            self.more.setCapabilities(capabilities)
+        }
+    }
+
+    /// A tile was tapped: runs it, or shows its kept result for this text.
+    func tapMore(_ tile: MoreTile) {
+        guard let source = moreSource() else { return }
+        guard let request = more.tap(tile, text: source.text) else { return }
+        sendMore(request)
+    }
+
+    /// Honorific's direction toggle.
+    func setHonorificDirection(_ direction: HonorificDirection) {
+        guard let source = moreSource() else { return }
+        guard let request = more.setDirection(direction, text: source.text) else { return }
+        sendMore(request)
+    }
+
+    /// "3 more" for Continue writing.
+    func moreSuggestions() {
+        guard let source = moreSource() else { return }
+        guard let request = more.moreSuggestions(text: source.text) else { return }
+        sendMore(request)
+    }
+
+    func chooseMoreResult(_ index: Int) { more.choose(index) }
+
+    /// The text More works on (the selection or the visible text), kept for Use; nil with a notice.
+    private func moreSource() -> Source? {
+        guard blocker == nil, let host else { return nil }
+        cancel()
+        moreNotice = nil
+        guard let source = currentSource(host) else {
+            moreNotice = "Type or select some text first."
+            return nil
+        }
+        guard source.text.count <= AppConfig.maxRewriteLength else {
+            moreNotice = "Select up to \(AppConfig.maxRewriteLength) characters and try again."
+            return nil
+        }
+        sources[.more] = source
+        return source
+    }
+
+    private func sendMore(_ request: AssistSession.Request) {
+        guard let action = request.action else { return }
+        trackAction(action.rawValue)
+        // Explain answers in the app's language.
+        let explainIn = AppLanguage.code
+        task = Task { [api] in
+            do {
+                let response = try await api.assist(action, text: request.text, fresh: request.fresh,
+                                                    direction: request.direction, explainIn: explainIn)
+                guard !Task.isCancelled else { return }
+                self.more.finish(request, results: response.results, call: response.call)
+            } catch {
+                guard !Task.isCancelled else { return }
+                let apiError = error as? APIError
+                let extrasLimit = apiError?.isExtrasLimit == true
+                let notAvailable = apiError?.isLanguageNotAvailable == true
+                let switchedOff = apiError?.isFeatureNotAvailable == true
+                if extrasLimit {
+                    self.rewrite.setExtrasLocked(true)
+                    self.reply.setExtrasLocked(true)
+                }
+                self.more.fail(request, message: Self.message(for: error), extrasLimit: extrasLimit,
+                               languageNotAvailable: notAvailable, featureNotAvailable: switchedOff)
+                // A Tibetan notice or a hidden tile is not an error card.
+                if !notAvailable && !switchedOff { self.trackError(error, paywall: extrasLimit) }
+            }
+        }
+    }
+
+    /// Summary and Honorific replace the text; Continue writing adds after it. Explain has no Use.
+    func useMore() {
+        guard let text = more.chosenText, let use = more.use, let source = sources[.more], let host,
+              host.fieldPrivacy.maySend else { return }
+        let done: Bool
+        switch use {
+        case .replace:
+            done = replace(source, with: text)
+        case .append:
+            done = append(text, to: source, in: host)
+        case .copyOnly:
+            return
+        }
+        if done {
+            more.used()
+        } else {
+            moreNotice = "That text changed. Run it again."
+        }
+    }
+
+    func copyMore() {
+        guard let text = more.chosenText else { return }
+        UIPasteboard.general.string = text
+        analytics.track(.textCopied, ["feature": "assist"], screen: Self.screen)
+    }
+
+    /// Types `continuation` after the selection (typing the selection again over itself) or at the
+    /// cursor, if the text is still the one the suggestion was made for.
+    private func append(_ continuation: String, to source: Source, in host: KeyboardHost) -> Bool {
+        let doc = host.document
+        if source.isSelection {
+            guard host.selectedText == source.text else { return false }
+            doc.insertText(source.text + AssistSession.appendText(continuation, after: source.text))
+            return true
+        }
+        guard DocumentEditor.snapshot(of: doc).text == source.text else { return false }
+        doc.insertText(AssistSession.appendText(continuation, after: doc.textBeforeCursor))
+        return true
     }
 
     // MARK: - Humanize
@@ -632,6 +776,7 @@ final class AssistantModel: ObservableObject {
                 self.analytics.track(.paywallViewed, ["trigger": "limit"], screen: Self.screen)
                 self.rewrite.setExtrasLocked(true)
                 self.reply.setExtrasLocked(true)
+                self.more.setExtrasLocked(true)
                 self.translatePhase = .idle
                 return true
             }

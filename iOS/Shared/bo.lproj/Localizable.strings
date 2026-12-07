@@ -1204,3 +1204,15 @@
 "No replies came back. Try again." = "ལན་ཅི་ཡང་མ་འབྱོར། ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།";
 "Copy the message you got, then tap Paste." = "འབྱོར་བའི་འཕྲིན་འདྲ་བཤུས་བྱས་ནས་སྦྱར་ལ་མནན།";
 "The message is no longer selected. Select it again, or paste it." = "འཕྲིན་དེ་ད་ལྟ་འདེམས་མེད། ཡང་བསྐྱར་འདེམས་སམ་སྦྱར།";
+
+/* Keyboard ✨ More tab (A2). Tibetan: AI draft 2026-12-07, needs native review. */
+"More" = "གཞན།";
+"Summary" = "སྙིང་བསྡུས།";
+"Continue writing" = "མུ་མཐུད་དུ་འབྲི།";
+"Explain" = "འགྲེལ་བཤད།";
+"Honorific" = "ཞེ་ས།";
+"To honorific" = "ཞེ་སར་བསྒྱུར།";
+"To plain" = "ཕལ་སྐད་དུ་བསྒྱུར།";
+"3 more" = "གཞན་ 3";
+"This action in Tibetan is coming soon. It is waiting for review by a Tibetan speaker." = "བྱ་བ་འདི་བོད་ཡིག་ཏུ་མྱུར་དུ་འབྱོར་རྒྱུ། བོད་ཀྱི་ཕ་སྐད་སྨྲ་མཁན་གྱི་བསྐྱར་ཞིབ་ལ་སྒུག་བཞིན་ཡོད།";
+"Nothing came back. Try again." = "ཅི་ཡང་མ་འབྱོར། ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།";

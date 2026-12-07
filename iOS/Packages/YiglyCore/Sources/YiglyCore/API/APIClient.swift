@@ -166,6 +166,25 @@ public final class APIClient: @unchecked Sendable {
                                                      language: language, variations: variations, fresh: fresh))
     }
 
+    /// POST /v1/assist/{action}: Summary, Continue writing, Explain or Honorific on `text`.
+    /// Counts against the Free plan's extra words. Not kept in History.
+    /// - Parameters:
+    ///   - fresh: Continue's "3 more" — new suggestions instead of cached ones.
+    ///   - direction: Honorific only.
+    ///   - explainIn: Explain only — the language of the explanation (the app's UI language).
+    public func assist(_ action: AssistAction, text: String, language: String = "auto", fresh: Bool = false,
+                       direction: HonorificDirection = .toHonorific,
+                       explainIn: String = "auto") async throws -> AssistResponse {
+        try await sendAI("assist/\(action.rawValue)", body: AssistRequest(
+            action: action, text: text, language: language, fresh: fresh, direction: direction,
+            explainIn: explainIn))
+    }
+
+    /// GET /v1/assist/capabilities: Honorific on or off, Premium extras (fetched when the More tab opens).
+    public func assistCapabilities() async throws -> AssistCapabilities {
+        try await get("assist/capabilities")
+    }
+
     // MARK: - Account
 
     /// GET /v1/user/quota: plan (tier) and today's token usage (Account tab).

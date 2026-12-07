@@ -1201,3 +1201,15 @@
 "No replies came back. Try again." = "No replies came back. Try again.";
 "Copy the message you got, then tap Paste." = "Copy the message you got, then tap Paste.";
 "The message is no longer selected. Select it again, or paste it." = "The message is no longer selected. Select it again, or paste it.";
+
+/* Keyboard ✨ More tab (A2). Tibetan: AI draft 2026-12-07, needs native review. */
+"More" = "More";
+"Summary" = "Summary";
+"Continue writing" = "Continue writing";
+"Explain" = "Explain";
+"Honorific" = "Honorific";
+"To honorific" = "To honorific";
+"To plain" = "To plain";
+"3 more" = "3 more";
+"This action in Tibetan is coming soon. It is waiting for review by a Tibetan speaker." = "This action in Tibetan is coming soon. It is waiting for review by a Tibetan speaker.";
+"Nothing came back. Try again." = "Nothing came back. Try again.";
