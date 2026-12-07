@@ -220,20 +220,38 @@ cmd_boot_test() {
   echo "✅ Boot test passed"
 }
 
-# Image ID the web process currently runs (empty if none).
+# Short image ID (first 12 hex digits, no "sha256:") the web process currently runs, or empty if
+# unknown. Heroku's formation API does not return the image digest: its docker_image field is an
+# object holding Heroku's own UUID ({"id": "<uuid>", "image_ref": null}), so it can never equal
+# IMAGE_ID. The release list does carry the digest, in descriptions like "Deployed web (60a3f1aca0ea)".
+# The newest release that changed the image decides; a rollback since then makes it unknown.
+# Config-var and add-on releases do not change the image and are skipped.
 current_web_image() {
-  api GET "/apps/$HEROKU_APP/formation/web" "" docker-releases | jq -r '.docker_image // empty'
+  curl -sS --fail-with-body "$API/apps/$HEROKU_APP/releases" \
+    -H "Authorization: Bearer $HEROKU_API_KEY" \
+    -H "Accept: application/vnd.heroku+json; version=3" \
+    -H "Range: version ..; order=desc, max=50;" |
+    jq -r 'first(.[] | (.description // "") | select(test("^(Deployed web |Rollback )")))
+      | capture("^Deployed web [(](?<id>[0-9a-f]{12})[)]$").id // empty'
 }
+
+# True when the web process already runs IMAGE_ID.
+web_runs_image() {
+  local current
+  current=$(current_web_image || true)
+  [ -n "$current" ] && [ "$current" = "$(short_image_id "$IMAGE_ID")" ]
+}
+
+short_image_id() { local id=${1#sha256:}; printf '%s' "${id:0:12}"; }
 
 cmd_release() {
   : "${IMAGE_ID:?IMAGE_ID (sha256:...) is required}"
-  local prev version status release current
+  local prev version status release
   prev=$(latest_release | jq -r '.[0].version // 0')
 
   # Heroku only creates a release when the image changes. If web already runs this exact image
   # (the commit touched nothing inside the Docker build context), there is nothing to release.
-  current=$(current_web_image || true)
-  if [ "$current" = "$IMAGE_ID" ]; then
+  if web_runs_image; then
     echo "::notice::web already runs $IMAGE_ID (release v$prev) — nothing to release"
     return 0
   fi
@@ -259,7 +277,7 @@ cmd_release() {
   done
   if [ "$version" -le "$prev" ] || [ "$status" != "succeeded" ]; then
     # Safety net: a 2xx PATCH that produced no new release can only mean the image was already live.
-    if [ "$version" -le "$prev" ] && [ "$(current_web_image || true)" = "$IMAGE_ID" ]; then
+    if [ "$version" -le "$prev" ] && web_runs_image; then
       warn "Heroku created no new release: web already runs $IMAGE_ID"
       return 0
     fi
