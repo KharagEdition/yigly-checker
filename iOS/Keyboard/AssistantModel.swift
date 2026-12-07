@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 import YiglyCore
 
-/// The ✨ panel (docs/design/ASSISTANT.md): Review · Rewrite · Humanize · Translate
+/// The ✨ panel (docs/design/ASSISTANT.md): Review · Rewrite · Reply · Humanize · Translate
 /// on the text the keyboard can see (or the selection). Server features need Full
 /// Access and a signed-in app; typing never does.
 ///
@@ -10,11 +10,11 @@ import YiglyCore
 /// grammar check, the one request the design lets run on open; `AssistantReview`, tested),
 /// plus one quota read (`GET /v1/user/quota`) per opening, so the panel knows the plan and
 /// the Free extras lock. Every other tab waits for a tap. Rewrite's rules live in
-/// `AssistantRewriteState` (YiglyCore, tested).
+/// `AssistantRewriteState` and Reply's in `ReplySession` (YiglyCore, tested).
 @MainActor
 final class AssistantModel: ObservableObject {
     enum Feature: String, CaseIterable, Identifiable {
-        case check = "Review", rewrite = "Rewrite", humanize = "Humanize", translate = "Translate"
+        case check = "Review", rewrite = "Rewrite", reply = "Reply", humanize = "Humanize", translate = "Translate"
         var id: String { rawValue }
         /// Tab label in the app language (the raw value is its English key).
         var title: String { L(rawValue) }
@@ -59,6 +59,10 @@ final class AssistantModel: ObservableObject {
     @Published private(set) var rewrite = AssistantRewriteState()
     /// Shown in Rewrite instead of the state's status (no text, too long, text changed).
     @Published private(set) var rewriteNotice: String?
+    /// Reply (A1): the message received (selected or pasted), the mood, the replies (YiglyCore, tested).
+    @Published private(set) var reply = ReplySession()
+    /// Shown in Reply above the state's status (nothing to paste, selection gone).
+    @Published private(set) var replyNotice: String?
     @Published var humanizeChoice: HumanizeChoice = .natural {
         didSet {
             if humanizeChoice != oldValue {
@@ -274,6 +278,10 @@ final class AssistantModel: ObservableObject {
         case .rewrite:
             rewriteNotice = nil
             rewrite.open(preferred: preferences.tone, text: host.flatMap { currentSource($0) }?.text)
+        case .reply:
+            // The selection is the message received; without one the user pastes it. Sends nothing.
+            replyNotice = nil
+            reply.open(selection: host.flatMap { $0.fieldPrivacy.maySend ? $0.selectedText : nil })
         case .check, .humanize:
             break
         }
@@ -307,6 +315,7 @@ final class AssistantModel: ObservableObject {
         task?.cancel()
         task = nil
         rewrite.cancel()
+        reply.cancel()
         review.cancel()
         if translatePhase == .loading { translatePhase = .idle }
         if humanizePhase == .loading { humanizePhase = .idle }
@@ -319,6 +328,7 @@ final class AssistantModel: ObservableObject {
             guard let quota = try? await api.getQuota() else { return }
             self.quota = quota
             self.rewrite.setExtrasLocked(quota.extrasExhausted)
+            self.reply.setExtrasLocked(quota.extrasExhausted)
             if quota.isPremium { self.premiumDenied = false }
         }
     }
@@ -499,9 +509,76 @@ final class AssistantModel: ObservableObject {
                 guard !Task.isCancelled else { return }
                 let extrasLimit = (error as? APIError)?.isExtrasLimit == true
                 self.rewrite.fail(request, message: Self.message(for: error), extrasLimit: extrasLimit)
+                if extrasLimit { self.reply.setExtrasLocked(true) }
                 self.trackError(error, paywall: extrasLimit)
             }
         }
+    }
+
+    // MARK: - Reply
+
+    /// **Paste**: the only place the pasteboard is read for Reply, on this tap (Full Access needed).
+    func pasteMessage() {
+        guard blocker == nil, let host else { return }
+        cancel()
+        guard host.hasFullAccess else {
+            replyNotice = "Turn on Allow Full Access for Yigly in Settings › General › Keyboard › Keyboards › Yigly to use Check, Rewrite, Humanize and Translate. Typing works without it."
+            return
+        }
+        replyNotice = reply.paste(host.pasteboardText()) ? nil : "Copy the message you got, then tap Paste."
+    }
+
+    /// A mood chip: shows that mood's replies if it has some, sends nothing.
+    func chooseMood(_ mood: ReplyMood) {
+        guard mood != reply.mood else { return }
+        cancel()
+        reply.select(mood)
+    }
+
+    /// **Write replies** (and "3 more replies" with `more`).
+    func writeReplies(more: Bool = false) {
+        guard blocker == nil else { return }
+        cancel()
+        replyNotice = nil
+        guard let request = more ? reply.moreReplies() : reply.write() else { return }
+        trackAction("reply")
+        task = Task { [api] in
+            do {
+                let response = try await api.reply(to: request.message, mood: request.mood, intent: request.intent,
+                                                   fresh: request.fresh)
+                guard !Task.isCancelled else { return }
+                self.reply.finish(request, replies: response.replies, call: response.call)
+            } catch {
+                guard !Task.isCancelled else { return }
+                let apiError = error as? APIError
+                let extrasLimit = apiError?.isExtrasLimit == true
+                let notAvailable = apiError?.isLanguageNotAvailable == true
+                if extrasLimit { self.rewrite.setExtrasLocked(true) }
+                self.reply.fail(request, message: Self.message(for: error), extrasLimit: extrasLimit,
+                                languageNotAvailable: notAvailable)
+                // Tibetan not on yet is a notice, not an error.
+                if !notAvailable { self.trackError(error, paywall: extrasLimit) }
+            }
+        }
+    }
+
+    func chooseReply(_ index: Int) { reply.choose(index) }
+
+    /// Types the chosen reply: over the message if it was selected (and still is), else at the cursor.
+    func useReply() {
+        guard let text = reply.chosenText, let insertion = reply.insertion,
+              let host, host.fieldPrivacy.maySend else { return }
+        switch insertion {
+        case .replaceSelection(let expected):
+            guard host.selectedText == expected else {
+                replyNotice = "The message is no longer selected. Select it again, or paste it."
+                return
+            }
+        case .insertAtCursor:
+            break
+        }
+        host.document.insertText(text)
+        reply.used()
     }
 
     // MARK: - Humanize
@@ -554,6 +631,7 @@ final class AssistantModel: ObservableObject {
             if (error as? APIError)?.isExtrasLimit == true {
                 self.analytics.track(.paywallViewed, ["trigger": "limit"], screen: Self.screen)
                 self.rewrite.setExtrasLocked(true)
+                self.reply.setExtrasLocked(true)
                 self.translatePhase = .idle
                 return true
             }

@@ -154,6 +154,18 @@ public final class APIClient: @unchecked Sendable {
         return result
     }
 
+    /// POST /v1/reply: replies to a message the user received (selected or pasted), in `mood`.
+    /// Counts against the Free plan's extra words. Not kept in History (it has no Reply kind).
+    /// - Parameters:
+    ///   - intent: what the reply should say (≤ 300 characters); left out when nil or blank.
+    ///   - fresh: "3 more replies" — ask for new replies instead of cached ones.
+    public func reply(to message: String, mood: ReplyMood = .neutral, intent: String? = nil,
+                      language: String = "auto", variations: Int = 3,
+                      fresh: Bool = false) async throws -> ReplyResponse {
+        try await sendAI("reply", body: ReplyRequest(text: message, mood: mood, intent: intent,
+                                                     language: language, variations: variations, fresh: fresh))
+    }
+
     // MARK: - Account
 
     /// GET /v1/user/quota: plan (tier) and today's token usage (Account tab).

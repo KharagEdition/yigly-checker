@@ -1183,3 +1183,21 @@
 "Your text is sent over an encrypted connection to be checked. Documents you save are stored in your account so you can open them on your devices, and you can delete them, or your whole account, at any time. Fields marked private, such as passwords, are never read." = "Your text is sent over an encrypted connection to be checked. Documents you save are stored in your account so you can open them on your devices, and you can delete them, or your whole account, at any time. Fields marked private, such as passwords, are never read.";
 "What languages are supported?" = "What languages are supported?";
 "Yigly checks Tibetan and English, and can translate between them and other languages." = "Yigly checks Tibetan and English, and can translate between them and other languages.";
+
+/* Keyboard ✨ Reply tab (A1). Tibetan: AI draft 2026-12-07, needs native review. */
+"Reply" = "Reply";
+"Positive" = "Positive";
+"Neutral" = "Neutral";
+"Decline politely" = "Decline politely";
+"Respectful" = "Respectful";
+"Paste" = "Paste";
+"Message: %@" = "Message: %@";
+"Select the message you got, or copy it and tap Paste." = "Select the message you got, or copy it and tap Paste.";
+"Replies are written to the message you select or paste. Nothing is sent until you tap Write replies." = "Replies are written to the message you select or paste. Nothing is sent until you tap Write replies.";
+"Pick a mood, then tap Write replies." = "Pick a mood, then tap Write replies.";
+"3 more replies" = "3 more replies";
+"Write replies" = "Write replies";
+"Reply in Tibetan is coming soon. It is waiting for review by a Tibetan speaker." = "Reply in Tibetan is coming soon. It is waiting for review by a Tibetan speaker.";
+"No replies came back. Try again." = "No replies came back. Try again.";
+"Copy the message you got, then tap Paste." = "Copy the message you got, then tap Paste.";
+"The message is no longer selected. Select it again, or paste it." = "The message is no longer selected. Select it again, or paste it.";

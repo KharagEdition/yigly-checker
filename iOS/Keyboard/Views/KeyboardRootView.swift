@@ -192,12 +192,21 @@ private struct WyliePreview: View {
     }
 }
 
-/// Check · Rewrite · Humanize · Translate. Selected: `ink` text with a 2 pt `ink`
-/// underline; others `ink-3`. Humanize shows a small crown when not Premium.
+/// Check · Rewrite · Reply · Humanize · Translate. Selected: `ink` text with a 2 pt `ink`
+/// underline; others `ink-3`. Humanize shows a small crown when not Premium. The tabs scroll
+/// sideways when they do not fit beside ✨ (small phones, Tibetan labels).
 private struct FeatureTabs: View {
     @ObservedObject var assistant: AssistantModel
 
     var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            tabs
+        }
+        .frame(maxHeight: .infinity, alignment: .bottom)
+        .overlay(alignment: .bottom) { Rectangle().fill(Palette.line).frame(height: 1) }
+    }
+
+    private var tabs: some View {
         HStack(spacing: 14) {
             ForEach(AssistantModel.Feature.allCases) { feature in
                 let selected = assistant.feature == feature
@@ -220,10 +229,9 @@ private struct FeatureTabs: View {
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
             }
-            Spacer(minLength: 0)
         }
+        .padding(.trailing, 8)
         .frame(maxHeight: .infinity, alignment: .bottom)
-        .overlay(alignment: .bottom) { Rectangle().fill(Palette.line).frame(height: 1) }
     }
 }
 

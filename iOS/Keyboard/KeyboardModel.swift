@@ -22,6 +22,9 @@ protocol KeyboardHost: AnyObject {
     /// Text copied since the last call, or nil (nothing new, not text, or marked concealed by a
     /// password manager). Reading the pasteboard needs Full Access.
     func newlyCopiedText() -> String?
+    /// The pasteboard's text now, read only when the user taps Paste (Reply's message). Nil without
+    /// Full Access, when there is no text, or when it is marked concealed by a password manager.
+    func pasteboardText() -> String?
 }
 
 /// SwiftUI face of `TypingEngine` (YiglyCore), which holds all the typing
