@@ -69,6 +69,10 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
     // Display settings, re-read each time the keyboard opens (applySettings).
     var numberRow by mutableStateOf(false); private set
     var heightScale by mutableStateOf(1f); private set
+    var landscapeHeightScale by mutableStateOf(1f); private set
+    /** Key label size, 1 = the default. */
+    var textScale by mutableStateOf(1f); private set
+    var borderlessKeys by mutableStateOf(false); private set
     var keyPreview by mutableStateOf(true); private set
     var recentEmoji by mutableStateOf<List<String>>(emptyList()); private set
     /** How long the 📋 page keeps a clip, for its empty-page text. */
@@ -90,7 +94,10 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
     fun applySettings() {
         val s = settings ?: return
         numberRow = s.numberRow
-        heightScale = s.keyboardHeight.scale
+        heightScale = s.heightScale(landscape = false)
+        landscapeHeightScale = s.heightScale(landscape = true)
+        textScale = s.keyTextSize / 100f
+        borderlessKeys = s.borderlessKeys
         keyPreview = s.keyPreview
         recentEmoji = s.recentEmoji
         clipboardKeep = s.clipboardKeep

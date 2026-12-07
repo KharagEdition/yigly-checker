@@ -4,7 +4,7 @@ package com.kharagedition.yiglychecker.keyboard.core
  * The keyboard's heights in dp (the rules `KeyboardView.kt` draws with; iOS has the same portrait
  * rules in YiglyCore `KeyboardSizing`). Plain Kotlin so the rules are unit-tested.
  *
- * Portrait: a letter row is 50 × the "Keyboard height" scale (Short 0.82, Normal 1, Tall 1.14), the
+ * Portrait: a letter row is 50 × the "Keyboard height" scale (a slider, 0.8–1.3; landscape has its own), the
  * number row 82 % of that, 8 dp of padding, a 44 dp top bar. Every page keeps the letter page's
  * height, so 123 and the symbols don't change the keyboard's shape: a page with fewer rows gets
  * taller rows, and the English symbol pages, which always start with the digits, get shorter rows
