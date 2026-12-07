@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  First-run setup questions (docs/design/KEYBOARD-FEATURE-PLAN.md, H1). Every question changes a real
+  setting; the ready card lists those settings as they are saved. No "building your profile" text.
+-->
+<resources>
+    <string name="su_skip">Skip</string>
+    <string name="su_next">Next</string>
+    <string name="su_later">Set up later</string>
+
+    <string name="su_lang_title">What do you write?</string>
+    <string name="su_lang_sub">The Yigly keyboard opens in this language. You can switch with the language key at any time.</string>
+    <string name="su_lang_tibetan">Tibetan</string>
+    <string name="su_lang_english">English</string>
+    <string name="su_lang_both">Both</string>
+    <string name="su_lang_both_desc">Opens in Tibetan</string>
+
+    <string name="su_layout_title">How do you type Tibetan?</string>
+    <string name="su_layout_sub">You can change this later in the keyboard settings.</string>
+    <string name="su_layout_standard">Standard</string>
+    <string name="su_layout_standard_desc">Tibetan letters on the keys</string>
+    <string name="su_layout_wylie">Wylie</string>
+    <string name="su_layout_wylie_desc">Type with Latin letters: bod yig → བོད་ཡིག</string>
+
+    <string name="su_help_title">What do you want help with most?</string>
+    <string name="su_help_sub">The keyboard\'s AI buttons put this one first. Nothing is sent until you tap a button.</string>
+    <string name="su_help_spelling">Spelling and grammar</string>
+    <string name="su_help_spelling_desc">Find and fix mistakes</string>
+    <string name="su_help_tone">Tone</string>
+    <string name="su_help_tone_desc">Rewrite in another style</string>
+    <string name="su_help_translate">Translation</string>
+    <string name="su_help_translate_desc">Between Tibetan, English and other languages</string>
+
+    <string name="su_style_title">Which style should Rewrite start with?</string>
+    <string name="su_style_sub">You can pick another style every time you rewrite.</string>
+
+    <string name="su_ready_title">Your keyboard is ready</string>
+    <string name="su_ready_sub">This is what is set now. You can change it here or later in Settings.</string>
+    <string name="su_ready_script">Keyboard opens in</string>
+    <string name="su_ready_layout">Tibetan layout</string>
+    <string name="su_ready_help">AI help first</string>
+    <string name="su_ready_style">Rewrite style</string>
+    <string name="su_ready_assistant">Yigly in other apps</string>
+    <string name="su_on">On</string>
+    <string name="su_off">Off</string>
+    <string name="su_not_chosen">Not chosen</string>
+    <string name="su_style_not_saved">Saved on this phone only. Check your connection and choose it again to save it to your account.</string>
+    <string name="su_change">Change</string>
+    <string name="su_change_cd">Change %1$s</string>
+    <string name="su_start">Start writing</string>
+</resources>
