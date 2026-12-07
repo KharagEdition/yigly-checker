@@ -66,4 +66,22 @@ class AiButtonsChoiceTest {
         assertEquals(listOf(HUMANIZE, CHECK, TRANSLATE), KeyboardSettings(store).aiButtons)
         assertEquals("humanize,check,translate", store.getString(KeyboardSettings.Key.AI_BUTTONS))
     }
+
+    @Test
+    fun theSetupAnswerPutsItsButtonFirstUntilTheUserChooses() {
+        val store = freshStore()
+        assertEquals(listOf(CHECK, REWRITE, TRANSLATE), KeyboardSettings(store).aiButtons)
+        store.putString(KeyboardSettings.Key.HELP_FOCUS, "tone")
+        assertEquals(listOf(REWRITE, CHECK, TRANSLATE), KeyboardSettings(store).aiButtons)
+        store.putString(KeyboardSettings.Key.HELP_FOCUS, "translate")
+        assertEquals(listOf(TRANSLATE, CHECK, REWRITE), KeyboardSettings(store).aiButtons)
+        store.putString(KeyboardSettings.Key.HELP_FOCUS, "spelling")
+        assertEquals(listOf(CHECK, REWRITE, TRANSLATE), KeyboardSettings(store).aiButtons)
+        store.putString(KeyboardSettings.Key.HELP_FOCUS, "nonsense")
+        assertEquals(AiBar.DEFAULT, KeyboardSettings(store).aiButtons)
+        // The user's own choice wins over the setup answer.
+        store.putString(KeyboardSettings.Key.HELP_FOCUS, "tone")
+        KeyboardSettings(store).aiButtons = listOf(HUMANIZE)
+        assertEquals(listOf(HUMANIZE), KeyboardSettings(store).aiButtons)
+    }
 }

@@ -53,6 +53,8 @@ class KeyboardSettings(val store: KeyValueStore) {
         const val EMOJI_SKIN_TONE = "emojiSkinTone"
         /** The one-tap AI buttons in the bar, in order ("check,rewrite,translate"); "" = none. */
         const val AI_BUTTONS = "aiBarButtons"
+        /** Written by the setup questions (H1): "spelling", "tone" or "translate"; absent = no answer. */
+        const val HELP_FOCUS = "aiHelpFocus"
     }
 
     /** The script the keyboard opens with. The keyboard also saves the last one used here. */
@@ -155,7 +157,7 @@ class KeyboardSettings(val store: KeyValueStore) {
 
     /** The AI buttons in the suggestion bar, in order ([AiBar]); an empty list hides them. */
     var aiButtons: List<AiAction>
-        get() = AiBar.parse(store.getString(Key.AI_BUTTONS))
+        get() = AiBar.parse(store.getString(Key.AI_BUTTONS), AiBar.defaultFor(store.getString(Key.HELP_FOCUS)))
         set(value) = store.putString(Key.AI_BUTTONS, AiBar.format(value))
 
     /** Emoji used last, most recent first (at most [RECENT_EMOJI_LIMIT]). */

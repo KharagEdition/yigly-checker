@@ -28,9 +28,23 @@ object AiBar {
     val DEFAULT = listOf(AiAction.CHECK, AiAction.REWRITE, AiAction.TRANSLATE)
     private const val SEPARATOR = ","
 
-    /** A saved list: unknown and repeated names dropped, at most [MAX]. Never saved: [DEFAULT]. */
-    fun parse(raw: String?): List<AiAction> {
-        if (raw == null) return DEFAULT
+    /**
+     * The buttons before the user chose any: [DEFAULT], with the setup answer to "What do you want
+     * help with most?" ([KeyboardSettings.Key.HELP_FOCUS]: spelling, tone or translate) first.
+     */
+    fun defaultFor(helpFocus: String?): List<AiAction> {
+        val first = when (helpFocus) {
+            "spelling" -> AiAction.CHECK
+            "tone" -> AiAction.REWRITE
+            "translate" -> AiAction.TRANSLATE
+            else -> return DEFAULT
+        }
+        return listOf(first) + DEFAULT.filter { it != first }
+    }
+
+    /** A saved list: unknown and repeated names dropped, at most [MAX]. Never saved: [default]. */
+    fun parse(raw: String?, default: List<AiAction> = DEFAULT): List<AiAction> {
+        if (raw == null) return default
         return raw.split(SEPARATOR).mapNotNull { AiAction.fromRaw(it.trim()) }.distinct().take(MAX)
     }
 
