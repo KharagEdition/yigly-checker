@@ -267,6 +267,7 @@ fun KeyboardAssistantTabs(
         when (tab) {
             AssistantTab.REVIEW -> ReviewTab(controller, onWriteText, onUpgrade, onDone = onClose, acceptAllOnly = acceptAllOnly)
             AssistantTab.REWRITE -> RewriteTab(controller, onWriteText, onUpgrade, onDone = onClose)
+            AssistantTab.REPLY -> com.kharagedition.yiglychecker.presentation.assistant.ReplyTab(controller, onWriteText, onUpgrade, onDone = onClose, canType = false)
             AssistantTab.HUMANIZE -> HumanizeTab(controller, onWriteText, onUpgrade, onOpenProfile = onUpgrade, onDone = onClose)
             AssistantTab.TRANSLATE -> TranslateTab(controller, onWriteText, onUpgrade, onDone = onClose)
         }

@@ -22,8 +22,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/** The sheet's tabs, in the order they show (ASSISTANT.md: Review · Rewrite · Humanize · Translate). */
-enum class AssistantTab { REVIEW, REWRITE, HUMANIZE, TRANSLATE }
+/** The sheet's tabs, in the order they show (ASSISTANT.md: Review · Rewrite · Reply · Humanize · Translate). */
+enum class AssistantTab { REVIEW, REWRITE, REPLY, HUMANIZE, TRANSLATE }
 
 /**
  * The Rewrite grid, in order (3 × 3): Improve, Formal, Simple / Friendly, Shorter, Longer / Academic, Funny, Standard.
@@ -65,6 +65,55 @@ enum class HumanizeVoice(val api: String) {
     STORYTELLER("storyteller"),
     CONCISE("concise"),
     MY_VOICE("custom")
+}
+
+/** Reply moods (`POST /v1/reply` `mood`), in the order the chips show. Neutral is the default. */
+enum class ReplyMood(val api: String) {
+    POSITIVE("positive"),
+    NEUTRAL("neutral"),
+    DECLINE("decline"),
+    /** Respectful (honorific words in Tibetan). */
+    RESPECTFUL("respectful")
+}
+
+/** The longest message Reply sends (the server takes 1..3000 characters). */
+const val MAX_REPLY_MESSAGE = 3_000
+
+/** The longest "What do you want to say?" (the server takes up to 300 characters). */
+const val MAX_REPLY_INTENT = 300
+
+/**
+ * The Reply tab (A1): the message the user received, the mood and what to say, and the replies.
+ * Nothing is sent until **Write replies** (or "↻ 3 more") is tapped.
+ */
+data class ReplyState(
+    /** The message being replied to: from the selection, pasted, or typed. */
+    val message: String = "",
+    /** [message] is the field's selected text (so Use writes over the selection). */
+    val fromSelection: Boolean = false,
+    val mood: ReplyMood = ReplyMood.NEUTRAL,
+    /** "What do you want to say?" (optional). */
+    val intent: String = "",
+    val loading: Boolean = false,
+    /** Replies already written for this message and intent, per mood: switching back shows them again. */
+    val results: Map<ReplyMood, List<String>> = emptyMap(),
+    /** Which call produced each mood's replies (for feedback). */
+    val origins: Map<ReplyMood, ResultOrigin> = emptyMap(),
+    /** The chosen card. The first is chosen by default. */
+    val index: Int = 0,
+    val error: String? = null,
+    /** Refused by the plan: text too long, or out of words. [error] holds the API's message too. */
+    val planError: PlanLimitError? = null,
+    /** 422 `LANGUAGE_NOT_AVAILABLE`: Reply in this language is not switched on yet. No retry. */
+    val notAvailable: Boolean = false
+) {
+    /** The current mood's replies. */
+    val replies: List<String> get() = results[mood].orEmpty()
+    val current: String? get() = replies.getOrNull(index)
+    val origin: ResultOrigin? get() = origins[mood]
+
+    /** **Write replies** can be tapped: there is a message and this mood has no replies yet. */
+    val canWrite: Boolean get() = message.isNotBlank() && !loading && results[mood] == null
 }
 
 /** The server needs at least this many characters of the writer's own text for "My voice". */
@@ -155,7 +204,8 @@ class AssistantController(
     private val events: EventSink = EventSink.None,
     val screen: String = SCREEN_EDITOR,
     val feedback: FeedbackSession? = null,
-    private val document: () -> DocumentRef? = { null }
+    private val document: () -> DocumentRef? = { null },
+    private val selectedText: () -> String? = { null }
 ) {
     private val _tab = MutableStateFlow(AssistantTab.REVIEW)
     val tab: StateFlow<AssistantTab> = _tab.asStateFlow()
@@ -169,9 +219,13 @@ class AssistantController(
     private val _translate = MutableStateFlow(TranslateState())
     val translate: StateFlow<TranslateState> = _translate.asStateFlow()
 
+    private val _reply = MutableStateFlow(ReplyState())
+    val reply: StateFlow<ReplyState> = _reply.asStateFlow()
+
     private var rewriteJob: Job? = null
     private var humanizeJob: Job? = null
     private var translateJob: Job? = null
+    private var replyJob: Job? = null
 
     /** Tone results for the current text, per style: switching back shows them without a request. */
     private val toneResults = mutableMapOf<RewriteMode, Pair<List<String>, ResultOrigin>>()
@@ -203,6 +257,7 @@ class AssistantController(
         when (tab) {
             AssistantTab.REVIEW -> session.check()
             AssistantTab.REWRITE -> onRewriteOpened()
+            AssistantTab.REPLY -> onReplyOpened()
             AssistantTab.HUMANIZE -> onHumanizeOpened()
             AssistantTab.TRANSLATE -> ensureTranslation()
         }
@@ -213,10 +268,12 @@ class AssistantController(
         feedback?.dismiss() // left open when the sheet went away
         rewriteJob?.cancel()
         humanizeJob?.cancel()
+        replyJob?.cancel()
         toneResults.clear()
         _rewrite.value = RewriteState(mode = startMode())
         _humanize.value = HumanizeState()
         _translate.value = TranslateState()
+        _reply.value = ReplyState()
         openTab(startTab)
     }
 
@@ -229,6 +286,7 @@ class AssistantController(
         rewriteJob?.cancel()
         humanizeJob?.cancel()
         translateJob?.cancel()
+        replyJob?.cancel()
         toneResults.clear()
         extrasRefusal = null
         // Nothing of the last account's text is uploaded.
@@ -237,6 +295,7 @@ class AssistantController(
         _rewrite.value = RewriteState()
         _humanize.value = HumanizeState()
         _translate.value = TranslateState()
+        _reply.value = ReplyState()
     }
 
     /** The field text changed: results for the old text no longer apply. */
@@ -420,6 +479,134 @@ class AssistantController(
     fun useHumanized(write: (TextEdit) -> Boolean = { true }): String? {
         val text = _humanize.value.result ?: return null
         sheetAction("use_humanize")
+        return session.replaceWholeText(text, write)?.also { onTextChanged() }
+    }
+
+    // ── Reply ────────────────────────────────────────────────────────────
+
+    /**
+     * Opening Reply sends nothing. The message starts as the field's selected text when the host
+     * knows one; otherwise it stays empty for Paste or typing. Never another app's chat.
+     */
+    private fun onReplyOpened() {
+        val r = _reply.value
+        if (r.message.isBlank()) {
+            val selected = selectedText()?.trim()?.take(MAX_REPLY_MESSAGE)
+            if (!selected.isNullOrEmpty()) _reply.value = ReplyState(message = selected, fromSelection = true, mood = r.mood, intent = r.intent)
+        }
+        showReplyLock()
+    }
+
+    /** Words for Rewrite/Translate/Write (and Reply) used up: say so, still without a request. */
+    private fun showReplyLock() {
+        extrasLock()?.let { lock -> _reply.update { it.copy(loading = false, error = lock.message(), planError = lock) } }
+    }
+
+    /** The message was typed or pasted: replies written for the old one no longer apply. */
+    fun setReplyMessage(text: String) {
+        val message = text.take(MAX_REPLY_MESSAGE)
+        if (message == _reply.value.message) return
+        replyJob?.cancel()
+        _reply.update { ReplyState(message = message, mood = it.mood, intent = it.intent) }
+        showReplyLock()
+    }
+
+    /** Paste: the clipboard's text, read by the screen only when the user tapped Paste. */
+    fun pasteReplyMessage(text: String?) {
+        val clip = text?.trim().orEmpty()
+        if (clip.isEmpty()) return
+        sheetAction("reply_paste")
+        setReplyMessage(clip)
+    }
+
+    /** "What do you want to say?" changed: replies written for the old wish no longer apply. */
+    fun setReplyIntent(text: String) {
+        val intent = text.take(MAX_REPLY_INTENT)
+        if (intent == _reply.value.intent) return
+        replyJob?.cancel()
+        _reply.update { it.copy(intent = intent, loading = false, results = emptyMap(), origins = emptyMap(), index = 0) }
+    }
+
+    /** Chooses a mood. Nothing is sent; replies already written in that mood show again. */
+    fun selectReplyMood(mood: ReplyMood) {
+        if (mood == _reply.value.mood) return
+        sheetAction("reply_mood_${mood.api}")
+        replyJob?.cancel()
+        _reply.update { it.copy(mood = mood, loading = false, index = 0, error = null, planError = null, notAvailable = false) }
+        showReplyLock()
+    }
+
+    /** Chooses the reply card at [index]; Use applies the chosen one. */
+    fun selectReply(index: Int) {
+        _reply.update { r -> if (index in r.replies.indices) r.copy(index = index) else r }
+    }
+
+    /** **Write replies**: three replies in the chosen mood. Nothing is sent before this tap. */
+    fun writeReplies() {
+        val r = _reply.value
+        if (r.message.isBlank() || r.results[r.mood] != null) return
+        sheetAction("reply_write")
+        runReply(fresh = false)
+    }
+
+    /** "↻ 3 more": new replies in the same mood, skipping the server's cache. */
+    fun moreReplies() {
+        val r = _reply.value
+        if (r.results[r.mood] == null) return
+        sheetAction("reply_more")
+        runReply(fresh = true)
+    }
+
+    fun retryReply() = runReply(fresh = false)
+
+    private fun runReply(fresh: Boolean) {
+        val r = _reply.value
+        val message = r.message.trim()
+        if (message.isEmpty()) return
+        replyJob?.cancel()
+        extrasLock()?.let { lock ->
+            _reply.update { it.copy(loading = false, error = lock.message(), planError = lock) }
+            return
+        }
+        val mood = r.mood
+        val intent = r.intent.trim().takeIf { it.isNotEmpty() }
+        replyJob = scope.launch {
+            _reply.update { it.copy(loading = true, error = null, planError = null, notAvailable = false) }
+            when (val res = repository.reply(message, mood.api, intent, fresh)) {
+                is ApiResult.Success -> {
+                    val origin = ResultOrigin.of(res.requestId, res.data.meta)
+                    // Untrusted model output: cleaned like other results, empty replies dropped.
+                    val raw: List<String>? = res.data.replies
+                    val replies = raw.orEmpty()
+                        .map { ModelText.clean(it, allowNewlines = true, maxLength = MAX_REPLY_MESSAGE).trim() }
+                        .filter { it.isNotEmpty() }
+                    _reply.update {
+                        if (replies.isEmpty()) it.copy(loading = false, error = AssistantErrors.GENERIC)
+                        else it.copy(loading = false, results = it.results + (mood to replies), origins = it.origins + (mood to origin), index = 0)
+                    }
+                }
+                is ApiResult.Error -> {
+                    if (res.errorCode == LANGUAGE_NOT_AVAILABLE) {
+                        // Not switched on yet for this language: a notice, no retry, nothing charged.
+                        _reply.update { it.copy(loading = false, notAvailable = true) }
+                    } else {
+                        trackError(res)
+                        _reply.update { it.copy(loading = false, error = res.message, planError = planErrorOf(res)) }
+                    }
+                }
+                ApiResult.Loading -> Unit
+            }
+        }
+    }
+
+    /**
+     * Use: puts the chosen reply into the field through [write], the same way Rewrite does: over the
+     * text being worked on (the selection, when the host works on one, else the field's text).
+     * Returns the new text, or null if there is none or the field did not take it.
+     */
+    fun useReply(write: (TextEdit) -> Boolean = { true }): String? {
+        val text = _reply.value.current ?: return null
+        sheetAction("use_reply")
         return session.replaceWholeText(text, write)?.also { onTextChanged() }
     }
 
@@ -651,6 +838,26 @@ class AssistantController(
         )
     }
 
+    /** Reply card [index] on screen: the message as input, the reply as output, the mood as `tone`. */
+    fun replyTarget(index: Int): FeedbackTarget? {
+        val r = _reply.value
+        if (r.loading) return null
+        val output = r.replies.getOrNull(index) ?: return null
+        val origin = r.origin
+        return FeedbackTarget(
+            feature = FeedbackFeature.REPLY,
+            screen = screen,
+            requestId = origin?.requestId,
+            inputText = r.message,
+            outputText = output,
+            model = origin?.model,
+            provider = origin?.provider,
+            language = writingLanguage(r.message),
+            tone = r.mood.api,
+            variant = "v$index"
+        )
+    }
+
     fun translateTarget(): FeedbackTarget? {
         val t = _translate.value
         val output = t.result ?: return null
@@ -672,5 +879,8 @@ class AssistantController(
         /** `screen` for events and feedback. */
         const val SCREEN_ASSISTANT = "assistant_sheet"
         const val SCREEN_EDITOR = "editor"
+
+        /** 422 from the AI actions while a language (Tibetan) is not switched on yet. */
+        const val LANGUAGE_NOT_AVAILABLE = "LANGUAGE_NOT_AVAILABLE"
     }
 }

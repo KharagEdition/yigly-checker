@@ -4,6 +4,7 @@ import com.kharagedition.yiglychecker.data.remote.SseEvent
 import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckResponse
 import com.kharagedition.yiglychecker.data.remote.dto.GrammarCorrection
 import com.kharagedition.yiglychecker.data.remote.dto.HumanizeResponse
+import com.kharagedition.yiglychecker.data.remote.dto.ReplyResponse
 import com.kharagedition.yiglychecker.data.remote.dto.ToneAdjustmentResponse
 import com.kharagedition.yiglychecker.data.remote.dto.TranslateResponse
 import com.kharagedition.yiglychecker.data.repository.AssistantRepository
@@ -88,6 +89,21 @@ class FakeAssistantRepository : AssistantRepository {
     }
 
     override suspend fun generateContent(prompt: String, context: String?, maxLength: Int): Flow<SseEvent> = emptyFlow()
+
+    /** One `POST /v1/reply` as sent. */
+    data class ReplyCall(val text: String, val mood: String, val intent: String?, val fresh: Boolean)
+
+    var replyResult: (ReplyCall) -> ApiResult<ReplyResponse> = { call ->
+        ApiResult.Success(ReplyResponse(mood = call.mood, replies = listOf("${call.mood}-1", "${call.mood}-2", "${call.mood}-3")), "req-reply")
+    }
+    val replyCalls = mutableListOf<ReplyCall>()
+
+    override suspend fun reply(text: String, mood: String, intent: String?, fresh: Boolean): ApiResult<ReplyResponse> {
+        val call = ReplyCall(text, mood, intent, fresh)
+        replyCalls += call
+        if (latency > 0) delay(latency)
+        return replyResult(call)
+    }
 
     companion object {
         /** A correction replacing [original] at [start] with [replacement]. */

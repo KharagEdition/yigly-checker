@@ -103,6 +103,28 @@
     <string name="a_humanize_error">Couldn\'t humanize your text</string>
     <string name="a_rewrite_error">Couldn\'t rewrite your text</string>
 
+    <!-- Reply (A1): replies to a message the user received -->
+    <string name="a_tab_reply">Reply</string>
+    <string name="a_reply_mood_positive">Positive</string>
+    <string name="a_reply_mood_neutral">Neutral</string>
+    <string name="a_reply_mood_decline">Decline politely</string>
+    <!-- Respectful: honorific words in Tibetan -->
+    <string name="a_reply_mood_respectful">Respectful</string>
+    <string name="a_reply_message_hint">The message you got</string>
+    <string name="a_reply_paste">Paste</string>
+    <!-- Keyboard panel, where the message cannot be typed: it comes from the selection or Paste -->
+    <string name="a_reply_paste_hint">Select the message, or copy it and tap Paste.</string>
+    <string name="a_reply_intent_hint">What do you want to say? (optional)</string>
+    <string name="a_reply_write">Write replies</string>
+    <!-- Asks for three new replies in the same mood -->
+    <string name="a_reply_more">↻ 3 more</string>
+    <string name="a_reply_start_hint">Paste or type the message you got, pick a mood, then tap Write replies.</string>
+    <string name="a_reply_ready_hint">Pick a mood, then tap Write replies.</string>
+    <string name="a_reply_error">Couldn\'t write replies</string>
+    <!-- 422 LANGUAGE_NOT_AVAILABLE: an AI action is not switched on for Tibetan yet -->
+    <string name="a_tibetan_soon_title">Coming soon in Tibetan</string>
+    <string name="a_tibetan_soon_desc">This is coming soon in Tibetan. It is waiting for review by a Tibetan speaker.</string>
+
     <!-- Translate -->
     <string name="a_swap_languages">Swap languages</string>
     <string name="a_other_languages">Other languages</string>
