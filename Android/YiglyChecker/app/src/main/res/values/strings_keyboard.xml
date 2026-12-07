@@ -79,6 +79,7 @@
     <string name="kb_cd_pin">Pin</string>
     <string name="kb_cd_unpin">Unpin</string>
     <string name="kb_cd_remove">Remove</string>
+    <string name="kb_emoji_skin_tone">Skin tone</string>
     <string name="kb_emoji_recent_empty">Emoji you use show up here.</string>
     <string name="kb_cd_back_to_keyboard">Back to keyboard</string>
     <string name="kb_cd_assistant">Yigly assistant</string>

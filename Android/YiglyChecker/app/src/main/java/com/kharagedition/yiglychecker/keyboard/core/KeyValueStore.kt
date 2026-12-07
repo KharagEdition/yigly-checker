@@ -50,6 +50,7 @@ class KeyboardSettings(val store: KeyValueStore) {
         const val KEYBOARD_HEIGHT_LANDSCAPE = "keyboardHeightLandscape"
         const val KEY_TEXT_SIZE = "keyTextSize"
         const val BORDERLESS_KEYS = "borderlessKeys"
+        const val EMOJI_SKIN_TONE = "emojiSkinTone"
     }
 
     /** The script the keyboard opens with. The keyboard also saves the last one used here. */
@@ -145,14 +146,19 @@ class KeyboardSettings(val store: KeyValueStore) {
         get() = store.getBoolean(Key.AUTO_CAPITALIZE) ?: true
         set(value) = store.putBoolean(Key.AUTO_CAPITALIZE, value)
 
+    /** The skin tone hand and person emoji are drawn and typed in (long-press one to change it). */
+    var emojiSkinTone: EmojiSkinTone
+        get() = EmojiSkinTone.fromRaw(store.getString(Key.EMOJI_SKIN_TONE))
+        set(value) = store.putString(Key.EMOJI_SKIN_TONE, value.raw)
+
     /** Emoji used last, most recent first (at most [RECENT_EMOJI_LIMIT]). */
     var recentEmoji: List<String>
         get() = store.getString(Key.RECENT_EMOJI)?.split(EMOJI_SEPARATOR)?.filter { it.isNotEmpty() } ?: emptyList()
         set(value) = store.putString(Key.RECENT_EMOJI, value.take(RECENT_EMOJI_LIMIT).joinToString(EMOJI_SEPARATOR))
 
-    /** Puts [emoji] first in the recent list. */
+    /** Puts [emoji] first in the recent list (the same emoji in another skin tone is replaced). */
     fun useEmoji(emoji: String) {
-        recentEmoji = listOf(emoji) + recentEmoji.filter { it != emoji }
+        recentEmoji = listOf(emoji) + recentEmoji.filter { !EmojiSkinTone.sameEmoji(it, emoji) }
     }
 
     companion object {

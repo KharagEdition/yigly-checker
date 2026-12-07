@@ -10,6 +10,7 @@ import androidx.compose.ui.geometry.Rect
 import com.kharagedition.yiglychecker.keyboard.core.AlternatesStrip
 import com.kharagedition.yiglychecker.keyboard.core.ClipboardHistory
 import com.kharagedition.yiglychecker.keyboard.core.ClipboardKeep
+import com.kharagedition.yiglychecker.keyboard.core.EmojiSkinTone
 import com.kharagedition.yiglychecker.keyboard.core.KeyAction
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardPage
 import com.kharagedition.yiglychecker.keyboard.core.LongPressAlternates
@@ -75,6 +76,8 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
     var borderlessKeys by mutableStateOf(false); private set
     var keyPreview by mutableStateOf(true); private set
     var recentEmoji by mutableStateOf<List<String>>(emptyList()); private set
+    /** The remembered skin tone for hand and person emoji. */
+    var skinTone by mutableStateOf(EmojiSkinTone.DEFAULT); private set
     /** How long the 📋 page keeps a clip, for its empty-page text. */
     var clipboardKeep by mutableStateOf(ClipboardKeep.HOUR); private set
 
@@ -100,6 +103,7 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
         borderlessKeys = s.borderlessKeys
         keyPreview = s.keyPreview
         recentEmoji = s.recentEmoji
+        skinTone = s.emojiSkinTone
         clipboardKeep = s.clipboardKeep
         press.previewVisible = keyPreview
     }
@@ -182,8 +186,18 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
         host?.playKeyFeedback()
         engine.insertLiteral(emoji)
         settings?.useEmoji(emoji)
-        recentEmoji = listOf(emoji) + recentEmoji.filter { it != emoji }.take(KeyboardSettings.RECENT_EMOJI_LIMIT - 1)
+        recentEmoji = listOf(emoji) + recentEmoji.filter { !EmojiSkinTone.sameEmoji(it, emoji) }.take(KeyboardSettings.RECENT_EMOJI_LIMIT - 1)
         sync()
+    }
+
+    /**
+     * A tone chosen from the long-press strip on [emoji]: remembered for every hand and person
+     * emoji, and [emoji] is typed in it.
+     */
+    fun chooseSkinTone(emoji: String, tone: EmojiSkinTone) {
+        skinTone = tone
+        settings?.emojiSkinTone = tone
+        insertEmoji(EmojiSkinTone.apply(emoji, tone))
     }
 
     /** Opens or closes the clipboard page. */
