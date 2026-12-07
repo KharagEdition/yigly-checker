@@ -260,7 +260,11 @@ private fun TopBar(model: KeyboardModel, assistant: KeyboardAssistant, modifier:
         }
         Box(Modifier.weight(1f).fillMaxHeight()) {
             when {
-                showing -> FeatureTabs(assistant, compact, model.panelTabs.map { it.tab })
+                showing -> {
+                    // The user's buttons first; every other tab after them, including tabs added later.
+                    val first = model.panelTabs.map { it.tab }
+                    FeatureTabs(assistant, compact, first + AssistantTab.entries.filter { it !in first })
+                }
                 model.wylieBuffer.isNotEmpty() -> WyliePreview(model.wylieBuffer, model.wyliePreview)
                 else -> Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
                     val buttons = model.shownAiButtons
