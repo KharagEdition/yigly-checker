@@ -12,6 +12,7 @@ import { requestIdMiddleware } from './middleware/request-id.middleware';
 // Routers
 import authRouter from './modules/auth/auth.router';
 import billingRouter from './modules/billing/billing.router';
+import referralRouter from './modules/referral/referral.router';
 import adminRouter from './modules/admin/admin.router';
 import contentRouter from './modules/content/content.router';
 import documentRouter from './modules/document/document.router';
@@ -204,6 +205,7 @@ app.use('/v1/grammar', grammarRouter);
 app.use('/v1/humanize', humanizeRouter);
 app.use('/v1/assist', assistRouter); // More tab: summary, continue, explain
 app.use('/v1/reply', replyRouter); // three replies to a message the user selected or pasted
+app.use('/v1/referral', referralRouter); // invite a friend, both get Premium days
 app.use('/v1/rules', rulesResultsRouter); // final text + results of the rules run on the device (safety layer)
 app.use('/v1/try', tryRouter); // public free try for the website's tool pages
 app.use('/v1/tone', toneRouter);

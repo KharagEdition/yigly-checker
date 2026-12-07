@@ -208,6 +208,16 @@ const envSchema = z.object({
     z.string().min(32, 'GOOGLE_PLAY_RTDN_TOKEN must be at least 32 characters').optional(),
   ),
 
+  // Referral (docs/billing/REFERRAL.md): invite a friend, both get Premium days when the friend signs up
+  // and verifies. 'false' turns both /v1/referral routes off (503); the app then hides the invite card.
+  REFERRAL_ENABLED: z.string().transform((val) => val !== 'false').default('true'),
+  REFERRAL_DAYS: z.coerce.number().int().min(1).max(90).default(7),
+  // Only accounts at most this many days old may use an invite.
+  REFERRAL_MAX_ACCOUNT_AGE_DAYS: z.coerce.number().int().min(1).max(365).default(14),
+  // Rewarded invites per inviter, ever, and in any 24 hours.
+  REFERRAL_MAX_REWARDS: z.coerce.number().int().min(0).max(1000).default(10),
+  REFERRAL_MAX_REWARDS_PER_DAY: z.coerce.number().int().min(0).max(100).default(3),
+
   // AI Fallback — enable/disable fallback to backup model on primary failure
   AI_FALLBACK_ENABLED: z.string().transform(val => val === 'true').default('true'),
 
