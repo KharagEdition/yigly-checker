@@ -84,6 +84,7 @@
     <string name="kb_cd_pin">གཟེར་མ་འདེབས།</string>
     <string name="kb_cd_unpin">གཟེར་མ་འདོན།</string>
     <string name="kb_cd_remove">འདོར།</string>
+    <string name="kb_emoji_skin_tone">པགས་མདོག</string>
     <string name="kb_emoji_recent_empty">ཁྱེད་ཀྱིས་བེད་སྤྱོད་བྱས་པའི་ Emoji འདིར་མངོན།</string>
     <string name="kb_cd_back_to_keyboard">མཐེབ་གཞོང་ལ་ཕྱིར་ལོག</string>
     <string name="kb_cd_assistant">Yigly རོགས་པ།</string>

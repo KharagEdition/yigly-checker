@@ -200,8 +200,10 @@ fun KeyboardScreen(model: KeyboardModel, assistant: KeyboardAssistant, dark: Boo
                             )
                             model.showingEmoji -> EmojiPanel(
                                 recent = model.recentEmoji,
+                                skinTone = model.skinTone,
                                 colors = colors,
                                 onEmoji = model::insertEmoji,
+                                onSkinTone = model::chooseSkinTone,
                                 onBackspace = model::backspace,
                                 onLetters = { model.showingEmoji = false },
                                 lettersLabel = if (model.script == TypingEngine.Script.TIBETAN) "\u0F40\u0F41\u0F42" else "ABC"
