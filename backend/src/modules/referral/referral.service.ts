@@ -10,6 +10,9 @@
  *   referral_stats/{uid}           { code, rewarded, daysEarned, recent: ISO[] (last 24 h), createdAt, updatedAt }
  *   referral_claims/{claimantUid}  { inviterUid | null, deviceHash, days, createdAt }   one per account, ever
  *   referral_devices/{deviceHash}  { claimantUid | null, createdAt }      one claim per phone, ever
+ *   referral_people/{personHash}   { claimed, rewarded, recent: ISO[] }   the same caps per person
+ *                                  (keyed hash of the normalised email): deleting an account and signing
+ *                                  up again with the same email starts nothing afresh. Never deleted; no uid.
  *   users/{uid}.premiumGrants.referral  { source: "referral", until, updatedAt }
  *
  * `deviceHash` is the server's keyed hash (safetyHash 'device') of the id the phone sends, which is
@@ -21,6 +24,7 @@ import { activeGrantUntil, withGrant, type PremiumGrants } from '../../domain/pr
 import {
   extendReferralUntil,
   newReferralCode,
+  personKeyOf,
   recentCount,
   refuseClaim,
   type ClaimRefusal,
@@ -30,6 +34,7 @@ import {
   REFERRAL_CLAIMS_COLLECTION,
   REFERRAL_CODES_COLLECTION,
   REFERRAL_DEVICES_COLLECTION,
+  REFERRAL_PEOPLE_COLLECTION,
   REFERRAL_STATS_COLLECTION,
 } from '../../repositories/referral.repository';
 
@@ -41,6 +46,8 @@ export interface ReferralDeps {
   packageName: string;
   /** Keyed hash of the device id the phone sends. */
   hashDevice: (device: string) => string;
+  /** Keyed hash of a person key (normalised email, or "uid:<uid>" when there is none). */
+  hashPerson: (key: string) => string;
   isBlocked: (uid: string) => Promise<boolean>;
   /** True when the account's email is verified (Google sign-in counts). Gets the user doc it read. */
   isVerified: (uid: string, user: Record<string, unknown>) => Promise<boolean>;
@@ -57,6 +64,12 @@ export interface StatsDoc {
   recent: string[];
   createdAt: string;
   updatedAt: string;
+}
+
+export interface PersonDoc {
+  claimed: boolean;
+  rewarded: number;
+  recent: string[];
 }
 
 export interface ClaimDoc {
@@ -159,7 +172,9 @@ export function createReferralService(deps: ReferralDeps) {
         const code = makeCode();
         const codeRef = firestoreDb.collection(REFERRAL_CODES_COLLECTION).doc(code);
         const made = await firestoreDb.runTransaction(async (tx) => {
-          const [s, c] = await Promise.all([tx.get(statsRef), tx.get(codeRef)]);
+          const [s, c, u] = await Promise.all([tx.get(statsRef), tx.get(codeRef), tx.get(userRef)]);
+          // Deleted while this call ran: make nothing that would name the deleted uid.
+          if (!u.exists) throw new AppError('USER_NOT_FOUND', 'Account not found.', 404);
           if (s.exists) return s.data() as StatsDoc; // made by a call at the same time
           if (c.exists) return null;
           const at = now().toISOString();
@@ -193,31 +208,43 @@ export function createReferralService(deps: ReferralDeps) {
       // Read once outside the transaction: it may ask Firebase Auth, which must not run on every retry.
       const claimantDoc = (await claimantRef.get()).data() ?? {};
       const verified = await deps.isVerified(claimantUid, claimantDoc);
+      const inviterDoc = inviterRef ? ((await inviterRef.get()).data() ?? {}) : {};
+      const personRef = (uid: string, doc: Record<string, unknown>) =>
+        firestoreDb.collection(REFERRAL_PEOPLE_COLLECTION).doc(deps.hashPerson(personKeyOf(doc.email) ?? `uid:${uid}`));
+      const claimantPersonRef = personRef(claimantUid, claimantDoc);
+      const inviterPersonRef = inviterUid ? personRef(inviterUid, inviterDoc) : null;
 
       const result = await firestoreDb.runTransaction(async (tx) => {
         const at = now();
-        const [claimantSnap, claimSnap, deviceSnap, inviterSnap, statsSnap] = await Promise.all([
+        const [claimantSnap, claimSnap, deviceSnap, inviterSnap, statsSnap, claimantPersonSnap, inviterPersonSnap] = await Promise.all([
           tx.get(claimantRef),
           tx.get(claimRef),
           tx.get(deviceRef),
           inviterRef ? tx.get(inviterRef) : Promise.resolve(null),
           statsRef ? tx.get(statsRef) : Promise.resolve(null),
+          tx.get(claimantPersonRef),
+          inviterPersonRef ? tx.get(inviterPersonRef) : Promise.resolve(null),
         ]);
         if (!claimantSnap.exists) throw new AppError('USER_NOT_FOUND', 'Account not found.', 404);
         const stats = statsSnap?.exists ? (statsSnap.data() as StatsDoc) : null;
+        const claimantPerson = claimantPersonSnap.exists ? (claimantPersonSnap.data() as PersonDoc) : null;
+        const inviterPerson = inviterPersonSnap?.exists ? (inviterPersonSnap.data() as PersonDoc) : null;
+        // The same person claiming their own code from a second account is still their own code.
+        const samePerson = !!inviterPersonRef && inviterPersonRef.path === claimantPersonRef.path;
         // A code whose owner deleted the account (or lost the stats) is a code that does not exist.
         const inviterExists = !!inviterSnap?.exists && !!stats;
 
         const why = refuseClaim(
           {
             claimantUid,
-            inviterUid: inviterExists ? inviterUid : null,
+            inviterUid: inviterExists ? (samePerson ? claimantUid : inviterUid) : null,
             claimantCreatedAt: toDate(claimantSnap.data()?.createdAt),
             claimantVerified: verified,
-            claimantAlreadyClaimed: claimSnap.exists,
+            claimantAlreadyClaimed: claimSnap.exists || claimantPerson?.claimed === true,
             deviceAlreadyUsed: deviceSnap.exists,
-            inviterRewarded: stats?.rewarded ?? 0,
-            inviterRecent: stats?.recent ?? [],
+            // The person record holds every reward of every account with this email (this one's too).
+            inviterRewarded: Math.max(stats?.rewarded ?? 0, inviterPerson?.rewarded ?? 0),
+            inviterRecent: inviterPerson ? inviterPerson.recent : (stats?.recent ?? []),
             eitherBlocked,
           },
           limits,
@@ -237,6 +264,8 @@ export function createReferralService(deps: ReferralDeps) {
         const inviterGrants = reward(inviterSnap!.data()?.premiumGrants as PremiumGrants | undefined);
         // Keep only the last 24 hours of reward times, then add this one.
         const recent = stats!.recent.filter((t) => recentCount([t], at) === 1).concat(iso);
+        const personRecent = (inviterPerson?.recent ?? []).filter((t) => recentCount([t], at) === 1).concat(iso);
+        const person: PersonDoc = { claimed: claimantPerson?.claimed ?? false, rewarded: claimantPerson?.rewarded ?? 0, recent: claimantPerson?.recent ?? [] };
 
         const claim: ClaimDoc = { inviterUid: inviterUid!, deviceHash, days: limits.days, createdAt: iso };
         tx.set(claimRef, claim as unknown as FirebaseFirestore.DocumentData);
@@ -244,6 +273,12 @@ export function createReferralService(deps: ReferralDeps) {
         tx.update(statsRef!, { rewarded: stats!.rewarded + 1, daysEarned: stats!.daysEarned + limits.days, recent, updatedAt: iso });
         tx.update(claimantRef, { premiumGrants: claimantGrants });
         tx.update(inviterRef!, { premiumGrants: inviterGrants });
+        tx.set(claimantPersonRef, { ...person, claimed: true } as unknown as FirebaseFirestore.DocumentData);
+        tx.set(inviterPersonRef!, {
+          claimed: inviterPerson?.claimed ?? false,
+          rewarded: (inviterPerson?.rewarded ?? 0) + 1,
+          recent: personRecent,
+        } as unknown as FirebaseFirestore.DocumentData);
         return { days: limits.days, premiumUntil: activeGrantUntil(claimantGrants, at) };
       });
       deps.onUserChanged(claimantUid);

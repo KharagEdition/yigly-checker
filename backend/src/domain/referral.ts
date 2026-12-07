@@ -52,8 +52,10 @@ export interface ClaimFacts {
   inviterUid: string | null;
   claimantCreatedAt: Date | null;
   claimantVerified: boolean;
+  /** This account, or another account of the same person (email), already used an invite. */
   claimantAlreadyClaimed: boolean;
   deviceAlreadyUsed: boolean;
+  /** Rewarded invites of the inviter as a person (every account with the same email). */
   inviterRewarded: number;
   /** Times of the inviter's rewarded invites (ISO), any age; only the last 24 h count. */
   inviterRecent: string[];
@@ -74,13 +76,34 @@ export function refuseClaim(f: ClaimFacts, limits: ReferralLimits, now: Date): C
   return null;
 }
 
-/** Rewarded invites in the 24 hours before `now`. */
+/**
+ * Rewarded invites in the 24 hours before `now`. A time slightly in the future (another server's
+ * clock) still counts, so clock skew cannot open extra places.
+ */
 export function recentCount(times: string[], now: Date): number {
   const from = now.getTime() - 86_400_000;
   return times.filter((t) => {
     const ms = Date.parse(t);
-    return Number.isFinite(ms) && ms > from && ms <= now.getTime();
+    return Number.isFinite(ms) && ms > from;
   }).length;
+}
+
+/**
+ * The person behind an account, for caps that must survive deleting the account and signing up
+ * again: the email, lower-cased, without a "+tag", and for Gmail without dots
+ * (a.b+x@googlemail.com and ab@gmail.com are one person). Null when there is no usable email.
+ */
+export function personKeyOf(email: unknown): string | null {
+  if (typeof email !== 'string') return null;
+  const at = email.trim().toLowerCase().lastIndexOf('@');
+  if (at <= 0) return null;
+  const e = email.trim().toLowerCase();
+  let local = e.slice(0, at).split('+')[0];
+  let domain = e.slice(at + 1);
+  if (!local || !domain) return null;
+  if (domain === 'googlemail.com') domain = 'gmail.com';
+  if (domain === 'gmail.com') local = local.replace(/\./g, '');
+  return `${local}@${domain}`;
 }
 
 /** The new end of a user's referral Premium: days added after any referral days still running. */

@@ -26,10 +26,10 @@ checked in one Firestore transaction with the writes, so two claims at once cann
 |---|---|
 | The code exists, its owner still has an account, and it is not the claimant's own | No self-invites |
 | Neither account is on the blocklist (fails closed: no reward if the blocklist cannot be read) | Abuse |
-| The claimant never claimed before (one claim per account, ever) | Per-account cap |
+| The claimant never claimed before: neither this account nor any account with the same email (one claim per person, ever) | Per-account cap that survives deleting the account and signing up again |
 | The claimant's account was created at most **14 days** ago | Only new people count |
 | The phone was never used for a claim | Per-device cap: many accounts on one phone give nothing |
-| The inviter has fewer than **10** rewarded invites, and fewer than **3** in the last 24 hours | Per-account caps stop farming |
+| The inviter (as a person, all accounts with the same email) has fewer than **10** rewarded invites, and fewer than **3** in the last 24 hours | Per-account caps stop farming |
 | The claimant's email is verified (Google sign-in counts) | "Signs up and verifies" |
 
 The verified check comes last, so a person who still has to verify is told only that. A refused
@@ -43,6 +43,14 @@ HMAC-SHA256) before storing it, so the stored value is useless anywhere else. A 
 any value, so the device cap only stops casual abuse; the account-age, verification and inviter caps
 are what bound the cost (at most 10 × 7 = 70 days per inviter).
 
+**The person key.** Every cap is also kept per person: the email lower-cased, without a `+tag`, and for
+Gmail without dots (`a.b+x@googlemail.com` = `ab@gmail.com`). Without it, deleting an account and
+signing up again with the same email would give a new uid with no history, and two people could farm
+each other forever. The key is stored only as a keyed hash (`safetyHash('email', …)`). A second account
+of the inviter (same email) using the inviter's code counts as their own code. Someone with many
+different email addresses can still claim once per address; that costs a new verified address and a
+new phone per 7 days, and each inviter is capped at 70 days.
+
 ## 3. Data (Firestore)
 
 | Collection | Fields | |
@@ -51,6 +59,7 @@ are what bound the cost (at most 10 × 7 = 70 days per inviter).
 | `referral_stats/{uid}` | `code`, `rewarded`, `daysEarned`, `recent` (reward times in the last 24 h), dates | The inviter's counts |
 | `referral_claims/{claimantUid}` | `inviterUid`, `deviceHash`, `days`, `createdAt` | One per account |
 | `referral_devices/{deviceHash}` | `claimantUid`, `createdAt` | One per phone |
+| `referral_people/{personHash}` | `claimed`, `rewarded`, `recent` | The caps per person (keyed hash of the normalised email); no uid |
 
 **Reward:** the `referral` entry of `users/{uid}.premiumGrants` (from the Play billing PR #422) for both
 people: `until = max(now, current referral until) + days`. One plan per account still holds: a grant
@@ -59,7 +68,8 @@ only lifts the plan to Premium, never lowers it, and never touches the user's ow
 **Account deletion:** the code record loses its uid (so the code stops working and is never handed out
 again) and the stats are deleted; the user's own claim is deleted, but the phone's hash stays without a
 uid, so deleting the account and signing up again on the same phone cannot claim again; friends' claims
-that name the user as inviter lose the uid.
+that name the user as inviter lose the uid. `referral_people` is kept: it holds no uid and no email (only a
+keyed hash), and keeping it is what stops a re-created account from claiming again.
 
 ## 4. API
 
@@ -70,7 +80,7 @@ that name the user as inviter lose the uid.
 
 ## 5. Privacy
 
-New data: a keyed hash of a hash of the phone's Android ID, which account invited which, and dates. No
+New data: a keyed hash of a hash of the phone's Android ID, a keyed hash of the normalised email with two counts, which account invited which, and dates. No
 user text, no names or emails shown to the other person (the inviter sees only counts). The invite link
 carries only the code. The privacy policy needs one line: "If you use an invite, we keep which account
 invited you and a one-way hash of your device identifier, to stop the same phone claiming twice."

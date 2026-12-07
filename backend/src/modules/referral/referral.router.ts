@@ -65,8 +65,9 @@ export function createReferralRouter(service: ReferralService, enabled: boolean)
       const code = normalizeCode(body.code);
       if (!code) throw new AppError('REFERRAL_CODE_NOT_FOUND', 'This invite code was not found. Check it and try again.', 404);
       const result = await service.claim(uid, code, body.device);
-      const access = await accessService.getAccess(uid);
-      res.status(200).json({ success: true, data: { ...result, plan: access.plan } });
+      // The days are given; a failure to read the plan must not turn that into an error.
+      const plan = await accessService.getAccess(uid).then((a) => a.plan, () => null);
+      res.status(200).json({ success: true, data: { ...result, plan } });
     } catch (err) {
       next(err);
     }
@@ -108,6 +109,7 @@ function defaultService(): ReferralService {
     },
     packageName: env.GOOGLE_PLAY_PACKAGE_NAME,
     hashDevice: (device) => safetyHash('device', device),
+    hashPerson: (key) => safetyHash('email', key),
     isBlocked,
     isVerified,
     onUserChanged: (uid) => accessService.invalidate(uid),

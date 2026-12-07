@@ -5,6 +5,7 @@ import {
   extendReferralUntil,
   newReferralCode,
   normalizeCode,
+  personKeyOf,
   recentCount,
   refuseClaim,
   type ClaimFacts,
@@ -72,8 +73,8 @@ describe('refuseClaim', () => {
 });
 
 describe('recentCount and extendReferralUntil', () => {
-  it('ignores junk and future times', () => {
-    expect(recentCount(['nope', new Date(NOW.getTime() + 1000).toISOString(), daysAgo(0.5).toISOString()], NOW)).toBe(1);
+  it('ignores junk and old times, and counts a time a little ahead (clock of another server)', () => {
+    expect(recentCount(['nope', daysAgo(1.5).toISOString(), new Date(NOW.getTime() + 1000).toISOString(), daysAgo(0.5).toISOString()], NOW)).toBe(2);
   });
 
   it('adds days from now, or after referral days still running', () => {
@@ -81,5 +82,17 @@ describe('recentCount and extendReferralUntil', () => {
     expect(extendReferralUntil('2026-12-01T00:00:00.000Z', 7, NOW)).toBe('2026-12-14T12:00:00.000Z');
     expect(extendReferralUntil('2026-12-10T12:00:00.000Z', 7, NOW)).toBe('2026-12-17T12:00:00.000Z');
     expect(extendReferralUntil('garbage', 7, NOW)).toBe('2026-12-14T12:00:00.000Z');
+  });
+});
+
+describe('personKeyOf', () => {
+  it('treats Gmail dots, googlemail, +tags and case as one person', () => {
+    expect(personKeyOf(' A.B+promo@GoogleMail.com ')).toBe('ab@gmail.com');
+    expect(personKeyOf('ab@gmail.com')).toBe('ab@gmail.com');
+    expect(personKeyOf('Ann.Lee+x@example.org')).toBe('ann.lee@example.org');
+  });
+
+  it('has no key without a usable email', () => {
+    for (const bad of ['', '@x.com', 'nobody', null, undefined, 42, '+tag@x.com']) expect(personKeyOf(bad)).toBeNull();
   });
 });

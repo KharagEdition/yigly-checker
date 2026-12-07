@@ -20,6 +20,7 @@ const service = createReferralService({
   limits: DEFAULT_REFERRAL_LIMITS,
   packageName: 'com.kharagedition.yiglychecker',
   hashDevice: (d) => `h-${d}`,
+  hashPerson: (k) => `p-${k}`,
   isBlocked: async () => false,
   isVerified: async (_u, user) => user.emailVerified === true,
   onUserChanged: () => undefined,
@@ -77,6 +78,13 @@ describe('POST /v1/referral/claim', () => {
       .expect(200);
     expect(res.body.data).toMatchObject({ days: 7, plan: 'premium' });
     expect(res.body.data.premiumUntil).toEqual(expect.any(String));
+  });
+
+  it('a claim that worked is a success even when the plan cannot be read', async () => {
+    await request(app()).get('/v1/referral').set('Authorization', bearer(`inv${n}`)).expect(200);
+    mockGetAccess.mockRejectedValueOnce(new Error('firestore busy'));
+    const res = await request(app()).post('/v1/referral/claim').set('Authorization', bearer(`new${n}`)).send({ code: 'FRNDS234', device: device() }).expect(200);
+    expect(res.body.data).toMatchObject({ days: 7, plan: null });
   });
 
   it('refuses a bad device id and a code that cannot exist', async () => {

@@ -18,6 +18,7 @@ const service = createReferralService({
   limits: DEFAULT_REFERRAL_LIMITS,
   packageName: PKG,
   hashDevice: (d) => `h-${d.slice(0, 6)}`,
+  hashPerson: (k) => `p-${k}`,
   isBlocked: async (u) => blocked.has(u),
   isVerified: async (_u, user) => user.emailVerified === true,
   onUserChanged: (u) => changed.push(u),
@@ -27,7 +28,7 @@ const service = createReferralService({
 
 const daysAgo = (d: number) => new Date(NOW.getTime() - d * 86_400_000).toISOString();
 const user = (uid: string, created: string, extra: Record<string, unknown> = {}) =>
-  memoryFirestore.put(`users/${uid}`, { uid, tier: 'free', emailVerified: true, createdAt: created, ...extra });
+  memoryFirestore.put(`users/${uid}`, { uid, email: `${uid}@example.org`, tier: 'free', emailVerified: true, createdAt: created, ...extra });
 const grants = (uid: string) => (memoryFirestore.data(`users/${uid}`)?.premiumGrants ?? {}) as PremiumGrants;
 const dev = (n: number) => String(n).padStart(6, '0') + 'b'.repeat(58);
 
@@ -54,6 +55,12 @@ describe('get', () => {
     codes = ['FRNDS234', 'SECND333'];
     const s = await service.get('new');
     expect(s).toMatchObject({ code: 'SECND333', canClaim: true });
+  });
+
+  it('makes no code for an account deleted while the call ran', async () => {
+    memoryFirestore.remove('users/new');
+    await expect(service.get('new')).rejects.toMatchObject({ statusCode: 404 });
+    expect(memoryFirestore.data('referral_stats/new')).toBeUndefined();
   });
 
   it('refuses an unknown account', async () => {
@@ -134,6 +141,32 @@ describe('claim', () => {
     const results = await Promise.allSettled([service.claim('c', 'FRNDS234', dev(3)), service.claim('d', 'FRNDS234', dev(4))]);
     expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
     expect(memoryFirestore.data('referral_stats/inviter')).toMatchObject({ rewarded: 3 });
+  });
+
+  it('keeps the caps per person: a re-created account with the same email cannot claim again', async () => {
+    await service.claim('new', 'FRNDS234', DEVICE);
+    expect(memoryFirestore.data('referral_people/p-new@example.org')).toMatchObject({ claimed: true });
+    // "new" deletes the account and signs up again: new uid, same email (a Gmail alias of it here).
+    user('again', daysAgo(0), { email: 'NEW+2@example.org' });
+    await expect(service.claim('again', 'FRNDS234', dev(9))).rejects.toMatchObject({ code: 'REFERRAL_ALREADY_CLAIMED' });
+  });
+
+  it('keeps the inviter limit per person across re-created accounts', async () => {
+    memoryFirestore.put('referral_people/p-inviter@example.org', { claimed: false, rewarded: 10, recent: [] });
+    await expect(service.claim('new', 'FRNDS234', DEVICE)).rejects.toMatchObject({ code: 'REFERRAL_INVITER_LIMIT' });
+    memoryFirestore.put('referral_people/p-inviter@example.org', { claimed: false, rewarded: 2, recent: [daysAgo(0.1), daysAgo(0.2), daysAgo(0.3)] });
+    await expect(service.claim('new', 'FRNDS234', DEVICE)).rejects.toMatchObject({ code: 'REFERRAL_INVITER_LIMIT' });
+  });
+
+  it('a second account of the inviter (same Gmail, dots) is their own code', async () => {
+    user('inviter', daysAgo(200), { email: 'in.viter@gmail.com' });
+    user('alt', daysAgo(0), { email: 'inviter@googlemail.com' });
+    await expect(service.claim('alt', 'FRNDS234', DEVICE)).rejects.toMatchObject({ code: 'REFERRAL_OWN_CODE' });
+  });
+
+  it('counts the inviter as a person after a reward', async () => {
+    await service.claim('new', 'FRNDS234', DEVICE);
+    expect(memoryFirestore.data('referral_people/p-inviter@example.org')).toMatchObject({ claimed: false, rewarded: 1, recent: [NOW.toISOString()] });
   });
 
   it('a code whose owner deleted the account is not found', async () => {

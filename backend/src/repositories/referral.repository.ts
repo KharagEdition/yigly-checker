@@ -8,6 +8,8 @@ export const REFERRAL_CODES_COLLECTION = 'referral_codes';
 export const REFERRAL_STATS_COLLECTION = 'referral_stats';
 export const REFERRAL_CLAIMS_COLLECTION = 'referral_claims';
 export const REFERRAL_DEVICES_COLLECTION = 'referral_devices';
+/** Per-person caps (keyed email hash). Not touched on deletion: it holds no uid, and keeping it is what stops a re-created account from claiming again. */
+export const REFERRAL_PEOPLE_COLLECTION = 'referral_people';
 const BATCH_SIZE = 200;
 
 export const referralRepository = {
