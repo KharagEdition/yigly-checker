@@ -10,6 +10,8 @@ enum class FeedbackFeature(val api: String) {
     HUMANIZE("humanize"),
     TRANSLATION("translation"),
     CONTENT("content"),
+    /** Reply (A1): the replies to a message the user received. */
+    REPLY("reply"),
     KEYBOARD("keyboard"),
     GENERAL("general");
 
@@ -25,7 +27,7 @@ enum class FeedbackIssue(val api: String, val features: Set<FeedbackFeature>) {
     WRONG_TRANSLATION("wrong_translation", setOf(FeedbackFeature.TRANSLATION)),
     CHANGED_MEANING("changed_meaning", FeedbackFeatures.CHECK_AND_REWRITE),
     UNNATURAL("unnatural", FeedbackFeatures.WRITING),
-    BAD_TIBETAN("bad_tibetan", FeedbackFeatures.CHECK_AND_REWRITE + FeedbackFeature.CONTENT),
+    BAD_TIBETAN("bad_tibetan", FeedbackFeatures.CHECK_AND_REWRITE + FeedbackFeature.CONTENT + FeedbackFeature.REPLY),
     WRONG_LANGUAGE("wrong_language", FeedbackFeatures.WRITING),
     TOO_SLOW("too_slow", FeedbackFeature.entries.toSet()),
     OFFENSIVE("offensive", FeedbackFeatures.WRITING),
@@ -35,7 +37,7 @@ enum class FeedbackIssue(val api: String, val features: Set<FeedbackFeature>) {
 
 private object FeedbackFeatures {
     val CHECK_AND_REWRITE = setOf(FeedbackFeature.GRAMMAR, FeedbackFeature.TONE, FeedbackFeature.HUMANIZE, FeedbackFeature.TRANSLATION)
-    val WRITING = setOf(FeedbackFeature.TONE, FeedbackFeature.HUMANIZE, FeedbackFeature.TRANSLATION, FeedbackFeature.CONTENT)
+    val WRITING = setOf(FeedbackFeature.TONE, FeedbackFeature.HUMANIZE, FeedbackFeature.TRANSLATION, FeedbackFeature.CONTENT, FeedbackFeature.REPLY)
     val APP = setOf(FeedbackFeature.KEYBOARD, FeedbackFeature.GENERAL)
 }
 

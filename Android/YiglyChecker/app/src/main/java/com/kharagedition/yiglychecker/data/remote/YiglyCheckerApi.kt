@@ -26,6 +26,8 @@ import com.kharagedition.yiglychecker.data.remote.dto.ProfileUpdateRequest
 import com.kharagedition.yiglychecker.data.remote.dto.QuotaResponse
 import com.kharagedition.yiglychecker.data.remote.dto.RefreshRequest
 import com.kharagedition.yiglychecker.data.remote.dto.RefreshResponseData
+import com.kharagedition.yiglychecker.data.remote.dto.ReplyRequest
+import com.kharagedition.yiglychecker.data.remote.dto.ReplyResponse
 import com.kharagedition.yiglychecker.data.remote.dto.ToneAdjustmentRequest
 import com.kharagedition.yiglychecker.data.remote.dto.ToneAdjustmentResponse
 import com.kharagedition.yiglychecker.data.remote.dto.TranslateRequest
@@ -89,6 +91,12 @@ interface YiglyCheckerApi {
     suspend fun translate(
         @Body request: TranslateRequest
     ): Response<ApiResponse<TranslateResponse>>
+
+    /** Three replies to a message the user received (A1). Counts against `words.extras`. */
+    @POST("reply")
+    suspend fun reply(
+        @Body request: ReplyRequest
+    ): Response<ApiResponse<ReplyResponse>>
 
     @POST("content/generate")
     suspend fun generateContent(

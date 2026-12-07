@@ -5,6 +5,7 @@ import com.google.firebase.auth.FirebaseUser
 import com.kharagedition.yiglychecker.data.remote.SseEvent
 import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckResponse
 import com.kharagedition.yiglychecker.data.remote.dto.HumanizeResponse
+import com.kharagedition.yiglychecker.data.remote.dto.ReplyResponse
 import com.kharagedition.yiglychecker.data.remote.dto.ToneAdjustmentResponse
 import com.kharagedition.yiglychecker.data.remote.dto.TranslateResponse
 import com.kharagedition.yiglychecker.domain.model.ApiResult
@@ -124,6 +125,14 @@ interface AssistantRepository {
         context: String?,
         maxLength: Int
     ): Flow<SseEvent>
+
+    /**
+     * Replies to [text], a message the user received (`POST /v1/reply`): three replies in [mood]
+     * (positive, neutral, decline, respectful), saying [intent] when given. [fresh]: "↻ 3 more".
+     * A repository without it answers with an error.
+     */
+    suspend fun reply(text: String, mood: String, intent: String?, fresh: Boolean = false): ApiResult<ReplyResponse> =
+        ApiResult.Error("reply not available")
 
 
 }

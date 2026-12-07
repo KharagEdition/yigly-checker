@@ -60,6 +60,14 @@ import com.kharagedition.yiglychecker.ui.theme.textStyleFor
  */
 val LocalAssistantCompact = staticCompositionLocalOf { false }
 
+/**
+ * Asks the window the tabs are in for the keyboard (true) or gives it back (false). The floating
+ * assistant's overlay is not focusable, so the app underneath keeps its keyboard; a tab with a text
+ * box (Reply) asks for focus while the user types in it or pastes. A no-op where the window is an
+ * ordinary focusable one (the app's editor).
+ */
+val LocalSheetKeyboard = staticCompositionLocalOf<(Boolean) -> Unit> { {} }
+
 /** The small blue rounded square with a "Y" that stands for the app (login, home; not the sheet). */
 @Composable
 fun YiglyMark(size: Dp = 32.dp, modifier: Modifier = Modifier) {

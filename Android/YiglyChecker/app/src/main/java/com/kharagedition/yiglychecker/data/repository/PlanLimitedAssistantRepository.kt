@@ -3,6 +3,7 @@ package com.kharagedition.yiglychecker.data.repository
 import com.kharagedition.yiglychecker.data.remote.SseEvent
 import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckResponse
 import com.kharagedition.yiglychecker.data.remote.dto.HumanizeResponse
+import com.kharagedition.yiglychecker.data.remote.dto.ReplyResponse
 import com.kharagedition.yiglychecker.data.remote.dto.ToneAdjustmentResponse
 import com.kharagedition.yiglychecker.data.remote.dto.TranslateResponse
 import com.kharagedition.yiglychecker.domain.model.ApiResult
@@ -87,6 +88,10 @@ class PlanLimitedAssistantRepository(
         sourceLanguage: String
     ): ApiResult<TranslateResponse> =
         tooLong(text) ?: extrasLocked() ?: delegate.translate(text, targetLanguage, sourceLanguage).watchExtras()
+
+    /** Reply counts against the extras like Rewrite (text and intent words). */
+    override suspend fun reply(text: String, mood: String, intent: String?, fresh: Boolean): ApiResult<ReplyResponse> =
+        tooLong(text) ?: extrasLocked() ?: delegate.reply(text, mood, intent, fresh).watchExtras()
 
     override suspend fun generateContent(prompt: String, context: String?, maxLength: Int): Flow<SseEvent> {
         // The server checks the prompt it receives, which includes the context.

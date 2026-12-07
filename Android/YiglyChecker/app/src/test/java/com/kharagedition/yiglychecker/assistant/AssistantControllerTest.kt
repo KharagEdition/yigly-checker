@@ -87,9 +87,9 @@ class AssistantControllerTest {
     }
 
     @Test
-    fun `tabs are review, rewrite, humanize, translate in that order`() {
+    fun `tabs are review, rewrite, reply, humanize, translate in that order`() {
         assertEquals(
-            listOf(AssistantTab.REVIEW, AssistantTab.REWRITE, AssistantTab.HUMANIZE, AssistantTab.TRANSLATE),
+            listOf(AssistantTab.REVIEW, AssistantTab.REWRITE, AssistantTab.REPLY, AssistantTab.HUMANIZE, AssistantTab.TRANSLATE),
             AssistantTab.entries
         )
     }

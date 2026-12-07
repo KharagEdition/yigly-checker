@@ -12,6 +12,8 @@ import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckResponse
 import com.kharagedition.yiglychecker.data.remote.dto.HumanizeRequest
 import com.kharagedition.yiglychecker.data.remote.dto.HumanizeResponse
 import com.kharagedition.yiglychecker.data.remote.SseEvent
+import com.kharagedition.yiglychecker.data.remote.dto.ReplyRequest
+import com.kharagedition.yiglychecker.data.remote.dto.ReplyResponse
 import com.kharagedition.yiglychecker.data.remote.dto.ToneAdjustmentRequest
 import com.kharagedition.yiglychecker.data.remote.dto.ToneAdjustmentResponse
 import com.kharagedition.yiglychecker.data.remote.dto.TranslateRequest
@@ -63,6 +65,11 @@ class AssistantRepositoryImpl @Inject constructor(
             api.translate(TranslateRequest(text, targetLang = targetLanguage, sourceLang = sourceLanguage))
         }
     }
+
+    override suspend fun reply(text: String, mood: String, intent: String?, fresh: Boolean): ApiResult<ReplyResponse> =
+        withContext(Dispatchers.IO) {
+            executeApiCall { api.reply(ReplyRequest.of(text, mood, intent, fresh)) }
+        }
 
     override suspend fun generateContent(
         prompt: String,

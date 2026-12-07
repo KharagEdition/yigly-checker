@@ -43,6 +43,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -79,13 +80,14 @@ import kotlinx.coroutines.launch
 internal fun AssistantTab.labelRes(): Int = when (this) {
     AssistantTab.REVIEW -> R.string.a_tab_review
     AssistantTab.REWRITE -> R.string.a_tab_rewrite
+    AssistantTab.REPLY -> R.string.a_tab_reply
     AssistantTab.HUMANIZE -> R.string.a_tab_humanize
     AssistantTab.TRANSLATE -> R.string.a_tab_translate
 }
 
 /**
- * The bottom sheet opened from the floating pill (and the in-app editor): one sheet, four tabs
- * (Review · Rewrite · Humanize · Translate), in the black-and-white look of docs/design/ASSISTANT.md.
+ * The bottom sheet opened from the floating pill (and the in-app editor): one sheet, five tabs
+ * (Review · Rewrite · Reply · Humanize · Translate), in the black-and-white look of docs/design/ASSISTANT.md.
  * Works the same inside the accessibility overlay and inside the app (editor, tutorial).
  *
  * @param onWriteText writes one [TextEdit] into the field being edited; false when it could not.
@@ -109,6 +111,17 @@ fun AssistantSheet(
     var visible by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     var dragTotal by remember { mutableFloatStateOf(0f) }
+    // The window needs focus while the feedback comment box or a tab's text box (Reply) is in use.
+    var feedbackFocus by remember { mutableStateOf(false) }
+    var typingFocus by remember { mutableStateOf(false) }
+    val askKeyboard: (Boolean) -> Unit = remember(onFeedbackOpen) {
+        { want ->
+            if (typingFocus != want) {
+                typingFocus = want
+                onFeedbackOpen(feedbackFocus || typingFocus)
+            }
+        }
+    }
 
     LaunchedEffect(Unit) { visible = true }
 
@@ -190,11 +203,14 @@ fun AssistantSheet(
                             label = "tabContent",
                             modifier = Modifier.weight(1f, fill = false)
                         ) { current ->
-                            when (current) {
-                                AssistantTab.REVIEW -> ReviewTab(controller, onWriteText, onUpgrade, onDone = ::close)
-                                AssistantTab.REWRITE -> RewriteTab(controller, onWriteText, onUpgrade, onDone = ::close)
-                                AssistantTab.HUMANIZE -> HumanizeTab(controller, onWriteText, onUpgrade, onOpenProfile, onDone = ::close)
-                                AssistantTab.TRANSLATE -> TranslateTab(controller, onWriteText, onUpgrade, onDone = ::close)
+                            CompositionLocalProvider(LocalSheetKeyboard provides askKeyboard) {
+                                when (current) {
+                                    AssistantTab.REVIEW -> ReviewTab(controller, onWriteText, onUpgrade, onDone = ::close)
+                                    AssistantTab.REWRITE -> RewriteTab(controller, onWriteText, onUpgrade, onDone = ::close)
+                                    AssistantTab.REPLY -> ReplyTab(controller, onWriteText, onUpgrade, onDone = ::close)
+                                    AssistantTab.HUMANIZE -> HumanizeTab(controller, onWriteText, onUpgrade, onOpenProfile, onDone = ::close)
+                                    AssistantTab.TRANSLATE -> TranslateTab(controller, onWriteText, onUpgrade, onDone = ::close)
+                                }
                             }
                         }
                     }
@@ -203,7 +219,10 @@ fun AssistantSheet(
 
             // "What went wrong?" slides up over the sheet.
             controller.feedback?.let { feedback ->
-                FeedbackSheetHost(feedback, onOpenChange = onFeedbackOpen)
+                FeedbackSheetHost(feedback, onOpenChange = { open ->
+                    feedbackFocus = open
+                    onFeedbackOpen(feedbackFocus || typingFocus)
+                })
             }
         }
     }
