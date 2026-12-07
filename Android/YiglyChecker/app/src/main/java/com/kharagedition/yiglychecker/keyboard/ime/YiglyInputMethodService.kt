@@ -36,6 +36,8 @@ import com.kharagedition.yiglychecker.keyboard.core.ClipboardHistory
 import com.kharagedition.yiglychecker.keyboard.core.FieldPrivacy
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardField
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardSettings
+import com.kharagedition.yiglychecker.keyboard.core.KeyboardColorTheme
+import com.kharagedition.yiglychecker.keyboard.core.KeyboardLookSettings
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardTheme
 import com.kharagedition.yiglychecker.keyboard.core.ReturnKey
 import com.kharagedition.yiglychecker.keyboard.core.Throttle
@@ -74,6 +76,7 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
     private lateinit var assistant: KeyboardAssistant
     private lateinit var appPrefs: AppPreferences
     private var dark by mutableStateOf(false)
+    private var colorTheme by mutableStateOf(KeyboardColorTheme.DEFAULT)
     private var feedback = KeyFeedback(sound = true, haptics = true)
     private var composeView: ComposeView? = null
 
@@ -131,7 +134,7 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
             setViewTreeViewModelStoreOwner(this@YiglyInputMethodService)
             setViewTreeSavedStateRegistryOwner(this@YiglyInputMethodService)
             setContent {
-                KeyboardScreen(model, assistant, dark, onUpgrade = ::openAccountInApp)
+                KeyboardScreen(model, assistant, dark, onUpgrade = ::openAccountInApp, theme = colorTheme)
             }
         }
         composeView = view
@@ -285,6 +288,8 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
             ThemeMode.SYSTEM -> KeyboardTheme.HostRequest.DEFAULT
         }
         dark = KeyboardTheme.resolve(host, systemDark) == KeyboardTheme.DARK
+        // The colour theme chosen in the app (Settings › Keyboard › Theme); its light or dark set follows the above.
+        colorTheme = KeyboardLookSettings(KeyboardEngines.store(this)).theme
     }
 
     /** The ⚙ in the bar: the app's keyboard settings screen. */

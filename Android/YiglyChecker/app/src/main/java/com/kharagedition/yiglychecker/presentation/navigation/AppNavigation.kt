@@ -46,6 +46,7 @@ import com.kharagedition.yiglychecker.presentation.screens.settings.BlockedAppsS
 import com.kharagedition.yiglychecker.presentation.screens.settings.SettingsScreen
 import com.kharagedition.yiglychecker.presentation.screens.keyboard.KeyboardSetupScreen
 import com.kharagedition.yiglychecker.presentation.screens.setup.GuidesScreen
+import com.kharagedition.yiglychecker.presentation.screens.keyboard.KeyboardThemeScreen
 import com.kharagedition.yiglychecker.presentation.screens.setup.SetupScreen
 import com.kharagedition.yiglychecker.presentation.screens.setup.TutorialScreen
 import com.kharagedition.yiglychecker.ui.theme.YiglyTheme
@@ -73,6 +74,7 @@ sealed class Screen(val route: String) {
     object Dictionary : Screen("dictionary")
     object AiCustom : Screen("ai_custom")
     object KeyboardSetup : Screen("keyboard_setup")
+    object KeyboardTheme : Screen("keyboard_theme")
     object Document : Screen("document?documentId={documentId}&tool={tool}") {
         fun createRoute(documentId: String = "", tool: String = "") = "document?documentId=$documentId&tool=$tool"
     }
@@ -271,7 +273,14 @@ fun AppNavigation(
                 }
 
                 composable(Screen.KeyboardSetup.route) {
-                    KeyboardSetupScreen(onBackClick = { navController.popBackStack() })
+                    KeyboardSetupScreen(
+                        onBackClick = { navController.popBackStack() },
+                        onThemeClick = { navController.navigate(Screen.KeyboardTheme.route) { launchSingleTop = true } }
+                    )
+                }
+
+                composable(Screen.KeyboardTheme.route) {
+                    KeyboardThemeScreen(onBackClick = { navController.popBackStack() })
                 }
 
                 composable(Screen.HelpSupport.route) {
@@ -325,6 +334,7 @@ internal fun screenName(route: String?): String = when (route?.substringBefore('
     Screen.HelpSupport.route -> "help"
     Screen.TutorialReplay.route -> "tutorial"
     Screen.KeyboardSetup.route -> "keyboard_setup"
+    Screen.KeyboardTheme.route -> "keyboard_theme"
     Screen.Blocked.route -> "blocked_apps"
     null -> "unknown"
     else -> route.substringBefore('?')
