@@ -380,6 +380,14 @@ class ReplyTest {
     }
 
     @Test
+    fun `copying a reply is counted as text_copied for reply, without the text`() = runTest {
+        val events = Recorder()
+        val c = controller(FakeAssistantRepository(), events = events)
+        c.onReplyCopied()
+        assertEquals("text_copied" to mapOf<String, Any?>("feature" to "reply"), events.events.single())
+    }
+
+    @Test
     fun `opening the sheet again and signing out forget the reply`() = runTest {
         val c = controller(FakeAssistantRepository())
         c.openReply()

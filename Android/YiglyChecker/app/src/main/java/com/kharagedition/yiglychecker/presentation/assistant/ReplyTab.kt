@@ -1,9 +1,12 @@
 package com.kharagedition.yiglychecker.presentation.assistant
 
+import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import androidx.annotation.StringRes
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -252,6 +255,18 @@ private fun MessageBox(
         }
         SecondaryButton(text = stringResource(R.string.a_reply_paste), onClick = onPaste, modifier = Modifier.testTag("reply_paste"))
     }
+    Text(
+        text = stringResource(R.string.a_reply_privacy),
+        style = SheetSmallStyle,
+        color = bw.ink3,
+        modifier = Modifier.padding(top = 4.dp)
+    )
+}
+
+/** Puts [text] on the clipboard (long-press on a reply). */
+private fun copyText(context: Context, text: String) {
+    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+    clipboard.setPrimaryClip(ClipData.newPlainText("Yigly", text))
 }
 
 @Composable
@@ -326,15 +341,17 @@ private fun MoodChips(selected: ReplyMood, onSelect: (ReplyMood) -> Unit) {
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun ReplyResults(reply: ReplyState, locked: Boolean, controller: AssistantController, onUpgrade: () -> Unit) {
+    val context = LocalContext.current
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         when {
             // Words used up: the lock notice, no request.
             locked && reply.planError != null -> PlanLimitNotice(reply.planError, onUpgrade)
             reply.notAvailable -> NoticeCard(
                 icon = Icons.Filled.Translate,
-                title = stringResource(R.string.a_tibetan_soon_title),
+                title = stringResource(R.string.a_tibetan_soon_title, stringResource(R.string.a_tab_reply)),
                 body = stringResource(R.string.a_tibetan_soon_desc)
             )
             reply.error != null && reply.planError != null -> PlanLimitNotice(reply.planError, onUpgrade)
@@ -351,10 +368,19 @@ private fun ReplyResults(reply: ReplyState, locked: Boolean, controller: Assista
             )
             else -> reply.replies.forEachIndexed { i, text ->
                 val label = stringResource(R.string.a_version_of, i + 1, reply.replies.size)
+                // Tap chooses the card; long-press copies it (ASSISTANT.md, Reply tab).
                 ResultCard(
                     selected = i == reply.index,
-                    onClick = { controller.selectReply(i) },
-                    modifier = Modifier.semantics { contentDescription = "$label. $text" }
+                    modifier = Modifier
+                        .semantics { contentDescription = "$label. $text" }
+                        .combinedClickable(
+                            role = Role.RadioButton,
+                            onClick = { controller.selectReply(i) },
+                            onLongClick = {
+                                copyText(context, text)
+                                controller.onReplyCopied()
+                            }
+                        )
                 ) {
                     ResultBody(
                         text = { m -> Text(text, style = resultStyle(text), color = bw.ink, modifier = m) },

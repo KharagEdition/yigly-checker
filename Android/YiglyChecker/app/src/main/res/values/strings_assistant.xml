@@ -110,7 +110,8 @@
     <string name="a_reply_mood_decline">Decline politely</string>
     <!-- Respectful: honorific words in Tibetan -->
     <string name="a_reply_mood_respectful">Respectful</string>
-    <string name="a_reply_message_hint">The message you got</string>
+    <string name="a_reply_message_hint">Paste or select the message you got</string>
+    <string name="a_reply_privacy">Only this message is sent. Yigly never reads your chats.</string>
     <string name="a_reply_paste">Paste</string>
     <!-- Keyboard panel, where the message cannot be typed: it comes from the selection or Paste -->
     <string name="a_reply_paste_hint">Select the message, or copy it and tap Paste.</string>
@@ -122,8 +123,9 @@
     <string name="a_reply_ready_hint">Pick a mood, then tap Write replies.</string>
     <string name="a_reply_error">Couldn\'t write replies</string>
     <!-- 422 LANGUAGE_NOT_AVAILABLE: an AI action is not switched on for Tibetan yet -->
-    <string name="a_tibetan_soon_title">Coming soon in Tibetan</string>
-    <string name="a_tibetan_soon_desc">This is coming soon in Tibetan. It is waiting for review by a Tibetan speaker.</string>
+    <!-- %1$s = the feature, e.g. "Reply" or "Summary" -->
+    <string name="a_tibetan_soon_title">%1$s in Tibetan is coming soon.</string>
+    <string name="a_tibetan_soon_desc">It is waiting for review by a Tibetan speaker.</string>
 
     <!-- Translate -->
     <string name="a_swap_languages">Swap languages</string>

@@ -131,7 +131,8 @@
     <string name="a_reply_mood_neutral">བར་མ།</string>
     <string name="a_reply_mood_decline">ཞི་འཇམ་ངང་ཁས་མི་ལེན།</string>
     <string name="a_reply_mood_respectful">ཞེ་ས།</string>
-    <string name="a_reply_message_hint">ཁྱེད་ལ་འབྱོར་བའི་འཕྲིན།</string>
+    <string name="a_reply_message_hint">ཁྱེད་ལ་འབྱོར་བའི་འཕྲིན་དེ་སྦྱར་བའམ་འདེམས།</string>
+    <string name="a_reply_privacy">འཕྲིན་འདི་ཁོ་ན་གཏོང་གི་ཡོད། Yigly ཡིས་ཁྱེད་ཀྱི་གླེང་མོལ་ནམ་ཡང་མི་ཀློག</string>
     <string name="a_reply_paste">སྦྱར།</string>
     <string name="a_reply_paste_hint">འཕྲིན་དེ་འདེམས་པའམ། འདྲ་བཤུས་བྱས་ནས་ "སྦྱར།" ལ་གནོན།</string>
     <string name="a_reply_intent_hint">ཁྱེད་ཀྱིས་ཅི་ཞིག་ཟེར་འདོད། (གདམ་ཁ།)</string>
@@ -140,6 +141,6 @@
     <string name="a_reply_start_hint">ཁྱེད་ལ་འབྱོར་བའི་འཕྲིན་སྦྱར་བའམ་འབྲི། སེམས་ཚོར་ཞིག་འདེམས་ནས་ "ལན་འབྲི།" ལ་གནོན།</string>
     <string name="a_reply_ready_hint">སེམས་ཚོར་ཞིག་འདེམས་ནས་ "ལན་འབྲི།" ལ་གནོན།</string>
     <string name="a_reply_error">ལན་འབྲི་མ་ཐུབ།</string>
-    <string name="a_tibetan_soon_title">བོད་ཡིག་ཐོག་མྱུར་དུ་ཡོང་།</string>
-    <string name="a_tibetan_soon_desc">འདི་བོད་ཡིག་ཐོག་མྱུར་དུ་ཡོང་། བོད་སྐད་སྨྲ་མཁན་ཞིག་གིས་ཞིབ་བཤེར་བྱེད་རྒྱུར་སྒུག་བཞིན་ཡོད།</string>
+    <string name="a_tibetan_soon_title">བོད་ཡིག་གི་%1$s མྱུར་དུ་ཡོང་།</string>
+    <string name="a_tibetan_soon_desc">བོད་སྐད་སྨྲ་མཁན་ཞིག་གིས་ཞིབ་བཤེར་བྱེད་རྒྱུར་སྒུག་བཞིན་ཡོད།</string>
 </resources>

@@ -610,6 +610,12 @@ class AssistantController(
         return session.replaceWholeText(text, write)?.also { onTextChanged() }
     }
 
+    /** A reply was copied (long-press on its card). */
+    fun onReplyCopied() {
+        events.track("text_copied", mapOf("feature" to FeedbackFeature.REPLY.api), screen)
+        sheetAction("copy_reply")
+    }
+
     // ── Translate ────────────────────────────────────────────────────────
 
     /**
