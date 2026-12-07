@@ -61,7 +61,8 @@ p{max-width:70ch;margin:0 0 12px}.mute{color:var(--mute)}
 .pick[aria-checked=true] .mini{outline:3px solid var(--blue)}
 .mini i{display:flex;gap:2px}.mini i span{flex:1;height:10px;border-radius:2px;background:var(--k)}
 .mini i span.a{background:var(--a)}.mini i span.f{background:var(--f)}
-.photo .mini{background:linear-gradient(160deg,#5b6f8a,#c7a46a 55%,#3d4a3a)}
+.photo-row{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:14px;font-size:14px}
+.sw{flex:none;width:36px;height:20px;border-radius:10px;background:var(--line);position:relative}.sw::after{content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:var(--card)}
 .lock{font-size:11px;color:var(--mute)}
 .live{margin-top:16px}
 table{border-collapse:collapse;width:100%;font-size:14px;background:var(--card)}
@@ -92,11 +93,13 @@ td.bad{color:var(--red);font-weight:600}
 <section class="band">
   <h2>The picker</h2>
   <p class="mute">Settings → Keyboard → Theme. A grid of small previews; the chosen one has the Blue ring. The live keyboard at
-  the bottom changes as you tap. "Use my photo" sits last, with a dimming slider once a photo is chosen.</p>
+  the bottom changes as you tap. "Use my photo" (Premium) is a card under the grid: the photo replaces the ground
+  behind the keys, with a dimming slider; the keys keep the chosen theme's colours.</p>
   <div class="picker">
     <div class="phone">
       <h3>Theme</h3>
       <div class="tiles" id="tiles" role="radiogroup" aria-label="Keyboard theme"></div>
+      <div class="photo-row"><div><b>Use my photo</b> <span class="lock">· Premium</span><br><span class="lock">Behind the keys, under a dimming slider. Copied into Yigly on this phone, never uploaded.</span></div><span class="sw" aria-hidden="true"></span></div>
       <div class="live" id="live"></div>
     </div>
     <div>
@@ -166,7 +169,7 @@ function render() {
     const v = setOf(th);
     return `<button class="pick" role="radio" aria-checked="${th[0] === chosen}" data-id="${th[0]}"><div class="mini" style="${vars(v)}">
       <i><span></span><span></span><span></span><span></span></i><i><span></span><span></span><span></span><span></span></i><i><span class="f"></span><span></span><span></span><span class="a"></span></i></div>${th[1]}</button>`;
-  }).join("") + `<button class="pick photo" role="radio" aria-checked="false" disabled title="Premium"><div class="mini"><i><span style="background:rgba(255,255,255,.75)"></span><span style="background:rgba(255,255,255,.75)"></span><span style="background:rgba(255,255,255,.75)"></span></i></div>My photo <span class="lock">· Premium</span></button>`;
+  }).join("");
   document.getElementById("live").innerHTML = keyboard(setOf(THEMES.find(t => t[0] === chosen)));
 }
 document.getElementById("tiles").addEventListener("click", e => { const b = e.target.closest(".pick[data-id]"); if (b) { chosen = b.dataset.id; render(); } });
