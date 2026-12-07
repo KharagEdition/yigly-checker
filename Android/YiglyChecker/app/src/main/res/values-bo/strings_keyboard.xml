@@ -49,9 +49,13 @@
     <string name="kb_setting_number_row">ཨང་གྲངས་ཕྲེང་།</string>
     <string name="kb_setting_number_row_desc">ཡི་གེའི་སྟེང་དུ་རྟག་ཏུ་ 1–0 (བོད་ཡིག ༡–༠) སྟོན།</string>
     <string name="kb_setting_height">མཐེབ་གཞོང་གི་མཐོ་ཚད།</string>
-    <string name="kb_height_short">ཐུང་ངུ།</string>
-    <string name="kb_height_normal">རྒྱུན་ལྡན།</string>
-    <string name="kb_height_tall">མཐོ་བ།</string>
+    <string name="kb_size_section">ཆེ་ཆུང་།</string>
+    <string name="kb_size_preview_cd">ཆེ་ཆུང་འདིའི་མཐེབ་ཕྲེང་གཅིག་གི་སྔོན་ལྟ།</string>
+    <string name="kb_setting_height_landscape">འཕྲེད་ཕྱོགས་ཀྱི་མཐོ་ཚད།</string>
+    <string name="kb_setting_key_text">མཐེབ་ཡིག་གི་ཆེ་ཆུང་།</string>
+    <string name="kb_setting_borderless">མཐའ་ཐིག་མེད་པའི་མཐེབ།</string>
+    <string name="kb_setting_borderless_desc">ཡི་གེའི་མཐེབ་ལ་མཐའ་ཐིག་མི་འབྲི།</string>
+    <string name="kb_percent">བརྒྱ་ཆ་ %1$d</string>
     <string name="kb_setting_key_preview">མཐེབ་སྔོན་ལྟ།</string>
     <string name="kb_setting_key_preview_desc">ཁྱེད་ཀྱིས་མནན་པའི་མཐེབ་ཀྱི་སྟེང་དུ་ཡི་གེ་ཆེ་བ་སྟོན།</string>
     <string name="kb_setting_clipboard">འདྲ་བཤུས་ལོ་རྒྱུས།</string>

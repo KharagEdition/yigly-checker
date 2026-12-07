@@ -45,6 +45,11 @@ class KeyboardSettings(val store: KeyValueStore) {
         // Clipboard choices (Android first).
         const val CLIPBOARD_KEEP = "clipboardKeep"
         const val CLIPBOARD_LIMIT = "clipboardLimit"
+        // Size and fit (Android first). KEYBOARD_HEIGHT now holds a percent; "short", "normal" and
+        // "tall" from before are read as 88, 100 and 112.
+        const val KEYBOARD_HEIGHT_LANDSCAPE = "keyboardHeightLandscape"
+        const val KEY_TEXT_SIZE = "keyTextSize"
+        const val BORDERLESS_KEYS = "borderlessKeys"
     }
 
     /** The script the keyboard opens with. The keyboard also saves the last one used here. */
@@ -79,9 +84,31 @@ class KeyboardSettings(val store: KeyValueStore) {
         get() = store.getBoolean(Key.NUMBER_ROW) ?: false
         set(value) = store.putBoolean(Key.NUMBER_ROW, value)
 
-    var keyboardHeight: KeyboardHeight
-        get() = KeyboardHeight.fromRaw(store.getString(Key.KEYBOARD_HEIGHT))
-        set(value) = store.putString(Key.KEYBOARD_HEIGHT, value.raw)
+    /** Portrait key height, in percent of the default ([KeyboardHeight.MIN]–[KeyboardHeight.MAX]). */
+    var keyboardHeight: Int
+        get() = KeyboardHeight.percentFromRaw(store.getString(Key.KEYBOARD_HEIGHT))
+        set(value) = store.putString(Key.KEYBOARD_HEIGHT, KeyboardHeight.clamp(value).toString())
+
+    /**
+     * Landscape key height, in percent, set apart from portrait. Until it is set it follows the
+     * portrait height, as landscape did before it had its own. The half-screen cap still applies.
+     */
+    var landscapeHeight: Int
+        get() = store.getString(Key.KEYBOARD_HEIGHT_LANDSCAPE)?.let(KeyboardHeight::percentFromRaw) ?: keyboardHeight
+        set(value) = store.putString(Key.KEYBOARD_HEIGHT_LANDSCAPE, KeyboardHeight.clamp(value).toString())
+
+    /** The height scale for the orientation on screen (1 = the default). */
+    fun heightScale(landscape: Boolean): Float = (if (landscape) landscapeHeight else keyboardHeight) / 100f
+
+    /** Key label size, in percent of the default ([KeyTextSize.MIN]–[KeyTextSize.MAX]). */
+    var keyTextSize: Int
+        get() = store.getString(Key.KEY_TEXT_SIZE)?.toIntOrNull()?.let(KeyTextSize::clamp) ?: KeyTextSize.DEFAULT
+        set(value) = store.putString(Key.KEY_TEXT_SIZE, KeyTextSize.clamp(value).toString())
+
+    /** Letter keys drawn without a key shape (function keys keep theirs). */
+    var borderlessKeys: Boolean
+        get() = store.getBoolean(Key.BORDERLESS_KEYS) ?: false
+        set(value) = store.putBoolean(Key.BORDERLESS_KEYS, value)
 
     /** The enlarged balloon over a pressed key. */
     var keyPreview: Boolean
@@ -147,13 +174,34 @@ enum class ClipboardKeep(val raw: String, val millis: Long?) {
     }
 }
 
-/** How tall the keys are, relative to the default. */
-enum class KeyboardHeight(val raw: String, val scale: Float) {
-    SHORT("short", 0.88f), NORMAL("normal", 1f), TALL("tall", 1.12f);
+/** How tall the keys are, in percent of the default, from a slider in steps of [STEP]. */
+object KeyboardHeight {
+    const val MIN = 80
+    const val MAX = 130
+    const val DEFAULT = 100
+    const val STEP = 2
 
-    companion object {
-        fun fromRaw(raw: String?): KeyboardHeight = entries.firstOrNull { it.raw == raw } ?: NORMAL
+    /** The three chips this slider replaced, with the percent each one meant. */
+    private val LEGACY = mapOf("short" to 88, "normal" to 100, "tall" to 112)
+
+    fun clamp(percent: Int): Int = percent.coerceIn(MIN, MAX)
+
+    /** A saved value: a percent, or one of the old chip names (migrated). Anything else is [DEFAULT]. */
+    fun percentFromRaw(raw: String?): Int {
+        if (raw == null) return DEFAULT
+        LEGACY[raw]?.let { return it }
+        return raw.toIntOrNull()?.let(::clamp) ?: DEFAULT
     }
+}
+
+/** Key label size, in percent of the default. */
+object KeyTextSize {
+    const val MIN = 80
+    const val MAX = 140
+    const val DEFAULT = 100
+    const val STEP = 5
+
+    fun clamp(percent: Int): Int = percent.coerceIn(MIN, MAX)
 }
 
 /** Light or dark keys. The host app's request wins; with DEFAULT the keyboard follows the system setting. */

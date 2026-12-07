@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -35,6 +36,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -48,10 +50,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlin.math.roundToInt
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.kharagedition.yiglychecker.R
@@ -59,6 +66,8 @@ import com.kharagedition.yiglychecker.keyboard.core.ClipboardHistory
 import com.kharagedition.yiglychecker.keyboard.core.ClipboardKeep
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardHeight
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardSettings
+import com.kharagedition.yiglychecker.keyboard.core.KeyboardSizing
+import com.kharagedition.yiglychecker.keyboard.core.KeyTextSize
 import com.kharagedition.yiglychecker.keyboard.core.TypingEngine
 import com.kharagedition.yiglychecker.keyboard.ime.KeyboardEngines
 import com.kharagedition.yiglychecker.keyboard.ime.isYiglyKeyboardEnabled
@@ -91,6 +100,9 @@ fun KeyboardSetupScreen(onBackClick: () -> Unit) {
     var haptics by remember { mutableStateOf(settings.haptics) }
     var numberRow by remember { mutableStateOf(settings.numberRow) }
     var height by remember { mutableStateOf(settings.keyboardHeight) }
+    var landscapeHeight by remember { mutableStateOf(settings.landscapeHeight) }
+    var keyText by remember { mutableStateOf(settings.keyTextSize) }
+    var borderless by remember { mutableStateOf(settings.borderlessKeys) }
     var keyPreview by remember { mutableStateOf(settings.keyPreview) }
     var clipboardHistory by remember { mutableStateOf(settings.clipboardHistory) }
     var clipboardKeep by remember { mutableStateOf(settings.clipboardKeep) }
@@ -212,23 +224,28 @@ fun KeyboardSetupScreen(onBackClick: () -> Unit) {
                 }
             }
 
+            item { SectionLabel(stringResource(R.string.kb_size_section)) }
+            item {
+                Card {
+                    SizePreview(height, keyText, borderless, tibetan = script == TypingEngine.Script.TIBETAN && !wylie)
+                    PercentSlider(stringResource(R.string.kb_setting_height), height, KeyboardHeight.MIN, KeyboardHeight.MAX, KeyboardHeight.STEP,
+                        onChange = { height = it }, onDone = { settings.keyboardHeight = height })
+                    PercentSlider(stringResource(R.string.kb_setting_height_landscape), landscapeHeight, KeyboardHeight.MIN, KeyboardHeight.MAX, KeyboardHeight.STEP,
+                        onChange = { landscapeHeight = it }, onDone = { settings.landscapeHeight = landscapeHeight })
+                    PercentSlider(stringResource(R.string.kb_setting_key_text), keyText, KeyTextSize.MIN, KeyTextSize.MAX, KeyTextSize.STEP,
+                        onChange = { keyText = it }, onDone = { settings.keyTextSize = keyText })
+                    Divider()
+                    SwitchRow(stringResource(R.string.kb_setting_borderless), stringResource(R.string.kb_setting_borderless_desc), borderless) {
+                        borderless = it; settings.borderlessKeys = it
+                    }
+                }
+            }
+
             item { SectionLabel(stringResource(R.string.kb_layout_section)) }
             item {
                 Card {
                     SwitchRow(stringResource(R.string.kb_setting_number_row), stringResource(R.string.kb_setting_number_row_desc), numberRow) {
                         numberRow = it; settings.numberRow = it
-                    }
-                    Divider()
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.kb_setting_height), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                        for ((value, label) in listOf(
-                            KeyboardHeight.SHORT to R.string.kb_height_short,
-                            KeyboardHeight.NORMAL to R.string.kb_height_normal,
-                            KeyboardHeight.TALL to R.string.kb_height_tall
-                        )) {
-                            ScriptChip(stringResource(label), height == value) { height = value; settings.keyboardHeight = value }
-                            Spacer(Modifier.width(6.dp))
-                        }
                     }
                     Divider()
                     SwitchRow(stringResource(R.string.kb_setting_key_preview), stringResource(R.string.kb_setting_key_preview_desc), keyPreview) {
@@ -291,6 +308,52 @@ fun KeyboardSetupScreen(onBackClick: () -> Unit) {
                 }) { Text(stringResource(R.string.kb_clipboard_clear_all), color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = { TextButton(onClick = { confirmClear = false }) { Text(stringResource(R.string.cancel)) } }
+        )
+    }
+}
+
+/**
+ * One key row drawn at the chosen height, text size and border, so the sliders show what they do.
+ * The keyboard itself draws with its own colours; this preview only shows proportions.
+ */
+@Composable
+private fun SizePreview(heightPercent: Int, textPercent: Int, borderless: Boolean, tibetan: Boolean) {
+    val labels = if (tibetan) listOf("ཀ", "ཁ", "ག", "ང", "ཅ", "ཆ", "ཇ", "ཉ", "ཏ", "ཐ") else "qwertyuiop".map(Char::toString)
+    val rowHeight = (KeyboardSizing.BASE_ROW * heightPercent / 100f).dp
+    val description = stringResource(R.string.kb_size_preview_cd)
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp).height(rowHeight)
+            .clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.surfaceVariant)
+            .padding(horizontal = 2.dp, vertical = 5.dp)
+            .semantics { contentDescription = description },
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        for (label in labels) {
+            Box(
+                Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(6.dp))
+                    .background(if (borderless) Color.Transparent else MaterialTheme.colorScheme.surface),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(label, fontSize = (20f * textPercent / 100f).sp, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
+            }
+        }
+    }
+}
+
+/** A slider in whole percents with its value on the right; saved when the finger lifts. */
+@Composable
+private fun PercentSlider(title: String, value: Int, min: Int, max: Int, step: Int, onChange: (Int) -> Unit, onDone: () -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.kb_percent, value), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Slider(
+            value = value.toFloat(),
+            onValueChange = { onChange(((it - min) / step).roundToInt() * step + min) },
+            onValueChangeFinished = onDone,
+            valueRange = min.toFloat()..max.toFloat(),
+            steps = (max - min) / step - 1
         )
     }
 }

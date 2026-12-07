@@ -44,9 +44,13 @@
     <string name="kb_setting_number_row">Number row</string>
     <string name="kb_setting_number_row_desc">Always show 1–0 (Tibetan ༡–༠) above the letters.</string>
     <string name="kb_setting_height">Keyboard height</string>
-    <string name="kb_height_short">Short</string>
-    <string name="kb_height_normal">Normal</string>
-    <string name="kb_height_tall">Tall</string>
+    <string name="kb_size_section">Size</string>
+    <string name="kb_size_preview_cd">Preview of one key row at this size</string>
+    <string name="kb_setting_height_landscape">Height in landscape</string>
+    <string name="kb_setting_key_text">Key text size</string>
+    <string name="kb_setting_borderless">Borderless keys</string>
+    <string name="kb_setting_borderless_desc">Letters without key outlines.</string>
+    <string name="kb_percent">%1$d%%</string>
     <string name="kb_setting_key_preview">Key preview</string>
     <string name="kb_setting_key_preview_desc">Show a larger letter above the key you press.</string>
     <string name="kb_setting_clipboard">Clipboard history</string>

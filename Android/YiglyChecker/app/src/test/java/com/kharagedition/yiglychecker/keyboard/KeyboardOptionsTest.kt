@@ -28,7 +28,7 @@ class KeyboardOptionsTest {
     fun defaults() {
         val s = KeyboardSettings(freshStore())
         assertFalse(s.numberRow)
-        assertEquals(KeyboardHeight.NORMAL, s.keyboardHeight)
+        assertEquals(KeyboardHeight.DEFAULT, s.keyboardHeight)
         assertTrue(s.keyPreview)
         assertEquals(emptyList<String>(), s.recentEmoji)
     }
@@ -38,13 +38,13 @@ class KeyboardOptionsTest {
         val store = freshStore()
         val s = KeyboardSettings(store)
         s.numberRow = true
-        s.keyboardHeight = KeyboardHeight.TALL
+        s.keyboardHeight = 112
         s.keyPreview = false
         val again = KeyboardSettings(store)
         assertTrue(again.numberRow)
-        assertEquals(KeyboardHeight.TALL, again.keyboardHeight)
+        assertEquals(112, again.keyboardHeight)
         assertFalse(again.keyPreview)
-        assertEquals(KeyboardHeight.NORMAL, KeyboardHeight.fromRaw("nonsense"))
+        assertEquals(KeyboardHeight.DEFAULT, KeyboardHeight.percentFromRaw("nonsense"))
     }
 
     @Test

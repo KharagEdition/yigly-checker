@@ -58,6 +58,7 @@ Legend:
 | Suggestions: English (LatinIME port), Tibetan n-gram + error model, verbatim in quotes | ✅ | ✅ (UITextChecker fallback) | ✅ Same fixtures | ✅ | — |
 | Long-press alternates | ✅ | ✅ | ✅ Same table | — | — |
 | Clipboard: 1 hour, pin, remove, clear | ✅ | ✅ | ✅ | ✅ | — |
+| Size and fit (K2): height slider 80–130 % (Short/Normal/Tall migrate to 88/100/112), separate landscape height, key text size 80–140 %, borderless letter keys, live preview row | ✅ Keyboard settings › Size (2026-12-07) | ❌ Short / Normal / Tall only | ≈ Android saves the height as a number in `keyboardHeight`; iOS still reads the old names | — | ⏭ iOS gap: read a number from `keyboardHeight` (keep the old names as 88/100/112), add `keyboardHeightLandscape`, `keyTextSize`, `borderlessKeys`; sliders in `SettingsView` |
 | Clipboard choices (K3): keep for 1 hour / 1 day / until deleted, keep 10 / 25 / 50, Clear all (pinned too) | ✅ Keyboard settings (2026-12-07) | ❌ fixed 1 hour | ≈ Same default (1 hour); Android keeps 25 unpinned by default (was 20) | — | ⏭ iOS gap: `clipboardKeep` (`hour`/`day`/`forever`) and `clipboardLimit` keys in `KeyboardSettings.swift`, read by the clipboard store, rows in `SettingsView` |
 | Emoji: Recent + 9 categories | ✅ | ✅ | ✅ | ✅ | — |
 | ✨ assistant panel: Review · Rewrite · Humanize · Translate | ✅ | ✅ | ✅ (Translate differs, see F4) | ✅ | — |

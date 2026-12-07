@@ -302,7 +302,8 @@ private fun keyboardSizing(model: KeyboardModel): KeyboardSizing {
     val configuration = androidx.compose.ui.platform.LocalConfiguration.current
     val landscape = configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
     return KeyboardSizing(
-        scale = model.heightScale,
+        // Landscape has its own height setting; the half-screen cap in KeyboardSizing still applies.
+        scale = if (landscape) model.landscapeHeightScale else model.heightScale,
         numberRow = model.numberRow,
         pageRows = model.rows.size,
         pageHasNumberRow = hasNumberRow(model),
@@ -449,13 +450,17 @@ private fun KeysView(model: KeyboardModel, sizing: KeyboardSizing, rootCoordinat
         // number row (the approved design: every glyph inside its key, one head line, text follows
         // the key size).
         val letterRows = if (numberRow) rows.drop(1) else rows
-        val letterBand = remember(letterRows, rowH, unit) {
+        // "Key text size" scales the Tibetan band too, as far as the key face allows.
+        val text = model.textScale
+        val fill = (0.72f * text).coerceAtMost(0.92f)
+        val widthFill = (0.84f * text).coerceAtMost(0.95f)
+        val letterBand = remember(letterRows, rowH, unit, text) {
             val items = letterRows.flatten().filter { it.usesLetterBand() }.map { Pair(it.label, faceWidth(it)) }
-            TibetanBand.of(items, faceHeight(rowH), faceHeight(rowH) * 0.62f, fill = 0.72f)
+            TibetanBand.of(items, faceHeight(rowH), faceHeight(rowH) * 0.62f * text, fill = fill, widthFill = widthFill)
         }
-        val numberBand = remember(numberRow, rows.firstOrNull(), numH, unit) {
+        val numberBand = remember(numberRow, rows.firstOrNull(), numH, unit, text) {
             if (!numberRow) null
-            else TibetanBand.of(rows.first().map { Pair(it.label, faceWidth(it)) }, faceHeight(numH), faceHeight(numH) * 0.62f, fill = 0.72f)
+            else TibetanBand.of(rows.first().map { Pair(it.label, faceWidth(it)) }, faceHeight(numH), faceHeight(numH) * 0.62f * text, fill = fill, widthFill = widthFill)
         }
         Column(Modifier.fillMaxSize().padding(vertical = 4.dp, horizontal = KeyboardMetrics.sidePadding)) {
             rows.forEachIndexed { index, row ->
@@ -490,7 +495,10 @@ private fun KeyButton(key: KeySpec, model: KeyboardModel, rootCoordinates: Layou
         else -> false
     }
     val title = if (key.action == KeyAction.Shift) (if (model.shift == TypingEngine.Shift.LOCKED) "⇪" else "⇧") else model.label(key)
+    // "Borderless keys": letter keys have no key shape, only a press highlight.
+    val borderless = model.borderlessKeys && key.style == KeyStyle.CHARACTER && !isActive
     val fill = when {
+        borderless -> if (pressed && !showsPreview) colors.functionKey else Color.Transparent
         isActive -> colors.characterKey
         key.style == KeyStyle.CHARACTER -> if (pressed && !showsPreview) colors.functionKey else colors.characterKey
         key.style == KeyStyle.FUNCTION -> if (pressed) colors.characterKey else colors.functionKey
@@ -569,7 +577,7 @@ private fun KeyButton(key: KeySpec, model: KeyboardModel, rootCoordinates: Layou
                     rootCoordinates?.let { root -> if (coords.isAttached) frame = root.localBoundingBoxOf(coords, clipBounds = false) }
                 }
                 .shadow(elevation = 0.dp, shape = RoundedCornerShape(6.dp), clip = false)
-                .background(colors.keyShadow, RoundedCornerShape(6.dp))
+                .background(if (borderless) Color.Transparent else colors.keyShadow, RoundedCornerShape(6.dp))
                 .padding(bottom = 1.dp)
                 .clip(RoundedCornerShape(6.dp))
                 .background(fill),
@@ -577,7 +585,7 @@ private fun KeyButton(key: KeySpec, model: KeyboardModel, rootCoordinates: Layou
         ) {
             val big = key.style == KeyStyle.CHARACTER && key.label.codePointCount(0, key.label.length) <= 2
             // Latin labels follow the key face too: half its height for letters, about a third for function keys.
-            val latinSize = with(LocalDensity.current) { (facePx * (if (big) 0.5f else 0.36f)).toSp() }
+            val latinSize = with(LocalDensity.current) { (facePx * (if (big) 0.5f else 0.36f) * model.textScale).toSp() }
             FittedLabel(
                 title,
                 color = if (key.style == KeyStyle.PRIMARY) colors.onYigly else colors.keyText,
@@ -585,7 +593,7 @@ private fun KeyButton(key: KeySpec, model: KeyboardModel, rootCoordinates: Layou
                 // Letter keys share the page's size and baseline; function keys (the page keys) fit on their own.
                 band = if (key.usesLetterBand()) band else null,
                 fillWidth = 0.7f,
-                fillHeight = 0.5f
+                fillHeight = (0.5f * model.textScale).coerceAtMost(0.8f)
             )
         }
     }
