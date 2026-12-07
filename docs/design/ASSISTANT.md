@@ -62,7 +62,8 @@ on failure the optional tiles are hidden).
 
 ## My tones and My assistants (A4, A5 — Premium)
 Saved with the account (`GET/PUT /v1/user/ai-preferences`), so they work on every device; managed
-in Profile → "My tones & assistants". The server keeps its own rules above anything the user
+in Profile → "My tones & assistants". "Delete all" (`DELETE /v1/user/ai-preferences`) works on any
+plan, so someone whose Premium ended can still remove what they saved. The server keeps its own rules above anything the user
 writes, limits the length, and treats the text as data (never as instructions).
 - **My tones** (≤10; name ≤30, instruction ≤300, e.g. "polite, short, for customers"): a "My tones"
   row of chips under Rewrite's 3 × 3 grid. Tapping one runs `POST /v1/tone/custom` and shows 3 cards

@@ -35,7 +35,7 @@ import { dictionaryWordLimit } from '../../domain/plans';
 import { dictionaryRepository } from '../../repositories/dictionary.repository';
 import { aiPreferencesRepository } from '../../repositories/ai-preferences.repository';
 import { updateAiPreferencesSchema, type UpdateAiPreferencesDto } from '../assist/ai-preferences.schema';
-import { AI_PREFERENCE_LIMITS } from '../../domain/ai-preferences';
+import { AI_PREFERENCE_LIMITS, EMPTY_AI_PREFERENCES } from '../../domain/ai-preferences';
 import { requirePaidTier } from '../../middleware/tier.middleware';
 
 const router = Router();
@@ -286,12 +286,13 @@ router.post('/dictionary', userRateLimiter, validate(updateDictionarySchema), as
   }
 });
 
-// ─── GET / PUT /v1/user/ai-preferences ───────────────────────────────────────
+// ─── GET / PUT / DELETE /v1/user/ai-preferences ───────────────────────────────────────
 
 /**
  * My tones, grammar notes and My assistants (A4, A5): stored with the account at
  * users/{uid}/settings/ai and deleted with it. Anyone may read their own (empty for most); saving is
- * Premium. Each field sent replaces the stored one. The texts are user data: never log them.
+ * Premium. Each field sent replaces the stored one. DELETE removes all of it on any plan, so a user
+ * whose Premium ended can still delete what they saved. The texts are user data: never log them.
  * 200 { success: true, data: { tones, grammarNotes, assistants, limits, premium } }
  */
 async function aiPreferencesView(uid: string, prefs: Awaited<ReturnType<typeof aiPreferencesRepository.get>>) {
@@ -313,6 +314,16 @@ router.put('/ai-preferences', userRateLimiter, validate(updateAiPreferencesSchem
     const uid = req.user!.uid;
     const saved = await aiPreferencesRepository.update(uid, req.body as UpdateAiPreferencesDto);
     res.status(200).json({ success: true, data: await aiPreferencesView(uid, saved) });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.delete('/ai-preferences', userRateLimiter, async (req, res, next) => {
+  try {
+    const uid = req.user!.uid;
+    await aiPreferencesRepository.clear(uid);
+    res.status(200).json({ success: true, data: await aiPreferencesView(uid, { ...EMPTY_AI_PREFERENCES }) });
   } catch (err) {
     next(err);
   }

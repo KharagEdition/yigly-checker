@@ -73,6 +73,7 @@ function app() {
 const as = (uid: string) => ({
   get: (path: string) => request(app()).get(path).set('x-test-uid', uid),
   put: (path: string, body: unknown) => request(app()).put(path).set('x-test-uid', uid).send(body as object),
+  del: (path: string) => request(app()).delete(path).set('x-test-uid', uid),
   post: (path: string, body: unknown) => request(app()).post(path).set('x-test-uid', uid).send(body as object),
 });
 const planOf = (uid: string): Plan => (uid.startsWith('premium') ? 'premium' : uid.startsWith('starter') ? 'starter' : 'free');
@@ -156,6 +157,22 @@ describe('GET/PUT /v1/user/ai-preferences', () => {
 
   it('needs a signed-in user', async () => {
     expect((await request(app()).get('/v1/user/ai-preferences')).status).toBe(401);
+    expect((await request(app()).delete('/v1/user/ai-preferences')).status).toBe(401);
+  });
+
+  it('DELETE removes everything saved, even after Premium ended', async () => {
+    memoryFirestore.put('users/free-9/settings/ai', { tones: [{ id: 'tn_1', ...POLITE }], grammarNotes: 'British spelling', assistants: [] });
+    const res = await as('free-9').del('/v1/user/ai-preferences');
+    expect(res.status).toBe(200);
+    expect(res.body.data).toMatchObject({ tones: [], grammarNotes: '', assistants: [], premium: false });
+    expect(memoryFirestore.data('users/free-9/settings/ai')).toBeUndefined();
+    expect((await as('free-9').get('/v1/user/ai-preferences')).body.data.tones).toEqual([]);
+  });
+
+  it('DELETE with nothing saved is fine', async () => {
+    const res = await as('premium-9').del('/v1/user/ai-preferences');
+    expect(res.status).toBe(200);
+    expect(res.body.data.premium).toBe(true);
   });
 });
 

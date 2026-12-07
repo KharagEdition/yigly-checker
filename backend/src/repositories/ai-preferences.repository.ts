@@ -55,4 +55,9 @@ export const aiPreferencesRepository = {
       return next;
     });
   },
+
+  /** Deletes everything saved (any plan: a lapsed Premium user can still remove their data). */
+  async clear(uid: string): Promise<void> {
+    await docFor(uid).delete();
+  },
 };

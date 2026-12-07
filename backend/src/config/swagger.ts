@@ -1727,6 +1727,14 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
         requestBody: { required: true, content: { 'application/json': { schema: { type: 'object', properties: { tones: { type: 'array', maxItems: 10, items: { type: 'object' } }, grammarNotes: { type: 'string', maxLength: 300 }, assistants: { type: 'array', maxItems: 20, items: { type: 'object' } } } } } } },
         responses: { '200': { description: 'Saved' }, '401': unauthorizedResponse, '403': { description: '`PREMIUM_REQUIRED`' }, '422': validationErrorResponse },
       },
+      delete: {
+        tags: ['💬 Assistant'],
+        summary: 'Delete all My tones, grammar notes and My assistants (any plan)',
+        description: 'Removes `users/{uid}/settings/ai`. Works on any plan, so a user whose Premium ended can still delete what they saved. Returns the empty GET shape.',
+        operationId: 'deleteAiPreferences',
+        security: [{ BearerAuth: [] }],
+        responses: { '200': { description: 'Deleted; `{ tones: [], grammarNotes: "", assistants: [], limits, premium }`' }, '401': unauthorizedResponse },
+      },
     },
     '/v1/tone/custom': {
       post: {
