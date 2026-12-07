@@ -75,6 +75,19 @@ final class CustomRunTests: XCTestCase {
         XCTAssertEqual(tones[1]["id"] as? String, "t1")
     }
 
+    func testDeleteAllWorksOnAnyPlanWithNoBody() async throws {
+        let stub = StubTransport([(200, #"""
+        {"success":true,"data":{"tones":[],"grammarNotes":"","assistants":[],"premium":false}}
+        """#)])
+        let emptied = try await client(stub).deleteAIPreferences()
+        let request = stub.requests.first
+        XCTAssertEqual(request?.httpMethod, "DELETE")
+        XCTAssertEqual(request?.url?.path, "/v1/user/ai-preferences")
+        XCTAssertNil(request?.httpBody)
+        XCTAssertEqual(request?.value(forHTTPHeaderField: "Authorization"), "Bearer A")
+        XCTAssertEqual(emptied, AIPreferences())
+    }
+
     func testPresets() async throws {
         let stub = StubTransport([(200, #"""
         {"success":true,"data":[{"id":"caption","name":"Caption","icon":"caption","description":"A short caption","languages":["en","bo"]}]}

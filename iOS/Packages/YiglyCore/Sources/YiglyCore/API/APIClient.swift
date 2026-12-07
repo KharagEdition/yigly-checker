@@ -199,6 +199,14 @@ public final class APIClient: @unchecked Sendable {
         try await send("user/ai-preferences", method: "PUT", payload: try encoder.encode(update))
     }
 
+    /// DELETE /v1/user/ai-preferences (any plan, no body): deletes every saved tone, the grammar notes
+    /// and every assistant, so "Delete them here at any time" stays true after Premium ends. Returns
+    /// the empty list.
+    @discardableResult
+    public func deleteAIPreferences() async throws -> AIPreferences {
+        try await send("user/ai-preferences", method: "DELETE", payload: nil)
+    }
+
     /// GET /v1/assist/presets: the ready-made assistants (Caption, Formal Tibetan letter, …).
     public func assistPresets() async throws -> [AssistantPreset] {
         try await get("assist/presets")
