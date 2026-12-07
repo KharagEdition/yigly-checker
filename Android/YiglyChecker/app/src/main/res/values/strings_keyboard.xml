@@ -31,7 +31,13 @@
     <string name="kb_setting_wylie">Wylie input</string>
     <string name="kb_setting_wylie_desc">Type Tibetan with Latin letters (bkra shis → བཀྲ་ཤིས).</string>
     <string name="kb_setting_autocorrect">Autocorrect</string>
-    <string name="kb_setting_autocorrect_desc">Fix typos on space, English and Tibetan. Backspace undoes a fix.</string>
+    <string name="kb_setting_autocorrect_desc">Fix typos on space, English and Tibetan.</string>
+    <string name="kb_setting_backspace_undo">Backspace undoes autocorrect</string>
+    <string name="kb_setting_backspace_undo_desc">Right after a fix, backspace puts back the word you typed.</string>
+    <string name="kb_setting_double_space">Double space adds a full stop</string>
+    <string name="kb_setting_double_space_desc">English: two spaces after a word type “. ”.</string>
+    <string name="kb_setting_auto_capitalize">Capitalise the first word</string>
+    <string name="kb_setting_auto_capitalize_desc">English: start each sentence with a capital letter.</string>
     <string name="kb_setting_sound">Key sound</string>
     <string name="kb_setting_haptics">Key vibration</string>
     <string name="kb_layout_section">Layout</string>

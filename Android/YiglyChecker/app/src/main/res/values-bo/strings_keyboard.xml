@@ -36,7 +36,13 @@
     <string name="kb_setting_wylie">Wylie ནང་འཇུག</string>
     <string name="kb_setting_wylie_desc">ལ་ཏིན་ཡི་གེས་བོད་ཡིག་འབྲི། (bkra shis → བཀྲ་ཤིས)</string>
     <string name="kb_setting_autocorrect">རང་འགུལ་ཞུ་དག</string>
-    <string name="kb_setting_autocorrect_desc">བར་སྟོང་མནན་དུས་དབྱིན་ཡིག་དང་བོད་ཡིག་གི་ཡིག་ནོར་བཅོས། Backspace ཡིས་བཅོས་པ་ཕྱིར་ལྡོག་བྱེད།</string>
+    <string name="kb_setting_autocorrect_desc">བར་སྟོང་མནན་དུས་དབྱིན་ཡིག་དང་བོད་ཡིག་གི་ཡིག་ནོར་བཅོས།</string>
+    <string name="kb_setting_backspace_undo">Backspace ཡིས་རང་འགུལ་ཞུ་དག་ཕྱིར་ལྡོག</string>
+    <string name="kb_setting_backspace_undo_desc">བཅོས་མ་ཐག་ Backspace མནན་ན་ཁྱེད་ཀྱིས་བྲིས་པའི་ཚིག་སླར་གསོ།</string>
+    <string name="kb_setting_double_space">བར་སྟོང་གཉིས་ཀྱིས་མཇུག་ཚེག་འཇོག</string>
+    <string name="kb_setting_double_space_desc">དབྱིན་ཡིག ཚིག་གི་རྗེས་སུ་བར་སྟོང་གཉིས་མནན་ན་ “. ” འབྲི།</string>
+    <string name="kb_setting_auto_capitalize">ཚིག་དང་པོ་ཡིག་ཆེན་དུ་བསྒྱུར།</string>
+    <string name="kb_setting_auto_capitalize_desc">དབྱིན་ཡིག ཚིག་གྲུབ་རེ་རེའི་འགོ་ཡིག་ཆེན་གྱིས་འགོ་འཛུགས།</string>
     <string name="kb_setting_sound">མཐེབ་སྒྲ།</string>
     <string name="kb_setting_haptics">མཐེབ་འདར་འགུལ།</string>
     <string name="kb_layout_section">བཀོད་པ།</string>

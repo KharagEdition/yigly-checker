@@ -38,6 +38,10 @@ class KeyboardSettings(val store: KeyValueStore) {
         const val KEY_PREVIEW = "keyPreview"
         const val RECENT_EMOJI = "recentEmoji"
         const val CLIPBOARD_HISTORY = "clipboardHistoryEnabled"
+        // Typing switches (Android first; were always on).
+        const val DOUBLE_SPACE_PERIOD = "doubleSpacePeriod"
+        const val BACKSPACE_UNDOES_AUTOCORRECT = "backspaceUndoesAutocorrect"
+        const val AUTO_CAPITALIZE = "autoCapitalize"
     }
 
     /** The script the keyboard opens with. The keyboard also saves the last one used here. */
@@ -85,6 +89,21 @@ class KeyboardSettings(val store: KeyValueStore) {
     var clipboardHistory: Boolean
         get() = store.getBoolean(Key.CLIPBOARD_HISTORY) ?: true
         set(value) = store.putBoolean(Key.CLIPBOARD_HISTORY, value)
+
+    /** English: two spaces after a word type ". " (Tibetan's second space turns a tsheg into a space either way). */
+    var doubleSpacePeriod: Boolean
+        get() = store.getBoolean(Key.DOUBLE_SPACE_PERIOD) ?: true
+        set(value) = store.putBoolean(Key.DOUBLE_SPACE_PERIOD, value)
+
+    /** The backspace right after an autocorrection puts back the word as typed. */
+    var backspaceUndoesAutocorrect: Boolean
+        get() = store.getBoolean(Key.BACKSPACE_UNDOES_AUTOCORRECT) ?: true
+        set(value) = store.putBoolean(Key.BACKSPACE_UNDOES_AUTOCORRECT, value)
+
+    /** English: Shift turns on by itself at the start of a sentence. */
+    var autoCapitalize: Boolean
+        get() = store.getBoolean(Key.AUTO_CAPITALIZE) ?: true
+        set(value) = store.putBoolean(Key.AUTO_CAPITALIZE, value)
 
     /** Emoji used last, most recent first (at most [RECENT_EMOJI_LIMIT]). */
     var recentEmoji: List<String>

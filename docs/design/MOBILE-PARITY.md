@@ -62,6 +62,7 @@ Legend:
 | ✨ assistant panel: Review · Rewrite · Humanize · Translate | ✅ | ✅ | ✅ (Translate differs, see F4) | ✅ | — |
 | Settings: open with script, Wylie, autocorrect, sound, vibration / haptic, number row, height (Short / Normal / Tall), key preview, clipboard history | ✅ | ✅ | ✅ Autocap always on in both; no "suggestions off" switch in either | ≈ "Check while typing" is under Keyboard on iOS and under "Assistant in other apps" on Android | — |
 | Private / password fields | Off | Off | ✅ | — | — |
+| Typing switches (K4): double space adds a full stop, backspace undoes autocorrect, capitalise the first word (all on by default) | ✅ Keyboard settings (2026-12-07) | ❌ always on | ≈ Same defaults; iOS has no switches | — | ⏭ iOS gap: same three keys (`doubleSpacePeriod`, `backspaceUndoesAutocorrect`, `autoCapitalize`) in `KeyboardSettings.swift`, read in `TypingEngine.swift`, rows in `SettingsView` |
 
 ### Design tokens
 
