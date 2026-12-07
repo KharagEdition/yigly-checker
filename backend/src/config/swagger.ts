@@ -1709,6 +1709,57 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
       },
     },
 
+    '/v1/user/ai-preferences': {
+      get: {
+        tags: ['💬 Assistant'],
+        summary: 'My tones, grammar notes and My assistants',
+        description: 'The account\'s saved tones, standing grammar notes and assistants (empty for most users), with the limits and whether the account is Premium. Stored at `users/{uid}/settings/ai`, deleted with the account.',
+        operationId: 'getAiPreferences',
+        security: [{ BearerAuth: [] }],
+        responses: { '200': { description: 'Saved preferences', content: { 'application/json': { example: { success: true, data: { tones: [{ id: 'tn_1a2b3c4d5e6f', name: 'Customers', instruction: 'polite, short, for customers' }], grammarNotes: 'British spelling', assistants: [{ id: 'as_1a2b3c4d5e6f', name: 'Captions', icon: 'caption', instruction: '', presetId: 'caption' }], limits: { tones: 10, toneName: 30, instruction: 300, grammarNotes: 300, assistants: 20, assistantName: 30, assistantInstruction: 500 }, premium: true } } } } }, '401': unauthorizedResponse },
+      },
+      put: {
+        tags: ['💬 Assistant'],
+        summary: 'Save My tones, grammar notes or My assistants (Premium)',
+        description: 'Each field sent (`tones`, `grammarNotes`, `assistants`) replaces the stored one. Entries without `id` get one. Names one line; instructions must not contain `<<<` or `>>>`. **Premium only:** 403 `PREMIUM_REQUIRED`.',
+        operationId: 'putAiPreferences',
+        security: [{ BearerAuth: [] }],
+        requestBody: { required: true, content: { 'application/json': { schema: { type: 'object', properties: { tones: { type: 'array', maxItems: 10, items: { type: 'object' } }, grammarNotes: { type: 'string', maxLength: 300 }, assistants: { type: 'array', maxItems: 20, items: { type: 'object' } } } } } } },
+        responses: { '200': { description: 'Saved' }, '401': unauthorizedResponse, '403': { description: '`PREMIUM_REQUIRED`' }, '422': validationErrorResponse },
+      },
+    },
+    '/v1/tone/custom': {
+      post: {
+        tags: ['🎨 Tone'],
+        summary: 'Rewrite in one of My tones (Premium)',
+        description: 'Like `/v1/tone/adjust`, in the user\'s saved tone `toneId`. Our rules come first; the saved instruction and grammar notes are fenced data. 404 when the id is not in the user\'s list. **Premium only.** Counts like Rewrite.',
+        operationId: 'toneCustom',
+        security: [{ BearerAuth: [] }],
+        requestBody: { required: true, content: { 'application/json': { schema: { type: 'object', required: ['text', 'toneId'], properties: { text: { type: 'string', maxLength: 3000 }, toneId: { type: 'string' }, variations: { type: 'integer', minimum: 1, maximum: 5, default: 3 }, fresh: { type: 'boolean' } } } } } },
+        responses: { '200': { description: '`{ original, tone, toneId, language, variations, meta }`' }, '401': unauthorizedResponse, '403': { description: '`PREMIUM_REQUIRED`' }, '404': { description: '`NOT_FOUND`' }, '422': validationErrorResponse, '429': quotaExceededResponse, '502': aiProviderErrorResponse },
+      },
+    },
+    '/v1/assist/presets': {
+      get: {
+        tags: ['💬 Assistant'],
+        summary: 'Our ready list for My assistants',
+        operationId: 'assistPresets',
+        security: [{ BearerAuth: [] }],
+        responses: { '200': { description: '`[{ id, name, icon, description, languages }]` (never our instructions)' }, '401': unauthorizedResponse },
+      },
+    },
+    '/v1/assist/run': {
+      post: {
+        tags: ['💬 Assistant'],
+        summary: 'Run one of My assistants or a preset (Premium)',
+        description: 'Exactly one of `assistantId` (the user\'s saved assistant) or `presetId`. One result. **Premium only.** Counts like Rewrite. A Tibetan-only preset follows the Tibetan flag (422 `LANGUAGE_NOT_AVAILABLE`).',
+        operationId: 'assistRun',
+        security: [{ BearerAuth: [] }],
+        requestBody: { required: true, content: { 'application/json': { schema: { type: 'object', required: ['text'], properties: { text: { type: 'string', maxLength: 3000 }, assistantId: { type: 'string' }, presetId: { type: 'string', enum: ['caption', 'formal_tibetan_letter', 'study_notes', 'email_reply', 'summary', 'explain'] }, language: { type: 'string', default: 'auto' } } } } } },
+        responses: { '200': { description: '`{ action: "custom", assistantId|presetId, language, results, meta }`' }, '401': unauthorizedResponse, '403': { description: '`PREMIUM_REQUIRED`' }, '404': { description: '`NOT_FOUND`' }, '422': validationErrorResponse, '429': quotaExceededResponse, '502': aiProviderErrorResponse },
+      },
+    },
+
     // ─── Translation ──────────────────────────────────────────────────────────
     '/v1/translation/translate': {
       post: {

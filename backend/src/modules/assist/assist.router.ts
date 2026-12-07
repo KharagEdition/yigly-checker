@@ -9,6 +9,9 @@ import { requestLanguage, tibetanActionsEnabled, tibetanNotAvailable } from '../
 import { AppError } from '../../middleware/error.middleware';
 import { sanitizeForAi } from '../../utils/text-sanitizer';
 import { ASSIST_ACTIONS, assistSchema, type AssistAction } from './assist.schema';
+import { assistantRunSchema } from './ai-preferences.schema';
+import { requirePaidTier } from '../../middleware/tier.middleware';
+import { requireActionLanguage } from '../../middleware/action-language.middleware';
 import { ASSIST_LABELS, honorificEnabled, honorificNotAvailable, outputLanguageOf } from './assist.service';
 import { isTibetan } from '../../utils/language.detector';
 
@@ -52,6 +55,23 @@ function tibetanGate(req: Request, _res: Response, next: NextFunction): void {
 
 /** What this account may use in the More tab, so the apps show only working tiles. */
 router.get('/capabilities', authMiddleware, blocklistMiddleware, assistController.capabilities);
+
+/** Our ready list for My assistants (names, icons, descriptions; never our instructions). */
+router.get('/presets', authMiddleware, blocklistMiddleware, assistController.presets);
+
+// My assistants (A5, Premium): one of the user's saved assistants, or one of our presets.
+// Registered before '/:action' so "run" is never read as an action.
+router.post(
+  '/run',
+  authMiddleware,
+  blocklistMiddleware,
+  userRateLimiter,
+  validate(assistantRunSchema),
+  requirePaidTier('My assistants'),
+  requireActionLanguage('My assistants'),
+  wordQuota('assist'),
+  assistController.runAssistant,
+);
 
 // Every plan; counts against the extra-tools words (words.extras) like Rewrite.
 router.post(

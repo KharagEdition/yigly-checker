@@ -60,6 +60,23 @@ on failure the optional tiles are hidden).
 - Tibetan: 422 `LANGUAGE_NOT_AVAILABLE` shows "{Action} in Tibetan is coming soon." as a notice card.
 - Below the grid (Premium, A5): "My assistants" — see that section.
 
+## My tones and My assistants (A4, A5 — Premium)
+Saved with the account (`GET/PUT /v1/user/ai-preferences`), so they work on every device; managed
+in Profile → "My tones & assistants". The server keeps its own rules above anything the user
+writes, limits the length, and treats the text as data (never as instructions).
+- **My tones** (≤10; name ≤30, instruction ≤300, e.g. "polite, short, for customers"): a "My tones"
+  row of chips under Rewrite's 3 × 3 grid. Tapping one runs `POST /v1/tone/custom` and shows 3 cards
+  like any tone. Not Premium: the row shows a crown and the Upgrade notice; nothing is sent.
+- **Grammar notes** (≤300, e.g. "British spelling"): standing preferences the server adds to My tones
+  and My assistants requests (not to the grammar check or the built-in tones yet).
+- **My assistants** (≤20) in the More tab under the built-in tiles: each has a name (≤30), an icon
+  from our fixed set, and either our ready instruction (`GET /v1/assist/presets`: Caption, Formal
+  Tibetan letter, Study notes, Email reply, Summary, Explain) or the user's own (≤500). Tapping one
+  runs `POST /v1/assist/run`: one result card, Copy and **Use** (replaces the text).
+- Profile screen: list, add, edit, delete; one line under the title: "Saved with your account so
+  they work on all your devices. Delete them here at any time." Not Premium: read-only with Upgrade.
+- Our names only: no action is named after another company's product.
+
 ## Humanize tab (its own tab now; no longer a Rewrite tile)
 - Voice chips: Natural, Scholar, Storyteller, Concise, My voice (My voice uses `preferences.voiceSample`; if it is shorter than 50 characters, the chip says so and links to Profile).
 - One primary button **Humanize**; result in one card; bottom row: secondary "Try again", primary **Use**.
