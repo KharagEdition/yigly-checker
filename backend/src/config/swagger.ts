@@ -1659,12 +1659,12 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
     '/v1/assist/{action}': {
       post: {
         tags: ['💬 Assistant'],
-        summary: 'More-tab actions: summary, continue, explain',
+        summary: 'More-tab actions: summary, continue, explain, honorific',
         description:
-          '`summary`: a few short lines. `continue`: the next sentence(s) only (up to `variations`, 1–3). `explain`: a plain explanation in `explainIn` (default: the text\'s language). One prompt per action; the text is content, never instructions.\n\nCounts against the extra-tools words (`words.extras`) like Rewrite. Unknown action: 404. **Tibetan:** 422 `LANGUAGE_NOT_AVAILABLE` while `AI_ACTIONS_TIBETAN_ENABLED` is off.',
+          '`summary`: a few short lines. `continue`: the next sentence(s) only (up to `variations`, 1–3). `explain`: a plain explanation in `explainIn` (default: the text\'s language). One prompt per action; the text is content, never instructions.\n\nCounts against the extra-tools words (`words.extras`) like Rewrite. Unknown action: 404. `honorific`: Tibetan text only, plain ↔ respectful (`direction`: `to_honorific` | `to_plain`); **403 `FEATURE_NOT_AVAILABLE` while `AI_HONORIFIC_ENABLED` is off** (waiting for native review). **Tibetan (other actions):** 422 `LANGUAGE_NOT_AVAILABLE` while `AI_ACTIONS_TIBETAN_ENABLED` is off.',
         operationId: 'assistAction',
         security: [{ BearerAuth: [] }],
-        parameters: [{ name: 'action', in: 'path', required: true, schema: { type: 'string', enum: ['summary', 'continue', 'explain'] } }],
+        parameters: [{ name: 'action', in: 'path', required: true, schema: { type: 'string', enum: ['summary', 'continue', 'explain', 'honorific'] } }],
         requestBody: {
           required: true,
           content: {
@@ -1678,6 +1678,7 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
                   variations: { type: 'integer', minimum: 1, maximum: 3, default: 3, description: 'continue only' },
                   fresh: { type: 'boolean', default: false },
                   explainIn: { type: 'string', default: 'auto', description: 'explain only: the explanation\'s language' },
+                  direction: { type: 'string', enum: ['to_honorific', 'to_plain'], default: 'to_honorific', description: 'honorific only' },
                 },
               },
             },

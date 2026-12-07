@@ -9,7 +9,8 @@ import { requestLanguage, tibetanActionsEnabled, tibetanNotAvailable } from '../
 import { AppError } from '../../middleware/error.middleware';
 import { sanitizeForAi } from '../../utils/text-sanitizer';
 import { ASSIST_ACTIONS, assistSchema, type AssistAction } from './assist.schema';
-import { ASSIST_LABELS, outputLanguageOf } from './assist.service';
+import { ASSIST_LABELS, honorificEnabled, honorificNotAvailable, outputLanguageOf } from './assist.service';
+import { isTibetan } from '../../utils/language.detector';
 
 const router = Router();
 
@@ -21,13 +22,26 @@ function knownAction(req: Request, _res: Response, next: NextFunction): void {
   next();
 }
 
+/** 403 FEATURE_NOT_AVAILABLE for the honorific converter while it is switched off, before anything runs. */
+function honorificSwitch(req: Request, _res: Response, next: NextFunction): void {
+  if (req.params.action === 'honorific' && !honorificEnabled()) return next(honorificNotAvailable());
+  next();
+}
+
 /**
  * Tibetan text, or an explanation asked for in Tibetan, is refused while the Tibetan prompts wait
  * for native review (AI_ACTIONS_TIBETAN_ENABLED), before any words are charged.
  */
 function tibetanGate(req: Request, _res: Response, next: NextFunction): void {
-  if (tibetanActionsEnabled()) return next();
   const action = req.params.action as AssistAction;
+  // The honorific converter has its own switch, and needs Tibetan text.
+  if (action === 'honorific') {
+    if (!isTibetan(sanitizeForAi((req.body as { text: string }).text, 5000))) {
+      return next(new AppError('VALIDATION_ERROR', 'text: the honorific converter needs Tibetan text', 422));
+    }
+    return next();
+  }
+  if (tibetanActionsEnabled()) return next();
   const body = req.body as { text: string; language: string; explainIn: string };
   const language = requestLanguage(sanitizeForAi(body.text, 5000), body.language);
   if (language === 'bo' || outputLanguageOf(action, language, body.explainIn) === 'bo') {
@@ -45,6 +59,7 @@ router.post(
   authMiddleware,
   blocklistMiddleware,
   knownAction,
+  honorificSwitch,
   userRateLimiter,
   validate(assistSchema),
   tibetanGate,

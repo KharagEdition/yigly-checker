@@ -104,6 +104,9 @@ const envSchema = z.object({
   // Off until a native speaker has reviewed their Tibetan prompts (owner, 2026-12-07): Tibetan text
   // gets 422 LANGUAGE_NOT_AVAILABLE. 'true' turns it on.
   AI_ACTIONS_TIBETAN_ENABLED: z.string().transform(val => val === 'true').default('false'),
+  // The honorific (ཞེ་ས།) converter. Off until a native speaker approves its prompt and test set
+  // (docs/ai-models/HONORIFIC-CONVERTER-REVIEW.md): 403 FEATURE_NOT_AVAILABLE. 'true' turns it on.
+  AI_HONORIFIC_ENABLED: z.string().transform(val => val === 'true').default('false'),
   // Kill switch for the Tibetan checklist added to the grammar prompt (honorific words, ergative).
   TIBETAN_PROMPT_HINTS_ENABLED: z.string().transform(val => val !== 'false').default('true'),
   // Pause between attempts inside the chain, in ms (kept tiny; tests set it to 0).

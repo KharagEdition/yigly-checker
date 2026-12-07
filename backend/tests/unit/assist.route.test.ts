@@ -71,7 +71,10 @@ import assistRouter from '../../src/modules/assist/assist.router';
 import { errorMiddleware } from '../../src/middleware/error.middleware';
 import { accessService } from '../../src/services/access.service';
 import { buildAssistSystemPrompt } from '../../src/modules/assist/assist.prompt';
-import { ASSIST_ACTIONS } from '../../src/modules/assist/assist.schema';
+import { ASSIST_ACTIONS as ALL_ACTIONS } from '../../src/modules/assist/assist.schema';
+
+/** The three text actions (the honorific converter has its own tests: honorific.test.ts). */
+const ASSIST_ACTIONS = ALL_ACTIONS.filter((a): a is Exclude<typeof a, 'honorific'> => a !== 'honorific');
 import { billableWords } from '../../src/utils/word-count';
 
 const TEXT = 'The library will close early on Friday at 3 pm because of the staff meeting. Please return borrowed books by Thursday.';
