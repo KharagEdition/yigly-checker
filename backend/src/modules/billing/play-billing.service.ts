@@ -29,7 +29,7 @@ import { activeGrantUntil, playGrantKey, withGrant, type PremiumGrants } from '.
 import { PlayApiError, type PlayApi } from '../../providers/google-play/play-api';
 import logger from '../../utils/logger';
 
-export const PLAY_PURCHASES_COLLECTION = 'play_purchases';
+import { PLAY_PURCHASES_COLLECTION } from '../../repositories/play-purchase.repository';
 const USERS_COLLECTION = 'users';
 
 export interface PlayBillingDeps {

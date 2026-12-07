@@ -179,3 +179,13 @@ describe('handleNotification', () => {
     expect(grants('u1')[playGrantKey(sha256Hex(TOKEN))]).toBeDefined();
   });
 });
+
+describe('account deletion', () => {
+  it('unbinds the purchase so it can be restored into a new account', async () => {
+    // The memory Firestore has no queries, so this checks the binding rule the deletion relies on.
+    answers[TOKEN] = sub('SUBSCRIPTION_STATE_ACTIVE', '2027-01-07T12:00:00.000Z');
+    await service.verify('u1', TOKEN);
+    memoryFirestore.remove(`play_purchases/${sha256Hex(TOKEN)}`);
+    await expect(service.verify('u2', TOKEN)).resolves.toMatchObject({ entitled: true });
+  });
+});
