@@ -330,13 +330,20 @@ prompts wait for native review before they are switched on, as agreed for the be
 
 ## 9. Decisions and things we will not do
 
-**Needs Tashi's decision**
+**Decided by Tashi on 2026-12-07: build all phases.**
 
-1. Prices and yearly discount for P0; introductory price or not (B2).
-2. "Use my photo" free or Premium (L2); which themes are free.
-3. Which AI actions are free and which are Premium (A1–A5).
-4. Tibetan voice typing: test or wait (B1).
-5. Referral program: yes or no (B3).
+1. P0 in-app purchase with Play Billing: yes. Introductory price (B2): yes. Prices themselves
+   are set in Play Console; the app shows whatever Play returns and hard-codes no price.
+2. Free or Premium, using the plan's proposal: Light, Dark and the colour themes are free;
+   "Use my photo" (L2) is Premium.
+3. Reply, Summary, Explain, Continue and Honorific (A1, A2) count against the free daily AI
+   words like Rewrite does; My tones and My assistants (A4, A5) are Premium.
+4. Voice typing: English first, through the phone's own voice keyboard (K7). For Tibetan,
+   research the open models again before building: in our 2026-11-01 benchmark OpenPecha's
+   `op-wav2vec2-ft-v17` was the best Tibetan speech-to-text model (see
+   `docs/ai-models/TIBETAN-SPEECH-PLAN.md`); its commercial licence must be confirmed in writing.
+   Speech features are free (decided 2026-11-02).
+5. Referral program (B3): yes.
 
 **Recommended: do not build**
 
