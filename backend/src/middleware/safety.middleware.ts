@@ -33,7 +33,7 @@ import logger from '../utils/logger';
 import { optionalUid } from '../utils/optional-uid';
 import { PLATFORMS, type Platform } from '../analytics/event-names';
 
-export const SAFETY_TRACKED = /^\/v1\/(grammar|tone|translation|humanize|content|reply|try|auth|events|rules)(\/|$)/;
+export const SAFETY_TRACKED = /^\/v1\/(grammar|tone|translation|humanize|content|reply|assist|try|auth|events|rules)(\/|$)/;
 
 const VERSION = /^[A-Za-z0-9_.+-]{1,30}$/;
 
@@ -41,7 +41,7 @@ const VERSION = /^[A-Za-z0-9_.+-]{1,30}$/;
  * AI calls whose text goes to the encrypted store. Not the rules-only quick check (/v1/grammar/quick,
  * many calls per minute while typing) and not the public free try (/v1/try, no account).
  */
-export const TEXT_FEATURES = /^\/v1\/(grammar\/check(-v2)?|tone\/adjust|translation\/translate|humanize|content\/generate|reply)\/?$/;
+export const TEXT_FEATURES = /^\/v1\/(grammar\/check(-v2)?|tone\/adjust|translation\/translate|humanize|content\/generate|reply|assist\/[a-z_]+)\/?$/;
 
 /** AI checks that clients run on a typing pause: their text rows keep only the final draft. */
 export const TYPING_TEXT_FEATURES = /^\/v1\/grammar\/check(-v2)?\/?$/;

@@ -37,7 +37,7 @@ import { fairUseStatus, untilText, type FairUseStatus } from '../domain/fair-use
 import { AppError } from './error.middleware';
 import logger from '../utils/logger';
 
-export type WordTask = 'grammar' | 'tone' | 'humanize' | 'translation' | 'content' | 'reply';
+export type WordTask = 'grammar' | 'tone' | 'humanize' | 'translation' | 'content' | 'reply' | 'assist';
 
 declare global {
   namespace Express {
