@@ -81,13 +81,38 @@ class TypingEnginePrivacyTest {
     }
 
     @Test
-    fun noSuggestionsFieldShowsNothingAndDoesNotAutocorrect() {
+    fun noSuggestionsFieldShowsTheBarButNeverAutocorrectsOrLearns() {
         val run = english(noSuggestions)
         run.engine.type("teh")
-        assertTrue(run.engine.suggestions.isEmpty())
+        assertEquals(listOf("teh"), run.engine.suggestions.map { it.text })
         run.engine.handle(KeyAction.Space)
         assertEquals(PREFIX + "teh ", run.doc.text)
+        run.engine.type("hel")
+        run.engine.choose(Suggestion("hel", Suggestion.Kind.VERBATIM))
+        assertEquals(PREFIX + "teh hel ", run.doc.text)
         assertTrue(run.fake.learned.isEmpty())
+    }
+
+    @Test
+    fun noSuggestionsFieldMarksNoWordAsTheAutocorrection() {
+        val marking = object : SuggestionEngine {
+            override fun suggestions(context: TypingContext) =
+                if (context.currentWord.isEmpty()) emptyList()
+                else listOf(Suggestion("the", Suggestion.Kind.CORRECTION, isAutocorrect = true), Suggestion(context.currentWord, Suggestion.Kind.VERBATIM))
+            override fun autocorrection(word: String, context: TypingContext): String? = "the"
+            override fun learn(word: String) {}
+        }
+        val store = freshStore()
+        store.putString(KeyboardSettings.Key.SCRIPT, TypingEngine.Script.ENGLISH.raw)
+        val engine = TypingEngine(marking, null, store)
+        engine.document = FakeDocument(PREFIX)
+        engine.privacy = noSuggestions
+        engine.type("teh")
+        assertEquals(listOf("the", "teh"), engine.suggestions.map { it.text })
+        assertTrue(engine.suggestions.none { it.isAutocorrect })
+        engine.privacy = FieldPrivacy.NORMAL
+        engine.refresh()
+        assertTrue("control: an ordinary field keeps the mark", engine.suggestions.first().isAutocorrect)
     }
 
     /** Tibetan engine stand-in that records what the personal lexicon would learn. */

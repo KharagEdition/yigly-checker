@@ -11,7 +11,8 @@ import Foundation
 ///   nothing is read for or sent to the server.
 /// - Number pads (PINs, codes): nothing is learned or sent.
 /// - Autocorrection off (`UITextAutocorrectionType.no`, like Android's
-///   `TYPE_TEXT_FLAG_NO_SUGGESTIONS`): nothing is learned or sent, no suggestions.
+///   `TYPE_TEXT_FLAG_NO_SUGGESTIONS`): nothing is learned or sent and nothing is
+///   autocorrected, but the suggestion bar still shows (on-device words only).
 public struct FieldPrivacy: Equatable, Sendable {
     public let isPassword: Bool
     public let noLearning: Bool
@@ -28,8 +29,11 @@ public struct FieldPrivacy: Equatable, Sendable {
     /// Words typed here may be remembered (learned words, the Tibetan personal lexicon).
     public var mayLearn: Bool { !isPassword && !noLearning && !noSuggestions }
 
-    /// The suggestion bar and autocorrect may run.
-    public var maySuggest: Bool { !isPassword && !noSuggestions }
+    /// The suggestion bar may show (on-device only; tapping a word teaches it only when `mayLearn`).
+    public var maySuggest: Bool { !isPassword }
+
+    /// A typed word may be replaced by the bar's correction when it ends.
+    public var mayAutocorrect: Bool { !isPassword && !noSuggestions }
 
     /// The field's text may be read and sent for a check, rewrite or translation.
     public var maySend: Bool { mayLearn }

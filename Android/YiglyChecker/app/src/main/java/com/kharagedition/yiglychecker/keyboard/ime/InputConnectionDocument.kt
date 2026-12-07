@@ -3,6 +3,7 @@ package com.kharagedition.yiglychecker.keyboard.ime
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.ExtractedTextRequest
 import android.view.inputmethod.InputConnection
+import com.kharagedition.yiglychecker.keyboard.core.ReturnKey
 import com.kharagedition.yiglychecker.keyboard.core.TextDocument
 
 /**
@@ -69,16 +70,10 @@ class InputConnectionDocument(
         ic.commitText(text, 1)
     }
 
-    /** The editor action the Return key should perform, or null to insert a line break. */
+    /** The editor action the Return key should perform, or null to insert a line break ([ReturnKey]). */
     private fun editorAction(): Int? {
         val info = editorInfo() ?: return null
-        if (info.imeOptions and EditorInfo.IME_FLAG_NO_ENTER_ACTION != 0) return null
-        val multiLine = info.inputType and EditorInfo.TYPE_TEXT_FLAG_MULTI_LINE != 0
-        if (multiLine) return null
-        return when (val action = info.imeOptions and EditorInfo.IME_MASK_ACTION) {
-            EditorInfo.IME_ACTION_NONE, EditorInfo.IME_ACTION_UNSPECIFIED -> null
-            else -> action
-        }
+        return ReturnKey.editorAction(info.imeOptions)
     }
 
     // MARK: Whole-field access for the ✨ panel

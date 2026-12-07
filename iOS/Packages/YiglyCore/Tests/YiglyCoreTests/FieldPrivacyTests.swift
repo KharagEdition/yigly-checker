@@ -31,7 +31,7 @@ final class FieldPrivacyTests: XCTestCase {
 
     func testSecureEntryBlocksEverything() {
         let p = privacy(secure: true)
-        XCTAssertFalse(p.mayLearn || p.maySuggest || p.maySend)
+        XCTAssertFalse(p.mayLearn || p.maySuggest || p.mayAutocorrect || p.maySend)
     }
 
     func testPasswordShownAsPlainTextIsStillAPassword() {
@@ -49,9 +49,11 @@ final class FieldPrivacyTests: XCTestCase {
         XCTAssertEqual(privacy(keyboard: 7), .normal, ".emailAddress keyboard is ordinary")
     }
 
-    func testAutocorrectionOffNeitherLearnsSuggestsNorSends() {
+    func testAutocorrectionOffKeepsTheBarButNeitherCorrectsLearnsNorSends() {
         let p = privacy(noAutocorrect: true)
-        XCTAssertFalse(p.mayLearn || p.maySuggest || p.maySend)
+        XCTAssertTrue(p.maySuggest)
+        XCTAssertFalse(p.mayAutocorrect || p.mayLearn || p.maySend)
+        XCTAssertFalse(privacy(secure: true, noAutocorrect: true).maySuggest, "a password stays blank")
     }
 }
 
@@ -139,6 +141,18 @@ final class TypingEnginePrivacyTests: XCTestCase {
         tEngine.handle(.space)
         XCTAssertEqual(tibetan.committed, ["ཀ"])
         XCTAssertEqual(tDoc.text, "ཀ་")
+    }
+
+    @MainActor func testAutocorrectionOffFieldSuggestsButNeverCorrectsOrLearns() async {
+        let noAutocorrect = FieldPrivacy(isPassword: false, noLearning: false, noSuggestions: true)
+        let (engine, doc, english, _) = make(.english, privacy: noAutocorrect)
+        for key in "teh" { engine.handle(.text(String(key))) }
+        XCTAssertEqual(engine.suggestions.map(\.text), ["Teh"])
+        XCTAssertFalse(engine.suggestions.contains { $0.isAutocorrect })
+        engine.handle(.space)
+        XCTAssertEqual(doc.text, "Teh ", "no autocorrect")
+        engine.choose(Suggestion("kharag", kind: .verbatim))
+        XCTAssertEqual(english.learned, [])
     }
 
     @MainActor func testPinFieldStillSuggestsButLearnsNothing() async {
