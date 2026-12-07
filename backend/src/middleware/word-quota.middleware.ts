@@ -37,7 +37,7 @@ import { fairUseStatus, untilText, type FairUseStatus } from '../domain/fair-use
 import { AppError } from './error.middleware';
 import logger from '../utils/logger';
 
-export type WordTask = 'grammar' | 'tone' | 'humanize' | 'translation' | 'content';
+export type WordTask = 'grammar' | 'tone' | 'humanize' | 'translation' | 'content' | 'reply';
 
 declare global {
   namespace Express {
@@ -90,6 +90,11 @@ export function wordsForRequest(task: WordTask, body: Record<string, unknown>): 
     const used = snapSelection(text, body.selection);
     const selected = billableWords(text.slice(used.start, used.end));
     return { text, words: Math.max(1, selected, Math.ceil(billableWords(text) / SELECTION_CONTEXT_SHARE)) };
+  }
+  // A reply's note on what to say goes to the model with the message (reply.service.ts).
+  if (task === 'reply') {
+    const intent = typeof body.intent === 'string' ? body.intent : '';
+    return { text, words: billableWords(text) + (intent ? billableWords(intent) : 0) };
   }
   // A custom voice sends its sample to the model with the text (humanize.service.ts).
   const voiceSample =

@@ -59,19 +59,31 @@ export type GrammarOutput = z.infer<ReturnType<typeof grammarOutputSchema>>;
  * more than twice the request (or than the 5 any request may ask for) is a broken reply.
  */
 export function toneOutputSchema(input: string, requested: number) {
-  const max = maxRewriteLength(input.length);
+  return variationsOutputSchema(maxRewriteLength(input.length), requested);
+}
+
+/**
+ * Any task that answers `{"variations": [...]}` (tone, reply): 1 to `requested` non-empty strings
+ * of at most `maxLength` characters each; extras are cut off, far too many is a broken reply.
+ */
+export function variationsOutputSchema(maxLength: number, requested: number) {
   return z.object({
     variations: z
       .array(
         z
           .string()
           .refine((s) => s.trim().length > 0, 'empty variation')
-          .refine((s) => s.length <= max, 'variation is too long for the input'),
+          .refine((s) => s.length <= maxLength, 'variation is too long for the input'),
       )
       .min(1, 'no variations')
       .max(Math.max(requested * 2, MAX_TONE_VARIATIONS), 'far more variations than requested')
       .transform((v) => v.slice(0, requested)),
   });
+}
+
+/** Upper bound for one reply: a short message may still get a few sentences back. */
+export function maxReplyLength(messageLength: number, intentLength = 0): number {
+  return Math.max(600, (messageLength + intentLength) * 2 + 300);
 }
 
 export type ToneOutput = z.infer<ReturnType<typeof toneOutputSchema>>;
