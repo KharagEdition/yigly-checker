@@ -1,7 +1,11 @@
 package com.kharagedition.yiglychecker.data.repository
 
 import com.kharagedition.yiglychecker.data.remote.SseEvent
+import com.kharagedition.yiglychecker.data.remote.dto.AiPreferences
+import com.kharagedition.yiglychecker.data.remote.dto.AiPreferencesUpdate
 import com.kharagedition.yiglychecker.data.remote.dto.AssistCapabilities
+import com.kharagedition.yiglychecker.data.remote.dto.AssistPreset
+import com.kharagedition.yiglychecker.data.remote.dto.CustomToneResponse
 import com.kharagedition.yiglychecker.data.remote.dto.AssistResponse
 import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckResponse
 import com.kharagedition.yiglychecker.data.remote.dto.HumanizeResponse
@@ -107,6 +111,19 @@ class PlanLimitedAssistantRepository(
 
     /** No text and no words: never locked. */
     override suspend fun capabilities(): ApiResult<AssistCapabilities> = delegate.capabilities()
+
+    /** Saved settings: no text checked and no words used, so never locked here (the server checks Premium). */
+    override suspend fun aiPreferences(): ApiResult<AiPreferences> = delegate.aiPreferences()
+    override suspend fun saveAiPreferences(update: AiPreferencesUpdate): ApiResult<AiPreferences> = delegate.saveAiPreferences(update)
+    override suspend fun deleteAiPreferences(): ApiResult<AiPreferences> = delegate.deleteAiPreferences()
+    override suspend fun assistPresets(): ApiResult<List<AssistPreset>> = delegate.assistPresets()
+
+    /** My tones and My assistants: the same too-long and used-up checks as Rewrite. */
+    override suspend fun customTone(text: String, toneId: String, fresh: Boolean): ApiResult<CustomToneResponse> =
+        tooLong(text) ?: extrasLocked() ?: delegate.customTone(text, toneId, fresh).watchExtras()
+
+    override suspend fun runAssistant(text: String, assistantId: String?, presetId: String?): ApiResult<AssistResponse> =
+        tooLong(text) ?: extrasLocked() ?: delegate.runAssistant(text, assistantId, presetId).watchExtras()
 
     override suspend fun generateContent(prompt: String, context: String?, maxLength: Int): Flow<SseEvent> {
         // The server checks the prompt it receives, which includes the context.

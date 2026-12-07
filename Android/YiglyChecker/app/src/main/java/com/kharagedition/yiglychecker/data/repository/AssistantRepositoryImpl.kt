@@ -5,7 +5,13 @@ import com.kharagedition.yiglychecker.assistant.AssistantErrors
 import com.kharagedition.yiglychecker.data.remote.YiglyCheckerApi
 import com.kharagedition.yiglychecker.data.remote.interceptor.RequestIdInterceptor
 import com.kharagedition.yiglychecker.data.remote.dto.ApiResponse
+import com.kharagedition.yiglychecker.data.remote.dto.AiPreferences
+import com.kharagedition.yiglychecker.data.remote.dto.AiPreferencesUpdate
 import com.kharagedition.yiglychecker.data.remote.dto.AssistCapabilities
+import com.kharagedition.yiglychecker.data.remote.dto.AssistPreset
+import com.kharagedition.yiglychecker.data.remote.dto.AssistRunRequest
+import com.kharagedition.yiglychecker.data.remote.dto.CustomToneRequest
+import com.kharagedition.yiglychecker.data.remote.dto.CustomToneResponse
 import com.kharagedition.yiglychecker.data.remote.dto.AssistRequest
 import com.kharagedition.yiglychecker.data.remote.dto.AssistResponse
 import com.kharagedition.yiglychecker.data.remote.dto.ContentGenerateRequest
@@ -86,6 +92,26 @@ class AssistantRepositoryImpl @Inject constructor(
 
     override suspend fun capabilities(): ApiResult<AssistCapabilities> =
         withContext(Dispatchers.IO) { executeApiCall { api.assistCapabilities() } }
+
+    override suspend fun aiPreferences(): ApiResult<AiPreferences> =
+        withContext(Dispatchers.IO) { executeApiCall { api.getAiPreferences() } }
+
+    override suspend fun saveAiPreferences(update: AiPreferencesUpdate): ApiResult<AiPreferences> =
+        withContext(Dispatchers.IO) { executeApiCall { api.saveAiPreferences(update) } }
+
+    override suspend fun deleteAiPreferences(): ApiResult<AiPreferences> =
+        withContext(Dispatchers.IO) { executeApiCall { api.deleteAiPreferences() } }
+
+    override suspend fun assistPresets(): ApiResult<List<AssistPreset>> =
+        withContext(Dispatchers.IO) { executeApiCall { api.assistPresets() } }
+
+    override suspend fun customTone(text: String, toneId: String, fresh: Boolean): ApiResult<CustomToneResponse> =
+        withContext(Dispatchers.IO) {
+            executeApiCall { api.customTone(CustomToneRequest(text, toneId, fresh = fresh.takeIf { it })) }
+        }
+
+    override suspend fun runAssistant(text: String, assistantId: String?, presetId: String?): ApiResult<AssistResponse> =
+        withContext(Dispatchers.IO) { executeApiCall { api.runAssistant(AssistRunRequest(text, assistantId, presetId)) } }
 
     override suspend fun generateContent(
         prompt: String,

@@ -4,7 +4,13 @@ import com.kharagedition.yiglychecker.data.analytics.EventBatch
 import com.kharagedition.yiglychecker.data.feedback.FeedbackRequest
 import com.kharagedition.yiglychecker.utils.AppConstant
 import com.kharagedition.yiglychecker.data.remote.dto.ApiResponse
+import com.kharagedition.yiglychecker.data.remote.dto.AiPreferences
+import com.kharagedition.yiglychecker.data.remote.dto.AiPreferencesUpdate
 import com.kharagedition.yiglychecker.data.remote.dto.AssistCapabilities
+import com.kharagedition.yiglychecker.data.remote.dto.AssistPreset
+import com.kharagedition.yiglychecker.data.remote.dto.AssistRunRequest
+import com.kharagedition.yiglychecker.data.remote.dto.CustomToneRequest
+import com.kharagedition.yiglychecker.data.remote.dto.CustomToneResponse
 import com.kharagedition.yiglychecker.data.remote.dto.AssistRequest
 import com.kharagedition.yiglychecker.data.remote.dto.AssistResponse
 import com.kharagedition.yiglychecker.data.remote.dto.ContentGenerateRequest
@@ -111,6 +117,30 @@ interface YiglyCheckerApi {
     /** What the server and this account offer (Honorific on, Premium extras). No user text. */
     @GET("assist/capabilities")
     suspend fun assistCapabilities(): Response<ApiResponse<AssistCapabilities>>
+
+    /** Our ready-made assistants for My assistants (A5): names, icons, descriptions. No user text. */
+    @GET("assist/presets")
+    suspend fun assistPresets(): Response<ApiResponse<List<AssistPreset>>>
+
+    /** One of the account's assistants, or a preset, on the text (A5, Premium). */
+    @POST("assist/run")
+    suspend fun runAssistant(@Body request: AssistRunRequest): Response<ApiResponse<AssistResponse>>
+
+    /** Rewrite in one of the account's own tones (A4, Premium). */
+    @POST("tone/custom")
+    suspend fun customTone(@Body request: CustomToneRequest): Response<ApiResponse<CustomToneResponse>>
+
+    /** The account's tones, grammar notes and assistants (A4, A5). */
+    @GET("user/ai-preferences")
+    suspend fun getAiPreferences(): Response<ApiResponse<AiPreferences>>
+
+    /** Replaces each list given (Premium). */
+    @PUT("user/ai-preferences")
+    suspend fun saveAiPreferences(@Body request: AiPreferencesUpdate): Response<ApiResponse<AiPreferences>>
+
+    /** Deletes every tone, the grammar notes and every assistant (any plan). */
+    @DELETE("user/ai-preferences")
+    suspend fun deleteAiPreferences(): Response<ApiResponse<AiPreferences>>
 
     @POST("content/generate")
     suspend fun generateContent(

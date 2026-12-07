@@ -34,6 +34,7 @@ import androidx.compose.material.icons.filled.ShortText
 import androidx.compose.material.icons.filled.Subject
 import androidx.compose.material.icons.filled.WavingHand
 import androidx.compose.material.icons.filled.Work
+import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -104,24 +105,42 @@ fun RewriteTab(
 ) {
     val rewrite by controller.rewrite.collectAsState()
     val session by controller.session.state.collectAsState()
+    val myAi by controller.myAi.collectAsState()
     // Tone styles use the daily words for Rewrite/Translate/Write; Improve is grammar and stays open.
     val extrasLock = remember(rewrite) { controller.extrasLock() }
+    // A built-in style is selected unless one of My tones (or its Upgrade notice) is showing.
+    val custom = rewrite.customToneId != null || rewrite.premiumRequired
+    val selectedMode = rewrite.mode.takeUnless { custom }
 
     val compact = LocalAssistantCompact.current
     Column {
         if (compact) {
             ToneChips(
-                selected = rewrite.mode,
+                selected = selectedMode,
                 extrasLocked = extrasLock != null,
                 onSelect = controller::selectRewriteMode
             )
         } else {
             ToneGrid(
-                selected = rewrite.mode,
+                selected = selectedMode,
                 extrasLocked = extrasLock != null,
                 onSelect = controller::selectRewriteMode
             )
         }
+        Spacer(Modifier.height(if (compact) 6.dp else 8.dp))
+        MyAiRow(
+            title = stringResource(R.string.a_my_tones),
+            premium = controller.isPaidUser(),
+            loaded = myAi.loaded,
+            chips = myAi.tones.mapNotNull { t -> t.id?.let { MyAiChip(it, t.name) } },
+            selectedId = rewrite.customToneId,
+            lockedSelected = rewrite.premiumRequired,
+            enabled = extrasLock == null,
+            emptyHint = stringResource(R.string.a_my_tones_empty),
+            onSelect = { id -> myAi.tones.firstOrNull { it.id == id }?.let(controller::selectCustomTone) },
+            onLocked = controller::showMyTonesUpgrade,
+            tag = "my_tone"
+        )
         Spacer(Modifier.height(if (compact) 6.dp else 10.dp))
 
         Box(
@@ -150,9 +169,10 @@ fun RewriteTab(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            if (rewrite.mode.usesExtras && hasResult && extrasLock == null) {
+            val toneName = rewrite.customToneId?.let { id -> myAi.tones.firstOrNull { it.id == id }?.name }
+            if ((rewrite.mode.usesExtras || rewrite.customToneId != null) && hasResult && extrasLock == null) {
                 SecondaryButton(
-                    text = stringResource(R.string.a_more_versions, stringResource(rewrite.mode.labelRes())),
+                    text = stringResource(R.string.a_more_versions, toneName ?: stringResource(rewrite.mode.labelRes())),
                     onClick = controller::moreVersions,
                     modifier = Modifier.weight(1f, fill = false)
                 )
@@ -176,9 +196,20 @@ private fun ResultArea(
     onUpgrade: () -> Unit,
     controller: AssistantController
 ) {
+    // One of My tones counts as a tone; Improve is only the built-in tile.
+    val tone = rewrite.customToneId != null || rewrite.mode.usesExtras
+    val improve = rewrite.customToneId == null && rewrite.mode == RewriteMode.IMPROVE
     when {
+        // My tones without Premium: nothing was sent.
+        rewrite.premiumRequired -> NoticeCard(
+            icon = Icons.Filled.WorkspacePremium,
+            title = stringResource(R.string.a_my_tones_premium),
+            body = "",
+            actionLabel = stringResource(R.string.a_upgrade),
+            onAction = onUpgrade
+        )
         // The lock notice above already says why; nothing else to show for a tone.
-        locked && rewrite.mode.usesExtras -> Unit
+        locked && tone -> Unit
         rewrite.error != null && rewrite.planError != null -> PlanLimitNotice(rewrite.planError, onUpgrade)
         rewrite.error != null -> NoticeCard(
             icon = Icons.Filled.ErrorOutline,
@@ -189,11 +220,11 @@ private fun ResultArea(
         )
         // Improve: the AI was down and only the server's grammar rules answered. Finished, not loading.
         rewrite.aiUnavailable -> AiUnavailable(aiBackAt = rewrite.aiBackAt, onRetry = controller::retryRewrite)
-        rewrite.loading -> SkeletonCards(if (rewrite.mode == RewriteMode.IMPROVE) 1 else 3)
+        rewrite.loading -> SkeletonCards(if (improve) 1 else 3)
         // A style runs only when its tile is tapped: until then, say so instead of spinning.
-        rewrite.current == null && rewrite.mode.usesExtras -> SheetHint(stringResource(R.string.a_rewrite_pick))
+        rewrite.current == null && tone -> SheetHint(stringResource(R.string.a_rewrite_pick))
         rewrite.current == null -> SkeletonCards(1)
-        rewrite.mode == RewriteMode.IMPROVE -> {
+        improve -> {
             val result = rewrite.current.orEmpty()
             // Improve is a small edit, so what changed is worth marking.
             val changed = remember(originalText, result) { TextDiff.changedRanges(originalText, result) }
@@ -235,7 +266,7 @@ private fun ResultThumbs(controller: AssistantController, rewrite: RewriteState,
 
 /** Nine tiles, three per row: an icon above a label. The selected tile is filled with ink. */
 @Composable
-private fun ToneGrid(selected: RewriteMode, extrasLocked: Boolean, onSelect: (RewriteMode) -> Unit) {
+private fun ToneGrid(selected: RewriteMode?, extrasLocked: Boolean, onSelect: (RewriteMode) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         RewriteMode.entries.chunked(3).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -255,9 +286,9 @@ private fun ToneGrid(selected: RewriteMode, extrasLocked: Boolean, onSelect: (Re
 
 /** Landscape: the nine styles in one row of chips that scrolls sideways (the selected one in view). */
 @Composable
-private fun ToneChips(selected: RewriteMode, extrasLocked: Boolean, onSelect: (RewriteMode) -> Unit) {
+private fun ToneChips(selected: RewriteMode?, extrasLocked: Boolean, onSelect: (RewriteMode) -> Unit) {
     val state = rememberLazyListState()
-    LaunchedEffect(Unit) { state.scrollToItem(RewriteMode.entries.indexOf(selected).coerceAtLeast(0)) }
+    LaunchedEffect(Unit) { state.scrollToItem(selected?.let { RewriteMode.entries.indexOf(it) }?.coerceAtLeast(0) ?: 0) }
     LazyRow(state = state, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         items(RewriteMode.entries) { mode ->
             val isSelected = mode == selected

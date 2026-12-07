@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.HelpOutline
 import androidx.compose.material.icons.filled.Spa
 import androidx.compose.material.icons.filled.Summarize
 import androidx.compose.material.icons.filled.Translate
+import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -97,6 +98,7 @@ fun MoreTab(
 ) {
     val more by controller.more.collectAsState()
     val session by controller.session.state.collectAsState()
+    val myAi by controller.myAi.collectAsState()
     val extrasLock = remember(more) { controller.extrasLock() }
     val compact = LocalAssistantCompact.current
     val context = LocalContext.current
@@ -121,6 +123,20 @@ fun MoreTab(
             Spacer(Modifier.height(8.dp))
             DirectionChips(more.direction) { controller.setHonorificDirection(it, uiLanguage) }
         }
+        Spacer(Modifier.height(if (compact) 6.dp else 8.dp))
+        MyAiRow(
+            title = stringResource(R.string.a_my_assistants),
+            premium = controller.isPaidUser(),
+            loaded = myAi.loaded,
+            chips = myAi.assistants.mapNotNull { a -> a.id?.let { MyAiChip(it, a.name, assistantIcon(a.icon)) } },
+            selectedId = more.assistantId,
+            lockedSelected = more.premiumRequired,
+            enabled = extrasLock == null,
+            emptyHint = stringResource(R.string.a_my_assistants_empty),
+            onSelect = { id -> myAi.assistants.firstOrNull { it.id == id }?.let(controller::selectMyAssistant) },
+            onLocked = controller::showMyAssistantsUpgrade,
+            tag = "my_assistant"
+        )
         Spacer(Modifier.height(if (compact) 6.dp else 10.dp))
 
         Box(
@@ -129,7 +145,8 @@ fun MoreTab(
                 .heightIn(min = if (compact) 0.dp else 72.dp)
                 .verticalScroll(rememberScrollState())
         ) {
-            MoreResults(more, session.text.isBlank(), extrasLock != null, controller, onUpgrade)
+            val assistantName = more.assistantId?.let { id -> myAi.assistants.firstOrNull { it.id == id }?.name }
+            MoreResults(more, assistantName, session.text.isBlank(), extrasLock != null, controller, onUpgrade)
         }
 
         WriteFailedNote(session)
@@ -162,7 +179,15 @@ fun MoreTab(
                 )
             }
             Spacer(Modifier.weight(1f))
-            if (action != null && action.canUse) {
+            if (more.assistantId != null) {
+                // My assistants: Use replaces the text.
+                PrimaryButton(
+                    text = stringResource(R.string.a_use),
+                    onClick = { if (controller.useAssist(onWriteText) != null) onDone() },
+                    enabled = hasResult,
+                    modifier = Modifier.testTag("more_use")
+                )
+            } else if (action != null && action.canUse) {
                 PrimaryButton(
                     text = stringResource(if (action.appends) R.string.a_more_add else R.string.a_use),
                     onClick = { if (controller.useAssist(onWriteText) != null) onDone() },
@@ -246,13 +271,24 @@ private fun DirectionChips(selected: HonorificDirection, onSelect: (HonorificDir
 }
 
 @Composable
-private fun MoreResults(more: MoreState, noText: Boolean, locked: Boolean, controller: AssistantController, onUpgrade: () -> Unit) {
+private fun MoreResults(more: MoreState, assistantName: String?, noText: Boolean, locked: Boolean, controller: AssistantController, onUpgrade: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         when {
+            // My assistants without Premium: nothing was sent.
+            more.premiumRequired -> NoticeCard(
+                icon = Icons.Filled.WorkspacePremium,
+                title = stringResource(R.string.a_my_assistants_premium),
+                body = "",
+                actionLabel = stringResource(R.string.a_upgrade),
+                onAction = onUpgrade
+            )
             locked && more.planError != null -> PlanLimitNotice(more.planError, onUpgrade)
             more.notAvailable -> NoticeCard(
                 icon = Icons.Filled.Translate,
-                title = stringResource(R.string.a_tibetan_soon_title, stringResource(more.action?.labelRes() ?: R.string.a_tab_more)),
+                title = stringResource(
+                    R.string.a_tibetan_soon_title,
+                    assistantName ?: stringResource(more.action?.labelRes() ?: R.string.a_tab_more)
+                ),
                 body = stringResource(R.string.a_tibetan_soon_desc)
             )
             more.error != null && more.planError != null -> PlanLimitNotice(more.planError, onUpgrade)
@@ -265,7 +301,7 @@ private fun MoreResults(more: MoreState, noText: Boolean, locked: Boolean, contr
             )
             more.loading -> SkeletonCards(if (more.action == AssistAction.CONTINUE) 3 else 1)
             noText -> SheetHint(stringResource(R.string.a_write_first_desc))
-            more.action == null || more.results.isEmpty() -> SheetHint(stringResource(R.string.a_more_pick))
+            (more.action == null && more.assistantId == null) || more.results.isEmpty() -> SheetHint(stringResource(R.string.a_more_pick))
             else -> more.results.forEachIndexed { i, text ->
                 val label = stringResource(R.string.a_version_of, i + 1, more.results.size)
                 ResultCard(

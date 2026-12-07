@@ -3,7 +3,11 @@ package com.kharagedition.yiglychecker.data.repository
 import com.google.firebase.auth.AuthCredential
 import com.google.firebase.auth.FirebaseUser
 import com.kharagedition.yiglychecker.data.remote.SseEvent
+import com.kharagedition.yiglychecker.data.remote.dto.AiPreferences
+import com.kharagedition.yiglychecker.data.remote.dto.AiPreferencesUpdate
 import com.kharagedition.yiglychecker.data.remote.dto.AssistCapabilities
+import com.kharagedition.yiglychecker.data.remote.dto.AssistPreset
+import com.kharagedition.yiglychecker.data.remote.dto.CustomToneResponse
 import com.kharagedition.yiglychecker.data.remote.dto.AssistResponse
 import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckResponse
 import com.kharagedition.yiglychecker.data.remote.dto.HumanizeResponse
@@ -150,6 +154,26 @@ interface AssistantRepository {
 
     /** `GET /v1/assist/capabilities`. A repository without it answers with an error (Honorific hidden). */
     suspend fun capabilities(): ApiResult<AssistCapabilities> = ApiResult.Error("capabilities not available")
+
+    /** `GET /v1/user/ai-preferences` (A4, A5): the account's tones, grammar notes and assistants. */
+    suspend fun aiPreferences(): ApiResult<AiPreferences> = ApiResult.Error("not available")
+
+    /** `PUT /v1/user/ai-preferences` (Premium): each list given replaces the stored one. */
+    suspend fun saveAiPreferences(update: AiPreferencesUpdate): ApiResult<AiPreferences> = ApiResult.Error("not available")
+
+    /** `DELETE /v1/user/ai-preferences` (any plan): deletes all of it. */
+    suspend fun deleteAiPreferences(): ApiResult<AiPreferences> = ApiResult.Error("not available")
+
+    /** `GET /v1/assist/presets`: the ready-made assistants. */
+    suspend fun assistPresets(): ApiResult<List<AssistPreset>> = ApiResult.Error("not available")
+
+    /** `POST /v1/tone/custom` (Premium): Rewrite in the account's tone [toneId]. */
+    suspend fun customTone(text: String, toneId: String, fresh: Boolean = false): ApiResult<CustomToneResponse> =
+        ApiResult.Error("not available")
+
+    /** `POST /v1/assist/run` (Premium): exactly one of [assistantId] and [presetId]. */
+    suspend fun runAssistant(text: String, assistantId: String?, presetId: String?): ApiResult<AssistResponse> =
+        ApiResult.Error("not available")
 
 
 }
