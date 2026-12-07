@@ -25,6 +25,7 @@ class TibetanStringsTest {
         "p_badge_free", "p_badge_starter", "p_badge_premium", "p_delete_word",
         "p_age_18_24", "p_age_25_34", "p_age_35_44", "p_age_45_54",
         "p_heard_facebook_instagram", "p_heard_youtube", "p_heard_play_store", "p_heard_app_store",
+        "su_layout_wylie",
         "p_device_android", "p_device_iphone", "p_device_unknown", "p_next_plan_chars", "s_char_count",
         "kb_cd_emoji",
     )

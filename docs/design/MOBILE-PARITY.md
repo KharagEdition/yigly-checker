@@ -47,7 +47,7 @@ Legend:
 | Theme (System / Light / Dark) | ✅ Setting | Follows the system | — | Native (MOBILE-DESIGN §6) | — |
 | Notifications | Topic switches only; no messaging service in the app, so nothing arrives | ❌ | — | — | ⏭ F10 (XS): hide the Android row until push exists |
 | About you, privacy consents, your devices, download my data, delete account (type DELETE) | ✅ | ✅ | ✅ | ✅ | — |
-| Onboarding | Setup (Accessibility) + Tutorial "Try it here" with the real pill | Keyboard setup steps only | ≈ platform | — | ⏭ F11 (M): iOS tutorial for the keyboard ✨ |
+| Onboarding | Setup questions (what you write, Tibetan layout, AI help first, Rewrite style; 2026-12-07, H1) + Accessibility + "ready" card with Change, then Tutorial "Try it here" with the real pill | Keyboard setup steps only | ≈ platform; ❌ iOS has no setup questions | — | ⏭ F11 (M): iOS tutorial for the keyboard ✨. ⏭ iOS: the same questions writing the App Group keys `script`, `wylie`, `aiHelpFocus` and the account `rewriteStyle` |
 | Floating button over other apps | ✅ Accessibility pill, drag, block per app | Not possible on iOS | Native | — | — |
 
 ### Keyboard
