@@ -1,7 +1,11 @@
 package com.kharagedition.yiglychecker.assistant
 
 import com.kharagedition.yiglychecker.data.remote.SseEvent
+import com.kharagedition.yiglychecker.data.remote.dto.AiPreferences
+import com.kharagedition.yiglychecker.data.remote.dto.AiPreferencesUpdate
 import com.kharagedition.yiglychecker.data.remote.dto.AssistCapabilities
+import com.kharagedition.yiglychecker.data.remote.dto.AssistPreset
+import com.kharagedition.yiglychecker.data.remote.dto.CustomToneResponse
 import com.kharagedition.yiglychecker.data.remote.dto.AssistResponse
 import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckResponse
 import com.kharagedition.yiglychecker.data.remote.dto.GrammarCorrection
@@ -123,6 +127,76 @@ class FakeAssistantRepository : AssistantRepository {
     override suspend fun capabilities(): ApiResult<AssistCapabilities> {
         capabilityCalls++
         return capabilityResult()
+    }
+
+    // ── My tones and My assistants (A4, A5) ──
+
+    /** What `GET /v1/user/ai-preferences` answers; a save replaces the lists it sends. */
+    var prefs = AiPreferences(premium = true)
+    /** When set, the GET answers this error. */
+    var prefsError: ApiResult.Error? = null
+    var prefsCalls = 0
+    /** Each PUT body, in order. */
+    val prefsSaved = mutableListOf<AiPreferencesUpdate>()
+    /** The PUT's answer; by default it stores the update (new entries get ids). */
+    var saveResult: (AiPreferencesUpdate) -> ApiResult<AiPreferences> = { u ->
+        var n = 0
+        prefs = prefs.copy(
+            tones = u.tones?.map { if (it.id == null) it.copy(id = "tn_new${n++}") else it } ?: prefs.tones,
+            grammarNotes = u.grammarNotes ?: prefs.grammarNotes,
+            assistants = u.assistants?.map { if (it.id == null) it.copy(id = "as_new${n++}") else it } ?: prefs.assistants
+        )
+        ApiResult.Success(prefs)
+    }
+    var prefsDeleted = 0
+    var presets: List<AssistPreset> = emptyList()
+
+    override suspend fun aiPreferences(): ApiResult<AiPreferences> {
+        prefsCalls++
+        return prefsError ?: ApiResult.Success(prefs)
+    }
+
+    override suspend fun saveAiPreferences(update: AiPreferencesUpdate): ApiResult<AiPreferences> {
+        prefsSaved += update
+        return saveResult(update)
+    }
+
+    override suspend fun deleteAiPreferences(): ApiResult<AiPreferences> {
+        prefsDeleted++
+        prefs = AiPreferences(premium = prefs.premium)
+        return ApiResult.Success(prefs)
+    }
+
+    override suspend fun assistPresets(): ApiResult<List<AssistPreset>> = ApiResult.Success(presets)
+
+    /** One `POST /v1/tone/custom` as sent. */
+    data class CustomToneCall(val text: String, val toneId: String, val fresh: Boolean)
+
+    val customToneCalls = mutableListOf<CustomToneCall>()
+    var customToneResult: (CustomToneCall) -> ApiResult<CustomToneResponse> = { call ->
+        ApiResult.Success(CustomToneResponse(toneId = call.toneId, variations = listOf("${call.toneId}-1", "${call.toneId}-2", "${call.toneId}-3")), "req-custom")
+    }
+
+    override suspend fun customTone(text: String, toneId: String, fresh: Boolean): ApiResult<CustomToneResponse> {
+        val call = CustomToneCall(text, toneId, fresh)
+        customToneCalls += call
+        if (latency > 0) delay(latency)
+        return customToneResult(call)
+    }
+
+    /** One `POST /v1/assist/run` as sent. */
+    data class RunCall(val text: String, val assistantId: String?, val presetId: String?)
+
+    val runCalls = mutableListOf<RunCall>()
+    var runResult: (RunCall) -> ApiResult<AssistResponse> = { call ->
+        ApiResult.Success(AssistResponse(action = "custom", results = listOf("ran-${call.assistantId}")), "req-run")
+    }
+
+    override suspend fun runAssistant(text: String, assistantId: String?, presetId: String?): ApiResult<AssistResponse> {
+        val call = RunCall(text, assistantId, presetId)
+        runCalls += call
+        if (latency > 0) delay(latency)
+        return runResult(call)
     }
 
     override suspend fun reply(text: String, mood: String, intent: String?, fresh: Boolean): ApiResult<ReplyResponse> {

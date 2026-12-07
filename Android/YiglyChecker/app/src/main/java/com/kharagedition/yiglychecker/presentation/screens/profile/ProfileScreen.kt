@@ -115,6 +115,7 @@ fun ProfileScreen(
     onNotificationsClick: () -> Unit,
     onHelpSupportClick: () -> Unit,
     onDictionaryClick: () -> Unit = {},
+    onAiCustomClick: () -> Unit = {},
     onKeyboardClick: () -> Unit,
     onUpgradeClick: () -> Unit,
     onOpenPage: (SettingsPage) -> Unit = {},
@@ -175,6 +176,9 @@ fun ProfileScreen(
                                     LinkRow(stringResource(R.string.p_link_assistant), stringResource(R.string.p_link_assistant_desc), onClick = onSettingsClick)
                                     HorizontalDivider(color = bw.line)
                                     LinkRow(stringResource(R.string.p_link_keyboard), stringResource(R.string.p_link_keyboard_desc), onClick = onKeyboardClick)
+                                    HorizontalDivider(color = bw.line)
+                                    // My tones & assistants (A4, A5): Premium edits; anyone sees and deletes what is saved.
+                                    LinkRow(stringResource(R.string.ai_custom_title), stringResource(R.string.ai_custom_link_desc), onClick = onAiCustomClick)
                                     HorizontalDivider(color = bw.line)
                                     LinkRow(stringResource(R.string.p_section_prefs), stringResource(R.string.p_link_prefs_desc)) { onOpenPage(SettingsPage.PREFS) }
                                 }

@@ -10,6 +10,8 @@ import com.kharagedition.yiglychecker.data.feedback.writingLanguage
 import com.kharagedition.yiglychecker.data.remote.dto.AiMeta
 import com.kharagedition.yiglychecker.data.remote.dto.AssistCapabilities
 import com.kharagedition.yiglychecker.data.remote.dto.AssistRequest
+import com.kharagedition.yiglychecker.data.remote.dto.CustomTone
+import com.kharagedition.yiglychecker.data.remote.dto.MyAssistant
 import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckResponse
 import com.kharagedition.yiglychecker.data.repository.AssistantRepository
 import com.kharagedition.yiglychecker.data.repository.Language
@@ -62,10 +64,24 @@ data class MoreState(
     val notAvailable: Boolean = false,
     val origin: ResultOrigin? = null,
     /** The tiles offered: Honorific only when the server's capabilities say so. */
-    val actions: List<AssistAction> = AssistAction.entries - AssistAction.HONORIFIC
+    val actions: List<AssistAction> = AssistAction.entries - AssistAction.HONORIFIC,
+    /** One of My assistants (A5) is running or showing, instead of a tile's [action]. */
+    val assistantId: String? = null,
+    /** My assistants was tapped without Premium: the Upgrade notice shows; nothing was sent. */
+    val premiumRequired: Boolean = false
 ) {
     val current: String? get() = results.getOrNull(index)
 }
+
+/**
+ * My tones and My assistants (A4, A5, Premium) as saved with the account, for Rewrite and More.
+ * Loaded when one of those tabs opens; edited in Profile › My tones & assistants.
+ */
+data class MyAiState(
+    val tones: List<CustomTone> = emptyList(),
+    val assistants: List<MyAssistant> = emptyList(),
+    val loaded: Boolean = false
+)
 
 /**
  * The text with [addition] (Continue's next sentence) added after it: a space between them unless
@@ -191,7 +207,11 @@ data class RewriteState(
      */
     val aiUnavailable: Boolean = false,
     /** With [aiUnavailable]: when AI is back, if Premium's fair-use limit is the reason ([SessionState.aiBackAt]). */
-    val aiBackAt: String? = null
+    val aiBackAt: String? = null,
+    /** One of My tones (A4) is chosen instead of [mode]'s tile (`POST /v1/tone/custom`). */
+    val customToneId: String? = null,
+    /** My tones was tapped without Premium: the Upgrade notice shows; nothing was sent. */
+    val premiumRequired: Boolean = false
 ) {
     val current: String? get() = results.getOrNull(index)
 }
@@ -303,6 +323,14 @@ class AssistantController(
     /** Tone results for the current text, per style: switching back shows them without a request. */
     private val toneResults = mutableMapOf<RewriteMode, Pair<List<String>, ResultOrigin>>()
 
+    private val _myAi = MutableStateFlow(MyAiState())
+    val myAi: StateFlow<MyAiState> = _myAi.asStateFlow()
+    private var myAiJob: Job? = null
+
+    /** My tones and My assistants results for the current text, per id. */
+    private val customToneResults = mutableMapOf<String, Pair<List<String>, ResultOrigin>>()
+    private val myAssistantResults = mutableMapOf<String, Pair<List<String>, ResultOrigin>>()
+
     /** Whether the account is on the Premium plan (the Humanizer needs it). */
     fun isPaidUser(): Boolean = isPaid()
 
@@ -346,6 +374,10 @@ class AssistantController(
         moreJob?.cancel()
         toneResults.clear()
         assistResults.clear()
+        customToneResults.clear()
+        myAssistantResults.clear()
+        // Read again when Rewrite or More opens: they may have been edited in Profile meanwhile.
+        _myAi.update { it.copy(loaded = false) }
         _rewrite.value = RewriteState(mode = startMode())
         _humanize.value = HumanizeState()
         _translate.value = TranslateState()
@@ -367,8 +399,12 @@ class AssistantController(
         replyJob?.cancel()
         moreJob?.cancel()
         capabilitiesJob?.cancel()
+        myAiJob?.cancel()
         toneResults.clear()
         assistResults.clear()
+        customToneResults.clear()
+        myAssistantResults.clear()
+        _myAi.value = MyAiState()
         refusedActions.clear()
         _capabilities.value = null
         _more.value = MoreState()
@@ -390,6 +426,8 @@ class AssistantController(
         moreJob?.cancel()
         toneResults.clear()
         assistResults.clear()
+        customToneResults.clear()
+        myAssistantResults.clear()
         _more.update { MoreState(direction = it.direction, actions = it.actions) }
         _rewrite.update { RewriteState(mode = it.mode) }
         _humanize.update { HumanizeState(voice = it.voice) }
@@ -403,8 +441,11 @@ class AssistantController(
      * free) still runs straight away, as before. A tone runs when its tile is tapped.
      */
     private fun onRewriteOpened() {
+        loadMyAi()
         val r = _rewrite.value
         when {
+            // One of My tones (or its Upgrade notice) is showing: keep it, send nothing.
+            r.customToneId != null || r.premiumRequired -> Unit
             r.mode == RewriteMode.IMPROVE -> refreshRewrite()
             r.mode.usesExtras -> extrasLock()?.let { lock ->
                 // Show why the tones are locked; still no request.
@@ -440,6 +481,12 @@ class AssistantController(
     /** "3 more {Style} versions": asks again for the same style, skipping the server's cache. */
     fun moreVersions() {
         val mode = _rewrite.value.mode
+        _rewrite.value.customToneId?.let { id ->
+            customToneResults.remove(id)
+            _rewrite.value = RewriteState(mode = mode, customToneId = id)
+            runCustomTone(fresh = true)
+            return
+        }
         if (!mode.usesExtras) return
         toneResults.remove(mode)
         _rewrite.value = RewriteState(mode = mode)
@@ -448,6 +495,8 @@ class AssistantController(
 
     /** [fresh]: tones ask the server for new versions instead of cached ones ("3 more"). */
     private fun refreshRewrite(fresh: Boolean = false) {
+        if (_rewrite.value.customToneId != null) return runCustomTone(fresh)
+        if (_rewrite.value.premiumRequired) return
         val text = session.state.value.text
         val mode = _rewrite.value.mode
         rewriteJob?.cancel()
@@ -511,6 +560,152 @@ class AssistantController(
         val text = _rewrite.value.current ?: return null
         sheetAction("use_rewrite")
         return session.replaceWholeText(text, write)?.also { onTextChanged() }
+    }
+
+    // ── My tones and My assistants (A4, A5, Premium) ─────────────────────
+
+    /**
+     * Reads the account's tones and assistants once per sheet opening (no user text is sent). Only
+     * for Premium: without it the rows show a crown and the Upgrade notice instead.
+     */
+    private fun loadMyAi() {
+        if (!isPaid() || _myAi.value.loaded || myAiJob?.isActive == true) return
+        myAiJob = scope.launch {
+            val r = repository.aiPreferences()
+            if (r is ApiResult.Success) {
+                val prefs = r.data.normalized()
+                _myAi.value = MyAiState(
+                    tones = prefs.toneList.filter { !it.id.isNullOrBlank() && it.name.isNotBlank() },
+                    assistants = prefs.assistantList.filter { !it.id.isNullOrBlank() && it.name.isNotBlank() },
+                    loaded = true
+                )
+            }
+        }
+    }
+
+    /** A chip in Rewrite's "My tones" row: rewrites in that tone (3 versions, like a built-in tone). */
+    fun selectCustomTone(tone: CustomTone) {
+        val id = tone.id?.takeIf { it.isNotBlank() } ?: return
+        sheetAction("my_tone")
+        rewriteJob?.cancel()
+        val mode = _rewrite.value.mode
+        if (!isPaid()) {
+            _rewrite.value = RewriteState(mode = mode, premiumRequired = true)
+            return
+        }
+        val cached = customToneResults[id]
+        if (cached != null && extrasLock() == null) {
+            _rewrite.value = RewriteState(mode = mode, customToneId = id, results = cached.first, origin = cached.second)
+            return
+        }
+        _rewrite.value = RewriteState(mode = mode, customToneId = id)
+        runCustomTone(fresh = false)
+    }
+
+    /** The crowned "My tones" chip without Premium: shows the Upgrade notice, sends nothing. */
+    fun showMyTonesUpgrade() {
+        sheetAction("my_tones_locked")
+        rewriteJob?.cancel()
+        _rewrite.value = RewriteState(mode = _rewrite.value.mode, premiumRequired = true)
+    }
+
+    private fun runCustomTone(fresh: Boolean) {
+        val id = _rewrite.value.customToneId ?: return
+        val text = session.state.value.text
+        rewriteJob?.cancel()
+        extrasLock()?.let { lock ->
+            _rewrite.update { it.copy(loading = false, results = emptyList(), error = lock.message(), planError = lock) }
+            return
+        }
+        if (text.isBlank()) return
+        rewriteJob = scope.launch {
+            _rewrite.update { it.copy(loading = true, error = null, planError = null) }
+            when (val r = repository.customTone(text, id, fresh)) {
+                is ApiResult.Success -> {
+                    val origin = ResultOrigin.of(r.requestId, r.data.meta)
+                    val raw: List<String>? = r.data.variations
+                    // Untrusted model output: cleaned as for the built-in tones, empty versions dropped.
+                    val versions = raw.orEmpty().map { ModelText.clean(it, replacing = text).trim() }.filter { it.isNotEmpty() }
+                    if (versions.isNotEmpty()) customToneResults[id] = versions to origin
+                    _rewrite.update {
+                        if (versions.isEmpty()) it.copy(loading = false, error = AssistantErrors.GENERIC)
+                        else it.copy(loading = false, results = versions, index = 0, origin = origin)
+                    }
+                }
+                is ApiResult.Error -> if (r.errorCode == PREMIUM_REQUIRED) {
+                    // Premium ended meanwhile: the Upgrade notice, as for a free account.
+                    _rewrite.update { RewriteState(mode = it.mode, premiumRequired = true) }
+                } else {
+                    trackError(r)
+                    _rewrite.update { it.copy(loading = false, error = r.message, planError = planErrorOf(r)) }
+                }
+                ApiResult.Loading -> Unit
+            }
+        }
+    }
+
+    /** One of My assistants in the More tab: one result, Copy and Use (replaces the text). */
+    fun selectMyAssistant(assistant: MyAssistant) {
+        val id = assistant.id?.takeIf { it.isNotBlank() } ?: return
+        sheetAction("my_assistant")
+        moreJob?.cancel()
+        if (!isPaid()) {
+            _more.update { MoreState(direction = it.direction, actions = it.actions, premiumRequired = true) }
+            return
+        }
+        val cached = myAssistantResults[id]
+        if (cached != null && extrasLock() == null) {
+            _more.update { MoreState(direction = it.direction, actions = it.actions, assistantId = id, results = cached.first, origin = cached.second) }
+            return
+        }
+        _more.update { MoreState(direction = it.direction, actions = it.actions, assistantId = id) }
+        runMyAssistant()
+    }
+
+    /** The crowned "My assistants" entry without Premium: shows the Upgrade notice, sends nothing. */
+    fun showMyAssistantsUpgrade() {
+        sheetAction("my_assistants_locked")
+        moreJob?.cancel()
+        _more.update { MoreState(direction = it.direction, actions = it.actions, premiumRequired = true) }
+    }
+
+    private fun runMyAssistant() {
+        val id = _more.value.assistantId ?: return
+        val text = session.state.value.text
+        moreJob?.cancel()
+        extrasLock()?.let { lock ->
+            _more.update { it.copy(loading = false, error = lock.message(), planError = lock) }
+            return
+        }
+        if (text.isBlank()) return
+        moreJob = scope.launch {
+            _more.update { it.copy(loading = true, error = null, planError = null, notAvailable = false) }
+            when (val r = repository.runAssistant(text, assistantId = id, presetId = null)) {
+                is ApiResult.Success -> {
+                    val origin = ResultOrigin.of(r.requestId, r.data.meta)
+                    val raw: List<String>? = r.data.results
+                    // Untrusted model output: cleaned, empty results dropped; one card.
+                    val results = raw.orEmpty()
+                        .map { ModelText.clean(it, allowNewlines = true, maxLength = MAX_REPLY_MESSAGE).trim() }
+                        .filter { it.isNotEmpty() }
+                        .take(1)
+                    if (results.isNotEmpty()) myAssistantResults[id] = results to origin
+                    _more.update {
+                        if (results.isEmpty()) it.copy(loading = false, error = AssistantErrors.GENERIC)
+                        else it.copy(loading = false, results = results, index = 0, origin = origin)
+                    }
+                }
+                is ApiResult.Error -> when (r.errorCode) {
+                    PREMIUM_REQUIRED -> _more.update { MoreState(direction = it.direction, actions = it.actions, premiumRequired = true) }
+                    LANGUAGE_NOT_AVAILABLE -> _more.update { it.copy(loading = false, notAvailable = true) }
+                    else -> {
+                        trackError(r)
+                        _more.update { it.copy(loading = false, error = r.message, planError = planErrorOf(r)) }
+                    }
+                }
+                ApiResult.Loading -> Unit
+            }
+        }
     }
 
     // ── Humanize ─────────────────────────────────────────────────────────
@@ -725,6 +920,7 @@ class AssistantController(
 
     /** Opening More sends nothing; with the words used up it says so at once. */
     private fun onMoreOpened() {
+        loadMyAi()
         _more.update { it.copy(actions = moreActions()) }
         extrasLock()?.let { lock -> _more.update { it.copy(loading = false, error = lock.message(), planError = lock) } }
     }
@@ -741,10 +937,10 @@ class AssistantController(
         val cached = assistResults[action to direction.takeIf { action == AssistAction.HONORIFIC }]
         if (cached != null && extrasLock() == null) {
             moreJob?.cancel()
-            _more.update { it.copy(action = action, loading = false, results = cached.first, origin = cached.second, index = 0, error = null, planError = null, notAvailable = false) }
+            _more.update { it.copy(action = action, assistantId = null, premiumRequired = false, loading = false, results = cached.first, origin = cached.second, index = 0, error = null, planError = null, notAvailable = false) }
             return
         }
-        _more.update { it.copy(action = action, results = emptyList(), index = 0, origin = null, error = null, planError = null, notAvailable = false) }
+        _more.update { it.copy(action = action, assistantId = null, premiumRequired = false, results = emptyList(), index = 0, origin = null, error = null, planError = null, notAvailable = false) }
         runAssist(fresh = false)
     }
 
@@ -767,7 +963,7 @@ class AssistantController(
         runAssist(fresh = true)
     }
 
-    fun retryAssist() = runAssist(fresh = false)
+    fun retryAssist() = if (_more.value.assistantId != null) runMyAssistant() else runAssist(fresh = false)
 
     private fun runAssist(fresh: Boolean) {
         val m = _more.value
@@ -821,6 +1017,13 @@ class AssistantController(
      */
     fun useAssist(write: (TextEdit) -> Boolean = { true }): String? {
         val m = _more.value
+        if (m.assistantId != null) {
+            // My assistants: the result replaces the text.
+            if (m.loading) return null
+            val result = m.current ?: return null
+            sheetAction("use_my_assistant")
+            return session.replaceWholeText(result, write)?.also { onTextChanged() }
+        }
         val action = m.action ?: return null
         if (!action.canUse || m.loading) return null
         val result = m.current ?: return null
@@ -833,7 +1036,8 @@ class AssistantController(
     /** A More result was copied. */
     fun onAssistCopied() {
         events.track("text_copied", mapOf("feature" to FeedbackFeature.ASSIST.api), screen)
-        _more.value.action?.let { sheetAction("copy_${it.api}") }
+        val m = _more.value
+        if (m.assistantId != null) sheetAction("copy_my_assistant") else m.action?.let { sheetAction("copy_${it.api}") }
     }
 
     // ── Translate ────────────────────────────────────────────────────────
@@ -1032,8 +1236,10 @@ class AssistantController(
         if (r.loading) return null
         val input = session.state.value.text
         val origin = r.origin
+        // My tones go as tone "custom": the user's own tone name never goes to feedback.
+        val improve = r.customToneId == null && r.mode == RewriteMode.IMPROVE
         return FeedbackTarget(
-            feature = if (r.mode == RewriteMode.IMPROVE) FeedbackFeature.GRAMMAR else FeedbackFeature.TONE,
+            feature = if (improve) FeedbackFeature.GRAMMAR else FeedbackFeature.TONE,
             screen = screen,
             requestId = origin?.requestId,
             inputText = input,
@@ -1041,8 +1247,8 @@ class AssistantController(
             model = origin?.model,
             provider = origin?.provider,
             language = writingLanguage(input),
-            tone = r.mode.apiTone,
-            variant = if (r.mode == RewriteMode.IMPROVE) "improve" else "v$index"
+            tone = if (r.customToneId != null) CUSTOM else r.mode.apiTone,
+            variant = if (improve) "improve" else "v$index"
         )
     }
 
@@ -1088,7 +1294,8 @@ class AssistantController(
     fun assistTarget(index: Int): FeedbackTarget? {
         val m = _more.value
         if (m.loading) return null
-        val action = m.action ?: return null
+        // My assistants are sent as "custom": the user's own name and instruction never go to feedback.
+        val action = if (m.assistantId != null) CUSTOM else m.action?.api ?: return null
         val output = m.results.getOrNull(index) ?: return null
         val input = session.state.value.text
         return FeedbackTarget(
@@ -1100,8 +1307,8 @@ class AssistantController(
             model = m.origin?.model,
             provider = m.origin?.provider,
             language = writingLanguage(input),
-            variant = "${action.api}-v$index",
-            assistAction = action.api
+            variant = "$action-v$index",
+            assistAction = action
         )
     }
 
@@ -1132,5 +1339,11 @@ class AssistantController(
 
         /** 403 from an AI action switched off on the server (Honorific until reviewed). */
         const val FEATURE_NOT_AVAILABLE = "FEATURE_NOT_AVAILABLE"
+
+        /** 403 from My tones / My assistants without Premium. */
+        const val PREMIUM_REQUIRED = "PREMIUM_REQUIRED"
+
+        /** Feedback's tone / assist action for My tones and My assistants (never the user's own names). */
+        const val CUSTOM = "custom"
     }
 }
