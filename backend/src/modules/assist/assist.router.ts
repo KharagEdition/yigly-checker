@@ -1,0 +1,55 @@
+import { Router, type Request, type Response, type NextFunction } from 'express';
+import { assistController } from './assist.controller';
+import { validate } from '../../middleware/validate.middleware';
+import { authMiddleware } from '../../middleware/auth.middleware';
+import { blocklistMiddleware } from '../../middleware/blocklist.middleware';
+import { userRateLimiter } from '../../middleware/rateLimit.middleware';
+import { wordQuota } from '../../middleware/word-quota.middleware';
+import { requestLanguage, tibetanActionsEnabled, tibetanNotAvailable } from '../../middleware/action-language.middleware';
+import { AppError } from '../../middleware/error.middleware';
+import { sanitizeForAi } from '../../utils/text-sanitizer';
+import { ASSIST_ACTIONS, assistSchema, type AssistAction } from './assist.schema';
+import { ASSIST_LABELS, outputLanguageOf } from './assist.service';
+
+const router = Router();
+
+/** 404 for an action that does not exist, before anything else runs. */
+function knownAction(req: Request, _res: Response, next: NextFunction): void {
+  if (!(ASSIST_ACTIONS as readonly string[]).includes(String(req.params.action))) {
+    return next(new AppError('NOT_FOUND', `Unknown action. Use one of: ${ASSIST_ACTIONS.join(', ')}.`, 404));
+  }
+  next();
+}
+
+/**
+ * Tibetan text, or an explanation asked for in Tibetan, is refused while the Tibetan prompts wait
+ * for native review (AI_ACTIONS_TIBETAN_ENABLED), before any words are charged.
+ */
+function tibetanGate(req: Request, _res: Response, next: NextFunction): void {
+  if (tibetanActionsEnabled()) return next();
+  const action = req.params.action as AssistAction;
+  const body = req.body as { text: string; language: string; explainIn: string };
+  const language = requestLanguage(sanitizeForAi(body.text, 5000), body.language);
+  if (language === 'bo' || outputLanguageOf(action, language, body.explainIn) === 'bo') {
+    return next(tibetanNotAvailable(ASSIST_LABELS[action]));
+  }
+  next();
+}
+
+/** What this account may use in the More tab, so the apps show only working tiles. */
+router.get('/capabilities', authMiddleware, blocklistMiddleware, assistController.capabilities);
+
+// Every plan; counts against the extra-tools words (words.extras) like Rewrite.
+router.post(
+  '/:action',
+  authMiddleware,
+  blocklistMiddleware,
+  knownAction,
+  userRateLimiter,
+  validate(assistSchema),
+  tibetanGate,
+  wordQuota('assist'),
+  assistController.run,
+);
+
+export default router;

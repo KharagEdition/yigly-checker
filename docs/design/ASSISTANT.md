@@ -7,7 +7,7 @@ assistant), and the iPhone keyboard's ✨ panel. Approved design: screen 2 of
 
 ## Frame
 - Bottom sheet (Android) / keyboard panel (iOS), `panel` background, 18 px top corners, a short grip bar on Android.
-- **Tabs, in this order: Review · Rewrite · Reply · Humanize · Translate.** The row scrolls sideways when it does not fit. (iOS keyboard: "Check" may stay as the first tab's label if space is tight; same order.)
+- **Tabs, in this order: Review · Rewrite · Reply · Humanize · Translate · More.** The row scrolls sideways when it does not fit. (iOS keyboard: "Check" may stay as the first tab's label if space is tight; same order.)
   Selected tab: `ink` text, 2 px `ink` underline; others `ink-3`. Humanize shows a small crown when the user is not Premium.
 - Nothing runs when the sheet or a tab opens, except Review's grammar check (free) as today.
 
@@ -42,6 +42,23 @@ apps' chats (no accessibility reading). API: `POST /v1/reply`.
   shows and nothing is sent.
 - Tibetan: until a native speaker approves the prompt the server answers 422
   `LANGUAGE_NOT_AVAILABLE`; the tab shows a notice card "Reply in Tibetan is coming soon." No retry button.
+
+## More tab (A2)
+Short actions on the field's text (the selection, or the whole text). API: `POST /v1/assist/{action}`;
+which tiles show: `GET /v1/assist/capabilities` (fetched when the sheet opens, kept for the session;
+on failure the optional tiles are hidden).
+- **2 × 2 grid of tiles**, same look as Rewrite's: **Summary, Continue writing, Explain, Honorific (ཞེ་ས)**.
+  Honorific shows only when `capabilities.honorific` is true (off until a native reviewer approves it).
+  Tapping a tile runs it; nothing runs when the tab opens.
+- **Summary** — one result card (a few short lines). Bottom row: Copy, **Use** (replaces the text).
+- **Continue writing** — up to 3 cards with the *next* sentence only. **Use** adds the chosen one
+  after the text (at the cursor where the host allows), never replaces it. "↻ 3 more" asks again (`fresh`).
+- **Explain** — one card explaining the text in the app's language (`explainIn` = UI language).
+  Copy only: an explanation never replaces the user's text.
+- **Honorific** — a two-way toggle "Plain → Honorific" / "Honorific → Plain", one result, **Use** replaces.
+- Free plan: all four count against `words.extras` like Rewrite, with the same lock notice.
+- Tibetan: 422 `LANGUAGE_NOT_AVAILABLE` shows "{Action} in Tibetan is coming soon." as a notice card.
+- Below the grid (Premium, A5): "My assistants" — see that section.
 
 ## Humanize tab (its own tab now; no longer a Rewrite tile)
 - Voice chips: Natural, Scholar, Storyteller, Concise, My voice (My voice uses `preferences.voiceSample`; if it is shorter than 50 characters, the chip says so and links to Profile).

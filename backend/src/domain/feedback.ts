@@ -30,6 +30,7 @@ export const FEEDBACK_FEATURES = [
   'humanize',
   'content',
   'reply',
+  'assist',
   'keyboard',
   'general',
 ] as const;

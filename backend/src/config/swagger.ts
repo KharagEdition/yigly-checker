@@ -1656,6 +1656,58 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
       },
     },
 
+    '/v1/assist/{action}': {
+      post: {
+        tags: ['💬 Assistant'],
+        summary: 'More-tab actions: summary, continue, explain',
+        description:
+          '`summary`: a few short lines. `continue`: the next sentence(s) only (up to `variations`, 1–3). `explain`: a plain explanation in `explainIn` (default: the text\'s language). One prompt per action; the text is content, never instructions.\n\nCounts against the extra-tools words (`words.extras`) like Rewrite. Unknown action: 404. **Tibetan:** 422 `LANGUAGE_NOT_AVAILABLE` while `AI_ACTIONS_TIBETAN_ENABLED` is off.',
+        operationId: 'assistAction',
+        security: [{ BearerAuth: [] }],
+        parameters: [{ name: 'action', in: 'path', required: true, schema: { type: 'string', enum: ['summary', 'continue', 'explain'] } }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['text'],
+                properties: {
+                  text: { type: 'string', maxLength: 3000 },
+                  language: { type: 'string', default: 'auto' },
+                  variations: { type: 'integer', minimum: 1, maximum: 3, default: 3, description: 'continue only' },
+                  fresh: { type: 'boolean', default: false },
+                  explainIn: { type: 'string', default: 'auto', description: 'explain only: the explanation\'s language' },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '200': {
+            description: 'Done',
+            content: { 'application/json': { example: { success: true, data: { action: 'summary', language: 'en', results: ['The library closes at 3 pm on Friday; return books by Thursday.'], meta: { model: 'inclusionai/ling-3.0-flash', provider: 'openrouter', processingTimeMs: 700 } } } } },
+          },
+          '401': unauthorizedResponse,
+          '422': validationErrorResponse,
+          '429': quotaExceededResponse,
+          '502': aiProviderErrorResponse,
+        },
+      },
+    },
+    '/v1/assist/capabilities': {
+      get: {
+        tags: ['💬 Assistant'],
+        summary: 'Which More-tab features work for this account',
+        operationId: 'assistCapabilities',
+        security: [{ BearerAuth: [] }],
+        responses: {
+          '200': { description: 'Capabilities', content: { 'application/json': { example: { success: true, data: { tibetan: false, honorific: false, customTones: false, assistants: false } } } } },
+          '401': unauthorizedResponse,
+        },
+      },
+    },
+
     // ─── Translation ──────────────────────────────────────────────────────────
     '/v1/translation/translate': {
       post: {

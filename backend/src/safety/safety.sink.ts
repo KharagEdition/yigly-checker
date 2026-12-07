@@ -65,7 +65,7 @@ export const TEXTS_TABLE_SCHEMA: TableField[] = [
   { name: 'request_id', type: 'STRING', mode: 'REQUIRED', description: 'Joins to requests.request_id' },
   { name: 'ts', type: 'TIMESTAMP', mode: 'REQUIRED' },
   { name: 'uid', type: 'STRING' },
-  { name: 'feature', type: 'STRING', mode: 'REQUIRED', description: 'grammar | tone | translation | humanize | content | reply' },
+  { name: 'feature', type: 'STRING', mode: 'REQUIRED', description: 'grammar | tone | translation | humanize | content | reply | assist' },
   { name: 'language', type: 'STRING' },
   { name: 'input_enc', type: 'STRING', description: 'AES-256-GCM, base64(iv|ciphertext|tag): request body JSON' },
   { name: 'output_enc', type: 'STRING', description: 'AES-256-GCM: the answer' },
