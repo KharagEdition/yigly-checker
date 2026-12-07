@@ -1,5 +1,6 @@
 package com.kharagedition.yiglychecker.presentation.screens.profile.help
 
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
@@ -27,6 +28,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -81,12 +83,7 @@ fun HelpSupportScreen(onBackClick: () -> Unit) {
                 GroupLabel(stringResource(R.string.contact_us))
                 LinksCard {
                     LinkRow(stringResource(R.string.send_email), AppConstant.SUPPORT_EMAIL, chevron = false) {
-                        val intent = Intent(Intent.ACTION_SENDTO).apply {
-                            data = Uri.parse("mailto:${AppConstant.SUPPORT_EMAIL}")
-                            // Same subject pattern as iOS ("Yigly Checker for iOS"), so support can tell them apart.
-                            putExtra(Intent.EXTRA_SUBJECT, "Yigly Checker for Android")
-                        }
-                        try { context.startActivity(intent) } catch (_: Exception) { /* no email app */ }
+                        emailSupport(context)
                     }
                     HorizontalDivider(color = bw.line)
                     LinkRow(stringResource(R.string.visit_website), null) { open(AppConstant.YiglyWebsite) }
@@ -100,12 +97,17 @@ fun HelpSupportScreen(onBackClick: () -> Unit) {
                 }
 
                 GroupLabel(stringResource(R.string.faq_title))
+                FaqCard(HelpFaq.general)
+
+                GroupLabel(stringResource(R.string.h_faq_premium_title))
+                FaqCard(HelpFaq.premium)
+
+                // Under the questions, for whoever did not find their answer.
                 LinksCard {
-                    FaqItem(stringResource(R.string.faq_q1), stringResource(R.string.faq_a1))
-                    HorizontalDivider(color = bw.line)
-                    FaqItem(stringResource(R.string.faq_q2), stringResource(R.string.faq_a2))
-                    HorizontalDivider(color = bw.line)
-                    FaqItem(stringResource(R.string.faq_q3), stringResource(R.string.faq_a3))
+                    LinkRow(
+                        stringResource(R.string.h_contact_support),
+                        stringResource(R.string.h_contact_support_desc)
+                    ) { emailSupport(context) }
                 }
 
                 // Version, build and commit date: the same line as iOS Settings › About.
@@ -123,6 +125,26 @@ fun HelpSupportScreen(onBackClick: () -> Unit) {
                 )
                 Spacer(Modifier.height(8.dp))
             }
+        }
+    }
+}
+
+/** Opens the user's email app to the support address; nothing happens if there is none. */
+private fun emailSupport(context: Context) {
+    val intent = Intent(Intent.ACTION_SENDTO).apply {
+        data = Uri.parse("mailto:${AppConstant.SUPPORT_EMAIL}")
+        // Same subject pattern as iOS ("Yigly Checker for iOS"), so support can tell them apart.
+        putExtra(Intent.EXTRA_SUBJECT, HelpFaq.SUPPORT_SUBJECT)
+    }
+    try { context.startActivity(intent) } catch (_: Exception) { /* no email app */ }
+}
+
+@Composable
+private fun FaqCard(entries: List<FaqEntry>) {
+    LinksCard {
+        entries.forEachIndexed { i, e ->
+            if (i > 0) HorizontalDivider(color = bw.line)
+            key(e.question) { FaqItem(stringResource(e.question), stringResource(e.answer)) }
         }
     }
 }

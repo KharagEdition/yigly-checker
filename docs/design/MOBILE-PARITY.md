@@ -41,7 +41,7 @@ Legend:
 | In-app purchase | ❌ (website) | Dormant StoreKit code, not started | ✅ (both use the website) | — | — |
 | Feedback: 👍 / 👎, Wrong suggestion, Report a problem | ✅ | ✅ | ✅ Same topic chips (Grammar, Rewrite, Humanize, Translate, Write, Keyboard, Something else) | ✅ | — |
 | Help: contact, website, privacy, terms | ✅ Help and feedback screen | ✅ Settings › About | ✅ | 🛠 Android Help moved from the old blue style to the Settings style. Email subject is now "Yigly Checker for Android" (iOS: "… for iOS") | — |
-| FAQ | ✅ 3 questions | 🛠 Added the same 3 to Settings (en + bo) | ✅ | ≈ native disclosure rows | — |
+| FAQ | ✅ 3 questions + 5 Premium and payment questions and a Contact support row (2026-12-07, H3) | 3 questions in Settings (en + bo); ❌ no Premium questions | ≈ iOS lacks the Premium questions | ≈ native disclosure rows | ⏭ iOS: add the Premium questions once StoreKit purchase exists (answers say "App Store" instead of "Google Play") |
 | **Version + "last updated"** | 🛠 Added: "Version 1.60 (60) · Updated 2026-11-30" at the end of Help and feedback | 🛠 Same line in Settings › About (was "Version 1.0 (1)") | ✅ The date is the commit date at build time, not the phone clock | ✅ | Mac check (§4) |
 | Interface language | Language and theme: English / Tibetan / **Hindi**; Writing preferences chips; sign-in toggle | Profile chips English / བོད་ཡིག; sign-in toggle | ≈ Hindi only on Android (fr strings exist but can't be chosen) | 🛠 Android "Language and theme" moved to the Settings style | ⏭ F8: decision for Tashi, keep Hindi on Android only or drop it |
 | Theme (System / Light / Dark) | ✅ Setting | Follows the system | — | Native (MOBILE-DESIGN §6) | — |
