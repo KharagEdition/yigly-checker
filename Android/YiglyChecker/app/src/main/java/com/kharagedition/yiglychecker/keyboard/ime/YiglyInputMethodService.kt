@@ -40,6 +40,7 @@ import com.kharagedition.yiglychecker.keyboard.core.KeyboardTheme
 import com.kharagedition.yiglychecker.keyboard.core.ReturnKey
 import com.kharagedition.yiglychecker.keyboard.core.Throttle
 import com.kharagedition.yiglychecker.keyboard.core.TypingEngine
+import com.kharagedition.yiglychecker.keyboard.core.VoiceInput
 import com.kharagedition.yiglychecker.service.GrammarAccessibilityService
 import com.kharagedition.yiglychecker.assistant.UploadTrigger
 import com.kharagedition.yiglychecker.utils.LocaleContextWrapper
@@ -148,10 +149,13 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
         // A new field (not the same one restarting): the last field's rules reading is final, under
         // the last field's privacy, and the new field gets a new upload id.
         if (!restarting) assistant.fieldLeft()
+        // Chrome and WebViews restart (not start) input when focus moves to another field.
+        assistant.clearUndo()
         val privacy = if (attribute == null) FieldPrivacy.NORMAL else FieldPrivacy.of(attribute.inputType, attribute.imeOptions)
         engine.privacy = privacy
         assistant.privacy = privacy
         KeyboardField.started(attribute?.packageName, privacy)
+        model.showsVoiceKey = VoiceInput.showsKey(voiceTarget, privacy)
         if (!privacy.maySend && model.showingAssistant) {
             model.showingAssistant = false
             assistant.panelClosed(UploadTrigger.BLUR)
@@ -182,6 +186,9 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
             clipboardManager?.addPrimaryClipChangedListener(clipListener)
             listeningToClipboard = true
         }
+        // A voice keyboard may have been installed or turned off since.
+        voiceTarget = findVoiceInput()
+        model.showsVoiceKey = VoiceInput.showsKey(voiceTarget, engine.privacy)
         model.applySettings()
         model.refresh()
         if (openedEvent.tryFire()) Analytics.track("keyboard_opened", emptyMap(), "keyboard")
@@ -209,6 +216,7 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
     override fun onUpdateSelection(oldSelStart: Int, oldSelEnd: Int, newSelStart: Int, newSelEnd: Int, candidatesStart: Int, candidatesEnd: Int) {
         super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd)
         if (::model.isInitialized && !model.showingAssistant) model.refresh()
+        if (::assistant.isInitialized) assistant.refreshUndo()
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
@@ -312,6 +320,34 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
     }
 
     override fun showKeyboardPicker() = showPicker()
+
+    /** The phone's voice keyboard, looked up each time the keys open; null when it has none. */
+    private var voiceTarget: VoiceInput.Target? = null
+
+    private fun findVoiceInput(): VoiceInput.Target? {
+        val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+        val enabled = imm.enabledInputMethodList.map { info ->
+            val subtypes = imm.getEnabledInputMethodSubtypeList(info, true)
+            VoiceInput.Ime(info.id, info.packageName, subtypes.map { it.mode ?: "" })
+        }
+        return VoiceInput.pick(enabled, packageName)
+    }
+
+    /** The 🎤 key: the voice keyboard takes over; the system's switch button brings Yigly back. */
+    override fun switchToVoiceInput() {
+        val target = voiceTarget ?: return
+        val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+        val info = imm.enabledInputMethodList.firstOrNull { it.id == target.id } ?: return
+        val subtype = imm.getEnabledInputMethodSubtypeList(info, true).getOrNull(target.subtypeIndex)
+        Analytics.track("keyboard_action", mapOf("action" to "voice_keyboard"), "keyboard")
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            switchInputMethod(target.id, subtype)
+        } else {
+            val token = window?.window?.attributes?.token ?: return
+            @Suppress("DEPRECATION")
+            imm.setInputMethodAndSubtype(token, target.id, subtype)
+        }
+    }
 
     private fun showPicker() {
         (getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).showInputMethodPicker()
