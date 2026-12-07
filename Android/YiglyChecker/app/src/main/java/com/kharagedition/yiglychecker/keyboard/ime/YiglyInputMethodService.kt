@@ -84,7 +84,7 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
      * Copies are recorded only while the keys are on screen (as on iOS, where a keyboard cannot
      * listen in the background); a copy made meanwhile is picked up when the keyboard opens.
      */
-    private val clipListener = ClipboardManager.OnPrimaryClipChangedListener { recordClip() }
+    private val clipListener = ClipboardManager.OnPrimaryClipChangedListener { recordClip(seenAsItHappened = true) }
     private var listeningToClipboard = false
 
     /** `keyboard_opened` at most once per [OPENED_EVENT_INTERVAL_MS]. */
@@ -174,8 +174,9 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
         model.showingEmoji = false
         model.showingClipboard = false
         model.clipboard = if (settings.clipboardHistory) clipboardHistory else null
+        if (!settings.clipboardHistory) model.clearPasteChip()
         // A copy made while the keyboard was hidden only shows up here.
-        recordClip()
+        recordClip(seenAsItHappened = false)
         clipboardHistory.pruneExpired()
         if (settings.clipboardHistory && !listeningToClipboard) {
             clipboardManager?.addPrimaryClipChangedListener(clipListener)
@@ -248,16 +249,22 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
 
     /**
      * Keeps the current clip for the 📋 page, unless clipboard history is off or the copying app
-     * marked it sensitive (passwords, one-time codes).
+     * marked it sensitive (passwords, one-time codes), and offers it once as the bar's paste chip
+     * ([PasteOffer], same two rules, and never in a private field). [seenAsItHappened]: the
+     * listener fired while the keys were showing; otherwise the clip's own copy time decides
+     * whether it is recent enough for the chip.
      */
-    private fun recordClip() {
+    private fun recordClip(seenAsItHappened: Boolean) {
         if (!KeyboardEngines.settings(this).clipboardHistory) return
         val clip = try { clipboardManager?.primaryClip } catch (_: SecurityException) { null } ?: return
-        if (clip.description?.extras?.getBoolean(EXTRA_IS_SENSITIVE) == true) return
+        val sensitive = clip.description?.extras?.getBoolean(EXTRA_IS_SENSITIVE) == true
+        if (sensitive) { model.copied("", sensitive = true, copiedAt = null, seenAsItHappened = seenAsItHappened); return }
         if (clip.itemCount == 0) return
         val text = clip.getItemAt(0).coerceToText(this)?.toString() ?: return
         clipboardHistory.add(text)
         if (model.showingClipboard) model.refreshClipboard()
+        val copiedAt = if (seenAsItHappened) null else clip.description?.timestamp?.takeIf { it > 0 }
+        model.copied(text.take(ClipboardHistory.MAX_LENGTH), sensitive = false, copiedAt = copiedAt, seenAsItHappened = seenAsItHappened)
     }
 
     /** Dark or light keys: the app's theme setting first (System follows the device), as the pill does. */
