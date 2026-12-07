@@ -1,6 +1,8 @@
 package com.kharagedition.yiglychecker.assistant
 
 import com.kharagedition.yiglychecker.data.remote.SseEvent
+import com.kharagedition.yiglychecker.data.remote.dto.AssistCapabilities
+import com.kharagedition.yiglychecker.data.remote.dto.AssistResponse
 import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckResponse
 import com.kharagedition.yiglychecker.data.remote.dto.GrammarCorrection
 import com.kharagedition.yiglychecker.data.remote.dto.HumanizeResponse
@@ -97,6 +99,31 @@ class FakeAssistantRepository : AssistantRepository {
         ApiResult.Success(ReplyResponse(mood = call.mood, replies = listOf("${call.mood}-1", "${call.mood}-2", "${call.mood}-3")), "req-reply")
     }
     val replyCalls = mutableListOf<ReplyCall>()
+
+    /** One `POST /v1/assist/{action}` as sent. */
+    data class AssistCall(val action: String, val text: String, val fresh: Boolean, val direction: String?, val explainIn: String?)
+
+    var assistResult: (AssistCall) -> ApiResult<AssistResponse> = { call ->
+        val n = if (call.action == "continue") 3 else 1
+        ApiResult.Success(AssistResponse(action = call.action, results = (1..n).map { "${call.action}-$it" }), "req-assist")
+    }
+    val assistCalls = mutableListOf<AssistCall>()
+
+    override suspend fun assist(action: String, text: String, fresh: Boolean, direction: String?, explainIn: String?): ApiResult<AssistResponse> {
+        val call = AssistCall(action, text, fresh, direction, explainIn)
+        assistCalls += call
+        if (latency > 0) delay(latency)
+        return assistResult(call)
+    }
+
+    /** Capabilities: an error (no Honorific) unless a test sets them. */
+    var capabilityResult: () -> ApiResult<AssistCapabilities> = { ApiResult.Error("not set") }
+    var capabilityCalls = 0
+
+    override suspend fun capabilities(): ApiResult<AssistCapabilities> {
+        capabilityCalls++
+        return capabilityResult()
+    }
 
     override suspend fun reply(text: String, mood: String, intent: String?, fresh: Boolean): ApiResult<ReplyResponse> {
         val call = ReplyCall(text, mood, intent, fresh)
