@@ -29,6 +29,13 @@ data class FieldPrivacy(
     /** A typed word may be replaced by the bar's correction when it ends. */
     val mayAutocorrect: Boolean get() = !isPassword && !noSuggestions
 
+    /**
+     * The bar may offer to paste what was just copied ([PasteOffer]): not in password fields, nor in
+     * incognito, banking or number fields (PINs, one-time codes), where a stray tap could paste
+     * something the user did not mean to put there.
+     */
+    val mayOfferPaste: Boolean get() = !isPassword && !noLearning
+
     /** The field's text may be read and sent for a check, rewrite or translation. */
     val maySend: Boolean get() = mayLearn
 

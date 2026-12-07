@@ -14,6 +14,7 @@ import com.kharagedition.yiglychecker.keyboard.core.EmojiSkinTone
 import com.kharagedition.yiglychecker.keyboard.core.KeyAction
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardPage
 import com.kharagedition.yiglychecker.keyboard.core.LongPressAlternates
+import com.kharagedition.yiglychecker.keyboard.core.PasteOffer
 import com.kharagedition.yiglychecker.keyboard.core.Suggestion
 import com.kharagedition.yiglychecker.keyboard.core.TypingEngine
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardSettings
@@ -66,6 +67,10 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
     var clipboardItems by mutableStateOf<List<ClipboardHistory.Item>>(emptyList()); private set
     /** Set by the service; null in tests and when the user turned clipboard history off. */
     var clipboard: ClipboardHistory? = null
+    /** "Paste what you copied": the chip at the start of the bar, if one is on offer here. */
+    var pasteChip by mutableStateOf<PasteOffer.Chip?>(null); private set
+    private val pasteOffer = PasteOffer()
+    private val pasteExpiry = Runnable { updatePasteChip() }
 
     // Display settings, re-read each time the keyboard opens (applySettings).
     var numberRow by mutableStateOf(false); private set
@@ -200,6 +205,35 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
         insertEmoji(EmojiSkinTone.apply(emoji, tone))
     }
 
+    /**
+     * The service saw a copy (see [PasteOffer.copied] for the arguments). Offered as a chip in the
+     * bar for a minute, unless the field is private or the clip sensitive.
+     */
+    fun copied(text: String, sensitive: Boolean, copiedAt: Long?, seenAsItHappened: Boolean) {
+        pasteOffer.copied(text, sensitive, copiedAt, seenAsItHappened)
+        updatePasteChip()
+    }
+
+    /** The paste chip was tapped: its text is typed as is, and the chip goes. */
+    fun pasteFromChip() {
+        val text = pasteOffer.use(engine.privacy)
+        updatePasteChip()
+        if (text != null) pasteClip(text)
+    }
+
+    /** Clipboard history was turned off, or the keyboard is going away: no chip. */
+    fun clearPasteChip() {
+        pasteOffer.clear()
+        updatePasteChip()
+    }
+
+    private fun updatePasteChip() {
+        handler.removeCallbacks(pasteExpiry)
+        val chip = pasteOffer.chip(engine.privacy)
+        if (pasteChip != chip) pasteChip = chip
+        if (chip != null) handler.postDelayed(pasteExpiry, (chip.expiresAt - System.currentTimeMillis()).coerceAtLeast(0) + 50)
+    }
+
     /** Opens or closes the clipboard page. */
     fun toggleClipboard() {
         showingClipboard = !showingClipboard
@@ -265,6 +299,8 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
     fun refresh() {
         engine.refresh()
         sync()
+        // The field may have changed (a password field hides the chip).
+        updatePasteChip()
         val label = host?.returnKeyLabel ?: "return"
         if (returnLabel != label) returnLabel = label
     }

@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowForward
@@ -75,6 +76,7 @@ import com.kharagedition.yiglychecker.assistant.AssistantTab
 import com.kharagedition.yiglychecker.keyboard.core.KeyAction
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardPage
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardSizing
+import com.kharagedition.yiglychecker.keyboard.core.PasteOffer
 import com.kharagedition.yiglychecker.keyboard.core.Suggestion
 import com.kharagedition.yiglychecker.keyboard.core.TypingEngine
 import com.kharagedition.yiglychecker.keyboard.layout.KeySpec
@@ -346,7 +348,9 @@ private fun SuggestionStrip(model: KeyboardModel) = BoxWithConstraints(Modifier.
         }
         sharedLatinSize(widths, labelWidth, SUGGESTION_MAX_SIZE.value, SUGGESTION_MIN_SIZE.value).sp
     }
+    val chipMaxWidth = maxWidth * 0.45f
     Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+        model.pasteChip?.let { chip -> PasteChip(chip, Modifier.widthIn(max = chipMaxWidth)) { model.pasteFromChip() } }
         model.suggestions.forEachIndexed { index, suggestion ->
             if (index > 0) Box(Modifier.width(1.dp).height(22.dp).background(colors.keyText.copy(alpha = 0.25f)))
             Box(
@@ -371,6 +375,28 @@ private fun SuggestionStrip(model: KeyboardModel) = BoxWithConstraints(Modifier.
             }
         }
         if (model.suggestions.isEmpty()) Spacer(Modifier.weight(1f))
+    }
+}
+
+/** "Paste what you copied": a chip with the first few characters of the copy; a tap pastes it. */
+@Composable
+private fun PasteChip(chip: PasteOffer.Chip, modifier: Modifier, onClick: () -> Unit) {
+    val colors = kb
+    val description = stringResource(R.string.kb_cd_paste, chip.preview)
+    Row(
+        modifier
+            .padding(horizontal = 4.dp)
+            .height(30.dp)
+            .clip(RoundedCornerShape(15.dp))
+            .background(colors.characterKey)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 10.dp)
+            .semantics(mergeDescendants = true) { contentDescription = description; role = Role.Button },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Icon(Icons.Filled.ContentPaste, contentDescription = null, tint = colors.secondary, modifier = Modifier.size(14.dp))
+        Text(chip.preview, fontSize = 13.sp, color = colors.keyText, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
     }
 }
 
