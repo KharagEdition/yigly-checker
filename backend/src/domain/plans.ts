@@ -37,12 +37,12 @@ export interface PlanLimits {
   fairUseWordsPerDay?: number;
   /** Fair use on unlimited plans: rolling AI-word caps, then rules only (domain/fair-use.ts). */
   fairUse?: FairUseLimits;
-  /** Cap per period for the extra tools (tone, translation, content), within `words`. Unset = no separate cap. */
+  /** Cap per period for the extra tools (tone, translation, content, reply), within `words`. Unset = no separate cap. */
   extrasWords?: number;
 }
 
 /** Tasks that count against `extrasWords`. Grammar (and Humanize, Premium-only) do not. */
-export const EXTRA_TASKS = ['tone', 'translation', 'content'] as const;
+export const EXTRA_TASKS = ['tone', 'translation', 'content', 'reply'] as const;
 
 export type WordLimitsConfig = Record<Plan, PlanLimits>;
 

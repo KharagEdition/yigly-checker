@@ -100,6 +100,10 @@ const envSchema = z.object({
   HARPER_QUEUE_MAX: z.string().default('200'),
   // A lint running longer than this (ms) restarts its worker (the slowest measured is about 500 ms).
   HARPER_LINT_TIMEOUT_MS: z.string().default('5000'),
+  // Tibetan for the newer AI actions (Reply, Summary, Continue, Explain, My tones, My assistants).
+  // Off until a native speaker has reviewed their Tibetan prompts (owner, 2026-12-07): Tibetan text
+  // gets 422 LANGUAGE_NOT_AVAILABLE. 'true' turns it on.
+  AI_ACTIONS_TIBETAN_ENABLED: z.string().transform(val => val === 'true').default('false'),
   // Kill switch for the Tibetan checklist added to the grammar prompt (honorific words, ergative).
   TIBETAN_PROMPT_HINTS_ENABLED: z.string().transform(val => val !== 'false').default('true'),
   // Pause between attempts inside the chain, in ms (kept tiny; tests set it to 0).

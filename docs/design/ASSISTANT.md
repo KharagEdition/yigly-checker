@@ -7,7 +7,7 @@ assistant), and the iPhone keyboard's ✨ panel. Approved design: screen 2 of
 
 ## Frame
 - Bottom sheet (Android) / keyboard panel (iOS), `panel` background, 18 px top corners, a short grip bar on Android.
-- **Tabs, in this order: Review · Rewrite · Humanize · Translate.** (iOS keyboard: "Check" may stay as the first tab's label if space is tight; same order.)
+- **Tabs, in this order: Review · Rewrite · Reply · Humanize · Translate.** The row scrolls sideways when it does not fit. (iOS keyboard: "Check" may stay as the first tab's label if space is tight; same order.)
   Selected tab: `ink` text, 2 px `ink` underline; others `ink-3`. Humanize shows a small crown when the user is not Premium.
 - Nothing runs when the sheet or a tab opens, except Review's grammar check (free) as today.
 
@@ -22,6 +22,26 @@ assistant), and the iPhone keyboard's ✨ panel. Approved design: screen 2 of
 - **Bottom row:** left "↻ 3 more {Style} versions" (secondary button; sends `fresh: true`), right **Use** (primary `ink` button) — replaces the text (selection, or the field's text) with the chosen card.
 - Results are kept per style for this text: switching back to a style shows them again without a request.
 - Free plan: when `words.extras` is used up, the grid stays visible but disabled and a notice card shows: lock icon, "Free includes 200 words a day for Rewrite, Translate and Write. Upgrade to keep using them — grammar checks still work.", **Upgrade**. Improve still works.
+
+## Reply tab (A1)
+For answering a message the user **received**: they select it or paste it; we never read other
+apps' chats (no accessibility reading). API: `POST /v1/reply`.
+- **Message card** at the top: the text to answer, editable, max 3,000 characters. Filled with the
+  field's **selected** text when there is a selection; otherwise empty with a **Paste** button
+  (reads the clipboard only when tapped) and the hint "Paste or select the message you got".
+  Under it, one `ink-3` line: "Only this message is sent. Yigly never reads your chats."
+- **Mood chips** (one row, scrolls): **Positive, Neutral, Decline politely, Respectful**. Neutral is
+  selected on open. Respectful uses honorific words (ཞེ་ས།) in Tibetan.
+- **"What do you want to say?"** — optional one-line field, max 300 characters ("yes, after 8").
+- One primary button **Write replies**. Nothing is sent before it is tapped. While running: 3 skeleton cards.
+- **Results: 3 cards**, same look and choosing as Rewrite. Bottom row: "↻ 3 more" (secondary,
+  `fresh: true`) and **Use** (primary): puts the chosen reply in the field — replacing the selection
+  when the message came from it, otherwise the field's text, as Rewrite's Use does. Copy on long-press.
+- Results are kept per mood for this message; changing the message or the note clears them.
+- Free plan: counts against `words.extras` like Rewrite; when they are used up the same lock notice
+  shows and nothing is sent.
+- Tibetan: until a native speaker approves the prompt the server answers 422
+  `LANGUAGE_NOT_AVAILABLE`; the tab shows a notice card "Reply in Tibetan is coming soon." No retry button.
 
 ## Humanize tab (its own tab now; no longer a Rewrite tile)
 - Voice chips: Natural, Scholar, Storyteller, Concise, My voice (My voice uses `preferences.voiceSample`; if it is shorter than 50 characters, the chip says so and links to Profile).

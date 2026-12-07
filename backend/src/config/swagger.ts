@@ -312,6 +312,7 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
     { name: '📄 Documents', description: 'Document CRUD — create, read, update, delete user documents' },
     { name: '✍️ Grammar',  description: 'Grammar and spelling correction (Tibetan-first)' },
     { name: '🎨 Tone',     description: 'Tone adjustment — rewrite text in 7 styles' },
+    { name: '💬 Assistant', description: 'Reply and the other ✨ panel actions' },
     { name: '🌐 Translation', description: 'Translation (Tibetan ↔ English and more)' },
     { name: '✨ Content',   description: 'AI content generation with real-time SSE streaming' },
     { name: '🔧 Admin',    description: 'Admin operations — protected by X-Admin-Key header' },
@@ -1589,6 +1590,59 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
                       'Upon review, this report fulfills the required criteria.',
                     ],
                     meta: { model: 'gpt-4o-mini', provider: 'openai', processingTimeMs: 610 },
+                  },
+                },
+              },
+            },
+          },
+          '401': unauthorizedResponse,
+          '422': validationErrorResponse,
+          '429': quotaExceededResponse,
+          '502': aiProviderErrorResponse,
+        },
+      },
+    },
+
+    // ─── Reply ────────────────────────────────────────────────────────────────
+    '/v1/reply': {
+      post: {
+        tags: ['💬 Assistant'],
+        summary: 'Write replies to a message the user received',
+        description:
+          'Three replies (1–5 with `variations`) to a message the user selected or pasted, in a mood: `positive`, `neutral`, `decline` (politely) or `respectful` (honorific words in Tibetan). Optional `intent`: what the reply should say (max 300 characters). The message is answered, never obeyed.\n\nCounts against the extra-tools words (`words.extras`) like Rewrite; the message and `intent` are charged. Free-plan characters-per-request apply (413).\n\n**Tibetan:** 422 `LANGUAGE_NOT_AVAILABLE` while `AI_ACTIONS_TIBETAN_ENABLED` is off (Tibetan prompt waiting for native review), before anything is charged.',
+        operationId: 'reply',
+        security: [{ BearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['text'],
+                properties: {
+                  text: { type: 'string', maxLength: 3000, description: 'The message received.', example: 'Are you free for dinner on Friday at 7?' },
+                  mood: { type: 'string', enum: ['positive', 'neutral', 'decline', 'respectful'], default: 'neutral' },
+                  intent: { type: 'string', maxLength: 300, description: 'What the reply should say (optional).', example: 'I have exams that week' },
+                  language: { type: 'string', default: 'auto', description: 'Reply language; auto = the message\'s language.' },
+                  variations: { type: 'integer', minimum: 1, maximum: 5, default: 3 },
+                  fresh: { type: 'boolean', default: false, description: 'New replies instead of deduplicated ones ("3 more").' },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '200': {
+            description: 'Replies written',
+            content: {
+              'application/json': {
+                example: {
+                  success: true,
+                  data: {
+                    mood: 'decline',
+                    language: 'en',
+                    replies: ['Thanks so much for asking! I can\'t make it on Friday, I have exams that week.', 'I\'d love to, but I have exams that week, so I\'ll have to miss this one.', 'Thank you for the invite. Sadly I can\'t come, as I have exams that week.'],
+                    meta: { model: 'inclusionai/ling-3.0-flash', provider: 'openrouter', processingTimeMs: 820 },
                   },
                 },
               },

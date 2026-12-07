@@ -15,7 +15,7 @@ import { userFields } from '../analytics/user-context';
 import { requestMeta } from '../analytics/request-meta';
 import { eventContextFields } from '../safety/request-context';
 
-const TRACKED = /^\/v1\/(grammar|tone|translation|humanize|content|try)(\/|$)/;
+const TRACKED = /^\/v1\/(grammar|tone|translation|humanize|content|reply|try)(\/|$)/;
 
 function feature(path: string): string {
   // "/v1/try/grammar" -> "try_grammar", "/v1/grammar/check" -> "grammar"

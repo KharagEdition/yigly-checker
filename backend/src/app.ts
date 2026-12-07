@@ -24,6 +24,7 @@ import eventsRouter from './modules/events/events.router';
 import feedbackRouter from './modules/feedback/feedback.router';
 import analyticsAdminRouter from './modules/analytics-admin/analytics-admin.router';
 import rulesResultsRouter from './modules/rules/rules-results.router';
+import replyRouter from './modules/reply/reply.router';
 import { apiRequestEvents } from './middleware/analytics.middleware';
 import { serverEvents } from './middleware/server-events.middleware';
 import { safetyRequests } from './middleware/safety.middleware';
@@ -196,6 +197,7 @@ app.use('/v1/feedback', feedbackRouter); // thumbs up/down and problem reports
 app.use('/v1/documents', documentRouter);
 app.use('/v1/grammar', grammarRouter);
 app.use('/v1/humanize', humanizeRouter);
+app.use('/v1/reply', replyRouter); // three replies to a message the user selected or pasted
 app.use('/v1/rules', rulesResultsRouter); // final text + results of the rules run on the device (safety layer)
 app.use('/v1/try', tryRouter); // public free try for the website's tool pages
 app.use('/v1/tone', toneRouter);
