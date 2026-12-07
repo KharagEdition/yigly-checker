@@ -16,13 +16,18 @@ class HelpFocusTest {
         assertEquals(listOf("spelling", "tone", "translate"), HelpFocus.entries.map { it.raw })
     }
 
+    /**
+     * The keyboard reads the setup answer through `KeyboardSettings.Key.HELP_FOCUS` (K1 AI buttons), so
+     * that one keyboard key must be the same store key. No other keyboard setting may reuse it.
+     */
     @Test
-    fun keyDoesNotClashWithAKeyboardSetting() {
-        val keys = KeyboardSettings.Key::class.java.declaredFields.mapNotNull { f ->
+    fun onlyTheHelpFocusKeyboardKeySharesTheStoreKey() {
+        assertEquals(HelpFocus.KEY, KeyboardSettings.Key.HELP_FOCUS)
+        val sharing = KeyboardSettings.Key::class.java.declaredFields.filter { f ->
             f.isAccessible = true
-            f.get(null) as? String
-        }
-        assertEquals(false, HelpFocus.KEY in keys)
+            f.get(null) == HelpFocus.KEY
+        }.map { it.name }
+        assertEquals(listOf("HELP_FOCUS"), sharing)
     }
 
     @Test
