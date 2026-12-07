@@ -185,6 +185,39 @@ public final class APIClient: @unchecked Sendable {
         try await get("assist/capabilities")
     }
 
+    // MARK: - My tones and My assistants (Premium)
+
+    /// GET /v1/user/ai-preferences (any plan): tones, grammar notes, assistants, limits, `premium`.
+    public func aiPreferences() async throws -> AIPreferences {
+        try await get("user/ai-preferences")
+    }
+
+    /// PUT /v1/user/ai-preferences (Premium; 403 PREMIUM_REQUIRED): each field given replaces the
+    /// stored one. Returns what was saved.
+    @discardableResult
+    public func updateAIPreferences(_ update: AIPreferencesUpdate) async throws -> AIPreferences {
+        try await send("user/ai-preferences", method: "PUT", payload: try encoder.encode(update))
+    }
+
+    /// GET /v1/assist/presets: the ready-made assistants (Caption, Formal Tibetan letter, …).
+    public func assistPresets() async throws -> [AssistantPreset] {
+        try await get("assist/presets")
+    }
+
+    /// POST /v1/tone/custom (Premium): Rewrite with one of the user's own tones. 404 NOT_FOUND when
+    /// the tone is no longer in the account's list.
+    public func customTone(_ text: String, toneId: String, variations: Int = 3,
+                           fresh: Bool = false) async throws -> CustomToneResponse {
+        try await sendAI("tone/custom", body: CustomToneRequest(text: text, toneId: toneId, variations: variations,
+                                                               fresh: fresh))
+    }
+
+    /// POST /v1/assist/run (Premium): one of the user's assistants or a ready-made one.
+    public func runAssistant(_ text: String, _ target: AssistantTarget,
+                             language: String = "auto") async throws -> AssistResponse {
+        try await sendAI("assist/run", body: AssistRunRequest(text: text, target: target, language: language))
+    }
+
     // MARK: - Account
 
     /// GET /v1/user/quota: plan (tier) and today's token usage (Account tab).

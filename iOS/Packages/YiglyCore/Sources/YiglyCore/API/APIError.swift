@@ -82,6 +82,13 @@ public enum APIError: Error, Equatable, LocalizedError {
         return false
     }
 
+    /// 404 NOT_FOUND from a route that exists: e.g. a tone or assistant id no longer in the account's
+    /// list (deleted on another device).
+    public var isNotFound: Bool {
+        if case .server(let code, _, let status, _) = self { return status == 404 && code == "NOT_FOUND" }
+        return false
+    }
+
     /// 403 FEATURE_NOT_AVAILABLE: the server has this action switched off (Honorific until a
     /// native reviewer approves it). The app hides it.
     public var isFeatureNotAvailable: Bool {

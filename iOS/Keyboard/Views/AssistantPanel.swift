@@ -341,18 +341,31 @@ private struct RewriteTab: View {
 
     var body: some View {
         let state = assistant.rewrite
+        // A My tones chip is selected instead of a built-in style.
+        let mine = assistant.myTones.selected != nil
         LazyVGrid(columns: columns, spacing: 6) {
             ForEach(RewriteStyle.allCases) { style in
                 Tile(style: style,
-                     selected: state.selected == style,
+                     selected: !mine && state.selected == style,
                      enabled: state.isEnabled(style)) { assistant.tapStyle(style) }
             }
+        }
+
+        let tones = assistant.myToneChips
+        if !tones.isEmpty {
+            CustomChipRow(title: "My tones",
+                          items: tones.compactMap { tone in tone.id.map { ($0, tone.name) } },
+                          selected: assistant.myTones.selected,
+                          tap: assistant.tapMyTone)
         }
 
         ScrollView {
             VStack(alignment: .leading, spacing: 6) {
                 if let notice = assistant.rewriteNotice {
                     NoticeCard(icon: "exclamationmark.triangle", text: notice)
+                } else if mine {
+                    CustomRunStatus(status: assistant.myTones.status, skeletons: 3,
+                                    hint: "Tap a tone to rewrite your text.", choose: assistant.chooseMyTone)
                 } else {
                     switch state.status {
                     case .hint:
@@ -377,7 +390,22 @@ private struct RewriteTab: View {
             }
         }
 
-        if case .results(let versions) = state.status, assistant.rewriteNotice == nil {
+        if mine {
+            if case .results = assistant.myTones.status, assistant.rewriteNotice == nil {
+                HStack(spacing: 8) {
+                    if assistant.myTones.canAskForMore {
+                        Button(action: assistant.moreMyTone) {
+                            Label("3 more", systemImage: "arrow.clockwise").lineLimit(1)
+                        }
+                        .buttonStyle(.yiglySecondary)
+                    }
+                    Spacer(minLength: 0)
+                    Button("Use", action: assistant.useMyTone)
+                        .buttonStyle(.yiglyPrimary)
+                        .disabled(assistant.myTones.chosenText == nil)
+                }
+            }
+        } else if case .results(let versions) = state.status, assistant.rewriteNotice == nil {
             HStack(spacing: 8) {
                 if let subject = assistant.rewriteFeedback(versions.chosen) {
                     FeedbackThumbs(center: assistant.feedback, subject: subject)
@@ -678,6 +706,8 @@ private struct MoreTab: View {
 
     var body: some View {
         let state = assistant.more
+        // A My assistants chip is selected instead of a tile.
+        let mine = assistant.myAssistants.selected != nil
         LazyVGrid(columns: columns, spacing: 6) {
             ForEach(state.visibleActions) { action in
                 MoreTileButton(title: L(action.title), symbol: action.symbol,
@@ -688,7 +718,15 @@ private struct MoreTab: View {
             }
         }
 
-        if state.selected == .action(.honorific) {
+        let assistants = assistant.myAssistantChips
+        if !assistants.isEmpty {
+            CustomChipRow(title: "My assistants",
+                          items: assistants.compactMap { item in item.id.map { ($0, item.name) } },
+                          selected: assistant.myAssistants.selected,
+                          tap: assistant.tapMyAssistant)
+        }
+
+        if !mine && state.selected == .action(.honorific) {
             HStack(spacing: 6) {
                 ForEach(HonorificDirection.allCases) { direction in
                     Chip(title: L(direction.title), selected: state.direction == direction) {
@@ -702,6 +740,10 @@ private struct MoreTab: View {
             VStack(alignment: .leading, spacing: 6) {
                 if let notice = assistant.moreNotice {
                     NoticeCard(icon: "exclamationmark.triangle", text: notice)
+                } else if mine {
+                    CustomRunStatus(status: assistant.myAssistants.status, skeletons: 1,
+                                    hint: "Tap an assistant to run it on your text.",
+                                    choose: assistant.chooseMyAssistant)
                 } else {
                     switch state.status {
                     case .hint:
@@ -726,7 +768,20 @@ private struct MoreTab: View {
             }
         }
 
-        if case .results = state.status, assistant.moreNotice == nil {
+        if mine {
+            if case .results = assistant.myAssistants.status, assistant.moreNotice == nil {
+                HStack(spacing: 8) {
+                    Button(action: assistant.copyMyAssistant) {
+                        Label("Copy", systemImage: "doc.on.doc")
+                    }
+                    .buttonStyle(.yiglySecondary)
+                    Spacer(minLength: 0)
+                    Button("Use", action: assistant.useMyAssistant)
+                        .buttonStyle(.yiglyPrimary)
+                        .disabled(assistant.myAssistants.chosenText == nil)
+                }
+            }
+        } else if case .results = state.status, assistant.moreNotice == nil {
             HStack(spacing: 8) {
                 Button(action: assistant.copyMore) {
                     Label("Copy", systemImage: "doc.on.doc")
@@ -746,6 +801,57 @@ private struct MoreTab: View {
                         .disabled(state.chosenText == nil)
                 }
             }
+        }
+    }
+}
+
+/// "My tones" / "My assistants": the user's own chips (Premium), names as they wrote them.
+private struct CustomChipRow: View {
+    let title: String
+    /// (id, name)
+    let items: [(String, String)]
+    let selected: String?
+    let tap: (String) -> Void
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Text(L(title)).font(.system(size: 11)).foregroundColor(Palette.ink3).lineLimit(1)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 6) {
+                    ForEach(items, id: \.0) { item in
+                        Chip(title: item.1, selected: selected == item.0) { tap(item.0) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// What a My tones / My assistants chip shows: hint, skeletons, result cards or a notice.
+private struct CustomRunStatus: View {
+    let status: CustomRunSession<String>.Status
+    let skeletons: Int
+    let hint: String
+    let choose: (Int) -> Void
+
+    var body: some View {
+        switch status {
+        case .hint:
+            Hint(text: hint)
+        case .running:
+            SkeletonCards(count: skeletons)
+        case .results(let results):
+            ForEach(Array(results.texts.enumerated()), id: \.offset) { index, text in
+                ResultCard(text: text, selected: index == results.chosen, selectable: results.texts.count > 1) {
+                    choose(index)
+                }
+            }
+        case .premiumRequired:
+            NoticeCard(icon: "crown", text: "My tones and My assistants are part of Premium.", upgrade: true)
+        case .languageNotAvailable:
+            NoticeCard(icon: "globe", text: AssistSession.languageNotAvailableMessage)
+        case .failed(let message):
+            NoticeCard(icon: "exclamationmark.triangle", text: message)
         }
     }
 }

@@ -282,6 +282,8 @@ final class SessionModel: ObservableObject {
     /// Everything Sign out removes from the phone, apart from the server logout.
     private func clearLocalSession() async {
         SharedPreferencesStore().clear()
+        // My tones and My assistants stay with the account; the keyboard's copy goes.
+        AIPreferencesStore().clear()
         HistoryStore.shared.clear()
         ClipboardHistory.shared.clearAll()
         // The account keeps the list; this phone forgets it and the dismissal counts.

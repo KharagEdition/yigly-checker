@@ -1216,3 +1216,10 @@
 "3 more" = "གཞན་ 3";
 "This action in Tibetan is coming soon. It is waiting for review by a Tibetan speaker." = "བྱ་བ་འདི་བོད་ཡིག་ཏུ་མྱུར་དུ་འབྱོར་རྒྱུ། བོད་ཀྱི་ཕ་སྐད་སྨྲ་མཁན་གྱི་བསྐྱར་ཞིབ་ལ་སྒུག་བཞིན་ཡོད།";
 "Nothing came back. Try again." = "ཅི་ཡང་མ་འབྱོར། ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།";
+
+/* Keyboard ✨ My tones (Rewrite) and My assistants (More), Premium (A4, A5). Tibetan: AI draft 2026-12-07, needs native review. */
+"My tones" = "ངའི་བརྗོད་ཚུལ།";
+"My assistants" = "ངའི་ལག་རོགས།";
+"Tap a tone to rewrite your text." = "ཁྱེད་ཀྱི་ཡི་གེ་བསྐྱར་འབྲི་ཆེད་བརྗོད་ཚུལ་ཞིག་ལ་མནན།";
+"Tap an assistant to run it on your text." = "ཁྱེད་ཀྱི་ཡི་གེའི་ཐོག་ལག་བསྟར་ཆེད་ལག་རོགས་ཤིག་ལ་མནན།";
+"My tones and My assistants are part of Premium." = "ངའི་བརྗོད་ཚུལ་དང་ངའི་ལག་རོགས་ Premium ནང་ཚུད་ཡོད།";

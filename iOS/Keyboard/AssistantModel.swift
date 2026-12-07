@@ -68,6 +68,16 @@ final class AssistantModel: ObservableObject {
     @Published private(set) var more = AssistSession()
     /// Shown in More instead of the state's status (no text, too long, text changed).
     @Published private(set) var moreNotice: String?
+    /// My tones (Rewrite) and My assistants (More), Premium: the account's list, cached in the App
+    /// Group and read again from the server once per panel opening (A4, A5).
+    @Published private(set) var aiPreferences: AIPreferences?
+    /// A My tones chip and its versions (YiglyCore `CustomRunSession`, tested).
+    @Published private(set) var myTones = CustomRunSession<String>(allowsMore: true)
+    /// A My assistants chip and its result.
+    @Published private(set) var myAssistants = CustomRunSession<String>(allowsMore: false)
+    private let aiPreferencesStore = AIPreferencesStore()
+    private var aiPreferencesTask: Task<Void, Never>?
+    private var aiPreferencesRead = false
     @Published var humanizeChoice: HumanizeChoice = .natural {
         didSet {
             if humanizeChoice != oldValue {
@@ -209,6 +219,7 @@ final class AssistantModel: ObservableObject {
         typing.enabled = KeyboardSettings().checkWhileTyping
         preferences = preferencesStore.load() ?? Profile.Preferences()
         targetLanguage = preferences.translateTarget(for: nil)
+        applyAIPreferences(aiPreferencesStore.load())
         dictionary.newFieldSession()
         // A new field: the English answers of the last one are not kept.
         english.reset()
@@ -266,6 +277,9 @@ final class AssistantModel: ObservableObject {
         capabilitiesTask?.cancel()
         capabilitiesTask = nil
         more.setCapabilities(nil)
+        aiPreferencesTask?.cancel()
+        aiPreferencesTask = nil
+        aiPreferencesRead = false
     }
 
     /// Review's own check: runs when the panel or the tab opens, if the text is new.
@@ -289,6 +303,8 @@ final class AssistantModel: ObservableObject {
         case .rewrite:
             rewriteNotice = nil
             rewrite.open(preferred: preferences.tone, text: host.flatMap { currentSource($0) }?.text)
+            myTones.open(text: host.flatMap { currentSource($0) }?.text)
+            loadAIPreferences()
         case .reply:
             // The selection is the message received; without one the user pastes it. Sends nothing.
             replyNotice = nil
@@ -296,7 +312,9 @@ final class AssistantModel: ObservableObject {
         case .more:
             moreNotice = nil
             more.open(text: host.flatMap { currentSource($0) }?.text)
+            myAssistants.open(text: host.flatMap { currentSource($0) }?.text)
             loadCapabilities()
+            loadAIPreferences()
         case .check, .humanize:
             break
         }
@@ -332,6 +350,8 @@ final class AssistantModel: ObservableObject {
         rewrite.cancel()
         reply.cancel()
         more.cancel()
+        myTones.cancel()
+        myAssistants.cancel()
         review.cancel()
         if translatePhase == .loading { translatePhase = .idle }
         if humanizePhase == .loading { humanizePhase = .idle }
@@ -475,6 +495,7 @@ final class AssistantModel: ObservableObject {
             return
         }
         sources[.rewrite] = source
+        myTones.deselect()
         analytics.track(.toneSelected, ["tone": .string(style.rawValue)], screen: Self.screen)
         guard let request = rewrite.tap(style, text: source.text) else { return }
         trackAction("rewrite")
@@ -619,6 +640,7 @@ final class AssistantModel: ObservableObject {
     /// A tile was tapped: runs it, or shows its kept result for this text.
     func tapMore(_ tile: MoreTile) {
         guard let source = moreSource() else { return }
+        myAssistants.deselect()
         guard let request = more.tap(tile, text: source.text) else { return }
         sendMore(request)
     }
@@ -723,6 +745,149 @@ final class AssistantModel: ObservableObject {
         guard DocumentEditor.snapshot(of: doc).text == source.text else { return false }
         doc.insertText(AssistSession.appendText(continuation, after: doc.textBeforeCursor))
         return true
+    }
+
+    // MARK: - My tones and My assistants (Premium, A4 / A5)
+
+    /// The My tones chips in Rewrite: Premium, saved, not deleted elsewhere (404).
+    var myToneChips: [CustomTone] {
+        (aiPreferences?.runnableTones ?? []).filter { tone in tone.id.map { !myTones.missing.contains($0) } ?? false }
+    }
+
+    /// The My assistants chips in More.
+    var myAssistantChips: [CustomAssistant] {
+        (aiPreferences?.runnableAssistants ?? []).filter { item in
+            item.id.map { !myAssistants.missing.contains($0) } ?? false
+        }
+    }
+
+    /// Reads the account's list once per panel opening (when Rewrite or More opens) and keeps it in
+    /// the App Group. On an error the cached list stays.
+    private func loadAIPreferences() {
+        guard blocker == nil, aiPreferencesTask == nil, !aiPreferencesRead else { return }
+        aiPreferencesTask = Task { [api] in
+            defer { self.aiPreferencesTask = nil }
+            guard let preferences = try? await api.aiPreferences(), !Task.isCancelled else { return }
+            self.aiPreferencesRead = true
+            self.aiPreferencesStore.save(preferences)
+            self.applyAIPreferences(preferences)
+        }
+    }
+
+    private func applyAIPreferences(_ preferences: AIPreferences?) {
+        aiPreferences = preferences
+        let premium = preferences?.premium ?? false
+        myTones.listChanged(ids: preferences?.runnableTones.compactMap(\.id) ?? [], premium: premium)
+        myAssistants.listChanged(ids: preferences?.runnableAssistants.compactMap(\.id) ?? [], premium: premium)
+    }
+
+    /// A My tones chip in Rewrite.
+    func tapMyTone(_ id: String) {
+        guard blocker == nil, let host else { return }
+        cancel()
+        rewriteNotice = nil
+        guard let source = currentSource(host) else {
+            rewriteNotice = "Type or select some text first."
+            return
+        }
+        guard source.text.count <= AppConfig.maxRewriteLength else {
+            rewriteNotice = "Select up to \(AppConfig.maxRewriteLength) characters and try again."
+            return
+        }
+        sources[.rewrite] = source
+        guard let request = myTones.tap(id, text: source.text) else { return }
+        sendMyTone(request)
+    }
+
+    /// "3 more versions" of a My tones chip.
+    func moreMyTone() {
+        guard let host, let source = currentSource(host) else { return }
+        cancel()
+        rewriteNotice = nil
+        sources[.rewrite] = source
+        guard let request = myTones.more(text: source.text) else { return }
+        sendMyTone(request)
+    }
+
+    func chooseMyTone(_ index: Int) { myTones.choose(index) }
+
+    func useMyTone() {
+        guard let text = myTones.chosenText, let source = sources[.rewrite] else { return }
+        if !replace(source, with: text) {
+            rewriteNotice = "That text changed. Tap a style to rewrite it again."
+        }
+        myTones.used()
+        rewrite.used()
+    }
+
+    private func sendMyTone(_ request: CustomRunSession<String>.Request) {
+        trackAction("custom_tone")
+        task = Task { [api] in
+            do {
+                let response = try await api.customTone(request.text, toneId: request.id, variations: 3,
+                                                        fresh: request.fresh)
+                guard !Task.isCancelled else { return }
+                self.myTones.finish(request, results: response.variations, call: response.call)
+            } catch {
+                guard !Task.isCancelled else { return }
+                self.failCustom(error) { self.myTones.fail(request, message: $0, premiumRequired: $1, notFound: $2,
+                                                           languageNotAvailable: $3) }
+            }
+        }
+    }
+
+    /// A My assistants chip in More.
+    func tapMyAssistant(_ id: String) {
+        guard let source = moreSource() else { return }
+        more.deselect()
+        guard let request = myAssistants.tap(id, text: source.text) else { return }
+        trackAction("custom_assistant")
+        task = Task { [api] in
+            do {
+                let response = try await api.runAssistant(request.text, .assistant(request.id))
+                guard !Task.isCancelled else { return }
+                self.myAssistants.finish(request, results: response.results, call: response.call)
+            } catch {
+                guard !Task.isCancelled else { return }
+                self.failCustom(error) { self.myAssistants.fail(request, message: $0, premiumRequired: $1,
+                                                                notFound: $2, languageNotAvailable: $3) }
+            }
+        }
+    }
+
+    func chooseMyAssistant(_ index: Int) { myAssistants.choose(index) }
+
+    /// Puts an assistant's result in place of the text, as Rewrite does.
+    func useMyAssistant() {
+        guard let text = myAssistants.chosenText, let source = sources[.more] else { return }
+        if replace(source, with: text) {
+            myAssistants.used()
+        } else {
+            moreNotice = "That text changed. Run it again."
+        }
+    }
+
+    func copyMyAssistant() {
+        guard let text = myAssistants.chosenText else { return }
+        UIPasteboard.general.string = text
+        analytics.track(.textCopied, ["feature": "assist"], screen: Self.screen)
+    }
+
+    /// Sorts a My tones / My assistants error. A deleted chip (404) also reads the list again.
+    private func failCustom(_ error: Error, _ fail: (String, Bool, Bool, Bool) -> Void) {
+        let apiError = error as? APIError
+        let premiumRequired = apiError?.isPremiumRequired == true
+        let notFound = apiError?.isNotFound == true
+        let notAvailable = apiError?.isLanguageNotAvailable == true
+        fail(Self.message(for: error), premiumRequired, notFound, notAvailable)
+        if premiumRequired {
+            analytics.track(.paywallViewed, ["trigger": "feature"], screen: Self.screen)
+        } else if notFound {
+            aiPreferencesRead = false
+            loadAIPreferences()
+        } else if !notAvailable {
+            trackError(error)
+        }
     }
 
     // MARK: - Humanize

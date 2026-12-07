@@ -230,6 +230,12 @@ public struct AssistSession: Equatable, Sendable {
         running = nil
     }
 
+    /// One of the user's assistants was chosen instead: no tile is selected.
+    public mutating func deselect() {
+        selected = nil
+        running = nil
+    }
+
     /// Tap a result card (Continue's suggestions).
     public mutating func choose(_ index: Int) {
         guard let selected else { return }
