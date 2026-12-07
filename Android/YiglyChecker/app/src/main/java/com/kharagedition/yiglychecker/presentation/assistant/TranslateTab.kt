@@ -94,24 +94,59 @@ fun TranslateTab(
         return
     }
 
-    Column {
+    val compact = LocalAssistantCompact.current
+    val copyButton: @Composable () -> Unit = {
+        SecondaryButton(
+            text = stringResource(if (copied) R.string.a_copied else R.string.a_copy),
+            onClick = {
+                translate.result?.let {
+                    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                    clipboard.setPrimaryClip(ClipData.newPlainText("Yigly", it))
+                    copied = true
+                    controller.onTranslationCopied()
+                }
+            },
+            enabled = translate.result != null
+        )
+    }
+    val useButton: @Composable () -> Unit = {
+        PrimaryButton(
+            text = stringResource(R.string.a_use),
+            onClick = { if (controller.useTranslation(onWriteText) != null) onDone() },
+            enabled = translate.result != null && !translate.loading
+        )
+    }
+    val pair: @Composable () -> Unit = {
         LanguagePair(
             translate,
             onSwap = controller::swapLanguages,
             onPickSource = { picking = PickerFor.SOURCE },
             onPickTarget = { picking = PickerFor.TARGET }
         )
-        Spacer(Modifier.height(12.dp))
+    }
+    Column {
+        if (compact) {
+            // Landscape: Copy, the languages and Use in one row, so the translation gets the rest.
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                copyButton()
+                Box(Modifier.weight(1f)) { pair() }
+                useButton()
+            }
+        } else {
+            pair()
+        }
+        Spacer(Modifier.height(if (compact) 6.dp else 12.dp))
 
         Box(
             modifier = Modifier
                 .weight(1f, fill = false)
-                .heightIn(min = 72.dp)
+                .heightIn(min = if (compact) 0.dp else 72.dp)
                 .verticalScroll(rememberScrollState())
         ) {
             Column {
-                // The original, quiet; then the translation in a card.
-                Text(
+                // The original, quiet (not in landscape, where the field above shows it); then the
+                // translation in a card.
+                if (!compact) Text(
                     text = session.text,
                     style = textStyleFor(session.text, SheetBodyStyle),
                     color = bw.ink3,
@@ -124,30 +159,17 @@ fun TranslateTab(
         }
 
         WriteFailedNote(session)
-        Spacer(Modifier.height(10.dp))
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            SecondaryButton(
-                text = stringResource(if (copied) R.string.a_copied else R.string.a_copy),
-                onClick = {
-                    translate.result?.let {
-                        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                        clipboard.setPrimaryClip(ClipData.newPlainText("Yigly", it))
-                        copied = true
-                        controller.onTranslationCopied()
-                    }
-                },
-                enabled = translate.result != null
-            )
-            Spacer(Modifier.weight(1f))
-            PrimaryButton(
-                text = stringResource(R.string.a_use),
-                onClick = { if (controller.useTranslation(onWriteText) != null) onDone() },
-                enabled = translate.result != null && !translate.loading
-            )
+        if (!compact) {
+            Spacer(Modifier.height(10.dp))
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                copyButton()
+                Spacer(Modifier.weight(1f))
+                useButton()
+            }
         }
     }
 }
@@ -221,14 +243,14 @@ private fun ResultBox(translate: TranslateState, controller: AssistantController
         )
         translate.loading || result == null -> SkeletonCards(1)
         else -> ResultCard(selected = true) {
-            Text(text = result, style = resultStyle(result, 17.sp), color = bw.ink)
-            controller.feedback?.let { feedback ->
-                FeedbackThumbs(
-                    feedback,
-                    remember(translate.origin, result) { controller.translateTarget() },
-                    modifier = Modifier.align(Alignment.End)
-                )
-            }
+            ResultBody(
+                text = { m -> Text(text = result, style = resultStyle(result, 17.sp), color = bw.ink, modifier = m) },
+                thumbs = { m ->
+                    controller.feedback?.let { feedback ->
+                        FeedbackThumbs(feedback, remember(translate.origin, result) { controller.translateTarget() }, modifier = m)
+                    }
+                }
+            )
         }
     }
 }

@@ -186,7 +186,9 @@ private fun IssueList(
         if (issues.none { it.id == expandedId }) expandedId = issues.firstOrNull()?.id
     }
 
-    Column {
+    val compact = LocalAssistantCompact.current
+    // Title, counts and thumbs: above the cards, or (compact) scrolling with them so the cards get the room.
+    val summary: @Composable () -> Unit = { Column {
         header?.invoke()
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -200,23 +202,29 @@ private fun IssueList(
                 color = bw.ink3
             )
         }
-        AssistantErrors.registerLabel(state.honorific)?.let { label ->
-            Text(
-                text = stringResource(R.string.a_register, stringResource(label)),
-                style = SheetSmallStyle,
-                color = bw.ink3,
-                modifier = Modifier.padding(top = 2.dp)
-            )
-        }
+        RegisterLine(state)
         // Thumbs for the check as a whole, under the "N suggestions" summary, and the full report.
         CheckFeedbackRow(controller, state)
         AddedNote(controller)
         Spacer(Modifier.height(6.dp))
+    } }
 
+    Column {
+        if (!compact) summary()
         LazyColumn(
             modifier = Modifier.weight(1f, fill = false),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+            // Compact (landscape): no title; the count and thumbs go in the bottom row with Accept
+            // all, and notices scroll with the cards, so the first card is whole on screen.
+            val notices = header != null || AssistantErrors.registerLabel(state.honorific) != null || state.addedWord != null
+            if (compact && notices) item(key = "notices") {
+                Column {
+                    header?.invoke()
+                    RegisterLine(state)
+                    AddedNote(controller)
+                }
+            }
             items(issues, key = { it.id }) { issue ->
                 IssueCard(
                     issue = issue,
@@ -243,7 +251,23 @@ private fun IssueList(
         WriteFailedNote(state)
         // Unsure places (a misspelt word with options) wait for the user's pick: not in Accept all.
         val sure = issues.count { !it.unsure }
-        if (sure > 0) {
+        if (compact) {
+            Spacer(Modifier.height(6.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    text = pluralStringResource(R.plurals.a_issue_count, issues.size, issues.size),
+                    style = SheetSmallStyle,
+                    color = bw.ink3
+                )
+                CheckFeedbackRow(controller, state)
+                Spacer(Modifier.weight(1f))
+                if (sure > 0) SecondaryButton(text = stringResource(R.string.a_accept_all, sure), onClick = onAcceptAll)
+            }
+        } else if (sure > 0) {
             Spacer(Modifier.height(10.dp))
             SecondaryButton(
                 text = stringResource(R.string.a_accept_all, sure),
@@ -251,6 +275,19 @@ private fun IssueList(
                 modifier = Modifier.fillMaxWidth()
             )
         }
+    }
+}
+
+/** "Formal register" and the like, under the summary. */
+@Composable
+private fun RegisterLine(state: SessionState) {
+    AssistantErrors.registerLabel(state.honorific)?.let { label ->
+        Text(
+            text = stringResource(R.string.a_register, stringResource(label)),
+            style = SheetSmallStyle,
+            color = bw.ink3,
+            modifier = Modifier.padding(top = 2.dp)
+        )
     }
 }
 
@@ -270,6 +307,7 @@ private fun IssueCard(
     onOffer: (OfferAnswer) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
+    val compact = LocalAssistantCompact.current
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -278,13 +316,38 @@ private fun IssueCard(
             .border(if (expanded) 1.5.dp else 1.dp, if (expanded) bw.ink else bw.line, BwSmallShape)
             .clickable(onClick = onToggle)
             .animateContentSize(spring(Spring.DampingRatioNoBouncy, Spring.StiffnessMedium))
-            .padding(horizontal = 14.dp, vertical = 12.dp)
+            .padding(horizontal = 14.dp, vertical = if (compact) 8.dp else 12.dp)
     ) {
-        Text(
-            text = stringResource(issue.type.labelRes()),
-            style = SheetSmallStyle,
-            color = bw.ink3
-        )
+        if (compact) {
+            // Landscape: category and reason beside the buttons, then the fix: the whole card is
+            // about three lines high, so it fits above the pinned Accept all.
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.weight(1f)) {
+                    Text(text = stringResource(issue.type.labelRes()), style = SheetSmallStyle, color = bw.ink3)
+                    if (expanded && issue.explanation.isNotBlank()) {
+                        Text(
+                            text = issue.explanation,
+                            style = SheetSmallStyle.copy(fontSize = 13.sp),
+                            color = bw.ink2,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+                if (expanded) {
+                    if (issue.dictionaryWord != null && onAddWord != null && !issue.offerAdd) AddWordLink(onAddWord)
+                    if (onWrong != null) WrongSuggestionButton(onWrong)
+                    SecondaryButton(stringResource(R.string.a_dismiss), onClick = onDismiss)
+                    if (onAccept != null) PrimaryButton(stringResource(R.string.a_accept), onClick = onAccept)
+                }
+            }
+        } else {
+            Text(
+                text = stringResource(issue.type.labelRes()),
+                style = SheetSmallStyle,
+                color = bw.ink3
+            )
+        }
         Spacer(Modifier.height(4.dp))
 
         val snippet = issueSnippet(
@@ -305,7 +368,7 @@ private fun IssueCard(
             exit = shrinkVertically() + fadeOut()
         ) {
             Column {
-                if (issue.explanation.isNotBlank()) {
+                if (!compact && issue.explanation.isNotBlank()) {
                     Text(
                         text = issue.explanation,
                         style = SheetSmallStyle.copy(fontSize = 13.sp),
@@ -318,17 +381,7 @@ private fun IssueCard(
                 val word = issue.dictionaryWord
                 if (word != null && onAddWord != null) {
                     if (issue.offerAdd) DictionaryOffer(word, onAdd = onAddWord, onAnswer = onOffer)
-                    else Text(
-                        text = stringResource(R.string.dict_add_to_dictionary),
-                        style = SheetSmallStyle,
-                        color = bw.ink2,
-                        modifier = Modifier
-                            .padding(top = 6.dp)
-                            .clip(BwSmallShape)
-                            .clickable(role = Role.Button, onClick = onAddWord)
-                            .heightIn(min = 32.dp)
-                            .padding(vertical = 8.dp)
-                    )
+                    else if (!compact) AddWordLink(onAddWord, Modifier.padding(top = 6.dp))
                 }
                 if (onPick != null) {
                     // A misspelt word: the user picks one of up to three spellings, best first.
@@ -345,7 +398,7 @@ private fun IssueCard(
                         }
                     }
                 }
-                Row(
+                if (!compact) Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = 10.dp),
@@ -362,6 +415,21 @@ private fun IssueCard(
             }
         }
     }
+}
+
+/** The quiet "Add to dictionary" text button on a card. */
+@Composable
+private fun AddWordLink(onAddWord: () -> Unit, modifier: Modifier = Modifier) {
+    Text(
+        text = stringResource(R.string.dict_add_to_dictionary),
+        style = SheetSmallStyle,
+        color = bw.ink2,
+        modifier = modifier
+            .clip(BwSmallShape)
+            .clickable(role = Role.Button, onClick = onAddWord)
+            .heightIn(min = 32.dp)
+            .padding(vertical = 8.dp)
+    )
 }
 
 /**

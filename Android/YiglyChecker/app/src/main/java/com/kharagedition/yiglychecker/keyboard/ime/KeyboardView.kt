@@ -74,6 +74,7 @@ import com.kharagedition.yiglychecker.R
 import com.kharagedition.yiglychecker.assistant.AssistantTab
 import com.kharagedition.yiglychecker.keyboard.core.KeyAction
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardPage
+import com.kharagedition.yiglychecker.keyboard.core.KeyboardSizing
 import com.kharagedition.yiglychecker.keyboard.core.Suggestion
 import com.kharagedition.yiglychecker.keyboard.core.TypingEngine
 import com.kharagedition.yiglychecker.keyboard.layout.KeySpec
@@ -87,6 +88,7 @@ import com.kharagedition.yiglychecker.ui.theme.bw
 // Port of iOS/Keyboard/Views/KeyboardRootView.swift and the drawing half of KeyPopup.swift.
 
 object KeyboardMetrics {
+    /** Portrait; the keyboard draws with [KeyboardSizing], which is shorter in landscape. */
     val barHeight = 44.dp
     /** Room for five rows (the Tibetan letter page); four-row pages get taller keys. */
     val keysHeight = (47 * 5 + 8).dp
@@ -160,6 +162,9 @@ fun KeyboardScreen(model: KeyboardModel, assistant: KeyboardAssistant, dark: Boo
     YiglyTheme(darkTheme = dark) {
         CompositionLocalProvider(LocalKeyboardColors provides colors) {
             var rootCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
+            val sizing = keyboardSizing(model)
+            val barHeight = sizing.barHeight.dp
+            val bodyHeight = sizing.bodyHeight.dp
             // The IME window reaches under the navigation bar, where Android draws its own keyboard
             // buttons (hide, switch keyboard): keep the keys above them.
             Box(
@@ -167,15 +172,15 @@ fun KeyboardScreen(model: KeyboardModel, assistant: KeyboardAssistant, dark: Boo
                     .fillMaxWidth()
                     .background(if (model.showingAssistant) bwColors.panel else colors.keyboardBackground)
                     .padding(bottom = keyboardBottomInset())
-                    .height(KeyboardMetrics.barHeight + bodyHeight(model))
+                    .height(barHeight + bodyHeight)
                     .onGloballyPositioned { rootCoordinates = it }
             ) {
                 Column(Modifier.fillMaxSize()) {
-                    TopBar(model, assistant, Modifier.height(KeyboardMetrics.barHeight))
-                    Box(Modifier.fillMaxWidth().height(bodyHeight(model))) {
+                    TopBar(model, assistant, Modifier.height(barHeight), compact = sizing.isLandscape)
+                    Box(Modifier.fillMaxWidth().height(bodyHeight)) {
                         when {
                             model.showingAssistant ->
-                                KeyboardAssistantPanel(assistant, onUpgrade = onUpgrade, onClose = {
+                                KeyboardAssistantPanel(assistant, compact = sizing.isLandscape, onUpgrade = onUpgrade, onClose = {
                                     // Same as the ✨ toggle: the panel's text and results go too.
                                     model.showingAssistant = false
                                     assistant.panelClosed()
@@ -200,7 +205,7 @@ fun KeyboardScreen(model: KeyboardModel, assistant: KeyboardAssistant, dark: Boo
                                 onLetters = { model.showingEmoji = false },
                                 lettersLabel = if (model.script == TypingEngine.Script.TIBETAN) "\u0F40\u0F41\u0F42" else "ABC"
                             )
-                            else -> KeysView(model, rootCoordinates)
+                            else -> KeysView(model, sizing, rootCoordinates)
                         }
                     }
                 }
@@ -213,7 +218,7 @@ fun KeyboardScreen(model: KeyboardModel, assistant: KeyboardAssistant, dark: Boo
 // MARK: - Top bar: Yigly button + suggestions / Wylie preview / feature tabs
 
 @Composable
-private fun TopBar(model: KeyboardModel, assistant: KeyboardAssistant, modifier: Modifier) {
+private fun TopBar(model: KeyboardModel, assistant: KeyboardAssistant, modifier: Modifier, compact: Boolean) {
     val showing = model.showingAssistant
     val bwColors = bw
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -246,7 +251,7 @@ private fun TopBar(model: KeyboardModel, assistant: KeyboardAssistant, modifier:
         }
         Box(Modifier.weight(1f).fillMaxHeight()) {
             when {
-                showing -> FeatureTabs(assistant)
+                showing -> FeatureTabs(assistant, compact)
                 model.wylieBuffer.isNotEmpty() -> WyliePreview(model.wylieBuffer, model.wyliePreview)
                 else -> SuggestionStrip(model)
             }
@@ -283,45 +288,38 @@ private fun BarButton(icon: androidx.compose.ui.graphics.vector.ImageVector, des
     ) { Icon(icon, contentDescription = null, tint = kb.secondary, modifier = Modifier.size(22.dp)) }
 }
 
-/** A letter row: 50 dp times the "Keyboard height" setting (Short 0.82, Normal 1, Tall 1.14). */
-private fun rowHeight(model: KeyboardModel): androidx.compose.ui.unit.Dp = 50.dp * model.heightScale
-
-/** The number row is 82% of a letter row. */
-private fun numberRowHeight(model: KeyboardModel): androidx.compose.ui.unit.Dp = rowHeight(model) * 0.82f
-
-/** Height under the top bar: the keys, or the ✨ panel (taller, see [KeyboardMetrics.assistantExtra]). */
-private fun bodyHeight(model: KeyboardModel): androidx.compose.ui.unit.Dp =
-    keysHeight(model) + if (model.showingAssistant) KeyboardMetrics.assistantExtra else 0.dp
-
 /** The page shows the number row on top. */
 private fun hasNumberRow(model: KeyboardModel): Boolean = model.numberRow && model.page == KeyboardPage.LETTERS
 
-/** Height of the page's own rows: letter rows, the number row when shown, and 8 dp of padding. */
-private fun pageHeight(model: KeyboardModel): androidx.compose.ui.unit.Dp {
-    val rows = model.rows.size
-    val letterRows = if (hasNumberRow(model)) rows - 1 else rows
-    return rowHeight(model) * letterRows + (if (hasNumberRow(model)) numberRowHeight(model) else 0.dp) + 8.dp
-}
-
 /**
- * Height of the keys area: at least the letter page's (every Tibetan page has five rows, English
- * four, plus the number row when on), so 123 and the symbols keep the keyboard's shape and get
- * taller keys instead. The emoji page and the ✨ panel keep at least the five-row height.
+ * The keyboard's heights for what is on screen now ([KeyboardSizing]): rows of 50 dp times the
+ * "Keyboard height" setting in portrait; compact rows and a cap of half the screen in landscape.
  */
-private fun keysHeight(model: KeyboardModel): androidx.compose.ui.unit.Dp {
-    val letters = model.letterPageRowCount
-    val letterPage = rowHeight(model) * (if (model.numberRow) letters - 1 else letters) +
-        (if (model.numberRow) numberRowHeight(model) else 0.dp) + 8.dp
-    val keys = maxOf(pageHeight(model), letterPage)
-    if (!model.showingAssistant && !model.showingEmoji && !model.showingClipboard) return keys
-    return maxOf(keys, rowHeight(model) * 5 + 8.dp)
+@Composable
+private fun keyboardSizing(model: KeyboardModel): KeyboardSizing {
+    val configuration = androidx.compose.ui.platform.LocalConfiguration.current
+    val landscape = configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+    return KeyboardSizing(
+        scale = model.heightScale,
+        numberRow = model.numberRow,
+        pageRows = model.rows.size,
+        pageHasNumberRow = hasNumberRow(model),
+        letterPageRows = model.letterPageRowCount - if (model.numberRow) 1 else 0,
+        body = when {
+            model.showingAssistant -> KeyboardSizing.Body.ASSISTANT
+            model.showingClipboard -> KeyboardSizing.Body.CLIPBOARD
+            model.showingEmoji -> KeyboardSizing.Body.EMOJI
+            else -> KeyboardSizing.Body.KEYS
+        },
+        landscapeScreenHeight = if (landscape) configuration.screenHeightDp.toFloat() else null
+    )
 }
 
 @Composable
 private fun SuggestionStrip(model: KeyboardModel) = BoxWithConstraints(Modifier.fillMaxSize()) {
     val colors = kb
     val density = LocalDensity.current
-    val barHeight = with(density) { KeyboardMetrics.barHeight.toPx() }
+    val barHeight = with(density) { maxHeight.toPx() }
     val cellWidth = with(density) { (maxWidth / 3 - 8.dp).toPx() }
     // The suggestions share one measured size and baseline, like the keys.
     val band = remember(model.suggestions, barHeight, cellWidth) {
@@ -383,7 +381,7 @@ private fun WyliePreview(latin: String, tibetan: String) {
 
 /** Review · Rewrite · Humanize · Translate. Selected: `ink` text with a 2 dp `ink` underline; others `ink-3`. */
 @Composable
-private fun FeatureTabs(assistant: KeyboardAssistant) {
+private fun FeatureTabs(assistant: KeyboardAssistant, compact: Boolean) {
     val tab by assistant.controller.tab.collectAsState()
     val bwColors = bw
     Column(Modifier.fillMaxSize()) {
@@ -402,7 +400,8 @@ private fun FeatureTabs(assistant: KeyboardAssistant) {
                         .semantics { role = Role.Tab; this.selected = selected },
                     verticalArrangement = Arrangement.Bottom
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 8.dp)) {
+                    // A thinner bar in landscape: less room around the label.
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = if (compact) 5.dp else 8.dp)) {
                         Text(
                             androidx.compose.ui.res.stringResource(t.labelRes()),
                             fontSize = 14.sp,
@@ -426,20 +425,22 @@ private fun FeatureTabs(assistant: KeyboardAssistant) {
 // MARK: - Keys
 
 @Composable
-private fun KeysView(model: KeyboardModel, rootCoordinates: LayoutCoordinates?) {
+private fun KeysView(model: KeyboardModel, sizing: KeyboardSizing, rootCoordinates: LayoutCoordinates?) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val rows = model.rows
         val unit = (maxWidth - KeyboardMetrics.sidePadding * 2) / 10
         val numberRow = hasNumberRow(model)
         // A page with fewer rows than the letter page stretches its rows to the same height.
-        val stretch = ((maxHeight - 8.dp) / (pageHeight(model) - 8.dp)).coerceAtLeast(1f)
-        val rowH = rowHeight(model) * stretch
-        val numH = numberRowHeight(model) * stretch
+        val stretch = ((maxHeight - 8.dp) / (sizing.pageHeight.dp - 8.dp)).coerceAtLeast(1f)
+        val rowH = sizing.rowHeight.dp * stretch
+        val numH = sizing.numberRowHeight.dp * stretch
+        val inset = sizing.keyVerticalInset.dp
         val density = LocalDensity.current
         val containerWidth = with(density) { maxWidth.toPx() }
         model.press.density = density.density
-        // The key face: the slot minus 5 dp top and bottom and the 1 dp shadow; 3 dp each side.
-        fun faceHeight(h: androidx.compose.ui.unit.Dp) = with(density) { (h - 11.dp).toPx() }
+        // The key face: the slot minus the inset top and bottom (5 dp, 3 dp in landscape) and the
+        // 1 dp shadow; 3 dp each side.
+        fun faceHeight(h: androidx.compose.ui.unit.Dp) = with(density) { (h - inset * 2 - 1.dp).toPx() }
         fun faceWidth(key: KeySpec) = with(density) { (unit * key.width.toFloat() - KeyboardMetrics.keySpacing).toPx() }
         // One measured size and baseline for every Tibetan letter key of the page, and one for the
         // number row (the approved design: every glyph inside its key, one head line, text follows
@@ -461,7 +462,7 @@ private fun KeysView(model: KeyboardModel, rootCoordinates: LayoutCoordinates?) 
                 val face = faceHeight(h)
                 Row(Modifier.fillMaxWidth().height(h), horizontalArrangement = Arrangement.Center) {
                     for (key in row) {
-                        KeyButton(key, model, rootCoordinates, containerWidth, band, face, Modifier.width(unit * key.width.toFloat()).fillMaxHeight())
+                        KeyButton(key, model, rootCoordinates, containerWidth, band, face * sizing.labelScale, inset, Modifier.width(unit * key.width.toFloat()).fillMaxHeight())
                     }
                 }
             }
@@ -470,7 +471,7 @@ private fun KeysView(model: KeyboardModel, rootCoordinates: LayoutCoordinates?) 
 }
 
 @Composable
-private fun KeyButton(key: KeySpec, model: KeyboardModel, rootCoordinates: LayoutCoordinates?, containerWidth: Float, band: TibetanBand, facePx: Float, modifier: Modifier) {
+private fun KeyButton(key: KeySpec, model: KeyboardModel, rootCoordinates: LayoutCoordinates?, containerWidth: Float, band: TibetanBand, facePx: Float, verticalInset: androidx.compose.ui.unit.Dp, modifier: Modifier) {
     val colors = kb
     var pressed by remember { mutableStateOf(false) }
     var frame by remember { mutableStateOf(Rect.Zero) }
@@ -496,7 +497,7 @@ private fun KeyButton(key: KeySpec, model: KeyboardModel, rootCoordinates: Layou
 
     Box(
         modifier
-            .padding(horizontal = KeyboardMetrics.keySpacing / 2, vertical = 5.dp)
+            .padding(horizontal = KeyboardMetrics.keySpacing / 2, vertical = verticalInset)
             .pointerInput(key.id) {
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)

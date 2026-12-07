@@ -25,6 +25,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -51,6 +52,13 @@ import com.kharagedition.yiglychecker.ui.theme.CardShape
 import com.kharagedition.yiglychecker.ui.theme.PrimaryButton
 import com.kharagedition.yiglychecker.ui.theme.bw
 import com.kharagedition.yiglychecker.ui.theme.textStyleFor
+
+/**
+ * True where the tabs get little height (the keyboard's ✨ panel in landscape, ~40 % of a phone's
+ * short side): controls take one row, the header scrolls with the results, and less room is kept
+ * empty, so the results scroll and the main buttons (Accept all, Use, Copy) stay on screen.
+ */
+val LocalAssistantCompact = staticCompositionLocalOf { false }
 
 /** The small blue rounded square with a "Y" that stands for the app (login, home; not the sheet). */
 @Composable
@@ -187,7 +195,25 @@ fun ResultCard(
         .background(bw.panel)
         .border(if (selected) 1.5.dp else 1.dp, if (selected) bw.ink else bw.line, BwSmallShape)
     val clickable = if (onClick != null) Modifier.selectable(selected = selected, role = Role.RadioButton, onClick = onClick) else Modifier
-    Column(base.then(clickable).padding(horizontal = 14.dp, vertical = 12.dp), content = content)
+    val vertical = if (LocalAssistantCompact.current) 8.dp else 12.dp
+    Column(base.then(clickable).padding(horizontal = 14.dp, vertical = vertical), content = content)
+}
+
+/**
+ * A result's text and its 👍 / 👎: the thumbs under the text, or (compact) beside it, so the card is a
+ * row shorter and the result fits above the pinned buttons.
+ */
+@Composable
+fun ColumnScope.ResultBody(text: @Composable (Modifier) -> Unit, thumbs: @Composable (Modifier) -> Unit) {
+    if (LocalAssistantCompact.current) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+            text(Modifier.weight(1f))
+            thumbs(Modifier)
+        }
+    } else {
+        text(Modifier)
+        thumbs(Modifier.align(Alignment.End))
+    }
 }
 
 /**
