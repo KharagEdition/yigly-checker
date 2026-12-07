@@ -28,9 +28,23 @@ object AiBar {
     val DEFAULT = listOf(AiAction.CHECK, AiAction.REWRITE, AiAction.TRANSLATE)
     private const val SEPARATOR = ","
 
-    /** A saved list: unknown and repeated names dropped, at most [MAX]. Never saved: [DEFAULT]. */
-    fun parse(raw: String?): List<AiAction> {
-        if (raw == null) return DEFAULT
+    /**
+     * The buttons before the user chose any: [DEFAULT], with the setup answer to "What do you want
+     * help with most?" ([KeyboardSettings.Key.HELP_FOCUS]: spelling, tone or translate) first.
+     */
+    fun defaultFor(helpFocus: String?): List<AiAction> {
+        val first = when (helpFocus) {
+            "spelling" -> AiAction.CHECK
+            "tone" -> AiAction.REWRITE
+            "translate" -> AiAction.TRANSLATE
+            else -> return DEFAULT
+        }
+        return listOf(first) + DEFAULT.filter { it != first }
+    }
+
+    /** A saved list: unknown and repeated names dropped, at most [MAX]. Never saved: [default]. */
+    fun parse(raw: String?, default: List<AiAction> = DEFAULT): List<AiAction> {
+        if (raw == null) return default
         return raw.split(SEPARATOR).mapNotNull { AiAction.fromRaw(it.trim()) }.distinct().take(MAX)
     }
 
@@ -42,4 +56,26 @@ object AiBar {
 
     /** Names next to the icons only when the bar has no words to show. */
     fun showsLabels(suggestionCount: Int): Boolean = suggestionCount == 0
+
+    // MARK: - Choose your AI buttons (A3)
+
+    /** The actions not in the bar, in the panel's usual order, for the chooser's "More" list. */
+    fun others(chosen: List<AiAction>): List<AiAction> = AiAction.entries.filter { it !in chosen }
+
+    /** Adds [action] at the end; unchanged when it is there already or the bar is full. */
+    fun add(chosen: List<AiAction>, action: AiAction): List<AiAction> =
+        if (action in chosen || chosen.size >= MAX) chosen else chosen + action
+
+    fun remove(chosen: List<AiAction>, action: AiAction): List<AiAction> = chosen - action
+
+    /** Moves the button at [from] to [to] (drag handle, or the move up/down actions). Out of range: unchanged. */
+    fun move(chosen: List<AiAction>, from: Int, to: Int): List<AiAction> {
+        if (from !in chosen.indices || to !in chosen.indices || from == to) return chosen
+        val list = chosen.toMutableList()
+        list.add(to, list.removeAt(from))
+        return list
+    }
+
+    /** The ✨ panel's tabs: the user's buttons first, in their order, then the rest. */
+    fun panelOrder(chosen: List<AiAction>): List<AiAction> = chosen.distinct() + others(chosen)
 }

@@ -26,6 +26,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material3.AlertDialog
@@ -70,6 +71,7 @@ import com.kharagedition.yiglychecker.keyboard.core.KeyboardSizing
 import com.kharagedition.yiglychecker.keyboard.core.KeyTextSize
 import com.kharagedition.yiglychecker.keyboard.core.TypingEngine
 import com.kharagedition.yiglychecker.keyboard.ime.KeyboardEngines
+import com.kharagedition.yiglychecker.keyboard.ime.labelRes
 import com.kharagedition.yiglychecker.keyboard.ime.isYiglyKeyboardEnabled
 import com.kharagedition.yiglychecker.keyboard.ime.isYiglyKeyboardSelected
 import com.kharagedition.yiglychecker.presentation.components.YiglyButton
@@ -109,6 +111,17 @@ fun KeyboardSetupScreen(onBackClick: () -> Unit) {
     var clipboardLimit by remember { mutableStateOf(settings.clipboardLimit) }
     var confirmClear by remember { mutableStateOf(false) }
     var tryText by remember { mutableStateOf("") }
+    var aiButtons by remember { mutableStateOf(settings.aiButtons) }
+    var choosingAiButtons by remember { mutableStateOf(false) }
+
+    // "AI buttons" (A3) opens over this screen (no navigation route: back returns here).
+    if (choosingAiButtons) {
+        AiButtonsScreen(settings) {
+            aiButtons = settings.aiButtons
+            choosingAiButtons = false
+        }
+        return
+    }
 
     // Back from the system settings or the keyboard picker: the ticks may have changed.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
@@ -216,6 +229,12 @@ fun KeyboardSetupScreen(onBackClick: () -> Unit) {
                     Divider()
                     SwitchRow(stringResource(R.string.kb_setting_auto_capitalize), stringResource(R.string.kb_setting_auto_capitalize_desc), autoCapitalize) {
                         autoCapitalize = it; settings.autoCapitalize = it
+                    }
+                    Divider()
+                    val none = stringResource(R.string.kb_ai_buttons_off)
+                    val names = aiButtons.map { stringResource(it.labelRes()) }
+                    NavigationRow(stringResource(R.string.kb_ai_buttons_title), if (names.isEmpty()) none else names.joinToString(" · ")) {
+                        choosingAiButtons = true
                     }
                     Divider()
                     SwitchRow(stringResource(R.string.kb_setting_sound), null, sound) { sound = it; settings.keySound = it }
@@ -455,6 +474,21 @@ private fun SetupStep(number: Int, text: String, done: Boolean?, status: String?
                     color = if (done == true) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
+    }
+}
+
+/** A row that opens another screen, with what is chosen there under its title. */
+@Composable
+private fun NavigationRow(title: String, value: String, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            Text(value, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

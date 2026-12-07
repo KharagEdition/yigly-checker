@@ -90,5 +90,18 @@
     <string name="kb_cd_assistant">Yigly རོགས་པ།</string>
     <string name="kb_cd_undo_ai">ལག་རོགས་པས་བཟོས་པའི་འགྱུར་བ་ཕྱིར་ལྡོག</string>
     <string name="kb_cd_voice">སྐད་ཀྱིས་ཡི་གེ་འབྲི།</string>
+    <string name="kb_ai_buttons_title">AI མཐེབ།</string>
+    <string name="kb_ai_buttons_desc">མཐེབ་གཞོང་གི་གྲོས་འགོའི་ཐིག་ཁྲམ་ནང་བྱ་བ་གང་འཇོག་དགོས་དང་དེའི་གོ་རིམ་འདེམས། གོ་རིམ་དེ་ཉིད་ ✨ ངོས་ལེབ་ཀྱི་ཐོག་མར་ཡོད།</string>
+    <string name="kb_ai_buttons_in_bar">ཐིག་ཁྲམ་ནང་།</string>
+    <string name="kb_ai_buttons_more">བྱ་བ་གཞན།</string>
+    <string name="kb_ai_buttons_none">མཐེབ་མེད། ཐིག་ཁྲམ་ནང་ཚིག་ཁོ་ན་མངོན། ལག་རོགས་ཆེད་ ✨ ལ་མནན།</string>
+    <string name="kb_ai_buttons_off">མེད།</string>
+    <string name="kb_ai_buttons_limit">ཐིག་ཁྲམ་ནང་ཆེས་མང་ %1$d འཇོག་ཐུབ། གཞན་ཞིག་སྣོན་ན་གཅིག་ཕྱིར་འཐེན།</string>
+    <string name="kb_ai_buttons_privacy">མཐེབ་ཀྱིས་ ✨ ངོས་ལེབ་ཁ་ཕྱེ་ནས་ས་སྒོ་འདིའི་ཡི་གེའི་ཐོག་བྱ་བ་དེ་འགོ་འཛུགས། ཁྱེད་ཀྱིས་མ་མནན་གོང་ཅི་ཡང་མི་གཏོང་། གསང་གྲངས་དང་སྒེར་གྱི་ས་སྒོར་མཐེབ་དེ་དག་ནམ་ཡང་མི་མངོན།</string>
+    <string name="kb_cd_add_button">%1$s སྣོན།</string>
+    <string name="kb_cd_remove_button">%1$s ཕྱིར་འཐེན།</string>
+    <string name="kb_cd_drag">གོ་རིམ་བསྒྱུར་ཆེད་འཐེན།</string>
+    <string name="kb_cd_move_up">གོང་དུ་སྤོ།</string>
+    <string name="kb_cd_move_down">འོག་ཏུ་སྤོ།</string>
     <string name="kb_cd_emoji">Emoji</string>
 </resources>

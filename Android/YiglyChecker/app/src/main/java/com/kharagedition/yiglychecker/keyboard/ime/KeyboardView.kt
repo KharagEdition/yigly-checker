@@ -31,10 +31,6 @@ import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.EmojiEmotions
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.AutoFixHigh
-import androidx.compose.material.icons.filled.Face
-import androidx.compose.material.icons.filled.Spellcheck
-import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.Keyboard
@@ -264,7 +260,11 @@ private fun TopBar(model: KeyboardModel, assistant: KeyboardAssistant, modifier:
         }
         Box(Modifier.weight(1f).fillMaxHeight()) {
             when {
-                showing -> FeatureTabs(assistant, compact)
+                showing -> {
+                    // The user's buttons first; every other tab after them, including tabs added later.
+                    val first = model.panelTabs.map { it.tab }
+                    FeatureTabs(assistant, compact, first + AssistantTab.entries.filter { it !in first })
+                }
                 model.wylieBuffer.isNotEmpty() -> WyliePreview(model.wylieBuffer, model.wyliePreview)
                 else -> Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
                     val buttons = model.shownAiButtons
@@ -344,23 +344,6 @@ private fun AiButtons(buttons: List<AiAction>, showLabels: Boolean, onTap: (AiAc
         }
     }
 }
-
-/** The ✨ panel tab an AI button opens. */
-private val AiAction.tab: AssistantTab
-    get() = when (this) {
-        AiAction.CHECK -> AssistantTab.REVIEW
-        AiAction.REWRITE -> AssistantTab.REWRITE
-        AiAction.HUMANIZE -> AssistantTab.HUMANIZE
-        AiAction.TRANSLATE -> AssistantTab.TRANSLATE
-    }
-
-private val AiAction.icon: androidx.compose.ui.graphics.vector.ImageVector
-    get() = when (this) {
-        AiAction.CHECK -> Icons.Filled.Spellcheck
-        AiAction.REWRITE -> Icons.Filled.AutoFixHigh
-        AiAction.HUMANIZE -> Icons.Filled.Face
-        AiAction.TRANSLATE -> Icons.Filled.Translate
-    }
 
 /** A small icon button at the end of the bar (emoji, settings), as on Gboard's toolbar. */
 @Composable
@@ -489,9 +472,9 @@ private fun WyliePreview(latin: String, tibetan: String) {
     }
 }
 
-/** Review · Rewrite · Humanize · Translate. Selected: `ink` text with a 2 dp `ink` underline; others `ink-3`. */
+/** The panel tabs, the user's bar buttons first (A3). Selected: `ink` text with a 2 dp `ink` underline; others `ink-3`. */
 @Composable
-private fun FeatureTabs(assistant: KeyboardAssistant, compact: Boolean) {
+private fun FeatureTabs(assistant: KeyboardAssistant, compact: Boolean, order: List<AssistantTab>) {
     val tab by assistant.controller.tab.collectAsState()
     val bwColors = bw
     Column(Modifier.fillMaxSize()) {
@@ -500,7 +483,7 @@ private fun FeatureTabs(assistant: KeyboardAssistant, compact: Boolean) {
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalAlignment = Alignment.Bottom
         ) {
-            AssistantTab.entries.forEach { t ->
+            order.forEach { t ->
                 val selected = t == tab
                 Column(
                     Modifier
