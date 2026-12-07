@@ -42,6 +42,9 @@ class KeyboardSettings(val store: KeyValueStore) {
         const val DOUBLE_SPACE_PERIOD = "doubleSpacePeriod"
         const val BACKSPACE_UNDOES_AUTOCORRECT = "backspaceUndoesAutocorrect"
         const val AUTO_CAPITALIZE = "autoCapitalize"
+        // Clipboard choices (Android first).
+        const val CLIPBOARD_KEEP = "clipboardKeep"
+        const val CLIPBOARD_LIMIT = "clipboardLimit"
     }
 
     /** The script the keyboard opens with. The keyboard also saves the last one used here. */
@@ -90,6 +93,16 @@ class KeyboardSettings(val store: KeyValueStore) {
         get() = store.getBoolean(Key.CLIPBOARD_HISTORY) ?: true
         set(value) = store.putBoolean(Key.CLIPBOARD_HISTORY, value)
 
+    /** How long an unpinned clip stays in the 📋 list. Default one hour, as before the choice existed. */
+    var clipboardKeep: ClipboardKeep
+        get() = ClipboardKeep.fromRaw(store.getString(Key.CLIPBOARD_KEEP))
+        set(value) = store.putString(Key.CLIPBOARD_KEEP, value.raw)
+
+    /** How many unpinned clips the 📋 list keeps: one of [CLIPBOARD_LIMITS]. */
+    var clipboardLimit: Int
+        get() = store.getString(Key.CLIPBOARD_LIMIT)?.toIntOrNull()?.takeIf { it in CLIPBOARD_LIMITS } ?: DEFAULT_CLIPBOARD_LIMIT
+        set(value) = store.putString(Key.CLIPBOARD_LIMIT, value.takeIf { it in CLIPBOARD_LIMITS }?.toString())
+
     /** English: two spaces after a word type ". " (Tibetan's second space turns a tsheg into a space either way). */
     var doubleSpacePeriod: Boolean
         get() = store.getBoolean(Key.DOUBLE_SPACE_PERIOD) ?: true
@@ -117,7 +130,20 @@ class KeyboardSettings(val store: KeyValueStore) {
 
     companion object {
         const val RECENT_EMOJI_LIMIT = 32
+        val CLIPBOARD_LIMITS = listOf(10, 25, 50)
+        const val DEFAULT_CLIPBOARD_LIMIT = 25
         private const val EMOJI_SEPARATOR = "\n"
+    }
+}
+
+/** How long the 📋 list keeps an unpinned clip; null [millis] = until the user deletes it. */
+enum class ClipboardKeep(val raw: String, val millis: Long?) {
+    HOUR("hour", 60 * 60 * 1000L),
+    DAY("day", 24 * 60 * 60 * 1000L),
+    UNTIL_DELETED("forever", null);
+
+    companion object {
+        fun fromRaw(raw: String?): ClipboardKeep = entries.firstOrNull { it.raw == raw } ?: HOUR
     }
 }
 

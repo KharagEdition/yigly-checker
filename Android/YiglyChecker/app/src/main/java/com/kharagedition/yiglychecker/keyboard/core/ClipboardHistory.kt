@@ -7,8 +7,10 @@ import com.google.gson.reflect.TypeToken
  * Text copied while the keyboard was the phone's keyboard, newest first, for the 📋 panel.
  *
  * Kept on the phone only, in the keyboard's own preferences. Like Gboard, an item is dropped an
- * hour after it was copied unless it is pinned, so passwords and codes do not stay around; the
- * keyboard also skips clips the copying app marks as sensitive.
+ * hour after it was copied unless it is pinned, so passwords and codes do not stay around; the user
+ * may choose a day or "until deleted" instead ([KeyboardSettings.clipboardKeep]) and how many items
+ * are kept ([KeyboardSettings.clipboardLimit]). The keyboard also skips clips the copying app marks
+ * as sensitive.
  */
 class ClipboardHistory(private val store: KeyValueStore, private val now: () -> Long = System::currentTimeMillis) {
 
@@ -21,12 +23,33 @@ class ClipboardHistory(private val store: KeyValueStore, private val now: () -> 
             return live.filter { it.pinned } + live.filter { !it.pinned }
         }
 
-    /** Deletes unpinned items older than an hour from storage. Returns what is left. */
+    /**
+     * Deletes expired unpinned items, and the oldest unpinned ones over the limit, from storage.
+     * Returns what is left. Choices are read each time, so a shorter time or a lower limit chosen
+     * in the app applies the next time the list is read.
+     */
     fun pruneExpired(): List<Item> {
         val all = load()
-        val live = all.filter { it.pinned || now() - it.time < EXPIRY_MILLIS }
+        val live = keep(all)
         if (live.size != all.size) save(live)
         return live
+    }
+
+    private val settings = KeyboardSettings(store)
+
+    private fun isLive(item: Item): Boolean {
+        if (item.pinned) return true
+        val expiry = settings.clipboardKeep.millis ?: return true
+        return now() - item.time < expiry
+    }
+
+    /**
+     * Pinned items, then the newest unpinned ones up to the limit, newest first. Sorted by time, not
+     * stored order: an item unpinned in place must not push a newer clip out.
+     */
+    private fun keep(items: List<Item>): List<Item> {
+        val live = items.filter { isLive(it) }
+        return live.filter { it.pinned } + live.filter { !it.pinned }.sortedByDescending { it.time }.take(settings.clipboardLimit)
     }
 
     /** Records a copy. Blank text is ignored; copying the same text again moves it to the top. */
@@ -35,9 +58,8 @@ class ClipboardHistory(private val store: KeyValueStore, private val now: () -> 
         val clipped = text.take(MAX_LENGTH)
         val existing = load()
         val pinned = existing.firstOrNull { it.text == clipped }?.pinned ?: false
-        val rest = existing.filter { it.text != clipped && (it.pinned || now() - it.time < EXPIRY_MILLIS) }
-        val unpinned = rest.filter { !it.pinned }.take(MAX_ITEMS - 1)
-        save(listOf(Item(clipped, now(), pinned)) + rest.filter { it.pinned } + unpinned)
+        val rest = existing.filter { it.text != clipped }
+        save(keep(listOf(Item(clipped, now(), pinned)) + rest.filter { it.pinned } + rest.filter { !it.pinned }))
     }
 
     fun setPinned(text: String, pinned: Boolean) =
@@ -45,7 +67,7 @@ class ClipboardHistory(private val store: KeyValueStore, private val now: () -> 
 
     fun remove(text: String) = save(load().filter { it.text != text })
 
-    /** Removes everything, pinned items too (clipboard history turned off). */
+    /** Removes everything, pinned items too (clipboard history turned off, or "Clear all" in settings). */
     fun clearAll() = save(emptyList())
 
     /** Removes everything that is not pinned. */
@@ -64,9 +86,9 @@ class ClipboardHistory(private val store: KeyValueStore, private val now: () -> 
 
     companion object {
         const val KEY = "clipboardHistory"
-        const val MAX_ITEMS = 20
         const val MAX_LENGTH = 5_000
-        const val EXPIRY_MILLIS = 60 * 60 * 1000L
+        /** The default keep time (one hour). */
+        val EXPIRY_MILLIS: Long = ClipboardKeep.HOUR.millis!!
         private val gson = Gson()
         private val listType = object : TypeToken<List<Item>>() {}.type
     }

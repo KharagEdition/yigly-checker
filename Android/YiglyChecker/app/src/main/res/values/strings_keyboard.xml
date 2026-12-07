@@ -50,7 +50,16 @@
     <string name="kb_setting_key_preview">Key preview</string>
     <string name="kb_setting_key_preview_desc">Show a larger letter above the key you press.</string>
     <string name="kb_setting_clipboard">Clipboard history</string>
-    <string name="kb_setting_clipboard_desc">Tap 📋 in the keyboard to paste something you copied. Items stay on this phone for an hour unless you pin them. Off clears the list.</string>
+    <string name="kb_setting_clipboard_desc">Tap 📋 in the keyboard to paste something you copied. Items stay on this phone only. Off clears the list.</string>
+    <string name="kb_setting_clipboard_keep">Keep copied items for</string>
+    <string name="kb_clipboard_keep_hour">1 hour</string>
+    <string name="kb_clipboard_keep_day">1 day</string>
+    <string name="kb_clipboard_keep_forever">Until deleted</string>
+    <string name="kb_clipboard_keep_forever_warning">Copied passwords and codes stay too, unless the app you copied from marks them private. Remove them yourself, or choose 1 hour.</string>
+    <string name="kb_setting_clipboard_limit">Items kept</string>
+    <string name="kb_clipboard_clear_all">Clear all</string>
+    <string name="kb_clipboard_clear_all_title">Clear the clipboard list?</string>
+    <string name="kb_clipboard_clear_all_desc">Every copied item is removed from this phone, pinned items too.</string>
     <string name="kb_private_field">Yigly is off in password and private fields. Nothing here is read or sent.</string>
     <string name="kb_sign_in_first">Open the Yigly Checker app and sign in. The keyboard uses the same account.</string>
 
@@ -58,6 +67,8 @@
     <string name="kb_clipboard_title">Clipboard</string>
     <string name="kb_clipboard_clear">Clear</string>
     <string name="kb_clipboard_empty">Copy text in any app and it shows up here for an hour. Pin an item to keep it.</string>
+    <string name="kb_clipboard_empty_day">Copy text in any app and it shows up here for a day. Pin an item to keep it.</string>
+    <string name="kb_clipboard_empty_forever">Copy text in any app and it shows up here until you remove it.</string>
     <string name="kb_clipboard_off">Clipboard history is off. Turn it on in Yigly › Keyboard settings.</string>
     <string name="kb_cd_delete">Delete</string>
     <string name="kb_cd_paste">Paste %1$s</string>

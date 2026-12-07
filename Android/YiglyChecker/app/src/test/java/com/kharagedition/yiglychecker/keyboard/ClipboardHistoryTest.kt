@@ -2,6 +2,7 @@ package com.kharagedition.yiglychecker.keyboard
 
 import com.kharagedition.yiglychecker.keyboard.core.ClipboardHistory
 import com.kharagedition.yiglychecker.keyboard.core.InMemoryKeyValueStore
+import com.kharagedition.yiglychecker.keyboard.core.KeyboardSettings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -45,10 +46,10 @@ class ClipboardHistoryTest {
     }
 
     @Test
-    fun keepsAtMostTwentyUnpinned() {
-        repeat(25) { history.add("item $it"); clock += 1 }
-        assertEquals(ClipboardHistory.MAX_ITEMS, history.items.size)
-        assertEquals("item 24", texts().first())
+    fun keepsAtMostTheDefaultLimitOfUnpinned() {
+        repeat(30) { history.add("item $it"); clock += 1 }
+        assertEquals(KeyboardSettings.DEFAULT_CLIPBOARD_LIMIT, history.items.size)
+        assertEquals("item 29", texts().first())
     }
 
     @Test

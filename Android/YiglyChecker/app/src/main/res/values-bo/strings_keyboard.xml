@@ -55,7 +55,16 @@
     <string name="kb_setting_key_preview">མཐེབ་སྔོན་ལྟ།</string>
     <string name="kb_setting_key_preview_desc">ཁྱེད་ཀྱིས་མནན་པའི་མཐེབ་ཀྱི་སྟེང་དུ་ཡི་གེ་ཆེ་བ་སྟོན།</string>
     <string name="kb_setting_clipboard">འདྲ་བཤུས་ལོ་རྒྱུས།</string>
-    <string name="kb_setting_clipboard_desc">ཁྱེད་ཀྱིས་འདྲ་བཤུས་བྱས་པ་སྦྱར་ཆེད་མཐེབ་གཞོང་ནང་གི་ 📋 ལ་མནན། ཁྱེད་ཀྱིས་གཟེར་མ་བཏབ་ན་ཁ་པར་འདིར་ཆུ་ཚོད་གཅིག་སྡོད། བཀག་ན་ཐོ་གཙང་སེལ་བྱེད།</string>
+    <string name="kb_setting_clipboard_desc">ཁྱེད་ཀྱིས་འདྲ་བཤུས་བྱས་པ་སྦྱར་ཆེད་མཐེབ་གཞོང་ནང་གི་ 📋 ལ་མནན། ཁ་པར་འདི་ཁོ་ནར་ཉར། བཀག་ན་ཐོ་གཙང་སེལ་བྱེད།</string>
+    <string name="kb_setting_clipboard_keep">འདྲ་བཤུས་ཉར་ཡུན།</string>
+    <string name="kb_clipboard_keep_hour">ཆུ་ཚོད་ ༡</string>
+    <string name="kb_clipboard_keep_day">ཉིན་ ༡</string>
+    <string name="kb_clipboard_keep_forever">མ་བསུབ་བར་དུ།</string>
+    <string name="kb_clipboard_keep_forever_warning">ཁྱེད་ཀྱིས་འདྲ་བཤུས་བྱས་སའི་ཉེར་སྤྱོད་ཀྱིས་སྒེར་དུ་རྟགས་མ་བཀོད་ན་འདྲ་བཤུས་བྱས་པའི་གསང་གྲངས་དང་ཨང་གྲངས་ཀྱང་ཉར། ཁྱེད་རང་གིས་སུབ་པའམ་ཆུ་ཚོད་ ༡ འདེམས།</string>
+    <string name="kb_setting_clipboard_limit">ཉར་གྲངས།</string>
+    <string name="kb_clipboard_clear_all">ཡོངས་རྫོགས་གཙང་སེལ།</string>
+    <string name="kb_clipboard_clear_all_title">འདྲ་བཤུས་ཐོ་གཙང་སེལ་བྱེད་དམ།</string>
+    <string name="kb_clipboard_clear_all_desc">གཟེར་མ་བཏབ་པ་ཚུད་པའི་འདྲ་བཤུས་ཡོངས་རྫོགས་ཁ་པར་འདི་ནས་བསུབ་རྒྱུ་ཡིན།</string>
     <string name="kb_private_field">གསང་ཚིག་དང་སྒེར་གྱི་ས་སྒོའི་ནང་ Yigly བཀག་ཡོད། འདི་ནས་ཅི་ཡང་མི་ཀློག་མི་གཏོང་།</string>
     <string name="kb_sign_in_first">Yigly Checker ཉེར་སྤྱོད་ཁ་ཕྱེ་ནས་ནང་འཛུལ་གནང་། མཐེབ་གཞོང་གིས་ཐོ་ཁོངས་གཅིག་པ་བེད་སྤྱོད་བྱེད།</string>
 
@@ -63,6 +72,8 @@
     <string name="kb_clipboard_title">འདྲ་བཤུས་སྒམ།</string>
     <string name="kb_clipboard_clear">གཙང་སེལ།</string>
     <string name="kb_clipboard_empty">ཉེར་སྤྱོད་གང་རུང་ནང་ཡི་གེ་འདྲ་བཤུས་བྱས་ན་ཆུ་ཚོད་གཅིག་རིང་འདིར་མངོན། ཉར་འདོད་ན་གཟེར་མ་འདེབས།</string>
+    <string name="kb_clipboard_empty_day">ཉེར་སྤྱོད་གང་རུང་ནང་ཡི་གེ་འདྲ་བཤུས་བྱས་ན་ཉིན་གཅིག་རིང་འདིར་མངོན། ཉར་འདོད་ན་གཟེར་མ་འདེབས།</string>
+    <string name="kb_clipboard_empty_forever">ཉེར་སྤྱོད་གང་རུང་ནང་ཡི་གེ་འདྲ་བཤུས་བྱས་ན་ཁྱེད་ཀྱིས་མ་བསུབ་བར་དུ་འདིར་མངོན།</string>
     <string name="kb_clipboard_off">འདྲ་བཤུས་ལོ་རྒྱུས་བཀག་ཡོད། Yigly › མཐེབ་གཞོང་སྒྲིག་འཇུག་ནང་ཁ་ཕྱེ།</string>
     <string name="kb_cd_delete">སུབ།</string>
     <string name="kb_cd_paste">%1$s སྦྱར།</string>

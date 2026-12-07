@@ -27,6 +27,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Keyboard
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -36,6 +37,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -54,6 +56,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.kharagedition.yiglychecker.R
 import com.kharagedition.yiglychecker.keyboard.core.ClipboardHistory
+import com.kharagedition.yiglychecker.keyboard.core.ClipboardKeep
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardHeight
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardSettings
 import com.kharagedition.yiglychecker.keyboard.core.TypingEngine
@@ -90,6 +93,9 @@ fun KeyboardSetupScreen(onBackClick: () -> Unit) {
     var height by remember { mutableStateOf(settings.keyboardHeight) }
     var keyPreview by remember { mutableStateOf(settings.keyPreview) }
     var clipboardHistory by remember { mutableStateOf(settings.clipboardHistory) }
+    var clipboardKeep by remember { mutableStateOf(settings.clipboardKeep) }
+    var clipboardLimit by remember { mutableStateOf(settings.clipboardLimit) }
+    var confirmClear by remember { mutableStateOf(false) }
     var tryText by remember { mutableStateOf("") }
 
     // Back from the system settings or the keyboard picker: the ticks may have changed.
@@ -233,9 +239,69 @@ fun KeyboardSetupScreen(onBackClick: () -> Unit) {
                         clipboardHistory = it; settings.clipboardHistory = it
                         if (!it) ClipboardHistory(settings.store).clearAll()
                     }
+                    if (clipboardHistory) {
+                        Divider()
+                        ChipRow(stringResource(R.string.kb_setting_clipboard_keep)) {
+                            for ((value, label) in listOf(
+                                ClipboardKeep.HOUR to R.string.kb_clipboard_keep_hour,
+                                ClipboardKeep.DAY to R.string.kb_clipboard_keep_day,
+                                ClipboardKeep.UNTIL_DELETED to R.string.kb_clipboard_keep_forever
+                            )) {
+                                ScriptChip(stringResource(label), clipboardKeep == value) {
+                                    clipboardKeep = value; settings.clipboardKeep = value
+                                    ClipboardHistory(settings.store).pruneExpired()
+                                }
+                            }
+                        }
+                        if (clipboardKeep == ClipboardKeep.UNTIL_DELETED) {
+                            // Older apps do not mark copied passwords as private, so they would stay too.
+                            Text(stringResource(R.string.kb_clipboard_keep_forever_warning), style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp))
+                        }
+                        Divider()
+                        ChipRow(stringResource(R.string.kb_setting_clipboard_limit)) {
+                            for (limit in KeyboardSettings.CLIPBOARD_LIMITS) {
+                                ScriptChip(limit.toString(), clipboardLimit == limit) {
+                                    clipboardLimit = limit; settings.clipboardLimit = limit
+                                    ClipboardHistory(settings.store).pruneExpired()
+                                }
+                            }
+                        }
+                        Divider()
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
+                            TextButton(onClick = { confirmClear = true }) {
+                                Text(stringResource(R.string.kb_clipboard_clear_all), color = MaterialTheme.colorScheme.error)
+                            }
+                        }
+                    }
                 }
             }
         }
+    }
+
+    if (confirmClear) {
+        AlertDialog(
+            onDismissRequest = { confirmClear = false },
+            title = { Text(stringResource(R.string.kb_clipboard_clear_all_title)) },
+            text = { Text(stringResource(R.string.kb_clipboard_clear_all_desc)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    ClipboardHistory(settings.store).clearAll()
+                    confirmClear = false
+                }) { Text(stringResource(R.string.kb_clipboard_clear_all), color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = { TextButton(onClick = { confirmClear = false }) { Text(stringResource(R.string.cancel)) } }
+        )
+    }
+}
+
+/** A label with a row of chips under it (choices too long for one line). */
+@Composable
+private fun ChipRow(title: String, chips: @Composable () -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
+        Text(title, style = MaterialTheme.typography.bodyLarge)
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { chips() }
     }
 }
 

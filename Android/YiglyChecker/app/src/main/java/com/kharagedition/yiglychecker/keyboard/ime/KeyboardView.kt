@@ -188,6 +188,7 @@ fun KeyboardScreen(model: KeyboardModel, assistant: KeyboardAssistant, dark: Boo
                             model.showingClipboard -> ClipboardPanel(
                                 items = model.clipboardItems,
                                 enabled = model.clipboard != null,
+                                keep = model.clipboardKeep,
                                 colors = colors,
                                 onPaste = model::pasteClip,
                                 onPin = model::setClipPinned,
