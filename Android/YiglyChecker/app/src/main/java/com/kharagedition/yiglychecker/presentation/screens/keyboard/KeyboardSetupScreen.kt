@@ -81,6 +81,9 @@ fun KeyboardSetupScreen(onBackClick: () -> Unit) {
     var script by remember { mutableStateOf(settings.script) }
     var wylie by remember { mutableStateOf(settings.wylie) }
     var autocorrect by remember { mutableStateOf(settings.autocorrect) }
+    var backspaceUndo by remember { mutableStateOf(settings.backspaceUndoesAutocorrect) }
+    var doubleSpace by remember { mutableStateOf(settings.doubleSpacePeriod) }
+    var autoCapitalize by remember { mutableStateOf(settings.autoCapitalize) }
     var sound by remember { mutableStateOf(settings.keySound) }
     var haptics by remember { mutableStateOf(settings.haptics) }
     var numberRow by remember { mutableStateOf(settings.numberRow) }
@@ -184,6 +187,18 @@ fun KeyboardSetupScreen(onBackClick: () -> Unit) {
                     SwitchRow(stringResource(R.string.kb_setting_wylie), stringResource(R.string.kb_setting_wylie_desc), wylie) { wylie = it; settings.wylie = it }
                     Divider()
                     SwitchRow(stringResource(R.string.kb_setting_autocorrect), stringResource(R.string.kb_setting_autocorrect_desc), autocorrect) { autocorrect = it; settings.autocorrect = it }
+                    Divider()
+                    SwitchRow(stringResource(R.string.kb_setting_backspace_undo), stringResource(R.string.kb_setting_backspace_undo_desc), backspaceUndo) {
+                        backspaceUndo = it; settings.backspaceUndoesAutocorrect = it
+                    }
+                    Divider()
+                    SwitchRow(stringResource(R.string.kb_setting_double_space), stringResource(R.string.kb_setting_double_space_desc), doubleSpace) {
+                        doubleSpace = it; settings.doubleSpacePeriod = it
+                    }
+                    Divider()
+                    SwitchRow(stringResource(R.string.kb_setting_auto_capitalize), stringResource(R.string.kb_setting_auto_capitalize_desc), autoCapitalize) {
+                        autoCapitalize = it; settings.autoCapitalize = it
+                    }
                     Divider()
                     SwitchRow(stringResource(R.string.kb_setting_sound), null, sound) { sound = it; settings.keySound = it }
                     Divider()
