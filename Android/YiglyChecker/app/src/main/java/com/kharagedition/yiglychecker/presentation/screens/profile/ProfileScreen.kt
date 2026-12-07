@@ -114,6 +114,7 @@ fun ProfileScreen(
     onAppSettingsClick: () -> Unit,
     onNotificationsClick: () -> Unit,
     onHelpSupportClick: () -> Unit,
+    onGuidesClick: () -> Unit = {},
     onDictionaryClick: () -> Unit = {},
     onAiCustomClick: () -> Unit = {},
     onKeyboardClick: () -> Unit,
@@ -181,6 +182,8 @@ fun ProfileScreen(
                                     LinkRow(stringResource(R.string.ai_custom_title), stringResource(R.string.ai_custom_link_desc), onClick = onAiCustomClick)
                                     HorizontalDivider(color = bw.line)
                                     LinkRow(stringResource(R.string.p_section_prefs), stringResource(R.string.p_link_prefs_desc)) { onOpenPage(SettingsPage.PREFS) }
+                                    HorizontalDivider(color = bw.line)
+                                    LinkRow(stringResource(R.string.g_title), stringResource(R.string.g_row_desc), onClick = onGuidesClick)
                                 }
 
                                 GroupLabel(stringResource(R.string.p_group_app))

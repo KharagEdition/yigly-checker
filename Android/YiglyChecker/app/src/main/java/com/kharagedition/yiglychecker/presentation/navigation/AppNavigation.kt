@@ -45,6 +45,7 @@ import com.kharagedition.yiglychecker.presentation.screens.settings.AppearanceSc
 import com.kharagedition.yiglychecker.presentation.screens.settings.BlockedAppsScreen
 import com.kharagedition.yiglychecker.presentation.screens.settings.SettingsScreen
 import com.kharagedition.yiglychecker.presentation.screens.keyboard.KeyboardSetupScreen
+import com.kharagedition.yiglychecker.presentation.screens.setup.GuidesScreen
 import com.kharagedition.yiglychecker.presentation.screens.setup.SetupScreen
 import com.kharagedition.yiglychecker.presentation.screens.setup.TutorialScreen
 import com.kharagedition.yiglychecker.ui.theme.YiglyTheme
@@ -66,6 +67,9 @@ sealed class Screen(val route: String) {
     object Notifications : Screen("notifications")
     object AppSettings : Screen("app_settings")
     object HelpSupport : Screen("help_support")
+    object Guides : Screen("guides")
+    /** "Try it here" opened again from Guides: Done goes back instead of to Home. */
+    object TutorialReplay : Screen("tutorial_replay")
     object Dictionary : Screen("dictionary")
     object AiCustom : Screen("ai_custom")
     object KeyboardSetup : Screen("keyboard_setup")
@@ -214,6 +218,7 @@ fun AppNavigation(
                         onAppSettingsClick = { navController.navigate(Screen.AppSettings.route) },
                         onNotificationsClick = { navController.navigate(Screen.Notifications.route) },
                         onHelpSupportClick = { navController.navigate(Screen.HelpSupport.route) },
+                        onGuidesClick = { navController.navigate(Screen.Guides.route) },
                         onDictionaryClick = { navController.navigate(Screen.Dictionary.route) },
                         onAiCustomClick = { navController.navigate(Screen.AiCustom.route) },
                         onKeyboardClick = { navController.navigate(Screen.KeyboardSetup.route) },
@@ -232,6 +237,7 @@ fun AppNavigation(
                         onAppSettingsClick = { navController.navigate(Screen.AppSettings.route) },
                         onNotificationsClick = { navController.navigate(Screen.Notifications.route) },
                         onHelpSupportClick = { navController.navigate(Screen.HelpSupport.route) },
+                        onGuidesClick = { navController.navigate(Screen.Guides.route) },
                         onDictionaryClick = { navController.navigate(Screen.Dictionary.route) },
                         onAiCustomClick = { navController.navigate(Screen.AiCustom.route) },
                         onKeyboardClick = { navController.navigate(Screen.KeyboardSetup.route) },
@@ -276,6 +282,17 @@ fun AppNavigation(
                     AiCustomScreen(onBackClick = { navController.popBackStack() }, onUpgradeClick = openPlans)
                 }
 
+                composable(Screen.Guides.route) {
+                    GuidesScreen(
+                        onBackClick = { navController.popBackStack() },
+                        onTryItClick = { navController.navigate(Screen.TutorialReplay.route) }
+                    )
+                }
+
+                composable(Screen.TutorialReplay.route) {
+                    TutorialScreen(onFinish = { navController.popBackStack() })
+                }
+
                 composable(Screen.Dictionary.route) {
                     DictionaryScreen(onBackClick = { navController.popBackStack() })
                 }
@@ -306,6 +323,7 @@ internal fun screenName(route: String?): String = when (route?.substringBefore('
     Screen.Profile.route -> "profile"
     Screen.Document.route.substringBefore('?') -> "editor"
     Screen.HelpSupport.route -> "help"
+    Screen.TutorialReplay.route -> "tutorial"
     Screen.KeyboardSetup.route -> "keyboard_setup"
     Screen.Blocked.route -> "blocked_apps"
     null -> "unknown"
