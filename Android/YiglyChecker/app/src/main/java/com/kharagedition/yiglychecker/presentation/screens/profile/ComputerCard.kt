@@ -44,7 +44,7 @@ object ComputerCard {
 @Composable
 fun ComputerCardSection() {
     val context = LocalContext.current
-    val platforms = ComputerCard.platforms.joinToString(", ") { stringResource(it.label) }
+    val platforms = ComputerCard.platforms.map { stringResource(it.label) }.joinToString(", ")
     val shareIntro = stringResource(R.string.cc_share_text)
     val shareTitle = stringResource(R.string.cc_share)
     val copied = stringResource(R.string.cc_copied)
