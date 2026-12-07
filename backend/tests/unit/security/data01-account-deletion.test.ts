@@ -46,7 +46,7 @@ jest.mock('../../../src/repositories/feedback.repository', () => ({
 }));
 const mockDeletePlayPurchases = jest.fn();
 jest.mock('../../../src/repositories/play-purchase.repository', () => ({
-  playPurchaseRepository: { deleteByUid: (...a: unknown[]) => mockDeletePlayPurchases(...a) },
+  playPurchaseRepository: { forgetOwner: (...a: unknown[]) => mockDeletePlayPurchases(...a) },
 }));
 const mockAudit = jest.fn();
 jest.mock('../../../src/repositories/audit.repository', () => ({

@@ -55,7 +55,7 @@ describe('verify', () => {
     const r = await service.verify('u1', TOKEN);
     expect(r).toMatchObject({ entitled: true, state: 'SUBSCRIPTION_STATE_ACTIVE', premiumUntil: '2027-01-07T12:00:00.000Z' });
     expect(grants('u1')[playGrantKey(sha256Hex(TOKEN))]).toMatchObject({ source: 'play', until: '2027-01-07T12:00:00.000Z' });
-    expect(purchaseDoc(TOKEN)).toMatchObject({ uid: 'u1', productId: 'yigly_premium', voided: false });
+    expect(purchaseDoc(TOKEN)).toMatchObject({ uid: 'u1', productId: 'yigly_premium', lastVoidedAt: null });
     expect(JSON.stringify(memoryFirestore.data(`play_purchases/${sha256Hex(TOKEN)}`))).not.toContain(TOKEN);
     expect(memoryFirestore.data('users/u1')).toMatchObject({ tier: 'free', email: 'a@b.c' }); // own tier untouched
     expect(acked).toEqual([`yigly_premium:${TOKEN}`]);
@@ -80,6 +80,20 @@ describe('verify', () => {
     await service.verify('u1', 'token-bbbbbbbbbbbb');
     await expect(service.verify('u2', 'token-bbbbbbbbbbbb')).rejects.toMatchObject({ code: 'PURCHASE_OTHER_ACCOUNT' });
     expect(Object.keys(grants('u2'))).toEqual([playGrantKey(sha256Hex(TOKEN))]);
+  });
+
+  it('refuses a token bound to another account before asking Google', async () => {
+    answers[TOKEN] = sub('SUBSCRIPTION_STATE_ACTIVE', '2027-01-01T00:00:00.000Z');
+    await service.verify('u1', TOKEN);
+    answers[TOKEN] = new Error('Google must not be called');
+    await expect(service.verify('u2', TOKEN)).rejects.toMatchObject({ code: 'PURCHASE_OTHER_ACCOUNT' });
+  });
+
+  it('gives no Premium for licence-tester purchases when they are turned off', async () => {
+    const strict = createPlayBillingService({ api, packageName: PKG, productIds: ['yigly_premium'], allowTestPurchases: false, onUserChanged: () => undefined, now: () => NOW });
+    answers[TOKEN] = sub('SUBSCRIPTION_STATE_ACTIVE', '2027-01-07T12:00:00.000Z', { testPurchase: {} });
+    await expect(strict.verify('u1', TOKEN)).resolves.toMatchObject({ entitled: false, premiumUntil: null });
+    await expect(service.verify('u1', TOKEN)).resolves.toMatchObject({ entitled: true });
   });
 
   it('answers 503 when Google cannot be reached or billing is not configured', async () => {
@@ -149,13 +163,31 @@ describe('handleNotification', () => {
     expect(grants('u1')[playGrantKey(sha256Hex(TOKEN))].until).toBe('2026-12-14T00:00:00.000Z');
   });
 
-  it('a refund removes Premium for good, even if Google still shows the subscription active', async () => {
+  it('a refund that revokes the subscription removes Premium (Google says expired)', async () => {
+    answers[TOKEN] = sub('SUBSCRIPTION_STATE_EXPIRED', '2026-12-07T11:00:00.000Z');
     await notify(TOKEN, { voided: true, notificationType: null });
     expect(grants('u1')).toEqual({});
-    expect(purchaseDoc(TOKEN)).toMatchObject({ voided: true });
-    const again = await service.verify('u1', TOKEN);
-    expect(again).toMatchObject({ entitled: false, premiumUntil: null });
-    expect(grants('u1')).toEqual({});
+    expect(purchaseDoc(TOKEN)?.lastVoidedAt).toBe(NOW.toISOString());
+  });
+
+  it('a refund of one old renewal does not end a subscription Google still shows active', async () => {
+    await notify(TOKEN, { voided: true, notificationType: null });
+    expect(grants('u1')[playGrantKey(sha256Hex(TOKEN))]).toBeDefined();
+  });
+
+  it('acknowledges a purchase that became paid after a pending verify', async () => {
+    answers['token-pending-1'] = sub('SUBSCRIPTION_STATE_PENDING', '2027-01-07T12:00:00.000Z');
+    await service.verify('u2', 'token-pending-1');
+    expect(acked).not.toContain('yigly_premium:token-pending-1');
+    answers['token-pending-1'] = sub('SUBSCRIPTION_STATE_ACTIVE', '2027-01-07T12:00:00.000Z');
+    await notify('token-pending-1', { notificationType: 4 });
+    expect(acked).toContain('yigly_premium:token-pending-1');
+    expect(grants('u2')[playGrantKey(sha256Hex('token-pending-1'))]).toBeDefined();
+  });
+
+  it('ignores (no retry) a notification for a user whose document is gone', async () => {
+    memoryFirestore.remove('users/u1');
+    expect(await notify(TOKEN)).toBe('ignored');
   });
 
   it('a token Google no longer knows removes the grant', async () => {
@@ -181,11 +213,21 @@ describe('handleNotification', () => {
 });
 
 describe('account deletion', () => {
-  it('unbinds the purchase so it can be restored into a new account', async () => {
-    // The memory Firestore has no queries, so this checks the binding rule the deletion relies on.
-    answers[TOKEN] = sub('SUBSCRIPTION_STATE_ACTIVE', '2027-01-07T12:00:00.000Z');
+  it("lets the purchase move to a new account once the owner's record is freed, and keeps it there", async () => {
+    answers[TOKEN] = sub('SUBSCRIPTION_STATE_ACTIVE', '2027-01-07T12:00:00.000Z', {
+      externalAccountIdentifiers: { obfuscatedExternalAccountId: obfuscatedAccountIdFor('u1') },
+    });
     await service.verify('u1', TOKEN);
-    memoryFirestore.remove(`play_purchases/${sha256Hex(TOKEN)}`);
+    await expect(service.verify('u2', TOKEN)).rejects.toMatchObject({ code: 'PURCHASE_OTHER_ACCOUNT' });
+
+    // What playPurchaseRepository.forgetOwner writes when u1 deletes their account.
+    const path = `play_purchases/${sha256Hex(TOKEN)}`;
+    memoryFirestore.put(path, { ...memoryFirestore.data(path), uid: null, ownerDeleted: true, until: null });
+    expect(await notify(TOKEN)).toBe('unknown-token');
+
     await expect(service.verify('u2', TOKEN)).resolves.toMatchObject({ entitled: true });
+    expect(purchaseDoc(TOKEN)).toMatchObject({ uid: 'u2' });
+    await expect(service.verify('u2', TOKEN)).resolves.toMatchObject({ entitled: true });
+    await expect(service.verify('u1', TOKEN)).rejects.toMatchObject({ code: 'PURCHASE_OTHER_ACCOUNT' });
   });
 });

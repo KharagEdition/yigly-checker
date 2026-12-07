@@ -9,11 +9,17 @@
  *   the account whose obfuscated id the purchase carries (the app sets it to sha256(uid)).
  * - Premium from Play is a grant on the user (domain/premium-grants.ts), never a change to the
  *   user's own `tier`: ending it can never remove Premium the user has from somewhere else.
- * - A refunded or charged-back purchase (voided) never gives Premium again.
+ * - A refund or chargeback notification (voided) is only a reason to look again: Google's state
+ *   decides (a revoked subscription comes back expired; a refund of one old renewal does not end it).
+ * - Every purchase that gives Premium is acknowledged, from verify and from notifications, so Google
+ *   never refunds a paid purchase for want of an acknowledgement.
+ * - When an account is deleted, its records lose the uid and are marked `ownerDeleted`; the same
+ *   purchase may then be restored into a new account (its obfuscated id names the old one).
  *
  * Firestore:
- *   play_purchases/{sha256(token)}  { uid, productId, state, until, linkedTokenHash, voided,
- *                                     testPurchase, createdAt, updatedAt }   (the token itself is not stored)
+ *   play_purchases/{sha256(token)}  { uid | null, ownerDeleted?, productId, state, until, linkedTokenHash,
+ *                                     lastVoidedAt, testPurchase, createdAt, updatedAt }
+ *                                   (the token itself is not stored)
  *   users/{uid}.premiumGrants["play:<hash>"]  { source: "play", until, productId, state, updatedAt }
  */
 import { firestoreDb } from '../../config/firebase';
@@ -37,6 +43,8 @@ export interface PlayBillingDeps {
   api: PlayApi | null;
   packageName: string;
   productIds: readonly string[];
+  /** False: purchases by Play licence testers give no Premium (GOOGLE_PLAY_ALLOW_TEST_PURCHASES). */
+  allowTestPurchases?: boolean;
   /** Called after a user's grants change, so the new plan applies at once. */
   onUserChanged: (uid: string) => void;
   now?: () => Date;
@@ -55,15 +63,26 @@ export interface VerifyResult {
 export type NotificationOutcome = 'updated' | 'ignored' | 'unknown-token' | 'test';
 
 interface PurchaseDoc {
-  uid: string;
+  /** Null after the owner deleted their account. */
+  uid: string | null;
+  ownerDeleted?: boolean;
   productId: string | null;
   state: string;
   until: string | null;
   linkedTokenHash: string | null;
-  voided: boolean;
+  lastVoidedAt?: string | null;
   testPurchase: boolean;
   createdAt: string;
   updatedAt: string;
+}
+
+function otherAccount(): AppError {
+  return new AppError('PURCHASE_OTHER_ACCOUNT', 'This purchase belongs to another Yigly account. Sign in with that account.', 409);
+}
+
+/** True when `uid` may own a purchase with this record (none yet, its own, or one freed by account deletion). */
+function mayOwn(existing: PurchaseDoc | null, uid: string): boolean {
+  return !existing || existing.uid === uid || (existing.uid === null && existing.ownerDeleted === true);
 }
 
 function notConfigured(): AppError {
@@ -79,6 +98,20 @@ export function createPlayBillingService(deps: PlayBillingDeps) {
   const now = deps.now ?? (() => new Date());
 
   /**
+   * Google refunds a purchase that is not acknowledged within 3 days. A failure here is retried by the
+   * next verify (the app checks unacknowledged purchases on start) or the next notification; the grant
+   * is already in place.
+   */
+  async function acknowledge(ent: PlayEntitlement, purchaseToken: string): Promise<void> {
+    if (!deps.api || !ent.needsAcknowledge || !ent.productId) return;
+    try {
+      await deps.api.acknowledge(ent.productId, purchaseToken);
+    } catch (err) {
+      logger.warn('Play acknowledge failed; will retry', { err: (err as Error).message });
+    }
+  }
+
+  /**
    * Writes one purchase's entitlement to its purchase record and its owner's grants, in one
    * transaction. A purchase that replaces an older one (upgrade, resubscribe) removes the older
    * purchase's grant.
@@ -87,8 +120,8 @@ export function createPlayBillingService(deps: PlayBillingDeps) {
     uid: string,
     tokenHash: string,
     ent: PlayEntitlement,
-    opts: { voided?: boolean; requireOwner?: boolean } = {},
-  ): Promise<string | null> {
+    opts: { voided?: boolean } = {},
+  ): Promise<{ entitled: boolean; premiumUntil: string | null }> {
     const at = now();
     const purchaseRef = firestoreDb.collection(PLAY_PURCHASES_COLLECTION).doc(tokenHash);
     const userRef = firestoreDb.collection(USERS_COLLECTION).doc(uid);
@@ -102,13 +135,11 @@ export function createPlayBillingService(deps: PlayBillingDeps) {
         linkedRef ? tx.get(linkedRef) : Promise.resolve(null),
       ]);
       const existing = purchaseSnap.exists ? (purchaseSnap.data() as PurchaseDoc) : null;
-      if (existing && existing.uid !== uid) {
-        throw new AppError('PURCHASE_OTHER_ACCOUNT', 'This purchase belongs to another Yigly account. Sign in with that account.', 409);
-      }
+      if (!mayOwn(existing, uid)) throw otherAccount();
       if (!userSnap.exists) throw new AppError('USER_NOT_FOUND', 'Account not found.', 404);
 
-      const voided = opts.voided === true || existing?.voided === true;
-      const entitled = ent.entitled && !voided;
+      const testRefused = ent.testPurchase && deps.allowTestPurchases === false;
+      const entitled = ent.entitled && !testRefused;
       const updatedAt = at.toISOString();
 
       let grants = (userSnap.data()?.premiumGrants ?? {}) as PremiumGrants;
@@ -128,14 +159,14 @@ export function createPlayBillingService(deps: PlayBillingDeps) {
         state: ent.state,
         until: entitled ? ent.until : null,
         linkedTokenHash: linkedHash,
-        voided,
+        lastVoidedAt: opts.voided ? updatedAt : (existing?.lastVoidedAt ?? null),
         testPurchase: ent.testPurchase,
         createdAt: existing?.createdAt ?? updatedAt,
         updatedAt,
       };
       tx.set(purchaseRef, doc as unknown as FirebaseFirestore.DocumentData);
       tx.update(userRef, { premiumGrants: grants });
-      return activeGrantUntil(grants, at);
+      return { entitled, premiumUntil: activeGrantUntil(grants, at) };
     });
   }
 
@@ -146,6 +177,12 @@ export function createPlayBillingService(deps: PlayBillingDeps) {
      */
     async verify(uid: string, purchaseToken: string): Promise<VerifyResult> {
       if (!deps.api) throw notConfigured();
+      const tokenHash = sha256Hex(purchaseToken);
+      // A token another account owns is refused before Google is asked (saves the shared API quota).
+      const recorded = await firestoreDb.collection(PLAY_PURCHASES_COLLECTION).doc(tokenHash).get();
+      const existing = recorded.exists ? (recorded.data() as PurchaseDoc) : null;
+      if (!mayOwn(existing, uid)) throw otherAccount();
+
       let purchase;
       try {
         purchase = await deps.api.getSubscription(purchaseToken);
@@ -156,25 +193,17 @@ export function createPlayBillingService(deps: PlayBillingDeps) {
 
       const ent = entitlementFrom(purchase, deps.productIds, now());
       if (!ent.productId) throw new AppError('INVALID_PURCHASE', 'This purchase is not Yigly Premium.', 400);
-      if (ent.obfuscatedAccountId && ent.obfuscatedAccountId !== obfuscatedAccountIdFor(uid)) {
-        throw new AppError('PURCHASE_OTHER_ACCOUNT', 'This purchase belongs to another Yigly account. Sign in with that account.', 409);
+      // The app ties each purchase to sha256(uid). Only a purchase whose owner deleted their account
+      // may move to another account.
+      if (ent.obfuscatedAccountId && ent.obfuscatedAccountId !== obfuscatedAccountIdFor(uid) && existing?.ownerDeleted !== true && existing?.uid !== uid) {
+        throw otherAccount();
       }
 
-      const tokenHash = sha256Hex(purchaseToken);
-      const premiumUntil = await apply(uid, tokenHash, ent);
+      const { entitled, premiumUntil } = await apply(uid, tokenHash, ent);
       deps.onUserChanged(uid);
-
-      // Google refunds a purchase that is not acknowledged within 3 days. If this fails, the app's
-      // next verify (on start) tries again; the grant is already in place.
-      if (ent.needsAcknowledge && ent.productId) {
-        try {
-          await deps.api.acknowledge(ent.productId, purchaseToken);
-        } catch (err) {
-          logger.warn('Play acknowledge failed; will retry on next verify', { err: (err as Error).message });
-        }
-      }
+      await acknowledge(ent, purchaseToken);
       logger.info('Play purchase verified', { uid, state: ent.state, entitled: ent.entitled, test: ent.testPurchase });
-      return { entitled: ent.entitled && premiumUntil !== null, state: ent.state, productId: ent.productId, premiumUntil };
+      return { entitled, state: ent.state, productId: ent.productId, premiumUntil };
     },
 
     /**
@@ -190,8 +219,9 @@ export function createPlayBillingService(deps: PlayBillingDeps) {
 
       const tokenHash = sha256Hex(n.purchaseToken);
       const snap = await firestoreDb.collection(PLAY_PURCHASES_COLLECTION).doc(tokenHash).get();
-      if (!snap.exists) return 'unknown-token';
-      const { uid } = snap.data() as PurchaseDoc;
+      const uid = snap.exists ? (snap.data() as PurchaseDoc).uid : null;
+      // Not verified by any account yet (the app's verify will bind it), or its owner deleted the account.
+      if (!uid) return 'unknown-token';
 
       let purchase;
       try {
@@ -203,8 +233,15 @@ export function createPlayBillingService(deps: PlayBillingDeps) {
         ? entitlementFrom(purchase, deps.productIds, now())
         : { entitled: false, until: null, state: 'NOT_FOUND', productId: null, linkedPurchaseToken: null, needsAcknowledge: false, testPurchase: false, obfuscatedAccountId: null };
 
-      await apply(uid, tokenHash, ent, { voided: n.voided });
+      try {
+        await apply(uid, tokenHash, ent, { voided: n.voided });
+      } catch (err) {
+        // The user document is gone: nothing to update, and Pub/Sub must not retry for a week.
+        if (err instanceof AppError && err.code === 'USER_NOT_FOUND') return 'ignored';
+        throw err;
+      }
       deps.onUserChanged(uid);
+      await acknowledge(ent, n.purchaseToken);
       logger.info('Play notification applied', { uid, type: n.notificationType, voided: n.voided, state: ent.state });
       return 'updated';
     },

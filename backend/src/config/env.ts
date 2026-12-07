@@ -195,6 +195,9 @@ const envSchema = z.object({
   GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: z.string().optional(),
   // Comma-separated subscription product ids that mean Premium (Play Console → Subscriptions).
   GOOGLE_PLAY_PREMIUM_PRODUCT_IDS: z.string().default('yigly_premium'),
+  // 'false': purchases by Play licence testers (test cards) give no Premium. On by default, so Tashi's
+  // testers can try the purchase flow on the internal track.
+  GOOGLE_PLAY_ALLOW_TEST_PURCHASES: z.string().transform((val) => val !== 'false').default('true'),
   // Secret in the Pub/Sub push URL for Real-time Developer Notifications
   // (…/v1/billing/play/rtdn?token=<this>). Unset = the notification route answers 404.
   GOOGLE_PLAY_RTDN_TOKEN: z.preprocess(

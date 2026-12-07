@@ -12,7 +12,8 @@ import { Router, type Request } from 'express';
 import { timingSafeEqual, createHash } from 'crypto';
 import { z } from 'zod';
 import { authMiddleware } from '../../middleware/auth.middleware';
-import { userRateLimiter } from '../../middleware/rateLimit.middleware';
+import rateLimit from 'express-rate-limit';
+import { SharedCounterStore } from '../../utils/shared-counter';
 import { validate } from '../../middleware/validate.middleware';
 import { AppError } from '../../middleware/error.middleware';
 import { env } from '../../config/env';
@@ -21,6 +22,23 @@ import { createPlayApi, parseServiceAccountKey } from '../../providers/google-pl
 import { accessService } from '../../services/access.service';
 import logger from '../../utils/logger';
 import { createPlayBillingService, type PlayBillingService } from './play-billing.service';
+
+/**
+ * Each verify asks Google, so it gets its own small budget per account: enough for buying, Restore and
+ * the check on start, not enough to spend the shared Play API quota.
+ */
+export const verifyRateLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 30,
+  store: new SharedCounterStore('billing-verify'),
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  keyGenerator: (req) => req.user?.uid ?? req.ip ?? 'unknown',
+  message: {
+    success: false,
+    error: { code: 'USER_RATE_LIMIT_EXCEEDED', message: 'Too many purchase checks. Please try again later.', statusCode: 429 },
+  },
+});
 
 export const verifyPurchaseSchema = z.object({
   // Play tokens are long opaque strings of letters, digits and . _ -; nothing else is accepted.
@@ -38,7 +56,7 @@ export function sameSecret(given: unknown, expected: string): boolean {
 export function createBillingRouter(service: PlayBillingService, rtdnToken: string | undefined): Router {
   const router = Router();
 
-  router.post('/play/verify', authMiddleware, userRateLimiter, validate(verifyPurchaseSchema), async (req, res, next) => {
+  router.post('/play/verify', authMiddleware, verifyRateLimiter, validate(verifyPurchaseSchema), async (req, res, next) => {
     try {
       const uid = req.user!.uid;
       const result = await service.verify(uid, (req.body as { purchaseToken: string }).purchaseToken);
@@ -67,7 +85,11 @@ export function createBillingRouter(service: PlayBillingService, rtdnToken: stri
       logger.info('Play notification', { outcome, type: notification.notificationType });
       res.status(204).end();
     } catch (err) {
-      next(err);
+      if (err instanceof AppError) return next(err);
+      // Anything else (Firestore busy, a bug) becomes a plain 503 so Pub/Sub retries, and so the
+      // error logger never sees this request: its query string holds the push secret.
+      logger.error('Play notification failed', { err: (err as Error).message });
+      next(new AppError('BILLING_UNAVAILABLE', 'Try again later.', 503));
     }
   });
 
@@ -83,6 +105,7 @@ function defaultService(): PlayBillingService {
     api: key ? createPlayApi({ packageName: env.GOOGLE_PLAY_PACKAGE_NAME, key }) : null,
     packageName: env.GOOGLE_PLAY_PACKAGE_NAME,
     productIds: env.GOOGLE_PLAY_PREMIUM_PRODUCT_IDS.split(',').map((s) => s.trim()).filter(Boolean),
+    allowTestPurchases: env.GOOGLE_PLAY_ALLOW_TEST_PURCHASES,
     onUserChanged: (uid) => accessService.invalidate(uid),
   });
 }

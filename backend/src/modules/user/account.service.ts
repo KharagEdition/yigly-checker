@@ -8,9 +8,9 @@
  *   2. `users/{uid}` with its `documents` sub-collection — refresh then fails, because
  *      auth.service refuses a refresh for a user with no `users` doc.
  *   3. Per-user docs: profile, word/token/legacy quotas, limit override.
- *   4. Every `feedback` record with this uid (verdicts and any text), and every Google Play
- *      purchase record (`play_purchases`; the subscription itself runs on in Google Play until the
- *      user cancels it there, and can be restored into a new account).
+ *   4. Every `feedback` record with this uid (verdicts and any text). Google Play purchase records
+ *      (`play_purchases`) lose the uid and are marked ownerDeleted: the subscription runs on in
+ *      Google Play until the user cancels it there, and can be restored into a new account.
  *   5. BigQuery rows with this user id, in `analytics` and in `safety` (requests, sign-ins,
  *      texts). BigQuery refuses to delete rows still in the
  *      streaming buffer, so a failure is queued in `pending_erasures` and the retention job
@@ -67,7 +67,7 @@ export const accountService = {
     await firestoreDb.recursiveDelete(userRef);
     await Promise.all(PER_USER_COLLECTIONS.map((c) => firestoreDb.collection(c).doc(uid).delete()));
     const feedbackDeleted = await feedbackRepository.deleteByUid(uid);
-    await playPurchaseRepository.deleteByUid(uid);
+    await playPurchaseRepository.forgetOwner(uid);
 
     let analyticsStatus: ErasureResult['analytics'] = 'erased';
     try {

@@ -9,19 +9,21 @@ const BATCH_SIZE = 200;
 
 export const playPurchaseRepository = {
   /**
-   * Deletes every purchase record of a user (account deletion). The Play subscription itself goes
-   * on until the user cancels it in Google Play; with the record gone, the same purchase can be
-   * restored into a new account.
+   * Account deletion: removes the uid from every purchase record of the user and marks it
+   * `ownerDeleted`. The Play subscription itself goes on until the user cancels it in Google Play;
+   * marked this way, the same purchase can be restored into a new account (the record keeps no
+   * personal data: a token hash, product, state and dates).
    */
-  async deleteByUid(uid: string): Promise<number> {
-    let deleted = 0;
+  async forgetOwner(uid: string): Promise<number> {
+    let changed = 0;
     for (;;) {
       const snap = await firestoreDb.collection(PLAY_PURCHASES_COLLECTION).where('uid', '==', uid).limit(BATCH_SIZE).get();
-      if (snap.empty) return deleted;
+      if (snap.empty) return changed;
       const batch = firestoreDb.batch();
-      snap.docs.forEach((d) => batch.delete(d.ref));
+      const updatedAt = new Date().toISOString();
+      snap.docs.forEach((d) => batch.update(d.ref, { uid: null, ownerDeleted: true, until: null, updatedAt }));
       await batch.commit();
-      deleted += snap.size;
+      changed += snap.size;
     }
   },
 };
