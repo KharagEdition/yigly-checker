@@ -3,6 +3,7 @@ package com.kharagedition.yiglychecker.presentation.navigation
 import com.kharagedition.yiglychecker.BuildConfig
 import com.kharagedition.yiglychecker.data.billing.PurchaseSync
 import com.kharagedition.yiglychecker.data.local.AppPreferences
+import com.kharagedition.yiglychecker.data.referral.InviteAutoClaim
 import com.kharagedition.yiglychecker.presentation.MainViewModel
 import dagger.Lazy
 import io.mockk.every
@@ -31,8 +32,9 @@ class PlayBillingFlagTest {
     fun tearDown() = Dispatchers.resetMain()
 
     @Test
-    fun `the default build has Play billing off`() {
+    fun `the default build has Play billing and invites off`() {
         assertFalse(BuildConfig.PLAY_BILLING_ENABLED)
+        assertFalse(BuildConfig.REFERRAL_ENABLED)
     }
 
     @Test
@@ -50,10 +52,16 @@ class PlayBillingFlagTest {
             error("PurchaseSync must not be created while Play billing is off")
         }
         val prefs = mockk<AppPreferences>(relaxed = true) { every { themeModeFlow } returns MutableStateFlow(mockk()) }
-        val vm = MainViewModel(prefs, lazySync)
-        vm.syncPurchases(billingEnabled = false)
+        var claimCreated = 0
+        val lazyClaim = Lazy<InviteAutoClaim> {
+            claimCreated++
+            error("InviteAutoClaim must not be created while invites are off")
+        }
+        val vm = MainViewModel(prefs, lazySync, lazyClaim)
+        vm.syncPurchases(billingEnabled = false, referralEnabled = false)
         vm.syncPurchases()
         advanceUntilIdle()
         assertEquals(0, created)
+        assertEquals(0, claimCreated)
     }
 }
