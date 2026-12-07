@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Help and support: Premium and payment questions. Same keys as values/strings_help.xml. Needs native review. -->
+<resources>
+    <string name="h_faq_premium_title">Premium དང་རིན་སྤྲོད།</string>
+
+    <string name="h_faq_includes_q">Premium ནང་ཅི་ཡོད།</string>
+    <string name="h_faq_includes_a">བོད་ཡིག་དང་དབྱིན་ཡིག་གཉིས་ཀར་ AI བརྡ་སྤྲོད་ཞིབ་བཤེར་དང་། བསྐྱར་འབྲི། ཡིག་སྒྱུར། འབྲི་རྩོམ། Humanize བཅས་ཁྱེད་ཀྱིས་ནང་འཛུལ་བྱས་པའི་ Yigly ཉེར་སྤྱོད་ཚང་མར་ཡོད། ཚད་ལྡན་བེད་སྤྱོད། ཆུ་ཚོད་ 5 རེར་ AI ཚིག་ 25,000 བར། དེ་ལས་བརྒལ་ན་ཞིབ་བཤེར་ནི་སྒྲིག་གཞིའི་ཞུ་དག་རྨང་གཞིས་མུ་མཐུད་ཡོང་ཞིང་། AI ལག་ཆ་རྣམས་ Yigly ཡིས་སྟོན་པའི་དུས་ཚོད་བར་མཚམས་འཇོག</string>
+
+    <string name="h_faq_payment_q">ངའི་རིན་སྤྲོད་ལེགས་འགྲུབ་མ་བྱུང་།</string>
+    <string name="h_faq_payment_a">Android ཉེར་སྤྱོད་ནང་གི་རིན་སྤྲོད་ Google Play ནས་བྱེད་ཅིང་། Yigly ཡིས་ཁྱེད་ཀྱི་ཤོག་བྱང་ནམ་ཡང་མི་མཐོང་། Google Play › Payments and subscriptions ནང་རིན་སྤྲོད་ཐབས་ལམ་ལ་ལྟོས་ནས་ཡང་བསྐྱར་ཚོད་ལྟ་གནང་། དངུལ་ཕོག་ཀྱང་ Premium མ་འབར་ན་གཤམ་གྱི་རོགས་རམ་ལ་འབྲེལ་བ་གནང་།</string>
+
+    <string name="h_faq_desktop_q">གློག་ཀླད་ཉེར་སྤྱོད་ཇི་ལྟར་ལེན།</string>
+    <string name="h_faq_desktop_a">ཁྱེད་ཀྱི་གློག་ཀླད་ཐོག yiglychecker.kharagedition.com ཁ་ཕྱེ་ནས་ Windows ཉེར་སྤྱོད་ཕབ་ལེན་གནང་། ཐོ་ཁོངས་གཅིག་པས་ནང་འཛུལ་གནང་། ཁྱེད་ཀྱི་ཐོ་ཁོངས་དང་འཆར་གཞི། སྒེར་གྱི་ཚིག་མཛོད་བཅས་ས་ཆ་ཚང་མར་གཅིག་མཚུངས་ཡིན།</string>
+
+    <string name="h_faq_change_plan_q">ཟླ་རེ་ནས་ལོ་རེར་བསྒྱུར་ན་ཅི་འབྱུང་།</string>
+    <string name="h_faq_change_plan_a">Yigly ནང་ རིམ་སྤོར། ཁ་ཕྱེ་ནས་ལོ་རེ་འདེམས། ཁྱེད་ཀྱིས་ཁས་མ་ལེན་གོང་ Google Play ཡིས་རིན་གོང་གསར་པ་དང་འགོ་འཛུགས་པའི་ཚེས་གྲངས་སྟོན། བསྒྱུར་བཅོས་སྐབས་ Premium མུ་མཐུད་འབར། དུས་ནམ་ཡིན་ཡང་ Google Play ནང་མཚམས་འཇོག་ཆོག</string>
+
+    <string name="h_faq_restore_q">དངུལ་སྤྲད་ཟིན་ཀྱང་བསྐྱར་འཇུག་རྗེས་ Premium མ་འབར།</string>
+    <string name="h_faq_restore_a">Premium ཉོས་སྐབས་ཀྱི་ཐོ་ཁོངས་གཅིག་པས་ནང་འཛུལ་གནང་། དེ་ནས་ རིམ་སྤོར། ཁ་ཕྱེ་ནས་ ཉོས་ཟིན་སླར་གསོ། ལ་གནོན། ད་དུང་ Premium མ་འབར་ན་རོགས་རམ་ལ་འབྲེལ་བ་གནང་ཞིང་དངུལ་སྤྲད་པའི་ Google ཐོ་ཁོངས་ཀྱི་གློག་འཕྲིན་ཁ་བྱང་ང་ཚོར་སྐད་གཏོང་རོགས།</string>
+
+    <string name="h_contact_support">རོགས་རམ་ལ་འབྲེལ་བ།</string>
+    <string name="h_contact_support_desc">ད་དུང་རོགས་རམ་དགོས་སམ། ང་ཚོར་ཡི་གེ་བྲིས་ན་ལན་འདེབས་ངེས།</string>
+</resources>
