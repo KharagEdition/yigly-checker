@@ -5,10 +5,12 @@ package com.kharagedition.yiglychecker.keyboard.core
  * rules in YiglyCore `KeyboardSizing`). Plain Kotlin so the rules are unit-tested.
  *
  * Portrait: a letter row is 50 × the "Keyboard height" scale (Short 0.82, Normal 1, Tall 1.14), the
- * number row 82 % of that, 8 dp of padding, a 44 dp top bar. Every page keeps at least the letter
- * page's height, so 123 and the symbols don't change the keyboard's shape; the emoji and clipboard
- * pages and the ✨ panel keep at least five rows, and the ✨ panel adds [ASSISTANT_EXTRA] so its
- * results get room between its controls and its buttons.
+ * number row 82 % of that, 8 dp of padding, a 44 dp top bar. Every page keeps the letter page's
+ * height, so 123 and the symbols don't change the keyboard's shape: a page with fewer rows gets
+ * taller rows, and the English symbol pages, which always start with the digits, get shorter rows
+ * when the letters have no number row. The emoji and clipboard pages and the ✨ panel keep at least
+ * five rows, and the ✨ panel adds [ASSISTANT_EXTRA] so its results get room between its controls
+ * and its buttons.
  *
  * Landscape ([landscapeScreenHeight] set): the phone is only ~400 dp tall, so 50 dp rows covered
  * most of the screen. Rows are [LANDSCAPE_ROW] × the scale, the bar is [LANDSCAPE_BAR_HEIGHT], the
@@ -22,7 +24,7 @@ data class KeyboardSizing(
     val numberRow: Boolean = false,
     /** Rows of the page on screen, the number row included when it shows. */
     val pageRows: Int,
-    /** The number row shows on the page on screen (it does on letter pages only). */
+    /** The page on screen starts with a number row ([pageHasNumberRow]). */
     val pageHasNumberRow: Boolean = false,
     /** Rows of the current script's letter page, without the number row. */
     val letterPageRows: Int,
@@ -76,12 +78,15 @@ data class KeyboardSizing(
     /** The whole keyboard: top bar and body. */
     val totalHeight: Float get() = barHeight + bodyHeight
 
-    /** A page with fewer rows than the letter page stretches its rows to the same height (≥ 1). */
+    /**
+     * How much the page's rows are scaled to fill the keys area: above 1 for a page with fewer rows
+     * than the letter page, below 1 for an English symbol page when the letters have no number row.
+     */
     val stretch: Float
         get() {
             val page = pageHeight - VERTICAL_PADDING
             if (page <= 0f) return 1f
-            return maxOf(1f, (keysHeight - VERTICAL_PADDING) / page)
+            return (keysHeight - VERTICAL_PADDING) / page
         }
 
     private fun pageFor(row: Float): Float {
@@ -91,7 +96,9 @@ data class KeyboardSizing(
 
     private fun keysFor(row: Float): Float {
         val letterPage = row * letterPageRows + (if (numberRow) row * NUMBER_ROW_RATIO else 0f) + VERTICAL_PADDING
-        val keys = maxOf(pageFor(row), letterPage)
+        // A symbol page's own digit row (setting off) fits in the letter page's height; any other
+        // page keeps at least that height.
+        val keys = if (pageHasNumberRow && !numberRow) letterPage else maxOf(pageFor(row), letterPage)
         if (body == Body.KEYS) return keys
         return maxOf(keys, row * 5 + VERTICAL_PADDING)
     }
@@ -111,5 +118,15 @@ data class KeyboardSizing(
         const val LANDSCAPE_ROW = 38f
         /** The most of a landscape screen the keyboard (bar + body) may cover. */
         const val LANDSCAPE_MAX_SHARE = 0.5f
+
+        /**
+         * The page starts with a number row (82 % high): letter pages when the setting is on, and
+         * the English symbol pages (1/2, 2/2) always, since they start with the digits as the
+         * letters do with the setting on. Tibetan's ༡༢༣ page has its own five rows of full height.
+         */
+        fun pageHasNumberRow(page: KeyboardPage, english: Boolean, numberRowSetting: Boolean): Boolean = when {
+            page == KeyboardPage.LETTERS -> numberRowSetting
+            else -> english
+        }
     }
 }
