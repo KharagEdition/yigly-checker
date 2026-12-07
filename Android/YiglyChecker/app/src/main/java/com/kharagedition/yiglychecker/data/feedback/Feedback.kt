@@ -12,6 +12,8 @@ enum class FeedbackFeature(val api: String) {
     CONTENT("content"),
     /** Reply (A1): the replies to a message the user received. */
     REPLY("reply"),
+    /** Summary, Continue, Explain, Honorific (A2), and My assistants: the action goes in `variant`. */
+    ASSIST("assist"),
     KEYBOARD("keyboard"),
     GENERAL("general");
 
@@ -27,7 +29,7 @@ enum class FeedbackIssue(val api: String, val features: Set<FeedbackFeature>) {
     WRONG_TRANSLATION("wrong_translation", setOf(FeedbackFeature.TRANSLATION)),
     CHANGED_MEANING("changed_meaning", FeedbackFeatures.CHECK_AND_REWRITE),
     UNNATURAL("unnatural", FeedbackFeatures.WRITING),
-    BAD_TIBETAN("bad_tibetan", FeedbackFeatures.CHECK_AND_REWRITE + FeedbackFeature.CONTENT + FeedbackFeature.REPLY),
+    BAD_TIBETAN("bad_tibetan", FeedbackFeatures.CHECK_AND_REWRITE + FeedbackFeature.CONTENT + FeedbackFeature.REPLY + FeedbackFeature.ASSIST),
     WRONG_LANGUAGE("wrong_language", FeedbackFeatures.WRITING),
     TOO_SLOW("too_slow", FeedbackFeature.entries.toSet()),
     OFFENSIVE("offensive", FeedbackFeatures.WRITING),
@@ -37,7 +39,7 @@ enum class FeedbackIssue(val api: String, val features: Set<FeedbackFeature>) {
 
 private object FeedbackFeatures {
     val CHECK_AND_REWRITE = setOf(FeedbackFeature.GRAMMAR, FeedbackFeature.TONE, FeedbackFeature.HUMANIZE, FeedbackFeature.TRANSLATION)
-    val WRITING = setOf(FeedbackFeature.TONE, FeedbackFeature.HUMANIZE, FeedbackFeature.TRANSLATION, FeedbackFeature.CONTENT, FeedbackFeature.REPLY)
+    val WRITING = setOf(FeedbackFeature.TONE, FeedbackFeature.HUMANIZE, FeedbackFeature.TRANSLATION, FeedbackFeature.CONTENT, FeedbackFeature.REPLY, FeedbackFeature.ASSIST)
     val APP = setOf(FeedbackFeature.KEYBOARD, FeedbackFeature.GENERAL)
 }
 
@@ -95,7 +97,9 @@ data class FeedbackTarget(
     /** Full check report: every suggestion of the check and what the user did with it. */
     val suggestions: List<SuggestionReport>? = null,
     /** Tells apart several results of one call (the three Rewrite versions). Not sent. */
-    val variant: String? = null
+    val variant: String? = null,
+    /** [FeedbackFeature.ASSIST] only: which action (summary, continue, ...); sent as `variant`. */
+    val assistAction: String? = null
 ) {
     /** Identifies the result, so its thumbs stay filled once sent. */
     val key: String
@@ -128,6 +132,8 @@ data class FeedbackRequest(
     @SerializedName("targetLanguage") val targetLanguage: String? = null,
     @SerializedName("tone") val tone: String? = null,
     @SerializedName("voice") val voice: String? = null,
+    /** The AI action, for feature `assist` only (contract A2). */
+    @SerializedName("variant") val variant: String? = null,
     @SerializedName("platform") val platform: String = EventBatch.PLATFORM,
     @SerializedName("anonId") val anonId: String? = null,
     @SerializedName("appVersion") val appVersion: String? = null,
@@ -184,6 +190,7 @@ data class FeedbackRequest(
             targetLanguage = target.targetLanguage.clean(20),
             tone = target.tone.clean(40),
             voice = target.voice.clean(40),
+            variant = if (target.feature == FeedbackFeature.ASSIST) target.assistAction.clean(40) else null,
             anonId = anonId.clean(64),
             appVersion = appVersion.clean(30),
             screen = target.screen.clean(60)

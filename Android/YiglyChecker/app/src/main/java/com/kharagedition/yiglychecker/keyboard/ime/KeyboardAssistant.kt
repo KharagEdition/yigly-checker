@@ -318,6 +318,7 @@ fun KeyboardAssistantTabs(
             AssistantTab.REPLY -> com.kharagedition.yiglychecker.presentation.assistant.ReplyTab(controller, onWriteText, onUpgrade, onDone = onClose, canType = false)
             AssistantTab.HUMANIZE -> HumanizeTab(controller, onWriteText, onUpgrade, onOpenProfile = onUpgrade, onDone = onClose)
             AssistantTab.TRANSLATE -> TranslateTab(controller, onWriteText, onUpgrade, onDone = onClose)
+            AssistantTab.MORE -> com.kharagedition.yiglychecker.presentation.assistant.MoreTab(controller, onWriteText, onUpgrade, onDone = onClose)
         }
     }
 }

@@ -83,6 +83,7 @@ internal fun AssistantTab.labelRes(): Int = when (this) {
     AssistantTab.REPLY -> R.string.a_tab_reply
     AssistantTab.HUMANIZE -> R.string.a_tab_humanize
     AssistantTab.TRANSLATE -> R.string.a_tab_translate
+    AssistantTab.MORE -> R.string.a_tab_more
 }
 
 /**
@@ -210,6 +211,7 @@ fun AssistantSheet(
                                     AssistantTab.REPLY -> ReplyTab(controller, onWriteText, onUpgrade, onDone = ::close)
                                     AssistantTab.HUMANIZE -> HumanizeTab(controller, onWriteText, onUpgrade, onOpenProfile, onDone = ::close)
                                     AssistantTab.TRANSLATE -> TranslateTab(controller, onWriteText, onUpgrade, onDone = ::close)
+                                    AssistantTab.MORE -> MoreTab(controller, onWriteText, onUpgrade, onDone = ::close)
                                 }
                             }
                         }

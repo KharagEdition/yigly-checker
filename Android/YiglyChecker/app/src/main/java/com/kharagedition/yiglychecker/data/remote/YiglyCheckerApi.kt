@@ -4,6 +4,9 @@ import com.kharagedition.yiglychecker.data.analytics.EventBatch
 import com.kharagedition.yiglychecker.data.feedback.FeedbackRequest
 import com.kharagedition.yiglychecker.utils.AppConstant
 import com.kharagedition.yiglychecker.data.remote.dto.ApiResponse
+import com.kharagedition.yiglychecker.data.remote.dto.AssistCapabilities
+import com.kharagedition.yiglychecker.data.remote.dto.AssistRequest
+import com.kharagedition.yiglychecker.data.remote.dto.AssistResponse
 import com.kharagedition.yiglychecker.data.remote.dto.ContentGenerateRequest
 import com.kharagedition.yiglychecker.data.remote.dto.CreateDocumentRequest
 import com.kharagedition.yiglychecker.data.remote.dto.DeleteAccountData
@@ -97,6 +100,17 @@ interface YiglyCheckerApi {
     suspend fun reply(
         @Body request: ReplyRequest
     ): Response<ApiResponse<ReplyResponse>>
+
+    /** Summary, continue, explain or honorific on the text (A2). [action] is one of [AssistRequest]'s names. */
+    @POST("assist/{action}")
+    suspend fun assist(
+        @Path("action") action: String,
+        @Body request: AssistRequest
+    ): Response<ApiResponse<AssistResponse>>
+
+    /** What the server and this account offer (Honorific on, Premium extras). No user text. */
+    @GET("assist/capabilities")
+    suspend fun assistCapabilities(): Response<ApiResponse<AssistCapabilities>>
 
     @POST("content/generate")
     suspend fun generateContent(

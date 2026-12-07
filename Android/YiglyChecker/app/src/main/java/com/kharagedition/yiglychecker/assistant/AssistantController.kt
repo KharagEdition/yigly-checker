@@ -8,6 +8,8 @@ import com.kharagedition.yiglychecker.data.feedback.SuggestionRef
 import com.kharagedition.yiglychecker.data.feedback.languageCode
 import com.kharagedition.yiglychecker.data.feedback.writingLanguage
 import com.kharagedition.yiglychecker.data.remote.dto.AiMeta
+import com.kharagedition.yiglychecker.data.remote.dto.AssistCapabilities
+import com.kharagedition.yiglychecker.data.remote.dto.AssistRequest
 import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckResponse
 import com.kharagedition.yiglychecker.data.repository.AssistantRepository
 import com.kharagedition.yiglychecker.data.repository.Language
@@ -22,8 +24,60 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/** The sheet's tabs, in the order they show (ASSISTANT.md: Review · Rewrite · Reply · Humanize · Translate). */
-enum class AssistantTab { REVIEW, REWRITE, REPLY, HUMANIZE, TRANSLATE }
+/** The sheet's tabs, in the order they show (ASSISTANT.md: Review · Rewrite · Reply · Humanize · Translate · More). */
+enum class AssistantTab { REVIEW, REWRITE, REPLY, HUMANIZE, TRANSLATE, MORE }
+
+/** The More tab's tiles (`POST /v1/assist/{api}`), in the order they show. */
+enum class AssistAction(val api: String) {
+    SUMMARY(AssistRequest.SUMMARY),
+    CONTINUE(AssistRequest.CONTINUE),
+    EXPLAIN(AssistRequest.EXPLAIN),
+    /** Tibetan only; shown only while the server says `honorific: true`. */
+    HONORIFIC(AssistRequest.HONORIFIC);
+
+    /** Explain is Copy only: it explains the text, it does not replace it. */
+    val canUse: Boolean get() = this != EXPLAIN
+
+    /** Continue's Use adds the chosen sentence after the text instead of replacing it. */
+    val appends: Boolean get() = this == CONTINUE
+}
+
+/** Honorific's direction (`direction`). */
+enum class HonorificDirection(val api: String) {
+    TO_HONORIFIC("to_honorific"),
+    TO_PLAIN("to_plain")
+}
+
+/** The More tab (A2). Nothing runs until a tile is tapped. */
+data class MoreState(
+    val action: AssistAction? = null,
+    val direction: HonorificDirection = HonorificDirection.TO_HONORIFIC,
+    val loading: Boolean = false,
+    /** One result; up to three for Continue (the next sentences only). */
+    val results: List<String> = emptyList(),
+    val index: Int = 0,
+    val error: String? = null,
+    val planError: PlanLimitError? = null,
+    /** 422 `LANGUAGE_NOT_AVAILABLE`: not switched on for this language yet. No retry. */
+    val notAvailable: Boolean = false,
+    val origin: ResultOrigin? = null,
+    /** The tiles offered: Honorific only when the server's capabilities say so. */
+    val actions: List<AssistAction> = AssistAction.entries - AssistAction.HONORIFIC
+) {
+    val current: String? get() = results.getOrNull(index)
+}
+
+/**
+ * The text with [addition] (Continue's next sentence) added after it: a space between them unless
+ * the text already ends with a space or a tsheg (Tibetan syllables join without one).
+ */
+fun appendContinuation(text: String, addition: String): String {
+    val add = addition.trimStart()
+    if (text.isEmpty()) return add
+    val last = text.last()
+    val separator = if (last.isWhitespace() || last == '་') "" else " "
+    return text + separator + add
+}
 
 /**
  * The Rewrite grid, in order (3 × 3): Improve, Formal, Simple / Friendly, Shorter, Longer / Academic, Funny, Standard.
@@ -227,6 +281,25 @@ class AssistantController(
     private var translateJob: Job? = null
     private var replyJob: Job? = null
 
+    private val _more = MutableStateFlow(MoreState())
+    val more: StateFlow<MoreState> = _more.asStateFlow()
+
+    /** What the server offers this account (`GET /v1/assist/capabilities`), fetched when the sheet opens. */
+    private val _capabilities = MutableStateFlow<AssistCapabilities?>(null)
+    val capabilities: StateFlow<AssistCapabilities?> = _capabilities.asStateFlow()
+
+    private var moreJob: Job? = null
+    private var capabilitiesJob: Job? = null
+
+    /** Tiles the server refused with 403 `FEATURE_NOT_AVAILABLE` in this session: hidden. */
+    private val refusedActions = mutableSetOf<AssistAction>()
+
+    /** More results for the current text, per tile (and Honorific's direction). */
+    private val assistResults = mutableMapOf<Pair<AssistAction, HonorificDirection?>, Pair<List<String>, ResultOrigin>>()
+
+    /** The UI language Explain last answered in, for Try again. */
+    private var explainIn: String = "auto"
+
     /** Tone results for the current text, per style: switching back shows them without a request. */
     private val toneResults = mutableMapOf<RewriteMode, Pair<List<String>, ResultOrigin>>()
 
@@ -260,6 +333,7 @@ class AssistantController(
             AssistantTab.REPLY -> onReplyOpened()
             AssistantTab.HUMANIZE -> onHumanizeOpened()
             AssistantTab.TRANSLATE -> ensureTranslation()
+            AssistantTab.MORE -> onMoreOpened()
         }
     }
 
@@ -269,11 +343,15 @@ class AssistantController(
         rewriteJob?.cancel()
         humanizeJob?.cancel()
         replyJob?.cancel()
+        moreJob?.cancel()
         toneResults.clear()
+        assistResults.clear()
         _rewrite.value = RewriteState(mode = startMode())
         _humanize.value = HumanizeState()
         _translate.value = TranslateState()
         _reply.value = ReplyState()
+        _more.value = MoreState(actions = moreActions())
+        refreshCapabilities()
         openTab(startTab)
     }
 
@@ -287,7 +365,13 @@ class AssistantController(
         humanizeJob?.cancel()
         translateJob?.cancel()
         replyJob?.cancel()
+        moreJob?.cancel()
+        capabilitiesJob?.cancel()
         toneResults.clear()
+        assistResults.clear()
+        refusedActions.clear()
+        _capabilities.value = null
+        _more.value = MoreState()
         extrasRefusal = null
         // Nothing of the last account's text is uploaded.
         session.reset(upload = null)
@@ -303,7 +387,10 @@ class AssistantController(
         rewriteJob?.cancel()
         humanizeJob?.cancel()
         translateJob?.cancel()
+        moreJob?.cancel()
         toneResults.clear()
+        assistResults.clear()
+        _more.update { MoreState(direction = it.direction, actions = it.actions) }
         _rewrite.update { RewriteState(mode = it.mode) }
         _humanize.update { HumanizeState(voice = it.voice) }
         _translate.update { TranslateState(source = it.source, target = it.target) }
@@ -616,6 +703,139 @@ class AssistantController(
         sheetAction("copy_reply")
     }
 
+    // ── More (A2) ────────────────────────────────────────────────────────
+
+    /**
+     * Asks the server what it offers (no user text). A failure hides Honorific; the last answer is
+     * kept while a new one is on its way.
+     */
+    private fun refreshCapabilities() {
+        capabilitiesJob?.cancel()
+        capabilitiesJob = scope.launch {
+            val caps = (repository.capabilities() as? ApiResult.Success)?.data
+            _capabilities.value = caps
+            _more.update { it.copy(actions = moreActions()) }
+        }
+    }
+
+    /** The tiles to show: Honorific only when the server offers it and did not refuse it. */
+    private fun moreActions(): List<AssistAction> = AssistAction.entries.filter {
+        it !in refusedActions && (it != AssistAction.HONORIFIC || _capabilities.value?.honorific == true)
+    }
+
+    /** Opening More sends nothing; with the words used up it says so at once. */
+    private fun onMoreOpened() {
+        _more.update { it.copy(actions = moreActions()) }
+        extrasLock()?.let { lock -> _more.update { it.copy(loading = false, error = lock.message(), planError = lock) } }
+    }
+
+    /**
+     * A tile was tapped: runs [action] on the text (also when it is already selected). Results already
+     * made for this text show again without a request. [uiLanguage] is the app's language (Explain).
+     */
+    fun selectAssist(action: AssistAction, uiLanguage: String) {
+        if (action !in _more.value.actions) return
+        sheetAction("more_${action.api}")
+        explainIn = uiLanguage
+        val direction = _more.value.direction
+        val cached = assistResults[action to direction.takeIf { action == AssistAction.HONORIFIC }]
+        if (cached != null && extrasLock() == null) {
+            moreJob?.cancel()
+            _more.update { it.copy(action = action, loading = false, results = cached.first, origin = cached.second, index = 0, error = null, planError = null, notAvailable = false) }
+            return
+        }
+        _more.update { it.copy(action = action, results = emptyList(), index = 0, origin = null, error = null, planError = null, notAvailable = false) }
+        runAssist(fresh = false)
+    }
+
+    /** To honorific / To plain. With Honorific chosen, it runs again in the new direction. */
+    fun setHonorificDirection(direction: HonorificDirection, uiLanguage: String) {
+        if (direction == _more.value.direction) return
+        _more.update { it.copy(direction = direction) }
+        if (_more.value.action == AssistAction.HONORIFIC) selectAssist(AssistAction.HONORIFIC, uiLanguage)
+    }
+
+    /** Chooses Continue's card at [index]. */
+    fun selectAssistResult(index: Int) {
+        _more.update { m -> if (index in m.results.indices) m.copy(index = index) else m }
+    }
+
+    /** "↻ 3 more" on Continue: new sentences, skipping the server's cache. */
+    fun moreContinuations() {
+        if (_more.value.action != AssistAction.CONTINUE || _more.value.results.isEmpty()) return
+        sheetAction("more_continue_again")
+        runAssist(fresh = true)
+    }
+
+    fun retryAssist() = runAssist(fresh = false)
+
+    private fun runAssist(fresh: Boolean) {
+        val m = _more.value
+        val action = m.action ?: return
+        val text = session.state.value.text
+        moreJob?.cancel()
+        extrasLock()?.let { lock ->
+            _more.update { it.copy(loading = false, error = lock.message(), planError = lock) }
+            return
+        }
+        if (text.isBlank()) return
+        val direction = m.direction.takeIf { action == AssistAction.HONORIFIC }
+        val language = explainIn.takeIf { action == AssistAction.EXPLAIN }
+        moreJob = scope.launch {
+            _more.update { it.copy(loading = true, error = null, planError = null, notAvailable = false) }
+            when (val r = repository.assist(action.api, text, fresh, direction?.api, language)) {
+                is ApiResult.Success -> {
+                    val origin = ResultOrigin.of(r.requestId, r.data.meta)
+                    val raw: List<String>? = r.data.results
+                    // Untrusted model output: cleaned, empty results dropped; at most three cards.
+                    val results = raw.orEmpty()
+                        .map { ModelText.clean(it, allowNewlines = true, maxLength = MAX_REPLY_MESSAGE).trim() }
+                        .filter { it.isNotEmpty() }
+                        .take(if (action == AssistAction.CONTINUE) 3 else 1)
+                    if (results.isNotEmpty()) assistResults[action to direction] = results to origin
+                    _more.update {
+                        if (results.isEmpty()) it.copy(loading = false, error = AssistantErrors.GENERIC)
+                        else it.copy(loading = false, results = results, index = 0, origin = origin)
+                    }
+                }
+                is ApiResult.Error -> when (r.errorCode) {
+                    LANGUAGE_NOT_AVAILABLE -> _more.update { it.copy(loading = false, notAvailable = true) }
+                    FEATURE_NOT_AVAILABLE -> {
+                        // Switched off on the server: the tile goes away for this session.
+                        refusedActions += action
+                        _more.update { MoreState(direction = it.direction, actions = moreActions()) }
+                    }
+                    else -> {
+                        trackError(r)
+                        _more.update { it.copy(loading = false, error = r.message, planError = planErrorOf(r)) }
+                    }
+                }
+                ApiResult.Loading -> Unit
+            }
+        }
+    }
+
+    /**
+     * Use: Summary and Honorific replace the text, Continue adds the chosen sentence after it,
+     * Explain has no Use. Returns the new text, or null if nothing was written.
+     */
+    fun useAssist(write: (TextEdit) -> Boolean = { true }): String? {
+        val m = _more.value
+        val action = m.action ?: return null
+        if (!action.canUse || m.loading) return null
+        val result = m.current ?: return null
+        val current = session.state.value.text
+        val newText = if (action.appends) appendContinuation(current, result) else result
+        sheetAction("use_${action.api}")
+        return session.replaceWholeText(newText, write)?.also { onTextChanged() }
+    }
+
+    /** A More result was copied. */
+    fun onAssistCopied() {
+        events.track("text_copied", mapOf("feature" to FeedbackFeature.ASSIST.api), screen)
+        _more.value.action?.let { sheetAction("copy_${it.api}") }
+    }
+
     // ── Translate ────────────────────────────────────────────────────────
 
     /**
@@ -864,6 +1084,27 @@ class AssistantController(
         )
     }
 
+    /** More result [index] on screen: feature `assist`, the action as `variant`. */
+    fun assistTarget(index: Int): FeedbackTarget? {
+        val m = _more.value
+        if (m.loading) return null
+        val action = m.action ?: return null
+        val output = m.results.getOrNull(index) ?: return null
+        val input = session.state.value.text
+        return FeedbackTarget(
+            feature = FeedbackFeature.ASSIST,
+            screen = screen,
+            requestId = m.origin?.requestId,
+            inputText = input,
+            outputText = output,
+            model = m.origin?.model,
+            provider = m.origin?.provider,
+            language = writingLanguage(input),
+            variant = "${action.api}-v$index",
+            assistAction = action.api
+        )
+    }
+
     fun translateTarget(): FeedbackTarget? {
         val t = _translate.value
         val output = t.result ?: return null
@@ -888,5 +1129,8 @@ class AssistantController(
 
         /** 422 from the AI actions while a language (Tibetan) is not switched on yet. */
         const val LANGUAGE_NOT_AVAILABLE = "LANGUAGE_NOT_AVAILABLE"
+
+        /** 403 from an AI action switched off on the server (Honorific until reviewed). */
+        const val FEATURE_NOT_AVAILABLE = "FEATURE_NOT_AVAILABLE"
     }
 }

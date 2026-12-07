@@ -127,6 +127,19 @@
     <string name="a_tibetan_soon_title">%1$s in Tibetan is coming soon.</string>
     <string name="a_tibetan_soon_desc">It is waiting for review by a Tibetan speaker.</string>
 
+    <!-- More (A2): Summary, Continue writing, Explain, Honorific -->
+    <string name="a_tab_more">More</string>
+    <string name="a_action_summary">Summary</string>
+    <string name="a_action_continue">Continue writing</string>
+    <string name="a_action_explain">Explain</string>
+    <string name="a_action_honorific">Honorific (ཞེ་ས)</string>
+    <string name="a_honorific_to">Plain → Honorific</string>
+    <string name="a_honorific_plain">Honorific → Plain</string>
+    <string name="a_more_pick">Tap an action to use it on your text.</string>
+    <string name="a_more_error">Couldn\'t finish that</string>
+    <!-- Continue writing: adds the chosen sentence after the text -->
+    <string name="a_more_add">Add to my text</string>
+
     <!-- Translate -->
     <string name="a_swap_languages">Swap languages</string>
     <string name="a_other_languages">Other languages</string>

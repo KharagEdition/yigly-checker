@@ -5,6 +5,9 @@ import com.kharagedition.yiglychecker.assistant.AssistantErrors
 import com.kharagedition.yiglychecker.data.remote.YiglyCheckerApi
 import com.kharagedition.yiglychecker.data.remote.interceptor.RequestIdInterceptor
 import com.kharagedition.yiglychecker.data.remote.dto.ApiResponse
+import com.kharagedition.yiglychecker.data.remote.dto.AssistCapabilities
+import com.kharagedition.yiglychecker.data.remote.dto.AssistRequest
+import com.kharagedition.yiglychecker.data.remote.dto.AssistResponse
 import com.kharagedition.yiglychecker.data.remote.dto.ContentGenerateRequest
 import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckRequest
 import com.kharagedition.yiglychecker.data.remote.dto.QuickCheckRequest
@@ -70,6 +73,19 @@ class AssistantRepositoryImpl @Inject constructor(
         withContext(Dispatchers.IO) {
             executeApiCall { api.reply(ReplyRequest.of(text, mood, intent, fresh)) }
         }
+
+    override suspend fun assist(
+        action: String,
+        text: String,
+        fresh: Boolean,
+        direction: String?,
+        explainIn: String?
+    ): ApiResult<AssistResponse> = withContext(Dispatchers.IO) {
+        executeApiCall { api.assist(action, AssistRequest.of(action, text, fresh, direction, explainIn)) }
+    }
+
+    override suspend fun capabilities(): ApiResult<AssistCapabilities> =
+        withContext(Dispatchers.IO) { executeApiCall { api.assistCapabilities() } }
 
     override suspend fun generateContent(
         prompt: String,

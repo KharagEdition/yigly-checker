@@ -143,4 +143,16 @@
     <string name="a_reply_error">ལན་འབྲི་མ་ཐུབ།</string>
     <string name="a_tibetan_soon_title">བོད་ཡིག་གི་%1$s མྱུར་དུ་ཡོང་།</string>
     <string name="a_tibetan_soon_desc">བོད་སྐད་སྨྲ་མཁན་ཞིག་གིས་ཞིབ་བཤེར་བྱེད་རྒྱུར་སྒུག་བཞིན་ཡོད།</string>
+
+    <!-- More (A2), added 2026-12-07. AI DRAFT, needs native review. TODO(bo, native review). -->
+    <string name="a_tab_more">གཞན།</string>
+    <string name="a_action_summary">གནད་བསྡུས།</string>
+    <string name="a_action_continue">མུ་མཐུད་དུ་འབྲི།</string>
+    <string name="a_action_explain">འགྲེལ་བཤད།</string>
+    <string name="a_action_honorific">ཞེ་ས།</string>
+    <string name="a_honorific_to">ཕལ་སྐད། → ཞེ་ས།</string>
+    <string name="a_honorific_plain">ཞེ་ས། → ཕལ་སྐད།</string>
+    <string name="a_more_pick">ཁྱེད་ཀྱི་ཡི་གེ་ལ་བེད་སྤྱོད་བྱེད་པར་བྱ་བ་ཞིག་ལ་གནོན།</string>
+    <string name="a_more_error">ལེགས་གྲུབ་མ་བྱུང་།</string>
+    <string name="a_more_add">ངའི་ཡི་གེར་སྣོན།</string>
 </resources>

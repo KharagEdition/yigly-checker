@@ -101,6 +101,7 @@ fun FeedbackFeature.aboutRes(): Int = when (this) {
     FeedbackFeature.TRANSLATION -> R.string.f_about_translate
     FeedbackFeature.CONTENT -> R.string.f_about_write
     FeedbackFeature.REPLY -> R.string.a_tab_reply
+    FeedbackFeature.ASSIST -> R.string.a_tab_more
     FeedbackFeature.KEYBOARD -> R.string.f_about_keyboard
     FeedbackFeature.GENERAL -> R.string.f_about_other
 }
