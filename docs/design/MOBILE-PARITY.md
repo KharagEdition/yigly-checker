@@ -115,6 +115,7 @@ Legend:
 | F11 | iOS first-run tutorial ("Try it here" with the ✨ panel) like Android's Tutorial | iOS | **M** + Mac | |
 | F12 | Android `SectionLabel` (Keyboard setup, Assistant in other apps) and Notifications to the grey group style | Android | **S** | Pure restyle, emulator screenshots |
 | F13 | Android bug: deleting a recent draft shows a literal `"%s"` (`HomeScreen.kt:212` calls `delete_document_message` without the title) | Android | **XS** | Found during this audit; not a parity item |
+| F14 | In-app price page with StoreKit like Android's Google Play price page (plan P0): Yearly/Monthly cards from the store, billing line, Restore purchase, intro offer; server verification of App Store transactions | iOS + backend | **L** + Mac + Apple developer account | Android: `presentation/screens/plans/`; policy notes `docs/billing/PLAY-BILLING-POLICY.md`; the backend's `premiumGrants` takes an `appstore` source |
 
 ## 4. iOS items that need a Mac
 

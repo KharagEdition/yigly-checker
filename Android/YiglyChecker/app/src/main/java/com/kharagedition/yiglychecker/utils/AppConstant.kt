@@ -18,10 +18,6 @@ class AppConstant {
         const val YiglyWebsite =
             "https://yiglychecker.kharagedition.com/"
 
-        /** Where "Upgrade" and "See plans" send people: the website's pricing, as on iOS (`AppConfig.pricingURL`). */
-        const val PricingUrl =
-            "https://yiglychecker.kharagedition.com/#pricing"
-
         /** The one support address on every client (docs/design, DES-11). */
         const val SUPPORT_EMAIL = "support@yiglychecker.com"
 

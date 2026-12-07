@@ -32,6 +32,8 @@ import com.kharagedition.yiglychecker.data.remote.dto.TranslateRequest
 import com.kharagedition.yiglychecker.data.remote.dto.TranslateResponse
 import com.kharagedition.yiglychecker.data.remote.dto.UpdateDocumentRequest
 import com.kharagedition.yiglychecker.data.remote.dto.UserStatsResponse
+import com.kharagedition.yiglychecker.data.remote.dto.VerifyPurchaseRequest
+import com.kharagedition.yiglychecker.data.remote.dto.VerifyPurchaseResponse
 import okhttp3.RequestBody
 import okhttp3.ResponseBody
 import retrofit2.Response
@@ -100,6 +102,10 @@ interface YiglyCheckerApi {
     /** Deletes the account and all its data. Needs a fresh Firebase sign-in (401 REAUTH_REQUIRED otherwise). */
     @HTTP(method = "DELETE", path = "user", hasBody = true)
     suspend fun deleteAccount(@Body body: DeleteAccountRequest): Response<ApiResponse<DeleteAccountData>>
+
+    /** Checks a Google Play purchase with Google on the server and turns Premium on (docs/billing/PLAY-BILLING-POLICY.md). */
+    @POST("billing/play/verify")
+    suspend fun verifyPlayPurchase(@Body body: VerifyPurchaseRequest): Response<ApiResponse<VerifyPurchaseResponse>>
 
     @GET("user/quota")
     suspend fun getUserQuota(): Response<ApiResponse<QuotaResponse>>

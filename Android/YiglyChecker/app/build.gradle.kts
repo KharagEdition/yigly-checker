@@ -293,6 +293,9 @@ dependencies {
     // QuickJS (MIT) through quickjs-kt (Apache-2.0): runs the Tibetan rules bundle on the device.
     implementation(libs.quickjs.kt)
 
+    // Google Play Billing (Apache-2.0): the in-app price page for Premium.
+    implementation(libs.billing.ktx)
+
     // Unit testing
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")

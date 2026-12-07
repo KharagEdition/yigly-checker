@@ -18,7 +18,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavType
@@ -47,7 +46,7 @@ import com.kharagedition.yiglychecker.presentation.screens.keyboard.KeyboardSetu
 import com.kharagedition.yiglychecker.presentation.screens.setup.SetupScreen
 import com.kharagedition.yiglychecker.presentation.screens.setup.TutorialScreen
 import com.kharagedition.yiglychecker.ui.theme.YiglyTheme
-import com.kharagedition.yiglychecker.utils.AppConstant
+import com.kharagedition.yiglychecker.presentation.screens.plans.PlansScreen
 
 sealed class Screen(val route: String) {
     object Login : Screen("login")
@@ -66,6 +65,8 @@ sealed class Screen(val route: String) {
     object AppSettings : Screen("app_settings")
     object HelpSupport : Screen("help_support")
     object Dictionary : Screen("dictionary")
+    /** The in-app price page: Premium through Google Play (docs/billing/PLAY-BILLING-POLICY.md). */
+    object Plans : Screen("plans")
     object KeyboardSetup : Screen("keyboard_setup")
     object Document : Screen("document?documentId={documentId}&tool={tool}") {
         fun createRoute(documentId: String = "", tool: String = "") = "document?documentId=$documentId&tool=$tool"
@@ -98,17 +99,21 @@ fun AppNavigation(
         ) {
             val navController = rememberNavController()
             val context = LocalContext.current
-            val uriHandler = LocalUriHandler.current
             val authRepository: AuthRepository = hiltViewModel<LoginViewModel>().authRepository
             val loggedIn = authRepository.isUserLoggedIn()
             val startDestination = debugRoute?.takeIf { BuildConfig.DEBUG }
                 ?: if (loggedIn) Screen.Home.route else Screen.Login.route
             var language by remember { mutableStateOf(appPrefs.appLanguage) }
 
-            // "Upgrade" in the floating assistant opens the app on the Account screen.
+            // A Play purchase the server never confirmed (no connection after buying) is finished here.
+            LaunchedEffect(loggedIn) {
+                if (loggedIn) mainViewModel.syncPurchases()
+            }
+
+            // "Upgrade" in the floating assistant and the keyboard opens the app on the price page.
             LaunchedEffect(openAccount, loggedIn) {
                 if (openAccount && loggedIn) {
-                    navController.navigate(Screen.Profile.route) { launchSingleTop = true }
+                    navController.navigate(Screen.Plans.route) { launchSingleTop = true }
                     onAccountOpened()
                 }
             }
@@ -129,10 +134,11 @@ fun AppNavigation(
                 }
             }
 
-            // Until payments exist, the plan screen is the website's pricing.
+            // Every Upgrade opens the in-app price page (Google Play Billing). Play's payments policy
+            // forbids sending people to the website to pay (docs/billing/PLAY-BILLING-POLICY.md).
             val openPlansFrom = { trigger: String ->
                 Analytics.track("paywall_viewed", mapOf("trigger" to trigger))
-                uriHandler.openUri(AppConstant.PricingUrl)
+                navController.navigate(Screen.Plans.route) { launchSingleTop = true }
             }
             val openPlans = { openPlansFrom("menu") }
 
@@ -272,6 +278,13 @@ fun AppNavigation(
                     DictionaryScreen(onBackClick = { navController.popBackStack() })
                 }
 
+                composable(Screen.Plans.route) {
+                    PlansScreen(
+                        onBack = { navController.popBackStack() },
+                        onHelp = { navController.navigate(Screen.HelpSupport.route) }
+                    )
+                }
+
                 composable(
                     route = Screen.Document.route,
                     arguments = listOf(
@@ -298,6 +311,7 @@ internal fun screenName(route: String?): String = when (route?.substringBefore('
     Screen.Profile.route -> "profile"
     Screen.Document.route.substringBefore('?') -> "editor"
     Screen.HelpSupport.route -> "help"
+    Screen.Plans.route -> "plans"
     Screen.KeyboardSetup.route -> "keyboard_setup"
     Screen.Blocked.route -> "blocked_apps"
     null -> "unknown"
