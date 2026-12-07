@@ -13,6 +13,8 @@ import { AppError } from '../../middleware/error.middleware';
 import { requestLanguage, tibetanActionsEnabled, tibetanNotAvailable } from '../../middleware/action-language.middleware';
 import logger from '../../utils/logger';
 import { ASSIST_HUMAN_TEMPLATE, buildAssistSystemPrompt } from './assist.prompt';
+import { buildHonorificSystemPrompt, HONORIFIC_HUMAN_TEMPLATE, type HonorificDirection } from './honorific.prompt';
+import { env } from '../../config/env';
 import { MULTI_RESULT_ACTIONS, type AssistAction, type AssistDto } from './assist.schema';
 import type { AiMeta } from '../../types';
 
@@ -30,6 +32,7 @@ export const ASSIST_LABELS: Record<AssistAction, string> = {
   summary: 'Summary',
   continue: 'Continue writing',
   explain: 'Explain',
+  honorific: 'The honorific converter',
 };
 
 /** The longest acceptable answer for an input of `inputLength` characters. */
@@ -41,6 +44,8 @@ export function maxAnswerLength(action: AssistAction, inputLength: number): numb
       return 600;
     case 'explain':
       return 2000;
+    case 'honorific':
+      return maxRewriteLength(inputLength);
   }
 }
 
@@ -52,17 +57,27 @@ export function outputLanguageOf(action: AssistAction, textLanguage: string, exp
 
 const parser = new JsonOutputParser();
 const promptTemplates = new Map<string, ChatPromptTemplate>();
-function promptTemplateFor(action: AssistAction, outputLanguage: string): ChatPromptTemplate {
-  const key = `${action}|${outputLanguage}`;
+function promptTemplateFor(action: AssistAction, outputLanguage: string, direction: HonorificDirection): ChatPromptTemplate {
+  const key = action === 'honorific' ? `honorific|${direction}` : `${action}|${outputLanguage}`;
   let template = promptTemplates.get(key);
   if (!template) {
-    template = ChatPromptTemplate.fromMessages([
-      ['system', buildAssistSystemPrompt(action, outputLanguage)],
-      ['human', ASSIST_HUMAN_TEMPLATE],
-    ]);
+    template = ChatPromptTemplate.fromMessages(
+      action === 'honorific'
+        ? [['system', buildHonorificSystemPrompt(direction)], ['human', HONORIFIC_HUMAN_TEMPLATE]]
+        : [['system', buildAssistSystemPrompt(action, outputLanguage)], ['human', ASSIST_HUMAN_TEMPLATE]],
+    );
     promptTemplates.set(key, template);
   }
   return template;
+}
+
+/** Whether the honorific converter is switched on (AI_HONORIFIC_ENABLED; off until reviewed). */
+export function honorificEnabled(): boolean {
+  return env.AI_HONORIFIC_ENABLED === true;
+}
+
+export function honorificNotAvailable(): AppError {
+  return new AppError('FEATURE_NOT_AVAILABLE', 'The honorific converter is coming soon. It is waiting for review by a Tibetan speaker.', 403);
 }
 
 export const assistService = {
@@ -77,18 +92,22 @@ export const assistService = {
 
     const language = requestLanguage(text, dto.language);
     const outputLanguage = outputLanguageOf(action, language, dto.explainIn);
-    // The route refuses Tibetan first; this keeps the service safe on its own.
-    if ((language === 'bo' || outputLanguage === 'bo') && !tibetanActionsEnabled()) {
+    // The route refuses these first; this keeps the service safe on its own.
+    if (action === 'honorific') {
+      if (!honorificEnabled()) throw honorificNotAvailable();
+      if (language !== 'bo') throw new AppError('VALIDATION_ERROR', 'text: the honorific converter needs Tibetan text', 422);
+    } else if ((language === 'bo' || outputLanguage === 'bo') && !tibetanActionsEnabled()) {
       throw tibetanNotAvailable(ASSIST_LABELS[action]);
     }
 
     const variations = MULTI_RESULT_ACTIONS.includes(action) ? dto.variations : 1;
     const outputSchema = variationsOutputSchema(maxAnswerLength(action, text.length), variations);
 
-    const result = await withCache(`assist-${action}`, { text, language, outputLanguage, variations }, async () => {
+    const result = await withCache(`assist-${action}`, { text, language, outputLanguage, variations, direction: action === 'honorific' ? dto.direction : '' }, async () => {
       return aiRequestLimiter.execute(async () => {
         const startTime = Date.now();
-        const messages = await promptTemplateFor(action, outputLanguage).formatMessages({
+        const messages = await promptTemplateFor(action, outputLanguage, dto.direction).formatMessages({
+          direction: dto.direction === 'to_plain' ? 'honorific to plain' : 'plain to honorific',
           language: languageName(language),
           output_language: languageName(outputLanguage),
           variations: String(variations),

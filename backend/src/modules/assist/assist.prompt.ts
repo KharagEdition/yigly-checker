@@ -15,7 +15,8 @@ const SHARED_RULES = `RULES
 2. Never invent facts, names, numbers, dates or claims that are not in the text.
 3. No commentary about what you did, no "Here is", no markdown, no headings.`;
 
-export const ASSIST_TASKS: Record<AssistAction, string> = {
+/** The honorific converter has its own prompt (honorific.prompt.ts). */
+export const ASSIST_TASKS: Record<Exclude<AssistAction, 'honorific'>, string> = {
   summary: `You shorten a long message to a few short lines for a busy reader.
 
 TASK: Write a summary of the text in {output_language}: the main point first, then only what the reader must know or do (requests, decisions, dates, amounts, names). At most 3 short lines, each a full sentence; for a text that is already short, one line. Keep facts and numbers exactly as written. Do not add advice or opinions.`,
@@ -38,7 +39,7 @@ const OUTPUT = `OUTPUT: Return ONLY a valid JSON object. No markdown, no code fe
 {{"variations": ["First answer."]}}`;
 
 /** The system prompt for one action, written in `outputLanguage` (a canonical code). */
-export function buildAssistSystemPrompt(action: AssistAction, outputLanguage: string): string {
+export function buildAssistSystemPrompt(action: Exclude<AssistAction, 'honorific'>, outputLanguage: string): string {
   const rules = ASSIST_LANGUAGE_RULES[outputLanguage] ?? GENERIC_RULES;
   return `${ASSIST_TASKS[action]}\n\n${SHARED_RULES}\n\n${rules}\n\n${OUTPUT}`;
 }
