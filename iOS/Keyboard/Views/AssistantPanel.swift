@@ -28,6 +28,7 @@ struct AssistantPanel: View {
                 case .reply: ReplyTab(assistant: assistant)
                 case .humanize: HumanizeTab(assistant: assistant)
                 case .translate: TranslateTab(assistant: assistant)
+                case .more: MoreTab(assistant: assistant)
                 }
             }
         }
@@ -661,6 +662,130 @@ private struct TranslateTab: View {
         switch target {
         case "bo": return "བོད་ཡིག"
         default: return LocalizedNames.language(target)
+        }
+    }
+}
+
+// MARK: - More
+
+/// More (KEYBOARD-FEATURE-PLAN.md A2): Summary, Continue writing, Explain and — when the server has
+/// it on — Honorific with its direction toggle. Rules in YiglyCore `AssistSession`. Summary and
+/// Honorific replace the text (Use), Continue writing adds after it, Explain is Copy only.
+private struct MoreTab: View {
+    @ObservedObject var assistant: AssistantModel
+
+    private let columns = Array(repeating: GridItem(.flexible(), spacing: 6), count: 2)
+
+    var body: some View {
+        let state = assistant.more
+        LazyVGrid(columns: columns, spacing: 6) {
+            ForEach(state.visibleActions) { action in
+                MoreTileButton(title: L(action.title), symbol: action.symbol,
+                               selected: state.selected == .action(action),
+                               enabled: state.isEnabled(.action(action))) {
+                    assistant.tapMore(.action(action))
+                }
+            }
+        }
+
+        if state.selected == .action(.honorific) {
+            HStack(spacing: 6) {
+                ForEach(HonorificDirection.allCases) { direction in
+                    Chip(title: L(direction.title), selected: state.direction == direction) {
+                        assistant.setHonorificDirection(direction)
+                    }
+                }
+            }
+        }
+
+        ScrollView {
+            VStack(alignment: .leading, spacing: 6) {
+                if let notice = assistant.moreNotice {
+                    NoticeCard(icon: "exclamationmark.triangle", text: notice)
+                } else {
+                    switch state.status {
+                    case .hint:
+                        Hint(text: "Works on the text in this field, or on your selection.")
+                    case .running:
+                        SkeletonCards(count: state.selected == .action(.continue) ? 3 : 1)
+                    case .results(let results):
+                        ForEach(Array(results.texts.enumerated()), id: \.offset) { index, text in
+                            ResultCard(text: text, selected: index == results.chosen,
+                                       selectable: results.texts.count > 1) {
+                                assistant.chooseMoreResult(index)
+                            }
+                        }
+                    case .languageNotAvailable:
+                        NoticeCard(icon: "globe", text: AssistSession.languageNotAvailableMessage)
+                    case .locked:
+                        ExtrasLockCard()
+                    case .failed(let message):
+                        NoticeCard(icon: "exclamationmark.triangle", text: message)
+                    }
+                }
+            }
+        }
+
+        if case .results = state.status, assistant.moreNotice == nil {
+            HStack(spacing: 8) {
+                Button(action: assistant.copyMore) {
+                    Label("Copy", systemImage: "doc.on.doc")
+                }
+                .buttonStyle(.yiglySecondary)
+                if state.canAskForMore {
+                    Button(action: assistant.moreSuggestions) {
+                        Label("3 more", systemImage: "arrow.clockwise").lineLimit(1)
+                    }
+                    .buttonStyle(.yiglySecondary)
+                }
+                Spacer(minLength: 0)
+                if state.use != .copyOnly {
+                    // Continue writing adds after the text; the others replace it.
+                    Button(L(state.use == .append ? "Add" : "Use"), action: assistant.useMore)
+                        .buttonStyle(.yiglyPrimary)
+                        .disabled(state.chosenText == nil)
+                }
+            }
+        }
+    }
+}
+
+private struct MoreTileButton: View {
+    let title: String
+    let symbol: String
+    let selected: Bool
+    let enabled: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                Image(systemName: symbol).font(.system(size: 13))
+                Text(title).font(.system(size: 12)).lineLimit(1).minimumScaleFactor(0.8)
+            }
+            .foregroundColor(selected ? Palette.paper : Palette.ink2)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 8)
+            .background(RoundedRectangle(cornerRadius: 10).fill(selected ? Palette.ink : Palette.panel))
+            .overlay(RoundedRectangle(cornerRadius: 10).stroke(selected ? Palette.ink : Palette.line, lineWidth: 1))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!enabled)
+        .opacity(enabled ? 1 : 0.4)
+        .accessibilityLabel(title)
+        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+    }
+}
+
+private extension AssistAction {
+    /// SF Symbol on the tile.
+    var symbol: String {
+        switch self {
+        case .summary: return "list.bullet"
+        case .continue: return "text.append"
+        case .explain: return "questionmark.circle"
+        case .honorific: return "hand.raised"
         }
     }
 }

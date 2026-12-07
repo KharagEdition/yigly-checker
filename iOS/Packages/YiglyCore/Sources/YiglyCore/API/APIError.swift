@@ -81,6 +81,13 @@ public enum APIError: Error, Equatable, LocalizedError {
         if case .server(let code, _, _, _) = self { return code == "LANGUAGE_NOT_AVAILABLE" }
         return false
     }
+
+    /// 403 FEATURE_NOT_AVAILABLE: the server has this action switched off (Honorific until a
+    /// native reviewer approves it). The app hides it.
+    public var isFeatureNotAvailable: Bool {
+        if case .server(let code, _, _, _) = self { return code == "FEATURE_NOT_AVAILABLE" }
+        return false
+    }
 }
 
 /// 503 `RULES_BUSY` from `POST /v1/grammar/quick`: the server's English rules (one Harper worker)
