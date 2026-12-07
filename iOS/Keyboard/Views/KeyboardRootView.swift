@@ -235,7 +235,7 @@ private struct KeysView: View {
     var body: some View {
         GeometryReader { geo in
             let rows = model.rows
-            let numberRow = model.hasNumberRow
+            let numberRow = model.topRowIsNumberRow
             let unit = (geo.size.width - KeyboardMetrics.sidePadding * 2) / 10
             // Letter rows share the height; the number row is 82 % of one (KeyboardSizing).
             let letterRows = CGFloat(max(rows.count - (numberRow ? 1 : 0), 1))

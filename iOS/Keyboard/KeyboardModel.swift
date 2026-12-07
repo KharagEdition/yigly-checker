@@ -142,8 +142,14 @@ final class KeyboardModel: ObservableObject {
         return [digits] + base
     }
 
-    /// The number row shows on letter pages only (123 has its own digits).
+    /// The number row is added to letter pages only (123 has its own digits).
     var hasNumberRow: Bool { numberRow && page == .letters }
+
+    /// The page's first row is a number row (82 % high): the added one, or the English symbol
+    /// pages' own digits (KeyboardSizing).
+    var topRowIsNumberRow: Bool {
+        KeyboardSizing.pageHasNumberRow(page: page, english: script == .english, numberRow: numberRow)
+    }
 
     /// Rows of the current script's letter page, without the number row. Every page keeps
     /// that height, so the keyboard does not change shape on 123.
@@ -161,7 +167,7 @@ final class KeyboardModel: ObservableObject {
     /// The keyboard's heights for what is on screen now (same rules as Android, in YiglyCore).
     var sizing: KeyboardSizing {
         KeyboardSizing(height: keyboardHeight, numberRow: numberRow, pageRows: rows.count,
-                       pageHasNumberRow: hasNumberRow, letterPageRows: letterPageRows, body: content)
+                       pageHasNumberRow: topRowIsNumberRow, letterPageRows: letterPageRows, body: content)
     }
 
     /// What replaces the keys.
