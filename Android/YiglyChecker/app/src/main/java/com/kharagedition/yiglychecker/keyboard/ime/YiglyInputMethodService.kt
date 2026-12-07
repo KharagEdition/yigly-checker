@@ -154,6 +154,7 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
         val privacy = if (attribute == null) FieldPrivacy.NORMAL else FieldPrivacy.of(attribute.inputType, attribute.imeOptions)
         engine.privacy = privacy
         assistant.privacy = privacy
+        model.fieldPrivacy = privacy
         KeyboardField.started(attribute?.packageName, privacy)
         model.showsVoiceKey = VoiceInput.showsKey(voiceTarget, privacy)
         if (!privacy.maySend && model.showingAssistant) {
