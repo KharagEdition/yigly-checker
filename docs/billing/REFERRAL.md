@@ -83,7 +83,7 @@ keyed hash), and keeping it is what stops a re-created account from claiming aga
 New data: a keyed hash of a hash of the phone's Android ID, a keyed hash of the normalised email with two counts, which account invited which, and dates. No
 user text, no names or emails shown to the other person (the inviter sees only counts). The invite link
 carries only the code. The privacy policy needs one line: "If you use an invite, we keep which account
-invited you and a one-way hash of your device identifier, to stop the same phone claiming twice."
+invited you and one-way hashes of your device identifier and email address, to stop the same phone or person claiming twice."
 
 ## 6. Numbers (config vars)
 
