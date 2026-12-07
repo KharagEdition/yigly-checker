@@ -7,7 +7,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import com.kharagedition.yiglychecker.keyboard.core.AiAction
+import com.kharagedition.yiglychecker.keyboard.core.AiBar
 import com.kharagedition.yiglychecker.keyboard.core.AlternatesStrip
+import com.kharagedition.yiglychecker.keyboard.core.FieldPrivacy
 import com.kharagedition.yiglychecker.keyboard.core.ClipboardHistory
 import com.kharagedition.yiglychecker.keyboard.core.ClipboardKeep
 import com.kharagedition.yiglychecker.keyboard.core.EmojiSkinTone
@@ -87,6 +90,10 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
     var recentEmoji by mutableStateOf<List<String>>(emptyList()); private set
     /** The remembered skin tone for hand and person emoji. */
     var skinTone by mutableStateOf(EmojiSkinTone.DEFAULT); private set
+    /** The user's AI buttons for the bar ([AiBar]), before the field's rules. */
+    var aiButtons by mutableStateOf(AiBar.DEFAULT); private set
+    /** The field's rules, for the bar's AI buttons. Set by the service for each field. */
+    var fieldPrivacy by mutableStateOf(FieldPrivacy.NORMAL)
     /** How long the 📋 page keeps a clip, for its empty-page text. */
     var clipboardKeep by mutableStateOf(ClipboardKeep.HOUR); private set
 
@@ -113,6 +120,7 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
         keyPreview = s.keyPreview
         recentEmoji = s.recentEmoji
         skinTone = s.emojiSkinTone
+        aiButtons = s.aiButtons
         clipboardKeep = s.clipboardKeep
         press.previewVisible = keyPreview
     }
@@ -161,6 +169,10 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
     }
 
     val wyliePreview: String get() = engine.wyliePreview
+
+    /** The AI buttons to draw in the bar now (none in private fields or while typing Wylie). */
+    val shownAiButtons: List<AiAction>
+        get() = AiBar.shown(aiButtons, fieldPrivacy, typingWylie = wylieBuffer.isNotEmpty())
 
     /** Characters offered when [key] is held (empty for most keys). */
     fun alternates(key: KeySpec): List<String> {

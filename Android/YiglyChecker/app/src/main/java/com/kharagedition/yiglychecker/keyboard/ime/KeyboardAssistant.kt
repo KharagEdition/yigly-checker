@@ -155,8 +155,11 @@ class KeyboardAssistant(
     /** Humanize is Premium-only. */
     val humanizeLocked: Boolean get() = !controller.isPaidUser()
 
-    /** The panel became visible: load the field's text and open on Review (a check runs if there is text). */
-    fun panelOpened() {
+    /**
+     * The panel became visible: load the field's text and open on [startTab] (Review by default:
+     * a check runs if there is text). A bar button ([AiBar]) opens it on its own tab.
+     */
+    fun panelOpened(startTab: AssistantTab = AssistantTab.REVIEW) {
         Analytics.track("keyboard_action", mapOf("action" to "open_panel"), SCREEN)
         if (blocker != null) return
         if (!(BuildConfig.DEBUG && overlayPrefs.useDemoBackend)) quotaRefresh.refresh()
@@ -165,7 +168,7 @@ class KeyboardAssistant(
         // Only with the user's "Check while typing" on, as in the app; the AI check still runs only from this panel.
         session.instantRules = overlayPrefs.read().checkWhileTyping
         session.setText(current?.text ?: "")
-        controller.onSheetOpened(AssistantTab.REVIEW)
+        controller.onSheetOpened(startTab)
     }
 
     /** Signed out in the app: forget the text, results and plan refusals of the last account. */

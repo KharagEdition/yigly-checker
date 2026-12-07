@@ -31,6 +31,10 @@ import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.EmojiEmotions
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.AutoFixHigh
+import androidx.compose.material.icons.filled.Face
+import androidx.compose.material.icons.filled.Spellcheck
+import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.Keyboard
@@ -78,6 +82,8 @@ import com.kharagedition.yiglychecker.assistant.AssistantTab
 import com.kharagedition.yiglychecker.keyboard.core.KeyAction
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardPage
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardSizing
+import com.kharagedition.yiglychecker.keyboard.core.AiAction
+import com.kharagedition.yiglychecker.keyboard.core.AiBar
 import com.kharagedition.yiglychecker.keyboard.core.PasteOffer
 import com.kharagedition.yiglychecker.keyboard.core.Suggestion
 import com.kharagedition.yiglychecker.keyboard.core.TypingEngine
@@ -260,7 +266,19 @@ private fun TopBar(model: KeyboardModel, assistant: KeyboardAssistant, modifier:
             when {
                 showing -> FeatureTabs(assistant, compact)
                 model.wylieBuffer.isNotEmpty() -> WyliePreview(model.wylieBuffer, model.wyliePreview)
-                else -> SuggestionStrip(model)
+                else -> Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+                    val buttons = model.shownAiButtons
+                    if (buttons.isNotEmpty()) {
+                        val words = model.suggestions.size + (if (model.pasteChip != null) 1 else 0)
+                        AiButtons(buttons, showLabels = AiBar.showsLabels(words)) { action ->
+                            model.showingEmoji = false
+                            model.showingClipboard = false
+                            model.showingAssistant = true
+                            assistant.panelOpened(action.tab)
+                        }
+                    }
+                    Box(Modifier.weight(1f).fillMaxHeight()) { SuggestionStrip(model) }
+                }
             }
         }
         // Like Gboard: while a word is being typed its completions and fixes (or the Wylie preview)
@@ -291,6 +309,58 @@ private fun TopBar(model: KeyboardModel, assistant: KeyboardAssistant, modifier:
         }
     }
 }
+
+/**
+ * The one-tap AI buttons at the start of the bar ([AiBar]): icons in the muted bar colour, 40 dp
+ * targets; with nothing else in the bar and room for them, their names too. A tap opens the ✨
+ * panel on that action, which starts on the field's text; nothing is read or sent before the tap.
+ */
+@Composable
+private fun AiButtons(buttons: List<AiAction>, showLabels: Boolean, onTap: (AiAction) -> Unit) {
+    val colors = kb
+    val configuration = androidx.compose.ui.platform.LocalConfiguration.current
+    // Names only when there is room for them next to the bar's own buttons.
+    val labels = showLabels && configuration.screenWidthDp >= 330 + buttons.size * 70
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        for (action in buttons) {
+            val name = stringResource(action.tab.labelRes())
+            Row(
+                Modifier
+                    .height(40.dp)
+                    .widthIn(min = 40.dp)
+                    .clip(RoundedCornerShape(20.dp))
+                    .clickable { onTap(action) }
+                    .padding(horizontal = if (labels) 8.dp else 0.dp)
+                    .semantics(mergeDescendants = true) { contentDescription = name; role = Role.Button },
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center
+            ) {
+                Icon(action.icon, contentDescription = null, tint = colors.secondary, modifier = Modifier.size(20.dp))
+                if (labels) {
+                    Spacer(Modifier.width(4.dp))
+                    Text(name, fontSize = 13.sp, color = colors.secondary, maxLines = 1)
+                }
+            }
+        }
+    }
+}
+
+/** The ✨ panel tab an AI button opens. */
+private val AiAction.tab: AssistantTab
+    get() = when (this) {
+        AiAction.CHECK -> AssistantTab.REVIEW
+        AiAction.REWRITE -> AssistantTab.REWRITE
+        AiAction.HUMANIZE -> AssistantTab.HUMANIZE
+        AiAction.TRANSLATE -> AssistantTab.TRANSLATE
+    }
+
+private val AiAction.icon: androidx.compose.ui.graphics.vector.ImageVector
+    get() = when (this) {
+        AiAction.CHECK -> Icons.Filled.Spellcheck
+        AiAction.REWRITE -> Icons.Filled.AutoFixHigh
+        AiAction.HUMANIZE -> Icons.Filled.Face
+        AiAction.TRANSLATE -> Icons.Filled.Translate
+    }
 
 /** A small icon button at the end of the bar (emoji, settings), as on Gboard's toolbar. */
 @Composable

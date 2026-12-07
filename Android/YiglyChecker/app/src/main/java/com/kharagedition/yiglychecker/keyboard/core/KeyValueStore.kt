@@ -51,6 +51,8 @@ class KeyboardSettings(val store: KeyValueStore) {
         const val KEY_TEXT_SIZE = "keyTextSize"
         const val BORDERLESS_KEYS = "borderlessKeys"
         const val EMOJI_SKIN_TONE = "emojiSkinTone"
+        /** The one-tap AI buttons in the bar, in order ("check,rewrite,translate"); "" = none. */
+        const val AI_BUTTONS = "aiBarButtons"
     }
 
     /** The script the keyboard opens with. The keyboard also saves the last one used here. */
@@ -150,6 +152,11 @@ class KeyboardSettings(val store: KeyValueStore) {
     var emojiSkinTone: EmojiSkinTone
         get() = EmojiSkinTone.fromRaw(store.getString(Key.EMOJI_SKIN_TONE))
         set(value) = store.putString(Key.EMOJI_SKIN_TONE, value.raw)
+
+    /** The AI buttons in the suggestion bar, in order ([AiBar]); an empty list hides them. */
+    var aiButtons: List<AiAction>
+        get() = AiBar.parse(store.getString(Key.AI_BUTTONS))
+        set(value) = store.putString(Key.AI_BUTTONS, AiBar.format(value))
 
     /** Emoji used last, most recent first (at most [RECENT_EMOJI_LIMIT]). */
     var recentEmoji: List<String>
