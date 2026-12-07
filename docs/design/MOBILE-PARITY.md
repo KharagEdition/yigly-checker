@@ -59,6 +59,7 @@ Legend:
 | Suggestions: English (LatinIME port), Tibetan n-gram + error model, verbatim in quotes | ✅ | ✅ (UITextChecker fallback) | ✅ Same fixtures | ✅ | — |
 | Long-press alternates | ✅ | ✅ | ✅ Same table | — | — |
 | Clipboard: 1 hour, pin, remove, clear | ✅ | ✅ | ✅ | ✅ | — |
+| Clipboard choices (K3): keep for 1 hour / 1 day / until deleted, keep 10 / 25 / 50, Clear all (pinned too) | ✅ Keyboard settings (2026-12-07) | ❌ fixed 1 hour | ≈ Same default (1 hour); Android keeps 25 unpinned by default (was 20) | — | ⏭ iOS gap: `clipboardKeep` (`hour`/`day`/`forever`) and `clipboardLimit` keys in `KeyboardSettings.swift`, read by the clipboard store, rows in `SettingsView` |
 | Emoji: Recent + 9 categories | ✅ | ✅ | ✅ | ✅ | — |
 | ✨ assistant panel: Review · Rewrite · Humanize · Translate | ✅ | ✅ | ✅ (Translate differs, see F4) | ✅ | — |
 | Settings: open with script, Wylie, autocorrect, sound, vibration / haptic, number row, height (Short / Normal / Tall), key preview, clipboard history | ✅ | ✅ | ✅ Autocap always on in both; no "suggestions off" switch in either | ≈ "Check while typing" is under Keyboard on iOS and under "Assistant in other apps" on Android | — |

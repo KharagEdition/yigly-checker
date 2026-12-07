@@ -9,6 +9,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import com.kharagedition.yiglychecker.keyboard.core.AlternatesStrip
 import com.kharagedition.yiglychecker.keyboard.core.ClipboardHistory
+import com.kharagedition.yiglychecker.keyboard.core.ClipboardKeep
 import com.kharagedition.yiglychecker.keyboard.core.KeyAction
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardPage
 import com.kharagedition.yiglychecker.keyboard.core.LongPressAlternates
@@ -70,6 +71,8 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
     var heightScale by mutableStateOf(1f); private set
     var keyPreview by mutableStateOf(true); private set
     var recentEmoji by mutableStateOf<List<String>>(emptyList()); private set
+    /** How long the 📋 page keeps a clip, for its empty-page text. */
+    var clipboardKeep by mutableStateOf(ClipboardKeep.HOUR); private set
 
     var host: KeyboardHost? = null
         set(value) {
@@ -90,6 +93,7 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
         heightScale = s.keyboardHeight.scale
         keyPreview = s.keyPreview
         recentEmoji = s.recentEmoji
+        clipboardKeep = s.clipboardKeep
         press.previewVisible = keyPreview
     }
 

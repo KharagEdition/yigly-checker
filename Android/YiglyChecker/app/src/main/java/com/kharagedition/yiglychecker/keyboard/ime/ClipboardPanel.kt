@@ -38,9 +38,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kharagedition.yiglychecker.keyboard.core.ClipboardHistory
+import com.kharagedition.yiglychecker.keyboard.core.ClipboardKeep
 
 /**
- * The clipboard page that replaces the keys (📋 in the bar): what was copied in the last hour and
+ * The clipboard page that replaces the keys (📋 in the bar): what was copied recently (an hour by
+ * default, see [ClipboardKeep]) and
  * the pinned items, newest first. Tap an item to type it; pin keeps it, × removes it. The bottom
  * row matches the emoji page: back to the letters and backspace.
  */
@@ -48,6 +50,7 @@ import com.kharagedition.yiglychecker.keyboard.core.ClipboardHistory
 fun ClipboardPanel(
     items: List<ClipboardHistory.Item>,
     enabled: Boolean,
+    keep: ClipboardKeep,
     colors: KeyboardColors,
     onPaste: (String) -> Unit,
     onPin: (String, Boolean) -> Unit,
@@ -77,7 +80,11 @@ fun ClipboardPanel(
         Box(Modifier.weight(1f).fillMaxWidth()) {
             if (items.isEmpty()) {
                 Text(
-                    if (enabled) stringResource(R.string.kb_clipboard_empty)
+                    if (enabled) stringResource(when (keep) {
+                        ClipboardKeep.HOUR -> R.string.kb_clipboard_empty
+                        ClipboardKeep.DAY -> R.string.kb_clipboard_empty_day
+                        ClipboardKeep.UNTIL_DELETED -> R.string.kb_clipboard_empty_forever
+                    })
                     else stringResource(R.string.kb_clipboard_off),
                     color = colors.secondary,
                     fontSize = 13.sp,
