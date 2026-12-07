@@ -1213,3 +1213,10 @@
 "3 more" = "3 more";
 "This action in Tibetan is coming soon. It is waiting for review by a Tibetan speaker." = "This action in Tibetan is coming soon. It is waiting for review by a Tibetan speaker.";
 "Nothing came back. Try again." = "Nothing came back. Try again.";
+
+/* Keyboard ✨ My tones (Rewrite) and My assistants (More), Premium (A4, A5). Tibetan: AI draft 2026-12-07, needs native review. */
+"My tones" = "My tones";
+"My assistants" = "My assistants";
+"Tap a tone to rewrite your text." = "Tap a tone to rewrite your text.";
+"Tap an assistant to run it on your text." = "Tap an assistant to run it on your text.";
+"My tones and My assistants are part of Premium." = "My tones and My assistants are part of Premium.";
