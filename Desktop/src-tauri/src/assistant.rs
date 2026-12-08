@@ -446,6 +446,8 @@ impl Assistant {
         if let Some(item) = pause_item {
             let _ = item.set_checked(crate::settings::paused(&s));
         }
+        // The menu bar's status rows (macOS): on or paused, and who is signed in.
+        crate::ui_language::set_tray_status(crate::settings::paused(&s), crate::settings::user_label(&s));
         let _ = self.handle.emit("settings", s);
         self.publish_selection();
     }
@@ -1388,7 +1390,12 @@ impl Assistant {
                 if k.as_ref().is_some_and(|k| k.0 == label) { k.take() } else { None }
             };
             let Some((_, previous)) = taken else { return };
+            // Yigly's own window, to give the keyboard back only while it is still in front (an
+            // opaque handle; 0 where the OS has none yet).
+            #[cfg(windows)]
             let own = w.hwnd().map(|h| h.0 as isize).unwrap_or(0);
+            #[cfg(not(windows))]
+            let own = 0;
             let _ = w.set_focusable(false);
             text_access::restore_foreground(previous, own);
         }
