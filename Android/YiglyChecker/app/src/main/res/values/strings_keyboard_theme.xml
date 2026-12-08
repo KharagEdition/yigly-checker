@@ -12,4 +12,11 @@
     <string name="kb_theme_maroon">Maroon</string>
     <string name="kb_theme_turquoise">Turquoise</string>
     <string name="kb_theme_juniper">Juniper</string>
+    <string name="kb_photo_title">Use my photo</string>
+    <string name="kb_photo_desc">A photo from your phone behind the keys. It is copied into Yigly on this phone and never uploaded.</string>
+    <string name="kb_photo_premium_title">Your own photo is part of Premium.</string>
+    <string name="kb_photo_change">Change photo</string>
+    <string name="kb_photo_remove">Remove photo</string>
+    <string name="kb_photo_dim">Dimming</string>
+    <string name="kb_photo_failed">That photo could not be opened. Try another one.</string>
 </resources>

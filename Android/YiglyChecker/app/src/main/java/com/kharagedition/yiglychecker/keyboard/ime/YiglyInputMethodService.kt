@@ -14,6 +14,8 @@ import android.view.inputmethod.InputMethodManager
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.ComposeView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
@@ -38,6 +40,7 @@ import com.kharagedition.yiglychecker.keyboard.core.KeyboardField
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardSettings
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardColorTheme
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardLookSettings
+import com.kharagedition.yiglychecker.keyboard.core.KeyboardPhoto
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardTheme
 import com.kharagedition.yiglychecker.keyboard.core.ReturnKey
 import com.kharagedition.yiglychecker.keyboard.core.Throttle
@@ -77,6 +80,12 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
     private lateinit var appPrefs: AppPreferences
     private var dark by mutableStateOf(false)
     private var colorTheme by mutableStateOf(KeyboardColorTheme.DEFAULT)
+    private var photo by mutableStateOf<ImageBitmap?>(null)
+    private var photoDim by mutableStateOf(KeyboardPhoto.DEFAULT_DIM)
+    /** Last-modified time of the photo copy in [photo], so it is decoded again only when it changed. */
+    private var photoStamp = 0L
+    /** Bumped on every [applyPhoto], so a slow decode from an earlier opening is dropped. */
+    private var photoRequest = 0
     private var feedback = KeyFeedback(sound = true, haptics = true)
     private var composeView: ComposeView? = null
 
@@ -134,7 +143,7 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
             setViewTreeViewModelStoreOwner(this@YiglyInputMethodService)
             setViewTreeSavedStateRegistryOwner(this@YiglyInputMethodService)
             setContent {
-                KeyboardScreen(model, assistant, dark, onUpgrade = ::openAccountInApp, theme = colorTheme)
+                KeyboardScreen(model, assistant, dark, onUpgrade = ::openAccountInApp, theme = colorTheme, photo = photo, photoDim = photoDim)
             }
         }
         composeView = view
@@ -289,7 +298,33 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
         }
         dark = KeyboardTheme.resolve(host, systemDark) == KeyboardTheme.DARK
         // The colour theme chosen in the app (Settings › Keyboard › Theme); its light or dark set follows the above.
-        colorTheme = KeyboardLookSettings(KeyboardEngines.store(this)).theme
+        val look = KeyboardLookSettings(KeyboardEngines.store(this))
+        colorTheme = look.theme
+        applyPhoto(look)
+    }
+
+    /**
+     * "Use my photo": only for Premium (the plan the app last saw), with the switch on and a copy
+     * saved by the app. Decoded off the main thread, and again only when the app saved a new copy.
+     */
+    private fun applyPhoto(look: KeyboardLookSettings) {
+        val file = KeyboardPhotoStore.file(this)
+        val premium = appPrefs.cachedQuota?.isPremium() == true
+        val request = ++photoRequest
+        if (!KeyboardPhoto.shows(look.photo, premium, file.isFile)) {
+            photo = null
+            photoStamp = 0L
+            return
+        }
+        photoDim = look.photoDim
+        val stamp = file.lastModified()
+        if (photo != null && stamp == photoStamp) return
+        scope.launch {
+            val bitmap = KeyboardPhotoStore.load(this@YiglyInputMethodService)
+            if (request != photoRequest) return@launch
+            photo = bitmap?.asImageBitmap()
+            photoStamp = if (bitmap != null) stamp else 0L
+        }
     }
 
     /** The ⚙ in the bar: the app's keyboard settings screen. */

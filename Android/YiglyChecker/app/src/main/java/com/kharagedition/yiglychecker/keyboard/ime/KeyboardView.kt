@@ -53,6 +53,8 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.translate
@@ -73,11 +75,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import com.kharagedition.yiglychecker.R
 import com.kharagedition.yiglychecker.assistant.AssistantTab
 import com.kharagedition.yiglychecker.keyboard.core.KeyAction
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardColorTheme
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardPage
+import com.kharagedition.yiglychecker.keyboard.core.KeyboardPhoto
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardSizing
 import com.kharagedition.yiglychecker.keyboard.core.AiAction
 import com.kharagedition.yiglychecker.keyboard.core.AiBar
@@ -173,7 +177,11 @@ fun KeyboardScreen(
     assistant: KeyboardAssistant,
     dark: Boolean,
     onUpgrade: () -> Unit,
-    theme: KeyboardColorTheme = KeyboardColorTheme.DEFAULT
+    theme: KeyboardColorTheme = KeyboardColorTheme.DEFAULT,
+    /** "Use my photo" (Premium): drawn behind the keys under a layer of the theme's ground. */
+    photo: ImageBitmap? = null,
+    /** Dimming in percent ([KeyboardPhoto.dimAlpha]); raised with borderless keys. */
+    photoDim: Int = KeyboardPhoto.DEFAULT_DIM
 ) {
     val colors = remember(theme, dark) { KeyboardColors.from(theme.tokens(dark)) }
     val bwColors = if (dark) BwDark else BwLight
@@ -201,6 +209,10 @@ fun KeyboardScreen(
                         compact = sizing.isLandscape
                     )
                     Box(Modifier.fillMaxWidth().height(bodyHeight)) {
+                        if (photo != null && !model.showingAssistant) {
+                            Image(photo, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
+                            Box(Modifier.matchParentSize().background(colors.keyboardBackground.copy(alpha = KeyboardPhoto.dimAlpha(photoDim, model.borderlessKeys))))
+                        }
                         when {
                             model.showingAssistant ->
                                 KeyboardAssistantPanel(assistant, compact = sizing.isLandscape, onUpgrade = onUpgrade, onClose = {

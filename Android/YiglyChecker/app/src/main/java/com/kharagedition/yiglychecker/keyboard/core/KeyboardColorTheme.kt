@@ -104,11 +104,23 @@ private fun tokens(
 class KeyboardLookSettings(private val store: KeyValueStore) {
     object Key {
         const val THEME = "keyboardTheme"
+        const val PHOTO = "keyboardPhoto"
+        const val PHOTO_DIM = "keyboardPhotoDim"
     }
 
     var theme: KeyboardColorTheme
         get() = KeyboardColorTheme.fromRaw(store.getString(Key.THEME))
         set(value) = store.putString(Key.THEME, value.raw)
+
+    /** "Use my photo" is on (Premium; see [KeyboardPhoto.shows]). */
+    var photo: Boolean
+        get() = store.getBoolean(Key.PHOTO) ?: false
+        set(value) = store.putBoolean(Key.PHOTO, value)
+
+    /** Dimming over the photo, in percent ([KeyboardPhoto.MIN_DIM]–[KeyboardPhoto.MAX_DIM]). */
+    var photoDim: Int
+        get() = store.getString(Key.PHOTO_DIM)?.toIntOrNull()?.let(KeyboardPhoto::clampDim) ?: KeyboardPhoto.DEFAULT_DIM
+        set(value) = store.putString(Key.PHOTO_DIM, KeyboardPhoto.clampDim(value).toString())
 }
 
 /** WCAG 2 contrast between two opaque colours (1 to 21). */
