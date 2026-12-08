@@ -34,6 +34,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -66,8 +67,10 @@ import com.kharagedition.yiglychecker.R
 import com.kharagedition.yiglychecker.keyboard.core.ClipboardHistory
 import com.kharagedition.yiglychecker.keyboard.core.ClipboardKeep
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardHeight
+import com.kharagedition.yiglychecker.keyboard.core.KeyboardLookSettings
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardSettings
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardSizing
+import com.kharagedition.yiglychecker.keyboard.core.KeyboardTokens
 import com.kharagedition.yiglychecker.keyboard.core.KeyTextSize
 import com.kharagedition.yiglychecker.keyboard.core.TypingEngine
 import com.kharagedition.yiglychecker.keyboard.ime.KeyboardEngines
@@ -86,7 +89,7 @@ import com.kharagedition.yiglychecker.utils.openAccessibilitySettings
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun KeyboardSetupScreen(onBackClick: () -> Unit) {
+fun KeyboardSetupScreen(onBackClick: () -> Unit, onThemeClick: () -> Unit = {}) {
     val context = LocalContext.current
     var enabled by remember { mutableStateOf(isYiglyKeyboardEnabled(context)) }
     var selected by remember { mutableStateOf(isYiglyKeyboardSelected(context)) }
@@ -110,6 +113,8 @@ fun KeyboardSetupScreen(onBackClick: () -> Unit) {
     var clipboardKeep by remember { mutableStateOf(settings.clipboardKeep) }
     var clipboardLimit by remember { mutableStateOf(settings.clipboardLimit) }
     var confirmClear by remember { mutableStateOf(false) }
+    val look = remember { KeyboardLookSettings(settings.store) }
+    var colorTheme by remember { mutableStateOf(look.theme) }
     var tryText by remember { mutableStateOf("") }
     var aiButtons by remember { mutableStateOf(settings.aiButtons) }
     var choosingAiButtons by remember { mutableStateOf(false) }
@@ -130,6 +135,7 @@ fun KeyboardSetupScreen(onBackClick: () -> Unit) {
         pill = pillStatus(context)
         script = settings.script
         wylie = settings.wylie
+        colorTheme = look.theme
     }
 
     Scaffold(
@@ -246,7 +252,8 @@ fun KeyboardSetupScreen(onBackClick: () -> Unit) {
             item { SectionLabel(stringResource(R.string.kb_size_section)) }
             item {
                 Card {
-                    SizePreview(height, keyText, borderless, tibetan = script == TypingEngine.Script.TIBETAN && !wylie)
+                    SizePreview(height, keyText, borderless, tibetan = script == TypingEngine.Script.TIBETAN && !wylie,
+                        tokens = colorTheme.tokens(MaterialTheme.colorScheme.background.luminance() < 0.5f))
                     PercentSlider(stringResource(R.string.kb_setting_height), height, KeyboardHeight.MIN, KeyboardHeight.MAX, KeyboardHeight.STEP,
                         onChange = { height = it }, onDone = { settings.keyboardHeight = height })
                     PercentSlider(stringResource(R.string.kb_setting_height_landscape), landscapeHeight, KeyboardHeight.MIN, KeyboardHeight.MAX, KeyboardHeight.STEP,
@@ -263,6 +270,8 @@ fun KeyboardSetupScreen(onBackClick: () -> Unit) {
             item { SectionLabel(stringResource(R.string.kb_layout_section)) }
             item {
                 Card {
+                    ValueRow(stringResource(R.string.kb_setting_theme), stringResource(colorTheme.labelRes), onThemeClick)
+                    Divider()
                     SwitchRow(stringResource(R.string.kb_setting_number_row), stringResource(R.string.kb_setting_number_row_desc), numberRow) {
                         numberRow = it; settings.numberRow = it
                     }
@@ -333,16 +342,16 @@ fun KeyboardSetupScreen(onBackClick: () -> Unit) {
 
 /**
  * One key row drawn at the chosen height, text size and border, so the sliders show what they do.
- * The keyboard itself draws with its own colours; this preview only shows proportions.
+ * Drawn in the chosen colour theme's tokens, so borderless keys look as they will on the keyboard.
  */
 @Composable
-private fun SizePreview(heightPercent: Int, textPercent: Int, borderless: Boolean, tibetan: Boolean) {
+private fun SizePreview(heightPercent: Int, textPercent: Int, borderless: Boolean, tibetan: Boolean, tokens: KeyboardTokens) {
     val labels = if (tibetan) listOf("ཀ", "ཁ", "ག", "ང", "ཅ", "ཆ", "ཇ", "ཉ", "ཏ", "ཐ") else "qwertyuiop".map(Char::toString)
     val rowHeight = (KeyboardSizing.BASE_ROW * heightPercent / 100f).dp
     val description = stringResource(R.string.kb_size_preview_cd)
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp).height(rowHeight)
-            .clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.surfaceVariant)
+            .clip(RoundedCornerShape(8.dp)).background(Color(tokens.ground))
             .padding(horizontal = 2.dp, vertical = 5.dp)
             .semantics { contentDescription = description },
         horizontalArrangement = Arrangement.spacedBy(4.dp)
@@ -350,10 +359,10 @@ private fun SizePreview(heightPercent: Int, textPercent: Int, borderless: Boolea
         for (label in labels) {
             Box(
                 Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(6.dp))
-                    .background(if (borderless) Color.Transparent else MaterialTheme.colorScheme.surface),
+                    .background(if (borderless) Color.Transparent else Color(tokens.key)),
                 contentAlignment = Alignment.Center
             ) {
-                Text(label, fontSize = (20f * textPercent / 100f).sp, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
+                Text(label, fontSize = (20f * textPercent / 100f).sp, color = Color(tokens.keyText), maxLines = 1)
             }
         }
     }
@@ -503,6 +512,19 @@ private fun SwitchRow(title: String, description: String?, checked: Boolean, onC
             if (description != null) Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Switch(checked = checked, onCheckedChange = onChange)
+    }
+}
+
+/** A row that opens its own page, showing the current value. */
+@Composable
+private fun ValueRow(title: String, value: String, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        Text(value, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

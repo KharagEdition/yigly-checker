@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Keyboard colour themes. Needs a native speaker's review. -->
+<resources>
+    <string name="kb_setting_theme">ཚོས་གཞི།</string>
+    <string name="kb_theme_title">མཐེབ་གཞོང་གི་ཚོས་གཞི།</string>
+    <string name="kb_theme_follows_app">དཀར་ནག་ནི་ཉེར་སྤྱོད་ཀྱི་ཚོས་གཞིའི་སྒྲིག་འགོད་ལྟར་འགྱུར།</string>
+    <string name="kb_theme_preview">སྔོན་ལྟ།</string>
+    <string name="kb_theme_paper">ཤོག་བུ།</string>
+    <string name="kb_theme_night">མཚན་མོ།</string>
+    <string name="kb_theme_snow">ཁ་བ།</string>
+    <string name="kb_theme_saffron">གུར་གུམ།</string>
+    <string name="kb_theme_maroon">དམར་སྨུག</string>
+    <string name="kb_theme_turquoise">གཡུ།</string>
+    <string name="kb_theme_juniper">ཤུག་པ།</string>
+</resources>

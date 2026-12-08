@@ -76,11 +76,13 @@ import androidx.compose.foundation.Canvas
 import com.kharagedition.yiglychecker.R
 import com.kharagedition.yiglychecker.assistant.AssistantTab
 import com.kharagedition.yiglychecker.keyboard.core.KeyAction
+import com.kharagedition.yiglychecker.keyboard.core.KeyboardColorTheme
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardPage
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardSizing
 import com.kharagedition.yiglychecker.keyboard.core.AiAction
 import com.kharagedition.yiglychecker.keyboard.core.AiBar
 import com.kharagedition.yiglychecker.keyboard.core.PasteOffer
+import com.kharagedition.yiglychecker.keyboard.core.KeyboardTokens
 import com.kharagedition.yiglychecker.keyboard.core.Suggestion
 import com.kharagedition.yiglychecker.keyboard.core.TypingEngine
 import com.kharagedition.yiglychecker.keyboard.layout.KeySpec
@@ -105,12 +107,17 @@ object KeyboardMetrics {
     val assistantExtra = 120.dp
 }
 
-/** The keyboard's colours: light values follow the stock keyboard, dark values its dark appearance; brand accent as on iOS. */
+/**
+ * The keyboard's colours, from the chosen theme's tokens ([KeyboardColorTheme], docs/design/COLORS.md
+ * "Keyboard themes"). Nothing in the keyboard picks a colour of its own.
+ */
 @Immutable
 data class KeyboardColors(
     val keyboardBackground: Color,
+    val bar: Color,
     val characterKey: Color,
     val functionKey: Color,
+    val pressedKey: Color,
     val keyText: Color,
     val keyShadow: Color,
     val keyPopup: Color,
@@ -119,16 +126,15 @@ data class KeyboardColors(
     val secondary: Color
 ) {
     companion object {
-        val light = KeyboardColors(
-            keyboardBackground = Color(0xFFD1D4D9), characterKey = Color.White, functionKey = Color(0xFFABB0BA),
-            keyText = Color.Black, keyShadow = Color(0x4D000000), keyPopup = Color.White,
-            yigly = Color(0xFF1155CC), onYigly = Color.White, secondary = Color(0xFF6B6B6D)
+        fun from(tokens: KeyboardTokens) = KeyboardColors(
+            keyboardBackground = Color(tokens.ground), bar = Color(tokens.bar), characterKey = Color(tokens.key),
+            functionKey = Color(tokens.keyFn), pressedKey = Color(tokens.pressed), keyText = Color(tokens.keyText),
+            keyShadow = Color(tokens.shadow), keyPopup = Color(tokens.popup), yigly = Color(tokens.accent),
+            onYigly = Color(tokens.onAccent), secondary = Color(tokens.keySub)
         )
-        val dark = KeyboardColors(
-            keyboardBackground = Color(0xFF2B2B2D), characterKey = Color(0xFF6B6B6D), functionKey = Color(0xFF464648),
-            keyText = Color.White, keyShadow = Color(0x99000000), keyPopup = Color(0xFF77777A),
-            yigly = Color(0xFF8AB4F8), onYigly = Color(0xFF062E6F), secondary = Color(0xFFB0B0B0)
-        )
+
+        val light = from(KeyboardColorTheme.DEFAULT.lightSet)
+        val dark = from(KeyboardColorTheme.DEFAULT.darkSet)
     }
 }
 
@@ -162,8 +168,14 @@ private fun imeNavigationRowPx(context: android.content.Context): Int {
 
 /** The whole keyboard: top bar, then the keys or the ✨ panel, with the key popup floating over both. */
 @Composable
-fun KeyboardScreen(model: KeyboardModel, assistant: KeyboardAssistant, dark: Boolean, onUpgrade: () -> Unit) {
-    val colors = if (dark) KeyboardColors.dark else KeyboardColors.light
+fun KeyboardScreen(
+    model: KeyboardModel,
+    assistant: KeyboardAssistant,
+    dark: Boolean,
+    onUpgrade: () -> Unit,
+    theme: KeyboardColorTheme = KeyboardColorTheme.DEFAULT
+) {
+    val colors = remember(theme, dark) { KeyboardColors.from(theme.tokens(dark)) }
     val bwColors = if (dark) BwDark else BwLight
     YiglyTheme(darkTheme = dark) {
         CompositionLocalProvider(LocalKeyboardColors provides colors) {
@@ -182,7 +194,12 @@ fun KeyboardScreen(model: KeyboardModel, assistant: KeyboardAssistant, dark: Boo
                     .onGloballyPositioned { rootCoordinates = it }
             ) {
                 Column(Modifier.fillMaxSize()) {
-                    TopBar(model, assistant, Modifier.height(barHeight), compact = sizing.isLandscape)
+                    TopBar(
+                        model, assistant,
+                        // The ✨ panel brings its own ground; otherwise the theme's bar colour.
+                        Modifier.height(barHeight).background(if (model.showingAssistant) Color.Transparent else colors.bar),
+                        compact = sizing.isLandscape
+                    )
                     Box(Modifier.fillMaxWidth().height(bodyHeight)) {
                         when {
                             model.showingAssistant ->
@@ -588,9 +605,9 @@ private fun KeyButton(key: KeySpec, model: KeyboardModel, rootCoordinates: Layou
     // "Borderless keys": letter keys have no key shape, only a press highlight.
     val borderless = model.borderlessKeys && key.style == KeyStyle.CHARACTER && !isActive
     val fill = when {
-        borderless -> if (pressed && !showsPreview) colors.functionKey else Color.Transparent
+        borderless -> if (pressed && !showsPreview) colors.pressedKey else Color.Transparent
         isActive -> colors.characterKey
-        key.style == KeyStyle.CHARACTER -> if (pressed && !showsPreview) colors.functionKey else colors.characterKey
+        key.style == KeyStyle.CHARACTER -> if (pressed && !showsPreview) colors.pressedKey else colors.characterKey
         key.style == KeyStyle.FUNCTION -> if (pressed) colors.characterKey else colors.functionKey
         else -> if (pressed) colors.yigly.copy(alpha = 0.7f) else colors.yigly
     }
