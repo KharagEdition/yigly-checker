@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings › Guides (docs/design/KEYBOARD-FEATURE-PLAN.md, H2). Video list: presentation/screens/setup/Guides.kt. -->
+<resources>
+    <string name="g_title">Guides</string>
+    <string name="g_row_desc">Short videos and a hands-on demo</string>
+    <string name="g_try_title">Try it here</string>
+    <string name="g_try_desc">Fix a sample sentence with the real assistant. Nothing is sent.</string>
+    <string name="g_videos">Videos</string>
+    <string name="g_videos_soon">Video guides in English and Tibetan are on the way.</string>
+    <string name="g_intro">Yigly in two minutes</string>
+    <string name="g_keyboard_setup">Set up the Yigly keyboard</string>
+    <string name="g_fix_sentence">Fix a sentence</string>
+    <string name="g_change_tone">Change the tone</string>
+    <string name="g_translate">Translate</string>
+    <string name="g_wylie">Type Tibetan with Wylie</string>
+    <string name="g_desktop">Yigly on your computer</string>
+</resources>
