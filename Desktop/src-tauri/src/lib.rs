@@ -1,6 +1,7 @@
 //! Yigly Desktop: a tray app that shows the Yigly pill beside the text field you are typing in,
 //! in any app. See docs/desktop/DESKTOP-DESIGN.md.
 
+mod accessibility;
 mod api;
 mod assistant;
 mod auth;
@@ -829,6 +830,18 @@ fn create_tray(app: &tauri::App, assistant: Arc<Assistant>) -> tauri::Result<()>
         Some([state, user]) => Menu::with_items(app, &[state, user, &separator2, &open, &pause, &separator, &quit])?,
         None => Menu::with_items(app, &[&open, &pause, &separator, &quit])?,
     };
+    // macOS: while Accessibility access is missing, the menu starts with a row that opens the
+    // permission window, and a grey line saying why (added and removed as access changes).
+    #[cfg(target_os = "macos")]
+    {
+        let [allow, why] = accessibility::needs_access_labels(locale);
+        let rows = vec![
+            tauri::menu::MenuItemKind::MenuItem(MenuItem::with_id(app, "allow_access", allow, true, None::<&str>)?),
+            tauri::menu::MenuItemKind::MenuItem(MenuItem::with_id(app, "allow_access_why", why, false, None::<&str>)?),
+            tauri::menu::MenuItemKind::Predefined(PredefinedMenuItem::separator(app)?),
+        ];
+        accessibility::watch(menu.clone(), rows);
+    }
     ui_language::keep_tray_items(open.clone(), pause.clone(), quit.clone(), status, locale);
     let s = assistant.settings.lock().unwrap().clone();
     let tray = TrayIconBuilder::with_id("yigly")
@@ -836,6 +849,7 @@ fn create_tray(app: &tauri::App, assistant: Arc<Assistant>) -> tauri::Result<()>
         .menu(&menu)
         .on_menu_event(move |handle, event| match event.id().as_ref() {
             "open" => show_settings(handle),
+            "allow_access" => accessibility::show_window(handle),
             // Toggles the setting itself; the check mark is then set from it (update_settings), so
             // tray and Settings never disagree.
             "pause" => assistant.update_settings(|s| s.enabled = !s.enabled),
@@ -937,7 +951,11 @@ pub fn run() {
                     a.publish();
                 });
             }
-            if !hidden && !assistant.signed_in() {
+            // macOS: without Accessibility access nothing works, so that comes first (Settings
+            // follows once it is given); at login the menu bar's row asks instead.
+            if !hidden && !accessibility::trusted() {
+                accessibility::show_window(&handle);
+            } else if !hidden && !assistant.signed_in() {
                 show_settings(&handle);
             }
             Ok(())
@@ -1000,7 +1018,11 @@ pub fn run() {
             selection_dismiss,
             selection_undo,
             set_popup_height,
-            set_close_selection_popup_on_outside_click
+            set_close_selection_popup_on_outside_click,
+            accessibility::accessibility_status,
+            accessibility::open_accessibility_settings,
+            accessibility::permission_done,
+            accessibility::permission_later
         ])
         .run(tauri::generate_context!())
         .expect("error while running Yigly");

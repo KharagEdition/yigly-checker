@@ -50,6 +50,11 @@ export const ipc = {
   signOut: () => invoke<void>("sign_out"),
   quota: () => invoke<Record<string, unknown>>("quota"),
   openSettings: () => invoke<void>("open_settings"),
+  // macOS Accessibility permission (the permission window)
+  accessibilityStatus: () => invoke<boolean>("accessibility_status"),
+  openAccessibilitySettings: () => invoke<void>("open_accessibility_settings"),
+  permissionDone: () => invoke<void>("permission_done"),
+  permissionLater: () => invoke<void>("permission_later"),
   // Selection assist
   selectionView: () => invoke<PopupView>("get_selection_view"),
   selectionOpen: () => invoke<void>("selection_open"),

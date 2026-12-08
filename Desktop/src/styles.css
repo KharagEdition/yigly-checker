@@ -960,3 +960,100 @@ button:disabled {
 :lang(bo) :is(h1, h2, h3) {
   line-height: 1.4;
 }
+
+/* macOS: the Accessibility permission window (design/mac §2). */
+.perm {
+  --wait: #c77700;
+  padding: 22px 26px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 100%;
+}
+
+.perm h1 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.perm p,
+.perm ol {
+  margin: 0;
+}
+
+.perm ol {
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.perm-logo {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: var(--fg);
+  color: var(--bg);
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 28px;
+}
+
+.perm-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.perm-tag {
+  margin-left: auto;
+  font-size: var(--fs-11);
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--wait);
+  color: var(--wait);
+  white-space: nowrap;
+}
+
+.perm-tag.ok {
+  border-color: var(--good);
+  color: var(--good);
+}
+
+.perm-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-12h);
+}
+
+.perm-status .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--wait);
+}
+
+.perm-status.ok .dot {
+  background: var(--good);
+}
+
+.perm-note {
+  font-size: var(--fs-12);
+}
+
+.perm-actions {
+  display: flex;
+  justify-content: space-between;
+  margin-top: auto;
+}
+
+@media (prefers-color-scheme: dark) {
+  .perm {
+    --wait: #ffb340;
+  }
+}

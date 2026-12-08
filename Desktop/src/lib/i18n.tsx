@@ -215,6 +215,20 @@ const en = {
   "set.terms": "Terms of Service",
   "set.version": "Yigly Desktop {version} · Updated {date}",
 
+  // macOS: the Accessibility permission window (docs/design/MAC-PARITY.md, design §2)
+  "perm.title": "Let Yigly see the text you type",
+  "perm.body": "Yigly reads the text field you are typing in and writes a fix back when you click Accept. macOS asks you to allow this once, under Accessibility.",
+  "perm.axWhy": "Read the field you type in, place the pill, write fixes.",
+  "perm.needed": "Needed",
+  "perm.allowed": "Allowed",
+  "perm.step1": "Click Open System Settings.",
+  "perm.step2": "Turn on Yigly in the list.",
+  "perm.step3": "Come back here: Yigly starts by itself.",
+  "perm.waiting": "Waiting for permission…",
+  "perm.granted": "Allowed. Yigly is ready.",
+  "perm.open": "Open System Settings",
+  "perm.later": "Later",
+
   // Dictionary in Settings
   "dict.title": "Your dictionary",
   "dict.caption": "Names, places and terms you add here are never flagged or changed — English words and Tibetan words (up to 8 syllables).",
@@ -476,6 +490,19 @@ const bo: Record<MessageKey, string> = {
   "set.privacy": "སྒེར་དོན་སྲུང་སྐྱོབ།",
   "set.terms": "ཞབས་ཞུའི་ཆ་རྐྱེན།",
   "set.version": "Yigly Desktop {version} · {date} གསར་སྒྱུར།",
+  // "System Settings" and "Accessibility" stay in English: the names macOS shows (no Tibetan macOS).
+  "perm.title": "ཁྱེད་ཀྱིས་འབྲི་བཞིན་པའི་ཡི་གེ་ Yigly ལ་མཐོང་དུ་ཆུག",
+  "perm.body": "Yigly ཡིས་ཁྱེད་ཀྱིས་འབྲི་བཞིན་པའི་ཡི་གེའི་སྒྲོམ་ཀློག་ཅིང་། ཁྱེད་ཀྱིས་དང་ལེན་ལ་མནན་དུས་བཅོས་ཚིག་འབྲི། macOS ཡིས་ Accessibility འོག་ཐེངས་གཅིག་ཆོག་མཆན་ཞུ།",
+  "perm.axWhy": "ཡི་གེའི་སྒྲོམ་ཀློག Yigly མཐེབ་འཇོག བཅོས་ཚིག་འབྲི།",
+  "perm.needed": "དགོས།",
+  "perm.allowed": "ཆོག་མཆན་ཐོབ།",
+  "perm.step1": "System Settings ཁ་ཕྱེ་ལ་མནན།",
+  "perm.step2": "ཐོ་ཡིག་ནང་ Yigly ཁ་ཕྱེ།",
+  "perm.step3": "འདིར་ཕྱིར་ལོག་ཤོག Yigly རང་འགུལ་གྱིས་འགོ་འཛུགས།",
+  "perm.waiting": "ཆོག་མཆན་ལ་སྒུག་བཞིན་པ།",
+  "perm.granted": "ཆོག་མཆན་ཐོབ་སོང་། Yigly གྲ་སྒྲིག་ཡོད།",
+  "perm.open": "System Settings ཁ་ཕྱེ།",
+  "perm.later": "རྗེས་སུ།",
 
   "dict.title": "ཁྱེད་ཀྱི་ཚིག་མཛོད།",
   "dict.caption": "འདིར་བསྣན་པའི་མིང་དང་ས་མིང་། ཐ་སྙད་རྣམས་ནོར་འཁྲུལ་དུ་ནམ་ཡང་མི་བརྩི་ཞིང་མི་བསྒྱུར། དབྱིན་ཡིག་གི་ཚིག་དང་བོད་ཡིག་གི་ཚིག (ཚེག་བར་ ༨ བར།)",

@@ -38,6 +38,10 @@ async-trait = "0.1"
 
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSArray", "NSLocale", "NSString"] }
+objc2 = "0.6"
+# The Accessibility adapter (text_access/macos.rs): CF types for AX values, the app behind a pid.
+core-foundation = "0.10"
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSRunningApplication"] }
 
 [target.'cfg(windows)'.dependencies]
 uiautomation = "0.25"

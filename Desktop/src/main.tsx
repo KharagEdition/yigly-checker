@@ -9,6 +9,7 @@ import { SettingsWindow } from "./windows/SettingsWindow";
 import { Marks } from "./windows/Marks";
 import { SelectionButtonWindow } from "./windows/SelectionButton";
 import { SelectionPopup } from "./windows/SelectionPopup";
+import { PermissionWindow } from "./windows/PermissionWindow";
 import { ipc, onUiLanguage, useSelectionView, useView } from "./lib/ipc";
 import { LocaleProvider, useUiLocale } from "./lib/i18n";
 import "./styles.css";
@@ -45,6 +46,8 @@ createRoot(document.getElementById("root")!).render(
         <SelectionButtonWindow />
       ) : label === "selpopup" ? (
         <Popup />
+      ) : label === "permission" ? (
+        <PermissionWindow />
       ) : label === "rules" ? (
         <Suspense fallback={null}>
           <RulesWindow />

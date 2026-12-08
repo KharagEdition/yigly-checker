@@ -12,10 +12,13 @@ use crate::session::Edit;
 mod linux;
 #[cfg(target_os = "macos")]
 mod macos;
+#[cfg(target_os = "macos")]
+pub use macos::{accessibility_trusted, prompt_accessibility};
 #[cfg(windows)]
 mod windows;
 
-/// Screen rectangle in physical pixels.
+/// Screen rectangle in physical pixels. The macOS adapter converts from AX points per display
+/// (points × that display's pixels per point), the way Tauri places windows there.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize)]
 pub struct Rect {
     pub x: i32,
