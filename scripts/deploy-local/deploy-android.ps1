@@ -97,7 +97,11 @@ try {
     & .\gradlew.bat '-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g' "-PversionCode=$VersionCode" "-PversionName=$VersionName" :app:testReleaseUnitTest :app:bundleRelease --console=plain
     if ($LASTEXITCODE -ne 0) { throw 'Gradle failed (tests or build). Nothing was produced; fix main first.' }
 }
-finally { Pop-Location }
+finally {
+    Pop-Location
+    # Signing is done: do not leave the keystore password in this PowerShell window's environment.
+    Remove-Item env:ANDROID_KEYSTORE_PASSWORD, env:ANDROID_KEY_PASSWORD -ErrorAction SilentlyContinue
+}
 
 # ---- The bundle must be signed by Play's upload key, never the debug fallback.
 $aab = Join-Path $android 'app\build\outputs\bundle\release\app-release.aab'

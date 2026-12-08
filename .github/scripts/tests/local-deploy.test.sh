@@ -28,6 +28,7 @@ has "$D/deploy-android.ps1" ':app:testReleaseUnitTest :app:bundleRelease' "andro
 lacks "$D/deploy-android.ps1" '-x[[:space:]]+:?app:test|SkipTests' "android tests cannot be skipped"
 has "$D/deploy-android.ps1" 'NoAmplitude' "a release without the Amplitude key needs an explicit switch"
 lacks "$D/deploy-android.ps1" 'Write-Host.*(storePassword|ANDROID_KEYSTORE_PASSWORD)' "android script never prints the keystore password"
+has "$D/deploy-android.ps1" "Remove-Item env:ANDROID_KEYSTORE_PASSWORD" "android script clears the keystore password from the session"
 
 # Pitfalls we hit once; keep them fixed.
 has "$D/deploy-backend.ps1" 'container:login' "backend logs in with heroku container:login (raw token gives 401)"
