@@ -38,6 +38,8 @@ async-trait = "0.1"
 
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSArray", "NSLocale", "NSString"] }
+# Non-activating floating windows (panel.rs).
+objc2 = "0.6"
 
 [target.'cfg(windows)'.dependencies]
 uiautomation = "0.25"

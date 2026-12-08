@@ -260,6 +260,7 @@ gate, Windows runner). Prefix `rs/` = `Desktop/src-tauri/src/`, `D/` = `Desktop/
 | Analytics events | none | — | — | **Desktop sends no analytics events** (audit 2026-11-27) |
 | Installer build | none (CI `build-desktop.yml` builds it, main only) | `npx tauri build --ci`, install, launch | 2026-11-30 (installer from 1d3dfce9) | unsigned (SmartScreen warning) |
 | macOS: menu-bar app (no Dock icon), mac bundle config, app language from macOS | `rs/ui_language.rs` (Tibetan language tags, status rows in both languages), `rs/settings.rs` (menu names the user), `cargo test` on macOS (274 pass, 2026-12-08) | `npm run tauri dev` on macOS 27 (Apple silicon): runs as an accessory app (`lsappinfo` type UIElement), Settings opens when signed out | 2026-12-08 (unit + dev run) | menu-bar icon, menu rows, ⌘, / ⌘Q, Pause, sign-in + Keychain not yet seen by a person on a Mac; `.dmg` not built |
+| macOS: non-activating floating windows (pill, card, underlines, selection button/popup) | `rs/panel.rs` (collection behaviour) | `YIGLY_PANEL_SPIKE=1 npm run tauri dev` (debug only: the pill stays at 400,300): on macOS 27 every floating window logs `prevents activation: true` and the pill shows, floating. **To check by hand:** type in TextEdit, click the pill: TextEdit stays the active app, the caret stays, typing goes on in TextEdit | 2026-12-08 (mechanism only) | the click itself not tested (no event-posting permission in the session); card taking the keyboard for the feedback form untested |
 
 ### 2.6 Browser extension (`Extension/`, WXT + Preact, Chrome/Edge)
 
