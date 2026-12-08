@@ -11,7 +11,7 @@ bad() { echo "FAIL - $1"; fail=1; }
 has() { grep -qE -- "$2" "$1" && ok "$3" || bad "$3"; }
 lacks() { grep -qE -- "$2" "$1" && bad "$3" || ok "$3"; }
 
-for f in common deploy-web deploy-backend; do
+for f in common deploy-web deploy-backend deploy-android; do
   [ -f "$D/$f.ps1" ] && ok "$f.ps1 exists" || bad "$f.ps1 exists"
 done
 [ -f "$ROOT/docs/engineering/LOCAL-DEPLOY.md" ] && ok "runbook exists" || bad "runbook exists"
@@ -20,6 +20,14 @@ done
 has "$D/common.ps1" 'merge-base --is-ancestor' "refuses commits that are not on origin/main"
 has "$D/deploy-web.ps1" 'Resolve-DeploySha' "web script uses the origin/main check"
 has "$D/deploy-backend.ps1" 'Resolve-DeploySha' "backend script uses the origin/main check"
+has "$D/deploy-android.ps1" 'Resolve-DeploySha' "android script uses the origin/main check"
+
+# Android: signed by Play's upload key, tests always run, analytics key not silently dropped.
+has "$D/deploy-android.ps1" 'PLAY_UPLOAD_KEY_SHA1' "android bundle signature is checked against Play's upload key"
+has "$D/deploy-android.ps1" ':app:testReleaseUnitTest :app:bundleRelease' "android runs the unit tests with the bundle, like CI"
+lacks "$D/deploy-android.ps1" '-x[[:space:]]+:?app:test|SkipTests' "android tests cannot be skipped"
+has "$D/deploy-android.ps1" 'NoAmplitude' "a release without the Amplitude key needs an explicit switch"
+lacks "$D/deploy-android.ps1" 'Write-Host.*(storePassword|ANDROID_KEYSTORE_PASSWORD)' "android script never prints the keystore password"
 
 # Pitfalls we hit once; keep them fixed.
 has "$D/deploy-backend.ps1" 'container:login' "backend logs in with heroku container:login (raw token gives 401)"
@@ -53,7 +61,7 @@ has "$ROOT/Web/landing/.gitignore" '^/public/downloads/' "the installer folder i
 # PowerShell parses them (skipped when no PowerShell is installed).
 ps=$(command -v pwsh || command -v powershell.exe || true)
 if [ -n "$ps" ]; then
-  for f in common deploy-web deploy-backend; do
+  for f in common deploy-web deploy-backend deploy-android; do
     p=$(cd "$D" && pwd -W 2>/dev/null || pwd)/$f.ps1
     n=$("$ps" -NoProfile -Command "\$e=\$null;[void][System.Management.Automation.Language.Parser]::ParseFile('$p',[ref]\$null,[ref]\$e);\$e.Count" 2>/dev/null | tr -d '\r')
     [ "$n" = "0" ] && ok "$f.ps1 parses" || bad "$f.ps1 parses (errors: ${n:-?})"
