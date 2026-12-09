@@ -25,6 +25,7 @@ while [ $# -gt 0 ]; do
   shift
 done
 case "$endpoint" in
+  */git/ref/heads/main) file=mainref.json kind=mainref; [ -f "$CASE_DIR/mainref.json" ] || printf '{"object":{"sha":"%s"}}' "$SHA" > "$CASE_DIR/mainref.json" ;;
   */commits/*/pulls) file=pulls.json kind=pulls ;;
   */pulls) file=closed.json kind=closed; [ -f "$CASE_DIR/closed.json" ] || echo '[]' > "$CASE_DIR/closed.json" ;;
   */check-runs) file="checks-${check// /_}.json" kind=checks ;;
@@ -54,7 +55,7 @@ chmod +x "$WORK/bin/gh"
 SHA=1111111111111111111111111111111111111111
 HEAD=2222222222222222222222222222222222222222
 # pr LABELS [HEAD_REF]: a merged PR into main; its source branch defaults to develop (the promotion PR).
-pr()     { printf '[{"number":7,"merged_at":"2026-11-04T00:00:00Z","base":{"ref":"main"},"merge_commit_sha":"%s","head":{"sha":"%s","ref":"%s"},"labels":[%s]}]' "$SHA" "$HEAD" "${2:-develop}" "$1"; }
+pr()     { printf '[{"number":7,"merged_at":"2026-11-04T00:00:00Z","base":{"ref":"main"},"merge_commit_sha":"%s","head":{"sha":"%s","ref":"%s","repo":{"full_name":"o/r"}},"labels":[%s]}]' "$SHA" "$HEAD" "${2:-develop}" "$1"; }
 label()  { printf '{"name":"%s"}' "$1"; }
 checks() { # conclusion[@app][@time] ...
   local out="" c
@@ -181,6 +182,28 @@ new_case closedlabel; pr "" > "$CASE_DIR/closed.json"; echo '[]' > "$CASE_DIR/pu
                       run "the gate-change rule still applies to a PR found among closed PRs" blocked refs/heads/main
 new_case closederr;   echo '[]' > "$CASE_DIR/pulls.json"; flaky closed 99 error
                       run "a closed-PR search that keeps failing fails closed" blocked refs/heads/main
+
+# A fork can name its branch develop or hotfix/x (SEC-1, review 2026-12-09): the repository must match too.
+new_case forkdev;     pr "" develop | jq '.[0].head.repo.full_name="someone/fork"' > "$CASE_DIR/pulls.json"; green; files backend/a.ts > "$CASE_DIR/files.json"
+                      run "a PR from a fork's branch named develop is refused" blocked refs/heads/main
+new_case forkhotfix;  pr "$(label hotfix)" hotfix/x | jq '.[0].head.repo.full_name="someone/fork"' > "$CASE_DIR/pulls.json"; checks failure > "$CASE_DIR/checks-PR_Gate.json"; files a > "$CASE_DIR/files.json"
+                      run "the hotfix label does not rescue a fork's hotfix/x branch" blocked refs/heads/main
+new_case deletedfork; pr "" develop | jq '.[0].head.repo=null' > "$CASE_DIR/pulls.json"; green; files backend/a.ts > "$CASE_DIR/files.json"
+                      run "a PR whose head repository is gone (deleted fork) is refused" blocked refs/heads/main
+new_case norepo;      pr "" develop | jq 'del(.[0].head.repo)' > "$CASE_DIR/pulls.json"; green; files backend/a.ts > "$CASE_DIR/files.json"
+                      run "a PR reply with no head repository fails closed" blocked refs/heads/main
+
+# Only the newest commit on main deploys (SEC-3): a re-run of an older run must not ship older code.
+new_case oldrun;      pr "" > "$CASE_DIR/pulls.json"; green; files backend/a.ts > "$CASE_DIR/files.json"; echo '{"object":{"sha":"9999999999999999999999999999999999999999"}}' > "$CASE_DIR/mainref.json"
+                      run "a run for a commit that is no longer the tip of main is refused" blocked refs/heads/main
+new_case tipok;       pr "" > "$CASE_DIR/pulls.json"; green; files backend/a.ts > "$CASE_DIR/files.json"; printf '{"object":{"sha":"%s"}}' "$SHA" > "$CASE_DIR/mainref.json"
+                      run "a run for the tip of main deploys" allowed refs/heads/main
+new_case tipempty;    pr "" > "$CASE_DIR/pulls.json"; green; files backend/a.ts > "$CASE_DIR/files.json"; echo '{}' > "$CASE_DIR/mainref.json"
+                      run "a main ref reply with no sha fails closed" blocked refs/heads/main
+new_case tiperr;      pr "" > "$CASE_DIR/pulls.json"; green; files backend/a.ts > "$CASE_DIR/files.json"; flaky mainref 99 error
+                      run "a main ref lookup that keeps failing fails closed" blocked refs/heads/main
+new_case tipflaky;    pr "" > "$CASE_DIR/pulls.json"; green; files backend/a.ts > "$CASE_DIR/files.json"; flaky mainref 1 truncated
+                      run "a main ref lookup that fails once is retried" allowed refs/heads/main
 
 echo "$PASS passed, $FAILN failed"
 [ "$FAILN" = 0 ]

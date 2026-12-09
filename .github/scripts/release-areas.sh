@@ -71,7 +71,9 @@ fi
 
 any=false
 for area in $AREAS; do
-  tag=$(git describe --tags --abbrev=0 --match "$area/*" "$SHA" 2>/dev/null || true)
+  # --first-parent: only tags on main's own line count. A tag planted on a develop-side commit (the
+  # second parent of the promotion merge) would otherwise become the base and hide a real release.
+  tag=$(git describe --first-parent --tags --abbrev=0 --match "$area/*" "$SHA" 2>/dev/null || true)
   if [ -n "$tag" ]; then
     base=$(git rev-parse "$tag^{commit}"); from="last release $tag"
   else

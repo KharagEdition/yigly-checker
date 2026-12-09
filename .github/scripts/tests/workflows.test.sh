@@ -226,6 +226,18 @@ problems=$(
 )
 result "PR Gate fails a PR into main that does not come from develop or hotfix/*" "$problems"
 
+# Security review 2026-12-09: a fork can name its branch develop or hotfix/x, so the repository must match;
+# a web preview has its own queue (it must not replace a waiting production deploy); the installer
+# version written to GITHUB_ENV is anchored (no second line); a version_code override is bounded.
+problems=$(
+  grep -qF 'HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}' "$gate" || echo "pr-gate.yml: the source step must read the head repository (a fork can call its branch develop)"
+  grep -qF '[ "$HEAD_REPO" != "$THIS_REPO" ]' "$gate" || echo "pr-gate.yml: the source step must refuse a PR from another repository"
+  grep -qF "group: \${{ inputs.prod && 'web-deploy' || format('web-preview-{0}', github.ref) }}" "$WF/_web.yml" || echo "_web.yml: a draft preview must not share the production web-deploy queue"
+  grep -qE 'version =~ \^\[0-9\]\+\\\.\[0-9\]\+\\\.\[0-9\]\+\$ ' "$WF/_web.yml" || echo "_web.yml: the installer version check must end in \$ (a newline would reach GITHUB_ENV)"
+  grep -qF 'check-version "$code" "$name" "$((next + 100))"' "$WF/_android.yml" || echo "_android.yml: a versionCode override must be bounded by Play's next code"
+)
+result "a fork cannot pass the source check, previews have their own queue, version inputs are bounded" "$problems"
+
 # Actions minutes (2026-11-17): the AI review skips Dependabot PRs (no access to the Claude secret,
 # so the job could only print "skipped"), and still skips drafts and fork PRs.
 review_if=$(awk '/^  ai-review:$/ { inj = 1 } inj && /^    if:/ { on = 1 } on { print } on && /^    runs-on:/ { exit }' "$gate")

@@ -5,8 +5,9 @@
 # Usage: bash .github/scripts/play.sh <command>
 #   check-key          Print the upload keystore's certificate SHA-1; fail if EXPECTED_SHA1 is set and differs
 #   next-version-code  Print the highest versionCode Play knows for PACKAGE_NAME, plus one
-#   check-version CODE [NAME]  Fail unless CODE is a valid versionCode and NAME (if given) a plain
-#                      version name such as 1.31 or 1.31.2-beta (no API calls, no env needed)
+#   check-version CODE [NAME [MAX]]  Fail unless CODE is a valid versionCode (and at most MAX, if
+#                      given) and NAME (if given) a plain version name such as 1.31 or 1.31.2-beta
+#                      (no API calls, no env needed)
 #   promote TRACK [CODE] [PERCENT]  Move a build that is already on Play to alpha, beta or production
 #                      without rebuilding it: CODE empty = the newest build on the internal track;
 #                      PERCENT (production only) below 100 is a staged rollout
@@ -108,10 +109,14 @@ cmd_check_key() {
 # versionName comes from a workflow_dispatch input, so it is untrusted text that ends up as a Gradle
 # argument. Only plain version strings pass (security audit 2026-11-04, finding CI-6).
 cmd_check_version() {
-  local code=${1:-} name=${2:-}
+  local code=${1:-} name=${2:-} max=${3:-}
   # The rejected value is not echoed: it could carry workflow commands (::...::) into the log.
-  [[ "$code" =~ ^[0-9]{1,10}$ ]] && [ "$code" -gt 30 ] && [ "$code" -lt 2100000000 ] \
+  [[ "$code" =~ ^[0-9]{1,10}$ ]] && [ "$((10#$code))" -gt 30 ] && [ "$((10#$code))" -lt 2100000000 ] \
     || fail "versionCode must be an integer between 31 and 2099999999"
+  # MAX (optional): the highest code this run may use. A version code can never go down on Play, so a
+  # typo such as 2099999999 would use up the app's version numbers for good.
+  [ -z "$max" ] || [ "$((10#$code))" -le "$max" ] \
+    || fail "versionCode is more than 100 above the next code on Play ($((max - 100))); a version code can never go down, so use $((max - 100)) or a little more"
   if [ -n "$name" ]; then
     [ "${#name}" -le 32 ] && [[ "$name" =~ ^[0-9]+(\.[0-9]+){1,3}(-[0-9A-Za-z]+(\.[0-9A-Za-z]+)*)?$ ]] \
       || fail "versionName must look like 1.31, 1.31.2 or 1.31.2-beta.1 (digits, dots and one -suffix; at most 32 characters)"
@@ -126,6 +131,7 @@ cmd_promote() {
   case "$track" in alpha|beta|production) ;; *) fail "promote target must be alpha, beta or production" ;; esac
   [[ "$percent" =~ ^([1-9]|[1-9][0-9]|100)$ ]] || fail "rollout percent must be a whole number from 1 to 100"
   [ -z "$code" ] || [[ "$code" =~ ^[0-9]{1,10}$ ]] || fail "versionCode must be a whole number"
+  [ -z "$code" ] || code=$((10#$code))   # 0000000061 is build 61, so every comparison below is numeric
   : "${PLAY_SA_JSON:?PLAY_SA_JSON is required}"
   : "${PACKAGE_NAME:?PACKAGE_NAME is required}"
   [ -s "$PLAY_SA_JSON" ] || fail "Service-account key file not found: $PLAY_SA_JSON"
@@ -172,8 +178,8 @@ cmd_promote() {
 
 case "${1:-}" in
   promote)           cmd_promote "${2:-}" "${3:-}" "${4:-}" ;;
-  check-version)     cmd_check_version "${2:-}" "${3:-}" ;;
+  check-version)     cmd_check_version "${2:-}" "${3:-}" "${4:-}" ;;
   check-key)         cmd_check_key ;;
   next-version-code) cmd_next_version_code ;;
-  *) echo "Usage: $0 {check-key|next-version-code|check-version CODE [NAME]|promote TRACK [CODE] [PERCENT]}" >&2; exit 2 ;;
+  *) echo "Usage: $0 {check-key|next-version-code|check-version CODE [NAME [MAX]]|promote TRACK [CODE] [PERCENT]}" >&2; exit 2 ;;
 esac

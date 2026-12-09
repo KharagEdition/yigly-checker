@@ -14,12 +14,20 @@ ZERO=0000000000000000000000000000000000000000
 R="$WORK/repo"
 mkdir -p "$R" && cd "$R" || exit 2
 git init -q . && git config user.email t@example.invalid && git config user.name test && git config core.autocrlf false
+# Every commit gets a later timestamp than the one before. Commits made in the same second leave git's
+# commit walk free to break ties either way, and `git describe` then picks a different tag from run
+# to run, which made the SEC-4 case below pass or fail by chance.
+tick() {
+  local n; n=$(cat "$WORK/clock" 2>/dev/null || echo 0); n=$((n + 1)); echo "$n" > "$WORK/clock"
+  export GIT_AUTHOR_DATE="@$((1700000000 + n * 60)) +0000" GIT_COMMITTER_DATE="@$((1700000000 + n * 60)) +0000"
+}
 commit() { # MESSAGE FILE... — change (or create) each file, commit, print the new sha
   local msg=$1 f; shift
+  tick
   for f in "$@"; do mkdir -p "$(dirname "$f")"; echo "$msg $RANDOM" >> "$f"; done
   git add -A && git commit -qm "$msg" && git rev-parse HEAD
 }
-removal() { git rm -q "$1" && git commit -qm "remove $1" && git rev-parse HEAD; }
+removal() { tick; git rm -q "$1" && git commit -qm "remove $1" && git rev-parse HEAD; }
 
 # areas EVENT SHA BEFORE [VAR=VALUE...] → "backend=… web=… android=…" on one line
 areas() {
@@ -92,7 +100,7 @@ commit "promo android" Android/YiglyChecker/app/Promo.kt >/dev/null
 git checkout -q -
 commit "main moves on" docs/more.md >/dev/null
 pre=$(git rev-parse HEAD)
-git merge -q --no-ff promo -m "Merge develop" && m=$(git rev-parse HEAD)
+tick; git merge -q --no-ff promo -m "Merge develop" && m=$(git rev-parse HEAD)
 expect "a merge commit releases every area its branch touched" "backend=true web=false android=true" "$(areas push "$m" "$pre")"
 
 # ── release tags: an area is released only for what changed since ITS last release ──
@@ -115,6 +123,15 @@ git tag backend/ccccccc "$z"; git tag web/2026-12-09-ddddddd "$z"; git tag andro
 expect "tags at the released commit → nothing to release" "backend=false web=false android=false" "$(areas push "$z" "$y")"
 q=$(commit "one more backend change" backend/src/q.ts)
 expect "only the area changed since its tag releases" "backend=true web=false android=false" "$(areas push "$q" "$z")"
+
+# ── a tag on the develop side of a merge must not hide a release (security review SEC-4, 2026-12-09) ──
+git checkout -q -b promo2 "$q"
+p2=$(commit "develop backend change" backend/src/dev.ts)
+git tag backend/deadbee "$p2"
+git checkout -q -
+pre2=$(git rev-parse HEAD)
+tick; git merge -q --no-ff promo2 -m "Merge develop again" && m2=$(git rev-parse HEAD)
+expect "a release tag on the develop side of a merge does not hide a release" "backend=true web=false android=false" "$(areas push "$m2" "$pre2")"
 
 # ── misuse ──
 env -u GITHUB_OUTPUT EVENT=schedule SHA="$q" bash "$SCRIPT" >/dev/null 2>&1; code=$?

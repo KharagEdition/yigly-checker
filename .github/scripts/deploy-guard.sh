@@ -1,15 +1,19 @@
 #!/usr/bin/env bash
 # Deploy guard — production deploys ship only commits that reached main through a merged pull
-# request whose required checks passed, and that came from `develop` (the promotion PR) or from a
-# `hotfix/*` branch.
+# request whose required checks passed, that came from `develop` (the promotion PR) or from a
+# `hotfix/*` branch of THIS repository, and that is still the newest commit on main.
 #
 # Why: KharagEdition is a free-plan organisation, so GitHub cannot protect `main` on this private
 # repository (that needs GitHub Team). Without this guard a direct push to main deploys straight to
 # production. Security audit 2026-11-04, finding CI-1; rules in docs/engineering/PR-RULES.md §1.
 #
-# Limit: the deploy workflows run from the merged commit, so a reviewed PR could still remove this
-# guard. That is why PRs touching CI need the `gate-change` label (a human's line-by-line review).
-# Only branch protection closes that gap fully.
+# Limit: this guard is a script that workflows run, so it stops accidents and merges that skipped
+# review, not someone who can push a branch. A person with write access can dispatch a workflow
+# from their own branch that no longer calls the guard, with no pull request at all, and
+# `workflow_dispatch` runs the workflow files of the chosen ref with the repository's secrets.
+# PRs touching CI need the `gate-change` label (a human's line-by-line review) for the merge path.
+# Only branch protection, and environment secrets limited to main, close the rest; both need a paid
+# plan on a private repository, or a public one (docs/engineering/PR-RULES.md §1, .github/README.md).
 #
 # Env: GH_TOKEN, REPO (owner/name), SHA (commit to deploy), REF (e.g. refs/heads/main)
 #      REQUIRED_CHECKS (optional, comma-separated; default "PR Gate,PR Rules")
@@ -68,6 +72,17 @@ done
   "Production must only run code that was reviewed and merged into main." \
   "Merge the branch into main through a pull request. For a test deploy use the workflow's preview option where it has one."
 
+# Only the newest commit on main may deploy. A re-run of an older run (the messages below tell you to
+# "re-run this job") rebuilds that run's tree and would ship it over newer production code. The newest
+# run ships everything since each area's last release tag, so refusing the older one loses nothing.
+main_ref=$(gh_json "repos/$REPO/git/ref/heads/main") \
+  || block "GitHub API error" "Could not read where main points." "The guard fails closed." "Re-run the job; if it keeps failing check the job has 'contents: read'."
+tip=$(jq -r '.object.sha // ""' <<<"$main_ref")
+[ "$tip" = "$SHA" ] || block "not the newest commit on main" \
+  "This run is for ${SHA:0:7}, but main is now at ${tip:0:7}." \
+  "Re-running an older run would rebuild older code and ship it over newer production code." \
+  "Do not re-run this one. Start Release from main (Actions → Release → Run workflow, tick the areas): it ships everything since each area's last release."
+
 # The merged PR whose merge (or squash) commit is exactly this commit. A direct push on top of a
 # merge has no such PR and is refused.
 #
@@ -102,8 +117,16 @@ done
 number=$(jq -r .number <<<"$pr")
 head=$(jq -r .head.sha <<<"$pr")
 head_ref=$(jq -r '.head.ref // ""' <<<"$pr")
+head_repo=$(jq -r '.head.repo.full_name // ""' <<<"$pr")
 labels=$(jq -r '[.labels[].name] | join(",")' <<<"$pr")
 echo "Commit ${SHA:0:7} is the merge of PR #$number (from ${head_ref:-unknown}, head ${head:0:7}, labels: ${labels:-none})"
+
+# A fork can name its branch `develop` or `hotfix/x`, so the branch name alone proves nothing: the
+# branch must live in this repository (anyone can open a PR from a fork while the repository is public).
+[ "$head_repo" = "$REPO" ] || block "PR did not come from this repository" \
+  "PR #$number was merged into main from '${head_repo:-a deleted fork}', not from $REPO." \
+  "A fork can call its branch develop or hotfix/x, so the branch name cannot prove the code was integrated and gated here." \
+  "Revert the merge. Bring the change in as a branch of this repository (develop, or hotfix/<name> for an emergency)."
 
 # Source branch (release model, 2026-12-09): feature and fix PRs merge into `develop`, which runs no CI;
 # only the promotion PR develop -> main, or a hotfix/* PR, is judged by the PR Gate. GitHub cannot

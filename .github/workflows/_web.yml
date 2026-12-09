@@ -39,8 +39,10 @@ jobs:
     # One web deploy at a time, never cancelled mid-upload. GitHub keeps only the newest pending
     # run, and release.yml compares with the last release tag, so the newest run ships everything an
     # older, replaced run would have.
+    # A draft preview has its own queue: GitHub keeps only the newest waiting run per group, so a
+    # preview dispatched while a production deploy waits must not replace it.
     concurrency:
-      group: web-deploy
+      group: ${{ inputs.prod && 'web-deploy' || format('web-preview-{0}', github.ref) }}
       cancel-in-progress: false
     env:
       NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
@@ -111,7 +113,7 @@ jobs:
           if [ -z "$version" ]; then
             version=$(curl -fsS -L --max-time 60 "${LIVE%/downloads}/" | grep -oE 'Version [0-9]+\.[0-9]+\.[0-9]+ ·' | head -1 | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' || true)
           fi
-          [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+ ]] || { echo "::error title=Installer version unknown::Neither $LIVE/Yigly-Setup-x64.json nor the home page gave the live installer's version. Redeploy it with deploy-web.ps1 -WindowsInstaller."; exit 1; }
+          [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error title=Installer version unknown::Neither $LIVE/Yigly-Setup-x64.json nor the home page gave the live installer's version. Redeploy it with deploy-web.ps1 -WindowsInstaller."; exit 1; }
           cp "$tmp/$name" "$dest/$name"
           printf '%s  %s\n' "$hash" "$name" > "$dest/$name.sha256"
           jq -n --arg v "$version" --argjson s "$size" --arg h "$hash" '{version: $v, size: $s, sha256: $h}' > "$dest/Yigly-Setup-x64.json"

@@ -87,6 +87,17 @@ promote production 61 5
 # The old workflow built the fraction as "0.<percent>", which turned 5% into 50%.
 check "5% is 0.05, not 0.5" "$([ "$(put_body | jq -r '.releases[0].userFraction')" = 0.05 ] && echo true || echo false)" "$(put_body)"
 
+new_case leadingzero
+track "$(rel completed 60)" "$(rel completed 61)" > "$CASE_DIR/GET_tracks_internal.json"
+echo '{"track":"production","releases":[]}' > "$CASE_DIR/GET_tracks_production.json"
+promote production 0000000061
+check "leading zeros are the same build (0000000061 is 61)" "$([ "$(put_body | jq -r '.releases[0].versionCodes[0]')" = 61 ] && echo true || echo false)" "$(put_body)"
+new_case leadingzero_live
+track "$(rel completed 61)" > "$CASE_DIR/GET_tracks_internal.json"
+track "$(rel completed 61)" > "$CASE_DIR/GET_tracks_production.json"
+promote production 0000000061
+check "  ...so a build already live is still caught" "$([ $CODE != 0 ] && grep -q 'already fully released' <<<"$OUT" && echo true || echo false)" "$OUT"
+
 new_case explicit
 track "$(rel completed 60)" "$(rel completed 61)" > "$CASE_DIR/GET_tracks_internal.json"
 promote beta 60

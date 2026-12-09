@@ -64,7 +64,19 @@ jobs:
         continue-on-error: true
         env:
           HEAD_REF: ${{ github.head_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          THIS_REPO: ${{ github.repository }}
         run: |
+          # A fork can name its branch `develop` or `hotfix/x`, so the repository has to match as well.
+          if [ "$HEAD_REPO" != "$THIS_REPO" ]; then
+            echo "::error title=PR from a fork::This PR into main comes from '${HEAD_REPO:-a deleted fork}', not from $THIS_REPO. Releases come only from branches of this repository."
+            {
+              echo "### ❌ PR from a fork"
+              echo "- **What:** this PR into \`main\` comes from a fork, so its branch name proves nothing."
+              echo "- **How to fix:** open the change as a pull request into \`develop\` from a branch of this repository."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
           case "$HEAD_REF" in
             develop|hotfix/*) echo "Source branch: $HEAD_REF" ;;
             *)

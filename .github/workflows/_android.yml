@@ -150,16 +150,20 @@ jobs:
           VERSION_NAME_OVERRIDE: ${{ inputs.version_name }}
         run: |
           set -euo pipefail
-          if [ -n "$VERSION_CODE_OVERRIDE" ]; then
-            code="$VERSION_CODE_OVERRIDE"
-          else
-            code=$(bash "$GITHUB_WORKSPACE/.github/scripts/play.sh" next-version-code)
-          fi
+          play="$GITHUB_WORKSPACE/.github/scripts/play.sh"
+          next=$(bash "$play" next-version-code)
           # Both overrides are dispatch inputs (untrusted text): they arrive through env, never through
           # an expression in a script, and only plain version strings pass (security audit 2026-11-04, CI-6).
+          if [ -n "$VERSION_CODE_OVERRIDE" ]; then
+            bash "$play" check-version "$VERSION_CODE_OVERRIDE" ""   # digits and range, before any arithmetic
+            code=$((10#$VERSION_CODE_OVERRIDE))
+          else
+            code=$next
+          fi
           # No name given: derive it from the code, the convention the app already follows (30 → 1.30).
           name="${VERSION_NAME_OVERRIDE:-1.$code}"
-          bash "$GITHUB_WORKSPACE/.github/scripts/play.sh" check-version "$code" "$name"
+          # An override may not run more than 100 ahead of Play: version codes never go down.
+          bash "$play" check-version "$code" "$name" "$((next + 100))"
           echo "code=$code" >> "$GITHUB_OUTPUT"
           echo "name=$name" >> "$GITHUB_OUTPUT"
           echo "versionCode=$code versionName=$name"
