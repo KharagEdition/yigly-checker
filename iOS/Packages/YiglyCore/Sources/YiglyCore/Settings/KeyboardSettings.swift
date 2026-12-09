@@ -22,6 +22,11 @@ public struct KeyboardSettings: @unchecked Sendable {
         public static let clipboardHistory = "clipboardHistoryEnabled"
         /// The Tibetan grammar rules read the field while typing (`TypingRules`).
         public static let checkWhileTyping = "checkWhileTyping"
+        // Size and fit (K2); same keys as Android. `keyboardHeight` now holds a percent; the old
+        // "short", "normal" and "tall" are read as 88, 100 and 112 and rewritten as numbers.
+        public static let keyboardHeightLandscape = "keyboardHeightLandscape"
+        public static let keyTextSize = "keyTextSize"
+        public static let borderlessKeys = "borderlessKeys"
     }
 
     /// The App Group defaults; standard defaults where the group isn't available
@@ -42,11 +47,24 @@ public struct KeyboardSettings: @unchecked Sendable {
             Key.haptics: true,
             Key.saveHistory: true,
             Key.numberRow: false,
-            Key.keyboardHeight: KeyboardHeight.normal.rawValue,
+            Key.keyboardHeight: KeyboardHeight.defaultPercent,
+            Key.keyTextSize: KeyTextSize.defaultPercent,
+            Key.borderlessKeys: false,
             Key.keyPreview: true,
             Key.clipboardHistory: true,
             Key.checkWhileTyping: false,
         ])
+        migrateLegacyHeight()
+    }
+
+    /// Rewrites an old height name ("short", "normal", "tall") or a string percent as a number, so
+    /// the app's slider (`@AppStorage` reads numbers only) shows what the keyboard uses.
+    public func migrateLegacyHeight() {
+        for key in [Key.keyboardHeight, Key.keyboardHeightLandscape] {
+            if let text = defaults.object(forKey: key) as? String {
+                defaults.set(KeyboardHeight.percent(from: text), forKey: key)
+            }
+        }
     }
 
     /// The script the keyboard opens with. The keyboard also saves the last one used here.
@@ -122,10 +140,41 @@ public struct KeyboardSettings: @unchecked Sendable {
         recentEmoji = [emoji] + recentEmoji.filter { $0 != emoji }
     }
 
-    /// How tall the keys are.
-    public var keyboardHeight: KeyboardHeight {
-        get { KeyboardHeight(raw: defaults.string(forKey: Key.keyboardHeight)) }
-        nonmutating set { defaults.set(newValue.rawValue, forKey: Key.keyboardHeight) }
+    /// Portrait key height, in percent of the default (`KeyboardHeight.min`–`max`).
+    public var keyboardHeight: Int {
+        get { KeyboardHeight.percent(from: defaults.object(forKey: Key.keyboardHeight)) }
+        nonmutating set { defaults.set(KeyboardHeight.clamp(newValue), forKey: Key.keyboardHeight) }
+    }
+
+    /// Landscape key height, in percent, set apart from portrait. Until it is set it follows the
+    /// portrait height, as landscape did before it had its own.
+    public var landscapeHeight: Int {
+        get {
+            guard let stored = defaults.object(forKey: Key.keyboardHeightLandscape) else { return keyboardHeight }
+            return KeyboardHeight.percent(from: stored)
+        }
+        nonmutating set { defaults.set(KeyboardHeight.clamp(newValue), forKey: Key.keyboardHeightLandscape) }
+    }
+
+    /// The height scale for the orientation on screen (1 = the default).
+    public func heightScale(landscape: Bool) -> Double {
+        Double(landscape ? landscapeHeight : keyboardHeight) / 100
+    }
+
+    /// Key label size, in percent of the default (`KeyTextSize.min`–`max`).
+    public var keyTextSize: Int {
+        get {
+            let stored = defaults.object(forKey: Key.keyTextSize)
+            let value = (stored as? Int) ?? (stored as? Double).map { Int($0.rounded()) } ?? (stored as? String).flatMap { Int($0) }
+            return value.map(KeyTextSize.clamp) ?? KeyTextSize.defaultPercent
+        }
+        nonmutating set { defaults.set(KeyTextSize.clamp(newValue), forKey: Key.keyTextSize) }
+    }
+
+    /// Letter keys drawn without a key shape (function keys keep theirs).
+    public var borderlessKeys: Bool {
+        get { defaults.bool(forKey: Key.borderlessKeys) }
+        nonmutating set { defaults.set(newValue, forKey: Key.borderlessKeys) }
     }
 
     /// The enlarged balloon over a pressed key (the long-press strip opens either way).
@@ -135,28 +184,39 @@ public struct KeyboardSettings: @unchecked Sendable {
     }
 }
 
-/// How tall the keys are, relative to the default (same values as Android).
-public enum KeyboardHeight: String, CaseIterable, Sendable {
-    case short, normal, tall
+/// How tall the keys are, in percent of the default, from a slider in steps of `step` (same rules
+/// as Android's `KeyboardHeight`).
+public enum KeyboardHeight {
+    public static let min = 80
+    public static let max = 130
+    public static let defaultPercent = 100
+    public static let step = 2
 
-    /// Unknown or missing values read as `normal`.
-    public init(raw: String?) {
-        self = raw.flatMap(KeyboardHeight.init(rawValue:)) ?? .normal
-    }
+    /// The three choices the slider replaced, with the percent each one meant.
+    static let legacy = ["short": 88, "normal": 100, "tall": 112]
 
-    public var scale: Double {
-        switch self {
-        case .short: return 0.88
-        case .normal: return 1
-        case .tall: return 1.12
+    public static func clamp(_ percent: Int) -> Int { Swift.min(Swift.max(percent, min), max) }
+
+    /// A saved value: a number (Int, Double or string), or one of the old names (migrated).
+    /// Anything else is the default.
+    public static func percent(from stored: Any?) -> Int {
+        switch stored {
+        case let number as Int: return clamp(number)
+        case let number as Double: return clamp(Int(number.rounded()))
+        case let text as String:
+            if let old = legacy[text] { return old }
+            return Int(text).map(clamp) ?? defaultPercent
+        default: return defaultPercent
         }
     }
+}
 
-    public var title: String {
-        switch self {
-        case .short: return "Short"
-        case .normal: return "Normal"
-        case .tall: return "Tall"
-        }
-    }
+/// Key label size, in percent of the default (same as Android's `KeyTextSize`).
+public enum KeyTextSize {
+    public static let min = 80
+    public static let max = 140
+    public static let defaultPercent = 100
+    public static let step = 5
+
+    public static func clamp(_ percent: Int) -> Int { Swift.min(Swift.max(percent, min), max) }
 }
