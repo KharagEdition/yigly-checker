@@ -14,6 +14,12 @@ data class OverlaySettings(
     val assistantEnabled: Boolean = true,
     /** Check a moment after typing stops. Off: only when the button is tapped (saves usage). */
     val checkWhileTyping: Boolean = false,
+    /**
+     * What the app's own editor does (see [OverlayPreferences.editorChecksWhileTyping]): the choice once
+     * made, else on. What the "Check while I type" switches show. Read only; [OverlayPreferences.update]
+     * does not write it.
+     */
+    val editorCheckWhileTyping: Boolean = true,
     /** 1 (small) to 5 (large). */
     val pillSize: Int = DEFAULT_SIZE,
     /** 1 (solid) to 5 (faint). Applies while the button is waiting, not while it has suggestions. */
@@ -51,6 +57,7 @@ class OverlayPreferences(private val prefs: SharedPreferences) {
     fun read(): OverlaySettings = OverlaySettings(
         assistantEnabled = prefs.getBoolean(KEY_ENABLED, true),
         checkWhileTyping = prefs.getBoolean(KEY_CHECK_WHILE_TYPING, false),
+        editorCheckWhileTyping = !prefs.getBoolean(KEY_CHECK_WHILE_TYPING_CHOSEN, false) || prefs.getBoolean(KEY_CHECK_WHILE_TYPING, false),
         pillSize = prefs.getInt(KEY_SIZE, OverlaySettings.DEFAULT_SIZE).coerceLevel(),
         pillTransparency = prefs.getInt(KEY_TRANSPARENCY, OverlaySettings.DEFAULT_TRANSPARENCY).coerceLevel(),
         compactPill = prefs.getBoolean(KEY_COMPACT, false),
@@ -99,7 +106,7 @@ class OverlayPreferences(private val prefs: SharedPreferences) {
      * as the website's editor (`autoCheck ?? true`). The floating assistant keeps
      * [OverlaySettings.checkWhileTyping], off until chosen: it reads text in other apps.
      */
-    fun editorChecksWhileTyping(): Boolean = if (checkWhileTypingChosen) read().checkWhileTyping else true
+    fun editorChecksWhileTyping(): Boolean = read().editorCheckWhileTyping
 
     fun block(packageName: String) = update {
         it.copy(blockedPackages = it.blockedPackages + packageName, unblockedDefaults = it.unblockedDefaults - packageName)

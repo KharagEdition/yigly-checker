@@ -37,4 +37,13 @@ class OverlayPreferencesCheckWhileTypingTest {
         assertTrue(prefs.editorChecksWhileTyping())
         assertTrue(prefs.read().checkWhileTyping)
     }
+
+    @Test
+    fun `the switches show what the editor does (on until chosen), not the assistant's default`() {
+        assertTrue(prefs.read().editorCheckWhileTyping)
+        prefs.update { it.copy(compactPill = true) }
+        assertTrue(prefs.read().editorCheckWhileTyping)
+        prefs.setCheckWhileTyping(false)
+        assertFalse(prefs.read().editorCheckWhileTyping)
+    }
 }
