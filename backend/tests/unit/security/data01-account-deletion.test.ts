@@ -48,6 +48,10 @@ const mockDeletePlayPurchases = jest.fn();
 jest.mock('../../../src/repositories/play-purchase.repository', () => ({
   playPurchaseRepository: { forgetOwner: (...a: unknown[]) => mockDeletePlayPurchases(...a) },
 }));
+const mockForgetReferrals = jest.fn();
+jest.mock('../../../src/repositories/referral.repository', () => ({
+  referralRepository: { forgetUser: (...a: unknown[]) => mockForgetReferrals(...a) },
+}));
 const mockAudit = jest.fn();
 jest.mock('../../../src/repositories/audit.repository', () => ({
   auditRepository: { record: (...a: unknown[]) => mockAudit(...a) },
@@ -89,6 +93,7 @@ beforeEach(() => {
   mockRecursiveDelete.mockResolvedValue(undefined);
   mockDeleteFeedback.mockResolvedValue(3);
   mockDeletePlayPurchases.mockResolvedValue(1);
+  mockForgetReferrals.mockResolvedValue(undefined);
   mockErase.mockResolvedValue(undefined);
   mockIsBlocked.mockResolvedValue(false);
 });
@@ -134,6 +139,7 @@ describe('DATA-1: DELETE /v1/user', () => {
     );
     expect(mockDeleteFeedback).toHaveBeenCalledWith('u1');
     expect(mockDeletePlayPurchases).toHaveBeenCalledWith('u1');
+    expect(mockForgetReferrals).toHaveBeenCalledWith('u1');
     expect(mockErase).toHaveBeenCalledWith('u1');
     expect(mockDeleteUser).toHaveBeenCalledWith('u1');
     expect(mockInvalidate).toHaveBeenCalledWith('u1');

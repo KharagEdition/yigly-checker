@@ -11,6 +11,8 @@
  *   4. Every `feedback` record with this uid (verdicts and any text). Google Play purchase records
  *      (`play_purchases`) lose the uid and are marked ownerDeleted: the subscription runs on in
  *      Google Play until the user cancels it there, and can be restored into a new account.
+ *      Referral records lose the uid (the code stops working; the phone's hash stays so the same
+ *      phone cannot claim an invite again).
  *   5. BigQuery rows with this user id, in `analytics` and in `safety` (requests, sign-ins,
  *      texts). BigQuery refuses to delete rows still in the
  *      streaming buffer, so a failure is queued in `pending_erasures` and the retention job
@@ -28,6 +30,7 @@ import { firestoreDb, firebaseAuth } from '../../config/firebase';
 import { blocklistRepository } from '../../repositories/blocklist.repository';
 import { feedbackRepository } from '../../repositories/feedback.repository';
 import { playPurchaseRepository } from '../../repositories/play-purchase.repository';
+import { referralRepository } from '../../repositories/referral.repository';
 import { auditRepository } from '../../repositories/audit.repository';
 import { accessService } from '../../services/access.service';
 import { analytics } from '../../analytics/analytics.service';
@@ -68,6 +71,7 @@ export const accountService = {
     await Promise.all(PER_USER_COLLECTIONS.map((c) => firestoreDb.collection(c).doc(uid).delete()));
     const feedbackDeleted = await feedbackRepository.deleteByUid(uid);
     await playPurchaseRepository.forgetOwner(uid);
+    await referralRepository.forgetUser(uid);
 
     let analyticsStatus: ErasureResult['analytics'] = 'erased';
     try {
