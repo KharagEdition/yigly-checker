@@ -53,6 +53,7 @@ import { configRepository } from '../repositories/config.repository';
 import { newPlansEnabled } from '../config/new-plans';
 import { AppError } from './error.middleware';
 import logger from '../utils/logger';
+import { requestTimings } from '../analytics/request-timings';
 
 export type WordTask = 'grammar' | 'tone' | 'humanize' | 'translation' | 'content' | 'reply' | 'assist';
 
@@ -357,6 +358,7 @@ export function wordQuota(task: WordTask, options: WordQuotaOptions = {}) {
     const isExtra = (EXTRA_TASKS as readonly string[]).includes(task);
     const rulesAnswerOk = options.rulesAnswer === true && task === 'grammar' && acceptsRulesAnswer(req.body ?? {});
     let reservation: WordReservation | undefined;
+    const quotaStart = Date.now();
 
     try {
       const access = await accessService.getAccess(uid);
@@ -402,6 +404,8 @@ export function wordQuota(task: WordTask, options: WordQuotaOptions = {}) {
       logger.error('Failed to check word limit, allowing request', { request_id: req.id, uid, task, err: (err as Error).message });
       if (!reservation && newPlansEnabled()) chargeSplit = true;
     }
+    // How long the check took (plan lookup + transaction): one stage of the request's latency.
+    requestTimings.quota(req.id, Date.now() - quotaStart);
 
     req.chargedWords = words;
     let settled = false;
