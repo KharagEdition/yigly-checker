@@ -17,7 +17,10 @@ counts as 3 words.
 - **The same model on another host is cheaper at equal accuracy:** Cohere fp8 about $0.50, Sail Research fp4
   about $0.35, both scoring the same as today (94.3 and 94.4 vs 94.1 Combined).
 - **Rules first** is 0.6 points worse and saves 8%. **Cheaper models** (Ling, Qwen, v4 flash, hy4-flash) lose
-  2–6 points. **A shorter Tibetan prompt** saves almost nothing, because the prompt is cached.
+  2–6 points.
+- **No new Tibetan prompt beats today's** (11 versions in three rounds). A step-by-step honorific check fixes
+  more honorific errors but adds wrong honorifics elsewhere; a shorter prompt saves almost nothing, because the
+  prompt is cached.
 - **Skipping the AI when the rules find nothing** is safe on this benchmark but untested on real text, where it
   could skip most checks and would miss real-word typos. Measure it on real traffic first.
 - DeepSeek 1017 leads the chain because in October it was 4th of 44 at about 1/20 of the top model's price,
@@ -161,23 +164,23 @@ batches (35,904 answers, 0 missing). Cost is what OpenRouter billed for each set
 | Set-up | Combined | Judge | Auto | vs today (95% range) | Errors found | Clean texts changed | $ per 1M words (billed) |
 |---|---|---|---|---|---|---|---|
 | **1017 @ DeepInfra, app (today)** | **94.1** | 96.2 | 89.2 | – | 91.0% | 3% | **0.635** |
-| 1017 @ DeepInfra, gate-app | 94.2 | 96.2 | 89.4 | +0.09 (0.00 to +0.17) | 91.0% | 0% | 0.582 |
-| 1017 @ Cohere fp8, app | 94.3 | 96.4 | 89.4 | +0.27 (−0.15 to +0.83) | 91.5% | 4% | 0.497 |
+| 1017 @ DeepInfra, gate-app | 94.2 | 96.2 | 89.4 | +0.09 (0.00 to +0.22) | 91.0% | 0% | 0.582 |
+| 1017 @ Cohere fp8, app | 94.3 | 96.4 | 89.4 | +0.27 (−0.21 to +0.77) | 91.5% | 4% | 0.497 |
 | 1017 @ Cohere fp8, gate-app | 94.5 | 96.5 | 89.8 | | 91.5% | 0% | 0.459 |
-| 1017 @ Sail fp4, app | 94.4 | 96.4 | 89.6 | +0.33 (−0.09 to +0.84) | 91.7% | 1% | 0.354 |
+| 1017 @ Sail fp4, app | 94.4 | 96.4 | 89.6 | +0.33 (−0.13 to +0.83) | 91.7% | 1% | 0.354 |
 | 1017 @ Sail fp4, gate-app | 94.4 | 96.4 | 89.7 | | 91.7% | 0% | **0.325** |
-| 1017 @ DeepInfra, rules-first | 93.5 | 95.6 | 88.4 | −0.61 (−1.07 to +0.25) | 89.8% | 4% | 0.585 |
+| 1017 @ DeepInfra, rules-first | 93.5 | 95.6 | 88.4 | −0.61 (−1.32 to +0.10) | 89.8% | 4% | 0.585 |
 | 1017 @ DeepInfra, gate-rules-first | 93.6 | 95.7 | 88.8 | | 89.8% | 0% | 0.542 |
-| DeepSeek v4.1 flash, app (chain step 2) | 93.9 | 96.0 | 89.0 | −0.15 (−0.99 to +0.83) | 90.1% | 0% | 0.897 |
-| DeepSeek v4 flash, app | 91.9 | 94.7 | 85.6 | −2.13 (−2.86 to −1.00) | 88.2% | 7% | 0.596 |
-| hy4-flash, app | 91.7 | 94.3 | 85.7 | −2.33 (−3.25 to −1.23) | 89.4% | 10% | 1.177 |
-| Ling 3.0 flash @ Ant, app | 90.2 | 92.4 | 85.0 | −3.90 (−5.13 to −2.03) | 88.4% | 10% | 0.309 |
+| DeepSeek v4.1 flash, app (chain step 2) | 93.9 | 96.0 | 89.0 | −0.15 (−0.79 to +0.51) | 90.1% | 0% | 0.897 |
+| DeepSeek v4 flash, app | 91.9 | 94.7 | 85.6 | −2.13 (−2.99 to −1.24) | 88.2% | 7% | 0.596 |
+| hy4-flash, app | 91.7 | 94.3 | 85.7 | −2.33 (−3.31 to −1.36) | 89.4% | 10% | 1.177 |
+| Ling 3.0 flash @ Ant, app | 90.2 | 92.4 | 85.0 | −3.90 (−5.09 to −2.70) | 88.4% | 10% | 0.309 |
 | hy3, app (chain step 3) | 89.8 | 92.6 | 83.1 | | 89.1% | 22% | 1.235 |
-| **rules-only (no AI)** | **89.5** | 92.4 | 82.8 | −4.58 (−5.30 to −3.38) | 81.5% | 0% | **0** |
-| qwen3.7-flash, app | 88.2 | 91.5 | 80.7 | −5.84 (−6.92 to −4.28) | 86.8% | 21% | 0.386 |
+| **rules-only (no AI)** | **89.5** | 92.4 | 82.8 | −4.58 (−5.58 to −3.58) | 81.5% | 0% | **0** |
+| qwen3.7-flash, app | 88.2 | 91.5 | 80.7 | −5.84 (−6.96 to −4.73) | 86.8% | 21% | 0.386 |
 
 "vs today" is the paired difference in Combined against today's set-up on the same 734 cases, with a 95% range
-from 2,000 bootstrap resamples. A range that crosses 0 means no real difference was measured.
+from 4,000 paired bootstrap resamples. A range that crosses 0 means no real difference was measured.
 
 **What this says:**
 
@@ -199,22 +202,58 @@ from 2,000 bootstrap resamples. A range that crosses 0 means no real difference 
 - **The same model on a cheaper host is the clear win.** Cohere fp8 (22% cheaper) and Sail Research fp4 (44%
   cheaper) score the same as DeepInfra, within noise.
 
-## 5. A shorter Tibetan prompt
+## 5. A better or shorter Tibetan prompt
 
-PR #276 cut the English prompt. The same was tried for Tibetan with three Tibetan-only prompts in
-`benchmark/research/tibetan-prompt/`, all on DeepSeek 1017 @ DeepInfra, app path:
+PR #276 found a better and shorter English prompt by testing many versions. The same was done for Tibetan in three
+rounds, all on DeepSeek 1017 @ DeepInfra, app path, 734 reviewed cases, three-score judged. Prompts are in
+`benchmark/research/tibetan-prompt/`. The example sentences in v5 / v8 were written for the prompt, not taken from
+the test cases.
 
-| Prompt | Size | Combined | vs today (95% range) | Errors found | Clean texts changed | Failed answers | $ per 1M words |
-|---|---|---|---|---|---|---|---|
-| Today's (English system prompt + Tibetan checklist) | 1,438 tokens | 94.1 | – | 91.0% | 3% | 2 | 0.635 |
-| v1: Tibetan only, full honorific lists | ~1,240 tokens | 94.1 | +0.04 (−0.42 to +0.68) | 91.6% | 7% | 0 | 0.613 |
-| v2: short checklist + lists | ~940 tokens | 93.7 | −0.39 (−1.17 to +0.44) | 90.4% | 2% | 4 | 0.585 |
-| v3: short, no lists | ~350 tokens | 93.7 | −0.40 (−1.00 to +0.55) | 90.3% | 3% | 2 | 0.624 |
+**Where today's prompt loses points** (judge score by error type): honorifics (92.6 on cases whose first error is
+an honorific), a missing ergative (92.7), then genitive and la-don particles. The honorific words the model
+misses (མགོ→དབུ, འགྲོ→ཕེབས, ལབ→གསུངས, ཁང་པ→གཟིམ་ཤག) are already in today's list; the model does not apply them.
 
-None is clearly better. v1 ties today's prompt but changes more correct texts (7% vs 3%). v2 and v3 are slightly
-worse and v2 failed 4 answers. **The saving is small because the prompt is cached**: with a 97% cache discount
-the prompt costs almost nothing; the answer (the text written back) is two thirds of the bill. v3 cost more than
-v2 despite a shorter prompt, because it wrote longer answers. No prompt change is recommended.
+**How much scores move by chance:** today's prompt was run twice. The two runs differ by 0.3 points (95% range
+−0.8 to +0.2), so a gain must be larger than that. Each version below is compared with the mean of the two runs.
+
+| Round | Prompt | Prompt tokens | Combined | All 734 cases vs today (95% range) | 170 cases with an honorific error | 564 other cases |
+|---|---|---|---|---|---|---|
+| | **Today's** (two runs) | 1,438 | 94.0 / 94.3 | – | – | – |
+| 1 | v1: Tibetan only | ~1,240 | 94.1 | +0.04 (−0.47 to +0.61) | | |
+| 1 | v2: short checklist + lists | ~940 | 93.7 | −0.39 (−1.19 to +0.40) | | |
+| 1 | v3: short, no word lists | ~350 | 93.7 | −0.40 (−1.11 to +0.31) | | |
+| 2 | v4b: every rule explained, two-step honorific check, particle table | 1,692 | 94.4 | +0.19 (−0.42 to +0.77) | **+2.41 (+1.13 to +3.78)** | −0.48 (−1.13 to +0.14) |
+| 2 | v5b: v4b + 6 worked examples | ~2,170 | 94.1 | −0.13 (−0.82 to +0.49) | +2.11 (+0.90 to +3.44) | **−0.81 (−1.53 to −0.12)** |
+| 2 | v6: list the edits first, then the text | 1,706 | 88.1 | **−6.11 (−7.21 to −5.06)** | worse | worse |
+| 2 | v7: compact, same checks in fewer words | 1,243 | 94.4 | +0.19 (−0.36 to +0.71) | +0.76 (−0.34 to +1.95) | +0.01 (−0.57 to +0.60) |
+| 2 | v8: today's + 6 worked examples | 1,921 | 94.2 | +0.03 (−0.55 to +0.56) | +0.04 | +0.03 |
+| 3 | v9: today's, honorific item replaced by the two-step check | ~1,500 | 94.1 | −0.04 (−0.45 to +0.35) | +0.61 (−0.40 to +1.66) | −0.24 (−0.66 to +0.17) |
+| 3 | v10: v7 with the two-step honorific check | ~1,350 | 94.1 | −0.07 (−0.62 to +0.44) | +1.66 (+0.48 to +2.94) | −0.59 (−1.22 to −0.04) |
+
+(Round 1 was judged together with section 4; rounds 2 and 3 were judged in their own blind runs, each with both
+runs of today's prompt, `results/tib-prompts-2026-12-09-judged/` and `results/tib-prompts3-2026-12-09-judged/`.)
+
+**What this says:**
+
+- **No prompt is better overall.** Every version that is not broken lands within noise of today's prompt.
+- **Pushing honorifics harder is a trade, not a gain.** A step-by-step honorific check (first find the respected
+  people, then check every word about them) fixes real honorific errors: v4b fully fixed 94 and 98 of the 170
+  honorific cases in two runs, against 80 and 86 for today's prompt. But the same push makes the model add
+  honorifics where they do not belong (for a child, a friend, a thief, the writer's own acts), and it misses a
+  little more elsewhere. The judges flagged these wrong honorifics as the most common harm. Overall it evens out.
+- **Worked examples add nothing** (v8) or cost accuracy elsewhere (v5b).
+- **Asking for a list of edits first is much worse** (v6): it changed 13 of 67 correct texts and costs more.
+- **Shorter works as well but saves almost nothing.** v7 is 14% shorter with the same score, but the prompt is
+  cached at 97% off, so it saves under 1% of the bill.
+- **A trap found on the way:** v4 and v5 broke the JSON answer on 3% of texts, every one with more than one
+  paragraph. The model wrote a real line break inside the JSON text, which the app's parser also rejects
+  (tested). One sentence fixed it ("keep line breaks, written as \n"). Any future prompt change must be tested
+  on multi-paragraph texts.
+
+**Recommendation: keep today's prompt.** If honorific fixes matter more to users than an occasional wrong
+honorific, v4b is the version to try, but only after a native reviewer has looked at its extra honorifics. The
+better path for honorifics is probably the rule engine: who is respected can be decided once in code, and the
+model told only about those words.
 
 ## 6. Recommendation
 
@@ -226,7 +265,7 @@ v2 despite a shorter prompt, because it wrote longer answers. No prompt change i
 2. **Use about $0.60 per 1M counted Tibetan words for pricing today** ($0.50 on Cohere, $0.35 on Sail), not $3.20
    or $1.50. Allow for the DeepInfra discount ending: the undiscounted list price with the cache is about $1.25.
    Short checks cost more per word, because the prompt is paid per check ($0.71 at 30 syllables).
-3. **Do not switch to rules-first, a cheaper model or a shorter prompt.** None wins at equal accuracy.
+3. **Do not switch to rules-first, a cheaper model or a new prompt.** None wins at equal accuracy (section 5).
 4. **Measure the rules-only gate on real traffic before deciding.** It could skip the AI on most real checks, but
    it misses real-word typos. A safe first step is to log, without any text, whether the rules found nothing on
    each Tibetan check, and later A/B test the gate on a small share of users.
@@ -245,6 +284,13 @@ The judges flagged these as uncertain:
 - bo-425: དྲང་བོ or དྲང་པོ?
 - bo-652: is སྐུ་ལུས acceptable?
 - bo-443: is འཁྲུད་སྟངས acceptable?
+- bo-251, bo-359 (and the clean controls above): the judges scored ཡར་འབྲོག as a correct fix; if right, fix the key.
+- bo-259: the key keeps ཁ་ལག for the father's food; should it be ཞལ་ལག?
+- bo-145: the key changes འགྲོ་གི to ཡི; is གི wrong there?
+- bo-141: the key changes ལས་འགན་བྲིས to བྱས; is བྲིས wrong?
+- bo-598: answers changed སློབ་ཕྲུག་ཞིག to ཅིག (after ག); should the key do the same?
+- bo-617: the key keeps བསྟན in "went to see the doctor"; should it be བསྟེན?
+- bo-475: the key wants ངས before the intransitive བསྡད; is that right?
 
 ## 7. Method and how to reproduce
 
@@ -257,4 +303,4 @@ The judges flagged these as uncertain:
   `judge-ingest.mjs`, `report.mjs`.
 - Judging: blind Claude judges, each answer under a random letter, `benchmark/JUDGE_GUIDE.md`. Some judges used
   small text-diff helpers to spot what an answer changed; scores were still set by reading.
-- Spend: about $3.60 for all runs and $0.05 for the price probes.
+- Spend: about $5.30 for all runs (prompt rounds 2 and 3: about $1.70, including two v4b / v5b runs thrown away after a prompt-text fix) and $0.05 for the price probes.

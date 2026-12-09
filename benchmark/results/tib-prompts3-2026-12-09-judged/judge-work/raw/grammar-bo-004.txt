@@ -1,0 +1,2 @@
+grammar-bo-065 B 50 100 100 70 | fixed la-don དུ; missing ergative ཀྱིས after བཀྲ་ཤིས not added
+grammar-bo-074 A,B,C,D 100 75 100 90 | tsheg fixed; added la-don ར to ཞོགས་པ, valid but unasked change

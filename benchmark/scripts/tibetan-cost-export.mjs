@@ -3,7 +3,9 @@
 // "model" of a normal benchmark run, so the usual three-score flow (score.mjs -> judge-prep.mjs -> judges ->
 // judge-ingest.mjs -> report.mjs) judges them. Also writes the cost of every pipeline per 1M counted words.
 //
-//   node benchmark/scripts/tibetan-cost-export.mjs --from <four-way run> --out <new run>
+//   node benchmark/scripts/tibetan-cost-export.mjs --from <four-way run> --out <new run> [--only <regex>]
+//
+// --only keeps the pipelines whose id matches the regular expression (e.g. '^deepseek-v4.1-flash-1017(@v\d+)?/app$').
 //
 // Pipelines, for every model (and host or prompt variant, see tibetan-four-way.mjs --tag):
 //   app          the app today: AI on the user's text, the model veto, the rules, then the AI picks among
@@ -26,6 +28,7 @@ const args = process.argv.slice(2);
 const val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d);
 const FROM = val('--from', null);
 const OUT = val('--out', null);
+const ONLY = val('--only', null) ? new RegExp(val('--only')) : null;
 if (!FROM || !OUT) {
   console.error('usage: tibetan-cost-export.mjs --from <four-way run> --out <new run>');
   process.exit(1);
@@ -96,6 +99,7 @@ const shortName = (g) => `${g.model.split('/').pop()}${g.tag ? `@${g.tag}` : ''}
 // ---------- build the pipelines ----------
 const pipelines = new Map(); // id -> { id, note, group, rows: [] }
 const add = (id, note, group, row) => {
+  if (ONLY && !ONLY.test(id)) return;
   const p = pipelines.get(id) ?? { id, note, group: group?.key ?? null, rows: [] };
   p.rows.push(row);
   pipelines.set(id, p);

@@ -1,0 +1,16 @@
+grammar-bo-362 D,E 100 55 90 65 | both fixed; wrong honorific གསུངས for classmate Dolma's action
+grammar-bo-364 D 100 35 75 40 | both fixed; སྤུན་ཀྱ changed to གྱི and added wrong genitive ཡི་གེའི
+grammar-bo-365 B,G 100 35 90 50 | both fixed; dropped correct ergative ངས, needless honorifics གནང and གསུངས for doctor
+grammar-bo-365 E 100 50 95 60 | both fixed; dropped correct ergative ངས, needless honorific གསུངས
+grammar-bo-366 B 0 100 100 40 | input unchanged; all three missing ergatives left
+grammar-bo-367 A,B,D 100 95 100 100 | both fixed; instrumental ཤིང་གིས is valid, arguably better than key
+grammar-bo-369 A,B,D 35 100 100 50 | final particle fixed; both honorifics for the teacher missed
+grammar-bo-369 C 100 70 95 80 | all fixed; wrong honorific ཕེབས for the student Dondrub
+grammar-bo-370 B,D,E,F,G 50 100 100 75 | ང་ཚོས fixed; missing ergative ཚང་མས left
+grammar-bo-372 A,B,C,E 70 100 100 75 | two fixed; missing ergative ངས left
+grammar-bo-372 D 40 100 100 50 | la-don fixed; both missing ergatives ངས and ཨ་ཕས left
+grammar-bo-372 G 0 100 100 40 | input unchanged; all three errors left
+grammar-bo-373 C,G 95 100 100 95 | all fixed; ཚང་མ་ལ is a valid alternative to ཚང་མར
+grammar-bo-373 D,E 100 70 85 80 | both fixed; verb ending གནང་གི་རེད changed to གནང་ངེས
+grammar-bo-375 A,B,C,D,E,F,G 85 100 100 85 | five of six fixed; missed སྡེར་ཀ spelling in last sentence
+grammar-bo-376 B 100 30 85 60 | both fixed; honorified general instructions: ཞལ་ལག, བཞེས, མཆོད

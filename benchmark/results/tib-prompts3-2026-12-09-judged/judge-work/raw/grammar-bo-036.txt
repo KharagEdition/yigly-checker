@@ -1,0 +1,15 @@
+grammar-bo-704 A,C 50 100 100 60 | spelling མདའ་འཕེན and ergative གཞོན་ནུ་ཚོས left unfixed; two fixed
+grammar-bo-704 B,D 75 100 100 80 | spelling མདའ་ཕེན to མདའ་འཕེན left unfixed; other three fixed
+grammar-bo-705 A,D 100 85 100 95 | all seven fixed; needless change ལབ to བཤད
+grammar-bo-705 B,C 100 80 95 90 | all seven fixed; needless change ལབ to ཞུས, slight register shift
+grammar-bo-706 A 100 80 100 90 | all fixed; needless honorific སྤྲད to གནང for the doctor
+grammar-bo-706 D 70 100 100 75 | missing ergative ངས left unfixed; other two fixed
+grammar-bo-709 C 70 60 95 70 | ཁོ་མོས missed; needless changes བཤད to གསུངས and རྐང་པ to ཞབས
+grammar-bo-711 A,B,C,D 90 100 100 85 | missing ergative ཚེ་རིང་གིས left unfixed; seven others fixed
+grammar-bo-713 D 85 95 100 80 | ཕྱག་པ is a non-standard form of honorific ཕྱག; rest fixed
+grammar-bo-714 B,D 100 40 50 65 | errors fixed, but ཨ་ཕྱིས (grandmother) changed to ཨ་ཕས (father), meaning altered
+grammar-bo-716 A,D 100 75 95 85 | all fixed; needless honorific མིང to མཚན for the grandchild
+grammar-bo-716 B,C 100 45 85 65 | all fixed; needless མཚན, གསུངས to གནང, and wrong honorific ཁྱེད་རང་ཕེབས for grandchild
+grammar-bo-717 A,B,C 80 100 100 85 | missing ergative བུ་མོ་ཚོས left unfixed; four others fixed
+grammar-bo-718 A,B,C,D 70 100 100 75 | missing ergative ངས left unfixed; other two fixed
+grammar-bo-719 A,B,C,D 90 100 100 85 | missing ergative སློབ་གྲྭས left unfixed; seven others fixed

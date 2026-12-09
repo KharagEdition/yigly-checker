@@ -1,0 +1,6 @@
+grammar-bo-282 A,B,C,D 65 100 100 75 | fixed 2 of 3; leader's ཡོང་གི not made honorific ཕེབས་ཀྱི
+grammar-bo-284 A,B,D 70 100 100 75 | fixed both la-don; ཨམ left without tsheg (common colloquial form, key wants ཨ་མ)
+grammar-bo-288 A,B 50 100 100 60 | རྩྭ་ཐང fixed; ཁབ (needle) left instead of ཁ་བ (snow)
+grammar-bo-290 A,B,C,D 70 100 100 80 | la-don fixed; ཀྱང made ཡང, agreement ok but ergative ཚོས missing
+grammar-bo-295 A,B,C,D 50 100 100 65 | fixed 2 of 4; ཁང་པར honorific and ergative ཚང་མས missed
+grammar-bo-298 A,B,C,D 30 100 100 55 | only shad fixed; both missing ergatives left
