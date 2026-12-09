@@ -28,10 +28,11 @@ Contents: [1. Rules for every change](#1-rules-for-every-change) ·
 bash .github/scripts/pr-gate.sh local
 ```
 
-It compares your branch with `origin/main`, works out which areas changed (`cmd_areas`), and runs
-the checks below for each one. **This is the only place the app tests run before merge** (since
-2026-12-02): on a PR, CI runs only the scan, the Claude review and the backend row (every row for
-Dependabot PRs). When everything passes on committed code it prints
+It compares your branch with `origin/develop` (`origin/main` on `develop` or `hotfix/*`), works out
+which areas changed (`cmd_areas`), and runs the checks below for each one. **This is where the app
+tests run before a PR into `develop`** (CI runs nothing for it). CI runs them once more on the
+`develop → main` release PR, for every area except Desktop, which only this gate tests (since
+2026-12-09; before that only the scan, the review and the backend ran in CI). When everything passes on committed code it prints
 `Local gate: PASS — <commit> — areas: … — <n> warning(s)`; paste that line under **Testing** (PR
 Rules requires it when app code changed) and run the gate again after every push.
 
@@ -53,8 +54,9 @@ change, or the `no-tests-needed` label plus a reason in **Testing**). Then run `
 or review `git diff origin/main...HEAD` with
 [`prompts/security-review.md`](prompts/security-review.md) and paste the verdict into the PR.
 
-Open PRs as drafts (`gh pr create --draft`); the PR Gate does not run on drafts. Mark ready
-(`gh pr ready`) only after the local gate passes: Actions minutes are limited (PR-RULES §8).
+Open the release PR `develop → main` as a draft (`gh pr create --draft --base main --head develop`);
+the PR Gate does not run on drafts. Mark it ready (`gh pr ready`) only after the local gate passes on
+`develop`: Actions minutes are limited (PR-RULES §8).
 
 ### 1.2 Running the gate on Windows (this project's PC)
 
@@ -327,13 +329,17 @@ Runner: Vitest/jsdom `npm test` (gate) + `VITE_DATA_SOURCE=sample npm run build`
 
 | Feature | Automated | Live | Last verified | Gaps |
 |---|---|---|---|---|
-| PR gate areas + tests-with-code | `.github/scripts/tests/pr-gate-tests.test.sh`, `workflows.test.sh` (actions pinned, no `${{ inputs.* }}` in scripts, production jobs on `main`, Docker digests, `MSYS_NO_PATHCONV` docker call, app jobs only for Dependabot and backend always, AI review comments when it fails, Deploy Web carries the installer without a Windows build, Build Desktop manual) | `bash .github/scripts/pr-gate.sh local` | every PR | web unit tests not run; `shared/basic-check` doesn't mark Desktop; firebase rules test not run |
-| Local gate receipt | `.github/scripts/tests/pr-gate-receipt.test.sh` (app change without the line fails, head commit passes, older commit warns, HTML-comment hint and docs/CI-only PRs) | PR Rules on every PR | 2026-12-02 | trust-based: CI cannot prove the run happened; `print_receipt` itself has no test (needs `origin/main`) |
-| Windows installer carried forward | `workflows.test.sh`, `local-deploy.test.sh` (`.json` written) | Deploy Web smoke test checks `/downloads/Yigly-Setup-x64.exe` | 2026-12-02 dry run of the step against the live site | the home-page version fallback breaks if that text changes; it is only used until the first local installer deploy writes `.json` |
-| Deploy guard | `.github/scripts/tests/deploy-guard.test.sh` | first job of every deploy | 2026-11 deploys | — |
-| Backend boot test | `.github/scripts/tests/heroku-boot-test.test.sh` | deploy workflow boot-tests the image | — | cannot run locally (needs config vars); local deploy says so |
-| Android versioning | `.github/scripts/tests/play-check-version.test.sh` | — | — | — |
+| PR gate areas + tests-with-code | `.github/scripts/tests/pr-gate-tests.test.sh`, `workflows.test.sh` (actions pinned, no `${{ inputs.* }}` in scripts, production and tag jobs on `main` behind the guard, reusable workflows callable only, PR workflows only for PRs into `main`, source-branch step, app jobs for every changed area, no Windows/macOS runner, Docker digests, `MSYS_NO_PATHCONV` docker call, AI review comments when it fails, web release carries the installer without a Windows build, Build Desktop manual, Dependabot targets `develop`) | `bash .github/scripts/pr-gate.sh local` | release PR only | 2026-12-09 (unit); live run pending the first release PR | web unit tests not run; `shared/basic-check` doesn't mark Desktop; firebase rules test not run; Desktop never runs in CI |
+| Local gate receipt | `.github/scripts/tests/pr-gate-receipt.test.sh` (app change without the line fails, head commit passes, older commit warns, HTML-comment hint and docs/CI-only PRs) | PR Rules on the release PR | 2026-12-09 (empty description added) | trust-based: CI cannot prove the run happened; `print_receipt` itself has no test (needs `origin/main`) |
+| Windows installer carried forward | `workflows.test.sh`, `local-deploy.test.sh` (`.json` written) | the web release smoke test checks `/downloads/Yigly-Setup-x64.exe` | 2026-12-02 dry run of the step against the live site | the home-page version fallback breaks if that text changes; it is only used until the first local installer deploy writes `.json` |
+| Deploy guard | `.github/scripts/tests/deploy-guard.test.sh` (incl. PR source must be `develop` or `hotfix/*`, `hotfix` label only on `hotfix/*`) | first job of Release | 2026-12-09 (unit); live run pending | — |
+| Backend boot test | `.github/scripts/tests/heroku-boot-test.test.sh` | Release boot-tests the image | — | cannot run locally (needs config vars); local deploy says so; one case needs bash 4 (`source <(…)`), so it fails on macOS bash 3.2 and passes on CI |
+| Android versioning | `.github/scripts/tests/play-check-version.test.sh` | Release → android build: versionCode = Play highest + 1 | — | — |
 | Local deploy scripts | `.github/scripts/tests/local-deploy.test.sh` | `deploy-backend.ps1`, `deploy-web.ps1` + post-deploy checks (§3.9) | backend v43 (cb26d543) and web 2026-11-30 | — |
+| Release: what changed, tags | `.github/scripts/tests/release-areas.test.sh` (per-area comparison with the last release tag, retry of a failed release, docs and `.github`-only pushes ship nothing, manual ticks, guard output), `release-tag.test.sh` (tags only what succeeded, never a preview or a promote, a taken name warns, API failure is a warning, hostile version names refused) | Actions → Release run summary ("Release plan" table) | 2026-12-09 (unit); live run pending | tags are created by the `tag` job with `contents: write`; a lost tag only repeats one release |
+| Release workflow (backend → web, Android) | `workflows.test.sh` (triggers, box per area, ordering, no re-test, artifacts only while private); actionlint | Actions → Release | 2026-12-09 (static); live run pending | no release tags exist before the first run, so the first push to `main` releases only its own changes: commits that were stranded earlier (Actions blocked on 2026-12-09) ship only through a manual Release run, which also creates the first tags |
+| Android promote (no rebuild) | `.github/scripts/tests/play-promote.test.sh` (fake Play API: tracks GET/PUT, edit commit, staged `userFraction` 5% = 0.05, input validation) | Release → android → promote | 2026-12-09 (unit) | never run against the real Play API: do a promote to `alpha` first |
+| iOS Xcode Cloud post-clone | `.github/scripts/tests/ios-ci-post-clone.test.sh` (version `1.<build>`, Secrets.xcconfig, xcodegen, hostile values refused) | Xcode Cloud workflow ([`IOS-RELEASE.md`](IOS-RELEASE.md)) | — | not yet run on Xcode Cloud; needs a Mac build to confirm the generated project archives |
 
 ### 2.9 Shared fixtures: the contract between apps
 
@@ -407,8 +413,8 @@ npm run dev                   # http://localhost:3000 (pick another port if the 
 - **Tibetan UI:** switch the language in the header; the locale is stored in localStorage
   `yigly.locale` (no `?lang=` parameter exists). Check the changed screen in both languages, light and
   dark.
-- **Preview of a branch on Netlify:** GitHub Actions → Deploy Web → `prod` unticked (draft URL). Uses
-  Actions minutes.
+- **Preview of a branch on Netlify:** GitHub Actions → Release → Run workflow, choose the branch, tick
+  `web`, leave `prod` unticked (draft URL). Uses Actions minutes.
 
 ### 3.3 Android (app, floating pill, keyboard)
 
@@ -537,7 +543,9 @@ come from your local `backend/.env`; never print them.
 
 ### 3.9 Deploy and post-deploy smoke checks
 
-Normal path: merge → workflows deploy (backend Heroku, web Netlify, Android Play internal). When
+Normal path: merge the release PR into `main` → **Release** deploys what changed (backend Heroku, then
+web Netlify and Android Play internal; iOS builds in Xcode Cloud). Android reaches alpha, beta or
+production by Release → `android` → `promote` (no rebuild). When
 Actions cannot run: [`LOCAL-DEPLOY.md`](LOCAL-DEPLOY.md) (`scripts/deploy-local/deploy-backend.ps1`,
 then `deploy-web.ps1`; only commits on `origin/main`; the user signs in; never ask for tokens).
 Script tests: `.github/scripts/tests/local-deploy.test.sh` (also runs the installer copy on a fake
@@ -581,8 +589,9 @@ file). After **every** backend deploy (CI or local):
    the result (and screenshots without personal data) in the PR's **Testing** section.
 6. **Update "last verified"** for the row (date + PR) and the gaps (remove what you closed, add what
    you found).
-7. Run `bash .github/scripts/pr-gate.sh local` and `/pr-check`; open the PR as a draft; mark it ready
-   only when the local gate is green.
+7. Run `bash .github/scripts/pr-gate.sh local` and `/pr-check`; open the PR into `develop`. For the
+   release PR (`develop → main`), open it as a draft and mark it ready only when the local gate is
+   green.
 
 ---
 

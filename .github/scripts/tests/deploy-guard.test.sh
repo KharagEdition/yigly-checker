@@ -53,7 +53,8 @@ chmod +x "$WORK/bin/gh"
 
 SHA=1111111111111111111111111111111111111111
 HEAD=2222222222222222222222222222222222222222
-pr()     { printf '[{"number":7,"merged_at":"2026-11-04T00:00:00Z","base":{"ref":"main"},"merge_commit_sha":"%s","head":{"sha":"%s"},"labels":[%s]}]' "$SHA" "$HEAD" "$1"; }
+# pr LABELS [HEAD_REF]: a merged PR into main; its source branch defaults to develop (the promotion PR).
+pr()     { printf '[{"number":7,"merged_at":"2026-11-04T00:00:00Z","base":{"ref":"main"},"merge_commit_sha":"%s","head":{"sha":"%s","ref":"%s"},"labels":[%s]}]' "$SHA" "$HEAD" "${2:-develop}" "$1"; }
 label()  { printf '{"name":"%s"}' "$1"; }
 checks() { # conclusion[@app][@time] ...
   local out="" c
@@ -106,8 +107,26 @@ new_case gitleaks;    pr "" > "$CASE_DIR/pulls.json"; green; files .gitleaks.tom
                       run "a secret-scan allowlist change needs the gate-change label" blocked refs/heads/main
 new_case gatelabel;   pr "$(label gate-change)" > "$CASE_DIR/pulls.json"; green; files .github/workflows/deploy-backend.yml > "$CASE_DIR/files.json"
                       run "a CI change with the gate-change label deploys" allowed refs/heads/main
-new_case hotfix;      pr "$(label hotfix)" > "$CASE_DIR/pulls.json"; checks failure > "$CASE_DIR/checks-PR_Gate.json"; files a > "$CASE_DIR/files.json"
-                      run "an emergency hotfix deploys with a warning" allowed refs/heads/main
+new_case hotfix;      pr "$(label hotfix)" hotfix/auth > "$CASE_DIR/pulls.json"; checks failure > "$CASE_DIR/checks-PR_Gate.json"; files a > "$CASE_DIR/files.json"
+                      run "an emergency hotfix from a hotfix/* branch deploys with a warning" allowed refs/heads/main
+
+# Source branch (2026-12-09): main takes code only from develop (promotion PR) or hotfix/* branches.
+new_case feature;     pr "" feat/login > "$CASE_DIR/pulls.json"; green; files backend/a.ts > "$CASE_DIR/files.json"
+                      run "a feature branch merged straight into main is refused" blocked refs/heads/main
+new_case developpr;   pr "" develop > "$CASE_DIR/pulls.json"; green; files backend/a.ts > "$CASE_DIR/files.json"
+                      run "the promotion PR (head develop) deploys" allowed refs/heads/main
+new_case hotfixplain; pr "" hotfix/auth > "$CASE_DIR/pulls.json"; green; files backend/a.ts > "$CASE_DIR/files.json"
+                      run "a hotfix/* PR with green checks deploys" allowed refs/heads/main
+new_case hotfixred;   pr "" hotfix/auth > "$CASE_DIR/pulls.json"; checks failure > "$CASE_DIR/checks-PR_Gate.json"; checks success > "$CASE_DIR/checks-PR_Rules.json"; files a > "$CASE_DIR/files.json"
+                      run "a hotfix/* PR without the hotfix label still needs green checks" blocked refs/heads/main
+new_case labelfeature; pr "$(label hotfix)" feat/login > "$CASE_DIR/pulls.json"; checks failure > "$CASE_DIR/checks-PR_Gate.json"; files a > "$CASE_DIR/files.json"
+                      run "the hotfix label does not rescue a feature branch" blocked refs/heads/main
+new_case labeldevelop; pr "$(label hotfix)" develop > "$CASE_DIR/pulls.json"; checks failure > "$CASE_DIR/checks-PR_Gate.json"; checks success > "$CASE_DIR/checks-PR_Rules.json"; files a > "$CASE_DIR/files.json"
+                      run "the hotfix label on a promotion PR cannot waive its failed checks" blocked refs/heads/main
+new_case labeldevgood; pr "$(label hotfix)" develop > "$CASE_DIR/pulls.json"; green; files a > "$CASE_DIR/files.json"
+                      run "the hotfix label on a promotion PR with green checks still deploys" allowed refs/heads/main
+new_case noheadref;   pr "" | jq 'del(.[0].head.ref)' > "$CASE_DIR/pulls.json"; green; files a > "$CASE_DIR/files.json"
+                      run "a PR with no source branch in the reply fails closed" blocked refs/heads/main
 
 # Flaky GitHub API (deploy run 42060941269: one "unexpected end of JSON input" blocked a release).
 # attempts NAME KIND EXPECTED — how many times the guard called that kind of endpoint

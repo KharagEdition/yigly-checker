@@ -5,7 +5,8 @@
 # Used by .github/workflows/pr-gate.yml and by people/agents locally:
 #   bash .github/scripts/pr-gate.sh local            # every check for the areas you changed, against
 #                                                    # origin/main; prints the "Local gate: PASS" line
-#                                                    # the PR description must carry (PR-RULES.md §8)
+#                                                    # the promotion PR (develop -> main) must carry
+#                                                    # (PR-RULES.md §8)
 #   bash .github/scripts/pr-gate.sh areas BASE HEAD  # which parts of the repo changed
 #   bash .github/scripts/pr-gate.sh body             # PR description (reads $PR_BODY)
 #   bash .github/scripts/pr-gate.sh tests BASE HEAD  # source changed => tests changed
@@ -50,7 +51,8 @@ finish() {
   exit 0
 }
 
-changed_files() { git diff --name-only --diff-filter=ACMR "$1...$2"; }
+# AREAS_DIFF_FILTER: release-areas.sh passes ACDMR so that deleting a backend file still releases the backend.
+changed_files() { git diff --name-only --diff-filter="${AREAS_DIFF_FILTER:-ACMR}" "$1...$2"; }
 
 # ---------- areas ----------
 cmd_areas() {
@@ -59,6 +61,8 @@ cmd_areas() {
   local backend=false web=false android=false ios=false desktop=false extension=false analytics=false ci=false
   files=$(changed_files "$base" "$head")
   while IFS= read -r f; do
+    # AREAS_SKIP_DOCS=1 (release-areas.sh): Markdown and docs/ never release anything.
+    if [ "${AREAS_SKIP_DOCS:-}" = 1 ]; then case "$f" in *.md|docs/*) continue ;; esac; fi
     case "$f" in
       # The extension and the website bundle the Tibetan engine from these backend files
       # (shared/basic-check/tibetan-engine.js), and the basic check's script splitter and Harper lint
@@ -94,45 +98,31 @@ cmd_areas() {
 }
 
 # ---------- PR description ----------
+# Release model (2026-12-09): feature and fix PRs go into `develop` and run no CI at all; the only PR
+# CI judges is the promotion PR develop -> main (or a hotfix/* PR into main). Its description is the
+# release note: it must exist, and when app code changed it must carry the local-gate receipt below.
+# The per-feature template sections (Why, Risk & rollback, Security & privacy, AI-authored) are no
+# longer enforced here: `/pr-check` fills them in on the feature PRs, which nothing in CI reads.
 cmd_body() {
-  local body=${PR_BODY:-} section content
+  local body=${PR_BODY:-}
   # Drop HTML comments so placeholder hints don't count as content.
   body=$(printf '%s' "$body" | tr -d '\r' | perl -0pe 's/<!--.*?-->//gs')
   if [ -z "$(printf '%s' "$body" | tr -d '[:space:]')" ]; then
     fail "PR description is empty" \
       "The pull request has no description." \
-      "Reviewers (human or AI) need to know why the change exists, how it was tested and what to do if it breaks production." \
-      "Edit the PR and paste .github/pull_request_template.md, then fill in every section."
+      "This is the release note: it says what ships to production, how it was tested and how to undo it." \
+      "Edit the PR and describe what is released (the merged PRs), the risk and the rollback, and paste the 'Local gate: PASS' line (see .github/pull_request_template.md)."
     return
   fi
-  for section in "Why" "What changed" "Risk & rollback" "Testing" "Security & privacy" "AI-authored"; do
-    # Here-strings, not `printf | grep -q`: under pipefail an early-exiting reader (grep -q, awk exit)
-    # kills printf with SIGPIPE on large input and the pipeline reports failure (PR #148).
-    content=$(awk -v s="## $section" '
-      $0 == s {on=1; next}
-      on && /^## / {exit}
-      on {print}' <<<"$body")
-    if ! grep -qxF "## $section" <<<"$body"; then
-      fail "PR section missing: $section" \
-        "The PR description has no '## $section' heading." \
-        "Every PR must explain this so the change can be reviewed and rolled back safely." \
-        "Add a '## $section' section (see .github/pull_request_template.md)."
-    elif [ -z "$(printf '%s' "$content" | sed 's/TODO//g' | tr -d '[:space:]')" ]; then
-      fail "PR section not filled in: $section" \
-        "'## $section' is empty or still says TODO." \
-        "An empty section means the author has not thought it through (or an AI skipped it)." \
-        "Replace TODO under '## $section' with real content. For AI-authored write 'no' or 'yes — <model>, <session>'."
-    fi
-  done
   check_receipt "$body"
-  [ "$FAILS" -eq 0 ] && ok "PR description complete"
+  [ "$FAILS" -eq 0 ] && ok "PR description present"
   return 0
 }
 
-# Local-first (2026-12-02): CI runs only the scan, the AI review and the backend tests on a PR; the
-# app tests (web, Android, iOS, Desktop, extension, analytics) run on the author's machine. The
-# proof is the receipt line `pr-gate.sh local` prints on a pass, pasted into the description. It is
-# trust-based, like a signed-off checklist: a reviewer can ask for the full output.
+# Local gate receipt. CI tests every area on the promotion PR except Desktop (a Windows runner bills
+# double on the free plan), and the author runs the full set, Desktop included, on their own
+# machine. The proof is the receipt line `pr-gate.sh local` prints on a pass, pasted into the
+# description. It is trust-based, like a signed-off checklist: a reviewer can ask for the full output.
 # Needs $BASE and $HEAD (set by pr-rules.yml); without them (a local `body` run) it is skipped.
 RECEIPT_RE='Local gate: PASS [^0-9a-f]*([0-9a-f]{7,40})'
 check_receipt() {
@@ -143,8 +133,8 @@ check_receipt() {
   if [[ ! $body =~ $RECEIPT_RE ]]; then
     fail "No local gate result in the PR description" \
       "This PR changes app code (${areas% }) but the description has no 'Local gate: PASS — <commit>' line." \
-      "CI no longer runs the app tests on pull requests (only the scan, the AI review and the backend tests), to keep GitHub Actions inside its monthly minutes. Running them on your machine is the author's job." \
-      "Run 'bash .github/scripts/pr-gate.sh local' on the PR branch until it passes, then paste the 'Local gate: PASS — ...' line it prints under '## Testing'."
+      "The promotion PR must show that the full local gate passed on the head commit. CI covers every area except Desktop (Windows minutes bill double), so the local run is the only place Desktop is tested before release." \
+      "Run 'bash .github/scripts/pr-gate.sh local' on develop until it passes, then paste the 'Local gate: PASS — ...' line it prints into the description."
     return 0
   fi
   sha=${BASH_REMATCH[1]}
@@ -242,6 +232,18 @@ cmd_secrets() {
   return 0
 }
 
+# What the local gate compares with. A promotion (branch develop) and a hotfix/* branch are judged
+# against origin/main, which is what they merge into; any other branch (feature, fix, dependabot)
+# merges into develop, so only its own changes count, not everything develop has not released yet.
+# GATE_BASE=origin/x overrides.
+gate_base() {
+  [ -n "${GATE_BASE:-}" ] && { echo "$GATE_BASE"; return; }
+  case "$(git branch --show-current 2>/dev/null)" in
+    develop|hotfix/*) echo origin/main ;;
+    *) if git rev-parse -q --verify origin/develop >/dev/null 2>&1; then echo origin/develop; else echo origin/main; fi ;;
+  esac
+}
+
 # The line the PR description must carry (check_receipt). Only on a pass, and only for committed
 # code: a result for files that were never committed proves nothing about the PR.
 print_receipt() {
@@ -251,7 +253,7 @@ print_receipt() {
     warn "No local gate result printed" "You have uncommitted changes to tracked files. Commit them and run this script again to get the line for the PR description."
     return 0
   fi
-  areas=$(GITHUB_OUTPUT='' cmd_areas "$(git merge-base origin/main HEAD)" HEAD | grep '=true$' | cut -d= -f1 | tr '\n' ' ')
+  areas=$(GITHUB_OUTPUT='' cmd_areas "$(git merge-base "$(gate_base)" HEAD)" HEAD | grep '=true$' | cut -d= -f1 | tr '\n' ' ')
   printf '\n\033[32mPaste this line under "## Testing" in the PR description:\033[0m\n'
   printf 'Local gate: PASS — %s — areas: %s— %d warning(s)%s\n' "$(git rev-parse HEAD)" "${areas:-none }" "$WARNS" "${SKIPPED:+ — NOT run:$SKIPPED}"
 }
@@ -265,11 +267,13 @@ run_step() { # title, command...
   fi
 }
 cmd_local() {
-  git fetch -q origin main || warn "git fetch failed" "Comparing against the last fetched origin/main."
-  local base head
-  base=$(git merge-base origin/main HEAD); head=HEAD
+  local ref base head
+  ref=$(gate_base)
+  git fetch -q origin "${ref#origin/}" || warn "git fetch failed" "Comparing against the last fetched $ref."
+  base=$(git merge-base "$ref" HEAD); head=HEAD
+  echo "Comparing with $ref"
   if [ -n "$(git status --porcelain)" ]; then
-    warn "Uncommitted changes" "Only committed changes are compared with origin/main; commit first so the result matches CI."
+    warn "Uncommitted changes" "Only committed changes are compared with $ref; commit first so the result matches CI."
   fi
   eval "$(cmd_areas "$base" "$head" | sed 's/^/AREA_/')"
   echo "Changed areas: backend=$AREA_backend web=$AREA_web android=$AREA_android ios=$AREA_ios desktop=$AREA_desktop extension=$AREA_extension analytics=$AREA_analytics ci=$AREA_ci"
@@ -339,7 +343,7 @@ cmd_local() {
 
   print_receipt
   printf '\n\033[36m▶ Next: security review of your diff\033[0m\n'
-  echo "  Claude: run /pr-check. Other AI or human: review 'git diff origin/main...HEAD' with docs/engineering/prompts/security-review.md"
+  echo "  Claude: run /pr-check. Other AI or human: review 'git diff $ref...HEAD' with docs/engineering/prompts/security-review.md"
   echo "  and paste the verdict into the PR's 'Security & privacy' section."
   finish
 }

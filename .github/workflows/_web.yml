@@ -1,117 +1,44 @@
-name: Deploy Web
+name: Release web
 
-# Deploys the landing site (Web/landing) to Netlify on every push to main that changes it or this
-# pipeline. Netlify's own git builds are stopped on purpose (Project configuration → Build & deploy →
-# Build status → Stop builds), so only this workflow publishes.
-# Manual deploy: Actions → Deploy Web → Run workflow. A manual run is a draft deploy with a preview
-# URL unless "prod" is ticked, and works from any branch. Production runs only from main (the deploy
-# guard checks it; security audit 2026-11-04, finding CI-2).
-# Only KharagEdition/yigly-checker holds the Netlify secrets, so in forks (such as the old
-# CodingWithTashi/yigly-checker) both jobs are skipped instead of failing.
+# Called by release.yml, never run on its own. Builds the landing site (Web/landing) with the Netlify
+# CLI and deploys it: to production when `prod` is true, otherwise as a draft with its own preview URL
+# (a preview may run from any branch). The site's lint and build ran in the PR Gate on the
+# develop → main pull request, so this job does not lint again.
+# Netlify's own git builds are stopped on purpose (Project configuration → Build & deploy → Build
+# status → Stop builds), so only this workflow publishes.
 # Every deploy ships the Windows installer at /downloads/Yigly-Setup-x64.exe (a Netlify deploy
-# replaces the whole site, so a deploy without it would break the download link). Since 2026-12-02
-# CI builds no installer (Windows minutes): it carries forward the one that is live, checked against
-# its published SHA-256. A new installer is published only from a maintainer's PC with
+# replaces the whole site, so a deploy without it would break the download link). CI builds no
+# installer (Windows minutes): it carries forward the one that is live, checked against its published
+# SHA-256. A new installer is published only from a maintainer's PC with
 # scripts/deploy-local/deploy-web.ps1 -WindowsInstaller, which also writes the
 # Yigly-Setup-x64.json (version, size, SHA-256) this workflow reads back.
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - "Web/landing/**"
-      - "netlify.toml"
-      - ".github/workflows/deploy-web.yml"
-      # Bundled into the editor's instant check (Web/landing/src/lib/basic-check): the shared rule code,
-      # its contract and the backend's Tibetan engine. A Tibetan rule fix must reach the site too.
-      - "shared/basic-check/**"
-      - "shared/rule-fixtures/**"
-      - "backend/src/utils/tibetan/**"
-      - "backend/src/utils/grammar-diff.ts"
-      - "backend/src/utils/language.detector.ts"
-      - "backend/src/utils/basic-check/**"
-  workflow_dispatch:
+  workflow_call:
     inputs:
       prod:
-        description: "Publish to production (main only; leave unticked for a draft deploy with a preview URL)"
+        description: "Publish to production (main only). False = draft deploy with a preview URL."
         type: boolean
-        default: false
+        required: true
 
 permissions:
   contents: read
 
 env:
   NETLIFY_CLI: netlify-cli@27.16.2
-  # Pushes always publish; manual runs publish only when "prod" is ticked.
-  PUBLISH: ${{ github.event_name == 'push' || inputs.prod == true }}
-  CONTEXT: ${{ (github.event_name == 'push' || inputs.prod == true) && 'production' || 'deploy-preview' }}
+  PUBLISH: ${{ inputs.prod }}
+  CONTEXT: ${{ inputs.prod && 'production' || 'deploy-preview' }}
 
 jobs:
-  guard:
-    name: Deploy guard
-    if: github.repository == 'KharagEdition/yigly-checker' && (github.event_name == 'push' || inputs.prod == true)
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    # Stand-in for branch protection (needs GitHub Team on a private repo): only a commit merged
-    # into main from a pull request whose PR Gate and PR Rules passed may deploy. See the script.
-    permissions:
-      contents: read
-      pull-requests: read
-      checks: read
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
-      - name: Only merged, gate-approved commits reach production
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          SHA: ${{ github.sha }}
-          REF: ${{ github.ref }}
-        run: bash .github/scripts/deploy-guard.sh
-
-  lint:
-    name: Lint
-    if: github.repository == 'KharagEdition/yigly-checker'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    # A newer push cancels a lint that's still running; the deploy job below is never cancelled.
-    concurrency:
-      group: web-lint-${{ github.ref }}
-      cancel-in-progress: true
-    defaults:
-      run:
-        working-directory: Web/landing
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
-
-      - name: Setup Node
-        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
-        with:
-          node-version-file: Web/landing/.nvmrc
-          cache: npm
-          cache-dependency-path: Web/landing/package-lock.json
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Lint
-        run: npm run lint
-
   deploy:
     name: Build & Deploy → Netlify
-    needs: [lint, guard]
-    # Previews skip the guard; production deploys need it to pass and only ever run from main.
-    if: >-
-      always() && github.repository == 'KharagEdition/yigly-checker' && needs.lint.result == 'success' &&
-      ((needs.guard.result == 'success' && github.ref == 'refs/heads/main') ||
-      (needs.guard.result == 'skipped' && github.event_name == 'workflow_dispatch' && inputs.prod != true))
+    # Production deploys only ever run from main (audit CI-2); release.yml also needs its guard to pass.
+    # A draft preview is the one deploy allowed to run from another branch.
+    if: ${{ !inputs.prod || github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    permissions:
-      contents: read
     # One web deploy at a time, never cancelled mid-upload. GitHub keeps only the newest pending
-    # run, so the latest commit still wins.
+    # run, and release.yml compares with the last release tag, so the newest run ships everything an
+    # older, replaced run would have.
     concurrency:
       group: web-deploy
       cancel-in-progress: false

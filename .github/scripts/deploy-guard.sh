@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Deploy guard — production deploys ship only commits that reached main through a merged pull
-# request whose required checks passed.
+# request whose required checks passed, and that came from `develop` (the promotion PR) or from a
+# `hotfix/*` branch.
 #
 # Why: KharagEdition is a free-plan organisation, so GitHub cannot protect `main` on this private
 # repository (that needs GitHub Team). Without this guard a direct push to main deploys straight to
@@ -100,12 +101,32 @@ done
 
 number=$(jq -r .number <<<"$pr")
 head=$(jq -r .head.sha <<<"$pr")
+head_ref=$(jq -r '.head.ref // ""' <<<"$pr")
 labels=$(jq -r '[.labels[].name] | join(",")' <<<"$pr")
-echo "Commit ${SHA:0:7} is the merge of PR #$number (head ${head:0:7}, labels: ${labels:-none})"
+echo "Commit ${SHA:0:7} is the merge of PR #$number (from ${head_ref:-unknown}, head ${head:0:7}, labels: ${labels:-none})"
+
+# Source branch (release model, 2026-12-09): feature and fix PRs merge into `develop`, which runs no CI;
+# only the promotion PR develop -> main, or a hotfix/* PR, is judged by the PR Gate. GitHub cannot
+# restrict a PR's source branch on a free private repository, so the guard does: a feature branch
+# merged straight into main skipped the integration branch and the release review.
+case "$head_ref" in
+  develop|hotfix/*) ;;
+  *) block "PR did not come from develop" \
+       "PR #$number was merged into main from '${head_ref:-an unknown branch}'." \
+       "Code reaches main only through the promotion PR (develop → main) or an emergency hotfix/* branch, so that everything that ships was integrated and gated together." \
+       "Revert the merge. Merge the feature PR into develop instead, then open a develop → main pull request. For an emergency, branch from main as hotfix/<name>." ;;
+esac
 
 if [[ ",$labels," == *",hotfix,"* ]]; then
-  [ "$IN_CI" = true ] && echo "::warning title=Emergency deploy::PR #$number has the hotfix label; checks were not enforced. A follow-up PR is due within 24 hours (PR-RULES §9)."
-  pass "PR #$number is an emergency hotfix (checks not enforced, follow-up PR due within 24 h)"
+  case "$head_ref" in
+    hotfix/*)
+      [ "$IN_CI" = true ] && echo "::warning title=Emergency deploy::PR #$number has the hotfix label; checks were not enforced. A follow-up PR is due within 24 hours (PR-RULES §9)."
+      pass "PR #$number is an emergency hotfix (checks not enforced, follow-up PR due within 24 h)" ;;
+    *)
+      # The label is a bypass: it works only on a hotfix/* branch. A promotion PR cannot waive its own checks.
+      [ "$IN_CI" = true ] && echo "::warning title=hotfix label ignored::PR #$number comes from $head_ref, not hotfix/*, so its checks are enforced."
+      echo "The hotfix label is ignored: PR #$number does not come from a hotfix/* branch." ;;
+  esac
 fi
 
 IFS=',' read -ra checks <<<"$REQUIRED_CHECKS"

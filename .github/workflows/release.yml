@@ -1,0 +1,202 @@
+name: Release
+
+# The one place code reaches production. A push to main (the merge of a develop → main pull request,
+# or of a hotfix/* branch) releases every area that changed since that area's last release:
+#   backend → Heroku, web → Netlify, Android → Play internal track.
+# iOS is not here: Xcode Cloud builds it and sends it to TestFlight (docs/engineering/IOS-RELEASE.md).
+# Desktop and the browser extension are released by hand.
+#
+# Manual release: Actions → Release → Run workflow. Tick the areas to release; a ticked area ships even
+# if nothing changed (for example to pick up a changed repository variable).
+#   backend  → Heroku, from main
+#   web      → Netlify. Leave `prod` unticked for a draft deploy with its own preview URL, which works
+#              from any branch; tick `prod` to publish, from main only
+#   android  → mode build: a signed bundle to the Play internal track, versionCode taken from Play
+#              mode promote: move a build already on Play (default the newest on internal) to
+#              alpha / beta / production without rebuilding, optionally as a staged rollout
+# Everything except a web preview runs the deploy guard first and only from main.
+#
+# The tests ran once, in the PR Gate on the develop → main pull request. The jobs below build and ship.
+# Order: backend first (new clients rely on server changes), then web and Android.
+# Each successful release tags its commit (backend/<sha>, web/<date>-<sha>, android/v<name>); the next
+# push compares with those tags, so a release that failed is retried by the next push.
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      backend:
+        description: "Release the backend to Heroku (main only)"
+        type: boolean
+        default: false
+      web:
+        description: "Release the website to Netlify"
+        type: boolean
+        default: false
+      prod:
+        description: "Web only: publish to production (main only). Unticked = draft deploy with a preview URL, from any branch"
+        type: boolean
+        default: false
+      android:
+        description: "Release Android to Google Play (main only)"
+        type: boolean
+        default: false
+      android_mode:
+        description: "Android: build = new signed bundle to the internal track; promote = move an existing build to another track"
+        type: choice
+        options:
+          - build
+          - promote
+        default: build
+      promote_to:
+        description: "Android promote: target track"
+        type: choice
+        options:
+          - alpha
+          - beta
+          - production
+        default: alpha
+      promote_version_code:
+        description: "Android promote: versionCode to promote (empty = newest on the internal track)"
+        type: string
+        default: ""
+      rollout_percent:
+        description: "Android promote to production: share of users, 1-100 (100 = everyone)"
+        type: string
+        default: "100"
+      version_code:
+        description: "Android build: versionCode override (empty = highest code on Play + 1)"
+        type: string
+        default: ""
+      version_name:
+        description: "Android build: versionName override (empty = 1.<versionCode>)"
+        type: string
+        default: ""
+      changes_not_sent_for_review:
+        description: "Android: set changesNotSentForReview (only if Play asked for it on a previous run)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    name: Which areas changed
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      backend: ${{ steps.areas.outputs.backend }}
+      web: ${{ steps.areas.outputs.web }}
+      android: ${{ steps.areas.outputs.android }}
+      guard: ${{ steps.areas.outputs.guard }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          # Full history and every tag: areas are compared with their last release tag.
+          fetch-depth: 0
+      - id: areas
+        env:
+          EVENT: ${{ github.event_name }}
+          SHA: ${{ github.sha }}
+          BEFORE: ${{ github.event.before }}
+          IN_BACKEND: ${{ inputs.backend }}
+          IN_WEB: ${{ inputs.web }}
+          IN_ANDROID: ${{ inputs.android }}
+          IN_PROD: ${{ inputs.prod }}
+        run: bash .github/scripts/release-areas.sh
+
+  guard:
+    name: Deploy guard
+    needs: changes
+    # Only when something can reach production: a push that changes nothing deployable (docs) needs no
+    # guard, and a website preview is the one manual release that skips it.
+    if: needs.changes.outputs.guard == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Stand-in for branch protection (needs GitHub Team on a private repo): only a commit merged
+    # into main from develop (or a hotfix/* branch) by a pull request whose PR Gate and PR Rules
+    # passed may deploy. See the script.
+    permissions:
+      contents: read
+      pull-requests: read
+      checks: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - name: Only merged, gate-approved commits reach production
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          REF: ${{ github.ref }}
+        run: bash .github/scripts/deploy-guard.sh
+
+  backend:
+    name: Backend
+    needs: [changes, guard]
+    if: ${{ github.ref == 'refs/heads/main' && needs.guard.result == 'success' && needs.changes.outputs.backend == 'true' }}
+    uses: ./.github/workflows/_backend.yml
+    secrets: inherit
+
+  web:
+    name: Web
+    needs: [changes, guard, backend]
+    # Production needs the guard to pass and only ever runs from main. A draft preview (manual,
+    # `prod` unticked) skips the guard and may run from any branch. Only KharagEdition/yigly-checker
+    # holds the Netlify secrets, so a fork skips this job instead of failing. Runs after the backend
+    # when both release, and not at all when the backend failed.
+    if: >-
+      ${{ always() && github.repository == 'KharagEdition/yigly-checker'
+      && needs.changes.result == 'success' && needs.changes.outputs.web == 'true'
+      && (needs.backend.result == 'success' || needs.backend.result == 'skipped')
+      && ((needs.guard.result == 'success' && github.ref == 'refs/heads/main')
+      || (needs.guard.result == 'skipped' && github.event_name == 'workflow_dispatch' && inputs.prod != true)) }}
+    uses: ./.github/workflows/_web.yml
+    with:
+      prod: ${{ github.event_name == 'push' || inputs.prod == true }}
+    secrets: inherit
+
+  android:
+    name: Android
+    needs: [changes, guard, backend]
+    if: >-
+      ${{ always() && github.ref == 'refs/heads/main'
+      && needs.changes.result == 'success' && needs.guard.result == 'success'
+      && needs.changes.outputs.android == 'true'
+      && (needs.backend.result == 'success' || needs.backend.result == 'skipped') }}
+    uses: ./.github/workflows/_android.yml
+    with:
+      mode: ${{ inputs.android_mode || 'build' }}
+      promote_to: ${{ inputs.promote_to || 'alpha' }}
+      promote_version_code: ${{ inputs.promote_version_code || '' }}
+      rollout_percent: ${{ inputs.rollout_percent || '100' }}
+      version_code: ${{ inputs.version_code || '' }}
+      version_name: ${{ inputs.version_name || '' }}
+      changes_not_sent_for_review: ${{ inputs.changes_not_sent_for_review == true }}
+    secrets: inherit
+
+  tag:
+    name: Tag the release
+    needs: [backend, web, android]
+    # After the deploys, and only for what actually shipped. No secret here but the workflow token.
+    if: >-
+      ${{ always() && github.ref == 'refs/heads/main'
+      && (needs.backend.result == 'success' || needs.web.result == 'success' || needs.android.result == 'success') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - name: Tag what shipped
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          BACKEND: ${{ needs.backend.result }}
+          WEB: ${{ needs.web.result }}
+          WEB_PROD: ${{ github.event_name == 'push' || inputs.prod == true }}
+          ANDROID: ${{ needs.android.result }}
+          ANDROID_NAME: ${{ needs.android.outputs.version_name }}
+        run: bash .github/scripts/release-tag.sh
