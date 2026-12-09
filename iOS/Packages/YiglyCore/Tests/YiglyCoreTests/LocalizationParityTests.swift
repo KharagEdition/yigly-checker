@@ -149,6 +149,7 @@ final class LocalizationParityTests: XCTestCase {
         texts += RewriteStyle.allCases.map(\.title)
         texts += HumanizeChoice.allCases.map(\.title)
         texts += KeyboardHeight.allCases.map(\.title)
+        texts += KeyboardColorTheme.allCases.map(\.title)
         let problems: [PersonalDictionary.Problem] = [.empty, .tooLong, .hasSpace, .mixedScript,
                                                       .unsupportedCharacter, .noLetter, .tooManySyllables, .listFull]
         texts += problems.map(DictionaryScreen.message(for:))
