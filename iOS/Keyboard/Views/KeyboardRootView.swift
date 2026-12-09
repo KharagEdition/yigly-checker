@@ -122,7 +122,7 @@ private struct TopBar: View {
             .padding(.horizontal, 8)
 
             if model.showingAssistant {
-                FeatureTabs(assistant: assistant)
+                FeatureTabs(assistant: assistant, order: AssistantModel.Feature.panelOrder(model.aiButtons))
             } else if !model.wylieBuffer.isEmpty {
                 WyliePreview(latin: model.wylieBuffer, tibetan: model.wyliePreview)
             } else {
@@ -239,11 +239,12 @@ private struct WyliePreview: View {
     }
 }
 
-/// Check · Rewrite · Reply · Humanize · Translate. Selected: `ink` text with a 2 pt `ink`
+/// The panel's tabs, the user's AI buttons first (A3), then the rest. Selected: `ink` text with a 2 pt `ink`
 /// underline; others `ink-3`. Humanize shows a small crown when not Premium. The tabs scroll
 /// sideways when they do not fit beside ✨ (small phones, Tibetan labels).
 private struct FeatureTabs: View {
     @ObservedObject var assistant: AssistantModel
+    let order: [AssistantModel.Feature]
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
@@ -255,7 +256,7 @@ private struct FeatureTabs: View {
 
     private var tabs: some View {
         HStack(spacing: 14) {
-            ForEach(AssistantModel.Feature.allCases) { feature in
+            ForEach(order) { feature in
                 let selected = assistant.feature == feature
                 Button { assistant.select(feature) } label: {
                     HStack(spacing: 3) {

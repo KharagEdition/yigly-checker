@@ -73,6 +73,48 @@ public enum AiBar {
         width >= 330 + Double(buttons) * 70
     }
 
+    // MARK: - Choose your AI buttons (A3)
+
+    /// The actions not in the bar, in the panel's usual order, for the chooser's "More actions" list.
+    public static func others(_ chosen: [AiAction]) -> [AiAction] {
+        AiAction.allCases.filter { !chosen.contains($0) }
+    }
+
+    /// Adds `action` at the end; unchanged when it is there already or the bar is full.
+    public static func add(_ chosen: [AiAction], _ action: AiAction) -> [AiAction] {
+        chosen.contains(action) || chosen.count >= max ? chosen : chosen + [action]
+    }
+
+    public static func remove(_ chosen: [AiAction], _ action: AiAction) -> [AiAction] {
+        chosen.filter { $0 != action }
+    }
+
+    /// Moves the button at `from` to `to` (the move up / move down actions). Out of range: unchanged.
+    public static func move(_ chosen: [AiAction], from: Int, to: Int) -> [AiAction] {
+        guard chosen.indices.contains(from), chosen.indices.contains(to), from != to else { return chosen }
+        var list = chosen
+        list.insert(list.remove(at: from), at: to)
+        return list
+    }
+
+    /// SwiftUI `List.onMove`: `offsets` dropped before position `destination` (counted in the list
+    /// before the move, as `Array.move(fromOffsets:toOffset:)` does).
+    public static func move(_ chosen: [AiAction], fromOffsets offsets: IndexSet, toOffset destination: Int) -> [AiAction] {
+        let valid = offsets.filter { chosen.indices.contains($0) }
+        guard !valid.isEmpty, (0...chosen.count).contains(destination) else { return chosen }
+        let moving = valid.map { chosen[$0] }
+        let before = valid.filter { $0 < destination }.count
+        var rest = chosen.enumerated().filter { !valid.contains($0.offset) }.map(\.element)
+        rest.insert(contentsOf: moving, at: destination - before)
+        return rest
+    }
+
+    /// The ✨ panel's tabs that are AI buttons: the user's buttons first, in their order, then the rest.
+    /// (The panel adds its other tabs, Reply and More, after these.)
+    public static func panelOrder(_ chosen: [AiAction]) -> [AiAction] {
+        unique(chosen) + others(chosen)
+    }
+
     static func unique(_ actions: [AiAction]) -> [AiAction] {
         var seen: [AiAction] = []
         for action in actions where !seen.contains(action) { seen.append(action) }

@@ -54,6 +54,8 @@ struct SettingsView: View {
                     Toggle(isOn: $checkWhileTyping) {
                         SettingLabel("Check while typing", "Yigly's Tibetan grammar rules read your text on this iPhone when you pause. New English sentences go to Yigly's grammar rules on our server (never every key). ✨ shows how many fixes they found.")
                     }
+                    // Same screen as Android's Keyboard settings › AI buttons (A3).
+                    NavigationLink("AI buttons") { AiButtonsView() }
                     NavigationLink("Keyboard setup") {
                         List { KeyboardSetupSection() }
                             .navigationTitle("Keyboard setup")

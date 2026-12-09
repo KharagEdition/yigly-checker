@@ -29,6 +29,12 @@ final class AssistantModel: ObservableObject {
             case .translate: self = .translate
             }
         }
+
+        /// The panel's tabs: the user's bar buttons first, in their order (A3), then every other tab.
+        static func panelOrder(_ buttons: [AiAction]) -> [Feature] {
+            let first = AiBar.panelOrder(buttons).map(Feature.init)
+            return first + allCases.filter { !first.contains($0) }
+        }
     }
 
     /// State of a one-shot feature (Check, Translate, Humanize).

@@ -1220,3 +1220,15 @@
 "Tap a tone to rewrite your text." = "Tap a tone to rewrite your text.";
 "Tap an assistant to run it on your text." = "Tap an assistant to run it on your text.";
 "My tones and My assistants are part of Premium." = "My tones and My assistants are part of Premium.";
+
+/* Settings › AI buttons (A3): the keyboard's one-tap AI buttons. Tibetan from Android's values-bo (kb_ai_buttons_*); the last line is an AI draft 2026-12-09, needs native review. */
+"AI buttons" = "AI buttons";
+"Choose which actions sit in the keyboard’s suggestion bar, and their order. The same order leads the ✨ panel." = "Choose which actions sit in the keyboard’s suggestion bar, and their order. The same order leads the ✨ panel.";
+"In the bar" = "In the bar";
+"More actions" = "More actions";
+"No buttons: the bar shows only words. Tap ✨ for the assistant." = "No buttons: the bar shows only words. Tap ✨ for the assistant.";
+"Up to %lld fit in the bar. Remove one to add another." = "Up to %lld fit in the bar. Remove one to add another.";
+"Add %@" = "Add %@";
+"Move up" = "Move up";
+"Move down" = "Move down";
+"A button opens the ✨ panel on that action. Nothing is sent before you tap, and the buttons never show in password or private fields." = "A button opens the ✨ panel on that action. Nothing is sent before you tap, and the buttons never show in password or private fields.";
