@@ -51,8 +51,8 @@ public enum AppConfig {
     /// card. **Stays false** until (1) the App Store Connect products
     /// `PremiumProducts.monthly` / `.yearly` exist with the Paid Apps agreement active, and (2) the
     /// backend's `POST /v1/billing/apple/verify` is deployed (docs/billing/APP-STORE-BILLING.md).
-    /// While false, Upgrade / Compare plans open the website's pricing as before and StoreKit is
-    /// never started.
+    /// While false, Upgrade / Compare plans are hidden (the keyboard's Upgrade opens the Account tab),
+    /// nothing links to a payment page, and StoreKit is never started.
     public static let inAppPurchasesEnabled = false
 
     /// Terms of Service and Privacy Policy, linked under the sign-in form (same as the website).

@@ -42,7 +42,7 @@ public struct PlanSummary: Equatable, Sendable {
     }
 
     public enum Action: Equatable, Sendable {
-        /// Primary button. Opens the website's pricing until payments exist.
+        /// Primary button. Shown only with in-app purchases on (`AppConfig.inAppPurchasesEnabled`); never a website link.
         case upgrade
         case comparePlans
     }
