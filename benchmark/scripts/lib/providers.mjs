@@ -3,16 +3,19 @@
 // Vendor models go to the vendor's own API; openrouter is for Chinese and
 // open-source models only (see FLOW.md).
 
+// `ms` ends when the whole body has been read. Until 2026-12-09 it ended at the response headers, which OpenRouter
+// sends after about 3 s on long non-streamed calls while the model is still writing, so OpenRouter times above ~3 s
+// were recorded as ~3 s (docs/ai-models/LATENCY-AND-TRANSLATION-2026-12.md §3.2).
 async function fetchJson(url, init, signal) {
   const t0 = performance.now();
   const r = await fetch(url, { ...init, signal });
-  const ms = performance.now() - t0;
   let j = null;
   try {
     j = await r.json();
   } catch {
     j = null;
   }
+  const ms = performance.now() - t0;
   return { r, j, ms };
 }
 
