@@ -41,6 +41,8 @@ struct SettingsView: View {
     @AppStorage(Key.keyPreview, store: KeyboardSettings.sharedDefaults) private var keyPreview = true
     @AppStorage(Key.clipboardHistory, store: KeyboardSettings.sharedDefaults) private var clipboardHistory = true
     @AppStorage(Key.checkWhileTyping, store: KeyboardSettings.sharedDefaults) private var checkWhileTyping = false
+    @AppStorage(KeyboardLookSettings.Key.theme, store: KeyboardSettings.sharedDefaults)
+    private var keyboardTheme = KeyboardColorTheme.default.rawValue
     @AppStorage(Key.clipboardKeep, store: KeyboardSettings.sharedDefaults)
     private var clipboardKeep = ClipboardKeep.hour.rawValue
     @AppStorage(Key.clipboardLimit, store: KeyboardSettings.sharedDefaults)
@@ -100,6 +102,11 @@ struct SettingsView: View {
                 Section {
                     Toggle(isOn: $numberRow) {
                         SettingLabel("Number row", "Always show 1–0 (Tibetan ༡–༠) above the letters.")
+                    }
+                    NavigationLink {
+                        KeyboardThemeView()
+                    } label: {
+                        LabeledContent(L("Keyboard theme"), value: L(KeyboardColorTheme(raw: keyboardTheme).title))
                     }
                     Toggle(isOn: $keyPreview) {
                         SettingLabel("Key preview", "Show a larger letter above the key you press.")

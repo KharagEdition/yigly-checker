@@ -1293,6 +1293,19 @@
 "Tap an assistant to run it on your text." = "Tap an assistant to run it on your text.";
 "My tones and My assistants are part of Premium." = "My tones and My assistants are part of Premium.";
 
+/* Settings › Keyboard theme (KeyboardThemeView; Android kb_theme_*). */
+"Keyboard theme" = "Keyboard theme";
+"Light or dark follows the phone and the app you type in." = "Light or dark follows the phone and the app you type in.";
+"The keyboard shows the new theme the next time it opens. Without Allow Full Access it stays on Paper." = "The keyboard shows the new theme the next time it opens. Without Allow Full Access it stays on Paper.";
+"Preview" = "Preview";
+"Paper" = "Paper";
+"Night" = "Night";
+"Snow" = "Snow";
+"Saffron" = "Saffron";
+"Maroon" = "Maroon";
+"Turquoise" = "Turquoise";
+"Juniper" = "Juniper";
+
 /* Settings › AI buttons (A3): the keyboard's one-tap AI buttons. Tibetan from Android's values-bo (kb_ai_buttons_*); the last line is an AI draft 2026-12-09, needs native review. */
 "AI buttons" = "AI buttons";
 "Choose which actions sit in the keyboard’s suggestion bar, and their order. The same order leads the ✨ panel." = "Choose which actions sit in the keyboard’s suggestion bar, and their order. The same order leads the ✨ panel.";

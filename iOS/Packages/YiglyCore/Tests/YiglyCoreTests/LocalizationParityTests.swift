@@ -148,6 +148,7 @@ final class LocalizationParityTests: XCTestCase {
         ]
         texts += RewriteStyle.allCases.map(\.title)
         texts += HumanizeChoice.allCases.map(\.title)
+        texts += KeyboardColorTheme.allCases.map(\.title)
         texts += ClipboardKeep.allCases.map(\.title)
         texts += ClipboardKeep.allCases.map(\.emptyClipboardText)
         // Titles SettingsView passes to its PercentSlider rows (shown with `L`).

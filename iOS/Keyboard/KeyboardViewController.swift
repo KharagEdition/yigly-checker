@@ -34,7 +34,10 @@ final class KeyboardViewController: UIInputViewController, KeyboardHost {
         }, identified: { consent.isGranted })
 
         AppLanguage.installBundleOverride()
-        let hosting = UIHostingController(rootView: LocalizedKeyboardRoot(model: model, language: AppLanguage.code))
+        // The colour theme chosen in the app (Settings › Keyboard theme), before the first draw.
+        KeyboardThemeColors.theme = KeyboardLookSettings().theme
+        let hosting = UIHostingController(rootView: LocalizedKeyboardRoot(model: model, language: AppLanguage.code,
+                                                                          colorTheme: KeyboardThemeColors.theme))
         self.hosting = hosting
         hosting.view.backgroundColor = .clear
         hosting.view.translatesAutoresizingMaskIntoConstraints = false
@@ -74,10 +77,13 @@ final class KeyboardViewController: UIInputViewController, KeyboardHost {
         super.viewWillAppear(animated)
         // The switches may have changed in the app while the keyboard was hidden.
         feedback.reload(hasFullAccess: hasFullAccess)
-        // The interface language may have changed in the app (AppLanguage, App Group).
+        // The interface language and the colour theme may have changed in the app (App Group).
+        // Without Full Access iOS hides the App Group, so the theme reads as Paper.
         let language = AppLanguage.code
-        if let hosting, hosting.rootView.language != language {
-            hosting.rootView = LocalizedKeyboardRoot(model: model, language: language)
+        let colorTheme = KeyboardLookSettings().theme
+        KeyboardThemeColors.theme = colorTheme
+        if let hosting, hosting.rootView.language != language || hosting.rootView.colorTheme != colorTheme {
+            hosting.rootView = LocalizedKeyboardRoot(model: model, language: language, colorTheme: colorTheme)
         }
         model.applySettings()
         updateHeight()
@@ -307,15 +313,17 @@ final class KeyboardViewController: UIInputViewController, KeyboardHost {
 }
 
 /// The keyboard in the app's interface language (`AppLanguage`): English or Tibetan labels.
-/// Rebuilt by `viewWillAppear` when the language changed in the app.
+/// Rebuilt by `viewWillAppear` when the language or the colour theme changed in the app (the
+/// theme's colours are read when the views draw, so a new identity redraws every key).
 struct LocalizedKeyboardRoot: View {
     let model: KeyboardModel
     let language: String
+    let colorTheme: KeyboardColorTheme
 
     var body: some View {
         KeyboardRootView(model: model, assistant: model.assistant)
             .environment(\.locale, Locale(identifier: language))
-            .id(language)
+            .id("\(language)-\(colorTheme.rawValue)")
     }
 }
 

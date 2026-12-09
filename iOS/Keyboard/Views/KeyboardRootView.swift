@@ -20,22 +20,25 @@ extension Color {
                 blue: CGFloat(value & 0xFF) / 255, alpha: 1)
     }
 
-    // Light values follow the stock iOS keyboard; dark values its dark appearance.
-    static let keyboardBackground = dynamic(light: hex(0xD1D4D9), dark: hex(0x2B2B2D))
-    static let characterKey = dynamic(light: .white, dark: hex(0x6B6B6D))
-    static let functionKey = dynamic(light: hex(0xABB0BA), dark: hex(0x464648))
-    static let keyText = dynamic(light: .black, dark: .white)
-    static let keyShadow = dynamic(light: UIColor(white: 0, alpha: 0.3), dark: UIColor(white: 0, alpha: 0.6))
+    // The chosen keyboard theme's tokens (Settings › Keyboard theme; Paper is the stock iOS look).
+    // Light or dark follows the host's request and the system (`KeyboardViewController.applyTheme`).
+    static var keyboardBackground: Color { KeyboardThemeColors.token(\.ground) }
+    static var characterKey: Color { KeyboardThemeColors.token(\.key) }
+    static var functionKey: Color { KeyboardThemeColors.token(\.keyFn) }
+    /// A letter key while held.
+    static var pressedKey: Color { KeyboardThemeColors.token(\.pressed) }
+    static var keyText: Color { KeyboardThemeColors.token(\.keyText) }
+    static var keyShadow: Color { KeyboardThemeColors.token(\.shadow) }
     /// Key preview and long-press strip.
-    static let keyPopup = dynamic(light: .white, dark: hex(0x77777A))
+    static var keyPopup: Color { KeyboardThemeColors.token(\.popup) }
     /// Cards in the ✨ panel: darker than keys in dark mode so accent text stays readable.
     static let panelCard = dynamic(light: .white, dark: hex(0x3A3A3C))
     /// Icons in the bar (Android `KeyboardColors.secondary`).
-    static let keySecondary = dynamic(light: hex(0x6B6B6D), dark: hex(0xB0B0B0))
-    /// Brand accent, as in the Android theme.
-    static let yigly = dynamic(light: hex(0x1155CC), dark: hex(0x8AB4F8))
+    static var keySecondary: Color { KeyboardThemeColors.token(\.keySub) }
+    /// The theme's accent (return key, chosen long-press letter); always a blue.
+    static var yigly: Color { KeyboardThemeColors.token(\.accent) }
     /// Text and icons on `yigly` fills.
-    static let onYigly = dynamic(light: .white, dark: hex(0x062E6F))
+    static var onYigly: Color { KeyboardThemeColors.token(\.onAccent) }
 }
 
 struct KeyboardRootView: View {
@@ -421,7 +424,7 @@ private struct KeyButton: View {
         switch key.style {
         // A character key under its preview balloon keeps its color; the balloon covers it.
         // With Key preview off there is no balloon, so the key itself shows the press.
-        case .character: return pressed && (!showsPreview || !press.previewVisible) ? .functionKey : .characterKey
+        case .character: return pressed && (!showsPreview || !press.previewVisible) ? .pressedKey : .characterKey
         case .function: return pressed ? .characterKey : .functionKey
         case .primary: return pressed ? Color.yigly.opacity(0.7) : .yigly
         }
