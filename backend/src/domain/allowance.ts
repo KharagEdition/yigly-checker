@@ -14,9 +14,9 @@
  * Usage is stored raw (English words and Tibetan syllables per day and month), so changing the
  * weight changes how much Tibetan fits from that moment on, never what was used.
  *
- * Every number is a setting (`config/settings.allowance`, admin panel). Two are still undecided by
- * the owner (§8.10): the Tibetan weight (10 as first decided, 4 recommended) and whether Free's
- * 1,000 Tibetan is syllables or counted words. Pure module: no database imports.
+ * Every number is a setting (`config/settings.allowance`, admin panel). Decided 2026-12-09 (§8.9
+ * items 10–11): Tibetan weight 4 (it started at 10) and Free's 1,000 Tibetan counted in syllables; both
+ * stay settings so they can change without a deploy. Pure module: no database imports.
  */
 
 import { periodResetAt, type Plan, type UsagePeriod } from './plans';
@@ -28,7 +28,7 @@ export const TIBETAN_SYLLABLE_WORDS = TIBETAN_WORD_WEIGHT;
 export type TibetanFreeUnit = 'syllables' | 'counted-words';
 
 export interface AllowanceConfig {
-  /** 1 Tibetan syllable = 3 × this many units. Default 10 (as first decided); §8.1 recommends 4. */
+  /** 1 Tibetan syllable = 3 × this many units. Default 4 (§8.9 item 10; it started at 10). */
   tibetanWeight: number;
   free: {
     englishWordsPerDay: number;
@@ -42,7 +42,7 @@ export interface AllowanceConfig {
 }
 
 export const DEFAULT_ALLOWANCE: AllowanceConfig = {
-  tibetanWeight: 10,
+  tibetanWeight: 4,
   free: { englishWordsPerDay: 5_000, tibetanPerDay: 1_000, tibetanUnit: 'syllables' },
   starter: { unitsPerMonth: 3_000_000, unitsPerDay: 200_000 },
   premium: { englishWordsPerDay: 500_000, tibetanCountedWordsPerMonth: 2_000_000 },
@@ -153,7 +153,10 @@ function draws(counter: AllowanceCounter, split: LangSplit): boolean {
  * counter is used up is refused even when mixed with the other language.
  */
 export function exhaustedCounter(counters: AllowanceCounter[], split: LangSplit): AllowanceCounter | null {
-  return counters.find((c) => draws(c, split) && c.used >= c.limit) ?? null;
+  // A text with no countable words (only punctuation or emoji) still runs the model: refused when any
+  // counter is used up, as the old single limit did.
+  const none = split.en + split.bo === 0;
+  return counters.find((c) => (none || draws(c, split)) && c.used >= c.limit) ?? null;
 }
 
 const fmt = (n: number) => n.toLocaleString('en-US');

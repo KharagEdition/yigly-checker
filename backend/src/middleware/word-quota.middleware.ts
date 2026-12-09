@@ -352,6 +352,8 @@ export function wordQuota(task: WordTask, options: WordQuotaOptions = {}) {
 
     const { text, words, split } = wordsForRequest(task, req.body ?? {});
     let allowance: { config: AllowanceConfig; split: LangSplit } | undefined;
+    // With the switch on, a request that fails open before its plan is known is still counted per language.
+    let chargeSplit = false;
     const isExtra = (EXTRA_TASKS as readonly string[]).includes(task);
     const rulesAnswerOk = options.rulesAnswer === true && task === 'grammar' && acceptsRulesAnswer(req.body ?? {});
     let reservation: WordReservation | undefined;
@@ -364,6 +366,9 @@ export function wordQuota(task: WordTask, options: WordQuotaOptions = {}) {
       if (tooLong) return next(tooLong);
 
       if (usesAllowance(access)) {
+        // Decided before the setting is read: if that read fails, the request still fails open but
+        // its words are charged to the language counters afterwards (below).
+        chargeSplit = true;
         allowance = { config: await configRepository.getAllowance(), split };
       }
 
@@ -395,6 +400,7 @@ export function wordQuota(task: WordTask, options: WordQuotaOptions = {}) {
       reservation = result.reservation;
     } catch (err) {
       logger.error('Failed to check word limit, allowing request', { request_id: req.id, uid, task, err: (err as Error).message });
+      if (!reservation && newPlansEnabled()) chargeSplit = true;
     }
 
     req.chargedWords = words;
@@ -413,7 +419,7 @@ export function wordQuota(task: WordTask, options: WordQuotaOptions = {}) {
       }
       // The check failed open (no reservation): charge successful work afterwards, as before.
       if (!failed) {
-        (allowance
+        (chargeSplit
           ? wordUsageRepository.add(uid, words, new Date(), isExtra, split)
           : wordUsageRepository.add(uid, words, new Date(), isExtra)
         ).catch((err) =>

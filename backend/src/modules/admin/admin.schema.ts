@@ -116,8 +116,8 @@ const planLimitsSchema = z
 /** The new plans' allowance (domain/allowance.ts). Any field may be sent alone. */
 const allowanceSchema = z
   .object({
-    /** 1 Tibetan syllable = 3 × this many units. Undecided: 10 (first decision) or 4 (recommended). */
-    tibetanWeight: z.number().positive().max(100),
+    /** 1 Tibetan syllable = 3 × this many units (default 4). Whole numbers, so units stay whole. */
+    tibetanWeight: z.number().int().min(1).max(100),
     free: z
       .object({
         englishWordsPerDay: z.number().int().min(0),

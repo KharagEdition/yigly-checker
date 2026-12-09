@@ -64,15 +64,16 @@ import type { UsageCounts } from '../../src/repositories/word-usage.repository';
 const NOW = new Date('2026-12-09T10:00:00.000Z');
 const BO_SYL = 'བཀྲ་'; // one Tibetan syllable
 const W4: AllowanceConfig = { ...DEFAULT_ALLOWANCE, tibetanWeight: 4 };
+const W10: AllowanceConfig = { ...DEFAULT_ALLOWANCE, tibetanWeight: 10 };
 
 function lang(p: Partial<LangCounts>): LangCounts {
   return { ...EMPTY_LANG_COUNTS, ...p };
 }
 
 describe('allowance settings', () => {
-  it('defaults match the plan (§8.3); the weight starts at 10 (undecided: 10 or 4)', () => {
+  it('defaults match the plan (§8.3, §8.9): weight 4, Free Tibetan in syllables', () => {
     expect(DEFAULT_ALLOWANCE).toEqual({
-      tibetanWeight: 10,
+      tibetanWeight: 4,
       free: { englishWordsPerDay: 5_000, tibetanPerDay: 1_000, tibetanUnit: 'syllables' },
       starter: { unitsPerMonth: 3_000_000, unitsPerDay: 200_000 },
       premium: { englishWordsPerDay: 500_000, tibetanCountedWordsPerMonth: 2_000_000 },
@@ -80,8 +81,8 @@ describe('allowance settings', () => {
   });
 
   it('merges a stored setting field by field', () => {
-    const m = mergeAllowance({ tibetanWeight: 4, free: { tibetanUnit: 'counted-words' } });
-    expect(m.tibetanWeight).toBe(4);
+    const m = mergeAllowance({ tibetanWeight: 10, free: { tibetanUnit: 'counted-words' } });
+    expect(m.tibetanWeight).toBe(10);
     expect(m.free).toEqual({ englishWordsPerDay: 5_000, tibetanPerDay: 1_000, tibetanUnit: 'counted-words' });
     expect(m.starter).toEqual(DEFAULT_ALLOWANCE.starter);
     expect(mergeAllowance(null)).toEqual(DEFAULT_ALLOWANCE);
@@ -93,6 +94,7 @@ describe('allowance settings', () => {
     expect(ok({ free: { tibetanUnit: 'counted-words', tibetanPerDay: 1000 } })).toBe(true);
     expect(ok({ starter: { unitsPerMonth: 3_000_000 }, premium: { englishWordsPerDay: 500_000 } })).toBe(true);
     expect(ok({ tibetanWeight: 0 })).toBe(false);
+    expect(ok({ tibetanWeight: 2.5 })).toBe(false);
     expect(ok({ tibetanWeight: 1000 })).toBe(false);
     expect(ok({ free: { tibetanUnit: 'pages' } })).toBe(false);
     expect(ok({ starter: { unitsPerDay: -1 } })).toBe(false);
@@ -125,7 +127,7 @@ describe('allowanceCounters', () => {
 
   it('Starter: units a month and a day, Tibetan weighted by the setting', () => {
     const c = lang({ enToday: 1000, enMonth: 50_000, boToday: 100, boMonth: 10_000 });
-    const [month, day] = allowanceCounters('starter', DEFAULT_ALLOWANCE, c, NOW);
+    const [month, day] = allowanceCounters('starter', W10, c, NOW);
     expect(month).toMatchObject({ id: 'starter-month', unit: 'units', used: 50_000 + 300_000, limit: 3_000_000, resetAt: '2027-01-01T00:00:00.000Z' });
     expect(day).toMatchObject({ id: 'starter-day', used: 1000 + 3000, limit: 200_000 });
     expect(allowanceCounters('starter', W4, c, NOW)[0].used).toBe(50_000 + 120_000);
@@ -342,6 +344,7 @@ describe('wordQuota middleware', () => {
 
   describe('Starter', () => {
     it('stops at 3,000,000 units a month: 100,000 Tibetan syllables at weight 10', async () => {
+      mockGetAllowance.mockResolvedValue(W10);
       mockGetAccess.mockResolvedValue(access('starter'));
       mockGetCounts.mockResolvedValue(counts({ boMonth: 100_000 }));
       const { next } = await run({ text: 'hello' });
@@ -351,8 +354,7 @@ describe('wordQuota middleware', () => {
       expect(next.mock.calls[0][0].message).not.toMatch(/unit/i);
     });
 
-    it('at weight 4 the same 100,000 syllables leave room (1,200,000 units)', async () => {
-      mockGetAllowance.mockResolvedValue(W4);
+    it('at weight 4 (the default) the same 100,000 syllables leave room (1,200,000 units)', async () => {
       mockGetAccess.mockResolvedValue(access('starter'));
       mockGetCounts.mockResolvedValue(counts({ boMonth: 100_000 }));
       expect((await run({ text: 'hello' })).next).toHaveBeenCalledWith();
@@ -427,6 +429,30 @@ describe('wordQuota middleware', () => {
     mockGetAccess.mockResolvedValue({ plan: 'free', words: { ...DEFAULT_WORD_LIMITS.free, words: 50_000 }, source: 'tier', wordsOverridden: true });
     mockGetCounts.mockResolvedValue(counts({ enToday: 9000 }, { today: 9000 }));
     expect((await run({ text: 'hello' })).next).toHaveBeenCalledWith();
+  });
+
+  it('a text with no countable words is refused once any counter is used up', async () => {
+    mockGetAccess.mockResolvedValue(access('starter'));
+    mockGetCounts.mockResolvedValue(counts({ enMonth: 3_000_000 }));
+    refusedWith((await run({ text: '!!! 🙂' })).next, 'starter-month');
+    mockGetCounts.mockResolvedValue(counts());
+    expect((await run({ text: '!!! 🙂' })).next).toHaveBeenCalledWith();
+  });
+
+  it('when the allowance setting cannot be read: fails open, words still counted per language', async () => {
+    mockGetAccess.mockResolvedValue(access('free'));
+    mockGetAllowance.mockRejectedValue(new Error('firestore down'));
+    const { next, res } = await run({ text: `one ${BO_SYL}` });
+    expect(next).toHaveBeenCalledWith();
+    res.emit('finish');
+    expect(mockAdd).toHaveBeenCalledWith('u1', 4, expect.any(Date), false, { en: 1, bo: 1 });
+  });
+
+  it('when the plan cannot be read with the switch on: fails open, words still counted per language', async () => {
+    mockGetAccess.mockRejectedValue(new Error('firestore down'));
+    const { res } = await run({ text: 'one two' });
+    res.emit('finish');
+    expect(mockAdd).toHaveBeenCalledWith('u1', 2, expect.any(Date), false, { en: 2, bo: 0 });
   });
 
   it('counts with no language counters stored yet start from zero', async () => {
