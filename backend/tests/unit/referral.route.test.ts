@@ -61,6 +61,12 @@ describe('GET /v1/referral', () => {
   it('answers 503 when invites are switched off', async () => {
     const res = await request(app(false)).get('/v1/referral').set('Authorization', bearer(`inv${n}`)).expect(503);
     expect(res.body.error.code).toBe('REFERRAL_OFF');
+    // A claim is refused before sign-in or validation, and writes nothing.
+    const before = memoryFirestore.writes.length;
+    const claim = await request(app(false)).post('/v1/referral/claim').set('Authorization', bearer(`new${n}`)).send({ code: 'FRNDS234', device: device() }).expect(503);
+    expect(claim.body.error.code).toBe('REFERRAL_OFF');
+    await request(app(false)).post('/v1/referral/claim').send({}).expect(503);
+    expect(memoryFirestore.writes.length).toBe(before);
   });
 });
 
