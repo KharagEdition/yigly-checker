@@ -124,6 +124,7 @@ export const bo: Partial<Record<MessageKey, string>> = {
   "popup.wordsMonth": "ཟླ་བ་འདིར་ཚིག་ {used} བེད་སྤྱོད་བྱས།",
   "popup.wordsMonthOf": "ཟླ་བ་འདིར་ཚིག་ {limit} ནས་ {used} བེད་སྤྱོད་བྱས།",
   "popup.seePlans": "འཆར་གཞི་ལ་ལྟ།", // web
+  "popup.account": "རང་གི་ངོ་སྤྲོད།", // new 2026-12-09, native review
   "popup.allowanceLeftAnd": "དབྱིན་ཡིག་ཚིག་ {en} ཙམ་དང་བོད་ཡིག་ཚེག་བར་ {bo} ཙམ་ལྷག་ཡོད།",
   "popup.allowanceLeftOr": "དབྱིན་ཡིག་ཚིག་ {en} ཙམ་མམ་བོད་ཡིག་ཚེག་བར་ {bo} ཙམ་ལྷག་ཡོད།",
   "popup.signOut": "ཕྱིར་ཐོན།", // web
