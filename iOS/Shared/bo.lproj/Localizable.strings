@@ -1348,6 +1348,7 @@
 "Type Tibetan with Wylie" = "Wylie ཡིས་བོད་ཡིག་འབྲི།";
 "Yigly on your computer" = "ཁྱེད་ཀྱི་གློག་ཀླད་ཐོག་ Yigly";
 
+
 /* ── Home and the in-app editor (F1) ── */
 
 /* Home usage row (HomeUsage) */
@@ -1393,3 +1394,57 @@
 
 /* Translate: language name (suggested languages) */
 "Spanish" = "སི་པེན་གྱི་སྐད།";
+
+
+/* ── In-app editor and its sheet (F1, F4) ── */
+
+/* Editor title for a new draft */
+"New draft" = "ཟིན་བྲིས་གསར་པ།";
+
+/* Editor back button (VoiceOver) */
+"Back" = "ཕྱིར་ལོག";
+
+/* Editor: save the document */
+"Save" = "ཉར།";
+
+/* Editor: leaving with unsaved changes */
+"Save your changes?" = "བཟོ་བཅོས་ཉར་རམ།";
+
+/* Editor: leaving with unsaved changes */
+"Save and leave" = "ཉར་ནས་ཕྱིར་ཐོན།";
+
+/* Editor: leaving with unsaved changes */
+"Discard" = "དོར།";
+
+/* Editor: leaving with unsaved changes */
+"Keep editing" = "མུ་མཐུད་རྩོམ་སྒྲིག";
+
+/* Editor: title field placeholder */
+"Title" = "ཁ་བྱང་།";
+
+/* Editor: text placeholder */
+"Start writing…" = "འབྲི་འགོ་ཚུགས།…";
+
+/* Editor sheet: the document is empty */
+"Write something first." = "སྔོན་ལ་ཡི་གེ་ཅུང་ཟད་འབྲི་རོགས།";
+
+/* Editor sheet: translation failed */
+"Couldn't translate your text" = "ཁྱེད་ཀྱི་ཡི་གེ་ཡིག་སྒྱུར་བྱེད་མ་ཐུབ།";
+
+/* Translate: swap button (VoiceOver) */
+"Swap languages" = "སྐད་ཡིག་བརྗེ།";
+
+/* Translate: language picker title */
+"Translate from" = "ཡིག་སྒྱུར་འགོ་ས།";
+
+/* Translate: language picker section */
+"Suggested" = "འོས་སྦྱོར།";
+
+/* Translate: language picker section */
+"All languages" = "སྐད་ཡིག་ཚང་མ།";
+
+/* Translate: language picker, no match */
+"No languages found" = "སྐད་ཡིག་མ་རྙེད།";
+
+/* Translate: language picker search box */
+"Search languages" = "སྐད་ཡིག་འཚོལ།";
