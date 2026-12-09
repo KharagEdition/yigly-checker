@@ -6,7 +6,7 @@ or the App Store for now. Premium will be sold on the **website** through a web 
 so we can turn it on later if the numbers change (a big user base, another engineer, or a store rule
 change).
 
-**Later the same day:** when store billing is turned on, the apps sell Premium **in the app at about 20%
+**Later the same day:** when store billing is turned on, the apps sell Premium **in the app at about 15%
 more** than the website, to cover the store fee (section 8.5). The website stays the cheaper place to buy;
 the apps never say so. Prices, plans and allowances are in section 8.
 
@@ -95,13 +95,15 @@ allow offers sent outside the app.
 
 | Option | Good for | Watch out |
 |---|---|---|
-| **Razorpay** (first) | India: UPI, cards, net banking; recurring payments (UPI AutoPay, card mandates) | International cards need separate approval; we handle GST invoices ourselves |
-| **Paddle** or **Lemon Squeezy** (merchant of record) | Buyers outside India | ~5% + fixed fee, but they are the legal seller and file VAT / sales tax in each country, so we do not have to register abroad |
-| Stripe | — | Stripe India stopped most new Indian sign-ups in 2024 (invite-only). Check before choosing |
+| **Razorpay** (first) | India: UPI, cards, net banking, subscriptions. Also foreign cards, PayPal and some local methods abroad once **international payments** are activated | Activation needs KYC, a website with Terms, Privacy, **Refund and Cancellation** and Shipping policy pages, and the banking partners' approval. Its docs do not mention UnionPay, Alipay or WeChat Pay, so **no way to pay from China** |
+| **Paddle** (merchant of record) | Buyers outside India, **including China**: cards including **UnionPay**, PayPal, **Alipay** (needs Paddle's approval), Apple Pay, Google Pay. Works with India-based companies | ~5% + fixed fee, but Paddle is the legal seller and files VAT / sales tax in each country |
+| Lemon Squeezy | — | **Not an option:** no new sign-ups, shuts down 31 March 2027 |
+| Stripe | — | Stripe India stopped most new Indian sign-ups in 2024 (invite-only) |
 
-Recommendation: **Razorpay for India at launch**, add a merchant of record for international buyers
-when they become a real share of sign-ups. Tashi's team picks the accounts; the code keeps the provider
-behind one interface so a second provider is a new adapter, not a rewrite.
+Recommendation: **Razorpay for India, Paddle for everyone else (China included).** Start with Razorpay
+(India is most of the users); add Paddle before selling to Tier 1 and China. The code keeps the provider
+behind one interface so a second provider is a new adapter, not a rewrite. Checked on the providers' own
+pages 2026-12-09; confirm international activation and Alipay approval with Razorpay and Paddle directly.
 
 Every provider account, key and webhook secret is set up by Tashi's team and stored only in Heroku config
 vars. Never commit, log or paste them in chat.
@@ -186,9 +188,12 @@ The rules-only checks (`/v1/grammar/quick`) stay free on every plan and use no u
 | | Free | **Starter** | **Premium** |
 |---|---|---|---|
 | Monthly allowance | 5,000 words a day (as today) | **3,000,000 units** | English: **unlimited** (fair use, 8.3) · Tibetan: **2,000,000 words = 666,667 syllables** a month |
-| Shown to users | as today | "3 million English words (≈ 6,000 pages) **or** 100,000 Tibetan syllables (≈ 300–400 pages), or a mix" + one meter | "Unlimited English" + "666,000 Tibetan syllables a month" + a Tibetan meter |
-| Daily cap | as today | **none** (the monthly total is the ceiling) | English **500,000 words a day**, not shown in prices; existing 5-hour fair-use window stays |
+| Shown to users | as today | "3 million English words (≈ 6,000 A4 pages) **or** 100,000 Tibetan syllables (≈ 330 A4 pages), or a mix" + one meter | "Unlimited English: up to 500,000 words a day (≈ 1,000 A4 pages a day)" + "666,000 Tibetan syllables a month (≈ 2,200 A4 pages)" + a Tibetan meter |
+| Daily cap | as today | **none** (the monthly total is the ceiling) | English **500,000 words a day**, shown with its A4 pages; existing 5-hour fair-use window stays |
 | Same allowance in every country | — | yes | **yes**: Tier 1 prices carry the margin |
+
+A4 page sizes used: about **500 English words** or about **300 Tibetan syllables** (12 pt, single
+spacing); estimates for showing users a size they can picture.
 
 A user who writes only Tibetan on Starter uses the whole allowance on 100,000 syllables; a user who
 writes only English uses it on 3 million words. The meter shows **what is left in both**: "62% used:
@@ -204,32 +209,51 @@ writes only English uses it on 3 million words. The meter shows **what is left i
 | Premium: 2 M Tibetan words | ~$1.60 cached / ~$4.30 uncached | same |
 | **Premium worst case, both maxed** | **~$4–7** | **~$7.50–12** |
 
+How the English Premium row is worked out (the largest one):
+
+- Most English a Premium user can send: 500,000 words a day × 30 days = **15 M words a month**.
+- Tokens, assuming checks of about 100 words: per check about 250 tokens of instructions + 133 of text +
+  10 of template in, and about 155 out. For 15 M words (150,000 checks): **~59 M input tokens and ~23 M
+  output tokens**.
+- Ling at list price ($0.06 in, $0.012 cached in, $0.18 out per 1 M): input ~$1.70 (instructions cached)
+  to ~$3.55 (not cached) + output ~$4.20 = **~$6–7.80**. At today's 65% discount: **~$2.10–2.70**.
+- Output is the larger part, so caching helps English less than Tibetan. Longer checks (fewer, bigger
+  requests) send the instructions fewer times and cost less.
+
 Typical real use is far lower (Premium about $0.05–0.30 a month).
 
 ### 8.4 Website prices by country (price by the **payment's** country)
 
-| Tier | Countries | Starter month / yearly per month | Premium month / yearly per month |
+Three ways to pay: monthly, **3 months at 40% off**, **yearly at 50% off** (per-month prices shown).
+
+| Tier | Countries | Starter: month / 3 months / year | Premium: month / 3 months / year |
 |---|---|---|---|
-| **1** | US, Canada, UK, EU, Switzerland, Australia, NZ, Japan, Taiwan, Hong Kong, Singapore, Korea, Gulf | $4 / $2.50 | **$10 / $6** ($72 a year) |
-| **2** | India | ₹149 / ₹99 | **₹349 / ₹249** (₹2,999 a year) |
-| **3** | Nepal, Bhutan, Bangladesh, Sri Lanka, Mongolia and other lower-income countries | $1.50 / $1 | **$3.50 / $2.50** |
-| Middle | Everyone else (Brazil, Mexico, Thailand, …) | $2 / $1.25 | $5 / $3.50 |
-| China | **open question** (8.8) | | |
+| **1** | US, Canada, UK, EU, Switzerland, Australia, NZ, Japan, Taiwan, Hong Kong, Singapore, Korea, Gulf, **China** | $4 / $2.40 / $2 ($24 a year) | **$10 / $6 / $5** ($60 a year) |
+| **2** | India | ₹149 / ₹89 / ₹75 (₹899 a year) | **₹349 / ₹209 / ₹175** (₹2,099 a year) |
+| **3** | Nepal, Bhutan, Bangladesh, Sri Lanka, Mongolia and other lower-income countries | $1.50 / $0.90 / $0.75 | **$3.50 / $2.10 / $1.75** |
+| Middle | Everyone else (Brazil, Mexico, Thailand, …) | $2 / $1.20 / $1 | $5 / $3 / $2.50 |
+
+China is Tier 1 and is paid through Paddle (UnionPay cards, Alipay), since Razorpay has no Chinese
+payment methods (section 4).
+
+**Tax:** prices are shown **before tax** and tax is added at checkout (Indian GST 18%; VAT and sales tax
+abroad, which Paddle adds and files). Indian consumer rules expect the full amount before paying, so the
+checkout shows e.g. "₹349 + ₹63 GST = ₹412" before the Pay button.
 
 - The page **shows** prices by the visitor's IP country, but the checkout **charges by the card's or
   bank's country** (Razorpay takes Indian cards and UPI; the merchant of record checks card country).
   A VPN changes the price shown, not the price paid (Grammarly shows the same behaviour).
 - Exchange rate used for the table: ₹88 = $1. Prices are set by hand per currency, not converted live.
 
-Worst-case check: Tier 1 Premium ($10) covers the worst case at today's prices. India and Tier 3 Premium
+Worst-case check: Tier 1 Premium monthly ($10) covers the worst case at today's prices. India and Tier 3 Premium
 lose money only on a user who maxes both English and Tibetan, which almost no one does; Tier 1 carries
 the margin (decision: same allowance everywhere).
 
 ### 8.5 App prices (when store billing is on)
 
-App price ≈ website price × 1.2, rounded to the store's price points per country (Play and App Store let
-us set each country). Example: Tier 1 Premium $12 a month in the app (after the 15% fee ≈ $10.20, about
-what the web keeps); India Premium ₹449 a month. Allowances are the same as on the web. The apps never
+App price ≈ website price × **1.15**, rounded to the store's price points per country (Play and App Store let
+us set each country). Example: Tier 1 Premium about $11.50 a month in the app (after the 15% fee ≈ $9.80,
+about what the web keeps after its ~3% fees); India Premium ₹399 a month. Allowances are the same as on the web. The apps never
 mention that the web price is lower (section 2).
 
 ### 8.6 What has to be built (all switched off until web checkout)
@@ -250,11 +274,12 @@ prompt and a rules-first Tibetan pipeline. When it lands, recalculate the cost p
 set the **Tibetan weight** from it (likely lower than 10, e.g. 5). Allowances shown to users then grow
 (e.g. Starter 200,000 syllables instead of 100,000); prices do not change.
 
-### 8.8 Open questions
+### 8.8 Decided 2026-12-09
 
-1. **China:** which tier, or no paid plans at first (most users there are Tibetans inside Tibet; Razorpay
-   cannot take payments from China).
-2. **Starter safety cap:** none (decided) or a high 1 M units a day against shared or stolen accounts.
-3. **Yearly discount:** 40% (table above) instead of today's 50%? Add a 3-month plan like Grammarly?
-4. **Indian GST (18%):** prices include it (recommended, simpler for users) or add it at checkout.
-5. **People already on paid plans** (upgraded by email): keep their price for a year?
+1. **China:** Tier 1, paid through Paddle (section 4).
+2. **Starter daily cap:** none for now.
+3. **Discounts:** 3 months 40% off, yearly 50% off.
+4. **Tax:** added at checkout, shown before paying.
+5. **People already on paid plans** (upgraded by email): they move to the new plans when they take a
+   higher plan; no special old price.
+6. **iOS:** the app shows what Premium includes (features), never a price or where to buy (section 2).
