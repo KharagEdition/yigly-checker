@@ -723,6 +723,24 @@
 /* Used in SettingsView.swift */
 "Keyboard height" = "མཐེབ་གཞོང་གི་མཐོ་ཚད།";
 
+/* Settings: section header for key size (K2) */
+"Size" = "ཆེ་ཆུང་།";
+
+/* Settings › Size: slider */
+"Height in landscape" = "འཕྲེད་ཕྱོགས་ཀྱི་མཐོ་ཚད།";
+
+/* Settings › Size: slider */
+"Key text size" = "མཐེབ་ཡིག་གི་ཆེ་ཆུང་།";
+
+/* Settings › Size: switch */
+"Borderless keys" = "མཐའ་ཐིག་མེད་པའི་མཐེབ།";
+
+/* Settings › Size: switch description */
+"Letters without key outlines." = "ཡི་གེའི་མཐེབ་ལ་མཐའ་ཐིག་མི་འབྲི།";
+
+/* VoiceOver label of the size preview */
+"Preview of one key row at this size" = "ཆེ་ཆུང་འདིའི་མཐེབ་ཕྲེང་གཅིག་གི་སྔོན་ལྟ།";
+
 /* Used in SettingsView.swift */
 "Key preview" = "མཐེབ་སྔོན་ལྟ།";
 
