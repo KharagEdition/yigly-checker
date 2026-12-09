@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The invite card. Same keys as values/strings_referral.xml. Needs a native speaker's review. -->
+<resources>
+    <string name="invite_title">གྲོགས་པོ་མགྲོན་འབོད།</string>
+    <plurals name="invite_body">
+        <item quantity="other">ཁྱེད་ཀྱི་གྲོགས་པོས་ཐོ་འགོད་བྱས་ཏེ་གློག་འཕྲིན་ཁ་བྱང་ར་སྤྲོད་བྱས་ན། ཁྱེད་གཉིས་ཀར་ Premium ཉིན་ %d ཐོབ།</item>
+    </plurals>
+    <string name="invite_copy">འབྲེལ་མཐུད་འདྲ་བཤུས།</string>
+    <string name="invite_copied">འབྲེལ་མཐུད་འདྲ་བཤུས་ཟིན།</string>
+    <string name="invite_share">མཉམ་སྤྱོད།</string>
+    <string name="invite_share_text">ངས་ Yigly བེད་སྤྱད་ནས་ཡིག་རིགས་ཞིབ་བཤེར་བྱེད། འདི་ནས་ལེན་དང་། ང་ཚོ་གཉིས་ཀར་ Premium ཉིན་གྲངས་ཐོབ། %1$s (མགྲོན་འབོད་ཨང་རྟགས་ %2$s)</string>
+    <plurals name="invite_joined">
+        <item quantity="other">གྲོགས་པོ་ %1$d ཞུགས། ཁྱེད་ལ་ཉིན་ %2$d ཐོབ།</item>
+    </plurals>
+    <string name="invite_limit_reached">ཁྱེད་ཀྱིས་མགྲོན་འབོད་ཀྱི་ཚད་ལ་སླེབས་ཟིན། Yigly མཉམ་སྤྱོད་བྱས་པར་ཐུགས་རྗེ་ཆེ།</string>
+    <string name="invite_have_code">མགྲོན་འབོད་ཨང་རྟགས་ཡོད་དམ།</string>
+    <string name="invite_code_label">མགྲོན་འབོད་ཨང་རྟགས།</string>
+    <string name="invite_use">བེད་སྤྱོད།</string>
+
+    <plurals name="invite_msg_claimed">
+        <item quantity="other">ལེགས་གྲུབ། ཁྱེད་དང་ཁྱེད་ཀྱི་གྲོགས་པོ་གཉིས་ཀར་ Premium ཉིན་ %d ཐོབ།</item>
+    </plurals>
+    <string name="invite_msg_bad_code">མགྲོན་འབོད་ཨང་རྟགས་ལ་ཡི་གེ་དང་ཨང་ཀི་ 8 ཡོད། ཞིབ་བཤེར་བྱས་ནས་ཡང་བསྐྱར་ཚོད་ལྟ།</string>
+    <string name="invite_msg_not_found">མགྲོན་འབོད་ཨང་རྟགས་འདི་མ་རྙེད། ཞིབ་བཤེར་བྱས་ནས་ཡང་བསྐྱར་ཚོད་ལྟ།</string>
+    <string name="invite_msg_own_code">འདི་ཁྱེད་རང་གི་མགྲོན་འབོད་ཨང་རྟགས་ཡིན། གྲོགས་པོ་ལ་སྐུར།</string>
+    <string name="invite_msg_already">ཁྱེད་ཀྱིས་མགྲོན་འབོད་ཅིག་བེད་སྤྱོད་བྱས་ཟིན།</string>
+    <string name="invite_msg_too_old">མགྲོན་འབོད་ནི་རྩིས་ཐོ་གསར་པ་ཁོ་ནའི་ཆེད་ཡིན།</string>
+    <string name="invite_msg_device">ཁ་པར་འདིའི་ཐོག་མགྲོན་འབོད་ཅིག་བེད་སྤྱོད་བྱས་ཟིན།</string>
+    <string name="invite_msg_inviter_limit">ཁྱེད་ཀྱི་གྲོགས་པོ་ད་ལྟ་མགྲོན་འབོད་ཀྱི་ཚད་ལ་སླེབས་ཟིན། སང་ཉིན་ཡང་བསྐྱར་ཚོད་ལྟ།</string>
+    <string name="invite_msg_verify">སྔོན་ལ་གློག་འཕྲིན་ཁ་བྱང་ར་སྤྲོད་བྱས་རྗེས་མགྲོན་འབོད་ཡང་བསྐྱར་བེད་སྤྱོད།</string>
+    <string name="invite_msg_refused">མགྲོན་འབོད་འདི་བེད་སྤྱོད་བྱེད་མི་ཐུབ།</string>
+    <string name="invite_msg_later">ད་ལྟ་མགྲོན་འབོད་ཞིབ་བཤེར་བྱེད་མ་ཐུབ། སྐར་མ་གཅིག་རྗེས་ཡང་བསྐྱར་ཚོད་ལྟ།</string>
+</resources>

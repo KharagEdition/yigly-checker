@@ -55,6 +55,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.kharagedition.yiglychecker.BuildConfig
 import com.kharagedition.yiglychecker.R
 import com.kharagedition.yiglychecker.domain.model.BillingCycle
 import com.kharagedition.yiglychecker.domain.model.IsoPeriod
@@ -151,6 +152,10 @@ fun PlansScreen(onBack: () -> Unit, onHelp: () -> Unit, viewModel: PlansViewMode
                         }
                     }
                     state.message?.let { MessageText(it) }
+
+                    // Invite a friend (B3): only when the referral flag is on (off by default), and then
+                    // hidden when the server has no invite info.
+                    if (BuildConfig.REFERRAL_ENABLED) InviteCard(onClaimed = viewModel::load)
 
                     Row(
                         Modifier.fillMaxWidth(),
