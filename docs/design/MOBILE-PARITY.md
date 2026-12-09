@@ -118,7 +118,7 @@ Legend:
 
 | # | What | Platform | Effort | Notes |
 |---|---|---|---|---|
-| F1 | In-app checking on iOS: Home write box + document editor (list, edit, save, Check / Tone / Translate / Humanize sheet) using the keyboard's `AssistantModel` | iOS | **L** (3–5 days + Mac) | Biggest gap. Reuses YiglyCore `ReviewSession`, `DocumentEditor`, `/v1/documents`. Also brings the usage row to Home |
+| F1 | In-app checking on iOS: Home write box + document editor (list, edit, save, Check / Tone / Translate / Humanize sheet) using the keyboard's `AssistantModel` | iOS | **L** (3–5 days + Mac) | Biggest gap. Reuses YiglyCore `ReviewSession`, `DocumentEditor`, `/v1/documents`. Also brings the usage row to Home. **Step 1 done:** YiglyCore `DocumentSession` / `DocumentList` (editor and list rules as Android's view models), `APIClient` get/create/update document, `TextBuffer` (Accept on the editor's text), `HomeUsage` (Android `UsageRow`), tested. Screens next |
 | F2 | History of checks on Android (local, opt-out, Clear) like iOS `HistoryStore` | Android | **M** (1–2 days) | Settings › App › "Keep history on this phone". Privacy note: text stays on the device |
 | F3 | Undo after Accept / Accept all in the iOS keyboard panel | iOS | **S–M** | `ReviewFixes` already keeps the old text; needs a chip like Android's `UndoChip` |
 | F4 | iOS Translate: from/to chips, swap, searchable picker from `shared/languages/languages.json` | iOS | **M** | Android's `LanguageRepository` should also be checked against that file (TESTING-PLAYBOOK gap) |
