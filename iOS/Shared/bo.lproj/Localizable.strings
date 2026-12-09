@@ -675,6 +675,24 @@
 /* Used in SettingsView.swift */
 "Autocorrect" = "རང་འགུལ་ཞུ་དག";
 
+/* Settings › Writing: typing switch (K4) */
+"Backspace undoes autocorrect" = "Backspace ཡིས་རང་འགུལ་ཞུ་དག་ཕྱིར་ལྡོག";
+
+/* Settings › Writing: typing switch description */
+"Right after a fix, backspace puts back the word you typed." = "བཅོས་མ་ཐག་ Backspace མནན་ན་ཁྱེད་ཀྱིས་བྲིས་པའི་ཚིག་སླར་གསོ།";
+
+/* Settings › Writing: typing switch (K4) */
+"Double space adds a full stop" = "བར་སྟོང་གཉིས་ཀྱིས་མཇུག་ཚེག་འཇོག";
+
+/* Settings › Writing: typing switch description */
+"English: two spaces after a word type “. ”." = "དབྱིན་ཡིག ཚིག་གི་རྗེས་སུ་བར་སྟོང་གཉིས་མནན་ན་ “. ” འབྲི།";
+
+/* Settings › Writing: typing switch (K4) */
+"Capitalise the first word" = "ཚིག་དང་པོ་ཡིག་ཆེན་དུ་བསྒྱུར།";
+
+/* Settings › Writing: typing switch description */
+"English: start each sentence with a capital letter." = "དབྱིན་ཡིག ཚིག་གྲུབ་རེ་རེའི་འགོ་ཡིག་ཆེན་གྱིས་འགོ་འཛུགས།";
+
 /* Used in SettingsView.swift */
 "Key sound" = "མཐེབ་སྒྲ།";
 
@@ -705,6 +723,24 @@
 /* Used in SettingsView.swift */
 "Keyboard height" = "མཐེབ་གཞོང་གི་མཐོ་ཚད།";
 
+/* Settings: section header for key size (K2) */
+"Size" = "ཆེ་ཆུང་།";
+
+/* Settings › Size: slider */
+"Height in landscape" = "འཕྲེད་ཕྱོགས་ཀྱི་མཐོ་ཚད།";
+
+/* Settings › Size: slider */
+"Key text size" = "མཐེབ་ཡིག་གི་ཆེ་ཆུང་།";
+
+/* Settings › Size: switch */
+"Borderless keys" = "མཐའ་ཐིག་མེད་པའི་མཐེབ།";
+
+/* Settings › Size: switch description */
+"Letters without key outlines." = "ཡི་གེའི་མཐེབ་ལ་མཐའ་ཐིག་མི་འབྲི།";
+
+/* VoiceOver label of the size preview */
+"Preview of one key row at this size" = "ཆེ་ཆུང་འདིའི་མཐེབ་ཕྲེང་གཅིག་གི་སྔོན་ལྟ།";
+
 /* Used in SettingsView.swift */
 "Key preview" = "མཐེབ་སྔོན་ལྟ།";
 
@@ -714,8 +750,35 @@
 /* Used in SettingsView.swift */
 "Clipboard history" = "འདྲ་བཤུས་ལོ་རྒྱུས།";
 
+/* Settings › Keyboard layout: clipboard keep time (K3) */
+"Keep copied items for" = "འདྲ་བཤུས་ཉར་ཡུན།";
+
+/* Clipboard keep time choice */
+"1 hour" = "ཆུ་ཚོད་ ༡";
+
+/* Clipboard keep time choice */
+"1 day" = "ཉིན་ ༡";
+
+/* Clipboard keep time choice */
+"Until deleted" = "མ་བསུབ་བར་དུ།";
+
+/* Warning under Until deleted */
+"Copied passwords and codes stay too, unless the app you copied from marks them private. Remove them yourself, or choose 1 hour." = "ཁྱེད་ཀྱིས་འདྲ་བཤུས་བྱས་སའི་ཉེར་སྤྱོད་ཀྱིས་སྒེར་དུ་རྟགས་མ་བཀོད་ན་འདྲ་བཤུས་བྱས་པའི་གསང་གྲངས་དང་ཨང་གྲངས་ཀྱང་ཉར། ཁྱེད་རང་གིས་སུབ་པའམ་ཆུ་ཚོད་ ༡ འདེམས།";
+
+/* Settings › Keyboard layout: how many clips are kept (K3) */
+"Items kept" = "ཉར་གྲངས།";
+
+/* Settings: delete every clip, pinned too */
+"Clear all" = "ཡོངས་རྫོགས་གཙང་སེལ།";
+
+/* Confirmation title for Clear all */
+"Clear the clipboard list?" = "འདྲ་བཤུས་ཐོ་གཙང་སེལ་བྱེད་དམ།";
+
+/* Confirmation text for Clear all */
+"Every copied item is removed from this iPhone, pinned items too." = "གཟེར་མ་བཏབ་པ་ཚུད་པའི་འདྲ་བཤུས་ཡོངས་རྫོགས་ iPhone འདི་ནས་བསུབ་རྒྱུ་ཡིན།";
+
 /* Used in SettingsView.swift */
-"Tap 📋 in the keyboard to paste something you copied. Items stay on this iPhone for an hour unless you pin them. Off clears the list." = "ཁྱེད་ཀྱིས་འདྲ་བཤུས་བྱས་པ་སྦྱར་ཆེད་མཐེབ་གཞོང་ནང་ 📋 ལ་མནན། ཁྱེད་ཀྱིས་གཟེར་མ་བཏབ་ན་རྣམ་གྲངས་རྣམས་ iPhone འདིའི་ནང་ཆུ་ཚོད་གཅིག་སྡོད། བཀག་ན་ཐོ་གཙང་སེལ་བྱེད།";
+"Tap 📋 in the keyboard to paste something you copied. Items stay on this iPhone only. Off clears the list." = "ཁྱེད་ཀྱིས་འདྲ་བཤུས་བྱས་པ་སྦྱར་ཆེད་མཐེབ་གཞོང་ནང་གི་ 📋 ལ་མནན། iPhone འདི་ཁོ་ནར་ཉར། བཀག་ན་ཐོ་གཙང་སེལ་བྱེད།";
 
 /* Used in SettingsView.swift */
 "Keyboard layout" = "མཐེབ་གཞོང་བཀོད་པ།";
@@ -979,6 +1042,12 @@
 
 /* Used in KeyboardPages.swift */
 "Copy text in any app and it shows up here for an hour. Pin an item to keep it." = "ཉེར་སྤྱོད་གང་རུང་ནང་ཡི་གེ་འདྲ་བཤུས་བྱས་ན་འདིར་ཆུ་ཚོད་གཅིག་མངོན། ཉར་འདོད་ན་གཟེར་མ་ཐོབ།";
+
+/* Empty clipboard page, keep for 1 day */
+"Copy text in any app and it shows up here for a day. Pin an item to keep it." = "ཉེར་སྤྱོད་གང་རུང་ནང་ཡི་གེ་འདྲ་བཤུས་བྱས་ན་ཉིན་གཅིག་རིང་འདིར་མངོན། ཉར་འདོད་ན་གཟེར་མ་འདེབས།";
+
+/* Empty clipboard page, keep until deleted */
+"Copy text in any app and it shows up here until you remove it." = "ཉེར་སྤྱོད་གང་རུང་ནང་ཡི་གེ་འདྲ་བཤུས་བྱས་ན་ཁྱེད་ཀྱིས་མ་བསུབ་བར་དུ་འདིར་མངོན།";
 
 /* Used in KeyboardPages.swift */
 "Clipboard history is off, or Allow Full Access is off. Turn them on in Yigly Checker › Settings and in iOS Settings › Keyboards." = "འདྲ་བཤུས་ལོ་རྒྱུས་སམ་ Allow Full Access བཀག་ཡོད། Yigly Checker › སྒྲིག་འཇུག་དང་ iOS Settings › Keyboards ནང་ཁ་ཕྱེ།";

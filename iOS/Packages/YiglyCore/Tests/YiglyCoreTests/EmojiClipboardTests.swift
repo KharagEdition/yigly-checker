@@ -112,11 +112,14 @@ final class EmojiClipboardTests: XCTestCase {
 
     private var clock = Date(timeIntervalSince1970: 1_000_000)
     private var folder: URL!
+    /// The keep time and limit the app saved (fresh per test).
+    private var clipDefaults: UserDefaults!
 
     override func setUp() {
         super.setUp()
         folder = FileManager.default.temporaryDirectory
             .appendingPathComponent("EmojiClipboardTests-\(UUID().uuidString)", isDirectory: true)
+        clipDefaults = freshDefaults()
     }
 
     override func tearDown() {
@@ -127,7 +130,7 @@ final class EmojiClipboardTests: XCTestCase {
     private var fileURL: URL { folder.appendingPathComponent("Clipboard/clipboard.v1.json") }
 
     private func history() -> ClipboardHistory {
-        ClipboardHistory(fileURL: fileURL, now: { [unowned self] in self.clock })
+        ClipboardHistory(fileURL: fileURL, defaults: clipDefaults, now: { [unowned self] in self.clock })
     }
 
     private var rawFile: String? {
@@ -180,7 +183,7 @@ final class EmojiClipboardTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: fileURL.path))
     }
 
-    func testPinnedComeFirstAndAtMostTwentyUnpinned() {
+    func testPinnedComeFirstAndAtMostTwentyFiveUnpinnedByDefault() {
         let h = history()
         h.add("pinned")
         h.setPinned("pinned", true)
@@ -190,8 +193,100 @@ final class EmojiClipboardTests: XCTestCase {
         }
         let items = h.items
         XCTAssertEqual(items.first?.text, "pinned")
-        XCTAssertEqual(items.filter { !$0.pinned }.count, ClipboardHistory.maxItems)
+        XCTAssertEqual(items.filter { !$0.pinned }.count, 25)
         XCTAssertEqual(items[1].text, "item 29")
+    }
+
+    // MARK: - Clipboard choices (K3, Android's ClipboardChoicesTest)
+
+    func testClipboardChoicesDefaultsAndAndroidsValues() {
+        let settings = KeyboardSettings(defaults: clipDefaults)
+        XCTAssertEqual(settings.clipboardKeep, .hour)
+        XCTAssertEqual(settings.clipboardLimit, 25)
+        XCTAssertEqual(KeyboardSettings.clipboardLimits, [10, 25, 50])
+        XCTAssertEqual(ClipboardKeep.allCases.map(\.rawValue), ["hour", "day", "forever"])
+        settings.clipboardKeep = .untilDeleted
+        XCTAssertEqual(clipDefaults.string(forKey: "clipboardKeep"), "forever")
+        clipDefaults.set("week", forKey: "clipboardKeep")
+        XCTAssertEqual(settings.clipboardKeep, .hour, "unknown values read as the default")
+    }
+
+    func testClipboardLimitOnlyTakesTheOfferedValues() {
+        let settings = KeyboardSettings(defaults: clipDefaults)
+        settings.clipboardLimit = 50
+        XCTAssertEqual(settings.clipboardLimit, 50)
+        settings.clipboardLimit = 7
+        XCTAssertEqual(settings.clipboardLimit, 25)
+        clipDefaults.set("10", forKey: "clipboardLimit")  // Android's string form
+        XCTAssertEqual(settings.clipboardLimit, 10)
+        clipDefaults.set(30, forKey: "clipboardLimit")
+        XCTAssertEqual(settings.clipboardLimit, 25)
+    }
+
+    func testKeepForADay() {
+        KeyboardSettings(defaults: clipDefaults).clipboardKeep = .day
+        let h = history()
+        h.add("note")
+        clock += 2 * 60 * 60
+        XCTAssertEqual(h.items.map(\.text), ["note"], "still there after two hours")
+        clock += 23 * 60 * 60
+        XCTAssertTrue(h.items.isEmpty, "gone after a day")
+    }
+
+    func testKeepUntilDeleted() {
+        KeyboardSettings(defaults: clipDefaults).clipboardKeep = .untilDeleted
+        let h = history()
+        h.add("note")
+        clock += 400 * 24 * 60 * 60
+        XCTAssertEqual(h.items.map(\.text), ["note"])
+        h.remove("note")
+        XCTAssertTrue(h.items.isEmpty)
+    }
+
+    func testShorterKeepTimeDeletesOlderClipsFromStorage() {
+        let settings = KeyboardSettings(defaults: clipDefaults)
+        settings.clipboardKeep = .day
+        let h = history()
+        h.add("code 4321")
+        clock += 2 * 60 * 60
+        settings.clipboardKeep = .hour
+        h.pruneExpired()
+        XCTAssertFalse(rawFile?.contains("4321") ?? false)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: fileURL.path))
+    }
+
+    func testLowerLimitKeepsTheNewestAndPinned() {
+        let settings = KeyboardSettings(defaults: clipDefaults)
+        let h = history()
+        h.add("pinned")
+        h.setPinned("pinned", true)
+        for i in 0..<20 {
+            clock += 1
+            h.add("item \(i)")
+        }
+        settings.clipboardLimit = 10
+        h.pruneExpired()
+        XCTAssertFalse(rawFile?.contains("\"item 9\"") ?? true, "the oldest are deleted from the file")
+        let items = h.items
+        XCTAssertEqual(items.first?.text, "pinned")
+        XCTAssertEqual(items.dropFirst().map(\.text), (10..<20).reversed().map { "item \($0)" })
+    }
+
+    func testUnpinningAnOldClipDoesNotPushANewerOneOut() {
+        KeyboardSettings(defaults: clipDefaults).clipboardLimit = 10
+        let h = history()
+        h.add("old")
+        h.setPinned("old", true)
+        for i in 0..<10 {
+            clock += 1
+            h.add("item \(i)")
+        }
+        clock += 1
+        h.setPinned("old", false)  // unpinning stamps it now: it is the newest unpinned
+        XCTAssertEqual(h.items.count, 10)
+        XCTAssertEqual(h.items.first?.text, "old")
+        XCTAssertTrue(h.items.contains { $0.text == "item 9" })
+        XCTAssertFalse(h.items.contains { $0.text == "item 0" }, "the oldest unpinned goes, by time")
     }
 
     func testRemoveClearUnpinnedAndClearAll() {

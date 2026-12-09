@@ -672,6 +672,24 @@
 /* Used in SettingsView.swift */
 "Autocorrect" = "Autocorrect";
 
+/* Settings › Writing: typing switch (K4) */
+"Backspace undoes autocorrect" = "Backspace undoes autocorrect";
+
+/* Settings › Writing: typing switch description */
+"Right after a fix, backspace puts back the word you typed." = "Right after a fix, backspace puts back the word you typed.";
+
+/* Settings › Writing: typing switch (K4) */
+"Double space adds a full stop" = "Double space adds a full stop";
+
+/* Settings › Writing: typing switch description */
+"English: two spaces after a word type “. ”." = "English: two spaces after a word type “. ”.";
+
+/* Settings › Writing: typing switch (K4) */
+"Capitalise the first word" = "Capitalise the first word";
+
+/* Settings › Writing: typing switch description */
+"English: start each sentence with a capital letter." = "English: start each sentence with a capital letter.";
+
 /* Used in SettingsView.swift */
 "Key sound" = "Key sound";
 
@@ -702,6 +720,24 @@
 /* Used in SettingsView.swift */
 "Keyboard height" = "Keyboard height";
 
+/* Settings: section header for key size (K2) */
+"Size" = "Size";
+
+/* Settings › Size: slider */
+"Height in landscape" = "Height in landscape";
+
+/* Settings › Size: slider */
+"Key text size" = "Key text size";
+
+/* Settings › Size: switch */
+"Borderless keys" = "Borderless keys";
+
+/* Settings › Size: switch description */
+"Letters without key outlines." = "Letters without key outlines.";
+
+/* VoiceOver label of the size preview */
+"Preview of one key row at this size" = "Preview of one key row at this size";
+
 /* Used in SettingsView.swift */
 "Key preview" = "Key preview";
 
@@ -711,8 +747,35 @@
 /* Used in SettingsView.swift */
 "Clipboard history" = "Clipboard history";
 
+/* Settings › Keyboard layout: clipboard keep time (K3) */
+"Keep copied items for" = "Keep copied items for";
+
+/* Clipboard keep time choice */
+"1 hour" = "1 hour";
+
+/* Clipboard keep time choice */
+"1 day" = "1 day";
+
+/* Clipboard keep time choice */
+"Until deleted" = "Until deleted";
+
+/* Warning under Until deleted */
+"Copied passwords and codes stay too, unless the app you copied from marks them private. Remove them yourself, or choose 1 hour." = "Copied passwords and codes stay too, unless the app you copied from marks them private. Remove them yourself, or choose 1 hour.";
+
+/* Settings › Keyboard layout: how many clips are kept (K3) */
+"Items kept" = "Items kept";
+
+/* Settings: delete every clip, pinned too */
+"Clear all" = "Clear all";
+
+/* Confirmation title for Clear all */
+"Clear the clipboard list?" = "Clear the clipboard list?";
+
+/* Confirmation text for Clear all */
+"Every copied item is removed from this iPhone, pinned items too." = "Every copied item is removed from this iPhone, pinned items too.";
+
 /* Used in SettingsView.swift */
-"Tap 📋 in the keyboard to paste something you copied. Items stay on this iPhone for an hour unless you pin them. Off clears the list." = "Tap 📋 in the keyboard to paste something you copied. Items stay on this iPhone for an hour unless you pin them. Off clears the list.";
+"Tap 📋 in the keyboard to paste something you copied. Items stay on this iPhone only. Off clears the list." = "Tap 📋 in the keyboard to paste something you copied. Items stay on this iPhone only. Off clears the list.";
 
 /* Used in SettingsView.swift */
 "Keyboard layout" = "Keyboard layout";
@@ -976,6 +1039,12 @@
 
 /* Used in KeyboardPages.swift */
 "Copy text in any app and it shows up here for an hour. Pin an item to keep it." = "Copy text in any app and it shows up here for an hour. Pin an item to keep it.";
+
+/* Empty clipboard page, keep for 1 day */
+"Copy text in any app and it shows up here for a day. Pin an item to keep it." = "Copy text in any app and it shows up here for a day. Pin an item to keep it.";
+
+/* Empty clipboard page, keep until deleted */
+"Copy text in any app and it shows up here until you remove it." = "Copy text in any app and it shows up here until you remove it.";
 
 /* Used in KeyboardPages.swift */
 "Clipboard history is off, or Allow Full Access is off. Turn them on in Yigly Checker › Settings and in iOS Settings › Keyboards." = "Clipboard history is off, or Allow Full Access is off. Turn them on in Yigly Checker › Settings and in iOS Settings › Keyboards.";

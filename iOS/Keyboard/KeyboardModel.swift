@@ -58,10 +58,19 @@ final class KeyboardModel: ObservableObject {
     /// The field is a password, code, card or other private field: the 📋 page shows no items,
     /// the pasteboard isn't read and nothing is pasted from the list (`FieldPrivacy.mayUseClipboard`).
     @Published private(set) var clipboardBlocked = false
+    /// How long the 📋 list keeps a clip (Settings), for the empty page's text.
+    @Published private(set) var clipboardKeep: ClipboardKeep = .hour
 
     // Display settings, re-read each time the keyboard appears (`applySettings`).
     @Published private(set) var numberRow = false { didSet { sizingChanged() } }
-    @Published private(set) var keyboardHeight: KeyboardHeight = .normal { didSet { sizingChanged() } }
+    /// Key height in percent, portrait and landscape (Settings › Size).
+    @Published private(set) var keyboardHeight = KeyboardHeight.defaultPercent { didSet { sizingChanged() } }
+    @Published private(set) var landscapeHeight = KeyboardHeight.defaultPercent { didSet { sizingChanged() } }
+    /// The screen is wider than tall; set by the view controller on layout.
+    @Published var landscape = false { didSet { if landscape != oldValue { sizingChanged() } } }
+    /// Key label size (1 = the default) and letter keys without a key shape.
+    @Published private(set) var keyTextScale: Double = 1
+    @Published private(set) var borderlessKeys = false
 
     /// Called with the new heights whenever they change (page, script, settings, ✨ panel), so the
     /// view controller resizes in the same pass as SwiftUI, not a frame later.
@@ -129,11 +138,15 @@ final class KeyboardModel: ObservableObject {
             clipboard = nil
         } else {
             clipboard = host?.hasFullAccess == true ? ClipboardHistory.shared : nil
-            _ = clipboard?.items  // deletes items older than an hour each time the keyboard appears
+            clipboard?.pruneExpired()  // deletes expired items each time the keyboard appears
         }
+        clipboardKeep = settings.clipboardKeep
         if showingClipboard { refreshClipboard() }
         numberRow = settings.numberRow
         keyboardHeight = settings.keyboardHeight
+        landscapeHeight = settings.landscapeHeight
+        keyTextScale = Double(settings.keyTextSize) / 100
+        borderlessKeys = settings.borderlessKeys
         press.previewVisible = settings.keyPreview
     }
 
@@ -172,7 +185,7 @@ final class KeyboardModel: ObservableObject {
 
     /// The keyboard's heights for what is on screen now (same rules as Android, in YiglyCore).
     var sizing: KeyboardSizing {
-        KeyboardSizing(height: keyboardHeight, numberRow: numberRow, pageRows: rows.count,
+        KeyboardSizing(scale: Double(landscape ? landscapeHeight : keyboardHeight) / 100, numberRow: numberRow, pageRows: rows.count,
                        pageHasNumberRow: topRowIsNumberRow, letterPageRows: letterPageRows, body: content)
     }
 
