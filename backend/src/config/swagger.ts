@@ -29,9 +29,57 @@ const AiMetaSchema: OpenAPIV3.SchemaObject = {
   },
 };
 
+const ApproxLeftSchema: OpenAPIV3.SchemaObject = {
+  type: 'object',
+  description: 'What is left, in what users see: English words, Tibetan syllables (ཚེག་བར) and A4 pages (≈ 500 English words or ≈ 300 Tibetan syllables a page). Only the languages the counter serves are present.',
+  properties: {
+    englishWords: { type: 'integer', example: 3800 },
+    tibetanSyllables: { type: 'integer', example: 600 },
+    a4Pages: { type: 'object', properties: { english: { type: 'integer', example: 7 }, tibetan: { type: 'integer', example: 2 } } },
+  },
+};
+
+const AllowanceSchema: OpenAPIV3.SchemaObject = {
+  type: 'object',
+  description:
+    "The new plans' allowance (docs/billing/PAYMENTS-PLAN.md §8). **Present only while the server flag `NEW_PLANS_ENABLED` is on**, and never for admins, owners or users with an admin-set word limit; hide the meter while it is absent. While it is present, `isExceeded` is true only when every counter is used up and `words.extras` is left out (no separate extras allowance on the new plans). Show words, syllables and pages; never show `unit: units` numbers to users.",
+  properties: {
+    plan: { type: 'string', enum: ['free', 'starter', 'premium'] },
+    shared: { type: 'boolean', description: '`true`: one allowance serves both languages (Starter: "≈ X English words **or** ≈ Y Tibetan syllables left"). `false`: each language has its own counter ("and").' },
+    usedPercent: { type: 'integer', minimum: 0, maximum: 100, description: 'The fullest counter, for one bar.', example: 40 },
+    left: {
+      type: 'object',
+      description: 'In total: the smallest over the counters each language draws from.',
+      properties: {
+        englishWords: { type: 'integer', example: 3800 },
+        tibetanSyllables: { type: 'integer', example: 600 },
+        a4Pages: { type: 'object', properties: { english: { type: 'integer' }, tibetan: { type: 'integer' } } },
+      },
+    },
+    counters: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          id: { type: 'string', enum: ['free-english-day', 'free-tibetan-day', 'starter-month', 'starter-day', 'premium-english-day', 'premium-tibetan-month'] },
+          language: { type: 'string', enum: ['en', 'bo', 'all'] },
+          period: { type: 'string', enum: ['day', 'month'] },
+          unit: { type: 'string', enum: ['words', 'syllables', 'counted-words', 'units'], description: '`counted-words` = Tibetan syllables × 3. `units`: Starter only (1 English word = 1, 1 Tibetan syllable = 3 × the Tibetan weight); internal, not for display.' },
+          used: { type: 'integer' },
+          limit: { type: 'integer' },
+          left: { type: 'integer' },
+          resetAt: { type: 'string', format: 'date-time', description: 'Next UTC midnight (day) or first of next month (month).' },
+          approxLeft: ApproxLeftSchema,
+        },
+      },
+    },
+  },
+};
+
 const QuotaStatusSchema: OpenAPIV3.SchemaObject = {
   type: 'object',
   properties: {
+    allowance: AllowanceSchema,
     used: {
       type: 'object',
       description: 'Token usage breakdown for today.',
@@ -282,6 +330,7 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
 - Text over the plan's characters-per-request: **413 TEXT_TOO_LONG_FOR_PLAN** (\`error.details.maxChars\`).
 - Words used up: **429 WORD_LIMIT_REACHED** (\`error.details.resetAt\`; \`details.scope = "extras"\` when only the Free plan's 200 words for tone, translation and content are used up — grammar still works).
 - **Fair use on Premium** (the numbers are not shown to users): AI words are counted per rolling window (default 25,000 per 5 hours and 300,000 per 24 hours, \`wordLimits.premium.fairUse\`). Past a cap, until enough old hours roll off: \`/v1/grammar/check-v2\` with \`allowRulesFallback: true\` answers with the rules only (200, \`fallback: "rules"\`, no words charged) and adds \`fairUse: { limited, windowHours, resetAt, message }\`; every other AI request (and a check the rules cannot read) gets **429 WORD_LIMIT_REACHED** with \`details.scope = "fair-use"\`, \`details.resetAt\` and \`details.windowHours\`. Show the message and the reset time; do not offer an upgrade. \`quota.words.fairUse\` says whether AI is paused now.
+- **New plans (server flag \`NEW_PLANS_ENABLED\`, off by default):** the allowance is counted in units (1 English word = 1; 1 Tibetan syllable = 3 × the Tibetan weight, a setting in \`config/settings.allowance\`, default 10). Free: 5,000 English words + 1,000 Tibetan syllables a day; Starter: 3,000,000 units a month, at most 200,000 a day; Premium: English up to 500,000 words a day and Tibetan up to 2,000,000 counted words a month, fair use kept. AI tools draw from the same allowance (no separate extras); \`/v1/grammar/quick\` stays free. A used-up counter gives **429 WORD_LIMIT_REACHED** with \`details.scope = "allowance"\`, \`details.counter\`, \`details.language\` and \`details.resetAt\` (plus \`used\`/\`limit\`/\`unit\` except for Starter's unit counters); only text in that counter's language is refused. \`quota.allowance\` has the meters (absent while the flag is off).
 
 ## Tibetan Grammar Notes
 - \`data.original\` is exactly the text you sent (not trimmed, not normalised). \`start_index\` / \`end_index\` in corrections and possible issues are **zero-based UTF-16 offsets into that text** (JavaScript/Java/Swift-UTF16 string indices)

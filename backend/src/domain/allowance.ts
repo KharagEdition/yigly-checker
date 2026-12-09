@@ -181,3 +181,74 @@ export function exhaustedMessage(c: AllowanceCounter): string {
       return `You have reached this month's Tibetan limit (about ${fmt(Math.round(c.limit / TIBETAN_SYLLABLE_WORDS))} syllables). AI checks for Tibetan are back when it resets. Rule-based checks still work.`;
   }
 }
+
+/** About this many English words or Tibetan syllables fill an A4 page (§8.2). */
+export const A4_ENGLISH_WORDS = 500;
+export const A4_TIBETAN_SYLLABLES = 300;
+
+/** What a counter's `left` is worth in English words and Tibetan syllables (only languages it serves). */
+export interface ApproxLeft {
+  englishWords?: number;
+  tibetanSyllables?: number;
+  /** A4 pages: English pages from the words, Tibetan pages from the syllables. */
+  a4Pages: { english?: number; tibetan?: number };
+}
+
+function wordsFromLeft(c: AllowanceCounter): number {
+  return c.left; // 'words' and 'units' are both 1 per English word
+}
+
+function syllablesFromLeft(c: AllowanceCounter, tibetanWeight: number): number {
+  if (c.unit === 'syllables') return c.left;
+  if (c.unit === 'counted-words') return Math.floor(c.left / TIBETAN_SYLLABLE_WORDS);
+  return Math.floor(c.left / unitsPerSyllable(tibetanWeight));
+}
+
+const pages = (n: number, per: number) => Math.floor(n / per);
+
+export function approxLeft(c: AllowanceCounter, tibetanWeight: number): ApproxLeft {
+  const out: ApproxLeft = { a4Pages: {} };
+  if (c.language !== 'bo') {
+    out.englishWords = wordsFromLeft(c);
+    out.a4Pages.english = pages(out.englishWords, A4_ENGLISH_WORDS);
+  }
+  if (c.language !== 'en') {
+    out.tibetanSyllables = syllablesFromLeft(c, tibetanWeight);
+    out.a4Pages.tibetan = pages(out.tibetanSyllables, A4_TIBETAN_SYLLABLES);
+  }
+  return out;
+}
+
+/**
+ * The quota API's `allowance` (GET /v1/user/quota, only while NEW_PLANS_ENABLED is on): every counter
+ * with used / left / reset, and in total ≈ English words, Tibetan syllables and A4 pages left (the
+ * smallest over the counters each language draws from). `shared` is true when one allowance serves
+ * both languages (Starter: "≈ X English words **or** ≈ Y Tibetan syllables"); false when each has
+ * its own (Free, Premium: "and"). `usedPercent` is the fullest counter, for one bar.
+ */
+export interface AllowanceSummary {
+  plan: Plan;
+  shared: boolean;
+  usedPercent: number;
+  left: { englishWords: number; tibetanSyllables: number; a4Pages: { english: number; tibetan: number } };
+  counters: Array<AllowanceCounter & { approxLeft: ApproxLeft }>;
+}
+
+export function allowanceSummary(plan: Plan, cfg: AllowanceConfig, c: LangCounts, now = new Date()): AllowanceSummary {
+  const counters = allowanceCounters(plan, cfg, c, now).map((k) => ({ ...k, approxLeft: approxLeft(k, cfg.tibetanWeight) }));
+  const min = (xs: Array<number | undefined>) => Math.min(...xs.filter((x): x is number => typeof x === 'number'));
+  const englishWords = min(counters.map((k) => k.approxLeft.englishWords));
+  const tibetanSyllables = min(counters.map((k) => k.approxLeft.tibetanSyllables));
+  const usedPercent = Math.min(100, Math.max(...counters.map((k) => (k.limit > 0 ? Math.round((k.used / k.limit) * 100) : 100))));
+  return {
+    plan,
+    shared: counters.some((k) => k.language === 'all'),
+    usedPercent,
+    left: {
+      englishWords,
+      tibetanSyllables,
+      a4Pages: { english: pages(englishWords, A4_ENGLISH_WORDS), tibetan: pages(tibetanSyllables, A4_TIBETAN_SYLLABLES) },
+    },
+    counters,
+  };
+}
