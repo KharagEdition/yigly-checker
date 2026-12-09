@@ -56,7 +56,8 @@ Family Sharing), gives nothing: fail closed. Supporting those cases is a later d
 **Apple's JWS never expire.** A transaction saved before a refund still verifies, and Apple retries
 notifications out of order. The route must store the newest `signedDate` it applied per
 `originalTransactionId` and ignore anything older (`isStale`), or an old JWS would bring Premium back
-after a refund.
+after a refund. Compare the **transaction's** `signedDate` (`signedTransactionInfo` inside a
+notification, the app's `jwsRepresentation` on verify), never the notification's own, on both routes.
 
 ## 4. Remaining server work (after #422 merges)
 
@@ -99,4 +100,6 @@ needed later for "look up a subscription by id" calls; not planned now.
    <https://www.apple.com/certificateauthority/> and check
    `certutil -hashfile AppleRootCA-G3.cer SHA256` equals `APPLE_ROOT_CA_G3_SHA256` in `signed-data.ts`.
 6. Sandbox testers (Users and Access → Sandbox) to buy on TestFlight.
+   Leave **Family Sharing off** for both products: a family member's transaction carries no Yigly
+   account token, so the server gives it nothing (by design, §3) and they would write to support.
 7. Heroku config vars from §4 table once the routes ship.
