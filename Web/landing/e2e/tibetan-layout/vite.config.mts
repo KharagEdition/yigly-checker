@@ -3,7 +3,8 @@
 // (../selection-assist/mock-api.mjs), never to production.
 // Run from Web/landing:  node e2e/selection-assist/mock-api.mjs  and
 //   npx vite --config e2e/tibetan-layout/vite.config.mts   then open
-//   http://localhost:5180/?page=profile&lang=bo   (page=profile|editor, lang=en|bo, plan=free|starter|premium)
+//   http://localhost:5180/?page=profile&lang=bo   (page=profile|editor, lang=en|bo, plan=free|starter|premium,
+//   quota=ai-out|paused|admin|new-free|new-starter|new-premium: see stubs/auth.tsx)
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { fileURLToPath } from "node:url";

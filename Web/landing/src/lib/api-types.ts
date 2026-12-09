@@ -242,6 +242,8 @@ export interface WordUsage {
   tibetanSyllableWeight?: number;
   /** Free plan: the shared daily allowance for Rewrite, Translate and Write. */
   extras?: { used: number; limit: number; remaining: number; isExceeded: boolean };
+  /** Plans with unlimited words (Premium): AI is paused (rules only) while `limited`, back at `resetAt`. */
+  fairUse?: { limited: boolean; windowHours: number; resetAt: string | null };
 }
 
 // --------------------------------------------
@@ -282,6 +284,21 @@ export interface Allowance {
   /** The fullest counter, 0–100. */
   usedPercent: number;
   left: { englishWords: number; tibetanSyllables: number; a4Pages: { english: number; tibetan: number } };
+  /** Each meter, with what it is worth in English words / Tibetan syllables (never show `units`). */
+  counters?: AllowanceCounter[];
+}
+
+/** One of the allowance's meters (backend domain/allowance.ts). */
+export interface AllowanceCounter {
+  id: string;
+  language: "en" | "bo" | "all";
+  period: "day" | "month";
+  unit: "words" | "syllables" | "counted-words" | "units";
+  used: number;
+  limit: number;
+  left: number;
+  resetAt: string;
+  approxLeft: { englishWords?: number; tibetanSyllables?: number; a4Pages: { english?: number; tibetan?: number } };
 }
 
 export interface QuotaResponse {
