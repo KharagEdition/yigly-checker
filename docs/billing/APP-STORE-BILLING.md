@@ -4,6 +4,10 @@
 says iOS gets "the same page with StoreKit". As on Android ([`PLAY-BILLING-POLICY.md`](PLAY-BILLING-POLICY.md) §4),
 **the app is never trusted about a purchase**: the server decides Premium only from data Apple signed.
 
+> **Superseded 2026-12-09:** Premium is sold on the website, not through the stores, and the store
+> billing code stays merged but switched off. See [`PAYMENTS-PLAN.md`](PAYMENTS-PLAN.md). The research on
+> this page still applies if store billing is turned on later.
+
 ## 1. What is built (and what is not)
 
 | Piece | Where | State |
