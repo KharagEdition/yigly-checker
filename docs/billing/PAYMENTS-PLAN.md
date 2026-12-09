@@ -6,6 +6,10 @@ or the App Store for now. Premium will be sold on the **website** through a web 
 so we can turn it on later if the numbers change (a big user base, another engineer, or a store rule
 change).
 
+**Later the same day:** when store billing is turned on, the apps sell Premium **in the app at about 20%
+more** than the website, to cover the store fee (section 8.5). The website stays the cheaper place to buy;
+the apps never say so. Prices, plans and allowances are in section 8.
+
 This page replaces the decision tables in [`PLAY-BILLING-POLICY.md`](PLAY-BILLING-POLICY.md) §4 and
 [`APP-STORE-BILLING.md`](APP-STORE-BILLING.md) §1 "iOS price page". Their research (rules by region, what
 a price page must show) is still correct and is what we follow if store billing is ever turned on.
@@ -153,3 +157,104 @@ source is active).
 3. Pick the provider and open its account (Tashi's team).
 4. Build web checkout + webhook + web account page behind `WEB_BILLING_ENABLED`.
 5. Turn on referral when ready; turn on web checkout after a test-mode payment works end to end.
+
+## 8. Prices and allowances (decided 2026-12-09)
+
+Costs below use the server's price list (`backend/src/providers/ai/ai.pricing.ts`) and the measured
+DeepSeek 1017 prices from PR #470. They are **estimates** until the Tibetan study (prompt slimming,
+cache-hit rate, rules-first) reports; section 8.7 says what gets recalculated then.
+
+### 8.1 One allowance per month, counted in units
+
+Every paid plan has **one monthly allowance** in units. AI checks and AI tools (tone, translate,
+rewrite, reply) all draw from it.
+
+| What the user writes | Units |
+|---|---|
+| 1 English (or other non-Tibetan) word | 1 |
+| 1 Tibetan syllable (ཚེག་བར, the text between two ་) | **30** (the existing 3 words per syllable × a Tibetan weight of 10) |
+
+Why the Tibetan weight: one Tibetan syllable costs the AI many times more than an English word (Tibetan
+script is one or more tokens per character, and the Tibetan prompt is about 1,450 tokens against
+about 250 for English). The weight is a setting (`TIBETAN_WORD_WEIGHT` today is 3; the plan weight 10 is
+new) so it can be changed without a release when the study reports.
+
+The rules-only checks (`/v1/grammar/quick`) stay free on every plan and use no units.
+
+### 8.2 Plans
+
+| | Free | **Starter** | **Premium** |
+|---|---|---|---|
+| Monthly allowance | 5,000 words a day (as today) | **3,000,000 units** | English: **unlimited** (fair use, 8.3) · Tibetan: **2,000,000 words = 666,667 syllables** a month |
+| Shown to users | as today | "3 million English words (≈ 6,000 pages) **or** 100,000 Tibetan syllables (≈ 300–400 pages), or a mix" + one meter | "Unlimited English" + "666,000 Tibetan syllables a month" + a Tibetan meter |
+| Daily cap | as today | **none** (the monthly total is the ceiling) | English **500,000 words a day**, not shown in prices; existing 5-hour fair-use window stays |
+| Same allowance in every country | — | yes | **yes**: Tier 1 prices carry the margin |
+
+A user who writes only Tibetan on Starter uses the whole allowance on 100,000 syllables; a user who
+writes only English uses it on 3 million words. The meter shows **what is left in both**: "62% used:
+≈ 1.1 M English words or ≈ 38,000 Tibetan syllables left".
+
+### 8.3 Most a user can cost (per month, if they use everything)
+
+| Plan | Ling at today's discount | Ling at list price (discount ended) |
+|---|---|---|
+| Starter: 3 M English words | ~$0.45 | ~$1.20–1.55 |
+| Starter: 100k Tibetan syllables (3 M units) | ~$0.25 cached / ~$0.65 uncached | same |
+| Premium: 15 M English words (500k × 30 days) | ~$2.10–2.70 | ~$6.00–7.80 |
+| Premium: 2 M Tibetan words | ~$1.60 cached / ~$4.30 uncached | same |
+| **Premium worst case, both maxed** | **~$4–7** | **~$7.50–12** |
+
+Typical real use is far lower (Premium about $0.05–0.30 a month).
+
+### 8.4 Website prices by country (price by the **payment's** country)
+
+| Tier | Countries | Starter month / yearly per month | Premium month / yearly per month |
+|---|---|---|---|
+| **1** | US, Canada, UK, EU, Switzerland, Australia, NZ, Japan, Taiwan, Hong Kong, Singapore, Korea, Gulf | $4 / $2.50 | **$10 / $6** ($72 a year) |
+| **2** | India | ₹149 / ₹99 | **₹349 / ₹249** (₹2,999 a year) |
+| **3** | Nepal, Bhutan, Bangladesh, Sri Lanka, Mongolia and other lower-income countries | $1.50 / $1 | **$3.50 / $2.50** |
+| Middle | Everyone else (Brazil, Mexico, Thailand, …) | $2 / $1.25 | $5 / $3.50 |
+| China | **open question** (8.8) | | |
+
+- The page **shows** prices by the visitor's IP country, but the checkout **charges by the card's or
+  bank's country** (Razorpay takes Indian cards and UPI; the merchant of record checks card country).
+  A VPN changes the price shown, not the price paid (Grammarly shows the same behaviour).
+- Exchange rate used for the table: ₹88 = $1. Prices are set by hand per currency, not converted live.
+
+Worst-case check: Tier 1 Premium ($10) covers the worst case at today's prices. India and Tier 3 Premium
+lose money only on a user who maxes both English and Tibetan, which almost no one does; Tier 1 carries
+the margin (decision: same allowance everywhere).
+
+### 8.5 App prices (when store billing is on)
+
+App price ≈ website price × 1.2, rounded to the store's price points per country (Play and App Store let
+us set each country). Example: Tier 1 Premium $12 a month in the app (after the 15% fee ≈ $10.20, about
+what the web keeps); India Premium ₹449 a month. Allowances are the same as on the web. The apps never
+mention that the web price is lower (section 2).
+
+### 8.6 What has to be built (all switched off until web checkout)
+
+| Piece | Where |
+|---|---|
+| Units allowance: monthly units per plan, Tibetan weight setting, Premium Tibetan meter, English daily cap 500k | backend `domain/access.ts`, `domain/fair-use.ts`, `utils/word-count.ts`, settings |
+| Quota API: units used and left, "≈ English words / Tibetan syllables left" | backend `/v1/user/quota` |
+| Meter in every app: one bar, both "left" numbers, Tibetan in syllables | web, Android, iOS, desktop, extension |
+| Pricing page by country tier, yearly toggle | `Web/landing` `PricingSection.tsx` |
+| Country tier table on the server (one source for web and checkout) | backend config |
+| Checkout charges by payment country | web checkout (section 5) |
+
+### 8.7 Recalculate when the Tibetan study reports
+
+The study (PR #470 and its follow-ups) measures the DeepSeek 1017 cache-hit rate, a shorter Tibetan
+prompt and a rules-first Tibetan pipeline. When it lands, recalculate the cost per 1 M Tibetan words and
+set the **Tibetan weight** from it (likely lower than 10, e.g. 5). Allowances shown to users then grow
+(e.g. Starter 200,000 syllables instead of 100,000); prices do not change.
+
+### 8.8 Open questions
+
+1. **China:** which tier, or no paid plans at first (most users there are Tibetans inside Tibet; Razorpay
+   cannot take payments from China).
+2. **Starter safety cap:** none (decided) or a high 1 M units a day against shared or stolen accounts.
+3. **Yearly discount:** 40% (table above) instead of today's 50%? Add a 3-month plan like Grammarly?
+4. **Indian GST (18%):** prices include it (recommended, simpler for users) or add it at checkout.
+5. **People already on paid plans** (upgraded by email): keep their price for a year?
