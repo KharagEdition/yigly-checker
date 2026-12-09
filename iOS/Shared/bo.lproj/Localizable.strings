@@ -1223,3 +1223,11 @@
 "Tap a tone to rewrite your text." = "ཁྱེད་ཀྱི་ཡི་གེ་བསྐྱར་འབྲི་ཆེད་བརྗོད་ཚུལ་ཞིག་ལ་མནན།";
 "Tap an assistant to run it on your text." = "ཁྱེད་ཀྱི་ཡི་གེའི་ཐོག་ལག་བསྟར་ཆེད་ལག་རོགས་ཤིག་ལ་མནན།";
 "My tones and My assistants are part of Premium." = "ངའི་བརྗོད་ཚུལ་དང་ངའི་ལག་རོགས་ Premium ནང་ཚུད་ཡོད།";
+
+/* ── Translate languages (F4) ── */
+
+/* Translate: language name (suggested languages) */
+"French" = "ཕ་རཱན་སིའི་སྐད།";
+
+/* Translate: language name (suggested languages) */
+"Spanish" = "སི་པེན་གྱི་སྐད།";

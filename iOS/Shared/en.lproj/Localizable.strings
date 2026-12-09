@@ -1220,3 +1220,11 @@
 "Tap a tone to rewrite your text." = "Tap a tone to rewrite your text.";
 "Tap an assistant to run it on your text." = "Tap an assistant to run it on your text.";
 "My tones and My assistants are part of Premium." = "My tones and My assistants are part of Premium.";
+
+/* ── Translate languages (F4) ── */
+
+/* Translate: language name (suggested languages) */
+"French" = "French";
+
+/* Translate: language name (suggested languages) */
+"Spanish" = "Spanish";
