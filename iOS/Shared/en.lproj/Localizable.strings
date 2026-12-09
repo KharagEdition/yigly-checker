@@ -1266,3 +1266,56 @@
 
 /* Translate: language name (suggested languages) */
 "Spanish" = "Spanish";
+
+/* ── In-app editor and its sheet (F1, F4) ── */
+
+/* Editor title for a new draft */
+"New draft" = "New draft";
+
+/* Editor back button (VoiceOver) */
+"Back" = "Back";
+
+/* Editor: save the document */
+"Save" = "Save";
+
+/* Editor: leaving with unsaved changes */
+"Save your changes?" = "Save your changes?";
+
+/* Editor: leaving with unsaved changes */
+"Save and leave" = "Save and leave";
+
+/* Editor: leaving with unsaved changes */
+"Discard" = "Discard";
+
+/* Editor: leaving with unsaved changes */
+"Keep editing" = "Keep editing";
+
+/* Editor: title field placeholder */
+"Title" = "Title";
+
+/* Editor: text placeholder */
+"Start writing…" = "Start writing…";
+
+/* Editor sheet: the document is empty */
+"Write something first." = "Write something first.";
+
+/* Editor sheet: translation failed */
+"Couldn't translate your text" = "Couldn't translate your text";
+
+/* Translate: swap button (VoiceOver) */
+"Swap languages" = "Swap languages";
+
+/* Translate: language picker title */
+"Translate from" = "Translate from";
+
+/* Translate: language picker section */
+"Suggested" = "Suggested";
+
+/* Translate: language picker section */
+"All languages" = "All languages";
+
+/* Translate: language picker, no match */
+"No languages found" = "No languages found";
+
+/* Translate: language picker search box */
+"Search languages" = "Search languages";

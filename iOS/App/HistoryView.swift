@@ -4,8 +4,8 @@ import YiglyCore
 
 /// Past checks and rewrites. The backend keeps no request history, so these
 /// come from `HistoryStore` in the App Group, written by `APIClient` whenever
-/// the keyboard's ✨ panel gets a result. Documents saved in the Android/web
-/// editor (GET /v1/documents) are listed underneath.
+/// the keyboard's ✨ panel gets a result. Saved documents (GET /v1/documents, the same ones as
+/// on Android and the web) are listed underneath and open in the in-app editor.
 struct HistoryView: View {
     @EnvironmentObject private var session: SessionModel
     @State private var entries: [HistoryEntry] = []
@@ -52,7 +52,9 @@ struct HistoryView: View {
                         }
                         ForEach(documents) { document in
                             NavigationLink {
-                                DocumentDetailView(document: document)
+                                // The in-app editor (F1): open, edit, save, Check / Tone / Translate / Humanize.
+                                DocumentEditorView(route: EditorRoute(documentId: document.id), api: session.api,
+                                                   onSaved: { Task { await reload() } })
                             } label: {
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text(document.title).font(.body.weight(.medium)).lineLimit(1)
@@ -145,27 +147,6 @@ private struct HistoryDetailView: View {
             }
         }
         .navigationTitle(entry.kind.title)
-        .navigationBarTitleDisplayMode(.inline)
-    }
-}
-
-private struct DocumentDetailView: View {
-    let document: SavedDocument
-
-    var body: some View {
-        List {
-            Section { CopyableText(text: document.content) }
-            Section {
-                LabeledContent("Last edited",
-                               value: document.lastEditedDate.formatted(HistoryView.dateStyle))
-                if let corrections = document.corrections {
-                    LabeledContent("Corrections applied", value: corrections.formatted())
-                }
-            } footer: {
-                Text("Edit documents in the Yigly Checker app on Android or on the web.")
-            }
-        }
-        .navigationTitle(document.title)
         .navigationBarTitleDisplayMode(.inline)
     }
 }
