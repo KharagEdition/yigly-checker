@@ -18,6 +18,12 @@ sealed class PlanCard {
         val fractionLeft: Float get() = fraction(left, limit)
     }
 
+    /**
+     * The new plans' meter, instead of the word cards: "≈ 3,800 English words and 600 Tibetan syllables
+     * left" and one bar filled to [WordAllowance.usedPercent].
+     */
+    data class Allowance(val allowance: WordAllowance) : PlanCard()
+
     /** "Unlimited words / 12,480 used this month". */
     data class Unlimited(val used: Int) : PlanCard()
 
@@ -54,8 +60,16 @@ private fun fraction(left: Int, limit: Int): Float =
  * - Starter: words left this month, 2,000 characters.
  * - Premium (or any unlimited account): unlimited words, 5,000 characters and the Humanizer's 3,000.
  * Price and renewal cards stay hidden until payments exist.
+ * When the server sends the new plans' meter ([UserQuota.allowance]), it replaces the word cards.
  */
 fun planUsage(quota: UserQuota): PlanUsage {
+    val usage = wordPlanUsage(quota)
+    val allowance = quota.allowance ?: return usage
+    val otherCards = usage.cards.filterNot { it is PlanCard.WordsLeft || it is PlanCard.ExtrasLeft || it is PlanCard.Unlimited }
+    return usage.copy(cards = listOf(PlanCard.Allowance(allowance)) + otherCards)
+}
+
+private fun wordPlanUsage(quota: UserQuota): PlanUsage {
     val plan = quota.plan
     val limit = quota.limitWords
     if (quota.isUnlimited() || limit == null || limit <= 0) {

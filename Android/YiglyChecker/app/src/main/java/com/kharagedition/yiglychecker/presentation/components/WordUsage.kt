@@ -7,6 +7,8 @@ import com.kharagedition.yiglychecker.R
 import com.kharagedition.yiglychecker.domain.model.Plan
 import com.kharagedition.yiglychecker.domain.model.UsagePeriod
 import com.kharagedition.yiglychecker.domain.model.UserQuota
+import com.kharagedition.yiglychecker.domain.model.WordAllowance
+import com.kharagedition.yiglychecker.domain.model.allowanceCount
 import com.kharagedition.yiglychecker.domain.model.formatCount
 import com.kharagedition.yiglychecker.domain.model.formatResetAt
 
@@ -40,6 +42,20 @@ fun wordUsageText(quota: UserQuota): String {
         )
         UsagePeriod.MONTH -> stringResource(R.string.s_words_used_month, formatCount(quota.usedWords), formatCount(limit))
     }
+}
+
+/**
+ * The new plans' meter in one line: "≈ 3,800 English words and 600 Tibetan syllables left" ("or" when one
+ * allowance serves both languages). Tibetan digits in Tibetan.
+ */
+@Composable
+fun allowanceLeftText(allowance: WordAllowance): String {
+    val locale = LocalConfiguration.current.locales[0]
+    return stringResource(
+        if (allowance.shared) R.string.s_allowance_left_or else R.string.s_allowance_left_and,
+        allowanceCount(allowance.englishWordsLeft, locale),
+        allowanceCount(allowance.tibetanSyllablesLeft, locale)
+    )
 }
 
 /**

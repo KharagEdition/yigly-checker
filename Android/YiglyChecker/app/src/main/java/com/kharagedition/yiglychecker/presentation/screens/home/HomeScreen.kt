@@ -62,9 +62,11 @@ import coil.compose.AsyncImage
 import com.kharagedition.yiglychecker.R
 import com.kharagedition.yiglychecker.domain.model.Document
 import com.kharagedition.yiglychecker.domain.model.UserQuota
+import com.kharagedition.yiglychecker.domain.model.WordAllowance
 import com.kharagedition.yiglychecker.presentation.components.UsageBar
 import com.kharagedition.yiglychecker.presentation.components.YiglyButton
 import com.kharagedition.yiglychecker.presentation.components.planLabel
+import com.kharagedition.yiglychecker.presentation.components.allowanceLeftText
 import com.kharagedition.yiglychecker.presentation.components.wordExtrasText
 import com.kharagedition.yiglychecker.presentation.components.wordUsageText
 import com.kharagedition.yiglychecker.ui.theme.BwSmallShape
@@ -443,6 +445,11 @@ private fun QuickTile(icon: ImageVector, label: String, modifier: Modifier, lock
 
 @Composable
 private fun UsageRow(quota: UserQuota) {
+    val allowance = quota.allowance
+    if (allowance != null) {
+        AllowanceRow(quota, allowance)
+        return
+    }
     val unlimited = quota.isUnlimited()
     Column {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -469,6 +476,26 @@ private fun UsageRow(quota: UserQuota) {
                 modifier = Modifier.padding(top = 6.dp)
             )
         }
+    }
+}
+
+/** The new plans' meter: plan, what is left in English words and Tibetan syllables, one bar. */
+@Composable
+private fun AllowanceRow(quota: UserQuota, allowance: WordAllowance) {
+    Column {
+        Text(
+            planLabel(quota.plan),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Text(
+            text = allowanceLeftText(allowance),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 2.dp)
+        )
+        Spacer(Modifier.height(6.dp))
+        UsageBar(fraction = allowance.usedFraction)
     }
 }
 
