@@ -445,6 +445,8 @@ final class AssistantModel: ObservableObject {
             defer { self.quotaTask = nil }
             guard let quota = try? await api.getQuota() else { return }
             self.quota = quota
+            // "Use my photo" goes by the plan last seen (KeyboardBackground).
+            KeyboardLookSettings().premium = quota.isPremium
             self.rewrite.setExtrasLocked(quota.extrasExhausted)
             self.reply.setExtrasLocked(quota.extrasExhausted)
             self.more.setExtrasLocked(quota.extrasExhausted)

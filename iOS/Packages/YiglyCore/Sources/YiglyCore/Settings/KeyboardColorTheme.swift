@@ -105,6 +105,16 @@ public enum KeyboardColorTheme: String, CaseIterable, Sendable {
 public struct KeyboardLookSettings: @unchecked Sendable {
     public enum Key {
         public static let theme = "keyboardTheme"
+        public static let photo = "keyboardPhoto"
+        public static let photoDim = "keyboardPhotoDim"
+        /// Counts the copies the app saved, so the keyboard decodes the photo again only after a new one.
+        public static let photoVersion = "keyboardPhotoVersion"
+        /// Android's "Borderless keys" key (K2); iOS reads it so the photo's dimming floor applies
+        /// as soon as the switch exists here too.
+        public static let borderlessKeys = "borderlessKeys"
+        /// The plan the app or the keyboard last read from the server was Premium. A keyboard
+        /// can't ask while hidden or offline, so "Use my photo" goes by this, like Android's cached quota.
+        public static let premium = "keyboardPlanPremium"
     }
 
     public let defaults: UserDefaults
@@ -116,6 +126,40 @@ public struct KeyboardLookSettings: @unchecked Sendable {
     public var theme: KeyboardColorTheme {
         get { KeyboardColorTheme(raw: defaults.string(forKey: Key.theme)) }
         nonmutating set { defaults.set(newValue.rawValue, forKey: Key.theme) }
+    }
+
+    /// "Use my photo" is on (Premium; see `KeyboardPhoto.shows`).
+    public var photo: Bool {
+        get { defaults.bool(forKey: Key.photo) }
+        nonmutating set { defaults.set(newValue, forKey: Key.photo) }
+    }
+
+    /// Dimming over the photo, in percent (`KeyboardPhoto.minDim`–`maxDim`); a missing or bad value
+    /// reads as the default.
+    public var photoDim: Int {
+        get {
+            switch defaults.object(forKey: Key.photoDim) {
+            case let number as NSNumber: return KeyboardPhoto.clampDim(number.intValue)
+            case let text as String: return Int(text).map(KeyboardPhoto.clampDim) ?? KeyboardPhoto.defaultDim
+            default: return KeyboardPhoto.defaultDim
+            }
+        }
+        nonmutating set { defaults.set(KeyboardPhoto.clampDim(newValue), forKey: Key.photoDim) }
+    }
+
+    /// Raised by the app each time it saves a new copy (`photoSaved`).
+    public var photoVersion: Int { defaults.integer(forKey: Key.photoVersion) }
+
+    public func photoSaved() {
+        defaults.set(photoVersion &+ 1, forKey: Key.photoVersion)
+    }
+
+    public var borderlessKeys: Bool { defaults.bool(forKey: Key.borderlessKeys) }
+
+    /// The last plan seen was Premium (false until one is read).
+    public var premium: Bool {
+        get { defaults.bool(forKey: Key.premium) }
+        nonmutating set { defaults.set(newValue, forKey: Key.premium) }
     }
 }
 

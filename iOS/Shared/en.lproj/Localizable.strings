@@ -1306,6 +1306,15 @@
 "Turquoise" = "Turquoise";
 "Juniper" = "Juniper";
 
+/* Settings › Keyboard theme › Use my photo (Premium; KeyboardThemeView; Android kb_photo_*). */
+"Use my photo" = "Use my photo";
+"A photo from your phone behind the keys. It is copied into Yigly on this iPhone and never uploaded." = "A photo from your phone behind the keys. It is copied into Yigly on this iPhone and never uploaded.";
+"Your own photo is part of Premium." = "Your own photo is part of Premium.";
+"Change photo" = "Change photo";
+"Remove photo" = "Remove photo";
+"Dimming" = "Dimming";
+"That photo could not be opened. Try another one." = "That photo could not be opened. Try another one.";
+
 /* Settings › AI buttons (A3): the keyboard's one-tap AI buttons. Tibetan from Android's values-bo (kb_ai_buttons_*); the last line is an AI draft 2026-12-09, needs native review. */
 "AI buttons" = "AI buttons";
 "Choose which actions sit in the keyboard’s suggestion bar, and their order. The same order leads the ✨ panel." = "Choose which actions sit in the keyboard’s suggestion bar, and their order. The same order leads the ✨ panel.";
