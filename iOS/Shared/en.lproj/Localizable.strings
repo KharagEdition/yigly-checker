@@ -672,6 +672,24 @@
 /* Used in SettingsView.swift */
 "Autocorrect" = "Autocorrect";
 
+/* Settings › Writing: typing switch (K4) */
+"Backspace undoes autocorrect" = "Backspace undoes autocorrect";
+
+/* Settings › Writing: typing switch description */
+"Right after a fix, backspace puts back the word you typed." = "Right after a fix, backspace puts back the word you typed.";
+
+/* Settings › Writing: typing switch (K4) */
+"Double space adds a full stop" = "Double space adds a full stop";
+
+/* Settings › Writing: typing switch description */
+"English: two spaces after a word type “. ”." = "English: two spaces after a word type “. ”.";
+
+/* Settings › Writing: typing switch (K4) */
+"Capitalise the first word" = "Capitalise the first word";
+
+/* Settings › Writing: typing switch description */
+"English: start each sentence with a capital letter." = "English: start each sentence with a capital letter.";
+
 /* Used in SettingsView.swift */
 "Key sound" = "Key sound";
 

@@ -35,6 +35,10 @@ struct SettingsView: View {
     @AppStorage(Key.keyPreview, store: KeyboardSettings.sharedDefaults) private var keyPreview = true
     @AppStorage(Key.clipboardHistory, store: KeyboardSettings.sharedDefaults) private var clipboardHistory = true
     @AppStorage(Key.checkWhileTyping, store: KeyboardSettings.sharedDefaults) private var checkWhileTyping = false
+    @AppStorage(Key.backspaceUndoesAutocorrect, store: KeyboardSettings.sharedDefaults)
+    private var backspaceUndoesAutocorrect = true
+    @AppStorage(Key.doubleSpacePeriod, store: KeyboardSettings.sharedDefaults) private var doubleSpacePeriod = true
+    @AppStorage(Key.autoCapitalize, store: KeyboardSettings.sharedDefaults) private var autoCapitalize = true
 
     @State private var confirmSignOut = false
     @State private var confirmDelete = false
@@ -49,6 +53,16 @@ struct SettingsView: View {
                     }
                     Toggle("Type Tibetan in Wylie", isOn: $wylie)
                     Toggle("Autocorrect", isOn: $autocorrect)
+                    // Typing switches (K4), as in Android's Keyboard settings.
+                    Toggle(isOn: $backspaceUndoesAutocorrect) {
+                        SettingLabel("Backspace undoes autocorrect", "Right after a fix, backspace puts back the word you typed.")
+                    }
+                    Toggle(isOn: $doubleSpacePeriod) {
+                        SettingLabel("Double space adds a full stop", "English: two spaces after a word type “. ”.")
+                    }
+                    Toggle(isOn: $autoCapitalize) {
+                        SettingLabel("Capitalise the first word", "English: start each sentence with a capital letter.")
+                    }
                     Toggle("Key sound", isOn: $keySound)
                     Toggle("Haptic feedback", isOn: $haptics)
                     Toggle(isOn: $checkWhileTyping) {
