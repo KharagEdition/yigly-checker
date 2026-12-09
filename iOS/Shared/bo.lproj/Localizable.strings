@@ -675,6 +675,24 @@
 /* Used in SettingsView.swift */
 "Autocorrect" = "རང་འགུལ་ཞུ་དག";
 
+/* Settings › Writing: typing switch (K4) */
+"Backspace undoes autocorrect" = "Backspace ཡིས་རང་འགུལ་ཞུ་དག་ཕྱིར་ལྡོག";
+
+/* Settings › Writing: typing switch description */
+"Right after a fix, backspace puts back the word you typed." = "བཅོས་མ་ཐག་ Backspace མནན་ན་ཁྱེད་ཀྱིས་བྲིས་པའི་ཚིག་སླར་གསོ།";
+
+/* Settings › Writing: typing switch (K4) */
+"Double space adds a full stop" = "བར་སྟོང་གཉིས་ཀྱིས་མཇུག་ཚེག་འཇོག";
+
+/* Settings › Writing: typing switch description */
+"English: two spaces after a word type “. ”." = "དབྱིན་ཡིག ཚིག་གི་རྗེས་སུ་བར་སྟོང་གཉིས་མནན་ན་ “. ” འབྲི།";
+
+/* Settings › Writing: typing switch (K4) */
+"Capitalise the first word" = "ཚིག་དང་པོ་ཡིག་ཆེན་དུ་བསྒྱུར།";
+
+/* Settings › Writing: typing switch description */
+"English: start each sentence with a capital letter." = "དབྱིན་ཡིག ཚིག་གྲུབ་རེ་རེའི་འགོ་ཡིག་ཆེན་གྱིས་འགོ་འཛུགས།";
+
 /* Used in SettingsView.swift */
 "Key sound" = "མཐེབ་སྒྲ།";
 
@@ -705,6 +723,24 @@
 /* Used in SettingsView.swift */
 "Keyboard height" = "མཐེབ་གཞོང་གི་མཐོ་ཚད།";
 
+/* Settings: section header for key size (K2) */
+"Size" = "ཆེ་ཆུང་།";
+
+/* Settings › Size: slider */
+"Height in landscape" = "འཕྲེད་ཕྱོགས་ཀྱི་མཐོ་ཚད།";
+
+/* Settings › Size: slider */
+"Key text size" = "མཐེབ་ཡིག་གི་ཆེ་ཆུང་།";
+
+/* Settings › Size: switch */
+"Borderless keys" = "མཐའ་ཐིག་མེད་པའི་མཐེབ།";
+
+/* Settings › Size: switch description */
+"Letters without key outlines." = "ཡི་གེའི་མཐེབ་ལ་མཐའ་ཐིག་མི་འབྲི།";
+
+/* VoiceOver label of the size preview */
+"Preview of one key row at this size" = "ཆེ་ཆུང་འདིའི་མཐེབ་ཕྲེང་གཅིག་གི་སྔོན་ལྟ།";
+
 /* Used in SettingsView.swift */
 "Key preview" = "མཐེབ་སྔོན་ལྟ།";
 
@@ -714,8 +750,35 @@
 /* Used in SettingsView.swift */
 "Clipboard history" = "འདྲ་བཤུས་ལོ་རྒྱུས།";
 
+/* Settings › Keyboard layout: clipboard keep time (K3) */
+"Keep copied items for" = "འདྲ་བཤུས་ཉར་ཡུན།";
+
+/* Clipboard keep time choice */
+"1 hour" = "ཆུ་ཚོད་ ༡";
+
+/* Clipboard keep time choice */
+"1 day" = "ཉིན་ ༡";
+
+/* Clipboard keep time choice */
+"Until deleted" = "མ་བསུབ་བར་དུ།";
+
+/* Warning under Until deleted */
+"Copied passwords and codes stay too, unless the app you copied from marks them private. Remove them yourself, or choose 1 hour." = "ཁྱེད་ཀྱིས་འདྲ་བཤུས་བྱས་སའི་ཉེར་སྤྱོད་ཀྱིས་སྒེར་དུ་རྟགས་མ་བཀོད་ན་འདྲ་བཤུས་བྱས་པའི་གསང་གྲངས་དང་ཨང་གྲངས་ཀྱང་ཉར། ཁྱེད་རང་གིས་སུབ་པའམ་ཆུ་ཚོད་ ༡ འདེམས།";
+
+/* Settings › Keyboard layout: how many clips are kept (K3) */
+"Items kept" = "ཉར་གྲངས།";
+
+/* Settings: delete every clip, pinned too */
+"Clear all" = "ཡོངས་རྫོགས་གཙང་སེལ།";
+
+/* Confirmation title for Clear all */
+"Clear the clipboard list?" = "འདྲ་བཤུས་ཐོ་གཙང་སེལ་བྱེད་དམ།";
+
+/* Confirmation text for Clear all */
+"Every copied item is removed from this iPhone, pinned items too." = "གཟེར་མ་བཏབ་པ་ཚུད་པའི་འདྲ་བཤུས་ཡོངས་རྫོགས་ iPhone འདི་ནས་བསུབ་རྒྱུ་ཡིན།";
+
 /* Used in SettingsView.swift */
-"Tap 📋 in the keyboard to paste something you copied. Items stay on this iPhone for an hour unless you pin them. Off clears the list." = "ཁྱེད་ཀྱིས་འདྲ་བཤུས་བྱས་པ་སྦྱར་ཆེད་མཐེབ་གཞོང་ནང་ 📋 ལ་མནན། ཁྱེད་ཀྱིས་གཟེར་མ་བཏབ་ན་རྣམ་གྲངས་རྣམས་ iPhone འདིའི་ནང་ཆུ་ཚོད་གཅིག་སྡོད། བཀག་ན་ཐོ་གཙང་སེལ་བྱེད།";
+"Tap 📋 in the keyboard to paste something you copied. For a minute after you copy, the bar also offers it as a chip. Items stay on this iPhone only. Off clears the list." = "ཁྱེད་ཀྱིས་འདྲ་བཤུས་བྱས་པ་སྦྱར་ཆེད་མཐེབ་གཞོང་ནང་གི་ 📋 ལ་མནན། འདྲ་བཤུས་བྱས་རྗེས་སྐར་མ་གཅིག་རིང་ཐིག་ཁྲམ་ནང་དེ་ཡང་མཐེབ་ཆུང་ཞིག་ཏུ་མངོན། iPhone འདི་ཁོ་ནར་ཉར། བཀག་ན་ཐོ་གཙང་སེལ་བྱེད།";
 
 /* Used in SettingsView.swift */
 "Keyboard layout" = "མཐེབ་གཞོང་བཀོད་པ།";
@@ -938,6 +1001,9 @@
 /* Used in KeyboardPages.swift */
 "Recent" = "ཉེ་ཆར།";
 
+/* Emoji page: long-press strip of six skin tones (K6), VoiceOver name and action */
+"Skin tone" = "པགས་མདོག";
+
 /* Used in KeyboardPages.swift */
 "Emoji you use show up here." = "ཁྱེད་ཀྱིས་བེད་སྤྱོད་པའི་ཨི་མོ་ཇི་འདིར་མངོན།";
 
@@ -976,6 +1042,12 @@
 
 /* Used in KeyboardPages.swift */
 "Copy text in any app and it shows up here for an hour. Pin an item to keep it." = "ཉེར་སྤྱོད་གང་རུང་ནང་ཡི་གེ་འདྲ་བཤུས་བྱས་ན་འདིར་ཆུ་ཚོད་གཅིག་མངོན། ཉར་འདོད་ན་གཟེར་མ་ཐོབ།";
+
+/* Empty clipboard page, keep for 1 day */
+"Copy text in any app and it shows up here for a day. Pin an item to keep it." = "ཉེར་སྤྱོད་གང་རུང་ནང་ཡི་གེ་འདྲ་བཤུས་བྱས་ན་ཉིན་གཅིག་རིང་འདིར་མངོན། ཉར་འདོད་ན་གཟེར་མ་འདེབས།";
+
+/* Empty clipboard page, keep until deleted */
+"Copy text in any app and it shows up here until you remove it." = "ཉེར་སྤྱོད་གང་རུང་ནང་ཡི་གེ་འདྲ་བཤུས་བྱས་ན་ཁྱེད་ཀྱིས་མ་བསུབ་བར་དུ་འདིར་མངོན།";
 
 /* Used in KeyboardPages.swift */
 "Clipboard history is off, or Allow Full Access is off. Turn them on in Yigly Checker › Settings and in iOS Settings › Keyboards." = "འདྲ་བཤུས་ལོ་རྒྱུས་སམ་ Allow Full Access བཀག་ཡོད། Yigly Checker › སྒྲིག་འཇུག་དང་ iOS Settings › Keyboards ནང་ཁ་ཕྱེ།";
@@ -1223,6 +1295,45 @@
 "Tap a tone to rewrite your text." = "ཁྱེད་ཀྱི་ཡི་གེ་བསྐྱར་འབྲི་ཆེད་བརྗོད་ཚུལ་ཞིག་ལ་མནན།";
 "Tap an assistant to run it on your text." = "ཁྱེད་ཀྱི་ཡི་གེའི་ཐོག་ལག་བསྟར་ཆེད་ལག་རོགས་ཤིག་ལ་མནན།";
 "My tones and My assistants are part of Premium." = "ངའི་བརྗོད་ཚུལ་དང་ངའི་ལག་རོགས་ Premium ནང་ཚུད་ཡོད།";
+
+/* Settings › Keyboard theme (KeyboardThemeView; Android kb_theme_*). */
+"Keyboard theme" = "མཐེབ་གཞོང་གི་ཚོས་གཞི།";
+"Light or dark follows the phone and the app you type in." = "དཀར་ནག་ནི་ཁ་པར་དང་ཁྱེད་ཀྱིས་ཡི་གེ་འབྲི་བའི་ཉེར་སྤྱོད་ལྟར་འགྱུར།";
+"The keyboard shows the new theme the next time it opens. Without Allow Full Access it stays on Paper." = "མཐེབ་གཞོང་ཕྱི་མ་ཁ་ཕྱེ་དུས་ཚོས་གཞི་གསར་པ་མངོན། Allow Full Access མེད་ན་ཤོག་བུ་ལ་གནས།";
+"Preview" = "སྔོན་ལྟ།";
+"Paper" = "ཤོག་བུ།";
+"Night" = "མཚན་མོ།";
+"Snow" = "ཁ་བ།";
+"Saffron" = "གུར་གུམ།";
+"Maroon" = "དམར་སྨུག";
+"Turquoise" = "གཡུ།";
+"Juniper" = "ཤུག་པ།";
+
+/* Settings › Keyboard theme › Use my photo (Premium; KeyboardThemeView; Android kb_photo_*). */
+"Use my photo" = "ངའི་པར་བེད་སྤྱོད།";
+"A photo from your phone behind the keys. It is copied into Yigly on this iPhone and never uploaded." = "ཁྱེད་ཀྱི་ཁ་པར་ནང་གི་པར་ཞིག་མཐེབ་གཞོང་གི་རྒྱབ་ཏུ་འཇོག iPhone འདིའི་ Yigly ནང་འདྲ་བཤུས་བྱེད་ཅིང་ནམ་ཡང་སྤེལ་གཏོང་མི་བྱེད།";
+"Your own photo is part of Premium." = "རང་ཉིད་ཀྱི་པར་ནི་ Premium གྱི་ཆ་ཤས་ཡིན།";
+"Change photo" = "པར་བརྗེ་བ།";
+"Remove photo" = "པར་སུབ་པ།";
+"Dimming" = "མདོག་སྒྲིབ།";
+"That photo could not be opened. Try another one." = "པར་དེ་ཁ་ཕྱེ་མ་ཐུབ། པར་གཞན་ཞིག་ཚོད་ལྟ་གྱིས།";
+
+/* Settings › AI buttons (A3): the keyboard's one-tap AI buttons. Tibetan from Android's values-bo (kb_ai_buttons_*); the last line is an AI draft 2026-12-09, needs native review. */
+"AI buttons" = "AI མཐེབ།";
+"Choose which actions sit in the keyboard’s suggestion bar, and their order. The same order leads the ✨ panel." = "མཐེབ་གཞོང་གི་གྲོས་འགོའི་ཐིག་ཁྲམ་ནང་བྱ་བ་གང་འཇོག་དགོས་དང་དེའི་གོ་རིམ་འདེམས། གོ་རིམ་དེ་ཉིད་ ✨ ངོས་ལེབ་ཀྱི་ཐོག་མར་ཡོད།";
+"In the bar" = "ཐིག་ཁྲམ་ནང་།";
+"More actions" = "བྱ་བ་གཞན།";
+"No buttons: the bar shows only words. Tap ✨ for the assistant." = "མཐེབ་མེད། ཐིག་ཁྲམ་ནང་ཚིག་ཁོ་ན་མངོན། ལག་རོགས་ཆེད་ ✨ ལ་མནན།";
+"Up to %lld fit in the bar. Remove one to add another." = "ཐིག་ཁྲམ་ནང་ཆེས་མང་ %lld འཇོག་ཐུབ། གཞན་ཞིག་སྣོན་ན་གཅིག་ཕྱིར་འཐེན།";
+"Add %@" = "%@ སྣོན།";
+"Move up" = "གོང་དུ་སྤོ།";
+"Move down" = "འོག་ཏུ་སྤོ།";
+"A button opens the ✨ panel on that action. Nothing is sent before you tap, and the buttons never show in password or private fields." = "མཐེབ་ཀྱིས་ ✨ ངོས་ལེབ་བྱ་བ་དེའི་ཐོག་ཁ་ཕྱེ། ཁྱེད་ཀྱིས་མ་མནན་གོང་ཅི་ཡང་མི་གཏོང་། གསང་གྲངས་དང་སྒེར་གྱི་ས་སྒོར་མཐེབ་དེ་དག་ནམ་ཡང་མི་མངོན།";
+
+/* Keyboard bar: ↶ after the ✨ panel changed the text, and the 🎤 hint (K7). Tibetan of the first two from Android's values-bo (kb_cd_undo_ai, kb_cd_voice); the hint is an AI draft 2026-12-09, needs native review. */
+"Undo the assistant’s change" = "ལག་རོགས་པས་བཟོས་པའི་འགྱུར་བ་ཕྱིར་ལྡོག";
+"Voice typing" = "སྐད་ཀྱིས་ཡི་གེ་འབྲི།";
+"To dictate, tap 🎤 below the keyboard. No 🎤? Switch to the iPhone keyboard with 🌐." = "སྐད་ཀྱིས་འབྲི་བར་མཐེབ་གཞོང་གི་འོག་གི་ 🎤 ལ་མནན། 🎤 མེད་ན་ 🌐 ཡིས་ iPhone ཡི་མཐེབ་གཞོང་ལ་བརྗེ།";
 
 /* Settings › Guides (GuidesView; YiglyCore Guides; Android g_*). */
 "Guides" = "ལམ་སྟོན།";
