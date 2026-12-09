@@ -16,6 +16,12 @@
  * first (the model call still ran and was paid for; BE-3).
  * The last request may go over the limit; the next one is refused (same as the old token quota).
  *
+ * With `NEW_PLANS_ENABLED` on, step 0 and the plan's word limit in step 2 are replaced by the new
+ * plans' allowance (domain/allowance.ts): per-language counters (Free English and Tibetan a day,
+ * Starter units a month and a day, Premium English a day and Tibetan a month), checked and charged in
+ * the same transaction. Premium's fair use stays. Admins and owners stay unlimited, and a word limit
+ * an admin set on a user or group keeps applying as before. With it off nothing here changes.
+ *
  * Must be placed after `authMiddleware` and `validate`. Fails open if usage can't be read; such a
  * request is charged after a successful response instead.
  */
@@ -27,13 +33,24 @@ import {
   type UsageCounts,
   type WordReservation,
 } from '../repositories/word-usage.repository';
-import { billableWords, TIBETAN_WORD_WEIGHT } from '../utils/word-count';
+import { billableWords, countWords, TIBETAN_WORD_WEIGHT } from '../utils/word-count';
 import { detectLanguage } from '../utils/language.detector';
 import { canonicalLanguage } from '../utils/language-names';
 import { sanitizeForAi } from '../utils/text-sanitizer';
 import { isValidSelection, snapSelection } from '../utils/selection-range';
 import { EXTRA_TASKS, type Plan, type PlanLimits } from '../domain/plans';
 import { fairUseStatus, untilText, type FairUseStatus } from '../domain/fair-use';
+import {
+  allowanceCounters,
+  EMPTY_LANG_COUNTS,
+  exhaustedCounter,
+  exhaustedMessage,
+  type AllowanceConfig,
+  type LangSplit,
+} from '../domain/allowance';
+import type { ResolvedAccess } from '../domain/access';
+import { configRepository } from '../repositories/config.repository';
+import { newPlansEnabled } from '../config/new-plans';
 import { AppError } from './error.middleware';
 import logger from '../utils/logger';
 
@@ -63,7 +80,50 @@ declare global {
  * The user's own text for the task, and the words it is charged: every free-text field that
  * reaches the prompt counts (language fields are allow-listed by the schemas instead).
  */
-export function wordsForRequest(task: WordTask, body: Record<string, unknown>): { text: string; words: number } {
+export function wordsForRequest(task: WordTask, body: Record<string, unknown>): { text: string; words: number; split: LangSplit } {
+  return { ...legacyWordsForRequest(task, body), split: splitForRequest(task, body) };
+}
+
+const splitOf = (text: string): LangSplit => {
+  const c = countWords(text);
+  return { en: c.words, bo: c.tibetanSyllables };
+};
+const addSplit = (a: LangSplit, b: LangSplit): LangSplit => ({ en: a.en + b.en, bo: a.bo + b.bo });
+
+/**
+ * The same charge as `words`, split into non-Tibetan words and Tibetan syllables for the new plans'
+ * allowance. Follows legacyWordsForRequest case by case.
+ */
+export function splitForRequest(task: WordTask, body: Record<string, unknown>): LangSplit {
+  if (task === 'content') {
+    const prompt = typeof body.prompt === 'string' ? body.prompt : '';
+    const maxLength = typeof body.maxLength === 'number' ? body.maxLength : 0;
+    const label = String(body.language ?? 'auto');
+    const outputLanguage = label === 'auto' ? detectLanguage(sanitizeForAi(prompt, 2000)) : canonicalLanguage(label);
+    const generated: LangSplit = outputLanguage === 'bo' ? { en: 0, bo: Math.ceil(maxLength / 5) } : { en: Math.ceil(maxLength / 6), bo: 0 };
+    return addSplit(splitOf(prompt), generated);
+  }
+  const text = typeof body.text === 'string' ? body.text : '';
+  if (task === 'grammar' && isValidSelection(text, body.selection)) {
+    const used = snapSelection(text, body.selection);
+    const selected = splitOf(text.slice(used.start, used.end));
+    const whole = splitOf(text);
+    const tenth = { en: Math.ceil(whole.en / SELECTION_CONTEXT_SHARE), bo: Math.ceil(whole.bo / SELECTION_CONTEXT_SHARE) };
+    const weight = (s: LangSplit) => s.en + s.bo * TIBETAN_WORD_WEIGHT;
+    const pick = weight(selected) >= weight(tenth) ? selected : tenth;
+    return weight(pick) > 0 ? pick : whole.bo > 0 ? { en: 0, bo: 1 } : { en: 1, bo: 0 };
+  }
+  if (task === 'reply') {
+    const intent = typeof body.intent === 'string' ? body.intent : '';
+    return addSplit(splitOf(text), splitOf(intent));
+  }
+  const voiceSample =
+    task === 'humanize' && body.voice === 'custom' && typeof body.voiceSample === 'string' ? body.voiceSample : '';
+  return addSplit(splitOf(text), splitOf(voiceSample));
+}
+
+/** The words a request is charged under the old word limits (unchanged; the fair-use hours use it too). */
+function legacyWordsForRequest(task: WordTask, body: Record<string, unknown>): { text: string; words: number } {
   if (task === 'content') {
     const prompt = typeof body.prompt === 'string' ? body.prompt : '';
     // Generated text is charged up front at the requested length (maxLength is in characters):
@@ -138,7 +198,7 @@ export function fairUseError(plan: Plan, status: FairUseStatus, task: WordTask, 
 }
 
 export type Refusal =
-  | { error: AppError; scope: 'extras' | 'words' | 'fair-use' }
+  | { error: AppError; scope: 'extras' | 'words' | 'fair-use' | 'allowance' }
   /** Over fair use, but this grammar check may be answered by the rules: not charged. */
   | { rulesOnly: FairUseStatus };
 
@@ -154,9 +214,11 @@ export function refusal(
   task: WordTask = isExtra ? 'tone' : 'grammar',
   rulesAnswerOk = false,
   now = new Date(),
+  allowance?: { config: AllowanceConfig; split: LangSplit },
 ): Refusal | null {
   const status = buildWordStatus(plan, limits, counts);
-  if (isExtra && status.extras?.isExceeded) {
+  // The new plans have no separate extras allowance: AI tools draw from the same counters.
+  if (!allowance && isExtra && status.extras?.isExceeded) {
     return {
       scope: 'extras',
       error: new AppError(
@@ -175,6 +237,24 @@ export function refusal(
       if (fair.mode === 'rules-only' && task === 'grammar' && rulesAnswerOk) return { rulesOnly: fair };
       return { scope: 'fair-use', error: fairUseError(plan, fair, task, now) };
     }
+  }
+  if (allowance) {
+    const used = exhaustedCounter(allowanceCounters(plan, allowance.config, counts.lang ?? EMPTY_LANG_COUNTS, now), allowance.split);
+    if (!used) return null;
+    // Starter's counters are in units, which users never see: no numbers in its details.
+    const numbers = used.unit === 'units' ? {} : { used: used.used, limit: used.limit, unit: used.unit };
+    return {
+      scope: 'allowance',
+      error: new AppError('WORD_LIMIT_REACHED', exhaustedMessage(used), 429, {
+        plan,
+        scope: 'allowance',
+        counter: used.id,
+        language: used.language,
+        period: used.period,
+        ...numbers,
+        resetAt: used.resetAt,
+      }),
+    };
   }
   if (status.isExceeded) {
     const message =
@@ -257,12 +337,21 @@ export interface WordQuotaOptions {
   rulesAnswer?: boolean;
 }
 
+/**
+ * Whether the new plans' allowance applies to this user: the switch is on, the user is not an
+ * unlimited admin or owner, and no admin-set word limit (user override or group) applies.
+ */
+export function usesAllowance(access: ResolvedAccess): boolean {
+  return newPlansEnabled() && access.source !== 'role' && access.wordsOverridden !== true;
+}
+
 export function wordQuota(task: WordTask, options: WordQuotaOptions = {}) {
   return async function wordQuotaMiddleware(req: Request, res: Response, next: NextFunction): Promise<void> {
     const uid = req.user?.uid;
     if (!uid) return next();
 
-    const { text, words } = wordsForRequest(task, req.body ?? {});
+    const { text, words, split } = wordsForRequest(task, req.body ?? {});
+    let allowance: { config: AllowanceConfig; split: LangSplit } | undefined;
     const isExtra = (EXTRA_TASKS as readonly string[]).includes(task);
     const rulesAnswerOk = options.rulesAnswer === true && task === 'grammar' && acceptsRulesAnswer(req.body ?? {});
     let reservation: WordReservation | undefined;
@@ -274,10 +363,15 @@ export function wordQuota(task: WordTask, options: WordQuotaOptions = {}) {
       const tooLong = tooLongForPlan(access.plan, limits, text);
       if (tooLong) return next(tooLong);
 
+      if (usesAllowance(access)) {
+        allowance = { config: await configRepository.getAllowance(), split };
+      }
+
       // Check and charge in one transaction (BE-6): parallel requests see each other's words.
-      const result = await wordUsageRepository.reserve(uid, words, isExtra, (counts) =>
-        refusal(access.plan, limits, counts, isExtra, task, rulesAnswerOk),
-      );
+      const refuse = (counts: UsageCounts) => refusal(access.plan, limits, counts, isExtra, task, rulesAnswerOk, new Date(), allowance);
+      const result = allowance
+        ? await wordUsageRepository.reserve(uid, words, isExtra, refuse, new Date(), split)
+        : await wordUsageRepository.reserve(uid, words, isExtra, refuse);
       if ('refused' in result) {
         const refused = result.refused;
         if ('rulesOnly' in refused) {
@@ -288,7 +382,7 @@ export function wordQuota(task: WordTask, options: WordQuotaOptions = {}) {
           return next();
         }
         const { error, scope } = refused;
-        const label = { extras: 'Extra-tools limit reached', words: 'Word limit reached', 'fair-use': 'Fair-use limit reached' }[scope];
+        const label = { extras: 'Extra-tools limit reached', words: 'Word limit reached', 'fair-use': 'Fair-use limit reached', allowance: 'Plan allowance reached' }[scope];
         logger.warn(label, {
           request_id: req.id,
           uid,
@@ -319,7 +413,10 @@ export function wordQuota(task: WordTask, options: WordQuotaOptions = {}) {
       }
       // The check failed open (no reservation): charge successful work afterwards, as before.
       if (!failed) {
-        wordUsageRepository.add(uid, words, new Date(), isExtra).catch((err) =>
+        (allowance
+          ? wordUsageRepository.add(uid, words, new Date(), isExtra, split)
+          : wordUsageRepository.add(uid, words, new Date(), isExtra)
+        ).catch((err) =>
           logger.error('Failed to record word usage', { request_id: req.id, uid, words, err: (err as Error).message }),
         );
       }

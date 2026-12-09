@@ -113,6 +113,28 @@ const planLimitsSchema = z
   .partial()
   .strict();
 
+/** The new plans' allowance (domain/allowance.ts). Any field may be sent alone. */
+const allowanceSchema = z
+  .object({
+    /** 1 Tibetan syllable = 3 × this many units. Undecided: 10 (first decision) or 4 (recommended). */
+    tibetanWeight: z.number().positive().max(100),
+    free: z
+      .object({
+        englishWordsPerDay: z.number().int().min(0),
+        tibetanPerDay: z.number().int().min(0),
+        tibetanUnit: z.enum(['syllables', 'counted-words']),
+      })
+      .partial()
+      .strict(),
+    starter: z.object({ unitsPerMonth: z.number().int().min(0), unitsPerDay: z.number().int().min(0) }).partial().strict(),
+    premium: z
+      .object({ englishWordsPerDay: z.number().int().min(0), tibetanCountedWordsPerMonth: z.number().int().min(0) })
+      .partial()
+      .strict(),
+  })
+  .partial()
+  .strict();
+
 export const configUpdateSchema = z
   .object({
     ai: z
@@ -161,6 +183,7 @@ export const configUpdateSchema = z
       .object({ free: planLimitsSchema, starter: planLimitsSchema, premium: planLimitsSchema })
       .partial()
       .strict(),
+    allowance: allowanceSchema,
   })
   .partial()
   .strict();
