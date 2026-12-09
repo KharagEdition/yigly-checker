@@ -9,6 +9,7 @@ import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckRequest
 import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckResponse
 import com.kharagedition.yiglychecker.data.remote.dto.HumanizeRequest
 import com.kharagedition.yiglychecker.data.remote.dto.HumanizeResponse
+import com.kharagedition.yiglychecker.data.remote.NetworkStatus
 import com.kharagedition.yiglychecker.data.remote.SseEvent
 import com.kharagedition.yiglychecker.data.remote.dto.ToneAdjustmentRequest
 import com.kharagedition.yiglychecker.data.remote.dto.ToneAdjustmentResponse
@@ -27,7 +28,8 @@ import javax.inject.Singleton
 @Singleton
 class AssistantRepositoryImpl @Inject constructor(
     private val api: YiglyCheckerApi,
-    private val gson: Gson
+    private val gson: Gson,
+    private val networkStatus: NetworkStatus
 ) : AssistantRepository {
 
     override suspend fun adjustTone(text: String, tone: String, fresh: Boolean): ApiResult<ToneAdjustmentResponse> =
@@ -170,10 +172,18 @@ class AssistantRepositoryImpl @Inject constructor(
         }
     }
 
-    /** A person-readable reason for a failed request; the raw exception text names hosts and sockets. */
+    /**
+     * A person-readable reason for a failed request; the raw exception text names hosts and sockets.
+     * A failed connect only blames the user's internet when the phone really is offline: on a phone
+     * that is online, the server (or the address the app was built with) is the problem.
+     */
     private fun friendlyMessage(e: Exception): String = when (e) {
         is java.net.UnknownHostException, is java.net.ConnectException ->
-            "Can't reach Yigly. Check your internet connection and try again."
+            if (networkStatus.isOnline()) {
+                "Can't reach Yigly's server right now. Try again in a moment."
+            } else {
+                "You're offline. Check your internet connection and try again."
+            }
         is java.net.SocketTimeoutException -> "Yigly took too long to answer. Try again."
         else -> e.localizedMessage ?: "Something went wrong. Try again."
     }

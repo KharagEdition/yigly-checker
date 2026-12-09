@@ -4,6 +4,7 @@ import android.content.Context
 import com.google.gson.Gson
 import com.kharagedition.yiglychecker.BuildConfig
 import com.kharagedition.yiglychecker.data.local.TokenManager
+import com.kharagedition.yiglychecker.data.remote.ConnectivityNetworkStatus
 import com.kharagedition.yiglychecker.data.remote.YiglyCheckerApi
 import com.kharagedition.yiglychecker.data.remote.interceptor.AuthInterceptor
 import com.kharagedition.yiglychecker.data.remote.interceptor.HttpLogging
@@ -51,6 +52,6 @@ object RepositoryFactory {
             .build()
 
         val api = retrofit.create(YiglyCheckerApi::class.java)
-        return AssistantRepositoryImpl(api, gson)
+        return AssistantRepositoryImpl(api, gson, ConnectivityNetworkStatus(context))
     }
 }
