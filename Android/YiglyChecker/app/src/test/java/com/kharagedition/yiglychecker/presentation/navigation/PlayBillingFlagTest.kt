@@ -59,6 +59,8 @@ class PlayBillingFlagTest {
         }
         val vm = MainViewModel(prefs, lazySync, lazyClaim)
         vm.syncPurchases(billingEnabled = false, referralEnabled = false)
+        // Referral on with billing off still claims nothing: the card lives on the price page.
+        vm.syncPurchases(billingEnabled = false, referralEnabled = true)
         vm.syncPurchases()
         advanceUntilIdle()
         assertEquals(0, created)

@@ -32,6 +32,7 @@ class MainViewModel @Inject constructor(
         referralEnabled: Boolean = BuildConfig.REFERRAL_ENABLED
     ) {
         if (billingEnabled) viewModelScope.launch { runCatching { purchaseSync.get().run() } }
-        if (referralEnabled) viewModelScope.launch { runCatching { inviteAutoClaim.get().run() } }
+        // The invite card lives on the price page, so invites need billing on too.
+        if (billingEnabled && referralEnabled) viewModelScope.launch { runCatching { inviteAutoClaim.get().run() } }
     }
 }
