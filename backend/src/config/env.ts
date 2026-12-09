@@ -187,8 +187,11 @@ const envSchema = z.object({
     z.string().min(32, 'CACHE_KEY_SECRET must be at least 32 characters').optional(),
   ),
 
-  // Google Play Billing (docs/billing/PLAY-BILLING-POLICY.md, modules/billing). Until the service-account
-  // key is set, the billing routes answer 503 "billing not configured" and nothing else changes.
+  // Google Play Billing (docs/billing/PLAY-BILLING-POLICY.md, modules/billing). Merged dark: off unless
+  // PLAY_BILLING_ENABLED is 'true' (Tashi, 2026-12-09: no store payments for now; payments move to the
+  // website later). Off = /v1/billing is not mounted (404) and no Play grant is ever written, so plans
+  // work exactly as before. On but without the service-account key, the routes answer 503.
+  PLAY_BILLING_ENABLED: z.string().transform((val) => val === 'true').default('false'),
   GOOGLE_PLAY_PACKAGE_NAME: z.string().default('com.kharagedition.yiglychecker'),
   // The service account's JSON key (or that JSON in base64). Needs "View financial data" and
   // "Manage orders and subscriptions" in Play Console. Never commit it; never log it.

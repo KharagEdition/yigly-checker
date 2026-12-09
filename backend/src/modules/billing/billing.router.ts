@@ -7,6 +7,8 @@
  *
  * The notification route trusts nothing in the message: it only names a purchase, which is then
  * looked up with Google. The secret in the push URL stops strangers from making us call Google.
+ *
+ * Off by default: app.ts mounts this router only when PLAY_BILLING_ENABLED is 'true'.
  */
 import { Router, type Request } from 'express';
 import { timingSafeEqual, createHash } from 'crypto';

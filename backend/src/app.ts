@@ -193,7 +193,9 @@ app.use('/admin', adminRouter);
 
 app.use(ANALYTICS_API_PREFIX, analyticsAdminRouter); // staff dashboard (Firebase ID token + staff role)
 app.use('/v1/auth', authRouter);
-app.use('/v1/billing', billingRouter); // Google Play purchases and Google's notifications
+// Google Play purchases and Google's notifications. Merged dark (Tashi, 2026-12-09: no store payments
+// for now, payments move to the website later): mounted only when PLAY_BILLING_ENABLED is 'true'.
+if (env.PLAY_BILLING_ENABLED) app.use('/v1/billing', billingRouter);
 app.use('/v1/content', contentRouter);
 app.use('/v1/events', eventsRouter); // product analytics from web and apps
 app.use('/v1/feedback', feedbackRouter); // thumbs up/down and problem reports
