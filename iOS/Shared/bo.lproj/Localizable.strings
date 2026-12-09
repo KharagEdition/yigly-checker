@@ -1322,3 +1322,29 @@
 
 /* Translate: language picker search box */
 "Search languages" = "སྐད་ཡིག་འཚོལ།";
+
+/* ── Home: write box, tools, usage, drafts (F1) ── */
+
+/* Home: the write box (opens a new draft) */
+"Write or paste something…" = "ཡི་གེ་འབྲི་བའམ་སྦྱར།…";
+
+/* Home: section header */
+"Recent drafts" = "ཉེ་ཆར་གྱི་ཟིན་བྲིས།";
+
+/* Home: no saved documents */
+"No drafts yet" = "ད་དུང་ཟིན་བྲིས་མེད།";
+
+/* Home: no saved documents */
+"Write something above and your draft will show up here." = "གོང་དུ་ཡི་གེ་འབྲིས་ན་ཁྱེད་ཀྱི་ཟིན་བྲིས་འདིར་མངོན།";
+
+/* Home: a draft without a title */
+"Untitled" = "ཁ་བྱང་མེད།";
+
+/* Home: when a draft was last edited, e.g. 2 hours ago */
+"Edited %@" = "%@ བཟོ་བཅོས་བྱས།";
+
+/* Home: deleting a draft (its title) */
+"Are you sure you want to delete “%@”? This action cannot be undone." = "ཁྱེད་ཀྱིས་“%@”སུབ་རྒྱུ་ངེས་པ་ཡིན་ནམ། འདི་སླར་གསོ་མི་ཐུབ།";
+
+/* Home tile lock (VoiceOver): Free extra words used up */
+"Locked for today" = "དེ་རིང་ཟྭ་བརྒྱབ།";
