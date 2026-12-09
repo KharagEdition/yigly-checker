@@ -298,6 +298,8 @@ dependencies {
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
     testImplementation("io.mockk:mockk:1.14.12")
     testImplementation("com.google.truth:truth:1.4.5")
+    // OkHttp's test server (Apache-2.0), same version as okhttp: HTTP/2 dead-connection tests.
+    testImplementation("com.squareup.okhttp3:mockwebserver3:${libs.versions.okhttp.get()}")
 
 
 }

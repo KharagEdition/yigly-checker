@@ -25,6 +25,7 @@ import com.kharagedition.yiglychecker.data.feedback.FeedbackRequest
 import com.kharagedition.yiglychecker.data.local.AppPreferences
 import com.kharagedition.yiglychecker.data.local.TokenManager
 import com.kharagedition.yiglychecker.data.remote.YiglyCheckerApi
+import com.kharagedition.yiglychecker.data.remote.yiglyDefaults
 import com.kharagedition.yiglychecker.data.remote.interceptor.AuthInterceptor
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -39,7 +40,6 @@ import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import java.util.Locale
 import java.util.UUID
-import java.util.concurrent.TimeUnit
 
 private val Context.analyticsStore: DataStore<Preferences> by preferencesDataStore(name = "analytics")
 
@@ -263,9 +263,7 @@ object Analytics : EventSink {
             .client(
                 OkHttpClient.Builder()
                     .addInterceptor(AuthInterceptor(TokenManager(appContext)))
-                    .connectTimeout(15, TimeUnit.SECONDS)
-                    .readTimeout(15, TimeUnit.SECONDS)
-                    .writeTimeout(15, TimeUnit.SECONDS)
+                    .yiglyDefaults(timeoutSeconds = 15)
                     .build()
             )
             .addConverterFactory(GsonConverterFactory.create())
