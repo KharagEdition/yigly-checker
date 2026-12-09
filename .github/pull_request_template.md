@@ -1,6 +1,8 @@
 <!--
-Fill in every section. The PR Gate fails if a required section is empty or still says TODO.
-Rules: docs/engineering/PR-RULES.md
+Fill in every section. Rules: docs/engineering/PR-RULES.md
+Feature and fix PRs go into `develop` (no CI runs for them, so the reviewer is the check).
+The `develop → main` release PR: this description is the release note. List the PRs released,
+the risk and the rollback, and paste the "Local gate: PASS" line (PR Rules checks for it).
 -->
 
 ## Why
@@ -18,8 +20,8 @@ TODO
 ## Testing
 <!-- Tests added/changed and what they prove. Manual checks (device, screenshot, preview URL).
      If no tests: label `no-tests-needed` and say why here.
-     App code changed? CI does not run the app tests: run `bash .github/scripts/pr-gate.sh local` and
-     paste the "Local gate: PASS — <commit> ..." line it prints (PR Rules checks for it; re-run after each push). -->
+     App code changed? CI does not run for a PR into develop: run `bash .github/scripts/pr-gate.sh local` and
+     paste the "Local gate: PASS — <commit> ..." line it prints (PR Rules checks for it on the release PR; re-run after each push). -->
 TODO
 
 ## Security & privacy

@@ -4,21 +4,27 @@ name: PR Gate
 # Rules and reasons: docs/engineering/PR-RULES.md — every failing step explains what, why and how
 # to fix, and the "PR Gate" job summary lists everything that failed.
 # Same checks locally: bash .github/scripts/pr-gate.sh local
+#
+# Release model (2026-12-09): feature, fix and Dependabot PRs go into `develop` and run NO workflow at
+# all. The only pull request CI judges is the promotion PR develop → main (or an emergency hotfix/*
+# branch into main), once per release, so this gate is where everything is tested together. A PR into
+# main from any other branch fails the "source" step below (and the deploy guard refuses the merge).
+#
+# What runs here: the scan (secrets, Semgrep, CI script tests), the Claude review, and the tests of every
+# area the PR changes: backend, web, Android, iOS (YiglyCore swift test), extension, analytics. All on
+# Linux. Desktop (cargo test on Windows, which bills double) runs in the author's local gate, and
+# PR Rules requires the "Local gate: PASS — <commit>" line it prints. Release builds and deploys
+# (release.yml) do not test again: they ship the tree tested here.
 # The PR description and "tests changed with code" rules run in pr-rules.yml, so editing the
 # description or a label does not re-run these builds.
 # Every job runs main's copy of pr-gate.sh (git show "$BASE:..."), so a PR cannot weaken the script
 # that judges it. A PR that edits the script is checked by the old one until it merges.
-# Nothing runs on draft PRs (see the changes job); marking a PR ready for review runs everything.
-#
-# Local-first (2026-12-02, Actions minutes): on a pull request CI runs only what a laptop cannot be
-# trusted to have done, or what production cannot live without: the scan (secrets, Semgrep), the
-# Claude review and the backend tests (every app stops when the backend breaks, and Deploy Backend
-# tests again before Heroku). The web, Android, iOS, Desktop, extension and analytics tests run on
-# the author's machine (`bash .github/scripts/pr-gate.sh local`), and PR Rules requires the
-# "Local gate: PASS — <commit>" line it prints. Those jobs still run here for Dependabot PRs, which
-# no one runs locally. Deploy Web and Deploy Android build and test their app again before release.
+# Nothing runs on draft PRs (see the changes job): open the promotion PR as a draft while develop
+# collects work, then mark it ready for review and the gate runs once.
 on:
   pull_request:
+    branches:
+      - main
     types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:
@@ -47,11 +53,42 @@ jobs:
       web: ${{ steps.areas.outputs.web }}
       android: ${{ steps.areas.outputs.android }}
       ios: ${{ steps.areas.outputs.ios }}
-      desktop: ${{ steps.areas.outputs.desktop }}
       extension: ${{ steps.areas.outputs.extension }}
       analytics: ${{ steps.areas.outputs.analytics }}
       ci: ${{ steps.areas.outputs.ci }}
     steps:
+      # First, so a PR from the wrong branch hears it before anything else. GitHub cannot restrict a PR's
+      # source branch on a free private repository, so the gate and the deploy guard both check it.
+      - name: PR comes from develop or a hotfix branch
+        id: source
+        continue-on-error: true
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          THIS_REPO: ${{ github.repository }}
+        run: |
+          # A fork can name its branch `develop` or `hotfix/x`, so the repository has to match as well.
+          if [ "$HEAD_REPO" != "$THIS_REPO" ]; then
+            echo "::error title=PR from a fork::This PR into main comes from '${HEAD_REPO:-a deleted fork}', not from $THIS_REPO. Releases come only from branches of this repository."
+            {
+              echo "### ❌ PR from a fork"
+              echo "- **What:** this PR into \`main\` comes from a fork, so its branch name proves nothing."
+              echo "- **How to fix:** open the change as a pull request into \`develop\` from a branch of this repository."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          case "$HEAD_REF" in
+            develop|hotfix/*) echo "Source branch: $HEAD_REF" ;;
+            *)
+              echo "::error title=Wrong source branch::This PR into main comes from '$HEAD_REF'. How to fix: merge it into develop instead, then open a develop → main pull request. Emergencies use a hotfix/* branch."
+              {
+                echo "### ❌ Wrong source branch"
+                echo "- **What:** this PR into \`main\` comes from \`$HEAD_REF\`, not \`develop\` or \`hotfix/*\`."
+                echo "- **Why:** everything that ships is integrated on \`develop\` and gated together here, once per release. A feature branch merged straight into \`main\` skips that."
+                echo "- **How to fix:** retarget this PR to \`develop\` (\`gh pr edit --base develop\`). For an emergency, branch from \`main\` as \`hotfix/<name>\`."
+              } >> "$GITHUB_STEP_SUMMARY"
+              exit 1 ;;
+          esac
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           fetch-depth: 0
@@ -123,13 +160,15 @@ jobs:
           exit $code
       - name: Result
         env:
+          SOURCE: ${{ steps.source.outcome }}
           GITLEAKS: ${{ steps.gitleaks.outcome }}
           SECRETS: ${{ steps.secrets.outcome }}
           CI: ${{ steps.ci.outcome }}
           SAST: ${{ steps.sast.outcome }}
         run: |
-          echo "install gitleaks: $GITLEAKS, secret scan: $SECRETS, CI script tests: $CI, static security: $SAST"
+          echo "source branch: $SOURCE, install gitleaks: $GITLEAKS, secret scan: $SECRETS, CI script tests: $CI, static security: $SAST"
           failed=""
+          [ "$SOURCE" = success ] || failed="$failed source-branch"
           [ "$GITLEAKS" = success ] || failed="$failed install-gitleaks"
           [ "$SECRETS" = success ] || failed="$failed secret-scan"
           [ "$CI" = success ] || [ "$CI" = skipped ] || failed="$failed ci-script-tests"
@@ -301,12 +340,13 @@ jobs:
         working-directory: .
         run: git show "$BASE:.github/scripts/pr-gate.sh" > "$RUNNER_TEMP/pr-gate.sh" && bash "$RUNNER_TEMP/pr-gate.sh" audit backend "$BASE"
 
-  # The app jobs below run only on Dependabot PRs (see the header): a person or an agent runs the same
-  # checks with `bash .github/scripts/pr-gate.sh local` and pastes the result into the PR.
+  # The app jobs run for every area the promotion PR changes. They are all Linux: macOS bills 10x and
+  # Windows 2x on the free plan, so the iOS app targets build in Xcode Cloud and Desktop is tested in
+  # the author's local gate (`bash .github/scripts/pr-gate.sh local`).
   web:
     name: Web — lint, build, audit
     needs: changes
-    if: ${{ !cancelled() && (needs.changes.outputs.web == 'true' && github.event.pull_request.user.login == 'dependabot[bot]') }}
+    if: ${{ !cancelled() && needs.changes.outputs.web == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -349,7 +389,7 @@ jobs:
   android:
     name: Android — unit tests, debug build
     needs: changes
-    if: ${{ !cancelled() && (needs.changes.outputs.android == 'true' && github.event.pull_request.user.login == 'dependabot[bot]') }}
+    if: ${{ !cancelled() && needs.changes.outputs.android == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     defaults:
@@ -382,7 +422,7 @@ jobs:
   ios:
     name: iOS — YiglyCore swift test
     needs: changes
-    if: ${{ !cancelled() && (needs.changes.outputs.ios == 'true' && github.event.pull_request.user.login == 'dependabot[bot]') }}
+    if: ${{ !cancelled() && needs.changes.outputs.ios == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     container: swift:6.0
@@ -391,36 +431,11 @@ jobs:
       - run: swift test
         working-directory: iOS/Packages/YiglyCore
 
-  desktop:
-    name: Desktop — cargo test, frontend tests, audit
-    needs: changes
-    if: ${{ !cancelled() && (needs.changes.outputs.desktop == 'true' && github.event.pull_request.user.login == 'dependabot[bot]') }}
-    runs-on: windows-latest
-    timeout-minutes: 40
-    defaults:
-      run:
-        shell: bash
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
-        with:
-          node-version: 22
-      - name: cargo test
-        working-directory: Desktop/src-tauri
-        run: cargo test
-      - name: Frontend tests
-        working-directory: Desktop
-        run: npm ci && npm test --if-present
-      - name: No new high/critical advisories
-        run: git show "$BASE:.github/scripts/pr-gate.sh" > "$RUNNER_TEMP/pr-gate.sh" && bash "$RUNNER_TEMP/pr-gate.sh" audit Desktop "$BASE"
-
   extension:
     # Browser extension (Extension/). One Linux job for everything: every job is billed >= 1 minute.
     name: Extension — typecheck, lint, tests, build, e2e, audit
     needs: changes
-    if: ${{ !cancelled() && (needs.changes.outputs.extension == 'true' && github.event.pull_request.user.login == 'dependabot[bot]') }}
+    if: ${{ !cancelled() && needs.changes.outputs.extension == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -452,7 +467,7 @@ jobs:
     # Staff analytics dashboard (Analytics/). One Linux job: every job is billed >= 1 minute.
     name: Analytics — typecheck, lint, tests, build, audit
     needs: changes
-    if: ${{ !cancelled() && (needs.changes.outputs.analytics == 'true' && github.event.pull_request.user.login == 'dependabot[bot]') }}
+    if: ${{ !cancelled() && needs.changes.outputs.analytics == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -484,7 +499,7 @@ jobs:
     # The check the deploy guard requires. Skipped jobs (areas not touched) count as passed. On a draft
     # the whole gate is skipped; the deploy guard ignores skipped runs, and a draft cannot be merged.
     if: ${{ always() && !github.event.pull_request.draft }}
-    needs: [changes, ai-review, backend, web, android, ios, desktop, extension, analytics]
+    needs: [changes, ai-review, backend, web, android, ios, extension, analytics]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

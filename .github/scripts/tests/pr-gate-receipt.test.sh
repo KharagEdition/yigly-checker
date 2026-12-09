@@ -45,30 +45,36 @@ result "app change without the local gate line fails" "No local gate result in t
 
 out=$(gate_body "$WORK/app" "$(body_with "Local gate: PASS — $head — areas: extension — 0 warning(s)")")
 result "the line for the head commit passes" "Local gate passed on the PR's head commit" "$out"
-result "the line for the head commit completes the description" "PR description complete" "$out"
+result "the line for the head commit completes the check" "PR description present" "$out"
 
 out=$(gate_body "$WORK/app" "$(body_with "Local gate: PASS — ${head:0:12}")")
 result "a short commit hash is accepted" "Local gate passed on the PR's head commit" "$out"
 
 out=$(gate_body "$WORK/app" "$(body_with "Local gate: PASS — $base — areas: extension — 0 warning(s)")")
 result "a line for an older commit warns" "Local gate result is for an older commit" "$out"
-result "a line for an older commit does not block" "PR description complete" "$out"
+result "a line for an older commit does not block" "PR description present" "$out"
 
 out=$(gate_body "$WORK/app" "$(body_with "<!-- Local gate: PASS — $head -->Ran it.")")
 result "a line inside an HTML comment (the template hint) does not count" "No local gate result in the PR description" "$out"
 
 new_repo "$WORK/docs" docs/notes.md
 out=$(gate_body "$WORK/docs" "$(body_with 'Docs only.')")
-result "a docs-only PR needs no local gate line" "PR description complete" "$out"
+result "a docs-only PR needs no local gate line" "PR description present" "$out"
 absent "a docs-only PR is not asked for the line" "No local gate result" "$out"
 
 new_repo "$WORK/ci" .github/workflows/x.yml
 out=$(gate_body "$WORK/ci" "$(body_with 'CI only.')")
-result "a CI-only PR needs no local gate line (CI tests itself)" "PR description complete" "$out"
+result "a CI-only PR needs no local gate line (CI tests itself)" "PR description present" "$out"
 
 # Without BASE/HEAD (someone running `pr-gate.sh body` by hand) the receipt is not checked.
 out=$(cd "$WORK/app" && GITHUB_ACTIONS=false PR_BODY="$(body_with 'Ran it.')" bash "$GATE" body 2>&1)
-result "without BASE and HEAD the receipt is not checked" "PR description complete" "$out"
+result "without BASE and HEAD the receipt is not checked" "PR description present" "$out"
+
+# The release note must exist: an empty description fails, whatever the diff is.
+out=$(gate_body "$WORK/docs" "")
+result "an empty description fails" "PR description is empty" "$out"
+out=$(gate_body "$WORK/docs" "<!-- Why: -->")
+result "a description that is only template comments fails" "PR description is empty" "$out"
 
 echo "$PASS passed, $FAILN failed"
 [ "$FAILN" = 0 ]
