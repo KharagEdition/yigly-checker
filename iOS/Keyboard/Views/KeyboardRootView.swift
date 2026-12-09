@@ -132,7 +132,8 @@ private struct TopBar: View {
                     let buttons = model.shownAiButtons
                     if !buttons.isEmpty {
                         AiButtons(buttons: buttons,
-                                  showLabels: AiBar.showsLabels(suggestionCount: model.suggestions.count)
+                                  showLabels: AiBar.showsLabels(
+                                      suggestionCount: model.suggestions.count + (model.pasteChip == nil ? 0 : 1))
                                       && AiBar.labelsFit(width: Double(width), buttons: buttons.count),
                                   onTap: { model.openAssistant(on: $0) })
                     }
@@ -216,6 +217,9 @@ private struct SuggestionStrip: View {
 
     var body: some View {
         HStack(spacing: 0) {
+            if let chip = model.pasteChip {
+                PasteChip(chip: chip, action: model.pasteFromChip)
+            }
             ForEach(Array(model.suggestions.enumerated()), id: \.offset) { index, suggestion in
                 if index > 0 { Divider().frame(height: 22) }
                 Button { model.choose(suggestion) } label: {
@@ -247,6 +251,33 @@ private struct VoiceHintText: View {
         }
         .padding(.horizontal, 4)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// "Paste what you copied" (K5): the first few characters of the copy; a tap pastes it.
+private struct PasteChip: View {
+    let chip: PasteOffer.Chip
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                Image(systemName: "doc.on.clipboard").font(.system(size: 12)).foregroundColor(.keySecondary)
+                Text(verbatim: chip.preview)
+                    .font(.system(size: 13))
+                    .foregroundColor(.keyText)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+            }
+            .padding(.horizontal, 10)
+            .frame(height: 30)
+            .background(Capsule().fill(Color.characterKey))
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .frame(maxWidth: 170)
+        .padding(.horizontal, 4)
+        .accessibilityLabel(L("Paste %@", chip.preview))
     }
 }
 

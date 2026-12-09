@@ -775,7 +775,7 @@
 "Every copied item is removed from this iPhone, pinned items too." = "Every copied item is removed from this iPhone, pinned items too.";
 
 /* Used in SettingsView.swift */
-"Tap 📋 in the keyboard to paste something you copied. Items stay on this iPhone only. Off clears the list." = "Tap 📋 in the keyboard to paste something you copied. Items stay on this iPhone only. Off clears the list.";
+"Tap 📋 in the keyboard to paste something you copied. For a minute after you copy, the bar also offers it as a chip. Items stay on this iPhone only. Off clears the list." = "Tap 📋 in the keyboard to paste something you copied. For a minute after you copy, the bar also offers it as a chip. Items stay on this iPhone only. Off clears the list.";
 
 /* Used in SettingsView.swift */
 "Keyboard layout" = "Keyboard layout";
