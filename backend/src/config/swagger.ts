@@ -365,6 +365,7 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
     { name: '🌐 Translation', description: 'Translation (Tibetan ↔ English and more)' },
     { name: '✨ Content',   description: 'AI content generation with real-time SSE streaming' },
     { name: '🔧 Admin',    description: 'Admin operations — protected by X-Admin-Key header' },
+    { name: '💳 Pricing',  description: 'Public website prices by country (new plans, off by default)' },
     { name: '💚 Health',   description: 'Server status' },
     { name: '🛠 Dev',      description: 'Development tools — only active when NODE_ENV=development' },
   ],
@@ -625,6 +626,51 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
     },
 
     // ─── User ─────────────────────────────────────────────────────────────────
+    '/v1/pricing': {
+      get: {
+        tags: ['💳 Pricing'],
+        summary: 'Website prices for a country, and what each plan holds',
+        description:
+          'Public and read-only (no sign-in, no user data). **404 while the server flag `NEW_PLANS_ENABLED` is off.** Prices from docs/billing/PAYMENTS-PLAN.md §8.5 in the currency\'s minor unit (cents, paise): per month and total for `monthly`, `quarterly` (3 months, 20% off) and `yearly` (50% off). Tax is not included (`taxIncluded: false`); it is added at checkout. `sizes` gives each plan in English words, Tibetan syllables and A4 pages (≈ 500 words or ≈ 300 syllables a page).\n\nCountry, in order: `?country=`, the `cf-ipcountry` / `x-country-code` header, the server\'s in-memory IP database, else none (`tier: "middle"`). The country shown never decides the price paid: the card\'s country does, at checkout. Own limit of 30 requests a minute per IP (429 `RATE_LIMIT_EXCEEDED`).',
+        operationId: 'getPricing',
+        parameters: [
+          { name: 'country', in: 'query', required: false, schema: { type: 'string', pattern: '^[A-Za-z]{2}$', example: 'IN' }, description: 'ISO 3166-1 alpha-2 country code.' },
+        ],
+        responses: {
+          '200': {
+            description: 'Prices for the country\'s tier',
+            content: {
+              'application/json': {
+                example: {
+                  success: true,
+                  data: {
+                    country: 'IN',
+                    countrySource: 'query',
+                    tier: '2',
+                    currency: 'INR',
+                    minorUnit: 100,
+                    taxIncluded: false,
+                    billing: { monthly: { months: 1, discountPercent: 0 }, quarterly: { months: 3, discountPercent: 20 }, yearly: { months: 12, discountPercent: 50 } },
+                    plans: {
+                      starter: { monthly: { perMonth: 14900, total: 14900 }, quarterly: { perMonth: 11900, total: 35700 }, yearly: { perMonth: 7500, total: 89900 } },
+                      premium: { monthly: { perMonth: 34900, total: 34900 }, quarterly: { perMonth: 27900, total: 83700 }, yearly: { perMonth: 17500, total: 209900 } },
+                    },
+                    sizes: {
+                      free: { period: 'day', shared: false, englishWords: 5000, tibetanSyllables: 1000, a4Pages: { english: 10, tibetan: 3 } },
+                      starter: { period: 'month', shared: true, englishWords: 3000000, tibetanSyllables: 100000, a4Pages: { english: 6000, tibetan: 333 }, perDay: { englishWords: 200000, tibetanSyllables: 6666 } },
+                      premium: { shared: false, unlimited: true, englishWordsPerDay: 500000, tibetanSyllablesPerMonth: 666667, a4Pages: { englishPerDay: 1000, tibetanPerMonth: 2222 } },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          '400': { description: '`country` is not two letters', content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } } },
+          '404': { description: 'NEW_PLANS_ENABLED is off', content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } } },
+          '429': { description: 'Rate limit', content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } } },
+        },
+      },
+    },
     '/v1/user/quota': {
       get: {
         tags: ['👤 User'],
