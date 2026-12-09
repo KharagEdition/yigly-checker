@@ -77,6 +77,7 @@ import com.kharagedition.yiglychecker.domain.model.UserQuota
 import com.kharagedition.yiglychecker.domain.model.formatCount
 import com.kharagedition.yiglychecker.domain.model.formatResetAt
 import com.kharagedition.yiglychecker.domain.model.planUsage
+import com.kharagedition.yiglychecker.domain.model.showsWebsiteUpgradeNote
 import com.kharagedition.yiglychecker.presentation.components.planName
 import com.kharagedition.yiglychecker.ui.theme.BwTheme
 import com.kharagedition.yiglychecker.ui.theme.CardShape
@@ -391,6 +392,16 @@ private fun PlanSection(quota: UserQuota?, onUpgradeClick: () -> Unit) {
         }
         // Upgrade / Compare plans only with Play billing on (merged dark, off by default): with it off
         // there is nowhere to buy, and the app never links to a website payment page.
+        if (usage.showsWebsiteUpgradeNote(BuildConfig.PLAY_BILLING_ENABLED)) {
+            // Plain text only: no link, button, URL, QR code or price (Google Play's rule for an app that
+            // sells nothing in-app). Not clickable.
+            Text(
+                text = stringResource(R.string.p_upgrade_on_website),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 14.dp)
+            )
+        }
         if (BuildConfig.PLAY_BILLING_ENABLED && (usage.showUpgrade || usage.showCompare)) {
             Row(
                 modifier = Modifier.padding(top = 14.dp),
