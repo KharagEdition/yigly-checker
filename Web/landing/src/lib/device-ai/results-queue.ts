@@ -140,7 +140,8 @@ export function createResultsQueue(deps: ResultsQueueDeps) {
     const uid = deps.uid();
     if (!uid) return Promise.resolve();
     write(uid, [...read(uid), item]);
-    return flush();
+    // A run in flight may already have read the queue: send again once it ends.
+    return flushing ? flushing.then(flush) : flush();
   }
 
   /** Signed out or another account: nothing of the previous one is sent. */

@@ -58,7 +58,9 @@ export interface DiffResult {
  * A pure insertion is attached to the word before it ("word" → "word,") so the card shows a word.
  * Null when the texts are too long to compare.
  */
-export function correctionsFromFixedText(original: string, fixed: string): DiffResult | null {
+export function correctionsFromFixedText(original: string, fixedAnswer: string): DiffResult | null {
+  // The text's own leading and trailing spaces are kept: the model often drops them, which is no fix.
+  const fixed = (original.match(/^\s*/)![0] ?? "") + fixedAnswer.trim() + (original.match(/\s*$/)![0] ?? "");
   const a = tokens(original);
   const b = tokens(fixed);
   if (a.length > MAX_TOKENS || b.length > MAX_TOKENS) return null;
@@ -123,6 +125,8 @@ export function correctionsFromFixedText(original: string, fixed: string): DiffR
     const end = starts[i1]!;
     const originalText = original.slice(start, end);
     if (originalText === ins) continue;
+    // Spaces only (the model often drops leading or doubled spaces): not a writing mistake.
+    if (!originalText.trim() && !ins.trim()) continue;
     corrections.push({ error_type: errorTypeOf(originalText, ins), original: originalText, replacement: ins, start_index: start, end_index: end, explanation: "", confidence: 0.7 });
   }
   const words = a.filter((t) => !/^\s+$/.test(t)).length || 1;

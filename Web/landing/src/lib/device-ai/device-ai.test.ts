@@ -30,6 +30,15 @@ describe("corrections from the model's corrected text", () => {
     ]);
   });
 
+  it("ignores space-only changes (leading spaces the model dropped)", () => {
+    const { corrections } = correctionsFromFixedText("  teh cat and teh dog", "The cat and the dog")!;
+    expect(corrections.map((c) => [c.original, c.replacement])).toEqual([
+      ["teh", "The"],
+      ["teh", "the"],
+    ]);
+    expect(corrections.map((c) => c.start_index)).toEqual([2, 14]);
+  });
+
   it("puts an added comma on the word before it", () => {
     const { corrections } = correctionsFromFixedText("Yes I can.", "Yes, I can.")!;
     expect(corrections).toEqual([expect.objectContaining({ original: "Yes", replacement: "Yes,", error_type: "punctuation" })]);
@@ -239,6 +248,20 @@ describe("the results queue", () => {
     online = true;
     await q.flush();
     expect(send.mock.calls[0]![0]).toMatchObject({ items: [{ text: "new" }] });
+  });
+
+  it("a check added while a send is on its way is sent right after it", async () => {
+    let release!: () => void;
+    send.mockImplementationOnce(() => new Promise<undefined>((r) => (release = () => r(undefined))));
+    const q = make();
+    const first = q.add(item("one"));
+    const second = q.add(item("two"));
+    release();
+    await first;
+    await second;
+    const sent = send.mock.calls.flatMap((c) => (c[0] as { items: { text: string }[] }).items.map((i) => i.text));
+    expect(sent).toEqual(["one", "two"]);
+    expect(q.pending()).toBe(0);
   });
 
   it("forget() drops what waits (sign-out)", async () => {

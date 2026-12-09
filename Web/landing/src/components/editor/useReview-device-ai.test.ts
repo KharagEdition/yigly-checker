@@ -106,6 +106,35 @@ describe("the AI check on Chrome's built-in model (NEXT_PUBLIC_DEVICE_AI)", () =
     expect(api.checkGrammar).not.toHaveBeenCalled();
   });
 
+  it("a paragraph starting with spaces: the device's offsets land on the right words", async () => {
+    const text = "  teh cat and teh dog";
+    device.check.mockResolvedValue({
+      fixedText: "  the cat and the dog",
+      corrections: [
+        { error_type: "spelling", original: "teh", replacement: "the", start_index: 2, end_index: 5, explanation: "", confidence: 0.7 },
+        { error_type: "spelling", original: "teh", replacement: "the", start_index: 14, end_index: 17, explanation: "", confidence: 0.7 },
+      ],
+      latencyMs: 900,
+    });
+    const { result } = mount();
+    act(() => {
+      editor.commands.setContent({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text }] }] }, { emitUpdate: true });
+    });
+    await advance(PAUSE_MS + 500);
+    const ai = result.current.issues.filter((i) => !i.basic);
+    expect(ai).toHaveLength(2);
+    const firstPos = ai[0]!.from;
+    expect(ai[1]!.from - firstPos).toBe(12);
+  });
+
+  it("the first sign-in of the page does not drop the offline queue; a change of account does", () => {
+    const { rerender } = renderHook((p: { uid: string | null }) => useReview(editor, { maxChars: null, onCharged, onRunFinished: vi.fn(), enabled: true, auto: true, failedMessage: "failed", uid: p.uid, deviceAi: device as unknown as DeviceAi }), { initialProps: { uid: null as string | null } });
+    rerender({ uid: "user-a" });
+    expect(device.forget).not.toHaveBeenCalled();
+    rerender({ uid: "user-b" });
+    expect(device.forget).toHaveBeenCalledTimes(1);
+  });
+
   it("without the flag (no deviceAi) the server answers", async () => {
     mount(null);
     typeParagraph(EN);

@@ -579,7 +579,7 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
           const local = device && languageOf(text) === "en" ? await device.check(text).catch(() => null) : null;
           if (local) {
             const check = { requestId: uuid(), model: DEVICE_MODEL, provider: "device", language: "en" };
-            shown += applyResult(editor, batch, text, local.corrections, check);
+            shown += applyResult(editor, batch, text, local.corrections, check, [], undefined, false, true);
             aiAnswered++;
             batch.forEach((t) => checked.current.add(t));
             device!.record(text, local, reason);
@@ -661,7 +661,7 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
   runRef.current = run;
 
   /** Shows a request's suggestions; returns how many it put on screen. */
-  function applyResult(ed: Editor, batch: string[], text: string, corrections: Correction[], check: ReviewIssue["check"], possible: PossibleIssue[] = [], version?: string, rulesOnly = false): number {
+  function applyResult(ed: Editor, batch: string[], text: string, corrections: Correction[], check: ReviewIssue["check"], possible: PossibleIssue[] = [], version?: string, rulesOnly = false, untrimmed = false): number {
     // A possible issue is drawn like a correction whose replacement is its first option (or the text itself
     // when it is advice only); `alt` marks it and carries every option.
     const items: Array<Correction & { alt?: string[] }> = [
@@ -669,7 +669,8 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
       ...possible.map((p) => ({ error_type: p.error_type, original: p.original, replacement: p.options[0] ?? p.original, start_index: p.start_index, end_index: p.end_index, explanation: p.explanation, confidence: 0.5, alt: p.options })),
     ];
     // The API trims the text; its offsets are relative to the trimmed text.
-    const lead = text.length - text.trimStart().length;
+    // (`untrimmed`: the device model's offsets are relative to the text as it is.)
+    const lead = untrimmed ? 0 : text.length - text.trimStart().length;
     const starts: number[] = [];
     let acc = 0;
     for (const t of batch) {
@@ -872,9 +873,12 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
   const lastUid = useRef(uid);
   useEffect(() => {
     if (lastUid.current === uid) return;
+    const previous = lastUid.current;
     lastUid.current = uid;
     uploader.current!.forget();
-    opts.current.deviceAi?.forget();
+    // Not when the page's first sign-in arrives (null -> user): the queue of this user's offline checks
+    // from an earlier visit must survive it (the queue never sends another account's items anyway).
+    if (previous !== null) opts.current.deviceAi?.forget();
     rulesRead.current.clear();
   }, [uid]);
 
