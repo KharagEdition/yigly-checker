@@ -1232,3 +1232,8 @@
 "Move up" = "Move up";
 "Move down" = "Move down";
 "A button opens the ✨ panel on that action. Nothing is sent before you tap, and the buttons never show in password or private fields." = "A button opens the ✨ panel on that action. Nothing is sent before you tap, and the buttons never show in password or private fields.";
+
+/* Keyboard bar: ↶ after the ✨ panel changed the text, and the 🎤 hint (K7). Tibetan of the first two from Android's values-bo (kb_cd_undo_ai, kb_cd_voice); the hint is an AI draft 2026-12-09, needs native review. */
+"Undo the assistant’s change" = "Undo the assistant’s change";
+"Voice typing" = "Voice typing";
+"To dictate, tap 🎤 below the keyboard. No 🎤? Switch to the iPhone keyboard with 🌐." = "To dictate, tap 🎤 below the keyboard. No 🎤? Switch to the iPhone keyboard with 🌐.";

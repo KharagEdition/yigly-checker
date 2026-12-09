@@ -111,6 +111,10 @@ final class AssistantModel: ObservableObject {
     @Published private(set) var premiumDenied = false
     /// "Added `word` · Undo" after a card's Add to dictionary; nil when not shown.
     @Published private(set) var addedWord: String?
+    /// The bar's ↶ undoes the panel's last changes (K7): only while the field is exactly as the panel left it.
+    @Published private(set) var canUndo = false
+    /// The run of changes the panel made to this field (`AiUndo`, YiglyCore). Memory only.
+    private var undo = AiUndo()
     /// The personal dictionary in Review (YiglyCore, tested): check with it, card actions, offers.
     let dictionary: ReviewDictionary
 
@@ -263,6 +267,63 @@ final class AssistantModel: ObservableObject {
     /// The keyboard is going away (the user left the field): the rules' last text is final now.
     func fieldLeft() {
         uploader.settleAll(.blur)
+        clearUndo()
+    }
+
+    // MARK: - Undo (K7)
+
+    /// The field's text or cursor changed: undo stays only while the field is as the panel left it.
+    func refreshUndo() {
+        guard undo.change != nil else {
+            if canUndo { canUndo = false }
+            return
+        }
+        let available = currentRevert() != nil
+        if !available { undo.clear() }
+        if canUndo != available { canUndo = available }
+    }
+
+    /// The bar's ↶: puts back what the user had before the panel's changes.
+    func undoLast() {
+        if let host, let revert = currentRevert(), AiUndoWriter.apply(revert, to: host.document) {
+            trackAction("undo_ai_change")
+        }
+        clearUndo()
+    }
+
+    /// Undo belongs to one field: forgotten when the keyboard leaves it.
+    func clearUndo() {
+        undo.clear()
+        if canUndo { canUndo = false }
+    }
+
+    private func currentRevert() -> AiUndo.Revert? {
+        guard let host, host.fieldPrivacy.maySend else { return nil }
+        let hasSelection = !(host.selectedText ?? "").isEmpty
+        return undo.revert(fieldText: DocumentEditor.snapshot(of: host.document).text,
+                           textBeforeCursor: host.document.textBeforeCursor, hasSelection: hasSelection)
+    }
+
+    private var visibleText: String? { host.map { DocumentEditor.snapshot(of: $0.document).text } }
+
+    /// Runs a panel write to the visible text and remembers it for undo when it changed the field.
+    @discardableResult
+    private func undoable(_ write: () -> Bool) -> Bool {
+        let before = visibleText
+        guard write() else { return false }
+        if let before, let after = visibleText, after != before {
+            undo.record(before: before, after: after, wasSelection: false)
+            refreshUndo()
+        }
+        return true
+    }
+
+    /// A panel write typed `inserted` over the selected `selected`: remembered for undo from the cursor.
+    private func recordSelectionChange(from selected: String, to inserted: String) {
+        guard let host else { return }
+        undo.record(before: selected, after: inserted, wasSelection: true,
+                    beforeCursor: host.document.textBeforeCursor)
+        refreshUndo()
     }
 
     // MARK: - Opening
@@ -440,7 +501,10 @@ final class AssistantModel: ObservableObject {
     func apply(_ correction: GrammarCorrection, as option: String? = nil) {
         guard let host else { return }
         uploader.settle(fieldId, .accept)
-        review.accept(correction, as: option, in: host.document) { self.currentSource(host)?.text }
+        undoable {
+            review.accept(correction, as: option, in: host.document) { self.currentSource(host)?.text }
+            return true
+        }
     }
 
     /// How many fixes "Accept all" applies: spelling alerts are a choice and are left alone.
@@ -639,10 +703,14 @@ final class AssistantModel: ObservableObject {
                 replyNotice = "The message is no longer selected. Select it again, or paste it."
                 return
             }
+            host.document.insertText(text)
+            recordSelectionChange(from: expected, to: text)
         case .insertAtCursor:
-            break
+            undoable {
+                host.document.insertText(text)
+                return true
+            }
         }
-        host.document.insertText(text)
         reply.used()
     }
 
@@ -760,12 +828,16 @@ final class AssistantModel: ObservableObject {
         let doc = host.document
         if source.isSelection {
             guard host.selectedText == source.text else { return false }
-            doc.insertText(source.text + AssistSession.appendText(continuation, after: source.text))
+            let inserted = source.text + AssistSession.appendText(continuation, after: source.text)
+            doc.insertText(inserted)
+            recordSelectionChange(from: source.text, to: inserted)
             return true
         }
         guard DocumentEditor.snapshot(of: doc).text == source.text else { return false }
-        doc.insertText(AssistSession.appendText(continuation, after: doc.textBeforeCursor))
-        return true
+        return undoable {
+            doc.insertText(AssistSession.appendText(continuation, after: doc.textBeforeCursor))
+            return true
+        }
     }
 
     // MARK: - My tones and My assistants (Premium, A4 / A5)
@@ -1133,8 +1205,9 @@ final class AssistantModel: ObservableObject {
             // Typing while text is selected replaces the selection, if it is still the same one.
             guard host.selectedText == source.text else { return false }
             doc.insertText(text)
+            recordSelectionChange(from: source.text, to: text)
             return true
         }
-        return DocumentEditor.replaceAll(expected: source.text, with: text, in: doc)
+        return undoable { DocumentEditor.replaceAll(expected: source.text, with: text, in: doc) }
     }
 }
