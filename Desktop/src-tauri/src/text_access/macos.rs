@@ -4,8 +4,12 @@
 //! around the caret for a long document), the caret (`AXSelectedTextRange`) and where it shows
 //! (`AXBoundsForRange`). Writes a fix by selecting its range (`AXSelectedTextRange`) and setting
 //! the selected text (`AXSelectedText`), back to front, then reads the field again until it shows
-//! the expected text (bounded) before the write counts. Typed and pasted fallbacks are not built yet
-//! (docs/design/MAC-PARITY.md §6 step 4): a field that refuses the native write says so.
+//! the expected text (bounded) before the write counts. When the native write changes nothing
+//! (some Electron apps say yes and do nothing), the fix is typed as Unicode key events, then pasted
+//! from the clipboard (the user's pasteboard put back after), as on Windows; a fallback runs only
+//! while the field still shows the text from before ([keys::judge]). Keys and pastes go to the
+//! field's own process (`CGEventPostToPid`) and only while that field has focus and no app has
+//! Secure Input on. The app's own Undo is ⌘Z, verified the same way.
 //!
 //! AX ranges count UTF-16 units, the unit the session uses, so offsets map one to one (only shifted
 //! by where a long document's part starts).
@@ -28,6 +32,7 @@ use core_foundation::dictionary::CFDictionary;
 use core_foundation::number::CFNumber;
 use core_foundation::string::{CFString, CFStringRef};
 
+use super::keys::{self, Next, MAX_KEY_UNITS, MAX_PASTEBOARD_BYTES};
 use super::{same_text, AppInfo, Edit, Field, Focus, Rect, SelectionAt, Selected, TextAccess, WriteError, WriteMethod};
 use crate::privacy;
 
@@ -40,6 +45,25 @@ const SETTLE_GAP: Duration = Duration::from_millis(50);
 const MAX_MARKS: usize = 100;
 /// How long one AX call may wait for a busy app (seconds), so a hung app can't stall the poll.
 const MESSAGING_TIMEOUT: f32 = 0.5;
+/// Pause after each typed key event (up to [MAX_KEY_UNITS] units), so a slow app keeps up.
+const TYPE_GAP: Duration = Duration::from_millis(8);
+/// Most time (in [PASTE_GAP] steps) a paste may take to show before the pasteboard is put back anyway.
+const PASTE_TRIES: u32 = 60;
+const PASTE_GAP: Duration = Duration::from_millis(50);
+/// Wait after bringing the field's app back to the front, before keys go to it.
+const FOCUS_GAP: Duration = Duration::from_millis(60);
+
+// Key codes (`Carbon/HIToolbox/Events.h`) and event flags (`CGEventTypes.h`).
+const KVK_ANSI_Z: u16 = 0x06;
+const KVK_ANSI_V: u16 = 0x09;
+/// Backspace: deletes the selection.
+const KVK_DELETE: u16 = 0x33;
+const KVK_ESCAPE: u16 = 0x35;
+const FLAG_COMMAND: u64 = 0x0010_0000;
+/// `kCGEventSourceStateCombinedSessionState`: the keys and buttons the user holds now.
+const SOURCE_STATE_COMBINED: i32 = 0;
+/// `kCGMouseButtonLeft`.
+const MOUSE_BUTTON_LEFT: u32 = 0;
 
 // ── Accessibility, Core Foundation and Core Graphics calls ───────────────
 
@@ -115,6 +139,15 @@ extern "C" {
     fn CGDisplayModeGetWidth(mode: *const c_void) -> usize;
     fn CGDisplayModeGetPixelWidth(mode: *const c_void) -> usize;
     fn CGDisplayModeRelease(mode: *const c_void);
+
+    fn CGEventCreate(source: *const c_void) -> CgEventRef;
+    fn CGEventGetLocation(event: CgEventRef) -> CgPoint;
+    fn CGEventSourceButtonState(state: i32, button: u32) -> bool;
+    fn CGEventSourceKeyState(state: i32, key: u16) -> bool;
+    fn CGEventCreateKeyboardEvent(source: *const c_void, key: u16, down: bool) -> CgEventRef;
+    fn CGEventKeyboardSetUnicodeString(event: CgEventRef, length: usize, string: *const u16);
+    fn CGEventSetFlags(event: CgEventRef, flags: u64);
+    fn CGEventPostToPid(pid: Pid, event: CgEventRef);
 }
 
 #[link(name = "Carbon", kind = "framework")]
@@ -127,6 +160,26 @@ extern "C" {
 extern "C" {
     fn CFHash(cf: CFTypeRef) -> usize;
     fn CFEqual(a: CFTypeRef, b: CFTypeRef) -> u8;
+    fn CFRelease(cf: CFTypeRef);
+}
+
+type CgEventRef = *mut c_void;
+
+/// A Core Graphics event (owned: released on drop).
+struct CgEvent(CgEventRef);
+
+impl CgEvent {
+    /// Takes ownership of a +1 event reference. None for null.
+    fn owned(r: CgEventRef) -> Option<CgEvent> {
+        (!r.is_null()).then_some(CgEvent(r))
+    }
+}
+
+impl Drop for CgEvent {
+    fn drop(&mut self) {
+        // SAFETY: a +1 reference from a CGEventCreate* call, released once.
+        unsafe { CFRelease(self.0 as CFTypeRef) }
+    }
 }
 
 /// Whether Yigly has the Accessibility permission now.
@@ -310,6 +363,217 @@ fn to_pixels(r: CgRect, displays: &[(CgRect, f64)]) -> Rect {
         y: (r.origin.y * scale).round() as i32,
         width: (r.size.width * scale).round() as i32,
         height: (r.size.height * scale).round() as i32,
+    }
+}
+
+/// A point (global points, top-left origin) in physical pixels, converted like [to_pixels].
+fn point_to_pixels(p: CgPoint, displays: &[(CgRect, f64)]) -> (i32, i32) {
+    let r = to_pixels(CgRect { origin: p, size: CgSize::default() }, displays);
+    (r.x, r.y)
+}
+
+// ── OS helpers behind `text_access::{cursor_pos, …}` ─────────────────────
+
+/// The mouse pointer in physical pixels: `CGEventGetLocation` of an empty event gives global
+/// top-left points, the same space AX uses.
+pub(super) fn cursor_pos() -> Option<(i32, i32)> {
+    // SAFETY: a null source is allowed; the event is released on drop.
+    let event = CgEvent::owned(unsafe { CGEventCreate(std::ptr::null()) })?;
+    let p = unsafe { CGEventGetLocation(event.0) };
+    Some(point_to_pixels(p, &displays()))
+}
+
+/// Whether the left mouse button is held down now (any source: mouse, trackpad).
+pub(super) fn mouse_button_down() -> bool {
+    // SAFETY: reads the session's button state.
+    unsafe { CGEventSourceButtonState(SOURCE_STATE_COMBINED, MOUSE_BUTTON_LEFT) }
+}
+
+/// Whether Escape is held down now. macOS keeps no "pressed since" bit; the popup watch looks every
+/// 20 ms, shorter than a key tap.
+pub(super) fn escape_down() -> bool {
+    // SAFETY: reads the session's key state.
+    unsafe { CGEventSourceKeyState(SOURCE_STATE_COMBINED, KVK_ESCAPE) }
+}
+
+/// The pid of the frontmost app (0: none). The handle `text_access::foreground_window` gives out.
+pub(super) fn frontmost_pid() -> isize {
+    use objc2_app_kit::NSWorkspace;
+    NSWorkspace::sharedWorkspace().frontmostApplication().map(|app| app.processIdentifier() as isize).filter(|&pid| pid > 0).unwrap_or(0)
+}
+
+/// Brings the app with pid `previous` back to the front, only while Yigly itself is the frontmost
+/// app ([keys::should_restore]); when the user switched to another app meanwhile, it stays.
+pub(super) fn restore_front_app(previous: isize) -> bool {
+    use objc2_app_kit::NSApplicationActivationOptions;
+    let own = std::process::id() as isize;
+    if !keys::should_restore(previous, own, frontmost_pid()) {
+        return false;
+    }
+    let Ok(pid) = Pid::try_from(previous) else { return false };
+    running_app(pid).is_some_and(|app| app.activateWithOptions(NSApplicationActivationOptions::empty()))
+}
+
+/// The user's "Copy": `text` on the general pasteboard as plain text, like any copy (kept in
+/// clipboard history, unlike a fix Yigly pastes for them).
+pub(super) fn copy_text(text: &str) -> bool {
+    use objc2_app_kit::{NSPasteboard, NSPasteboardTypeString};
+    use objc2_foundation::NSString;
+    let pb = NSPasteboard::generalPasteboard();
+    pb.clearContents();
+    // SAFETY: a framework string constant.
+    pb.setString_forType(&NSString::from_str(text), unsafe { NSPasteboardTypeString })
+}
+
+// ── Synthetic keys and pastes (the write fallbacks, ⌘Z) ─────────────────
+
+/// Sends one key (down and up) to the process `pid`, with `flags` (0 clears any modifier the user
+/// holds, so a typed letter never becomes a shortcut) and, when given, the Unicode text it types.
+/// ⌘ shortcuts carry their letter too, so they work in any keyboard layout (Dvorak, Tibetan).
+fn post_key(pid: Pid, key: u16, flags: u64, text: Option<&[u16]>) -> bool {
+    for down in [true, false] {
+        // SAFETY: a null source is allowed; the event is released on drop.
+        let Some(event) = CgEvent::owned(unsafe { CGEventCreateKeyboardEvent(std::ptr::null(), key, down) }) else { return false };
+        // SAFETY: a live event; `t` is at most MAX_KEY_UNITS units and outlives the call (the event
+        // copies it).
+        unsafe {
+            if let Some(t) = text {
+                CGEventKeyboardSetUnicodeString(event.0, t.len(), t.as_ptr());
+            }
+            CGEventSetFlags(event.0, flags);
+            CGEventPostToPid(pid, event.0);
+        }
+    }
+    true
+}
+
+/// ⌘ + `letter` (`key` is its ANSI key code) to the process `pid`.
+fn post_command(pid: Pid, key: u16, letter: char) -> bool {
+    post_key(pid, key, FLAG_COMMAND, Some(&[letter as u16]))
+}
+
+/// Types `text` into the process `pid` as Unicode key events of at most [MAX_KEY_UNITS] units
+/// ([keys::key_chunks]: never inside a surrogate pair or a Tibetan stack). `ready` is asked before
+/// every event after the first: when focus left the field, the rest is not sent.
+fn type_text(pid: Pid, text: &str, ready: impl Fn() -> bool) -> bool {
+    for (i, chunk) in keys::key_chunks(text, MAX_KEY_UNITS).iter().enumerate() {
+        if i > 0 && !ready() {
+            return false;
+        }
+        if !post_key(pid, 0, 0, Some(chunk)) {
+            return false;
+        }
+        sleep(TYPE_GAP);
+    }
+    true
+}
+
+type PasteboardData = (objc2::rc::Retained<objc2_foundation::NSString>, objc2::rc::Retained<objc2_foundation::NSData>);
+
+/// One pasteboard item as it was: its types and their data (the ones [keys::types_to_keep] picks).
+struct SavedItem(Vec<PasteboardData>);
+
+/// What is on the pasteboard now, every item and type, within [MAX_PASTEBOARD_BYTES] (text first).
+/// Kept only in memory, never logged, and dropped once put back.
+fn save_pasteboard(pb: &objc2_app_kit::NSPasteboard) -> Vec<SavedItem> {
+    let Some(items) = pb.pasteboardItems() else { return vec![] };
+    let mut budget = MAX_PASTEBOARD_BYTES;
+    let mut out = vec![];
+    for item in items.iter() {
+        let got: Vec<PasteboardData> = item.types().iter().filter_map(|t| item.dataForType(&t).map(|d| (t, d))).collect();
+        let names: Vec<(String, usize)> = got.iter().map(|(t, d)| (t.to_string(), d.length())).collect();
+        let sizes: Vec<(&str, usize)> = names.iter().map(|(t, n)| (t.as_str(), *n)).collect();
+        let (keep, used) = keys::types_to_keep(&sizes, budget);
+        budget -= used;
+        out.push(SavedItem(keep.into_iter().map(|i| got[i].clone()).collect()));
+    }
+    out
+}
+
+/// Puts `saved` back on the pasteboard (empty when it was empty), marked transient so clipboard
+/// managers don't record it a second time (it is already in their history).
+fn restore_pasteboard(pb: &objc2_app_kit::NSPasteboard, saved: Vec<SavedItem>) {
+    use objc2::runtime::ProtocolObject;
+    use objc2_app_kit::{NSPasteboardItem, NSPasteboardWriting};
+    use objc2_foundation::{NSArray, NSData, NSString};
+    pb.clearContents();
+    let transient = NSString::from_str(keys::TRANSIENT_TYPE);
+    let objects: Vec<objc2::rc::Retained<ProtocolObject<dyn NSPasteboardWriting>>> = saved
+        .into_iter()
+        .filter(|item| !item.0.is_empty())
+        .map(|item| {
+            let new = NSPasteboardItem::new();
+            for (t, d) in &item.0 {
+                new.setData_forType(d, t);
+            }
+            if !item.0.iter().any(|(t, _)| **t == *transient) {
+                new.setData_forType(&NSData::new(), &transient);
+            }
+            ProtocolObject::from_retained(new)
+        })
+        .collect();
+    if !objects.is_empty() && !pb.writeObjects(&NSArray::from_retained_slice(&objects)) {
+        log::warn!("the pasteboard could not be put back after a paste");
+    }
+}
+
+/// Puts `text` on the pasteboard as plain text, marked transient and concealed (nspasteboard.org):
+/// clipboard managers skip it, so the fix never lands in the user's clipboard history.
+fn set_private_text(pb: &objc2_app_kit::NSPasteboard, text: &str) -> bool {
+    use objc2_app_kit::NSPasteboardTypeString;
+    use objc2_foundation::NSString;
+    pb.clearContents();
+    let empty = NSString::from_str("");
+    // SAFETY: a framework string constant.
+    pb.setString_forType(&NSString::from_str(text), unsafe { NSPasteboardTypeString })
+        && pb.setString_forType(&empty, &NSString::from_str(keys::TRANSIENT_TYPE))
+        && pb.setString_forType(&empty, &NSString::from_str(keys::CONCEALED_TYPE))
+}
+
+/// Asks `done` up to `tries` times, `gap` apart, until it says yes.
+fn poll_until(tries: u32, gap: Duration, done: impl Fn() -> bool) -> bool {
+    for i in 0..tries {
+        if done() {
+            return true;
+        }
+        if i + 1 < tries {
+            sleep(gap);
+        }
+    }
+    false
+}
+
+/// Pastes `text` over the selection of the process `pid` (⌘V) and puts the user's pasteboard back
+/// (every item and type it can). `ready` is asked right before ⌘V goes out; `landed` says when the
+/// field shows the paste. The pasteboard is put back only then (or after [PASTE_TRIES]): an app slow
+/// to read it would otherwise paste the user's old content. It is not put back when someone copied
+/// something meanwhile ([keys::may_restore]).
+fn paste_text(pid: Pid, text: &str, ready: impl Fn() -> bool, landed: impl Fn() -> bool) -> Result<(), WriteError> {
+    use objc2_app_kit::NSPasteboard;
+    let pb = NSPasteboard::generalPasteboard();
+    let saved = save_pasteboard(&pb);
+    let ok = set_private_text(&pb, text);
+    let count = pb.changeCount();
+    let on_target = ok && ready();
+    let sent = on_target && post_command(pid, KVK_ANSI_V, 'v');
+    if sent {
+        sleep(PASTE_GAP);
+        if !poll_until(PASTE_TRIES, PASTE_GAP, &landed) {
+            log::debug!("paste did not show in the field in time; pasteboard put back anyway");
+        }
+    }
+    if keys::may_restore(count, pb.changeCount()) {
+        restore_pasteboard(&pb, saved);
+    } else {
+        log::info!("the pasteboard changed during the paste: left as it is");
+    }
+    if ok && !on_target {
+        return Err(WriteError::FieldGone);
+    }
+    if sent {
+        Ok(())
+    } else {
+        Err(WriteError::Failed("The app didn't accept the change.".into()))
     }
 }
 
@@ -517,6 +781,106 @@ impl AxTextAccess {
         }
         (last, false)
     }
+
+    /// Keys and pastes may go out now: the field still has focus (no secret field, no Secure
+    /// Input: see [AxTextAccess::still_focused]) and its app is the frontmost app.
+    fn on_target(&self, cur: &Current) -> bool {
+        self.still_focused(&cur.key).is_some() && frontmost_pid() == cur.pid as isize
+    }
+
+    /// When Yigly itself took the front (its card had the keyboard), gives it back to the field's app.
+    fn focus_target(&self, cur: &Current) {
+        if frontmost_pid() != cur.pid as isize && restore_front_app(cur.pid as isize) {
+            sleep(FOCUS_GAP);
+        }
+    }
+
+    /// The native write: each edit's range selected (`AXSelectedTextRange`), then the selected text
+    /// set (`AXSelectedText`), back to front. `sent` turns true once anything went to the app.
+    fn write_native(cur: &Current, text: &[u16], order: &[&Edit], sent: &mut bool) -> Result<(), WriteError> {
+        if !cur.element.settable("AXSelectedTextRange") || !cur.element.settable("AXSelectedText") {
+            return Err(WriteError::Failed("This app doesn't let Yigly change its text yet.".into()));
+        }
+        for e in order {
+            let range = ax_range(cur.window, text.len(), e.start, e.end).ok_or_else(|| WriteError::Failed("The change is outside the text Yigly read.".into()))?;
+            let value = range_value(range).ok_or_else(|| WriteError::Failed("The app didn't take the change.".into()))?;
+            // Select the words, and only write once the app shows them selected.
+            if !cur.element.set("AXSelectedTextRange", &value) || cur.element.range("AXSelectedTextRange") != Some(range) {
+                return Err(WriteError::Failed("The app wouldn't select the words to change.".into()));
+            }
+            *sent = true;
+            if !cur.element.set("AXSelectedText", &CFString::new(&e.replacement).as_CFType()) {
+                return Err(WriteError::Failed("The app didn't take the change.".into()));
+            }
+        }
+        Ok(())
+    }
+
+    /// Selects `[start, end)` of the field's text (`len` units, read from `cur.window` on) and
+    /// checks the app selected exactly that: the range it reports and, where it says, the words.
+    /// Keys typed over another selection would land on the wrong words.
+    fn select_exactly(cur: &Current, len: usize, start: usize, end: usize, original: &str) -> bool {
+        let Some(range) = ax_range(cur.window, len, start, end) else { return false };
+        let Some(value) = range_value(range) else { return false };
+        cur.element.set("AXSelectedTextRange", &value) && Self::selected_is(cur, range, original)
+    }
+
+    /// The selection is `range` and (where the app reports the selected text) holds `original`.
+    fn selected_is(cur: &Current, range: CfRange, original: &str) -> bool {
+        cur.element.range("AXSelectedTextRange") == Some(range) && cur.element.string("AXSelectedText").is_none_or(|t| units(&t) == units(original))
+    }
+
+    /// Whether the field shows `expected` now (one read).
+    fn shows_now(cur: &Current, expected: &str) -> bool {
+        Self::read_part(&cur.element, cur.window).is_some_and(|(t, _)| same_text(&t, expected))
+    }
+
+    /// The typed (`paste` false) or pasted write: each edit's range selected and checked, then its
+    /// replacement typed as Unicode keys or pasted (an empty one is the Delete key), back to front.
+    /// Each edit must show in the field before the next is selected: keys are handled
+    /// asynchronously, and a selection made before they land would move under them.
+    fn write_keys(&self, cur: &Current, text: &[u16], order: &[&Edit], paste: bool, sent: &mut bool) -> Result<(), WriteError> {
+        self.focus_target(cur);
+        let steps: Vec<(usize, usize, &str)> = order.iter().map(|e| (e.start, e.end, e.replacement.as_str())).collect();
+        let expected = keys::after_steps(text, &steps);
+        let mut len = text.len();
+        for (e, want) in order.iter().zip(&expected) {
+            if !self.on_target(cur) {
+                return Err(WriteError::FieldGone);
+            }
+            // Nothing to put in and nothing to take out (Delete would remove a character).
+            if e.start == e.end && e.replacement.is_empty() {
+                continue;
+            }
+            if !Self::select_exactly(cur, len, e.start, e.end, &e.original) {
+                return Err(WriteError::Failed("The app wouldn't select the words to change.".into()));
+            }
+            let want_text = String::from_utf16_lossy(want);
+            let range = ax_range(cur.window, len, e.start, e.end).ok_or(WriteError::FieldGone)?;
+            // Asked right before input goes out: still this field, in front, still these words selected
+            // (a click elsewhere in the field would move the input there).
+            let ready = || self.on_target(cur) && Self::selected_is(cur, range, &e.original);
+            if e.replacement.is_empty() || !paste {
+                if !ready() {
+                    return Err(WriteError::FieldGone);
+                }
+                *sent = true;
+                let ok = if e.replacement.is_empty() { post_key(cur.pid, KVK_DELETE, 0, None) } else { type_text(cur.pid, &e.replacement, || self.on_target(cur)) };
+                if !ok {
+                    // Focus moved away while typing: nothing more goes out.
+                    return Err(WriteError::FieldGone);
+                }
+            } else {
+                *sent = true;
+                paste_text(cur.pid, &e.replacement, ready, || Self::shows_now(cur, &want_text))?;
+            }
+            if !Self::settled(cur, &want_text).1 {
+                return Err(WriteError::Failed("The app changed the text differently than expected.".into()));
+            }
+            len = want.len();
+        }
+        Ok(())
+    }
 }
 
 impl TextAccess for AxTextAccess {
@@ -617,45 +981,44 @@ impl TextAccess for AxTextAccess {
         if !misplaced.is_empty() {
             return Err(WriteError::Unwritable(misplaced));
         }
-        if !cur.element.settable("AXSelectedTextRange") || !cur.element.settable("AXSelectedText") {
-            return Err(WriteError::Failed("This app doesn't let Yigly change its text yet.".into()));
-        }
-        let mut sent = false;
-        let mut failure = None;
-        for e in order {
-            let Some(range) = ax_range(cur.window, text.len(), e.start, e.end) else {
-                failure = Some(WriteError::Failed("The change is outside the text Yigly read.".into()));
-                break;
-            };
-            let Some(value) = range_value(range) else {
-                failure = Some(WriteError::Failed("The app didn't take the change.".into()));
-                break;
-            };
-            // Select the words, and only write once the app shows them selected.
-            if !cur.element.set("AXSelectedTextRange", &value) || cur.element.range("AXSelectedTextRange") != Some(range) {
-                failure = Some(WriteError::Failed("The app wouldn't select the words to change.".into()));
-                break;
-            }
-            sent = true;
-            if !cur.element.set("AXSelectedText", &CFString::new(&e.replacement).as_CFType()) {
-                failure = Some(WriteError::Failed("The app didn't take the change.".into()));
-                break;
-            }
-        }
-        let (shows, ok) = if sent { Self::settled(cur, after) } else { (None, false) };
-        match failure {
-            None if ok => Ok(WriteMethod::Native),
-            None => Err(super::after_failure(WriteError::Failed("The app changed the text differently than expected.".into()), sent, before, shows)),
-            Some(e) if sent => {
-                // Part of the change may be in the field: if a slow app took all of it after all,
-                // the write worked; else the caller keeps a way back from what it shows.
-                if ok {
-                    return Ok(WriteMethod::Native);
+        // Native first, then typed keys, then a paste (keys::write_methods); a later method runs
+        // only while the field still shows the text from before (keys::judge).
+        let replacements: Vec<&str> = edits.iter().map(|e| e.replacement.as_str()).collect();
+        let mut sent_any = false;
+        let mut last = WriteError::Failed("This app doesn't let Yigly change its text yet.".into());
+        for method in keys::write_methods(&replacements, secure_input_on()) {
+            if method != WriteMethod::Native {
+                // Secure Input may have come on since: keys would be hidden and a paste could land
+                // in a password prompt.
+                if secure_input_on() {
+                    let shows = Self::read_part(&cur.element, cur.window).map(|(t, _)| t);
+                    return Err(super::after_failure(WriteError::Failed("Secure Input is on (a password is being typed), so Yigly can't type or paste the change.".into()), sent_any, before, shows));
                 }
-                Err(super::after_failure(e, sent, before, shows))
+                log::info!("native write did not take; trying {method:?}");
             }
-            Some(e) => Err(e),
+            let mut sent = false;
+            let result = match method {
+                WriteMethod::Native => Self::write_native(cur, &text, &order, &mut sent),
+                WriteMethod::Typed => self.write_keys(cur, &text, &order, false, &mut sent),
+                WriteMethod::Clipboard | WriteMethod::SetValue => self.write_keys(cur, &text, &order, true, &mut sent),
+            };
+            sent_any |= sent;
+            // Part of the change may be in the field: if a slow app took all of it after all, the
+            // write worked.
+            let (shows, ok) = if sent { Self::settled(cur, after) } else { (Self::read_part(&cur.element, cur.window).map(|(t, _)| t), false) };
+            let ok = ok || shows.as_deref().is_some_and(|t| same_text(t, after));
+            let err = result.err().unwrap_or_else(|| WriteError::Failed("The app changed the text differently than expected.".into()));
+            let shows_before = shows.as_deref().is_some_and(|t| same_text(t, before));
+            match keys::judge(ok, shows_before) {
+                Next::Done => return Ok(method),
+                // The field is gone: nothing more goes out.
+                _ if err == WriteError::FieldGone => return Err(super::after_failure(err, sent_any, before, shows)),
+                Next::Fallback => last = err,
+                // Else the caller keeps a way back from what it shows.
+                Next::Stop => return Err(super::after_failure(err, sent_any, before, shows)),
+            }
         }
+        Err(last)
     }
 
     fn locate(&mut self, key: &str, text: &str, spots: &[(u32, usize, usize)]) -> Vec<(u32, Vec<Rect>)> {
@@ -707,16 +1070,34 @@ impl TextAccess for AxTextAccess {
         let cur = self.still_focused(key)?;
         Self::read_part(&cur.element, cur.window).map(|(t, _)| t)
     }
+
+    fn undo_last(&mut self, key: &str, now: &str, expected: &str) -> Result<WriteMethod, WriteError> {
+        let Some(cur) = self.still_focused(key) else { return Err(WriteError::FieldGone) };
+        self.focus_target(cur);
+        if !self.on_target(cur) {
+            return Err(WriteError::FieldGone);
+        }
+        if !post_command(cur.pid, KVK_ANSI_Z, 'z') {
+            return Err(WriteError::Failed("The app didn't take the undo.".into()));
+        }
+        let (shows, ok) = Self::settled(cur, expected);
+        keys::undo_result(ok, shows, now)
+    }
 }
 
-/// The app with process `pid`: its bundle id (lower case, the per-app switch's key) and its name.
-fn app_info(pid: Pid) -> AppInfo {
+/// The running app with process `pid`.
+fn running_app(pid: Pid) -> Option<objc2::rc::Retained<objc2_app_kit::NSRunningApplication>> {
     use objc2::rc::Retained;
     use objc2::{msg_send, ClassType};
     use objc2_app_kit::NSRunningApplication;
     // SAFETY: a class method that takes a pid_t and returns an autoreleased app or nil.
     let app: Option<Retained<NSRunningApplication>> = unsafe { msg_send![NSRunningApplication::class(), runningApplicationWithProcessIdentifier: pid] };
-    let Some(app) = app else { return AppInfo::default() };
+    app
+}
+
+/// The app with process `pid`: its bundle id (lower case, the per-app switch's key) and its name.
+fn app_info(pid: Pid) -> AppInfo {
+    let Some(app) = running_app(pid) else { return AppInfo::default() };
     let id = app.bundleIdentifier().map(|s| s.to_string().to_lowercase()).unwrap_or_default();
     let title = app.localizedName().map(|s| s.to_string()).unwrap_or_else(|| id.clone());
     AppInfo { id, title }
@@ -812,6 +1193,14 @@ mod tests {
         // An app without line information: one box for the whole spot.
         assert_eq!(split_by_lines(8, 23, |_| None, line_range), [(8, 23)]);
         assert_eq!(split_by_lines(8, 23, line_of, |_| None), [(8, 23)]);
+    }
+
+    #[test]
+    fn the_mouse_pointer_becomes_pixels_on_its_own_display() {
+        let displays = [(CgRect::new(0.0, 0.0, 1440.0, 900.0), 2.0), (CgRect::new(1440.0, -200.0, 1920.0, 1080.0), 1.0)];
+        assert_eq!(point_to_pixels(CgPoint { x: 100.5, y: 20.0 }, &displays), (201, 40));
+        assert_eq!(point_to_pixels(CgPoint { x: 1500.0, y: -150.0 }, &displays), (1500, -150));
+        assert_eq!(point_to_pixels(CgPoint { x: 3.0, y: 4.0 }, &[]), (3, 4));
     }
 
     #[test]
