@@ -88,6 +88,11 @@ struct SettingsView: View {
                     }
                     // Same screen as Android's Keyboard settings › AI buttons (A3).
                     NavigationLink("AI buttons") { AiButtonsView() }
+                    NavigationLink {
+                        GuidesView()
+                    } label: {
+                        SettingLabel("Guides", "Short videos and how to try Yigly")
+                    }
                     NavigationLink("Keyboard setup") {
                         List { KeyboardSetupSection() }
                             .navigationTitle("Keyboard setup")

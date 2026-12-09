@@ -1331,3 +1331,16 @@
 "Undo the assistant’s change" = "Undo the assistant’s change";
 "Voice typing" = "Voice typing";
 "To dictate, tap 🎤 below the keyboard. No 🎤? Switch to the iPhone keyboard with 🌐." = "To dictate, tap 🎤 below the keyboard. No 🎤? Switch to the iPhone keyboard with 🌐.";
+
+/* Settings › Guides (GuidesView; YiglyCore Guides; Android g_*). */
+"Guides" = "Guides";
+"Short videos and how to try Yigly" = "Short videos and how to try Yigly";
+"Opens Home: type in the box with the Yigly keyboard, then tap ✨ to check it." = "Opens Home: type in the box with the Yigly keyboard, then tap ✨ to check it.";
+"Videos" = "Videos";
+"Video guides in English and Tibetan are on the way." = "Video guides in English and Tibetan are on the way.";
+"Yigly in two minutes" = "Yigly in two minutes";
+"Set up the Yigly keyboard" = "Set up the Yigly keyboard";
+"Fix a sentence" = "Fix a sentence";
+"Change the tone" = "Change the tone";
+"Type Tibetan with Wylie" = "Type Tibetan with Wylie";
+"Yigly on your computer" = "Yigly on your computer";

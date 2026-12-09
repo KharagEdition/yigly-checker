@@ -153,6 +153,7 @@ final class LocalizationParityTests: XCTestCase {
         texts += ClipboardKeep.allCases.map(\.emptyClipboardText)
         // Titles SettingsView passes to its PercentSlider rows (shown with `L`).
         texts += ["Keyboard height", "Height in landscape", "Key text size"]
+        texts += Guides.all.map(\.title)
         let problems: [PersonalDictionary.Problem] = [.empty, .tooLong, .hasSpace, .mixedScript,
                                                       .unsupportedCharacter, .noLetter, .tooManySyllables, .listFull]
         texts += problems.map(DictionaryScreen.message(for:))

@@ -1334,3 +1334,16 @@
 "Undo the assistant’s change" = "ལག་རོགས་པས་བཟོས་པའི་འགྱུར་བ་ཕྱིར་ལྡོག";
 "Voice typing" = "སྐད་ཀྱིས་ཡི་གེ་འབྲི།";
 "To dictate, tap 🎤 below the keyboard. No 🎤? Switch to the iPhone keyboard with 🌐." = "སྐད་ཀྱིས་འབྲི་བར་མཐེབ་གཞོང་གི་འོག་གི་ 🎤 ལ་མནན། 🎤 མེད་ན་ 🌐 ཡིས་ iPhone ཡི་མཐེབ་གཞོང་ལ་བརྗེ།";
+
+/* Settings › Guides (GuidesView; YiglyCore Guides; Android g_*). */
+"Guides" = "ལམ་སྟོན།";
+"Short videos and how to try Yigly" = "བརྙན་ཐུང་དང་ Yigly ཚོད་ལྟ་སྟངས།";
+"Opens Home: type in the box with the Yigly keyboard, then tap ✨ to check it." = "Home ཁ་ཕྱེ་ནས་ Yigly མཐེབ་གཞོང་གིས་སྒམ་ནང་ཡི་གེ་འབྲི། དེ་རྗེས་བརྟག་དཔྱད་ཆེད་ ✨ ལ་མནན།";
+"Videos" = "བརྙན་འཕྲིན།";
+"Video guides in English and Tibetan are on the way." = "དབྱིན་ཡིག་དང་བོད་ཡིག་གི་བརྙན་འཕྲིན་ལམ་སྟོན་མྱུར་དུ་ཡོང་།";
+"Yigly in two minutes" = "སྐར་མ་གཉིས་ནང་ Yigly";
+"Set up the Yigly keyboard" = "Yigly མཐེབ་གཞུང་སྒྲིག་འགོད།";
+"Fix a sentence" = "ཚིག་གྲུབ་བཅོས།";
+"Change the tone" = "བརྗོད་སྟངས་བསྒྱུར།";
+"Type Tibetan with Wylie" = "Wylie ཡིས་བོད་ཡིག་འབྲི།";
+"Yigly on your computer" = "ཁྱེད་ཀྱི་གློག་ཀླད་ཐོག་ Yigly";
