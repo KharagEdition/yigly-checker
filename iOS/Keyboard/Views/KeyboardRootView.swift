@@ -351,7 +351,13 @@ private struct KeyButton: View {
         return model.label(for: key)
     }
 
+    /// "Borderless keys": letter keys have no key shape, only a press highlight (as Android).
+    private var borderless: Bool { model.borderlessKeys && key.style == .character && !isActive }
+
     private var fill: Color {
+        if borderless {
+            return pressed && (!showsPreview || !press.previewVisible) ? .functionKey : .clear
+        }
         if isActive { return .characterKey }
         switch key.style {
         // A character key under its preview balloon keeps its color; the balloon covers it.
@@ -364,7 +370,7 @@ private struct KeyButton: View {
 
     var body: some View {
         Text(title)
-            .font(.system(size: key.style == .character && key.label.count <= 2 ? 23 : 16))
+            .font(.system(size: (key.style == .character && key.label.count <= 2 ? 23 : 16) * model.keyTextScale))
             .lineLimit(1)
             .minimumScaleFactor(0.5)
             .foregroundColor(key.style == .primary ? .onYigly : .keyText)
@@ -372,7 +378,7 @@ private struct KeyButton: View {
             .background(
                 RoundedRectangle(cornerRadius: 6)
                     .fill(fill)
-                    .shadow(color: .keyShadow, radius: 0, x: 0, y: 1)
+                    .shadow(color: borderless ? .clear : .keyShadow, radius: 0, x: 0, y: 1)
             )
             .background(
                 GeometryReader { geo in

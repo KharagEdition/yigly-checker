@@ -2,7 +2,10 @@ import Foundation
 
 /// Text copied while the keyboard was in use, newest first, for the 📋 page (Android's
 /// `ClipboardHistory`, same limits). Kept on the phone only. Like Gboard, an item is dropped an
-/// hour after it was copied unless it is pinned, so passwords and codes don't stay around.
+/// hour after it was copied unless it is pinned, so passwords and codes don't stay around; the user
+/// may choose a day or "until deleted" instead (`KeyboardSettings.clipboardKeep`) and how many
+/// unpinned items are kept (`KeyboardSettings.clipboardLimit`, default 25). Both are read on each
+/// access, so a shorter time or a lower limit chosen in the app applies the next time the list is read.
 ///
 /// Copied text is other apps' text, so it is stored like the check history (`HistoryStore`): in
 /// its own JSON file in the App Group, not in `UserDefaults`, with complete data protection
@@ -24,16 +27,20 @@ public final class ClipboardHistory: @unchecked Sendable {
 
     public static let shared = ClipboardHistory(fileURL: ClipboardHistory.defaultFileURL())
 
-    public static let maxItems = 20
     public static let maxLength = 5_000
-    public static let expiry: TimeInterval = 60 * 60
+    /// The default keep time (one hour).
+    public static let expiry: TimeInterval = ClipboardKeep.hour.seconds!
 
     public let fileURL: URL
+    private let settings: KeyboardSettings
     private let now: () -> Date
     private let lock = NSLock()
 
-    public init(fileURL: URL, now: @escaping () -> Date = Date.init) {
+    /// `defaults` holds the keep time and limit chosen in the app (the App Group defaults).
+    public init(fileURL: URL, defaults: UserDefaults = KeyboardSettings.sharedDefaults,
+                now: @escaping () -> Date = Date.init) {
         self.fileURL = fileURL
+        self.settings = KeyboardSettings(defaults: defaults)
         self.now = now
     }
 
@@ -61,9 +68,8 @@ public final class ClipboardHistory: @unchecked Sendable {
         update { existing in
             let pinned = existing.first { $0.text == clipped }?.pinned ?? false
             let rest = existing.filter { $0.text != clipped }
-            let unpinned = Array(rest.filter { !$0.pinned }.prefix(Self.maxItems - 1))
-            return [Item(text: clipped, time: self.now().timeIntervalSince1970, pinned: pinned)]
-                + rest.filter(\.pinned) + unpinned
+            return self.keep([Item(text: clipped, time: self.now().timeIntervalSince1970, pinned: pinned)]
+                + rest.filter(\.pinned) + rest.filter { !$0.pinned })
         }
     }
 
@@ -76,7 +82,15 @@ public final class ClipboardHistory: @unchecked Sendable {
         update { $0.filter { $0.text != text } }
     }
 
-    /// Deletes everything, pinned items too: clipboard history turned off, or sign-out.
+    /// Deletes expired unpinned items, and the oldest unpinned ones over the limit, from storage.
+    /// Called when the keep time or the limit changes in the app; reading `items` does it too.
+    public func pruneExpired() {
+        lock.lock(); defer { lock.unlock() }
+        _ = load()
+    }
+
+    /// Deletes everything, pinned items too: clipboard history turned off, "Clear all" in
+    /// Settings, or sign-out.
     public func clearAll() {
         lock.lock(); defer { lock.unlock() }
         ProtectedFile.delete(fileURL)
@@ -88,7 +102,16 @@ public final class ClipboardHistory: @unchecked Sendable {
     }
 
     private func isLive(_ item: Item) -> Bool {
-        item.pinned || now().timeIntervalSince1970 - item.time < Self.expiry
+        guard !item.pinned, let expiry = settings.clipboardKeep.seconds else { return true }
+        return now().timeIntervalSince1970 - item.time < expiry
+    }
+
+    /// Pinned items, then the newest unpinned ones up to the limit, newest first. Sorted by time,
+    /// not stored order: an item unpinned in place must not push a newer clip out.
+    private func keep(_ items: [Item]) -> [Item] {
+        let live = items.filter(isLive)
+        let unpinned = live.filter { !$0.pinned }.sorted { $0.time > $1.time }.prefix(settings.clipboardLimit)
+        return live.filter(\.pinned) + unpinned
     }
 
     /// Reads, changes and writes under the lock. Does nothing while the file can't be read, so a
@@ -99,8 +122,8 @@ public final class ClipboardHistory: @unchecked Sendable {
         save(change(list))
     }
 
-    /// The stored items without the expired ones, which are also deleted from storage right away,
-    /// so copied text never stays on the phone longer than the hour the Settings text promises.
+    /// The stored items without the expired ones (and those over the limit), which are also deleted
+    /// from storage right away, so copied text never stays on the phone longer than Settings promises.
     /// nil if the file exists but can't be read; a damaged file is deleted and counts as empty.
     private func load() -> [Item]? {
         switch ProtectedFile.read(fileURL) {
@@ -113,7 +136,7 @@ public final class ClipboardHistory: @unchecked Sendable {
                 ProtectedFile.delete(fileURL)
                 return []
             }
-            let live = all.filter(isLive)
+            let live = keep(all)
             if live.count != all.count { save(live) }
             return live
         }
