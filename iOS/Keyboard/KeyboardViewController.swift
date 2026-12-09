@@ -116,6 +116,17 @@ final class KeyboardViewController: UIInputViewController, KeyboardHost {
         model.refresh()
     }
 
+    /// Landscape has its own height setting (Settings › Size).
+    override func viewWillLayoutSubviews() {
+        super.viewWillLayoutSubviews()
+        let screen = view.window?.windowScene?.screen.bounds ?? UIScreen.main.bounds
+        let landscape = screen.width > screen.height
+        if model.landscape != landscape {
+            model.landscape = landscape
+            updateHeight()
+        }
+    }
+
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
         super.traitCollectionDidChange(previousTraitCollection)
         applyTheme()

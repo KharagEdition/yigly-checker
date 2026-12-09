@@ -51,15 +51,26 @@ final class KeyboardModel: ObservableObject {
     @Published var showingClipboard = false { didSet { sizingChanged() } }
     @Published private(set) var clipboardItems: [ClipboardHistory.Item] = []
     @Published private(set) var recentEmoji: [String] = []
+    /// The remembered skin tone for hand and person emoji (K6).
+    @Published private(set) var skinTone: EmojiSkinTone = .default
     /// nil when clipboard history is off in the app or the keyboard has no Full Access.
     private(set) var clipboard: ClipboardHistory?
     /// The field is a password, code, card or other private field: the 📋 page shows no items,
     /// the pasteboard isn't read and nothing is pasted from the list (`FieldPrivacy.mayUseClipboard`).
     @Published private(set) var clipboardBlocked = false
+    /// How long the 📋 list keeps a clip (Settings), for the empty page's text.
+    @Published private(set) var clipboardKeep: ClipboardKeep = .hour
 
     // Display settings, re-read each time the keyboard appears (`applySettings`).
     @Published private(set) var numberRow = false { didSet { sizingChanged() } }
-    @Published private(set) var keyboardHeight: KeyboardHeight = .normal { didSet { sizingChanged() } }
+    /// Key height in percent, portrait and landscape (Settings › Size).
+    @Published private(set) var keyboardHeight = KeyboardHeight.defaultPercent { didSet { sizingChanged() } }
+    @Published private(set) var landscapeHeight = KeyboardHeight.defaultPercent { didSet { sizingChanged() } }
+    /// The screen is wider than tall; set by the view controller on layout.
+    @Published var landscape = false { didSet { if landscape != oldValue { sizingChanged() } } }
+    /// Key label size (1 = the default) and letter keys without a key shape.
+    @Published private(set) var keyTextScale: Double = 1
+    @Published private(set) var borderlessKeys = false
     /// The one-tap AI buttons the user chose for the bar (K1), in order.
     @Published private(set) var aiButtons: [AiAction] = AiBar.defaultButtons
     /// What the current field allows, as of the last `refresh` (the bar hides the AI buttons in private fields).
@@ -127,17 +138,22 @@ final class KeyboardModel: ObservableObject {
     /// Without Full Access iOS hides the App Group, so the defaults apply.
     func applySettings() {
         recentEmoji = settings.recentEmoji
+        skinTone = settings.emojiSkinTone
         if !settings.clipboardHistory {
             // Off clears the list, as on Android.
             ClipboardHistory.shared.clearAll()
             clipboard = nil
         } else {
             clipboard = host?.hasFullAccess == true ? ClipboardHistory.shared : nil
-            _ = clipboard?.items  // deletes items older than an hour each time the keyboard appears
+            clipboard?.pruneExpired()  // deletes expired items each time the keyboard appears
         }
+        clipboardKeep = settings.clipboardKeep
         if showingClipboard { refreshClipboard() }
         numberRow = settings.numberRow
         keyboardHeight = settings.keyboardHeight
+        landscapeHeight = settings.landscapeHeight
+        keyTextScale = Double(settings.keyTextSize) / 100
+        borderlessKeys = settings.borderlessKeys
         press.previewVisible = settings.keyPreview
         aiButtons = settings.aiBarButtons
     }
@@ -216,7 +232,7 @@ final class KeyboardModel: ObservableObject {
 
     /// The keyboard's heights for what is on screen now (same rules as Android, in YiglyCore).
     var sizing: KeyboardSizing {
-        KeyboardSizing(height: keyboardHeight, numberRow: numberRow, pageRows: rows.count,
+        KeyboardSizing(scale: Double(landscape ? landscapeHeight : keyboardHeight) / 100, numberRow: numberRow, pageRows: rows.count,
                        pageHasNumberRow: topRowIsNumberRow, letterPageRows: letterPageRows, body: content)
     }
 
@@ -302,8 +318,17 @@ final class KeyboardModel: ObservableObject {
         engine.insertLiteral(emoji)
         guard fieldPrivacy.mayRememberEmoji else { sync(); return }
         settings.useEmoji(emoji)
-        recentEmoji = Array(([emoji] + recentEmoji.filter { $0 != emoji }).prefix(KeyboardSettings.recentEmojiLimit))
+        recentEmoji = Array(([emoji] + recentEmoji.filter { !EmojiSkinTone.sameEmoji($0, emoji) })
+            .prefix(KeyboardSettings.recentEmojiLimit))
         sync()
+    }
+
+    /// A tone chosen from the long-press strip on `emoji`: remembered for every hand and person
+    /// emoji, and `emoji` is typed in it (as Android).
+    func chooseSkinTone(_ emoji: String, _ tone: EmojiSkinTone) {
+        skinTone = tone
+        settings.emojiSkinTone = tone
+        insertEmoji(EmojiSkinTone.apply(emoji, tone))
     }
 
     /// Opens or closes the clipboard page. Opening it picks up what was copied since last time:
