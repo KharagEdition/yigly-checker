@@ -1471,3 +1471,17 @@
 
 /* Home tile lock (VoiceOver): Free extra words used up */
 "Locked for today" = "Locked for today";
+
+/* ── Sign-in header (F6) ── */
+
+/* Sign-in headline (same as Android) */
+"Write Tibetan with confidence" = "Write Tibetan with confidence";
+
+/* Sign-in subtitle (same as Android) */
+"Yigly checks spelling, grammar and tone in every app you type in." = "Yigly checks spelling, grammar and tone in every app you type in.";
+
+/* Sign-in preview card label */
+"Demo message" = "Demo message";
+
+/* Sign-in preview: the kind of mistake the pill found */
+"Punctuation" = "Punctuation";
