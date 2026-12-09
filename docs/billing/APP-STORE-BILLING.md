@@ -52,7 +52,7 @@ account.
    account deletion clears the uid (as #422 does for Play).
 3. `POST /v1/billing/apple/verify` (auth, own rate limit) with
    `{ signedTransaction, appAccountToken }` → `verifyTransaction` → check token → bind → grant
-   → `200 { premiumGrantUntil }`. Errors: `400 INVALID_TRANSACTION`, `403 ACCOUNT_MISMATCH`,
+   → `200 { success, data: { plan, premiumGrantUntil } }`. Errors: `400 INVALID_TRANSACTION`, `403 ACCOUNT_MISMATCH`,
    `409 PURCHASE_BELONGS_TO_OTHER_ACCOUNT`, `503 BILLING_NOT_CONFIGURED` (no `APPLE_BUNDLE_ID`).
 4. `POST /v1/billing/apple/notifications` (no auth: Apple's signature is the auth) →
    `verifyNotification` → look up the owner by `originalTransactionId` → `entitlementFrom` → update
