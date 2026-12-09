@@ -248,6 +248,26 @@ public final class APIClient: @unchecked Sendable {
         return response.documents.sorted { $0.lastEdited > $1.lastEdited }
     }
 
+    /// GET /v1/documents/:id: one document with its whole text (the editor opens it).
+    public func document(id: String) async throws -> SavedDocument {
+        let response: DocumentResponse = try await get("documents/\(id)")
+        return response.document
+    }
+
+    /// POST /v1/documents: a new document. A blank title is sent as "Untitled document" (the
+    /// server needs one), as Android and the website do (`DocumentRequest`).
+    public func createDocument(title: String, content: String) async throws -> SavedDocument {
+        let response: DocumentResponse = try await send(
+            "documents", body: CreateDocumentBody(title: DocumentRequest.createTitle(title), content: content))
+        return response.document
+    }
+
+    /// PATCH /v1/documents/:id. A blank title is left out, so the saved one is kept.
+    public func updateDocument(id: String, title: String, content: String) async throws {
+        let body = UpdateDocumentBody(title: DocumentRequest.updateTitle(title), content: content)
+        try await performNoContent("documents/\(id)", method: "PATCH", payload: try encoder.encode(body))
+    }
+
     /// DELETE /v1/documents/:id
     public func deleteDocument(id: String) async throws {
         try await performNoContent("documents/\(id)", method: "DELETE")
