@@ -51,6 +51,8 @@ final class KeyboardModel: ObservableObject {
     @Published var showingClipboard = false { didSet { sizingChanged() } }
     @Published private(set) var clipboardItems: [ClipboardHistory.Item] = []
     @Published private(set) var recentEmoji: [String] = []
+    /// The remembered skin tone for hand and person emoji (K6).
+    @Published private(set) var skinTone: EmojiSkinTone = .default
     /// nil when clipboard history is off in the app or the keyboard has no Full Access.
     private(set) var clipboard: ClipboardHistory?
     /// The field is a password, code, card or other private field: the 📋 page shows no items,
@@ -129,6 +131,7 @@ final class KeyboardModel: ObservableObject {
     /// Without Full Access iOS hides the App Group, so the defaults apply.
     func applySettings() {
         recentEmoji = settings.recentEmoji
+        skinTone = settings.emojiSkinTone
         if !settings.clipboardHistory {
             // Off clears the list, as on Android.
             ClipboardHistory.shared.clearAll()
@@ -268,8 +271,17 @@ final class KeyboardModel: ObservableObject {
         engine.insertLiteral(emoji)
         guard fieldPrivacy.mayRememberEmoji else { sync(); return }
         settings.useEmoji(emoji)
-        recentEmoji = Array(([emoji] + recentEmoji.filter { $0 != emoji }).prefix(KeyboardSettings.recentEmojiLimit))
+        recentEmoji = Array(([emoji] + recentEmoji.filter { !EmojiSkinTone.sameEmoji($0, emoji) })
+            .prefix(KeyboardSettings.recentEmojiLimit))
         sync()
+    }
+
+    /// A tone chosen from the long-press strip on `emoji`: remembered for every hand and person
+    /// emoji, and `emoji` is typed in it (as Android).
+    func chooseSkinTone(_ emoji: String, _ tone: EmojiSkinTone) {
+        skinTone = tone
+        settings.emojiSkinTone = tone
+        insertEmoji(EmojiSkinTone.apply(emoji, tone))
     }
 
     /// Opens or closes the clipboard page. Opening it picks up what was copied since last time:

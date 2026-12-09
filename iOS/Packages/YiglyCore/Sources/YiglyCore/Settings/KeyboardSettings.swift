@@ -22,6 +22,8 @@ public struct KeyboardSettings: @unchecked Sendable {
         public static let clipboardHistory = "clipboardHistoryEnabled"
         /// The Tibetan grammar rules read the field while typing (`TypingRules`).
         public static let checkWhileTyping = "checkWhileTyping"
+        /// The skin tone of hand and person emoji (K6); same key and values as Android.
+        public static let emojiSkinTone = "emojiSkinTone"
         // Clipboard choices (K3), read by `ClipboardHistory`; same keys and values as Android.
         public static let clipboardKeep = "clipboardKeep"
         public static let clipboardLimit = "clipboardLimit"
@@ -189,9 +191,15 @@ public struct KeyboardSettings: @unchecked Sendable {
         }
     }
 
-    /// Puts `emoji` first in the recent list.
+    /// Puts `emoji` first in the recent list (the same emoji in another skin tone is replaced).
     public func useEmoji(_ emoji: String) {
-        recentEmoji = [emoji] + recentEmoji.filter { $0 != emoji }
+        recentEmoji = [emoji] + recentEmoji.filter { !EmojiSkinTone.sameEmoji($0, emoji) }
+    }
+
+    /// The skin tone hand and person emoji are drawn and typed in (long-press one to change it).
+    public var emojiSkinTone: EmojiSkinTone {
+        get { EmojiSkinTone(raw: defaults.string(forKey: Key.emojiSkinTone)) }
+        nonmutating set { defaults.set(newValue.rawValue, forKey: Key.emojiSkinTone) }
     }
 
     /// Portrait key height, in percent of the default (`KeyboardHeight.min`–`max`).
