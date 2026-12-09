@@ -111,6 +111,9 @@ const envSchema = z.object({
   // The honorific (ཞེ་ས།) converter. Off until a native speaker approves its prompt and test set
   // (docs/ai-models/HONORIFIC-CONVERTER-REVIEW.md): 403 FEATURE_NOT_AVAILABLE. 'true' turns it on.
   AI_HONORIFIC_ENABLED: z.string().transform(val => val === 'true').default('false'),
+  // The new plans and units allowance (docs/billing/PAYMENTS-PLAN.md §8, domain/allowance.ts). Off until
+  // web checkout works in test mode; while off, the old word limits (domain/plans.ts) apply unchanged.
+  NEW_PLANS_ENABLED: z.string().transform(val => val === 'true').default('false'),
   // Kill switch for the Tibetan checklist added to the grammar prompt (honorific words, ergative).
   TIBETAN_PROMPT_HINTS_ENABLED: z.string().transform(val => val !== 'false').default('true'),
   // Pause between attempts inside the chain, in ms (kept tiny; tests set it to 0).

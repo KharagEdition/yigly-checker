@@ -10,6 +10,10 @@
  *
  * Defaults live here; `config/settings.wordLimits` in Firestore can override any field
  * without a redeploy. Pure module: no database imports.
+ *
+ * The new plans (docs/billing/PAYMENTS-PLAN.md §8) replace the word limits above with a units
+ * allowance per language (domain/allowance.ts) while `NEW_PLANS_ENABLED` is on. Characters per request,
+ * the plans themselves and Premium's fair use still come from here.
  */
 
 import type { FairUseLimits } from './fair-use';
