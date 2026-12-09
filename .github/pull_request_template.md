@@ -2,7 +2,8 @@
 Fill in every section. Rules: docs/engineering/PR-RULES.md
 Feature and fix PRs go into `develop` (no CI runs for them, so the reviewer is the check).
 The `develop → main` release PR: this description is the release note. List the PRs released,
-the risk and the rollback, and paste the "Local gate: PASS" line (PR Rules checks for it).
+the risk and the rollback. If it changes Desktop/, also paste the "Local gate: PASS" line
+(CI does not test Desktop, so PR Rules checks for it).
 -->
 
 ## Why
@@ -21,7 +22,8 @@ TODO
 <!-- Tests added/changed and what they prove. Manual checks (device, screenshot, preview URL).
      If no tests: label `no-tests-needed` and say why here.
      App code changed? CI does not run for a PR into develop: run `bash .github/scripts/pr-gate.sh local` and
-     paste the "Local gate: PASS — <commit> ..." line it prints (PR Rules checks for it on the release PR; re-run after each push). -->
+     paste the "Local gate: PASS — <commit> ..." line it prints; re-run after each push.
+     Release PR: only needed when Desktop/ changed. -->
 TODO
 
 ## Security & privacy

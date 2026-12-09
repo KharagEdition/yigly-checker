@@ -4,9 +4,9 @@
 #
 # Used by .github/workflows/pr-gate.yml and by people/agents locally:
 #   bash .github/scripts/pr-gate.sh local            # every check for the areas you changed, against
-#                                                    # origin/main; prints the "Local gate: PASS" line
-#                                                    # the promotion PR (develop -> main) must carry
-#                                                    # (PR-RULES.md §8)
+#                                                    # origin/main; prints the "Local gate: PASS" line,
+#                                                    # which a promotion PR (develop -> main) that
+#                                                    # changes Desktop must carry (PR-RULES.md §8)
 #   bash .github/scripts/pr-gate.sh areas BASE HEAD  # which parts of the repo changed
 #   bash .github/scripts/pr-gate.sh body             # PR description (reads $PR_BODY)
 #   bash .github/scripts/pr-gate.sh tests BASE HEAD  # source changed => tests changed
@@ -100,7 +100,7 @@ cmd_areas() {
 # ---------- PR description ----------
 # Release model (2026-12-09): feature and fix PRs go into `develop` and run no CI at all; the only PR
 # CI judges is the promotion PR develop -> main (or a hotfix/* PR into main). Its description is the
-# release note: it must exist, and when app code changed it must carry the local-gate receipt below.
+# release note: it must exist, and when Desktop changed it must carry the local-gate receipt below.
 # The per-feature template sections (Why, Risk & rollback, Security & privacy, AI-authored) are no
 # longer enforced here: `/pr-check` fills them in on the feature PRs, which nothing in CI reads.
 cmd_body() {
@@ -111,7 +111,7 @@ cmd_body() {
     fail "PR description is empty" \
       "The pull request has no description." \
       "This is the release note: it says what ships to production, how it was tested and how to undo it." \
-      "Edit the PR and describe what is released (the merged PRs), the risk and the rollback, and paste the 'Local gate: PASS' line (see .github/pull_request_template.md)."
+      "Edit the PR and describe what is released (the merged PRs), the risk and the rollback (see .github/pull_request_template.md)."
     return
   fi
   check_receipt "$body"
@@ -120,20 +120,22 @@ cmd_body() {
 }
 
 # Local gate receipt. CI tests every area on the promotion PR except Desktop (a Windows runner bills
-# double on the free plan), and the author runs the full set, Desktop included, on their own
-# machine. The proof is the receipt line `pr-gate.sh local` prints on a pass, pasted into the
-# description. It is trust-based, like a signed-off checklist: a reviewer can ask for the full output.
+# double on the free plan), so only a PR that changes Desktop needs proof from the author's machine:
+# the receipt line `pr-gate.sh local` prints on a pass, pasted into the description. Asking for it on
+# every release meant installing every toolchain (Rust, NDK, Playwright) to repeat what CI was about
+# to run (2026-12-09). It is trust-based, like a signed-off checklist: a reviewer can ask for the output.
 # Needs $BASE and $HEAD (set by pr-rules.yml); without them (a local `body` run) it is skipped.
 RECEIPT_RE='Local gate: PASS [^0-9a-f]*([0-9a-f]{7,40})'
 check_receipt() {
   local body=$1 areas sha
   [ -n "${BASE:-}" ] && [ -n "${HEAD:-}" ] || return 0
-  areas=$(GITHUB_OUTPUT='' cmd_areas "$BASE" "$HEAD" | grep '=true$' | grep -v '^ci=' | cut -d= -f1 | tr '\n' ' ')
-  [ -n "$areas" ] || return 0
+  areas=$(GITHUB_OUTPUT='' cmd_areas "$BASE" "$HEAD")
+  # Here-string, not a pipe: `grep -q` can close a pipe early, which pipefail reads as "no match".
+  grep -qx 'desktop=true' <<<"$areas" || return 0
   if [[ ! $body =~ $RECEIPT_RE ]]; then
     fail "No local gate result in the PR description" \
-      "This PR changes app code (${areas% }) but the description has no 'Local gate: PASS — <commit>' line." \
-      "The promotion PR must show that the full local gate passed on the head commit. CI covers every area except Desktop (Windows minutes bill double), so the local run is the only place Desktop is tested before release." \
+      "This PR changes the Desktop app but the description has no 'Local gate: PASS — <commit>' line." \
+      "CI covers every area except Desktop (Windows minutes bill double), so the local run is the only place Desktop is tested before release." \
       "Run 'bash .github/scripts/pr-gate.sh local' on develop until it passes, then paste the 'Local gate: PASS — ...' line it prints into the description."
     return 0
   fi
@@ -244,7 +246,7 @@ gate_base() {
   esac
 }
 
-# The line the PR description must carry (check_receipt). Only on a pass, and only for committed
+# The line check_receipt looks for. Only on a pass, and only for committed
 # code: a result for files that were never committed proves nothing about the PR.
 print_receipt() {
   local areas

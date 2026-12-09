@@ -249,7 +249,7 @@ problems=$(
 result "AI review skips drafts, fork PRs and Dependabot PRs" "$problems"
 
 # The promotion PR runs the tests of every area it changes, once, on Linux. Desktop (a Windows runner)
-# is tested in the author's local gate and proven by the receipt line PR Rules asks for.
+# is tested in the author's local gate and, when it changed, proven by the receipt line PR Rules asks for.
 problems=$(
   for job in backend web android ios extension analytics; do
     cond=$(awk -v j="  $job:" '$0 == j { inj = 1; next } inj && /^    if:/ { print; exit }' "$gate")
@@ -260,6 +260,24 @@ problems=$(
   grep -qF 'HEAD: ${{ github.event.pull_request.head.sha }}' "$WF/pr-rules.yml" || echo "pr-rules.yml: the description check needs HEAD to check the local gate line"
 )
 result "PR Gate: every changed area is tested on Linux; Desktop is covered by the local gate line" "$problems"
+
+# Actions minutes (2026-12-09): `playwright install --with-deps` ran apt-get on every run and once spent
+# 12 minutes on a slow Ubuntu mirror. Only the browser is downloaded, and a stall fails fast.
+extension_job=$(awk '$0 == "  extension:" { inj = 1; print; next } inj && /^  [a-z_-]+:$/ { exit } inj' "$gate")
+problems=$(
+  grep -v '^ *#' <<<"$extension_job" | grep -qF -- '--with-deps' && echo "pr-gate.yml: the extension job must not install system packages on every run"
+  [ "$(grep -cE '^        timeout-minutes: [0-9]+$' <<<"$extension_job")" -ge 2 ] || echo "pr-gate.yml: the browser install and the e2e steps each need timeout-minutes"
+)
+result "Extension e2e: no apt-get on every run, and a stalled step fails fast" "$problems"
+
+# Actions minutes (2026-12-09): compiling harper-core from scratch was about 6 of the Android job's 9
+# minutes. The release build on main saves the cache that the next release PR restores.
+problems=$(
+  for f in "$gate" "$WF/_android.yml"; do
+    grep -qF 'uses: actions/cache@' "$f" && grep -qF 'Android/harper-native/target' "$f" || echo "$(basename "$f"): does not cache the Rust build (Android/harper-native/target)"
+  done
+)
+result "Android builds reuse the compiled Rust code" "$problems"
 
 # Dependabot PRs go into develop, which runs no workflow, so they cost no Actions minutes.
 dep=.github/dependabot.yml

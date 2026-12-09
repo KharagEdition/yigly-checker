@@ -94,9 +94,10 @@ Rules:
 nothing in CI reads it, so the reviewer (a human, or an AI plus a human approval) is the check.
 
 The `develop → main` PR is the **release note**. Its description lists the PRs being released
-(`git log --merges origin/main..origin/develop`), the risk, how to roll back, and the
-`Local gate: PASS — <commit>` line. PR Rules fails it when the description is empty or, for app
-code, when that line is missing, and warns when the line names an older commit than the PR's head.
+(`git log --merges origin/main..origin/develop`), the risk and how to roll back. A release that
+changes `Desktop/` also carries the `Local gate: PASS — <commit>` line, because CI does not test
+Desktop. PR Rules fails it when the description is empty or that line is missing for a Desktop
+change, and warns when the line names an older commit than the PR's head.
 Dependabot writes its own description, so the empty check is skipped for it.
 
 ## 6. Dependencies
@@ -165,8 +166,9 @@ its summary into the PR.
 
 **2. Release: open `develop → main` as a draft, mark it ready once.**
 
-1. On `develop`, run `bash .github/scripts/pr-gate.sh local` until it passes (it compares with
-   `origin/main`, so it covers everything being released, Desktop included).
+1. Only when the release changes `Desktop/`: on `develop`, run `bash .github/scripts/pr-gate.sh local`
+   until it passes (it compares with `origin/main`) and paste its line into the description. CI
+   tests every other area, so there is nothing else to install or run for a release.
 2. `gh pr create --draft --base main --head develop`, with the release note in the description (§5).
    A change under `.github/`, `.gitleaks.toml`, `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md` or
    `docs/engineering/` needs the `gate-change` label.
