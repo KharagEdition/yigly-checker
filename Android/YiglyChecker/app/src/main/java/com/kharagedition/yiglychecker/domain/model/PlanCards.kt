@@ -38,6 +38,13 @@ data class PlanUsage(
     val showCompare: Boolean
 )
 
+/**
+ * The plain "Go to our website to upgrade to Premium." line (docs/billing/PAYMENTS-PLAN.md §2): only for
+ * accounts that can upgrade, and only while Play billing is off. Google Play allows it for an app that sells
+ * nothing in-app, as text without a link; with billing on the app sells in-app and the line must not show.
+ */
+fun PlanUsage.showsWebsiteUpgradeNote(billingEnabled: Boolean): Boolean = !billingEnabled && showUpgrade
+
 private fun fraction(left: Int, limit: Int): Float =
     if (limit <= 0) 0f else (left.toFloat() / limit).coerceIn(0f, 1f)
 

@@ -107,8 +107,8 @@ class AccountDeletionTest {
     }
 
     @Test
-    fun `upgrade goes to the website's pricing and support has one address, as on iOS`() {
-        assertEquals("https://yiglychecker.kharagedition.com/#pricing", AppConstant.PricingUrl)
+    fun `support has one address, as on iOS`() {
+        // Upgrade no longer opens the website's pricing: it opens the in-app price page (AppLinksTest).
         assertEquals("support@yiglychecker.com", AppConstant.SUPPORT_EMAIL)
     }
 }

@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The in-app price page. Same keys as values/strings_billing.xml. Needs a native speaker's review. -->
+<resources>
+    <string name="plans_title">Premium ལ་རིམ་སྤོར།</string>
+    <string name="plans_help">མཁོ་མངགས་སྐོར་གྱི་རོགས་རམ།</string>
+    <string name="plans_heading">Premium གྱིས་དེ་བས་མང་བ་བྱེད།</string>
+    <string name="plans_sub">Free ནི་རྟག་ཏུ་རིན་མེད་ཡིན། Premium གྱིས་ AI རོགས་རམ་དེ་བས་མང་བ་དང་། རང་བཞིན་དུ་བསྒྱུར། ཚིག་མཛོད་ཆེ་བ་བཅས་ཁྱེད་ཀྱིས་ནང་འཛུལ་བྱེད་པའི་སྒྲིག་ཆས་ཚང་མར་སྤྲོད།</string>
+
+    <string name="plans_yearly">ལོ་རེ།</string>
+    <string name="plans_monthly">ཟླ་རེ།</string>
+    <string name="plans_a_year">ལོ་རེར</string>
+    <string name="plans_a_month">ཟླ་རེར</string>
+    <string name="plans_per_month_of_yearly">ཟླ་རེར་ %1$s ལོ་རེར་ཐེངས་གཅིག་སྤྲོད།</string>
+    <string name="plans_save">%1$d%% གྲོན་ཆུང་།</string>
+
+    <string name="plans_intro_price">ཐོག་མའི་ %2$s རིང་ %1$s</string>
+    <string name="plans_intro_free">ཐོག་མའི་ %1$s རིང་རིན་མེད།</string>
+
+    <plurals name="plans_days">
+        <item quantity="other">ཉིན་ %d</item>
+    </plurals>
+    <plurals name="plans_weeks">
+        <item quantity="other">གཟའ་འཁོར་ %d</item>
+    </plurals>
+    <plurals name="plans_months">
+        <item quantity="other">ཟླ་བ་ %d</item>
+    </plurals>
+    <plurals name="plans_years">
+        <item quantity="other">ལོ་ %d</item>
+    </plurals>
+
+    <string name="plans_billing">དེ་རིང་ %1$s སྤྲོད་དགོས། ཁྱེད་ཀྱིས་མཚམས་མ་བཅད་བར་དུ་ %2$s %1$s རང་འགུལ་གྱིས་བསྐྱར་གསོ་བྱེད། Google Play ནང་དུས་ནམ་ཡིན་རུང་མཚམས་འཇོག་ཐུབ།</string>
+    <string name="plans_billing_intro">དེ་རིང་ %1$s སྤྲོད་དགོས། ཐོག་མའི་ %2$s རྗེས་ཁྱེད་ཀྱིས་མཚམས་མ་བཅད་བར་དུ་ %4$s %3$s རང་འགུལ་གྱིས་བསྐྱར་གསོ་བྱེད། Google Play ནང་དུས་ནམ་ཡིན་རུང་མཚམས་འཇོག་ཐུབ།</string>
+    <string name="plans_billing_trial">ཐོག་མའི་ %1$s རིང་རིན་མེད། དེ་རྗེས་ཁྱེད་ཀྱིས་མཚམས་མ་བཅད་བར་དུ་ %3$s %2$s རང་འགུལ་གྱིས་བསྐྱར་གསོ་བྱེད། རིན་མེད་དུས་ཚོད་མ་རྫོགས་གོང་ Google Play ནང་མཚམས་བཅད་ན་རིན་གང་ཡང་སྤྲོད་མི་དགོས།</string>
+
+    <string name="plans_button">%2$s %1$s ལ་མཁོ་མངགས་བྱེད།</string>
+    <string name="plans_button_intro">དེ་རིང་ %1$s ལ་མཁོ་མངགས་བྱེད།</string>
+    <string name="plans_button_trial">རིན་མེད་འགོ་འཛུགས།</string>
+
+    <string name="plans_terms">ཆ་རྐྱེན།</string>
+    <string name="plans_privacy">གསང་བ།</string>
+    <string name="plans_restore">ཉོས་ཟིན་པ་སླར་གསོ།</string>
+    <string name="plans_retry">ཡང་བསྐྱར་ཚོད་ལྟ།</string>
+    <string name="plans_manage">Google Play ནང་དོ་དམ།</string>
+    <string name="plans_have_premium">ཁྱེད་ལ་ Premium ཡོད།</string>
+    <string name="plans_have_premium_body">ཁྱེད་ཀྱིས་ནང་འཛུལ་བྱེད་པའི་སྒྲིག་ཆས་ཚང་མར་རྩིས་ཐོ་འདིའི་ Premium ཁ་ཕྱེ་ཡོད། མཉེན་ཆས་འདིའི་ནང་ཉོས་པའི་མཁོ་མངགས་བསྒྱུར་བའམ་མཚམས་འཇོག་བྱེད་ན་ Google Play ཁ་ཕྱེ།</string>
+    <string name="plans_unavailable">ད་ལྟ་ཉོ་སྒྲུབ་བྱེད་མི་ཐུབ། ཁ་པར་འདིར་ Google Play ཡོད་མེད་དང་། དེའི་ནང་འཛུལ་ཡོད་མེད་ལ་ལྟ་རྗེས་ཡང་བསྐྱར་ཚོད་ལྟ།</string>
+
+    <string name="plans_msg_on">Premium ཁ་ཕྱེ་ཟིན། ཐུགས་རྗེ་ཆེ།</string>
+    <string name="plans_msg_restored">ཁྱེད་ཀྱི་ Premium སླར་གསོ་ཟིན།</string>
+    <string name="plans_msg_nothing">ཁ་པར་འདིའི་ Google རྩིས་ཐོར་ Premium ཉོས་པའི་ཐོ་མ་རྙེད།</string>
+    <string name="plans_msg_pending">ཁྱེད་ཀྱི་རིན་སྤྲོད་སྒུག་བཞིན་ཡོད། Google Play ཡིས་གཏན་འཁེལ་བྱས་རྗེས་ Premium ཁ་ཕྱེ་ངེས།</string>
+    <string name="plans_msg_other_account">ཉོ་སྒྲུབ་འདི་ Yigly རྩིས་ཐོ་གཞན་ཞིག་གི་ཡིན། དེ་བེད་སྤྱོད་བྱེད་ན་རྩིས་ཐོ་དེས་ནང་འཛུལ་བྱོས།</string>
+    <string name="plans_msg_later">ད་ལྟ་ཁྱེད་ཀྱི་ཉོ་སྒྲུབ་གཏན་འཁེལ་བྱེད་མ་ཐུབ། ཁྱེད་ཀྱི་རིན་སྤྲོད་ཉེན་མེད་ཡིན། སྐར་མ་གཅིག་རྗེས་ “ཉོས་ཟིན་པ་སླར་གསོ” ལ་མནན།</string>
+    <string name="plans_msg_failed">ཉོ་སྒྲུབ་མ་འགྲུབ། ཡང་བསྐྱར་ཚོད་ལྟ།</string>
+    <string name="plans_msg_sign_in">Premium ཁྱེད་ཀྱི་རྩིས་ཐོར་འབྱོར་ཆེད་སྔོན་ལ་ Yigly ནང་འཛུལ་བྱོས།</string>
+
+    <string name="plans_f_ai_title">AI ཡི་རྩོམ་འབྲིའི་རོགས་རམ་དེ་བས་མང་བ།</string>
+    <string name="plans_f_ai_desc">ཆུ་ཚོད་ 5 རེར་ AI ཚིག་ 25,000</string>
+    <string-array name="plans_f_ai_lines">
+        <item>ཆུ་ཚོད་ 5 རེར་ AI ཚིག་ 25,000 བར། Free ལ་ཉིན་རེར་ཚིག་ 5,000 ཡོད།</item>
+        <item>བསྐྱར་འབྲི་དང་ཡིག་སྒྱུར། འབྲི་བཅས་ Free ཡི་ཉིན་རེའི་ཚིག་ 200 ཡི་ཚད་ལ་མི་འཁེལ།</item>
+        <item>ཞིབ་བཤེར་ཐེངས་གཅིག་ལ་ཡིག་འབྲུ་ 5,000 བར། Free ལ་ 500 ཡོད།</item>
+        <item>ཆུ་ཚོད་ 5 ནང་ཚིག་ 25,000 འམ་ཉིན་གཅིག་ལ་ 300,000 ལས་བརྒལ་ན། དུས་ཚོད་མ་འཁོར་བར་དུ་ཞིབ་བཤེར་ལ་བརྡ་སྤྲོད་ཀྱི་སྒྲིག་གཞི་ཁོ་ན་བེད་སྤྱོད་བྱེད།</item>
+    </string-array>
+
+    <string name="plans_f_humanize_title">རང་བཞིན་དུ་བསྒྱུར།</string>
+    <string name="plans_f_humanize_desc">སྲ་ཐང་ཐང་གི་ཡིག་ཆ་རང་བཞིན་ཅན་དུ་བཟོ།</string>
+    <string-array name="plans_f_humanize_lines">
+        <item>ཡིག་ཆ་མི་ཞིག་གིས་བྲིས་པ་ལྟར་རང་བཞིན་ཅན་དུ་བསྐྱར་འབྲི་བྱེད།</item>
+        <item>ཐེངས་རེར་ཡིག་འབྲུ་ 3,000 བར།</item>
+        <item>མཉེན་ཆས་དང་ Yigly མཐེབ་གཞུང་། འཕྱོ་ལྡིང་མཐེབ་བཅས་ནང་ཡོད།</item>
+    </string-array>
+
+    <string name="plans_f_dictionary_title">ཚིག་མཛོད་ཆེ་བ།</string>
+    <string name="plans_f_dictionary_desc">ཁྱེད་རང་གི་ཚིག་ 50,000 བར་ཉར།</string>
+    <string-array name="plans_f_dictionary_lines">
+        <item>ཁྱེད་ཀྱི་ཚིག་མཛོད་ནང་གི་ཚིག་ལ་ནམ་ཡང་ནོར་འཁྲུལ་དུ་རྟགས་མི་འགོད།</item>
+        <item>Free ལ་ཚིག་ 100 དང་ Premium ལ་ 50,000 ཉར་ཐུབ།</item>
+        <item>ཁྱེད་ཀྱིས་ནང་འཛུལ་བྱེད་པའི་སྒྲིག་ཆས་ཚང་མར་ཚིག་མཛོད་གཅིག་པ་ཡིན།</item>
+    </string-array>
+</resources>

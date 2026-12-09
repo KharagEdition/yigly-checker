@@ -99,6 +99,10 @@ android {
 
         buildConfigField("String", "AMPLITUDE_API_KEY", "\"$amplitudeApiKey\"")
         buildConfigField("String", "BUILD_DATE", "\"$buildDate\"")
+        // Google Play Billing is merged dark (Tashi, 2026-12-09: no store payments for now; payments move
+        // to the website later). -PplayBillingEnabled=true builds with the price page and purchases on.
+        val playBillingEnabled = providers.gradleProperty("playBillingEnabled").map { it == "true" }.getOrElse(false)
+        buildConfigField("boolean", "PLAY_BILLING_ENABLED", playBillingEnabled.toString())
 
         vectorDrawables {
             useSupportLibrary = true
@@ -292,6 +296,9 @@ dependencies {
 
     // QuickJS (MIT) through quickjs-kt (Apache-2.0): runs the Tibetan rules bundle on the device.
     implementation(libs.quickjs.kt)
+
+    // Google Play Billing (Apache-2.0): the in-app price page for Premium.
+    implementation(libs.billing.ktx)
 
     // Unit testing
     testImplementation("junit:junit:4.13.2")

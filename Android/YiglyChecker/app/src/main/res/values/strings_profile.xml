@@ -52,6 +52,8 @@
     <string name="p_used_today">%1$s used today</string>
     <string name="p_upgrade">Upgrade</string>
     <string name="p_compare_plans">Compare plans</string>
+    <!-- Plain text, never a link (Play billing off only; docs/billing/PAYMENTS-PLAN.md §2). No URL, price or "cheaper". -->
+    <string name="p_upgrade_on_website">Go to our website to upgrade to Premium.</string>
 
     <!-- 3. About you -->
     <string name="p_section_about">About you</string>
