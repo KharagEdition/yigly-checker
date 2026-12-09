@@ -28,6 +28,7 @@ import analyticsAdminRouter from './modules/analytics-admin/analytics-admin.rout
 import rulesResultsRouter from './modules/rules/rules-results.router';
 import replyRouter from './modules/reply/reply.router';
 import assistRouter from './modules/assist/assist.router';
+import pricingRouter from './modules/pricing/pricing.router';
 import { apiRequestEvents } from './middleware/analytics.middleware';
 import { serverEvents } from './middleware/server-events.middleware';
 import { safetyRequests } from './middleware/safety.middleware';
@@ -205,6 +206,7 @@ app.use('/v1/grammar', grammarRouter);
 app.use('/v1/humanize', humanizeRouter);
 app.use('/v1/assist', assistRouter); // More tab: summary, continue, explain
 app.use('/v1/reply', replyRouter); // three replies to a message the user selected or pasted
+app.use('/v1/pricing', pricingRouter); // public website prices by country (404 while NEW_PLANS_ENABLED is off)
 app.use('/v1/referral', referralRouter); // invite a friend, both get Premium days
 app.use('/v1/rules', rulesResultsRouter); // final text + results of the rules run on the device (safety layer)
 app.use('/v1/try', tryRouter); // public free try for the website's tool pages
