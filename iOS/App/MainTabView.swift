@@ -1,7 +1,7 @@
 import SwiftUI
 import YiglyCore
 
-/// Signed-in app: Home (keyboard setup), History, Account, Settings.
+/// Signed-in app: Home (writing, drafts, keyboard setup), History, Account, Settings.
 /// Same sections as the Android app's home, profile and settings screens.
 struct MainTabView: View {
     @EnvironmentObject private var session: SessionModel
@@ -9,7 +9,7 @@ struct MainTabView: View {
 
     var body: some View {
         TabView(selection: $router.tab) {
-            HomeView()
+            HomeView(api: session.api)
                 .tabItem { Label("Home", systemImage: "keyboard") }
                 .tag(AppRouter.Tab.home)
             HistoryView()

@@ -199,7 +199,13 @@ public final class TypingEngine {
     /// The app's `autocorrect` setting (KeyboardSettings.Key.autocorrect), read on each use
     /// so the switch applies without reloading the keyboard; never in a private field.
     private var autocorrectOn: Bool {
-        privacy.mayAutocorrect && (settings.object(forKey: KeyboardSettings.Key.autocorrect) as? Bool ?? true)
+        privacy.mayAutocorrect && switchOn(KeyboardSettings.Key.autocorrect)
+    }
+
+    /// A typing switch from the app (`autocorrect`, `doubleSpacePeriod`, `backspaceUndoesAutocorrect`,
+    /// `autoCapitalize`), read on each use; all are on until the user turns one off (as on Android).
+    private func switchOn(_ key: String) -> Bool {
+        settings.object(forKey: key) as? Bool ?? true
     }
 
     private func observeCommit(_ text: String, context: TypingContext) {
@@ -294,12 +300,13 @@ public final class TypingEngine {
             return
         }
 
-        // Double space after a word -> ". " (standard iOS behaviour).
+        // Double space after a word -> ". " (unless the user turned it off).
         let before = doc.textBeforeCursor
-        if before.hasSuffix(" "), let previous = before.dropLast().last, previous.isLetter || previous.isNumber {
+        if switchOn(KeyboardSettings.Key.doubleSpacePeriod), before.hasSuffix(" "),
+           let previous = before.dropLast().last, previous.isLetter || previous.isNumber {
             doc.deleteBackward()
             doc.insertText(". ")
-            shift = .once
+            if switchOn(KeyboardSettings.Key.autoCapitalize) { shift = .once }
             return
         }
 
@@ -317,7 +324,7 @@ public final class TypingEngine {
             wylieBuffer.removeLast()
             return
         }
-        if let undo = undoableAutocorrect,
+        if let undo = undoableAutocorrect, switchOn(KeyboardSettings.Key.backspaceUndoesAutocorrect),
            doc.textBeforeCursor.hasSuffix(undo.replacement + undo.separator) {
             // Undo the autocorrection and remember the word the user meant.
             doc.deleteBackward()
@@ -365,7 +372,7 @@ public final class TypingEngine {
         guard let doc = document else { return }
         let before = doc.textBeforeCursor
 
-        if autoCapitalize && script == .english && page == .letters && shift != .locked {
+        if autoCapitalize && switchOn(KeyboardSettings.Key.autoCapitalize) && script == .english && page == .letters && shift != .locked {
             let trimmed = before.trimmingCharacters(in: .whitespaces)
             let sentenceStart = before.isEmpty || before.hasSuffix("\n")
                 || (before.hasSuffix(" ") && [".", "!", "?"].contains(trimmed.last.map(String.init) ?? ""))

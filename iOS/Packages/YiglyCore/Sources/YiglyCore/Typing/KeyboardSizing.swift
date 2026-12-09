@@ -1,7 +1,7 @@
 import Foundation
 
 /// The keyboard's heights in points, the same rules as Android's `KeyboardView.kt` (in dp there):
-/// a letter row is 50 × the "Keyboard height" scale, the number row 82 % of that, 8 pt of padding.
+/// a letter row is 50 × the "Keyboard height" scale (portrait or landscape percent / 100), the number row 82 % of that, 8 pt of padding.
 /// Every page keeps the letter page's height, so 123 and the symbols don't change the keyboard's
 /// shape: a page with fewer rows gets taller rows, and the English symbol pages, which always start
 /// with the digits, get shorter rows when the letters have no number row. The emoji and clipboard
@@ -29,9 +29,10 @@ public struct KeyboardSizing: Equatable, Sendable {
     public var letterPageRows: Int
     public var body: Body
 
-    public init(height: KeyboardHeight = .normal, numberRow: Bool = false, pageRows: Int,
+    /// `scale`: the height setting for the orientation on screen (`KeyboardSettings.heightScale`).
+    public init(scale: Double = 1, numberRow: Bool = false, pageRows: Int,
                 pageHasNumberRow: Bool = false, letterPageRows: Int, body: Body = .keys) {
-        self.scale = height.scale
+        self.scale = scale
         self.numberRow = numberRow
         self.pageRows = pageRows
         self.pageHasNumberRow = pageHasNumberRow
