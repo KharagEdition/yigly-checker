@@ -12,8 +12,10 @@ import YiglyCore
 struct PlansView: View {
     @EnvironmentObject private var purchases: PurchaseManager
     @EnvironmentObject private var session: SessionModel
-    /// The account already has Premium (from the server's plan, never from StoreKit).
-    let hasPremium: Bool
+    /// Profile's model: the plan comes from the server, never from StoreKit, and updates after a purchase.
+    @ObservedObject var profile: ProfileModel
+
+    private var hasPremium: Bool { profile.plan?.plan == .premium }
 
     @State private var selected: String?
     @State private var feature: Feature?
@@ -64,6 +66,7 @@ struct PlansView: View {
         .navigationTitle("Premium")
         .navigationBarTitleDisplayMode(.inline)
         .task { if purchases.plans.isEmpty { await purchases.loadPlans() } }
+        .onChange(of: purchases.confirmedAt) { _ in Task { await profile.load() } }
         .sheet(item: $feature) { FeatureSheet(feature: $0) }
         .manageSubscriptionsSheet(isPresented: $showManage)
         .trackScreen("plans")
@@ -172,6 +175,9 @@ struct PlansView: View {
         case .intro(let price, let duration, let full, let cycle):
             return L("You pay %1$@ today. After the first %2$@ it renews automatically at %3$@ %4$@ until you cancel. Cancel any time in your App Store subscriptions.",
                      price, periodText(duration), full, L(cycle.everyKey))
+        case .introEach(let price, let duration, let full, let cycle):
+            return L("You pay %1$@ %2$@ for the first %3$@, then %4$@ %5$@, renewing automatically until you cancel. Cancel any time in your App Store subscriptions.",
+                     price, L(cycle.everyKey), periodText(duration), full, L(cycle.everyKey))
         case .trial(let duration, let full, let cycle):
             return L("Free for the first %1$@, then %2$@ %3$@, renewing automatically until you cancel. Cancel in your App Store subscriptions before the free time ends and you pay nothing.",
                      periodText(duration), full, L(cycle.everyKey))
@@ -181,7 +187,7 @@ struct PlansView: View {
     static func buttonText(_ line: BillingLine) -> String {
         switch line {
         case .full(let price, let cycle): return L("Subscribe for %1$@ %2$@", price, L(cycle.everyKey))
-        case .intro(let price, _, _, _): return L("Subscribe for %@ today", price)
+        case .intro(let price, _, _, _), .introEach(let price, _, _, _): return L("Subscribe for %@ today", price)
         case .trial: return L("Start free")
         }
     }
@@ -207,7 +213,7 @@ private struct PlanCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(plan.cycle == .yearly ? "Yearly" : "Monthly").font(.subheadline.weight(.semibold))
+            Text(L(plan.cycle == .yearly ? "Yearly" : "Monthly")).font(.subheadline.weight(.semibold))
             Text(verbatim: plan.displayPrice).font(.heading(22)).monospacedDigit()
             Text(L(plan.cycle.everyKey)).font(.footnote).foregroundColor(Palette.ink2)
             if let perMonth = plan.perMonth {
@@ -217,9 +223,7 @@ private struct PlanCard: View {
                 Text(L("Save %lld%%", saving)).font(.caption.weight(.semibold))
             }
             if let intro = plan.intro {
-                Text(intro.isFree
-                     ? L("Free for the first %@", PlansView.periodText(intro.duration))
-                     : L("%1$@ for the first %2$@", intro.displayPrice, PlansView.periodText(intro.duration)))
+                Text(Self.introText(intro, cycle: plan.cycle))
                     .font(.caption)
                     .foregroundColor(Palette.blue)
             }
@@ -229,6 +233,13 @@ private struct PlanCard: View {
         .overlay(RoundedRectangle(cornerRadius: 10)
             .stroke(isSelected ? Palette.blue : Palette.line, lineWidth: isSelected ? 2 : 1))
         .contentShape(Rectangle())
+    }
+
+    static func introText(_ intro: IntroOffer, cycle: BillingCycle) -> String {
+        let length = PlansView.periodText(intro.duration)
+        if intro.isFree { return L("Free for the first %@", length) }
+        if intro.mode == .payAsYouGo { return L("%1$@ %2$@ for the first %3$@", intro.displayPrice, L(cycle.everyKey), length) }
+        return L("%1$@ for the first %2$@", intro.displayPrice, length)
     }
 }
 

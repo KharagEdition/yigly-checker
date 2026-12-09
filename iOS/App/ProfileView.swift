@@ -176,6 +176,12 @@ private struct PlanSection: View {
                         StatCardView(card: card)
                     }
                 }
+                if AppConfig.inAppPurchasesEnabled && plan.plan == .premium {
+                    // Premium has no Upgrade: this opens the price page's "You have Premium" + Manage subscription.
+                    Button("Manage subscription") { showPlans = true }
+                        .buttonStyle(SecondaryButtonStyle())
+                        .padding(.top, 16)
+                }
                 if !plan.actions.isEmpty {
                     HStack(spacing: 8) {
                         ForEach(plan.actions, id: \.self) { action in
@@ -198,7 +204,7 @@ private struct PlanSection: View {
             }
         }
         .navigationDestination(isPresented: $showPlans) {
-            PlansView(hasPremium: model.plan?.plan == .premium)
+            PlansView(profile: model)
         }
     }
 

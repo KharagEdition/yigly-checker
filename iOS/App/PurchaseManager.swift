@@ -27,13 +27,13 @@ final class PurchaseManager: ObservableObject {
     @Published private(set) var unavailable = false
     @Published private(set) var isPurchasing = false
     @Published var message: Message?
+    /// Set each time the server confirms Premium, so Profile reloads the plan from the server.
+    @Published private(set) var confirmedAt: Date?
 
     private var api: APIClient?
     private var userID: String?
     private var products: [String: Product] = [:]
     private var updatesTask: Task<Void, Never>?
-    /// Called after the server confirmed Premium, so Profile reloads the plan.
-    var onPremiumChanged: (() -> Void)?
 
     deinit { updatesTask?.cancel() }
 
@@ -71,7 +71,8 @@ final class PurchaseManager: ObservableObject {
             for product in found {
                 if let mapped = await Self.storeProduct(product) { store.append(mapped) }
             }
-            plans = PlanOffers.build(store, locale: Locale.current)
+            // The storefront's locale, so the per-month figure reads like the App Store's own prices.
+            plans = PlanOffers.build(store, locale: found.first?.priceFormatStyle.locale ?? Locale.current)
             unavailable = plans.isEmpty
         } catch {
             plans = []
@@ -88,7 +89,9 @@ final class PurchaseManager: ObservableObject {
             let token = AppAccountToken.make(uid: userID)
             switch try await product.purchase(options: [.appAccountToken(token)]) {
             case .success(let result):
-                message = await send(result).map { $0 == .confirmed ? .premiumOn : Self.message(for: $0) } ?? .failed
+                // Charged, but StoreKit could not verify it on the phone: the payment is safe and
+                // Restore (or the next launch) sends it again, so never "did not go through".
+                message = await send(result).map { $0 == .confirmed ? .premiumOn : Self.message(for: $0) } ?? .tryLater
             case .pending:
                 message = .pending
             case .userCancelled:
@@ -141,12 +144,12 @@ final class PurchaseManager: ObservableObject {
             _ = try await api.verifyAppStorePurchase(signedTransaction: result.jwsRepresentation,
                                                      appAccountToken: AppAccountToken.make(uid: userID))
             await transaction.finish()
-            onPremiumChanged?()
+            confirmedAt = Date()
             return .confirmed
         } catch {
             let answer = PurchaseConfirmation.from(error)
-            // The server read Apple's signature and said no for good (a refund, another app):
-            // finishing stops StoreKit from delivering it forever. Never for "try later".
+            // Only the server's final INVALID_TRANSACTION finishes it (StoreKit would deliver it forever
+            // otherwise). Never for "try later", which covers any other error.
             if answer == .rejected { await transaction.finish() }
             return answer
         }
@@ -167,7 +170,8 @@ final class PurchaseManager: ObservableObject {
             IntroOffer(mode: mode(offer.paymentMode), displayPrice: offer.displayPrice, price: offer.price,
                        period: period(offer.period), periodCount: offer.periodCount)
         }
-        let eligible = intro == nil ? false : await info.isEligibleForIntroOffer
+        var eligible = false
+        if intro != nil { eligible = await info.isEligibleForIntroOffer }
         return StoreProduct(id: product.id, displayPrice: product.displayPrice, price: product.price,
                             currencyCode: product.priceFormatStyle.currencyCode,
                             period: period(info.subscriptionPeriod), intro: intro, introEligible: eligible)

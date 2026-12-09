@@ -1466,3 +1466,9 @@
 
 /* Invite answer */
 "Could not check the invite right now. Please try again in a minute." = "ད་ལྟ་མགྲོན་འབོད་ཞིབ་བཤེར་བྱེད་མ་ཐུབ། སྐར་མ་གཅིག་རྗེས་ཡང་བསྐྱར་ཚོད་ལྟ།";
+
+/* Billing line, intro paid every period: intro price, a month / a year, how long, full price, a month / a year */
+"You pay %1$@ %2$@ for the first %3$@, then %4$@ %5$@, renewing automatically until you cancel. Cancel any time in your App Store subscriptions." = "ཐོག་མའི་ %3$@ རིང་ %2$@ %1$@ སྤྲོད། དེ་རྗེས་ཁྱེད་ཀྱིས་མཚམས་མ་བཅད་བར་དུ་ %5$@ %4$@ རང་འགུལ་གྱིས་བསྐྱར་གསོ་བྱེད། App Store ནང་དུས་ནམ་ཡིན་རུང་མཚམས་འཇོག་ཐུབ།";
+
+/* Plan card, intro paid every period: intro price, a month / a year, how long */
+"%1$@ %2$@ for the first %3$@" = "ཐོག་མའི་ %3$@ རིང་ %2$@ %1$@";
