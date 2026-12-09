@@ -11,6 +11,8 @@ const en = {
   "plan.loading": "Loading…",
   "plan.unlimited": "Unlimited words",
   "plan.leftToday": "{n} words left today",
+  "plan.allowanceLeftAnd": "≈ {en} English words and {bo} Tibetan syllables left",
+  "plan.allowanceLeftOr": "≈ {en} English words or {bo} Tibetan syllables left",
   "plan.leftMonth": "{n} words left this month",
 
   // frame
@@ -254,6 +256,8 @@ const bo: Record<keyof typeof en, string> = {
   "plan.loading": "ཕབ་ལེན་བྱེད་བཞིན་པ།",
   "plan.unlimited": "ཚིག་གྲངས་ཚད་མེད།",
   "plan.leftToday": "དེ་རིང་ཚིག་ {n} ལྷག་ཡོད།",
+  "plan.allowanceLeftAnd": "དབྱིན་ཡིག་ཚིག་ {en} ཙམ་དང་བོད་ཡིག་ཚེག་བར་ {bo} ཙམ་ལྷག་ཡོད།",
+  "plan.allowanceLeftOr": "དབྱིན་ཡིག་ཚིག་ {en} ཙམ་མམ་བོད་ཡིག་ཚེག་བར་ {bo} ཙམ་ལྷག་ཡོད།",
   "plan.leftMonth": "ཟླ་བ་འདིར་ཚིག་ {n} ལྷག་ཡོད།",
 
   "editor.review": "བསྐྱར་ཞིབ།",
