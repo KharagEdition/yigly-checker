@@ -9,6 +9,8 @@ import YiglyCore
 struct EmojiPage: View {
     @ObservedObject var model: KeyboardModel
     @State private var selected: String?
+    /// The emoji whose skin-tone strip is open, if any.
+    @State private var choosingToneFor: String?
 
     private static let recent = "recent"
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 0), count: 8)
@@ -17,9 +19,10 @@ struct EmojiPage: View {
         selected ?? (model.recentEmoji.isEmpty ? EmojiCatalog.categories.first?.id ?? Self.recent : Self.recent)
     }
 
+    /// Recents keep the tone they were typed in; the categories follow the remembered tone.
     private var list: [String] {
         current == Self.recent ? model.recentEmoji
-            : EmojiCatalog.categories.first { $0.id == current }?.emoji ?? []
+            : (EmojiCatalog.categories.first { $0.id == current }?.emoji ?? []).map { EmojiSkinTone.apply($0, model.skinTone) }
     }
 
     var body: some View {
@@ -45,18 +48,15 @@ struct EmojiPage: View {
                     ScrollView {
                         LazyVGrid(columns: columns, spacing: 0) {
                             ForEach(list, id: \.self) { emoji in
-                                Button { model.insertEmoji(emoji) } label: {
-                                    Text(emoji)
-                                        .font(.system(size: 28))
-                                        .frame(maxWidth: .infinity)
-                                        .aspectRatio(1, contentMode: .fit)
-                                        .contentShape(Rectangle())
-                                }
-                                .buttonStyle(.plain)
-                                .accessibilityLabel(emoji)
+                                emojiCell(emoji)
                             }
                         }
                         .padding(.horizontal, 4)
+                    }
+                    .overlay(alignment: .top) {
+                        if let emoji = choosingToneFor {
+                            skinToneStrip(emoji)
+                        }
                     }
                 }
             }
@@ -66,8 +66,60 @@ struct EmojiPage: View {
         }
     }
 
+    /// Tap types the emoji; long-press on a hand or person emoji opens the six tones (Android's
+    /// `combinedClickable`). The tap gesture comes first so the long press doesn't block scrolling.
+    private func emojiCell(_ emoji: String) -> some View {
+        let takesTone = EmojiSkinTone.takesTone(emoji)
+        return Text(emoji)
+            .font(.system(size: 28))
+            .frame(maxWidth: .infinity)
+            .aspectRatio(1, contentMode: .fit)
+            .contentShape(Rectangle())
+            .onTapGesture {
+                choosingToneFor = nil
+                model.insertEmoji(emoji)
+            }
+            .onLongPressGesture(minimumDuration: 0.4) {
+                if takesTone { choosingToneFor = emoji }
+            }
+            .accessibilityElement()
+            .accessibilityLabel(emoji)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { model.insertEmoji(emoji) }
+            .accessibilityActions {
+                if takesTone {
+                    Button(L("Skin tone")) { choosingToneFor = emoji }
+                }
+            }
+    }
+
+    /// The six tones of `emoji` in a row over the grid; the remembered one is highlighted.
+    private func skinToneStrip(_ emoji: String) -> some View {
+        HStack(spacing: 2) {
+            ForEach(EmojiSkinTone.allCases, id: \.self) { tone in
+                Button {
+                    choosingToneFor = nil
+                    model.chooseSkinTone(emoji, tone)
+                } label: {
+                    Text(EmojiSkinTone.apply(emoji, tone))
+                        .font(.system(size: 26))
+                        .frame(width: 44, height: 44)
+                        .background(RoundedRectangle(cornerRadius: 8)
+                            .fill(tone == model.skinTone ? Color.characterKey : Color.clear))
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(tone == model.skinTone ? [.isButton, .isSelected] : .isButton)
+            }
+        }
+        .padding(4)
+        .background(RoundedRectangle(cornerRadius: 10).fill(Color.keyPopup).shadow(color: .keyShadow, radius: 2))
+        .padding(.top, 6)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(L("Skin tone"))
+    }
+
     private func tab(_ icon: String, id: String, label: String) -> some View {
-        Button { selected = id } label: {
+        Button { selected = id; choosingToneFor = nil } label: {
             Text(icon)
                 .font(.system(size: 20))
                 .frame(width: 36, height: 36)

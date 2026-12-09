@@ -36,6 +36,54 @@ final class EmojiClipboardTests: XCTestCase {
         XCTAssertEqual(defaults.object(forKey: "clipboardHistoryEnabled") as? Bool, false)
     }
 
+    // MARK: - Skin tone (K6, Android's EmojiSkinToneTest)
+
+    func testSkinToneDefaultsAndAndroidsValues() {
+        let defaults = freshDefaults()
+        let settings = KeyboardSettings(defaults: defaults)
+        XCTAssertEqual(settings.emojiSkinTone, .default)
+        settings.emojiSkinTone = .mediumDark
+        XCTAssertEqual(defaults.string(forKey: "emojiSkinTone"), "mediumDark")
+        XCTAssertEqual(EmojiSkinTone.allCases.map(\.rawValue),
+                       ["default", "light", "mediumLight", "medium", "mediumDark", "dark"])
+        defaults.set("purple", forKey: "emojiSkinTone")
+        XCTAssertEqual(settings.emojiSkinTone, .default)
+    }
+
+    func testToneIsAppliedOnlyToHandAndPersonEmoji() {
+        XCTAssertEqual(EmojiSkinTone.apply("👍", .dark), "👍🏿")
+        XCTAssertEqual(EmojiSkinTone.apply("👍🏻", .medium), "👍🏽", "an existing tone is replaced")
+        XCTAssertEqual(EmojiSkinTone.apply("👍🏻", .default), "👍")
+        XCTAssertEqual(EmojiSkinTone.apply("☝\u{FE0F}", .light), "☝🏻", "the presentation selector goes before a tone")
+        XCTAssertEqual(EmojiSkinTone.apply("😀", .dark), "😀")
+        XCTAssertEqual(EmojiSkinTone.apply("❤\u{FE0F}", .dark), "❤\u{FE0F}")
+        XCTAssertTrue(EmojiSkinTone.takesTone("🙏"))
+        XCTAssertTrue(EmojiSkinTone.takesTone("🫶"))
+        XCTAssertFalse(EmojiSkinTone.takesTone("🐶"))
+        XCTAssertFalse(EmojiSkinTone.takesTone("👨‍👩‍👧"), "sequences are not toned")
+    }
+
+    func testBasesMatchAndroidsList() {
+        XCTAssertEqual(EmojiSkinTone.bases.count, 40)
+        XCTAssertEqual(EmojiSkinTone.bases.first, 0x261D...0x261D)
+        XCTAssertEqual(EmojiSkinTone.bases.last, 0x1FAF0...0x1FAF8)
+    }
+
+    func testEveryCatalogEmojiThatTakesAToneIsAnEmojiModifierBase() {
+        for emoji in EmojiCatalog.categories.flatMap(\.emoji) where EmojiSkinTone.takesTone(emoji) {
+            XCTAssertTrue(EmojiSkinTone.base(emoji).unicodeScalars.first!.properties.isEmojiModifierBase, emoji)
+        }
+    }
+
+    func testRecentsKeepOneCopyPerEmoji() {
+        let settings = KeyboardSettings(defaults: freshDefaults())
+        settings.useEmoji("👍")
+        settings.useEmoji("😀")
+        settings.useEmoji("👍🏽")
+        XCTAssertEqual(settings.recentEmoji, ["👍🏽", "😀"], "the same emoji in another tone replaces the old one")
+        XCTAssertTrue(EmojiSkinTone.sameEmoji("👋🏻", "👋\u{FE0F}"))
+    }
+
     // MARK: - Catalog
 
     func testCatalogHasAndroidsCategoriesInOrder() {

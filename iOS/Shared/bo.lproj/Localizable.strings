@@ -938,6 +938,9 @@
 /* Used in KeyboardPages.swift */
 "Recent" = "ཉེ་ཆར།";
 
+/* Emoji page: long-press strip of six skin tones (K6), VoiceOver name and action */
+"Skin tone" = "པགས་མདོག";
+
 /* Used in KeyboardPages.swift */
 "Emoji you use show up here." = "ཁྱེད་ཀྱིས་བེད་སྤྱོད་པའི་ཨི་མོ་ཇི་འདིར་མངོན།";
 
