@@ -1295,3 +1295,15 @@
 "Tap a tone to rewrite your text." = "ཁྱེད་ཀྱི་ཡི་གེ་བསྐྱར་འབྲི་ཆེད་བརྗོད་ཚུལ་ཞིག་ལ་མནན།";
 "Tap an assistant to run it on your text." = "ཁྱེད་ཀྱི་ཡི་གེའི་ཐོག་ལག་བསྟར་ཆེད་ལག་རོགས་ཤིག་ལ་མནན།";
 "My tones and My assistants are part of Premium." = "ངའི་བརྗོད་ཚུལ་དང་ངའི་ལག་རོགས་ Premium ནང་ཚུད་ཡོད།";
+
+/* Settings › AI buttons (A3): the keyboard's one-tap AI buttons. Tibetan from Android's values-bo (kb_ai_buttons_*); the last line is an AI draft 2026-12-09, needs native review. */
+"AI buttons" = "AI མཐེབ།";
+"Choose which actions sit in the keyboard’s suggestion bar, and their order. The same order leads the ✨ panel." = "མཐེབ་གཞོང་གི་གྲོས་འགོའི་ཐིག་ཁྲམ་ནང་བྱ་བ་གང་འཇོག་དགོས་དང་དེའི་གོ་རིམ་འདེམས། གོ་རིམ་དེ་ཉིད་ ✨ ངོས་ལེབ་ཀྱི་ཐོག་མར་ཡོད།";
+"In the bar" = "ཐིག་ཁྲམ་ནང་།";
+"More actions" = "བྱ་བ་གཞན།";
+"No buttons: the bar shows only words. Tap ✨ for the assistant." = "མཐེབ་མེད། ཐིག་ཁྲམ་ནང་ཚིག་ཁོ་ན་མངོན། ལག་རོགས་ཆེད་ ✨ ལ་མནན།";
+"Up to %lld fit in the bar. Remove one to add another." = "ཐིག་ཁྲམ་ནང་ཆེས་མང་ %lld འཇོག་ཐུབ། གཞན་ཞིག་སྣོན་ན་གཅིག་ཕྱིར་འཐེན།";
+"Add %@" = "%@ སྣོན།";
+"Move up" = "གོང་དུ་སྤོ།";
+"Move down" = "འོག་ཏུ་སྤོ།";
+"A button opens the ✨ panel on that action. Nothing is sent before you tap, and the buttons never show in password or private fields." = "མཐེབ་ཀྱིས་ ✨ ངོས་ལེབ་བྱ་བ་དེའི་ཐོག་ཁ་ཕྱེ། ཁྱེད་ཀྱིས་མ་མནན་གོང་ཅི་ཡང་མི་གཏོང་། གསང་གྲངས་དང་སྒེར་གྱི་ས་སྒོར་མཐེབ་དེ་དག་ནམ་ཡང་མི་མངོན།";
