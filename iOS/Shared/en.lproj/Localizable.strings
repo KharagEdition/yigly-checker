@@ -1220,3 +1220,41 @@
 "Tap a tone to rewrite your text." = "Tap a tone to rewrite your text.";
 "Tap an assistant to run it on your text." = "Tap an assistant to run it on your text.";
 "My tones and My assistants are part of Premium." = "My tones and My assistants are part of Premium.";
+
+/* ── Home and the in-app editor (F1) ── */
+
+/* Home usage row (HomeUsage) */
+"Unlimited words" = "Unlimited words";
+
+/* Home usage row: words left today, then the daily limit */
+"%1$@ of %2$@ words left today" = "%1$@ of %2$@ words left today";
+
+/* Home usage row: words used this month, then the monthly limit */
+"%1$@ of %2$@ words used this month" = "%1$@ of %2$@ words used this month";
+
+/* Home usage row: the Free plan's extra words */
+"Rewrite, Translate, Write: %1$@ of %2$@ words left today" = "Rewrite, Translate, Write: %1$@ of %2$@ words left today";
+
+/* Editor: the document was deleted */
+"This document doesn't exist any more." = "This document doesn't exist any more.";
+
+/* Editor: loading failed */
+"Couldn't open this document. Check your connection and try again." = "Couldn't open this document. Check your connection and try again.";
+
+/* Editor: saving failed */
+"Couldn't save. Your text is still here; try again." = "Couldn't save. Your text is still here; try again.";
+
+/* Home / documents: delete failed */
+"Couldn't delete the document. Try again." = "Couldn't delete the document. Try again.";
+
+/* Editor top bar */
+"Unsaved changes" = "Unsaved changes";
+
+/* Editor top bar */
+"Saved" = "Saved";
+
+/* Home quick action tile */
+"Check grammar" = "Check grammar";
+
+/* Home quick action tile */
+"Change tone" = "Change tone";

@@ -1223,3 +1223,41 @@
 "Tap a tone to rewrite your text." = "ཁྱེད་ཀྱི་ཡི་གེ་བསྐྱར་འབྲི་ཆེད་བརྗོད་ཚུལ་ཞིག་ལ་མནན།";
 "Tap an assistant to run it on your text." = "ཁྱེད་ཀྱི་ཡི་གེའི་ཐོག་ལག་བསྟར་ཆེད་ལག་རོགས་ཤིག་ལ་མནན།";
 "My tones and My assistants are part of Premium." = "ངའི་བརྗོད་ཚུལ་དང་ངའི་ལག་རོགས་ Premium ནང་ཚུད་ཡོད།";
+
+/* ── Home and the in-app editor (F1) ── */
+
+/* Home usage row (HomeUsage) */
+"Unlimited words" = "ཚིག་གྲངས་ཚད་མེད།";
+
+/* Home usage row: words left today, then the daily limit */
+"%1$@ of %2$@ words left today" = "དེ་རིང་ཚིག་ %2$@ ནས་ %1$@ ལྷག་ཡོད།";
+
+/* Home usage row: words used this month, then the monthly limit */
+"%1$@ of %2$@ words used this month" = "ཟླ་བ་འདིར་ཚིག་ %2$@ ནས་ %1$@ བེད་སྤྱོད་བྱས།";
+
+/* Home usage row: the Free plan's extra words */
+"Rewrite, Translate, Write: %1$@ of %2$@ words left today" = "བསྐྱར་འབྲི། ཡིག་སྒྱུར། འབྲི་བ། དེ་རིང་ཚིག་ %2$@ ནས་ %1$@ ལྷག་ཡོད།";
+
+/* Editor: the document was deleted */
+"This document doesn't exist any more." = "ཡིག་ཆ་འདི་ད་ལྟ་མི་འདུག";
+
+/* Editor: loading failed */
+"Couldn't open this document. Check your connection and try again." = "ཡིག་ཆ་འདི་ཁ་ཕྱེ་མ་ཐུབ། དྲ་རྒྱའི་འབྲེལ་མཐུད་ལ་ལྟོས་ནས་ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།";
+
+/* Editor: saving failed */
+"Couldn't save. Your text is still here; try again." = "ཉར་མ་ཐུབ། ཁྱེད་ཀྱི་ཡི་གེ་ད་དུང་འདིར་ཡོད། ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།";
+
+/* Home / documents: delete failed */
+"Couldn't delete the document. Try again." = "ཡིག་ཆ་སུབ་མ་ཐུབ། ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།";
+
+/* Editor top bar */
+"Unsaved changes" = "མ་ཉར་བའི་བཟོ་བཅོས།";
+
+/* Editor top bar */
+"Saved" = "ཉར་ཟིན།";
+
+/* Home quick action tile */
+"Check grammar" = "བརྡ་སྤྲོད་ཞིབ་བཤེར།";
+
+/* Home quick action tile */
+"Change tone" = "སྐད་ཚུགས་བསྒྱུར།";
