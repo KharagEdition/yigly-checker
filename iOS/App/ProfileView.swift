@@ -181,6 +181,22 @@ private struct PlanSection: View {
                         .buttonStyle(SecondaryButtonStyle())
                         .padding(.top, 16)
                 }
+                if PremiumFeatures.shown(for: plan.plan, inAppPurchasesEnabled: AppConfig.inAppPurchasesEnabled) {
+                    // Plain text only: no price, link, button or call to buy elsewhere (Apple 3.1.3(f)).
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(L(PremiumFeatures.heading))
+                            .font(.footnote.weight(.semibold))
+                            .foregroundColor(Palette.ink2)
+                        ForEach(PremiumFeatures.lines, id: \.self) { line in
+                            Text(verbatim: "· " + L(line))
+                                .font(.footnote)
+                                .foregroundColor(Palette.ink2)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.top, 16)
+                }
                 // Upgrade / Compare plans only with in-app purchases on; otherwise the cards above show
                 // the plan and nothing links to a payment page (no website pricing: Apple's steering rule).
                 if AppConfig.inAppPurchasesEnabled && !plan.actions.isEmpty {

@@ -154,6 +154,7 @@ final class LocalizationParityTests: XCTestCase {
         // Titles SettingsView passes to its PercentSlider rows (shown with `L`).
         texts += ["Keyboard height", "Height in landscape", "Key text size"]
         texts += Guides.all.map(\.title)
+        texts += [PremiumFeatures.heading] + PremiumFeatures.lines
         let problems: [PersonalDictionary.Problem] = [.empty, .tooLong, .hasSpace, .mixedScript,
                                                       .unsupportedCharacter, .noLetter, .tooManySyllables, .listFull]
         texts += problems.map(DictionaryScreen.message(for:))
@@ -218,6 +219,27 @@ final class LocalizationParityTests: XCTestCase {
         XCTAssertEqual(entry(.humanize, "natural").parsedDetail, .voice("natural"))
         XCTAssertEqual(entry(.check, "something else").parsedDetail, .other("something else"))
         XCTAssertNil(entry(.check, nil).parsedDetail)
+    }
+
+    /// The Account tab's Premium list (docs/billing/PAYMENTS-PLAN.md §2, Apple 3.1.3(f)): plain features
+    /// only, in both languages: no price, link, website, call to buy, "cheaper" or "Unlimited".
+    func testPremiumFeaturesArePlainText() throws {
+        XCTAssertTrue(PremiumFeatures.shown(for: .free, inAppPurchasesEnabled: false))
+        XCTAssertTrue(PremiumFeatures.shown(for: .starter, inAppPurchasesEnabled: false))
+        XCTAssertFalse(PremiumFeatures.shown(for: .premium, inAppPurchasesEnabled: false))
+        XCTAssertFalse(PremiumFeatures.shown(for: .free, inAppPurchasesEnabled: true))
+        XCTAssertTrue((3...4).contains(PremiumFeatures.lines.count))
+        let forbidden = try NSRegularExpression(
+            pattern: #"https?:|www\.|\.com|website|buy|purchase|subscribe|upgrade|cheap|unlimited|price|[₹$€£]|དྲ་ཚིགས|ཚད་མེད"#,
+            options: [.caseInsensitive])
+        for language in ["en", "bo"] {
+            let table = try Self.table(language)
+            for key in [PremiumFeatures.heading] + PremiumFeatures.lines {
+                let text = try XCTUnwrap(table[key], "\(language): missing \(key)")
+                let range = NSRange(text.startIndex..., in: text)
+                XCTAssertNil(forbidden.firstMatch(in: text, range: range), "\(language): \(text)")
+            }
+        }
     }
 
     /// The website link is Yigly Checker's site, not the Kharag Edition company site.

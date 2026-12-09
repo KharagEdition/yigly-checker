@@ -230,3 +230,24 @@ public enum TextFormatting {
         return result
     }
 }
+
+/// What Premium includes, shown as plain text on the Account tab to accounts without Premium while the
+/// app sells nothing (`AppConfig.inAppPurchasesEnabled` off). Apple 3.1.3(f): no price, link, button,
+/// URL or call to buy outside the app (docs/billing/PAYMENTS-PLAN.md §2). Never "Unlimited" (Premium has a
+/// fair-use window). Same features as the website's Premium plan and Android's price page. English keys,
+/// shown with `L`.
+public enum PremiumFeatures {
+    public static let heading = "Premium includes"
+    public static let lines = [
+        "Up to 25,000 AI words every 5 hours",
+        "Humanize, including My voice",
+        "Up to 5,000 characters per check",
+        "Keep up to 50,000 of your own words in your dictionary",
+    ]
+
+    /// Free and Starter see the list, Premium never; and only while in-app purchases are off (with them
+    /// on, the price page shows Premium).
+    public static func shown(for plan: PlanSummary.Plan, inAppPurchasesEnabled: Bool) -> Bool {
+        !inAppPurchasesEnabled && plan != .premium
+    }
+}
