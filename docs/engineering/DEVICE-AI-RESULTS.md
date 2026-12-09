@@ -50,3 +50,7 @@ nothing is kept):
   and under-18 rows are never research. Account deletion erases them like other text rows.
 
 The text is never logged; errors log the reason only.
+
+**Treat these rows as client data.** The "model answer" comes from the user's browser, not from a model
+we ran, so a modified client can send anything. Rows carry `feature = 'device_ai'` (and the calls row
+`provider = 'device'`): keep them apart from server AI rows, and filter them before any training use.
