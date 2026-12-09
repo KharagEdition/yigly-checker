@@ -6,6 +6,14 @@ import { listen } from "@tauri-apps/api/event";
 import type { Locale, UiLanguage } from "./i18n";
 import type { DictionaryView, OfferAnswer, PopupView, ResearchConsent, SelectionTab, Settings, SuggestionReport, UserInfo, Versions, View } from "./types";
 
+/** The core's app_info: version, backend, and the OS ("windows" | "macos" | "linux"; lib/os.ts). */
+export interface AppBuildInfo {
+  version: string;
+  apiBaseUrl: string;
+  devSignin: boolean;
+  os?: string;
+}
+
 export const ipc = {
   view: () => invoke<View>("get_view"),
   pillClicked: () => invoke<void>("pill_clicked"),
@@ -44,7 +52,7 @@ export const ipc = {
   setAutoCheck: (on: boolean) => invoke<void>("set_auto_check", { on }),
   setEnabled: (on: boolean) => invoke<void>("set_enabled", { on }),
   setAppEnabled: (id: string, on: boolean) => invoke<void>("set_app_enabled", { id, on }),
-  appInfo: () => invoke<{ version: string; apiBaseUrl: string; devSignin: boolean }>("app_info"),
+  appInfo: () => invoke<AppBuildInfo>("app_info"),
   signIn: () => invoke<UserInfo>("sign_in"),
   devSignIn: () => invoke<UserInfo>("dev_sign_in"),
   signOut: () => invoke<void>("sign_out"),
