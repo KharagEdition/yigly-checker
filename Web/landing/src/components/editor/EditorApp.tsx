@@ -20,7 +20,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import type { ToneType } from "@/lib/api-types";
 import { useLocale, useT, type MessageKey } from "@/lib/i18n";
 import { localNumber } from "@/lib/numbers";
-import { planName, usedShare, wordsLeftText } from "@/lib/plan-display";
+import { allowanceLeftText, allowanceShare, planName, usedShare, validAllowance, wordsLeftText } from "@/lib/plan-display";
 import { useProfile } from "@/lib/profile-store";
 import { useDictionary } from "@/lib/dictionary-store";
 import { markPaywallTrigger, track } from "@/lib/analytics";
@@ -67,7 +67,9 @@ const DOCS_OPEN_KEY = "yigly.docsOpen";
 
 export function EditorApp() {
   const t = useT();
-  const { user, plan, tier, wordUsage, refreshQuota, noteWordsUsed, signOut } = useAuth();
+  const { user, plan, tier, quota, wordUsage, refreshQuota, noteWordsUsed, signOut } = useAuth();
+  // The new plans' meter (English words and Tibetan syllables left), only when the server sends it.
+  const allowance = validAllowance(quota?.allowance);
   const { loaded: profileLoaded, prefs, savePrefs } = useProfile();
   const { locale, setLocale } = useLocale();
   const autoCheck = prefs.autoCheck ?? true;
@@ -233,7 +235,7 @@ export function EditorApp() {
     [editor, scope, wordUsage?.maxChars, wordUsage?.extras, tier, plan, t, noteWordsUsed, refreshSoon, prefs, savePrefs],
   );
 
-  const share = usedShare(wordUsage);
+  const share = allowance ? allowanceShare(allowance) : usedShare(wordUsage);
   const saveText = SAVE_TEXT[documents.saveState];
 
   return (
@@ -266,9 +268,9 @@ export function EditorApp() {
         <Link href="/#pricing" className="yg-plan" onClick={() => markPaywallTrigger("menu")}>
           <span>
             {planName(plan, t)}
-            <span className="txt"> · {wordsLeftText(wordUsage, t, locale)}</span>
+            <span className="txt" data-testid="plan-left"> · {allowance ? allowanceLeftText(allowance, t, locale) : wordsLeftText(wordUsage, t, locale)}</span>
           </span>
-          {wordUsage?.limit !== null && wordUsage && (
+          {(allowance || (wordUsage?.limit !== null && wordUsage)) && (
             <span className={`yg-meter${share > 0.8 ? " low" : ""}`} aria-hidden>
               <i style={{ width: `${Math.round(share * 100)}%` }} />
             </span>

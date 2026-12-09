@@ -271,10 +271,24 @@ export interface DocumentInput {
   richContent?: string;
 }
 
+/**
+ * The new plans' meters (GET /v1/user/quota `allowance`), present only while the server's
+ * NEW_PLANS_ENABLED is on. Users see words, syllables and pages, never units.
+ */
+export interface Allowance {
+  plan: Plan;
+  /** true: one allowance for both languages ("or"); false: each language has its own ("and"). */
+  shared: boolean;
+  /** The fullest counter, 0–100. */
+  usedPercent: number;
+  left: { englishWords: number; tibetanSyllables: number; a4Pages: { english: number; tibetan: number } };
+}
+
 export interface QuotaResponse {
   plan?: Plan;
   unlimited?: boolean;
   words?: WordUsage;
+  allowance?: Allowance;
   /** Legacy fields (servers before the switch to words). */
   tier: "free" | "paid";
   used: {
