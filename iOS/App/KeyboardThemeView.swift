@@ -1,3 +1,4 @@
+import PhotosUI
 import SwiftUI
 import YiglyCore
 
@@ -5,14 +6,31 @@ import YiglyCore
 /// chosen theme as a live keyboard at the bottom (docs/design/COLORS.md, "Keyboard themes"; same
 /// screen as Android's `KeyboardThemeScreen`). The choice goes to the App Group under
 /// `keyboardTheme`, where the keyboard reads it the next time it opens. Light or dark follows the
-/// phone here, as it does in the keyboard.
+/// phone here, as it does in the keyboard. Below the grid, "Use my photo" (Premium, L2).
 struct KeyboardThemeView: View {
-    @AppStorage(KeyboardLookSettings.Key.theme, store: KeyboardSettings.sharedDefaults)
+    private typealias Key = KeyboardLookSettings.Key
+
+    @EnvironmentObject private var session: SessionModel
+    @EnvironmentObject private var router: AppRouter
+    @AppStorage(Key.theme, store: KeyboardSettings.sharedDefaults)
     private var chosenRaw = KeyboardColorTheme.default.rawValue
     @Environment(\.colorScheme) private var colorScheme
 
+    // "Use my photo": the same App Group keys the keyboard reads (KeyboardBackground).
+    @AppStorage(Key.photo, store: KeyboardSettings.sharedDefaults) private var photoOn = false
+    @AppStorage(Key.photoDim, store: KeyboardSettings.sharedDefaults) private var photoDim = KeyboardPhoto.defaultDim
+    @AppStorage(Key.premium, store: KeyboardSettings.sharedDefaults) private var premium = false
+    @AppStorage(Key.borderlessKeys, store: KeyboardSettings.sharedDefaults) private var borderless = false
+    @State private var photo: UIImage?
+    @State private var pickerItem: PhotosPickerItem?
+    @State private var showPicker = false
+    @State private var busy = false
+    @State private var failed = false
+    @State private var showPremiumNotice = false
+
     private var chosen: KeyboardColorTheme { KeyboardColorTheme(raw: chosenRaw) }
     private var dark: Bool { colorScheme == .dark }
+    private var photoShowing: Bool { KeyboardPhoto.shows(enabled: photoOn, premium: premium, hasFile: photo != nil) }
 
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 12), count: 3)
 
@@ -33,6 +51,7 @@ struct KeyboardThemeView: View {
                     Text(L("The keyboard shows the new theme the next time it opens. Without Allow Full Access it stays on Paper."))
                         .font(.footnote)
                         .foregroundColor(Palette.ink2)
+                    photoSection
                 }
                 .padding(16)
             }
@@ -42,11 +61,127 @@ struct KeyboardThemeView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 16)
                 .padding(.bottom, 6)
-            KeyboardThemePreview(tokens: chosen.tokens(dark: dark))
+            KeyboardThemePreview(tokens: chosen.tokens(dark: dark), borderless: borderless) {
+                if photoShowing, let photo {
+                    Image(uiImage: photo)
+                        .resizable()
+                        .scaledToFill()
+                        .overlay(Color(argb: chosen.tokens(dark: dark).ground)
+                            .opacity(KeyboardPhoto.dimAlpha(photoDim, borderless: borderless)))
+                }
+            }
         }
         .background(Palette.paper.ignoresSafeArea())
         .navigationTitle(L("Keyboard theme"))
         .navigationBarTitleDisplayMode(.inline)
+        // The system photo picker: no Photos permission, and Yigly gets only the one photo chosen.
+        .photosPicker(isPresented: $showPicker, selection: $pickerItem, matching: .images)
+        .onChange(of: pickerItem) { item in
+            guard let item else { return }
+            pickerItem = nil
+            importPhoto(item)
+        }
+        .task {
+            photo = KeyboardPhotoImporter.load()
+            // The plan decides whether the photo shows; the keyboard uses the value saved here.
+            if let quota = try? await session.api.getQuota() { premium = quota.isPremium }
+        }
+    }
+
+    // MARK: - Use my photo
+
+    private var photoSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Toggle(isOn: Binding(get: { photoShowing }, set: switchPhoto)) {
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: 6) {
+                        Text(L("Use my photo")).foregroundColor(Palette.ink)
+                        if !premium {
+                            Image(systemName: "crown")
+                                .font(.system(size: 12))
+                                .foregroundColor(Palette.ink3)
+                                .accessibilityLabel(L("Your own photo is part of Premium."))
+                        }
+                    }
+                    Text(L("A photo from your phone behind the keys. It is copied into Yigly on this iPhone and never uploaded."))
+                        .font(.footnote)
+                        .foregroundColor(Palette.ink2)
+                }
+            }
+            .disabled(busy)
+            if busy { ProgressView().frame(maxWidth: .infinity) }
+            if failed {
+                Text(L("That photo could not be opened. Try another one."))
+                    .font(.footnote)
+                    .foregroundColor(Palette.ink2)
+            }
+            if !premium && showPremiumNotice {
+                HStack(spacing: 10) {
+                    Image(systemName: "crown").foregroundColor(Palette.ink)
+                    Text(L("Your own photo is part of Premium."))
+                        .font(.subheadline)
+                        .foregroundColor(Palette.ink)
+                    Spacer(minLength: 0)
+                    Button(L("Upgrade")) { router.tab = .account }
+                        .font(.subheadline.weight(.semibold))
+                }
+                .padding(12)
+                .background(RoundedRectangle(cornerRadius: 10).fill(Palette.paper))
+            }
+            if photoShowing {
+                HStack {
+                    Text(L("Dimming")).foregroundColor(Palette.ink)
+                    Slider(value: Binding(get: { Double(photoDim) },
+                                          set: { photoDim = KeyboardPhoto.clampDim(Int($0.rounded())) }),
+                           in: Double(KeyboardPhoto.minDim)...Double(KeyboardPhoto.maxDim))
+                        .accessibilityValue(Text(verbatim: "\(photoDim) %"))
+                }
+                HStack(spacing: 16) {
+                    Button(L("Change photo")) { showPicker = true }
+                    Button(L("Remove photo"), role: .destructive) { removePhoto() }
+                }
+                .disabled(busy)
+                .font(.subheadline)
+            }
+        }
+        .padding(16)
+        .background(RoundedRectangle(cornerRadius: 12).fill(Palette.panel))
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Palette.line, lineWidth: 1))
+    }
+
+    private func switchPhoto(_ on: Bool) {
+        if !premium {
+            showPremiumNotice = true
+        } else if on && photo == nil {
+            showPicker = true
+        } else {
+            photoOn = on
+        }
+    }
+
+    private func importPhoto(_ item: PhotosPickerItem) {
+        busy = true
+        failed = false
+        Task {
+            var saved = false
+            if let data = try? await item.loadTransferable(type: Data.self) {
+                saved = await KeyboardPhotoImporter.importPhoto(data)
+            }
+            busy = false
+            if saved, let copy = KeyboardPhotoImporter.load() {
+                KeyboardLookSettings().photoSaved()  // the keyboard decodes the new copy
+                photo = copy
+                photoOn = true
+            } else {
+                failed = true
+            }
+        }
+    }
+
+    private func removePhoto() {
+        KeyboardPhoto.delete()
+        photo = nil
+        photoOn = false
     }
 }
 

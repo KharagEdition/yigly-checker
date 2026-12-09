@@ -88,6 +88,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardHost {
         model.applySettings()
         updateHeight()
         applyTheme()
+        // "Use my photo": switched on, Premium and a copy saved by the app (needs Full Access).
+        KeyboardBackground.shared.reload(hasFullAccess: hasFullAccess)
         // Default Rewrite style / Translate to may have changed in the app.
         model.assistant.loadPreferences()
         model.refresh()
@@ -112,8 +114,9 @@ final class KeyboardViewController: UIInputViewController, KeyboardHost {
 
     override func didReceiveMemoryWarning() {
         super.didReceiveMemoryWarning()
-        // Keyboards are killed at roughly 50–60 MB: give back the rules' JS context first.
+        // Keyboards are killed at roughly 50–60 MB: give back the rules' JS context and the photo.
         model.assistant.releaseRules()
+        KeyboardBackground.shared.release()
     }
 
     override func textDidChange(_ textInput: UITextInput?) {

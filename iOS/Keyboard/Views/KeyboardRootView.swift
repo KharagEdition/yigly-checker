@@ -63,6 +63,10 @@ struct KeyboardRootView: View {
             // Fills what the view controller's height constraint gives (KeyboardSizing: taller while
             // the ✨ panel shows, capped on short screens), so nothing is laid out past the bottom.
             .frame(maxHeight: .infinity)
+            // "Use my photo" (Premium) behind the keys, emoji and clipboard; never behind the ✨ panel.
+            .background {
+                if !model.showingAssistant { KeyboardPhotoLayer(background: KeyboardBackground.shared) }
+            }
         }
         // The ✨ panel is a black-and-white `panel` surface (docs/design/ASSISTANT.md).
         .background(model.showingAssistant ? Palette.panel : Color.keyboardBackground)

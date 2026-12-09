@@ -1236,3 +1236,12 @@
 "Maroon" = "དམར་སྨུག";
 "Turquoise" = "གཡུ།";
 "Juniper" = "ཤུག་པ།";
+
+/* Settings › Keyboard theme › Use my photo (Premium; KeyboardThemeView; Android kb_photo_*). */
+"Use my photo" = "ངའི་པར་བེད་སྤྱོད།";
+"A photo from your phone behind the keys. It is copied into Yigly on this iPhone and never uploaded." = "ཁྱེད་ཀྱི་ཁ་པར་ནང་གི་པར་ཞིག་མཐེབ་གཞོང་གི་རྒྱབ་ཏུ་འཇོག iPhone འདིའི་ Yigly ནང་འདྲ་བཤུས་བྱེད་ཅིང་ནམ་ཡང་སྤེལ་གཏོང་མི་བྱེད།";
+"Your own photo is part of Premium." = "རང་ཉིད་ཀྱི་པར་ནི་ Premium གྱི་ཆ་ཤས་ཡིན།";
+"Change photo" = "པར་བརྗེ་བ།";
+"Remove photo" = "པར་སུབ་པ།";
+"Dimming" = "མདོག་སྒྲིབ།";
+"That photo could not be opened. Try another one." = "པར་དེ་ཁ་ཕྱེ་མ་ཐུབ། པར་གཞན་ཞིག་ཚོད་ལྟ་གྱིས།";
