@@ -1385,3 +1385,11 @@
 
 /* Home quick action tile */
 "Change tone" = "སྐད་ཚུགས་བསྒྱུར།";
+
+/* ── Translate languages (F4) ── */
+
+/* Translate: language name (suggested languages) */
+"French" = "ཕ་རཱན་སིའི་སྐད།";
+
+/* Translate: language name (suggested languages) */
+"Spanish" = "སི་པེན་གྱི་སྐད།";
