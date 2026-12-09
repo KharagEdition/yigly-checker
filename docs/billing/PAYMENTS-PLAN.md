@@ -218,8 +218,8 @@ no gain because the cache already makes it nearly free. Cheaper models score 2�
 
 A Tibetan syllable already counts as 3 words today (`utils/word-count.ts`). The **Tibetan weight** is a
 server setting on top of that. It started at **10** (1 syllable = 30 units) on estimates; the measured
-cost in 8.1 shows Tibetan costs only ~1.3–3× English, so the recommendation is **4** (1 syllable = 12
-units). The tables below give both. Changing it never changes prices, only how much Tibetan fits.
+cost in 8.1 shows Tibetan costs only ~1.3–3× English, so it is set to **4** (1 syllable = 12 units;
+decided 2026-12-09). Some tables below still show 10 for comparison. Changing it never changes prices, only how much Tibetan fits.
 
 Users never see units. They see English **words**, Tibetan **syllables**, and **A4 pages** (about 500
 English words or about 300 Tibetan syllables a page). AI checks and AI tools (tone, translate, rewrite,
@@ -231,7 +231,7 @@ reply) all draw from the allowance. The rules-only checks stay free and unlimite
 |---|---|---|---|
 | English | **5,000 words a day** (≈ 10 A4 pages) | shared allowance: **3,000,000 units a month**, at most **200,000 units a day** | **Unlimited**: up to **500,000 words a day** (≈ 1,000 A4 pages a day); 5-hour fair-use window stays |
 | Tibetan | **1,000 syllables a day** (≈ 3 A4 pages), its own counter | from the same allowance | **2,000,000 counted words a month = 666,667 syllables** (≈ 2,200 A4 pages), own meter |
-| Starter in pictures (weight 10 / weight 4) | — | 3 M English words (≈ 6,000 pages) **or** 100,000 / 250,000 Tibetan syllables, or a mix. 200k a day means a full month lasts at least 15 days | — |
+| Starter in pictures | — | 3 M English words (≈ 6,000 pages) **or** 250,000 Tibetan syllables (≈ 830 pages), or a mix. 200k a day means a full month lasts at least 15 days | — |
 | Characters per check | 500 | 2,000 | endpoint maximum |
 | Same in every country | yes | yes | yes (Tier 1 prices carry the margin) |
 
@@ -317,11 +317,10 @@ checkout works in test mode.
 7. Tax added at checkout, shown before paying.
 8. Existing paid users move when they take a higher plan.
 9. iOS: features only, no price.
+10. **Tibetan weight 4** (1 syllable = 12 units).
+11. Free Tibetan is **1,000 syllables** a day.
 
 ### 8.10 Still open
 
-- **Tibetan weight:** 10 (as first decided) or **4** (recommended from the measured cost)?
 - **Premium Tibetan:** keep 2 M counted words, or raise to 4 M with weight 4 (same worst-case cost)?
 - **Cheaper Tibetan host** (#472): switch now or after the native review?
-- **Free Tibetan 1,000:** read here as **syllables** (≈ 3 A4 pages a day). If 1,000 counted words was
-  meant (≈ 333 syllables), change the setting.
