@@ -168,6 +168,21 @@ data class WordExtras(
 )
 
 /**
+ * The new plans' meter (`quota.allowance`): what is left in English words and Tibetan syllables, and how
+ * full the fullest counter is. [shared] = one allowance for both languages ("or"), else "and".
+ */
+data class WordAllowance(
+    val shared: Boolean = false,
+    /** The fullest counter, 0-100. */
+    val usedPercent: Double = 0.0,
+    val englishWordsLeft: Int = 0,
+    val tibetanSyllablesLeft: Int = 0
+) {
+    /** 0-1 share used, for the one bar. */
+    val usedFraction: Float get() = (usedPercent / 100).coerceIn(0.0, 1.0).toFloat()
+}
+
+/**
  * The user's plan and word usage for the current period (GET /v1/user/quota).
  * Cached as JSON in AppPreferences, so every field has a default.
  */
@@ -187,7 +202,9 @@ data class UserQuota(
     val resetAt: String = "",
     val isExceeded: Boolean = false,
     /** Words for Rewrite/Tone, Translate and Write; null = no separate allowance. */
-    val extras: WordExtras? = null
+    val extras: WordExtras? = null,
+    /** The new plans' meter; null = the server did not send one, so the words display stays as before. */
+    val allowance: WordAllowance? = null
 ) {
     /**
      * True when the words for Rewrite/Tone, Translate and Write are used up and have not come back
