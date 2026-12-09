@@ -1,5 +1,6 @@
 import {
   AppStorePayloadError,
+  isStale,
   RENEWAL_SLACK_MS,
   appAccountTokenFor,
   entitlementFrom,
@@ -17,6 +18,7 @@ const BUNDLE = 'com.kharagedition.yiglychecker';
 const MONTHLY = 'com.kharagedition.yiglychecker.premium.monthly';
 const NOW = new Date('2026-12-09T12:00:00Z');
 const DAY = 24 * 60 * 60 * 1000;
+const UID = 'uid-123';
 
 const rules = { bundleId: BUNDLE, productIds: [MONTHLY], environments: ['Production', 'Sandbox'] as const };
 
@@ -32,7 +34,7 @@ function tx(over: Partial<AppStoreTransaction> = {}): AppStoreTransaction {
     signedDate: NOW.getTime() - 10 * DAY,
     expiresDate: NOW.getTime() + 20 * DAY,
     revocationDate: null,
-    appAccountToken: null,
+    appAccountToken: appAccountTokenFor(UID),
     inAppOwnershipType: 'PURCHASED',
     ...over,
   };
@@ -68,7 +70,7 @@ describe('appAccountTokenFor', () => {
 describe('entitlementFrom', () => {
   it('gives Premium until expiresDate + slack while auto-renew is on', () => {
     const t = tx();
-    const e = entitlementFrom(t, rules, renewal(), NOW);
+    const e = entitlementFrom(t, rules, { uid: UID, renewal: renewal(), now: NOW });
     expect(e).toMatchObject({ entitled: true, reason: null, productId: MONTHLY, originalTransactionId: '2000000000' });
     expect(Date.parse(e.until!)).toBe(t.expiresDate! + RENEWAL_SLACK_MS);
   });
@@ -76,14 +78,14 @@ describe('entitlementFrom', () => {
   it('gives no slack without renewal info, with auto-renew off, or in billing retry', () => {
     const t = tx();
     for (const r of [null, renewal({ autoRenewStatus: 0 }), renewal({ isInBillingRetryPeriod: true })]) {
-      expect(Date.parse(entitlementFrom(t, rules, r, NOW).until!)).toBe(t.expiresDate);
+      expect(Date.parse(entitlementFrom(t, rules, { uid: UID, renewal: r, now: NOW }).until!)).toBe(t.expiresDate);
     }
   });
 
   it('keeps Premium through the billing grace period', () => {
     const t = tx({ expiresDate: NOW.getTime() - DAY });
     const grace = NOW.getTime() + 5 * DAY;
-    const e = entitlementFrom(t, rules, renewal({ gracePeriodExpiresDate: grace, isInBillingRetryPeriod: true }), NOW);
+    const e = entitlementFrom(t, rules, { uid: UID, renewal: renewal({ gracePeriodExpiresDate: grace, isInBillingRetryPeriod: true }), now: NOW });
     expect(e.entitled).toBe(true);
     expect(Date.parse(e.until!)).toBe(grace);
   });
@@ -91,17 +93,17 @@ describe('entitlementFrom', () => {
   it('ignores renewal info of another subscription', () => {
     const t = tx({ expiresDate: NOW.getTime() - DAY });
     const r = renewal({ originalTransactionId: 'someone else', gracePeriodExpiresDate: NOW.getTime() + 5 * DAY });
-    expect(entitlementFrom(t, rules, r, NOW)).toMatchObject({ entitled: false, reason: 'EXPIRED' });
+    expect(entitlementFrom(t, rules, { uid: UID, renewal: r, now: NOW })).toMatchObject({ entitled: false, reason: 'EXPIRED' });
   });
 
   it('ends Premium when expired, unless the 6 h slack still runs', () => {
-    expect(entitlementFrom(tx({ expiresDate: NOW.getTime() - 1 }), rules, null, NOW).reason).toBe('EXPIRED');
-    expect(entitlementFrom(tx({ expiresDate: NOW.getTime() - 60_000 }), rules, renewal(), NOW).entitled).toBe(true);
-    expect(entitlementFrom(tx({ expiresDate: NOW.getTime() - RENEWAL_SLACK_MS }), rules, renewal(), NOW).entitled).toBe(false);
+    expect(entitlementFrom(tx({ expiresDate: NOW.getTime() - 1 }), rules, { uid: UID, renewal: null, now: NOW }).reason).toBe('EXPIRED');
+    expect(entitlementFrom(tx({ expiresDate: NOW.getTime() - 60_000 }), rules, { uid: UID, renewal: renewal(), now: NOW }).entitled).toBe(true);
+    expect(entitlementFrom(tx({ expiresDate: NOW.getTime() - RENEWAL_SLACK_MS }), rules, { uid: UID, renewal: renewal(), now: NOW }).entitled).toBe(false);
   });
 
   it('never gives Premium for a revoked transaction (refund), even with time left', () => {
-    expect(entitlementFrom(tx({ revocationDate: NOW.getTime() - DAY }), rules, renewal(), NOW)).toMatchObject({
+    expect(entitlementFrom(tx({ revocationDate: NOW.getTime() - DAY }), rules, { uid: UID, renewal: renewal(), now: NOW })).toMatchObject({
       entitled: false,
       until: null,
       reason: 'REVOKED',
@@ -109,12 +111,34 @@ describe('entitlementFrom', () => {
   });
 
   it('refuses another app, environment, product or a non-subscription', () => {
-    expect(entitlementFrom(tx({ bundleId: 'com.other.app' }), rules, null, NOW).reason).toBe('WRONG_BUNDLE');
-    expect(entitlementFrom(tx({ environment: 'Sandbox' }), { ...rules, environments: ['Production'] }, null, NOW).reason).toBe('WRONG_ENVIRONMENT');
-    expect(entitlementFrom(tx({ environment: 'Xcode' }), rules, null, NOW).reason).toBe('WRONG_ENVIRONMENT');
-    expect(entitlementFrom(tx({ productId: 'coins' }), rules, null, NOW).reason).toBe('WRONG_PRODUCT');
-    expect(entitlementFrom(tx({ type: 'Non-Consumable' }), rules, null, NOW).reason).toBe('NOT_A_SUBSCRIPTION');
-    expect(entitlementFrom(tx({ expiresDate: null }), rules, null, NOW).reason).toBe('NOT_A_SUBSCRIPTION');
+    expect(entitlementFrom(tx({ bundleId: 'com.other.app' }), rules, { uid: UID, renewal: null, now: NOW }).reason).toBe('WRONG_BUNDLE');
+    expect(entitlementFrom(tx({ environment: 'Sandbox' }), { ...rules, environments: ['Production'] }, { uid: UID, renewal: null, now: NOW }).reason).toBe('WRONG_ENVIRONMENT');
+    expect(entitlementFrom(tx({ environment: 'Xcode' }), rules, { uid: UID, renewal: null, now: NOW }).reason).toBe('WRONG_ENVIRONMENT');
+    expect(entitlementFrom(tx({ productId: 'coins' }), rules, { uid: UID, renewal: null, now: NOW }).reason).toBe('WRONG_PRODUCT');
+    expect(entitlementFrom(tx({ type: 'Non-Consumable' }), rules, { uid: UID, renewal: null, now: NOW }).reason).toBe('NOT_A_SUBSCRIPTION');
+    expect(entitlementFrom(tx({ expiresDate: null }), rules, { uid: UID, renewal: null, now: NOW }).reason).toBe('NOT_A_SUBSCRIPTION');
+  });
+});
+
+describe('account binding, Sandbox and stale payloads (security review)', () => {
+  it("refuses another account's transaction and one without a token", () => {
+    expect(entitlementFrom(tx(), rules, { uid: 'someone-else', now: NOW })).toMatchObject({ entitled: false, reason: 'ACCOUNT_MISMATCH' });
+    expect(entitlementFrom(tx({ appAccountToken: null }), rules, { uid: UID, now: NOW }).reason).toBe('ACCOUNT_MISMATCH');
+    expect(entitlementFrom(tx(), rules, { uid: UID, now: NOW }).entitled).toBe(true);
+  });
+
+  it('gives Sandbox no renewal slack (Sandbox renews every few minutes)', () => {
+    const t = tx({ environment: 'Sandbox', expiresDate: NOW.getTime() + 60_000 });
+    const e = entitlementFrom(t, rules, { uid: UID, renewal: renewal({ environment: 'Sandbox' }), now: NOW });
+    expect(Date.parse(e.until!)).toBe(t.expiresDate);
+  });
+
+  it('isStale refuses a payload older than the last one applied, never the same one again', () => {
+    expect(isStale(100, 200)).toBe(true);
+    expect(isStale(200, 200)).toBe(false);
+    expect(isStale(300, 200)).toBe(false);
+    expect(isStale(100, null)).toBe(false);
+    expect(isStale(100, undefined)).toBe(false);
   });
 });
 

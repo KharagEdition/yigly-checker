@@ -140,6 +140,75 @@ describe('verifyAppleSignedData', () => {
   });
 });
 
+describe('x5c entries must be exactly one DER certificate (security review SEC-1)', () => {
+  // Node's X509Certificate falls back to a PEM block found anywhere in the input and ignores
+  // trailing bytes. A genuine Apple certificate wrapped with another certificate's PEM inside
+  // must not let the extension check and the signature check read different certificates.
+  const NL = String.fromCharCode(10);
+  const pem = (der: Buffer) =>
+    ['-----BEGIN CERTIFICATE-----', ...der.toString('base64').match(/.{1,64}/g)!, '-----END CERTIFICATE-----', ''].join(NL);
+  function lenB(n: number): Buffer {
+    if (n < 0x80) return Buffer.from([n]);
+    const b: number[] = [];
+    while (n > 0) {
+      b.unshift(n & 0xff);
+      n = Math.floor(n / 256);
+    }
+    return Buffer.from([0x80 | b.length, ...b]);
+  }
+  const tlv = (tag: number, body: Buffer) => Buffer.concat([Buffer.from([tag]), lenB(body.length), body]);
+  function innerOf(der: Buffer): Buffer {
+    let len = der[1];
+    let pos = 2;
+    if (len & 0x80) {
+      const n = len & 0x7f;
+      len = 0;
+      for (let i = 0; i < n; i++) len = len * 256 + der[2 + i];
+      pos = 2 + n;
+    }
+    return der.subarray(pos, pos + len);
+  }
+  const smuggle = (genuine: Buffer, attacker: Buffer) => tlv(0x30, Buffer.concat([innerOf(genuine), tlv(0x04, Buffer.from(NL + pem(attacker)))]));
+
+  let chain: TestChain;
+  let opts: { rootFingerprints: string[] };
+  beforeAll(() => {
+    chain = makeChain();
+    opts = { rootFingerprints: [chain.rootFingerprint] };
+  });
+
+  it('refuses a genuine leaf that carries another certificate (one the attacker has the key of)', () => {
+    // A certificate the attacker holds the key for, issued by the genuine intermediate, without Apple's leaf OID.
+    const devLeaf = makeCert({ subject: 'Attacker dev cert', issuer: chain.intermediate });
+    const jws = signJws({ signedDate: SIGNED }, chain, {
+      x5c: [smuggle(chain.leaf.der, devLeaf.der), chain.intermediate.der, chain.root.der],
+      signWith: devLeaf.key,
+    });
+    expect(code(() => verifyAppleSignedData(jws, opts))).toBe('MALFORMED');
+  });
+
+  it('refuses a smuggled intermediate and leaf (another CA under the pinned root)', () => {
+    const otherCA = makeCert({ subject: 'Other Apple CA', issuer: chain.root, ca: true });
+    const atkLeaf = makeCert({ subject: 'Attacker leaf', issuer: otherCA });
+    const jws = signJws({ signedDate: SIGNED }, chain, {
+      x5c: [smuggle(chain.leaf.der, atkLeaf.der), smuggle(chain.intermediate.der, otherCA.der), chain.root.der],
+      signWith: atkLeaf.key,
+    });
+    expect(code(() => verifyAppleSignedData(jws, opts))).toBe('MALFORMED');
+  });
+
+  it('refuses trailing bytes after the DER and a PEM-text entry', () => {
+    const junk = signJws({ signedDate: SIGNED }, chain, { x5c: [Buffer.concat([chain.leaf.der, Buffer.from([0, 1, 2])]), chain.intermediate.der, chain.root.der] });
+    expect(code(() => verifyAppleSignedData(junk, opts))).toBe('MALFORMED');
+    const pemText = signJws({ signedDate: SIGNED }, chain, { x5c: [Buffer.from(pem(chain.leaf.der)), chain.intermediate.der, chain.root.der] });
+    expect(code(() => verifyAppleSignedData(pemText, opts))).toBe('MALFORMED');
+  });
+
+  it('extensionOids refuses input longer than one certificate', () => {
+    expect(() => extensionOids(Buffer.concat([chain.leaf.der, Buffer.from([0])]))).toThrow();
+  });
+});
+
 describe('extensionOids', () => {
   it('lists the v3 extension OIDs of a certificate', () => {
     const c = makeChain();

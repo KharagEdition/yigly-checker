@@ -129,6 +129,7 @@ function decodeOid(bytes: Buffer): string {
 /** OIDs of a certificate's v3 extensions (empty when it has none). Throws on malformed DER. */
 export function extensionOids(der: Buffer): string[] {
   const cert = readTlv(der, 0, der.length);
+  if (cert.tag !== 0x30 || cert.end !== der.length) throw new Error('not exactly one certificate');
   const [tbs] = children(der, cert);
   if (!tbs || tbs.tag !== 0x30) throw new Error('no tbsCertificate');
   const ext = children(der, tbs).find((t) => t.tag === 0xa3); // [3] EXPLICIT Extensions
@@ -144,14 +145,25 @@ export function extensionOids(der: Buffer): string[] {
 
 // ── Verification ─────────────────────────────────────────────────────────────────────────────────
 
+/**
+ * Parses one x5c entry. The extension check below must read the very bytes Node verifies: Node's
+ * `X509Certificate` falls back to scanning the input for a PEM block and ignores trailing bytes, so
+ * a genuine Apple certificate's DER could carry a different certificate inside it (a PEM in an
+ * extra field) that Node would verify while our DER reader saw Apple's extensions. So the input
+ * must be exactly one DER certificate: Node's parsed `raw` must equal it byte for byte.
+ */
 function parseCert(b64: unknown, which: string): { cert: X509Certificate; der: Buffer } {
   if (typeof b64 !== 'string' || !/^[A-Za-z0-9+/]+={0,2}$/.test(b64)) fail('MALFORMED', `x5c ${which} is not base64`);
-  const der = Buffer.from(b64, 'base64');
+  const input = Buffer.from(b64, 'base64');
+  if (input.length === 0 || input[0] !== 0x30) fail('MALFORMED', `x5c ${which} is not DER`);
+  let cert: X509Certificate;
   try {
-    return { cert: new X509Certificate(der), der };
+    cert = new X509Certificate(input);
   } catch {
     fail('MALFORMED', `x5c ${which} is not a certificate`);
   }
+  if (!cert.raw.equals(input)) fail('MALFORMED', `x5c ${which} is not a single DER certificate`);
+  return { cert, der: cert.raw };
 }
 
 function hasOid(der: Buffer, oid: string): boolean {

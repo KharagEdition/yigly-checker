@@ -136,6 +136,7 @@ export function appAccountTokenFor(uid: string): string {
 export const RENEWAL_SLACK_MS = 6 * 60 * 60 * 1000;
 
 export type NotEntitledReason =
+  | 'ACCOUNT_MISMATCH'
   | 'WRONG_BUNDLE'
   | 'WRONG_ENVIRONMENT'
   | 'WRONG_PRODUCT'
@@ -152,21 +153,37 @@ export interface AppStoreEntitlement {
   originalTransactionId: string;
 }
 
+export interface EntitlementContext {
+  /** The Yigly account the Premium would go to. The transaction's `appAccountToken` must be this
+   *  account's (`appAccountTokenFor(uid)`); a transaction without a token (offer code redeemed in
+   *  the App Store, Family Sharing) is refused too — fail closed. */
+  uid: string;
+  /** The subscription's verified renewal info, when known. */
+  renewal?: AppStoreRenewalInfo | null;
+  now?: Date;
+}
+
 /**
- * Maps a verified transaction (plus, when known, its verified renewal info) to Premium.
- * Wrong app, environment or product → never Premium. Revoked (refund, Family Sharing removed) →
- * not Premium. Otherwise Premium until the latest of `expiresDate`, the billing grace period's end,
- * and — only while auto-renew is on — `expiresDate` + 6 h.
+ * Maps a verified transaction (plus, when known, its verified renewal info) to Premium for `uid`.
+ * Another account's transaction, wrong app, environment or product → never Premium. Revoked
+ * (refund, Family Sharing removed) → not Premium. Otherwise Premium until the latest of
+ * `expiresDate`, the billing grace period's end, and — only for Production while auto-renew is on —
+ * `expiresDate` + 6 h (Sandbox subscriptions renew every few minutes; no slack for them).
+ *
+ * An Apple JWS never expires, so a valid but old transaction is still "verified": the caller must
+ * not let it overwrite newer state (`isStale`).
  */
 export function entitlementFrom(
   tx: AppStoreTransaction,
   config: Pick<AppStoreConfig, 'bundleId' | 'productIds' | 'environments'>,
-  renewal: AppStoreRenewalInfo | null = null,
-  now = new Date(),
+  ctx: EntitlementContext,
 ): AppStoreEntitlement {
+  const renewal = ctx.renewal ?? null;
+  const now = ctx.now ?? new Date();
   const base = { productId: tx.productId, originalTransactionId: tx.originalTransactionId };
   const no = (reason: NotEntitledReason): AppStoreEntitlement => ({ ...base, entitled: false, until: null, reason });
 
+  if (tx.appAccountToken === null || tx.appAccountToken !== appAccountTokenFor(ctx.uid)) return no('ACCOUNT_MISMATCH');
   if (tx.bundleId !== config.bundleId) return no('WRONG_BUNDLE');
   if (!(config.environments as readonly string[]).includes(tx.environment)) return no('WRONG_ENVIRONMENT');
   if (!config.productIds.includes(tx.productId)) return no('WRONG_PRODUCT');
@@ -177,10 +194,23 @@ export function entitlementFrom(
   const sameSub = renewal && renewal.originalTransactionId === tx.originalTransactionId && renewal.environment === tx.environment;
   if (sameSub) {
     if (renewal.gracePeriodExpiresDate !== null && renewal.gracePeriodExpiresDate > end) end = renewal.gracePeriodExpiresDate;
-    if (renewal.autoRenewStatus === 1 && !renewal.isInBillingRetryPeriod) end = Math.max(end, tx.expiresDate + RENEWAL_SLACK_MS);
+    if (renewal.autoRenewStatus === 1 && !renewal.isInBillingRetryPeriod && tx.environment === 'Production') {
+      end = Math.max(end, tx.expiresDate + RENEWAL_SLACK_MS);
+    }
   }
   if (end <= now.getTime()) return no('EXPIRED');
   return { ...base, entitled: true, until: new Date(end).toISOString(), reason: null };
+}
+
+/**
+ * True when a verified payload is older than what is already stored for its subscription and must
+ * not change it. Apple's JWS never expire: without this, a transaction saved before a refund (no
+ * `revocationDate` yet) or a notification Apple retried late would bring Premium back. The route
+ * stores the newest `signedDate` it applied per `originalTransactionId`. The same JWS sent twice
+ * (equal dates) is not stale, so a re-send stays harmless.
+ */
+export function isStale(incomingSignedDate: number, lastAppliedSignedDate: number | null | undefined): boolean {
+  return typeof lastAppliedSignedDate === 'number' && incomingSignedDate < lastAppliedSignedDate;
 }
 
 // ── App Store Server Notifications V2 ────────────────────────────────────────────────────────────

@@ -28,10 +28,17 @@ with online (OCSP) checks off, using only `node:crypto` (no new dependency):
    `1.2.840.113635.100.6.2.1`.
 5. All three certificates were valid at the payload's `signedDate`.
 6. The leaf's P-256 key verifies the signature.
+7. Each x5c entry is exactly one DER certificate: Node's parsed `raw` must equal the input byte for
+   byte. (Node falls back to a PEM block found inside the bytes and ignores trailing bytes, so without
+   this a genuine Apple certificate could carry another one that the signature check would use while
+   the extension check read Apple's. Found by the security review; regression tests in
+   `apple-signed-data.test.ts`.)
 
-Then `entitlementFrom` gives Premium only when bundle id, environment and product id match, the
-transaction is an auto-renewable subscription and is not revoked, and `expiresDate` (or the billing grace
-period's end, or `expiresDate` + 6 h while auto-renew is on) is in the future.
+Then `entitlementFrom(tx, config, { uid, renewal })` gives Premium only when the transaction's
+`appAccountToken` is this account's (a missing token is refused too), bundle id, environment and
+product id match, the transaction is an auto-renewable subscription and is not revoked, and
+`expiresDate` (or the billing grace period's end, or — Production only — `expiresDate` + 6 h while
+auto-renew is on) is in the future.
 
 The tests sign with a throw-away chain built in memory (`backend/tests/helpers/apple-test-chain.ts`);
 nothing calls Apple.
@@ -43,7 +50,13 @@ version-5/variant bits, lower-case UUID (`appAccountTokenFor`; same algorithm as
 `PurchaseManager`, shared test vector `uid-123` → `23481502-b488-5b15-91cc-3216f86b19af`). The route
 must refuse a transaction whose token is another account's, and bind `originalTransactionId → uid`
 on first verify (as `play_purchases` does for Play tokens), so one subscription gives Premium to one
-account.
+account. A transaction with no token, or another account's token (an offer code redeemed in the App Store,
+Family Sharing), gives nothing: fail closed. Supporting those cases is a later decision.
+
+**Apple's JWS never expire.** A transaction saved before a refund still verifies, and Apple retries
+notifications out of order. The route must store the newest `signedDate` it applied per
+`originalTransactionId` and ignore anything older (`isStale`), or an old JWS would bring Premium back
+after a refund.
 
 ## 4. Remaining server work (after #422 merges)
 
@@ -54,6 +67,8 @@ account.
    `{ signedTransaction, appAccountToken }` → `verifyTransaction` → check token → bind → grant
    → `200 { success, data: { plan, premiumGrantUntil } }`. Errors: `400 INVALID_TRANSACTION`, `403 ACCOUNT_MISMATCH`,
    `409 PURCHASE_BELONGS_TO_OTHER_ACCOUNT`, `503 BILLING_NOT_CONFIGURED` (no `APPLE_BUNDLE_ID`).
+   A stale transaction (`isStale` against the stored `lastSignedDate`) changes nothing and answers the
+   current grant.
 4. `POST /v1/billing/apple/notifications` (no auth: Apple's signature is the auth) →
    `verifyNotification` → look up the owner by `originalTransactionId` → `entitlementFrom` → update
    the grant. `TEST` → 200. Unknown subscription → 200 (the app's verify binds it). Bad signature → 400.
@@ -64,7 +79,7 @@ account.
 | `APPLE_BUNDLE_ID` | turns the routes on | — (off) |
 | `APPLE_APP_APPLE_ID` | numeric app id from App Store Connect, checked on Production notifications | — |
 | `APPLE_PREMIUM_PRODUCT_IDS` | comma list | `com.kharagedition.yiglychecker.premium.monthly,com.kharagedition.yiglychecker.premium.yearly` |
-| `APPLE_ALLOW_SANDBOX` | accept Sandbox (TestFlight, App Review, testers) | `true` |
+| `APPLE_ALLOW_SANDBOX` | accept Sandbox (TestFlight, App Review, testers). App Review buys in Sandbox against the production server, so it must be on during review. Sandbox purchases are free: grants are tagged `apple-sandbox` and logged; Sandbox subscriptions expire within minutes to an hour and get no renewal slack | `true` |
 | `APPLE_ROOT_CA_SHA256` | override the pinned root fingerprint(s), comma list | Apple Root CA - G3 |
 
 No secret is needed to **verify** (Apple's public chain). An App Store Server API key (`.p8`) is only
