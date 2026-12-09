@@ -199,6 +199,11 @@ async function api(req, res, path) {
       } finally {
         inflight--;
       }
+      // `?hiccups=N`: the first N whole-text checks fail as when the AI provider has a passing problem.
+      if (Number(scenario.hiccups) > 0) {
+        scenario.hiccups = String(Number(scenario.hiccups) - 1);
+        return sendJson(res, 503, { success: false, error: { code: "AI_UNAVAILABLE", message: "The AI service is busy. Try again." } });
+      }
       return sendJson(res, 200, { success: true, data: check(String(body?.text ?? "")) });
     }
     default:

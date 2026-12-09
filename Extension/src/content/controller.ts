@@ -6,7 +6,7 @@ import { h, render } from "preact";
 import { ContentEditableAdapter } from "../adapters/contenteditable";
 import { TextareaAdapter } from "../adapters/textarea";
 import type { EditorAdapter } from "../adapters/types";
-import { MAX_TOOL_CHARS, type CheckReply, type SettleTrigger, type Tone, type Versions, type WorkerError, type WorkerResult } from "../bg/wire";
+import { MAX_TOOL_CHARS, type CheckReply, type SettleTrigger, type Tone, type Versions, type WorkerError, type WorkerRequest, type WorkerResult } from "../bg/wire";
 import { bareRating, draftRating, openDraft, payload, type Draft } from "../core/feedback";
 import { emptyTool, defaultTarget, type Tab, type ToolState, type ToolTab } from "../overlay/Tools";
 import * as place from "../core/placement";
@@ -36,6 +36,26 @@ export const ALL_GOOD_MS = 2000;
 export const BASIC_DEBOUNCE_MS = 500;
 /** An input event this soon after a real key press or beforeinput counts as the user's typing. */
 export const TRUSTED_INPUT_MS = 1000;
+/** How long to wait before asking again after a hiccup (Desktop session.rs RETRY_AFTER). */
+export const CHECK_RETRY_MS = 1500;
+/** The AI provider failed or was slow: the same request usually works a moment later (Desktop api.rs is_transient). */
+const TRANSIENT_CODES = new Set(["AI_PROVIDER_ERROR", "AI_INVALID_RESPONSE", "AI_UNAVAILABLE", "AI_TIMEOUT", "REQUEST_FAILED"]);
+
+/**
+ * A check answer worth asking for once more: no connection, a server error that is not about the
+ * user's text, plan or account, or the server's rules answer because the AI failed (not the
+ * fair-use rules answer: asking again gets the same). Desktop api.rs is_transient, session.rs.
+ */
+export function isHiccup(res: WorkerResult<CheckReply>): boolean {
+  if (!res.ok) {
+    const e = res.error;
+    if (e.kind === "network") return true;
+    return e.kind === "server" && (e.code === undefined || TRANSIENT_CODES.has(e.code));
+  }
+  const a = res.data.answer as { fallback?: unknown; fairUse?: { limited?: unknown } | null } | null | undefined;
+  return a?.fallback === "rules" && a.fairUse?.limited !== true;
+}
+
 const STYLE_TYPES = new Set(["punctuation", "word_choice", "honorific"]);
 
 interface Field {
@@ -622,9 +642,19 @@ export class Controller {
     // With the field's id the worker settles the rules upload of that field ('ai_check').
     let fieldId = this.uploadId();
     this.schedule();
+    let retried = false;
     while (req) {
       if (fieldId) this.unsettled.delete(fieldId);
-      const res = await this.opts.ask<CheckReply>(fieldId ? { action: "check", text: req.part, fieldId } : { action: "check", text: req.part });
+      const message: WorkerRequest = fieldId ? { action: "check", text: req.part, fieldId } : { action: "check", text: req.part };
+      let res = await this.opts.ask<CheckReply>(message);
+      // A hiccup on the server's or the network's side: the same check usually works a moment
+      // later, so ask once more before showing an error (Desktop session.rs RETRY_AFTER). The pill
+      // keeps saying "Checking…" meanwhile. Not when the user typed since (that answer is dropped).
+      if (!retried && isHiccup(res)) {
+        retried = true;
+        await new Promise((r) => setTimeout(r, CHECK_RETRY_MS));
+        if (!this.orphaned && this.session.isCurrent(req)) res = await this.opts.ask<CheckReply>(message);
+      }
       if (res.ok) this.signedOut = false;
       req = this.session.finishCheck(req, this.toOutcome(res));
       if (!req && this.queued) {

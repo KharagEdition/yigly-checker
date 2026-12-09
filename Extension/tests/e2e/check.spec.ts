@@ -85,6 +85,20 @@ test.describe("textarea", () => {
     await expect(t).toHaveValue("Hello world, teh cat will recieve it.");
   });
 
+  test("a passing AI hiccup is asked once more and never reaches the user (Desktop RETRY_AFTER)", async ({ context, worker }) => {
+    await fetch(`${PAGES}/__reset?hiccups=1`);
+    await signIn(worker);
+    const page = await context.newPage();
+    await page.goto(`${PAGES}/textarea.html`);
+    const t = page.locator("#t");
+    await t.click();
+    await t.pressSequentially("Hello wrld, teh cat.");
+    await pill(page).click();
+    await expect(pill(page).locator(".pill-badge")).toHaveText("2");
+    // The first answer failed, the second (same text) was shown: no error ever reached the pill.
+    expect((await checks()).map((c) => c.body?.text)).toEqual(["Hello wrld, teh cat.", "Hello wrld, teh cat."]);
+  });
+
   test("typing keeps fixes on untouched words and a stale answer is thrown away", async ({ context, worker }) => {
     await signIn(worker);
     const page = await context.newPage();

@@ -1,7 +1,7 @@
 // The basic check in the content script's controller, on a jsdom <textarea> with a fake worker.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { WorkerRequest, WorkerResult } from "../../../src/bg/wire";
-import { BASIC_DEBOUNCE_MS, Controller } from "../../../src/content/controller";
+import { BASIC_DEBOUNCE_MS, CHECK_RETRY_MS, Controller } from "../../../src/content/controller";
 import { DEBOUNCE_MS } from "../../../src/core/session";
 import { DEFAULT_SETTINGS } from "../../../src/settings";
 import type { Ask } from "../../../src/ui/ask";
@@ -66,9 +66,11 @@ describe("the controller's basic check", () => {
     // The basic answer arrives while the full check runs: the session does not take it.
     firstBasic.resolve({ ok: true, data: BASIC_ANSWER });
     await vi.advanceTimersByTimeAsync(10);
-    // The full check fails: the basic check must underline what it can again.
+    // The full check fails (also when asked once more after CHECK_RETRY_MS): the basic check must
+    // underline what it can again.
     fullCheck.resolve({ ok: false, error: { kind: "network" } });
-    await vi.advanceTimersByTimeAsync(BASIC_DEBOUNCE_MS + 10);
+    await vi.advanceTimersByTimeAsync(CHECK_RETRY_MS + BASIC_DEBOUNCE_MS + 10);
+    expect(checks()).toBe(2);
     expect(basics()).toBe(2);
   });
 });
