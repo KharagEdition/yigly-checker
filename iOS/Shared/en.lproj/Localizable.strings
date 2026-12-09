@@ -1741,3 +1741,9 @@
 "Humanize, including My voice" = "Humanize, including My voice";
 "Up to 5,000 characters per check" = "Up to 5,000 characters per check";
 "Keep up to 50,000 of your own words in your dictionary" = "Keep up to 50,000 of your own words in your dictionary";
+
+/* New plans' meter: English words left, then Tibetan syllables left (each language has its own allowance) */
+"≈ %1$@ English words and %2$@ Tibetan syllables left" = "≈ %1$@ English words and %2$@ Tibetan syllables left";
+
+/* New plans' meter: English words left, then Tibetan syllables left (one allowance for both languages) */
+"≈ %1$@ English words or %2$@ Tibetan syllables left" = "≈ %1$@ English words or %2$@ Tibetan syllables left";

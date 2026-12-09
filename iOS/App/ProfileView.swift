@@ -171,6 +171,9 @@ private struct PlanSection: View {
             SectionHeader(title: "Plan & usage", trailing: model.plan?.resetCaption)
             if let plan = model.plan {
                 VStack(spacing: 12) {
+                    if let allowance = plan.allowance {
+                        AllowanceMeterView(meter: allowance)
+                    }
                     ForEach(Array(plan.cards.enumerated()), id: \.offset) { _, card in
                         StatCardView(card: card)
                     }
@@ -229,6 +232,30 @@ private struct PlanSection: View {
     private func openPricing() {
         Analytics.shared.track(.paywallViewed, ["trigger": "menu"], screen: "profile")
         showPlans = true
+    }
+}
+
+/// The new plans' meter (`quota.allowance`): words and syllables left, and a bar of what is used.
+private struct AllowanceMeterView: View {
+    let meter: AllowanceMeter
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(meter.text)
+                .font(.subheadline)
+                .foregroundColor(Palette.ink)
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Palette.line)
+                    Capsule().fill(Palette.ink).frame(width: geo.size.width * meter.usedFraction)
+                }
+            }
+            .frame(height: 6)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14)
+        .overlay(RoundedRectangle(cornerRadius: 10).stroke(Palette.line, lineWidth: 1))
+        .accessibilityElement(children: .combine)
     }
 }
 

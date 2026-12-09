@@ -1744,3 +1744,9 @@
 "Humanize, including My voice" = "རང་བཞིན་དུ་བསྒྱུར། ངའི་སྐད་ཚུགས་བཅས།";
 "Up to 5,000 characters per check" = "ཐེངས་རེར་ཡིག་འབྲུ་ 5,000 བར།";
 "Keep up to 50,000 of your own words in your dictionary" = "ཁྱེད་རང་གི་ཚིག་ 50,000 བར་ཚིག་མཛོད་དུ་ཉར།";
+
+/* New plans' meter: English words left, then Tibetan syllables left (each language has its own allowance) */
+"≈ %1$@ English words and %2$@ Tibetan syllables left" = "དབྱིན་ཡིག་ཚིག་ %1$@ ཙམ་དང་བོད་ཡིག་ཚེག་བར་ %2$@ ཙམ་ལྷག་ཡོད།";
+
+/* New plans' meter: English words left, then Tibetan syllables left (one allowance for both languages) */
+"≈ %1$@ English words or %2$@ Tibetan syllables left" = "དབྱིན་ཡིག་ཚིག་ %1$@ ཙམ་མམ་བོད་ཡིག་ཚེག་བར་ %2$@ ཙམ་ལྷག་ཡོད།";

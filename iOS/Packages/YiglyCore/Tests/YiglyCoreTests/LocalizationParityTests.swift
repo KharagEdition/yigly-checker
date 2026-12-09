@@ -186,6 +186,11 @@ final class LocalizationParityTests: XCTestCase {
             Quota(plan: "starter", words: words("month", limit: 1000, resetAt: nil)),
             Quota(plan: "free", words: words("day", limit: 1000, resetAt: reset,
                                              extras: .init(used: 0, limit: 200, remaining: 200, isExceeded: false))),
+            // The new plans' meter, both wordings.
+            Quota(plan: "free", words: words("day", limit: 1000, resetAt: reset),
+                  allowance: .init(shared: false, usedPercent: 10, left: .init(englishWords: 1, tibetanSyllables: 2))),
+            Quota(plan: "starter", words: words("month", limit: 1000, resetAt: reset),
+                  allowance: .init(shared: true, usedPercent: 10, left: .init(englishWords: 1, tibetanSyllables: 2))),
         ]
         for quota in quotas {
             _ = PlanSummary(quota: quota, locale: Locale(identifier: "en_US"), timeZone: utc, text: record)

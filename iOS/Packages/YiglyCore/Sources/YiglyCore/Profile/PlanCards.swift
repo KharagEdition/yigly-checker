@@ -52,6 +52,9 @@ public struct PlanSummary: Equatable, Sendable {
     public let resetCaption: String?
     public let cards: [StatCard]
     public let actions: [Action]
+    /// The new plans' meter (`quota.allowance`), drawn above the cards; it then stands in for the
+    /// word cards, so `cards` keeps only the characters card. Nil (server flag off) = today's cards.
+    public let allowance: AllowanceMeter?
 
     // Characters per check when the server doesn't say, and the Humanizer's cap (Android PlanCards.kt).
     static let freeMaxChars = 500
@@ -80,16 +83,18 @@ public struct PlanSummary: Equatable, Sendable {
         let monthly = words?.period == "month"
 
         self.plan = plan
+        let allowance = AllowanceMeter(quota: quota, locale: locale, text: text)
+        self.allowance = allowance
 
         let limit = words?.limit ?? 0
         if quota.unlimited == true || plan == .premium || limit <= 0 {
             let used = words?.used ?? 0
-            cards = [
+            cards = Self.shown([
                 StatCard(value: t("Unlimited", []), label: t("words", []), leftFraction: nil,
                          caption: t(monthly ? "%@ used this month" : "%@ used today", [fmt.number(used)])),
                 StatCard(value: fmt.number(words?.maxChars ?? Self.premiumMaxChars), label: t("characters per check", []),
                          leftFraction: nil, caption: t("Humanize: %@", [fmt.number(Self.humanizeMaxChars)])),
-            ]
+            ], allowance: allowance)
             resetCaption = nil
             actions = []
             return
@@ -113,11 +118,11 @@ public struct PlanSummary: Equatable, Sendable {
         }
 
         if plan == .starter {
-            cards = [
+            cards = Self.shown([
                 wordsCard,
                 StatCard(value: fmt.number(words?.maxChars ?? Self.starterMaxChars), label: t("characters per check", []),
                          leftFraction: nil, caption: t("Premium: %@", [fmt.number(Self.premiumMaxChars)])),
-            ]
+            ], allowance: allowance)
             actions = [.upgrade]
             return
         }
@@ -133,8 +138,13 @@ public struct PlanSummary: Equatable, Sendable {
         }
         cards.append(StatCard(value: fmt.number(words?.maxChars ?? Self.freeMaxChars), label: t("characters per check", []),
                               leftFraction: nil, caption: t("Starter: %@", [fmt.number(Self.starterMaxChars)])))
-        self.cards = cards
+        self.cards = Self.shown(cards, allowance: allowance)
         actions = [.upgrade, .comparePlans]
+    }
+
+    /// With the meter, only the characters card (always the last) stays; without it, every card.
+    static func shown(_ cards: [StatCard], allowance: AllowanceMeter?) -> [StatCard] {
+        allowance == nil ? cards : Array(cards.suffix(1))
     }
 
     static func fraction(_ remaining: Int, of limit: Int) -> Double {
