@@ -87,11 +87,14 @@ const BY_COUNTRY = new Map<string, PriceTier>(
   (Object.entries(TIER_COUNTRIES) as Array<[PriceTier, readonly string[]]>).flatMap(([tier, cs]) => cs.map((c) => [c, tier] as const)),
 );
 
+/** Codes a CDN sends for "unknown" (XX) and Tor (T1): no country. */
+const NOT_A_COUNTRY = new Set(['XX', 'T1']);
+
 /** A two-letter country code, upper-cased, or null when it is not one. */
 export function normalizeCountry(value: unknown): string | null {
   if (typeof value !== 'string') return null;
   const v = value.trim().toUpperCase();
-  return /^[A-Z]{2}$/.test(v) ? v : null;
+  return /^[A-Z]{2}$/.test(v) && !NOT_A_COUNTRY.has(v) ? v : null;
 }
 
 export function tierForCountry(country: string | null): PriceTier {

@@ -15,7 +15,7 @@ jest.mock('../../src/config/firebase', () => ({ firestoreDb: {}, firebaseAuth: {
 import express from 'express';
 import request from 'supertest';
 import pricingRouter, { PRICING_RATE_LIMIT_MAX } from '../../src/modules/pricing/pricing.router';
-import { errorMiddleware } from '../../src/middleware/error.middleware';
+import { errorMiddleware, notFoundMiddleware } from '../../src/middleware/error.middleware';
 import { DEFAULT_ALLOWANCE, mergeAllowance } from '../../src/domain/allowance';
 import { BILLING, normalizeCountry, planSizes, PRICE_TABLE, tierForCountry } from '../../src/domain/pricing';
 
@@ -23,6 +23,7 @@ function app() {
   const a = express();
   a.set('trust proxy', 1);
   a.use('/v1/pricing', pricingRouter);
+  a.use(notFoundMiddleware);
   a.use(errorMiddleware);
   return a;
 }
@@ -82,26 +83,29 @@ describe('price table (§8.5)', () => {
     expect(tierForCountry(null)).toBe('middle');
     expect(normalizeCountry(' in ')).toBe('IN');
     expect(normalizeCountry('IND')).toBeNull();
+    expect(normalizeCountry('XX')).toBeNull();
+    expect(normalizeCountry('t1')).toBeNull();
     expect(normalizeCountry(['IN'])).toBeNull();
   });
 });
 
 describe('plan sizes', () => {
-  it('in words, syllables and A4 pages; Starter Tibetan follows the weight', () => {
-    const s10 = planSizes(DEFAULT_ALLOWANCE);
-    expect(s10.free).toMatchObject({ englishWords: 5000, tibetanSyllables: 1000, a4Pages: { english: 10, tibetan: 3 } });
-    expect(s10.starter).toMatchObject({ englishWords: 3_000_000, tibetanSyllables: 100_000, a4Pages: { english: 6000 } });
-    expect(s10.premium).toMatchObject({ englishWordsPerDay: 500_000, tibetanSyllablesPerMonth: 666_667, a4Pages: { englishPerDay: 1000, tibetanPerMonth: 2222 } });
-    expect(planSizes(mergeAllowance({ tibetanWeight: 4 })).starter.tibetanSyllables).toBe(250_000);
+  it('in words, syllables and A4 pages; Starter Tibetan follows the weight (4 by default)', () => {
+    const s = planSizes(DEFAULT_ALLOWANCE);
+    expect(s.free).toMatchObject({ englishWords: 5000, tibetanSyllables: 1000, a4Pages: { english: 10, tibetan: 3 } });
+    expect(s.starter).toMatchObject({ englishWords: 3_000_000, tibetanSyllables: 250_000, a4Pages: { english: 6000, tibetan: 833 } });
+    expect(s.premium).toMatchObject({ englishWordsPerDay: 500_000, tibetanSyllablesPerMonth: 666_667, a4Pages: { englishPerDay: 1000, tibetanPerMonth: 2222 } });
+    expect(planSizes(mergeAllowance({ tibetanWeight: 10 })).starter.tibetanSyllables).toBe(100_000);
     expect(planSizes(mergeAllowance({ free: { tibetanUnit: 'counted-words' } })).free.tibetanSyllables).toBe(333);
   });
 });
 
 describe('GET /v1/pricing', () => {
-  it('is 404 while NEW_PLANS_ENABLED is off', async () => {
+  it('is the usual app 404 while NEW_PLANS_ENABLED is off', async () => {
     mockFlag = false;
     const res = await get('?country=IN');
     expect(res.status).toBe(404);
+    expect(res.body.error.message).toBe('Route GET /v1/pricing not found.');
     expect(mockGetAllowance).not.toHaveBeenCalled();
   });
 
@@ -122,6 +126,8 @@ describe('GET /v1/pricing', () => {
     expect(ip.headers['cache-control']).toBe('private, max-age=300');
     mockLookup.mockReturnValue({ ip_country: null });
     expect((await get()).body.data).toMatchObject({ country: null, countrySource: 'none', tier: 'middle' });
+    // A CDN's "unknown country" falls through to the next source.
+    expect((await get('', { 'cf-ipcountry': 'XX' })).body.data).toMatchObject({ country: null, countrySource: 'none' });
   });
 
   it('refuses a country that is not two letters', async () => {

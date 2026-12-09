@@ -53,7 +53,8 @@ export function countryOf(req: Request): { country: string | null; source: Count
 
 router.get(
   '/',
-  (_req, _res, next) => next(newPlansEnabled() ? undefined : new AppError('NOT_FOUND', 'Not found.', 404)),
+  // Switch off: leave this router, so the app's own 404 answers exactly as before the route existed.
+  (_req, _res, next) => next(newPlansEnabled() ? undefined : 'router'),
   pricingRateLimiter,
   async (req, res, next) => {
     try {

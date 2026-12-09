@@ -631,7 +631,7 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
         tags: ['💳 Pricing'],
         summary: 'Website prices for a country, and what each plan holds',
         description:
-          'Public and read-only (no sign-in, no user data). **404 while the server flag `NEW_PLANS_ENABLED` is off.** Prices from docs/billing/PAYMENTS-PLAN.md §8.5 in the currency\'s minor unit (cents, paise): per month and total for `monthly`, `quarterly` (3 months, 20% off) and `yearly` (50% off). Tax is not included (`taxIncluded: false`); it is added at checkout. `sizes` gives each plan in English words, Tibetan syllables and A4 pages (≈ 500 words or ≈ 300 syllables a page).\n\nCountry, in order: `?country=`, the `cf-ipcountry` / `x-country-code` header, the server\'s in-memory IP database, else none (`tier: "middle"`). The country shown never decides the price paid: the card\'s country does, at checkout. Own limit of 30 requests a minute per IP (429 `RATE_LIMIT_EXCEEDED`).',
+          'Public and read-only (no sign-in, no user data). **404 while the server flag `NEW_PLANS_ENABLED` is off.** Checkout must never take the price or country from this endpoint. Prices from docs/billing/PAYMENTS-PLAN.md §8.5 in the currency\'s minor unit (cents, paise): per month and total for `monthly`, `quarterly` (3 months, 20% off) and `yearly` (50% off). Tax is not included (`taxIncluded: false`); it is added at checkout. `sizes` gives each plan in English words, Tibetan syllables and A4 pages (≈ 500 words or ≈ 300 syllables a page).\n\nCountry, in order: `?country=`, the `cf-ipcountry` / `x-country-code` header, the server\'s in-memory IP database, else none (`tier: "middle"`). The country shown never decides the price paid: the card\'s country does, at checkout. Own limit of 30 requests a minute per IP (429 `RATE_LIMIT_EXCEEDED`).',
         operationId: 'getPricing',
         parameters: [
           { name: 'country', in: 'query', required: false, schema: { type: 'string', pattern: '^[A-Za-z]{2}$', example: 'IN' }, description: 'ISO 3166-1 alpha-2 country code.' },
@@ -657,7 +657,7 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
                     },
                     sizes: {
                       free: { period: 'day', shared: false, englishWords: 5000, tibetanSyllables: 1000, a4Pages: { english: 10, tibetan: 3 } },
-                      starter: { period: 'month', shared: true, englishWords: 3000000, tibetanSyllables: 100000, a4Pages: { english: 6000, tibetan: 333 }, perDay: { englishWords: 200000, tibetanSyllables: 6666 } },
+                      starter: { period: 'month', shared: true, englishWords: 3000000, tibetanSyllables: 250000, a4Pages: { english: 6000, tibetan: 833 }, perDay: { englishWords: 200000, tibetanSyllables: 16666 } },
                       premium: { shared: false, unlimited: true, englishWordsPerDay: 500000, tibetanSyllablesPerMonth: 666667, a4Pages: { englishPerDay: 1000, tibetanPerMonth: 2222 } },
                     },
                   },
