@@ -27,6 +27,10 @@ public struct KeyboardSettings: @unchecked Sendable {
         public static let keyboardHeightLandscape = "keyboardHeightLandscape"
         public static let keyTextSize = "keyTextSize"
         public static let borderlessKeys = "borderlessKeys"
+        // Typing switches (K4), read by `TypingEngine`; all on by default, as on Android.
+        public static let doubleSpacePeriod = "doubleSpacePeriod"
+        public static let backspaceUndoesAutocorrect = "backspaceUndoesAutocorrect"
+        public static let autoCapitalize = "autoCapitalize"
     }
 
     /// The App Group defaults; standard defaults where the group isn't available
@@ -53,6 +57,9 @@ public struct KeyboardSettings: @unchecked Sendable {
             Key.keyPreview: true,
             Key.clipboardHistory: true,
             Key.checkWhileTyping: false,
+            Key.doubleSpacePeriod: true,
+            Key.backspaceUndoesAutocorrect: true,
+            Key.autoCapitalize: true,
         ])
         migrateLegacyHeight()
     }
@@ -65,6 +72,24 @@ public struct KeyboardSettings: @unchecked Sendable {
                 defaults.set(KeyboardHeight.percent(from: text), forKey: key)
             }
         }
+    }
+
+    /// English: two spaces after a word type ". " (Tibetan's second space turns a tsheg into a space either way).
+    public var doubleSpacePeriod: Bool {
+        get { defaults.bool(forKey: Key.doubleSpacePeriod) }
+        nonmutating set { defaults.set(newValue, forKey: Key.doubleSpacePeriod) }
+    }
+
+    /// The backspace right after an autocorrection puts back the word as typed.
+    public var backspaceUndoesAutocorrect: Bool {
+        get { defaults.bool(forKey: Key.backspaceUndoesAutocorrect) }
+        nonmutating set { defaults.set(newValue, forKey: Key.backspaceUndoesAutocorrect) }
+    }
+
+    /// English: Shift turns on by itself at the start of a sentence.
+    public var autoCapitalize: Bool {
+        get { defaults.bool(forKey: Key.autoCapitalize) }
+        nonmutating set { defaults.set(newValue, forKey: Key.autoCapitalize) }
     }
 
     /// The script the keyboard opens with. The keyboard also saves the last one used here.
