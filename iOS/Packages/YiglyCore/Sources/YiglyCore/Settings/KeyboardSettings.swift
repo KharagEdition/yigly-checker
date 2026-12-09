@@ -22,6 +22,8 @@ public struct KeyboardSettings: @unchecked Sendable {
         public static let clipboardHistory = "clipboardHistoryEnabled"
         /// The Tibetan grammar rules read the field while typing (`TypingRules`).
         public static let checkWhileTyping = "checkWhileTyping"
+        /// The one-tap AI buttons in the suggestion bar, comma-separated (`AiBar`; Android `aiBarButtons`).
+        public static let aiBarButtons = "aiBarButtons"
         /// The skin tone of hand and person emoji (K6); same key and values as Android.
         public static let emojiSkinTone = "emojiSkinTone"
         // Clipboard choices (K3), read by `ClipboardHistory`; same keys and values as Android.
@@ -150,6 +152,13 @@ public struct KeyboardSettings: @unchecked Sendable {
     public var clipboardHistory: Bool {
         get { defaults.bool(forKey: Key.clipboardHistory) }
         nonmutating set { defaults.set(newValue, forKey: Key.clipboardHistory) }
+    }
+
+    /// The one-tap AI buttons at the start of the suggestion bar, in order (K1). Never set:
+    /// `AiBar.defaultButtons`; an empty list is the user's choice of none.
+    public var aiBarButtons: [AiAction] {
+        get { AiBar.parse(defaults.string(forKey: Key.aiBarButtons)) }
+        nonmutating set { defaults.set(AiBar.format(newValue), forKey: Key.aiBarButtons) }
     }
 
     /// How long an unpinned clip stays in the 📋 list. Default one hour, as before the choice existed.

@@ -19,6 +19,16 @@ final class AssistantModel: ObservableObject {
         var id: String { rawValue }
         /// Tab label in the app language (the raw value is its English key).
         var title: String { L(rawValue) }
+
+        /// The tab an AI button in the bar opens (K1).
+        init(_ action: AiAction) {
+            switch action {
+            case .check: self = .check
+            case .rewrite: self = .rewrite
+            case .humanize: self = .humanize
+            case .translate: self = .translate
+            }
+        }
     }
 
     /// State of a one-shot feature (Check, Translate, Humanize).
@@ -253,7 +263,8 @@ final class AssistantModel: ObservableObject {
 
     /// The panel became visible: opens on Review, which checks the text if there is any (as on
     /// Android), pre-selects the saved Rewrite style (no request) and reads the quota once.
-    func panelOpened() {
+    /// `start`: the tab an AI button in the bar opens (K1); every tab but Review waits for a tap there.
+    func panelOpened(on start: Feature = .check) {
         // Review reads the text now; the count comes back after the next typing pause.
         typing.reset()
         rewrite.open(preferred: preferences.tone, text: host.flatMap { currentSource($0) }?.text)
@@ -262,7 +273,11 @@ final class AssistantModel: ObservableObject {
             feature = .check
         }
         loadQuota()
-        reviewIfNeeded()
+        if start == .check {
+            reviewIfNeeded()
+        } else {
+            select(start)
+        }
     }
 
     /// The panel closed or the keyboard went away. An open 👎 sheet still sends its 👎.
