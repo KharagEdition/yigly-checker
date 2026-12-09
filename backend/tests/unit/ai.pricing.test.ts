@@ -37,9 +37,9 @@ describe('calculateCostUsd', () => {
       expect(cost).toBeLessThan(calculateCostUsd('deepseek/deepseek-v4.1-flash-1017', 2170, 760, 0));
     });
 
-    it('tencent/hy3: 0.132 in / 0.528 out per million, cached tokens at the full price', () => {
+    it('tencent/hy3: 0.132 in / 0.528 out per million, cached input at 0.033', () => {
       expect(calculateCostUsd('tencent/hy3', 1_000_000, 1_000_000)).toBeCloseTo(0.66, 6);
-      expect(calculateCostUsd('tencent/hy3', 1000, 0, 800)).toBeCloseTo(calculateCostUsd('tencent/hy3', 1000, 0, 0), 12);
+      expect(calculateCostUsd('tencent/hy3', 1000, 0, 800)).toBeCloseTo((200 * 0.132 + 800 * 0.033) / 1_000_000, 12);
     });
   });
 

@@ -28,8 +28,9 @@ const MODEL_PRICING: Record<string, { inputPerMillion: number; outputPerMillion:
   // Tibetan prompt sent 8 times in a row (docs/ai-models/TIBETAN-COST-ACCURACY.md).
   // DeepSeek 1017: DeepInfra fp8 after a 51% discount (list 0.20 / 0.60 / 0.0059); 7 of 8 calls hit the cache.
   'deepseek/deepseek-v4.1-flash-1017': { inputPerMillion: 0.098, outputPerMillion: 0.294, cachedInputPerMillion: 0.0029 },
-  // hy3: Tencent fp8. Its price went up (was 0.083 / 0.33). No cache hit in 8 calls, so no cached price.
-  'tencent/hy3':                       { inputPerMillion: 0.132, outputPerMillion: 0.528 },
+  // hy3: Tencent fp8. Its price went up (was 0.083 / 0.33). No hit in 8 back-to-back calls, but under steady
+  // traffic (1,468 benchmark calls) 1,448 hit, billed at 0.033 (75% off).
+  'tencent/hy3':                       { inputPerMillion: 0.132, outputPerMillion: 0.528, cachedInputPerMillion: 0.033 },
 };
 
 /**
