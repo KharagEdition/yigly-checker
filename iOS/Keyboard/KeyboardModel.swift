@@ -75,6 +75,9 @@ final class KeyboardModel: ObservableObject {
     @Published private(set) var aiButtons: [AiAction] = AiBar.defaultButtons
     /// What the current field allows, as of the last `refresh` (the bar hides the AI buttons in private fields).
     @Published private(set) var privacy: FieldPrivacy = .normal
+    /// The 🎤 hint shows in the bar instead of the words (`VoiceHint`).
+    @Published private(set) var showingVoiceHint = false
+    private var voiceHintTask: Task<Void, Never>?
 
     /// Called with the new heights whenever they change (page, script, settings, ✨ panel), so the
     /// view controller resizes in the same pass as SwiftUI, not a frame later.
@@ -168,6 +171,30 @@ final class KeyboardModel: ObservableObject {
         // Before the panel shows, so its first frame is already that tab.
         assistant.panelOpened(on: AssistantModel.Feature(action))
         showingAssistant = true
+    }
+
+    // MARK: - Voice (K7)
+
+    /// The bar's 🎤: iOS lets no keyboard start dictation, so it only says where the system 🎤 is.
+    var showsVoiceKey: Bool {
+        VoiceHint.showsKey(privacy: privacy, suggestionCount: suggestions.count, typingWylie: !wylieBuffer.isEmpty,
+                           otherPageShowing: showingAssistant || showingEmoji || showingClipboard)
+    }
+
+    func showVoiceHint() {
+        showingVoiceHint = true
+        voiceHintTask?.cancel()
+        voiceHintTask = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: UInt64(VoiceHint.seconds * 1_000_000_000))
+            guard !Task.isCancelled else { return }
+            self?.hideVoiceHint()
+        }
+    }
+
+    private func hideVoiceHint() {
+        voiceHintTask?.cancel()
+        voiceHintTask = nil
+        if showingVoiceHint { showingVoiceHint = false }
     }
 
     // MARK: - Layout
@@ -387,6 +414,11 @@ final class KeyboardModel: ObservableObject {
         sync()
     }
 
+    /// The ✨ panel's undo (K7) after every change the keyboard makes or sees.
+    private func undoChanged() {
+        assistant.refreshUndo()
+    }
+
     /// After every change the keyboard makes or sees: "Check while typing" (off by default).
     private func typingChanged() {
         guard !showingAssistant else { return }
@@ -417,6 +449,8 @@ final class KeyboardModel: ObservableObject {
 
     private func sync() {
         typingChanged()
+        undoChanged()
+        hideVoiceHint()
         if script != engine.script {
             script = engine.script
             Analytics.shared.track(.writingLanguageSelected,

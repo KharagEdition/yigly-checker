@@ -1307,3 +1307,8 @@
 "Move up" = "གོང་དུ་སྤོ།";
 "Move down" = "འོག་ཏུ་སྤོ།";
 "A button opens the ✨ panel on that action. Nothing is sent before you tap, and the buttons never show in password or private fields." = "མཐེབ་ཀྱིས་ ✨ ངོས་ལེབ་བྱ་བ་དེའི་ཐོག་ཁ་ཕྱེ། ཁྱེད་ཀྱིས་མ་མནན་གོང་ཅི་ཡང་མི་གཏོང་། གསང་གྲངས་དང་སྒེར་གྱི་ས་སྒོར་མཐེབ་དེ་དག་ནམ་ཡང་མི་མངོན།";
+
+/* Keyboard bar: ↶ after the ✨ panel changed the text, and the 🎤 hint (K7). Tibetan of the first two from Android's values-bo (kb_cd_undo_ai, kb_cd_voice); the hint is an AI draft 2026-12-09, needs native review. */
+"Undo the assistant’s change" = "ལག་རོགས་པས་བཟོས་པའི་འགྱུར་བ་ཕྱིར་ལྡོག";
+"Voice typing" = "སྐད་ཀྱིས་ཡི་གེ་འབྲི།";
+"To dictate, tap 🎤 below the keyboard. No 🎤? Switch to the iPhone keyboard with 🌐." = "སྐད་ཀྱིས་འབྲི་བར་མཐེབ་གཞོང་གི་འོག་གི་ 🎤 ལ་མནན། 🎤 མེད་ན་ 🌐 ཡིས་ iPhone ཡི་མཐེབ་གཞོང་ལ་བརྗེ།";

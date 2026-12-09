@@ -125,6 +125,8 @@ private struct TopBar: View {
                 FeatureTabs(assistant: assistant, order: AssistantModel.Feature.panelOrder(model.aiButtons))
             } else if !model.wylieBuffer.isEmpty {
                 WyliePreview(latin: model.wylieBuffer, tibetan: model.wyliePreview)
+            } else if model.showingVoiceHint {
+                VoiceHintText()
             } else {
                 HStack(spacing: 0) {
                     let buttons = model.shownAiButtons
@@ -139,12 +141,20 @@ private struct TopBar: View {
             }
 
             if !model.showingAssistant {
+                // Undo after the ✨ panel changed the text (K7): only while the field is exactly as it left it.
+                if assistant.canUndo {
+                    BarButton(systemImage: "arrow.uturn.backward", label: "Undo the assistant’s change",
+                              action: assistant.undoLast)
+                }
                 BarButton(systemImage: model.showingClipboard ? "keyboard" : "doc.on.clipboard",
                           label: model.showingClipboard ? "Back to keyboard" : "Clipboard",
                           action: model.toggleClipboard)
                 BarButton(systemImage: model.showingEmoji ? "keyboard" : "face.smiling",
                           label: model.showingEmoji ? "Back to keyboard" : "Emoji",
                           action: model.toggleEmoji)
+                if model.showsVoiceKey {
+                    BarButton(systemImage: "mic", label: "Voice typing", action: model.showVoiceHint)
+                }
                 BarButton(systemImage: "gearshape", label: "Keyboard settings", action: model.openSettings)
                 Spacer().frame(width: 4)
             }
@@ -220,6 +230,23 @@ private struct SuggestionStrip: View {
             }
             if model.suggestions.isEmpty { Spacer() }
         }
+    }
+}
+
+/// iOS lets no keyboard start dictation (K7's voice key on Android): the hint points to the system 🎤.
+private struct VoiceHintText: View {
+    var body: some View {
+        HStack(spacing: 6) {
+            Image(systemName: "mic").font(.system(size: 13)).foregroundColor(.keySecondary)
+            Text(L("To dictate, tap 🎤 below the keyboard. No 🎤? Switch to the iPhone keyboard with 🌐."))
+                .font(.system(size: 12))
+                .foregroundColor(.keyText)
+                .lineLimit(2)
+                .minimumScaleFactor(0.8)
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 4)
+        .accessibilityElement(children: .combine)
     }
 }
 
