@@ -1223,3 +1223,17 @@
 "Tap a tone to rewrite your text." = "ཁྱེད་ཀྱི་ཡི་གེ་བསྐྱར་འབྲི་ཆེད་བརྗོད་ཚུལ་ཞིག་ལ་མནན།";
 "Tap an assistant to run it on your text." = "ཁྱེད་ཀྱི་ཡི་གེའི་ཐོག་ལག་བསྟར་ཆེད་ལག་རོགས་ཤིག་ལ་མནན།";
 "My tones and My assistants are part of Premium." = "ངའི་བརྗོད་ཚུལ་དང་ངའི་ལག་རོགས་ Premium ནང་ཚུད་ཡོད།";
+
+/* ── Sign-in header (F6) ── */
+
+/* Sign-in headline (same as Android) */
+"Write Tibetan with confidence" = "བོད་ཡིག་ཡིད་ཆེས་ཐོག་འབྲི།";
+
+/* Sign-in subtitle (same as Android) */
+"Yigly checks spelling, grammar and tone in every app you type in." = "Yigly ཡིས་ཁྱེད་ཀྱིས་ཡི་གེ་འབྲི་སའི་ཉེར་སྤྱོད་ཚང་མའི་ནང་དག་ཆ། བརྡ་སྤྲོད། བརྗོད་ཚུལ་བཅས་ཞིབ་བཤེར་བྱེད།";
+
+/* Sign-in preview card label */
+"Demo message" = "དཔེ་མཚོན་འཕྲིན།";
+
+/* Sign-in preview: the kind of mistake the pill found */
+"Punctuation" = "ཚེག་ཤད།";

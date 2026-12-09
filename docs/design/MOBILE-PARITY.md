@@ -122,7 +122,7 @@ Legend:
 | F3 | Undo after Accept / Accept all in the iOS keyboard panel | iOS | **S–M** | `ReviewFixes` already keeps the old text; needs a chip like Android's `UndoChip` |
 | F4 | iOS Translate: from/to chips, swap, searchable picker from `shared/languages/languages.json` | iOS | **M** | Android's `LanguageRepository` should also be checked against that file (TESTING-PLAYBOOK gap) |
 | F5 | iOS Settings structure: one Settings with Writing / App / Account like Android and COLORS.md; Account tab becomes the profile header | iOS | **M** + Mac | Keep the tab bar; move rows |
-| F6 | iOS sign-in header: same headline and subtitle as Android ("Write Tibetan with confidence") and the preview card | iOS | **S** + Mac | Strings exist in Android en/bo |
+| F6 | iOS sign-in header: same headline and subtitle as Android ("Write Tibetan with confidence") and the preview card | iOS | **S** + Mac | Strings exist in Android en/bo. **Done (uncompiled):** headline, subtitle and the animated preview card (Reduce Motion: no animation) on Sign in; Create account / Forgot password keep their subtitles. Check on a Mac |
 | F7 | One review-card style (expandable with a category label, or flat) on both | both | **S** | Design decision first |
 | F8 | Hindi interface language: Android only today. Decide whether to keep it, add it to iOS, or drop it | both | **XS** decision | French strings exist on Android but can't be selected |
 | F9 | Bundle Noto Serif Tibetan in the iOS app + keyboard (`UIAppFonts`), apply it like Android `textStyleFor` | iOS | **M** + Mac | OFL 1.1; keyboard extension memory to check |
