@@ -1485,3 +1485,252 @@
 
 /* Sign-in preview: the kind of mistake the pill found */
 "Punctuation" = "Punctuation";
+
+/* ── Premium price page (StoreKit) and invite card. Prices come from the App Store. Tibetan from Android #437/#440; needs a native speaker's review. ── */
+
+/* Price page title */
+"Premium" = "Premium";
+
+/* Price page heading */
+"Do more with Premium" = "Do more with Premium";
+
+/* Price page intro */
+"Free stays free. Premium adds more AI help, Humanize and a bigger dictionary, on every device you sign in to." = "Free stays free. Premium adds more AI help, Humanize and a bigger dictionary, on every device you sign in to.";
+
+/* Plan card */
+"Yearly" = "Yearly";
+
+/* Plan card */
+"Monthly" = "Monthly";
+
+/* After a yearly price */
+"a year" = "a year";
+
+/* After a monthly price */
+"a month" = "a month";
+
+/* Yearly card: the yearly price divided by 12 */
+"%@ a month, paid once a year" = "%@ a month, paid once a year";
+
+/* Yearly card: whole per cent saved against 12 monthly payments */
+"Save %lld%%" = "Save %lld%%";
+
+/* Introductory offer: intro price, how long */
+"%1$@ for the first %2$@" = "%1$@ for the first %2$@";
+
+/* Free trial: how long */
+"Free for the first %@" = "Free for the first %@";
+
+/* Length */
+"%lld day" = "%lld day";
+
+/* Length */
+"%lld days" = "%lld days";
+
+/* Length */
+"%lld week" = "%lld week";
+
+/* Length */
+"%lld weeks" = "%lld weeks";
+
+/* Length */
+"%lld month" = "%lld month";
+
+/* Length */
+"%lld months" = "%lld months";
+
+/* Length */
+"%lld year" = "%lld year";
+
+/* Length */
+"%lld years" = "%lld years";
+
+/* Billing line: full price, a month / a year */
+"You pay %1$@ today. It renews automatically at %1$@ %2$@ until you cancel. Cancel any time in your App Store subscriptions." = "You pay %1$@ today. It renews automatically at %1$@ %2$@ until you cancel. Cancel any time in your App Store subscriptions.";
+
+/* Billing line: intro price, how long, full price, a month / a year */
+"You pay %1$@ today. After the first %2$@ it renews automatically at %3$@ %4$@ until you cancel. Cancel any time in your App Store subscriptions." = "You pay %1$@ today. After the first %2$@ it renews automatically at %3$@ %4$@ until you cancel. Cancel any time in your App Store subscriptions.";
+
+/* Billing line: how long free, full price, a month / a year */
+"Free for the first %1$@, then %2$@ %3$@, renewing automatically until you cancel. Cancel in your App Store subscriptions before the free time ends and you pay nothing." = "Free for the first %1$@, then %2$@ %3$@, renewing automatically until you cancel. Cancel in your App Store subscriptions before the free time ends and you pay nothing.";
+
+/* Buy button: price, a month / a year */
+"Subscribe for %1$@ %2$@" = "Subscribe for %1$@ %2$@";
+
+/* Buy button with an intro price */
+"Subscribe for %@ today" = "Subscribe for %@ today";
+
+/* Buy button with a free trial */
+"Start free" = "Start free";
+
+/* Link under the buy button */
+"Terms" = "Terms";
+
+/* Link under the buy button: Apple's standard licence */
+"Terms of Use (EULA)" = "Terms of Use (EULA)";
+
+/* Link under the buy button */
+"Privacy" = "Privacy";
+
+/* Button */
+"Restore purchase" = "Restore purchase";
+
+/* Button: opens the App Store's subscriptions */
+"Manage subscription" = "Manage subscription";
+
+/* Price page, already Premium */
+"You have Premium" = "You have Premium";
+
+/* Price page, already Premium */
+"Premium is on for this account on every device you sign in to. To change or cancel a subscription bought in this app, open your App Store subscriptions." = "Premium is on for this account on every device you sign in to. To change or cancel a subscription bought in this app, open your App Store subscriptions.";
+
+/* No products from the App Store */
+"Purchases are not available right now. Check that you are signed in to the App Store on this iPhone, then try again." = "Purchases are not available right now. Check that you are signed in to the App Store on this iPhone, then try again.";
+
+/* Purchase message */
+"Premium is on. Thank you!" = "Premium is on. Thank you!";
+
+/* Purchase message */
+"Your Premium is back." = "Your Premium is back.";
+
+/* Purchase message */
+"No Premium purchase was found for the Apple ID on this iPhone." = "No Premium purchase was found for the Apple ID on this iPhone.";
+
+/* Purchase message */
+"Your payment is waiting. Premium turns on when the App Store confirms it." = "Your payment is waiting. Premium turns on when the App Store confirms it.";
+
+/* Purchase message */
+"This purchase belongs to another Yigly account. Sign in with that account to use it." = "This purchase belongs to another Yigly account. Sign in with that account to use it.";
+
+/* Purchase message */
+"We could not confirm your purchase yet. Your payment is safe. Tap Restore purchase in a minute." = "We could not confirm your purchase yet. Your payment is safe. Tap Restore purchase in a minute.";
+
+/* Purchase message */
+"The purchase did not go through. Please try again." = "The purchase did not go through. Please try again.";
+
+/* Purchase message */
+"Sign in to Yigly first, so Premium goes to your account." = "Sign in to Yigly first, so Premium goes to your account.";
+
+/* Feature row */
+"More AI writing help" = "More AI writing help";
+
+/* Feature row */
+"25,000 AI words every 5 hours" = "25,000 AI words every 5 hours";
+
+/* Feature sheet line */
+"Up to 25,000 AI words every 5 hours. Free has 5,000 words a day." = "Up to 25,000 AI words every 5 hours. Free has 5,000 words a day.";
+
+/* Feature sheet line */
+"Rewrite, Translate and Write are not held to Free's 200 words a day." = "Rewrite, Translate and Write are not held to Free's 200 words a day.";
+
+/* Feature sheet line */
+"Up to 5,000 characters in one check. Free has 500." = "Up to 5,000 characters in one check. Free has 500.";
+
+/* Feature sheet line */
+"Past 25,000 words in 5 hours, or 300,000 in a day, checks use the grammar rules until the time window moves on." = "Past 25,000 words in 5 hours, or 300,000 in a day, checks use the grammar rules until the time window moves on.";
+
+
+/* Feature row */
+"Make stiff text read naturally" = "Make stiff text read naturally";
+
+/* Feature sheet line */
+"Rewrites text so it reads naturally, as a person would write it." = "Rewrites text so it reads naturally, as a person would write it.";
+
+/* Feature sheet line */
+"Up to 3,000 characters at a time." = "Up to 3,000 characters at a time.";
+
+/* Feature sheet line */
+"In the app and the Yigly keyboard." = "In the app and the Yigly keyboard.";
+
+/* Feature row */
+"A bigger dictionary" = "A bigger dictionary";
+
+/* Feature row */
+"Keep up to 50,000 of your own words" = "Keep up to 50,000 of your own words";
+
+/* Feature sheet line */
+"Words in your dictionary are never marked as mistakes." = "Words in your dictionary are never marked as mistakes.";
+
+/* Feature sheet line */
+"Free keeps 100 words; Premium keeps 50,000." = "Free keeps 100 words; Premium keeps 50,000.";
+
+/* Feature sheet line */
+"Your dictionary is the same on every device you sign in to." = "Your dictionary is the same on every device you sign in to.";
+
+/* Invite card title */
+"Invite a friend" = "Invite a friend";
+
+/* Invite card: days each gets (one) */
+"When your friend signs up and verifies their email, you both get %lld day of Premium." = "When your friend signs up and verifies their email, you both get %lld day of Premium.";
+
+/* Invite card: days each gets */
+"When your friend signs up and verifies their email, you both get %lld days of Premium." = "When your friend signs up and verifies their email, you both get %lld days of Premium.";
+
+/* Invite card button */
+"Copy link" = "Copy link";
+
+/* Invite card, after Copy link */
+"Link copied" = "Link copied";
+
+/* Invite card button */
+"Share" = "Share";
+
+/* Shared invite text: link, invite code */
+"I use Yigly to check my writing. Get it here and we both get Premium days: %1$@ (invite code %2$@)" = "I use Yigly to check my writing. Get it here and we both get Premium days: %1$@ (invite code %2$@)";
+
+/* Invite card: friends joined (one), days earned */
+"%1$lld friend joined. You earned %2$lld days." = "%1$lld friend joined. You earned %2$lld days.";
+
+/* Invite card: friends joined, days earned */
+"%1$lld friends joined. You earned %2$lld days." = "%1$lld friends joined. You earned %2$lld days.";
+
+/* Invite card */
+"You have reached the invite limit. Thank you for sharing Yigly!" = "You have reached the invite limit. Thank you for sharing Yigly!";
+
+/* Invite card button */
+"Have an invite code?" = "Have an invite code?";
+
+/* Invite code field */
+"Invite code" = "Invite code";
+
+/* Invite answer (one day) */
+"Done. You and your friend both got %lld day of Premium." = "Done. You and your friend both got %lld day of Premium.";
+
+/* Invite answer */
+"Done. You and your friend both got %lld days of Premium." = "Done. You and your friend both got %lld days of Premium.";
+
+/* Invite answer */
+"An invite code has 8 letters and numbers. Check it and try again." = "An invite code has 8 letters and numbers. Check it and try again.";
+
+/* Invite answer */
+"This invite code was not found. Check it and try again." = "This invite code was not found. Check it and try again.";
+
+/* Invite answer */
+"This is your own invite code. Send it to a friend instead." = "This is your own invite code. Send it to a friend instead.";
+
+/* Invite answer */
+"You have already used an invite." = "You have already used an invite.";
+
+/* Invite answer */
+"Invites are for new accounts only." = "Invites are for new accounts only.";
+
+/* Invite answer */
+"An invite was already used on this phone." = "An invite was already used on this phone.";
+
+/* Invite answer */
+"Your friend has reached the invite limit for now. Try again tomorrow." = "Your friend has reached the invite limit for now. Try again tomorrow.";
+
+/* Invite answer */
+"Verify your email address first, then use the invite again." = "Verify your email address first, then use the invite again.";
+
+/* Invite answer */
+"This invite cannot be used." = "This invite cannot be used.";
+
+/* Invite answer */
+"Could not check the invite right now. Please try again in a minute." = "Could not check the invite right now. Please try again in a minute.";
+
+/* Billing line, intro paid every period: intro price, a month / a year, how long, full price, a month / a year */
+"You pay %1$@ %2$@ for the first %3$@, then %4$@ %5$@, renewing automatically until you cancel. Cancel any time in your App Store subscriptions." = "You pay %1$@ %2$@ for the first %3$@, then %4$@ %5$@, renewing automatically until you cancel. Cancel any time in your App Store subscriptions.";
+
+/* Plan card, intro paid every period: intro price, a month / a year, how long */
+"%1$@ %2$@ for the first %3$@" = "%1$@ %2$@ for the first %3$@";

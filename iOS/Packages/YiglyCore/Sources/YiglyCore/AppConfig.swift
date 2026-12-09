@@ -46,6 +46,14 @@ public enum AppConfig {
     /// Nothing is shown on screen while this is false.
     public static let appleSignInEnabled = false
 
+    /// The in-app Premium price page with StoreKit 2 (`PlansView`, `PurchaseManager`) and its invite
+    /// card. **Stays false** until (1) the App Store Connect products
+    /// `PremiumProducts.monthly` / `.yearly` exist with the Paid Apps agreement active, and (2) the
+    /// backend's `POST /v1/billing/apple/verify` is deployed (docs/billing/APP-STORE-BILLING.md).
+    /// While false, Upgrade / Compare plans open the website's pricing as before and StoreKit is
+    /// never started.
+    public static let inAppPurchasesEnabled = false
+
     /// Terms of Service and Privacy Policy, linked under the sign-in form (same as the website).
     public static let termsURL = URL(string: "https://kharagedition.github.io/term-and-condition/yigly-checker.html")!
     public static let privacyURL = URL(string: "https://kharagedition.github.io/privacy-policy/yigly-checker.html")!

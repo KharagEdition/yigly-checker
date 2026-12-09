@@ -1488,3 +1488,252 @@
 
 /* Sign-in preview: the kind of mistake the pill found */
 "Punctuation" = "ཚེག་ཤད།";
+
+/* ── Premium price page (StoreKit) and invite card. Prices come from the App Store. Tibetan from Android #437/#440; needs a native speaker's review. ── */
+
+/* Price page title */
+"Premium" = "Premium ལ་རིམ་སྤོར།";
+
+/* Price page heading */
+"Do more with Premium" = "Premium གྱིས་དེ་བས་མང་བ་བྱེད།";
+
+/* Price page intro */
+"Free stays free. Premium adds more AI help, Humanize and a bigger dictionary, on every device you sign in to." = "Free ནི་རྟག་ཏུ་རིན་མེད་ཡིན། Premium གྱིས་ AI རོགས་རམ་དེ་བས་མང་བ་དང་། རང་བཞིན་དུ་བསྒྱུར། ཚིག་མཛོད་ཆེ་བ་བཅས་ཁྱེད་ཀྱིས་ནང་འཛུལ་བྱེད་པའི་སྒྲིག་ཆས་ཚང་མར་སྤྲོད།";
+
+/* Plan card */
+"Yearly" = "ལོ་རེ།";
+
+/* Plan card */
+"Monthly" = "ཟླ་རེ།";
+
+/* After a yearly price */
+"a year" = "ལོ་རེར";
+
+/* After a monthly price */
+"a month" = "ཟླ་རེར";
+
+/* Yearly card: the yearly price divided by 12 */
+"%@ a month, paid once a year" = "ཟླ་རེར་ %@ ལོ་རེར་ཐེངས་གཅིག་སྤྲོད།";
+
+/* Yearly card: whole per cent saved against 12 monthly payments */
+"Save %lld%%" = "%lld%% གྲོན་ཆུང་།";
+
+/* Introductory offer: intro price, how long */
+"%1$@ for the first %2$@" = "ཐོག་མའི་ %2$@ རིང་ %1$@";
+
+/* Free trial: how long */
+"Free for the first %@" = "ཐོག་མའི་ %@ རིང་རིན་མེད།";
+
+/* Length */
+"%lld day" = "ཉིན་ %lld";
+
+/* Length */
+"%lld days" = "ཉིན་ %lld";
+
+/* Length */
+"%lld week" = "གཟའ་འཁོར་ %lld";
+
+/* Length */
+"%lld weeks" = "གཟའ་འཁོར་ %lld";
+
+/* Length */
+"%lld month" = "ཟླ་བ་ %lld";
+
+/* Length */
+"%lld months" = "ཟླ་བ་ %lld";
+
+/* Length */
+"%lld year" = "ལོ་ %lld";
+
+/* Length */
+"%lld years" = "ལོ་ %lld";
+
+/* Billing line: full price, a month / a year */
+"You pay %1$@ today. It renews automatically at %1$@ %2$@ until you cancel. Cancel any time in your App Store subscriptions." = "དེ་རིང་ %1$@ སྤྲོད་དགོས། ཁྱེད་ཀྱིས་མཚམས་མ་བཅད་བར་དུ་ %2$@ %1$@ རང་འགུལ་གྱིས་བསྐྱར་གསོ་བྱེད། App Store ནང་དུས་ནམ་ཡིན་རུང་མཚམས་འཇོག་ཐུབ།";
+
+/* Billing line: intro price, how long, full price, a month / a year */
+"You pay %1$@ today. After the first %2$@ it renews automatically at %3$@ %4$@ until you cancel. Cancel any time in your App Store subscriptions." = "དེ་རིང་ %1$@ སྤྲོད་དགོས། ཐོག་མའི་ %2$@ རྗེས་ཁྱེད་ཀྱིས་མཚམས་མ་བཅད་བར་དུ་ %4$@ %3$@ རང་འགུལ་གྱིས་བསྐྱར་གསོ་བྱེད། App Store ནང་དུས་ནམ་ཡིན་རུང་མཚམས་འཇོག་ཐུབ།";
+
+/* Billing line: how long free, full price, a month / a year */
+"Free for the first %1$@, then %2$@ %3$@, renewing automatically until you cancel. Cancel in your App Store subscriptions before the free time ends and you pay nothing." = "ཐོག་མའི་ %1$@ རིང་རིན་མེད། དེ་རྗེས་ཁྱེད་ཀྱིས་མཚམས་མ་བཅད་བར་དུ་ %3$@ %2$@ རང་འགུལ་གྱིས་བསྐྱར་གསོ་བྱེད། རིན་མེད་དུས་ཚོད་མ་རྫོགས་གོང་ App Store ནང་མཚམས་བཅད་ན་རིན་གང་ཡང་སྤྲོད་མི་དགོས།";
+
+/* Buy button: price, a month / a year */
+"Subscribe for %1$@ %2$@" = "%2$@ %1$@ ལ་མཁོ་མངགས་བྱེད།";
+
+/* Buy button with an intro price */
+"Subscribe for %@ today" = "དེ་རིང་ %@ ལ་མཁོ་མངགས་བྱེད།";
+
+/* Buy button with a free trial */
+"Start free" = "རིན་མེད་འགོ་འཛུགས།";
+
+/* Link under the buy button */
+"Terms" = "ཆ་རྐྱེན།";
+
+/* Link under the buy button: Apple's standard licence */
+"Terms of Use (EULA)" = "བེད་སྤྱོད་ཆ་རྐྱེན། (EULA)";
+
+/* Link under the buy button */
+"Privacy" = "གསང་བ།";
+
+/* Button */
+"Restore purchase" = "ཉོས་ཟིན་པ་སླར་གསོ།";
+
+/* Button: opens the App Store's subscriptions */
+"Manage subscription" = "མཁོ་མངགས་དོ་དམ།";
+
+/* Price page, already Premium */
+"You have Premium" = "ཁྱེད་ལ་ Premium ཡོད།";
+
+/* Price page, already Premium */
+"Premium is on for this account on every device you sign in to. To change or cancel a subscription bought in this app, open your App Store subscriptions." = "ཁྱེད་ཀྱིས་ནང་འཛུལ་བྱེད་པའི་སྒྲིག་ཆས་ཚང་མར་རྩིས་ཐོ་འདིའི་ Premium ཁ་ཕྱེ་ཡོད། མཉེན་ཆས་འདིའི་ནང་ཉོས་པའི་མཁོ་མངགས་བསྒྱུར་བའམ་མཚམས་འཇོག་བྱེད་ན་ App Store ཡི་མཁོ་མངགས་ཁ་ཕྱེ།";
+
+/* No products from the App Store */
+"Purchases are not available right now. Check that you are signed in to the App Store on this iPhone, then try again." = "ད་ལྟ་ཉོ་སྒྲུབ་བྱེད་མི་ཐུབ། iPhone འདིར་ App Store ནང་འཛུལ་ཡོད་མེད་ལ་ལྟ་རྗེས་ཡང་བསྐྱར་ཚོད་ལྟ།";
+
+/* Purchase message */
+"Premium is on. Thank you!" = "Premium ཁ་ཕྱེ་ཟིན། ཐུགས་རྗེ་ཆེ།";
+
+/* Purchase message */
+"Your Premium is back." = "ཁྱེད་ཀྱི་ Premium སླར་གསོ་ཟིན།";
+
+/* Purchase message */
+"No Premium purchase was found for the Apple ID on this iPhone." = "iPhone འདིའི་ Apple ID ལ་ Premium ཉོས་པའི་ཐོ་མ་རྙེད།";
+
+/* Purchase message */
+"Your payment is waiting. Premium turns on when the App Store confirms it." = "ཁྱེད་ཀྱི་རིན་སྤྲོད་སྒུག་བཞིན་ཡོད། App Store ཡིས་གཏན་འཁེལ་བྱས་རྗེས་ Premium ཁ་ཕྱེ་ངེས།";
+
+/* Purchase message */
+"This purchase belongs to another Yigly account. Sign in with that account to use it." = "ཉོ་སྒྲུབ་འདི་ Yigly རྩིས་ཐོ་གཞན་ཞིག་གི་ཡིན། དེ་བེད་སྤྱོད་བྱེད་ན་རྩིས་ཐོ་དེས་ནང་འཛུལ་བྱོས།";
+
+/* Purchase message */
+"We could not confirm your purchase yet. Your payment is safe. Tap Restore purchase in a minute." = "ད་ལྟ་ཁྱེད་ཀྱི་ཉོ་སྒྲུབ་གཏན་འཁེལ་བྱེད་མ་ཐུབ། ཁྱེད་ཀྱི་རིན་སྤྲོད་ཉེན་མེད་ཡིན། སྐར་མ་གཅིག་རྗེས་ “ཉོས་ཟིན་པ་སླར་གསོ” ལ་མནན།";
+
+/* Purchase message */
+"The purchase did not go through. Please try again." = "ཉོ་སྒྲུབ་མ་འགྲུབ། ཡང་བསྐྱར་ཚོད་ལྟ།";
+
+/* Purchase message */
+"Sign in to Yigly first, so Premium goes to your account." = "Premium ཁྱེད་ཀྱི་རྩིས་ཐོར་འབྱོར་ཆེད་སྔོན་ལ་ Yigly ནང་འཛུལ་བྱོས།";
+
+/* Feature row */
+"More AI writing help" = "AI ཡི་རྩོམ་འབྲིའི་རོགས་རམ་དེ་བས་མང་བ།";
+
+/* Feature row */
+"25,000 AI words every 5 hours" = "ཆུ་ཚོད་ 5 རེར་ AI ཚིག་ 25,000";
+
+/* Feature sheet line */
+"Up to 25,000 AI words every 5 hours. Free has 5,000 words a day." = "ཆུ་ཚོད་ 5 རེར་ AI ཚིག་ 25,000 བར། Free ལ་ཉིན་རེར་ཚིག་ 5,000 ཡོད།";
+
+/* Feature sheet line */
+"Rewrite, Translate and Write are not held to Free's 200 words a day." = "བསྐྱར་འབྲི་དང་ཡིག་སྒྱུར། འབྲི་བཅས་ Free ཡི་ཉིན་རེའི་ཚིག་ 200 ཡི་ཚད་ལ་མི་འཁེལ།";
+
+/* Feature sheet line */
+"Up to 5,000 characters in one check. Free has 500." = "ཞིབ་བཤེར་ཐེངས་གཅིག་ལ་ཡིག་འབྲུ་ 5,000 བར། Free ལ་ 500 ཡོད།";
+
+/* Feature sheet line */
+"Past 25,000 words in 5 hours, or 300,000 in a day, checks use the grammar rules until the time window moves on." = "ཆུ་ཚོད་ 5 ནང་ཚིག་ 25,000 འམ་ཉིན་གཅིག་ལ་ 300,000 ལས་བརྒལ་ན། དུས་ཚོད་མ་འཁོར་བར་དུ་ཞིབ་བཤེར་ལ་བརྡ་སྤྲོད་ཀྱི་སྒྲིག་གཞི་ཁོ་ན་བེད་སྤྱོད་བྱེད།";
+
+
+/* Feature row */
+"Make stiff text read naturally" = "སྲ་ཐང་ཐང་གི་ཡིག་ཆ་རང་བཞིན་ཅན་དུ་བཟོ།";
+
+/* Feature sheet line */
+"Rewrites text so it reads naturally, as a person would write it." = "ཡིག་ཆ་མི་ཞིག་གིས་བྲིས་པ་ལྟར་རང་བཞིན་ཅན་དུ་བསྐྱར་འབྲི་བྱེད།";
+
+/* Feature sheet line */
+"Up to 3,000 characters at a time." = "ཐེངས་རེར་ཡིག་འབྲུ་ 3,000 བར།";
+
+/* Feature sheet line */
+"In the app and the Yigly keyboard." = "མཉེན་ཆས་དང་ Yigly མཐེབ་གཞུང་ནང་ཡོད།";
+
+/* Feature row */
+"A bigger dictionary" = "ཚིག་མཛོད་ཆེ་བ།";
+
+/* Feature row */
+"Keep up to 50,000 of your own words" = "ཁྱེད་རང་གི་ཚིག་ 50,000 བར་ཉར།";
+
+/* Feature sheet line */
+"Words in your dictionary are never marked as mistakes." = "ཁྱེད་ཀྱི་ཚིག་མཛོད་ནང་གི་ཚིག་ལ་ནམ་ཡང་ནོར་འཁྲུལ་དུ་རྟགས་མི་འགོད།";
+
+/* Feature sheet line */
+"Free keeps 100 words; Premium keeps 50,000." = "Free ལ་ཚིག་ 100 དང་ Premium ལ་ 50,000 ཉར་ཐུབ།";
+
+/* Feature sheet line */
+"Your dictionary is the same on every device you sign in to." = "ཁྱེད་ཀྱིས་ནང་འཛུལ་བྱེད་པའི་སྒྲིག་ཆས་ཚང་མར་ཚིག་མཛོད་གཅིག་པ་ཡིན།";
+
+/* Invite card title */
+"Invite a friend" = "གྲོགས་པོ་མགྲོན་འབོད།";
+
+/* Invite card: days each gets (one) */
+"When your friend signs up and verifies their email, you both get %lld day of Premium." = "ཁྱེད་ཀྱི་གྲོགས་པོས་ཐོ་འགོད་བྱས་ཏེ་གློག་འཕྲིན་ཁ་བྱང་ར་སྤྲོད་བྱས་ན། ཁྱེད་གཉིས་ཀར་ Premium ཉིན་ %lld ཐོབ།";
+
+/* Invite card: days each gets */
+"When your friend signs up and verifies their email, you both get %lld days of Premium." = "ཁྱེད་ཀྱི་གྲོགས་པོས་ཐོ་འགོད་བྱས་ཏེ་གློག་འཕྲིན་ཁ་བྱང་ར་སྤྲོད་བྱས་ན། ཁྱེད་གཉིས་ཀར་ Premium ཉིན་ %lld ཐོབ།";
+
+/* Invite card button */
+"Copy link" = "འབྲེལ་མཐུད་འདྲ་བཤུས།";
+
+/* Invite card, after Copy link */
+"Link copied" = "འབྲེལ་མཐུད་འདྲ་བཤུས་ཟིན།";
+
+/* Invite card button */
+"Share" = "མཉམ་སྤྱོད།";
+
+/* Shared invite text: link, invite code */
+"I use Yigly to check my writing. Get it here and we both get Premium days: %1$@ (invite code %2$@)" = "ངས་ Yigly བེད་སྤྱད་ནས་ཡིག་རིགས་ཞིབ་བཤེར་བྱེད། འདི་ནས་ལེན་དང་། ང་ཚོ་གཉིས་ཀར་ Premium ཉིན་གྲངས་ཐོབ། %1$@ (མགྲོན་འབོད་ཨང་རྟགས་ %2$@)";
+
+/* Invite card: friends joined (one), days earned */
+"%1$lld friend joined. You earned %2$lld days." = "གྲོགས་པོ་ %1$lld ཞུགས། ཁྱེད་ལ་ཉིན་ %2$lld ཐོབ།";
+
+/* Invite card: friends joined, days earned */
+"%1$lld friends joined. You earned %2$lld days." = "གྲོགས་པོ་ %1$lld ཞུགས། ཁྱེད་ལ་ཉིན་ %2$lld ཐོབ།";
+
+/* Invite card */
+"You have reached the invite limit. Thank you for sharing Yigly!" = "ཁྱེད་ཀྱིས་མགྲོན་འབོད་ཀྱི་ཚད་ལ་སླེབས་ཟིན། Yigly མཉམ་སྤྱོད་བྱས་པར་ཐུགས་རྗེ་ཆེ།";
+
+/* Invite card button */
+"Have an invite code?" = "མགྲོན་འབོད་ཨང་རྟགས་ཡོད་དམ།";
+
+/* Invite code field */
+"Invite code" = "མགྲོན་འབོད་ཨང་རྟགས།";
+
+/* Invite answer (one day) */
+"Done. You and your friend both got %lld day of Premium." = "ལེགས་གྲུབ། ཁྱེད་དང་ཁྱེད་ཀྱི་གྲོགས་པོ་གཉིས་ཀར་ Premium ཉིན་ %lld ཐོབ།";
+
+/* Invite answer */
+"Done. You and your friend both got %lld days of Premium." = "ལེགས་གྲུབ། ཁྱེད་དང་ཁྱེད་ཀྱི་གྲོགས་པོ་གཉིས་ཀར་ Premium ཉིན་ %lld ཐོབ།";
+
+/* Invite answer */
+"An invite code has 8 letters and numbers. Check it and try again." = "མགྲོན་འབོད་ཨང་རྟགས་ལ་ཡི་གེ་དང་ཨང་ཀི་ 8 ཡོད། ཞིབ་བཤེར་བྱས་ནས་ཡང་བསྐྱར་ཚོད་ལྟ།";
+
+/* Invite answer */
+"This invite code was not found. Check it and try again." = "མགྲོན་འབོད་ཨང་རྟགས་འདི་མ་རྙེད། ཞིབ་བཤེར་བྱས་ནས་ཡང་བསྐྱར་ཚོད་ལྟ།";
+
+/* Invite answer */
+"This is your own invite code. Send it to a friend instead." = "འདི་ཁྱེད་རང་གི་མགྲོན་འབོད་ཨང་རྟགས་ཡིན། གྲོགས་པོ་ལ་སྐུར།";
+
+/* Invite answer */
+"You have already used an invite." = "ཁྱེད་ཀྱིས་མགྲོན་འབོད་ཅིག་བེད་སྤྱོད་བྱས་ཟིན།";
+
+/* Invite answer */
+"Invites are for new accounts only." = "མགྲོན་འབོད་ནི་རྩིས་ཐོ་གསར་པ་ཁོ་ནའི་ཆེད་ཡིན།";
+
+/* Invite answer */
+"An invite was already used on this phone." = "ཁ་པར་འདིའི་ཐོག་མགྲོན་འབོད་ཅིག་བེད་སྤྱོད་བྱས་ཟིན།";
+
+/* Invite answer */
+"Your friend has reached the invite limit for now. Try again tomorrow." = "ཁྱེད་ཀྱི་གྲོགས་པོ་ད་ལྟ་མགྲོན་འབོད་ཀྱི་ཚད་ལ་སླེབས་ཟིན། སང་ཉིན་ཡང་བསྐྱར་ཚོད་ལྟ།";
+
+/* Invite answer */
+"Verify your email address first, then use the invite again." = "སྔོན་ལ་གློག་འཕྲིན་ཁ་བྱང་ར་སྤྲོད་བྱས་རྗེས་མགྲོན་འབོད་ཡང་བསྐྱར་བེད་སྤྱོད།";
+
+/* Invite answer */
+"This invite cannot be used." = "མགྲོན་འབོད་འདི་བེད་སྤྱོད་བྱེད་མི་ཐུབ།";
+
+/* Invite answer */
+"Could not check the invite right now. Please try again in a minute." = "ད་ལྟ་མགྲོན་འབོད་ཞིབ་བཤེར་བྱེད་མ་ཐུབ། སྐར་མ་གཅིག་རྗེས་ཡང་བསྐྱར་ཚོད་ལྟ།";
+
+/* Billing line, intro paid every period: intro price, a month / a year, how long, full price, a month / a year */
+"You pay %1$@ %2$@ for the first %3$@, then %4$@ %5$@, renewing automatically until you cancel. Cancel any time in your App Store subscriptions." = "ཐོག་མའི་ %3$@ རིང་ %2$@ %1$@ སྤྲོད། དེ་རྗེས་ཁྱེད་ཀྱིས་མཚམས་མ་བཅད་བར་དུ་ %5$@ %4$@ རང་འགུལ་གྱིས་བསྐྱར་གསོ་བྱེད། App Store ནང་དུས་ནམ་ཡིན་རུང་མཚམས་འཇོག་ཐུབ།";
+
+/* Plan card, intro paid every period: intro price, a month / a year, how long */
+"%1$@ %2$@ for the first %3$@" = "ཐོག་མའི་ %3$@ རིང་ %2$@ %1$@";
