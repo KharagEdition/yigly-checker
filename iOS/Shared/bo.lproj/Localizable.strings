@@ -715,7 +715,7 @@
 "Clipboard history" = "འདྲ་བཤུས་ལོ་རྒྱུས།";
 
 /* Used in SettingsView.swift */
-"Tap 📋 in the keyboard to paste something you copied. Items stay on this iPhone for an hour unless you pin them. Off clears the list." = "ཁྱེད་ཀྱིས་འདྲ་བཤུས་བྱས་པ་སྦྱར་ཆེད་མཐེབ་གཞོང་ནང་ 📋 ལ་མནན། ཁྱེད་ཀྱིས་གཟེར་མ་བཏབ་ན་རྣམ་གྲངས་རྣམས་ iPhone འདིའི་ནང་ཆུ་ཚོད་གཅིག་སྡོད། བཀག་ན་ཐོ་གཙང་སེལ་བྱེད།";
+"Tap 📋 in the keyboard to paste something you copied. For a minute after you copy, the bar also offers it as a chip. Items stay on this iPhone for an hour unless you pin them. Off clears the list." = "ཁྱེད་ཀྱིས་འདྲ་བཤུས་བྱས་པ་སྦྱར་ཆེད་མཐེབ་གཞོང་ནང་ 📋 ལ་མནན། འདྲ་བཤུས་བྱས་རྗེས་སྐར་མ་གཅིག་རིང་ཐིག་ཁྲམ་ནང་དེ་ཡང་མཐེབ་ཆུང་ཞིག་ཏུ་མངོན། ཁྱེད་ཀྱིས་གཟེར་མ་བཏབ་ན་རྣམ་གྲངས་རྣམས་ iPhone འདིའི་ནང་ཆུ་ཚོད་གཅིག་སྡོད། བཀག་ན་ཐོ་གཙང་སེལ་བྱེད།";
 
 /* Used in SettingsView.swift */
 "Keyboard layout" = "མཐེབ་གཞོང་བཀོད་པ།";

@@ -64,6 +64,10 @@ final class KeyboardModel: ObservableObject {
     @Published private(set) var aiButtons: [AiAction] = AiBar.defaultButtons
     /// What the current field allows, as of the last `refresh` (the bar hides the AI buttons in private fields).
     @Published private(set) var privacy: FieldPrivacy = .normal
+    /// "Paste what you copied" (K5): the chip at the start of the bar, for a minute after a copy.
+    @Published private(set) var pasteChip: PasteOffer.Chip?
+    private let pasteOffer = PasteOffer()
+    private var pasteExpiryTask: Task<Void, Never>?
     /// The 🎤 hint shows in the bar instead of the words (`VoiceHint`).
     @Published private(set) var showingVoiceHint = false
     private var voiceHintTask: Task<Void, Never>?
@@ -128,9 +132,10 @@ final class KeyboardModel: ObservableObject {
     func applySettings() {
         recentEmoji = settings.recentEmoji
         if !settings.clipboardHistory {
-            // Off clears the list, as on Android.
+            // Off clears the list, as on Android, and the paste chip.
             ClipboardHistory.shared.clearAll()
             clipboard = nil
+            clearPasteChip()
         } else {
             clipboard = host?.hasFullAccess == true ? ClipboardHistory.shared : nil
             _ = clipboard?.items  // deletes items older than an hour each time the keyboard appears
@@ -155,6 +160,57 @@ final class KeyboardModel: ObservableObject {
         // Before the panel shows, so its first frame is already that tab.
         assistant.panelOpened(on: AssistantModel.Feature(action))
         showingAssistant = true
+    }
+
+    // MARK: - Paste what you copied (K5)
+
+    /// The bar may look for copies at all: clipboard history on and Full Access (`clipboard` is set
+    /// only then). The field is checked separately (`mayOfferPasteHere`).
+    var offersPaste: Bool { clipboard != nil }
+
+    /// The current field may show the chip (never password, code, card or number fields).
+    var mayOfferPasteHere: Bool { fieldPrivacy.mayOfferPaste }
+
+    /// The view controller saw a copy and read it (see `PasteOffer.copied`). `copiedAt`: the
+    /// earliest it can have been copied (`CopyWatch`).
+    func copied(_ text: String, copiedAt: TimeInterval) {
+        guard offersPaste else { return }
+        pasteOffer.copied(text, sensitive: false, copiedAt: copiedAt, seenAsItHappened: false)
+        updatePasteChip()
+    }
+
+    /// A sensitive copy (concealed, or only a number): not read, and an earlier chip goes.
+    func copiedSensitive() {
+        pasteOffer.copied("", sensitive: true, copiedAt: nil, seenAsItHappened: false)
+        updatePasteChip()
+    }
+
+    /// The chip was tapped: its text is typed as is, and the chip goes.
+    func pasteFromChip() {
+        let text = pasteOffer.use(fieldPrivacy)
+        updatePasteChip()
+        guard let text else { return }
+        host?.playKeyFeedback()
+        engine.insertLiteral(text)
+        sync()
+    }
+
+    func clearPasteChip() {
+        pasteOffer.clear()
+        updatePasteChip()
+    }
+
+    private func updatePasteChip() {
+        pasteExpiryTask?.cancel()
+        let chip = pasteOffer.chip(fieldPrivacy)
+        if pasteChip != chip { pasteChip = chip }
+        guard let chip else { return }
+        let wait = max(0, chip.expiresAt - Date().timeIntervalSince1970) + 0.05
+        pasteExpiryTask = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000))
+            guard !Task.isCancelled else { return }
+            self?.updatePasteChip()
+        }
     }
 
     // MARK: - Voice (K7)
@@ -376,6 +432,8 @@ final class KeyboardModel: ObservableObject {
         let privacy = host?.fieldPrivacy ?? .normal
         engine.privacy = privacy
         if self.privacy != privacy { self.privacy = privacy }
+        // Moving into a private field hides the paste chip; leaving it shows it again (within the minute).
+        updatePasteChip()
         if !privacy.maySend && showingAssistant {
             showingAssistant = false
             assistant.panelClosed()
