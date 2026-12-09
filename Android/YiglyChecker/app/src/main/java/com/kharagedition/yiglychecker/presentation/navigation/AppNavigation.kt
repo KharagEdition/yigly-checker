@@ -150,7 +150,8 @@ fun AppNavigation(
             // billing is off. Never the website's pricing: Play's payments policy forbids sending people
             // to a payment page outside Play (docs/billing/PLAY-BILLING-POLICY.md §1).
             val openPlansFrom = { trigger: String ->
-                Analytics.track("paywall_viewed", mapOf("trigger" to trigger))
+                // A paywall is viewed only when there is one (billing on).
+                if (billingOn) Analytics.track("paywall_viewed", mapOf("trigger" to trigger))
                 navController.navigate(upgradeRoute(billingOn)) { launchSingleTop = true }
             }
             val openPlans = { openPlansFrom("menu") }
@@ -366,7 +367,8 @@ internal fun screenName(route: String?): String = when (route?.substringBefore('
 
 /**
  * Where every Upgrade and "See plans" goes: the in-app price page when Play billing is on, otherwise the
- * Account (Profile) screen, which shows the plan. Never a website payment page.
+ * Settings › Plan page, which shows the plan and usage. Never a website payment page.
  */
 internal fun upgradeRoute(billingEnabled: Boolean): String =
-    if (billingEnabled) Screen.Plans.route else Screen.Profile.route
+    if (billingEnabled) Screen.Plans.route
+    else Screen.SettingsPage.createRoute(com.kharagedition.yiglychecker.presentation.screens.profile.SettingsPage.PLAN)

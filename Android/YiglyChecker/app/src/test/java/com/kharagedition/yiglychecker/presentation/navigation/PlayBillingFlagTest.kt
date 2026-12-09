@@ -21,8 +21,8 @@ import org.junit.Assert.assertFalse
 import org.junit.Test
 
 /**
- * Play billing is merged dark (Tashi, 2026-12-09): with PLAY_BILLING_ENABLED off, Upgrade opens the
- * Account screen and nothing touches Google Play.
+ * Play billing is merged dark (Tashi, 2026-12-09): with PLAY_BILLING_ENABLED off, Upgrade opens
+ * Settings › Plan and nothing touches Google Play.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class PlayBillingFlagTest {
@@ -36,8 +36,8 @@ class PlayBillingFlagTest {
     }
 
     @Test
-    fun `Upgrade opens the Account screen while billing is off, the price page when on`() {
-        assertEquals(Screen.Profile.route, upgradeRoute(billingEnabled = false))
+    fun `Upgrade opens Settings › Plan while billing is off, the price page when on`() {
+        assertEquals("settings_page/plan", upgradeRoute(billingEnabled = false))
         assertEquals(Screen.Plans.route, upgradeRoute(billingEnabled = true))
     }
 

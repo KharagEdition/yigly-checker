@@ -63,6 +63,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
+import com.kharagedition.yiglychecker.BuildConfig
 import com.kharagedition.yiglychecker.R
 import com.kharagedition.yiglychecker.data.repository.LanguageRepository
 import com.kharagedition.yiglychecker.domain.model.Plan
@@ -388,7 +389,9 @@ private fun PlanSection(quota: UserQuota?, onUpgradeClick: () -> Unit) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             usage.cards.forEach { card -> PlanStat(card, quota, locale) }
         }
-        if (usage.showUpgrade || usage.showCompare) {
+        // Upgrade / Compare plans only with Play billing on (merged dark, off by default): with it off
+        // there is nowhere to buy, and the app never links to a website payment page.
+        if (BuildConfig.PLAY_BILLING_ENABLED && (usage.showUpgrade || usage.showCompare)) {
             Row(
                 modifier = Modifier.padding(top = 14.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
