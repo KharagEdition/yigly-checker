@@ -33,6 +33,8 @@ export interface CardView {
   planLimit: boolean;
   signedOut: boolean;
   canUndo: boolean;
+  /** An Undo can be put back (Desktop's Redo). */
+  canRedo?: boolean;
   busy: boolean;
   tab: Tab;
   tools: Record<ToolTab, ToolState>;
@@ -69,6 +71,7 @@ export interface OverlayActions {
   dismiss: (id: number) => void;
   acceptAll: (e: MouseEvent) => Promise<void>;
   undo: (e: MouseEvent) => Promise<void>;
+  redo?: (e: MouseEvent) => Promise<void>;
   close: () => void;
   signIn: (e: MouseEvent) => void;
   plans: () => void;
@@ -239,7 +242,7 @@ function Panel({ v, a }: { v: CardView; a: OverlayActions }) {
         ) : null}
         {!v.draft && tab === "review" && v.fbNote ? <p class="note">{v.fbNote}</p> : null}
       </div>
-      {full && !v.draft && tab === "review" && (sure > 1 || v.canUndo || v.canRate) ? (
+      {full && !v.draft && tab === "review" && (sure > 1 || v.canUndo || v.canRedo || v.canRate) ? (
         <footer class="panel-foot">
           {sure > 1 ? (
             <button type="button" class="btn pri" disabled={v.busy} onClick={(e) => void a.acceptAll(e)}>
@@ -249,6 +252,11 @@ function Panel({ v, a }: { v: CardView; a: OverlayActions }) {
           {v.canUndo ? (
             <button type="button" class="btn" disabled={v.busy} onClick={(e) => void a.undo(e)}>
               {t("card.undo")}
+            </button>
+          ) : null}
+          {v.canRedo && a.redo ? (
+            <button type="button" class="btn" disabled={v.busy} onClick={(e) => void a.redo!(e)}>
+              {t("card.redo")}
             </button>
           ) : null}
           {v.canRate ? (

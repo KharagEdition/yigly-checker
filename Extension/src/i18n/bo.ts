@@ -37,6 +37,7 @@ export const bo: Partial<Record<MessageKey, string>> = {
   "card.close": "ཁ་རྒྱག",
   "card.acceptAll": "{n} ཚང་མ་དང་ལེན།", // web
   "card.undo": "ཕྱིར་ལྡོག",
+  "card.redo": "བསྐྱར་བཟོ།", // desktop
   "card.seePlans": "འཆར་གཞི་ལ་ལྟ།", // web
   "card.signInToCheck": "ཁྱེད་ཀྱི་ཡི་གེ་ཞིབ་བཤེར་བྱེད་པར་ Yigly ལ་ནང་འཛུལ་གནང་།",
   "card.signIn": "ནང་འཛུལ།", // web

@@ -83,6 +83,10 @@ test.describe("textarea", () => {
     await expect(marks(page)).toHaveCount(0);
     await panel(page).getByRole("button", { name: "Undo" }).click();
     await expect(t).toHaveValue("Hello world, teh cat will recieve it.");
+    // Redo (as on Desktop) puts the fixes back.
+    await panel(page).getByRole("button", { name: "Redo" }).click();
+    await expect(t).toHaveValue("Hello world, the cat will receive it.");
+    await expect(panel(page).getByRole("button", { name: "Redo" })).toHaveCount(0);
   });
 
   test("typing keeps fixes on untouched words and a stale answer is thrown away", async ({ context, worker }) => {
