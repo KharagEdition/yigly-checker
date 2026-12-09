@@ -73,17 +73,22 @@ if (-not (Test-Path $env:ANDROID_HOME)) { throw "Android SDK not found at $($env
 # ---- Version code: higher than both the last CI upload and the last local build.
 if ($VersionCode -le 0) {
     $ci = 0
-    $runs = gh run list -R $script:RepoSlug --workflow deploy-android.yml --status success --limit 1 --json databaseId | ConvertFrom-Json
-    if ($LASTEXITCODE -eq 0 -and $runs) {
-        $log = gh run view $runs[0].databaseId -R $script:RepoSlug --log 2>$null | Select-String -Pattern 'versionCode=(\d+)' | Select-Object -First 1
-        if ($log) { $ci = [int]$log.Matches[0].Groups[1].Value }
+    # CI uploads happen in the Release workflow (a web-only release has no Android line, so look back a
+    # few runs); deploy-android.yml is the workflow it replaced on 2026-12-09.
+    foreach ($workflowFile in 'release.yml', 'deploy-android.yml') {
+        $runs = gh run list -R $script:RepoSlug --workflow $workflowFile --status success --limit 10 --json databaseId 2>$null | ConvertFrom-Json
+        if ($LASTEXITCODE -ne 0 -or -not $runs) { continue }
+        foreach ($run in $runs) {
+            $log = gh run view $run.databaseId -R $script:RepoSlug --log 2>$null | Select-String -Pattern 'versionCode=(\d+)' | Select-Object -First 1
+            if ($log) { $ci = [Math]::Max($ci, [int]$log.Matches[0].Groups[1].Value); break }
+        }
     }
     $local = if (Test-Path $lastFile) { [int](Get-Content $lastFile -Raw).Trim() } else { 0 }
     if ($ci -eq 0 -and $local -eq 0) { throw 'Cannot tell the last version code. Look in Play Console > App bundle explorer and pass -VersionCode <highest + 1>.' }
     $VersionCode = [Math]::Max($ci, $local) + 1
     Write-Host "Last version code: CI $ci, this PC $local. Using $VersionCode (Play rejects it if someone uploaded a higher one; then pass -VersionCode)."
 }
-if (-not $VersionName) { $VersionName = "1.$VersionCode" }   # same convention as deploy-android.yml
+if (-not $VersionName) { $VersionName = "1.$VersionCode" }   # same convention as _android.yml
 if ($VersionName -notmatch '^[0-9A-Za-z.\-]+$') { throw "Bad version name: $VersionName" }
 
 # ---- Build from a clean export of the commit, with the same Gradle command as CI.

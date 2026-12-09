@@ -3,12 +3,19 @@ name: PR Rules
 # Cheap checks that depend on the PR description and labels, so they re-run when those change
 # without re-running the builds in pr-gate.yml. Rules: docs/engineering/PR-RULES.md
 #
+# Like the PR Gate, this runs only on pull requests into main (the develop → main promotion PR, or a
+# hotfix/* branch): feature and fix PRs go into develop and run nothing. It checks that the release
+# note exists and carries the local-gate line, that code changes come with test changes, and that CI
+# and rule changes carry the gate-change label.
+#
 # Runs only when something it checks can have changed: new commits, the description or base branch
 # edited, or the gate-change / no-tests-needed label added or removed. A title edit or any other
 # label is skipped (GitHub bills every run as at least a minute; these were most of the runs). A
 # skipped run shows as "skipped"; the deploy guard ignores it and uses the latest real result.
 on:
   pull_request:
+    branches:
+      - main
     types: [opened, synchronize, reopened, edited, labeled, unlabeled, ready_for_review]
 
 permissions:
@@ -37,7 +44,7 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           fetch-depth: 0
-      - name: PR description has every required section
+      - name: PR description (release note) and the local gate line
         id: body
         continue-on-error: true
         env:
@@ -45,9 +52,10 @@ jobs:
           PR_AUTHOR: ${{ github.event.pull_request.user.login }}
           BASE: ${{ github.event.pull_request.base.sha }}
           # The description must carry the "Local gate: PASS — <commit>" line when app code changed
-          # (CI runs the app tests only for Dependabot; PR-RULES.md §8).
+          # (CI skips Desktop and the author's local gate covers it; PR-RULES.md §8).
           HEAD: ${{ github.event.pull_request.head.sha }}
-        # Dependabot writes its own description, so this one check is skipped for it. The author
+        # Dependabot writes its own description, so this one check is skipped for it (its PRs go into
+        # develop now, so this only matters for a hand-made security-update PR into main). The author
         # login is set by GitHub and cannot be faked by a person; every other check still runs.
         run: |
           if [ "$PR_AUTHOR" = "dependabot[bot]" ]; then
