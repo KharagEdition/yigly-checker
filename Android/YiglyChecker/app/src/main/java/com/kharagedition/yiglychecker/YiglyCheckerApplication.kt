@@ -9,6 +9,7 @@ import com.kharagedition.yiglychecker.assistant.rules.TibetanRules
 import com.kharagedition.yiglychecker.data.analytics.Analytics
 import com.kharagedition.yiglychecker.data.dictionary.PersonalDictionary
 import com.kharagedition.yiglychecker.data.local.LegacyFirestoreCache
+import com.kharagedition.yiglychecker.data.remote.HttpClients
 import com.kharagedition.yiglychecker.util.LocaleHelper
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
@@ -32,6 +33,8 @@ class YiglyCheckerApplication : Application() {
         super.onCreate()
         // The English rules' own process (HarperService) needs none of the app's start-up work.
         if (HarperService.isHarperProcess(this)) return
+        // Drop pooled API connections when the phone switches network (data/remote/HttpClients.kt).
+        HttpClients.watchNetworkChanges(this)
         // Product events for the app and the floating assistant (docs/design/FEEDBACK-AND-TRACKING.md).
         Analytics.init(this)
         // Versions before the backend move kept a Firestore cache on the device; the SDK is gone now.
