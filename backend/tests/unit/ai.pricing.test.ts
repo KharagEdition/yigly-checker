@@ -24,6 +24,25 @@ describe('calculateCostUsd', () => {
     });
   });
 
+  describe('Tibetan chain models (measured 2026-12-09)', () => {
+    it('deepseek-v4.1-flash-1017: 0.098 in / 0.294 out per million', () => {
+      expect(calculateCostUsd('deepseek/deepseek-v4.1-flash-1017', 1_000_000, 1_000_000)).toBeCloseTo(0.392, 6);
+    });
+
+    it('deepseek-v4.1-flash-1017 bills the cached Tibetan prompt at 0.0029 per million', () => {
+      // A typical Tibetan check: 2,170 input tokens of which 1,408 (the prompt) cached, 760 output tokens.
+      const cost = calculateCostUsd('deepseek/deepseek-v4.1-flash-1017', 2170, 760, 1408);
+      const expected = (762 * 0.098 + 1408 * 0.0029 + 760 * 0.294) / 1_000_000;
+      expect(cost).toBeCloseTo(expected, 12);
+      expect(cost).toBeLessThan(calculateCostUsd('deepseek/deepseek-v4.1-flash-1017', 2170, 760, 0));
+    });
+
+    it('tencent/hy3: 0.132 in / 0.528 out per million, cached tokens at the full price', () => {
+      expect(calculateCostUsd('tencent/hy3', 1_000_000, 1_000_000)).toBeCloseTo(0.66, 6);
+      expect(calculateCostUsd('tencent/hy3', 1000, 0, 800)).toBeCloseTo(calculateCostUsd('tencent/hy3', 1000, 0, 0), 12);
+    });
+  });
+
   describe('prompt cache', () => {
     it('bills cached input tokens at the cached price', () => {
       // 1,000 input tokens, 900 of them cached, 100 output, on ling-3.0-flash

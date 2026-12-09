@@ -24,9 +24,12 @@ const MODEL_PRICING: Record<string, { inputPerMillion: number; outputPerMillion:
   'inclusionai/ling-3.0-flash':   { inputPerMillion: 0.021, outputPerMillion: 0.063, cachedInputPerMillion: 0.0042 }, // Ant Digital fp8, after a 65% discount (2026-11-25; list 0.06/0.18/0.012)
   'deepseek/deepseek-v4-flash':   { inputPerMillion: 0.09,  outputPerMillion: 0.18,  cachedInputPerMillion: 0.018 },  // DeepInfra fp8
   'deepseek/deepseek-v4.1-flash': { inputPerMillion: 0.14,  outputPerMillion: 0.42,  cachedInputPerMillion: 0.0042 }, // DeepInfra fp8
-  // Tibetan model chain: OpenRouter list prices (benchmark/models.json); cached price not measured yet
-  'deepseek/deepseek-v4.1-flash-1017': { inputPerMillion: 0.147, outputPerMillion: 0.441 }, // DeepInfra fp8
-  'tencent/hy3':                       { inputPerMillion: 0.083, outputPerMillion: 0.33 },  // Tencent fp8
+  // Tibetan model chain: measured on the pinned host with price-probe.mjs --cache (2026-12-09), the app's
+  // Tibetan prompt sent 8 times in a row (docs/ai-models/TIBETAN-COST-ACCURACY.md).
+  // DeepSeek 1017: DeepInfra fp8 after a 51% discount (list 0.20 / 0.60 / 0.0059); 7 of 8 calls hit the cache.
+  'deepseek/deepseek-v4.1-flash-1017': { inputPerMillion: 0.098, outputPerMillion: 0.294, cachedInputPerMillion: 0.0029 },
+  // hy3: Tencent fp8. Its price went up (was 0.083 / 0.33). No cache hit in 8 calls, so no cached price.
+  'tencent/hy3':                       { inputPerMillion: 0.132, outputPerMillion: 0.528 },
 };
 
 /**
