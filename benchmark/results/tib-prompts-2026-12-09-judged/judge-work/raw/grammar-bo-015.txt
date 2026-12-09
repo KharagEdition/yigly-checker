@@ -1,0 +1,13 @@
+grammar-bo-282 A,B,C,D,E,F,G 75 100 100 75 | missed honorific ཡོང→ཕེབས for the leader; other 2 fixed
+grammar-bo-284 B,C,G 75 100 100 75 | missed missing tsheg ཨམ→ཨ་མ; la-don fixes correct
+grammar-bo-285 B,D 100 90 100 95 | all fixed; extra honorific སྤྲད→གནང for father, plausible but unrequested
+grammar-bo-285 C 65 30 70 45 | missed ergative ཨ་ཕས; wrong honorifics for own actions/hands, humble ཕུལ for father
+grammar-bo-287 D 80 75 95 70 | missed ergative འབྲོག་པ་ཚོས; needless change ལྟ་གི་རེད→ལྟ་གི་ཡོད
+grammar-bo-288 A,B,C,E 70 100 100 65 | missed ཁབ→ཁ་བ (reads as needle); spelling རྩྭ fixed
+grammar-bo-288 D 70 85 100 65 | missed ཁབ→ཁ་བ; needless སྐྱེལ་མ་བས→སྐྱེལ་མས, still valid
+grammar-bo-290 A,B,C,D,E,F,G 75 100 100 80 | la-don fixed; ཚོ་ཡང grammatical but missing ergative ཚོས not added
+grammar-bo-294 E 70 100 100 75 | missed missing ergative ཨ་ནེས; genitive fixed
+grammar-bo-295 A,E,F 75 90 100 75 | missed ergative ཚང་མས; extra second ཁང་པ→གཟིམ་ཤག change
+grammar-bo-295 B,C,D,G 50 100 100 60 | missed honorific གཟིམ་ཤག and ergative ཚང་མས; 2 of 4 fixed
+grammar-bo-298 A,B,D,E,G 35 100 100 50 | missed both ergatives; only final shad fixed
+grammar-bo-298 C,F 75 100 100 75 | missed ergative འགོ་ཁྲིད་ཀྱིས; other 2 fixed

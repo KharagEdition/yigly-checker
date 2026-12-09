@@ -1,0 +1,33 @@
+grammar-bo-581 A,C,D,E,F,G 85 100 100 85 | honorific ཟ to བཞེས not fixed; rest clean
+grammar-bo-581 B 100 60 90 75 | all fixed; family home wrongly made གཟིམ་ཤག; added ཕྱག་ལས needlessly
+grammar-bo-582 C 75 100 100 75 | missing ergative ཞིང་པ་ཚོས not fixed
+grammar-bo-582 D,G 70 100 100 70 | གདསྙིགས fixed wrongly as གདས་སྙིགས instead of གད་སྙིགས
+grammar-bo-584 A 75 50 50 65 | ergative missed; headmaster turned into recipient of thanks; ཞལ་འདེབས་གནང to ཕུལ
+grammar-bo-584 C,G 50 100 100 55 | honorific གསུངས and ergative སློབ་སྤྱིས not fixed
+grammar-bo-584 F 75 100 100 80 | missing ergative སློབ་སྤྱིས not fixed
+grammar-bo-585 A,B,C,D,E,F,G 85 100 100 85 | missing ergative ར་མོས not fixed
+grammar-bo-586 A,B,C,D,E,F,G 75 100 100 75 | missing ergative ཆུ་གཙང་མས not fixed
+grammar-bo-587 A 85 35 90 55 | missed ངས; honorifics wrongly given to thief (མཆོད བསྣམས ཕེབས ཕུལ)
+grammar-bo-587 B 85 25 85 50 | missed ངས; many honorifics for thief, lama's own house honorific, ཁྱོད to ཁྱེད་རང
+grammar-bo-587 C 85 50 95 65 | missed ངས; མཆོད for thief, lama calls own house གཟིམ་ཤག
+grammar-bo-587 D 85 65 95 75 | missed ངས; needless གཟིམ་ཤག and honorific མཆོད for thief
+grammar-bo-587 E 85 100 100 85 | missing ergative ངས not fixed; rest clean
+grammar-bo-587 F 85 55 95 70 | missed ངས; མཆོད and ཕུལ wrongly honor the thief
+grammar-bo-587 G 75 100 100 75 | missed ངས and honorific བལྟས to གཟིགས
+grammar-bo-589 A,B,C,D,E,G 75 100 100 75 | honorific ཡོང to ཕེབས not fixed
+grammar-bo-589 F 100 55 95 70 | all fixed; own house made honorific གཟིམ་ཤག; closing ཕུལ to ཞུ
+grammar-bo-590 A,B,C,D,E,G 85 100 100 85 | missing ergative སྨན་ཁང་གིས not fixed
+grammar-bo-590 F 90 75 95 85 | genitive སྨན་ཁང་གི is acceptable reading; needless བཀའ་འདྲི་གནང honorific, ལངས་པ
+grammar-bo-593 A 100 50 90 70 | all fixed; writer's own ལངས made honorific བཞེངས; ཡོང to འགྲོ
+grammar-bo-593 B,E,G 100 90 100 95 | valid alternative fix འདིའི་ནང་ for འདིར; slight rewording
+grammar-bo-594 A 80 80 100 80 | missed ཁོ་མོས; needless དབྱར་ཁར and ཉིན་གུང changes
+grammar-bo-594 B,F,G 80 60 80 70 | missed ཁོ་མོས; dropped ལ from pass name ཁམ་པ་ལ; needless edits
+grammar-bo-594 C,D 80 100 100 80 | missing ergative ཁོ་མོས not fixed
+grammar-bo-594 E 80 80 100 80 | missed ཁོ་མོས; needless ལག to ཕྱག for the old woman
+grammar-bo-595 F,G 100 80 100 90 | all fixed; needless la-don added to གཙང་པོར
+grammar-bo-597 A,B,C,D,E,F,G 80 100 100 80 | missing ergative ཁོ་མོས not fixed
+grammar-bo-598 A,B,D,F 100 100 100 100 | clean; ཞིག to ཅིག after ཕྲུག is a valid extra fix
+grammar-bo-598 C,E 85 100 100 85 | missed ergative ཕ་རོལ་པོས; ཅིག after ཕྲུག valid
+grammar-bo-599 C 100 85 100 95 | all fixed; ཉན to གསན needless but consistent honorific for father
+grammar-bo-600 A,B,C,D,E,F 80 100 100 80 | genitive ཀ་ཁ་ག་ང་ཀྱི left, should be གི
+grammar-bo-600 G 80 70 95 70 | ཀྱི left unfixed; child's ལག་པ wrongly made honorific ཕྱག

@@ -1,0 +1,1 @@
+grammar-bo-123 A,B,C,D 100 75 100 90 | ergative and shad fixed; added unasked ར to ཞོགས་པ (valid)

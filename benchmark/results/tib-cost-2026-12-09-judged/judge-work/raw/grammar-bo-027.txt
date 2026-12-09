@@ -1,0 +1,63 @@
+grammar-bo-521 P,V 100 50 95 70 | all 3 fixed but ཇ་དམ་གྱི wrongly changed to ཇ་དམའི (དམ ends in མ)
+grammar-bo-522 A,AR 70 90 100 70 | missed missing ergative མས; dropped genitive (ར་བ་ནང) instead of ར་བའི
+grammar-bo-522 B,C,E,F,G,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Z,AA,AB,AD,AE,AF,AG,AH,AI,AJ,AK,AL,AM,AN,AO,AP,AQ,AS,AT,AU,AV,AW 85 100 100 85 | 6 of 7 fixed; missing ergative ཚང་མས not added
+grammar-bo-522 D,H 85 90 100 85 | missed ergative ཚང་མས; dropped final particle instead of ཡོད་དོ, acceptable
+grammar-bo-522 Y,AC 80 90 100 75 | missed ergative ཚང་མས; wrote ལོག ། with stray shad after ག
+grammar-bo-523 B,C,F,H,M,O,P,S,U,AA,AB,AC,AD,AE,AG,AK,AM,AR,AW 85 100 100 85 | 5 of 6 fixed; missing ergative ང་ཚོས not added
+grammar-bo-523 V,W 65 30 50 50 | missed ང་ཚོས; books changed to library དཔེ་མཛོད; superior's གནང wrongly made ཕུལ
+grammar-bo-523 AL,AP 80 80 95 80 | missed ང་ཚོས; replaced དཔེདེབ with synonym དཔེ་ཆ instead of adding tsheg
+grammar-bo-523 AN,AQ 85 40 75 50 | missed ང་ཚོས; garbled ending བཀའ་སློབ་ཕུལ་བཞུགས་རོགས
+grammar-bo-524 B,C,D,E,F,G,I,J,K,L,O,R,S,T,U,W,X,Z,AB,AC,AF,AI,AJ,AK,AL,AN,AP,AS,AT,AV,AW 85 100 100 85 | 4 of 5 fixed; honorific ཡོང to ཕེབས missed
+grammar-bo-524 H,P 100 90 100 95 | all fixed; ཕེབས་རྒྱུའི instead of ཕེབས་པའི, valid
+grammar-bo-524 N,AO 85 20 40 50 | honorific missed; invented date phrase བདུན་པའི་ཚེས་ལྔ་ནས inserted
+grammar-bo-524 V,AR 85 30 50 55 | honorific missed; བོད་ཀྱི changed to བདེའི, meaning changed
+grammar-bo-525 AK 75 75 90 70 | clean control: dropped ཡི from ཡི་ཙི (soap), creating an error
+grammar-bo-525 AL,AQ 75 75 90 90 | clean control: needlessly changed honorific ཐུགས་སྣང to དོ་སྣང
+grammar-bo-526 B,AG 100 70 90 80 | all fixed; ཕྱིར་སྤྲོད needlessly changed to humble ཕུལ for the shop's refund
+grammar-bo-526 D,AB 100 70 90 80 | all fixed; ཕྱིར་སྤྲོད needlessly changed to humble འབུལ for the shop's refund
+grammar-bo-526 Q,AW 100 40 90 65 | all fixed; writer's own ཕྱིན wrongly made honorific ཕེབས
+grammar-bo-526 AA,AO 100 50 75 65 | all fixed; receipt བྱུང་འཛིན changed to wrong word བྱུང་བཅོལ
+grammar-bo-526 AL,AM 100 90 100 95 | all fixed; added la-don ཐུབ་པར before ཆགས, a valid improvement
+grammar-bo-527 G,Y 100 85 100 95 | all fixed; added genitive པོ་ཏ་ལའི, valid but unneeded
+grammar-bo-527 H,M 100 65 90 80 | all fixed; tourists' ཡོང needlessly made honorific ཕེབས
+grammar-bo-527 Z,AK 100 50 75 60 | all fixed; ཡོང་གི changed to ཕྱིན་གྱི, wrong direction and tense
+grammar-bo-529 C,I,L,M,S,T,V,AA,AH,AJ,AK,AL,AN,AO,AU 85 100 100 85 | 6 of 7 fixed; teacher's སྡོད not made honorific བཞུགས
+grammar-bo-529 H,AG 85 45 80 60 | honorific missed; paragraphs merged; བཅར misspelled as བཅའ
+grammar-bo-529 K,AR 90 60 80 65 | all addressed but པདྨ་ཡིས nonstandard; paragraphs merged with stray འདུག །
+grammar-bo-529 N,AP 100 75 100 85 | all fixed; added redundant ནས in སློབ་གྲྭ་ནས་ཐོན་ནས
+grammar-bo-529 O,P 90 60 90 75 | ergative fixed as པདྨ་ལགས་ཀྱིས, adding self-honorific ལགས to own name
+grammar-bo-529 U,AT 85 60 80 65 | honorific བཞུགས missed; paragraphs merged with stray འདུག །
+grammar-bo-529 X,Z 100 75 100 85 | all fixed; future འབུལ needlessly changed to past ཕུལ
+grammar-bo-530 C,G,I,X,AA,AD,AE,AK,AO,AP 100 85 100 95 | all fixed; mother's སྤྲད made honorific གནང, consistent but unneeded
+grammar-bo-530 AB,AN 90 85 100 75 | errors fixed but stray shad left after ག (འདུག །)
+grammar-bo-531 C,G,H,J,L,O,P,Q,U,V,Y,AA,AC,AE,AG,AH,AL,AO,AP,AR,AS,AV,AW 85 100 100 85 | 7 of 8 fixed; missing ergative རྫོང་གིས not added
+grammar-bo-531 D,E,F,W,AD,AN 85 70 80 80 | 7 of 8 fixed; missing ergative not added; two paragraphs merged
+grammar-bo-532 A,B,C,D,E,F,G,H,I,J,K,M,O,P,Q,R,S,T,U,W,X,Y,Z,AC,AD,AE,AG,AH,AI,AJ,AL,AM,AN,AO,AP,AQ,AR,AS,AT,AV,AW 75 100 100 85 | 3 of 4 fixed; missing ergative ར་ལུག་གིས not added
+grammar-bo-532 L,V,AB,AK 75 65 100 80 | missing ergative not added; needlessly changed ལེ་ཊི to ལི་ཊི and སས to ས
+grammar-bo-532 N,AA,AF,AU 75 80 100 85 | missing ergative not added; needlessly changed instrumental སས to ས
+grammar-bo-533 C,M 100 85 100 95 | all fixed; dropped final particle ཡོད་དོ to ཡོད, needless but valid
+grammar-bo-533 N,AM 100 30 60 55 | all fixed; added quote marks and changed སྒྲོ (feather) to སྒོ (door)
+grammar-bo-535 A,B,F,P 80 70 95 75 | missing ergative not added; གལ་ཆེའི needlessly changed to གལ་ཆེན
+grammar-bo-535 C,D,E,G,H,I,J,K,L,N,O,Q,R,S,T,W,X,Y,Z,AA,AB,AC,AD,AE,AF,AG,AH,AI,AK,AL,AM,AN,AO,AP,AQ,AR,AS,AT,AU,AV,AW 80 100 100 85 | 4 of 5 fixed; missing ergative ལས་ཁུངས་ཀྱིས not added
+grammar-bo-535 M,U,V,AJ 80 75 95 80 | missing ergative not added; public's ཡོང needlessly made honorific ཕེབས
+grammar-bo-537 A,C,E,F,I,K,M,R,S,V,X,Z,AE,AG,AH,AQ,AS,AU,AW 70 100 100 75 | 5 of 7; missed ergative ངས and honorific གཟིམས
+grammar-bo-537 B,G,H,O,AA,AB,AC,AD,AI,AJ,AK,AN,AO,AV 70 95 100 75 | missed ergative ངས and གཟིམས; ངས to ང before འགྲོ is a valid fix
+grammar-bo-537 D,L,AL,AT 70 70 85 65 | missed ergative ངས and གཟིམས; three paragraphs merged into one
+grammar-bo-537 J,AF 85 80 100 85 | missed ergative ངས; mother's ལས་ཀ needlessly made honorific ཕྱག་ལས
+grammar-bo-537 N,T 85 80 100 85 | missed ergative ངས; mother's ལས་ཀ needlessly made honorific ཕྱག་ལས
+grammar-bo-537 P,AM 70 50 95 60 | missed ངས and གཟིམས; writer's own hand made honorific ཕྱག
+grammar-bo-537 Q,U,W,AP 70 70 85 65 | missed ergative ངས and གཟིམས; paragraphs merged
+grammar-bo-537 Y,AR 80 30 85 55 | missed ངས; writer's own actions made honorific བསྣམས and གཟིམ
+grammar-bo-538 A,B,C,D,E,H,I,K,L,M,O,P,Q,R,S,T,U,W,X,Y,AA,AB,AC,AD,AE,AF,AG,AH,AI,AJ,AK,AL,AM,AN,AO,AP,AQ,AR,AS,AT,AU,AV,AW 70 100 100 80 | 2 of 3 fixed; missing ergative ང་ཚོས not added
+grammar-bo-538 F,G,N,V 70 70 100 80 | missed ང་ཚོས; needlessly changed དཀོན་པོའི and ངན་པོའི to པའི forms
+grammar-bo-538 J,Z 70 60 85 65 | missed ང་ཚོས; ཁ་ཁྲུ garbled to ཁ་ཏྲི
+grammar-bo-539 B,AP,AS,AU 100 95 100 100 | all fixed; also ཟས to standard past ཟོས, valid
+grammar-bo-539 C,AT 100 40 90 65 | all fixed; our own arrival wrongly made honorific ཕེབས; ང་ལ to ངའི
+grammar-bo-539 I,M,P,AA 100 50 60 80 | all fixed; ང་ལ changed to ངས, so I bought the shirt instead of mother
+grammar-bo-539 X,AR 100 85 100 95 | all fixed; ང་ལ་ཁ་ཚ changed to ངའི་ཁ་ཚ, valid but needless
+grammar-bo-540 A,S 60 85 100 70 | 3 of 5; missed ཕེབས and སློབ་སྤྱིས; final བཤད made གསུངས
+grammar-bo-540 B,C,D,F,H,O,U,V,X,Y,Z,AB,AC,AD,AE,AF,AH,AJ,AN,AP,AS,AT,AU,AV 85 100 100 85 | 4 of 5 fixed; missing ergative སློབ་སྤྱིས not added
+grammar-bo-540 E,P,AM,AO 40 75 95 55 | only 2 of 5 fixed; honorifics and ergative missed; list separator space removed
+grammar-bo-540 I,K 85 60 80 80 | missed སློབ་སྤྱིས; ཤེས་ཡོན changed to ཤེས་རབ, meaning shift
+grammar-bo-540 J,M,T,AA,AG,AQ 85 85 100 85 | missed སློབ་སྤྱིས; final བཤད needlessly made གསུངས
+grammar-bo-540 AW 40 100 100 50 | only 2 of 5 fixed; both honorifics and ergative missed

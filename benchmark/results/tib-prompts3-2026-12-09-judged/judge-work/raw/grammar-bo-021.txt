@@ -1,0 +1,11 @@
+grammar-bo-401 A,B,C,D 70 100 100 80 | 2 of 3 fixed; missed honorific བཞེངས
+grammar-bo-404 A,D 100 70 95 75 | all fixed; added shad after ཞིང, breaking the connective
+grammar-bo-407 B 80 50 90 85 | clean control; two needless བཤད to གསུངས changes
+grammar-bo-408 A,B,C,D 70 100 100 80 | 2 of 3 fixed; missed honorific ཕེབས
+grammar-bo-411 A,B,C,D 50 100 100 70 | la-don fixed; missed honorific གཟིགས་མོ
+grammar-bo-413 A,D 85 100 100 85 | 5 of 6 fixed; missed དེར to སྡེར
+grammar-bo-413 B,C 85 90 100 85 | 5 of 6 fixed; missed སྡེར; needless སྔ་པོར
+grammar-bo-416 A 70 100 100 80 | 2 of 3 fixed; missed ergative ཁོང་གིས
+grammar-bo-416 C,D 70 80 90 75 | missed ergative; needless བསྟན to གནང
+grammar-bo-417 A,B,C,D 80 100 100 80 | 3 of 4 fixed; missed ergative ཁྱེད་རང་གིས
+grammar-bo-420 D 85 75 85 85 | tsheg and ergative fixed; སོང་། changed to སོ།, a different ending

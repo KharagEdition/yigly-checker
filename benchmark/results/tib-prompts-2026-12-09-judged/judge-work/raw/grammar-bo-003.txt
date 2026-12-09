@@ -1,0 +1,3 @@
+grammar-bo-052 B,C,E,G 0 100 100 50 | missing ergative not fixed, input returned unchanged
+grammar-bo-054 A 100 75 100 90 | both honorifics fixed; added needless གིས after ཁྱེད་རང
+grammar-bo-058 B,E 100 60 90 85 | shad tsheg fixed; needlessly changed སྤྲད to honorific གནང

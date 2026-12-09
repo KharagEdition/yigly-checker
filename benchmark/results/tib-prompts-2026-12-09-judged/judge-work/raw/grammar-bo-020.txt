@@ -1,0 +1,13 @@
+grammar-bo-381 A,B,C,D,E,F,G 50 100 100 75 | fixed la-don, missed ergative བདེ་སྐྱིད་ཀྱིས
+grammar-bo-383 C,E 100 75 95 90 | both fixed; needlessly made father's བཤད honorific གསུངས
+grammar-bo-389 A,B,C,D,E,F,G 60 90 85 70 | ergative fixed; offering to deity made གནང instead of humble འབུལ, fix off
+grammar-bo-391 A,B,C,F 70 100 100 75 | concessive and ergative fixed, missed honorific བཞེངས
+grammar-bo-392 A,C 100 50 60 65 | all fixed but ན་ནས changed to ལ་ནས, losing "fell ill"; added ཞིང་པར
+grammar-bo-392 D 100 85 100 95 | all fixed; extra ཞིང་པར la-don change, valid but needless
+grammar-bo-392 E 100 50 75 65 | all fixed but farmer misspelled ཤིང་པར, new error
+grammar-bo-392 F 100 45 55 65 | all fixed but dropped ན from ན་ནས, losing "fell ill"; added ཞིང་པར
+grammar-bo-395 B,F 100 85 100 95 | all fixed; extra ergative མི་མང་ཚོས, valid but unasked
+grammar-bo-397 E 100 80 95 95 | all fixed; needless honorific ཕེབས for guest
+grammar-bo-400 A,B,C,D,G 50 100 100 60 | genitive and la-don fixed, both missing ergatives left
+grammar-bo-400 E 100 60 70 70 | all fixed but མི་མང་ལས changed to མི་མང་པོའི་ལས, garbles source of praise
+grammar-bo-400 F 100 60 75 70 | all fixed but མི་མང་ལས changed to ergative མི་མང་པོས, ungrammatical with ཐོབ

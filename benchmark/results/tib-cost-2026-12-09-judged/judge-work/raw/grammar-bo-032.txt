@@ -1,0 +1,76 @@
+grammar-bo-621 A,R 50 25 50 40 | fixed 2 of 4; changed grandfather ཨ་ཕོ to father ཨ་ཕ twice
+grammar-bo-621 B,AG,AI,AN,AU 50 100 100 50 | fixed 2 of 4; honorific འགྲོ and missing ergative ང་ཚོ left
+grammar-bo-621 C,W 75 85 95 75 | missing ergative ང་ཚོ left; extra valid honorifics བཞེངས, མཁྱེན
+grammar-bo-621 D,G,N,O,Q,V,Y,Z,AC,AD,AJ,AW 100 90 100 95 | all fixed; extra honorifics བཞེངས, མཁྱེན beyond key, valid for elder
+grammar-bo-621 E,H,L,S,AB,AE,AH,AK,AL,AM,AO,AQ,AS,AV 75 100 100 75 | honorific འགྲོ→ཕེབས not fixed
+grammar-bo-621 F,I 100 25 50 60 | all fixed but grandfather ཨ་ཕོ changed to father ཨ་ཕ twice
+grammar-bo-621 J,M,P,AF 100 70 90 80 | all fixed; wrong honorific མཚན for a yak's name
+grammar-bo-621 K,U 75 70 90 65 | missing ergative left; wrong honorific མཚན for yak's name
+grammar-bo-621 T,X 50 75 90 45 | fixed 2 of 4; wrong honorific མཚན for yak's name
+grammar-bo-621 AA,AP 100 25 50 60 | all fixed but ཨ་ཕོ→ཨ་ཕ changes grandfather to father
+grammar-bo-621 AR,AT 75 25 50 50 | honorific not fixed; ཨ་ཕོ→ཨ་ཕ changes relation
+grammar-bo-622 F,AA 100 40 75 55 | all fixed; wrong humble ཕུལ, ཕྱག་པ for child's hands, paragraph merged
+grammar-bo-622 T,AS 100 70 85 75 | all fixed; needless ཟས→ཟོས, paragraph break replaced by stray shad, extra final shad
+grammar-bo-622 U,AO 100 75 85 78 | all fixed; needless ཟས→ཟོས, paragraph break replaced by stray shad
+grammar-bo-622 Y,AC 100 85 100 95 | all fixed; needless དགའ་པོའི→དགའ་བའི
+grammar-bo-622 AF,AR 100 60 80 90 | all fixed; ཕྱུ་པ→ལག་པ changes coat to hand, needless དགའ་བའི
+grammar-bo-622 AH,AQ 100 60 85 70 | all fixed; wrong humble verb ཕུལ for teacher giving, paragraph merged
+grammar-bo-623 A,AC,AI,AK 100 70 90 75 | all fixed; final གི་ཡིན wrongly changed to གི་ཡོད
+grammar-bo-623 P,AJ 95 25 50 50 | dropped unit ཚད; ན་ནིང་ changed to garbled ནི་ནམ་མཁའ, meaning lost
+grammar-bo-623 AF,AR 90 85 95 90 | fixed by dropping duplicate ཚད rather than splitting; unit lost, otherwise clean
+grammar-bo-624 E,J 90 75 100 85 | clean control; added double shad །། at both paragraph ends
+grammar-bo-626 A,B,I,K,M,Z,AB,AC,AF,AL 100 85 100 95 | all fixed; needless དགུན་ཀར→དགུན་ཁར, valid spelling
+grammar-bo-626 D,G 75 75 85 70 | missing ergative ཚོ left; dropped one ནས in ནས་ནས་འབྲུ
+grammar-bo-626 E,N,O,Q,R,U,X,AE,AO,AP,AV 75 100 100 75 | missing ergative ཕྲུ་གུ་ཚོ not fixed
+grammar-bo-626 W,AD 100 75 85 85 | all fixed; dropped one ནས in ནས་ནས་འབྲུ, losing barley
+grammar-bo-626 AJ,AR 75 75 90 70 | missing ergative left; paragraphs merged
+grammar-bo-627 AR,AV 90 95 100 85 | all fixed but stray shad kept after འདུག as འདུག །
+grammar-bo-628 A,B,C,D,E,G,H,I,J,K,L,M,N,O,R,S,U,W,Y,AA,AB,AC,AD,AE,AF,AH,AI,AJ,AK,AL,AM,AN,AO,AP,AQ,AR,AT,AV,AW 80 100 100 75 | missing ergative ཁོ→ཁོས not fixed
+grammar-bo-628 F,Z 80 50 85 70 | missing ergative left; reworded བློ་འཛིན་བྱས, paragraphs merged
+grammar-bo-628 P,Q 80 65 90 65 | missing ergative left; wrong honorific ཕེབས for student
+grammar-bo-628 T,AG 80 65 90 65 | missing ergative left; paragraphs merged with double shad །།
+grammar-bo-628 V,X,AS,AU 80 80 90 75 | missing ergative left; paragraphs merged
+grammar-bo-629 A,U 100 85 100 95 | all fixed; needless honorific བརྒྱག→གནང, acceptable for father
+grammar-bo-629 B,C,D,E,I,J,K,N,O,S,T,X,Z,AA,AG,AH,AI,AJ,AK,AL,AM,AN,AO,AR,AS,AT,AU,AV,AW 75 100 100 75 | honorific ཟེར→གསུངས for doctor not fixed
+grammar-bo-629 G,Q,R,AD 100 85 100 95 | all fixed; needless བརྒྱག→བྱེད, valid
+grammar-bo-629 V,AQ 75 90 100 75 | honorific ཟེར not fixed; needless བརྒྱག→རྒྱག
+grammar-bo-630 A,C,G,J,AB,AC,AF,AG,AI,AN,AO,AP,AT 85 100 100 80 | missing ergative རྒན་པ་ཚོ→ཚོས not fixed
+grammar-bo-630 S,V,Y,AD,AH,AV 85 80 90 75 | missing ergative left; paragraphs merged
+grammar-bo-631 H,L,AF,AV 100 80 95 90 | all fixed; needless honorific སླེབས→ཕེབས for groom's party
+grammar-bo-631 P,S,AO,AP 100 55 85 70 | all fixed; wrong honorifics སྐུ་ཚེ and གསུངས for own younger sister
+grammar-bo-631 W,X,AL,AM 100 60 85 80 | all fixed; paragraphs merged, needless གཞོན་སྐྱེས→གཞོན་ནུ
+grammar-bo-632 A,C,G,H,I,K,M,P,Q,S,U,X,Y,AC,AF,AG,AH,AI,AJ,AK,AL,AM,AN,AO,AR,AS,AT,AW 70 90 100 75 | missing ergative འདིས not fixed; added genitive དེའི, acceptable
+grammar-bo-632 B,D,E,F,J,L,N,O,R,T,V,W,Z,AA,AB,AD,AE,AP,AQ,AU,AV 70 100 100 75 | missing ergative ལམ་ཆེན་འདི→འདིས not fixed
+grammar-bo-633 E,J 100 70 90 75 | all fixed; paragraph breaks replaced by stray shads
+grammar-bo-633 G,Z 85 55 85 60 | ཤ་གི wrongly fixed as ཤ་ཀིའི; paragraphs merged with །།
+grammar-bo-633 L,T 95 95 100 90 | all fixed; ཤ་ཡི archaic genitive instead of ཤའི, acceptable but unusual
+grammar-bo-633 M,Q 85 75 90 70 | tsheg ཟདགོས not fixed; paragraphs merged
+grammar-bo-633 N,O,AK 88 100 100 80 | tsheg ཟདགོས not fixed
+grammar-bo-633 P,AN 88 90 80 80 | ཟདགོས wrongly fixed as ཟད་དགོས (used up) instead of ཟ་དགོས
+grammar-bo-633 V,AP 100 70 80 80 | all fixed; correct ཚོས (cooked) wrongly changed to ཚོ
+grammar-bo-633 AA,AQ 100 90 100 98 | all fixed; སྐྱུར་ཙི→སྐྱུར་རྩི valid standard spelling
+grammar-bo-634 A,D,F,H,I,J,M,R,V,Y,Z,AA,AC,AD,AF,AH,AI,AJ,AK,AN,AO,AP,AR,AT,AU,AV,AW 80 100 100 80 | missing ergative ཚང་མ→ཚང་མས not fixed
+grammar-bo-634 C,AB 100 85 100 95 | all fixed; needless བརྒྱབ→བྱས
+grammar-bo-634 E,N,S,AS 80 80 90 75 | missing ergative left; paragraphs merged
+grammar-bo-634 G,O 100 65 90 85 | all fixed; paragraphs merged, added ནས after ནང
+grammar-bo-635 I,X 90 65 90 80 | clean control; dropped སུ from salutation ཨ་ཇོ་ལགས་སུ
+grammar-bo-635 T,AF,AG,AN 90 75 100 90 | clean control; needless སུ→ལ in salutation, still valid
+grammar-bo-635 AB 90 75 95 90 | clean control; needless བཏང→ཕུལ for gift
+grammar-bo-635 AI 90 70 95 90 | clean control; needless word swap དཔེ་ཆ→དེབ
+grammar-bo-637 A,B,C,D,F,G,I,K,L,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,AA,AB,AD,AG,AH,AK,AL,AM,AN,AP,AQ,AT,AU,AV,AW 80 100 100 80 | missing ergative བཅུ་དགུས not fixed
+grammar-bo-637 H,J 80 65 90 65 | missing ergative left; paragraphs merged with །།
+grammar-bo-637 M,AI 80 65 90 65 | missing ergative left; paragraphs merged, final །།
+grammar-bo-637 AC,AO,AR,AS 80 80 90 75 | missing ergative left; paragraphs merged
+grammar-bo-638 B,L,V,Y,Z,AC,AR 35 100 100 50 | only connective fixed; both honorific errors ཁང་པ and ཉལ left
+grammar-bo-638 G,AF 85 75 90 75 | གཟིམ misspelt without ས; needless བཤད→ཞུ
+grammar-bo-638 I,AN,AT,AW 100 85 100 95 | all fixed; needless honorific བཤད→གསུངས for old monks
+grammar-bo-638 AD,AJ 100 80 100 90 | all fixed; needless ཆོས་འཆད→ཆོས་གསུངས, doubled honorific with གནང
+grammar-bo-638 AE,AQ 75 100 100 75 | honorific ཉལ→གཟིམས not fixed
+grammar-bo-639 A,AO 100 60 80 80 | all fixed; dropped ཚོས (fat) changing meaning, needless ལུག་གི་བལ
+grammar-bo-639 C,G,P,T,V,W,X,AD,AE,AF,AH,AM,AR 85 100 100 80 | missing ergative བུད་མེད་ཚོས not fixed
+grammar-bo-639 D,AV 85 80 90 75 | missing ergative left; paragraphs merged
+grammar-bo-640 B,C,D,E,I,K,L,V,W,Y,AD,AM,AS,AW 100 85 100 95 | all fixed; སྤྲད→གནང makes ཞིང correct, honorific fits mother
+grammar-bo-640 R,S,Z,AL 90 65 90 75 | ཕུལ་ཞིང agrees but humble ཕུལ wrong register for mother
+grammar-bo-640 AJ,AU 100 60 90 85 | fixed via གནང; ཡོང→ཕྱིན twice changes viewpoint
+grammar-bo-640 AK,AR 100 45 85 70 | ཡོང→ཕྱིན twice, wrong honorific མཆོད for farmers drinking
+grammar-bo-640 AN,AV 90 95 100 85 | fixed; archaic ས་ཡི instead of སའི, unusual in prose

@@ -1,0 +1,12 @@
+grammar-bo-721 A,B,C,D 85 100 100 85 | honorific ཁང་པ to གཟིམ་ཤག left unfixed; five others fixed
+grammar-bo-722 D 100 75 95 85 | all fixed; needless honorific རྐང་པ to ཞབས for the injured young man
+grammar-bo-723 B 90 50 100 90 | clean control; needless changes དབྱར་ཁ to དབྱར་ཁར and སྤོ to སྤོས
+grammar-bo-724 A,B,D 70 100 100 75 | honorific ལག་པས to ཕྱག་གིས left unfixed; other two fixed
+grammar-bo-724 C 100 55 95 80 | all fixed; wrong honorific གཟིགས for students and needless ཟོས to བཟས
+grammar-bo-725 A 85 75 90 85 | tsheg error fixed by swapping word འགོ་འཛིན for འགོ་ཁྲིད; rest fixed
+grammar-bo-725 C,D 75 80 95 70 | tsheg added but འ dropped: འགོ་ཛིན misspelled; rest fixed
+grammar-bo-727 A,B,C,D 85 100 100 85 | missing ergative ཁོ་མོས left unfixed; six others fixed
+grammar-bo-728 B 100 60 95 80 | all fixed; needless ཆོས་བཤད to ཆོས་གསུངས and སྡོད to བསྡད tense change
+grammar-bo-731 A,C,D 80 100 100 85 | missing ergative ངས left unfixed; four others fixed
+grammar-bo-732 A,B,C,D 70 100 100 75 | spelling གྲང to བགྲང left unfixed; other two fixed
+grammar-bo-733 A,B,C,D 90 100 100 85 | ཕྱག་པས is an odd form, key has ཕྱག་གིས; all other seven fixed

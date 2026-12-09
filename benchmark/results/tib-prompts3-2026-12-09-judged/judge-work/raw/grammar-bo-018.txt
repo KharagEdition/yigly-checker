@@ -1,0 +1,5 @@
+grammar-bo-342 B,C 100 75 95 90 | all fixed; needless honorific ཁྱེར to བསྣམས for the monks
+grammar-bo-346 A,B 80 80 85 70 | 4 of 5 fixed; སྔོན་སུ became སྔོན་སུས, a new error
+grammar-bo-354 A 50 100 100 70 | genitive fixed; missed ergative སྒྲོལ་མས
+grammar-bo-355 A,B,C,D 65 100 100 80 | 2 of 3 fixed; missed honorific རྒྱག to གནང
+grammar-bo-359 A,B,C,D 100 100 100 100 | all fixed; ཡམ to ཡར་འབྲོག corrects a real unlisted misspelling

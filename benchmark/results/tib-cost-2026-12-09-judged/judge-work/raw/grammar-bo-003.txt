@@ -1,0 +1,15 @@
+grammar-bo-045 Q,AL 100 50 85 60 | connective fixed; ཉིན་ལྟར changed to non-word ཉིན་རེའུར
+grammar-bo-045 AQ,AT 100 75 100 95 | connective fixed; needless ཉིན་ལྟར→ཉིན་རེར synonym
+grammar-bo-046 A,C 100 70 90 80 | both fixed; wrong honorific ཕེབས for own family
+grammar-bo-047 R,AF 100 70 90 70 | both fixed; dropped la-don ར from ང་ཚོར, new error
+grammar-bo-049 A,G 90 75 95 80 | honorific fixed; སོང replaced by ཕེབས, བཞེངས་ཕེབས acceptable but changed ending
+grammar-bo-052 A,B,C,E,K,L,Q,S,T,U,V,W,Y,AA,AB,AG,AH,AJ,AK,AL,AM,AN,AO,AQ,AS,AU,AW 0 100 100 40 | missing ergative ཀྱིས not added; input unchanged
+grammar-bo-052 J,AD 0 75 95 35 | ergative not added; needless བརྒྱབ→བཟོས
+grammar-bo-052 N,AV 100 10 25 30 | ergative added but ན་ནིང (last year) replaced by མེས་མོ, meaning garbled
+grammar-bo-052 AC,AP 10 50 85 35 | wrong particle ནི instead of ཀྱིས; needless ཞིག→གཅིག, བཟོས
+grammar-bo-053 X,Y 25 50 50 40 | genitive turned into ergative གིས, changes meaning of her daughter
+grammar-bo-054 M,AP 100 95 100 98 | both honorifics fixed; ཞལ་ཟས valid alternative to ཞལ་ལག
+grammar-bo-056 B,N,Y,AE 100 70 90 75 | la-don fixed; wrong honorific ཕེབས for own younger sister
+grammar-bo-058 E,L,Z,AN 100 65 85 70 | shad fixed; dropped la-don ར from ང་ཚོར, new error
+grammar-bo-060 F,L,U,AL 95 85 100 95 | valid alternative ཡིག with correct ཅིག allomorph; slightly needless rewording
+grammar-bo-060 G,Q,AB,AI,AK 0 100 100 40 | spelling ཡི་གི not fixed; input unchanged

@@ -1,0 +1,5 @@
+grammar-bo-141 A,B,C,D 60 100 100 75 | ergative fixed; བྲིས not changed to བྱས (arguably passable, key wants བྱས)
+grammar-bo-145 A,B,C,D 55 100 100 70 | tsheg fixed; verb ending གི not corrected to ཡི per key
+grammar-bo-147 A,B,C,D 90 90 100 95 | used ལ instead of སུ for clock time; valid alternative
+grammar-bo-159 C 75 70 90 85 | changed ཁྲོམ to ཁྲོམ་སར; avoids error but alters word
+grammar-bo-160 D 0 100 100 60 | input unchanged; missing ergative ཨ་མས not fixed
