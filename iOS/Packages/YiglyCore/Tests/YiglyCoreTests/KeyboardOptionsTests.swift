@@ -36,7 +36,10 @@ final class KeyboardOptionsTests: XCTestCase {
     func testDefaults() {
         let settings = KeyboardSettings(defaults: freshDefaults())
         XCTAssertFalse(settings.numberRow)
-        XCTAssertEqual(settings.keyboardHeight, .normal)
+        XCTAssertEqual(settings.keyboardHeight, 100)
+        XCTAssertEqual(settings.landscapeHeight, 100)
+        XCTAssertEqual(settings.keyTextSize, 100)
+        XCTAssertFalse(settings.borderlessKeys)
         XCTAssertTrue(settings.keyPreview)
     }
 
@@ -44,23 +47,82 @@ final class KeyboardOptionsTests: XCTestCase {
         let defaults = freshDefaults()
         let settings = KeyboardSettings(defaults: defaults)
         settings.numberRow = true
-        settings.keyboardHeight = .tall
+        settings.keyboardHeight = 112
         settings.keyPreview = false
         let again = KeyboardSettings(defaults: defaults)
         XCTAssertTrue(again.numberRow)
-        XCTAssertEqual(again.keyboardHeight, .tall)
+        XCTAssertEqual(again.keyboardHeight, 112)
         XCTAssertFalse(again.keyPreview)
         // Same raw keys and values as Android, so both apps describe the same switches.
-        XCTAssertEqual(defaults.string(forKey: "keyboardHeight"), "tall")
+        XCTAssertEqual(defaults.object(forKey: "keyboardHeight") as? Int, 112)
         XCTAssertEqual(defaults.object(forKey: "numberRow") as? Bool, true)
         XCTAssertEqual(defaults.object(forKey: "keyPreview") as? Bool, false)
     }
 
     func testUnknownHeightReadsAsNormal() {
-        XCTAssertEqual(KeyboardHeight(raw: "nonsense"), .normal)
-        XCTAssertEqual(KeyboardHeight(raw: nil), .normal)
-        XCTAssertEqual(KeyboardHeight.short.scale, 0.88)
-        XCTAssertEqual(KeyboardHeight.tall.scale, 1.12)
+        XCTAssertEqual(KeyboardHeight.percent(from: "nonsense"), 100)
+        XCTAssertEqual(KeyboardHeight.percent(from: nil), 100)
+        XCTAssertEqual(KeyboardHeight.percent(from: Date()), 100)
+    }
+
+    // MARK: - Size and fit (K2, Android's KeyboardSizeSettingsTest)
+
+    func testOldHeightNamesMigrateToPercents() {
+        XCTAssertEqual(KeyboardHeight.percent(from: "short"), 88)
+        XCTAssertEqual(KeyboardHeight.percent(from: "normal"), 100)
+        XCTAssertEqual(KeyboardHeight.percent(from: "tall"), 112)
+        for (name, percent) in [("short", 88), ("normal", 100), ("tall", 112)] {
+            let defaults = freshDefaults()
+            defaults.set(name, forKey: "keyboardHeight")
+            let settings = KeyboardSettings(defaults: defaults)
+            XCTAssertEqual(settings.keyboardHeight, percent)
+            XCTAssertEqual(defaults.object(forKey: "keyboardHeight") as? Int, percent,
+                           "rewritten as a number, so the app's slider shows it")
+        }
+    }
+
+    func testHeightAndTextSizeAreClampedAndReadFromAnyNumberForm() {
+        let defaults = freshDefaults()
+        let settings = KeyboardSettings(defaults: defaults)
+        settings.keyboardHeight = 200
+        XCTAssertEqual(settings.keyboardHeight, 130)
+        settings.keyboardHeight = 10
+        XCTAssertEqual(settings.keyboardHeight, 80)
+        defaults.set("120", forKey: "keyboardHeight")  // Android's string form
+        XCTAssertEqual(settings.keyboardHeight, 120)
+        defaults.set(104.0, forKey: "keyboardHeight")
+        XCTAssertEqual(settings.keyboardHeight, 104)
+        settings.keyTextSize = 300
+        XCTAssertEqual(settings.keyTextSize, 140)
+        settings.keyTextSize = 50
+        XCTAssertEqual(settings.keyTextSize, 80)
+        defaults.set("125", forKey: "keyTextSize")
+        XCTAssertEqual(settings.keyTextSize, 125)
+        XCTAssertEqual([KeyboardHeight.min, KeyboardHeight.max, KeyboardHeight.step], [80, 130, 2])
+        XCTAssertEqual([KeyTextSize.min, KeyTextSize.max, KeyTextSize.step], [80, 140, 5])
+    }
+
+    func testLandscapeFollowsPortraitUntilSet() {
+        let defaults = freshDefaults()
+        let settings = KeyboardSettings(defaults: defaults)
+        settings.keyboardHeight = 120
+        XCTAssertEqual(settings.landscapeHeight, 120)
+        XCTAssertEqual(settings.heightScale(landscape: true), 1.2, accuracy: 0.0001)
+        settings.landscapeHeight = 90
+        XCTAssertEqual(settings.landscapeHeight, 90)
+        XCTAssertEqual(settings.keyboardHeight, 120)
+        XCTAssertEqual(settings.heightScale(landscape: false), 1.2, accuracy: 0.0001)
+        XCTAssertEqual(settings.heightScale(landscape: true), 0.9, accuracy: 0.0001)
+        XCTAssertEqual(defaults.object(forKey: "keyboardHeightLandscape") as? Int, 90)
+        defaults.set("tall", forKey: "keyboardHeightLandscape")
+        KeyboardSettings(defaults: defaults).migrateLegacyHeight()
+        XCTAssertEqual(defaults.object(forKey: "keyboardHeightLandscape") as? Int, 112)
+    }
+
+    func testBorderlessKeysUseAndroidsKey() {
+        let defaults = freshDefaults()
+        KeyboardSettings(defaults: defaults).borderlessKeys = true
+        XCTAssertEqual(defaults.object(forKey: "borderlessKeys") as? Bool, true)
     }
 
     func testNumberRowDigits() {
@@ -119,8 +181,8 @@ final class KeyboardOptionsTests: XCTestCase {
     }
 
     func testHeightSettingScalesRows() {
-        XCTAssertEqual(KeyboardSizing(height: .tall, pageRows: 5, letterPageRows: 5).keysHeight, 56 * 5 + 8, accuracy: 0.001)
-        XCTAssertEqual(KeyboardSizing(height: .short, pageRows: 4, letterPageRows: 4).keysHeight, 44 * 4 + 8, accuracy: 0.001)
+        XCTAssertEqual(KeyboardSizing(scale: 1.12, pageRows: 5, letterPageRows: 5).keysHeight, 56 * 5 + 8, accuracy: 0.001)
+        XCTAssertEqual(KeyboardSizing(scale: 0.88, pageRows: 4, letterPageRows: 4).keysHeight, 44 * 4 + 8, accuracy: 0.001)
     }
 
     func testNumberRowIsShorterAndOtherPagesKeepTheLetterPageHeight() {

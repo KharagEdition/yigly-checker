@@ -30,8 +30,14 @@ struct SettingsView: View {
     @AppStorage(Key.haptics, store: KeyboardSettings.sharedDefaults) private var haptics = true
     @AppStorage(Key.saveHistory, store: KeyboardSettings.sharedDefaults) private var saveHistory = true
     @AppStorage(Key.numberRow, store: KeyboardSettings.sharedDefaults) private var numberRow = false
+    // Size and fit (K2). Old "short"/"normal"/"tall" values are rewritten as numbers in `init`.
     @AppStorage(Key.keyboardHeight, store: KeyboardSettings.sharedDefaults)
-    private var keyboardHeight = KeyboardHeight.normal.rawValue
+    private var keyboardHeight = KeyboardHeight.defaultPercent
+    /// nil until set: landscape follows the portrait height.
+    @AppStorage(Key.keyboardHeightLandscape, store: KeyboardSettings.sharedDefaults)
+    private var landscapeHeight: Int?
+    @AppStorage(Key.keyTextSize, store: KeyboardSettings.sharedDefaults) private var keyTextSize = KeyTextSize.defaultPercent
+    @AppStorage(Key.borderlessKeys, store: KeyboardSettings.sharedDefaults) private var borderlessKeys = false
     @AppStorage(Key.keyPreview, store: KeyboardSettings.sharedDefaults) private var keyPreview = true
     @AppStorage(Key.clipboardHistory, store: KeyboardSettings.sharedDefaults) private var clipboardHistory = true
     @AppStorage(Key.checkWhileTyping, store: KeyboardSettings.sharedDefaults) private var checkWhileTyping = false
@@ -39,10 +45,19 @@ struct SettingsView: View {
     private var clipboardKeep = ClipboardKeep.hour.rawValue
     @AppStorage(Key.clipboardLimit, store: KeyboardSettings.sharedDefaults)
     private var clipboardLimit = KeyboardSettings.defaultClipboardLimit
+    @AppStorage(Key.backspaceUndoesAutocorrect, store: KeyboardSettings.sharedDefaults)
+    private var backspaceUndoesAutocorrect = true
+    @AppStorage(Key.doubleSpacePeriod, store: KeyboardSettings.sharedDefaults) private var doubleSpacePeriod = true
+    @AppStorage(Key.autoCapitalize, store: KeyboardSettings.sharedDefaults) private var autoCapitalize = true
 
     @State private var confirmSignOut = false
     @State private var confirmClearClipboard = false
     @State private var confirmDelete = false
+
+    init() {
+        // Before the sliders read `keyboardHeight`: an old name becomes its percent.
+        KeyboardSettings().migrateLegacyHeight()
+    }
 
     var body: some View {
         NavigationStack {
@@ -54,6 +69,16 @@ struct SettingsView: View {
                     }
                     Toggle("Type Tibetan in Wylie", isOn: $wylie)
                     Toggle("Autocorrect", isOn: $autocorrect)
+                    // Typing switches (K4), as in Android's Keyboard settings.
+                    Toggle(isOn: $backspaceUndoesAutocorrect) {
+                        SettingLabel("Backspace undoes autocorrect", "Right after a fix, backspace puts back the word you typed.")
+                    }
+                    Toggle(isOn: $doubleSpacePeriod) {
+                        SettingLabel("Double space adds a full stop", "English: two spaces after a word type “. ”.")
+                    }
+                    Toggle(isOn: $autoCapitalize) {
+                        SettingLabel("Capitalise the first word", "English: start each sentence with a capital letter.")
+                    }
                     Toggle("Key sound", isOn: $keySound)
                     Toggle("Haptic feedback", isOn: $haptics)
                     Toggle(isOn: $checkWhileTyping) {
@@ -73,16 +98,6 @@ struct SettingsView: View {
                 Section {
                     Toggle(isOn: $numberRow) {
                         SettingLabel("Number row", "Always show 1–0 (Tibetan ༡–༠) above the letters.")
-                    }
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("Keyboard height")
-                        Picker("Keyboard height", selection: $keyboardHeight) {
-                            ForEach(KeyboardHeight.allCases, id: \.self) { height in
-                                Text(L(height.title)).tag(height.rawValue)
-                            }
-                        }
-                        .pickerStyle(.segmented)
-                        .labelsHidden()
                     }
                     Toggle(isOn: $keyPreview) {
                         SettingLabel("Key preview", "Show a larger letter above the key you press.")
@@ -128,6 +143,24 @@ struct SettingsView: View {
                     Text("Keyboard layout")
                 } footer: {
                     Text("The ⚙ button in the keyboard opens this page. Clipboard history needs Allow Full Access.")
+                }
+
+                // Same rows as Android's Keyboard settings › Size (K2).
+                Section {
+                    KeySizePreview(heightPercent: keyboardHeight, textPercent: keyTextSize, borderless: borderlessKeys)
+                    PercentSlider(title: "Keyboard height", value: $keyboardHeight,
+                                  range: KeyboardHeight.min...KeyboardHeight.max, step: KeyboardHeight.step)
+                    PercentSlider(title: "Height in landscape",
+                                  value: Binding(get: { landscapeHeight ?? keyboardHeight },
+                                                 set: { landscapeHeight = $0 }),
+                                  range: KeyboardHeight.min...KeyboardHeight.max, step: KeyboardHeight.step)
+                    PercentSlider(title: "Key text size", value: $keyTextSize,
+                                  range: KeyTextSize.min...KeyTextSize.max, step: KeyTextSize.step)
+                    Toggle(isOn: $borderlessKeys) {
+                        SettingLabel("Borderless keys", "Letters without key outlines.")
+                    }
+                } header: {
+                    Text("Size")
                 }
 
                 Section {
@@ -222,5 +255,57 @@ private struct SettingLabel: View {
             Text(L(title))
             Text(L(detail)).font(.footnote).foregroundColor(.secondary)
         }
+    }
+}
+
+/// A setting in percent with a slider, as Android's Size rows.
+private struct PercentSlider: View {
+    let title: String
+    @Binding var value: Int
+    let range: ClosedRange<Int>
+    let step: Int
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                Text(L(title))
+                Spacer()
+                Text(verbatim: "\(value)%").foregroundColor(.secondary).monospacedDigit()
+            }
+            Slider(value: Binding(get: { Double(value) }, set: { value = Int($0.rounded()) }),
+                   in: Double(range.lowerBound)...Double(range.upperBound), step: Double(step))
+                .accessibilityLabel(L(title))
+                .accessibilityValue(Text(verbatim: "\(value)%"))
+        }
+    }
+}
+
+/// One row of letter keys at the chosen height, text size and outline (Android's size preview).
+private struct KeySizePreview: View {
+    let heightPercent: Int
+    let textPercent: Int
+    let borderless: Bool
+
+    var body: some View {
+        HStack(spacing: 6) {
+            ForEach(["Q", "W", "E", "R", "T", "Y", "ཀ", "ཁ"], id: \.self) { letter in
+                Text(verbatim: letter)
+                    .font(.system(size: 23 * Double(textPercent) / 100))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(
+                        RoundedRectangle(cornerRadius: 6)
+                            .fill(borderless ? Color.clear : Color(.systemBackground))
+                            .shadow(color: borderless ? .clear : .black.opacity(0.3), radius: 0, x: 0, y: 1)
+                    )
+                    .padding(.vertical, 5)
+            }
+        }
+        .padding(.horizontal, 4)
+        .frame(height: KeyboardSizing.baseRowHeight * Double(heightPercent) / 100)
+        .background(RoundedRectangle(cornerRadius: 8).fill(Color(.systemGray5)))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(L("Preview of one key row at this size"))
     }
 }

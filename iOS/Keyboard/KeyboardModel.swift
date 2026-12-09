@@ -61,7 +61,14 @@ final class KeyboardModel: ObservableObject {
 
     // Display settings, re-read each time the keyboard appears (`applySettings`).
     @Published private(set) var numberRow = false { didSet { sizingChanged() } }
-    @Published private(set) var keyboardHeight: KeyboardHeight = .normal { didSet { sizingChanged() } }
+    /// Key height in percent, portrait and landscape (Settings › Size).
+    @Published private(set) var keyboardHeight = KeyboardHeight.defaultPercent { didSet { sizingChanged() } }
+    @Published private(set) var landscapeHeight = KeyboardHeight.defaultPercent { didSet { sizingChanged() } }
+    /// The screen is wider than tall; set by the view controller on layout.
+    @Published var landscape = false { didSet { if landscape != oldValue { sizingChanged() } } }
+    /// Key label size (1 = the default) and letter keys without a key shape.
+    @Published private(set) var keyTextScale: Double = 1
+    @Published private(set) var borderlessKeys = false
 
     /// Called with the new heights whenever they change (page, script, settings, ✨ panel), so the
     /// view controller resizes in the same pass as SwiftUI, not a frame later.
@@ -134,6 +141,9 @@ final class KeyboardModel: ObservableObject {
         if showingClipboard { refreshClipboard() }
         numberRow = settings.numberRow
         keyboardHeight = settings.keyboardHeight
+        landscapeHeight = settings.landscapeHeight
+        keyTextScale = Double(settings.keyTextSize) / 100
+        borderlessKeys = settings.borderlessKeys
         press.previewVisible = settings.keyPreview
     }
 
@@ -172,7 +182,7 @@ final class KeyboardModel: ObservableObject {
 
     /// The keyboard's heights for what is on screen now (same rules as Android, in YiglyCore).
     var sizing: KeyboardSizing {
-        KeyboardSizing(height: keyboardHeight, numberRow: numberRow, pageRows: rows.count,
+        KeyboardSizing(scale: Double(landscape ? landscapeHeight : keyboardHeight) / 100, numberRow: numberRow, pageRows: rows.count,
                        pageHasNumberRow: topRowIsNumberRow, letterPageRows: letterPageRows, body: content)
     }
 

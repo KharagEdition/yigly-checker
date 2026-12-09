@@ -675,6 +675,24 @@
 /* Used in SettingsView.swift */
 "Autocorrect" = "རང་འགུལ་ཞུ་དག";
 
+/* Settings › Writing: typing switch (K4) */
+"Backspace undoes autocorrect" = "Backspace ཡིས་རང་འགུལ་ཞུ་དག་ཕྱིར་ལྡོག";
+
+/* Settings › Writing: typing switch description */
+"Right after a fix, backspace puts back the word you typed." = "བཅོས་མ་ཐག་ Backspace མནན་ན་ཁྱེད་ཀྱིས་བྲིས་པའི་ཚིག་སླར་གསོ།";
+
+/* Settings › Writing: typing switch (K4) */
+"Double space adds a full stop" = "བར་སྟོང་གཉིས་ཀྱིས་མཇུག་ཚེག་འཇོག";
+
+/* Settings › Writing: typing switch description */
+"English: two spaces after a word type “. ”." = "དབྱིན་ཡིག ཚིག་གི་རྗེས་སུ་བར་སྟོང་གཉིས་མནན་ན་ “. ” འབྲི།";
+
+/* Settings › Writing: typing switch (K4) */
+"Capitalise the first word" = "ཚིག་དང་པོ་ཡིག་ཆེན་དུ་བསྒྱུར།";
+
+/* Settings › Writing: typing switch description */
+"English: start each sentence with a capital letter." = "དབྱིན་ཡིག ཚིག་གྲུབ་རེ་རེའི་འགོ་ཡིག་ཆེན་གྱིས་འགོ་འཛུགས།";
+
 /* Used in SettingsView.swift */
 "Key sound" = "མཐེབ་སྒྲ།";
 
@@ -704,6 +722,24 @@
 
 /* Used in SettingsView.swift */
 "Keyboard height" = "མཐེབ་གཞོང་གི་མཐོ་ཚད།";
+
+/* Settings: section header for key size (K2) */
+"Size" = "ཆེ་ཆུང་།";
+
+/* Settings › Size: slider */
+"Height in landscape" = "འཕྲེད་ཕྱོགས་ཀྱི་མཐོ་ཚད།";
+
+/* Settings › Size: slider */
+"Key text size" = "མཐེབ་ཡིག་གི་ཆེ་ཆུང་།";
+
+/* Settings › Size: switch */
+"Borderless keys" = "མཐའ་ཐིག་མེད་པའི་མཐེབ།";
+
+/* Settings › Size: switch description */
+"Letters without key outlines." = "ཡི་གེའི་མཐེབ་ལ་མཐའ་ཐིག་མི་འབྲི།";
+
+/* VoiceOver label of the size preview */
+"Preview of one key row at this size" = "ཆེ་ཆུང་འདིའི་མཐེབ་ཕྲེང་གཅིག་གི་སྔོན་ལྟ།";
 
 /* Used in SettingsView.swift */
 "Key preview" = "མཐེབ་སྔོན་ལྟ།";
