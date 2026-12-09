@@ -320,7 +320,10 @@ checkout works in test mode.
 10. **Tibetan weight 4** (1 syllable = 12 units).
 11. Free Tibetan is **1,000 syllables** a day.
 
-### 8.10 Still open
+### 8.10 Also decided
 
-- **Premium Tibetan:** keep 2 M counted words, or raise to 4 M with weight 4 (same worst-case cost)?
-- **Cheaper Tibetan host** (#472): switch now or after the native review?
+- **Premium Tibetan stays at 2 M counted words** a month (≈ 667,000 syllables).
+- **Cheaper Tibetan host** (#472, Sail or Cohere): switch **after the native review** of the Tibetan
+  results. Measured speed on 734 checks (PR #471, one run): today's host median 2.7 s / 90th percentile
+  3.3 s; Sail 2.3 s / 3.2 s; Cohere 2.8 s / 3.6 s; no retries on any. Re-measure at busy hours before
+  switching.
