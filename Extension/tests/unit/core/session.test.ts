@@ -347,6 +347,16 @@ describe("session (port of session.rs)", () => {
     expect(st.error).toBe("Out of words");
   });
 
+  it("Premium's fair-use pause is an error but not a plan limit (no See plans)", () => {
+    const api: FakeApi = {
+      calls: 0,
+      answer: () => ({ ok: false, error: { message: "AI is back at 18:40", code: "WORD_LIMIT_REACHED", status: 429, details: { scope: "fair-use" } } }),
+    };
+    const s = session();
+    settle(s, api, s.setText("I has a apple"));
+    expect(s.state).toMatchObject({ status: "error", planLimit: false, error: "AI is back at 18:40" });
+  });
+
   it("clearError forgets a failed check so the text can be checked again (EXT-1)", () => {
     const failing: FakeApi = { calls: 0, answer: () => ({ ok: false, error: { message: "Sign in", code: null, status: null, details: null } }) };
     const s = session();

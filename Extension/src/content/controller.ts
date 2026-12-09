@@ -17,7 +17,8 @@ import { Overlay, type CardView, type MarkBox, type OverlayView } from "../overl
 import { editableRoot, skipReason } from "../policy/fields";
 import { blockedHost, blockedUrl } from "../policy/sites";
 import type { Ask } from "../ui/ask";
-import { getLang, localDigits, num, t } from "../i18n";
+import { getLang, num, t } from "../i18n";
+import { fairUsePauseText, localTime } from "../core/fair-use";
 import { DEFAULT_SETTINGS, hostOff, type Settings } from "../settings";
 import { ensureTibetanFont } from "../overlay/font";
 import { pageIsDark } from "../overlay/theme";
@@ -585,6 +586,7 @@ export class Controller {
   /** The words shown for a worker error: the server's own message when it sent one. */
   private errorText(e: WorkerError): string {
     if (e.kind === "signed_out") this.signedOut = true;
+    if (e.kind === "fair_use") return fairUsePauseText(e);
     return (
       e.message ??
       (e.kind === "network"
@@ -603,7 +605,12 @@ export class Controller {
     const message = this.errorText(e);
     return {
       ok: false,
-      error: { message, code: e.code ?? null, status: null, details: e.maxChars !== undefined ? { maxChars: e.maxChars } : null },
+      error: {
+        message,
+        code: e.code ?? null,
+        status: null,
+        details: e.kind === "fair_use" ? { scope: "fair-use" } : e.maxChars !== undefined ? { maxChars: e.maxChars } : null,
+      },
     };
   }
 
@@ -1380,10 +1387,6 @@ export function frameOff(doc: Document, s: Settings): boolean {
  * back, in the user's own clock. Null when there is no (valid) time: the plain "AI unavailable" note.
  */
 export function fairUseNote(aiBackAt: string | null): string | null {
-  if (!aiBackAt) return null;
-  const d = new Date(aiBackAt);
-  if (Number.isNaN(d.getTime())) return null;
-  // Tibetan: 24-hour (no AM/PM) with Tibetan digits.
-  const time = getLang() === "bo" ? localDigits(d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })) : d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-  return t("card.fairUseRules", { time });
+  const time = localTime(aiBackAt);
+  return time ? t("card.fairUseRules", { time }) : null;
 }
