@@ -30,36 +30,49 @@ On ₹1,000 a month we keep about ₹850 through a store and about ₹950–980 
 Selling on the web is allowed. **Pointing app users at the web to pay is not**, in most countries:
 
 - **Google Play:** an app "may not lead users to a payment method other than Google Play's billing
-  system", and this includes links and buttons ([`PLAY-BILLING-POLICY.md`](PLAY-BILLING-POLICY.md) §1–2).
-  An app that sells nothing itself (a *consumption-only* app) may still unlock Premium bought elsewhere.
+  system", and this includes links, buttons and "language that encourages a user to purchase the digital
+  item outside of the app" ([Payments policy FAQ](https://support.google.com/googleplay/android-developer/answer/10281818)).
+  **Exception we use:** a *consumption-only* app (one that sells nothing inside the app) "may choose to
+  provide additional information about purchasing options without direct links", and Google's own example
+  is "Go to our website to upgrade your subscription to Premium". This exception ends the day the app
+  sells anything through Play Billing.
 - **App Store:** guideline 3.1.1 requires in-app purchase to unlock features, and 3.1.3 lets an app use
   what was bought elsewhere only in narrow cases. The closest fit for Yigly is 3.1.3(f) (a free companion
   app to a paid web tool), and that only holds with **no purchasing in the app and no call to action to
-  buy outside it**. Apple applies this unevenly, so expect questions at review.
-- Exceptions exist (US court orders, EEA, India, Korea, Japan), each with its own fee and reporting.
-  We do not enrol in any of them now.
+  buy outside it**. So iOS gets no "go to our website" text (US storefront link-outs, allowed since the
+  2025 court order, are a later option). Apple applies this unevenly, so expect questions at review.
+- Exceptions exist (US court orders, EEA, India alternative billing, Korea, Japan), each with its own
+  fee and reporting. We do not enrol in any of them now.
 
-So in **every app (Android, iOS, keyboards, desktop pill shown inside other apps)**:
+So:
 
-| Allowed | Not allowed |
-|---|---|
-| Show the user's plan ("Free", "Premium until 12 Jan") | Prices, "Upgrade for ₹X" |
-| Unlock Premium for an account that paid on the web | A link, button or QR code to the pricing page or a checkout |
-| Fair-use and limit messages that say what happened ("AI checks pause until 14:00") | "Upgrade on our website" text, or the limit message telling people to go and pay |
-| Links to Terms, Privacy, Help, account deletion — **only if those pages have no pricing or checkout link** | Help pages opened from the app that link to pricing |
+| | Android (consumption-only) | iOS app and keyboard |
+|---|---|---|
+| Plan status ("Free", "Premium until 12 Jan") | Yes | Yes |
+| Unlock Premium paid on the web | Yes | Yes |
+| Plain text "Go to our website to upgrade to Premium" (no link, no button, no QR code) | **Yes** | No |
+| The price ("₹X a month") | **No (to be safe).** Google's pages do not say; a price next to "go to our website" can read as encouragement. Prices stay on the website | No |
+| "Cheaper on the website" or any price comparison | No | No |
+| A link, button, webview or QR code to pricing or checkout | No | No |
+| Links to Terms, Privacy, Help, account deletion | Yes, **only if those pages have no pricing or checkout link** | Same |
+| Fair-use / limit messages that say what happened ("AI checks pause until 14:00") | Yes; may add the plain upgrade text | Yes, without upgrade text |
+
+Prices and "cheaper on the web" can be said **outside** the apps: on the website, in emails, social
+posts and referral messages. Both stores allow this.
+
+**Desktop (Windows, macOS outside the Mac App Store) and the browser extension** are not store-billed
+and **may** link to the website pricing page.
 
 **Fixes owed now** (today's apps already link out, which breaks the rule above):
 
 - Android: `openPlansFrom` in `presentation/navigation/AppNavigation.kt` opens `AppConstant.PricingUrl`.
-  It must open the in-app Account screen instead (plan status, no link). Being done in the Android
+  It must open the in-app Account screen instead (plan status, no link; the plain upgrade text above may be added). Being done in the Android
   billing PR #437 while it is switched off.
 - iOS: `ProfileView.swift` and the keyboard's `AssistantPanel.swift` open `AppConfig.pricingURL`.
   They must show plan status without a link, and the keyboard's Upgrade opens the app. Separate small PR.
 - Web pages that the apps open (Help, Terms, Privacy) must not show pricing or checkout links. Web team
   follow-up when web checkout lands.
 
-**Desktop (Windows, macOS outside the Mac App Store) and the browser extension** are not store-billed
-and **may** link to the website pricing page.
 
 ## 3. How people will buy
 
@@ -127,7 +140,7 @@ It can be turned on before any payment method.
 |---|---|
 | Referral | Abuse limits reviewed (`REFERRAL_MAX_*`), Tashi's go |
 | Web checkout | Provider account and KYC, webhook secret in Heroku, privacy policy and Terms updated, a test payment in the provider's test mode |
-| Google Play billing | The `yigly_premium` subscription in Play Console, the server's Play service-account key and RTDN token, a decision on the 15% fee, and **removing** any web pricing mention from the app (Play then allows only Play Billing in the app) |
+| Google Play billing | Store prices set about 15–18% above the web price to cover the fee (allowed: no price parity required), the `yigly_premium` subscription in Play Console, the server's Play service-account key and RTDN token, a decision on the 15% fee, and **removing** the "go to our website" text from the app (the app is no longer consumption-only, so the exception ends) |
 | App Store | Products in App Store Connect, the Apple routes added, a Mac build |
 
 When store billing is on, web-bought Premium still works in that app (one plan per account, whichever
