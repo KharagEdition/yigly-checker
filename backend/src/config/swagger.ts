@@ -42,7 +42,7 @@ const ApproxLeftSchema: OpenAPIV3.SchemaObject = {
 const AllowanceSchema: OpenAPIV3.SchemaObject = {
   type: 'object',
   description:
-    "The new plans' allowance (docs/billing/PAYMENTS-PLAN.md §8). **Present only while the server flag `NEW_PLANS_ENABLED` is on**, and never for admins, owners or users with an admin-set word limit; hide the meter while it is absent. Show words, syllables and pages; never show `unit: units` numbers to users.",
+    "The new plans' allowance (docs/billing/PAYMENTS-PLAN.md §8). **Present only while the server flag `NEW_PLANS_ENABLED` is on**, and never for admins, owners or users with an admin-set word limit; hide the meter while it is absent. While it is present, `isExceeded` is true only when every counter is used up and `words.extras` is left out (no separate extras allowance on the new plans). Show words, syllables and pages; never show `unit: units` numbers to users.",
   properties: {
     plan: { type: 'string', enum: ['free', 'starter', 'premium'] },
     shared: { type: 'boolean', description: '`true`: one allowance serves both languages (Starter: "≈ X English words **or** ≈ Y Tibetan syllables left"). `false`: each language has its own counter ("and").' },

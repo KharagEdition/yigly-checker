@@ -30,7 +30,7 @@ import { userRepository } from '../../repositories/user.repository';
 import { accessService } from '../../services/access.service';
 import { usesAllowance } from '../../middleware/word-quota.middleware';
 import { configRepository } from '../../repositories/config.repository';
-import { allowanceSummary, EMPTY_LANG_COUNTS } from '../../domain/allowance';
+import { allowanceSummary, EMPTY_LANG_COUNTS, type AllowanceSummary } from '../../domain/allowance';
 import { validate } from '../../middleware/validate.middleware';
 import { updateProfileSchema, type UpdateProfileDto } from './profile.schema';
 import { getDictionaryQuerySchema, updateDictionarySchema, type UpdateDictionaryDto } from './dictionary.schema';
@@ -114,7 +114,10 @@ router.use(authMiddleware, blocklistMiddleware);
  *
  * With NEW_PLANS_ENABLED on (and not for admins, owners or an admin-set word limit), `quota.allowance`
  * is added: the new plans' counters (domain/allowance.ts) with used / left / reset each, and ≈ English
- * words, Tibetan syllables and A4 pages left. Nothing else changes; absent while the switch is off.
+ * words, Tibetan syllables and A4 pages left; absent while the switch is off. While it is present, two
+ * old fields follow the allowance so older app versions do not block checks the server allows:
+ * `isExceeded` (and `words.isExceeded`) is true only when every counter is used up, and
+ * `words.extras` is left out (the new plans have no separate extras allowance).
  */
 router.get('/quota', async (req, res, next) => {
   try {
@@ -122,9 +125,19 @@ router.get('/quota', async (req, res, next) => {
     const [access, counts] = await Promise.all([accessService.getAccess(uid), wordUsageRepository.getCounts(uid)]);
     const words = buildWordStatus(access.plan, access.words, counts);
     const legacyLimit = words.limit ?? UNLIMITED_TOKENS;
-    const allowance = usesAllowance(access)
-      ? allowanceSummary(access.plan, await configRepository.getAllowance(), counts.lang ?? EMPTY_LANG_COUNTS)
-      : undefined;
+    let allowance: AllowanceSummary | undefined;
+    if (usesAllowance(access)) {
+      try {
+        allowance = allowanceSummary(access.plan, await configRepository.getAllowance(), counts.lang ?? EMPTY_LANG_COUNTS);
+      } catch (err) {
+        // The meters are extra: without the setting the old fields are still answered.
+        logger.error('Failed to read the allowance setting for the quota', { uid, err: (err as Error).message });
+      }
+    }
+    if (allowance) {
+      words.isExceeded = allowance.counters.every((c) => c.left === 0);
+      delete words.extras;
+    }
 
     res.status(200).json({
       success: true,

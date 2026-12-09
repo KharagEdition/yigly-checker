@@ -67,16 +67,36 @@ beforeEach(() => {
 it('switch off: no allowance field, the rest unchanged, the setting not read', async () => {
   mockFlag = false;
   mockGetAccess.mockResolvedValue(access('free'));
-  const off = await quota({ days: { [day]: 300 }, enDays: { [day]: 300 } });
+  const seed = { days: { [day]: 300 }, extrasDays: { [day]: 200 }, enDays: { [day]: 300 } };
+  const off = await quota(seed);
   expect(off).not.toHaveProperty('allowance');
-  expect(off.words).toMatchObject({ used: 300, limit: 5000, remaining: 4700 });
+  expect(off.words).toMatchObject({ used: 300, limit: 5000, remaining: 4700, extras: { isExceeded: true } });
   expect(mockGetAllowance).not.toHaveBeenCalled();
-  // The same user with the switch on gets the same old fields plus the new one.
+  // The same user with the switch on: the same old fields, minus the extras allowance, plus the new one.
   mockFlag = true;
-  const on = await quota({ days: { [day]: 300 }, enDays: { [day]: 300 } });
+  const on = await quota(seed);
   const { allowance, ...rest } = on;
-  expect(rest).toEqual(off);
+  const { extras: _extras, ...offWords } = off.words;
+  expect(rest).toEqual({ ...off, words: offWords });
   expect(allowance).toBeDefined();
+});
+
+it('switch on: isExceeded follows the allowance, true only when every counter is used up', async () => {
+  mockGetAccess.mockResolvedValue(access('free'));
+  // Old count past 5,000 (Tibetan × 3) but Tibetan left: not exceeded any more.
+  const some = await quota({ days: { [day]: 6000 }, enDays: { [day]: 5000 }, boDays: { [day]: 300 } });
+  expect(some.isExceeded).toBe(false);
+  expect(some.words.isExceeded).toBe(false);
+  const all = await quota({ days: { [day]: 8000 }, enDays: { [day]: 5000 }, boDays: { [day]: 1000 } });
+  expect(all.isExceeded).toBe(true);
+});
+
+it('switch on but the setting cannot be read: the old fields, no allowance', async () => {
+  mockGetAccess.mockResolvedValue(access('free'));
+  mockGetAllowance.mockRejectedValue(new Error('firestore down'));
+  const q = await quota({ days: { [day]: 300 } });
+  expect(q).not.toHaveProperty('allowance');
+  expect(q.words.used).toBe(300);
 });
 
 it('Free: English words and Tibetan syllables, each with used, left, reset and pages', async () => {
@@ -101,9 +121,10 @@ it('Starter: one shared allowance, ≈ English words or Tibetan syllables left, 
   const q = await quota(seed);
   expect(q.allowance).toMatchObject({ shared: true, usedPercent: 33 });
   // Month left 2,000,000 units, day left 199,000: the day is the tighter.
-  expect(q.allowance.left).toEqual({ englishWords: 199_000, tibetanSyllables: Math.floor(199_000 / 30), a4Pages: { english: 398, tibetan: 22 } });
-  mockGetAllowance.mockResolvedValue(mergeAllowance({ tibetanWeight: 4 }));
-  expect((await quota(seed)).allowance.left.tibetanSyllables).toBe(Math.floor(199_000 / 12));
+  // Weight 4 (default): 12 units a syllable.
+  expect(q.allowance.left).toEqual({ englishWords: 199_000, tibetanSyllables: Math.floor(199_000 / 12), a4Pages: { english: 398, tibetan: 55 } });
+  mockGetAllowance.mockResolvedValue(mergeAllowance({ tibetanWeight: 10 }));
+  expect((await quota(seed)).allowance.left.tibetanSyllables).toBe(Math.floor(199_000 / 30));
 });
 
 it('Premium: English a day and Tibetan a month, own meters', async () => {
