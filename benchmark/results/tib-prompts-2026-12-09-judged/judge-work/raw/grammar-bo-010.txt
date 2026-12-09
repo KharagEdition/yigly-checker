@@ -1,0 +1,5 @@
+grammar-bo-182 G 100 20 60 40 | genitive fixed; rewrote with ཚོས, ཕྱག་ལས and broken ending བརྩོན་པོ་གནང
+grammar-bo-186 G 50 100 100 70 | spelling fixed; missing ergative not added
+grammar-bo-191 C 10 80 80 40 | tsheg fix wrong: ཡིག་གེ is a misspelling of ཡི་གེ
+grammar-bo-191 G 40 60 85 65 | collapsed ཡིགེ to ཡིག instead of ཡི་གེ; word changed
+grammar-bo-200 B,C,D,F 100 60 90 85 | la-don fixed; needlessly changed བསྡད to honorific བཞུགས

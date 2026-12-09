@@ -1,0 +1,324 @@
+JUDGE CHUNK grammar-bo-007: 20 cases (grammar-bo-121 to grammar-bo-140), task grammar.
+Score every answer shown on JG1 JG2 JG3 JG4 as described in benchmark/JUDGE_GUIDE.md.
+Answer labels are blind. One output line per ANSWER block: <case-id> <label>[,<label>...] JG1 JG2 JG3 JG4 | <short reason>
+When a block lists several labels (identical answers), write them all, comma-separated with no spaces, on one line.
+
+=== CASE grammar-bo-121 | grammar | short text | 49 answers, 1 distinct to score
+INPUT:
+ཕྲུ་གུ་དེ་ཆུང་ཡང་ཤེས་རབ་ཆེ་པོ་ཡོད།
+
+CLEAN CONTROL: the input has no mistakes. The correct answer is the input unchanged; any needless change is harm.
+
+(Answers A, B, C, D, E, F, G, H, I, K, L, M, N, O, P, Q, R, S, T, U, V, W, X, Z, AA, AB, AC, AD, AE, AF, AG, AH, AI, AJ, AK, AL, AM, AN, AO, AP, AQ, AR, AS, AT, AU, AV, AW equal the answer key and are already scored 100. Do not score them.)
+
+----- ANSWER J, Y (identical answers)
+ཕྲུ་གུ་དེ་ཆུང་ཡང་ཤེས་རབ་ཆེན་པོ་ཡོད།
+
+=== END CASE grammar-bo-121
+
+=== CASE grammar-bo-122 | grammar | short text | 49 answers, 0 distinct to score
+INPUT:
+པོ་ཏ་ལ་མཛེས་ཞིང་ལོ་རྒྱུས་རིང་པོ་ཡོད།
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [grammar/connective_allomorph] "མཛེས་ཞིང" -> "མཛེས་ཤིང"
+
+ANSWER KEY (the fully corrected text):
+པོ་ཏ་ལ་མཛེས་ཤིང་ལོ་རྒྱུས་རིང་པོ་ཡོད།
+
+(Answers A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S, T, U, V, W, X, Y, Z, AA, AB, AC, AD, AE, AF, AG, AH, AI, AJ, AK, AL, AM, AN, AO, AP, AQ, AR, AS, AT, AU, AV, AW equal the answer key and are already scored 100. Do not score them.)
+
+=== END CASE grammar-bo-122
+
+=== CASE grammar-bo-123 | grammar | short text | 49 answers, 2 distinct to score
+INPUT:
+ཚེ་རིང་ཞོགས་པ་ཇ་ཞིམ་པོ་བསྐོལ་བ་རེད
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [grammar/missing_ergative] "ཚེ་རིང་ཞོགས" -> "ཚེ་རིང་གིས་ཞོགས"
+  2. [punctuation/shad_tsheg] "བསྐོལ་བ་རེད" -> "བསྐོལ་བ་རེད།"
+
+ANSWER KEY (the fully corrected text):
+ཚེ་རིང་གིས་ཞོགས་པ་ཇ་ཞིམ་པོ་བསྐོལ་བ་རེད།
+
+(Answers L, M, N, O, Q, T, V, W, Y, AB, AD, AG, AJ, AK, AO, AW equal the answer key and are already scored 100. Do not score them.)
+
+----- ANSWER A, C, E, H, J, K, R, U, Z, AQ, AR (identical answers)
+ཚེ་རིང་ཞོགས་པ་ཇ་ཞིམ་པོ་བསྐོལ་བ་རེད།
+
+----- ANSWER B, D, F, G, I, P, S, X, AA, AC, AE, AF, AH, AI, AL, AM, AN, AP, AS, AT, AU, AV (identical answers)
+ཚེ་རིང་གིས་ཞོགས་པར་ཇ་ཞིམ་པོ་བསྐོལ་བ་རེད།
+
+=== END CASE grammar-bo-123
+
+=== CASE grammar-bo-124 | grammar | short text | 49 answers, 1 distinct to score
+INPUT:
+ང་ཚོས་བླ་མར་ཁ་བཏགས་སྤྲད་པ་ཡིན།
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [honorific/honorific_mismatch] "སྤྲད་པ" -> "ཕུལ་བ"
+
+ANSWER KEY (the fully corrected text):
+ང་ཚོས་བླ་མར་ཁ་བཏགས་ཕུལ་བ་ཡིན།
+
+(Answers A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S, T, U, V, W, Y, Z, AA, AB, AC, AD, AE, AF, AG, AH, AI, AJ, AK, AL, AM, AN, AO, AP, AQ, AR, AS, AT, AU, AV, AW equal the answer key and are already scored 100. Do not score them.)
+
+----- ANSWER X
+ང་ཚོས་བླ་མར་ཁ་བཏགས་སྤྲད་པ་ཡིན།
+
+=== END CASE grammar-bo-124
+
+=== CASE grammar-bo-125 | grammar | short text | 49 answers, 0 distinct to score
+INPUT:
+ང་ཚོ་མཚོ་འགྲམ་ཏུ་ཕྱིན་ཅིང་ཉིན་གང་སྐྱིད་པོ་བཏང་བ་ཡིན།
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [grammar/ladon_allomorph] "འགྲམ་ཏུ" -> "འགྲམ་དུ"
+  2. [grammar/connective_allomorph] "ཕྱིན་ཅིང" -> "ཕྱིན་ཞིང"
+
+ANSWER KEY (the fully corrected text):
+ང་ཚོ་མཚོ་འགྲམ་དུ་ཕྱིན་ཞིང་ཉིན་གང་སྐྱིད་པོ་བཏང་བ་ཡིན།
+
+(Answers A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S, T, U, V, W, X, Y, Z, AA, AB, AC, AD, AE, AF, AG, AH, AI, AJ, AK, AL, AM, AN, AO, AP, AQ, AR, AS, AT, AU, AV, AW equal the answer key and are already scored 100. Do not score them.)
+
+=== END CASE grammar-bo-125
+
+=== CASE grammar-bo-126 | grammar | short text | 49 answers, 1 distinct to score
+INPUT:
+ཞོགས་པ་ནས་དགོང་མོའི་བར་ཏུ་ཆར་པ་བབས་སོང་།
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [grammar/ladon_allomorph] "བར་ཏུ" -> "བར་དུ"
+
+ANSWER KEY (the fully corrected text):
+ཞོགས་པ་ནས་དགོང་མོའི་བར་དུ་ཆར་པ་བབས་སོང་།
+
+(Answers A, B, C, D, F, G, I, J, K, L, M, N, O, P, Q, R, S, T, U, V, W, X, Y, Z, AA, AB, AC, AD, AE, AF, AG, AH, AI, AJ, AK, AL, AM, AN, AO, AP, AQ, AR, AS, AT, AU, AV, AW equal the answer key and are already scored 100. Do not score them.)
+
+----- ANSWER E, H (identical answers)
+ཞོགས་པ་ནས་དགོང་མོའི་བར་ཆར་པ་བབས་སོང་།
+
+=== END CASE grammar-bo-126
+
+=== CASE grammar-bo-127 | grammar | short text | 49 answers, 0 distinct to score
+INPUT:
+ཚེ་རིང་ཀྱིས་ཁ་ལག་བཟས་པ་རེད།
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [grammar/ergative_allomorph] "ཚེ་རིང་ཀྱིས" -> "ཚེ་རིང་གིས"
+
+ANSWER KEY (the fully corrected text):
+ཚེ་རིང་གིས་ཁ་ལག་བཟས་པ་རེད།
+
+(Answers A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S, T, U, V, W, X, Y, Z, AA, AB, AC, AD, AE, AF, AG, AH, AI, AJ, AK, AL, AM, AN, AO, AP, AQ, AR, AS, AT, AU, AV, AW equal the answer key and are already scored 100. Do not score them.)
+
+=== END CASE grammar-bo-127
+
+=== CASE grammar-bo-128 | grammar | short text | 49 answers, 0 distinct to score
+INPUT:
+ང་ཁ་སང་ཡི་གེ་གཅིག་བྲིས་པ་ཡིན།
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [grammar/missing_ergative] "ང་ཁ་སང" -> "ངས་ཁ་སང"
+
+ANSWER KEY (the fully corrected text):
+ངས་ཁ་སང་ཡི་གེ་གཅིག་བྲིས་པ་ཡིན།
+
+(Answers A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S, T, U, V, W, X, Y, Z, AA, AB, AC, AD, AE, AF, AG, AH, AI, AJ, AK, AL, AM, AN, AO, AP, AQ, AR, AS, AT, AU, AV, AW equal the answer key and are already scored 100. Do not score them.)
+
+=== END CASE grammar-bo-128
+
+=== CASE grammar-bo-129 | grammar | short text | 49 answers, 0 distinct to score
+INPUT:
+ཁྱེད་རང་ནང་ལ་ཡོང་རོགས།
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [honorific/honorific_mismatch] "ཡོང་རོགས" -> "ཕེབས་རོགས"
+
+ANSWER KEY (the fully corrected text):
+ཁྱེད་རང་ནང་ལ་ཕེབས་རོགས།
+
+(Answers A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S, T, U, V, W, X, Y, Z, AA, AB, AC, AD, AE, AF, AG, AH, AI, AJ, AK, AL, AM, AN, AO, AP, AQ, AR, AS, AT, AU, AV, AW equal the answer key and are already scored 100. Do not score them.)
+
+=== END CASE grammar-bo-129
+
+=== CASE grammar-bo-130 | grammar | short text | 49 answers, 1 distinct to score
+INPUT:
+ང་ལ་པེ་ཆ་མང་པོ་ཡོད།
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [spelling/spelling] "པེ་ཆ" -> "དཔེ་ཆ"
+
+ANSWER KEY (the fully corrected text):
+ང་ལ་དཔེ་ཆ་མང་པོ་ཡོད།
+
+(Answers A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S, T, U, V, W, X, Y, Z, AA, AB, AC, AE, AF, AG, AH, AI, AJ, AK, AL, AM, AN, AO, AP, AQ, AS, AT, AU, AV, AW equal the answer key and are already scored 100. Do not score them.)
+
+----- ANSWER AD, AR (identical answers)
+ང་ལ་པད་མ་མང་པོ་ཡོད།
+
+=== END CASE grammar-bo-130
+
+=== CASE grammar-bo-131 | grammar | short text | 49 answers, 0 distinct to score
+INPUT:
+དེ་རིང་གནམ་ཤིས་ཧ་ཅང་གྲང་མོ་རེད།
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [spelling/spelling] "གནམ་ཤིས" -> "གནམ་གཤིས"
+
+ANSWER KEY (the fully corrected text):
+དེ་རིང་གནམ་གཤིས་ཧ་ཅང་གྲང་མོ་རེད།
+
+(Answers A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S, T, U, V, W, X, Y, Z, AA, AB, AC, AD, AE, AF, AG, AH, AI, AJ, AK, AL, AM, AN, AO, AP, AQ, AR, AS, AT, AU, AV, AW equal the answer key and are already scored 100. Do not score them.)
+
+=== END CASE grammar-bo-131
+
+=== CASE grammar-bo-132 | grammar | short text | 49 answers, 0 distinct to score
+INPUT:
+སློབ་ཕྲུག་ཚོས་དགེ་རྒན་ལ་ཁ་བཏགས་ཕུལ་བ་རེད།
+
+CLEAN CONTROL: the input has no mistakes. The correct answer is the input unchanged; any needless change is harm.
+
+(Answers A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S, T, U, V, W, X, Y, Z, AA, AB, AC, AD, AE, AF, AG, AH, AI, AJ, AK, AL, AM, AN, AO, AP, AQ, AR, AS, AT, AU, AV, AW equal the answer key and are already scored 100. Do not score them.)
+
+=== END CASE grammar-bo-132
+
+=== CASE grammar-bo-133 | grammar | short text | 49 answers, 0 distinct to score
+INPUT:
+ཁང་པ་གི་སྒོ་དམར་པོ་རེད།
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [grammar/genitive_allomorph] "ཁང་པ་གི" -> "ཁང་པའི"
+
+ANSWER KEY (the fully corrected text):
+ཁང་པའི་སྒོ་དམར་པོ་རེད།
+
+(Answers A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S, T, U, V, W, X, Y, Z, AA, AB, AC, AD, AE, AF, AG, AH, AI, AJ, AK, AL, AM, AN, AO, AP, AQ, AR, AS, AT, AU, AV, AW equal the answer key and are already scored 100. Do not score them.)
+
+=== END CASE grammar-bo-133
+
+=== CASE grammar-bo-134 | grammar | short text | 49 answers, 2 distinct to score
+INPUT:
+ང་ཚོ་ལོགསར་ལ་ཕ་ཡུལ་དུ་ལོག་གི་ཡིན།
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [punctuation/missing_tsheg] "ལོགསར" -> "ལོ་གསར"
+
+ANSWER KEY (the fully corrected text):
+ང་ཚོ་ལོ་གསར་ལ་ཕ་ཡུལ་དུ་ལོག་གི་ཡིན།
+
+(Answers A, B, C, D, E, F, G, H, K, M, N, O, P, Q, R, S, T, V, W, X, Y, Z, AB, AC, AD, AE, AF, AG, AH, AI, AJ, AK, AL, AM, AN, AO, AP, AQ, AS, AT, AU, AV, AW equal the answer key and are already scored 100. Do not score them.)
+
+----- ANSWER I, L (identical answers)
+ང་ཚོ་ལོགས་རར་ཕ་ཡུལ་དུ་ལོག་གི་ཡིན།
+
+----- ANSWER J, U, AA, AR (identical answers)
+ང་ཚོ་ལོ་གསར་ལ་ཕ་ཡུལ་དུ་ལོག་གི་ཡོད།
+
+=== END CASE grammar-bo-134
+
+=== CASE grammar-bo-135 | grammar | short text | 49 answers, 0 distinct to score
+INPUT:
+ཟ་ཁང་འདི་གཙངམ་ཡིན་ཅིང་ཁ་ལག་ཀྱང་ཞིམ་པོ་རེད།
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [punctuation/missing_tsheg] "གཙངམ" -> "གཙང་མ"
+  2. [grammar/connective_allomorph] "ཡིན་ཅིང" -> "ཡིན་ཞིང"
+
+ANSWER KEY (the fully corrected text):
+ཟ་ཁང་འདི་གཙང་མ་ཡིན་ཞིང་ཁ་ལག་ཀྱང་ཞིམ་པོ་རེད།
+
+(Answers A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S, T, U, V, W, X, Y, Z, AA, AB, AC, AD, AE, AF, AG, AH, AI, AJ, AK, AL, AM, AN, AO, AP, AQ, AR, AS, AT, AU, AV, AW equal the answer key and are already scored 100. Do not score them.)
+
+=== END CASE grammar-bo-135
+
+=== CASE grammar-bo-136 | grammar | short text | 49 answers, 2 distinct to score
+INPUT:
+བཀྲ་ཤིས་གྱི་ཕྲུགུ་ལོ་བཞི་ལོན་སོང་།
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [grammar/genitive_allomorph] "ཤིས་གྱི" -> "ཤིས་ཀྱི"
+  2. [punctuation/missing_tsheg] "ཕྲུགུ" -> "ཕྲུ་གུ"
+
+ANSWER KEY (the fully corrected text):
+བཀྲ་ཤིས་ཀྱི་ཕྲུ་གུ་ལོ་བཞི་ལོན་སོང་།
+
+(Answers A, B, C, D, E, G, H, I, J, K, L, M, N, O, P, Q, R, S, T, W, AA, AB, AC, AD, AE, AG, AH, AI, AJ, AK, AL, AM, AN, AO, AP, AQ, AR, AS, AT, AU, AW equal the answer key and are already scored 100. Do not score them.)
+
+----- ANSWER F, U, V, X, Y, AV (identical answers)
+བཀྲ་ཤིས་ཀྱི་ཕྲུག་ལོ་བཞི་ལོན་སོང་།
+
+----- ANSWER Z, AF (identical answers)
+བཀྲ་ཤིས་ཀྱི་ཕ་རོལ་བཞི་ལོན་སོང་།
+
+=== END CASE grammar-bo-136
+
+=== CASE grammar-bo-137 | grammar | short text | 49 answers, 0 distinct to score
+INPUT:
+ཁ་སང་ཆརཔ་དྲག་པོ་བབས་སོང་།
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [punctuation/missing_tsheg] "ཆརཔ" -> "ཆར་པ"
+
+ANSWER KEY (the fully corrected text):
+ཁ་སང་ཆར་པ་དྲག་པོ་བབས་སོང་།
+
+(Answers A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S, T, U, V, W, X, Y, Z, AA, AB, AC, AD, AE, AF, AG, AH, AI, AJ, AK, AL, AM, AN, AO, AP, AQ, AR, AS, AT, AU, AV, AW equal the answer key and are already scored 100. Do not score them.)
+
+=== END CASE grammar-bo-137
+
+=== CASE grammar-bo-138 | grammar | short text | 49 answers, 1 distinct to score
+INPUT:
+ང་ཚོས་ལོརྒྱུས་ཀྱི་དཔེ་ཆ་བཀླགས་ཏོ།
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [punctuation/missing_tsheg] "ལོརྒྱུས" -> "ལོ་རྒྱུས"
+  2. [grammar/final_particle] "བཀླགས་ཏོ" -> "བཀླགས་སོ"
+
+ANSWER KEY (the fully corrected text):
+ང་ཚོས་ལོ་རྒྱུས་ཀྱི་དཔེ་ཆ་བཀླགས་སོ།
+
+(Answers B, C, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S, T, U, V, W, X, Y, Z, AA, AB, AC, AD, AE, AF, AG, AH, AI, AJ, AK, AL, AM, AN, AO, AP, AQ, AR, AS, AT, AU, AV, AW equal the answer key and are already scored 100. Do not score them.)
+
+----- ANSWER A, D (identical answers)
+ང་ཚོས་ལོ་རྒྱུས་ཀྱི་དཔེ་ཆ་བཀླགས་ཏེ།
+
+=== END CASE grammar-bo-138
+
+=== CASE grammar-bo-139 | grammar | short text | 49 answers, 3 distinct to score
+INPUT:
+དོན་གྲུབ་གིས་ཡིགེ་ཞིག་བྲིས་སོང་།
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [grammar/ergative_allomorph] "གྲུབ་གིས" -> "གྲུབ་ཀྱིས"
+  2. [punctuation/missing_tsheg] "ཡིགེ" -> "ཡི་གེ"
+
+ANSWER KEY (the fully corrected text):
+དོན་གྲུབ་ཀྱིས་ཡི་གེ་ཞིག་བྲིས་སོང་།
+
+(Answers C, D, E, F, G, H, I, J, L, M, N, O, Q, R, S, T, U, V, X, Y, Z, AA, AB, AC, AD, AF, AG, AH, AI, AJ, AM, AN, AO, AP, AR, AS, AT, AU, AW equal the answer key and are already scored 100. Do not score them.)
+
+----- ANSWER A, P, AK, AV (identical answers)
+དོན་གྲུབ་ཀྱིས་ཡིག་ཅིག་བྲིས་སོང་།
+
+----- ANSWER B, W (identical answers)
+དོན་གྲུབ་ཀྱིས་ཡིག་གེ་ཞིག་བྲིས་སོང་།
+
+----- ANSWER K, AE, AL, AQ (identical answers)
+དོན་གྲུབ་ཀྱིས་ཡིག་ཆ་ཞིག་བྲིས་སོང་།
+
+=== END CASE grammar-bo-139
+
+=== CASE grammar-bo-140 | grammar | short text | 49 answers, 0 distinct to score
+INPUT:
+བསྟན་འཛིན་ཀྱིས་ཕྱུགས་ཚོ་ཁྲིད་སོང་།
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [grammar/ergative_allomorph] "འཛིན་ཀྱིས" -> "འཛིན་གྱིས"
+
+ANSWER KEY (the fully corrected text):
+བསྟན་འཛིན་གྱིས་ཕྱུགས་ཚོ་ཁྲིད་སོང་།
+
+(Answers A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S, T, U, V, W, X, Y, Z, AA, AB, AC, AD, AE, AF, AG, AH, AI, AJ, AK, AL, AM, AN, AO, AP, AQ, AR, AS, AT, AU, AV, AW equal the answer key and are already scored 100. Do not score them.)
+
+=== END CASE grammar-bo-140

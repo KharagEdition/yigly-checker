@@ -1,0 +1,59 @@
+grammar-bo-504 A,AJ 70 30 50 65 | honorific not fixed; changed grandmother to mother (meaning change); rang gis acceptable
+grammar-bo-504 B,D,G,I,J,L,N,T,U,V,AB,AC,AD,AE,AF,AH,AL,AM,AO,AP,AV 75 100 100 75 | honorific bshad->gsungs missed, other three fixed
+grammar-bo-504 E,F 100 35 50 75 | all errors fixed but changed grandmother to mother, a meaning change
+grammar-bo-504 H,AI 75 70 90 75 | honorific missed; needless rewording yod la -> yod pa dang
+grammar-bo-504 X,AG,AK,AS 100 75 90 90 | all fixed; needless evidential change gi red -> kyi yod
+grammar-bo-504 AU,AW 100 100 100 95 | all fixed; gsung gi red is a valid present honorific alternative
+grammar-bo-505 R,AH 100 75 100 95 | all fixed; needless insertion gzhan pa'i
+grammar-bo-505 AE,AQ 100 50 85 60 | all fixed; needless tsho->'di rnams; lag pa->phyag pa wrong honorific for student
+grammar-bo-506 AN 85 70 90 90 | clean control; needless 'dzugs -> bzhengs
+grammar-bo-506 AS 60 50 80 65 | clean control; changed habitual verbs to past stems btsugs, btor, adds tense errors
+grammar-bo-507 C,H,L,X,AA,AD,AL,AM 100 75 95 95 | all fixed; needless 'dren -> phul
+grammar-bo-507 D,E,I,M,R,T,W,Z,AB,AF,AG,AP,AS,AT 70 75 95 75 | 'gro dgos honorific missed; needless 'dren -> phul
+grammar-bo-507 F,N,O,U,AC,AE,AH,AN,AO,AQ,AU,AV,AW 40 100 100 60 | only ergative fixed; both honorific errors left
+grammar-bo-507 K,AK 100 80 100 95 | all fixed; needless las kar -> phyag las la
+grammar-bo-507 P,Q,S,V 70 100 100 75 | 'gro dgos honorific missed, other two fixed
+grammar-bo-508 D,AW 100 50 85 65 | both fixed but blangs changed to non-standard bri ngs, new error
+grammar-bo-508 J,AV 50 70 90 55 | gyur to wrong (should be ro); needless bslabs -> sbyangs
+grammar-bo-509 A,G,H,K,L,M,N,P,Q,U,W,Y,AB,AC,AG,AI,AJ,AL,AM,AP,AR,AV 80 100 100 80 | honorific sprad -> gnang missed, rest fixed
+grammar-bo-509 C,D,E,AD,AE,AN 80 100 100 80 | missing ergative bsod nams kyis not fixed, rest fixed
+grammar-bo-509 J,O,R,T,V,Z,AA,AH,AW 60 100 100 60 | honorific and missing ergative both left
+grammar-bo-509 S,AS 100 85 100 95 | all fixed; needless zhogs pa -> zhogs par
+grammar-bo-509 X,AU 60 60 95 50 | honorific and ergative missed; wrongly added shad after connective shing
+grammar-bo-510 A,Z 50 50 85 45 | missing ergative left; sister's giving wrongly made humble phul
+grammar-bo-510 C,R,AO,AP 100 75 100 80 | both fixed; needless shad added after connective shing
+grammar-bo-510 F,W 50 75 100 45 | ergative a mas missed; needless shad after shing
+grammar-bo-510 G,S,U,V,Y,AC,AF,AH,AI,AJ,AL,AN,AT,AV 100 80 100 95 | both fixed; needless byas -> gnang for mother, defensible
+grammar-bo-510 H,L,O 50 100 100 55 | only tsheg fixed; missing ergative a mas left
+grammar-bo-510 X,AM 100 30 50 50 | both fixed but skyes skar garbled to skyes bu'i skar; needless gnang
+grammar-bo-511 D,W,AH,AM 100 75 95 90 | all fixed; needless sprad cing -> phul zhing
+grammar-bo-512 A,AS 80 60 95 65 | honorific missed; removed correct ergative ngas, new error
+grammar-bo-512 B,D,F,G,H,I,J,M,P,S,T,U,V,W,X,Y,Z,AA,AE,AF,AH,AI,AJ,AL,AM,AN,AO,AP,AQ,AR,AT,AU,AV 60 100 100 60 | tshegs fixed; missing ergative and honorific gnang left
+grammar-bo-512 C,AD 80 85 100 85 | ergative khyed rang gis missed; bshad -> gsungs for teachers defensible
+grammar-bo-512 E,O 60 50 90 50 | ergative and honorific missed; writer's own yong wrongly made phebs
+grammar-bo-512 K,AG 60 85 100 60 | ergative and honorific missed; needless bshad -> gsungs
+grammar-bo-512 L,AW 80 85 100 80 | honorific gnang missed; bshad -> gsung defensible
+grammar-bo-512 N,AK 100 85 100 95 | all fixed; extra bshad -> gsung for teachers, defensible
+grammar-bo-512 Q,AB 60 70 95 50 | ergative and honorific missed; yong gi yin -> yod wrong for first person
+grammar-bo-512 R,AC 20 10 30 15 | garbled lo rgyus to lor gyur, dropped words gung seng; most errors left
+grammar-bo-513 E,L,N,AR 100 90 100 95 | all fixed; needless ltad mo la -> ltad mor
+grammar-bo-515 A,L 100 70 85 85 | all fixed; zas -> zos needless; paragraph break removed
+grammar-bo-515 B,AW 100 40 80 55 | all fixed; writer's own eating and help wrongly made honorific bzhes, gnang
+grammar-bo-515 C,D,G,I,J,M,O,Q,S,T,U,V,W,X,Y,Z,AA,AB,AC,AD,AF,AG,AH,AJ,AK,AL,AM,AP,AT,AV 100 85 100 95 | all fixed; needless zas -> bzas
+grammar-bo-515 E,AS 100 60 85 70 | all fixed; zos change, paragraph merged, stray double shad
+grammar-bo-515 F,AR,AU 85 85 100 80 | honorific gzigs missed; needless zas -> bzas
+grammar-bo-515 H,R,AE,AI 100 55 85 70 | all fixed; own eating wrongly made honorific bzhes
+grammar-bo-515 P,AO 85 70 90 75 | honorific gzigs missed; bzas change; paragraph merged
+grammar-bo-516 B,C 100 60 85 85 | all fixed; aspect changed gi yod -> bzhin yod twice
+grammar-bo-516 G,L 100 50 90 75 | all fixed; needless dpyid ka'i, ston ka'i; added odd genitive zhig gi
+grammar-bo-516 Q,AH 100 60 90 80 | all fixed; needless dpyid ka'i; added odd genitive zhig gi
+grammar-bo-517 K,AR 100 85 100 90 | all fixed; needless zas -> bzas; final double shad
+grammar-bo-517 M,AG 100 85 100 90 | all fixed; needless zas -> zos; final double shad
+grammar-bo-517 Z,AV 100 90 100 95 | all fixed; needless zas -> zos
+grammar-bo-518 AG,AS 100 95 100 95 | all fixed; added final double shad
+grammar-bo-519 H,AA 100 65 85 80 | all fixed; extra ergative rin po ches; paragraphs merged with double shads
+grammar-bo-519 W,AL 100 70 85 85 | all fixed; extra ergative; paragraphs merged; final double shad
+grammar-bo-519 AB,AC,AD,AH 100 80 100 95 | all fixed; extra ergative rin po ches; added genitive rin po che'i, valid
+grammar-bo-520 A,K,W,AA,AL,AP 100 70 100 75 | all fixed; introduced error zhu gi -> zhu gyi
+grammar-bo-520 U,Z 100 45 85 55 | all fixed; introduced zhu gyi and typo yong -> yog
+grammar-bo-520 AI,AQ 100 75 100 95 | all fixed; needless ster -> sprod

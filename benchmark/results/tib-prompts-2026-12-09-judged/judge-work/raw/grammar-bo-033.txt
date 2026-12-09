@@ -1,0 +1,21 @@
+grammar-bo-642 A 75 35 85 60 | missed ergative ཨ་ཇོས; made doctor and friend honorific (གཟིགས, གསུངས x3), friend's speech honorific is wrong
+grammar-bo-642 G 100 55 90 80 | all fixed; needless honorifics for doctor (གཟིགས, གསུངས twice)
+grammar-bo-644 A,D 45 50 85 45 | missed མཚན and གཟིགས; ཕྱག་པ malformed; baby's head and name made honorific (དབུ, མཚན)
+grammar-bo-644 B,E,F,G 55 55 85 55 | missed མཚན and གཟིགས; baby's head and name needlessly made honorific (དབུ, མཚན)
+grammar-bo-644 C 75 55 85 65 | missed མིང→མཚན; baby's head and name needlessly made honorific (དབུ, མཚན)
+grammar-bo-647 A,B,C,D 70 100 100 75 | missed honorific ཟ→བཞེས for mother
+grammar-bo-647 E 100 75 95 90 | all fixed; བཏང→ཕུལ acceptable humble verb; ངར→ང་ལ needless
+grammar-bo-647 F,G 100 90 100 95 | all fixed; བཏང→ཕུལ is a needless but valid humble verb
+grammar-bo-648 A,B,C,D,E,F,G 70 100 100 75 | missed ergative གྲྭ་པ་ཚང་མས
+grammar-bo-649 C,E,F 100 80 100 95 | all fixed; dropped ནས in རྗེས་ནས་ཀྱི, needless but acceptable
+grammar-bo-650 A,E 100 75 80 85 | all fixed; ངར→ངས changes "for me" to "by me", debatable needless change
+grammar-bo-650 B 100 50 65 65 | all fixed; ངར→ངས twice, second breaks causative "made me carry"
+grammar-bo-650 C 100 70 80 85 | all fixed; ངར→ངས changes "for me" to "by me"; ང་ལ harmless variant
+grammar-bo-652 E 100 95 100 95 | all fixed; སྐུ་ལུས instead of སྐུ་གཟུགས, valid honorific
+grammar-bo-652 F 100 85 100 95 | all fixed; added genitive བླ་མའི, needless but grammatical
+grammar-bo-653 C 75 25 70 45 | missed ང་ཚོས; made friend's asking, guide's speech and own looking honorific
+grammar-bo-656 B 85 100 100 85 | missed ergative རས་གཙང་མས; rest clean
+grammar-bo-657 A,B,E,G 85 70 90 90 | clean control: needless honorific བྱེད་ཀྱི→གནང་གི for guide
+grammar-bo-657 D,F 90 85 100 95 | clean control: ཡམ→ཡར་འབྲོག is the standard spelling, likely valid but unasked
+grammar-bo-659 B 95 90 100 95 | all fixed; དཔེ་བལྟར valid alternative to བལྟས་སུ
+grammar-bo-660 A,E 100 90 100 100 | all fixed; added genitive ལུག་ཚོའི་གྲངས་ཀ, grammatical improvement

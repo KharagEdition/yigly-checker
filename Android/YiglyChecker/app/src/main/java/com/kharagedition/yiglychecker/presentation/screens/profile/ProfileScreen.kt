@@ -78,6 +78,7 @@ import com.kharagedition.yiglychecker.domain.model.formatCount
 import com.kharagedition.yiglychecker.domain.model.formatResetAt
 import com.kharagedition.yiglychecker.domain.model.planUsage
 import com.kharagedition.yiglychecker.domain.model.showsWebsiteUpgradeNote
+import com.kharagedition.yiglychecker.presentation.components.allowanceLeftText
 import com.kharagedition.yiglychecker.presentation.components.planName
 import com.kharagedition.yiglychecker.ui.theme.BwTheme
 import com.kharagedition.yiglychecker.ui.theme.CardShape
@@ -441,6 +442,11 @@ private fun PlanStat(card: PlanCard, quota: UserQuota, locale: Locale) {
             label = stringResource(R.string.p_extras_left),
             fractionLeft = card.fractionLeft,
             caption = stringResource(R.string.p_of_a_day, formatCount(card.limit))
+        )
+
+        is PlanCard.Allowance -> MeterCard(
+            text = allowanceLeftText(card.allowance),
+            fractionUsed = card.allowance.usedFraction
         )
 
         is PlanCard.Unlimited -> StatCard(

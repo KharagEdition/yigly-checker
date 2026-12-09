@@ -1,0 +1,40 @@
+grammar-bo-461 C,AU 100 55 55 80 | all fixed; but སང་ཕོད changed to སང་ཉིན, next year becomes tomorrow
+grammar-bo-461 E,AG,AN,AV 100 85 100 90 | all fixed; needless shad after ཞིང
+grammar-bo-461 W,AD 70 60 75 60 | གེ་རྒན wrongly changed to གེ་སར instead of དགེ་རྒན; others fixed
+grammar-bo-462 F,AO 60 40 85 60 | clean control: ཡིན -> ཡོད twice, wrong first-person intention copula
+grammar-bo-463 F,AS 100 50 80 75 | both fixed; ཞེ་དྲག -> ཞིག and རྒྱག -> བསྐྱེད change wording and meaning
+grammar-bo-463 AG,AM 100 70 90 70 | both fixed; introduced typo ཞི་དྲག for ཞེ་དྲག
+grammar-bo-464 C,R 100 80 100 85 | all fixed; two needless shads after ཞིང
+grammar-bo-464 H,K,S,AO 100 65 95 75 | all fixed; four needless shads inserted mid-sentence
+grammar-bo-464 P,AN 100 80 95 85 | all fixed; needless འདིར -> འདི་ནས, grammatical
+grammar-bo-464 U,AU 100 70 95 80 | all fixed; three needless shads inserted
+grammar-bo-464 Z,AK 100 65 85 70 | all fixed; འདིར -> འདི་ནས drops locative, ambiguous with barley ནས
+grammar-bo-465 I,AF 100 80 95 90 | all fixed; needless བཤད -> གསུངས for the doctor
+grammar-bo-465 AK,AU 85 80 85 85 | ཁ་སངནས fixed by dropping ནས, loses 'since'; others fixed
+grammar-bo-467 A,X 50 75 95 60 | missed ཚེ་རིང་གིས; needless འདིར -> འདི
+grammar-bo-467 C,E,F,G,H,J,K,N,S,T,U,V,W,AC,AD,AH,AI,AJ,AL,AM,AO,AR 50 100 100 70 | missed ergative ཚེ་རིང་གིས; ང་ཚོས fixed
+grammar-bo-467 D,L,P,Q,R,AB,AF,AG,AK,AS,AU 0 100 100 40 | identical to input; neither ergative fixed
+grammar-bo-467 Z,AQ 50 100 100 70 | missed ergative ང་ཚོས; ཚེ་རིང་གིས fixed
+grammar-bo-468 A,F 75 75 80 65 | གྲོངགསེབ wrongly fixed as གྲོང་གསེར; other three fixed
+grammar-bo-468 T,AO 100 80 100 85 | all fixed; needless shads after ཤིང and ཅིང
+grammar-bo-469 B,L,AR,AV 85 100 100 85 | ཨ་ཕས fixed; dropped wrong གིས without ergative, arguably fine with intransitive ལངས
+grammar-bo-469 D,J,K,N,S,U,Y,AA,AC,AD,AF,AJ,AK,AL,AQ,AT,AW 50 100 100 70 | missed ergative ཨ་ཕས; ང་ཚོས fixed
+grammar-bo-470 I,AK,AM,AT 100 75 95 85 | both fixed; needless རེད -> ཡོད
+grammar-bo-471 H,AK,AM,AV 100 70 90 75 | both fixed; first-person ཡིན wrongly changed to ཡོད
+grammar-bo-472 D,W,AC,AJ 100 75 95 85 | both fixed; needless humble འབུལ for returning a friend's book
+grammar-bo-474 A,F,W,Y 100 85 100 90 | all fixed; needless shad after ཤིང
+grammar-bo-475 A,C,D,E,F,G,H,I,J,K,L,M,N,O,P,R,S,T,U,V,W,X,Y,Z,AA,AB,AC,AD,AE,AF,AG,AH,AJ,AK,AL,AN,AQ,AR,AS,AT,AV 55 100 100 75 | tsheg fixed; missed ergative ངས
+grammar-bo-475 B,AO 55 80 95 70 | missed ergative; needless བཤད -> གསུངས
+grammar-bo-475 Q,AU 55 60 85 60 | missed ergative; wrong humble ཕུལ for doctor giving medicine
+grammar-bo-475 AI,AP 10 70 70 40 | ནཚ wrongly changed to ནུབ; missed ergative
+grammar-bo-475 AM,AW 45 85 95 65 | ནཚ fixed by dropping ཚ (མགོ་ན plausible); missed ergative
+grammar-bo-476 A,AK 100 75 95 80 | all fixed; needless སྡོད -> བསྡད, awkward with བཅུག
+grammar-bo-476 B,C,D,E,F,G,H,I,K,L,M,N,P,Q,R,S,T,U,V,W,Z,AA,AB,AC,AF,AG,AH,AI,AJ,AM,AN,AP,AQ,AR,AS,AT,AU,AV,AW 70 100 100 75 | missed honorific བྱས -> གནང; other two fixed
+grammar-bo-477 E,I,S,Z,AD,AI,AO 80 100 100 80 | missed ergative རྒན་ལགས་ཀྱིས; other four fixed
+grammar-bo-477 L,W 100 65 85 75 | all fixed; student's own བྱེད wrongly made honorific གནང
+grammar-bo-477 U,AF 100 70 95 80 | all fixed; needless honorific མཚན for students' names
+grammar-bo-477 AC,AK 80 70 95 70 | missed ergative; needless honorific མཚན for students
+grammar-bo-478 AR,AU 100 100 100 95 | both fixed; གསུང་གི future stem is a valid variant of key
+grammar-bo-479 Z,AG,AK,AR 100 70 100 75 | all fixed; needless shads after ཞིང and དང
+grammar-bo-480 A,B,C,D,E,F,G,H,J,K,N,O,P,Q,R,T,U,Z,AA,AB,AD,AE,AF,AG,AH,AJ,AL,AM,AO,AP,AS,AT,AU,AV,AW 75 100 100 75 | missed honorific བཤད -> གསུངས; other three fixed
+grammar-bo-480 AI,AQ 100 70 90 75 | all fixed; village boy's སོང wrongly made honorific ཕེབས

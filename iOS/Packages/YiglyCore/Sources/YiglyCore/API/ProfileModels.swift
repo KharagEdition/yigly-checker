@@ -106,16 +106,60 @@ public struct WordUsage: Codable, Equatable, Sendable {
     public var resetDate: Date? { resetAt.flatMap(ISODate.parse) }
 }
 
+/// `quota.allowance`: the new plans' meter (PAYMENTS-PLAN §8). Sent only while the server's
+/// new-plans flag is on; only the fields the app draws are read, the rest (counters, pages) are ignored.
+public struct QuotaAllowance: Codable, Equatable, Sendable {
+    public struct Left: Codable, Equatable, Sendable {
+        public let englishWords: Int
+        public let tibetanSyllables: Int
+
+        public init(englishWords: Int, tibetanSyllables: Int) {
+            self.englishWords = englishWords
+            self.tibetanSyllables = tibetanSyllables
+        }
+    }
+
+    /// "free" | "starter" | "premium".
+    public let plan: String?
+    /// true (Starter): one allowance serves both languages ("… or …"); false: each has its own ("… and …").
+    public let shared: Bool?
+    /// 0...100, the fullest counter.
+    public let usedPercent: Double
+    public let left: Left
+
+    public init(plan: String? = nil, shared: Bool? = nil, usedPercent: Double, left: Left) {
+        self.plan = plan
+        self.shared = shared
+        self.usedPercent = usedPercent
+        self.left = left
+    }
+}
+
 public struct Quota: Codable, Equatable, Sendable {
     public let plan: String
     public let unlimited: Bool?
     /// Missing only on very old servers.
     public let words: WordUsage?
+    /// The new plans' meter; nil when the server doesn't send it (flag off) or sends one the app
+    /// can't read. Nil keeps today's display.
+    public let allowance: QuotaAllowance?
 
-    public init(plan: String, unlimited: Bool? = nil, words: WordUsage?) {
+    public init(plan: String, unlimited: Bool? = nil, words: WordUsage?, allowance: QuotaAllowance? = nil) {
         self.plan = plan
         self.unlimited = unlimited
         self.words = words
+        self.allowance = allowance
+    }
+
+    private enum CodingKeys: String, CodingKey { case plan, unlimited, words, allowance }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        plan = try c.decode(String.self, forKey: .plan)
+        unlimited = try c.decodeIfPresent(Bool.self, forKey: .unlimited)
+        words = try c.decodeIfPresent(WordUsage.self, forKey: .words)
+        // A malformed meter must not lose the rest of the quota (web `validAllowance`).
+        allowance = (try? c.decodeIfPresent(QuotaAllowance.self, forKey: .allowance)) ?? nil
     }
 }
 
