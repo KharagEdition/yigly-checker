@@ -55,6 +55,8 @@ export const en = {
   "tab.aria": "What to do with your text",
   "tools.rewriteIntro": "Rewrite the whole text in a style:",
   "tools.translateIntro": "Translate the whole text to:",
+  "tools.humanizeIntro": "Make AI-sounding text read like a person wrote it. Voice:",
+  "tools.premium": "Humanize is part of Premium.",
   "tools.selectionOnly": "Only the text you selected is used.",
   "tools.translate": "Translate",
   "tools.writing": "Writing…",

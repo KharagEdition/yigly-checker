@@ -12,7 +12,7 @@ import type { Draft } from "../core/feedback";
 import { FeedbackForm } from "./FeedbackForm";
 import type { OfferAnswer } from "../dictionary";
 import { isTibetan } from "../core/labels";
-import { RewritePanel, Tabs, TranslatePanel, type Tab, type ToolActions, type ToolState, type ToolTab } from "./Tools";
+import { HumanizePanel, RewritePanel, Tabs, TranslatePanel, type Tab, type ToolActions, type ToolState, type ToolTab } from "./Tools";
 
 export interface MarkBox {
   id: number;
@@ -191,6 +191,8 @@ function Panel({ v, a }: { v: CardView; a: OverlayActions }) {
           <FeedbackForm draft={v.draft} onChange={a.draftChange} onSend={a.draftSend} onClose={a.draftClose} />
         ) : tab === "rewrite" ? (
           <RewritePanel s={v.tools.rewrite} a={a.tools} />
+        ) : tab === "humanize" ? (
+          <HumanizePanel s={v.tools.humanize} a={a.tools} text={{ intro: t("tools.humanizeIntro") }} />
         ) : tab === "translate" ? (
           <TranslatePanel s={v.tools.translate} a={a.tools} />
         ) : v.signedOut ? (

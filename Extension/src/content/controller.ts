@@ -6,7 +6,7 @@ import { h, render } from "preact";
 import { ContentEditableAdapter } from "../adapters/contenteditable";
 import { TextareaAdapter } from "../adapters/textarea";
 import type { EditorAdapter } from "../adapters/types";
-import { MAX_TOOL_CHARS, type CheckReply, type SettleTrigger, type Tone, type Versions, type WorkerError, type WorkerResult } from "../bg/wire";
+import { MAX_TOOL_CHARS, type CheckReply, type SettleTrigger, type Tone, type Versions, type Voice, type WorkerError, type WorkerResult } from "../bg/wire";
 import { bareRating, draftRating, openDraft, payload, type Draft } from "../core/feedback";
 import { emptyTool, defaultTarget, type Tab, type ToolState, type ToolTab } from "../overlay/Tools";
 import * as place from "../core/placement";
@@ -36,6 +36,9 @@ export const ALL_GOOD_MS = 2000;
 export const BASIC_DEBOUNCE_MS = 500;
 /** An input event this soon after a real key press or beforeinput counts as the user's typing. */
 export const TRUSTED_INPUT_MS = 1000;
+/** The card's tool tabs, empty (Desktop components/Tools.tsx: Rewrite, Humanize, Translate). */
+const noTools = (): Record<ToolTab, ToolState> => ({ rewrite: emptyTool(), humanize: emptyTool(), translate: emptyTool() });
+const noToolBase = (): Record<ToolTab, { full: string; start: number; end: number } | null> => ({ rewrite: null, humanize: null, translate: null });
 const STYLE_TYPES = new Set(["punctuation", "word_choice", "honorific"]);
 
 interface Field {
@@ -107,9 +110,9 @@ export class Controller {
   private dark = false;
   private boFace: string | null = null;
   private tab: Tab = "review";
-  private tools: Record<ToolTab, ToolState> = { rewrite: emptyTool(), translate: emptyTool() };
+  private tools: Record<ToolTab, ToolState> = noTools();
   /** What each tool's versions were made from: the whole text, or the selected part of it. */
-  private toolBase: Record<ToolTab, { full: string; start: number; end: number } | null> = { rewrite: null, translate: null };
+  private toolBase: Record<ToolTab, { full: string; start: number; end: number } | null> = noToolBase();
   private draft: Draft | null = null;
   /** Thumbs per check (keyed by request id): once rated, the pair does nothing more. */
   private readonly rated = new Map<string, "up" | "down">();
@@ -873,12 +876,12 @@ export class Controller {
     this.syncText();
   };
 
-  // ------------------------------------------------------------------ Rewrite and Translate
+  // ------------------------------------------------------------------ Rewrite, Humanize and Translate
 
   private resetTools(): void {
     this.tab = "review";
-    this.tools = { rewrite: emptyTool(), translate: emptyTool() };
-    this.toolBase = { rewrite: null, translate: null };
+    this.tools = noTools();
+    this.toolBase = noToolBase();
     this.draft = null;
     this.fbNote = null;
   }
@@ -915,9 +918,15 @@ export class Controller {
     const res =
       tab === "rewrite"
         ? await this.opts.ask<Versions>({ action: "rewrite", text, tone: pick as Tone, fresh })
-        : await this.opts.ask<Versions>({ action: "translate", text, target: pick });
+        : tab === "humanize"
+          ? await this.opts.ask<Versions>({ action: "humanize", text, voice: pick as Voice })
+          : await this.opts.ask<Versions>({ action: "translate", text, target: pick });
     // The user moved to another field or picked something else meanwhile: drop this answer.
     if (this.field !== field || this.tools[tab].pick !== pick || !this.tools[tab].loading) return;
+    if (!res.ok && res.error.kind === "premium_required") {
+      // Humanize is Premium on the server (as on Desktop and the website): say so and offer the plans.
+      return this.setTool(tab, { loading: false, error: t("tools.premium"), upgrade: true });
+    }
     if (!res.ok) return this.setTool(tab, { loading: false, error: this.errorText(res.error) });
     if (res.data.versions.length === 0) return this.setTool(tab, { loading: false, error: t("tools.noResult") });
     this.toolBase = { ...this.toolBase, [tab]: { full, ...part } };
@@ -952,8 +961,8 @@ export class Controller {
       this.syncText();
       return this.setTool(tab, { note: this.failNote() });
     }
-    this.toolBase = { rewrite: null, translate: null };
-    this.tools = { rewrite: emptyTool(this.tools.rewrite.pick), translate: emptyTool(this.tools.translate.pick) };
+    this.toolBase = noToolBase();
+    this.tools = { rewrite: emptyTool(this.tools.rewrite.pick), humanize: emptyTool(this.tools.humanize.pick), translate: emptyTool(this.tools.translate.pick) };
     this.setTool(tab, { note: t("tools.done") });
     this.syncText();
   };
@@ -1275,6 +1284,7 @@ export class Controller {
             choose: this.chooseVersion,
             use: (tab, e) => void this.useVersion(tab, e),
             copy: (tab, e) => void this.copyVersion(tab, e),
+            plans: () => this.opts.openPlans(),
           },
           thumbsUp: this.thumbsUp,
           thumbsDown: this.thumbsDown,
