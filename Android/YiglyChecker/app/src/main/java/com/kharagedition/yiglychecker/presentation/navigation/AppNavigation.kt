@@ -113,15 +113,19 @@ fun AppNavigation(
                 ?: if (loggedIn) Screen.Home.route else Screen.Login.route
             var language by remember { mutableStateOf(appPrefs.appLanguage) }
 
+            // Play billing is merged dark (BuildConfig.PLAY_BILLING_ENABLED, off by default).
+            val billingOn = BuildConfig.PLAY_BILLING_ENABLED
+
             // A Play purchase the server never confirmed (no connection after buying) is finished here.
             LaunchedEffect(loggedIn) {
                 if (loggedIn) mainViewModel.syncPurchases()
             }
 
-            // "Upgrade" in the floating assistant and the keyboard opens the app on the price page.
+            // "Upgrade" in the floating assistant and the keyboard opens the app on the price page
+            // (or on the Account screen while billing is off).
             LaunchedEffect(openAccount, loggedIn) {
                 if (openAccount && loggedIn) {
-                    navController.navigate(Screen.Plans.route) { launchSingleTop = true }
+                    navController.navigate(upgradeRoute(billingOn)) { launchSingleTop = true }
                     onAccountOpened()
                 }
             }
@@ -142,11 +146,12 @@ fun AppNavigation(
                 }
             }
 
-            // Every Upgrade opens the in-app price page (Google Play Billing). Play's payments policy
-            // forbids sending people to the website to pay (docs/billing/PLAY-BILLING-POLICY.md).
+            // Every Upgrade opens the in-app price page (Google Play Billing), or the Account screen while
+            // billing is off. Never the website's pricing: Play's payments policy forbids sending people
+            // to a payment page outside Play (docs/billing/PLAY-BILLING-POLICY.md §1).
             val openPlansFrom = { trigger: String ->
                 Analytics.track("paywall_viewed", mapOf("trigger" to trigger))
-                navController.navigate(Screen.Plans.route) { launchSingleTop = true }
+                navController.navigate(upgradeRoute(billingOn)) { launchSingleTop = true }
             }
             val openPlans = { openPlansFrom("menu") }
 
@@ -315,11 +320,13 @@ fun AppNavigation(
                     DictionaryScreen(onBackClick = { navController.popBackStack() })
                 }
 
-                composable(Screen.Plans.route) {
-                    PlansScreen(
-                        onBack = { navController.popBackStack() },
-                        onHelp = { navController.navigate(Screen.HelpSupport.route) }
-                    )
+                if (billingOn) {
+                    composable(Screen.Plans.route) {
+                        PlansScreen(
+                            onBack = { navController.popBackStack() },
+                            onHelp = { navController.navigate(Screen.HelpSupport.route) }
+                        )
+                    }
                 }
 
                 composable(
@@ -356,3 +363,10 @@ internal fun screenName(route: String?): String = when (route?.substringBefore('
     null -> "unknown"
     else -> route.substringBefore('?')
 }
+
+/**
+ * Where every Upgrade and "See plans" goes: the in-app price page when Play billing is on, otherwise the
+ * Account (Profile) screen, which shows the plan. Never a website payment page.
+ */
+internal fun upgradeRoute(billingEnabled: Boolean): String =
+    if (billingEnabled) Screen.Plans.route else Screen.Profile.route

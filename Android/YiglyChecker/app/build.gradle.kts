@@ -99,6 +99,10 @@ android {
 
         buildConfigField("String", "AMPLITUDE_API_KEY", "\"$amplitudeApiKey\"")
         buildConfigField("String", "BUILD_DATE", "\"$buildDate\"")
+        // Google Play Billing is merged dark (Tashi, 2026-12-09: no store payments for now; payments move
+        // to the website later). -PplayBillingEnabled=true builds with the price page and purchases on.
+        val playBillingEnabled = providers.gradleProperty("playBillingEnabled").map { it == "true" }.getOrElse(false)
+        buildConfigField("boolean", "PLAY_BILLING_ENABLED", playBillingEnabled.toString())
 
         vectorDrawables {
             useSupportLibrary = true
