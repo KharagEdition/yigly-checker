@@ -17,13 +17,15 @@ import type { Node as PMNode } from "@tiptap/pm/model";
 import type { Transaction } from "@tiptap/pm/state";
 import { apiClient, ApiError } from "@/lib/api-client";
 import type { Correction, PossibleIssue, ReportedSuggestion } from "@/lib/api-types";
-import { languageOf, track } from "@/lib/analytics";
+import { languageOf, track, uuid } from "@/lib/analytics";
 import type { FeedbackTarget } from "@/lib/feedback";
 import { composeAnswer, createWebRulesUploader, EDITOR_FIELD_ID } from "@/lib/rulesUpload";
 import { countWords } from "@/lib/words";
 import type { IssueType, Severity } from "@/lib/writing-scores";
 import { filterAnswer, wordsInText } from "../../../../../shared/basic-check/dictionary";
 import type { BasicAnswer } from "../../../../../shared/basic-check/basic";
+import type { DeviceAi } from "@/lib/device-ai";
+import { DEVICE_MODEL } from "@/lib/device-ai/chrome-model";
 import { basicToStored } from "./basic-issues";
 import { highlightKey, type DrawnIssue } from "./highlights";
 
@@ -355,6 +357,13 @@ export interface ReviewOptions {
    * a request's text are sent with it (`dictionary`), the instant check gets them all (on the device).
    */
   words?: readonly string[];
+  /**
+   * The on-device AI check (lib/device-ai, behind NEXT_PUBLIC_DEVICE_AI): English requests go to it first;
+   * it answers null when it cannot (no model, Tibetan, too long, an error) and the server is asked. Its
+   * checks use no words; what it was asked and answered is sent to the server for analytics (and
+   * training with consent). Absent: the server only, as before.
+   */
+  deviceAi?: DeviceAi | null;
 }
 
 /**
@@ -551,7 +560,7 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
       track("check_requested", { trigger: force ? "button" : "auto", language: languageOf(allText), text_chars: allText.length });
       let sent = 0;
       let shown = 0;
-      /** Requests the AI answered, and requests answered by the server's rules (the AI was down). */
+      /** Requests the AI answered (on the server or this device), and requests answered by the server's rules (the AI was down). */
       let aiAnswered = 0;
       let fallbacks = 0;
       let backAt: string | null = null;
@@ -565,6 +574,17 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
           const batch = queue.shift()!;
           const text = batch.join(SEPARATOR);
           requests++;
+          // English on this device's model first (no words used); null: the server answers as before.
+          const device = opts.current.deviceAi;
+          const local = device && languageOf(text) === "en" ? await device.check(text).catch(() => null) : null;
+          if (local) {
+            const check = { requestId: uuid(), model: DEVICE_MODEL, provider: "device", language: "en" };
+            shown += applyResult(editor, batch, text, local.corrections, check);
+            aiAnswered++;
+            batch.forEach((t) => checked.current.add(t));
+            device!.record(text, local, reason);
+            continue;
+          }
           let result: Awaited<ReturnType<typeof apiClient.checkGrammar>>;
           try {
             // Whole paragraphs: when the AI is down the server may answer with its rules (fallback).
@@ -854,6 +874,7 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
     if (lastUid.current === uid) return;
     lastUid.current = uid;
     uploader.current!.forget();
+    opts.current.deviceAi?.forget();
     rulesRead.current.clear();
   }, [uid]);
 
