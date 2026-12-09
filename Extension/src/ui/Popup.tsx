@@ -26,6 +26,19 @@ export function wordsLine(state: AccountState): string | null {
   return t(month ? "popup.wordsMonthOf" : "popup.wordsTodayOf", { used: num(w.used), limit: num(w.limit) });
 }
 
+/** "≈ 3,800 English words and 600 Tibetan syllables left" ("or" when one allowance serves both). */
+export function allowanceLine(state: AccountState): string | null {
+  const a = state.allowance;
+  if (!a) return null;
+  return t(a.shared ? "popup.allowanceLeftOr" : "popup.allowanceLeftAnd", { en: num(a.englishWords), bo: num(a.tibetanSyllables) });
+}
+
+/** 0–1 share of the allowance used, from the fullest counter. */
+export function allowanceShare(state: AccountState): number {
+  const p = state.allowance?.usedPercent ?? 0;
+  return Math.min(1, Math.max(0, p / 100));
+}
+
 export interface PopupProps {
   ask: Ask;
   settings: SettingsStore;
@@ -138,7 +151,10 @@ export function Popup({ ask, settings: store, site: getSite, openOptions }: Popu
     );
   }
 
-  const words = wordsLine(state);
+  // The new plans' meter replaces the words line only when the server sends it.
+  const left = allowanceLine(state);
+  const words = left ? null : wordsLine(state);
+  const share = allowanceShare(state);
   return (
     <main class="popup">
       <h1>{t("app.name")}</h1>
@@ -150,6 +166,14 @@ export function Popup({ ask, settings: store, site: getSite, openOptions }: Popu
         </p>
         {state.plan ? <p>{t("popup.plan", { plan: planName(state.plan) })}</p> : null}
         {words ? <p class="muted">{words}</p> : null}
+        {left ? (
+          <div class="allowance">
+            <span class={`meter${share > 0.8 ? " low" : ""}`} aria-hidden="true">
+              <i style={{ width: `${Math.round(share * 100)}%` }} />
+            </span>
+            <p class="muted">{left}</p>
+          </div>
+        ) : null}
         <p>
           <a href={PLANS_URL} target="_blank" rel="noopener noreferrer">
             {t("popup.seePlans")}
