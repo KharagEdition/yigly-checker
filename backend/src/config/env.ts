@@ -1,11 +1,20 @@
 import { z } from 'zod';
 
 /**
- * Browser origins allowed to call the API: the live website and its future domain. Native apps
- * and Desktop send no Origin and are not affected. Add Netlify previews etc. via CORS_ORIGINS.
+ * Browser origins allowed to call the API: the website, which the same Netlify site serves on
+ * yigly.app (added 2026-12), www.yigly.app and the old host yiglychecker.kharagedition.com, plus
+ * yiglychecker.com. Leaving a served domain out breaks sign-in there: /v1/auth/login is a
+ * cross-origin POST, and its preflight gets no Access-Control-Allow-Origin.
+ * Native apps and Desktop send no Origin and are not affected. Add Netlify previews etc. via
+ * CORS_ORIGINS; setting CORS_ORIGINS replaces this whole list.
  */
-export const DEFAULT_CORS_ORIGINS =
-  'https://yiglychecker.kharagedition.com,https://yiglychecker.com,https://www.yiglychecker.com';
+export const DEFAULT_CORS_ORIGINS = [
+  'https://yigly.app',
+  'https://www.yigly.app',
+  'https://yiglychecker.kharagedition.com',
+  'https://yiglychecker.com',
+  'https://www.yiglychecker.com',
+].join(',');
 
 /** Values published in backend/.env.example; anyone can read them, so production refuses them. */
 const PLACEHOLDER_SECRETS = new Set([
