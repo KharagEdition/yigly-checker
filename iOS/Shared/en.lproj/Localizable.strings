@@ -1258,3 +1258,11 @@
 
 /* Home quick action tile */
 "Change tone" = "Change tone";
+
+/* ── Translate languages (F4) ── */
+
+/* Translate: language name (suggested languages) */
+"French" = "French";
+
+/* Translate: language name (suggested languages) */
+"Spanish" = "Spanish";
