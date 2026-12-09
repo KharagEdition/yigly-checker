@@ -83,6 +83,8 @@ final class ProfileModel: ObservableObject {
             loadError = (error as? LocalizedError)?.errorDescription ?? "Couldn't load your profile."
         }
         if let quota = try? await quota {
+            // The keyboard's "Use my photo" goes by the plan last seen.
+            KeyboardLookSettings().premium = quota.isPremium
             // Words, dates and numbers in the app language (`AppLanguage`).
             plan = PlanSummary(quota: quota, locale: AppLanguage.locale, text: AppLanguage.textFormat)
         }
