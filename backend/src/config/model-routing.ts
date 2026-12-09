@@ -25,9 +25,11 @@ import {
   TIBETAN_CHAIN_TASKS,
   TIBETAN_MODEL_CHAIN,
   getModelForTask,
+  getModelInfo,
   getProviderForModel,
   type AiTask,
   type ChainStep,
+  type OpenRouterRouting,
 } from './models';
 
 /**
@@ -89,6 +91,27 @@ export function getModelChain(task?: AiTask, language?: string): ChainStep[] | n
   if (!isEnglishChainActive()) return null;
   const lastResort = lastResortStep(task);
   return [...ENGLISH_MODEL_CHAIN.map(step => ({ ...step })), ...(lastResort ? [lastResort] : [])];
+}
+
+/** An OpenRouter host slug: "cohere/fp8", "sail-research/fp4", "deepinfra/fp8/flex". */
+const HOST_SLUG = /^[a-z0-9][a-z0-9.-]*(\/[a-z0-9][a-z0-9.-]*){0,2}$/;
+
+/** The hosts named in AI_TIBETAN_PRIMARY_HOSTS, in order; slugs that are not host slugs are left out. */
+export function tibetanPrimaryHosts(): string[] {
+  return env.AI_TIBETAN_PRIMARY_HOSTS.split(',')
+    .map(s => s.trim().toLowerCase())
+    .filter(s => HOST_SLUG.test(s));
+}
+
+/**
+ * How a model is reached through OpenRouter: its pinned hosts from MODEL_REGISTRY, except that the first model
+ * of the Tibetan chain takes the hosts in AI_TIBETAN_PRIMARY_HOSTS when that is set. Off (empty) by default.
+ */
+export function getOpenRouterRouting(modelId: string): OpenRouterRouting | undefined {
+  const pinned = getModelInfo(modelId)?.openrouter;
+  if (modelId !== TIBETAN_MODEL_CHAIN[0]?.model) return pinned;
+  const hosts = tibetanPrimaryHosts();
+  return hosts.length ? { providerOrder: hosts } : pinned;
 }
 
 /** The model a request is expected to use first (shown in logs and response meta). */

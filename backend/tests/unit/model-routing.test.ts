@@ -10,7 +10,7 @@ jest.mock('../../src/config/firebase', () => ({
 }));
 
 import { env } from '../../src/config/env';
-import { getModelChain, getPrimaryModel, isEnglishChainActive, isTibetanChainActive } from '../../src/config/model-routing';
+import { getModelChain, getOpenRouterRouting, getPrimaryModel, isEnglishChainActive, isTibetanChainActive, tibetanPrimaryHosts } from '../../src/config/model-routing';
 import { getAiModelInfo } from '../../src/utils/ai-executor';
 import type { AiTask } from '../../src/config/models';
 
@@ -144,6 +144,41 @@ describe('model routing', () => {
 
     it('is on when enabled and a key exists', () => {
       expect(isEnglishChainActive()).toBe(true);
+    });
+  });
+
+  describe('Tibetan primary hosts (AI_TIBETAN_PRIMARY_HOSTS)', () => {
+    const originalHosts = env.AI_TIBETAN_PRIMARY_HOSTS;
+    afterEach(() => {
+      env.AI_TIBETAN_PRIMARY_HOSTS = originalHosts;
+    });
+
+    it('is off by default: DeepSeek 1017 keeps its pinned hosts', () => {
+      env.AI_TIBETAN_PRIMARY_HOSTS = '';
+      expect(tibetanPrimaryHosts()).toEqual([]);
+      expect(getOpenRouterRouting('deepseek/deepseek-v4.1-flash-1017')).toEqual({ providerOrder: ['deepinfra/fp8', 'novita/fp8'] });
+    });
+
+    it('applies the hosts, in order, to the first model of the Tibetan chain only', () => {
+      env.AI_TIBETAN_PRIMARY_HOSTS = 'sail-research/fp4,cohere/fp8,deepinfra/fp8';
+      expect(getOpenRouterRouting('deepseek/deepseek-v4.1-flash-1017')).toEqual({ providerOrder: ['sail-research/fp4', 'cohere/fp8', 'deepinfra/fp8'] });
+      expect(getOpenRouterRouting('deepseek/deepseek-v4.1-flash')?.providerOrder).toEqual(['deepinfra/fp8', 'novita/fp8', 'siliconflow/fp8']);
+      expect(getOpenRouterRouting('inclusionai/ling-3.0-flash')?.providerOrder).toEqual(['antdigital/fp8']);
+    });
+
+    it('trims spaces, lowercases, and drops entries that are not host slugs', () => {
+      env.AI_TIBETAN_PRIMARY_HOSTS = ' Cohere/FP8 , ,deepinfra/fp8/flex, bad host, ../x, a/b/c/d';
+      expect(tibetanPrimaryHosts()).toEqual(['cohere/fp8', 'deepinfra/fp8/flex']);
+    });
+
+    it('falls back to the pinned hosts when every entry is invalid', () => {
+      env.AI_TIBETAN_PRIMARY_HOSTS = 'not a host';
+      expect(getOpenRouterRouting('deepseek/deepseek-v4.1-flash-1017')?.providerOrder).toEqual(['deepinfra/fp8', 'novita/fp8']);
+    });
+
+    it('does not change which model answers', () => {
+      env.AI_TIBETAN_PRIMARY_HOSTS = 'cohere/fp8';
+      expect(getModelChain('grammar', 'bo')?.map(s => s.model)).toEqual(TIBETAN_MODELS);
     });
   });
 });

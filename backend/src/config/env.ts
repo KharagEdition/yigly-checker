@@ -71,6 +71,10 @@ const envSchema = z.object({
   // Kill switch for the Tibetan grammar chain (DeepSeek -> hy3 -> Gemini). 'false' sends Tibetan
   // grammar back to the default model (Gemini). Also skipped when no OpenRouter key is set.
   AI_TIBETAN_CHAIN_ENABLED: z.string().transform(val => val !== 'false').default('true'),
+  // Hosts for the first model of the Tibetan chain (DeepSeek 1017), comma-separated OpenRouter host slugs in
+  // order, e.g. "cohere/fp8,deepinfra/fp8". Empty (default): the pinned hosts in config/models.ts. Cheaper hosts
+  // scored the same in the 2026-12-09 benchmark: docs/ai-models/TIBETAN-COST-ACCURACY.md.
+  AI_TIBETAN_PRIMARY_HOSTS: z.string().default(''),
   // Kill switch for the Tibetan rule safety net (particle agreement and shad / tsheg repairs applied
   // to the model's corrected text). 'false' returns the model's text unchanged.
   TIBETAN_RULES_ENABLED: z.string().transform(val => val !== 'false').default('true'),
