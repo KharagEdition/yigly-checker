@@ -125,6 +125,7 @@ describe('POST /v1/device-ai/results', () => {
     expect(JSON.stringify(row)).not.toContain('wnat');
     expect(inputOf(row).text).toBe(TEXT);
     expect(answerOf(row)).toMatchObject({
+      source: 'client',
       model: 'gemini-nano',
       engine: 'chrome-prompt-api',
       prompt_version: 'min-1',
@@ -187,6 +188,8 @@ describe('POST /v1/device-ai/results', () => {
     ['no items', []],
     ['a correction outside the text', [item(TEXT, { corrections: [{ start: 0, end: 999, original: 'x', replacement: 'y', errorType: 'spelling' }] })]],
     ['a long model name carrying text', [item(TEXT, { model: 'this is not a code at all' })]],
+    ['a model that is not an on-device one', [item(TEXT, { model: 'gpt-4o' })]],
+    ['an unknown engine', [item(TEXT, { engine: 'server' })]],
     ['an unknown field', [{ ...item(), extra: 'x' }]],
   ])('refuses %s (422)', async (_name, items) => {
     const res = await post(makeApp(), 'u8', items);

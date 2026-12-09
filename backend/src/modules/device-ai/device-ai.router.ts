@@ -106,6 +106,8 @@ function fresh(item: DeviceAiItem, now: number): boolean {
 /** What is stored in `output_enc`: the model's answer and how it was got (no user text but its fixes). */
 export function deviceAnswer(batch: Pick<DeviceAiBatch, 'platform' | 'appVersion'>, item: DeviceAiItem) {
   return {
+    // Reported by the user's browser, not produced by a model we ran: never trusted as model output.
+    source: 'client',
     model: item.model,
     engine: item.engine,
     prompt_version: item.promptVersion ?? null,

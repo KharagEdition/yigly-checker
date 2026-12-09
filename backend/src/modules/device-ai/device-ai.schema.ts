@@ -30,6 +30,13 @@ export const DEVICE_AI_LIMITS = {
 const CODE = /^[A-Za-z0-9_.:+-]{1,64}$/;
 const code = (max = 64) => z.string().max(max).regex(CODE, 'must be a short code');
 
+/**
+ * The on-device models and ways of calling them that clients may report. A closed list, so a row can
+ * never claim to come from another model (the answer is still client data: see the router).
+ */
+export const DEVICE_AI_MODELS = ['gemini-nano'] as const;
+export const DEVICE_AI_ENGINES = ['chrome-prompt-api', 'chrome-proofreader-api'] as const;
+
 export const DEVICE_AI_TRIGGERS = ['pause', 'button', 'leave', 'open'] as const;
 
 const correctionSchema = z
@@ -48,8 +55,8 @@ const itemSchema = z
     text: sentTextField(DEVICE_AI_LIMITS.maxTextChars, `text must not exceed ${DEVICE_AI_LIMITS.maxTextChars} characters`),
     language: languageField({ allowAuto: false }),
     /** The model, e.g. `gemini-nano`; the way it was called, e.g. `chrome-prompt-api`. */
-    model: code(40),
-    engine: code(40),
+    model: z.enum(DEVICE_AI_MODELS),
+    engine: z.enum(DEVICE_AI_ENGINES),
     /** A version of the prompt the client sent, so answers of different prompts are not mixed. */
     promptVersion: z.string().max(20).regex(/^[A-Za-z0-9_.+-]{1,20}$/).optional(),
     /** The client's opaque id for the field or document; never a URL or a name. */
