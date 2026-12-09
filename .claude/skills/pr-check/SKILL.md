@@ -11,15 +11,20 @@ so every problem you report must say **what is wrong, why it matters and exactly
 
 ## Steps
 
-1. **Scope.** `git fetch origin main`, then `git diff --stat origin/main...HEAD` and
-   `git log --oneline origin/main..HEAD`. If there are uncommitted changes, say so; ask whether to
+1. **Scope.** The base is `origin/develop` for a feature or fix branch, and `origin/main` on
+   `develop` itself or a `hotfix/*` branch (the release PR; the gate script picks the same one).
+   `git fetch origin main develop`, then `git diff --stat <base>...HEAD` and
+   `git log --oneline <base>..HEAD`. If there are uncommitted changes, say so; ask whether to
    commit them before continuing only if they look unrelated to the branch.
 2. **Mechanical gate.** Run `bash .github/scripts/pr-gate.sh local` (Git Bash on Windows). It runs
    the secret scan, "tests changed with code", and per-area typecheck/lint/tests/build/audit for the
    areas the branch touches. Fix failures that are clearly within the branch's scope (a missing
-   test, a lint error); for anything bigger, report it.
+   test, a lint error); for anything bigger, report it. CI runs nothing for a PR into `develop`, and
+   on the release PR it skips Desktop, so this run is the test run: commit first,
+   and keep the `Local gate: PASS — <commit> …` line it prints for the PR's **Testing** section
+   (PR Rules fails without it). Run it again after every new commit.
 3. **Security review.** Read `docs/engineering/prompts/security-review.md` and follow it on
-   `git diff origin/main...HEAD`, reading the surrounding code for every changed entry point. For a
+   `git diff <base>...HEAD`, reading the surrounding code for every changed entry point. For a
    large diff, review one area per subagent and give each the prompt file. Then, for each Critical
    or High candidate, have a fresh subagent try to disprove it before you report it.
 4. **Bug review.** On the same diff, look for correctness bugs the tests would not catch: wrong
@@ -47,7 +52,9 @@ Ready for PR: YES | NO — <what must happen first>
 <the drafted PR body>
 ```
 
-Do not open the PR or push unless the user asked for it. When you do open one, open it as a draft
-(`gh pr create --draft`) and run `gh pr ready <n>` only once this check passes: the PR Gate does not
-run on drafts, which saves GitHub Actions minutes (PR-RULES §8). Never use `--no-verify`, never skip or
-weaken a test or check to get a PASS, and never merge.
+Do not open the PR or push unless the user asked for it. A feature or fix PR goes into `develop`
+(`gh pr create --base develop`); CI runs nothing for it. Only the release PR `develop → main` runs the
+PR Gate: open that one as a draft (`gh pr create --draft --base main --head develop`) and run
+`gh pr ready <n>` only once this check passes on `develop`, because every gate run costs GitHub
+Actions minutes (PR-RULES §8). Never use `--no-verify`, never skip or weaken a test or check to get a
+PASS, and never merge.

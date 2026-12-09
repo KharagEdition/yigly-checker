@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TODO(native review): every string in this file is an AI draft and waits for a Tibetan speaker. -->
+<resources>
+    <string name="a_my_tones">ངའི་སྐད་ཚུལ།</string>
+    <string name="a_my_tones_empty">རང་གི་སྐད་ཚུལ་ནི་སྒེར་ཐོ › ངའི་སྐད་ཚུལ་དང་ལག་རོགས་ནང་སྣོན་རོགས།</string>
+    <string name="a_my_tones_premium">ངའི་སྐད་ཚུལ་ནི་ Premium ཡི་ཆ་ཤས་ཡིན།</string>
+    <string name="a_my_assistants">ངའི་ལག་རོགས།</string>
+    <string name="a_my_assistants_empty">རང་གི་ལག་རོགས་ནི་སྒེར་ཐོ › ངའི་སྐད་ཚུལ་དང་ལག་རོགས་ནང་སྣོན་རོགས།</string>
+    <string name="a_my_assistants_premium">ངའི་ལག་རོགས་ནི་ Premium ཡི་ཆ་ཤས་ཡིན།</string>
+
+    <string name="ai_custom_title">ངའི་སྐད་ཚུལ་དང་ལག་རོགས།</string>
+    <string name="ai_custom_link_desc">རང་གི་སྐད་ཚུལ། བརྡ་སྤྲོད་མཆན། ལག་རོགས།</string>
+    <string name="ai_custom_privacy">ཁྱེད་ཀྱི་ཐོ་ཁོངས་དང་མཉམ་དུ་ཉར་བས་ཁྱེད་ཀྱི་སྒྲིག་ཆས་ཚང་མར་བེད་སྤྱོད་ཐུབ། དུས་ནམ་ཡིན་རུང་འདི་ནས་བསུབ་ཆོག</string>
+    <string name="ai_custom_premium_title">Premium ཡི་ཆ་ཤས།</string>
+    <string name="ai_custom_premium_desc">ཁྱེད་ཀྱིས་ཉར་བ་དེ་མཐོང་བ་དང་བསུབ་ཐུབ། སྣོན་པའམ་བཟོ་བཅོས་བྱེད་པར་ Premium ལ་རིམ་སྤར་གནང་།</string>
+    <string name="ai_custom_tones">ངའི་སྐད་ཚུལ།</string>
+    <string name="ai_custom_tones_desc">བསྐྱར་འབྲིའི་ཆེད་དུ་རང་གི་སྐད་ཚུལ། དཔེར་ན། \"ཞི་འཇམ། ཐུང་ངུ། ཉོ་མཁན་ཆེད།\"</string>
+    <string name="ai_custom_none">ད་དུང་ཅི་ཡང་ཉར་མེད།</string>
+    <string name="ai_custom_add_tone">སྐད་ཚུལ་ཞིག་སྣོན།</string>
+    <string name="ai_custom_edit_tone">སྐད་ཚུལ་བཟོ་བཅོས།</string>
+    <string name="ai_custom_notes">བརྡ་སྤྲོད་མཆན།</string>
+    <string name="ai_custom_notes_desc">ངའི་སྐད་ཚུལ་དང་ངའི་ལག་རོགས་ཁོ་ནར་སྤྱོད། བརྡ་སྤྲོད་ཞིབ་བཤེར་ལ་མི་སྤྱོད།</string>
+    <string name="ai_custom_notes_hint">དཔེར་ན། དབྱིན་ཇིའི་དག་ཆ།</string>
+    <string name="ai_custom_save">ཉར།</string>
+    <string name="ai_custom_assistants">ངའི་ལག་རོགས།</string>
+    <string name="ai_custom_assistants_desc">དེ་ལས་མང་བའི་ཤོག་བྱང་ནང་གི་རང་གི་བྱ་བ།</string>
+    <string name="ai_custom_presets">གྲ་སྒྲིག་ཟིན་པ་ཞིག་སྣོན།</string>
+    <string name="ai_custom_add_assistant">རང་ཉིད་ཀྱིས་འབྲི།</string>
+    <string name="ai_custom_edit_assistant">ལག་རོགས་བཟོ་བཅོས།</string>
+    <string name="ai_custom_delete_all">ཚང་མ་བསུབ།</string>
+    <string name="ai_custom_delete_all_title">སྐད་ཚུལ་དང་ལག་རོགས་ཚང་མ་བསུབ་བམ།</string>
+    <string name="ai_custom_delete_all_desc">ཁྱེད་ཀྱི་སྐད་ཚུལ། བརྡ་སྤྲོད་མཆན། ལག་རོགས་རྣམས་སྒྲིག་ཆས་ཚང་མའི་ཐོ་ཁོངས་ནས་བསུབ་རྒྱུ་ཡིན། ཕྱིར་ལྡོག་བྱེད་མི་ཐུབ།</string>
+    <string name="ai_custom_delete_all_confirm">བསུབ།</string>
+    <string name="ai_custom_cancel">ཕྱིར་འཐེན།</string>
+    <string name="ai_custom_edit">%1$s བཟོ་བཅོས།</string>
+    <string name="ai_custom_delete">%1$s བསུབ།</string>
+    <string name="ai_custom_name">མིང་།</string>
+    <string name="ai_custom_instruction">ལམ་སྟོན།</string>
+    <string name="ai_custom_icon">རྟགས་རིས།</string>
+    <string name="ai_custom_tone_name_hint">དཔེར་ན། ཉོ་མཁན།</string>
+    <string name="ai_custom_tone_hint">དཔེར་ན། ཞི་འཇམ། ཐུང་ངུ། ཉོ་མཁན་ཆེད།</string>
+    <string name="ai_custom_assistant_name_hint">དཔེར་ན། བཀའ་དྲིན་ཞུ་ཡིག</string>
+    <string name="ai_custom_assistant_hint">དཔེར་ན། ངའི་ཡི་གེ་ནས་བཀའ་དྲིན་ཞུ་ཡིག་ཐུང་ངུ་ཞིག་འབྲི།</string>
+    <string name="ai_custom_problem_name">མིང་ཞིག་འགོད་རོགས།</string>
+    <string name="ai_custom_problem_too_long">རིང་དྲགས། ཡིག་འབྲུ་ %1$d ལས་མང་མི་ཆོག</string>
+    <string name="ai_custom_problem_instruction">ལམ་སྟོན་ཞིག་འབྲི་རོགས།</string>
+    <string name="ai_custom_problem_full">ཐོ་གང་ཟིན། སྔོན་ལ་གཅིག་བསུབ་རོགས།</string>
+    <string name="ai_custom_problem_icon">རྟགས་རིས་གཅིག་འདེམས་རོགས།</string>
+</resources>

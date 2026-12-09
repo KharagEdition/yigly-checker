@@ -1,8 +1,13 @@
 package com.kharagedition.yiglychecker.keyboard.ime
 
 import android.graphics.Paint
+import com.kharagedition.yiglychecker.R
+import com.kharagedition.yiglychecker.keyboard.core.EmojiSkinTone
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -68,36 +73,62 @@ object EmojiCatalog {
 
 /**
  * The emoji page that replaces the keys (🙂 in the bar): Recent and the categories as tabs, a
- * scrolling grid, and a bottom row with the way back to the letters and backspace.
+ * scrolling grid, and a bottom row with the way back to the letters and backspace. Hand and person
+ * emoji show in the remembered [skinTone]; long-press one for a strip of the six tones.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun EmojiPanel(recent: List<String>, colors: KeyboardColors, onEmoji: (String) -> Unit, onBackspace: () -> Unit, onLetters: () -> Unit, lettersLabel: String) {
+fun EmojiPanel(
+    recent: List<String>,
+    skinTone: EmojiSkinTone,
+    colors: KeyboardColors,
+    onEmoji: (String) -> Unit,
+    onSkinTone: (String, EmojiSkinTone) -> Unit,
+    onBackspace: () -> Unit,
+    onLetters: () -> Unit,
+    lettersLabel: String
+) {
     val categories = remember { EmojiCatalog.categories }
     var selected by remember { mutableStateOf(if (recent.isEmpty()) categories.first().id else RECENT) }
-    val list = if (selected == RECENT) recent else categories.firstOrNull { it.id == selected }?.emoji ?: emptyList()
+    /** The emoji whose tone strip is open, if any. */
+    var choosingToneFor by remember { mutableStateOf<String?>(null) }
+    // Recents keep the tone they were typed in; the categories follow the remembered tone.
+    val list = if (selected == RECENT) recent
+        else categories.firstOrNull { it.id == selected }?.emoji?.map { EmojiSkinTone.apply(it, skinTone) } ?: emptyList()
     Column(Modifier.fillMaxSize()) {
         Row(
             Modifier.fillMaxWidth().height(40.dp).horizontalScroll(rememberScrollState()).padding(horizontal = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(2.dp)
         ) {
-            Tab("🕘", selected == RECENT, colors) { selected = RECENT }
-            for (c in categories) Tab(c.icon, selected == c.id, colors) { selected = c.id }
+            Tab("🕘", selected == RECENT, colors) { selected = RECENT; choosingToneFor = null }
+            for (c in categories) Tab(c.icon, selected == c.id, colors) { selected = c.id; choosingToneFor = null }
         }
         Box(Modifier.weight(1f).fillMaxWidth()) {
             if (list.isEmpty()) {
-                Text("Emoji you use show up here.", color = colors.secondary, fontSize = 13.sp, modifier = Modifier.align(Alignment.Center))
+                Text(stringResource(R.string.kb_emoji_recent_empty), color = colors.secondary, fontSize = 13.sp, modifier = Modifier.align(Alignment.Center))
             } else {
                 LazyVerticalGrid(columns = GridCells.Fixed(8), modifier = Modifier.fillMaxSize().padding(horizontal = 4.dp)) {
                     items(list, key = { it }) { emoji ->
+                        val takesTone = EmojiSkinTone.takesTone(emoji)
                         Box(
-                            Modifier.aspectRatio(1f).clip(RoundedCornerShape(8.dp)).clickable { onEmoji(emoji) },
+                            Modifier.aspectRatio(1f).clip(RoundedCornerShape(8.dp)).combinedClickable(
+                                onClick = { choosingToneFor = null; onEmoji(emoji) },
+                                onLongClick = if (takesTone) ({ choosingToneFor = emoji }) else null
+                            ),
                             contentAlignment = Alignment.Center
                         ) { Text(emoji, fontSize = 26.sp) }
                     }
                 }
             }
+            choosingToneFor?.let { emoji ->
+                SkinToneStrip(emoji, skinTone, colors, Modifier.align(Alignment.TopCenter)) { tone ->
+                    choosingToneFor = null
+                    onSkinTone(emoji, tone)
+                }
+            }
         }
+        val deleteLabel = stringResource(R.string.kb_cd_delete)
         Row(Modifier.fillMaxWidth().height(46.dp).padding(horizontal = 6.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Box(
                 Modifier.weight(1.5f).fillMaxSize().clip(RoundedCornerShape(6.dp)).background(colors.functionKey).clickable(onClick = onLetters),
@@ -106,7 +137,7 @@ fun EmojiPanel(recent: List<String>, colors: KeyboardColors, onEmoji: (String) -
             Box(Modifier.weight(6f))
             Box(
                 Modifier.weight(1.5f).fillMaxSize().clip(RoundedCornerShape(6.dp)).background(colors.functionKey)
-                    .clickable(onClick = onBackspace).semantics { contentDescription = "Delete" },
+                    .clickable(onClick = onBackspace).semantics { contentDescription = deleteLabel },
                 contentAlignment = Alignment.Center
             ) { Icon(Icons.AutoMirrored.Filled.Backspace, contentDescription = null, tint = colors.keyText, modifier = Modifier.size(20.dp)) }
         }
@@ -114,6 +145,26 @@ fun EmojiPanel(recent: List<String>, colors: KeyboardColors, onEmoji: (String) -
 }
 
 private const val RECENT = "recent"
+
+/** The six tones of [emoji] in a row over the grid; the remembered one is highlighted. */
+@Composable
+private fun SkinToneStrip(emoji: String, current: EmojiSkinTone, colors: KeyboardColors, modifier: Modifier, onPick: (EmojiSkinTone) -> Unit) {
+    val title = stringResource(R.string.kb_emoji_skin_tone)
+    Row(
+        modifier.padding(top = 6.dp).clip(RoundedCornerShape(10.dp)).background(colors.keyPopup)
+            .padding(4.dp).semantics { contentDescription = title },
+        horizontalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
+        for (tone in EmojiSkinTone.entries) {
+            Box(
+                Modifier.size(44.dp).clip(RoundedCornerShape(8.dp))
+                    .background(if (tone == current) colors.characterKey else Color.Transparent)
+                    .clickable { onPick(tone) },
+                contentAlignment = Alignment.Center
+            ) { Text(EmojiSkinTone.apply(emoji, tone), fontSize = 26.sp) }
+        }
+    }
+}
 
 @Composable
 private fun Tab(icon: String, selected: Boolean, colors: KeyboardColors, onClick: () -> Unit) {

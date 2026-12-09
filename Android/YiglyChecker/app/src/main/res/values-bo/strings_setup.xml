@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Same keys as values/strings_setup.xml. Needs native review. -->
+<resources>
+    <string name="su_skip">མཆོང་།</string>
+    <string name="su_next">མུ་མཐུད།</string>
+    <string name="su_later">རྗེས་སུ་སྒྲིག</string>
+
+    <string name="su_lang_title">ཁྱེད་ཀྱིས་ཡི་གེ་གང་འབྲི།</string>
+    <string name="su_lang_sub">Yigly མཐེབ་གཞུང་སྐད་ཡིག་འདིའི་ཐོག་ཁ་ཕྱེ་ཡོང་། དུས་ནམ་ཡིན་ཡང་སྐད་ཡིག་མཐེབ་ཀྱིས་བརྗེ་ཆོག</string>
+    <string name="su_lang_tibetan">བོད་ཡིག</string>
+    <string name="su_lang_english">དབྱིན་ཡིག</string>
+    <string name="su_lang_both">གཉིས་ཀ</string>
+    <string name="su_lang_both_desc">བོད་ཡིག་ཐོག་ཁ་ཕྱེ།</string>
+
+    <string name="su_layout_title">བོད་ཡིག་ཇི་ལྟར་རྒྱག</string>
+    <string name="su_layout_sub">རྗེས་སུ་མཐེབ་གཞུང་སྒྲིག་འགོད་ནང་བསྒྱུར་ཆོག</string>
+    <string name="su_layout_standard">རྒྱུན་ལྡན།</string>
+    <string name="su_layout_standard_desc">མཐེབ་ཐོག་བོད་ཡིག་གི་ཡི་གེ</string>
+    <string name="su_layout_wylie">Wylie</string>
+    <string name="su_layout_wylie_desc">ལ་ཏིན་ཡི་གེས་བོད་ཡིག་འབྲི། bod yig → བོད་ཡིག</string>
+
+    <string name="su_help_title">ཁྱེད་ལ་རོགས་རམ་གང་ཆེས་དགོས།</string>
+    <string name="su_help_sub">མཐེབ་གཞུང་གི་ AI མཐེབ་རྣམས་ནང་འདི་ཐོག་མར་འཇོག ཁྱེད་ཀྱིས་མཐེབ་མ་མནན་བར་ཅི་ཡང་མི་གཏོང་།</string>
+    <string name="su_help_spelling">དག་ཆ་དང་བརྡ་སྤྲོད།</string>
+    <string name="su_help_spelling_desc">ནོར་འཁྲུལ་འཚོལ་ནས་བཅོས།</string>
+    <string name="su_help_tone">བརྗོད་སྟངས།</string>
+    <string name="su_help_tone_desc">བཟོ་ལྟ་གཞན་ཞིག་ཏུ་བསྐྱར་འབྲི།</string>
+    <string name="su_help_translate">ཡིག་སྒྱུར།</string>
+    <string name="su_help_translate_desc">བོད་ཡིག་དང་དབྱིན་ཡིག སྐད་ཡིག་གཞན་དག་བར།</string>
+
+    <string name="su_style_title">བསྐྱར་འབྲི་བཟོ་ལྟ་གང་ནས་འགོ་འཛུགས།</string>
+    <string name="su_style_sub">བསྐྱར་འབྲི་རེ་རེར་བཟོ་ལྟ་གཞན་འདེམས་ཆོག</string>
+
+    <string name="su_ready_title">ཁྱེད་ཀྱི་མཐེབ་གཞུང་གྲ་སྒྲིག་ཡོད།</string>
+    <string name="su_ready_sub">ད་ལྟ་སྒྲིག་ཡོད་པ་འདི་ཡིན། འདིར་རམ་རྗེས་སུ་སྒྲིག་འགོད་ནང་བསྒྱུར་ཆོག</string>
+    <string name="su_ready_script">མཐེབ་གཞུང་ཁ་ཕྱེ་སའི་སྐད་ཡིག</string>
+    <string name="su_ready_layout">བོད་ཡིག་མཐེབ་སྒྲིག</string>
+    <string name="su_ready_help">AI རོགས་རམ་ཐོག་མ།</string>
+    <string name="su_ready_style">བསྐྱར་འབྲིའི་བཟོ་ལྟ།</string>
+    <string name="su_ready_assistant">ཉེར་སྤྱོད་གཞན་ནང་ Yigly</string>
+    <string name="su_on">འབར།</string>
+    <string name="su_off">བསད།</string>
+    <string name="su_not_chosen">འདེམས་མེད།</string>
+    <string name="su_style_not_saved">ཁ་པར་འདིར་མ་གཏོགས་ཉར་མེད། ཁྱེད་ཀྱི་ཐོ་ཁོངས་སུ་ཉར་བར་དྲ་རྒྱའི་འབྲེལ་མཐུད་ལ་ལྟོས་ནས་ཡང་བསྐྱར་འདེམས་རོགས།</string>
+    <string name="su_change">བསྒྱུར།</string>
+    <string name="su_change_cd">%1$s བསྒྱུར།</string>
+    <string name="su_start">འབྲི་འགོ་འཛུགས།</string>
+</resources>

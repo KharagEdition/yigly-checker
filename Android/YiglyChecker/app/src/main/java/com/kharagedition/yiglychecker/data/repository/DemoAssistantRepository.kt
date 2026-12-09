@@ -17,7 +17,11 @@ import kotlinx.coroutines.flow.emptyFlow
  *
  * It recognises a few known mistakes (a Tibetan sample and an English one) and leaves other text alone.
  */
-class DemoAssistantRepository(private val latencyMillis: Long = 600) : AssistantRepository {
+class DemoAssistantRepository(
+    private val latencyMillis: Long = 600,
+    /** Explanations in the app's language, by the mistake's text (the tutorial passes them). */
+    private val explanations: Map<String, String> = emptyMap(),
+) : AssistantRepository {
 
     private data class Rule(
         val find: String,
@@ -59,7 +63,7 @@ class DemoAssistantRepository(private val latencyMillis: Long = 600) : Assistant
                         replacement = newPart,
                         startIndex = start,
                         endIndex = start + oldPart.length,
-                        explanation = rule.explanation,
+                        explanation = explanations[rule.find] ?: rule.explanation,
                         confidence = 0.95
                     )
                 )

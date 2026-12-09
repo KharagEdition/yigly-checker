@@ -59,10 +59,50 @@ pub fn card_beside(pill: Rect, size: (i32, i32), area: Rect, right: bool) -> (i3
 /// The small card for one underlined word: just below the word (above it when there is no room),
 /// left edges aligned.
 pub fn card_at_word(word: Rect, size: (i32, i32), area: Rect) -> (i32, i32) {
+    let (x, y, _) = card_at_word_from(word, size, area, false);
+    (x, y)
+}
+
+/// [card_at_word] for a card that may already be above its word (`was_above`): it stays there while
+/// there is room, so a card that gets shorter does not jump below and, taller again, back above.
+/// Returns also whether the card is above the word now.
+pub fn card_at_word_from(word: Rect, size: (i32, i32), area: Rect, was_above: bool) -> (i32, i32, bool) {
     let (w, h) = size;
     let below = word.bottom() + GAP;
-    let y = if below + h <= area.bottom() { below } else { word.y - h - GAP };
-    clamp_into(word.x, y, w, h, area)
+    let top = word.y - h - GAP;
+    let above = below + h > area.bottom() || (was_above && top >= area.y);
+    let (x, y) = clamp_into(word.x, if above { top } else { below }, w, h, area);
+    (x, y, above)
+}
+
+/// The smallest rectangle around all of `rects` (None for none).
+pub fn union(rects: &[Rect]) -> Option<Rect> {
+    let first = rects.first()?;
+    let (mut x, mut y, mut r, mut b) = (first.x, first.y, first.right(), first.bottom());
+    for q in &rects[1..] {
+        x = x.min(q.x);
+        y = y.min(q.y);
+        r = r.max(q.right());
+        b = b.max(q.bottom());
+    }
+    Some(Rect { x, y, width: r - x, height: b - y })
+}
+
+/// The selection button: just after the end of the selection's last line, centred on it; below
+/// that line's end when there is no room to its right inside `room` (the visible field).
+pub fn sel_button(last: Rect, size: (i32, i32), room: Rect, area: Rect) -> (i32, i32) {
+    let (w, h) = size;
+    let x = last.right() + 2;
+    if x + w <= room.right().min(area.right()) {
+        return clamp_into(x, last.y + (last.height - h) / 2, w, h, area);
+    }
+    clamp_into(last.right() - w, last.bottom() + 2, w, h, area)
+}
+
+/// The selection popup: below the selection (above when there is no room), left edges aligned,
+/// on the selection's monitor.
+pub fn sel_popup(selection: Rect, size: (i32, i32), area: Rect) -> (i32, i32) {
+    card_at_word(selection, size, area)
 }
 
 /// Whether point (x, y) is in `r` grown by `pad` on every side.
@@ -140,6 +180,23 @@ mod tests {
     }
 
     #[test]
+    fn a_word_card_above_its_word_stays_above_while_it_fits() {
+        let low = Rect { x: 300, y: 800, width: 60, height: 20 };
+        // Too tall for below: above. Shorter (it would fit below now): still above.
+        let (_, y, above) = card_at_word_from(low, (380, 300), SCREEN, false);
+        assert!(above && y == 800 - 300 - GAP);
+        let (_, y, above) = card_at_word_from(low, (380, 150), SCREEN, above);
+        assert!(above && y == 800 - 150 - GAP);
+        // A card not yet above goes below at that size.
+        assert_eq!(card_at_word_from(low, (380, 150), SCREEN, false), (300, 820 + GAP, false));
+        // No room above any more, but room below: it goes below.
+        let high = Rect { x: 300, y: 100, width: 60, height: 20 };
+        assert_eq!(card_at_word_from(high, (380, 200), SCREEN, true), (300, 120 + GAP, false));
+        // Room on neither side: above, kept on screen.
+        assert_eq!(card_at_word_from(high, (380, 1000), SCREEN, false), (300, 0, true));
+    }
+
+    #[test]
     fn card_opens_beside_a_docked_pill() {
         let p = Rect { x: 1830, y: 500, width: 90, height: 32 };
         assert_eq!(card_beside(p, (380, 400), SCREEN, true), (1830 - 380 - GAP, 516 - 200));
@@ -147,6 +204,39 @@ mod tests {
         let (x, y) = card_beside(p, (380, 400), SCREEN, false);
         assert_eq!(x, 90 + GAP);
         assert!(y + 400 <= 1040);
+    }
+
+    #[test]
+    fn the_selection_button_sits_after_the_last_line() {
+        let field = Rect { x: 100, y: 100, width: 800, height: 400 };
+        // One line: right after its end, centred on it.
+        let line = Rect { x: 200, y: 200, width: 120, height: 20 };
+        assert_eq!(sel_button(line, (28, 28), field, SCREEN), (322, 196));
+        // Several lines: the last one counts.
+        let lines = [Rect { x: 300, y: 200, width: 500, height: 20 }, Rect { x: 100, y: 220, width: 60, height: 20 }];
+        assert_eq!(sel_button(*lines.last().unwrap(), (28, 28), field, SCREEN), (162, 216));
+        assert_eq!(union(&lines), Some(Rect { x: 100, y: 200, width: 700, height: 40 }));
+        // No room to the right of the field: below the line's end.
+        let full = Rect { x: 600, y: 300, width: 295, height: 20 };
+        assert_eq!(sel_button(full, (28, 28), field, SCREEN), (895 - 28, 322));
+        // At the screen's edge: kept on screen.
+        let edge = Rect { x: 1800, y: 1030, width: 120, height: 10 };
+        let (x, y) = sel_button(edge, (28, 28), SCREEN, SCREEN);
+        assert!(x + 28 <= 1920 && y + 28 <= 1040);
+        assert_eq!(union(&[]), None);
+    }
+
+    #[test]
+    fn the_selection_popup_goes_below_or_above_on_the_same_monitor() {
+        let sel = Rect { x: 300, y: 200, width: 400, height: 40 };
+        assert_eq!(sel_popup(sel, (400, 300), SCREEN), (300, 240 + GAP));
+        let low = Rect { x: 300, y: 900, width: 400, height: 40 };
+        assert_eq!(sel_popup(low, (400, 300), SCREEN), (300, 900 - 300 - GAP));
+        // A second monitor to the left: the popup stays on it.
+        let left = Rect { x: -1280, y: 0, width: 1280, height: 1000 };
+        let sel = Rect { x: -200, y: 100, width: 190, height: 20 };
+        let (x, _) = sel_popup(sel, (400, 300), left);
+        assert!(x + 400 <= 0 && x >= -1280);
     }
 
     #[test]

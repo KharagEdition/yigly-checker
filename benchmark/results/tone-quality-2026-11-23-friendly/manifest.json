@@ -1,0 +1,29 @@
+{
+  "run": "tone-quality-2026-11-23-friendly",
+  "started_at": "2026-11-23T17:37:53.184Z",
+  "variations": 3,
+  "arms": {
+    "friendly": {
+      "prompt_ref": "working tree",
+      "prompt_hash": "0f48950746c7",
+      "system_prompt_chars": 2440,
+      "models": [
+        "inclusionai/ling-3.0-flash"
+      ]
+    },
+    "friendly2": {
+      "prompt_ref": "working tree",
+      "prompt_hash": "109ee260a5ed",
+      "system_prompt_chars": 2440,
+      "models": [
+        "inclusionai/ling-3.0-flash"
+      ]
+    }
+  },
+  "settings": {
+    "maxConcurrent": 8,
+    "temperature": 0.1,
+    "maxOutputTokens": 4096,
+    "timeoutMs": 90000
+  }
+}

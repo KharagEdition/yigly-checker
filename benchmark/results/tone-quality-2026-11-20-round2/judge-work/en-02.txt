@@ -1,0 +1,174 @@
+=== CASE toneq-en-008 | TONE simple | KIND chat
+INPUT:
+sry running late, bus broke down near the bridge. start without me, ill be there in 20 min tops
+CRITERIA: Plain everyday words and short sentences that a 12-year-old could follow. Kind of text: chat; the rewrite must still read as that kind of text. Must keep: running late; bus broke down near the bridge; start without me; there in at most 20 minutes.
+--- A
+1) I'm sorry I'm running late. The bus broke down near the bridge. Please start without me. I will be there in 20 minutes at most.
+2) Sorry for the delay. My bus broke down by the bridge. Go ahead without me. I should arrive within 20 minutes.
+3) I'm running late because the bus broke down near the bridge. Start without me. I will be there in about 20 minutes.
+--- B
+1) Sorry, I'm running late. The bus broke down near the bridge. Start without me, I'll be there in 20 minutes at most.
+2) Sorry I'm late. My bus broke down by the bridge. Don't wait for me, I'll be there in 20 minutes or less.
+3) Sorry, I'm late. The bus broke down near the bridge. Go ahead and start without me. I'll be there in 20 minutes at the latest.
+--- C
+1) I am sorry I am late. The bus broke down near the bridge. Please start without me. I will be there in 20 minutes at the most.
+2) I am running late because the bus broke down near the bridge. You should start without me. I will get there in 20 minutes or less.
+3) The bus broke down near the bridge, so I am late. Go ahead and start without me. I will be there in 20 minutes tops.
+--- D
+1) Sorry I am running late. My bus broke down near the bridge. Please start without me. I will be there in 20 min tops.
+2) I am sorry that I am late. The bus broke down near the bridge. Go ahead and start without me. It will take me 20 min tops to get there.
+3) Sorry, I will be late because my bus broke down near the bridge. You can begin without me. I will arrive in 20 min tops.
+--- E
+1) Sorry, I am running late. The bus broke down near the bridge. Please start without me. I will be there in 20 minutes at the most.
+2) I am sorry, but I will be late. My bus broke down close to the bridge. Do not wait for me, so go ahead and start. I will get there in 20 minutes at the most.
+3) Sorry, I am late. The bus I was on broke down near the bridge. You can start without me. I will be there in 20 minutes at the most.
+
+=== CASE toneq-en-009 | TONE shorter | KIND chat
+INPUT:
+Can someone pls check PR 482? It's been sitting for 3 days and I can't merge the billing stuff until it's in. Not urgent urgent but would like it done before Thursday.
+CRITERIA: Clearly shorter; every fact, request and condition that matters is still there. Kind of text: chat; the rewrite must still read as that kind of text. Must keep: asks anyone to review PR 482; waiting 3 days; billing work is blocked on it; not an emergency but wanted before Thursday.
+--- A
+1) Could someone review PR 482? It has been open for 3 days, and I need the billing changes merged before Thursday.
+2) PR 482 has been waiting 3 days. Please check it so I can merge the billing updates before Thursday.
+3) Would someone take a look at PR 482? It's been there 3 days, and I need the billing merge done by Thursday.
+--- B
+1) Please check PR 482. It's been open 3 days and blocks the billing merge. Not urgent, but needed before Thursday.
+2) Can someone review PR 482? It's been waiting 3 days and I can't merge billing until it lands. Ideally before Thursday.
+3) PR 482 needs a review — 3 days waiting, and billing can't merge without it. Not urgent, but before Thursday please.
+--- C
+1) Could someone review PR 482? It's been pending for 3 days and is blocking the billing merge. Not critical, but please aim to complete it before Thursday.
+2) Please check PR 482 when you can. It's been waiting 3 days and I need it merged before Thursday to unblock billing.
+3) PR 482 has been open for 3 days. Can someone review it so I can merge the billing changes? No rush, but Thursday would be ideal.
+--- D
+1) Can someone check PR 482? It has been open for 3 days, and I cannot merge billing until it is approved. It is not super urgent, but I would like it done before Thursday.
+2) Could someone review PR 482? It has sat for 3 days, blocking my billing merge. It is not an emergency, but before Thursday would be great.
+3) Please review PR 482. It has been waiting 3 days, which holds up the billing merge. Not critical, but needed before Thursday.
+--- E
+1) Can someone check PR 482? It's been 3 days and I can't merge the billing stuff until it's in. Not urgent, but before Thursday would be good.
+2) PR 482 has been sitting 3 days. Can someone check it? I can't merge the billing stuff without it. Not urgent urgent, but before Thursday.
+3) Please check PR 482. It's been 3 days, and the billing stuff can't merge until it's in. Not urgent, but I'd like it before Thursday.
+
+=== CASE toneq-en-010 | TONE standard | KIND chat
+INPUT:
+Can someone pls check PR 482? It's been sitting for 3 days and I can't merge the billing stuff until it's in. Not urgent urgent but would like it done before Thursday.
+CRITERIA: Neutral, clear, correct English: slang, typos and filler cleaned up, nothing made fancy. Kind of text: chat; the rewrite must still read as that kind of text. Must keep: asks anyone to review PR 482; waiting 3 days; billing work is blocked on it; not an emergency but wanted before Thursday.
+--- A
+1) Could someone please review PR 482? It has been open for 3 days, and I am unable to merge the billing changes until it is approved. It is not urgent, but I would like it completed before Thursday.
+2) I need a review on PR 482. It has been waiting for 3 days, and the billing merge is blocked until it goes in. Not urgent, but it would be good to have it done before Thursday.
+3) PR 482 has been sitting for 3 days. Can someone check it so I can merge the billing stuff? It is not urgent, but I would like it finished before Thursday.
+--- B
+1) Could someone please review PR 482? It's been waiting for three days, and I can't merge the billing changes until it's approved. It's not extremely urgent, but I'd like it done before Thursday.
+2) Can someone take a look at PR 482? It's been sitting for three days, and the billing work can't be merged until it goes in. Not urgent, but it would be good to have it done before Thursday.
+3) Would someone be able to check PR 482? It's been pending for three days, and I can't merge the billing stuff until it's in. It's not urgent, but I'd appreciate it being done before Thursday.
+--- C
+1) Could someone please review PR 482? It has been pending for three days, and I am unable to merge the billing changes until it is approved. It is not extremely urgent, but I would appreciate it if it could be completed before Thursday.
+2) Would someone be able to take a look at PR 482? It has been waiting for three days, and the billing merge is blocked until it is reviewed. It is not a critical priority, but I would like it done before Thursday.
+3) Please could someone check PR 482? It has been open for three days, and I cannot proceed with merging the billing updates until it is reviewed. It is not urgent, but I would like it addressed before Thursday.
+--- D
+1) Can someone please check PR 482? It has been sitting for 3 days and I cannot merge the billing changes until it is in. It is not critically urgent, but I would like it done before Thursday.
+2) Could someone take a look at PR 482? It has been open for 3 days now, and I need it approved before I can merge the billing work. It is not an emergency, but I would like to get it wrapped up before Thursday.
+3) Would anyone be able to review PR 482? It has been waiting for 3 days, which is blocking me from merging the billing updates. It is not completely urgent, but I would like it finished before Thursday.
+--- E
+1) Could someone please check PR 482? It has been sitting for 3 days, and I can't merge the billing stuff until it's in. It's not urgent urgent, but I would like it done before Thursday.
+2) PR 482 has been sitting for 3 days now. Could someone please take a look at it? I can't merge the billing stuff until it's in. It's not urgent urgent, but I'd like it done before Thursday.
+3) Please could someone check PR 482? It's been sitting for 3 days, and I can't merge the billing stuff until it's in. It's not urgent urgent, but I would like it done before Thursday.
+
+=== CASE toneq-en-011 | TONE formal | KIND chat
+INPUT:
+lol the client just asked if we can 'make the logo bigger' for the fourth time. I said we'd send two options tomorrow. Dana can you do a quick mock?
+CRITERIA: Polite and professional for this kind of text, without becoming stiff, legal or longer than needed. Kind of text: chat; the rewrite must still read as that kind of text. Must keep: client asked for a bigger logo for the fourth time; writer promised two options tomorrow; asks Dana for a quick mock.
+--- A
+1) The client has requested that the logo be enlarged for the fourth time. I have informed them that two alternative options will be provided by tomorrow. Dana, would you be able to prepare a quick mockup?
+2) It has come to our attention that the client is asking, for the fourth time, to increase the size of the logo. I have assured them that two options will be sent tomorrow. Dana, could you please create a quick mock?
+3) For the fourth time, the client has inquired about making the logo larger. I have responded that we will deliver two options by tomorrow. Dana, would you be so kind as to produce a quick mockup?
+--- B
+1) The client has requested that the logo be made larger for the fourth time. I have informed them that we will provide two options by tomorrow. Dana, could you prepare a quick mockup?
+2) For the fourth time, the client has asked if we can make the logo bigger. I responded that we would send two options tomorrow. Dana, would you be able to do a quick mock?
+3) The client has once again asked us to make the logo bigger, and this is the fourth time they have done so. I told them we would send two options tomorrow. Dana, could you please create a quick mockup?
+--- C
+1) The client has requested, for the fourth time, that the logo be made larger. I have advised that we will provide two options by tomorrow. Dana, would you be able to prepare a quick mock-up?
+2) For the fourth instance, the client has asked whether the logo could be enlarged. I responded that we would deliver two options tomorrow. Dana, could you kindly produce a quick mock-up?
+3) The client has once again requested that the logo be made bigger, marking the fourth such request. I informed them that we would send two options by tomorrow. Dana, please prepare a quick mock-up at your earliest convenience.
+--- D
+1) The client has just asked for the fourth time whether we can enlarge the logo. I told them we would provide two options tomorrow. Dana, would you be able to prepare a quick mockup?
+2) For the fourth time, the client has requested that we make the logo larger. I indicated that we would send two options tomorrow. Dana, could you put together a quick draft?
+3) The client has submitted a fourth request to make the logo bigger. I confirmed that we would send two options tomorrow. Dana, would you have time to create a quick mockup?
+--- E
+1) The client has just asked, for the fourth time, whether we can make the logo bigger. I told them we would send two options tomorrow. Dana, could you put together a quick mock?
+2) For the fourth time now, the client has asked whether we can make the logo bigger. I have said that we will send two options tomorrow. Dana, would you be able to prepare a quick mock?
+3) The client has asked again whether we can make the logo bigger, which makes this the fourth time. I have told them that we will send two options tomorrow. Dana, could you please make a quick mock?
+
+=== CASE toneq-en-012 | TONE longer | KIND chat
+INPUT:
+lol the client just asked if we can 'make the logo bigger' for the fourth time. I said we'd send two options tomorrow. Dana can you do a quick mock?
+CRITERIA: Noticeably longer by spelling out what is already there; no new facts, events, numbers or promises. Kind of text: chat; the rewrite must still read as that kind of text. Must keep: client asked for a bigger logo for the fourth time; writer promised two options tomorrow; asks Dana for a quick mock.
+--- A
+1) Just had a laugh — the client has asked us to make the logo bigger for the fourth time now. I told them we would put together two different options and have them ready by tomorrow. Hey Dana, could you whip up a quick mockup for this?
+2) I can't stop laughing — the client is asking us to enlarge the logo for the fourth time. I let them know we'll deliver two variations tomorrow. Dana, would you be able to put together a quick mock for me?
+3) Haha, the client just requested that we make the logo bigger again — this is the fourth time around. I assured them we'd send over two options by tomorrow. Dana, can you handle a quick mockup?
+--- B
+1) lol the client has just reached out to ask whether we can 'make the logo bigger', and this is actually the fourth time they have asked us for the exact same thing. In my response, I told them that we would send over two different options tomorrow. Dana, could you put together a quick mock-up of those options?
+2) lol believe it or not, the client just asked us if we can 'make the logo bigger', which makes it the fourth time they have brought this request up. I went ahead and let them know that we would send over two options tomorrow so they can compare. Dana, would you be able to put together a quick mock for this?
+3) lol I just heard from the client, and they asked once again if we can 'make the logo bigger', marking the fourth time now that they have asked that question. I replied back to tell them that we would send two options tomorrow for them to look at. Dana, do you have a moment to put together a quick mock so we have them ready?
+--- C
+1) The client has asked us to make the logo bigger for the fourth time now. I told them that we would send two options tomorrow. Dana, could you put together a quick mock for this?
+2) Just to update everyone, the client has requested that we make the logo bigger again, and this is the fourth time they have asked. I responded by saying that we would provide two options tomorrow. Dana, would you be able to create a quick mockup?
+3) The client has now asked us to make the logo bigger for the fourth time. I let them know that we would send two options tomorrow. Dana, can you do a quick mock?
+--- D
+1) So the client just reached out again, and for the fourth time now, they've asked if we can make the logo bigger. I told them we'd send over two options by tomorrow. Dana, would you be able to put together a quick mock for us?
+2) The client got in touch once again, and believe it or not, this is the fourth time they've asked whether we can make the logo bigger. I let them know we'd have two options ready to send tomorrow. Dana, could you throw together a quick mock when you get a chance?
+3) Our client just came back to us, and for the fourth time in a row, they're asking if we can make the logo bigger. I told them we'd send two options their way tomorrow. Dana, can you put together a quick mock so we have something ready to go?
+--- E
+1) So the client has just asked us if we can make the logo bigger, and that is now the fourth time they have asked for that. I told them that we would send two options tomorrow. Dana, can you put together a quick mock?
+2) The client has just come back to us and asked whether we can make the logo bigger, which makes this the fourth time they have raised it. I have said that we will send two options tomorrow, so Dana, could you do a quick mock for that?
+3) For the fourth time now, the client has just asked if we can make the logo bigger. I have already told them that we would send two options tomorrow. Dana, can you make a quick mock so we have something to send?
+
+=== CASE toneq-en-013 | TONE longer | KIND chat
+INPUT:
+thanks for covering my shift yesterday, I owe you one. Mom's out of hospital now and doing ok.
+CRITERIA: Noticeably longer by spelling out what is already there; no new facts, events, numbers or promises. Kind of text: chat; the rewrite must still read as that kind of text. Must keep: thanks for covering yesterday’s shift; owes a favour; mother is out of hospital and doing ok.
+--- A
+1) Thank you for covering my shift yesterday; I really owe you one. My mom has been discharged from the hospital and is doing okay now.
+2) I wanted to say thank you for stepping in and covering my shift yesterday — I owe you one. The good news is that my mom is out of the hospital now and doing okay.
+3) I owe you one for covering my shift yesterday, thank you so much. My mom has now been released from the hospital and is doing okay.
+--- B
+1) Thank you so much for covering my shift yesterday, because it helped me out immensely and I definitely owe you a favor for doing that. I also wanted to let you know that Mom is out of the hospital now, and she is doing okay.
+2) I really want to thank you for stepping in and working my shift for me yesterday. I truly owe you one for helping me like that. My mom has been discharged from the hospital now, and she is doing okay.
+3) I am writing to thank you for taking care of my work shift yesterday. I really appreciate it, and I owe you one for covering for me. You will be glad to hear that Mom is out of the hospital at this point, and she is doing okay.
+--- C
+1) I really appreciate you covering my shift yesterday — I owe you one. My mom has been discharged from the hospital and is doing okay now, so things are looking up.
+2) Thanks so much for stepping in and covering my shift yesterday; I truly owe you one. The good news is that my mom is out of the hospital and doing okay, which has taken a huge weight off my shoulders.
+3) I wanted to say a heartfelt thank you for covering my shift yesterday — I owe you one. My mom has finally been released from the hospital and is doing okay, and I am so grateful for the support during this time.
+--- D
+1) Thank you so much for covering my shift yesterday — I really owe you one. I'm happy to report that Mom is finally out of the hospital now and she's doing okay, which is a huge relief for all of us.
+2) I just wanted to say thanks again for stepping in and covering my shift yesterday; I definitely owe you one. On top of that, Mom has been discharged from the hospital now and she's doing okay, so things are finally starting to settle down.
+3) I really appreciate you covering my shift yesterday — I owe you one for sure. Also, just to keep you updated, Mom is out of the hospital now and she's doing okay, so we're all feeling a lot better about things.
+--- E
+1) Thank you for covering my shift yesterday. I really do owe you one for that. My mom is out of the hospital now, and she is doing okay.
+2) I wanted to say thanks for covering my shift yesterday, because I owe you one for stepping in like that. Also, my mom is out of the hospital now, and she is doing okay.
+3) Thanks so much for covering my shift yesterday. I owe you one for that. As for my mom, she is out of the hospital now, and she is doing okay.
+
+=== CASE toneq-en-014 | TONE funny | KIND chat
+INPUT:
+thanks for covering my shift yesterday, I owe you one. Mom's out of hospital now and doing ok.
+CRITERIA: Light, good-natured humour that suits the situation; the message and every fact stay intact. Kind of text: chat; the rewrite must still read as that kind of text. Must keep: thanks for covering yesterday’s shift; owes a favour; mother is out of hospital and doing ok.
+--- A
+1) Thanks for covering my shift yesterday, I definitely owe you one. Mom has successfully escaped the hospital now and is doing ok.
+2) I owe you big time for taking my shift yesterday. Mom has officially checked out of the hospital and is doing ok, mostly back to her usual self.
+3) You are a lifesaver for taking my shift yesterday, and I owe you one. Mom has been released from hospital captivity and is doing ok now.
+--- B
+1) You took my shift yesterday, and I am seriously in your debt — I owe you one big one. My mom is out of the hospital and doing ok, which is a huge relief.
+2) So you covered my shift yesterday — I owe you one, and I mean it. The good news is Mom is out of the hospital now and doing ok, so things are looking up.
+3) You stepped in for my shift yesterday, and I owe you one. Update: Mom is out of the hospital and doing ok, which is the best news I have heard in a while.
+--- C
+1) You covered my shift yesterday, which officially makes you a saint, a legend, and the proud owner of one IOU from me. Mom's out of the hospital and doing okay, so the crisis has been downgraded to mild chaos.
+2) Thanks for saving my bacon yesterday by covering my shift. I owe you one, and yes, I'll actually pay up. Mom's out of the hospital and doing fine, so you can stop worrying and start collecting.
+3) Big thanks for covering my shift yesterday. I owe you one, and I'm fully aware that debt collectors have nothing on you. Mom's out of the hospital and doing okay, so we're back to normal levels of family drama.
+--- D
+1) You totally saved my bacon yesterday — I'm buying you the biggest coffee in town. Mom's out of the hospital and already plotting her next adventure.
+2) Huge thanks for covering my shift — I owe you one, and I'm not the kind of person who lets debts pile up. Mom's home and doing well, finally getting back to her couch empire.
+3) You're a legend for covering yesterday — I'll repay the favor, probably with pancakes. Mom's out of hospital and already judging my cooking from the sidelines.
+--- E
+1) Thanks a ton for covering my shift yesterday — I owe you one, and I'm good for it. Mom's out of hospital now and doing ok, so the panic is officially over.
+2) You covered my shift yesterday, which means I owe you one. Mom's out of hospital now and doing ok, so the family crisis has been downgraded from red alert to a mild yellow.
+3) I owe you one for covering my shift yesterday. Mom's out of hospital now and doing ok, so you can stop picturing me running down a hospital hallway.

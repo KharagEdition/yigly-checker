@@ -14,6 +14,8 @@ import android.view.inputmethod.InputMethodManager
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.ComposeView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
@@ -29,19 +31,31 @@ import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.google.gson.Gson
 import com.kharagedition.yiglychecker.MainActivity
 import com.kharagedition.yiglychecker.data.analytics.Analytics
+import com.kharagedition.yiglychecker.data.local.AccountData
 import com.kharagedition.yiglychecker.data.local.AppPreferences
 import com.kharagedition.yiglychecker.data.local.ThemeMode
 import com.kharagedition.yiglychecker.keyboard.core.ClipboardHistory
 import com.kharagedition.yiglychecker.keyboard.core.FieldPrivacy
+import com.kharagedition.yiglychecker.keyboard.core.KeyboardField
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardSettings
+import com.kharagedition.yiglychecker.keyboard.core.KeyboardColorTheme
+import com.kharagedition.yiglychecker.keyboard.core.KeyboardLookSettings
+import com.kharagedition.yiglychecker.keyboard.core.KeyboardPhoto
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardTheme
+import com.kharagedition.yiglychecker.keyboard.core.ReturnKey
+import com.kharagedition.yiglychecker.keyboard.core.Throttle
 import com.kharagedition.yiglychecker.keyboard.core.TypingEngine
+import com.kharagedition.yiglychecker.keyboard.core.VoiceInput
 import com.kharagedition.yiglychecker.service.GrammarAccessibilityService
+import com.kharagedition.yiglychecker.assistant.UploadTrigger
+import com.kharagedition.yiglychecker.utils.LocaleContextWrapper
 import com.kharagedition.yiglychecker.utils.withAppLocale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.launch
 
 /**
  * The Yigly keyboard (the Android counterpart of iOS `KeyboardViewController`): hosts the Compose
@@ -65,12 +79,29 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
     private lateinit var assistant: KeyboardAssistant
     private lateinit var appPrefs: AppPreferences
     private var dark by mutableStateOf(false)
+    private var colorTheme by mutableStateOf(KeyboardColorTheme.DEFAULT)
+    private var photo by mutableStateOf<ImageBitmap?>(null)
+    private var photoDim by mutableStateOf(KeyboardPhoto.DEFAULT_DIM)
+    /** Last-modified time of the photo copy in [photo], so it is decoded again only when it changed. */
+    private var photoStamp = 0L
+    /** Bumped on every [applyPhoto], so a slow decode from an earlier opening is dropped. */
+    private var photoRequest = 0
     private var feedback = KeyFeedback(sound = true, haptics = true)
     private var composeView: ComposeView? = null
+
+    /** The app language the keyboard view was built with (null until it is built). */
+    private var builtForLanguage: String? = null
     private lateinit var clipboardHistory: ClipboardHistory
     private val clipboardManager by lazy { getSystemService(ClipboardManager::class.java) }
-    /** As the phone's keyboard, Yigly may read the clipboard even while it is hidden. */
-    private val clipListener = ClipboardManager.OnPrimaryClipChangedListener { recordClip() }
+    /**
+     * Copies are recorded only while the keys are on screen (as on iOS, where a keyboard cannot
+     * listen in the background); a copy made meanwhile is picked up when the keyboard opens.
+     */
+    private val clipListener = ClipboardManager.OnPrimaryClipChangedListener { recordClip(seenAsItHappened = true) }
+    private var listeningToClipboard = false
+
+    /** `keyboard_opened` at most once per [OPENED_EVENT_INTERVAL_MS]. */
+    private val openedEvent = Throttle(OPENED_EVENT_INTERVAL_MS)
 
     private class KeyFeedback(val sound: Boolean, val haptics: Boolean)
 
@@ -89,8 +120,14 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
         model = KeyboardModel(engine, KeyboardEngines.settings(this))
         model.host = this
         clipboardHistory = ClipboardHistory(KeyboardEngines.store(this))
-        clipboardManager?.addPrimaryClipChangedListener(clipListener)
         assistant = KeyboardAssistant(this, document, scope)
+        // Signing out in the app closes the ✨ panel and forgets what it held.
+        scope.launch {
+            AccountData.signOuts.drop(1).collect {
+                model.showingAssistant = false
+                assistant.forgetAccount()
+            }
+        }
     }
 
     override fun onCreateInputView(): View {
@@ -100,12 +137,13 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
             decor.setViewTreeViewModelStoreOwner(this)
             decor.setViewTreeSavedStateRegistryOwner(this)
         }
+        builtForLanguage = LocaleContextWrapper.getSavedLanguage(this)
         val view = ComposeView(withAppLocale()).apply {
             setViewTreeLifecycleOwner(this@YiglyInputMethodService)
             setViewTreeViewModelStoreOwner(this@YiglyInputMethodService)
             setViewTreeSavedStateRegistryOwner(this@YiglyInputMethodService)
             setContent {
-                KeyboardScreen(model, assistant, dark, onUpgrade = ::openAccountInApp)
+                KeyboardScreen(model, assistant, dark, onUpgrade = ::openAccountInApp, theme = colorTheme, photo = photo, photoDim = photoDim)
             }
         }
         composeView = view
@@ -120,17 +158,30 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
     override fun onStartInput(attribute: EditorInfo?, restarting: Boolean) {
         super.onStartInput(attribute, restarting)
         if (!::engine.isInitialized) return
+        // A new field (not the same one restarting): the last field's rules reading is final, under
+        // the last field's privacy, and the new field gets a new upload id.
+        if (!restarting) assistant.fieldLeft()
+        // Chrome and WebViews restart (not start) input when focus moves to another field.
+        assistant.clearUndo()
         val privacy = if (attribute == null) FieldPrivacy.NORMAL else FieldPrivacy.of(attribute.inputType, attribute.imeOptions)
         engine.privacy = privacy
         assistant.privacy = privacy
+        model.fieldPrivacy = privacy
+        KeyboardField.started(attribute?.packageName, privacy)
+        model.showsVoiceKey = VoiceInput.showsKey(voiceTarget, privacy)
         if (!privacy.maySend && model.showingAssistant) {
             model.showingAssistant = false
-            assistant.panelClosed()
+            assistant.panelClosed(UploadTrigger.BLUR)
         }
     }
 
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
+        // The app language changed since the keys were built (the system builds them once per
+        // keyboard process): build them again so the panel and notices follow it.
+        if (builtForLanguage != null && builtForLanguage != LocaleContextWrapper.getSavedLanguage(this)) {
+            setInputView(onCreateInputView())
+        }
         lifecycleRegistry.currentState = Lifecycle.State.RESUMED
         // The switches may have changed in the app while the keyboard was hidden.
         val settings = KeyboardEngines.settings(this)
@@ -140,19 +191,37 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
         model.showingEmoji = false
         model.showingClipboard = false
         model.clipboard = if (settings.clipboardHistory) clipboardHistory else null
-        // A copy made while another keyboard was in use only shows up here.
-        recordClip()
+        if (!settings.clipboardHistory) model.clearPasteChip()
+        // A copy made while the keyboard was hidden only shows up here.
+        recordClip(seenAsItHappened = false)
+        clipboardHistory.pruneExpired()
+        if (settings.clipboardHistory && !listeningToClipboard) {
+            clipboardManager?.addPrimaryClipChangedListener(clipListener)
+            listeningToClipboard = true
+        }
+        // A voice keyboard may have been installed or turned off since.
+        voiceTarget = findVoiceInput()
+        model.showsVoiceKey = VoiceInput.showsKey(voiceTarget, engine.privacy)
         model.applySettings()
         model.refresh()
-        Analytics.track("keyboard_opened", emptyMap(), "keyboard")
+        if (openedEvent.tryFire()) Analytics.track("keyboard_opened", emptyMap(), "keyboard")
+    }
+
+    override fun onFinishInput() {
+        super.onFinishInput()
+        KeyboardField.finished()
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
         super.onFinishInputView(finishingInput)
         model.stopRepeating()
+        stopClipboardListener()
         if (model.showingAssistant) {
             model.showingAssistant = false
-            assistant.panelClosed()
+            assistant.panelClosed(UploadTrigger.BLUR)
+        } else {
+            // No idle timer left behind for a field the user has left.
+            assistant.fieldLeft()
         }
         lifecycleRegistry.currentState = Lifecycle.State.STARTED
     }
@@ -160,6 +229,7 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
     override fun onUpdateSelection(oldSelStart: Int, oldSelEnd: Int, newSelStart: Int, newSelEnd: Int, candidatesStart: Int, candidatesEnd: Int) {
         super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd)
         if (::model.isInitialized && !model.showingAssistant) model.refresh()
+        if (::assistant.isInitialized) assistant.refreshUndo()
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
@@ -173,6 +243,9 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
     private companion object {
         /** `ClipDescription.EXTRA_IS_SENSITIVE` (Android 13), which apps set on earlier versions too. */
         const val EXTRA_IS_SENSITIVE = "android.content.extra.IS_SENSITIVE"
+
+        /** Ten minutes: switching fields or apps does not count as opening the keyboard again. */
+        const val OPENED_EVENT_INTERVAL_MS = 10 * 60 * 1000L
     }
 
     /** Show the keys even when a hardware keyboard is attached (emulators report one), as the stock keyboard does. */
@@ -181,8 +254,14 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
         return true
     }
 
-    override fun onDestroy() {
+    private fun stopClipboardListener() {
+        if (!listeningToClipboard) return
         clipboardManager?.removePrimaryClipChangedListener(clipListener)
+        listeningToClipboard = false
+    }
+
+    override fun onDestroy() {
+        stopClipboardListener()
         lifecycleRegistry.currentState = Lifecycle.State.DESTROYED
         store.clear()
         scope.cancel()
@@ -191,16 +270,22 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
 
     /**
      * Keeps the current clip for the 📋 page, unless clipboard history is off or the copying app
-     * marked it sensitive (passwords, one-time codes).
+     * marked it sensitive (passwords, one-time codes), and offers it once as the bar's paste chip
+     * ([PasteOffer], same two rules, and never in a private field). [seenAsItHappened]: the
+     * listener fired while the keys were showing; otherwise the clip's own copy time decides
+     * whether it is recent enough for the chip.
      */
-    private fun recordClip() {
+    private fun recordClip(seenAsItHappened: Boolean) {
         if (!KeyboardEngines.settings(this).clipboardHistory) return
         val clip = try { clipboardManager?.primaryClip } catch (_: SecurityException) { null } ?: return
-        if (clip.description?.extras?.getBoolean(EXTRA_IS_SENSITIVE) == true) return
+        val sensitive = clip.description?.extras?.getBoolean(EXTRA_IS_SENSITIVE) == true
+        if (sensitive) { model.copied("", sensitive = true, copiedAt = null, seenAsItHappened = seenAsItHappened); return }
         if (clip.itemCount == 0) return
         val text = clip.getItemAt(0).coerceToText(this)?.toString() ?: return
         clipboardHistory.add(text)
         if (model.showingClipboard) model.refreshClipboard()
+        val copiedAt = if (seenAsItHappened) null else clip.description?.timestamp?.takeIf { it > 0 }
+        model.copied(text.take(ClipboardHistory.MAX_LENGTH), sensitive = false, copiedAt = copiedAt, seenAsItHappened = seenAsItHappened)
     }
 
     /** Dark or light keys: the app's theme setting first (System follows the device), as the pill does. */
@@ -212,6 +297,34 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
             ThemeMode.SYSTEM -> KeyboardTheme.HostRequest.DEFAULT
         }
         dark = KeyboardTheme.resolve(host, systemDark) == KeyboardTheme.DARK
+        // The colour theme chosen in the app (Settings › Keyboard › Theme); its light or dark set follows the above.
+        val look = KeyboardLookSettings(KeyboardEngines.store(this))
+        colorTheme = look.theme
+        applyPhoto(look)
+    }
+
+    /**
+     * "Use my photo": only for Premium (the plan the app last saw), with the switch on and a copy
+     * saved by the app. Decoded off the main thread, and again only when the app saved a new copy.
+     */
+    private fun applyPhoto(look: KeyboardLookSettings) {
+        val file = KeyboardPhotoStore.file(this)
+        val premium = appPrefs.cachedQuota?.isPremium() == true
+        val request = ++photoRequest
+        if (!KeyboardPhoto.shows(look.photo, premium, file.isFile)) {
+            photo = null
+            photoStamp = 0L
+            return
+        }
+        photoDim = look.photoDim
+        val stamp = file.lastModified()
+        if (photo != null && stamp == photoStamp) return
+        scope.launch {
+            val bitmap = KeyboardPhotoStore.load(this@YiglyInputMethodService)
+            if (request != photoRequest) return@launch
+            photo = bitmap?.asImageBitmap()
+            photoStamp = if (bitmap != null) stamp else 0L
+        }
     }
 
     /** The ⚙ in the bar: the app's keyboard settings screen. */
@@ -237,19 +350,9 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
     // holding space opens the picker.
     override val needsInputModeSwitchKey: Boolean get() = false
 
+    /** Same rule as the action the key performs ([InputConnectionDocument.insertText]): [ReturnKey]. */
     override val returnKeyLabel: String
-        get() {
-            val info = currentInputEditorInfo ?: return "return"
-            if (info.imeOptions and EditorInfo.IME_FLAG_NO_ENTER_ACTION != 0) return "return"
-            return when (info.imeOptions and EditorInfo.IME_MASK_ACTION) {
-                EditorInfo.IME_ACTION_GO -> "go"
-                EditorInfo.IME_ACTION_SEARCH -> "search"
-                EditorInfo.IME_ACTION_SEND -> "send"
-                EditorInfo.IME_ACTION_DONE -> "done"
-                EditorInfo.IME_ACTION_NEXT -> "next"
-                else -> "return"
-            }
-        }
+        get() = ReturnKey.label(currentInputEditorInfo?.imeOptions ?: 0)
 
     override fun advanceToNextInputMode() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
@@ -258,6 +361,34 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
     }
 
     override fun showKeyboardPicker() = showPicker()
+
+    /** The phone's voice keyboard, looked up each time the keys open; null when it has none. */
+    private var voiceTarget: VoiceInput.Target? = null
+
+    private fun findVoiceInput(): VoiceInput.Target? {
+        val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+        val enabled = imm.enabledInputMethodList.map { info ->
+            val subtypes = imm.getEnabledInputMethodSubtypeList(info, true)
+            VoiceInput.Ime(info.id, info.packageName, subtypes.map { it.mode ?: "" })
+        }
+        return VoiceInput.pick(enabled, packageName)
+    }
+
+    /** The 🎤 key: the voice keyboard takes over; the system's switch button brings Yigly back. */
+    override fun switchToVoiceInput() {
+        val target = voiceTarget ?: return
+        val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+        val info = imm.enabledInputMethodList.firstOrNull { it.id == target.id } ?: return
+        val subtype = imm.getEnabledInputMethodSubtypeList(info, true).getOrNull(target.subtypeIndex)
+        Analytics.track("keyboard_action", mapOf("action" to "voice_keyboard"), "keyboard")
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            switchInputMethod(target.id, subtype)
+        } else {
+            val token = window?.window?.attributes?.token ?: return
+            @Suppress("DEPRECATION")
+            imm.setInputMethodAndSubtype(token, target.id, subtype)
+        }
+    }
 
     private fun showPicker() {
         (getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).showInputMethodPicker()

@@ -96,6 +96,9 @@ object PlanErrorCodes {
     /** `error.details.scope` of a [WORD_LIMIT] refusal that only covers Rewrite, Translate and Write. */
     const val SCOPE_EXTRAS = "extras"
 
+    /** `error.details.scope` of Premium's fair-use pause: AI is back at `details.resetAt`. */
+    const val SCOPE_FAIR_USE = "fair-use"
+
     /** Codes older servers send for the same thing as [WORD_LIMIT]. */
     private val OLD_WORD_LIMIT = setOf("TOKEN_QUOTA_EXCEEDED", "QUOTA_EXCEEDED")
 
@@ -138,6 +141,19 @@ sealed class PlanLimitError {
         val plan: Plan? = null
     ) : PlanLimitError()
 
+    /**
+     * Premium's fair-use pause (429 `WORD_LIMIT_REACHED` with `details.scope = "fair-use"`): too many
+     * AI words in the last [windowHours] hours, so AI tools pause until [resetAt] (ISO instant, may be
+     * missing). Rule-based grammar fixes still work. No word counts, no upgrade: Premium is the top plan.
+     * [message] is the server's English text ("AI is back in about 2 h 10 min ...").
+     */
+    data class FairUsePaused(
+        val resetAt: String? = null,
+        val windowHours: Int? = null,
+        val plan: Plan? = Plan.PREMIUM,
+        val message: String? = null
+    ) : PlanLimitError()
+
     /** The same refusal as an [ApiResult.Error], so callers handle local and server refusals alike. */
     fun toApiError(): ApiResult.Error = when (this) {
         is TextTooLong -> ApiResult.Error(
@@ -152,6 +168,17 @@ sealed class PlanLimitError {
             code = 429,
             errorCode = PlanErrorCodes.WORD_LIMIT,
             details = mapOf("limit" to limit, "used" to used, "resetAt" to resetAt, "plan" to plan?.name?.lowercase())
+        )
+        is FairUsePaused -> ApiResult.Error(
+            message = message ?: "You have reached the fair-use limit for AI. Grammar checks still work with rule-based fixes.",
+            code = 429,
+            errorCode = PlanErrorCodes.WORD_LIMIT,
+            details = mapOf(
+                "scope" to PlanErrorCodes.SCOPE_FAIR_USE,
+                "resetAt" to resetAt,
+                "windowHours" to windowHours,
+                "plan" to plan?.name?.lowercase()
+            )
         )
         is ExtrasLimitReached -> ApiResult.Error(
             message = "${(plan ?: Plan.FREE).displayName()} includes ${formatCount(limit ?: FREE_EXTRAS_WORDS)} words a day " +
@@ -183,6 +210,12 @@ sealed class PlanLimitError {
                     resetAt = d["resetAt"] as? String,
                     plan = (d["plan"] as? String)?.let(Plan::fromString)
                 )
+                PlanErrorCodes.isWordLimit(error.errorCode) && d["scope"] == PlanErrorCodes.SCOPE_FAIR_USE -> FairUsePaused(
+                    resetAt = d["resetAt"] as? String,
+                    windowHours = d.int("windowHours"),
+                    plan = (d["plan"] as? String)?.let(Plan::fromString) ?: Plan.PREMIUM,
+                    message = error.message.ifBlank { null }
+                )
                 PlanErrorCodes.isWordLimit(error.errorCode) -> WordLimitReached(
                     limit = d.int("limit"),
                     used = d.int("used"),
@@ -209,6 +242,14 @@ fun Plan.displayName(): String = when (this) {
     Plan.PREMIUM -> "Premium"
 }
 
+/**
+ * A number in the new plans' meter: Tibetan digits without grouping in Tibetan ("3800" -> "༣༨༠༠"),
+ * grouped Western digits otherwise ("3,800").
+ */
+fun allowanceCount(n: Int, locale: Locale): String =
+    if (locale.language == "bo") n.toString().map { if (it in '0'..'9') '༠' + (it - '0') else it }.joinToString("")
+    else formatCount(n)
+
 /** "2000" -> "2,000". */
 fun formatCount(n: Int, locale: Locale = Locale.US): String = String.format(locale, "%,d", n)
 
@@ -229,4 +270,25 @@ fun formatResetAt(
         UsagePeriod.MONTH -> DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
     }
     return formatter.withLocale(locale).format(instant.atZone(zone))
+}
+
+/**
+ * When AI is back after a fair-use pause, in the device's clock: a time ("6:40 PM") when it is later
+ * today, a date and time ("Nov 28, 2026, 6:40 PM") when the 24-hour cap puts it on another day. Null when
+ * [resetAt] is missing, not an ISO instant, or already past, so the caller shows the no-time text.
+ */
+fun formatFairUseResetAt(
+    resetAt: String?,
+    locale: Locale = Locale.getDefault(),
+    zone: ZoneId = ZoneId.systemDefault(),
+    now: Instant = Instant.now()
+): String? {
+    if (resetAt.isNullOrBlank()) return null
+    val instant = try { Instant.parse(resetAt) } catch (e: Exception) { return null }
+    if (!instant.isAfter(now)) return null
+    val at = instant.atZone(zone)
+    val sameDay = at.toLocalDate() == now.atZone(zone).toLocalDate()
+    val formatter = if (sameDay) DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
+    else DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
+    return formatter.withLocale(locale).format(at)
 }

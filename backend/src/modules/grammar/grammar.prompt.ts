@@ -1,5 +1,5 @@
 /**
- * Grammar system prompt — Tibetan-first, English secondary.
+ * Grammar system prompt for Tibetan and every language except English (English: grammar.prompt.en.ts).
  *
  * TOKEN-OPTIMIZED OUTPUT
  * ──────────────────────
@@ -16,6 +16,9 @@
  * NOTE: Curly braces inside the prompt are doubled ({{ }}) to escape LangChain
  * template interpolation. Only {text} is a real template variable.
  */
+import { HONORIFIC_PAIRS, HUMBLE_PAIRS } from '../../utils/tibetan/honorifics';
+import { ENGLISH_CLARITY_HUMAN, ENGLISH_CLARITY_PROMPT, ENGLISH_GRAMMAR_HUMAN, ENGLISH_GRAMMAR_PROMPT } from './grammar.prompt.en';
+
 export const GRAMMAR_SYSTEM_PROMPT = `You are a Tibetan/English grammar checker.
 
 === LANGUAGE LOCK (CRITICAL) ===
@@ -48,7 +51,8 @@ honorific_register — one of: honorific | standard | casual | mixed | unknown
 === TIBETAN RULES ===
 • Every syllable ends with tsheg (་); sentences end with shad (།)
 • Check consonant stacking and vowel marks
-• Honorifics — High: སྐུ་ ཞལ་ ཕྱག་ གསུང་ ཐུགས་ | Standard: གཟུགས་ ཁ་ ལག་ | Casual: རང་ ང་ ཁྱེད་
+• Honorifics — High: སྐུ་ ཞལ་ ཕྱག་ གསུང་ ཐུགས་ | Plain: གཟུགས་ ཁ་ ལག་
+• Keep the writer's pronouns as written: never change ཁྱོད to ཁྱེད / ཁྱེད་རང, or ཁོ / མོ to ཁོང
 • Keep the register consistent; report it in honorific_register
 
 === ENGLISH RULES ===
@@ -60,16 +64,52 @@ Check subject-verb agreement, spelling, and punctuation.`;
  * In a 66-case test it took honorific fixes from about 0% to about 60% and added 4 to 12 points of
  * recall across five models (docs/ai-models/TIBETAN-GRAMMAR-ENGINE.md).
  *
- * The honorific list is the same one the correction classifier uses (utils/tibetan/honorifics.ts); a test
- * keeps the two in step. No curly braces in here: the text goes through the prompt template.
+ * The word lists are built from the ones the correction classifier and the rule engine use
+ * (utils/tibetan/honorifics.ts), so the prompt can never drift from them; a test checks it too.
+ * No curly braces in the resulting text: it goes through the prompt template.
  */
+const pairList = (pairs: ReadonlyArray<readonly [string, string]>): string => pairs.map(([from, to]) => `${from}→${to}`).join(', ');
+
 export const GRAMMAR_TIBETAN_ADDENDUM = `
 
 === TIBETAN CHECKLIST (this text is Tibetan) ===
-1. Honorifics: when the subject, or the person spoken to or about, is respected (a teacher, lama, elder, parent of a respected person; words like རྒན་ལགས, བླ་མ, ཨ་ཕ་ལགས, ཁོང), their actions, body parts and belongings take honorific words. Replace a plain word with its honorific. Never make the writer's own actions honorific.
-2. Ergative: the doer of a completed action takes the ergative (ང→ངས, ཁོ→ཁོས, a name + གིས/ཀྱིས/གྱིས as the final letter requires). Add it when it is missing.
+1. Honorifics: when the subject, or the person spoken to or about, is respected (a teacher, lama, elder or parent, the writer's own included; words like རྒན་ལགས, བླ་མ, ཨ་ཕ་ལགས, ཁོང, ཁྱེད་རང), their actions, body parts and belongings take honorific words. Replace a plain word with its honorific, but leave pronouns as the writer wrote them. Never make the writer's own actions or belongings honorific. The writer's own giving or saying to a respected person is humble (ཕུལ / ཞུས), never གནང / གསུངས.
+2. Ergative: the doer of a completed action on an object takes the ergative (ང→ངས, ཁོ→ཁོས, a name + གིས/ཀྱིས/གྱིས as the final letter requires). Add it when it is missing. Do not add it in the present or future (…གི་ཡོད, …གི་རེད, …རྒྱུ་ཡིན) or with verbs of going, coming and staying.
 3. Particles must agree with the final letter of the syllable before them (genitive, ergative, la-don, concessive, connective, sentence-final).
 4. A tsheg (་) belongs between syllables; a shad (།) ends a sentence (no tsheg before it except after ང).
-Common plain → honorific words: བལྟས→གཟིགས, ཉལ→གཟིམས, འགྲོ→ཕེབས, མགོ→དབུ, ལག་པ→ཕྱག, བཤད→གསུངས, ལངས→བཞེངས, ཟ→བཞེས, ཁ→ཞལ, ཁང་པ→གཟིམ་ཤག, ཡོང→ཕེབས, སྤྲད་པ→ཕུལ་བ, ཟེར་བ→གསུངས་པ, ལུས་པོ→སྐུ་གཟུགས, མིང→མཚན, ལྟ→མཇལ, ཤེས→མཁྱེན, སྤྲོད→གནང, ལབ→གསུངས, སྦྱོང→གནང, སྤྲད→ཕུལ, བྱེད→གནང, བསྡད→བཞུགས, སླེབས→ཕེབས, རྒྱག→གནང, སྤྲད→གནང, སྐད་ཆ་དྲིས→བཀའ་འདྲི་གནང, ལས་ཀ→ཕྱག་ལས, སྡོད→བཞུགས, སྤྲོད→འབུལ, ལྟ→གཟིགས, ལྟད→གཟིགས, བྱས→གནང, ཟེར→གསུངས, བལྟ→གཟིགས, ཕྱིན→ཕེབས, སྤྲོད→ཕུལ, ལག→ཕྱག, ན→སྐུ་བསྙུང, བཟས→བཞེས, ཉན→གསན, བྱས་པ→གནང་བ.`;
+Common plain → honorific words: ${pairList(HONORIFIC_PAIRS)}.
+Plain → humble words (the writer's own act toward a respected person): ${pairList(HUMBLE_PAIRS)}.`;
 
 export const GRAMMAR_HUMAN_TEMPLATE = `Check and correct this text:\n{text}`;
+
+// ── Prompt per language and mode ──────────────────────────────────────────────
+
+export const GRAMMAR_MODES = ['grammar', 'clarity'] as const;
+export type GrammarMode = (typeof GRAMMAR_MODES)[number];
+
+export interface GrammarPrompt {
+  system: string;
+  human: string;
+  /** The mode the prompt really does: clarity is English only, any other language gets the grammar check. */
+  mode: GrammarMode;
+  /**
+   * What the cache version is built from. For Tibetan and other languages these are the same parts as
+   * before English got its own prompts, so their cached answers stay valid.
+   */
+  cacheParts: string[];
+}
+
+/**
+ * The prompt for one check. English has its own short prompts per mode (grammar.prompt.en.ts, chosen by the
+ * benchmark in docs/engineering/GRAMMAR-QUALITY.md). Tibetan and every other language keep the shared
+ * prompt above (Tibetan with its checklist when the hints are on) and always get the grammar check.
+ */
+export function buildGrammarPrompt(language: string, mode: GrammarMode, tibetanHints = false): GrammarPrompt {
+  if (language === 'en') {
+    return mode === 'clarity'
+      ? { system: ENGLISH_CLARITY_PROMPT, human: ENGLISH_CLARITY_HUMAN, mode, cacheParts: [ENGLISH_CLARITY_PROMPT, ENGLISH_CLARITY_HUMAN] }
+      : { system: ENGLISH_GRAMMAR_PROMPT, human: ENGLISH_GRAMMAR_HUMAN, mode: 'grammar', cacheParts: [ENGLISH_GRAMMAR_PROMPT, ENGLISH_GRAMMAR_HUMAN] };
+  }
+  const addendum = language === 'bo' && tibetanHints ? GRAMMAR_TIBETAN_ADDENDUM : '';
+  return { system: GRAMMAR_SYSTEM_PROMPT + addendum, human: GRAMMAR_HUMAN_TEMPLATE, mode: 'grammar', cacheParts: [GRAMMAR_SYSTEM_PROMPT, addendum, GRAMMAR_HUMAN_TEMPLATE] };
+}

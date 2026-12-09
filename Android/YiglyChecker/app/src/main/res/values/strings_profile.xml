@@ -28,6 +28,7 @@
     <string name="p_badge_starter">STARTER</string>
     <string name="p_badge_premium">PREMIUM</string>
     <string name="p_signed_in_google">Signed in with Google</string>
+    <string name="p_signed_in_email">Signed in with email</string>
     <string name="p_member_since">Member since %1$s</string>
     <string name="p_sign_out">Sign out</string>
     <string name="p_photo">Profile photo</string>
@@ -51,6 +52,8 @@
     <string name="p_used_today">%1$s used today</string>
     <string name="p_upgrade">Upgrade</string>
     <string name="p_compare_plans">Compare plans</string>
+    <!-- Plain text, never a link (Play billing off only; docs/billing/PAYMENTS-PLAN.md §2). No URL, price or "cheaper". -->
+    <string name="p_upgrade_on_website">Go to our website to upgrade to Premium.</string>
 
     <!-- 3. About you -->
     <string name="p_section_about">About you</string>
@@ -120,8 +123,9 @@
     <string name="p_section_privacy">Privacy and data</string>
     <string name="p_consent_analytics">Help improve the app</string>
     <string name="p_consent_analytics_desc">Anonymous usage, like which tools are used. Never your text.</string>
-    <string name="p_consent_research">Research on Tibetan writing</string>
-    <string name="p_consent_research_desc">Let us use corrections you accept (without your name) to make Tibetan checks better.</string>
+    <string name="p_consent_research">Help improve Yigly</string>
+    <string name="p_consent_research_desc">Allow your writing to be used to train and improve Yigly. We never sell your data or share it with third parties.</string>
+    <string name="p_consent_research_under_18">Always off for under-18s.</string>
     <string name="p_consent_marketing">News and offers by email</string>
     <string name="p_consent_marketing_desc">A few emails a year. Unsubscribe any time.</string>
     <string name="p_devices">Your devices</string>
@@ -132,7 +136,16 @@
     <string name="p_device_unknown">—</string>
     <string name="p_download_data">Download my data</string>
     <string name="p_delete_account">Delete account</string>
-    <string name="p_data_hint">Both open an email to support@yiglychecker.com; we handle these requests by hand for now.</string>
+    <string name="p_data_hint">Download my data opens an email to support@yiglychecker.com. Delete account deletes everything straight away.</string>
+    <string name="p_delete_password">Enter your password to confirm it\'s you.</string>
+    <string name="p_delete_password_label">Password</string>
+    <string name="p_delete_google">You\'ll choose your Google account again to confirm it\'s you.</string>
+    <string name="p_deleting">Deleting your account…</string>
+    <string name="p_delete_err_reauth">Please confirm it\'s you again, then try once more.</string>
+    <string name="p_delete_err_password">That password is wrong.</string>
+    <string name="p_delete_err_network">No connection. Nothing was deleted; try again.</string>
+    <string name="p_delete_err_other">Couldn\'t delete your account. Try again, or email support@yiglychecker.com.</string>
+    <string name="p_delete_by_email">Email support instead</string>
     <string name="p_no_email_app">No email app found. Write to support@yiglychecker.com.</string>
 
     <!-- More -->

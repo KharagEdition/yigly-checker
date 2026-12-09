@@ -1,0 +1,62 @@
+{
+ "system": "botok-python",
+ "python": "3.14.6",
+ "botok": "1.1.7",
+ "loadMs": 1224.5,
+ "rssBeforeLoadMB": 20.9,
+ "rssIdleMB": 229.4,
+ "lengths": [
+  {
+   "len": 50,
+   "requests": 1000,
+   "chars": 48372,
+   "p50": 1.5933,
+   "p95": 2.5066,
+   "p99": 3.5381,
+   "totalMs": 2266.01,
+   "charsPerSec": 21347
+  },
+  {
+   "len": 200,
+   "requests": 1000,
+   "chars": 198379,
+   "p50": 6.0619,
+   "p95": 8.2727,
+   "p99": 10.5658,
+   "totalMs": 6294.99,
+   "charsPerSec": 31514
+  },
+  {
+   "len": 1000,
+   "requests": 1000,
+   "chars": 998422,
+   "p50": 36.6824,
+   "p95": 56.111,
+   "p99": 82.0706,
+   "totalMs": 40696.55,
+   "charsPerSec": 24533
+  },
+  {
+   "len": 5000,
+   "requests": 1000,
+   "chars": 4998445,
+   "p50": 158.8414,
+   "p95": 374.334,
+   "p99": 491.3923,
+   "totalMs": 187658.92,
+   "charsPerSec": 26636
+  },
+  {
+   "len": 20000,
+   "requests": 1000,
+   "chars": 19998442,
+   "p50": 584.962,
+   "p95": 831.6647,
+   "p99": 896.4643,
+   "totalMs": 620318.69,
+   "charsPerSec": 32239,
+   "peakRssSampledMB": 278.5
+  }
+ ],
+ "peakRssProcessMB": 382.0
+}

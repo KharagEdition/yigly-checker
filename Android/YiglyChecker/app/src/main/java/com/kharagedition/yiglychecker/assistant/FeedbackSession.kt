@@ -77,7 +77,12 @@ class FeedbackSession(
     private val send: suspend (FeedbackRequest) -> Boolean,
     private val events: EventSink = EventSink.None,
     private val anonId: suspend () -> String? = { null },
-    private val appVersion: String? = null
+    private val appVersion: String? = null,
+    /**
+     * False in the keyboard's ✨ panel: it cannot type into its own comment box and has no room for
+     * the sheet, so 👎 is sent at once (like 👍) and the sheet-only actions are not offered (as iOS).
+     */
+    val canType: Boolean = true
 ) {
     private val _ratings = MutableStateFlow<Map<String, FeedbackRating>>(emptyMap())
 
@@ -117,11 +122,25 @@ class FeedbackSession(
         scope.launch { send(request(target, FeedbackRating.UP)) }
     }
 
-    /** Fills 👎 and opens the sheet. Nothing is sent until Send or close. */
+    /** Fills 👎 and opens the sheet. Nothing is sent until Send or close. Without a sheet: sent at once. */
     fun thumbsDown(target: FeedbackTarget) {
         if (target.key in _ratings.value) return
         _ratings.update { it + (target.key to FeedbackRating.DOWN) }
+        if (!canType) {
+            showThanks(target)
+            scope.launch { send(request(target, FeedbackRating.DOWN)) }
+            return
+        }
         open(FeedbackDraft(target, FeedbackEntry.THUMBS_DOWN))
+    }
+
+    private fun showThanks(target: FeedbackTarget) {
+        thanksJob?.cancel()
+        _thanks.value = target.key
+        thanksJob = scope.launch {
+            delay(THANKS_MS)
+            _thanks.value = null
+        }
     }
 
     /** "Wrong suggestion?" on a grammar card: the sheet with "Wrong correction" ticked. */
@@ -193,6 +212,14 @@ class FeedbackSession(
     }
 
     /** Cancel or swipe away. After 👎 the bare 👎 is still sent, once. */
+    /** Signed out: drop the open sheet and the thumbs given, sending nothing. */
+    fun discard() {
+        _draft.value = null
+        _ratings.value = emptyMap()
+        _thanks.value = null
+        prompted.clear()
+    }
+
     fun dismiss() {
         val d = _draft.value ?: return
         if (d.sending) return

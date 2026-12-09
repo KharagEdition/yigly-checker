@@ -1,6 +1,7 @@
 package com.kharagedition.yiglychecker.presentation.screens.profile
 
 import android.app.Activity
+import com.kharagedition.yiglychecker.presentation.assistant.label
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -62,6 +63,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
+import com.kharagedition.yiglychecker.BuildConfig
 import com.kharagedition.yiglychecker.R
 import com.kharagedition.yiglychecker.data.repository.LanguageRepository
 import com.kharagedition.yiglychecker.domain.model.Plan
@@ -75,6 +77,8 @@ import com.kharagedition.yiglychecker.domain.model.UserQuota
 import com.kharagedition.yiglychecker.domain.model.formatCount
 import com.kharagedition.yiglychecker.domain.model.formatResetAt
 import com.kharagedition.yiglychecker.domain.model.planUsage
+import com.kharagedition.yiglychecker.domain.model.showsWebsiteUpgradeNote
+import com.kharagedition.yiglychecker.presentation.components.allowanceLeftText
 import com.kharagedition.yiglychecker.presentation.components.planName
 import com.kharagedition.yiglychecker.ui.theme.BwTheme
 import com.kharagedition.yiglychecker.ui.theme.CardShape
@@ -87,7 +91,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private const val SUPPORT_EMAIL = "support@yiglychecker.com"
+private const val SUPPORT_EMAIL = com.kharagedition.yiglychecker.utils.AppConstant.SUPPORT_EMAIL
 
 /** The pages under Settings that this screen draws itself; the rest are their own screens. */
 enum class SettingsPage(val key: String) {
@@ -113,6 +117,9 @@ fun ProfileScreen(
     onAppSettingsClick: () -> Unit,
     onNotificationsClick: () -> Unit,
     onHelpSupportClick: () -> Unit,
+    onGuidesClick: () -> Unit = {},
+    onDictionaryClick: () -> Unit = {},
+    onAiCustomClick: () -> Unit = {},
     onKeyboardClick: () -> Unit,
     onUpgradeClick: () -> Unit,
     onOpenPage: (SettingsPage) -> Unit = {},
@@ -174,12 +181,20 @@ fun ProfileScreen(
                                     HorizontalDivider(color = bw.line)
                                     LinkRow(stringResource(R.string.p_link_keyboard), stringResource(R.string.p_link_keyboard_desc), onClick = onKeyboardClick)
                                     HorizontalDivider(color = bw.line)
+                                    // My tones & assistants (A4, A5): Premium edits; anyone sees and deletes what is saved.
+                                    LinkRow(stringResource(R.string.ai_custom_title), stringResource(R.string.ai_custom_link_desc), onClick = onAiCustomClick)
+                                    HorizontalDivider(color = bw.line)
                                     LinkRow(stringResource(R.string.p_section_prefs), stringResource(R.string.p_link_prefs_desc)) { onOpenPage(SettingsPage.PREFS) }
+                                    HorizontalDivider(color = bw.line)
+                                    LinkRow(stringResource(R.string.g_title), stringResource(R.string.g_row_desc), onClick = onGuidesClick)
                                 }
 
                                 GroupLabel(stringResource(R.string.p_group_app))
                                 LinksCard {
                                     LinkRow(stringResource(R.string.p_link_language_theme), null, onClick = onAppSettingsClick)
+                                    HorizontalDivider(color = bw.line)
+                                    // Its own row, as on iOS (Settings › App › Your dictionary).
+                                    LinkRow(stringResource(R.string.dict_title), null, onClick = onDictionaryClick)
                                     HorizontalDivider(color = bw.line)
                                     LinkRow(stringResource(R.string.s_notifications), null, onClick = onNotificationsClick)
                                 }
@@ -196,6 +211,8 @@ fun ProfileScreen(
                                     HorizontalDivider(color = bw.line)
                                     LinkRow(stringResource(R.string.f_report_title), null, onClick = viewModel::reportProblem)
                                 }
+                                // Phone users take Yigly to their computer (H4).
+                                ComputerCardSection()
                                 LinksCard {
                                     LinkRow(stringResource(R.string.p_sign_out), null, chevron = false) { confirmLogout = true }
                                 }
@@ -235,7 +252,7 @@ fun ProfileScreen(
 }
 
 @Composable
-private fun TopBar(title: String, onBack: () -> Unit) {
+internal fun TopBar(title: String, onBack: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -318,7 +335,7 @@ private fun AccountHeader(state: ProfileState) {
             if (state.userEmail.isNotBlank()) BodyText(state.userEmail, Modifier.padding(top = 2.dp))
             Text(
                 listOfNotNull(
-                    stringResource(R.string.p_signed_in_google),
+                    state.signInLabel?.let { stringResource(it) },
                     memberSinceText(state.memberSince)?.let { stringResource(R.string.p_member_since, it) }
                 ).joinToString(" · "),
                 fontSize = 12.sp,
@@ -374,7 +391,19 @@ private fun PlanSection(quota: UserQuota?, onUpgradeClick: () -> Unit) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             usage.cards.forEach { card -> PlanStat(card, quota, locale) }
         }
-        if (usage.showUpgrade || usage.showCompare) {
+        // Upgrade / Compare plans only with Play billing on (merged dark, off by default): with it off
+        // there is nowhere to buy, and the app never links to a website payment page.
+        if (usage.showsWebsiteUpgradeNote(BuildConfig.PLAY_BILLING_ENABLED)) {
+            // Plain text only: no link, button, URL, QR code or price (Google Play's rule for an app that
+            // sells nothing in-app). Not clickable.
+            Text(
+                text = stringResource(R.string.p_upgrade_on_website),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 14.dp)
+            )
+        }
+        if (BuildConfig.PLAY_BILLING_ENABLED && (usage.showUpgrade || usage.showCompare)) {
             Row(
                 modifier = Modifier.padding(top = 14.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -413,6 +442,11 @@ private fun PlanStat(card: PlanCard, quota: UserQuota, locale: Locale) {
             label = stringResource(R.string.p_extras_left),
             fractionLeft = card.fractionLeft,
             caption = stringResource(R.string.p_of_a_day, formatCount(card.limit))
+        )
+
+        is PlanCard.Allowance -> MeterCard(
+            text = allowanceLeftText(card.allowance),
+            fractionUsed = card.allowance.usedFraction
         )
 
         is PlanCard.Unlimited -> StatCard(
@@ -605,6 +639,7 @@ private fun heardFromLabel(v: String) = stringResource(
 private fun rewriteStyleLabel(v: String) = stringResource(
     when (v) {
         "formal" -> R.string.a_mode_formal
+        "friendly" -> R.string.a_mode_friendly
         "standard" -> R.string.p_style_standard
         "shorter" -> R.string.a_mode_shorter
         "longer" -> R.string.a_mode_longer
@@ -640,12 +675,12 @@ private fun PreferencesSection(state: ProfileState, vm: ProfileViewModel) {
             vm.onChange(ProfileChange.RewriteStyle(it))
         }
 
-        val languages = remember(state.translateTo) {
+        val languageList = remember(state.translateTo) {
             val suggested = LanguageRepository.getSuggestedLanguages()
             val current = LanguageRepository.getLanguageByCode(state.translateTo)
-            (if (current != null && suggested.none { it.code == current.code }) suggested + current else suggested)
-                .map { it.code to it.name }
+            if (current != null && suggested.none { it.code == current.code }) suggested + current else suggested
         }
+        val languages = languageList.map { it.code to it.label() }
         SelectField(
             stringResource(R.string.p_translate_to),
             languages.labelOf(state.translateTo) ?: state.translateTo.replaceFirstChar { it.uppercase() },
@@ -683,8 +718,14 @@ private fun PrivacySection(state: ProfileState, vm: ProfileViewModel, context: C
     var confirmDelete by remember { mutableStateOf(false) }
     if (confirmDelete) {
         DeleteAccountDialog(
-            onDismiss = { confirmDelete = false },
-            onConfirm = {
+            provider = remember { vm.signInProvider() },
+            email = state.userEmail,
+            deleting = state.isDeleting,
+            error = state.deleteError,
+            onDismiss = { confirmDelete = false; vm.clearDeleteError() },
+            onDelete = vm::deleteAccount,
+            onReauthFailed = vm::onReauthFailed,
+            onEmailSupport = {
                 confirmDelete = false
                 emailSupport(context, deleteSubject, context.getString(R.string.p_no_email_app))
             }
@@ -700,10 +741,13 @@ private fun PrivacySection(state: ProfileState, vm: ProfileViewModel, context: C
             stringResource(R.string.p_consent_analytics_desc),
             consent.analytics
         ) { vm.onChange(ProfileChange.Analytics(it)) }
+        // Research use is never allowed under 18 (the server refuses it too): shown off and locked.
+        val researchLocked = state.profile.researchLocked
         InkSwitchRow(
             stringResource(R.string.p_consent_research),
-            stringResource(R.string.p_consent_research_desc),
-            consent.research
+            stringResource(if (researchLocked) R.string.p_consent_research_under_18 else R.string.p_consent_research_desc),
+            state.profile.shownResearch,
+            enabled = !researchLocked
         ) { vm.onChange(ProfileChange.Research(it)) }
         InkSwitchRow(
             stringResource(R.string.p_consent_marketing),
@@ -766,7 +810,7 @@ private fun emailSupport(context: Context, subject: String, noEmailMessage: Stri
 
 /** Small uppercase label over a group of settings: Writing, App, Account. */
 @Composable
-private fun GroupLabel(text: String) {
+internal fun GroupLabel(text: String) {
     Text(
         text.uppercase(),
         fontSize = 12.sp,
@@ -779,7 +823,7 @@ private fun GroupLabel(text: String) {
 
 /** A card of rows that open another screen. */
 @Composable
-private fun LinksCard(content: @Composable () -> Unit) {
+internal fun LinksCard(content: @Composable () -> Unit) {
     Column(
         Modifier
             .fillMaxWidth()
@@ -791,7 +835,7 @@ private fun LinksCard(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun LinkRow(text: String, description: String?, chevron: Boolean = true, onClick: () -> Unit) {
+internal fun LinkRow(text: String, description: String?, chevron: Boolean = true, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -821,39 +865,3 @@ private fun DangerButton(text: String, onClick: () -> Unit) {
     ) { Text(text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1) }
 }
 
-/**
- * The account is only deleted after typing DELETE: a second step, so it is never deleted by a
- * stray tap. The request then goes to support by email, as before.
- */
-@Composable
-private fun DeleteAccountDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
-    var typed by remember { mutableStateOf("") }
-    val word = stringResource(R.string.p_delete_word)
-    val ready = typed.trim().equals(word, ignoreCase = true)
-    val red = MaterialTheme.colorScheme.error
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = bw.panel,
-        title = { Text(stringResource(R.string.p_delete_title), color = bw.ink, fontWeight = FontWeight.SemiBold) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(stringResource(R.string.p_delete_body, word), color = bw.ink2, fontSize = 14.sp)
-                OutlinedTextField(
-                    value = typed,
-                    onValueChange = { typed = it },
-                    singleLine = true,
-                    placeholder = { Text(word, color = bw.ink3) },
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onConfirm, enabled = ready) {
-                Text(stringResource(R.string.p_delete_account), color = if (ready) red else bw.ink3, fontWeight = FontWeight.SemiBold)
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.s_cancel), color = bw.ink2) }
-        }
-    )
-}

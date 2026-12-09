@@ -1,164 +1,197 @@
-import CryptoKit
 import Foundation
 import StoreKit
 import YiglyCore
 
-/// Premium subscriptions with StoreKit 2.
+/// Premium subscriptions with StoreKit 2, for the price page (`PlansView`).
 ///
-/// The backend decides the plan (`free` / `paid` in Firestore), so a purchase
-/// only counts once the server has verified it. Each verified transaction's
-/// signed JWS goes to `POST /v1/billing/apple/verify`, an endpoint that does
-/// not exist yet (proposal: iOS/docs/ios-purchases.md). Until it does, a
-/// purchase shows as "waiting for the server", and the transaction is left
-/// unfinished so StoreKit delivers it again on the next launch and it syncs
-/// as soon as the endpoint ships.
+/// **Off until App Store Connect is ready:** nothing starts this while
+/// `AppConfig.inAppPurchasesEnabled` is false (MainTabView), so nothing is bought, listened for or
+/// sent. Turn the flag on only when the products exist in App Store Connect and the backend route
+/// `POST /v1/billing/apple/verify` is deployed (docs/billing/APP-STORE-BILLING.md).
+///
+/// The app never decides the plan. Every verified transaction's signed JWS goes to the server,
+/// which checks Apple's signature, the product and the `appAccountToken`, and gives Premium. A
+/// transaction is finished only after the server confirmed it; until then StoreKit delivers it
+/// again (next launch, `Transaction.updates`), so a purchase made while the server was down still
+/// arrives. StoreKit's own on-device check (`.verified`) only decides whether to send it at all.
 @MainActor
 final class PurchaseManager: ObservableObject {
-    /// Create these auto-renewing subscriptions in App Store Connect, in one
-    /// subscription group ("Yigly Premium").
-    static let productIDs = [
-        "com.kharagedition.yiglychecker.premium.monthly",
-        "com.kharagedition.yiglychecker.premium.yearly",
-    ]
-
-    enum SyncState: Equatable {
-        case idle
-        /// Paid in the App Store, but the backend hasn't confirmed it.
-        case waitingForServer
-        case synced
-        case failed(String)
+    /// What the page says after a purchase, restore or start-up sync.
+    enum Message: Equatable {
+        case premiumOn, restored, nothingToRestore, pending, otherAccount, tryLater, failed, signInFirst
     }
 
-    @Published private(set) var products: [Product] = []
-    @Published private(set) var isLoadingProducts = false
+    @Published private(set) var plans: [PlanChoice] = []
+    @Published private(set) var isLoading = false
+    /// The App Store returned no usable product (products not set up, offline, no Paid Apps agreement).
+    @Published private(set) var unavailable = false
     @Published private(set) var isPurchasing = false
-    /// Product IDs with an active, verified App Store entitlement.
-    @Published private(set) var activeProductIDs: Set<String> = []
-    @Published private(set) var syncState: SyncState = .idle
-    @Published var errorMessage: String?
+    @Published var message: Message?
+    /// Set each time the server confirms Premium, so Profile reloads the plan from the server.
+    @Published private(set) var confirmedAt: Date?
 
     private var api: APIClient?
     private var userID: String?
+    private var products: [String: Product] = [:]
     private var updatesTask: Task<Void, Never>?
 
     deinit { updatesTask?.cancel() }
 
-    var hasActiveSubscription: Bool { !activeProductIDs.isEmpty }
-
-    /// Call once after sign-in.
+    /// Call after sign-in, only when `AppConfig.inAppPurchasesEnabled`.
     func start(api: APIClient, userID: String?) {
+        guard AppConfig.inAppPurchasesEnabled else { return }
         self.api = api
         self.userID = userID
         guard updatesTask == nil else { return }
-        // Renewals, purchases from other devices, Ask to Buy approvals, refunds.
+        // Renewals, purchases on other devices, Ask to Buy approvals, refunds.
         updatesTask = Task { [weak self] in
             for await result in Transaction.updates {
-                await self?.handle(result)
+                _ = await self?.send(result)
             }
         }
-        Task {
-            await loadProducts()
-            await refreshEntitlements()
-        }
+        // Paid purchases the server has not confirmed yet (left unfinished on purpose).
+        Task { await syncUnfinished() }
     }
 
-    func loadProducts() async {
-        guard products.isEmpty else { return }
-        isLoadingProducts = true
-        defer { isLoadingProducts = false }
+    /// Signed out: forget the account so nothing is sent for it.
+    func stop() {
+        updatesTask?.cancel()
+        updatesTask = nil
+        api = nil
+        userID = nil
+    }
+
+    func loadPlans() async {
+        isLoading = true
+        defer { isLoading = false }
         do {
-            products = try await Product.products(for: Self.productIDs)
-                .sorted { $0.price < $1.price }
+            let found = try await Product.products(for: PremiumProducts.all)
+            products = Dictionary(found.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+            var store: [StoreProduct] = []
+            for product in found {
+                if let mapped = await Self.storeProduct(product) { store.append(mapped) }
+            }
+            // The storefront's locale, so the per-month figure reads like the App Store's own prices.
+            plans = PlanOffers.build(store, locale: found.first?.priceFormatStyle.locale ?? Locale.current)
+            unavailable = plans.isEmpty
         } catch {
-            errorMessage = "Couldn't load plans from the App Store. \(error.localizedDescription)"
+            plans = []
+            unavailable = true
         }
     }
 
-    func purchase(_ product: Product) async {
+    func buy(_ plan: PlanChoice) async {
+        guard let product = products[plan.productID] else { unavailable = true; return }
+        guard let userID, api != nil else { message = .signInFirst; return }
         isPurchasing = true
         defer { isPurchasing = false }
         do {
-            var options: Set<Product.PurchaseOption> = []
-            if let token = appAccountToken { options.insert(.appAccountToken(token)) }
-            switch try await product.purchase(options: options) {
+            let token = AppAccountToken.make(uid: userID)
+            switch try await product.purchase(options: [.appAccountToken(token)]) {
             case .success(let result):
-                await handle(result)
+                // Charged, but StoreKit could not verify it on the phone: the payment is safe and
+                // Restore (or the next launch) sends it again, so never "did not go through".
+                message = await send(result).map { $0 == .confirmed ? .premiumOn : Self.message(for: $0) } ?? .tryLater
             case .pending:
-                errorMessage = "Your purchase is waiting for approval (Ask to Buy)."
+                message = .pending
             case .userCancelled:
                 break
             @unknown default:
                 break
             }
         } catch {
-            errorMessage = error.localizedDescription
+            message = .failed
         }
     }
 
-    /// "Restore purchases": asks the App Store for this Apple ID's transactions.
+    /// "Restore purchase": asks the App Store for this Apple ID's transactions and sends them.
     func restore() async {
+        guard api != nil else { message = .signInFirst; return }
         do {
             try await AppStore.sync()
-            await refreshEntitlements()
         } catch StoreKitError.userCancelled {
+            return
         } catch {
-            errorMessage = error.localizedDescription
+            message = .tryLater
+            return
         }
-    }
-
-    func refreshEntitlements() async {
-        var active: Set<String> = []
+        var answers: [PurchaseConfirmation] = []
         for await result in Transaction.currentEntitlements {
-            guard case .verified(let transaction) = result,
-                  Self.productIDs.contains(transaction.productID),
-                  transaction.revocationDate == nil else { continue }
-            active.insert(transaction.productID)
-            // Re-send in case an earlier verify didn't reach the server.
-            await sendToServer(result, transaction: transaction)
+            if let answer = await send(result) { answers.append(answer) }
         }
-        activeProductIDs = active
+        if answers.contains(.confirmed) { message = .restored }
+        else if answers.contains(.otherAccount) { message = .otherAccount }
+        else if answers.contains(.tryLater) { message = .tryLater }
+        else { message = .nothingToRestore }
     }
 
     // MARK: - Private
 
-    private func handle(_ result: VerificationResult<Transaction>) async {
-        guard case .verified(let transaction) = result else {
-            // Failed StoreKit's on-device signature check: never unlock anything.
-            errorMessage = "The App Store couldn't verify this purchase."
-            return
+    private func syncUnfinished() async {
+        for await result in Transaction.unfinished {
+            _ = await send(result)
         }
-        guard Self.productIDs.contains(transaction.productID) else { return }
-        if transaction.revocationDate == nil {
-            activeProductIDs.insert(transaction.productID)
-        } else {
-            activeProductIDs.remove(transaction.productID)
-        }
-        await sendToServer(result, transaction: transaction)
     }
 
-    private func sendToServer(_ result: VerificationResult<Transaction>, transaction: Transaction) async {
-        guard let api else { return }
+    /// Sends one transaction to the server. Nil when it is not ours to send (failed StoreKit's
+    /// check, another product, signed out).
+    private func send(_ result: VerificationResult<Transaction>) async -> PurchaseConfirmation? {
+        // Failed StoreKit's on-device signature check: never sent, never unlocks anything.
+        guard case .verified(let transaction) = result,
+              PremiumProducts.all.contains(transaction.productID),
+              let api, let userID else { return nil }
         do {
             _ = try await api.verifyAppStorePurchase(signedTransaction: result.jwsRepresentation,
-                                                     appAccountToken: appAccountToken)
-            syncState = .synced
+                                                     appAccountToken: AppAccountToken.make(uid: userID))
             await transaction.finish()
-        } catch let error as APIError where error.isEndpointMissing {
-            syncState = .waitingForServer
+            confirmedAt = Date()
+            return .confirmed
         } catch {
-            syncState = .failed((error as? LocalizedError)?.errorDescription ?? error.localizedDescription)
+            let answer = PurchaseConfirmation.from(error)
+            // Only the server's final INVALID_TRANSACTION finishes it (StoreKit would deliver it forever
+            // otherwise). Never for "try later", which covers any other error.
+            if answer == .rejected { await transaction.finish() }
+            return answer
         }
     }
 
-    /// Ties App Store transactions to the Yigly account. Derived from the
-    /// Firebase uid (SHA-256, first 16 bytes, RFC 4122 v5-style bits) so the
-    /// backend can recompute it and check the transaction belongs to the caller.
-    private var appAccountToken: UUID? {
-        guard let userID else { return nil }
-        var bytes = Array(SHA256.hash(data: Data(userID.utf8)).prefix(16))
-        bytes[6] = (bytes[6] & 0x0F) | 0x50
-        bytes[8] = (bytes[8] & 0x3F) | 0x80
-        return UUID(uuid: (bytes[0], bytes[1], bytes[2], bytes[3], bytes[4], bytes[5], bytes[6], bytes[7],
-                           bytes[8], bytes[9], bytes[10], bytes[11], bytes[12], bytes[13], bytes[14], bytes[15]))
+    private static func message(for answer: PurchaseConfirmation) -> Message {
+        switch answer {
+        case .confirmed: return .premiumOn
+        case .otherAccount: return .otherAccount
+        case .rejected: return .failed
+        case .tryLater: return .tryLater
+        }
+    }
+
+    private static func storeProduct(_ product: Product) async -> StoreProduct? {
+        guard let info = product.subscription else { return nil }
+        let intro = info.introductoryOffer.map { offer in
+            IntroOffer(mode: mode(offer.paymentMode), displayPrice: offer.displayPrice, price: offer.price,
+                       period: period(offer.period), periodCount: offer.periodCount)
+        }
+        var eligible = false
+        if intro != nil { eligible = await info.isEligibleForIntroOffer }
+        return StoreProduct(id: product.id, displayPrice: product.displayPrice, price: product.price,
+                            currencyCode: product.priceFormatStyle.currencyCode,
+                            period: period(info.subscriptionPeriod), intro: intro, introEligible: eligible)
+    }
+
+    private static func period(_ p: Product.SubscriptionPeriod) -> BillingPeriod {
+        switch p.unit {
+        case .day: return BillingPeriod(amount: p.value, unit: .day)
+        case .week: return BillingPeriod(amount: p.value, unit: .week)
+        case .month: return BillingPeriod(amount: p.value, unit: .month)
+        case .year: return BillingPeriod(amount: p.value, unit: .year)
+        @unknown default: return BillingPeriod(amount: 0, unit: .day)
+        }
+    }
+
+    private static func mode(_ m: Product.SubscriptionOffer.PaymentMode) -> IntroOffer.Mode {
+        switch m {
+        case .freeTrial: return .freeTrial
+        case .payUpFront: return .payUpFront
+        default: return .payAsYouGo
+        }
     }
 }

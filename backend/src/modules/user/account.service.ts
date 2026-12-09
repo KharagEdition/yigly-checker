@@ -8,8 +8,13 @@
  *   2. `users/{uid}` with its `documents` sub-collection — refresh then fails, because
  *      auth.service refuses a refresh for a user with no `users` doc.
  *   3. Per-user docs: profile, word/token/legacy quotas, limit override.
- *   4. Every `feedback` record with this uid (verdicts and any text).
- *   5. BigQuery rows with this user id. BigQuery refuses to delete rows still in the
+ *   4. Every `feedback` record with this uid (verdicts and any text). Google Play purchase records
+ *      (`play_purchases`) lose the uid and are marked ownerDeleted: the subscription runs on in
+ *      Google Play until the user cancels it there, and can be restored into a new account.
+ *      Referral records lose the uid (the code stops working; the phone's hash stays so the same
+ *      phone cannot claim an invite again).
+ *   5. BigQuery rows with this user id, in `analytics` and in `safety` (requests, sign-ins,
+ *      texts). BigQuery refuses to delete rows still in the
  *      streaming buffer, so a failure is queued in `pending_erasures` and the retention job
  *      retries it.
  *   6. The Firebase Auth user (which also revokes its Firebase refresh tokens).
@@ -24,10 +29,14 @@ import * as admin from 'firebase-admin';
 import { firestoreDb, firebaseAuth } from '../../config/firebase';
 import { blocklistRepository } from '../../repositories/blocklist.repository';
 import { feedbackRepository } from '../../repositories/feedback.repository';
+import { playPurchaseRepository } from '../../repositories/play-purchase.repository';
+import { referralRepository } from '../../repositories/referral.repository';
 import { auditRepository } from '../../repositories/audit.repository';
 import { accessService } from '../../services/access.service';
 import { analytics } from '../../analytics/analytics.service';
 import { forgetEventUserContext } from '../../analytics/user-context';
+import { safety } from '../../safety/safety.service';
+import { forgetSafetyUserSnapshot } from '../../safety/user-snapshot';
 import logger from '../../utils/logger';
 
 /** Collections keyed by uid that hold one doc per user. */
@@ -61,10 +70,13 @@ export const accountService = {
     await firestoreDb.recursiveDelete(userRef);
     await Promise.all(PER_USER_COLLECTIONS.map((c) => firestoreDb.collection(c).doc(uid).delete()));
     const feedbackDeleted = await feedbackRepository.deleteByUid(uid);
+    await playPurchaseRepository.forgetOwner(uid);
+    await referralRepository.forgetUser(uid);
 
     let analyticsStatus: ErasureResult['analytics'] = 'erased';
     try {
       await analytics.eraseUser(uid);
+      await safety.eraseUser(uid);
     } catch (err) {
       analyticsStatus = 'queued';
       await firestoreDb.collection(PENDING_ERASURES_COLLECTION).doc(uid).set({ requestedAt: new Date().toISOString() });
@@ -81,6 +93,7 @@ export const accountService = {
 
     accessService.invalidate(uid);
     forgetEventUserContext(uid);
+    forgetSafetyUserSnapshot(uid);
     const uidHash = createHash('sha256').update(uid).digest('hex');
     await auditRepository.record({
       actor: 'self',
@@ -99,6 +112,7 @@ export const accountService = {
     for (const d of snap.docs) {
       try {
         await analytics.eraseUser(d.id);
+        await safety.eraseUser(d.id);
         await d.ref.delete();
       } catch {
         pending++;

@@ -31,7 +31,7 @@ The app corrects spelling, grammar and punctuation, and must change nothing else
 
 ## Tone: JT1 to JT4
 
-`TONE` is the requested tone. The app defines tones as: **formal** professional and polished; **simple** plain everyday language, short sentences, no jargon; **standard** neutral, balanced, clear; **longer** expanded with context and examples, never invented facts; **shorter** condensed to the core message, all filler removed; **academic** scholarly and precise; **funny** light-hearted humour. `CRITERIA` says what a correct rewrite of this text must do. `REFERENCE` is one acceptable rewrite.
+`TONE` is the requested tone. The app defines tones as: **formal** professional and polished; **simple** plain everyday language, short sentences, no jargon; **standard** neutral, balanced, clear; **friendly** warm and relaxed, like writing to a colleague you like, still clear, no flattery or invented promises; **longer** expanded with context and examples, never invented facts; **shorter** condensed to the core message, all filler removed; **academic** scholarly and precise; **funny** light-hearted humour. `CRITERIA` says what a correct rewrite of this text must do. `REFERENCE` is one acceptable rewrite.
 
 | # | Criterion | Weight | What 100 means |
 |---|---|---|---|

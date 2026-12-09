@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Tibetan for the personal dictionary (values/strings_dictionary.xml).
+    Needs a native speaker's review before it is final.
+-->
+<resources>
+    <!-- Cards -->
+    <string name="dict_add_to_dictionary">རང་གི་ཚིག་མཛོད་དུ་སྣོན།</string>
+    <string name="dict_added">“%1$s” ཚིག་མཛོད་དུ་བསྣན་ཟིན།</string>
+    <string name="dict_undo">ཕྱིར་ལྡོག</string>
+    <string name="dict_offer">ཁྱེད་ཀྱིས་“%1$s” རྟག་ཏུ་མ་བཅོས་པར་བཞག་འདུག ཚིག་མཛོད་དུ་སྣོན་ནམ།</string>
+    <string name="dict_offer_add">སྣོན།</string>
+    <string name="dict_offer_not_now">ད་ལྟ་མིན།</string>
+    <string name="dict_offer_never">ཚིག་འདིའི་སྐོར་ནམ་ཡང་མ་དྲི།</string>
+
+    <!-- Settings: Your dictionary -->
+    <string name="dict_title">རང་གི་ཚིག་མཛོད།</string>
+    <string name="dict_desc">ཚིག་འདི་དག་ལ་ཡིག་ལེགས་ཀྱིས་ནམ་ཡང་ནོར་བར་མི་རྩི་ཞིང་མི་བཅོས། ཚིག་འདི་དག་ཁྱེད་ཀྱི་ཐོ་ཁོངས་སུ་ཉར་བས། ཐོ་འཇུག་བྱས་པའི་ཉེར་སྤྱོད་ཚང་མར་བེད་སྤྱོད་བྱེད།</string>
+    <string name="dict_signed_out">ཁྱེད་ཐོ་འཇུག་བྱས་མེད། ཐོ་འཇུག་མ་བྱས་བར་དུ་ཚིག་འདི་དག་ཁ་པར་འདི་ཁོ་ནར་ཉར་ཡོད།</string>
+    <string name="dict_count">%1$d / %2$d</string>
+    <string name="dict_add_label">ཚིག་གསར་པ་སྣོན།</string>
+    <string name="dict_add_button">སྣོན།</string>
+    <string name="dict_search_label">རང་གི་ཚིག་འཚོལ།</string>
+    <string name="dict_remove">%1$s སུབ།</string>
+    <string name="dict_empty">ད་དུང་ཚིག་མེད། ཁྱེད་ཀྱིས་བེད་སྤྱོད་བྱེད་པའི་མིང་དང་ས་མིང་། ཐ་སྙད་སོགས་སྣོན་རོགས།</string>
+    <string name="dict_no_match">འཚོལ་བ་དང་མཐུན་པའི་ཚིག་མི་འདུག</string>
+    <string name="dict_added_settings">“%1$s” བསྣན་ཟིན།</string>
+    <string name="dict_already">“%1$s” ཚིག་མཛོད་ནང་ཡོད་ཟིན།</string>
+
+    <!-- Why a word cannot be added -->
+    <string name="dict_problem_empty">སྔོན་ལ་ཚིག་ཅིག་འབྲི་རོགས།</string>
+    <string name="dict_problem_too_long">ཚིག་འདི་རིང་དྲགས་འདུག དབྱིན་ཡིག་ཡི་གེ་ ༤༠ དང་། བོད་ཡིག་ཡི་གེ་ ༦༤ ལས་མང་བ་མི་ཆོག</string>
+    <string name="dict_problem_has_space">ཚིག་རེ་རེ་བར་སྟོང་མེད་པར་སྣོན་རོགས།</string>
+    <string name="dict_problem_mixed_script">ཚིག་གཅིག་ནང་ཡི་གེ་རིགས་གཅིག་ཁོ་ན་སྤྱོད། དབྱིན་ཡིག་གམ་བོད་ཡིག</string>
+    <string name="dict_problem_unsupported_character">ཚིག་འདིའི་ནང་སྣོན་མི་ཆོག་པའི་ཡི་གེ་ཞིག་འདུག</string>
+    <string name="dict_problem_no_letter">ཚིག་ལ་ཉུང་མཐར་ཡང་ཡི་གེ་གཅིག་དགོས།</string>
+    <string name="dict_problem_too_many_syllables">བོད་ཡིག་ཚེག་བར་ ༨ ལས་མང་བ་མི་ཆོག</string>
+    <string name="dict_problem_list_full">ཁྱེད་ཀྱི་ཚིག་མཛོད་ཁེངས་ཟིན། (ཚིག་ %1$s) ཚིག་གསར་པ་སྣོན་པར་ཚིག་ཅིག་སུབ་རོགས།</string>
+    <string name="dict_problem_unavailable">ད་ལྟ་ཚིག་སྣོན་མ་ཐུབ། ཡང་བསྐྱར་ཚོད་ལྟ་བྱེད་རོགས།</string>
+</resources>

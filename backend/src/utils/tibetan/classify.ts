@@ -6,10 +6,11 @@
  */
 
 import type { GrammarCorrection, IssueType } from '../../types';
-import { HONORIFIC_PAIRS } from './honorifics';
+import { HONORIFIC_PAIRS, HUMBLE_PAIRS } from './honorifics';
 import { DEPENDENT_FORMS, detectParticleErrors, explainParticle } from './particles';
 import { finalClass, isOpen } from './syllables';
 import { diffWords, type RawEdit } from './word-diff';
+import { detectRuleFindings } from './engine';
 
 const strip = (s: string): string => s.replace(/[་༌\s།༎]/g, '');
 const countOf = (s: string, ch: string): number => [...s].filter((c) => c === ch).length;
@@ -25,6 +26,8 @@ const RECOGNISED_ONLY: ReadonlyArray<readonly [string, string]> = [
 ];
 
 const HONORIFICS = [...HONORIFIC_PAIRS, ...RECOGNISED_ONLY].map(([plain, honorific]) => ({ plain: syllablesOf(plain), honorific: syllablesOf(honorific) }));
+/** The writer's own giving / saying to a respected person: plain -> humble (སྤྲད -> ཕུལ). */
+const HUMBLES = HUMBLE_PAIRS.map(([plain, humble]) => ({ plain: syllablesOf(plain), humble: syllablesOf(humble) }));
 
 /** Same word, ignoring the past-tense ས a model may add or drop (གསུང / གསུངས). */
 const sameWord = (a: string, b: string): boolean => a === b || a.replace(/ས$/, '') === b.replace(/ས$/, '');
@@ -75,6 +78,14 @@ export function classifyEdit(edit: RawEdit, text: string): Classification {
     }
   }
 
+  // 2b. Any other rule of the engine (verbs, case, spelling, honorifics …) that would make this same change:
+  // its reason is the explanation. A "possible issue" rule counts when one of its options is what was written.
+  for (const f of detectRuleFindings(text)) {
+    if (f.ruleId === 'CASE-01' || !(f.start < edit.end && f.end > edit.start)) continue;
+    const wanted = (f.action === 'flag' && f.options?.length ? f.options : [f.replacement]).map(strip).filter(Boolean);
+    if (wanted.some((w) => r.includes(w))) return { type: f.type, subtype: f.subtype, explanation: f.explanation, rule: true };
+  }
+
   // 3. A plain word replaced by its honorific.
   const oSyl = syllablesOf(edit.original);
   const rSyl = syllablesOf(edit.replacement);
@@ -83,6 +94,15 @@ export function classifyEdit(edit: RawEdit, text: string): Classification {
     if (findRun(oSyl, h.plain) >= 0 && at >= 0) {
       const used = rSyl.slice(at, at + h.honorific.length).join('་'); // the form actually written
       return { type: 'honorific', subtype: 'honorific_mismatch', explanation: `Use the honorific ${used} instead of ${h.plain.join('་')} when speaking about or to a respected person.`, rule: true };
+    }
+  }
+
+  // 3a. A plain word replaced by its humble form (the writer towards a respected person).
+  for (const h of HUMBLES) {
+    const at = findRun(rSyl, h.humble);
+    if (findRun(oSyl, h.plain) >= 0 && at >= 0) {
+      const used = rSyl.slice(at, at + h.humble.length).join('་');
+      return { type: 'honorific', subtype: 'honorific_mismatch', explanation: `Use the humble ${used} instead of ${h.plain.join('་')} for your own action towards a respected person.`, rule: true };
     }
   }
 
@@ -123,12 +143,20 @@ function sharedLetters(original: string, replacement: string): number {
   return letters.length ? kept / letters.length : 1;
 }
 
-const isDependent = (s: string): boolean => {
-  const syllables = syllablesOf(s.replace(/[།s]/g, ''));
+/** Only particles/suffixes? (Shad and whitespace are ignored; audit 2026-11-17 API-9 fixed `[།s]`.) Exported for tests. */
+export const isDependent = (s: string): boolean => {
+  const syllables = syllablesOf(s.replace(/[།\s]/g, ''));
   return syllables.length > 0 && syllables.every((x) => DEPENDENT_FORMS.has(x));
 };
 
 /** Does this change swap a plain word for its honorific (single or multi-syllable)? */
+/**
+ * Is the text between two edits a tsheg, optionally followed by one syllable and a tsheg (no shad, no
+ * whitespace)? Audit 2026-11-17 API-9: the class was `[^་།s]`, which let a space through and refused
+ * the letter "s". Exported for tests.
+ */
+export const isOneSyllableGap = (gap: string): boolean => /^་([^་།\s]+་)?$/.test(gap);
+
 const hasHonorificPair = (original: string, replacement: string): boolean => {
   const o = syllablesOf(original);
   const r = syllablesOf(replacement);
@@ -150,7 +178,7 @@ function mergeRelatedEdits(text: string, edits: RawEdit[]): RawEdit[] {
       // ...but a particle that was already wrong after the ORIGINAL word is a mistake of its own
       const ownMistake = detectParticleErrors(text).some((i) => i.start < edit.end && i.end > edit.start);
       const followsWord = gap === '་' && isDependent(edit.original) && isDependent(edit.replacement) && !isDependent(prev.original) && !ownMistake;
-      const oneHonorific = /^་([^་།s]+་)?$/.test(gap) && !hasHonorificPair(prev.original, prev.replacement) && !hasHonorificPair(edit.original, edit.replacement) && hasHonorificPair(merged.original, merged.replacement);
+      const oneHonorific = isOneSyllableGap(gap) && !hasHonorificPair(prev.original, prev.replacement) && !hasHonorificPair(edit.original, edit.replacement) && hasHonorificPair(merged.original, merged.replacement);
       if (followsWord || oneHonorific) {
         out[out.length - 1] = merged;
         continue;

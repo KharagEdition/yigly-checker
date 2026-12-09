@@ -7,16 +7,21 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import type { ToneType } from "@/lib/api-types";
-import { useT, type MessageKey } from "@/lib/i18n";
+import { useLocale, useT, type MessageKey } from "@/lib/i18n";
 import { toneHint } from "@/lib/tone-hint";
 import { scoreWriting } from "@/lib/writing-scores";
-import { formatNumber } from "@/lib/words";
+import { localNumber } from "@/lib/numbers";
 import { FeedbackThumbs, ReportCheck, WrongSuggestion } from "@/components/feedback/FeedbackThumbs";
 import type { FeedbackTarget } from "@/lib/feedback";
-import { ErrorNote, isTibetan } from "./common";
-import type { ReviewIssue, useReview } from "./useReview";
+import type { Dictionary, Rejected } from "@/lib/dictionary-store";
+import { DICTIONARY_LIMITS, shouldOffer, wordFromSpan } from "../../../../../shared/basic-check/dictionary";
+import { ErrorNote, isTibetan, localTime } from "./common";
+import { pendingOutputText, type ReviewIssue, type useReview } from "./useReview";
 
 type Review = ReturnType<typeof useReview>;
+
+/** What the line above the cards says after an add: "Added X · Undo", or why X was not added. */
+type DictionaryNote = { kind: "added"; word: string; dropped: ReviewIssue[] } | { kind: "refused"; word: string; problem: Rejected["problem"] };
 type Filter = "all" | "correctness" | "clarity";
 
 const TYPE_KEY: Record<ReviewIssue["type"], MessageKey> = {
@@ -31,13 +36,15 @@ export const TONE_KEY: Record<ToneType, MessageKey> = {
   formal: "editor.tone.formal",
   simple: "editor.tone.simple",
   standard: "editor.tone.standard",
+  friendly: "editor.tone.friendly",
   shorter: "editor.tone.shorter",
   longer: "editor.tone.longer",
   academic: "editor.tone.academic",
   funny: "editor.tone.funny",
 };
 
-function Change({ issue }: { issue: ReviewIssue }) {
+/** "teh → the", "Add …" or "Remove …" (also used by selection assist's Fix cards). */
+export function Change({ issue }: { issue: Pick<ReviewIssue, "original" | "suggestion"> }) {
   const t = useT();
   const bo = isTibetan(issue.original + issue.suggestion);
   if (!issue.original) {
@@ -72,6 +79,7 @@ export function ReviewPanel({
   autoOff = false,
   documentId,
   documentTitle,
+  dictionary,
 }: {
   review: Review;
   docText: string;
@@ -81,10 +89,41 @@ export function ReviewPanel({
   /** The saved document being edited, for the full report (1.5). */
   documentId?: string | null;
   documentTitle?: string;
+  /** The personal dictionary: "Add to dictionary" on cards, and the offer after repeated Dismiss. */
+  dictionary?: Dictionary;
 }) {
-  const t = useT();
-  const { issues, activeId, setActiveId, status, error, tooLong, checkedAt, lastCheck, accept, acceptAll, dismiss, checkNow, paragraphOf, reportedSuggestions } = review;
+  const { t, locale } = useLocale();
+  const { issues, activeId, setActiveId, status, error, tooLong, checkedAt, aiUnavailable, aiBackAt, lastCheck, accept, acceptAll, dismiss, checkNow, paragraphOf, reportedSuggestions, dropTouching, restore } = review;
   const [filter, setFilter] = useState<Filter>("all");
+  const [note, setNote] = useState<DictionaryNote | null>(null);
+  // Dismissals are counted per document (its id, never its text); an unsaved draft is one "document".
+  const textKey = documentId ? `doc:${documentId}` : "draft";
+
+  /** The word a card would add, or null (not one word, or no dictionary here). */
+  const wordOf = (issue: ReviewIssue) => (dictionary ? wordFromSpan(issue.original) : null);
+
+  const addWord = (word: string, viaOffer = false) => {
+    if (!dictionary) return;
+    const rejected = viaOffer ? dictionary.answerOffer(word, "add") : dictionary.add([word]);
+    if (rejected.length) {
+      setNote({ kind: "refused", word, problem: rejected[0].problem });
+      return;
+    }
+    setNote({ kind: "added", word, dropped: dropTouching([word]) });
+  };
+
+  const undoAdd = () => {
+    if (note?.kind !== "added" || !dictionary) return;
+    dictionary.remove([note.word]);
+    restore(note.dropped);
+    setNote(null);
+  };
+
+  /** Dismiss and "Wrong suggestion" count towards the offer to add the word; Accept never does. */
+  const noteDismissed = (issue: ReviewIssue) => {
+    const word = wordOf(issue);
+    if (word && dictionary) dictionary.noteDismissal(word, textKey);
+  };
   const [, tick] = useState(0);
   const activeRef = useRef<HTMLDivElement | null>(null);
 
@@ -106,6 +145,8 @@ export function ReviewPanel({
     clarity: issues.filter((i) => i.kind === "clarity").length,
   };
   const shown = filter === "all" ? issues : issues.filter((i) => i.kind === filter);
+  /** What "Accept all" applies: possible issues are left for the user to decide one by one. */
+  const sure = shown.filter((i) => !i.possible);
 
   const since = () => {
     if (!checkedAt) return "";
@@ -114,11 +155,20 @@ export function ReviewPanel({
     return t("editor.checkedAgo", { n: Math.round(s / 60) });
   };
   const statusText =
-    status === "checking" ? t("editor.checking") : status === "waiting" ? t("editor.waiting") : since() || (autoOff ? t("editor.autoOff") : "");
+    status === "checking"
+      ? t("editor.checking")
+      : status === "waiting"
+        ? t("editor.waiting")
+        : aiUnavailable
+          ? aiBackAt && localTime(aiBackAt, locale)
+            ? t("editor.fairUseRules", { time: localTime(aiBackAt, locale) })
+            : t("editor.aiUnavailable")
+          : since() || (autoOff ? t("editor.autoOff") : "");
   const tibetan = isTibetan(docText);
   // Feedback on the check, whatever it found — also "No suggestions", after Accept all, and
   // after Check now when nothing new was sent (then there is no request id).
-  const pendingText = issues.map((i) => `${i.type}: "${i.original}" → "${i.suggestion}"`).join("\n") || "(no suggestions)";
+  // Instant (rules) suggestions are not the AI's output: left out of the feedback (pendingOutputText).
+  const pendingText = pendingOutputText(issues);
   const document = { documentId: documentId ?? undefined, documentTitle: documentTitle || undefined };
   const thumbsTarget: FeedbackTarget = { feature: "grammar", inputText: docText, outputText: pendingText, ...lastCheck, ...document };
   const reportTarget: FeedbackTarget = { ...thumbsTarget, inputText: docText };
@@ -134,11 +184,11 @@ export function ReviewPanel({
     <div>
       <div className="yg-scores" aria-label={t("editor.scores")}>
         <div className="yg-score" title={t("editor.correctness.help")}>
-          <b>{scores.correctness ?? "—"}</b>
+          <b>{scores.correctness === null ? "—" : localNumber(locale, scores.correctness)}</b>
           <span>{t("editor.correctness")}</span>
         </div>
         <div className="yg-score" title={t("editor.clarity.help")}>
-          <b>{scores.clarity ?? "—"}</b>
+          <b>{scores.clarity === null ? "—" : localNumber(locale, scores.clarity)}</b>
           <span>{t("editor.clarity")}</span>
         </div>
       </div>
@@ -162,7 +212,21 @@ export function ReviewPanel({
       </div>
 
       <ErrorNote error={error} />
-      {tooLong > 0 && <p className="yg-scope warn">{t("editor.paragraphTooLong", { n: formatNumber(tooLong) })}</p>}
+      {tooLong > 0 && <p className="yg-scope warn">{t("editor.paragraphTooLong", { n: localNumber(locale, tooLong) })}</p>}
+      {note && (
+        <p className={`yg-scope${note.kind === "refused" ? " warn" : ""}`} role="status">
+          {note.kind === "added" ? (
+            <>
+              {t("dictionary.added", { word: note.word })} ·{" "}
+              <button type="button" className="yg-link" onClick={undoAdd}>
+                {t("dictionary.undo")}
+              </button>
+            </>
+          ) : (
+            t("dictionary.notAdded", { word: note.word, problem: t(`dictionary.problem.${note.problem}` as MessageKey, { max: localNumber(locale, dictionary?.limit ?? DICTIONARY_LIMITS.defaultMaxWords) }) })
+          )}
+        </p>
+      )}
 
       {issues.length === 0 ? (
         <div className="yg-good">
@@ -185,7 +249,7 @@ export function ReviewPanel({
           <div className="yg-chips" role="group" aria-label={t("editor.filter")}>
             {(["all", "correctness", "clarity"] as Filter[]).map((f) => (
               <button key={f} type="button" className="yg-chip" aria-pressed={filter === f} onClick={() => setFilter(f)}>
-                {t(f === "all" ? "editor.all" : f === "correctness" ? "editor.correctness" : "editor.clarity")} <span className="n">{counts[f]}</span>
+                {t(f === "all" ? "editor.all" : f === "correctness" ? "editor.correctness" : "editor.clarity")} <span className="n">{localNumber(locale, counts[f])}</span>
               </button>
             ))}
           </div>
@@ -194,14 +258,16 @@ export function ReviewPanel({
               {t("editor.suggestionCount", { n: shown.length })}
               {feedbackRow}
             </span>
-            {shown.length > 1 && (
-              <button type="button" className="yg-btn sm pri" onClick={() => acceptAll(shown.map((i) => i.id))}>
-                {t("editor.acceptAll", { n: shown.length })}
+            {sure.length > 1 && (
+              <button type="button" className="yg-btn sm pri" onClick={() => acceptAll(sure.map((i) => i.id))}>
+                {t("editor.acceptAll", { n: sure.length })}
               </button>
             )}
           </div>
           {shown.map((issue) => {
             const open = issue.id === activeId;
+            const word = wordOf(issue);
+            const offer = !!word && !!dictionary && shouldOffer(dictionary.offers, word);
             const title = !issue.original
               ? t("editor.addQuoted", { text: issue.suggestion })
               : issue.original.length > 40
@@ -212,24 +278,62 @@ export function ReviewPanel({
                 <button type="button" className="yg-card-h" aria-expanded={open} onClick={() => setActiveId(open ? null : issue.id)}>
                   <span className={`yg-dot${issue.kind === "clarity" ? " clarity" : ""}`} aria-hidden />
                   <span className={`yg-card-w${isTibetan(issue.original) ? " yg-bo" : ""}`}>{title}</span>
-                  <span className="yg-card-t">{t(TYPE_KEY[issue.type] ?? "editor.type.grammar")}</span>
+                  <span className="yg-card-t">{issue.possible ? t("editor.possible") : t(TYPE_KEY[issue.type] ?? "editor.type.grammar")}</span>
                 </button>
                 {open && (
                   <div className="yg-card-x">
-                    <Change issue={issue} />
+                    {!issue.possible && <Change issue={issue} />}
                     {issue.explanation && <p className="yg-why">{issue.explanation}</p>}
+                    {offer && word && dictionary && (
+                      <div className="yg-offer" role="group" aria-label={t("dictionary.add")}>
+                        <p className="yg-why">{t("dictionary.offer", { word })}</p>
+                        <div className="yg-row">
+                          <button type="button" className="yg-btn sm pri" onClick={() => addWord(word, true)}>
+                            {t("dictionary.offer.add")}
+                          </button>
+                          <button type="button" className="yg-btn sm" onClick={() => dictionary.answerOffer(word, "not_now")}>
+                            {t("dictionary.offer.notNow")}
+                          </button>
+                          <button type="button" className="yg-btn sm" onClick={() => dictionary.answerOffer(word, "never")}>
+                            {t("dictionary.offer.never")}
+                          </button>
+                        </div>
+                      </div>
+                    )}
                     <div className="yg-row">
-                      <button type="button" className="yg-btn pri" onClick={() => accept(issue.id)}>
-                        {t("editor.accept")}
+                      {issue.possible ? (
+                        // A rule is unsure: one button per option; the text changes only if the user picks one.
+                        (issue.options ?? []).map((option) => (
+                          <button key={option} type="button" className={`yg-btn${isTibetan(option) ? " yg-bo" : ""}`} onClick={() => accept(issue.id, option)}>
+                            {option}
+                          </button>
+                        ))
+                      ) : (
+                        <button type="button" className="yg-btn pri" onClick={() => accept(issue.id)}>
+                          {t("editor.accept")}
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        className="yg-btn"
+                        onClick={() => {
+                          noteDismissed(issue);
+                          dismiss(issue.id);
+                        }}
+                      >
+                        {issue.possible ? t("editor.keep") : t("editor.dismiss")}
                       </button>
-                      <button type="button" className="yg-btn" onClick={() => dismiss(issue.id)}>
-                        {t("editor.dismiss")}
-                      </button>
+                      {word && !offer && (
+                        <button type="button" className="yg-btn" onClick={() => addWord(word)}>
+                          {t("dictionary.add")}
+                        </button>
+                      )}
                       <span className="yg-spacer" />
                       <WrongSuggestion
                         className="yg-link"
                         target={{ feature: "grammar", ...issue.check, inputText: paragraphOf(issue.id) }}
                         suggestion={{ original: issue.original, replacement: issue.suggestion, type: issue.type }}
+                        onSent={() => noteDismissed(issue)}
                       />
                     </div>
                   </div>

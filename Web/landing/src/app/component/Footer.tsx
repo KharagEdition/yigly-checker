@@ -3,12 +3,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { PUBLISHER, PRIVACY_URL, TERMS_URL, SUPPORT_EMAIL } from "@/lib/site";
-import { APP_STORE_URL, PLAY_STORE_URL } from "@/lib/config";
-import { TOOLS } from "@/data/tools";
-import { useT, type MessageKey } from "@/lib/i18n";
+import { APP_STORE_URL, PLAY_STORE_URL, WINDOWS_DOWNLOAD_URL } from "@/lib/config";
+import { TOOLS, toolNameKey } from "@/data/tools";
+import { useLocale, type MessageKey } from "@/lib/i18n";
+import { BUILD_DATE } from "@/lib/build-date";
+import { formatDate } from "@/lib/dates";
 
 // Only real destinations: footer links are internal links search engines follow.
-// Tool names (TOOLS) stay in English to match the English-only tool pages.
+// Tool names follow the language; the tool pages' long copy is English only (they say so in Tibetan).
 const PRODUCT_LINKS: { href: string; label: MessageKey }[] = [
   { href: "/#features", label: "footer.features" },
   { href: "/#how-it-works", label: "footer.howItWorks" },
@@ -19,8 +21,10 @@ const PRODUCT_LINKS: { href: string; label: MessageKey }[] = [
 
 const linkClass = "text-foreground-secondary hover:text-primary transition-colors text-sm";
 
-const Footer = () => {
-  const t = useT();
+const Footer = ({ buildDate = BUILD_DATE }: { buildDate?: string }) => {
+  const { t, locale } = useLocale();
+  // UTC, so the date is the same for every visitor.
+  const updated = buildDate ? formatDate(buildDate, locale, "full", { timeZone: "UTC" }) : "";
   const currentYear = new Date().getFullYear();
   const hasAppStore = APP_STORE_URL.startsWith("http");
 
@@ -56,10 +60,10 @@ const Footer = () => {
               {t("footer.freeTools")}
             </h3>
             <ul className="space-y-3">
-              {TOOLS.map((t) => (
-                <li key={t.slug}>
-                  <Link href={`/${t.slug}`} className={linkClass}>
-                    {t.name}
+              {TOOLS.map((tool) => (
+                <li key={tool.slug}>
+                  <Link href={`/${tool.slug}`} className={linkClass}>
+                    {t(toolNameKey(tool.slug))}
                   </Link>
                 </li>
               ))}
@@ -100,6 +104,13 @@ const Footer = () => {
                   </a>
                 </li>
               )}
+              {WINDOWS_DOWNLOAD_URL && (
+                <li>
+                  <a href={WINDOWS_DOWNLOAD_URL} rel="noopener" data-cta="windows_download" data-cta-location="footer" className={linkClass}>
+                    {t("footer.windows")}
+                  </a>
+                </li>
+              )}
               <li>
                 <Link href="/writing" className={linkClass}>
                   {t("footer.webEditor")}
@@ -134,15 +145,31 @@ const Footer = () => {
                   {t("footer.terms")}
                 </a>
               </li>
+              <li>
+                {/* Credits the open data and code the site ships (GeoNames CC BY 4.0 needs it). */}
+                <a href="/THIRD-PARTY-NOTICES.txt" className={linkClass}>
+                  {t("footer.notices")}
+                </a>
+              </li>
+              <li>
+                <Link href="/delete-account" className={linkClass}>
+                  {t("profile.delete")}
+                </Link>
+              </li>
             </ul>
           </div>
         </div>
 
         {/* Bottom Bar */}
         <div className="mt-12 pt-8 border-t border-border">
-          <p className="text-sm text-foreground-tertiary text-center md:text-left">
-            {t("footer.copyright", { year: currentYear, publisher: PUBLISHER.name })}
-          </p>
+          <div className="flex flex-col md:flex-row md:justify-between gap-2 text-sm text-foreground-tertiary text-center md:text-left">
+            <p>{t("footer.copyright", { year: currentYear, publisher: PUBLISHER.name })}</p>
+            {updated && (
+              <p data-testid="last-updated">
+                <time dateTime={buildDate}>{t("footer.lastUpdated", { date: updated })}</time>
+              </p>
+            )}
+          </div>
         </div>
       </div>
     </footer>

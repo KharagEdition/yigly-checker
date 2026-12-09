@@ -1,0 +1,968 @@
+{
+ "raw": {
+  "chosenOnDev": {
+   "features": "all features",
+   "jackknife": true,
+   "epochs": 6,
+   "devF1": 91.5
+  },
+  "dev": {
+   "base": {
+    "f1": 90.39,
+    "f1ParticlesNormalised": 91.89,
+    "sentencesRight": 59.21,
+    "precision": 90.11,
+    "recall": 90.66
+   },
+   "learnedByEpoch": {
+    "context only": {
+     "1": 90.85,
+     "2": 90.97,
+     "3": 91,
+     "4": 91,
+     "5": 91.02,
+     "6": 90.97,
+     "7": 90.97,
+     "8": 90.96
+    },
+    "context only, jackknife": {
+     "1": 91,
+     "2": 91.2,
+     "3": 91.22,
+     "4": 91.26,
+     "5": 91.26,
+     "6": 91.28,
+     "7": 91.29,
+     "8": 91.28
+    },
+    "context + dictionary cut": {
+     "1": 90.94,
+     "2": 91.09,
+     "3": 91.15,
+     "4": 91.22,
+     "5": 91.25,
+     "6": 91.21,
+     "7": 91.19,
+     "8": 91.16
+    },
+    "context + dictionary cut, jackknife": {
+     "1": 91.13,
+     "2": 91.37,
+     "3": 91.41,
+     "4": 91.49,
+     "5": 91.47,
+     "6": 91.49,
+     "7": 91.49,
+     "8": 91.47
+    },
+    "all features": {
+     "1": 91.03,
+     "2": 91.14,
+     "3": 91.15,
+     "4": 91.22,
+     "5": 91.17,
+     "6": 91.21,
+     "7": 91.23,
+     "8": 91.21
+    },
+    "all features, jackknife": {
+     "1": 91.25,
+     "2": 91.38,
+     "3": 91.45,
+     "4": 91.47,
+     "5": 91.45,
+     "6": 91.5,
+     "7": 91.48,
+     "8": 91.46
+    }
+   }
+  },
+  "test": {
+   "base": {
+    "f1": 90.27,
+    "f1ParticlesNormalised": 91.83,
+    "sentencesRight": 58.45,
+    "precision": 90.02,
+    "recall": 90.52
+   },
+   "baseAsSyllableCuts": {
+    "f1": 90.27,
+    "f1ParticlesNormalised": 91.83,
+    "sentencesRight": 58.45,
+    "precision": 90.02,
+    "recall": 90.52
+   },
+   "learned": {
+    "f1": 91.39,
+    "f1ParticlesNormalised": 92.87,
+    "sentencesRight": 61.66,
+    "precision": 91.15,
+    "recall": 91.64
+   },
+   "learnedUnpruned": 91.38
+  },
+  "model": {
+   "full": {
+    "features": 567051,
+    "gzipKB": 3542.2
+   },
+   "chosen": {
+    "features": 465452,
+    "gzipKB": 2932
+   },
+   "pruneBelow": 0.5,
+   "pruningOnDev": [
+    {
+     "pruneBelow": 0,
+     "features": 567051,
+     "gzipKB": 3542.2,
+     "devF1": 91.5
+    },
+    {
+     "pruneBelow": 0.5,
+     "features": 465452,
+     "gzipKB": 2932,
+     "devF1": 91.46
+    },
+    {
+     "pruneBelow": 1,
+     "features": 221945,
+     "gzipKB": 1484.5,
+     "devF1": 91.37
+    },
+    {
+     "pruneBelow": 2,
+     "features": 81930,
+     "gzipKB": 561.9,
+     "devF1": 91.01
+    },
+    {
+     "pruneBelow": 4,
+     "features": 7621,
+     "gzipKB": 53.6,
+     "devF1": 88.41
+    },
+    {
+     "pruneBelow": 8,
+     "features": 310,
+     "gzipKB": 2.6,
+     "devF1": 63.83
+    },
+    {
+     "pruneBelow": 16,
+     "features": 3,
+     "gzipKB": 0.1,
+     "devF1": 2.28
+    },
+    {
+     "pruneBelow": 32,
+     "features": 0,
+     "gzipKB": 0,
+     "devF1": 2.26
+    }
+   ]
+  },
+  "speedMsPer1000Chars": {
+   "base": 0.139,
+   "learned": 1.251
+  },
+  "errorsLeft": {
+   "byKind": {
+    "other compound": {
+     "missedCut": 2715,
+     "missedJoin": 3098
+    },
+    "la-don / ablative": {
+     "missedCut": 393,
+     "missedJoin": 646
+    },
+    "negation + verb": {
+     "missedCut": 167,
+     "missedJoin": 111
+    },
+    "genitive / ergative": {
+     "missedCut": 18,
+     "missedJoin": 106
+    },
+    "verb + auxiliary": {
+     "missedCut": 116,
+     "missedJoin": 159
+    },
+    "connective / topic": {
+     "missedCut": 122,
+     "missedJoin": 107
+    },
+    "nominaliser": {
+     "missedCut": 102,
+     "missedJoin": 94
+    },
+    "plural ཚོ / རྣམས": {
+     "missedCut": 14,
+     "missedJoin": 27
+    }
+   },
+   "top": [
+    {
+     "gold": "gold cuts",
+     "kind": "connective / topic",
+     "pair": "དེ་ནི",
+     "count": 56
+    },
+    {
+     "gold": "gold joins",
+     "kind": "la-don / ablative",
+     "pair": "ནང་དུ",
+     "count": 26
+    },
+    {
+     "gold": "gold cuts",
+     "kind": "la-don / ablative",
+     "pair": "ཡིན་ན",
+     "count": 22
+    },
+    {
+     "gold": "gold joins",
+     "kind": "la-don / ablative",
+     "pair": "དེ་ལ",
+     "count": 22
+    },
+    {
+     "gold": "gold cuts",
+     "kind": "la-don / ablative",
+     "pair": "པ་ན",
+     "count": 21
+    },
+    {
+     "gold": "gold joins",
+     "kind": "la-don / ablative",
+     "pair": "ཆེད་དུ",
+     "count": 21
+    },
+    {
+     "gold": "gold joins",
+     "kind": "la-don / ablative",
+     "pair": "མཉམ་དུ",
+     "count": 20
+    },
+    {
+     "gold": "gold cuts",
+     "kind": "la-don / ablative",
+     "pair": "ཐོག་ནས",
+     "count": 19
+    },
+    {
+     "gold": "gold joins",
+     "kind": "la-don / ablative",
+     "pair": "བྱས་ནས",
+     "count": 18
+    },
+    {
+     "gold": "gold cuts",
+     "kind": "la-don / ablative",
+     "pair": "དེ་ལས",
+     "count": 17
+    },
+    {
+     "gold": "gold joins",
+     "kind": "la-don / ablative",
+     "pair": "ནང་ལ",
+     "count": 17
+    },
+    {
+     "gold": "gold cuts",
+     "kind": "verb + auxiliary",
+     "pair": "བྱེད་རྒྱུ",
+     "count": 16
+    },
+    {
+     "gold": "gold joins",
+     "kind": "la-don / ablative",
+     "pair": "བཤད་ན",
+     "count": 16
+    },
+    {
+     "gold": "gold cuts",
+     "kind": "other compound",
+     "pair": "ཁྱེད་རང",
+     "count": 15
+    },
+    {
+     "gold": "gold joins",
+     "kind": "la-don / ablative",
+     "pair": "ཡང་ན",
+     "count": 15
+    },
+    {
+     "gold": "gold joins",
+     "kind": "connective / topic",
+     "pair": "དེ་ནི",
+     "count": 15
+    },
+    {
+     "gold": "gold cuts",
+     "kind": "other compound",
+     "pair": "དེ་འདྲ",
+     "count": 15
+    },
+    {
+     "gold": "gold cuts",
+     "kind": "other compound",
+     "pair": "དཔེ་ཡག",
+     "count": 15
+    },
+    {
+     "gold": "gold cuts",
+     "kind": "other compound",
+     "pair": "ཆུང་གཏེ",
+     "count": 15
+    },
+    {
+     "gold": "gold joins",
+     "kind": "la-don / ablative",
+     "pair": "པོ་ན",
+     "count": 14
+    },
+    {
+     "gold": "gold joins",
+     "kind": "other compound",
+     "pair": "དྷེ་བཟང",
+     "count": 14
+    },
+    {
+     "gold": "gold cuts",
+     "kind": "la-don / ablative",
+     "pair": "ཆེད་དུ",
+     "count": 13
+    },
+    {
+     "gold": "gold cuts",
+     "kind": "la-don / ablative",
+     "pair": "ཡོད་ན",
+     "count": 13
+    },
+    {
+     "gold": "gold joins",
+     "kind": "la-don / ablative",
+     "pair": "རྗེས་སུ",
+     "count": 13
+    },
+    {
+     "gold": "gold joins",
+     "kind": "other compound",
+     "pair": "ཐལ་འཛར",
+     "count": 13
+    },
+    {
+     "gold": "gold cuts",
+     "kind": "other compound",
+     "pair": "དྲུག་ཁྲི",
+     "count": 12
+    },
+    {
+     "gold": "gold cuts",
+     "kind": "other compound",
+     "pair": "ཡང་མེད",
+     "count": 12
+    },
+    {
+     "gold": "gold cuts",
+     "kind": "la-don / ablative",
+     "pair": "དེས་ན",
+     "count": 12
+    },
+    {
+     "gold": "gold cuts",
+     "kind": "other compound",
+     "pair": "རེད་ད",
+     "count": 12
+    },
+    {
+     "gold": "gold cuts",
+     "kind": "other compound",
+     "pair": "ཕྱག་འཚལ",
+     "count": 12
+    },
+    {
+     "gold": "gold joins",
+     "kind": "other compound",
+     "pair": "ཁྲི་སྐོར",
+     "count": 11
+    },
+    {
+     "gold": "gold cuts",
+     "kind": "connective / topic",
+     "pair": "འདི་ནི",
+     "count": 11
+    },
+    {
+     "gold": "gold cuts",
+     "kind": "la-don / ablative",
+     "pair": "བཤད་ན",
+     "count": 11
+    },
+    {
+     "gold": "gold cuts",
+     "kind": "la-don / ablative",
+     "pair": "མཉམ་དུ",
+     "count": 11
+    },
+    {
+     "gold": "gold joins",
+     "kind": "other compound",
+     "pair": "དུས་དྲན",
+     "count": 11
+    },
+    {
+     "gold": "gold joins",
+     "kind": "other compound",
+     "pair": "བྱེད་བཞིན",
+     "count": 11
+    },
+    {
+     "gold": "gold joins",
+     "kind": "la-don / ablative",
+     "pair": "སྐབས་སུ",
+     "count": 11
+    },
+    {
+     "gold": "gold joins",
+     "kind": "plural ཚོ / རྣམས",
+     "pair": "མི་རྣམས",
+     "count": 10
+    },
+    {
+     "gold": "gold cuts",
+     "kind": "connective / topic",
+     "pair": "དེ་ཡང",
+     "count": 10
+    },
+    {
+     "gold": "gold joins",
+     "kind": "other compound",
+     "pair": "བོད་སྐད",
+     "count": 10
+    }
+   ]
+  },
+  "misalignedGoldWords": 0,
+  "crossGold": {
+   "sentencesCompared": 13073,
+   "sentencesLeftOut": 12,
+   "on raw test gold": {
+    "base": {
+     "f1": 90.28,
+     "f1ParticlesNormalised": 91.84,
+     "sentencesRight": 58.48,
+     "precision": 90.03,
+     "recall": 90.53
+    },
+    "learned": {
+     "f1": 91.41,
+     "f1ParticlesNormalised": 92.89,
+     "sentencesRight": 61.7,
+     "precision": 91.16,
+     "recall": 91.66
+    }
+   },
+   "on consistent test gold": {
+    "base": {
+     "f1": 92.29,
+     "f1ParticlesNormalised": 92.97,
+     "sentencesRight": 65.8,
+     "precision": 91.83,
+     "recall": 92.76
+    },
+    "learned": {
+     "f1": 92.92,
+     "f1ParticlesNormalised": 93.82,
+     "sentencesRight": 67.31,
+     "precision": 92.46,
+     "recall": 93.38
+    }
+   }
+  }
+ },
+ "consistent": {
+  "chosenOnDev": {
+   "features": "all features",
+   "jackknife": true,
+   "epochs": 4,
+   "devF1": 94.54
+  },
+  "dev": {
+   "base": {
+    "f1": 93.35,
+    "f1ParticlesNormalised": 93.91,
+    "sentencesRight": 69.73,
+    "precision": 92.83,
+    "recall": 93.88
+   },
+   "learnedByEpoch": {
+    "context only": {
+     "1": 93.87,
+     "2": 93.99,
+     "3": 94.07,
+     "4": 94.13,
+     "5": 94.12,
+     "6": 94.12,
+     "7": 94.12,
+     "8": 94.11
+    },
+    "context only, jackknife": {
+     "1": 94.1,
+     "2": 94.3,
+     "3": 94.37,
+     "4": 94.41,
+     "5": 94.42,
+     "6": 94.4,
+     "7": 94.42,
+     "8": 94.39
+    },
+    "context + dictionary cut": {
+     "1": 93.99,
+     "2": 94.11,
+     "3": 94.18,
+     "4": 94.23,
+     "5": 94.24,
+     "6": 94.25,
+     "7": 94.28,
+     "8": 94.29
+    },
+    "context + dictionary cut, jackknife": {
+     "1": 94.19,
+     "2": 94.4,
+     "3": 94.48,
+     "4": 94.51,
+     "5": 94.53,
+     "6": 94.5,
+     "7": 94.51,
+     "8": 94.49
+    },
+    "all features": {
+     "1": 94.05,
+     "2": 94.13,
+     "3": 94.2,
+     "4": 94.25,
+     "5": 94.31,
+     "6": 94.31,
+     "7": 94.3,
+     "8": 94.3
+    },
+    "all features, jackknife": {
+     "1": 94.29,
+     "2": 94.4,
+     "3": 94.49,
+     "4": 94.54,
+     "5": 94.51,
+     "6": 94.52,
+     "7": 94.54,
+     "8": 94.52
+    }
+   }
+  },
+  "test": {
+   "base": {
+    "f1": 92.79,
+    "f1ParticlesNormalised": 93.39,
+    "sentencesRight": 67.97,
+    "precision": 92.35,
+    "recall": 93.24
+   },
+   "baseAsSyllableCuts": {
+    "f1": 92.79,
+    "f1ParticlesNormalised": 93.39,
+    "sentencesRight": 67.97,
+    "precision": 92.35,
+    "recall": 93.24
+   },
+   "learned": {
+    "f1": 93.98,
+    "f1ParticlesNormalised": 94.41,
+    "sentencesRight": 71.9,
+    "precision": 93.65,
+    "recall": 94.31
+   },
+   "learnedUnpruned": 94.05
+  },
+  "model": {
+   "full": {
+    "features": 437435,
+    "gzipKB": 2628.3
+   },
+   "chosen": {
+    "features": 138611,
+    "gzipKB": 894.6
+   },
+   "pruneBelow": 1,
+   "pruningOnDev": [
+    {
+     "pruneBelow": 0,
+     "features": 437435,
+     "gzipKB": 2628.3,
+     "devF1": 94.54
+    },
+    {
+     "pruneBelow": 0.5,
+     "features": 342572,
+     "gzipKB": 2073.9,
+     "devF1": 94.49
+    },
+    {
+     "pruneBelow": 1,
+     "features": 138611,
+     "gzipKB": 894.6,
+     "devF1": 94.45
+    },
+    {
+     "pruneBelow": 2,
+     "features": 30730,
+     "gzipKB": 203.7,
+     "devF1": 94.01
+    },
+    {
+     "pruneBelow": 4,
+     "features": 3039,
+     "gzipKB": 20.9,
+     "devF1": 90.12
+    },
+    {
+     "pruneBelow": 8,
+     "features": 127,
+     "gzipKB": 1.1,
+     "devF1": 65
+    },
+    {
+     "pruneBelow": 16,
+     "features": 0,
+     "gzipKB": 0,
+     "devF1": 2.3
+    },
+    {
+     "pruneBelow": 32,
+     "features": 0,
+     "gzipKB": 0,
+     "devF1": 2.3
+    }
+   ]
+  },
+  "speedMsPer1000Chars": {
+   "base": 0.141,
+   "learned": 0.93
+  },
+  "errorsLeft": {
+   "byKind": {
+    "other compound": {
+     "missedCut": 2023,
+     "missedJoin": 2668
+    },
+    "la-don / ablative": {
+     "missedCut": 81,
+     "missedJoin": 248
+    },
+    "negation + verb": {
+     "missedCut": 139,
+     "missedJoin": 101
+    },
+    "genitive / ergative": {
+     "missedCut": 10,
+     "missedJoin": 64
+    },
+    "verb + auxiliary": {
+     "missedCut": 43,
+     "missedJoin": 79
+    },
+    "connective / topic": {
+     "missedCut": 21,
+     "missedJoin": 73
+    },
+    "nominaliser": {
+     "missedCut": 124,
+     "missedJoin": 96
+    },
+    "plural ཚོ / རྣམས": {
+     "missedCut": 4,
+     "missedJoin": 16
+    }
+   },
+   "top": [
+    {
+     "gold": "gold joins",
+     "kind": "other compound",
+     "pair": "ཐལ་འཛར",
+     "count": 23
+    },
+    {
+     "gold": "gold joins",
+     "kind": "other compound",
+     "pair": "ཅི་ཁེད",
+     "count": 15
+    },
+    {
+     "gold": "gold joins",
+     "kind": "la-don / ablative",
+     "pair": "པོ་ན",
+     "count": 14
+    },
+    {
+     "gold": "gold joins",
+     "kind": "other compound",
+     "pair": "དྷེ་བཟང",
+     "count": 14
+    },
+    {
+     "gold": "gold cuts",
+     "kind": "other compound",
+     "pair": "དྲུག་ཁྲི",
+     "count": 12
+    },
+    {
+     "gold": "gold joins",
+     "kind": "other compound",
+     "pair": "ཁྲི་སྐོར",
+     "count": 11
+    },
+    {
+     "gold": "gold joins",
+     "kind": "other compound",
+     "pair": "དུས་དྲན",
+     "count": 11
+    },
+    {
+     "gold": "gold joins",
+     "kind": "other compound",
+     "pair": "བོད་སྐད",
+     "count": 10
+    },
+    {
+     "gold": "gold cuts",
+     "kind": "la-don / ablative",
+     "pair": "པ་ན",
+     "count": 10
+    },
+    {
+     "gold": "gold joins",
+     "kind": "other compound",
+     "pair": "གན་དྷེ",
+     "count": 10
+    },
+    {
+     "gold": "gold joins",
+     "kind": "other compound",
+     "pair": "ཆུང་མཛེས",
+     "count": 10
+    },
+    {
+     "gold": "gold cuts",
+     "kind": "other compound",
+     "pair": "ཕྱག་འཚལ",
+     "count": 10
+    },
+    {
+     "gold": "gold joins",
+     "kind": "other compound",
+     "pair": "བརྩམས་བྱ",
+     "count": 9
+    },
+    {
+     "gold": "gold cuts",
+     "kind": "other compound",
+     "pair": "སྐད་ཡིག",
+     "count": 9
+    },
+    {
+     "gold": "gold joins",
+     "kind": "other compound",
+     "pair": "པདྨེ་ཧཱུཾ",
+     "count": 9
+    },
+    {
+     "gold": "gold joins",
+     "kind": "other compound",
+     "pair": "བསྟན་སྒྱུ",
+     "count": 9
+    },
+    {
+     "gold": "gold joins",
+     "kind": "other compound",
+     "pair": "སའི་ཇོ",
+     "count": 9
+    },
+    {
+     "gold": "gold joins",
+     "kind": "other compound",
+     "pair": "སོ་རག",
+     "count": 8
+    },
+    {
+     "gold": "gold joins",
+     "kind": "other compound",
+     "pair": "དེ་དུས",
+     "count": 8
+    },
+    {
+     "gold": "gold joins",
+     "kind": "genitive / ergative",
+     "pair": "སེམས་ཀྱི",
+     "count": 8
+    },
+    {
+     "gold": "gold joins",
+     "kind": "other compound",
+     "pair": "ཀུའེ་ཀྲོའུ",
+     "count": 8
+    },
+    {
+     "gold": "gold joins",
+     "kind": "la-don / ablative",
+     "pair": "ཧྭ་ན",
+     "count": 8
+    },
+    {
+     "gold": "gold cuts",
+     "kind": "negation + verb",
+     "pair": "མ་ཉིད",
+     "count": 8
+    },
+    {
+     "gold": "gold joins",
+     "kind": "nominaliser",
+     "pair": "ལ་མ",
+     "count": 7
+    },
+    {
+     "gold": "gold cuts",
+     "kind": "other compound",
+     "pair": "གཞིར་བཟུང",
+     "count": 7
+    },
+    {
+     "gold": "gold cuts",
+     "kind": "other compound",
+     "pair": "འགྱུར་ཁུལ",
+     "count": 7
+    },
+    {
+     "gold": "gold joins",
+     "kind": "connective / topic",
+     "pair": "བྱ་དེ",
+     "count": 7
+    },
+    {
+     "gold": "gold joins",
+     "kind": "other compound",
+     "pair": "ཀྱི་བློ",
+     "count": 7
+    },
+    {
+     "gold": "gold cuts",
+     "kind": "other compound",
+     "pair": "ཉིན་གཉིས",
+     "count": 7
+    },
+    {
+     "gold": "gold joins",
+     "kind": "other compound",
+     "pair": "བ་རིན",
+     "count": 7
+    },
+    {
+     "gold": "gold joins",
+     "kind": "other compound",
+     "pair": "རྗེས་གསུམ",
+     "count": 6
+    },
+    {
+     "gold": "gold joins",
+     "kind": "other compound",
+     "pair": "ཀློག་ཉིན",
+     "count": 6
+    },
+    {
+     "gold": "gold cuts",
+     "kind": "other compound",
+     "pair": "གོ་བདེ",
+     "count": 6
+    },
+    {
+     "gold": "gold joins",
+     "kind": "other compound",
+     "pair": "མིང་ཕྲད",
+     "count": 6
+    },
+    {
+     "gold": "gold joins",
+     "kind": "other compound",
+     "pair": "ཚིག་གསུམ",
+     "count": 6
+    },
+    {
+     "gold": "gold cuts",
+     "kind": "other compound",
+     "pair": "ས་ཆེན",
+     "count": 6
+    },
+    {
+     "gold": "gold joins",
+     "kind": "other compound",
+     "pair": "དེའི་སྐོར",
+     "count": 6
+    },
+    {
+     "gold": "gold joins",
+     "kind": "la-don / ablative",
+     "pair": "པ་ན",
+     "count": 6
+    },
+    {
+     "gold": "gold joins",
+     "kind": "other compound",
+     "pair": "བ་དབྱིག",
+     "count": 6
+    },
+    {
+     "gold": "gold cuts",
+     "kind": "other compound",
+     "pair": "ཆུང་གཏེ",
+     "count": 6
+    }
+   ]
+  },
+  "misalignedGoldWords": 0,
+  "crossGold": {
+   "sentencesCompared": 13073,
+   "sentencesLeftOut": 12,
+   "on consistent test gold": {
+    "base": {
+     "f1": 92.8,
+     "f1ParticlesNormalised": 93.4,
+     "sentencesRight": 68,
+     "precision": 92.36,
+     "recall": 93.25
+    },
+    "learned": {
+     "f1": 93.99,
+     "f1ParticlesNormalised": 94.42,
+     "sentencesRight": 71.91,
+     "precision": 93.66,
+     "recall": 94.32
+    }
+   },
+   "on raw test gold": {
+    "base": {
+     "f1": 90.33,
+     "f1ParticlesNormalised": 91.86,
+     "sentencesRight": 58.96,
+     "precision": 90.1,
+     "recall": 90.56
+    },
+    "learned": {
+     "f1": 91.38,
+     "f1ParticlesNormalised": 92.78,
+     "sentencesRight": 61.74,
+     "precision": 91.27,
+     "recall": 91.49
+    }
+   }
+  }
+ }
+}

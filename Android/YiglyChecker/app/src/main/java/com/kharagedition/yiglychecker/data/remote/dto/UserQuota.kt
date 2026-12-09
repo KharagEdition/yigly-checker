@@ -68,6 +68,36 @@ data class ExtrasUsage(
     val isExceeded: Boolean = false
 )
 
+/**
+ * `quota.allowance` of the new plans: sent only while the server's new-plans flag is on. Every field is
+ * nullable and numbers are read as Double, so a missing or odd field drops the meter instead of failing
+ * the whole quota; `counters` and other fields this app does not show are ignored.
+ */
+data class AllowanceDto(
+    @SerializedName("plan")
+    val plan: String? = null,
+
+    /** true: one allowance for both languages ("or"); false: each language has its own ("and"). */
+    @SerializedName("shared")
+    val shared: Boolean? = null,
+
+    /** The fullest counter, 0-100. */
+    @SerializedName("usedPercent")
+    val usedPercent: Double? = null,
+
+    @SerializedName("left")
+    val left: AllowanceLeftDto? = null
+)
+
+/** `quota.allowance.left`: what is left, in words and Tibetan syllables (`a4Pages` is not shown). */
+data class AllowanceLeftDto(
+    @SerializedName("englishWords")
+    val englishWords: Double? = null,
+
+    @SerializedName("tibetanSyllables")
+    val tibetanSyllables: Double? = null
+)
+
 /** Old (pre-words) usage numbers; servers now put word counts in them. */
 data class LegacyUsage(
     @SerializedName("totalTokens")
@@ -99,6 +129,10 @@ data class Quota(
 
     @SerializedName("words")
     val words: WordUsage? = null,
+
+    /** New plans' meter; null when the server's new-plans flag is off (show [words] as before). */
+    @SerializedName("allowance")
+    val allowance: AllowanceDto? = null,
 
     // Legacy fields
     @SerializedName("tier")

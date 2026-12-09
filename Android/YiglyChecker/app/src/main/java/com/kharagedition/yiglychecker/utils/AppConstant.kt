@@ -10,12 +10,24 @@ class AppConstant {
             "https://kharagedition.github.io/term-and-condition/yigly-checker.html"
         const val YiglyPrivacyPolicy =
             "https://kharagedition.github.io/privacy-policy/yigly-checker.html"
-        const val KharagEditionWebsite =
-            "https://kharagedition.com"
 
-        /** Where "See plans" sends people. Point this at the pricing section of the Yigly website. */
-        const val PricingUrl =
-            "https://kharagedition.com"
+        /**
+         * "Visit Website" in Help and support: the Yigly Checker website, not the Kharag Edition
+         * company site (kharagedition.com) it used to open. Same as iOS `AppConfig.websiteURL`.
+         */
+        const val YiglyWebsite =
+            "https://yiglychecker.kharagedition.com/"
+
+        /**
+         * "Get Yigly on your computer" (Copy link, Share): the website's desktop section, which offers
+         * the Windows installer (and Mac once that app exists). Not the installer itself, so the link
+         * keeps working when a new version is uploaded.
+         */
+        const val DesktopDownloadUrl =
+            "https://yiglychecker.kharagedition.com/#desktop"
+
+        /** The one support address on every client (docs/design, DES-11). */
+        const val SUPPORT_EMAIL = "support@yiglychecker.com"
 
         /**
          * Sign in with Apple comes later (needs the Apple Developer Program). Nothing is shown

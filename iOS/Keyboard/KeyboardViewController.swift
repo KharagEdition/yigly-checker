@@ -9,7 +9,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardHost {
     private lazy var model = KeyboardModel()
     private lazy var proxyDocument = ProxyDocument(controller: self)
     private lazy var feedback = KeyFeedbackPlayer()
-    private var hosting: UIHostingController<KeyboardRootView>?
+    private var hosting: UIHostingController<LocalizedKeyboardRoot>?
     private var heightConstraint: NSLayoutConstraint?
 
     /// A `UIInputView` that adopts `UIInputViewAudioFeedback`, which
@@ -33,7 +33,11 @@ final class KeyboardViewController: UIInputViewController, KeyboardHost {
             (self?.hasFullAccess ?? false) && consent.isGranted
         }, identified: { consent.isGranted })
 
-        let hosting = UIHostingController(rootView: KeyboardRootView(model: model, assistant: model.assistant))
+        AppLanguage.installBundleOverride()
+        // The colour theme chosen in the app (Settings › Keyboard theme), before the first draw.
+        KeyboardThemeColors.theme = KeyboardLookSettings().theme
+        let hosting = UIHostingController(rootView: LocalizedKeyboardRoot(model: model, language: AppLanguage.code,
+                                                                          colorTheme: KeyboardThemeColors.theme))
         self.hosting = hosting
         hosting.view.backgroundColor = .clear
         hosting.view.translatesAutoresizingMaskIntoConstraints = false
@@ -73,31 +77,65 @@ final class KeyboardViewController: UIInputViewController, KeyboardHost {
         super.viewWillAppear(animated)
         // The switches may have changed in the app while the keyboard was hidden.
         feedback.reload(hasFullAccess: hasFullAccess)
+        // The interface language and the colour theme may have changed in the app (App Group).
+        // Without Full Access iOS hides the App Group, so the theme reads as Paper.
+        let language = AppLanguage.code
+        let colorTheme = KeyboardLookSettings().theme
+        KeyboardThemeColors.theme = colorTheme
+        if let hosting, hosting.rootView.language != language || hosting.rootView.colorTheme != colorTheme {
+            hosting.rootView = LocalizedKeyboardRoot(model: model, language: language, colorTheme: colorTheme)
+        }
         model.applySettings()
         updateHeight()
         applyTheme()
+        // "Use my photo": switched on, Premium and a copy saved by the app (needs Full Access).
+        KeyboardBackground.shared.reload(hasFullAccess: hasFullAccess)
         // Default Rewrite style / Translate to may have changed in the app.
         model.assistant.loadPreferences()
         model.refresh()
+        startWatchingCopies()
         // The OS doesn't tell a keyboard which app it is in, so no `host_app`.
         Analytics.shared.track(.keyboardOpened, atMostEvery: 10 * 60, screen: "keyboard")
     }
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
+        stopWatchingCopies()
         // As Android does when the keyboard hides: the next field opens on the keys, so nothing is
         // sent for a field the user didn't open ✨ in.
         model.showingAssistant = false
         model.showingEmoji = false
         model.showingClipboard = false  // clips don't stay on screen for the next field
+        // The rules' last text in this field is final: sent now if signed in and online, else dropped.
+        model.assistant.fieldLeft()
         model.assistant.panelClosed()
+        // The Tibetan rules' JS context is not kept while the keyboard is hidden.
+        model.assistant.releaseRules()
         Task { await Analytics.shared.flush() }
+    }
+
+    override func didReceiveMemoryWarning() {
+        super.didReceiveMemoryWarning()
+        // Keyboards are killed at roughly 50–60 MB: give back the rules' JS context and the photo.
+        model.assistant.releaseRules()
+        KeyboardBackground.shared.release()
     }
 
     override func textDidChange(_ textInput: UITextInput?) {
         super.textDidChange(textInput)
         applyTheme()  // each text field can ask for its own keyboardAppearance
         model.refresh()
+    }
+
+    /// Landscape has its own height setting (Settings › Size).
+    override func viewWillLayoutSubviews() {
+        super.viewWillLayoutSubviews()
+        let screen = view.window?.windowScene?.screen.bounds ?? UIScreen.main.bounds
+        let landscape = screen.width > screen.height
+        if model.landscape != landscape {
+            model.landscape = landscape
+            updateHeight()
+        }
     }
 
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
@@ -170,10 +208,76 @@ final class KeyboardViewController: UIInputViewController, KeyboardHost {
         guard defaults.integer(forKey: Self.clipboardChangeCountKey) != count else { return nil }
         defaults.set(count, forKey: Self.clipboardChangeCountKey)
         guard pasteboard.hasStrings else { return nil }
-        // nspasteboard.org markers for passwords and one-time or generated values, and 1Password's type.
-        let concealed = ["org.nspasteboard.ConcealedType", "org.nspasteboard.TransientType",
-                         "org.nspasteboard.AutoGeneratedType", "com.agilebits.onepassword"]
-        if pasteboard.types.contains(where: concealed.contains) { return nil }
+        if pasteboard.types.contains(where: Self.concealedPasteboardTypes.contains) { return nil }
+        return pasteboard.string
+    }
+
+    /// nspasteboard.org markers for passwords and one-time or generated values, and 1Password's type.
+    private static let concealedPasteboardTypes: Set<String> = [
+        "org.nspasteboard.ConcealedType", "org.nspasteboard.TransientType",
+        "org.nspasteboard.AutoGeneratedType", "com.agilebits.onepassword",
+    ]
+
+    // MARK: - Paste what you copied (K5)
+
+    /// `changeCount` looks, while the keys show (`CopyWatch`, YiglyCore). Memory only.
+    private var copyWatch = CopyWatch()
+    private var copyTimer: Timer?
+
+    /// Looks for a new copy once a second while the keys show, only with Full Access and clipboard
+    /// history on. `changeCount` reads no content.
+    private func startWatchingCopies() {
+        copyTimer?.invalidate()
+        copyTimer = nil
+        guard hasFullAccess, model.offersPaste else { return }
+        lookForCopy()
+        copyTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+            Task { @MainActor in self?.lookForCopy() }
+        }
+    }
+
+    private func stopWatchingCopies() {
+        copyTimer?.invalidate()
+        copyTimer = nil
+        copyWatch.hidden(at: Date().timeIntervalSince1970)
+    }
+
+    /// A new copy is read only when it may be offered: Full Access, clipboard history on, a field
+    /// that allows it, text on the pasteboard, not concealed by a password manager, and not only a
+    /// number (`detectPatterns` answers that without reading the content or showing the paste banner).
+    private func lookForCopy() {
+        guard hasFullAccess, model.offersPaste else { return }
+        let pasteboard = UIPasteboard.general
+        let count = pasteboard.changeCount
+        guard let copy = copyWatch.look(changeCount: count, at: Date().timeIntervalSince1970) else { return }
+        guard model.mayOfferPasteHere, pasteboard.hasStrings else { return }
+        if pasteboard.types.contains(where: Self.concealedPasteboardTypes.contains) {
+            model.copiedSensitive()
+            return
+        }
+        pasteboard.detectPatterns(for: [.number]) { [weak self] result in
+            let onlyANumber = (try? result.get())?.contains(.number) ?? false
+            Task { @MainActor in
+                guard let self, self.model.offersPaste, self.model.mayOfferPasteHere else { return }
+                if PasteOffer.isSensitive(concealed: false, onlyANumber: onlyANumber) {
+                    self.model.copiedSensitive()
+                    return
+                }
+                // Only the copy that was checked: a newer one waits for its own look.
+                guard UIPasteboard.general.changeCount == count, let text = UIPasteboard.general.string else { return }
+                self.model.copied(text, copiedAt: copy.copiedAt)
+            }
+        }
+    }
+
+    /// Called only when the user taps Paste in Reply. Unlike `newlyCopiedText` it reads the
+    /// pasteboard as it is now (the same item can be pasted again) and leaves the 📋 page's change
+    /// count alone. Concealed items are skipped the same way.
+    func pasteboardText() -> String? {
+        guard hasFullAccess else { return nil }
+        let pasteboard = UIPasteboard.general
+        guard pasteboard.hasStrings else { return nil }
+        if pasteboard.types.contains(where: Self.concealedPasteboardTypes.contains) { return nil }
         return pasteboard.string
     }
 
@@ -182,7 +286,16 @@ final class KeyboardViewController: UIInputViewController, KeyboardHost {
     /// `UIApplication` in the responder chain and calls `openURL:options:completionHandler:` through
     /// the Objective-C runtime. Does nothing if that method is missing.
     func openSettings() {
-        let url = AppDeepLink.keyboardSettings.url
+        openApp(.keyboardSettings)
+    }
+
+    /// Opens the app on the Account tab (the assistant's Upgrade), the same way as `openSettings()`.
+    func openAccount() {
+        openApp(.account)
+    }
+
+    private func openApp(_ link: AppDeepLink) {
+        let url = link.url
         let selector = NSSelectorFromString("openURL:options:completionHandler:")
         var responder: UIResponder? = self
         while let current = responder {
@@ -199,15 +312,30 @@ final class KeyboardViewController: UIInputViewController, KeyboardHost {
 
     var returnKeyLabel: String {
         switch textDocumentProxy.returnKeyType ?? .default {
-        case .go: return "go"
-        case .search, .google, .yahoo: return "search"
-        case .send: return "send"
-        case .done: return "done"
-        case .next: return "next"
-        case .join: return "join"
-        case .route: return "route"
-        default: return "return"
+        case .go: return L("go")
+        case .search, .google, .yahoo: return L("search")
+        case .send: return L("send")
+        case .done: return L("done")
+        case .next: return L("next")
+        case .join: return L("join")
+        case .route: return L("route")
+        default: return L("return")
         }
+    }
+}
+
+/// The keyboard in the app's interface language (`AppLanguage`): English or Tibetan labels.
+/// Rebuilt by `viewWillAppear` when the language or the colour theme changed in the app (the
+/// theme's colours are read when the views draw, so a new identity redraws every key).
+struct LocalizedKeyboardRoot: View {
+    let model: KeyboardModel
+    let language: String
+    let colorTheme: KeyboardColorTheme
+
+    var body: some View {
+        KeyboardRootView(model: model, assistant: model.assistant)
+            .environment(\.locale, Locale(identifier: language))
+            .id("\(language)-\(colorTheme.rawValue)")
     }
 }
 

@@ -65,11 +65,17 @@ export const SERVER_EVENTS = [
   'api_request',
   'feedback_submitted',
   'analytics_selftest',
+  // refusals and failures, emitted by middleware/server-events.middleware.ts (codes only, no text)
+  'word_limit_reached',
+  'rate_limited',
+  'blocked_request',
+  'ai_failed',
 ] as const;
 
 export type ClientEventName = (typeof CLIENT_EVENTS)[number];
 export type ServerEventName = (typeof SERVER_EVENTS)[number];
 export type EventName = ClientEventName | ServerEventName;
 
-export const PLATFORMS = ['web', 'android', 'ios', 'server'] as const;
+/** Where an event or feedback comes from. `desktop` and `extension` added in audit 2026-11-17 API-8. */
+export const PLATFORMS = ['web', 'android', 'ios', 'desktop', 'extension', 'server'] as const;
 export type Platform = (typeof PLATFORMS)[number];

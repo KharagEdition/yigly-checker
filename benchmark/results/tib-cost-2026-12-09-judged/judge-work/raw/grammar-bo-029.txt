@@ -1,0 +1,71 @@
+grammar-bo-561 B,D,T,X,Y,Z,AA,AL,AM 80 100 100 85 | 4 of 5 fixed; missing ergative ཁོ་མོས left
+grammar-bo-561 E,O,R,AC 100 85 100 95 | all fixed; needless ཟས to ཟོས (both acceptable past forms)
+grammar-bo-561 F,AW 90 90 85 90 | ལསརོགས split as ལ་རོགས (colleague becomes friend); needless ཟས to བཟས
+grammar-bo-561 Q,AG 100 80 95 95 | all fixed; ergative fix reworded ཁོ་མོས as མོ་རང་གིས
+grammar-bo-561 U,V 90 100 85 90 | ལསརོགས split as ལ་རོགས, losing colleague meaning; rest fixed
+grammar-bo-562 A,J,Q,R,S,T,V,X,AB,AD,AJ,AK,AQ,AR,AT,AU,AV 65 100 100 75 | 5 of 7 fixed; missed ergative རེ་རེས and honorific ཕེབས
+grammar-bo-562 B,D,E,F,G,I,L,O,U,Z,AF,AG,AH,AI,AM,AN,AS,AW 85 100 100 85 | 6 of 7 fixed; missed ergative རེ་རེས
+grammar-bo-562 C,AC 85 85 80 80 | missed ergative རེ་རེས; paragraph break removed
+grammar-bo-562 H,K,W,AP 85 85 100 85 | missed ergative རེ་རེས; needless ergative added to མི་མང་ཚོས
+grammar-bo-562 N,Y 70 100 90 65 | missed ergative; སྒོརགཞས wrongly split as སྒོ་ར་གཞས
+grammar-bo-562 P,AE,AL,AO 65 85 80 70 | missed ergative and honorific ཕེབས; paragraph break removed
+grammar-bo-563 AO,AP 100 75 100 85 | all fixed; needless change དལ་བུས to དལ་བུར
+grammar-bo-564 D,AR 100 40 60 60 | all fixed; verb ཚོས (cooked) wrongly changed to plural ཚོ, garbles sentence
+grammar-bo-564 K,R 100 70 95 90 | all fixed; reworded མོག་མོག་ཚོས to མོག་མོག་དེ་ཚོ་བཙོས, valid but needless
+grammar-bo-564 AF,AH 100 75 95 90 | all fixed; reworded ཚོས as ཚོ་བཙོས, valid but needless
+grammar-bo-565 A,N,O,Y,AD,AH,AK,AS 70 85 85 65 | 6 of 8; missed དགོངས spelling and ergative ཀྱིས; paragraph break removed
+grammar-bo-565 B,C,D,E,F,G,H,I,K,L,M,P,Q,R,T,U,V,W,X,Z,AA,AB,AC,AE,AF,AG,AI,AJ,AL,AM,AN,AO,AP,AR,AT 70 100 100 70 | 6 of 8; missed དགོངས spelling and ergative གཉིས་ཀྱིས
+grammar-bo-565 J,S,AQ,AU 85 100 100 85 | 7 of 8; missed ergative གཉིས་ཀྱིས
+grammar-bo-566 B,C,H,I,M,S,X,AB,AE,AG,AJ,AV,AW 70 100 100 80 | 2 of 3; honorific བལྟས to གཟིགས not fixed
+grammar-bo-567 A,B,C,D,E,F,H,I,J,K,M,N,Q,R,S,T,U,V,W,Y,Z,AA,AC,AD,AE,AF,AG,AH,AI,AJ,AK,AL,AM,AN,AO,AP,AQ,AR,AS,AT,AU,AV,AW 80 100 100 85 | 4 of 5; missing ergative ཕ་མ་ཚོས left
+grammar-bo-567 O,X 80 90 100 85 | missed ergative ཕ་མ་ཚོས; genitive fixed as ordinal བཅུ་གཉིས་པའི, valid
+grammar-bo-568 B,AI 85 100 100 80 | 5 of 6; double shad after འདུག left
+grammar-bo-568 K,AC 85 50 60 60 | tsheg fix replaced དོ་སྣང with wrong word དོས་ལྡན, meaning lost
+grammar-bo-568 AF,AH 100 70 90 90 | all fixed; needlessly rewrote རོགས་སམ ending as ཞེས་ཞུ་གི་ཡོད
+grammar-bo-570 A,B,C,D,E,F,I,J,K,L,M,N,O,P,Q,R,S,T,V,W,X,Y,AE,AF,AG,AH,AI,AJ,AL,AM,AN,AO,AP,AQ,AS,AT,AU,AV,AW 85 100 100 85 | 6 of 7; honorific ཉལ to གཟིམས not fixed
+grammar-bo-570 G,AC 85 40 80 55 | writer's body made honorific སྐུ་གཟུགས, roommate བཞུགས; གཟིམ misspelled
+grammar-bo-570 H,AR 100 75 95 85 | all fixed; needless སླེབས to ཕྱིན, repetitive with later ཕྱིན
+grammar-bo-570 U,AB 85 85 85 75 | missed honorific གཟིམས; paragraph break removed
+grammar-bo-570 Z,AA 85 75 85 65 | missed གཟིམས; paragraphs merged with stray double shad, double shad at end
+grammar-bo-570 AD,AK 100 40 80 55 | all fixed; honorific ཕེབས for writer himself and བཞུགས for roommate are errors
+grammar-bo-571 AM,AO 80 75 95 70 | tsheg added but མེ་ཐབ misspelled as མེ་ཏབ
+grammar-bo-572 B,E,F,I,K,L,N,O,U,V,X,AA,AB,AC,AI,AJ,AP,AQ,AU 75 100 100 80 | 3 of 4; missing ergative ཁོས left
+grammar-bo-572 M,AS 75 100 100 80 | 3 of 4; double shad after འདུག left
+grammar-bo-572 S,Y,AD,AL 100 60 80 75 | all fixed; student's study wrongly made honorific གནང
+grammar-bo-572 AK,AW 90 85 100 90 | wrong final སོ removed rather than fixed to ནོ; acceptable but drops particle
+grammar-bo-573 C,K,AI 60 100 100 70 | 3 of 5; both honorifics ཕེབས and གསུངས missed
+grammar-bo-573 F,G,H,AN 60 90 95 65 | 3 of 5; both honorifics missed; list items joined with tsheg
+grammar-bo-573 I,AQ 100 75 90 90 | all fixed; needless པོ added, མི་མང་པོ shifts meaning
+grammar-bo-573 J,M,AL,AM 80 100 100 85 | 4 of 5; honorific ཕེབས missed
+grammar-bo-573 V,W 100 85 100 95 | all fixed; needless བྱས to honorific གནང for opening
+grammar-bo-574 A,D,E,I,J,N,O,Q,T,U,X,Y,Z,AB,AC,AD,AF,AG,AK,AL,AN,AP,AS,AT,AU 70 100 100 80 | 2 of 3; honorific བཞུགས for monks missed
+grammar-bo-574 H,K 100 70 95 80 | all fixed; needless honorific ཕེབས for ordinary visitors
+grammar-bo-574 L,AR 100 65 95 80 | all fixed; honorific ཕེབས for ordinary visitors; tsheg added after numeral
+grammar-bo-574 W,AW 70 75 95 75 | missed བཞུགས; needless shad split and ཆོས་སྦྱོང་བྱེད་ཀྱི rewording
+grammar-bo-575 A,B,G,V,AB,AC,AI,AK 70 100 100 75 | 5 of 7; both missing ergatives ཚོས and ཚང་མས left
+grammar-bo-575 C,P,T,U,AA,AG,AP,AQ 85 100 100 85 | 6 of 7; missing ergative ཚང་མས left
+grammar-bo-575 K,M,R,AM,AS,AW 70 85 85 70 | 5 of 7; both ergatives missed; paragraph break removed
+grammar-bo-575 Q,X,AD,AU 55 85 85 60 | 4 of 7; ergatives and ཤོགལྷེ tsheg missed; paragraph break removed
+grammar-bo-575 Y 55 100 100 65 | 4 of 7; both ergatives and ཤོགལྷེ tsheg left
+grammar-bo-576 A,AF 85 70 95 75 | missed ergative ཚོས; shepherd's going wrongly made honorific ཕེབས
+grammar-bo-576 B,E,F,I,K,Q,W,X,Y,AB,AC,AG,AI,AM,AV,AW 55 85 100 65 | 4 of 7; missed ཕེབས གསུངས and ergative; needless ཅེས to ཞེས
+grammar-bo-576 C,D,G,H,J,M,N,O,P,U,AH,AJ,AL,AN,AO,AP,AQ,AS,AT 55 100 100 65 | 4 of 7; missed honorifics ཕེབས གསུངས and ergative ཚོས
+grammar-bo-576 L,T 85 75 85 75 | missed ergative ཚོས; needless ཅེས to ཞེས; paragraph break removed
+grammar-bo-576 R,AK 70 65 80 60 | missed གསུངས and ergative; ཕེབས for shepherd; paragraphs merged with stray shads
+grammar-bo-576 S,AA 70 65 85 65 | missed གསུངས and ergative; ཕེབས for shepherd; paragraph break removed
+grammar-bo-576 V,Z,AR,AU 85 100 100 85 | 6 of 7; missing ergative ཚོས left
+grammar-bo-576 AD,AE 55 65 80 55 | missed three fixes; ཕེབས for shepherd; paragraph break removed
+grammar-bo-577 A,C,D,H,J,M,N,Q,S,U,Z,AA,AG,AM,AO,AP,AQ,AT 70 75 85 70 | missed ergative གྱིས; ཁེབཟང replaced by ཁེ་ཕན instead of tsheg fix
+grammar-bo-577 B,AR 85 60 75 70 | ergative fixed; ཁེབཟང became dubious ཁེ་ལས
+grammar-bo-577 E,F,P,AF,AH,AU 90 80 85 90 | all fixed but ཁེབཟང rewritten as ཁེ་ཕན (benefit), near synonym
+grammar-bo-577 G,L,T,W,AB 50 100 100 55 | 2 of 4; missed ergative གྱིས and ཁེབཟང tsheg
+grammar-bo-577 I,R 60 60 70 55 | missed ergative; ཁེབཟང turned into unclear ཁེ་ཕྲལ
+grammar-bo-577 V,X,AC,AD,AJ,AS,AV,AW 75 100 100 80 | 3 of 4; missing ergative གྱིས left
+grammar-bo-577 AI,AN 55 50 65 50 | missed ergative; ཁེབཟང turned into meaningless ཁེ་འབྱོན
+grammar-bo-577 AK,AL 80 60 75 70 | ergative fixed; ཁེབཟང turned into unclear ཁེ་ཕྲལ
+grammar-bo-578 V,AB 100 60 85 85 | all fixed; polite ཕེབས to villagers changed to plain འགྲོ twice
+grammar-bo-578 AH,AR 100 50 85 85 | all fixed; ཕེབས to འགྲོ twice and བཤད to ཞུ, needless register changes
+grammar-bo-579 A,B,C,E,F,G,H,I,K,M,O,Q,S,T,U,V,W,X,Y,AA,AB,AC,AD,AG,AH,AI,AK,AO,AP,AQ,AS,AT,AU,AV,AW 80 100 100 85 | 4 of 5; doctor's ཟེར not made honorific གསུངས
+grammar-bo-579 D,AN 100 90 100 95 | all fixed; added ergative ཁོ་མོས, defensible but unasked
+grammar-bo-579 J,N,P,R,Z,AE,AF,AJ,AM,AR 80 90 100 85 | missed honorific གསུངས; added ergative ཁོ་མོས, defensible but unasked
+grammar-bo-580 Y,AQ 75 50 75 80 | clean control; place name ནོར་བུ་གླིང་ཁ altered to གླིང་གི twice

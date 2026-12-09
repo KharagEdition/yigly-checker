@@ -7,8 +7,13 @@ package com.kharagedition.yiglychecker.keyboard.core
  *
  * - Password fields (text, web, visible and number passwords): nothing is learned, no suggestions
  *   or autocorrect, and nothing is read for or sent to the server.
- * - `IME_FLAG_NO_PERSONALIZED_LEARNING` (incognito tabs, banking apps) and
- *   `TYPE_TEXT_FLAG_NO_SUGGESTIONS`: nothing is learned or sent; suggestions follow the flag.
+ * - `IME_FLAG_NO_PERSONALIZED_LEARNING` (incognito tabs, banking apps): nothing is learned or sent;
+ *   suggestions and autocorrect stay.
+ * - `TYPE_TEXT_FLAG_NO_SUGGESTIONS` (chat boxes in games, some AI apps): nothing is learned or sent
+ *   and nothing is autocorrected, but the suggestion bar still shows, as on Samsung's keyboard; its
+ *   words come from the keyboard's own on-device dictionaries.
+ * - Number and phone fields (PINs, one-time codes, card numbers, phone numbers): nothing is
+ *   learned or sent, as iOS does for number pads.
  */
 data class FieldPrivacy(
     val isPassword: Boolean,
@@ -18,8 +23,18 @@ data class FieldPrivacy(
     /** Words typed here may be remembered (learned words, the Tibetan personal lexicon). */
     val mayLearn: Boolean get() = !isPassword && !noLearning && !noSuggestions
 
-    /** The suggestion bar and autocorrect may run. */
-    val maySuggest: Boolean get() = !isPassword && !noSuggestions
+    /** The suggestion bar may show (on-device only; tapping a word teaches it only when [mayLearn]). */
+    val maySuggest: Boolean get() = !isPassword
+
+    /** A typed word may be replaced by the bar's correction when it ends. */
+    val mayAutocorrect: Boolean get() = !isPassword && !noSuggestions
+
+    /**
+     * The bar may offer to paste what was just copied ([PasteOffer]): not in password fields, nor in
+     * incognito, banking or number fields (PINs, one-time codes), where a stray tap could paste
+     * something the user did not mean to put there.
+     */
+    val mayOfferPaste: Boolean get() = !isPassword && !noLearning
 
     /** The field's text may be read and sent for a check, rewrite or translation. */
     val maySend: Boolean get() = mayLearn
@@ -32,6 +47,7 @@ data class FieldPrivacy(
         const val TYPE_MASK_VARIATION = 0x00000ff0
         const val TYPE_CLASS_TEXT = 0x00000001
         const val TYPE_CLASS_NUMBER = 0x00000002
+        const val TYPE_CLASS_PHONE = 0x00000003
         const val TYPE_TEXT_VARIATION_PASSWORD = 0x00000080
         const val TYPE_TEXT_VARIATION_VISIBLE_PASSWORD = 0x00000090
         const val TYPE_TEXT_VARIATION_WEB_PASSWORD = 0x000000e0
@@ -52,11 +68,17 @@ data class FieldPrivacy(
             }
         }
 
+        /** Digits-only fields: PINs, one-time codes, card and phone numbers. */
+        fun isNumberType(inputType: Int): Boolean {
+            val cls = inputType and TYPE_MASK_CLASS
+            return cls == TYPE_CLASS_NUMBER || cls == TYPE_CLASS_PHONE
+        }
+
         fun of(inputType: Int, imeOptions: Int = 0): FieldPrivacy {
             val textClass = (inputType and TYPE_MASK_CLASS) == TYPE_CLASS_TEXT
             return FieldPrivacy(
                 isPassword = isPasswordType(inputType),
-                noLearning = (imeOptions and IME_FLAG_NO_PERSONALIZED_LEARNING) != 0,
+                noLearning = (imeOptions and IME_FLAG_NO_PERSONALIZED_LEARNING) != 0 || isNumberType(inputType),
                 noSuggestions = textClass && (inputType and TYPE_TEXT_FLAG_NO_SUGGESTIONS) != 0
             )
         }

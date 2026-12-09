@@ -1,0 +1,18 @@
+grammar-bo-001 E,O 100 75 100 95 | genitive fixed; needless change ནང་ལ to ནང་དུ (valid but unasked)
+grammar-bo-002 M,AQ 100 65 85 75 | ergative fixed; changed གསོལ་ཚིགས to གསོལ་ཚིག, needless and likely wrong spelling (unsure)
+grammar-bo-003 I,T 100 70 85 95 | honorific fixed; needless word change ལས་འགན to ལས་ཀ shifts meaning slightly
+grammar-bo-007 T,AK,AN,AU 60 100 95 55 | spelling fixed; honorific attempted but གཟིམ lacks ས and particle left as གྱི
+grammar-bo-008 T,AA,AE,AO 100 70 90 85 | genitive fixed; needless ཡོད to honorific བཞུགས for elder sister
+grammar-bo-010 J,T,AG,AM 100 70 90 85 | both errors fixed; needless change ཡི་གེ to ཡིག
+grammar-bo-010 U,V,AN 50 100 100 55 | genitive fixed; missing ergative ངས left unfixed
+grammar-bo-012 A,C,E,H,I,J,K,L,S,U,X,AA,AB,AC,AG,AO 100 70 95 95 | final particle fixed; reworded ཨ་ཕར to ཨ་ཕ་ལགས་ལ, adds honorific needlessly
+grammar-bo-012 F,G,M,Y,Z,AN 100 80 100 95 | final particle fixed; needless but valid ཨ་ཕར to ཨ་ཕ་ལ
+grammar-bo-012 V,AI 100 40 75 50 | final particle fixed; dropped la-don: ཨ་ཕ་ལགས་ཡི་གེ is ungrammatical
+grammar-bo-012 AD,AF 100 30 60 40 | final particle fixed; ཨ་ཕར garbled into ཨ་ཕ་རགས
+grammar-bo-014 K,Y,AK 50 100 100 60 | la-don fixed; missing ergative ཁོས left unfixed
+grammar-bo-015 L,AE 50 100 100 55 | tsheg fixed; ergative removed instead of fixed to ཨ་ཕས
+grammar-bo-015 S,X 75 75 85 70 | ergative fixed; tsheg fix misspells སྐྱེས་ཆ as སྐྱེད་ཆ
+grammar-bo-015 W,AG 75 65 90 70 | ergative fixed; dropped ཆ instead of adding tsheg, སྐྱེས alone
+grammar-bo-016 K,AB,AC,AG,AL,AN,AS 0 100 100 50 | input returned unchanged; missing ergative not fixed
+grammar-bo-016 L,AI 0 40 50 20 | ergative put on wrong word: ངས་ལ is ungrammatical, པདྨ still lacks ergative
+grammar-bo-019 AF,AQ 60 90 95 55 | honorific attempted but ཕྱག་པ is a wrong form; should be ཕྱག

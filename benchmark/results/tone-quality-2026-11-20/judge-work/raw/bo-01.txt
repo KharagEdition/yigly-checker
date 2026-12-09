@@ -1,0 +1,14 @@
+toneq-bo-001 A 95 70 65 25 0 | facts kept; mild honorifics fit chat; three near copies; "སླེབས་ཀྱི་ཡོད" odd for first-person future
+toneq-bo-001 B 95 40 70 50 0 | rewrite 1 is the input unchanged, 2 adds no honorific; only 3 is more polite
+toneq-bo-002 A 95 45 55 25 0 | honorific ཕེབས used for writer's own child is misplaced; otherwise barely changed; near copies
+toneq-bo-002 B 95 60 60 40 0 | facts kept; only formal marker is clumsy closing "གསུང་རོགས་ཞེས་ཞུ་རྒྱུ་ཡིན" repeated in all three
+toneq-bo-003 A 90 80 72 50 0 | fitting polite notice; "བརྒྱབ་ཡོད" shifts future to already closed (unsure); same skeleton
+toneq-bo-003 B 88 80 70 50 0 | fitting polite notice; "བརྒྱབ་ཀྱི་ཡོད" reads habitual, not this Monday (unsure); same skeleton
+toneq-bo-004 A 68 78 70 60 2 | "well" (ཡག་པོ) dropped in rewrites 1 and 3; literary "བརྗོད་དོ" not simple; odd shad spacing
+toneq-bo-004 B 95 85 70 70 0 | facts kept, short sentences; awkward connectors "དེ་དང་" and "དེར"; odd shad spacing
+toneq-bo-005 A 80 35 80 45 1 | hardly simplified, long sentence kept; rewrite 2 turns "very important" into "very beneficial"
+toneq-bo-005 B 85 60 80 70 1 | only rewrite 2 is truly simple; rewrite 3 adds "must pay attention to these" and gets longer
+toneq-bo-006 A 100 85 78 65 0 | clean neutral; stray ལ in "ཕྱེད་ཀ་ལ་དོན་མེད་དུ" in rewrite 2; shad after ག
+toneq-bo-006 B 100 82 75 45 0 | facts kept; three near-same sentences; redundant "ཚོགས་འདུ་བྱུང་བ་དེ"; wrong "འདུག།" punctuation
+toneq-bo-007 A 80 75 80 65 1 | rewrite 1 unchanged; 2 turns blunt question into honorific request; 3 drops "at all"
+toneq-bo-007 B 100 80 75 45 0 | facts kept; minimal changes, same skeleton; "ཁྱེད་ནས་ལན" awkward in rewrite 3

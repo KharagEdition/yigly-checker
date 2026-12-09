@@ -60,7 +60,7 @@ class KeyboardAssistantTabsTest {
             YiglyTheme(darkTheme = false) {
                 BwTheme {
                     Box(Modifier.fillMaxWidth().height(height)) {
-                        KeyboardAssistantTabs(controller, onWriteText = {}, onUpgrade = {}, onClose = {})
+                        KeyboardAssistantTabs(controller, onWriteText = { true }, onUpgrade = {}, onClose = {})
                     }
                 }
             }

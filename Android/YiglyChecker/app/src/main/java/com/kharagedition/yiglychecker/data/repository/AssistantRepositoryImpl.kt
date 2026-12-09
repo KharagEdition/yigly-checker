@@ -1,16 +1,29 @@
 package com.kharagedition.yiglychecker.data.repository
 
 import com.google.gson.Gson
+import com.kharagedition.yiglychecker.assistant.AssistantErrors
 import com.kharagedition.yiglychecker.data.remote.YiglyCheckerApi
 import com.kharagedition.yiglychecker.data.remote.interceptor.RequestIdInterceptor
 import com.kharagedition.yiglychecker.data.remote.dto.ApiResponse
+import com.kharagedition.yiglychecker.data.remote.dto.AiPreferences
+import com.kharagedition.yiglychecker.data.remote.dto.AiPreferencesUpdate
+import com.kharagedition.yiglychecker.data.remote.dto.AssistCapabilities
+import com.kharagedition.yiglychecker.data.remote.dto.AssistPreset
+import com.kharagedition.yiglychecker.data.remote.dto.AssistRunRequest
+import com.kharagedition.yiglychecker.data.remote.dto.CustomToneRequest
+import com.kharagedition.yiglychecker.data.remote.dto.CustomToneResponse
+import com.kharagedition.yiglychecker.data.remote.dto.AssistRequest
+import com.kharagedition.yiglychecker.data.remote.dto.AssistResponse
 import com.kharagedition.yiglychecker.data.remote.dto.ContentGenerateRequest
 import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckRequest
+import com.kharagedition.yiglychecker.data.remote.dto.QuickCheckRequest
 import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckResponse
 import com.kharagedition.yiglychecker.data.remote.dto.HumanizeRequest
 import com.kharagedition.yiglychecker.data.remote.dto.HumanizeResponse
 import com.kharagedition.yiglychecker.data.remote.NetworkStatus
 import com.kharagedition.yiglychecker.data.remote.SseEvent
+import com.kharagedition.yiglychecker.data.remote.dto.ReplyRequest
+import com.kharagedition.yiglychecker.data.remote.dto.ReplyResponse
 import com.kharagedition.yiglychecker.data.remote.dto.ToneAdjustmentRequest
 import com.kharagedition.yiglychecker.data.remote.dto.ToneAdjustmentResponse
 import com.kharagedition.yiglychecker.data.remote.dto.TranslateRequest
@@ -37,9 +50,16 @@ class AssistantRepositoryImpl @Inject constructor(
             executeApiCall { api.adjustTone(ToneAdjustmentRequest.of(text, tone, fresh)) }
         }
 
-    override suspend fun checkGrammar(text: String): ApiResult<GrammarCheckResponse> =
+    override suspend fun checkGrammar(text: String): ApiResult<GrammarCheckResponse> = checkGrammar(text, emptyList())
+
+    override suspend fun checkGrammar(text: String, dictionary: List<String>): ApiResult<GrammarCheckResponse> =
         withContext(Dispatchers.IO) {
-            executeApiCall { api.checkGrammar(GrammarCheckRequest(text, "auto")) }
+            executeApiCall { api.checkGrammar(GrammarCheckRequest(text, "auto", dictionary = dictionary.takeIf { it.isNotEmpty() })) }
+        }
+
+    override suspend fun quickCheck(text: String, dictionary: List<String>): ApiResult<GrammarCheckResponse> =
+        withContext(Dispatchers.IO) {
+            executeApiCall { api.quickCheck(QuickCheckRequest(text, dictionary.takeIf { it.isNotEmpty() })) }
         }
 
     override suspend fun humanize(text: String, voice: String, voiceSample: String?): ApiResult<HumanizeResponse> =
@@ -56,6 +76,44 @@ class AssistantRepositoryImpl @Inject constructor(
             api.translate(TranslateRequest(text, targetLang = targetLanguage, sourceLang = sourceLanguage))
         }
     }
+
+    override suspend fun reply(text: String, mood: String, intent: String?, fresh: Boolean): ApiResult<ReplyResponse> =
+        withContext(Dispatchers.IO) {
+            executeApiCall { api.reply(ReplyRequest.of(text, mood, intent, fresh)) }
+        }
+
+    override suspend fun assist(
+        action: String,
+        text: String,
+        fresh: Boolean,
+        direction: String?,
+        explainIn: String?
+    ): ApiResult<AssistResponse> = withContext(Dispatchers.IO) {
+        executeApiCall { api.assist(action, AssistRequest.of(action, text, fresh, direction, explainIn)) }
+    }
+
+    override suspend fun capabilities(): ApiResult<AssistCapabilities> =
+        withContext(Dispatchers.IO) { executeApiCall { api.assistCapabilities() } }
+
+    override suspend fun aiPreferences(): ApiResult<AiPreferences> =
+        withContext(Dispatchers.IO) { executeApiCall { api.getAiPreferences() } }
+
+    override suspend fun saveAiPreferences(update: AiPreferencesUpdate): ApiResult<AiPreferences> =
+        withContext(Dispatchers.IO) { executeApiCall { api.saveAiPreferences(update) } }
+
+    override suspend fun deleteAiPreferences(): ApiResult<AiPreferences> =
+        withContext(Dispatchers.IO) { executeApiCall { api.deleteAiPreferences() } }
+
+    override suspend fun assistPresets(): ApiResult<List<AssistPreset>> =
+        withContext(Dispatchers.IO) { executeApiCall { api.assistPresets() } }
+
+    override suspend fun customTone(text: String, toneId: String, fresh: Boolean): ApiResult<CustomToneResponse> =
+        withContext(Dispatchers.IO) {
+            executeApiCall { api.customTone(CustomToneRequest(text, toneId, fresh = fresh.takeIf { it })) }
+        }
+
+    override suspend fun runAssistant(text: String, assistantId: String?, presetId: String?): ApiResult<AssistResponse> =
+        withContext(Dispatchers.IO) { executeApiCall { api.runAssistant(AssistRunRequest(text, assistantId, presetId)) } }
 
     override suspend fun generateContent(
         prompt: String,
@@ -119,7 +177,7 @@ class AssistantRepositoryImpl @Inject constructor(
             } else {
                 val errorBody = response.errorBody()?.string()
                 ApiResult.Error(
-                    message = if (response.code() == 401) "Sign in to Yigly Checker to use this." else parseErrorBody(errorBody),
+                    message = if (response.code() == 401) AssistantErrors.SIGN_IN else parseErrorBody(errorBody),
                     code = response.code(),
                     errorCode = parseErrorCode(errorBody),
                     details = parseErrorDetails(errorBody)
@@ -179,12 +237,8 @@ class AssistantRepositoryImpl @Inject constructor(
      */
     private fun friendlyMessage(e: Exception): String = when (e) {
         is java.net.UnknownHostException, is java.net.ConnectException ->
-            if (networkStatus.isOnline()) {
-                "Can't reach Yigly's server right now. Try again in a moment."
-            } else {
-                "You're offline. Check your internet connection and try again."
-            }
-        is java.net.SocketTimeoutException -> "Yigly took too long to answer. Try again."
-        else -> e.localizedMessage ?: "Something went wrong. Try again."
+            if (networkStatus.isOnline()) AssistantErrors.SERVER_UNREACHABLE else AssistantErrors.NETWORK
+        is java.net.SocketTimeoutException -> AssistantErrors.TIMEOUT
+        else -> AssistantErrors.GENERIC
     }
 }

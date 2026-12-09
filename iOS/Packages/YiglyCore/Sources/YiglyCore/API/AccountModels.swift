@@ -65,6 +65,11 @@ struct DocumentListResponse: Decodable {
     let documents: [SavedDocument]
 }
 
+/// `GET /v1/documents/:id` and `POST /v1/documents`.
+struct DocumentResponse: Decodable {
+    let document: SavedDocument
+}
+
 /// A document saved in the Android or web editor.
 public struct SavedDocument: Decodable, Equatable, Identifiable, Sendable {
     public let id: String
@@ -75,7 +80,25 @@ public struct SavedDocument: Decodable, Equatable, Identifiable, Sendable {
     public let lastEdited: Double
     public let corrections: Int?
 
+    public init(id: String, title: String, content: String, preview: String? = nil, lastEdited: Double,
+                corrections: Int? = nil) {
+        self.id = id
+        self.title = title
+        self.content = content
+        self.preview = preview
+        self.lastEdited = lastEdited
+        self.corrections = corrections
+    }
+
     public var lastEditedDate: Date { Date(timeIntervalSince1970: lastEdited / 1000) }
+
+    /// What History shows when `GET /v1/documents` fails: always something (audit AND-IOS-23;
+    /// before, a failed first load showed nothing, as if there were no documents).
+    public static func loadErrorMessage(hadDocuments: Bool) -> String {
+        hadDocuments
+            ? "Couldn't refresh your saved documents. Pull down to try again."
+            : "Couldn't load your saved documents. Pull down to try again."
+    }
 }
 
 // MARK: - App Store purchase verification (PROPOSED: iOS/docs/ios-purchases.md)
@@ -85,8 +108,13 @@ struct AppStoreVerifyRequest: Encodable {
     let appAccountToken: String?
 }
 
+/// Answer of `POST /v1/billing/apple/verify`. The planned route answers `plan` and
+/// `premiumGrantUntil` (docs/billing/APP-STORE-BILLING.md §4); `tier` / `tierExpiresAt` were the
+/// first proposal. All optional: the app only needs the 2xx, then reloads the plan from the server.
 public struct PurchaseVerification: Decodable, Equatable, Sendable {
-    public let tier: String
-    /// ISO 8601; when the backend reverts the user to `free` unless the subscription renews.
+    public let plan: String?
+    /// ISO 8601 end of Premium from App Store purchases.
+    public let premiumGrantUntil: String?
+    public let tier: String?
     public let tierExpiresAt: String?
 }

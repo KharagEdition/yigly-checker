@@ -152,13 +152,14 @@ private fun LanguageRow(language: Language, selected: Boolean, onSelect: (Langua
                 Icon(Icons.Filled.Check, null, tint = bw.ink, modifier = Modifier.size(20.dp))
             }
         }
+        val label = language.label()
         Text(
-            text = language.name,
+            text = label,
             style = MaterialTheme.typography.bodyLarge,
             color = if (selected) bw.ink else bw.ink,
             modifier = Modifier.weight(1f)
         )
-        if (language.nativeName != language.name) {
+        if (language.nativeName != label) {
             Text(
                 text = language.nativeName,
                 style = MaterialTheme.typography.bodyMedium,

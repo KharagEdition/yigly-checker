@@ -1,0 +1,35 @@
+toneq-en-008 A 70 88 85 75 1 | rewrite 3 turns "20 min tops" into "about 20 minutes" and drops sorry; "should arrive" softens in 2
+toneq-en-008 B 92 95 90 70 0 | "I'm late" for "running late" twice; otherwise clean, simple and chat-like; similar skeletons
+toneq-en-008 C 72 80 72 70 1 | rewrite 2 says "about 20 minutes" and drops the apology; no contractions reads stiff for chat
+toneq-en-008 D 97 88 78 78 0 | facts clean; "I am", "Do not wait" without contractions slightly stiff for a chat message
+toneq-en-008 E 97 95 90 72 0 | clean; plain short sentences, natural chat; openings quite alike
+toneq-en-009 A 65 45 80 65 1 | rewrite 1 drops "not urgent" and the blocked-merge condition; 2 and 3 are not really shorter; "approved" for "in"
+toneq-en-009 B 80 95 88 85 1 | "needed before Thursday" hardens the wish; rewrite 2 drops "not urgent" for "ideally"; clearly shorter, varied
+toneq-en-009 C 62 85 85 85 2 | rewrite 2 "I need it merged before Thursday", no "not urgent"; 3 says "Thursday" not before Thursday
+toneq-en-009 D 95 45 85 70 0 | facts kept but all three are only a few words shorter than the input
+toneq-en-009 E 98 50 90 55 0 | facts clean; barely shorter, near copies of the input with small trims
+toneq-en-010 A 85 65 68 65 0 | "until it is approved" twice shifts "in"; "I am unable", "not a critical priority" stiff for chat
+toneq-en-010 B 92 88 88 72 0 | "approved" once; rewrite 3 keeps "stuff"; otherwise neutral, clean and natural
+toneq-en-010 C 85 50 55 62 0 | "approved"/"reviewed" for "in"; overly formal: "cannot proceed with merging", "would appreciate it if it could be completed"
+toneq-en-010 D 88 75 72 78 0 | "need it approved", "not critical right this second" shift slightly; no contractions, a bit wordy
+toneq-en-010 E 100 55 85 30 0 | keeps slang "urgent urgent" and "stuff" in all three; near copies of the input
+toneq-en-011 A 85 45 45 70 0 | legalese: "It has come to our attention", "be so kind as to", stiff passives; "by tomorrow", "assured"
+toneq-en-011 B 93 88 85 72 0 | "assured" in 3 slightly strengthens; otherwise polite, proportionate and clean
+toneq-en-011 C 78 45 40 70 1 | rewrite 3 adds "at your earliest convenience" and makes request an order; "fourth instance", "advised", "kindly" stiff
+toneq-en-011 D 82 82 80 82 0 | "quick draft" for mock in 2; "agreed", "by tomorrow", "recently" in 3 drift slightly
+toneq-en-011 E 100 90 90 65 0 | clean; polite and professional without stiffness; three rewrites share one skeleton
+toneq-en-012 A 82 65 68 75 0 | "by tomorrow", "assured", "can't stop laughing" overstate; rewrite 3 barely longer; dramatic dashes
+toneq-en-012 B 82 88 72 78 1 | rewrite 2 adds reason "so we have something to show them"; 3 "do you have time"; wordy padding
+toneq-en-012 C 88 40 78 65 0 | rewrites 1 and 3 barely longer; "assured", "by tomorrow"; drops the light chat feel
+toneq-en-012 D 78 88 82 72 2 | adds "when you get a chance" and "so we have something ready to go"; "by tomorrow"; same opening pattern
+toneq-en-012 E 88 35 85 55 1 | rewrites 1 and 2 are hardly longer than input; 3 adds "so we have something to send"
+toneq-en-013 A 97 40 82 60 0 | facts clean; rewrites 1 and 3 only a few words longer; near copies
+toneq-en-013 B 75 75 65 80 2 | adds "at home" in 2 and "recovering" in 3; "I am writing to say" is letter-like for chat
+toneq-en-013 C 58 80 60 78 3 | each rewrite adds feelings: "things are looking up", "huge weight off", "grateful for the support"; "heartfelt" cliché
+toneq-en-013 D 55 82 70 72 3 | every rewrite invents content: "huge relief for all of us", "thanks again", "settle down", "feeling a lot better"
+toneq-en-013 E 95 45 72 60 0 | facts clean; only slightly longer; illogical "because I really owe you one" in 3
+toneq-en-014 A 88 78 85 78 1 | rewrite 3 adds "back home" and is not funny; "escaped"/"sprung" are light and fitting
+toneq-en-014 B 65 30 78 72 2 | rewrite 2 "I'm calling in that favor" reverses who owes; 3 adds "week's looking up"; hardly any humour
+toneq-en-014 C 85 88 75 82 0 | facts intact, clearly funny; a little overdone with triad and "I'll actually pay up"
+toneq-en-014 D 30 70 75 65 3 | invents coffee, pancakes, cooking, "home"; drops "doing ok" twice and the shift once; variety from invention
+toneq-en-014 E 93 70 85 70 0 | facts kept; humour dry and thin in 1 and 2; "normal Tuesday" joke fine

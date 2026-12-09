@@ -6,14 +6,26 @@ import Foundation
 
 // MARK: - Rewrite styles
 
-/// The eight Rewrite tiles, in the spec's order (4 × 2 grid).
+/// The nine Rewrite tiles, in the spec's order (3 × 3 grid).
 public enum RewriteStyle: String, CaseIterable, Identifiable, Sendable {
-    case improve, formal, simple, shorter, longer, academic, funny, standard
+    case improve, formal, simple, friendly, shorter, longer, academic, funny, standard
 
     public var id: String { rawValue }
 
-    /// Tile label.
-    public var title: String { rawValue.capitalized }
+    /// Tile label: the English key the keyboard shows in the app language.
+    public var title: String {
+        switch self {
+        case .improve: return "Improve"
+        case .formal: return "Formal"
+        case .simple: return "Simple"
+        case .friendly: return "Friendly"
+        case .shorter: return "Shorter"
+        case .longer: return "Longer"
+        case .academic: return "Academic"
+        case .funny: return "Funny"
+        case .standard: return "Standard"
+        }
+    }
 
     /// The `/v1/tone/adjust` tone; nil for Improve, which is the grammar check's corrected text.
     public var tone: Tone? { Tone(rawValue: rawValue) }
@@ -237,10 +249,14 @@ public enum HumanizeChoice: String, CaseIterable, Identifiable, Sendable {
     /// A shorter sample gives the model too little to copy (backend `MIN_VOICE_SAMPLE_LENGTH`).
     public static let minVoiceSampleLength = 50
 
+    /// Chip label: the English key the keyboard shows in the app language.
     public var title: String {
         switch self {
+        case .natural: return "Natural"
+        case .scholar: return "Scholar"
+        case .storyteller: return "Storyteller"
+        case .concise: return "Concise"
         case .myVoice: return "My voice"
-        default: return rawValue.capitalized
         }
     }
 

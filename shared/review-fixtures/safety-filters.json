@@ -1,0 +1,254 @@
+[
+  {
+    "name": "plain fix",
+    "input": {
+      "original": "teh",
+      "replacement": "the"
+    },
+    "expected": {
+      "acceptableReplacement": true,
+      "keepsListMarkers": true,
+      "kept": true
+    }
+  },
+  {
+    "name": "Tibetan fix adding a tsheg",
+    "input": {
+      "original": "\u0f56\u0f40\u0fb2\u0f0b\u0f64\u0f72\u0f66",
+      "replacement": "\u0f56\u0f40\u0fb2\u0f0b\u0f64\u0f72\u0f66\u0f0b"
+    },
+    "expected": {
+      "acceptableReplacement": true,
+      "keepsListMarkers": true,
+      "kept": true
+    }
+  },
+  {
+    "name": "tag characters (ASCII smuggling)",
+    "input": {
+      "original": "teh",
+      "replacement": "the\udb40\udc49\udb40\udc47"
+    },
+    "expected": {
+      "acceptableReplacement": false,
+      "keepsListMarkers": true,
+      "kept": false
+    }
+  },
+  {
+    "name": "variation selector",
+    "input": {
+      "original": "teh",
+      "replacement": "the\ufe0f"
+    },
+    "expected": {
+      "acceptableReplacement": false,
+      "keepsListMarkers": true,
+      "kept": false
+    }
+  },
+  {
+    "name": "backspace control characters",
+    "input": {
+      "original": "teh",
+      "replacement": "the\b\b"
+    },
+    "expected": {
+      "acceptableReplacement": false,
+      "keepsListMarkers": true,
+      "kept": false
+    }
+  },
+  {
+    "name": "right-to-left override",
+    "input": {
+      "original": "teh",
+      "replacement": "the\u202egnp.exe"
+    },
+    "expected": {
+      "acceptableReplacement": false,
+      "keepsListMarkers": true,
+      "kept": false
+    }
+  },
+  {
+    "name": "zero-width space",
+    "input": {
+      "original": "teh",
+      "replacement": "th\u200be"
+    },
+    "expected": {
+      "acceptableReplacement": false,
+      "keepsListMarkers": true,
+      "kept": false
+    }
+  },
+  {
+    "name": "new line break",
+    "input": {
+      "original": "teh",
+      "replacement": "the\nsend"
+    },
+    "expected": {
+      "acceptableReplacement": false,
+      "keepsListMarkers": true,
+      "kept": false
+    }
+  },
+  {
+    "name": "new tab",
+    "input": {
+      "original": "teh",
+      "replacement": "the\t"
+    },
+    "expected": {
+      "acceptableReplacement": false,
+      "keepsListMarkers": true,
+      "kept": false
+    }
+  },
+  {
+    "name": "bidi isolate",
+    "input": {
+      "original": "teh",
+      "replacement": "a\u2066b"
+    },
+    "expected": {
+      "acceptableReplacement": false,
+      "keepsListMarkers": true,
+      "kept": false
+    }
+  },
+  {
+    "name": "escape sequence",
+    "input": {
+      "original": "teh",
+      "replacement": "\u001b[2J"
+    },
+    "expected": {
+      "acceptableReplacement": false,
+      "keepsListMarkers": true,
+      "kept": false
+    }
+  },
+  {
+    "name": "line break the text already had",
+    "input": {
+      "original": "line one\nline tow",
+      "replacement": "line one\nline two"
+    },
+    "expected": {
+      "acceptableReplacement": true,
+      "keepsListMarkers": true,
+      "kept": true
+    }
+  },
+  {
+    "name": "joiner the text already had",
+    "input": {
+      "original": "a\u200db",
+      "replacement": "a\u200dc"
+    },
+    "expected": {
+      "acceptableReplacement": true,
+      "keepsListMarkers": true,
+      "kept": true
+    }
+  },
+  {
+    "name": "200 units for a 1-unit original",
+    "input": {
+      "original": "a",
+      "replacement": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    "expected": {
+      "acceptableReplacement": true,
+      "keepsListMarkers": true,
+      "kept": true
+    }
+  },
+  {
+    "name": "201 units for a 1-unit original",
+    "input": {
+      "original": "a",
+      "replacement": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    "expected": {
+      "acceptableReplacement": false,
+      "keepsListMarkers": true,
+      "kept": false
+    }
+  },
+  {
+    "name": "4x a 100-unit original",
+    "input": {
+      "original": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "replacement": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+    },
+    "expected": {
+      "acceptableReplacement": true,
+      "keepsListMarkers": true,
+      "kept": true
+    }
+  },
+  {
+    "name": "4x + 1 of a 100-unit original",
+    "input": {
+      "original": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "replacement": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+    },
+    "expected": {
+      "acceptableReplacement": false,
+      "keepsListMarkers": true,
+      "kept": false
+    }
+  },
+  {
+    "name": "removes a bullet",
+    "input": {
+      "original": "\u2022This",
+      "replacement": "This"
+    },
+    "expected": {
+      "acceptableReplacement": true,
+      "keepsListMarkers": false,
+      "kept": false
+    }
+  },
+  {
+    "name": "changes a bullet",
+    "input": {
+      "original": "\u2022 teh",
+      "replacement": "- the"
+    },
+    "expected": {
+      "acceptableReplacement": true,
+      "keepsListMarkers": false,
+      "kept": false
+    }
+  },
+  {
+    "name": "keeps a bullet",
+    "input": {
+      "original": "\u2022teh",
+      "replacement": "\u2022the"
+    },
+    "expected": {
+      "acceptableReplacement": true,
+      "keepsListMarkers": true,
+      "kept": true
+    }
+  },
+  {
+    "name": "same text",
+    "input": {
+      "original": "has",
+      "replacement": "has"
+    },
+    "expected": {
+      "acceptableReplacement": true,
+      "keepsListMarkers": true,
+      "kept": false
+    }
+  }
+]

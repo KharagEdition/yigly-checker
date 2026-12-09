@@ -1,0 +1,87 @@
+{
+  "about": "Rules results upload (shared/basic-check/rules-upload.ts itemsToSend): which paragraphs of a settled text are sent and with which fixes. Every client (web, extension, desktop through the TS module; Android; iOS) must give exactly `items` for `text`, `fixes` (offsets into the whole text, UTF-16) and `sent` (paragraphs already sent for the field), with trigger 'idle', no fieldId and no engineVersion. Paragraphs split on CRLF, CR, LF, U+2028 and U+2029; blank ones are skipped; a fix crossing a paragraph edge is dropped; fixes move to the paragraph's own offsets, sorted by start then end; language is 'bo' when a paragraph has at least as many Tibetan characters (U+0F00-U+0FFF) as Latin letters (and at least one), else 'en'; engine is 'tibetan-rules' for bo, 'harper' for en.",
+  "cases": [
+    {
+      "id": "one-english-sentence",
+      "text": "i wnat to go to delhi and visit india gate.",
+      "fixes": [{ "start": 2, "end": 6, "original": "wnat", "replacement": "want", "ruleId": "harper", "errorType": "spelling", "kind": "fix" }],
+      "sent": [],
+      "items": [
+        {
+          "text": "i wnat to go to delhi and visit india gate.",
+          "language": "en",
+          "engine": "harper",
+          "trigger": "idle",
+          "fixes": [{ "start": 2, "end": 6, "original": "wnat", "replacement": "want", "ruleId": "harper", "errorType": "spelling", "kind": "fix" }]
+        }
+      ]
+    },
+    {
+      "id": "only-the-changed-paragraph",
+      "text": "Hello wrld.\nSecond line is fine.",
+      "fixes": [
+        { "start": 19, "end": 23, "original": "line", "replacement": "lines", "ruleId": null, "errorType": "grammar", "kind": "flag", "options": ["lines"] },
+        { "start": 6, "end": 10, "original": "wrld", "replacement": "world", "ruleId": "harper", "errorType": "spelling", "kind": "fix" }
+      ],
+      "sent": ["Hello wrld."],
+      "items": [
+        {
+          "text": "Second line is fine.",
+          "language": "en",
+          "engine": "harper",
+          "trigger": "idle",
+          "fixes": [{ "start": 7, "end": 11, "original": "line", "replacement": "lines", "ruleId": null, "errorType": "grammar", "kind": "flag", "options": ["lines"] }]
+        }
+      ]
+    },
+    {
+      "id": "crlf-and-blank-paragraphs",
+      "text": "a b c\r\n\r\nTwo  ",
+      "fixes": [],
+      "sent": [],
+      "items": [
+        { "text": "a b c", "language": "en", "engine": "harper", "trigger": "idle", "fixes": [] },
+        { "text": "Two  ", "language": "en", "engine": "harper", "trigger": "idle", "fixes": [] }
+      ]
+    },
+    {
+      "id": "tibetan-flag",
+      "text": "ང་ལྷ་སར་འགྲོ་གི་ཡོད།",
+      "fixes": [{ "start": 13, "end": 15, "original": "གི", "replacement": "གིས", "ruleId": "CASE-15", "errorType": "grammar", "kind": "flag", "options": ["གིས"] }],
+      "sent": [],
+      "items": [
+        {
+          "text": "ང་ལྷ་སར་འགྲོ་གི་ཡོད།",
+          "language": "bo",
+          "engine": "tibetan-rules",
+          "trigger": "idle",
+          "fixes": [{ "start": 13, "end": 15, "original": "གི", "replacement": "གིས", "ruleId": "CASE-15", "errorType": "grammar", "kind": "flag", "options": ["གིས"] }]
+        }
+      ]
+    },
+    {
+      "id": "fix-across-paragraphs-dropped",
+      "text": "ab\ncd",
+      "fixes": [{ "start": 1, "end": 4, "original": "b\nc", "replacement": "bc", "ruleId": null, "errorType": "grammar", "kind": "fix" }],
+      "sent": [],
+      "items": [
+        { "text": "ab", "language": "en", "engine": "harper", "trigger": "idle", "fixes": [] },
+        { "text": "cd", "language": "en", "engine": "harper", "trigger": "idle", "fixes": [] }
+      ]
+    },
+    {
+      "id": "mostly-latin-mixed-is-english",
+      "text": "Tashi said བཀྲ་ཤིས་ hello world",
+      "fixes": [],
+      "sent": [],
+      "items": [{ "text": "Tashi said བཀྲ་ཤིས་ hello world", "language": "en", "engine": "harper", "trigger": "idle", "fixes": [] }]
+    },
+    {
+      "id": "everything-already-sent",
+      "text": "Same text.\nAgain.",
+      "fixes": [],
+      "sent": ["Same text.", "Again."],
+      "items": []
+    }
+  ]
+}

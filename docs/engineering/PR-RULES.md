@@ -64,14 +64,20 @@ PR is checked against it. The most common blockers in this codebase:
 
 ## 4. Testing rules per area
 
-| Area | Must pass (CI runs these) | New code needs |
+All of these run in `bash .github/scripts/pr-gate.sh local` (§8). CI runs them once, on the
+`develop → main` pull request, for every area that PR changes except Desktop (a Windows runner
+bills double, so Desktop is tested only in the local gate). A PR into `develop` runs nothing.
+
+| Area | Must pass | New code needs |
 |---|---|---|
 | backend | `npm run typecheck`, `npm run lint`, `npm test -- tests/unit` | unit test for every new route/service/util; route tests for auth and validation failures (401/403/400), not just the happy path |
 | Web/landing | `npm run lint`, `npm run build` | a test once a test runner is added; until then a screenshot or preview URL in the PR |
 | Android | `./gradlew :app:testDebugUnitTest :app:assembleDebug` | JUnit/MockK test for logic; shared-fixture test for keyboard engines |
 | iOS | `swift test` in `iOS/Packages/YiglyCore` | XCTest for YiglyCore logic; shared fixtures for keyboard parity; note Xcode-only code that CI cannot build |
 | Desktop | `cargo test` + frontend tests in `Desktop/` | Rust test for `text_access` logic and session rules |
-| shared fixtures | both Android and iOS fixture tests | a change to `shared/keyboard-fixtures` must keep **both** platforms green |
+| Extension | `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`, `npm run e2e` in `Extension/` | Vitest unit test for logic in `src/`; a Playwright case (local fixture page, mocked backend) for editor behaviour; `shared/review-fixtures` cases for ported Desktop rules |
+| Analytics | `npm run typecheck`, `npm run lint`, `npm test`, `VITE_DATA_SOURCE=sample npm run build` in `Analytics/` | Vitest test for logic in `src/lib` (data shaping, maths, auth handling); a Testing Library case for screen behaviour. `shared/analytics-contract` runs this area only |
+| shared fixtures | both Android and iOS fixture tests | a change to `shared/keyboard-fixtures` must keep **both** platforms green; `shared/review-fixtures` runs the Extension tests only |
 
 Rules:
 - Tests are deterministic: no real network, no real LLM, no production services. Live/eval suites
@@ -83,11 +89,15 @@ Rules:
 
 ## 5. PR description (template)
 
-`.github/pull_request_template.md` is filled in, not deleted. Required sections: **Why**,
-**What changed**, **Risk & rollback**, **Testing**, **Security & privacy**, **AI-authored**.
-The gate fails if a required section is empty or still contains the placeholder text.
-Dependabot PRs are the one exception: the bot writes its own description, so only this
-check is skipped for them. Every other check still runs.
+`.github/pull_request_template.md` is filled in, not deleted: **Why**, **What changed**,
+**Risk & rollback**, **Testing**, **Security & privacy**, **AI-authored**. On a PR into `develop`
+nothing in CI reads it, so the reviewer (a human, or an AI plus a human approval) is the check.
+
+The `develop → main` PR is the **release note**. Its description lists the PRs being released
+(`git log --merges origin/main..origin/develop`), the risk, how to roll back, and the
+`Local gate: PASS — <commit>` line. PR Rules fails it when the description is empty or, for app
+code, when that line is missing, and warns when the line names an older commit than the PR's head.
+Dependabot writes its own description, so the empty check is skipped for it.
 
 ## 6. Dependencies
 
@@ -95,8 +105,12 @@ check is skipped for them. Every other check still runs.
 - The gate fails if the PR **adds** a High/Critical `npm audit` advisory compared with `main`.
   Existing advisories are tracked separately and do not block unrelated PRs.
 - New dependency → say in the PR what it is for, its licence, and why existing code can't do it.
-- Dependabot (`.github/dependabot.yml`) opens monthly PRs for **minor and patch** updates only,
-  grouped per area. Merge them once the PR Gate is green. Major upgrades (Express 5, Node 26,
+- Dependabot (`.github/dependabot.yml`) opens monthly PRs into `develop` for **minor and patch**
+  updates only, grouped per area. They run no CI (develop runs none); they are tested with
+  everything else on the next release PR, so merge them into `develop` once the local gate is green
+  on them. GitHub's own security-update PRs ignore `target-branch` and open against `main`: the PR
+  Gate fails them on the source-branch check, so retarget one with `gh pr edit <n> --base develop`.
+  Major upgrades (Express 5, Node 26,
   Gradle 9, ...) are not opened by the bot: they break APIs, so plan each one as its own PR
   with the migration, tests and a rollback note.
 
@@ -105,42 +119,81 @@ check is skipped for them. Every other check still runs.
 | Stage | What it is today | Entry rule |
 |---|---|---|
 | dev | local machine and PR branches | anything, but no production credentials on dev machines beyond what the task needs |
-| staging | Netlify draft deploy (Deploy Web, untick *prod*), Play **internal** track, iOS TestFlight. **Backend has no staging yet** (see below) | PR Gate green; manual smoke test of the changed flow |
-| production | `main` → Heroku, Netlify prod; Play/App Store promotion by hand | PR Gate green, approved, merged; promotion from internal/TestFlight to production only after the staging smoke test |
+| staging | Netlify draft deploy (Actions → Release → *web*, leave *prod* unticked), Play **internal** track (every Android release), iOS TestFlight (Xcode Cloud). **Backend has no staging yet** (see below) | PR Gate green on the release PR; manual smoke test of the changed flow |
+| production | `main` → Heroku and Netlify prod, automatically; Play alpha/beta/production by Release → *android* → *promote* (no rebuild); App Store by hand | release PR green, approved, merged; promotion from internal/TestFlight to production only after the staging smoke test |
 
 Gap to close: the backend deploys straight from `main` to production. Before risky backend changes
 (auth, quota, data model, prompt/model chain), create a Heroku staging app (`yiglychecker-api-staging`)
 and deploy the branch there by hand first.
 
-## 8. Before you open a PR (humans and AIs)
+## 8. Branches, releases and before you open a PR (humans and AIs)
 
-Run the same checks CI runs, locally:
+**Why this shape.** GitHub's free plan gives 2,000 Actions minutes a month and every job is billed
+as at least one minute. Running the gate on every push of every PR used the month up in a week
+(November 2026), and then every check and deploy stopped. So CI runs once per release, not once per
+change:
+
+| Branch / event | What it is | What runs in CI |
+|---|---|---|
+| feature or fix branch → `develop` | one concern per PR, **squash**-merged | nothing |
+| Dependabot → `develop` | monthly minor/patch bumps | nothing |
+| `develop` → `main` | the **release PR**, merged with a **merge commit** (keeps each change visible) | PR Gate + PR Rules, once (draft: nothing) |
+| `hotfix/<name>` → `main` | emergency only (§9) | PR Gate + PR Rules |
+| any other branch → `main` | not allowed | the PR Gate fails the source-branch check, and the deploy guard refuses to deploy the merge |
+| push to `main` | the release | **Release**: ships each area that changed since its last release |
+
+GitHub cannot enforce any of this on a private free-plan repository (no branch protection or
+rulesets), so the PR Gate's source-branch check and the deploy guard (`deploy-guard.sh`) are the
+enforcement. A direct push to `main` does not deploy.
+
+**1. Test on your machine before you open a PR into `develop`.** CI will not run for it.
 
 ```bash
 bash .github/scripts/pr-gate.sh local
 ```
 
+It compares your branch with `origin/develop` (`origin/main` when your branch is `develop` or
+`hotfix/*`), runs every check for the areas you changed and, when they all pass on committed code,
+prints one line such as `Local gate: PASS — 3f9c…e21 — areas: extension — 0 warning(s)`. Paste that
+line under **Testing**. If a check could not run on your machine (for example iOS without Docker),
+the line says `NOT run: ios`; say why in the PR, and the reviewer decides. Pasting a line for a run
+that did not pass is a false statement in a release document; treat it like faking a test.
+
 Claude: run the `/pr-check` skill, which runs that script, does the AI security review of your diff
 with [`prompts/security-review.md`](prompts/security-review.md), and fills the PR template. Paste
 its summary into the PR.
 
-**Open the PR as a draft, mark it ready once.** GitHub Actions minutes are limited (the free plan
-gives 2,000 a month, and every job is billed as at least one minute). On a draft PR the PR Gate
-runs nothing. So:
+**2. Release: open `develop → main` as a draft, mark it ready once.**
 
-1. `gh pr create --draft ...` while you are still pushing fixes.
-2. Run the local gate (and `/pr-check`) on your PC until it passes.
-3. `gh pr ready <number>`: the PR Gate runs once on GitHub. Push again only for real fixes.
+1. On `develop`, run `bash .github/scripts/pr-gate.sh local` until it passes (it compares with
+   `origin/main`, so it covers everything being released, Desktop included).
+2. `gh pr create --draft --base main --head develop`, with the release note in the description (§5).
+   A change under `.github/`, `.gitleaks.toml`, `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md` or
+   `docs/engineering/` needs the `gate-change` label.
+3. `gh pr ready <number>`: the PR Gate and PR Rules run once. About a dozen billed minutes covers a
+   release that touches several areas; a docs-only release is about four. If it needs fixes, push
+   them to `develop` (the PR updates and the gate runs again); for several fixes in a row turn it
+   back into a draft (`gh pr ready --undo <number>`), push, and mark it ready once more.
+4. A human reviews and merges with a **merge commit** (never squash: the next release would then
+   show every change twice).
+5. The push to `main` starts **Release** (`.github/README.md`): backend, then web and Android, each
+   only if it changed since its last release. Watch Actions → Release.
 
-PR Rules still runs on drafts (it is cheap and checks the description), but only when something it
-checks changes: new commits, the description or base branch, or the `gate-change` /
-`no-tests-needed` label. A skipped run shows as "skipped" and does not replace the last real result.
+Dependabot PRs get no Claude review (the bot cannot read the Claude secret). PR Rules still runs on
+drafts' description edits and labels only when something it checks changes; a skipped run shows as
+"skipped" and does not replace the last real result.
+
+**Release in a hurry or by hand.** Actions → Release → Run workflow ticks the areas to ship, even if
+nothing changed (`.github/README.md`, "Manual release").
 
 ## 9. Emergency hotfix
 
-Production is down or leaking data. Then: smallest possible fix, PR still required, `PR Gate` may be
-bypassed by a repo admin **only** with the `hotfix` label and a follow-up PR (tests + review) within
-24 hours. Write what was bypassed in the PR.
+Production is down or leaking data. Branch `hotfix/<name>` from `main`, make the smallest possible
+fix, open the PR **into `main`** and add the `hotfix` label. The label lets the deploy guard accept
+a merge whose PR Gate or PR Rules did not finish green, and it only counts on a `hotfix/*` branch
+(on any other branch it is ignored with a warning). The PR still needs a human approval. Within 24
+hours: merge `main` back into `develop`, and add the tests and review the hotfix skipped (a follow-up
+PR into `develop`). Write what was bypassed in the PR.
 
 ## 10. When the gate is wrong
 

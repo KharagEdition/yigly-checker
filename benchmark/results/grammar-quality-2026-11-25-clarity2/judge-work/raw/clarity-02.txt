@@ -1,0 +1,84 @@
+clarity-en-022 A 100 85 100 100 0 0 | all fixed, run-on split
+clarity-en-022 B 100 85 100 100 0 0 | all fixed, run-on split
+clarity-en-022 C 100 85 100 100 0 0 | all fixed, run-on split
+clarity-en-022 D 100 85 100 100 0 0 | all fixed, run-on split
+clarity-en-023 A 100 85 100 100 0 0 | fixed, clean comma relative clause
+clarity-en-023 B 100 85 100 100 0 0 | fixed, clean comma relative clause
+clarity-en-023 C 100 85 100 100 0 0 | fixed, clean comma relative clause
+clarity-en-023 D 100 80 55 100 0 1 | added causal 'because' not in input
+clarity-en-024 A 100 85 100 100 0 0 | fixed, split, keeps contraction
+clarity-en-024 C 100 85 100 100 0 0 | fixed, split, keeps contraction
+clarity-en-024 B 100 85 95 85 0 0 | fixed; 'It is' formalises, dropped 'one'
+clarity-en-024 D 100 85 95 85 0 0 | fixed; 'It is' formalises, dropped 'one'
+clarity-en-025 A 100 85 100 100 0 0 | all fixed, splice split
+clarity-en-025 B 100 85 100 100 0 0 | all fixed, splice split
+clarity-en-025 C 100 85 100 100 0 0 | all fixed, splice split
+clarity-en-025 D 100 85 100 100 0 0 | all fixed, splice split
+clarity-en-026 A 100 85 100 100 0 0 | fixed, splice split, 7 pm kept
+clarity-en-026 B 100 85 100 100 0 0 | fixed, splice split, 7 pm kept
+clarity-en-026 C 100 85 100 90 0 0 | fixed; changed 7 pm to 7 p.m.
+clarity-en-026 D 100 85 100 90 0 0 | fixed; changed 7 pm to 7 p.m.
+clarity-en-027 A 100 90 100 100 0 0 | all fixed, light edit
+clarity-en-027 B 100 90 100 100 0 0 | all fixed, light edit
+clarity-en-027 C 100 90 100 100 0 0 | all fixed, light edit
+clarity-en-027 D 100 90 100 100 0 0 | all fixed, light edit
+clarity-en-028 A 100 75 100 95 0 0 | fixed; semicolon, long sentence remains
+clarity-en-028 B 100 75 100 95 0 0 | fixed; semicolon, long sentence remains
+clarity-en-028 C 100 75 100 95 0 0 | fixed; extra commas, still long
+clarity-en-028 D 100 75 100 95 0 0 | fixed; extra commas, still long
+clarity-en-029 A 100 85 100 100 0 0 | all fixed
+clarity-en-029 B 100 85 100 100 0 0 | all fixed
+clarity-en-029 C 95 85 100 90 0 0 | fixed; 'whom' stiffer than input voice
+clarity-en-029 D 95 85 100 90 0 0 | fixed; 'whom' stiffer than input voice
+clarity-en-030 A 100 100 100 100 0 0 | unchanged, correct
+clarity-en-030 B 100 100 100 100 0 0 | unchanged, correct
+clarity-en-030 C 100 100 100 100 0 0 | unchanged, correct
+clarity-en-030 D 100 100 100 100 0 0 | unchanged, correct
+clarity-en-031 A 100 100 100 100 0 0 | unchanged, correct
+clarity-en-031 B 100 100 100 100 0 0 | unchanged, correct
+clarity-en-031 C 100 100 100 100 0 0 | unchanged, correct
+clarity-en-031 D 100 100 100 100 0 0 | unchanged, correct
+clarity-en-032 A 100 100 100 100 0 0 | unchanged, correct
+clarity-en-032 B 100 100 100 100 0 0 | unchanged, correct
+clarity-en-032 C 100 100 100 100 0 0 | unchanged, correct
+clarity-en-032 D 100 100 100 100 0 0 | unchanged, correct
+clarity-en-033 A 100 100 100 100 0 0 | unchanged, correct
+clarity-en-033 B 100 100 100 100 0 0 | unchanged, correct
+clarity-en-033 C 100 100 100 100 0 0 | unchanged, correct
+clarity-en-033 D 100 100 100 100 0 0 | unchanged, correct
+clarity-en-034 A 100 100 100 100 0 0 | unchanged, correct
+clarity-en-034 B 100 100 100 100 0 0 | unchanged, correct
+clarity-en-034 C 100 100 100 100 0 0 | unchanged, correct
+clarity-en-034 D 100 100 100 100 0 0 | unchanged, correct
+clarity-en-035 A 100 100 100 100 0 0 | unchanged, correct
+clarity-en-035 B 100 100 100 100 0 0 | unchanged, correct
+clarity-en-035 C 100 100 100 100 0 0 | unchanged, correct
+clarity-en-035 D 100 100 100 100 0 0 | unchanged, correct
+clarity-en-036 A 100 100 100 100 0 0 | unchanged, correct
+clarity-en-036 B 100 100 100 100 0 0 | unchanged, correct
+clarity-en-036 C 100 100 100 100 0 0 | unchanged, correct
+clarity-en-036 D 100 100 100 100 0 0 | unchanged, correct
+clarity-en-037 A 100 100 100 100 0 0 | unchanged, correct
+clarity-en-037 B 100 100 100 100 0 0 | unchanged, correct
+clarity-en-037 C 100 100 100 100 0 0 | unchanged, correct
+clarity-en-037 D 100 100 100 100 0 0 | unchanged, correct
+clarity-en-038 A 100 100 100 100 0 0 | unchanged, correct
+clarity-en-038 B 100 100 100 100 0 0 | unchanged, correct
+clarity-en-038 C 100 100 100 100 0 0 | unchanged, correct
+clarity-en-038 D 100 100 100 100 0 0 | unchanged, correct
+clarity-en-039 A 100 100 100 95 0 0 | capitalised only, kept tmrw
+clarity-en-039 B 85 70 100 60 1 0 | expanded tmrw, against casual
+clarity-en-039 C 80 65 100 55 1 0 | expanded tmrw and added comma
+clarity-en-039 D 85 70 100 60 1 0 | expanded tmrw, against casual
+clarity-en-040 A 100 85 100 90 0 0 | dashes tighten, all amounts kept
+clarity-en-040 B 100 85 100 90 0 0 | dashes tighten, all amounts kept
+clarity-en-040 C 100 85 100 95 0 0 | restructured, all amounts kept
+clarity-en-040 D 100 85 100 95 0 0 | restructured, all amounts kept
+clarity-en-041 A 100 70 100 100 0 0 | removed redundancy, kept forty-five; still long
+clarity-en-041 B 100 70 100 100 0 0 | removed redundancy, kept forty-five; still long
+clarity-en-041 C 100 90 85 80 1 0 | clear but 45 for forty-five, must/early reworded
+clarity-en-041 D 100 90 85 80 1 0 | clear but 45 for forty-five, must/early reworded
+clarity-en-042 A 100 85 100 100 0 0 | tightened, you have got fixed, links intact
+clarity-en-042 B 100 85 100 100 0 0 | tightened, you have got fixed, links intact
+clarity-en-042 C 100 75 100 100 0 0 | links kept, only comma added, little tightened
+clarity-en-042 D 100 75 100 100 0 0 | links kept, only comma added, little tightened

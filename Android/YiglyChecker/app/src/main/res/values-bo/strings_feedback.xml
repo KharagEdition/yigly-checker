@@ -1,57 +1,58 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
     Tibetan for feedback and "Report a problem" (docs/design/FEEDBACK-AND-TRACKING.md, 1.3).
-    TODO(bo, native review): every string below is an English PLACEHOLDER. A native Tibetan speaker
-    must replace each value with the Tibetan text; do not machine-translate them.
+    TODO(bo, native review): these were English placeholders until 2026-11-30. The owner asked for every
+    screen in Tibetan, so they are now an AI DRAFT (same terms as the rest of values-bo and the web).
+    A native Tibetan speaker must review and correct each value before release.
 -->
 <resources>
     <!-- Thumbs under every AI result -->
-    <string name="f_thumbs_up">Good result</string>
-    <string name="f_thumbs_down">Bad result</string>
-    <string name="f_thanks">Thanks!</string>
-    <string name="f_wrong_suggestion">Wrong suggestion?</string>
+    <string name="f_thumbs_up">འབྲས་བུ་ཡག་པོ།</string>
+    <string name="f_thumbs_down">འབྲས་བུ་ཡག་པོ་མིན།</string>
+    <string name="f_thanks">ཐུགས་རྗེ་ཆེ།</string>
+    <string name="f_wrong_suggestion">གྲོས་འགོ་ནོར་འདུག་གམ།</string>
 
     <!-- "What went wrong?" sheet -->
-    <string name="f_sheet_title">What went wrong?</string>
-    <string name="f_comment_hint">Tell us more (optional)</string>
-    <string name="f_notice">Your text and the result will be sent to the Yigly team so we can improve. Don\'t include private information.</string>
-    <string name="f_send">Send</string>
-    <string name="f_cancel">Cancel</string>
-    <string name="f_send_failed">Couldn\'t send — try again</string>
+    <string name="f_sheet_title">ནོར་འཁྲུལ་ཅི་ཞིག་བྱུང་།</string>
+    <string name="f_comment_hint">ཞིབ་ཕྲ་ང་ཚོར་ཤོད། (འདེམས་རུང་།)</string>
+    <string name="f_notice">ཁྱེད་ཀྱི་ཡི་གེ་དང་འབྲས་བུ་ཡག་པོ་བཟོ་ཆེད་ Yigly རུ་ཁག་ལ་གཏོང་། སྒེར་གྱི་གནས་ཚུལ་མ་འཇུག</string>
+    <string name="f_send">གཏོང་།</string>
+    <string name="f_cancel">ཕྱིར་འཐེན།</string>
+    <string name="f_send_failed">གཏོང་མ་ཐུབ། ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།</string>
 
     <!-- Issue chips -->
-    <string name="f_issue_wrong_correction">Wrong correction</string>
-    <string name="f_issue_missed_error">Missed a mistake</string>
-    <string name="f_issue_wrong_translation">Wrong translation</string>
-    <string name="f_issue_changed_meaning">Changed my meaning</string>
-    <string name="f_issue_unnatural">Sounds unnatural</string>
-    <string name="f_issue_bad_tibetan">Tibetan spelling / grammar is wrong</string>
-    <string name="f_issue_wrong_language">Wrong language</string>
-    <string name="f_issue_too_slow">Too slow</string>
-    <string name="f_issue_offensive">Offensive or harmful</string>
-    <string name="f_issue_app_bug">Something didn\'t work</string>
-    <string name="f_issue_other">Other</string>
+    <string name="f_issue_wrong_correction">ཞུ་དག་ནོར་འདུག</string>
+    <string name="f_issue_missed_error">ནོར་འཁྲུལ་ཞིག་ཤོར་འདུག</string>
+    <string name="f_issue_wrong_translation">ཡིག་སྒྱུར་ནོར་འདུག</string>
+    <string name="f_issue_changed_meaning">ངའི་དོན་དག་འགྱུར་འདུག</string>
+    <string name="f_issue_unnatural">རང་བཞིན་མ་ཡིན་པ་འདྲ།</string>
+    <string name="f_issue_bad_tibetan">བོད་ཡིག་གི་དག་ཆའམ་བརྡ་སྤྲོད་ནོར་འདུག</string>
+    <string name="f_issue_wrong_language">སྐད་ཡིག་ནོར་འདུག</string>
+    <string name="f_issue_too_slow">དལ་དྲགས།</string>
+    <string name="f_issue_offensive">སེམས་ཕམ་པའམ་གནོད་འཚེ་ཅན།</string>
+    <string name="f_issue_app_bug">ལས་ཀ་མ་བྱས།</string>
+    <string name="f_issue_other">གཞན།</string>
 
     <!-- Report a problem (Account tab) -->
-    <string name="f_report_title">Report a problem</string>
-    <string name="f_report_about">What is it about?</string>
-    <string name="f_about_grammar">Grammar</string>
-    <string name="f_about_rewrite">Rewrite</string>
-    <string name="f_about_humanize">Humanize</string>
-    <string name="f_about_translate">Translate</string>
-    <string name="f_about_write">Write</string>
-    <string name="f_about_keyboard">Keyboard</string>
-    <string name="f_about_other">Something else</string>
-    <string name="f_report_comment_hint">What happened?</string>
-    <string name="f_include_text">Include the text I\'m working on</string>
-    <string name="f_report_notice">Your message goes to the Yigly team so we can fix it. Don\'t include private information.</string>
-    <string name="f_report_sent">Thanks — we got your report.</string>
+    <string name="f_report_title">དཀའ་ངལ་སྙན་ཞུ།</string>
+    <string name="f_report_about">གང་གི་སྐོར་ཡིན།</string>
+    <string name="f_about_grammar">བརྡ་སྤྲོད།</string>
+    <string name="f_about_rewrite">བསྐྱར་འབྲི།</string>
+    <string name="f_about_humanize">རང་བཞིན་དུ་བསྒྱུར།</string>
+    <string name="f_about_translate">ཡིག་སྒྱུར།</string>
+    <string name="f_about_write">འབྲི་བ།</string>
+    <string name="f_about_keyboard">མཐེབ་གཞོང་།</string>
+    <string name="f_about_other">གཞན་ཞིག</string>
+    <string name="f_report_comment_hint">ཅི་ཞིག་བྱུང་།</string>
+    <string name="f_include_text">ངས་འབྲི་བཞིན་པའི་ཡི་གེ་ཚུད།</string>
+    <string name="f_report_notice">ཁྱེད་ཀྱི་འཕྲིན་ཡིག་དཀའ་ངལ་སེལ་ཆེད་ Yigly རུ་ཁག་ལ་གཏོང་། སྒེར་གྱི་གནས་ཚུལ་མ་འཇུག</string>
+    <string name="f_report_sent">ཐུགས་རྗེ་ཆེ། ཁྱེད་ཀྱི་སྙན་ཞུ་འབྱོར་སོང་།</string>
 
     <!-- Feedback on a grammar check: thumbs after every check, and the full report (1.5).
          TODO(bo, native review): English placeholders, see the note at the top. -->
-    <string name="f_report_check">Report a problem with this check</string>
-    <string name="f_check_report_title">Report a problem with this check</string>
-    <string name="f_expected_label">What should it be?</string>
-    <string name="f_expected_hint">What should it be? (optional)</string>
-    <string name="f_check_report_notice">Your text, the document name and this check\'s suggestions will be sent to the Yigly team so we can fix it. Don\'t include private information.</string>
+    <string name="f_report_check">ཞིབ་བཤེར་འདིའི་དཀའ་ངལ་སྙན་ཞུ།</string>
+    <string name="f_check_report_title">ཞིབ་བཤེར་འདིའི་དཀའ་ངལ་སྙན་ཞུ།</string>
+    <string name="f_expected_label">ག་རེ་ཡིན་དགོས།</string>
+    <string name="f_expected_hint">ག་རེ་ཡིན་དགོས། (འདེམས་རུང་།)</string>
+    <string name="f_check_report_notice">ཁྱེད་ཀྱི་ཡི་གེ་དང་ཡིག་ཆའི་མིང་། ཞིབ་བཤེར་འདིའི་གྲོས་འགོ་བཅས་དཀའ་ངལ་སེལ་ཆེད་ Yigly རུ་ཁག་ལ་གཏོང་། སྒེར་གྱི་གནས་ཚུལ་མ་འཇུག</string>
 </resources>

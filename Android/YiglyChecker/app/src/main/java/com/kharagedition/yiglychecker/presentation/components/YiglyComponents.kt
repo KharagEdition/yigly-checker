@@ -178,14 +178,15 @@ fun RowDivider(modifier: Modifier = Modifier) {
     Box(modifier.fillMaxWidth().height(1.dp).background(MaterialTheme.colorScheme.outline))
 }
 
+/** The primary button: Ink with Paper text (docs/design/COLORS.md: "Primary buttons are Ink"; blue is for switches and links). */
 @Composable
 fun YiglyButton(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    container: Color = MaterialTheme.colorScheme.primary,
-    content: Color = MaterialTheme.colorScheme.onPrimary
+    container: Color = PrimaryButtonColors.container(),
+    content: Color = PrimaryButtonColors.content()
 ) {
     Button(
         onClick = onClick,
@@ -249,4 +250,13 @@ fun YiglyBrand(modifier: Modifier = Modifier) {
             color = MaterialTheme.colorScheme.onBackground
         )
     }
+}
+
+/** Ink and Paper from the theme, so primary buttons follow light and dark mode. */
+object PrimaryButtonColors {
+    @Composable
+    fun container(): Color = MaterialTheme.colorScheme.onBackground
+
+    @Composable
+    fun content(): Color = MaterialTheme.colorScheme.background
 }

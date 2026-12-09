@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- My tones, grammar notes and My assistants (A4, A5, Premium): the sheet rows and Profile › My tones & assistants. -->
+<resources>
+    <!-- Rewrite and More tabs -->
+    <string name="a_my_tones">My tones</string>
+    <string name="a_my_tones_empty">Add your own tones in Profile › My tones &amp; assistants.</string>
+    <string name="a_my_tones_premium">My tones are part of Premium.</string>
+    <string name="a_my_assistants">My assistants</string>
+    <string name="a_my_assistants_empty">Add your own assistants in Profile › My tones &amp; assistants.</string>
+    <string name="a_my_assistants_premium">My assistants are part of Premium.</string>
+
+    <!-- Profile screen -->
+    <string name="ai_custom_title">My tones &amp; assistants</string>
+    <string name="ai_custom_link_desc">Your own tones, grammar notes and assistants</string>
+    <string name="ai_custom_privacy">Saved with your account so they work on all your devices. Delete them here at any time.</string>
+    <string name="ai_custom_premium_title">Part of Premium</string>
+    <string name="ai_custom_premium_desc">You can see what you saved and delete it. To add or change, upgrade to Premium.</string>
+    <string name="ai_custom_tones">My tones</string>
+    <string name="ai_custom_tones_desc">Your own styles for Rewrite, e.g. \"polite, short, for customers\".</string>
+    <string name="ai_custom_none">Nothing saved yet.</string>
+    <string name="ai_custom_add_tone">Add a tone</string>
+    <string name="ai_custom_edit_tone">Edit tone</string>
+    <string name="ai_custom_notes">Grammar notes</string>
+    <string name="ai_custom_notes_desc">Used by My tones and My assistants only, not by the grammar check.</string>
+    <string name="ai_custom_notes_hint">e.g. British spelling</string>
+    <string name="ai_custom_save">Save</string>
+    <string name="ai_custom_assistants">My assistants</string>
+    <string name="ai_custom_assistants_desc">Your own actions in the More tab.</string>
+    <string name="ai_custom_presets">Add a ready-made one:</string>
+    <string name="ai_custom_add_assistant">Write your own</string>
+    <string name="ai_custom_edit_assistant">Edit assistant</string>
+    <string name="ai_custom_delete_all">Delete all</string>
+    <string name="ai_custom_delete_all_title">Delete all your tones and assistants?</string>
+    <string name="ai_custom_delete_all_desc">Your tones, grammar notes and assistants are deleted from your account on all your devices. This cannot be undone.</string>
+    <string name="ai_custom_delete_all_confirm">Delete</string>
+    <string name="ai_custom_cancel">Cancel</string>
+    <string name="ai_custom_edit">Edit %1$s</string>
+    <string name="ai_custom_delete">Delete %1$s</string>
+    <string name="ai_custom_name">Name</string>
+    <string name="ai_custom_instruction">Instruction</string>
+    <string name="ai_custom_icon">Icon</string>
+    <string name="ai_custom_tone_name_hint">e.g. Customers</string>
+    <string name="ai_custom_tone_hint">e.g. polite, short, for customers</string>
+    <string name="ai_custom_assistant_name_hint">e.g. Thank-you notes</string>
+    <string name="ai_custom_assistant_hint">e.g. Write a short thank-you note from my text.</string>
+    <string name="ai_custom_problem_name">Give it a name.</string>
+    <string name="ai_custom_problem_too_long">Too long: at most %1$d characters.</string>
+    <string name="ai_custom_problem_instruction">Write an instruction.</string>
+    <string name="ai_custom_problem_full">The list is full. Delete one first.</string>
+    <string name="ai_custom_problem_icon">Choose one of the icons.</string>
+</resources>

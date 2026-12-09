@@ -3,8 +3,15 @@ package com.kharagedition.yiglychecker.data.repository
 import com.google.firebase.auth.AuthCredential
 import com.google.firebase.auth.FirebaseUser
 import com.kharagedition.yiglychecker.data.remote.SseEvent
+import com.kharagedition.yiglychecker.data.remote.dto.AiPreferences
+import com.kharagedition.yiglychecker.data.remote.dto.AiPreferencesUpdate
+import com.kharagedition.yiglychecker.data.remote.dto.AssistCapabilities
+import com.kharagedition.yiglychecker.data.remote.dto.AssistPreset
+import com.kharagedition.yiglychecker.data.remote.dto.CustomToneResponse
+import com.kharagedition.yiglychecker.data.remote.dto.AssistResponse
 import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckResponse
 import com.kharagedition.yiglychecker.data.remote.dto.HumanizeResponse
+import com.kharagedition.yiglychecker.data.remote.dto.ReplyResponse
 import com.kharagedition.yiglychecker.data.remote.dto.ToneAdjustmentResponse
 import com.kharagedition.yiglychecker.data.remote.dto.TranslateResponse
 import com.kharagedition.yiglychecker.domain.model.ApiResult
@@ -40,7 +47,34 @@ interface AuthRepository {
     suspend fun authenticateWithBackend(name: String? = null): Result<Unit>
     fun hasValidBackendToken(): Boolean
     suspend fun signOutFromBackend(): Result<Unit>
+
+    /** How the signed-in user signs in, for re-authentication before deleting the account. */
+    fun signInProvider(): SignInProvider
+
+    /**
+     * Deletes the account (`DELETE /v1/user`). [reauth] is a credential from a sign-in made just
+     * now (Google again, or the email and password); the server needs a token that fresh. On
+     * success the device is signed out. Fails with [AccountDeletionException] when the server
+     * refuses (`REAUTH_REQUIRED` and others).
+     */
+    suspend fun deleteAccount(reauth: AuthCredential): Result<Unit>
 }
+
+/** The sign-in method behind the Firebase account. */
+enum class SignInProvider { GOOGLE, EMAIL, UNKNOWN;
+    companion object {
+        /** From Firebase `providerData` ids: `google.com`, `password`. Google wins when both are linked. */
+        fun of(providerIds: List<String>): SignInProvider = when {
+            "google.com" in providerIds -> GOOGLE
+            "password" in providerIds -> EMAIL
+            else -> UNKNOWN
+        }
+    }
+}
+
+/** The server refused to delete the account: HTTP [status] and its error [code] (for example REAUTH_REQUIRED). */
+class AccountDeletionException(val status: Int, val code: String?) :
+    Exception("Account deletion failed: HTTP $status${code?.let { " $it" } ?: ""}")
 
 interface DocumentRepository {
     fun getDocumentsFlow(): Flow<List<Document>>
@@ -70,6 +104,20 @@ interface AssistantRepository {
     suspend fun adjustTone(text: String, tone: String, fresh: Boolean = false): ApiResult<ToneAdjustmentResponse>
     suspend fun checkGrammar(text: String): ApiResult<GrammarCheckResponse>
 
+    /**
+     * The same check, sending the personal [dictionary] words that occur in [text] (the server keeps
+     * them as written). A repository that cannot send them checks without them.
+     */
+    suspend fun checkGrammar(text: String, dictionary: List<String>): ApiResult<GrammarCheckResponse> = checkGrammar(text)
+
+    /**
+     * The server's quick check (`POST /v1/grammar/quick`): grammar rules only, no AI, no words charged.
+     * Used for English only while the rules cannot run on this phone (assistant/rules/WithServerEnglish).
+     * A repository without it answers with an error (no quick check).
+     */
+    suspend fun quickCheck(text: String, dictionary: List<String>): ApiResult<GrammarCheckResponse> =
+        ApiResult.Error("quick check not available")
+
     /** Premium. [voice] is natural, scholar, storyteller, concise or custom ([voiceSample], 50+ characters). */
     suspend fun humanize(text: String, voice: String, voiceSample: String? = null): ApiResult<HumanizeResponse>
 
@@ -83,6 +131,49 @@ interface AssistantRepository {
         context: String?,
         maxLength: Int
     ): Flow<SseEvent>
+
+    /**
+     * Replies to [text], a message the user received (`POST /v1/reply`): three replies in [mood]
+     * (positive, neutral, decline, respectful), saying [intent] when given. [fresh]: "↻ 3 more".
+     * A repository without it answers with an error.
+     */
+    suspend fun reply(text: String, mood: String, intent: String?, fresh: Boolean = false): ApiResult<ReplyResponse> =
+        ApiResult.Error("reply not available")
+
+    /**
+     * `POST /v1/assist/{action}` (A2): [action] = summary, continue, explain or honorific.
+     * [direction]: honorific only; [explainIn]: explain only. A repository without it answers with an error.
+     */
+    suspend fun assist(
+        action: String,
+        text: String,
+        fresh: Boolean = false,
+        direction: String? = null,
+        explainIn: String? = null
+    ): ApiResult<AssistResponse> = ApiResult.Error("assist not available")
+
+    /** `GET /v1/assist/capabilities`. A repository without it answers with an error (Honorific hidden). */
+    suspend fun capabilities(): ApiResult<AssistCapabilities> = ApiResult.Error("capabilities not available")
+
+    /** `GET /v1/user/ai-preferences` (A4, A5): the account's tones, grammar notes and assistants. */
+    suspend fun aiPreferences(): ApiResult<AiPreferences> = ApiResult.Error("not available")
+
+    /** `PUT /v1/user/ai-preferences` (Premium): each list given replaces the stored one. */
+    suspend fun saveAiPreferences(update: AiPreferencesUpdate): ApiResult<AiPreferences> = ApiResult.Error("not available")
+
+    /** `DELETE /v1/user/ai-preferences` (any plan): deletes all of it. */
+    suspend fun deleteAiPreferences(): ApiResult<AiPreferences> = ApiResult.Error("not available")
+
+    /** `GET /v1/assist/presets`: the ready-made assistants. */
+    suspend fun assistPresets(): ApiResult<List<AssistPreset>> = ApiResult.Error("not available")
+
+    /** `POST /v1/tone/custom` (Premium): Rewrite in the account's tone [toneId]. */
+    suspend fun customTone(text: String, toneId: String, fresh: Boolean = false): ApiResult<CustomToneResponse> =
+        ApiResult.Error("not available")
+
+    /** `POST /v1/assist/run` (Premium): exactly one of [assistantId] and [presetId]. */
+    suspend fun runAssistant(text: String, assistantId: String?, presetId: String?): ApiResult<AssistResponse> =
+        ApiResult.Error("not available")
 
 
 }

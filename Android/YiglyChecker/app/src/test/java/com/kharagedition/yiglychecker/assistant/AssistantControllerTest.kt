@@ -54,17 +54,50 @@ class AssistantControllerTest {
     }
 
     @Test
-    fun `tabs are review, rewrite, humanize, translate in that order`() {
+    fun `improve shows 'AI check unavailable' when only the server's rules answered, and retries on request`() = runTest {
+        // Root cause: Improve mapped every state that was not READY or ERROR to loading, and the
+        // rules answer rests in IDLE, so it showed skeleton cards for ever.
+        var aiDown = true
+        val repo = FakeAssistantRepository()
+        repo.grammar = {
+            if (aiDown) {
+                ApiResult.Success(
+                    com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckResponse(original = it, engine = "rules", fallback = "rules"),
+                    "req-fallback"
+                )
+            } else {
+                response(it, fix(4, "dont", "don't"))
+            }
+        }
+        val c = controller(repo)
+        c.open(english, AssistantTab.REWRITE)
+        settle()
+        val r = c.rewrite.value
+        assertTrue(r.aiUnavailable)
+        assertFalse("finished, not loading", r.loading)
+        assertNull(r.error)
+        assertEquals("no automatic retry", 1, repo.grammarCalls)
+
+        aiDown = false
+        c.retryRewrite()
+        settle()
+        assertFalse(c.rewrite.value.aiUnavailable)
+        assertEquals("She don't like teh cat", c.rewrite.value.current)
+        assertEquals(2, repo.grammarCalls)
+    }
+
+    @Test
+    fun `tabs are review, rewrite, reply, humanize, translate, more in that order`() {
         assertEquals(
-            listOf(AssistantTab.REVIEW, AssistantTab.REWRITE, AssistantTab.HUMANIZE, AssistantTab.TRANSLATE),
+            listOf(AssistantTab.REVIEW, AssistantTab.REWRITE, AssistantTab.REPLY, AssistantTab.HUMANIZE, AssistantTab.TRANSLATE, AssistantTab.MORE),
             AssistantTab.entries
         )
     }
 
     @Test
-    fun `the rewrite grid is the eight styles in order, without humanize`() {
+    fun `the rewrite grid is the nine styles in order, without humanize`() {
         assertEquals(
-            listOf("IMPROVE", "FORMAL", "SIMPLE", "SHORTER", "LONGER", "ACADEMIC", "FUNNY", "STANDARD"),
+            listOf("IMPROVE", "FORMAL", "SIMPLE", "FRIENDLY", "SHORTER", "LONGER", "ACADEMIC", "FUNNY", "STANDARD"),
             RewriteMode.entries.map { it.name }
         )
         assertFalse(RewriteMode.entries.any { it.name.contains("HUMANIZE") || it.apiTone == "humanize" })

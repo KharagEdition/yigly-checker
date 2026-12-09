@@ -25,6 +25,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -51,6 +52,21 @@ import com.kharagedition.yiglychecker.ui.theme.CardShape
 import com.kharagedition.yiglychecker.ui.theme.PrimaryButton
 import com.kharagedition.yiglychecker.ui.theme.bw
 import com.kharagedition.yiglychecker.ui.theme.textStyleFor
+
+/**
+ * True where the tabs get little height (the keyboard's ✨ panel in landscape, ~40 % of a phone's
+ * short side): controls take one row, the header scrolls with the results, and less room is kept
+ * empty, so the results scroll and the main buttons (Accept all, Use, Copy) stay on screen.
+ */
+val LocalAssistantCompact = staticCompositionLocalOf { false }
+
+/**
+ * Asks the window the tabs are in for the keyboard (true) or gives it back (false). The floating
+ * assistant's overlay is not focusable, so the app underneath keeps its keyboard; a tab with a text
+ * box (Reply) asks for focus while the user types in it or pastes. A no-op where the window is an
+ * ordinary focusable one (the app's editor).
+ */
+val LocalSheetKeyboard = staticCompositionLocalOf<(Boolean) -> Unit> { {} }
 
 /** The small blue rounded square with a "Y" that stands for the app (login, home; not the sheet). */
 @Composable
@@ -133,8 +149,8 @@ fun issueSnippet(
 ): AnnotatedString = buildAnnotatedString {
     val ws = word.start.coerceIn(0, text.length)
     val we = word.end.coerceIn(ws, text.length)
-    val from = (ws - context).coerceAtLeast(0)
-    val to = (we + context).coerceAtMost(text.length)
+    val from = clusterStart(text, (ws - context).coerceAtLeast(0))
+    val to = clusterEnd(text, (we + context).coerceAtMost(text.length))
     if (from > 0) append("…")
     append(text.substring(from, ws))
     if (word.before.isNotEmpty() && word.before != word.after) {
@@ -144,6 +160,33 @@ fun issueSnippet(
     withStyle(SpanStyle(color = fixColor, fontWeight = FontWeight.Bold)) { append(word.after) }
     append(text.substring(we, to))
     if (to < text.length) append("…")
+}
+
+/**
+ * [at] moved back to the start of its letter, so a cut never starts on a combining mark (a Tibetan
+ * vowel or subjoined letter shown on a dotted circle) or the second half of an emoji.
+ */
+internal fun clusterStart(text: String, at: Int): Int {
+    var i = at.coerceIn(0, text.length)
+    while (i in 1 until text.length && joinsPrevious(text, i)) i--
+    return i
+}
+
+/** [at] moved forward past the marks of the letter before it, so a cut never splits a letter. */
+internal fun clusterEnd(text: String, at: Int): Int {
+    var i = at.coerceIn(0, text.length)
+    while (i < text.length && joinsPrevious(text, i)) i++
+    return i
+}
+
+/** The UTF-16 unit at [i] belongs to the letter before it: a combining mark or an emoji's second half. */
+private fun joinsPrevious(text: String, i: Int): Boolean {
+    val c = text[i]
+    if (Character.isLowSurrogate(c)) return true
+    return when (Character.getType(c).toByte()) {
+        Character.NON_SPACING_MARK, Character.COMBINING_SPACING_MARK, Character.ENCLOSING_MARK -> true
+        else -> false
+    }
 }
 
 /** A result card: 10 dp corners, 1 dp `line` border; the chosen one has a 1.5 dp `ink` border. */
@@ -160,7 +203,25 @@ fun ResultCard(
         .background(bw.panel)
         .border(if (selected) 1.5.dp else 1.dp, if (selected) bw.ink else bw.line, BwSmallShape)
     val clickable = if (onClick != null) Modifier.selectable(selected = selected, role = Role.RadioButton, onClick = onClick) else Modifier
-    Column(base.then(clickable).padding(horizontal = 14.dp, vertical = 12.dp), content = content)
+    val vertical = if (LocalAssistantCompact.current) 8.dp else 12.dp
+    Column(base.then(clickable).padding(horizontal = 14.dp, vertical = vertical), content = content)
+}
+
+/**
+ * A result's text and its 👍 / 👎: the thumbs under the text, or (compact) beside it, so the card is a
+ * row shorter and the result fits above the pinned buttons.
+ */
+@Composable
+fun ColumnScope.ResultBody(text: @Composable (Modifier) -> Unit, thumbs: @Composable (Modifier) -> Unit) {
+    if (LocalAssistantCompact.current) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+            text(Modifier.weight(1f))
+            thumbs(Modifier)
+        }
+    } else {
+        text(Modifier)
+        thumbs(Modifier.align(Alignment.End))
+    }
 }
 
 /**
@@ -274,5 +335,20 @@ fun SheetHint(text: String, modifier: Modifier = Modifier) {
         modifier = modifier
             .fillMaxWidth()
             .padding(vertical = 18.dp, horizontal = 4.dp)
+    )
+}
+
+/**
+ * Shown when the last fix, Accept all or Use could not be written into the field (the app refused
+ * the change, or its text changed meanwhile). Nothing was marked done.
+ */
+@Composable
+fun WriteFailedNote(state: com.kharagedition.yiglychecker.assistant.SessionState, modifier: Modifier = Modifier) {
+    if (!state.writeFailed) return
+    Text(
+        text = androidx.compose.ui.res.stringResource(com.kharagedition.yiglychecker.R.string.a_write_failed),
+        style = SheetSmallStyle,
+        color = com.kharagedition.yiglychecker.ui.theme.bw.ink,
+        modifier = modifier.padding(top = 8.dp)
     )
 }

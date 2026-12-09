@@ -8,6 +8,17 @@ import YiglyCore
 struct SettingsView: View {
     private typealias Key = KeyboardSettings.Key
 
+    /// English keys (en.lproj / bo.lproj); Android: faq_q1…faq_a3.
+    struct FAQItem { let question: String; let answer: String }
+    static let faq: [FAQItem] = [
+        FAQItem(question: "How does grammar checking work?",
+                answer: "Yigly Checker uses AI to detect grammar, spelling, and style issues in your text and suggests improvements."),
+        FAQItem(question: "Is my data safe?",
+                answer: "Your text is sent over an encrypted connection to be checked. Documents you save are stored in your account so you can open them on your devices, and you can delete them, or your whole account, at any time. Fields marked private, such as passwords, are never read."),
+        FAQItem(question: "What languages are supported?",
+                answer: "Yigly checks Tibetan and English, and can translate between them and other languages."),
+    ]
+
     @EnvironmentObject private var session: SessionModel
 
     // Defaults here must match KeyboardSettings.init's registered defaults.
@@ -19,13 +30,36 @@ struct SettingsView: View {
     @AppStorage(Key.haptics, store: KeyboardSettings.sharedDefaults) private var haptics = true
     @AppStorage(Key.saveHistory, store: KeyboardSettings.sharedDefaults) private var saveHistory = true
     @AppStorage(Key.numberRow, store: KeyboardSettings.sharedDefaults) private var numberRow = false
+    // Size and fit (K2). Old "short"/"normal"/"tall" values are rewritten as numbers in `init`.
     @AppStorage(Key.keyboardHeight, store: KeyboardSettings.sharedDefaults)
-    private var keyboardHeight = KeyboardHeight.normal.rawValue
+    private var keyboardHeight = KeyboardHeight.defaultPercent
+    /// nil until set: landscape follows the portrait height.
+    @AppStorage(Key.keyboardHeightLandscape, store: KeyboardSettings.sharedDefaults)
+    private var landscapeHeight: Int?
+    @AppStorage(Key.keyTextSize, store: KeyboardSettings.sharedDefaults) private var keyTextSize = KeyTextSize.defaultPercent
+    @AppStorage(Key.borderlessKeys, store: KeyboardSettings.sharedDefaults) private var borderlessKeys = false
     @AppStorage(Key.keyPreview, store: KeyboardSettings.sharedDefaults) private var keyPreview = true
     @AppStorage(Key.clipboardHistory, store: KeyboardSettings.sharedDefaults) private var clipboardHistory = true
+    @AppStorage(Key.checkWhileTyping, store: KeyboardSettings.sharedDefaults) private var checkWhileTyping = false
+    @AppStorage(KeyboardLookSettings.Key.theme, store: KeyboardSettings.sharedDefaults)
+    private var keyboardTheme = KeyboardColorTheme.default.rawValue
+    @AppStorage(Key.clipboardKeep, store: KeyboardSettings.sharedDefaults)
+    private var clipboardKeep = ClipboardKeep.hour.rawValue
+    @AppStorage(Key.clipboardLimit, store: KeyboardSettings.sharedDefaults)
+    private var clipboardLimit = KeyboardSettings.defaultClipboardLimit
+    @AppStorage(Key.backspaceUndoesAutocorrect, store: KeyboardSettings.sharedDefaults)
+    private var backspaceUndoesAutocorrect = true
+    @AppStorage(Key.doubleSpacePeriod, store: KeyboardSettings.sharedDefaults) private var doubleSpacePeriod = true
+    @AppStorage(Key.autoCapitalize, store: KeyboardSettings.sharedDefaults) private var autoCapitalize = true
 
     @State private var confirmSignOut = false
+    @State private var confirmClearClipboard = false
     @State private var confirmDelete = false
+
+    init() {
+        // Before the sliders read `keyboardHeight`: an old name becomes its percent.
+        KeyboardSettings().migrateLegacyHeight()
+    }
 
     var body: some View {
         NavigationStack {
@@ -37,8 +71,28 @@ struct SettingsView: View {
                     }
                     Toggle("Type Tibetan in Wylie", isOn: $wylie)
                     Toggle("Autocorrect", isOn: $autocorrect)
+                    // Typing switches (K4), as in Android's Keyboard settings.
+                    Toggle(isOn: $backspaceUndoesAutocorrect) {
+                        SettingLabel("Backspace undoes autocorrect", "Right after a fix, backspace puts back the word you typed.")
+                    }
+                    Toggle(isOn: $doubleSpacePeriod) {
+                        SettingLabel("Double space adds a full stop", "English: two spaces after a word type “. ”.")
+                    }
+                    Toggle(isOn: $autoCapitalize) {
+                        SettingLabel("Capitalise the first word", "English: start each sentence with a capital letter.")
+                    }
                     Toggle("Key sound", isOn: $keySound)
                     Toggle("Haptic feedback", isOn: $haptics)
+                    Toggle(isOn: $checkWhileTyping) {
+                        SettingLabel("Check while typing", "Yigly's Tibetan grammar rules read your text on this iPhone when you pause. New English sentences go to Yigly's grammar rules on our server (never every key). ✨ shows how many fixes they found.")
+                    }
+                    // Same screen as Android's Keyboard settings › AI buttons (A3).
+                    NavigationLink("AI buttons") { AiButtonsView() }
+                    NavigationLink {
+                        GuidesView()
+                    } label: {
+                        SettingLabel("Guides", "Short videos and how to try Yigly")
+                    }
                     NavigationLink("Keyboard setup") {
                         List { KeyboardSetupSection() }
                             .navigationTitle("Keyboard setup")
@@ -54,24 +108,50 @@ struct SettingsView: View {
                     Toggle(isOn: $numberRow) {
                         SettingLabel("Number row", "Always show 1–0 (Tibetan ༡–༠) above the letters.")
                     }
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("Keyboard height")
-                        Picker("Keyboard height", selection: $keyboardHeight) {
-                            ForEach(KeyboardHeight.allCases, id: \.self) { height in
-                                Text(height.title).tag(height.rawValue)
-                            }
-                        }
-                        .pickerStyle(.segmented)
-                        .labelsHidden()
+                    NavigationLink {
+                        KeyboardThemeView()
+                    } label: {
+                        LabeledContent(L("Keyboard theme"), value: L(KeyboardColorTheme(raw: keyboardTheme).title))
                     }
                     Toggle(isOn: $keyPreview) {
                         SettingLabel("Key preview", "Show a larger letter above the key you press.")
                     }
                     Toggle(isOn: $clipboardHistory) {
-                        SettingLabel("Clipboard history", "Tap 📋 in the keyboard to paste something you copied. Items stay on this iPhone for an hour unless you pin them. Off clears the list.")
+                        SettingLabel("Clipboard history", "Tap 📋 in the keyboard to paste something you copied. For a minute after you copy, the bar also offers it as a chip. Items stay on this iPhone only. Off clears the list.")
                     }
                     .onChange(of: clipboardHistory) { on in
                         if !on { ClipboardHistory.shared.clearAll() }
+                    }
+                    // Clipboard choices (K3), as in Android's Keyboard settings.
+                    if clipboardHistory {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("Keep copied items for")
+                            Picker("Keep copied items for", selection: $clipboardKeep) {
+                                ForEach(ClipboardKeep.allCases, id: \.self) { keep in
+                                    Text(L(keep.title)).tag(keep.rawValue)
+                                }
+                            }
+                            .pickerStyle(.segmented)
+                            .labelsHidden()
+                            if ClipboardKeep(raw: clipboardKeep) == .untilDeleted {
+                                // Older apps do not mark copied passwords as private, so they would stay too.
+                                Text("Copied passwords and codes stay too, unless the app you copied from marks them private. Remove them yourself, or choose 1 hour.")
+                                    .font(.footnote).foregroundColor(.secondary)
+                            }
+                        }
+                        .onChange(of: clipboardKeep) { _ in ClipboardHistory.shared.pruneExpired() }
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("Items kept")
+                            Picker("Items kept", selection: $clipboardLimit) {
+                                ForEach(KeyboardSettings.clipboardLimits, id: \.self) { limit in
+                                    Text(verbatim: "\(limit)").tag(limit)
+                                }
+                            }
+                            .pickerStyle(.segmented)
+                            .labelsHidden()
+                        }
+                        .onChange(of: clipboardLimit) { _ in ClipboardHistory.shared.pruneExpired() }
+                        Button("Clear all", role: .destructive) { confirmClearClipboard = true }
                     }
                 } header: {
                     Text("Keyboard layout")
@@ -79,9 +159,30 @@ struct SettingsView: View {
                     Text("The ⚙ button in the keyboard opens this page. Clipboard history needs Allow Full Access.")
                 }
 
+                // Same rows as Android's Keyboard settings › Size (K2).
+                Section {
+                    KeySizePreview(heightPercent: keyboardHeight, textPercent: keyTextSize, borderless: borderlessKeys)
+                    PercentSlider(title: "Keyboard height", value: $keyboardHeight,
+                                  range: KeyboardHeight.min...KeyboardHeight.max, step: KeyboardHeight.step)
+                    PercentSlider(title: "Height in landscape",
+                                  value: Binding(get: { landscapeHeight ?? keyboardHeight },
+                                                 set: { landscapeHeight = $0 }),
+                                  range: KeyboardHeight.min...KeyboardHeight.max, step: KeyboardHeight.step)
+                    PercentSlider(title: "Key text size", value: $keyTextSize,
+                                  range: KeyTextSize.min...KeyTextSize.max, step: KeyTextSize.step)
+                    Toggle(isOn: $borderlessKeys) {
+                        SettingLabel("Borderless keys", "Letters without key outlines.")
+                    }
+                } header: {
+                    Text("Size")
+                }
+
                 Section {
                     NavigationLink("Writing preferences, plan and privacy") {
                         ProfileView(api: session.api)
+                    }
+                    NavigationLink("Your dictionary") {
+                        DictionaryView(sync: session.dictionarySync)
                     }
                     Toggle("Keep history on this iPhone", isOn: $saveHistory)
                     if !saveHistory {
@@ -91,13 +192,29 @@ struct SettingsView: View {
                     Text("App")
                 }
 
+                // The same three questions as Android's Help and feedback screen.
+                Section {
+                    ForEach(Self.faq, id: \.question) { item in
+                        DisclosureGroup {
+                            Text(L(item.answer)).font(.footnote).foregroundColor(.secondary)
+                        } label: {
+                            Text(L(item.question))
+                        }
+                    }
+                } header: {
+                    Text("Frequently Asked Questions")
+                }
+
                 Section("About") {
                     Link("Privacy Policy", destination: AppLinks.privacyPolicy)
                     Link("Terms of Service", destination: AppLinks.terms)
                     if let mail = AppLinks.mail(subject: "Yigly Checker for iOS") {
                         Link("Contact support", destination: mail)
                     }
-                    LabeledContent("Version", value: Bundle.main.versionString)
+                    // Version, build and commit date, as on Android (Help & support).
+                    Text(AppVersionLine.text(bundle: .main, text: AppLanguage.textFormat))
+                        .font(.footnote)
+                        .foregroundColor(.secondary)
                 }
 
                 Section {
@@ -114,6 +231,12 @@ struct SettingsView: View {
                 }
             }
             .navigationTitle("Settings")
+            .confirmationDialog("Clear the clipboard list?", isPresented: $confirmClearClipboard,
+                                titleVisibility: .visible) {
+                Button("Clear all", role: .destructive) { ClipboardHistory.shared.clearAll() }
+            } message: {
+                Text("Every copied item is removed from this iPhone, pinned items too.")
+            }
             .confirmationDialog("Sign out of Yigly Checker?", isPresented: $confirmSignOut,
                                 titleVisibility: .visible) {
                 Button("Sign out", role: .destructive) {
@@ -122,23 +245,16 @@ struct SettingsView: View {
             } message: {
                 Text("The keyboard keeps typing, but Check, Tone, Translate and Humanize need you to sign in again.")
             }
-            // The backend has no delete-account endpoint yet (iOS/docs/ios-purchases.md):
-            // after the typed confirmation, an email to Yigly support, who delete it.
+            // The one delete flow (also in Profile): DELETE /v1/user, in the app.
             .sheet(isPresented: $confirmDelete) {
-                DeleteAccountSheet(onConfirm: requestDeletion)
+                DeleteAccountSheet().environmentObject(session)
             }
-        }
-    }
-
-    private func requestDeletion() {
-        let subject = "Delete my Yigly account" + (session.userEmail.map { " (\($0))" } ?? "")
-        if let url = AppLinks.mail(subject: subject) {
-            UIApplication.shared.open(url)
         }
     }
 }
 
 /// A settings row title with a one-line description under it, as on Android.
+/// Both are English keys, shown in the app language (`L`).
 private struct SettingLabel: View {
     let title: String
     let detail: String
@@ -150,16 +266,60 @@ private struct SettingLabel: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(title)
-            Text(detail).font(.footnote).foregroundColor(.secondary)
+            Text(L(title))
+            Text(L(detail)).font(.footnote).foregroundColor(.secondary)
         }
     }
 }
 
-private extension Bundle {
-    var versionString: String {
-        let version = object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
-        let build = object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "?"
-        return "\(version) (\(build))"
+/// A setting in percent with a slider, as Android's Size rows.
+private struct PercentSlider: View {
+    let title: String
+    @Binding var value: Int
+    let range: ClosedRange<Int>
+    let step: Int
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                Text(L(title))
+                Spacer()
+                Text(verbatim: "\(value)%").foregroundColor(.secondary).monospacedDigit()
+            }
+            Slider(value: Binding(get: { Double(value) }, set: { value = Int($0.rounded()) }),
+                   in: Double(range.lowerBound)...Double(range.upperBound), step: Double(step))
+                .accessibilityLabel(L(title))
+                .accessibilityValue(Text(verbatim: "\(value)%"))
+        }
+    }
+}
+
+/// One row of letter keys at the chosen height, text size and outline (Android's size preview).
+private struct KeySizePreview: View {
+    let heightPercent: Int
+    let textPercent: Int
+    let borderless: Bool
+
+    var body: some View {
+        HStack(spacing: 6) {
+            ForEach(["Q", "W", "E", "R", "T", "Y", "ཀ", "ཁ"], id: \.self) { letter in
+                Text(verbatim: letter)
+                    .font(.system(size: 23 * Double(textPercent) / 100))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(
+                        RoundedRectangle(cornerRadius: 6)
+                            .fill(borderless ? Color.clear : Color(.systemBackground))
+                            .shadow(color: borderless ? .clear : .black.opacity(0.3), radius: 0, x: 0, y: 1)
+                    )
+                    .padding(.vertical, 5)
+            }
+        }
+        .padding(.horizontal, 4)
+        .frame(height: KeyboardSizing.baseRowHeight * Double(heightPercent) / 100)
+        .background(RoundedRectangle(cornerRadius: 8).fill(Color(.systemGray5)))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(L("Preview of one key row at this size"))
     }
 }

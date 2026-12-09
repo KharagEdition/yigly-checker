@@ -155,7 +155,7 @@ public final class TypingEngine {
         }
         let context = TypingContext(textBeforeCursor: doc.textBeforeCursor)
         if suggestion.kind == .verbatim && privacy.mayLearn { english.learn(suggestion.text) }
-        replaceCurrentWord(context.currentWord, with: suggestion.text)
+        guard replaceCurrentWord(context.currentWord, with: suggestion.text) else { return refresh() }
         doc.insertText(" ")
         undoableAutocorrect = nil
         refresh()
@@ -165,8 +165,11 @@ public final class TypingEngine {
         commitWylie()
         let before = doc.textBeforeCursor
         let context = TypingContext.tibetan(textBeforeCursor: before)
+        // The host didn't let the syllable go cleanly: leave the text as typed.
+        guard replaceCurrentWord(TibetanText.trailingSyllable(before), with: suggestion.text) else {
+            return refresh()
+        }
         if suggestion.kind == .verbatim && privacy.mayLearn { tibetan?.learn(suggestion.text) }
-        replaceCurrentWord(TibetanText.trailingSyllable(before), with: suggestion.text)
         doc.insertText(TibetanScript.tsheg)
         observeCommit(suggestion.text, context: context)
         undoableAutocorrect = nil
@@ -184,9 +187,10 @@ public final class TypingEngine {
            let fix = tibetan?.autocorrection(for: context.currentWord, context: context),
            fix != context.currentWord {
             let typed = TibetanText.trailingSyllable(before)
-            replaceCurrentWord(typed, with: fix)
-            undoableAutocorrect = (typed, fix, separator)
-            committed = fix
+            if replaceCurrentWord(typed, with: fix) {
+                undoableAutocorrect = (typed, fix, separator)
+                committed = fix
+            }
         }
         doc.insertText(separator)
         observeCommit(committed, context: context)
@@ -195,7 +199,13 @@ public final class TypingEngine {
     /// The app's `autocorrect` setting (KeyboardSettings.Key.autocorrect), read on each use
     /// so the switch applies without reloading the keyboard; never in a private field.
     private var autocorrectOn: Bool {
-        privacy.maySuggest && (settings.object(forKey: KeyboardSettings.Key.autocorrect) as? Bool ?? true)
+        privacy.mayAutocorrect && switchOn(KeyboardSettings.Key.autocorrect)
+    }
+
+    /// A typing switch from the app (`autocorrect`, `doubleSpacePeriod`, `backspaceUndoesAutocorrect`,
+    /// `autoCapitalize`), read on each use; all are on until the user turns one off (as on Android).
+    private func switchOn(_ key: String) -> Bool {
+        settings.object(forKey: key) as? Bool ?? true
     }
 
     private func observeCommit(_ text: String, context: TypingContext) {
@@ -290,19 +300,19 @@ public final class TypingEngine {
             return
         }
 
-        // Double space after a word -> ". " (standard iOS behaviour).
+        // Double space after a word -> ". " (unless the user turned it off).
         let before = doc.textBeforeCursor
-        if before.hasSuffix(" "), let previous = before.dropLast().last, previous.isLetter || previous.isNumber {
+        if switchOn(KeyboardSettings.Key.doubleSpacePeriod), before.hasSuffix(" "),
+           let previous = before.dropLast().last, previous.isLetter || previous.isNumber {
             doc.deleteBackward()
             doc.insertText(". ")
-            shift = .once
+            if switchOn(KeyboardSettings.Key.autoCapitalize) { shift = .once }
             return
         }
 
         let context = TypingContext(textBeforeCursor: before)
         if autocorrectOn, let fix = english.autocorrection(for: context.currentWord, context: context),
-           fix != context.currentWord {
-            replaceCurrentWord(context.currentWord, with: fix)
+           fix != context.currentWord, replaceCurrentWord(context.currentWord, with: fix) {
             undoableAutocorrect = (context.currentWord, fix, " ")
         }
         doc.insertText(" ")
@@ -314,12 +324,13 @@ public final class TypingEngine {
             wylieBuffer.removeLast()
             return
         }
-        if let undo = undoableAutocorrect,
+        if let undo = undoableAutocorrect, switchOn(KeyboardSettings.Key.backspaceUndoesAutocorrect),
            doc.textBeforeCursor.hasSuffix(undo.replacement + undo.separator) {
             // Undo the autocorrection and remember the word the user meant.
             doc.deleteBackward()
-            replaceCurrentWord(undo.replacement, with: undo.typed)
-            if privacy.mayLearn { (script == .tibetan ? tibetan : english)?.learn(undo.typed) }
+            if replaceCurrentWord(undo.replacement, with: undo.typed), privacy.mayLearn {
+                (script == .tibetan ? tibetan : english)?.learn(undo.typed)
+            }
             undoableAutocorrect = nil
             return
         }
@@ -327,10 +338,15 @@ public final class TypingEngine {
         doc.deleteBackward()
     }
 
-    private func replaceCurrentWord(_ word: String, with replacement: String) {
-        guard let doc = document else { return }
-        for _ in 0..<doc.deleteUnits(word) { doc.deleteBackward() }
+    /// Deletes `word` before the cursor, checking each backspace (`DocumentEditor.deleteBeforeCursor`),
+    /// then types `replacement`. Hosts delete a Tibetan stack whole or one scalar at a time, so
+    /// a fixed count of deletes left part of the word behind (KBD-6). False, with the text
+    /// left as it was, when the word couldn't be removed cleanly.
+    @discardableResult
+    private func replaceCurrentWord(_ word: String, with replacement: String) -> Bool {
+        guard let doc = document, DocumentEditor.deleteBeforeCursor(word, in: doc) else { return false }
         doc.insertText(replacement)
+        return true
     }
 
     private func resetStack() {
@@ -356,7 +372,7 @@ public final class TypingEngine {
         guard let doc = document else { return }
         let before = doc.textBeforeCursor
 
-        if autoCapitalize && script == .english && page == .letters && shift != .locked {
+        if autoCapitalize && switchOn(KeyboardSettings.Key.autoCapitalize) && script == .english && page == .letters && shift != .locked {
             let trimmed = before.trimmingCharacters(in: .whitespaces)
             let sentenceStart = before.isEmpty || before.hasSuffix("\n")
                 || (before.hasSuffix(" ") && [".", "!", "?"].contains(trimmed.last.map(String.init) ?? ""))
@@ -372,6 +388,11 @@ public final class TypingEngine {
             suggestions = tibetan?.suggestions(for: .tibetan(textBeforeCursor: before)) ?? []
         case .tibetan:
             suggestions = []
+        }
+        // Where autocorrect is off for the field (autocorrection .no), no word is marked as the
+        // one space will type.
+        if !privacy.mayAutocorrect {
+            suggestions = suggestions.map { Suggestion($0.text, kind: $0.kind, isAutocorrect: false) }
         }
     }
 }

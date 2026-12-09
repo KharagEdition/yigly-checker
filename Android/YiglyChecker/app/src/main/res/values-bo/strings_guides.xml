@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Same keys as values/strings_guides.xml. Needs native review. -->
+<resources>
+    <string name="g_title">ལམ་སྟོན།</string>
+    <string name="g_row_desc">བརྙན་ཐུང་དང་ལག་ལེན་མཚོན་སྟོན།</string>
+    <string name="g_try_title">འདིར་ཚོད་ལྟ།</string>
+    <string name="g_try_desc">དཔེ་མཚོན་ཚིག་གྲུབ་ཅིག་རོགས་པ་དངོས་ཀྱིས་བཅོས། ཅི་ཡང་མི་གཏོང་།</string>
+    <string name="g_videos">བརྙན་འཕྲིན།</string>
+    <string name="g_videos_soon">དབྱིན་ཡིག་དང་བོད་ཡིག་གི་བརྙན་འཕྲིན་ལམ་སྟོན་མྱུར་དུ་ཡོང་།</string>
+    <string name="g_intro">སྐར་མ་གཉིས་ནང་ Yigly</string>
+    <string name="g_keyboard_setup">Yigly མཐེབ་གཞུང་སྒྲིག་འགོད།</string>
+    <string name="g_fix_sentence">ཚིག་གྲུབ་བཅོས།</string>
+    <string name="g_change_tone">བརྗོད་སྟངས་བསྒྱུར།</string>
+    <string name="g_translate">ཡིག་སྒྱུར།</string>
+    <string name="g_wylie">Wylie ཡིས་བོད་ཡིག་འབྲི།</string>
+    <string name="g_desktop">ཁྱེད་ཀྱི་གློག་ཀླད་ཐོག་ Yigly</string>
+</resources>

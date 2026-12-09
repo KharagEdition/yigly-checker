@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import type { Settings, SuggestionReport, UserInfo, Versions, View } from "./types";
+import type { Locale, UiLanguage } from "./i18n";
+import type { DictionaryView, OfferAnswer, PopupView, ResearchConsent, SelectionTab, Settings, SuggestionReport, UserInfo, Versions, View } from "./types";
 
 export const ipc = {
   view: () => invoke<View>("get_view"),
@@ -12,19 +13,30 @@ export const ipc = {
   rewrite: (tone: string, fresh = false) => invoke<Versions>("rewrite", { tone, fresh }),
   humanize: (voice: string) => invoke<Versions>("humanize", { voice }),
   translate: (source: string, target: string) => invoke<Versions>("translate", { source, target }),
-  useVersion: (text: string) => invoke<void>("use_version", { text }),
+  useVersion: (text: string, source: string) => invoke<void>("use_version", { text, source }),
+  copyText: (text: string) => invoke<void>("copy_text", { text }),
   resetPill: () => invoke<void>("reset_pill"),
   account: () => invoke<{ plan?: string | null; tier?: string | null; unlimited?: boolean | null }>("account"),
-  openLink:(which: "website" | "privacy" | "terms" | "support") => invoke<void>("open_link", { which }),
+  researchConsent: () => invoke<ResearchConsent>("get_research_consent"),
+  setResearchConsent: (on: boolean) => invoke<ResearchConsent>("set_research_consent", { on }),
+  openLink: (which: "website" | "account" | "privacy" | "terms" | "support" | "pricing") => invoke<void>("open_link", { which }),
   showAllSuggestions: () => invoke<void>("show_all_suggestions"),
   closeCard: () => invoke<void>("close_card"),
   setCardHeight: (height: number) => invoke<void>("set_card_height", { height }),
   setCardFocusable: (focusable: boolean) => invoke<void>("set_card_focusable", { focusable }),
-  accept: (id: number) => invoke<void>("accept", { id }),
+  /** The language search takes the keyboard (the card and the popup are never focusable otherwise). */
+  setKeyboard: (window: "card" | "popup", on: boolean) => invoke<void>("set_keyboard", { window, on }),
+  accept: (id: number, choice?: string) => invoke<void>("accept", { id, choice: choice ?? null }),
   acceptAll: () => invoke<void>("accept_all"),
   undo: () => invoke<void>("undo"),
   redo: () => invoke<void>("redo"),
   dismiss: (id: number) => invoke<void>("dismiss", { id }),
+  wrongSuggestion: (id: number) => invoke<void>("wrong_suggestion", { id }),
+  // Personal dictionary. A refusal is a problem code (lib/dictionary.ts says it as a sentence).
+  dictionaryList: () => invoke<DictionaryView>("dictionary_list"),
+  dictionaryAdd: (word: string) => invoke<string>("dictionary_add", { word }),
+  dictionaryRemove: (word: string) => invoke<boolean>("dictionary_remove", { word }),
+  dictionaryOfferAnswer: (word: string, answer: OfferAnswer) => invoke<string | null>("dictionary_offer_answer", { word, answer }),
   recheck: () => invoke<void>("recheck"),
   suggestionReport: () => invoke<SuggestionReport[]>("suggestion_report"),
   sendFeedback: (payload: Record<string, unknown>) => invoke<string | null>("send_feedback", { payload }),
@@ -38,7 +50,45 @@ export const ipc = {
   signOut: () => invoke<void>("sign_out"),
   quota: () => invoke<Record<string, unknown>>("quota"),
   openSettings: () => invoke<void>("open_settings"),
+  // Selection assist
+  selectionView: () => invoke<PopupView>("get_selection_view"),
+  selectionOpen: () => invoke<void>("selection_open"),
+  selectionClose: () => invoke<void>("selection_close"),
+  selectionTab: (tab: SelectionTab) => invoke<void>("selection_tab", { tab }),
+  selectionFix: () => invoke<void>("selection_fix"),
+  selectionRun: (tab: SelectionTab, option: string, fresh = false) => invoke<void>("selection_run", { tab, option, fresh }),
+  selectionAccept: (id: number, choice?: string) => invoke<void>("selection_accept", { id, choice: choice ?? null }),
+  selectionAcceptAll: () => invoke<void>("selection_accept_all"),
+  selectionReplace: (tab: SelectionTab, index: number) => invoke<void>("selection_replace", { tab, index }),
+  selectionDismiss: (id: number) => invoke<void>("selection_dismiss", { id }),
+  selectionUndo: () => invoke<void>("selection_undo"),
+  setPopupHeight: (height: number) => invoke<void>("set_popup_height", { height }),
+  /** The app's language: the setting ("auto" follows Windows) and what it resolves to. */
+  uiLanguage: () => invoke<{ setting: UiLanguage; locale: Locale }>("get_ui_language"),
+  setUiLanguage: (value: UiLanguage) => invoke<void>("set_ui_language", { value }),
+  setCloseSelectionPopupOnOutsideClick: (on: boolean) => invoke<void>("set_close_selection_popup_on_outside_click", { on }),
 };
+
+/** Calls `on` with the app's language whenever it changes (the `ui_language` event); returns the unsubscribe. */
+export function onUiLanguage(on: (locale: Locale) => void): () => void {
+  const off = listen<Locale>("ui_language", (e) => on(e.payload));
+  return () => void off.then((f) => f());
+}
+
+/** The selection popup's view, kept current from the `selection` event. */
+export function useSelectionView(): PopupView | null {
+  const [view, setView] = useState<PopupView | null>(null);
+  useEffect(() => {
+    let alive = true;
+    ipc.selectionView().then((v) => alive && setView(v)).catch(() => {});
+    const off = listen<PopupView>("selection", (e) => setView(e.payload));
+    return () => {
+      alive = false;
+      off.then((f) => f());
+    };
+  }, []);
+  return view;
+}
 
 /** The assistant's view, kept current from the `assistant` event. */
 export function useView(): View | null {
@@ -65,6 +115,26 @@ export function useSettings(): [Settings | null, (s: Settings) => void] {
     };
   }, []);
   return [settings, setSettings];
+}
+
+/** The personal dictionary, read again whenever the core says it changed (Settings only). */
+export function useDictionary(): DictionaryView | null {
+  const [list, setList] = useState<DictionaryView | null>(null);
+  useEffect(() => {
+    let alive = true;
+    const read = () =>
+      ipc
+        .dictionaryList()
+        .then((d) => alive && setList(d))
+        .catch(() => {});
+    void read();
+    const off = listen("dictionary_changed", () => void read());
+    return () => {
+      alive = false;
+      off.then((f) => f());
+    };
+  }, []);
+  return list;
 }
 
 /** An error from a command as a sentence. */

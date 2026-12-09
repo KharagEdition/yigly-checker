@@ -12,14 +12,20 @@ import { useAuth } from "@/contexts/AuthContext";
 import { apiClient } from "@/lib/api-client";
 import type { Me, ProfilePatch, RewriteStyle, WordUsage } from "@/lib/api-types";
 import { useLocale, useT, type MessageKey } from "@/lib/i18n";
-import { LANGUAGES } from "@/lib/languages";
+import { LANGUAGES, languageLabel } from "@/lib/languages";
 import { planName } from "@/lib/plan-display";
 import { useProfile, type SaveStatus } from "@/lib/profile-store";
-import { formatNumber } from "@/lib/words";
+import { useDictionary } from "@/lib/dictionary-store";
+import { DictionarySection } from "./DictionarySection";
+import { useCloseOnOutsideClick } from "@/lib/selection-prefs";
+import { localDigits, localNumber } from "@/lib/numbers";
+import { formatDate } from "@/lib/dates";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ReportProblem } from "@/components/feedback/FeedbackThumbs";
 import { markPaywallTrigger } from "@/lib/analytics";
+import { SUPPORT_EMAIL } from "@/lib/site";
+import { PLAY_STORE_URL } from "@/lib/config";
 
 const AGES = ["under_18", "18_24", "25_34", "35_44", "45_54", "55_plus", "undisclosed"];
 const GENDERS = ["female", "male", "non_binary", "undisclosed"];
@@ -28,16 +34,14 @@ const LEVELS = ["beginner", "learning", "fluent", "native"];
 const WRITES = ["school", "work", "social", "religious", "publishing", "personal"];
 const HEARD = ["friend", "school", "facebook_instagram", "youtube", "google", "play_store", "app_store", "other"];
 const COUNTRIES = ["IN", "NP", "BT", "CN", "US", "CA", "CH", "GB", "FR", "DE", "BE", "NL", "AU", "TW", "JP", "KR", "SG", "MN", "RU"];
-const STYLES: RewriteStyle[] = ["simple", "formal", "standard", "shorter", "longer", "academic", "funny"];
-const SUPPORT = "support@yiglychecker.com";
+const STYLES: RewriteStyle[] = ["simple", "formal", "standard", "friendly", "shorter", "longer", "academic", "funny"];
+const SUPPORT = SUPPORT_EMAIL;
 
 // Same order as Settings in the apps (docs/design/COLORS.md): who you are, writing, then account.
-/** Typed to confirm Delete account, so it is never done by a stray click. */
-const DELETE_WORD = "DELETE";
-
 const SECTIONS = [
   { id: "account", key: "profile.nav.account" },
   { id: "prefs", key: "profile.nav.prefs" },
+  { id: "dictionary", key: "dictionary.title" },
   { id: "plan", key: "profile.nav.plan" },
   { id: "about", key: "profile.nav.about" },
   { id: "privacy", key: "profile.nav.privacy" },
@@ -66,8 +70,8 @@ function Chips({ options, value, onToggle, label }: { options: { v: string; labe
   );
 }
 
-function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
-  return <button type="button" role="switch" className="pf-sw" aria-checked={on} aria-label={label} onClick={() => onChange(!on)} />;
+function Switch({ on, onChange, label, disabled = false }: { on: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean }) {
+  return <button type="button" role="switch" className="pf-sw" aria-checked={on} aria-label={label} disabled={disabled} onClick={() => onChange(!on)} />;
 }
 
 function Stat({ value, label, left, caption }: { value: string; label: string; left?: number; caption: string }) {
@@ -92,14 +96,14 @@ function PlanCards({ usage, plan }: { usage: WordUsage | null; plan: "free" | "s
   const { locale } = useLocale();
   if (!usage) return <p className="pf-muted">{t("profile.plan.loading")}</p>;
   const reset = new Date(usage.resetAt);
-  const dateFmt = reset.toLocaleDateString(locale === "bo" ? "en" : undefined, { month: "short", day: "numeric" });
+  const dateFmt = formatDate(reset, locale, "day");
   const share = (u: number, l: number) => (l > 0 ? (l - u) / l : 0);
 
   if (plan === "premium" || usage.limit === null) {
     return (
       <div className="pf-usage">
-        <Stat value={t("profile.plan.unlimited")} label={t("profile.plan.words")} caption={t("profile.plan.usedMonth", { n: formatNumber(usage.used) })} />
-        <Stat value={formatNumber(usage.maxChars ?? 5000)} label={t("profile.plan.charsPerCheck")} caption={t("profile.plan.humanizeChars")} />
+        <Stat value={t("profile.plan.unlimited")} label={t("profile.plan.words")} caption={t("profile.plan.usedMonth", { n: localNumber(locale, usage.used) })} />
+        <Stat value={localNumber(locale, usage.maxChars ?? 5000)} label={t("profile.plan.charsPerCheck")} caption={t("profile.plan.humanizeChars")} />
       </div>
     );
   }
@@ -107,32 +111,32 @@ function PlanCards({ usage, plan }: { usage: WordUsage | null; plan: "free" | "s
     return (
       <div className="pf-usage">
         <Stat
-          value={formatNumber(usage.remaining ?? 0)}
+          value={localNumber(locale, usage.remaining ?? 0)}
           label={t("profile.plan.leftMonth")}
           left={share(usage.used, usage.limit)}
-          caption={t("profile.plan.ofMonth", { n: formatNumber(usage.limit), date: dateFmt })}
+          caption={t("profile.plan.ofMonth", { n: localNumber(locale, usage.limit), date: dateFmt })}
         />
-        <Stat value={formatNumber(usage.maxChars ?? 2000)} label={t("profile.plan.charsPerCheck")} caption={t("profile.plan.nextPlanChars", { plan: "Premium", n: "5,000" })} />
+        <Stat value={localNumber(locale, usage.maxChars ?? 2000)} label={t("profile.plan.charsPerCheck")} caption={t("profile.plan.nextPlanChars", { plan: planName("premium", t), n: localNumber(locale, 5000) })} />
       </div>
     );
   }
   return (
     <div className="pf-usage">
       <Stat
-        value={formatNumber(usage.remaining ?? 0)}
+        value={localNumber(locale, usage.remaining ?? 0)}
         label={t("profile.plan.leftToday")}
         left={share(usage.used, usage.limit)}
-        caption={t("profile.plan.ofDay", { n: formatNumber(usage.limit) })}
+        caption={t("profile.plan.ofDay", { n: localNumber(locale, usage.limit) })}
       />
       {usage.extras && (
         <Stat
-          value={formatNumber(usage.extras.remaining)}
+          value={localNumber(locale, usage.extras.remaining)}
           label={t("profile.plan.extras")}
           left={share(usage.extras.used, usage.extras.limit)}
-          caption={t("profile.plan.ofDay", { n: formatNumber(usage.extras.limit) })}
+          caption={t("profile.plan.ofDay", { n: localNumber(locale, usage.extras.limit) })}
         />
       )}
-      <Stat value={formatNumber(usage.maxChars ?? 500)} label={t("profile.plan.charsPerCheck")} caption={t("profile.plan.nextPlanChars", { plan: "Starter", n: "2,000" })} />
+      <Stat value={localNumber(locale, usage.maxChars ?? 500)} label={t("profile.plan.charsPerCheck")} caption={t("profile.plan.nextPlanChars", { plan: planName("starter", t), n: localNumber(locale, 2000) })} />
     </div>
   );
 }
@@ -142,8 +146,8 @@ export function ProfilePage() {
   const { locale, setLocale } = useLocale();
   const { user, plan, wordUsage, refreshQuota, signOut } = useAuth();
   const { profile, status, prefs, save, savePrefs } = useProfile();
-  const [deleting, setDeleting] = useState(false);
-  const [deleteTyped, setDeleteTyped] = useState("");
+  const [closeOutside, setCloseOutside] = useCloseOnOutsideClick();
+  const dictionary = useDictionary(user?.uid ?? null);
   const [me, setMe] = useState<Me | null>(null);
   const [region, setRegion] = useState("");
   const [voice, setVoice] = useState("");
@@ -171,25 +175,22 @@ export function ProfilePage() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const countries = useMemo(() => {
-    let names: Intl.DisplayNames | null = null;
-    try {
-      names = new Intl.DisplayNames(["en"], { type: "region" });
-    } catch {
-      /* old browser: codes only */
-    }
-    return COUNTRIES.map((c) => ({ code: c, name: names?.of(c) ?? c }));
-  }, []);
+  // Names from the messages (Intl has few Tibetan country names), in the interface language.
+  const countries = useMemo(() => COUNTRIES.map((c) => ({ code: c, name: t(`profile.country.${c}` as MessageKey) })), [t]);
 
   const about = (patch: ProfilePatch) => save(patch, "about");
   const writes = profile?.writesFor ?? [];
   const consent = profile?.consent ?? { analytics: true, research: false, marketing: false };
+  // Research use is never allowed under 18 (the server refuses it too): shown off and locked.
+  const researchLocked = profile?.ageGroup === "under_18";
   const name = me?.name || user?.name || "";
   const initial = (name || user?.email || "?").trim().charAt(0).toUpperCase();
   const picture = me?.picture || user?.picture;
-  const memberSince = me?.memberSince ? new Date(me.memberSince).toLocaleDateString(locale === "bo" ? "en" : undefined, { month: "long", year: "numeric" }) : null;
-  const resetTime = wordUsage ? new Date(wordUsage.resetAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
-  const resetDate = wordUsage ? new Date(wordUsage.resetAt).toLocaleDateString(locale === "bo" ? "en" : undefined, { month: "short", day: "numeric" }) : "";
+  const memberSince = me?.memberSince ? formatDate(me.memberSince, locale, "month") : null;
+  const resetTime = wordUsage
+    ? localDigits(locale, new Date(wordUsage.resetAt).toLocaleTimeString(locale === "bo" ? "en-GB" : [], { hour: "2-digit", minute: "2-digit", ...(locale === "bo" ? { hourCycle: "h23" as const } : {}) }))
+    : "";
+  const resetDate = wordUsage ? formatDate(wordUsage.resetAt, locale, "day") : "";
   const mail = (subject: string) => `mailto:${SUPPORT}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(`Account: ${user?.email ?? ""}`)}`;
 
   return (
@@ -277,7 +278,7 @@ export function ProfilePage() {
                 <select id="pf-to" value={prefs.translateTo ?? "tibetan"} onChange={(e) => savePrefs({ translateTo: e.target.value })}>
                   {LANGUAGES.map((l) => (
                     <option key={l.code} value={l.code}>
-                      {l.name}
+                      {languageLabel(l, locale)}
                     </option>
                   ))}
                 </select>
@@ -288,6 +289,13 @@ export function ProfilePage() {
                 <div className="pf-toggle" style={{ padding: "4px 0" }}>
                   <p className="pf-muted">{t("profile.prefs.autoCheckHint")}</p>
                   <Switch on={prefs.autoCheck ?? true} label={t("profile.prefs.autoCheck")} onChange={(v) => savePrefs({ autoCheck: v })} />
+                </div>
+              </div>
+              <div className="pf-field">
+                <span className="pf-lbl">{t("profile.prefs.closeOutside")}</span>
+                <div className="pf-toggle" style={{ padding: "4px 0" }}>
+                  <p className="pf-muted">{t("profile.prefs.closeOutsideHint")}</p>
+                  <Switch on={closeOutside} label={t("profile.prefs.closeOutside")} onChange={setCloseOutside} />
                 </div>
               </div>
               <div className="pf-field pf-full">
@@ -305,6 +313,8 @@ export function ProfilePage() {
               </div>
             </div>
           </section>
+
+          <DictionarySection dictionary={dictionary} />
 
           <section id="plan" aria-label={t("profile.nav.plan")}>
             <div className="pf-sh">
@@ -445,15 +455,23 @@ export function ProfilePage() {
                 ["research", "profile.privacy.research", "profile.privacy.researchHint"],
                 ["marketing", "profile.privacy.marketing", "profile.privacy.marketingHint"],
               ] as const
-            ).map(([k, title, hint]) => (
-              <div key={k} className="pf-toggle">
-                <p>
-                  {t(title)}
-                  <small>{t(hint)}</small>
-                </p>
-                <Switch on={!!consent[k]} label={t(title)} onChange={(v) => save({ consent: { [k]: v } }, "privacy")} />
-              </div>
-            ))}
+            ).map(([k, title, hint]) => {
+              const locked = k === "research" && researchLocked;
+              return (
+                <div key={k} className="pf-toggle">
+                  <p>
+                    {t(title)}
+                    <small>{t(locked ? "profile.privacy.researchUnder18" : hint)}</small>
+                  </p>
+                  <Switch
+                    on={!locked && !!consent[k]}
+                    disabled={locked}
+                    label={t(title)}
+                    onChange={(v) => save({ consent: { [k]: v } }, "privacy")}
+                  />
+                </div>
+              );
+            })}
             <h2 style={{ fontSize: 16, margin: "22px 0 10px" }}>{t("profile.devices")}</h2>
             <div className="pf-devices">
               <div className="pf-dev">
@@ -463,7 +481,7 @@ export function ProfilePage() {
               <div className="pf-dev">
                 <b>{t("profile.device.android")}</b>
                 <span className="pf-muted">
-                  <a href="https://play.google.com/store/apps/details?id=com.kharagedition.yiglychecker">{t("profile.device.getApp")}</a>
+                  <a href={PLAY_STORE_URL}>{t("profile.device.getApp")}</a>
                 </span>
               </div>
               <div className="pf-dev">
@@ -475,40 +493,12 @@ export function ProfilePage() {
               <a className="pf-btn" href={mail("Data export request")}>
                 {t("profile.download")}
               </a>
-              <button type="button" className="pf-btn danger" onClick={() => setDeleting(true)}>
+              {/* The account is deleted on /delete-account: type DELETE, sign in again, gone at once. */}
+              <Link className="pf-btn danger" href="/delete-account">
                 {t("profile.delete")}
-              </button>
+              </Link>
             </div>
-            {deleting && (
-              <div className="pf-confirm" role="alertdialog" aria-labelledby="pf-del-title">
-                <b id="pf-del-title">{t("profile.deleteTitle")}</b>
-                <p>{t("profile.deleteBody", { word: DELETE_WORD })}</p>
-                <input
-                  id="pf-del-word"
-                  type="text"
-                  value={deleteTyped}
-                  onChange={(e) => setDeleteTyped(e.target.value)}
-                  placeholder={DELETE_WORD}
-                  autoComplete="off"
-                  aria-label={t("profile.deleteTitle")}
-                />
-                <div className="pf-row">
-                  <button type="button" className="pf-btn" onClick={() => { setDeleting(false); setDeleteTyped(""); }}>
-                    {t("profile.cancel")}
-                  </button>
-                  {deleteTyped.trim().toUpperCase() === DELETE_WORD ? (
-                    <a className="pf-btn danger" href={mail("Account deletion request")}>
-                      {t("profile.delete")}
-                    </a>
-                  ) : (
-                    <button type="button" className="pf-btn danger" disabled>
-                      {t("profile.delete")}
-                    </button>
-                  )}
-                </div>
-              </div>
-            )}
-            <p className="pf-hint">{t("profile.byEmailHint")}</p>
+            <p className="pf-hint">{t("profile.exportHint")}</p>
           </section>
         </main>
       </div>

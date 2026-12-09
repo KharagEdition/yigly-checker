@@ -1,0 +1,15 @@
+grammar-bo-441 A 0 80 95 50 | neither ergative fixed; needlessly changed ལས་ཀ to ཕྱག་ལས
+grammar-bo-441 B,C,D,E,F 0 100 100 50 | returned input unchanged, both missing ergatives left
+grammar-bo-441 G 50 100 100 75 | fixed ཁོང་གིས, missed ཚང་མས
+grammar-bo-442 C 85 90 90 85 | ergative fixed; honorific made གནང instead of གསུངས, weaker but acceptable
+grammar-bo-443 F 50 60 60 55 | shad fixed but title garbled to འཁྲུད་ཐང instead of འཁྲུ་སྟངས
+grammar-bo-444 A,B,C,D,E,F,G 100 100 100 95 | all fixed; ཨ་མ་ལ is a valid la-don alternative to ཨ་མར
+grammar-bo-445 D,E,F 100 90 100 95 | all fixed; འཛིན་གྲྭའི་ནང valid alternative to འཛིན་གྲྭར
+grammar-bo-446 A 100 70 90 75 | all fixed but introduced error ཚོ changed to ཚོགས
+grammar-bo-448 A,B,C,D,E,F,G 70 100 100 75 | genitive and final particle fixed, missed ergative ཁོ་མོས
+grammar-bo-450 A,B,C,D,E,F,G 100 100 100 95 | all fixed; ཕ་མ་ཚོ་ལ valid la-don alternative to ཚོར
+grammar-bo-452 A,B,C,D,E,F,G 50 100 100 75 | connective fixed, missed honorific ཕེབས
+grammar-bo-453 E 100 100 100 95 | all fixed; ཚང་མ་ལ valid alternative to ཚང་མར
+grammar-bo-456 C 100 65 80 80 | both fixed but changed correct ཅེས་གསུངས to ཅེས་གནང, garbling "said"
+grammar-bo-457 A,D 50 100 100 60 | allomorph and shad fixed; missed ལས་ཁུངས་ཀྱིས and honorific སློབ་གནང
+grammar-bo-457 B,C,E,F,G 75 100 100 80 | 3 of 4 fixed, missed honorific སློབ་གནང

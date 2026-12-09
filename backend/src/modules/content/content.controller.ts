@@ -5,6 +5,7 @@ import type { ContentGenerateDto } from './content.schema';
 import { getAiModelInfo } from '../../utils/ai-executor';
 import { customerMessage } from '../../utils/ai.error';
 import { AppError } from '../../middleware/error.middleware';
+import { markAiFailed } from '../../middleware/word-quota.middleware';
 import logger from '../../utils/logger';
 
 function sseEvent(res: Response, event: string, data: object): void {
@@ -43,6 +44,7 @@ export const contentController = {
         sseEvent(res, 'chunk', { text: chunk });
       }
 
+      res.locals.safetyOutput = fullText; // the encrypted text store keeps the generated text
       const { model, provider } = getAiModelInfo('content');
       sseEvent(res, 'done', {
         fullText,
@@ -65,8 +67,12 @@ export const contentController = {
         error: err instanceof Error ? err.message : String(err),
       });
       // AppError messages are written for users; anything else may carry internal detail.
+      const code = err instanceof AppError ? err.code : 'AI_PROVIDER_ERROR';
       const message = err instanceof AppError ? err.message : customerMessage('AI_PROVIDER_ERROR');
-      sseEvent(res, 'error', { message });
+      // The stream already answered 200, so wordQuota can't see the failure in the status code:
+      // mark it, and the words charged for this request are refunded (audit 2026-11-17, API-3).
+      markAiFailed(res);
+      sseEvent(res, 'error', { code, message });
     } finally {
       res.end();
     }

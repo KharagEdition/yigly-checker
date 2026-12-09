@@ -28,6 +28,12 @@ Home shows a *Yigly keyboard* card (on/off) that opens the setup screen
 keyboard settings), the choose step (opens the keyboard picker), a field to try it, and the
 switches. The manifest registers the service with `android.view.InputMethod` and `res/xml/method.xml`.
 
+First-run setup (`presentation/screens/setup/SetupScreen.kt`, H1) also writes keyboard settings:
+what you write sets `script` (English → `english`; Tibetan or both → `tibetan`), the layout question
+sets `wylie`, and "What do you want help with most?" sets **`aiHelpFocus`** = `spelling` | `tone` |
+`translate` (`keyboard/core/HelpFocus.kt`; absent = no answer). The one-tap AI buttons in the
+suggestion bar (K1) put that button first. The key stays on the phone.
+
 ## Options (Android first)
 
 Added after comparing with Gboard, SwiftKey and Samsung Keyboard. The settings use keys the iOS

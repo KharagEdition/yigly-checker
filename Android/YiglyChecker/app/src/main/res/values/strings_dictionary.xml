@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The personal dictionary (docs/engineering/PERSONAL-DICTIONARY-PLAN.md §3.4): card actions and the settings list. -->
+<resources>
+    <!-- Cards -->
+    <string name="dict_add_to_dictionary">Add to dictionary</string>
+    <string name="dict_added">Added “%1$s”</string>
+    <string name="dict_undo">Undo</string>
+    <string name="dict_offer">You often keep “%1$s”. Add it to your dictionary?</string>
+    <string name="dict_offer_add">Add</string>
+    <string name="dict_offer_not_now">Not now</string>
+    <string name="dict_offer_never">Never for this word</string>
+
+    <!-- Settings: Your dictionary -->
+    <string name="dict_title">Your dictionary</string>
+    <string name="dict_desc">Yigly never flags or changes these words. They are kept with your account, so every app you sign in to uses them.</string>
+    <string name="dict_signed_out">You are not signed in: these words stay on this phone until you sign in.</string>
+    <string name="dict_count">%1$d / %2$d</string>
+    <string name="dict_add_label">Add a word</string>
+    <string name="dict_add_button">Add</string>
+    <string name="dict_search_label">Search your words</string>
+    <string name="dict_remove">Remove %1$s</string>
+    <string name="dict_empty">No words yet. Add names, places and terms you use, or tap Add to dictionary on a suggestion.</string>
+    <string name="dict_no_match">No words match your search.</string>
+    <string name="dict_added_settings">“%1$s” added.</string>
+    <string name="dict_already">“%1$s” is already in your dictionary.</string>
+
+    <!-- Why a word cannot be added (WordProblem of the core module, and list_full) -->
+    <string name="dict_problem_empty">Type a word first.</string>
+    <string name="dict_problem_too_long">That word is too long: at most 40 letters in English, 64 characters in Tibetan.</string>
+    <string name="dict_problem_has_space">Add one word at a time, without spaces.</string>
+    <string name="dict_problem_mixed_script">Use one script in a word: English or Tibetan, not both.</string>
+    <string name="dict_problem_unsupported_character">That word has a character that can\'t be added. Use letters, digits and \' - . only.</string>
+    <string name="dict_problem_no_letter">A word needs at least one letter.</string>
+    <string name="dict_problem_too_many_syllables">At most 8 Tibetan syllables in one entry.</string>
+    <string name="dict_problem_list_full">Your dictionary is full (%1$s words on your plan). Remove a word to add another.</string>
+    <string name="dict_problem_unavailable">Couldn\'t add the word right now. Try again.</string>
+</resources>

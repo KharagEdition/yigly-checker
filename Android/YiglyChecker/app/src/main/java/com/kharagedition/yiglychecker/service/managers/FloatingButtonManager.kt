@@ -51,6 +51,7 @@ import com.kharagedition.yiglychecker.service.utils.PreferenceKeys
 import com.kharagedition.yiglychecker.service.utils.ServiceConstants
 import com.kharagedition.yiglychecker.ui.theme.YiglyTheme
 import com.kharagedition.yiglychecker.ui.theme.isDarkFor
+import com.kharagedition.yiglychecker.utils.LocaleContextWrapper
 import com.kharagedition.yiglychecker.utils.withAppLocale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -122,8 +123,17 @@ class FloatingButtonManager(
 
     fun isShowing(): Boolean = view != null
 
+    /** The app language the pill's strings were built with. */
+    private var builtForLanguage: String? = null
+
     fun show() {
-        if (view != null) return
+        val language = LocaleContextWrapper.getSavedLanguage(context)
+        if (view != null) {
+            if (language == builtForLanguage) return
+            // The app language changed while the pill was up: build it again with the new strings.
+            hide()
+        }
+        builtForLanguage = language
         try {
             val savedSide = prefs.getString(PreferenceKeys.BUTTON_SIDE, ButtonDefaults.SIDE_RIGHT)
             isOnLeftSide.value = savedSide == ButtonDefaults.SIDE_LEFT

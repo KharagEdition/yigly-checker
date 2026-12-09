@@ -10,15 +10,16 @@ import Testimonial from "./Testimonial";
 import NavBar from "./NavBar";
 import FeatureShowcase from "./FeatureShowcase";
 import MobileAppSection from "./MobileAppSection";
+import DesktopAppSection from "./DesktopAppSection";
 import PricingSection from "./PricingSection";
 import HeroProofreadDemo from "./HeroProofreadDemo";
 import HowItWorksSection from "./HowItWorksSection";
 import Link from "next/link";
-import { TOOLS } from "@/data/tools";
-import { useT } from "@/lib/i18n";
+import { TOOLS, toolNameKey } from "@/data/tools";
+import { useLocale } from "@/lib/i18n";
 
 export default function HomePage() {
-  const t = useT();
+  const { t, locale } = useLocale();
   // Nav menu state was moved into NavBar component
 
   const fadeInUp: Variants = {
@@ -215,6 +216,9 @@ export default function HomePage() {
       {/* Mobile App */}
       <MobileAppSection />
 
+      {/* Desktop app: Windows download (once configured) and Mac coming soon */}
+      <DesktopAppSection />
+
       {/* Testimonials */}
       <Testimonial />
 
@@ -242,14 +246,17 @@ export default function HomePage() {
             </p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-            {TOOLS.map((t) => (
+            {TOOLS.map((tool) => (
               <Link
-                key={t.slug}
-                href={`/${t.slug}`}
+                key={tool.slug}
+                href={`/${tool.slug}`}
                 className="border border-border rounded-xl p-4 bg-surface-elevated hover:border-primary hover:shadow-md transition-all"
               >
-                <span className="block font-semibold text-foreground">{t.name}</span>
-                <span className="block text-sm text-foreground-secondary mt-1 line-clamp-3">{t.metaDescription}</span>
+                <span className="block font-semibold text-foreground">{t(toolNameKey(tool.slug))}</span>
+                {/* The descriptions are English SEO copy: shown in English only. */}
+                {locale === "en" && (
+                  <span className="block text-sm text-foreground-secondary mt-1 line-clamp-3">{tool.metaDescription}</span>
+                )}
               </Link>
             ))}
           </div>

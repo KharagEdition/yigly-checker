@@ -1,0 +1,27 @@
+{
+ "properNouns": 4012,
+ "alreadyInDictionary": 763,
+ "addedMultiSyllable": 3224,
+ "runs": {
+  "no names": {
+   "dev": 90.39,
+   "test": 90.27
+  },
+  "names added, cost 8": {
+   "dev": 90.27,
+   "test": 90.06
+  },
+  "names added, cost 10": {
+   "dev": 90.35,
+   "test": 90.15
+  },
+  "names added, cost 12": {
+   "dev": 90.39,
+   "test": 90.21
+  },
+  "names added, cost 14": {
+   "dev": 90.42,
+   "test": 90.23
+  }
+ }
+}

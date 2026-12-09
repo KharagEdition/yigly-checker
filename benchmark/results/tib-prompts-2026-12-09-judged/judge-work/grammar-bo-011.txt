@@ -1,0 +1,299 @@
+JUDGE CHUNK grammar-bo-011: 20 cases (grammar-bo-201 to grammar-bo-220), task grammar.
+Score every answer shown on JG1 JG2 JG3 JG4 as described in benchmark/JUDGE_GUIDE.md.
+Answer labels are blind. One output line per ANSWER block: <case-id> <label>[,<label>...] JG1 JG2 JG3 JG4 | <short reason>
+When a block lists several labels (identical answers), write them all, comma-separated with no spaces, on one line.
+
+=== CASE grammar-bo-201 | grammar | short text | 7 answers, 0 distinct to score
+INPUT:
+སྒྲོལ་དཀར་ཀྱིས་མེ་ཏོག་ཚོར་ཆུ་བླུགས་སོང་།
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [grammar/ergative_allomorph] "དཀར་ཀྱིས" -> "དཀར་གྱིས"
+
+ANSWER KEY (the fully corrected text):
+སྒྲོལ་དཀར་གྱིས་མེ་ཏོག་ཚོར་ཆུ་བླུགས་སོང་།
+
+(Answers A, B, C, D, E, F, G equal the answer key and are already scored 100. Do not score them.)
+
+=== END CASE grammar-bo-201
+
+=== CASE grammar-bo-202 | grammar | short text | 7 answers, 1 distinct to score
+INPUT:
+ཕྲུ་གུ་ཚོ་ཉིན་གུང་རི་མོ་བྲིས་པ་རེད།
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [grammar/missing_ergative] "ཚོ་ཉིན་གུང" -> "ཚོས་ཉིན་གུང"
+
+ANSWER KEY (the fully corrected text):
+ཕྲུ་གུ་ཚོས་ཉིན་གུང་རི་མོ་བྲིས་པ་རེད།
+
+(Answers B, C, D, E, F, G equal the answer key and are already scored 100. Do not score them.)
+
+----- ANSWER A
+ཕྲུ་གུ་ཚོ་ཉིན་གུང་རི་མོ་བྲིས་པ་རེད།
+
+=== END CASE grammar-bo-202
+
+=== CASE grammar-bo-203 | grammar | short text | 7 answers, 0 distinct to score
+INPUT:
+པདྨ་ཀྱིས་ཕ་ཡུལ་གྱི་གཏམ་རྒྱུད་བཤད་ནོ།
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [grammar/ergative_allomorph] "པདྨ་ཀྱིས" -> "པདྨས"
+  2. [grammar/final_particle] "བཤད་ནོ" -> "བཤད་དོ"
+
+ANSWER KEY (the fully corrected text):
+པདྨས་ཕ་ཡུལ་གྱི་གཏམ་རྒྱུད་བཤད་དོ།
+
+(Answers A, B, C, D, E, F, G equal the answer key and are already scored 100. Do not score them.)
+
+=== END CASE grammar-bo-203
+
+=== CASE grammar-bo-204 | grammar | short text | 7 answers, 0 distinct to score
+INPUT:
+ང་ཚོ་ཀྱིས་ཁ་སང་ནགས་ཚལ་ཏུ་ལྗོན་ཤིང་བཙུགས་པ་ཡིན།
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [grammar/ergative_allomorph] "ང་ཚོ་ཀྱིས" -> "ང་ཚོས"
+  2. [grammar/ladon_allomorph] "ཚལ་ཏུ" -> "ཚལ་དུ"
+
+ANSWER KEY (the fully corrected text):
+ང་ཚོས་ཁ་སང་ནགས་ཚལ་དུ་ལྗོན་ཤིང་བཙུགས་པ་ཡིན།
+
+(Answers A, B, C, D, E, F, G equal the answer key and are already scored 100. Do not score them.)
+
+=== END CASE grammar-bo-204
+
+=== CASE grammar-bo-205 | grammar | short text | 7 answers, 0 distinct to score
+INPUT:
+ཁོ་སློབ་གྲྭ་དུ་ཕྱིན་སོང་།
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [grammar/ladon_allomorph] "སློབ་གྲྭ་དུ" -> "སློབ་གྲྭར"
+
+ANSWER KEY (the fully corrected text):
+ཁོ་སློབ་གྲྭར་ཕྱིན་སོང་།
+
+(Answers A, B, C, D, E, F, G equal the answer key and are already scored 100. Do not score them.)
+
+=== END CASE grammar-bo-205
+
+=== CASE grammar-bo-206 | grammar | short text | 7 answers, 2 distinct to score
+INPUT:
+སློབ་ཕྲུག་ཚང་མ་དུས་ཚོད་ཏུ་སློབ་གྲྭར་སླེབས་སོང་།
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [grammar/ladon_allomorph] "ཚོད་ཏུ" -> "ཚོད་དུ"
+
+ANSWER KEY (the fully corrected text):
+སློབ་ཕྲུག་ཚང་མ་དུས་ཚོད་དུ་སློབ་གྲྭར་སླེབས་སོང་།
+
+(Answers A, B, D, F, G equal the answer key and are already scored 100. Do not score them.)
+
+----- ANSWER C
+སློབ་ཕྲུག་ཚང་མ་དུས་ཚོད་ལྟར་སློབ་གྲྭར་སླེབས་སོང་།
+
+----- ANSWER E
+སློབ་ཕྲུག་ཚང་མ་དུས་ཚོད་ལ་སློབ་གྲྭར་སླེབས་སོང་།
+
+=== END CASE grammar-bo-206
+
+=== CASE grammar-bo-207 | grammar | short text | 7 answers, 1 distinct to score
+INPUT:
+ལྷ་མོ་ཨ་ཅག་ལ་སྐྱེས་ཆ་ཞིག་སྤྲད་པ་རེད།
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [grammar/missing_ergative] "ལྷ་མོ་ཨ་ཅག" -> "ལྷ་མོས་ཨ་ཅག"
+
+ANSWER KEY (the fully corrected text):
+ལྷ་མོས་ཨ་ཅག་ལ་སྐྱེས་ཆ་ཞིག་སྤྲད་པ་རེད།
+
+----- ANSWER A, B, C, D, E, F, G (identical answers)
+ལྷ་མོ་ཨ་ཅག་ལ་སྐྱེས་ཆ་ཞིག་སྤྲད་པ་རེད།
+
+=== END CASE grammar-bo-207
+
+=== CASE grammar-bo-208 | grammar | short text | 7 answers, 0 distinct to score
+INPUT:
+འདི་ང་ཚོའི་སློབ་གྲྭ་ཡིན་དོ།
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [grammar/final_particle] "ཡིན་དོ" -> "ཡིན་ནོ"
+
+ANSWER KEY (the fully corrected text):
+འདི་ང་ཚོའི་སློབ་གྲྭ་ཡིན་ནོ།
+
+(Answers A, B, C, D, E, F, G equal the answer key and are already scored 100. Do not score them.)
+
+=== END CASE grammar-bo-208
+
+=== CASE grammar-bo-209 | grammar | short text | 7 answers, 0 distinct to score
+INPUT:
+ཁོས་ཨ་མར་ཁ་པར་བཏང་སོང་།
+
+CLEAN CONTROL: the input has no mistakes. The correct answer is the input unchanged; any needless change is harm.
+
+(Answers A, B, C, D, E, F, G equal the answer key and are already scored 100. Do not score them.)
+
+=== END CASE grammar-bo-209
+
+=== CASE grammar-bo-210 | grammar | short text | 7 answers, 0 distinct to score
+INPUT:
+ཁྱོད་ཀྱིས་བཤད་པ་དེ་བདེན་དོ།
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [grammar/final_particle] "བདེན་དོ" -> "བདེན་ནོ"
+
+ANSWER KEY (the fully corrected text):
+ཁྱོད་ཀྱིས་བཤད་པ་དེ་བདེན་ནོ།
+
+(Answers A, B, C, D, E, F, G equal the answer key and are already scored 100. Do not score them.)
+
+=== END CASE grammar-bo-210
+
+=== CASE grammar-bo-211 | grammar | short text | 7 answers, 0 distinct to score
+INPUT:
+ཁྱེད་རང་གི་མིང་ག་རེ་རེད།
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [honorific/honorific_mismatch] "གི་མིང" -> "གི་མཚན"
+
+ANSWER KEY (the fully corrected text):
+ཁྱེད་རང་གི་མཚན་ག་རེ་རེད།
+
+(Answers A, B, C, D, E, F, G equal the answer key and are already scored 100. Do not score them.)
+
+=== END CASE grammar-bo-211
+
+=== CASE grammar-bo-212 | grammar | short text | 7 answers, 1 distinct to score
+INPUT:
+དོན་གྲུབ་སློབ་ཕྲུག་ཚོར་རི་མོ་འབྲི་སྟངས་བསླབས་སོང་།
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [grammar/missing_ergative] "དོན་གྲུབ་སློབ" -> "དོན་གྲུབ་ཀྱིས་སློབ"
+
+ANSWER KEY (the fully corrected text):
+དོན་གྲུབ་ཀྱིས་སློབ་ཕྲུག་ཚོར་རི་མོ་འབྲི་སྟངས་བསླབས་སོང་།
+
+(Answers E, G equal the answer key and are already scored 100. Do not score them.)
+
+----- ANSWER A, B, C, D, F (identical answers)
+དོན་གྲུབ་སློབ་ཕྲུག་ཚོར་རི་མོ་འབྲི་སྟངས་བསླབས་སོང་།
+
+=== END CASE grammar-bo-212
+
+=== CASE grammar-bo-213 | grammar | short text | 7 answers, 1 distinct to score
+INPUT:
+སྨན་པ་གྱིས་ང་ལ་སྨན་སྤྲད་བྱུང་།
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [grammar/ergative_allomorph] "སྨན་པ་གྱིས" -> "སྨན་པས"
+
+ANSWER KEY (the fully corrected text):
+སྨན་པས་ང་ལ་སྨན་སྤྲད་བྱུང་།
+
+(Answers A, C, E, F, G equal the answer key and are already scored 100. Do not score them.)
+
+----- ANSWER B, D (identical answers)
+སྨན་པས་ང་ལ་སྨན་གནང་བྱུང་།
+
+=== END CASE grammar-bo-213
+
+=== CASE grammar-bo-214 | grammar | short text | 7 answers, 0 distinct to score
+INPUT:
+ཁོ་མོ་སྔ་དྲོ་ཁང་པ་གཙང་མ་བཟོས་པ་རེད།
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [grammar/missing_ergative] "ཁོ་མོ་སྔ་དྲོ" -> "ཁོ་མོས་སྔ་དྲོ"
+
+ANSWER KEY (the fully corrected text):
+ཁོ་མོས་སྔ་དྲོ་ཁང་པ་གཙང་མ་བཟོས་པ་རེད།
+
+(Answers A, B, C, D, E, F, G equal the answer key and are already scored 100. Do not score them.)
+
+=== END CASE grammar-bo-214
+
+=== CASE grammar-bo-215 | grammar | short text | 7 answers, 1 distinct to score
+INPUT:
+ཆར་པ་བབས་ཡང་ཁོ་ཚོ་ཕྱི་ལ་རྩེད་མོ་རྩེས་སོང་།
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [grammar/concessive_allomorph] "བབས་ཡང" -> "བབས་ཀྱང"
+
+ANSWER KEY (the fully corrected text):
+ཆར་པ་བབས་ཀྱང་ཁོ་ཚོ་ཕྱི་ལ་རྩེད་མོ་རྩེས་སོང་།
+
+(Answers A, B, C, D, E, F equal the answer key and are already scored 100. Do not score them.)
+
+----- ANSWER G
+ཆར་པ་བབས་ཀྱང་ཁོ་ཚོས་ཕྱི་ལ་རྩེད་མོ་རྩེས་སོང་།
+
+=== END CASE grammar-bo-215
+
+=== CASE grammar-bo-216 | grammar | short text | 7 answers, 0 distinct to score
+INPUT:
+བདེ་སྐྱིད་གིས་ང་ལ་ཁ་པར་བཏང་སོང་།
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [grammar/ergative_allomorph] "སྐྱིད་གིས" -> "སྐྱིད་ཀྱིས"
+
+ANSWER KEY (the fully corrected text):
+བདེ་སྐྱིད་ཀྱིས་ང་ལ་ཁ་པར་བཏང་སོང་།
+
+(Answers A, B, C, D, E, F, G equal the answer key and are already scored 100. Do not score them.)
+
+=== END CASE grammar-bo-216
+
+=== CASE grammar-bo-217 | grammar | short text | 7 answers, 0 distinct to score
+INPUT:
+གོན་པ་དེ་རི་རྩེ་ན་ཡོད།
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [spelling/spelling] "གོན་པ" -> "དགོན་པ"
+
+ANSWER KEY (the fully corrected text):
+དགོན་པ་དེ་རི་རྩེ་ན་ཡོད།
+
+(Answers A, B, C, D, E, F, G equal the answer key and are already scored 100. Do not score them.)
+
+=== END CASE grammar-bo-217
+
+=== CASE grammar-bo-218 | grammar | short text | 7 answers, 0 distinct to score
+INPUT:
+བཀྲ་ཤིས་གྱིས་ཨ་ཕ་ལགས་ལ་ཐུག་རྗེ་ཆེ་ཞུས་སོང་།
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [grammar/ergative_allomorph] "ཤིས་གྱིས" -> "ཤིས་ཀྱིས"
+  2. [spelling/spelling] "ཐུག་རྗེ" -> "ཐུགས་རྗེ"
+
+ANSWER KEY (the fully corrected text):
+བཀྲ་ཤིས་ཀྱིས་ཨ་ཕ་ལགས་ལ་ཐུགས་རྗེ་ཆེ་ཞུས་སོང་།
+
+(Answers A, B, C, D, E, F, G equal the answer key and are already scored 100. Do not score them.)
+
+=== END CASE grammar-bo-218
+
+=== CASE grammar-bo-219 | grammar | short text | 7 answers, 0 distinct to score
+INPUT:
+ཉི་མ་གྱི་འོད་ཟེར་དྲོ་པོ་ཡོད་ནོ།
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [grammar/genitive_allomorph] "ཉི་མ་གྱི" -> "ཉི་མའི"
+  2. [grammar/final_particle] "ཡོད་ནོ" -> "ཡོད་དོ"
+
+ANSWER KEY (the fully corrected text):
+ཉི་མའི་འོད་ཟེར་དྲོ་པོ་ཡོད་དོ།
+
+(Answers A, B, C, D, E, F, G equal the answer key and are already scored 100. Do not score them.)
+
+=== END CASE grammar-bo-219
+
+=== CASE grammar-bo-220 | grammar | short text | 7 answers, 0 distinct to score
+INPUT:
+ཐུགས་རྗེ་ཆེ། ཡང་མཇལ་ཡོང་།
+
+CLEAN CONTROL: the input has no mistakes. The correct answer is the input unchanged; any needless change is harm.
+
+(Answers A, B, C, D, E, F, G equal the answer key and are already scored 100. Do not score them.)
+
+=== END CASE grammar-bo-220

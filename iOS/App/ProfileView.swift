@@ -17,7 +17,7 @@ struct ProfileView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 if let error = model.loadError {
-                    Text(error)
+                    Text(LMessage(error))
                         .font(.footnote)
                         .foregroundColor(Palette.ink2)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -42,6 +42,8 @@ struct ProfileView: View {
         }
         .task { await model.load() }
         .refreshable { await model.load() }
+        // Leaving the screen saves what is still being typed (AND-IOS-20).
+        .onDisappear { model.flushTyped() }
         .reportProblemSheet(feedback)
         .trackScreen("profile")
     }
@@ -81,25 +83,36 @@ private struct AccountSection: View {
                 Avatar(name: name, email: model.me?.email, picture: model.me?.picture, size: 72)
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text(name.isEmpty ? "Your account" : name)
+                        Text(name.isEmpty ? L("Your account") : name)
                             .font(.heading(24))
                             .fixedSize(horizontal: false, vertical: true)
                         PlanBadge(plan: plan)
                     }
                     VStack(alignment: .leading, spacing: 2) {
                         if let email = model.me?.email { Text(email) }
-                        Text(model.me?.signInText ?? "Signed in with Google")
-                        if let since = model.me?.memberSinceText() { Text(since) }
+                        Text(L(model.me?.signInText ?? "Signed in with Google"))
+                        if let since = model.me?.memberSinceText(locale: AppLanguage.locale,
+                                                                 text: AppLanguage.textFormat) {
+                            Text(since)
+                        }
                     }
                     .font(.footnote)
                     .foregroundColor(Palette.ink3)
-                    Button("Sign out") { Task { await session.signOut() } }
+                    Button("Sign out") { confirmSignOut = true }
                         .buttonStyle(SecondaryButtonStyle())
                         .padding(.top, 4)
                 }
             }
         }
+        // Same confirmation as Settings (AND-IOS-19): signing out clears this phone's history and clips.
+        .confirmationDialog("Sign out of Yigly Checker?", isPresented: $confirmSignOut, titleVisibility: .visible) {
+            Button("Sign out", role: .destructive) { Task { await session.signOut() } }
+        } message: {
+            Text("The keyboard keeps typing, but Check, Tone, Translate and Humanize need you to sign in again.")
+        }
     }
+
+    @State private var confirmSignOut = false
 }
 
 struct Avatar: View {
@@ -142,7 +155,8 @@ private struct PlanBadge: View {
             .padding(.horizontal, 10)
             .padding(.vertical, 2)
             .overlay(Capsule().stroke(Palette.ink, lineWidth: 1))
-            .accessibilityLabel("\(plan.rawValue.capitalized) plan")
+            // Plan names stay English (Free, Starter, Premium).
+            .accessibilityLabel(Text("\(plan.name) plan"))
     }
 }
 
@@ -150,18 +164,45 @@ private struct PlanBadge: View {
 
 private struct PlanSection: View {
     @ObservedObject var model: ProfileModel
-    @Environment(\.openURL) private var openURL
+    @State private var showPlans = false
 
     var body: some View {
         Card {
             SectionHeader(title: "Plan & usage", trailing: model.plan?.resetCaption)
             if let plan = model.plan {
                 VStack(spacing: 12) {
+                    if let allowance = plan.allowance {
+                        AllowanceMeterView(meter: allowance)
+                    }
                     ForEach(Array(plan.cards.enumerated()), id: \.offset) { _, card in
                         StatCardView(card: card)
                     }
                 }
-                if !plan.actions.isEmpty {
+                if AppConfig.inAppPurchasesEnabled && plan.plan == .premium {
+                    // Premium has no Upgrade: this opens the price page's "You have Premium" + Manage subscription.
+                    Button("Manage subscription") { showPlans = true }
+                        .buttonStyle(SecondaryButtonStyle())
+                        .padding(.top, 16)
+                }
+                if PremiumFeatures.shown(for: plan.plan, inAppPurchasesEnabled: AppConfig.inAppPurchasesEnabled) {
+                    // Plain text only: no price, link, button or call to buy elsewhere (Apple 3.1.3(f)).
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(L(PremiumFeatures.heading))
+                            .font(.footnote.weight(.semibold))
+                            .foregroundColor(Palette.ink2)
+                        ForEach(PremiumFeatures.lines, id: \.self) { line in
+                            Text(verbatim: "· " + L(line))
+                                .font(.footnote)
+                                .foregroundColor(Palette.ink2)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.top, 16)
+                }
+                // Upgrade / Compare plans only with in-app purchases on; otherwise the cards above show
+                // the plan and nothing links to a payment page (no website pricing: Apple's steering rule).
+                if AppConfig.inAppPurchasesEnabled && !plan.actions.isEmpty {
                     HStack(spacing: 8) {
                         ForEach(plan.actions, id: \.self) { action in
                             switch action {
@@ -182,12 +223,39 @@ private struct PlanSection: View {
                     .foregroundColor(Palette.ink3)
             }
         }
+        .navigationDestination(isPresented: $showPlans) {
+            PlansView(profile: model)
+        }
     }
 
-    /// Plans are on the website until in-app payments exist; that page is the paywall.
+    /// The in-app price page (StoreKit); shown only when `AppConfig.inAppPurchasesEnabled`.
     private func openPricing() {
         Analytics.shared.track(.paywallViewed, ["trigger": "menu"], screen: "profile")
-        openURL(AppConfig.pricingURL)
+        showPlans = true
+    }
+}
+
+/// The new plans' meter (`quota.allowance`): words and syllables left, and a bar of what is used.
+private struct AllowanceMeterView: View {
+    let meter: AllowanceMeter
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(meter.text)
+                .font(.subheadline)
+                .foregroundColor(Palette.ink)
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Palette.line)
+                    Capsule().fill(Palette.ink).frame(width: geo.size.width * meter.usedFraction)
+                }
+            }
+            .frame(height: 6)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14)
+        .overlay(RoundedRectangle(cornerRadius: 10).stroke(Palette.line, lineWidth: 1))
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -232,7 +300,6 @@ private struct StatCardView: View {
 private struct AboutSection: View {
     @ObservedObject var model: ProfileModel
     @FocusState private var regionFocused: Bool
-    @State private var regionAtFocus: String?
     @State private var showingCountries = false
 
     var body: some View {
@@ -261,19 +328,24 @@ private struct AboutSection: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Country")
-                    .accessibilityValue(model.profile.country.flatMap(Options.countryName) ?? "Not set")
+                    .accessibilityValue(model.profile.country.flatMap(Options.countryName) ?? L("Not set"))
                 }
                 Field(label: "City or region") {
                     TextField("e.g. Dharamsala", text: Binding(
                         get: { model.profile.region ?? "" },
-                        set: { model.profile.region = String($0.prefix(80)) }))
+                        set: { text in
+                            let value = String(text.prefix(80))
+                            guard value != (model.profile.region ?? "") else { return }
+                            model.profile.region = value
+                            model.typed(.region)
+                        }))
                         .focused($regionFocused)
                         .submitLabel(.done)
                         .onSubmit { regionFocused = false }
                         .padding(.horizontal, 10)
                         .padding(.vertical, 9)
-                        .background(RoundedRectangle(cornerRadius: 8).fill(Palette.panel))
-                        .overlay(RoundedRectangle(cornerRadius: 8)
+                        .background(RoundedRectangle(cornerRadius: 10).fill(Palette.panel))
+                        .overlay(RoundedRectangle(cornerRadius: 10)
                             .stroke(regionFocused ? Palette.ink : Palette.line, lineWidth: 1))
                 }
                 Field(label: "What you do") {
@@ -294,13 +366,9 @@ private struct AboutSection: View {
                 }
             }
         }
+        // Saved a second after typing stops, and at once when the field loses focus.
         .onChange(of: regionFocused) { focused in
-            if focused {
-                regionAtFocus = model.profile.region ?? ""
-            } else if (model.profile.region ?? "") != regionAtFocus {
-                model.profile.region = model.profile.region?.trimmingCharacters(in: .whitespaces)
-                model.save(.region)
-            }
+            if !focused { model.flushTyped(.region) }
         }
         .sheet(isPresented: $showingCountries) {
             CountryPicker(selection: model.binding(
@@ -356,28 +424,24 @@ private struct CountryPicker: View {
 private struct PreferencesSection: View {
     @ObservedObject var model: ProfileModel
     @FocusState private var voiceFocused: Bool
-    @State private var voiceAtFocus: String?
 
     private static let savedCaption = "Saved to your account — used on web, Android and iPhone"
     private static let voiceLimit = 1_500
-
-    /// Device language until the user picks one.
-    private static var deviceLanguage: String {
-        Locale.preferredLanguages.first?.hasPrefix("bo") == true ? "bo" : "en"
-    }
 
     var body: some View {
         Card {
             SectionHeader(title: "Writing preferences",
                           trailing: statusText(model.status[.preferences], idle: Self.savedCaption))
             VStack(alignment: .leading, spacing: 16) {
+                // Applies at once on this phone (app and keyboard, `AppLanguage`) and is saved to
+                // the account for web and Android. Labels stay in their own language.
                 Field(label: "Interface language") {
-                    SingleChips(options: Options.interfaceLanguages, value: model.binding(
-                        .interfaceLanguage,
-                        get: { $0.preferences.interfaceLanguage ?? Self.deviceLanguage },
-                        set: { model, value in
-                            model.setInterfaceLanguage(value,
-                                                       from: model.preferences.interfaceLanguage ?? Self.deviceLanguage)
+                    SingleChips(options: Options.interfaceLanguages, value: Binding(
+                        get: { AppLanguage.code },
+                        set: { language in
+                            let previous = AppLanguage.code
+                            guard language != previous else { return }
+                            model.setInterfaceLanguage(language, from: previous)
                         }))
                 }
                 Field(label: "Default Rewrite style") {
@@ -406,28 +470,29 @@ private struct PreferencesSection: View {
                 }
                 .tint(Palette.blue)
                 Field(label: "My voice (Humanize)",
-                      hint: "\(voiceCount) / 1,500 · at least 50 characters · Premium") {
+                      hint: L("%@ / 1,500 · at least 50 characters · Premium", voiceCount)) {
                     TextEditor(text: Binding(
                         get: { model.preferences.voiceSample ?? "" },
-                        set: { text in model.setPreference { $0.voiceSample = String(text.prefix(Self.voiceLimit)) } }))
+                        set: { text in
+                            let value = String(text.prefix(Self.voiceLimit))
+                            guard value != (model.preferences.voiceSample ?? "") else { return }
+                            model.setPreference { $0.voiceSample = value }
+                            model.typed(.voiceSample)
+                        }))
                         .focused($voiceFocused)
                         .frame(minHeight: 100)
                         .scrollContentBackground(.hidden)
                         .padding(6)
-                        .background(RoundedRectangle(cornerRadius: 8).fill(Palette.panel))
-                        .overlay(RoundedRectangle(cornerRadius: 8)
+                        .background(RoundedRectangle(cornerRadius: 10).fill(Palette.panel))
+                        .overlay(RoundedRectangle(cornerRadius: 10)
                             .stroke(voiceFocused ? Palette.ink : Palette.line, lineWidth: 1))
                         .accessibilityLabel("My voice")
                 }
             }
         }
+        // Saved a second after typing stops, and at once when the field loses focus.
         .onChange(of: voiceFocused) { focused in
-            let current = model.preferences.voiceSample ?? ""
-            if focused {
-                voiceAtFocus = current
-            } else if current != voiceAtFocus {
-                model.save(.voiceSample)
-            }
+            if !focused { model.flushTyped(.voiceSample) }
         }
         .toolbar {
             ToolbarItemGroup(placement: .keyboard) {
@@ -439,6 +504,7 @@ private struct PreferencesSection: View {
 
     private var voiceCount: String {
         let formatter = NumberFormatter()
+        formatter.locale = AppLanguage.locale
         formatter.numberStyle = .decimal
         let count = (model.preferences.voiceSample ?? "").count
         return formatter.string(from: NSNumber(value: count)) ?? String(count)
@@ -448,6 +514,7 @@ private struct PreferencesSection: View {
 // MARK: - 5. Privacy & data
 
 private struct PrivacySection: View {
+    @EnvironmentObject private var session: SessionModel
     @ObservedObject var model: ProfileModel
     @Environment(\.openURL) private var openURL
     @State private var confirmDelete = false
@@ -461,10 +528,14 @@ private struct PrivacySection: View {
                            isOn: model.binding(.analytics, get: { $0.consent.analytics },
                                                set: { model, value in model.setConsent { $0.analytics = value } }))
                 Divider().overlay(Palette.line)
-                ConsentRow(title: "Research on Tibetan writing",
-                           detail: "Let us use corrections you accept (without your name) to make Tibetan checks better.",
+                // Research use is never allowed under 18: shown off and locked.
+                ConsentRow(title: "Help improve Yigly",
+                           detail: model.profile.researchLocked
+                               ? "Always off for under-18s."
+                               : "Allow your writing to be used to train and improve Yigly. We never sell your data or share it with third parties.",
                            isOn: model.binding(.research, get: { $0.consent.research },
-                                               set: { model, value in model.setConsent { $0.research = value } }))
+                                               set: { model, value in model.setConsent { $0.research = value } }),
+                           disabled: model.profile.researchLocked)
                 Divider().overlay(Palette.line)
                 ConsentRow(title: "News and offers by email",
                            detail: "A few emails a year. Unsubscribe any time.",
@@ -489,14 +560,15 @@ private struct PrivacySection: View {
                     .buttonStyle(SecondaryButtonStyle(danger: true))
             }
             .padding(.top, 22)
-            Text("Both open an email to \(AppConfig.supportEmail) until this can be done in the app.")
+            Text("Download my data opens an email to \(AppConfig.supportEmail).")
                 .font(.footnote)
                 .foregroundColor(Palette.ink3)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 6)
         }
+        // The one delete flow (also in Settings): DELETE /v1/user, in the app.
         .sheet(isPresented: $confirmDelete) {
-            DeleteAccountSheet { mail("Account deletion request") }
+            DeleteAccountSheet().environmentObject(session)
         }
     }
 
@@ -509,18 +581,20 @@ private struct ConsentRow: View {
     let title: String
     let detail: String
     @Binding var isOn: Bool
+    var disabled = false
 
     var body: some View {
         Toggle(isOn: $isOn) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.subheadline)
-                Text(detail)
+                Text(L(title)).font(.subheadline)
+                Text(L(detail))
                     .font(.footnote)
                     .foregroundColor(Palette.ink3)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
         .tint(Palette.blue)
+        .disabled(disabled)
         .padding(.vertical, 12)
     }
 }
@@ -531,8 +605,8 @@ private struct DeviceRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(name).font(.subheadline.weight(.semibold))
-            Text(detail).font(.footnote).foregroundColor(Palette.ink3)
+            Text(L(name)).font(.subheadline.weight(.semibold))
+            Text(L(detail)).font(.footnote).foregroundColor(Palette.ink3)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
@@ -543,7 +617,8 @@ private struct DeviceRow: View {
 
 // MARK: - Building blocks
 
-/// Section status text: "Saving…", "All changes saved", or the failure line.
+/// Section status text: "Saving…", "All changes saved", or the failure line (English keys;
+/// `SectionHeader` shows them in the app language).
 private func statusText(_ status: ProfileModel.SaveStatus?, idle: String?) -> String? {
     switch status ?? .idle {
     case .idle: return idle
@@ -565,16 +640,17 @@ private struct Card<Content: View>: View {
     }
 }
 
+/// `title` and `trailing` are English keys (or text already in the app language), shown with `L`.
 private struct SectionHeader: View {
     let title: String
     let trailing: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(title)
+            Text(L(title))
                 .font(.heading(19))
                 .accessibilityAddTraits(.isHeader)
-            if let trailing {
+            if let trailing = trailing.map({ L($0) }) {
                 Text(trailing)
                     .font(.caption)
                     .foregroundColor(Palette.ink3)
@@ -592,10 +668,10 @@ private struct Field<Content: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(label).font(.footnote.weight(.semibold))
+            Text(L(label)).font(.footnote.weight(.semibold))
             content
             if let hint {
-                Text(hint).font(.caption).foregroundColor(Palette.ink3)
+                Text(L(hint)).font(.caption).foregroundColor(Palette.ink3)
             }
         }
     }
@@ -607,7 +683,7 @@ private struct FieldBox: View {
 
     var body: some View {
         HStack {
-            Text(text ?? placeholder)
+            Text(text ?? L(placeholder))
                 .foregroundColor(text == nil ? Palette.ink3 : Palette.ink)
                 .lineLimit(1)
             Spacer()
@@ -617,8 +693,8 @@ private struct FieldBox: View {
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 9)
-        .background(RoundedRectangle(cornerRadius: 8).fill(Palette.panel))
-        .overlay(RoundedRectangle(cornerRadius: 8).stroke(Palette.line, lineWidth: 1))
+        .background(RoundedRectangle(cornerRadius: 10).fill(Palette.panel))
+        .overlay(RoundedRectangle(cornerRadius: 10).stroke(Palette.line, lineWidth: 1))
         .contentShape(Rectangle())
     }
 }
@@ -646,14 +722,14 @@ private struct SelectField: View {
                     selection = option.value
                 } label: {
                     if option.value == selection {
-                        Label(option.label, systemImage: "checkmark")
+                        Label(option.title, systemImage: "checkmark")
                     } else {
-                        Text(option.label)
+                        Text(option.title)
                     }
                 }
             }
         } label: {
-            FieldBox(text: options.first { $0.value == selection }?.label ?? selection, placeholder: "Choose…")
+            FieldBox(text: options.first { $0.value == selection }?.title ?? selection, placeholder: "Choose…")
         }
         .tint(Palette.blue)
     }
@@ -712,7 +788,7 @@ private struct Chip: View {
 
     var body: some View {
         Button(action: action) {
-            Text(option.label)
+            Text(option.title)
                 // Tibetan one step larger than Latin.
                 .font(option.isTibetan ? .system(size: 17) : .subheadline)
                 .foregroundColor(isSelected ? Palette.paper : Palette.ink2)
@@ -733,7 +809,7 @@ struct PrimaryButtonStyle: ButtonStyle {
             .foregroundColor(Palette.paper)
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
-            .background(RoundedRectangle(cornerRadius: 8).fill(Palette.ink))
+            .background(RoundedRectangle(cornerRadius: 10).fill(Palette.ink))
             .opacity(configuration.isPressed ? 0.85 : 1)
     }
 }
@@ -750,8 +826,8 @@ struct SecondaryButtonStyle: ButtonStyle {
             .foregroundColor(danger ? Palette.red : Palette.ink)
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
-            .background(RoundedRectangle(cornerRadius: 8).fill(configuration.isPressed ? Palette.line : Palette.panel))
-            .overlay(RoundedRectangle(cornerRadius: 8).stroke(danger ? Palette.red : strong ? Palette.ink : Palette.line, lineWidth: 1))
+            .background(RoundedRectangle(cornerRadius: 10).fill(configuration.isPressed ? Palette.line : Palette.panel))
+            .overlay(RoundedRectangle(cornerRadius: 10).stroke(danger ? Palette.red : strong ? Palette.ink : Palette.line, lineWidth: 1))
     }
 }
 
@@ -813,9 +889,15 @@ struct Country: Hashable {
 
 struct Option: Identifiable, Hashable {
     let value: String
+    /// English key (or a name that stays as it is, e.g. a language in its own script).
     let label: String
     var isTibetan = false
+    /// False for labels shown as they are in every language (English / བོད་ཡིག, a saved free text).
+    var localized = true
     var id: String { value }
+
+    /// The label in the app language.
+    var title: String { localized ? L(label) : label }
 }
 
 enum Options {
@@ -861,27 +943,43 @@ enum Options {
         guard let current, !current.isEmpty, !heardFromOffered.contains(where: { $0.value == current }) else {
             return heardFromOffered
         }
-        return heardFromOffered + [Option(value: current, label: current)]
+        return heardFromOffered + [Option(value: current, label: current, localized: false)]
     }
 
+    /// Each language in its own script, whatever the app language is (as on Android).
     static let interfaceLanguages: [Option] = [
-        .init(value: "en", label: "English"), .init(value: "bo", label: "བོད་ཡིག", isTibetan: true),
+        .init(value: "en", label: "English", localized: false),
+        .init(value: "bo", label: "བོད་ཡིག", isTibetan: true, localized: false),
+    ]
+
+    /// English keys of the Rewrite styles (`Profile.Preferences.rewriteStyles`).
+    private static let rewriteStyleNames: [String: String] = [
+        "simple": "Simple", "formal": "Formal", "standard": "Standard", "friendly": "Friendly",
+        "shorter": "Shorter", "longer": "Longer", "academic": "Academic", "funny": "Funny",
     ]
 
     static let rewriteStyles: [Option] = Profile.Preferences.rewriteStyles.map {
-        Option(value: $0, label: $0.capitalized)
+        Option(value: $0, label: rewriteStyleNames[$0] ?? $0, localized: rewriteStyleNames[$0] != nil)
     }
+
+    /// English keys of the Translate languages (`Profile.Preferences.translateLanguages`).
+    private static let languageNames: [String: String] = [
+        "tibetan": "Tibetan", "english": "English", "hindi": "Hindi", "nepali": "Nepali", "chinese": "Chinese",
+    ]
 
     static func translateLanguages(current: String?) -> [Option] {
         var names = Profile.Preferences.translateLanguages
         if let current, !current.isEmpty, !names.contains(current) { names.append(current) }
-        return names.map { Option(value: $0, label: $0.capitalized) }
+        return names.map { Option(value: $0, label: languageNames[$0] ?? $0, localized: languageNames[$0] != nil) }
     }
 
     /// Countries people pick most come first, then the rest A–Z.
     private static let pinned = ["IN", "NP", "BT", "CN", "US", "CA", "CH"]
 
-    static let countries: [Country] = {
+    /// In the app language; built once per language.
+    static var countries: [Country] {
+        let language = AppLanguage.code
+        if let cached = countryCache, cached.language == language { return cached.list }
         let codes = Locale.Region.isoRegions
             .map(\.identifier)
             .filter { $0.count == 2 && $0.allSatisfy(\.isLetter) }
@@ -889,10 +987,15 @@ enum Options {
         let top = pinned.compactMap { code in named.first { $0.code == code } }
         let rest = named.filter { !pinned.contains($0.code) }
             .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
-        return top + rest
-    }()
+        let list = top + rest
+        countryCache = (language, list)
+        return list
+    }
 
+    private static var countryCache: (language: String, list: [Country])?
+
+    /// The region's name in the app language; English where iOS has no Tibetan name for it.
     static func countryName(_ code: String) -> String? {
-        Locale(identifier: "en").localizedString(forRegionCode: code)
+        AppLanguage.regionName(code)
     }
 }

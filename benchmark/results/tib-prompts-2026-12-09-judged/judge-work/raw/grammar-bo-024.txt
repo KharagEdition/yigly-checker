@@ -1,0 +1,14 @@
+grammar-bo-461 B 100 75 85 90 | all four fixed; needlessly changed final སྤྲོད་ཀྱི་རེད to སྤྲོད་རྒྱུ་ཡིན
+grammar-bo-465 E 100 80 95 90 | all fixed; needless honorific བཤད to གསུངས for doctor, not planted
+grammar-bo-467 B 50 100 100 75 | fixed ང་ཚོས, missed ergative on ཚེ་རིང
+grammar-bo-467 F 0 100 100 50 | input returned unchanged, both missing ergatives left
+grammar-bo-469 D 100 80 95 90 | both fixed; needless honorific བྱས to གནང for father
+grammar-bo-469 E 50 80 90 65 | missed ཨ་ཕས ergative; needless honorific བྱས to གནང
+grammar-bo-473 G 90 75 95 90 | clean control; needless change བཟོ to གནང, still valid text
+grammar-bo-475 A,C,E,F,G 50 100 100 75 | fixed tsheg, missed ergative ངས
+grammar-bo-475 B,D 45 40 75 50 | missed ངས; needless honorifics incl. ངལ་གསོ་གནང for writer's own rest
+grammar-bo-476 A,C 65 100 100 75 | fixed two allomorphs, missed honorific བྱས to གནང
+grammar-bo-476 B,D,F,G 100 65 90 80 | all fixed; wrongly made student's སྡོད honorific བཞུགས
+grammar-bo-476 E 100 50 85 70 | all fixed; wrong honorific མཚན for student, needless སྡོད to བསྡད
+grammar-bo-477 D 100 75 95 90 | all five fixed; needless change of final བྱུང to སོང
+grammar-bo-480 A,B,D,E,G 75 100 100 80 | fixed three, missed honorific བཤད to གསུངས for monk

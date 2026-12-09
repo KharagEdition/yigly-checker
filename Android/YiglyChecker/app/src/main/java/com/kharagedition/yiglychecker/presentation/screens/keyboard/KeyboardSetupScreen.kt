@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -25,17 +26,22 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Keyboard
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -46,18 +52,29 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlin.math.roundToInt
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.kharagedition.yiglychecker.R
 import com.kharagedition.yiglychecker.keyboard.core.ClipboardHistory
+import com.kharagedition.yiglychecker.keyboard.core.ClipboardKeep
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardHeight
+import com.kharagedition.yiglychecker.keyboard.core.KeyboardLookSettings
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardSettings
+import com.kharagedition.yiglychecker.keyboard.core.KeyboardSizing
+import com.kharagedition.yiglychecker.keyboard.core.KeyboardTokens
+import com.kharagedition.yiglychecker.keyboard.core.KeyTextSize
 import com.kharagedition.yiglychecker.keyboard.core.TypingEngine
 import com.kharagedition.yiglychecker.keyboard.ime.KeyboardEngines
+import com.kharagedition.yiglychecker.keyboard.ime.labelRes
 import com.kharagedition.yiglychecker.keyboard.ime.isYiglyKeyboardEnabled
 import com.kharagedition.yiglychecker.keyboard.ime.isYiglyKeyboardSelected
 import com.kharagedition.yiglychecker.presentation.components.YiglyButton
@@ -72,7 +89,7 @@ import com.kharagedition.yiglychecker.utils.openAccessibilitySettings
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun KeyboardSetupScreen(onBackClick: () -> Unit) {
+fun KeyboardSetupScreen(onBackClick: () -> Unit, onThemeClick: () -> Unit = {}) {
     val context = LocalContext.current
     var enabled by remember { mutableStateOf(isYiglyKeyboardEnabled(context)) }
     var selected by remember { mutableStateOf(isYiglyKeyboardSelected(context)) }
@@ -81,13 +98,35 @@ fun KeyboardSetupScreen(onBackClick: () -> Unit) {
     var script by remember { mutableStateOf(settings.script) }
     var wylie by remember { mutableStateOf(settings.wylie) }
     var autocorrect by remember { mutableStateOf(settings.autocorrect) }
+    var backspaceUndo by remember { mutableStateOf(settings.backspaceUndoesAutocorrect) }
+    var doubleSpace by remember { mutableStateOf(settings.doubleSpacePeriod) }
+    var autoCapitalize by remember { mutableStateOf(settings.autoCapitalize) }
     var sound by remember { mutableStateOf(settings.keySound) }
     var haptics by remember { mutableStateOf(settings.haptics) }
     var numberRow by remember { mutableStateOf(settings.numberRow) }
     var height by remember { mutableStateOf(settings.keyboardHeight) }
+    var landscapeHeight by remember { mutableStateOf(settings.landscapeHeight) }
+    var keyText by remember { mutableStateOf(settings.keyTextSize) }
+    var borderless by remember { mutableStateOf(settings.borderlessKeys) }
     var keyPreview by remember { mutableStateOf(settings.keyPreview) }
     var clipboardHistory by remember { mutableStateOf(settings.clipboardHistory) }
+    var clipboardKeep by remember { mutableStateOf(settings.clipboardKeep) }
+    var clipboardLimit by remember { mutableStateOf(settings.clipboardLimit) }
+    var confirmClear by remember { mutableStateOf(false) }
+    val look = remember { KeyboardLookSettings(settings.store) }
+    var colorTheme by remember { mutableStateOf(look.theme) }
     var tryText by remember { mutableStateOf("") }
+    var aiButtons by remember { mutableStateOf(settings.aiButtons) }
+    var choosingAiButtons by remember { mutableStateOf(false) }
+
+    // "AI buttons" (A3) opens over this screen (no navigation route: back returns here).
+    if (choosingAiButtons) {
+        AiButtonsScreen(settings) {
+            aiButtons = settings.aiButtons
+            choosingAiButtons = false
+        }
+        return
+    }
 
     // Back from the system settings or the keyboard picker: the ticks may have changed.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
@@ -96,6 +135,7 @@ fun KeyboardSetupScreen(onBackClick: () -> Unit) {
         pill = pillStatus(context)
         script = settings.script
         wylie = settings.wylie
+        colorTheme = look.theme
     }
 
     Scaffold(
@@ -185,29 +225,55 @@ fun KeyboardSetupScreen(onBackClick: () -> Unit) {
                     Divider()
                     SwitchRow(stringResource(R.string.kb_setting_autocorrect), stringResource(R.string.kb_setting_autocorrect_desc), autocorrect) { autocorrect = it; settings.autocorrect = it }
                     Divider()
+                    SwitchRow(stringResource(R.string.kb_setting_backspace_undo), stringResource(R.string.kb_setting_backspace_undo_desc), backspaceUndo) {
+                        backspaceUndo = it; settings.backspaceUndoesAutocorrect = it
+                    }
+                    Divider()
+                    SwitchRow(stringResource(R.string.kb_setting_double_space), stringResource(R.string.kb_setting_double_space_desc), doubleSpace) {
+                        doubleSpace = it; settings.doubleSpacePeriod = it
+                    }
+                    Divider()
+                    SwitchRow(stringResource(R.string.kb_setting_auto_capitalize), stringResource(R.string.kb_setting_auto_capitalize_desc), autoCapitalize) {
+                        autoCapitalize = it; settings.autoCapitalize = it
+                    }
+                    Divider()
+                    val none = stringResource(R.string.kb_ai_buttons_off)
+                    val names = aiButtons.map { stringResource(it.labelRes()) }
+                    NavigationRow(stringResource(R.string.kb_ai_buttons_title), if (names.isEmpty()) none else names.joinToString(" · ")) {
+                        choosingAiButtons = true
+                    }
+                    Divider()
                     SwitchRow(stringResource(R.string.kb_setting_sound), null, sound) { sound = it; settings.keySound = it }
                     Divider()
                     SwitchRow(stringResource(R.string.kb_setting_haptics), null, haptics) { haptics = it; settings.haptics = it }
                 }
             }
 
+            item { SectionLabel(stringResource(R.string.kb_size_section)) }
+            item {
+                Card {
+                    SizePreview(height, keyText, borderless, tibetan = script == TypingEngine.Script.TIBETAN && !wylie,
+                        tokens = colorTheme.tokens(MaterialTheme.colorScheme.background.luminance() < 0.5f))
+                    PercentSlider(stringResource(R.string.kb_setting_height), height, KeyboardHeight.MIN, KeyboardHeight.MAX, KeyboardHeight.STEP,
+                        onChange = { height = it }, onDone = { settings.keyboardHeight = height })
+                    PercentSlider(stringResource(R.string.kb_setting_height_landscape), landscapeHeight, KeyboardHeight.MIN, KeyboardHeight.MAX, KeyboardHeight.STEP,
+                        onChange = { landscapeHeight = it }, onDone = { settings.landscapeHeight = landscapeHeight })
+                    PercentSlider(stringResource(R.string.kb_setting_key_text), keyText, KeyTextSize.MIN, KeyTextSize.MAX, KeyTextSize.STEP,
+                        onChange = { keyText = it }, onDone = { settings.keyTextSize = keyText })
+                    Divider()
+                    SwitchRow(stringResource(R.string.kb_setting_borderless), stringResource(R.string.kb_setting_borderless_desc), borderless) {
+                        borderless = it; settings.borderlessKeys = it
+                    }
+                }
+            }
+
             item { SectionLabel(stringResource(R.string.kb_layout_section)) }
             item {
                 Card {
+                    ValueRow(stringResource(R.string.kb_setting_theme), stringResource(colorTheme.labelRes), onThemeClick)
+                    Divider()
                     SwitchRow(stringResource(R.string.kb_setting_number_row), stringResource(R.string.kb_setting_number_row_desc), numberRow) {
                         numberRow = it; settings.numberRow = it
-                    }
-                    Divider()
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.kb_setting_height), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                        for ((value, label) in listOf(
-                            KeyboardHeight.SHORT to R.string.kb_height_short,
-                            KeyboardHeight.NORMAL to R.string.kb_height_normal,
-                            KeyboardHeight.TALL to R.string.kb_height_tall
-                        )) {
-                            ScriptChip(stringResource(label), height == value) { height = value; settings.keyboardHeight = value }
-                            Spacer(Modifier.width(6.dp))
-                        }
                     }
                     Divider()
                     SwitchRow(stringResource(R.string.kb_setting_key_preview), stringResource(R.string.kb_setting_key_preview_desc), keyPreview) {
@@ -218,9 +284,115 @@ fun KeyboardSetupScreen(onBackClick: () -> Unit) {
                         clipboardHistory = it; settings.clipboardHistory = it
                         if (!it) ClipboardHistory(settings.store).clearAll()
                     }
+                    if (clipboardHistory) {
+                        Divider()
+                        ChipRow(stringResource(R.string.kb_setting_clipboard_keep)) {
+                            for ((value, label) in listOf(
+                                ClipboardKeep.HOUR to R.string.kb_clipboard_keep_hour,
+                                ClipboardKeep.DAY to R.string.kb_clipboard_keep_day,
+                                ClipboardKeep.UNTIL_DELETED to R.string.kb_clipboard_keep_forever
+                            )) {
+                                ScriptChip(stringResource(label), clipboardKeep == value) {
+                                    clipboardKeep = value; settings.clipboardKeep = value
+                                    ClipboardHistory(settings.store).pruneExpired()
+                                }
+                            }
+                        }
+                        if (clipboardKeep == ClipboardKeep.UNTIL_DELETED) {
+                            // Older apps do not mark copied passwords as private, so they would stay too.
+                            Text(stringResource(R.string.kb_clipboard_keep_forever_warning), style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp))
+                        }
+                        Divider()
+                        ChipRow(stringResource(R.string.kb_setting_clipboard_limit)) {
+                            for (limit in KeyboardSettings.CLIPBOARD_LIMITS) {
+                                ScriptChip(limit.toString(), clipboardLimit == limit) {
+                                    clipboardLimit = limit; settings.clipboardLimit = limit
+                                    ClipboardHistory(settings.store).pruneExpired()
+                                }
+                            }
+                        }
+                        Divider()
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
+                            TextButton(onClick = { confirmClear = true }) {
+                                Text(stringResource(R.string.kb_clipboard_clear_all), color = MaterialTheme.colorScheme.error)
+                            }
+                        }
+                    }
                 }
             }
         }
+    }
+
+    if (confirmClear) {
+        AlertDialog(
+            onDismissRequest = { confirmClear = false },
+            title = { Text(stringResource(R.string.kb_clipboard_clear_all_title)) },
+            text = { Text(stringResource(R.string.kb_clipboard_clear_all_desc)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    ClipboardHistory(settings.store).clearAll()
+                    confirmClear = false
+                }) { Text(stringResource(R.string.kb_clipboard_clear_all), color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = { TextButton(onClick = { confirmClear = false }) { Text(stringResource(R.string.cancel)) } }
+        )
+    }
+}
+
+/**
+ * One key row drawn at the chosen height, text size and border, so the sliders show what they do.
+ * Drawn in the chosen colour theme's tokens, so borderless keys look as they will on the keyboard.
+ */
+@Composable
+private fun SizePreview(heightPercent: Int, textPercent: Int, borderless: Boolean, tibetan: Boolean, tokens: KeyboardTokens) {
+    val labels = if (tibetan) listOf("ཀ", "ཁ", "ག", "ང", "ཅ", "ཆ", "ཇ", "ཉ", "ཏ", "ཐ") else "qwertyuiop".map(Char::toString)
+    val rowHeight = (KeyboardSizing.BASE_ROW * heightPercent / 100f).dp
+    val description = stringResource(R.string.kb_size_preview_cd)
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp).height(rowHeight)
+            .clip(RoundedCornerShape(8.dp)).background(Color(tokens.ground))
+            .padding(horizontal = 2.dp, vertical = 5.dp)
+            .semantics { contentDescription = description },
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        for (label in labels) {
+            Box(
+                Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(6.dp))
+                    .background(if (borderless) Color.Transparent else Color(tokens.key)),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(label, fontSize = (20f * textPercent / 100f).sp, color = Color(tokens.keyText), maxLines = 1)
+            }
+        }
+    }
+}
+
+/** A slider in whole percents with its value on the right; saved when the finger lifts. */
+@Composable
+private fun PercentSlider(title: String, value: Int, min: Int, max: Int, step: Int, onChange: (Int) -> Unit, onDone: () -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.kb_percent, value), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Slider(
+            value = value.toFloat(),
+            onValueChange = { onChange(((it - min) / step).roundToInt() * step + min) },
+            onValueChangeFinished = onDone,
+            valueRange = min.toFloat()..max.toFloat(),
+            steps = (max - min) / step - 1
+        )
+    }
+}
+
+/** A label with a row of chips under it (choices too long for one line). */
+@Composable
+private fun ChipRow(title: String, chips: @Composable () -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
+        Text(title, style = MaterialTheme.typography.bodyLarge)
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { chips() }
     }
 }
 
@@ -314,6 +486,21 @@ private fun SetupStep(number: Int, text: String, done: Boolean?, status: String?
     }
 }
 
+/** A row that opens another screen, with what is chosen there under its title. */
+@Composable
+private fun NavigationRow(title: String, value: String, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            Text(value, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
 @Composable
 private fun SwitchRow(title: String, description: String?, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(
@@ -325,6 +512,19 @@ private fun SwitchRow(title: String, description: String?, checked: Boolean, onC
             if (description != null) Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Switch(checked = checked, onCheckedChange = onChange)
+    }
+}
+
+/** A row that opens its own page, showing the current value. */
+@Composable
+private fun ValueRow(title: String, value: String, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        Text(value, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

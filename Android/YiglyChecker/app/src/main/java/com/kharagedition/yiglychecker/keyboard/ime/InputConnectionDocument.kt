@@ -3,6 +3,7 @@ package com.kharagedition.yiglychecker.keyboard.ime
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.ExtractedTextRequest
 import android.view.inputmethod.InputConnection
+import com.kharagedition.yiglychecker.keyboard.core.ReturnKey
 import com.kharagedition.yiglychecker.keyboard.core.TextDocument
 
 /**
@@ -69,15 +70,35 @@ class InputConnectionDocument(
         ic.commitText(text, 1)
     }
 
-    /** The editor action the Return key should perform, or null to insert a line break. */
+    /** The editor action the Return key should perform, or null to insert a line break ([ReturnKey]). */
     private fun editorAction(): Int? {
         val info = editorInfo() ?: return null
-        if (info.imeOptions and EditorInfo.IME_FLAG_NO_ENTER_ACTION != 0) return null
-        val multiLine = info.inputType and EditorInfo.TYPE_TEXT_FLAG_MULTI_LINE != 0
-        if (multiLine) return null
-        return when (val action = info.imeOptions and EditorInfo.IME_MASK_ACTION) {
-            EditorInfo.IME_ACTION_NONE, EditorInfo.IME_ACTION_UNSPECIFIED -> null
-            else -> action
+        return ReturnKey.editorAction(info.imeOptions)
+    }
+
+    /** The cursor's UTF-16 position in the whole field, or null when the editor does not say. */
+    val cursorPosition: Int?
+        get() {
+            val extracted = connection()?.getExtractedText(ExtractedTextRequest(), 0) ?: return null
+            return extracted.startOffset + extracted.selectionEnd
+        }
+
+    /**
+     * Replaces the [remove] right before the cursor with [insert] in one edit, if it is still there
+     * and nothing is selected. Measured in UTF-16 units, not key presses (an emoji with U+FE0F goes
+     * in one backspace, so counting presses would eat a character of the user's text).
+     */
+    fun replaceBeforeCursor(remove: String, insert: String): Boolean {
+        val ic = connection() ?: return false
+        ic.beginBatchEdit()
+        try {
+            if (!ic.getSelectedText(0).isNullOrEmpty()) return false
+            if (ic.getTextBeforeCursor(remove.length, 0)?.toString() != remove) return false
+            ic.deleteSurroundingText(remove.length, 0)
+            ic.commitText(insert, 1)
+            return true
+        } finally {
+            ic.endBatchEdit()
         }
     }
 
@@ -107,6 +128,43 @@ class InputConnectionDocument(
         }
         // No extracted text: edit the window we can see, key by key.
         return com.kharagedition.yiglychecker.keyboard.core.DocumentEditor.replaceAll(expected, replacement, this)
+    }
+
+    /**
+     * Writes [edit] into the field: only [TextEdit.start, TextEdit.end) of the field is replaced, in
+     * one batch edit, and only if the field still holds [TextEdit.before]. The cursor stays where it
+     * was (moved by the change when it was after it). Returns false, changing nothing, when the text
+     * changed in between or the app refused the edit.
+     */
+    fun replaceSpan(edit: com.kharagedition.yiglychecker.assistant.TextEdit): Boolean {
+        val ic = connection() ?: return false
+        val extracted = ic.getExtractedText(ExtractedTextRequest(), 0)
+        if (extracted == null) {
+            // No extracted text: edit the window we can see, key by key, if it is the same text.
+            val visible = textBeforeCursor + textAfterCursor
+            if (visible != edit.before) return false
+            return com.kharagedition.yiglychecker.keyboard.core.DocumentEditor.replace(
+                edit.start, edit.end, edit.before.substring(edit.start, edit.end), edit.replacement, this
+            )
+        }
+        if (extracted.text?.toString() != edit.before) return false
+        val base = extracted.startOffset
+        val cursor = extracted.selectionEnd
+        val delta = edit.replacement.length - (edit.end - edit.start)
+        val newCursor = when {
+            cursor >= edit.end -> cursor + delta
+            cursor <= edit.start -> cursor
+            else -> edit.start + edit.replacement.length
+        }
+        ic.beginBatchEdit()
+        try {
+            if (!ic.setSelection(base + edit.start, base + edit.end)) return false
+            if (!ic.commitText(edit.replacement, 1)) return false
+            ic.setSelection(base + newCursor, base + newCursor)
+        } finally {
+            ic.endBatchEdit()
+        }
+        return true
     }
 
     /**

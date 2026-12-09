@@ -74,7 +74,7 @@ export function Avatar({
     return (
       <div
         className={`${config.container} rounded-full bg-surface-elevated animate-pulse ${className}`}
-        aria-label="Loading avatar"
+        aria-hidden="true"
       />
     );
   }

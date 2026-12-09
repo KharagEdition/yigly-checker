@@ -1,3 +1,17 @@
+/* Tibetan typography: docs/design/TIBETAN-TYPOGRAPHY.md (one rule for the desktop app and the
+   website). One face, Noto Serif Tibetan (SIL Open Font License 1.1, see
+   fonts/LICENSE-NotoSerifTibetan.txt), bundled so every PC has it. It covers only Tibetan code points,
+   so Latin words, digits and punctuation in a Tibetan line stay in Segoe UI on the same baseline.
+   No size-adjust: at the same px its headline sits at 0.68 em, level with Segoe UI's capitals
+   (0.70 em), so Tibetan and English read the same size (scale 1.0, measured). */
+@font-face {
+  font-family: "Yigly Tibetan";
+  src: url("./fonts/NotoSerifTibetan-tibetan.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0F00-0FFF, U+200C-200D, U+25CC;
+}
+
 :root {
   --bg: #ffffff;
   --fg: #111418;
@@ -10,18 +24,32 @@
   --ins: #1e8e3e;
   --found: #d93025;
   --good: #1e8e3e;
-  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-ui: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  /* Tibetan tokens (docs/design/TIBETAN-TYPOGRAPHY.md). */
+  /* Himalaya last: it has small Latin glyphs, so it must never come before the UI font. */
+  --font-bo: "Yigly Tibetan", var(--font-ui), "Microsoft Himalaya";
+  --bo-line: 1.7; /* running text: vowels reach 1.08 em above the baseline, stacks 0.7 em below */
+  --bo-line-control: 1.45; /* one-line controls (buttons, tabs, inputs); padding keeps stacks off borders */
+  --bo-underline-offset: 0.62em; /* link underlines pass below the stacks, not through them */
+  /* Small text sizes. Tibetan raises all of them to the 14 px floor (Tibetan section below). */
+  --fs-11: 11px;
+  --fs-11h: 11.5px;
+  --fs-12: 12px;
+  --fs-12h: 12.5px;
+  --fs-13: 13px;
+  font-family: var(--font-ui);
   font-size: 14px;
   color: var(--fg);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #17191d;
+    /* Paper, Ink, Mute, Line, Wash (docs/design/COLORS.md, dark). */
+    --bg: #0e1013;
     --fg: #eceef1;
     --muted: #9aa1ab;
     --line: #2c3036;
-    --soft: #1f2227;
+    --soft: #17191d;
     --accent: #eceef1;
     --accent-fg: #111418;
     --del: #f28b82;
@@ -47,16 +75,20 @@ body {
 /* Pill and card windows are transparent: only their shapes show. */
 html[data-window="pill"] body,
 html[data-window="card"] body,
-html[data-window="marks"] body {
+html[data-window="marks"] body,
+html[data-window="selbtn"] body,
+html[data-window="selpopup"] body {
   background: transparent;
   overflow: hidden;
   user-select: none;
 }
 
-.bo {
-  font-family: "Microsoft Himalaya", "Noto Serif Tibetan", "Jomolhari", serif;
-  font-size: 1.35em;
-  line-height: 1.6;
+/* Form controls take the page's font (the browser default would draw Tibetan in a tiny fallback). */
+button,
+input,
+select,
+textarea {
+  font: inherit;
 }
 
 .muted {
@@ -98,7 +130,7 @@ button:disabled {
   text-decoration: underline;
   text-underline-offset: 2px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--fs-12);
 }
 
 .icon {
@@ -254,10 +286,15 @@ button:disabled {
   line-height: 1;
 }
 
+/* The body is exactly as wide inside whether it scrolls or not (`fits`): if a few pixels came and
+   went, a row of buttons wrapped in one state only, the height changed, `fits` flipped back and the
+   card flickered for ever. So the scrollbar's gutter is always kept, and the right padding is small:
+   the scrollbar's own gap is the rest. */
 .panel-body {
   flex: 1;
   overflow-y: auto;
-  padding: 10px;
+  scrollbar-gutter: stable;
+  padding: 10px 2px 10px 10px;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -286,14 +323,48 @@ button:disabled {
   padding: 6px 8px;
   background: var(--soft);
   border-radius: 8px;
-  font-size: 12px;
+  font-size: var(--fs-12);
+}
+
+/* Personal dictionary: the card's action and question, and the list in Settings. */
+.dict-add {
+  align-self: flex-start;
+  margin-top: 4px;
+}
+
+.offer {
+  margin-top: 8px;
+  padding: 8px;
+  background: var(--soft);
+  border-radius: 8px;
+  font-size: var(--fs-12);
+}
+
+.offer p {
+  margin: 0 0 6px;
+}
+
+.dict-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.dict-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line);
 }
 
 .undo {
   display: flex;
   gap: 10px;
   align-items: center;
-  font-size: 12px;
+  font-size: var(--fs-12);
 }
 
 .card {
@@ -307,11 +378,20 @@ button:disabled {
 }
 
 .chip {
-  font-size: 11px;
+  font-size: var(--fs-11);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.03em;
   color: var(--muted);
+}
+
+.chip-basic {
+  margin-left: 8px;
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  text-transform: none;
+  letter-spacing: 0;
 }
 
 .diff {
@@ -332,11 +412,7 @@ button:disabled {
 .why {
   margin: 0 0 8px;
   color: var(--muted);
-  font-size: 12.5px;
-}
-
-.why.bo {
-  font-size: 1.1em;
+  font-size: var(--fs-12h);
 }
 
 /* ── Feedback form ────────────────────────────────────── */
@@ -346,6 +422,20 @@ button:disabled {
   overflow-y: auto;
   padding: 12px 14px;
   user-select: text;
+}
+
+/* In the card the form is an item of the body, which the window measures and grows to; the body
+   scrolls only when the screen has no more room. */
+.panel-body > .sheet {
+  flex: none;
+  overflow: visible;
+  padding: 2px 4px;
+}
+
+/* "Added X · Undo" above the card's list: outside the scrolling body, so it shows however far the
+   list is scrolled. */
+.panel-notice {
+  padding: 8px 10px 0;
 }
 
 .sheet h2 {
@@ -365,7 +455,7 @@ button:disabled {
   background: var(--bg);
   border-radius: 999px;
   padding: 4px 10px;
-  font-size: 12px;
+  font-size: var(--fs-12);
 }
 
 .chip-btn[aria-pressed="true"] {
@@ -377,7 +467,7 @@ button:disabled {
 .field {
   display: block;
   margin-bottom: 8px;
-  font-size: 12px;
+  font-size: var(--fs-12);
 }
 
 .field textarea {
@@ -385,7 +475,7 @@ button:disabled {
   width: 100%;
   margin-top: 4px;
   font: inherit;
-  font-size: 13px;
+  font-size: var(--fs-13);
   color: var(--fg);
   background: var(--bg);
   border: 1px solid var(--line);
@@ -396,7 +486,7 @@ button:disabled {
 
 .notice,
 .hint {
-  font-size: 11.5px;
+  font-size: var(--fs-11h);
   color: var(--muted);
 }
 
@@ -446,6 +536,54 @@ button:disabled {
   gap: 10px;
 }
 
+/* The section's gap is the only space between its lines (paragraph margins made it uneven). */
+.settings section > p,
+.settings section > h2 {
+  margin: 0;
+}
+
+.settings section > h2 {
+  font-size: 18px;
+}
+
+/* The new plans' meter: one bar, filled to the fullest counter, with what is left under it. */
+.settings .allowance {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.settings .allowance p {
+  margin: 0;
+}
+
+.allowance-bar {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.allowance-bar > i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+/* Text fields look like the language menu and are as tall as the buttons beside them. */
+.settings input:not([type="checkbox"]) {
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 4px 8px;
+  min-height: 32px;
+}
+
 .apps {
   list-style: none;
   padding: 0;
@@ -458,10 +596,16 @@ button:disabled {
   border-bottom: 1px solid var(--line);
 }
 
+/* The box sits on the label's first line, also when the label wraps (long Tibetan labels do). */
 .switch {
   display: flex;
   gap: 10px;
-  align-items: center;
+  align-items: flex-start;
+}
+
+.switch > input {
+  flex: none;
+  margin: calc(0.5lh - 6.5px) 0 0;
 }
 
 .switch span {
@@ -472,7 +616,7 @@ button:disabled {
 .settings-foot {
   margin-top: auto;
   padding-top: 24px;
-  font-size: 12px;
+  font-size: var(--fs-12);
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -501,7 +645,7 @@ button:disabled {
 
 .card-tabs button {
   padding: 6px 8px;
-  font-size: 12px;
+  font-size: var(--fs-12);
 }
 
 .version {
@@ -511,13 +655,119 @@ button:disabled {
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--bg);
-  font-size: 13px;
+  font-size: var(--fs-13);
   line-height: 1.4;
 }
 
-.version[aria-pressed="true"] {
+.version {
+  cursor: pointer;
+}
+
+.version[aria-checked="true"] {
   border-color: var(--fg);
   box-shadow: inset 3px 0 0 var(--fg);
+  cursor: auto;
+  /* A long text scrolls inside the chosen version, so the other versions stay in view below it. */
+  max-height: 11em;
+  overflow-y: auto;
+}
+
+/* The versions not chosen show their first 2 lines: click one to read it all. */
+.version:not([aria-checked="true"]) .version-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+/* Scrollbars that are always drawn: WebView2 on Windows 11 otherwise uses overlay scrollbars
+   that only appear on hover, and the card looked as if it could not scroll. The bar is a thin
+   pill set in from the card's border, and the track stops short of the tab and footer lines, so
+   it reads as part of the card and not as a strip on its outer edge. */
+.panel-body::-webkit-scrollbar,
+.version::-webkit-scrollbar,
+.lang-list::-webkit-scrollbar {
+  width: 12px;
+}
+
+.panel-body::-webkit-scrollbar-thumb,
+.version::-webkit-scrollbar-thumb,
+.lang-list::-webkit-scrollbar-thumb {
+  background: var(--muted);
+  /* 4 px bar: 3 px of gap on its left, 5 px between it and the edge. */
+  border: solid transparent;
+  border-width: 0 5px 0 3px;
+  background-clip: padding-box;
+  border-radius: 6px;
+}
+
+.panel-body::-webkit-scrollbar-track,
+.version::-webkit-scrollbar-track,
+.lang-list::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 8px 0;
+}
+
+/* The Translate tab's language search and its list (about five rows, then it scrolls). */
+.lang-search {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  font-size: var(--fs-13);
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+
+.lang-search:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.lang-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 160px; /* five rows of 32 px */
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+}
+
+.lang-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 32px;
+  box-sizing: border-box;
+  padding: 0 10px;
+  font-size: var(--fs-13);
+  cursor: pointer;
+}
+
+.lang-row:hover {
+  background: var(--soft);
+}
+
+.lang-row[aria-selected="true"] {
+  font-weight: 600;
+}
+
+.lang-native {
+  color: var(--muted);
+  text-align: right;
+  font-size: var(--fs-12);
+}
+
+.lang-none {
+  padding: 8px 10px;
+  font-size: var(--fs-12);
 }
 
 .stack {
@@ -528,10 +778,17 @@ button:disabled {
 
 /* ── Underlines (marks window) ──────────────────────── */
 
+/* Underlines (docs/design/COLORS.md): red for mistakes (honorifics too), blue for style. No purple. */
 :root {
-  --mark-error: #e5484d;
-  --mark-style: #3b82f6;
-  --mark-honorific: #8e4ec6;
+  --mark-error: #d93025;
+  --mark-style: #1155cc;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --mark-error: #f28b82;
+    --mark-style: #8ab4f8;
+  }
 }
 
 .marks {
@@ -548,10 +805,12 @@ button:disabled {
   opacity: 0.9;
 }
 
-/* The card for one hovered word. */
+/* The card for one hovered word: it never shows a scrollbar, so it keeps no gutter for one. */
 .panel.word .panel-body {
   padding-top: 4px;
+  padding-right: 10px;
   overflow: hidden;
+  scrollbar-gutter: auto;
 }
 
 /* Items keep their natural height, so the window can measure and fit them (no squeeze-then-shrink loop). */
@@ -559,12 +818,173 @@ button:disabled {
   flex-shrink: 0;
 }
 
-/* "Use this / Copy / 3 more" stay in view at the bottom while the versions scroll. */
-.version-actions {
-  position: sticky;
-  bottom: -10px;
-  margin: 0 -10px -10px;
-  padding: 8px 10px 10px;
+/* "Use this / Copy / 3 more" (Replace / Copy in the selection popup) sit in the panel's footer,
+   below the scrolling body, so the body's scrollbar stops at the footer line instead of running
+   down beside the buttons (components/FooterSlot). The footer is empty, and hidden, until there
+   are results to apply. */
+.panel-foot:empty {
+  display: none;
+}
+
+.panel-foot .version-actions {
+  flex: 1;
+}
+
+/* A possible issue: the words a rule is unsure about, dotted (nothing is marked as wrong). */
+.diff .flag {
+  text-decoration: underline dotted var(--muted);
+  text-underline-offset: 3px;
+}
+
+/* ── Selection assist ─────────────────────────────────── */
+
+/* The 24 px round button at the end of a selection. */
+.selbtn {
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
   background: var(--bg);
-  border-top: 1px solid var(--line);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+.selbtn .pill-y {
+  font-size: 12px;
+}
+.selbtn:hover {
+  box-shadow: 0 0 0 3px var(--soft), 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+.selbtn-crown {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  width: 13px;
+  height: 13px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--bg);
+  color: #b8860b;
+}
+.crown {
+  vertical-align: -1px;
+  color: #b8860b;
+}
+
+.selpopup .panel-head {
+  padding: 6px 6px 0 8px;
+  border-bottom: 1px solid var(--line);
+}
+.sel-tabs {
+  flex: 1;
+  border-bottom: none;
+}
+.sel-tabs button:disabled {
+  opacity: 0.45;
+}
+.undo.stale {
+  border-color: var(--del);
+}
+.upgrade p {
+  margin: 0 0 10px;
+}
+
+/* The popup's range, softly, while the popup is open (drawn in the marks window). */
+.sel-highlight {
+  position: absolute;
+  background: rgba(66, 133, 244, 0.16);
+  border-radius: 2px;
+}
+
+/* Settings → General → App language. */
+.settings select {
+  font: inherit;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 4px 8px;
+}
+
+/* Tab names stay on one line. */
+.card-tabs button {
+  white-space: nowrap;
+}
+
+/* The popup's × must never be pushed out by long tab names (Tibetan): the tabs give way, not it. */
+.panel-head > .icon {
+  flex-shrink: 0;
+}
+
+.sel-tabs {
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* ── Tibetan (docs/design/TIBETAN-TYPOGRAPHY.md) ──────────────────────────
+   [lang="bo"] is the whole UI when the app language is Tibetan (lib/i18n.tsx sets <html lang="bo">)
+   or one Tibetan item (a language name); .bo is a Tibetan word or sentence inside English UI (a
+   suggestion, a dictionary word). Both get the same face, size and spacing, set on that element and
+   inherited, so a part with its own line-height (the pill's Y, a badge) keeps it. No per-component
+   Tibetan font sizes. */
+[lang="bo"],
+.bo {
+  font-family: var(--font-bo);
+  line-height: var(--bo-line);
+}
+
+/* Never below 14 px: vowel signs and subscribed letters turn into dots (section 2 of the rule). A
+   rule that reads a size token picks this up; the pill's badge and Y are symbols and stay small. */
+[lang="bo"],
+.bo {
+  --fs-11: 14px;
+  --fs-11h: 14px;
+  --fs-12: 14px;
+  --fs-12h: 14px;
+  --fs-13: 14px;
+}
+
+/* Tracking breaks the stacks apart: none anywhere in Tibetan (beats the type labels' 0.03em). */
+[lang="bo"],
+[lang="bo"] *,
+.bo {
+  letter-spacing: 0;
+}
+
+/* One-line controls: a tighter line, and padding so vowels and stacks never touch the border. */
+:lang(bo) :is(button, input, select),
+:is(button, input, select).bo {
+  line-height: var(--bo-line-control);
+}
+
+:lang(bo) :is(.btn, .chip-btn),
+.btn.bo {
+  padding-top: 5px;
+  padding-bottom: 7px;
+}
+
+:lang(bo) :is(input:not([type="checkbox"]), select) {
+  min-height: 32px;
+}
+
+/* A checkbox keeps the line-height of its label, so it lines up with the label's first line. */
+.settings .switch > input {
+  line-height: inherit;
+}
+
+/* Links: the underline passes below the stacks instead of striking through them. */
+:lang(bo) :is(a, .link),
+.bo:is(a, .link) {
+  text-underline-offset: var(--bo-underline-offset);
+  text-decoration-thickness: 1px;
+}
+
+/* Headings: one or two lines, so less room between lines than running text. */
+:lang(bo) :is(h1, h2, h3) {
+  line-height: 1.4;
 }

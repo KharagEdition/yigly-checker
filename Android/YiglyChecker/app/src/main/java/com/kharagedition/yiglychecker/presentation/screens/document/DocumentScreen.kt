@@ -65,7 +65,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.kharagedition.yiglychecker.R
 import com.kharagedition.yiglychecker.assistant.AssistantTab
-import com.kharagedition.yiglychecker.assistant.CheckStatus
 import com.kharagedition.yiglychecker.domain.model.formatCount
 import com.kharagedition.yiglychecker.presentation.assistant.AssistantSheet
 import com.kharagedition.yiglychecker.presentation.components.YiglyTopBar
@@ -217,7 +216,7 @@ fun DocumentScreen(
 
                 // What Yigly found: tapping it opens the Review tab.
                 val count = session.issues.size
-                if (session.status == CheckStatus.READY && count > 0) {
+                if (session.showsIssues) {
                     Text(
                         text = pluralStringResource(R.plurals.s_suggestions_count, count, count),
                         style = MaterialTheme.typography.labelLarge,
@@ -249,7 +248,7 @@ fun DocumentScreen(
                 }
 
                 ToolBar(
-                    count = if (session.status == CheckStatus.READY) count else 0,
+                    count = if (session.showsIssues) count else 0,
                     onCheck = { viewModel.openSheet(AssistantTab.REVIEW) },
                     onTone = { viewModel.openSheet(AssistantTab.REWRITE) },
                     onTranslate = { viewModel.openSheet(AssistantTab.TRANSLATE) },
@@ -260,7 +259,7 @@ fun DocumentScreen(
             if (state.sheetTab != null) {
                 AssistantSheet(
                     controller = viewModel.controller,
-                    onWriteText = viewModel::updateContent,
+                    onWriteText = { edit -> viewModel.updateContent(edit.after); true },
                     onUpgrade = {
                         viewModel.closeSheet()
                         onUpgradeClick()
@@ -276,7 +275,7 @@ fun DocumentScreen(
         AlertDialog(
             onDismissRequest = viewModel::clearError,
             confirmButton = { TextButton(onClick = viewModel::clearError) { Text(stringResource(R.string.s_done)) } },
-            text = { Text(message) }
+            text = { Text(stringResource(message)) }
         )
     }
 

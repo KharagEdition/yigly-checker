@@ -24,7 +24,8 @@ export interface AuthUser {
 
 // ─── Grammar ─────────────────────────────────────────────────────────────────
 
-export type IssueType = 'spelling' | 'grammar' | 'punctuation' | 'honorific' | 'word_choice';
+/** `clarity` appears only in a clarity-mode check (grammar `mode: "clarity"`, Premium, English). */
+export type IssueType = 'spelling' | 'grammar' | 'punctuation' | 'honorific' | 'word_choice' | 'clarity';
 
 export interface GrammarCorrection {
   error_type: IssueType;
@@ -35,6 +36,22 @@ export interface GrammarCorrection {
   explanation: string;
   confidence: number;        // 0-1 confidence score
   group_id?: string;         // For grouping identical errors
+}
+
+/**
+ * A possible issue found by a Tibetan rule: correct text can look the same, so nothing is changed.
+ * The client shows it in the "clarity" style with the options; choosing one replaces the span.
+ */
+export interface PossibleIssue {
+  /** Catalogue id of the rule, e.g. 'CASE-15'. */
+  rule_id: string;
+  error_type: IssueType;
+  original: string;
+  /** One to three replacements for the span, best first (may be empty: advice only). */
+  options: string[];
+  start_index: number;
+  end_index: number;
+  explanation: string;
 }
 
 export interface CorrectionGroup {
@@ -82,7 +99,7 @@ export interface GrammarAiResponse {
 
 // ─── Tone ─────────────────────────────────────────────────────────────────────
 
-export type ToneType = 'formal' | 'simple' | 'standard' | 'longer' | 'shorter' | 'academic' | 'funny';
+export type ToneType = 'formal' | 'simple' | 'standard' | 'friendly' | 'longer' | 'shorter' | 'academic' | 'funny';
 
 export interface ToneAiResponse {
   /** @deprecated Removed from prompt — use sanitizedText instead */
@@ -217,8 +234,15 @@ export interface FirestoreUser {
   emailVerified?: boolean;
   /** Firebase sign-in provider of the last login: google.com, password, apple.com, … */
   signInProvider?: string;
+  /** Sign-up context, written once when the account is created (analytics plan §5). */
+  signupPlatform?: string;
+  signupAppVersion?: string;
+  /** ISO country of the sign-up request's IP (DB-IP Lite); not the IP itself. */
+  signupIpCountry?: string;
   /** When the tier expires (for temporary tier assignments) */
   tierExpiresAt?: string;
+  /** Premium from a Play purchase or a referral reward, apart from `tier` (domain/premium-grants.ts). */
+  premiumGrants?: import('../domain/premium-grants').PremiumGrants;
   /** What the user may do. Absent on older accounts = 'user'. */
   role?: import('../domain/access').UserRole;
   /** Group the user belongs to (limits and tier come from the group). */

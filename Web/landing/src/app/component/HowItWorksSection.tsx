@@ -7,7 +7,8 @@
 import React from "react";
 import { FileText, Mail, MessageCircle } from "lucide-react";
 import AppFixDemo, { type AppFixDemoProps } from "./AppFixDemo";
-import { useT, type MessageKey } from "@/lib/i18n";
+import { useLocale, type MessageKey } from "@/lib/i18n";
+import { localNumber } from "@/lib/numbers";
 
 const STEPS: { title: MessageKey; description: MessageKey }[] = [
   { title: "how.step1.title", description: "how.step1.desc" },
@@ -23,14 +24,14 @@ interface DemoRow {
 }
 
 // Tibetan samples need a native speaker's review before launch.
-// The demos themselves (sample text, app names, suggestion titles) stay in English.
+// The sample text stays as written (it shows Tibetan and English checks); app names and suggestion titles follow the language.
 const DEMOS: DemoRow[] = [
   {
     kicker: "how.proof.kicker",
     title: "how.proof.title",
     description: "how.proof.desc",
     demo: {
-      appName: "Document",
+      appName: "editor.documentLabel",
       AppIcon: FileText,
       appIconClass: "bg-[#1155cc] text-white",
       tibetan: true,
@@ -41,7 +42,7 @@ const DEMOS: DemoRow[] = [
         { text: "ངས་", changed: true },
         { text: "བྲིས་པ་ཡིན། ཡི་གེ་འདི་ཞིབ་བཤེར་བྱེད་རོགས།" },
       ],
-      suggestionTitle: "Fix grammar and spelling",
+      suggestionTitle: "feature.proof.label",
     },
   },
   {
@@ -49,7 +50,7 @@ const DEMOS: DemoRow[] = [
     title: "how.rewrite.title",
     description: "how.rewrite.desc",
     demo: {
-      appName: "Email",
+      appName: "auth.email",
       AppIcon: Mail,
       appIconClass: "bg-[#d93025] text-white",
       before:
@@ -60,7 +61,7 @@ const DEMOS: DemoRow[] = [
         { text: "We should " },
         { text: "check them again later.", changed: true },
       ],
-      suggestionTitle: "Improve clarity",
+      suggestionTitle: "demo.improveClarity",
     },
   },
   {
@@ -68,7 +69,7 @@ const DEMOS: DemoRow[] = [
     title: "how.tone.title",
     description: "how.tone.desc",
     demo: {
-      appName: "Message",
+      appName: "demo.app.message",
       AppIcon: MessageCircle,
       appIconClass: "bg-[#1e8e3e] text-white",
       tibetan: true,
@@ -79,13 +80,13 @@ const DEMOS: DemoRow[] = [
         { text: "ཕེབས་ཀྱི་", changed: true },
         { text: "ཡིན་ནམ།" },
       ],
-      suggestionTitle: "Make it more respectful",
+      suggestionTitle: "demo.moreRespectful",
     },
   },
 ];
 
 export default function HowItWorksSection() {
-  const t = useT();
+  const { t, locale } = useLocale();
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div className="text-center mb-12">
@@ -105,7 +106,7 @@ export default function HowItWorksSection() {
             className="flex items-start gap-3 bg-surface-elevated border border-border rounded-xl px-4 py-3"
           >
             <span className="w-8 h-8 flex-shrink-0 rounded-full bg-primary text-on-primary flex items-center justify-center text-sm font-bold">
-              {i + 1}
+              {localNumber(locale, i + 1)}
             </span>
             <span>
               <span className="block text-sm font-semibold text-foreground">{t(step.title)}</span>

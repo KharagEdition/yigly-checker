@@ -23,7 +23,8 @@ import javax.inject.Inject
 data class HomeState(
     val documents: List<Document> = emptyList(),
     val isLoading: Boolean = false,
-    val error: String? = null,
+    /** What went wrong, as a string resource; the screen shows it once. */
+    @androidx.annotation.StringRes val error: Int? = null,
     val deleteSuccess: Boolean = false,
     /** First name for the greeting; null until known. */
     val firstName: String? = null,
@@ -143,10 +144,12 @@ class HomeViewModel @Inject constructor(
                             documents = _state.value.documents.filter { it.id != documentId }
                         )
                     },
-                    onFailure = { _state.value = _state.value.copy(error = it.message ?: "Failed to delete document") }
+                    onFailure = { _state.value = _state.value.copy(error = com.kharagedition.yiglychecker.R.string.h_err_delete) }
                 )
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
-                _state.value = _state.value.copy(error = e.message ?: "An error occurred")
+                _state.value = _state.value.copy(error = com.kharagedition.yiglychecker.R.string.h_err_delete)
             }
         }
     }

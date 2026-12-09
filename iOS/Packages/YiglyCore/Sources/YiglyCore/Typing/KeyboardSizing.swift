@@ -1,10 +1,12 @@
 import Foundation
 
 /// The keyboard's heights in points, the same rules as Android's `KeyboardView.kt` (in dp there):
-/// a letter row is 50 × the "Keyboard height" scale, the number row 82 % of that, 8 pt of padding.
-/// Every page keeps at least the letter page's height, so 123 and the symbols don't change the
-/// keyboard's shape; the emoji and clipboard pages and the ✨ panel keep at least five rows, and the
-/// ✨ panel adds `assistantExtra` so its results get room between its controls and its buttons.
+/// a letter row is 50 × the "Keyboard height" scale (portrait or landscape percent / 100), the number row 82 % of that, 8 pt of padding.
+/// Every page keeps the letter page's height, so 123 and the symbols don't change the keyboard's
+/// shape: a page with fewer rows gets taller rows, and the English symbol pages, which always start
+/// with the digits, get shorter rows when the letters have no number row. The emoji and clipboard
+/// pages and the ✨ panel keep at least five rows, and the ✨ panel adds `assistantExtra` so its
+/// results get room between its controls and its buttons.
 public struct KeyboardSizing: Equatable, Sendable {
     public static let barHeight: Double = 44
     public static let baseRowHeight: Double = 50
@@ -21,15 +23,16 @@ public struct KeyboardSizing: Equatable, Sendable {
     public var numberRow: Bool
     /// Rows of the page on screen, the number row included when it shows.
     public var pageRows: Int
-    /// The number row shows on the page on screen (it does on letter pages only).
+    /// The page on screen starts with a number row (`pageHasNumberRow(page:english:numberRow:)`).
     public var pageHasNumberRow: Bool
     /// Rows of the current script's letter page, without the number row.
     public var letterPageRows: Int
     public var body: Body
 
-    public init(height: KeyboardHeight = .normal, numberRow: Bool = false, pageRows: Int,
+    /// `scale`: the height setting for the orientation on screen (`KeyboardSettings.heightScale`).
+    public init(scale: Double = 1, numberRow: Bool = false, pageRows: Int,
                 pageHasNumberRow: Bool = false, letterPageRows: Int, body: Body = .keys) {
-        self.scale = height.scale
+        self.scale = scale
         self.numberRow = numberRow
         self.pageRows = pageRows
         self.pageHasNumberRow = pageHasNumberRow
@@ -49,7 +52,9 @@ public struct KeyboardSizing: Equatable, Sendable {
     /// Height of the keys area (what the emoji/clipboard pages and the ✨ panel also get at least).
     public var keysHeight: Double {
         let letterPage = rowHeight * Double(letterPageRows) + (numberRow ? numberRowHeight : 0) + Self.verticalPadding
-        let keys = max(pageHeight, letterPage)
+        // A symbol page's own digit row (setting off) fits in the letter page's height; any other
+        // page keeps at least that height.
+        let keys = pageHasNumberRow && !numberRow ? letterPage : max(pageHeight, letterPage)
         guard body != .keys else { return keys }
         return max(keys, rowHeight * 5 + Self.verticalPadding)
     }
@@ -60,11 +65,20 @@ public struct KeyboardSizing: Equatable, Sendable {
     /// The whole keyboard: top bar and body.
     public var totalHeight: Double { Self.barHeight + bodyHeight }
 
-    /// A page with fewer rows than the letter page stretches its rows to the same height (≥ 1).
+    /// How much the page's rows are scaled to fill the keys area: above 1 for a page with fewer
+    /// rows than the letter page, below 1 for an English symbol page when the letters have no
+    /// number row.
     public var stretch: Double {
         let page = pageHeight - Self.verticalPadding
         guard page > 0 else { return 1 }
-        return max(1, (keysHeight - Self.verticalPadding) / page)
+        return (keysHeight - Self.verticalPadding) / page
+    }
+
+    /// The page starts with a number row (82 % high): letter pages when the setting is on, and the
+    /// English symbol pages (1/2, 2/2) always, since they start with the digits as the letters do
+    /// with the setting on. Tibetan's ༡༢༣ page has its own five rows of full height. Same as Android.
+    public static func pageHasNumberRow(page: KeyboardPage, english: Bool, numberRow: Bool) -> Bool {
+        page == .letters ? numberRow : english
     }
 }
 

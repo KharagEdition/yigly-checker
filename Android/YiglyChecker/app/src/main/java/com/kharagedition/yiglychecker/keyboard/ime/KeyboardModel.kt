@@ -7,11 +7,17 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import com.kharagedition.yiglychecker.keyboard.core.AiAction
+import com.kharagedition.yiglychecker.keyboard.core.AiBar
 import com.kharagedition.yiglychecker.keyboard.core.AlternatesStrip
+import com.kharagedition.yiglychecker.keyboard.core.FieldPrivacy
 import com.kharagedition.yiglychecker.keyboard.core.ClipboardHistory
+import com.kharagedition.yiglychecker.keyboard.core.ClipboardKeep
+import com.kharagedition.yiglychecker.keyboard.core.EmojiSkinTone
 import com.kharagedition.yiglychecker.keyboard.core.KeyAction
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardPage
 import com.kharagedition.yiglychecker.keyboard.core.LongPressAlternates
+import com.kharagedition.yiglychecker.keyboard.core.PasteOffer
 import com.kharagedition.yiglychecker.keyboard.core.Suggestion
 import com.kharagedition.yiglychecker.keyboard.core.TypingEngine
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardSettings
@@ -36,6 +42,8 @@ interface KeyboardHost {
     fun openSettings()
     /** Opens the system list of keyboards (long press on space). */
     fun showKeyboardPicker()
+    /** The 🎤 key: switch to the phone's voice keyboard ([VoiceInput]). */
+    fun switchToVoiceInput()
 }
 
 /**
@@ -50,20 +58,44 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
     var subjoinArmed by mutableStateOf(engine.subjoinArmed); private set
     var suggestions by mutableStateOf(engine.suggestions); private set
     var wylieBuffer by mutableStateOf(engine.wylieBuffer); private set
+    /**
+     * The Return key's label for the current field (search, send…), re-read on [refresh]: Compose
+     * only redraws the keys for state it watches, so a label read straight from the host stayed the
+     * last field's ("search" in a chat box).
+     */
+    var returnLabel by mutableStateOf("return"); private set
     var showingAssistant by mutableStateOf(false)
     /** The emoji page is showing instead of the keys. */
     var showingEmoji by mutableStateOf(false)
+    /** The 🎤 key shows: the phone has a voice keyboard and the field is not a password. Set by the service. */
+    var showsVoiceKey by mutableStateOf(false)
     /** The clipboard page (📋 in the bar) is showing instead of the keys. */
     var showingClipboard by mutableStateOf(false)
     var clipboardItems by mutableStateOf<List<ClipboardHistory.Item>>(emptyList()); private set
     /** Set by the service; null in tests and when the user turned clipboard history off. */
     var clipboard: ClipboardHistory? = null
+    /** "Paste what you copied": the chip at the start of the bar, if one is on offer here. */
+    var pasteChip by mutableStateOf<PasteOffer.Chip?>(null); private set
+    private val pasteOffer = PasteOffer()
+    private val pasteExpiry = Runnable { updatePasteChip() }
 
     // Display settings, re-read each time the keyboard opens (applySettings).
     var numberRow by mutableStateOf(false); private set
     var heightScale by mutableStateOf(1f); private set
+    var landscapeHeightScale by mutableStateOf(1f); private set
+    /** Key label size, 1 = the default. */
+    var textScale by mutableStateOf(1f); private set
+    var borderlessKeys by mutableStateOf(false); private set
     var keyPreview by mutableStateOf(true); private set
     var recentEmoji by mutableStateOf<List<String>>(emptyList()); private set
+    /** The remembered skin tone for hand and person emoji. */
+    var skinTone by mutableStateOf(EmojiSkinTone.DEFAULT); private set
+    /** The user's AI buttons for the bar ([AiBar]), before the field's rules. */
+    var aiButtons by mutableStateOf(AiBar.DEFAULT); private set
+    /** The field's rules, for the bar's AI buttons. Set by the service for each field. */
+    var fieldPrivacy by mutableStateOf(FieldPrivacy.NORMAL)
+    /** How long the 📋 page keeps a clip, for its empty-page text. */
+    var clipboardKeep by mutableStateOf(ClipboardKeep.HOUR); private set
 
     var host: KeyboardHost? = null
         set(value) {
@@ -81,9 +113,15 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
     fun applySettings() {
         val s = settings ?: return
         numberRow = s.numberRow
-        heightScale = s.keyboardHeight.scale
+        heightScale = s.heightScale(landscape = false)
+        landscapeHeightScale = s.heightScale(landscape = true)
+        textScale = s.keyTextSize / 100f
+        borderlessKeys = s.borderlessKeys
         keyPreview = s.keyPreview
         recentEmoji = s.recentEmoji
+        skinTone = s.emojiSkinTone
+        aiButtons = s.aiButtons
+        clipboardKeep = s.clipboardKeep
         press.previewVisible = keyPreview
     }
 
@@ -115,7 +153,6 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
     private val baseRows: KeyRows
         get() {
             val globe = host?.needsInputModeSwitchKey ?: true
-            val returnLabel = host?.returnKeyLabel ?: "return"
             return when (script) {
                 TypingEngine.Script.ENGLISH -> EnglishLayout.rows(page, globe, returnLabel)
                 TypingEngine.Script.TIBETAN ->
@@ -132,6 +169,13 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
     }
 
     val wyliePreview: String get() = engine.wyliePreview
+
+    /** The ✨ panel's tabs in the user's order (their bar buttons first). */
+    val panelTabs: List<AiAction> get() = AiBar.panelOrder(aiButtons)
+
+    /** The AI buttons to draw in the bar now (none in private fields or while typing Wylie). */
+    val shownAiButtons: List<AiAction>
+        get() = AiBar.shown(aiButtons, fieldPrivacy, typingWylie = wylieBuffer.isNotEmpty())
 
     /** Characters offered when [key] is held (empty for most keys). */
     fun alternates(key: KeySpec): List<String> {
@@ -166,8 +210,47 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
         host?.playKeyFeedback()
         engine.insertLiteral(emoji)
         settings?.useEmoji(emoji)
-        recentEmoji = listOf(emoji) + recentEmoji.filter { it != emoji }.take(KeyboardSettings.RECENT_EMOJI_LIMIT - 1)
+        recentEmoji = listOf(emoji) + recentEmoji.filter { !EmojiSkinTone.sameEmoji(it, emoji) }.take(KeyboardSettings.RECENT_EMOJI_LIMIT - 1)
         sync()
+    }
+
+    /**
+     * A tone chosen from the long-press strip on [emoji]: remembered for every hand and person
+     * emoji, and [emoji] is typed in it.
+     */
+    fun chooseSkinTone(emoji: String, tone: EmojiSkinTone) {
+        skinTone = tone
+        settings?.emojiSkinTone = tone
+        insertEmoji(EmojiSkinTone.apply(emoji, tone))
+    }
+
+    /**
+     * The service saw a copy (see [PasteOffer.copied] for the arguments). Offered as a chip in the
+     * bar for a minute, unless the field is private or the clip sensitive.
+     */
+    fun copied(text: String, sensitive: Boolean, copiedAt: Long?, seenAsItHappened: Boolean) {
+        pasteOffer.copied(text, sensitive, copiedAt, seenAsItHappened)
+        updatePasteChip()
+    }
+
+    /** The paste chip was tapped: its text is typed as is, and the chip goes. */
+    fun pasteFromChip() {
+        val text = pasteOffer.use(engine.privacy)
+        updatePasteChip()
+        if (text != null) pasteClip(text)
+    }
+
+    /** Clipboard history was turned off, or the keyboard is going away: no chip. */
+    fun clearPasteChip() {
+        pasteOffer.clear()
+        updatePasteChip()
+    }
+
+    private fun updatePasteChip() {
+        handler.removeCallbacks(pasteExpiry)
+        val chip = pasteOffer.chip(engine.privacy)
+        if (pasteChip != chip) pasteChip = chip
+        if (chip != null) handler.postDelayed(pasteExpiry, (chip.expiresAt - System.currentTimeMillis()).coerceAtLeast(0) + 50)
     }
 
     /** Opens or closes the clipboard page. */
@@ -235,6 +318,10 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
     fun refresh() {
         engine.refresh()
         sync()
+        // The field may have changed (a password field hides the chip).
+        updatePasteChip()
+        val label = host?.returnKeyLabel ?: "return"
+        if (returnLabel != label) returnLabel = label
     }
 
     /** Repeats backspace while the key is held. */

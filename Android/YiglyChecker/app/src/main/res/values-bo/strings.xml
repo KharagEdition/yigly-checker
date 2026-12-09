@@ -44,6 +44,8 @@
     <string name="tone_simple_desc">གོ་བདེ་བ།</string>
     <string name="tone_standard">རྒྱུན་ལྡན།</string>
     <string name="tone_standard_desc">འདུ་འགོད་སྒྲ་གདངས།</string>
+    <string name="tone_friendly">མཛའ་མཐུན།</string>
+    <string name="tone_friendly_desc">མཛའ་མཐུན་སྒྲ་གདངས།</string>
     <string name="tone_longer">རིང་བ།</string>
     <string name="tone_longer_desc">རྒྱས་པར་བཤད་པ།</string>
     <string name="tone_shorter">ཐུང་བ།</string>
@@ -146,6 +148,7 @@
     <string name="logout">ཕྱིར་འབུད།</string>
     <string name="logout_confirm_message">ཁྱེད་ངེས་པར་ཕྱིར་འབུད་ཀྱི་ཡིན་ནམ།</string>
     <string name="version_format">པར་གཞི། %s</string>
+    <string name="version_updated_format">པར་གཞི། %1$s · གསར་བསྒྱུར། %2$s</string>
 
     <!-- Notification Settings -->
     <string name="notification_settings_title">བརྡ་ཐོ།</string>
@@ -165,7 +168,7 @@
     <string name="language_title">སྐད་ཡིག</string>
     <string name="language_english">English</string>
     <string name="language_tibetan">བོད་སྐད།</string>
-    <string name="language_hindi">हिनྦ</string>
+    <string name="language_hindi">ཧིན་དི།</string>
     <string name="app_restart_notice">སྐད་ཡིག་གི་བཅོས་སྒྲིག་ཐད་ཀར་ལག་ལེན་ཆེད་ཉེར་སྤྱོད་སླར་གསོ་བྱེད།</string>
 
     <!-- Help &amp; Support -->
@@ -181,9 +184,7 @@
     <string name="faq_q1">བརྡ་སྤྲོད་ཞིབ་བཤེར་ཇི་ལྟར་བྱེད།</string>
     <string name="faq_a1">Yigly Checker གིས་AI བེད་སྤྱོད་ཀྱིས་ཁྱེད་ཀྱི་ཡིག་ཆ་ནང་བརྡ་སྤྲོད་དང་ཚིག་གྲུབ་ཀྱི་སྐྱོན་ངོས་འཛིན་བྱེད།</string>
     <string name="faq_q2">ངའི་གནས་ཚུལ་སྲུང་བ་ཡིན་ནམ།</string>
-    <string name="faq_a2">ཁྱེད་ཀྱི་ཡིག་ཆ་བདེ་འཇགས་ངང་ཀློག་པ་ཡིན། ང་ཚོས་ཁྱེད་ཀྱི་ཡིག་ཚགས་གསོག་ཉར་མི་བྱེད།</string>
     <string name="faq_q3">སྐད་ཡིག་གང་རྣམས་ལག་ལེན་ཆོག</string>
-    <string name="faq_a3">ད་ལྟ་English བརྡ་སྤྲོད་ཞིབ་བཤེར་ལག་ལེན་ཆོག ད་དུང་སྐད་ཡིག་གཞན་ཡང་མ་འོངས་པར་ཐོབ།</string>
 
     <!-- Bottom Sheet / Assistant Overlay -->
     <string name="writing_assistant">རྩོམ་ཡིག་རོགས་རམ།</string>
@@ -249,4 +250,13 @@
     <string name="generating_content">བཟོ་བཞིན་འདུག…</string>
     <string name="generated_content_label">བཟོས་ཟིན་པའི་ནང་དོན།</string>
 
+
+    <!-- Added 2026-11-30 (mobile i18n audit). Reused web/extension wording where the English
+         is the same; the rest is an AI draft. TODO(bo, native review). -->
+    <string name="faq_a2">ཁྱེད་ཀྱི་ཡི་གེ་ཞིབ་བཤེར་ཆེད་གསང་སྦས་ཅན་གྱི་འབྲེལ་ལམ་བརྒྱུད་ནས་གཏོང་། ཁྱེད་ཀྱིས་ཉར་བའི་ཡིག་ཆ་རྣམས་ཁྱེད་ཀྱི་ཐོ་ཁོངས་ནང་ཉར་བས་ཁྱེད་ཀྱི་སྒྲིག་ཆས་གང་ནས་ཀྱང་ཁ་ཕྱེ་ཐུབ། ཡིག་ཆ་དང་ཐོ་ཁོངས་ཧྲིལ་པོ་དུས་ནམ་ཡིན་ཡང་སུབ་ཆོག གསང་ཚིག་ལྟ་བུའི་སྒེར་གྱི་ས་སྒོ་རྣམས་ནམ་ཡང་མི་ཀློག</string>
+    <string name="faq_a3">Yigly ཡིས་བོད་ཡིག་དང་དབྱིན་ཡིག་ཞིབ་བཤེར་བྱེད་ཅིང་། དེ་གཉིས་དང་སྐད་ཡིག་གཞན་དག་བར་ཡིག་སྒྱུར་ཡང་བྱེད་ཐུབ།</string>
+    <string name="d_err_not_found">ཡིག་ཆ་འདི་ད་ལྟ་མི་འདུག</string>
+    <string name="d_err_load">ཡིག་ཆ་འདི་ཁ་ཕྱེ་མ་ཐུབ། དྲ་རྒྱའི་འབྲེལ་མཐུད་ལ་ལྟོས་ནས་ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།</string>
+    <string name="d_err_save">ཉར་མ་ཐུབ། ཁྱེད་ཀྱི་ཡི་གེ་ད་དུང་འདིར་ཡོད། ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།</string>
+    <string name="h_err_delete">ཡིག་ཆ་སུབ་མ་ཐུབ། ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།</string>
 </resources>

@@ -7,6 +7,7 @@ import com.kharagedition.yiglychecker.data.local.AppPreferences
 import com.kharagedition.yiglychecker.data.local.TokenManager
 import com.kharagedition.yiglychecker.data.remote.ConnectivityNetworkStatus
 import com.kharagedition.yiglychecker.data.remote.YiglyCheckerApi
+import com.kharagedition.yiglychecker.data.remote.yiglyDefaults
 import com.kharagedition.yiglychecker.data.remote.interceptor.AuthInterceptor
 import com.kharagedition.yiglychecker.data.remote.interceptor.HttpLogging
 import com.kharagedition.yiglychecker.data.remote.interceptor.RequestIdInterceptor
@@ -22,7 +23,6 @@ import dagger.hilt.components.SingletonComponent
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
-import java.util.concurrent.TimeUnit
 import javax.inject.Singleton
 
 @Module
@@ -46,9 +46,7 @@ object NetworkModule {
             .addInterceptor(RequestIdInterceptor())
             .apply { HttpLogging.interceptor(BuildConfig.DEBUG)?.let(::addInterceptor) }
             .authenticator(tokenAuthenticator)
-            .connectTimeout(30, TimeUnit.SECONDS)
-            .readTimeout(30, TimeUnit.SECONDS)
-            .writeTimeout(30, TimeUnit.SECONDS)
+            .yiglyDefaults()
             .build()
     }
 

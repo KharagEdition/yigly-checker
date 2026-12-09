@@ -11,6 +11,12 @@ public enum TibetanScript {
     /// Shad U+0F0D.
     public static let shad = "\u{0F0D}"
 
+    /// The text has Tibetan script (U+0F00–U+0FFF). The app shows such text one step larger
+    /// with more line height, as the design asks for Tibetan (stacks are tall).
+    public static func contains(_ text: String) -> Bool {
+        text.unicodeScalars.contains { (0x0F00...0x0FFF).contains($0.value) }
+    }
+
     /// Head consonants U+0F40–U+0F6C.
     public static func isConsonant(_ scalar: Unicode.Scalar) -> Bool {
         (0x0F40...0x0F6C).contains(scalar.value)

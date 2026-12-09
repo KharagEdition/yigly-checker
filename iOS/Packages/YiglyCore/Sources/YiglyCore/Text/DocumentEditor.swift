@@ -119,6 +119,39 @@ public enum DocumentEditor {
     /// The most one `deleteBackward()` may remove (a word, in hosts that delete by word).
     static let maxUnitsPerDelete = 64
 
+    /// Deletes `word` from just before the cursor, one `deleteBackward()` at a time, until the
+    /// text before the cursor no longer ends with it. Each delete is checked: hosts remove a
+    /// whole Tibetan stack, or one scalar of it, per backspace, so a fixed count of graphemes
+    /// either leaves part of the word or eats into the text before it (audit KBD-6).
+    /// Returns false when the text before the cursor doesn't end with `word`, or when a delete
+    /// made no progress or removed more than the word; then what was removed is typed back.
+    @discardableResult
+    public static func deleteBeforeCursor(_ word: String, in doc: TextDocument) -> Bool {
+        let all = Array(doc.textBeforeCursor.utf16)
+        let target = Array(word.utf16)
+        guard !target.isEmpty else { return true }
+        guard all.count >= target.count, all.suffix(target.count).elementsEqual(target) else { return false }
+        let prefixLength = all.count - target.count
+        var kept = all.count
+        var before = all
+        // Each delete must remove at least one unit, so this many is always enough.
+        for _ in 0..<target.count where kept > prefixLength {
+            doc.deleteBackward()
+            let now = Array(doc.textBeforeCursor.utf16)
+            let found = now == before ? nil
+                : stride(from: kept - 1, through: max(0, kept - maxUnitsPerDelete), by: -1)
+                    .first { matches(now, all[0..<$0]) }
+            before = now
+            guard let found, found >= prefixLength else {
+                let removed = String(decoding: all[(found ?? kept)...], as: UTF16.self)
+                if !removed.isEmpty { doc.insertText(removed) }
+                return false
+            }
+            kept = found
+        }
+        return kept == prefixLength
+    }
+
     /// Replaces everything the keyboard can see (used for "apply all", tone,
     /// humanize and translate when nothing is selected).
     @discardableResult

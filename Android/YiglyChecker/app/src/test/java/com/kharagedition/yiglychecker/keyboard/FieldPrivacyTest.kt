@@ -34,7 +34,7 @@ class FieldPrivacyTest {
         )) {
             val p = FieldPrivacy.of(type, EditorInfo.IME_ACTION_SEND)
             assertEquals(FieldPrivacy.NORMAL, p)
-            assertTrue(p.mayLearn && p.maySuggest && p.maySend)
+            assertTrue(p.mayLearn && p.maySuggest && p.mayAutocorrect && p.maySend)
         }
     }
 
@@ -50,6 +50,7 @@ class FieldPrivacyTest {
             assertTrue("0x${type.toString(16)}", p.isPassword)
             assertFalse(p.mayLearn)
             assertFalse(p.maySuggest)
+            assertFalse(p.mayAutocorrect)
             assertFalse(p.maySend)
         }
     }
@@ -69,15 +70,29 @@ class FieldPrivacyTest {
         assertTrue(p.noLearning)
         assertFalse(p.mayLearn)
         assertTrue(p.maySuggest)
+        assertTrue(p.mayAutocorrect)
         assertFalse(p.maySend)
     }
 
     @Test
-    fun noSuggestionsFlagTurnsOffSuggestionsLearningAndSending() {
-        val p = FieldPrivacy.of(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS)
-        assertTrue(p.noSuggestions)
-        assertFalse(p.maySuggest)
-        assertFalse(p.mayLearn)
-        assertFalse(p.maySend)
+    fun noSuggestionsFlagKeepsTheBarButTurnsOffAutocorrectLearningAndSending() {
+        // Game chat boxes and some AI apps set the flag; the bar still shows (on-device words only).
+        for (type in listOf(
+            InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS,
+            InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+        )) {
+            val p = FieldPrivacy.of(type)
+            assertTrue(p.noSuggestions)
+            assertTrue(p.maySuggest)
+            assertFalse(p.mayAutocorrect)
+            assertFalse(p.mayLearn)
+            assertFalse(p.maySend)
+        }
+    }
+
+    @Test
+    fun aPasswordWithTheNoSuggestionsFlagStillShowsNothing() {
+        val p = FieldPrivacy.of(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS)
+        assertFalse(p.maySuggest || p.mayAutocorrect || p.mayLearn || p.maySend)
     }
 }

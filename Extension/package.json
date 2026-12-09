@@ -1,0 +1,45 @@
+{
+  "name": "yigly-extension",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Yigly Checker browser extension (Chrome, Edge). See docs/extension/BROWSER-EXTENSION-PLAN.md.",
+  "scripts": {
+    "dev": "wxt",
+    "build": "wxt build",
+    "build:edge": "wxt build -b edge",
+    "zip": "wxt zip",
+    "postinstall": "wxt prepare",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "e2e": "node tests/e2e/build.mjs && playwright test"
+  },
+  "dependencies": {
+    "harper.js": "3.2.0",
+    "preact": "^11.2.0"
+  },
+  "devDependencies": {
+    "@lexical/history": "^0.53.0",
+    "@lexical/plain-text": "^0.53.0",
+    "@playwright/test": "^1.65.1",
+    "@preact/preset-vite": "^2.10.6",
+    "@types/chrome": "^0.3.9",
+    "@types/node": "^22.20.7",
+    "eslint": "^10.16.0",
+    "fake-indexeddb": "^6.2.8",
+    "jsdom": "^31.0.1",
+    "lexical": "^0.53.0",
+    "prosemirror-commands": "^1.7.2",
+    "prosemirror-keymap": "^1.2.3",
+    "prosemirror-model": "^1.25.13",
+    "prosemirror-schema-basic": "^1.2.5",
+    "prosemirror-state": "^1.4.4",
+    "prosemirror-view": "^1.44.0",
+    "quill": "^2.0.3",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2",
+    "wxt": "^0.21.5"
+  }
+}

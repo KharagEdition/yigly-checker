@@ -18,14 +18,16 @@ export interface Mark {
   rects: MarkRect[];
 }
 
-/** Red for mistakes, blue for style, purple for honorifics (like Grammarly's colours). */
+/**
+ * docs/design/COLORS.md: red marks a mistake (a wrong honorific is one too), blue marks style.
+ * No purple anywhere.
+ */
 export function markColor(kind: IssueType): string {
   switch (kind) {
     case "spelling":
     case "grammar":
-      return "var(--mark-error)";
     case "honorific":
-      return "var(--mark-honorific)";
+      return "var(--mark-error)";
     default:
       return "var(--mark-style)";
   }
@@ -33,8 +35,13 @@ export function markColor(kind: IssueType): string {
 
 export function Marks() {
   const [marks, setMarks] = useState<Mark[]>([]);
+  /** The selection popup's range: a soft highlight while the popup is open. */
+  const [highlight, setHighlight] = useState<MarkRect[]>([]);
   useEffect(() => {
-    const off = listen<{ marks: Mark[] }>("marks", (e) => setMarks(e.payload.marks));
+    const off = listen<{ marks: Mark[]; highlight?: MarkRect[] }>("marks", (e) => {
+      setMarks(e.payload.marks);
+      setHighlight(e.payload.highlight ?? []);
+    });
     return () => {
       off.then((f) => f());
     };
@@ -43,6 +50,9 @@ export function Marks() {
   const k = 1 / (window.devicePixelRatio || 1);
   return (
     <div className="marks" aria-hidden>
+      {highlight.map((r, i) => (
+        <span key={`h${i}`} className="sel-highlight" style={{ left: r.x * k, top: r.y * k, width: r.width * k, height: r.height * k }} />
+      ))}
       {marks.flatMap((m) =>
         m.rects.map((r, i) => (
           <span

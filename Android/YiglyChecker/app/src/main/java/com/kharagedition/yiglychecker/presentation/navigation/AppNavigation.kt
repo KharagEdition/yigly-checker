@@ -18,7 +18,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavType
@@ -38,15 +37,19 @@ import com.kharagedition.yiglychecker.presentation.screens.login.LoginViewModel
 import com.kharagedition.yiglychecker.presentation.screens.profile.ProfileScreen
 import com.kharagedition.yiglychecker.presentation.screens.profile.appsettings.AppSettingsScreen
 import com.kharagedition.yiglychecker.presentation.screens.profile.help.HelpSupportScreen
+import com.kharagedition.yiglychecker.presentation.screens.profile.appsettings.DictionaryScreen
+import com.kharagedition.yiglychecker.presentation.screens.profile.aicustom.AiCustomScreen
 import com.kharagedition.yiglychecker.presentation.screens.profile.notifications.NotificationSettingsScreen
 import com.kharagedition.yiglychecker.presentation.screens.settings.AppearanceScreen
 import com.kharagedition.yiglychecker.presentation.screens.settings.BlockedAppsScreen
 import com.kharagedition.yiglychecker.presentation.screens.settings.SettingsScreen
 import com.kharagedition.yiglychecker.presentation.screens.keyboard.KeyboardSetupScreen
+import com.kharagedition.yiglychecker.presentation.screens.setup.GuidesScreen
+import com.kharagedition.yiglychecker.presentation.screens.keyboard.KeyboardThemeScreen
 import com.kharagedition.yiglychecker.presentation.screens.setup.SetupScreen
 import com.kharagedition.yiglychecker.presentation.screens.setup.TutorialScreen
 import com.kharagedition.yiglychecker.ui.theme.YiglyTheme
-import com.kharagedition.yiglychecker.utils.AppConstant
+import com.kharagedition.yiglychecker.presentation.screens.plans.PlansScreen
 
 sealed class Screen(val route: String) {
     object Login : Screen("login")
@@ -64,7 +67,15 @@ sealed class Screen(val route: String) {
     object Notifications : Screen("notifications")
     object AppSettings : Screen("app_settings")
     object HelpSupport : Screen("help_support")
+    object Guides : Screen("guides")
+    /** "Try it here" opened again from Guides: Done goes back instead of to Home. */
+    object TutorialReplay : Screen("tutorial_replay")
+    object Dictionary : Screen("dictionary")
+    object AiCustom : Screen("ai_custom")
+    /** The in-app price page: Premium through Google Play (docs/billing/PLAY-BILLING-POLICY.md). */
+    object Plans : Screen("plans")
     object KeyboardSetup : Screen("keyboard_setup")
+    object KeyboardTheme : Screen("keyboard_theme")
     object Document : Screen("document?documentId={documentId}&tool={tool}") {
         fun createRoute(documentId: String = "", tool: String = "") = "document?documentId=$documentId&tool=$tool"
     }
@@ -96,17 +107,25 @@ fun AppNavigation(
         ) {
             val navController = rememberNavController()
             val context = LocalContext.current
-            val uriHandler = LocalUriHandler.current
             val authRepository: AuthRepository = hiltViewModel<LoginViewModel>().authRepository
             val loggedIn = authRepository.isUserLoggedIn()
             val startDestination = debugRoute?.takeIf { BuildConfig.DEBUG }
                 ?: if (loggedIn) Screen.Home.route else Screen.Login.route
             var language by remember { mutableStateOf(appPrefs.appLanguage) }
 
-            // "Upgrade" in the floating assistant opens the app on the Account screen.
+            // Play billing is merged dark (BuildConfig.PLAY_BILLING_ENABLED, off by default).
+            val billingOn = BuildConfig.PLAY_BILLING_ENABLED
+
+            // A Play purchase the server never confirmed (no connection after buying) is finished here.
+            LaunchedEffect(loggedIn) {
+                if (loggedIn) mainViewModel.syncPurchases()
+            }
+
+            // "Upgrade" in the floating assistant and the keyboard opens the app on the price page
+            // (or on the Account screen while billing is off).
             LaunchedEffect(openAccount, loggedIn) {
                 if (openAccount && loggedIn) {
-                    navController.navigate(Screen.Profile.route) { launchSingleTop = true }
+                    navController.navigate(upgradeRoute(billingOn)) { launchSingleTop = true }
                     onAccountOpened()
                 }
             }
@@ -127,10 +146,13 @@ fun AppNavigation(
                 }
             }
 
-            // Until payments exist, the plan screen is the website's pricing.
+            // Every Upgrade opens the in-app price page (Google Play Billing), or the Account screen while
+            // billing is off. Never the website's pricing: Play's payments policy forbids sending people
+            // to a payment page outside Play (docs/billing/PLAY-BILLING-POLICY.md §1).
             val openPlansFrom = { trigger: String ->
-                Analytics.track("paywall_viewed", mapOf("trigger" to trigger))
-                uriHandler.openUri(AppConstant.PricingUrl)
+                // A paywall is viewed only when there is one (billing on).
+                if (billingOn) Analytics.track("paywall_viewed", mapOf("trigger" to trigger))
+                navController.navigate(upgradeRoute(billingOn)) { launchSingleTop = true }
             }
             val openPlans = { openPlansFrom("menu") }
 
@@ -157,6 +179,8 @@ fun AppNavigation(
                                 Analytics.track("ui_language_changed", mapOf("from" to language.code, "to" to it.code))
                                 language = it
                                 appPrefs.appLanguage = it
+                                // Not signed in yet: the first profile refresh sends it to the account.
+                                appPrefs.languageUnsynced = true
                                 (context as? Activity)?.recreate()
                             }
                         }
@@ -208,6 +232,9 @@ fun AppNavigation(
                         onAppSettingsClick = { navController.navigate(Screen.AppSettings.route) },
                         onNotificationsClick = { navController.navigate(Screen.Notifications.route) },
                         onHelpSupportClick = { navController.navigate(Screen.HelpSupport.route) },
+                        onGuidesClick = { navController.navigate(Screen.Guides.route) },
+                        onDictionaryClick = { navController.navigate(Screen.Dictionary.route) },
+                        onAiCustomClick = { navController.navigate(Screen.AiCustom.route) },
                         onKeyboardClick = { navController.navigate(Screen.KeyboardSetup.route) },
                         onUpgradeClick = openPlans,
                         onOpenPage = { navController.navigate(Screen.SettingsPage.createRoute(it)) }
@@ -224,6 +251,9 @@ fun AppNavigation(
                         onAppSettingsClick = { navController.navigate(Screen.AppSettings.route) },
                         onNotificationsClick = { navController.navigate(Screen.Notifications.route) },
                         onHelpSupportClick = { navController.navigate(Screen.HelpSupport.route) },
+                        onGuidesClick = { navController.navigate(Screen.Guides.route) },
+                        onDictionaryClick = { navController.navigate(Screen.Dictionary.route) },
+                        onAiCustomClick = { navController.navigate(Screen.AiCustom.route) },
                         onKeyboardClick = { navController.navigate(Screen.KeyboardSetup.route) },
                         onUpgradeClick = openPlans,
                         page = com.kharagedition.yiglychecker.presentation.screens.profile.SettingsPage.of(entry.arguments?.getString("page"))
@@ -255,11 +285,49 @@ fun AppNavigation(
                 }
 
                 composable(Screen.KeyboardSetup.route) {
-                    KeyboardSetupScreen(onBackClick = { navController.popBackStack() })
+                    KeyboardSetupScreen(
+                        onBackClick = { navController.popBackStack() },
+                        onThemeClick = { navController.navigate(Screen.KeyboardTheme.route) { launchSingleTop = true } }
+                    )
+                }
+
+                composable(Screen.KeyboardTheme.route) {
+                    KeyboardThemeScreen(
+                        onBackClick = { navController.popBackStack() },
+                        onUpgrade = { openPlansFrom("keyboard_photo") }
+                    )
                 }
 
                 composable(Screen.HelpSupport.route) {
                     HelpSupportScreen(onBackClick = { navController.popBackStack() })
+                }
+
+                composable(Screen.AiCustom.route) {
+                    AiCustomScreen(onBackClick = { navController.popBackStack() }, onUpgradeClick = openPlans)
+                }
+
+                composable(Screen.Guides.route) {
+                    GuidesScreen(
+                        onBackClick = { navController.popBackStack() },
+                        onTryItClick = { navController.navigate(Screen.TutorialReplay.route) }
+                    )
+                }
+
+                composable(Screen.TutorialReplay.route) {
+                    TutorialScreen(onFinish = { navController.popBackStack() })
+                }
+
+                composable(Screen.Dictionary.route) {
+                    DictionaryScreen(onBackClick = { navController.popBackStack() })
+                }
+
+                if (billingOn) {
+                    composable(Screen.Plans.route) {
+                        PlansScreen(
+                            onBack = { navController.popBackStack() },
+                            onHelp = { navController.navigate(Screen.HelpSupport.route) }
+                        )
+                    }
                 }
 
                 composable(
@@ -288,8 +356,19 @@ internal fun screenName(route: String?): String = when (route?.substringBefore('
     Screen.Profile.route -> "profile"
     Screen.Document.route.substringBefore('?') -> "editor"
     Screen.HelpSupport.route -> "help"
+    Screen.TutorialReplay.route -> "tutorial"
+    Screen.Plans.route -> "plans"
     Screen.KeyboardSetup.route -> "keyboard_setup"
+    Screen.KeyboardTheme.route -> "keyboard_theme"
     Screen.Blocked.route -> "blocked_apps"
     null -> "unknown"
     else -> route.substringBefore('?')
 }
+
+/**
+ * Where every Upgrade and "See plans" goes: the in-app price page when Play billing is on, otherwise the
+ * Settings › Plan page, which shows the plan and usage. Never a website payment page.
+ */
+internal fun upgradeRoute(billingEnabled: Boolean): String =
+    if (billingEnabled) Screen.Plans.route
+    else Screen.SettingsPage.createRoute(com.kharagedition.yiglychecker.presentation.screens.profile.SettingsPage.PLAN)

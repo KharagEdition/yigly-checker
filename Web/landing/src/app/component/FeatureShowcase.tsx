@@ -102,7 +102,7 @@ const features = (t: T) => [
     title: t("feature.humanizer.title"),
     description: t("feature.humanizer.desc"),
     tint: "--tint-rose",
-    badge: "Premium",
+    badge: t("plan.premium"),
     preview: (
       <>
         <div className="flex items-center justify-between mb-3">
@@ -119,7 +119,7 @@ const features = (t: T) => [
           ].map(([name, traits]) => (
             <div key={name} className="border border-border rounded-lg px-2.5 py-1.5">
               <p className="text-xs font-medium text-foreground">{name}</p>
-              <p className="text-[10px] text-foreground-tertiary">{traits}</p>
+              <p className="text-(length:--ui-fs-3xs) text-foreground-tertiary">{traits}</p>
             </div>
           ))}
         </div>

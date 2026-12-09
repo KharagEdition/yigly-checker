@@ -3,7 +3,7 @@
 // Keys are "area.name". Tibetan needs a native speaker's review before it is final.
 // Terms used: ཡིག་སྒྲིག་ཞིབ་བཤེར། grammar check, དག་ཆ། spelling, ཡིག་སྒྱུར། translate,
 // འཆར་གཞི། plan, ཚིག word, ཚེག་བར། syllable, མི་བཟོས་རིག་ནུས། AI.
-// Plan names (Free, Starter, Premium, Enterprise) and brand names stay in Latin script.
+// Brand names stay in Latin script. Plan names are Tibetan in Tibetan (2026-11-30, native review pending).
 // ============================================
 
 import { FAQ } from "@/data/faq";
@@ -15,6 +15,7 @@ const en = {
   "nav.howItWorks": "How It Works",
   "nav.pricing": "Pricing",
   "nav.mobile": "Mobile App",
+  "nav.desktop": "Desktop App",
   "nav.contact": "Contact",
   "nav.writingAssistant": "Writing Assistant",
   "nav.toggleMenu": "Toggle menu",
@@ -91,11 +92,28 @@ const en = {
 
   // Mobile app
   "mobile.kicker": "Mobile app",
+  "mobile.iosSoon": "iPhone app coming soon",
   "mobile.title": "Yigly Checker for Mobile",
   "mobile.body":
-    "Check your Tibetan as you type in the apps you already use. Fix spelling, grammar and tone in seconds, on both iOS and Android.",
+    "Check your Tibetan as you type in the apps you already use. Fix spelling, grammar and tone in seconds on Android. The iPhone app is coming soon.",
   "mobile.appStoreTop": "Download on the",
   "mobile.playStoreTop": "Get it on",
+
+  // Desktop app (Windows now, Mac later)
+  "desktop.kicker": "Desktop app",
+  "desktop.title": "Yigly on your computer",
+  "desktop.body":
+    "Yigly checks your writing in any app on your computer: Word, Chrome, Slack, Notepad and more. Click the Yigly pill beside your text to see the fixes and accept them in place.",
+  "desktop.available": "Available now",
+  "desktop.comingSoon": "Coming soon",
+  "desktop.windowsSoon": "The Windows download will be here soon.",
+  "desktop.macBody": "Yigly for Mac is on its way.",
+  "desktop.details": "Version {version} · {size}",
+  "desktop.verify": "Check the download (SHA-256)",
+  "desktop.download": "Download for Windows",
+  "desktop.requirements": "Windows 10 or 11, 64-bit",
+  "desktop.unsigned":
+    "Windows may say the publisher is unknown while we finish signing the installer. Click “More info”, then “Run anyway”.",
 
   // Testimonials
   "testimonial.title": "What Our Users Say",
@@ -113,9 +131,12 @@ const en = {
   "pricing.billedYearly": "Billed {amount} yearly",
   "pricing.billedMonthly": "Billed monthly",
   "pricing.popular": "POPULAR",
-  "pricing.getStarted": "Get Started",
+  "pricing.getStarted": "Start free",
+  "pricing.upgrade": "Email us to upgrade",
+  "pricing.checkoutSoon": "Online payment is coming soon. Until then, email us and we will upgrade your account by hand.",
+  "pricing.upgradeSubject": "Upgrade to {plan}",
   "pricing.contactSales": "Contact Sales",
-  "pricing.webAndroid": "Web and Android",
+  "pricing.webAndroid": "Web, Android and Windows",
   "pricing.footnote":
     "Usage is counted in words. Each Tibetan syllable counts as 3 words, because Tibetan takes the AI about three times as much work as English.",
   "pricing.free.name": "Free",
@@ -145,6 +166,22 @@ const en = {
   "pricing.enterprise.f1": "Everything in Premium",
   "pricing.enterprise.f2": "Accounts for your whole team",
   "pricing.enterprise.f3": "Help getting set up",
+  "pricing.new.quarterly": "3 months",
+  "pricing.new.saveQuarterly": "Save 20%",
+  "pricing.new.billedQuarterly": "{amount} every 3 months",
+  "pricing.new.billedYearly": "{amount} a year",
+  "pricing.new.tax": "+ tax at checkout",
+  "pricing.new.free.words": "{en} English words a day (≈ {enPages} A4 pages)",
+  "pricing.new.free.sub": "+ {bo} Tibetan syllables a day (≈ {boPages} A4 pages)",
+  "pricing.new.starter.words": "{en} English words a month (≈ {enPages} A4 pages)",
+  "pricing.new.starter.sub": "or {bo} Tibetan syllables (≈ {boPages} A4 pages), or a mix; up to {enDay} words a day",
+  "pricing.new.premium.words": "Unlimited: up to {en} English words a day (≈ {enPages} A4 pages)",
+  "pricing.new.premium.sub": "Tibetan: {bo} syllables a month (≈ {boPages} A4 pages)",
+  "pricing.new.aiTools": "Rewrite, Translate, Write and Reply use the same allowance",
+  "pricing.new.rulesFree": "Rule-based checks are free and unlimited",
+  "pricing.new.starter.mix": "English and Tibetan from one allowance",
+  "pricing.new.footnote":
+    "Prices shown are for your country. At checkout the country of your card or bank sets the price, and tax is added. A page is about 500 English words or 300 Tibetan syllables.",
 
   // FAQ (English comes from data/faq.ts, which also feeds the English-only JSON-LD)
   "faq.title": "Frequently Asked Questions",
@@ -172,31 +209,13 @@ const en = {
     "Join thousands of writers, students, and professionals who trust Yigly Checker for flawless Tibetan writing.",
   "try.cta": "Try Yigly Checker Free",
   "try.demo": "View Demo",
-  "try.users": "Active Users",
-  "try.accuracy": "Accuracy Rate",
-  "try.support": "Support",
 
   // Contact
   "contact.title": "Get In Touch",
   "contact.intro": "Have questions or need support? Our team is here to help you with any inquiries.",
-  "contact.infoTitle": "Contact Information",
-  "contact.infoBody": "Reach out to us through any of these channels. We typically respond within 24 hours.",
-  "contact.email": "Email",
-  "contact.phone": "Phone",
-  "contact.office": "Office",
-  "contact.hours": "Business Hours",
-  "contact.monFri": "Monday - Friday",
-  "contact.saturday": "Saturday",
-  "contact.sunday": "Sunday",
-  "contact.closed": "Closed",
-  "contact.name": "Name",
-  "contact.subject": "Subject",
-  "contact.message": "Message",
-  "contact.namePlaceholder": "Your full name",
-  "contact.subjectPlaceholder": "How can we help?",
-  "contact.messagePlaceholder": "Tell us more about your inquiry...",
-  "contact.send": "Send Message",
-  "contact.replyNote": "We'll get back to you within 24 hours",
+  "contact.infoBody": "Email us with questions, problems or ideas, in Tibetan or English. We read every message.",
+  "contact.send": "Write to us",
+  "contact.mailSubject": "Question about Yigly Checker",
 
   // Footer
   "footer.tagline":
@@ -212,11 +231,14 @@ const en = {
   "footer.writingEditor": "Writing editor",
   "footer.android": "Android (Google Play)",
   "footer.iphone": "iPhone (App Store)",
+  "footer.windows": "Windows (desktop app)",
   "footer.webEditor": "Web editor",
   "footer.contact": "Contact",
   "footer.privacy": "Privacy Policy",
   "footer.terms": "Terms of Service",
+  "footer.notices": "Third-party notices",
   "footer.copyright": "© {year} Yigly Checker by {publisher}. All rights reserved.",
+  "footer.lastUpdated": "Last updated {date}",
 
   // Sign-in
   "auth.signIn": "Sign In",
@@ -239,6 +261,27 @@ const en = {
   "login.freeNote": "Free plan: 5,000 words a day • No credit card needed",
   "login.requiredTitle": "Sign In Required",
   "login.requiredBody": "Sign in to use this feature",
+
+  // Home page demos (the sample text itself stays as written)
+  "demo.example": "Example {n} of {total}",
+  "demo.lang.tibetan": "Tibetan",
+  "demo.lang.english": "English",
+  "demo.checking": "Checking your text…",
+  "demo.issueLeft": "{n} issue left",
+  "demo.issuesLeft": "{n} issues left",
+  "demo.doneOne": "No issues found — {n} fix applied",
+  "demo.done": "No issues found — {n} fixes applied",
+  "demo.app.message": "Message",
+  "demo.improveClarity": "Improve clarity",
+  "demo.moreRespectful": "Make it more respectful",
+  "demo.compose": "Compose",
+  "demo.reviewSuggestions": "Review suggestions",
+
+  // Theme toggle
+  "theme.toLight": "Switch to light mode",
+  "theme.toDark": "Switch to dark mode",
+  "theme.light": "Light mode",
+  "theme.dark": "Dark mode",
 };
 
 const bo: Record<keyof typeof en, string> = {
@@ -248,6 +291,7 @@ const bo: Record<keyof typeof en, string> = {
   "nav.howItWorks": "བེད་སྤྱོད་ཚུལ།",
   "nav.pricing": "རིན་གོང་།",
   "nav.mobile": "ཁ་པར་མཉེན་ཆས།",
+  "nav.desktop": "གློག་ཀླད་མཉེན་ཆས།",
   "nav.contact": "འབྲེལ་གཏུག",
   "nav.writingAssistant": "ཡིག་རྩོམ་རོགས་རམ་པ།",
   "nav.toggleMenu": "དཀར་ཆག་ཁ་ཕྱེ་བའམ་ཁ་རྒྱག",
@@ -324,11 +368,27 @@ const bo: Record<keyof typeof en, string> = {
 
   // Mobile app
   "mobile.kicker": "ཁ་པར་མཉེན་ཆས།",
+  "mobile.iosSoon": "iPhone གི་མཉེན་ཆས་མྱུར་དུ་འབྱོར་རྒྱུ།",
   "mobile.title": "ཁ་པར་ཐོག་གི་ Yigly Checker",
   "mobile.body":
-    "ཁྱེད་ཀྱིས་རྒྱུན་དུ་བེད་སྤྱོད་གཏོང་བའི་མཉེན་ཆས་ནང་ཡི་གེ་རྒྱག་བཞིན་པའི་སྐབས་སུ་བོད་ཡིག་ཞིབ་བཤེར་བྱེད། iOS དང་ Android གཉིས་ཀའི་ཐོག་སྐར་ཆ་ཁ་ཤས་ནང་དག་ཆ་དང་ཡིག་སྒྲིག བརྗོད་ཚུལ་བཅས་བཅོས།",
+    "ཁྱེད་ཀྱིས་རྒྱུན་དུ་བེད་སྤྱོད་གཏོང་བའི་མཉེན་ཆས་ནང་ཡི་གེ་རྒྱག་བཞིན་པའི་སྐབས་སུ་བོད་ཡིག་ཞིབ་བཤེར་བྱེད། Android ཐོག་སྐར་ཆ་ཁ་ཤས་ནང་དག་ཆ་དང་ཡིག་སྒྲིག བརྗོད་ཚུལ་བཅས་བཅོས། iPhone གི་མཉེན་ཆས་མྱུར་དུ་འབྱོར་རྒྱུ།",
   "mobile.appStoreTop": "ཕབ་ལེན་བྱེད་ས།",
   "mobile.playStoreTop": "ལེན་ས།",
+
+  "desktop.kicker": "གློག་ཀླད་མཉེན་ཆས།",
+  "desktop.title": "གློག་ཀླད་ཐོག་གི་ Yigly",
+  "desktop.available": "ད་ལྟ་ཡོད།",
+  "desktop.comingSoon": "མྱུར་དུ་འབྱོར་རྒྱུ།",
+  "desktop.windowsSoon": "Windows ཕབ་ལེན་མྱུར་དུ་འབྱོར་རྒྱུ།",
+  "desktop.macBody": "Mac གི་ Yigly མྱུར་དུ་འབྱོར་རྒྱུ།",
+  "desktop.details": "པར་གཞི་ {version} · {size}",
+  "desktop.verify": "ཕབ་ལེན་ར་སྤྲོད། (SHA-256)",
+  "desktop.body":
+    "Yigly ཡིས་གློག་ཀླད་ཐོག་གི་མཉེན་ཆས་གང་རུང་ནང་ཁྱེད་ཀྱི་ཡི་གེ་ཞིབ་བཤེར་བྱེད། Word དང་ Chrome, Slack, Notepad སོགས། ཡི་གེའི་འགྲམ་གྱི་ Yigly མཐེབ་གནོན་ནས་བཅོས་ཚུལ་ལ་ལྟ་ཞིང་ཐད་ཀར་ལེན་ཆོག",
+  "desktop.download": "Windows ཆེད་ཕབ་ལེན།",
+  "desktop.requirements": "Windows 10 ཡང་ན་ 11 (64-bit)",
+  "desktop.unsigned":
+    "Windows ཡིས་ཐོན་སྐྱེད་པ་ངོ་མི་ཤེས་ཞེས་བརྡ་ཐོ་སྟོན་སྲིད། “More info” དེ་ནས་ “Run anyway” མནན་རོགས།",
 
   // Testimonials
   "testimonial.title": "བེད་སྤྱོད་པ་ཚོས་ཅི་ཟེར།",
@@ -340,44 +400,63 @@ const bo: Record<keyof typeof en, string> = {
   "pricing.billingPeriod": "རིན་སྤྲོད་དུས་ཚད།",
   "pricing.monthly": "ཟླ་རེར།",
   "pricing.yearly": "ལོ་རེར།",
-  "pricing.save": "50% ཆག་ཡང་།",
+  "pricing.save": "༥༠% ཆག་ཡང་།",
   "pricing.custom": "གྲོས་བསྡུར།",
   "pricing.perMonth": "/ཟླ།",
   "pricing.billedYearly": "ལོ་རེར་ {amount} སྤྲོད།",
   "pricing.billedMonthly": "ཟླ་རེར་སྤྲོད།",
   "pricing.popular": "མང་ཤོས་ཀྱིས་འདེམས།",
-  "pricing.getStarted": "འགོ་འཛུགས།",
+  "pricing.getStarted": "རིན་མེད་འགོ་འཛུགས།",
+  "pricing.upgrade": "རིམ་སྤར་ཆེད་གློག་འཕྲིན་གཏོང་།",
+  "pricing.checkoutSoon": "དྲ་ཐོག་རིན་སྤྲོད་མྱུར་དུ་འབྱོར་རྒྱུ། དེ་བར་ང་ཚོར་གློག་འཕྲིན་གཏོང་དང་། ང་ཚོས་ཁྱེད་ཀྱི་ཐོ་ཁོངས་ལག་བཟོས་རིམ་སྤར་བྱེད།",
+  "pricing.upgradeSubject": "Upgrade to {plan}",
   "pricing.contactSales": "ང་ཚོར་འབྲེལ་བ་གནང་།",
-  "pricing.webAndroid": "དྲ་ཚིགས་དང་ Android",
+  "pricing.webAndroid": "དྲ་ཚིགས། Android དང་ Windows",
   "pricing.footnote":
-    "བེད་སྤྱོད་ཚིག་གི་གྲངས་ཀྱིས་རྩིས། བོད་ཡིག་ལ་རིག་ནུས་ཀྱི་ལས་ཀ་དབྱིན་ཡིག་ལས་ལྡབ་གསུམ་ཙམ་དགོས་པས། བོད་ཡིག་གི་ཚེག་བར་རེ་རེ་ཚིག་ 3 ལ་རྩིས།",
-  "pricing.free.name": "Free",
+    "བེད་སྤྱོད་ཚིག་གི་གྲངས་ཀྱིས་རྩིས། བོད་ཡིག་ལ་རིག་ནུས་ཀྱི་ལས་ཀ་དབྱིན་ཡིག་ལས་ལྡབ་གསུམ་ཙམ་དགོས་པས། བོད་ཡིག་གི་ཚེག་བར་རེ་རེ་ཚིག་ ༣ ལ་རྩིས།",
+  "pricing.free.name": "རིན་མེད།",
   "pricing.free.desc": "ཉིན་རེར་ཡི་གེ་ཐུང་ངུ་ཞིབ་བཤེར།",
-  "pricing.free.words": "ཉིན་རེར་ཚིག་ 5,000",
-  "pricing.free.sub": "དེའི་ནང་ནས་བསྐྱར་འབྲི་དང་ཡིག་སྒྱུར། རྩོམ་འབྲི་ལ་ཚིག་ 200 བར།",
+  "pricing.free.words": "ཉིན་རེར་ཚིག་ ༥༠༠༠",
+  "pricing.free.sub": "དེའི་ནང་ནས་བསྐྱར་འབྲི་དང་ཡིག་སྒྱུར། རྩོམ་འབྲི་ལ་ཚིག་ ༢༠༠ བར།",
   "pricing.free.f1": "འབྲི་བཞིན་པར་ཡིག་སྒྲིག་དང་དག་ཆ་ཞིབ་བཤེར།",
   "pricing.free.f2": "བརྗོད་སྟངས་མི་འདྲ་བར་བསྐྱར་འབྲི།",
-  "pricing.free.f3": "སྐད་ཡིག་ 95 བར་ཡིག་སྒྱུར།",
-  "pricing.free.f4": "ཐེངས་རེར་ཡིག་འབྲུ་ 500 བར།",
-  "pricing.starter.name": "Starter",
+  "pricing.free.f3": "སྐད་ཡིག་ ༩༥ བར་ཡིག་སྒྱུར།",
+  "pricing.free.f4": "ཐེངས་རེར་ཡིག་འབྲུ་ ༥༠༠ བར།",
+  "pricing.starter.name": "འགོ་རྩོམ།",
   "pricing.starter.desc": "སློབ་ཕྲུག་དང་རྒྱུན་དུ་ཡི་གེ་འབྲི་མཁན་ཚོའི་ཉིན་རེའི་ཞིབ་བཤེར།",
-  "pricing.starter.words": "ཟླ་རེར་ཚིག་ 200,000",
-  "pricing.starter.sub": "དབྱིན་ཡིག་ A4 ཤོག་ངོས་ 400 ཙམ།",
-  "pricing.starter.f1": "Free ནང་གི་ཚང་མ།",
-  "pricing.starter.f2": "ཐེངས་རེར་ཡིག་འབྲུ་ 2,000 བར།",
+  "pricing.starter.words": "ཟླ་རེར་ཚིག་ ༢༠༠༠༠༠",
+  "pricing.starter.sub": "དབྱིན་ཡིག་ A4 ཤོག་ངོས་ ༤༠༠ ཙམ།",
+  "pricing.starter.f1": "རིན་མེད་ནང་གི་ཚང་མ།",
+  "pricing.starter.f2": "ཐེངས་རེར་ཡིག་འབྲུ་ ༢༠༠༠ བར།",
   "pricing.starter.f3": "ཚིག་ཉིན་རེར་མིན་པར་ཟླ་བ་ཧྲིལ་པོར་བེད་སྤྱོད་ཆོག",
-  "pricing.premium.name": "Premium",
+  "pricing.premium.name": "མཐོ་རིམ།",
   "pricing.premium.desc": "ཡི་གེ་མང་པོ་འབྲི་མཁན་གྱི་རྩོམ་པ་པོ་ཚོའི་ཆེད་དུ།",
   "pricing.premium.words": "ཚིག་ཚད་མེད།",
-  "pricing.premium.f1": "Starter ནང་གི་ཚང་མ།",
+  "pricing.premium.f1": "འགོ་རྩོམ་ནང་གི་ཚང་མ།",
   "pricing.premium.f2": "Humanizer དང་ “ངའི་བརྗོད་སྟངས།”",
-  "pricing.premium.f3": "ཐེངས་རེར་ཡིག་འབྲུ་ 5,000 བར།",
-  "pricing.enterprise.name": "Enterprise",
+  "pricing.premium.f3": "ཐེངས་རེར་ཡིག་འབྲུ་ ༥༠༠༠ བར།",
+  "pricing.enterprise.name": "ཚོགས་པ།",
   "pricing.enterprise.desc": "སློབ་གྲྭ་དང་ཚོགས་པའི་ཆེད་དུ།",
   "pricing.enterprise.words": "ཁྱེད་ཀྱི་རུ་ཁག་ལ་འཚམ་པའི་ཚད་གཞི།",
-  "pricing.enterprise.f1": "Premium ནང་གི་ཚང་མ།",
+  "pricing.enterprise.f1": "མཐོ་རིམ་ནང་གི་ཚང་མ།",
   "pricing.enterprise.f2": "རུ་ཁག་ཧྲིལ་པོའི་ཐོ་ཁོངས།",
   "pricing.enterprise.f3": "སྒྲིག་འཛུགས་ལ་རོགས་རམ།",
+  "pricing.new.quarterly": "ཟླ་གསུམ།",
+  "pricing.new.saveQuarterly": "༢༠% ཆག་ཡང་།",
+  "pricing.new.billedQuarterly": "ཟླ་གསུམ་རེར་ {amount} སྤྲོད།",
+  "pricing.new.billedYearly": "ལོ་རེར་ {amount} སྤྲོད།",
+  "pricing.new.tax": "+ རིན་སྤྲོད་སྐབས་ཁྲལ།",
+  "pricing.new.free.words": "ཉིན་རེར་དབྱིན་ཡིག་ཚིག་ {en} (A4 ཤོག་ངོས་ {enPages} ཙམ།)",
+  "pricing.new.free.sub": "+ ཉིན་རེར་བོད་ཡིག་ཚེག་བར་ {bo} (A4 ཤོག་ངོས་ {boPages} ཙམ།)",
+  "pricing.new.starter.words": "ཟླ་རེར་དབྱིན་ཡིག་ཚིག་ {en} (A4 ཤོག་ངོས་ {enPages} ཙམ།)",
+  "pricing.new.starter.sub": "ཡང་ན་བོད་ཡིག་ཚེག་བར་ {bo} (A4 ཤོག་ངོས་ {boPages} ཙམ།) ཡང་ན་སྤེལ་མ། ཉིན་རེར་ཚིག་ {enDay} བར།",
+  "pricing.new.premium.words": "ཚད་མེད། ཉིན་རེར་དབྱིན་ཡིག་ཚིག་ {en} བར། (A4 ཤོག་ངོས་ {enPages} ཙམ།)",
+  "pricing.new.premium.sub": "བོད་ཡིག ཟླ་རེར་ཚེག་བར་ {bo} (A4 ཤོག་ངོས་ {boPages} ཙམ།)",
+  "pricing.new.aiTools": "བསྐྱར་འབྲི། ཡིག་སྒྱུར། རྩོམ་འབྲི། ལན་འདེབས་བཅས་ཚད་གཅིག་ནས་སྤྱོད།",
+  "pricing.new.rulesFree": "སྒྲིག་གཞིའི་ཞིབ་བཤེར་རིན་མེད་དང་ཚད་མེད།",
+  "pricing.new.starter.mix": "དབྱིན་ཡིག་དང་བོད་ཡིག་ཚད་གཅིག་ནས།",
+  "pricing.new.footnote":
+    "རིན་གོང་འདི་ཁྱེད་ཀྱི་རྒྱལ་ཁབ་ཀྱི་ཡིན། རིན་སྤྲོད་སྐབས་ཁྱེད་ཀྱི་ཁཱ་ཌ་འམ་དངུལ་ཁང་གི་རྒྱལ་ཁབ་ལྟར་རིན་གོང་གཏན་འཁེལ་བྱེད་ཅིང་ཁྲལ་ཁ་སྣོན་བྱེད། ཤོག་ངོས་རེར་དབྱིན་ཡིག་ཚིག་ ༥༠༠ ཙམ་མམ་བོད་ཡིག་ཚེག་བར་ ༣༠༠ ཙམ།",
 
   // FAQ
   "faq.title": "རྒྱུན་དུ་འདྲི་བའི་དྲི་བ།",
@@ -389,7 +468,7 @@ const bo: Record<keyof typeof en, string> = {
     "Yigly Checker ནི་བོད་ཡིག་དང་དབྱིན་ཡིག་གི་ཆེད་དུ་བཟོས་པའི་མི་བཟོས་རིག་ནུས་ཡིག་རྩོམ་རོགས་རམ་པ་ཞིག་ཡིན། དེས་ཡིག་སྒྲིག་དང་དག་ཆ། ཚེག་ཤད་སོགས་ཞིབ་བཤེར་བྱེད་པ་དང་། བརྗོད་ཚུལ་ལེགས་སྒྲིག བོད་ཡིག་དང་དབྱིན་ཡིག་སོགས་སྐད་ཡིག་གཞན་དག་བར་ཡིག་སྒྱུར། ཡི་གེ་རང་བཞིན་དུ་ཀློག་བདེ་བར་བསྐྱར་འབྲི་བཅས་བྱེད་ཐུབ། དྲ་ཚིགས་དང་ཁ་པར་མཉེན་ཆས་གཉིས་ཀའི་ཐོག་བེད་སྤྱོད་ཐུབ།",
   "faq.free.q": "Yigly Checker རིན་མེད་ཡིན་ནམ།",
   "faq.free.a":
-    "ཡིན། Free འཆར་གཞིར་ཡིག་སྒྲིག་ཞིབ་བཤེར་ལ་ཉིན་རེར་ཚིག་ 5,000 ཡོད་ལ། དེའི་ནང་ནས་བསྐྱར་འབྲི་དང་ཡིག་སྒྱུར། རྩོམ་འབྲི་ལ་ཚིག་ 200 བར་བེད་སྤྱོད་ཆོག Starter ལ་ཟླ་རེར་ཚིག་ 200,000 ཡོད། Premium ལ་ཚིག་ཚད་མེད་དང་ Humanizer ཡོད། བོད་ཡིག་གི་ཚེག་བར་རེ་རེ་ཚིག་ 3 ལ་རྩིས།",
+    "ཡིན། རིན་མེད་འཆར་གཞིར་ཡིག་སྒྲིག་ཞིབ་བཤེར་ལ་ཉིན་རེར་ཚིག་ ༥༠༠༠ ཡོད་ལ། དེའི་ནང་ནས་བསྐྱར་འབྲི་དང་ཡིག་སྒྱུར། རྩོམ་འབྲི་ལ་ཚིག་ ༢༠༠ བར་བེད་སྤྱོད་ཆོག འགོ་རྩོམ་ལ་ཟླ་རེར་ཚིག་ ༢༠༠༠༠༠ ཡོད། མཐོ་རིམ་ལ་ཚིག་ཚད་མེད་དང་ Humanizer ཡོད། བོད་ཡིག་གི་ཚེག་བར་རེ་རེ་ཚིག་ ༣ ལ་རྩིས།",
   "faq.honorifics.q": "Yigly Checker གྱིས་བོད་ཡིག་གི་ཞེ་ས་ཞིབ་བཤེར་བྱེད་ཐུབ་བམ།",
   "faq.honorifics.a":
     "ཐུབ། ཡིག་སྒྲིག་ཞིབ་བཤེར་གྱིས་ཁྱེད་ཀྱི་ཡི་གེའི་ཞེ་སའི་རིམ་པ་ངོས་འཛིན་བྱེད། བརྗོད་ཚུལ་གྱི་གྲོས་འགོས་རྒན་རབས་དང་དགེ་རྒན། ཉོ་མཁན་ལ་འཚམ་པའི་ཞེ་སའི་བརྗོད་སྟངས་སུ་འཕྲིན་བསྐྱར་འབྲི་བྱེད་ཐུབ།",
@@ -398,7 +477,7 @@ const bo: Record<keyof typeof en, string> = {
     "བོད་ཡིག་དང་དབྱིན་ཡིག་ཕན་ཚུན་ཡིག་སྒྱུར་བྱེད་ཐུབ། དེ་མིན་ཧིན་དི་དང་བལ་ཡིག རྒྱ་ཡིག་སོགས་སྐད་ཡིག་གཞན་མང་པོ་ཡང་ཡིག་སྒྱུར་བྱེད་ཐུབ།",
   "faq.humanizer.q": "Humanizer གྱིས་ཅི་ཞིག་བྱེད་དམ།",
   "faq.humanizer.a":
-    "Humanizer གྱིས་ཁྱེད་ཀྱིས་བདམས་པའི་བརྗོད་སྟངས་ཏེ། རང་བཞིན་དང་མཁས་པ། སྒྲུང་མཁན། མདོར་བསྡུས། ཡང་ན་ཁྱེད་རང་གི་འབྲི་སྟངས་ཐོག་ཡི་གེ་རང་བཞིན་དུ་ཀློག་བདེ་བར་བསྐྱར་འབྲི་བྱེད། ཡི་གེའི་དོན་དང་དོན་དངོས་མི་འགྱུར། དེ་ནི་ Premium འཆར་གཞིའི་ཁོངས་སུ་གཏོགས།",
+    "Humanizer གྱིས་ཁྱེད་ཀྱིས་བདམས་པའི་བརྗོད་སྟངས་ཏེ། རང་བཞིན་དང་མཁས་པ། སྒྲུང་མཁན། མདོར་བསྡུས། ཡང་ན་ཁྱེད་རང་གི་འབྲི་སྟངས་ཐོག་ཡི་གེ་རང་བཞིན་དུ་ཀློག་བདེ་བར་བསྐྱར་འབྲི་བྱེད། ཡི་གེའི་དོན་དང་དོན་དངོས་མི་འགྱུར། དེ་ནི་མཐོ་རིམ་འཆར་གཞིའི་ཁོངས་སུ་གཏོགས།",
   "faq.otherApps.q": "ངའི་ཁ་པར་གྱི་མཉེན་ཆས་གཞན་ནང་བེད་སྤྱོད་ཐུབ་བམ།",
   "faq.otherApps.a":
     "Android ཐོག་ཐུབ། མཉེན་ཆས་གང་རུང་ནང་ཡི་གེ་རྒྱག་སྐབས་མཐེབ་གཅུས་ལྡིང་པོ་ཞིག་མངོན་ཞིང་། རྙེད་པའི་ནོར་འཁྲུལ་སྟོན་པ་དང་། བཅོས་ཟིན་པའི་ཡི་གེ་ས་སྒོ་དེའི་ནང་བསྐྱར་དུ་འབྲི།",
@@ -412,31 +491,13 @@ const bo: Record<keyof typeof en, string> = {
     "སྐྱོན་མེད་ཀྱི་བོད་ཡིག་འབྲི་བར་ Yigly Checker ལ་ཡིད་ཆེས་བྱེད་མཁན་གྱི་རྩོམ་པ་པོ་དང་སློབ་ཕྲུག ཆེད་ལས་པ་སྟོང་ཕྲག་མང་པོའི་ཁྲོད་དུ་ཞུགས།",
   "try.cta": "Yigly Checker རིན་མེད་དུ་ཚོད་ལྟ།",
   "try.demo": "དཔེ་སྟོན་ལྟ།",
-  "try.users": "བེད་སྤྱོད་པ།",
-  "try.accuracy": "ཡང་དག་ཚད།",
-  "try.support": "རོགས་སྐྱོར།",
 
   // Contact
   "contact.title": "ང་ཚོར་འབྲེལ་བ་གནང་།",
   "contact.intro": "དྲི་བའམ་རོགས་རམ་དགོས་སམ། ང་ཚོའི་རུ་ཁག་གིས་ཁྱེད་ལ་རོགས་རམ་བྱེད་རྒྱུ་གྲ་སྒྲིག་ཡོད།",
-  "contact.infoTitle": "འབྲེལ་གཏུག་ཆ་འཕྲིན།",
-  "contact.infoBody": "ལམ་ཕྱོགས་འདི་དག་གང་རུང་ནས་ང་ཚོར་འབྲེལ་བ་གནང་། ང་ཚོས་རྒྱུན་དུ་ཆུ་ཚོད་ 24 ནང་ལན་འདེབས་བྱེད།",
-  "contact.email": "གློག་འཕྲིན།",
-  "contact.phone": "ཁ་པར།",
-  "contact.office": "ལས་ཁང་།",
-  "contact.hours": "ལས་ཀའི་དུས་ཚོད།",
-  "contact.monFri": "གཟའ་ཟླ་བ་ནས་གཟའ་པ་སངས།",
-  "contact.saturday": "གཟའ་སྤེན་པ།",
-  "contact.sunday": "གཟའ་ཉི་མ།",
-  "contact.closed": "སྒོ་བརྒྱབ།",
-  "contact.name": "མིང་།",
-  "contact.subject": "བརྗོད་གཞི།",
-  "contact.message": "འཕྲིན་ཡིག",
-  "contact.namePlaceholder": "ཁྱེད་ཀྱི་མིང་ཆ་ཚང་།",
-  "contact.subjectPlaceholder": "ང་ཚོས་རོགས་རམ་ཅི་ཞིག་བྱེད་ཐུབ།",
-  "contact.messagePlaceholder": "ཁྱེད་ཀྱི་དྲི་བའི་སྐོར་ཞིབ་ཙམ་གསུངས།...",
-  "contact.send": "འཕྲིན་ཡིག་བསྐུར།",
-  "contact.replyNote": "ང་ཚོས་ཆུ་ཚོད་ 24 ནང་ལན་འདེབས་བྱེད།",
+  "contact.infoBody": "དྲི་བ་དང་དཀའ་ངལ། བསམ་འཆར་གང་ཡོད་ཀྱང་བོད་ཡིག་གམ་དབྱིན་ཡིག་ཐོག་གློག་འཕྲིན་གཏོང་རོགས། ང་ཚོས་འཕྲིན་ཡིག་ཚང་མ་ཀློག་གི་ཡོད།",
+  "contact.send": "ང་ཚོར་གློག་འཕྲིན་གཏོང་།",
+  "contact.mailSubject": "Question about Yigly Checker",
 
   // Footer
   "footer.tagline":
@@ -452,11 +513,15 @@ const bo: Record<keyof typeof en, string> = {
   "footer.writingEditor": "ཡིག་རྩོམ་རྩོམ་སྒྲིག་ཆས།",
   "footer.android": "Android (Google Play)",
   "footer.iphone": "iPhone (App Store)",
+  "footer.windows": "Windows (གློག་ཀླད་མཉེན་ཆས།)",
   "footer.webEditor": "དྲ་ཐོག་རྩོམ་སྒྲིག་ཆས།",
   "footer.contact": "འབྲེལ་གཏུག",
   "footer.privacy": "སྒེར་དོན་སྲུང་སྐྱོབ་སྒྲིག་གཞི།",
   "footer.terms": "ཞབས་ཞུའི་ཆ་རྐྱེན།",
+  // English until a native speaker reviews a Tibetan label (a licence notice, read in English).
+  "footer.notices": "Third-party notices",
   "footer.copyright": "© {year} {publisher} གྱི་ Yigly Checker། པར་དབང་ཡོངས་རྫོགས་ཉར་ཡོད།",
+  "footer.lastUpdated": "མཐའ་མའི་གསར་བསྒྱུར། {date}",
 
   // Sign-in
   "auth.signIn": "ནང་འཛུལ།",
@@ -476,9 +541,28 @@ const bo: Record<keyof typeof en, string> = {
   "login.translation": "ཡིག་སྒྱུར།",
   "login.generation": "རིག་ནུས་ཀྱིས་རྩོམ་འབྲི།",
   "login.withGoogle": "Google གིས་ནང་འཛུལ།",
-  "login.freeNote": "Free འཆར་གཞི། ཉིན་རེར་ཚིག་ 5,000 • བུ་ལོན་ཁཱ་ཌི་མི་དགོས།",
+  "login.freeNote": "རིན་མེད་འཆར་གཞི། ཉིན་རེར་ཚིག་ ༥༠༠༠ • བུ་ལོན་ཁཱ་ཌི་མི་དགོས།",
   "login.requiredTitle": "ནང་འཛུལ་དགོས།",
   "login.requiredBody": "ནུས་པ་འདི་བེད་སྤྱོད་པར་ནང་འཛུལ་གནང་།",
+
+  "demo.example": "དཔེ་ {n} / {total}",
+  "demo.lang.tibetan": "བོད་ཡིག",
+  "demo.lang.english": "དབྱིན་ཡིག",
+  "demo.checking": "ཞིབ་བཤེར་བྱེད་བཞིན་པ།",
+  "demo.issueLeft": "ནོར་འཁྲུལ་ {n} ལྷག་ཡོད།",
+  "demo.issuesLeft": "ནོར་འཁྲུལ་ {n} ལྷག་ཡོད།",
+  "demo.doneOne": "ནོར་འཁྲུལ་མེད། བཅོས་ས་ {n} བཅོས་ཟིན།",
+  "demo.done": "ནོར་འཁྲུལ་མེད། བཅོས་ས་ {n} བཅོས་ཟིན།",
+  "demo.app.message": "འཕྲིན་ཡིག",
+  "demo.improveClarity": "གསལ་ཚད་ལེགས་བཅོས།",
+  "demo.moreRespectful": "ཞེ་སའི་བརྗོད་སྟངས་སུ་སྒྱུར།",
+  "demo.compose": "ཡི་གེ་འབྲི།",
+  "demo.reviewSuggestions": "གྲོས་འགོ་བསྐྱར་ཞིབ།",
+
+  "theme.toLight": "དཀར་མདོག་རྣམ་པར་སྒྱུར།",
+  "theme.toDark": "ནག་མདོག་རྣམ་པར་སྒྱུར།",
+  "theme.light": "དཀར་མདོག་རྣམ་པ།",
+  "theme.dark": "ནག་མདོག་རྣམ་པ།",
 };
 
 export const siteMessages = { en, bo };

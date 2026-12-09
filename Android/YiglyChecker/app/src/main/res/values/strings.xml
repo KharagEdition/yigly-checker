@@ -45,6 +45,8 @@
     <string name="tone_simple_desc">Easy to understand</string>
     <string name="tone_standard">Standard</string>
     <string name="tone_standard_desc">Balanced tone</string>
+    <string name="tone_friendly">Friendly</string>
+    <string name="tone_friendly_desc">Warm and casual</string>
     <string name="tone_longer">Longer</string>
     <string name="tone_longer_desc">More detailed</string>
     <string name="tone_shorter">Shorter</string>
@@ -147,6 +149,7 @@
     <string name="logout">Logout</string>
     <string name="logout_confirm_message">Are you sure you want to logout?</string>
     <string name="version_format">Version %s</string>
+    <string name="version_updated_format">Version %1$s · Updated %2$s</string>
 
     <!-- Notification Settings -->
     <string name="notification_settings_title">Notifications</string>
@@ -182,9 +185,13 @@
     <string name="faq_q1">How does grammar checking work?</string>
     <string name="faq_a1">Yigly Checker uses AI to detect grammar, spelling, and style issues in your text and suggests improvements.</string>
     <string name="faq_q2">Is my data safe?</string>
-    <string name="faq_a2">Your text is processed securely. We do not store your personal documents.</string>
+    <string name="faq_a2">Your text is sent over an encrypted connection to be checked. Documents you save are stored in your account so you can open them on your devices, and you can delete them, or your whole account, at any time. Fields marked private, such as passwords, are never read.</string>
     <string name="faq_q3">What languages are supported?</string>
-    <string name="faq_a3">Currently we support English grammar checking. More languages will be added soon.</string>
+    <string name="faq_a3">Yigly checks Tibetan and English, and can translate between them and other languages.</string>
+    <string name="d_err_not_found">This document doesn\'t exist any more.</string>
+    <string name="d_err_load">Couldn\'t open this document. Check your connection and try again.</string>
+    <string name="d_err_save">Couldn\'t save. Your text is still here; try again.</string>
+    <string name="h_err_delete">Couldn\'t delete the document. Try again.</string>
 
     <!-- Bottom Sheet / Assistant Overlay -->
     <string name="writing_assistant">Writing Assistant</string>

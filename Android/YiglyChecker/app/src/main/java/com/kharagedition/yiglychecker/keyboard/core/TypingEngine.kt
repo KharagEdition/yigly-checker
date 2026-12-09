@@ -206,7 +206,13 @@ class TypingEngine(
     }
 
     private fun autocorrectOn(): Boolean =
-        privacy.maySuggest && (settings.getBoolean(KeyboardSettings.Key.AUTOCORRECT) ?: true)
+        privacy.mayAutocorrect && switchOn(KeyboardSettings.Key.AUTOCORRECT)
+
+    /**
+     * A typing switch from the app's keyboard settings; all default to on, as before they existed.
+     * Read on every use, so a change in the app applies the next time a key is pressed.
+     */
+    private fun switchOn(key: String): Boolean = settings.getBoolean(key) ?: true
 
     private fun observeCommit(text: String, context: TypingContext) {
         if (!privacy.mayLearn) return
@@ -300,14 +306,14 @@ class TypingEngine(
             return
         }
 
-        // Double space after a word -> ". ".
+        // Double space after a word -> ". " (unless the user turned it off).
         val before = doc.textBeforeCursor
-        if (before.endsWith(" ") && before.length >= 2) {
+        if (switchOn(KeyboardSettings.Key.DOUBLE_SPACE_PERIOD) && before.endsWith(" ") && before.length >= 2) {
             val previous = before[before.length - 2]
             if (previous.isLetter() || previous.isDigit()) {
                 doc.deleteBackward()
                 doc.insertText(". ")
-                shift = Shift.ONCE
+                if (switchOn(KeyboardSettings.Key.AUTO_CAPITALIZE)) shift = Shift.ONCE
                 return
             }
         }
@@ -329,7 +335,7 @@ class TypingEngine(
             wylieBuffer = wylieBuffer.substring(0, wylieBuffer.length - 1)
             return
         }
-        val undo = undoableAutocorrect
+        val undo = undoableAutocorrect?.takeIf { switchOn(KeyboardSettings.Key.BACKSPACE_UNDOES_AUTOCORRECT) }
         if (undo != null && doc.textBeforeCursor.endsWith(undo.replacement + undo.separator)) {
             // Undo the autocorrection and remember the word the user meant.
             doc.deleteBackward()
@@ -372,7 +378,7 @@ class TypingEngine(
         val doc = document ?: return
         val before = doc.textBeforeCursor
 
-        if (autoCapitalize && script == Script.ENGLISH && page == KeyboardPage.LETTERS && shift != Shift.LOCKED) {
+        if (autoCapitalize && switchOn(KeyboardSettings.Key.AUTO_CAPITALIZE) && script == Script.ENGLISH && page == KeyboardPage.LETTERS && shift != Shift.LOCKED) {
             val trimmed = before.trim { it == ' ' || it == '\t' || it == ' ' }
             val last = trimmed.lastOrNull()
             val sentenceStart = before.isEmpty() || before.endsWith("\n") ||
@@ -380,12 +386,15 @@ class TypingEngine(
             if (sentenceStart) shift = Shift.ONCE
         }
 
-        suggestions = when {
+        val found = when {
             !privacy.maySuggest -> emptyList()
             script == Script.ENGLISH -> english.suggestions(TypingContext.of(before))
             page == KeyboardPage.LETTERS && wylieBuffer.isEmpty() ->
                 tibetan?.suggestions(TibetanText.typingContext(before)) ?: emptyList()
             else -> emptyList()
         }
+        // Where autocorrect is off for the field (no-suggestions flag), no word is marked as the
+        // one space will type.
+        suggestions = if (privacy.mayAutocorrect) found else found.map { if (it.isAutocorrect) it.copy(isAutocorrect = false) else it }
     }
 }

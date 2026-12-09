@@ -215,6 +215,68 @@ final class ProfileTests: XCTestCase {
         XCTAssertNil(summary.resetCaption)
     }
 
+    // AND-IOS-2 / AND-IOS-21: the same cards as Android's planUsage.
+
+    /// A Premium account is unlimited even when the server sends a (fair-use) word limit:
+    /// never "999,999,999 left".
+    func testPremiumWithAWordLimitStillShowsUnlimited() {
+        let quota = Quota(plan: "premium", unlimited: false, words: words(
+            period: "month", used: 300, limit: 999_999_999, maxChars: nil))
+        let summary = PlanSummary(quota: quota, locale: enUS, timeZone: utc)
+        XCTAssertEqual(summary.cards.first?.value, "Unlimited")
+        XCTAssertEqual(summary.cards.last?.value, "5,000", "Premium's characters when the server doesn't say")
+        XCTAssertFalse(summary.cards.contains { $0.value.contains("999") })
+        XCTAssertEqual(summary.actions, [])
+        XCTAssertNil(summary.resetCaption)
+    }
+
+    func testStarterShowsStarter() {
+        let quota = Quota(plan: "starter", words: words(period: "month", used: 0, limit: 200_000, maxChars: nil))
+        let summary = PlanSummary(quota: quota, locale: enUS, timeZone: utc)
+        XCTAssertEqual(summary.plan, .starter)
+        XCTAssertEqual(summary.plan.name, "Starter")
+        XCTAssertEqual(summary.cards.last?.value, "2,000", "Starter's characters when the server doesn't say")
+    }
+
+    func testFreeCharactersDefaultTo500() {
+        let quota = Quota(plan: "free", words: words(used: 0, limit: 5000, maxChars: nil))
+        XCTAssertEqual(PlanSummary(quota: quota, locale: enUS, timeZone: utc).cards.last?.value, "500")
+    }
+
+    /// Wording follows the quota's period, not the plan.
+    func testWordingFollowsThePeriod() {
+        let daily = PlanSummary(quota: Quota(plan: "starter", words: words(period: "day", used: 0, limit: 1000, maxChars: 2000)),
+                                locale: enUS, timeZone: utc)
+        XCTAssertEqual(daily.cards.first?.label, "words left today")
+        XCTAssertEqual(daily.cards.first?.caption, "of 1,000 a day")
+        XCTAssertEqual(daily.resetCaption?.hasPrefix("Resets daily at"), true)
+
+        let monthly = PlanSummary(quota: Quota(plan: "free", words: words(period: "month", used: 0, limit: 1000, maxChars: 500,
+                                                                          resetAt: "2026-12-01T00:00:00.000Z")),
+                                  locale: enUS, timeZone: utc)
+        XCTAssertEqual(monthly.cards.first?.label, "words left this month")
+        XCTAssertEqual(monthly.resetCaption, "Resets on Dec 1")
+    }
+
+    func testLeftIsKeptBetweenZeroAndTheLimit() {
+        let over = WordUsage(period: "day", used: 0, limit: 100, remaining: 500, maxChars: 500, resetAt: nil, isExceeded: false)
+        XCTAssertEqual(PlanSummary(quota: Quota(plan: "free", words: over), locale: enUS, timeZone: utc).cards.first?.value, "100")
+        let under = WordUsage(period: "day", used: 0, limit: 100, remaining: -5, maxChars: 500, resetAt: nil, isExceeded: true)
+        XCTAssertEqual(PlanSummary(quota: Quota(plan: "free", words: under), locale: enUS, timeZone: utc).cards.first?.value, "0")
+    }
+
+    func testUsedUpExtrasShowZeroUntilTheyComeBack() {
+        let extras = WordUsage.Extras(used: 200, limit: 200, remaining: 7, isExceeded: true)
+        let quota = Quota(plan: "free", words: words(used: 0, limit: 5000, maxChars: 500,
+                                                     resetAt: "2026-11-03T00:00:00.000Z", extras: extras))
+        let before = PlanSummary(quota: quota, locale: enUS, timeZone: utc,
+                                 now: ISODate.parse("2026-11-02T12:00:00.000Z")!)
+        XCTAssertEqual(before.cards[1].value, "0")
+        let after = PlanSummary(quota: quota, locale: enUS, timeZone: utc,
+                                now: ISODate.parse("2026-11-03T01:00:00.000Z")!)
+        XCTAssertEqual(after.cards[1].value, "7")
+    }
+
     func testUnknownPlanShowsAsFree() {
         XCTAssertEqual(PlanSummary.Plan("enterprise"), .free)
         XCTAssertEqual(PlanSummary.Plan(nil), .free)

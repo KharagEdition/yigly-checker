@@ -1,6 +1,7 @@
 package com.kharagedition.yiglychecker.presentation.assistant
 
 import androidx.annotation.StringRes
+import com.kharagedition.yiglychecker.assistant.assistantErrorText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
@@ -36,6 +38,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.kharagedition.yiglychecker.R
+import com.kharagedition.yiglychecker.assistant.TextEdit
 import com.kharagedition.yiglychecker.assistant.AssistantController
 import com.kharagedition.yiglychecker.presentation.feedback.FeedbackThumbs
 import com.kharagedition.yiglychecker.assistant.HumanizeVoice
@@ -61,7 +64,7 @@ private fun HumanizeVoice.labelRes(): Int = when (this) {
 @Composable
 fun HumanizeTab(
     controller: AssistantController,
-    onWriteText: (String) -> Unit,
+    onWriteText: (TextEdit) -> Boolean,
     onUpgrade: () -> Unit,
     onOpenProfile: (() -> Unit)?,
     onDone: () -> Unit
@@ -71,12 +74,9 @@ fun HumanizeTab(
     val premium = !state.premiumRequired && controller.isPaidUser()
     val voiceReady = controller.canUseVoice(state.voice)
 
+    val compact = LocalAssistantCompact.current
     Column {
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.alpha(if (premium) 1f else 0.4f)
-        ) {
+        val chips: @Composable () -> Unit = {
             HumanizeVoice.entries.forEach { voice ->
                 VoiceChip(
                     label = stringResource(voice.labelRes()),
@@ -85,6 +85,19 @@ fun HumanizeTab(
                     onClick = { controller.selectVoice(voice) }
                 )
             }
+        }
+        if (compact) {
+            // Landscape: one row that scrolls sideways.
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.alpha(if (premium) 1f else 0.4f).horizontalScroll(rememberScrollState())
+            ) { chips() }
+        } else {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.alpha(if (premium) 1f else 0.4f)
+            ) { chips() }
         }
 
         if (premium && state.voice == HumanizeVoice.MY_VOICE && !voiceReady) {
@@ -106,12 +119,12 @@ fun HumanizeTab(
                 }
             }
         }
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(if (compact) 6.dp else 12.dp))
 
         Box(
             modifier = Modifier
                 .weight(1f, fill = false)
-                .heightIn(min = 72.dp)
+                .heightIn(min = if (compact) 0.dp else 72.dp)
                 .verticalScroll(rememberScrollState())
         ) {
             when {
@@ -126,28 +139,29 @@ fun HumanizeTab(
                 state.error != null -> NoticeCard(
                     icon = Icons.Filled.ErrorOutline,
                     title = stringResource(R.string.a_humanize_error),
-                    body = state.error.orEmpty(),
+                    body = assistantErrorText(state.error),
                     actionLabel = stringResource(R.string.a_retry),
                     onAction = controller::runHumanize
                 )
                 state.loading -> SkeletonCards(1)
                 state.result != null -> ResultCard(selected = true) {
                     val result = state.result.orEmpty()
-                    Text(result, style = resultStyle(result), color = bw.ink)
-                    controller.feedback?.let { feedback ->
-                        FeedbackThumbs(
-                            feedback,
-                            remember(state.origin, state.result) { controller.humanizeTarget() },
-                            modifier = Modifier.align(Alignment.End)
-                        )
-                    }
+                    ResultBody(
+                        text = { m -> Text(result, style = resultStyle(result), color = bw.ink, modifier = m) },
+                        thumbs = { m ->
+                            controller.feedback?.let { feedback ->
+                                FeedbackThumbs(feedback, remember(state.origin, state.result) { controller.humanizeTarget() }, modifier = m)
+                            }
+                        }
+                    )
                 }
                 else -> SheetHint(stringResource(R.string.a_humanize_hint))
             }
         }
 
         if (premium) {
-            Spacer(Modifier.height(10.dp))
+            WriteFailedNote(session)
+            Spacer(Modifier.height(if (compact) 6.dp else 10.dp))
             if (state.result == null || state.loading) {
                 PrimaryButton(
                     text = stringResource(R.string.a_humanize_action),
@@ -164,7 +178,7 @@ fun HumanizeTab(
                     SecondaryButton(stringResource(R.string.a_retry), onClick = controller::runHumanize)
                     PrimaryButton(
                         text = stringResource(R.string.a_use),
-                        onClick = { controller.useHumanized()?.let(onWriteText); onDone() }
+                        onClick = { if (controller.useHumanized(onWriteText) != null) onDone() }
                     )
                 }
             }

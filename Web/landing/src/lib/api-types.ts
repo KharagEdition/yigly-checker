@@ -43,6 +43,42 @@ export interface RefreshTokenResponse {
 export interface GrammarCheckRequest {
   text: string;
   language?: string; // default: "auto"
+  /**
+   * Selection assist (Premium): answer only for this part of `text`, as UTF-16 offsets into it.
+   * Leave it out for a normal check (docs/engineering/SELECTION-ASSIST.md §3).
+   */
+  selection?: { start: number; end: number };
+  /**
+   * Opt-in (whole-text checks only, never with `selection`): when the AI is down the server may answer
+   * with its rules only, marked `fallback: "rules"`. Left out, the server returns the error.
+   */
+  allowRulesFallback?: boolean;
+  /**
+   * Words of the user's personal dictionary that occur in `text` (wordsInText, at most 200): the AI
+   * keeps them as written and the server drops any suggestion that changes them. Left out when none.
+   */
+  dictionary?: string[];
+}
+
+/**
+ * GET/POST /v1/user/dictionary: the account's personal dictionary. Either the whole list
+ * (`full: true`, `words`) or, when the request gave `since` and the server still has the changes, only
+ * what changed since that version (`full: false`, `changes`). An older server sends `{ words, version }`
+ * only: `words` present means the whole list, and no `limit` means keep the one already known.
+ */
+export interface DictionaryList {
+  full?: boolean;
+  /** The whole list (full answers). */
+  words?: string[];
+  /** What changed since the request's `since` (incremental answers): removes, then adds. */
+  changes?: { add: string[]; remove: string[] };
+  version: number;
+  /** How many words the account's list has (may be over `limit` after the plan went down). */
+  count?: number;
+  /** The most words this account's plan allows (free 100, starter 5,000, premium 50,000). */
+  limit?: number;
+  /** POST only: words the server refused, and why (same codes as validateWord, or list_full). */
+  rejected?: { word: string; problem: string }[];
 }
 
 export interface Correction {
@@ -56,6 +92,18 @@ export interface Correction {
   group_id?: string;
 }
 
+/** A place a Tibetan rule is unsure about: nothing was changed; the user picks an option or keeps the text. */
+export interface PossibleIssue {
+  rule_id: string;
+  error_type: Correction["error_type"];
+  original: string;
+  /** Replacements for the span, best first; empty = advice only. */
+  options: string[];
+  start_index: number;
+  end_index: number;
+  explanation: string;
+}
+
 /** v2 analyze response — superset of v1 (same corrections + engine + summary). */
 export interface GrammarCheckResponse {
   original: string;
@@ -66,21 +114,31 @@ export interface GrammarCheckResponse {
   corrections: Correction[];
   correctionGroups?: unknown[];
   suggestions: string[];
+  /** Tibetan only: possible issues found by rules (shown in the "clarity" style). */
+  possibleIssues?: PossibleIssue[];
   meta?: AiMeta;
   /** Which backend engine produced the result (v2 only). */
-  engine?: "languagetool" | "llm+diff";
+  engine?: "languagetool" | "llm+diff" | "rules";
+  /** The AI was down: this is the rules-only answer (nothing charged). Shown like the instant check. */
+  fallback?: "rules";
+  /**
+   * Set with `fallback: "rules"` when the rules answered because Premium's fair-use limit is reached
+   * (not because the AI is down): AI is back at `resetAt`.
+   */
+  fairUse?: { limited: boolean; windowHours: number; resetAt: string | null; message?: string };
   /** Correction counts by error type (v2 only). */
   summary?: {
     total: number;
     byType: Record<Correction["error_type"], number>;
-  };
+  };  /** A ranged check: the range actually used (the selection grown to whole words) and its corrected text. */
+  selection?: { start: number; end: number; original: string; corrected: string };
 }
 
 // --------------------------------------------
 // Tone Types
 // --------------------------------------------
 
-export type ToneType = "formal" | "simple" | "standard" | "longer" | "shorter" | "academic" | "funny";
+export type ToneType = "formal" | "simple" | "standard" | "friendly" | "longer" | "shorter" | "academic" | "funny";
 
 export interface ToneAdjustRequest {
   text: string;
@@ -213,10 +271,24 @@ export interface DocumentInput {
   richContent?: string;
 }
 
+/**
+ * The new plans' meters (GET /v1/user/quota `allowance`), present only while the server's
+ * NEW_PLANS_ENABLED is on. Users see words, syllables and pages, never units.
+ */
+export interface Allowance {
+  plan: Plan;
+  /** true: one allowance for both languages ("or"); false: each language has its own ("and"). */
+  shared: boolean;
+  /** The fullest counter, 0–100. */
+  usedPercent: number;
+  left: { englishWords: number; tibetanSyllables: number; a4Pages: { english: number; tibetan: number } };
+}
+
 export interface QuotaResponse {
   plan?: Plan;
   unlimited?: boolean;
   words?: WordUsage;
+  allowance?: Allowance;
   /** Legacy fields (servers before the switch to words). */
   tier: "free" | "paid";
   used: {
@@ -285,7 +357,7 @@ export interface Me {
   memberSince?: string | null;
 }
 
-export type RewriteStyle = "simple" | "formal" | "standard" | "shorter" | "longer" | "academic" | "funny";
+export type RewriteStyle = "simple" | "formal" | "standard" | "friendly" | "shorter" | "longer" | "academic" | "funny";
 
 export interface ProfilePreferences {
   interfaceLanguage?: "en" | "bo";

@@ -22,6 +22,10 @@ import { configRepository } from './repositories/config.repository';
 import { initCache, closeCache } from './utils/cache';
 import logger, { lifecycleLog } from './utils/logger';
 import { analytics } from './analytics/analytics.service';
+import { safety } from './safety/safety.service';
+import { geo } from './safety/geo';
+import { textCrypto } from './safety/text-crypto';
+import { harperPool } from './modules/grammar/quick.service';
 
 // Eagerly import Firebase so connection errors surface at startup, not on first use
 import './config/firebase';
@@ -97,6 +101,7 @@ async function shutdown(signal: string): Promise<void> {
 
     try {
       await analytics.flush(); // write queued analytics events before exit
+      await safety.flush(); // and queued safety rows
       await Promise.all([closeCache(), firestoreDb.terminate()]);
       logger.info('All connections closed');
       process.exit(0);
@@ -139,6 +144,10 @@ server.listen(PORT, async () => {
   });
 
   await initializeServices();
+  void geo.load(); // IP location / network databases (in memory; missing files = empty fields)
+  if (safety.enabled()) textCrypto.enabled(); // logs once now if SAFETY_TEXT_KEY is missing or invalid
+  // Harper loads in its worker now (about 1.5 s, off the main thread), not on the first user's check.
+  if (env.QUICK_ENGLISH_ENABLED) harperPool().warm();
 });
 
 server.on('error', (err: Error) => {

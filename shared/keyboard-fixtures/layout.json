@@ -311,9 +311,30 @@
       ],
       [
         {
-          "label": "-",
+          "label": "+",
           "action": "text",
-          "text": "-",
+          "text": "+",
+          "width": 1.0,
+          "style": "character"
+        },
+        {
+          "label": "×",
+          "action": "text",
+          "text": "×",
+          "width": 1.0,
+          "style": "character"
+        },
+        {
+          "label": "÷",
+          "action": "text",
+          "text": "÷",
+          "width": 1.0,
+          "style": "character"
+        },
+        {
+          "label": "=",
+          "action": "text",
+          "text": "=",
           "width": 1.0,
           "style": "character"
         },
@@ -321,6 +342,143 @@
           "label": "/",
           "action": "text",
           "text": "/",
+          "width": 1.0,
+          "style": "character"
+        },
+        {
+          "label": "_",
+          "action": "text",
+          "text": "_",
+          "width": 1.0,
+          "style": "character"
+        },
+        {
+          "label": "<",
+          "action": "text",
+          "text": "<",
+          "width": 1.0,
+          "style": "character"
+        },
+        {
+          "label": ">",
+          "action": "text",
+          "text": ">",
+          "width": 1.0,
+          "style": "character"
+        },
+        {
+          "label": "[",
+          "action": "text",
+          "text": "[",
+          "width": 1.0,
+          "style": "character"
+        },
+        {
+          "label": "]",
+          "action": "text",
+          "text": "]",
+          "width": 1.0,
+          "style": "character"
+        }
+      ],
+      [
+        {
+          "label": "!",
+          "action": "text",
+          "text": "!",
+          "width": 1.0,
+          "style": "character"
+        },
+        {
+          "label": "@",
+          "action": "text",
+          "text": "@",
+          "width": 1.0,
+          "style": "character"
+        },
+        {
+          "label": "#",
+          "action": "text",
+          "text": "#",
+          "width": 1.0,
+          "style": "character"
+        },
+        {
+          "label": "$",
+          "action": "text",
+          "text": "$",
+          "width": 1.0,
+          "style": "character"
+        },
+        {
+          "label": "%",
+          "action": "text",
+          "text": "%",
+          "width": 1.0,
+          "style": "character"
+        },
+        {
+          "label": "^",
+          "action": "text",
+          "text": "^",
+          "width": 1.0,
+          "style": "character"
+        },
+        {
+          "label": "&",
+          "action": "text",
+          "text": "&",
+          "width": 1.0,
+          "style": "character"
+        },
+        {
+          "label": "*",
+          "action": "text",
+          "text": "*",
+          "width": 1.0,
+          "style": "character"
+        },
+        {
+          "label": "(",
+          "action": "text",
+          "text": "(",
+          "width": 1.0,
+          "style": "character"
+        },
+        {
+          "label": ")",
+          "action": "text",
+          "text": ")",
+          "width": 1.0,
+          "style": "character"
+        }
+      ],
+      [
+        {
+          "label": "1/2",
+          "action": "page",
+          "page": "symbols",
+          "width": 1.4,
+          "style": "function"
+        },
+        {
+          "label": "-",
+          "action": "text",
+          "text": "-",
+          "width": 1.0,
+          "style": "character"
+        },
+        {
+          "label": "'",
+          "action": "text",
+          "text": "'",
+          "width": 1.0,
+          "style": "character"
+        },
+        {
+          "label": "\"",
+          "action": "text",
+          "text": "\"",
           "width": 1.0,
           "style": "character"
         },
@@ -339,89 +497,17 @@
           "style": "character"
         },
         {
-          "label": "(",
-          "action": "text",
-          "text": "(",
-          "width": 1.0,
-          "style": "character"
-        },
-        {
-          "label": ")",
-          "action": "text",
-          "text": ")",
-          "width": 1.0,
-          "style": "character"
-        },
-        {
-          "label": "$",
-          "action": "text",
-          "text": "$",
-          "width": 1.0,
-          "style": "character"
-        },
-        {
-          "label": "&",
-          "action": "text",
-          "text": "&",
-          "width": 1.0,
-          "style": "character"
-        },
-        {
-          "label": "@",
-          "action": "text",
-          "text": "@",
-          "width": 1.0,
-          "style": "character"
-        },
-        {
-          "label": "\"",
-          "action": "text",
-          "text": "\"",
-          "width": 1.0,
-          "style": "character"
-        }
-      ],
-      [
-        {
-          "label": "#+=",
-          "action": "page",
-          "page": "symbols",
-          "width": 1.4,
-          "style": "function"
-        },
-        {
-          "label": ".",
-          "action": "text",
-          "text": ".",
-          "width": 1.44,
-          "style": "character"
-        },
-        {
           "label": ",",
           "action": "text",
           "text": ",",
-          "width": 1.44,
+          "width": 1.0,
           "style": "character"
         },
         {
           "label": "?",
           "action": "text",
           "text": "?",
-          "width": 1.44,
-          "style": "character"
-        },
-        {
-          "label": "!",
-          "action": "text",
-          "text": "!",
-          "width": 1.44,
-          "style": "character"
-        },
-        {
-          "label": "'",
-          "action": "text",
-          "text": "'",
-          "width": 1.44,
+          "width": 1.0,
           "style": "character"
         },
         {
@@ -454,7 +540,14 @@
         {
           "label": "space",
           "action": "space",
-          "width": 4.5,
+          "width": 3.5,
+          "style": "character"
+        },
+        {
+          "label": ".",
+          "action": "text",
+          "text": ".",
+          "width": 1.0,
           "style": "character"
         },
         {
@@ -468,81 +561,88 @@
     "symbols": [
       [
         {
-          "label": "[",
+          "label": "1",
           "action": "text",
-          "text": "[",
+          "text": "1",
           "width": 1.0,
           "style": "character"
         },
         {
-          "label": "]",
+          "label": "2",
           "action": "text",
-          "text": "]",
+          "text": "2",
           "width": 1.0,
           "style": "character"
         },
         {
-          "label": "{",
+          "label": "3",
           "action": "text",
-          "text": "{",
+          "text": "3",
           "width": 1.0,
           "style": "character"
         },
         {
-          "label": "}",
+          "label": "4",
           "action": "text",
-          "text": "}",
+          "text": "4",
           "width": 1.0,
           "style": "character"
         },
         {
-          "label": "#",
+          "label": "5",
           "action": "text",
-          "text": "#",
+          "text": "5",
           "width": 1.0,
           "style": "character"
         },
         {
-          "label": "%",
+          "label": "6",
           "action": "text",
-          "text": "%",
+          "text": "6",
           "width": 1.0,
           "style": "character"
         },
         {
-          "label": "^",
+          "label": "7",
           "action": "text",
-          "text": "^",
+          "text": "7",
           "width": 1.0,
           "style": "character"
         },
         {
-          "label": "*",
+          "label": "8",
           "action": "text",
-          "text": "*",
+          "text": "8",
           "width": 1.0,
           "style": "character"
         },
         {
-          "label": "+",
+          "label": "9",
           "action": "text",
-          "text": "+",
+          "text": "9",
           "width": 1.0,
           "style": "character"
         },
         {
-          "label": "=",
+          "label": "0",
           "action": "text",
-          "text": "=",
+          "text": "0",
           "width": 1.0,
           "style": "character"
         }
       ],
       [
         {
-          "label": "_",
+          "label": "`",
           "action": "text",
-          "text": "_",
+          "text": "`",
+          "width": 1.0,
+          "style": "character"
+        },
+        {
+          "label": "~",
+          "action": "text",
+          "text": "~",
           "width": 1.0,
           "style": "character"
         },
@@ -561,23 +661,16 @@
           "style": "character"
         },
         {
-          "label": "~",
+          "label": "{",
           "action": "text",
-          "text": "~",
+          "text": "{",
           "width": 1.0,
           "style": "character"
         },
         {
-          "label": "<",
+          "label": "}",
           "action": "text",
-          "text": "<",
-          "width": 1.0,
-          "style": "character"
-        },
-        {
-          "label": ">",
-          "action": "text",
-          "text": ">",
+          "text": "}",
           "width": 1.0,
           "style": "character"
         },
@@ -603,54 +696,140 @@
           "style": "character"
         },
         {
-          "label": "•",
+          "label": "₹",
           "action": "text",
-          "text": "•",
+          "text": "₹",
           "width": 1.0,
           "style": "character"
         }
       ],
       [
         {
-          "label": "123",
+          "label": "°",
+          "action": "text",
+          "text": "°",
+          "width": 1.0,
+          "style": "character"
+        },
+        {
+          "label": "•",
+          "action": "text",
+          "text": "•",
+          "width": 1.0,
+          "style": "character"
+        },
+        {
+          "label": "○",
+          "action": "text",
+          "text": "○",
+          "width": 1.0,
+          "style": "character"
+        },
+        {
+          "label": "●",
+          "action": "text",
+          "text": "●",
+          "width": 1.0,
+          "style": "character"
+        },
+        {
+          "label": "□",
+          "action": "text",
+          "text": "□",
+          "width": 1.0,
+          "style": "character"
+        },
+        {
+          "label": "■",
+          "action": "text",
+          "text": "■",
+          "width": 1.0,
+          "style": "character"
+        },
+        {
+          "label": "♤",
+          "action": "text",
+          "text": "♤",
+          "width": 1.0,
+          "style": "character"
+        },
+        {
+          "label": "♡",
+          "action": "text",
+          "text": "♡",
+          "width": 1.0,
+          "style": "character"
+        },
+        {
+          "label": "◇",
+          "action": "text",
+          "text": "◇",
+          "width": 1.0,
+          "style": "character"
+        },
+        {
+          "label": "♧",
+          "action": "text",
+          "text": "♧",
+          "width": 1.0,
+          "style": "character"
+        }
+      ],
+      [
+        {
+          "label": "2/2",
           "action": "page",
           "page": "numbers",
           "width": 1.4,
           "style": "function"
         },
         {
-          "label": ".",
+          "label": "☆",
           "action": "text",
-          "text": ".",
-          "width": 1.44,
+          "text": "☆",
+          "width": 1.0,
           "style": "character"
         },
         {
-          "label": ",",
+          "label": "▪",
           "action": "text",
-          "text": ",",
-          "width": 1.44,
+          "text": "▪",
+          "width": 1.0,
           "style": "character"
         },
         {
-          "label": "?",
+          "label": "¤",
           "action": "text",
-          "text": "?",
-          "width": 1.44,
+          "text": "¤",
+          "width": 1.0,
           "style": "character"
         },
         {
-          "label": "!",
+          "label": "«",
           "action": "text",
-          "text": "!",
-          "width": 1.44,
+          "text": "«",
+          "width": 1.0,
           "style": "character"
         },
         {
-          "label": "'",
+          "label": "»",
           "action": "text",
-          "text": "'",
-          "width": 1.44,
+          "text": "»",
+          "width": 1.0,
+          "style": "character"
+        },
+        {
+          "label": "¡",
+          "action": "text",
+          "text": "¡",
+          "width": 1.0,
+          "style": "character"
+        },
+        {
+          "label": "¿",
+          "action": "text",
+          "text": "¿",
+          "width": 1.0,
           "style": "character"
         },
         {
@@ -683,7 +862,14 @@
         {
           "label": "space",
           "action": "space",
-          "width": 4.5,
+          "width": 3.5,
+          "style": "character"
+        },
+        {
+          "label": ".",
+          "action": "text",
+          "text": ".",
+          "width": 1.0,
           "style": "character"
         },
         {

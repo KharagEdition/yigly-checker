@@ -63,7 +63,7 @@ Saved to the account (`preferences` in the profile), so they follow the user to 
 | Setting | Control | `preferences.` | Default |
 |---|---|---|---|
 | Interface language | chips English / བོད་ཡིག | `interfaceLanguage`: en, bo | device language |
-| Default Rewrite style | select | `rewriteStyle`: simple, formal, standard, shorter, longer, academic, funny | simple |
+| Default Rewrite style | select | `rewriteStyle`: simple, formal, standard, friendly, shorter, longer, academic, funny | simple |
 | Translate to | select | `translateTo`: lower-case English name ("tibetan") | tibetan (english if the text is Tibetan) |
 | Check while I type | switch | `autoCheck` | on |
 | My voice (Humanize) | multi-line text, "{n} / 1,500 · at least 50 characters · Premium" | `voiceSample` (≤ 1,500) | empty |
@@ -76,7 +76,10 @@ Each app must **apply** these: open Rewrite on `rewriteStyle`, Translate on `tra
   - "Research on Tibetan writing" — `research` — "Let us use corrections you accept (without your name) to make Tibetan checks better."
   - "News and offers by email" — `marketing` — "A few emails a year. Unsubscribe any time."
 - Your devices: Web / Android / iPhone (show "this device"; others "—" until the server tracks devices).
-- Download my data, Delete account: until the server supports them, both open an email to support@yiglychecker.com with the subject filled in ("Data export request" / "Account deletion request"). Say so in a one-line hint.
+- Download my data: until the server supports it, opens an email to support@yiglychecker.com with the subject filled in ("Data export request"). Say so in a one-line hint.
+- Delete account:
+  - Web: the button goes to the public page `/delete-account`. There the user types DELETE, signs in again (Google popup, or the password for an email account) and the account is erased at once by `DELETE /v1/user`. The page also explains what is deleted and kept, and gives email to support@yiglychecker.com ("Account deletion request") as the fallback.
+  - Android and iOS: until the apps call `DELETE /v1/user`, the button opens that email, and users can delete the account themselves on the web page.
 
 ## Behaviour
 - Never block the screen while saving; save each change on its own and show the result in the section header. On failure: "Couldn't save — check your connection" and keep the user's value.

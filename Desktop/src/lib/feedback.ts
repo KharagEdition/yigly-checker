@@ -3,7 +3,9 @@
 // (docs/design/FEEDBACK-AND-TRACKING.md, Part 1):
 //  - 👍 sends at once; 👎 opens the form; closing it without Send still sends the bare 👎.
 //  - Once a check has a rating, the pair stays filled and does nothing more.
-//  - The check report needs a comment and pre-fills "What should it be?" with the text.
+//  - The check report needs a comment and pre-fills "What should it be?" with the checked text.
+//  - Desktop: the text sent is only the part the check sent (a long document is checked around the
+//    caret), and 👍 shows the same notice as 👎 before anything is sent.
 
 import type { Card, SessionState, SuggestionReport } from "./types";
 
@@ -11,19 +13,13 @@ export type FeedbackIssue = "wrong_correction" | "missed_error" | "changed_meani
 export type Entry = "thumbs_down" | "suggestion" | "check";
 
 export const MAX_COMMENT = 2000;
+
 const MAX_INPUT = 10_000;
 const MAX_OUTPUT = 20_000;
 
 export const GRAMMAR_ISSUES: FeedbackIssue[] = ["wrong_correction", "missed_error", "changed_meaning", "bad_tibetan", "too_slow", "other"];
 
-export const ISSUE_LABEL: Record<FeedbackIssue, string> = {
-  wrong_correction: "Wrong correction",
-  missed_error: "Missed a mistake",
-  changed_meaning: "Changed my meaning",
-  bad_tibetan: "Tibetan spelling / grammar is wrong",
-  too_slow: "Too slow",
-  other: "Other",
-};
+// The chips' names are in lib/i18n.tsx ("fb.issue.<id>").
 
 export interface Draft {
   entry: Entry;
@@ -42,7 +38,7 @@ export function openDraft(entry: Entry, session: SessionState, card?: Card): Dra
     card,
     issues: entry === "suggestion" ? ["wrong_correction"] : [],
     comment: "",
-    expected: entry === "check" ? session.text.slice(0, MAX_OUTPUT) : "",
+    expected: entry === "check" ? (session.checkedPart ?? "").slice(0, MAX_OUTPUT) : "",
     sending: false,
     failed: false,
   };
@@ -67,9 +63,9 @@ export function toggleIssue(d: Draft, issue: FeedbackIssue): Draft {
   return { ...d, issues, failed: false };
 }
 
-/** The pending fixes as text, the "output" of the check (as on the web). */
+/** The AI's pending fixes as text, the "output" of the check (as on the web): instant (rules) fixes are left out. */
 export function outputText(cards: Card[]): string {
-  return cards.map((c) => `${c.type}: "${c.original}" → "${c.replacement}"`).join("\n") || "(no suggestions)";
+  return cards.filter((c) => !c.basic).map((c) => `${c.type}: "${c.original}" → "${c.replacement}"`).join("\n") || "(no suggestions)";
 }
 
 /** The body of POST /v1/feedback (the Rust side adds platform, anonId and appVersion). */
@@ -85,7 +81,8 @@ export function payload(
     requestId: session.requestId ?? undefined,
     model: session.model ?? undefined,
     provider: session.provider ?? undefined,
-    inputText: session.text.slice(0, MAX_INPUT),
+    // Only the part Yigly checked (what the server already saw), never the rest of the field.
+    inputText: session.checkedPart?.slice(0, MAX_INPUT),
     outputText: outputText(cards).slice(0, MAX_OUTPUT),
     rating: rating ?? undefined,
   };

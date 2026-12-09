@@ -7,11 +7,11 @@ import { aiRequestLimiter } from '../../utils/concurrency';
 import { detectLanguage, languageForRouting } from '../../utils/language.detector';
 import { detectGibberish } from '../../utils/gibberish-detector';
 import { toneOutputSchema } from '../../utils/ai-output';
-import { canonicalLanguage } from '../../utils/language-names';
+import { canonicalLanguage, languageName } from '../../utils/language-names';
 import { AppError } from '../../middleware/error.middleware';
 import logger from '../../utils/logger';
 import { tokenQuotaRepository } from '../../repositories/token-quota.repository';
-import { TONE_SYSTEM_PROMPT, TONE_HUMAN_TEMPLATE } from './tone.prompt';
+import { buildToneSystemPrompt, TONE_HUMAN_TEMPLATE } from './tone.prompt';
 import type { ToneAdjustDto } from './tone.schema';
 import type { AiMeta } from '../../types';
 
@@ -25,10 +25,23 @@ export interface ToneAdjustResult {
 
 const parser = new JsonOutputParser();
 
-const promptTemplate = ChatPromptTemplate.fromMessages([
-  ['system', TONE_SYSTEM_PROMPT],
-  ['human', TONE_HUMAN_TEMPLATE],
-]);
+/**
+ * One template per (language, tone): only the requested tone's instructions are sent. The set is
+ * small and fixed (known language codes x 7 tones), so templates are built once and kept.
+ */
+const promptTemplates = new Map<string, ChatPromptTemplate>();
+function promptTemplateFor(language: string, tone: ToneAdjustDto['tone']): ChatPromptTemplate {
+  const key = `${language}|${tone}`;
+  let template = promptTemplates.get(key);
+  if (!template) {
+    template = ChatPromptTemplate.fromMessages([
+      ['system', buildToneSystemPrompt(language, tone)],
+      ['human', TONE_HUMAN_TEMPLATE],
+    ]);
+    promptTemplates.set(key, template);
+  }
+  return template;
+}
 
 export const toneService = {
   async adjust(
@@ -37,6 +50,8 @@ export const toneService = {
     tokenTracking?: { uid: string; reservationId: string; dateKey: string; estimatedTokens: number },
   ): Promise<ToneAdjustResult> {
     // Sanitize input
+    // The AI time budget counts from here, so waiting for a free AI slot is not added on top (API-4).
+    const arrivedAt = Date.now();
     const sanitizedText = sanitizeForAi(dto.text, 5000);
 
     // Check for gibberish/unintelligible input before processing
@@ -76,11 +91,12 @@ export const toneService = {
         const startTime = Date.now();
 
         // Build messages — pass detected language explicitly so the model cannot guess wrong
-        const messages = await promptTemplate.formatMessages({
+        // The model gets the language by name ("English", "Tibetan"), not as a code.
+        const messages = await promptTemplateFor(detectedLang, dto.tone).formatMessages({
           text: sanitizedText,
           tone: dto.tone,
           variations: String(dto.variations),
-          language: detectedLang,
+          language: languageName(detectedLang),
         });
 
         // Which model answered (the English chain may fall back to a later model).
@@ -88,6 +104,7 @@ export const toneService = {
 
         // Execute AI call with token tracking if provided
         const rawResponse = await executeAiCall({
+          startedAt: arrivedAt,
           service: 'tone',
           messages,
           textLength: sanitizedText.length,

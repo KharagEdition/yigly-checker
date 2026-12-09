@@ -1,0 +1,2189 @@
+{
+ "run": "tib-4way-melong-2026-11-14",
+ "models": {
+  "deepseek/deepseek-v4.1-flash-1017": {
+   "reviewed": {
+    "rows": [
+     {
+      "config": "Rules only",
+      "cases": 410,
+      "exact": 74.1,
+      "found": 83.5,
+      "foundOrFlagged": 93.2,
+      "precision": 95.6,
+      "harm": 0,
+      "clean": 39,
+      "flagsOnClean": 1,
+      "failed": 0
+     },
+     {
+      "config": "AI only",
+      "cases": 410,
+      "exact": 51.7,
+      "found": 66.9,
+      "foundOrFlagged": 66.9,
+      "precision": 94.3,
+      "harm": 2,
+      "clean": 39,
+      "flagsOnClean": 0,
+      "failed": 0
+     },
+     {
+      "config": "AI, then rules",
+      "cases": 410,
+      "exact": 81,
+      "found": 91.9,
+      "foundOrFlagged": 95,
+      "precision": 97.3,
+      "harm": 1,
+      "clean": 39,
+      "flagsOnClean": 1,
+      "failed": 0
+     },
+     {
+      "config": "Rules, then AI",
+      "cases": 410,
+      "exact": 80.5,
+      "found": 91.6,
+      "foundOrFlagged": 91.6,
+      "precision": 97,
+      "harm": 4,
+      "clean": 39,
+      "flagsOnClean": 0,
+      "failed": 0
+     },
+     {
+      "config": "Rules, then AI, then rules",
+      "cases": 410,
+      "exact": 82,
+      "found": 92.3,
+      "foundOrFlagged": 95.7,
+      "precision": 97,
+      "harm": 2,
+      "clean": 39,
+      "flagsOnClean": 1,
+      "failed": 0
+     }
+    ],
+    "bySub": {
+     "genitive_allomorph": {
+      "Rules only": {
+       "n": 131,
+       "fixed": 130,
+       "flagged": 0
+      },
+      "AI only": {
+       "n": 131,
+       "fixed": 108,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 131,
+       "fixed": 131,
+       "flagged": 0
+      },
+      "Rules, then AI": {
+       "n": 131,
+       "fixed": 131,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 131,
+       "fixed": 131,
+       "flagged": 0
+      }
+     },
+     "ergative_allomorph": {
+      "Rules only": {
+       "n": 131,
+       "fixed": 131,
+       "flagged": 0
+      },
+      "AI only": {
+       "n": 131,
+       "fixed": 124,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 131,
+       "fixed": 130,
+       "flagged": 0
+      },
+      "Rules, then AI": {
+       "n": 131,
+       "fixed": 131,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 131,
+       "fixed": 131,
+       "flagged": 0
+      }
+     },
+     "honorific_mismatch": {
+      "Rules only": {
+       "n": 89,
+       "fixed": 37,
+       "flagged": 38
+      },
+      "AI only": {
+       "n": 89,
+       "fixed": 52,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 89,
+       "fixed": 62,
+       "flagged": 17
+      },
+      "Rules, then AI": {
+       "n": 89,
+       "fixed": 59,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 89,
+       "fixed": 59,
+       "flagged": 19
+      }
+     },
+     "ladon_allomorph": {
+      "Rules only": {
+       "n": 108,
+       "fixed": 108,
+       "flagged": 0
+      },
+      "AI only": {
+       "n": 108,
+       "fixed": 63,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 108,
+       "fixed": 103,
+       "flagged": 0
+      },
+      "Rules, then AI": {
+       "n": 108,
+       "fixed": 108,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 108,
+       "fixed": 108,
+       "flagged": 0
+      }
+     },
+     "spelling": {
+      "Rules only": {
+       "n": 41,
+       "fixed": 30,
+       "flagged": 2
+      },
+      "AI only": {
+       "n": 41,
+       "fixed": 13,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 41,
+       "fixed": 31,
+       "flagged": 1
+      },
+      "Rules, then AI": {
+       "n": 41,
+       "fixed": 31,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 41,
+       "fixed": 31,
+       "flagged": 1
+      }
+     },
+     "missing_ergative": {
+      "Rules only": {
+       "n": 73,
+       "fixed": 5,
+       "flagged": 40
+      },
+      "AI only": {
+       "n": 73,
+       "fixed": 52,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 73,
+       "fixed": 53,
+       "flagged": 9
+      },
+      "Rules, then AI": {
+       "n": 73,
+       "fixed": 53,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 73,
+       "fixed": 53,
+       "flagged": 9
+      }
+     },
+     "final_particle": {
+      "Rules only": {
+       "n": 43,
+       "fixed": 41,
+       "flagged": 0
+      },
+      "AI only": {
+       "n": 43,
+       "fixed": 3,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 43,
+       "fixed": 41,
+       "flagged": 0
+      },
+      "Rules, then AI": {
+       "n": 43,
+       "fixed": 41,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 43,
+       "fixed": 41,
+       "flagged": 0
+      }
+     },
+     "missing_tsheg": {
+      "Rules only": {
+       "n": 102,
+       "fixed": 97,
+       "flagged": 1
+      },
+      "AI only": {
+       "n": 102,
+       "fixed": 95,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 102,
+       "fixed": 97,
+       "flagged": 0
+      },
+      "Rules, then AI": {
+       "n": 102,
+       "fixed": 98,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 102,
+       "fixed": 98,
+       "flagged": 0
+      }
+     },
+     "shad_tsheg": {
+      "Rules only": {
+       "n": 56,
+       "fixed": 53,
+       "flagged": 3
+      },
+      "AI only": {
+       "n": 56,
+       "fixed": 49,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 56,
+       "fixed": 56,
+       "flagged": 0
+      },
+      "Rules, then AI": {
+       "n": 56,
+       "fixed": 50,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 56,
+       "fixed": 56,
+       "flagged": 0
+      }
+     },
+     "connective_allomorph": {
+      "Rules only": {
+       "n": 43,
+       "fixed": 43,
+       "flagged": 0
+      },
+      "AI only": {
+       "n": 43,
+       "fixed": 7,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 43,
+       "fixed": 43,
+       "flagged": 0
+      },
+      "Rules, then AI": {
+       "n": 43,
+       "fixed": 43,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 43,
+       "fixed": 43,
+       "flagged": 0
+      }
+     },
+     "concessive_allomorph": {
+      "Rules only": {
+       "n": 42,
+       "fixed": 42,
+       "flagged": 0
+      },
+      "AI only": {
+       "n": 42,
+       "fixed": 9,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 42,
+       "fixed": 42,
+       "flagged": 0
+      },
+      "Rules, then AI": {
+       "n": 42,
+       "fixed": 42,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 42,
+       "fixed": 42,
+       "flagged": 0
+      }
+     }
+    }
+   },
+   "all": {
+    "rows": [
+     {
+      "config": "Rules only",
+      "cases": 410,
+      "exact": 74.1,
+      "found": 83.5,
+      "foundOrFlagged": 93.2,
+      "precision": 95.6,
+      "harm": 0,
+      "clean": 39,
+      "flagsOnClean": 1,
+      "failed": 0
+     },
+     {
+      "config": "AI only",
+      "cases": 410,
+      "exact": 51.7,
+      "found": 66.9,
+      "foundOrFlagged": 66.9,
+      "precision": 94.3,
+      "harm": 2,
+      "clean": 39,
+      "flagsOnClean": 0,
+      "failed": 0
+     },
+     {
+      "config": "AI, then rules",
+      "cases": 410,
+      "exact": 81,
+      "found": 91.9,
+      "foundOrFlagged": 95,
+      "precision": 97.3,
+      "harm": 1,
+      "clean": 39,
+      "flagsOnClean": 1,
+      "failed": 0
+     },
+     {
+      "config": "Rules, then AI",
+      "cases": 410,
+      "exact": 80.5,
+      "found": 91.6,
+      "foundOrFlagged": 91.6,
+      "precision": 97,
+      "harm": 4,
+      "clean": 39,
+      "flagsOnClean": 0,
+      "failed": 0
+     },
+     {
+      "config": "Rules, then AI, then rules",
+      "cases": 410,
+      "exact": 82,
+      "found": 92.3,
+      "foundOrFlagged": 95.7,
+      "precision": 97,
+      "harm": 2,
+      "clean": 39,
+      "flagsOnClean": 1,
+      "failed": 0
+     }
+    ],
+    "bySub": {
+     "genitive_allomorph": {
+      "Rules only": {
+       "n": 131,
+       "fixed": 130,
+       "flagged": 0
+      },
+      "AI only": {
+       "n": 131,
+       "fixed": 108,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 131,
+       "fixed": 131,
+       "flagged": 0
+      },
+      "Rules, then AI": {
+       "n": 131,
+       "fixed": 131,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 131,
+       "fixed": 131,
+       "flagged": 0
+      }
+     },
+     "ergative_allomorph": {
+      "Rules only": {
+       "n": 131,
+       "fixed": 131,
+       "flagged": 0
+      },
+      "AI only": {
+       "n": 131,
+       "fixed": 124,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 131,
+       "fixed": 130,
+       "flagged": 0
+      },
+      "Rules, then AI": {
+       "n": 131,
+       "fixed": 131,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 131,
+       "fixed": 131,
+       "flagged": 0
+      }
+     },
+     "honorific_mismatch": {
+      "Rules only": {
+       "n": 89,
+       "fixed": 37,
+       "flagged": 38
+      },
+      "AI only": {
+       "n": 89,
+       "fixed": 52,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 89,
+       "fixed": 62,
+       "flagged": 17
+      },
+      "Rules, then AI": {
+       "n": 89,
+       "fixed": 59,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 89,
+       "fixed": 59,
+       "flagged": 19
+      }
+     },
+     "ladon_allomorph": {
+      "Rules only": {
+       "n": 108,
+       "fixed": 108,
+       "flagged": 0
+      },
+      "AI only": {
+       "n": 108,
+       "fixed": 63,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 108,
+       "fixed": 103,
+       "flagged": 0
+      },
+      "Rules, then AI": {
+       "n": 108,
+       "fixed": 108,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 108,
+       "fixed": 108,
+       "flagged": 0
+      }
+     },
+     "spelling": {
+      "Rules only": {
+       "n": 41,
+       "fixed": 30,
+       "flagged": 2
+      },
+      "AI only": {
+       "n": 41,
+       "fixed": 13,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 41,
+       "fixed": 31,
+       "flagged": 1
+      },
+      "Rules, then AI": {
+       "n": 41,
+       "fixed": 31,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 41,
+       "fixed": 31,
+       "flagged": 1
+      }
+     },
+     "missing_ergative": {
+      "Rules only": {
+       "n": 73,
+       "fixed": 5,
+       "flagged": 40
+      },
+      "AI only": {
+       "n": 73,
+       "fixed": 52,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 73,
+       "fixed": 53,
+       "flagged": 9
+      },
+      "Rules, then AI": {
+       "n": 73,
+       "fixed": 53,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 73,
+       "fixed": 53,
+       "flagged": 9
+      }
+     },
+     "final_particle": {
+      "Rules only": {
+       "n": 43,
+       "fixed": 41,
+       "flagged": 0
+      },
+      "AI only": {
+       "n": 43,
+       "fixed": 3,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 43,
+       "fixed": 41,
+       "flagged": 0
+      },
+      "Rules, then AI": {
+       "n": 43,
+       "fixed": 41,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 43,
+       "fixed": 41,
+       "flagged": 0
+      }
+     },
+     "missing_tsheg": {
+      "Rules only": {
+       "n": 102,
+       "fixed": 97,
+       "flagged": 1
+      },
+      "AI only": {
+       "n": 102,
+       "fixed": 95,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 102,
+       "fixed": 97,
+       "flagged": 0
+      },
+      "Rules, then AI": {
+       "n": 102,
+       "fixed": 98,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 102,
+       "fixed": 98,
+       "flagged": 0
+      }
+     },
+     "shad_tsheg": {
+      "Rules only": {
+       "n": 56,
+       "fixed": 53,
+       "flagged": 3
+      },
+      "AI only": {
+       "n": 56,
+       "fixed": 49,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 56,
+       "fixed": 56,
+       "flagged": 0
+      },
+      "Rules, then AI": {
+       "n": 56,
+       "fixed": 50,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 56,
+       "fixed": 56,
+       "flagged": 0
+      }
+     },
+     "connective_allomorph": {
+      "Rules only": {
+       "n": 43,
+       "fixed": 43,
+       "flagged": 0
+      },
+      "AI only": {
+       "n": 43,
+       "fixed": 7,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 43,
+       "fixed": 43,
+       "flagged": 0
+      },
+      "Rules, then AI": {
+       "n": 43,
+       "fixed": 43,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 43,
+       "fixed": 43,
+       "flagged": 0
+      }
+     },
+     "concessive_allomorph": {
+      "Rules only": {
+       "n": 42,
+       "fixed": 42,
+       "flagged": 0
+      },
+      "AI only": {
+       "n": 42,
+       "fixed": 9,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 42,
+       "fixed": 42,
+       "flagged": 0
+      },
+      "Rules, then AI": {
+       "n": 42,
+       "fixed": 42,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 42,
+       "fixed": 42,
+       "flagged": 0
+      }
+     }
+    }
+   }
+  },
+  "melong-2.5": {
+   "reviewed": {
+    "rows": [
+     {
+      "config": "Rules only",
+      "cases": 410,
+      "exact": 74.1,
+      "found": 83.5,
+      "foundOrFlagged": 93.2,
+      "precision": 95.6,
+      "harm": 0,
+      "clean": 39,
+      "flagsOnClean": 1,
+      "failed": 0
+     },
+     {
+      "config": "AI only",
+      "cases": 410,
+      "exact": 53.2,
+      "found": 79,
+      "foundOrFlagged": 79,
+      "precision": 92.2,
+      "harm": 12,
+      "clean": 39,
+      "flagsOnClean": 0,
+      "failed": 0
+     },
+     {
+      "config": "AI, then rules",
+      "cases": 410,
+      "exact": 60,
+      "found": 85,
+      "foundOrFlagged": 88.6,
+      "precision": 92.9,
+      "harm": 12,
+      "clean": 39,
+      "flagsOnClean": 0,
+      "failed": 0
+     },
+     {
+      "config": "Rules, then AI",
+      "cases": 410,
+      "exact": 0,
+      "found": 0,
+      "foundOrFlagged": 0,
+      "precision": 0,
+      "harm": 0,
+      "clean": 39,
+      "flagsOnClean": 0,
+      "failed": 410
+     },
+     {
+      "config": "Rules, then AI, then rules",
+      "cases": 410,
+      "exact": 0,
+      "found": 0,
+      "foundOrFlagged": 0,
+      "precision": 0,
+      "harm": 0,
+      "clean": 39,
+      "flagsOnClean": 0,
+      "failed": 410
+     }
+    ],
+    "bySub": {
+     "genitive_allomorph": {
+      "Rules only": {
+       "n": 131,
+       "fixed": 130,
+       "flagged": 0
+      },
+      "AI only": {
+       "n": 131,
+       "fixed": 119,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 131,
+       "fixed": 121,
+       "flagged": 0
+      },
+      "Rules, then AI": {
+       "n": 131,
+       "fixed": 0,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 131,
+       "fixed": 0,
+       "flagged": 0
+      }
+     },
+     "ergative_allomorph": {
+      "Rules only": {
+       "n": 131,
+       "fixed": 131,
+       "flagged": 0
+      },
+      "AI only": {
+       "n": 131,
+       "fixed": 108,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 131,
+       "fixed": 114,
+       "flagged": 0
+      },
+      "Rules, then AI": {
+       "n": 131,
+       "fixed": 0,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 131,
+       "fixed": 0,
+       "flagged": 0
+      }
+     },
+     "honorific_mismatch": {
+      "Rules only": {
+       "n": 89,
+       "fixed": 37,
+       "flagged": 38
+      },
+      "AI only": {
+       "n": 89,
+       "fixed": 60,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 89,
+       "fixed": 63,
+       "flagged": 16
+      },
+      "Rules, then AI": {
+       "n": 89,
+       "fixed": 0,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 89,
+       "fixed": 0,
+       "flagged": 0
+      }
+     },
+     "ladon_allomorph": {
+      "Rules only": {
+       "n": 108,
+       "fixed": 108,
+       "flagged": 0
+      },
+      "AI only": {
+       "n": 108,
+       "fixed": 91,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 108,
+       "fixed": 93,
+       "flagged": 0
+      },
+      "Rules, then AI": {
+       "n": 108,
+       "fixed": 0,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 108,
+       "fixed": 0,
+       "flagged": 0
+      }
+     },
+     "spelling": {
+      "Rules only": {
+       "n": 41,
+       "fixed": 30,
+       "flagged": 2
+      },
+      "AI only": {
+       "n": 41,
+       "fixed": 30,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 41,
+       "fixed": 31,
+       "flagged": 1
+      },
+      "Rules, then AI": {
+       "n": 41,
+       "fixed": 0,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 41,
+       "fixed": 0,
+       "flagged": 0
+      }
+     },
+     "missing_ergative": {
+      "Rules only": {
+       "n": 73,
+       "fixed": 5,
+       "flagged": 40
+      },
+      "AI only": {
+       "n": 73,
+       "fixed": 34,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 73,
+       "fixed": 38,
+       "flagged": 14
+      },
+      "Rules, then AI": {
+       "n": 73,
+       "fixed": 0,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 73,
+       "fixed": 0,
+       "flagged": 0
+      }
+     },
+     "final_particle": {
+      "Rules only": {
+       "n": 43,
+       "fixed": 41,
+       "flagged": 0
+      },
+      "AI only": {
+       "n": 43,
+       "fixed": 29,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 43,
+       "fixed": 37,
+       "flagged": 0
+      },
+      "Rules, then AI": {
+       "n": 43,
+       "fixed": 0,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 43,
+       "fixed": 0,
+       "flagged": 0
+      }
+     },
+     "missing_tsheg": {
+      "Rules only": {
+       "n": 102,
+       "fixed": 97,
+       "flagged": 1
+      },
+      "AI only": {
+       "n": 102,
+       "fixed": 97,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 102,
+       "fixed": 98,
+       "flagged": 0
+      },
+      "Rules, then AI": {
+       "n": 102,
+       "fixed": 0,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 102,
+       "fixed": 0,
+       "flagged": 0
+      }
+     },
+     "shad_tsheg": {
+      "Rules only": {
+       "n": 56,
+       "fixed": 53,
+       "flagged": 3
+      },
+      "AI only": {
+       "n": 56,
+       "fixed": 41,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 56,
+       "fixed": 51,
+       "flagged": 0
+      },
+      "Rules, then AI": {
+       "n": 56,
+       "fixed": 0,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 56,
+       "fixed": 0,
+       "flagged": 0
+      }
+     },
+     "connective_allomorph": {
+      "Rules only": {
+       "n": 43,
+       "fixed": 43,
+       "flagged": 0
+      },
+      "AI only": {
+       "n": 43,
+       "fixed": 38,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 43,
+       "fixed": 43,
+       "flagged": 0
+      },
+      "Rules, then AI": {
+       "n": 43,
+       "fixed": 0,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 43,
+       "fixed": 0,
+       "flagged": 0
+      }
+     },
+     "concessive_allomorph": {
+      "Rules only": {
+       "n": 42,
+       "fixed": 42,
+       "flagged": 0
+      },
+      "AI only": {
+       "n": 42,
+       "fixed": 32,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 42,
+       "fixed": 41,
+       "flagged": 0
+      },
+      "Rules, then AI": {
+       "n": 42,
+       "fixed": 0,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 42,
+       "fixed": 0,
+       "flagged": 0
+      }
+     }
+    }
+   },
+   "all": {
+    "rows": [
+     {
+      "config": "Rules only",
+      "cases": 410,
+      "exact": 74.1,
+      "found": 83.5,
+      "foundOrFlagged": 93.2,
+      "precision": 95.6,
+      "harm": 0,
+      "clean": 39,
+      "flagsOnClean": 1,
+      "failed": 0
+     },
+     {
+      "config": "AI only",
+      "cases": 410,
+      "exact": 53.2,
+      "found": 79,
+      "foundOrFlagged": 79,
+      "precision": 92.2,
+      "harm": 12,
+      "clean": 39,
+      "flagsOnClean": 0,
+      "failed": 0
+     },
+     {
+      "config": "AI, then rules",
+      "cases": 410,
+      "exact": 60,
+      "found": 85,
+      "foundOrFlagged": 88.6,
+      "precision": 92.9,
+      "harm": 12,
+      "clean": 39,
+      "flagsOnClean": 0,
+      "failed": 0
+     },
+     {
+      "config": "Rules, then AI",
+      "cases": 410,
+      "exact": 0,
+      "found": 0,
+      "foundOrFlagged": 0,
+      "precision": 0,
+      "harm": 0,
+      "clean": 39,
+      "flagsOnClean": 0,
+      "failed": 410
+     },
+     {
+      "config": "Rules, then AI, then rules",
+      "cases": 410,
+      "exact": 0,
+      "found": 0,
+      "foundOrFlagged": 0,
+      "precision": 0,
+      "harm": 0,
+      "clean": 39,
+      "flagsOnClean": 0,
+      "failed": 410
+     }
+    ],
+    "bySub": {
+     "genitive_allomorph": {
+      "Rules only": {
+       "n": 131,
+       "fixed": 130,
+       "flagged": 0
+      },
+      "AI only": {
+       "n": 131,
+       "fixed": 119,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 131,
+       "fixed": 121,
+       "flagged": 0
+      },
+      "Rules, then AI": {
+       "n": 131,
+       "fixed": 0,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 131,
+       "fixed": 0,
+       "flagged": 0
+      }
+     },
+     "ergative_allomorph": {
+      "Rules only": {
+       "n": 131,
+       "fixed": 131,
+       "flagged": 0
+      },
+      "AI only": {
+       "n": 131,
+       "fixed": 108,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 131,
+       "fixed": 114,
+       "flagged": 0
+      },
+      "Rules, then AI": {
+       "n": 131,
+       "fixed": 0,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 131,
+       "fixed": 0,
+       "flagged": 0
+      }
+     },
+     "honorific_mismatch": {
+      "Rules only": {
+       "n": 89,
+       "fixed": 37,
+       "flagged": 38
+      },
+      "AI only": {
+       "n": 89,
+       "fixed": 60,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 89,
+       "fixed": 63,
+       "flagged": 16
+      },
+      "Rules, then AI": {
+       "n": 89,
+       "fixed": 0,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 89,
+       "fixed": 0,
+       "flagged": 0
+      }
+     },
+     "ladon_allomorph": {
+      "Rules only": {
+       "n": 108,
+       "fixed": 108,
+       "flagged": 0
+      },
+      "AI only": {
+       "n": 108,
+       "fixed": 91,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 108,
+       "fixed": 93,
+       "flagged": 0
+      },
+      "Rules, then AI": {
+       "n": 108,
+       "fixed": 0,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 108,
+       "fixed": 0,
+       "flagged": 0
+      }
+     },
+     "spelling": {
+      "Rules only": {
+       "n": 41,
+       "fixed": 30,
+       "flagged": 2
+      },
+      "AI only": {
+       "n": 41,
+       "fixed": 30,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 41,
+       "fixed": 31,
+       "flagged": 1
+      },
+      "Rules, then AI": {
+       "n": 41,
+       "fixed": 0,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 41,
+       "fixed": 0,
+       "flagged": 0
+      }
+     },
+     "missing_ergative": {
+      "Rules only": {
+       "n": 73,
+       "fixed": 5,
+       "flagged": 40
+      },
+      "AI only": {
+       "n": 73,
+       "fixed": 34,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 73,
+       "fixed": 38,
+       "flagged": 14
+      },
+      "Rules, then AI": {
+       "n": 73,
+       "fixed": 0,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 73,
+       "fixed": 0,
+       "flagged": 0
+      }
+     },
+     "final_particle": {
+      "Rules only": {
+       "n": 43,
+       "fixed": 41,
+       "flagged": 0
+      },
+      "AI only": {
+       "n": 43,
+       "fixed": 29,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 43,
+       "fixed": 37,
+       "flagged": 0
+      },
+      "Rules, then AI": {
+       "n": 43,
+       "fixed": 0,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 43,
+       "fixed": 0,
+       "flagged": 0
+      }
+     },
+     "missing_tsheg": {
+      "Rules only": {
+       "n": 102,
+       "fixed": 97,
+       "flagged": 1
+      },
+      "AI only": {
+       "n": 102,
+       "fixed": 97,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 102,
+       "fixed": 98,
+       "flagged": 0
+      },
+      "Rules, then AI": {
+       "n": 102,
+       "fixed": 0,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 102,
+       "fixed": 0,
+       "flagged": 0
+      }
+     },
+     "shad_tsheg": {
+      "Rules only": {
+       "n": 56,
+       "fixed": 53,
+       "flagged": 3
+      },
+      "AI only": {
+       "n": 56,
+       "fixed": 41,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 56,
+       "fixed": 51,
+       "flagged": 0
+      },
+      "Rules, then AI": {
+       "n": 56,
+       "fixed": 0,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 56,
+       "fixed": 0,
+       "flagged": 0
+      }
+     },
+     "connective_allomorph": {
+      "Rules only": {
+       "n": 43,
+       "fixed": 43,
+       "flagged": 0
+      },
+      "AI only": {
+       "n": 43,
+       "fixed": 38,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 43,
+       "fixed": 43,
+       "flagged": 0
+      },
+      "Rules, then AI": {
+       "n": 43,
+       "fixed": 0,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 43,
+       "fixed": 0,
+       "flagged": 0
+      }
+     },
+     "concessive_allomorph": {
+      "Rules only": {
+       "n": 42,
+       "fixed": 42,
+       "flagged": 0
+      },
+      "AI only": {
+       "n": 42,
+       "fixed": 32,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 42,
+       "fixed": 41,
+       "flagged": 0
+      },
+      "Rules, then AI": {
+       "n": 42,
+       "fixed": 0,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 42,
+       "fixed": 0,
+       "flagged": 0
+      }
+     }
+    }
+   }
+  },
+  "melong-2.8": {
+   "reviewed": {
+    "rows": [
+     {
+      "config": "Rules only",
+      "cases": 410,
+      "exact": 74.1,
+      "found": 83.5,
+      "foundOrFlagged": 93.2,
+      "precision": 95.6,
+      "harm": 0,
+      "clean": 39,
+      "flagsOnClean": 1,
+      "failed": 0
+     },
+     {
+      "config": "AI only",
+      "cases": 410,
+      "exact": 59.3,
+      "found": 80.7,
+      "foundOrFlagged": 80.7,
+      "precision": 94.5,
+      "harm": 8,
+      "clean": 39,
+      "flagsOnClean": 0,
+      "failed": 0
+     },
+     {
+      "config": "AI, then rules",
+      "cases": 410,
+      "exact": 66.6,
+      "found": 86.1,
+      "foundOrFlagged": 89.8,
+      "precision": 95.2,
+      "harm": 8,
+      "clean": 39,
+      "flagsOnClean": 0,
+      "failed": 0
+     },
+     {
+      "config": "Rules, then AI",
+      "cases": 410,
+      "exact": 0,
+      "found": 0,
+      "foundOrFlagged": 0,
+      "precision": 0,
+      "harm": 0,
+      "clean": 39,
+      "flagsOnClean": 0,
+      "failed": 410
+     },
+     {
+      "config": "Rules, then AI, then rules",
+      "cases": 410,
+      "exact": 0,
+      "found": 0,
+      "foundOrFlagged": 0,
+      "precision": 0,
+      "harm": 0,
+      "clean": 39,
+      "flagsOnClean": 0,
+      "failed": 410
+     }
+    ],
+    "bySub": {
+     "genitive_allomorph": {
+      "Rules only": {
+       "n": 131,
+       "fixed": 130,
+       "flagged": 0
+      },
+      "AI only": {
+       "n": 131,
+       "fixed": 118,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 131,
+       "fixed": 121,
+       "flagged": 0
+      },
+      "Rules, then AI": {
+       "n": 131,
+       "fixed": 0,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 131,
+       "fixed": 0,
+       "flagged": 0
+      }
+     },
+     "ergative_allomorph": {
+      "Rules only": {
+       "n": 131,
+       "fixed": 131,
+       "flagged": 0
+      },
+      "AI only": {
+       "n": 131,
+       "fixed": 115,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 131,
+       "fixed": 120,
+       "flagged": 0
+      },
+      "Rules, then AI": {
+       "n": 131,
+       "fixed": 0,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 131,
+       "fixed": 0,
+       "flagged": 0
+      }
+     },
+     "honorific_mismatch": {
+      "Rules only": {
+       "n": 89,
+       "fixed": 37,
+       "flagged": 38
+      },
+      "AI only": {
+       "n": 89,
+       "fixed": 58,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 89,
+       "fixed": 63,
+       "flagged": 16
+      },
+      "Rules, then AI": {
+       "n": 89,
+       "fixed": 0,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 89,
+       "fixed": 0,
+       "flagged": 0
+      }
+     },
+     "ladon_allomorph": {
+      "Rules only": {
+       "n": 108,
+       "fixed": 108,
+       "flagged": 0
+      },
+      "AI only": {
+       "n": 108,
+       "fixed": 91,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 108,
+       "fixed": 92,
+       "flagged": 0
+      },
+      "Rules, then AI": {
+       "n": 108,
+       "fixed": 0,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 108,
+       "fixed": 0,
+       "flagged": 0
+      }
+     },
+     "spelling": {
+      "Rules only": {
+       "n": 41,
+       "fixed": 30,
+       "flagged": 2
+      },
+      "AI only": {
+       "n": 41,
+       "fixed": 30,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 41,
+       "fixed": 32,
+       "flagged": 1
+      },
+      "Rules, then AI": {
+       "n": 41,
+       "fixed": 0,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 41,
+       "fixed": 0,
+       "flagged": 0
+      }
+     },
+     "missing_ergative": {
+      "Rules only": {
+       "n": 73,
+       "fixed": 5,
+       "flagged": 40
+      },
+      "AI only": {
+       "n": 73,
+       "fixed": 36,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 73,
+       "fixed": 40,
+       "flagged": 14
+      },
+      "Rules, then AI": {
+       "n": 73,
+       "fixed": 0,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 73,
+       "fixed": 0,
+       "flagged": 0
+      }
+     },
+     "final_particle": {
+      "Rules only": {
+       "n": 43,
+       "fixed": 41,
+       "flagged": 0
+      },
+      "AI only": {
+       "n": 43,
+       "fixed": 32,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 43,
+       "fixed": 38,
+       "flagged": 0
+      },
+      "Rules, then AI": {
+       "n": 43,
+       "fixed": 0,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 43,
+       "fixed": 0,
+       "flagged": 0
+      }
+     },
+     "missing_tsheg": {
+      "Rules only": {
+       "n": 102,
+       "fixed": 97,
+       "flagged": 1
+      },
+      "AI only": {
+       "n": 102,
+       "fixed": 97,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 102,
+       "fixed": 98,
+       "flagged": 0
+      },
+      "Rules, then AI": {
+       "n": 102,
+       "fixed": 0,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 102,
+       "fixed": 0,
+       "flagged": 0
+      }
+     },
+     "shad_tsheg": {
+      "Rules only": {
+       "n": 56,
+       "fixed": 53,
+       "flagged": 3
+      },
+      "AI only": {
+       "n": 56,
+       "fixed": 44,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 56,
+       "fixed": 52,
+       "flagged": 0
+      },
+      "Rules, then AI": {
+       "n": 56,
+       "fixed": 0,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 56,
+       "fixed": 0,
+       "flagged": 0
+      }
+     },
+     "connective_allomorph": {
+      "Rules only": {
+       "n": 43,
+       "fixed": 43,
+       "flagged": 0
+      },
+      "AI only": {
+       "n": 43,
+       "fixed": 38,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 43,
+       "fixed": 43,
+       "flagged": 0
+      },
+      "Rules, then AI": {
+       "n": 43,
+       "fixed": 0,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 43,
+       "fixed": 0,
+       "flagged": 0
+      }
+     },
+     "concessive_allomorph": {
+      "Rules only": {
+       "n": 42,
+       "fixed": 42,
+       "flagged": 0
+      },
+      "AI only": {
+       "n": 42,
+       "fixed": 34,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 42,
+       "fixed": 41,
+       "flagged": 0
+      },
+      "Rules, then AI": {
+       "n": 42,
+       "fixed": 0,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 42,
+       "fixed": 0,
+       "flagged": 0
+      }
+     }
+    }
+   },
+   "all": {
+    "rows": [
+     {
+      "config": "Rules only",
+      "cases": 410,
+      "exact": 74.1,
+      "found": 83.5,
+      "foundOrFlagged": 93.2,
+      "precision": 95.6,
+      "harm": 0,
+      "clean": 39,
+      "flagsOnClean": 1,
+      "failed": 0
+     },
+     {
+      "config": "AI only",
+      "cases": 410,
+      "exact": 59.3,
+      "found": 80.7,
+      "foundOrFlagged": 80.7,
+      "precision": 94.5,
+      "harm": 8,
+      "clean": 39,
+      "flagsOnClean": 0,
+      "failed": 0
+     },
+     {
+      "config": "AI, then rules",
+      "cases": 410,
+      "exact": 66.6,
+      "found": 86.1,
+      "foundOrFlagged": 89.8,
+      "precision": 95.2,
+      "harm": 8,
+      "clean": 39,
+      "flagsOnClean": 0,
+      "failed": 0
+     },
+     {
+      "config": "Rules, then AI",
+      "cases": 410,
+      "exact": 0,
+      "found": 0,
+      "foundOrFlagged": 0,
+      "precision": 0,
+      "harm": 0,
+      "clean": 39,
+      "flagsOnClean": 0,
+      "failed": 410
+     },
+     {
+      "config": "Rules, then AI, then rules",
+      "cases": 410,
+      "exact": 0,
+      "found": 0,
+      "foundOrFlagged": 0,
+      "precision": 0,
+      "harm": 0,
+      "clean": 39,
+      "flagsOnClean": 0,
+      "failed": 410
+     }
+    ],
+    "bySub": {
+     "genitive_allomorph": {
+      "Rules only": {
+       "n": 131,
+       "fixed": 130,
+       "flagged": 0
+      },
+      "AI only": {
+       "n": 131,
+       "fixed": 118,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 131,
+       "fixed": 121,
+       "flagged": 0
+      },
+      "Rules, then AI": {
+       "n": 131,
+       "fixed": 0,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 131,
+       "fixed": 0,
+       "flagged": 0
+      }
+     },
+     "ergative_allomorph": {
+      "Rules only": {
+       "n": 131,
+       "fixed": 131,
+       "flagged": 0
+      },
+      "AI only": {
+       "n": 131,
+       "fixed": 115,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 131,
+       "fixed": 120,
+       "flagged": 0
+      },
+      "Rules, then AI": {
+       "n": 131,
+       "fixed": 0,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 131,
+       "fixed": 0,
+       "flagged": 0
+      }
+     },
+     "honorific_mismatch": {
+      "Rules only": {
+       "n": 89,
+       "fixed": 37,
+       "flagged": 38
+      },
+      "AI only": {
+       "n": 89,
+       "fixed": 58,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 89,
+       "fixed": 63,
+       "flagged": 16
+      },
+      "Rules, then AI": {
+       "n": 89,
+       "fixed": 0,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 89,
+       "fixed": 0,
+       "flagged": 0
+      }
+     },
+     "ladon_allomorph": {
+      "Rules only": {
+       "n": 108,
+       "fixed": 108,
+       "flagged": 0
+      },
+      "AI only": {
+       "n": 108,
+       "fixed": 91,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 108,
+       "fixed": 92,
+       "flagged": 0
+      },
+      "Rules, then AI": {
+       "n": 108,
+       "fixed": 0,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 108,
+       "fixed": 0,
+       "flagged": 0
+      }
+     },
+     "spelling": {
+      "Rules only": {
+       "n": 41,
+       "fixed": 30,
+       "flagged": 2
+      },
+      "AI only": {
+       "n": 41,
+       "fixed": 30,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 41,
+       "fixed": 32,
+       "flagged": 1
+      },
+      "Rules, then AI": {
+       "n": 41,
+       "fixed": 0,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 41,
+       "fixed": 0,
+       "flagged": 0
+      }
+     },
+     "missing_ergative": {
+      "Rules only": {
+       "n": 73,
+       "fixed": 5,
+       "flagged": 40
+      },
+      "AI only": {
+       "n": 73,
+       "fixed": 36,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 73,
+       "fixed": 40,
+       "flagged": 14
+      },
+      "Rules, then AI": {
+       "n": 73,
+       "fixed": 0,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 73,
+       "fixed": 0,
+       "flagged": 0
+      }
+     },
+     "final_particle": {
+      "Rules only": {
+       "n": 43,
+       "fixed": 41,
+       "flagged": 0
+      },
+      "AI only": {
+       "n": 43,
+       "fixed": 32,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 43,
+       "fixed": 38,
+       "flagged": 0
+      },
+      "Rules, then AI": {
+       "n": 43,
+       "fixed": 0,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 43,
+       "fixed": 0,
+       "flagged": 0
+      }
+     },
+     "missing_tsheg": {
+      "Rules only": {
+       "n": 102,
+       "fixed": 97,
+       "flagged": 1
+      },
+      "AI only": {
+       "n": 102,
+       "fixed": 97,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 102,
+       "fixed": 98,
+       "flagged": 0
+      },
+      "Rules, then AI": {
+       "n": 102,
+       "fixed": 0,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 102,
+       "fixed": 0,
+       "flagged": 0
+      }
+     },
+     "shad_tsheg": {
+      "Rules only": {
+       "n": 56,
+       "fixed": 53,
+       "flagged": 3
+      },
+      "AI only": {
+       "n": 56,
+       "fixed": 44,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 56,
+       "fixed": 52,
+       "flagged": 0
+      },
+      "Rules, then AI": {
+       "n": 56,
+       "fixed": 0,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 56,
+       "fixed": 0,
+       "flagged": 0
+      }
+     },
+     "connective_allomorph": {
+      "Rules only": {
+       "n": 43,
+       "fixed": 43,
+       "flagged": 0
+      },
+      "AI only": {
+       "n": 43,
+       "fixed": 38,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 43,
+       "fixed": 43,
+       "flagged": 0
+      },
+      "Rules, then AI": {
+       "n": 43,
+       "fixed": 0,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 43,
+       "fixed": 0,
+       "flagged": 0
+      }
+     },
+     "concessive_allomorph": {
+      "Rules only": {
+       "n": 42,
+       "fixed": 42,
+       "flagged": 0
+      },
+      "AI only": {
+       "n": 42,
+       "fixed": 34,
+       "flagged": 0
+      },
+      "AI, then rules": {
+       "n": 42,
+       "fixed": 41,
+       "flagged": 0
+      },
+      "Rules, then AI": {
+       "n": 42,
+       "fixed": 0,
+       "flagged": 0
+      },
+      "Rules, then AI, then rules": {
+       "n": 42,
+       "fixed": 0,
+       "flagged": 0
+      }
+     }
+    }
+   }
+  }
+ }
+}

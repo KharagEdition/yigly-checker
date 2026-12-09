@@ -1,6 +1,6 @@
 import { ChatOpenAI } from '@langchain/openai';
 import type { BaseMessage } from '@langchain/core/messages';
-import type { AiProvider } from './ai.provider';
+import type { AiProvider, AiCallOptions } from './ai.provider';
 import { env } from '../../config/env';
 import logger from '../../utils/logger';
 
@@ -44,7 +44,7 @@ export class OpenAiProvider implements AiProvider {
 
     const baseConfig: ConstructorParameters<typeof ChatOpenAI>[0] = {
       model: this.modelId,
-      openAIApiKey: env.OPENAI_API_KEY,
+      apiKey: env.OPENAI_API_KEY,
       temperature: usesO1StyleModel ? undefined : DEFAULT_TEMPERATURE,
     };
 
@@ -75,7 +75,7 @@ export class OpenAiProvider implements AiProvider {
     }
   }
 
-  async invoke(messages: BaseMessage[]): Promise<string> {
+  async invoke(messages: BaseMessage[], options?: AiCallOptions): Promise<string> {
     logger.debug('OpenAI invoke request', {
       model: this.modelId,
       message_count: messages.length,
@@ -83,7 +83,7 @@ export class OpenAiProvider implements AiProvider {
       first_message_preview: messages[0]?.content.toString().slice(0, 100),
     });
 
-    const response = await this.model.invoke(messages);
+    const response = await this.model.invoke(messages, { signal: options?.signal });
 
     const content = String(response.content);
     const preview = content.slice(0, 200);
@@ -98,13 +98,13 @@ export class OpenAiProvider implements AiProvider {
     return content;
   }
 
-  async *stream(messages: BaseMessage[]): AsyncIterable<string> {
+  async *stream(messages: BaseMessage[], options?: AiCallOptions): AsyncIterable<string> {
     logger.debug('OpenAI stream request', {
       model: this.modelId,
       message_count: messages.length,
     });
 
-    const stream = await this.model.stream(messages);
+    const stream = await this.model.stream(messages, { signal: options?.signal });
     let totalChars = 0;
 
     for await (const chunk of stream) {

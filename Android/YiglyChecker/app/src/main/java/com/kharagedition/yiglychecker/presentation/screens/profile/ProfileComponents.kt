@@ -172,11 +172,17 @@ fun ChipGroup(content: @Composable () -> Unit) {
 
 /** A row that is one switch: the whole row toggles, and it is announced as a switch. */
 @Composable
-fun InkSwitchRow(title: String, description: String?, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+fun InkSwitchRow(
+    title: String,
+    description: String?,
+    checked: Boolean,
+    enabled: Boolean = true,
+    onCheckedChange: (Boolean) -> Unit
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
+            .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange)
             .padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -188,6 +194,7 @@ fun InkSwitchRow(title: String, description: String?, checked: Boolean, onChecke
         Switch(
             checked = checked,
             onCheckedChange = null,
+            enabled = enabled,
             colors = SwitchDefaults.colors(
                 // Switches that are on are blue (docs/design/COLORS.md).
                 checkedTrackColor = MaterialTheme.colorScheme.primary,
@@ -246,6 +253,37 @@ fun StatCard(value: String, label: String, fractionLeft: Float?, caption: String
             }
         }
         if (caption != null) Text(caption, style = SmallStyle, color = bw.ink3, modifier = Modifier.padding(top = 8.dp))
+    }
+}
+
+/** The new plans' meter: one line of what is left and a bar filled to [fractionUsed]. */
+@Composable
+fun MeterCard(text: String, fractionUsed: Float, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(CardShape)
+            .background(bw.paper)
+            .border(1.dp, bw.line, CardShape)
+            .padding(16.dp)
+    ) {
+        Text(text, style = BodyStyle, color = bw.ink)
+        Box(
+            modifier = Modifier
+                .padding(top = 10.dp)
+                .fillMaxWidth()
+                .height(6.dp)
+                .clip(CircleShape)
+                .background(bw.line)
+        ) {
+            Box(
+                Modifier
+                    .fillMaxWidth(fractionUsed.coerceIn(0f, 1f))
+                    .height(6.dp)
+                    .clip(CircleShape)
+                    .background(bw.ink)
+            )
+        }
     }
 }
 

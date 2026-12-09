@@ -11,6 +11,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import com.kharagedition.yiglychecker.domain.model.WordAllowance
 import org.junit.Test
 import java.time.Instant
 
@@ -219,5 +220,71 @@ class QuotaMapperTest {
         assertEquals(Plan.FREE, q.plan)
         assertFalse(q.isUnlimited())
         assertFalse(q.hasWordLimit())
+    }
+
+    // ── New plans' meter (quota.allowance, only while the server flag is on) ──
+
+    private val starterWithAllowance = """
+        {"quota": {
+          "plan": "starter", "unlimited": false,
+          "words": {"unit": "words", "period": "month", "used": 100, "limit": 200000, "remaining": 199900,
+                    "maxChars": 2000, "resetAt": "2026-12-31T00:00:00.000Z", "isExceeded": false},
+          "allowance": {
+            "plan": "starter", "shared": true, "usedPercent": 37.5,
+            "left": {"englishWords": 3800, "tibetanSyllables": 600, "a4Pages": {"english": 7, "tibetan": 2}},
+            "counters": [{"id": "all-month", "language": "all", "period": "month", "unit": "u",
+                          "used": 10, "limit": 20, "left": 10, "resetAt": "2026-12-31T00:00:00.000Z", "approxLeft": 3800}],
+            "somethingNew": {"x": 1}
+          },
+          "resetAt": "2026-12-31T00:00:00.000Z", "isExceeded": false
+        }}
+    """
+
+    @Test
+    fun `allowance is read when the server sends it, unknown fields ignored`() {
+        val q = parse(starterWithAllowance)
+        assertEquals(WordAllowance(shared = true, usedPercent = 37.5, englishWordsLeft = 3800, tibetanSyllablesLeft = 600), q.allowance)
+        // The words fields are still read as before.
+        assertEquals(199_900, q.remainingWords)
+        assertEquals(UsagePeriod.MONTH, q.period)
+    }
+
+    @Test
+    fun `allowance not shared reads as and`() {
+        val q = parse(starterWithAllowance.replace("\"shared\": true", "\"shared\": false"))
+        assertFalse(q.allowance!!.shared)
+    }
+
+    @Test
+    fun `no allowance when the server does not send one`() {
+        val q = parse(
+            """
+            {"quota": {"plan": "free", "unlimited": false,
+              "words": {"period": "day", "used": 300, "limit": 2000, "remaining": 1700},
+              "resetAt": "2026-11-03T00:00:00.000Z", "isExceeded": false}}
+            """
+        )
+        assertNull(q.allowance)
+        assertEquals(1700, q.remainingWords)
+    }
+
+    @Test
+    fun `allowance missing a field it needs is dropped, not a parse failure`() {
+        val q = parse(starterWithAllowance.replace("\"tibetanSyllables\": 600, ", ""))
+        assertNull(q.allowance)
+        assertEquals(199_900, q.remainingWords)
+        assertNull(parse(starterWithAllowance.replace("\"usedPercent\": 37.5,", "")).allowance)
+        assertNull(parse("""{"quota": {"plan": "free", "allowance": {}}}""").allowance)
+    }
+
+    @Test
+    fun `allowance on an old server shape is read too, and clamped`() {
+        val q = parse(
+            """
+            {"quota": {"tier": "free", "limits": {"dailyTokens": 2000}, "used": {"totalTokens": 10},
+              "allowance": {"shared": false, "usedPercent": 140, "left": {"englishWords": -5, "tibetanSyllables": 12}}}}
+            """
+        )
+        assertEquals(WordAllowance(shared = false, usedPercent = 100.0, englishWordsLeft = 0, tibetanSyllablesLeft = 12), q.allowance)
     }
 }

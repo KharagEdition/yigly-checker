@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { USER_ROLES } from '../../domain/access';
 import { STORED_TIERS } from '../../domain/plans';
+import { MAX_WINDOW_HOURS } from '../../domain/fair-use';
 
 /** A limit is a positive whole number, or null for "unlimited". */
 const limitValue = z.number().int().positive().nullable();
@@ -87,13 +88,49 @@ const featureSchema = z
 
 const tokenTierSchema = z.object({ dailyTokens: positiveInt, maxRequestTokens: positiveInt }).partial().strict();
 
+/** Fair use on unlimited plans (domain/fair-use.ts). Any field may be sent alone. */
+const fairUseSchema = z
+  .object({
+    windowHours: z.number().int().min(1).max(MAX_WINDOW_HOURS),
+    aiWordsPerWindow: positiveInt,
+    /** null switches the 24-hour cap off. */
+    aiWordsPer24h: positiveInt.nullable(),
+    mode: z.enum(['rules-only', 'block']),
+  })
+  .partial()
+  .strict();
+
 const planLimitsSchema = z
   .object({
     period: z.enum(['day', 'month']),
     words: positiveInt.nullable(),
     maxChars: positiveInt.nullable(),
+    /** @deprecated Ignored since fairUse (2026-11-26); accepted so older saves still validate. */
     fairUseWordsPerDay: positiveInt,
+    fairUse: fairUseSchema,
     extrasWords: z.number().int().min(0),
+  })
+  .partial()
+  .strict();
+
+/** The new plans' allowance (domain/allowance.ts). Any field may be sent alone. */
+const allowanceSchema = z
+  .object({
+    /** 1 Tibetan syllable = 3 × this many units (default 4). Whole numbers, so units stay whole. */
+    tibetanWeight: z.number().int().min(1).max(100),
+    free: z
+      .object({
+        englishWordsPerDay: z.number().int().min(0),
+        tibetanPerDay: z.number().int().min(0),
+        tibetanUnit: z.enum(['syllables', 'counted-words']),
+      })
+      .partial()
+      .strict(),
+    starter: z.object({ unitsPerMonth: z.number().int().min(0), unitsPerDay: z.number().int().min(0) }).partial().strict(),
+    premium: z
+      .object({ englishWordsPerDay: z.number().int().min(0), tibetanCountedWordsPerMonth: z.number().int().min(0) })
+      .partial()
+      .strict(),
   })
   .partial()
   .strict();
@@ -146,6 +183,7 @@ export const configUpdateSchema = z
       .object({ free: planLimitsSchema, starter: planLimitsSchema, premium: planLimitsSchema })
       .partial()
       .strict(),
+    allowance: allowanceSchema,
   })
   .partial()
   .strict();

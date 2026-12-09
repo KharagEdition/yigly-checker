@@ -1,0 +1,35 @@
+toneq-en-078 A 90 85 85 70 0 | rewrite 2 "I would appreciate assistance" softens plea, slightly formal; dashes
+toneq-en-078 B 95 90 90 65 0 | clean; rewrites share one skeleton
+toneq-en-078 C 95 90 82 55 0 | comma splice in 2; dashes; three near-identical versions
+toneq-en-078 D 75 85 75 65 1 | rewrite 3 "need help with a deadline" shifts what help is for; "please" dropped in 1
+toneq-en-078 E 95 85 80 45 0 | near copies of input and each other; comma splice "Please help, I have"
+toneq-en-079 A 88 80 80 65 0 | stock "Heads up" opener; humour mild; similar structure
+toneq-en-079 B 95 85 85 75 0 | clean; gentle fitting humour, all facts kept
+toneq-en-079 C 70 80 75 85 2 | "blame the lift, not us" undercuts apology; adds "we promise it's not personal"; dashes
+toneq-en-079 D 98 40 85 55 0 | only rewrite 1 has any humour; 2 and 3 plain restatements
+toneq-en-079 E 95 72 82 60 0 | humour faint, tacked-on sentences; similar skeleton
+toneq-en-080 A 98 72 78 60 0 | "inconvenience", "apologise" not simple; "Lift service is stopped" awkward
+toneq-en-080 B 88 85 78 75 0 | lift switched to elevator; "walk on the stairs" odd; adds workers
+toneq-en-080 C 75 90 82 60 1 | rewrite 1 says lift "is broken" and drops repairs as reason
+toneq-en-080 D 98 78 82 60 0 | "apologise for any inconvenience this brings" not simple wording
+toneq-en-080 E 82 80 70 65 1 | rewrite 3 "is broken" added, "We feel bad" weakens apology; fragment "Or you can"
+toneq-en-081 A 80 78 72 70 0 | "nobody" softened to "unlikely"; inflated "prohibitive", "suffers from"; "competent analysis" adds
+toneq-en-081 B 80 75 70 70 0 | inflated "considerable merit", "foregrounded"; "nobody" softened to "unlikely"
+toneq-en-081 C 88 72 82 65 0 | personal "your"/"I recommend" not impersonal; softening in 1
+toneq-en-081 D 82 70 80 70 0 | personal "I" voice; "competent analysis" for good; certainty softened
+toneq-en-081 E 100 25 80 35 0 | barely changed, keeps casual wording; not academic
+toneq-en-082 A 75 80 88 65 1 | rewrite 3 drops "nobody will read 40 pages"; rewrite 1 barely shorter
+toneq-en-082 B 40 85 88 70 3 | all three drop the 40 pages point
+toneq-en-082 C 50 85 85 80 2 | 1 and 3 drop 40 pages; 3 drops "to the back"
+toneq-en-082 D 70 75 65 65 1 | rewrite 3 garbled "page one's three main findings first"; 2 hardly shorter
+toneq-en-082 E 95 90 85 65 0 | all facts kept; 3 telegraphic; similar skeleton
+toneq-en-083 A 85 80 72 70 1 | "marked improvement" amplifies; long stiff sentence; "professional outcomes" vague
+toneq-en-083 B 82 75 70 72 0 | wordy; "devoted" and added causal "led to a shift"
+toneq-en-083 C 45 50 45 60 3 | switches to third-person "the author"; inflated; "demonstrably improved" adds certainty
+toneq-en-083 D 82 82 75 80 1 | rewrite 3 "severe exhaustion" intensifies burnout; stiff phrasing
+toneq-en-083 E 88 62 88 72 1 | casual "got better", "Then"; adds "for a long time"; light academic register
+toneq-en-084 A 65 65 78 70 2 | barely longer; says no "during that time/period" changes timing; "forcing myself"
+toneq-en-084 B 50 75 72 80 3 | each adds new events/claims: "rethink everything", "proof that I mattered", "far better"
+toneq-en-084 C 92 35 85 55 0 | hardly longer than input; rewrite 3 near copy
+toneq-en-084 D 72 80 78 80 2 | adds "useful to others", causal "because of it"; "collapse"
+toneq-en-084 E 92 58 88 65 0 | only slightly longer; mild causal "as a result"

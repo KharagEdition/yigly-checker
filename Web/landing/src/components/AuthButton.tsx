@@ -10,19 +10,19 @@ import { motion, AnimatePresence } from "framer-motion";
 import { LogIn, LogOut, ChevronDown, Coins } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { PLAN_LABEL } from "@/lib/plan-display";
-import { formatNumber } from "@/lib/words";
+import { localNumber } from "@/lib/numbers";
 import type { WordUsage } from "@/lib/api-types";
-import { useT } from "@/lib/i18n";
+import { useLocale, useT } from "@/lib/i18n";
 import { Avatar } from "@/components/Avatar";
 import Link from "next/link";
 
 /** Like wordsLeftText in lib/plan-display, in the interface language. */
 function useWordsLeftText() {
-  const t = useT();
+  const { t, locale } = useLocale();
   return (usage: WordUsage | null): string => {
     if (!usage) return t("auth.loading");
     if (usage.limit === null) return t("auth.unlimited");
-    const n = formatNumber(usage.remaining ?? 0);
+    const n = localNumber(locale, usage.remaining ?? 0);
     return usage.period === "day" ? t("auth.wordsLeftDay", { n }) : t("auth.wordsLeftMonth", { n });
   };
 }

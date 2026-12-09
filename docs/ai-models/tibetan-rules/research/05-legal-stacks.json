@@ -1,0 +1,387 @@
+{
+ "_about": "Legal native Tibetan syllable building blocks as machine-readable tables. The superscript, subscript and suffix tables restate research/04-orthography-tools.md section 2.1 (from the CC0 eroux/tibetan-spellchecker lists); the prefix tables are the traditional ones (they agree with the corrected team-spec table in TIBETAN-GRAMMAR-RULES.md section 3). Not re-verified against the eroux files in this session. The authority for the validator stays the CC0 syllable list; use these tables for explanations and for ranking suggestions.",
+ "superscript_plus_root": {
+  "ར": [
+   "རྐ",
+   "རྒ",
+   "རྔ",
+   "རྗ",
+   "རྙ",
+   "རྟ",
+   "རྡ",
+   "རྣ",
+   "རྦ",
+   "རྨ",
+   "རྩ",
+   "རྫ"
+  ],
+  "ལ": [
+   "ལྐ",
+   "ལྒ",
+   "ལྔ",
+   "ལྕ",
+   "ལྗ",
+   "ལྟ",
+   "ལྡ",
+   "ལྤ",
+   "ལྦ",
+   "ལྷ"
+  ],
+  "ས": [
+   "སྐ",
+   "སྒ",
+   "སྔ",
+   "སྙ",
+   "སྟ",
+   "སྡ",
+   "སྣ",
+   "སྤ",
+   "སྦ",
+   "སྨ",
+   "སྩ"
+  ]
+ },
+ "root_plus_subscript": {
+  "ཡ": [
+   "ཀྱ",
+   "ཁྱ",
+   "གྱ",
+   "པྱ",
+   "ཕྱ",
+   "བྱ",
+   "མྱ"
+  ],
+  "ར": [
+   "ཀྲ",
+   "ཁྲ",
+   "གྲ",
+   "ཏྲ",
+   "ཐྲ",
+   "དྲ",
+   "པྲ",
+   "ཕྲ",
+   "བྲ",
+   "མྲ",
+   "སྲ",
+   "ཧྲ"
+  ],
+  "ར_rare": [
+   "ཏྲ",
+   "ཐྲ",
+   "མྲ"
+  ],
+  "ལ": [
+   "ཀླ",
+   "གླ",
+   "བླ",
+   "ཟླ",
+   "རླ",
+   "སླ"
+  ],
+  "ཝ": [
+   "ཀྭ",
+   "ཁྭ",
+   "གྭ",
+   "གྲྭ",
+   "ཉྭ",
+   "དྭ",
+   "དྲྭ",
+   "ཕྱྭ",
+   "རྩྭ",
+   "ཚྭ",
+   "ཞྭ",
+   "ཟྭ",
+   "རྭ",
+   "ལྭ",
+   "ཤྭ",
+   "སྭ",
+   "ཧྭ"
+  ]
+ },
+ "three_part_stacks": {
+  "super_ར_plus_ཡ": [
+   "རྐྱ",
+   "རྒྱ",
+   "རྨྱ"
+  ],
+  "super_ས_plus_ཡ": [
+   "སྐྱ",
+   "སྒྱ",
+   "སྤྱ",
+   "སྦྱ",
+   "སྨྱ"
+  ],
+  "super_ས_plus_ར": [
+   "སྐྲ",
+   "སྒྲ",
+   "སྣྲ",
+   "སྤྲ",
+   "སྦྲ",
+   "སྨྲ"
+  ]
+ },
+ "prefix_plus_bare_root": {
+  "ག": [
+   "ཅ",
+   "ཉ",
+   "ཏ",
+   "ད",
+   "ན",
+   "ཙ",
+   "ཞ",
+   "ཟ",
+   "ཡ",
+   "ཤ",
+   "ས"
+  ],
+  "ད": [
+   "ཀ",
+   "ག",
+   "ང",
+   "པ",
+   "བ",
+   "མ"
+  ],
+  "བ": [
+   "ཀ",
+   "ག",
+   "ཅ",
+   "ཏ",
+   "ད",
+   "ཙ",
+   "ཞ",
+   "ཟ",
+   "ཤ",
+   "ས"
+  ],
+  "མ": [
+   "ཁ",
+   "ག",
+   "ང",
+   "ཆ",
+   "ཇ",
+   "ཉ",
+   "ཐ",
+   "ད",
+   "ན",
+   "ཚ",
+   "ཛ"
+  ],
+  "འ": [
+   "ཁ",
+   "ག",
+   "ཆ",
+   "ཇ",
+   "ཐ",
+   "ད",
+   "ཕ",
+   "བ",
+   "ཚ",
+   "ཛ"
+  ]
+ },
+ "prefix_plus_stack": {
+  "ད": [
+   "དཀྱ",
+   "དཀྲ",
+   "དགྱ",
+   "དགྲ",
+   "དཔྱ",
+   "དཔྲ",
+   "དབྱ",
+   "དབྲ",
+   "དམྱ"
+  ],
+  "བ": [
+   "བཀྱ",
+   "བཀྲ",
+   "བཀླ",
+   "བགྱ",
+   "བགྲ",
+   "བཟླ",
+   "བསྲ",
+   "བསླ",
+   "བརླ",
+   "བརྐ",
+   "བརྒ",
+   "བརྔ",
+   "བརྗ",
+   "བརྙ",
+   "བརྟ",
+   "བརྡ",
+   "བརྣ",
+   "བརྩ",
+   "བརྫ",
+   "བལྟ",
+   "བལྡ",
+   "བསྐ",
+   "བསྒ",
+   "བསྔ",
+   "བསྙ",
+   "བསྟ",
+   "བསྡ",
+   "བསྣ",
+   "བསྩ",
+   "བརྐྱ",
+   "བརྒྱ",
+   "བསྐྱ",
+   "བསྒྱ",
+   "བསྐྲ",
+   "བསྒྲ"
+  ],
+  "མ": [
+   "མཁྱ",
+   "མཁྲ",
+   "མགྱ",
+   "མགྲ"
+  ],
+  "འ": [
+   "འཁྱ",
+   "འཁྲ",
+   "འགྱ",
+   "འགྲ",
+   "འདྲ",
+   "འཕྱ",
+   "འཕྲ",
+   "འབྱ",
+   "འབྲ"
+  ],
+  "ག": []
+ },
+ "prefix_rules": [
+  "Only བ stands before a superscribed root; ག ད མ འ never do.",
+  "ག never stands before a root with a subscript.",
+  "གཡ (prefix ག + root ཡ) is not གྱ (root ག + subscript ཡ): གཡག 'yak', གཡས 'right' vs གྱི, གྱུར."
+ ],
+ "suffixes": {
+  "first": [
+   "ག",
+   "ང",
+   "ད",
+   "ན",
+   "བ",
+   "མ",
+   "འ",
+   "ར",
+   "ལ",
+   "ས"
+  ],
+  "second_sa_only_after": [
+   "ག",
+   "ང",
+   "བ",
+   "མ"
+  ],
+  "da_drag_only_after": [
+   "ན",
+   "ར",
+   "ལ"
+  ],
+  "da_drag_status": "archaic; in modern spelling only its effect on the particle survives in fixed words (ཀུན་ཏུ, ཤིན་ཏུ)"
+ },
+ "suffix_a_rule": {
+  "rule": "A prefix + a bare root with no vowel sign, no superscript and no subscript needs a suffix. If there is no other suffix, the suffix is འ. It tells the reader which letter is the root (LH).",
+  "needs_a": {
+   "དཀའ": "difficult",
+   "བཀའ": "word (hon.)",
+   "མཁའ": "sky",
+   "དགའ": "like",
+   "འགའ": "some",
+   "མངའ": "dominion",
+   "དཔའ": "brave",
+   "དམའ": "low",
+   "མདའ": "arrow",
+   "འདའ": "pass",
+   "བདའ": "chase",
+   "གདའ": "be (dialect/lit.)",
+   "མཐའ": "end",
+   "གནའ": "ancient",
+   "མནའ": "oath",
+   "བཟའ": "food; spouse",
+   "གཟའ": "planet",
+   "གཡའ": "itch; slate",
+   "བཤའ": "slaughter",
+   "མཛའ": "love",
+   "འབའ": "(འབའ་ཞིག only)",
+   "བརྡའ": "(old spelling of བརྡ)"
+  },
+  "no_a_when": [
+   "the root has a vowel sign: མཐོ, དགེ, བཀོ",
+   "the root has a superscript or subscript: བརྒྱ, འགྲོ, བསྐུ, དགྲ, བཀྲ",
+   "there is another suffix: དགར, མཐར, བཀག"
+  ],
+  "two_letter_reading": "Two bare letters are read root + suffix: དག = ད + ག ('pure'), མད, བག, འད. So དགའ without འ is a different word, not a misspelling the validator can see.",
+  "joining": "The འ drops when a vowel-form particle joins: དགའི, མཐར, བཀས, མཁའི (CASE-04).",
+  "repair_rule": "A two-letter syllable C1 C2 where C2 is not a legal suffix but C1 is a legal prefix of C2 (མཐ, བཀ, མཁ, དཔ, མཛ) -> offer C1 C2 འ first, then C1 C2 + vowel candidates."
+ },
+ "sanskrit_only_letters": {
+  "reversed": [
+   "ཊ",
+   "ཋ",
+   "ཌ",
+   "ཎ",
+   "ཥ"
+  ],
+  "aspirated_stacks": [
+   "གྷ",
+   "དྷ",
+   "བྷ",
+   "ཛྷ",
+   "ཌྷ"
+  ],
+  "other": [
+   "ཀྵ",
+   "ཱ (long vowel)",
+   "ཾ",
+   "ྃ",
+   "ཿ",
+   "ྀ",
+   "ཻ",
+   "ཽ"
+  ],
+  "frequent_loans_with_fixed_spelling": [
+   "པདྨ",
+   "བཛྲ",
+   "པཎྜི་ཏ",
+   "མཎྜལ",
+   "མ་ཎི",
+   "ཤཱཀྱ",
+   "ཏཱ་ལའི་བླ་མ",
+   "པཎ་ཆེན",
+   "གུ་རུ",
+   "བུདྡྷ",
+   "དྷརྨ",
+   "སངྒྷ",
+   "ཀརྨ",
+   "ཨོཾ",
+   "ཧཱུྃ",
+   "སྭཱ་ཧཱ",
+   "ཨཱཿ",
+   "ཊཱི་ཀ",
+   "བཻ་ཌཱུརྻ",
+   "ནཱ་རོ་པ",
+   "ཨ་ཏི་ཤ"
+  ]
+ },
+ "wazur_words": {
+  "auto_in_compound": {
+   "སློབ་གྲ": "སློབ་གྲྭ",
+   "གྲ་པ": "གྲྭ་པ",
+   "གྲ་ཚང": "གྲྭ་ཚང",
+   "གྲ་ས": "གྲྭ་ས",
+   "ཡི་དགས": "ཡི་དྭགས",
+   "ཞ་མོ": "ཞྭ་མོ"
+  },
+  "flag_meaning_decides": {
+   "རྩ": "རྩྭ (grass) vs རྩ (root, vein)",
+   "ཚ": "ཚྭ (salt) vs ཚ (hot)",
+   "ར": "རྭ (horn) vs ར (goat)",
+   "དངས": "དྭངས (clear)"
+  },
+  "accept_both": [
+   "ཤ་བ / ཤྭ་བ",
+   "དྲ་བ / དྲྭ་བ",
+   "ཁ་ཏ / ཁྭ་ཏ"
+  ]
+ }
+}

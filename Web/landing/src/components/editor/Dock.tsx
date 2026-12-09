@@ -26,10 +26,11 @@ import {
   Quote,
   Type,
 } from "lucide-react";
-import { useT, type MessageKey } from "@/lib/i18n";
+import { useLocale, type MessageKey } from "@/lib/i18n";
 import { track } from "@/lib/analytics";
 import { formatDuration, textStats } from "@/lib/text-stats";
-import { countWords, formatNumber } from "@/lib/words";
+import { countWords } from "@/lib/words";
+import { localDigits, localNumber } from "@/lib/numbers";
 
 type Menu = "stats" | "style" | "align" | null;
 
@@ -55,7 +56,7 @@ function useDismiss(open: boolean, close: () => void, ref: React.RefObject<HTMLE
 }
 
 export function Dock({ editor, docText, title }: { editor: Editor; docText: string; title: string }) {
-  const t = useT();
+  const { t, locale } = useLocale();
   const [menu, setMenu] = useState<Menu>(null);
   const root = useRef<HTMLDivElement>(null);
   useDismiss(menu !== null, () => setMenu(null), root);
@@ -64,10 +65,10 @@ export function Dock({ editor, docText, title }: { editor: Editor; docText: stri
   const length = useMemo(() => {
     const c = countWords(docText);
     const parts: string[] = [];
-    if (c.words || !c.tibetanSyllables) parts.push(t(c.words === 1 ? "editor.count.word" : "editor.count.words", { n: formatNumber(c.words) }));
-    if (c.tibetanSyllables) parts.push(t("editor.count.syllables", { n: formatNumber(c.tibetanSyllables) }));
+    if (c.words || !c.tibetanSyllables) parts.push(t(c.words === 1 ? "editor.count.word" : "editor.count.words", { n: localNumber(locale, c.words) }));
+    if (c.tibetanSyllables) parts.push(t("editor.count.syllables", { n: localNumber(locale, c.tibetanSyllables) }));
     return parts.join(" · ");
-  }, [docText, t]);
+  }, [docText, t, locale]);
 
   const toggle = (m: Menu) => setMenu((cur) => (cur === m ? null : m));
   const run = (fn: () => void) => {
@@ -101,25 +102,25 @@ export function Dock({ editor, docText, title }: { editor: Editor; docText: stri
         <div className="yg-pop yg-pop-left" role="dialog" aria-label={t("editor.stats.title")}>
           <dl className="yg-stats">
             <dt>{t("editor.stats.characters")}</dt>
-            <dd>{formatNumber(stats.characters)}</dd>
+            <dd>{localNumber(locale, stats.characters)}</dd>
             <dt>{t("editor.stats.noSpaces")}</dt>
-            <dd>{formatNumber(stats.charactersNoSpaces)}</dd>
+            <dd>{localNumber(locale, stats.charactersNoSpaces)}</dd>
             <dt>{t("editor.stats.words")}</dt>
-            <dd>{formatNumber(stats.words)}</dd>
+            <dd>{localNumber(locale, stats.words)}</dd>
             {stats.tibetanSyllables > 0 && (
               <>
                 <dt>{t("editor.stats.syllables")}</dt>
-                <dd>{formatNumber(stats.tibetanSyllables)}</dd>
+                <dd>{localNumber(locale, stats.tibetanSyllables)}</dd>
               </>
             )}
             <dt>{t("editor.stats.sentences")}</dt>
-            <dd>{formatNumber(stats.sentences)}</dd>
+            <dd>{localNumber(locale, stats.sentences)}</dd>
             <dt>{t("editor.stats.paragraphs")}</dt>
-            <dd>{formatNumber(stats.paragraphs)}</dd>
+            <dd>{localNumber(locale, stats.paragraphs)}</dd>
             <dt>{t("editor.stats.reading")}</dt>
-            <dd>{formatDuration(stats.readingSeconds)}</dd>
+            <dd>{localDigits(locale, formatDuration(stats.readingSeconds))}</dd>
             <dt>{t("editor.stats.speaking")}</dt>
-            <dd>{formatDuration(stats.speakingSeconds)}</dd>
+            <dd>{localDigits(locale, formatDuration(stats.speakingSeconds))}</dd>
           </dl>
           <p className="yg-hint" style={{ margin: "8px 0 0" }}>
             {t("editor.stats.note")}

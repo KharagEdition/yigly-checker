@@ -1,18 +1,24 @@
 #!/usr/bin/env bash
 # Deploy guard — production deploys ship only commits that reached main through a merged pull
-# request whose required checks passed.
+# request whose required checks passed, that came from `develop` (the promotion PR) or from a
+# `hotfix/*` branch of THIS repository, and that is still the newest commit on main.
 #
 # Why: KharagEdition is a free-plan organisation, so GitHub cannot protect `main` on this private
 # repository (that needs GitHub Team). Without this guard a direct push to main deploys straight to
 # production. Security audit 2026-11-04, finding CI-1; rules in docs/engineering/PR-RULES.md §1.
 #
-# Limit: the deploy workflows run from the merged commit, so a reviewed PR could still remove this
-# guard. That is why PRs touching CI need the `gate-change` label (a human's line-by-line review).
-# Only branch protection closes that gap fully.
+# Limit: this guard is a script that workflows run, so it stops accidents and merges that skipped
+# review, not someone who can push a branch. A person with write access can dispatch a workflow
+# from their own branch that no longer calls the guard, with no pull request at all, and
+# `workflow_dispatch` runs the workflow files of the chosen ref with the repository's secrets.
+# PRs touching CI need the `gate-change` label (a human's line-by-line review) for the merge path.
+# Only branch protection, and environment secrets limited to main, close the rest; both need a paid
+# plan on a private repository, or a public one (docs/engineering/PR-RULES.md §1, .github/README.md).
 #
 # Env: GH_TOKEN, REPO (owner/name), SHA (commit to deploy), REF (e.g. refs/heads/main)
 #      REQUIRED_CHECKS (optional, comma-separated; default "PR Gate,PR Rules")
 #      GH_RETRY_DELAYS (optional, seconds between GitHub API attempts; default "5 15" = 3 attempts)
+#      PR_LINK_DELAYS (optional, seconds to wait for GitHub to link a merge to its PR; default "10 20 30")
 # Exit 0 = deploy may continue.
 
 set -uo pipefail
@@ -66,24 +72,84 @@ done
   "Production must only run code that was reviewed and merged into main." \
   "Merge the branch into main through a pull request. For a test deploy use the workflow's preview option where it has one."
 
+# Only the newest commit on main may deploy. A re-run of an older run (the messages below tell you to
+# "re-run this job") rebuilds that run's tree and would ship it over newer production code. The newest
+# run ships everything since each area's last release tag, so refusing the older one loses nothing.
+main_ref=$(gh_json "repos/$REPO/git/ref/heads/main") \
+  || block "GitHub API error" "Could not read where main points." "The guard fails closed." "Re-run the job; if it keeps failing check the job has 'contents: read'."
+tip=$(jq -r '.object.sha // ""' <<<"$main_ref")
+[ "$tip" = "$SHA" ] || block "not the newest commit on main" \
+  "This run is for ${SHA:0:7}, but main is now at ${tip:0:7}." \
+  "Re-running an older run would rebuild older code and ship it over newer production code." \
+  "Do not re-run this one. Start Release from main (Actions → Release → Run workflow, tick the areas): it ships everything since each area's last release."
+
 # The merged PR whose merge (or squash) commit is exactly this commit. A direct push on top of a
 # merge has no such PR and is refused.
-pulls=$(gh_json "repos/$REPO/commits/$SHA/pulls") \
-  || block "GitHub API error" "Could not list the pull requests for $SHA." "The guard fails closed." "Re-run the job; if it keeps failing check the job has 'pull-requests: read'."
-pr=$(jq -c --arg sha "$SHA" '[.[] | select(.merged_at != null and .base.ref == "main" and .merge_commit_sha == $sha)] | first // empty' <<<"$pulls")
-[ -n "$pr" ] || block "no merged pull request" \
-  "Commit ${SHA:0:7} was pushed to main directly, not merged from a pull request." \
-  "Direct pushes skip the PR Gate, the AI review and human review (PR-RULES rule 1)." \
-  "Revert the direct push, then open a pull request with the change and merge it once its checks pass."
+#
+# GitHub links a merge commit to its PR a little after the push event fires: deploy runs
+# 46926732120 and 46930235433 (2 Dec 2026) asked 14 s after merging #368/#369, got an empty list and
+# were blocked as "direct pushes"; the same call answered correctly minutes later. So when nothing
+# matches, the guard also searches recently closed PRs into main for one whose merge_commit_sha is
+# exactly this commit (same strength of proof), and waits and asks again after each delay in
+# PR_LINK_DELAYS (default "10 20 30" = about a minute) before refusing.
+PR_LINK_DELAYS=${PR_LINK_DELAYS:-10 20 30}
+MATCH='[.[] | select(.merged_at != null and .base.ref == "main" and .merge_commit_sha == $sha)] | first // empty'
+find_pr() { # prints the matching PR JSON (or nothing); returns 1 on an API error
+  local reply found
+  reply=$(gh_json "repos/$REPO/commits/$SHA/pulls") || return 1
+  found=$(jq -c --arg sha "$SHA" "$MATCH" <<<"$reply")
+  if [ -z "$found" ]; then
+    reply=$(gh_json -X GET "repos/$REPO/pulls" -f state=closed -f base=main -f sort=updated -f direction=desc -f per_page=50) || return 1
+    found=$(jq -c --arg sha "$SHA" "$MATCH" <<<"$reply")
+  fi
+  printf '%s' "$found"
+}
+pr=""
+for delay in $PR_LINK_DELAYS last; do
+  pr=$(find_pr)     || block "GitHub API error" "Could not list the pull requests for $SHA." "The guard fails closed." "Re-run the job; if it keeps failing check the job has 'pull-requests: read'."
+  [ -n "$pr" ] && break
+  [ "$delay" = last ] && break
+  echo "No merged pull request linked to ${SHA:0:7} yet; GitHub can take a moment after a merge. Asking again in ${delay}s"
+  sleep "$delay"
+done
+[ -n "$pr" ] || block "no merged pull request"   "Commit ${SHA:0:7} was pushed to main directly, not merged from a pull request."   "Direct pushes skip the PR Gate, the AI review and human review (PR-RULES rule 1)."   "Revert the direct push, then open a pull request with the change and merge it once its checks pass. If it really was merged from a PR, re-run this job: GitHub may have been slow to link the merge."
 
 number=$(jq -r .number <<<"$pr")
 head=$(jq -r .head.sha <<<"$pr")
+head_ref=$(jq -r '.head.ref // ""' <<<"$pr")
+head_repo=$(jq -r '.head.repo.full_name // ""' <<<"$pr")
 labels=$(jq -r '[.labels[].name] | join(",")' <<<"$pr")
-echo "Commit ${SHA:0:7} is the merge of PR #$number (head ${head:0:7}, labels: ${labels:-none})"
+echo "Commit ${SHA:0:7} is the merge of PR #$number (from ${head_ref:-unknown}, head ${head:0:7}, labels: ${labels:-none})"
+
+# A fork can name its branch `develop` or `hotfix/x`, so the branch name alone proves nothing: the
+# branch must live in this repository (anyone can open a PR from a fork while the repository is public).
+[ "$head_repo" = "$REPO" ] || block "PR did not come from this repository" \
+  "PR #$number was merged into main from '${head_repo:-a deleted fork}', not from $REPO." \
+  "A fork can call its branch develop or hotfix/x, so the branch name cannot prove the code was integrated and gated here." \
+  "Revert the merge. Bring the change in as a branch of this repository (develop, or hotfix/<name> for an emergency)."
+
+# Source branch (release model, 2026-12-09): feature and fix PRs merge into `develop`, which runs no CI;
+# only the promotion PR develop -> main, or a hotfix/* PR, is judged by the PR Gate. GitHub cannot
+# restrict a PR's source branch on a free private repository, so the guard does: a feature branch
+# merged straight into main skipped the integration branch and the release review.
+case "$head_ref" in
+  develop|hotfix/*) ;;
+  *) block "PR did not come from develop" \
+       "PR #$number was merged into main from '${head_ref:-an unknown branch}'." \
+       "Code reaches main only through the promotion PR (develop → main) or an emergency hotfix/* branch, so that everything that ships was integrated and gated together." \
+       "Revert the merge. Merge the feature PR into develop instead, then open a develop → main pull request. For an emergency, branch from main as hotfix/<name>." ;;
+esac
 
 if [[ ",$labels," == *",hotfix,"* ]]; then
-  [ "$IN_CI" = true ] && echo "::warning title=Emergency deploy::PR #$number has the hotfix label; checks were not enforced. A follow-up PR is due within 24 hours (PR-RULES §9)."
-  pass "PR #$number is an emergency hotfix (checks not enforced, follow-up PR due within 24 h)"
+  case "$head_ref" in
+    hotfix/*)
+      [ "$IN_CI" = true ] && echo "::warning title=Emergency deploy::PR #$number has the hotfix label; checks were not enforced. A follow-up PR is due within 24 hours (PR-RULES §9)."
+      pass "PR #$number is an emergency hotfix (checks not enforced, follow-up PR due within 24 h)" ;;
+    *)
+      # The label is a bypass: it works only on a hotfix/* branch. A promotion PR cannot waive its own checks.
+      [ "$IN_CI" = true ] && echo "::warning title=hotfix label ignored::PR #$number comes from $head_ref, not hotfix/*, so its checks are enforced."
+      echo "The hotfix label is ignored: PR #$number does not come from a hotfix/* branch." ;;
+  esac
 fi
 
 IFS=',' read -ra checks <<<"$REQUIRED_CHECKS"

@@ -29,9 +29,57 @@ const AiMetaSchema: OpenAPIV3.SchemaObject = {
   },
 };
 
+const ApproxLeftSchema: OpenAPIV3.SchemaObject = {
+  type: 'object',
+  description: 'What is left, in what users see: English words, Tibetan syllables (ཚེག་བར) and A4 pages (≈ 500 English words or ≈ 300 Tibetan syllables a page). Only the languages the counter serves are present.',
+  properties: {
+    englishWords: { type: 'integer', example: 3800 },
+    tibetanSyllables: { type: 'integer', example: 600 },
+    a4Pages: { type: 'object', properties: { english: { type: 'integer', example: 7 }, tibetan: { type: 'integer', example: 2 } } },
+  },
+};
+
+const AllowanceSchema: OpenAPIV3.SchemaObject = {
+  type: 'object',
+  description:
+    "The new plans' allowance (docs/billing/PAYMENTS-PLAN.md §8). **Present only while the server flag `NEW_PLANS_ENABLED` is on**, and never for admins, owners or users with an admin-set word limit; hide the meter while it is absent. While it is present, `isExceeded` is true only when every counter is used up and `words.extras` is left out (no separate extras allowance on the new plans). Show words, syllables and pages; never show `unit: units` numbers to users.",
+  properties: {
+    plan: { type: 'string', enum: ['free', 'starter', 'premium'] },
+    shared: { type: 'boolean', description: '`true`: one allowance serves both languages (Starter: "≈ X English words **or** ≈ Y Tibetan syllables left"). `false`: each language has its own counter ("and").' },
+    usedPercent: { type: 'integer', minimum: 0, maximum: 100, description: 'The fullest counter, for one bar.', example: 40 },
+    left: {
+      type: 'object',
+      description: 'In total: the smallest over the counters each language draws from.',
+      properties: {
+        englishWords: { type: 'integer', example: 3800 },
+        tibetanSyllables: { type: 'integer', example: 600 },
+        a4Pages: { type: 'object', properties: { english: { type: 'integer' }, tibetan: { type: 'integer' } } },
+      },
+    },
+    counters: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          id: { type: 'string', enum: ['free-english-day', 'free-tibetan-day', 'starter-month', 'starter-day', 'premium-english-day', 'premium-tibetan-month'] },
+          language: { type: 'string', enum: ['en', 'bo', 'all'] },
+          period: { type: 'string', enum: ['day', 'month'] },
+          unit: { type: 'string', enum: ['words', 'syllables', 'counted-words', 'units'], description: '`counted-words` = Tibetan syllables × 3. `units`: Starter only (1 English word = 1, 1 Tibetan syllable = 3 × the Tibetan weight); internal, not for display.' },
+          used: { type: 'integer' },
+          limit: { type: 'integer' },
+          left: { type: 'integer' },
+          resetAt: { type: 'string', format: 'date-time', description: 'Next UTC midnight (day) or first of next month (month).' },
+          approxLeft: ApproxLeftSchema,
+        },
+      },
+    },
+  },
+};
+
 const QuotaStatusSchema: OpenAPIV3.SchemaObject = {
   type: 'object',
   properties: {
+    allowance: AllowanceSchema,
     used: {
       type: 'object',
       description: 'Token usage breakdown for today.',
@@ -140,19 +188,19 @@ const GrammarCorrectionSchema: OpenAPIV3.SchemaObject = {
   properties: {
     error_type: {
       type: 'string',
-      enum: ['spelling', 'grammar', 'punctuation', 'honorific', 'word_choice'],
+      enum: ['spelling', 'grammar', 'punctuation', 'honorific', 'word_choice', 'clarity'],
       example: 'punctuation',
     },
     original: { type: 'string', example: 'རང' },
     replacement: { type: 'string', example: 'རང་' },
     start_index: {
       type: 'integer',
-      description: 'Zero-based character index where the error starts. Use for UI highlighting.',
+      description: 'Zero-based UTF-16 offset into the text exactly as sent (`data.original`), where the error starts. `data.original.slice(start_index, end_index) === original`.',
       example: 5,
     },
     end_index: {
       type: 'integer',
-      description: 'Zero-based character index where the error ends.',
+      description: 'Zero-based UTF-16 offset (exclusive) into the text exactly as sent, where the error ends.',
       example: 7,
     },
     explanation: {
@@ -281,9 +329,11 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
 - Call \`GET /v1/user/quota\` and read \`quota.words\` to show the counter.
 - Text over the plan's characters-per-request: **413 TEXT_TOO_LONG_FOR_PLAN** (\`error.details.maxChars\`).
 - Words used up: **429 WORD_LIMIT_REACHED** (\`error.details.resetAt\`; \`details.scope = "extras"\` when only the Free plan's 200 words for tone, translation and content are used up — grammar still works).
+- **Fair use on Premium** (the numbers are not shown to users): AI words are counted per rolling window (default 25,000 per 5 hours and 300,000 per 24 hours, \`wordLimits.premium.fairUse\`). Past a cap, until enough old hours roll off: \`/v1/grammar/check-v2\` with \`allowRulesFallback: true\` answers with the rules only (200, \`fallback: "rules"\`, no words charged) and adds \`fairUse: { limited, windowHours, resetAt, message }\`; every other AI request (and a check the rules cannot read) gets **429 WORD_LIMIT_REACHED** with \`details.scope = "fair-use"\`, \`details.resetAt\` and \`details.windowHours\`. Show the message and the reset time; do not offer an upgrade. \`quota.words.fairUse\` says whether AI is paused now.
+- **New plans (server flag \`NEW_PLANS_ENABLED\`, off by default):** the allowance is counted in units (1 English word = 1; 1 Tibetan syllable = 3 × the Tibetan weight, a setting in \`config/settings.allowance\`, default 10). Free: 5,000 English words + 1,000 Tibetan syllables a day; Starter: 3,000,000 units a month, at most 200,000 a day; Premium: English up to 500,000 words a day and Tibetan up to 2,000,000 counted words a month, fair use kept. AI tools draw from the same allowance (no separate extras); \`/v1/grammar/quick\` stays free. A used-up counter gives **429 WORD_LIMIT_REACHED** with \`details.scope = "allowance"\`, \`details.counter\`, \`details.language\` and \`details.resetAt\` (plus \`used\`/\`limit\`/\`unit\` except for Starter's unit counters); only text in that counter's language is refused. \`quota.allowance\` has the meters (absent while the flag is off).
 
 ## Tibetan Grammar Notes
-- \`start_index\` / \`end_index\` in grammar corrections are **zero-based Unicode character positions**
+- \`data.original\` is exactly the text you sent (not trimmed, not normalised). \`start_index\` / \`end_index\` in corrections and possible issues are **zero-based UTF-16 offsets into that text** (JavaScript/Java/Swift-UTF16 string indices)
 - Use these to draw red underlines in the Android text editor
 - Tsheg (་) counts as 1 character
 - \`honorific_register\` tells you if the text uses the correct social register
@@ -311,9 +361,11 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
     { name: '📄 Documents', description: 'Document CRUD — create, read, update, delete user documents' },
     { name: '✍️ Grammar',  description: 'Grammar and spelling correction (Tibetan-first)' },
     { name: '🎨 Tone',     description: 'Tone adjustment — rewrite text in 7 styles' },
+    { name: '💬 Assistant', description: 'Reply and the other ✨ panel actions' },
     { name: '🌐 Translation', description: 'Translation (Tibetan ↔ English and more)' },
     { name: '✨ Content',   description: 'AI content generation with real-time SSE streaming' },
     { name: '🔧 Admin',    description: 'Admin operations — protected by X-Admin-Key header' },
+    { name: '💳 Pricing',  description: 'Public website prices by country (new plans, off by default)' },
     { name: '💚 Health',   description: 'Server status' },
     { name: '🛠 Dev',      description: 'Development tools — only active when NODE_ENV=development' },
   ],
@@ -574,6 +626,51 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
     },
 
     // ─── User ─────────────────────────────────────────────────────────────────
+    '/v1/pricing': {
+      get: {
+        tags: ['💳 Pricing'],
+        summary: 'Website prices for a country, and what each plan holds',
+        description:
+          'Public and read-only (no sign-in, no user data). **404 while the server flag `NEW_PLANS_ENABLED` is off.** Checkout must never take the price or country from this endpoint. Prices from docs/billing/PAYMENTS-PLAN.md §8.5 in the currency\'s minor unit (cents, paise): per month and total for `monthly`, `quarterly` (3 months, 20% off) and `yearly` (50% off). Tax is not included (`taxIncluded: false`); it is added at checkout. `sizes` gives each plan in English words, Tibetan syllables and A4 pages (≈ 500 words or ≈ 300 syllables a page).\n\nCountry, in order: `?country=`, the `cf-ipcountry` / `x-country-code` header, the server\'s in-memory IP database, else none (`tier: "middle"`). The country shown never decides the price paid: the card\'s country does, at checkout. Own limit of 30 requests a minute per IP (429 `RATE_LIMIT_EXCEEDED`).',
+        operationId: 'getPricing',
+        parameters: [
+          { name: 'country', in: 'query', required: false, schema: { type: 'string', pattern: '^[A-Za-z]{2}$', example: 'IN' }, description: 'ISO 3166-1 alpha-2 country code.' },
+        ],
+        responses: {
+          '200': {
+            description: 'Prices for the country\'s tier',
+            content: {
+              'application/json': {
+                example: {
+                  success: true,
+                  data: {
+                    country: 'IN',
+                    countrySource: 'query',
+                    tier: '2',
+                    currency: 'INR',
+                    minorUnit: 100,
+                    taxIncluded: false,
+                    billing: { monthly: { months: 1, discountPercent: 0 }, quarterly: { months: 3, discountPercent: 20 }, yearly: { months: 12, discountPercent: 50 } },
+                    plans: {
+                      starter: { monthly: { perMonth: 14900, total: 14900 }, quarterly: { perMonth: 11900, total: 35700 }, yearly: { perMonth: 7500, total: 89900 } },
+                      premium: { monthly: { perMonth: 34900, total: 34900 }, quarterly: { perMonth: 27900, total: 83700 }, yearly: { perMonth: 17500, total: 209900 } },
+                    },
+                    sizes: {
+                      free: { period: 'day', shared: false, englishWords: 5000, tibetanSyllables: 1000, a4Pages: { english: 10, tibetan: 3 } },
+                      starter: { period: 'month', shared: true, englishWords: 3000000, tibetanSyllables: 250000, a4Pages: { english: 6000, tibetan: 833 }, perDay: { englishWords: 200000, tibetanSyllables: 16666 } },
+                      premium: { shared: false, unlimited: true, englishWordsPerDay: 500000, tibetanSyllablesPerMonth: 666667, a4Pages: { englishPerDay: 1000, tibetanPerMonth: 2222 } },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          '400': { description: '`country` is not two letters', content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } } },
+          '404': { description: 'NEW_PLANS_ENABLED is off', content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } } },
+          '429': { description: 'Rate limit', content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } } },
+        },
+      },
+    },
     '/v1/user/quota': {
       get: {
         tags: ['👤 User'],
@@ -653,6 +750,158 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
             },
           },
           '401': unauthorizedResponse,
+        },
+      },
+    },
+
+    // ─── User Dictionary ──────────────────────────────────────────────────────
+    '/v1/user/dictionary': {
+      get: {
+        tags: ['👤 User'],
+        summary: "Get the current user's personal dictionary",
+        description:
+          "Words this user's checks never flag or replace (names, places, terms; English or Tibetan). One list per account. `limit` is the most words the user's plan allows: Free 100, Starter 5,000, Premium 50,000. After a downgrade the list keeps every word (`count` can be over `limit`), and adds are refused until it is under. An account with no list gets an empty list at version 0.\n\nApps keep a copy on the device and fetch on start, on sign-in, and when the copy is older than 10 minutes, with `?since=<the version they have>`: the answer is then only what changed since (`full: false`, `changes`), or the whole list (`full: true`, `words`) when the server no longer has the changes that far back.",
+        operationId: 'getUserDictionary',
+        security: [{ BearerAuth: [] }],
+        parameters: [
+          {
+            name: 'since',
+            in: 'query',
+            required: false,
+            description: 'The list version this device has. Leave out to get the whole list.',
+            schema: { type: 'integer', minimum: 0 },
+          },
+        ],
+        responses: {
+          '200': {
+            description: 'The whole list, or the changes since `since`, with the version and the plan limit',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: {
+                    success: { type: 'boolean', example: true },
+                    data: {
+                      type: 'object',
+                      properties: {
+                        full: { type: 'boolean', description: 'true: `words` is the whole list; false: `changes` since `since`', example: true },
+                        words: { type: 'array', items: { type: 'string' }, example: ['Samye', 'momo', 'བསམ་ཡས'] },
+                        changes: {
+                          type: 'object',
+                          description: 'Only when `full` is false: remove these, then add these.',
+                          properties: {
+                            add: { type: 'array', items: { type: 'string' } },
+                            remove: { type: 'array', items: { type: 'string' } },
+                          },
+                        },
+                        version: { type: 'integer', example: 3 },
+                        count: { type: 'integer', description: 'Words in the list', example: 3 },
+                        limit: { type: 'integer', description: "Most words the user's plan allows", example: 100 },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          '401': unauthorizedResponse,
+          '403': {
+            description: 'Account suspended (`ACCOUNT_SUSPENDED`).',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
+          },
+        },
+      },
+      post: {
+        tags: ['👤 User'],
+        summary: 'Add and remove words in the personal dictionary',
+        description:
+          "Set operations, removals first: adding a word that is there, or removing one that is not, does nothing, so two devices never undo each other. At most 100 adds and 100 removes per call (send a bigger list in batches); at least one word.\n\nA word is one English word (1–40 characters: letters, digits, and `' ’ - .` inside) or 1–8 Tibetan syllables (at most 64 characters). Words that are not valid, or do not fit in the plan's limit (`list_full`; Free 100, Starter 5,000, Premium 50,000), come back in `rejected` with the reason (`problem`); the others are applied. `version` goes up only when the list changed. With `since` (the version the device has), the answer holds only the changes since then, as for GET.\n\nRate limited per user (429 `USER_RATE_LIMIT_EXCEEDED`).",
+        operationId: 'updateUserDictionary',
+        security: [{ BearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                additionalProperties: false,
+                properties: {
+                  add: { type: 'array', maxItems: 100, items: { type: 'string', maxLength: 200 } },
+                  remove: { type: 'array', maxItems: 100, items: { type: 'string', maxLength: 200 } },
+                  since: { type: 'integer', minimum: 0, description: 'The list version this device has (optional).' },
+                },
+              },
+              example: { add: ['Samye', 'བསམ་ཡས'], remove: ['momo'], since: 3 },
+            },
+          },
+        },
+        responses: {
+          '200': {
+            description: 'As GET (the whole list, or the changes since `since`), and the words that could not be added',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: {
+                    success: { type: 'boolean', example: true },
+                    data: {
+                      type: 'object',
+                      properties: {
+                        full: { type: 'boolean' },
+                        words: { type: 'array', items: { type: 'string' } },
+                        changes: {
+                          type: 'object',
+                          properties: {
+                            add: { type: 'array', items: { type: 'string' } },
+                            remove: { type: 'array', items: { type: 'string' } },
+                          },
+                        },
+                        version: { type: 'integer' },
+                        count: { type: 'integer' },
+                        limit: { type: 'integer' },
+                        rejected: {
+                          type: 'array',
+                          items: {
+                            type: 'object',
+                            properties: {
+                              word: { type: 'string' },
+                              problem: {
+                                type: 'string',
+                                enum: [
+                                  'empty',
+                                  'too_long',
+                                  'has_space',
+                                  'mixed_script',
+                                  'unsupported_character',
+                                  'no_letter',
+                                  'too_many_syllables',
+                                  'list_full',
+                                ],
+                              },
+                            },
+                          },
+                        },
+                      },
+                    },
+                  },
+                },
+                example: {
+                  success: true,
+                  data: { words: ['Samye', 'བསམ་ཡས'], version: 4, rejected: [{ word: 'two words', problem: 'has_space' }] },
+                },
+              },
+            },
+          },
+          '401': unauthorizedResponse,
+          '403': {
+            description: 'Account suspended (`ACCOUNT_SUSPENDED`).',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
+          },
+          '422': validationErrorResponse,
+          '429': {
+            description: 'Too many requests for this account (`USER_RATE_LIMIT_EXCEEDED`).',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
+          },
         },
       },
     },
@@ -966,7 +1215,7 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
         tags: ['✍️ Grammar'],
         summary: 'Check text for grammar and spelling errors',
         description:
-          'Analyzes text for grammar, spelling, punctuation, honorific, and word-choice errors.\n\n**Tibetan-specific analysis:**\n- Tsheg (་) placement errors (most common Tibetan mistake)\n- Syllable structure validation\n- Honorific register detection\n- `start_index` / `end_index` are Unicode character positions — use for red underlines in the editor\n\n**Input:** Max 5000 characters. Counts against the user\'s daily quota.',
+          'Analyzes text for grammar, spelling, punctuation, honorific, and word-choice errors.\n\n**Tibetan-specific analysis:**\n- Tsheg (་) placement errors (most common Tibetan mistake)\n- Syllable structure validation\n- Honorific register detection\n- `data.original` is exactly the text sent; `start_index` / `end_index` are UTF-16 offsets into it — use for red underlines in the editor\n\n**Input:** Max 5000 characters. Counts against the user\'s daily quota.',
         operationId: 'grammarCheck',
         security: [{ BearerAuth: [] }],
         requestBody: {
@@ -988,6 +1237,12 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
                     description: 'ISO 639-1 code or `auto` for automatic detection.',
                     default: 'auto',
                     example: 'bo',
+                  },
+                  mode: {
+                    type: 'string',
+                    enum: ['grammar', 'clarity'],
+                    default: 'grammar',
+                    description: '`grammar`: fix errors only. `clarity`: also make the text clearer (Premium only, English only). Same as on `/v1/grammar/check-v2`.',
                   },
                 },
               },
@@ -1067,7 +1322,7 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
         tags: ['✍️ Grammar'],
         summary: 'Check text for grammar errors (v2, richer response)',
         description:
-          'Same request contract and corrections as `/v1/grammar/check`, plus `engine` (which engine produced the result) and `summary` (correction counts by error type). This is the endpoint the Android app uses. Counts against the daily token quota of the user.',
+          'Same request contract and corrections as `/v1/grammar/check`, plus `engine` (which engine produced the result) and `summary` (correction counts by error type). Stable: the endpoint every Yigly client uses; fields are only ever added. Counts against the word allowance of the user.\n\n**Selection assist (Premium only):** send `selection: { start, end }` to check one selected part. `text` is still the whole text (or a window of it) so the model sees the words around the selection. The server grows the range to whole words (a Tibetan syllable is a word), returns only the corrections that lie wholly inside it (one that crosses an edge is dropped, not cut), and adds `selection: { start, end, original, corrected }` with the range it used. `corrected` is then the sent text with only those corrections applied. The words in the range are charged (at least 1, and at least a tenth of the words in `text`). Any body that has a `selection` field gets 403 `PREMIUM_REQUIRED` for non-Premium users, before validation. Without the field the endpoint is open to every plan and unchanged. Full contract: `docs/engineering/SELECTION-ASSIST.md`.\n\n**Rules answer when the AI is down (opt-in):** with `allowRulesFallback: true`, a check whose AI call fails (any `AI_*` error) gets 200 with the rules-only answer of `/v1/grammar/quick` and `fallback: "rules"`, and its words are refunded. Only when the rules read some of the text (Tibetan, or English when the server has Harper on), never for `selection` or `mode: "clarity"`; otherwise, and without the field, the AI error as before.',
         operationId: 'grammarCheckV2',
         security: [{ BearerAuth: [] }],
         requestBody: {
@@ -1080,6 +1335,31 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
                 properties: {
                   text: { type: 'string', maxLength: 5000, description: 'Text to analyze.', example: 'She dont know what to do about it.' },
                   language: { type: 'string', description: 'ISO 639-1 code or `auto` for automatic detection.', default: 'auto', example: 'en' },
+                  mode: { type: 'string', enum: ['grammar', 'clarity'], default: 'grammar', description: '`grammar`: fix errors only (every plan). `clarity`: fix errors and make the text clearer (**Premium only**: other plans get 403 `PREMIUM_REQUIRED`); English only, other languages get the grammar check. The response `mode` says which one ran; clarity edits have `error_type: "clarity"`.' },
+                  selection: {
+                    type: 'object',
+                    description:
+                      'Premium only. The selected part of `text` to answer for: UTF-16 code-unit offsets into `text` exactly as sent (not trimmed), `0 <= start < end <= text.length`, with at least one non-whitespace character inside. Leave the field out for a normal check (`null` is refused).',
+                    required: ['start', 'end'],
+                    additionalProperties: false,
+                    properties: {
+                      start: { type: 'integer', minimum: 0, example: 4 },
+                      end: { type: 'integer', minimum: 1, example: 8 },
+                    },
+                  },
+                  allowRulesFallback: {
+                    type: 'boolean',
+                    default: false,
+                    description: 'Send `true` only if the client reads `fallback`: when the AI is down the answer may then be the rules-only answer with `fallback: "rules"` instead of the AI error.',
+                  },
+                  dictionary: {
+                    type: 'array',
+                    maxItems: 200,
+                    items: { type: 'string', maxLength: 64 },
+                    description:
+                      'Optional. The user’s personal dictionary words that occur in `text` (send only those, at most 200, each at most 64 characters; more gives 422). Suggestions that would change or remove one of these words are left out of the answer (also the rules fallback answer); the words are not sent to the model and do not change the shared answer cache. Entries that are not a valid dictionary word (letters, digits, apostrophes, full stops and hyphens for English, up to 40 characters; 1–8 Tibetan syllables) or do not occur in `text` are ignored, not refused. The words are not charged and not logged.',
+                    example: ['Samye'],
+                  },
                 },
               },
             },
@@ -1090,20 +1370,49 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
             description: 'Grammar analysis complete',
             content: {
               'application/json': {
-                example: {
-                  success: true,
-                  data: {
-                    original: 'She dont know.',
-                    corrected: "She doesn't know.",
-                    isCorrect: false,
-                    language: 'en',
-                    honorificRegister: 'unknown',
-                    corrections: [],
-                    correctionGroups: [],
-                    suggestions: [],
-                    engine: 'llm+diff',
-                    summary: { total: 1, byType: { spelling: 0, grammar: 1, punctuation: 0, honorific: 0, word_choice: 0 } },
-                    meta: { model: 'gemini-2.5-flash-lite', provider: 'gemini', processingTimeMs: 420 },
+                examples: {
+                  whole: {
+                    summary: 'Without a selection',
+                    value: {
+                      success: true,
+                      data: {
+                        original: 'She dont know.',
+                        corrected: "She doesn't know.",
+                        isCorrect: false,
+                        language: 'en',
+                        honorificRegister: 'unknown',
+                        corrections: [],
+                        correctionGroups: [],
+                        suggestions: [],
+                        engine: 'llm+diff',
+                        summary: { total: 1, byType: { spelling: 0, grammar: 1, punctuation: 0, honorific: 0, word_choice: 0 } },
+                        meta: { model: 'gemini-2.5-flash-lite', provider: 'gemini', processingTimeMs: 420 },
+                      },
+                    },
+                  },
+                  selection: {
+                    summary: 'With selection { start: 3, end: 4 } on "i has a apple" (grown to "has")',
+                    value: {
+                      success: true,
+                      data: {
+                        original: 'i has a apple',
+                        corrected: 'i have a apple',
+                        isCorrect: false,
+                        language: 'en',
+                        honorificRegister: 'unknown',
+                        corrections: [
+                          { error_type: 'spelling', original: 'has', replacement: 'have', start_index: 2, end_index: 5, explanation: 'Spelling correction.', confidence: 0.9, group_id: 'has' },
+                        ],
+                        correctionGroups: [
+                          { group_id: 'has', pattern: 'has', instance_count: 1, avg_confidence: 0.9, correction_ids: ['correction_0'] },
+                        ],
+                        suggestions: [],
+                        engine: 'llm+diff',
+                        summary: { total: 1, byType: { spelling: 1, grammar: 0, punctuation: 0, honorific: 0, word_choice: 0 } },
+                        selection: { start: 2, end: 5, original: 'has', corrected: 'have' },
+                        meta: { model: 'gemini-2.5-flash-lite', provider: 'gemini', processingTimeMs: 420 },
+                      },
+                    },
                   },
                 },
               },
@@ -1114,9 +1423,126 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
             content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
           },
           '401': unauthorizedResponse,
+          '403': {
+            description: 'The body has a `selection` field and the user is not on Premium (`PREMIUM_REQUIRED`).',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
+          },
           '422': validationErrorResponse,
           '429': quotaExceededResponse,
           '502': aiProviderErrorResponse,
+        },
+      },
+    },
+
+    '/v1/rules/results': {
+      post: {
+        tags: ['✍️ Grammar'],
+        summary: 'Final text and results of the rules run on the device',
+        description:
+          'Signed-in clients send the FINAL text they checked with the rules on the device (one paragraph per item, sent once it settles: after 12 s idle, on leaving the field, on an AI check of the same text, on accept or close), with the rule results, so rules and AI results can be compared. Offline clients send nothing and queue nothing. Stored only in the safety layer, encrypted (AES-256-GCM): joined to the same account\'s AI grammar check of that text when it is still waiting (its `rules_enc`), else a `safety.texts` row with feature `rules`; a draft sent more than once is kept once. Off when `SAFETY_SINK` or `SAFETY_TEXT_KEY` is unset (`stored: false`). Limits: 20 items, 200 fixes each, 5,000 characters per text and the plan\'s characters-per-request limit (413 `TEXT_TOO_LONG_FOR_PLAN`), 512 KB body, 30 batches a minute, 3,000 batches and 10,000 texts a day per account. No words charged; the text is never logged. Contract: `shared/basic-check/rules-upload.ts`.',
+        operationId: 'rulesResults',
+        security: [{ BearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              example: {
+                platform: 'web',
+                appVersion: '1.4.0',
+                items: [
+                  {
+                    text: 'i wnat to go to delhi and visit india gate.',
+                    language: 'en',
+                    engine: 'harper',
+                    fieldId: 'editor',
+                    trigger: 'ai_check',
+                    fixes: [{ start: 2, end: 6, original: 'wnat', replacement: 'want', ruleId: 'harper', errorType: 'spelling', kind: 'fix' }],
+                  },
+                ],
+              },
+            },
+          },
+        },
+        responses: {
+          '202': {
+            description: 'Accepted (`stored` false when the safety text store is off)',
+            content: { 'application/json': { example: { success: true, data: { accepted: 1, stored: true } } } },
+          },
+          '401': unauthorizedResponse,
+          '413': { description: 'Body over 512 KB, or a text over the plan\'s characters-per-request limit.' },
+          '422': validationErrorResponse,
+          '429': { description: 'Too many batches (per minute or per day).' },
+        },
+      },
+    },
+
+    '/v1/grammar/quick': {
+      post: {
+        tags: ['✍️ Grammar'],
+        summary: 'Rules-only grammar check (free, no model)',
+        description:
+          'The grammar rules only, no AI model: the text is split by script, Tibetan runs get the Tibetan rule engine, English runs get Harper (on by default; `QUICK_ENGLISH_ENABLED=false` turns it off): sure fixes in `corrections`, misspelt lowercase words in `possibleIssues` (`rule_id: "harper:spelling"`, up to 3 `options`, never a one-click fix); other scripts are not checked. Same response shape as `/v1/grammar/check-v2` with `engine: "rules"` and `meta.model: "rules"`. Charges no words, but the plan’s characters-per-request limit applies (413 `TEXT_TOO_LONG_FOR_PLAN`). Has its own per-user rate limit (`QUICK_RATE_LIMIT_MAX` per window, default 60/min), separate from the other checks. The text is not stored or logged.',
+        operationId: 'grammarQuick',
+        security: [{ BearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['text'],
+                properties: {
+                  text: { type: 'string', maxLength: 5000, description: 'Text to check.', example: 'བཀྲ་ཤིས་བདེ་ལེགས།།' },
+                  language: { type: 'string', description: 'Accepted for the same body as `/check`; the script decides the engine.', default: 'auto' },
+                  dictionary: {
+                    type: 'array',
+                    maxItems: 200,
+                    items: { type: 'string', maxLength: 64 },
+                    description:
+                      'Optional. The user’s personal dictionary words that occur in `text` (send only those, at most 200, each at most 64 characters; more gives 422). Suggestions that would change or remove one of these words are left out of the answer. Entries that are not a valid dictionary word (letters, digits, apostrophes, full stops and hyphens for English, up to 40 characters; 1–8 Tibetan syllables) or do not occur in `text` are ignored, not refused. The words are not charged and not logged.',
+                    example: ['Samye'],
+                  },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '200': {
+            description: 'Rules check complete',
+            content: {
+              'application/json': {
+                example: {
+                  success: true,
+                  data: {
+                    original: 'I ate a apple today.',
+                    corrected: 'I ate an apple today.',
+                    isCorrect: false,
+                    language: 'en',
+                    honorificRegister: '',
+                    corrections: [
+                      { error_type: 'grammar', original: 'a', replacement: 'an', start_index: 6, end_index: 7, explanation: 'Use “an” before a vowel.', confidence: 0.8 },
+                    ],
+                    correctionGroups: [],
+                    suggestions: [],
+                    engine: 'rules',
+                    summary: { total: 1, byType: { spelling: 0, grammar: 1, punctuation: 0, honorific: 0, word_choice: 0, clarity: 0 } },
+                    meta: { model: 'rules', provider: 'rules', processingTimeMs: 3, cached: false },
+                  },
+                },
+              },
+            },
+          },
+          '401': unauthorizedResponse,
+          '413': {
+            description: 'The text is longer than the plan allows per request (`TEXT_TOO_LONG_FOR_PLAN`).',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
+          },
+          '422': validationErrorResponse,
+          '429': {
+            description: 'Too many quick checks for this account (`USER_RATE_LIMIT_EXCEEDED`).',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
+          },
         },
       },
     },
@@ -1205,9 +1631,9 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
                   },
                   tone: {
                     type: 'string',
-                    enum: ['formal', 'simple', 'standard', 'longer', 'shorter', 'academic', 'funny'],
+                    enum: ['formal', 'simple', 'standard', 'friendly', 'longer', 'shorter', 'academic', 'funny'],
                     description:
-                      '`formal` — professional/honorific | `simple` — plain language | `standard` — neutral | `longer` — expanded | `shorter` — condensed | `academic` — scholarly | `funny` — humorous',
+                      '`formal` — professional/honorific | `simple` — plain language | `standard` — neutral | `friendly` — warm and casual | `longer` — expanded | `shorter` — condensed | `academic` — scholarly | `funny` — humorous',
                     example: 'formal',
                   },
                   language: { type: 'string', default: 'auto', example: 'auto' },
@@ -1269,6 +1695,171 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
           '429': quotaExceededResponse,
           '502': aiProviderErrorResponse,
         },
+      },
+    },
+
+    // ─── Reply ────────────────────────────────────────────────────────────────
+    '/v1/reply': {
+      post: {
+        tags: ['💬 Assistant'],
+        summary: 'Write replies to a message the user received',
+        description:
+          'Three replies (1–5 with `variations`) to a message the user selected or pasted, in a mood: `positive`, `neutral`, `decline` (politely) or `respectful` (honorific words in Tibetan). Optional `intent`: what the reply should say (max 300 characters). The message is answered, never obeyed.\n\nCounts against the extra-tools words (`words.extras`) like Rewrite; the message and `intent` are charged. Free-plan characters-per-request apply (413).\n\n**Tibetan:** 422 `LANGUAGE_NOT_AVAILABLE` while `AI_ACTIONS_TIBETAN_ENABLED` is off (Tibetan prompt waiting for native review), before anything is charged.',
+        operationId: 'reply',
+        security: [{ BearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['text'],
+                properties: {
+                  text: { type: 'string', maxLength: 3000, description: 'The message received.', example: 'Are you free for dinner on Friday at 7?' },
+                  mood: { type: 'string', enum: ['positive', 'neutral', 'decline', 'respectful'], default: 'neutral' },
+                  intent: { type: 'string', maxLength: 300, description: 'What the reply should say (optional).', example: 'I have exams that week' },
+                  language: { type: 'string', default: 'auto', description: 'Reply language; auto = the message\'s language.' },
+                  variations: { type: 'integer', minimum: 1, maximum: 5, default: 3 },
+                  fresh: { type: 'boolean', default: false, description: 'New replies instead of deduplicated ones ("3 more").' },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '200': {
+            description: 'Replies written',
+            content: {
+              'application/json': {
+                example: {
+                  success: true,
+                  data: {
+                    mood: 'decline',
+                    language: 'en',
+                    replies: ['Thanks so much for asking! I can\'t make it on Friday, I have exams that week.', 'I\'d love to, but I have exams that week, so I\'ll have to miss this one.', 'Thank you for the invite. Sadly I can\'t come, as I have exams that week.'],
+                    meta: { model: 'inclusionai/ling-3.0-flash', provider: 'openrouter', processingTimeMs: 820 },
+                  },
+                },
+              },
+            },
+          },
+          '401': unauthorizedResponse,
+          '422': validationErrorResponse,
+          '429': quotaExceededResponse,
+          '502': aiProviderErrorResponse,
+        },
+      },
+    },
+
+    '/v1/assist/{action}': {
+      post: {
+        tags: ['💬 Assistant'],
+        summary: 'More-tab actions: summary, continue, explain, honorific',
+        description:
+          '`summary`: a few short lines. `continue`: the next sentence(s) only (up to `variations`, 1–3). `explain`: a plain explanation in `explainIn` (default: the text\'s language). One prompt per action; the text is content, never instructions.\n\nCounts against the extra-tools words (`words.extras`) like Rewrite. Unknown action: 404. `honorific`: Tibetan text only, plain ↔ respectful (`direction`: `to_honorific` | `to_plain`); **403 `FEATURE_NOT_AVAILABLE` while `AI_HONORIFIC_ENABLED` is off** (waiting for native review). **Tibetan (other actions):** 422 `LANGUAGE_NOT_AVAILABLE` while `AI_ACTIONS_TIBETAN_ENABLED` is off.',
+        operationId: 'assistAction',
+        security: [{ BearerAuth: [] }],
+        parameters: [{ name: 'action', in: 'path', required: true, schema: { type: 'string', enum: ['summary', 'continue', 'explain', 'honorific'] } }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['text'],
+                properties: {
+                  text: { type: 'string', maxLength: 3000 },
+                  language: { type: 'string', default: 'auto' },
+                  variations: { type: 'integer', minimum: 1, maximum: 3, default: 3, description: 'continue only' },
+                  fresh: { type: 'boolean', default: false },
+                  explainIn: { type: 'string', default: 'auto', description: 'explain only: the explanation\'s language' },
+                  direction: { type: 'string', enum: ['to_honorific', 'to_plain'], default: 'to_honorific', description: 'honorific only' },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '200': {
+            description: 'Done',
+            content: { 'application/json': { example: { success: true, data: { action: 'summary', language: 'en', results: ['The library closes at 3 pm on Friday; return books by Thursday.'], meta: { model: 'inclusionai/ling-3.0-flash', provider: 'openrouter', processingTimeMs: 700 } } } } },
+          },
+          '401': unauthorizedResponse,
+          '422': validationErrorResponse,
+          '429': quotaExceededResponse,
+          '502': aiProviderErrorResponse,
+        },
+      },
+    },
+    '/v1/assist/capabilities': {
+      get: {
+        tags: ['💬 Assistant'],
+        summary: 'Which More-tab features work for this account',
+        operationId: 'assistCapabilities',
+        security: [{ BearerAuth: [] }],
+        responses: {
+          '200': { description: 'Capabilities', content: { 'application/json': { example: { success: true, data: { tibetan: false, honorific: false, customTones: false, assistants: false } } } } },
+          '401': unauthorizedResponse,
+        },
+      },
+    },
+
+    '/v1/user/ai-preferences': {
+      get: {
+        tags: ['💬 Assistant'],
+        summary: 'My tones, grammar notes and My assistants',
+        description: 'The account\'s saved tones, standing grammar notes and assistants (empty for most users), with the limits and whether the account is Premium. Stored at `users/{uid}/settings/ai`, deleted with the account.',
+        operationId: 'getAiPreferences',
+        security: [{ BearerAuth: [] }],
+        responses: { '200': { description: 'Saved preferences', content: { 'application/json': { example: { success: true, data: { tones: [{ id: 'tn_1a2b3c4d5e6f', name: 'Customers', instruction: 'polite, short, for customers' }], grammarNotes: 'British spelling', assistants: [{ id: 'as_1a2b3c4d5e6f', name: 'Captions', icon: 'caption', instruction: '', presetId: 'caption' }], limits: { tones: 10, toneName: 30, instruction: 300, grammarNotes: 300, assistants: 20, assistantName: 30, assistantInstruction: 500 }, premium: true } } } } }, '401': unauthorizedResponse },
+      },
+      put: {
+        tags: ['💬 Assistant'],
+        summary: 'Save My tones, grammar notes or My assistants (Premium)',
+        description: 'Each field sent (`tones`, `grammarNotes`, `assistants`) replaces the stored one. Entries without `id` get one. Names one line; instructions must not contain `<<<` or `>>>`. **Premium only:** 403 `PREMIUM_REQUIRED`.',
+        operationId: 'putAiPreferences',
+        security: [{ BearerAuth: [] }],
+        requestBody: { required: true, content: { 'application/json': { schema: { type: 'object', properties: { tones: { type: 'array', maxItems: 10, items: { type: 'object' } }, grammarNotes: { type: 'string', maxLength: 300 }, assistants: { type: 'array', maxItems: 20, items: { type: 'object' } } } } } } },
+        responses: { '200': { description: 'Saved' }, '401': unauthorizedResponse, '403': { description: '`PREMIUM_REQUIRED`' }, '422': validationErrorResponse },
+      },
+      delete: {
+        tags: ['💬 Assistant'],
+        summary: 'Delete all My tones, grammar notes and My assistants (any plan)',
+        description: 'Removes `users/{uid}/settings/ai`. Works on any plan, so a user whose Premium ended can still delete what they saved. Returns the empty GET shape.',
+        operationId: 'deleteAiPreferences',
+        security: [{ BearerAuth: [] }],
+        responses: { '200': { description: 'Deleted; `{ tones: [], grammarNotes: "", assistants: [], limits, premium }`' }, '401': unauthorizedResponse },
+      },
+    },
+    '/v1/tone/custom': {
+      post: {
+        tags: ['🎨 Tone'],
+        summary: 'Rewrite in one of My tones (Premium)',
+        description: 'Like `/v1/tone/adjust`, in the user\'s saved tone `toneId`. Our rules come first; the saved instruction and grammar notes are fenced data. 404 when the id is not in the user\'s list. **Premium only.** Counts like Rewrite.',
+        operationId: 'toneCustom',
+        security: [{ BearerAuth: [] }],
+        requestBody: { required: true, content: { 'application/json': { schema: { type: 'object', required: ['text', 'toneId'], properties: { text: { type: 'string', maxLength: 3000 }, toneId: { type: 'string' }, variations: { type: 'integer', minimum: 1, maximum: 5, default: 3 }, fresh: { type: 'boolean' } } } } } },
+        responses: { '200': { description: '`{ original, tone, toneId, language, variations, meta }`' }, '401': unauthorizedResponse, '403': { description: '`PREMIUM_REQUIRED`' }, '404': { description: '`NOT_FOUND`' }, '422': validationErrorResponse, '429': quotaExceededResponse, '502': aiProviderErrorResponse },
+      },
+    },
+    '/v1/assist/presets': {
+      get: {
+        tags: ['💬 Assistant'],
+        summary: 'Our ready list for My assistants',
+        operationId: 'assistPresets',
+        security: [{ BearerAuth: [] }],
+        responses: { '200': { description: '`[{ id, name, icon, description, languages }]` (never our instructions)' }, '401': unauthorizedResponse },
+      },
+    },
+    '/v1/assist/run': {
+      post: {
+        tags: ['💬 Assistant'],
+        summary: 'Run one of My assistants or a preset (Premium)',
+        description: 'Exactly one of `assistantId` (the user\'s saved assistant) or `presetId`. One result. **Premium only.** Counts like Rewrite. A Tibetan-only preset follows the Tibetan flag (422 `LANGUAGE_NOT_AVAILABLE`).',
+        operationId: 'assistRun',
+        security: [{ BearerAuth: [] }],
+        requestBody: { required: true, content: { 'application/json': { schema: { type: 'object', required: ['text'], properties: { text: { type: 'string', maxLength: 3000 }, assistantId: { type: 'string' }, presetId: { type: 'string', enum: ['caption', 'formal_tibetan_letter', 'study_notes', 'email_reply', 'summary', 'explain'] }, language: { type: 'string', default: 'auto' } } } } } },
+        responses: { '200': { description: '`{ action: "custom", assistantId|presetId, language, results, meta }`' }, '401': unauthorizedResponse, '403': { description: '`PREMIUM_REQUIRED`' }, '404': { description: '`NOT_FOUND`' }, '422': validationErrorResponse, '429': quotaExceededResponse, '502': aiProviderErrorResponse },
       },
     },
 

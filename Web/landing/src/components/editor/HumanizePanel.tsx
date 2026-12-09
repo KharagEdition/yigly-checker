@@ -104,7 +104,7 @@ export function HumanizePanel({ ctx }: { ctx: PanelContext }) {
       <div>
         <p className="yg-hint">{t("editor.humanize.introShort")}</p>
         <div className="yg-premium">
-          <b>Premium</b>
+          <b>{t("plan.premium")}</b>
           <p style={{ margin: "6px 0 10px" }}>{t("editor.humanize.premium")}</p>
           <Link className="yg-btn pri" href="/#pricing" onClick={() => markPaywallTrigger("feature")}>
             {t("editor.seePlans")}

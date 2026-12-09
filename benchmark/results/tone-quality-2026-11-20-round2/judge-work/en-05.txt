@@ -1,0 +1,172 @@
+=== CASE toneq-en-029 | TONE longer | KIND email
+INPUT:
+Dear Ms. Alvarez, Tenzin was absent on Tuesday because he had a fever. He is better now and will be back tomorrow. Could you tell me what homework he missed? Thank you, Pema (Tenzin's mother)
+CRITERIA: Noticeably longer by spelling out what is already there; no new facts, events, numbers or promises. Kind of text: email; the rewrite must still read as that kind of text. Must keep: to Ms. Alvarez from Pema, Tenzin’s mother; absent Tuesday with fever; better; back tomorrow; asks what homework he missed.
+--- A
+1) Dear Ms. Alvarez, I am writing to let you know that Tenzin was unable to attend school on Tuesday because he was running a fever. I kept him home so he could rest and recover, and I am happy to report that he is feeling much better now. He will be returning to class tomorrow. In the meantime, I would really appreciate it if you could let me know what homework and classwork he missed while he was out, so that he can catch up as quickly as possible. Thank you very much for your help and understanding. Sincerely, Pema (Tenzin's mother)
+2) Dear Ms. Alvarez, I wanted to inform you that Tenzin was absent from school this past Tuesday due to a fever. He needed a day at home to rest, but he has since recovered and is doing much better. He will be back in class tomorrow. Since he was out for the day, could you please let me know what homework he missed? That way I can make sure he completes it and stays on track with the rest of the class. Thank you so much for your time and support. Best regards, Pema (Tenzin's mother)
+3) Dear Ms. Alvarez, I hope this message finds you well. I am writing to explain that Tenzin was not in school on Tuesday because he had a fever and needed to stay home and rest. I am pleased to say that he is now feeling much better, and he will return to school tomorrow. As he was absent for the day, I would be grateful if you could tell me what homework he missed during that time, so that he can work on catching up. Thank you very much for your understanding and assistance. Warm regards, Pema (Tenzin's mother)
+--- B
+1) Dear Ms. Alvarez, I am writing to let you know that Tenzin was unable to attend school on Tuesday due to a fever. The good news is that he is feeling much better now and is expected to return to class tomorrow. I would be very grateful if you could let me know what homework or assignments he missed during his absence. Thank you for your time and understanding. Best regards, Pema (Tenzin's mother)
+2) Dear Ms. Alvarez, Please accept this note to inform you that Tenzin stayed home from school on Tuesday because he was running a fever. He is now recovering well and should be back in school tomorrow. Would you kindly let me know what homework or classwork he missed while he was away? I appreciate your help with this. Thank you very much. Sincerely, Pema (Tenzin's mother)
+3) Dear Ms. Alvarez, I wanted to reach out and let you know that Tenzin was absent from school on Tuesday as he had a fever. He is feeling better now and will be returning to class tomorrow. Could you please share with me what homework or assignments he missed during his absence? I would really appreciate it. Thank you for your support. Warm regards, Pema (Tenzin's mother)
+--- C
+1) Dear Ms. Alvarez, I am writing to let you know that Tenzin was absent from school on Tuesday because he was running a fever on that day. His condition has improved since then, he is feeling better now, and he will be returning to class tomorrow. Could you please let me know what homework assignments he missed while he was away so we can help him catch up? Thank you very much, Pema (Tenzin's mother)
+2) Dear Ms. Alvarez, This note is regarding Tenzin's absence from class this past Tuesday, which was due to him coming down with a fever. He has now recovered from being sick and is feeling much better, so he will be back at school tomorrow morning. Would you be able to tell me what homework and schoolwork he missed during the day he was out? Thank you for your time, Pema (Tenzin's mother)
+3) Dear Ms. Alvarez, I wanted to reach out regarding Tenzin, who was unable to attend school on Tuesday because he had a high fever. His health is much better now, and since he is feeling well again, he will be back in school tomorrow. If you have a moment, could you please tell me which homework assignments he missed while he was sick at home? Thank you kindly, Pema (Tenzin's mother)
+--- D
+1) Dear Ms. Alvarez, I am writing to let you know that Tenzin was not able to come to school on Tuesday because he had a fever. He is feeling better now and will be returning tomorrow. Would you please let me know what homework he missed while he was away? Thank you for your help, Pema (Tenzin's mother).
+2) Dear Ms. Alvarez, Tenzin stayed home from school on Tuesday since he had a fever. He is feeling much better now and will be back in class tomorrow. I would be grateful if you could tell me what homework he missed during his absence. Thank you, Pema (Tenzin's mother).
+3) Dear Ms. Alvarez, I wanted to inform you that Tenzin was absent on Tuesday due to a fever. He is now feeling better and will be returning to school tomorrow. Could you please let me know what homework he missed while he was away? Thank you for your time, Pema (Tenzin's mother).
+--- E
+1) Dear Ms. Alvarez, I am writing to let you know that Tenzin was not in school on Tuesday. The reason he was absent is that he had a fever. He is feeling better now, and he will be back at school tomorrow. Could you please tell me what homework he missed while he was away? Thank you very much, Pema (Tenzin's mother)
+2) Dear Ms. Alvarez, I wanted to let you know that Tenzin was absent on Tuesday, and the reason for his absence was that he had a fever. He is better now, and he will return to school tomorrow. Would you be able to tell me which homework he missed while he was out? Thank you, Pema (Tenzin's mother)
+3) Dear Ms. Alvarez, I am writing to tell you that Tenzin was absent from school on Tuesday. He was not able to come in because he had a fever. He is doing better now, and he will be back at school tomorrow. Could you please let me know what homework he missed on the day he was away? Thank you so much, Pema (Tenzin's mother)
+
+=== CASE toneq-en-030 | TONE funny | KIND email
+INPUT:
+Dear Ms. Alvarez, Tenzin was absent on Tuesday because he had a fever. He is better now and will be back tomorrow. Could you tell me what homework he missed? Thank you, Pema (Tenzin's mother)
+CRITERIA: Light, good-natured humour that suits the situation; the message and every fact stay intact. Kind of text: email; the rewrite must still read as that kind of text. Must keep: to Ms. Alvarez from Pema, Tenzin’s mother; absent Tuesday with fever; better; back tomorrow; asks what homework he missed.
+--- A
+1) Dear Ms. Alvarez, Tenzin’s thermostat hit ‘volcano’ on Tuesday, so he stayed home. He’s now back from the land of the sniffles and will return tomorrow. What homework did he miss while he was busy being a human thermometer? Thanks, Pema (Tenzin’s official fever reporter).
+2) Dear Ms. Alvarez, Tenzin was out sick on Tuesday with a fever that would make a snowman jealous. He’s feeling better and will be back tomorrow. Could you fill him in on what homework he missed? Thanks, Pema (Tenzin’s concerned and slightly exhausted mom).
+3) Dear Ms. Alvarez, Tenzin’s Tuesday was cancelled due to a fever — the kind that makes pajamas look fancy. He’s on the mend and returning tomorrow. What did he miss in class? Thank you, Pema (Tenzin’s mom, who is also running a fever of her own from all the worry).
+--- B
+1) Dear Ms. Alvarez, just a quick note from the land of fevers and blankets: Tenzin was out Tuesday because his temperature decided to throw a party. The party's over, he's back to normal, and he'll be in class tomorrow. Any chance you could fill me in on the homework he missed? Thanks a bunch, Pema (Tenzin's mom, officially off fever duty)
+--- C
+1) Dear Ms. Alvarez, Tenzin was absent on Tuesday because a fever decided to take over his day. The thermometer is finally back to normal and he will be back tomorrow. Could you tell me what homework he missed? Thank you, Pema (Tenzin's mother)
+2) Dear Ms. Alvarez, Tenzin had to sit out on Tuesday while running a fever, but he has officially retired from being a sick patient and will be back tomorrow. What homework did he miss while he was off duty? Thank you, Pema (Tenzin's mother)
+3) Dear Ms. Alvarez, Tuesday was a wipeout for Tenzin thanks to a fever, but he has survived his couch quarantine and will be back tomorrow. Could you let me know which homework assignments managed to escape him? Thank you, Pema (Tenzin's mother)
+--- D
+1) Dear Ms. Alvarez, Tenzin was out on Tuesday with a fever, which is about as welcome as a snowball in a warm room. He is feeling better now and will be back tomorrow. Could you let me know what homework he missed? Thank you, Pema (Tenzin's mother).
+2) Ms. Alvarez, Tenzin had a fever on Tuesday and stayed home. He is better now and returns tomorrow. What homework did he miss? Thank you, Pema (Tenzin's mother).
+3) Dear Ms. Alvarez, Tenzin was absent Tuesday due to a fever — he has been burning up more than a summer sun in Lhasa. He is better now and will be back tomorrow. Could you tell me what homework he missed? Thank you, Pema (Tenzin's mother).
+--- E
+1) Dear Ms. Alvarez, Tenzin was out on Tuesday — a fever had him down for the count. He's back on his feet now and will be in class tomorrow. Could you let me know what homework he missed while he was home? Thank you, Pema (Tenzin's mother)
+2) Dear Ms. Alvarez, a fever kept Tenzin home on Tuesday, so he missed the day entirely. The fever has packed its bags and left, and he will be back tomorrow. Would you mind telling me what homework he missed? Thank you, Pema (Tenzin's mother)
+3) Dear Ms. Alvarez, Tenzin was absent on Tuesday because he had a fever. That fever has now been shown the door, and he will be back tomorrow. Could you tell me what homework he missed? Thank you, Pema (Tenzin's mother)
+
+=== CASE toneq-en-031 | TONE shorter | KIND email
+INPUT:
+Thanks so much for the invitation to speak at the conference in October. Unfortunately I have to say no this time, because I'll be travelling for work that whole month. I hope it goes really well and I'd be glad to be considered next year.
+CRITERIA: Clearly shorter; every fact, request and condition that matters is still there. Kind of text: email; the rewrite must still read as that kind of text. Must keep: thanks for the invitation to speak in October; declines; travelling for work the whole month; wishes it well; open to next year.
+--- A
+1) Thanks for the invitation to speak at the conference in October. Unfortunately, I must decline because I will be travelling for work that entire month. I hope it goes well, and please keep me in mind for next year.
+2) Thank you for inviting me to speak at the October conference. I cannot make it because of work travel that whole month. I wish you the best with the event and would love to be considered next year.
+3) Thanks for the October conference speaking invite. I have to pass since I am travelling for work all month. I hope the event goes great, and please consider me next year.
+--- B
+1) Thanks for the invitation to speak in October. Unfortunately, I can't make it due to work travel that month. Hope it goes well, and I'd be glad to be considered next year.
+2) Thanks for the invite. I have to decline—I'll be travelling for work all of October. Hope it goes well, and please consider me next year.
+3) Thanks for the invitation. I can't join this time because of work travel in October. Hope it goes well, and I'd be happy to be considered next year.
+--- C
+1) Thank you for the October conference invitation. I can't attend this time due to work travel that month. I hope it goes well and would love to be considered next year.
+2) Thanks for inviting me to speak in October. I have to decline — I'll be traveling for work all month. I hope it's a success and I'd be happy to join next year.
+3) I appreciate the October conference invite. Unfortunately I can't make it due to work travel. I hope it goes well and would welcome the chance to speak next year.
+--- D
+1) Thank you for the October conference invitation. I can't attend because I'll be travelling for work that month. I hope it goes well and I'd like to be considered next year.
+2) I appreciate the invite to speak in October, but I must decline — I'll be away for work all month. I hope the conference goes well and I'd welcome being considered next year.
+3) Thanks for the October speaking invite. I can't make it due to work travel that month. I hope it goes well and would be glad to be considered next year.
+--- E
+1) Thanks for the invitation to speak at the conference in October. Sadly I have to say no, since I'll be travelling for work that whole month. I hope it goes well, and I'd be glad to be considered next year.
+2) Thanks for asking me to speak at the October conference. I have to say no this time — I'll be travelling for work all month. Hope it goes well, and please consider me next year.
+3) Thanks for the invitation to speak in October. I can't this time, as I'll be travelling for work all month. I hope it goes well and would be glad to be considered next year.
+
+=== CASE toneq-en-032 | TONE funny | KIND email
+INPUT:
+Thanks so much for the invitation to speak at the conference in October. Unfortunately I have to say no this time, because I'll be travelling for work that whole month. I hope it goes really well and I'd be glad to be considered next year.
+CRITERIA: Light, good-natured humour that suits the situation; the message and every fact stay intact. Kind of text: email; the rewrite must still read as that kind of text. Must keep: thanks for the invitation to speak in October; declines; travelling for work the whole month; wishes it well; open to next year.
+--- A
+1) Thanks a million for the invite to October's conference! Sadly I have to pass this time — my calendar is basically a travel brochure that whole month. Wishing you all the best, and please do keep me in mind for next year!
+2) I'm truly honored by the October conference invite, but I'll have to bow out — I'll be on the road for work from dawn to dusk all month long. Hope it's a smashing success, and I'd love a shot next year!
+3) Thank you so much for thinking of me for October! Unfortunately I'll be globe-trotting for work that entire month, so I can't make it. I really hope it goes wonderfully — and count me in for next time!
+--- B
+1) Thanks so much for inviting me to speak at the conference in October! Unfortunately, I have to pass this time, as work has me living out of a suitcase for that entire month. I hope the event goes wonderfully, and please keep me in mind for next year.
+2) Thank you for the invite to speak at the October conference. Sadly, I cannot make it because my job is turning me into a full-time nomad for all of October. I hope everything goes really well, and I would love to be considered for next year.
+3) I really appreciate the invitation to speak at the conference in October. I have to say no this time around, though, since my work schedule has sentenced me to travel for that whole month. I hope the conference is a massive success, and please feel free to throw my name into the ring again next year.
+--- C
+1) Thanks a million for the invite to speak at the conference in October! Sadly, I have to pull a disappearing act this time — I'll be travelling for work the entire month. Hope it's an absolute blast, and please keep me on the list for next year!
+2) Huge thanks for asking me to speak at October's conference! Regrettably, my answer has to be a big fat no this time, since work will have me gallivanting around the globe all month. Fingers crossed it's a roaring success — and hey, next year I'm all ears!
+3) So kind of you to invite me to speak at the October conference! Unfortunately, I must decline, as my job has decided that entire month belongs to airports and hotel rooms. I hope the event is a triumph, and I'd be thrilled to be considered again next year!
+--- D
+1) I am truly grateful for the kind invitation to speak at the conference in October. Sadly, I must decline this time around, as I will be traveling for work throughout the entire month. I do hope the event goes wonderfully, and I would be more than happy to be considered for next year.
+2) Thanks a bunch for thinking of me for the October conference. I have to bow out this time because my calendar is basically a travel brochure for that whole month. I hope it is a smashing success, and count me in if there is a spot open next year.
+3) I appreciate the invitation to speak at the October conference very much. Unfortunately, I will be on the road for work all month, so I cannot make it. I hope everything goes brilliantly, and I would love to be considered again next year.
+--- E
+1) Thank you so much for asking me to speak at the conference in October. Sadly, I have to say no this time, since I'll be travelling for work that whole month. I hope it goes really well, and I'd be glad to be considered next year.
+2) The invitation to speak at the conference in October made my day, so thank you. Sadly, October and I have a prior commitment: I'll be travelling for work that whole month, so I have to say no this time. I hope the conference goes really well, and I'd be glad to be considered next year.
+3) Thank you so much for the invitation to speak at the conference in October. Unfortunately, I have to say no this time, because I'll be travelling for work that whole month. I hope it goes really well, and I'd be glad to be considered next year.
+
+=== CASE toneq-en-033 | TONE formal | KIND email
+INPUT:
+We're sorry your order #88142 arrived late and with one cup broken. We've sent a replacement cup today by express post and refunded the $6.50 shipping fee. You don't need to send the broken one back.
+CRITERIA: Polite and professional for this kind of text, without becoming stiff, legal or longer than needed. Kind of text: email; the rewrite must still read as that kind of text. Must keep: apology; order #88142 late with one broken cup; replacement cup sent today by express post; $6.50 shipping refunded; no need to return the broken cup.
+--- A
+1) We sincerely apologize for the delay in the delivery of your order #88142 and for the damage to one cup. A replacement cup has been dispatched today via express post, and the $6.50 shipping fee has been refunded to you. There is no need to return the broken cup.
+2) We regret to inform you that your order #88142 arrived late and with one cup broken. A replacement cup has been sent today by express post, and the $6.50 shipping fee has been refunded. Please do not return the damaged item.
+3) We apologize for the inconvenience caused by the late arrival of your order #88142 and the broken cup. A replacement has been dispatched today via express post, and the $6.50 shipping fee has been fully refunded. You are not required to send the broken cup back.
+--- B
+1) We sincerely apologize that your order #88142 arrived later than expected and that one cup was damaged upon delivery. A replacement cup has been dispatched today via express post, and the $6.50 shipping fee has been refunded to you. Please be advised that there is no need to return the broken cup.
+2) Please accept our sincere apologies for the delay in delivering your order #88142 and for the damage to one of the cups. We have dispatched a replacement cup today by express post and have refunded the $6.50 shipping charge. You are not required to return the broken cup to us.
+3) We wish to extend our sincere apologies regarding order #88142, which arrived late and with one cup broken. A replacement cup was sent today via express post, and a refund of the $6.50 shipping fee has been issued. Kindly note that returning the broken cup is not necessary.
+--- C
+1) We sincerely apologise that your order #88142 arrived late and that one cup was broken. A replacement cup has been sent today by express post, and the $6.50 shipping fee has been refunded. Please do not return the broken cup.
+2) We are sorry to inform you that your order #88142 was delivered late and with one cup broken. We have dispatched a replacement cup today via express post and have refunded the $6.50 shipping fee. There is no need for you to send the broken cup back.
+3) Please accept our apologies that order #88142 arrived late and with one cup broken. A replacement cup has been sent today by express post, and the $6.50 shipping fee has been refunded to you. You are not required to return the broken cup.
+--- D
+1) We apologize that your order #88142 arrived late and that one cup was broken. Today, we dispatched a replacement cup via express post and issued a refund for the $6.50 shipping fee. There is no need to return the broken item.
+2) Please accept our apologies for the delay in delivering your order #88142, as well as for the broken cup. We have refunded the $6.50 shipping fee and sent a replacement cup today using express post. You do not need to send back the damaged cup.
+3) We regret that order #88142 was delivered late and contained a broken cup. A replacement cup has been sent today by express post, and we have refunded the $6.50 shipping fee. Returning the broken cup will not be necessary.
+--- E
+1) We are sorry that your order #88142 arrived late and that one cup in it was broken. We have sent a replacement cup today by express post, and we have refunded the $6.50 shipping fee. There is no need for you to send the broken cup back to us.
+2) We apologize that your order #88142 arrived late and that one of the cups was broken. A replacement cup was sent today by express post, and the $6.50 shipping fee has been refunded to you. You do not need to return the broken cup.
+3) Please accept our apologies that your order #88142 arrived late and that one cup arrived broken. Today we sent a replacement cup by express post, and we have refunded the $6.50 shipping fee. You are not required to send the broken cup back.
+
+=== CASE toneq-en-034 | TONE longer | KIND email
+INPUT:
+We're sorry your order #88142 arrived late and with one cup broken. We've sent a replacement cup today by express post and refunded the $6.50 shipping fee. You don't need to send the broken one back.
+CRITERIA: Noticeably longer by spelling out what is already there; no new facts, events, numbers or promises. Kind of text: email; the rewrite must still read as that kind of text. Must keep: apology; order #88142 late with one broken cup; replacement cup sent today by express post; $6.50 shipping refunded; no need to return the broken cup.
+--- A
+1) We sincerely apologize that your order #88142 did not arrive on time and that one cup was broken upon delivery. We have dispatched a replacement cup today via express post and have fully refunded the $6.50 shipping fee to your original payment method. Please do not worry about returning the damaged cup, as we have waived that requirement for your convenience.
+2) We are truly sorry to hear that your order #88142 was delayed and arrived with a broken cup. As a resolution, we have sent out a replacement cup today using express post and processed a full refund of the $6.50 shipping fee. There is no need for you to send the broken cup back; please just dispose of it or keep it as a reminder that we are here to help.
+3) We deeply regret the inconvenience caused by the late arrival of your order #88142 and the broken cup inside. To make this right, we have shipped a new replacement cup to you today via express post and refunded the entire $6.50 shipping charge. You are kindly excused from returning the damaged item, and we appreciate your patience as we worked to resolve this issue.
+--- B
+1) We sincerely apologize that your order #88142 arrived later than expected and that one of the cups was broken upon delivery. We understand how frustrating this must have been, so to make things right, we have already shipped a replacement cup to you today via express post, and we have refunded the $6.50 shipping fee back to your original payment method. There is no need to return the broken cup, so please feel free to dispose of it at your convenience. We appreciate your patience and hope this resolves the issue to your satisfaction.
+2) Please accept our apologies for the delay with your order #88142 and for the fact that one cup arrived broken. We know this is not the experience you were expecting, so we have taken steps to correct it right away. A replacement cup was sent out today using express post to ensure it reaches you as quickly as possible, and the $6.50 shipping fee has been refunded to you. You can simply keep or discard the broken cup, as there is no need to send it back to us. Thank you for bringing this to our attention, and we hope to serve you better going forward.
+3) We are very sorry that your order #88142 was delivered late and that one of the cups inside was damaged. To resolve this for you, we have shipped a replacement cup today by express post so that you receive it as soon as possible, and we have also refunded the $6.50 shipping fee. There is no need for you to return the broken cup, so you are welcome to dispose of it however you like. We truly appreciate your understanding and apologize again for the inconvenience this has caused.
+--- C
+1) We are sorry to hear that your order number 88142 arrived late and that one cup was broken. We have sent a replacement cup today by express post, and we have refunded the $6.50 shipping fee. You do not need to send the broken cup back.
+2) We want to apologize that order #88142 reached you late and with a cup broken. A replacement cup has been sent today using express post, and the $6.50 shipping fee has been refunded to you. There is no need for you to return the broken cup.
+3) We are truly sorry that your order #88142 was delayed and arrived with one cup broken. We have dispatched a replacement cup today by express post and have refunded the $6.50 shipping fee. Please do not send the broken cup back.
+--- D
+1) We are very sorry that your order #88142 was delayed in getting to you and that one of the cups inside was broken when it arrived. To fix this for you, we have already dispatched a replacement cup today using express post, and we have also processed a full refund of the $6.50 shipping fee you paid. As for the damaged cup that you received, there is no need for you to package it up and send it back to us.
+2) Please accept our apologies regarding order #88142, which both arrived past its expected delivery date and contained one broken cup. To help make things right, we went ahead and shipped out a replacement cup today through express post, and we have credited the $6.50 shipping charge back to your account. You can simply hold on to or discard the broken item, as we do not require you to return it.
+3) We are so sorry for the trouble with order #88142, particularly that the delivery ran late and that you found one cup broken upon opening the package. We wanted to take care of this right away, so we have mailed a new replacement cup to you today by express post, and we have completely refunded the $6.50 that you spent on shipping. Please do not worry about returning the broken cup to our warehouse, as sending it back will not be necessary.
+--- E
+1) We are sorry that your order #88142 arrived late, and we are also sorry that one cup in that order arrived broken. Today we have sent a replacement cup to you by express post, and we have refunded the $6.50 shipping fee. There is no need for you to send the broken cup back to us.
+2) We want to apologize because your order #88142 arrived later than it should have, and because one of the cups in that order was broken when it reached you. A replacement cup was sent to you today by express post, and the $6.50 shipping fee has been refunded to you. As for the broken cup, you do not need to send it back to us.
+3) Your order #88142 arrived late, and one cup in it was broken, and we are sorry for both of these things. We sent a replacement cup to you today by express post, and we have also refunded the $6.50 shipping fee that you paid. You can keep the broken cup; there is no need to send it back to us.
+
+=== CASE toneq-en-035 | TONE formal | KIND email
+INPUT:
+Hello Mr. Brandt, the heating in flat 4B has not worked since Sunday. It is 12 degrees inside in the mornings. I have a small child at home. Please send someone as soon as you can. My number is 0151 555 0137.
+CRITERIA: Polite and professional for this kind of text, without becoming stiff, legal or longer than needed. Kind of text: email; the rewrite must still read as that kind of text. Must keep: to Mr. Brandt; heating in flat 4B broken since Sunday; 12 degrees inside in the mornings; small child at home; send someone as soon as possible; phone 0151 555 0137.
+--- A
+1) Dear Mr. Brandt, I am writing to inform you that the heating in flat 4B has not been functioning since Sunday. Indoor temperatures have been reaching 12 degrees in the mornings. As I have a small child at home, I would kindly ask that you arrange for a technician to attend at your earliest convenience. I can be reached at 0151 555 0137.
+2) Dear Mr. Brandt, I wish to bring to your attention that the heating in flat 4B has been out of service since Sunday. Each morning the temperature inside has dropped to 12 degrees. Given that I have a young child in the household, I would greatly appreciate it if you could send someone as soon as possible. My contact number is 0151 555 0137.
+3) Dear Mr. Brandt, I would like to report that the heating in flat 4B has not been working since Sunday, with indoor temperatures of 12 degrees in the mornings. As I have a small child at home, I respectfully request that a technician be dispatched at the earliest opportunity. Please contact me at 0151 555 0137 to confirm arrangements.
+--- B
+1) Dear Mr. Brandt, I am writing to inform you that the heating in flat 4B has not been functioning since Sunday. The indoor temperature in the mornings is currently 12 degrees. I have a small child at home and would be grateful if you could arrange for someone to attend to this matter at your earliest convenience. My contact number is 0151 555 0137.
+2) I wish to bring to your attention that the heating system in flat 4B has been out of order since Sunday. The temperature inside the flat reaches only 12 degrees in the mornings. As I have a small child at home, I respectfully request that a technician be dispatched as soon as possible. Please contact me at 0151 555 0137.
+3) Mr. Brandt, I write to report that the heating in flat 4B ceased to work on Sunday. The mornings are now 12 degrees inside. I have a small child at home and would appreciate it if someone could be sent promptly. My telephone number is 0151 555 0137.
+--- C
+1) Dear Mr. Brandt, I am writing to inform you that the heating system in flat 4B has been non-functional since Sunday. The indoor temperature currently stands at 12 degrees Celsius during the mornings. Given that I have a young child residing at the property, I would be most grateful if a technician could be dispatched at your earliest convenience. My contact number is 0151 555 0137.
+2) Dear Mr. Brandt, I wish to bring to your attention that the heating in flat 4B has not been operational since Sunday. The morning temperature inside the flat is 12 degrees. As I have a small child at home, I kindly request that someone be sent to address this matter as soon as possible. Please contact me at 0151 555 0137.
+3) Dear Mr. Brandt, I am writing to report that the heating in flat 4B ceased functioning on Sunday. The current morning temperature indoors is 12 degrees. I have a young child at home and would appreciate it if a repair could be arranged at your earliest convenience. My telephone number is 0151 555 0137.
+--- D
+1) Dear Mr. Brandt, I am writing to let you know that the heating in flat 4B has not been working since Sunday. The indoor temperature drops to 12 degrees in the mornings, and I have a young child living with me. Please arrange for someone to inspect it as soon as possible. You can reach me at 0151 555 0137.
+2) Dear Mr. Brandt, the heating system in flat 4B has been out of order since Sunday, leaving the indoor temperature at 12 degrees during the mornings. Given that I have a small child at home, could you please send a technician as soon as you are able to? My contact number is 0151 555 0137.
+3) Dear Mr. Brandt, please be aware that we have been without heating in flat 4B since Sunday. It reaches 12 degrees inside in the morning hours, which is difficult as I have a young child at home. I would appreciate it if you could send someone to attend to this as soon as possible. I can be contacted on 0151 555 0137.
+--- E
+1) Dear Mr. Brandt, I am writing to let you know that the heating in flat 4B has not been working since Sunday. In the mornings, the temperature inside the flat is 12 degrees. I have a small child at home, so I would be grateful if you could send someone as soon as you are able. You can reach me on 0151 555 0137.
+2) Dear Mr. Brandt, I would like to report that the heating in flat 4B has not worked since Sunday. It is 12 degrees inside in the mornings, and I have a small child at home. I would appreciate it if you could arrange for someone to come as soon as possible. My number is 0151 555 0137.
+3) Dear Mr. Brandt, I am writing about the heating in flat 4B, which has not worked since Sunday. The temperature inside reaches only 12 degrees in the mornings. As I have a small child at home, I would ask you to send someone as soon as you can. Please contact me on 0151 555 0137.

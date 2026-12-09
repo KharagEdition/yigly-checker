@@ -69,6 +69,7 @@ class ProfileMappingTest {
     fun `a preference change sends only that preference`() {
         assertEquals("""{"preferences":{"autoCheck":false}}""", gson.toJson(ProfileChange.AutoCheck(false).toRequest()))
         assertEquals("""{"preferences":{"rewriteStyle":"academic"}}""", gson.toJson(ProfileChange.RewriteStyle("academic").toRequest()))
+        assertEquals("""{"preferences":{"rewriteStyle":"friendly"}}""", gson.toJson(ProfileChange.RewriteStyle("friendly").toRequest()))
         assertEquals("""{"preferences":{"translateTo":"nepali"}}""", gson.toJson(ProfileChange.TranslateTo("Nepali").toRequest()))
         assertEquals("""{"preferences":{"interfaceLanguage":"bo"}}""", gson.toJson(ProfileChange.InterfaceLanguage("bo").toRequest()))
     }
@@ -101,6 +102,28 @@ class ProfileMappingTest {
         assertEquals(ProfileSection.PREFERENCES, ProfileChange.AutoCheck(false).section)
         assertEquals(ProfileSection.ABOUT, ProfileChange.TibetanLevel("native").section)
         assertEquals(ProfileSection.PRIVACY, ProfileChange.Marketing(true).section)
+    }
+
+    @Test
+    fun `research switch shows the saved choice for adults and is locked off under 18`() {
+        val adult = UserProfile(ageGroup = "25_34", consent = Consent(research = true))
+        assertTrue(adult.shownResearch)
+        assertFalse(adult.researchLocked)
+
+        val minor = UserProfile(ageGroup = "under_18", consent = Consent(research = true))
+        assertFalse(minor.shownResearch)
+        assertTrue(minor.researchLocked)
+
+        // No profile yet: off and not locked.
+        assertFalse(UserProfile().shownResearch)
+        assertFalse(UserProfile().researchLocked)
+    }
+
+    @Test
+    fun `moving into under-18 switches research off on screen, like the server`() {
+        val adult = UserProfile(ageGroup = "25_34", consent = Consent(analytics = true, research = true))
+        assertFalse(ProfileChange.AgeGroup("under_18").applyTo(adult).consent.research)
+        assertTrue(ProfileChange.AgeGroup("35_44").applyTo(adult).consent.research)
     }
 
     @Test

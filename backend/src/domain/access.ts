@@ -19,8 +19,26 @@ import {
   type StoredTier,
 } from './plans';
 
-export const USER_ROLES = ['user', 'tester', 'support', 'admin', 'owner'] as const;
+/**
+ * `analyst` sees the analytics dashboard (aggregates only) and nothing else: it cannot change
+ * users, cannot read typed text and gets no extra features or limits.
+ */
+export const USER_ROLES = ['user', 'tester', 'support', 'analyst', 'admin', 'owner'] as const;
 export type UserRole = (typeof USER_ROLES)[number];
+
+/** Roles that may sign in to the analytics dashboard (`/v1/admin/analytics/*`). */
+export const ANALYTICS_STAFF_ROLES = ['analyst', 'admin', 'owner'] as const;
+export type AnalyticsStaffRole = (typeof ANALYTICS_STAFF_ROLES)[number];
+/** Roles that may read one user's decrypted text (with a reason, audited) or see risk subjects. */
+export const TEXT_READER_ROLES: readonly AnalyticsStaffRole[] = ['admin', 'owner'];
+
+export function isAnalyticsStaff(role: unknown): role is AnalyticsStaffRole {
+  return typeof role === 'string' && (ANALYTICS_STAFF_ROLES as readonly string[]).includes(role);
+}
+
+export function canReadUserText(role: unknown): boolean {
+  return isAnalyticsStaff(role) && TEXT_READER_ROLES.includes(role);
+}
 
 
 /** Roles that get paid-tier features (e.g. the Humanizer) without a subscription. */
@@ -88,6 +106,11 @@ export interface ResolvedAccess {
   unlimited: boolean;
   /** Which layer decided the daily limit — shown in the admin API for debugging. */
   source: 'role' | 'override' | 'group' | 'tier';
+  /**
+   * True when an override or group sets `wordsPerPeriod`: that admin-set word limit keeps applying
+   * (over the plan's period) even with the new plans' allowance on (domain/allowance.ts).
+   */
+  wordsOverridden?: boolean;
 }
 
 export interface ResolveInput {
@@ -174,5 +197,6 @@ export function resolveAccess(input: ResolveInput): ResolvedAccess {
     limits: { dailyTokens, maxRequestTokens },
     unlimited: dailyTokens >= UNLIMITED_TOKENS,
     source: daily?.source ?? 'tier',
+    ...(wordsPick ? { wordsOverridden: true } : {}),
   };
 }

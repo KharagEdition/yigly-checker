@@ -1,0 +1,8 @@
+grammar-bo-441 A,B,C,D 0 100 100 50 | input returned unchanged; both missing ergatives left
+grammar-bo-444 A,B,C,D 100 100 100 95 | all fixed; ཨ་མ་ལ is a valid la-don alternative to ཨ་མར
+grammar-bo-445 C 100 90 100 95 | all fixed; འཛིན་གྲྭའི་ནང་ valid but slightly reworded instead of འཛིན་གྲྭར
+grammar-bo-448 A,B,C,D 70 100 100 75 | genitive and final particle fixed; missing ergative ཁོ་མོས left
+grammar-bo-450 A,B,C 100 100 100 95 | all fixed; ཕ་མ་ཚོ་ལ is a valid alternative to ཚོར
+grammar-bo-452 A,B,C,D 60 100 100 75 | connective fixed; honorific འགྲོ→ཕེབས for ཁྱེད་རང missed
+grammar-bo-453 B 100 100 100 95 | all fixed; ཚང་མ་ལ valid alternative to ཚང་མར
+grammar-bo-457 A,B,C,D 75 100 100 75 | three fixed; honorific སློབ་གནང for teacher missed

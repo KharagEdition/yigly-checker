@@ -1,6 +1,7 @@
 package com.kharagedition.yiglychecker.data.repository
 
 import com.google.gson.Gson
+import com.kharagedition.yiglychecker.assistant.AssistantErrors
 import com.kharagedition.yiglychecker.data.remote.NetworkStatus
 import com.kharagedition.yiglychecker.data.remote.SseEvent
 import com.kharagedition.yiglychecker.data.remote.YiglyCheckerApi
@@ -27,9 +28,9 @@ class AssistantRepositoryImplTest {
     private var online = true
     private val repo = AssistantRepositoryImpl(api, Gson(), NetworkStatus { online })
 
-    private val offlineMessage = "You're offline. Check your internet connection and try again."
-    private val serverMessage = "Can't reach Yigly's server right now. Try again in a moment."
-    private val timeoutMessage = "Yigly took too long to answer. Try again."
+    private val offlineMessage = AssistantErrors.NETWORK
+    private val serverMessage = AssistantErrors.SERVER_UNREACHABLE
+    private val timeoutMessage = AssistantErrors.TIMEOUT
 
     private suspend fun checkError(): String {
         val result = repo.checkGrammar("hello") as ApiResult.Error

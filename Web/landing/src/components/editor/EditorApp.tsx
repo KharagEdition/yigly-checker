@@ -19,15 +19,17 @@ import { Avatar } from "@/components/Avatar";
 import { useAuth } from "@/contexts/AuthContext";
 import type { ToneType } from "@/lib/api-types";
 import { useLocale, useT, type MessageKey } from "@/lib/i18n";
-import { planName, usedShare, wordsLeftText } from "@/lib/plan-display";
+import { localNumber } from "@/lib/numbers";
+import { allowanceLeftText, allowanceShare, planName, usedShare, validAllowance, wordsLeftText } from "@/lib/plan-display";
 import { useProfile } from "@/lib/profile-store";
+import { useDictionary } from "@/lib/dictionary-store";
 import { markPaywallTrigger, track } from "@/lib/analytics";
 import { openReport, ReportProblemSheet } from "@/components/feedback/FeedbackThumbs";
 import { Highlights } from "./highlights";
 import { useReview } from "./useReview";
 import { useDocuments, type SaveState } from "./useDocuments";
 import { currentScope, type Scope } from "./doc-text";
-import type { PanelContext } from "./common";
+import { titleFieldValue, type PanelContext } from "./common";
 import { Dock } from "./Dock";
 import { VerifyBanner } from "./VerifyBanner";
 import { DocsSidebar } from "./DocsSidebar";
@@ -36,6 +38,10 @@ import { RewritePanel, type ToneRequest } from "./RewritePanel";
 import { HumanizePanel } from "./HumanizePanel";
 import { TranslatePanel } from "./TranslatePanel";
 import { WritePanel } from "./WritePanel";
+import { SelectionHighlight } from "./selection/highlight";
+import { useSelectionAssist } from "./selection/useSelectionAssist";
+import { SelectionAssistView } from "./selection/SelectionAssist";
+import { useCloseOnOutsideClick } from "@/lib/selection-prefs";
 
 type Tab = "review" | "rewrite" | "humanize" | "translate" | "write";
 
@@ -54,13 +60,16 @@ const SAVE_TEXT: Record<SaveState, MessageKey | null> = {
   local: "editor.save.local",
   error: "editor.save.error",
   tooLarge: "editor.save.tooLarge",
+  deleteError: "editor.save.deleteError",
 };
 
 const DOCS_OPEN_KEY = "yigly.docsOpen";
 
 export function EditorApp() {
   const t = useT();
-  const { user, plan, tier, wordUsage, refreshQuota, noteWordsUsed, signOut } = useAuth();
+  const { user, plan, tier, quota, wordUsage, refreshQuota, noteWordsUsed, signOut } = useAuth();
+  // The new plans' meter (English words and Tibetan syllables left), only when the server sends it.
+  const allowance = validAllowance(quota?.allowance);
   const { loaded: profileLoaded, prefs, savePrefs } = useProfile();
   const { locale, setLocale } = useLocale();
   const autoCheck = prefs.autoCheck ?? true;
@@ -82,6 +91,7 @@ export function EditorApp() {
   const [toneRequest, setToneRequest] = useState<ToneRequest | null>(null);
   const onIssueClick = useRef<(id: string) => void>(() => {});
   const resetReview = useRef<() => void>(() => {});
+  const closeSelectionAssist = useRef<() => void>(() => {});
   const tRef = useRef(t);
   tRef.current = t;
 
@@ -95,11 +105,28 @@ export function EditorApp() {
       TextAlign.configure({ types: ["heading", "paragraph"] }),
       Placeholder.configure({ placeholder: () => tRef.current("editor.placeholder") }),
       Highlights.configure({ onIssueClick: (id) => onIssueClick.current(id) }),
+      SelectionHighlight,
     ],
-    editorProps: { attributes: { spellcheck: "false", "aria-label": "Document", lang: "bo-en" } },
+    // No lang here: "bo-en" was not a valid language tag, and a document mixes Tibetan and English,
+    // so it inherits the page language (set from the interface language).
+    editorProps: { attributes: { spellcheck: "false", "aria-label": tRef.current("editor.documentLabel") } },
   });
 
-  const documents = useDocuments(editor, t("editor.untitled"), () => resetReview.current());
+  const documents = useDocuments(
+    editor,
+    t("editor.untitled"),
+    () => {
+      resetReview.current();
+      closeSelectionAssist.current();
+    },
+    user?.uid ?? null,
+  );
+
+  /** Save pending edits to the account (briefly), then sign out; sign-out clears this device's copy. */
+  const saveAndSignOut = async () => {
+    await Promise.race([documents.flush().catch(() => undefined), new Promise((r) => setTimeout(r, 3000))]);
+    await signOut();
+  };
 
   // The documents list starts open on wide screens (remembered per device).
   useEffect(() => {
@@ -135,11 +162,20 @@ export function EditorApp() {
     };
   }, [editor]);
 
+  // The page's accessible name follows the interface language.
+  useEffect(() => {
+    if (!editor || editor.isDestroyed) return;
+    editor.setOptions({ editorProps: { ...editor.options.editorProps, attributes: { spellcheck: "false", "aria-label": t("editor.documentLabel") } } });
+  }, [editor, t]);
+
   const refreshSoon = useCallback(() => {
     refreshQuota().catch(() => {
       /* the counter catches up on the next refresh */
     });
   }, [refreshQuota]);
+
+  // The personal dictionary: synced on load, sign-in and focus; its words are never flagged.
+  const dictionary = useDictionary(user?.uid ?? null);
 
   const review = useReview(editor, {
     maxChars: wordUsage?.maxChars ?? null,
@@ -148,8 +184,25 @@ export function EditorApp() {
     enabled: !wordUsage?.isExceeded,
     auto: autoCheck,
     failedMessage: t("editor.failed"),
+    uid: user?.uid ?? null,
+    words: dictionary.words,
   });
   resetReview.current = review.reset;
+
+  const [closeOnOutsideClick] = useCloseOnOutsideClick();
+  const selectionAssist = useSelectionAssist(editor, {
+    isPremium: tier === "paid",
+    onCharged: noteWordsUsed,
+    onRunFinished: refreshSoon,
+    refreshPlan: refreshSoon,
+    closeOnOutsideClick,
+    failedMessage: t("editor.failed"),
+    voiceSample: prefs.voiceSample ?? "",
+    choice: { rewrite: prefs.rewriteStyle ?? "simple", translate: prefs.translateTo ?? "tibetan", humanize: "natural" },
+    words: dictionary.words,
+  });
+  // Another document opened: the popup's text is gone.
+  closeSelectionAssist.current = selectionAssist.close;
 
   onIssueClick.current = (id) => {
     setTab("review");
@@ -182,7 +235,7 @@ export function EditorApp() {
     [editor, scope, wordUsage?.maxChars, wordUsage?.extras, tier, plan, t, noteWordsUsed, refreshSoon, prefs, savePrefs],
   );
 
-  const share = usedShare(wordUsage);
+  const share = allowance ? allowanceShare(allowance) : usedShare(wordUsage);
   const saveText = SAVE_TEXT[documents.saveState];
 
   return (
@@ -203,21 +256,21 @@ export function EditorApp() {
         </Link>
         <input
           className="yg-title"
-          value={documents.title}
+          value={titleFieldValue(documents.title, t("editor.untitled"))}
           aria-label={t("editor.titleLabel")}
           onChange={(e) => documents.setTitle(e.target.value)}
           onFocus={(e) => e.target.select()}
         />
-        <span className={`yg-saved${documents.saveState === "error" || documents.saveState === "tooLarge" ? " warn" : ""}`} aria-live="polite">
+        <span className={`yg-saved${documents.saveState === "error" || documents.saveState === "tooLarge" || documents.saveState === "deleteError" ? " warn" : ""}`} aria-live="polite">
           {saveText ? t(saveText) : ""}
         </span>
         <span className="yg-spacer" />
         <Link href="/#pricing" className="yg-plan" onClick={() => markPaywallTrigger("menu")}>
           <span>
             {planName(plan, t)}
-            <span className="txt"> · {wordsLeftText(wordUsage, t)}</span>
+            <span className="txt" data-testid="plan-left"> · {allowance ? allowanceLeftText(allowance, t, locale) : wordsLeftText(wordUsage, t, locale)}</span>
           </span>
-          {wordUsage?.limit !== null && wordUsage && (
+          {(allowance || (wordUsage?.limit !== null && wordUsage)) && (
             <span className={`yg-meter${share > 0.8 ? " low" : ""}`} aria-hidden>
               <i style={{ width: `${Math.round(share * 100)}%` }} />
             </span>
@@ -252,7 +305,7 @@ export function EditorApp() {
                 <span>{t("feedback.report")}</span>
                 <MessageSquareWarning size={15} />
               </button>
-              <button type="button" className="yg-opt" onClick={() => signOut()}>
+              <button type="button" className="yg-opt" onClick={() => void saveAndSignOut()}>
                 <span>{t("editor.signOut")}</span>
                 <LogOut size={15} />
               </button>
@@ -299,6 +352,15 @@ export function EditorApp() {
             <div className="yg-editor">
               <EditorContent editor={editor} />
             </div>
+            {editor && (
+              <SelectionAssistView
+                editor={editor}
+                assist={selectionAssist}
+                isPremium={tier === "paid"}
+                voiceSample={prefs.voiceSample ?? ""}
+                translateTo={prefs.translateTo ?? "tibetan"}
+              />
+            )}
           </div>
           {editor && <Dock editor={editor} docText={docText} title={documents.title} />}
         </section>
@@ -318,9 +380,9 @@ export function EditorApp() {
                 }}
               >
                 {t(tb.label)}
-                {tb.id === "review" && review.issues.length > 0 && <span className="yg-badge">{review.issues.length}</span>}
+                {tb.id === "review" && review.issues.length > 0 && <span className="yg-badge">{localNumber(locale, review.issues.length)}</span>}
                 {tb.id === "humanize" && tier !== "paid" && (
-                  <span className="yg-crown" title="Premium" aria-label="Premium">
+                  <span className="yg-crown" title={t("plan.premium")} aria-label={t("plan.premium")}>
                     ♛
                   </span>
                 )}
@@ -328,7 +390,7 @@ export function EditorApp() {
             ))}
           </nav>
           <div className="yg-body" role="tabpanel">
-            {tab === "review" && <ReviewPanel review={review} docText={docText} onTryTone={tryTone} autoOff={!autoCheck} documentId={documents.currentId} documentTitle={documents.title} />}
+            {tab === "review" && <ReviewPanel review={review} docText={docText} onTryTone={tryTone} autoOff={!autoCheck} documentId={documents.currentId} documentTitle={documents.title} dictionary={dictionary} />}
             {ctx && tab === "rewrite" && <RewritePanel ctx={ctx} request={toneRequest} onRequestHandled={() => setToneRequest(null)} />}
             {ctx && tab === "humanize" && <HumanizePanel ctx={ctx} />}
             {ctx && tab === "translate" && <TranslatePanel ctx={ctx} />}

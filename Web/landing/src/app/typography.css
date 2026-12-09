@@ -1,0 +1,81 @@
+/* ============================================
+   Typography tokens, English and Tibetan (docs/design/TIBETAN-TYPOGRAPHY.md).
+   Tibetan letters stack vertically, so the Tibetan interface ([lang="bo"] on <html>, or on any
+   element that holds Tibetan inside an English page) gets the same sizes with a 14 px floor, taller
+   lines and more room around controls. Components use these tokens, not their own [lang="bo"] rules.
+   ============================================ */
+
+:root {
+  --ui-fs-3xs: 10px;
+  --ui-fs-2xs: 11px;
+  --ui-fs-xs: 12px;
+  --ui-fs-sm: 13px;
+  --ui-fs-md: 14px;
+  --ui-fs-base: 15px;
+  --ui-fs-lg: 16px;
+  --ui-lh: 1.5;
+  --ui-lh-control: 1.5;
+  --ui-lh-heading: 1.2;
+  --ui-label-gap: 6px;
+  --ui-hint-gap: 4px;
+  --ui-control-min-h: 34px;
+  --ui-chip-min-h: 28px;
+  /* Side-panel tabs: narrower in Tibetan, whose labels are longer, so all tabs fit. */
+  --ui-tab-pad-x: 8px;
+  /* Small all-caps labels in English; Tibetan has no capitals and must not be spaced out. */
+  --ui-caps-tracking: 0.06em;
+  --ui-caps-transform: uppercase;
+}
+
+[lang="bo"] {
+  /* Scale 1.0 (same px as English reads as the same size), with a 14 px floor: below it the vowel
+     signs and subscribed letters turn into dots. */
+  --ui-fs-3xs: 14px;
+  --ui-fs-2xs: 14px;
+  --ui-fs-xs: 14px;
+  --ui-fs-sm: 14px;
+  /* Line heights measured on the desktop (ink 1.78 em): text, one-line controls, headings. */
+  --ui-lh: 1.7;
+  --ui-lh-control: 1.45;
+  --ui-lh-heading: 1.4;
+  --ui-label-gap: 8px;
+  --ui-hint-gap: 6px;
+  /* Never shorter than the English control, plus room below for the stacks. */
+  --ui-control-min-h: 38px;
+  --ui-chip-min-h: 34px;
+  --ui-tab-pad-x: 5px;
+  --ui-caps-tracking: 0;
+  --ui-caps-transform: none;
+  --bo-underline-offset: 0.62em;
+
+  /* Tailwind (marketing pages): every text-* utility sets its own line height (1.0–1.43), which
+     made Tibetan stacks touch. Same sizes (text-xs raised to the 14 px floor), Tibetan line heights:
+     1.7 for text, 1.4 for headings (text-2xl and up). */
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.7;
+  --text-sm--line-height: 1.7;
+  --text-base--line-height: 1.7;
+  --text-lg--line-height: 1.7;
+  --text-xl--line-height: 1.7;
+  --text-2xl--line-height: 1.4;
+  --text-3xl--line-height: 1.4;
+  --text-4xl--line-height: 1.4;
+  --text-5xl--line-height: 1.4;
+  --text-6xl--line-height: 1.4;
+  --leading-tight: 1.4;
+  --leading-snug: 1.45;
+  --leading-normal: 1.7;
+  --leading-relaxed: 1.8;
+  --tracking-tighter: 0;
+  --tracking-tight: 0;
+  --tracking-wide: 0;
+  --tracking-wider: 0;
+  --tracking-widest: 0;
+  letter-spacing: 0;
+}
+
+/* Links: the underline passes below the stacks instead of striking through them. */
+[lang="bo"] a {
+  text-underline-offset: var(--bo-underline-offset);
+  text-decoration-thickness: 1px;
+}

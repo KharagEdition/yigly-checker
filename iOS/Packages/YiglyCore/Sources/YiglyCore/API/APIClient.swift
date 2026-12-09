@@ -81,13 +81,47 @@ public final class APIClient: @unchecked Sendable {
     // Each AI call sends its own `X-Request-ID`; the result's `call` keeps it with
     // `data.meta.model/provider` so feedback can point at the answer (FEEDBACK-AND-TRACKING.md 1.5).
 
-    public func checkGrammar(_ text: String, language: String = "auto") async throws -> GrammarCheckResponse {
+    /// - Parameters:
+    ///   - dictionary: the user's personal dictionary words that occur in `text`
+    ///     (`PersonalDictionary.words(in:from:)`, ≤ 200). The server keeps them unchanged; left out
+    ///     of the request when empty.
+    ///   - allowRulesFallback: when the AI is down, take the server's grammar rules answer
+    ///     (`isRulesFallback`) instead of the error. Only for callers that show it as such (Review).
+    public func checkGrammar(_ text: String, language: String = "auto", dictionary: [String] = [],
+                             allowRulesFallback: Bool = false) async throws -> GrammarCheckResponse {
+        let words = Array(dictionary.prefix(PersonalDictionary.Limits.maxWordsPerCheck))
         let result: GrammarCheckResponse = try await sendAI(
-            "grammar/check-v2", body: GrammarCheckRequest(text: text, language: language))
+            "grammar/check-v2", body: GrammarCheckRequest(text: text, language: language,
+                                                          dictionary: words.isEmpty ? nil : words,
+                                                          allowRulesFallback: allowRulesFallback ? true : nil))
+        // The AI did not check it: not a check for History.
+        if result.isRulesFallback { return result }
         history?.record(HistoryEntry(kind: .check, input: text, output: result.corrected,
                                      detail: result.corrections.count == 1
                                         ? "1 correction" : "\(result.corrections.count) corrections"))
         return result
+    }
+
+    /// POST /v1/grammar/quick: the server's grammar rules only (Harper for English), free, no words
+    /// charged, its own rate limit (a 429 when over). Used by `EnglishQuickCheck` for English, which
+    /// does not fit on the device in the keyboard. Not a check for History (the AI did not read it).
+    /// Throws `RulesBusyError` (with the server's `Retry-After`) on a 503 `RULES_BUSY`.
+    public func quickCheck(_ text: String, dictionary: [String] = []) async throws -> QuickCheckResponse {
+        let words = Array(dictionary.prefix(PersonalDictionary.Limits.maxWordsPerCheck))
+        let payload = try encoder.encode(QuickCheckRequest(text: text, dictionary: words.isEmpty ? nil : words))
+        var retryAfter: String?
+        var body = Data()
+        do {
+            return try await send("grammar/quick", method: "POST", payload: payload, onFailure: { response, data in
+                retryAfter = response?.value(forHTTPHeaderField: "Retry-After")
+                body = data
+            })
+        } catch let error as APIError {
+            guard case .server(let code, _, 503, _) = error, code == RulesBusyError.code else { throw error }
+            let detail = (try? decoder.decode(APIErrorEnvelope.self, from: body))?.error?.details?.retryAfterSeconds
+            let seconds = RulesBusyError.seconds(fromHeader: retryAfter) ?? detail ?? RulesBusyError.defaultRetryAfterSeconds
+            throw RulesBusyError(retryAfterSeconds: seconds, error: error)
+        }
     }
 
     /// - Parameter fresh: "3 more versions" — ask for new versions instead of cached ones.
@@ -120,6 +154,78 @@ public final class APIClient: @unchecked Sendable {
         return result
     }
 
+    /// POST /v1/reply: replies to a message the user received (selected or pasted), in `mood`.
+    /// Counts against the Free plan's extra words. Not kept in History (it has no Reply kind).
+    /// - Parameters:
+    ///   - intent: what the reply should say (≤ 300 characters); left out when nil or blank.
+    ///   - fresh: "3 more replies" — ask for new replies instead of cached ones.
+    public func reply(to message: String, mood: ReplyMood = .neutral, intent: String? = nil,
+                      language: String = "auto", variations: Int = 3,
+                      fresh: Bool = false) async throws -> ReplyResponse {
+        try await sendAI("reply", body: ReplyRequest(text: message, mood: mood, intent: intent,
+                                                     language: language, variations: variations, fresh: fresh))
+    }
+
+    /// POST /v1/assist/{action}: Summary, Continue writing, Explain or Honorific on `text`.
+    /// Counts against the Free plan's extra words. Not kept in History.
+    /// - Parameters:
+    ///   - fresh: Continue's "3 more" — new suggestions instead of cached ones.
+    ///   - direction: Honorific only.
+    ///   - explainIn: Explain only — the language of the explanation (the app's UI language).
+    public func assist(_ action: AssistAction, text: String, language: String = "auto", fresh: Bool = false,
+                       direction: HonorificDirection = .toHonorific,
+                       explainIn: String = "auto") async throws -> AssistResponse {
+        try await sendAI("assist/\(action.rawValue)", body: AssistRequest(
+            action: action, text: text, language: language, fresh: fresh, direction: direction,
+            explainIn: explainIn))
+    }
+
+    /// GET /v1/assist/capabilities: Honorific on or off, Premium extras (fetched when the More tab opens).
+    public func assistCapabilities() async throws -> AssistCapabilities {
+        try await get("assist/capabilities")
+    }
+
+    // MARK: - My tones and My assistants (Premium)
+
+    /// GET /v1/user/ai-preferences (any plan): tones, grammar notes, assistants, limits, `premium`.
+    public func aiPreferences() async throws -> AIPreferences {
+        try await get("user/ai-preferences")
+    }
+
+    /// PUT /v1/user/ai-preferences (Premium; 403 PREMIUM_REQUIRED): each field given replaces the
+    /// stored one. Returns what was saved.
+    @discardableResult
+    public func updateAIPreferences(_ update: AIPreferencesUpdate) async throws -> AIPreferences {
+        try await send("user/ai-preferences", method: "PUT", payload: try encoder.encode(update))
+    }
+
+    /// DELETE /v1/user/ai-preferences (any plan, no body): deletes every saved tone, the grammar notes
+    /// and every assistant, so "Delete them here at any time" stays true after Premium ends. Returns
+    /// the empty list.
+    @discardableResult
+    public func deleteAIPreferences() async throws -> AIPreferences {
+        try await send("user/ai-preferences", method: "DELETE", payload: nil)
+    }
+
+    /// GET /v1/assist/presets: the ready-made assistants (Caption, Formal Tibetan letter, …).
+    public func assistPresets() async throws -> [AssistantPreset] {
+        try await get("assist/presets")
+    }
+
+    /// POST /v1/tone/custom (Premium): Rewrite with one of the user's own tones. 404 NOT_FOUND when
+    /// the tone is no longer in the account's list.
+    public func customTone(_ text: String, toneId: String, variations: Int = 3,
+                           fresh: Bool = false) async throws -> CustomToneResponse {
+        try await sendAI("tone/custom", body: CustomToneRequest(text: text, toneId: toneId, variations: variations,
+                                                               fresh: fresh))
+    }
+
+    /// POST /v1/assist/run (Premium): one of the user's assistants or a ready-made one.
+    public func runAssistant(_ text: String, _ target: AssistantTarget,
+                             language: String = "auto") async throws -> AssistResponse {
+        try await sendAI("assist/run", body: AssistRunRequest(text: text, target: target, language: language))
+    }
+
     // MARK: - Account
 
     /// GET /v1/user/quota: plan (tier) and today's token usage (Account tab).
@@ -142,6 +248,26 @@ public final class APIClient: @unchecked Sendable {
         return response.documents.sorted { $0.lastEdited > $1.lastEdited }
     }
 
+    /// GET /v1/documents/:id: one document with its whole text (the editor opens it).
+    public func document(id: String) async throws -> SavedDocument {
+        let response: DocumentResponse = try await get("documents/\(id)")
+        return response.document
+    }
+
+    /// POST /v1/documents: a new document. A blank title is sent as "Untitled document" (the
+    /// server needs one), as Android and the website do (`DocumentRequest`).
+    public func createDocument(title: String, content: String) async throws -> SavedDocument {
+        let response: DocumentResponse = try await send(
+            "documents", body: CreateDocumentBody(title: DocumentRequest.createTitle(title), content: content))
+        return response.document
+    }
+
+    /// PATCH /v1/documents/:id. A blank title is left out, so the saved one is kept.
+    public func updateDocument(id: String, title: String, content: String) async throws {
+        let body = UpdateDocumentBody(title: DocumentRequest.updateTitle(title), content: content)
+        try await performNoContent("documents/\(id)", method: "PATCH", payload: try encoder.encode(body))
+    }
+
     /// DELETE /v1/documents/:id
     public func deleteDocument(id: String) async throws {
         try await performNoContent("documents/\(id)", method: "DELETE")
@@ -149,13 +275,25 @@ public final class APIClient: @unchecked Sendable {
 
     // MARK: - App Store purchases
 
-    /// POST /v1/billing/apple/verify. PROPOSED, not in the backend yet (see
-    /// iOS/docs/ios-purchases.md). Until it ships this fails with a 404, which
-    /// callers detect with `APIError.isEndpointMissing`.
+    /// POST /v1/billing/apple/verify. Planned route (docs/billing/APP-STORE-BILLING.md §4); the
+    /// server's verification library is #466. Until the route ships this fails with a 404;
+    /// `PurchaseConfirmation.from` reads that as "try later", so the transaction stays unfinished.
     public func verifyAppStorePurchase(signedTransaction: String,
                                        appAccountToken: UUID?) async throws -> PurchaseVerification {
         try await send("billing/apple/verify", body: AppStoreVerifyRequest(
             signedTransaction: signedTransaction, appAccountToken: appAccountToken?.uuidString.lowercased()))
+    }
+
+    // MARK: - Invites (plan item B3, backend #441)
+
+    /// GET /v1/referral. Callers use `referralInfo()` (Billing/Referral.swift), which hides errors.
+    func fetchReferral() async throws -> ReferralInfo {
+        try await get("referral")
+    }
+
+    /// POST /v1/referral/claim. Callers use `claimInvite(_:device:)`, which checks the code first.
+    func postInviteClaim(_ request: InviteClaimRequest) async throws -> InviteClaim {
+        try await send("referral/claim", body: request)
     }
 
     // MARK: - Profile & plan
@@ -183,6 +321,33 @@ public final class APIClient: @unchecked Sendable {
         let response: ProfileResponse = try await send("user/profile", method: "PUT",
                                                        payload: try encoder.encode(patch))
         return response.profile
+    }
+
+    // MARK: - Personal dictionary
+
+    /// GET /v1/user/dictionary: the account's words, the list's version and the plan's limit.
+    /// With `since` (the version this device has) the answer may carry only what changed since.
+    public func getDictionary(since: Int? = nil) async throws -> DictionaryList {
+        try await get(since.map { "user/dictionary?since=\($0)" } ?? "user/dictionary")
+    }
+
+    /// POST /v1/user/dictionary with set operations (≤ 100 adds and ≤ 100 removes; the caller
+    /// batches). Adding a word that is there, or removing one that is not, does nothing. With
+    /// `since` the answer may carry only what changed since that version.
+    public func updateDictionary(add: [String], remove: [String], since: Int? = nil) async throws -> DictionaryUpdate {
+        try await send("user/dictionary", body: DictionaryOpsRequest(add: add, remove: remove, since: since))
+    }
+
+    // MARK: - Account deletion
+
+    /// DELETE /v1/user: deletes the account and everything stored about it. The server needs a
+    /// Firebase ID token from a sign-in in the last few minutes, or it answers 401
+    /// `REAUTH_REQUIRED` (`APIError.isReauthRequired`): sign in again, then call this again.
+    /// On success the tokens are cleared here too.
+    public func deleteAccount(firebaseToken: String) async throws {
+        let body = try encoder.encode(DeleteAccountRequest(firebaseToken: firebaseToken))
+        _ = try await sendRaw("user", method: "DELETE", payload: body, authorized: true, headers: [:])
+        tokens.clear()
     }
 
     // MARK: - Feedback & events
@@ -220,10 +385,35 @@ public final class APIClient: @unchecked Sendable {
         }
     }
 
+    /// POST /v1/rules/results: the final text the rules on this device checked, with their results
+    /// (`RulesUploader`). Bearer token as for the grammar check, one refresh on a 401; the server
+    /// answers 202. The caller drops the batch on any error (no retry, no queue).
+    public func uploadRulesResults(_ batch: RulesUpload.Batch) async throws {
+        _ = try await sendRaw("rules/results", method: "POST", payload: try encoder.encode(batch),
+                              authorized: true, headers: [:])
+    }
+
     // MARK: - Plumbing
 
+    /// "since=12": one lowercase name and a whole number, nothing else.
+    static func isNumericQuery(_ query: Substring) -> Bool {
+        let pair = query.split(separator: "=", omittingEmptySubsequences: false)
+        guard pair.count == 2, !pair[0].isEmpty, !pair[1].isEmpty, pair[1].count <= 15 else { return false }
+        return pair[0].allSatisfy { $0 >= "a" && $0 <= "z" } && pair[1].allSatisfy { $0 >= "0" && $0 <= "9" }
+    }
+
     private func makeRequest(_ path: String, method: String = "POST", body: Data?) -> URLRequest {
-        var request = URLRequest(url: baseURL.appendingPathComponent(path))
+        // A query ("user/dictionary?since=3") must not be escaped into the path. Only one
+        // `name=<digits>` pair is taken as a query; any other "?" (an id from the server) stays
+        // escaped in the path as before.
+        let parts = path.split(separator: "?", maxSplits: 1, omittingEmptySubsequences: false)
+        var url = baseURL.appendingPathComponent(path)
+        if parts.count == 2, Self.isNumericQuery(parts[1]),
+           var components = URLComponents(url: baseURL.appendingPathComponent(String(parts[0])), resolvingAgainstBaseURL: false) {
+            components.percentEncodedQuery = String(parts[1])
+            url = components.url ?? url
+        }
+        var request = URLRequest(url: url)
         request.httpMethod = method
         if let body {
             request.httpBody = body
@@ -260,9 +450,10 @@ public final class APIClient: @unchecked Sendable {
     /// Bearer auth, one refresh + retry on 401, then the `{ success, data }` envelope.
     private func send<Response: Decodable>(
         _ path: String, method: String, payload: Data?, authorized: Bool = true,
-        headers: [String: String] = [:]
+        headers: [String: String] = [:], onFailure: (HTTPURLResponse?, Data) -> Void = { _, _ in }
     ) async throws -> Response {
-        let data = try await sendRaw(path, method: method, payload: payload, authorized: authorized, headers: headers)
+        let data = try await sendRaw(path, method: method, payload: payload, authorized: authorized, headers: headers,
+                                     onFailure: onFailure)
         do {
             let envelope = try decoder.decode(APIEnvelope<Response>.self, from: data)
             guard let value = envelope.data else { throw APIError.decoding("missing data") }
@@ -274,10 +465,13 @@ public final class APIClient: @unchecked Sendable {
         }
     }
 
+    /// `onFailure` sees the last answer when it is not a 2xx, before the error is thrown (headers
+    /// such as `Retry-After`).
     private func sendRaw(
-        _ path: String, method: String, payload: Data?, authorized: Bool, headers: [String: String]
+        _ path: String, method: String, payload: Data?, authorized: Bool, headers: [String: String],
+        onFailure: (HTTPURLResponse?, Data) -> Void = { _, _ in }
     ) async throws -> Data {
-        func attempt() async throws -> (Data, Int) {
+        func attempt() async throws -> (Data, Int, HTTPURLResponse?) {
             var request = makeRequest(path, method: method, body: payload)
             for (field, value) in headers {
                 request.setValue(value, forHTTPHeaderField: field)
@@ -288,7 +482,8 @@ public final class APIClient: @unchecked Sendable {
             }
             do {
                 let (data, response) = try await transport(request)
-                return (data, (response as? HTTPURLResponse)?.statusCode ?? 0)
+                let http = response as? HTTPURLResponse
+                return (data, http?.statusCode ?? 0, http)
             } catch let error as APIError {
                 throw error
             } catch {
@@ -296,12 +491,17 @@ public final class APIClient: @unchecked Sendable {
             }
         }
 
-        var (data, status) = try await attempt()
-        if status == 401 && authorized {
+        var (data, status, response) = try await attempt()
+        // A 401 REAUTH_REQUIRED is about the Firebase sign-in in the body, not the access
+        // token: refreshing would not help, so it goes straight to the caller.
+        if status == 401 && authorized && !serverError(data, status: status).isReauthRequired {
             try await refreshAccessToken()
-            (data, status) = try await attempt()
+            (data, status, response) = try await attempt()
         }
-        guard (200..<300).contains(status) else { throw serverError(data, status: status) }
+        guard (200..<300).contains(status) else {
+            onFailure(response, data)
+            throw serverError(data, status: status)
+        }
         return data
     }
 
@@ -312,26 +512,53 @@ public final class APIClient: @unchecked Sendable {
         return .server(code: "HTTP_\(status)", message: "Server error (\(status)).", status: status)
     }
 
+    /// Posted (object: this client) when the session ended here: the server refused the refresh
+    /// token and the stored tokens were cleared. The app listens and goes back to sign-in.
+    public static let sessionEndedNotification = Notification.Name("com.kharagedition.yiglychecker.sessionEnded")
+
     /// One refresh at a time; concurrent 401s wait for the same refresh.
+    ///
+    /// As on Android (`TokenAuthenticator`), the session ends only when the server refuses the
+    /// refresh token (401 or 403). No network, a timeout, a 5xx, a 429 or an unreadable answer
+    /// keep the tokens, so a flaky connection or a busy server never signs the user out.
+    /// A refresh token in the answer (rotation) replaces the stored one.
     private func refreshAccessToken() async throws {
         try await refresher.run { [self] in
             guard let refreshToken = tokens.refreshToken else {
-                tokens.clear()
+                endSession(ifRefreshTokenIs: nil)
                 throw APIError.notSignedIn
             }
             let request = makeRequest("auth/refresh",
                                       body: try encoder.encode(RefreshRequest(refreshToken: refreshToken)))
-            let (data, response) = try await transport(request)
-            let status = (response as? HTTPURLResponse)?.statusCode ?? 0
-            guard (200..<300).contains(status),
-                  let refreshed = try? decoder.decode(APIEnvelope<RefreshResponse>.self, from: data).data
-            else {
-                // Refresh token expired or revoked: same as Android, sign out.
-                tokens.clear()
+            let data: Data
+            let status: Int
+            do {
+                let (body, response) = try await transport(request)
+                data = body
+                status = (response as? HTTPURLResponse)?.statusCode ?? 0
+            } catch {
+                throw APIError.network(error.localizedDescription)
+            }
+            if status == 401 || status == 403 {
+                endSession(ifRefreshTokenIs: refreshToken)
                 throw APIError.notSignedIn
             }
-            tokens.save(accessToken: refreshed.accessToken, refreshToken: nil)
+            guard (200..<300).contains(status) else { throw serverError(data, status: status) }
+            guard let refreshed = try? decoder.decode(APIEnvelope<RefreshResponse>.self, from: data).data,
+                  !refreshed.accessToken.isEmpty else {
+                throw APIError.decoding("refresh response")
+            }
+            let rotated = refreshed.refreshToken.flatMap { $0.isEmpty ? nil : $0 }
+            tokens.save(accessToken: refreshed.accessToken, refreshToken: rotated)
         }
+    }
+
+    /// Clears the tokens, unless someone signed in again meanwhile (the stored refresh token is
+    /// no longer the one the server refused), and tells the app.
+    private func endSession(ifRefreshTokenIs refused: String?) {
+        guard tokens.refreshToken == refused else { return }
+        tokens.clear()
+        NotificationCenter.default.post(name: Self.sessionEndedNotification, object: self)
     }
 }
 

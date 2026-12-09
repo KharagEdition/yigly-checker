@@ -12,6 +12,7 @@ import {
 import { getAiProvider, getAiProviderForTask } from '../../src/providers/ai/ai.factory';
 import type { BaseMessage } from '@langchain/core/messages';
 import { AppError } from '../../src/middleware/error.middleware';
+import { aiFailureMeta } from '../../src/analytics/ai-failure-meta';
 
 // Mock Firebase to prevent real initialization in tests
 jest.mock('../../src/config/firebase', () => ({
@@ -116,7 +117,7 @@ describe('executeAiCall()', () => {
         task: 'tone',
       });
 
-      expect(mockProvider.invoke).toHaveBeenCalledWith(messages);
+      expect(mockProvider.invoke).toHaveBeenCalledWith(messages, { signal: expect.any(AbortSignal) });
       expect(response).toBe('Test response');
     });
 
@@ -131,6 +132,17 @@ describe('executeAiCall()', () => {
           task: 'translation',
         })
       ).rejects.toThrow(AppError);
+    });
+
+    it('notes the provider and model that failed for the ai_failed event (no text)', async () => {
+      const messages: BaseMessage[] = [] as unknown as BaseMessage[];
+      mockProvider.invoke.mockRejectedValue(new Error('API quota exceeded'));
+      await expect(
+        executeAiCall({ service: 'translation', messages, task: 'translation', requestId: 'req-fail' }),
+      ).rejects.toThrow(AppError);
+      const note = aiFailureMeta.take('req-fail');
+      expect(note).toEqual({ provider: expect.any(String), model: expect.any(String) });
+      expect(note!.model.length).toBeGreaterThan(0);
     });
   });
 
@@ -160,7 +172,7 @@ describe('executeAiCall()', () => {
         messages,
       });
 
-      expect(mockProvider.invoke).toHaveBeenCalledWith(messages);
+      expect(mockProvider.invoke).toHaveBeenCalledWith(messages, { signal: expect.any(AbortSignal) });
       expect(response).toBe('Test response');
     });
   });

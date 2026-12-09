@@ -4,3 +4,6 @@ src-tauri/target/
 src-tauri/gen/
 .env
 .env.local
+
+# Harper's WebAssembly, copied from node_modules by scripts/copy-harper.mjs
+/public/harper/

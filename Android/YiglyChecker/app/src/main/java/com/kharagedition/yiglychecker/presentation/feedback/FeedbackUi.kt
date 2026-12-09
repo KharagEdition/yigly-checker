@@ -100,6 +100,8 @@ fun FeedbackFeature.aboutRes(): Int = when (this) {
     FeedbackFeature.HUMANIZE -> R.string.f_about_humanize
     FeedbackFeature.TRANSLATION -> R.string.f_about_translate
     FeedbackFeature.CONTENT -> R.string.f_about_write
+    FeedbackFeature.REPLY -> R.string.a_tab_reply
+    FeedbackFeature.ASSIST -> R.string.a_tab_more
     FeedbackFeature.KEYBOARD -> R.string.f_about_keyboard
     FeedbackFeature.GENERAL -> R.string.f_about_other
 }
@@ -164,14 +166,16 @@ fun WrongSuggestionButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
 fun GrammarCheckFeedback(
     feedback: FeedbackSession,
     target: FeedbackTarget?,
-    onReport: () -> Unit,
+    onReport: (() -> Unit)?,
     modifier: Modifier = Modifier
 ) {
     if (target == null) return
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
         FeedbackThumbs(feedback, target)
-        Spacer(Modifier.width(2.dp))
-        QuietTextButton(stringResource(R.string.f_report_check), onReport)
+        if (onReport != null) {
+            Spacer(Modifier.width(2.dp))
+            QuietTextButton(stringResource(R.string.f_report_check), onReport)
+        }
     }
 }
 

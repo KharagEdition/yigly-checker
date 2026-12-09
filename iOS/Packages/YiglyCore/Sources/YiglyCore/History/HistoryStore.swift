@@ -23,6 +23,39 @@ public struct HistoryEntry: Codable, Equatable, Identifiable, Sendable {
         self.output = output
         self.detail = detail
     }
+
+    /// What `detail` says, so the app can show it in the interface language. `detail` is stored
+    /// as a short code ("2 corrections", "formal", "to en", "natural"), the same in old entries.
+    public enum Detail: Equatable, Sendable {
+        /// Check: number of corrections.
+        case corrections(Int)
+        /// Tone: the `Tone` raw value.
+        case tone(String)
+        /// Translate: the target language code ("bo", "en") or name ("hindi").
+        case target(String)
+        /// Humanize: the `HumanizeVoice` raw value.
+        case voice(String)
+        /// Anything else, shown as it is.
+        case other(String)
+    }
+
+    public var parsedDetail: Detail? {
+        guard let detail, !detail.isEmpty else { return nil }
+        switch kind {
+        case .check:
+            let number = detail.split(separator: " ").first.flatMap { Int($0) }
+            if let number, detail.hasSuffix(" correction") || detail.hasSuffix(" corrections") {
+                return .corrections(number)
+            }
+        case .tone:
+            return .tone(detail)
+        case .translate:
+            if detail.hasPrefix("to ") { return .target(String(detail.dropFirst(3))) }
+        case .humanize:
+            return .voice(detail)
+        }
+        return .other(detail)
+    }
 }
 
 public protocol HistoryRecording: Sendable {

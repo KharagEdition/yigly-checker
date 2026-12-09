@@ -1,0 +1,290 @@
+name: Release Android
+
+# Called by release.yml, never run on its own. Two modes:
+#   build    builds a signed release bundle and uploads it to the Play INTERNAL testing track. This is
+#            what every push to main that changes the app does. versionCode = the highest code on Play
+#            + 1, versionName = "1.<versionCode>" unless overridden, so every release numbers itself.
+#   promote  moves a build that is already on Play (default: the newest on internal) to alpha, beta or
+#            production through the Play API, with no rebuild: production gets the very build the
+#            internal testers installed. Production can be a staged rollout (rollout_percent < 100).
+# The unit tests ran in the PR Gate on the develop → main pull request, so a build does not run them
+# again; the signing-key check and the bundle signature check stay.
+on:
+  workflow_call:
+    inputs:
+      mode:
+        description: "build or promote"
+        type: string
+        default: build
+      promote_to:
+        description: "promote only: alpha, beta or production"
+        type: string
+        default: alpha
+      promote_version_code:
+        description: "promote only: versionCode to promote (empty = newest on internal)"
+        type: string
+        default: ""
+      rollout_percent:
+        description: "promote to production only: share of users, 1-100 (100 = everyone)"
+        type: string
+        default: "100"
+      version_code:
+        description: "build only: versionCode override (empty = highest code on Play + 1)"
+        type: string
+        default: ""
+      version_name:
+        description: "build only: versionName override (empty = 1.<versionCode>)"
+        type: string
+        default: ""
+      changes_not_sent_for_review:
+        description: "Set changesNotSentForReview (only if Play asked for it on a previous run)"
+        type: boolean
+        default: false
+    outputs:
+      version_name:
+        description: "versionName of the uploaded build (empty after a promote)"
+        value: ${{ jobs.build.outputs.name }}
+      version_code:
+        description: "versionCode of the uploaded build (empty after a promote)"
+        value: ${{ jobs.build.outputs.code }}
+
+permissions:
+  contents: read
+
+env:
+  PACKAGE_NAME: com.kharagedition.yiglychecker
+  AAB: Android/YiglyChecker/app/build/outputs/bundle/release/app-release.aab
+  MAPPING: Android/YiglyChecker/app/build/outputs/mapping/release/mapping.txt
+  SYMBOLS: Android/YiglyChecker/app/build/outputs/native-debug-symbols/release/native-debug-symbols.zip
+
+# One Android release at a time, never cancelled mid-upload: two runs must not compute the same
+# versionCode. GitHub keeps only the newest pending run, and release.yml compares with the last
+# release tag, so the newest run ships everything an older, replaced run would have.
+jobs:
+  build:
+    name: Build & Upload → Play internal
+    # Belt and braces with release.yml's guard: Play uploads only ever run from main (audit CI-2).
+    if: github.ref == 'refs/heads/main' && inputs.mode == 'build'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    concurrency:
+      group: android-deploy
+      cancel-in-progress: false
+    outputs:
+      name: ${{ steps.version.outputs.name }}
+      code: ${{ steps.version.outputs.code }}
+    defaults:
+      run:
+        working-directory: Android/YiglyChecker
+    env:
+      # Read by app/build.gradle.kts (signingConfigs.release). Values never appear on a command line.
+      # ANDROID_KEYSTORE_PATH and PLAY_SA_JSON are exported from $RUNNER_TEMP by the first step below
+      # (the runner context is not available in job-level env).
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      # Optional: Amplitude project key baked into BuildConfig; without it Amplitude stays off.
+      AMPLITUDE_API_KEY: ${{ secrets.AMPLITUDE_API_KEY }}
+
+    steps:
+      - name: Check GitHub settings
+        # Runs before Checkout, so the job-level working-directory (Android/YiglyChecker) does not exist yet.
+        working-directory: ${{ github.workspace }}
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          missing=0
+          # ANDROID_KEY_PASSWORD is optional: PKCS12 keystores use the store password for the key too.
+          for s in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS PLAY_SERVICE_ACCOUNT_JSON; do
+            [ -n "${!s}" ] || { echo "::error::Secret $s is not set"; missing=1; }
+          done
+          [ "$missing" = 0 ]
+
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+
+      # The English rules (harper-core, Android/harper-native) are Rust, built into the bundle by
+      # cargo-ndk (arm64-v8a, x86_64).
+      - name: Rust Android targets and cargo-ndk
+        run: rustup target add aarch64-linux-android x86_64-linux-android && cargo install cargo-ndk --version 4.1.2 --locked
+
+      - name: Write Play service account & upload keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          umask 077
+          ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/upload.jks"
+          PLAY_SA_JSON="$RUNNER_TEMP/play-service-account.json"
+          { echo "ANDROID_KEYSTORE_PATH=$ANDROID_KEYSTORE_PATH"; echo "PLAY_SA_JSON=$PLAY_SA_JSON"; } >> "$GITHUB_ENV"
+          printf '%s' "$PLAY_SERVICE_ACCOUNT_JSON" > "$PLAY_SA_JSON"
+          jq -e '.client_email and .private_key' "$PLAY_SA_JSON" > /dev/null \
+            || { echo "::error::PLAY_SERVICE_ACCOUNT_JSON is not a service-account key file"; exit 1; }
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$ANDROID_KEYSTORE_PATH"
+          [ -s "$ANDROID_KEYSTORE_PATH" ] || { echo "::error::ANDROID_KEYSTORE_BASE64 decoded to an empty file"; exit 1; }
+
+      # Fails fast if the keystore isn't the upload key registered with Play (compared against the
+      # PLAY_UPLOAD_KEY_SHA1 repository variable when it is set).
+      - name: Check upload key
+        id: key
+        env:
+          EXPECTED_SHA1: ${{ vars.PLAY_UPLOAD_KEY_SHA1 }}
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/play.sh" check-key
+
+      - name: Resolve version
+        id: version
+        env:
+          VERSION_CODE_OVERRIDE: ${{ inputs.version_code }}
+          VERSION_NAME_OVERRIDE: ${{ inputs.version_name }}
+        run: |
+          set -euo pipefail
+          play="$GITHUB_WORKSPACE/.github/scripts/play.sh"
+          next=$(bash "$play" next-version-code)
+          # Both overrides are dispatch inputs (untrusted text): they arrive through env, never through
+          # an expression in a script, and only plain version strings pass (security audit 2026-11-04, CI-6).
+          if [ -n "$VERSION_CODE_OVERRIDE" ]; then
+            bash "$play" check-version "$VERSION_CODE_OVERRIDE" ""   # digits and range, before any arithmetic
+            code=$((10#$VERSION_CODE_OVERRIDE))
+          else
+            code=$next
+          fi
+          # No name given: derive it from the code, the convention the app already follows (30 → 1.30).
+          name="${VERSION_NAME_OVERRIDE:-1.$code}"
+          # An override may not run more than 100 ahead of Play: version codes never go down.
+          bash "$play" check-version "$code" "$name" "$((next + 100))"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "versionCode=$code versionName=$name"
+
+      - name: Signed release bundle
+        env:
+          VERSION_CODE: ${{ steps.version.outputs.code }}
+          VERSION_NAME: ${{ steps.version.outputs.name }}
+        run: |
+          props=(-PversionCode="$VERSION_CODE" -PversionName="$VERSION_NAME")
+          ./gradlew -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g" "${props[@]}" :app:bundleRelease
+
+      # Belt and braces: the bundle must be signed by the key checked above, never the debug fallback.
+      - name: Verify bundle signature
+        id: symbols
+        env:
+          EXPECTED_SHA1: ${{ steps.key.outputs.sha1 }}
+        run: |
+          actual=$(keytool -printcert -jarfile "$GITHUB_WORKSPACE/$AAB" | awk '/SHA1:/ {print $2; exit}')
+          echo "Bundle signed with SHA-1: $actual"
+          [ "${actual^^}" = "${EXPECTED_SHA1^^}" ] || { echo "::error::Bundle is not signed with the upload key"; exit 1; }
+          # Native debug symbols only exist when AGP found native libs to extract symbols from.
+          if [ -f "$GITHUB_WORKSPACE/$SYMBOLS" ]; then echo "path=$SYMBOLS" >> "$GITHUB_OUTPUT"; else echo "path=" >> "$GITHUB_OUTPUT"; fi
+
+      # Only while the repository is private. On a public repository every signed-in GitHub user can
+      # download a run's artifacts, and Play already keeps the bundle and its mapping file.
+      - name: Keep bundle as workflow artifact
+        if: ${{ github.event.repository.private }}
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        with:
+          name: app-release-${{ steps.version.outputs.code }}
+          path: |
+            ${{ env.AAB }}
+            ${{ env.MAPPING }}
+            ${{ env.SYMBOLS }}
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload to Play (internal)
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
+        with:
+          serviceAccountJson: ${{ env.PLAY_SA_JSON }}
+          packageName: ${{ env.PACKAGE_NAME }}
+          releaseFiles: ${{ env.AAB }}
+          mappingFile: ${{ env.MAPPING }}
+          debugSymbols: ${{ steps.symbols.outputs.path }}
+          track: internal
+          status: completed
+          changesNotSentForReview: ${{ inputs.changes_not_sent_for_review == true }}
+
+      - name: Summary
+        env:
+          VERSION_CODE: ${{ steps.version.outputs.code }}
+          VERSION_NAME: ${{ steps.version.outputs.name }}
+        run: |
+          {
+            echo "### ✅ Android uploaded to Play (internal track)"
+            echo "- versionCode: $VERSION_CODE, versionName: $VERSION_NAME"
+            echo "- Commit: \`$GITHUB_SHA\`"
+            echo "- Play Console → Test and release → Testing → Internal testing"
+            echo "- To go further: Actions → Release → android, mode promote (no rebuild)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Remove keystore & service account
+        if: always()
+        # Must also run when Checkout failed, so it cannot rely on the job-level working-directory.
+        working-directory: ${{ github.workspace }}
+        run: rm -f "$ANDROID_KEYSTORE_PATH" "$PLAY_SA_JSON"
+
+  promote:
+    name: Promote on Play (no rebuild)
+    if: github.ref == 'refs/heads/main' && inputs.mode == 'promote'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: android-deploy
+      cancel-in-progress: false
+    steps:
+      - name: Check GitHub settings
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: '[ -n "$PLAY_SERVICE_ACCOUNT_JSON" ] || { echo "::error::Secret PLAY_SERVICE_ACCOUNT_JSON is not set"; exit 1; }'
+
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+
+      - name: Write Play service account
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          umask 077
+          PLAY_SA_JSON="$RUNNER_TEMP/play-service-account.json"
+          echo "PLAY_SA_JSON=$PLAY_SA_JSON" >> "$GITHUB_ENV"
+          printf '%s' "$PLAY_SERVICE_ACCOUNT_JSON" > "$PLAY_SA_JSON"
+          jq -e '.client_email and .private_key' "$PLAY_SA_JSON" > /dev/null \
+            || { echo "::error::PLAY_SERVICE_ACCOUNT_JSON is not a service-account key file"; exit 1; }
+
+      # The inputs are dispatch text (untrusted): they arrive through env and play.sh validates each one
+      # (a track name, a whole number, a percentage) before it calls Google.
+      - name: Promote
+        id: promote
+        env:
+          PROMOTE_TO: ${{ inputs.promote_to }}
+          PROMOTE_VERSION_CODE: ${{ inputs.promote_version_code }}
+          ROLLOUT_PERCENT: ${{ inputs.rollout_percent }}
+          CHANGES_NOT_SENT_FOR_REVIEW: ${{ inputs.changes_not_sent_for_review }}
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/play.sh" promote "$PROMOTE_TO" "$PROMOTE_VERSION_CODE" "$ROLLOUT_PERCENT"
+
+      - name: Summary
+        env:
+          PROMOTE_TO: ${{ inputs.promote_to }}
+          ROLLOUT_PERCENT: ${{ inputs.rollout_percent }}
+          VERSION_CODE: ${{ steps.promote.outputs.code }}
+        run: |
+          {
+            echo "### ✅ Android promoted to Play ($PROMOTE_TO track)"
+            echo "- versionCode: $VERSION_CODE (no rebuild: the same bundle the internal testers installed)"
+            [ "$PROMOTE_TO" = production ] && echo "- Rollout: $ROLLOUT_PERCENT% (a staged rollout stays in progress until it is completed in the Play Console)"
+            echo "- Commit that ran this: \`$GITHUB_SHA\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Remove service account
+        if: always()
+        run: rm -f "$PLAY_SA_JSON"

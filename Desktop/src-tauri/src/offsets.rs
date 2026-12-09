@@ -24,6 +24,23 @@ pub fn remap(issues: Vec<ReviewIssue>, text: &str, server_text: &str) -> Vec<Rev
     issues.into_iter().map(|i| map.to_client(i, &client)).collect()
 }
 
+/// `text` as the server reads it (NFC) with [start, end) of `text` moved onto it, for a ranged
+/// check: the server grows and filters the range on its NFC copy, so the range is sent in that
+/// copy's offsets. An edge inside a letter that NFC changes moves outward to the letter's edge.
+/// `text` unchanged when it is already NFC or cannot be mapped cluster by cluster.
+pub fn to_nfc(text: &str, start: usize, end: usize) -> (String, usize, usize) {
+    let nfc: String = text.nfc().collect();
+    if nfc == text {
+        return (nfc, start, end);
+    }
+    let Some(map) = ClusterMap::of(text) else { return (text.to_string(), start, end) };
+    let last = map.client_starts.len() - 1;
+    // The cluster holding `start` (its start), and the first cluster edge at or after `end`.
+    let first = map.client_starts.iter().rposition(|&c| c <= start).unwrap_or(0);
+    let after = map.client_starts.iter().position(|&c| c >= end).unwrap_or(last);
+    (from_utf16(&map.nfc), map.nfc_starts[first], map.nfc_starts[after])
+}
+
 struct ClusterMap {
     nfc: Vec<u16>,
     client_starts: Vec<usize>,
@@ -77,14 +94,20 @@ impl ClusterMap {
         let nfc_end = if e == s && e == nfc_start { nfc_start } else { self.nfc_starts[last + 1] };
         let start = self.client_starts[first];
         let end = if nfc_end == nfc_start { start } else { self.client_starts[last + 1] };
-        let mut replacement = self.nfc[nfc_start..s].to_vec();
-        replacement.extend(utf16(&issue.replacement));
-        replacement.extend_from_slice(&self.nfc[e..nfc_end]);
+        // Every replacement (a possible issue's options too) takes the rest of the widened clusters.
+        let wrap = |r: &str| {
+            let mut out = self.nfc[nfc_start..s].to_vec();
+            out.extend(utf16(r));
+            out.extend_from_slice(&self.nfc[e..nfc_end]);
+            from_utf16(&out)
+        };
+        let options = issue.options.as_ref().map(|o| o.iter().map(|r| wrap(r)).collect());
         ReviewIssue {
             start,
             end,
             original: from_utf16(&client[start..end]),
-            replacement: from_utf16(&replacement),
+            replacement: wrap(&issue.replacement),
+            options,
             ..issue
         }
     }
@@ -112,6 +135,23 @@ mod tests {
         let client_at = utf16(text).len() - 3;
         assert_eq!((fixed[0].start, fixed[0].end), (client_at, client_at + 3));
         assert_eq!(fixed[0].original, "ཤིས");
+    }
+
+    #[test]
+    fn a_range_moves_onto_the_nfc_copy() {
+        // Already NFC: as it is.
+        assert_eq!(to_nfc("I has a apple", 2, 5), ("I has a apple".to_string(), 2, 5));
+        // U+0F73 before the range is two units on the server: the range moves one on.
+        let text = "\u{0F40}\u{0F73}\u{0F0B}\u{0F64}\u{0F72}\u{0F66}";
+        let (nfc, s, e) = to_nfc(text, 3, 6);
+        assert_eq!((s, e), (4, 7));
+        assert_eq!(from_utf16(&utf16(&nfc)[s..e]), "\u{0F64}\u{0F72}\u{0F66}");
+        // A range that starts inside the changed letter takes the whole letter.
+        let (_, s, e) = to_nfc(text, 1, 2);
+        assert_eq!((s, e), (0, 3));
+        // A decomposed letter (e + U+0301) becomes one unit: the range after it moves back one.
+        let (nfc, s, e) = to_nfc("cafe\u{0301} has", 6, 9);
+        assert_eq!(from_utf16(&utf16(&nfc)[s..e]), "has");
     }
 
     #[test]

@@ -34,7 +34,7 @@ struct SignInView: View {
                         Task { await session.signInWithGoogle() }
                     } label: {
                         HStack(spacing: 10) {
-                            Text("G").font(.system(size: 17, weight: .bold))
+                            Text(verbatim: "G").font(.system(size: 17, weight: .bold))
                             Text("Continue with Google")
                         }
                     }
@@ -75,13 +75,25 @@ struct SignInView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 12) {
-                Text("YC")
+                Text(verbatim: "YC")
                     .font(.system(size: 15, weight: .bold))
                     .foregroundColor(Palette.paper)
                     .frame(width: 36, height: 36)
                     .background(RoundedRectangle(cornerRadius: 8).fill(Palette.ink))
                     .accessibilityHidden(true)
-                Text("Yigly Checker").font(.heading(26))
+                Text(verbatim: "Yigly Checker").font(.heading(26))
+                Spacer(minLength: 8)
+                LanguageToggle()
+            }
+            if mode == .signIn {
+                // Same headline, subtitle and preview card as Android's sign-in (F6, MOBILE-PARITY).
+                ProductPreview()
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 20)
+                    .padding(.bottom, 36)
+                Text("Write Tibetan with confidence")
+                    .font(.heading(26))
+                    .fixedSize(horizontal: false, vertical: true)
             }
             Text(subtitle)
                 .font(.subheadline)
@@ -91,19 +103,18 @@ struct SignInView: View {
         .padding(.bottom, 8)
     }
 
-    /// Built as a String first: LocalizedStringKey(String) parses the Markdown links,
-    /// whereas an interpolated literal would turn the URLs into format arguments.
+    /// Translated with the URLs filled in, then handed to `LocalizedStringKey(String)`, which
+    /// parses the Markdown links (no key matches the filled-in text, so it shows as it is).
     private var termsMarkdown: LocalizedStringKey {
-        let text = "By continuing you agree to the [Terms of Service](\(AppConfig.termsURL.absoluteString))"
-            + " and [Privacy Policy](\(AppConfig.privacyURL.absoluteString))."
-        return LocalizedStringKey(text)
+        LocalizedStringKey(L("By continuing you agree to the [Terms of Service](%@) and [Privacy Policy](%@).",
+                             AppConfig.termsURL.absoluteString, AppConfig.privacyURL.absoluteString))
     }
 
     private var subtitle: String {
         switch mode {
-        case .signIn: return "Sign in to keep your writing and plan on every device."
-        case .createAccount: return "Create an account to keep your writing and plan on every device."
-        case .forgotPassword: return "Enter your email and we'll send a link to reset your password."
+        case .signIn: return L("Yigly checks spelling, grammar and tone in every app you type in.")
+        case .createAccount: return L("Create an account to keep your writing and plan on every device.")
+        case .forgotPassword: return L("Enter your email and we'll send a link to reset your password.")
         }
     }
 
@@ -181,7 +192,8 @@ struct SignInView: View {
                 .buttonStyle(WideButtonStyle(primary: true))
                 .disabled(session.isWorking)
             if let sentTo = resetSentTo {
-                Text(AuthValidation.resetConfirmation(email: sentTo))
+                Text(L("If an account exists for %@, we've sent a link to reset the password.",
+                       AuthValidation.normalizedEmail(sentTo)))
                     .font(.subheadline)
                     .foregroundColor(Palette.ink2)
                     .fixedSize(horizontal: false, vertical: true)
@@ -215,7 +227,7 @@ struct SignInView: View {
     private func workingLabel(_ title: String) -> some View {
         HStack(spacing: 8) {
             if session.isWorking { ProgressView().tint(Palette.paper) }
-            Text(title)
+            Text(L(title))
         }
     }
 
@@ -254,6 +266,7 @@ struct SignInView: View {
 // MARK: - Shared sign-in pieces (also used by CheckInboxView and the Home banner)
 
 /// Label above a 1 px `line` input box, optional hint below.
+/// `label` and `hint` are English keys, shown in the app language (`L`).
 struct AuthField<Content: View>: View {
     let label: String
     var hint: String?
@@ -261,14 +274,14 @@ struct AuthField<Content: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(label).font(.subheadline.weight(.medium))
+            Text(L(label)).font(.subheadline.weight(.medium))
             content
                 .padding(.horizontal, 12)
                 .frame(minHeight: 44)
-                .background(RoundedRectangle(cornerRadius: 8).fill(Palette.panel))
-                .overlay(RoundedRectangle(cornerRadius: 8).stroke(Palette.line, lineWidth: 1))
+                .background(RoundedRectangle(cornerRadius: 10).fill(Palette.panel))
+                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Palette.line, lineWidth: 1))
             if let hint {
-                Text(hint).font(.caption).foregroundColor(Palette.ink3)
+                Text(L(hint)).font(.caption).foregroundColor(Palette.ink3)
             }
         }
     }
@@ -303,11 +316,12 @@ struct PasswordInput: View {
 }
 
 /// Errors and notices: one line of ink text with a 1 px ink left border (spec).
+/// `text` is an English message (YiglyCore, SessionModel), shown in the app language (`LMessage`).
 struct NoticeLine: View {
     let text: String
 
     var body: some View {
-        Text(text)
+        Text(LMessage(text))
             .font(.subheadline)
             .foregroundColor(Palette.ink)
             .fixedSize(horizontal: false, vertical: true)
@@ -346,6 +360,40 @@ struct TextLinkStyle: ButtonStyle {
     }
 }
 
+/// EN | བོད་ on the sign-in screen, as on Android. The choice is kept on the phone and sent to
+/// the account after sign-in (`AppLanguage.pickedSignedOutKey`, `ProfileModel.load`).
+struct LanguageToggle: View {
+    @AppStorage(AppLanguage.storageKey, store: AppLanguage.defaults) private var language = AppLanguage.code
+
+    var body: some View {
+        HStack(spacing: 0) {
+            pill("EN", code: AppLanguage.english, label: "English")
+            pill("བོད་", code: AppLanguage.tibetan, label: "བོད་ཡིག")
+        }
+        .padding(3)
+        .background(Capsule().fill(Palette.line))
+    }
+
+    private func pill(_ title: String, code: String, label: String) -> some View {
+        let selected = (AppLanguage.normalized(language) ?? AppLanguage.english) == code
+        return Button {
+            guard !selected else { return }
+            AppLanguage.set(code, pickedSignedOut: true)
+            language = code
+        } label: {
+            Text(verbatim: title)
+                .font(.footnote.weight(selected ? .semibold : .regular))
+                .foregroundColor(selected ? Palette.ink : Palette.ink2)
+                .padding(.horizontal, 12)
+                .frame(minHeight: 30)
+                .background(Capsule().fill(selected ? Palette.panel : Color.clear))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(verbatim: label))
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+}
+
 /// ──────────  or  ──────────
 struct OrDivider: View {
     var body: some View {
@@ -353,6 +401,65 @@ struct OrDivider: View {
             Rectangle().fill(Palette.line).frame(height: 1)
             Text("or").font(.footnote).foregroundColor(Palette.ink3)
             Rectangle().fill(Palette.line).frame(height: 1)
+        }
+    }
+}
+
+/// A Tibetan sentence with a mistake underlined and the pill that found it (Android `ProductPreview`).
+/// The card rises in, then the pill pops in a moment later; no motion with Reduce Motion on.
+private struct ProductPreview: View {
+    @State private var risen = false
+    @State private var popped = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        ZStack(alignment: .bottomTrailing) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Demo message").font(.caption).foregroundColor(Palette.ink2)
+                (Text(verbatim: "ཁྱེད་")
+                    + Text(verbatim: "རངསྐུ་").underline(color: Palette.red).foregroundColor(Palette.red)
+                    + Text(verbatim: "གཟུགས་བདེ་པོ་ཡིན་ནམ།"))
+                    .font(.system(size: 26))
+                    .lineSpacing(8)
+                    .foregroundColor(Palette.ink)
+            }
+            .padding(20)
+            .frame(maxWidth: 320, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: 20).fill(Palette.panel))
+            .overlay(RoundedRectangle(cornerRadius: 20).stroke(Palette.line))
+            .shadow(color: Palette.blue.opacity(0.15), radius: 14, y: 6)
+            .opacity(risen ? 1 : 0)
+            .offset(y: risen ? 0 : 40)
+            .scaleEffect(risen ? 1 : 0.96)
+
+            HStack(spacing: 8) {
+                Text(verbatim: "1")
+                    .font(.system(size: 15, weight: .bold))
+                    .foregroundColor(Palette.panel)
+                    .frame(width: 34, height: 34)
+                    .background(Circle().fill(Palette.red))
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("Punctuation").font(.caption2).foregroundColor(Palette.ink2)
+                    Text(verbatim: "རང་").font(.system(size: 17, weight: .semibold)).foregroundColor(Palette.blue)
+                }
+            }
+            .padding(EdgeInsets(top: 5, leading: 5, bottom: 5, trailing: 16))
+            .background(Capsule().fill(Palette.panel))
+            .overlay(Capsule().stroke(Palette.line))
+            .shadow(color: .black.opacity(0.12), radius: 10, y: 4)
+            .offset(x: 12, y: 28)
+            .scaleEffect(popped ? 1 : 0.01)
+            .opacity(popped ? 1 : 0)
+        }
+        .accessibilityHidden(true)
+        .onAppear {
+            guard !reduceMotion else {
+                risen = true
+                popped = true
+                return
+            }
+            withAnimation(.easeOut(duration: 0.45)) { risen = true }
+            withAnimation(.spring(response: 0.45, dampingFraction: 0.5).delay(0.55)) { popped = true }
         }
     }
 }
