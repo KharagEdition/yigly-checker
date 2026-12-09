@@ -3,6 +3,7 @@ package com.kharagedition.yiglychecker.presentation.screens.profile.appsettings
 import com.kharagedition.yiglychecker.data.local.AppLanguage
 import com.kharagedition.yiglychecker.data.local.AppPreferences
 import com.kharagedition.yiglychecker.data.local.ThemeMode
+import com.kharagedition.yiglychecker.data.repository.ProfileRepository
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -17,13 +18,14 @@ class AppSettingsViewModelTest {
 
     private lateinit var viewModel: AppSettingsViewModel
     private val appPreferences: AppPreferences = mockk(relaxed = true)
+    private val profileRepository: ProfileRepository = mockk(relaxed = true)
 
     @Before
     fun setup() {
         every { appPreferences.themeMode } returns ThemeMode.SYSTEM
         every { appPreferences.appLanguage } returns AppLanguage.ENGLISH
         every { appPreferences.themeModeFlow } returns MutableStateFlow(ThemeMode.SYSTEM)
-        viewModel = AppSettingsViewModel(appPreferences)
+        viewModel = AppSettingsViewModel(appPreferences, profileRepository)
     }
 
     @Test

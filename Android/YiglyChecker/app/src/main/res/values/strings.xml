@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">YiglyChecker</string>
+    <string name="app_name">Yigly Checker</string>
     <string name="accessibility_service_description">
-        YiglyChecker helps you write better by providing intelligent grammar, spelling, and translation assistance across all your apps.
+        Yigly Checker helps you write better by providing intelligent grammar, spelling, and translation assistance across all your apps.
         \n\nHow it works:\n
         • Reads text from fields you\'re actively typing in\n
         • Sends selected text to secure AI servers for enhancement\n
@@ -14,7 +14,7 @@
         • \n\nYour writing assistant is ready to help!
     </string>
     <string name="permission_overlay_title">Display Over Other Apps</string>
-    <string name="permission_overlay_message">Allow YiglyChecker to display the writing assistant over other apps</string>
+    <string name="permission_overlay_message">Allow Yigly Checker to display the writing assistant over other apps</string>
     <string name="permission_accessibility_title">Accessibility Service</string>
     <string name="permission_accessibility_message">Enable accessibility to detect text changes and provide suggestions</string>
     <string name="default_web_client_id">730775765637-ahh90rce35v5248vdl2r0ge018ti0if0.apps.googleusercontent.com</string>
@@ -45,6 +45,8 @@
     <string name="tone_simple_desc">Easy to understand</string>
     <string name="tone_standard">Standard</string>
     <string name="tone_standard_desc">Balanced tone</string>
+    <string name="tone_friendly">Friendly</string>
+    <string name="tone_friendly_desc">Warm and casual</string>
     <string name="tone_longer">Longer</string>
     <string name="tone_longer_desc">More detailed</string>
     <string name="tone_shorter">Shorter</string>
@@ -70,7 +72,7 @@
     <string name="time_months_ago">%dmo ago</string>
 
     <!-- Home Screen -->
-    <string name="app_title">YiglyChecker</string>
+    <string name="app_title">Yigly Checker</string>
     <string name="profile">Profile</string>
     <string name="new_document">New Document</string>
 
@@ -109,7 +111,7 @@
     <!-- Permission Setup Dialog -->
     <string name="setup_complete">Setup Complete!</string>
     <string name="permission_setup">Permission Setup</string>
-    <string name="grant_permissions_message">Please grant the following permissions to use YiglyChecker:</string>
+    <string name="grant_permissions_message">Please grant the following permissions to use Yigly Checker:</string>
     <string name="all_permissions_granted_message">All permissions have been granted successfully!</string>
     <string name="enable_display_over_apps">1. Enable Display Over Apps</string>
     <string name="enable_accessibility">Enable Accessibility</string>
@@ -147,15 +149,7 @@
     <string name="logout">Logout</string>
     <string name="logout_confirm_message">Are you sure you want to logout?</string>
     <string name="version_format">Version %s</string>
-
-    <!-- Quota Card -->
-    <string name="quota_api_usage">API Usage</string>
-    <string name="quota_remaining_format">%1$d of %2$d remaining</string>
-    <string name="quota_used_format">%d used</string>
-    <string name="quota_resets_format">Resets %s</string>
-    <string name="quota_refresh">Refresh</string>
-    <string name="quota_exceeded_message">Quota exceeded. Please wait for reset or upgrade.</string>
-    <string name="quota_low_message">Running low on quota. Consider upgrading.</string>
+    <string name="version_updated_format">Version %1$s · Updated %2$s</string>
 
     <!-- Notification Settings -->
     <string name="notification_settings_title">Notifications</string>
@@ -189,11 +183,15 @@
     <string name="help_coming_soon">More help resources coming soon</string>
     <string name="faq_title">Frequently Asked Questions</string>
     <string name="faq_q1">How does grammar checking work?</string>
-    <string name="faq_a1">YiglyChecker uses AI to detect grammar, spelling, and style issues in your text and suggests improvements.</string>
+    <string name="faq_a1">Yigly Checker uses AI to detect grammar, spelling, and style issues in your text and suggests improvements.</string>
     <string name="faq_q2">Is my data safe?</string>
-    <string name="faq_a2">Your text is processed securely. We do not store your personal documents.</string>
+    <string name="faq_a2">Your text is sent over an encrypted connection to be checked. Documents you save are stored in your account so you can open them on your devices, and you can delete them, or your whole account, at any time. Fields marked private, such as passwords, are never read.</string>
     <string name="faq_q3">What languages are supported?</string>
-    <string name="faq_a3">Currently we support English grammar checking. More languages will be added soon.</string>
+    <string name="faq_a3">Yigly checks Tibetan and English, and can translate between them and other languages.</string>
+    <string name="d_err_not_found">This document doesn\'t exist any more.</string>
+    <string name="d_err_load">Couldn\'t open this document. Check your connection and try again.</string>
+    <string name="d_err_save">Couldn\'t save. Your text is still here; try again.</string>
+    <string name="h_err_delete">Couldn\'t delete the document. Try again.</string>
 
     <!-- Bottom Sheet / Assistant Overlay -->
     <string name="writing_assistant">Writing Assistant</string>
@@ -214,6 +212,7 @@
     <string name="all_clear">All clear!</string>
     <string name="no_grammar_issues">No grammar issues found.</string>
     <string name="current_text">Current Text</string>
+    <string name="corrected_text">Corrected Text</string>
     <string name="fix_all">Fix All (%s)</string>
     <string name="issue_of">Issue %1$s of %2$s</string>
     <string name="found_label">Found</string>
@@ -231,6 +230,8 @@
     <string name="suggestion_label">Suggestion:</string>
     <string name="ignore">Ignore</string>
     <string name="apply">Apply</string>
+    <string name="retry">Retry</string>
+    <string name="grammar_check_error">Something went wrong. Please try again.</string>
 
     <!-- Permission Request Dialog -->
     <string name="enable_assistive_touch">Enable Assistive Touch</string>
@@ -241,5 +242,19 @@
     <string name="permission_step_accessibility_desc">Detects text changes and provides suggestions</string>
     <string name="permission_dialog_privacy">Your privacy is important. We only read text to provide grammar suggestions.</string>
     <string name="grant_permissions">Grant Permissions</string>
+
+    <!-- Content Generation -->
+    <string name="generate_content">Generate with AI</string>
+    <string name="generate_content_desc">Create content from scratch or using your text as context</string>
+    <string name="content_generation_title">AI Content Generator</string>
+    <string name="context_label">Context</string>
+    <string name="context_hint">Your existing text (optional)</string>
+    <string name="instruction_label">What would you like to create?</string>
+    <string name="instruction_hint">e.g., Write a professional sick leave letter</string>
+    <string name="generate_button">Generate</string>
+    <string name="regenerate_button">Regenerate</string>
+    <string name="insert_button">Insert to Replace</string>
+    <string name="generating_content">Generating…</string>
+    <string name="generated_content_label">Generated Content</string>
 
 </resources>

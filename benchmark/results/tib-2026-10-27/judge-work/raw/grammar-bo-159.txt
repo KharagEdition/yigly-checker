@@ -1,0 +1,91 @@
+grammar-bo-633 A 62 100 100 55 | missed ཀྱིས, ཤའི, ཡང
+grammar-bo-633 B,J 75 100 100 70 | missed ཤའི and ཡང
+grammar-bo-633 C 12 40 70 15 | most missed; dropped རས (cloth), extra སུ, ཅིག།
+grammar-bo-633 D 75 80 95 60 | missed ཤའི, ཡང; garbled ཤ་ཀཱི
+grammar-bo-633 E,W 50 100 100 45 | missed ཀྱིས, ཤའི, སུ, ཡང
+grammar-bo-633 F,AI 88 100 100 85 | missed concessive ཡང
+grammar-bo-633 G 0 85 90 5 | nothing fixed; ཟ་དགོས garbled to ཟདོས
+grammar-bo-633 H 25 70 80 20 | only 2 of 8 fixed; wrong ཟད་དགོས, paragraphs merged
+grammar-bo-633 I 0 60 80 5 | nothing fixed; wrong ཟད, paragraphs merged
+grammar-bo-633 K 12 80 90 10 | only 1 of 8 fixed; paragraphs merged
+grammar-bo-633 L 80 70 90 70 | missed ཀྱི; ཤ་ནང without genitive, garbled དཀྱིས་སུ
+grammar-bo-633 M 75 50 85 50 | missed ཡང; garbled ཤ་ཀིའི, stray shads, merged
+grammar-bo-633 N 50 100 100 45 | missed ཀྱི, དུ, ཤའི, ཡང
+grammar-bo-633 O 75 100 100 70 | missed ཀྱིས and ཤའི
+grammar-bo-633 P 0 100 100 5 | input returned unchanged
+grammar-bo-633 Q 75 55 75 55 | missed ཤའི, ཡང; onion ཙོང changed to ཚོང, merged
+grammar-bo-633 R 50 70 90 40 | missed 4; reworded ending ཆད་པར
+grammar-bo-633 S 88 90 100 85 | missed ཡང; ཤ་དེའི valid alternative
+grammar-bo-633 T 50 40 50 40 | missed 3; steamer རླངས་སྣོད changed to རླངས་འཁོར twice
+grammar-bo-633 U 88 45 70 70 | missed ཤའི; vinegar changed to spices, honorific བཞེས, merged
+grammar-bo-633 V 100 55 95 85 | all fixed; verb tenses needlessly changed five times
+grammar-bo-633 X 0 75 90 5 | nothing fixed; ཆག→ཆགས joins sentences
+grammar-bo-633 Y 80 90 100 75 | missed ཡང; ཤ་ཡི poetic genitive doubtful
+grammar-bo-633 Z 0 85 100 5 | nothing fixed; added པ
+grammar-bo-633 AA 50 100 100 45 | missed དུ, ཤའི, སུ, ཡང
+grammar-bo-633 AB 50 45 85 40 | missed 4; ཚོས (cooked) broken to ཚོ, needless edits
+grammar-bo-633 AC 88 100 100 80 | ཤའི fixed wrongly as ཤ་ཀྱི
+grammar-bo-633 AD 38 75 85 30 | missed 5; ཆག→ཆགས། changes meaning
+grammar-bo-633 AE 62 70 85 50 | missed 3; ginger སྒ changed to garlic སྒོག
+grammar-bo-633 AF 0 50 80 5 | nothing fixed; garbled ཟད་གོས, ཚོར→ཚོ, merged
+grammar-bo-633 AG 12 100 100 10 | only tsheg fixed
+grammar-bo-633 AH 62 95 100 55 | missed ཀྱིས, ཤའི, ཡང; respelled རྩི
+grammar-bo-633 AJ 0 20 50 5 | nothing fixed; a sentence dropped, བཙོ→ཙོ, merged
+grammar-bo-633 AK 62 85 90 55 | missed དུ, ཤའི, ཡང; paragraphs merged
+grammar-bo-633 AL 38 100 100 35 | missed 5 of 8
+grammar-bo-634 A 40 100 100 40 | missed ཐང་དུ, ལྷ་སར, ཚང་མས
+grammar-bo-634 B 60 65 75 50 | missed ཚང་མས, ཏུ; dropped ལ (mountain pass)
+grammar-bo-634 C,O,AB 80 100 100 80 | missed ergative ཚང་མས
+grammar-bo-634 D 0 20 55 5 | nothing fixed; time and photo phrase garbled, merged
+grammar-bo-634 E 100 70 100 90 | all fixed; needless གནང, བསྡད, ལ→དུ
+grammar-bo-634 G 80 65 95 65 | missed ཚང་མས; wrong ཏུ after འཆམ, ཁར→དུ
+grammar-bo-634 H 80 95 100 80 | missed ཚང་མས; ལྷ་ས་རུ valid
+grammar-bo-634 J 40 75 90 40 | missed 3; paragraphs merged, བྱས
+grammar-bo-634 K 20 90 90 20 | only ཏུ fixed; paragraphs merged
+grammar-bo-634 L 100 90 100 95 | all fixed; needless but valid མཇལ་བར
+grammar-bo-634 M,S 100 90 100 95 | all fixed; needless བསྡད
+grammar-bo-634 N 20 10 30 10 | most missed; sentences rewritten, content lost, typos
+grammar-bo-634 P 20 70 85 15 | only ཀྱི fixed; typo ཏར, merged
+grammar-bo-634 Q 100 65 100 85 | all fixed; needless བྱས, དུ, ལེན་བྱས
+grammar-bo-634 R 60 100 100 60 | missed ལྷ་སར and ཚང་མས
+grammar-bo-634 T 60 10 60 25 | missed 2; wrong ergatives added, ཀྱིས for ཚོར, heavy edits
+grammar-bo-634 U 80 90 100 80 | missed ཚང་མས; མཇལ་བར valid
+grammar-bo-634 V 0 30 85 5 | nothing fixed; wrong ཚོས added four times, merged
+grammar-bo-634 W 80 90 100 80 | missed ཚང་མས; added ནས
+grammar-bo-634 X 60 90 90 55 | missed ཚང་མས, ཏུ; paragraphs merged
+grammar-bo-634 Y 20 100 100 20 | only ལྷ་སར fixed
+grammar-bo-634 Z 0 100 100 10 | input returned unchanged
+grammar-bo-634 AA 80 50 75 55 | missed ཚང་མས; first sentence garbled, བྱས
+grammar-bo-634 AE 0 90 90 10 | nothing fixed; paragraphs merged
+grammar-bo-634 AF 0 85 100 10 | nothing fixed; སྤྲོད→སྤྲད
+grammar-bo-634 AG 100 50 90 70 | all fixed; wrong ཚོས twice, needless བྱས, གནང
+grammar-bo-634 AH 80 80 90 75 | missed ཀྱི; merged paragraphs, added ནས
+grammar-bo-634 AJ 20 70 80 20 | only ཐང་དུ fixed; pass ལ changed to ལམ
+grammar-bo-634 AK 100 40 80 65 | all fixed; self-honorifics བཞུགས, བཞེས for "we", merged
+grammar-bo-634 AL 60 60 70 50 | missed ཐང་དུ, ཚང་མས; dropped ལ་འཆམ་འཆམ
+grammar-bo-635 B,J,M,AD 85 75 95 90 | clean control: dropped སུ from letter salutation
+grammar-bo-635 D 30 0 70 40 | clean control: many changes, ངས wrong, self-honorific གཟིགས
+grammar-bo-635 F 90 50 95 90 | clean control: needless ལ and ཉིན་རེ་བཞིན
+grammar-bo-635 H 95 75 100 95 | clean control: needless but valid བཀའ་འདྲི
+grammar-bo-635 L 75 75 95 75 | clean control: typo འབའི
+grammar-bo-635 N 70 50 100 70 | clean control: spaced shads added after འདུག twice
+grammar-bo-635 P,AF 95 75 100 95 | clean control: needless སུ→ལ in salutation
+grammar-bo-635 X 70 50 95 75 | clean control: self-honorific གཟིགས, needless བཀའ་འདྲི
+grammar-bo-635 Y 70 10 90 75 | clean control: honorific rewrites and shads, five changes
+grammar-bo-635 Z 75 50 100 75 | clean control: shads added after འདུག twice
+grammar-bo-635 AJ 40 0 85 45 | clean control: ཧ་ཅང typo twice, shads added
+grammar-bo-635 AK 50 0 70 50 | clean control: rewritten with honorifics, ཡི endings
+grammar-bo-636 B,Q 100 90 100 95 | all fixed; needless but valid ཀར
+grammar-bo-636 C 50 60 80 45 | missed གྱིས, སུ; བཤམས changed to བསྲེས་མ
+grammar-bo-636 E 100 90 100 95 | all fixed; needless སྦྱངས
+grammar-bo-636 F,W,AC,AM 75 100 100 75 | missed ལས་ཁུངས་སུ
+grammar-bo-636 G,AF 50 100 100 50 | missed གྱིས and སུ
+grammar-bo-636 I,T,AA,AK 25 100 100 30 | only tsheg fixed
+grammar-bo-636 J,AL 0 100 100 20 | input returned unchanged
+grammar-bo-636 L 0 40 75 5 | nothing fixed; typos སན, གྲལ, ཇད
+grammar-bo-636 M,AB 75 100 100 75 | missed ergative གྱིས
+grammar-bo-636 N 100 80 100 90 | all fixed; needless འདུར and honorific གནང
+grammar-bo-636 S,Z 50 100 100 50 | missed ཀྱི and སུ
+grammar-bo-636 V,AE,AG,AH 75 100 100 75 | missed genitive ཀྱི
+grammar-bo-636 Y 0 75 95 10 | nothing fixed; typo ངེེས
+grammar-bo-636 AJ 100 80 95 90 | all fixed; needless honorific ཕྱག་ལས

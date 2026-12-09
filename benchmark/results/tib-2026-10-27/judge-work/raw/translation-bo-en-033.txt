@@ -1,0 +1,94 @@
+translation-bo-en-097 A 100 98 100 | clean
+translation-bo-en-097 B,X 50 95 100 | "next month" instead of September
+translation-bo-en-097 C 60 90 100 | "9th lunar month" wrong: source says Western calendar
+translation-bo-en-097 D 100 100 100 | clean
+translation-bo-en-097 E 20 90 100 | wrong date: 9th of next month
+translation-bo-en-097 F 85 80 100 | "ninth month" vague, clunky word order
+translation-bo-en-097 G 85 85 100 | "ninth month" vague; "assembly convene" stiff
+translation-bo-en-097 H,J,AF,AH 100 100 100 | clean
+translation-bo-en-097 I 0 50 50 | wrong date, meeting missing
+translation-bo-en-097 K 40 25 80 | lunar month wrong, garbled additions
+translation-bo-en-097 L,R,Y 100 100 100 | clean
+translation-bo-en-097 M 85 85 100 | "9th month" vague, not September
+translation-bo-en-097 N 100 100 100 | clean
+translation-bo-en-097 O 85 88 100 | "ninth month" rather than September
+translation-bo-en-097 P 85 85 100 | "ninth month" vague; "assembly" slightly off
+translation-bo-en-097 Q 50 95 100 | "next month" instead of September
+translation-bo-en-097 S 75 70 100 | adds contradictory "this month"
+translation-bo-en-097 T 60 90 100 | Tibetan calendar wrong: source says Western
+translation-bo-en-097 U 60 85 100 | Tibetan calendar wrong; "gathering"
+translation-bo-en-097 V 85 88 100 | "ninth month" rather than September
+translation-bo-en-097 W 85 85 100 | "ninth month" rather than September
+translation-bo-en-097 Z 100 100 100 | clean
+translation-bo-en-097 AA 100 85 100 | "afternoon ... at 2 p.m." redundant
+translation-bo-en-097 AB 85 85 100 | "9th month" vague
+translation-bo-en-097 AC 100 100 100 | clean
+translation-bo-en-097 AD 0 40 50 | unrelated, garbled
+translation-bo-en-097 AE 95 80 100 | accurate but "ninth month of the Western calendar" stilted
+translation-bo-en-097 AG,AJ 100 100 100 | clean
+translation-bo-en-097 AI 95 80 100 | accurate but stilted calendar phrasing
+translation-bo-en-097 AK 60 90 100 | "ninth lunar month" wrong
+translation-bo-en-097 AL 100 100 100 | clean
+translation-bo-en-097 AM 85 85 100 | "ninth month" vague
+translation-bo-en-097 AN 100 85 100 | "afternoon ... at 2:00 PM" redundant
+translation-bo-en-097 AO 85 88 100 | "ninth month" rather than September
+translation-bo-en-097 AP 60 88 100 | Tibetan calendar wrong
+translation-bo-en-098 A 75 70 85 | "pay with a discount" off; speaker's offer lost
+translation-bo-en-098 B 0 60 50 | wrong meaning: pages, copies
+translation-bo-en-098 C,D,J,AC 92 95 95 | speaker's offer recast as "you can get"
+translation-bo-en-098 E 100 97 100 | clean
+translation-bo-en-098 F 100 97 100 | clean
+translation-bo-en-098 G,AP 90 95 95 | rupees plausible; "you can get" loses offer
+translation-bo-en-098 H 0 80 50 | unrelated content
+translation-bo-en-098 I 92 95 95 | "you can get" loses speaker's offer
+translation-bo-en-098 K 92 95 95 | "you can get" loses speaker's offer
+translation-bo-en-098 L,Q 100 97 100 | clean
+translation-bo-en-098 M 0 50 50 | unrelated, garbled
+translation-bo-en-098 N,U 100 95 100 | clean
+translation-bo-en-098 O,Y 95 95 100 | dollars for sgor mo acceptable
+translation-bo-en-098 P,X,AD 100 95 100 | clean
+translation-bo-en-098 R,AO 100 97 100 | clean
+translation-bo-en-098 S 92 95 95 | "you can get" loses speaker's offer
+translation-bo-en-098 T 35 85 80 | discount turned into affordability claim
+translation-bo-en-098 V 0 50 50 | wrong meaning
+translation-bo-en-098 W 60 50 80 | "pay an additional discount" nonsense
+translation-bo-en-098 Z 0 80 50 | wrong meaning: pages, copies
+translation-bo-en-098 AA 35 85 80 | discount turned into affordability claim
+translation-bo-en-098 AB 0 80 50 | wrong meaning: pages, copies
+translation-bo-en-098 AE 60 75 85 | discount recast oddly as condition of sale
+translation-bo-en-098 AF 45 85 80 | price mistranslated as size
+translation-bo-en-098 AG 92 93 95 | "you can get" loses speaker's offer
+translation-bo-en-098 AH 95 97 100 | rupees plausible; clean
+translation-bo-en-098 AI 30 75 80 | price mistranslated as height
+translation-bo-en-098 AJ 100 95 100 | clean
+translation-bo-en-098 AK,AL 100 97 100 | clean
+translation-bo-en-098 AM 92 95 95 | "you can get" loses speaker's offer
+translation-bo-en-098 AN 95 85 100 | rupees; passive second sentence stiff
+translation-bo-en-099 A 100 97 100 | clean
+translation-bo-en-099 B 90 92 100 | "Xiling" misspelling of Xining
+translation-bo-en-099 C,E,G,S 100 97 100 | clean
+translation-bo-en-099 D 75 85 100 | adds "last year"
+translation-bo-en-099 F,J,AG,AJ,AP 100 98 100 | clean
+translation-bo-en-099 H 90 85 100 | "left for", "staying" slight shifts, wordy
+translation-bo-en-099 I 100 97 100 | clean
+translation-bo-en-099 K,P,AB,AF,AI,AM 100 98 100 | clean
+translation-bo-en-099 L 100 95 100 | clean
+translation-bo-en-099 M 30 85 100 | "born" instead of moved; Lhasa missing
+translation-bo-en-099 N 100 95 100 | clean
+translation-bo-en-099 O 92 95 100 | "went" weaker than moved
+translation-bo-en-099 Q 90 92 100 | "Xiling" misspelling
+translation-bo-en-099 R 30 60 100 | "I am from Lhasa" wrong; awkward
+translation-bo-en-099 T 100 92 100 | "AD" unnecessary
+translation-bo-en-099 U 85 92 100 | "Xilin" wrong place spelling
+translation-bo-en-099 V 0 80 50 | invented name, unrelated content
+translation-bo-en-099 W 30 85 100 | "employed", "Lingya" wrong
+translation-bo-en-099 X,Z,AD 100 97 100 | clean
+translation-bo-en-099 Y 100 97 100 | clean
+translation-bo-en-099 AA 100 95 100 | clean
+translation-bo-en-099 AC 100 98 100 | clean
+translation-bo-en-099 AE 75 90 100 | "was in" loses moved; Ziling acceptable
+translation-bo-en-099 AH 50 95 100 | Sichuan instead of Xining
+translation-bo-en-099 AK 50 95 100 | Shigatse instead of Xining
+translation-bo-en-099 AL 40 70 100 | "outer year", Singapore wrong
+translation-bo-en-099 AN 0 80 50 | unrelated content
+translation-bo-en-099 AO 92 95 100 | "went" weaker than moved

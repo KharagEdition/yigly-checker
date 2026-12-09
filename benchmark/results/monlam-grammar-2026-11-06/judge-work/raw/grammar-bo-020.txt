@@ -1,0 +1,19 @@
+grammar-bo-281 A 70 70 90 75 | ergative fixed; སྤར (light lamp) plausible but not the honorific fix; needless shad after connective ཤིང་
+grammar-bo-281 B 70 95 95 85 | ergative fixed; སྤར for སྤྲད is plausible but not the honorific ཕུལ fix; unsure
+grammar-bo-282 A 70 100 100 80 | fixed spelling and ergative; missed honorific ཡོང→ཕེབས for the leader
+grammar-bo-284 A,B 70 100 100 80 | both la-don fixed; missing tsheg ཨམ→ཨ་མ left
+grammar-bo-288 B 100 85 100 95 | both errors fixed; needless སྟོན→བསྟན (past form, acceptable)
+grammar-bo-290 A,B 50 90 95 70 | la-don fixed; ergative not added, only ཀྱང→ཡང
+grammar-bo-291 A,B 100 75 95 80 | both fixed; needless shad after connective ཞིང་ splits sentence
+grammar-bo-292 B 100 60 85 75 | both fixed; needless ཁྱོད→ཁྱེད honorific for a friend, twice
+grammar-bo-293 A 100 65 95 75 | all fixed; needless shads after connectives ཞིང་/ཤིང་ twice
+grammar-bo-293 B 85 95 100 85 | three fixed; པ་ཡི literary genitive instead of པའི, likely acceptable but unsure
+grammar-bo-294 A 90 75 95 75 | ergative fixed; ཨ་ཁུ་ཡི literary variant of ཨ་ཁུའི; needless shad after ཤིང་
+grammar-bo-295 A 25 40 85 40 | only གསུངས fixed; three missed; needless ཕེབས and wrong honorific བཞུགས incl. writer
+grammar-bo-295 B 50 100 100 60 | fixed གསུངས and ཀྱང; missed གཟིམ་ཤག honorific and ergative ཚང་མས
+grammar-bo-300 B 50 80 95 60 | འབབ་མོ left; ཕན་དོ→ཕན་ཐོགས་སོ valid but adds a word
+grammar-bo-299 B 95 25 70 70 | all three fixed; heavy needless honorification (ཁྱེད, གནང, རྣམས, འདུག, གསུངས, ལགས) for a sister
+grammar-bo-301 A 70 100 100 80 | shad and ergative fixed; honorific ལུས་པོ→སྐུ་གཟུགས missed
+grammar-bo-301 B 100 65 95 75 | all fixed; needless shads after connective ཅིང་ twice
+grammar-bo-304 A 70 100 100 80 | two fixed; connective ཅིང→ཞིང after འཚལ missed
+grammar-bo-306 A,B 100 75 95 80 | all fixed; needless shad after connective ལ splits sentence

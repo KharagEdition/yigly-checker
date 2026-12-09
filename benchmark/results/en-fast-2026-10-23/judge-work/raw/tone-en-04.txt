@@ -1,0 +1,312 @@
+tone-en-062 A 80 90 80 90 | academic, unhedged, "academic assignments" slightly off
+tone-en-062 B 65 85 55 80 | overblown, "pedagogical assignments", "cognitive acquisition" clumsy, unhedged
+tone-en-062 C 85 95 90 95 | good academic, unhedged
+tone-en-062 D 85 90 90 95 | good, unhedged
+tone-en-062 E 88 90 92 95 | close to reference, "proportionally" captures claim
+tone-en-062 F 85 90 90 95 | good, unhedged
+tone-en-062 G 85 90 85 95 | good, slightly wordy
+tone-en-062 H 80 90 90 95 | plain-ish academic, unhedged
+tone-en-062 I 85 90 90 95 | good, unhedged
+tone-en-062 J 88 92 92 95 | good, "commensurate" academic
+tone-en-062 K 70 70 70 85 | homework became workloads, invented cognitive retention, "frequently"
+tone-en-062 L 85 90 90 95 | good, mild hedge "limited"
+tone-en-062 M 88 92 92 95 | good
+tone-en-062 N 95 95 90 95 | hedged with "can" and "questionable"
+tone-en-062 O 70 60 85 80 | "has been shown" implies invented research
+tone-en-062 P 85 90 90 95 | good, unhedged
+tone-en-061 A 95 100 100 100 | clean
+tone-en-061 B 70 100 95 95 | barely shorter
+tone-en-061 C 90 95 95 95 | short, good
+tone-en-061 D 88 90 90 92 | short, dash, report not named
+tone-en-061 E 60 100 100 95 | hardly shortened
+tone-en-061 F 70 60 80 75 | too abrupt, "first" dropped, breaks keep-verbatim
+tone-en-061 G 80 95 95 95 | somewhat short
+tone-en-061 H 65 100 95 95 | little shortening
+tone-en-061 I 65 100 85 90 | little shortening, clumsy join
+tone-en-061 J 88 92 95 95 | short, feedback request slightly generic
+tone-en-061 K 95 100 100 100 | clean
+tone-en-061 L 78 100 100 100 | shortened moderately
+tone-en-061 M 92 98 100 100 | concise
+tone-en-061 N 75 85 70 80 | "first report draft" breaks verbatim, run-on clumsy
+tone-en-061 O 70 100 95 95 | little shortening
+tone-en-061 P 82 95 100 100 | good
+tone-en-066 A 85 100 95 95 | "May I ask" slightly formal
+tone-en-066 B 90 100 95 95 | good
+tone-en-066 C 90 100 95 90 | no greeting, fine
+tone-en-066 D 92 100 100 100 | clean
+tone-en-066 E 92 100 100 100 | clean
+tone-en-066 F 90 100 95 95 | good
+tone-en-066 G 90 100 95 95 | good
+tone-en-066 H 90 100 95 95 | good
+tone-en-066 I 92 100 100 100 | clean
+tone-en-066 J 85 100 95 95 | "I am writing to ask" slightly stiff
+tone-en-066 K 85 100 95 95 | slightly stiff
+tone-en-066 L 92 100 100 100 | clean
+tone-en-066 M 85 100 80 85 | statement ends with question mark
+tone-en-066 N 92 100 100 100 | clean
+tone-en-066 O 90 100 95 95 | good
+tone-en-064 A 90 100 100 100 | good
+tone-en-064 B 92 100 100 100 | good
+tone-en-064 C 95 100 100 100 | clean
+tone-en-064 D 85 100 100 100 | "I need" less formal
+tone-en-064 E 70 100 50 70 | "I require to discuss" ungrammatical
+tone-en-064 F 85 85 90 90 | "recent order" added, stiff
+tone-en-064 G 80 100 100 100 | polite but plain
+tone-en-064 H 90 95 100 100 | "details" added slightly
+tone-en-064 I 90 90 100 100 | "in detail" added
+tone-en-064 J 90 100 100 100 | good
+tone-en-064 K 80 100 100 100 | plain
+tone-en-064 L 95 100 100 100 | clean
+tone-en-064 M 90 100 100 100 | good
+tone-en-064 N 90 100 100 95 | good, one sentence
+tone-en-064 O 90 95 95 95 | good, "details regarding" wordy
+tone-en-063 A 65 80 90 90 | mild humour, 1st form, invented coffee
+tone-en-063 B 55 85 90 90 | mild, "July 1st"
+tone-en-063 C 75 95 90 90 | amusing GPS/excuses line, keeps 1 July
+tone-en-063 D 78 85 85 90 | staplers, search party, July 1st, long
+tone-en-063 E 65 80 85 85 | invented microwave joke
+tone-en-063 F 45 85 90 85 | barely funny
+tone-en-063 G 55 70 65 75 | invented Wi-Fi, muddled jokes
+tone-en-063 H 85 95 95 95 | genuinely funny, keeps 1 July
+tone-en-063 I 50 90 90 85 | mild, little humour
+tone-en-063 J 70 85 90 85 | funny sad plant joke, July 1st
+tone-en-063 K 80 90 90 90 | dry funny, no "new office"
+tone-en-063 L 60 90 90 90 | cheery, little joke
+tone-en-063 M 82 90 90 90 | funny, a few invented details, keeps 1 July
+tone-en-063 N 65 90 90 90 | mild jokes
+tone-en-063 O 65 80 85 85 | invented boring meetings, mild
+tone-en-063 P 55 80 85 85 | mild, adds desks and machines
+tone-en-067 A 75 70 85 85 | "market pressures" invented
+tone-en-067 B 75 35 90 85 | invents raw materials, logistics, labor, timeline
+tone-en-067 C 70 65 90 85 | invents supply chain costs
+tone-en-067 D 60 40 85 70 | invents cost areas, "5 percent", cold
+tone-en-067 E 70 70 90 85 | materials invented, stiff
+tone-en-067 F 55 70 85 75 | one sentence, barely longer, production costs
+tone-en-067 G 80 55 90 85 | invents absorbing expenses, past months
+tone-en-067 H 90 80 95 95 | courteous, small claim of keeping increase small
+tone-en-067 I 70 95 95 90 | modestly longer, faithful
+tone-en-067 J 85 60 90 90 | invents timeline and product costs
+tone-en-067 K 35 90 90 70 | not really longer
+tone-en-067 L 75 80 90 85 | longer, stiff, no courtesy
+tone-en-067 M 75 55 90 85 | invents innovation, dedicated team
+tone-en-067 N 75 80 90 85 | "economic challenges" added
+tone-en-067 O 65 65 90 80 | raw materials invented, cold
+tone-en-069 A 85 90 95 95 | good
+tone-en-069 B 80 55 80 80 | invents research claims, overlong
+tone-en-069 C 80 100 100 95 | good, plain academic
+tone-en-069 D 80 100 100 95 | good
+tone-en-069 E 80 75 95 90 | adds cognitive function
+tone-en-069 F 85 75 95 90 | adds cognitive function
+tone-en-069 G 82 100 100 95 | good
+tone-en-069 H 82 100 100 95 | good
+tone-en-069 I 80 100 100 95 | good
+tone-en-069 J 85 90 95 95 | good elaboration
+tone-en-069 K 82 95 100 95 | good
+tone-en-069 L 80 85 90 90 | wordy
+tone-en-069 M 90 90 90 90 | strong academic, "adequate" added
+tone-en-069 N 80 100 100 95 | good
+tone-en-069 O 80 100 100 95 | close to reference
+tone-en-069 P 78 100 100 95 | good
+tone-en-070 A 80 95 95 95 | funny nap image
+tone-en-070 B 15 100 95 90 | not funny
+tone-en-070 C 78 90 85 90 | amusing server-farm line
+tone-en-070 D 85 95 90 90 | funny, near reference
+tone-en-070 E 65 90 70 85 | muddled "life of crime"
+tone-en-070 F 70 90 85 90 | amusing, wordy
+tone-en-070 G 72 90 90 90 | strike joke
+tone-en-070 H 80 90 85 90 | TPS joke, scavenger hunt
+tone-en-070 I 70 90 90 90 | mild, "out of order" implied
+tone-en-070 J 75 90 95 90 | coworker joke, good
+tone-en-070 K 78 90 90 90 | dry humour
+tone-en-070 L 78 90 90 90 | cardio joke
+tone-en-070 M 75 90 90 90 | parenthetical joke
+tone-en-070 N 68 95 90 90 | mild humour
+tone-en-065 A 80 95 90 90 | "mentioned before" ok
+tone-en-065 B 80 80 100 100 | concession dropped
+tone-en-065 C 78 85 90 95 | concession dropped, wordy
+tone-en-065 D 90 95 100 100 | near reference
+tone-en-065 E 65 70 85 85 | invents "we talked about"
+tone-en-065 F 88 95 95 95 | good
+tone-en-065 G 80 95 90 90 | long
+tone-en-065 H 80 95 85 90 | clumsy order
+tone-en-065 I 80 80 100 100 | concession dropped
+tone-en-065 J 85 82 100 100 | concession dropped
+tone-en-065 K 78 90 80 85 | "data is ready" odd
+tone-en-065 L 65 70 85 85 | invents "we talked about"
+tone-en-065 M 60 65 85 80 | invents "we talked", "we have"
+tone-en-065 N 85 82 100 100 | concession dropped
+tone-en-065 O 85 95 95 95 | good
+tone-en-065 P 92 95 100 100 | good
+tone-en-068 A 85 95 100 100 | good
+tone-en-068 B 70 40 70 70 | "as planned" contradicts later arrival
+tone-en-068 C 88 100 100 100 | good
+tone-en-068 D 80 85 100 100 | drops "instead of 7"
+tone-en-068 E 95 100 100 100 | clean
+tone-en-068 F 95 100 100 100 | clean
+tone-en-068 G 90 100 95 95 | terse fragment
+tone-en-068 H 88 100 95 95 | fine
+tone-en-068 I 80 100 100 95 | keeps "Quick note" filler
+tone-en-068 J 92 100 100 100 | 7:00 fine
+tone-en-068 K 90 100 100 100 | good
+tone-en-068 L 88 90 100 100 | drops "instead of 7"
+tone-en-068 M 90 100 100 100 | fine
+tone-en-068 N 80 100 90 95 | wordy
+tone-en-068 O 80 100 100 95 | keeps "Quick note"
+tone-en-068 P 95 100 100 100 | clean
+tone-en-071 A 70 40 90 85 | "your mother's" wrong, formal
+tone-en-071 B 90 95 90 95 | good, "my" with "we"
+tone-en-071 C 70 95 95 90 | "Mom's" informal
+tone-en-071 D 80 90 90 90 | "sixtieth" breaks verbatim, "Mother's"
+tone-en-071 E 85 95 95 95 | "Mother's" slightly stiff
+tone-en-071 F 92 100 95 95 | good
+tone-en-071 G 70 95 95 90 | "Mom's" informal
+tone-en-071 H 92 100 100 100 | clean
+tone-en-071 I 92 100 100 100 | clean
+tone-en-071 J 85 100 95 95 | "my"/"we" mix, "organizing"
+tone-en-071 K 80 90 90 90 | "sixtieth" breaks verbatim
+tone-en-071 L 82 95 95 95 | "Mother's" stiff
+tone-en-071 M 92 100 100 100 | clean
+tone-en-071 N 88 92 95 95 | very formal, "my"/"we" mix, "sixtieth"
+tone-en-071 O 90 95 95 95 | invitation style, "my"/"We" mix
+tone-en-072 A 85 95 85 95 | "photos the size of a passport" clunky
+tone-en-072 B 90 100 100 100 | good
+tone-en-072 C 75 100 95 95 | "submit their application", not very simple
+tone-en-072 D 85 95 85 95 | clunky photo phrase
+tone-en-072 E 85 90 95 95 | "in the area" slight shift
+tone-en-072 F 92 100 100 100 | good
+tone-en-072 G 88 95 95 95 | good
+tone-en-072 H 92 92 100 100 | drops "valid"
+tone-en-072 I 88 95 95 95 | good
+tone-en-072 J 80 100 95 95 | "residency", "submit" retained
+tone-en-072 K 92 100 100 100 | good
+tone-en-072 L 92 100 100 100 | good
+tone-en-072 M 90 92 100 100 | drops "valid"
+tone-en-072 N 65 100 90 90 | keeps "Applicants", "residency", "submitting"
+tone-en-072 O 90 92 100 100 | drops "valid"
+tone-en-072 P 92 92 100 100 | drops "valid"
+tone-en-073 A 85 100 90 90 | wordy
+tone-en-073 B 92 100 100 100 | good
+tone-en-073 C 75 85 90 90 | "trouble" shifts meaning
+tone-en-073 D 82 100 85 90 | awkward "Please." ending
+tone-en-073 E 85 90 100 95 | extra lines added
+tone-en-073 F 75 100 95 85 | too formal
+tone-en-073 G 90 100 100 100 | good
+tone-en-073 H 88 100 100 100 | good
+tone-en-073 I 88 100 100 100 | good
+tone-en-073 J 92 100 100 100 | good
+tone-en-073 K 90 100 100 100 | good
+tone-en-073 L 85 90 95 95 | "scheduling conflict" added
+tone-en-073 M 80 100 95 95 | stiff, lacks please
+tone-en-073 N 88 100 100 100 | good
+tone-en-073 O 95 100 100 100 | clean
+tone-en-073 P 85 100 100 100 | stiff
+tone-en-075 A 85 100 100 100 | keeps style filler, less shortened
+tone-en-075 B 85 100 100 100 | less shortened
+tone-en-075 C 92 100 90 95 | tight
+tone-en-075 D 85 95 100 100 | "5 colors" breaks verbatim
+tone-en-075 E 92 100 100 100 | good
+tone-en-075 F 85 100 100 100 | less shortened
+tone-en-075 G 88 100 85 90 | terse fragments
+tone-en-075 H 75 95 90 85 | "24h" abbreviation
+tone-en-075 I 85 95 100 100 | "stylish" added
+tone-en-075 J 92 100 100 100 | good
+tone-en-075 K 90 100 100 100 | good
+tone-en-075 L 85 95 100 100 | "stylish" added
+tone-en-075 M 88 95 100 100 | "stylish" added
+tone-en-075 N 80 100 100 100 | little shortening
+tone-en-075 O 90 100 100 100 | good
+tone-en-075 P 85 95 100 100 | "stylish" added
+tone-en-076 A 75 85 85 90 | unhedged, "exacerbation", wordy
+tone-en-076 B 90 100 95 95 | hedged, good
+tone-en-076 C 92 100 95 95 | hedged, good
+tone-en-076 D 75 85 80 90 | unhedged, wordy
+tone-en-076 E 88 100 95 95 | good
+tone-en-076 F 80 55 90 90 | invents productivity
+tone-en-076 G 82 95 90 90 | unhedged, "diminished connection"
+tone-en-076 H 80 95 85 90 | clunky phrasing
+tone-en-076 I 85 100 95 95 | good
+tone-en-076 J 88 100 90 95 | hedged, ornate
+tone-en-076 K 70 85 80 90 | overstated, unhedged
+tone-en-076 L 72 90 90 90 | unhedged, "significant"
+tone-en-076 M 78 100 100 95 | brief, "eliminates"
+tone-en-076 N 70 100 100 95 | barely academic
+tone-en-076 O 88 100 90 95 | hedged, ornate
+tone-en-074 A 80 90 90 90 | "months and years", formal
+tone-en-074 B 92 95 95 95 | warm, good
+tone-en-074 C 92 95 95 95 | good
+tone-en-074 D 88 95 95 95 | good
+tone-en-074 E 70 100 100 90 | barely longer
+tone-en-074 F 88 95 95 95 | good
+tone-en-074 G 85 90 95 95 | "onboarding" ok
+tone-en-074 H 65 100 100 90 | little longer
+tone-en-074 I 80 85 90 90 | "exciting projects" implied
+tone-en-074 J 92 95 95 95 | good
+tone-en-074 K 85 70 90 80 | overlong, invents workflows and projects
+tone-en-074 L 80 60 90 85 | "new role" invented
+tone-en-074 M 70 80 80 80 | "upcoming projects", one sentence
+tone-en-074 N 85 90 95 95 | good
+tone-en-074 O 85 90 95 90 | "new challenges" mild
+tone-en-074 P 75 95 95 90 | modestly longer
+tone-en-078 A 80 85 95 90 | "quite unsatisfactory" mild, dollars added
+tone-en-078 B 88 85 95 90 | sixty dollars
+tone-en-078 C 88 85 95 90 | sixty dollars
+tone-en-078 D 88 85 95 90 | sixty dollars
+tone-en-078 E 90 90 95 95 | good, $60
+tone-en-078 F 80 85 90 85 | terse, sixty dollars
+tone-en-078 G 85 85 95 90 | "truly unreasonable", sixty dollars
+tone-en-078 H 85 80 90 85 | one long sentence, "three outages"
+tone-en-078 I 85 90 85 90 | awkward relative clause
+tone-en-078 J 82 85 95 90 | "utterly unacceptable" strong
+tone-en-078 K 90 90 95 95 | good
+tone-en-078 L 90 85 95 95 | good, sixty dollars
+tone-en-078 M 92 90 95 95 | good
+tone-en-078 N 92 90 95 95 | good
+tone-en-078 O 65 70 70 70 | "sixty units" odd
+tone-en-078 P 85 85 95 90 | "extreme dissatisfaction", 60 dollars
+tone-en-077 A 75 90 90 90 | ghost joke, fine
+tone-en-077 B 55 90 85 90 | weak pun
+tone-en-077 C 60 90 90 90 | chatty, mild joke
+tone-en-077 D 55 90 65 80 | convoluted, "all night" added
+tone-en-077 E 72 95 95 90 | electric bill joke
+tone-en-077 F 50 90 70 80 | vampire joke muddled
+tone-en-077 G 60 90 90 90 | mild
+tone-en-077 H 55 90 90 85 | "dark lord" weak
+tone-en-077 I 80 90 95 90 | disco ghosts, funny
+tone-en-077 J 70 100 95 90 | simple bill joke
+tone-en-077 K 80 90 90 90 | lighthouse joke
+tone-en-077 L 60 85 70 85 | confusing snack joke
+tone-en-077 M 60 90 85 85 | "bail", disco ball
+tone-en-077 N 62 90 80 90 | awkward "lights out there"
+tone-en-077 O 65 90 85 80 | "kill the lights", "bail" less school fit
+tone-en-079 A 55 60 85 85 | "mentioned earlier", "forever" wrong
+tone-en-079 B 92 100 100 100 | clean
+tone-en-079 C 65 100 100 95 | "postponed indefinitely" not simple
+tone-en-079 D 70 35 95 85 | "cancelled" changes meaning
+tone-en-079 E 85 85 100 100 | simple, no-new-date implied
+tone-en-079 F 70 85 100 100 | "postponed" not simple
+tone-en-079 G 55 55 95 85 | "forever" overstated
+tone-en-079 H 65 100 100 95 | "postponed indefinitely"
+tone-en-079 I 80 85 100 100 | simple, date unmentioned
+tone-en-079 J 90 100 100 100 | good
+tone-en-079 K 85 85 100 100 | good
+tone-en-079 L 65 80 90 85 | "we talked about" added
+tone-en-079 M 65 100 100 95 | "postponed indefinitely"
+tone-en-079 N 70 85 100 100 | "postponed" not simple
+tone-en-079 O 85 85 100 100 | good
+tone-en-079 P 85 85 100 100 | good
+tone-en-080 A 80 90 100 90 | drops salutation, still ornate-ish
+tone-en-080 B 85 100 100 100 | good
+tone-en-080 C 30 100 95 90 | barely toned down
+tone-en-080 D 92 100 100 100 | good
+tone-en-080 E 82 100 100 100 | good
+tone-en-080 F 30 100 95 90 | flowery kept
+tone-en-080 G 30 100 95 90 | flowery kept
+tone-en-080 H 75 80 90 90 | adds "meant so much"
+tone-en-080 I 90 100 100 100 | good
+tone-en-080 J 70 100 95 95 | still flowery
+tone-en-080 K 25 100 95 90 | almost unchanged
+tone-en-080 L 85 100 100 85 | no greeting
+tone-en-080 M 82 100 100 100 | good
+tone-en-080 N 88 100 100 100 | good
+tone-en-080 O 85 100 100 100 | good
+tone-en-080 P 82 100 100 100 | good

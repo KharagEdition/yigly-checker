@@ -1,0 +1,60 @@
+translation-bo-en-016 A,M,O,Z,AC 100 100 100 | clean
+translation-bo-en-016 B,C 85 100 100 | "my" instead of plural "our"
+translation-bo-en-016 D,E,G,I,J,L,N,P,Q,R,T,V,W,X,Y,AB,AD,AE,AF,AG,AH,AK,AL,AM,AO,AP 100 100 100 | clean
+translation-bo-en-016 F 0 20 20 | unrelated sentence
+translation-bo-en-016 H 100 100 100 | clean, household is valid
+translation-bo-en-016 K,U,AN 100 90 100 | correct; "has five people" slightly less idiomatic
+translation-bo-en-016 S 90 95 100 | "house" slightly shifts family to dwelling
+translation-bo-en-016 AA 40 95 100 | "room" wrong, and "my" for "our"
+translation-bo-en-016 AI 100 95 100 | correct; slightly less idiomatic phrasing
+translation-bo-en-016 AJ 50 95 100 | "group" loses family meaning
+translation-bo-en-017 A,P,Z,AP 85 100 100 | "child" loses son
+translation-bo-en-017 B,C,D,E,F,H,I,J,K,L,M,N,O,Q,R,S,T,U,X,Y,AA,AC,AE,AG,AH,AI,AK,AL,AN,AO 100 100 100 | clean
+translation-bo-en-017 G 25 95 100 | subject wrong, son dropped
+translation-bo-en-017 V 10 40 60 | wrong person, wrong age, awkward
+translation-bo-en-017 W,AF 25 100 100 | three sons instead of son aged three
+translation-bo-en-017 AB 90 85 100 | meaning kept, wordy restructuring
+translation-bo-en-017 AD 25 95 100 | subject wrong, son dropped
+translation-bo-en-017 AJ 85 80 100 | adds "he is", awkward restructure
+translation-bo-en-017 AM 15 100 100 | three children, meaning wrong
+translation-bo-en-018 A 5 50 20 | mistranslated, father and old age lost, construction work invented
+translation-bo-en-018 B 100 95 100 | clean
+translation-bo-en-018 C 85 95 100 | causal link weakened, "instead of him" added
+translation-bo-en-018 D 100 95 95 | correct
+translation-bo-en-018 E 85 95 100 | causal link lost between sentences
+translation-bo-en-018 F 85 95 95 | future "will be doing" shifts ongoing aspect
+translation-bo-en-018 G 5 60 30 | mistranslated as greeting, office work invented
+translation-bo-en-018 H 100 95 100 | clean
+translation-bo-en-018 I 75 90 95 | causal link lost, future tense shift
+translation-bo-en-018 J 100 95 100 | clean
+translation-bo-en-018 K 85 95 60 | causal link lost; "Dad" drops honorific respect
+translation-bo-en-018 L 0 30 20 | unrelated religious text
+translation-bo-en-018 M 100 85 100 | correct; repeated "since" awkward
+translation-bo-en-018 N 100 90 95 | correct, slightly stiff
+translation-bo-en-018 O 85 95 95 | future "will do" shifts ongoing aspect
+translation-bo-en-018 P 85 85 95 | causal link lost, slightly stiff
+translation-bo-en-018 Q,AP 100 85 100 | correct; repeated "since" awkward
+translation-bo-en-018 R 100 90 95 | correct, slightly stiff
+translation-bo-en-018 S 85 95 95 | future "will do" shifts ongoing aspect
+translation-bo-en-018 T 100 95 100 | clean
+translation-bo-en-018 U 85 95 95 | future "will do" shifts ongoing aspect
+translation-bo-en-018 V 100 95 95 | clean
+translation-bo-en-018 W 15 90 50 | unwell, yesterday, father unable: meaning wrong
+translation-bo-en-018 X 100 90 95 | correct, slightly stiff
+translation-bo-en-018 Y 90 95 95 | causal link softened
+translation-bo-en-018 Z 100 100 100 | clean
+translation-bo-en-018 AA 50 75 50 | misread as addressing father; "Honored" overdone
+translation-bo-en-018 AB 85 95 100 | future tense shift
+translation-bo-en-018 AC 100 95 100 | clean
+translation-bo-en-018 AD 100 90 100 | correct, slightly wordy
+translation-bo-en-018 AE 55 90 70 | misread as direct address to father
+translation-bo-en-018 AF 100 95 100 | clean
+translation-bo-en-018 AG 0 30 20 | unrelated text
+translation-bo-en-018 AH 55 90 70 | misread as direct address to father
+translation-bo-en-018 AI 100 95 100 | clean
+translation-bo-en-018 AJ 100 85 95 | correct, slightly awkward
+translation-bo-en-018 AK 5 70 30 | mistranslated as greeting, family business invented
+translation-bo-en-018 AL 85 95 100 | future tense shift
+translation-bo-en-018 AM 40 95 85 | unwell and last year wrong
+translation-bo-en-018 AN 70 100 100 | "last year" instead of this year
+translation-bo-en-018 AO 10 60 20 | mostly wrong, father lost

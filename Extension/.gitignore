@@ -1,0 +1,9 @@
+node_modules/
+.output/
+.wxt/
+test-results/
+playwright-report/
+*.zip
+.output-e2e/
+tests/e2e/pages/dist/
+.e2e-shots/

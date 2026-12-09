@@ -1,0 +1,28 @@
+{
+  "model": "deepseek/deepseek-v4-flash",
+  "arms": [
+    "main",
+    "g4-kinds-runons",
+    "g5-main-english"
+  ],
+  "results": {
+    "main": {
+      "judged": 105,
+      "fixed": 91.9,
+      "wrong_pct": 53.3,
+      "right_pct": 34.3
+    },
+    "g4-kinds-runons": {
+      "judged": 105,
+      "fixed": 84.3,
+      "wrong_pct": 9.5,
+      "right_pct": 48.6
+    },
+    "g5-main-english": {
+      "judged": 105,
+      "fixed": 82.6,
+      "wrong_pct": 9.5,
+      "right_pct": 48.6
+    }
+  }
+}

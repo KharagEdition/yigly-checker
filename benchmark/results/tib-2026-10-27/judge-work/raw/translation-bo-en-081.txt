@@ -1,0 +1,120 @@
+translation-bo-en-241 A 75 65 70 | Jo-la/Ama-la glossed as master/mistress with parentheses; passive last line awkward
+translation-bo-en-241 B 0 30 10 | hallucinated barking story, unrelated to source
+translation-bo-en-241 C 0 20 10 | unrelated gibberish
+translation-bo-en-241 D 65 85 75 | Uncle wrong, invented wet, last sentence mistranslated
+translation-bo-en-241 E 50 70 70 | Dad wrong, yard/farm, hungry dropped, ending reversed, it/he slip
+translation-bo-en-241 F 70 85 80 | father for Jo-la; ending wrongly about leash
+translation-bo-en-241 G 15 60 40 | mostly invented: neighbor's house, wind, balcony, rooftop
+translation-bo-en-241 H 50 75 70 | bonfire, Jo posted notices, sheep pen, ending wrong, paragraphs merged
+translation-bo-en-241 I 30 85 60 | police lost, white dog, herder man, ending invented
+translation-bo-en-241 J 65 70 60 | fire festival, garbled names Jolaxi/Amalaxi, ending wrong
+translation-bo-en-241 K 75 95 80 | Mother/Grandmother wrong people; otherwise excellent
+translation-bo-en-241 L 85 95 85 | father for Jo-la; otherwise accurate and fluent
+translation-bo-en-241 M 5 40 20 | mostly unrelated content
+translation-bo-en-241 N 92 90 90 | accurate; tense slip "answers"
+translation-bo-en-241 O 35 75 60 | many errors: Jo walked, number on flyers, reward, ending invented
+translation-bo-en-241 P 88 92 85 | accurate; Jola/Amala as names acceptable
+translation-bo-en-241 Q 88 92 85 | accurate; collar tag matched slightly off
+translation-bo-en-241 R 60 82 75 | my wife wrong, "we weren't sorry" wrong subject
+translation-bo-en-241 S 85 95 85 | Father for Jo-la; otherwise excellent
+translation-bo-en-241 T 75 88 80 | my wife wrong; lay down tense slip
+translation-bo-en-241 U 60 75 70 | last night/this morning, on foot, dry dog calque, not upset
+translation-bo-en-241 V 5 50 20 | cat and tavern, unrelated
+translation-bo-en-241 W 88 95 85 | Dad for Jo-la; otherwise excellent
+translation-bo-en-241 X 80 92 85 | fire festival; Father for Jo-la
+translation-bo-en-241 Y 60 65 70 | on foot, dry dog, garbled collar sentence, paragraphs merged
+translation-bo-en-241 Z 85 90 90 | festival of lights odd; otherwise accurate
+translation-bo-en-241 AA 97 97 95 | clean
+translation-bo-en-241 AB 82 93 85 | Jo drove, shepherd girl; mostly accurate
+translation-bo-en-241 AC 70 92 85 | on foot wrong; "completely unhurt" replaces not sorry
+translation-bo-en-241 AD 93 93 92 | accurate; yak-hair tent small addition
+translation-bo-en-241 AE 75 90 80 | night of the fire, Uncle Joe wrong
+translation-bo-en-241 AF 70 85 85 | fire festival, sent word on foot, dry dog calque
+translation-bo-en-241 AG 0 25 10 | unrelated meditation text
+translation-bo-en-241 AH 85 85 92 | cramped wrong; highland pastures; otherwise good
+translation-bo-en-241 AI 55 88 70 | Mrs. Joe, brown dog, name tag sense lost
+translation-bo-en-241 AJ 30 60 55 | brown dog, toilet, answered phone, ending reversed
+translation-bo-en-241 AK 80 88 80 | husband sent motorbikes wrong
+translation-bo-en-241 AL 88 93 85 | Mr. Joe for Jo-la; otherwise accurate
+translation-bo-en-241 AM 55 85 75 | stormy night/thunder instead of fireworks; ending wrong
+translation-bo-en-241 AN 45 55 65 | fire play, search party, dry dog, ending wrong, clumsy
+translation-bo-en-242 A 85 90 92 | "This afternoon" mistranslates tonight/afternoons
+translation-bo-en-242 B 10 45 40 | mostly wrong meaning throughout
+translation-bo-en-242 C 88 93 95 | grammar rendered as language; otherwise good
+translation-bo-en-242 D 75 72 90 | Blozang, run-on fragment sentence, shortcomings
+translation-bo-en-242 E 95 92 92 | accurate; "of this city" slightly odd
+translation-bo-en-242 F 82 92 90 | today vs tonight, language, "when the time comes"
+translation-bo-en-242 G 90 96 92 | last clause reinterpreted (became teachers)
+translation-bo-en-242 H 0 35 30 | unrelated monastery text
+translation-bo-en-242 I 75 92 90 | within two days; invented butter tea
+translation-bo-en-242 J 65 82 80 | name dropped, "second day" garbled, staying framed wrong
+translation-bo-en-242 K 10 55 45 | mostly invented Buddha teachings
+translation-bo-en-242 L 35 50 55 | garbled greeting and middle, many errors
+translation-bo-en-242 M 93 90 92 | accurate; one clumsy whoever clause
+translation-bo-en-242 N 72 85 90 | paragraphs merged; teachers "stood up to speak" wrong
+translation-bo-en-242 O 80 70 85 | "escort" calque, Tibetan left in brackets
+translation-bo-en-242 P 92 95 93 | accurate and natural
+translation-bo-en-242 Q 70 90 88 | students' children, "help us tidy up" wrong
+translation-bo-en-242 R 70 92 90 | calligraphy instead of grammar; within two days
+translation-bo-en-242 S 25 60 60 | invented school name, Rigyul, cold weather
+translation-bo-en-242 T 97 93 95 | clean
+translation-bo-en-242 U 95 87 93 | accurate; run-on and...and sentence
+translation-bo-en-242 V 90 93 92 | grammar as language; otherwise good
+translation-bo-en-242 W 96 95 93 | clean
+translation-bo-en-242 X 55 75 40 | "when you pass away", after graduation, Wylie name
+translation-bo-en-242 Y 96 93 93 | clean
+translation-bo-en-242 Z 96 92 93 | clean
+translation-bo-en-242 AA 96 95 93 | clean
+translation-bo-en-242 AB 96 94 95 | clean
+translation-bo-en-242 AC 55 70 40 | "when you pass away", merged paragraphs, Wylie name
+translation-bo-en-242 AD 50 75 75 | greets arrival instead of farewell; teachers "moved" wrong
+translation-bo-en-242 AE 93 90 93 | accurate; one clumsy whoever clause
+translation-bo-en-242 AF 0 30 10 | unrelated monastery description
+translation-bo-en-242 AG 30 60 55 | Liao Song, gestures, still students; much wrong
+translation-bo-en-242 AH 97 95 95 | clean
+translation-bo-en-242 AI 55 85 75 | welcome not farewell, fix the school, cool drinks
+translation-bo-en-242 AJ 25 65 60 | thirty years misread, teachers left, many errors
+translation-bo-en-242 AK 94 90 93 | accurate; redundant prayer sentence
+translation-bo-en-242 AL 95 88 93 | accurate; clumsy whoever clause
+translation-bo-en-242 AM 72 92 92 | sign language instead of grammar
+translation-bo-en-242 AN 5 60 30 | different text about monastery benefactors
+translation-bo-en-243 A 0 40 15 | unrelated invented text
+translation-bo-en-243 B 92 93 90 | accurate; older sister for cousin acceptable
+translation-bo-en-243 C 82 92 90 | barley flour for butter, close friends
+translation-bo-en-243 D 55 85 80 | wrong name, gifts and songs dropped, ribbons
+translation-bo-en-243 E 55 80 80 | brother Yangkyi Dawa, robes, yurt, loudspeaker, month lost
+translation-bo-en-243 F 92 95 92 | evening vs afternoon; dancing vs singing minor
+translation-bo-en-243 G 10 60 40 | New Year, yuan, yaks; mostly invented
+translation-bo-en-243 H 0 20 10 | unrelated religious gibberish
+translation-bo-en-243 I 5 50 30 | festival, dog; unrelated
+translation-bo-en-243 J 92 92 92 | accurate; "even as a small child" slightly off
+translation-bo-en-243 K 88 93 92 | name padded with Dawa (month); otherwise accurate
+translation-bo-en-243 L 97 95 93 | clean
+translation-bo-en-243 M 55 75 80 | three months, wind, courtyard, paragraphs merged
+translation-bo-en-243 N 96 95 93 | clean
+translation-bo-en-243 O 85 92 90 | aunt and courtyard lost; buns
+translation-bo-en-243 P 65 88 85 | Dolma name, month lost, rice, close friends, yurt
+translation-bo-en-243 Q 30 85 70 | matchmaking instead of wedding, many errors
+translation-bo-en-243 R 65 88 85 | mother's kitchen, sound system, many guests wrong
+translation-bo-en-243 S 0 60 20 | unrelated birthday story
+translation-bo-en-243 T 65 70 85 | Tibetan in brackets, before, bride's kitchen, potatoes
+translation-bo-en-243 U 0 50 10 | unrelated self-introduction
+translation-bo-en-243 V 88 85 90 | "rolling mom dough" odd, veranda
+translation-bo-en-243 W 94 92 92 | accurate; Ane untranslated
+translation-bo-en-243 X 78 88 88 | invented surname Tsering, dough dropped, lamb
+translation-bo-en-243 Y 70 82 88 | Wangmo, month lost, many days, generator clause wrong
+translation-bo-en-243 Z 96 94 92 | clean
+translation-bo-en-243 AA 95 93 92 | clean
+translation-bo-en-243 AB 70 90 88 | "first in village to marry" wrong, spreading mats
+translation-bo-en-243 AC 25 80 60 | funeral instead of wedding
+translation-bo-en-243 AD 97 95 93 | clean
+translation-bo-en-243 AE 70 88 88 | Dawa Yangzom, a while ago, bride's kitchen, jerky
+translation-bo-en-243 AF 96 95 93 | clean
+translation-bo-en-243 AG 50 78 75 | Wylie-ish name, yak, hat, firewood noise
+translation-bo-en-243 AH 10 65 40 | tutor story, mostly invented
+translation-bo-en-243 AI 85 94 92 | name changed to Yangchen; otherwise accurate
+translation-bo-en-243 AJ 70 90 88 | "first in village to marry" wrong, spreading mats
+translation-bo-en-243 AK 82 88 90 | three songs dropped, vegetables, oil
+translation-bo-en-243 AL 35 65 65 | cousin's husband, 3 months, bandage; many errors
+translation-bo-en-243 AM 80 88 88 | rice for butter, ribbon, wedding hall
+translation-bo-en-243 AN 30 50 60 | garbled: arranged marriage between us, calendar turns

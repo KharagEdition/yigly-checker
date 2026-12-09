@@ -1,0 +1,332 @@
+[
+  {
+    "name": "short text is checked whole",
+    "input": {
+      "text": "I has a apple",
+      "caret": 3,
+      "maxChars": 5000
+    },
+    "expected": {
+      "start": 0,
+      "end": 13
+    }
+  },
+  {
+    "name": "caret paragraph and both neighbours",
+    "input": {
+      "text": [
+        {
+          "repeat": "x",
+          "times": 1600
+        },
+        "\n",
+        {
+          "repeat": "x",
+          "times": 1600
+        },
+        "\n",
+        {
+          "repeat": "x",
+          "times": 1600
+        },
+        "\n",
+        {
+          "repeat": "x",
+          "times": 1600
+        },
+        "\n",
+        {
+          "repeat": "x",
+          "times": 1600
+        }
+      ],
+      "caret": 3212,
+      "maxChars": 5000
+    },
+    "expected": {
+      "start": 1601,
+      "end": 6403
+    }
+  },
+  {
+    "name": "no caret: the end and the paragraphs before it",
+    "input": {
+      "text": [
+        {
+          "repeat": "x",
+          "times": 1600
+        },
+        "\n",
+        {
+          "repeat": "x",
+          "times": 1600
+        },
+        "\n",
+        {
+          "repeat": "x",
+          "times": 1600
+        },
+        "\n",
+        {
+          "repeat": "x",
+          "times": 1600
+        },
+        "\n",
+        {
+          "repeat": "x",
+          "times": 1600
+        }
+      ],
+      "caret": null,
+      "maxChars": 5000
+    },
+    "expected": {
+      "start": 3202,
+      "end": 8004
+    }
+  },
+  {
+    "name": "a huge paragraph is cut at words",
+    "input": {
+      "text": [
+        {
+          "repeat": "word ",
+          "times": 2000
+        }
+      ],
+      "caret": 6000,
+      "maxChars": 5000
+    },
+    "expected": {
+      "start": 3500,
+      "end": 8499
+    }
+  },
+  {
+    "name": "a huge paragraph is cut at sentences",
+    "input": {
+      "text": [
+        {
+          "repeat": "The cat sat on the mat today. ",
+          "times": 400
+        }
+      ],
+      "caret": 6000,
+      "maxChars": 5000
+    },
+    "expected": {
+      "start": 3510,
+      "end": 8489
+    }
+  },
+  {
+    "name": "Tibetan: cut after a shad",
+    "input": {
+      "text": [
+        {
+          "repeat": "\u0f56\u0f40\u0fb2\u0f0b\u0f64\u0f72\u0f66\u0f0b\u0f56\u0f51\u0f7a\u0f0b\u0f63\u0f7a\u0f42\u0f66\u0f0d ",
+          "times": 600
+        }
+      ],
+      "caret": 5000,
+      "maxChars": 5000
+    },
+    "expected": {
+      "start": 2502,
+      "end": 7487
+    }
+  },
+  {
+    "name": "Tibetan: nyis shad (U+0F0E) ends a sentence too",
+    "input": {
+      "text": [
+        {
+          "repeat": "\u0f56\u0f40\u0fb2\u0f0b\u0f64\u0f72\u0f66\u0f0e ",
+          "times": 1200
+        }
+      ],
+      "caret": 4000,
+      "maxChars": 3000
+    },
+    "expected": {
+      "start": 2502,
+      "end": 5498
+    }
+  },
+  {
+    "name": "Tibetan without shad: cut at a space",
+    "input": {
+      "text": [
+        {
+          "repeat": "\u0f56\u0f40\u0fb2\u0f0b\u0f64\u0f72\u0f66\u0f0b ",
+          "times": 1500
+        }
+      ],
+      "caret": 6000,
+      "maxChars": 5000
+    },
+    "expected": {
+      "start": 3501,
+      "end": 8495
+    }
+  },
+  {
+    "name": "plan limit of 500 around the caret",
+    "input": {
+      "text": [
+        {
+          "repeat": "fine text. ",
+          "times": 100
+        },
+        "\nI has a apple"
+      ],
+      "caret": 1113,
+      "maxChars": 500
+    },
+    "expected": {
+      "start": 1101,
+      "end": 1114
+    }
+  },
+  {
+    "name": "caret inside a surrogate pair never splits it, and emoji with no spaces are cut between pairs",
+    "input": {
+      "text": [
+        {
+          "repeat": "\ud83d\ude00",
+          "times": 3000
+        }
+      ],
+      "caret": 3001,
+      "maxChars": 5000
+    },
+    "expected": {
+      "start": 502,
+      "end": 5500
+    }
+  },
+  {
+    "name": "emoji words: cut at spaces, pairs whole",
+    "input": {
+      "text": [
+        {
+          "repeat": "\ud83d\ude00\ud83d\ude01 ",
+          "times": 2000
+        }
+      ],
+      "caret": 5001,
+      "maxChars": 5000
+    },
+    "expected": {
+      "start": 2505,
+      "end": 7499
+    }
+  },
+  {
+    "name": "caret past the end is the end",
+    "input": {
+      "text": [
+        {
+          "repeat": "x",
+          "times": 3000
+        },
+        "\n",
+        {
+          "repeat": "x",
+          "times": 3000
+        }
+      ],
+      "caret": 999999,
+      "maxChars": 5000
+    },
+    "expected": {
+      "start": 3001,
+      "end": 6001
+    }
+  },
+  {
+    "name": "Tibetan with tsheg only (no space, no shad): cut just after a tsheg, never empty",
+    "input": {
+      "text": [
+        {
+          "repeat": "\u0f56\u0f40\u0fb2\u0f0b\u0f64\u0f72\u0f66\u0f0b",
+          "times": 1000
+        }
+      ],
+      "caret": 4001,
+      "maxChars": 5000
+    },
+    "expected": {
+      "start": 1504,
+      "end": 6500
+    }
+  },
+  {
+    "name": "Tibetan with tsheg only and no caret: the end and the part before it, never empty",
+    "input": {
+      "text": [
+        {
+          "repeat": "\u0f56\u0f40\u0fb2\u0f0b\u0f64\u0f72\u0f66\u0f0b",
+          "times": 1000
+        }
+      ],
+      "caret": null,
+      "maxChars": 5000
+    },
+    "expected": {
+      "start": 5500,
+      "end": 8000
+    }
+  },
+  {
+    "name": "Chinese without spaces: cut just after the ideographic full stop",
+    "input": {
+      "text": [
+        {
+          "repeat": "\u6211\u4eec\u4eca\u5929\u53bb\u5b66\u6821\u3002",
+          "times": 1000
+        }
+      ],
+      "caret": 4001,
+      "maxChars": 5000
+    },
+    "expected": {
+      "start": 1504,
+      "end": 6496
+    }
+  },
+  {
+    "name": "Chinese without any punctuation: hard cut at half the window from the caret",
+    "input": {
+      "text": [
+        {
+          "repeat": "\u4e2d",
+          "times": 8000
+        }
+      ],
+      "caret": 4001,
+      "maxChars": 5000
+    },
+    "expected": {
+      "start": 1501,
+      "end": 6501
+    }
+  },
+  {
+    "name": "Tibetan stacks without tsheg: the hard cut never splits a letter from its vowel or subjoined letter",
+    "input": {
+      "text": [
+        {
+          "repeat": "\u0f40\u0fb2\u0f74",
+          "times": 3000
+        }
+      ],
+      "caret": 4500,
+      "maxChars": 5000
+    },
+    "expected": {
+      "start": 2001,
+      "end": 6999
+    }
+  }
+]

@@ -1,3 +1,17 @@
 Web/.DS_Store
 .DS_Store
 
+Android/.DS_Store
+Android/.DS_Store
+backend/CLAUDE.md
+Web/landing/CLAUDE.md
+
+# macOS Finder files
+.DS_Store
+
+# Android Kotlin compiler error logs
+.kotlin/
+
+# DB-IP Lite databases (downloaded at image build time by backend/scripts/fetch-geoip.sh; never commit)
+backend/geoip/
+*.mmdb

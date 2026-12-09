@@ -1,0 +1,89 @@
+grammar-bo-441 A,H,J,N,AH,AJ 0 60 85 40 | no ergative fixed; made own watching honorific
+grammar-bo-441 B,F,K,L,AC,AI,AL 50 100 100 75 | fixed khong gis; missed tshang mas
+grammar-bo-441 C,T,V 50 60 85 60 | fixed khong gis; missed tshang mas; wrong honorific for own watching
+grammar-bo-441 D 0 35 70 30 | no fixes; humble phul for father's giving; own watching made honorific
+grammar-bo-441 E,M,Q,AA,AF,AM,AN 0 100 100 40 | returned unchanged, both ergatives missing
+grammar-bo-441 G 100 70 95 75 | both fixed but dgong mo misspelled dgongs mo
+grammar-bo-441 I 0 25 50 15 | no fixes; Chinese characters inserted into a verb
+grammar-bo-441 O 50 55 85 55 | one fix; phyag las ok; wrong honorific for own watching
+grammar-bo-441 P 15 75 90 35 | wrong ergative form khongs; second error missed
+grammar-bo-441 R 0 5 5 0 | truncated garbled output with stray Latin text
+grammar-bo-441 S 35 75 90 45 | khongs wrong form; ergative put on nga tsho instead of tshang mas
+grammar-bo-441 U 0 20 50 20 | broke nga tshor and dgong mo into garbled forms
+grammar-bo-441 W 50 45 85 55 | one fix; changed verb endings and nyos to nyo needlessly
+grammar-bo-441 X 10 50 80 25 | las ka corrupted to las kyi; khongs wrong form
+grammar-bo-441 Y 50 55 85 55 | one fix; humble phul wrong for father's giving
+grammar-bo-441 Z 0 40 85 25 | no fixes; removed tsheg before shad after nga; own watching honorific
+grammar-bo-441 AB 50 40 80 45 | one fix; dropped nas, added la, own watching honorific
+grammar-bo-441 AD 0 45 80 25 | no fixes; glog rnyan misspelled; own watching honorific
+grammar-bo-441 AE 50 85 100 70 | one fix; phyag las honorific change is acceptable but unasked
+grammar-bo-441 AG 50 25 75 45 | one fix; tense changes, humble phul wrong, extra shad
+grammar-bo-441 AK 100 85 100 95 | both fixed; phyag las honorific change unasked but valid
+grammar-bo-442 A,L,R,X,Z,AB,AC,AM 0 100 100 40 | returned unchanged
+grammar-bo-442 B,P,S,AH 50 100 100 75 | fixed ngas; missed honorific gsungs
+grammar-bo-442 C 50 70 90 55 | honorific fixed; nga gyis kept; own telling made honorific
+grammar-bo-442 E 50 80 100 75 | fixed ngas; missed honorific; added nga la needlessly
+grammar-bo-442 F 40 80 100 60 | nga gis acceptable-ish; honorific missed; dga po changed to dga ba
+grammar-bo-442 H 100 40 90 45 | both fixed but correct kyis and kyi changed to wrong gyis/gyi
+grammar-bo-442 I 50 100 100 75 | honorific fixed; nga gyis left
+grammar-bo-442 K,W,AE 85 100 100 85 | both addressed; nga gis valid but ngas is standard
+grammar-bo-442 N 50 75 100 60 | fixed ngas; honorific missed; typo rgyuud introduced
+grammar-bo-442 O 100 50 75 60 | both fixed but Gesar name corrupted to gi sar
+grammar-bo-442 Q,AF 40 100 100 65 | nga gis variant; honorific missed
+grammar-bo-442 V 60 100 100 65 | honorific fixed; nga yis is poetic, not standard ngas
+grammar-bo-442 AJ 60 55 85 55 | honorific fixed; nga yis; added nga la de sngon
+grammar-bo-442 AK 50 70 95 60 | fixed ngas; honorific missed; wrong ergative added on liking verb
+grammar-bo-443 B 85 40 80 60 | punctuation fixed; lag pa changed to honorific phyag needlessly; 'khrus form
+grammar-bo-443 C 50 60 75 65 | shad fixed; dropped stangs, title meaning changed
+grammar-bo-443 D 90 30 50 50 | fixes ok ('khrud); soap changed to toothpaste
+grammar-bo-443 E 100 75 95 80 | both fixed; added an unneeded shad after shing
+grammar-bo-443 G,Y 100 80 100 90 | both fixed; needless genitive on nyi shu'i
+grammar-bo-443 H 80 60 90 60 | 'khrus stangs variant; soap misspelled zhi tsi
+grammar-bo-443 I 0 35 60 30 | wrong word 'khrugs pa; shad not fixed; dropped mthar
+grammar-bo-443 J 100 50 85 55 | both fixed; yi tse and tshogs changes introduced errors
+grammar-bo-443 K,L,AL 85 100 100 85 | both fixed; 'khrus stangs uses past stem, minor; unsure
+grammar-bo-443 N 0 70 95 30 | no fixes; chus wrongly split to chu gis
+grammar-bo-443 O,R 65 80 85 70 | shad fixed; title changed to 'khrus pa, not 'method'
+grammar-bo-443 P 50 65 80 55 | shad fixed; title garbled to 'khrud tshang
+grammar-bo-443 Q 100 75 100 75 | both fixed; introduced missing tsheg phyisan
+grammar-bo-443 S 0 40 70 25 | no fixes; garbled tshogs sum replacing bar tsho yag po
+grammar-bo-443 T 40 50 70 40 | dropped stangs and the title shad; second fixed
+grammar-bo-443 U 50 70 95 45 | shad fixed; tsheg missed; nas corrupted to nar
+grammar-bo-443 V 25 10 30 15 | title garbled; soap dropped; added par byas
+grammar-bo-443 X 40 40 70 35 | title misspelled zangs; yi tshi; phyis changed to phyin
+grammar-bo-443 AA 50 70 70 60 | shad fixed; title changed to 'khrus nas
+grammar-bo-443 AB 40 20 50 15 | title changed; soap replaced by Telugu script
+grammar-bo-443 AD 85 30 50 50 | title ok; seconds changed to minutes; added tsam, double shad
+grammar-bo-443 AE 0 100 100 40 | returned unchanged
+grammar-bo-443 AF 50 100 100 70 | shad fixed; missing tsheg left
+grammar-bo-443 AH 50 85 95 60 | shad fixed; title misspelled thangs
+grammar-bo-443 AI 0 30 80 20 | no fixes; wrong genitives added; gis red wrong
+grammar-bo-443 AJ 50 85 90 55 | shad fixed; title misspelled tang
+grammar-bo-443 AK,AN 90 100 100 90 | both fixed with 'khrud stangs, valid present-stem variant
+grammar-bo-443 AM 100 75 100 75 | both fixed; soap misspelled yi dzi
+grammar-bo-444 A 100 65 95 85 | all fixed; several unasked honorifics for parents
+grammar-bo-444 B 65 50 90 50 | two fixed; a ma gyis wrong; gnang byas ungrammatical
+grammar-bo-444 C,N,AB,AE 100 100 100 100 | clean; a ma la is a valid la-don alternative
+grammar-bo-444 D,G,AM 100 75 95 90 | all fixed; unasked honorifics for father
+grammar-bo-444 E 85 75 95 80 | a ma yis poetic form; rest fixed; unasked honorifics
+grammar-bo-444 F,M,S,AD 0 100 100 25 | returned unchanged
+grammar-bo-444 H 65 100 100 70 | two fixed; a ma tu left
+grammar-bo-444 I,X,AN 65 100 100 70 | two fixed; a ma kyis left
+grammar-bo-444 J 100 50 90 55 | all fixed; broke list with stray shads; unasked honorifics
+grammar-bo-444 K 65 70 100 55 | a ma kyis left; correct kyang changed to wrong yang
+grammar-bo-444 L 0 40 70 20 | no fixes; la phug changed to phug
+grammar-bo-444 O 100 70 95 80 | all fixed; added de; yod changed to yin
+grammar-bo-444 P 0 10 50 5 | genitive instead of ergative; Latin g inserted; stray shad
+grammar-bo-444 Q,AH,AJ 100 75 95 90 | all fixed; unasked honorifics for father
+grammar-bo-444 R 100 80 95 90 | all fixed; yod changed to 'dug needlessly
+grammar-bo-444 T 65 85 100 65 | a ma kyis left; unasked bzhes
+grammar-bo-444 U 60 50 90 55 | added lags twice; thug pa gyi left; honorifics
+grammar-bo-444 V 5 90 100 25 | no fixes; tu changed to wrong du
+grammar-bo-444 W 35 100 100 50 | only genitive fixed
+grammar-bo-444 Y 100 65 95 85 | all fixed; 'dug change and unasked honorifics
+grammar-bo-444 Z 100 75 95 90 | all fixed; unasked honorifics mchod and gnang
+grammar-bo-444 AC 0 50 80 15 | no fixes; thug pa misspelled thugs pa twice
+grammar-bo-444 AF 80 55 90 50 | stray Latin f; a ma yis; unasked honorifics
+grammar-bo-444 AI 30 35 95 25 | only la-don fixed; removed tsheg before shad after nga; a pha kyis wrong
+grammar-bo-444 AK 100 55 85 70 | all fixed; dropped song auxiliary twice
+grammar-bo-444 AL 0 40 80 15 | no fixes; dropped r in nga tshor and ergative on a pha

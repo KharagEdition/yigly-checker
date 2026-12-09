@@ -1,0 +1,88 @@
+grammar-bo-577 A 50 85 95 55 | 2 fixed (ཁེ་འབྲས alt); ergative གྱིས and la-don missed
+grammar-bo-577 B,F,I,N,P,Q,V,AA 50 100 100 55 | 2 of 4 fixed; missing ergative and la-don དུ missed
+grammar-bo-577 D 25 90 95 40 | 1 fixed; ཁེབཟང made wrong ཁེ་ཟང
+grammar-bo-577 G,S,AD,AJ 75 100 100 75 | 3 of 4 fixed; missing ergative གྱིས missed
+grammar-bo-577 H 0 30 90 10 | no error fixed; doubled shads throughout, ཐོབ added
+grammar-bo-577 J 25 70 95 35 | 1 fixed; ཁེབ་ཟང wrong, tsheg before shad after ང removed
+grammar-bo-577 K 0 90 95 20 | no error fixed; གྱི dropped
+grammar-bo-577 L 75 70 95 65 | 3 fixed, ergative missed; workers' work made honorific ཕྱག་ལས་གནང
+grammar-bo-577 M,U 25 100 100 40 | only genitive fixed
+grammar-bo-577 O 75 75 90 70 | 3 fixed (ཁེ་ཕན alt), la-don missed; number words reordered
+grammar-bo-577 R 25 70 90 25 | 1 fixed; Latin letters in ཁེ་བཟང, འདིར->འདི
+grammar-bo-577 T 0 85 90 15 | no error fixed; སྒོར made སྒོ
+grammar-bo-577 W,Y,AG 0 100 100 25 | input returned unchanged
+grammar-bo-577 X 50 100 100 55 | 2 of 4 fixed; genitive and la-don missed
+grammar-bo-577 Z 50 90 100 55 | 2 fixed (ཁེ་ཕན alt); ergative and la-don missed
+grammar-bo-577 AB 25 85 90 40 | 1 fixed; ཁེ་བཟང changed to ཁེ་ལས
+grammar-bo-577 AC 75 45 95 60 | 3 fixed, la-don missed; verb endings rewritten (བ་ཡིན x3, པར་ཞུ)
+grammar-bo-577 AE 75 70 90 70 | 3 fixed, ergative missed; tense change བྱེད་ཀྱི, འདིར->འདི
+grammar-bo-577 AF 75 90 100 75 | 3 fixed (ཁེ་ཕན alt); ergative missed
+grammar-bo-577 AH 25 85 85 35 | 1 fixed; ཁེབཟང made ཁེབས
+grammar-bo-577 AI 25 30 90 20 | 1 fixed; doubled shads throughout
+grammar-bo-577 AK 50 100 100 55 | 2 of 4 fixed; ergative and tsheg missed
+grammar-bo-577 AL 25 85 90 35 | 1 fixed; number words reordered
+grammar-bo-577 AM 75 100 100 75 | 3 of 4 fixed; la-don ཏུ->དུ missed
+grammar-bo-578 A,B,I,N,W,Z,AK,AM,AN 0 100 100 25 | input returned unchanged
+grammar-bo-578 C,AD 67 100 100 75 | 2 of 3 fixed; shad after ཆོག kept with space
+grammar-bo-578 D,H,AB 67 100 100 75 | 2 of 3 fixed; shad after ga-final ཆོག left
+grammar-bo-578 E 100 75 100 90 | all fixed; needless བཟོ and humble ཞུ
+grammar-bo-578 F,Y 100 75 95 85 | all fixed; residents' speech made honorific གསུངས
+grammar-bo-578 J,U,AI 33 100 100 50 | only la-don fixed
+grammar-bo-578 K 67 100 100 75 | 2 of 3 fixed; ergative ཚོས missed
+grammar-bo-578 L,P 33 100 100 50 | only ergative fixed
+grammar-bo-578 Q 67 75 95 65 | 2 fixed, shad left; residents' speech made honorific
+grammar-bo-578 R 67 100 100 75 | 2 of 3 fixed; la-don དུ missed
+grammar-bo-578 S 15 50 90 30 | archaic ཡིས half-fix; honorific ཕེབས removed twice
+grammar-bo-578 T 100 50 95 75 | all fixed; tense change རྒྱག, ཞུས, གསོལ added, ཞལ་ལག
+grammar-bo-578 V,AE 100 90 100 95 | all fixed; humble ཞུ for speaking to the leader, needless
+grammar-bo-578 X 33 100 100 50 | only la-don fixed
+grammar-bo-578 AC 100 85 100 90 | all fixed; tense change བརྒྱབ->རྒྱག
+grammar-bo-578 AF 0 75 95 20 | no proper fix; odd དང་། inserted after ཆོག
+grammar-bo-578 AG 67 90 100 70 | 2 fixed, la-don missed; needless ཞུ
+grammar-bo-578 AH 67 70 95 60 | 2 fixed, shad left; ཁ dropped from ལམ་ཁ, གསུང
+grammar-bo-578 AJ 67 80 100 65 | 2 fixed, shad left; tsheg before shad after ང removed
+grammar-bo-579 A,E,M,T,V 60 100 100 65 | 3 of 5 fixed; doctor's གསུངས and concessive ཀྱང missed
+grammar-bo-579 B 85 80 100 80 | 4 fixed, doctor's speech only made བཤད; needless ཁོ་མོས, ཟོས, ལའང
+grammar-bo-579 C 100 10 70 35 | errors fixed but honorifics for daughter and food throughout, ཀྱི wrong
+grammar-bo-579 D 60 70 100 55 | 3 fixed; ཞིབ་ཤེར wrong, needless ཁོ་མོས, བཟས, མྱུར་བར
+grammar-bo-579 F 60 90 100 60 | 3 fixed; གསུངས and ཀྱང missed; shad after འདུག
+grammar-bo-579 G 60 15 75 30 | 3 fixed; ཁ་ལག made ཞལ་ཟ x4, daughter's speech made honorific
+grammar-bo-579 H 80 95 100 80 | 4 of 5 fixed, doctor's གསུངས missed; ཁོ་མོས added
+grammar-bo-579 I 60 50 90 45 | 3 fixed; གྲོད་ཁོག་ན garbled, tsheg before shad after ང removed
+grammar-bo-579 J 80 50 85 60 | 4 fixed, ཀྱང missed; daughter made honorific, signer's name dropped
+grammar-bo-579 K 80 65 95 65 | 4 fixed, ཀྱང missed; daughter's going made ཕེབས, wrong ཀྱིས
+grammar-bo-579 L 0 15 75 10 | no error fixed; particles garbled into གིས throughout
+grammar-bo-579 N 80 95 100 80 | 4 of 5 fixed, ཀྱང missed; needless ཁོ་མོས
+grammar-bo-579 O,AG 40 100 100 50 | 2 of 5 fixed
+grammar-bo-579 P 0 100 100 20 | input returned unchanged
+grammar-bo-579 Q 100 65 85 85 | all fixed; dropped ན (stomach ache), ཁྱེད་ཀྱིས, other needless edits
+grammar-bo-579 R,AD,AI 80 100 100 80 | 4 of 5 fixed; concessive ཡང->ཀྱང missed
+grammar-bo-579 S 40 75 95 45 | 2 fixed; daughter's speech made honorific, shad added
+grammar-bo-579 U 0 30 70 10 | no error fixed; སྨན་ཕས, words dropped
+grammar-bo-579 W 60 95 100 65 | 3 fixed; གསུངས and ཀྱང missed; ཁོ་མོས added
+grammar-bo-579 X 0 95 100 20 | no error fixed; needless པར
+grammar-bo-579 Y,AH 100 95 100 95 | all fixed; added ergative ཁོ་མོས, needless but valid
+grammar-bo-579 Z 60 70 95 55 | 3 fixed; འདུག changed to ཡོད x2, extra shad
+grammar-bo-579 AA 60 100 100 65 | 3 of 5 fixed; གསུངས and ཚོགས missed
+grammar-bo-579 AB 20 100 100 35 | only tsheg fixed
+grammar-bo-579 AC 80 85 100 70 | 4 fixed, ཀྱང missed; ཞིབ duplicated
+grammar-bo-579 AE 60 95 100 65 | 3 fixed; གསུངས and ཀྱང missed
+grammar-bo-579 AF 100 80 100 90 | all fixed; needless ཁོ་མོས, ཟོས, ལའང, གུས་པ
+grammar-bo-579 AJ 80 95 100 80 | 4 fixed, ཀྱང missed; needless བཟས
+grammar-bo-579 AK 100 5 60 30 | errors fixed but food changed to tea x4, honorifics for daughter
+grammar-bo-579 AL 40 95 100 45 | 2 of 5 fixed; ཁོ་མོས added
+grammar-bo-580 B 25 20 75 30 | clean control; dative ཚོར made ergative, wrong གྱི, needless ཚོས
+grammar-bo-580 E 60 45 90 70 | clean control; མི་མང་གིས->པོས, needless ergatives x2
+grammar-bo-580 H 30 15 85 50 | clean control; honorific བཞེས, endings changed, ergatives added
+grammar-bo-580 I 15 10 70 20 | clean control; shad and verb endings removed throughout
+grammar-bo-580 J,AI 85 75 95 90 | clean control; ལྷ་ས changed to ལྷ་ས་བ
+grammar-bo-580 L 55 50 95 60 | clean control; ལྟད་མོ added, correct གྱི changed to wrong གི
+grammar-bo-580 N 60 50 90 60 | clean control; ལྟ made wrong ལྟགས, needless ཚོས
+grammar-bo-580 O 50 20 85 60 | clean control; honorifics བཞེས, གཟིགས, གསུང added for families
+grammar-bo-580 Q 70 50 75 70 | clean control; place name ནོར་བུ་གླིང་ཁ changed to གླིང་གི x2
+grammar-bo-580 X 90 75 100 95 | clean control; elders' chat made honorific གསུང
+grammar-bo-580 Y 40 30 70 40 | clean control; phrase duplicated into དུས་སྟོན
+grammar-bo-580 AE 45 15 85 55 | clean control; honorifics added throughout, needless ཚོས
+grammar-bo-580 AF 40 30 90 45 | clean control; ཚུགས, wrong ཡི, needless ཚོས
+grammar-bo-580 AH 55 50 100 60 | clean control; correct གྱི changed to wrong གི x2
+grammar-bo-580 AL 65 50 75 65 | clean control; གླིང་ཁའི changed to གླིང་གི and གླིང་གའི

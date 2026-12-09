@@ -1,0 +1,125 @@
+translation-bo-en-133 A 20 80 80 | star anise and mortar invented, wrong steps
+translation-bo-en-133 B 100 88 100 | accurate; heavy passives
+translation-bo-en-133 C 92 90 100 | "pot" for churn
+translation-bo-en-133 D 100 90 100 | accurate; somewhat stiff
+translation-bo-en-133 E 25 80 70 | butter and churn dropped, wrong last sentence
+translation-bo-en-133 F 50 88 90 | ten cups of water, no straining, last misread
+translation-bo-en-133 G 35 80 90 | "ten stars" spices, pan, last misread
+translation-bo-en-133 H 100 96 100 | clean
+translation-bo-en-133 I 98 85 100 | "an empty guest bowl should never be left" awkward
+translation-bo-en-133 J 20 60 70 | garbled star buds, simmer, last misread
+translation-bo-en-133 K 70 88 90 | poured not strained, last sentence misread
+translation-bo-en-133 L 100 88 100 | accurate; stiff passives
+translation-bo-en-133 M 92 95 100 | steep not boil, strain dropped
+translation-bo-en-133 N 70 88 90 | strain dropped, last sentence misread
+translation-bo-en-133 O 100 98 100 | clean
+translation-bo-en-133 P 75 95 90 | strain dropped, last sentence misread
+translation-bo-en-133 Q 5 85 60 | milk and sugar, wrong recipe
+translation-bo-en-133 R 75 90 90 | poured not strained, last sentence misread
+translation-bo-en-133 S 80 92 90 | last sentence misread as empty bowl
+translation-bo-en-133 T 10 60 60 | juniper seeds, "mar" untranslated, wrong
+translation-bo-en-133 U 100 93 100 | clean
+translation-bo-en-133 V 100 98 100 | clean
+translation-bo-en-133 W 70 97 90 | last sentence wrong: not too hot
+translation-bo-en-133 X 0 70 30 | unrelated culture text
+translation-bo-en-133 Y 98 90 100 | "once the tea is served hot" slightly odd
+translation-bo-en-133 Z 10 70 60 | salt stars, wrong recipe
+translation-bo-en-133 AA 100 93 100 | clean; parenthetical
+translation-bo-en-133 AB 100 98 100 | clean
+translation-bo-en-133 AC 40 85 70 | bowl, sugar, customers, last misread
+translation-bo-en-133 AD 50 80 90 | ten pinches, order wrong, last misread
+translation-bo-en-133 AE 95 98 100 | poured not strained
+translation-bo-en-133 AF 80 88 90 | last sentence misread
+translation-bo-en-133 AG 95 90 100 | poured not strained; transliteration
+translation-bo-en-133 AH 100 94 100 | clean
+translation-bo-en-133 AI 0 70 30 | unrelated New Year text
+translation-bo-en-133 AJ 92 95 100 | "fresh" added, "drunk hot"
+translation-bo-en-133 AK 75 96 80 | last sentence wrong, guest dropped
+translation-bo-en-133 AL 45 90 90 | ten tea leaves, pot, stir, last misread
+translation-bo-en-133 AM 15 90 70 | five minutes, milk, cup, wrong
+translation-bo-en-133 AN 80 92 90 | last sentence misread
+translation-bo-en-133 AO 45 90 90 | soak, pot, boil, last misread
+translation-bo-en-133 AP 75 90 90 | poured not strained, last misread
+translation-bo-en-134 A 0 50 30 | unrelated garbled text
+translation-bo-en-134 B 70 96 100 | flour for onions, cheese dropped, bag
+translation-bo-en-134 C 5 80 50 | snacks, lollipops, wrong content
+translation-bo-en-134 D 75 96 100 | tsampa for onions
+translation-bo-en-134 E 100 98 100 | clean
+translation-bo-en-134 F 25 90 60 | wrong person, flour water sugar, beef
+translation-bo-en-134 G 15 92 70 | soy sauce, salt bags, beef
+translation-bo-en-134 H 65 95 100 | sugar and rice instead of cheese and onions
+translation-bo-en-134 I,S 100 98 100 | clean
+translation-bo-en-134 J 0 40 30 | garbled unrelated text
+translation-bo-en-134 K 80 97 100 | potatoes for onions
+translation-bo-en-134 L 100 95 100 | clean; "chura" untranslated but valid
+translation-bo-en-134 M 88 97 100 | drinking water for cheese
+translation-bo-en-134 N 45 96 100 | tea, salt, cabbages
+translation-bo-en-134 O 0 50 30 | garbled: 2 years, 10 gates
+translation-bo-en-134 P 90 96 100 | salt for cheese
+translation-bo-en-134 Q 65 94 100 | mutton, water, jar on sideboard
+translation-bo-en-134 R 85 98 100 | two cabbages instead of 2 kilos onions
+translation-bo-en-134 T 40 96 100 | rice, water, yogurt, beef
+translation-bo-en-134 U 30 85 90 | tsampa, sugar, mutton, drawer
+translation-bo-en-134 V 100 98 100 | clean
+translation-bo-en-134 W 100 98 100 | clean
+translation-bo-en-134 X 50 85 100 | potatoes, chilies, tsampa, "money box"
+translation-bo-en-134 Y 90 97 100 | counter instead of door
+translation-bo-en-134 Z 30 70 90 | mustard, water, kegs, onions for eggs
+translation-bo-en-134 AA 0 60 30 | unrelated monastery text
+translation-bo-en-134 AB 5 70 50 | mostly wrong: 2 o'clock, snacks
+translation-bo-en-134 AC 85 98 100 | two bunches of green onions
+translation-bo-en-134 AD 75 85 100 | "tsongki (a type of grain)"
+translation-bo-en-134 AE 85 97 100 | radish for onions
+translation-bo-en-134 AF 85 97 100 | tsampa for onions
+translation-bo-en-134 AG 98 90 100 | "yak beef" odd
+translation-bo-en-134 AH 55 80 100 | flour, water, ten doors
+translation-bo-en-134 AI 5 85 60 | yuan and coins, lamb
+translation-bo-en-134 AJ 0 60 30 | unrelated text
+translation-bo-en-134 AK 100 95 100 | clean; "chura" untranslated but valid
+translation-bo-en-134 AL 65 95 100 | mutton and chicken, jar on shelf
+translation-bo-en-134 AM 65 95 100 | oil, water, yak dropped, drawer
+translation-bo-en-134 AN 100 98 100 | clean
+translation-bo-en-134 AO 60 85 100 | tea leaves, onions as dried cheese
+translation-bo-en-134 AP 60 97 100 | oil, salt, flour
+translation-bo-en-135 A 50 85 90 | dumplings, momos, tsil; tense shifted
+translation-bo-en-135 B 50 90 80 | noodles, sheets, rice cakes, rice wine
+translation-bo-en-135 C 85 88 100 | droma "rice porridge" off
+translation-bo-en-135 D 75 85 95 | cooks not fries, changkol as porridge
+translation-bo-en-135 E 70 92 90 | tsampa instead of droma desi
+translation-bo-en-135 F 90 93 100 | bakes not fries
+translation-bo-en-135 G 60 92 90 | barley flour with butter tea, wrong dishes
+translation-bo-en-135 H 30 80 70 | noodles, cakes, wrong dishes, tense
+translation-bo-en-135 I 35 85 80 | fried noodles, momo, butter tea
+translation-bo-en-135 J 75 90 95 | droma misread as wheat
+translation-bo-en-135 K 80 80 95 | transliterations with wrong gloss
+translation-bo-en-135 L 0 60 30 | unrelated text
+translation-bo-en-135 M 75 85 95 | bakes, "dried wheat and rice"
+translation-bo-en-135 N 55 80 80 | frying lost, grain porridge, liquor
+translation-bo-en-135 O 35 85 70 | Eve, wrong shapes, millet
+translation-bo-en-135 P 75 90 95 | "used to", raisins for droma
+translation-bo-en-135 Q 70 85 95 | droma glossed as butter tea
+translation-bo-en-135 R 80 82 95 | "used to", wrong gloss for droma desi
+translation-bo-en-135 S 70 88 90 | twisted lost, porridge
+translation-bo-en-135 T 55 82 85 | flat dropped, rice porridge, vague drinks
+translation-bo-en-135 U 10 80 50 | invented content
+translation-bo-en-135 V 70 90 90 | past tense, tsampa
+translation-bo-en-135 W 100 96 100 | clean
+translation-bo-en-135 X 25 85 70 | noodles, dumplings, torma
+translation-bo-en-135 Y 90 92 100 | "sweet potato rice" loose gloss
+translation-bo-en-135 Z 65 85 95 | groma noodles, changkol soup
+translation-bo-en-135 AA 100 95 100 | clean
+translation-bo-en-135 AB 85 92 100 | dried cheese for droma
+translation-bo-en-135 AC 60 92 90 | tsampa and butter tea
+translation-bo-en-135 AD 78 90 95 | roasted barley flour for droma desi
+translation-bo-en-135 AE 60 92 90 | barley porridge and butter tea
+translation-bo-en-135 AF 88 85 100 | transliteration "gro-ma dre-sil" unglossed
+translation-bo-en-135 AG 100 93 100 | clean; heavy parentheticals
+translation-bo-en-135 AH 25 85 70 | noodles, bread, dumplings, past tense
+translation-bo-en-135 AI 80 92 95 | "sweet fruit" for droma desi
+translation-bo-en-135 AJ 80 85 95 | roasts, wrong gloss for groma
+translation-bo-en-135 AK 35 88 80 | noodles, dumplings, barley, wine
+translation-bo-en-135 AL 10 80 50 | Western dishes, wrong content
+translation-bo-en-135 AM 70 90 95 | roasted peas and popped rice
+translation-bo-en-135 AN 70 88 90 | tsampa, dried fruit
+translation-bo-en-135 AO 0 70 30 | unrelated text
+translation-bo-en-135 AP 75 90 95 | guthuk instead of droma desi

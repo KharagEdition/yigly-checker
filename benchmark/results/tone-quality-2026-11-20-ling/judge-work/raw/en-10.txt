@@ -1,0 +1,28 @@
+toneq-en-064 A 90 80 80 55 0 | r3 shifts "revenue mostly from Kessler" to "majority of growth"; "team expanded with the hiring" wordy; same skeleton
+toneq-en-064 B 92 82 78 60 0 | facts kept; "persisted at 3.1%" slightly odd; moderate variety
+toneq-en-064 C 90 85 75 60 0 | facts kept; "open roles persist", "principal growth driver" a bit inflated
+toneq-en-064 D 92 78 82 50 0 | clean facts; same skeleton with synonyms swapped across all three
+toneq-en-065 A 95 40 85 50 0 | barely longer; r3 is the input plus "please"; facts kept
+toneq-en-065 B 72 85 65 80 1 | r2 adds "deadline is strict" and "if you need to submit" framing; "It is important to note", "Please ensure" clichés
+toneq-en-065 C 95 45 85 55 0 | only slightly longer; r3 near copy of input
+toneq-en-065 D 95 30 85 50 0 | r2 is essentially the input; others barely longer
+toneq-en-066 A 70 75 80 65 1 | r3 drops "only" for sections 1-3; r2 adds filler opener and "before" for "by"; "deferred" fancy
+toneq-en-066 B 95 88 88 60 0 | clean; r2 close to input, modest variety
+toneq-en-066 C 75 85 88 55 1 | r3 drops "only" for sections 1-3; otherwise clean
+toneq-en-066 D 55 80 85 55 2 | r1 and r3 drop "only"; r1 drops "download"; r2 is the input
+toneq-en-067 A 95 75 70 65 0 | stiff "departure ... is scheduled for"; stock "Please note that", "Kindly"
+toneq-en-067 B 90 72 65 70 0 | "will provide pickup service" stiff and slightly shifts meaning; scheduled-departure passive
+toneq-en-067 C 95 75 68 68 0 | "Kindly ensure the visa printout is not overlooked" and "provide pickup" stiff
+toneq-en-067 D 95 72 75 35 0 | r1 and r3 near copies; r2 keeps comma splice, barely formal
+toneq-en-068 A 80 45 80 60 1 | r1 not funny, humour mild overall; r2 "tomorrow" for "next day"
+toneq-en-068 B 75 75 70 85 1 | genuinely light; r3 "tomorrow" for next day, "picks you up at" phone number; dash
+toneq-en-068 C 92 45 82 60 0 | r1 not funny; r2/r3 humour very mild
+toneq-en-068 D 100 5 85 25 0 | no humour at all; three near copies of input
+toneq-en-069 A 98 30 75 35 0 | r1 identical to input; "remains", "we are aware" not simpler; comma splice kept
+toneq-en-069 B 95 85 88 65 0 | clean; short plain sentences, all facts kept
+toneq-en-069 C 92 80 85 70 0 | clean; r2 close to input; "phone sideways" fine simplification
+toneq-en-069 D 98 40 75 30 0 | r3 identical to input, r2 near copy; little simplification
+toneq-en-070 A 55 85 75 60 2 | r1 and r2 drop "we know"; r3 "still aware of the issue" awkward
+toneq-en-070 B 40 88 82 60 3 | all three drop that the team knows about dark mode
+toneq-en-070 C 95 70 75 60 0 | facts kept but barely shorter; "We still know dark mode is broken" awkward
+toneq-en-070 D 40 90 85 60 3 | all three drop "we know" (known issue)

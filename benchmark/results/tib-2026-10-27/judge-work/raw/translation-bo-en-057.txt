@@ -1,0 +1,125 @@
+translation-bo-en-169 A 92 95 100 | "full tank" for extra fuel
+translation-bo-en-169 B 75 88 100 | extra fuel became moisturizer
+translation-bo-en-169 C 0 60 40 | unrelated text
+translation-bo-en-169 D 70 65 95 | garbled opening; "with the train" nonsense
+translation-bo-en-169 E 100 97 100 | clean
+translation-bo-en-169 F 85 95 100 | fuel rendered as motor oil
+translation-bo-en-169 G 98 95 100 | clean
+translation-bo-en-169 H 0 30 30 | unrelated garbled text
+translation-bo-en-169 I 100 97 100 | clean
+translation-bo-en-169 J 95 92 100 | "below minus 25" slight shift
+translation-bo-en-169 K 95 90 100 | "below minus 25" slight shift
+translation-bo-en-169 L 45 75 95 | winter lost in garbled name, minus sign lost, blankets
+translation-bo-en-169 M 95 92 100 | "below -25" slight shift
+translation-bo-en-169 N 90 92 100 | Changtang vague as northern regions; enough fuel
+translation-bo-en-169 O 88 90 100 | grasslands for Changtang; below -25
+translation-bo-en-169 P 5 80 50 | unrelated content
+translation-bo-en-169 Q 100 92 100 | clean
+translation-bo-en-169 R 25 85 90 | snow depth invented, fuel and driving lost
+translation-bo-en-169 S 100 93 100 | clean
+translation-bo-en-169 T 100 97 100 | clean
+translation-bo-en-169 U 95 90 100 | "below -25" slight shift
+translation-bo-en-169 V 100 92 100 | clean
+translation-bo-en-169 W 100 95 100 | clean
+translation-bo-en-169 X 55 85 95 | heater and snowfall invented, fuel lost
+translation-bo-en-169 Y 95 92 100 | "below minus 25" slight shift
+translation-bo-en-169 Z 0 60 40 | unrelated text
+translation-bo-en-169 AA 5 80 50 | unrelated content
+translation-bo-en-169 AB 92 93 100 | grasslands for Changtang
+translation-bo-en-169 AC 100 93 100 | clean
+translation-bo-en-169 AD 85 93 100 | "fuel for heating" shift; below -25
+translation-bo-en-169 AE 85 90 100 | "fuel for heating" shift; below minus 25
+translation-bo-en-169 AF 85 90 100 | grasslands; below; sufficient fuel
+translation-bo-en-169 AG 100 97 100 | clean
+translation-bo-en-169 AH 55 80 95 | winter garbled into name; snow chains for fuel
+translation-bo-en-169 AI 0 60 40 | unrelated text
+translation-bo-en-169 AJ 100 97 100 | clean
+translation-bo-en-169 AK 95 95 100 | "around" added
+translation-bo-en-169 AL 75 93 100 | fuel became lip balm
+translation-bo-en-169 AM 100 90 100 | clean, slightly stiff
+translation-bo-en-169 AN 90 92 100 | below -25; "enough fuel"
+translation-bo-en-169 AO 55 80 95 | place and night lost; fuel to warm car
+translation-bo-en-169 AP 95 92 100 | "below -25" slight shift
+translation-bo-en-170 A 100 88 100 | clunky "assistance for seeds"
+translation-bo-en-170 B 95 93 100 | destroyed for flattened
+translation-bo-en-170 C 30 75 90 | yesterday, rapeseed, barley lost; clear skies invented
+translation-bo-en-170 D 55 92 100 | rainstorm not hail; rapeseed and barley lost
+translation-bo-en-170 E 10 80 80 | yellow sand invented
+translation-bo-en-170 F 100 95 100 | clean
+translation-bo-en-170 G 82 93 100 | rapeseed rendered as corn
+translation-bo-en-170 H 55 88 100 | barley became livestock
+translation-bo-en-170 I 0 60 40 | unrelated text
+translation-bo-en-170 J 0 70 40 | unrelated text
+translation-bo-en-170 K 95 93 100 | evening for afternoon
+translation-bo-en-170 L 60 93 100 | crops for rapeseed; people for barley
+translation-bo-en-170 M 35 90 95 | thunderstorm, crops unharmed; seeds lost
+translation-bo-en-170 N 100 97 100 | clean
+translation-bo-en-170 O 0 40 30 | unrelated garbled text
+translation-bo-en-170 P 100 95 100 | clean
+translation-bo-en-170 Q 82 95 100 | rapeseed rendered as buckwheat
+translation-bo-en-170 R 98 88 100 | parenthetical gloss clunky
+translation-bo-en-170 S 0 40 30 | unrelated garbled text
+translation-bo-en-170 T 15 60 60 | mostly wrong; planting and peas invented
+translation-bo-en-170 U 100 95 100 | clean
+translation-bo-en-170 V 65 93 100 | crops for rapeseed; barley dropped
+translation-bo-en-170 W 60 85 100 | evening; barley became houses
+translation-bo-en-170 X 50 92 100 | barley crushed, peas spared: crops swapped
+translation-bo-en-170 Y 20 80 80 | snowfall last winter; mostly wrong
+translation-bo-en-170 Z 60 93 100 | crops for rapeseed; people for barley
+translation-bo-en-170 AA 85 93 100 | "day before yesterday" wrong
+translation-bo-en-170 AB 35 92 100 | rain, today, seeds washed away
+translation-bo-en-170 AC 82 95 100 | rapeseed rendered as corn
+translation-bo-en-170 AD 95 85 100 | "reseeding seeds" redundant
+translation-bo-en-170 AE 60 88 100 | crops; barley dropped; replant the seeds
+translation-bo-en-170 AF 95 95 100 | destroyed for flattened
+translation-bo-en-170 AG 82 93 100 | rapeseed rendered as sesame
+translation-bo-en-170 AH 50 85 100 | barley flattened, contradiction about crops
+translation-bo-en-170 AI 55 90 100 | young shoots; rice for barley
+translation-bo-en-170 AJ 95 93 100 | evening for afternoon
+translation-bo-en-170 AK 45 88 100 | evening; barley flattened, crops contradiction
+translation-bo-en-170 AL 45 92 100 | today, crops, houses for barley
+translation-bo-en-170 AM 95 95 100 | destroyed for flattened
+translation-bo-en-170 AN 0 25 30 | unrelated garbled text
+translation-bo-en-170 AO 45 92 100 | rain not hail; crops; barley dropped
+translation-bo-en-170 AP 75 93 100 | rapeseed dropped as "fields"
+translation-bo-en-171 A 20 75 70 | mostly wrong: day 48, students, houses flooded
+translation-bo-en-171 B 88 95 100 | "on foot" dropped; Tsangpo as name
+translation-bo-en-171 C 30 60 80 | "48 zho" garble; houses collapsed; warning lost
+translation-bo-en-171 D 98 95 100 | clean
+translation-bo-en-171 E 70 93 100 | stranded for moved; warning changed
+translation-bo-en-171 F 98 97 85 | "please" dropped in warning
+translation-bo-en-171 G 100 97 100 | clean
+translation-bo-en-171 H 75 90 90 | final warning mistranslated
+translation-bo-en-171 I 0 20 20 | garbled unrelated text
+translation-bo-en-171 J 100 97 100 | clean
+translation-bo-en-171 K 100 97 100 | clean
+translation-bo-en-171 L 100 97 100 | clean
+translation-bo-en-171 M 100 97 100 | clean
+translation-bo-en-171 N 60 92 85 | city, temples; warning became overflow
+translation-bo-en-171 O 92 97 100 | "on foot" dropped
+translation-bo-en-171 P 98 97 100 | clean
+translation-bo-en-171 Q 100 97 100 | clean
+translation-bo-en-171 R 100 95 100 | clean
+translation-bo-en-171 S 100 97 100 | clean
+translation-bo-en-171 T 95 85 100 | "Gtsangpo River" transliteration awkward
+translation-bo-en-171 U 100 97 85 | "please" dropped in warning
+translation-bo-en-171 V 100 97 100 | clean
+translation-bo-en-171 W 75 93 100 | property damage for livestock; on foot dropped
+translation-bo-en-171 X 70 93 100 | belongings for livestock; town; on foot dropped
+translation-bo-en-171 Y 100 97 85 | "please" dropped in warning
+translation-bo-en-171 Z 82 85 95 | "major disasters" for deaths; on foot dropped
+translation-bo-en-171 AA 100 97 100 | clean
+translation-bo-en-171 AB 100 97 85 | "please" dropped in warning
+translation-bo-en-171 AC 100 97 100 | clean
+translation-bo-en-171 AD 0 70 40 | unrelated water-pipe text
+translation-bo-en-171 AE 0 20 20 | garbled unrelated text
+translation-bo-en-171 AF 100 97 100 | clean
+translation-bo-en-171 AG 75 85 90 | final warning reversed into "help cross"
+translation-bo-en-171 AH 75 90 85 | final warning mistranslated
+translation-bo-en-171 AI 50 88 90 | 48 mm, property damage, warning wrong
+translation-bo-en-171 AJ 75 95 85 | final warning mistranslated
+translation-bo-en-171 AK 50 85 80 | houses damaged, warning lost, fields invented
+translation-bo-en-171 AL 5 50 40 | mostly unrelated
+translation-bo-en-171 AM 100 97 100 | clean
+translation-bo-en-171 AN 100 97 100 | clean
+translation-bo-en-171 AO 98 97 100 | clean, "flash" slight addition

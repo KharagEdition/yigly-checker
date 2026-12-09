@@ -32,7 +32,60 @@ data class GrammarCheckResponse(
     val suggestions: List<String> = emptyList(),
 
     @SerializedName("meta")
-    val meta: AiMeta? = null
+    val meta: AiMeta? = null,
+
+    /** Who answered: "rules" when only the grammar rules did (no model). Older servers leave it out. */
+    @SerializedName("engine")
+    val engine: String? = null,
+
+    /** "rules": the AI was down and the server answered with its grammar rules instead (no words charged). */
+    @SerializedName("fallback")
+    val fallback: String? = null,
+
+    /**
+     * With `fallback: "rules"` when the rules answered because Premium's fair-use limit is reached
+     * (not because the AI is down): AI is back at [FairUseInfo.resetAt].
+     */
+    @SerializedName("fairUse")
+    val fairUse: FairUseInfo? = null,
+
+    /**
+     * The server's possible issues (the quick check's misspelt English words, rule_id `harper:spelling`).
+     * Read only by [com.kharagedition.yiglychecker.assistant.rules.WithServerEnglish], which turns the
+     * spelling ones into [spellingIssues].
+     */
+    @SerializedName("possibleIssues")
+    val possibleIssues: List<QuickPossibleIssue>? = null,
+
+    /**
+     * Misspelt English words the on-device rules found (assistant/rules/DeviceRules.kt): the user picks
+     * one of up to three options, never a one-click fix. Set on the device only, never read from or
+     * sent to the server (transient: Gson skips it, so a parsed answer has null).
+     */
+    @Transient
+    val spellingIssues: List<QuickPossibleIssue>? = null
+) {
+    /** When AI is back (ISO), if this rules answer came because Premium's fair-use limit is reached. */
+    val fairUseUntil: String? get() = fairUse?.takeIf { it.limited }?.resetAt?.takeIf { it.isNotBlank() }
+
+    /**
+     * The AI did not read this text: the server's rules answered because the AI was down. Shown like
+     * the on-device rules' fixes, and the text stays unchecked so the next check asks the AI again.
+     */
+    val isRulesFallback: Boolean get() = fallback == RULES || engine == RULES
+
+    companion object {
+        const val RULES = "rules"
+    }
+}
+
+/** `data.fairUse` of a rules answer past Premium's fair-use limit (owner's request 2026-11-26). */
+data class FairUseInfo(
+    @SerializedName("limited")
+    val limited: Boolean = false,
+    /** When AI is back (ISO 8601, UTC). */
+    @SerializedName("resetAt")
+    val resetAt: String? = null
 )
 
 /**

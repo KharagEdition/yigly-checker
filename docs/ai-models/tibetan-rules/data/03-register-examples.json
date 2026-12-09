@@ -1,0 +1,306 @@
+{
+  "_about": "Register examples for the 'rewrite in tone' feature. Same meaning in six styles. simple = everyday words, short, colloquial-standard endings, basic courtesy kept; standard = neutral written MST; formal = full honorific/humilific, polite letter or official endings (ཞུ, ལགས, རོགས་ཞུ); academic = literary/classical style (slar bsdu endings སོ/ངོ, ཞེས, སྟེ, ཅིང, བདག); shorter / longer = standard register, different length. confidence: medium = I believe natural and correct; low = plausible but needs native review. ALL items need native review before use as references or tests.",
+  "sets": [
+    {
+      "id": "REG-01",
+      "meaning": "Please come to the meeting tomorrow.",
+      "variants": {
+        "simple": {
+          "bo": "སང་ཉིན་ཚོགས་འདུར་ཡོང་རོགས།",
+          "en": "Please come to the meeting tomorrow.",
+          "confidence": "medium",
+          "note": "plain verb; fine to a peer or junior"
+        },
+        "standard": {
+          "bo": "སང་ཉིན་ཚོགས་འདུར་ཕེབས་རོགས་གནང་།",
+          "en": "Please come to the meeting tomorrow.",
+          "confidence": "medium",
+          "note": "ཕེབས + རོགས་གནང is the normal polite request to any adult"
+        },
+        "formal": {
+          "bo": "སང་ཉིན་གྱི་ཚོགས་འདུ་ལ་ཞབས་འཛུགས་གནང་རོགས་ཞུ།",
+          "en": "We respectfully request that you attend tomorrow's meeting.",
+          "confidence": "medium"
+        },
+        "academic": {
+          "bo": "སང་ཉིན་གྱི་ཚོགས་འདུར་ཕེབས་པར་ཞུ་བ་ལགས་སོ།",
+          "en": "It is requested that you come to tomorrow's assembly.",
+          "confidence": "low"
+        },
+        "shorter": {
+          "bo": "སང་ཉིན་ཚོགས་འདུར་ཕེབས་རོགས།",
+          "en": "Please come to the meeting tomorrow.",
+          "confidence": "medium"
+        },
+        "longer": {
+          "bo": "སང་ཉིན་སྔ་དྲོ་ཆུ་ཚོད་དགུ་པར་སློབ་གྲྭའི་ཚོགས་ཁང་དུ་ཚོགས་འདུ་ཞིག་འཚོགས་རྒྱུ་ཡིན་པས། ཁྱེད་རང་ཡང་ཕེབས་རོགས་གནང་།",
+          "en": "A meeting will be held tomorrow at nine in the morning in the school hall, so please come too.",
+          "confidence": "medium"
+        }
+      }
+    },
+    {
+      "id": "REG-02",
+      "meaning": "The teacher is reading a book.",
+      "variants": {
+        "simple": {
+          "bo": "རྒན་ལགས་དེབ་ཀློག་གི་འདུག",
+          "en": "The teacher is reading a book.",
+          "confidence": "medium",
+          "note": "no shad after final ག (PUNCT-03)"
+        },
+        "standard": {
+          "bo": "དགེ་རྒན་གྱིས་དཔེ་ཆ་ཀློག་གནང་གི་འདུག",
+          "en": "The teacher is reading a book.",
+          "confidence": "medium"
+        },
+        "formal": {
+          "bo": "དགེ་རྒན་ལགས་ཀྱིས་ཕྱག་དཔེ་གཟིགས་ཀྱི་འདུག",
+          "en": "The (respected) teacher is reading a book.",
+          "confidence": "medium"
+        },
+        "academic": {
+          "bo": "དགེ་རྒན་གྱིས་ཕྱག་དཔེ་གཟིགས་བཞིན་པ་ལགས་སོ།",
+          "en": "The teacher is engaged in reading a book.",
+          "confidence": "low"
+        },
+        "shorter": {
+          "bo": "རྒན་ལགས་ཕྱག་དཔེ་གཟིགས་ཀྱི་འདུག",
+          "en": "The teacher is reading.",
+          "confidence": "medium"
+        },
+        "longer": {
+          "bo": "དགེ་རྒན་ལགས་དཔེ་མཛོད་ཁང་ནང་བཞུགས་ནས་བོད་ཀྱི་ལོ་རྒྱུས་སྐོར་གྱི་ཕྱག་དཔེ་ཞིག་གཟིགས་ཀྱི་འདུག",
+          "en": "The teacher is sitting in the library reading a book about Tibetan history.",
+          "confidence": "medium"
+        }
+      }
+    },
+    {
+      "id": "REG-03",
+      "meaning": "The lama said he will teach tomorrow.",
+      "variants": {
+        "simple": {
+          "bo": "བླ་མས་སང་ཉིན་ཆོས་གསུང་གི་ཡིན་གསུངས།",
+          "en": "The lama said he will teach tomorrow.",
+          "confidence": "low",
+          "note": "indirect speech: reporter honours the lama. In a DIRECT quote the lama's own words stay plain: «ང་སང་ཉིན་ཆོས་བཤད་ཀྱི་ཡིན»"
+        },
+        "standard": {
+          "bo": "བླ་མས་སང་ཉིན་ཆོས་གསུང་རྒྱུ་ཡིན་ཞེས་གསུངས་སོང་།",
+          "en": "The lama said that he will give teachings tomorrow.",
+          "confidence": "medium"
+        },
+        "formal": {
+          "bo": "བླ་མ་མཆོག་གིས་སང་ཉིན་གསུང་ཆོས་སྩལ་རྒྱུ་ཡིན་པའི་བཀའ་གནང་བྱུང་།",
+          "en": "The venerable lama graciously announced that he will bestow teachings tomorrow.",
+          "confidence": "low"
+        },
+        "academic": {
+          "bo": "བླ་མས་སང་ཉིན་ཆོས་གསུང་བར་ཞལ་གྱིས་བཞེས་སོ།",
+          "en": "The lama consented to teach tomorrow.",
+          "confidence": "low",
+          "note": "ཞལ་གྱིས་བཞེས = agreed/promised (hon.), slightly different nuance"
+        },
+        "shorter": {
+          "bo": "བླ་མ་སང་ཉིན་ཆོས་གསུང་གི་རེད།",
+          "en": "The lama will teach tomorrow.",
+          "confidence": "medium"
+        },
+        "longer": {
+          "bo": "བླ་མ་ལགས་ཀྱིས་ཁ་སང་དགོང་མོ་ང་ཚོ་ལ་སང་ཉིན་སྔ་དྲོ་དགོན་པའི་འདུ་ཁང་དུ་ཆོས་གསུང་རྒྱུ་ཡིན་ཞེས་གསུངས་སོང་།",
+          "en": "Yesterday evening the lama told us that he will teach tomorrow morning in the monastery's assembly hall.",
+          "confidence": "medium"
+        }
+      }
+    },
+    {
+      "id": "REG-04",
+      "meaning": "Thank you very much for your help.",
+      "variants": {
+        "simple": {
+          "bo": "རོགས་པ་བྱས་པར་ཐུགས་རྗེ་ཆེ།",
+          "en": "Thanks for helping.",
+          "confidence": "medium"
+        },
+        "standard": {
+          "bo": "ཁྱེད་རང་གིས་རོགས་རམ་གནང་བར་ཐུགས་རྗེ་ཆེ།",
+          "en": "Thank you for your help.",
+          "confidence": "medium"
+        },
+        "formal": {
+          "bo": "ཁྱེད་ཀྱིས་རོགས་རམ་གནང་བར་བཀའ་དྲིན་ཆེ་ཞུ།",
+          "en": "I humbly thank you for the help you gave.",
+          "confidence": "medium",
+          "note": "first-person sentence with honorific words for the addressee's action: must NOT trigger HON-01"
+        },
+        "academic": {
+          "bo": "ཁྱེད་ཀྱིས་རོགས་སྐྱོར་མཛད་པའི་བཀའ་དྲིན་རྗེས་སུ་དྲན་ནོ།",
+          "en": "I remember with gratitude the kindness of your support.",
+          "confidence": "low"
+        },
+        "shorter": {
+          "bo": "ཐུགས་རྗེ་ཆེ།",
+          "en": "Thank you.",
+          "confidence": "medium"
+        },
+        "longer": {
+          "bo": "ཁྱེད་རང་ལས་ཀ་མང་པོ་ཡོད་ཀྱང་ང་ལ་ཉིན་གང་རོགས་རམ་གནང་བར་ཐུགས་རྗེ་ཧ་ཅང་ཆེ།",
+          "en": "Even though you had a lot of work, you helped me all day; thank you very much.",
+          "confidence": "medium",
+          "note": "ཁྱེད་རང་ལ་ཕྱག་ལས་མང་པོ་ཡོད་ཀྱང is the fully honorific version"
+        }
+      }
+    },
+    {
+      "id": "REG-05",
+      "meaning": "He is ill, so he will not come to work today.",
+      "variants": {
+        "simple": {
+          "bo": "ཁོ་ན་གི་འདུག་པས། དེ་རིང་ལས་ཀར་ཡོང་གི་མ་རེད།",
+          "en": "He's sick, so he won't come to work today.",
+          "confidence": "medium",
+          "note": "ན here is the VERB 'be ill' — the reason the seed pair ན→… is dangerous"
+        },
+        "standard": {
+          "bo": "ཁོང་སྐུ་ཁམས་མ་བདེ་བས་དེ་རིང་ལས་ཁུངས་སུ་ཕེབས་ཀྱི་མ་རེད།",
+          "en": "He is unwell, so he will not come to the office today.",
+          "confidence": "medium"
+        },
+        "formal": {
+          "bo": "སྐུ་ཞབས་ལགས་སྐུ་ཁམས་མ་བདེ་བའི་རྐྱེན་གྱིས་དེ་རིང་ལས་ཁུངས་སུ་ཕེབས་ཐུབ་ཀྱི་མེད་པ་ཞུ་རྒྱུ་ལགས།",
+          "en": "I respectfully inform you that, being unwell, he is unable to come to the office today.",
+          "confidence": "low"
+        },
+        "academic": {
+          "bo": "ཁོང་སྐུ་ཁམས་མི་བདེ་བའི་དབང་གིས་དེ་རིང་ལས་ཁུངས་སུ་མི་ཕེབས་སོ།",
+          "en": "Owing to ill health he does not come to the office today.",
+          "confidence": "low"
+        },
+        "shorter": {
+          "bo": "ཁོང་སྙུང་བས་དེ་རིང་མི་ཕེབས།",
+          "en": "He is ill and won't come today.",
+          "confidence": "low"
+        },
+        "longer": {
+          "bo": "ཁོང་ཁ་སང་ནས་བཟུང་སྐུ་ཁམས་མ་བདེ་བར་སྨན་ཁང་དུ་ཕེབས་ཡོད་པས། དེ་རིང་ལས་ཁུངས་སུ་ཕེབས་ཀྱི་མ་རེད། སང་ཉིན་ཕེབས་ཐུབ་ཀྱི་རེད་བསམ་གྱི་འདུག",
+          "en": "He has been unwell since yesterday and has gone to the hospital, so he will not come to the office today. I think he may be able to come tomorrow.",
+          "confidence": "low"
+        }
+      }
+    },
+    {
+      "id": "REG-06",
+      "meaning": "We visited the monastery yesterday. (first person — plain/humble, never honorific)",
+      "variants": {
+        "simple": {
+          "bo": "ང་ཚོ་ཁ་སང་དགོན་པར་ཕྱིན་པ་ཡིན།",
+          "en": "We went to the monastery yesterday.",
+          "confidence": "medium"
+        },
+        "standard": {
+          "bo": "ང་ཚོ་ཁ་སང་དགོན་པར་མཆོད་མཇལ་ལ་ཕྱིན་པ་ཡིན།",
+          "en": "Yesterday we went to the monastery on a pilgrimage visit.",
+          "confidence": "medium"
+        },
+        "formal": {
+          "bo": "ངེད་ཅག་ཁ་སང་དགོན་པར་མཆོད་མཇལ་དུ་བཅར་ནས་མཁན་པོ་མཆོག་ལ་མཇལ་ཁ་ཞུས་པ་ཡིན།",
+          "en": "Yesterday we went to the monastery and had an audience with the abbot.",
+          "confidence": "low",
+          "note": "humilific བཅར, མཇལ་ཁ་ཞུས for the writer's acts toward a respected person"
+        },
+        "academic": {
+          "bo": "བདག་ཅག་མདང་དགོན་པར་མཆོད་མཇལ་དུ་སོང་ངོ་།",
+          "en": "We went to the monastery yesterday to pay homage.",
+          "confidence": "low",
+          "note": "note ང་ + tsheg before shad (PUNCT-02)"
+        },
+        "shorter": {
+          "bo": "ཁ་སང་དགོན་པར་ཕྱིན།",
+          "en": "Went to the monastery yesterday.",
+          "confidence": "medium"
+        },
+        "longer": {
+          "bo": "ང་ཚོ་གྲོགས་པོ་ལྔ་ཁ་སང་སྔ་དྲོ་ལྷ་ས་ནས་ཐོན་ཏེ་དགོན་པར་མཆོད་མཇལ་ལ་ཕྱིན། དགོང་མོ་ཕྱིར་ལོག་པ་ཡིན།",
+          "en": "Five of us friends left Lhasa yesterday morning, visited the monastery and came back in the evening.",
+          "confidence": "medium"
+        }
+      }
+    },
+    {
+      "id": "REG-07",
+      "meaning": "The meeting will start at ten o'clock.",
+      "variants": {
+        "simple": {
+          "bo": "ཚོགས་འདུ་ཆུ་ཚོད་བཅུ་པར་འགོ་འཛུགས་ཀྱི་རེད།",
+          "en": "The meeting starts at ten.",
+          "confidence": "medium"
+        },
+        "standard": {
+          "bo": "ཚོགས་འདུ་ཆུ་ཚོད་བཅུ་པར་འགོ་འཛུགས་རྒྱུ་ཡིན།",
+          "en": "The meeting is to begin at ten o'clock.",
+          "confidence": "medium"
+        },
+        "formal": {
+          "bo": "ཚོགས་འདུ་སྔ་དྲོ་ཆུ་ཚོད་བཅུ་པར་འགོ་འཛུགས་རྒྱུ་ཡིན་པས་དུས་ཐོག་ཕེབས་རོགས་ཞུ།",
+          "en": "The meeting begins at ten; kindly arrive on time.",
+          "confidence": "low"
+        },
+        "academic": {
+          "bo": "ཚོགས་འདུ་ནི་ཆུ་ཚོད་བཅུ་པར་འགོ་འཛུགས་པར་འགྱུར་རོ།",
+          "en": "The assembly shall commence at the tenth hour.",
+          "confidence": "low"
+        },
+        "shorter": {
+          "bo": "ཚོགས་འདུ་ཆུ་ཚོད་བཅུ་པར་ཡིན།",
+          "en": "Meeting at ten.",
+          "confidence": "medium"
+        },
+        "longer": {
+          "bo": "སང་ཉིན་གྱི་ཚོགས་འདུ་དེ་སྔ་དྲོ་ཆུ་ཚོད་བཅུ་པར་ལས་ཁུངས་ཀྱི་ཚོགས་ཁང་ཆེན་མོར་འགོ་འཛུགས་ནས་ཆུ་ཚོད་གཉིས་ཙམ་འགོར་གྱི་རེད།",
+          "en": "Tomorrow's meeting will start at ten in the morning in the office's main hall and will take about two hours.",
+          "confidence": "medium"
+        }
+      }
+    },
+    {
+      "id": "REG-08",
+      "meaning": "Please read this letter and reply. (to a respected person; writer's own letter is humble, addressee's reply is honorific)",
+      "variants": {
+        "simple": {
+          "bo": "ཡི་གེ་འདི་ཀློག་ནས་ལན་གཏོང་རོགས།",
+          "en": "Read this letter and reply.",
+          "confidence": "medium",
+          "note": "plain; only to a peer/junior"
+        },
+        "standard": {
+          "bo": "ཡི་གེ་འདི་གཟིགས་ནས་ལན་གནང་རོགས།",
+          "en": "Please read this letter and reply.",
+          "confidence": "medium"
+        },
+        "formal": {
+          "bo": "ཞུ་ཡིག་འདི་གཟིགས་ནས་བཀའ་ལན་གནང་རོགས་ཞུ།",
+          "en": "Kindly read this (humble) letter and grant a reply.",
+          "confidence": "medium",
+          "note": "humilific noun for the writer's letter + honorific noun/verb for the addressee's reply"
+        },
+        "academic": {
+          "bo": "ཞུ་ཡིག་འདི་སྤྱན་ལམ་དུ་ཕུལ་ནས་བཀའ་ལན་སྩལ་བར་ཞུ།",
+          "en": "I present this letter for your perusal and request that a reply be bestowed.",
+          "confidence": "low"
+        },
+        "shorter": {
+          "bo": "ལན་གནང་རོགས།",
+          "en": "Please reply.",
+          "confidence": "medium"
+        },
+        "longer": {
+          "bo": "ང་ཚོའི་ལས་གཞིའི་སྐོར་གྱི་ཞུ་ཡིག་འདི་ཁྱེད་རང་ལ་ཕུལ་ཡོད་པས། ཐུགས་ཁོམ་སྐབས་གཟིགས་ནས་ཟླ་བ་འདིའི་མཇུག་གི་སྔོན་ལ་བཀའ་ལན་གནང་རོགས་ཞུ།",
+          "en": "I have sent you this letter about our project; when you have time please read it and reply before the end of this month.",
+          "confidence": "low",
+          "note": "ཐུགས་ཁོམ = free time (hon.), UNVERIFIED form"
+        }
+      }
+    }
+  ]
+}

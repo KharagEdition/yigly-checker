@@ -2,6 +2,7 @@ import * as admin from 'firebase-admin';
 import { firestoreDb } from '../config/firebase';
 import { AppError } from '../middleware/error.middleware';
 import logger from '../utils/logger';
+import { customerMessage } from '../utils/ai.error';
 import type { AiUsageRecord } from '../types';
 import { configRepository } from './config.repository';
 
@@ -16,7 +17,7 @@ interface BudgetCacheEntry {
   expiresAt: number;
 }
 
-const BUDGET_CACHE_TTL_MS = 30_000; // 30 seconds
+const BUDGET_CACHE_TTL_MS = 300_000; // 5 minutes
 const budgetCache = new Map<string, BudgetCacheEntry>();
 
 function invalidateBudgetCache(provider: string): void {
@@ -61,7 +62,7 @@ export const aiUsageRepository = {
 
     if (cached && cached.expiresAt > now) {
       if (cached.exceeded) {
-        throw new AppError('AI_BUDGET_EXCEEDED', 'AI limit reached from YigLy Checker server', 429);
+        throw new AppError('AI_BUDGET_EXCEEDED', customerMessage('AI_BUDGET_EXCEEDED'), 429);
       }
       return;
     }
@@ -86,7 +87,7 @@ export const aiUsageRepository = {
         budgetConsumedUsd: data.budgetConsumedUsd,
         limitUsd,
       });
-      throw new AppError('AI_BUDGET_EXCEEDED', 'AI limit reached from YigLy Checker server', 429);
+      throw new AppError('AI_BUDGET_EXCEEDED', customerMessage('AI_BUDGET_EXCEEDED'), 429);
     }
   },
 
@@ -101,6 +102,7 @@ export const aiUsageRepository = {
     inputTokens: number,
     outputTokens: number,
     costUsd: number,
+    systemTokens = 0,
   ): Promise<void> {
     const ref = firestoreDb.collection(AI_USAGE_COLLECTION).doc(provider);
 
@@ -110,13 +112,14 @@ export const aiUsageRepository = {
         totalOutputTokens: admin.firestore.FieldValue.increment(outputTokens),
         budgetConsumedUsd: admin.firestore.FieldValue.increment(costUsd),
         totalRequests: admin.firestore.FieldValue.increment(1),
+        totalSystemTokens: admin.firestore.FieldValue.increment(systemTokens),
         model,
         updatedAt: admin.firestore.FieldValue.serverTimestamp(),
       },
       { merge: true },
     );
 
-    logger.debug('AI usage recorded', { provider, model, inputTokens, outputTokens, costUsd });
+    logger.debug('AI usage recorded', { provider, model, inputTokens, outputTokens, costUsd, systemTokens });
   },
 
   /** Returns usage records for all providers (used by the admin dashboard). */

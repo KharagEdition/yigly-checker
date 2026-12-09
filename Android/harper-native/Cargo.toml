@@ -1,0 +1,25 @@
+[package]
+name = "yigly-harper"
+version = "0.1.0"
+description = "Yigly's English rule check on Android: harper-core behind a small JNI wrapper"
+edition = "2024"
+publish = false
+license = "LicenseRef-Proprietary"
+
+[lib]
+name = "yigly_harper"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# Must be the harper-core of the harper.js the web app, extension, desktop app and backend pin
+# (3.2.0): the parity fixture shared/rule-fixtures/english-basic-check.json fails otherwise.
+# Apache-2.0. Features as harper.js's "full" binary builds it (harper-wasm 3.2.0 Cargo.toml).
+harper-core = { version = "=3.2.0", default-features = false }
+jni = { version = "0.21", default-features = false }
+serde_json = "1"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = "symbols"

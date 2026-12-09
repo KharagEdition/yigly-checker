@@ -1,0 +1,93 @@
+translation-bo-en-079 A 80 95 100 | drops "even"; type vs write; language vs script fine
+translation-bo-en-079 B 100 93 100 | clean; "project goal" slightly clipped
+translation-bo-en-079 C 100 97 100 | clean
+translation-bo-en-079 D 98 97 100 | clean; "mobile phones" drops their, fine
+translation-bo-en-079 E 70 90 100 | drops project; "input methods" narrows software
+translation-bo-en-079 F 40 90 100 | children replaced by people in remote areas; phones dropped
+translation-bo-en-079 G 100 98 100 | clean
+translation-bo-en-079 H,AK 100 98 100 | clean
+translation-bo-en-079 I 95 93 100 | "also" for even, type smoothly; minor
+translation-bo-en-079 J 100 97 100 | clean
+translation-bo-en-079 K 95 95 100 | "also" for even, minor
+translation-bo-en-079 L 90 82 100 | "over the phone" wrong idiom; wordy
+translation-bo-en-079 M 95 92 100 | "as well" for even, minor
+translation-bo-en-079 N 0 40 50 | unrelated garbled content
+translation-bo-en-079 O 85 97 100 | drops "even"; type vs write
+translation-bo-en-079 P 95 92 100 | "as well" for even, minor
+translation-bo-en-079 Q 100 97 100 | clean
+translation-bo-en-079 R 95 92 100 | "as well" for even, minor
+translation-bo-en-079 S 100 97 100 | clean
+translation-bo-en-079 T 100 95 100 | clean
+translation-bo-en-079 U 35 88 100 | drops software and phones; invents young age
+translation-bo-en-079 V 5 70 50 | different meaning, invented dictionaries
+translation-bo-en-079 W 80 95 100 | drops "even"; type vs write
+translation-bo-en-079 X 90 92 100 | tools for software, "also"; minor
+translation-bo-en-079 Y 10 85 60 | publishing, materials, reading; different meaning
+translation-bo-en-079 Z 100 97 100 | clean
+translation-bo-en-079 AA 70 85 100 | project becomes software; "even children" misplaced
+translation-bo-en-079 AB 90 85 100 | "plan", "through the phone" awkward
+translation-bo-en-079 AC 100 97 100 | clean
+translation-bo-en-079 AD 100 97 100 | clean
+translation-bo-en-079 AE 100 97 100 | clean
+translation-bo-en-079 AF 95 95 100 | "also" for even, minor
+translation-bo-en-079 AG 5 20 50 | garbled, wrong meaning
+translation-bo-en-079 AH 100 97 100 | clean
+translation-bo-en-079 AI 0 85 0 | unrelated Dharma text
+translation-bo-en-079 AJ 85 93 100 | drops "even"
+translation-bo-en-079 AL 95 92 100 | "as well" for even, minor
+translation-bo-en-079 AM 100 97 100 | clean
+translation-bo-en-079 AN 85 97 100 | drops "even"
+translation-bo-en-079 AO 60 80 100 | materials for learning instead of software; wordy
+translation-bo-en-079 AP 100 97 100 | clean
+translation-bo-en-080 A 15 25 70 | literal fragment, not a question
+translation-bo-en-080 B 30 50 80 | fragment; subject and question lost
+translation-bo-en-080 C,D,O,W,AP 35 95 75 | statement with I instead of question to you
+translation-bo-en-080 E 15 30 70 | calque fragment, meaning lost
+translation-bo-en-080 F,M 30 50 75 | fragment; subject and question lost
+translation-bo-en-080 G 50 70 90 | question to you but odd "because"
+translation-bo-en-080 H,R,Y,AD 15 40 70 | calque, meaning lost
+translation-bo-en-080 I,AE 15 40 70 | calque, meaning lost
+translation-bo-en-080 J 45 80 80 | tag question but wrong subject
+translation-bo-en-080 K 0 50 50 | wrong meaning
+translation-bo-en-080 L 30 95 80 | statement, not question about reading
+translation-bo-en-080 N 10 70 60 | that morning, message; wrong
+translation-bo-en-080 P 25 95 80 | different statement
+translation-bo-en-080 Q 15 50 70 | calque, meaning lost
+translation-bo-en-080 S 35 90 75 | wrong subject, not a question
+translation-bo-en-080 T,AA 75 100 100 | question to you; present instead of past
+translation-bo-en-080 U,AC 15 30 70 | calque fragment
+translation-bo-en-080 V 0 70 50 | wrong meaning
+translation-bo-en-080 X 0 50 50 | wrong meaning
+translation-bo-en-080 Z 10 40 70 | garbled
+translation-bo-en-080 AB 10 40 70 | fragment, meaning lost
+translation-bo-en-080 AF 30 50 75 | fragment, I instead of you
+translation-bo-en-080 AG 25 90 75 | passive statement, question lost
+translation-bo-en-080 AH 0 70 50 | wrong meaning
+translation-bo-en-080 AI 30 50 75 | fragment, I instead of you
+translation-bo-en-080 AJ 25 90 80 | question but about news update, reading lost
+translation-bo-en-080 AK 0 90 0 | unrelated
+translation-bo-en-080 AL 100 100 100 | clean
+translation-bo-en-080 AM 100 100 100 | clean
+translation-bo-en-080 AN 15 80 70 | statement, reading lost
+translation-bo-en-080 AO 15 35 70 | ungrammatical fragment
+translation-bo-en-081 A,AA,AF 100 98 100 | clean
+translation-bo-en-081 B,AO 100 100 100 | clean
+translation-bo-en-081 C,I,R,V,AG 100 100 100 | clean
+translation-bo-en-081 D 0 30 0 | unrelated nonsense
+translation-bo-en-081 E,F,K,T,W,X,AP 100 100 100 | clean
+translation-bo-en-081 G 0 90 50 | unrelated
+translation-bo-en-081 H,M,Q,AE,AJ 100 98 100 | clean
+translation-bo-en-081 J 0 90 50 | unrelated
+translation-bo-en-081 L 0 85 50 | unrelated
+translation-bo-en-081 N,P,S,Z 100 98 100 | clean
+translation-bo-en-081 O 60 98 100 | "just now" instead of yesterday
+translation-bo-en-081 U 0 85 50 | unrelated
+translation-bo-en-081 Y 100 98 100 | clean
+translation-bo-en-081 AB 100 97 100 | clean
+translation-bo-en-081 AC,AI 60 98 100 | "today" instead of yesterday
+translation-bo-en-081 AD 5 85 50 | wrong meaning
+translation-bo-en-081 AH 100 95 100 | clean
+translation-bo-en-081 AK 0 90 50 | unrelated
+translation-bo-en-081 AL 0 60 50 | unrelated, slash option
+translation-bo-en-081 AM 60 95 100 | day before yesterday, wrong date
+translation-bo-en-081 AN 40 90 100 | "event" loses earthquake

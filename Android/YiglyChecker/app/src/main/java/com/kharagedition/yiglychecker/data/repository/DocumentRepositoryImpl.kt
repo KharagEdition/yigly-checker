@@ -34,13 +34,18 @@ class DocumentRepositoryImpl @Inject constructor(
 
     // ─── One-shot fetch ───────────────────────────────────────────────────────
 
+    /**
+     * The documents from the server, or the cached list when the server cannot be reached. Throws
+     * when there is neither (for example a reload right after a save cleared the cache), so a caller
+     * can keep what it shows instead of an empty list.
+     */
     override suspend fun getDocuments(): List<Document> {
         val fresh = fetchDocumentsFromApi()
         if (fresh != null) {
             prefs.cachedDocuments = fresh
             return fresh
         }
-        return prefs.cachedDocuments ?: emptyList()
+        return prefs.cachedDocuments ?: throw java.io.IOException("Could not load documents")
     }
 
     override suspend fun getDocument(id: String): Document? {
@@ -56,19 +61,14 @@ class DocumentRepositoryImpl @Inject constructor(
 
     // ─── Write operations ─────────────────────────────────────────────────────
 
-    override suspend fun saveDocument(document: Document): Result<Boolean> {
+    override suspend fun saveDocument(document: Document): Result<String> {
         return try {
             if (document.id.isEmpty()) {
                 // Create new document
-                val response = api.createDocument(
-                    CreateDocumentRequest(
-                        title = document.title,
-                        content = document.content
-                    )
-                )
+                val response = api.createDocument(CreateDocumentRequest.of(document.title, document.content))
                 if (response.isSuccessful && response.body()?.success == true) {
                     prefs.cachedDocuments = null // Invalidate cache — list will refresh on next load
-                    Result.success(true)
+                    Result.success(response.body()?.data?.document?.id.orEmpty())
                 } else {
                     Result.failure(Exception("Failed to create document: ${response.code()}"))
                 }
@@ -76,14 +76,11 @@ class DocumentRepositoryImpl @Inject constructor(
                 // Update existing document
                 val response = api.updateDocument(
                     id = document.id,
-                    request = UpdateDocumentRequest(
-                        title = document.title,
-                        content = document.content
-                    )
+                    request = UpdateDocumentRequest.of(document.title, document.content)
                 )
                 if (response.isSuccessful) {
                     prefs.cachedDocuments = null // Invalidate cache
-                    Result.success(true)
+                    Result.success(document.id)
                 } else {
                     Result.failure(Exception("Failed to update document: ${response.code()}"))
                 }
@@ -97,10 +94,7 @@ class DocumentRepositoryImpl @Inject constructor(
         return try {
             val response = api.updateDocument(
                 id = document.id,
-                request = UpdateDocumentRequest(
-                    title = document.title,
-                    content = document.content
-                )
+                request = UpdateDocumentRequest.of(document.title, document.content)
             )
             if (response.isSuccessful) {
                 prefs.cachedDocuments = null // Invalidate cache

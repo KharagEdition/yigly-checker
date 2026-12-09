@@ -1,0 +1,124 @@
+translation-bo-en-208 A 93 93 100 | "winter" added, dough for noodles, pepper for chilli
+translation-bo-en-208 B 88 96 100 | title changed to warm soup, ginger dropped, pepper
+translation-bo-en-208 C 40 92 100 | tripe, onions for potatoes, ginger for noodles
+translation-bo-en-208 D 50 90 100 | carrots, celery, cabbage; potatoes and noodles lost
+translation-bo-en-208 E 0 25 30 | garbled nonsense
+translation-bo-en-208 F 55 85 100 | cold noodle soup, carrots, cilantro, mash
+translation-bo-en-208 G 10 85 70 | generic invented soup recipe
+translation-bo-en-208 H 85 95 100 | garlic dropped, winter added, pepper for chilli
+translation-bo-en-208 I 78 96 100 | spinach for noodles, ginger dropped
+translation-bo-en-208 J 35 90 100 | yak meat, peppercorns; potatoes, radish, noodles lost
+translation-bo-en-208 K 60 90 100 | radishes for potatoes, chickpeas for noodles
+translation-bo-en-208 L 40 85 100 | 1.2 kg, butter; potatoes and noodles lost
+translation-bo-en-208 M 20 50 70 | year-old lamb, chickens, pickles; garbled
+translation-bo-en-208 N 65 92 100 | carrot and cilantro for ginger, garlic, noodles
+translation-bo-en-208 O 45 95 100 | lentils, peas, beans; radish and noodles lost
+translation-bo-en-208 P 72 96 100 | cilantro for noodles, ginger dropped
+translation-bo-en-208 Q 93 92 100 | "pasta dough" odd; pepper for chilli
+translation-bo-en-208 R 40 85 100 | shank, turnips, fresh meat; noodles lost
+translation-bo-en-208 S 72 93 100 | dried cheese for potatoes
+translation-bo-en-208 T 5 85 50 | unrelated dumpling recipe
+translation-bo-en-208 U 92 97 100 | ginger dropped from step; pepper for chilli
+translation-bo-en-208 V 15 80 60 | offal recipe; unrelated ingredients
+translation-bo-en-208 W 96 95 100 | "fresh pasta" slightly off
+translation-bo-en-208 X 65 90 100 | carrot and coriander for ginger, garlic, noodles
+translation-bo-en-208 Y 96 96 100 | dough for noodles, minor
+translation-bo-en-208 Z 15 55 50 | pork belly, curd; garbled
+translation-bo-en-208 AA 30 90 100 | gizzards, intestines, tripe invented
+translation-bo-en-208 AB 35 85 100 | yogurt, tripe; potatoes, radish, noodles lost
+translation-bo-en-208 AC 35 75 100 | 1 pound; potatoes, radish, noodles lost
+translation-bo-en-208 AD 40 70 100 | yogurt, leeks, bread; "chop the yogurt"
+translation-bo-en-208 AE 70 95 100 | tomatoes for potatoes, garlic dropped
+translation-bo-en-208 AF 65 85 100 | curd for potatoes, fermented dough; title changed
+translation-bo-en-208 AG 40 70 100 | turnips, yogurt liquid; potatoes lost
+translation-bo-en-208 AH 0 50 30 | unrelated water offering text
+translation-bo-en-208 AI 55 60 100 | "yoghurt stomachs" garbled; two onions lost
+translation-bo-en-208 AJ 25 90 100 | shank, kidneys, beef, mushrooms
+translation-bo-en-208 AK 55 85 100 | barley for onions, noodles for potatoes
+translation-bo-en-208 AL 30 75 100 | tsampa, butter, yak cheese; mostly wrong
+translation-bo-en-208 AM 30 75 100 | turnips, yoghurt stock, barley flour
+translation-bo-en-208 AN 0 25 30 | garbled nonsense
+translation-bo-en-209 A 88 97 100 | product name lost; "over" 40,000
+translation-bo-en-209 B 85 95 100 | spelling errors for particle errors
+translation-bo-en-209 C 78 90 100 | name lost, spelling for particles, "errors in the feedback"
+translation-bo-en-209 D 85 92 100 | name lost, "errors in the feedback"
+translation-bo-en-209 E 92 97 100 | product name lost
+translation-bo-en-209 F 70 80 100 | name calqued, spelling and typos, keyboard lost
+translation-bo-en-209 G 90 96 100 | name lost; faster softened to optimized
+translation-bo-en-209 H 93 95 100 | keyboard "layout improved" instead of faster
+translation-bo-en-209 I 50 85 100 | particles, honorifics, keyboard, suggestions lost
+translation-bo-en-209 J 98 96 100 | clean
+translation-bo-en-209 K 72 85 100 | "Process", particle and honorific checks lost
+translation-bo-en-209 L 80 97 100 | 4,000 instead of 40,000; name lost
+translation-bo-en-209 M 93 95 100 | "Literary" for name
+translation-bo-en-209 N 15 85 70 | invented thanks and research tool
+translation-bo-en-209 O 95 96 100 | name generalized
+translation-bo-en-209 P 94 96 100 | name lost; otherwise clean
+translation-bo-en-209 Q 85 97 100 | typos for particle errors
+translation-bo-en-209 R 60 93 100 | punctuation, "over 40 new words", older versions
+translation-bo-en-209 S 94 96 100 | name lost; otherwise clean
+translation-bo-en-209 T 70 88 100 | Yogi, prefixes, quick launch
+translation-bo-en-209 U 5 60 50 | unrelated textbook text
+translation-bo-en-209 V 5 85 60 | unrelated guidelines text
+translation-bo-en-209 W 20 50 50 | garbled: currency, 40 terms
+translation-bo-en-209 X 80 80 100 | "Textile", "communication" odd; spelling for particles
+translation-bo-en-209 Y 82 80 100 | "support the update", "errors in your suggestions"
+translation-bo-en-209 Z 94 97 100 | name lost; otherwise clean
+translation-bo-en-209 AA 68 92 100 | name lost, typos, 4,000, bugs in program
+translation-bo-en-209 AB 72 92 100 | spelling and punctuation; honorifics, older phones lost
+translation-bo-en-209 AC 78 85 100 | Typist, typos, "respectful concordance"
+translation-bo-en-209 AD 80 97 100 | 4,000 instead of 40,000
+translation-bo-en-209 AE 15 55 50 | mostly wrong: formatting, 40 words, trial
+translation-bo-en-209 AF 85 93 100 | punctuation for particles; paragraphs merged
+translation-bo-en-209 AG 30 85 100 | text recognition, contact store; mostly wrong
+translation-bo-en-209 AH 88 97 100 | name lost, spelling for particles
+translation-bo-en-209 AI 55 90 100 | particles, honorifics, keyboard, person-read lost
+translation-bo-en-209 AJ 85 96 100 | spelling for particles; bugs or suggestions
+translation-bo-en-209 AK 65 80 100 | editing tool, "errors in the design"
+translation-bo-en-209 AL 20 80 90 | mostly invented: on-screen editing, 4,000, thanks store
+translation-bo-en-209 AM 35 70 90 | 40 characters, misalignments; checker details lost
+translation-bo-en-209 AN 98 97 100 | clean
+translation-bo-en-209 AO 93 95 100 | grammatical errors for particle errors, minor
+translation-bo-en-209 AP 0 15 20 | romanized Tibetan and garbled text
+translation-bo-en-210 A 72 95 100 | Monday, Tuesday for Saturday, county seat and townships
+translation-bo-en-210 B 80 80 100 | Dzongkhag, chiwogs untranslated; invented place names; on foot lost
+translation-bo-en-210 C 100 97 100 | clean
+translation-bo-en-210 D 88 92 100 | Monday for Tuesday; dzongkhags
+translation-bo-en-210 E 98 97 100 | clean
+translation-bo-en-210 F 100 98 100 | clean
+translation-bo-en-210 G 15 85 70 | 15th day, water level 48 feet; mostly wrong
+translation-bo-en-210 H 0 45 30 | unrelated invented text
+translation-bo-en-210 I 100 98 100 | clean
+translation-bo-en-210 J 20 75 80 | red eye sign, 48 days, monsoon; mostly wrong
+translation-bo-en-210 K 40 65 90 | red moon, muddled warning and forecast
+translation-bo-en-210 L 60 93 100 | Monday, Wednesday, landslide lost, rescuers
+translation-bo-en-210 M 85 97 100 | Monday for Tuesday; on foot lost
+translation-bo-en-210 N 98 96 100 | clean; paragraphs merged
+translation-bo-en-210 O 88 97 100 | Friday for Tuesday
+translation-bo-en-210 P 100 98 100 | clean
+translation-bo-en-210 Q 82 97 100 | Thursday for Saturday; on foot lost
+translation-bo-en-210 R 15 80 70 | dark moon, Misha Gewog, more rain; mostly wrong
+translation-bo-en-210 S 100 98 100 | clean
+translation-bo-en-210 T 100 97 100 | clean
+translation-bo-en-210 U 100 97 100 | clean
+translation-bo-en-210 V 65 96 100 | Monday, Sunday, villages; steep lost
+translation-bo-en-210 W 98 94 100 | "many people" slightly literal
+translation-bo-en-210 X 88 97 100 | Friday for Saturday
+translation-bo-en-210 Y 70 95 100 | Monday, Tuesday dry, county seat and townships
+translation-bo-en-210 Z 82 93 100 | Wednesday; "cross riverbanks"
+translation-bo-en-210 AA 78 93 100 | authorities, Thursday, riverbeds
+translation-bo-en-210 AB 88 97 100 | Friday for Saturday
+translation-bo-en-210 AC 0 50 30 | unrelated text about a king
+translation-bo-en-210 AD 70 95 100 | teachers and snacks, Thursday, on foot lost
+translation-bo-en-210 AE 30 85 90 | 4:30 pm, canal, trapped, no forecast; mostly wrong
+translation-bo-en-210 AF 82 90 100 | Thursday, rescuers; merged
+translation-bo-en-210 AG 90 98 100 | Monday for Tuesday
+translation-bo-en-210 AH 75 93 100 | Dzongthog name, Wednesday, on foot lost
+translation-bo-en-210 AI 40 90 100 | Ringsar, bridges, Damsho, forecast lost
+translation-bo-en-210 AJ 100 98 100 | clean
+translation-bo-en-210 AK 35 50 90 | Red Tiger month, bridges, garbled road and forecast
+translation-bo-en-210 AL 100 97 100 | clean
+translation-bo-en-210 AM 40 60 90 | forecast tense, Wind Day stormy, Tsangpo; garbled
+translation-bo-en-210 AN 80 80 100 | "evening of Mars" literal, authorities, riverbanks
+translation-bo-en-210 AO 88 82 100 | "the rescued", "clean river" calque
+translation-bo-en-210 AP 0 20 30 | garbled nonsense

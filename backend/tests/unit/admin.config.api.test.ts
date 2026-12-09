@@ -163,28 +163,45 @@ describe('Admin Config API', () => {
       expect(response.body.error.code).toBe('VALIDATION_ERROR');
     });
 
-    it('should pass validation errors to error handler', async () => {
-      const invalidUpdates = {
-        ai: {
-          provider: 'invalid' as any,
-          model: 'test',
-          maxTokens: 1000,
-          temperature: 0.5,
-          topP: 0.9,
-          topK: 40,
-        },
-      };
+    it('should pass repository validation errors to error handler', async () => {
+      // Passes the request schema; the repository's own checks (e.g. feature.enabled required) reject it.
+      const updates = { features: { tone: { maxLength: 1000 } } };
 
       (configRepository.update as jest.Mock).mockRejectedValue(
-        new Error('Invalid configuration: Invalid AI provider: invalid')
+        new Error('Invalid configuration: tone.enabled must be a boolean')
       );
 
       const response = await request(app)
         .patch('/admin/config')
-        .send(invalidUpdates)
+        .send(updates)
         .expect(500);
 
       expect(response.body.success).toBe(false);
+    });
+
+    // BE-21: the body is checked against a schema before anything is stored.
+    it.each([
+      ['an unknown AI provider', { ai: { provider: 'invalid' } }],
+      ['an unknown top-level key', { maintenance: true }],
+      ['an unknown nested key', { limits: { userDailyQuota: 10, typo: 1 } }],
+      ['a string word limit', { wordLimits: { free: { words: '5000' } } }],
+      ['a negative word limit', { wordLimits: { starter: { words: -1 } } }],
+      ['an unknown plan', { wordLimits: { gold: { words: 10 } } }],
+      ['a bad period', { wordLimits: { free: { period: 'week' } } }],
+    ])('rejects %s with 422 and stores nothing', async (_label, body) => {
+      const response = await request(app).patch('/admin/config').send(body).expect(422);
+
+      expect(response.body.error.code).toBe('VALIDATION_ERROR');
+      expect(configRepository.update).not.toHaveBeenCalled();
+    });
+
+    it('accepts a valid word-limit change', async () => {
+      (configRepository.update as jest.Mock).mockResolvedValue({});
+      const updates = { wordLimits: { free: { words: 4000, maxChars: 400 }, premium: { words: null } } };
+
+      await request(app).patch('/admin/config').send(updates).expect(200);
+
+      expect(configRepository.update).toHaveBeenCalledWith(updates, 'admin');
     });
   });
 

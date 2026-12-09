@@ -1,5 +1,10 @@
-name: Deploy Backend to Cloud Run
+name: Deploy Backend
 
+# Deploys automatically on every push to main that changes the backend or this pipeline.
+# A commit that leaves the Docker image unchanged (tests, docs, this file) still runs, but the
+# release step is a no-op and the smoke test just re-checks the live app.
+# Manual deploy: Actions → Deploy Backend → Run workflow on main. The deploy guard refuses any
+# other branch and any commit that did not come from a merged, gate-approved pull request.
 on:
   push:
     branches:
@@ -7,81 +12,147 @@ on:
     paths:
       - "backend/**"
       - ".github/workflows/deploy-backend.yml"
+      - ".github/scripts/heroku.sh"
+  # Pull requests are tested by pr-gate.yml (same typecheck, lint and unit tests).
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 env:
-  REGION: asia-south1
-  SERVICE: yiglychecker-api
-  REGISTRY: asia-south1-docker.pkg.dev
+  HEROKU_APP: ${{ vars.HEROKU_APP_NAME }}
+  IMAGE: registry.heroku.com/${{ vars.HEROKU_APP_NAME }}/web
 
 jobs:
-  deploy:
-    name: Build & Deploy
+  guard:
+    name: Deploy guard
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Stand-in for branch protection (needs GitHub Team on a private repo): only a commit merged
+    # into main from a pull request whose PR Gate and PR Rules passed may deploy. See the script.
     permissions:
       contents: read
-      id-token: write
+      pull-requests: read
+      checks: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - name: Only merged, gate-approved commits reach production
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          REF: ${{ github.ref }}
+        run: bash .github/scripts/deploy-guard.sh
+
+  test:
+    name: Typecheck, Lint & Unit Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # A newer push cancels tests that are still running; the deploy job below is never cancelled.
+    concurrency:
+      group: backend-test-${{ github.ref }}
+      cancel-in-progress: true
+    defaults:
+      run:
+        working-directory: backend
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
-      - name: Authenticate to Google Cloud
-        uses: google-github-actions/auth@v2
+      - name: Setup Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
-          credentials_json: ${{ secrets.GCP_SA_KEY }}
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
 
-      - name: Set up Cloud SDK
-        uses: google-github-actions/setup-gcloud@v2
+      - name: Install dependencies
+        run: npm ci
 
-      - name: Configure Docker for Artifact Registry
-        run: gcloud auth configure-docker ${{ env.REGISTRY }} --quiet
+      - name: Typecheck
+        run: npm run typecheck
 
-      - name: Build and Push Docker image
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit tests
+        run: npm test -- --ci tests/unit
+
+  deploy:
+    name: Build & Deploy → Heroku
+    needs: [test, guard]
+    # Belt and braces with the guard: production deploys only ever run from main (audit CI-2).
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    # One backend deploy at a time, never cancelled mid-release. GitHub keeps only the newest
+    # pending run, so the latest commit still wins.
+    concurrency:
+      group: backend-deploy
+      cancel-in-progress: false
+    env:
+      HEROKU_API_KEY: ${{ secrets.HEROKU_API_KEY }}
+
+    steps:
+      - name: Check GitHub settings
+        run: |
+          [ -n "$HEROKU_APP" ] || { echo "::error::Repository variable HEROKU_APP_NAME is not set"; exit 1; }
+          [ -n "$HEROKU_API_KEY" ] || { echo "::error::Secret HEROKU_API_KEY is not set"; exit 1; }
+
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+
+      # Fails before anything is built or changed if the app or its config vars aren't ready.
+      - name: Preflight (Heroku app & config vars)
+        run: bash .github/scripts/heroku.sh preflight
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+
+      - name: Log in to Heroku Container Registry
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
+        with:
+          registry: registry.heroku.com
+          username: _
+          password: ${{ secrets.HEROKU_API_KEY }}
+
+      # Heroku's registry only accepts Docker v2 schema 2 manifests:
+      # no OCI media types, no provenance/SBOM attestations, single platform.
+      - name: Build and push image
+        id: build
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+        with:
+          context: ./backend
+          platforms: linux/amd64
+          tags: ${{ env.IMAGE }}
+          outputs: type=registry,oci-mediatypes=false
+          provenance: false
+          sbom: false
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,mode=max,scope=backend
+
+      - name: Resolve image ID
+        id: image
         env:
-          GCP_PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
-        run: |
-          PROJECT=$(echo "$GCP_PROJECT_ID" | tr -d '[:space:]')
-          IMAGE="${{ env.REGISTRY }}/${PROJECT}/yiglychecker/${{ env.SERVICE }}"
-          docker build -t "${IMAGE}:${{ github.sha }}" -t "${IMAGE}:latest" ./backend
-          docker push "${IMAGE}:${{ github.sha }}"
-          docker push "${IMAGE}:latest"
+          IMAGE_REF: ${{ env.IMAGE }}@${{ steps.build.outputs.digest }}
+        run: echo "id=$(bash .github/scripts/heroku.sh image-id)" >> "$GITHUB_OUTPUT"
 
-      - name: Deploy to Cloud Run
+      # Runs the pushed image on the runner with the app's real Heroku config vars,
+      # so a bad config or credential fails here instead of taking production down.
+      - name: Boot test with production config
         env:
-          GCP_PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
-        run: |
-          PROJECT=$(echo "$GCP_PROJECT_ID" | tr -d '[:space:]')
-          IMAGE="${{ env.REGISTRY }}/${PROJECT}/yiglychecker/${{ env.SERVICE }}"
+          IMAGE_REF: ${{ env.IMAGE }}@${{ steps.build.outputs.digest }}
+        run: bash .github/scripts/heroku.sh boot-test
 
-          # Import and trim secrets to remove trailing newlines/spaces
-          # GitHub Secrets often include trailing newlines which break API keys
-          JWT_SECRET=$(echo "${{ secrets.JWT_SECRET }}" | tr -d '\n\r ')
-          GEMINI_API_KEY=$(echo "${{ secrets.GEMINI_API_KEY }}" | tr -d '\n\r ')
-          OPENAI_API_KEY=$(echo "${{ secrets.OPENAI_API_KEY }}" | tr -d '\n\r ')
-          NEW_RELIC_LICENSE_KEY=$(echo "${{ secrets.NEW_RELIC_LICENSE_KEY }}" | tr -d '\n\r ')
-          NEW_RELIC_ACCOUNT_ID=$(echo "${{ secrets.NEW_RELIC_ACCOUNT_ID }}" | tr -d '\n\r ')
-          FIREBASE_PROJECT_ID=$(echo "${{ secrets.FIREBASE_PROJECT_ID }}" | tr -d '\n\r ')
-          FIREBASE_CLIENT_EMAIL=$(echo "${{ secrets.FIREBASE_CLIENT_EMAIL }}" | tr -d '\n\r ')
-          FIREBASE_PRIVATE_KEY=$(echo "${{ secrets.FIREBASE_PRIVATE_KEY }}" | tr -d '\n\r ')
+      - name: Release on Heroku
+        env:
+          IMAGE_ID: ${{ steps.image.outputs.id }}
+        run: bash .github/scripts/heroku.sh release
 
-          gcloud run deploy ${{ env.SERVICE }} \
-            --image "${IMAGE}:${{ github.sha }}" \
-            --project "${PROJECT}" \
-            --region ${{ env.REGION }} \
-            --platform managed \
-            --allow-unauthenticated \
-            --min-instances 0 \
-            --max-instances 10 \
-            --cpu 1 \
-            --memory 512Mi \
-            --port 3000 \
-            --set-env-vars "NODE_ENV=production,AI_PROVIDER=gemini,GEMINI_MODEL=gemini-2.5-flash-lite,OPENAI_MODEL=gpt-5-nano,NEW_RELIC_APP_NAME=yiglychecker-api,RATE_LIMIT_WINDOW_MS=60000,RATE_LIMIT_MAX_REQUESTS=60,SSE_RATE_LIMIT_MAX=5,CORS_ORIGINS=*,JWT_ACCESS_EXPIRY=1h,JWT_REFRESH_EXPIRY=30d" \
-            --set-env-vars "JWT_SECRET=${JWT_SECRET},GEMINI_API_KEY=${GEMINI_API_KEY},OPENAI_API_KEY=${OPENAI_API_KEY},NEW_RELIC_LICENSE_KEY=${NEW_RELIC_LICENSE_KEY},NEW_RELIC_ACCOUNT_ID=${NEW_RELIC_ACCOUNT_ID},FIREBASE_PROJECT_ID=${FIREBASE_PROJECT_ID},FIREBASE_CLIENT_EMAIL=${FIREBASE_CLIENT_EMAIL},FIREBASE_PRIVATE_KEY=${FIREBASE_PRIVATE_KEY}"
+      # Cost guardrail: exactly one Eco web dyno.
+      - name: Ensure web dyno is 1 × Eco
+        run: bash .github/scripts/heroku.sh ensure-eco
 
-      - name: Show deployed URL
-        run: |
-          URL=$(gcloud run services describe ${{ env.SERVICE }} \
-            --region ${{ env.REGION }} \
-            --format 'value(status.url)')
-          echo "Deployed: $URL"
+      - name: Smoke test /health
+        run: bash .github/scripts/heroku.sh smoke-test

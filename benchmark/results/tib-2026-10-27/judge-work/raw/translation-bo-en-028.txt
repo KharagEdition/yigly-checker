@@ -1,0 +1,70 @@
+translation-bo-en-082 A,B,D,F,H,I,L,Q,R,U,V,W,AA,AB,AD,AE,AG,AH,AI,AJ,AK,AL,AP 100 100 100 | clean
+translation-bo-en-082 C 0 85 50 | unrelated Dharma text
+translation-bo-en-082 E,Y,Z,AO 100 97 100 | clean, passive fine
+translation-bo-en-082 G 15 50 80 | "after the moon", must; calque, wrong
+translation-bo-en-082 J 90 90 100 | "path" for road slightly off
+translation-bo-en-082 K 0 30 50 | garbled religious misreading
+translation-bo-en-082 M 65 70 100 | "after the month" vague, unidiomatic
+translation-bo-en-082 N 100 97 100 | clean, route fine
+translation-bo-en-082 O 90 88 100 | "path" for road slightly off
+translation-bo-en-082 P 15 50 80 | "after the moon" calque, wrong
+translation-bo-en-082 S 100 92 100 | clean, "opened up" slightly wordy
+translation-bo-en-082 T 40 60 90 | "open the gate" calque, garbled
+translation-bo-en-082 X 20 60 80 | door to next month; wrong meaning
+translation-bo-en-082 AC 75 85 100 | adds lunar; path for road
+translation-bo-en-082 AF 30 70 90 | end of month, present; wrong
+translation-bo-en-082 AM 0 90 0 | unrelated
+translation-bo-en-082 AN 0 70 50 | wrong meaning
+translation-bo-en-083 A,S,Y,AD,AI,AK 95 95 100 | businesses for merchants, fine
+translation-bo-en-083 B,AB 95 93 100 | businesses for merchants, fine
+translation-bo-en-083 C 85 95 100 | drops recently
+translation-bo-en-083 D 100 93 100 | clean
+translation-bo-en-083 E 100 95 100 | clean
+translation-bo-en-083 F,K 100 92 100 | clean, slightly wordy
+translation-bo-en-083 G 100 95 100 | clean
+translation-bo-en-083 H 100 95 100 | clean
+translation-bo-en-083 I 100 95 100 | clean
+translation-bo-en-083 J 100 95 100 | clean
+translation-bo-en-083 L 100 97 100 | clean
+translation-bo-en-083 M,Z 100 93 100 | clean
+translation-bo-en-083 N 100 97 100 | clean
+translation-bo-en-083 O,AO 100 93 100 | clean
+translation-bo-en-083 P 100 95 100 | clean
+translation-bo-en-083 Q 50 70 100 | invents rainy season and slow recovery
+translation-bo-en-083 R,AA 100 95 100 | clean
+translation-bo-en-083 T 0 90 50 | unrelated
+translation-bo-en-083 U 90 93 100 | adds "significant"
+translation-bo-en-083 V 90 93 100 | adds "great"
+translation-bo-en-083 W 100 98 100 | clean
+translation-bo-en-083 X 100 97 100 | clean
+translation-bo-en-083 AC 0 90 0 | unrelated
+translation-bo-en-083 AE 80 80 100 | drops recently; adds great; awkward
+translation-bo-en-083 AF 95 85 100 | "again and again" clumsy; businesses
+translation-bo-en-083 AG 0 70 50 | unrelated
+translation-bo-en-083 AH 95 93 100 | businesses for merchants, fine
+translation-bo-en-083 AJ 95 95 100 | "affected" slightly weak, fine
+translation-bo-en-083 AL 75 95 100 | drops recently, adds significant
+translation-bo-en-083 AM 90 95 100 | adds "significant"
+translation-bo-en-083 AN 90 93 100 | adds "significant"
+translation-bo-en-084 A,J,R,AD 100 98 100 | clean
+translation-bo-en-084 B,C,F,G,P,Q,T,U,V,AG,AM 100 100 100 | clean
+translation-bo-en-084 D 15 75 80 | royal capital, allocated; wrong meaning
+translation-bo-en-084 E 100 100 100 | clean
+translation-bo-en-084 H,Z,AA 100 97 100 | clean, proposed fine
+translation-bo-en-084 I 100 97 100 | clean
+translation-bo-en-084 K,X,AF,AH,AJ 100 100 100 | clean
+translation-bo-en-084 L 95 97 100 | clean, "plan" folded in
+translation-bo-en-084 M 10 85 80 | funding, quarantine, urban; wrong
+translation-bo-en-084 N 10 70 80 | five-storey, city, built; wrong
+translation-bo-en-084 O 100 97 100 | clean
+translation-bo-en-084 S 85 98 100 | clinics for hospitals, minor
+translation-bo-en-084 W 90 98 100 | drops announcement nuance
+translation-bo-en-084 Y 100 98 100 | clean
+translation-bo-en-084 AB 30 90 90 | says hospitals established; plan and rural lost
+translation-bo-en-084 AC 60 100 100 | urban instead of rural
+translation-bo-en-084 AE 100 97 100 | clean
+translation-bo-en-084 AI,AP 85 97 100 | clinics for hospitals, minor
+translation-bo-en-084 AK 0 90 50 | unrelated
+translation-bo-en-084 AL 30 85 90 | laid foundation, provincial capital; wrong
+translation-bo-en-084 AN 0 90 80 | abolished; opposite meaning
+translation-bo-en-084 AO 90 90 100 | "has planned" loses announced; minor

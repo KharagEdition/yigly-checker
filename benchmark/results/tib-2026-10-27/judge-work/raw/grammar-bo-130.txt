@@ -1,0 +1,118 @@
+grammar-bo-517 A 75 90 100 75 | double shad after འདུག left; needless སྔ་པོར
+grammar-bo-517 B 50 100 100 60 | shad after འདུག and final ཡིན་སོ left
+grammar-bo-517 C 50 90 100 60 | concessive ཡང and final སོ left; ང་ལ added
+grammar-bo-517 D 0 50 90 15 | no error fixed; corrupted ག྾ྭར and typo གྲགས introduced
+grammar-bo-517 E,W,Z 25 100 100 40 | only ergative fixed; three errors left
+grammar-bo-517 F 40 40 85 30 | ཀྱང turned into wrong ཅིང, Latin n in ཡིn, final སོ left
+grammar-bo-517 G 25 70 80 35 | only ergative fixed; window སྐར་ཁུང changed to door སྒོ་ཁུང
+grammar-bo-517 H 25 55 85 30 | three errors left; first sentence reworded, double shad at end
+grammar-bo-517 I 50 55 95 40 | ཡང and shad left; typos མོག་མོ, གནངས introduced
+grammar-bo-517 J,AM 75 100 100 80 | final particle ཡིན་སོ not corrected to ནོ
+grammar-bo-517 K,N,AE,AF,AI,AK,AL 0 100 100 30 | returned input unchanged
+grammar-bo-517 L 50 85 100 50 | shad and final སོ left; ང་ལ added
+grammar-bo-517 M 0 35 85 20 | no error fixed; wrong ངས on ལངས, ཞུས changed to ཟེར
+grammar-bo-517 O,AA 50 100 100 60 | concessive ཡང and final སོ left
+grammar-bo-517 P 0 15 75 10 | no error fixed; self honorifics གཟིགས, ཕེབས, wrong ངས twice
+grammar-bo-517 Q 25 75 95 30 | only ergative fixed; wrong honorific གསུངས for friend
+grammar-bo-517 R 75 90 100 75 | final སོ left; ང་ལ added
+grammar-bo-517 S 50 30 90 35 | ཡང and སོ left; self honorifics བཞེངས, གཟིགས, བཞེས
+grammar-bo-517 T 50 70 100 45 | shad and སོ left; tsheg removed after སོང
+grammar-bo-517 U 25 90 100 40 | only ergative fixed; ང་ལ added
+grammar-bo-517 V 100 90 100 95 | all fixed; needless ཟས to ཟོས
+grammar-bo-517 X 25 70 90 30 | ཡང and shad left; final garbled to ཡིན་སོང
+grammar-bo-517 Y 25 100 100 40 | only concessive fixed; three errors left
+grammar-bo-517 AB 0 75 95 25 | no error fixed; wrong ergative ངས on ལངས
+grammar-bo-517 AC 100 30 85 65 | errors fixed but many rewordings (ལས་ཁག, འབྲི, ཁོ, ཤོག, བྱུང, རེད)
+grammar-bo-517 AD 100 85 100 95 | all fixed (ཡིན། valid); needless བཟས
+grammar-bo-517 AG 25 85 100 35 | only ergative fixed; double shad at end
+grammar-bo-517 AH 100 70 95 85 | all fixed; ཞེས་བརྗོད, ཟོས, final རེད register change
+grammar-bo-517 AJ 25 60 95 35 | only final fixed; ཁོ, བཟས, བྱུང, ང་ལ edits
+grammar-bo-517 AN 100 55 100 70 | all fixed; wrong present stem བཏུང, སྔ་མོ, དཀའ་མོ
+grammar-bo-518 A 35 80 100 40 | four errors left; adds ལགས before ergative
+grammar-bo-518 B 80 70 95 60 | genitive via ཞིག་གི; final wrongly changed to ནས
+grammar-bo-518 C 95 75 95 85 | all fixed; final སོ replaced by colloquial པ་རེད
+grammar-bo-518 D,M,R 0 100 100 30 | returned input unchanged
+grammar-bo-518 E 80 40 95 55 | final ནོ left; wrong honorifics for workers and crowd
+grammar-bo-518 F 65 100 100 65 | ཐོག་དུ and final ནོ left
+grammar-bo-518 G,P 15 100 100 30 | only genitive fixed; five errors left
+grammar-bo-518 H,J,K,AH 85 100 100 80 | final particle བྱས་ནོ not corrected to སོ
+grammar-bo-518 I 85 80 95 80 | la-don dropped entirely after ཐོག
+grammar-bo-518 L,V 100 55 95 75 | all fixed; wrong honorific ཕྱག་ལས་གནང for workers
+grammar-bo-518 O 50 75 90 45 | two ergatives and final left; ལས garbled to ལུགས
+grammar-bo-518 Q 85 75 100 70 | final ནོ left; needless ergative འདིས
+grammar-bo-518 S 100 25 85 55 | all fixed; many rewordings (ཡོད, འདིས, རྒྱག, ཚོར, ཡང, བའི, སྐོར)
+grammar-bo-518 T 35 100 100 45 | only genitive and tsheg fixed
+grammar-bo-518 U 35 100 100 45 | only genitive and la-don fixed
+grammar-bo-518 W 65 95 100 60 | genitive changed to wrong གྱི; ཐོག་དུ left
+grammar-bo-518 X 0 10 40 10 | no error fixed; clause about crossing time deleted, garbled
+grammar-bo-518 Y 25 0 30 5 | text corrupted throughout with dropped letters
+grammar-bo-518 Z 50 95 100 50 | genitive, la-don, final left; double shad at end
+grammar-bo-518 AA 85 85 100 80 | final ནོ left; needless honorific གནང
+grammar-bo-518 AB 65 85 100 55 | final ནོ left; བཟོ་བ misspelling, double shad
+grammar-bo-518 AC 85 100 100 80 | la-don ཐོག་དུ not corrected, rest clean
+grammar-bo-518 AD 65 100 100 65 | ergative ལྷག་ཀྱིས and final ནོ left
+grammar-bo-518 AE 15 100 100 30 | only one ergative fixed; five errors left
+grammar-bo-518 AF 0 85 100 25 | no error fixed; dropped གྱི
+grammar-bo-518 AG 50 75 85 45 | ཐོག་དུ and ནོ left; dropped པ from བཟོ་པ
+grammar-bo-518 AI 70 10 50 25 | heavily rewritten; wrong མར, མཛད་དོ, འགྲོ, ཕྱིན་ནས
+grammar-bo-518 AJ 50 100 100 55 | both ergatives and final ནོ left
+grammar-bo-518 AK 0 40 85 15 | no error fixed; slashes inserted, typo ཚས, dropped ཞིང
+grammar-bo-518 AL 85 75 85 75 | རྫོང་དཔོན་ཀྱིས left; དགའ་པོ changed to དགའ་སྟོན
+grammar-bo-518 AM 50 100 100 55 | both ergatives and la-don left
+grammar-bo-519 A 100 75 80 80 | all fixed (ཕུལ། valid); paragraphs merged
+grammar-bo-519 B 0 80 85 20 | no error fixed; paragraphs merged
+grammar-bo-519 C 70 70 85 60 | ergative བསྟན་འཛིན and final སོ left; paragraphs merged
+grammar-bo-519 D,AA 85 100 100 80 | final particle ཕུལ་སོ not corrected to ལོ
+grammar-bo-519 E 55 100 100 55 | la-don, གུསའདུད and final left
+grammar-bo-519 F 45 60 80 45 | genitive, la-don left; wrong ཆེའི; paragraphs merged
+grammar-bo-519 G 5 0 15 5 | second paragraph deleted; གུས turned into གསུམ
+grammar-bo-519 H 85 45 70 55 | final left; ཁྱེད changed to ཁོང, paragraphs merged, double shad
+grammar-bo-519 I 85 65 90 65 | final left; བདེ་ཐུབ wrong, ཞིག added
+grammar-bo-519 J 70 100 100 70 | རིན་པོ་ཆེ་གིས and final སོ left
+grammar-bo-519 K 55 80 100 45 | three errors left; tsheg before shad after ག, double shad
+grammar-bo-519 L 85 100 100 80 | la-don གྲོང་གསེབ་དུ left; ཕུལ། valid
+grammar-bo-519 M 55 90 100 55 | genitive, la-don, final left; མཆོག་གིས valid
+grammar-bo-519 N 30 15 80 20 | four errors left; self honorific ཕེབས, tshegs dropped, rewording
+grammar-bo-519 O 85 75 100 75 | final left; ཁྱེད dropped, མཆོག added twice
+grammar-bo-519 P,R,V,X 70 100 100 70 | la-don དུ and final སོ left
+grammar-bo-519 Q 15 100 100 25 | only གུས་འདུད tsheg fixed; six errors left
+grammar-bo-519 S 85 100 100 80 | honorific ཡོང not changed to ཕེབས
+grammar-bo-519 T 45 100 100 45 | genitive, ergative, la-don, final left
+grammar-bo-519 U 30 100 100 35 | five errors left
+grammar-bo-519 W 55 90 100 50 | genitive, la-don, final left; ཁྱེད dropped
+grammar-bo-519 Y 100 70 80 75 | all fixed (བའོ valid); paragraphs merged, double shad
+grammar-bo-519 Z 100 60 80 70 | all fixed; ཚར to ཟིན, paragraphs merged, double shad
+grammar-bo-519 AB 55 90 100 45 | genitive, ergative, la-don, final left; མཆོག་གིས valid
+grammar-bo-519 AC 85 100 100 80 | la-don གྲོང་གསེབ་དུ not corrected, rest clean
+grammar-bo-519 AD 0 85 100 20 | no error fixed; stray པོ added
+grammar-bo-519 AE 0 100 100 25 | returned input unchanged
+grammar-bo-519 AF 15 80 85 20 | only tsheg fixed; paragraphs merged
+grammar-bo-519 AH 30 100 100 35 | five errors left
+grammar-bo-520 A,W,X,AC 0 100 100 30 | returned input unchanged
+grammar-bo-520 B 100 75 100 75 | all fixed; verb ending ཞུ་གི wrongly changed to གྱི
+grammar-bo-520 C 100 50 75 70 | all fixed; droma changed to tea and sweet food reworded
+grammar-bo-520 D 0 80 100 20 | no error fixed; tsheg removed in ཞུ་ཞིང་།
+grammar-bo-520 E 60 100 100 60 | ergative ཚང་མ་གིས and la-don ཁང་པ་དུ left
+grammar-bo-520 G 100 10 80 50 | all fixed but honorifics added throughout for family and public
+grammar-bo-520 H 60 70 100 55 | la-don and genitive left; needless honorific གནང twice
+grammar-bo-520 I 100 10 70 45 | fixed but heavily rewritten with honorifics, garbled phrase, tense changed
+grammar-bo-520 K 100 85 100 90 | all fixed; needless མི་མང་པོ
+grammar-bo-520 L 80 100 100 80 | genitive ལོ་གསར་ཀྱི not corrected, rest clean
+grammar-bo-520 M 40 100 100 45 | ergative, la-don, genitive left
+grammar-bo-520 N,P,U 60 100 100 60 | la-don ཁང་པ་དུ and genitive ལོ་གསར་ཀྱི left
+grammar-bo-520 O 100 75 95 85 | all fixed; respectful ཨ་མ་ལགས reduced to ཨ་མས
+grammar-bo-520 R 80 50 95 55 | la-don still wrong; wrong ergatives, ཕེབས for public
+grammar-bo-520 S 100 60 100 75 | all fixed; wrong honorific བཞེངས for family, needless གནང
+grammar-bo-520 T,AE 80 100 100 80 | la-don ཁང་པ་དུ not corrected, rest clean
+grammar-bo-520 V 60 85 100 55 | shad tsheg and la-don left; མི་མང་པོ
+grammar-bo-520 Y 0 70 95 20 | no error fixed; needless ཞལ་ཟས and གནང
+grammar-bo-520 Z 80 75 100 65 | shad tsheg left; tsheg removed in ཞུ་ཞིང་།
+grammar-bo-520 AA 0 60 95 15 | no error fixed; ཆེན་པོ, tsheg removed, wrong ཞུ་གྱི
+grammar-bo-520 AB 70 55 90 55 | ergative turned into wrong ཚང་མ་ནས; ཕེབས for public
+grammar-bo-520 AD 0 15 40 10 | no error fixed; chunk of text deleted, sentences merged
+grammar-bo-520 AF 80 40 90 50 | la-don still wrong; wrong honorifics, wrong གྱི after གནང
+grammar-bo-520 AG 100 60 100 65 | all fixed; verb endings ཞུ་གྱི, རྒྱག་གྱི wrong
+grammar-bo-520 AH 100 35 95 50 | all fixed; སྤྲད, ཚོས, འབུལ, wrong verb endings གྱི
+grammar-bo-520 AI 20 10 60 15 | garbled ཚང་མས་གིས, ཤགགཙང; la-don still wrong, many honorifics
+grammar-bo-520 AJ 40 60 95 45 | genitive, ergative, genitive left; ཕེབས for public
+grammar-bo-520 AK 60 85 100 55 | la-don and genitive left; མི་མང་པོ

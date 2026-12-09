@@ -24,6 +24,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,35 +35,66 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.lifecycle.setViewTreeViewModelStoreOwner
+import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
-import com.kharagedition.yiglychecker.presentation.assistant.FloatingAssistantButton
+import com.kharagedition.yiglychecker.assistant.PillContent
+import com.kharagedition.yiglychecker.assistant.UndoOffer
+import com.kharagedition.yiglychecker.data.local.OverlaySettings
+import com.kharagedition.yiglychecker.data.local.ThemeMode
+import com.kharagedition.yiglychecker.presentation.assistant.AssistantPill
+import com.kharagedition.yiglychecker.presentation.assistant.UndoChip
 import com.kharagedition.yiglychecker.service.utils.ButtonDefaults
 import com.kharagedition.yiglychecker.service.utils.PreferenceKeys
 import com.kharagedition.yiglychecker.service.utils.ServiceConstants
-import com.kharagedition.yiglychecker.ui.theme.YiglyCheckerTheme
+import com.kharagedition.yiglychecker.ui.theme.YiglyTheme
+import com.kharagedition.yiglychecker.ui.theme.isDarkFor
+import com.kharagedition.yiglychecker.utils.LocaleContextWrapper
 import com.kharagedition.yiglychecker.utils.withAppLocale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 /**
- * Manages the floating assistant button overlay with drag-to-dismiss support.
+ * Shows the floating pill as an overlay window. The pill rests flush against the left or right screen
+ * edge and keeps that edge as it grows (a count and a fix are wider than the plain "Y").
+ *
+ * Drag it anywhere; it snaps to the nearest edge. Drop it on the X at the bottom to turn Yigly off in
+ * the app you are in ([onDroppedOnX]).
+ *
+ * After Yigly changed the text, a small Undo / Redo chip ([undoOffer]) sits just above the pill (below
+ * it when the pill is at the top of the screen) in its own window, so the pill stays tappable.
  */
 class FloatingButtonManager(
     private val context: Context,
     private val windowManager: WindowManager,
     private val lifecycleOwner: LifecycleOwner,
     private val prefs: SharedPreferences,
-    private val onButtonClicked: () -> Unit
+    private val pillContent: StateFlow<PillContent>,
+    /** Whether the focused field has text (the pill rests smaller when it doesn't). */
+    private val hasText: StateFlow<Boolean>,
+    private val settings: StateFlow<OverlaySettings>,
+    private val themeMode: () -> ThemeMode,
+    private val onClicked: () -> Unit,
+    private val onDroppedOnX: () -> Unit,
+    private val undoOffer: StateFlow<UndoOffer?>,
+    private val onUndo: () -> Unit,
+    private val onRedo: () -> Unit,
+    /** Top of the keyboard on screen, when one is shown: the pill stays above it. */
+    private val keyboardTop: () -> Int? = { null }
 ) {
 
-    private var floatingButtonView: View? = null
+    private var view: View? = null
+    private var chipView: View? = null
+    private var chipParams: WindowManager.LayoutParams? = null
+    private var chipJob: Job? = null
     private var dismissZoneView: View? = null
-    private var buttonParams: WindowManager.LayoutParams? = null
+    private var params: WindowManager.LayoutParams? = null
     private val scope = CoroutineScope(Dispatchers.Main + Job())
 
     // Drag state
@@ -70,75 +104,47 @@ class FloatingButtonManager(
     private var initialTouchY = 0f
     private var isDragging = false
 
-    // Dismiss zone state (Compose-observable)
+    // Compose-observable state
     private val isDismissZoneVisible = mutableStateOf(false)
     private val isOverDismissZone = mutableStateOf(false)
-
-    // Side state (Compose-observable) — drives the animated corner flip
     private val isOnLeftSide = mutableStateOf(false)
 
-    // Dismiss zone geometry
-    private val dismissZoneRadiusPx by lazy {
-        (DISMISS_ZONE_RADIUS_DP * context.resources.displayMetrics.density).toInt()
+    private val density get() = context.resources.displayMetrics.density
+    private val screenWidth get() = context.resources.displayMetrics.widthPixels
+    private val screenHeight get() = context.resources.displayMetrics.heightPixels
+
+    private companion object {
+        const val DISMISS_ZONE_RADIUS_DP = 36
+        const val DISMISS_ZONE_BOTTOM_OFFSET_DP = 80
+
+        /** Space between the pill and the Undo / Redo chip. */
+        const val CHIP_GAP_DP = 6
     }
 
-    companion object {
-        private const val DISMISS_ZONE_RADIUS_DP = 36
-        private const val DISMISS_ZONE_BOTTOM_OFFSET_DP = 80
-    }
+    fun isShowing(): Boolean = view != null
 
-    /**
-     * Show the floating button
-     */
+    /** The app language the pill's strings were built with. */
+    private var builtForLanguage: String? = null
+
     fun show() {
-        if (floatingButtonView != null) {
-            Log.d(ServiceConstants.TAG, "🎈 Button already visible")
-            return
+        val language = LocaleContextWrapper.getSavedLanguage(context)
+        if (view != null) {
+            if (language == builtForLanguage) return
+            // The app language changed while the pill was up: build it again with the new strings.
+            hide()
         }
-
+        builtForLanguage = language
         try {
-            val metrics = context.resources.displayMetrics
-            val screenWidth = metrics.widthPixels
-            val screenHeight = metrics.heightPixels
+            val savedSide = prefs.getString(PreferenceKeys.BUTTON_SIDE, ButtonDefaults.SIDE_RIGHT)
+            isOnLeftSide.value = savedSide == ButtonDefaults.SIDE_LEFT
 
-            // Calculate default Y position above keyboard
-            val keyboardHeightPx =
-                (ButtonDefaults.DEFAULT_KEYBOARD_HEIGHT_DP * metrics.density).toInt()
-            val paddingPx = (ButtonDefaults.PADDING_FROM_KEYBOARD_DP * metrics.density).toInt()
-            val buttonSizePx = ButtonDefaults.WIDTH_PX
+            val keyboardHeightPx = (ButtonDefaults.DEFAULT_KEYBOARD_HEIGHT_DP * density).toInt()
+            val paddingPx = (ButtonDefaults.PADDING_FROM_KEYBOARD_DP * density).toInt()
+            val defaultY = screenHeight - keyboardHeightPx - (56 * density).toInt() - paddingPx
+            val savedY = prefs.getInt(PreferenceKeys.BUTTON_Y, defaultY)
+                .coerceIn(0, (screenHeight - 56 * density).toInt())
 
-            // Default position: just above keyboard with padding
-            val defaultY = screenHeight - keyboardHeightPx - buttonSizePx - paddingPx
-
-            Log.d(
-                ServiceConstants.TAG,
-                "📐 Screen: ${screenWidth}x${screenHeight}, Keyboard: ${keyboardHeightPx}px, Default Y: $defaultY"
-            )
-
-            // Load saved position (or use calculated default)
-            val savedY = prefs.getInt(
-                PreferenceKeys.BUTTON_Y,
-                defaultY
-            )
-            val savedSide = prefs.getString(
-                PreferenceKeys.BUTTON_SIDE,
-                ButtonDefaults.SIDE_RIGHT
-            ) ?: ButtonDefaults.SIDE_RIGHT
-
-            Log.d(ServiceConstants.TAG, "💾 Saved position: Y=$savedY, Side=$savedSide")
-
-            // Initialize side state for the composable
-            isOnLeftSide.value = (savedSide == ButtonDefaults.SIDE_LEFT)
-
-            // Calculate X position based on saved side
-            val xPos = if (savedSide == ButtonDefaults.SIDE_LEFT) {
-                ButtonDefaults.MARGIN_PX
-            } else {
-                screenWidth - buttonSizePx - ButtonDefaults.MARGIN_PX
-            }
-
-            // Create layout params
-            buttonParams = WindowManager.LayoutParams(
+            params = WindowManager.LayoutParams(
                 WindowManager.LayoutParams.WRAP_CONTENT,
                 WindowManager.LayoutParams.WRAP_CONTENT,
                 WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
@@ -148,145 +154,250 @@ class FloatingButtonManager(
                 PixelFormat.TRANSLUCENT
             ).apply {
                 gravity = Gravity.TOP or Gravity.START
-                x = xPos
+                // Until measured, park it just off the edge; the layout listener below snaps it flush.
+                x = if (isOnLeftSide.value) 0 else screenWidth
                 y = savedY
             }
 
-            initialX = buttonParams!!.x
-            initialY = buttonParams!!.y
-
-            // Get context with the app's selected locale
-            val localizedContext = context.withAppLocale()
-
-            // Create ComposeView
-            floatingButtonView = ComposeView(localizedContext).apply {
+            view = ComposeView(context.withAppLocale()).apply {
                 setViewTreeLifecycleOwner(lifecycleOwner)
-                if (lifecycleOwner is androidx.lifecycle.ViewModelStoreOwner) {
-                    setViewTreeViewModelStoreOwner(lifecycleOwner)
-                }
-                if (lifecycleOwner is androidx.savedstate.SavedStateRegistryOwner) {
-                    setViewTreeSavedStateRegistryOwner(lifecycleOwner)
-                }
+                if (lifecycleOwner is ViewModelStoreOwner) setViewTreeViewModelStoreOwner(lifecycleOwner)
+                if (lifecycleOwner is SavedStateRegistryOwner) setViewTreeSavedStateRegistryOwner(lifecycleOwner)
 
                 setContent {
-                    YiglyCheckerTheme {
-                        FloatingAssistantButton(isOnLeftSide = isOnLeftSide.value)
+                    YiglyTheme(darkTheme = isDarkFor(themeMode())) {
+                        val content by pillContent.collectAsState()
+                        val current by settings.collectAsState()
+                        val withText by hasText.collectAsState()
+                        AssistantPill(
+                            content = content,
+                            settings = current,
+                            flatSideIsRight = !isOnLeftSide.value,
+                            hasText = withText
+                        )
                     }
                 }
 
-                setOnTouchListener { _, event -> handleTouchEvent(event) }
+                setOnTouchListener { _, event -> handleTouch(event) }
+
+                // The pill changes width as its content changes; keep it flush to its edge.
+                addOnLayoutChangeListener { v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
+                    if (!isDragging && (right - left) != (oldRight - oldLeft)) anchorToEdge(v)
+                    if ((bottom - top) != (oldBottom - oldTop)) placeChip()
+                }
             }
 
-            windowManager.addView(floatingButtonView, buttonParams)
-            Log.d(
-                ServiceConstants.TAG,
-                "🎈  Floating button shown at position: x=$xPos, y=$savedY, side=$savedSide"
-            )
+            params?.let { it.y = aboveKeyboard(it.y, (56 * density).toInt()) }
+            windowManager.addView(view, params)
+
+            // The Undo / Redo chip comes and goes with the offer while the pill is shown.
+            chipJob?.cancel()
+            chipJob = scope.launch {
+                undoOffer.collect { offer -> if (offer != null) showChip() else hideChip() }
+            }
         } catch (e: Exception) {
-            Log.e(ServiceConstants.TAG, "❌ Error showing floating button", e)
+            view = null
+            Log.e(ServiceConstants.TAG, "Error showing the pill", e)
         }
     }
 
-    /**
-     * Hide the floating button
-     */
     fun hide() {
+        chipJob?.cancel()
+        chipJob = null
+        hideChip()
         hideDismissZone()
-        floatingButtonView?.let {
+        view?.let {
             try {
                 windowManager.removeView(it)
-                floatingButtonView = null
-                Log.d(ServiceConstants.TAG, "🎈 ❌ Floating button hidden")
             } catch (e: Exception) {
-                Log.e(ServiceConstants.TAG, "❌ Error hiding button", e)
+                Log.e(ServiceConstants.TAG, "Error hiding the pill", e)
+            }
+            view = null
+        }
+    }
+
+    /**
+     * Keeps the pill above the keyboard. Its saved height was picked against an estimated keyboard
+     * height, so a taller keyboard (number row, Tall setting, a keyboard with a toolbar) used to cover
+     * it or put it over the keyboard's own buttons.
+     */
+    fun fitAboveKeyboard() {
+        val v = view ?: return
+        val p = params ?: return
+        if (isDragging) return
+        val y = aboveKeyboard(p.y, if (v.height > 0) v.height else (56 * density).toInt())
+        if (y != p.y) {
+            p.y = y
+            try {
+                windowManager.updateViewLayout(v, p)
+            } catch (_: Exception) {
+            }
+            placeChip()
+        }
+    }
+
+    private fun aboveKeyboard(y: Int, pillHeight: Int): Int {
+        val top = keyboardTop() ?: return y
+        val gap = (ButtonDefaults.PADDING_FROM_KEYBOARD_DP * density).toInt()
+        val max = top - pillHeight - gap
+        return if (y > max) max.coerceAtLeast(0) else y
+    }
+
+    /** Puts the pill's flat side against the screen edge it belongs to. */
+    private fun anchorToEdge(v: View) {
+        val p = params ?: return
+        val targetX = if (isOnLeftSide.value) 0 else (screenWidth - v.width).coerceAtLeast(0)
+        if (p.x != targetX) {
+            p.x = targetX
+            try {
+                windowManager.updateViewLayout(v, p)
+            } catch (_: Exception) {
+            }
+        }
+        placeChip()
+    }
+
+    // ── Undo / Redo chip ─────────────────────────────────────────────────
+
+    private fun showChip() {
+        if (chipView != null || view == null) return
+        try {
+            chipParams = WindowManager.LayoutParams(
+                WindowManager.LayoutParams.WRAP_CONTENT,
+                WindowManager.LayoutParams.WRAP_CONTENT,
+                WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                        WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+                PixelFormat.TRANSLUCENT
+            ).apply {
+                gravity = Gravity.TOP or Gravity.START
+                x = if (isOnLeftSide.value) 0 else screenWidth
+                y = params?.y ?: 0
+            }
+            chipView = ComposeView(context.withAppLocale()).apply {
+                setViewTreeLifecycleOwner(lifecycleOwner)
+                if (lifecycleOwner is ViewModelStoreOwner) setViewTreeViewModelStoreOwner(lifecycleOwner)
+                if (lifecycleOwner is SavedStateRegistryOwner) setViewTreeSavedStateRegistryOwner(lifecycleOwner)
+                // Hidden until placed, so it never flashes on top of the pill.
+                alpha = 0f
+                setContent {
+                    YiglyTheme(darkTheme = isDarkFor(themeMode())) {
+                        val offer by undoOffer.collectAsState()
+                        val current = offer ?: return@YiglyTheme
+                        UndoChip(
+                            offer = current,
+                            flatSideIsRight = !isOnLeftSide.value,
+                            onUndo = onUndo,
+                            onRedo = onRedo
+                        )
+                    }
+                }
+                addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> placeChip() }
+            }
+            windowManager.addView(chipView, chipParams)
+        } catch (e: Exception) {
+            chipView = null
+            Log.e(ServiceConstants.TAG, "Error showing the undo chip", e)
+        }
+    }
+
+    private fun hideChip() {
+        chipView?.let {
+            try {
+                windowManager.removeView(it)
+            } catch (_: Exception) {
+            }
+        }
+        chipView = null
+        chipParams = null
+    }
+
+    /**
+     * Puts the chip on the pill's edge, just above the pill, or just below it when there is no room
+     * above. Hidden while the pill is dragged.
+     */
+    private fun placeChip() {
+        val chip = chipView ?: return
+        val cp = chipParams ?: return
+        val pill = view ?: return
+        val p = params ?: return
+        if (chip.width == 0 || chip.height == 0) return
+        val gap = (CHIP_GAP_DP * density).toInt()
+        val above = p.y - chip.height - gap
+        val targetY = if (above >= 0) above else p.y + pill.height + gap
+        val targetX = if (isOnLeftSide.value) 0 else (screenWidth - chip.width).coerceAtLeast(0)
+        chip.alpha = if (isDragging) 0f else 1f
+        if (cp.x != targetX || cp.y != targetY) {
+            cp.x = targetX
+            cp.y = targetY
+            try {
+                windowManager.updateViewLayout(chip, cp)
+            } catch (_: Exception) {
             }
         }
     }
 
-    // ── Dismiss Zone ────────────────────────────────────────────────────
+    // ── Dismiss zone (the X) ─────────────────────────────────────────────
 
-    /**
-     * Show the dismiss zone overlay at bottom-center of the screen.
-     * A translucent full-screen overlay with an "X" target circle.
-     */
     private fun showDismissZone() {
         if (dismissZoneView != null) return
-
         try {
-            val localizedContext = context.withAppLocale()
-
-            dismissZoneView = ComposeView(localizedContext).apply {
+            dismissZoneView = ComposeView(context.withAppLocale()).apply {
                 setViewTreeLifecycleOwner(lifecycleOwner)
-                if (lifecycleOwner is androidx.lifecycle.ViewModelStoreOwner) {
-                    setViewTreeViewModelStoreOwner(lifecycleOwner)
-                }
-                if (lifecycleOwner is androidx.savedstate.SavedStateRegistryOwner) {
-                    setViewTreeSavedStateRegistryOwner(lifecycleOwner)
-                }
+                if (lifecycleOwner is ViewModelStoreOwner) setViewTreeViewModelStoreOwner(lifecycleOwner)
+                if (lifecycleOwner is SavedStateRegistryOwner) setViewTreeSavedStateRegistryOwner(lifecycleOwner)
 
                 setContent {
-                    // Full-screen transparent container; only the bottom-center "X" target is visible
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.BottomCenter
-                    ) {
-                        AnimatedVisibility(
-                            visible = isDismissZoneVisible.value,
-                            enter = fadeIn(tween(200)) + scaleIn(tween(250)),
-                            exit = fadeOut(tween(150)) + scaleOut(tween(150))
-                        ) {
-                            val hovering = isOverDismissZone.value
-                            val targetSize = animateDpAsState(
-                                targetValue = if (hovering) 64.dp else 52.dp,
-                                animationSpec = tween(200),
-                                label = "dismissSize"
-                            )
-
-                            Box(
-                                modifier = Modifier
-                                    .offset(y = (-DISMISS_ZONE_BOTTOM_OFFSET_DP).dp)
-                                    .size(targetSize.value)
-                                    .shadow(
-                                        if (hovering) 12.dp else 6.dp,
-                                        CircleShape
-                                    )
-                                    .background(
-                                        color = if (hovering)
-                                            Color(0xFFFF1744)
-                                        else
-                                            Color(0xFF424242).copy(alpha = 0.85f),
-                                        shape = CircleShape
-                                    ),
-                                contentAlignment = Alignment.Center
+                    YiglyTheme(darkTheme = isDarkFor(themeMode())) {
+                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+                            AnimatedVisibility(
+                                visible = isDismissZoneVisible.value,
+                                enter = fadeIn(tween(200)) + scaleIn(tween(250)),
+                                exit = fadeOut(tween(150)) + scaleOut(tween(150))
                             ) {
-                                Icon(
-                                    imageVector = Icons.Default.Close,
-                                    contentDescription = "Dismiss",
-                                    tint = Color.White,
-                                    modifier = Modifier.size(if (hovering) 28.dp else 22.dp)
-                                )
+                                val hovering = isOverDismissZone.value
+                                val targetSize by animateDpAsState(if (hovering) 64.dp else 52.dp, tween(200), label = "xSize")
+                                Box(
+                                    modifier = Modifier
+                                        .offset(y = (-DISMISS_ZONE_BOTTOM_OFFSET_DP).dp)
+                                        .size(targetSize)
+                                        .shadow(if (hovering) 12.dp else 6.dp, CircleShape)
+                                        .background(
+                                            if (hovering) MaterialTheme.colorScheme.error
+                                            else Color(0xFF424242).copy(alpha = 0.85f),
+                                            CircleShape
+                                        ),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        Icons.Filled.Close,
+                                        contentDescription = null,
+                                        tint = Color.White,
+                                        modifier = Modifier.size(if (hovering) 28.dp else 22.dp)
+                                    )
+                                }
                             }
                         }
                     }
                 }
             }
 
-            val dismissParams = WindowManager.LayoutParams(
-                WindowManager.LayoutParams.MATCH_PARENT,
-                WindowManager.LayoutParams.MATCH_PARENT,
-                WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                        WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
-                        WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
-                PixelFormat.TRANSLUCENT
+            windowManager.addView(
+                dismissZoneView,
+                WindowManager.LayoutParams(
+                    WindowManager.LayoutParams.MATCH_PARENT,
+                    WindowManager.LayoutParams.MATCH_PARENT,
+                    WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                            WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+                            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+                    PixelFormat.TRANSLUCENT
+                )
             )
-
-            windowManager.addView(dismissZoneView, dismissParams)
             isDismissZoneVisible.value = true
-
-            Log.d(ServiceConstants.TAG, "🗑️ Dismiss zone shown")
         } catch (e: Exception) {
-            Log.e(ServiceConstants.TAG, "❌ Error showing dismiss zone", e)
+            dismissZoneView = null
+            Log.e(ServiceConstants.TAG, "Error showing the X", e)
         }
     }
 
@@ -302,34 +413,23 @@ class FloatingButtonManager(
         }
     }
 
-    /**
-     * Check if the current button position is over the dismiss zone.
-     */
     private fun isInDismissZone(rawX: Float, rawY: Float): Boolean {
-        val metrics = context.resources.displayMetrics
-        val screenWidth = metrics.widthPixels
-        val screenHeight = metrics.heightPixels
-        val bottomOffsetPx = (DISMISS_ZONE_BOTTOM_OFFSET_DP * metrics.density).toInt()
-
         val zoneCenterX = screenWidth / 2f
-        val zoneCenterY = screenHeight - bottomOffsetPx.toFloat()
-        val radius = dismissZoneRadiusPx * 1.8f // generous hit area
-
+        val zoneCenterY = screenHeight - DISMISS_ZONE_BOTTOM_OFFSET_DP * density
+        val radius = DISMISS_ZONE_RADIUS_DP * density * 1.8f // generous hit area
         val dx = rawX - zoneCenterX
         val dy = rawY - zoneCenterY
-        return (dx * dx + dy * dy) <= (radius * radius)
+        return dx * dx + dy * dy <= radius * radius
     }
 
-    // ── Touch Handling ──────────────────────────────────────────────────
+    // ── Touch ────────────────────────────────────────────────────────────
 
-    /**
-     * Handle touch events for drag, click, and dismiss-on-drop
-     */
-    private fun handleTouchEvent(event: MotionEvent): Boolean {
+    private fun handleTouch(event: MotionEvent): Boolean {
+        val p = params ?: return false
         return when (event.action) {
             MotionEvent.ACTION_DOWN -> {
-                initialX = buttonParams!!.x
-                initialY = buttonParams!!.y
+                initialX = p.x
+                initialY = p.y
                 initialTouchX = event.rawX
                 initialTouchY = event.rawY
                 isDragging = false
@@ -337,22 +437,17 @@ class FloatingButtonManager(
             }
 
             MotionEvent.ACTION_MOVE -> {
-                val deltaX = event.rawX - initialTouchX
-                val deltaY = event.rawY - initialTouchY
-
-                if (Math.abs(deltaX) > ServiceConstants.DRAG_THRESHOLD ||
-                    Math.abs(deltaY) > ServiceConstants.DRAG_THRESHOLD
-                ) {
+                val dx = event.rawX - initialTouchX
+                val dy = event.rawY - initialTouchY
+                if (Math.abs(dx) > ServiceConstants.DRAG_THRESHOLD || Math.abs(dy) > ServiceConstants.DRAG_THRESHOLD) {
                     if (!isDragging) {
                         isDragging = true
+                        chipView?.alpha = 0f
                         showDismissZone()
                     }
-                    buttonParams?.let { params ->
-                        params.x = (initialX + deltaX).toInt()
-                        params.y = (initialY + deltaY).toInt()
-                        windowManager.updateViewLayout(floatingButtonView, params)
-                    }
-                    // Update hover state
+                    p.x = (initialX + dx).toInt()
+                    p.y = (initialY + dy).toInt()
+                    view?.let { windowManager.updateViewLayout(it, p) }
                     isOverDismissZone.value = isInDismissZone(event.rawX, event.rawY)
                 }
                 true
@@ -361,20 +456,17 @@ class FloatingButtonManager(
             MotionEvent.ACTION_UP -> {
                 if (isDragging) {
                     if (isInDismissZone(event.rawX, event.rawY)) {
-                        // Dropped on dismiss zone — hide the FAB
-                        Log.d(ServiceConstants.TAG, "🗑️ Button dismissed via drag-to-remove")
                         hideDismissZone()
                         hide()
-                        // Save preference so it stays hidden until keyboard re-triggers
-                        prefs.edit().putBoolean(PreferenceKeys.SHOW_FLOATING_ASSISTANT, false)
-                            .apply()
+                        onDroppedOnX()
                     } else {
                         hideDismissZone()
                         snapToNearestSide()
                     }
+                    isDragging = false
+                    placeChip()
                 } else {
-                    Log.d(ServiceConstants.TAG, "🔘 Button clicked - Opening bottom sheet")
-                    onButtonClicked()
+                    onClicked()
                 }
                 isDragging = false
                 true
@@ -384,84 +476,36 @@ class FloatingButtonManager(
         }
     }
 
-    private val Int.dpToPx: Int
-        get() = (this * context.resources.displayMetrics.density).toInt()
-
-    /**
-     * Animate button to nearest screen edge
-     */
     private fun snapToNearestSide() {
-        try {
-            val metrics = context.resources.displayMetrics
-            val screenWidth = metrics.widthPixels
-            val screenHeight = metrics.heightPixels
+        val p = params ?: return
+        val v = view ?: return
+        val centerX = p.x + v.width / 2
+        val left = centerX < screenWidth / 2
+        val targetX = if (left) 0 else (screenWidth - v.width).coerceAtLeast(0)
+        val targetY = p.y.coerceIn(0, (screenHeight - v.height).coerceAtLeast(0))
 
-            buttonParams?.let { params ->
-                val buttonCenterX = params.x + 30.dpToPx
-                val isLeftCloser = buttonCenterX < screenWidth / 2
-                val targetX = if (isLeftCloser) {
-                    ButtonDefaults.MARGIN_PX
-                } else {
-                    screenWidth - ButtonDefaults.WIDTH_PX
-                }
-                val targetY = params.y.coerceIn(0, screenHeight - ButtonDefaults.WIDTH_PX)
-
-                scope.launch {
-                    // Update side state → triggers animated corner flip in Compose
-                    isOnLeftSide.value = isLeftCloser
-
-                    animateToPosition(params, targetX, targetY)
-                    savePosition(
-                        targetY, if (isLeftCloser) {
-                            ButtonDefaults.SIDE_LEFT
-                        } else {
-                            ButtonDefaults.SIDE_RIGHT
-                        }
-                    )
-                }
+        scope.launch {
+            isOnLeftSide.value = left // flips which corners are round, animated in Compose
+            val startX = p.x
+            val startY = p.y
+            val steps = ServiceConstants.SNAP_ANIMATION_STEPS
+            for (i in 1..steps) {
+                val t = i.toFloat() / steps
+                // Ease out, so it settles softly against the edge.
+                val eased = 1f - (1f - t) * (1f - t)
+                p.x = startX + ((targetX - startX) * eased).toInt()
+                p.y = startY + ((targetY - startY) * eased).toInt()
+                view?.let { windowManager.updateViewLayout(it, p) } ?: return@launch
+                delay(ServiceConstants.SNAP_ANIMATION_DELAY)
             }
-        } catch (e: Exception) {
-            Log.e(ServiceConstants.TAG, "❌ Error snapping to side", e)
+            p.x = targetX
+            p.y = targetY
+            view?.let { windowManager.updateViewLayout(it, p) }
+            placeChip()
+            prefs.edit()
+                .putInt(PreferenceKeys.BUTTON_Y, targetY)
+                .putString(PreferenceKeys.BUTTON_SIDE, if (left) ButtonDefaults.SIDE_LEFT else ButtonDefaults.SIDE_RIGHT)
+                .apply()
         }
-    }
-
-    /**
-     * Animate button from current position to target
-     */
-    private suspend fun animateToPosition(
-        params: WindowManager.LayoutParams,
-        targetX: Int,
-        targetY: Int
-    ) {
-        val startX = params.x
-        val startY = params.y
-        val steps = ServiceConstants.SNAP_ANIMATION_STEPS
-
-        for (i in 1..steps) {
-            val progress = i.toFloat() / steps
-            val currentX = startX + ((targetX - startX) * progress).toInt()
-            val currentY = startY + ((targetY - startY) * progress).toInt()
-
-            params.x = currentX
-            params.y = currentY
-            windowManager.updateViewLayout(floatingButtonView, params)
-            delay(ServiceConstants.SNAP_ANIMATION_DELAY)
-        }
-
-        params.x = targetX
-        params.y = targetY
-        windowManager.updateViewLayout(floatingButtonView, params)
-    }
-
-    /**
-     * Save button position to preferences
-     */
-    private fun savePosition(y: Int, side: String) {
-        prefs.edit().apply {
-            putInt(PreferenceKeys.BUTTON_Y, y)
-            putString(PreferenceKeys.BUTTON_SIDE, side)
-            apply()
-        }
-        Log.d(ServiceConstants.TAG, "📍 Button snapped to $side side at Y=$y")
     }
 }

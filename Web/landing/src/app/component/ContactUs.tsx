@@ -1,264 +1,52 @@
 "use client";
-import { useState } from "react";
+
+// Contact: email only. There is no backend for a contact form, so the old form (which only logged
+// what was typed to the browser console) became a mailto link, and the made-up phone number,
+// office address and opening hours are gone.
+
+import { useT } from "@/lib/i18n";
+import { SUPPORT_EMAIL } from "@/lib/site";
+
+export { SUPPORT_EMAIL };
 
 const ContactUs = () => {
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    subject: "",
-    message: "",
-  });
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    // Handle form submission
-    console.log("Form submitted:", formData);
-  };
-
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-  ) => {
-    setFormData({
-      ...formData,
-      [e.target.id]: e.target.value,
-    });
-  };
+  const t = useT();
+  const mailto = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(t("contact.mailSubject"))}`;
 
   return (
     <section id="contact" className="py-20 md:py-28 bg-background">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4 tracking-tight">
-            Get In Touch
-          </h2>
-          <p className="max-w-2xl mx-auto text-lg text-foreground-secondary leading-relaxed">
-            Have questions or need support? Our team is here to help you with
-            any inquiries.
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4 tracking-tight">
+          {t("contact.title")}
+        </h2>
+        <p className="max-w-2xl mx-auto text-lg text-foreground-secondary leading-relaxed mb-10">
+          {t("contact.intro")}
+        </p>
+
+        <div className="bg-surface-elevated border border-border rounded-xl p-8 shadow-md">
+          <div className="mx-auto mb-4 w-12 h-12 rounded-lg bg-primary-subtle flex items-center justify-center text-primary">
+            <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+              />
+            </svg>
+          </div>
+          <p className="text-foreground-secondary leading-relaxed mb-6">{t("contact.infoBody")}</p>
+          <a
+            href={mailto}
+            data-cta="contact_email"
+            data-cta-location="contact_section"
+            className="inline-block bg-primary text-on-primary py-3 px-6 rounded-lg hover:bg-primary-hover active:bg-primary-active transition-colors font-medium shadow-sm"
+          >
+            {t("contact.send")}
+          </a>
+          <p className="mt-4 text-foreground-secondary">
+            <a href={`mailto:${SUPPORT_EMAIL}`} className="hover:text-primary transition-colors">
+              {SUPPORT_EMAIL}
+            </a>
           </p>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 max-w-6xl mx-auto">
-          {/* Contact Information */}
-          <div className="space-y-8">
-            <div>
-              <h3 className="text-2xl font-semibold text-foreground mb-6">
-                Contact Information
-              </h3>
-              <p className="text-foreground-secondary leading-relaxed mb-8">
-                Reach out to us through any of these channels. We typically
-                respond within 24 hours.
-              </p>
-            </div>
-
-            <div className="space-y-6">
-              <div className="flex items-start group">
-                <div className="flex-shrink-0 w-12 h-12 rounded-lg bg-primary-subtle flex items-center justify-center text-primary group-hover:scale-110 transition-transform">
-                  <svg
-                    className="h-6 w-6"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth={2}
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-                    />
-                  </svg>
-                </div>
-                <div className="ml-4">
-                  <h4 className="text-base font-semibold text-foreground mb-1">
-                    Email
-                  </h4>
-                  <a
-                    href="mailto:support@yiglychecker.com"
-                    className="text-foreground-secondary hover:text-primary transition-colors"
-                  >
-                    support@yiglychecker.com
-                  </a>
-                </div>
-              </div>
-
-              <div className="flex items-start group">
-                <div className="flex-shrink-0 w-12 h-12 rounded-lg bg-primary-subtle flex items-center justify-center text-primary group-hover:scale-110 transition-transform">
-                  <svg
-                    className="h-6 w-6"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth={2}
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
-                    />
-                  </svg>
-                </div>
-                <div className="ml-4">
-                  <h4 className="text-base font-semibold text-foreground mb-1">
-                    Phone
-                  </h4>
-                  <a
-                    href="tel:+11234567890"
-                    className="text-foreground-secondary hover:text-primary transition-colors"
-                  >
-                    +1 (123) 456-7890
-                  </a>
-                </div>
-              </div>
-
-              <div className="flex items-start group">
-                <div className="flex-shrink-0 w-12 h-12 rounded-lg bg-primary-subtle flex items-center justify-center text-primary group-hover:scale-110 transition-transform">
-                  <svg
-                    className="h-6 w-6"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth={2}
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
-                    />
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
-                    />
-                  </svg>
-                </div>
-                <div className="ml-4">
-                  <h4 className="text-base font-semibold text-foreground mb-1">
-                    Office
-                  </h4>
-                  <p className="text-foreground-secondary">
-                    123 Language Street
-                    <br />
-                    Lhasa, Tibet
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Business Hours */}
-            <div className="pt-6 border-t border-border">
-              <h4 className="text-base font-semibold text-foreground mb-3">
-                Business Hours
-              </h4>
-              <div className="space-y-2 text-sm">
-                <div className="flex justify-between">
-                  <span className="text-foreground-secondary">
-                    Monday - Friday
-                  </span>
-                  <span className="text-foreground">9:00 AM - 6:00 PM</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-foreground-secondary">Saturday</span>
-                  <span className="text-foreground">10:00 AM - 4:00 PM</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-foreground-secondary">Sunday</span>
-                  <span className="text-foreground">Closed</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Contact Form */}
-          <div>
-            <form
-              onSubmit={handleSubmit}
-              className="bg-surface-elevated border border-border rounded-xl p-8 shadow-md"
-            >
-              <div className="space-y-6">
-                <div>
-                  <label
-                    className="block text-sm font-medium text-foreground mb-2"
-                    htmlFor="name"
-                  >
-                    Name <span className="text-error">*</span>
-                  </label>
-                  <input
-                    className="w-full px-4 py-3 bg-background border border-border rounded-lg text-foreground placeholder:text-foreground-tertiary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
-                    type="text"
-                    id="name"
-                    value={formData.name}
-                    onChange={handleChange}
-                    placeholder="Your full name"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label
-                    className="block text-sm font-medium text-foreground mb-2"
-                    htmlFor="email"
-                  >
-                    Email <span className="text-error">*</span>
-                  </label>
-                  <input
-                    className="w-full px-4 py-3 bg-background border border-border rounded-lg text-foreground placeholder:text-foreground-tertiary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
-                    type="email"
-                    id="email"
-                    value={formData.email}
-                    onChange={handleChange}
-                    placeholder="your.email@example.com"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label
-                    className="block text-sm font-medium text-foreground mb-2"
-                    htmlFor="subject"
-                  >
-                    Subject <span className="text-error">*</span>
-                  </label>
-                  <input
-                    className="w-full px-4 py-3 bg-background border border-border rounded-lg text-foreground placeholder:text-foreground-tertiary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
-                    type="text"
-                    id="subject"
-                    value={formData.subject}
-                    onChange={handleChange}
-                    placeholder="How can we help?"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label
-                    className="block text-sm font-medium text-foreground mb-2"
-                    htmlFor="message"
-                  >
-                    Message <span className="text-error">*</span>
-                  </label>
-                  <textarea
-                    className="w-full px-4 py-3 bg-background border border-border rounded-lg text-foreground placeholder:text-foreground-tertiary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all resize-none"
-                    id="message"
-                    rows={5}
-                    value={formData.message}
-                    onChange={handleChange}
-                    placeholder="Tell us more about your inquiry..."
-                    required
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  className="w-full bg-primary text-white py-3 px-6 rounded-lg hover:bg-primary-hover active:bg-primary-active transition-colors font-medium shadow-sm"
-                >
-                  Send Message
-                </button>
-
-                <p className="text-xs text-foreground-tertiary text-center">
-                  We&apos;ll get back to you within 24 hours
-                </p>
-              </div>
-            </form>
-          </div>
         </div>
       </div>
     </section>

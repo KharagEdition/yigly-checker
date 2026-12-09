@@ -1,0 +1,150 @@
+=== CASE toneq-en-050 | TONE funny | KIND essay
+INPUT:
+People say phones should be banned in class and I get why, they're distracting. But my maths teacher lets us use them to check answers and take photos of the board, and that helps a lot. I think the rule should be the teacher decides, not the whole school.
+CRITERIA: Light, good-natured humour that suits the situation; the message and every fact stay intact. Kind of text: essay; the rewrite must still read as that kind of text. Must keep: understands the case for banning phones (distraction); own maths teacher allows them for checking answers and photographing the board, which helps; view: each teacher should decide, not the whole school.
+--- A
+1) They say phones should be banned in class, and I see the point — they can be a real distraction. But my maths teacher actually lets us use them to check answers and snap photos of the board, and that's genuinely helpful. In my view, the call should be the teacher's, not the whole school's.
+2) Phones in class? I get why people want them banned — they're distracting. But my maths teacher lets us use them to check answers and photograph the board, and it really helps. I reckon the teacher should be the one deciding, not the whole school.
+3) People want phones banned in class, and I get it — they're distracting. But my maths teacher lets us use them to check answers and take photos of the board, and that helps a lot. I think the rule should be the teacher decides, not the whole school.
+--- B
+1) Phones in class are a hot topic, and I see the distraction argument. My maths teacher, though, lets us use them to check answers and snap photos of the board, which is genuinely helpful. I think the call should be the teacher's, not the whole school's.
+2) People want phones banned in class, and I get it—they're distracting. But my maths teacher lets us use them to check answers and take photos of the board, and that actually helps. I think the teacher should decide, not the whole school.
+3) Phones in class? I get why people say ban them, they're distracting. My maths teacher lets us use them to check answers and take photos of the board, and that helps a lot. I think the rule should be the teacher decides, not the whole school.
+--- C
+1) Some folks think phones should be kicked out of class entirely, and honestly, I see the point — they can be a real handful. But my maths teacher is cool with us using them to check answers and snap pics of the board, and that actually helps. I reckon the call should be the teacher's, not the whole school's.
+2) Look, I get it — phones in class sound like a recipe for disaster, and I'm not saying they're not distracting. But my maths teacher lets us use them to check answers and photograph the board, and it genuinely helps. My take: the teacher should decide, not the whole school.
+3) People want phones banned in class, and fair enough, they can be a right pain. But my maths teacher lets us use them to check answers and take photos of the board, which is a proper lifesaver. I reckon the rule should be the teacher decides, not the whole school.
+
+=== CASE toneq-en-051 | TONE simple | KIND essay
+INPUT:
+The bridge was opened in 1932 after six years of construction. It cost about 4 million pounds, which was twice the first estimate, and 16 workers died building it. For forty years it was the longest bridge of its kind in the country.
+CRITERIA: Plain everyday words and short sentences that a 12-year-old could follow. Kind of text: essay; the rewrite must still read as that kind of text. Must keep: opened 1932; six years of construction; cost about 4 million pounds, twice the first estimate; 16 workers died; longest of its kind in the country for forty years.
+--- A
+1) The bridge opened in 1932. It took six years to build. The cost was about 4 million pounds. That was two times the first guess. Sixteen workers died during the work. For forty years it was the longest bridge of its kind in the country.
+2) It took six years to build the bridge, and it opened in 1932. The cost was about 4 million pounds, which was twice the first estimate. Sixteen workers died while building it. For forty years it was the longest bridge of its kind in the country.
+3) The bridge was built over six years and opened in 1932. It cost about 4 million pounds, or twice the first estimate. Sixteen workers died during construction. For forty years it was the longest bridge of its kind in the country.
+--- B
+1) The bridge opened in 1932. It took six years to build. It cost about 4 million pounds. That was two times the first estimate. 16 workers died while building it. For forty years it was the longest bridge of its kind in the country.
+2) The bridge was opened in 1932. People worked on it for six years. It cost about 4 million pounds. This was twice what they first thought it would cost. 16 workers died during the building. For forty years it was the longest bridge of its kind in the country.
+3) It took six years to build the bridge, and it opened in 1932. It cost about 4 million pounds, which was two times the first estimate. 16 workers died while building it. For forty years it was the longest bridge of its kind in the country.
+--- C
+1) The bridge opened in 1932 after six years of building. It cost about 4 million pounds, double the first guess. Sixteen workers died while building it. For forty years it was the longest bridge of its kind in the country.
+2) Built over six years, the bridge opened in 1932. It cost around 4 million pounds, twice what was first planned. Sadly, 16 workers died during construction. It held the title of the country's longest bridge of its type for forty years.
+3) Construction took six years, and the bridge opened in 1932. The cost was about 4 million pounds, two times the original estimate. Sixteen workers lost their lives building it. For four decades, it was the longest bridge of its kind in the country.
+--- D
+1) The bridge opened in 1932. It took six years to build. It cost about 4 million pounds. That was twice the first estimate. 16 workers died while building it. For forty years it was the longest bridge of its kind in the country.
+2) The bridge was opened in 1932. Six years of work went into building it. It cost about 4 million pounds, which was twice the first estimate. 16 workers died during construction. For forty years it was the longest bridge of its kind in the country.
+3) The bridge opened in 1932 after six years of construction. It cost about 4 million pounds, which was twice the first estimate. 16 workers died building it. For forty years it was the longest bridge of its kind in the country.
+
+=== CASE toneq-en-052 | TONE standard | KIND essay
+INPUT:
+The bridge was opened in 1932 after six years of construction. It cost about 4 million pounds, which was twice the first estimate, and 16 workers died building it. For forty years it was the longest bridge of its kind in the country.
+CRITERIA: Neutral, clear, correct English: slang, typos and filler cleaned up, nothing made fancy. Kind of text: essay; the rewrite must still read as that kind of text. Must keep: opened 1932; six years of construction; cost about 4 million pounds, twice the first estimate; 16 workers died; longest of its kind in the country for forty years.
+--- A
+1) The bridge opened in 1932 following six years of construction. It cost approximately 4 million pounds, double the original estimate, and 16 workers lost their lives during its building. For four decades it held the title of the longest bridge of its kind in the country.
+2) Construction of the bridge took six years, and it opened in 1932. The final cost was around 4 million pounds, twice the initial estimate, and 16 workers died while building it. It remained the longest bridge of its kind in the country for forty years.
+3) Opened in 1932 after six years of construction, the bridge cost roughly 4 million pounds, which was double the first estimate. Sixteen workers died during its construction, and for forty years it was the longest bridge of its kind in the country.
+--- B
+1) The bridge opened in 1932 after six years of construction. It cost about 4 million pounds, which was twice the first estimate, and 16 workers died during its construction. For forty years it was the longest bridge of its kind in the country.
+2) Construction of the bridge took six years, and it opened in 1932. The cost was about 4 million pounds, twice the original estimate, and 16 workers lost their lives building it. It held the title of the country's longest bridge of its kind for forty years.
+3) Opened in 1932, the bridge took six years to build. It cost about 4 million pounds, which was double the first estimate, and 16 workers died in the process. For forty years it remained the longest bridge of its kind in the country.
+--- C
+1) The bridge opened in 1932 after six years of construction. It cost about 4 million pounds, twice the original estimate, and 16 workers died during its construction. For forty years it was the longest bridge of its kind in the country.
+2) Construction of the bridge took six years, and it opened in 1932. The final cost was about 4 million pounds, double the first estimate, and 16 workers died building it. It held the title of the country's longest bridge of its kind for forty years.
+3) Opened in 1932, the bridge took six years to build. It cost about 4 million pounds, which was twice the initial estimate, and 16 workers died in the process. For forty years it remained the longest bridge of its kind in the country.
+--- D
+1) The bridge opened in 1932 after six years of construction. It cost about 4 million pounds, twice the first estimate, and 16 workers died during its construction. For forty years it was the longest bridge of its kind in the country.
+2) The bridge was opened in 1932 following six years of construction. The cost was approximately 4 million pounds, which was double the original estimate, and 16 workers lost their lives during the building process. For forty years it held the title of the longest bridge of its kind in the country.
+3) Construction of the bridge took six years and it opened in 1932. The final cost was about 4 million pounds, twice the initial estimate, and 16 workers died while building it. For forty years it was the longest bridge of its kind in the country.
+
+=== CASE toneq-en-053 | TONE formal | KIND list
+INPUT:
+Notes from today:
+- launch moved to 9 May
+- Sam owns the pricing page
+- need legal sign-off on the new terms (Aisha is chasing)
+- no budget for the video, maybe Q3
+CRITERIA: Polite and professional for this kind of text, without becoming stiff, legal or longer than needed. Kind of text: list; the rewrite must still read as that kind of text. Must keep: launch moved to 9 May; Sam owns the pricing page; legal sign-off needed on new terms, Aisha is chasing it; no budget for the video, perhaps in Q3; stays a list or equally scannable.
+--- A
+1) Here are the notes from today. The launch has been moved to 9 May. Sam is responsible for the pricing page. We need legal sign-off on the new terms, and Aisha is following up on that. There is no budget for the video at this time; it may be possible in Q3.
+2) Today's notes: the launch date has been changed to 9 May. Sam owns the pricing page. Legal sign-off is required for the new terms, and Aisha is currently chasing that. The video has no budget allocated, so it may need to be deferred to Q3.
+3) Notes from today's meeting: the launch is now scheduled for 9 May. Sam will own the pricing page. We require legal sign-off on the new terms, and Aisha is handling that follow-up. There is no budget for the video, so it may need to be considered in Q3.
+--- B
+1) Today's Notes: The launch has been rescheduled to 9 May. Sam is responsible for the pricing page. Legal sign-off is required for the new terms, and Aisha is currently following up on this matter. There is no budget allocated for the video at this time; it may be considered in Q3.
+2) Meeting Notes — Today: The launch date has been moved to 9 May. Ownership of the pricing page rests with Sam. The new terms require legal approval, which Aisha is actively pursuing. The video project has no current budget; a Q3 timeline is a possibility.
+3) Today's Record: Launch rescheduled to 9 May. Sam holds responsibility for the pricing page. New terms await legal sign-off, with Aisha in the process of obtaining it. The video has no budget at present; it may be deferred to Q3.
+--- C
+1) Here are the notes from today. The launch has been moved to 9 May. Sam is responsible for the pricing page. We need legal sign-off on the new terms, and Aisha is following up on that. There is no budget for the video at the moment; it may be possible in Q3.
+2) Today's notes: the launch date has shifted to 9 May. Sam owns the pricing page. Legal sign-off is required for the new terms, and Aisha is currently chasing that. The video has no budget allocated, with Q3 being a potential alternative timeframe.
+3) Notes from today's discussion: the launch is now set for 9 May. Sam will handle the pricing page. We require legal approval on the updated terms, which Aisha is actively pursuing. The video project has no budget currently, and Q3 may be the next available option.
+--- D
+1) Here are the notes from today: the launch has been moved to 9 May; Sam is responsible for the pricing page; we need legal sign-off on the new terms, and Aisha is following up on that; there is no budget for the video at this time, possibly Q3.
+2) Today's notes: the launch date has shifted to 9 May; Sam owns the pricing page; legal sign-off is required for the new terms, with Aisha currently chasing that; the video has no budget allocated, with Q3 as a possible alternative.
+3) Notes from today: the launch is now set for 9 May; Sam has ownership of the pricing page; we require legal sign-off on the new terms, and Aisha is actively pursuing this; the video project has no budget, with Q3 being a potential timeframe.
+
+=== CASE toneq-en-054 | TONE standard | KIND list
+INPUT:
+Notes from today:
+- launch moved to 9 May
+- Sam owns the pricing page
+- need legal sign-off on the new terms (Aisha is chasing)
+- no budget for the video, maybe Q3
+CRITERIA: Neutral, clear, correct English: slang, typos and filler cleaned up, nothing made fancy. Kind of text: list; the rewrite must still read as that kind of text. Must keep: launch moved to 9 May; Sam owns the pricing page; legal sign-off needed on new terms, Aisha is chasing it; no budget for the video, perhaps in Q3; stays a list or equally scannable.
+--- A
+1) Here are the notes from today: the launch has been moved to 9 May. Sam is responsible for the pricing page. We need legal sign-off on the new terms, and Aisha is following up on that. There is no budget for the video right now, so it might need to wait until Q3.
+2) Today's notes: the launch date is now 9 May. Sam owns the pricing page. Legal sign-off is required for the new terms, and Aisha is chasing that. The video has no budget, so it may be pushed to Q3.
+3) Notes from today: launch moved to 9 May. Sam owns the pricing page. Need legal sign-off on the new terms — Aisha is chasing it. No budget for the video, maybe Q3.
+--- B
+1) Today's notes: the launch has been rescheduled to 9 May. Sam is responsible for the pricing page. Legal approval is needed for the new terms, and Aisha is following up on this. There is no budget allocated for the video at the moment; it may be considered in Q3.
+2) Notes for today: the launch date has shifted to 9 May. Ownership of the pricing page belongs to Sam. We require legal sign-off on the updated terms, with Aisha currently tracking this. The video has no budget right now, but it could be revisited in Q3.
+3) Today's notes: launch moved to 9 May. Sam owns the pricing page. Need legal sign-off on the new terms — Aisha is chasing this. No budget for the video, possibly Q3.
+--- C
+1) Notes from today: the launch has been moved to 9 May. Sam is responsible for the pricing page. We need legal sign-off on the new terms, and Aisha is following up on that. There is no budget for the video at the moment, so it might need to wait until Q3.
+2) Today's notes: the launch date is now 9 May. Sam owns the pricing page. Legal sign-off is required for the new terms, and Aisha is chasing that. The video has no budget, so it may be pushed to Q3.
+3) Notes from today: launch shifted to 9 May. Sam is on the pricing page. We need legal sign-off on the new terms, and Aisha is chasing it. No budget for the video, so it is likely a Q3 item.
+--- D
+1) Notes from today: the launch has been moved to 9 May. Sam is responsible for the pricing page. We need legal sign-off on the new terms; Aisha is following up. There is no budget for the video right now, possibly Q3.
+2) Today's notes: the launch is now set for 9 May. Sam owns the pricing page. Legal sign-off is required for the new terms, and Aisha is chasing that. The video has no budget, maybe Q3.
+3) Notes from today: the launch shifted to 9 May. Sam owns the pricing page. We need legal sign-off on the new terms (Aisha is chasing). No budget for the video, maybe Q3.
+
+=== CASE toneq-en-055 | TONE funny | KIND list
+INPUT:
+For the trip: 1) passports 2) the blue tent, not the old one 3) cash, about 200 euros 4) tell Mrs. Lindqvist to water the plants on Wednesdays
+CRITERIA: Light, good-natured humour that suits the situation; the message and every fact stay intact. Kind of text: list; the rewrite must still read as that kind of text. Must keep: four items: passports; the blue tent, not the old one; about 200 euros in cash; tell Mrs. Lindqvist to water the plants on Wednesdays.
+--- A
+1) For the trip: 1) passports 2) the blue tent, not the old one 3) cash, about 200 euros 4) tell Mrs. Lindqvist to water the plants on Wednesdays
+2) Trip checklist: 1) passports 2) the blue tent, not the old one 3) cash, about 200 euros 4) remind Mrs. Lindqvist to water the plants on Wednesdays
+3) For the trip: 1) passports 2) the blue tent, not the old one 3) cash, about 200 euros 4) Mrs. Lindqvist, please water the plants on Wednesdays
+--- B
+1) For the trip: 1) passports 2) the blue tent, not the old one 3) cash, about 200 euros 4) tell Mrs. Lindqvist to water the plants on Wednesdays
+2) Trip checklist: 1) passports 2) the blue tent, not the old one 3) cash, about 200 euros 4) remind Mrs. Lindqvist to water the plants on Wednesdays
+3) For the trip: 1) passports 2) the blue tent, not the old one 3) cash, about 200 euros 4) tell Mrs. Lindqvist to water the plants on Wednesdays
+--- C
+1) For the trip: 1) passports 2) the blue tent, not the sad old one 3) cash, about 200 euros 4) tell Mrs. Lindqvist to water the plants on Wednesdays (they are not self-sufficient).
+2) Trip checklist: 1) passports 2) the blue tent (the old one has retired) 3) cash, about 200 euros 4) remind Mrs. Lindqvist to water the plants on Wednesdays.
+3) For the trip: 1) passports 2) the blue tent, not the one that has seen better days 3) cash, about 200 euros 4) Mrs. Lindqvist waters the plants on Wednesdays, so give her a heads-up.
+--- D
+1) For the trip: 1) passports 2) the blue tent, not the old one 3) cash, about 200 euros 4) tell Mrs. Lindqvist to water the plants on Wednesdays
+2) For the trip: 1) passports (don't forget them, or we'll be that couple at the airport looking like confused pigeons) 2) the blue tent, not the old one (the old one has seen things and we don't talk about them) 3) cash, about 200 euros (paper money, not wishes and good vibes) 4) tell Mrs. Lindqvist to water the plants on Wednesdays (or they'll achieve sentience and file a complaint).
+3) For the trip: 1) passports 2) the blue tent, not the old one 3) cash, about 200 euros 4) tell Mrs. Lindqvist to water the plants on Wednesdays
+
+=== CASE toneq-en-056 | TONE simple | KIND list
+INPUT:
+For the trip: 1) passports 2) the blue tent, not the old one 3) cash, about 200 euros 4) tell Mrs. Lindqvist to water the plants on Wednesdays
+CRITERIA: Plain everyday words and short sentences that a 12-year-old could follow. Kind of text: list; the rewrite must still read as that kind of text. Must keep: four items: passports; the blue tent, not the old one; about 200 euros in cash; tell Mrs. Lindqvist to water the plants on Wednesdays.
+--- A
+1) For the trip, remember: 1) passports 2) the blue tent, not the old one 3) cash, about 200 euros 4) tell Mrs. Lindqvist to water the plants on Wednesdays.
+2) Trip checklist: 1) passports 2) the blue tent, not the old one 3) cash, about 200 euros 4) ask Mrs. Lindqvist to water the plants on Wednesdays.
+3) Things for the trip: 1) passports 2) the blue tent, not the old one 3) cash, around 200 euros 4) remind Mrs. Lindqvist to water the plants on Wednesdays.
+--- B
+1) For the trip, you need: 1) passports 2) the blue tent, not the old one 3) cash, about 200 euros 4) tell Mrs. Lindqvist to water the plants on Wednesdays.
+2) Here is what to bring for the trip: 1) passports 2) the blue tent, not the old one 3) cash, about 200 euros 4) tell Mrs. Lindqvist to water the plants on Wednesdays.
+3) For the trip, remember these things: 1) passports 2) the blue tent, not the old one 3) cash, about 200 euros 4) tell Mrs. Lindqvist to water the plants on Wednesdays.
+--- C
+1) For the trip, you need: 1) passports 2) the blue tent, not the old one 3) cash, about 200 euros 4) tell Mrs. Lindqvist to water the plants on Wednesdays.
+2) Here is what you need for the trip: 1) passports 2) the blue tent, not the old one 3) cash, about 200 euros 4) tell Mrs. Lindqvist to water the plants on Wednesdays.
+3) For the trip, remember these things: 1) passports 2) the blue tent, not the old one 3) cash, about 200 euros 4) tell Mrs. Lindqvist to water the plants on Wednesdays.
+--- D
+1) For the trip: 1) passports 2) the blue tent, not the old one 3) cash, about 200 euros 4) tell Mrs. Lindqvist to water the plants on Wednesdays
+2) For the trip: 1) passports 2) the blue tent, not the old one 3) cash, about 200 euros 4) tell Mrs. Lindqvist to water the plants on Wednesdays
+3) For the trip: 1) passports 2) the blue tent, not the old one 3) cash, about 200 euros 4) tell Mrs. Lindqvist to water the plants on Wednesdays

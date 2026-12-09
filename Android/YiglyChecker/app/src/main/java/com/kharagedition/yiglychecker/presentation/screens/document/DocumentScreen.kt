@@ -1,51 +1,43 @@
 package com.kharagedition.yiglychecker.presentation.screens.document
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.AutoFixHigh
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Save
-import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material.icons.filled.Translate
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Divider
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -53,367 +45,256 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.input.OffsetMapping
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.input.TransformedText
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.kharagedition.yiglychecker.R
+import com.kharagedition.yiglychecker.assistant.AssistantTab
+import com.kharagedition.yiglychecker.domain.model.formatCount
+import com.kharagedition.yiglychecker.presentation.assistant.AssistantSheet
+import com.kharagedition.yiglychecker.presentation.components.YiglyTopBar
+import com.kharagedition.yiglychecker.ui.theme.extra
+import com.kharagedition.yiglychecker.ui.theme.tibetanAware
 
-@OptIn(ExperimentalMaterial3Api::class)
+/**
+ * The editor: a title, the text, and the same checker as the floating button. The bottom bar opens
+ * the assistant sheet on the tab the person picked; mistakes are underlined while they write.
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun DocumentScreen(
     onBackClick: () -> Unit,
+    onUpgradeClick: () -> Unit,
+    onProfileClick: (() -> Unit)? = null,
     viewModel: DocumentViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
-    var showExitDialog by remember { mutableStateOf(false) }
-    var showOptionsMenu by remember { mutableStateOf(false) }
+    val session by viewModel.session.state.collectAsState()
+    var confirmLeave by remember { mutableStateOf(false) }
+    val maxChars = remember { viewModel.maxChars }
 
-    // Handle back press with unsaved changes
-    BackHandler {
-        if (state.hasUnsavedChanges) {
-            showExitDialog = true
-        } else {
-            onBackClick()
+    fun leave() {
+        if (state.hasUnsavedChanges) confirmLeave = true else onBackClick()
+    }
+    BackHandler(enabled = state.sheetTab == null) { leave() }
+
+    val doc = state.document
+    val issueRanges = remember(session.issues, session.text) {
+        session.issues.mapNotNull { issue ->
+            val s = issue.start.coerceIn(0, session.text.length)
+            val e = issue.end.coerceIn(s, session.text.length)
+            // An insertion has no characters, so mark the character before it.
+            if (e > s) s until e else if (s > 0) (s - 1) until s else null
         }
     }
+    val issueColor = MaterialTheme.colorScheme.error
 
-    // Auto-dismiss success message
-    LaunchedEffect(state.saveSuccess) {
-        if (state.saveSuccess) {
-            kotlinx.coroutines.delay(2000)
-            viewModel.clearSaveSuccess()
+    // The keyboard and the assistant sheet take turns: both at once overlap at the bottom of the
+    // screen. Opening the sheet hides the keyboard (and drops focus, so it does not come back on
+    // its own); tapping the text or the keyboard coming up closes the sheet.
+    val keyboard = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
+    val sheetOpen = state.sheetTab != null
+    LaunchedEffect(sheetOpen) {
+        if (sheetOpen) {
+            keyboard?.hide()
+            focusManager.clearFocus(force = true)
         }
     }
+    val imeVisible = WindowInsets.isImeVisible
+    LaunchedEffect(imeVisible) {
+        if (imeVisible && state.sheetTab != null) viewModel.closeSheet()
+    }
+    val closeSheetOnFocus = Modifier.onFocusChanged { focus ->
+        if (focus.isFocused && state.sheetTab != null) viewModel.closeSheet()
+    }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Column {
+    Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        Box(Modifier.fillMaxSize()) {
+            Column(Modifier.fillMaxSize().imePadding()) {
+                YiglyTopBar(
+                    title = if (doc.id.isBlank() && doc.title.isBlank()) stringResource(R.string.s_editor_new) else "",
+                    onBack = ::leave,
+                    actions = {
                         Text(
-                            text = if (state.document.title.isEmpty())
-                                "New Document"
-                            else
-                                state.document.title,
-                            style = MaterialTheme.typography.titleMedium.copy(
-                                fontWeight = FontWeight.SemiBold
-                            )
+                            text = when {
+                                state.isSaving -> stringResource(R.string.s_saving)
+                                state.hasUnsavedChanges -> stringResource(R.string.s_unsaved)
+                                else -> stringResource(R.string.s_saved)
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        if (state.hasUnsavedChanges) {
-                            Text(
-                                text = "Unsaved changes",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-                            )
-                        }
-                    }
-                },
-                navigationIcon = {
-                    IconButton(onClick = {
-                        if (state.hasUnsavedChanges) {
-                            showExitDialog = true
-                        } else {
-                            onBackClick()
-                        }
-                    }) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back")
-                    }
-                },
-                actions = {
-                    // Save button
-                    if (state.hasUnsavedChanges) {
-                        IconButton(
+                        TextButton(
                             onClick = { viewModel.saveDocument() },
-                            enabled = !state.isSaving
-                        ) {
-                            if (state.isSaving) {
-                                CircularProgressIndicator(
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(20.dp),
-                                    strokeWidth = 2.dp
-                                )
-                            } else {
-                                Icon(
-                                    Icons.Default.Save,
-                                    contentDescription = "Save",
-                                    tint = MaterialTheme.colorScheme.primary
-                                )
-                            }
-                        }
+                            enabled = state.hasUnsavedChanges && !state.isSaving
+                        ) { Text(stringResource(R.string.s_save)) }
                     }
-
-                    // More options
-                    IconButton(onClick = { showOptionsMenu = true }) {
-                        Icon(Icons.Default.MoreVert, contentDescription = "More")
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    titleContentColor = MaterialTheme.colorScheme.onSurface,
-                    navigationIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-            )
-        }
-    ) { padding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                // Title Field
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    tonalElevation = 1.dp,
-                    shadowElevation = 1.dp
-                ) {
-                    BasicTextField(
-                        value = state.document.title,
-                        onValueChange = { viewModel.updateTitle(it) },
-                        textStyle = MaterialTheme.typography.headlineSmall.copy(
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        ),
-                        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                        decorationBox = { innerTextField ->
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(20.dp)
-                            ) {
-                                if (state.document.title.isEmpty()) {
-                                    Text(
-                                        "Document Title",
-                                        style = MaterialTheme.typography.headlineSmall.copy(
-                                            fontWeight = FontWeight.SemiBold
-                                        ),
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(
-                                            alpha = 0.4f
-                                        )
-                                    )
-                                }
-                                innerTextField()
-                            }
-                        }
-                    )
-                }
 
-                // Content Field
-                Surface(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 300.dp),
-                    shape = RoundedCornerShape(12.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    tonalElevation = 1.dp,
-                    shadowElevation = 1.dp
-                ) {
-                    BasicTextField(
-                        value = state.document.content,
-                        onValueChange = { viewModel.updateContent(it) },
+                if (state.isLoading) {
+                    Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator()
+                    }
+                } else {
+                    Column(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(20.dp),
-                        textStyle = MaterialTheme.typography.bodyLarge.copy(
-                            lineHeight = 28.sp,
-                            color = MaterialTheme.colorScheme.onSurface
-                        ),
-                        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                        decorationBox = { innerTextField ->
-                            Box(modifier = Modifier.fillMaxWidth()) {
-                                if (state.document.content.isEmpty()) {
-                                    Text(
-                                        "Start writing...",
-                                        style = MaterialTheme.typography.bodyLarge,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(
-                                            alpha = 0.4f
-                                        )
-                                    )
-                                }
-                                innerTextField()
-                            }
-                        }
-                    )
-                }
-
-                // Stats Row
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant,
-                    tonalElevation = 0.dp
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
-                        horizontalArrangement = Arrangement.SpaceEvenly
+                            .weight(1f)
+                            .verticalScroll(rememberScrollState())
+                            .padding(horizontal = 20.dp)
                     ) {
-                        StatChip(
-                            label = "Words",
-                            value = state.document.content.split("\\s+".toRegex())
-                                .filter { it.isNotBlank() }.size.toString()
+                        BasicTextField(
+                            value = doc.title,
+                            onValueChange = viewModel::updateTitle,
+                            textStyle = tibetanAware(doc.title, MaterialTheme.typography.headlineSmall)
+                                .copy(color = MaterialTheme.colorScheme.onBackground),
+                            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                            decorationBox = { inner ->
+                                Box {
+                                    if (doc.title.isEmpty()) {
+                                        Text(
+                                            stringResource(R.string.s_title_hint),
+                                            style = MaterialTheme.typography.headlineSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                    inner()
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).then(closeSheetOnFocus)
                         )
-                        StatChip(
-                            label = "Characters",
-                            value = state.document.content.length.toString()
-                        )
-                        StatChip(
-                            label = "Lines",
-                            value = state.document.content.lines().size.toString()
+
+                        // Keep the cursor when text is replaced from the sheet.
+                        var field by remember { mutableStateOf(TextFieldValue(doc.content)) }
+                        if (field.text != doc.content) {
+                            field = TextFieldValue(doc.content, TextRange(doc.content.length))
+                        }
+                        BasicTextField(
+                            value = field,
+                            onValueChange = {
+                                field = it
+                                viewModel.updateContent(it.text)
+                            },
+                            textStyle = tibetanAware(doc.content, MaterialTheme.typography.bodyLarge)
+                                .copy(
+                                    color = MaterialTheme.colorScheme.onBackground,
+                                    lineHeight = MaterialTheme.typography.bodyLarge.fontSize * 1.7f
+                                ),
+                            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                            visualTransformation = IssueUnderline(issueRanges, issueColor),
+                            decorationBox = { inner ->
+                                Box(Modifier.padding(bottom = 24.dp)) {
+                                    if (doc.content.isEmpty()) {
+                                        Text(
+                                            stringResource(R.string.s_body_hint),
+                                            style = MaterialTheme.typography.bodyLarge,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                    inner()
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 360.dp).padding(top = 4.dp).then(closeSheetOnFocus)
                         )
                     }
                 }
 
-                // Add spacing at the bottom for better scrolling
-                Spacer(modifier = Modifier.height(16.dp))
+                // What Yigly found: tapping it opens the Review tab.
+                val count = session.issues.size
+                if (session.showsIssues) {
+                    Text(
+                        text = pluralStringResource(R.plurals.s_suggestions_count, count, count),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier
+                            .padding(horizontal = 20.dp, vertical = 6.dp)
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(MaterialTheme.colorScheme.primaryContainer)
+                            .clickable { viewModel.openSheet(AssistantTab.REVIEW) }
+                            .padding(horizontal = 14.dp, vertical = 8.dp)
+                    )
+                }
+
+                // "320 / 500": the plan checks this many characters at a time. Only when the plan has a cap.
+                if (maxChars != null && !state.isLoading) {
+                    val length = doc.content.length
+                    val over = length > maxChars
+                    Text(
+                        text = stringResource(
+                            if (over) R.string.s_char_count_over else R.string.s_char_count,
+                            formatCount(length),
+                            formatCount(maxChars)
+                        ),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = if (over) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.End,
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp)
+                    )
+                }
+
+                ToolBar(
+                    count = if (session.showsIssues) count else 0,
+                    onCheck = { viewModel.openSheet(AssistantTab.REVIEW) },
+                    onTone = { viewModel.openSheet(AssistantTab.REWRITE) },
+                    onTranslate = { viewModel.openSheet(AssistantTab.TRANSLATE) },
+                    onHumanize = { viewModel.openSheet(AssistantTab.HUMANIZE) }
+                )
             }
 
-            // Success Message
-            AnimatedVisibility(
-                visible = state.saveSuccess,
-                enter = slideInVertically(initialOffsetY = { -it }) + fadeIn(),
-                exit = slideOutVertically(targetOffsetY = { -it }) + fadeOut(),
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .padding(16.dp)
-            ) {
-                Surface(
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    shape = RoundedCornerShape(8.dp),
-                    tonalElevation = 2.dp,
-                    shadowElevation = 4.dp
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            Icons.Default.CheckCircle,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            "Document saved",
-                            style = MaterialTheme.typography.bodyMedium.copy(
-                                fontWeight = FontWeight.Medium
-                            ),
-                            color = MaterialTheme.colorScheme.onPrimaryContainer
-                        )
-                    }
-                }
-            }
-
-            // Error message
-            if (state.error != null) {
-                LaunchedEffect(state.error) {
-                    kotlinx.coroutines.delay(3000)
-                    viewModel.clearError()
-                }
+            if (state.sheetTab != null) {
+                AssistantSheet(
+                    controller = viewModel.controller,
+                    onWriteText = { edit -> viewModel.updateContent(edit.after); true },
+                    onUpgrade = {
+                        viewModel.closeSheet()
+                        onUpgradeClick()
+                    },
+                    onClose = viewModel::closeSheet,
+                    onOpenProfile = onProfileClick?.let { open -> { viewModel.closeSheet(); open() } }
+                )
             }
         }
     }
 
-    // Exit Dialog
-    if (showExitDialog) {
+    state.error?.let { message ->
         AlertDialog(
-            onDismissRequest = { showExitDialog = false },
-            icon = {
-                Icon(
-                    Icons.Default.Warning,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.size(28.dp)
-                )
-            },
-            title = {
-                Text(
-                    "Unsaved Changes",
-                    style = MaterialTheme.typography.titleLarge
-                )
-            },
-            text = {
-                Text(
-                    "You have unsaved changes. Do you want to save before leaving?",
-                    style = MaterialTheme.typography.bodyMedium
-                )
-            },
+            onDismissRequest = viewModel::clearError,
+            confirmButton = { TextButton(onClick = viewModel::clearError) { Text(stringResource(R.string.s_done)) } },
+            text = { Text(stringResource(message)) }
+        )
+    }
+
+    if (confirmLeave) {
+        AlertDialog(
+            onDismissRequest = { confirmLeave = false },
+            title = { Text(stringResource(R.string.s_leave_title)) },
             confirmButton = {
-                Button(
-                    onClick = {
-                        showExitDialog = false
-                        viewModel.saveDocument()
-                        onBackClick()
-                    },
-                    shape = RoundedCornerShape(8.dp)
-                ) {
-                    Text("Save & Exit")
-                }
+                TextButton(onClick = {
+                    confirmLeave = false
+                    viewModel.saveDocument(onSaved = onBackClick)
+                }) { Text(stringResource(R.string.s_leave_save)) }
             },
             dismissButton = {
                 Row {
-                    TextButton(onClick = { showExitDialog = false }) {
-                        Text("Cancel")
+                    TextButton(onClick = { confirmLeave = false; onBackClick() }) {
+                        Text(stringResource(R.string.s_leave_discard), color = MaterialTheme.colorScheme.error)
                     }
-                    Spacer(modifier = Modifier.width(8.dp))
-                    TextButton(
-                        onClick = {
-                            showExitDialog = false
-                            onBackClick()
-                        }
-                    ) {
-                        Text("Discard", color = MaterialTheme.colorScheme.error)
-                    }
-                }
-            }
-        )
-    }
-
-    // Options Menu
-    if (showOptionsMenu) {
-        AlertDialog(
-            onDismissRequest = { showOptionsMenu = false },
-            title = {
-                Text(
-                    "Document Options",
-                    style = MaterialTheme.typography.titleLarge
-                )
-            },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    OptionMenuItem(
-                        icon = Icons.Default.Save,
-                        title = "Save Document",
-                        onClick = {
-                            showOptionsMenu = false
-                            viewModel.saveDocument()
-                        }
-                    )
-                    Divider(modifier = Modifier.padding(vertical = 4.dp))
-                    OptionMenuItem(
-                        icon = Icons.Default.Info,
-                        title = "Document Info",
-                        onClick = {
-                            showOptionsMenu = false
-                        }
-                    )
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { showOptionsMenu = false }) {
-                    Text("Close")
+                    TextButton(onClick = { confirmLeave = false }) { Text(stringResource(R.string.s_leave_stay)) }
                 }
             }
         )
@@ -421,56 +302,56 @@ fun DocumentScreen(
 }
 
 @Composable
-private fun OptionMenuItem(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    title: String,
-    onClick: () -> Unit
-) {
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick),
-        shape = RoundedCornerShape(8.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-    ) {
+private fun ToolBar(count: Int, onCheck: () -> Unit, onTone: () -> Unit, onTranslate: () -> Unit, onHumanize: () -> Unit) {
+    Surface(color = MaterialTheme.extra.card, contentColor = MaterialTheme.colorScheme.onSurface, tonalElevation = 2.dp) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically
+            modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 8.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly
         ) {
-            Icon(
-                icon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(20.dp)
-            )
-            Spacer(modifier = Modifier.width(12.dp))
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface
-            )
+            Tool(Icons.Filled.CheckCircle, stringResource(R.string.s_tool_check), onCheck, badge = count)
+            Tool(Icons.Filled.Tune, stringResource(R.string.s_tool_tone), onTone)
+            Tool(Icons.Filled.Translate, stringResource(R.string.s_tool_translate), onTranslate)
+            Tool(Icons.Filled.AutoFixHigh, stringResource(R.string.s_tool_humanize), onHumanize)
         }
     }
 }
 
 @Composable
-fun StatChip(label: String, value: String) {
+private fun Tool(icon: ImageVector, label: String, onClick: () -> Unit, badge: Int = 0) {
     Column(
+        modifier = Modifier
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(
-            text = value,
-            style = MaterialTheme.typography.titleMedium.copy(
-                fontWeight = FontWeight.Bold
-            ),
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-        )
+        Box {
+            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(24.dp))
+            if (badge > 0) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .size(10.dp)
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(MaterialTheme.colorScheme.error)
+                )
+            }
+        }
+        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/** Underlines the ranges Yigly flagged; the text itself is unchanged so cursor offsets stay the same. */
+private class IssueUnderline(private val ranges: List<IntRange>, private val color: Color) : VisualTransformation {
+    override fun filter(text: AnnotatedString): TransformedText {
+        val styled = buildAnnotatedString {
+            append(text.text)
+            for (r in ranges) {
+                if (r.first >= 0 && r.last < text.length) {
+                    addStyle(SpanStyle(textDecoration = TextDecoration.Underline, color = color), r.first, r.last + 1)
+                }
+            }
+        }
+        return TransformedText(styled, OffsetMapping.Identity)
     }
 }

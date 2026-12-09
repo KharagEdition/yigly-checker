@@ -4,7 +4,7 @@ import { validate } from '../../middleware/validate.middleware';
 import { authMiddleware } from '../../middleware/auth.middleware';
 import { blocklistMiddleware } from '../../middleware/blocklist.middleware';
 import { sseRateLimiter, userRateLimiter } from '../../middleware/rateLimit.middleware';
-import { userQuotaMiddleware } from '../../middleware/user-quota.middleware';
+import { wordQuota } from '../../middleware/word-quota.middleware';
 import { contentGenerateSchema } from './content.schema';
 
 const router = Router();
@@ -16,7 +16,7 @@ router.post(
   blocklistMiddleware,
   userRateLimiter,
   validate(contentGenerateSchema),
-  userQuotaMiddleware,
+  wordQuota('content'),
   contentController.generate,
 );
 

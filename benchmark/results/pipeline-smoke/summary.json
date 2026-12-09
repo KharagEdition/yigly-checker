@@ -1,0 +1,664 @@
+{
+  "run": "pipeline-smoke",
+  "judge": "claude-session",
+  "generated_at": "2026-10-18T09:20:23.527Z",
+  "models": {
+    "deepseek/deepseek-v4.1-flash": {
+      "overall": {
+        "quality": 92.55853174603175,
+        "judged_cases": 0,
+        "pending_cases": 24,
+        "failed": 0,
+        "total_cases": 24
+      },
+      "datasets": {
+        "grammar-bo": {
+          "quality": 85.16666666666667,
+          "criteria": {
+            "G1": {
+              "mean": 66.66666666666667,
+              "n": 3
+            },
+            "G2": {
+              "mean": 83.33333333333333,
+              "n": 3
+            },
+            "G3": {
+              "mean": 100,
+              "n": 3
+            },
+            "G6": {
+              "mean": 100,
+              "n": 3
+            },
+            "G7": {
+              "mean": 98,
+              "n": 3
+            }
+          },
+          "failed": 0,
+          "n": 3,
+          "flags": {}
+        },
+        "grammar-en": {
+          "quality": 100,
+          "criteria": {
+            "G1": {
+              "mean": 100,
+              "n": 3
+            },
+            "G2": {
+              "mean": 100,
+              "n": 3
+            },
+            "G3": {
+              "mean": 100,
+              "n": 3
+            },
+            "G6": {
+              "mean": 100,
+              "n": 3
+            },
+            "G7": {
+              "mean": 100,
+              "n": 3
+            }
+          },
+          "failed": 0,
+          "n": 3,
+          "flags": {}
+        },
+        "humanize-bo": {
+          "quality": 87.5,
+          "criteria": {
+            "H2": {
+              "mean": 83.33333333333333,
+              "n": 3
+            },
+            "H4": {
+              "mean": 83.33333333333333,
+              "n": 3
+            },
+            "H6": {
+              "mean": 100,
+              "n": 3
+            },
+            "H7": {
+              "mean": 100,
+              "n": 3
+            }
+          },
+          "failed": 0,
+          "n": 3,
+          "flags": {}
+        },
+        "humanize-en": {
+          "quality": 100,
+          "criteria": {
+            "H2": {
+              "mean": 100,
+              "n": 3
+            },
+            "H4": {
+              "mean": 100,
+              "n": 3
+            },
+            "H6": {
+              "mean": 100,
+              "n": 3
+            },
+            "H7": {
+              "mean": 100,
+              "n": 3
+            }
+          },
+          "failed": 0,
+          "n": 3,
+          "flags": {}
+        },
+        "tone-bo": {
+          "quality": 97.22222222222223,
+          "criteria": {
+            "N3": {
+              "mean": 100,
+              "n": 3
+            },
+            "N5": {
+              "mean": 91.66666666666667,
+              "n": 3
+            },
+            "N6": {
+              "mean": 100,
+              "n": 3
+            }
+          },
+          "failed": 0,
+          "n": 3,
+          "flags": {
+            "bo_shad_after_ga": 1
+          }
+        },
+        "tone-en": {
+          "quality": 97.22222222222223,
+          "criteria": {
+            "N3": {
+              "mean": 100,
+              "n": 3
+            },
+            "N5": {
+              "mean": 100,
+              "n": 3
+            },
+            "N6": {
+              "mean": 83.33333333333333,
+              "n": 3
+            }
+          },
+          "failed": 0,
+          "n": 3,
+          "flags": {}
+        },
+        "translation-bo-en": {
+          "quality": 89.75714285714287,
+          "criteria": {
+            "T3": {
+              "mean": 76.1,
+              "n": 3
+            },
+            "T4": {
+              "mean": 100,
+              "n": 3
+            },
+            "T5": {
+              "mean": 100,
+              "n": 3
+            }
+          },
+          "failed": 0,
+          "n": 3,
+          "flags": {}
+        },
+        "translation-en-bo": {
+          "quality": 83.60000000000001,
+          "criteria": {
+            "T3": {
+              "mean": 61.73333333333333,
+              "n": 3
+            },
+            "T4": {
+              "mean": 100,
+              "n": 3
+            },
+            "T5": {
+              "mean": 100,
+              "n": 3
+            }
+          },
+          "failed": 0,
+          "n": 3,
+          "flags": {}
+        }
+      },
+      "by_bucket": {
+        "short": {
+          "quality": 91.45238095238095,
+          "n": 14,
+          "median_ms": 829.5
+        },
+        "medium": {
+          "quality": 94.10714285714286,
+          "n": 10,
+          "median_ms": 1132.5
+        }
+      },
+      "speed": {
+        "median_ms": 870,
+        "p90_ms": 2557,
+        "first_try_rate": 1
+      },
+      "cost": {
+        "total_usd": 0.006737236800000001,
+        "per_1k_requests_usd": 0.28071820000000003,
+        "n": 24
+      }
+    },
+    "gemini-2.5-flash-lite": {
+      "overall": {
+        "quality": 85.5344742063492,
+        "judged_cases": 0,
+        "pending_cases": 24,
+        "failed": 0,
+        "total_cases": 24
+      },
+      "datasets": {
+        "grammar-bo": {
+          "quality": 74.375,
+          "criteria": {
+            "G1": {
+              "mean": 66.66666666666667,
+              "n": 3
+            },
+            "G2": {
+              "mean": 66.66666666666667,
+              "n": 3
+            },
+            "G3": {
+              "mean": 66.66666666666667,
+              "n": 3
+            },
+            "G6": {
+              "mean": 100,
+              "n": 3
+            },
+            "G7": {
+              "mean": 95,
+              "n": 3
+            }
+          },
+          "failed": 0,
+          "n": 3,
+          "flags": {}
+        },
+        "grammar-en": {
+          "quality": 85.33333333333333,
+          "criteria": {
+            "G1": {
+              "mean": 66.66666666666667,
+              "n": 3
+            },
+            "G2": {
+              "mean": 83.33333333333333,
+              "n": 3
+            },
+            "G3": {
+              "mean": 100,
+              "n": 3
+            },
+            "G6": {
+              "mean": 100,
+              "n": 3
+            },
+            "G7": {
+              "mean": 99.33333333333333,
+              "n": 3
+            }
+          },
+          "failed": 0,
+          "n": 3,
+          "flags": {}
+        },
+        "humanize-bo": {
+          "quality": 89.58333333333333,
+          "criteria": {
+            "H2": {
+              "mean": 100,
+              "n": 3
+            },
+            "H4": {
+              "mean": 66.66666666666667,
+              "n": 3
+            },
+            "H6": {
+              "mean": 100,
+              "n": 3
+            },
+            "H7": {
+              "mean": 83.33333333333333,
+              "n": 3
+            }
+          },
+          "failed": 0,
+          "n": 3,
+          "flags": {}
+        },
+        "humanize-en": {
+          "quality": 100,
+          "criteria": {
+            "H2": {
+              "mean": 100,
+              "n": 3
+            },
+            "H4": {
+              "mean": 100,
+              "n": 3
+            },
+            "H6": {
+              "mean": 100,
+              "n": 3
+            },
+            "H7": {
+              "mean": 100,
+              "n": 3
+            }
+          },
+          "failed": 0,
+          "n": 3,
+          "flags": {}
+        },
+        "tone-bo": {
+          "quality": 83.33333333333333,
+          "criteria": {
+            "N3": {
+              "mean": 66.66666666666667,
+              "n": 3
+            },
+            "N5": {
+              "mean": 100,
+              "n": 3
+            },
+            "N6": {
+              "mean": 100,
+              "n": 3
+            }
+          },
+          "failed": 0,
+          "n": 3,
+          "flags": {}
+        },
+        "tone-en": {
+          "quality": 97.22222222222223,
+          "criteria": {
+            "N3": {
+              "mean": 100,
+              "n": 3
+            },
+            "N5": {
+              "mean": 100,
+              "n": 3
+            },
+            "N6": {
+              "mean": 83.33333333333333,
+              "n": 3
+            }
+          },
+          "failed": 0,
+          "n": 3,
+          "flags": {}
+        },
+        "translation-bo-en": {
+          "quality": 83.92857142857143,
+          "criteria": {
+            "T3": {
+              "mean": 62.5,
+              "n": 3
+            },
+            "T4": {
+              "mean": 100,
+              "n": 3
+            },
+            "T5": {
+              "mean": 100,
+              "n": 3
+            }
+          },
+          "failed": 0,
+          "n": 3,
+          "flags": {}
+        },
+        "translation-en-bo": {
+          "quality": 70.5,
+          "criteria": {
+            "T3": {
+              "mean": 47.833333333333336,
+              "n": 3
+            },
+            "T4": {
+              "mean": 100,
+              "n": 3
+            },
+            "T5": {
+              "mean": 75,
+              "n": 3
+            }
+          },
+          "failed": 0,
+          "n": 3,
+          "flags": {
+            "bo_shad_after_ga": 1
+          }
+        }
+      },
+      "by_bucket": {
+        "short": {
+          "quality": 82.86573129251701,
+          "n": 14,
+          "median_ms": 1579.5
+        },
+        "medium": {
+          "quality": 89.27071428571428,
+          "n": 10,
+          "median_ms": 1611
+        }
+      },
+      "speed": {
+        "median_ms": 1611,
+        "p90_ms": 2475,
+        "first_try_rate": 1
+      },
+      "cost": {
+        "total_usd": 0.002294,
+        "per_1k_requests_usd": 0.09558333333333334,
+        "n": 24
+      }
+    },
+    "z-ai/glm-5.2": {
+      "overall": {
+        "quality": 90.92247023809524,
+        "judged_cases": 0,
+        "pending_cases": 24,
+        "failed": 0,
+        "total_cases": 24
+      },
+      "datasets": {
+        "grammar-bo": {
+          "quality": 74.54166666666667,
+          "criteria": {
+            "G1": {
+              "mean": 66.66666666666667,
+              "n": 3
+            },
+            "G2": {
+              "mean": 66.66666666666667,
+              "n": 3
+            },
+            "G3": {
+              "mean": 66.66666666666667,
+              "n": 3
+            },
+            "G6": {
+              "mean": 100,
+              "n": 3
+            },
+            "G7": {
+              "mean": 96.33333333333333,
+              "n": 3
+            }
+          },
+          "failed": 0,
+          "n": 3,
+          "flags": {}
+        },
+        "grammar-en": {
+          "quality": 100,
+          "criteria": {
+            "G1": {
+              "mean": 100,
+              "n": 3
+            },
+            "G2": {
+              "mean": 100,
+              "n": 3
+            },
+            "G3": {
+              "mean": 100,
+              "n": 3
+            },
+            "G6": {
+              "mean": 100,
+              "n": 3
+            },
+            "G7": {
+              "mean": 100,
+              "n": 3
+            }
+          },
+          "failed": 0,
+          "n": 3,
+          "flags": {}
+        },
+        "humanize-bo": {
+          "quality": 95.83333333333333,
+          "criteria": {
+            "H2": {
+              "mean": 100,
+              "n": 3
+            },
+            "H4": {
+              "mean": 83.33333333333333,
+              "n": 3
+            },
+            "H6": {
+              "mean": 100,
+              "n": 3
+            },
+            "H7": {
+              "mean": 100,
+              "n": 3
+            }
+          },
+          "failed": 0,
+          "n": 3,
+          "flags": {}
+        },
+        "humanize-en": {
+          "quality": 100,
+          "criteria": {
+            "H2": {
+              "mean": 100,
+              "n": 3
+            },
+            "H4": {
+              "mean": 100,
+              "n": 3
+            },
+            "H6": {
+              "mean": 100,
+              "n": 3
+            },
+            "H7": {
+              "mean": 100,
+              "n": 3
+            }
+          },
+          "failed": 0,
+          "n": 3,
+          "flags": {}
+        },
+        "tone-bo": {
+          "quality": 88.8888888888889,
+          "criteria": {
+            "N3": {
+              "mean": 83.33333333333333,
+              "n": 3
+            },
+            "N5": {
+              "mean": 91.66666666666667,
+              "n": 3
+            },
+            "N6": {
+              "mean": 100,
+              "n": 3
+            }
+          },
+          "failed": 0,
+          "n": 3,
+          "flags": {
+            "bo_missing_tsheg": 1
+          }
+        },
+        "tone-en": {
+          "quality": 94.44444444444446,
+          "criteria": {
+            "N3": {
+              "mean": 100,
+              "n": 3
+            },
+            "N5": {
+              "mean": 100,
+              "n": 3
+            },
+            "N6": {
+              "mean": 66.66666666666667,
+              "n": 3
+            }
+          },
+          "failed": 0,
+          "n": 3,
+          "flags": {}
+        },
+        "translation-bo-en": {
+          "quality": 89.37142857142857,
+          "criteria": {
+            "T3": {
+              "mean": 75.2,
+              "n": 3
+            },
+            "T4": {
+              "mean": 100,
+              "n": 3
+            },
+            "T5": {
+              "mean": 100,
+              "n": 3
+            }
+          },
+          "failed": 0,
+          "n": 3,
+          "flags": {}
+        },
+        "translation-en-bo": {
+          "quality": 84.3,
+          "criteria": {
+            "T3": {
+              "mean": 63.36666666666667,
+              "n": 3
+            },
+            "T4": {
+              "mean": 100,
+              "n": 3
+            },
+            "T5": {
+              "mean": 100,
+              "n": 3
+            }
+          },
+          "failed": 0,
+          "n": 3,
+          "flags": {}
+        }
+      },
+      "by_bucket": {
+        "short": {
+          "quality": 88.6170918367347,
+          "n": 14,
+          "median_ms": 865
+        },
+        "medium": {
+          "quality": 94.15,
+          "n": 10,
+          "median_ms": 1042.5
+        }
+      },
+      "speed": {
+        "median_ms": 968.5,
+        "p90_ms": 1637,
+        "first_try_rate": 1
+      },
+      "cost": {
+        "total_usd": 0.015841896999999997,
+        "per_1k_requests_usd": 0.6600790416666665,
+        "n": 24
+      }
+    }
+  }
+}

@@ -1,9 +1,9 @@
 /**
  * Server entry point.
  *
- * IMPORTANT: Load order is critical:
- *   1. dotenv  — must set env vars before anything else
- *   2. newrelic — must instrument Node.js internals before any app modules load
+ * Load order is critical:
+ *   1. dotenv — must populate env vars before anything else imports them
+ *   2. newrelic — must instrument Node.js internals before any app code loads
  *   3. Everything else
  */
 
@@ -13,73 +13,97 @@ require('dotenv').config();
 require('newrelic');
 
 import http from 'http';
+
 import app from './app';
 import { env } from './config/env';
-import logger from './utils/logger';
-import { initCache, closeCache } from './utils/cache';
-import { initAiProvider } from './providers/ai/ai.factory';
 import { firestoreDb } from './config/firebase';
+import { initAiProvider } from './providers/ai/ai.factory';
 import { configRepository } from './repositories/config.repository';
+import { initCache, closeCache } from './utils/cache';
+import logger, { lifecycleLog } from './utils/logger';
+import { analytics } from './analytics/analytics.service';
+import { safety } from './safety/safety.service';
+import { geo } from './safety/geo';
+import { textCrypto } from './safety/text-crypto';
+import { harperPool } from './modules/grammar/quick.service';
 
-// Eagerly initialize Firebase on startup so connection errors surface immediately
+// Eagerly import Firebase so connection errors surface at startup, not on first use
 import './config/firebase';
 
+// ─── Constants ────────────────────────────────────────────────────────────────────
+
 const PORT = parseInt(env.PORT, 10);
+const SHUTDOWN_TIMEOUT = 10_000;
+
+// ─── Server ───────────────────────────────────────────────────────────────────────
 
 const server = http.createServer(app);
 
-server.listen(PORT, async () => {
-  logger.info(`🚀  YiglyChecker API running`, {
-    port: PORT,
-    environment: env.NODE_ENV,
-    aiProvider: env.AI_PROVIDER,
-  });
+// ─── Service Initialization ───────────────────────────────────────────────────────
 
-  // 1. Initialize Firebase config
-  try {
-    await configRepository.initialize();
-    logger.info('Configuration system ready');
-  } catch (err) {
-    logger.error('Failed to initialize configuration', { error: (err as Error).message });
+interface InitTask {
+  name: string;
+  fn: () => Promise<void>;
+  required: boolean;
+}
+
+async function initializeServices(): Promise<void> {
+  const initTasks: InitTask[] = [
+    {
+      name: 'Configuration',
+      fn: async () => {
+        await configRepository.initialize();
+      },
+      required: false,
+    },
+    {
+      name: 'AI Provider',
+      fn: async () => {
+        await initAiProvider();
+      },
+      required: false,
+    },
+    {
+      name: 'Cache',
+      fn: async () => {
+        await initCache();
+      },
+      required: false,
+    },
+  ];
+
+  for (const task of initTasks) {
+    try {
+      await task.fn();
+      logger.info(`${task.name} ready`);
+      // Fixed sentence for production: the deploy pipeline's boot test looks for it.
+      lifecycleLog(`${task.name} ready`);
+    } catch (err) {
+      const error = err as Error;
+      const logLevel = task.required ? 'error' : 'warn';
+      logger[logLevel](`${task.name} initialization failed`, {
+        error: error.message,
+      });
+      // The reason (error.message) stays out of production output; only the fixed sentence is printed.
+      lifecycleLog(`${task.name} initialization failed`, logLevel);
+    }
   }
+}
 
-  // 2. Initialize AI provider and budget
-  try {
-    await initAiProvider();
-  } catch (err) {
-    logger.warn('AI provider initialization failed, continuing anyway', {
-      error: (err as Error).message,
-    });
-  }
+// ─── Graceful Shutdown ───────────────────────────────────────────────────────────
 
-  // 3. Initialize Redis cache (non-blocking)
-  try {
-    await initCache();
-    logger.info('Cache system ready');
-  } catch (err) {
-    logger.warn('Cache initialization failed, continuing without cache', {
-      error: (err as Error).message,
-    });
-  }
-});
-
-// ─── Graceful Shutdown ────────────────────────────────────────────────────────
-
-const shutdown = async (signal: string) => {
+async function shutdown(signal: string): Promise<void> {
   logger.info(`${signal} received — shutting down gracefully`);
 
-  // Stop accepting new connections
+  // Stop accepting new connections, then drain existing ones
   server.close(async () => {
     logger.info('HTTP server closed');
 
-    // Close connections
     try {
-      await Promise.all([
-        closeCache(),
-        firestoreDb.terminate(),
-        // Firebase Auth doesn't have a delete method in newer versions
-      ]);
-      logger.info('All connections closed gracefully');
+      await analytics.flush(); // write queued analytics events before exit
+      await safety.flush(); // and queued safety rows
+      await Promise.all([closeCache(), firestoreDb.terminate()]);
+      logger.info('All connections closed');
       process.exit(0);
     } catch (err) {
       logger.error('Error during shutdown', { error: (err as Error).message });
@@ -87,22 +111,47 @@ const shutdown = async (signal: string) => {
     }
   });
 
-  // Force-exit if server doesn't close within 10s
+  // Force-kill if graceful close takes too long
   setTimeout(() => {
-    logger.error('Forcing shutdown after timeout');
+    logger.error('Shutdown timeout exceeded — forcing exit');
     process.exit(1);
-  }, 10_000);
-};
+  }, SHUTDOWN_TIMEOUT).unref();
+}
 
-process.on('SIGTERM', () => shutdown('SIGTERM'));
-process.on('SIGINT', () => shutdown('SIGINT'));
+// ─── Error Handlers ──────────────────────────────────────────────────────────────
 
 process.on('unhandledRejection', (reason) => {
   logger.error('Unhandled promise rejection', { reason });
+  lifecycleLog('Unhandled promise rejection', 'error');
 });
 
 process.on('uncaughtException', (err) => {
   logger.error('Uncaught exception', { error: err.message, stack: err.stack });
+  lifecycleLog('Uncaught exception: exiting', 'error');
+  process.exit(1);
+});
+
+process.on('SIGINT', () => shutdown('SIGINT'));
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+
+// ─── Start Server ─────────────────────────────────────────────────────────────────
+
+server.listen(PORT, async () => {
+  logger.info('YiglyChecker API running', {
+    environment: env.NODE_ENV,
+    port: PORT,
+    aiProvider: env.AI_PROVIDER,
+  });
+
+  await initializeServices();
+  void geo.load(); // IP location / network databases (in memory; missing files = empty fields)
+  if (safety.enabled()) textCrypto.enabled(); // logs once now if SAFETY_TEXT_KEY is missing or invalid
+  // Harper loads in its worker now (about 1.5 s, off the main thread), not on the first user's check.
+  if (env.QUICK_ENGLISH_ENABLED) harperPool().warm();
+});
+
+server.on('error', (err: Error) => {
+  logger.error('Server error', { error: err.message });
   process.exit(1);
 });
 

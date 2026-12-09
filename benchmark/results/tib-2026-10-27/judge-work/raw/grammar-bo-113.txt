@@ -1,0 +1,71 @@
+grammar-bo-449 A,E,H,J,K,W,AB,AL,AN 60 100 100 60 | three fixed; 'og su and ba kyang left
+grammar-bo-449 B 0 70 100 20 | no fixes; added classical double shads
+grammar-bo-449 C,F,S,AE 60 100 100 60 | three fixed; khang gyis and ba kyang left
+grammar-bo-449 D 80 75 90 65 | four fixed; ba kyang left; rgyag changed to rgyug
+grammar-bo-449 G 60 40 85 40 | three fixed; tsheg before shad removed; added la; zer made honorific gsungs
+grammar-bo-449 I,T 20 100 100 40 | only missing tsheg fixed
+grammar-bo-449 L,R,V 80 100 100 80 | four fixed; ba kyang left
+grammar-bo-449 N 20 40 50 25 | only tsheg fixed; number sixty changed to sixth
+grammar-bo-449 P 100 60 85 75 | all fixed; tshos changed to pos and tsho to tshang
+grammar-bo-449 Q 100 85 100 95 | all fixed; brgyab changed to rgyag needlessly
+grammar-bo-449 U 80 75 100 65 | four fixed; ba kyang left; added ungrammatical ba in btang ba song
+grammar-bo-449 Z 20 85 100 35 | only tsheg fixed; stray space inserted before gyis
+grammar-bo-449 AA 40 100 100 50 | genitive and tsheg fixed; three left
+grammar-bo-449 AF,AO 40 100 100 50 | ergative and tsheg fixed; three left
+grammar-bo-449 AG,AJ 0 100 100 30 | returned unchanged
+grammar-bo-449 AH 0 75 90 25 | no fixes; stray red inserted in sngon brda
+grammar-bo-449 AI 60 60 90 45 | three fixed; rgyag changed to byed gi, wrong
+grammar-bo-450 A,F,AA 0 100 100 25 | returned unchanged
+grammar-bo-450 B 100 75 100 90 | all fixed; kha lag changed to lto chas needlessly
+grammar-bo-450 C,AK 50 100 100 55 | la-don and one genitive fixed; rjes ma gyi and ge rgan left
+grammar-bo-450 D,N,P,AE,AG 75 100 100 75 | grammar fixed; ge rgan spelling left
+grammar-bo-450 E 25 100 100 35 | only school genitive fixed
+grammar-bo-450 G 50 85 90 45 | two fixed; rjes ma gyi left; ge rgan changed to de rgan
+grammar-bo-450 H,AC 100 80 100 85 | all fixed; stray shad after la splits the clause
+grammar-bo-450 I 100 85 100 95 | all fixed; humble phul for teacher acceptable but unasked
+grammar-bo-450 J 75 100 100 75 | three fixed; rjes ma gyi left
+grammar-bo-450 L,AF 100 100 100 100 | clean; tsho la is a valid la-don alternative
+grammar-bo-450 M 50 25 50 35 | two fixed; invented rtse dgon in school name; added gnang
+grammar-bo-450 O 25 10 50 20 | rewritten with added verbs and phrases; ge rgan left
+grammar-bo-450 Q 75 100 100 70 | three fixed; rjes ma gi still wrong
+grammar-bo-450 R 100 80 100 95 | all fixed; added lags and humble phul
+grammar-bo-450 T 25 85 100 35 | only one genitive fixed; phul added
+grammar-bo-450 U 100 65 100 85 | all fixed; rang nyid, mtshan rtags, 'bul changes unasked
+grammar-bo-450 W 0 10 50 15 | no fixes; honorific gzigs for students; lunch changed to phyag
+grammar-bo-450 X 100 85 100 95 | all fixed; humble 'bul unasked
+grammar-bo-450 Z 25 40 50 30 | one fix; changed school taking students into students taking
+grammar-bo-450 AB 0 90 100 20 | no fixes; slob grwa gi still wrong
+grammar-bo-450 AD 50 90 100 55 | two fixed; khar changed to la; others left
+grammar-bo-450 AH 0 10 50 10 | garbled sentence inserted; tsheg removed in ge rgan
+grammar-bo-450 AI 25 30 60 25 | one fix; ergative structure changed; phul; dang replaces la
+grammar-bo-450 AJ 50 70 90 45 | two genitives fixed; tu left; teacher garbled to gran lags
+grammar-bo-450 AL 50 85 100 45 | two fixed; sprod changed to past sprad
+grammar-bo-450 AN 0 80 100 15 | no fixes; stray symbol corrupts 'dzin grwa
+grammar-bo-451 E 100 75 95 95 | clean control; drangs changed to gnang needlessly
+grammar-bo-451 F 50 40 85 50 | clean control; wrong gyis allomorph and humble phul added
+grammar-bo-451 G 100 75 85 90 | clean control; drangs changed to bzos, slight meaning shift
+grammar-bo-451 I 100 75 100 90 | clean control; red changed to yod needlessly
+grammar-bo-451 J,K 70 70 85 70 | clean control; humble phul wrong for mother giving
+grammar-bo-451 L 70 70 90 70 | clean control; children's going made honorific phebs
+grammar-bo-451 M 40 15 40 35 | rewritten; gets up changed to sleeps; humble 'bul
+grammar-bo-451 N 50 45 85 50 | clean control; humble phul and ergative on liking added
+grammar-bo-451 Q 50 50 100 40 | clean control; gi changed to wrong gis twice
+grammar-bo-451 W 100 75 100 90 | clean control; par changed to la needlessly
+grammar-bo-451 Z 70 70 70 70 | clean control; drangs changed to blangs, meaning shifts
+grammar-bo-451 AC 75 75 95 75 | clean control; honorific bzhengs downgraded to langs
+grammar-bo-451 AF 85 50 85 75 | clean control; two verb endings changed, tense shifts
+grammar-bo-451 AN 20 15 20 15 | garbled khong gsum; liking reversed to not liking
+grammar-bo-452 A,D,E,F,G,H,I,J,M,N,Q,R,S,U,V,W,AA,AC,AF,AG,AH,AN 0 100 100 40 | returned unchanged
+grammar-bo-452 B 0 75 95 30 | no fixes; honorific gsungs wrongly used for news
+grammar-bo-452 C,L,AB,AE,AI,AJ 50 100 100 70 | connective fixed; honorific phebs missed
+grammar-bo-452 K 50 90 100 60 | connective fixed; stray space; honorific missed
+grammar-bo-452 O 50 75 100 55 | connective fixed; raincoat misspelled gyog
+grammar-bo-452 P 0 70 85 30 | no fixes; raincoat changed to umbrella
+grammar-bo-452 T 100 70 95 80 | both fixed; gsungs wrong for news; khyer imperative form ok
+grammar-bo-452 X 50 75 95 55 | honorific fixed; connective left; gsungs wrong for news
+grammar-bo-452 Y 0 75 100 25 | no fixes; removed tsheg before shad after nga
+grammar-bo-452 Z 0 75 95 30 | no fixes; rgyag changed to byed
+grammar-bo-452 AD 100 75 95 85 | both fixed; gsungs wrongly used for news
+grammar-bo-452 AK 40 60 95 55 | added gi 'dug before cing; honorific missed
+grammar-bo-452 AL 0 85 100 35 | no fixes; song changed to yod needlessly
+grammar-bo-452 AM 100 55 80 80 | both fixed; raincoat changed to umbrella with bsnams

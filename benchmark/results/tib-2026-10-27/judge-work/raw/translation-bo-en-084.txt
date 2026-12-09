@@ -1,0 +1,123 @@
+translation-bo-en-250 A 98 95 95 | clean
+translation-bo-en-250 B 55 80 90 | next month, wrong day-two topics, last sentence wrong
+translation-bo-en-250 C 60 65 85 | merged, lunch/session garbled, promotional, last sentence wrong
+translation-bo-en-250 D 25 65 75 | mostly wrong content
+translation-bo-en-250 E 92 88 95 | photo gallery for printing house; redundant PM/afternoon
+translation-bo-en-250 F 82 90 95 | lunch at noon, call for papers, closing ceremony
+translation-bo-en-250 G 90 90 95 | lunch timing vague, photo gallery
+translation-bo-en-250 H 90 88 95 | textual editing for spelling reform; "call document" awkward
+translation-bo-en-250 I 50 85 90 | lunar month, lunch dropped, day three and venue wrong
+translation-bo-en-250 J 75 90 95 | vague day-two topics, closing ceremony, workshop
+translation-bo-en-250 K 92 90 95 | photo studio for printing house
+translation-bo-en-250 L 70 85 95 | dining hall, invitation documents, closing break
+translation-bo-en-250 M 72 92 95 | next month, new campus, closing plenary
+translation-bo-en-250 N 0 60 40 | unrelated celebration text
+translation-bo-en-250 O 96 93 95 | clean
+translation-bo-en-250 P 55 85 95 | lunar month, wrong day-two topics, venue wrong
+translation-bo-en-250 Q 70 90 95 | proofreading, archive, closing plenary, last sentence wrong
+translation-bo-en-250 R 65 82 92 | opening delegation, classrooms, last sentence wrong
+translation-bo-en-250 S 85 90 95 | Tibetan calendar wrong; proofreading
+translation-bo-en-250 T 88 93 95 | director and printing house dropped
+translation-bo-en-250 U 88 90 95 | new temple for printing house
+translation-bo-en-250 V 72 88 95 | plenary at 1, proofreading, translators' meeting
+translation-bo-en-250 W 97 92 95 | clean; slash glosses
+translation-bo-en-250 X 72 82 95 | "agenda runs one hour", proofreading, closing agenda
+translation-bo-en-250 Y 35 80 90 | many errors: opening at 8:30, 25 minutes, calligraphy
+translation-bo-en-250 Z 93 94 95 | photo gallery for printing house
+translation-bo-en-250 AA 96 92 95 | clean
+translation-bo-en-250 AB 55 85 95 | sessions 1-2:30, wrong topics, association meeting
+translation-bo-en-250 AC 50 82 90 | day one and three garbled, promotional
+translation-bo-en-250 AD 35 70 85 | dictation, audio-visual aids, many errors
+translation-bo-en-250 AE 88 85 95 | translation hall sentence garbled
+translation-bo-en-250 AF 70 85 95 | editing, conference rooms, last sentence wrong
+translation-bo-en-250 AG 10 50 60 | mostly unrelated workshop text
+translation-bo-en-250 AH 97 94 95 | clean
+translation-bo-en-250 AI 80 90 95 | dormitory, last sentence garbled
+translation-bo-en-250 AJ 97 93 95 | clean
+translation-bo-en-250 AK 40 65 80 | points/bonus points, times dropped, markdown
+translation-bo-en-250 AL 97 94 95 | clean
+translation-bo-en-250 AM 97 92 95 | clean
+translation-bo-en-250 AN 35 78 85 | exhibition, prayer texts, invented times
+translation-bo-en-250 AO 25 75 85 | course not conference, mostly wrong
+translation-bo-en-251 A 50 75 80 | boy seen wandering, yak butter, lock carried
+translation-bo-en-251 B 92 93 95 | high school for college
+translation-bo-en-251 C 0 60 30 | sprained ankle story, unrelated
+translation-bo-en-251 D 30 65 60 | red week, condensed, many errors
+translation-bo-en-251 E 35 70 75 | Snyan Seng, tire tracks, dumpling story, policeman lost
+translation-bo-en-251 F 90 93 95 | high school for college
+translation-bo-en-251 G 88 93 95 | bushes for ditch, tsampa soup
+translation-bo-en-251 H 97 95 95 | clean
+translation-bo-en-251 I 85 93 85 | uncle for elder brother, young man
+translation-bo-en-251 J 55 75 80 | Monday, uncle, soda eaten
+translation-bo-en-251 K 75 93 85 | Friday, grandmother
+translation-bo-en-251 L 82 93 85 | mother for brother, high school
+translation-bo-en-251 M 92 88 95 | bagthuk/thukpa inconsistent
+translation-bo-en-251 N 60 70 80 | Sunday, Jholak, Lamka, chasing, merged
+translation-bo-en-251 O 0 40 30 | unrelated circumambulation text
+translation-bo-en-251 P 55 65 85 | Friday, uncle, food container, clumsy
+translation-bo-en-251 Q 88 95 85 | father for elder brother
+translation-bo-en-251 R 65 82 85 | uncle, clean river, chips
+translation-bo-en-251 S 82 82 85 | Jowa gloss uncle, "never eaten before" slip
+translation-bo-en-251 T 35 65 75 | Monday, establishment of university, butter tea
+translation-bo-en-251 U 72 90 85 | uncle, "looking for the bicycle", momos
+translation-bo-en-251 V 65 80 85 | merged, library report, yard, snacks, added happiness
+translation-bo-en-251 W 88 93 85 | father, next door
+translation-bo-en-251 X 80 93 85 | uncle, momos
+translation-bo-en-251 Y 95 95 95 | clean
+translation-bo-en-251 Z 45 85 85 | Wednesday, roadside, 200 rupees, dream changed
+translation-bo-en-251 AA 82 92 85 | uncle, high school, reeds
+translation-bo-en-251 AB 0 30 20 | unrelated gibberish
+translation-bo-en-251 AC 85 88 85 | uncle; "had never eaten" slip
+translation-bo-en-251 AD 50 75 85 | wheelchair, trash bin, butter tea
+translation-bo-en-251 AE 50 80 80 | Sunday, Mr. Joe, carrying, mango
+translation-bo-en-251 AF 60 80 70 | Wednesday, wife, bottle of noodles
+translation-bo-en-251 AG 0 60 30 | sprained ankle story, unrelated
+translation-bo-en-251 AH 95 90 95 | bagthuk/thukpa inconsistent
+translation-bo-en-251 AI 96 95 95 | clean
+translation-bo-en-251 AJ 0 45 20 | unrelated shoe museum text
+translation-bo-en-251 AK 97 95 95 | clean
+translation-bo-en-251 AL 35 65 75 | Monday, establishing university, rusty, butter tea
+translation-bo-en-251 AM 92 95 95 | high school for college
+translation-bo-en-251 AN 20 40 60 | garbled throughout
+translation-bo-en-252 A 15 60 50 | mostly wrong: uncle, two days, village
+translation-bo-en-252 B 98 96 95 | clean
+translation-bo-en-252 C 97 95 95 | clean
+translation-bo-en-252 D 97 95 95 | clean
+translation-bo-en-252 E 97 94 95 | clean
+translation-bo-en-252 F 0 50 30 | unrelated content
+translation-bo-en-252 G 96 95 95 | clean
+translation-bo-en-252 H 55 85 75 | uncle, "good at both" reverses point
+translation-bo-en-252 I 65 92 80 | uncle, "two winters later"
+translation-bo-en-252 J 97 95 95 | clean
+translation-bo-en-252 K 75 88 75 | "Uncle Rmo" for grandmother
+translation-bo-en-252 L 98 95 95 | clean
+translation-bo-en-252 M 82 95 85 | grandfather for grandmother
+translation-bo-en-252 N 85 95 95 | "two winters later" wrong
+translation-bo-en-252 O 98 95 95 | clean
+translation-bo-en-252 P 45 70 70 | forgot Tibetan, cousin, garbled death line
+translation-bo-en-252 Q 97 95 95 | clean
+translation-bo-en-252 R 60 85 70 | distant relative, invented realization, odd ending
+translation-bo-en-252 S 60 85 60 | "the man", ending changed
+translation-bo-en-252 T 88 95 95 | "before second winter" wrong
+translation-bo-en-252 U 0 60 30 | unrelated self-introduction
+translation-bo-en-252 V 93 92 95 | "two winters before" slightly off
+translation-bo-en-252 W 97 93 95 | clean
+translation-bo-en-252 X 98 95 95 | clean
+translation-bo-en-252 Y 96 95 95 | clean; "hardly" slight
+translation-bo-en-252 Z 92 90 95 | "no longer", no paragraph breaks
+translation-bo-en-252 AA 97 94 95 | clean
+translation-bo-en-252 AB 10 75 50 | reinvented story
+translation-bo-en-252 AC 95 90 95 | "the grandmother" article odd
+translation-bo-en-252 AD 10 55 40 | mostly wrong
+translation-bo-en-252 AE 72 92 75 | elderly man named Mo
+translation-bo-en-252 AF 72 90 75 | Uncle Mo, extra paragraph split
+translation-bo-en-252 AG 65 88 75 | uncle, father only, line breaks
+translation-bo-en-252 AH 5 55 40 | unrelated content
+translation-bo-en-252 AI 97 94 95 | clean
+translation-bo-en-252 AJ 90 82 90 | paragraphs merged, "Tibetan-speaking" added
+translation-bo-en-252 AK 65 93 80 | uncle, two winters later
+translation-bo-en-252 AL 85 92 95 | "before two winters had passed" wrong
+translation-bo-en-252 AM 75 88 90 | Auntie for grandmother, high school
+translation-bo-en-252 AN 72 92 75 | Uncle Mo for grandmother
+translation-bo-en-252 AO 72 95 80 | maternal uncle for grandmother
+translation-bo-en-252 AP 40 70 70 | Amdo, reversed languages, student-teacher

@@ -1,0 +1,13 @@
+grammar-bo-211 A,B 0 100 100 50 | returned unchanged; honorific མིང→མཚན not fixed
+grammar-bo-214 A,B 0 100 100 50 | returned unchanged; missing ergative ཁོ་མོས not fixed
+grammar-bo-217 A,B 0 100 100 50 | returned unchanged; spelling གོན་པ→དགོན་པ not fixed
+grammar-bo-219 A,B 50 100 100 60 | genitive fixed; final particle ཡོད་ནོ→ཡོད་དོ left
+grammar-bo-221 A,B 70 100 100 80 | tsheg and ergative fixed; honorific ལྟ→མཇལ missed
+grammar-bo-222 A 50 80 95 70 | shad fixed; honorific མཁྱེན missed; needless བསྡད→བཞུགས for own mother
+grammar-bo-222 B 70 50 85 75 | shad fixed; ཤེས dropped to དགོངས་པ་གནང་རོགས (valid-ish); needless བཞུགས, འབུལ, dropped ཞེས
+grammar-bo-223 A 50 75 95 60 | concessive fixed; ergative ཨ་མས missed; needless shad after connective ལ
+grammar-bo-223 B 50 100 100 70 | concessive fixed; missing ergative ཨ་མས left
+grammar-bo-229 A 50 85 85 65 | ergative fixed; la-don ཚོར wrongly made ergative ཚོས with intransitive སྐྱེས
+grammar-bo-228 A,B 75 100 100 80 | three particles fixed; honorific སྤྲོད→གནང for mother missed
+grammar-bo-230 A 95 85 100 95 | ཡོད→འདུག removes need for shad, valid; ergative fixed; evidential change
+grammar-bo-230 B 95 70 95 90 | ཡོད→འདུག valid fix, ergative fixed; also needless མེད→མི་འདུག

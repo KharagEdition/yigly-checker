@@ -1,6 +1,6 @@
 import { ChatAnthropic } from '@langchain/anthropic';
 import type { BaseMessage } from '@langchain/core/messages';
-import type { AiProvider } from './ai.provider';
+import type { AiProvider, AiCallOptions } from './ai.provider';
 import { env } from '../../config/env';
 
 export class AnthropicProvider implements AiProvider {
@@ -8,10 +8,7 @@ export class AnthropicProvider implements AiProvider {
 
   constructor(modelId?: string) {
     if (!env.ANTHROPIC_API_KEY) {
-      throw new Error(
-        'ANTHROPIC_API_KEY is required when using Claude models. ' +
-        'Add it to your GitHub Secrets as ANTHROPIC_API_KEY and redeploy.'
-      );
+      throw new Error('ANTHROPIC_API_KEY is required when using Anthropic provider');
     }
     this.model = new ChatAnthropic({
       model: modelId ?? env.ANTHROPIC_MODEL,
@@ -21,13 +18,13 @@ export class AnthropicProvider implements AiProvider {
     });
   }
 
-  async invoke(messages: BaseMessage[]): Promise<string> {
-    const response = await this.model.invoke(messages);
+  async invoke(messages: BaseMessage[], options?: AiCallOptions): Promise<string> {
+    const response = await this.model.invoke(messages, { signal: options?.signal });
     return String(response.content);
   }
 
-  async *stream(messages: BaseMessage[]): AsyncIterable<string> {
-    const stream = await this.model.stream(messages);
+  async *stream(messages: BaseMessage[], options?: AiCallOptions): AsyncIterable<string> {
+    const stream = await this.model.stream(messages, { signal: options?.signal });
     for await (const chunk of stream) {
       const text = String(chunk.content);
       if (text) yield text;

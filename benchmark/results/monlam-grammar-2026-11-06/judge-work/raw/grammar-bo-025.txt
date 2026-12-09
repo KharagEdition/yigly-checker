@@ -1,0 +1,18 @@
+grammar-bo-411 A 50 100 100 75 | fixed la-don; honorific ལྟད་མོ->གཟིགས་མོ missed
+grammar-bo-412 A 100 65 95 85 | all 5 fixed; added two needless shads after connective ལ
+grammar-bo-413 A 75 60 75 65 | 5 of 6 fixed; དེར left, ཀ changed to ཀ་ར (sugar) altering meaning
+grammar-bo-414 A 100 55 75 85 | all fixed; needlessly changed ཁྱོད to honorific ཁྱེད twice, register shift
+grammar-bo-418 A 70 35 80 80 | clean control altered: ཚོ->རྣམས, added ཅིང་།, བརྒྱབ->རྒྱག
+grammar-bo-417 A 85 70 90 85 | honorifics fixed; ergative avoided by adding ཕེབས་ནས (valid but added words); ད་ལྟའང valid
+grammar-bo-420 A 65 75 95 70 | 2 of 3 fixed; missing ergative ང་ཚོས not fixed; added shad after ཞིང
+grammar-bo-422 A 100 55 95 80 | all 3 fixed; three needless shads added after ལ/ཞིང/ཡང
+grammar-bo-424 A 100 55 95 90 | all 4 fixed; needless rewording གློག་སྐུད and བཙུགས->འཛུགས
+grammar-bo-429 A 90 75 100 85 | clean control: one needless shad added after ཤིང
+grammar-bo-433 A 90 65 80 75 | both fixed; ཀ changed to ཀ་ར (sugar), a meaning change
+grammar-bo-436 A 75 55 90 75 | 3 of 4 fixed (ལ...དུ restructure valid); honorific missed; extra shads added
+grammar-bo-436 B 75 75 95 80 | 3 of 4 fixed via ལ...དུ restructure; honorific བསྟན་གནང missed
+grammar-bo-435 A,B 85 45 80 75 | 4 of 5 fixed; added སོགས (etc.) and three extra shads
+grammar-bo-437 A 90 95 100 90 | all fixed; agent via ནས not གིས, likely acceptable for institution (unsure)
+grammar-bo-438 B 50 100 100 75 | one honorific fixed; ལྟ་བར->མཇལ་བར missed
+grammar-bo-439 A 70 100 100 75 | 2 of 3 fixed; honorific བཤད->གསུངས missed
+grammar-bo-440 A 95 95 100 95 | ཡམ་འབྲོག->ཡར་འབྲོག corrects a real misspelling in control; otherwise untouched

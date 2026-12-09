@@ -10,7 +10,11 @@ data class LoginRequest(
     val firebaseToken: String = "",
 
     @SerializedName("fcmToken")
-    val fcmToken: String? = null
+    val fcmToken: String? = null,
+
+    /** Display name typed at email sign-up; the backend uses it when the token has none. */
+    @SerializedName("name")
+    val name: String? = null
 )
 
 /**
@@ -58,4 +62,15 @@ data class RefreshRequest(
 data class RefreshResponseData(
     @SerializedName("accessToken")
     val accessToken: String = ""
+)
+
+/** `DELETE /v1/user`: a Firebase ID token from a sign-in made in the last 5 minutes. */
+data class DeleteAccountRequest(
+    @SerializedName("firebaseToken")
+    val firebaseToken: String
+)
+
+data class DeleteAccountData(
+    @SerializedName("deleted")
+    val deleted: Boolean = false
 )

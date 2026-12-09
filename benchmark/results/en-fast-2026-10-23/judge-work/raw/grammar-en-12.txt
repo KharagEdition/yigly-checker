@@ -1,0 +1,311 @@
+grammar-en-221 A 100 85 100 100 | fixed both; added needless Oxford comma
+grammar-en-221 B 100 100 100 100 | clean
+grammar-en-221 C 100 100 100 100 | clean
+grammar-en-221 D 100 85 100 100 | fixed both; added needless Oxford comma
+grammar-en-221 E 100 85 100 100 | fixed both; added needless Oxford comma
+grammar-en-221 F 100 85 100 100 | fixed both; added needless Oxford comma
+grammar-en-221 G 100 85 100 100 | fixed both; added needless Oxford comma
+grammar-en-221 H 100 85 100 100 | fixed both; added needless Oxford comma
+grammar-en-221 I 100 85 100 100 | fixed both; added needless Oxford comma
+grammar-en-221 J 100 85 100 100 | fixed both; added needless Oxford comma
+grammar-en-221 K 100 85 100 100 | fixed both; added needless Oxford comma
+grammar-en-221 L 100 85 100 100 | fixed both; added needless Oxford comma
+grammar-en-221 M 100 85 100 100 | fixed both; added needless Oxford comma
+grammar-en-221 N 100 70 85 100 | inserted "much" before stronger, changing emphasis
+grammar-en-221 O 100 85 100 100 | fixed both; added needless Oxford comma
+grammar-en-221 P 100 85 100 100 | fixed both; added needless Oxford comma
+grammar-en-222 A 80 100 100 90 | missed comma before "and we had"
+grammar-en-222 B 80 100 100 90 | missed comma before "and we had"
+grammar-en-222 C 80 100 100 90 | missed comma before "and we had"
+grammar-en-222 D 80 100 100 90 | missed comma before "and we had"
+grammar-en-222 E 80 100 100 90 | missed comma before "and we had"
+grammar-en-222 F 80 100 100 90 | missed comma before "and we had"
+grammar-en-222 G 80 100 100 90 | missed comma before "and we had"
+grammar-en-222 H 80 100 100 90 | missed comma before "and we had"
+grammar-en-222 I 80 100 100 90 | missed comma before "and we had"
+grammar-en-222 J 80 100 100 90 | missed comma before "and we had"
+grammar-en-222 K 80 100 100 90 | missed comma before "and we had"
+grammar-en-222 L 80 100 100 90 | missed comma before "and we had"
+grammar-en-222 M 80 100 100 90 | missed comma before "and we had"
+grammar-en-222 N 80 100 100 90 | missed comma before "and we had"
+grammar-en-222 O 80 100 100 90 | missed comma before "and we had"
+grammar-en-222 P 80 100 100 90 | missed comma before "and we had"
+grammar-en-223 A 100 100 100 100 | clean
+grammar-en-223 B 100 100 100 100 | clean
+grammar-en-223 C 100 80 95 100 | changed travelling to traveling needlessly
+grammar-en-223 D 100 100 100 100 | clean
+grammar-en-223 E 100 100 100 100 | clean
+grammar-en-223 F 100 100 100 100 | clean
+grammar-en-223 G 100 100 100 100 | clean
+grammar-en-223 H 100 100 100 100 | clean
+grammar-en-223 I 100 100 100 100 | clean
+grammar-en-223 J 100 100 100 100 | clean
+grammar-en-223 K 100 100 100 100 | clean
+grammar-en-223 L 100 100 100 100 | clean
+grammar-en-223 M 100 100 100 100 | clean
+grammar-en-223 N 100 100 100 100 | clean
+grammar-en-223 O 100 100 100 100 | clean
+grammar-en-223 P 100 100 100 100 | clean
+grammar-en-224 A 100 100 100 100 | semicolon is a valid fix of the run-on
+grammar-en-224 B 100 100 100 100 | semicolon is a valid fix of the run-on
+grammar-en-224 C 100 100 100 100 | semicolon is a valid fix of the run-on
+grammar-en-224 D 100 100 100 100 | semicolon is a valid fix of the run-on
+grammar-en-224 E 100 100 100 100 | semicolon is a valid fix of the run-on
+grammar-en-224 F 100 100 100 100 | semicolon is a valid fix of the run-on
+grammar-en-224 G 100 100 100 100 | clean, matches key
+grammar-en-224 H 100 100 100 100 | semicolon is a valid fix of the run-on
+grammar-en-224 I 100 100 100 100 | semicolon is a valid fix of the run-on
+grammar-en-224 J 100 100 100 100 | semicolon is a valid fix of the run-on
+grammar-en-224 K 100 100 100 100 | semicolon is a valid fix of the run-on
+grammar-en-224 L 90 95 100 90 | em dash fixes run-on but informal and spaced oddly for the register
+grammar-en-224 M 100 100 100 100 | semicolon is a valid fix of the run-on
+grammar-en-224 N 90 95 100 90 | em dash fixes run-on but informal for a casual note
+grammar-en-224 O 100 100 100 100 | semicolon is a valid fix of the run-on
+grammar-en-224 P 100 100 100 100 | semicolon is a valid fix of the run-on
+grammar-en-225 A 100 100 100 100 | semicolon is a valid fix of the comma splice
+grammar-en-225 B 65 100 100 80 | comma splice left, spelling fixed
+grammar-en-225 C 100 100 100 100 | semicolon is a valid fix
+grammar-en-225 D 100 100 100 100 | semicolon is a valid fix
+grammar-en-225 E 100 100 100 100 | semicolon is a valid fix
+grammar-en-225 F 100 100 100 100 | semicolon is a valid fix
+grammar-en-225 G 100 100 100 100 | semicolon is a valid fix
+grammar-en-225 H 65 100 100 80 | comma splice left, spelling fixed
+grammar-en-225 I 100 100 100 100 | semicolon is a valid fix
+grammar-en-225 J 100 100 100 100 | semicolon is a valid fix
+grammar-en-225 K 100 100 100 100 | semicolon is a valid fix
+grammar-en-225 L 100 100 100 100 | semicolon is a valid fix
+grammar-en-225 M 100 100 100 100 | semicolon is a valid fix
+grammar-en-225 N 65 100 100 80 | comma splice left, spelling fixed
+grammar-en-225 O 65 100 100 80 | comma splice left, spelling fixed
+grammar-en-226 A 80 85 100 90 | missed comma before but; dropped needless "the" before children
+grammar-en-226 B 80 100 100 90 | missed comma before but
+grammar-en-226 C 80 100 100 90 | missed comma before but
+grammar-en-226 D 80 65 100 90 | missed comma; dropped "the"; somebody changed to someone
+grammar-en-226 E 80 40 90 60 | missed comma; dropped "the"; someone; wrong semicolon before "if" clause
+grammar-en-226 F 80 100 100 90 | missed comma before but
+grammar-en-226 G 80 100 100 90 | missed comma before but
+grammar-en-226 H 80 100 100 90 | missed comma before but
+grammar-en-226 I 80 100 100 90 | missed comma before but
+grammar-en-226 J 100 85 100 100 | all fixed; dropped needless "the"
+grammar-en-226 K 80 100 100 90 | missed comma before but
+grammar-en-226 L 100 100 100 100 | clean
+grammar-en-226 M 100 75 100 100 | all fixed; dropped "the" and removed comma before "if"
+grammar-en-226 N 80 25 60 50 | missed comma; dropped "the"; wrong semicolon; added "please let me know"
+grammar-en-226 O 80 85 100 90 | missed comma before but; dropped "the"
+grammar-en-226 P 100 70 100 100 | all fixed; dropped "the"; somebody to someone
+grammar-en-228 A 100 100 100 100 | clean
+grammar-en-228 B 70 100 100 75 | "on next Monday" still awkward, only half fixed
+grammar-en-228 C 100 100 100 100 | clean
+grammar-en-228 D 50 100 100 70 | left "on the next Monday"
+grammar-en-228 E 50 100 100 70 | left "on the next Monday"
+grammar-en-228 F 50 100 100 70 | left "on the next Monday"
+grammar-en-228 G 50 100 100 70 | left "on the next Monday"
+grammar-en-228 H 100 100 100 100 | clean
+grammar-en-228 I 50 100 100 70 | left "on the next Monday"
+grammar-en-228 J 100 100 100 100 | clean
+grammar-en-228 K 100 100 100 100 | clean
+grammar-en-228 L 100 100 100 100 | clean
+grammar-en-228 M 100 100 100 100 | clean
+grammar-en-228 N 50 100 100 70 | left "on the next Monday"
+grammar-en-228 O 50 100 100 70 | left "on the next Monday"
+grammar-en-228 P 50 100 100 70 | left "on the next Monday"
+grammar-en-227 A 100 85 100 100 | fixed all; added commas round date; semicolon valid
+grammar-en-227 B 100 85 100 100 | fixed all; added commas round date; semicolon valid
+grammar-en-227 C 100 85 100 100 | fixed all; added commas round date; semicolon valid
+grammar-en-227 D 100 85 100 100 | fixed all; added commas round date; semicolon valid
+grammar-en-227 E 100 85 100 85 | fixed all; lone added comma after Saturday, inconsistent
+grammar-en-227 F 100 100 100 100 | semicolon is a valid fix
+grammar-en-227 G 100 85 100 100 | fixed all; added commas round date; semicolon valid
+grammar-en-227 H 100 100 100 100 | semicolon is a valid fix
+grammar-en-227 I 100 85 100 100 | fixed all; added commas round date; semicolon valid
+grammar-en-227 J 100 85 100 100 | fixed all; added commas round date; semicolon valid
+grammar-en-227 K 100 100 100 100 | semicolon is a valid fix
+grammar-en-227 L 100 85 100 100 | fixed all; added commas round date; semicolon valid
+grammar-en-227 M 100 85 100 100 | fixed all; added commas round date; semicolon valid
+grammar-en-227 N 100 85 100 100 | fixed all; added commas round date; semicolon valid
+grammar-en-227 O 100 85 100 85 | fixed all; lone added comma after Saturday, inconsistent
+grammar-en-229 A 100 100 100 100 | clean
+grammar-en-229 B 100 100 100 100 | clean
+grammar-en-229 C 100 100 100 100 | clean
+grammar-en-229 D 100 100 100 100 | clean
+grammar-en-229 E 100 100 100 100 | clean
+grammar-en-229 F 100 100 100 100 | clean
+grammar-en-229 G 100 100 100 100 | clean
+grammar-en-229 H 100 100 100 100 | clean
+grammar-en-229 I 100 100 100 100 | clean
+grammar-en-229 J 100 100 100 100 | clean
+grammar-en-229 K 100 100 100 100 | clean
+grammar-en-229 L 100 100 100 100 | clean
+grammar-en-229 M 100 100 100 100 | clean
+grammar-en-229 N 100 100 100 100 | clean
+grammar-en-229 O 100 100 100 100 | clean
+grammar-en-230 A 100 30 50 40 | fixed both but added line breaks, sign-off and [Your Name] placeholder
+grammar-en-230 B 100 100 100 100 | clean
+grammar-en-230 C 100 100 100 100 | clean
+grammar-en-230 D 100 100 100 100 | clean
+grammar-en-230 E 100 100 100 100 | clean
+grammar-en-230 F 100 100 100 100 | clean
+grammar-en-230 G 100 100 100 100 | clean
+grammar-en-230 H 100 30 50 40 | fixed both but added line breaks, sign-off and [Your Name] placeholder
+grammar-en-230 I 100 100 100 100 | clean
+grammar-en-230 J 100 100 100 100 | clean
+grammar-en-230 K 100 100 100 100 | clean
+grammar-en-230 L 100 100 100 100 | clean
+grammar-en-230 M 100 100 100 100 | clean
+grammar-en-230 N 100 100 100 100 | clean
+grammar-en-230 O 50 100 100 75 | left "on next Monday"
+grammar-en-231 A 100 100 100 100 | clean
+grammar-en-231 B 100 100 100 100 | clean
+grammar-en-231 C 100 100 100 100 | clean
+grammar-en-231 D 100 100 100 100 | clean
+grammar-en-231 E 100 100 100 100 | clean
+grammar-en-231 F 100 100 100 100 | clean
+grammar-en-231 G 100 100 100 100 | clean
+grammar-en-231 H 100 100 100 100 | clean
+grammar-en-231 I 100 100 100 100 | clean
+grammar-en-231 J 100 100 100 100 | clean
+grammar-en-231 K 100 100 100 100 | clean
+grammar-en-231 L 100 100 100 100 | clean
+grammar-en-231 M 75 50 70 90 | changed "it" to "them", needless and shifts reference
+grammar-en-231 N 100 100 100 100 | clean
+grammar-en-231 O 100 100 100 100 | clean
+grammar-en-231 P 100 100 100 100 | clean
+grammar-en-232 A 100 80 100 100 | fixed all; two needless commas (Oxford, after prices)
+grammar-en-232 B 100 80 100 100 | fixed all; two needless commas (Oxford, after prices)
+grammar-en-232 C 100 80 100 100 | fixed all; two needless commas (Oxford, after prices)
+grammar-en-232 D 100 80 100 100 | fixed all; two needless commas (Oxford, after prices)
+grammar-en-232 E 85 100 100 90 | missed comma after Unfortunately
+grammar-en-232 F 100 80 100 100 | fixed all; two needless commas (Oxford, after prices)
+grammar-en-232 G 100 80 100 100 | fixed all; two needless commas (Oxford, after prices)
+grammar-en-232 H 100 80 100 100 | fixed all; two needless commas (Oxford, after prices)
+grammar-en-232 I 100 90 100 100 | fixed all; needless Oxford comma
+grammar-en-232 J 100 80 100 100 | fixed all; two needless commas (Oxford, after prices)
+grammar-en-232 K 100 80 100 100 | fixed all; two needless commas (Oxford, after prices)
+grammar-en-232 L 85 65 85 100 | "much more" instead of "much better" shifts meaning; Oxford comma
+grammar-en-232 M 100 80 100 100 | fixed all; two needless commas (Oxford, after prices)
+grammar-en-232 N 90 75 90 100 | "this price" singular alternative fix; extra commas
+grammar-en-232 O 70 90 95 85 | missed comma after Unfortunately; "this price" singular
+grammar-en-233 A 100 100 100 100 | clean
+grammar-en-233 B 100 100 100 100 | clean
+grammar-en-233 C 100 100 100 100 | clean
+grammar-en-233 D 100 100 100 100 | clean
+grammar-en-233 E 100 100 100 100 | clean
+grammar-en-233 F 100 100 100 100 | clean
+grammar-en-233 G 100 100 100 100 | clean
+grammar-en-233 H 100 100 100 100 | clean
+grammar-en-233 I 100 100 100 100 | clean
+grammar-en-233 J 100 100 100 100 | clean
+grammar-en-233 K 100 100 100 100 | clean
+grammar-en-233 L 100 100 100 100 | clean
+grammar-en-233 M 100 100 100 100 | clean
+grammar-en-233 N 100 100 100 100 | clean
+grammar-en-233 O 100 100 100 100 | clean
+grammar-en-233 P 100 100 100 100 | clean
+grammar-en-234 A 100 100 100 100 | clean
+grammar-en-234 B 100 100 100 100 | clean
+grammar-en-234 C 100 100 100 100 | clean
+grammar-en-234 D 100 100 100 100 | clean
+grammar-en-234 E 100 85 95 100 | valid fix but changed "the user tries" to plural "users try"
+grammar-en-234 F 100 100 100 100 | clean
+grammar-en-234 G 100 100 100 100 | clean
+grammar-en-234 H 100 100 100 100 | clean
+grammar-en-234 I 100 100 100 100 | clean
+grammar-en-234 J 100 100 100 100 | clean
+grammar-en-234 K 100 100 100 100 | clean
+grammar-en-234 L 100 100 100 100 | clean
+grammar-en-234 M 100 100 100 100 | clean
+grammar-en-234 N 100 100 100 100 | clean
+grammar-en-234 O 100 100 100 100 | clean
+grammar-en-235 A 100 85 100 100 | fixed run-on correctly; added Oxford comma
+grammar-en-235 B 45 85 75 60 | semicolon after "a year" misplaces break, run-on not fixed properly; Oxford comma
+grammar-en-235 C 45 85 75 60 | semicolon after "a year" misplaces break, run-on not fixed properly; Oxford comma
+grammar-en-235 D 50 100 100 60 | comma splice left, wrong break; spelling fixed
+grammar-en-235 E 45 85 75 60 | semicolon after "a year" misplaces break; Oxford comma
+grammar-en-235 F 100 85 100 95 | semicolon after "together" valid; Oxford comma
+grammar-en-235 G 40 100 70 65 | period after "a year" attaches phrase to wrong clause
+grammar-en-235 H 50 100 100 60 | comma splice left, wrong break; spelling fixed
+grammar-en-235 I 45 85 75 60 | semicolon after "a year" misplaces break; Oxford comma
+grammar-en-235 J 100 85 100 95 | semicolon after "together" valid; Oxford comma
+grammar-en-235 K 100 85 100 100 | fixed run-on correctly; added Oxford comma
+grammar-en-235 L 100 85 100 100 | fixed run-on correctly; added Oxford comma
+grammar-en-235 M 45 95 75 60 | semicolon after "a year" misplaces break
+grammar-en-235 N 40 100 70 65 | period after "a year" attaches phrase to wrong clause
+grammar-en-235 O 100 85 100 100 | fixed run-on correctly; added Oxford comma
+grammar-en-235 P 100 85 100 100 | fixed run-on correctly; added Oxford comma
+grammar-en-236 A 100 100 90 100 | "small children" valid plural fix, slight meaning shift
+grammar-en-236 B 100 100 100 100 | clean
+grammar-en-236 C 100 85 90 100 | "small children" valid; added Oxford comma
+grammar-en-236 D 100 85 90 100 | "small children" valid; added Oxford comma
+grammar-en-236 E 100 85 90 100 | "small children" valid; added Oxford comma
+grammar-en-236 F 100 85 90 100 | "small children" valid; added Oxford comma
+grammar-en-236 G 100 85 90 100 | "small children" valid; added Oxford comma
+grammar-en-236 H 100 100 90 100 | "small children" valid plural fix, slight meaning shift
+grammar-en-236 I 100 85 100 100 | fixed all; added Oxford comma
+grammar-en-236 J 100 85 90 100 | "small children" valid; added Oxford comma
+grammar-en-236 K 100 100 90 100 | "small children" valid plural fix, slight meaning shift
+grammar-en-236 L 100 100 90 100 | "small children" valid plural fix, slight meaning shift
+grammar-en-236 M 100 85 90 100 | "small children" valid; added Oxford comma
+grammar-en-236 N 100 100 90 100 | "small children" valid plural fix, slight meaning shift
+grammar-en-236 O 100 100 100 100 | clean
+grammar-en-237 A 100 100 100 100 | clean
+grammar-en-237 B 100 100 100 100 | clean
+grammar-en-237 C 100 100 100 100 | clean
+grammar-en-237 D 100 100 100 100 | clean
+grammar-en-237 E 100 100 100 100 | clean
+grammar-en-237 F 100 100 100 100 | clean
+grammar-en-237 G 100 100 100 100 | clean
+grammar-en-237 H 100 100 100 100 | clean
+grammar-en-237 I 100 100 100 100 | clean
+grammar-en-237 J 100 100 100 100 | clean
+grammar-en-237 K 100 100 100 100 | clean
+grammar-en-237 L 100 100 100 100 | clean
+grammar-en-237 M 100 100 100 100 | clean
+grammar-en-237 N 100 100 100 100 | clean
+grammar-en-237 O 100 100 100 100 | clean
+grammar-en-238 A 80 100 100 90 | missed comma after "grade seven"
+grammar-en-238 B 100 100 100 100 | clean
+grammar-en-238 C 80 100 100 90 | missed comma after "grade seven"
+grammar-en-238 D 80 100 100 90 | missed comma after "grade seven"
+grammar-en-238 E 100 85 100 100 | fixed all; removed comma before "until"
+grammar-en-238 F 80 100 100 90 | missed comma after "grade seven"
+grammar-en-238 G 100 100 100 100 | clean
+grammar-en-238 H 80 100 100 90 | missed comma after "grade seven"
+grammar-en-238 I 80 100 100 90 | missed comma after "grade seven"
+grammar-en-238 J 100 100 100 100 | clean
+grammar-en-238 K 100 85 100 100 | fixed all; removed comma before "until"
+grammar-en-238 L 80 100 100 90 | missed comma after "grade seven"
+grammar-en-238 M 80 100 100 90 | missed comma after "grade seven"
+grammar-en-238 N 80 100 100 90 | missed comma after "grade seven"
+grammar-en-238 O 80 100 100 90 | missed comma after "grade seven"
+grammar-en-239 A 100 85 100 100 | dropped "the" before delivery; valid fix of extra word
+grammar-en-239 B 100 100 100 100 | semicolon is a valid fix
+grammar-en-239 C 100 100 100 100 | clean
+grammar-en-239 D 100 80 90 100 | changed "us" to "our" delivery, adds nuance
+grammar-en-239 E 100 100 100 100 | clean
+grammar-en-239 F 100 100 100 100 | clean
+grammar-en-239 G 100 100 100 100 | semicolon is a valid fix
+grammar-en-239 H 100 100 100 100 | clean
+grammar-en-239 I 100 80 95 100 | rephrased to "delivery to us"; valid but needless rewording
+grammar-en-239 J 100 100 100 100 | clean
+grammar-en-239 K 100 100 100 100 | clean
+grammar-en-239 L 100 100 100 100 | clean
+grammar-en-239 M 100 100 100 100 | clean
+grammar-en-239 N 100 100 100 100 | semicolon is a valid fix
+grammar-en-239 O 100 100 100 100 | semicolon is a valid fix
+grammar-en-239 P 100 100 100 100 | clean
+grammar-en-240 A 100 100 100 100 | clean
+grammar-en-240 B 100 100 100 100 | clean
+grammar-en-240 C 100 100 100 100 | clean
+grammar-en-240 D 100 100 100 100 | clean
+grammar-en-240 E 100 100 100 100 | clean
+grammar-en-240 F 100 100 100 100 | clean
+grammar-en-240 G 100 100 100 100 | clean
+grammar-en-240 H 100 100 100 100 | clean
+grammar-en-240 I 100 90 90 100 | valid fix "planted" but drops present-perfect nuance
+grammar-en-240 J 100 100 100 100 | clean
+grammar-en-240 K 100 100 100 100 | clean
+grammar-en-240 L 100 100 100 100 | clean
+grammar-en-240 M 100 100 100 100 | clean
+grammar-en-240 N 100 100 100 100 | clean
+grammar-en-240 O 100 100 100 100 | clean
+grammar-en-240 P 100 100 100 100 | clean

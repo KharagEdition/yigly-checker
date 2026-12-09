@@ -1,0 +1,61 @@
+import Foundation
+
+/// What the field being typed in allows, read from the host's `UITextDocumentProxy`
+/// traits. Plain values (no UIKit) so the rule is unit-tested; the keyboard passes
+/// `textContentType?.rawValue`, `keyboardType.rawValue` and `autocorrectionType == .no`.
+/// Same policy as Android's `FieldPrivacy` (keyboard/core/FieldPrivacy.kt).
+///
+/// - Password-like fields: secure entry, or a content type for passwords, one-time
+///   codes and card details (a "Show password" toggle turns a secure field into a plain
+///   one that keeps `.password`). Nothing is learned, no suggestions or autocorrect, and
+///   nothing is read for or sent to the server.
+/// - Number pads (PINs, codes): nothing is learned or sent.
+/// - Autocorrection off (`UITextAutocorrectionType.no`, like Android's
+///   `TYPE_TEXT_FLAG_NO_SUGGESTIONS`): nothing is learned or sent and nothing is
+///   autocorrected, but the suggestion bar still shows (on-device words only).
+public struct FieldPrivacy: Equatable, Sendable {
+    public let isPassword: Bool
+    public let noLearning: Bool
+    public let noSuggestions: Bool
+
+    public init(isPassword: Bool, noLearning: Bool, noSuggestions: Bool) {
+        self.isPassword = isPassword
+        self.noLearning = noLearning
+        self.noSuggestions = noSuggestions
+    }
+
+    public static let normal = FieldPrivacy(isPassword: false, noLearning: false, noSuggestions: false)
+
+    /// Words typed here may be remembered (learned words, the Tibetan personal lexicon).
+    public var mayLearn: Bool { !isPassword && !noLearning && !noSuggestions }
+
+    /// The suggestion bar may show (on-device only; tapping a word teaches it only when `mayLearn`).
+    public var maySuggest: Bool { !isPassword }
+
+    /// A typed word may be replaced by the bar's correction when it ends.
+    public var mayAutocorrect: Bool { !isPassword && !noSuggestions }
+
+    /// The field's text may be read and sent for a check, rewrite or translation.
+    public var maySend: Bool { mayLearn }
+
+    /// `UITextContentType` raw values for secrets. Every card field starts with "creditCard".
+    static let secretContentTypes: Set<String> = ["password", "newPassword", "oneTimeCode"]
+    static let cardContentTypePrefix = "creditCard"
+
+    /// `UIKeyboardType` raw values of the digit-only pads used for PINs and codes:
+    /// `.numberPad` (4) and `.asciiCapableNumberPad` (11). iOS never shows a custom
+    /// keyboard for the phone pads.
+    static let pinKeyboardTypes: Set<Int> = [4, 11]
+
+    public static func of(isSecure: Bool, contentType: String?, keyboardType: Int?,
+                          autocorrectionOff: Bool) -> FieldPrivacy {
+        let secretType = contentType.map {
+            secretContentTypes.contains($0) || $0.hasPrefix(cardContentTypePrefix)
+        } ?? false
+        return FieldPrivacy(
+            isPassword: isSecure || secretType,
+            noLearning: keyboardType.map(pinKeyboardTypes.contains) ?? false,
+            noSuggestions: autocorrectionOff
+        )
+    }
+}

@@ -1,0 +1,15 @@
+# Staff analytics dashboard: its own Netlify site with base directory "Analytics"
+# (the website's site uses the repo-root netlify.toml). Headers (CSP, noindex) are written to
+# dist/_headers by vite.config.ts from the build env. See README.md → Deploy.
+[build]
+  command = "npm ci && npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Single-page app: every path serves index.html (routes are #hash, so this is only a fallback).
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

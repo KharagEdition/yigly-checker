@@ -1,0 +1,65 @@
+{
+ "system": "rust-wasm-node",
+ "node": "v24.18.0",
+ "loadMs": 34.42,
+ "rssBeforeLoadMB": 81.8,
+ "heapBeforeLoadMB": 26,
+ "rssIdleMB": 91.4,
+ "heapIdleMB": 26.3,
+ "externalIdleMB": 21.8,
+ "lengths": [
+  {
+   "len": 50,
+   "requests": 1000,
+   "chars": 48372,
+   "p50": 0.0078,
+   "p95": 0.0135,
+   "p99": 0.0218,
+   "totalMs": 8.75,
+   "charsPerSec": 5529492
+  },
+  {
+   "len": 200,
+   "requests": 1000,
+   "chars": 198379,
+   "p50": 0.0248,
+   "p95": 0.0304,
+   "p99": 0.0568,
+   "totalMs": 25.49,
+   "charsPerSec": 7781857
+  },
+  {
+   "len": 1000,
+   "requests": 1000,
+   "chars": 998422,
+   "p50": 0.1199,
+   "p95": 0.1332,
+   "p99": 0.1488,
+   "totalMs": 120.89,
+   "charsPerSec": 8259066
+  },
+  {
+   "len": 5000,
+   "requests": 1000,
+   "chars": 4998445,
+   "p50": 0.5842,
+   "p95": 0.6484,
+   "p99": 0.7311,
+   "totalMs": 582.94,
+   "charsPerSec": 8574505
+  },
+  {
+   "len": 20000,
+   "requests": 1000,
+   "chars": 19998442,
+   "p50": 2.3275,
+   "p95": 2.5093,
+   "p99": 2.6984,
+   "totalMs": 2312.88,
+   "charsPerSec": 8646568,
+   "peakRssSampledMB": 204.5,
+   "peakHeapSampledMB": 111
+  }
+ ],
+ "peakRssProcessMB": 240.4
+}

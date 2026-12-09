@@ -1,0 +1,85 @@
+grammar-bo-525 C 50 25 50 60 | clean control; སྨན་ཁབ (injection) changed to སྨན་ཁང twice, meaning broken
+grammar-bo-525 D 70 50 90 80 | clean control; ཡི་ཙི respelled ཡི་ཛི (unsure), needless ཕེབས
+grammar-bo-525 E 60 50 90 65 | clean control; ལག་པ to non-word ཕྱག་པ, needless ཕེབས
+grammar-bo-525 G 100 75 95 95 | clean control; needless ཙམ added
+grammar-bo-525 H 100 75 95 90 | clean control; needless ཡོང་བའི to ཡོད་པའི
+grammar-bo-525 I 85 70 95 80 | clean control; added ཀྱི་ཡོད to heading, awkward
+grammar-bo-525 J 40 20 70 20 | clean control; foreign script inserted for soap, needless རྒྱག
+grammar-bo-525 K 75 75 95 75 | clean control; ལག་པ to non-word ཕྱག་པ
+grammar-bo-525 L 30 20 45 30 | clean control; གསུམ to གཤེགས, ལོན, བརྒྱལ corruptions
+grammar-bo-525 N 20 0 20 20 | clean control; deleted point three and part of four
+grammar-bo-525 O 85 50 95 85 | clean control; needless བཞུགས, རྒྱག, ཕེབས
+grammar-bo-525 P 75 45 90 75 | clean control; needless honorifics incl. གནང for hospital action
+grammar-bo-525 R 95 75 100 95 | clean control; one needless honorific ཕེབས
+grammar-bo-525 Y 60 70 75 70 | clean control; གློ་ལུ (cough) changed to གློ་བ (lung)
+grammar-bo-525 AB 90 55 95 90 | clean control; needless མང་པོར and ཕེབས
+grammar-bo-525 AC 50 35 60 40 | clean control; soap word corrupted to འབག་བཙོག
+grammar-bo-525 AF 60 30 85 55 | clean control; added གནང to heading, past བསྡད, needless honorifics
+grammar-bo-525 AG 60 25 85 55 | clean control; winter given honorific ཕེབས, several needless changes
+grammar-bo-525 AI 85 35 90 75 | clean control; several needless changes (ཕྱག, བཞུགས, ཕེབས, བྱེད)
+grammar-bo-525 AJ 75 75 95 75 | clean control; added wrong ergative ཚོས before དང
+grammar-bo-525 AK 50 40 60 45 | clean control; soap dropped, ཡི་ཙི་དང replaced with ལ དུས
+grammar-bo-525 AL 95 45 95 90 | clean control; needless ཕྱག, བཞུགས, ཕེབས
+grammar-bo-525 AM 95 50 100 85 | clean control; needless རྒྱག, ཞུའོ, extra shad
+grammar-bo-525 AN 95 55 95 90 | clean control; needless བཞུགས and ཕེབས
+grammar-bo-526 A 100 20 85 60 | all fixed but reworded several places; ངས wrongly to ང
+grammar-bo-526 E,L,M 100 85 100 95 | all fixed; needless གུས་པོ to གུས་པ
+grammar-bo-526 G 50 100 100 55 | 2 of 4 fixed; both genitives left
+grammar-bo-526 H 25 100 100 35 | only ཁོང་ཚོས fixed
+grammar-bo-526 I,K,W,X 75 100 100 75 | 3 of 4; དོན་གྲུབ་གྱིས left
+grammar-bo-526 N 45 75 80 45 | ergative fixed by dropping ཚོ (they to he); first genitive and signature left
+grammar-bo-526 O 20 35 90 25 | 1 fixed; removed tsheg before shad after ང three times, needless changes
+grammar-bo-526 P 0 75 95 25 | no fixes; needless ཉོ to ཉོས
+grammar-bo-526 Q 100 75 100 80 | all fixed; wrong ཞུ་ཡི་ཡོད introduced
+grammar-bo-526 R 50 100 100 55 | 2 of 4 fixed
+grammar-bo-526 T 25 75 90 30 | 1 fixed; dropped ཕུལ from signature
+grammar-bo-526 V 50 100 100 55 | 2 of 4 fixed
+grammar-bo-526 Y 75 100 100 75 | 3 of 4; ཚོང་ཁང་ཀྱི left
+grammar-bo-526 Z 100 45 95 75 | all fixed; several needless rewordings (བྱུང, སུ, ནང་དུ་ཚུན, རྒྱུ་ཡིན)
+grammar-bo-526 AB 75 100 100 75 | 3 of 4; བཅོ་ལྔ་གི left
+grammar-bo-526 AC,AJ,AK,AL 0 100 100 35 | unchanged, all 4 errors left
+grammar-bo-526 AE 0 40 85 20 | no fixes; corrupted དོ་སྣང and ད་དུང
+grammar-bo-526 AH 75 80 100 75 | 3 of 4; signature ergative left; needless dropped ལ
+grammar-bo-526 AI 75 45 90 55 | 3 of 4; needless changes incl. odd གུས་པར
+grammar-bo-527 B 0 60 95 30 | no fixes; needless honorifics incl. tourists ཕེབས
+grammar-bo-527 C 55 95 100 60 | archaic ཡི and ཡིས instead of འི and ས; third fixed
+grammar-bo-527 E 0 75 95 30 | ergative to wrong གིས; others left; dropped ཤིང
+grammar-bo-527 F 0 25 50 20 | ergative sentence garbled (རྒྱལ་པོས, པོའི, གཞུང)
+grammar-bo-527 H 60 55 90 50 | 2 of 3; needless གནང and tourist phrase altered
+grammar-bo-527 I,AB 65 100 100 65 | 2 of 3; ergative ཀྱིས left
+grammar-bo-527 K 60 70 95 60 | 2 of 3; needless honorific for tourists
+grammar-bo-527 L 65 80 100 65 | 2 of 3; needless ལ to དུ
+grammar-bo-527 M,S,T,AM 0 100 100 40 | unchanged, all 3 errors left
+grammar-bo-527 P 65 100 100 65 | 2 of 3; རི་གི left
+grammar-bo-527 Q 100 75 100 90 | all fixed; needless tourist synonym ཡུལ་སྐོར་བ
+grammar-bo-527 R,AJ 35 100 100 50 | only last genitive fixed
+grammar-bo-527 V 0 70 90 25 | no fixes; corrupted ཆེན to ཆན
+grammar-bo-527 X 100 85 100 95 | all fixed; honorific གནང for Dalai Lama, acceptable but unasked
+grammar-bo-527 Y 60 75 95 60 | 2 of 3; odd ཡོང་བ་ཡོད
+grammar-bo-527 Z 60 70 95 60 | 2 of 3; needless honorific for tourists
+grammar-bo-527 AD 20 15 40 20 | king's name corrupted to གསལ་བོ, words inserted, ergative left
+grammar-bo-527 AE 100 35 90 75 | all fixed; added ༧རྒྱལ་དབང, several needless rewordings
+grammar-bo-527 AF 80 100 100 80 | archaic རི་ཡི instead of རིའི; others fixed
+grammar-bo-527 AG 0 30 60 20 | no fixes; corrupted པོ་ཏ་ལ name
+grammar-bo-527 AI 45 100 100 50 | archaic ཡི; ergative left; last genitive fixed
+grammar-bo-527 AK 65 90 100 65 | 2 of 3; genitive left; ཆེར acceptable
+grammar-bo-528 A,AE 55 60 90 45 | 3 fixed; writer's own སླེབས made honorific ཕེབས; 2 left
+grammar-bo-528 B,S,T 80 100 100 75 | 4 of 5; connective ཞིང left
+grammar-bo-528 C,J,Q,V,Y,AB,AF,AJ,AK 60 100 100 55 | 3 of 5; connective and concessive left
+grammar-bo-528 D 100 70 95 85 | all fixed; book given honorific གསུང, needless
+grammar-bo-528 E,F,G,M,N,X 0 100 100 30 | unchanged, all 5 errors left
+grammar-bo-528 H,P 40 100 100 45 | 2 of 5 fixed
+grammar-bo-528 I 0 20 60 15 | no fixes; ཀློག garbled with stray characters
+grammar-bo-528 K 100 70 95 75 | all fixed; inserted shad mid-sentence after ཞིང
+grammar-bo-528 L 0 20 60 20 | no fixes; corrupted གྲོགས and ཁ་པར
+grammar-bo-528 O 100 60 85 75 | all fixed (ནའང valid); མི་ཚོའི changed to མི་ཚེའི
+grammar-bo-528 R 60 75 95 55 | 3 of 5; needless ཤེས་ཡོན to ཤེས་རིག
+grammar-bo-528 U 80 75 95 70 | 4 of 5; concessive left; needless ལུགས
+grammar-bo-528 W 80 100 100 75 | 4 of 5; concessive ཡང left
+grammar-bo-528 Z 100 85 100 95 | all fixed; needless ལྟ་བར
+grammar-bo-528 AC 80 70 95 70 | 4 of 5; concessive left; book given honorific གསུང
+grammar-bo-528 AD 55 60 100 40 | 3 fixed; removed tsheg before shad after ང twice
+grammar-bo-528 AG 95 65 95 80 | all fixed (དགའ་ཡང valid); needless ང་རང, འདུག
+grammar-bo-528 AH 0 70 85 25 | no fixes; corrupted ལྟ་བ to ལྟ་བུ
+grammar-bo-528 AI 55 45 95 50 | 3 fixed; concessive still wrong; several needless changes
+grammar-bo-528 AL 100 75 100 80 | all fixed; wrong དགའ་ཡི་ཡོད introduced

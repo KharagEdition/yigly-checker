@@ -1,0 +1,106 @@
+translation-bo-en-070 A,R 100 95 100 | clean
+translation-bo-en-070 B,H,I,K,U,V,Z,AC,AE,AI,AJ,AL,AO 100 100 100 | clean
+translation-bo-en-070 C 70 85 100 | "Devotion" mistranslates refuge term
+translation-bo-en-070 D,E,F,G,AP 100 95 100 | clean
+translation-bo-en-070 J 100 90 100 | "three precious jewels" lowercase, fine
+translation-bo-en-070 L 90 85 100 | Three Jewels dropped, circular phrasing
+translation-bo-en-070 M,AD 100 100 100 | clean
+translation-bo-en-070 N,P,Q 100 85 100 | circular "taking refuge refers to taking refuge"
+translation-bo-en-070 O 100 90 100 | clean, slightly circular
+translation-bo-en-070 S 95 90 100 | "Refuge means going for refuge" slightly clipped
+translation-bo-en-070 T 100 85 100 | circular phrasing
+translation-bo-en-070 W 100 95 100 | clean
+translation-bo-en-070 X 100 95 100 | clean
+translation-bo-en-070 Y 95 90 100 | "Refuge means" slightly clipped
+translation-bo-en-070 AA 0 85 50 | unrelated meaning
+translation-bo-en-070 AB 90 80 100 | Three Jewels dropped, circular
+translation-bo-en-070 AF 15 80 75 | aspiration to attain, wrong meaning
+translation-bo-en-070 AG 15 70 50 | prayer, "Three Divine Blessings" wrong
+translation-bo-en-070 AH 100 95 100 | clean
+translation-bo-en-070 AK 60 60 100 | misgroups Three Jewels as only Sangha
+translation-bo-en-070 AM 100 85 100 | circular phrasing, otherwise accurate
+translation-bo-en-070 AN 0 0 0 | romanized Tibetan, not translated
+translation-bo-en-071 A 90 95 75 | Jetsun honorific dropped
+translation-bo-en-071 B 100 90 100 | Wylie gloss left in
+translation-bo-en-071 C 95 80 100 | "recite and read... keeping alive" clumsy
+translation-bo-en-071 D 0 60 25 | unrelated, Milarepa lost
+translation-bo-en-071 E 95 70 100 | "mountain hermits" error, padded
+translation-bo-en-071 F 100 100 100 | clean
+translation-bo-en-071 G 100 90 100 | "The Jetsun" article odd
+translation-bo-en-071 H 100 95 100 | clean
+translation-bo-en-071 I 100 90 100 | clean, slightly wordy
+translation-bo-en-071 J 100 95 100 | clean
+translation-bo-en-071 K 95 95 100 | "today" dropped, clean otherwise
+translation-bo-en-071 L 100 90 100 | Wylie gloss left in
+translation-bo-en-071 M 50 90 100 | "imparted teachings" wrong, studied
+translation-bo-en-071 N 100 90 100 | Wylie gloss left in
+translation-bo-en-071 O 0 75 50 | unrelated, Milarepa lost
+translation-bo-en-071 P 100 95 100 | clean
+translation-bo-en-071 Q 100 100 100 | clean
+translation-bo-en-071 R 0 70 50 | unrelated
+translation-bo-en-071 S 100 95 100 | clean
+translation-bo-en-071 T 100 75 100 | Wylie "Mi la Ras pa" left in, padded
+translation-bo-en-071 U 100 90 100 | Wylie gloss left in
+translation-bo-en-071 V 100 95 100 | clean
+translation-bo-en-071 W 40 85 90 | Milarepa unnamed, "writings numerous" invented
+translation-bo-en-071 X 95 90 100 | "dohas" gloss slightly off
+translation-bo-en-071 Y 100 95 100 | clean
+translation-bo-en-071 Z 40 85 75 | "great sage", penance, scriptures wrong
+translation-bo-en-071 AA 100 90 100 | "Even today ... still" redundant
+translation-bo-en-071 AB 100 90 100 | "The Jetsun" article odd
+translation-bo-en-071 AC 30 90 50 | "king" instead of Milarepa, teachings
+translation-bo-en-071 AD 100 95 100 | clean
+translation-bo-en-071 AE 0 40 50 | garbled, unrelated
+translation-bo-en-071 AF 15 70 75 | Milarepa lost, meaning wrong
+translation-bo-en-071 AG 100 90 100 | clean, slightly wordy
+translation-bo-en-071 AH 100 95 100 | clean
+translation-bo-en-071 AI 100 95 100 | clean
+translation-bo-en-071 AJ 100 95 100 | clean
+translation-bo-en-071 AK 95 95 100 | "wilderness" for mountain retreat
+translation-bo-en-071 AL 100 95 90 | "Guru" slightly off for Jetsun
+translation-bo-en-071 AM 100 85 100 | "lived in hermitage" missing article
+translation-bo-en-071 AN 100 95 100 | clean
+translation-bo-en-071 AO 100 95 100 | clean
+translation-bo-en-071 AP 100 95 100 | clean
+translation-bo-en-072 A 65 90 100 | "father" instead of grandfather
+translation-bo-en-072 B 80 85 100 | "day before yesterday" wrong
+translation-bo-en-072 C 65 90 100 | "father" instead of grandfather
+translation-bo-en-072 D 20 85 90 | husband, this morning, dedication lost
+translation-bo-en-072 E 85 75 100 | "po la" left untranslated
+translation-bo-en-072 F 60 90 90 | father, compassion phrase dropped
+translation-bo-en-072 G 65 90 90 | father, plain "Lama"
+translation-bo-en-072 H 50 90 90 | uncle, yesterday dropped
+translation-bo-en-072 I 30 90 90 | "boss" wrong
+translation-bo-en-072 J 100 85 100 | clean, slightly clunky
+translation-bo-en-072 K 70 70 100 | Po-la untranslated, "regrets" wrong
+translation-bo-en-072 L 75 90 100 | phowa invented for dedication
+translation-bo-en-072 M 45 85 100 | paternal uncle, yesterday dropped
+translation-bo-en-072 N 65 90 90 | "father" instead of grandfather
+translation-bo-en-072 O 40 80 90 | "father Khasang" misreads yesterday as name
+translation-bo-en-072 P 0 85 75 | unrelated
+translation-bo-en-072 Q 55 85 100 | father, day before yesterday, blessings
+translation-bo-en-072 R 60 90 100 | "my father" wrong
+translation-bo-en-072 S 60 90 100 | father, dedication blurred
+translation-bo-en-072 T 55 90 90 | uncle, compassion dropped
+translation-bo-en-072 U 40 70 90 | Polak, "today" wrong
+translation-bo-en-072 V 10 85 75 | teachers died, request lost
+translation-bo-en-072 W 0 80 50 | unrelated
+translation-bo-en-072 X 40 70 90 | Polak, "today" wrong
+translation-bo-en-072 Y 65 95 100 | "father" instead of grandfather
+translation-bo-en-072 Z 65 95 100 | "father" instead of grandfather
+translation-bo-en-072 AA 65 90 90 | father, plain "Lama"
+translation-bo-en-072 AB 0 70 75 | unrelated
+translation-bo-en-072 AC 100 95 100 | clean
+translation-bo-en-072 AD 15 75 75 | both parents, writer prays, wrong
+translation-bo-en-072 AE 65 90 100 | "father" instead of grandfather
+translation-bo-en-072 AF 65 90 100 | "father" instead of grandfather
+translation-bo-en-072 AG 60 90 90 | father, dedication blurred
+translation-bo-en-072 AH 55 75 100 | "Bo" untranslated, condolences wrong
+translation-bo-en-072 AI 100 100 100 | clean
+translation-bo-en-072 AJ 35 85 75 | "Monk", brother, condolences wrong
+translation-bo-en-072 AK 85 85 100 | Pola untranslated
+translation-bo-en-072 AL 65 85 90 | father, plain "Lama"
+translation-bo-en-072 AM 35 90 90 | teacher, yesterday dropped
+translation-bo-en-072 AN 65 90 100 | "father" instead of grandfather
+translation-bo-en-072 AO 25 85 75 | brother, forgiveness invented
+translation-bo-en-072 AP 60 85 100 | father, "offer merit" vague

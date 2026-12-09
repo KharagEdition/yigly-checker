@@ -1,0 +1,91 @@
+grammar-bo-669 A 100 45 85 85 | all fixed; many needless edits incl. villagers' coming made honorific phebs
+grammar-bo-669 B,J,AI 35 100 100 65 | honorific bzhengs and final particle no left
+grammar-bo-669 C 0 70 75 45 | no errors fixed; phyag 'khar changed to phyag rgyab (wrong word)
+grammar-bo-669 D,E 0 100 100 50 | input unchanged; all 3 errors left
+grammar-bo-669 F,H,K,R,AB,AE,AG,AH,AL 65 100 100 80 | final particle yod no left
+grammar-bo-669 G 65 90 100 80 | final particle left; drangs to phul, valid
+grammar-bo-669 I,W,Y,AC 95 95 100 95 | all fixed; final particle replaced by yod red, valid
+grammar-bo-669 L 35 85 100 55 | bzhengs and particle left; double shad at end
+grammar-bo-669 M 95 85 100 95 | all fixed via yod red; grong pa to grong mi needless
+grammar-bo-669 N 90 40 70 70 | red dropped from six verb endings; register shifts
+grammar-bo-669 O 65 35 65 65 | staff changed to phyag rten; on time changed to periodically; phebs
+grammar-bo-669 P 65 60 85 70 | final particle made wrong na; phrase reordered
+grammar-bo-669 Q 95 75 95 95 | all fixed via yod red; needless gsol zas and phul
+grammar-bo-669 S 65 70 90 70 | particle left; villagers' coming made honorific phebs
+grammar-bo-669 T,AJ 65 80 90 70 | particle left; villagers' coming made honorific phebs
+grammar-bo-669 U 35 100 100 65 | phyag'khar tsheg and particle left
+grammar-bo-669 V 0 70 70 45 | no errors fixed; walking staff dropped to phyag gis
+grammar-bo-669 X 0 65 75 35 | no errors fixed; eighty misspelled rgyad
+grammar-bo-669 Z 65 95 100 80 | honorific bzhengs not applied
+grammar-bo-669 AA 100 50 95 70 | all fixed; zhu gi wrongly made gyi twice
+grammar-bo-669 AD 0 25 60 30 | no errors fixed; staff garbled; wrong tshos, gnang ba, pas
+grammar-bo-669 AF 100 60 95 95 | all fixed; dgung lo and bcar apt but needless edits
+grammar-bo-669 AK 35 85 90 65 | bzhengs left; phyag 'khar misspelled phyag khar
+grammar-bo-669 AM 65 75 90 70 | particle left; villagers' coming made honorific phebs
+grammar-bo-670 A,C,I,M,N,O,Q,W,AA,AH 65 100 100 80 | school misspelling slob gra left
+grammar-bo-670 B 0 60 80 35 | no errors fixed; gseb changed to gser; shad after 'dug
+grammar-bo-670 D 65 85 95 80 | slob gra left; needless gsungs twice
+grammar-bo-670 E 0 75 90 40 | no errors fixed; byed misspelled bud
+grammar-bo-670 F,AC 0 35 95 25 | no errors fixed; tsheg removed before shad after nga four times
+grammar-bo-670 G 65 90 95 80 | slob gra left; needless gsungs
+grammar-bo-670 H 0 100 100 50 | input unchanged; all 3 errors left
+grammar-bo-670 J,X 35 100 100 65 | slob gra and grong dpon gis left
+grammar-bo-670 L 0 10 50 10 | many sentences damaged: bad endings, shads mid-sentence, misspellings
+grammar-bo-670 P 100 60 95 65 | all fixed; double shad and shad after 'dug added; gsungs
+grammar-bo-670 R,V,Y,AG 65 85 95 80 | slob gra left; needless gsungs twice
+grammar-bo-670 T 0 80 100 40 | no errors fixed; shad added after 'dug
+grammar-bo-670 U,Z 100 85 95 95 | all fixed; needless honorific gsungs twice
+grammar-bo-670 AB,AD 65 100 100 80 | grong dpon gis left
+grammar-bo-670 AJ 65 75 90 65 | slob grwa changed to wrong slob gro; shad after 'dug
+grammar-bo-670 AL 100 85 100 90 | all fixed; space-shad added after 'dug
+grammar-bo-670 AM 35 80 100 55 | slob gra and gis left; shad after 'dug
+grammar-bo-671 A,AK 35 100 100 65 | honorific gzigs and connective shing left
+grammar-bo-671 B,J,N,Q 35 100 100 65 | missing ergative and connective cing left
+grammar-bo-671 C 35 70 85 60 | two errors left; skad cha to bka' 'dri shifts meaning
+grammar-bo-671 D 100 65 90 85 | all fixed; shopkeepers' discount made honorific gnang; mjal
+grammar-bo-671 E 100 85 95 95 | all fixed; thug changed to mjal, needless
+grammar-bo-671 F 35 40 50 45 | two errors left; going to the vegetable market dropped
+grammar-bo-671 G,AE 35 85 95 60 | ergative and connective left; needless mjal
+grammar-bo-671 H 100 20 55 75 | all fixed; heavy honorific rewrite, rested and bedroom change meaning
+grammar-bo-671 I 35 65 85 55 | two errors left; mjal, bka', 'bul needless
+grammar-bo-671 K 35 55 75 55 | two errors left; long chat phrase replaced, yun ring lost
+grammar-bo-671 L 0 70 75 40 | no errors fixed; la phug radish broken
+grammar-bo-671 M 35 75 90 55 | two errors left; shopkeepers' knowing made honorific mkhyen
+grammar-bo-671 O 65 30 80 45 | cing left; past stems in habitual; 'dren clause garbled
+grammar-bo-671 P 100 50 80 75 | all fixed; onion tsong misspelled tshong; wrong gnang
+grammar-bo-671 R 0 70 75 40 | no errors fixed; butter lamp garbled
+grammar-bo-671 S,T,AD,AF,AG,AH,AI,AL 0 100 100 50 | input unchanged; all 3 errors left
+grammar-bo-671 U 65 30 70 60 | ergative left; yod dropped five times; wrong honorifics for shopkeepers
+grammar-bo-671 V 35 75 90 55 | two errors left; shopkeepers' action made gnang
+grammar-bo-671 W 35 60 90 45 | two errors left; wrong gnang; 'dren gyi made wrong gi
+grammar-bo-671 X 35 40 65 45 | two errors left; red dropped six times
+grammar-bo-671 Y 65 75 90 70 | ergative left; nyos nas valid fix; wrong gnang
+grammar-bo-671 Z,AJ 65 100 100 80 | connective cing left
+grammar-bo-671 AA 35 25 55 45 | gzigs and cing left; habitual changed to perfect; red dropped
+grammar-bo-671 AB 100 90 100 95 | all fixed; nyo zhing valid alternative to nyos shing
+grammar-bo-671 AC 35 50 50 50 | grandmother changed to father; two errors left
+grammar-bo-672 A 50 90 95 60 | za changed to bzas, not honorific; final 'o left
+grammar-bo-672 B 25 85 100 45 | three errors left; double shad at end
+grammar-bo-672 C 0 0 15 5 | text wrecked with khongs kyis insertions; no errors fixed
+grammar-bo-672 D,F,N,Y,AA,AE,AJ,AK 50 100 100 65 | honorific bzhes and final particle left
+grammar-bo-672 E 50 75 95 55 | two errors left; wrong ergative on intransitive bsdad
+grammar-bo-672 G 100 95 100 95 | all fixed; final particle dropped instead of so, valid
+grammar-bo-672 H,AB,AD 0 100 100 45 | input unchanged; all 4 errors left
+grammar-bo-672 I 0 60 70 30 | no errors fixed; dosage phrase garbled to rebs
+grammar-bo-672 J 0 40 60 35 | no errors fixed; last sentence dropped
+grammar-bo-672 K 100 55 85 70 | all fixed; own waiting and care made honorific; double shad
+grammar-bo-672 L,O,U,W 75 100 100 80 | final particle 'o left
+grammar-bo-672 M 50 100 100 65 | dpyad gyi and final particle left
+grammar-bo-672 P 50 70 100 50 | two errors left; shads added after 'dug and at end
+grammar-bo-672 Q 100 75 90 85 | all fixed; speakers' care made honorific gnang
+grammar-bo-672 R,AH,AI,AL 25 100 100 55 | three errors left
+grammar-bo-672 S 100 55 90 85 | all fixed; needless la, sdod, gi, su
+grammar-bo-672 T 25 80 100 45 | three errors left; shad added after 'dug
+grammar-bo-672 V 75 70 95 65 | dpyad gyi left; shad after 'dug; thugs to sems
+grammar-bo-672 X 25 20 90 20 | three errors left; tsheg dropped before shad after nga; tshos added
+grammar-bo-672 Z 50 75 90 55 | two errors left; own waiting made honorific bzhugs
+grammar-bo-672 AC 75 85 100 80 | final particle left; khong la changed to khong gi
+grammar-bo-672 AF 100 90 95 95 | all fixed; ending made dgos 'dug, valid
+grammar-bo-672 AG 100 70 95 95 | all fixed; needless gi, su, do snang
+grammar-bo-672 AM 75 85 100 80 | bzhes not applied; needless su
+grammar-bo-672 AN 25 75 90 45 | three errors left; own waiting made honorific bzhugs

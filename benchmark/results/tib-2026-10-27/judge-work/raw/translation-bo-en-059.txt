@@ -1,0 +1,123 @@
+translation-bo-en-175 A 70 85 100 | "Trinchu" for Chengdu; taxi became tickets
+translation-bo-en-175 B 0 60 40 | unrelated text
+translation-bo-en-175 C 65 92 100 | arrival and departure times wrong
+translation-bo-en-175 D 85 95 100 | "Kintou" for Chengdu
+translation-bo-en-175 E 10 70 80 | train, Thimphu, road closed: mostly wrong
+translation-bo-en-175 F 80 92 100 | "get to the hotel" reverses leaving; rental car ok
+translation-bo-en-175 G 75 92 100 | Thimphu for Chengdu; taxi vague
+translation-bo-en-175 H 85 80 100 | "Xintou" with Tibetan script left in
+translation-bo-en-175 I 100 98 100 | clean
+translation-bo-en-175 J 0 30 30 | unrelated garbled text
+translation-bo-en-175 K 82 82 100 | "Tine Tou"; "flight to go to" awkward
+translation-bo-en-175 L,AP 100 98 100 | clean
+translation-bo-en-175 M 100 95 100 | clean; "2 hours before" slightly clipped
+translation-bo-en-175 N 0 75 40 | unrelated text
+translation-bo-en-175 O 98 98 100 | "car" for taxi, fine
+translation-bo-en-175 P 98 97 100 | "car" for taxi, fine
+translation-bo-en-175 Q 100 98 100 | clean
+translation-bo-en-175 R 100 97 100 | clean
+translation-bo-en-175 S 100 98 100 | clean
+translation-bo-en-175 T 100 98 100 | clean
+translation-bo-en-175 U 85 95 100 | "Khunthu" for Chengdu
+translation-bo-en-175 V 100 98 100 | clean
+translation-bo-en-175 W 100 95 100 | clean; "pre-ordered" slightly odd
+translation-bo-en-175 X 60 95 100 | Trincomalee; taxi replaced by invented delay
+translation-bo-en-175 Y 85 97 100 | taxi became checked luggage
+translation-bo-en-175 Z 100 98 100 | clean
+translation-bo-en-175 AA 85 95 100 | "by 2 o'clock" misreads 2 hours early
+translation-bo-en-175 AB 100 98 100 | clean
+translation-bo-en-175 AC 85 98 100 | Qingdao for Chengdu
+translation-bo-en-175 AD,AM 100 98 100 | clean
+translation-bo-en-175 AE 100 98 100 | clean
+translation-bo-en-175 AF 100 98 100 | clean
+translation-bo-en-175 AG 100 97 100 | clean
+translation-bo-en-175 AH 100 97 100 | clean
+translation-bo-en-175 AI 100 98 100 | clean
+translation-bo-en-175 AJ 10 80 70 | offering place; flight and taxi lost
+translation-bo-en-175 AK 100 98 100 | clean
+translation-bo-en-175 AL 98 98 100 | "morning" dropped
+translation-bo-en-175 AN 98 98 100 | "already" dropped
+translation-bo-en-175 AO 100 97 100 | clean
+translation-bo-en-176 A 100 98 100 | clean
+translation-bo-en-176 B 100 98 100 | clean
+translation-bo-en-176 C 100 96 100 | clean; "engage" repeated
+translation-bo-en-176 D 95 95 100 | "at the county level" loose
+translation-bo-en-176 E 100 97 100 | clean
+translation-bo-en-176 F 100 98 100 | clean
+translation-bo-en-176 G 97 97 100 | county town reduced to "the town"
+translation-bo-en-176 H 10 85 80 | altitude and distance invented
+translation-bo-en-176 I 100 97 100 | clean
+translation-bo-en-176 J 97 95 100 | "over the years" for recent years
+translation-bo-en-176 K,AH 100 98 100 | clean
+translation-bo-en-176 L 100 97 100 | clean
+translation-bo-en-176 M 70 90 100 | town; "recently some started" and "every year" distort
+translation-bo-en-176 N 100 98 100 | clean
+translation-bo-en-176 O 100 97 100 | clean
+translation-bo-en-176 P 100 97 100 | clean
+translation-bo-en-176 Q 0 85 50 | unrelated monastic text
+translation-bo-en-176 R 100 97 100 | clean
+translation-bo-en-176 S 100 97 100 | clean
+translation-bo-en-176 T 97 95 100 | "villages" plural
+translation-bo-en-176 U 100 98 100 | clean
+translation-bo-en-176 V 100 97 100 | clean
+translation-bo-en-176 W 100 97 100 | clean
+translation-bo-en-176 X 70 85 100 | "Lhagmas Dzong" garbles "the rest"; town
+translation-bo-en-176 Y 100 98 100 | clean
+translation-bo-en-176 Z 0 80 50 | unrelated content
+translation-bo-en-176 AA 92 95 100 | "only" added; county level loose
+translation-bo-en-176 AB 100 97 100 | clean
+translation-bo-en-176 AC 100 98 100 | clean
+translation-bo-en-176 AD 97 97 100 | "town" for village
+translation-bo-en-176 AE 100 97 100 | clean
+translation-bo-en-176 AF 15 85 60 | 70 elderly invented; mostly wrong
+translation-bo-en-176 AG 100 98 100 | clean
+translation-bo-en-176 AI 95 90 100 | "dzong" left untranslated
+translation-bo-en-176 AJ 100 97 100 | clean
+translation-bo-en-176 AK 85 95 100 | town; "about" and county town dropped
+translation-bo-en-176 AL 90 95 100 | county town dropped as "local"
+translation-bo-en-176 AM 100 98 100 | clean
+translation-bo-en-176 AN 75 88 100 | "only" added; rest restructured as recent move
+translation-bo-en-176 AO 100 97 100 | clean
+translation-bo-en-176 AP 100 97 100 | clean
+translation-bo-en-177 A 100 97 100 | clean
+translation-bo-en-177 B 93 95 100 | "completed" for submitted
+translation-bo-en-177 C 60 80 95 | "page 10"; work line turned into payment request
+translation-bo-en-177 D 0 25 30 | unrelated garbled text
+translation-bo-en-177 E 100 98 100 | clean
+translation-bo-en-177 F 100 98 100 | clean
+translation-bo-en-177 G 80 90 95 | "Luzia's salary" mistranslates translator's fee
+translation-bo-en-177 H 0 30 30 | unrelated garbled text
+translation-bo-en-177 I 70 75 95 | "salary for the year", "page 10" misreadings
+translation-bo-en-177 J 85 82 100 | "Page 10" for 10 pages
+translation-bo-en-177 K 100 98 100 | clean
+translation-bo-en-177 L 100 97 100 | clean
+translation-bo-en-177 M 40 70 95 | numbers and units scrambled
+translation-bo-en-177 N 70 65 95 | "page 10", awkward phrasing, "below" dropped
+translation-bo-en-177 O 100 95 100 | clean
+translation-bo-en-177 P 40 75 95 | characters per line invented
+translation-bo-en-177 Q 25 85 95 | woolen cloth and skeins invented
+translation-bo-en-177 R 100 98 100 | clean
+translation-bo-en-177 S 85 90 100 | "Loyalty fee" mistranslation
+translation-bo-en-177 T 100 97 100 | clean
+translation-bo-en-177 U 20 80 90 | salary, bonus invented
+translation-bo-en-177 V 93 95 100 | "in advance" for before deadline
+translation-bo-en-177 W 93 97 100 | "completed" for submitted
+translation-bo-en-177 X 100 98 100 | clean
+translation-bo-en-177 Y 100 98 100 | clean
+translation-bo-en-177 Z 100 97 100 | clean
+translation-bo-en-177 AA 85 85 100 | "Page 10" for 10 pages
+translation-bo-en-177 AB 0 80 50 | unrelated annual report
+translation-bo-en-177 AC 0 85 50 | unrelated Longchenpa text
+translation-bo-en-177 AD 100 97 100 | clean
+translation-bo-en-177 AE 100 95 100 | clean; reordered
+translation-bo-en-177 AF 100 95 100 | clean
+translation-bo-en-177 AG 0 80 50 | unrelated calendar text
+translation-bo-en-177 AH 100 97 100 | clean
+translation-bo-en-177 AI 100 98 100 | clean
+translation-bo-en-177 AJ 100 97 100 | clean
+translation-bo-en-177 AK 98 98 100 | "ahead of schedule" fine
+translation-bo-en-177 AL 100 97 100 | clean
+translation-bo-en-177 AM 100 97 100 | clean
+translation-bo-en-177 AN 98 90 100 | "units" awkward
+translation-bo-en-177 AO 100 97 100 | clean
+translation-bo-en-177 AP 100 98 100 | clean

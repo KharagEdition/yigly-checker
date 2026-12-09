@@ -1,9 +1,16 @@
 package com.kharagedition.yiglychecker.di
 
 import android.content.Context
+import com.kharagedition.yiglychecker.assistant.dictionary.SessionDictionary
+import com.kharagedition.yiglychecker.assistant.RulesUploadSink
+import com.kharagedition.yiglychecker.assistant.rules.InstantCheck
+import com.kharagedition.yiglychecker.service.utils.RulesUploads
+import com.kharagedition.yiglychecker.data.dictionary.PersonalDictionary
+import com.kharagedition.yiglychecker.assistant.rules.DeviceRules
+import com.kharagedition.yiglychecker.data.repository.AssistantRepository
 import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.firestore.FirebaseFirestore
 import com.kharagedition.yiglychecker.data.local.AppPreferences
+import com.kharagedition.yiglychecker.data.local.OverlayPreferences
 import com.kharagedition.yiglychecker.data.local.TokenManager
 import com.kharagedition.yiglychecker.data.remote.YiglyCheckerApi
 import com.kharagedition.yiglychecker.data.remote.interceptor.AuthInterceptor
@@ -12,6 +19,8 @@ import com.kharagedition.yiglychecker.data.repository.AuthRepository
 import com.kharagedition.yiglychecker.data.repository.AuthRepositoryImpl
 import com.kharagedition.yiglychecker.data.repository.DocumentRepository
 import com.kharagedition.yiglychecker.data.repository.DocumentRepositoryImpl
+import com.kharagedition.yiglychecker.data.repository.ProfileRepository
+import com.kharagedition.yiglychecker.data.repository.ProfileRepositoryImpl
 import com.kharagedition.yiglychecker.data.repository.UserRepository
 import com.kharagedition.yiglychecker.data.repository.UserRepositoryImpl
 import com.google.gson.Gson
@@ -34,12 +43,6 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun provideFirebaseFirestore(): FirebaseFirestore {
-        return FirebaseFirestore.getInstance()
-    }
-
-    @Provides
-    @Singleton
     fun provideTokenManager(
         @ApplicationContext context: Context
     ): TokenManager {
@@ -53,6 +56,49 @@ object AppModule {
         gson: Gson
     ): AppPreferences {
         return AppPreferences(context, gson)
+    }
+
+    /**
+     * The grammar rules on this device, English (Harper) and Tibetan (QuickJS), shared by the whole
+     * process; the server's quick check for English while Harper cannot run on this phone.
+     */
+    @Provides
+    @Singleton
+    fun provideInstantCheck(
+        @ApplicationContext context: Context,
+        repository: AssistantRepository
+    ): InstantCheck {
+        return DeviceRules.forSession(context, repository)
+    }
+
+    /** The rules-results upload, the same instance the keyboard and the floating assistant use. */
+    @Provides
+    @Singleton
+    fun provideRulesUploadSink(
+        @ApplicationContext context: Context
+    ): RulesUploadSink {
+        return RulesUploads.shared(context)
+    }
+
+    /** The personal dictionary, the same instance the keyboard and the floating assistant use. */
+    @Provides
+    @Singleton
+    fun providePersonalDictionary(
+        @ApplicationContext context: Context
+    ): PersonalDictionary {
+        return PersonalDictionary.shared(context)
+    }
+
+    @Provides
+    @Singleton
+    fun provideSessionDictionary(dictionary: PersonalDictionary): SessionDictionary = dictionary
+
+    @Provides
+    @Singleton
+    fun provideOverlayPreferences(
+        @ApplicationContext context: Context
+    ): OverlayPreferences {
+        return OverlayPreferences(context)
     }
 
     @Provides
@@ -76,11 +122,10 @@ object AppModule {
     @Singleton
     fun provideAuthRepository(
         firebaseAuth: FirebaseAuth,
-        firebaseFirestore: FirebaseFirestore,
         api: YiglyCheckerApi,
         tokenManager: TokenManager
     ): AuthRepository {
-        return AuthRepositoryImpl(firebaseAuth, firebaseFirestore, api, tokenManager)
+        return AuthRepositoryImpl(firebaseAuth, api, tokenManager)
     }
 
     @Provides
@@ -100,5 +145,15 @@ object AppModule {
         prefs: AppPreferences
     ): DocumentRepository {
         return DocumentRepositoryImpl(api, prefs)
+    }
+
+    @Provides
+    @Singleton
+    fun provideProfileRepository(
+        api: YiglyCheckerApi,
+        prefs: AppPreferences,
+        overlayPreferences: OverlayPreferences
+    ): ProfileRepository {
+        return ProfileRepositoryImpl(api, prefs, overlayPreferences)
     }
 }

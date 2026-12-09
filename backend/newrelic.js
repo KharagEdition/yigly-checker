@@ -33,7 +33,9 @@ exports.config = {
     },
   },
 
-  allow_all_headers: true,
+  // Only the agent's default safe headers (Accept, Content-Type, User-Agent, …) are recorded.
+  // With allow_all_headers every request header, including X-Admin-Key, became a transaction attribute.
+  allow_all_headers: false,
 
   error_collector: {
     enabled: true,
@@ -50,6 +52,12 @@ exports.config = {
       'request.headers.cookie',
       'request.headers.authorization',
       'request.headers.proxyAuthorization',
+      'request.headers.xAdminKey',
+      'request.headers.x-admin-key',
+      'request.headers.xRequestId',
+      'request.headers.x-request-id',
+      // Query strings can carry an email (GET /admin/users?email=).
+      'request.parameters.*',
       'request.headers.setCookie*',
       'response.headers.cookie',
       'response.headers.authorization',

@@ -6,103 +6,130 @@ import android.util.Log
 import android.view.WindowManager
 import androidx.compose.ui.platform.ComposeView
 import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.lifecycle.setViewTreeViewModelStoreOwner
+import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
-import com.kharagedition.yiglychecker.data.repository.AssistantRepositoryImpl
-import com.kharagedition.yiglychecker.presentation.assistant.AssistantBottomSheet
+import com.kharagedition.yiglychecker.assistant.AssistantController
+import com.kharagedition.yiglychecker.data.local.ThemeMode
+import com.kharagedition.yiglychecker.presentation.assistant.AssistantSheet
 import com.kharagedition.yiglychecker.service.utils.ServiceConstants
-import com.kharagedition.yiglychecker.ui.theme.YiglyCheckerTheme
+import com.kharagedition.yiglychecker.ui.theme.YiglyTheme
+import com.kharagedition.yiglychecker.ui.theme.isDarkFor
 import com.kharagedition.yiglychecker.utils.withAppLocale
 
-/**
- * Manages the assistant bottom sheet overlay
- */
+/** Shows the assistant sheet (Review, Rewrite, Translate) as an overlay on top of the current app. */
 class BottomSheetManager(
     private val context: Context,
     private val windowManager: WindowManager,
     private val lifecycleOwner: LifecycleOwner,
-    private val repository: AssistantRepositoryImpl
+    private val controller: AssistantController,
+    private val themeMode: () -> ThemeMode
 ) {
 
-    private var bottomSheetView: ComposeView? = null
+    private var sheetView: ComposeView? = null
+
+    /** The feedback sheet is open: its comment box has the keyboard. */
+    @Volatile
+    private var feedbackOpen = false
+
+    fun isVisible(): Boolean = sheetView != null
+
+    fun isFeedbackOpen(): Boolean = sheetView != null && feedbackOpen
 
     /**
-     * Check if bottom sheet is currently visible
-     */
-    fun isVisible(): Boolean = bottomSheetView != null
-
-    /**
-     * Show the bottom sheet with the given text
+     * @param onWriteText writes one edit into the field the user is editing; false when it could not.
+     * @param onUpgrade opens the app's plan screen.
+     * @param onClosed called once the sheet is gone.
      */
     fun show(
-        text: String,
-        onClose: () -> Unit,
-        onTextReplaced: (String) -> Unit
+        onWriteText: (com.kharagedition.yiglychecker.assistant.TextEdit) -> Boolean,
+        onUpgrade: () -> Unit,
+        onClosed: () -> Unit
     ) {
-        if (bottomSheetView != null) {
-            Log.d(ServiceConstants.TAG, "📋 Bottom sheet already visible")
-            return
-        }
+        if (sheetView != null) return
 
         try {
-            Log.d(ServiceConstants.TAG, "📋 Opening bottom sheet with text: '$text'")
-
-            // Get context with the app's selected locale
-            val localizedContext = context.withAppLocale()
-
             val params = WindowManager.LayoutParams(
                 WindowManager.LayoutParams.MATCH_PARENT,
                 WindowManager.LayoutParams.MATCH_PARENT,
                 WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+                // The sheet has no text fields, so it never takes keyboard focus: the keyboard of the
+                // app underneath stays open and the app keeps its text selection. Only the feedback
+                // sheet's comment box takes focus, while it is open (setFocusable).
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                         WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
                 PixelFormat.TRANSLUCENT
             )
 
-            bottomSheetView = ComposeView(localizedContext).apply {
+            sheetView = ComposeView(context.withAppLocale()).apply {
                 setViewTreeLifecycleOwner(lifecycleOwner)
-                if (lifecycleOwner is androidx.lifecycle.ViewModelStoreOwner) {
-                    setViewTreeViewModelStoreOwner(lifecycleOwner)
-                }
-                if (lifecycleOwner is androidx.savedstate.SavedStateRegistryOwner) {
-                    setViewTreeSavedStateRegistryOwner(lifecycleOwner)
-                }
+                if (lifecycleOwner is ViewModelStoreOwner) setViewTreeViewModelStoreOwner(lifecycleOwner)
+                if (lifecycleOwner is SavedStateRegistryOwner) setViewTreeSavedStateRegistryOwner(lifecycleOwner)
 
                 setContent {
-                    YiglyCheckerTheme {
-                        AssistantBottomSheet(
-                            inputText = text,
-                            repository = repository,
+                    YiglyTheme(darkTheme = isDarkFor(themeMode())) {
+                        AssistantSheet(
+                            controller = controller,
+                            onWriteText = onWriteText,
+                            onUpgrade = {
+                                onUpgrade()
+                                hide()
+                                onClosed()
+                            },
                             onClose = {
                                 hide()
-                                onClose()
+                                onClosed()
                             },
-                            onTextReplaced = onTextReplaced
+                            // The plan screen is the Profile, where "My voice" is written too.
+                            onOpenProfile = {
+                                onUpgrade()
+                                hide()
+                                onClosed()
+                            },
+                            onFeedbackOpen = ::setFocusable
                         )
                     }
                 }
             }
 
-            windowManager.addView(bottomSheetView, params)
-            Log.d(ServiceConstants.TAG, "📋  Bottom sheet shown successfully")
+            windowManager.addView(sheetView, params)
+            Log.d(ServiceConstants.TAG, "Sheet shown")
         } catch (e: Exception) {
-            Log.e(ServiceConstants.TAG, "❌ Error showing bottom sheet", e)
+            sheetView = null
+            Log.e(ServiceConstants.TAG, "Error showing the sheet", e)
         }
     }
 
     /**
-     * Hide the bottom sheet
+     * The feedback sheet's comment box needs the keyboard, so the window takes focus while it is open
+     * (the other app's keyboard closes meanwhile) and gives it back after.
      */
+    private fun setFocusable(focusable: Boolean) {
+        feedbackOpen = focusable
+        val view = sheetView ?: return
+        val params = view.layoutParams as? WindowManager.LayoutParams ?: return
+        val flags = if (focusable) params.flags and WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE.inv()
+        else params.flags or WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+        if (flags == params.flags) return
+        params.flags = flags
+        try {
+            windowManager.updateViewLayout(view, params)
+        } catch (e: Exception) {
+            Log.e(ServiceConstants.TAG, "Error changing the sheet's focus", e)
+        }
+    }
+
     fun hide() {
-        bottomSheetView?.let {
+        sheetView?.let {
             try {
                 windowManager.removeView(it)
-                bottomSheetView = null
-                Log.d(ServiceConstants.TAG, "📋 ❌ Bottom sheet hidden")
             } catch (e: Exception) {
-                Log.e(ServiceConstants.TAG, "❌ Error hiding bottom sheet", e)
+                Log.e(ServiceConstants.TAG, "Error hiding the sheet", e)
             }
+            sheetView = null
         }
+        feedbackOpen = false
     }
 }

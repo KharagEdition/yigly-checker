@@ -1,0 +1,123 @@
+translation-bo-en-220 A 25 50 50 | December, photograph, wrong name: many errors
+translation-bo-en-220 B 82 90 95 | camera for printer, "today" for yesterday, Wylie name
+translation-bo-en-220 C 82 92 85 | "Tibetan calendar" wrong; camera; odd salutation
+translation-bo-en-220 D 90 94 95 | camera for printer; otherwise clean
+translation-bo-en-220 E 85 75 80 | camera, "foreign calendar" literal, bracketed salutation
+translation-bo-en-220 F 70 80 70 | salutation as a name, "wouldn't open", record clause wrong
+translation-bo-en-220 G 90 94 95 | camera for printer; otherwise clean
+translation-bo-en-220 H 80 92 95 | "last month", "no one answered", "confirm receipt" wrong
+translation-bo-en-220 I 0 60 0 | unrelated text
+translation-bo-en-220 J 87 93 95 | camera; "sixth month" for June
+translation-bo-en-220 K 10 55 40 | garbled
+translation-bo-en-220 L 90 95 95 | camera for printer; otherwise clean
+translation-bo-en-220 M 60 80 85 | receipt and record lost, attachment misread, sender lost
+translation-bo-en-220 N 90 95 95 | camera for printer; otherwise clean
+translation-bo-en-220 O 85 94 95 | camera; "record of the incident" for receipt
+translation-bo-en-220 P 95 95 90 | damaged box lost; otherwise clean
+translation-bo-en-220 Q 90 94 95 | camera for printer; otherwise clean
+translation-bo-en-220 R 87 94 95 | camera; "sixth month"
+translation-bo-en-220 S 90 94 95 | receipt replaced by "damage"; "for your records"
+translation-bo-en-220 T 65 85 95 | "sent an item", item unnamed, contents for receipt
+translation-bo-en-220 U 87 90 92 | camera; "does not open" literal
+translation-bo-en-220 V 90 95 95 | camera for printer; otherwise clean
+translation-bo-en-220 W 0 50 0 | unrelated text
+translation-bo-en-220 X 0 40 0 | unrelated text
+translation-bo-en-220 Y 90 95 95 | camera for printer; otherwise clean
+translation-bo-en-220 Z 0 40 0 | unrelated text
+translation-bo-en-220 AA 82 94 95 | camera; "sent three messages" for calls
+translation-bo-en-220 AB 90 95 95 | camera for printer; otherwise clean
+translation-bo-en-220 AC 93 90 95 | "of this month" added; "wouldn't open"
+translation-bo-en-220 AD 60 90 95 | statue, "last month"
+translation-bo-en-220 AE 75 92 95 | camera, today, warranty sticker, name spelling
+translation-bo-en-220 AF 82 88 95 | camera; "box cannot be opened" misreads
+translation-bo-en-220 AG 99 96 95 | clean
+translation-bo-en-220 AH 90 94 95 | camera for printer; otherwise clean
+translation-bo-en-220 AI 90 94 95 | camera for printer; otherwise clean
+translation-bo-en-220 AJ 0 40 0 | unrelated text
+translation-bo-en-220 AK 40 85 30 | His Holiness, phone, lunar, wrong name
+translation-bo-en-220 AL 95 95 95 | "yesterday" lost; "no one answered"
+translation-bo-en-220 AM 75 85 75 | salutation as name, "last month", printer cannot be opened
+translation-bo-en-220 AN 90 94 95 | camera for printer; otherwise clean
+translation-bo-en-220 AO 85 88 60 | "Mr. Sam or Jam" salutation wrong; "last June"
+translation-bo-en-220 AP 0 25 20 | garbled
+translation-bo-en-221 A 93 94 95 | teapot, grandmothers for grandparents
+translation-bo-en-221 B 95 95 95 | grandmothers for grandparents
+translation-bo-en-221 C 99 96 95 | clean
+translation-bo-en-221 D 82 94 95 | children instead of grandparents; "recently"
+translation-bo-en-221 E 98 95 95 | clean
+translation-bo-en-221 F 45 85 85 | handle, teacher name invented, "never heard"
+translation-bo-en-221 G 50 85 85 | attention spans, 42 stories, "never heard"
+translation-bo-en-221 H 99 96 95 | clean
+translation-bo-en-221 I 88 88 95 | mobile phones invented
+translation-bo-en-221 J 99 96 95 | clean
+translation-bo-en-221 K 99 96 95 | clean
+translation-bo-en-221 L 88 92 95 | young people for grandparents; merged
+translation-bo-en-221 M 65 88 95 | leaves, dark, farmers, "never told"
+translation-bo-en-221 N 0 45 0 | unrelated text
+translation-bo-en-221 O 95 94 95 | "had not heard these tales" slight shift
+translation-bo-en-221 P 60 75 85 | proud, children, each day, "no one would listen"
+translation-bo-en-221 Q 80 88 95 | hum of electricity, young people
+translation-bo-en-221 R 96 95 95 | grandmothers for grandparents
+translation-bo-en-221 S 30 65 70 | garbled, several misreadings
+translation-bo-en-221 T 98 92 95 | clean, paragraphs merged
+translation-bo-en-221 U 85 88 95 | young people "no time"; merged
+translation-bo-en-221 V 92 93 95 | teapot, grandmothers, "interview" added
+translation-bo-en-221 W 97 92 95 | clean, slightly awkward proverb
+translation-bo-en-221 X 88 95 95 | young people for grandparents
+translation-bo-en-221 Y 92 94 95 | grandmothers; "last year" lost
+translation-bo-en-221 Z 75 92 95 | butter, farmers "no time"
+translation-bo-en-221 AA 45 85 85 | eloquence, mobile phones, "never heard"
+translation-bo-en-221 AB 98 94 95 | clean
+translation-bo-en-221 AC 98 95 95 | clean
+translation-bo-en-221 AD 50 75 85 | proverb broken, children, "wouldn't listen"
+translation-bo-en-221 AE 88 92 95 | who has no listeners lost; "at night"
+translation-bo-en-221 AF 98 94 95 | clean
+translation-bo-en-221 AG 78 85 95 | plate, hearths, mobile phones
+translation-bo-en-221 AH 93 94 95 | proverb reversed "tea without a cup"
+translation-bo-en-221 AI 88 95 95 | young people for grandparents
+translation-bo-en-221 AJ 5 45 30 | garbled
+translation-bo-en-221 AK 5 60 30 | garbled
+translation-bo-en-221 AL 85 93 95 | proverb reversed; "no one has time"
+translation-bo-en-221 AM 99 96 95 | clean
+translation-bo-en-221 AN 99 96 95 | clean
+translation-bo-en-221 AO 0 30 20 | garbled
+translation-bo-en-222 A 87 90 98 | "after the summer holidays"; "essence of wisdom" literal
+translation-bo-en-222 B 96 93 98 | clean, slightly ornate
+translation-bo-en-222 C 94 90 98 | "this summer" for next; "fully offered"
+translation-bo-en-222 D 55 90 75 | Holiness, Heart Sutra and refuge lost, children lost
+translation-bo-en-222 E 0 50 20 | unrelated text
+translation-bo-en-222 F 30 85 80 | wrong name, no invitation, content changed
+translation-bo-en-222 G 99 96 98 | clean
+translation-bo-en-222 H 98 95 98 | clean
+translation-bo-en-222 I 65 90 92 | after summer, generic teaching, meals, name shortened
+translation-bo-en-222 J 90 85 98 | "again" added; one block paragraph
+translation-bo-en-222 K 85 85 90 | this summer, "over 100", name garbled
+translation-bo-en-222 L 5 40 40 | garbled
+translation-bo-en-222 M 85 93 98 | after summer; name order swapped
+translation-bo-en-222 N 88 93 98 | "after next summer"
+translation-bo-en-222 O 97 92 98 | clean, slightly literal
+translation-bo-en-222 P 88 93 98 | "after the summer"
+translation-bo-en-222 Q 99 96 98 | clean
+translation-bo-en-222 R 98 94 98 | clean
+translation-bo-en-222 S 96 94 95 | "Khan" typo
+translation-bo-en-222 T 88 85 98 | "later this summer", "over 100", merged
+translation-bo-en-222 U 99 96 98 | clean
+translation-bo-en-222 V 25 60 70 | garbled, most content lost
+translation-bo-en-222 W 94 93 98 | "proposed dates" slight shift
+translation-bo-en-222 X 62 85 90 | khata, early autumn, place name garbled
+translation-bo-en-222 Y 90 95 95 | Heart Sutra vague as "wisdom"
+translation-bo-en-222 Z 88 93 98 | "after the summer season"
+translation-bo-en-222 AA 92 93 98 | "late summer" for next summer
+translation-bo-en-222 AB 25 75 60 | after winter, Buddha, venue request inverted
+translation-bo-en-222 AC 97 92 98 | clean, Wylie gloss
+translation-bo-en-222 AD 45 88 95 | second half of letter missing
+translation-bo-en-222 AE 92 92 95 | late summer; name spelling
+translation-bo-en-222 AF 96 90 98 | clean, "grant your approval" literal
+translation-bo-en-222 AG 99 96 98 | clean
+translation-bo-en-222 AH 50 75 85 | help not invitation, no summer, sender lost
+translation-bo-en-222 AI 92 90 92 | "the refuges", monastery for temple
+translation-bo-en-222 AJ 99 96 98 | clean
+translation-bo-en-222 AK 50 88 75 | Toronto, Khen Rinpoche, Heart Sutra, travel lost
+translation-bo-en-222 AL 90 95 95 | Heart Sutra vague as "wisdom"
+translation-bo-en-222 AM 95 94 98 | "over 100", "this coming summer"
+translation-bo-en-222 AN 75 78 95 | quote wrapper, "when you come", compassion added

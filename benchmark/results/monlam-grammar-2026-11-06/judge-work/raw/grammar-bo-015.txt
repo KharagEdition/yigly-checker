@@ -1,0 +1,4 @@
+grammar-bo-160 A,B 0 100 100 50 | returned unchanged; missing ergative ཨ་མས not added
+grammar-bo-168 A,B 0 100 100 50 | returned unchanged; missing ergative ང་ཚོས not added
+grammar-bo-169 A 100 70 100 85 | tsheg fixed; added ergative གིས before ཐོབ, needless, acceptability unsure
+grammar-bo-174 A,B 50 100 100 75 | genitive fixed; honorific མིང to མཚན missed

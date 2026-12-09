@@ -1,0 +1,14 @@
+toneq-bo-001 A 90 60 55 20 0 | near copies; only རོགས་གནང་ added; སླེབས་ཀྱི་ཡོད odd for first-person future; ཡོད་པ་དང་ join awkward
+toneq-bo-001 B 15 10 5 10 1 | rewrite 1 is a dump of random characters; 2 adds nonsense phrase; 3 badly misspelled throughout; no honorifics
+toneq-bo-002 A 85 40 45 20 0 | honorific ཕེབས misapplied to own child Tenzin while ཁོས stays plain; near copies; awkward པ་དང་ join in 3
+toneq-bo-002 B 60 50 50 40 2 | ཚ་བ་དྲག་སོང ambiguous; 2 adds ཡང, 3 adds "even more" comparative; ཞེས་ཞུ་རྒྱུ་ཡིན tacked on; unsure on ཚ་བ་དྲག
+toneq-bo-003 A 90 80 75 45 0 | good ཕེབས and རྣམས honorifics; "will be closed" becomes "is closed"; ཡོད་པ་དང་ join in 2; modest variety
+toneq-bo-003 B 75 65 60 45 1 | rewrite 3 adds an opening thank-you; keeps plain ཚོས; སྒོ་བརྒྱབ་ཀྱི་ཡོད odd; wordy གསལ་བཤད་ཞུ
+toneq-bo-004 A 65 70 70 50 2 | rewrites 1 and 3 drop "well" from prepare well; stiff literary བརྗོད་དོ in 2 for a simple notice
+toneq-bo-004 B 55 70 60 50 2 | rewrite 2 wrong connector དེ་མིན "otherwise"; 3 drops the students addressee; repeated ཁྱེད་ཚོས
+toneq-bo-005 A 85 35 75 40 0 | barely simplified; long list sentence kept in all three; 2 shifts "important" to "beneficial"
+toneq-bo-005 B 75 60 75 60 1 | rewrite 2 well split into short sentences; 3 adds new "we must pay attention" exhortation; 1 still long
+toneq-bo-006 A 95 85 80 50 0 | clean; small neutral edits, modest variety; minor shad after ག
+toneq-bo-006 B 95 85 75 35 0 | clean but near copies; keeps colloquial ཕྱིན་སོང; double shad without space
+toneq-bo-007 A 75 60 80 45 1 | rewrite 1 identical to input; 3 drops "at all" (རྩ་བ་ནས), weakening the complaint
+toneq-bo-007 B 95 75 80 40 0 | clean; same skeleton with small connector changes

@@ -53,24 +53,18 @@ class UserRepositoryImpl @Inject constructor(
         }
     }
 
+    /** The plan and word usage. On failure, the last known quota, so a network blip does not reset the plan. */
     override suspend fun getUserQuota(): UserQuota {
         return try {
             val response = api.getUserQuota()
-            if (response.isSuccessful && response.body()?.success == true) {
-                val quotaDto = response.body()?.data?.quota
-                UserQuota(
-                    used = quotaDto?.used ?: 0,
-                    limit = quotaDto?.limit ?: 0,
-                    remaining = quotaDto?.remaining ?: 0,
-                    resetAt = quotaDto?.resetAt ?: "",
-                    isExceeded = quotaDto?.isExceeded ?: false,
-                    period = quotaDto?.period ?: "daily"
-                )
+            val dto = response.body()?.data?.quota
+            if (response.isSuccessful && response.body()?.success == true && dto != null) {
+                dto.toUserQuota()
             } else {
-                UserQuota()
+                prefs.cachedQuota ?: UserQuota()
             }
         } catch (e: Exception) {
-            UserQuota()
+            prefs.cachedQuota ?: UserQuota()
         }
     }
 }

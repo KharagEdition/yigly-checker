@@ -1,0 +1,699 @@
+[
+ {
+  "model": "deepseek/deepseek-v4.1-flash-1017",
+  "n": 734,
+  "alone": {
+   "exact": 44.9591280653951,
+   "recall": 71.94813307631907,
+   "precision": 92.96958663525379,
+   "failed": 4
+  },
+  "withRules": {
+   "exact": 61.716621253406,
+   "recall": 86.39144713357608,
+   "precision": 95.13457556935818,
+   "failed": 4
+  },
+  "usdPer1k": 0.15827303880109003
+ },
+ {
+  "model": "deepseek/deepseek-v4.1-flash",
+  "n": 734,
+  "alone": {
+   "exact": 39.64577656675749,
+   "recall": 65.67912472335263,
+   "precision": 91.45284500606842,
+   "failed": 2
+  },
+  "withRules": {
+   "exact": 58.038147138964575,
+   "recall": 82.904619119012,
+   "precision": 94.743937555032,
+   "failed": 2
+  },
+  "usdPer1k": 0.22509690572207072
+ },
+ {
+  "model": "deepseek/deepseek-v4-pro",
+  "n": 734,
+  "alone": {
+   "exact": 34.741144414168936,
+   "recall": 64.21610623259804,
+   "precision": 88.73938030984509,
+   "failed": 4
+  },
+  "withRules": {
+   "exact": 53.678474114441414,
+   "recall": 82.89819376026279,
+   "precision": 91.7889269650889,
+   "failed": 4
+  },
+  "usdPer1k": 0.9664788109373301
+ },
+ {
+  "model": "gemini-3.5-flash-lite",
+  "n": 734,
+  "alone": {
+   "exact": 42.643051771117165,
+   "recall": 75.19186835153859,
+   "precision": 89.86697127626658,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 49.59128065395095,
+   "recall": 83.02027557649748,
+   "precision": 91.48062873325244,
+   "failed": 0
+  },
+  "usdPer1k": 0.9992698910081741
+ },
+ {
+  "model": "z-ai/glm-5.2",
+  "n": 734,
+  "alone": {
+   "exact": 41.689373297002724,
+   "recall": 79.34389947883204,
+   "precision": 87.94495609338195,
+   "failed": 1
+  },
+  "withRules": {
+   "exact": 47.41144414168937,
+   "recall": 84.84454201470695,
+   "precision": 89.72835011065905,
+   "failed": 1
+  },
+  "usdPer1k": 3.0548860490463223
+ },
+ {
+  "model": "tencent/hy4-preview",
+  "n": 734,
+  "alone": {
+   "exact": 32.01634877384196,
+   "recall": 60.50474762618691,
+   "precision": 89.15256657385595,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 51.22615803814714,
+   "recall": 80.8861640608268,
+   "precision": 92.95465362556816,
+   "failed": 0
+  },
+  "usdPer1k": 1.9077912119890992
+ },
+ {
+  "model": "bytedance-seed/seed-2-1-turbo",
+  "n": 734,
+  "alone": {
+   "exact": 28.88283378746594,
+   "recall": 58.51556364674812,
+   "precision": 87.1201899050475,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 50,
+   "recall": 80.70625401584931,
+   "precision": 92.91568501463557,
+   "failed": 0
+  },
+  "usdPer1k": 2.618360354223433
+ },
+ {
+  "model": "xiaomi/mimo-v2.6-pro",
+  "n": 734,
+  "alone": {
+   "exact": 35.42234332425068,
+   "recall": 66.16388234454209,
+   "precision": 88.22118702553487,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 49.45504087193461,
+   "recall": 81.19297494110097,
+   "precision": 91.896432736013,
+   "failed": 0
+  },
+  "usdPer1k": 0.636698588828338
+ },
+ {
+  "model": "gemini-3.8-flash",
+  "n": 734,
+  "alone": {
+   "exact": 38.96457765667575,
+   "recall": 87.16945098879127,
+   "precision": 85.38612187412787,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 40.19073569482289,
+   "recall": 88.67887484829008,
+   "precision": 85.60886764410002,
+   "failed": 0
+  },
+  "usdPer1k": 3.0910378405994514
+ },
+ {
+  "model": "gpt-5.4-mini",
+  "n": 734,
+  "alone": {
+   "exact": 40.19073569482289,
+   "recall": 69.13900192760772,
+   "precision": 83.8652102520169,
+   "failed": 58
+  },
+  "withRules": {
+   "exact": 48.228882833787466,
+   "recall": 76.83426144070839,
+   "precision": 85.20222031841229,
+   "failed": 58
+  },
+  "usdPer1k": 3.6344846730245277
+ },
+ {
+  "model": "moonshotai/kimi-k2.6",
+  "n": 734,
+  "alone": {
+   "exact": 32.42506811989101,
+   "recall": 62.462697222817205,
+   "precision": 87.72845719997146,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 47.002724795640326,
+   "recall": 78.03937317055767,
+   "precision": 91.53643416387047,
+   "failed": 0
+  },
+  "usdPer1k": 2.1377085149863744
+ },
+ {
+  "model": "tencent/hy3",
+  "n": 734,
+  "alone": {
+   "exact": 31.33514986376022,
+   "recall": 65.3589276790177,
+   "precision": 87.08074534161491,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 44.55040871934605,
+   "recall": 80.47208538587854,
+   "precision": 90.5033197686871,
+   "failed": 0
+  },
+  "usdPer1k": 0.24178225544959162
+ },
+ {
+  "model": "qwen/qwen3.8-flash",
+  "n": 734,
+  "alone": {
+   "exact": 29.83651226158038,
+   "recall": 59.2323481116585,
+   "precision": 85.45001308869377,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 46.59400544959128,
+   "recall": 77.71310773184842,
+   "precision": 90.90990219176128,
+   "failed": 0
+  },
+  "usdPer1k": 0.33114978201634854
+ },
+ {
+  "model": "qwen/qwen3.7-plus",
+  "n": 734,
+  "alone": {
+   "exact": 31.06267029972752,
+   "recall": 72.31366459627337,
+   "precision": 83.95347239800017,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 40.05449591280654,
+   "recall": 84.10312700792464,
+   "precision": 87.1232619620926,
+   "failed": 0
+  },
+  "usdPer1k": 0.9093828010899186
+ },
+ {
+  "model": "z-ai/glm-5.3-flashx",
+  "n": 734,
+  "alone": {
+   "exact": 35.28610354223433,
+   "recall": 69.17005782822886,
+   "precision": 86.31469979296071,
+   "failed": 10
+  },
+  "withRules": {
+   "exact": 45.50408719346049,
+   "recall": 78.16145498679238,
+   "precision": 88.12058256585998,
+   "failed": 10
+  },
+  "usdPer1k": 0.8089627656675757
+ },
+ {
+  "model": "claude-sonnet-5-5",
+  "n": 734,
+  "alone": {
+   "exact": 28.88283378746594,
+   "recall": 61.712536588848494,
+   "precision": 79.20111372884996,
+   "failed": 59
+  },
+  "withRules": {
+   "exact": 44.9591280653951,
+   "recall": 78.55393731705585,
+   "precision": 83.344756193332,
+   "failed": 59
+  },
+  "usdPer1k": 21.71299727520436
+ },
+ {
+  "model": "xiaomi/mimo-v2.6-flash",
+  "n": 734,
+  "alone": {
+   "exact": 25.749318801089917,
+   "recall": 51.60865995573642,
+   "precision": 82.37434854001576,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 46.049046321525886,
+   "recall": 76.85942742914276,
+   "precision": 90.752242926156,
+   "failed": 0
+  },
+  "usdPer1k": 0.19465348915531341
+ },
+ {
+  "model": "z-ai/glm-5.3",
+  "n": 734,
+  "alone": {
+   "exact": 34.46866485013624,
+   "recall": 74.08420789605208,
+   "precision": 85.3837367030771,
+   "failed": 9
+  },
+  "withRules": {
+   "exact": 41.55313351498638,
+   "recall": 81.2581209395303,
+   "precision": 87.42967801813386,
+   "failed": 9
+  },
+  "usdPer1k": 1.6207052997275209
+ },
+ {
+  "model": "deepseek/deepseek-v4-flash",
+  "n": 734,
+  "alone": {
+   "exact": 25.749318801089917,
+   "recall": 44.495966302562984,
+   "precision": 81.47926036981511,
+   "failed": 26
+  },
+  "withRules": {
+   "exact": 47.41144414168937,
+   "recall": 72.17855358035273,
+   "precision": 88.62176054829732,
+   "failed": 26
+  },
+  "usdPer1k": 0.2673197275204359
+ },
+ {
+  "model": "qwen/qwen3.6-35b-a3b",
+  "n": 734,
+  "alone": {
+   "exact": 24.52316076294278,
+   "recall": 54.11776254729778,
+   "precision": 82.47929606625263,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 42.643051771117165,
+   "recall": 75.20721781966171,
+   "precision": 89.29618524071302,
+   "failed": 0
+  },
+  "usdPer1k": 0.5613124931880106
+ },
+ {
+  "model": "qwen/qwen3.7-flash",
+  "n": 734,
+  "alone": {
+   "exact": 22.20708446866485,
+   "recall": 52.092168201613525,
+   "precision": 80.55507960305572,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 40.19073569482289,
+   "recall": 75.54401370743209,
+   "precision": 88.92470431450943,
+   "failed": 0
+  },
+  "usdPer1k": 0.08677325613079023
+ },
+ {
+  "model": "gemini-3.1-flash-lite",
+  "n": 734,
+  "alone": {
+   "exact": 29.564032697547685,
+   "recall": 83.1907260655387,
+   "precision": 80.53169843649614,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 30.79019073569482,
+   "recall": 84.63018490754624,
+   "precision": 80.88774876630958,
+   "failed": 0
+  },
+  "usdPer1k": 0.694517370572206
+ },
+ {
+  "model": "deepseek/deepseek-v3.2",
+  "n": 734,
+  "alone": {
+   "exact": 25.340599455040874,
+   "recall": 61.64810451916901,
+   "precision": 81.56885842792896,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 35.42234332425068,
+   "recall": 78.16591704147935,
+   "precision": 86.97793960162781,
+   "failed": 0
+  },
+  "usdPer1k": 0.3646532534059945
+ },
+ {
+  "model": "qwen/qwen3.8-27b",
+  "n": 734,
+  "alone": {
+   "exact": 21.525885558583106,
+   "recall": 43.966052687941726,
+   "precision": 79.46264962756722,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 40.59945504087194,
+   "recall": 72.3488255872065,
+   "precision": 88.90733204826158,
+   "failed": 0
+  },
+  "usdPer1k": 1.193603950953678
+ },
+ {
+  "model": "gemini-2.5-flash-lite",
+  "n": 734,
+  "alone": {
+   "exact": 29.291553133514988,
+   "recall": 58.48557863925179,
+   "precision": 80.60755336617414,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 39.509536784741144,
+   "recall": 72.07717569786541,
+   "precision": 85.68181818181824,
+   "failed": 0
+  },
+  "usdPer1k": 0.23072820163487726
+ },
+ {
+  "model": "meituan/longcat-2.0",
+  "n": 734,
+  "alone": {
+   "exact": 20.708446866485012,
+   "recall": 55.4547726136932,
+   "precision": 79.62822160348408,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 34.46866485013624,
+   "recall": 76.02430927393459,
+   "precision": 87.24245020346974,
+   "failed": 0
+  },
+  "usdPer1k": 0.8332887629427795
+ },
+ {
+  "model": "google/gemma-4-31b-it",
+  "n": 734,
+  "alone": {
+   "exact": 19.346049046321525,
+   "recall": 49.21253658884844,
+   "precision": 77.78078493220934,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 35.14986376021798,
+   "recall": 74.9071892625117,
+   "precision": 86.26472478046693,
+   "failed": 0
+  },
+  "usdPer1k": 0.2563861580381468
+ },
+ {
+  "model": "gpt-5.4-nano",
+  "n": 734,
+  "alone": {
+   "exact": 13.760217983651225,
+   "recall": 27.0011422859998,
+   "precision": 67.38630684657676,
+   "failed": 4
+  },
+  "withRules": {
+   "exact": 33.92370572207084,
+   "recall": 65.44584850431934,
+   "precision": 86.38930534732638,
+   "failed": 4
+  },
+  "usdPer1k": 1.0027096049046325
+ },
+ {
+  "model": "bytedance-seed/seed-2.0-mini",
+  "n": 734,
+  "alone": {
+   "exact": 16.62125340599455,
+   "recall": 45.007853216249,
+   "precision": 67.43366412032086,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 28.337874659400544,
+   "recall": 69.7113943028486,
+   "precision": 81.07119059517868,
+   "failed": 0
+  },
+  "usdPer1k": 0.463420572207085
+ },
+ {
+  "model": "meta-llama/llama-4-maverick",
+  "n": 734,
+  "alone": {
+   "exact": 16.348773841961854,
+   "recall": 63.87770400514031,
+   "precision": 74.20985935603636,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 19.754768392370572,
+   "recall": 76.97954594131514,
+   "precision": 80.09626139311304,
+   "failed": 0
+  },
+  "usdPer1k": 0.6825594005449592
+ },
+ {
+  "model": "claude-haiku-5-5",
+  "n": 734,
+  "alone": {
+   "exact": 14.44141689373297,
+   "recall": 29.87541943314058,
+   "precision": 54.875062468765634,
+   "failed": 166
+  },
+  "withRules": {
+   "exact": 34.46866485013624,
+   "recall": 60.99557364175061,
+   "precision": 67.76611694152929,
+   "failed": 166
+  },
+  "usdPer1k": 1.448352179836512
+ },
+ {
+  "model": "google/gemma-4-26b-a4b-it",
+  "n": 734,
+  "alone": {
+   "exact": 13.623978201634877,
+   "recall": 36.883879488827034,
+   "precision": 64.68337259941465,
+   "failed": 2
+  },
+  "withRules": {
+   "exact": 26.294277929155314,
+   "recall": 68.37063611051626,
+   "precision": 81.31339092358589,
+   "failed": 2
+  },
+  "usdPer1k": 0.2849073569482291
+ },
+ {
+  "model": "qwen/qwen3-235b-a22b-2507",
+  "n": 734,
+  "alone": {
+   "exact": 9.128065395095367,
+   "recall": 34.87024344970371,
+   "precision": 58.101128007424904,
+   "failed": 1
+  },
+  "withRules": {
+   "exact": 24.659400544959126,
+   "recall": 67.21246519597351,
+   "precision": 77.07092882130368,
+   "failed": 1
+  },
+  "usdPer1k": 0.49053008174386914
+ },
+ {
+  "model": "inclusionai/ling-3.0-flash",
+  "n": 734,
+  "alone": {
+   "exact": 10.08174386920981,
+   "recall": 9.503641036624565,
+   "precision": 46.815520811023056,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 30.108991825613078,
+   "recall": 60.968622831441465,
+   "precision": 83.38478292674853,
+   "failed": 0
+  },
+  "usdPer1k": 0.07285774577656676
+ },
+ {
+  "model": "gpt-4o-mini",
+  "n": 734,
+  "alone": {
+   "exact": 9.673024523160763,
+   "recall": 4.159705861355033,
+   "precision": 50.674662668665675,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 32.69754768392371,
+   "recall": 58.00421217962447,
+   "precision": 87.0202818758688,
+   "failed": 0
+  },
+  "usdPer1k": 0.5832382152588558
+ },
+ {
+  "model": "gpt-4.1-mini",
+  "n": 734,
+  "alone": {
+   "exact": 7.76566757493188,
+   "recall": 19.844185050331976,
+   "precision": 52.03398300849577,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 20.29972752043597,
+   "recall": 61.512993503248374,
+   "precision": 78.43435425144575,
+   "failed": 0
+  },
+  "usdPer1k": 1.5576931880108988
+ },
+ {
+  "model": "stepfun/step-3.7-flash",
+  "n": 734,
+  "alone": {
+   "exact": 6.948228882833788,
+   "recall": 11.858891982580143,
+   "precision": 38.91804097951025,
+   "failed": 199
+  },
+  "withRules": {
+   "exact": 25.068119891008173,
+   "recall": 49.04369243949457,
+   "precision": 60.88080959520243,
+   "failed": 199
+  },
+  "usdPer1k": 10.096499523160762
+ },
+ {
+  "model": "gpt-5-nano",
+  "n": 734,
+  "alone": {
+   "exact": 5.722070844686648,
+   "recall": 4.004247876061966,
+   "precision": 35.05084073450592,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 20.16348773841962,
+   "recall": 53.0552580852431,
+   "precision": 71.18068653031709,
+   "failed": 0
+  },
+  "usdPer1k": 0.292459741144414
+ },
+ {
+  "model": "nvidia/nemotron-3.5-lightning",
+  "n": 734,
+  "alone": {
+   "exact": 5.313351498637602,
+   "recall": 1.3286214035839223,
+   "precision": 33.82308845577212,
+   "failed": 9
+  },
+  "withRules": {
+   "exact": 20.980926430517712,
+   "recall": 50.70232740772473,
+   "precision": 69.14613665140322,
+   "failed": 9
+  },
+  "usdPer1k": 0.2682744277929156
+ },
+ {
+  "model": "bytedance-seed/seed-1.6-flash",
+  "n": 734,
+  "alone": {
+   "exact": 4.087193460490464,
+   "recall": 6.488898407938892,
+   "precision": 38.51199400299852,
+   "failed": 2
+  },
+  "withRules": {
+   "exact": 15.258855585831062,
+   "recall": 53.32405225958447,
+   "precision": 74.75060089003124,
+   "failed": 2
+  },
+  "usdPer1k": 0.34712748637602187
+ },
+ {
+  "model": "inclusionai/ling-3.1-flash",
+  "n": 734,
+  "alone": {
+   "exact": 5.449591280653951,
+   "recall": 8.43417576925824,
+   "precision": 32.23888055972013,
+   "failed": 372
+  },
+  "withRules": {
+   "exact": 18.66485013623978,
+   "recall": 33.848432926393976,
+   "precision": 43.09059755836367,
+   "failed": 372
+  },
+  "usdPer1k": 0.7364432288828334
+ }
+]

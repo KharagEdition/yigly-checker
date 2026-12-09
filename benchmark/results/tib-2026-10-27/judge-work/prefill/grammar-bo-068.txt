@@ -1,0 +1,4 @@
+grammar-bo-269 E,N,T,AD 100 100 100 100 | equals the answer key
+grammar-bo-270 D,L,Q,S,Z,AK 100 100 100 100 | equals the answer key
+grammar-bo-271 G,H,P,T,AA,AB 100 100 100 100 | equals the answer key
+grammar-bo-272 D,G,H,I,V,AF,AO 100 100 100 100 | equals the answer key

@@ -1,0 +1,114 @@
+grammar-bo-593 A 0 70 85 30 | nothing fixed; dropped གཞན, སྔ་པོར needless
+grammar-bo-593 B,G,AD 35 100 100 50 | ཟླ་བ་འདི་དུ and ཀྱིས left
+grammar-bo-593 C,E 100 95 100 95 | all fixed; ཟླ་བ་འདིའི་ནང valid alternative
+grammar-bo-593 D 100 50 60 70 | all fixed; ཨ་ནི (nun)→ཨ་ནེ (aunt) twice
+grammar-bo-593 F 35 50 75 40 | ladon left; ཕྱག་ལས་ཀྱིས garbles signature
+grammar-bo-593 H 100 70 100 80 | all fixed; self-honorific བཞེངས
+grammar-bo-593 I 100 65 75 80 | all fixed; ཨ་ནི replaced by ང garbles sentence
+grammar-bo-593 J,S 65 95 100 75 | ཀྱིས ergative left
+grammar-bo-593 K 100 85 100 90 | all fixed; གསུང→གསུངས needless
+grammar-bo-593 L 20 90 100 35 | only ladon partly (འདི་ནང); honorific and ergative left
+grammar-bo-593 M 65 70 100 70 | ཀྱིས left; ཉིན་རེར, སྔ་པོར, གསུངས needless
+grammar-bo-593 N 100 40 60 65 | all fixed; ཨ་ནི→ང and ཨ་ནེ change meaning
+grammar-bo-593 O 100 30 60 60 | all fixed; self-honorifics བཞེངས, གསུང, ཨ་ནེ twice
+grammar-bo-593 P 65 65 90 55 | ladon left; ཀྱི→ཀྱིས wrong
+grammar-bo-593 Q,T,AH,AK 0 100 100 40 | returned unchanged
+grammar-bo-593 R 100 70 100 80 | all fixed; གིས→གྱིས wrong allomorph
+grammar-bo-593 U 65 100 100 75 | ཟླ་བ་འདི་དུ left
+grammar-bo-593 W 0 50 70 25 | nothing fixed; dropped ཨ་ནི twice
+grammar-bo-593 X 65 100 100 75 | ལུས་པོ honorific left
+grammar-bo-593 Y 85 75 100 75 | སྒྲོན་མ་གྱིས wrong allomorph; extra གནང, shad after འདུག
+grammar-bo-593 Z 65 75 100 60 | ladon left; self-honorific ཕེབས
+grammar-bo-593 AA 35 35 75 30 | 2 left; ཕྱུ→ཕྱུག, གསུངས་གྱི, tsheg removed after ང
+grammar-bo-593 AB,AM 50 95 100 55 | ladon left; སྒྲོན་མ་ཡིས archaic half-fix
+grammar-bo-593 AC 35 25 80 30 | ladon, ergative left; ངས twice and ང་ཚོས wrong
+grammar-bo-593 AE 35 95 100 50 | ladon and honorific left
+grammar-bo-593 AF,AG 35 75 100 40 | ladon, ergative left; self-honorific ཕེབས
+grammar-bo-593 AI 65 75 100 60 | ཀྱིས left; self-honorific ཕེབས
+grammar-bo-593 AJ 0 10 40 10 | phrase dropped, words garbled, nothing fixed
+grammar-bo-593 AL 0 90 100 30 | nothing fixed; stray tsheg
+grammar-bo-593 AN 35 40 95 35 | ladon, ergative left; self-honorifics བཞུགས, བཞེངས
+grammar-bo-594 A 80 70 85 75 | ཁོ་མོས left; elder honorifics needless, paragraphs merged
+grammar-bo-594 B 40 75 85 40 | 3 left; shad inserted after ཅིང, paragraphs merged
+grammar-bo-594 C 40 90 85 45 | ཞིང, ergative, ཀྱང left; paragraphs merged
+grammar-bo-594 D 0 75 85 15 | nothing fixed; བོད→བདོད, paragraphs merged
+grammar-bo-594 E 60 70 85 60 | ergative, ཀྱང left; བུ་ཚ→བུ་ཕྲུག changes meaning
+grammar-bo-594 F 60 85 100 55 | ergative, ཀྱང left; shad after ཅིང
+grammar-bo-594 G,O,X 40 100 100 45 | ཞིང, ergative, ཀྱང left
+grammar-bo-594 H 40 80 100 40 | 3 left; needless elder honorifics
+grammar-bo-594 I 80 100 100 80 | ཁོ་མོས ergative left
+grammar-bo-594 J 40 70 90 35 | 3 left; སྐྱེར→སྐྱེ, extra shads
+grammar-bo-594 K 100 20 70 70 | errors fixed; ཁོ་མོ→ཁོང throughout, honorifics
+grammar-bo-594 L 0 30 85 20 | nothing fixed; པ་ཡིན added to many sentences
+grammar-bo-594 M 0 100 100 30 | returned unchanged
+grammar-bo-594 N 0 90 100 20 | nothing fixed; extra shad
+grammar-bo-594 P 60 80 100 60 | ཞིང, ergative left; needless honorifics
+grammar-bo-594 Q 0 75 85 15 | nothing fixed; shads added, paragraphs merged
+grammar-bo-594 R 0 60 85 15 | nothing fixed; honorifics incl. ཕེབས, paragraphs merged
+grammar-bo-594 S 60 90 100 60 | ཞིང, ergative left; ལ་ཁ→ལ་རྩེ needless
+grammar-bo-594 T 60 85 100 60 | ergative, ཀྱང left; ཁར, ཉིན needless
+grammar-bo-594 U 40 70 100 35 | 3 left; ངས with intransitive ཕྱིན, ཕྱག
+grammar-bo-594 V 60 75 100 60 | ergative, ཀྱང left; needless honorifics
+grammar-bo-594 W 0 30 80 10 | nothing fixed; ཕེབས for bus, Latin letters in ཙམ
+grammar-bo-594 Y 20 80 95 25 | only genitive fixed; ཅུང→ཅིང
+grammar-bo-594 Z 0 75 100 20 | nothing fixed; བཞུགས, extra shad
+grammar-bo-594 AA,AE,AI 20 100 100 30 | only genitive fixed
+grammar-bo-594 AB 0 80 100 15 | nothing fixed; རྩེ garbled
+grammar-bo-594 AC 0 75 100 15 | nothing fixed; stray ལགས inserted
+grammar-bo-594 AD 40 100 100 45 | ladon, ergative, genitive left
+grammar-bo-594 AF,AG 60 100 100 60 | ergative and ཀྱང left
+grammar-bo-594 AH 20 100 100 30 | only connective fixed
+grammar-bo-594 AJ 0 0 30 5 | passages dropped and duplicated, text garbled
+grammar-bo-594 AK 80 60 90 60 | ergative left; སྐྱེར→སྐྱེ, stray གྱི and གི
+grammar-bo-594 AL 20 50 70 25 | 4 left; ཁོ→ཁྱེད, honorifics, paragraphs merged
+grammar-bo-595 A 100 70 75 85 | all fixed; གྲྭ་པ→གྲྭ་བ changes meaning
+grammar-bo-595 B,G,O,P,Y,AH,AJ 100 85 95 90 | all fixed; needless གཙང་པོར
+grammar-bo-595 D,I,AB 100 75 95 85 | all fixed; གཙང་པོར, སྤྲད→ཕུལ needless
+grammar-bo-595 E,M,W,AF,AG 35 100 100 50 | genitive and ergative left
+grammar-bo-595 N 35 75 90 40 | only tsheg; བྱུང→བྱང
+grammar-bo-595 R,AN 65 100 100 75 | ཚང་མ་གིས left
+grammar-bo-595 S 100 90 100 95 | all fixed; རྡིབ→རྡིབས needless
+grammar-bo-595 T 100 65 75 80 | all fixed; གཙང་པོར, གྲྭ་པ→གྲྭ་བ
+grammar-bo-595 U 65 85 100 65 | genitive left; added ལ, shad after འདུག
+grammar-bo-595 X 35 50 85 35 | 2 left; opening ན garbled, ཕུལ, རྡིབས, extra shad
+grammar-bo-595 Z 0 100 100 40 | returned unchanged
+grammar-bo-595 AA 100 80 95 90 | all fixed; གཙང་པོར, སྤྲད→གནང needless
+grammar-bo-595 AC 35 50 80 35 | 2 left; stray དོ and པ inserted
+grammar-bo-595 AD 0 60 90 20 | nothing fixed; ངས wrong, ཡོངས, extra shad
+grammar-bo-595 AE 100 80 95 85 | all fixed; གཙང་པོར, stray tsheg
+grammar-bo-595 AK 35 60 85 35 | 2 left; གསེབ→གསེར, ཕུལ
+grammar-bo-595 AL 65 75 90 60 | ergative left; རྡིབ→རྡོབས
+grammar-bo-596 A 30 95 100 30 | 5 left; གསུངས valid
+grammar-bo-596 B 50 50 85 40 | 3 left; གཟིིགས, Korean letter in འདི, phrase garbled
+grammar-bo-596 C 30 50 90 30 | 4 left; honorifics for questioner, ཆོས་ར
+grammar-bo-596 D,AE 40 100 100 40 | ཅིང, ergative, ཡང, shad left
+grammar-bo-596 E 15 90 85 20 | only honorific fixed; paragraphs merged
+grammar-bo-596 F 70 25 80 45 | ergative, shad left; honorifics for students, ལ→སུ
+grammar-bo-596 G 40 70 85 35 | 4 left; འདི garbled, paragraphs merged
+grammar-bo-596 H 45 85 100 40 | 4 left; ཕྱག for student
+grammar-bo-596 I 15 100 100 20 | only honorific fixed
+grammar-bo-596 J 40 75 85 40 | 4 left; གཉིས་གཉིས་ལ→གཉིས་སུ
+grammar-bo-596 K 0 60 90 15 | nothing fixed; ཕྱག, ཞལ་དོག wrong honorifics
+grammar-bo-596 L 40 60 75 35 | 4 left; བོས→གསན changes meaning
+grammar-bo-596 M 0 100 100 20 | returned unchanged
+grammar-bo-596 N 15 100 100 20 | only ladon fixed
+grammar-bo-596 O 45 70 85 35 | 4 left; Latin s in འདེབས, paragraphs merged
+grammar-bo-596 P 100 75 90 90 | all fixed; ལ→སུ, གསུངས needless
+grammar-bo-596 Q 30 100 100 30 | 5 left
+grammar-bo-596 R 15 90 100 15 | 6 left; stray shad
+grammar-bo-596 S 0 90 85 15 | nothing fixed; paragraphs merged
+grammar-bo-596 T,AB 55 100 100 55 | ཅིང, ergative, ཡང left
+grammar-bo-596 U 15 80 85 20 | 6 left; dropped གཉིས
+grammar-bo-596 V 40 90 85 40 | 4 left; paragraphs merged
+grammar-bo-596 W 100 55 85 80 | all fixed; laugh phrase reworded, ཀློག→བཀླགས tense
+grammar-bo-596 X 30 70 95 30 | 5 left; added གཟིམ to own room
+grammar-bo-596 Y 0 30 60 10 | nothing fixed; several words garbled
+grammar-bo-596 Z 45 100 100 45 | ཅིང, ergative, ཡང, ཏུ left
+grammar-bo-596 AA 10 20 75 10 | 6 left; non-standard character in གྲྭ six times, words dropped
+grammar-bo-596 AC 15 95 100 20 | only honorific fixed
+grammar-bo-596 AD 25 50 70 20 | 5 left; final sentence dropped
+grammar-bo-596 AF 25 70 95 20 | 5 left; tsheg removed after ང, ཆེན་པོ
+grammar-bo-596 AG 30 40 85 30 | 5 left; honorifics for questioner
+grammar-bo-596 AH 70 90 100 70 | ཅིང, ergative left; གསུངས valid
+grammar-bo-596 AI 30 85 85 30 | 5 left; paragraphs merged
+grammar-bo-596 AJ 15 35 75 15 | 6 left; dropped གཉིས, honorifics for students

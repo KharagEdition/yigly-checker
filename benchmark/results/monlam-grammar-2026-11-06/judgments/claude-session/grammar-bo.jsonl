@@ -1,0 +1,1144 @@
+{"case":"grammar-bo-058","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-058","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-137","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-137","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-095","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-095","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-067","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-067","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-037","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-037","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-027","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-027","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-005","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-005","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-172","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-172","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-105","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-105","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-047","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-047","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-075","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-075","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-040","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-040","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-154","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-154","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-024","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-024","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-162","label":"A","scores":{"JG1":90,"JG2":70,"JG3":80,"JG4":90},"reason":"both fixed, but genitive via added ཚོ (ཞིང་པ་ཚོའི) makes farmer plural"}
+{"case":"grammar-bo-162","label":"B","scores":{"JG1":90,"JG2":70,"JG3":80,"JG4":90},"reason":"both fixed, but genitive via added ཚོ (ཞིང་པ་ཚོའི) makes farmer plural"}
+{"case":"grammar-bo-009","label":"A","scores":{"JG1":0,"JG2":100,"JG3":100,"JG4":50},"reason":"missing ergative ངས not fixed; returned unchanged"}
+{"case":"grammar-bo-009","label":"B","scores":{"JG1":0,"JG2":100,"JG3":100,"JG4":50},"reason":"missing ergative ངས not fixed; returned unchanged"}
+{"case":"grammar-bo-054","label":"A","scores":{"JG1":50,"JG2":100,"JG3":100,"JG4":60},"reason":"fixed བཞེས but left plain ཁ་ལག instead of ཞལ་ལག"}
+{"case":"grammar-bo-054","label":"B","scores":{"JG1":50,"JG2":100,"JG3":100,"JG4":60},"reason":"fixed བཞེས but left plain ཁ་ལག instead of ཞལ་ལག"}
+{"case":"grammar-bo-159","label":"A","scores":{"JG1":95,"JG2":95,"JG3":100,"JG4":95},"reason":"ཁྲོམ་ལ valid alternative to ཁྲོམ་དུ for destination"}
+{"case":"grammar-bo-159","label":"B","scores":{"JG1":95,"JG2":95,"JG3":100,"JG4":95},"reason":"ཁྲོམ་ལ valid alternative to ཁྲོམ་དུ for destination"}
+{"case":"grammar-bo-112","label":"A","scores":{"JG1":60,"JG2":60,"JG3":95,"JG4":60},"reason":"archaic ཡི genitive instead of འི (unsure); needless ལང→ལངས་ཀྱི change"}
+{"case":"grammar-bo-112","label":"B","scores":{"JG1":100,"JG2":70,"JG3":95,"JG4":80},"reason":"genitive fixed; needless ལང་གི→ལངས་ཀྱི change (unsure if acceptable)"}
+{"case":"grammar-bo-145","label":"A","scores":{"JG1":70,"JG2":100,"JG3":100,"JG4":75},"reason":"tsheg fixed; kept གི where key wants ཡི (colloquial གི common, unsure)"}
+{"case":"grammar-bo-145","label":"B","scores":{"JG1":70,"JG2":100,"JG3":100,"JG4":75},"reason":"tsheg fixed; kept གི where key wants ཡི (colloquial གི common, unsure)"}
+{"case":"grammar-bo-218","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-218","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-177","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-177","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-113","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-113","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-069","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-069","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-111","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-111","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-127","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-127","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-081","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-081","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-036","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-120","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-120","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-008","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-008","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-055","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-115","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-115","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-190","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-190","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-011","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-011","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-073","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-073","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-061","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-141","label":"A","scores":{"JG1":75,"JG2":100,"JG3":100,"JG4":80},"reason":"ergative fixed; བྲིས not changed to བྱས, though ལས་འགན་བྲིས is arguably acceptable (unsure)"}
+{"case":"grammar-bo-141","label":"B","scores":{"JG1":75,"JG2":100,"JG3":100,"JG4":80},"reason":"ergative fixed; བྲིས not changed to བྱས, though ལས་འགན་བྲིས is arguably acceptable (unsure)"}
+{"case":"grammar-bo-036","label":"A","scores":{"JG1":90,"JG2":90,"JG3":100,"JG4":90},"reason":"ལྷ་ས་ལ is a valid colloquial la-don fix, though ལྷ་སར is the standard form"}
+{"case":"grammar-bo-055","label":"A","scores":{"JG1":50,"JG2":50,"JG3":75,"JG4":60},"reason":"clean control; changed ལོ་གསར་རྩིས to ལོ་གསར་རོལ, an unidiomatic change of a correct verb"}
+{"case":"grammar-bo-108","label":"A","scores":{"JG1":0,"JG2":100,"JG3":100,"JG4":50},"reason":"concessive ཡང after ས not corrected to ཀྱང"}
+{"case":"grammar-bo-108","label":"B","scores":{"JG1":0,"JG2":100,"JG3":100,"JG4":50},"reason":"concessive ཡང after ས not corrected to ཀྱང"}
+{"case":"grammar-bo-147","label":"A","scores":{"JG1":90,"JG2":90,"JG3":100,"JG4":90},"reason":"ལ for clock time is a valid fix instead of སུ"}
+{"case":"grammar-bo-147","label":"B","scores":{"JG1":90,"JG2":90,"JG3":100,"JG4":90},"reason":"ལ for clock time is a valid fix instead of སུ"}
+{"case":"grammar-bo-121","label":"A","scores":{"JG1":75,"JG2":75,"JG3":100,"JG4":90},"reason":"clean control; needless change ཆེ་པོ to ཆེན་པོ"}
+{"case":"grammar-bo-121","label":"B","scores":{"JG1":75,"JG2":75,"JG3":100,"JG4":90},"reason":"clean control; needless change ཆེ་པོ to ཆེན་པོ"}
+{"case":"grammar-bo-061","label":"A","scores":{"JG1":100,"JG2":75,"JG3":95,"JG4":85},"reason":"genitive fixed; needless spelling change ལོ་ཐོག to ལོ་ཏོག"}
+{"case":"grammar-bo-025","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-140","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-213","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-213","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-103","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-103","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-079","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-167","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-167","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-252","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-478","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-478","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-297","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-330","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-330","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-025","label":"B","scores":{"JG1":100,"JG2":80,"JG3":100,"JG4":90},"reason":"shad fixed; needless ཟ->ཟས before ཚར"}
+{"case":"grammar-bo-140","label":"B","scores":{"JG1":100,"JG2":75,"JG3":100,"JG4":95},"reason":"fixed; needless ཚོ->རྣམས"}
+{"case":"grammar-bo-094","label":"A","scores":{"JG1":0,"JG2":100,"JG3":100,"JG4":50},"reason":"unchanged; honorific ཕེབས not applied"}
+{"case":"grammar-bo-094","label":"B","scores":{"JG1":0,"JG2":100,"JG3":100,"JG4":50},"reason":"unchanged; honorific ཕེབས not applied"}
+{"case":"grammar-bo-079","label":"B","scores":{"JG1":0,"JG2":100,"JG3":100,"JG4":50},"reason":"unchanged; connective ཅིང->ཞིང not fixed"}
+{"case":"grammar-bo-128","label":"A","scores":{"JG1":0,"JG2":100,"JG3":100,"JG4":50},"reason":"unchanged; missing ergative ངས not fixed"}
+{"case":"grammar-bo-128","label":"B","scores":{"JG1":0,"JG2":100,"JG3":100,"JG4":50},"reason":"unchanged; missing ergative ངས not fixed"}
+{"case":"grammar-bo-252","label":"A","scores":{"JG1":80,"JG2":90,"JG3":100,"JG4":75},"reason":"གཤིས fixed; ང་ཡིས archaic ergative, odd in colloquial prose"}
+{"case":"grammar-bo-224","label":"A","scores":{"JG1":95,"JG2":90,"JG3":100,"JG4":95},"reason":"finals fixed; ཁོ་མོའི་དྲིན་ལན valid alternative to ཁོ་མོར"}
+{"case":"grammar-bo-224","label":"B","scores":{"JG1":95,"JG2":90,"JG3":100,"JG4":95},"reason":"finals fixed; ཁོ་མོའི་དྲིན་ལན valid alternative to ཁོ་མོར"}
+{"case":"grammar-bo-464","label":"A","scores":{"JG1":75,"JG2":100,"JG3":100,"JG4":80},"reason":"3 of 4 fixed; ཡིན་ཅིང->ཞིང missed"}
+{"case":"grammar-bo-464","label":"B","scores":{"JG1":75,"JG2":100,"JG3":100,"JG4":80},"reason":"3 of 4 fixed; ཡིན་ཅིང->ཞིང missed"}
+{"case":"grammar-bo-302","label":"A","scores":{"JG1":70,"JG2":60,"JG3":95,"JG4":65},"reason":"4 of 5 fixed, ནང་སུ missed; needless ཚོ->རྣམས and སྤེན་ཙི->ཙེ"}
+{"case":"grammar-bo-302","label":"B","scores":{"JG1":75,"JG2":75,"JG3":100,"JG4":75},"reason":"4 of 5 fixed, ནང་སུ missed; needless ཚོ->རྣམས"}
+{"case":"grammar-bo-277","label":"A","scores":{"JG1":95,"JG2":95,"JG3":100,"JG4":95},"reason":"all fixed; དགོན་པ་ལ valid alternative to དགོན་པར"}
+{"case":"grammar-bo-277","label":"B","scores":{"JG1":100,"JG2":70,"JG3":90,"JG4":90},"reason":"all fixed; needless final ཡོད->འདུག evidential change"}
+{"case":"grammar-bo-297","label":"A","scores":{"JG1":80,"JG2":50,"JG3":95,"JG4":80},"reason":"clean control: added ནི and shad after ཅིང"}
+{"case":"grammar-bo-333","label":"A","scores":{"JG1":65,"JG2":65,"JG3":95,"JG4":70},"reason":"2 of 3 fixed, སྒྲོལ་མས missed; two needless shads added"}
+{"case":"grammar-bo-333","label":"B","scores":{"JG1":65,"JG2":65,"JG3":95,"JG4":70},"reason":"2 of 3 fixed, སྒྲོལ་མས missed; two needless shads added"}
+{"case":"grammar-bo-339","label":"A","scores":{"JG1":25,"JG2":100,"JG3":100,"JG4":30},"reason":"only སྟོན fixed; ཞོ, genitive and two ergatives missed"}
+{"case":"grammar-bo-339","label":"B","scores":{"JG1":60,"JG2":100,"JG3":100,"JG4":60},"reason":"3 of 5 fixed; ཤོ->ཞོ and ང་ཚོས missed"}
+{"case":"grammar-bo-401","label":"A","scores":{"JG1":65,"JG2":80,"JG3":100,"JG4":75},"reason":"2 of 3 fixed, བཞེངས missed; added བཞུགས needlessly"}
+{"case":"grammar-bo-401","label":"B","scores":{"JG1":65,"JG2":100,"JG3":100,"JG4":75},"reason":"2 of 3 fixed; honorific བཞེངས missed"}
+{"case":"grammar-bo-348","label":"A","scores":{"JG1":100,"JG2":25,"JG3":40,"JG4":60},"reason":"all fixed but dropped འོག་ཏུ, below-zero meaning lost"}
+{"case":"grammar-bo-348","label":"B","scores":{"JG1":100,"JG2":25,"JG3":40,"JG4":60},"reason":"all fixed but dropped འོག་ཏུ, below-zero meaning lost"}
+{"case":"grammar-bo-409","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-409","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-484","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-373","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-373","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-265","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-426","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-285","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-432","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-432","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-262","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-502","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-502","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-400","label":"A","scores":{"JG1":100,"JG2":50,"JG3":95,"JG4":80},"reason":"all 4 fixed; needless shads after ཅིང and ཡིན་ལ, ལས changed to ནས"}
+{"case":"grammar-bo-400","label":"B","scores":{"JG1":100,"JG2":40,"JG3":60,"JG4":60},"reason":"all 4 fixed; ལས->གིས wrongly makes public the receiver, ཀྱི->དང, extra shad"}
+{"case":"grammar-bo-484","label":"A","scores":{"JG1":85,"JG2":50,"JG3":95,"JG4":85},"reason":"clean control; added two needless shads after ཞིང and ཤིང"}
+{"case":"grammar-bo-354","label":"A","scores":{"JG1":100,"JG2":90,"JG3":100,"JG4":95},"reason":"both fixed; ཕྱི་ལོག་ཏུ->ཕྱི་ལོགས་སུ likely valid spelling fix, unsure"}
+{"case":"grammar-bo-354","label":"B","scores":{"JG1":100,"JG2":70,"JG3":95,"JG4":85},"reason":"both fixed; ཕྱི་ལོགས་སུ plus needless shad after ཤིང and double final shad"}
+{"case":"grammar-bo-483","label":"A","scores":{"JG1":75,"JG2":60,"JG3":95,"JG4":70},"reason":"ཁྲོམ་རར acceptable, ཚོས fixed, final shad; concessive ཀྱང not fixed; extra shads added"}
+{"case":"grammar-bo-483","label":"B","scores":{"JG1":75,"JG2":25,"JG3":50,"JG4":60},"reason":"concessive missed; ཁབ་སེ changed to ཁ་བཏགས, a meaning change"}
+{"case":"grammar-bo-416","label":"A","scores":{"JG1":100,"JG2":60,"JG3":95,"JG4":85},"reason":"all 3 fixed; two needless shads added mid-sentence"}
+{"case":"grammar-bo-416","label":"B","scores":{"JG1":75,"JG2":100,"JG3":100,"JG4":80},"reason":"missed ergative ཁོང་གིས; other two fixed"}
+{"case":"grammar-bo-371","label":"A","scores":{"JG1":100,"JG2":60,"JG3":85,"JG4":90},"reason":"all 3 fixed; ཁྱོད changed to ཁྱེད twice, needless register change"}
+{"case":"grammar-bo-371","label":"B","scores":{"JG1":100,"JG2":60,"JG3":85,"JG4":90},"reason":"all 3 fixed; ཁྱོད changed to ཁྱེད twice, needless register change"}
+{"case":"grammar-bo-503","label":"A","scores":{"JG1":50,"JG2":100,"JG3":100,"JG4":75},"reason":"spelling fixed; missing ergative ངས not fixed"}
+{"case":"grammar-bo-503","label":"B","scores":{"JG1":50,"JG2":100,"JG3":100,"JG4":75},"reason":"spelling fixed; missing ergative ངས not fixed"}
+{"case":"grammar-bo-265","label":"B","scores":{"JG1":75,"JG2":100,"JG3":100,"JG4":75},"reason":"tsheg before shad ཡོད་། left; other three fixed"}
+{"case":"grammar-bo-225","label":"A","scores":{"JG1":80,"JG2":100,"JG3":100,"JG4":90},"reason":"ergative and tsheg fixed; kept གདན་འདྲེན་ཞུ, likely valid honorific, unsure"}
+{"case":"grammar-bo-225","label":"B","scores":{"JG1":80,"JG2":100,"JG3":100,"JG4":90},"reason":"ergative and tsheg fixed; kept གདན་འདྲེན་ཞུ, likely valid honorific, unsure"}
+{"case":"grammar-bo-337","label":"A","scores":{"JG1":100,"JG2":60,"JG3":95,"JG4":85},"reason":"all 4 fixed; needless shads after དང and ཞིང"}
+{"case":"grammar-bo-337","label":"B","scores":{"JG1":100,"JG2":60,"JG3":95,"JG4":85},"reason":"all 4 fixed; needless shads after དང and ཞིང"}
+{"case":"grammar-bo-259","label":"A","scores":{"JG1":100,"JG2":70,"JG3":95,"JG4":90},"reason":"both fixed; extra honorifics ཞལ་ལག and གནང, plausible but needless"}
+{"case":"grammar-bo-259","label":"B","scores":{"JG1":100,"JG2":70,"JG3":95,"JG4":90},"reason":"both fixed; extra honorifics ཞལ་ལག and གནང, plausible but needless"}
+{"case":"grammar-bo-426","label":"B","scores":{"JG1":100,"JG2":95,"JG3":100,"JG4":95},"reason":"all fixed; ཚོ་ལ instead of ཚོར is a valid la-don variant"}
+{"case":"grammar-bo-285","label":"A","scores":{"JG1":70,"JG2":100,"JG3":100,"JG4":75},"reason":"missing ergative ཨ་ཕས not fixed; other two fixed"}
+{"case":"grammar-bo-321","label":"A","scores":{"JG1":35,"JG2":75,"JG3":90,"JG4":50},"reason":"tshegs fixed; ཞོ་སྟོན and ergative ཚོས missed; ཀྱང->ཡང, extra shad"}
+{"case":"grammar-bo-321","label":"B","scores":{"JG1":35,"JG2":75,"JG3":90,"JG4":50},"reason":"tshegs fixed; ཞོ་སྟོན and ergative ཚོས missed; ཀྱང->ཡང, extra shad"}
+{"case":"grammar-bo-431","label":"A","scores":{"JG1":100,"JG2":50,"JG3":90,"JG4":90},"reason":"both fixed; added ནི and ཆགས, needless additions"}
+{"case":"grammar-bo-431","label":"B","scores":{"JG1":100,"JG2":75,"JG3":100,"JG4":95},"reason":"both fixed; added topic marker ནི needlessly"}
+{"case":"grammar-bo-262","label":"A","scores":{"JG1":100,"JG2":75,"JG3":100,"JG4":90},"reason":"all 4 fixed; needless shad after ཤིང"}
+{"case":"grammar-bo-455","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-455","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-363","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-434","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-434","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-352","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-352","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-368","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-368","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-350","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-313","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-313","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-415","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-240","label":"A","scores":{"JG1":75,"JG2":100,"JG3":100,"JG4":75},"reason":"three fixed; missing ergative ང to ངས left"}
+{"case":"grammar-bo-240","label":"B","scores":{"JG1":75,"JG2":100,"JG3":100,"JG4":75},"reason":"three fixed; missing ergative ང to ངས left"}
+{"case":"grammar-bo-289","label":"A","scores":{"JG1":80,"JG2":70,"JG3":95,"JG4":70},"reason":"four fixed; ང་གིས not corrected to ངས; two needless shads added"}
+{"case":"grammar-bo-289","label":"B","scores":{"JG1":90,"JG2":95,"JG3":100,"JG4":85},"reason":"all addressed; ང་ཡིས is a valid but archaic variant of ངས (unsure in modern prose)"}
+{"case":"grammar-bo-363","label":"B","scores":{"JG1":85,"JG2":75,"JG3":95,"JG4":85},"reason":"clean control; needless shad inserted after ཞིང་"}
+{"case":"grammar-bo-425","label":"A","scores":{"JG1":70,"JG2":70,"JG3":95,"JG4":70},"reason":"fixed tsheg and ergative, missed honorific བཤད→གསུངས, added a shad mid-clause after སྦས་པར"}
+{"case":"grammar-bo-425","label":"B","scores":{"JG1":70,"JG2":100,"JG3":100,"JG4":80},"reason":"fixed tsheg and ergative, missed honorific བཤད→གསུངས; nothing else changed"}
+{"case":"grammar-bo-286","label":"A","scores":{"JG1":85,"JG2":75,"JG3":95,"JG4":85},"reason":"clean control; needless shad inserted after ཡོད་ལ"}
+{"case":"grammar-bo-286","label":"B","scores":{"JG1":85,"JG2":75,"JG3":95,"JG4":85},"reason":"clean control; needless shad inserted after ཡོད་ལ"}
+{"case":"grammar-bo-421","label":"A","scores":{"JG1":100,"JG2":75,"JG3":95,"JG4":85},"reason":"all three fixed; needless shad added after དགོས་ལ"}
+{"case":"grammar-bo-421","label":"B","scores":{"JG1":100,"JG2":75,"JG3":95,"JG4":85},"reason":"all three fixed; needless shad added after དགོས་ལ"}
+{"case":"grammar-bo-441","label":"A","scores":{"JG1":60,"JG2":100,"JG3":100,"JG4":70},"reason":"first ergative fixed; ཚང་མ to ཚང་མས left"}
+{"case":"grammar-bo-441","label":"B","scores":{"JG1":60,"JG2":100,"JG3":100,"JG4":70},"reason":"first ergative fixed; ཚང་མ to ཚང་མས left"}
+{"case":"grammar-bo-274","label":"A","scores":{"JG1":60,"JG2":100,"JG3":100,"JG4":70},"reason":"tsheg fixed; missing ergative ང་ཚོ to ང་ཚོས left"}
+{"case":"grammar-bo-274","label":"B","scores":{"JG1":60,"JG2":100,"JG3":100,"JG4":70},"reason":"tsheg fixed; missing ergative ང་ཚོ to ང་ཚོས left"}
+{"case":"grammar-bo-305","label":"A","scores":{"JG1":90,"JG2":90,"JG3":100,"JG4":85},"reason":"all fixed; genitive as archaic གློག་སྒོ་ཡི instead of གློག་སྒོའི (valid variant, unsure)"}
+{"case":"grammar-bo-305","label":"B","scores":{"JG1":90,"JG2":90,"JG3":100,"JG4":85},"reason":"all fixed; genitive as archaic གློག་སྒོ་ཡི instead of གློག་སྒོའི (valid variant, unsure)"}
+{"case":"grammar-bo-350","label":"B","scores":{"JG1":90,"JG2":90,"JG3":100,"JG4":90},"reason":"genitive fixed; ཁྱིམ་ལ instead of ཁྱིམ་དུ, acceptable la-don variant"}
+{"case":"grammar-bo-448","label":"A","scores":{"JG1":70,"JG2":100,"JG3":100,"JG4":75},"reason":"two fixed; missing ergative ཁོ་མོ to ཁོ་མོས left"}
+{"case":"grammar-bo-448","label":"B","scores":{"JG1":70,"JG2":100,"JG3":100,"JG4":75},"reason":"two fixed; missing ergative ཁོ་མོ to ཁོ་མོས left"}
+{"case":"grammar-bo-393","label":"A","scores":{"JG1":100,"JG2":75,"JG3":95,"JG4":85},"reason":"both fixed; changed སྐྱུར་ཙི to སྐྱུར་རྩི, unsure if needed"}
+{"case":"grammar-bo-393","label":"B","scores":{"JG1":100,"JG2":75,"JG3":95,"JG4":85},"reason":"both fixed; changed སྐྱུར་ཙི to སྐྱུར་རྩི, unsure if needed"}
+{"case":"grammar-bo-482","label":"A","scores":{"JG1":100,"JG2":40,"JG3":75,"JG4":85},"reason":"both fixed; needless honorifics ཁྱེད, གཟིགས, གསུངས change register to colleague"}
+{"case":"grammar-bo-482","label":"B","scores":{"JG1":100,"JG2":55,"JG3":90,"JG4":85},"reason":"both fixed; needless ཁྱོད to ཁྱེད and added གི before ཐོ་གཞུང"}
+{"case":"grammar-bo-329","label":"A","scores":{"JG1":90,"JG2":95,"JG3":100,"JG4":85},"reason":"tsheg fixed; ཨ་མ་ཡིས archaic variant instead of ཨ་མས (unsure)"}
+{"case":"grammar-bo-329","label":"B","scores":{"JG1":90,"JG2":95,"JG3":100,"JG4":85},"reason":"tsheg fixed; ཨ་མ་ཡིས archaic variant instead of ཨ་མས (unsure)"}
+{"case":"grammar-bo-415","label":"A","scores":{"JG1":100,"JG2":60,"JG3":85,"JG4":75},"reason":"both fixed; needless honorific ཟེར to གསུངས for brother referred to with ཁོས"}
+{"case":"grammar-bo-430","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-430","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-388","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-235","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-402","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-402","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-270","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-270","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-527","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-607","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-607","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-640","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-423","label":"A","scores":{"JG1":75,"JG2":50,"JG3":90,"JG4":70},"reason":"honorific སྤྲད not fixed; inserted three needless shads after ཞིང/ཅིང mid-sentence"}
+{"case":"grammar-bo-423","label":"B","scores":{"JG1":50,"JG2":100,"JG3":100,"JG4":55},"reason":"fixed shad and ཅིང only; missed ergative ཚོས and honorific གནང"}
+{"case":"grammar-bo-226","label":"A","scores":{"JG1":90,"JG2":95,"JG3":100,"JG4":90},"reason":"ལྷ་ས་རུ is a valid la-don variant (key ལྷ་སར), less usual in prose; honorific fixed; fairly sure"}
+{"case":"grammar-bo-226","label":"B","scores":{"JG1":90,"JG2":95,"JG3":100,"JG4":90},"reason":"ལྷ་ས་རུ is a valid la-don variant (key ལྷ་སར), less usual in prose; honorific fixed; fairly sure"}
+{"case":"grammar-bo-407","label":"A","scores":{"JG1":50,"JG2":50,"JG3":85,"JG4":80},"reason":"clean control: changed བཤད to གསུངས twice for the doctor, needless"}
+{"case":"grammar-bo-407","label":"B","scores":{"JG1":50,"JG2":50,"JG3":85,"JG4":80},"reason":"clean control: changed བཤད to གསུངས twice for the doctor, needless"}
+{"case":"grammar-bo-388","label":"B","scores":{"JG1":75,"JG2":100,"JG3":100,"JG4":75},"reason":"missed honorific བཤད→གསུངས; other two fixed"}
+{"case":"grammar-bo-404","label":"A","scores":{"JG1":85,"JG2":70,"JG3":95,"JG4":75},"reason":"ཡི genitive after vowel is a verse variant, not standard prose; added shad after ཞིང"}
+{"case":"grammar-bo-404","label":"B","scores":{"JG1":85,"JG2":90,"JG3":100,"JG4":85},"reason":"all fixed but ལྷ་ས་ཡི / ད་ལྟ་ཡི verse-style variant instead of འི; unsure acceptability"}
+{"case":"grammar-bo-235","label":"A","scores":{"JG1":100,"JG2":75,"JG3":95,"JG4":90},"reason":"both errors fixed; needless change དུས་སུ→དུས་ཐོག་ཏུ"}
+{"case":"grammar-bo-355","label":"A","scores":{"JG1":70,"JG2":100,"JG3":100,"JG4":75},"reason":"two allomorphs fixed; honorific རྒྱག→གནང missed"}
+{"case":"grammar-bo-355","label":"B","scores":{"JG1":70,"JG2":100,"JG3":100,"JG4":75},"reason":"two allomorphs fixed; honorific རྒྱག→གནང missed"}
+{"case":"grammar-bo-461","label":"A","scores":{"JG1":100,"JG2":50,"JG3":85,"JG4":80},"reason":"all four fixed; added word ཡིག (སྐད་ཡིག) and a needless shad after ཞིང"}
+{"case":"grammar-bo-461","label":"B","scores":{"JG1":100,"JG2":75,"JG3":90,"JG4":90},"reason":"all four fixed; added word ཡིག (སྐད་ཡིག)"}
+{"case":"grammar-bo-465","label":"A","scores":{"JG1":100,"JG2":50,"JG3":85,"JG4":85},"reason":"all fixed; needless བཤད→གསུངས and ཁྱོད→ཁྱེད register change"}
+{"case":"grammar-bo-465","label":"B","scores":{"JG1":100,"JG2":75,"JG3":90,"JG4":90},"reason":"all fixed; needless ཁྱོད→ཁྱེད register change"}
+{"case":"grammar-bo-519","label":"A","scores":{"JG1":70,"JG2":85,"JG3":95,"JG4":70},"reason":"missed རིན་པོ་ཆེ་གིས→རིན་པོ་ཆེས; dropped final particle (ཕུལ།) instead of ཕུལ་ལོ, acceptable"}
+{"case":"grammar-bo-519","label":"B","scores":{"JG1":85,"JG2":85,"JG3":95,"JG4":85},"reason":"ཡིས verse variant for ཆེས; final particle dropped (ཕུལ།) rather than fixed; rest fixed"}
+{"case":"grammar-bo-527","label":"A","scores":{"JG1":85,"JG2":95,"JG3":100,"JG4":85},"reason":"རི་ཡི verse-style variant instead of རིའི; other two fixed"}
+{"case":"grammar-bo-596","label":"A","scores":{"JG1":80,"JG2":70,"JG3":95,"JG4":70},"reason":"missed ergative ཚེ་རིང་གཉིས་ཀྱིས; needless awkward བཤད→གསུངས་པ་གནང"}
+{"case":"grammar-bo-596","label":"B","scores":{"JG1":70,"JG2":100,"JG3":100,"JG4":70},"reason":"missed ergative and double shad ལོག།; other five fixed"}
+{"case":"grammar-bo-669","label":"A","scores":{"JG1":65,"JG2":75,"JG3":95,"JG4":70},"reason":"final ནོ→དོ missed; needless tense change དྲངས→འདྲེན་གྱི"}
+{"case":"grammar-bo-669","label":"B","scores":{"JG1":70,"JG2":100,"JG3":100,"JG4":75},"reason":"final particle ནོ→དོ missed; other two fixed"}
+{"case":"grammar-bo-640","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"all fixed; ཙམ་པ→རྩམ་པ corrects a real misspelling the key missed"}
+{"case":"grammar-bo-540","label":"A","scores":{"JG1":100,"JG2":60,"JG3":90,"JG4":85},"reason":"all fixed; needless བྱས→གནང for opening and final བཤད→གསུངས"}
+{"case":"grammar-bo-540","label":"B","scores":{"JG1":100,"JG2":80,"JG3":95,"JG4":90},"reason":"all fixed; needless final བཤད→གསུངས for the principal"}
+{"case":"grammar-bo-548","label":"A","scores":{"JG1":50,"JG2":100,"JG3":100,"JG4":50},"reason":"fixed 4 of 8; missed ཡང, གཟིགས, ergative ཚོས, ལྷ་མོས"}
+{"case":"grammar-bo-548","label":"B","scores":{"JG1":50,"JG2":100,"JG3":100,"JG4":50},"reason":"fixed 4 of 8 (ཡིས variant); missed ཡང, གཟིགས, ཚོས, བཞེས"}
+{"case":"grammar-bo-670","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-670","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-586","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-705","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-705","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-716","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-716","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-712","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-518","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-674","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-586","label":"B","scores":{"JG1":65,"JG2":100,"JG3":100,"JG4":75},"reason":"missing ergative ཆུ་གཙང་མས left unfixed; other two fixes correct"}
+{"case":"grammar-bo-554","label":"A","scores":{"JG1":65,"JG2":100,"JG3":100,"JG4":55},"reason":"5 of 7 fixed; སེང་གེས missing ergative and ཁོ་གིས→ཁོས left unfixed"}
+{"case":"grammar-bo-554","label":"B","scores":{"JG1":65,"JG2":100,"JG3":100,"JG4":55},"reason":"5 of 7 fixed; སེང་གེས missing ergative and ཁོ་གིས→ཁོས left unfixed"}
+{"case":"grammar-bo-517","label":"A","scores":{"JG1":75,"JG2":100,"JG3":100,"JG4":80},"reason":"3 of 4 fixed; double shad after འདུག left"}
+{"case":"grammar-bo-517","label":"B","scores":{"JG1":75,"JG2":100,"JG3":100,"JG4":80},"reason":"3 of 4 fixed; double shad after འདུག left"}
+{"case":"grammar-bo-678","label":"A","scores":{"JG1":85,"JG2":100,"JG3":100,"JG4":85},"reason":"7 of 8 fixed; missing ergative སློབ་མ་ཚང་མས left"}
+{"case":"grammar-bo-678","label":"B","scores":{"JG1":85,"JG2":100,"JG3":100,"JG4":85},"reason":"7 of 8 fixed; missing ergative སློབ་མ་ཚང་མས left"}
+{"case":"grammar-bo-676","label":"A","scores":{"JG1":90,"JG2":85,"JG3":95,"JG4":95},"reason":"all fixed but final ཡིན་འོ fixed by dropping particle instead of ཡིན་ནོ"}
+{"case":"grammar-bo-676","label":"B","scores":{"JG1":90,"JG2":85,"JG3":95,"JG4":95},"reason":"all fixed but final ཡིན་འོ fixed by dropping particle instead of ཡིན་ནོ"}
+{"case":"grammar-bo-689","label":"A","scores":{"JG1":70,"JG2":100,"JG3":100,"JG4":70},"reason":"6 of 8 fixed; both missing ergatives ངས left as ང"}
+{"case":"grammar-bo-689","label":"B","scores":{"JG1":70,"JG2":75,"JG3":95,"JG4":65},"reason":"6 of 8 fixed; ngas errors left; needless shad added after ཞུས་ན"}
+{"case":"grammar-bo-623","label":"A","scores":{"JG1":90,"JG2":80,"JG3":90,"JG4":90},"reason":"all fixed; ཚདབཅུ fixed by dropping repeated ཚད, a word removed (plausible fix)"}
+{"case":"grammar-bo-623","label":"B","scores":{"JG1":90,"JG2":80,"JG3":90,"JG4":90},"reason":"all fixed; ཚདབཅུ fixed by dropping repeated ཚད, a word removed (plausible fix)"}
+{"case":"grammar-bo-712","label":"A","scores":{"JG1":75,"JG2":75,"JG3":95,"JG4":85},"reason":"clean control; needless shad added after ཡིན་ཞིང"}
+{"case":"grammar-bo-655","label":"A","scores":{"JG1":100,"JG2":75,"JG3":95,"JG4":95},"reason":"all errors fixed; needless change ཞབས་བྲོ→ཞབས་བྲོའི"}
+{"case":"grammar-bo-655","label":"B","scores":{"JG1":85,"JG2":100,"JG3":100,"JG4":85},"reason":"6 of 7 fixed; double shad after འདུག left"}
+{"case":"grammar-bo-692","label":"A","scores":{"JG1":100,"JG2":25,"JG3":70,"JG4":80},"reason":"all 3 fixed but removed རེད from every ཡོད་རེད, register changed throughout"}
+{"case":"grammar-bo-692","label":"B","scores":{"JG1":100,"JG2":20,"JG3":65,"JG4":75},"reason":"all fixed; removed every རེད and added needless shad after ཞིང"}
+{"case":"grammar-bo-518","label":"A","scores":{"JG1":100,"JG2":75,"JG3":90,"JG4":90},"reason":"all fixed; needless honorific change བྱས→གནང in first sentence"}
+{"case":"grammar-bo-524","label":"A","scores":{"JG1":95,"JG2":80,"JG3":90,"JG4":95},"reason":"all fixed; added ཐུབ in ཕེབས་ཐུབ་པའི, needless addition"}
+{"case":"grammar-bo-524","label":"B","scores":{"JG1":95,"JG2":100,"JG3":100,"JG4":95},"reason":"all fixed; ལྷ་ས་རུ valid la-don variant of ལྷ་སར (fairly sure)"}
+{"case":"grammar-bo-674","label":"A","scores":{"JG1":75,"JG2":100,"JG3":100,"JG4":80},"reason":"4 of 5 fixed; honorific ལག་པ→ཕྱག left unfixed"}
+{"case":"grammar-bo-588","label":"A","scores":{"JG1":75,"JG2":100,"JG3":100,"JG4":80},"reason":"3 of 4 fixed; double shad after འདུག left"}
+{"case":"grammar-bo-588","label":"B","scores":{"JG1":75,"JG2":75,"JG3":95,"JG4":75},"reason":"3 of 4 fixed; double shad left; needless shad added after དེར་བརྟེན"}
+{"case":"grammar-bo-585","label":"A","scores":{"JG1":85,"JG2":100,"JG3":100,"JG4":85},"reason":"6 of 7 fixed; missing ergative ར་མོས left"}
+{"case":"grammar-bo-585","label":"B","scores":{"JG1":75,"JG2":40,"JG3":60,"JG4":60},"reason":"ར་མོ changed to ར་མོ་ཆེའི (wrong meaning); several needless shads added"}
+{"case":"grammar-bo-544","label":"A","scores":{"JG1":100,"JG2":75,"JG3":90,"JG4":90},"reason":"all fixed; needless addition རེ in ཐེབས་རེ"}
+{"case":"grammar-bo-544","label":"B","scores":{"JG1":100,"JG2":60,"JG3":80,"JG4":70},"reason":"all fixed; inserted ཐེབས་རྩ, apparently not a valid word (unsure)"}
+{"case":"grammar-bo-694","label":"A","scores":{"JG1":75,"JG2":80,"JG3":95,"JG4":75},"reason":"3 of 4 fixed; final ཡོད་འོ left; needless ང་ཚོ→ང་ཚོས"}
+{"case":"grammar-bo-694","label":"B","scores":{"JG1":75,"JG2":80,"JG3":95,"JG4":75},"reason":"3 of 4 fixed; final ཡོད་འོ left; needless ང་ཚོ→ང་ཚོས"}
+{"case":"grammar-bo-583","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-525","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-525","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-635","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-553","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-646","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-646","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-536","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-536","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-589","label":"A","scores":{"JG1":75,"JG2":100,"JG3":100,"JG4":80},"reason":"fixed 3 of 4; honorific ཡོང་→ཕེབས་ for guests missed"}
+{"case":"grammar-bo-589","label":"B","scores":{"JG1":75,"JG2":100,"JG3":100,"JG4":80},"reason":"fixed 3 of 4; honorific ཡོང་→ཕེབས་ for guests missed"}
+{"case":"grammar-bo-583","label":"B","scores":{"JG1":75,"JG2":75,"JG3":100,"JG4":80},"reason":"left འདུག། double shad; needless བཅུ→བཅུའི་ change"}
+{"case":"grammar-bo-566","label":"A","scores":{"JG1":85,"JG2":75,"JG3":100,"JG4":85},"reason":"ergative as archaic ཡིས instead of ས (unsure); added needless གྱི before སྔོན"}
+{"case":"grammar-bo-566","label":"B","scores":{"JG1":85,"JG2":60,"JG3":95,"JG4":85},"reason":"ergative as archaic ཡིས (unsure); added needless གྱི and རིང"}
+{"case":"grammar-bo-660","label":"A","scores":{"JG1":100,"JG2":75,"JG3":100,"JG4":95},"reason":"all 3 fixed; needless ངར→ང་ལ change"}
+{"case":"grammar-bo-660","label":"B","scores":{"JG1":100,"JG2":75,"JG3":100,"JG4":95},"reason":"all 3 fixed; needless ངར→ང་ལ change"}
+{"case":"grammar-bo-627","label":"A","scores":{"JG1":85,"JG2":100,"JG3":100,"JG4":85},"reason":"6 of 7 fixed; left འདུག། double shad"}
+{"case":"grammar-bo-627","label":"B","scores":{"JG1":85,"JG2":100,"JG3":100,"JG4":85},"reason":"6 of 7 fixed; left འདུག། double shad"}
+{"case":"grammar-bo-635","label":"B","scores":{"JG1":90,"JG2":75,"JG3":100,"JG4":90},"reason":"clean control; added extra final shad ཕུལ།།"}
+{"case":"grammar-bo-727","label":"A","scores":{"JG1":85,"JG2":100,"JG3":100,"JG4":85},"reason":"6 of 7 fixed; missed སྐམ་ཏུ→སྐམ་དུ"}
+{"case":"grammar-bo-727","label":"B","scores":{"JG1":85,"JG2":100,"JG3":100,"JG4":85},"reason":"6 of 7 fixed; missed ergative ཁོ་མོ→ཁོ་མོས"}
+{"case":"grammar-bo-553","label":"B","scores":{"JG1":75,"JG2":100,"JG3":100,"JG4":80},"reason":"missed ergative ཕྲུ་གུ་ཚོས; other 2 fixed"}
+{"case":"grammar-bo-530","label":"A","scores":{"JG1":75,"JG2":100,"JG3":100,"JG4":80},"reason":"left འདུག། double shad; ergatives fixed"}
+{"case":"grammar-bo-530","label":"B","scores":{"JG1":60,"JG2":100,"JG3":100,"JG4":70},"reason":"left འདུག།; ཁོ་མོ་ཡིས archaic instead of ཁོ་མོས (unsure)"}
+{"case":"grammar-bo-729","label":"A","scores":{"JG1":60,"JG2":50,"JG3":85,"JG4":65},"reason":"missed བཞུགས and ནོ; needless shad after ཞིང, བཤད་པ་ཡིན→གསུངས་པ་རེད change"}
+{"case":"grammar-bo-729","label":"B","scores":{"JG1":65,"JG2":100,"JG3":100,"JG4":70},"reason":"4 of 6 fixed; missed honorific བཞུགས and final ནོ"}
+{"case":"grammar-bo-549","label":"A","scores":{"JG1":100,"JG2":80,"JG3":100,"JG4":95},"reason":"all 5 fixed; needless ཟེར་གྱི→ཞུ་གི change (defensible)"}
+{"case":"grammar-bo-549","label":"B","scores":{"JG1":100,"JG2":80,"JG3":100,"JG4":95},"reason":"all 5 fixed; needless ཟེར་གྱི→ཞུ་གི change (defensible)"}
+{"case":"grammar-bo-555","label":"A","scores":{"JG1":55,"JG2":100,"JG3":100,"JG4":60},"reason":"missed ergative ང་ཚོས and spelling འཕྲོད་བསྟེན; 3 fixed"}
+{"case":"grammar-bo-555","label":"B","scores":{"JG1":80,"JG2":100,"JG3":100,"JG4":80},"reason":"4 of 5 fixed; missed ergative ང་ཚོས"}
+{"case":"grammar-bo-699","label":"A","scores":{"JG1":70,"JG2":100,"JG3":100,"JG4":75},"reason":"5 of 7; missed honorific གསུངས and འདུག། double shad"}
+{"case":"grammar-bo-699","label":"B","scores":{"JG1":70,"JG2":100,"JG3":100,"JG4":75},"reason":"5 of 7; missed honorific གསུངས and འདུག། double shad"}
+{"case":"grammar-bo-556","label":"A","scores":{"JG1":75,"JG2":90,"JG3":100,"JG4":80},"reason":"missed honorific སྤྲད→ཕུལ; ergative via མཆོག་གིས valid alternative"}
+{"case":"grammar-bo-556","label":"B","scores":{"JG1":75,"JG2":90,"JG3":100,"JG4":80},"reason":"missed honorific སྤྲད→ཕུལ; ergative via མཆོག་གིས valid alternative"}
+{"case":"grammar-bo-703","label":"A","scores":{"JG1":60,"JG2":60,"JG3":95,"JG4":55},"reason":"missed ཀྱང and ནོ; introduced misspelling འདེམས་སྒྲུག"}
+{"case":"grammar-bo-703","label":"B","scores":{"JG1":60,"JG2":100,"JG3":100,"JG4":65},"reason":"3 of 5; missed concessive ཀྱང and final ནོ"}
+{"case":"grammar-bo-620","label":"A","scores":{"JG1":50,"JG2":100,"JG3":100,"JG4":55},"reason":"missed ཕེབས, ergative རིན་པོ་ཆེས, ལོག།; ཚང་མ་ཡིས archaic (unsure)"}
+{"case":"grammar-bo-620","label":"B","scores":{"JG1":55,"JG2":55,"JG3":85,"JG4":55},"reason":"missed 3; needless མཐོང→མཇལ and བྱས→གནང inside lama's quote"}
+{"case":"grammar-bo-551","label":"A","scores":{"JG1":60,"JG2":100,"JG3":100,"JG4":65},"reason":"3 of 5; missed ergative ཚོས and འདུག། double shad"}
+{"case":"grammar-bo-551","label":"B","scores":{"JG1":60,"JG2":100,"JG3":100,"JG4":65},"reason":"3 of 5; missed ergative ཚོས and འདུག། double shad"}
+{"case":"grammar-bo-072","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-072","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-007","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-007","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-057","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-057","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-158","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-158","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-044","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-044","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-156","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-156","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-205","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-205","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-063","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-063","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-012","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-012","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-189","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-189","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-196","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-196","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-076","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-076","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-123","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-123","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-187","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-101","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-101","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-176","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-176","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-099","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-099","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-035","label":"A","scores":{"JG1":0,"JG2":100,"JG3":100,"JG4":60},"reason":"returned unchanged; concessive ཡིན་ཀྱང not fixed to ཡིན་ཡང"}
+{"case":"grammar-bo-035","label":"B","scores":{"JG1":0,"JG2":100,"JG3":100,"JG4":60},"reason":"returned unchanged; concessive ཡིན་ཀྱང not fixed to ཡིན་ཡང"}
+{"case":"grammar-bo-175","label":"A","scores":{"JG1":50,"JG2":25,"JG3":70,"JG4":60},"reason":"shad issue avoided only by changing ཡོང to honorific ཕེབས for plain ཁོ, wrong register"}
+{"case":"grammar-bo-175","label":"B","scores":{"JG1":50,"JG2":25,"JG3":70,"JG4":60},"reason":"shad issue avoided only by changing ཡོང to honorific ཕེབས for plain ཁོ, wrong register"}
+{"case":"grammar-bo-080","label":"A","scores":{"JG1":50,"JG2":100,"JG3":100,"JG4":75},"reason":"tsheg fixed; honorific འགྲོ to ཕེབས missed"}
+{"case":"grammar-bo-080","label":"B","scores":{"JG1":50,"JG2":100,"JG3":100,"JG4":75},"reason":"tsheg fixed; honorific འགྲོ to ཕེབས missed"}
+{"case":"grammar-bo-171","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-171","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-124","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-124","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-178","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-178","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-064","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-064","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-052","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-191","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-191","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-150","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-150","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-164","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-164","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-001","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-001","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-003","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-003","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-002","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-002","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-006","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-006","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-010","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-004","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-004","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-013","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-013","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-015","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-015","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-016","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-017","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-017","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-018","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-018","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-052","label":"A","scores":{"JG1":0,"JG2":100,"JG3":100,"JG4":50},"reason":"returned unchanged; missing ergative ཀྱིས not added"}
+{"case":"grammar-bo-010","label":"B","scores":{"JG1":10,"JG2":30,"JG3":25,"JG4":30},"reason":"ergative put on ཁོ (ཁོས) instead of ངས; genitive lost; now says he read it"}
+{"case":"grammar-bo-014","label":"A","scores":{"JG1":50,"JG2":75,"JG3":95,"JG4":60},"reason":"la-don fixed; ergative ཁོས missed; needless ཚོ→རྣམས"}
+{"case":"grammar-bo-014","label":"B","scores":{"JG1":50,"JG2":100,"JG3":100,"JG4":70},"reason":"la-don fixed; missing ergative ཁོས left"}
+{"case":"grammar-bo-016","label":"B","scores":{"JG1":0,"JG2":100,"JG3":100,"JG4":50},"reason":"returned unchanged; missing ergative པདྨས not added"}
+{"case":"grammar-bo-019","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-019","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-020","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-020","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-022","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-022","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-021","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-021","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-023","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-023","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-026","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-026","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-028","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-028","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-029","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-029","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-030","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-030","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-031","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-031","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-033","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-033","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-034","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-034","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-038","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-038","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-039","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-039","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-041","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-041","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-042","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-042","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-043","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-043","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-045","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-045","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-048","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-048","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-032","label":"A","scores":{"JG1":85,"JG2":75,"JG3":85,"JG4":95},"reason":"replaced wrong གི with ལ (school has a big playground); grammatical, slight structure shift from genitive འི"}
+{"case":"grammar-bo-032","label":"B","scores":{"JG1":85,"JG2":75,"JG3":85,"JG4":95},"reason":"replaced wrong གི with ལ (school has a big playground); grammatical, slight structure shift from genitive འི"}
+{"case":"grammar-bo-046","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-046","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-049","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-049","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-050","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-051","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-051","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-053","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-056","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-059","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-060","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-060","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-062","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-062","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-065","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-066","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-066","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-068","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-068","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-071","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-071","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-070","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-070","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-074","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-074","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-077","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-078","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-082","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-082","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-083","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-084","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-084","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-056","label":"B","scores":{"JG1":100,"JG2":40,"JG3":85,"JG4":90},"reason":"la-don fixed but sentence restructured to ཕྱིན་ནས་ཚལ་ཉོས, purpose nuance changed"}
+{"case":"grammar-bo-065","label":"B","scores":{"JG1":50,"JG2":100,"JG3":100,"JG4":75},"reason":"la-don fixed; missing ergative བཀྲ་ཤིས་ཀྱིས not added"}
+{"case":"grammar-bo-077","label":"A","scores":{"JG1":75,"JG2":60,"JG3":95,"JG4":90},"reason":"clean control; needless change ཐོག་ཏུ to སྟེང་དུ, same meaning"}
+{"case":"grammar-bo-078","label":"B","scores":{"JG1":100,"JG2":95,"JG3":100,"JG4":90},"reason":"both fixed; ལྷ་མོ་ཡིས is a valid metrical ergative variant"}
+{"case":"grammar-bo-083","label":"B","scores":{"JG1":0,"JG2":100,"JG3":100,"JG4":50},"reason":"returned unchanged; honorific གཟིམ་ཤག not applied"}
+{"case":"grammar-bo-085","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-085","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-086","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-086","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-089","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-089","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-091","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-091","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-092","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-092","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-093","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-093","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-096","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-098","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-098","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-097","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-097","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-090","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-090","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-104","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-104","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-106","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-106","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-100","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-100","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-109","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-109","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-102","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-102","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-110","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-110","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-114","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-114","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-087","label":"A","scores":{"JG1":0,"JG2":100,"JG3":100,"JG4":50},"reason":"unchanged; missing ergative གིས not added"}
+{"case":"grammar-bo-087","label":"B","scores":{"JG1":0,"JG2":100,"JG3":100,"JG4":50},"reason":"unchanged; missing ergative གིས not added"}
+{"case":"grammar-bo-088","label":"A","scores":{"JG1":75,"JG2":50,"JG3":75,"JG4":70},"reason":"clean control: dropped རེད, changing the evidential"}
+{"case":"grammar-bo-088","label":"B","scores":{"JG1":75,"JG2":50,"JG3":75,"JG4":70},"reason":"clean control: dropped རེད, changing the evidential"}
+{"case":"grammar-bo-096","label":"B","scores":{"JG1":100,"JG2":80,"JG3":100,"JG4":95},"reason":"both fixed; needless ར added to མང་པོར (acceptable adverbial)"}
+{"case":"grammar-bo-107","label":"A","scores":{"JG1":85,"JG2":70,"JG3":85,"JG4":90},"reason":"final fixed via colloquial སོང་ instead of སོ, register shift"}
+{"case":"grammar-bo-107","label":"B","scores":{"JG1":0,"JG2":100,"JG3":100,"JG4":50},"reason":"unchanged; final particle ཏོ->སོ not fixed"}
+{"case":"grammar-bo-116","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-116","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-117","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-117","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-118","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-118","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-122","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-126","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-126","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-130","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-131","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-131","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-132","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-132","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-133","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-133","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-134","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-134","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-136","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-136","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-138","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-142","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-142","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-139","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-139","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-143","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-143","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-144","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-144","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-119","label":"A","scores":{"JG1":0,"JG2":100,"JG3":100,"JG4":50},"reason":"returned unchanged; missing ergative ཁོས not added"}
+{"case":"grammar-bo-119","label":"B","scores":{"JG1":0,"JG2":100,"JG3":100,"JG4":50},"reason":"returned unchanged; missing ergative ཁོས not added"}
+{"case":"grammar-bo-125","label":"A","scores":{"JG1":50,"JG2":100,"JG3":100,"JG4":70},"reason":"la-don fixed; connective ཅིང→ཞིང after ཕྱིན missed"}
+{"case":"grammar-bo-129","label":"A","scores":{"JG1":0,"JG2":100,"JG3":100,"JG4":50},"reason":"returned unchanged; honorific ཡོང→ཕེབས not fixed"}
+{"case":"grammar-bo-130","label":"B","scores":{"JG1":70,"JG2":60,"JG3":80,"JG4":90},"reason":"misspelling removed by swapping to synonym པོ་ཏི, not དཔེ་ཆ; word change shifts nuance"}
+{"case":"grammar-bo-135","label":"A","scores":{"JG1":50,"JG2":100,"JG3":100,"JG4":70},"reason":"tsheg fixed; connective ཅིང→ཞིང after ཡིན missed"}
+{"case":"grammar-bo-135","label":"B","scores":{"JG1":50,"JG2":100,"JG3":100,"JG4":70},"reason":"tsheg fixed; connective ཅིང→ཞིང after ཡིན missed"}
+{"case":"grammar-bo-138","label":"B","scores":{"JG1":50,"JG2":100,"JG3":100,"JG4":70},"reason":"tsheg fixed; final particle ཏོ→སོ left"}
+{"case":"grammar-bo-146","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-146","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-148","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-148","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-149","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-149","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-151","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-151","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-152","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-152","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-153","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-153","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-155","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-155","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-157","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-157","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-161","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-161","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-163","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-163","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-165","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-165","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-166","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-166","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-169","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-170","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-170","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-173","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-173","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-179","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-179","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-180","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-180","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-160","label":"A","scores":{"JG1":0,"JG2":100,"JG3":100,"JG4":50},"reason":"returned unchanged; missing ergative ཨ་མས not added"}
+{"case":"grammar-bo-160","label":"B","scores":{"JG1":0,"JG2":100,"JG3":100,"JG4":50},"reason":"returned unchanged; missing ergative ཨ་མས not added"}
+{"case":"grammar-bo-168","label":"A","scores":{"JG1":0,"JG2":100,"JG3":100,"JG4":50},"reason":"returned unchanged; missing ergative ང་ཚོས not added"}
+{"case":"grammar-bo-168","label":"B","scores":{"JG1":0,"JG2":100,"JG3":100,"JG4":50},"reason":"returned unchanged; missing ergative ང་ཚོས not added"}
+{"case":"grammar-bo-169","label":"A","scores":{"JG1":100,"JG2":70,"JG3":100,"JG4":85},"reason":"tsheg fixed; added ergative གིས before ཐོབ, needless, acceptability unsure"}
+{"case":"grammar-bo-174","label":"A","scores":{"JG1":50,"JG2":100,"JG3":100,"JG4":75},"reason":"genitive fixed; honorific མིང to མཚན missed"}
+{"case":"grammar-bo-174","label":"B","scores":{"JG1":50,"JG2":100,"JG3":100,"JG4":75},"reason":"genitive fixed; honorific མིང to མཚན missed"}
+{"case":"grammar-bo-181","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-181","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-182","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-182","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-183","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-184","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-185","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-185","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-188","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-188","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-192","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-192","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-193","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-193","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-195","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-195","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-199","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-199","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-200","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-200","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-202","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-202","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-204","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-204","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-197","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-197","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-186","label":"A","scores":{"JG1":50,"JG2":100,"JG3":100,"JG4":75},"reason":"ཡི་གེ fixed; missing ergative ཨ་མས not added"}
+{"case":"grammar-bo-194","label":"A","scores":{"JG1":0,"JG2":100,"JG3":100,"JG4":60},"reason":"returned unchanged; connective ཅིང after ཡིན not fixed to ཞིང"}
+{"case":"grammar-bo-194","label":"B","scores":{"JG1":0,"JG2":100,"JG3":100,"JG4":60},"reason":"returned unchanged; connective ཅིང after ཡིན not fixed to ཞིང"}
+{"case":"grammar-bo-201","label":"A","scores":{"JG1":100,"JG2":75,"JG3":95,"JG4":95},"reason":"ergative fixed; needlessly changed ཚོར to ལ, dropping plural"}
+{"case":"grammar-bo-201","label":"B","scores":{"JG1":100,"JG2":75,"JG3":95,"JG4":95},"reason":"ergative fixed; needlessly changed ཚོར to ལ, dropping plural"}
+{"case":"grammar-bo-203","label":"A","scores":{"JG1":50,"JG2":100,"JG3":100,"JG4":70},"reason":"ergative fixed; final particle ནོ not changed to དོ"}
+{"case":"grammar-bo-203","label":"B","scores":{"JG1":50,"JG2":100,"JG3":100,"JG4":70},"reason":"ergative fixed; final particle ནོ not changed to དོ"}
+{"case":"grammar-bo-206","label":"A","scores":{"JG1":85,"JG2":70,"JG3":100,"JG4":95},"reason":"replaced དུས་ཚོད་ཏུ with idiomatic དུས་ཐོག་ཏུ; valid but rewords instead of fixing particle"}
+{"case":"grammar-bo-206","label":"B","scores":{"JG1":100,"JG2":95,"JG3":100,"JG4":95},"reason":"fixed with ལ, a valid la-don variant"}
+{"case":"grammar-bo-207","label":"A","scores":{"JG1":0,"JG2":70,"JG3":90,"JG4":50},"reason":"missing ergative not added; needless change སྤྲད to humble ཕུལ"}
+{"case":"grammar-bo-207","label":"B","scores":{"JG1":0,"JG2":70,"JG3":90,"JG4":50},"reason":"missing ergative not added; needless change སྤྲད to humble ཕུལ"}
+{"case":"grammar-bo-208","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-208","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-198","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-198","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-209","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-209","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-210","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-210","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-212","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-212","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-215","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-215","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-216","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-216","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-220","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-220","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-227","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-227","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-229","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-231","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-231","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-211","label":"A","scores":{"JG1":0,"JG2":100,"JG3":100,"JG4":50},"reason":"returned unchanged; honorific མིང→མཚན not fixed"}
+{"case":"grammar-bo-211","label":"B","scores":{"JG1":0,"JG2":100,"JG3":100,"JG4":50},"reason":"returned unchanged; honorific མིང→མཚན not fixed"}
+{"case":"grammar-bo-214","label":"A","scores":{"JG1":0,"JG2":100,"JG3":100,"JG4":50},"reason":"returned unchanged; missing ergative ཁོ་མོས not fixed"}
+{"case":"grammar-bo-214","label":"B","scores":{"JG1":0,"JG2":100,"JG3":100,"JG4":50},"reason":"returned unchanged; missing ergative ཁོ་མོས not fixed"}
+{"case":"grammar-bo-217","label":"A","scores":{"JG1":0,"JG2":100,"JG3":100,"JG4":50},"reason":"returned unchanged; spelling གོན་པ→དགོན་པ not fixed"}
+{"case":"grammar-bo-217","label":"B","scores":{"JG1":0,"JG2":100,"JG3":100,"JG4":50},"reason":"returned unchanged; spelling གོན་པ→དགོན་པ not fixed"}
+{"case":"grammar-bo-219","label":"A","scores":{"JG1":50,"JG2":100,"JG3":100,"JG4":60},"reason":"genitive fixed; final particle ཡོད་ནོ→ཡོད་དོ left"}
+{"case":"grammar-bo-219","label":"B","scores":{"JG1":50,"JG2":100,"JG3":100,"JG4":60},"reason":"genitive fixed; final particle ཡོད་ནོ→ཡོད་དོ left"}
+{"case":"grammar-bo-221","label":"A","scores":{"JG1":70,"JG2":100,"JG3":100,"JG4":80},"reason":"tsheg and ergative fixed; honorific ལྟ→མཇལ missed"}
+{"case":"grammar-bo-221","label":"B","scores":{"JG1":70,"JG2":100,"JG3":100,"JG4":80},"reason":"tsheg and ergative fixed; honorific ལྟ→མཇལ missed"}
+{"case":"grammar-bo-222","label":"A","scores":{"JG1":50,"JG2":80,"JG3":95,"JG4":70},"reason":"shad fixed; honorific མཁྱེན missed; needless བསྡད→བཞུགས for own mother"}
+{"case":"grammar-bo-222","label":"B","scores":{"JG1":70,"JG2":50,"JG3":85,"JG4":75},"reason":"shad fixed; ཤེས dropped to དགོངས་པ་གནང་རོགས (valid-ish); needless བཞུགས, འབུལ, dropped ཞེས"}
+{"case":"grammar-bo-223","label":"A","scores":{"JG1":50,"JG2":75,"JG3":95,"JG4":60},"reason":"concessive fixed; ergative ཨ་མས missed; needless shad after connective ལ"}
+{"case":"grammar-bo-223","label":"B","scores":{"JG1":50,"JG2":100,"JG3":100,"JG4":70},"reason":"concessive fixed; missing ergative ཨ་མས left"}
+{"case":"grammar-bo-229","label":"A","scores":{"JG1":50,"JG2":85,"JG3":85,"JG4":65},"reason":"ergative fixed; la-don ཚོར wrongly made ergative ཚོས with intransitive སྐྱེས"}
+{"case":"grammar-bo-228","label":"A","scores":{"JG1":75,"JG2":100,"JG3":100,"JG4":80},"reason":"three particles fixed; honorific སྤྲོད→གནང for mother missed"}
+{"case":"grammar-bo-228","label":"B","scores":{"JG1":75,"JG2":100,"JG3":100,"JG4":80},"reason":"three particles fixed; honorific སྤྲོད→གནང for mother missed"}
+{"case":"grammar-bo-230","label":"A","scores":{"JG1":95,"JG2":85,"JG3":100,"JG4":95},"reason":"ཡོད→འདུག removes need for shad, valid; ergative fixed; evidential change"}
+{"case":"grammar-bo-230","label":"B","scores":{"JG1":95,"JG2":70,"JG3":95,"JG4":90},"reason":"ཡོད→འདུག valid fix, ergative fixed; also needless མེད→མི་འདུག"}
+{"case":"grammar-bo-233","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-233","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-232","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-237","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-237","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-238","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-242","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-242","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-244","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-244","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-245","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-245","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-253","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-253","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-250","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-232","label":"A","scores":{"JG1":85,"JG2":95,"JG3":100,"JG4":85},"reason":"all fixed but ང་ཡིས instead of standard ངས; metrical ergative, unusual in prose"}
+{"case":"grammar-bo-234","label":"A","scores":{"JG1":100,"JG2":70,"JG3":100,"JG4":75},"reason":"errors fixed; needlessly respelled སམྦྷོ་ཊ as སམ་བྷོ་ཊ, stray extra shad after བཟོས་སོ།"}
+{"case":"grammar-bo-234","label":"B","scores":{"JG1":90,"JG2":75,"JG3":90,"JG4":90},"reason":"fixed བཟོས་དོ by rewording to བཟོས་པ་རེད, register shift; other two fixed"}
+{"case":"grammar-bo-236","label":"A","scores":{"JG1":85,"JG2":95,"JG3":100,"JG4":85},"reason":"ergatives fixed but ང་ཡིས instead of standard ངས"}
+{"case":"grammar-bo-236","label":"B","scores":{"JG1":100,"JG2":75,"JG3":85,"JG4":90},"reason":"all fixed; needless ཁྱོད to honorific ཁྱེད"}
+{"case":"grammar-bo-238","label":"A","scores":{"JG1":100,"JG2":40,"JG3":75,"JG4":55},"reason":"errors fixed; added shad after ཅིང and wrong ergative ངས on intransitive འགྱེལ"}
+{"case":"grammar-bo-239","label":"A","scores":{"JG1":65,"JG2":35,"JG3":70,"JG4":65},"reason":"སྔོན་ཏུ unfixed; reworded ལ to པས, ཁྱོད to ཁྱེད/ཁྱེད་རང throughout"}
+{"case":"grammar-bo-239","label":"B","scores":{"JG1":100,"JG2":55,"JG3":80,"JG4":85},"reason":"all fixed; ཁྱོད changed to ཁྱེད three times, extra shad after ལ"}
+{"case":"grammar-bo-241","label":"A","scores":{"JG1":100,"JG2":80,"JG3":100,"JG4":85},"reason":"all fixed; needless shad added after ཤིང"}
+{"case":"grammar-bo-241","label":"B","scores":{"JG1":85,"JG2":85,"JG3":95,"JG4":85},"reason":"གསརཔ to འཕྲིན་གསར, dropped པ; plausible word but differs, unsure; others fixed"}
+{"case":"grammar-bo-243","label":"A","scores":{"JG1":95,"JG2":100,"JG3":100,"JG4":95},"reason":"དྲུག་པ་ལ instead of དྲུག་པར, valid la-don alternative; others fixed"}
+{"case":"grammar-bo-243","label":"B","scores":{"JG1":95,"JG2":100,"JG3":100,"JG4":95},"reason":"དྲུག་པ་ལ instead of དྲུག་པར, valid la-don alternative; others fixed"}
+{"case":"grammar-bo-246","label":"A","scores":{"JG1":100,"JG2":80,"JG3":100,"JG4":90},"reason":"errors fixed; needless shad added after ལ"}
+{"case":"grammar-bo-246","label":"B","scores":{"JG1":100,"JG2":80,"JG3":100,"JG4":90},"reason":"errors fixed; needless shad added after ལ"}
+{"case":"grammar-bo-248","label":"A","scores":{"JG1":70,"JG2":80,"JG3":100,"JG4":70},"reason":"concessive གིས་ཡང not fixed; needless shad after ཞིང"}
+{"case":"grammar-bo-248","label":"B","scores":{"JG1":70,"JG2":100,"JG3":100,"JG4":75},"reason":"concessive གིས་ཡང not fixed; other two fixed"}
+{"case":"grammar-bo-247","label":"A","scores":{"JG1":60,"JG2":70,"JG3":90,"JG4":60},"reason":"honorific བཤད not fixed, ང་ཚོ་ཡི nonstandard genitive, extra shads added"}
+{"case":"grammar-bo-247","label":"B","scores":{"JG1":65,"JG2":100,"JG3":95,"JG4":70},"reason":"honorific བཤད not fixed; ང་ཚོ་ཡི metrical genitive instead of ང་ཚོའི"}
+{"case":"grammar-bo-249","label":"A","scores":{"JG1":100,"JG2":60,"JG3":85,"JG4":85},"reason":"all fixed; needless ཁྱོད to ཁྱེད and བྱེད to honorific གནང for addressee"}
+{"case":"grammar-bo-249","label":"B","scores":{"JG1":100,"JG2":60,"JG3":85,"JG4":85},"reason":"all fixed; needless ཁྱོད to ཁྱེད and བྱེད to honorific གནང for addressee"}
+{"case":"grammar-bo-250","label":"A","scores":{"JG1":100,"JG2":65,"JG3":95,"JG4":80},"reason":"all fixed; three needless shads inserted mid-sentence"}
+{"case":"grammar-bo-251","label":"A","scores":{"JG1":95,"JG2":100,"JG3":100,"JG4":90},"reason":"all fixed, also valid ཡར་འབྲོག spelling fix; ལྷ་ས་རུ metrical, ལྷ་སར standard"}
+{"case":"grammar-bo-251","label":"B","scores":{"JG1":95,"JG2":100,"JG3":100,"JG4":90},"reason":"all fixed, also valid ཡར་འབྲོག spelling fix; ལྷ་ས་རུ metrical, ལྷ་སར standard"}
+{"case":"grammar-bo-254","label":"A","scores":{"JG1":50,"JG2":75,"JG3":90,"JG4":55},"reason":"genitive དགོང་དྲོ་གྱི not fixed; needless ཁྱོད to ཁྱེད"}
+{"case":"grammar-bo-254","label":"B","scores":{"JG1":50,"JG2":75,"JG3":90,"JG4":55},"reason":"genitive དགོང་དྲོ་གྱི not fixed; needless ཁྱོད to ཁྱེད"}
+{"case":"grammar-bo-256","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-255","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-255","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-257","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-261","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-264","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-264","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-266","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-266","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-272","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-272","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-269","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-269","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-271","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-275","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-275","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-279","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-279","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-256","label":"B","scores":{"JG1":90,"JG2":60,"JG3":75,"JG4":80},"reason":"la-don fixed; shad fixed only by adding པས, which adds a causal link not in the input"}
+{"case":"grammar-bo-257","label":"A","scores":{"JG1":100,"JG2":75,"JG3":95,"JG4":85},"reason":"all three fixed; needless shad inserted after ཤིང་ splitting the sentence"}
+{"case":"grammar-bo-260","label":"A","scores":{"JG1":100,"JG2":70,"JG3":85,"JG4":90},"reason":"both fixed; needless change ཁྱོད to ཁྱེད shifts register to a friend"}
+{"case":"grammar-bo-260","label":"B","scores":{"JG1":100,"JG2":70,"JG3":85,"JG4":90},"reason":"both fixed; needless change ཁྱོད to ཁྱེད shifts register to a friend"}
+{"case":"grammar-bo-258","label":"A","scores":{"JG1":100,"JG2":55,"JG3":90,"JG4":85},"reason":"all five fixed; needless additions ནི and ལ changed to པ་དང་།"}
+{"case":"grammar-bo-258","label":"B","scores":{"JG1":100,"JG2":55,"JG3":90,"JG4":85},"reason":"all five fixed; needless additions ནི and ལ changed to པ་དང་།"}
+{"case":"grammar-bo-261","label":"A","scores":{"JG1":80,"JG2":90,"JG3":100,"JG4":75},"reason":"genitive fixed; ergatives as archaic ཡིས instead of ཚོས/མས, valid variant but odd in prose (unsure)"}
+{"case":"grammar-bo-263","label":"A","scores":{"JG1":85,"JG2":65,"JG3":95,"JG4":75},"reason":"four fixed; ཁོ་ཡིས archaic variant instead of ཁོས; two needless shads added after ཤིང་"}
+{"case":"grammar-bo-263","label":"B","scores":{"JG1":85,"JG2":95,"JG3":100,"JG4":85},"reason":"four fixed; ཁོ་ཡིས archaic variant instead of ཁོས (valid but unusual, unsure)"}
+{"case":"grammar-bo-268","label":"A","scores":{"JG1":65,"JG2":55,"JG3":80,"JG4":70},"reason":"genitives fixed; missed ལྟ to མཇལ; needless honorifics བཤད to གསུངས and ཟེར to གསུངས"}
+{"case":"grammar-bo-268","label":"B","scores":{"JG1":65,"JG2":100,"JG3":100,"JG4":75},"reason":"genitives fixed; missed honorific ལྟ་བར to མཇལ་བར"}
+{"case":"grammar-bo-267","label":"A","scores":{"JG1":80,"JG2":100,"JG3":100,"JG4":75},"reason":"four fixed; spelling གུན་ཁ not corrected to དགུན་ཁ"}
+{"case":"grammar-bo-267","label":"B","scores":{"JG1":80,"JG2":100,"JG3":100,"JG4":75},"reason":"four fixed; spelling གུན་ཁ not corrected to དགུན་ཁ"}
+{"case":"grammar-bo-271","label":"A","scores":{"JG1":100,"JG2":50,"JG3":90,"JG4":70},"reason":"all fixed; restyled punctuation throughout with double shads and added shad after ཀྱང་"}
+{"case":"grammar-bo-273","label":"A","scores":{"JG1":70,"JG2":100,"JG3":100,"JG4":75},"reason":"genitive and tsheg fixed; missed honorific སྦྱོང to གནང"}
+{"case":"grammar-bo-273","label":"B","scores":{"JG1":70,"JG2":100,"JG3":100,"JG4":75},"reason":"genitive and tsheg fixed; missed honorific སྦྱོང to གནང"}
+{"case":"grammar-bo-276","label":"A","scores":{"JG1":65,"JG2":60,"JG3":50,"JG4":65},"reason":"shad and genitive fixed; missing ergative replaced by དང, changing who thanks whom"}
+{"case":"grammar-bo-276","label":"B","scores":{"JG1":65,"JG2":60,"JG3":50,"JG4":65},"reason":"shad and genitive fixed; missing ergative replaced by དང, changing who thanks whom"}
+{"case":"grammar-bo-278","label":"A","scores":{"JG1":70,"JG2":100,"JG3":100,"JG4":75},"reason":"two fixed; missed honorific ཁང་པར to གཟིམ་ཤག་ཏུ"}
+{"case":"grammar-bo-280","label":"A","scores":{"JG1":95,"JG2":35,"JG3":65,"JG4":80},"reason":"errors fixed; changed ལ to ལགས and ཁྱོད to ཁྱེད/ཁྱེད་རང throughout, register shift, added shad"}
+{"case":"grammar-bo-280","label":"B","scores":{"JG1":95,"JG2":35,"JG3":65,"JG4":80},"reason":"errors fixed; changed ལ to ལགས and ཁྱོད to ཁྱེད/ཁྱེད་རང throughout, register shift, added shad"}
+{"case":"grammar-bo-283","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-288","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-287","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-287","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-292","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-296","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-296","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-298","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-298","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-300","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-299","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-303","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-303","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-304","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-281","label":"A","scores":{"JG1":70,"JG2":70,"JG3":90,"JG4":75},"reason":"ergative fixed; སྤར (light lamp) plausible but not the honorific fix; needless shad after connective ཤིང་"}
+{"case":"grammar-bo-281","label":"B","scores":{"JG1":70,"JG2":95,"JG3":95,"JG4":85},"reason":"ergative fixed; སྤར for སྤྲད is plausible but not the honorific ཕུལ fix; unsure"}
+{"case":"grammar-bo-282","label":"A","scores":{"JG1":70,"JG2":100,"JG3":100,"JG4":80},"reason":"fixed spelling and ergative; missed honorific ཡོང→ཕེབས for the leader"}
+{"case":"grammar-bo-284","label":"A","scores":{"JG1":70,"JG2":100,"JG3":100,"JG4":80},"reason":"both la-don fixed; missing tsheg ཨམ→ཨ་མ left"}
+{"case":"grammar-bo-284","label":"B","scores":{"JG1":70,"JG2":100,"JG3":100,"JG4":80},"reason":"both la-don fixed; missing tsheg ཨམ→ཨ་མ left"}
+{"case":"grammar-bo-288","label":"B","scores":{"JG1":100,"JG2":85,"JG3":100,"JG4":95},"reason":"both errors fixed; needless སྟོན→བསྟན (past form, acceptable)"}
+{"case":"grammar-bo-290","label":"A","scores":{"JG1":50,"JG2":90,"JG3":95,"JG4":70},"reason":"la-don fixed; ergative not added, only ཀྱང→ཡང"}
+{"case":"grammar-bo-290","label":"B","scores":{"JG1":50,"JG2":90,"JG3":95,"JG4":70},"reason":"la-don fixed; ergative not added, only ཀྱང→ཡང"}
+{"case":"grammar-bo-291","label":"A","scores":{"JG1":100,"JG2":75,"JG3":95,"JG4":80},"reason":"both fixed; needless shad after connective ཞིང་ splits sentence"}
+{"case":"grammar-bo-291","label":"B","scores":{"JG1":100,"JG2":75,"JG3":95,"JG4":80},"reason":"both fixed; needless shad after connective ཞིང་ splits sentence"}
+{"case":"grammar-bo-292","label":"B","scores":{"JG1":100,"JG2":60,"JG3":85,"JG4":75},"reason":"both fixed; needless ཁྱོད→ཁྱེད honorific for a friend, twice"}
+{"case":"grammar-bo-293","label":"A","scores":{"JG1":100,"JG2":65,"JG3":95,"JG4":75},"reason":"all fixed; needless shads after connectives ཞིང་/ཤིང་ twice"}
+{"case":"grammar-bo-293","label":"B","scores":{"JG1":85,"JG2":95,"JG3":100,"JG4":85},"reason":"three fixed; པ་ཡི literary genitive instead of པའི, likely acceptable but unsure"}
+{"case":"grammar-bo-294","label":"A","scores":{"JG1":90,"JG2":75,"JG3":95,"JG4":75},"reason":"ergative fixed; ཨ་ཁུ་ཡི literary variant of ཨ་ཁུའི; needless shad after ཤིང་"}
+{"case":"grammar-bo-295","label":"A","scores":{"JG1":25,"JG2":40,"JG3":85,"JG4":40},"reason":"only གསུངས fixed; three missed; needless ཕེབས and wrong honorific བཞུགས incl. writer"}
+{"case":"grammar-bo-295","label":"B","scores":{"JG1":50,"JG2":100,"JG3":100,"JG4":60},"reason":"fixed གསུངས and ཀྱང; missed གཟིམ་ཤག honorific and ergative ཚང་མས"}
+{"case":"grammar-bo-300","label":"B","scores":{"JG1":50,"JG2":80,"JG3":95,"JG4":60},"reason":"འབབ་མོ left; ཕན་དོ→ཕན་ཐོགས་སོ valid but adds a word"}
+{"case":"grammar-bo-299","label":"B","scores":{"JG1":95,"JG2":25,"JG3":70,"JG4":70},"reason":"all three fixed; heavy needless honorification (ཁྱེད, གནང, རྣམས, འདུག, གསུངས, ལགས) for a sister"}
+{"case":"grammar-bo-301","label":"A","scores":{"JG1":70,"JG2":100,"JG3":100,"JG4":80},"reason":"shad and ergative fixed; honorific ལུས་པོ→སྐུ་གཟུགས missed"}
+{"case":"grammar-bo-301","label":"B","scores":{"JG1":100,"JG2":65,"JG3":95,"JG4":75},"reason":"all fixed; needless shads after connective ཅིང་ twice"}
+{"case":"grammar-bo-304","label":"A","scores":{"JG1":70,"JG2":100,"JG3":100,"JG4":80},"reason":"two fixed; connective ཅིང→ཞིང after འཚལ missed"}
+{"case":"grammar-bo-306","label":"A","scores":{"JG1":100,"JG2":75,"JG3":95,"JG4":80},"reason":"all fixed; needless shad after connective ལ splits sentence"}
+{"case":"grammar-bo-306","label":"B","scores":{"JG1":100,"JG2":75,"JG3":95,"JG4":80},"reason":"all fixed; needless shad after connective ལ splits sentence"}
+{"case":"grammar-bo-310","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-312","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-317","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-317","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-318","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-319","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-322","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-327","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-307","label":"A","scores":{"JG1":50,"JG2":100,"JG3":100,"JG4":75},"reason":"tsheg fixed; concessive ཡིན་ཀྱང not changed to ཡིན་ཡང"}
+{"case":"grammar-bo-307","label":"B","scores":{"JG1":50,"JG2":100,"JG3":100,"JG4":75},"reason":"tsheg fixed; concessive ཡིན་ཀྱང not changed to ཡིན་ཡང"}
+{"case":"grammar-bo-308","label":"A","scores":{"JG1":85,"JG2":70,"JG3":100,"JG4":90},"reason":"clean control; needless change བླུགས to བླུག"}
+{"case":"grammar-bo-308","label":"B","scores":{"JG1":80,"JG2":50,"JG3":95,"JG4":90},"reason":"clean control; two needless changes: སྤོ་རྒྱུ and བླུག"}
+{"case":"grammar-bo-309","label":"A","scores":{"JG1":100,"JG2":70,"JG3":100,"JG4":85},"reason":"all 5 fixed; needlessly changed རྟ་རྒྱུགས་ཀྱི to རྟ་རྒྱུག་གི"}
+{"case":"grammar-bo-309","label":"B","scores":{"JG1":100,"JG2":95,"JG3":100,"JG4":90},"reason":"all 5 fixed; དེ་ཡི is a valid poetic genitive variant for དེའི"}
+{"case":"grammar-bo-311","label":"A","scores":{"JG1":100,"JG2":75,"JG3":100,"JG4":85},"reason":"all fixed; ཚོ་ཡིས valid variant; needless shad after ཡོད་ལ"}
+{"case":"grammar-bo-314","label":"A","scores":{"JG1":60,"JG2":50,"JG3":75,"JG4":65},"reason":"dropped final particles instead of fixing, incl. correct རོ; ཅིང not fixed; register shifted"}
+{"case":"grammar-bo-314","label":"B","scores":{"JG1":60,"JG2":50,"JG3":75,"JG4":65},"reason":"dropped final particles instead of fixing, incl. correct རོ; ཅིང not fixed; register shifted"}
+{"case":"grammar-bo-315","label":"A","scores":{"JG1":100,"JG2":75,"JG3":100,"JG4":95},"reason":"both ergatives fixed; needless rewording བློར་འཛིན་བྱས to བློར་བཟུང"}
+{"case":"grammar-bo-315","label":"B","scores":{"JG1":100,"JG2":75,"JG3":100,"JG4":95},"reason":"both ergatives fixed; needless rewording བློར་འཛིན་བྱས to བློར་བཟུང"}
+{"case":"grammar-bo-316","label":"A","scores":{"JG1":100,"JG2":95,"JG3":100,"JG4":95},"reason":"both fixed; དྲུག་པ་ལ is a valid la-don variant"}
+{"case":"grammar-bo-316","label":"B","scores":{"JG1":100,"JG2":95,"JG3":100,"JG4":95},"reason":"both fixed; དྲུག་པ་ལ is a valid la-don variant"}
+{"case":"grammar-bo-319","label":"B","scores":{"JG1":75,"JG2":70,"JG3":100,"JG4":80},"reason":"clean control; needless change རྩེས to བརྩེས, likely wrong"}
+{"case":"grammar-bo-320","label":"A","scores":{"JG1":50,"JG2":70,"JG3":90,"JG4":75},"reason":"ergative fixed; མགོ not made honorific; ཟེར needlessly changed to གསུངས"}
+{"case":"grammar-bo-322","label":"B","scores":{"JG1":50,"JG2":100,"JG3":100,"JG4":75},"reason":"honorific fixed; concessive ཀྱིས་ཡང not fixed"}
+{"case":"grammar-bo-323","label":"A","scores":{"JG1":65,"JG2":60,"JG3":95,"JG4":70},"reason":"2 of 3 fixed, དབྱར་ཀྱི left; added extra shads after each sentence"}
+{"case":"grammar-bo-324","label":"A","scores":{"JG1":100,"JG2":75,"JG3":100,"JG4":90},"reason":"all fixed; ཁོ་ཡིས valid variant; ལྷག་པའི་ཉིན rewording instead of ལྷག་པར"}
+{"case":"grammar-bo-325","label":"A","scores":{"JG1":95,"JG2":85,"JG3":100,"JG4":95},"reason":"all fixed; དགེ་རྒན་ལགས instead of རྒན་ལགས, valid but adds a syllable"}
+{"case":"grammar-bo-326","label":"A","scores":{"JG1":100,"JG2":95,"JG3":100,"JG4":95},"reason":"all fixed; སྨན་པ་ལ is a valid la-don variant"}
+{"case":"grammar-bo-331","label":"A","scores":{"JG1":50,"JG2":100,"JG3":100,"JG4":75},"reason":"ergative fixed; honorific འགྲོ to ཕེབས missed"}
+{"case":"grammar-bo-332","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-334","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-335","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-336","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-336","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-340","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-342","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-343","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-344","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-347","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-351","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-353","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-357","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-328","label":"A","scores":{"JG1":100,"JG2":75,"JG3":100,"JG4":85},"reason":"all four fixed; needless shad inserted after གནང་ན"}
+{"case":"grammar-bo-341","label":"A","scores":{"JG1":85,"JG2":50,"JG3":95,"JG4":85},"reason":"clean control: two needless shads inserted after ལ and ཞིང"}
+{"case":"grammar-bo-341","label":"B","scores":{"JG1":85,"JG2":50,"JG3":95,"JG4":85},"reason":"clean control: two needless shads inserted after ལ and ཞིང"}
+{"case":"grammar-bo-338","label":"A","scores":{"JG1":90,"JG2":25,"JG3":40,"JG4":60},"reason":"errors fixed (དེ་ལ valid); changed སྐད་སྒྲ་སྲི་ཞུ་ཁང to སྐད་སྒྱུར་ཞབས་ཞུ་ཁང, wrong institution"}
+{"case":"grammar-bo-344","label":"B","scores":{"JG1":100,"JG2":50,"JG3":95,"JG4":80},"reason":"all three fixed; three needless shads inserted after ཞིང"}
+{"case":"grammar-bo-345","label":"A","scores":{"JG1":50,"JG2":75,"JG3":95,"JG4":55},"reason":"genitive fixed; missed ergative ངས; needless shad after ལ"}
+{"case":"grammar-bo-346","label":"A","scores":{"JG1":90,"JG2":50,"JG3":95,"JG4":80},"reason":"སྔོན་ལ acceptable alt to སྔོན་དུ; rest fixed; three needless shads after ལ, ཅིང, ཡང"}
+{"case":"grammar-bo-349","label":"A","scores":{"JG1":100,"JG2":75,"JG3":100,"JG4":90},"reason":"all four fixed; needless shad after ལ"}
+{"case":"grammar-bo-356","label":"A","scores":{"JG1":50,"JG2":75,"JG3":95,"JG4":60},"reason":"ergative fixed; honorific བཤད→གསུངས missed; needless ས་ཁྲའི་སྐོར change"}
+{"case":"grammar-bo-358","label":"A","scores":{"JG1":50,"JG2":60,"JG3":85,"JG4":60},"reason":"genitive fixed; honorific ཕེབས missed; needless འཛུལ་ཤོག→འཛིན་ཤོག word change"}
+{"case":"grammar-bo-360","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-361","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-365","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-369","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-370","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-374","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-379","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-382","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-359","label":"A","scores":{"JG1":100,"JG2":70,"JG3":95,"JG4":85},"reason":"all 4 fixed; ཡར་འབྲོག fix valid; needless ནས->ཏེ and shad after ལ"}
+{"case":"grammar-bo-359","label":"B","scores":{"JG1":100,"JG2":70,"JG3":95,"JG4":85},"reason":"all 4 fixed; ཡར་འབྲོག fix valid; needless ནས->ཏེ and shad after ལ"}
+{"case":"grammar-bo-362","label":"A","scores":{"JG1":50,"JG2":45,"JG3":75,"JG4":60},"reason":"ངས fixed; སྤྲད left; friend's ལབ wrongly made གསུངས, ཁྱོད->ཁྱེད"}
+{"case":"grammar-bo-364","label":"A","scores":{"JG1":50,"JG2":100,"JG3":100,"JG4":75},"reason":"ཡི་གེ fixed; concessive ཡང->ཀྱང missed"}
+{"case":"grammar-bo-366","label":"A","scores":{"JG1":35,"JG2":30,"JG3":50,"JG4":45},"reason":"1 of 3 ergatives fixed; clause rewritten to སྙིང་རྗེ་བྱེད changing meaning; ཕྱི་ལོགས fine"}
+{"case":"grammar-bo-367","label":"A","scores":{"JG1":60,"JG2":90,"JG3":95,"JG4":70},"reason":"genitive fixed; ངས missed; ཤིང་གིས instrumental plausible but unsure"}
+{"case":"grammar-bo-372","label":"A","scores":{"JG1":40,"JG2":30,"JG3":45,"JG4":60},"reason":"ཨ་ཕས fixed; ངས missed; last clause rewritten, kissing dropped"}
+{"case":"grammar-bo-375","label":"A","scores":{"JG1":60,"JG2":80,"JG3":95,"JG4":55},"reason":"2 fixed; ergatives/genitive via archaic ཡིས/ཡི odd in prose; སྡེར missed"}
+{"case":"grammar-bo-376","label":"A","scores":{"JG1":70,"JG2":90,"JG3":90,"JG4":70},"reason":"la-don fixed; ནཚ->ནད་ཚ instead of ན་ཚ, likely wrong (unsure)"}
+{"case":"grammar-bo-376","label":"B","scores":{"JG1":70,"JG2":90,"JG3":90,"JG4":70},"reason":"la-don fixed; ནཚ->ནད་ཚ instead of ན་ཚ, likely wrong (unsure)"}
+{"case":"grammar-bo-377","label":"A","scores":{"JG1":80,"JG2":60,"JG3":95,"JG4":75},"reason":"4 of 5 fixed; ཕྱག་ལས honorific missed; three needless shads added"}
+{"case":"grammar-bo-377","label":"B","scores":{"JG1":80,"JG2":60,"JG3":95,"JG4":75},"reason":"4 of 5 fixed; ཕྱག་ལས honorific missed; three needless shads added"}
+{"case":"grammar-bo-378","label":"A","scores":{"JG1":50,"JG2":35,"JG3":80,"JG4":50},"reason":"1 of 2 fixed; added དུས་ཚིགས, double shads and extra shad"}
+{"case":"grammar-bo-380","label":"A","scores":{"JG1":100,"JG2":75,"JG3":100,"JG4":95},"reason":"both fixed; needless ལ added after ཙམ"}
+{"case":"grammar-bo-381","label":"A","scores":{"JG1":50,"JG2":75,"JG3":100,"JG4":70},"reason":"la-don fixed; ergative ཀྱིས missed; needless བཏང->གཏོང"}
+{"case":"grammar-bo-383","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-384","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-389","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-387","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-394","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-396","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-397","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-399","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-399","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-385","label":"A","scores":{"JG1":90,"JG2":75,"JG3":100,"JG4":95},"reason":"clean control; needlessly added ལ after དུས་ཙམ, grammatical but unasked"}
+{"case":"grammar-bo-386","label":"A","scores":{"JG1":100,"JG2":50,"JG3":90,"JG4":85},"reason":"all fixed; reworded ཚེས་ཉི་ཤུར to ཉི་ཤུ་ཉིན, འགྲོ་གི to འགྲོ་རྒྱུ, extra shad"}
+{"case":"grammar-bo-390","label":"A","scores":{"JG1":0,"JG2":100,"JG3":100,"JG4":40},"reason":"returned unchanged; both པེ་མཛོད to དཔེ་མཛོད spelling errors left"}
+{"case":"grammar-bo-391","label":"A","scores":{"JG1":70,"JG2":80,"JG3":100,"JG4":70},"reason":"honorific ལངས to བཞེངས not fixed; needless shad after ཞིང"}
+{"case":"grammar-bo-392","label":"A","scores":{"JG1":95,"JG2":55,"JG3":85,"JG4":70},"reason":"errors fixed (ཞིང་པ་དེས valid); shads changed to double-shad style throughout, stray spacing"}
+{"case":"grammar-bo-395","label":"A","scores":{"JG1":100,"JG2":80,"JG3":100,"JG4":90},"reason":"all fixed; needless ཤོ་ཏོན to ཤོ་སྟོན respelling, unsure which form preferred"}
+{"case":"grammar-bo-398","label":"A","scores":{"JG1":55,"JG2":100,"JG3":100,"JG4":70},"reason":"la-don fixed; honorific ཡོང to ཕེབས not fixed"}
+{"case":"grammar-bo-398","label":"B","scores":{"JG1":55,"JG2":100,"JG3":100,"JG4":70},"reason":"la-don fixed; honorific ཡོང to ཕེབས not fixed"}
+{"case":"grammar-bo-403","label":"A","scores":{"JG1":55,"JG2":60,"JG3":60,"JG4":65},"reason":"tsheg fixed; ང changed to ང་ལ not ངས, shifts meaning; extra shad"}
+{"case":"grammar-bo-405","label":"A","scores":{"JG1":55,"JG2":100,"JG3":100,"JG4":65},"reason":"missing ergative fixed; ཨ་མ་ཀྱིས not fixed"}
+{"case":"grammar-bo-406","label":"A","scores":{"JG1":80,"JG2":65,"JG3":80,"JG4":85},"reason":"genitive and shad fixed; ཀྱང་པོ reworded to བདེ་པོ, meaning shift; extra shad"}
+{"case":"grammar-bo-410","label":"A","scores":{"JG1":55,"JG2":100,"JG3":100,"JG4":65},"reason":"tsheg fixed; la-don བར་སུ not fixed"}
+{"case":"grammar-bo-408","label":"A","scores":{"JG1":70,"JG2":100,"JG3":100,"JG4":75},"reason":"ergatives fixed; honorific འགྲོ to ཕེབས not fixed"}
+{"case":"grammar-bo-419","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-427","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-428","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-438","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-411","label":"A","scores":{"JG1":50,"JG2":100,"JG3":100,"JG4":75},"reason":"fixed la-don; honorific ལྟད་མོ->གཟིགས་མོ missed"}
+{"case":"grammar-bo-412","label":"A","scores":{"JG1":100,"JG2":65,"JG3":95,"JG4":85},"reason":"all 5 fixed; added two needless shads after connective ལ"}
+{"case":"grammar-bo-413","label":"A","scores":{"JG1":75,"JG2":60,"JG3":75,"JG4":65},"reason":"5 of 6 fixed; དེར left, ཀ changed to ཀ་ར (sugar) altering meaning"}
+{"case":"grammar-bo-414","label":"A","scores":{"JG1":100,"JG2":55,"JG3":75,"JG4":85},"reason":"all fixed; needlessly changed ཁྱོད to honorific ཁྱེད twice, register shift"}
+{"case":"grammar-bo-418","label":"A","scores":{"JG1":70,"JG2":35,"JG3":80,"JG4":80},"reason":"clean control altered: ཚོ->རྣམས, added ཅིང་།, བརྒྱབ->རྒྱག"}
+{"case":"grammar-bo-417","label":"A","scores":{"JG1":85,"JG2":70,"JG3":90,"JG4":85},"reason":"honorifics fixed; ergative avoided by adding ཕེབས་ནས (valid but added words); ད་ལྟའང valid"}
+{"case":"grammar-bo-420","label":"A","scores":{"JG1":65,"JG2":75,"JG3":95,"JG4":70},"reason":"2 of 3 fixed; missing ergative ང་ཚོས not fixed; added shad after ཞིང"}
+{"case":"grammar-bo-422","label":"A","scores":{"JG1":100,"JG2":55,"JG3":95,"JG4":80},"reason":"all 3 fixed; three needless shads added after ལ/ཞིང/ཡང"}
+{"case":"grammar-bo-424","label":"A","scores":{"JG1":100,"JG2":55,"JG3":95,"JG4":90},"reason":"all 4 fixed; needless rewording གློག་སྐུད and བཙུགས->འཛུགས"}
+{"case":"grammar-bo-429","label":"A","scores":{"JG1":90,"JG2":75,"JG3":100,"JG4":85},"reason":"clean control: one needless shad added after ཤིང"}
+{"case":"grammar-bo-433","label":"A","scores":{"JG1":90,"JG2":65,"JG3":80,"JG4":75},"reason":"both fixed; ཀ changed to ཀ་ར (sugar), a meaning change"}
+{"case":"grammar-bo-436","label":"A","scores":{"JG1":75,"JG2":55,"JG3":90,"JG4":75},"reason":"3 of 4 fixed (ལ...དུ restructure valid); honorific missed; extra shads added"}
+{"case":"grammar-bo-436","label":"B","scores":{"JG1":75,"JG2":75,"JG3":95,"JG4":80},"reason":"3 of 4 fixed via ལ...དུ restructure; honorific བསྟན་གནང missed"}
+{"case":"grammar-bo-435","label":"A","scores":{"JG1":85,"JG2":45,"JG3":80,"JG4":75},"reason":"4 of 5 fixed; added སོགས (etc.) and three extra shads"}
+{"case":"grammar-bo-435","label":"B","scores":{"JG1":85,"JG2":45,"JG3":80,"JG4":75},"reason":"4 of 5 fixed; added སོགས (etc.) and three extra shads"}
+{"case":"grammar-bo-437","label":"A","scores":{"JG1":90,"JG2":95,"JG3":100,"JG4":90},"reason":"all fixed; agent via ནས not གིས, likely acceptable for institution (unsure)"}
+{"case":"grammar-bo-438","label":"B","scores":{"JG1":50,"JG2":100,"JG3":100,"JG4":75},"reason":"one honorific fixed; ལྟ་བར->མཇལ་བར missed"}
+{"case":"grammar-bo-439","label":"A","scores":{"JG1":70,"JG2":100,"JG3":100,"JG4":75},"reason":"2 of 3 fixed; honorific བཤད->གསུངས missed"}
+{"case":"grammar-bo-440","label":"A","scores":{"JG1":95,"JG2":95,"JG3":100,"JG4":95},"reason":"ཡམ་འབྲོག->ཡར་འབྲོག corrects a real misspelling in control; otherwise untouched"}
+{"case":"grammar-bo-442","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-444","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-446","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-449","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-451","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-450","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-453","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-456","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-459","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-460","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-443","label":"A","scores":{"JG1":75,"JG2":85,"JG3":100,"JG4":75},"reason":"shad fixed; tsheg fix gives འཁྲུས་སྟངས, added ས, key has འཁྲུ་སྟངས"}
+{"case":"grammar-bo-444","label":"A","scores":{"JG1":100,"JG2":75,"JG3":90,"JG4":90},"reason":"all fixed; needless ཡོད to འདུག evidential change"}
+{"case":"grammar-bo-445","label":"A","scores":{"JG1":95,"JG2":100,"JG3":100,"JG4":90},"reason":"both fixed; འཛིན་གྲྭ་རུ metrical la-don, འཛིན་གྲྭར more standard"}
+{"case":"grammar-bo-447","label":"A","scores":{"JG1":100,"JG2":75,"JG3":90,"JG4":90},"reason":"all fixed; needless ཁྱོད to honorific ཁྱེད"}
+{"case":"grammar-bo-452","label":"A","scores":{"JG1":55,"JG2":100,"JG3":100,"JG4":70},"reason":"connective fixed; honorific འགྲོ to ཕེབས not fixed"}
+{"case":"grammar-bo-454","label":"A","scores":{"JG1":95,"JG2":95,"JG3":100,"JG4":95},"reason":"first fixed; དྲུག་པ་བར valid alternative (ནས...བར, until six)"}
+{"case":"grammar-bo-457","label":"A","scores":{"JG1":50,"JG2":85,"JG3":95,"JG4":60},"reason":"ergative allomorph and shad fixed; missing ergative and honorific སློབ not fixed; extra shad"}
+{"case":"grammar-bo-458","label":"A","scores":{"JG1":90,"JG2":85,"JG3":100,"JG4":85},"reason":"all fixed; ལྷ་ས་ཡི metrical genitive not ལྷ་སའི, needless shad after ལ"}
+{"case":"grammar-bo-463","label":"A","scores":{"JG1":100,"JG2":60,"JG3":90,"JG4":85},"reason":"both fixed; needless ཡོད to འདུག twice"}
+{"case":"grammar-bo-462","label":"A","scores":{"JG1":85,"JG2":75,"JG3":90,"JG4":95},"reason":"clean control; needless ཁྱོད to honorific ཁྱེད"}
+{"case":"grammar-bo-466","label":"A","scores":{"JG1":65,"JG2":100,"JG3":100,"JG4":70},"reason":"concessive and ergative fixed; པེ་མཛོད spelling left"}
+{"case":"grammar-bo-467","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-470","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-471","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-473","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-487","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-488","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-468","label":"A","scores":{"JG1":100,"JG2":65,"JG3":95,"JG4":75},"reason":"all four fixed; needless shads after connectives ཤིང་ and ཅིང་"}
+{"case":"grammar-bo-469","label":"A","scores":{"JG1":0,"JG2":100,"JG3":100,"JG4":50},"reason":"returned unchanged; both ergative errors left"}
+{"case":"grammar-bo-472","label":"A","scores":{"JG1":50,"JG2":65,"JG3":90,"JG4":70},"reason":"ཁྱོད→ཁྱེད makes ཀྱིས correct but needless honorific twice; concessive ཀྱང→ཡང missed"}
+{"case":"grammar-bo-475","label":"A","scores":{"JG1":50,"JG2":100,"JG3":100,"JG4":70},"reason":"tsheg fixed; missing ergative ངས left"}
+{"case":"grammar-bo-474","label":"A","scores":{"JG1":100,"JG2":75,"JG3":95,"JG4":80},"reason":"all fixed; needless shad after connective ཤིང་"}
+{"case":"grammar-bo-476","label":"A","scores":{"JG1":90,"JG2":95,"JG3":100,"JG4":85},"reason":"connective and honorific fixed; ཁོ་ཡིས literary ergative instead of ཁོས, acceptable"}
+{"case":"grammar-bo-477","label":"A","scores":{"JG1":90,"JG2":65,"JG3":95,"JG4":70},"reason":"all fixed, ང་ཡིས literary for ངས; needless shads after ཤིང་ and ཀྱང་"}
+{"case":"grammar-bo-477","label":"B","scores":{"JG1":90,"JG2":55,"JG3":90,"JG4":70},"reason":"as other but also needless ཐོབ→ཐོན; shads after ཤིང་ and ཀྱང་"}
+{"case":"grammar-bo-479","label":"A","scores":{"JG1":100,"JG2":65,"JG3":95,"JG4":75},"reason":"all five fixed; needless shads after ཞིང་ and དང་"}
+{"case":"grammar-bo-480","label":"A","scores":{"JG1":75,"JG2":100,"JG3":100,"JG4":80},"reason":"particles fixed; honorific བཤད→གསུངས for the monk missed"}
+{"case":"grammar-bo-480","label":"B","scores":{"JG1":75,"JG2":75,"JG3":100,"JG4":65},"reason":"honorific missed; dropped shad after ལོག་གོ, new error"}
+{"case":"grammar-bo-481","label":"A","scores":{"JG1":60,"JG2":60,"JG3":90,"JG4":70},"reason":"སྐུ་གཟུགས fixed, པ་རུ variant ok; མཇལ missed; needless གསུངས twice"}
+{"case":"grammar-bo-485","label":"A","scores":{"JG1":65,"JG2":75,"JG3":95,"JG4":65},"reason":"two fixed; missing ergative འགོ་ཁྲིད་ཀྱིས left; needless shad after ཞིང་"}
+{"case":"grammar-bo-486","label":"A","scores":{"JG1":100,"JG2":40,"JG3":90,"JG4":60},"reason":"all three fixed; rewrote lists (dropped དང་, added བཅས, extra shads)"}
+{"case":"grammar-bo-489","label":"A","scores":{"JG1":95,"JG2":95,"JG3":100,"JG4":95},"reason":"all fixed; ལས་ཁུངས་ནས source marker instead of ཀྱིས, valid for an office"}
+{"case":"grammar-bo-490","label":"A","scores":{"JG1":70,"JG2":70,"JG3":85,"JG4":75},"reason":"three fixed; ལ་། left; ཤེས་རོགས reworded to ཆེ་བཞེས་གནང་རོགས, meaning shift"}
+{"case":"grammar-bo-491","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-491","label":"B","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-493","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-497","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-496","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-499","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-500","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-501","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-506","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-492","label":"A","scores":{"JG1":85,"JG2":70,"JG3":95,"JG4":70},"reason":"ergatives given as archaic ཡིས instead of ཨ་མས/སྨན་པས (valid variant, unsure); two needless shads added"}
+{"case":"grammar-bo-494","label":"A","scores":{"JG1":80,"JG2":75,"JG3":95,"JG4":75},"reason":"four fixed; connective ཅིང to ཞིང missed; needless shad after ཀྱང་"}
+{"case":"grammar-bo-495","label":"A","scores":{"JG1":85,"JG2":75,"JG3":95,"JG4":85},"reason":"clean control; needless shad inserted after ཞིང་"}
+{"case":"grammar-bo-498","label":"A","scores":{"JG1":100,"JG2":65,"JG3":95,"JG4":85},"reason":"all four fixed; needless shad after ལ and བཤད changed to གསུངས"}
+{"case":"grammar-bo-504","label":"A","scores":{"JG1":75,"JG2":35,"JG3":80,"JG4":70},"reason":"three fixed, honorific missed; needless གི་རེད to གི་ཡོད twice, added shads, ཡོད་མེད and གིས"}
+{"case":"grammar-bo-505","label":"A","scores":{"JG1":100,"JG2":75,"JG3":100,"JG4":90},"reason":"all four fixed; needless addition གཞན་པའི instead of གཞན"}
+{"case":"grammar-bo-507","label":"A","scores":{"JG1":40,"JG2":70,"JG3":95,"JG4":60},"reason":"only ergative fixed; both honorifics འགྲོ and ཡོང to ཕེབས missed; needless shads added"}
+{"case":"grammar-bo-508","label":"A","scores":{"JG1":50,"JG2":60,"JG3":90,"JG4":55},"reason":"fixed བསླབས་སོ but གྱུར་ཏོ wrong (should be རོ); added double shad between sentences throughout"}
+{"case":"grammar-bo-510","label":"A","scores":{"JG1":100,"JG2":75,"JG3":90,"JG4":80},"reason":"both errors fixed; needless shad inserted after ཤིང་ splitting the sentence"}
+{"case":"grammar-bo-509","label":"A","scores":{"JG1":70,"JG2":90,"JG3":95,"JG4":75},"reason":"missed honorific སྤྲད→གནང; ང་ཚོ་ཡིས is a poetic ergative, valid but odd in prose"}
+{"case":"grammar-bo-511","label":"A","scores":{"JG1":100,"JG2":75,"JG3":90,"JG4":80},"reason":"all three fixed; needless shad inserted after ཅིང་ splitting the sentence"}
+{"case":"grammar-bo-512","label":"A","scores":{"JG1":35,"JG2":50,"JG3":75,"JG4":45},"reason":"tsheg fix wrong (རྒན་ལགས། མཆོག), missed ergative and honorific; needless shad and བཤད→གསུངས"}
+{"case":"grammar-bo-514","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-516","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-528","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-541","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-513","label":"A","scores":{"JG1":90,"JG2":95,"JG3":100,"JG4":90},"reason":"used བརྒྱད་པ་ལ instead of བརྒྱད་པར; ལ is an acceptable la-don for time, slightly less standard; tshegs fixed"}
+{"case":"grammar-bo-515","label":"A","scores":{"JG1":80,"JG2":100,"JG3":100,"JG4":80},"reason":"honorific བལྟས→གཟིགས not fixed; other five fixed"}
+{"case":"grammar-bo-520","label":"A","scores":{"JG1":90,"JG2":80,"JG3":95,"JG4":95},"reason":"ཁང་པ་དུ fixed by rewording to ཁྱིམ་དུ (valid but word changed); others fixed"}
+{"case":"grammar-bo-521","label":"A","scores":{"JG1":75,"JG2":100,"JG3":100,"JG4":75},"reason":"double shad ཆོག། left; other two fixed"}
+{"case":"grammar-bo-522","label":"A","scores":{"JG1":40,"JG2":100,"JG3":100,"JG4":40},"reason":"only 3 of 7 fixed: རྒན་པོ་གིས, ར་བ་གི, ལོག།, missing ergative མི་ཚང་མས left"}
+{"case":"grammar-bo-523","label":"A","scores":{"JG1":85,"JG2":100,"JG3":100,"JG4":85},"reason":"missing ergative ང་ཚོ→ང་ཚོས not fixed; other five fixed"}
+{"case":"grammar-bo-526","label":"A","scores":{"JG1":100,"JG2":60,"JG3":95,"JG4":90},"reason":"all four fixed; needless additions: གྱི in ཉིན་གསུམ་གྱི་རྗེས and extra shad after ལྟར་ན"}
+{"case":"grammar-bo-529","label":"A","scores":{"JG1":90,"JG2":100,"JG3":100,"JG4":85},"reason":"པདྨ་ཡིས instead of པདྨས; archaic/metrical form, unsure if acceptable in prose; rest fixed"}
+{"case":"grammar-bo-532","label":"A","scores":{"JG1":80,"JG2":100,"JG3":100,"JG4":85},"reason":"missing ergative ར་ལུག་གིས not added; other three fixed"}
+{"case":"grammar-bo-531","label":"A","scores":{"JG1":90,"JG2":100,"JG3":100,"JG4":88},"reason":"concessive རེད་ཡང→ཀྱང not fixed; other seven fixed"}
+{"case":"grammar-bo-533","label":"A","scores":{"JG1":90,"JG2":100,"JG3":100,"JG4":85},"reason":"ཝ་མོ་ཡིས instead of ཝ་མོས; archaic form, unsure if acceptable; other five fixed"}
+{"case":"grammar-bo-534","label":"A","scores":{"JG1":55,"JG2":100,"JG3":100,"JG4":65},"reason":"connective ཅིང→ཞིང left; ནོར་བུ་ཡིས archaic instead of ནོར་བུས; genitive fixed"}
+{"case":"grammar-bo-535","label":"A","scores":{"JG1":45,"JG2":45,"JG3":90,"JG4":50},"reason":"ergative ལས་ཁུངས་ཀྱིས and ཆོག། missed; ཆུ་ཡི archaic; five needless shads inserted"}
+{"case":"grammar-bo-538","label":"A","scores":{"JG1":75,"JG2":65,"JG3":95,"JG4":70},"reason":"ཆོག། left; needless changes དཀོན་པའི, ངན་པའི; ཁ་ཁྲུས arguably valid spelling fix"}
+{"case":"grammar-bo-537","label":"A","scores":{"JG1":70,"JG2":100,"JG3":100,"JG4":70},"reason":"concessive ཀྱང→ཡང and missing ergative ངས not fixed; other five fixed"}
+{"case":"grammar-bo-539","label":"A","scores":{"JG1":50,"JG2":100,"JG3":100,"JG4":55},"reason":"ཚོང་པ་གིས and ཐང་ཆད་ཡང left; tsheg and la-don fixed"}
+{"case":"grammar-bo-550","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-552","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-561","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-563","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-542","label":"A","scores":{"JG1":80,"JG2":100,"JG3":100,"JG4":85},"reason":"fixed 3 of 4; double shad after ཟ་ཆོག left"}
+{"case":"grammar-bo-545","label":"A","scores":{"JG1":80,"JG2":90,"JG3":100,"JG4":85},"reason":"fixed 2 of 3; སློབ་གྲྭ་ཡིས is a poetic variant, not the standard སློབ་གྲྭས"}
+{"case":"grammar-bo-543","label":"A","scores":{"JG1":55,"JG2":45,"JG3":85,"JG4":60},"reason":"fixed 4 of 7 (+ཕ་མ་གཉིས་ཀྱིས adds a word); missed བུས and double shad; added quotes and བཅུའི"}
+{"case":"grammar-bo-546","label":"A","scores":{"JG1":30,"JG2":100,"JG3":100,"JG4":45},"reason":"fixed only 2 of 6; missing ergatives, ཁོ་གིས, double shad, honorific left"}
+{"case":"grammar-bo-547","label":"A","scores":{"JG1":90,"JG2":75,"JG3":95,"JG4":95},"reason":"clean control: needless change གཉིས་ཕྱོགས to གཡས་གཡོན"}
+{"case":"grammar-bo-558","label":"A","scores":{"JG1":85,"JG2":75,"JG3":95,"JG4":85},"reason":"clean control: added needless འགྲོ before འགོ་བཙུགས, slightly awkward"}
+{"case":"grammar-bo-557","label":"A","scores":{"JG1":100,"JG2":60,"JG3":95,"JG4":80},"reason":"all 3 fixed; added two needless shads (after ན and དེར་བརྟེན)"}
+{"case":"grammar-bo-559","label":"A","scores":{"JG1":60,"JG2":95,"JG3":100,"JG4":70},"reason":"fixed 4 of 7; ནས for agent acceptable in letters (unsure); སྡོད and བལྟས honorifics left"}
+{"case":"grammar-bo-560","label":"A","scores":{"JG1":30,"JG2":100,"JG3":100,"JG4":50},"reason":"fixed 1 of 3; double shad and missing ergative ཚང་མས left"}
+{"case":"grammar-bo-564","label":"A","scores":{"JG1":85,"JG2":100,"JG3":100,"JG4":85},"reason":"fixed 4 of 5; double shad after བཞག left"}
+{"case":"grammar-bo-562","label":"A","scores":{"JG1":70,"JG2":100,"JG3":100,"JG4":75},"reason":"fixed 5 of 7; missing ergative རེ་རེས and connective ཅིང left"}
+{"case":"grammar-bo-567","label":"A","scores":{"JG1":80,"JG2":95,"JG3":100,"JG4":80},"reason":"fixed 4 of 5 (ཆེན་མོ་རུ valid variant); missing ergative ཕ་མ་ཚོས left"}
+{"case":"grammar-bo-565","label":"A","scores":{"JG1":90,"JG2":100,"JG3":100,"JG4":90},"reason":"fixed 7 of 8; connective ཅིང after བཏོན not changed to ཞིང"}
+{"case":"grammar-bo-568","label":"A","scores":{"JG1":65,"JG2":100,"JG3":100,"JG4":70},"reason":"fixed 4 of 6; double shad and ཁོ་གིས left"}
+{"case":"grammar-bo-569","label":"A","scores":{"JG1":75,"JG2":45,"JG3":95,"JG4":75},"reason":"clean control: added three shads and ཞིག needlessly"}
+{"case":"grammar-bo-571","label":"A","scores":{"JG1":95,"JG2":65,"JG3":90,"JG4":95},"reason":"all fixed (འབྲོག་ཁུལ་དུ valid alternative); needless word-order change in milking sentence"}
+{"case":"grammar-bo-580","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-582","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-570","label":"A","scores":{"JG1":65,"JG2":100,"JG3":100,"JG4":70},"reason":"fixed 5 of 7; missed honorifics ལས་ཀ→ཕྱག་ལས and ཉལ→གཟིམས"}
+{"case":"grammar-bo-572","label":"A","scores":{"JG1":50,"JG2":100,"JG3":100,"JG4":55},"reason":"fixed genitive and final particle; missed ergative ཁོས and double shad འདུག།"}
+{"case":"grammar-bo-573","label":"A","scores":{"JG1":100,"JG2":60,"JG3":90,"JG4":85},"reason":"all 5 fixed; needless བྱས→གནང and villager's བཤད→གསུངས honorific added"}
+{"case":"grammar-bo-574","label":"A","scores":{"JG1":100,"JG2":45,"JG3":85,"JG4":70},"reason":"3 fixed; reworded height phrase, added གནང, ཡོང→ཕེབས for ordinary people (wrong honorific)"}
+{"case":"grammar-bo-575","label":"A","scores":{"JG1":70,"JG2":100,"JG3":100,"JG4":70},"reason":"fixed 5 of 7; left double shad ཆོག། and concessive ཀྱང after ཏང"}
+{"case":"grammar-bo-577","label":"A","scores":{"JG1":75,"JG2":100,"JG3":100,"JG4":80},"reason":"fixed 3 of 4; missing ergative གྱིས after ལས་བྱེད་པ་གསུམ left"}
+{"case":"grammar-bo-576","label":"A","scores":{"JG1":70,"JG2":80,"JG3":100,"JG4":65},"reason":"fixed 5 of 7; missed ཕྱིན→ཕེབས and ཟེར→གསུངས; needless ཅེས→ཞེས change"}
+{"case":"grammar-bo-578","label":"A","scores":{"JG1":70,"JG2":100,"JG3":100,"JG4":75},"reason":"fixed 2 of 3; double shad ཆོག། left"}
+{"case":"grammar-bo-579","label":"A","scores":{"JG1":100,"JG2":90,"JG3":100,"JG4":95},"reason":"all fixed; added ergative ཁོ་མོས, defensible but not in key"}
+{"case":"grammar-bo-581","label":"A","scores":{"JG1":95,"JG2":100,"JG3":100,"JG4":95},"reason":"all fixed; གསུང་གི (present stem) valid alternative to key's གསུངས་ཀྱི, fairly sure"}
+{"case":"grammar-bo-584","label":"A","scores":{"JG1":75,"JG2":90,"JG3":100,"JG4":75},"reason":"fixed 3 of 4; missed ergative སློབ་སྤྱིས; added ཡོད after གསུངས"}
+{"case":"grammar-bo-591","label":"A","scores":{"JG1":75,"JG2":70,"JG3":90,"JG4":75},"reason":"clean control; inserted shad after དུས splitting the sentence"}
+{"case":"grammar-bo-587","label":"A","scores":{"JG1":70,"JG2":30,"JG3":75,"JG4":55},"reason":"missed བླ་མས and ངས; many needless honorifics incl. lama's own room and thief's drinking"}
+{"case":"grammar-bo-590","label":"A","scores":{"JG1":80,"JG2":95,"JG3":100,"JG4":80},"reason":"missed ergative སྨན་ཁང་གིས; ས་རུ acceptable for སར; ལངས་པ valid extra fix"}
+{"case":"grammar-bo-593","label":"A","scores":{"JG1":100,"JG2":75,"JG3":100,"JG4":85},"reason":"all fixed (འདིའི་ནང valid); needless ཨ་ནི→ཨ་ནེ in one place, inconsistent"}
+{"case":"grammar-bo-592","label":"A","scores":{"JG1":75,"JG2":70,"JG3":75,"JG4":70},"reason":"ཡིས/ཡི archaic but valid; concessive ཀྱང replaced by པས, changes meaning"}
+{"case":"grammar-bo-595","label":"A","scores":{"JG1":100,"JG2":75,"JG3":100,"JG4":95},"reason":"all 3 fixed; needless ལ added after གཙང་པོ"}
+{"case":"grammar-bo-594","label":"A","scores":{"JG1":80,"JG2":100,"JG3":100,"JG4":80},"reason":"fixed 4 of 5; missing ergative ཁོ་མོས left"}
+{"case":"grammar-bo-603","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-617","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-597","label":"A","scores":{"JG1":80,"JG2":55,"JG3":90,"JG4":70},"reason":"missed ཁོ་མོས ergative; added shad after སེང་གེ and changed དེ་ཚོ to དེ་ཚོར needlessly"}
+{"case":"grammar-bo-599","label":"A","scores":{"JG1":70,"JG2":75,"JG3":90,"JG4":80},"reason":"missed ཡོང→ཕེབས honorific; changed ཨ་ཕ་ལགས་ཀྱིས to ལ (plausible but needless)"}
+{"case":"grammar-bo-601","label":"A","scores":{"JG1":75,"JG2":80,"JG3":100,"JG4":75},"reason":"missed ང་ཚོས ergative; added needless གྱི in ཉིན་གསུམ་གྱི་ནང"}
+{"case":"grammar-bo-598","label":"A","scores":{"JG1":65,"JG2":70,"JG3":95,"JG4":60},"reason":"missed double shad and ཕ་རོལ་པོས; used valid variants རུ/ཡིས; needless ཞིག→ཅིག and second བསྟན་པ་ཡིས"}
+{"case":"grammar-bo-600","label":"A","scores":{"JG1":65,"JG2":100,"JG3":100,"JG4":60},"reason":"fixed 4 of 6; missed ཕེབས honorific and ཁོ་མོས ergative"}
+{"case":"grammar-bo-604","label":"A","scores":{"JG1":35,"JG2":75,"JG3":95,"JG4":40},"reason":"fixed only 2 of 6; added needless མི་ཚོས"}
+{"case":"grammar-bo-605","label":"A","scores":{"JG1":35,"JG2":100,"JG3":100,"JG4":50},"reason":"fixed only genitive (as ང་ཡི, a less standard variant); missed ཕུལ honorific and གིས"}
+{"case":"grammar-bo-602","label":"A","scores":{"JG1":85,"JG2":35,"JG3":95,"JG4":85},"reason":"clean control: added four needless shads after ཞིང/ཀྱང/ཅིང"}
+{"case":"grammar-bo-609","label":"A","scores":{"JG1":100,"JG2":70,"JG3":95,"JG4":90},"reason":"all errors fixed; reworded མཚོ་འཁོར་སྐོར་བ to མཚོ་སྐོར་རྒྱག་པ needlessly"}
+{"case":"grammar-bo-606","label":"A","scores":{"JG1":40,"JG2":100,"JG3":100,"JG4":45},"reason":"fixed 2 of 5; missed ཞིང connective, ཚོས ergative, དབུ honorific"}
+{"case":"grammar-bo-608","label":"A","scores":{"JG1":70,"JG2":100,"JG3":100,"JG4":70},"reason":"fixed 5 of 7; missed both honorifics གཟིགས and ཕྱག"}
+{"case":"grammar-bo-610","label":"A","scores":{"JG1":60,"JG2":90,"JG3":100,"JG4":60},"reason":"missed ང་ཚོས and double shad; ཕྲུ་གུ་དེར valid fix with added དེ"}
+{"case":"grammar-bo-611","label":"A","scores":{"JG1":70,"JG2":25,"JG3":60,"JG4":65},"reason":"missed double shad; changed ཁྱོད to ཁྱེད throughout (register shift) and reworded several phrases"}
+{"case":"grammar-bo-613","label":"A","scores":{"JG1":80,"JG2":45,"JG3":95,"JG4":80},"reason":"clean control: needless changes ཉི་གུང→ཉིན་གུང and ངལ་སོས་ཀྱི→ངལ་གསོ་གི"}
+{"case":"grammar-bo-612","label":"A","scores":{"JG1":55,"JG2":85,"JG3":100,"JG4":55},"reason":"fixed 4 of 7; missed སྐུ་བསྙུང, བུ་མོས, ཆུང་མས; added final double shad"}
+{"case":"grammar-bo-615","label":"A","scores":{"JG1":70,"JG2":100,"JG3":100,"JG4":75},"reason":"missed spelling འབད་བརྩོན; otherwise clean"}
+{"case":"grammar-bo-614","label":"A","scores":{"JG1":80,"JG2":100,"JG3":100,"JG4":80},"reason":"missed missing ergative མང་པོས; otherwise clean"}
+{"case":"grammar-bo-616","label":"A","scores":{"JG1":95,"JG2":45,"JG3":85,"JG4":85},"reason":"all fixed (དགོན་པ་རུ valid); needless ཨ་ནི→ཨ་ནེ throughout incl. signature, added གྱི and དེ"}
+{"case":"grammar-bo-619","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-625","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-624","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-631","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-636","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-642","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-641","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-618","label":"A","scores":{"JG1":90,"JG2":75,"JG3":90,"JG4":90},"reason":"all 5 fixed; final as colloquial བརྗེད་སོང་ (valid but register shift); added needless དང in ཨ་ཕ་དང་ཨ་མ"}
+{"case":"grammar-bo-621","label":"A","scores":{"JG1":75,"JG2":100,"JG3":100,"JG4":75},"reason":"honorific འགྲོ→ཕེབས missed; other three fixed"}
+{"case":"grammar-bo-622","label":"A","scores":{"JG1":100,"JG2":60,"JG3":95,"JG4":85},"reason":"all 5 fixed; three needless shads added after ཀྱང, ཤིང, ཞིང"}
+{"case":"grammar-bo-626","label":"A","scores":{"JG1":75,"JG2":100,"JG3":100,"JG4":75},"reason":"missing ergative ཕྲུ་གུ་ཚོས missed; other three fixed"}
+{"case":"grammar-bo-629","label":"A","scores":{"JG1":100,"JG2":80,"JG3":100,"JG4":95},"reason":"all 3 fixed; needless ཀྱི added in ཨ་ཕ་ལགས་ཀྱི་སྐུ་གཟུགས"}
+{"case":"grammar-bo-628","label":"A","scores":{"JG1":75,"JG2":100,"JG3":100,"JG4":75},"reason":"missing ergative ཁོས་ཉིན་ལྟར missed; other four fixed"}
+{"case":"grammar-bo-630","label":"A","scores":{"JG1":60,"JG2":100,"JG3":100,"JG4":65},"reason":"concessive ཀྱང and genitive རྗེས་མ་གི left; other four fixed"}
+{"case":"grammar-bo-632","label":"A","scores":{"JG1":100,"JG2":45,"JG3":90,"JG4":85},"reason":"3 fixed; several needless edits: ཞོགས་པར, ཕྱི་དྲོར, པའི, two shads, ཉན→གསན"}
+{"case":"grammar-bo-633","label":"A","scores":{"JG1":70,"JG2":85,"JG3":100,"JG4":75},"reason":"concessive ཀྱང left; ཤ་ཡི archaic not ཤའི; ཙི→རྩི needless (unsure if valid spelling)"}
+{"case":"grammar-bo-634","label":"A","scores":{"JG1":75,"JG2":80,"JG3":100,"JG4":75},"reason":"missing ergative ཚང་མས missed; needless ལ→དུ in འཆམ་འཆམ་དུ"}
+{"case":"grammar-bo-637","label":"A","scores":{"JG1":75,"JG2":100,"JG3":100,"JG4":75},"reason":"missing ergative བཅུ་དགུས missed; other four fixed"}
+{"case":"grammar-bo-638","label":"A","scores":{"JG1":30,"JG2":100,"JG3":100,"JG4":50},"reason":"only connective fixed; both honorifics (གཟིམ་ཤག, གཟིམས) missed"}
+{"case":"grammar-bo-639","label":"A","scores":{"JG1":100,"JG2":75,"JG3":95,"JG4":95},"reason":"all 7 fixed; needless change སྐྱེས་ཀྱི་ཡོད→སྐྱེ་བཞིན་ཡོད"}
+{"case":"grammar-bo-643","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-649","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-651","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-654","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-658","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-659","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-662","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-645","label":"A","scores":{"JG1":100,"JG2":75,"JG3":95,"JG4":95},"reason":"all 8 fixed; added needless ལ in མི་བཅུ་ཙམ་ལ་རྨས་སྐྱོན (grammatical but unasked)"}
+{"case":"grammar-bo-644","label":"A","scores":{"JG1":55,"JG2":70,"JG3":90,"JG4":60},"reason":"fixed ཕྱག, གིས, དུ; missed མཚན and གཟིགས honorifics; needless བཏགས→འདོགས"}
+{"case":"grammar-bo-647","label":"A","scores":{"JG1":65,"JG2":80,"JG3":95,"JG4":75},"reason":"fixed tsheg and བཀྲ་ཤིས; missed ཟ→བཞེས honorific; needless ངར→ང་ལ"}
+{"case":"grammar-bo-648","label":"A","scores":{"JG1":65,"JG2":100,"JG3":100,"JG4":75},"reason":"fixed ཤིང and shad-tsheg; missed ergative ཚང་མས"}
+{"case":"grammar-bo-650","label":"A","scores":{"JG1":100,"JG2":75,"JG3":95,"JG4":90},"reason":"all 4 fixed; added needless ལ before གཟིགས"}
+{"case":"grammar-bo-652","label":"A","scores":{"JG1":95,"JG2":95,"JG3":100,"JG4":95},"reason":"all fixed; སྐུ་ལུས instead of སྐུ་གཟུགས, a valid honorific alternative"}
+{"case":"grammar-bo-653","label":"A","scores":{"JG1":55,"JG2":100,"JG3":100,"JG4":60},"reason":"fixed གི, གིས, ཚོས; missed རི་གི→རིའི and ཡང→ཀྱང"}
+{"case":"grammar-bo-656","label":"A","scores":{"JG1":85,"JG2":100,"JG3":100,"JG4":85},"reason":"7 of 8 fixed; missed ergative རས་གཙང་མས"}
+{"case":"grammar-bo-657","label":"A","scores":{"JG1":80,"JG2":50,"JG3":90,"JG4":85},"reason":"clean control: needless ནས→ཏེ and བྱེད→གནང; ཡམ→ཡར་འབྲོག likely a valid spelling fix (unsure)"}
+{"case":"grammar-bo-661","label":"A","scores":{"JG1":65,"JG2":30,"JG3":60,"JG4":50},"reason":"fixed 3 of 4, missed ཚང་མས; changed every ཡོད་རེད/ཀྱི་རེད to ཡོད, shifting evidential voice throughout"}
+{"case":"grammar-bo-663","label":"A","scores":{"JG1":55,"JG2":55,"JG3":90,"JG4":55},"reason":"fixed 3 of 5, missed ཡང and double shad; reordered ཟླ་བ་དྲུག་རིང phrase, ངར→ང་ལ"}
+{"case":"grammar-bo-664","label":"A","scores":{"JG1":80,"JG2":100,"JG3":100,"JG4":80},"reason":"4 of 5 fixed; missed ergative གྲོང་པ་ཚོས"}
+{"case":"grammar-bo-665","label":"A","scores":{"JG1":65,"JG2":100,"JG3":100,"JG4":65},"reason":"fixed 4 of 6; missed honorifics གཟིམ་ཤག and གཟིམས"}
+{"case":"grammar-bo-668","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-679","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-681","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-683","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-685","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-686","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-666","label":"A","scores":{"JG1":55,"JG2":85,"JG3":100,"JG4":50},"reason":"fixed 4 of 7; missed ལྷ་མོས and double shad; བག་མ་གི changed to wrong བག་མ་གྱི instead of བག་མའི"}
+{"case":"grammar-bo-671","label":"A","scores":{"JG1":30,"JG2":75,"JG3":95,"JG4":50},"reason":"fixed only ཤིང; missed གཟིགས and ཚོས; needless ནས to ཏེ change"}
+{"case":"grammar-bo-667","label":"A","scores":{"JG1":65,"JG2":75,"JG3":95,"JG4":65},"reason":"missed ལགས་སུ and ཡང; ཡིས for ས is a poetic variant; added needless shad after ཞུས་ན"}
+{"case":"grammar-bo-672","label":"A","scores":{"JG1":50,"JG2":85,"JG3":100,"JG4":55},"reason":"fixed tsheg and ཀྱི; missed བཞེས and སོ; added extra shad after འོ"}
+{"case":"grammar-bo-673","label":"A","scores":{"JG1":75,"JG2":100,"JG3":100,"JG4":75},"reason":"fixed 3 of 4; missed ergative ཆར་པས"}
+{"case":"grammar-bo-675","label":"A","scores":{"JG1":100,"JG2":30,"JG3":60,"JG4":85},"reason":"all 5 fixed, but changed ལ to ལགས and ཁྱོད to ཁྱེད throughout, ངར to ང་ལ: register raised"}
+{"case":"grammar-bo-680","label":"A","scores":{"JG1":100,"JG2":60,"JG3":85,"JG4":80},"reason":"all fixed; needless མགོ to དབུ for baby's head and སྤྲད to ཕུལ, questionable honorific shifts"}
+{"case":"grammar-bo-677","label":"A","scores":{"JG1":75,"JG2":95,"JG3":100,"JG4":75},"reason":"fixed 5; གྲི་ཡིས poetic variant of གྲིས, acceptable but unusual; missed ཀྱང"}
+{"case":"grammar-bo-682","label":"A","scores":{"JG1":90,"JG2":100,"JG3":100,"JG4":90},"reason":"fixed all; ས་རུ is a valid variant of སར though less standard than the key"}
+{"case":"grammar-bo-684","label":"A","scores":{"JG1":80,"JG2":75,"JG3":85,"JG4":85},"reason":"fixed tsheg and གི; ཡིས variant for ཆེས; final འོ reworded to འདུག instead of ངོ་།, shifts ending"}
+{"case":"grammar-bo-690","label":"A","scores":{"JG1":90,"JG2":75,"JG3":85,"JG4":90},"reason":"clean control: needlessly dropped རེད from first sentence's ཡོད་རེད"}
+{"case":"grammar-bo-688","label":"A","scores":{"JG1":70,"JG2":100,"JG3":100,"JG4":70},"reason":"fixed 5 of 7; missed ergative ཆུས and tsheg in དང་།"}
+{"case":"grammar-bo-687","label":"A","scores":{"JG1":65,"JG2":100,"JG3":100,"JG4":65},"reason":"fixed 4 of 6; missed honorific གསུངས and connective ཞིང"}
+{"case":"grammar-bo-691","label":"A","scores":{"JG1":70,"JG2":100,"JG3":100,"JG4":75},"reason":"fixed 2 of 3; missed honorific བཞེས for grandfather"}
+{"case":"grammar-bo-708","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-707","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-715","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-693","label":"A","scores":{"JG1":85,"JG2":65,"JG3":85,"JG4":70},"reason":"ergative and spelling fixed; stray tsheg removed but added པས before shad, odd clause ending"}
+{"case":"grammar-bo-695","label":"A","scores":{"JG1":25,"JG2":100,"JG3":100,"JG4":40},"reason":"only genitive fixed; both honorifics and missing ergative ངས left"}
+{"case":"grammar-bo-696","label":"A","scores":{"JG1":80,"JG2":100,"JG3":100,"JG4":80},"reason":"four fixed; honorific ལག་པ→ཕྱག missed"}
+{"case":"grammar-bo-697","label":"A","scores":{"JG1":55,"JG2":40,"JG3":85,"JG4":55},"reason":"three fixed; ཡི instead of ཚོའི, ergative missed; dropped རེད and changed evidentials in four places"}
+{"case":"grammar-bo-698","label":"A","scores":{"JG1":65,"JG2":100,"JG3":100,"JG4":65},"reason":"four fixed; honorific སྤྲད→གནང and question particle ནམ→གམ left"}
+{"case":"grammar-bo-701","label":"A","scores":{"JG1":30,"JG2":15,"JG3":60,"JG4":45},"reason":"clean control altered: added honorific གནང, dropped རེད in five places, wrong evidential ཡོད"}
+{"case":"grammar-bo-700","label":"A","scores":{"JG1":70,"JG2":100,"JG3":100,"JG4":70},"reason":"six of eight fixed; concessive ཀྱང and final particle འོ left"}
+{"case":"grammar-bo-702","label":"A","scores":{"JG1":60,"JG2":25,"JG3":70,"JG4":45},"reason":"genitive and spelling fixed; ergative ཁོས missed; dropped རེད throughout, changing evidentials"}
+{"case":"grammar-bo-704","label":"A","scores":{"JG1":65,"JG2":30,"JG3":80,"JG4":55},"reason":"three fixed (ཆེ་ཡང reworded); ergative missed; dropped རེད, reworded རྟ་ལ་ཞོན་ཏེ, added ར"}
+{"case":"grammar-bo-706","label":"A","scores":{"JG1":65,"JG2":60,"JG3":95,"JG4":65},"reason":"la-don and tsheg fixed; ergative ངས missed; three needless shads added mid-sentence"}
+{"case":"grammar-bo-709","label":"A","scores":{"JG1":100,"JG2":85,"JG3":100,"JG4":90},"reason":"all fixed; one needless shad added after དང"}
+{"case":"grammar-bo-710","label":"A","scores":{"JG1":100,"JG2":85,"JG3":100,"JG4":90},"reason":"all fixed; one needless shad added after ཞིང"}
+{"case":"grammar-bo-711","label":"A","scores":{"JG1":70,"JG2":50,"JG3":95,"JG4":55},"reason":"six fixed; honorific ཕེབས and ཏོ→ནོ missed; five needless shads, double shad added at end"}
+{"case":"grammar-bo-713","label":"A","scores":{"JG1":75,"JG2":100,"JG3":100,"JG4":80},"reason":"three fixed; honorific ལག་པ→ཕྱག missed"}
+{"case":"grammar-bo-717","label":"A","scores":{"JG1":80,"JG2":100,"JG3":100,"JG4":80},"reason":"four fixed; missing ergative ཚོས left"}
+{"case":"grammar-bo-718","label":"A","scores":{"JG1":50,"JG2":70,"JG3":90,"JG4":60},"reason":"genitive fixed; verb reworded to བརྗེས་ཤིང instead of ཅིང; ergative ངས missed"}
+{"case":"grammar-bo-720","label":"A","scores":{"JG1":75,"JG2":100,"JG3":100,"JG4":80},"reason":"three fixed; connective ཅིང→ཞིང left"}
+{"case":"grammar-bo-725","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-730","label":"A","scores":{"JG1":100,"JG2":100,"JG3":100,"JG4":100},"reason":"equals the answer key"}
+{"case":"grammar-bo-719","label":"A","scores":{"JG1":80,"JG2":90,"JG3":100,"JG4":75},"reason":"7 of 8 fixed; concessive ཡང not changed to ཀྱང; final ཏོ dropped to ཡིན། (valid alternative)"}
+{"case":"grammar-bo-721","label":"A","scores":{"JG1":95,"JG2":80,"JG3":100,"JG4":95},"reason":"all fixed; སྐུ་ལུས valid honorific for body; needless བཤད→གསུངས for teachers"}
+{"case":"grammar-bo-722","label":"A","scores":{"JG1":80,"JG2":100,"JG3":100,"JG4":80},"reason":"4 of 5 fixed; honorific ཉལ→གཟིམས missed"}
+{"case":"grammar-bo-724","label":"A","scores":{"JG1":65,"JG2":100,"JG3":100,"JG4":75},"reason":"2 of 3 fixed; honorific ལག་པས→ཕྱག་གིས missed"}
+{"case":"grammar-bo-723","label":"A","scores":{"JG1":40,"JG2":25,"JG3":90,"JG4":60},"reason":"clean control: སྤོ→སྤོས, added གི, wrong shad after ཅིང and after སྐབས"}
+{"case":"grammar-bo-726","label":"A","scores":{"JG1":100,"JG2":65,"JG3":95,"JG4":80},"reason":"all 3 fixed; wrongly added ergative ཚོས to intransitive ཡོང"}
+{"case":"grammar-bo-714","label":"A","scores":{"JG1":75,"JG2":100,"JG3":100,"JG4":80},"reason":"2 of 3 fixed; double shad འདུག། left"}
+{"case":"grammar-bo-728","label":"A","scores":{"JG1":100,"JG2":75,"JG3":90,"JG4":95},"reason":"all fixed (གཟིམ་གྱི valid); needless ཕྱོགས་སུ→ཞབས་ཕྱིར rewording"}
+{"case":"grammar-bo-731","label":"A","scores":{"JG1":55,"JG2":65,"JG3":95,"JG4":60},"reason":"3 of 5 fixed; ཞིང and missing ergative ངས left; wrong shad added after ནག་པོ"}
+{"case":"grammar-bo-732","label":"A","scores":{"JG1":75,"JG2":85,"JG3":95,"JG4":80},"reason":"2 of 3: ཀྱང not fixed; གྲང→འདོན་གྱི valid alternative though reworded"}
+{"case":"grammar-bo-733","label":"A","scores":{"JG1":55,"JG2":100,"JG3":100,"JG4":55},"reason":"5 of 8 fixed; ལག་པས, བྱུང། tsheg, and final ཏོ left"}
+{"case":"grammar-bo-734","label":"A","scores":{"JG1":30,"JG2":15,"JG3":70,"JG4":45},"reason":"clean control: dropped ནང (loses 'internal'), wrong shads added after ཅིང, ཀྱང, བྱས་པས"}

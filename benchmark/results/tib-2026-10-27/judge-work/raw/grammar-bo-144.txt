@@ -1,0 +1,117 @@
+grammar-bo-573 A 80 75 95 75 | 4 fixed (ཟབ་སྦྱོང reworded), connective ཅིང missed; needless ཚོས, ཚང་མས
+grammar-bo-573 B,AB 0 90 100 15 | no error fixed; space after གཅིག replaced by tsheg
+grammar-bo-573 D,R 60 100 100 65 | 3 of 5 fixed; ཕེབས and connective ཅིང missed
+grammar-bo-573 E 0 75 90 15 | no error fixed; ཟིན་པ duplicated
+grammar-bo-573 F 40 100 100 50 | 2 of 5 fixed
+grammar-bo-573 G 80 95 100 80 | 4 of 5 fixed, connective missed; elder's speech made གསུངས (acceptable)
+grammar-bo-573 H 80 100 100 80 | 4 of 5 fixed; honorific ཕེབས missed
+grammar-bo-573 I,AH 80 90 100 75 | 4 of 5 fixed, connective missed; needless ཚོས
+grammar-bo-573 K 0 30 80 15 | no error fixed; ཟབས་བྱོང garbled, tsheg changes, ཚོས, འགྲོ་བ
+grammar-bo-573 L,W 0 100 100 20 | input returned unchanged
+grammar-bo-573 M 80 75 100 75 | 4 fixed, connective missed; ཡོད added twice
+grammar-bo-573 N 60 85 95 60 | 3 fixed; connective and ergative missed; ཟབ་སྦྱོང reworded
+grammar-bo-573 O 20 100 100 35 | only tsheg fixed
+grammar-bo-573 P 80 65 95 70 | 4 fixed, connective missed; གནང, added གྱིས, སྦྱོང་བརྡར, རྒན་པ
+grammar-bo-573 Q,AK,AN 80 100 100 80 | 4 of 5 fixed; connective ཞིང->ཅིང missed
+grammar-bo-573 S 100 65 95 85 | all fixed; villagers' travel made honorific ཕེབས, needless གནང
+grammar-bo-573 T 60 90 100 60 | 3 fixed; connective and tsheg missed; needless ཚོས
+grammar-bo-573 V 100 85 100 90 | all fixed; ཕྱེ changed to འབྱེད
+grammar-bo-573 X 80 85 100 75 | 4 fixed, connective missed; added པ, གསུངས
+grammar-bo-573 Y 80 95 100 80 | 4 fixed, connective missed; needless གནང
+grammar-bo-573 Z 80 65 95 70 | 4 fixed (བྱོན valid), connective missed; added པའི, ཚོས
+grammar-bo-573 AA 20 85 100 35 | 1 fixed; ཟབས་སྦྱོང wrong; ཕེབས, གསུངས, connective missed
+grammar-bo-573 AC 60 85 100 60 | 3 fixed; connective and tsheg missed; ཚོས
+grammar-bo-573 AD 0 40 80 10 | no error fixed; བཟང, སྒོ, འདི and tsheg changes introduced
+grammar-bo-573 AE 60 95 100 65 | 3 of 5 fixed; ཕེབས and connective missed
+grammar-bo-573 AF 80 45 85 55 | 4 fixed; དབུ་འཕྲེང wrong, patients' beds honorific གཟིམ
+grammar-bo-573 AG 80 90 100 75 | 4 fixed, connective missed; needless གནང, གསུངས
+grammar-bo-573 AI 80 90 100 80 | 4 fixed, connective missed; added དང་།
+grammar-bo-573 AJ 0 80 95 15 | no error fixed; needless ཚོས, tsheg for space
+grammar-bo-573 AL 35 65 90 40 | ཟེར fixed, ཟབ dropped; patients' beds made honorific
+grammar-bo-573 AM 100 95 100 95 | all fixed; elder's speech made གསུངས, needless
+grammar-bo-574 A 100 70 80 85 | all fixed; ཆོས་སྦྱོང changed to ཆོས་གནང (study to teach)
+grammar-bo-574 B 0 0 30 5 | no error fixed; two sentences dropped, garbled date
+grammar-bo-574 C 33 100 100 50 | only genitive fixed
+grammar-bo-574 D,M,P,AG 67 100 100 75 | 2 of 3 fixed; monks' honorific བཞུགས missed
+grammar-bo-574 E 100 85 100 95 | all fixed; added གནང and a shad after ཤིང
+grammar-bo-574 F,L,T,U,W,X,AD 0 100 100 25 | input returned unchanged
+grammar-bo-574 G 67 70 85 70 | 2 fixed, genitive missed; ཆོས་སྦྱོང changed to ཆོས་གནང
+grammar-bo-574 H 33 55 95 45 | 1 fixed; visitors and locals given honorific ཕེབས, གནང
+grammar-bo-574 I 100 60 95 50 | all fixed; Korean letter garbage in འདི, missing tsheg
+grammar-bo-574 J,Q,AJ 100 75 100 90 | all fixed; added གནང, visitors made honorific ཕེབས
+grammar-bo-574 N 33 100 100 50 | only honorific fixed
+grammar-bo-574 O 67 100 100 75 | 2 of 3 fixed; genitive missed
+grammar-bo-574 R,S,Y 100 90 100 95 | all fixed; added honorific གནང for monks
+grammar-bo-574 V 100 70 100 85 | all fixed; added བརྙན, གནང, visitors ཕེབས
+grammar-bo-574 Z 67 70 100 70 | 2 fixed, བཞུགས missed; གནང, visitors ཕེབས
+grammar-bo-574 AA 0 60 95 15 | no error fixed; ཕེབས, བཞིན, ཡོད changes
+grammar-bo-574 AB 100 80 100 90 | all fixed; needless གནང, ལྟར->རེ་བཞིན
+grammar-bo-574 AE 33 50 90 35 | 1 fixed; tsheg before shad after ང removed, verb endings changed
+grammar-bo-574 AH 100 70 100 85 | all fixed; གནང, visitors ཕེབས, རྒྱག->བྱེད
+grammar-bo-574 AI 100 80 100 90 | all fixed; needless གནང, ཡོད->རེད
+grammar-bo-574 AK 100 55 95 70 | all fixed; བསྐོར misspelt སྐོར x2, endings changed
+grammar-bo-575 A,AK 0 100 100 25 | input returned unchanged
+grammar-bo-575 B 0 90 85 20 | no error fixed; paragraphs merged
+grammar-bo-575 C 57 90 85 55 | 4 of 7 fixed; paragraphs merged
+grammar-bo-575 D 15 100 100 30 | only 1 of 7 fixed
+grammar-bo-575 E 30 90 85 35 | 2 of 7 fixed; paragraphs merged
+grammar-bo-575 F,S 57 100 100 60 | 4 of 7 fixed; both missing ergatives and ཡང missed
+grammar-bo-575 G 100 85 85 85 | all fixed; paragraphs merged, གི dropped
+grammar-bo-575 H 43 5 50 10 | 3 fixed; letters dropped throughout the text
+grammar-bo-575 I 70 75 100 60 | 5 fixed; shad after མི་ཆོག kept and added to 3 others; ཡང missed
+grammar-bo-575 J 30 100 100 35 | 2 of 7 fixed
+grammar-bo-575 K 15 85 85 25 | 1 fixed; ཤོག་ལེ misspelt; paragraphs merged
+grammar-bo-575 L 70 100 100 70 | 5 of 7 fixed; la-don ཏུ and concessive missed
+grammar-bo-575 M 15 20 80 20 | 1 fixed; many wrong shads inserted, paragraphs merged
+grammar-bo-575 N,U 57 90 85 55 | 4 of 7 fixed; paragraphs merged
+grammar-bo-575 O,W,AD 85 90 85 75 | 6 of 7 fixed, concessive ཡང missed; paragraphs merged
+grammar-bo-575 P,AL 30 90 85 35 | 2 of 7 fixed; paragraphs merged
+grammar-bo-575 Q 57 65 85 50 | 4 fixed; wrong shads added, རེའི, paragraphs merged
+grammar-bo-575 R 57 50 60 50 | 4 fixed; each rule split into its own paragraph, ནི added
+grammar-bo-575 T 30 75 100 30 | 2 fixed; extra shads after མི་ཆོག
+grammar-bo-575 V 57 55 60 50 | 4 fixed; text split into ten paragraphs
+grammar-bo-575 X 57 100 100 60 | 4 of 7 fixed
+grammar-bo-575 Y 100 70 100 90 | all fixed; needless འཇོག, དབྲལ, དལ་བུར
+grammar-bo-575 Z 0 0 20 5 | text scrambled, rules dropped and garbled
+grammar-bo-575 AA 57 55 65 50 | 4 fixed; sentences split by line breaks, paragraph merged
+grammar-bo-575 AB 85 100 100 80 | 6 of 7 fixed; concessive ཡང missed
+grammar-bo-575 AC 70 100 100 70 | 5 of 7 fixed; concessive and ཚང་མས missed
+grammar-bo-575 AE 75 35 70 50 | errors mostly fixed; damage clause rewritten (བྱུང་ན), endings changed, merged
+grammar-bo-575 AF 85 85 100 80 | 6 fixed, concessive missed; added དུ x2
+grammar-bo-575 AG 0 75 85 15 | no error fixed; གསུངས added, paragraphs merged
+grammar-bo-575 AH 57 65 85 50 | 4 fixed; words added and dropped, paragraphs merged
+grammar-bo-575 AI 100 80 85 85 | all fixed; paragraphs merged, ཚུད added
+grammar-bo-575 AJ 30 100 100 35 | 2 of 7 fixed
+grammar-bo-576 A 0 50 85 10 | no error fixed; ང dropped, སུས->སུ, extra edits
+grammar-bo-576 B 57 100 100 50 | 4 of 7 fixed; གསུངས, ergatives missed
+grammar-bo-576 C 85 70 95 70 | 6 fixed, ཚོས missed; shepherd given ཕེབས, བཤད->ཞུས
+grammar-bo-576 D 43 100 100 50 | 3 of 7 fixed
+grammar-bo-576 E 57 85 100 55 | 4 fixed; shepherd given honorific ཕེབས
+grammar-bo-576 F 70 95 100 65 | 5 fixed; གསུངས and ཚོས missed
+grammar-bo-576 G 0 0 20 5 | text garbled and partly dropped
+grammar-bo-576 H 0 85 85 15 | no error fixed; paragraphs merged, tsheg for space
+grammar-bo-576 I 43 100 100 50 | 3 of 7 fixed
+grammar-bo-576 J 57 40 75 45 | 4 fixed; གོས (clothes) changed to གིས, shepherd honorifics
+grammar-bo-576 K 43 85 100 45 | 3 fixed; shepherd given ཕེབས
+grammar-bo-576 L 85 90 100 80 | 6 fixed, king's ཕེབས missed; added གིས, བསྟན
+grammar-bo-576 M 43 100 100 50 | 3 of 7 fixed
+grammar-bo-576 N 85 100 100 80 | 6 of 7 fixed; missing ergative ཚོས missed
+grammar-bo-576 O 70 50 90 55 | 5 fixed; king's བཞེས de-honorified to གྱོན, shepherd ཕེབས
+grammar-bo-576 P,AA,AC 30 100 100 40 | 2 of 7 fixed
+grammar-bo-576 Q 70 90 85 60 | 5 fixed; paragraphs merged
+grammar-bo-576 R 85 30 80 50 | 6 fixed; གྱོན, shepherd's work rewritten as ཕྱག་ལས་གནང, merged
+grammar-bo-576 S,AF 0 100 100 20 | input returned unchanged
+grammar-bo-576 T 0 55 75 10 | no error fixed; རྒྱབ, པྱ typos, ད་ནས dropped
+grammar-bo-576 U 30 70 75 35 | 2 fixed; ངོ་བོ changed to གོས
+grammar-bo-576 V 43 85 95 45 | 3 fixed; king's request made humble ཕུལ
+grammar-bo-576 W 85 50 85 65 | 6 fixed; shepherd given ཕེབས, ཕྱག, གནང
+grammar-bo-576 X 0 85 95 15 | no error fixed; བྱུང changed to པས
+grammar-bo-576 Y 70 90 85 60 | 5 fixed; paragraphs merged
+grammar-bo-576 Z 85 95 100 80 | 6 of 7 fixed, ཚོས missed; needless བསྟན
+grammar-bo-576 AB 85 75 90 70 | 6 fixed, king's ཕེབས missed; extra shads, paragraph spacing changed
+grammar-bo-576 AD 30 90 85 35 | 2 of 7 fixed; paragraphs merged
+grammar-bo-576 AE 85 80 95 75 | 6 fixed, ཚོས missed; shepherd given ཕེབས
+grammar-bo-576 AG 100 50 85 75 | all fixed; many needless edits (གིས x2, ཚུལ་དུ, ཞུས), merged
+grammar-bo-576 AH 85 80 95 75 | 6 fixed, ཐུགས missed; shepherd given ཕེབས
+grammar-bo-576 AI 0 90 85 15 | no error fixed; paragraphs merged
+grammar-bo-576 AJ 43 100 100 50 | 3 of 7 fixed

@@ -1,0 +1,75 @@
+grammar-bo-453 A,B,Z,AA,AH 75 100 100 75 | three fixed; tshang ma tu left
+grammar-bo-453 C 75 85 100 65 | three fixed; tu left; added pa to brda khyab
+grammar-bo-453 E 25 50 85 30 | only tsheg fixed; sbyong brdar corrupted twice
+grammar-bo-453 F 25 30 85 25 | only tsheg fixed; tsho to tshogs; 'gor changed to wrong 'gro gyi
+grammar-bo-453 G,I,Q,V,AC,AJ,AM 25 100 100 40 | only tsheg fixed
+grammar-bo-453 J 75 100 100 75 | three fixed; tsho kyis left
+grammar-bo-453 L,O,T,U,AD,AL 100 100 100 100 | clean; tshang ma la is a valid la-don alternative
+grammar-bo-453 M,Y 75 100 100 75 | three fixed; 'gog gyi left
+grammar-bo-453 N 100 75 100 85 | all fixed; added wrong ergative on intransitive zhugs
+grammar-bo-453 P 85 75 90 80 | three fixed; tsho changed to tshogs, word changed
+grammar-bo-453 R 50 100 100 55 | two fixed; tu and gyi left
+grammar-bo-453 S 75 70 100 45 | three fixed; tu left with foreign script letter
+grammar-bo-453 W 85 100 100 80 | fixed; tsho yis poetic instead of tshos
+grammar-bo-453 X 30 85 100 40 | tsheg fixed; double ergative tshos kyis
+grammar-bo-453 AB 100 60 100 75 | all fixed; wrong ergative on zhugs; added shad and de
+grammar-bo-453 AE 100 75 100 90 | all fixed; 'dri changed to bka' 'dri zhu needlessly
+grammar-bo-453 AF 70 70 100 60 | three fixed; double la-don mar tu; 'dri changed to dri
+grammar-bo-453 AG 100 90 100 95 | all fixed; added pa in las byed pa
+grammar-bo-453 AN 0 15 40 15 | no fixes; words dropped, sentences garbled
+grammar-bo-454 A,H,L,M,T,U,Y,AA,AG,AI,AJ,AN 0 100 100 40 | returned unchanged
+grammar-bo-454 B 50 100 100 70 | second fixed; tshang ma su left
+grammar-bo-454 C,X 100 100 100 100 | clean; tshang ma la valid alternative
+grammar-bo-454 D 0 70 75 30 | no fixes; dropped dgong dro, time ambiguous
+grammar-bo-454 E 100 70 100 85 | both fixed; added gnang and genitive needlessly
+grammar-bo-454 F 40 70 90 45 | second fixed; tshang mas su worse; 'dri changed to dri
+grammar-bo-454 I 45 80 100 50 | first fixed; du changed to wrong tu; added btang
+grammar-bo-454 J 100 75 95 90 | both fixed; added las zhugs needlessly
+grammar-bo-454 K,AM 95 100 100 95 | both fixed; nas...bar is a valid alternative
+grammar-bo-454 N 40 100 100 55 | ru marginal fix; su left
+grammar-bo-454 O 50 100 100 70 | first fixed with la; drug pa du left
+grammar-bo-454 P 50 100 100 70 | first fixed; drug pa du left
+grammar-bo-454 Q 50 95 100 70 | second fixed via pa'i bar du; su left
+grammar-bo-454 S 50 100 100 70 | second fixed via bar; su left
+grammar-bo-454 V 45 95 100 55 | first fixed; du changed to wrong tu
+grammar-bo-454 W 50 85 100 60 | first fixed; du left; added gsal
+grammar-bo-454 Z,AF 95 100 100 95 | both fixed with la and bar, valid alternatives
+grammar-bo-454 AB 0 70 90 25 | no fixes; dgong dro corrupted
+grammar-bo-454 AC 0 25 50 15 | no fixes; nine o'clock corrupted; added po
+grammar-bo-454 AE 50 100 100 70 | second fixed via bar du; su left
+grammar-bo-454 AK 50 65 85 50 | la added but su kept; verb ending changed
+grammar-bo-454 AO 0 80 100 25 | no fixes; rgyu changed to wrong rgyus
+grammar-bo-455 A,K,U,V 75 100 100 75 | three fixed; tshugs gyi left
+grammar-bo-455 D 100 85 100 95 | all fixed; byed changed to byas needlessly
+grammar-bo-455 E 75 95 100 70 | three fixed; tshugs gi still wrong
+grammar-bo-455 F 0 70 80 20 | no fixes; title changed to gtongs
+grammar-bo-455 G 50 95 100 50 | two fixed; two genitives changed to wrong gi
+grammar-bo-455 I 0 20 75 15 | no fixes; honorifics phyag, phebs, dbu wrongly added
+grammar-bo-455 J 25 100 100 35 | only tsheg fixed
+grammar-bo-455 O 50 100 100 55 | two fixed; two genitives left
+grammar-bo-455 P 0 70 75 20 | no fixes; title turned into a question
+grammar-bo-455 W 100 75 90 90 | all fixed; mgron po changed to 'gro 'ong
+grammar-bo-455 AA 25 100 100 35 | only med pa'i fixed
+grammar-bo-455 AC 90 70 95 80 | fixed, tshugs so valid; lag 'ju changed to lag 'jug
+grammar-bo-455 AE 100 80 95 90 | all fixed; mgron po changed to mi
+grammar-bo-455 AF 100 75 95 80 | all fixed; added wrong kyis before gyon
+grammar-bo-455 AG 25 85 95 30 | one fixed; title misspelled gtongs tangs
+grammar-bo-455 AH 100 80 95 90 | all fixed; mgron po changed to 'grul pa
+grammar-bo-455 AI 75 75 100 65 | three fixed; tshugs gyi left; added two shads
+grammar-bo-455 AK 50 85 95 45 | two fixed; title misspelled; med pa gyi left
+grammar-bo-455 AL,AN 0 100 100 25 | returned unchanged
+grammar-bo-456 A 100 70 90 80 | both fixed; rmas changed to rma la, awkward
+grammar-bo-456 C,Y,AC,AN 0 100 100 40 | returned unchanged
+grammar-bo-456 H 100 50 100 55 | both fixed; phog and reg misspelled
+grammar-bo-456 I,N,R,X,AI,AK 50 100 100 70 | nga tshos fixed; sman pas missed
+grammar-bo-456 J 0 85 85 30 | no fixes; kyis changed to genitive kyi
+grammar-bo-456 L 100 85 100 95 | both fixed; rogs pa shortened to rogs
+grammar-bo-456 M 100 75 95 80 | both fixed; phyag la changed to wrong phyag par
+grammar-bo-456 Q 50 75 100 45 | one fixed; tsheg before shad after nga removed twice
+grammar-bo-456 S 50 75 95 55 | one fixed; la dropped after phyag
+grammar-bo-456 U 15 90 100 35 | double ergative tshos kyis; sman pas missed
+grammar-bo-456 V 0 70 85 30 | no fixes; kha sang changed to zhal sang
+grammar-bo-456 W,AG 100 80 100 85 | both fixed; stray shad after la
+grammar-bo-456 AD 100 50 95 65 | both fixed; restructured clause; bkris misspelled
+grammar-bo-456 AE 100 40 90 40 | both fixed; English word Additionally inserted
+grammar-bo-456 AJ 100 85 100 95 | both fixed; rma kha shortened to rma

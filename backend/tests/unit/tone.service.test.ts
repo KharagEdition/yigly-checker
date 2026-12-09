@@ -33,6 +33,37 @@ jest.mock('../../src/config/firebase', () => ({
   firebaseMessaging: {},
 }));
 
+// Mock env to disable AI fallback for error testing
+jest.mock('../../src/config/env', () => ({
+  env: {
+    PORT: '3000',
+    NODE_ENV: 'test',
+    JWT_SECRET: 'test_jwt_secret_minimum_32_chars_here',
+    JWT_ACCESS_EXPIRY: '1h',
+    JWT_REFRESH_EXPIRY: '30d',
+    FIREBASE_PROJECT_ID: 'test-project',
+    AI_PROVIDER: 'gemini',
+    GEMINI_API_KEY: 'test-key',
+    GEMINI_MODEL: 'gemini-2.5-flash-lite',
+    OPENAI_API_KEY: 'test-key',
+    OPENAI_MODEL: 'gpt-4o',
+    ANTHROPIC_API_KEY: 'test-key',
+    ANTHROPIC_MODEL: 'claude-opus-4-6',
+    NEW_RELIC_LICENSE_KEY: undefined,
+    NEW_RELIC_APP_NAME: 'yiglychecker-api',
+    NEW_RELIC_ACCOUNT_ID: undefined,
+    RATE_LIMIT_WINDOW_MS: '60000',
+    RATE_LIMIT_MAX_REQUESTS: '60',
+    SSE_RATE_LIMIT_MAX: '5',
+    USER_RATE_LIMIT_MAX: '20',
+    USER_DAILY_QUOTA: '50',
+    CORS_ORIGINS: '*',
+    ADMIN_SECRET: undefined,
+    REDIS_URL: undefined,
+    AI_FALLBACK_ENABLED: false,
+  },
+}));
+
 const MOCK_TONE_RESPONSE = JSON.stringify({
   original_text: 'This report is okay I guess.',
   tone: 'formal',
@@ -93,7 +124,8 @@ describe('toneService.adjust()', () => {
     ).rejects.toMatchObject({ code: 'AI_PROVIDER_ERROR' });
   });
 
-  it('falls back to empty array when variations field is missing', async () => {
+  // A reply without versions is not cached as "no versions": it is rejected (audit BE-11).
+  it('rejects a reply without variations as AI_INVALID_RESPONSE', async () => {
     const noVariations = JSON.stringify({
       original_text: 'Test text',
       tone: 'simple',
@@ -101,13 +133,12 @@ describe('toneService.adjust()', () => {
     });
     mockInvoke.mockResolvedValueOnce(noVariations);
 
-    const result = await toneService.adjust({
+    await expect(toneService.adjust({
       text: 'Test',
       tone: 'simple',
       language: 'en',
       variations: 2,
-    });
-    expect(result.variations).toEqual([]);
+    })).rejects.toMatchObject({ code: 'AI_INVALID_RESPONSE', statusCode: 502 });
   });
 
   it('calls AI provider exactly once per adjust request', async () => {

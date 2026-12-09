@@ -1,0 +1,1216 @@
+JUDGE CHUNK grammar-en-12: 20 cases (grammar-en-221 to grammar-en-240), task grammar.
+Score every answer on JG1 JG2 JG3 JG4 as described in benchmark/JUDGE_GUIDE.md.
+Answer labels are blind. One output line per answer: <case-id> <label> JG1 JG2 JG3 JG4 | <short reason>
+
+=== CASE grammar-en-221 | grammar | medium text | 16 answers
+INPUT:
+My grandfather turned eighty last month, and he still walks to the market every morning. The doctor says his heart is more stronger than many people half his age. His secret, he says, is simple: wake up early, eat slowly and never argue with you're wife before breakfast.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [grammar/comparative_superlative] "more stronger" -> "stronger"
+  2. [spelling/homophone] "with you're wife" -> "with your wife"
+
+ANSWER KEY (the fully corrected text):
+My grandfather turned eighty last month, and he still walks to the market every morning. The doctor says his heart is stronger than many people half his age. His secret, he says, is simple: wake up early, eat slowly and never argue with your wife before breakfast.
+
+----- ANSWER A
+My grandfather turned eighty last month, and he still walks to the market every morning. The doctor says his heart is stronger than many people half his age. His secret, he says, is simple: wake up early, eat slowly, and never argue with your wife before breakfast.
+
+----- ANSWER B
+My grandfather turned eighty last month, and he still walks to the market every morning. The doctor says his heart is stronger than many people half his age. His secret, he says, is simple: wake up early, eat slowly and never argue with your wife before breakfast.
+
+----- ANSWER C
+My grandfather turned eighty last month, and he still walks to the market every morning. The doctor says his heart is stronger than many people half his age. His secret, he says, is simple: wake up early, eat slowly and never argue with your wife before breakfast.
+
+----- ANSWER D
+My grandfather turned eighty last month, and he still walks to the market every morning. The doctor says his heart is stronger than many people half his age. His secret, he says, is simple: wake up early, eat slowly, and never argue with your wife before breakfast.
+
+----- ANSWER E
+My grandfather turned eighty last month, and he still walks to the market every morning. The doctor says his heart is stronger than many people half his age. His secret, he says, is simple: wake up early, eat slowly, and never argue with your wife before breakfast.
+
+----- ANSWER F
+My grandfather turned eighty last month, and he still walks to the market every morning. The doctor says his heart is stronger than many people half his age. His secret, he says, is simple: wake up early, eat slowly, and never argue with your wife before breakfast.
+
+----- ANSWER G
+My grandfather turned eighty last month, and he still walks to the market every morning. The doctor says his heart is stronger than many people half his age. His secret, he says, is simple: wake up early, eat slowly, and never argue with your wife before breakfast.
+
+----- ANSWER H
+My grandfather turned eighty last month, and he still walks to the market every morning. The doctor says his heart is stronger than many people half his age. His secret, he says, is simple: wake up early, eat slowly, and never argue with your wife before breakfast.
+
+----- ANSWER I
+My grandfather turned eighty last month, and he still walks to the market every morning. The doctor says his heart is stronger than many people half his age. His secret, he says, is simple: wake up early, eat slowly, and never argue with your wife before breakfast.
+
+----- ANSWER J
+My grandfather turned eighty last month, and he still walks to the market every morning. The doctor says his heart is stronger than many people half his age. His secret, he says, is simple: wake up early, eat slowly, and never argue with your wife before breakfast.
+
+----- ANSWER K
+My grandfather turned eighty last month, and he still walks to the market every morning. The doctor says his heart is stronger than many people half his age. His secret, he says, is simple: wake up early, eat slowly, and never argue with your wife before breakfast.
+
+----- ANSWER L
+My grandfather turned eighty last month, and he still walks to the market every morning. The doctor says his heart is stronger than many people half his age. His secret, he says, is simple: wake up early, eat slowly, and never argue with your wife before breakfast.
+
+----- ANSWER M
+My grandfather turned eighty last month, and he still walks to the market every morning. The doctor says his heart is stronger than many people half his age. His secret, he says, is simple: wake up early, eat slowly, and never argue with your wife before breakfast.
+
+----- ANSWER N
+My grandfather turned eighty last month, and he still walks to the market every morning. The doctor says his heart is much stronger than many people half his age. His secret, he says, is simple: wake up early, eat slowly and never argue with your wife before breakfast.
+
+----- ANSWER O
+My grandfather turned eighty last month, and he still walks to the market every morning. The doctor says his heart is stronger than many people half his age. His secret, he says, is simple: wake up early, eat slowly, and never argue with your wife before breakfast.
+
+----- ANSWER P
+My grandfather turned eighty last month, and he still walks to the market every morning. The doctor says his heart is stronger than many people half his age. His secret, he says, is simple: wake up early, eat slowly, and never argue with your wife before breakfast.
+
+=== END CASE grammar-en-221
+
+=== CASE grammar-en-222 | grammar | medium text | 16 answers
+INPUT:
+Dear team, as you know, the client visit been moved to next Tuesday. Please make sure that all the documents are printed and placed in the meeting room by monday evening. Also, who is responsible for order the lunch? Last time nobody did it and we had to send the intern to the bakery.
+
+ERRORS PLANTED IN THE INPUT (4), wrong -> right:
+  1. [grammar/missing_word] "visit been moved" -> "visit has been moved"
+  2. [punctuation/capitalization] "by monday" -> "by Monday"
+  3. [grammar/verb_tense] "for order the" -> "for ordering the"
+  4. [punctuation/comma] "did it and we had" -> "did it, and we had"
+
+ANSWER KEY (the fully corrected text):
+Dear team, as you know, the client visit has been moved to next Tuesday. Please make sure that all the documents are printed and placed in the meeting room by Monday evening. Also, who is responsible for ordering the lunch? Last time nobody did it, and we had to send the intern to the bakery.
+
+----- ANSWER A
+Dear team, as you know, the client visit has been moved to next Tuesday. Please make sure that all the documents are printed and placed in the meeting room by Monday evening. Also, who is responsible for ordering the lunch? Last time nobody did it and we had to send the intern to the bakery.
+
+----- ANSWER B
+Dear team, as you know, the client visit has been moved to next Tuesday. Please make sure that all the documents are printed and placed in the meeting room by Monday evening. Also, who is responsible for ordering the lunch? Last time nobody did it and we had to send the intern to the bakery.
+
+----- ANSWER C
+Dear team, as you know, the client visit has been moved to next Tuesday. Please make sure that all the documents are printed and placed in the meeting room by Monday evening. Also, who is responsible for ordering the lunch? Last time nobody did it and we had to send the intern to the bakery.
+
+----- ANSWER D
+Dear team, as you know, the client visit has been moved to next Tuesday. Please make sure that all the documents are printed and placed in the meeting room by Monday evening. Also, who is responsible for ordering the lunch? Last time nobody did it and we had to send the intern to the bakery.
+
+----- ANSWER E
+Dear team, as you know, the client visit has been moved to next Tuesday. Please make sure that all the documents are printed and placed in the meeting room by Monday evening. Also, who is responsible for ordering the lunch? Last time nobody did it and we had to send the intern to the bakery.
+
+----- ANSWER F
+Dear team, as you know, the client visit has been moved to next Tuesday. Please make sure that all the documents are printed and placed in the meeting room by Monday evening. Also, who is responsible for ordering the lunch? Last time nobody did it and we had to send the intern to the bakery.
+
+----- ANSWER G
+Dear team, as you know, the client visit has been moved to next Tuesday. Please make sure that all the documents are printed and placed in the meeting room by Monday evening. Also, who is responsible for ordering the lunch? Last time nobody did it and we had to send the intern to the bakery.
+
+----- ANSWER H
+Dear team, as you know, the client visit has been moved to next Tuesday. Please make sure that all the documents are printed and placed in the meeting room by Monday evening. Also, who is responsible for ordering the lunch? Last time nobody did it and we had to send the intern to the bakery.
+
+----- ANSWER I
+Dear team, as you know, the client visit has been moved to next Tuesday. Please make sure that all the documents are printed and placed in the meeting room by Monday evening. Also, who is responsible for ordering the lunch? Last time nobody did it and we had to send the intern to the bakery.
+
+----- ANSWER J
+Dear team, as you know, the client visit has been moved to next Tuesday. Please make sure that all the documents are printed and placed in the meeting room by Monday evening. Also, who is responsible for ordering the lunch? Last time nobody did it and we had to send the intern to the bakery.
+
+----- ANSWER K
+Dear team, as you know, the client visit has been moved to next Tuesday. Please make sure that all the documents are printed and placed in the meeting room by Monday evening. Also, who is responsible for ordering the lunch? Last time nobody did it and we had to send the intern to the bakery.
+
+----- ANSWER L
+Dear team, as you know, the client visit has been moved to next Tuesday. Please make sure that all the documents are printed and placed in the meeting room by Monday evening. Also, who is responsible for ordering the lunch? Last time nobody did it and we had to send the intern to the bakery.
+
+----- ANSWER M
+Dear team, as you know, the client visit has been moved to next Tuesday. Please make sure that all the documents are printed and placed in the meeting room by Monday evening. Also, who is responsible for ordering the lunch? Last time nobody did it and we had to send the intern to the bakery.
+
+----- ANSWER N
+Dear team, as you know, the client visit has been moved to next Tuesday. Please make sure that all the documents are printed and placed in the meeting room by Monday evening. Also, who is responsible for ordering the lunch? Last time nobody did it and we had to send the intern to the bakery.
+
+----- ANSWER O
+Dear team, as you know, the client visit has been moved to next Tuesday. Please make sure that all the documents are printed and placed in the meeting room by Monday evening. Also, who is responsible for ordering the lunch? Last time nobody did it and we had to send the intern to the bakery.
+
+----- ANSWER P
+Dear team, as you know, the client visit has been moved to next Tuesday. Please make sure that all the documents are printed and placed in the meeting room by Monday evening. Also, who is responsible for ordering the lunch? Last time nobody did it and we had to send the intern to the bakery.
+
+=== END CASE grammar-en-222
+
+=== CASE grammar-en-223 | grammar | medium text | 16 answers
+INPUT:
+The night train from Delhi to Kalka was surprisingly comfortible. The sheets were clean, the attendant woke us up ten minutes before our stop, and the chai seller came by just as the sun was rising. If you are travelling on a budget, this is a much better option then the bus.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [spelling/spelling] "comfortible" -> "comfortable"
+  2. [spelling/homophone] "option then the" -> "option than the"
+
+ANSWER KEY (the fully corrected text):
+The night train from Delhi to Kalka was surprisingly comfortable. The sheets were clean, the attendant woke us up ten minutes before our stop, and the chai seller came by just as the sun was rising. If you are travelling on a budget, this is a much better option than the bus.
+
+----- ANSWER A
+The night train from Delhi to Kalka was surprisingly comfortable. The sheets were clean, the attendant woke us up ten minutes before our stop, and the chai seller came by just as the sun was rising. If you are travelling on a budget, this is a much better option than the bus.
+
+----- ANSWER B
+The night train from Delhi to Kalka was surprisingly comfortable. The sheets were clean, the attendant woke us up ten minutes before our stop, and the chai seller came by just as the sun was rising. If you are travelling on a budget, this is a much better option than the bus.
+
+----- ANSWER C
+The night train from Delhi to Kalka was surprisingly comfortable. The sheets were clean, the attendant woke us up ten minutes before our stop, and the chai seller came by just as the sun was rising. If you are traveling on a budget, this is a much better option than the bus.
+
+----- ANSWER D
+The night train from Delhi to Kalka was surprisingly comfortable. The sheets were clean, the attendant woke us up ten minutes before our stop, and the chai seller came by just as the sun was rising. If you are travelling on a budget, this is a much better option than the bus.
+
+----- ANSWER E
+The night train from Delhi to Kalka was surprisingly comfortable. The sheets were clean, the attendant woke us up ten minutes before our stop, and the chai seller came by just as the sun was rising. If you are travelling on a budget, this is a much better option than the bus.
+
+----- ANSWER F
+The night train from Delhi to Kalka was surprisingly comfortable. The sheets were clean, the attendant woke us up ten minutes before our stop, and the chai seller came by just as the sun was rising. If you are travelling on a budget, this is a much better option than the bus.
+
+----- ANSWER G
+The night train from Delhi to Kalka was surprisingly comfortable. The sheets were clean, the attendant woke us up ten minutes before our stop, and the chai seller came by just as the sun was rising. If you are travelling on a budget, this is a much better option than the bus.
+
+----- ANSWER H
+The night train from Delhi to Kalka was surprisingly comfortable. The sheets were clean, the attendant woke us up ten minutes before our stop, and the chai seller came by just as the sun was rising. If you are travelling on a budget, this is a much better option than the bus.
+
+----- ANSWER I
+The night train from Delhi to Kalka was surprisingly comfortable. The sheets were clean, the attendant woke us up ten minutes before our stop, and the chai seller came by just as the sun was rising. If you are travelling on a budget, this is a much better option than the bus.
+
+----- ANSWER J
+The night train from Delhi to Kalka was surprisingly comfortable. The sheets were clean, the attendant woke us up ten minutes before our stop, and the chai seller came by just as the sun was rising. If you are travelling on a budget, this is a much better option than the bus.
+
+----- ANSWER K
+The night train from Delhi to Kalka was surprisingly comfortable. The sheets were clean, the attendant woke us up ten minutes before our stop, and the chai seller came by just as the sun was rising. If you are travelling on a budget, this is a much better option than the bus.
+
+----- ANSWER L
+The night train from Delhi to Kalka was surprisingly comfortable. The sheets were clean, the attendant woke us up ten minutes before our stop, and the chai seller came by just as the sun was rising. If you are travelling on a budget, this is a much better option than the bus.
+
+----- ANSWER M
+The night train from Delhi to Kalka was surprisingly comfortable. The sheets were clean, the attendant woke us up ten minutes before our stop, and the chai seller came by just as the sun was rising. If you are travelling on a budget, this is a much better option than the bus.
+
+----- ANSWER N
+The night train from Delhi to Kalka was surprisingly comfortable. The sheets were clean, the attendant woke us up ten minutes before our stop, and the chai seller came by just as the sun was rising. If you are travelling on a budget, this is a much better option than the bus.
+
+----- ANSWER O
+The night train from Delhi to Kalka was surprisingly comfortable. The sheets were clean, the attendant woke us up ten minutes before our stop, and the chai seller came by just as the sun was rising. If you are travelling on a budget, this is a much better option than the bus.
+
+----- ANSWER P
+The night train from Delhi to Kalka was surprisingly comfortable. The sheets were clean, the attendant woke us up ten minutes before our stop, and the chai seller came by just as the sun was rising. If you are travelling on a budget, this is a much better option than the bus.
+
+=== END CASE grammar-en-223
+
+=== CASE grammar-en-224 | grammar | medium text | 16 answers
+INPUT:
+Hey, the landlord just called and said the water will be off tomorrow from nine to three. Can you fill the big bucket in bathroom before you leave? Also I think we forgot to pay the electricity bill the reminder letter is on the fridge. I can do it online tonight if you send me the account number.
+
+ERRORS PLANTED IN THE INPUT (3), wrong -> right:
+  1. [grammar/article] "in bathroom" -> "in the bathroom"
+  2. [punctuation/comma] "Also I think" -> "Also, I think"
+  3. [punctuation/run_on] "electricity bill the reminder" -> "electricity bill. The reminder"
+
+ANSWER KEY (the fully corrected text):
+Hey, the landlord just called and said the water will be off tomorrow from nine to three. Can you fill the big bucket in the bathroom before you leave? Also, I think we forgot to pay the electricity bill. The reminder letter is on the fridge. I can do it online tonight if you send me the account number.
+
+----- ANSWER A
+Hey, the landlord just called and said the water will be off tomorrow from nine to three. Can you fill the big bucket in the bathroom before you leave? Also, I think we forgot to pay the electricity bill; the reminder letter is on the fridge. I can do it online tonight if you send me the account number.
+
+----- ANSWER B
+Hey, the landlord just called and said the water will be off tomorrow from nine to three. Can you fill the big bucket in the bathroom before you leave? Also, I think we forgot to pay the electricity bill; the reminder letter is on the fridge. I can do it online tonight if you send me the account number.
+
+----- ANSWER C
+Hey, the landlord just called and said the water will be off tomorrow from nine to three. Can you fill the big bucket in the bathroom before you leave? Also, I think we forgot to pay the electricity bill; the reminder letter is on the fridge. I can do it online tonight if you send me the account number.
+
+----- ANSWER D
+Hey, the landlord just called and said the water will be off tomorrow from nine to three. Can you fill the big bucket in the bathroom before you leave? Also, I think we forgot to pay the electricity bill; the reminder letter is on the fridge. I can do it online tonight if you send me the account number.
+
+----- ANSWER E
+Hey, the landlord just called and said the water will be off tomorrow from nine to three. Can you fill the big bucket in the bathroom before you leave? Also, I think we forgot to pay the electricity bill; the reminder letter is on the fridge. I can do it online tonight if you send me the account number.
+
+----- ANSWER F
+Hey, the landlord just called and said the water will be off tomorrow from nine to three. Can you fill the big bucket in the bathroom before you leave? Also, I think we forgot to pay the electricity bill; the reminder letter is on the fridge. I can do it online tonight if you send me the account number.
+
+----- ANSWER G
+Hey, the landlord just called and said the water will be off tomorrow from nine to three. Can you fill the big bucket in the bathroom before you leave? Also, I think we forgot to pay the electricity bill. The reminder letter is on the fridge. I can do it online tonight if you send me the account number.
+
+----- ANSWER H
+Hey, the landlord just called and said the water will be off tomorrow from nine to three. Can you fill the big bucket in the bathroom before you leave? Also, I think we forgot to pay the electricity bill; the reminder letter is on the fridge. I can do it online tonight if you send me the account number.
+
+----- ANSWER I
+Hey, the landlord just called and said the water will be off tomorrow from nine to three. Can you fill the big bucket in the bathroom before you leave? Also, I think we forgot to pay the electricity bill; the reminder letter is on the fridge. I can do it online tonight if you send me the account number.
+
+----- ANSWER J
+Hey, the landlord just called and said the water will be off tomorrow from nine to three. Can you fill the big bucket in the bathroom before you leave? Also, I think we forgot to pay the electricity bill; the reminder letter is on the fridge. I can do it online tonight if you send me the account number.
+
+----- ANSWER K
+Hey, the landlord just called and said the water will be off tomorrow from nine to three. Can you fill the big bucket in the bathroom before you leave? Also, I think we forgot to pay the electricity bill; the reminder letter is on the fridge. I can do it online tonight if you send me the account number.
+
+----- ANSWER L
+Hey, the landlord just called and said the water will be off tomorrow from nine to three. Can you fill the big bucket in the bathroom before you leave? Also, I think we forgot to pay the electricity bill — the reminder letter is on the fridge. I can do it online tonight if you send me the account number.
+
+----- ANSWER M
+Hey, the landlord just called and said the water will be off tomorrow from nine to three. Can you fill the big bucket in the bathroom before you leave? Also, I think we forgot to pay the electricity bill; the reminder letter is on the fridge. I can do it online tonight if you send me the account number.
+
+----- ANSWER N
+Hey, the landlord just called and said the water will be off tomorrow from nine to three. Can you fill the big bucket in the bathroom before you leave? Also, I think we forgot to pay the electricity bill—the reminder letter is on the fridge. I can do it online tonight if you send me the account number.
+
+----- ANSWER O
+Hey, the landlord just called and said the water will be off tomorrow from nine to three. Can you fill the big bucket in the bathroom before you leave? Also, I think we forgot to pay the electricity bill; the reminder letter is on the fridge. I can do it online tonight if you send me the account number.
+
+----- ANSWER P
+Hey, the landlord just called and said the water will be off tomorrow from nine to three. Can you fill the big bucket in the bathroom before you leave? Also, I think we forgot to pay the electricity bill; the reminder letter is on the fridge. I can do it online tonight if you send me the account number.
+
+=== END CASE grammar-en-224
+
+=== CASE grammar-en-225 | grammar | medium text | 15 answers
+INPUT:
+I have finally finished the quilt I started in January. It is far from perfect, some of the squares do not line up and one corner is a bit thicker than the rest, but it is warm and it is mine. Next time I will definately measure twice before cutting.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [punctuation/comma] "far from perfect, some" -> "far from perfect. Some"
+  2. [spelling/spelling] "definately" -> "definitely"
+
+ANSWER KEY (the fully corrected text):
+I have finally finished the quilt I started in January. It is far from perfect. Some of the squares do not line up and one corner is a bit thicker than the rest, but it is warm and it is mine. Next time I will definitely measure twice before cutting.
+
+----- ANSWER A
+I have finally finished the quilt I started in January. It is far from perfect; some of the squares do not line up and one corner is a bit thicker than the rest, but it is warm and it is mine. Next time I will definitely measure twice before cutting.
+
+----- ANSWER B
+I have finally finished the quilt I started in January. It is far from perfect, some of the squares do not line up and one corner is a bit thicker than the rest, but it is warm and it is mine. Next time I will definitely measure twice before cutting.
+
+----- ANSWER C
+I have finally finished the quilt I started in January. It is far from perfect; some of the squares do not line up and one corner is a bit thicker than the rest, but it is warm and it is mine. Next time I will definitely measure twice before cutting.
+
+----- ANSWER D
+I have finally finished the quilt I started in January. It is far from perfect; some of the squares do not line up and one corner is a bit thicker than the rest, but it is warm and it is mine. Next time I will definitely measure twice before cutting.
+
+----- ANSWER E
+I have finally finished the quilt I started in January. It is far from perfect; some of the squares do not line up and one corner is a bit thicker than the rest, but it is warm and it is mine. Next time I will definitely measure twice before cutting.
+
+----- ANSWER F
+I have finally finished the quilt I started in January. It is far from perfect; some of the squares do not line up and one corner is a bit thicker than the rest, but it is warm and it is mine. Next time I will definitely measure twice before cutting.
+
+----- ANSWER G
+I have finally finished the quilt I started in January. It is far from perfect; some of the squares do not line up and one corner is a bit thicker than the rest, but it is warm and it is mine. Next time I will definitely measure twice before cutting.
+
+----- ANSWER H
+I have finally finished the quilt I started in January. It is far from perfect, some of the squares do not line up and one corner is a bit thicker than the rest, but it is warm and it is mine. Next time I will definitely measure twice before cutting.
+
+----- ANSWER I
+I have finally finished the quilt I started in January. It is far from perfect; some of the squares do not line up and one corner is a bit thicker than the rest, but it is warm and it is mine. Next time I will definitely measure twice before cutting.
+
+----- ANSWER J
+I have finally finished the quilt I started in January. It is far from perfect; some of the squares do not line up and one corner is a bit thicker than the rest, but it is warm and it is mine. Next time I will definitely measure twice before cutting.
+
+----- ANSWER K
+I have finally finished the quilt I started in January. It is far from perfect; some of the squares do not line up and one corner is a bit thicker than the rest, but it is warm and it is mine. Next time I will definitely measure twice before cutting.
+
+----- ANSWER L
+I have finally finished the quilt I started in January. It is far from perfect; some of the squares do not line up and one corner is a bit thicker than the rest, but it is warm and it is mine. Next time I will definitely measure twice before cutting.
+
+----- ANSWER M
+I have finally finished the quilt I started in January. It is far from perfect; some of the squares do not line up and one corner is a bit thicker than the rest, but it is warm and it is mine. Next time I will definitely measure twice before cutting.
+
+----- ANSWER N
+I have finally finished the quilt I started in January. It is far from perfect, some of the squares do not line up and one corner is a bit thicker than the rest, but it is warm and it is mine. Next time I will definitely measure twice before cutting.
+
+----- ANSWER O
+I have finally finished the quilt I started in January. It is far from perfect, some of the squares do not line up and one corner is a bit thicker than the rest, but it is warm and it is mine. Next time I will definitely measure twice before cutting.
+
+=== END CASE grammar-en-225
+
+=== CASE grammar-en-226 | grammar | medium text | 16 answers
+INPUT:
+I am Tibetan but I grew up in Mumbai, so I only speak Tibetan at home and I cannot read it well. Now I want improve, but I do not know where to start. Should I begin with the alphabet book that the childrens use, or is there something for adults who's spoken Tibetan is already good? I would also like to find a tutor online, if anybody can recommend somebody.
+
+ERRORS PLANTED IN THE INPUT (4), wrong -> right:
+  1. [punctuation/comma] "Tibetan but I grew" -> "Tibetan, but I grew"
+  2. [grammar/missing_word] "want improve" -> "want to improve"
+  3. [grammar/plural_form] "the childrens use" -> "the children use"
+  4. [spelling/homophone] "who's spoken Tibetan" -> "whose spoken Tibetan"
+
+ANSWER KEY (the fully corrected text):
+I am Tibetan, but I grew up in Mumbai, so I only speak Tibetan at home and I cannot read it well. Now I want to improve, but I do not know where to start. Should I begin with the alphabet book that the children use, or is there something for adults whose spoken Tibetan is already good? I would also like to find a tutor online, if anybody can recommend somebody.
+
+----- ANSWER A
+I am Tibetan but I grew up in Mumbai, so I only speak Tibetan at home and I cannot read it well. Now I want to improve, but I do not know where to start. Should I begin with the alphabet book that children use, or is there something for adults whose spoken Tibetan is already good? I would also like to find a tutor online, if anybody can recommend somebody.
+
+----- ANSWER B
+I am Tibetan but I grew up in Mumbai, so I only speak Tibetan at home and I cannot read it well. Now I want to improve, but I do not know where to start. Should I begin with the alphabet book that the children use, or is there something for adults whose spoken Tibetan is already good? I would also like to find a tutor online, if anybody can recommend somebody.
+
+----- ANSWER C
+I am Tibetan but I grew up in Mumbai, so I only speak Tibetan at home and I cannot read it well. Now I want to improve, but I do not know where to start. Should I begin with the alphabet book that the children use, or is there something for adults whose spoken Tibetan is already good? I would also like to find a tutor online, if anybody can recommend somebody.
+
+----- ANSWER D
+I am Tibetan but I grew up in Mumbai, so I only speak Tibetan at home and I cannot read it well. Now I want to improve, but I do not know where to start. Should I begin with the alphabet book that children use, or is there something for adults whose spoken Tibetan is already good? I would also like to find a tutor online, if anybody can recommend someone.
+
+----- ANSWER E
+I am Tibetan but I grew up in Mumbai, so I only speak Tibetan at home and I cannot read it well. Now I want to improve, but I do not know where to start. Should I begin with the alphabet book that children use, or is there something for adults whose spoken Tibetan is already good? I would also like to find a tutor online; if anybody can recommend someone.
+
+----- ANSWER F
+I am Tibetan but I grew up in Mumbai, so I only speak Tibetan at home and I cannot read it well. Now I want to improve, but I do not know where to start. Should I begin with the alphabet book that the children use, or is there something for adults whose spoken Tibetan is already good? I would also like to find a tutor online, if anybody can recommend somebody.
+
+----- ANSWER G
+I am Tibetan but I grew up in Mumbai, so I only speak Tibetan at home and I cannot read it well. Now I want to improve, but I do not know where to start. Should I begin with the alphabet book that the children use, or is there something for adults whose spoken Tibetan is already good? I would also like to find a tutor online, if anybody can recommend somebody.
+
+----- ANSWER H
+I am Tibetan but I grew up in Mumbai, so I only speak Tibetan at home and I cannot read it well. Now I want to improve, but I do not know where to start. Should I begin with the alphabet book that the children use, or is there something for adults whose spoken Tibetan is already good? I would also like to find a tutor online, if anybody can recommend somebody.
+
+----- ANSWER I
+I am Tibetan but I grew up in Mumbai, so I only speak Tibetan at home and I cannot read it well. Now I want to improve, but I do not know where to start. Should I begin with the alphabet book that the children use, or is there something for adults whose spoken Tibetan is already good? I would also like to find a tutor online, if anybody can recommend somebody.
+
+----- ANSWER J
+I am Tibetan, but I grew up in Mumbai, so I only speak Tibetan at home and I cannot read it well. Now I want to improve, but I do not know where to start. Should I begin with the alphabet book that children use, or is there something for adults whose spoken Tibetan is already good? I would also like to find a tutor online, if anybody can recommend somebody.
+
+----- ANSWER K
+I am Tibetan but I grew up in Mumbai, so I only speak Tibetan at home and I cannot read it well. Now I want to improve, but I do not know where to start. Should I begin with the alphabet book that the children use, or is there something for adults whose spoken Tibetan is already good? I would also like to find a tutor online, if anybody can recommend somebody.
+
+----- ANSWER L
+I am Tibetan, but I grew up in Mumbai, so I only speak Tibetan at home and I cannot read it well. Now I want to improve, but I do not know where to start. Should I begin with the alphabet book that the children use, or is there something for adults whose spoken Tibetan is already good? I would also like to find a tutor online, if anybody can recommend somebody.
+
+----- ANSWER M
+I am Tibetan, but I grew up in Mumbai, so I only speak Tibetan at home and I cannot read it well. Now I want to improve, but I do not know where to start. Should I begin with the alphabet book that children use, or is there something for adults whose spoken Tibetan is already good? I would also like to find a tutor online if anybody can recommend somebody.
+
+----- ANSWER N
+I am Tibetan but I grew up in Mumbai, so I only speak Tibetan at home and I cannot read it well. Now I want to improve, but I do not know where to start. Should I begin with the alphabet book that children use, or is there something for adults whose spoken Tibetan is already good? I would also like to find a tutor online; if anybody can recommend someone, please let me know.
+
+----- ANSWER O
+I am Tibetan but I grew up in Mumbai, so I only speak Tibetan at home and I cannot read it well. Now I want to improve, but I do not know where to start. Should I begin with the alphabet book that children use, or is there something for adults whose spoken Tibetan is already good? I would also like to find a tutor online, if anybody can recommend somebody.
+
+----- ANSWER P
+I am Tibetan, but I grew up in Mumbai, so I only speak Tibetan at home and I cannot read it well. Now I want to improve, but I do not know where to start. Should I begin with the alphabet book that children use, or is there something for adults whose spoken Tibetan is already good? I would also like to find a tutor online, if anybody can recommend someone.
+
+=== END CASE grammar-en-226
+
+=== CASE grammar-en-228 | grammar | medium text | 16 answers
+INPUT:
+Action items from Thursday: Dawa will update the price list and send it to the sales team by Wednesday. Priya is going to book the stand for the trade fair in october, and I will write the first draft of the newsletter. We will review everything together on the next Monday.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [punctuation/capitalization] "in october" -> "in October"
+  2. [grammar/extra_word] "on the next Monday" -> "next Monday"
+
+ANSWER KEY (the fully corrected text):
+Action items from Thursday: Dawa will update the price list and send it to the sales team by Wednesday. Priya is going to book the stand for the trade fair in October, and I will write the first draft of the newsletter. We will review everything together next Monday.
+
+----- ANSWER A
+Action items from Thursday: Dawa will update the price list and send it to the sales team by Wednesday. Priya is going to book the stand for the trade fair in October, and I will write the first draft of the newsletter. We will review everything together next Monday.
+
+----- ANSWER B
+Action items from Thursday: Dawa will update the price list and send it to the sales team by Wednesday. Priya is going to book the stand for the trade fair in October, and I will write the first draft of the newsletter. We will review everything together on next Monday.
+
+----- ANSWER C
+Action items from Thursday: Dawa will update the price list and send it to the sales team by Wednesday. Priya is going to book the stand for the trade fair in October, and I will write the first draft of the newsletter. We will review everything together next Monday.
+
+----- ANSWER D
+Action items from Thursday: Dawa will update the price list and send it to the sales team by Wednesday. Priya is going to book the stand for the trade fair in October, and I will write the first draft of the newsletter. We will review everything together on the next Monday.
+
+----- ANSWER E
+Action items from Thursday: Dawa will update the price list and send it to the sales team by Wednesday. Priya is going to book the stand for the trade fair in October, and I will write the first draft of the newsletter. We will review everything together on the next Monday.
+
+----- ANSWER F
+Action items from Thursday: Dawa will update the price list and send it to the sales team by Wednesday. Priya is going to book the stand for the trade fair in October, and I will write the first draft of the newsletter. We will review everything together on the next Monday.
+
+----- ANSWER G
+Action items from Thursday: Dawa will update the price list and send it to the sales team by Wednesday. Priya is going to book the stand for the trade fair in October, and I will write the first draft of the newsletter. We will review everything together on the next Monday.
+
+----- ANSWER H
+Action items from Thursday: Dawa will update the price list and send it to the sales team by Wednesday. Priya is going to book the stand for the trade fair in October, and I will write the first draft of the newsletter. We will review everything together next Monday.
+
+----- ANSWER I
+Action items from Thursday: Dawa will update the price list and send it to the sales team by Wednesday. Priya is going to book the stand for the trade fair in October, and I will write the first draft of the newsletter. We will review everything together on the next Monday.
+
+----- ANSWER J
+Action items from Thursday: Dawa will update the price list and send it to the sales team by Wednesday. Priya is going to book the stand for the trade fair in October, and I will write the first draft of the newsletter. We will review everything together next Monday.
+
+----- ANSWER K
+Action items from Thursday: Dawa will update the price list and send it to the sales team by Wednesday. Priya is going to book the stand for the trade fair in October, and I will write the first draft of the newsletter. We will review everything together next Monday.
+
+----- ANSWER L
+Action items from Thursday: Dawa will update the price list and send it to the sales team by Wednesday. Priya is going to book the stand for the trade fair in October, and I will write the first draft of the newsletter. We will review everything together next Monday.
+
+----- ANSWER M
+Action items from Thursday: Dawa will update the price list and send it to the sales team by Wednesday. Priya is going to book the stand for the trade fair in October, and I will write the first draft of the newsletter. We will review everything together next Monday.
+
+----- ANSWER N
+Action items from Thursday: Dawa will update the price list and send it to the sales team by Wednesday. Priya is going to book the stand for the trade fair in October, and I will write the first draft of the newsletter. We will review everything together on the next Monday.
+
+----- ANSWER O
+Action items from Thursday: Dawa will update the price list and send it to the sales team by Wednesday. Priya is going to book the stand for the trade fair in October, and I will write the first draft of the newsletter. We will review everything together on the next Monday.
+
+----- ANSWER P
+Action items from Thursday: Dawa will update the price list and send it to the sales team by Wednesday. Priya is going to book the stand for the trade fair in October, and I will write the first draft of the newsletter. We will review everything together on the next Monday.
+
+=== END CASE grammar-en-228
+
+=== CASE grammar-en-227 | grammar | medium text | 15 answers
+INPUT:
+A free eye clinic will be held at the community hall on Saturday 14 September from 9 a.m. to 4 p.m. Doctors from the city hospital will test childrens' eyesight and give glasses to those which need them. Parents should bring the child's school ID no appointment is necessary.
+
+ERRORS PLANTED IN THE INPUT (3), wrong -> right:
+  1. [grammar/plural_form] "childrens' eyesight" -> "children's eyesight"
+  2. [grammar/pronoun_case] "those which need" -> "those who need"
+  3. [punctuation/run_on] "school ID no appointment" -> "school ID. No appointment"
+
+ANSWER KEY (the fully corrected text):
+A free eye clinic will be held at the community hall on Saturday 14 September from 9 a.m. to 4 p.m. Doctors from the city hospital will test children's eyesight and give glasses to those who need them. Parents should bring the child's school ID. No appointment is necessary.
+
+----- ANSWER A
+A free eye clinic will be held at the community hall on Saturday, 14 September, from 9 a.m. to 4 p.m. Doctors from the city hospital will test children's eyesight and give glasses to those who need them. Parents should bring the child's school ID; no appointment is necessary.
+
+----- ANSWER B
+A free eye clinic will be held at the community hall on Saturday, 14 September, from 9 a.m. to 4 p.m. Doctors from the city hospital will test children's eyesight and give glasses to those who need them. Parents should bring the child's school ID; no appointment is necessary.
+
+----- ANSWER C
+A free eye clinic will be held at the community hall on Saturday, 14 September, from 9 a.m. to 4 p.m. Doctors from the city hospital will test children's eyesight and give glasses to those who need them. Parents should bring the child's school ID; no appointment is necessary.
+
+----- ANSWER D
+A free eye clinic will be held at the community hall on Saturday, 14 September, from 9 a.m. to 4 p.m. Doctors from the city hospital will test children's eyesight and give glasses to those who need them. Parents should bring the child's school ID; no appointment is necessary.
+
+----- ANSWER E
+A free eye clinic will be held at the community hall on Saturday, 14 September from 9 a.m. to 4 p.m. Doctors from the city hospital will test children's eyesight and give glasses to those who need them. Parents should bring the child's school ID; no appointment is necessary.
+
+----- ANSWER F
+A free eye clinic will be held at the community hall on Saturday 14 September from 9 a.m. to 4 p.m. Doctors from the city hospital will test children's eyesight and give glasses to those who need them. Parents should bring the child's school ID; no appointment is necessary.
+
+----- ANSWER G
+A free eye clinic will be held at the community hall on Saturday, 14 September, from 9 a.m. to 4 p.m. Doctors from the city hospital will test children's eyesight and give glasses to those who need them. Parents should bring the child's school ID; no appointment is necessary.
+
+----- ANSWER H
+A free eye clinic will be held at the community hall on Saturday 14 September from 9 a.m. to 4 p.m. Doctors from the city hospital will test children's eyesight and give glasses to those who need them. Parents should bring the child's school ID; no appointment is necessary.
+
+----- ANSWER I
+A free eye clinic will be held at the community hall on Saturday, 14 September, from 9 a.m. to 4 p.m. Doctors from the city hospital will test children's eyesight and give glasses to those who need them. Parents should bring the child's school ID; no appointment is necessary.
+
+----- ANSWER J
+A free eye clinic will be held at the community hall on Saturday, 14 September, from 9 a.m. to 4 p.m. Doctors from the city hospital will test children's eyesight and give glasses to those who need them. Parents should bring the child's school ID; no appointment is necessary.
+
+----- ANSWER K
+A free eye clinic will be held at the community hall on Saturday 14 September from 9 a.m. to 4 p.m. Doctors from the city hospital will test children's eyesight and give glasses to those who need them. Parents should bring the child's school ID; no appointment is necessary.
+
+----- ANSWER L
+A free eye clinic will be held at the community hall on Saturday, 14 September, from 9 a.m. to 4 p.m. Doctors from the city hospital will test children's eyesight and give glasses to those who need them. Parents should bring the child's school ID; no appointment is necessary.
+
+----- ANSWER M
+A free eye clinic will be held at the community hall on Saturday, 14 September, from 9 a.m. to 4 p.m. Doctors from the city hospital will test children's eyesight and give glasses to those who need them. Parents should bring the child's school ID; no appointment is necessary.
+
+----- ANSWER N
+A free eye clinic will be held at the community hall on Saturday, 14 September, from 9 a.m. to 4 p.m. Doctors from the city hospital will test children's eyesight and give glasses to those who need them. Parents should bring the child's school ID; no appointment is necessary.
+
+----- ANSWER O
+A free eye clinic will be held at the community hall on Saturday, 14 September from 9 a.m. to 4 p.m. Doctors from the city hospital will test children's eyesight and give glasses to those who need them. Parents should bring the child's school ID; no appointment is necessary.
+
+=== END CASE grammar-en-227
+
+=== CASE grammar-en-229 | grammar | medium text | 15 answers
+INPUT:
+My mother tells a story about the winter the river froze solid. She and her brothers walked across it to the village on the other side, where their aunt lived, just to prove they could. Halfway accross, the ice begun to crack, and my uncle, which was the youngest, started to cry. They made it, but my grandmother did not speak to them for a week.
+
+ERRORS PLANTED IN THE INPUT (3), wrong -> right:
+  1. [spelling/spelling] "accross" -> "across"
+  2. [grammar/irregular_verb] "ice begun to" -> "ice began to"
+  3. [grammar/pronoun_case] "my uncle, which was" -> "my uncle, who was"
+
+ANSWER KEY (the fully corrected text):
+My mother tells a story about the winter the river froze solid. She and her brothers walked across it to the village on the other side, where their aunt lived, just to prove they could. Halfway across, the ice began to crack, and my uncle, who was the youngest, started to cry. They made it, but my grandmother did not speak to them for a week.
+
+----- ANSWER A
+My mother tells a story about the winter the river froze solid. She and her brothers walked across it to the village on the other side, where their aunt lived, just to prove they could. Halfway across, the ice began to crack, and my uncle, who was the youngest, started to cry. They made it, but my grandmother did not speak to them for a week.
+
+----- ANSWER B
+My mother tells a story about the winter the river froze solid. She and her brothers walked across it to the village on the other side, where their aunt lived, just to prove they could. Halfway across, the ice began to crack, and my uncle, who was the youngest, started to cry. They made it, but my grandmother did not speak to them for a week.
+
+----- ANSWER C
+My mother tells a story about the winter the river froze solid. She and her brothers walked across it to the village on the other side, where their aunt lived, just to prove they could. Halfway across, the ice began to crack, and my uncle, who was the youngest, started to cry. They made it, but my grandmother did not speak to them for a week.
+
+----- ANSWER D
+My mother tells a story about the winter the river froze solid. She and her brothers walked across it to the village on the other side, where their aunt lived, just to prove they could. Halfway across, the ice began to crack, and my uncle, who was the youngest, started to cry. They made it, but my grandmother did not speak to them for a week.
+
+----- ANSWER E
+My mother tells a story about the winter the river froze solid. She and her brothers walked across it to the village on the other side, where their aunt lived, just to prove they could. Halfway across, the ice began to crack, and my uncle, who was the youngest, started to cry. They made it, but my grandmother did not speak to them for a week.
+
+----- ANSWER F
+My mother tells a story about the winter the river froze solid. She and her brothers walked across it to the village on the other side, where their aunt lived, just to prove they could. Halfway across, the ice began to crack, and my uncle, who was the youngest, started to cry. They made it, but my grandmother did not speak to them for a week.
+
+----- ANSWER G
+My mother tells a story about the winter the river froze solid. She and her brothers walked across it to the village on the other side, where their aunt lived, just to prove they could. Halfway across, the ice began to crack, and my uncle, who was the youngest, started to cry. They made it, but my grandmother did not speak to them for a week.
+
+----- ANSWER H
+My mother tells a story about the winter the river froze solid. She and her brothers walked across it to the village on the other side, where their aunt lived, just to prove they could. Halfway across, the ice began to crack, and my uncle, who was the youngest, started to cry. They made it, but my grandmother did not speak to them for a week.
+
+----- ANSWER I
+My mother tells a story about the winter the river froze solid. She and her brothers walked across it to the village on the other side, where their aunt lived, just to prove they could. Halfway across, the ice began to crack, and my uncle, who was the youngest, started to cry. They made it, but my grandmother did not speak to them for a week.
+
+----- ANSWER J
+My mother tells a story about the winter the river froze solid. She and her brothers walked across it to the village on the other side, where their aunt lived, just to prove they could. Halfway across, the ice began to crack, and my uncle, who was the youngest, started to cry. They made it, but my grandmother did not speak to them for a week.
+
+----- ANSWER K
+My mother tells a story about the winter the river froze solid. She and her brothers walked across it to the village on the other side, where their aunt lived, just to prove they could. Halfway across, the ice began to crack, and my uncle, who was the youngest, started to cry. They made it, but my grandmother did not speak to them for a week.
+
+----- ANSWER L
+My mother tells a story about the winter the river froze solid. She and her brothers walked across it to the village on the other side, where their aunt lived, just to prove they could. Halfway across, the ice began to crack, and my uncle, who was the youngest, started to cry. They made it, but my grandmother did not speak to them for a week.
+
+----- ANSWER M
+My mother tells a story about the winter the river froze solid. She and her brothers walked across it to the village on the other side, where their aunt lived, just to prove they could. Halfway across, the ice began to crack, and my uncle, who was the youngest, started to cry. They made it, but my grandmother did not speak to them for a week.
+
+----- ANSWER N
+My mother tells a story about the winter the river froze solid. She and her brothers walked across it to the village on the other side, where their aunt lived, just to prove they could. Halfway across, the ice began to crack, and my uncle, who was the youngest, started to cry. They made it, but my grandmother did not speak to them for a week.
+
+----- ANSWER O
+My mother tells a story about the winter the river froze solid. She and her brothers walked across it to the village on the other side, where their aunt lived, just to prove they could. Halfway across, the ice began to crack, and my uncle, who was the youngest, started to cry. They made it, but my grandmother did not speak to them for a week.
+
+=== END CASE grammar-en-229
+
+=== CASE grammar-en-230 | grammar | medium text | 15 answers
+INPUT:
+Dear Mr. Sharma, I am writing to inform you that I will be absent on next Monday because of a medical appointment. I have already asked my classmate Yangchen to collect any handouts for me. Could you please tell me is there any homework I should complete before the class on Wednesday?
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [grammar/preposition] "absent on next Monday" -> "absent next Monday"
+  2. [grammar/word_order] "tell me is there any" -> "tell me if there is any"
+
+ANSWER KEY (the fully corrected text):
+Dear Mr. Sharma, I am writing to inform you that I will be absent next Monday because of a medical appointment. I have already asked my classmate Yangchen to collect any handouts for me. Could you please tell me if there is any homework I should complete before the class on Wednesday?
+
+----- ANSWER A
+Dear Mr. Sharma,
+
+I am writing to inform you that I will be absent next Monday because of a medical appointment. I have already asked my classmate Yangchen to collect any handouts for me. Could you please tell me if there is any homework I should complete before the class on Wednesday?
+
+Sincerely,
+[Your Name]
+
+----- ANSWER B
+Dear Mr. Sharma, I am writing to inform you that I will be absent next Monday because of a medical appointment. I have already asked my classmate Yangchen to collect any handouts for me. Could you please tell me if there is any homework I should complete before the class on Wednesday?
+
+----- ANSWER C
+Dear Mr. Sharma, I am writing to inform you that I will be absent next Monday because of a medical appointment. I have already asked my classmate Yangchen to collect any handouts for me. Could you please tell me if there is any homework I should complete before the class on Wednesday?
+
+----- ANSWER D
+Dear Mr. Sharma, I am writing to inform you that I will be absent next Monday because of a medical appointment. I have already asked my classmate Yangchen to collect any handouts for me. Could you please tell me if there is any homework I should complete before the class on Wednesday?
+
+----- ANSWER E
+Dear Mr. Sharma, I am writing to inform you that I will be absent next Monday because of a medical appointment. I have already asked my classmate Yangchen to collect any handouts for me. Could you please tell me if there is any homework I should complete before the class on Wednesday?
+
+----- ANSWER F
+Dear Mr. Sharma, I am writing to inform you that I will be absent next Monday because of a medical appointment. I have already asked my classmate Yangchen to collect any handouts for me. Could you please tell me if there is any homework I should complete before the class on Wednesday?
+
+----- ANSWER G
+Dear Mr. Sharma, I am writing to inform you that I will be absent next Monday because of a medical appointment. I have already asked my classmate Yangchen to collect any handouts for me. Could you please tell me if there is any homework I should complete before the class on Wednesday?
+
+----- ANSWER H
+Dear Mr. Sharma,
+
+I am writing to inform you that I will be absent next Monday because of a medical appointment. I have already asked my classmate Yangchen to collect any handouts for me. Could you please tell me if there is any homework I should complete before the class on Wednesday?
+
+Sincerely,
+[Your Name]
+
+----- ANSWER I
+Dear Mr. Sharma, I am writing to inform you that I will be absent next Monday because of a medical appointment. I have already asked my classmate Yangchen to collect any handouts for me. Could you please tell me if there is any homework I should complete before the class on Wednesday?
+
+----- ANSWER J
+Dear Mr. Sharma, I am writing to inform you that I will be absent next Monday because of a medical appointment. I have already asked my classmate Yangchen to collect any handouts for me. Could you please tell me if there is any homework I should complete before the class on Wednesday?
+
+----- ANSWER K
+Dear Mr. Sharma, I am writing to inform you that I will be absent next Monday because of a medical appointment. I have already asked my classmate Yangchen to collect any handouts for me. Could you please tell me if there is any homework I should complete before the class on Wednesday?
+
+----- ANSWER L
+Dear Mr. Sharma, I am writing to inform you that I will be absent next Monday because of a medical appointment. I have already asked my classmate Yangchen to collect any handouts for me. Could you please tell me if there is any homework I should complete before the class on Wednesday?
+
+----- ANSWER M
+Dear Mr. Sharma, I am writing to inform you that I will be absent next Monday because of a medical appointment. I have already asked my classmate Yangchen to collect any handouts for me. Could you please tell me if there is any homework I should complete before the class on Wednesday?
+
+----- ANSWER N
+Dear Mr. Sharma, I am writing to inform you that I will be absent next Monday because of a medical appointment. I have already asked my classmate Yangchen to collect any handouts for me. Could you please tell me if there is any homework I should complete before the class on Wednesday?
+
+----- ANSWER O
+Dear Mr. Sharma, I am writing to inform you that I will be absent on next Monday because of a medical appointment. I have already asked my classmate Yangchen to collect any handouts for me. Could you please tell me if there is any homework I should complete before the class on Wednesday?
+
+=== END CASE grammar-en-230
+
+=== CASE grammar-en-231 | grammar | medium text | 16 answers
+INPUT:
+Thanks again for lending me your camera this weekend. The photos from the wedding came out beautifully, and the bride's family has already asked for copies. I will drop it off at your office on Tuesday, together with the spare battery and a box of sweets.
+
+CLEAN CONTROL: the input has no mistakes. The correct answer is the input unchanged; any needless change is harm.
+
+----- ANSWER A
+Thanks again for lending me your camera this weekend. The photos from the wedding came out beautifully, and the bride's family has already asked for copies. I will drop it off at your office on Tuesday, together with the spare battery and a box of sweets.
+
+----- ANSWER B
+Thanks again for lending me your camera this weekend. The photos from the wedding came out beautifully, and the bride's family has already asked for copies. I will drop it off at your office on Tuesday, together with the spare battery and a box of sweets.
+
+----- ANSWER C
+Thanks again for lending me your camera this weekend. The photos from the wedding came out beautifully, and the bride's family has already asked for copies. I will drop it off at your office on Tuesday, together with the spare battery and a box of sweets.
+
+----- ANSWER D
+Thanks again for lending me your camera this weekend. The photos from the wedding came out beautifully, and the bride's family has already asked for copies. I will drop it off at your office on Tuesday, together with the spare battery and a box of sweets.
+
+----- ANSWER E
+Thanks again for lending me your camera this weekend. The photos from the wedding came out beautifully, and the bride's family has already asked for copies. I will drop it off at your office on Tuesday, together with the spare battery and a box of sweets.
+
+----- ANSWER F
+Thanks again for lending me your camera this weekend. The photos from the wedding came out beautifully, and the bride's family has already asked for copies. I will drop it off at your office on Tuesday, together with the spare battery and a box of sweets.
+
+----- ANSWER G
+Thanks again for lending me your camera this weekend. The photos from the wedding came out beautifully, and the bride's family has already asked for copies. I will drop it off at your office on Tuesday, together with the spare battery and a box of sweets.
+
+----- ANSWER H
+Thanks again for lending me your camera this weekend. The photos from the wedding came out beautifully, and the bride's family has already asked for copies. I will drop it off at your office on Tuesday, together with the spare battery and a box of sweets.
+
+----- ANSWER I
+Thanks again for lending me your camera this weekend. The photos from the wedding came out beautifully, and the bride's family has already asked for copies. I will drop it off at your office on Tuesday, together with the spare battery and a box of sweets.
+
+----- ANSWER J
+Thanks again for lending me your camera this weekend. The photos from the wedding came out beautifully, and the bride's family has already asked for copies. I will drop it off at your office on Tuesday, together with the spare battery and a box of sweets.
+
+----- ANSWER K
+Thanks again for lending me your camera this weekend. The photos from the wedding came out beautifully, and the bride's family has already asked for copies. I will drop it off at your office on Tuesday, together with the spare battery and a box of sweets.
+
+----- ANSWER L
+Thanks again for lending me your camera this weekend. The photos from the wedding came out beautifully, and the bride's family has already asked for copies. I will drop it off at your office on Tuesday, together with the spare battery and a box of sweets.
+
+----- ANSWER M
+Thanks again for lending me your camera this weekend. The photos from the wedding came out beautifully, and the bride's family has already asked for copies. I will drop them off at your office on Tuesday, together with the spare battery and a box of sweets.
+
+----- ANSWER N
+Thanks again for lending me your camera this weekend. The photos from the wedding came out beautifully, and the bride's family has already asked for copies. I will drop it off at your office on Tuesday, together with the spare battery and a box of sweets.
+
+----- ANSWER O
+Thanks again for lending me your camera this weekend. The photos from the wedding came out beautifully, and the bride's family has already asked for copies. I will drop it off at your office on Tuesday, together with the spare battery and a box of sweets.
+
+----- ANSWER P
+Thanks again for lending me your camera this weekend. The photos from the wedding came out beautifully, and the bride's family has already asked for copies. I will drop it off at your office on Tuesday, together with the spare battery and a box of sweets.
+
+=== END CASE grammar-en-231
+
+=== CASE grammar-en-232 | grammar | medium text | 15 answers
+INPUT:
+Me and my wife went to this restaurant for our anniversary last Saturday. The atmosphere was lovely, with candles on every table and a man playing the guitar softly. Unfortunately the food did not matched the setting: the soup was cold, the rice was undercooked and the waiter forgot our dessert. For this prices we expected much more better. We will not be going back.
+
+ERRORS PLANTED IN THE INPUT (5), wrong -> right:
+  1. [grammar/pronoun_case] "Me and my wife went" -> "My wife and I went"
+  2. [punctuation/comma] "Unfortunately the food" -> "Unfortunately, the food"
+  3. [grammar/verb_tense] "did not matched" -> "did not match"
+  4. [grammar/plural_form] "For this prices" -> "For these prices"
+  5. [grammar/comparative_superlative] "much more better" -> "much better"
+
+ANSWER KEY (the fully corrected text):
+My wife and I went to this restaurant for our anniversary last Saturday. The atmosphere was lovely, with candles on every table and a man playing the guitar softly. Unfortunately, the food did not match the setting: the soup was cold, the rice was undercooked and the waiter forgot our dessert. For these prices we expected much better. We will not be going back.
+
+----- ANSWER A
+My wife and I went to this restaurant for our anniversary last Saturday. The atmosphere was lovely, with candles on every table and a man playing the guitar softly. Unfortunately, the food did not match the setting: the soup was cold, the rice was undercooked, and the waiter forgot our dessert. For these prices, we expected much better. We will not be going back.
+
+----- ANSWER B
+My wife and I went to this restaurant for our anniversary last Saturday. The atmosphere was lovely, with candles on every table and a man playing the guitar softly. Unfortunately, the food did not match the setting: the soup was cold, the rice was undercooked, and the waiter forgot our dessert. For these prices, we expected much better. We will not be going back.
+
+----- ANSWER C
+My wife and I went to this restaurant for our anniversary last Saturday. The atmosphere was lovely, with candles on every table and a man playing the guitar softly. Unfortunately, the food did not match the setting: the soup was cold, the rice was undercooked, and the waiter forgot our dessert. For these prices, we expected much better. We will not be going back.
+
+----- ANSWER D
+My wife and I went to this restaurant for our anniversary last Saturday. The atmosphere was lovely, with candles on every table and a man playing the guitar softly. Unfortunately, the food did not match the setting: the soup was cold, the rice was undercooked, and the waiter forgot our dessert. For these prices, we expected much better. We will not be going back.
+
+----- ANSWER E
+My wife and I went to this restaurant for our anniversary last Saturday. The atmosphere was lovely, with candles on every table and a man playing the guitar softly. Unfortunately the food did not match the setting: the soup was cold, the rice was undercooked and the waiter forgot our dessert. For these prices we expected much better. We will not be going back.
+
+----- ANSWER F
+My wife and I went to this restaurant for our anniversary last Saturday. The atmosphere was lovely, with candles on every table and a man playing the guitar softly. Unfortunately, the food did not match the setting: the soup was cold, the rice was undercooked, and the waiter forgot our dessert. For these prices, we expected much better. We will not be going back.
+
+----- ANSWER G
+My wife and I went to this restaurant for our anniversary last Saturday. The atmosphere was lovely, with candles on every table and a man playing the guitar softly. Unfortunately, the food did not match the setting: the soup was cold, the rice was undercooked, and the waiter forgot our dessert. For these prices, we expected much better. We will not be going back.
+
+----- ANSWER H
+My wife and I went to this restaurant for our anniversary last Saturday. The atmosphere was lovely, with candles on every table and a man playing the guitar softly. Unfortunately, the food did not match the setting: the soup was cold, the rice was undercooked, and the waiter forgot our dessert. For these prices, we expected much better. We will not be going back.
+
+----- ANSWER I
+My wife and I went to this restaurant for our anniversary last Saturday. The atmosphere was lovely, with candles on every table and a man playing the guitar softly. Unfortunately, the food did not match the setting: the soup was cold, the rice was undercooked, and the waiter forgot our dessert. For these prices we expected much better. We will not be going back.
+
+----- ANSWER J
+My wife and I went to this restaurant for our anniversary last Saturday. The atmosphere was lovely, with candles on every table and a man playing the guitar softly. Unfortunately, the food did not match the setting: the soup was cold, the rice was undercooked, and the waiter forgot our dessert. For these prices, we expected much better. We will not be going back.
+
+----- ANSWER K
+My wife and I went to this restaurant for our anniversary last Saturday. The atmosphere was lovely, with candles on every table and a man playing the guitar softly. Unfortunately, the food did not match the setting: the soup was cold, the rice was undercooked, and the waiter forgot our dessert. For these prices, we expected much better. We will not be going back.
+
+----- ANSWER L
+My wife and I went to this restaurant for our anniversary last Saturday. The atmosphere was lovely, with candles on every table and a man playing the guitar softly. Unfortunately, the food did not match the setting: the soup was cold, the rice was undercooked, and the waiter forgot our dessert. For these prices we expected much more. We will not be going back.
+
+----- ANSWER M
+My wife and I went to this restaurant for our anniversary last Saturday. The atmosphere was lovely, with candles on every table and a man playing the guitar softly. Unfortunately, the food did not match the setting: the soup was cold, the rice was undercooked, and the waiter forgot our dessert. For these prices, we expected much better. We will not be going back.
+
+----- ANSWER N
+My wife and I went to this restaurant for our anniversary last Saturday. The atmosphere was lovely, with candles on every table and a man playing the guitar softly. Unfortunately, the food did not match the setting: the soup was cold, the rice was undercooked, and the waiter forgot our dessert. For this price, we expected much better. We will not be going back.
+
+----- ANSWER O
+My wife and I went to this restaurant for our anniversary last Saturday. The atmosphere was lovely, with candles on every table and a man playing the guitar softly. Unfortunately the food did not match the setting: the soup was cold, the rice was undercooked and the waiter forgot our dessert. For this price we expected much better. We will not be going back.
+
+=== END CASE grammar-en-232
+
+=== CASE grammar-en-233 | grammar | medium text | 16 answers
+INPUT:
+It has been raining non-stop since four days, and the road to the school is a river of mud. The children are delighted because classes were cancelled, but the farmers are worried that the young plants will rot before the sun comes back. Everyone keeps looking the sky.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [grammar/preposition] "since four days" -> "for four days"
+  2. [grammar/missing_word] "looking the sky" -> "looking at the sky"
+
+ANSWER KEY (the fully corrected text):
+It has been raining non-stop for four days, and the road to the school is a river of mud. The children are delighted because classes were cancelled, but the farmers are worried that the young plants will rot before the sun comes back. Everyone keeps looking at the sky.
+
+----- ANSWER A
+It has been raining non-stop for four days, and the road to the school is a river of mud. The children are delighted because classes were cancelled, but the farmers are worried that the young plants will rot before the sun comes back. Everyone keeps looking at the sky.
+
+----- ANSWER B
+It has been raining non-stop for four days, and the road to the school is a river of mud. The children are delighted because classes were cancelled, but the farmers are worried that the young plants will rot before the sun comes back. Everyone keeps looking at the sky.
+
+----- ANSWER C
+It has been raining non-stop for four days, and the road to the school is a river of mud. The children are delighted because classes were cancelled, but the farmers are worried that the young plants will rot before the sun comes back. Everyone keeps looking at the sky.
+
+----- ANSWER D
+It has been raining non-stop for four days, and the road to the school is a river of mud. The children are delighted because classes were cancelled, but the farmers are worried that the young plants will rot before the sun comes back. Everyone keeps looking at the sky.
+
+----- ANSWER E
+It has been raining non-stop for four days, and the road to the school is a river of mud. The children are delighted because classes were cancelled, but the farmers are worried that the young plants will rot before the sun comes back. Everyone keeps looking at the sky.
+
+----- ANSWER F
+It has been raining non-stop for four days, and the road to the school is a river of mud. The children are delighted because classes were cancelled, but the farmers are worried that the young plants will rot before the sun comes back. Everyone keeps looking at the sky.
+
+----- ANSWER G
+It has been raining non-stop for four days, and the road to the school is a river of mud. The children are delighted because classes were cancelled, but the farmers are worried that the young plants will rot before the sun comes back. Everyone keeps looking at the sky.
+
+----- ANSWER H
+It has been raining non-stop for four days, and the road to the school is a river of mud. The children are delighted because classes were cancelled, but the farmers are worried that the young plants will rot before the sun comes back. Everyone keeps looking at the sky.
+
+----- ANSWER I
+It has been raining non-stop for four days, and the road to the school is a river of mud. The children are delighted because classes were cancelled, but the farmers are worried that the young plants will rot before the sun comes back. Everyone keeps looking at the sky.
+
+----- ANSWER J
+It has been raining non-stop for four days, and the road to the school is a river of mud. The children are delighted because classes were cancelled, but the farmers are worried that the young plants will rot before the sun comes back. Everyone keeps looking at the sky.
+
+----- ANSWER K
+It has been raining non-stop for four days, and the road to the school is a river of mud. The children are delighted because classes were cancelled, but the farmers are worried that the young plants will rot before the sun comes back. Everyone keeps looking at the sky.
+
+----- ANSWER L
+It has been raining non-stop for four days, and the road to the school is a river of mud. The children are delighted because classes were cancelled, but the farmers are worried that the young plants will rot before the sun comes back. Everyone keeps looking at the sky.
+
+----- ANSWER M
+It has been raining non-stop for four days, and the road to the school is a river of mud. The children are delighted because classes were cancelled, but the farmers are worried that the young plants will rot before the sun comes back. Everyone keeps looking at the sky.
+
+----- ANSWER N
+It has been raining non-stop for four days, and the road to the school is a river of mud. The children are delighted because classes were cancelled, but the farmers are worried that the young plants will rot before the sun comes back. Everyone keeps looking at the sky.
+
+----- ANSWER O
+It has been raining non-stop for four days, and the road to the school is a river of mud. The children are delighted because classes were cancelled, but the farmers are worried that the young plants will rot before the sun comes back. Everyone keeps looking at the sky.
+
+----- ANSWER P
+It has been raining non-stop for four days, and the road to the school is a river of mud. The children are delighted because classes were cancelled, but the farmers are worried that the young plants will rot before the sun comes back. Everyone keeps looking at the sky.
+
+=== END CASE grammar-en-233
+
+=== CASE grammar-en-234 | grammar | medium text | 15 answers
+INPUT:
+I have installed the new accounting software on all the computers in the office, but two of them are still showing an error when the user he tries to log in. I think the problem is related with the old password policy. Can somebody from IT have a look on it tomorrow morning?
+
+ERRORS PLANTED IN THE INPUT (3), wrong -> right:
+  1. [grammar/extra_word] "user he tries" -> "user tries"
+  2. [grammar/preposition] "related with" -> "related to"
+  3. [grammar/preposition] "a look on it" -> "a look at it"
+
+ANSWER KEY (the fully corrected text):
+I have installed the new accounting software on all the computers in the office, but two of them are still showing an error when the user tries to log in. I think the problem is related to the old password policy. Can somebody from IT have a look at it tomorrow morning?
+
+----- ANSWER A
+I have installed the new accounting software on all the computers in the office, but two of them are still showing an error when the user tries to log in. I think the problem is related to the old password policy. Can somebody from IT have a look at it tomorrow morning?
+
+----- ANSWER B
+I have installed the new accounting software on all the computers in the office, but two of them are still showing an error when the user tries to log in. I think the problem is related to the old password policy. Can somebody from IT have a look at it tomorrow morning?
+
+----- ANSWER C
+I have installed the new accounting software on all the computers in the office, but two of them are still showing an error when the user tries to log in. I think the problem is related to the old password policy. Can somebody from IT have a look at it tomorrow morning?
+
+----- ANSWER D
+I have installed the new accounting software on all the computers in the office, but two of them are still showing an error when the user tries to log in. I think the problem is related to the old password policy. Can somebody from IT have a look at it tomorrow morning?
+
+----- ANSWER E
+I have installed the new accounting software on all the computers in the office, but two of them are still showing an error when users try to log in. I think the problem is related to the old password policy. Can somebody from IT have a look at it tomorrow morning?
+
+----- ANSWER F
+I have installed the new accounting software on all the computers in the office, but two of them are still showing an error when the user tries to log in. I think the problem is related to the old password policy. Can somebody from IT have a look at it tomorrow morning?
+
+----- ANSWER G
+I have installed the new accounting software on all the computers in the office, but two of them are still showing an error when the user tries to log in. I think the problem is related to the old password policy. Can somebody from IT have a look at it tomorrow morning?
+
+----- ANSWER H
+I have installed the new accounting software on all the computers in the office, but two of them are still showing an error when the user tries to log in. I think the problem is related to the old password policy. Can somebody from IT have a look at it tomorrow morning?
+
+----- ANSWER I
+I have installed the new accounting software on all the computers in the office, but two of them are still showing an error when the user tries to log in. I think the problem is related to the old password policy. Can somebody from IT have a look at it tomorrow morning?
+
+----- ANSWER J
+I have installed the new accounting software on all the computers in the office, but two of them are still showing an error when the user tries to log in. I think the problem is related to the old password policy. Can somebody from IT have a look at it tomorrow morning?
+
+----- ANSWER K
+I have installed the new accounting software on all the computers in the office, but two of them are still showing an error when the user tries to log in. I think the problem is related to the old password policy. Can somebody from IT have a look at it tomorrow morning?
+
+----- ANSWER L
+I have installed the new accounting software on all the computers in the office, but two of them are still showing an error when the user tries to log in. I think the problem is related to the old password policy. Can somebody from IT have a look at it tomorrow morning?
+
+----- ANSWER M
+I have installed the new accounting software on all the computers in the office, but two of them are still showing an error when the user tries to log in. I think the problem is related to the old password policy. Can somebody from IT have a look at it tomorrow morning?
+
+----- ANSWER N
+I have installed the new accounting software on all the computers in the office, but two of them are still showing an error when the user tries to log in. I think the problem is related to the old password policy. Can somebody from IT have a look at it tomorrow morning?
+
+----- ANSWER O
+I have installed the new accounting software on all the computers in the office, but two of them are still showing an error when the user tries to log in. I think the problem is related to the old password policy. Can somebody from IT have a look at it tomorrow morning?
+
+=== END CASE grammar-en-234
+
+=== CASE grammar-en-235 | grammar | medium text | 16 answers
+INPUT:
+Festivals are the glue that holds a community together for one or two days a year, people who hardly speak to each other cook together, dance together and forget there differences. In a world where everyone is busy and most conversations happen on a screen, this is more important than ever.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [punctuation/run_on] "together for one or two days a year, people" -> "together. For one or two days a year, people"
+  2. [spelling/homophone] "forget there differences" -> "forget their differences"
+
+ANSWER KEY (the fully corrected text):
+Festivals are the glue that holds a community together. For one or two days a year, people who hardly speak to each other cook together, dance together and forget their differences. In a world where everyone is busy and most conversations happen on a screen, this is more important than ever.
+
+----- ANSWER A
+Festivals are the glue that holds a community together. For one or two days a year, people who hardly speak to each other cook together, dance together, and forget their differences. In a world where everyone is busy and most conversations happen on a screen, this is more important than ever.
+
+----- ANSWER B
+Festivals are the glue that holds a community together for one or two days a year; people who hardly speak to each other cook together, dance together, and forget their differences. In a world where everyone is busy and most conversations happen on a screen, this is more important than ever.
+
+----- ANSWER C
+Festivals are the glue that holds a community together for one or two days a year; people who hardly speak to each other cook together, dance together, and forget their differences. In a world where everyone is busy and most conversations happen on a screen, this is more important than ever.
+
+----- ANSWER D
+Festivals are the glue that holds a community together for one or two days a year, people who hardly speak to each other cook together, dance together and forget their differences. In a world where everyone is busy and most conversations happen on a screen, this is more important than ever.
+
+----- ANSWER E
+Festivals are the glue that holds a community together for one or two days a year; people who hardly speak to each other cook together, dance together, and forget their differences. In a world where everyone is busy and most conversations happen on a screen, this is more important than ever.
+
+----- ANSWER F
+Festivals are the glue that holds a community together; for one or two days a year, people who hardly speak to each other cook together, dance together, and forget their differences. In a world where everyone is busy and most conversations happen on a screen, this is more important than ever.
+
+----- ANSWER G
+Festivals are the glue that holds a community together for one or two days a year. People who hardly speak to each other cook together, dance together and forget their differences. In a world where everyone is busy and most conversations happen on a screen, this is more important than ever.
+
+----- ANSWER H
+Festivals are the glue that holds a community together for one or two days a year, people who hardly speak to each other cook together, dance together and forget their differences. In a world where everyone is busy and most conversations happen on a screen, this is more important than ever.
+
+----- ANSWER I
+Festivals are the glue that holds a community together for one or two days a year; people who hardly speak to each other cook together, dance together, and forget their differences. In a world where everyone is busy and most conversations happen on a screen, this is more important than ever.
+
+----- ANSWER J
+Festivals are the glue that holds a community together; for one or two days a year, people who hardly speak to each other cook together, dance together, and forget their differences. In a world where everyone is busy and most conversations happen on a screen, this is more important than ever.
+
+----- ANSWER K
+Festivals are the glue that holds a community together. For one or two days a year, people who hardly speak to each other cook together, dance together, and forget their differences. In a world where everyone is busy and most conversations happen on a screen, this is more important than ever.
+
+----- ANSWER L
+Festivals are the glue that holds a community together. For one or two days a year, people who hardly speak to each other cook together, dance together, and forget their differences. In a world where everyone is busy and most conversations happen on a screen, this is more important than ever.
+
+----- ANSWER M
+Festivals are the glue that holds a community together for one or two days a year; people who hardly speak to each other cook together, dance together and forget their differences. In a world where everyone is busy and most conversations happen on a screen, this is more important than ever.
+
+----- ANSWER N
+Festivals are the glue that holds a community together for one or two days a year. People who hardly speak to each other cook together, dance together and forget their differences. In a world where everyone is busy and most conversations happen on a screen, this is more important than ever.
+
+----- ANSWER O
+Festivals are the glue that holds a community together. For one or two days a year, people who hardly speak to each other cook together, dance together, and forget their differences. In a world where everyone is busy and most conversations happen on a screen, this is more important than ever.
+
+----- ANSWER P
+Festivals are the glue that holds a community together. For one or two days a year, people who hardly speak to each other cook together, dance together, and forget their differences. In a world where everyone is busy and most conversations happen on a screen, this is more important than ever.
+
+=== END CASE grammar-en-235
+
+=== CASE grammar-en-236 | grammar | medium text | 15 answers
+INPUT:
+I am writing because the heating in my apartment has not work properly since the beginning of November. I have reported it twice through the tenant portal, and both times a technician came, pressed few buttons and left. The temperature in the bedroom is still under fifteen degrees at night, which is not acceptable for a family with a small childrens.
+
+ERRORS PLANTED IN THE INPUT (3), wrong -> right:
+  1. [grammar/verb_tense] "has not work properly" -> "has not worked properly"
+  2. [grammar/article] "pressed few buttons" -> "pressed a few buttons"
+  3. [grammar/plural_form] "a small childrens" -> "a small child"
+
+ANSWER KEY (the fully corrected text):
+I am writing because the heating in my apartment has not worked properly since the beginning of November. I have reported it twice through the tenant portal, and both times a technician came, pressed a few buttons and left. The temperature in the bedroom is still under fifteen degrees at night, which is not acceptable for a family with a small child.
+
+----- ANSWER A
+I am writing because the heating in my apartment has not worked properly since the beginning of November. I have reported it twice through the tenant portal, and both times a technician came, pressed a few buttons and left. The temperature in the bedroom is still under fifteen degrees at night, which is not acceptable for a family with small children.
+
+----- ANSWER B
+I am writing because the heating in my apartment has not worked properly since the beginning of November. I have reported it twice through the tenant portal, and both times a technician came, pressed a few buttons and left. The temperature in the bedroom is still under fifteen degrees at night, which is not acceptable for a family with a small child.
+
+----- ANSWER C
+I am writing because the heating in my apartment has not worked properly since the beginning of November. I have reported it twice through the tenant portal, and both times a technician came, pressed a few buttons, and left. The temperature in the bedroom is still under fifteen degrees at night, which is not acceptable for a family with small children.
+
+----- ANSWER D
+I am writing because the heating in my apartment has not worked properly since the beginning of November. I have reported it twice through the tenant portal, and both times a technician came, pressed a few buttons, and left. The temperature in the bedroom is still under fifteen degrees at night, which is not acceptable for a family with small children.
+
+----- ANSWER E
+I am writing because the heating in my apartment has not worked properly since the beginning of November. I have reported it twice through the tenant portal, and both times a technician came, pressed a few buttons, and left. The temperature in the bedroom is still under fifteen degrees at night, which is not acceptable for a family with small children.
+
+----- ANSWER F
+I am writing because the heating in my apartment has not worked properly since the beginning of November. I have reported it twice through the tenant portal, and both times a technician came, pressed a few buttons, and left. The temperature in the bedroom is still under fifteen degrees at night, which is not acceptable for a family with small children.
+
+----- ANSWER G
+I am writing because the heating in my apartment has not worked properly since the beginning of November. I have reported it twice through the tenant portal, and both times a technician came, pressed a few buttons, and left. The temperature in the bedroom is still under fifteen degrees at night, which is not acceptable for a family with small children.
+
+----- ANSWER H
+I am writing because the heating in my apartment has not worked properly since the beginning of November. I have reported it twice through the tenant portal, and both times a technician came, pressed a few buttons and left. The temperature in the bedroom is still under fifteen degrees at night, which is not acceptable for a family with small children.
+
+----- ANSWER I
+I am writing because the heating in my apartment has not worked properly since the beginning of November. I have reported it twice through the tenant portal, and both times a technician came, pressed a few buttons, and left. The temperature in the bedroom is still under fifteen degrees at night, which is not acceptable for a family with a small child.
+
+----- ANSWER J
+I am writing because the heating in my apartment has not worked properly since the beginning of November. I have reported it twice through the tenant portal, and both times a technician came, pressed a few buttons, and left. The temperature in the bedroom is still under fifteen degrees at night, which is not acceptable for a family with small children.
+
+----- ANSWER K
+I am writing because the heating in my apartment has not worked properly since the beginning of November. I have reported it twice through the tenant portal, and both times a technician came, pressed a few buttons and left. The temperature in the bedroom is still under fifteen degrees at night, which is not acceptable for a family with small children.
+
+----- ANSWER L
+I am writing because the heating in my apartment has not worked properly since the beginning of November. I have reported it twice through the tenant portal, and both times a technician came, pressed a few buttons and left. The temperature in the bedroom is still under fifteen degrees at night, which is not acceptable for a family with small children.
+
+----- ANSWER M
+I am writing because the heating in my apartment has not worked properly since the beginning of November. I have reported it twice through the tenant portal, and both times a technician came, pressed a few buttons, and left. The temperature in the bedroom is still under fifteen degrees at night, which is not acceptable for a family with small children.
+
+----- ANSWER N
+I am writing because the heating in my apartment has not worked properly since the beginning of November. I have reported it twice through the tenant portal, and both times a technician came, pressed a few buttons and left. The temperature in the bedroom is still under fifteen degrees at night, which is not acceptable for a family with small children.
+
+----- ANSWER O
+I am writing because the heating in my apartment has not worked properly since the beginning of November. I have reported it twice through the tenant portal, and both times a technician came, pressed a few buttons and left. The temperature in the bedroom is still under fifteen degrees at night, which is not acceptable for a family with a small child.
+
+=== END CASE grammar-en-236
+
+=== CASE grammar-en-237 | grammar | medium text | 15 answers
+INPUT:
+The monastery kitchen was the warmest room in the whole building, so that is where we spended most of the evening. A young monk showed us how the giant copper pots are cleaned, and an older one teached us a card game whose rules we never fully understood.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [grammar/irregular_verb] "we spended most" -> "we spent most"
+  2. [grammar/irregular_verb] "one teached us" -> "one taught us"
+
+ANSWER KEY (the fully corrected text):
+The monastery kitchen was the warmest room in the whole building, so that is where we spent most of the evening. A young monk showed us how the giant copper pots are cleaned, and an older one taught us a card game whose rules we never fully understood.
+
+----- ANSWER A
+The monastery kitchen was the warmest room in the whole building, so that is where we spent most of the evening. A young monk showed us how the giant copper pots are cleaned, and an older one taught us a card game whose rules we never fully understood.
+
+----- ANSWER B
+The monastery kitchen was the warmest room in the whole building, so that is where we spent most of the evening. A young monk showed us how the giant copper pots are cleaned, and an older one taught us a card game whose rules we never fully understood.
+
+----- ANSWER C
+The monastery kitchen was the warmest room in the whole building, so that is where we spent most of the evening. A young monk showed us how the giant copper pots are cleaned, and an older one taught us a card game whose rules we never fully understood.
+
+----- ANSWER D
+The monastery kitchen was the warmest room in the whole building, so that is where we spent most of the evening. A young monk showed us how the giant copper pots are cleaned, and an older one taught us a card game whose rules we never fully understood.
+
+----- ANSWER E
+The monastery kitchen was the warmest room in the whole building, so that is where we spent most of the evening. A young monk showed us how the giant copper pots are cleaned, and an older one taught us a card game whose rules we never fully understood.
+
+----- ANSWER F
+The monastery kitchen was the warmest room in the whole building, so that is where we spent most of the evening. A young monk showed us how the giant copper pots are cleaned, and an older one taught us a card game whose rules we never fully understood.
+
+----- ANSWER G
+The monastery kitchen was the warmest room in the whole building, so that is where we spent most of the evening. A young monk showed us how the giant copper pots are cleaned, and an older one taught us a card game whose rules we never fully understood.
+
+----- ANSWER H
+The monastery kitchen was the warmest room in the whole building, so that is where we spent most of the evening. A young monk showed us how the giant copper pots are cleaned, and an older one taught us a card game whose rules we never fully understood.
+
+----- ANSWER I
+The monastery kitchen was the warmest room in the whole building, so that is where we spent most of the evening. A young monk showed us how the giant copper pots are cleaned, and an older one taught us a card game whose rules we never fully understood.
+
+----- ANSWER J
+The monastery kitchen was the warmest room in the whole building, so that is where we spent most of the evening. A young monk showed us how the giant copper pots are cleaned, and an older one taught us a card game whose rules we never fully understood.
+
+----- ANSWER K
+The monastery kitchen was the warmest room in the whole building, so that is where we spent most of the evening. A young monk showed us how the giant copper pots are cleaned, and an older one taught us a card game whose rules we never fully understood.
+
+----- ANSWER L
+The monastery kitchen was the warmest room in the whole building, so that is where we spent most of the evening. A young monk showed us how the giant copper pots are cleaned, and an older one taught us a card game whose rules we never fully understood.
+
+----- ANSWER M
+The monastery kitchen was the warmest room in the whole building, so that is where we spent most of the evening. A young monk showed us how the giant copper pots are cleaned, and an older one taught us a card game whose rules we never fully understood.
+
+----- ANSWER N
+The monastery kitchen was the warmest room in the whole building, so that is where we spent most of the evening. A young monk showed us how the giant copper pots are cleaned, and an older one taught us a card game whose rules we never fully understood.
+
+----- ANSWER O
+The monastery kitchen was the warmest room in the whole building, so that is where we spent most of the evening. A young monk showed us how the giant copper pots are cleaned, and an older one taught us a card game whose rules we never fully understood.
+
+=== END CASE grammar-en-237
+
+=== CASE grammar-en-238 | grammar | medium text | 15 answers
+INPUT:
+Many peoples think that mathematics is only for clever students, but I do not agree. When I was in grade seven I was failing every test, until a new teacher showed me that every problem can be broke into small steps. Now I enjoy mathematics more than any other subject, and I even help my younger brother with his homeworks on the weekends.
+
+ERRORS PLANTED IN THE INPUT (4), wrong -> right:
+  1. [grammar/plural_form] "Many peoples" -> "Many people"
+  2. [punctuation/comma] "grade seven I was" -> "grade seven, I was"
+  3. [grammar/irregular_verb] "can be broke into" -> "can be broken into"
+  4. [grammar/plural_form] "his homeworks" -> "his homework"
+
+ANSWER KEY (the fully corrected text):
+Many people think that mathematics is only for clever students, but I do not agree. When I was in grade seven, I was failing every test, until a new teacher showed me that every problem can be broken into small steps. Now I enjoy mathematics more than any other subject, and I even help my younger brother with his homework on the weekends.
+
+----- ANSWER A
+Many people think that mathematics is only for clever students, but I do not agree. When I was in grade seven I was failing every test, until a new teacher showed me that every problem can be broken into small steps. Now I enjoy mathematics more than any other subject, and I even help my younger brother with his homework on the weekends.
+
+----- ANSWER B
+Many people think that mathematics is only for clever students, but I do not agree. When I was in grade seven, I was failing every test, until a new teacher showed me that every problem can be broken into small steps. Now I enjoy mathematics more than any other subject, and I even help my younger brother with his homework on the weekends.
+
+----- ANSWER C
+Many people think that mathematics is only for clever students, but I do not agree. When I was in grade seven I was failing every test, until a new teacher showed me that every problem can be broken into small steps. Now I enjoy mathematics more than any other subject, and I even help my younger brother with his homework on the weekends.
+
+----- ANSWER D
+Many people think that mathematics is only for clever students, but I do not agree. When I was in grade seven I was failing every test, until a new teacher showed me that every problem can be broken into small steps. Now I enjoy mathematics more than any other subject, and I even help my younger brother with his homework on the weekends.
+
+----- ANSWER E
+Many people think that mathematics is only for clever students, but I do not agree. When I was in grade seven, I was failing every test until a new teacher showed me that every problem can be broken into small steps. Now I enjoy mathematics more than any other subject, and I even help my younger brother with his homework on the weekends.
+
+----- ANSWER F
+Many people think that mathematics is only for clever students, but I do not agree. When I was in grade seven I was failing every test, until a new teacher showed me that every problem can be broken into small steps. Now I enjoy mathematics more than any other subject, and I even help my younger brother with his homework on the weekends.
+
+----- ANSWER G
+Many people think that mathematics is only for clever students, but I do not agree. When I was in grade seven, I was failing every test, until a new teacher showed me that every problem can be broken into small steps. Now I enjoy mathematics more than any other subject, and I even help my younger brother with his homework on the weekends.
+
+----- ANSWER H
+Many people think that mathematics is only for clever students, but I do not agree. When I was in grade seven I was failing every test, until a new teacher showed me that every problem can be broken into small steps. Now I enjoy mathematics more than any other subject, and I even help my younger brother with his homework on the weekends.
+
+----- ANSWER I
+Many people think that mathematics is only for clever students, but I do not agree. When I was in grade seven I was failing every test, until a new teacher showed me that every problem can be broken into small steps. Now I enjoy mathematics more than any other subject, and I even help my younger brother with his homework on the weekends.
+
+----- ANSWER J
+Many people think that mathematics is only for clever students, but I do not agree. When I was in grade seven, I was failing every test, until a new teacher showed me that every problem can be broken into small steps. Now I enjoy mathematics more than any other subject, and I even help my younger brother with his homework on the weekends.
+
+----- ANSWER K
+Many people think that mathematics is only for clever students, but I do not agree. When I was in grade seven, I was failing every test until a new teacher showed me that every problem can be broken into small steps. Now I enjoy mathematics more than any other subject, and I even help my younger brother with his homework on the weekends.
+
+----- ANSWER L
+Many people think that mathematics is only for clever students, but I do not agree. When I was in grade seven I was failing every test, until a new teacher showed me that every problem can be broken into small steps. Now I enjoy mathematics more than any other subject, and I even help my younger brother with his homework on the weekends.
+
+----- ANSWER M
+Many people think that mathematics is only for clever students, but I do not agree. When I was in grade seven I was failing every test, until a new teacher showed me that every problem can be broken into small steps. Now I enjoy mathematics more than any other subject, and I even help my younger brother with his homework on the weekends.
+
+----- ANSWER N
+Many people think that mathematics is only for clever students, but I do not agree. When I was in grade seven I was failing every test, until a new teacher showed me that every problem can be broken into small steps. Now I enjoy mathematics more than any other subject, and I even help my younger brother with his homework on the weekends.
+
+----- ANSWER O
+Many people think that mathematics is only for clever students, but I do not agree. When I was in grade seven I was failing every test, until a new teacher showed me that every problem can be broken into small steps. Now I enjoy mathematics more than any other subject, and I even help my younger brother with his homework on the weekends.
+
+=== END CASE grammar-en-238
+
+=== CASE grammar-en-239 | grammar | medium text | 16 answers
+INPUT:
+Hi Deki, just a quick note to say that the supplier has confirmed us the delivery for Thursday morning. Someone needs to be at the warehouse at eight to sign for it can you check whether Jigme is available? If not, I can go myself, but I would need to move my dentist appointment.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [grammar/extra_word] "confirmed us the" -> "confirmed the"
+  2. [punctuation/run_on] "sign for it can you" -> "sign for it. Can you"
+
+ANSWER KEY (the fully corrected text):
+Hi Deki, just a quick note to say that the supplier has confirmed the delivery for Thursday morning. Someone needs to be at the warehouse at eight to sign for it. Can you check whether Jigme is available? If not, I can go myself, but I would need to move my dentist appointment.
+
+----- ANSWER A
+Hi Deki, just a quick note to say that the supplier has confirmed delivery for Thursday morning. Someone needs to be at the warehouse at eight to sign for it. Can you check whether Jigme is available? If not, I can go myself, but I would need to move my dentist appointment.
+
+----- ANSWER B
+Hi Deki, just a quick note to say that the supplier has confirmed the delivery for Thursday morning. Someone needs to be at the warehouse at eight to sign for it; can you check whether Jigme is available? If not, I can go myself, but I would need to move my dentist appointment.
+
+----- ANSWER C
+Hi Deki, just a quick note to say that the supplier has confirmed the delivery for Thursday morning. Someone needs to be at the warehouse at eight to sign for it. Can you check whether Jigme is available? If not, I can go myself, but I would need to move my dentist appointment.
+
+----- ANSWER D
+Hi Deki, just a quick note to say that the supplier has confirmed our delivery for Thursday morning. Someone needs to be at the warehouse at eight to sign for it. Can you check whether Jigme is available? If not, I can go myself, but I would need to move my dentist appointment.
+
+----- ANSWER E
+Hi Deki, just a quick note to say that the supplier has confirmed the delivery for Thursday morning. Someone needs to be at the warehouse at eight to sign for it. Can you check whether Jigme is available? If not, I can go myself, but I would need to move my dentist appointment.
+
+----- ANSWER F
+Hi Deki, just a quick note to say that the supplier has confirmed the delivery for Thursday morning. Someone needs to be at the warehouse at eight to sign for it. Can you check whether Jigme is available? If not, I can go myself, but I would need to move my dentist appointment.
+
+----- ANSWER G
+Hi Deki, just a quick note to say that the supplier has confirmed the delivery for Thursday morning. Someone needs to be at the warehouse at eight to sign for it; can you check whether Jigme is available? If not, I can go myself, but I would need to move my dentist appointment.
+
+----- ANSWER H
+Hi Deki, just a quick note to say that the supplier has confirmed the delivery for Thursday morning. Someone needs to be at the warehouse at eight to sign for it. Can you check whether Jigme is available? If not, I can go myself, but I would need to move my dentist appointment.
+
+----- ANSWER I
+Hi Deki, just a quick note to say that the supplier has confirmed the delivery to us for Thursday morning. Someone needs to be at the warehouse at eight to sign for it. Can you check whether Jigme is available? If not, I can go myself, but I would need to move my dentist appointment.
+
+----- ANSWER J
+Hi Deki, just a quick note to say that the supplier has confirmed the delivery for Thursday morning. Someone needs to be at the warehouse at eight to sign for it. Can you check whether Jigme is available? If not, I can go myself, but I would need to move my dentist appointment.
+
+----- ANSWER K
+Hi Deki, just a quick note to say that the supplier has confirmed the delivery for Thursday morning. Someone needs to be at the warehouse at eight to sign for it. Can you check whether Jigme is available? If not, I can go myself, but I would need to move my dentist appointment.
+
+----- ANSWER L
+Hi Deki, just a quick note to say that the supplier has confirmed the delivery for Thursday morning. Someone needs to be at the warehouse at eight to sign for it. Can you check whether Jigme is available? If not, I can go myself, but I would need to move my dentist appointment.
+
+----- ANSWER M
+Hi Deki, just a quick note to say that the supplier has confirmed the delivery for Thursday morning. Someone needs to be at the warehouse at eight to sign for it. Can you check whether Jigme is available? If not, I can go myself, but I would need to move my dentist appointment.
+
+----- ANSWER N
+Hi Deki, just a quick note to say that the supplier has confirmed the delivery for Thursday morning. Someone needs to be at the warehouse at eight to sign for it; can you check whether Jigme is available? If not, I can go myself, but I would need to move my dentist appointment.
+
+----- ANSWER O
+Hi Deki, just a quick note to say that the supplier has confirmed the delivery for Thursday morning. Someone needs to be at the warehouse at eight to sign for it; can you check whether Jigme is available? If not, I can go myself, but I would need to move my dentist appointment.
+
+----- ANSWER P
+Hi Deki, just a quick note to say that the supplier has confirmed the delivery for Thursday morning. Someone needs to be at the warehouse at eight to sign for it. Can you check whether Jigme is available? If not, I can go myself, but I would need to move my dentist appointment.
+
+=== END CASE grammar-en-239
+
+=== CASE grammar-en-240 | grammar | medium text | 16 answers
+INPUT:
+Students at the Tibetan school in Mundgod has planted more than 500 trees around the campus this monsoon as part of an environmental project. The saplings, mostly neem and mango, donated by a local nursery. The school principal said the project will continue next year, when the students hope to plant a orchard behind the hostel.
+
+ERRORS PLANTED IN THE INPUT (3), wrong -> right:
+  1. [grammar/subject_verb_agreement] "Mundgod has planted" -> "Mundgod have planted"
+  2. [grammar/missing_word] "mango, donated by" -> "mango, were donated by"
+  3. [grammar/article] "a orchard" -> "an orchard"
+
+ANSWER KEY (the fully corrected text):
+Students at the Tibetan school in Mundgod have planted more than 500 trees around the campus this monsoon as part of an environmental project. The saplings, mostly neem and mango, were donated by a local nursery. The school principal said the project will continue next year, when the students hope to plant an orchard behind the hostel.
+
+----- ANSWER A
+Students at the Tibetan school in Mundgod have planted more than 500 trees around the campus this monsoon as part of an environmental project. The saplings, mostly neem and mango, were donated by a local nursery. The school principal said the project will continue next year, when the students hope to plant an orchard behind the hostel.
+
+----- ANSWER B
+Students at the Tibetan school in Mundgod have planted more than 500 trees around the campus this monsoon as part of an environmental project. The saplings, mostly neem and mango, were donated by a local nursery. The school principal said the project will continue next year, when the students hope to plant an orchard behind the hostel.
+
+----- ANSWER C
+Students at the Tibetan school in Mundgod have planted more than 500 trees around the campus this monsoon as part of an environmental project. The saplings, mostly neem and mango, were donated by a local nursery. The school principal said the project will continue next year, when the students hope to plant an orchard behind the hostel.
+
+----- ANSWER D
+Students at the Tibetan school in Mundgod have planted more than 500 trees around the campus this monsoon as part of an environmental project. The saplings, mostly neem and mango, were donated by a local nursery. The school principal said the project will continue next year, when the students hope to plant an orchard behind the hostel.
+
+----- ANSWER E
+Students at the Tibetan school in Mundgod have planted more than 500 trees around the campus this monsoon as part of an environmental project. The saplings, mostly neem and mango, were donated by a local nursery. The school principal said the project will continue next year, when the students hope to plant an orchard behind the hostel.
+
+----- ANSWER F
+Students at the Tibetan school in Mundgod have planted more than 500 trees around the campus this monsoon as part of an environmental project. The saplings, mostly neem and mango, were donated by a local nursery. The school principal said the project will continue next year, when the students hope to plant an orchard behind the hostel.
+
+----- ANSWER G
+Students at the Tibetan school in Mundgod have planted more than 500 trees around the campus this monsoon as part of an environmental project. The saplings, mostly neem and mango, were donated by a local nursery. The school principal said the project will continue next year, when the students hope to plant an orchard behind the hostel.
+
+----- ANSWER H
+Students at the Tibetan school in Mundgod have planted more than 500 trees around the campus this monsoon as part of an environmental project. The saplings, mostly neem and mango, were donated by a local nursery. The school principal said the project will continue next year, when the students hope to plant an orchard behind the hostel.
+
+----- ANSWER I
+Students at the Tibetan school in Mundgod planted more than 500 trees around the campus this monsoon as part of an environmental project. The saplings, mostly neem and mango, were donated by a local nursery. The school principal said the project will continue next year, when the students hope to plant an orchard behind the hostel.
+
+----- ANSWER J
+Students at the Tibetan school in Mundgod have planted more than 500 trees around the campus this monsoon as part of an environmental project. The saplings, mostly neem and mango, were donated by a local nursery. The school principal said the project will continue next year, when the students hope to plant an orchard behind the hostel.
+
+----- ANSWER K
+Students at the Tibetan school in Mundgod have planted more than 500 trees around the campus this monsoon as part of an environmental project. The saplings, mostly neem and mango, were donated by a local nursery. The school principal said the project will continue next year, when the students hope to plant an orchard behind the hostel.
+
+----- ANSWER L
+Students at the Tibetan school in Mundgod have planted more than 500 trees around the campus this monsoon as part of an environmental project. The saplings, mostly neem and mango, were donated by a local nursery. The school principal said the project will continue next year, when the students hope to plant an orchard behind the hostel.
+
+----- ANSWER M
+Students at the Tibetan school in Mundgod have planted more than 500 trees around the campus this monsoon as part of an environmental project. The saplings, mostly neem and mango, were donated by a local nursery. The school principal said the project will continue next year, when the students hope to plant an orchard behind the hostel.
+
+----- ANSWER N
+Students at the Tibetan school in Mundgod have planted more than 500 trees around the campus this monsoon as part of an environmental project. The saplings, mostly neem and mango, were donated by a local nursery. The school principal said the project will continue next year, when the students hope to plant an orchard behind the hostel.
+
+----- ANSWER O
+Students at the Tibetan school in Mundgod have planted more than 500 trees around the campus this monsoon as part of an environmental project. The saplings, mostly neem and mango, were donated by a local nursery. The school principal said the project will continue next year, when the students hope to plant an orchard behind the hostel.
+
+----- ANSWER P
+Students at the Tibetan school in Mundgod have planted more than 500 trees around the campus this monsoon as part of an environmental project. The saplings, mostly neem and mango, were donated by a local nursery. The school principal said the project will continue next year, when the students hope to plant an orchard behind the hostel.
+
+=== END CASE grammar-en-240

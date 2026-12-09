@@ -1,0 +1,15 @@
+# Keyboard fixtures shared by the Swift and Kotlin tests (shared/keyboard-fixtures).
+# Binary models never get line-ending conversion; the EWTS vector file is parsed
+# byte-for-byte, so it stays LF on every checkout.
+*.ylm binary
+*.ygld binary
+shared/keyboard-fixtures/*.txt -text
+shared/keyboard-fixtures/*.json text eol=lf
+# Shell scripts and workflows must keep LF endings, or bash fails on Windows checkouts.
+*.sh text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+# The phones' rules bundle and its fixture are generated (tools/rules-bundle) and compared byte for
+# byte with a fresh build, so they keep LF endings on every checkout.
+shared/rules-bundle/*.js -text
+shared/rule-fixtures/*.json text eol=lf

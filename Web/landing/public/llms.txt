@@ -1,0 +1,28 @@
+# Yigly Checker
+
+> Yigly Checker is an AI writing assistant for Tibetan (བོད་ཡིག) and English, made by Kharag Edition. It checks Tibetan grammar and spelling (including tsheg and shad), suggests tone changes including the honorific (ཞེ་ས) register, translates between Tibetan, English and other languages, and rewrites AI-sounding text to read naturally (Humanizer). It runs on the web and as an Android app with a floating button that works in any app.
+
+## Use it
+- [Web editor](https://yiglychecker.kharagedition.com/writing): grammar check, tone, humanize, translate and generate in one editor
+- [Android app on Google Play](https://play.google.com/store/apps/details?id=com.kharagedition.yiglychecker)
+- [Home page](https://yiglychecker.kharagedition.com/): features, pricing and FAQ
+
+## Tools
+- [Tibetan grammar checker (free try, no sign-in)](https://yiglychecker.kharagedition.com/tibetan-grammar-checker)
+- [Tibetan spell checker: tsheg, shad and spelling](https://yiglychecker.kharagedition.com/tibetan-spell-checker)
+- [English to Tibetan translator](https://yiglychecker.kharagedition.com/english-to-tibetan-translation)
+- [Tibetan to English translator](https://yiglychecker.kharagedition.com/tibetan-to-english-translation)
+- [Tibetan honorific (zhesa) converter](https://yiglychecker.kharagedition.com/tibetan-honorific-converter)
+- [Paraphrasing tool for Tibetan and English](https://yiglychecker.kharagedition.com/tibetan-paraphrasing-tool)
+- [AI humanizer for Tibetan and English (Premium)](https://yiglychecker.kharagedition.com/tibetan-humanizer)
+- [Tibetan AI writer](https://yiglychecker.kharagedition.com/tibetan-ai-writer)
+- [Android app that checks Tibetan in any app](https://yiglychecker.kharagedition.com/tibetan-grammar-app)
+- [Grammarly alternative for Tibetan](https://yiglychecker.kharagedition.com/grammarly-alternative-for-tibetan)
+
+## Facts
+- Languages: Tibetan and English for checking and rewriting; translation covers Tibetan, English and many other languages
+- Plans (usage counted in words; a Tibetan syllable counts as 3 words): Free 5,000 words a day (up to 200 of them for Rewrite, Translate and Write), 500 characters per check; Starter 200,000 words a month; Premium unlimited words and the Humanizer
+- Publisher: [Kharag Edition](https://kharagedition.com)
+- Contact: support@yiglychecker.com
+- [Privacy policy](https://kharagedition.github.io/privacy-policy/yigly-checker.html)
+- [Terms](https://kharagedition.github.io/term-and-condition/yigly-checker.html)

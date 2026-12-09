@@ -12,6 +12,7 @@ import {
 import { getAiProvider, getAiProviderForTask } from '../../src/providers/ai/ai.factory';
 import type { BaseMessage } from '@langchain/core/messages';
 import { AppError } from '../../src/middleware/error.middleware';
+import { aiFailureMeta } from '../../src/analytics/ai-failure-meta';
 
 // Mock Firebase to prevent real initialization in tests
 jest.mock('../../src/config/firebase', () => ({
@@ -36,28 +37,28 @@ describe('getAiModelInfo()', () => {
   });
 
   describe('with task parameter (task-based routing)', () => {
-    it('returns gpt-5-nano and openai provider for grammar task', () => {
+    it('returns gemini-2.5-flash-lite and gemini provider for grammar task', () => {
       const info = getAiModelInfo('grammar');
-      expect(info.model).toBe('gpt-5-nano');
-      expect(info.provider).toBe('openai');
+      expect(info.model).toBe('gemini-2.5-flash-lite');
+      expect(info.provider).toBe('gemini');
     });
 
-    it('returns gpt-5-nano and openai provider for tone task', () => {
+    it('returns gemini-2.5-flash-lite and gemini provider for tone task', () => {
       const info = getAiModelInfo('tone');
-      expect(info.model).toBe('gpt-5-nano');
-      expect(info.provider).toBe('openai');
+      expect(info.model).toBe('gemini-2.5-flash-lite');
+      expect(info.provider).toBe('gemini');
     });
 
-    it('returns gpt-5-nano and openai provider for translation task', () => {
+    it('returns gemini-2.5-flash-lite and gemini provider for translation task', () => {
       const info = getAiModelInfo('translation');
-      expect(info.model).toBe('gpt-5-nano');
-      expect(info.provider).toBe('openai');
+      expect(info.model).toBe('gemini-2.5-flash-lite');
+      expect(info.provider).toBe('gemini');
     });
 
-    it('returns gpt-5-nano and openai provider for general task', () => {
+    it('returns gemini-2.5-flash-lite and gemini provider for general task', () => {
       const info = getAiModelInfo('general');
-      expect(info.model).toBe('gpt-5-nano');
-      expect(info.provider).toBe('openai');
+      expect(info.model).toBe('gemini-2.5-flash-lite');
+      expect(info.provider).toBe('gemini');
     });
   });
 
@@ -102,7 +103,7 @@ describe('executeAiCall()', () => {
         task: 'grammar',
       });
 
-      expect(mockGetAiProviderForTask).toHaveBeenCalledWith('grammar');
+      expect(mockGetAiProviderForTask).toHaveBeenCalledWith('grammar', undefined);
       expect(mockGetAiProviderForTask).toHaveBeenCalledTimes(1);
       expect(mockGetAiProvider).not.toHaveBeenCalled();
     });
@@ -116,7 +117,7 @@ describe('executeAiCall()', () => {
         task: 'tone',
       });
 
-      expect(mockProvider.invoke).toHaveBeenCalledWith(messages);
+      expect(mockProvider.invoke).toHaveBeenCalledWith(messages, { signal: expect.any(AbortSignal) });
       expect(response).toBe('Test response');
     });
 
@@ -131,6 +132,17 @@ describe('executeAiCall()', () => {
           task: 'translation',
         })
       ).rejects.toThrow(AppError);
+    });
+
+    it('notes the provider and model that failed for the ai_failed event (no text)', async () => {
+      const messages: BaseMessage[] = [] as unknown as BaseMessage[];
+      mockProvider.invoke.mockRejectedValue(new Error('API quota exceeded'));
+      await expect(
+        executeAiCall({ service: 'translation', messages, task: 'translation', requestId: 'req-fail' }),
+      ).rejects.toThrow(AppError);
+      const note = aiFailureMeta.take('req-fail');
+      expect(note).toEqual({ provider: expect.any(String), model: expect.any(String) });
+      expect(note!.model.length).toBeGreaterThan(0);
     });
   });
 
@@ -160,7 +172,7 @@ describe('executeAiCall()', () => {
         messages,
       });
 
-      expect(mockProvider.invoke).toHaveBeenCalledWith(messages);
+      expect(mockProvider.invoke).toHaveBeenCalledWith(messages, { signal: expect.any(AbortSignal) });
       expect(response).toBe('Test response');
     });
   });
@@ -218,9 +230,9 @@ describe('parseAiJson()', () => {
     ).rejects.toThrow(AppError);
   });
 
-  it('includes service name in error message', async () => {
+  it('tells the user only the error type, never why the reply could not be read', async () => {
     const parser = {
-      parse: jest.fn().mockRejectedValue(new Error('Parse error')),
+      parse: jest.fn().mockRejectedValue(new Error('Unexpected token S in JSON at position 0')),
     };
 
     try {
@@ -229,7 +241,9 @@ describe('parseAiJson()', () => {
     } catch (err) {
       expect(err).toBeInstanceOf(AppError);
       if (err instanceof AppError) {
-        expect(err.message).toContain('grammar');
+        expect(err.code).toBe('AI_PROVIDER_ERROR');
+        expect(err.message).toContain('Error type: AI_PROVIDER_ERROR');
+        expect(err.message).not.toMatch(/JSON|token|parse|grammar/i);
       }
     }
   });

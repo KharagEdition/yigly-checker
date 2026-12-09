@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Feedback on AI results and "Report a problem" (docs/design/FEEDBACK-AND-TRACKING.md, Part 1). -->
+<resources>
+    <!-- Thumbs under every AI result -->
+    <string name="f_thumbs_up">Good result</string>
+    <string name="f_thumbs_down">Bad result</string>
+    <string name="f_thanks">Thanks!</string>
+    <string name="f_wrong_suggestion">Wrong suggestion?</string>
+
+    <!-- "What went wrong?" sheet -->
+    <string name="f_sheet_title">What went wrong?</string>
+    <string name="f_comment_hint">Tell us more (optional)</string>
+    <string name="f_notice">Your text and the result will be sent to the Yigly team so we can improve. Don\'t include private information.</string>
+    <string name="f_send">Send</string>
+    <string name="f_cancel">Cancel</string>
+    <string name="f_send_failed">Couldn\'t send — try again</string>
+
+    <!-- Issue chips -->
+    <string name="f_issue_wrong_correction">Wrong correction</string>
+    <string name="f_issue_missed_error">Missed a mistake</string>
+    <string name="f_issue_wrong_translation">Wrong translation</string>
+    <string name="f_issue_changed_meaning">Changed my meaning</string>
+    <string name="f_issue_unnatural">Sounds unnatural</string>
+    <string name="f_issue_bad_tibetan">Tibetan spelling / grammar is wrong</string>
+    <string name="f_issue_wrong_language">Wrong language</string>
+    <string name="f_issue_too_slow">Too slow</string>
+    <string name="f_issue_offensive">Offensive or harmful</string>
+    <string name="f_issue_app_bug">Something didn\'t work</string>
+    <string name="f_issue_other">Other</string>
+
+    <!-- Report a problem (Account tab) -->
+    <string name="f_report_title">Report a problem</string>
+    <string name="f_report_about">What is it about?</string>
+    <string name="f_about_grammar">Grammar</string>
+    <string name="f_about_rewrite">Rewrite</string>
+    <string name="f_about_humanize">Humanize</string>
+    <string name="f_about_translate">Translate</string>
+    <string name="f_about_write">Write</string>
+    <string name="f_about_keyboard">Keyboard</string>
+    <string name="f_about_other">Something else</string>
+    <string name="f_report_comment_hint">What happened?</string>
+    <string name="f_include_text">Include the text I\'m working on</string>
+    <string name="f_report_notice">Your message goes to the Yigly team so we can fix it. Don\'t include private information.</string>
+    <string name="f_report_sent">Thanks — we got your report.</string>
+
+    <!-- Feedback on a grammar check: thumbs after every check, and the full report (1.5) -->
+    <string name="f_report_check">Report a problem with this check</string>
+    <string name="f_check_report_title">Report a problem with this check</string>
+    <string name="f_expected_label">What should it be?</string>
+    <string name="f_expected_hint">What should it be? (optional)</string>
+    <string name="f_check_report_notice">Your text, the document name and this check\'s suggestions will be sent to the Yigly team so we can fix it. Don\'t include private information.</string>
+</resources>

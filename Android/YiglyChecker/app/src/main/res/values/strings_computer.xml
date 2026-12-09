@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Settings: "Get Yigly on your computer" card (docs/design/KEYBOARD-FEATURE-PLAN.md, H4).
+  Only the account, plan and personal dictionary are the same in every app: never say settings or
+  history sync. Mac is added only once the Mac app exists.
+-->
+<resources>
+    <string name="cc_title">Get Yigly on your computer</string>
+    <string name="cc_available_on">Available for %1$s</string>
+    <string name="cc_windows">Windows</string>
+    <string name="cc_same_everywhere">Sign in with the same account: your account, plan and personal dictionary are the same everywhere. Open this link on your computer to download it.</string>
+    <string name="cc_copy">Copy link</string>
+    <string name="cc_share">Share</string>
+    <string name="cc_copied">Link copied</string>
+    <string name="cc_share_text">Yigly for your computer: check Tibetan and English in any app.</string>
+</resources>

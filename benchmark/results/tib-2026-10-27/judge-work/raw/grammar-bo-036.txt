@@ -1,0 +1,28 @@
+grammar-bo-141 A,C,D,E,F,L,N,P,S,T,W,X,Y,Z,AA,AB,AC,AD,AG,AH,AI,AM 50 100 100 75 | ergative fixed, བྲིས not changed to བྱས
+grammar-bo-141 B,G,J,K,M,O,Q,R,U,AE,AF,AJ,AK 0 100 100 40 | unchanged, both errors left
+grammar-bo-141 H 25 90 100 40 | ergative attempted with wrong allomorph མ་གྱིས (should be མས); བྲིས left
+grammar-bo-141 I 50 40 60 50 | ergative fixed but dropped ལས from ལས་འགན, meaning shifts; བྲིས left
+grammar-bo-141 V 50 25 60 35 | ergative fixed, dropped ལས, removed required tsheg in སོང་།
+grammar-bo-141 AL 0 50 60 25 | no fixes, introduced misspelling ཚོང་མ
+grammar-bo-141 AN 0 60 85 25 | no fixes, added stray ག before shad
+grammar-bo-142 B 10 0 20 10 | ཚོགས་ཁང changes meaning, missing tsheg ལགསཀྱིས, ཕེབས replaces སོང
+grammar-bo-142 E 0 50 90 20 | tsheg not fixed, introduced སོངས་
+grammar-bo-142 F 100 25 50 60 | tsheg fixed, but honorific rewrite and བཞེས changes verb from buy
+grammar-bo-142 I 0 40 60 25 | tsheg not fixed, ཕེབས replaces སོང awkwardly
+grammar-bo-142 J,W 0 100 100 60 | unchanged, missing tsheg left
+grammar-bo-142 N 100 25 70 50 | tsheg fixed, needless honorific and ungrammatical ཉོས་ཕེབས་སོང
+grammar-bo-142 P,U 100 60 90 85 | tsheg fixed, needless honorific ཨ་ཕ་ལགས་ཀྱིས, grammatical
+grammar-bo-142 T 0 30 90 25 | tsheg not fixed, wrong ergative ཨ་ཕ་གིས replaces correct ཨ་ཕས
+grammar-bo-142 Z 0 30 70 20 | tsheg not fixed, garbage ཉོསཔོས inserted
+grammar-bo-142 AG 100 50 90 60 | tsheg fixed, needless honorific, removed tsheg in སོང་།
+grammar-bo-142 AH 100 60 85 65 | tsheg fixed, needlessly changed སོང to ཕྱིན
+grammar-bo-142 AJ 100 30 85 50 | tsheg fixed, ཨ་ཕ་ལགས loses the ergative, new error
+grammar-bo-143 C 50 50 85 50 | clean control: changed ending to ཡོད་དེ, ungrammatical
+grammar-bo-143 D,AL 60 50 70 60 | clean control: dropped ཀྱི, changes aspect
+grammar-bo-143 M 40 40 75 40 | clean control: evidential changed to འདུག, wrong double shad after ག
+grammar-bo-143 S 75 60 95 85 | clean control: needlessly dropped ལ, still grammatical
+grammar-bo-143 T 40 50 85 40 | clean control: introduced ungrammatical ཀྱིན
+grammar-bo-143 Z 25 40 80 25 | clean control: duplicated ལགསལགས
+grammar-bo-143 AG 40 35 75 35 | clean control: evidential changed to འདུག, final shad dropped
+grammar-bo-144 A 0 0 10 10 | allomorph not fixed, verb replaced by བཞུགས་སོ, meaning lost
+grammar-bo-144 E,F,I,M,O,S,T,W,Y,Z,AA,AB,AE,AG,AI,AJ,AK,AM,AO 0 100 100 60 | unchanged, wrong ergative allomorph left

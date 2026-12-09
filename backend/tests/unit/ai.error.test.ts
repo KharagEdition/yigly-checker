@@ -116,9 +116,9 @@ describe('parseAiError()', () => {
 // ── calcAiTimeout ───────────────────────────────────────────────────────────
 
 describe('calcAiTimeout()', () => {
-  it('returns 8 s for short text (≤ 100 chars)', () => {
-    expect(calcAiTimeout(50)).toBe(8_000);
-    expect(calcAiTimeout(100)).toBe(8_000);
+  it('returns 10 s for short text (≤ 100 chars)', () => {
+    expect(calcAiTimeout(50)).toBe(10_000);
+    expect(calcAiTimeout(100)).toBe(10_000);
   });
 
   it('returns 12 s for medium text (101–500 chars)', () => {
@@ -136,10 +136,12 @@ describe('calcAiTimeout()', () => {
     expect(calcAiTimeout(5000)).toBe(25_000);
   });
 
-  it('adds 2 s per extra tone variation, capped at 25 s', () => {
-    // base 8 s + 2 extra variations × 2 s = 12 s
-    expect(calcAiTimeout(50, 3)).toBe(12_000);
-    // base 25 s + many variations → still capped at 25 s
+  it('adds 2 s per extra tone variation, capped at 25 s (below Heroku 30 s router timeout)', () => {
+    // base 10 s + 2 extra variations × 2 s = 14 s
+    expect(calcAiTimeout(50, 3)).toBe(14_000);
+    // base 18 s + 5 extra variations × 2 s = 28 s → capped at 25 s
+    expect(calcAiTimeout(1000, 6)).toBe(25_000);
+    // base 25 s + many variations → capped at 25 s
     expect(calcAiTimeout(5000, 10)).toBe(25_000);
   });
 

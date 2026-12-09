@@ -1,0 +1,80 @@
+clarity-en-043 A 100 92 100 100 0 0 | cut redundancy, of whom correct, dropped people harmlessly
+clarity-en-043 B 100 88 100 100 0 0 | redundancy fixed, kept people
+clarity-en-043 C 100 90 100 100 0 0 | fixed; of which slightly off without people
+clarity-en-043 D 100 88 100 100 0 0 | redundancy fixed, kept people
+clarity-en-044 A 100 92 100 100 0 0 | tightened as asked
+clarity-en-044 B 100 92 100 100 0 0 | tightened as asked
+clarity-en-044 C 100 92 100 100 0 0 | tightened as asked
+clarity-en-044 D 100 92 100 100 0 0 | tightened as asked
+clarity-en-045 A 100 85 100 100 0 0 | trimmed so, kept casual
+clarity-en-045 B 100 80 100 100 0 0 | casual kept, light trim
+clarity-en-045 C 100 85 100 100 0 0 | trimmed so, kept casual
+clarity-en-045 D 100 80 100 100 0 0 | casual kept, light trim
+clarity-en-046 A 100 95 100 95 0 0 | minimal sooo fix, voice kept
+clarity-en-046 B 100 45 70 15 2 0 | formalised, lost omg and literally enthusiasm
+clarity-en-046 C 100 100 100 100 0 0 | unchanged, appropriate
+clarity-en-046 D 100 45 70 15 2 0 | formalised, lost omg and literally enthusiasm
+clarity-en-047 A 100 85 90 90 0 0 | clear; five or so keeps hedge
+clarity-en-047 B 100 70 100 90 0 0 | filler like kept, only split
+clarity-en-047 C 100 70 100 90 0 0 | filler like kept, only split
+clarity-en-047 D 100 85 90 90 0 0 | clear; five or so keeps hedge
+clarity-en-048 A 100 90 95 85 1 0 | added I've, cut double exclamation
+clarity-en-048 B 100 100 100 100 0 0 | only comma added
+clarity-en-048 C 100 100 100 100 0 0 | only comma added
+clarity-en-048 D 100 90 95 85 1 0 | added I've, cut double exclamation
+clarity-en-049 A 100 92 100 100 0 0 | tightened well, kept then
+clarity-en-049 B 100 92 92 100 0 0 | tightened, dropped then sequencing
+clarity-en-049 C 100 92 100 100 0 0 | tightened well, kept then
+clarity-en-049 D 100 92 92 100 0 0 | tightened, dropped then sequencing
+clarity-en-050 A 100 92 100 100 0 0 | trimmed filler, code kept
+clarity-en-050 B 100 88 100 100 0 0 | trimmed; stay to remain needless
+clarity-en-050 C 100 75 100 100 0 0 | make sure kept, less tight
+clarity-en-050 D 100 92 100 100 0 0 | trimmed filler, code kept
+clarity-en-051 A 100 85 100 100 0 0 | active-ish, dropped observed, one sentence
+clarity-en-051 B 100 85 100 100 0 0 | active-ish, dropped observed, one sentence
+clarity-en-051 C 100 88 100 100 0 0 | split, dropped observed, clear
+clarity-en-051 D 100 88 100 100 0 0 | split, dropped observed, clear
+clarity-en-052 A 100 92 100 100 0 0 | clearer steps, flags exact
+clarity-en-052 B 100 92 100 100 0 0 | clearer steps, flags exact
+clarity-en-052 C 100 85 100 100 0 0 | split, repeated run
+clarity-en-052 D 100 85 100 100 0 0 | split, repeated run
+clarity-en-053 A 100 85 100 100 0 0 | fixed, copy of it tightened
+clarity-en-053 B 100 65 100 100 0 0 | only typos fixed, no tightening
+clarity-en-053 C 100 92 100 100 0 0 | fixed, refillable and copy tightened
+clarity-en-053 D 100 92 100 100 0 0 | fixed, refillable and copy tightened
+clarity-en-054 A 100 88 100 100 0 0 | tightened, then confirm fine
+clarity-en-054 B 100 90 100 100 0 0 | tightened steps
+clarity-en-054 C 100 92 100 100 0 0 | tightened steps
+clarity-en-054 D 100 92 100 100 0 0 | tightened steps
+clarity-en-055 A 100 90 100 100 0 0 | bullets kept, item tightened
+clarity-en-055 B 100 80 100 100 0 0 | bullets kept, modest tighten
+clarity-en-055 C 100 80 100 100 0 0 | bullets kept, modest tighten
+clarity-en-055 D 100 90 100 100 0 0 | bullets kept, item tightened
+clarity-en-056 A 100 90 100 100 0 0 | Tibetan kept, tightened
+clarity-en-056 B 100 90 100 100 0 0 | Tibetan kept, tightened
+clarity-en-056 C 95 75 100 100 0 0 | Tibetan kept, less tight, no comma
+clarity-en-056 D 100 90 100 100 0 0 | Tibetan kept, tightened
+clarity-en-057 A 100 85 90 100 0 0 | fixed; using clause slightly ambiguous
+clarity-en-057 B 100 92 100 100 0 0 | fixed, split cleanly
+clarity-en-057 C 100 70 75 100 0 0 | fixed since, but has had shifts meaning
+clarity-en-057 D 100 92 100 100 0 0 | fixed, split cleanly
+clarity-en-058 A 100 92 85 95 0 0 | formal, dropped candidate nuance
+clarity-en-058 B 100 70 95 85 0 0 | light tighten, reaching out informal
+clarity-en-058 C 100 40 100 80 0 0 | barely changed, still wordy
+clarity-en-058 D 100 92 85 95 0 0 | formal, dropped candidate nuance
+clarity-en-059 A 100 80 100 100 0 0 | untangled, dashes, kept all
+clarity-en-059 B 100 90 70 100 0 1 | clear but dropped after reviewing it
+clarity-en-059 C 100 80 100 100 0 0 | untangled, dashes, kept all
+clarity-en-059 D 100 80 70 100 0 1 | dropped after reviewing it
+clarity-en-060 A 100 95 95 100 0 0 | active, avoid alcohol faithful
+clarity-en-060 B 100 70 100 100 0 0 | still partly passive
+clarity-en-060 C 100 85 100 100 0 0 | active, slightly awkward parallel
+clarity-en-060 D 100 95 95 100 0 0 | active, avoid alcohol faithful
+clarity-en-061 A 100 90 95 100 0 0 | hedge kept, dropped certain cases
+clarity-en-061 B 100 80 100 100 0 0 | tightened, kept certain cases
+clarity-en-061 C 100 90 95 100 0 0 | hedge kept, dropped certain cases
+clarity-en-061 D 100 80 100 100 0 0 | tightened, kept certain cases
+clarity-en-062 A 100 100 100 100 0 0 | all errors fixed
+clarity-en-062 B 100 100 100 100 0 0 | all errors fixed
+clarity-en-062 C 100 100 100 100 0 0 | all errors fixed
+clarity-en-062 D 100 100 100 100 0 0 | all errors fixed

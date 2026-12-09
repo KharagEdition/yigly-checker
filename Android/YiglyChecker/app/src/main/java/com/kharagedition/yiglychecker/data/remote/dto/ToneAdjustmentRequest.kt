@@ -16,5 +16,15 @@ data class ToneAdjustmentRequest(
     val language: String = "auto",
 
     @SerializedName("variations")
-    val variations: Int = 3
-)
+    val variations: Int = 3,
+
+    /** True only for "3 more versions": the server skips its cache. Null is left out of the body. */
+    @SerializedName("fresh")
+    val fresh: Boolean? = null
+) {
+    companion object {
+        /** The body the app sends: three versions; `fresh` only when new versions are asked for. */
+        fun of(text: String, tone: String, fresh: Boolean = false) =
+            ToneAdjustmentRequest(text, tone, "auto", 3, fresh = if (fresh) true else null)
+    }
+}

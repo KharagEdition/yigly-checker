@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Tibetan for feedback and "Report a problem" (docs/design/FEEDBACK-AND-TRACKING.md, 1.3).
+    TODO(bo, native review): these were English placeholders until 2026-11-30. The owner asked for every
+    screen in Tibetan, so they are now an AI DRAFT (same terms as the rest of values-bo and the web).
+    A native Tibetan speaker must review and correct each value before release.
+-->
+<resources>
+    <!-- Thumbs under every AI result -->
+    <string name="f_thumbs_up">འབྲས་བུ་ཡག་པོ།</string>
+    <string name="f_thumbs_down">འབྲས་བུ་ཡག་པོ་མིན།</string>
+    <string name="f_thanks">ཐུགས་རྗེ་ཆེ།</string>
+    <string name="f_wrong_suggestion">གྲོས་འགོ་ནོར་འདུག་གམ།</string>
+
+    <!-- "What went wrong?" sheet -->
+    <string name="f_sheet_title">ནོར་འཁྲུལ་ཅི་ཞིག་བྱུང་།</string>
+    <string name="f_comment_hint">ཞིབ་ཕྲ་ང་ཚོར་ཤོད། (འདེམས་རུང་།)</string>
+    <string name="f_notice">ཁྱེད་ཀྱི་ཡི་གེ་དང་འབྲས་བུ་ཡག་པོ་བཟོ་ཆེད་ Yigly རུ་ཁག་ལ་གཏོང་། སྒེར་གྱི་གནས་ཚུལ་མ་འཇུག</string>
+    <string name="f_send">གཏོང་།</string>
+    <string name="f_cancel">ཕྱིར་འཐེན།</string>
+    <string name="f_send_failed">གཏོང་མ་ཐུབ། ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།</string>
+
+    <!-- Issue chips -->
+    <string name="f_issue_wrong_correction">ཞུ་དག་ནོར་འདུག</string>
+    <string name="f_issue_missed_error">ནོར་འཁྲུལ་ཞིག་ཤོར་འདུག</string>
+    <string name="f_issue_wrong_translation">ཡིག་སྒྱུར་ནོར་འདུག</string>
+    <string name="f_issue_changed_meaning">ངའི་དོན་དག་འགྱུར་འདུག</string>
+    <string name="f_issue_unnatural">རང་བཞིན་མ་ཡིན་པ་འདྲ།</string>
+    <string name="f_issue_bad_tibetan">བོད་ཡིག་གི་དག་ཆའམ་བརྡ་སྤྲོད་ནོར་འདུག</string>
+    <string name="f_issue_wrong_language">སྐད་ཡིག་ནོར་འདུག</string>
+    <string name="f_issue_too_slow">དལ་དྲགས།</string>
+    <string name="f_issue_offensive">སེམས་ཕམ་པའམ་གནོད་འཚེ་ཅན།</string>
+    <string name="f_issue_app_bug">ལས་ཀ་མ་བྱས།</string>
+    <string name="f_issue_other">གཞན།</string>
+
+    <!-- Report a problem (Account tab) -->
+    <string name="f_report_title">དཀའ་ངལ་སྙན་ཞུ།</string>
+    <string name="f_report_about">གང་གི་སྐོར་ཡིན།</string>
+    <string name="f_about_grammar">བརྡ་སྤྲོད།</string>
+    <string name="f_about_rewrite">བསྐྱར་འབྲི།</string>
+    <string name="f_about_humanize">རང་བཞིན་དུ་བསྒྱུར།</string>
+    <string name="f_about_translate">ཡིག་སྒྱུར།</string>
+    <string name="f_about_write">འབྲི་བ།</string>
+    <string name="f_about_keyboard">མཐེབ་གཞོང་།</string>
+    <string name="f_about_other">གཞན་ཞིག</string>
+    <string name="f_report_comment_hint">ཅི་ཞིག་བྱུང་།</string>
+    <string name="f_include_text">ངས་འབྲི་བཞིན་པའི་ཡི་གེ་ཚུད།</string>
+    <string name="f_report_notice">ཁྱེད་ཀྱི་འཕྲིན་ཡིག་དཀའ་ངལ་སེལ་ཆེད་ Yigly རུ་ཁག་ལ་གཏོང་། སྒེར་གྱི་གནས་ཚུལ་མ་འཇུག</string>
+    <string name="f_report_sent">ཐུགས་རྗེ་ཆེ། ཁྱེད་ཀྱི་སྙན་ཞུ་འབྱོར་སོང་།</string>
+
+    <!-- Feedback on a grammar check: thumbs after every check, and the full report (1.5).
+         TODO(bo, native review): English placeholders, see the note at the top. -->
+    <string name="f_report_check">ཞིབ་བཤེར་འདིའི་དཀའ་ངལ་སྙན་ཞུ།</string>
+    <string name="f_check_report_title">ཞིབ་བཤེར་འདིའི་དཀའ་ངལ་སྙན་ཞུ།</string>
+    <string name="f_expected_label">ག་རེ་ཡིན་དགོས།</string>
+    <string name="f_expected_hint">ག་རེ་ཡིན་དགོས། (འདེམས་རུང་།)</string>
+    <string name="f_check_report_notice">ཁྱེད་ཀྱི་ཡི་གེ་དང་ཡིག་ཆའི་མིང་། ཞིབ་བཤེར་འདིའི་གྲོས་འགོ་བཅས་དཀའ་ངལ་སེལ་ཆེད་ Yigly རུ་ཁག་ལ་གཏོང་། སྒེར་གྱི་གནས་ཚུལ་མ་འཇུག</string>
+</resources>

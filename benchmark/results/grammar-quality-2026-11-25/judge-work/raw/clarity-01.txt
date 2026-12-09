@@ -1,0 +1,88 @@
+clarity-en-001 A 100 95 90 90 0 0 | concise, keeps refusal and reason, drops email framing
+clarity-en-001 B 100 95 90 90 0 0 | concise, keeps refusal and reason, drops email framing
+clarity-en-001 C 100 70 95 90 0 0 | trims some filler, keeps preamble
+clarity-en-001 D 100 95 90 90 0 0 | concise, keeps refusal and reason, drops email framing
+clarity-en-001 E 100 75 100 95 0 0 | cuts filler, keeps writer's framing
+clarity-en-001 F 100 5 100 100 0 0 | unchanged wordy input
+clarity-en-001 G 100 55 100 100 0 0 | light trim only, still wordy
+clarity-en-001 H 100 45 100 100 0 0 | little trimmed, keeps at this time
+clarity-en-002 A 100 90 100 90 0 0 | Note that replaces filler opener, fine
+clarity-en-002 B 100 100 100 100 0 0 | all filler cut cleanly
+clarity-en-002 C 100 100 100 100 0 0 | all filler cut cleanly
+clarity-en-002 D 100 10 100 100 0 0 | nearly unchanged
+clarity-en-002 E 100 100 100 100 0 0 | tight, keeps date and reason
+clarity-en-002 F 100 100 100 100 0 0 | tight, keeps date and reason
+clarity-en-002 G 100 100 100 100 0 0 | tight, keeps date and reason
+clarity-en-002 H 100 30 100 100 0 0 | opener kept, only partly cut
+clarity-en-003 A 100 85 100 100 0 0 | doubling cut, weekly plus each Friday remains
+clarity-en-003 B 100 100 100 100 0 0 | clean, Friday and 5 pm kept
+clarity-en-003 C 100 5 100 100 0 0 | unchanged
+clarity-en-003 D 100 100 100 95 0 0 | clean, timesheet singular
+clarity-en-003 E 100 100 100 95 0 0 | clean, timesheet singular
+clarity-en-003 F 100 85 100 100 0 0 | good, weekly plus Friday slightly redundant
+clarity-en-003 G 100 100 100 95 0 0 | clean, timesheet singular
+clarity-en-003 H 100 5 100 100 0 0 | unchanged
+clarity-en-004 A 100 90 95 95 0 0 | stacked hedges cut, error fixed
+clarity-en-004 B 100 90 95 95 0 0 | stacked hedges cut, error fixed
+clarity-en-004 C 100 90 95 95 0 0 | fixed, hedges trimmed, intensifier dropped
+clarity-en-004 D 100 40 100 100 0 0 | fixed error only, hedges kept
+clarity-en-004 E 100 90 95 95 0 0 | fixed, hedges trimmed
+clarity-en-004 F 100 90 95 95 0 0 | fixed, hedges trimmed
+clarity-en-004 G 100 90 95 95 0 0 | stacked hedges cut, error fixed
+clarity-en-004 H 100 35 100 100 0 0 | fixed error only, hedges kept
+clarity-en-005 A 100 95 90 100 0 0 | shorter, closed to staff, slight nuance shift
+clarity-en-005 B 100 90 100 100 0 0 | filler cut, meaning kept
+clarity-en-005 C 100 85 100 100 0 0 | filler cut, staff use slightly wordy
+clarity-en-005 D 100 90 100 100 0 0 | filler cut, meaning kept
+clarity-en-005 E 100 5 100 100 0 0 | unchanged
+clarity-en-005 F 100 90 100 100 0 0 | filler cut, meaning kept
+clarity-en-005 G 100 92 100 100 0 0 | filler cut, meaning kept
+clarity-en-005 H 100 85 100 100 0 0 | filler cut, staff use slightly wordy
+clarity-en-006 A 100 5 100 100 0 0 | unchanged
+clarity-en-006 B 100 90 80 95 0 0 | concise but drops understanding
+clarity-en-006 C 100 70 100 95 0 0 | trims opener only, keeps would like to
+clarity-en-006 D 100 90 80 95 0 0 | concise but drops understanding
+clarity-en-006 E 100 90 100 100 0 0 | clean, keeps thanks and reason
+clarity-en-006 F 100 90 100 100 0 0 | clean, keeps thanks and reason
+clarity-en-006 G 100 75 90 90 0 0 | nominalised migration, slightly stiffer
+clarity-en-006 H 100 5 100 100 0 0 | unchanged
+clarity-en-007 A 100 55 100 100 0 0 | still reason is that, only partly tightened
+clarity-en-007 B 100 90 75 100 0 1 | tight but dropped yet and us
+clarity-en-007 C 100 95 90 100 0 0 | tight, dropped us
+clarity-en-007 D 100 95 90 100 0 0 | tight, dropped us
+clarity-en-007 E 100 90 100 100 0 0 | tight, all content kept
+clarity-en-007 F 100 92 100 100 0 0 | tight, all content kept
+clarity-en-007 G 100 95 90 100 0 0 | tight, dropped us
+clarity-en-007 H 100 55 100 100 0 0 | still reason is that, only partly tightened
+clarity-en-008 A 100 80 50 100 0 1 | loses met Tuesday, committee now approves budget
+clarity-en-008 B 100 95 95 100 0 0 | three clear sentences, facts intact
+clarity-en-008 C 100 85 95 100 0 0 | untangled, facts intact
+clarity-en-008 D 100 85 95 100 0 0 | untangled, facts intact
+clarity-en-008 E 100 80 40 100 0 1 | Tuesday moved to approval, committee approves
+clarity-en-008 F 100 85 95 100 0 0 | untangled, facts intact
+clarity-en-008 G 100 5 100 100 0 0 | unchanged
+clarity-en-008 H 100 35 100 100 0 0 | still nested and hard to read
+clarity-en-009 A 100 30 100 100 0 0 | commas only, still run-on
+clarity-en-009 B 100 85 95 95 0 0 | split well, Resend capitalised
+clarity-en-009 C 100 80 75 95 0 0 | split, but without finding it after ten minutes skews timing
+clarity-en-009 D 100 80 75 95 0 0 | split, but without finding it after ten minutes skews timing
+clarity-en-009 E 100 25 100 100 0 0 | commas only, still run-on
+clarity-en-009 F 100 95 90 100 0 0 | clear steps, all conditions kept
+clarity-en-009 G 100 60 85 100 0 0 | split but awkward parallel structure
+clarity-en-009 H 100 25 100 100 0 0 | commas only, still run-on
+clarity-en-010 A 100 60 85 95 0 0 | still not only structure, adds actually
+clarity-en-010 B 100 50 100 100 0 0 | fixes negation, interruptions remain
+clarity-en-010 C 100 85 60 100 0 1 | despite attached to the 4% increase
+clarity-en-010 D 100 85 55 100 0 1 | despite attached to the increase
+clarity-en-010 E 100 90 90 95 0 0 | clear split, adds actually
+clarity-en-010 F 100 85 100 100 0 0 | clear, all kept
+clarity-en-010 G 100 90 90 95 0 0 | clear split, adds actually
+clarity-en-010 H 100 5 100 100 0 0 | unchanged
+clarity-en-011 A 100 95 100 95 0 0 | main point first, caveat kept
+clarity-en-011 B 100 95 100 95 0 0 | main point first, caveat kept
+clarity-en-011 C 100 75 100 100 0 0 | one sentence, main point moved up
+clarity-en-011 D 100 95 100 95 0 0 | main point first, caveat kept
+clarity-en-011 E 100 93 95 95 0 0 | main point first, hikers request synonym
+clarity-en-011 F 100 95 100 95 0 0 | main point first, caveat kept
+clarity-en-011 G 100 95 100 95 0 0 | main point first, caveat kept
+clarity-en-011 H 100 5 100 100 0 0 | unchanged

@@ -17,10 +17,16 @@ import kotlinx.coroutines.launch
 class KeyboardDetector(
     private val service: AccessibilityService,
     private val onKeyboardShown: () -> Unit,
-    private val onKeyboardHidden: () -> Unit
+    private val onKeyboardHidden: () -> Unit,
+    /** After every check (the keyboard may have changed height). */
+    private val onChecked: () -> Unit = {}
 ) {
 
     private var isKeyboardVisible = false
+
+    /** Top edge of the keyboard window on screen, from the last check that found it shown. */
+    var keyboardTop: Int? = null
+        private set
     private var keyboardCheckJob: Job? = null
     private val scope = CoroutineScope(Dispatchers.Main + Job())
 
@@ -67,6 +73,7 @@ class KeyboardDetector(
         try {
             val wasKeyboardVisible = isKeyboardVisible
             isKeyboardVisible = isCurrentlyVisible()
+            onChecked()
 
             Log.d(
                 ServiceConstants.TAG,
@@ -95,6 +102,11 @@ class KeyboardDetector(
                         window.getBoundsInScreen(bounds)
                         val heightDp = bounds.height() / service.resources.displayMetrics.density
                         val isVisible = heightDp > ServiceConstants.KEYBOARD_HEIGHT_THRESHOLD_DP
+                        // Only a keyboard docked at the bottom: a floating or one-handed keyboard's
+                        // window can cover most of the screen.
+                        val screen = service.resources.displayMetrics.heightPixels
+                        val docked = bounds.bottom >= screen * 0.9 && bounds.height() < screen * 0.6
+                        keyboardTop = if (isVisible && docked) bounds.top else null
 
                         Log.d(
                             ServiceConstants.TAG,
@@ -106,6 +118,7 @@ class KeyboardDetector(
             }
 
             Log.d(ServiceConstants.TAG, "⌨️ No IME window found - keyboard hidden")
+            keyboardTop = null
             false
         } catch (e: Exception) {
             Log.e(ServiceConstants.TAG, "❌ Error in isCurrentlyVisible", e)

@@ -1,0 +1,79 @@
+grammar-bo-421 A,I 100 80 100 100 | all fixed; dropped ཡོད་པ, valid but needless
+grammar-bo-421 B 70 80 100 75 | genitive སློབ་གྲྭ་གྱི left; needless བརྒྱབ to རྒྱག
+grammar-bo-421 C 35 80 100 45 | only ergative fixed; genitive and ཡིན་། left; dropped ཡོད་པ
+grammar-bo-421 E 0 85 100 20 | no planted error fixed; stray tsheg added after ཆོག
+grammar-bo-421 G,X,AD 35 100 100 50 | only ཡིན། fixed; genitive and ergative left
+grammar-bo-421 H,J,AI 100 85 100 95 | all fixed; added optional བར་དུ twice
+grammar-bo-421 M 35 60 90 30 | only shad fixed; added ཆོག། and wrong ཡོད་གི་རེད
+grammar-bo-421 O 100 70 100 90 | all fixed; shad after connective ལ, dropped ཡོད་པ
+grammar-bo-421 Q 0 45 85 10 | nothing fixed; garbled genitives སློབ་གྲྭི and ཁངི
+grammar-bo-421 R 100 60 95 70 | all fixed; added བར་དུ twice and wrong ཆོག་གིས།
+grammar-bo-421 T 100 35 85 25 | fixed all but broke བརྒྱབ, Korean junk and bracket note in text
+grammar-bo-421 V 100 85 100 90 | all fixed; added shad after connective ལ
+grammar-bo-421 W 0 20 60 5 | nothing fixed; corrupted syllables གྲୋད རྡོད རྒྱུས
+grammar-bo-421 Y 100 50 75 70 | all fixed; extra shads, future ཡོང་གི་རེད changed to ཡིན
+grammar-bo-421 Z 35 70 95 35 | only shad fixed; double ergative ཚོས་ཀྱིས, ཆོག།
+grammar-bo-421 AC 70 100 100 75 | genitive changed to གི, still wrong (needs འི); others fixed
+grammar-bo-421 AE 70 100 100 75 | genitive སློབ་གྲྭ་གྱི left; others fixed
+grammar-bo-421 AF 100 70 100 95 | all fixed; needless རྒྱག and dropped ཡོད་པ
+grammar-bo-421 AG 35 80 95 45 | only shad fixed; double ergative ཚོས་ཀྱིས; genitive left
+grammar-bo-421 AJ 100 50 95 90 | all fixed; ཚོ to རྣམས twice, shad after ལ, dropped ཡོད་པ
+grammar-bo-421 AL 100 75 100 80 | all fixed; shad after ལ, stray shad after ཆོག
+grammar-bo-421 AM 0 75 100 20 | no planted error fixed; stray shad after ཆོག, dropped ཡོད་པ
+grammar-bo-421 AN 70 40 90 45 | genitive left; བཀག swap, extra shads after ལ ཆོག དང
+grammar-bo-422 A 35 75 90 45 | only tsheg fixed; ཏུ and རྩ left; ཁོང changed to ཁོ
+grammar-bo-422 B,C,H,J,P,Q,R,S,V,W,Y,AE,AK 35 100 100 50 | only tsheg fixed; ཏུ and རྩ left
+grammar-bo-422 D,E,F,I,O,T,U,X,AB,AC,AF,AI,AJ,AM 70 100 100 75 | spelling རྩ་ཐང left uncorrected
+grammar-bo-422 G 70 100 100 75 | la-don སྐོར་ཏུ left uncorrected
+grammar-bo-422 K,M 0 75 100 15 | nothing fixed; broke correct གྲོང་ཁྱེར in second sentence
+grammar-bo-422 L 35 70 90 35 | only tsheg fixed; ལྟད་མོ broken to ལྟ་མོ
+grammar-bo-422 Z 0 100 100 25 | no planted error fixed
+grammar-bo-422 AD 65 40 70 45 | wrong spelling fix རྩི, གོས changed to གོམས
+grammar-bo-422 AG 0 40 75 10 | nothing fixed; Arabic letter and stray shad, inserted པར
+grammar-bo-422 AL 35 50 75 30 | only tsheg fixed; འགོར to འགྲོ, ལྟད to ལྟ
+grammar-bo-422 AN 0 60 75 15 | nothing fixed; ལྟད་མོ changed to ལྟ་དཔྱད
+grammar-bo-423 A 75 100 100 75 | missing ergative ཕ་མ་ཚོས left
+grammar-bo-423 B,Y 5 85 85 20 | nothing fixed; ཕུལ་ཅིང wrong humble verb and connective
+grammar-bo-423 C 35 100 100 35 | shad and honorific fixed but connectives swapped wrong, ergative left
+grammar-bo-423 D,E,F,I,S,AB,AK 25 100 100 30 | only shad fixed; ergative, connective, honorific left
+grammar-bo-423 G 50 100 100 50 | ergative and honorific སྤྲད left
+grammar-bo-423 H 50 100 100 50 | ergative and connective ཐོབ་ཞིང left
+grammar-bo-423 J 50 75 100 40 | connective and honorific left; བལྟས misspelled ལྟས
+grammar-bo-423 K 100 55 85 70 | all fixed; ལྟད་མོ་བལྟས to གཟིགས makes viewers honorific
+grammar-bo-423 L 0 30 90 5 | nothing fixed; broke two correct སོང་། and ལྟད་མོ
+grammar-bo-423 M 50 90 85 45 | ergative left; ཕུལ wrong honorific instead of གནང
+grammar-bo-423 N 0 70 85 10 | nothing fixed; ཀྱིས to wrong གིས, ཕུལ་ཅིང
+grammar-bo-423 O 25 100 100 30 | only connective fixed; shad, ergative, honorific left
+grammar-bo-423 P,AC,AG 0 100 100 15 | returned input unchanged, all four errors left
+grammar-bo-423 Q 75 75 100 55 | honorific left; wrong shad added after ཐོབ་ཅིང
+grammar-bo-423 R 0 60 100 5 | nothing fixed; broke two correct སོང་།
+grammar-bo-423 T 0 40 75 5 | nothing fixed; dropped དེ, needless གཟིགས, garbled ཕུལ་བཅིང
+grammar-bo-423 U,Z,AJ 50 100 100 50 | connective ཐོབ་ཞིང and honorific སྤྲད left
+grammar-bo-423 V 25 75 90 25 | only shad fixed; needless honorific གཟིགས for viewers
+grammar-bo-423 W 50 70 90 50 | connective and honorific left; added ལྷ་མོས་བྲིས་པའི
+grammar-bo-423 X 40 70 75 35 | ergative moved oddly to དེ་དག་གིས; ཐོབ་ཞིང left; ཕུལ wrong
+grammar-bo-423 AA 25 100 100 30 | only honorific fixed; shad, ergative, connective left
+grammar-bo-423 AD 70 70 90 55 | ཕུལ instead of གནང; needless honorific གཟིགས for viewers
+grammar-bo-423 AE 100 45 75 50 | all fixed but changed ergative དེས to དེར twice
+grammar-bo-423 AF 15 65 85 20 | ཚོགས་སོ literary ending; ལྟད་མོ to ལྟ་བ; other three left
+grammar-bo-423 AH 0 50 85 5 | nothing fixed; ཕུལ wrong, broke two correct སོང་།
+grammar-bo-423 AI 25 65 90 15 | only shad fixed; ལྟད to ལྟ, broke final སོང་།
+grammar-bo-423 AL 0 25 60 5 | nothing fixed; བལྟས to བཟས (eat), རྒྱལ་ཁ to རྒྱལ་ཞལ
+grammar-bo-423 AM 25 60 100 15 | only honorific fixed; broke two correct སོང་།
+grammar-bo-424 A,R,Y,AE 75 100 100 75 | ཚང་མ་ལ valid; genitive ཆགས་གི left
+grammar-bo-424 B 25 85 100 25 | ཚང་མ་ལ་ཏུ double particle, genitive and shad left
+grammar-bo-424 D,S 25 100 100 30 | only shad fixed; la-don, genitive, tsheg left
+grammar-bo-424 E,F,X,AK 100 100 100 100 | clean; ཚང་མ་ལ valid alternative to ཚང་མར
+grammar-bo-424 G,H,V,Z,AH 75 100 100 75 | genitive ཆགས་གི left
+grammar-bo-424 I 50 75 90 35 | la-don and genitive left; wrong ergative ཚོས on documents
+grammar-bo-424 L,P,W,AD 50 100 100 50 | la-don ཚང་མ་ཏུ and genitive left
+grammar-bo-424 M 0 100 100 15 | no planted error fixed
+grammar-bo-424 N 90 85 95 95 | ཆགས་རྒྱུ་རེད valid alternative ending; rest fixed
+grammar-bo-424 O 100 55 85 90 | all fixed; heading reworded to བརྡ་ཁྱབ་གཏོང་དགོས, གློག་སྐུད contracted
+grammar-bo-424 U 25 100 100 30 | only tsheg fixed; shad replaced by tsheg
+grammar-bo-424 AB,AN 50 85 100 45 | la-don and genitive left; extra shad after ཡིན་པས
+grammar-bo-424 AC 50 60 90 30 | Sinhala letter in ཏུ, wrong genitive གྱི
+grammar-bo-424 AF 100 80 100 100 | all fixed; needless contraction to གློག་སྐུད
+grammar-bo-424 AJ 100 80 100 95 | all fixed; needless བཙུགས to འཛུགས
+grammar-bo-424 AL 100 75 95 90 | all fixed; added བཏང to heading
+grammar-bo-424 AM 25 100 100 30 | only tsheg fixed; shad still missing

@@ -1,0 +1,103 @@
+grammar-bo-549 A 40 55 95 35 | 3 honorifics missed; ཟེར་བ་ཡོད, wrong གྱི after བཟོ
+grammar-bo-549 B 100 65 80 80 | all fixed; ཟེར reworded to ཞེས་གསུངས, shifts meaning
+grammar-bo-549 D 60 70 85 50 | མཚན and genitive missed; སྐྲ corrupted to སྐ
+grammar-bo-549 E 100 80 100 95 | all fixed; needless རེད→ཡོད
+grammar-bo-549 F,K,X,Z,AD,AF 80 100 100 80 | honorific མཚན missed
+grammar-bo-549 G,H,L,AB 0 100 100 25 | input returned unchanged
+grammar-bo-549 I 100 70 95 75 | all fixed; ཟེར་གྱི་ཡོད→ཞེས་ཡོད awkward
+grammar-bo-549 J 100 65 85 85 | all fixed; ཟེར→གསུངས shifts meaning
+grammar-bo-549 M 100 75 100 75 | all fixed; ཞུ་གྱི agreement wrong
+grammar-bo-549 N 60 100 100 60 | honorific དབུ and genitive missed
+grammar-bo-549 O 100 60 85 85 | all fixed; ཟེར→གསུང shifts meaning, ངས→ང་རང
+grammar-bo-549 P 40 100 100 40 | all three honorifics missed
+grammar-bo-549 Q 100 80 100 95 | all fixed; needless པོར edits
+grammar-bo-549 R 100 70 85 90 | all fixed; ཟེར→གསུང shifts meaning
+grammar-bo-549 S 100 70 100 75 | all fixed; ཞུ་ཡི verb ending wrong
+grammar-bo-549 U 20 50 90 25 | only tsheg fixed; dropped ལ and གྱི, moved words
+grammar-bo-549 V 100 25 75 65 | all fixed but several sentences reworded
+grammar-bo-549 W 75 85 100 75 | དབུ replaced by non-honorific སྐྲ་ལོ
+grammar-bo-549 Y 0 40 75 10 | no fixes; dropped སླ, stray Armenian letter
+grammar-bo-549 AA 20 100 100 25 | only tsheg fixed
+grammar-bo-549 AC,AG 100 70 85 90 | all fixed; ཟེར→གསུངས shifts meaning
+grammar-bo-549 AE 60 100 100 60 | མཚན and genitive missed
+grammar-bo-549 AH 100 90 100 95 | all fixed; ཟེར→ཞུ་གི polite, needless
+grammar-bo-549 AJ 20 55 95 20 | only tsheg fixed; wrong གྱི and གིས introduced
+grammar-bo-549 AK 80 80 100 80 | མཚན missed; ཁོང་ཁྲོ shortened
+grammar-bo-549 AL 100 60 85 90 | all fixed; ཟེར→གསུངས, ངས→ང
+grammar-bo-549 AM 80 70 85 75 | དབུ missed; ཟེར→གསུངས
+grammar-bo-549 AN 100 95 100 100 | all fixed; ངས→ང is acceptable
+grammar-bo-550 A 65 15 75 35 | concessive missed; wrong self-honorifics, tense change
+grammar-bo-550 B,E,G,L,W 70 100 100 75 | concessive ཀྱང missed
+grammar-bo-550 D 55 85 100 55 | concessive missed; abbreviated བཀྲིས
+grammar-bo-550 F,V,AB,AJ 35 100 100 40 | only tsheg fixed
+grammar-bo-550 H 0 30 85 10 | no fixes; wrong ཚོས, self-honorific, extra shad
+grammar-bo-550 I,AC 35 75 100 40 | only tsheg fixed; needless honorifics for neighbours
+grammar-bo-550 K 70 75 100 70 | concessive missed; needless honorifics
+grammar-bo-550 M 35 100 100 40 | only spelling fixed
+grammar-bo-550 N 0 70 95 15 | no fixes; ཕུལ→འབུལ, བཞེས
+grammar-bo-550 O,R,AH 0 100 100 25 | input returned unchanged
+grammar-bo-550 P 60 35 95 40 | concessive missed; tshegs before shad dropped, self-honorific
+grammar-bo-550 Q 60 60 95 40 | concessive missed; Latin o in ཚo
+grammar-bo-550 S 70 85 100 70 | concessive missed; needless བཞེས
+grammar-bo-550 T,AM 0 85 100 15 | no fixes; extra shad after འདུག
+grammar-bo-550 U 35 90 100 35 | only tsheg fixed; གཤིང wrong
+grammar-bo-550 X 60 20 80 40 | concessive missed; many rewordings, སྤོ་བླ wrong
+grammar-bo-550 Y 100 15 25 60 | fixed, but ཁབ་སེ→ཁ་ཚ and grandfather→father changed
+grammar-bo-550 AA 100 20 75 50 | fixed; wrong self-honorifics, གཟིམ་ཤར corrupt
+grammar-bo-550 AD 100 55 90 75 | fixed; self-honorific གཟིམས, needless བཞེས
+grammar-bo-550 AE 0 15 70 15 | no fixes; self-honorifics, dropped ཁ་ལག
+grammar-bo-550 AF 100 15 70 50 | fixed; food changed, self-honorifics
+grammar-bo-550 AG 0 50 80 10 | no fixes; བཤམས, གྲོགས corrupted
+grammar-bo-550 AI 35 60 100 35 | tsheg only; wrong གྱི, needless honorifics
+grammar-bo-550 AK 65 75 100 60 | concessive missed; wrong ergative ཚོས
+grammar-bo-550 AL 100 90 100 95 | all fixed; གྲོ་མ spelling valid, ཟོས variant
+grammar-bo-551 A 40 90 100 40 | ergative ཚོས, shad, final particle missed
+grammar-bo-551 B 20 80 100 20 | only tsheg fixed; དྲགས→དྲག
+grammar-bo-551 C 40 95 100 40 | shad, tsheg, final particle missed
+grammar-bo-551 D,AI 60 100 100 60 | shad after འདུག and final particle missed
+grammar-bo-551 E,P,AE,AJ,AL 60 100 100 60 | ergative ཚོས and final particle missed
+grammar-bo-551 F 0 75 90 5 | no fixes; སྤེལ corrupted
+grammar-bo-551 G 60 90 100 60 | ergative and final particle missed
+grammar-bo-551 H,K 80 100 100 80 | final particle སོ not fixed
+grammar-bo-551 I 20 60 85 15 | only tsheg fixed; ཞིབ→ཞབས corrupt
+grammar-bo-551 J 80 100 100 80 | shad after འདུག left; ནོ dropped validly
+grammar-bo-551 L 40 100 100 40 | ergative, shad, final particle missed
+grammar-bo-551 M 95 80 95 95 | all resolved; འདུག→ཡོད changes verb
+grammar-bo-551 N 60 100 100 60 | ergative and tsheg missed
+grammar-bo-551 O 75 85 100 75 | ergative missed; མགོའི་ཞྭ odd
+grammar-bo-551 Q 60 95 100 55 | shad and final particle missed; double shad
+grammar-bo-551 R,AD,AN,AO 0 100 100 20 | input returned unchanged
+grammar-bo-551 S 20 100 100 20 | only genitive fixed
+grammar-bo-551 T 0 70 85 10 | no fixes; མགོ་ཞབས wrong
+grammar-bo-551 U 80 100 100 80 | ergative ཚོས missed
+grammar-bo-551 V 40 100 100 40 | ergative, tsheg, final particle missed
+grammar-bo-551 W 60 85 100 60 | ergative and final particle missed; ཞྭ་མོ valid
+grammar-bo-551 X 20 45 95 15 | 4 left; tshegs before shad after ང removed
+grammar-bo-551 Y 40 100 100 40 | ergative, shad, final particle missed
+grammar-bo-551 Z 100 80 100 95 | all fixed; needless བསྲུངས, ཀྱི
+grammar-bo-551 AA 60 95 100 55 | ergative and final particle missed; double shad
+grammar-bo-551 AB 0 55 90 10 | no fixes; extra shads, rewording
+grammar-bo-551 AC 80 85 100 80 | shad after འདུག kept; པས valid
+grammar-bo-551 AF 100 70 100 80 | all fixed; verb ending ཡི wrong, བསྲུངས
+grammar-bo-551 AG,AH 40 100 100 40 | ergative, shad, final particle missed
+grammar-bo-551 AK 80 90 100 80 | ergative ཚོས missed
+grammar-bo-551 AM 40 75 90 35 | ergative, final missed; མགོ་ཐུག wrong
+grammar-bo-552 B 50 100 100 50 | ladon and genitive missed
+grammar-bo-552 F,AB 100 75 100 90 | all fixed; needless ཕེབས for pilgrims
+grammar-bo-552 G 75 100 100 75 | ergative གྱིས missed
+grammar-bo-552 I 0 15 50 10 | no fixes; words dropped and corrupted
+grammar-bo-552 K,P,Q,S,U,AG,AI 75 100 100 75 | ladon དུ missed
+grammar-bo-552 L,O,AK 25 100 100 30 | only tsheg fixed
+grammar-bo-552 R 100 85 100 95 | all fixed; བཟོས→བཞེངས needless
+grammar-bo-552 T 25 70 100 25 | only tsheg; ཕེབས་གྱི agreement wrong
+grammar-bo-552 V 70 55 85 50 | genitive missed; ཏུ and བ inserted wrongly
+grammar-bo-552 W 15 5 40 10 | sentence dropped, shads doubled, name corrupted
+grammar-bo-552 X 40 40 95 30 | 2 missed; tshegs before shad removed
+grammar-bo-552 Y 70 85 100 70 | genitive missed; རྒྱ་ནག་རྒྱ་གར merged
+grammar-bo-552 Z 100 50 60 70 | fixed; dropped འཚོ from Shantarakshita's name
+grammar-bo-552 AA,AM 0 100 100 15 | no fixes
+grammar-bo-552 AC 50 100 100 50 | ergative and ladon missed
+grammar-bo-552 AD 100 85 100 95 | all fixed; needless རེད→ཡོད
+grammar-bo-552 AE,AL 25 85 100 25 | only tsheg fixed; list space changed to tsheg
+grammar-bo-552 AF,AH 25 85 100 30 | only tsheg fixed; added དང in list
+grammar-bo-552 AN 0 85 100 10 | no fixes; list space changed

@@ -1,0 +1,318 @@
+humanize-en-205 A 65 45 90 70 90 | dash and staged contrast kept; triad-like list; cliche ending
+humanize-en-205 B 70 50 60 75 85 | sodas replaces sugary drinks; staged contrast and summary ending remain
+humanize-en-205 C 72 55 90 75 90 | triad of the-phrases and staged contrast linger; remarkable kept
+humanize-en-205 D 80 70 92 80 90 | natural; slight triad and stock ending
+humanize-en-205 E 65 45 90 70 90 | triad, real win, staged contrast, ending cliche remain
+humanize-en-205 F 75 55 75 75 85 | alive again became like myself; staged contrast; ending generalised
+humanize-en-205 G 55 35 95 55 95 | barely changed; dash, triad, staged contrast, summary remain
+humanize-en-205 H 70 60 88 70 75 | triad and remarkable kept; somewhat shorter than input
+humanize-en-205 I 70 40 80 75 85 | dash staged contrast kept; pride invented
+humanize-en-205 J 78 68 90 80 90 | good; triad and tidy ending remain
+humanize-en-205 K 30 20 95 30 90 | almost unchanged; journey, dashes, triad, staged contrast all kept
+humanize-en-205 L 60 40 60 65 90 | sodas invented; triad and staged contrast kept
+humanize-en-205 M 62 45 80 65 85 | eight spelled out; stilted beverages; staged contrast kept
+humanize-en-205 N 70 50 65 72 80 | quiet pride invented; dashes and staged contrast remain
+humanize-en-205 O 75 65 82 78 90 | natural; dropped accomplishment; mild staged contrast
+humanize-en-205 P 60 50 92 60 92 | dash, triad, remarkable and summary ending remain
+humanize-en-206 A 78 78 88 85 92 | clean scholarly; new ending slightly vague
+humanize-en-206 B 55 30 95 70 95 | only connectors removed; fundamentally, profound, pivotal crossroads kept
+humanize-en-206 C 55 35 95 70 95 | added However; fundamentally, profound, crossroads kept
+humanize-en-206 D 78 78 90 85 92 | most patterns gone; weak ending
+humanize-en-206 E 55 30 95 70 95 | Experts caution kept; fundamentally, profound, crossroads kept
+humanize-en-206 F 75 60 10 80 85 | invented unresolved choices about scale, evaluation, deployment
+humanize-en-206 G 80 80 88 85 92 | clean; ending vague but fine
+humanize-en-206 H 55 35 93 70 95 | fundamentally, profound, crossroads kept
+humanize-en-206 I 65 45 78 75 92 | rapidly softens exponentially; However; critical juncture
+humanize-en-206 J 78 80 78 82 90 | good; one trillion; ending changed to transition
+humanize-en-206 K 55 35 90 70 95 | fundamentally, profound, critical juncture kept
+humanize-en-206 L 60 40 70 72 90 | Experts caution kept; compute requirements raising authorship questions
+humanize-en-206 M 50 25 92 70 95 | fundamentally, profound, pivotal crossroads all kept
+humanize-en-206 N 55 35 95 70 95 | fundamentally, profound, crossroads kept
+humanize-en-206 O 68 55 72 78 92 | However; several fundamental challenges invented; rapidly
+humanize-en-208 A 55 90 65 70 55 | list-like fragments; dropped remote detail context and association; very short
+humanize-en-208 B 78 95 80 75 65 | natural; eight plots; dropped thanks and monthly
+humanize-en-208 C 82 92 95 85 92 | clean and complete
+humanize-en-208 D 85 92 92 85 90 | tight single paragraph; no thanks
+humanize-en-208 E 80 88 95 82 92 | clean; closing thanks kept
+humanize-en-208 F 55 90 88 65 55 | label list format; fragments
+humanize-en-208 G 80 90 92 82 88 | good
+humanize-en-208 H 80 92 92 82 90 | good
+humanize-en-208 I 70 75 98 70 88 | several updates and wonderful place remain
+humanize-en-208 J 72 78 90 72 85 | wonderful place; eight plots; mild remnants
+humanize-en-208 K 60 55 95 60 75 | hope newsletter finds you well kept; odd line breaks
+humanize-en-208 L 82 95 95 85 92 | clean
+humanize-en-208 M 78 88 95 78 88 | good
+humanize-en-208 N 50 30 90 55 70 | wrapper and delighted kept; dash; telegraphic grammar
+humanize-en-208 O 70 98 55 75 50 | dropped 8 plots, Green Valley, thanks
+humanize-en-208 P 68 60 95 65 80 | hope you are well wrapper kept
+humanize-en-207 A 80 80 90 70 90 | good; three months wording; devotion line kept
+humanize-en-207 B 80 78 88 78 85 | nice earth image; three months or a year loses range
+humanize-en-207 C 72 78 88 62 90 | plain; dropped iconometric; weak storyteller
+humanize-en-207 D 75 80 92 65 92 | clean but plain
+humanize-en-207 E 75 60 85 80 90 | staged contrast kept; vivid opening
+humanize-en-207 F 62 75 95 45 95 | near-input flat tone
+humanize-en-207 G 82 85 78 72 90 | good; dropped meditation point
+humanize-en-207 H 70 50 82 65 92 | dash staged contrast kept; added rules for figures
+humanize-en-207 I 70 78 95 55 95 | plain
+humanize-en-207 J 80 62 70 82 80 | strong opening; dropped thousand years; new this-is-not-decoration contrast; dash
+humanize-en-207 K 55 45 5 75 30 | many invented images and six months; dashes; heavy overwrite
+humanize-en-207 L 35 35 98 30 98 | near copy of input; dash contrast kept
+humanize-en-207 M 78 85 95 65 92 | smooth
+humanize-en-207 N 72 85 95 58 92 | plain
+humanize-en-207 O 55 35 25 70 70 | added vibrant, luminous hues, reverence; dashes
+humanize-en-207 P 50 65 98 40 98 | nearly input
+humanize-en-209 A 55 40 88 40 92 | staged contrast, magical, breathtaking kept; not custom voice
+humanize-en-209 B 62 55 82 45 90 | odd tradition sentence; ending kept
+humanize-en-209 C 55 45 90 40 92 | staged contrast and magical kept
+humanize-en-209 D 82 90 72 75 65 | plain quiet voice; dropped tradition and ending
+humanize-en-209 E 80 80 85 78 85 | good short sentences; ending remains
+humanize-en-209 F 82 82 85 78 85 | good
+humanize-en-209 G 85 92 70 78 55 | very short; dropped tradition
+humanize-en-209 H 30 40 90 15 90 | keeps spectacle, must-visit, transforming
+humanize-en-209 I 78 78 85 70 90 | natural; ending remains
+humanize-en-209 J 45 25 90 35 92 | dash staged contrast, experts say, never forget kept
+humanize-en-209 K 15 15 98 10 98 | near copy of input
+humanize-en-209 L 62 55 90 55 92 | staged contrast kept
+humanize-en-209 M 80 65 20 75 70 | invented hush, better than usual, quiet city; dash
+humanize-en-209 N 75 70 85 60 90 | decent
+humanize-en-209 O 10 0 0 0 0 | copies the voice sample, not the text
+humanize-en-209 P 68 78 78 45 60 | cliche dream; dropped tradition
+humanize-en-211 A 78 72 85 85 95 | all drive merges causes; therefore ending
+humanize-en-211 B 80 78 95 82 95 | clean
+humanize-en-211 C 75 62 95 82 95 | not only but one kept
+humanize-en-211 D 72 68 95 82 95 | exacerbate, imperative kept
+humanize-en-211 E 78 68 80 80 92 | years and range wording changed; not just contrast
+humanize-en-211 F 72 62 80 78 95 | percent spelled out; not merely contrast
+humanize-en-211 G 75 75 85 82 95 | fine
+humanize-en-211 H 70 80 78 85 90 | stilted economic requirement; verbatim altered
+humanize-en-211 I 78 82 85 85 92 | good nuance
+humanize-en-211 J 72 78 78 78 95 | dropped environmental half of ending
+humanize-en-211 K 75 80 85 62 92 | important is weak for scholar
+humanize-en-211 L 65 55 75 75 90 | United States dollars; percent; not only but kept
+humanize-en-211 M 80 78 95 85 95 | clean
+humanize-en-211 N 78 78 15 82 92 | invented majority of this service claim
+humanize-en-211 O 72 60 78 70 95 | crucial kept; dropped environmental
+humanize-en-211 P 70 72 95 80 95 | close to input; exacerbate kept
+humanize-en-210 A 62 50 90 62 90 | dash staged contrast kept; vague praise
+humanize-en-210 B 62 45 90 62 92 | dash staged contrast; praise triad kept
+humanize-en-210 C 82 85 82 80 92 | natural; we built added
+humanize-en-210 D 78 65 85 80 90 | natural; praise triad remains
+humanize-en-210 E 60 45 82 70 90 | dash contrast; clumsy simple, nice, strong
+humanize-en-210 F 45 40 95 40 95 | near copy; patterns remain
+humanize-en-210 G 65 50 88 70 90 | dash contrast; In short ending
+humanize-en-210 H 70 62 88 68 92 | partner line and ending remain
+humanize-en-210 I 78 62 82 78 90 | dash contrast; changing how people work
+humanize-en-210 J 82 80 82 80 92 | natural; vague people seem to like
+humanize-en-210 K 62 55 70 55 92 | praise triad kept; added back-and-forth claim
+humanize-en-210 L 65 45 70 75 70 | invented in sync; dashes; longer
+humanize-en-210 M 82 78 85 82 90 | I vs we shift; natural
+humanize-en-210 N 68 50 92 60 95 | think of it contrast; praise triad; In the end
+humanize-en-210 O 78 68 85 78 90 | decent; think of it less as contrast
+humanize-en-210 P 45 40 95 40 95 | near copy; dash and triad kept
+humanize-en-212 A 78 70 55 82 70 | heart racing, floundering added; 10 minutes lost; triad kept
+humanize-en-212 B 75 72 30 75 80 | invented tailor, weeks of prep, shook like leaf; awkward opening
+humanize-en-212 C 65 65 95 40 95 | light edit; triad and meticulous kept
+humanize-en-212 D 78 68 85 70 92 | vivid; embellished trembling; triad kept
+humanize-en-212 E 75 55 82 75 90 | staged contrast kept; embellished
+humanize-en-212 F 75 68 88 68 92 | decent; triad kept
+humanize-en-212 G 78 72 88 70 92 | good; triad kept
+humanize-en-212 H 70 68 95 55 95 | plain; triad and ending kept
+humanize-en-212 I 75 70 92 65 92 | good; triad kept
+humanize-en-212 J 70 68 95 55 95 | plain; triad and ending kept
+humanize-en-212 K 45 55 98 30 98 | near copy; absolutely terrified kept
+humanize-en-212 L 72 60 5 80 45 | heavily invented scene details; dashes
+humanize-en-212 M 75 70 85 68 92 | morning invented; pure terror
+humanize-en-212 N 70 72 95 50 95 | plain and faithful
+humanize-en-212 O 55 40 92 45 95 | dash staged contrast kept
+humanize-en-212 P 40 40 98 30 98 | near copy; staged contrast kept
+humanize-en-213 A 78 90 65 80 82 | dropped remote and community; verbatim phrases lost
+humanize-en-213 B 78 88 92 78 90 | clean concise
+humanize-en-213 C 75 85 85 72 88 | Twenty-eight percent verbatim lost
+humanize-en-213 D 80 88 98 78 85 | clean
+humanize-en-213 E 70 72 85 72 85 | greatly improved, urgent kept; handled referrals
+humanize-en-213 F 75 85 95 70 82 | fine; modest cut
+humanize-en-213 G 60 82 88 72 85 | awkward overviews and let referrals happen
+humanize-en-213 H 80 90 92 80 88 | good
+humanize-en-213 I 68 85 70 75 60 | line-break fragments; dropped remote; urgent kept
+humanize-en-213 J 78 80 95 78 88 | fine
+humanize-en-213 K 82 92 85 82 90 | good; screenings wording
+humanize-en-213 L 72 85 98 75 78 | little shorter than input
+humanize-en-213 M 78 88 70 78 88 | consultations became patients; percent spelled
+humanize-en-213 N 85 92 88 88 92 | tight
+humanize-en-213 O 78 88 98 78 82 | fine
+humanize-en-213 P 72 82 98 72 78 | little shorter than input
+humanize-en-214 A 45 40 80 40 85 | copies I don't trust opener; fabric of identity, mounting pressures kept
+humanize-en-214 B 10 0 0 0 0 | prepends the voice sample; rest unchanged
+humanize-en-214 C 35 35 95 25 95 | dash and stock phrases kept
+humanize-en-214 D 80 82 85 70 90 | plain; 1,300-year reworded
+humanize-en-214 E 82 85 92 72 92 | good
+humanize-en-214 F 75 72 85 82 85 | short choppy; experts think kept
+humanize-en-214 G 85 92 85 85 80 | short plain good voice
+humanize-en-214 H 85 88 90 82 85 | concise and good
+humanize-en-214 I 72 78 85 50 85 | long sentences unlike sample
+humanize-en-214 J 85 90 88 82 88 | good
+humanize-en-214 K 70 65 65 55 85 | by 2100 changes fact; some people think
+humanize-en-214 L 30 40 0 0 0 | prepends the voice sample
+humanize-en-214 M 85 90 75 85 85 | good voice; dropped spell-checkers
+humanize-en-214 N 50 50 95 35 95 | stock phrases and experts kept
+humanize-en-214 O 50 50 95 35 95 | stock phrases kept
+humanize-en-215 A 40 40 95 45 95 | near copy; transformative and dash contrast kept
+humanize-en-215 B 68 62 75 70 90 | game-changer cliche; added show up and appreciate
+humanize-en-215 C 70 60 92 70 95 | staged contrast and ending kept
+humanize-en-215 D 72 58 92 72 85 | staged contrast and ending kept
+humanize-en-215 E 78 68 92 78 95 | good; staged contrast in ending
+humanize-en-215 F 78 60 30 78 90 | invented unexpected friendships
+humanize-en-215 G 65 45 90 70 95 | dash contrast; ending kept
+humanize-en-215 H 70 58 90 70 85 | staged contrast and ending kept
+humanize-en-215 I 80 62 85 82 92 | natural; staged contrast remains
+humanize-en-215 J 78 62 85 78 92 | dropped evenings; staged contrast
+humanize-en-215 K 70 55 85 72 90 | dash contrast; game-changer
+humanize-en-215 L 78 60 88 78 92 | dash and staged contrast
+humanize-en-215 M 72 60 95 70 95 | staged contrast and ending kept
+humanize-en-215 N 68 50 92 70 92 | dash contrast kept
+humanize-en-215 O 75 58 90 75 92 | staged contrast kept
+humanize-en-215 P 30 25 98 25 98 | near copy
+humanize-en-216 A 82 80 25 85 88 | invented commissioned claim; otherwise clean
+humanize-en-216 B 80 78 90 85 90 | clean; quotes added
+humanize-en-216 C 60 45 97 70 95 | remarkably, profound, invaluable, living archive kept
+humanize-en-216 D 65 55 95 55 95 | quite, great value casual; living archive kept
+humanize-en-216 E 80 78 92 85 92 | good
+humanize-en-216 F 72 62 62 85 80 | thirteen centuries; consonant clusters; critical evidence added
+humanize-en-216 G 75 72 95 78 95 | fine
+humanize-en-216 H 62 50 97 78 95 | invaluable and living archive kept
+humanize-en-216 I 62 50 97 78 95 | invaluable and living archive kept
+humanize-en-216 J 60 42 97 75 80 | asterisk italics; invaluable and living archive kept
+humanize-en-216 K 55 42 97 70 95 | rendering invaluable; living archive kept
+humanize-en-216 L 85 75 92 88 92 | good; widely taken hedge
+humanize-en-216 M 76 72 92 80 92 | thought to hedge; quotes
+humanize-en-216 N 62 48 85 72 95 | thirteen centuries; likely; invaluable kept
+humanize-en-216 O 70 60 82 78 90 | voiced odd; reordered
+humanize-en-216 P 78 78 95 82 95 | clean
+humanize-en-217 A 75 68 88 72 80 | staged contrast and soul line kept; shorter
+humanize-en-217 B 82 78 88 82 90 | good; dash
+humanize-en-217 C 80 60 35 80 75 | dropped 14th century; invented barren peaks, caravans; the experts say
+humanize-en-217 D 68 65 90 60 90 | plain; staged contrast and ending kept
+humanize-en-217 E 65 50 90 62 92 | people say; dash; staged contrast
+humanize-en-217 F 78 62 78 75 85 | ribbon and sentinel images not in text; wind howls
+humanize-en-217 G 68 62 85 55 92 | plain; unforgettable adventure kept; hill invented
+humanize-en-217 H 62 75 85 55 90 | odd altitude phrase; plain
+humanize-en-217 I 88 88 90 85 90 | vivid and clean
+humanize-en-217 J 78 62 85 78 92 | travel writers advise; mild contrast
+humanize-en-217 K 70 55 90 68 90 | not just desert; dash; soul line
+humanize-en-217 L 72 78 85 62 92 | plain
+humanize-en-217 M 58 55 78 60 65 | merged paragraph; forever; added tranquility
+humanize-en-217 N 72 68 88 72 80 | not just a desert; soul line kept
+humanize-en-217 O 68 70 80 62 85 | mirage moved to camels; plain
+humanize-en-217 P 72 62 70 78 85 | dramatic terrain cliche; dropped one of highest; invented image
+humanize-en-218 A 75 90 65 78 70 | very short; lost 100% and ethical; invented commitment line
+humanize-en-218 B 65 55 90 62 85 | triad and community passionate ending kept
+humanize-en-218 C 68 58 90 62 88 | triad and community driven ending kept
+humanize-en-218 D 68 58 85 65 88 | planet claim added; ending kept
+humanize-en-218 E 55 45 90 55 85 | exceptional design triad; ending kept
+humanize-en-218 F 45 35 90 40 80 | three pillars, dash contrast and ending all kept
+humanize-en-218 G 70 62 90 68 88 | ending and story line kept
+humanize-en-218 H 78 72 85 78 90 | good; ending kept
+humanize-en-218 I 72 62 85 70 90 | ending kept
+humanize-en-218 J 20 45 40 35 60 | ungrammatical garbled fragments
+humanize-en-218 K 0 0 0 0 0 | broken output
+humanize-en-218 L 68 55 90 68 90 | dash; ending kept
+humanize-en-218 M 55 50 90 50 80 | third person; innovative kept; ending kept
+humanize-en-218 N 82 78 80 82 90 | natural; dropped 100%
+humanize-en-218 O 78 72 88 78 90 | good
+humanize-en-218 P 62 52 95 58 80 | story and passion kept; less cut
+humanize-en-157 A 90 100 100 55 100 | clean but generic voice for scholar
+humanize-en-157 B 90 100 100 85 100 | scholar comprises principal
+humanize-en-157 C 0 0 0 0 0 | words split into broken lines
+humanize-en-157 D 90 100 100 85 100 | scholar comprises principal
+humanize-en-157 E 90 100 100 85 100 | scholar comprises principal
+humanize-en-157 F 0 0 0 0 0 | Tibetan-script gibberish
+humanize-en-157 G 85 100 90 82 95 | divided into primary
+humanize-en-157 H 90 100 100 55 100 | clean but generic voice
+humanize-en-157 I 90 100 100 85 100 | scholar comprises principal
+humanize-en-157 J 90 100 100 55 100 | clean but generic voice
+humanize-en-157 K 88 100 100 78 100 | comprises three main
+humanize-en-157 L 90 100 100 85 100 | comprises primary
+humanize-en-157 M 90 100 100 55 100 | clean but generic voice
+humanize-en-157 N 90 100 100 85 100 | comprises primary
+humanize-en-157 O 80 50 100 50 95 | also leaves filler connector
+humanize-en-157 P 90 100 100 55 100 | clean but generic voice
+humanize-en-219 A 78 72 90 55 92 | staged contrast kept; plain voice
+humanize-en-219 B 60 45 90 45 90 | wrapper kept
+humanize-en-219 C 82 85 90 62 92 | good
+humanize-en-219 D 80 75 88 62 92 | mild wrapper; good
+humanize-en-219 E 82 88 88 72 80 | shorter; no wrapper
+humanize-en-219 F 20 40 0 0 0 | prepends the voice sample; clipped
+humanize-en-219 G 80 78 90 75 88 | clipped; mild wrapper
+humanize-en-219 H 20 40 0 0 0 | prepends the voice sample; overly clipped
+humanize-en-219 I 75 65 90 55 92 | wrapper and dash remain
+humanize-en-219 J 70 72 95 45 92 | absolute rock, all the difference kept
+humanize-en-219 K 50 40 92 40 92 | wrapper and dash kept
+humanize-en-219 L 88 88 90 85 80 | compact and natural
+humanize-en-219 M 20 20 98 15 98 | near copy of input
+humanize-en-219 N 82 75 35 85 75 | invented better than expected and Saturday; quietly copied
+humanize-en-219 O 78 85 90 55 85 | neutral
+humanize-en-219 P 72 62 92 55 92 | remarkably and wrapper-lite remain
+humanize-en-220 A 85 82 90 82 92 | natural; summary-ish close
+humanize-en-220 B 80 72 88 80 90 | good; summary-ish close
+humanize-en-220 C 85 65 55 80 40 | much longer; added appliances and use claims
+humanize-en-220 D 55 35 95 45 92 | Welcome, essential, foundation, Happy networking kept
+humanize-en-220 E 85 92 90 82 80 | good; shorter
+humanize-en-220 F 85 88 75 80 70 | dropped intro points; fine
+humanize-en-220 G 75 60 85 72 90 | Welcome and Happy networking kept; added emphasis
+humanize-en-220 H 65 50 92 62 92 | Welcome, key, Happy networking kept
+humanize-en-220 I 72 55 90 70 92 | Welcome and Happy networking kept
+humanize-en-220 J 85 90 78 82 75 | good; shelf and house invented
+humanize-en-220 K 70 45 35 70 60 | converted to square feet; couple of units
+humanize-en-220 L 72 68 90 70 92 | Here is guide; Enjoy
+humanize-en-220 M 72 55 90 68 92 | Welcome and Happy networking kept
+humanize-en-220 N 68 45 85 65 90 | Welcome, dash, Happy networking kept
+humanize-en-220 O 78 62 88 78 85 | chatty natural; foundation line kept
+humanize-en-220 P 45 30 95 35 95 | near copy
+humanize-en-221 A 70 55 15 88 40 | invented subsidence, hydrological regimes, alpine; Moreover; much longer
+humanize-en-221 B 80 78 90 75 80 | concise; immediate attention ending
+humanize-en-221 C 62 45 95 70 95 | consequential, deep, critical, urgent kept
+humanize-en-221 D 60 45 95 82 95 | profound, critical, urgent kept
+humanize-en-221 E 80 85 95 78 95 | tones ending down
+humanize-en-221 F 62 50 90 55 92 | Experts say; casual wording
+humanize-en-221 G 72 62 85 78 92 | insufficiently studied shifts claim; vital
+humanize-en-221 H 72 60 90 75 92 | Research shows; vital; immediate
+humanize-en-221 I 85 78 95 88 95 | close to reference
+humanize-en-221 J 70 60 95 82 95 | profound, critical, urgent kept
+humanize-en-221 K 68 58 85 72 92 | understudied; critical; immediate
+humanize-en-221 L 55 40 98 70 98 | near copy
+humanize-en-221 M 82 70 88 85 95 | good; according to multiple studies
+humanize-en-221 N 62 48 97 80 95 | profound, critical, urgent kept
+humanize-en-221 O 62 48 97 80 95 | profound, critical, demanding urgent kept
+humanize-en-221 P 58 40 95 72 95 | Studies indicate, Researchers estimate, profound kept
+humanize-en-222 A 68 55 95 55 92 | triad and ending kept
+humanize-en-222 B 58 45 90 45 90 | very heart, triad, ending kept
+humanize-en-222 C 82 80 82 72 90 | farmers added; good flow
+humanize-en-222 D 30 25 98 25 98 | near copy
+humanize-en-222 E 68 58 95 58 95 | triad and ending kept
+humanize-en-222 F 85 82 92 80 92 | natural storytelling
+humanize-en-222 G 10 30 0 20 0 | broken one-word lines and invented imagery
+humanize-en-222 H 62 50 95 50 92 | timeless, triad, ending kept
+humanize-en-222 I 65 55 95 52 92 | triad and ending kept
+humanize-en-222 J 82 75 88 78 90 | vivid; slopes added
+humanize-en-222 K 62 50 95 48 92 | dash, triad, ending kept
+humanize-en-222 L 55 42 95 48 95 | fabric, incredibly, triad kept
+humanize-en-222 M 62 50 45 78 75 | overwrought; added vibrant, solemn, lifeline
+humanize-en-222 N 72 68 70 80 82 | vivid; who we are and dropped bowl detail
+humanize-en-222 O 68 55 90 62 85 | triad and timeless kept
+humanize-en-222 P 28 25 98 25 98 | near copy
+humanize-en-223 A 78 85 95 78 85 | clean; thanks kept
+humanize-en-223 B 85 92 95 88 92 | tight
+humanize-en-223 C 82 90 98 82 90 | clean
+humanize-en-223 D 80 92 90 85 80 | four hours; salutation clipped
+humanize-en-223 E 85 92 92 88 92 | good
+humanize-en-223 F 78 92 90 82 70 | clipped; dropped sign-off
+humanize-en-223 G 82 92 98 84 85 | good
+humanize-en-223 H 85 92 98 85 80 | good; salutation clipped
+humanize-en-223 I 55 35 95 45 85 | hope finds you well and major improvement kept
+humanize-en-223 J 85 90 95 88 90 | good
+humanize-en-223 K 82 92 98 85 88 | good
+humanize-en-223 L 78 92 82 78 65 | dropped greeting; three times faster changes claim
+humanize-en-223 M 85 92 98 85 90 | good
+humanize-en-223 N 68 92 85 70 72 | abrupt; dropped response times
+humanize-en-223 O 45 25 90 40 85 | wrapper, exciting news, we appreciate it kept
+humanize-en-223 P 82 92 98 80 82 | clean; dropped sign-off

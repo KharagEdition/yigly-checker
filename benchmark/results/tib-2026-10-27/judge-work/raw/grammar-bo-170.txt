@@ -1,0 +1,103 @@
+grammar-bo-677 A 45 100 100 45 | four errors left (khazas, ras gyis, gri, yang)
+grammar-bo-677 B,T,AC 70 100 100 65 | missing ergative gris and concessive yang left
+grammar-bo-677 C 30 100 100 40 | five errors left; chung chung changed to wrong gyis
+grammar-bo-677 D 70 75 85 60 | gris and yang left; zos (eaten) changed to bzos (made)
+grammar-bo-677 E 15 75 80 25 | six errors left; kha zas changed to kha ras
+grammar-bo-677 F 100 65 80 85 | all fixed; paragraphs merged; needless par and zho
+grammar-bo-677 G,AB,AD,AJ 0 100 100 30 | input unchanged; all 7 errors left
+grammar-bo-677 H 15 90 100 30 | only tsheg handled (zas); six errors left
+grammar-bo-677 I 0 70 70 25 | no errors fixed; kha zas replaced by khyad chos
+grammar-bo-677 J 70 90 100 65 | gris and yang left; sho to zho needless
+grammar-bo-677 K 100 75 95 95 | all fixed; needless zas, zho, zos
+grammar-bo-677 L 15 85 95 30 | only tsheg handled (zas rigs); six errors left
+grammar-bo-677 M 70 70 80 60 | gris and yang left; paragraphs merged
+grammar-bo-677 N 70 75 95 65 | khazas and yang left; phab rgyu changed to phab rtsi
+grammar-bo-677 O 85 75 85 70 | gris left; yogurt sho changed to meat sha
+grammar-bo-677 P 85 90 100 80 | gris left; za changed to zos needlessly
+grammar-bo-677 Q 55 55 70 45 | kha zas replaced by khul; gris, yang left; mi red wrong
+grammar-bo-677 R 15 100 100 30 | only tsheg fixed; six errors left
+grammar-bo-677 S 30 55 90 25 | five errors left; shads inserted after na three times
+grammar-bo-677 U 15 85 85 25 | only tu fixed; paragraphs merged
+grammar-bo-677 V 0 85 85 25 | no errors fixed; paragraphs merged
+grammar-bo-677 W 70 85 85 60 | gris and yang left; paragraphs merged
+grammar-bo-677 X 55 90 100 55 | ras gyis, gris, yang left; par needless
+grammar-bo-677 Y 0 60 85 20 | no errors fixed; grags and dum misspelled
+grammar-bo-677 Z,AH 55 100 100 55 | ras gyis, gris and yang left
+grammar-bo-677 AA 0 50 70 20 | no errors fixed; paragraphs merged; words dropped and garbled
+grammar-bo-677 AE 45 90 100 45 | four errors left; pa'i needless
+grammar-bo-677 AF 45 85 85 40 | four errors left; paragraphs merged
+grammar-bo-677 AG 0 0 20 10 | last two paragraphs dropped; errors left
+grammar-bo-677 AI 85 50 70 60 | gri'i wrong; every 20 min changed; yogurt changed to salt
+grammar-bo-677 AK 0 70 85 20 | no errors fixed; ngo misspelled ngos; paragraphs merged
+grammar-bo-678 A 65 15 55 35 | Damzhung corrupted; own arrival phebs; phrases rewritten; odd ending
+grammar-bo-678 B,J,V 75 100 100 65 | rlang and missing ergative tshang mas left
+grammar-bo-678 C 65 80 95 55 | three errors left; needless 'bul and phul
+grammar-bo-678 D 65 70 90 50 | three errors left; own arrival made phebs; mgo nad
+grammar-bo-678 E 0 40 60 10 | no errors fixed; arrival clause dropped; log misspelled lag
+grammar-bo-678 F 75 80 80 60 | rlang and ergative left; paragraphs merged
+grammar-bo-678 G 75 80 80 60 | dam gzhung tu and ergative left; paragraphs merged
+grammar-bo-678 H 50 100 100 50 | four errors left
+grammar-bo-678 K 90 75 95 70 | ergative left; 'dren misspelled 'den; bcar changed to dri ba
+grammar-bo-678 L 75 75 95 55 | tu and gis left; bro misspelled brol
+grammar-bo-678 M,AF 40 100 100 40 | five errors left
+grammar-bo-678 N 65 80 95 55 | three errors left; needless phul and gnang
+grammar-bo-678 O 65 55 80 40 | three errors left; paragraphs merged with double shads
+grammar-bo-678 P 90 80 80 70 | missing ergative left; paragraphs merged
+grammar-bo-678 Q 75 100 100 65 | dam gzhung tu and ergative left
+grammar-bo-678 R 75 75 85 60 | rlang and ergative left; phyi (western calendar) dropped
+grammar-bo-678 S,AC,AE,AH 65 100 100 55 | rlang, tu and ergative left
+grammar-bo-678 T,Z 0 100 100 25 | input unchanged; all 8 errors left
+grammar-bo-678 U 90 100 100 80 | missing ergative tshang mas left
+grammar-bo-678 W 65 80 80 50 | three errors left; paragraphs merged
+grammar-bo-678 X 100 70 80 85 | all fixed; paragraphs merged; gnang dropped
+grammar-bo-678 Y 15 100 100 30 | only final shad fixed; seven errors left
+grammar-bo-678 AA 50 100 100 50 | four errors left
+grammar-bo-678 AB 75 100 100 65 | rlang and dam gzhung tu left
+grammar-bo-678 AD 15 35 80 15 | seven errors left; glu misspelled; stray characters inserted
+grammar-bo-678 AG 100 45 80 75 | all fixed; Damzhung corrupted to 'dam; needless honorific edits
+grammar-bo-678 AI 90 90 100 80 | rlang left; bcu'i needless
+grammar-bo-678 AJ 90 55 80 60 | rlang left; Damzhung corrupted to dmag; correct tshos removed
+grammar-bo-678 AK 90 75 80 70 | dam gzhung tu left; paragraphs merged with space-shads
+grammar-bo-678 AL 15 85 95 20 | only tsheg fixed; seven errors left
+grammar-bo-679 A 95 65 95 95 | clean text; needless kar and gtong edits
+grammar-bo-679 D 80 70 85 85 | helpers' work made honorific phyag las
+grammar-bo-679 E 85 80 100 85 | stray tsheg added after chog
+grammar-bo-679 G 50 50 80 50 | brgyad corrupted with foreign character; tsheg dropped in rgyu yin
+grammar-bo-679 I 70 70 80 70 | gsung bshad changed to gsungs, ungrammatical
+grammar-bo-679 N 70 60 85 70 | shad inserted mid-list; needless kar
+grammar-bo-679 Y 60 60 95 60 | 'god par rogs odd; shad added after chog
+grammar-bo-679 Z 80 55 90 75 | needless gyis twice; shad inserted before zhu
+grammar-bo-679 AE 95 80 100 95 | gzhon skyes su changed to gzhon nu, valid but needless
+grammar-bo-679 AG 20 15 35 20 | rgyu made rgyus; elders and food request dropped
+grammar-bo-679 AH 75 75 95 75 | ergative tshos added on intransitive phebs
+grammar-bo-679 AI,AN 75 75 100 75 | shad wrongly added after chog
+grammar-bo-680 A 0 75 80 40 | no errors fixed; legs skyes broken
+grammar-bo-680 B 50 50 80 50 | 'o left; phyag pa half-fix; baby made honorific (dbu, bzhugs)
+grammar-bo-680 C 100 75 95 95 | all fixed; needless 'dogs and dbu
+grammar-bo-680 D 65 75 90 75 | lag pa left; pa red valid; kho tshos changed to khong gis
+grammar-bo-680 E,J,Q,AG 65 85 95 75 | final 'o left; needless dbu
+grammar-bo-680 F 50 65 75 50 | 'o left; phyag pa; neighbour's genitive made ergative
+grammar-bo-680 G 65 70 95 70 | 'o left; needless mtshan gsol and dbu
+grammar-bo-680 H 0 100 100 50 | input unchanged; all 3 errors left
+grammar-bo-680 I 100 85 95 95 | all fixed; needless dbu for baby's head
+grammar-bo-680 K 15 15 55 20 | errors left; khos, ngas, khongs kyis inserted; wrong honorifics
+grammar-bo-680 L,N,AF 65 55 85 60 | 'o left; baby given honorifics dbu, bzhugs; phul
+grammar-bo-680 M,W,AI,AL,AN 35 100 100 65 | lag pa and final 'o left
+grammar-bo-680 O 100 60 85 80 | fixed via pa red; child's sleep clause broken by de'i; dbu
+grammar-bo-680 P 100 85 95 95 | all fixed via pa red; needless dbu
+grammar-bo-680 R 100 85 95 95 | all fixed via pa yin no; needless dbu
+grammar-bo-680 S 100 60 90 90 | all fixed; needless mtshan 'dogs, dbu, phul
+grammar-bo-680 T 35 30 75 45 | srungmdud and 'o left; many needless honorifics; double shad
+grammar-bo-680 U 35 70 90 45 | srung mdud misspelled 'dud; 'o left; double shad
+grammar-bo-680 V 65 50 75 55 | 'o left; drangs changed to bskangs; baby bzhugs
+grammar-bo-680 X,AM 65 75 95 70 | 'o left; needless dbu and phul
+grammar-bo-680 Y 35 75 85 50 | lag pa and 'o left; phru gu der wrong
+grammar-bo-680 Z 0 10 45 10 | no errors fixed; endings broken to par yod; bla pa, gyin
+grammar-bo-680 AA 65 75 95 70 | 'o left; needless dbu and phul
+grammar-bo-680 AB 35 90 95 55 | lag pa left; ending cut to bare pa
+grammar-bo-680 AC 100 35 75 85 | all fixed; baby's acts made honorific (gzim, bzhugs); gnang
+grammar-bo-680 AD 50 70 90 55 | 'o left; phyag pa half-fix; dbu, phul
+grammar-bo-680 AE 50 30 85 35 | 'o left; phru gu misspelled phrug gu throughout
+grammar-bo-680 AH 65 75 95 70 | 'o left; dbu and sprod needless
+grammar-bo-680 AJ 35 90 100 60 | lag pa and 'o left; needless phul
+grammar-bo-680 AK 65 65 90 70 | 'o left; needless mtshan gsol, dbu, phul

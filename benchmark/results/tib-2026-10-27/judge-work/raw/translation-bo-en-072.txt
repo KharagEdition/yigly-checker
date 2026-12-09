@@ -1,0 +1,125 @@
+translation-bo-en-214 A 98 95 95 | clean
+translation-bo-en-214 B 85 88 92 | shifts to "I", "divine oracle" gloss wrong, sign-off merged
+translation-bo-en-214 C 98 92 95 | clean
+translation-bo-en-214 D 60 88 90 | goddesses, "not to get lost", voice for laughter
+translation-bo-en-214 E 30 75 75 | elder brother, goddesses, garbled second paragraph
+translation-bo-en-214 F 85 95 95 | Lhamo opera as "goddess"; back for shoulders
+translation-bo-en-214 G 99 96 95 | clean
+translation-bo-en-214 H 95 92 95 | "along with this" loses by post
+translation-bo-en-214 I 88 92 95 | Lhamo rendered "goddess"
+translation-bo-en-214 J 98 96 95 | clean
+translation-bo-en-214 K 88 92 95 | Lhamo rendered "goddess"
+translation-bo-en-214 L 90 93 95 | "deity dance" for opera
+translation-bo-en-214 M 72 88 92 | goddess, "photo of your favorite tea", childhood phrase dropped
+translation-bo-en-214 N 50 70 85 | wrong name, "like a mother", tea lost
+translation-bo-en-214 O 0 60 0 | unrelated text
+translation-bo-en-214 P 99 96 95 | clean
+translation-bo-en-214 Q 88 92 95 | "deities" for opera
+translation-bo-en-214 R 85 93 95 | "Lakhang" wrong for opera
+translation-bo-en-214 S 10 70 50 | different content
+translation-bo-en-214 T 10 40 40 | garbled
+translation-bo-en-214 U 88 93 95 | goddess for opera
+translation-bo-en-214 V 85 88 95 | "photo of your favorite tea" misreads; back
+translation-bo-en-214 W 97 90 95 | clean; redundant sign-off
+translation-bo-en-214 X 72 88 92 | "grown too heavy", tea dropped, photo "shared"
+translation-bo-en-214 Y 97 88 95 | accurate; paragraphs merged
+translation-bo-en-214 Z 85 90 95 | "Lhama", long life for laughter
+translation-bo-en-214 AA 55 85 90 | deities, burden, voice, sweets instead of photo
+translation-bo-en-214 AB 85 95 95 | "mountains" instead of opera
+translation-bo-en-214 AC 72 88 92 | goddesses, "photo of your favorite tea", "I"
+translation-bo-en-214 AD 98 95 95 | clean
+translation-bo-en-214 AE 85 92 95 | goddesses; shifts to "I"
+translation-bo-en-214 AF 98 94 95 | clean
+translation-bo-en-214 AG 62 82 92 | "as if we were goddesses", photo of tea and "some children"
+translation-bo-en-214 AH 35 75 80 | garbled middle, name romanized oddly
+translation-bo-en-214 AI 50 85 85 | several parts dropped, goddess
+translation-bo-en-214 AJ 82 92 95 | "photo of you with your favorite tea" wrong
+translation-bo-en-214 AK 97 95 95 | clean, minor "I"
+translation-bo-en-214 AL 75 90 92 | gods, "photo of your favorite tea"
+translation-bo-en-214 AM 98 95 95 | clean
+translation-bo-en-214 AN 80 90 95 | voice for laughter, grandchildren, "attached below"
+translation-bo-en-214 AO 30 60 70 | Auntie, misread sentences
+translation-bo-en-214 AP 0 20 20 | garbled
+translation-bo-en-215 A 92 93 95 | "charcoal on ash" slightly off
+translation-bo-en-215 B 60 92 85 | grandmother became uncle, uncle became brother, sand
+translation-bo-en-215 C 55 90 85 | uncle, brother-in-law, livestock to graze
+translation-bo-en-215 D 98 95 95 | clean
+translation-bo-en-215 E 50 85 85 | uncle, wooden board, "time to eat" wrong
+translation-bo-en-215 F 0 60 0 | unrelated text
+translation-bo-en-215 G 65 88 88 | grandfather, "my mother", ash on wood, relatives
+translation-bo-en-215 H 0 55 0 | unrelated text
+translation-bo-en-215 I 62 90 85 | grandmother became uncle; monk became student
+translation-bo-en-215 J 75 90 95 | dung invented; age 88 wrong
+translation-bo-en-215 K 98 95 95 | clean
+translation-bo-en-215 L 72 92 88 | grandmother became paternal uncle
+translation-bo-en-215 M 95 94 95 | clean, slight "ashes of dry wood"
+translation-bo-en-215 N 70 90 85 | uncle; ground instead of ash; reading companion
+translation-bo-en-215 O 75 92 90 | grandfather; "calling him the reader"
+translation-bo-en-215 P 60 80 80 | "When I was a child" then he; charcoal on wood
+translation-bo-en-215 Q 40 55 75 | garbled, several inventions
+translation-bo-en-215 R 98 95 95 | clean
+translation-bo-en-215 S 98 95 95 | clean
+translation-bo-en-215 T 75 93 90 | grandfather; family members for neighbours
+translation-bo-en-215 U 55 88 85 | uncle, student, ash-covered wood
+translation-bo-en-215 V 0 60 0 | unrelated text
+translation-bo-en-215 W 30 85 60 | first person, morning, school, "occasionally": many errors
+translation-bo-en-215 X 97 94 95 | clean
+translation-bo-en-215 Y 99 96 95 | clean
+translation-bo-en-215 Z 10 80 40 | different story
+translation-bo-en-215 AA 98 95 95 | clean
+translation-bo-en-215 AB 92 92 95 | "urge her to hurry" softens scolding; villagers
+translation-bo-en-215 AC 98 95 95 | clean
+translation-bo-en-215 AD 92 90 95 | "calling her a reading companion" off
+translation-bo-en-215 AE 50 88 85 | older brother, tsampa reward invented
+translation-bo-en-215 AF 98 94 95 | clean
+translation-bo-en-215 AG 92 92 95 | "calling her the reader" off
+translation-bo-en-215 AH 20 70 50 | younger sister, eighteen, mostly wrong
+translation-bo-en-215 AI 90 92 95 | livestock taken out not in; reading helper
+translation-bo-en-215 AJ 97 93 95 | clean
+translation-bo-en-215 AK 98 95 95 | clean
+translation-bo-en-215 AL 20 70 50 | younger brother, eighteen, mostly wrong
+translation-bo-en-215 AM 40 85 80 | uncle, teacher, food, leaf, "after twelve years"
+translation-bo-en-215 AN 15 80 40 | first person, temple, different story
+translation-bo-en-215 AO 72 93 88 | grandmother became uncle
+translation-bo-en-215 AP 5 25 30 | garbled
+translation-bo-en-216 A 10 60 60 | garbled, different content
+translation-bo-en-216 B 65 92 95 | Saturday twice, Friday deadline, uniforms
+translation-bo-en-216 C 99 96 95 | clean
+translation-bo-en-216 D 55 92 95 | Wednesday, no noon, uniforms, deadline wrong
+translation-bo-en-216 E 65 93 95 | Wednesday twice, Thursday deadline
+translation-bo-en-216 F 99 95 95 | clean
+translation-bo-en-216 G 99 95 95 | clean
+translation-bo-en-216 H 99 96 95 | clean
+translation-bo-en-216 I 72 95 95 | Saturday, Thursday deadline
+translation-bo-en-216 J 99 95 95 | clean
+translation-bo-en-216 K 70 90 95 | "Saturday after next week", "dismissed early"
+translation-bo-en-216 L 99 96 95 | clean
+translation-bo-en-216 M 99 96 95 | clean
+translation-bo-en-216 N 88 95 95 | Monday deadline instead of Wednesday
+translation-bo-en-216 O 72 95 95 | Saturday, Friday deadline
+translation-bo-en-216 P 35 60 70 | Saturday, timing and track line garbled
+translation-bo-en-216 Q 0 40 0 | unrelated text with notes
+translation-bo-en-216 R 55 90 95 | "this Friday", one-hour celebration, playground, deadline lost
+translation-bo-en-216 S 5 85 40 | different notice
+translation-bo-en-216 T 99 96 95 | clean
+translation-bo-en-216 U 60 93 95 | Saturday, sunscreen, email, Monday
+translation-bo-en-216 V 98 92 95 | clean; "track/running field" slash
+translation-bo-en-216 W 50 92 95 | Monday, football match, uniforms, deadline lost
+translation-bo-en-216 X 45 90 95 | Sunday, "same time", swimming gear
+translation-bo-en-216 Y 98 90 95 | clean; "before Wednesday arrives" slightly literal
+translation-bo-en-216 Z 68 92 95 | Saturday, "well-hydrated" for water bottle
+translation-bo-en-216 AA 88 95 95 | "end of the week" deadline wrong
+translation-bo-en-216 AB 25 85 70 | mostly wrong content, Saturday
+translation-bo-en-216 AC 72 93 95 | Saturday, Thursday deadline
+translation-bo-en-216 AD 99 95 95 | clean
+translation-bo-en-216 AE 50 85 95 | Wednesday, "infant care", deadline lost
+translation-bo-en-216 AF 72 95 95 | Saturday, Friday deadline
+translation-bo-en-216 AG 15 65 50 | garbled
+translation-bo-en-216 AH 70 93 95 | Wednesday as event day, uniforms
+translation-bo-en-216 AI 45 70 85 | Sunday, swimsuits, Monday, awkward
+translation-bo-en-216 AJ 70 96 95 | Saturday, Monday deadline
+translation-bo-en-216 AK 88 96 95 | Monday deadline instead of Wednesday
+translation-bo-en-216 AL 62 78 95 | Monday, noon lost, "wear water bottles"
+translation-bo-en-216 AM 88 95 95 | Tuesday deadline instead of Wednesday
+translation-bo-en-216 AN 75 95 95 | Monday instead of Friday
+translation-bo-en-216 AO 0 25 20 | garbled

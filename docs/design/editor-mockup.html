@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yigly Editor Mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,500&family=Source+Sans+3:wght@400;500;600&family=Noto+Serif+Tibetan:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#fbfaf7; --panel:#ffffff; --ink:#1f1d1a; --ink-2:#5b574f; --ink-3:#8f897e;
+  --line:#e8e4dc; --line-2:#f1eee8; --hover:#f4f1ea;
+  --accent:#9b2c2c; --accent-soft:#f6e9e7;          /* Tibetan maroon */
+  --red:#c2410c; --red-soft:#fdece3;                 /* correctness */
+  --blue:#1d4ed8; --blue-soft:#e8eefc;               /* clarity */
+  --green:#15803d; --green-soft:#e6f4ea;             /* accepted / good */
+  --gold:#a16207; --gold-soft:#fbf3dc;               /* premium */
+  --shadow:0 1px 2px rgba(31,29,26,.06),0 4px 16px rgba(31,29,26,.05);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#1b1a18; --panel:#22211e; --ink:#ece8e1; --ink-2:#b5afa4; --ink-3:#857f74;
+  --line:#34322e; --line-2:#2b2a27; --hover:#2c2b28; --accent:#e07a6c; --accent-soft:#3a2523;
+  --red:#f08a5d; --red-soft:#3b2619; --blue:#8aa8f5; --blue-soft:#1f2740; --green:#6fcf8f; --green-soft:#1c3324;
+  --gold:#e3b54a; --gold-soft:#3a3018;}}
+:root[data-theme="dark"]{
+  --paper:#1b1a18; --panel:#22211e; --ink:#ece8e1; --ink-2:#b5afa4; --ink-3:#857f74;
+  --line:#34322e; --line-2:#2b2a27; --hover:#2c2b28; --accent:#e07a6c; --accent-soft:#3a2523;
+  --red:#f08a5d; --red-soft:#3b2619; --blue:#8aa8f5; --blue-soft:#1f2740; --green:#6fcf8f; --green-soft:#1c3324;
+  --gold:#e3b54a; --gold-soft:#3a3018;}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--paper);color:var(--ink);font:15px/1.5 "Source Sans 3",system-ui,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+.app{display:grid;grid-template-rows:52px 1fr;height:100vh}
+/* top bar */
+.top{display:flex;align-items:center;gap:12px;padding:0 16px;border-bottom:1px solid var(--line);background:var(--paper)}
+.logo{width:28px;height:28px;border:1.5px solid var(--ink);border-radius:6px;display:grid;place-items:center;font:600 11px "Source Sans 3"}
+.title{border:0;background:transparent;font-family:inherit;color:inherit;font-weight:500;font-size:15px;padding:4px 6px;border-radius:6px;min-width:0;width:220px}
+.title:hover,.title:focus{background:var(--hover);outline:none}
+.saved{color:var(--ink-3);font-size:13px}
+.sp{flex:1}
+.ghost{border:0;background:transparent;padding:6px 10px;border-radius:8px;color:var(--ink-2)}
+.ghost:hover{background:var(--hover);color:var(--ink)}
+.plan{font-size:13px;color:var(--ink-2);display:flex;align-items:center;gap:8px}
+.meter{width:72px;height:4px;border-radius:2px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;width:18%;background:var(--ink-2)}
+.avatar{width:30px;height:30px;border-radius:50%;background:#c9b8a6;display:grid;place-items:center;font-size:12px;font-weight:600;color:#3d3328}
+/* main */
+.main{display:grid;grid-template-columns:1fr 400px;min-height:0}
+.doc{overflow:auto;position:relative}
+.page{max-width:720px;margin:0 auto;padding:56px 32px 140px}
+.editor{outline:none;font:19px/1.75 Literata,Georgia,serif;min-height:50vh;white-space:pre-wrap}
+.editor .bo,.bo{font-family:"Noto Serif Tibetan",serif;font-size:1.15em;line-height:2}
+.editor:empty:before{content:attr(data-ph);color:var(--ink-3)}
+mark{background:transparent;color:inherit;border-bottom:2px solid var(--red);cursor:pointer;padding-bottom:1px}
+mark.clarity{border-color:var(--blue)}
+mark.active{background:var(--red-soft)}
+mark.clarity.active{background:var(--blue-soft)}
+/* floating toolbar */
+.dock{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);display:flex;gap:4px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px;box-shadow:var(--shadow)}
+.dock .sep{width:1px;height:20px;background:var(--line);margin:0 4px}
+.dock button{border:0;background:transparent;width:34px;height:32px;border-radius:8px;color:var(--ink-2)}
+.dock button:hover{background:var(--hover);color:var(--ink)}
+.dock .wc{width:auto;padding:0 10px;font-size:13px}
+/* side panel */
+.side{border-left:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-height:0}
+.tabs{display:flex;gap:2px;padding:10px 10px 0;border-bottom:1px solid var(--line)}
+.tab{border:0;background:transparent;padding:8px 8px 10px;font-size:14px;font-weight:500;color:var(--ink-3);border-bottom:2px solid transparent;margin-bottom:-1px;display:flex;align-items:center;gap:6px}
+.tab:hover{color:var(--ink)}
+.tab.on{color:var(--ink);border-color:var(--ink)}
+.count{font-size:12px;background:var(--red-soft);color:var(--red);border-radius:10px;padding:0 6px;font-weight:600}
+.crown{color:var(--gold);font-size:12px}
+.body{overflow:auto;padding:16px;flex:1}
+.hint{color:var(--ink-3);font-size:13px;margin:0 0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 12px;font-size:14px;color:var(--ink-2)}
+.chip:hover{border-color:var(--ink-3);color:var(--ink)}
+.chip.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.chip .n{opacity:.7;margin-left:4px}
+.card{border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:var(--panel);transition:border-color .15s}
+.card:hover{border-color:var(--ink-3)}
+.card.open{border-color:var(--ink-3);box-shadow:var(--shadow)}
+.card .h{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--red);flex:none}
+.dot.clarity{background:var(--blue)}
+.card .lbl{font-size:13px;color:var(--ink-3)}
+.card .w{font-weight:500}
+.card .x{display:none;padding:0 12px 12px}
+.card.open .x{display:block}
+.diff{font-size:15px;margin:2px 0 8px}
+.del{text-decoration:line-through;color:var(--ink-3)}
+.ins{background:var(--green-soft);color:var(--green);padding:1px 4px;border-radius:4px;font-weight:500}
+.why{font-size:13px;color:var(--ink-2);margin:0 0 10px}
+.row{display:flex;gap:6px}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 12px;font-size:14px}
+.btn:hover{background:var(--hover)}
+.btn.pri{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.btn.pri:hover{opacity:.9}
+.allgood{text-align:center;padding:40px 10px;color:var(--ink-2)}
+.allgood b{display:block;color:var(--green);font-size:17px;margin-bottom:4px}
+.bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:13px;color:var(--ink-3)}
+.link{border:0;background:none;color:var(--accent);padding:0;font-size:13px;font-weight:500}
+/* rewrite results */
+.variant{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:8px}
+.variant p{margin:0 0 10px;font:16px/1.6 Literata,Georgia,serif}
+.skel{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--line-2),var(--line),var(--line-2));background-size:200% 100%;animation:sh 1.2s infinite;margin:6px 0}
+@keyframes sh{to{background-position:-200% 0}}
+/* translate */
+.langs{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center;margin-bottom:12px}
+.lang{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:8px 10px;text-align:left;display:flex;justify-content:space-between;align-items:center;min-width:0}
+.lang:hover{border-color:var(--ink-3)}
+.lang span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.swap{border:0;background:transparent;width:32px;height:32px;border-radius:8px;color:var(--ink-2)}
+.swap:hover{background:var(--hover)}
+.picker{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:12px;box-shadow:var(--shadow);display:none}
+.picker.show{display:block}
+.picker input{width:100%;border:0;border-bottom:1px solid var(--line);padding:10px 12px;font:inherit;background:var(--panel);color:var(--ink);outline:none}
+.plist{max-height:260px;overflow:auto;padding:4px}
+.plist h6{margin:8px 8px 4px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+.opt{display:flex;justify-content:space-between;width:100%;border:0;background:transparent;padding:7px 8px;border-radius:6px;text-align:left}
+.opt:hover,.opt.sel{background:var(--hover)}
+.opt small{color:var(--ink-3)}
+.out{border:1px solid var(--line);border-radius:10px;padding:12px;min-height:90px;font:16px/1.7 Literata,Georgia,serif}
+.out.bo{font:22px/2 "Noto Serif Tibetan",serif}
+.premium{border:1px dashed var(--gold);background:var(--gold-soft);border-radius:10px;padding:14px;font-size:14px;color:var(--ink-2)}
+textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;background:var(--panel);color:var(--ink);resize:vertical}
+.note{position:fixed;left:16px;bottom:16px;max-width:290px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--ink-2);box-shadow:var(--shadow)}
+@media (max-width:860px){
+  .main{grid-template-columns:1fr}
+  .side{position:fixed;left:0;right:0;bottom:0;height:52vh;border-left:0;border-top:1px solid var(--line);border-radius:14px 14px 0 0;box-shadow:0 -4px 20px rgba(0,0,0,.08)}
+  .page{padding:24px 16px 60vh}
+  .dock{display:none}
+  .title{width:140px}.saved,.plan .meter,.note{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="logo">YC</div>
+    <input class="title" value="Letter to the school" aria-label="Document title">
+    <span class="saved">Saved</span>
+    <span class="sp"></span>
+    <span class="plan">Free · 4,100 tokens left <span class="meter"><i></i></span></span>
+    <button class="ghost" id="theme" title="Dark / light">◐</button>
+    <div class="avatar">T</div>
+  </header>
+
+  <div class="main">
+    <section class="doc">
+      <div class="page">
+        <div id="ed" class="editor" contenteditable="true" spellcheck="false" data-ph="Start writing, or paste your text…"></div>
+      </div>
+      <div class="dock" role="toolbar" aria-label="Formatting">
+        <button class="wc" id="wc">15 words</button><span class="sep"></span>
+        <button title="Heading"><b>H</b></button><button title="Bold"><b>B</b></button><button title="Italic"><i>I</i></button>
+        <button title="List">☰</button><span class="sep"></span>
+        <button title="Copy all">⧉</button><button title="Download">⤓</button>
+      </div>
+    </section>
+
+    <aside class="side">
+      <nav class="tabs" role="tablist">
+        <button class="tab on" data-t="review">Review <span class="count" id="cnt">5</span></button>
+        <button class="tab" data-t="rewrite">Rewrite</button>
+        <button class="tab" data-t="humanize">Humanize <span class="crown">♛</span></button>
+        <button class="tab" data-t="translate">Translate</button>
+        <button class="tab" data-t="write">Write</button>
+      </nav>
+      <div class="body" id="panel"></div>
+    </aside>
+  </div>
+</div>
+<div class="note">Mockup with sample data. Review runs by itself after you stop typing. Tone and language buttons give results on the first click.</div>
+
+<script>
+const TEXT = "hello how are you doing here and what is it like to work in tibbet.";
+let issues = [
+  {id:1,kind:"correct",cat:"Capitalization",from:"hello",to:"Hello",why:"Start a sentence with a capital letter."},
+  {id:2,kind:"correct",cat:"Punctuation",from:"hello",to:"hello,",why:"Add a comma after a greeting.",anchor:"hello"},
+  {id:3,kind:"correct",cat:"Punctuation",from:"here and",to:"here, and",why:"Use a comma before “and” when it joins two questions."},
+  {id:4,kind:"correct",cat:"Spelling",from:"tibbet.",to:"Tibet?",why:"“Tibet” is spelled with one b, and the sentence is a question."},
+  {id:5,kind:"clarity",cat:"Wordy",from:"what is it like to work",to:"what’s it like working",why:"A shorter, more natural phrasing."},
+];
+let filter="all", open=null, tab="review", tone=null, toneCache={}, from="auto", to="tibetan", picking=null;
+const ed=document.getElementById("ed"), panel=document.getElementById("panel");
+
+function esc(s){return s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}
+function renderText(){
+  let t=esc(ed.dataset.raw ?? TEXT), used=new Set();
+  issues.forEach(i=>{const key=i.anchor?null:i.from; if(!key||used.has(key))return; used.add(key);
+    t=t.replace(esc(key),`<mark data-id="${i.id}" class="${i.kind==="clarity"?"clarity":""} ${open===i.id?"active":""}">${esc(key)}</mark>`)});
+  ed.innerHTML=t;
+  document.getElementById("wc").textContent=(ed.innerText.trim().split(/\s+/).filter(Boolean).length)+" words";
+}
+ed.addEventListener("click",e=>{const m=e.target.closest("mark"); if(m){tab="review";open=+m.dataset.id;draw()}});
+
+function review(){
+  const shown=issues.filter(i=>filter==="all"||i.kind===filter);
+  const c=issues.filter(i=>i.kind==="correct").length, cl=issues.length-c;
+  document.getElementById("cnt").textContent=issues.length||"";
+  document.getElementById("cnt").style.display=issues.length?"":"none";
+  if(!issues.length) return `<div class="allgood"><b>✓ Looks good</b>No more suggestions. Keep writing — we check as you go.</div>`;
+  return `<div class="chips">
+    <button class="chip ${filter==="all"?"on":""}" data-f="all">All<span class="n">${issues.length}</span></button>
+    <button class="chip ${filter==="correct"?"on":""}" data-f="correct">Correctness<span class="n">${c}</span></button>
+    <button class="chip ${filter==="clarity"?"on":""}" data-f="clarity">Clarity<span class="n">${cl}</span></button></div>
+  <div class="bar"><span>Checked a moment ago</span><button class="link" id="acceptAll">Accept all ${shown.length}</button></div>`+
+  shown.map(i=>`<div class="card ${open===i.id?"open":""}" data-id="${i.id}">
+    <div class="h"><span class="dot ${i.kind==="clarity"?"clarity":""}"></span><span class="w">${esc(i.from)}</span><span class="sp"></span><span class="lbl">${i.cat}</span></div>
+    <div class="x"><p class="diff"><span class="del">${esc(i.from)}</span> → <span class="ins">${esc(i.to)}</span></p>
+      <p class="why">${i.why}</p>
+      <div class="row"><button class="btn pri" data-acc="${i.id}">Accept</button><button class="btn" data-dis="${i.id}">Dismiss</button></div></div></div>`).join("");
+}
+const VARIANTS={
+  formal:["Hello. How are you, and what is it like to work in Tibet?","Greetings. I hope you are well. What is your experience of working in Tibet?"],
+  simple:["Hi! How are you? What's it like working in Tibet?","Hello. How are things? Tell me about working in Tibet."],
+  friendly:["Hey! How's it going? I'd love to hear what working in Tibet is like.","Hi there — how are you doing? What's work like in Tibet?"],
+  shorter:["Hi, how are you? What's work in Tibet like?"],
+  longer:["Hello, how are you doing these days? I've been curious — what is it really like to live and work in Tibet?"],
+  academic:["Greetings. Could you describe your experience of working in Tibet?"],
+};
+function rewrite(){
+  const tones=[["formal","Formal"],["simple","Simple"],["friendly","Friendly"],["shorter","Shorter"],["longer","Longer"],["academic","Academic"]];
+  let out=`<p class="hint">Pick a style — results appear straight away. Switching back is instant.</p>
+  <div class="chips">${tones.map(([k,l])=>`<button class="chip ${tone===k?"on":""}" data-tone="${k}">${l}</button>`).join("")}</div>`;
+  if(!tone) return out+`<p class="hint">Rewrites the whole document, or just the part you select.</p>`;
+  if(toneCache[tone]==="loading") return out+[1,2].map(()=>`<div class="variant"><div class="skel"></div><div class="skel" style="width:70%"></div></div>`).join("");
+  return out+toneCache[tone].map(v=>`<div class="variant"><p>${esc(v)}</p><div class="row"><button class="btn pri" data-use="${esc(v)}">Replace</button><button class="btn">Copy</button></div></div>`).join("");
+}
+const LANGS=["Afrikaans","Albanian","Amharic","Arabic","Armenian","Assamese","Azerbaijani","Basque","Belarusian","Bengali","Bhutanese (Dzongkha)","Bosnian","Bulgarian","Burmese","Catalan","Chinese","Chinese (Traditional)","Croatian","Czech","Danish","Dutch","English","Estonian","Filipino","Finnish","French","German","Greek","Gujarati","Hebrew","Hindi","Hungarian","Icelandic","Indonesian","Italian","Japanese","Kannada","Kazakh","Khmer","Korean","Lao","Latvian","Lithuanian","Malay","Malayalam","Marathi","Mongolian","Nepali","Norwegian","Persian","Polish","Portuguese","Punjabi","Romanian","Russian","Sanskrit","Serbian","Sinhala","Slovak","Slovenian","Spanish","Swahili","Swedish","Tamil","Telugu","Thai","Tibetan","Turkish","Ukrainian","Urdu","Vietnamese","Welsh"];
+const SUGGESTED=["English","Tibetan","Hindi","Nepali","Chinese","French","Spanish"];
+let recent=["Tibetan","English"];
+const cap=s=>s==="auto"?"Detect language":s[0].toUpperCase()+s.slice(1);
+function translate(){
+  const q=(window._q||"").toLowerCase();
+  const list=n=>n.map(l=>`<button class="opt ${cap(picking==="from"?from:to)===l?"sel":""}" data-pick="${l.toLowerCase()}">${l}${l==="Tibetan"?' <small class="bo">བོད་ཡིག</small>':""}</button>`).join("");
+  const filtered=LANGS.filter(l=>l.toLowerCase().includes(q));
+  return `<div class="langs">
+    <button class="lang" data-open="from"><span>${cap(from)}</span> ▾</button>
+    <button class="swap" id="swap" title="Swap languages">⇄</button>
+    <button class="lang" data-open="to"><span>${cap(to)}</span> ▾</button></div>
+  <div class="picker ${picking?"show":""}"><input id="q" placeholder="Search 95 languages…" value="${esc(window._q||"")}" autocomplete="off">
+    <div class="plist">${q?(filtered.length?list(filtered):`<p class="hint" style="padding:8px">No match. Try the English name, e.g. “Tibetan”.</p>`):
+      `${picking==="from"?`<button class="opt" data-pick="auto">Detect language</button>`:""}<h6>Recent</h6>${list(recent)}<h6>Suggested</h6>${list(SUGGESTED)}<h6>All languages</h6>${list(LANGS)}`}</div></div>
+  <div class="out ${to==="tibetan"?"bo":""}">${to==="tibetan"?"བཀྲ་ཤིས་བདེ་ལེགས། ཁྱེད་རང་སྐུ་གཟུགས་བདེ་པོ་ཡིན་པས། བོད་ལ་ལས་ཀ་བྱེད་རྒྱུ་ཇི་འདྲ་འདུག":`<span class="hint">Translation to ${cap(to)} appears here as soon as you pick it.</span>`}</div>
+  <div class="row" style="margin-top:8px"><button class="btn pri">Insert below</button><button class="btn">Copy</button></div>`;
+}
+function humanize(){return `<p class="hint">Makes AI-sounding text read like a person wrote it.</p>
+  <div class="chips"><button class="chip on">Natural</button><button class="chip">Scholar</button><button class="chip">Storyteller</button><button class="chip">Concise</button><button class="chip">My voice</button></div>
+  <div class="premium"><b style="color:var(--gold)">♛ Premium</b><br>Humanize is part of Premium ($2.50/month, billed yearly). <button class="link">See plans</button></div>`}
+function write(){return `<p class="hint">Describe what you need and we'll draft it in your document.</p>
+  <textarea rows="4" placeholder="e.g. A short Losar greeting to my teacher, in Tibetan"></textarea>
+  <div class="chips" style="margin-top:10px"><button class="chip on">Tibetan</button><button class="chip">English</button><span class="sp"></span><button class="chip">Short</button><button class="chip on">Medium</button><button class="chip">Long</button></div>
+  <button class="btn pri" style="width:100%">Draft it</button>`}
+
+function draw(){
+  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.t===tab));
+  panel.innerHTML={review,rewrite,humanize,translate,write}[tab]();
+  renderText();
+  if(picking){const q=document.getElementById("q"); q.focus(); q.setSelectionRange(q.value.length,q.value.length)}
+}
+document.querySelector(".tabs").onclick=e=>{const b=e.target.closest(".tab"); if(b){tab=b.dataset.t;picking=null;draw()}};
+panel.addEventListener("input",e=>{if(e.target.id==="q"){window._q=e.target.value;draw()}});
+panel.addEventListener("click",e=>{
+  const t=e.target.closest("button,.h"); if(!t)return;
+  if(t.dataset.f){filter=t.dataset.f;draw()}
+  else if(t.classList.contains("h")){const id=+t.parentElement.dataset.id;open=open===id?null:id;draw()}
+  else if(t.dataset.acc||t.dataset.dis){const id=+(t.dataset.acc||t.dataset.dis),i=issues.find(x=>x.id===id);
+    if(t.dataset.acc){ed.dataset.raw=(ed.dataset.raw??TEXT).replace(i.from,i.to)} issues=issues.filter(x=>x.id!==id);open=issues[0]?.id??null;draw()}
+  else if(t.id==="acceptAll"){let s=ed.dataset.raw??TEXT;issues.forEach(i=>s=s.replace(i.from,i.to));ed.dataset.raw=s;issues=[];draw()}
+  else if(t.dataset.tone){tone=t.dataset.tone; if(!toneCache[tone]){toneCache[tone]="loading";const k=tone;setTimeout(()=>{toneCache[k]=VARIANTS[k];if(tone===k)draw()},700)} draw()}
+  else if(t.dataset.use){ed.dataset.raw=t.dataset.use;issues=[];draw()}
+  else if(t.dataset.open){picking=picking===t.dataset.open?null:t.dataset.open;window._q="";draw()}
+  else if(t.dataset.pick){const v=t.dataset.pick; if(picking==="from")from=v;else{to=v;recent=[cap(v),...recent.filter(r=>r!==cap(v))].slice(0,3)} picking=null;window._q="";draw()}
+  else if(t.id==="swap"){if(from!=="auto"){[from,to]=[to,from];draw()}}
+});
+document.getElementById("theme").onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==="dark"?"light":"dark"};
+open=1; draw();
+</script>
+</body>
+</html>

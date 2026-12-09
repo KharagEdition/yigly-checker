@@ -1,0 +1,3 @@
+grammar-bo-193 T,U,Y,Z,AK,AL 100 100 100 100 | equals the answer key
+grammar-bo-195 B,D,I,N,R,X,Y,AC,AG,AJ,AK 100 100 100 100 | equals the answer key
+grammar-bo-196 A,E,F,G,J,K,N,O,Q,R,S,T,V,W,Y,Z,AB,AC,AD,AF,AG,AH,AJ,AK,AM 100 100 100 100 | equals the answer key

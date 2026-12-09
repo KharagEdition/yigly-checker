@@ -1,0 +1,99 @@
+name: PR Rules
+
+# Cheap checks that depend on the PR description and labels, so they re-run when those change
+# without re-running the builds in pr-gate.yml. Rules: docs/engineering/PR-RULES.md
+#
+# Runs only when something it checks can have changed: new commits, the description or base branch
+# edited, or the gate-change / no-tests-needed label added or removed. A title edit or any other
+# label is skipped (GitHub bills every run as at least a minute; these were most of the runs). A
+# skipped run shows as "skipped"; the deploy guard ignores it and uses the latest real result.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited, labeled, unlabeled, ready_for_review]
+
+permissions:
+  contents: read
+
+# Skipped events get a group of their own, so they never cancel a real run that is still going.
+concurrency:
+  group: >-
+    pr-rules-${{ github.event.pull_request.number }}-${{
+    ((github.event.action == 'edited' && github.event.changes.body == null && github.event.changes.base == null)
+    || ((github.event.action == 'labeled' || github.event.action == 'unlabeled')
+    && github.event.label.name != 'gate-change' && github.event.label.name != 'no-tests-needed'))
+    && github.run_id || 'run' }}
+  cancel-in-progress: true
+
+jobs:
+  rules:
+    name: PR Rules
+    if: >-
+      !((github.event.action == 'edited' && github.event.changes.body == null && github.event.changes.base == null)
+      || ((github.event.action == 'labeled' || github.event.action == 'unlabeled')
+      && github.event.label.name != 'gate-change' && github.event.label.name != 'no-tests-needed'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0
+      - name: PR description has every required section
+        id: body
+        continue-on-error: true
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          # The description must carry the "Local gate: PASS — <commit>" line when app code changed
+          # (CI runs the app tests only for Dependabot; PR-RULES.md §8).
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        # Dependabot writes its own description, so this one check is skipped for it. The author
+        # login is set by GitHub and cannot be faked by a person; every other check still runs.
+        run: |
+          if [ "$PR_AUTHOR" = "dependabot[bot]" ]; then
+            echo "- ⏭️ Description sections not required (Dependabot PR)" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git show "$BASE:.github/scripts/pr-gate.sh" > "$RUNNER_TEMP/pr-gate.sh" && bash "$RUNNER_TEMP/pr-gate.sh" body
+      - name: Source changes come with test changes
+        id: tests
+        continue-on-error: true
+        env:
+          NO_TESTS_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'no-tests-needed') }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: git show "$BASE:.github/scripts/pr-gate.sh" > "$RUNNER_TEMP/pr-gate.sh" && bash "$RUNNER_TEMP/pr-gate.sh" tests "$BASE" "$HEAD"
+      - name: CI and rule changes carry the gate-change label
+        id: gatechange
+        continue-on-error: true
+        env:
+          GATE_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'gate-change') }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          changed=$(git diff --name-only "$BASE...$HEAD" | grep -E '^(\.github/|\.gitleaks\.toml$|AGENTS\.md$|CLAUDE\.md$|CONTRIBUTING\.md$|docs/engineering/)' || true)
+          if [ -z "$changed" ]; then echo "No CI or rule files changed."; exit 0; fi
+          echo "CI or rule files changed:"; echo "$changed"
+          if [ "$GATE_LABEL" = true ]; then
+            echo "- ✅ CI or rule changes reviewed (gate-change label)" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo "::error title=CI or rules changed without the gate-change label::A maintainer must read the CI and rule changes line by line, then add the 'gate-change' label."
+          {
+            echo "### ❌ CI or rules changed without the gate-change label"
+            echo "- **What:** this PR edits files the gate or the deploys depend on."
+            echo "- **Why:** a PR that edits the pipeline can switch off the checks that judge it, and main deploys on merge."
+            echo "- **How to fix:** a maintainer reads those files line by line, then adds the gate-change label (this check re-runs by itself)."
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit 1
+      - name: Result
+        env:
+          BODY: ${{ steps.body.outcome }}
+          TESTS: ${{ steps.tests.outcome }}
+          GATE: ${{ steps.gatechange.outcome }}
+        run: |
+          echo "description: $BODY, tests: $TESTS, gate-change: $GATE"
+          if [ "$BODY" != success ] || [ "$TESTS" != success ] || [ "$GATE" != success ]; then
+            echo "::error title=PR Rules blocked::Fix the items listed in this job's summary, then edit the PR or push again."
+            exit 1
+          fi

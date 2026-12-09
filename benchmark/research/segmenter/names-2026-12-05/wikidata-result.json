@@ -1,0 +1,66 @@
+{
+ "names": 15573,
+ "byKind": {
+  "person": 981,
+  "place": 4474,
+  "other": 10118
+ },
+ "alreadyInDictionary": 1915,
+ "testGoldWords": 129401,
+ "runs": {
+  "no names": {
+   "added": 0,
+   "testGoldHits": 0,
+   "dev": 90.39,
+   "test": 90.27
+  },
+  "people + places, cost 8": {
+   "added": 5105,
+   "testGoldHits": 53,
+   "dev": 90.33,
+   "test": 90.2
+  },
+  "people + places, cost 10": {
+   "added": 5105,
+   "testGoldHits": 53,
+   "dev": 90.34,
+   "test": 90.21
+  },
+  "people + places, cost 12": {
+   "added": 5105,
+   "testGoldHits": 53,
+   "dev": 90.35,
+   "test": 90.22
+  },
+  "people + places, cost 14": {
+   "added": 5105,
+   "testGoldHits": 53,
+   "dev": 90.35,
+   "test": 90.23
+  },
+  "all titles, cost 8": {
+   "added": 13658,
+   "testGoldHits": 191,
+   "dev": 90.07,
+   "test": 89.8
+  },
+  "all titles, cost 10": {
+   "added": 13658,
+   "testGoldHits": 191,
+   "dev": 90.11,
+   "test": 89.85
+  },
+  "all titles, cost 12": {
+   "added": 13658,
+   "testGoldHits": 191,
+   "dev": 90.15,
+   "test": 89.87
+  },
+  "all titles, cost 14": {
+   "added": 13658,
+   "testGoldHits": 191,
+   "dev": 90.15,
+   "test": 89.9
+  }
+ }
+}

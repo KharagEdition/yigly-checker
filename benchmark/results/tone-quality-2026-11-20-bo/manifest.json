@@ -1,0 +1,37 @@
+{
+  "run": "tone-quality-2026-11-20-bo",
+  "started_at": "2026-11-20T07:26:29.191Z",
+  "variations": 3,
+  "arms": {
+    "baseline": {
+      "prompt_ref": "origin/main",
+      "prompt_hash": "2fe1f73a6ef6",
+      "system_prompt_chars": 1616,
+      "models": [
+        "deepseek/deepseek-v4.1-flash-1017"
+      ]
+    },
+    "round1": {
+      "prompt_ref": "08673ffd",
+      "prompt_hash": "f5ce88b813f6",
+      "system_prompt_chars": 8607,
+      "models": [
+        "deepseek/deepseek-v4.1-flash-1017"
+      ]
+    },
+    "compact": {
+      "prompt_ref": "working tree",
+      "prompt_hash": "459918135145",
+      "system_prompt_chars": 2151,
+      "models": [
+        "deepseek/deepseek-v4.1-flash-1017"
+      ]
+    }
+  },
+  "settings": {
+    "maxConcurrent": 8,
+    "temperature": 0.1,
+    "maxOutputTokens": 4096,
+    "timeoutMs": 90000
+  }
+}

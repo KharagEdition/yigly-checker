@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Saved copy of the approved design preview (claude.ai artifact Fkibn8WQjFZxm2a4cDLLeJ, 2026-11-04). Open in a browser. -->
+<title>Yigly Colors and Settings</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Noto+Serif+Tibetan:wght@400;600&display=swap">
+<style>
+/* Layout: a spec sheet. Rule, then the palette, then the palette on real screens, then the settings map. */
+:root {
+  --ink: #111418;      /* text, primary buttons */
+  --paper: #ffffff;    /* screens, cards */
+  --wash: #f6f7f9;     /* page ground, fields */
+  --line: #e3e6ea;
+  --mute: #5f6670;
+  --blue: #1155cc;     /* the one brand / action color */
+  --blue-soft: #e8f0fe;
+  --red: #d93025;      /* writing: a mistake */
+  --red-soft: #fce8e6;
+  --green: #1e8e3e;    /* writing: the fix */
+  --green-soft: #e6f4ea;
+  --sans: "Geist", "Roboto", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "Cascadia Mono", monospace;
+  --tib: "Noto Serif Tibetan", "Microsoft Himalaya", serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --ink: #eceef1; --paper: #17191d; --wash: #0e1013; --line: #2c3036; --mute: #9aa1ab;
+  --blue: #8ab4f8; --blue-soft: #1a2a44; --red: #f28b82; --red-soft: #3a2321; --green: #81c995; --green-soft: #1e3a28;
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --ink: #eceef1; --paper: #17191d; --wash: #0e1013; --line: #2c3036; --mute: #9aa1ab;
+  --blue: #8ab4f8; --blue-soft: #1a2a44; --red: #f28b82; --red-soft: #3a2321; --green: #81c995; --green-soft: #1e3a28;
+  color-scheme: dark }
+
+/* Phone mocks carry their own theme so light and dark can be compared side by side. */
+.ph-light { --p-bg:#ffffff; --p-wash:#f6f7f9; --p-ink:#111418; --p-mute:#5f6670; --p-line:#e3e6ea; --p-blue:#1155cc; --p-blue-soft:#e8f0fe; --p-on-blue:#ffffff; --p-red:#d93025; --p-red-soft:#fce8e6; --p-green:#1e8e3e; --p-green-soft:#e6f4ea; --p-key:#ffffff; --p-kb:#eceef1; --p-key2:#d5d9df; }
+.ph-dark  { --p-bg:#0e1013; --p-wash:#17191d; --p-ink:#eceef1; --p-mute:#9aa1ab; --p-line:#2c3036; --p-blue:#8ab4f8; --p-blue-soft:#1a2a44; --p-on-blue:#0b1d36; --p-red:#f28b82; --p-red-soft:#3a2321; --p-green:#81c995; --p-green-soft:#1e3a28; --p-key:#2a2d33; --p-kb:#17191d; --p-key2:#3a3e45; }
+
+body { margin: 0; background: var(--wash); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.55; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-block: 40px 72px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 56px; }
+h1, h2, h3 { text-wrap: balance; margin: 0; font-weight: 600; letter-spacing: -0.01em; }
+h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.1; }
+h2 { font-size: 22px; }
+h3 { font-size: 15px; }
+p { margin: 0; max-width: 65ch; }
+.eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--mute); font-weight: 500; }
+.lede { color: var(--mute); font-size: 17px; }
+section { display: grid; gap: 20px; }
+.head { display: grid; gap: 8px; }
+
+/* The rule */
+.rule { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.rule > div { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 20px; display: grid; gap: 10px; align-content: start; }
+.dots { display: flex; gap: 6px; }
+.dot { width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--line); }
+
+/* Swatches */
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.sw { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: grid; }
+.sw .chip { height: 64px; display: grid; grid-template-columns: 1fr 1fr; }
+.sw .chip span { display: block; }
+.sw .meta { padding: 10px 12px 12px; display: grid; gap: 2px; }
+.sw .name { font-weight: 600; font-size: 14px; }
+.sw .hex { font-family: var(--mono); font-size: 12px; color: var(--mute); font-variant-numeric: tabular-nums; }
+.sw .use { font-size: 12.5px; color: var(--mute); }
+.group-label { font-size: 13px; font-weight: 600; margin-top: 8px; }
+
+/* Theme switch for the phones */
+.seg { display: inline-flex; background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 3px; gap: 2px; justify-self: start; }
+.seg button { font: inherit; font-size: 13px; border: 0; background: transparent; color: var(--mute); padding: 6px 14px; border-radius: 999px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.seg button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+/* Phones */
+.phones { display: flex; gap: 20px; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x mandatory; }
+.phone-col { display: grid; gap: 10px; flex: 0 0 auto; scroll-snap-align: start; }
+.phone-cap { font-size: 13px; color: var(--mute); }
+.phone { width: 300px; height: 620px; border-radius: 34px; border: 8px solid #0b0c0e; background: var(--p-bg); color: var(--p-ink); overflow: hidden; position: relative; display: flex; flex-direction: column; font-size: 13px; }
+.sb { height: 26px; display: flex; justify-content: space-between; padding: 6px 18px 0; font-size: 11px; color: var(--p-ink); font-weight: 600; flex: none; }
+.scr { flex: 1; overflow: hidden; padding: 6px 16px 16px; display: flex; flex-direction: column; gap: 12px; }
+.tib { font-family: var(--tib); color: var(--p-mute); font-size: 14px; }
+.big { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
+.row { display: flex; align-items: center; gap: 10px; }
+.status { border: 1px solid var(--p-line); border-radius: 14px; padding: 12px; display: flex; align-items: center; gap: 10px; background: var(--p-bg); }
+.status .ic { width: 34px; height: 34px; border-radius: 10px; background: var(--p-blue-soft); color: var(--p-blue); display: grid; place-items: center; font-weight: 700; flex: none; }
+.status .t { font-weight: 600; font-size: 13px; }
+.status .s { color: var(--p-mute); font-size: 11.5px; line-height: 1.35; }
+.tog { width: 36px; height: 22px; border-radius: 999px; background: var(--p-blue); position: relative; flex: none; margin-left: auto; }
+.tog::after { content: ""; position: absolute; width: 16px; height: 16px; border-radius: 50%; background: var(--p-on-blue); top: 3px; right: 3px; }
+.tog.off { background: var(--p-line); }
+.tog.off::after { right: auto; left: 3px; background: var(--p-bg); }
+.field { background: var(--p-wash); border-radius: 12px; padding: 12px; color: var(--p-mute); }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tile { border: 1px solid var(--p-line); border-radius: 12px; padding: 10px; display: grid; gap: 6px; font-weight: 600; font-size: 12.5px; }
+.tile i { font-style: normal; color: var(--p-blue); font-size: 15px; }
+.plan { display: flex; justify-content: space-between; color: var(--p-mute); font-size: 11.5px; }
+.sub { font-weight: 600; font-size: 14px; }
+.draft { border-top: 1px solid var(--p-line); padding-top: 8px; display: grid; gap: 2px; }
+.draft .m { color: var(--p-mute); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.title-bar { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; }
+.list { border: 1px solid var(--p-line); border-radius: 14px; overflow: hidden; }
+.li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-top: 1px solid var(--p-line); }
+.li:first-child { border-top: 0; }
+.li .lt { display: grid; gap: 1px; min-width: 0; }
+.li .lt b { font-weight: 500; font-size: 12.5px; }
+.li .lt span { color: var(--p-mute); font-size: 11px; }
+.li .chev { margin-left: auto; color: var(--p-mute); }
+.grp { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--p-mute); font-weight: 600; margin-bottom: -6px; }
+.av { width: 34px; height: 34px; border-radius: 50%; background: var(--p-blue); color: var(--p-on-blue); display: grid; place-items: center; font-weight: 700; flex: none; }
+.chat { background: var(--p-wash); border-radius: 14px; padding: 10px 12px; line-height: 1.5; }
+.bad { background: var(--p-red-soft); text-decoration: underline wavy var(--p-red); text-underline-offset: 3px; border-radius: 3px; padding: 0 1px; }
+.sheet { margin-top: auto; border-top: 1px solid var(--p-line); margin-inline: -16px; margin-bottom: -16px; padding: 12px 16px 16px; display: grid; gap: 10px; background: var(--p-bg); border-radius: 18px 18px 0 0; box-shadow: 0 -6px 20px rgb(0 0 0 / 0.08); }
+.tabs { display: flex; gap: 14px; font-size: 12px; color: var(--p-mute); border-bottom: 1px solid var(--p-line); }
+.tabs span { padding-bottom: 7px; }
+.tabs .on { color: var(--p-ink); font-weight: 600; box-shadow: inset 0 -2px 0 var(--p-ink); }
+.kind { font-size: 11px; color: var(--p-red); font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.kind::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--p-red); }
+.diff s { color: var(--p-mute); text-decoration-color: var(--p-red); }
+.diff ins { text-decoration: none; background: var(--p-green-soft); color: var(--p-green); font-weight: 600; border-radius: 3px; padding: 0 2px; }
+.btns { display: flex; gap: 8px; justify-content: flex-end; }
+.btn { border-radius: 999px; padding: 7px 14px; font-weight: 600; font-size: 12px; }
+.btn.pri { background: var(--p-ink); color: var(--p-bg); }
+.btn.sec { color: var(--p-ink); border: 1px solid var(--p-line); }
+.applied { font-size: 11px; color: var(--p-green); font-weight: 600; }
+.kb { margin-top: auto; margin-inline: -16px; margin-bottom: -16px; background: var(--p-kb); padding: 6px 4px 18px; display: grid; gap: 6px; }
+.strip { display: flex; justify-content: space-around; font-size: 12px; color: var(--p-ink); padding: 2px 0 4px; }
+.strip .spark { color: var(--p-blue); font-weight: 700; }
+.krow { display: flex; gap: 4px; justify-content: center; }
+.k { background: var(--p-key); border-radius: 6px; height: 34px; flex: 1; display: grid; place-items: center; font-size: 14px; color: var(--p-ink); box-shadow: 0 1px 0 rgb(0 0 0 / 0.12); max-width: 26px; }
+.k.w { background: var(--p-key2); max-width: 40px; font-size: 11px; }
+.k.space { max-width: none; flex: 5; font-size: 11px; color: var(--p-mute); }
+.k.ret { background: var(--p-blue); color: var(--p-on-blue); max-width: 40px; }
+.k.hl { outline: 2px solid var(--p-green); outline-offset: 1px; }
+
+/* Settings map */
+.map { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; display: grid; gap: 10px; align-content: start; }
+.card ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.card li { color: var(--ink); }
+.card li small { color: var(--mute); }
+.tag { font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; justify-self: start; }
+.tag.now { background: var(--red-soft); color: var(--red); }
+.tag.new { background: var(--blue-soft); color: var(--blue); }
+.dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.dos ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+.dos .card h3 { display: flex; gap: 8px; align-items: center; }
+@media (prefers-reduced-motion: no-preference) { .seg button { transition: background .15s, color .15s; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="head">
+    <div class="eyebrow">Yigly design proposal · app, keyboard, web, desktop</div>
+    <h1>Black, white and blue for the app. Red and green only for writing.</h1>
+    <p class="lede">One palette on every screen, taken from the landing page. Blue is the only brand color. Red marks a mistake and green marks the fix, so a user learns what those two colors mean.</p>
+  </header>
+
+  <section>
+    <div class="rule">
+      <div>
+        <div class="dots"><span class="dot" style="background:#111418"></span><span class="dot" style="background:#ffffff"></span><span class="dot" style="background:#1155cc"></span></div>
+        <h3>Interface</h3>
+        <p>Black text and buttons, white screens, blue for things you can turn on or tap: switches, links, the ✨ button, selected tabs.</p>
+      </div>
+      <div>
+        <div class="dots"><span class="dot" style="background:#d93025"></span><span class="dot" style="background:#1e8e3e"></span></div>
+        <h3>Writing marks</h3>
+        <p>Red underline and soft red wash on a mistake. Green on the suggested word and on "Fixed". Nowhere else.</p>
+      </div>
+      <div>
+        <div class="dots"><span class="dot" style="background:#e8f0fe"></span><span class="dot" style="background:#f6f7f9"></span><span class="dot" style="background:#e3e6ea"></span></div>
+        <h3>What changes today</h3>
+        <p>The green "Assistant is on" and "Keyboard is on" cards become white cards with a blue icon. Serif headings on Profile go; one sans face everywhere.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="head">
+      <h2>The palette</h2>
+      <p class="lede">Each chip shows light on the left and dark on the right.</p>
+    </div>
+    <div class="group-label">Interface</div>
+    <div class="swatches">
+      <div class="sw"><div class="chip"><span style="background:#111418"></span><span style="background:#eceef1"></span></div><div class="meta"><span class="name">Ink</span><span class="hex">#111418 · #ECEEF1</span><span class="use">Text, primary buttons</span></div></div>
+      <div class="sw"><div class="chip"><span style="background:#ffffff"></span><span style="background:#0e1013"></span></div><div class="meta"><span class="name">Paper</span><span class="hex">#FFFFFF · #0E1013</span><span class="use">Screens, sheets</span></div></div>
+      <div class="sw"><div class="chip"><span style="background:#f6f7f9"></span><span style="background:#17191d"></span></div><div class="meta"><span class="name">Wash</span><span class="hex">#F6F7F9 · #17191D</span><span class="use">Fields, chat bubbles</span></div></div>
+      <div class="sw"><div class="chip"><span style="background:#e3e6ea"></span><span style="background:#2c3036"></span></div><div class="meta"><span class="name">Line</span><span class="hex">#E3E6EA · #2C3036</span><span class="use">Borders, dividers</span></div></div>
+      <div class="sw"><div class="chip"><span style="background:#5f6670"></span><span style="background:#9aa1ab"></span></div><div class="meta"><span class="name">Mute</span><span class="hex">#5F6670 · #9AA1AB</span><span class="use">Secondary text</span></div></div>
+      <div class="sw"><div class="chip"><span style="background:#1155cc"></span><span style="background:#8ab4f8"></span></div><div class="meta"><span class="name">Blue</span><span class="hex">#1155CC · #8AB4F8</span><span class="use">Switches, links, ✨, selected</span></div></div>
+      <div class="sw"><div class="chip"><span style="background:#e8f0fe"></span><span style="background:#1a2a44"></span></div><div class="meta"><span class="name">Blue soft</span><span class="hex">#E8F0FE · #1A2A44</span><span class="use">Icon tiles, selected rows</span></div></div>
+    </div>
+    <div class="group-label">Writing marks</div>
+    <div class="swatches">
+      <div class="sw"><div class="chip"><span style="background:#d93025"></span><span style="background:#f28b82"></span></div><div class="meta"><span class="name">Red</span><span class="hex">#D93025 · #F28B82</span><span class="use">Mistake underline, count badge</span></div></div>
+      <div class="sw"><div class="chip"><span style="background:#fce8e6"></span><span style="background:#3a2321"></span></div><div class="meta"><span class="name">Red soft</span><span class="hex">#FCE8E6 · #3A2321</span><span class="use">Wash behind a mistake</span></div></div>
+      <div class="sw"><div class="chip"><span style="background:#1e8e3e"></span><span style="background:#81c995"></span></div><div class="meta"><span class="name">Green</span><span class="hex">#1E8E3E · #81C995</span><span class="use">Suggested word, "Fixed"</span></div></div>
+      <div class="sw"><div class="chip"><span style="background:#e6f4ea"></span><span style="background:#1e3a28"></span></div><div class="meta"><span class="name">Green soft</span><span class="hex">#E6F4EA · #1E3A28</span><span class="use">Wash behind the fix</span></div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="head">
+      <h2>On the phone</h2>
+      <p class="lede">Your real home screen and the will → would case from your chat, redrawn with the palette.</p>
+    </div>
+    <div class="seg" role="group" aria-label="Phone theme">
+      <button type="button" id="th-light" aria-pressed="true">Light</button>
+      <button type="button" id="th-dark" aria-pressed="false">Dark</button>
+    </div>
+    <div class="phones" id="phones">
+      <div class="phone-col">
+        <div class="phone ph-light">
+          <div class="sb"><span>11:21</span><span>79%</span></div>
+          <div class="scr">
+            <div class="av">T</div>
+            <div class="tib">བཀྲ་ཤིས་བདེ་ལེགས།</div>
+            <div class="big">Ready to write, Tashi?</div>
+            <div class="status"><div class="ic">Y</div><div><div class="t">Assistant is on</div><div class="s">Checking in every app you type in</div></div><div class="tog"></div></div>
+            <div class="status"><div class="ic">⌨</div><div><div class="t">Yigly keyboard is on</div><div class="s">Tibetan and English, ✨ in any app</div></div><div class="tog"></div></div>
+            <div class="field">✎ Write or paste something…</div>
+            <div class="tiles">
+              <div class="tile"><i>✓</i>Check grammar</div>
+              <div class="tile"><i>◐</i>Change tone</div>
+              <div class="tile"><i>文</i>Translate</div>
+              <div class="tile"><i>✦</i>Humanize</div>
+            </div>
+            <div class="plan"><span>Premium plan</span><span>Unlimited words</span></div>
+            <div class="sub">Recent drafts</div>
+            <div class="draft"><b>Untitled document</b><span class="m">Hello, how can I get my phone back so I can play…</span></div>
+          </div>
+        </div>
+        <span class="phone-cap">Home. Status cards are white with blue; no green.</span>
+      </div>
+
+      <div class="phone-col">
+        <div class="phone ph-light">
+          <div class="sb"><span>11:19</span><span>79%</span></div>
+          <div class="scr">
+            <div class="chat">Please let us know when <span class="bad">will</span> be a good time to invest in it.</div>
+            <div class="sheet">
+              <div class="tabs"><span class="on">Review</span><span>Rewrite</span><span>Humanize</span><span>Translate</span></div>
+              <div class="kind">Verb problem</div>
+              <div class="diff">…let us know when <s>will</s> <ins>would</ins> be a good time…</div>
+              <div class="btns"><span class="btn sec">Dismiss</span><span class="btn pri">Accept</span></div>
+              <div class="applied">✓ 2 fixed in this message</div>
+            </div>
+          </div>
+        </div>
+        <span class="phone-cap">Review sheet. Red on the mistake, green on the fix.</span>
+      </div>
+
+      <div class="phone-col">
+        <div class="phone ph-light">
+          <div class="sb"><span>11:22</span><span>79%</span></div>
+          <div class="scr">
+            <div class="title-bar">← Settings</div>
+            <div class="row"><div class="av">T</div><div><b>Tashi</b><div class="s" style="color:var(--p-mute);font-size:11px">Premium · Android, this device</div></div><span class="li chev" style="margin-left:auto;border:0;padding:0">›</span></div>
+            <div class="grp">Writing</div>
+            <div class="list">
+              <div class="li"><div class="lt"><b>Assistant in other apps</b><span>Floating button, check while I type</span></div><span class="chev">›</span></div>
+              <div class="li"><div class="lt"><b>Yigly keyboard</b><span>Layout, Wylie, autocorrect, sound</span></div><span class="chev">›</span></div>
+              <div class="li"><div class="lt"><b>Blocked apps</b><span>2 apps</span></div><span class="chev">›</span></div>
+            </div>
+            <div class="grp">App</div>
+            <div class="list">
+              <div class="li"><div class="lt"><b>Language and theme</b><span>English · System</span></div><span class="chev">›</span></div>
+              <div class="li"><div class="lt"><b>Notifications</b></div><span class="chev">›</span></div>
+            </div>
+            <div class="grp">Account</div>
+            <div class="list">
+              <div class="li"><div class="lt"><b>Plan and devices</b></div><span class="chev">›</span></div>
+              <div class="li"><div class="lt"><b>Privacy and data</b><span>Download, delete account</span></div><span class="chev">›</span></div>
+              <div class="li"><div class="lt"><b>Help and feedback</b></div><span class="chev">›</span></div>
+            </div>
+          </div>
+        </div>
+        <span class="phone-cap">One Settings screen replaces Profile + Settings.</span>
+      </div>
+
+      <div class="phone-col">
+        <div class="phone ph-light">
+          <div class="sb"><span>11:40</span><span>73%</span></div>
+          <div class="scr">
+            <div class="chat">Please let us know when would be a good time</div>
+            <div class="kb">
+              <div class="strip"><span>📋</span><span>would</span><span>will</span><span>could</span><span class="spark">✨</span></div>
+              <div class="krow"><span class="k">q</span><span class="k">w</span><span class="k">e</span><span class="k">r</span><span class="k">t</span><span class="k">y</span><span class="k">u</span><span class="k">i</span><span class="k">o</span><span class="k">p</span></div>
+              <div class="krow"><span class="k">a</span><span class="k">s</span><span class="k">d</span><span class="k">f</span><span class="k">g</span><span class="k">h</span><span class="k">j</span><span class="k">k</span><span class="k">l</span></div>
+              <div class="krow"><span class="k w">⇧</span><span class="k">z</span><span class="k">x</span><span class="k">c</span><span class="k">v</span><span class="k">b</span><span class="k">n</span><span class="k">m</span><span class="k w">⌫</span></div>
+              <div class="krow"><span class="k w">123</span><span class="k w">བོད</span><span class="k hl">,</span><span class="k space">English</span><span class="k hl">.</span><span class="k ret">↵</span></div>
+            </div>
+          </div>
+        </div>
+        <span class="phone-cap">Keyboard. Grey keys, blue return. Comma and period beside space (being built now).</span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="head">
+      <h2>One settings structure</h2>
+      <p class="lede">Today Android has Profile &amp; plan, and inside it a second Settings with the assistant options. People look in the wrong one. The web has its own profile page. Proposal: one Settings screen with three groups, the same on Android, iOS, web and desktop.</p>
+    </div>
+    <div class="map">
+      <div class="card">
+        <span class="tag now">Today</span>
+        <h3>Two places</h3>
+        <ul>
+          <li>Profile &amp; plan <small>account, email news, devices, data</small></li>
+          <li>→ More settings → Settings <small>floating button, check while I type, appearance, blocked apps</small></li>
+          <li>→ App language · Theme</li>
+          <li>Keyboard setup <small>on Home, separate</small></li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="tag new">Writing</span>
+        <h3>How Yigly helps you write</h3>
+        <ul>
+          <li>Assistant in other apps <small>floating button, check while I type, look of the button</small></li>
+          <li>Yigly keyboard <small>turn on, layout, Wylie, autocorrect, sound, clipboard</small></li>
+          <li>Blocked apps</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="tag new">App</span>
+        <h3>How the app looks</h3>
+        <ul>
+          <li>Language and theme</li>
+          <li>Notifications</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="tag new">Account</span>
+        <h3>Who you are</h3>
+        <ul>
+          <li>Plan and devices <small>Premium, words, Web · Android · iPhone</small></li>
+          <li>Privacy and data <small>news emails, download, delete</small></li>
+          <li>Help and feedback, report a problem</li>
+          <li>Sign out</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="head"><h2>Rules for anyone building a screen</h2></div>
+    <div class="dos">
+      <div class="card">
+        <h3>Do</h3>
+        <ul>
+          <li>Use Ink for primary buttons (Accept, Close, Save).</li>
+          <li>Use Blue for switches, links, selected tabs and the ✨ button.</li>
+          <li>Use Red and Green only on text being checked.</li>
+          <li>Use one sans face. Tibetan text uses Noto Serif Tibetan.</li>
+          <li>Pick colors from these tokens, in light and dark.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Don't</h3>
+        <ul>
+          <li>Green cards or green buttons for "on" states.</li>
+          <li>Red for anything that isn't a writing mistake. Errors like "No connection" use Ink text with an icon.</li>
+          <li>Serif headings in some screens and sans in others.</li>
+          <li>A second shade of blue. There is one blue per theme.</li>
+          <li>Purple, orange or yellow anywhere.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  var light = document.getElementById("th-light");
+  var dark = document.getElementById("th-dark");
+  var phones = document.querySelectorAll("#phones .phone");
+  function set(mode) {
+    phones.forEach(function (p) {
+      p.classList.toggle("ph-light", mode === "light");
+      p.classList.toggle("ph-dark", mode === "dark");
+    });
+    light.setAttribute("aria-pressed", String(mode === "light"));
+    dark.setAttribute("aria-pressed", String(mode === "dark"));
+  }
+  light.addEventListener("click", function () { set("light"); });
+  dark.addEventListener("click", function () { set("dark"); });
+})();
+</script>
+</body>
+</html>

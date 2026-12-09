@@ -1,0 +1,306 @@
+tone-en-023 A 85 100 95 90 | simple enough, keeps apology; slightly wordy "let you know"
+tone-en-023 B 88 95 95 90 | adds "whole"; otherwise plain and keeps 1 October
+tone-en-023 C 85 80 95 90 | "October 1" not verbatim; apology wording a bit wordy
+tone-en-023 D 95 80 100 95 | plain and short; "October 1" not verbatim
+tone-en-023 E 92 100 100 95 | clean; "period" slightly stiff
+tone-en-023 F 95 80 100 95 | clean and plain; "October 1" not verbatim
+tone-en-023 G 92 100 100 95 | plain, two short sentences, keeps 1 October
+tone-en-023 H 95 80 100 95 | clean and plain; "October 1" not verbatim
+tone-en-023 I 80 80 90 85 | "We are sorry to tell you", "whole holiday period" stiff; October 1
+tone-en-023 J 95 75 100 95 | plain; "October 1st" not verbatim
+tone-en-023 K 88 100 100 92 | plain, keeps 1 October; "sorry, but" slightly odd
+tone-en-023 L 95 80 100 95 | clean and plain; "October 1" not verbatim
+tone-en-023 M 85 80 95 90 | plain; October 1 not verbatim; extra "sorry, but"
+tone-en-023 N 85 80 95 90 | plain; October 1 not verbatim; "on" wordier
+tone-en-023 O 95 75 100 95 | plain; "October 1st" not verbatim
+tone-en-022 A 95 95 95 95 | clean formal complaint from user's view
+tone-en-022 B 40 15 85 10 | flips perspective to company apology; invents advice
+tone-en-022 C 92 95 95 92 | formal; "Please resolve" slightly blunt
+tone-en-022 D 65 15 90 10 | company-side apology, not a bug report
+tone-en-022 E 80 95 95 85 | "extremely frustrating" and bare "Please" less formal
+tone-en-022 F 95 95 95 95 | clean formal report with polite request
+tone-en-022 G 92 85 95 95 | formal; "recurring" softens "every time"
+tone-en-022 H 90 92 95 92 | formal; slightly impersonal
+tone-en-022 I 90 90 95 92 | formal, polite; mild loss of annoyance
+tone-en-022 J 85 85 90 70 | uses "We request", wrong person for a user
+tone-en-022 K 92 90 95 92 | formal; "repeated" instead of every time
+tone-en-022 L 92 92 95 92 | formal, polite, keeps every time
+tone-en-022 M 88 88 90 88 | formal; semicolon join slightly clumsy
+tone-en-022 N 70 85 90 70 | demanding "Immediate technical intervention is required"; "frequent" not every time
+tone-en-022 O 85 85 90 70 | uses "We request", wrong person for a user
+tone-en-022 P 92 88 92 92 | formal; slightly clunky "within your application; the system"
+tone-en-024 A 90 95 100 95 | warm standard; "very much" fine
+tone-en-024 B 95 100 100 95 | clean
+tone-en-024 C 92 95 100 95 | clean, slightly reworded
+tone-en-024 D 90 100 100 92 | "Hey" a touch casual
+tone-en-024 E 90 90 100 92 | "improving", dropped "doing"; fine
+tone-en-024 F 80 95 90 80 | lowercase grandpa, comma splice, "Hey"
+tone-en-024 G 20 90 50 20 | still text-speak, lowercase, "yo"; nearly unchanged
+tone-en-024 H 92 95 100 95 | clean
+tone-en-024 I 85 100 90 88 | comma splice "now, that's great"
+tone-en-024 J 92 95 100 95 | clean
+tone-en-024 K 82 95 92 85 | lowercase grandpa, "Hey"
+tone-en-024 L 95 100 100 95 | clean
+tone-en-024 M 92 95 100 95 | clean
+tone-en-024 N 85 100 90 88 | comma splice, "Hey"
+tone-en-024 O 80 85 95 85 | stiffer "Dear"; question turned to "I hope you are doing well"
+tone-en-024 P 90 95 100 95 | clean; "!" fine
+tone-en-026 A 95 100 100 100 | clean short reminder
+tone-en-026 B 88 100 90 95 | "School annual sports day", "school grounds" wordier
+tone-en-026 C 92 100 100 95 | short; lowercase "am" ok
+tone-en-026 D 88 100 95 90 | condensed but not label style; ok
+tone-en-026 E 95 80 100 95 | "May 18" not verbatim
+tone-en-026 F 95 80 100 95 | "May 18" not verbatim
+tone-en-026 G 88 100 95 92 | short, one sentence; fine
+tone-en-026 H 100 100 100 100 | clean
+tone-en-026 I 85 70 80 80 | "(Sat)" breaks Saturday, 18 May; telegraphic
+tone-en-026 J 90 100 100 95 | keeps "school grounds"; slightly longer
+tone-en-026 K 92 100 100 95 | clean
+tone-en-026 L 88 100 100 95 | "should" softer, not a reminder label
+tone-en-026 M 92 100 100 95 | clean
+tone-en-026 N 92 100 100 95 | clean
+tone-en-026 O 98 100 100 100 | clean
+tone-en-026 P 95 100 100 100 | clean
+tone-en-027 A 90 90 95 90 | academic but terse; "arboreal species" slightly forced
+tone-en-027 B 85 80 90 90 | adds ecosystems and gas exchange
+tone-en-027 C 92 78 95 92 | adds carbon sequestration and oxygen via photosynthesis
+tone-en-027 D 90 88 95 92 | drifts to "environmental sustainability"
+tone-en-027 E 88 85 90 90 | vague processes, sustainability drift
+tone-en-027 F 90 70 92 90 | adds climate change mitigation, particulates
+tone-en-027 G 82 70 80 85 | overblown, "planetary respiratory balance", added claims
+tone-en-027 H 92 98 95 92 | faithful, scholarly
+tone-en-027 I 90 80 95 92 | adds carbon dioxide and particulates
+tone-en-027 J 80 75 75 80 | wordy, redundant, adds photosynthesis detail
+tone-en-027 K 92 80 95 92 | adds carbon sequestration; scholarly
+tone-en-027 L 90 88 95 92 | sustainability drift, vague "biophysical processes"
+tone-en-027 M 90 85 95 92 | adds oxygen and sustainability
+tone-en-027 N 85 98 90 90 | faithful but mild academic register
+tone-en-027 O 90 80 95 92 | adds carbon dioxide and photosynthesis
+tone-en-027 P 90 80 90 90 | "atmospheric regulation" drift, adds carbon dioxide
+tone-en-030 A 78 100 95 90 | still uses organic/recyclable/non-recyclable jargon
+tone-en-030 B 95 100 100 98 | plain and clear
+tone-en-030 C 95 100 100 98 | plain and clear
+tone-en-030 D 70 100 95 90 | not simplified; keeps technical terms
+tone-en-030 E 70 100 95 90 | not simplified; technical terms
+tone-en-030 F 90 100 90 95 | plain but longwinded
+tone-en-030 G 70 100 95 90 | not simplified; technical terms
+tone-en-030 H 95 100 100 98 | plain and clear
+tone-en-030 I 95 100 100 98 | plain and clear
+tone-en-030 J 90 100 100 95 | plain, one sentence
+tone-en-030 K 95 98 100 98 | plain and short
+tone-en-030 L 78 100 95 90 | "local government", organic/non-recyclable terms
+tone-en-030 M 80 100 85 90 | "put in place", clumsy long sentence
+tone-en-030 N 92 100 100 95 | plain; "You" address shifts slightly
+tone-en-025 A 92 95 98 95 | good expansion with user advice; no invented times
+tone-en-025 B 80 75 95 85 | invents reasons (performance, security); no user guidance
+tone-en-025 C 55 85 95 85 | barely expanded
+tone-en-025 D 60 85 95 85 | modest expansion, no user advice
+tone-en-025 E 80 90 95 90 | decent expansion with advice
+tone-en-025 F 75 40 90 85 | changes to Sunday evening; invents "several hours"
+tone-en-025 G 85 65 95 90 | invents evening hours and benefits
+tone-en-025 H 78 92 95 90 | modest expansion with advice
+tone-en-025 I 15 90 95 80 | barely changed, not longer
+tone-en-025 J 70 30 70 70 | invents features, bugs, low traffic; awkward opening
+tone-en-025 K 55 35 85 70 | invents security patches and new features; not a notice
+tone-en-025 L 95 95 98 98 | good expansion with advice and restoration
+tone-en-025 M 75 75 90 90 | Sunday evening not night; some invented rationale
+tone-en-025 N 45 90 95 85 | only slightly longer
+tone-en-025 O 80 75 92 88 | adds "significant", "back online shortly", rationale
+tone-en-025 P 70 85 95 88 | modest expansion, apology only
+tone-en-031 A 55 95 95 80 | keeps stiff "To whom it may concern"
+tone-en-031 B 82 95 95 90 | direct; "currently outstanding" still stiff
+tone-en-031 C 55 95 90 85 | stiff "bring to your attention", "settled"
+tone-en-031 D 75 75 95 88 | "overdue" is stronger than unpaid
+tone-en-031 E 75 75 95 88 | "overdue" is stronger than unpaid
+tone-en-031 F 30 95 85 70 | keeps aforementioned and TWCM legalese
+tone-en-031 G 55 95 95 80 | keeps stiff "To whom it may concern"
+tone-en-031 H 45 95 90 75 | "previously mentioned", TWCM kept
+tone-en-031 I 90 95 98 95 | direct and neutral
+tone-en-031 J 40 95 90 75 | "above-mentioned", TWCM kept
+tone-en-031 K 70 95 92 88 | "bring to your attention", "pending payment" stiff
+tone-en-031 L 92 100 98 95 | direct, neutral, clean
+tone-en-031 M 55 95 92 80 | TWCM kept
+tone-en-031 N 75 75 95 88 | "overdue" is stronger than unpaid
+tone-en-031 O 92 98 98 95 | direct, neutral
+tone-en-031 P 75 75 95 88 | "overdue" is stronger than unpaid
+tone-en-021 A 85 100 95 95 | funny nap joke; facts and apology kept
+tone-en-021 B 88 100 95 95 | funny, clear, apology kept
+tone-en-021 C 80 100 95 95 | light, free leg day; mild humour
+tone-en-021 D 82 100 90 90 | funny but long, "gonna"
+tone-en-021 E 80 98 95 92 | siesta/legwork puns; "lift", short
+tone-en-021 F 80 88 95 92 | "8 AM to 6 PM" not verbatim
+tone-en-021 G 50 100 85 80 | original text pasted; tacked-on joke confusing
+tone-en-021 H 88 100 98 95 | funny, clear, apology kept
+tone-en-021 I 82 100 90 90 | quirky "main character" bit; clear
+tone-en-021 J 70 100 95 95 | mild humour only
+tone-en-021 K 82 98 95 95 | funny; assumes "residents"
+tone-en-021 L 82 100 95 95 | funny, clear
+tone-en-021 M 88 100 95 92 | funny, apology kept, clear
+tone-en-021 N 85 100 95 95 | funny, clear
+tone-en-021 O 82 100 95 95 | funny, clear
+tone-en-032 A 70 90 90 90 | one longer sentence; generic
+tone-en-032 B 90 70 95 90 | long, but invents trail and views; formal for a post
+tone-en-032 C 65 85 95 90 | modest expansion; summit assumed
+tone-en-032 D 80 80 95 90 | expanded; adds views, summit
+tone-en-032 E 65 90 95 90 | modest expansion
+tone-en-032 F 55 95 95 90 | barely expanded
+tone-en-032 G 90 85 98 95 | good expansion with feelings; summit assumed
+tone-en-032 H 60 75 85 85 | "expedition", "earlier today" drift
+tone-en-032 I 40 95 95 90 | barely longer
+tone-en-032 J 80 82 95 92 | expanded; adds summit view
+tone-en-032 K 88 30 98 80 | long, invents valleys, rivers, photo, snack, light
+tone-en-032 L 55 90 90 90 | one sentence, "conquered"
+tone-en-032 M 55 90 80 85 | redundant "in my life"; short
+tone-en-032 N 90 70 98 95 | good expansion; invents steep trails, doubts
+tone-en-032 O 78 80 95 92 | expanded; adds exhaustion, nature perspective
+tone-en-029 A 92 100 92 95 | respectful; "subsequently" slightly stiff
+tone-en-029 B 70 98 98 85 | polite but plain, "Dear"
+tone-en-029 C 72 98 98 88 | polite but plain
+tone-en-029 D 88 100 95 92 | respectful; adds "ceremony"
+tone-en-029 E 95 90 95 95 | very respectful; "request presence" shifts invite slightly
+tone-en-029 F 92 90 95 95 | warm formal; "host you" slight addition
+tone-en-029 G 88 100 95 95 | respectful, formal
+tone-en-029 H 82 100 98 95 | formal, fairly plain
+tone-en-029 I 92 88 95 95 | respectful; adds "ceremony", "proceedings"
+tone-en-029 J 80 40 75 50 | drops "Rinpoche"; awkward "privilege of inviting"
+tone-en-029 K 80 40 90 50 | drops "Rinpoche"
+tone-en-029 L 85 90 90 92 | "consecrate" a stretch; "subsequently"
+tone-en-029 M 85 85 95 90 | drops "if you have time"; "shall"
+tone-en-029 N 90 98 95 95 | respectful; honour spelling
+tone-en-029 O 82 95 90 90 | "consecrate", "A meal" fine
+tone-en-029 P 95 95 98 95 | very respectful; "Respected Rinpoche"
+tone-en-034 A 95 100 98 98 | clean academic, both halves kept
+tone-en-034 B 88 98 95 95 | academic but unhedged
+tone-en-034 C 85 90 90 90 | stiff "facilitated"; first half vaguer
+tone-en-034 D 98 100 98 98 | clean, hedged
+tone-en-034 E 80 70 92 90 | invents "empirical research demonstrates"
+tone-en-034 F 92 98 95 95 | scholarly, hedged
+tone-en-034 G 82 75 92 92 | adds critical period, empirical evidence
+tone-en-034 H 88 95 95 92 | good, slightly unhedged
+tone-en-034 I 85 72 90 90 | invents empirical research; wordy
+tone-en-034 J 85 95 92 92 | "demonstrably" overclaims
+tone-en-034 K 80 55 92 90 | invents critical period hypothesis, evidence
+tone-en-034 L 95 98 98 98 | clean, hedged
+tone-en-034 M 78 92 98 92 | "Research suggests", lighter register
+tone-en-034 N 82 80 90 92 | invents empirical evidence; "fluency" shift
+tone-en-034 O 80 65 90 88 | invents neuroplasticity, pedagogical practice
+tone-en-034 P 90 95 92 92 | scholarly, slightly stiff
+tone-en-036 A 95 95 98 98 | clean formal thanks
+tone-en-036 B 95 98 98 98 | clean
+tone-en-036 C 70 100 95 90 | "you saved me" still casual
+tone-en-036 D 95 95 98 98 | clean
+tone-en-036 E 90 95 95 95 | formal, slightly plain
+tone-en-036 F 92 98 95 95 | formal; "Thank you sincerely" slightly odd
+tone-en-036 G 88 90 98 95 | formal, plain
+tone-en-036 H 90 95 95 95 | formal, plain
+tone-en-036 I 90 90 98 95 | formal; "saved me" lost
+tone-en-036 J 70 100 95 90 | "you saved me" still casual
+tone-en-036 K 95 98 98 98 | clean
+tone-en-036 L 90 95 95 95 | formal, plain
+tone-en-036 M 95 95 98 98 | clean
+tone-en-036 N 92 95 95 95 | formal, conveys rescue well
+tone-en-036 O 95 98 98 98 | clean
+tone-en-033 A 82 98 88 85 | keeps "Hope you're well"; telegraphic style
+tone-en-033 B 50 95 98 90 | keeps pleasantry, barely shorter
+tone-en-033 C 82 70 95 90 | drops update request; fragment
+tone-en-033 D 90 65 95 92 | "April 2" not verbatim; drops interest
+tone-en-033 E 95 100 100 98 | clean condensed
+tone-en-033 F 78 55 95 85 | "April 2nd"; drops update request
+tone-en-033 G 92 100 95 95 | condensed, all points kept
+tone-en-033 H 88 70 95 92 | drops interest
+tone-en-033 I 92 100 100 95 | condensed; slightly long
+tone-en-033 J 90 85 95 92 | "April 2" not verbatim
+tone-en-033 K 80 80 95 90 | "April 2nd"; barely shorter
+tone-en-033 L 90 70 98 95 | drops interest
+tone-en-033 M 90 100 100 95 | condensed, all points
+tone-en-033 N 90 85 90 90 | "April 2nd"; terse
+tone-en-033 O 80 80 95 90 | "April 2nd"; drops interest, still longish
+tone-en-028 A 85 100 95 95 | funny couch line, facts kept
+tone-en-028 B 80 80 90 92 | funny but long; cold only implied
+tone-en-028 C 78 80 95 90 | funny nose protest; cold implied; snot crude
+tone-en-028 D 65 90 70 85 | confusing "couch-to-coffee-table crawl"
+tone-en-028 E 55 65 75 80 | nonsensical yak joke; work-from-home unclear
+tone-en-028 F 85 85 95 90 | funny tissue box; cold implied
+tone-en-028 G 65 60 90 85 | cold and work not clear
+tone-en-028 H 90 100 98 95 | funny squatter's rights, facts kept
+tone-en-028 I 75 80 90 90 | faucet joke; cold implied
+tone-en-028 J 82 100 95 95 | funny, clear
+tone-en-028 K 80 80 95 92 | funny; cold implied
+tone-en-028 L 82 100 92 92 | funny houseguest; clear
+tone-en-028 M 70 85 95 92 | mild humour; work-from-home implied
+tone-en-038 A 85 90 98 92 | "$" added, one "!"
+tone-en-038 B 95 100 98 98 | clean
+tone-en-038 C 90 90 98 95 | "$" added; neutral
+tone-en-038 D 85 90 95 92 | "!" and "$"; wordy
+tone-en-038 E 88 90 98 92 | "$" and "!"
+tone-en-038 F 92 100 98 95 | one "!" ok; clean
+tone-en-038 G 82 90 98 92 | formal-ish; "$" added
+tone-en-038 H 78 95 92 90 | stiff "Please note"
+tone-en-038 I 92 90 98 95 | "$" added; neutral
+tone-en-038 J 70 95 90 88 | stiff "for your information"
+tone-en-038 K 72 95 90 88 | stiff, formal
+tone-en-038 L 82 90 95 92 | "$" added; a bit formal
+tone-en-038 M 90 100 98 95 | one "!", fine
+tone-en-038 N 98 100 100 98 | clean
+tone-en-038 O 80 100 98 92 | keeps "Hiya!" text-speak flavour
+tone-en-038 P 85 98 95 92 | slightly stiff
+tone-en-037 A 95 100 100 98 | clean plain
+tone-en-037 B 88 100 98 95 | wordier
+tone-en-037 C 100 100 100 100 | clean
+tone-en-037 D 100 100 100 100 | clean
+tone-en-037 E 90 100 100 98 | "Please note" extra
+tone-en-037 F 95 100 100 95 | plain
+tone-en-037 G 88 100 98 95 | "at all" extra
+tone-en-037 H 100 100 100 100 | clean
+tone-en-037 I 95 100 100 95 | plain
+tone-en-037 J 15 100 90 80 | barely changed, still formal
+tone-en-037 K 90 100 98 95 | plain
+tone-en-037 L 80 100 100 95 | "photography" less plain
+tone-en-037 M 95 100 100 95 | plain
+tone-en-037 N 85 100 95 90 | "photography", label-like colon
+tone-en-037 O 100 100 100 100 | clean
+tone-en-035 A 78 75 95 92 | funny escape; "August 30", "this Friday"; no retirement word
+tone-en-035 B 75 70 90 82 | "questionable life choices" invented; "August 30th", "6 PM"
+tone-en-035 C 78 82 90 88 | "August 30th"; 1999 joke; mildly off
+tone-en-035 D 75 65 85 80 | long; invents jokes; "August 30", "6 PM"
+tone-en-035 E 70 78 80 85 | awkward "bid farewell to working life"; "6 PM"
+tone-en-035 F 85 85 98 95 | funny; "August 30th"
+tone-en-035 G 65 55 90 70 | mocks his snacks, invents "in on the joke"
+tone-en-035 H 88 92 98 95 | funny, respectful, details verbatim
+tone-en-035 I 80 75 95 85 | invents "filing system" jab
+tone-en-035 J 78 72 92 85 | "Aug 30", "this Friday"; ok humour
+tone-en-035 K 90 95 98 98 | funny, warm, details verbatim
+tone-en-035 L 50 98 95 90 | warm but barely funny
+tone-en-035 M 75 55 92 85 | invents "30 years"; "August 30th"
+tone-en-035 N 85 80 98 95 | funny; "August 30th"; spreadsheets jab
+tone-en-035 O 70 70 90 82 | funny-ish; no retirement mention; "August 30th"
+tone-en-040 A 92 100 98 98 | clean
+tone-en-040 B 80 95 98 95 | barely shorter
+tone-en-040 C 80 75 98 95 | drops yesterday
+tone-en-040 D 88 85 95 95 | "missing" not forgot
+tone-en-040 E 90 88 98 95 | "missed" not forgot
+tone-en-040 F 80 95 98 95 | barely shorter
+tone-en-040 G 80 75 98 92 | drops yesterday
+tone-en-040 H 98 100 100 100 | clean
+tone-en-040 I 82 75 98 95 | drops yesterday
+tone-en-040 J 88 72 95 92 | drops yesterday; "missed"
+tone-en-040 K 90 95 100 98 | clean
+tone-en-040 L 95 100 100 100 | clean
+tone-en-040 M 88 65 98 92 | drops yesterday; "missed"
+tone-en-040 N 80 95 98 95 | barely shorter
+tone-en-040 O 92 88 100 98 | "missed" not forgot
+tone-en-041 A 92 95 95 95 | academic, hedged
+tone-en-041 B 85 88 92 92 | "consistently" overclaims
+tone-en-041 C 95 98 95 95 | clean, hedged
+tone-en-041 D 88 80 98 95 | invokes "empirical evidence"
+tone-en-041 E 90 92 95 92 | academic, slightly wordy
+tone-en-041 F 85 68 90 90 | overclaims consistently; adds metrics
+tone-en-041 G 85 85 90 90 | "engagement with literature" shifts meaning
+tone-en-041 H 85 70 92 92 | invents research, "consistently demonstrates"
+tone-en-041 I 90 82 98 95 | invokes empirical evidence
+tone-en-041 J 92 95 95 95 | clean
+tone-en-041 K 80 55 90 90 | invents educational psychology research
+tone-en-041 L 75 70 92 88 | "outside academic environment" shifts; invents research
+tone-en-041 M 80 70 95 90 | "extracurricular" shifts meaning
+tone-en-041 N 92 95 98 95 | clean
+tone-en-041 O 85 85 80 85 | awkward "domestic reading engagement"

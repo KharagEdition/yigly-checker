@@ -7,12 +7,17 @@
  * Config is cached in-memory for 5 minutes to reduce Firestore reads.
  */
 
+import { mergeWordLimits, type WordLimitsConfig } from '../domain/plans';
 import { firestoreDb } from '../config/firebase';
 import { env } from '../config/env';
 import logger from '../utils/logger';
-import type {
+import {
   AppConfig,
   ConfigUpdate,
+  DEFAULT_CONFIG,
+  TokenLimitsConfig,
+  TokenTierConfig,
+  UserTier,
 } from '../config/schema';
 
 const CONFIG_COLLECTION = 'config';
@@ -145,6 +150,41 @@ export function validateConfig(config: ConfigUpdate): ConfigValidationResult {
     }
   }
 
+  // Validate token limits
+  if (config.tokenLimits) {
+    const { tiers, defaultTier, tokenMultiplier } = config.tokenLimits;
+
+    if (defaultTier && !['free', 'paid'].includes(defaultTier)) {
+      errors.push(`Invalid defaultTier: ${defaultTier}`);
+    }
+
+    if (tokenMultiplier !== undefined && (typeof tokenMultiplier !== 'number' || tokenMultiplier < 1)) {
+      errors.push('tokenLimits.tokenMultiplier must be a number >= 1');
+    }
+
+    if (tiers) {
+      if (tiers.free) {
+        const { dailyTokens, maxRequestTokens } = tiers.free;
+        if (dailyTokens !== undefined && (typeof dailyTokens !== 'number' || dailyTokens < 1)) {
+          errors.push('tokenLimits.tiers.free.dailyTokens must be a positive number');
+        }
+        if (maxRequestTokens !== undefined && (typeof maxRequestTokens !== 'number' || maxRequestTokens < 1)) {
+          errors.push('tokenLimits.tiers.free.maxRequestTokens must be a positive number');
+        }
+      }
+
+      if (tiers.paid) {
+        const { dailyTokens, maxRequestTokens } = tiers.paid;
+        if (dailyTokens !== undefined && (typeof dailyTokens !== 'number' || dailyTokens < 1)) {
+          errors.push('tokenLimits.tiers.paid.dailyTokens must be a positive number');
+        }
+        if (maxRequestTokens !== undefined && (typeof maxRequestTokens !== 'number' || maxRequestTokens < 1)) {
+          errors.push('tokenLimits.tiers.paid.maxRequestTokens must be a positive number');
+        }
+      }
+    }
+  }
+
   return {
     valid: errors.length === 0,
     errors,
@@ -187,6 +227,14 @@ function createDefaultConfig(): AppConfig {
       sseMaxRequests: parseInt(env.SSE_RATE_LIMIT_MAX, 10) || 5,
       userRateLimitMax: parseInt(env.USER_RATE_LIMIT_MAX, 10) || 20,
     },
+    tokenLimits: {
+      tiers: {
+        free: { dailyTokens: 500, maxRequestTokens: 500 },
+        paid: { dailyTokens: 999999999, maxRequestTokens: 65536 }, // Effectively unlimited
+      },
+      defaultTier: 'free',
+      tokenMultiplier: 1.1,
+    },
     version: 1,
     updatedAt: new Date().toISOString(),
     updatedBy: 'system',
@@ -198,6 +246,7 @@ function createDefaultConfig(): AppConfig {
 export const configRepository = {
   /**
    * Initialize configuration - creates default config if not exists.
+   * Also ensures tokenLimits field exists for backward compatibility.
    * Should be called once on server startup.
    */
   async initialize(): Promise<void> {
@@ -210,7 +259,17 @@ export const configRepository = {
       await docRef.set(defaultConfig);
       logger.info('Default configuration created', { version: defaultConfig.version });
     } else {
-      logger.info('Configuration already exists, skipping initialization');
+      const data = doc.data();
+      // Ensure tokenLimits exists for backward compatibility
+      if (!data?.tokenLimits) {
+        logger.info('Adding tokenLimits to existing configuration');
+        await docRef.set(
+          { tokenLimits: DEFAULT_CONFIG.tokenLimits },
+          { merge: true }
+        );
+      } else {
+        logger.info('Configuration already exists, skipping initialization');
+      }
     }
   },
 
@@ -324,6 +383,51 @@ export const configRepository = {
   async getAiBudgetLimitUsd(): Promise<number> {
     // Default AI budget limit
     return 10.00;
+  },
+
+  /**
+   * Get token limits configuration.
+   */
+  async getTokenLimits(): Promise<TokenLimitsConfig> {
+    const config = await this.get();
+    // Fallback to default config if tokenLimits is not set in Firestore
+    return config.tokenLimits ?? DEFAULT_CONFIG.tokenLimits;
+  },
+
+  /**
+   * Get token limits for a specific tier.
+   */
+  async getTokenLimitsForTier(tier: UserTier): Promise<TokenTierConfig> {
+    const config = await this.get();
+    // Fallback to default config if tokenLimits is not set in Firestore
+    const tokenLimits = config.tokenLimits ?? DEFAULT_CONFIG.tokenLimits;
+    return tokenLimits.tiers[tier];
+  },
+
+  /** Word limits per plan, with defaults for anything not set in Firestore. */
+  async getWordLimits(): Promise<WordLimitsConfig> {
+    const config = await this.get();
+    return mergeWordLimits(config.wordLimits);
+  },
+
+  /**
+   * Get the default user tier.
+   */
+  async getDefaultTier(): Promise<UserTier> {
+    const config = await this.get();
+    // Fallback to default config if tokenLimits is not set in Firestore
+    const tokenLimits = config.tokenLimits ?? DEFAULT_CONFIG.tokenLimits;
+    return tokenLimits.defaultTier;
+  },
+
+  /**
+   * Get the token multiplier for estimates.
+   */
+  async getTokenMultiplier(): Promise<number> {
+    const config = await this.get();
+    // Fallback to default config if tokenLimits is not set in Firestore
+    const tokenLimits = config.tokenLimits ?? DEFAULT_CONFIG.tokenLimits;
+    return tokenLimits.tokenMultiplier;
   },
 };
 

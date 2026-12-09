@@ -1,0 +1,78 @@
+{
+  "_comment": "Long-press alternates (the full tables, compared whole), their labels, and the strip geometry.",
+  "english": {
+    "a": ["à", "á", "â", "ä", "æ", "ã", "å", "ā"],
+    "c": ["ç", "ć", "č"],
+    "e": ["è", "é", "ê", "ë", "ē", "ė", "ę"],
+    "i": ["î", "ï", "í", "ī", "į", "ì"],
+    "l": ["ł"],
+    "n": ["ñ", "ń"],
+    "o": ["ô", "ö", "ò", "ó", "œ", "ø", "ō", "õ"],
+    "s": ["ß", "ś", "š"],
+    "u": ["û", "ü", "ù", "ú", "ū"],
+    "y": ["ÿ"],
+    "z": ["ž", "ź", "ż"],
+    "0": ["°"],
+    "-": ["–", "—", "•"],
+    "/": ["\\"],
+    "$": ["€", "£", "¥", "₹", "¢", "₩"],
+    "&": ["§"],
+    "\"": ["“", "”", "„", "«", "»"],
+    ".": ["…"],
+    "?": ["¿"],
+    "!": ["¡"],
+    "'": ["’", "‘", "`"],
+    "%": ["‰"]
+  },
+  "englishUppercase": {
+    "e": ["È", "É", "Ê", "Ë", "Ē", "Ė", "Ę"],
+    "s": ["Ś", "Š"],
+    "-": ["–", "—", "•"],
+    "E": ["È", "É", "Ê", "Ë", "Ē", "Ė", "Ę"],
+    "q": []
+  },
+  "tibetan": {
+    "ཀ": ["ཀྵ"],
+    "ག": ["གྷ"],
+    "ཏ": ["ཊ"],
+    "ཐ": ["ཋ"],
+    "ད": ["ཌ", "དྷ", "ཌྷ"],
+    "ན": ["ཎ"],
+    "བ": ["བྷ"],
+    "ཛ": ["ཛྷ"],
+    "ཤ": ["ཥ"],
+    "ཧ": ["ཿ"],
+    "མ": ["ཾ", "ྃ", "ྂ"],
+    "ར": ["ཪ", "རྀ", "རཱྀ"],
+    "ལ": ["ལྀ", "ལཱྀ"],
+    "ཨ": ["ༀ"],
+    "འ": ["ཱ"],
+    "ི": ["ཱི", "ྀ", "ཱྀ"],
+    "ུ": ["ཱུ"],
+    "ེ": ["ཻ"],
+    "ོ": ["ཽ"],
+    "་": ["༌", "༔", "྄"],
+    "།": ["༎", "༑", "༏", "༐", "༈", "༄", "༅"]
+  },
+  "tibetanNone": ["ཞ", "e"],
+  "labels": {
+    "ཾ": "◌ཾ",
+    "ཿ": "◌ཿ",
+    "ཀྵ": "ཀྵ",
+    "é": "é"
+  },
+  "strips": [
+    { "name": "leftKeyGrowsRight", "count": 7, "keyMinX": 75, "keyWidth": 37.5, "preferredCellWidth": 34, "containerWidth": 375, "originX": 76.75, "initialIndex": 0, "indexAt": [ { "x": "cell3+1", "expect": 3 }, { "x": -50, "expect": 0 }, { "x": 1000, "expect": 6 } ] },
+    { "name": "rightKeyGrowsLeft", "count": 4, "keyMinX": 300, "keyWidth": 37.5, "preferredCellWidth": 34, "containerWidth": 375, "rightEdge": 335.75, "initialIndex": 3 },
+    { "name": "clampedLeft", "count": 8, "keyMinX": 0, "keyWidth": 20, "preferredCellWidth": 34, "containerWidth": 375, "margin": 3, "originX": 3, "initialIndex": 0 },
+    { "name": "clampedRight", "count": 3, "keyMinX": 360, "keyWidth": 15, "preferredCellWidth": 34, "containerWidth": 375, "margin": 3, "rightEdge": 372, "initialIndex": 2 },
+    { "name": "cellsShrink", "count": 10, "keyMinX": 150, "keyWidth": 30, "preferredCellWidth": 50, "containerWidth": 306, "margin": 3, "cellWidth": 30, "originX": 3, "indexAt": [ { "x": 165, "expect": 5 } ] },
+    { "name": "slidingBelowCancels", "count": 3, "keyMinX": 100, "keyWidth": 30, "preferredCellWidth": 30, "containerWidth": 375, "selections": [ { "x": 115, "below": -20, "cancel": 30, "expect": "initial" }, { "x": 175, "below": 10, "cancel": 30, "expect": 2 }, { "x": 115, "below": 31, "cancel": 30, "expect": null } ] }
+  ],
+  "theme": [
+    { "host": "dark", "systemIsDark": false, "expect": "dark" },
+    { "host": "light", "systemIsDark": true, "expect": "light" },
+    { "host": "default", "systemIsDark": true, "expect": "dark" },
+    { "host": "default", "systemIsDark": false, "expect": "light" }
+  ]
+}

@@ -1,6 +1,7 @@
 package com.kharagedition.yiglychecker.domain.model
 
 import android.content.Context
+import java.time.Instant
 
 data class Document(
     val id: String = "",
@@ -89,8 +90,19 @@ data class ToneOption(
 )
 
 sealed class ApiResult<out T> {
-    data class Success<T>(val data: T) : ApiResult<T>()
-    data class Error(val message: String, val code: Int? = null) : ApiResult<Nothing>()
+    /** [requestId]: the `X-Request-ID` of the call, for feedback on this result. */
+    data class Success<T>(val data: T, val requestId: String? = null) : ApiResult<T>()
+    /**
+     * @param code HTTP status code, when there was a response.
+     * @param errorCode The API's own error code (for example `PREMIUM_REQUIRED`), when it sent one.
+     * @param details The API's `error.details` (for example `maxChars` for `TEXT_TOO_LONG_FOR_PLAN`).
+     */
+    data class Error(
+        val message: String,
+        val code: Int? = null,
+        val errorCode: String? = null,
+        val details: Map<String, Any?> = emptyMap()
+    ) : ApiResult<Nothing>()
     data object Loading : ApiResult<Nothing>()
 }
 
@@ -143,45 +155,96 @@ enum class IssueType {
 }
 
 /**
- * User quota information for API usage tracking.
+ * Words for Rewrite/Tone, Translate and Write inside the period's words (`quota.words.extras`).
+ * Only plans that have such an allowance (Free) send it.
  */
-data class UserQuota(
+data class WordExtras(
     val used: Int = 0,
     val limit: Int = 0,
     val remaining: Int = 0,
+    val isExceeded: Boolean = false,
+    /** ISO time the allowance comes back; null = the quota's resetAt. */
+    val resetAt: String? = null
+)
+
+/**
+ * The user's plan and word usage for the current period (GET /v1/user/quota).
+ * Cached as JSON in AppPreferences, so every field has a default.
+ */
+data class UserQuota(
+    val plan: Plan = Plan.FREE,
+    /** No word limit (Premium, or an account the server marks unlimited). */
+    val unlimited: Boolean = false,
+    val period: UsagePeriod = UsagePeriod.DAY,
+    val usedWords: Int = 0,
+    /** Words per period; null = no limit. */
+    val limitWords: Int? = null,
+    /** Words left this period; null = no limit. */
+    val remainingWords: Int? = null,
+    /** Characters one request may send; null = no plan cap. */
+    val maxChars: Int? = null,
+    /** ISO time the period ends. */
     val resetAt: String = "",
     val isExceeded: Boolean = false,
-    val period: String = "daily"
+    /** Words for Rewrite/Tone, Translate and Write; null = no separate allowance. */
+    val extras: WordExtras? = null
 ) {
     /**
-     * Returns the usage percentage (0-100).
+     * True when the words for Rewrite/Tone, Translate and Write are used up and have not come back
+     * yet. Grammar checks are not affected.
      */
+    fun extrasUsedUp(now: Instant = Instant.now()): Boolean {
+        val e = extras ?: return false
+        if (e.limit <= 0 || !(e.isExceeded || e.remaining <= 0)) return false
+        val reset = (e.resetAt ?: resetAt).let { runCatching { Instant.parse(it) }.getOrNull() } ?: return true
+        return now.isBefore(reset)
+    }
+
+    /** Why Rewrite/Tone, Translate and Write are locked (see [extrasUsedUp]), or null when they are not. */
+    fun extrasLimit(now: Instant = Instant.now()): PlanLimitError.ExtrasLimitReached? {
+        if (!extrasUsedUp(now)) return null
+        val e = extras ?: return null
+        return PlanLimitError.ExtrasLimitReached(limit = e.limit, used = e.used, resetAt = e.resetAt ?: resetAt.ifBlank { null }, plan = plan)
+    }
+
+    /** This quota after the server refused Rewrite/Tone, Translate or Write with [error]. */
+    fun withExtrasUsedUp(error: PlanLimitError.ExtrasLimitReached): UserQuota {
+        val limit = error.limit ?: extras?.limit?.takeIf { it > 0 } ?: FREE_EXTRAS_WORDS
+        return copy(
+            extras = WordExtras(
+                used = error.used ?: limit,
+                limit = limit,
+                remaining = 0,
+                isExceeded = true,
+                resetAt = error.resetAt ?: extras?.resetAt
+            )
+        )
+    }
+
+    /** True when there is a word limit to show. */
+    fun hasWordLimit(): Boolean = !isUnlimited() && (limitWords ?: 0) > 0
+
+    /** Returns the share of the period's words used (0-100). */
     fun getUsagePercentage(): Int {
-        return if (limit > 0) {
-            ((used.toFloat() / limit.toFloat()) * 100).toInt()
-        } else 0
+        val limit = limitWords ?: 0
+        return if (limit > 0) (usedWords.toLong() * 100 / limit).toInt() else 0
     }
 
-    /**
-     * Returns the remaining percentage (0-100).
-     */
+    /** Returns the share of the period's words left (0-100). */
     fun getRemainingPercentage(): Int {
-        return if (limit > 0) {
-            ((remaining.toFloat() / limit.toFloat()) * 100).toInt()
-        } else 0
+        val limit = limitWords ?: 0
+        return if (limit > 0) ((remainingWords ?: 0).toLong() * 100 / limit).toInt() else 0
     }
 
-    /**
-     * Returns true if quota is low (less than 20% remaining).
-     */
-    fun isLow(): Boolean {
-        return getRemainingPercentage() < 20
-    }
+    /** Returns true if words are low (less than 20% left). */
+    fun isLow(): Boolean = hasWordLimit() && getRemainingPercentage() < 20
 
-    /**
-     * Returns true if quota is critical (less than 10% remaining).
-     */
-    fun isCritical(): Boolean {
-        return getRemainingPercentage() < 10
-    }
+    /** Returns true if words are critical (less than 10% left). */
+    fun isCritical(): Boolean = hasWordLimit() && getRemainingPercentage() < 10
+
+    /** Returns true when there is no word limit. */
+    fun isUnlimited(): Boolean = unlimited || plan == Plan.PREMIUM
+
+    /** The Humanizer and other Premium features. */
+    fun isPremium(): Boolean = plan == Plan.PREMIUM
 }

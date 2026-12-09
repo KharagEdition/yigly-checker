@@ -1,0 +1,83 @@
+grammar-bo-281 A 10 60 85 40 | garbled ergative into ཚང་མ་ཚང་གིས; honorific ཕུལ not fixed
+grammar-bo-281 C,D,F,Q,R,AH,AJ 50 100 100 75 | ergative fixed; honorific སྤྲད→ཕུལ missed
+grammar-bo-281 E 50 25 75 35 | honorific fixed but ergative missed; verb endings rewritten, བཟོས་ཤིང་རེད ungrammatical
+grammar-bo-281 H,S,W,X,AG 0 100 100 50 | input returned unchanged
+grammar-bo-281 I 0 50 75 40 | no fixes; added shad and wrong word པད་ཚོན
+grammar-bo-281 J 0 70 95 40 | no fixes; introduced misspelling ཙུགས
+grammar-bo-281 K 100 75 100 75 | both fixed; broke correct genitive གྱི→གི
+grammar-bo-281 L 0 50 90 40 | no fixes; extra shads, verb ending reworded to རྒྱུ
+grammar-bo-281 M 100 75 100 75 | both fixed; needless གི→ཡི in verb ending
+grammar-bo-281 N 50 60 75 60 | ergative fixed; honorific missed; སྤོ་ལགས→སྤོ་བོས drops respect
+grammar-bo-281 U 35 100 100 55 | ergative missed; honorific as present stem འབུལ, should be past ཕུལ
+grammar-bo-281 Y 50 100 100 75 | honorific fixed; ergative missed
+grammar-bo-281 Z 50 30 50 50 | honorific fixed, ergative missed; ཁང་པ→གཟིམ་ཤག, བཟོས→བཞེས change meaning
+grammar-bo-281 AB 50 85 100 70 | ergative fixed; honorific missed; needless shad after ཤིང
+grammar-bo-281 AC 100 40 50 75 | both fixed but changed grandfather to སྤྲུལ་སྐུ
+grammar-bo-281 AD 85 100 100 80 | honorific fixed; ཡིས is archaic ergative variant, not standard ཚང་མས
+grammar-bo-281 AM 100 40 50 75 | both fixed but changed grandfather to ཨ་ཕ
+grammar-bo-282 A 0 70 90 30 | no fixes; dropped la-don ཚོགས་འདུར→ཚོགས་འདུ
+grammar-bo-282 B 80 60 90 75 | ལས་ཁུང་དུ only half fix of spelling; needless ཕེབས for merchants, གནང
+grammar-bo-282 C 80 60 90 75 | ལས་ཁུང་དུ half fix; needless ཁྱེད and གནང for addressee
+grammar-bo-282 D 50 100 100 60 | ངས fixed, ལས་ཁུང་དུ half fix; honorific ཕེབས missed
+grammar-bo-282 F 45 60 90 45 | spelling fixed; ངས missed; ཕེབས་གི wrong particle; needless ཕེབས, ཁྱེད
+grammar-bo-282 G 33 100 100 60 | only spelling fixed
+grammar-bo-282 H 90 90 95 90 | ལས་ཁང་ལ valid alternative; ངས and ཕེབས fixed
+grammar-bo-282 I,O,V 100 50 85 85 | all fixed; needless honorifics ཕེབས for merchants, ཁྱེད, གནང
+grammar-bo-282 J 50 70 90 45 | ངས fixed, ལས་ཁུང་དུ half; ཡོང་བའི་རེད ungrammatical; བྱ needless
+grammar-bo-282 K 0 75 95 40 | no fixes; needless ཁྱོད→ཁྱེད
+grammar-bo-282 L,Y,AE 67 75 95 70 | spelling and ངས fixed; honorific missed; needless ཁྱེད
+grammar-bo-282 M 67 55 90 70 | spelling and ངས fixed; honorific missed; needless ཁྱེད་རང, གནང
+grammar-bo-282 N 33 75 95 45 | only ཕེབས fixed; needless ཕེབས for merchants
+grammar-bo-282 P 90 60 90 80 | all addressed, ང་གིས near-valid; needless ཕེབས, ཁྱེད
+grammar-bo-282 Q 0 40 70 20 | no fixes; ལགས→ལྡེ garbles address; stray soft hyphen
+grammar-bo-282 R 100 60 90 85 | all fixed; needless ཁྱེད and གནང
+grammar-bo-282 S,X,AJ 67 100 100 75 | spelling and ངས fixed; honorific ཕེབས missed
+grammar-bo-282 T 100 45 85 65 | all fixed; stray shad after ངས, needless honorifics
+grammar-bo-282 U 90 75 95 80 | all addressed, ང་གིས near-valid; needless གནང
+grammar-bo-282 W 67 60 90 70 | spelling, ངས fixed; honorific missed; needless ཕེབས, གནང
+grammar-bo-282 Z,AI 58 100 100 70 | spelling fixed, ང་གིས near-valid; honorific missed
+grammar-bo-282 AA 58 75 95 65 | spelling fixed, ང་གིས; honorific missed; needless གནང
+grammar-bo-282 AB 20 25 70 25 | ཕྱག garbles name, བཞེངས wrong; ཕེབས་གི wrong particle; most errors left
+grammar-bo-282 AC 90 45 85 80 | all addressed (ང་རང་གིས ok); needless ཕེབས, ཁྱེད, གནང
+grammar-bo-282 AD 40 60 90 45 | spelling missed, ང་གིས, ཕེབས་གི wrong particle; needless changes
+grammar-bo-282 AF,AK,AM 0 100 100 40 | input returned unchanged
+grammar-bo-282 AG 67 45 85 60 | spelling, ངས fixed; honorific missed; བཟོས→གནང odd, needless ཁྱེད
+grammar-bo-282 AH 33 75 95 55 | only ངས fixed; needless ཁྱེད
+grammar-bo-282 AL 33 40 85 40 | only ངས fixed; བྱས wrong tense, needless ཁྱེད, གནང, བཟོ
+grammar-bo-282 AN 67 55 90 65 | ངས, ཕེབས fixed; spelling missed; needless ཕེབས, ཁྱེད, གནང
+grammar-bo-283 A 100 60 100 85 | both fixed; needless shad after ཡོད་ལ and added དང
+grammar-bo-283 B 0 50 90 30 | no fixes; added དང, changed verb to རྩེད་ཀྱི
+grammar-bo-283 C,P,Z,AG,AM 0 100 100 40 | input returned unchanged
+grammar-bo-283 D 100 75 100 75 | both fixed; needless གི→ཡི verb ending
+grammar-bo-283 G 100 80 100 90 | both fixed; added topic marker ནི
+grammar-bo-283 H 100 60 95 65 | both fixed; changed རྩེ→རྩེད leaving wrong particle གི
+grammar-bo-283 I,AD,AL 100 80 100 85 | both fixed; needless shad after ཡོད་ལ
+grammar-bo-283 K 95 80 95 90 | ergative fixed; genitive via added དེའི, valid but adds word
+grammar-bo-283 M 0 60 80 35 | no fixes; verb aspect changed to བཞིན་ཡོད
+grammar-bo-283 O 100 80 100 90 | both fixed; added དང
+grammar-bo-283 R 0 25 40 20 | no fixes; dropped verb རྩེ་གི, sentence broken
+grammar-bo-283 S,AB,AH 50 100 100 70 | ergative fixed; genitive missed
+grammar-bo-283 T 100 55 95 60 | both fixed; added དང, རྩེད with wrong particle གི
+grammar-bo-283 AA 50 60 75 40 | ergative fixed; genitive missed; རེད→རྩེད breaks ending
+grammar-bo-283 AC 0 40 60 30 | no fixes; dropped སྤོ་ལོ
+grammar-bo-283 AI 100 75 100 80 | both fixed; needless རྩེ→རྩེད་ཀྱི
+grammar-bo-284 A,W,AE,AI 67 100 100 75 | both la-don fixed; ཨམ tsheg missed
+grammar-bo-284 B,R,AA,AH,AL 0 100 100 40 | input returned unchanged
+grammar-bo-284 C,T,AB,AC 33 100 100 55 | only ཁྱིམ་དུ fixed
+grammar-bo-284 D 100 85 100 95 | all fixed; སེམས→ཐུགས needless though fitting for mother
+grammar-bo-284 E 0 30 75 20 | no fixes; wrong ergative ངས on intransitive, ངས་ཚོས garbled
+grammar-bo-284 F 67 85 100 75 | la-dons fixed; ཨམ missed; needless ཐུགས
+grammar-bo-284 G,K,AG 67 100 100 70 | ཨ་མ and ཁྱིམ་དུ fixed; བརྒྱད་པ་དུ missed
+grammar-bo-284 H 30 70 95 45 | only time la-don via valid ལ; introduced misspelling རྒྱུག
+grammar-bo-284 I 85 30 60 50 | fixes made, but self-honorific ཕེབས་གི, we→I ངས, added ཙམ
+grammar-bo-284 J 25 100 100 50 | only time la-don as archaic རུ; others missed
+grammar-bo-284 L 67 20 60 40 | la-dons fixed; wrong word སློབ་གསོས་གནང, honorific to mother dropped
+grammar-bo-284 N 33 75 95 50 | only བརྒྱད་པར fixed; སྦྱོང་གི→སྦྱོང་བ changed
+grammar-bo-284 O,P 67 100 100 75 | la-dons fixed (ལ valid); ཨམ missed
+grammar-bo-284 Q 0 75 95 30 | no fixes; introduced misspelling སློབས
+grammar-bo-284 U 33 100 100 55 | only བརྒྱད་པར fixed
+grammar-bo-284 V 33 100 100 55 | only ཨ་མ fixed
+grammar-bo-284 X 0 50 85 30 | no fixes; wrong ergative ངས on intransitive, extra shad
+grammar-bo-284 Z 100 80 100 90 | all fixed; needless དྲོ→མོ
+grammar-bo-284 AF 0 50 70 25 | no fixes; inserted stray syllable རྒྱལ
+grammar-bo-284 AJ 95 100 100 95 | all fixed; time la-don as valid ལ

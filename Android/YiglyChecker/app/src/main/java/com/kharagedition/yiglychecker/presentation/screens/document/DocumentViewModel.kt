@@ -1,8 +1,24 @@
 package com.kharagedition.yiglychecker.presentation.screens.document
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.SavedStateHandle
+import com.kharagedition.yiglychecker.R
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.kharagedition.yiglychecker.assistant.AssistantController
+import com.kharagedition.yiglychecker.assistant.RewriteMode
+import com.kharagedition.yiglychecker.assistant.AssistantTab
+import com.kharagedition.yiglychecker.assistant.CheckSession
+import com.kharagedition.yiglychecker.assistant.dictionary.SessionDictionary
+import com.kharagedition.yiglychecker.assistant.RulesUploadSink
+import com.kharagedition.yiglychecker.assistant.UploadTrigger
+import com.kharagedition.yiglychecker.assistant.rules.InstantCheck
+import com.kharagedition.yiglychecker.data.analytics.Analytics
+import com.kharagedition.yiglychecker.data.feedback.DocumentRef
+import com.kharagedition.yiglychecker.data.feedback.WorkingText
+import com.kharagedition.yiglychecker.data.local.AppPreferences
+import com.kharagedition.yiglychecker.data.local.OverlayPreferences
+import com.kharagedition.yiglychecker.data.repository.AssistantRepository
 import com.kharagedition.yiglychecker.data.repository.DocumentRepository
 import com.kharagedition.yiglychecker.domain.model.Document
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -16,50 +32,142 @@ data class DocumentState(
     val document: Document = Document(),
     val isLoading: Boolean = false,
     val isSaving: Boolean = false,
-    val error: String? = null,
+    /** What went wrong, as a string resource (shown in a dialog). */
+    @StringRes val error: Int? = null,
     val saveSuccess: Boolean = false,
-    val hasUnsavedChanges: Boolean = false
+    val hasUnsavedChanges: Boolean = false,
+    /** The assistant sheet is open on this tab; null when closed. */
+    val sheetTab: AssistantTab? = null
 )
 
 @HiltViewModel
 class DocumentViewModel @Inject constructor(
     private val documentRepository: DocumentRepository,
-    savedStateHandle: SavedStateHandle
+    assistantRepository: AssistantRepository,
+    private val appPreferences: AppPreferences,
+    overlayPreferences: OverlayPreferences,
+    private val savedStateHandle: SavedStateHandle,
+    instantCheck: InstantCheck,
+    dictionary: SessionDictionary,
+    rulesUpload: RulesUploadSink = RulesUploadSink.None
 ) : ViewModel() {
 
-    private val documentId: String? = savedStateHandle["documentId"]
+    /** The document's id: from navigation, or the id a new draft got on its first save. */
+    private val documentId: String? = savedStateHandle[KEY_SAVED_ID] ?: savedStateHandle["documentId"]
+
+    /** Tool picked on Home ("check", "tone", "translate", "humanize"): opens the sheet once the text is loaded. */
+    private val initialTool: String? = savedStateHandle["tool"]
 
     private val _state = MutableStateFlow(DocumentState())
     val state: StateFlow<DocumentState> = _state.asStateFlow()
 
+    /** The same checker the floating assistant uses, running on this document. */
+    val session = CheckSession(
+        assistantRepository, viewModelScope, events = Analytics, instant = instantCheck, dictionary = dictionary,
+        // The on-device rules' final reading of the document is uploaded when signed in and online.
+        rulesUpload = rulesUpload
+    ).also {
+        val whileTyping = overlayPreferences.read().checkWhileTyping
+        it.autoCheck = whileTyping
+        // The Tibetan rules on this device show fixes until the AI check answers.
+        it.instantRules = whileTyping
+    }
+    val controller = AssistantController(
+        repository = assistantRepository,
+        session = session,
+        scope = viewModelScope,
+        isPaid = { appPreferences.cachedQuota?.isPremium() == true },
+        extrasLocked = { appPreferences.cachedQuota?.extrasLimit() },
+        startMode = { RewriteMode.fromStyle(appPreferences.cachedProfile?.preferences?.rewriteStyle) },
+        translateTo = { appPreferences.cachedProfile?.preferences?.translateTo },
+        voiceSample = { appPreferences.cachedProfile?.preferences?.voiceSample },
+        events = Analytics,
+        screen = AssistantController.SCREEN_EDITOR,
+        feedback = Analytics.feedbackSession(viewModelScope),
+        // Feedback on this document names it, so a report can be traced back (a new draft has no id yet).
+        document = { _state.value.document.let { d -> DocumentRef(d.id, d.title) } }
+    )
+
+    /** Characters the plan sends per request; null = no cap (no counter shown). */
+    val maxChars: Int? get() = appPreferences.cachedQuota?.maxChars
+
     init {
-        documentId?.let { loadDocument(it) }
+        if (documentId.isNullOrBlank()) {
+            // A new draft the system closed the app on comes back as it was.
+            restoreDraft(Document())?.let { draft ->
+                _state.value = _state.value.copy(document = draft, hasUnsavedChanges = true)
+                WorkingText.current = draft.content
+                session.setText(draft.content)
+            }
+            openInitialTool()
+        } else {
+            loadDocument(documentId)
+        }
+    }
+
+    /** [base] with the unsaved title and text kept in the saved state, or null when there are none. */
+    private fun restoreDraft(base: Document): Document? {
+        val title: String? = savedStateHandle[KEY_DRAFT_TITLE]
+        val content: String? = savedStateHandle[KEY_DRAFT_CONTENT]
+        if (title == null && content == null) return null
+        return base.copy(title = title ?: base.title, content = content ?: base.content)
+    }
+
+    /** Unsaved edits survive the app being closed by the system (SavedStateHandle, this device only). */
+    private fun keepDraft(document: Document) {
+        savedStateHandle[KEY_DRAFT_TITLE] = document.title
+        savedStateHandle[KEY_DRAFT_CONTENT] = document.content
+    }
+
+    private fun forgetDraft() {
+        savedStateHandle.remove<String>(KEY_DRAFT_TITLE)
+        savedStateHandle.remove<String>(KEY_DRAFT_CONTENT)
     }
 
     private fun loadDocument(id: String) {
         viewModelScope.launch {
             _state.value = _state.value.copy(isLoading = true)
-
             try {
                 val document = documentRepository.getDocument(id)
                 if (document != null) {
-                    _state.value = _state.value.copy(
-                        document = document,
-                        isLoading = false
-                    )
+                    Analytics.track("document_opened")
+                    val draft = restoreDraft(document)
+                    val shown = draft ?: document
+                    WorkingText.current = shown.content
+                    _state.value = _state.value.copy(document = shown, isLoading = false, hasUnsavedChanges = draft != null)
+                    session.setText(shown.content)
+                    openInitialTool()
                 } else {
-                    _state.value = _state.value.copy(
-                        isLoading = false,
-                        error = "Document not found"
-                    )
+                    _state.value = _state.value.copy(isLoading = false, error = R.string.d_err_not_found)
                 }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
-                _state.value = _state.value.copy(
-                    isLoading = false,
-                    error = e.message ?: "Failed to load document"
-                )
+                _state.value = _state.value.copy(isLoading = false, error = R.string.d_err_load)
             }
         }
+    }
+
+    private fun openInitialTool() {
+        val tab = when (initialTool) {
+            "check" -> AssistantTab.REVIEW
+            "tone", "rewrite" -> AssistantTab.REWRITE
+            "humanize" -> AssistantTab.HUMANIZE
+            "translate" -> AssistantTab.TRANSLATE
+            else -> return
+        }
+        // A new draft has no text yet: the sheet would only say "write something first".
+        if (_state.value.document.content.isNotBlank()) openSheet(tab)
+    }
+
+    fun openSheet(tab: AssistantTab) {
+        controller.onSheetOpened(tab)
+        if (tab == AssistantTab.REVIEW) session.check()
+        _state.value = _state.value.copy(sheetTab = tab)
+    }
+
+    fun closeSheet() {
+        _state.value = _state.value.copy(sheetTab = null)
     }
 
     fun updateTitle(title: String) {
@@ -68,44 +176,60 @@ class DocumentViewModel @Inject constructor(
             hasUnsavedChanges = true,
             saveSuccess = false
         )
+        keepDraft(_state.value.document)
     }
 
     fun updateContent(content: String) {
+        if (content != _state.value.document.content) controller.onTextChanged()
+        session.setText(content)
+        WorkingText.current = content
         _state.value = _state.value.copy(
             document = _state.value.document.copy(content = content),
             hasUnsavedChanges = true,
             saveSuccess = false
         )
+        keepDraft(_state.value.document)
     }
 
-    fun saveDocument() {
+    /**
+     * Saves the document as it is now. Edits typed while the save is on its way are not part of it:
+     * they stay marked unsaved (and kept as a draft) instead of being reported as saved.
+     */
+    fun saveDocument(onSaved: () -> Unit = {}) {
+        if (_state.value.isSaving) return
+        val sent = _state.value.document
         viewModelScope.launch {
             _state.value = _state.value.copy(isSaving = true, error = null)
-
-            try {
-                val result = documentRepository.saveDocument(_state.value.document)
-
-                result.fold(
-                    onSuccess = {
-                        _state.value = _state.value.copy(
-                            isSaving = false,
-                            saveSuccess = true,
-                            hasUnsavedChanges = false
-                        )
-                    },
-                    onFailure = { exception ->
-                        _state.value = _state.value.copy(
-                            isSaving = false,
-                            error = exception.message ?: "Failed to save document"
-                        )
-                    }
-                )
+            val result = try {
+                documentRepository.saveDocument(sent)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
-                _state.value = _state.value.copy(
-                    isSaving = false,
-                    error = e.message ?: "An error occurred"
-                )
+                Result.failure(e)
             }
+            result.fold(
+                onSuccess = { id ->
+                    val newId = if (sent.id.isEmpty() && id.isNotEmpty()) id else null
+                    if (newId != null) {
+                        Analytics.track("document_created")
+                        // Recreated after process death: open this document, not a second new draft.
+                        savedStateHandle[KEY_SAVED_ID] = newId
+                    }
+                    val now = _state.value.document.let { d -> if (newId != null) d.copy(id = newId) else d }
+                    val unchanged = now.title == sent.title && now.content == sent.content
+                    if (unchanged) forgetDraft()
+                    _state.value = _state.value.copy(
+                        document = now,
+                        isSaving = false,
+                        saveSuccess = unchanged,
+                        hasUnsavedChanges = !unchanged
+                    )
+                    onSaved()
+                },
+                onFailure = {
+                    _state.value = _state.value.copy(isSaving = false, error = R.string.d_err_save)
+                }
+            )
         }
     }
 
@@ -115,5 +239,17 @@ class DocumentViewModel @Inject constructor(
 
     fun clearSaveSuccess() {
         _state.value = _state.value.copy(saveSuccess = false)
+    }
+
+    /** The editor closed: the rules' last reading of the document is final (uploaded if signed in and online). */
+    override fun onCleared() {
+        session.settleRulesUpload(UploadTrigger.CLOSE)
+        super.onCleared()
+    }
+
+    private companion object {
+        const val KEY_DRAFT_TITLE = "draftTitle"
+        const val KEY_DRAFT_CONTENT = "draftContent"
+        const val KEY_SAVED_ID = "savedDocumentId"
     }
 }

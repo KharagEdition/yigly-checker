@@ -1,0 +1,103 @@
+// ============================================
+// Feedback text: thumbs, "What went wrong?", "Report a problem"
+// (docs/design/FEEDBACK-AND-TRACKING.md). Keys are "feedback.name".
+// ============================================
+
+const en = {
+  "feedback.up": "Good result",
+  "feedback.down": "Bad result",
+  "feedback.thanks": "Thanks!",
+  "feedback.title": "What went wrong?",
+  "feedback.issues": "Problems",
+  "feedback.commentPlaceholder": "Tell us more (optional)",
+  "feedback.notice": "Your text and the result will be sent to the Yigly team so we can improve. Don't include private information.",
+  "feedback.send": "Send",
+  "feedback.sending": "Sending…",
+  "feedback.cancel": "Cancel",
+  "feedback.error": "Couldn't send — try again",
+  "feedback.sent": "Thanks — we got your feedback.",
+  "feedback.wrongSuggestion": "Wrong suggestion?",
+  "feedback.check": "Report a problem with this check",
+  "feedback.check.notice": "Your text, the document name, every suggestion of this check and what you did with it will be sent to the Yigly team. Don't include private information.",
+  "feedback.expected": "What should it be? (optional)",
+  "feedback.expectedPlaceholder": "Type the correct text",
+
+  "feedback.issue.wrong_correction": "Wrong correction",
+  "feedback.issue.missed_error": "Missed a mistake",
+  "feedback.issue.wrong_translation": "Wrong translation",
+  "feedback.issue.changed_meaning": "Changed my meaning",
+  "feedback.issue.unnatural": "Sounds unnatural",
+  "feedback.issue.bad_tibetan": "Tibetan spelling / grammar is wrong",
+  "feedback.issue.wrong_language": "Wrong language",
+  "feedback.issue.too_slow": "Too slow",
+  "feedback.issue.offensive": "Offensive or harmful",
+  "feedback.issue.app_bug": "Something didn't work",
+  "feedback.issue.other": "Other",
+
+  "feedback.report": "Report a problem",
+  "feedback.report.about": "What is it about?",
+  "feedback.report.feature.grammar": "Grammar",
+  "feedback.report.feature.tone": "Rewrite",
+  "feedback.report.feature.humanize": "Humanize",
+  "feedback.report.feature.translation": "Translate",
+  "feedback.report.feature.content": "Write",
+  "feedback.report.feature.keyboard": "Keyboard",
+  "feedback.report.feature.general": "Something else",
+  "feedback.report.comment": "What happened?",
+  "feedback.report.commentPlaceholder": "Tell us what went wrong",
+  "feedback.report.commentRequired": "Tell us what happened.",
+  "feedback.report.includeText": "Include the text I'm working on",
+  "feedback.report.notice": "Your message (and your text, if you include it) will be sent to the Yigly team. Don't include private information.",
+};
+
+// Tibetan: AI DRAFT (2026-11-30), reusing the Android (values-bo/strings_feedback.xml) and desktop
+// (Desktop/src/lib/i18n.tsx fb.*) wording so all apps say the same thing. A native Tibetan speaker
+// must review every value (listed in the PR for the Tibetan layout round).
+const bo: Record<keyof typeof en, string> = {
+  "feedback.up": "འབྲས་བུ་ཡག་པོ།",
+  "feedback.down": "འབྲས་བུ་ཡག་པོ་མིན།",
+  "feedback.thanks": "ཐུགས་རྗེ་ཆེ།",
+  "feedback.title": "ནོར་འཁྲུལ་ཅི་ཞིག་བྱུང་།",
+  "feedback.issues": "དཀའ་ངལ།",
+  "feedback.commentPlaceholder": "ཞིབ་ཕྲ་ང་ཚོར་ཤོད། (འདེམས་རུང་།)",
+  "feedback.notice": "ཁྱེད་ཀྱི་ཡི་གེ་དང་འབྲས་བུ་ཡག་པོ་བཟོ་ཆེད་ Yigly རུ་ཁག་ལ་གཏོང་། སྒེར་གྱི་གནས་ཚུལ་མ་འཇུག",
+  "feedback.send": "གཏོང་།",
+  "feedback.sending": "གཏོང་བཞིན་པ།",
+  "feedback.cancel": "ཕྱིར་འཐེན།",
+  "feedback.error": "གཏོང་མ་ཐུབ། ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།",
+  "feedback.sent": "ཐུགས་རྗེ་ཆེ། ཁྱེད་ཀྱི་བསམ་ཚུལ་འབྱོར་སོང་།",
+  "feedback.wrongSuggestion": "གྲོས་འགོ་ནོར་འདུག་གམ།",
+  "feedback.check": "ཞིབ་བཤེར་འདིའི་དཀའ་ངལ་སྙན་ཞུ།",
+  "feedback.check.notice": "ཁྱེད་ཀྱི་ཡི་གེ་དང་ཡིག་ཆའི་མིང་། ཞིབ་བཤེར་འདིའི་གྲོས་འགོ་ཚང་མ། དེ་དག་ལ་ཁྱེད་ཀྱིས་ཅི་བྱས་པ་བཅས་ Yigly རུ་ཁག་ལ་གཏོང་། སྒེར་གྱི་གནས་ཚུལ་མ་འཇུག",
+  "feedback.expected": "ཇི་ལྟར་ཡིན་དགོས། (འདེམས་རུང་།)",
+  "feedback.expectedPlaceholder": "ཡི་གེ་ཡང་དག་པ་འབྲི།",
+
+  "feedback.issue.wrong_correction": "ཞུ་དག་ནོར་འདུག",
+  "feedback.issue.missed_error": "ནོར་འཁྲུལ་ཞིག་ཤོར་འདུག",
+  "feedback.issue.wrong_translation": "ཡིག་སྒྱུར་ནོར་འདུག",
+  "feedback.issue.changed_meaning": "ངའི་དོན་དག་འགྱུར་འདུག",
+  "feedback.issue.unnatural": "རང་བཞིན་མ་ཡིན་པ་འདྲ།",
+  "feedback.issue.bad_tibetan": "བོད་ཡིག་གི་དག་ཆའམ་བརྡ་སྤྲོད་ནོར་འདུག",
+  "feedback.issue.wrong_language": "སྐད་ཡིག་ནོར་འདུག",
+  "feedback.issue.too_slow": "དལ་དྲགས།",
+  "feedback.issue.offensive": "སེམས་ཕམ་པའམ་གནོད་འཚེ་ཅན།",
+  "feedback.issue.app_bug": "ལས་ཀ་མ་བྱས།",
+  "feedback.issue.other": "གཞན།",
+
+  "feedback.report": "དཀའ་ངལ་སྙན་ཞུ།",
+  "feedback.report.about": "གང་གི་སྐོར་ཡིན།",
+  "feedback.report.feature.grammar": "བརྡ་སྤྲོད།",
+  "feedback.report.feature.tone": "བསྐྱར་འབྲི།",
+  "feedback.report.feature.humanize": "རང་བཞིན་དུ་བསྒྱུར།",
+  "feedback.report.feature.translation": "ཡིག་སྒྱུར།",
+  "feedback.report.feature.content": "འབྲི་བ།",
+  "feedback.report.feature.keyboard": "མཐེབ་གཞོང་།",
+  "feedback.report.feature.general": "གཞན་ཞིག",
+  "feedback.report.comment": "ཅི་ཞིག་བྱུང་།",
+  "feedback.report.commentPlaceholder": "ནོར་འཁྲུལ་ཅི་ཞིག་བྱུང་བ་ང་ཚོར་ཤོད།",
+  "feedback.report.commentRequired": "ཅི་ཞིག་བྱུང་བ་ང་ཚོར་ཤོད།",
+  "feedback.report.includeText": "ངས་འབྲི་བཞིན་པའི་ཡི་གེ་ཚུད།",
+  "feedback.report.notice": "ཁྱེད་ཀྱི་འཕྲིན་ཡིག་(དང་ཁྱེད་ཀྱིས་བཅུག་ན་ཡི་གེ་) Yigly རུ་ཁག་ལ་གཏོང་། སྒེར་གྱི་གནས་ཚུལ་མ་འཇུག",
+};
+
+export const feedbackMessages = { en, bo };

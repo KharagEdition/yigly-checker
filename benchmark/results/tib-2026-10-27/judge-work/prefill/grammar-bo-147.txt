@@ -1,0 +1,2 @@
+grammar-bo-586 C,H,K,Y 100 100 100 100 | equals the answer key
+grammar-bo-588 D,N,Z,AN 100 100 100 100 | equals the answer key

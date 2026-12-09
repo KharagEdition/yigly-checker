@@ -33,6 +33,37 @@ jest.mock('../../src/config/firebase', () => ({
   firebaseMessaging: {},
 }));
 
+// Mock env to disable AI fallback for error testing
+jest.mock('../../src/config/env', () => ({
+  env: {
+    PORT: '3000',
+    NODE_ENV: 'test',
+    JWT_SECRET: 'test_jwt_secret_minimum_32_chars_here',
+    JWT_ACCESS_EXPIRY: '1h',
+    JWT_REFRESH_EXPIRY: '30d',
+    FIREBASE_PROJECT_ID: 'test-project',
+    AI_PROVIDER: 'gemini',
+    GEMINI_API_KEY: 'test-key',
+    GEMINI_MODEL: 'gemini-2.5-flash-lite',
+    OPENAI_API_KEY: 'test-key',
+    OPENAI_MODEL: 'gpt-4o',
+    ANTHROPIC_API_KEY: 'test-key',
+    ANTHROPIC_MODEL: 'claude-opus-4-6',
+    NEW_RELIC_LICENSE_KEY: undefined,
+    NEW_RELIC_APP_NAME: 'yiglychecker-api',
+    NEW_RELIC_ACCOUNT_ID: undefined,
+    RATE_LIMIT_WINDOW_MS: '60000',
+    RATE_LIMIT_MAX_REQUESTS: '60',
+    SSE_RATE_LIMIT_MAX: '5',
+    USER_RATE_LIMIT_MAX: '20',
+    USER_DAILY_QUOTA: '50',
+    CORS_ORIGINS: '*',
+    ADMIN_SECRET: undefined,
+    REDIS_URL: undefined,
+    AI_FALLBACK_ENABLED: false,
+  },
+}));
+
 const MOCK_TRANSLATION_RESPONSE = JSON.stringify({
   original_text: 'Good morning, how are you?',
   translated_text: 'བཀྲ་ཤིས་བདེ་ལེགས། ཁྱེད་རང་བདེ་པོ་ཡིན་ནམ།',
@@ -113,5 +144,25 @@ describe('translationService.translate()', () => {
     mockInvoke.mockResolvedValueOnce(withNotes);
     const result = await translationService.translate({ text: 'Hello', sourceLang: 'en', targetLang: 'bo' });
     expect(result.notes).toBe('Honorific form used.');
+  });
+  it('sends clear language names to the model, not raw codes', async () => {
+    await translationService.translate({ text: 'Good morning, how are you?', sourceLang: 'en', targetLang: 'bo' });
+    const prompt = JSON.stringify(mockInvoke.mock.calls[0]);
+    expect(prompt).toContain('from English into Tibetan');
+    expect(prompt).not.toContain('return the text unchanged');
+  });
+
+  it('returns same-language text unchanged without calling the AI', async () => {
+    const result = await translationService.translate({ text: 'Good morning', sourceLang: 'english', targetLang: 'en' });
+    expect(result.translated).toBe('Good morning');
+    expect(mockInvoke).not.toHaveBeenCalled();
+  });
+  it('retries once when a Tibetan translation comes back romanized', async () => {
+    mockInvoke
+      .mockResolvedValueOnce(JSON.stringify({ translated_text: "bka' drin che", notes: null }))
+      .mockResolvedValueOnce(JSON.stringify({ translated_text: 'བཀའ་དྲིན་ཆེ།', notes: null }));
+    const result = await translationService.translate({ text: 'Thank you', sourceLang: 'en', targetLang: 'bo' });
+    expect(result.translated).toBe('བཀའ་དྲིན་ཆེ།');
+    expect(mockInvoke).toHaveBeenCalledTimes(2);
   });
 });

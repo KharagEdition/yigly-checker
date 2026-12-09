@@ -1,0 +1,123 @@
+translation-bo-en-271 A 92 95 95 | near-clean; drops "same" men, adds "aloud"
+translation-bo-en-271 B 82 88 92 | ill misread as "who is around", adds "son", loses "same" men
+translation-bo-en-271 C 20 65 70 | mostly wrong: alley, no empty seats, evening, last paragraph invented
+translation-bo-en-271 D 92 92 95 | good; "who is where" for who is ill
+translation-bo-en-271 E 80 90 92 | crop prices, ill point lost, "same" lost
+translation-bo-en-271 F 92 95 95 | near-clean; "same" men lost, minor additions
+translation-bo-en-271 G 90 95 95 | good; "who is where" for who is ill
+translation-bo-en-271 H 85 92 95 | "who is where"; drops their laughing
+translation-bo-en-271 I 95 93 95 | clean; "answer back" slightly off
+translation-bo-en-271 J 92 93 95 | good; drops "for me" in last line
+translation-bo-en-271 K 85 93 95 | "more history than from anyone" changes the whole-history point
+translation-bo-en-271 L 72 85 90 | ill lost, "when I grow up" wrong, silence detail weakened
+translation-bo-en-271 M 45 75 80 | one sits alone, crop yields, invented ending, tense shift
+translation-bo-en-271 N 92 94 95 | good; minor framing of "same" men
+translation-bo-en-271 O 85 90 95 | "who has died" for who is ill
+translation-bo-en-271 P 15 60 60 | largely wrong: owners, eight cups, autumn, forgot stories
+translation-bo-en-271 Q 82 92 95 | ill lost, "corner" misplaced, added "listen"
+translation-bo-en-271 R 88 92 95 | "who is around" for who is ill
+translation-bo-en-271 S 45 65 75 | many errors: nothing in cups, odd question, other countries
+translation-bo-en-271 T 82 92 95 | "who is where", "go to the city" wrong
+translation-bo-en-271 U 88 92 95 | "who is alive" for who is ill
+translation-bo-en-271 V 96 94 95 | clean
+translation-bo-en-271 W 0 15 10 | unrelated garbled text
+translation-bo-en-271 X 40 75 75 | seventeen, evening, cups never filled, window invented
+translation-bo-en-271 Y 5 30 20 | hallucinated, unrelated content
+translation-bo-en-271 Z 95 90 95 | accurate; slightly stilted "one among them"
+translation-bo-en-271 AA 88 90 95 | "who is where", contrast "but" lost
+translation-bo-en-271 AB 90 94 95 | good; "who is where"
+translation-bo-en-271 AC 0 20 10 | entirely different text about a scholar
+translation-bo-en-271 AD 96 95 95 | clean
+translation-bo-en-271 AE 96 93 95 | clean; proprietress fits female owner
+translation-bo-en-271 AF 82 90 95 | "who is where", "more history than anyone" distorts
+translation-bo-en-271 AG 25 65 70 | mostly wrong: one elder, eight times a day, no cups
+translation-bo-en-271 AH 88 92 95 | "who is alive" for who is ill
+translation-bo-en-271 AI 93 92 95 | accurate; minor smoothness
+translation-bo-en-271 AJ 65 75 85 | one man sits, garbled marriage clause, ill lost, town
+translation-bo-en-271 AK 85 90 95 | plates, crop prices; otherwise accurate
+translation-bo-en-271 AL 30 70 70 | teachers, counter, evening, study hard, become teacher: wrong
+translation-bo-en-271 AM 80 85 90 | paragraphs merged, past tense shift throughout
+translation-bo-en-271 AN 88 92 95 | "who is around" for who is ill
+translation-bo-en-271 AO 65 82 90 | late afternoon, never asks to leave, crops; paragraphs merged
+translation-bo-en-271 AP 5 50 40 | hallucinated different content
+translation-bo-en-272 A 88 95 95 | elm instead of mango tree, Tsomu
+translation-bo-en-272 B 55 70 85 | many errors: Belpa, clipped-ear dog, "your" translation work, rhododendrons, Tseringmo
+translation-bo-en-272 C 82 85 92 | move dropped, apple and peach, redundant "always"
+translation-bo-en-272 D 78 78 92 | Berkeley, pear, peach, awkward last-story clause
+translation-bo-en-272 E 55 72 70 | "Principles" greeting, Loya job, Maloma, cherry, garbled move
+translation-bo-en-272 F 55 75 80 | wrong greeting, bed/recitation invented, Losa's work
+translation-bo-en-272 G 82 88 92 | "many letters", Dharma greeting, Belaku; apricot right
+translation-bo-en-272 H 20 65 75 | mostly wrong: Pema, tent, tiger, democracy speeches
+translation-bo-en-272 I 45 75 80 | new baby, sister, frozen water, lunar months
+translation-bo-en-272 J 50 65 80 | years, sister, banyan, trained dog, Tsering, appended note
+translation-bo-en-272 K 92 95 95 | near-clean; evening and peach minor slips
+translation-bo-en-272 L 85 90 95 | elm tree, "you must remember" shift, Tsetmo
+translation-bo-en-272 M 78 88 95 | Vancouver, plum, "play it", Chökyi
+translation-bo-en-272 N 75 72 92 | dog you stole from, "send them", awkward jacket
+translation-bo-en-272 O 75 85 92 | Bella Ciao, horse dance, peach
+translation-bo-en-272 P 60 75 65 | "Dear Sir", "your" translation work, camellias, Haimei
+translation-bo-en-272 Q 85 93 95 | apple and peach, Bela Kuper; otherwise faithful
+translation-bo-en-272 R 78 88 95 | pine, cherry, "story about the two of you" wrong
+translation-bo-en-272 S 40 75 85 | called out, blue curtains, ice, carved dog, Tsering
+translation-bo-en-272 T 80 92 95 | Belgrade, moved into aunt's house, "mention it"
+translation-bo-en-272 U 75 90 95 | October, Black Copper, walnut, peach
+translation-bo-en-272 V 0 15 20 | unrelated garbled Dharma text
+translation-bo-en-272 W 5 50 30 | different text about teachings
+translation-bo-en-272 X 30 55 65 | many errors, wrong greeting, roles reversed
+translation-bo-en-272 Y 75 92 95 | grandmother for aunt, Belgrade, elm, evening
+translation-bo-en-272 Z 55 82 88 | football match, many letters, last story garbled
+translation-bo-en-272 AA 85 92 95 | place read as a person "Bella Cooper"; otherwise good
+translation-bo-en-272 AB 70 82 85 | wrong greeting, coat lost, almond
+translation-bo-en-272 AC 45 72 85 | festivals, dinner, autumn, Lotsa's work, Motsho
+translation-bo-en-272 AD 80 82 90 | Dharmata, doubled apology, shirt, walnut
+translation-bo-en-272 AE 72 90 92 | tea, Lotsa's work, apple, chewed shoes
+translation-bo-en-272 AF 62 72 88 | 15 years omitted, garbled aunt clause, morning, two friends
+translation-bo-en-272 AG 75 85 92 | shorts, every day, apple, camellia
+translation-bo-en-272 AH 72 90 92 | sister, Lozay's work, apple, Chomo
+translation-bo-en-272 AI 10 65 60 | mostly invented content
+translation-bo-en-272 AJ 35 70 70 | Dear Sir, illness, frozen water, tied dog, Motso
+translation-bo-en-272 AK 35 75 65 | many errors: no water, visitors, wrong ending
+translation-bo-en-272 AL 78 82 95 | "putting on" coat reversed, pear, awkward last-story clause
+translation-bo-en-272 AM 15 30 50 | largely garbled literalism
+translation-bo-en-273 A 88 92 92 | aunt's food, adds friends, "Good luck" for Tashi delek
+translation-bo-en-273 B 97 96 98 | clean
+translation-bo-en-273 C 72 82 90 | ran around at school, mother's food, Dolma clause misread
+translation-bo-en-273 D 90 92 95 | "ran around at school"; otherwise faithful
+translation-bo-en-273 E 0 15 20 | unrelated garbled text
+translation-bo-en-273 F 94 96 97 | near-clean; drops "tried to"
+translation-bo-en-273 G 90 93 95 | "Momo's food" for grandmother
+translation-bo-en-273 H 70 88 92 | neighbors, Dolma clause misread, ceremonial scarf for cups
+translation-bo-en-273 I 95 94 95 | clean
+translation-bo-en-273 J 50 88 92 | childhood reversed to well-behaved, Mr. Mo, Dolma clause wrong
+translation-bo-en-273 K 75 82 92 | neighbor's food, Dolma clause misread
+translation-bo-en-273 L 87 94 95 | "food from the neighbors" for grandmother
+translation-bo-en-273 M 78 93 92 | aunt instead of uncle, Mr. Mo's kitchen
+translation-bo-en-273 N 0 20 10 | entirely different text
+translation-bo-en-273 O 3 40 40 | garbled Dharma content
+translation-bo-en-273 P 15 55 55 | mostly wrong: Bodhisattva, sister, handicrafts
+translation-bo-en-273 Q 82 85 95 | Dolma clause misread as her arriving on time
+translation-bo-en-273 R 87 93 95 | mother's food, "home on time" slight shift
+translation-bo-en-273 S 65 72 90 | Wylie names, farmers, Dolma clause wrong, small house lost
+translation-bo-en-273 T 5 50 40 | different content
+translation-bo-en-273 U 82 85 95 | Dolma clause misread
+translation-bo-en-273 V 68 82 92 | run in school, farm, Dolma clause wrong
+translation-bo-en-273 W 40 70 55 | wrong names, "known my uncle", animals, "Have a good day"
+translation-bo-en-273 X 58 90 90 | Tenzin, Mr. Ramo, Dolma clause wrong, small house lost
+translation-bo-en-273 Y 94 93 96 | faithful; slightly loose Dolma phrasing
+translation-bo-en-273 Z 85 92 95 | Dolma "arrived at right time" half wrong
+translation-bo-en-273 AA 72 90 92 | kitchen, Dolma cooks better than us: wrong
+translation-bo-en-273 AB 75 88 95 | farmer's food, Dolma clause misread
+translation-bo-en-273 AC 68 88 95 | ran races, fields, Dolma clause misread
+translation-bo-en-273 AD 62 82 75 | odd names, people's homes, "two of them", Cheers
+translation-bo-en-273 AE 55 75 85 | older brother, neighbors, Dolma clause wrong, paragraphs merged
+translation-bo-en-273 AF 8 60 45 | mostly invented content
+translation-bo-en-273 AG 68 85 88 | town, market, "cook on time" muddled
+translation-bo-en-273 AH 94 95 95 | faithful; small toast rephrase
+translation-bo-en-273 AI 76 85 96 | shepherd's food, Dolma clause misread
+translation-bo-en-273 AJ 92 95 96 | "ran around at school"; otherwise faithful
+translation-bo-en-273 AK 96 95 96 | clean
+translation-bo-en-273 AL 82 85 96 | Dolma clause misread
+translation-bo-en-273 AM 45 82 75 | letter format, engagement, my plate, parents clause wrong
+translation-bo-en-273 AN 58 70 88 | families meeting, herders, racing from school, clause off
+translation-bo-en-273 AO 96 95 96 | clean
+translation-bo-en-273 AP 3 60 40 | different content: lama and nun

@@ -13,13 +13,15 @@ import {
   type ModelInfo,
   type AiTask,
   type AiProviderName,
+  ENGLISH_MODEL_CHAIN,
+  ENGLISH_CHAIN_TASKS,
 } from '../../src/config/models';
 
 // ── MODEL_REGISTRY ────────────────────────────────────────────────────────────
 
 describe('MODEL_REGISTRY', () => {
   it('contains all expected models', () => {
-    const expectedModels = ['gpt-5-nano', 'gpt-4o', 'gemini-2.5-flash-lite', 'claude-opus-4-6'];
+    const expectedModels = ['gpt-4o-mini', 'gpt-4o', 'gpt-5-nano', 'gemini-2.5-flash-lite', 'claude-opus-4-6'];
     expectedModels.forEach(modelId => {
       expect(MODEL_REGISTRY[modelId]).toBeDefined();
     });
@@ -29,7 +31,7 @@ describe('MODEL_REGISTRY', () => {
     Object.entries(MODEL_REGISTRY).forEach(([modelId, info]) => {
       expect(info.id).toBe(modelId);
       expect(info.provider).toBeDefined();
-      expect(['gemini', 'openai', 'anthropic']).toContain(info.provider);
+      expect(['gemini', 'openai', 'anthropic', 'openrouter']).toContain(info.provider);
       expect(Array.isArray(info.tasks)).toBe(true);
       expect(info.capability).toBeGreaterThanOrEqual(1);
       expect(info.capability).toBeLessThanOrEqual(10);
@@ -40,13 +42,23 @@ describe('MODEL_REGISTRY', () => {
     });
   });
 
-  it('gpt-5-nano is configured with OpenAI provider', () => {
-    const gpt5Nano = MODEL_REGISTRY['gpt-5-nano'];
-    expect(gpt5Nano.provider).toBe('openai');
-    expect(gpt5Nano.tasks).toContain('grammar');
-    expect(gpt5Nano.tasks).toContain('tone');
-    expect(gpt5Nano.tasks).toContain('translation');
-    expect(gpt5Nano.costEfficiency).toBe(10); // Highest cost efficiency
+  it('gpt-4o-mini is configured with OpenAI provider', () => {
+    const gpt4oMini = MODEL_REGISTRY['gpt-4o-mini'];
+    expect(gpt4oMini.provider).toBe('openai');
+    expect(gpt4oMini.tasks).toContain('grammar');
+    expect(gpt4oMini.tasks).toContain('tone');
+    expect(gpt4oMini.tasks).toContain('translation');
+    expect(gpt4oMini.speed).toBe(10); // Fast
+    expect(gpt4oMini.costEfficiency).toBe(9); // High cost efficiency
+  });
+
+  it('gemini-2.5-flash-lite is configured with Gemini provider', () => {
+    const geminiLite = MODEL_REGISTRY['gemini-2.5-flash-lite'];
+    expect(geminiLite.provider).toBe('gemini');
+    expect(geminiLite.tasks).toContain('tone');
+    expect(geminiLite.tasks).toContain('translation');
+    expect(geminiLite.speed).toBe(10); // Fastest
+    expect(geminiLite.costEfficiency).toBe(10); // Highest cost efficiency
   });
 });
 
@@ -54,7 +66,7 @@ describe('MODEL_REGISTRY', () => {
 
 describe('TASK_MODEL_DEFAULTS', () => {
   it('has defaults for all supported tasks', () => {
-    const expectedTasks: AiTask[] = ['grammar', 'tone', 'translation', 'general'];
+    const expectedTasks: AiTask[] = ['grammar', 'tone', 'humanize', 'translation', 'content', 'general'];
     expectedTasks.forEach(task => {
       expect(TASK_MODEL_DEFAULTS[task]).toBeDefined();
       // Ensure the default model exists in the registry
@@ -62,10 +74,12 @@ describe('TASK_MODEL_DEFAULTS', () => {
     });
   });
 
-  it('all tasks default to gpt-5-nano for cost efficiency', () => {
-    Object.values(TASK_MODEL_DEFAULTS).forEach(modelId => {
-      expect(modelId).toBe('gpt-5-nano');
-    });
+  it('routes all tasks to gemini-2.5-flash-lite for lowest latency and cost', () => {
+    expect(TASK_MODEL_DEFAULTS.grammar).toBe('gemini-2.5-flash-lite');
+    expect(TASK_MODEL_DEFAULTS.translation).toBe('gemini-2.5-flash-lite');
+    expect(TASK_MODEL_DEFAULTS.tone).toBe('gemini-2.5-flash-lite');
+    expect(TASK_MODEL_DEFAULTS.content).toBe('gemini-2.5-flash-lite');
+    expect(TASK_MODEL_DEFAULTS.general).toBe('gemini-2.5-flash-lite');
   });
 });
 
@@ -73,14 +87,15 @@ describe('TASK_MODEL_DEFAULTS', () => {
 
 describe('getModelForTask()', () => {
   it('returns correct model for each task', () => {
-    expect(getModelForTask('grammar')).toBe('gpt-5-nano');
-    expect(getModelForTask('tone')).toBe('gpt-5-nano');
-    expect(getModelForTask('translation')).toBe('gpt-5-nano');
-    expect(getModelForTask('general')).toBe('gpt-5-nano');
+    expect(getModelForTask('grammar')).toBe('gemini-2.5-flash-lite');
+    expect(getModelForTask('tone')).toBe('gemini-2.5-flash-lite');
+    expect(getModelForTask('translation')).toBe('gemini-2.5-flash-lite');
+    expect(getModelForTask('content')).toBe('gemini-2.5-flash-lite');
+    expect(getModelForTask('general')).toBe('gemini-2.5-flash-lite');
   });
 
   it('returns a valid model ID that exists in registry', () => {
-    const tasks: AiTask[] = ['grammar', 'tone', 'translation', 'general'];
+    const tasks: AiTask[] = ['grammar', 'tone', 'translation', 'content', 'general'];
     tasks.forEach(task => {
       const modelId = getModelForTask(task);
       expect(MODEL_REGISTRY[modelId]).toBeDefined();
@@ -91,11 +106,22 @@ describe('getModelForTask()', () => {
 // ── getModelInfo() ────────────────────────────────────────────────────────────
 
 describe('getModelInfo()', () => {
+  it('returns correct info for gpt-4o-mini', () => {
+    const info = getModelInfo('gpt-4o-mini');
+    expect(info).toBeDefined();
+    expect(info?.id).toBe('gpt-4o-mini');
+    expect(info?.provider).toBe('openai');
+    expect(info?.speed).toBe(10); // Fast
+    expect(info?.capability).toBe(8); // High capability
+  });
+
   it('returns correct info for gpt-5-nano', () => {
     const info = getModelInfo('gpt-5-nano');
     expect(info).toBeDefined();
     expect(info?.id).toBe('gpt-5-nano');
     expect(info?.provider).toBe('openai');
+    expect(info?.speed).toBe(5); // Slower due to reasoning
+    expect(info?.costEfficiency).toBe(8); // Updated cost efficiency
   });
 
   it('returns correct info for gpt-4o', () => {
@@ -157,6 +183,10 @@ describe('getModelsForTask()', () => {
 // ── getProviderForModel() ───────────────────────────────────────────────────────
 
 describe('getProviderForModel()', () => {
+  it('returns openai for gpt-4o-mini', () => {
+    expect(getProviderForModel('gpt-4o-mini')).toBe('openai');
+  });
+
   it('returns openai for gpt-5-nano', () => {
     expect(getProviderForModel('gpt-5-nano')).toBe('openai');
   });
@@ -202,5 +232,49 @@ describe('Type Safety', () => {
       costEfficiency: 9,
     };
     expect(info.id).toBe('test-model');
+  });
+});
+
+
+// ── English model chain ───────────────────────────────────────────────────────
+
+describe('English model chain', () => {
+  it('is ling-3.0-flash (1 attempt) -> deepseek-v4-flash (2 attempts) -> deepseek-v4.1-flash (1 attempt)', () => {
+    expect(ENGLISH_MODEL_CHAIN).toEqual([
+      { model: 'inclusionai/ling-3.0-flash', attempts: 1 },
+      { model: 'deepseek/deepseek-v4-flash', attempts: 2 },
+      { model: 'deepseek/deepseek-v4.1-flash', attempts: 1 },
+    ]);
+  });
+
+  it('only contains registered OpenRouter models that support the chain tasks', () => {
+    ENGLISH_MODEL_CHAIN.forEach(step => {
+      const info = MODEL_REGISTRY[step.model];
+      expect(info).toBeDefined();
+      expect(info.provider).toBe('openrouter');
+      expect(step.attempts).toBeGreaterThanOrEqual(1);
+      ENGLISH_CHAIN_TASKS.forEach(task => expect(info.tasks).toContain(task));
+    });
+  });
+
+  it('applies to grammar, tone and humanize only', () => {
+    expect([...ENGLISH_CHAIN_TASKS].sort()).toEqual(['grammar', 'humanize', 'tone']);
+  });
+
+  it('pins every OpenRouter model to at least one host', () => {
+    Object.values(MODEL_REGISTRY)
+      .filter(m => m.provider === 'openrouter')
+      .forEach(m => {
+        expect(m.openrouter?.providerOrder.length).toBeGreaterThanOrEqual(1);
+      });
+  });
+
+  it('pins ling-3.0-flash to Ant Digital fp8 only (Novita no longer serves it; one host keeps the cache)', () => {
+    expect(MODEL_REGISTRY['inclusionai/ling-3.0-flash'].openrouter?.providerOrder).toEqual(['antdigital/fp8']);
+    expect(MODEL_REGISTRY['inclusionai/ling-3.0-flash'].openrouter?.providerOrder).not.toContain('novita');
+  });
+
+  it('leaves the default model for every task on Gemini', () => {
+    Object.values(TASK_MODEL_DEFAULTS).forEach(m => expect(m).toBe('gemini-2.5-flash-lite'));
   });
 });

@@ -1,0 +1,1210 @@
+JUDGE CHUNK grammar-en-11: 20 cases (grammar-en-201 to grammar-en-219), task grammar.
+Score every answer on JG1 JG2 JG3 JG4 as described in benchmark/JUDGE_GUIDE.md.
+Answer labels are blind. One output line per answer: <case-id> <label> JG1 JG2 JG3 JG4 | <short reason>
+
+=== CASE grammar-en-201 | grammar | medium text | 15 answers
+INPUT:
+I need some advices about choosing between Hindi and Tibetan for my elective next year. My parents want me to take Hindi because it is more useful for jobs, but my heart it says Tibetan because my grandmother speaks it and I want to understand her stories. Has anyone taken both? Which one was more harder for you?
+
+ERRORS PLANTED IN THE INPUT (3), wrong -> right:
+  1. [grammar/plural_form] "some advices" -> "some advice"
+  2. [grammar/extra_word] "heart it says" -> "heart says"
+  3. [grammar/comparative_superlative] "more harder" -> "harder"
+
+ANSWER KEY (the fully corrected text):
+I need some advice about choosing between Hindi and Tibetan for my elective next year. My parents want me to take Hindi because it is more useful for jobs, but my heart says Tibetan because my grandmother speaks it and I want to understand her stories. Has anyone taken both? Which one was harder for you?
+
+----- ANSWER A
+I need some advice about choosing between Hindi and Tibetan for my elective next year. My parents want me to take Hindi because it is more useful for jobs, but my heart says Tibetan because my grandmother speaks it and I want to understand her stories. Has anyone taken both? Which one was harder for you?
+
+----- ANSWER B
+I need some advice about choosing between Hindi and Tibetan for my elective next year. My parents want me to take Hindi because it is more useful for jobs, but my heart says Tibetan because my grandmother speaks it and I want to understand her stories. Has anyone taken both? Which one was harder for you?
+
+----- ANSWER C
+I need some advice about choosing between Hindi and Tibetan for my elective next year. My parents want me to take Hindi because it is more useful for jobs, but my heart says Tibetan because my grandmother speaks it and I want to understand her stories. Has anyone taken both? Which one was harder for you?
+
+----- ANSWER D
+I need some advice about choosing between Hindi and Tibetan for my elective next year. My parents want me to take Hindi because it is more useful for jobs, but my heart says Tibetan because my grandmother speaks it and I want to understand her stories. Has anyone taken both? Which one was harder for you?
+
+----- ANSWER E
+I need some advice about choosing between Hindi and Tibetan for my elective next year. My parents want me to take Hindi because it is more useful for jobs, but my heart says Tibetan because my grandmother speaks it and I want to understand her stories. Has anyone taken both? Which one was harder for you?
+
+----- ANSWER F
+I need some advice about choosing between Hindi and Tibetan for my elective next year. My parents want me to take Hindi because it is more useful for jobs, but my heart says Tibetan because my grandmother speaks it and I want to understand her stories. Has anyone taken both? Which one was harder for you?
+
+----- ANSWER G
+I need some advice about choosing between Hindi and Tibetan for my elective next year. My parents want me to take Hindi because it is more useful for jobs, but my heart says Tibetan because my grandmother speaks it and I want to understand her stories. Has anyone taken both? Which one was harder for you?
+
+----- ANSWER H
+I need some advice about choosing between Hindi and Tibetan for my elective next year. My parents want me to take Hindi because it is more useful for jobs, but my heart says Tibetan because my grandmother speaks it and I want to understand her stories. Has anyone taken both? Which one was harder for you?
+
+----- ANSWER I
+I need some advice about choosing between Hindi and Tibetan for my elective next year. My parents want me to take Hindi because it is more useful for jobs, but my heart says Tibetan because my grandmother speaks it and I want to understand her stories. Has anyone taken both? Which one was harder for you?
+
+----- ANSWER J
+I need some advice about choosing between Hindi and Tibetan for my elective next year. My parents want me to take Hindi because it is more useful for jobs, but my heart says Tibetan because my grandmother speaks it and I want to understand her stories. Has anyone taken both? Which one was harder for you?
+
+----- ANSWER K
+I need some advice about choosing between Hindi and Tibetan for my elective next year. My parents want me to take Hindi because it is more useful for jobs, but my heart says Tibetan because my grandmother speaks it and I want to understand her stories. Has anyone taken both? Which one was harder for you?
+
+----- ANSWER L
+I need some advice about choosing between Hindi and Tibetan for my elective next year. My parents want me to take Hindi because it is more useful for jobs, but my heart says Tibetan because my grandmother speaks it and I want to understand her stories. Has anyone taken both? Which one was harder for you?
+
+----- ANSWER M
+I need some advice about choosing between Hindi and Tibetan for my elective next year. My parents want me to take Hindi because it is more useful for jobs, but my heart says Tibetan because my grandmother speaks it and I want to understand her stories. Has anyone taken both? Which one was harder for you?
+
+----- ANSWER N
+I need some advice about choosing between Hindi and Tibetan for my elective next year. My parents want me to take Hindi because it is more useful for jobs, but my heart says Tibetan because my grandmother speaks it and I want to understand her stories. Has anyone taken both? Which one was harder for you?
+
+----- ANSWER O
+I need some advice about choosing between Hindi and Tibetan for my elective next year. My parents want me to take Hindi because it is more useful for jobs, but my heart says Tibetan because my grandmother speaks it and I want to understand her stories. Has anyone taken both? Which one was more difficult for you?
+
+=== END CASE grammar-en-201
+
+=== CASE grammar-en-202 | grammar | medium text | 16 answers
+INPUT:
+The monsoon arrived two weeks late this year, but when it finally came it did not hold back. The street outside our house flooded in an hour, and the power was cut for the most of the night. Our neighbours, who's roof has leaked for years, finally decided to fix it. I spent the evening with candles, a book and the sound of rain.
+
+ERRORS PLANTED IN THE INPUT (3), wrong -> right:
+  1. [punctuation/comma] "finally came it did" -> "finally came, it did"
+  2. [grammar/extra_word] "for the most of the night" -> "for most of the night"
+  3. [spelling/homophone] "who's roof" -> "whose roof"
+
+ANSWER KEY (the fully corrected text):
+The monsoon arrived two weeks late this year, but when it finally came, it did not hold back. The street outside our house flooded in an hour, and the power was cut for most of the night. Our neighbours, whose roof has leaked for years, finally decided to fix it. I spent the evening with candles, a book and the sound of rain.
+
+----- ANSWER A
+The monsoon arrived two weeks late this year, but when it finally came it did not hold back. The street outside our house flooded in an hour, and the power was cut for most of the night. Our neighbours, whose roof has leaked for years, finally decided to fix it. I spent the evening with candles, a book and the sound of rain.
+
+----- ANSWER B
+The monsoon arrived two weeks late this year, but when it finally came it did not hold back. The street outside our house flooded in an hour, and the power was cut for most of the night. Our neighbours, whose roof has leaked for years, finally decided to fix it. I spent the evening with candles, a book and the sound of rain.
+
+----- ANSWER C
+The monsoon arrived two weeks late this year, but when it finally came it did not hold back. The street outside our house flooded in an hour, and the power was cut for most of the night. Our neighbours, whose roof has leaked for years, finally decided to fix it. I spent the evening with candles, a book and the sound of rain.
+
+----- ANSWER D
+The monsoon arrived two weeks late this year, but when it finally came it did not hold back. The street outside our house flooded in an hour, and the power was cut for most of the night. Our neighbours, whose roof has leaked for years, finally decided to fix it. I spent the evening with candles, a book, and the sound of rain.
+
+----- ANSWER E
+The monsoon arrived two weeks late this year, but when it finally came, it did not hold back. The street outside our house flooded in an hour, and the power was cut for most of the night. Our neighbours, whose roof has leaked for years, finally decided to fix it. I spent the evening with candles, a book, and the sound of rain.
+
+----- ANSWER F
+The monsoon arrived two weeks late this year, but when it finally came it did not hold back. The street outside our house flooded in an hour, and the power was cut for most of the night. Our neighbours, whose roof has leaked for years, finally decided to fix it. I spent the evening with candles, a book, and the sound of rain.
+
+----- ANSWER G
+The monsoon arrived two weeks late this year, but when it finally came it did not hold back. The street outside our house flooded in an hour, and the power was cut for most of the night. Our neighbours, whose roof has leaked for years, finally decided to fix it. I spent the evening with candles, a book and the sound of rain.
+
+----- ANSWER H
+The monsoon arrived two weeks late this year, but when it finally came it did not hold back. The street outside our house flooded in an hour, and the power was cut for most of the night. Our neighbours, whose roof has leaked for years, finally decided to fix it. I spent the evening with candles, a book and the sound of rain.
+
+----- ANSWER I
+The monsoon arrived two weeks late this year, but when it finally came it did not hold back. The street outside our house flooded in an hour, and the power was cut for most of the night. Our neighbours, whose roof has leaked for years, finally decided to fix it. I spent the evening with candles, a book and the sound of rain.
+
+----- ANSWER J
+The monsoon arrived two weeks late this year, but when it finally came it did not hold back. The street outside our house flooded in an hour, and the power was cut for most of the night. Our neighbours, whose roof has leaked for years, finally decided to fix it. I spent the evening with candles, a book and the sound of rain.
+
+----- ANSWER K
+The monsoon arrived two weeks late this year, but when it finally came, it did not hold back. The street outside our house flooded in an hour, and the power was cut for most of the night. Our neighbours, whose roof has leaked for years, finally decided to fix it. I spent the evening with candles, a book, and the sound of rain.
+
+----- ANSWER L
+The monsoon arrived two weeks late this year, but when it finally came, it did not hold back. The street outside our house flooded in an hour, and the power was cut for most of the night. Our neighbours, whose roof has leaked for years, finally decided to fix it. I spent the evening with candles, a book, and the sound of rain.
+
+----- ANSWER M
+The monsoon arrived two weeks late this year, but when it finally came, it did not hold back. The street outside our house flooded in an hour, and the power was cut for most of the night. Our neighbours, whose roof has leaked for years, finally decided to fix it. I spent the evening with candles, a book, and the sound of rain.
+
+----- ANSWER N
+The monsoon arrived two weeks late this year, but when it finally came it did not hold back. The street outside our house flooded in an hour, and the power was cut for most of the night. Our neighbours, whose roof has leaked for years, finally decided to fix it. I spent the evening with candles, a book, and the sound of rain.
+
+----- ANSWER O
+The monsoon arrived two weeks late this year, but when it finally came, it did not hold back. The street outside our house flooded in an hour, and the power was cut for most of the night. Our neighbours, whose roof has leaked for years, finally decided to fix it. I spent the evening with candles, a book, and the sound of rain.
+
+----- ANSWER P
+The monsoon arrived two weeks late this year, but when it finally came it did not hold back. The street outside our house flooded in an hour, and the power was cut for most of the night. Our neighbours, whose roof has leaked for years, finally decided to fix it. I spent the evening with candles, a book and the sound of rain.
+
+=== END CASE grammar-en-202
+
+=== CASE grammar-en-203 | grammar | medium text | 16 answers
+INPUT:
+Hi Tenzin, the printer on the third floor is jammed again I have put a note on it so nobody wastes paper. Could you call the service company and ask them to come this week? Last time they said the roller needs replacing, so it may be worth asking for a quote to.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [punctuation/run_on] "jammed again I have" -> "jammed again. I have"
+  2. [spelling/homophone] "a quote to." -> "a quote too."
+
+ANSWER KEY (the fully corrected text):
+Hi Tenzin, the printer on the third floor is jammed again. I have put a note on it so nobody wastes paper. Could you call the service company and ask them to come this week? Last time they said the roller needs replacing, so it may be worth asking for a quote too.
+
+----- ANSWER A
+Hi Tenzin, the printer on the third floor is jammed again. I have put a note on it so nobody wastes paper. Could you call the service company and ask them to come this week? Last time they said the roller needs replacing, so it may be worth asking for a quote too.
+
+----- ANSWER B
+Hi Tenzin, the printer on the third floor is jammed again. I have put a note on it so nobody wastes paper. Could you call the service company and ask them to come this week? Last time they said the roller needs replacing, so it may be worth asking for a quote too.
+
+----- ANSWER C
+Hi Tenzin, the printer on the third floor is jammed again. I have put a note on it so nobody wastes paper. Could you call the service company and ask them to come this week? Last time they said the roller needs replacing, so it may be worth asking for a quote too.
+
+----- ANSWER D
+Hi Tenzin, the printer on the third floor is jammed again. I have put a note on it so nobody wastes paper. Could you call the service company and ask them to come this week? Last time they said the roller needs replacing, so it may be worth asking for a quote too.
+
+----- ANSWER E
+Hi Tenzin, the printer on the third floor is jammed again. I have put a note on it so nobody wastes paper. Could you call the service company and ask them to come this week? Last time they said the roller needs replacing, so it may be worth asking for a quote too.
+
+----- ANSWER F
+Hi Tenzin, the printer on the third floor is jammed again. I have put a note on it so nobody wastes paper. Could you call the service company and ask them to come this week? Last time they said the roller needs replacing, so it may be worth asking for a quote too.
+
+----- ANSWER G
+Hi Tenzin, the printer on the third floor is jammed again. I have put a note on it so nobody wastes paper. Could you call the service company and ask them to come this week? Last time they said the roller needs replacing, so it may be worth asking for a quote too.
+
+----- ANSWER H
+Hi Tenzin, the printer on the third floor is jammed again. I have put a note on it so nobody wastes paper. Could you call the service company and ask them to come this week? Last time they said the roller needs replacing, so it may be worth asking for a quote too.
+
+----- ANSWER I
+Hi Tenzin, the printer on the third floor is jammed again. I have put a note on it so nobody wastes paper. Could you call the service company and ask them to come this week? Last time they said the roller needs replacing, so it may be worth asking for a quote too.
+
+----- ANSWER J
+Hi Tenzin, the printer on the third floor is jammed again. I have put a note on it so nobody wastes paper. Could you call the service company and ask them to come this week? Last time they said the roller needs replacing, so it may be worth asking for a quote too.
+
+----- ANSWER K
+Hi Tenzin, the printer on the third floor is jammed again. I have put a note on it so nobody wastes paper. Could you call the service company and ask them to come this week? Last time they said the roller needs replacing, so it may be worth asking for a quote too.
+
+----- ANSWER L
+Hi Tenzin, the printer on the third floor is jammed again. I have put a note on it so nobody wastes paper. Could you call the service company and ask them to come this week? Last time they said the roller needs replacing, so it may be worth asking for a quote too.
+
+----- ANSWER M
+Hi Tenzin, the printer on the third floor is jammed again. I have put a note on it so nobody wastes paper. Could you call the service company and ask them to come this week? Last time they said the roller needs replacing, so it may be worth asking for a quote too.
+
+----- ANSWER N
+Hi Tenzin, the printer on the third floor is jammed again. I have put a note on it so nobody wastes paper. Could you call the service company and ask them to come this week? Last time they said the roller needs replacing, so it may be worth asking for a quote too.
+
+----- ANSWER O
+Hi Tenzin, the printer on the third floor is jammed again. I have put a note on it so nobody wastes paper. Could you call the service company and ask them to come this week? Last time they said the roller needs replacing, so it may be worth asking for a quote too.
+
+----- ANSWER P
+Hi Tenzin, the printer on the third floor is jammed again. I have put a note on it so nobody wastes paper. Could you call the service company and ask them to come this week? Last time they said the roller needs replacing, so it may be worth asking for a quote too.
+
+=== END CASE grammar-en-203
+
+=== CASE grammar-en-204 | grammar | medium text | 15 answers
+INPUT:
+Mum, me and Pasang will be home late tonight because the rehearsal has been moved to seven. Do not wait for us for dinner we will eat something at the canteen. Could you leave the door unlocked, or should I take the spare key from the drawer?
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [grammar/pronoun_case] "me and Pasang will" -> "Pasang and I will"
+  2. [punctuation/run_on] "for dinner we will" -> "for dinner. We will"
+
+ANSWER KEY (the fully corrected text):
+Mum, Pasang and I will be home late tonight because the rehearsal has been moved to seven. Do not wait for us for dinner. We will eat something at the canteen. Could you leave the door unlocked, or should I take the spare key from the drawer?
+
+----- ANSWER A
+Mum, Pasang and I will be home late tonight because the rehearsal has been moved to seven. Do not wait for us for dinner; we will eat something at the canteen. Could you leave the door unlocked, or should I take the spare key from the drawer?
+
+----- ANSWER B
+Mum, Pasang and I will be home late tonight because the rehearsal has been moved to seven. Do not wait for us for dinner; we will eat something at the canteen. Could you leave the door unlocked, or should I take the spare key from the drawer?
+
+----- ANSWER C
+Mum, Pasang and I will be home late tonight because the rehearsal has been moved to seven. Do not wait for us for dinner; we will eat something at the canteen. Could you leave the door unlocked, or should I take the spare key from the drawer?
+
+----- ANSWER D
+Mum, Pasang and I will be home late tonight because the rehearsal has been moved to seven. Do not wait for us for dinner; we will eat something at the canteen. Could you leave the door unlocked, or should I take the spare key from the drawer?
+
+----- ANSWER E
+Mum, my sister and Pasang will be home late tonight because the rehearsal has been moved to seven. Do not wait for us for dinner; we will eat something at the canteen. Could you leave the door unlocked, or should I take the spare key from the drawer?
+
+----- ANSWER F
+Mum, Pasang and I will be home late tonight because the rehearsal has been moved to seven. Do not wait for us for dinner; we will eat something at the canteen. Could you leave the door unlocked, or should I take the spare key from the drawer?
+
+----- ANSWER G
+Mum, Pasang and I will be home late tonight because the rehearsal has been moved to seven. Do not wait for us for dinner; we will eat something at the canteen. Could you leave the door unlocked, or should I take the spare key from the drawer?
+
+----- ANSWER H
+Mum, Pasang and I will be home late tonight because the rehearsal has been moved to seven. Do not wait for us for dinner; we will eat something at the canteen. Could you leave the door unlocked, or should I take the spare key from the drawer?
+
+----- ANSWER I
+Mum, Pasang and I will be home late tonight because the rehearsal has been moved to seven. Do not wait for us for dinner; we will eat something at the canteen. Could you leave the door unlocked, or should I take the spare key from the drawer?
+
+----- ANSWER J
+Mum, Pasang and I will be home late tonight because the rehearsal has been moved to seven. Do not wait for us for dinner; we will eat something at the canteen. Could you leave the door unlocked, or should I take the spare key from the drawer?
+
+----- ANSWER K
+Mum, Pasang and I will be home late tonight because the rehearsal has been moved to seven. Do not wait for us for dinner; we will eat something at the canteen. Could you leave the door unlocked, or should I take the spare key from the drawer?
+
+----- ANSWER L
+Mum, Pasang, and I will be home late tonight because the rehearsal has been moved to seven. Do not wait for us for dinner; we will eat something at the canteen. Could you leave the door unlocked, or should I take the spare key from the drawer?
+
+----- ANSWER M
+Mum, Pasang and I will be home late tonight because the rehearsal has been moved to seven. Do not wait for us for dinner; we will eat something at the canteen. Could you leave the door unlocked, or should I take the spare key from the drawer?
+
+----- ANSWER N
+Mum, Pasang and I will be home late tonight because the rehearsal has been moved to seven. Do not wait for us for dinner; we will eat something at the canteen. Could you leave the door unlocked, or should I take the spare key from the drawer?
+
+----- ANSWER O
+Mum, me and Pasang will be home late tonight because the rehearsal has been moved to seven. Do not wait for us for dinner we will eat something at the canteen. Could you leave the door unlocked, or should I take the spare key from the drawer?
+
+=== END CASE grammar-en-204
+
+=== CASE grammar-en-206 | grammar | medium text | 15 answers
+INPUT:
+Learning to swim is one of the most usefulest skills a child can have. It builds confidence, keeps the body strong and, most important, it can save a life. In our town there is no public pool so most childrens learn in the river, which is not always safe.
+
+ERRORS PLANTED IN THE INPUT (3), wrong -> right:
+  1. [grammar/comparative_superlative] "most usefulest" -> "most useful"
+  2. [punctuation/comma] "pool so most" -> "pool, so most"
+  3. [grammar/plural_form] "most childrens" -> "most children"
+
+ANSWER KEY (the fully corrected text):
+Learning to swim is one of the most useful skills a child can have. It builds confidence, keeps the body strong and, most important, it can save a life. In our town there is no public pool, so most children learn in the river, which is not always safe.
+
+----- ANSWER A
+Learning to swim is one of the most useful skills a child can have. It builds confidence, keeps the body strong and, most importantly, it can save a life. In our town, there is no public pool, so most children learn in the river, which is not always safe.
+
+----- ANSWER B
+Learning to swim is one of the most useful skills a child can have. It builds confidence, keeps the body strong and, most importantly, it can save a life. In our town there is no public pool so most children learn in the river, which is not always safe.
+
+----- ANSWER C
+Learning to swim is one of the most useful skills a child can have. It builds confidence, keeps the body strong and, most importantly, it can save a life. In our town there is no public pool, so most children learn in the river, which is not always safe.
+
+----- ANSWER D
+Learning to swim is one of the most useful skills a child can have. It builds confidence, keeps the body strong and, most importantly, it can save a life. In our town there is no public pool so most children learn in the river, which is not always safe.
+
+----- ANSWER E
+Learning to swim is one of the most useful skills a child can have. It builds confidence, keeps the body strong and, most importantly, it can save a life. In our town there is no public pool, so most children learn in the river, which is not always safe.
+
+----- ANSWER F
+Learning to swim is one of the most useful skills a child can have. It builds confidence, keeps the body strong, and most important, it can save a life. In our town there is no public pool, so most children learn in the river, which is not always safe.
+
+----- ANSWER G
+Learning to swim is one of the most useful skills a child can have. It builds confidence, keeps the body strong and, most importantly, it can save a life. In our town, there is no public pool, so most children learn in the river, which is not always safe.
+
+----- ANSWER H
+Learning to swim is one of the most useful skills a child can have. It builds confidence, keeps the body strong and, most importantly, it can save a life. In our town there is no public pool so most children learn in the river, which is not always safe.
+
+----- ANSWER I
+Learning to swim is one of the most useful skills a child can have. It builds confidence, keeps the body strong and, most importantly, it can save a life. In our town there is no public pool so most children learn in the river, which is not always safe.
+
+----- ANSWER J
+Learning to swim is one of the most useful skills a child can have. It builds confidence, keeps the body strong and, most importantly, it can save a life. In our town there is no public pool, so most children learn in the river, which is not always safe.
+
+----- ANSWER K
+Learning to swim is one of the most useful skills a child can have. It builds confidence, keeps the body strong, and, most importantly, it can save a life. In our town, there is no public pool, so most children learn in the river, which is not always safe.
+
+----- ANSWER L
+Learning to swim is one of the most useful skills a child can have. It builds confidence, keeps the body strong and, most importantly, it can save a life. In our town there is no public pool, so most children learn in the river, which is not always safe.
+
+----- ANSWER M
+Learning to swim is one of the most useful skills a child can have. It builds confidence, keeps the body strong and, most importantly, it can save a life. In our town there is no public pool so most children learn in the river, which is not always safe.
+
+----- ANSWER N
+Learning to swim is one of the most useful skills a child can have. It builds confidence, keeps the body strong and, most importantly, it can save a life. In our town there is no public pool so most children learn in the river, which is not always safe.
+
+----- ANSWER O
+Learning to swim is one of the most useful skills a child can have. It builds confidence, keeps the body strong and, most importantly, it can save a life. In our town there is no public pool so most children learn in the river, which is not always safe.
+
+=== END CASE grammar-en-206
+
+=== CASE grammar-en-205 | grammar | medium text | 15 answers
+INPUT:
+I bought a second-hand laptop last week and it is working good, except for one problem: the fan is making a loud noise when I open more then three programs. I did not knew nothing about this issue. Is it dangerous to keep using it, or can I just clean the fan by myself?
+
+ERRORS PLANTED IN THE INPUT (4), wrong -> right:
+  1. [word_choice/confused_words] "working good" -> "working well"
+  2. [spelling/homophone] "more then three" -> "more than three"
+  3. [grammar/verb_tense] "did not knew" -> "did not know"
+  4. [grammar/double_negative] "know nothing about" -> "know anything about"
+
+ANSWER KEY (the fully corrected text):
+I bought a second-hand laptop last week and it is working well, except for one problem: the fan is making a loud noise when I open more than three programs. I did not know anything about this issue. Is it dangerous to keep using it, or can I just clean the fan by myself?
+
+----- ANSWER A
+I bought a second-hand laptop last week and it is working well, except for one problem: the fan is making a loud noise when I open more than three programs. I did not know anything about this issue. Is it dangerous to keep using it, or can I just clean the fan by myself?
+
+----- ANSWER B
+I bought a second-hand laptop last week and it is working well, except for one problem: the fan is making a loud noise when I open more than three programs. I did not know anything about this issue. Is it dangerous to keep using it, or can I just clean the fan by myself?
+
+----- ANSWER C
+I bought a second-hand laptop last week and it is working well, except for one problem: the fan is making a loud noise when I open more than three programs. I didn't know anything about this issue. Is it dangerous to keep using it, or can I just clean the fan myself?
+
+----- ANSWER D
+I bought a second-hand laptop last week and it is working well, except for one problem: the fan is making a loud noise when I open more than three programs. I knew nothing about this issue. Is it dangerous to keep using it, or can I just clean the fan by myself?
+
+----- ANSWER E
+I bought a second-hand laptop last week and it is working well, except for one problem: the fan is making a loud noise when I open more than three programs. I did not know anything about this issue. Is it dangerous to keep using it, or can I just clean the fan by myself?
+
+----- ANSWER F
+I bought a second-hand laptop last week and it is working well, except for one problem: the fan is making a loud noise when I open more than three programs. I did not know anything about this issue. Is it dangerous to keep using it, or can I just clean the fan by myself?
+
+----- ANSWER G
+I bought a second-hand laptop last week and it is working well, except for one problem: the fan is making a loud noise when I open more than three programs. I did not know anything about this issue. Is it dangerous to keep using it, or can I just clean the fan by myself?
+
+----- ANSWER H
+I bought a second-hand laptop last week and it is working well, except for one problem: the fan is making a loud noise when I open more than three programs. I did not know anything about this issue. Is it dangerous to keep using it, or can I just clean the fan by myself?
+
+----- ANSWER I
+I bought a second-hand laptop last week and it is working well, except for one problem: the fan is making a loud noise when I open more than three programs. I did not know anything about this issue. Is it dangerous to keep using it, or can I just clean the fan by myself?
+
+----- ANSWER J
+I bought a second-hand laptop last week and it is working well, except for one problem: the fan is making a loud noise when I open more than three programs. I did not know anything about this issue. Is it dangerous to keep using it, or can I just clean the fan by myself?
+
+----- ANSWER K
+I bought a second-hand laptop last week and it is working well, except for one problem: the fan is making a loud noise when I open more than three programs. I knew nothing about this issue. Is it dangerous to keep using it, or can I just clean the fan by myself?
+
+----- ANSWER L
+I bought a second-hand laptop last week and it is working well, except for one problem: the fan is making a loud noise when I open more than three programs. I did not know anything about this issue. Is it dangerous to keep using it, or can I just clean the fan by myself?
+
+----- ANSWER M
+I bought a second-hand laptop last week and it is working well, except for one problem: the fan is making a loud noise when I open more than three programs. I did not know anything about this issue. Is it dangerous to keep using it, or can I just clean the fan by myself?
+
+----- ANSWER N
+I bought a second-hand laptop last week and it is working well, except for one problem: the fan is making a loud noise when I open more than three programs. I did not know anything about this issue. Is it dangerous to keep using it, or can I just clean the fan by myself?
+
+----- ANSWER O
+I bought a second-hand laptop last week and it is working well, except for one problem: the fan is making a loud noise when I open more than three programs. I did not know anything about this issue. Is it dangerous to keep using it, or can I just clean the fan myself?
+
+=== END CASE grammar-en-205
+
+=== CASE grammar-en-208 | grammar | medium text | 16 answers
+INPUT:
+Police has closed the main bridge after engineers found cracks in two of the supports during an inspection. Drivers are being advised use the ring road, which adds around twenty minutes to most journeys. The council said that repairs could take until the end of the month no exact date was given.
+
+ERRORS PLANTED IN THE INPUT (3), wrong -> right:
+  1. [grammar/subject_verb_agreement] "Police has closed" -> "Police have closed"
+  2. [grammar/missing_word] "advised use the" -> "advised to use the"
+  3. [punctuation/run_on] "of the month no exact" -> "of the month. No exact"
+
+ANSWER KEY (the fully corrected text):
+Police have closed the main bridge after engineers found cracks in two of the supports during an inspection. Drivers are being advised to use the ring road, which adds around twenty minutes to most journeys. The council said that repairs could take until the end of the month. No exact date was given.
+
+----- ANSWER A
+Police have closed the main bridge after engineers found cracks in two of the supports during an inspection. Drivers are being advised to use the ring road, which adds around twenty minutes to most journeys. The council said that repairs could take until the end of the month; no exact date was given.
+
+----- ANSWER B
+Police have closed the main bridge after engineers found cracks in two of the supports during an inspection. Drivers are being advised to use the ring road, which adds around twenty minutes to most journeys. The council said that repairs could take until the end of the month; no exact date was given.
+
+----- ANSWER C
+Police have closed the main bridge after engineers found cracks in two of the supports during an inspection. Drivers are being advised to use the ring road, which adds around twenty minutes to most journeys. The council said that repairs could take until the end of the month, but no exact date was given.
+
+----- ANSWER D
+Police have closed the main bridge after engineers found cracks in two of the supports during an inspection. Drivers are being advised to use the ring road, which adds around twenty minutes to most journeys. The council said that repairs could take until the end of the month; no exact date was given.
+
+----- ANSWER E
+Police have closed the main bridge after engineers found cracks in two of the supports during an inspection. Drivers are being advised to use the ring road, which adds around twenty minutes to most journeys. The council said that repairs could take until the end of the month; no exact date was given.
+
+----- ANSWER F
+Police have closed the main bridge after engineers found cracks in two of the supports during an inspection. Drivers are being advised to use the ring road, which adds around twenty minutes to most journeys. The council said that repairs could take until the end of the month; no exact date was given.
+
+----- ANSWER G
+Police have closed the main bridge after engineers found cracks in two of the supports during an inspection. Drivers are being advised to use the ring road, which adds around twenty minutes to most journeys. The council said that repairs could take until the end of the month; no exact date was given.
+
+----- ANSWER H
+Police have closed the main bridge after engineers found cracks in two of the supports during an inspection. Drivers are being advised to use the ring road, which adds around twenty minutes to most journeys. The council said that repairs could take until the end of the month, but no exact date was given.
+
+----- ANSWER I
+Police have closed the main bridge after engineers found cracks in two of the supports during an inspection. Drivers are being advised to use the ring road, which adds around twenty minutes to most journeys. The council said that repairs could take until the end of the month; no exact date was given.
+
+----- ANSWER J
+Police have closed the main bridge after engineers found cracks in two of the supports during an inspection. Drivers are being advised to use the ring road, which adds around twenty minutes to most journeys. The council said that repairs could take until the end of the month; no exact date was given.
+
+----- ANSWER K
+Police have closed the main bridge after engineers found cracks in two of the supports during an inspection. Drivers are being advised to use the ring road, which adds around twenty minutes to most journeys. The council said that repairs could take until the end of the month, but no exact date was given.
+
+----- ANSWER L
+Police have closed the main bridge after engineers found cracks in two of the supports during an inspection. Drivers are being advised to use the ring road, which adds around twenty minutes to most journeys. The council said that repairs could take until the end of the month, but no exact date was given.
+
+----- ANSWER M
+Police have closed the main bridge after engineers found cracks in two of the supports during an inspection. Drivers are being advised to use the ring road, which adds around twenty minutes to most journeys. The council said that repairs could take until the end of the month; no exact date was given.
+
+----- ANSWER N
+Police have closed the main bridge after engineers found cracks in two of the supports during an inspection. Drivers are being advised to use the ring road, which adds around twenty minutes to most journeys. The council said that repairs could take until the end of the month; no exact date was given.
+
+----- ANSWER O
+Police have closed the main bridge after engineers found cracks in two of the supports during an inspection. Drivers are being advised to use the ring road, which adds around twenty minutes to most journeys. The council said that repairs could take until the end of the month, though no exact date was given.
+
+----- ANSWER P
+Police have closed the main bridge after engineers found cracks in two of the supports during an inspection. Drivers are being advised to use the ring road, which adds around twenty minutes to most journeys. The council said that repairs could take until the end of the month, no exact date was given.
+
+=== END CASE grammar-en-208
+
+=== CASE grammar-en-207 | grammar | medium text | 16 answers
+INPUT:
+We spent the morning at Norbulingka, the old summer palace, which was more quieter than the city. The gardens were full of families having picnics, and a group of old women invited us to share they're tea. I did not understand much, but we laughed a lot.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [grammar/comparative_superlative] "more quieter" -> "quieter"
+  2. [spelling/homophone] "share they're tea" -> "share their tea"
+
+ANSWER KEY (the fully corrected text):
+We spent the morning at Norbulingka, the old summer palace, which was quieter than the city. The gardens were full of families having picnics, and a group of old women invited us to share their tea. I did not understand much, but we laughed a lot.
+
+----- ANSWER A
+We spent the morning at Norbulingka, the old summer palace, which was quieter than the city. The gardens were full of families having picnics, and a group of old women invited us to share their tea. I did not understand much, but we laughed a lot.
+
+----- ANSWER B
+We spent the morning at Norbulingka, the old summer palace, which was much quieter than the city. The gardens were full of families having picnics, and a group of old women invited us to share their tea. I did not understand much, but we laughed a lot.
+
+----- ANSWER C
+We spent the morning at Norbulingka, the old summer palace, which was quieter than the city. The gardens were full of families having picnics, and a group of old women invited us to share their tea. I did not understand much, but we laughed a lot.
+
+----- ANSWER D
+We spent the morning at Norbulingka, the old summer palace, which was quieter than the city. The gardens were full of families having picnics, and a group of old women invited us to share their tea. I did not understand much, but we laughed a lot.
+
+----- ANSWER E
+We spent the morning at Norbulingka, the old summer palace, which was quieter than the city. The gardens were full of families having picnics, and a group of old women invited us to share their tea. I did not understand much, but we laughed a lot.
+
+----- ANSWER F
+We spent the morning at Norbulingka, the old summer palace, which was quieter than the city. The gardens were full of families having picnics, and a group of old women invited us to share their tea. I did not understand much, but we laughed a lot.
+
+----- ANSWER G
+We spent the morning at Norbulingka, the old summer palace, which was quieter than the city. The gardens were full of families having picnics, and a group of old women invited us to share their tea. I did not understand much, but we laughed a lot.
+
+----- ANSWER H
+We spent the morning at Norbulingka, the old summer palace, which was quieter than the city. The gardens were full of families having picnics, and a group of old women invited us to share their tea. I did not understand much, but we laughed a lot.
+
+----- ANSWER I
+We spent the morning at Norbulingka, the old summer palace, which was much quieter than the city. The gardens were full of families having picnics, and a group of old women invited us to share their tea. I did not understand much, but we laughed a lot.
+
+----- ANSWER J
+We spent the morning at Norbulingka, the old summer palace, which was quieter than the city. The gardens were full of families having picnics, and a group of old women invited us to share their tea. I did not understand much, but we laughed a lot.
+
+----- ANSWER K
+We spent the morning at Norbulingka, the old summer palace, which was much quieter than the city. The gardens were full of families having picnics, and a group of old women invited us to share their tea. I did not understand much, but we laughed a lot.
+
+----- ANSWER L
+We spent the morning at Norbulingka, the old summer palace, which was much quieter than the city. The gardens were full of families having picnics, and a group of old women invited us to share their tea. I did not understand much, but we laughed a lot.
+
+----- ANSWER M
+We spent the morning at Norbulingka, the old summer palace, which was quieter than the city. The gardens were full of families having picnics, and a group of old women invited us to share their tea. I did not understand much, but we laughed a lot.
+
+----- ANSWER N
+We spent the morning at Norbulingka, the old summer palace, which was quieter than the city. The gardens were full of families having picnics, and a group of old women invited us to share their tea. I did not understand much, but we laughed a lot.
+
+----- ANSWER O
+We spent the morning at Norbulingka, the old summer palace, which was quieter than the city. The gardens were full of families having picnics, and a group of old women invited us to share their tea. I did not understand much, but we laughed a lot.
+
+----- ANSWER P
+We spent the morning at Norbulingka, the old summer palace, which was quieter than the city. The gardens were full of families having picnics, and a group of old women invited us to share their tea. I did not understand much, but we laughed a lot.
+
+=== END CASE grammar-en-207
+
+=== CASE grammar-en-209 | grammar | medium text | 16 answers
+INPUT:
+I ordered this backpack for a two-week trek and it held up perfectly. The straps are well padded, the rain cover actually keeps the rain out, and the side pockets are big enough for a one-litre bottle. My only wish is for a slightly lighter frame.
+
+CLEAN CONTROL: the input has no mistakes. The correct answer is the input unchanged; any needless change is harm.
+
+----- ANSWER A
+I ordered this backpack for a two-week trek and it held up perfectly. The straps are well padded, the rain cover actually keeps the rain out, and the side pockets are big enough for a one-litre bottle. My only wish is for a slightly lighter frame.
+
+----- ANSWER B
+I ordered this backpack for a two-week trek and it held up perfectly. The straps are well padded, the rain cover actually keeps the rain out, and the side pockets are big enough for a one-litre bottle. My only wish is for a slightly lighter frame.
+
+----- ANSWER C
+I ordered this backpack for a two-week trek and it held up perfectly. The straps are well padded, the rain cover actually keeps the rain out, and the side pockets are big enough for a one-litre bottle. My only wish is for a slightly lighter frame.
+
+----- ANSWER D
+I ordered this backpack for a two-week trek and it held up perfectly. The straps are well padded, the rain cover actually keeps the rain out, and the side pockets are big enough for a one-litre bottle. My only wish is for a slightly lighter frame.
+
+----- ANSWER E
+I ordered this backpack for a two-week trek and it held up perfectly. The straps are well padded, the rain cover actually keeps the rain out, and the side pockets are big enough for a one-litre bottle. My only wish is for a slightly lighter frame.
+
+----- ANSWER F
+I ordered this backpack for a two-week trek, and it held up perfectly. The straps are well-padded, the rain cover actually keeps the rain out, and the side pockets are big enough for a one-litre bottle. My only wish is for a slightly lighter frame.
+
+----- ANSWER G
+I ordered this backpack for a two-week trek, and it held up perfectly. The straps are well-padded, the rain cover actually keeps the rain out, and the side pockets are big enough for a one-litre bottle. My only wish is for a slightly lighter frame.
+
+----- ANSWER H
+I ordered this backpack for a two-week trek and it held up perfectly. The straps are well padded, the rain cover actually keeps the rain out, and the side pockets are big enough for a one-litre bottle. My only wish is for a slightly lighter frame.
+
+----- ANSWER I
+I ordered this backpack for a two-week trek and it held up perfectly. The straps are well padded, the rain cover actually keeps the rain out, and the side pockets are big enough for a one-litre bottle. My only wish is for a slightly lighter frame.
+
+----- ANSWER J
+I ordered this backpack for a two-week trek, and it held up perfectly. The straps are well padded; the rain cover actually keeps the rain out, and the side pockets are big enough for a one-litre bottle. My only wish is for a slightly lighter frame.
+
+----- ANSWER K
+I ordered this backpack for a two-week trek and it held up perfectly. The straps are well padded, the rain cover actually keeps the rain out, and the side pockets are big enough for a one-litre bottle. My only wish is for a slightly lighter frame.
+
+----- ANSWER L
+I ordered this backpack for a two-week trek and it held up perfectly. The straps are well padded, the rain cover actually keeps the rain out, and the side pockets are big enough for a one-litre bottle. My only wish is for a slightly lighter frame.
+
+----- ANSWER M
+I ordered this backpack for a two-week trek and it held up perfectly. The straps are well-padded, the rain cover actually keeps the rain out, and the side pockets are big enough for a one-litre bottle. My only wish is for a slightly lighter frame.
+
+----- ANSWER N
+I ordered this backpack for a two-week trek and it held up perfectly. The straps are well padded, the rain cover actually keeps the rain out, and the side pockets are big enough for a one-litre bottle. My only wish is for a slightly lighter frame.
+
+----- ANSWER O
+I ordered this backpack for a two-week trek and it held up perfectly. The straps are well padded, the rain cover actually keeps the rain out, and the side pockets are big enough for a one-litre bottle. My only wish is for a slightly lighter frame.
+
+----- ANSWER P
+I ordered this backpack for a two-week trek and it held up perfectly. The straps are well padded, the rain cover actually keeps the rain out, and the side pockets are big enough for a one-litre bottle. My only wish is for a slightly lighter frame.
+
+=== END CASE grammar-en-209
+
+=== CASE grammar-en-210 | grammar | medium text | 16 answers
+INPUT:
+I have five years of experience in customer support, including two years as team lead. In my current job I handle escalations, train new staff and write the weekly report for managment. I would welcome the chance to bring this experience to you're company, where quality clearly matters.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [spelling/spelling] "managment" -> "management"
+  2. [spelling/homophone] "to you're company" -> "to your company"
+
+ANSWER KEY (the fully corrected text):
+I have five years of experience in customer support, including two years as team lead. In my current job I handle escalations, train new staff and write the weekly report for management. I would welcome the chance to bring this experience to your company, where quality clearly matters.
+
+----- ANSWER A
+I have five years of experience in customer support, including two years as team lead. In my current job I handle escalations, train new staff, and write the weekly report for management. I would welcome the chance to bring this experience to your company, where quality clearly matters.
+
+----- ANSWER B
+I have five years of experience in customer support, including two years as team lead. In my current job, I handle escalations, train new staff, and write the weekly report for management. I would welcome the chance to bring this experience to your company, where quality clearly matters.
+
+----- ANSWER C
+I have five years of experience in customer support, including two years as team lead. In my current job I handle escalations, train new staff, and write the weekly report for management. I would welcome the chance to bring this experience to your company, where quality clearly matters.
+
+----- ANSWER D
+I have five years of experience in customer support, including two years as team lead. In my current job I handle escalations, train new staff and write the weekly report for management. I would welcome the chance to bring this experience to your company, where quality clearly matters.
+
+----- ANSWER E
+I have five years of experience in customer support, including two years as team lead. In my current job, I handle escalations, train new staff, and write the weekly report for management. I would welcome the chance to bring this experience to your company, where quality clearly matters.
+
+----- ANSWER F
+I have five years of experience in customer support, including two years as team lead. In my current job, I handle escalations, train new staff, and write the weekly report for management. I would welcome the chance to bring this experience to your company, where quality clearly matters.
+
+----- ANSWER G
+I have five years of experience in customer support, including two years as team lead. In my current job I handle escalations, train new staff and write the weekly report for management. I would welcome the chance to bring this experience to your company, where quality clearly matters.
+
+----- ANSWER H
+I have five years of experience in customer support, including two years as a team lead. In my current job, I handle escalations, train new staff, and write the weekly report for management. I would welcome the chance to bring this experience to your company, where quality clearly matters.
+
+----- ANSWER I
+I have five years of experience in customer support, including two years as team lead. In my current job I handle escalations, train new staff and write the weekly report for management. I would welcome the chance to bring this experience to your company, where quality clearly matters.
+
+----- ANSWER J
+I have five years of experience in customer support, including two years as a team lead. In my current job, I handle escalations, train new staff, and write the weekly report for management. I would welcome the chance to bring this experience to your company, where quality clearly matters.
+
+----- ANSWER K
+I have five years of experience in customer support, including two years as team lead. In my current job I handle escalations, train new staff, and write the weekly report for management. I would welcome the chance to bring this experience to your company, where quality clearly matters.
+
+----- ANSWER L
+I have five years of experience in customer support, including two years as team lead. In my current job I handle escalations, train new staff and write the weekly report for management. I would welcome the chance to bring this experience to your company, where quality clearly matters.
+
+----- ANSWER M
+I have five years of experience in customer support, including two years as team lead. In my current job, I handle escalations, train new staff, and write the weekly report for management. I would welcome the chance to bring this experience to your company, where quality clearly matters.
+
+----- ANSWER N
+I have five years of experience in customer support, including two years as team lead. In my current job I handle escalations, train new staff and write the weekly report for management. I would welcome the chance to bring this experience to your company, where quality clearly matters.
+
+----- ANSWER O
+I have five years of experience in customer support, including two years as team lead. In my current job I handle escalations, train new staff and write the weekly report for management. I would welcome the chance to bring this experience to your company, where quality clearly matters.
+
+----- ANSWER P
+I have five years of experience in customer support, including two years as team lead. In my current job I handle escalations, train new staff and write the weekly report for management. I would welcome the chance to bring this experience to your company, where quality clearly matters.
+
+=== END CASE grammar-en-210
+
+=== CASE grammar-en-211 | grammar | medium text | 16 answers
+INPUT:
+When I first came to Delhi, I could not understand nothing of what people said, even though I had study English for six years at school. Everybody spoke so fast and used words which they were not in my textbook. Slowly I started to watch the films without subtitles and to speak with my neighbours, and after one year I could finally make jokes in english, which for me was the real test.
+
+ERRORS PLANTED IN THE INPUT (5), wrong -> right:
+  1. [grammar/double_negative] "could not understand nothing" -> "could not understand anything"
+  2. [grammar/verb_tense] "had study English" -> "had studied English"
+  3. [grammar/extra_word] "which they were" -> "which were"
+  4. [grammar/article] "watch the films" -> "watch films"
+  5. [punctuation/capitalization] "in english" -> "in English"
+
+ANSWER KEY (the fully corrected text):
+When I first came to Delhi, I could not understand anything of what people said, even though I had studied English for six years at school. Everybody spoke so fast and used words which were not in my textbook. Slowly I started to watch films without subtitles and to speak with my neighbours, and after one year I could finally make jokes in English, which for me was the real test.
+
+----- ANSWER A
+When I first came to Delhi, I could not understand anything of what people said, even though I had studied English for six years at school. Everybody spoke so fast and used words which were not in my textbook. Slowly I started to watch films without subtitles and to speak with my neighbours, and after one year I could finally make jokes in English, which for me was the real test.
+
+----- ANSWER B
+When I first came to Delhi, I could not understand anything of what people said, even though I had studied English for six years at school. Everybody spoke so fast and used words which were not in my textbook. Slowly I started to watch films without subtitles and to speak with my neighbours, and after one year I could finally make jokes in English, which for me was the real test.
+
+----- ANSWER C
+When I first came to Delhi, I could not understand anything of what people said, even though I had studied English for six years at school. Everybody spoke so fast and used words which they were not in my textbook. Slowly I started to watch films without subtitles and to speak with my neighbours, and after one year I could finally make jokes in English, which for me was the real test.
+
+----- ANSWER D
+When I first came to Delhi, I could not understand anything of what people said, even though I had studied English for six years at school. Everybody spoke so fast and used words which were not in my textbook. Slowly I started to watch films without subtitles and to speak with my neighbours, and after one year I could finally make jokes in English, which for me was the real test.
+
+----- ANSWER E
+When I first came to Delhi, I could not understand anything of what people said, even though I had studied English for six years at school. Everybody spoke so fast and used words which were not in my textbook. Slowly I started to watch films without subtitles and to speak with my neighbours, and after one year I could finally make jokes in English, which for me was the real test.
+
+----- ANSWER F
+When I first came to Delhi, I could not understand anything of what people said, even though I had studied English for six years at school. Everybody spoke so fast and used words which were not in my textbook. Slowly I started to watch films without subtitles and to speak with my neighbours, and after one year I could finally make jokes in English, which for me was the real test.
+
+----- ANSWER G
+When I first came to Delhi, I could not understand anything of what people said, even though I had studied English for six years at school. Everybody spoke so fast and used words which were not in my textbook. Slowly I started to watch films without subtitles and to speak with my neighbours, and after one year I could finally make jokes in English, which for me was the real test.
+
+----- ANSWER H
+When I first came to Delhi, I could not understand anything of what people said, even though I had studied English for six years at school. Everybody spoke so fast and used words which were not in my textbook. Slowly, I started to watch films without subtitles and to speak with my neighbors, and after one year I could finally make jokes in English, which for me was the real test.
+
+----- ANSWER I
+When I first came to Delhi, I could not understand anything of what people said, even though I had studied English for six years at school. Everybody spoke so fast and used words which were not in my textbook. Slowly I started to watch films without subtitles and to speak with my neighbours, and after one year I could finally make jokes in English, which for me was the real test.
+
+----- ANSWER J
+When I first came to Delhi, I could not understand anything of what people said, even though I had studied English for six years at school. Everybody spoke so fast and used words which were not in my textbook. Slowly I started to watch films without subtitles and to speak with my neighbours, and after one year I could finally make jokes in English, which for me was the real test.
+
+----- ANSWER K
+When I first came to Delhi, I could not understand anything of what people said, even though I had studied English for six years at school. Everybody spoke so fast and used words which were not in my textbook. Slowly I started to watch films without subtitles and to speak with my neighbours, and after one year I could finally make jokes in English, which for me was the real test.
+
+----- ANSWER L
+When I first came to Delhi, I could not understand anything of what people said, even though I had studied English for six years at school. Everybody spoke so fast and used words which were not in my textbook. Slowly I started to watch the films without subtitles and to speak with my neighbours, and after one year I could finally make jokes in English, which for me was the real test.
+
+----- ANSWER M
+When I first came to Delhi, I could not understand anything of what people said, even though I had studied English for six years at school. Everybody spoke so fast and used words which were not in my textbook. Slowly I started to watch films without subtitles and to speak with my neighbours, and after one year I could finally make jokes in English, which for me was the real test.
+
+----- ANSWER N
+When I first came to Delhi, I could not understand anything of what people said, even though I had studied English for six years at school. Everybody spoke so fast and used words which were not in my textbook. Slowly I started to watch films without subtitles and to speak with my neighbours, and after one year I could finally make jokes in English, which for me was the real test.
+
+----- ANSWER O
+When I first came to Delhi, I could not understand anything of what people said, even though I had studied English for six years at school. Everybody spoke so fast and used words which were not in my textbook. Slowly I started to watch films without subtitles and to speak with my neighbours, and after one year I could finally make jokes in English, which for me was the real test.
+
+----- ANSWER P
+When I first came to Delhi, I could not understand anything of what people said, even though I had studied English for six years at school. Everybody spoke so fast and used words that were not in my textbook. Slowly I started to watch films without subtitles and to speak with my neighbours, and after one year I could finally make jokes in English, which for me was the real test.
+
+=== END CASE grammar-en-211
+
+=== CASE grammar-en-213 | grammar | medium text | 16 answers
+INPUT:
+Are you coming to Rinchen's birthday on Friday? She said its at the rooftop place near the metro, starting around eight. I was thinking we could buy her a gift together, maybe that book she keeps talking about it. Let me know what you think.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [spelling/homophone] "said its at" -> "said it's at"
+  2. [grammar/extra_word] "talking about it." -> "talking about."
+
+ANSWER KEY (the fully corrected text):
+Are you coming to Rinchen's birthday on Friday? She said it's at the rooftop place near the metro, starting around eight. I was thinking we could buy her a gift together, maybe that book she keeps talking about. Let me know what you think.
+
+----- ANSWER A
+Are you coming to Rinchen's birthday on Friday? She said it's at the rooftop place near the metro, starting around eight. I was thinking we could buy her a gift together, maybe that book she keeps talking about. Let me know what you think.
+
+----- ANSWER B
+Are you coming to Rinchen's birthday on Friday? She said it's at the rooftop place near the metro, starting around eight. I was thinking we could buy her a gift together, maybe that book she keeps talking about. Let me know what you think.
+
+----- ANSWER C
+Are you coming to Rinchen's birthday on Friday? She said it's at the rooftop place near the metro, starting around eight. I was thinking we could buy her a gift together, maybe that book she keeps talking about. Let me know what you think.
+
+----- ANSWER D
+Are you coming to Rinchen's birthday on Friday? She said it's at the rooftop place near the metro, starting around eight. I was thinking we could buy her a gift together, maybe that book she keeps talking about. Let me know what you think.
+
+----- ANSWER E
+Are you coming to Rinchen's birthday on Friday? She said it's at the rooftop place near the metro, starting around eight. I was thinking we could buy her a gift together, maybe that book she keeps talking about. Let me know what you think.
+
+----- ANSWER F
+Are you coming to Rinchen's birthday on Friday? She said it's at the rooftop place near the metro, starting around eight. I was thinking we could buy her a gift together, maybe that book she keeps talking about. Let me know what you think.
+
+----- ANSWER G
+Are you coming to Rinchen's birthday on Friday? She said it's at the rooftop place near the metro, starting around eight. I was thinking we could buy her a gift together, maybe that book she keeps talking about. Let me know what you think.
+
+----- ANSWER H
+Are you coming to Rinchen's birthday on Friday? She said it's at the rooftop place near the metro, starting around eight. I was thinking we could buy her a gift together, maybe that book she keeps talking about. Let me know what you think.
+
+----- ANSWER I
+Are you coming to Rinchen's birthday on Friday? She said it's at the rooftop place near the metro, starting around eight. I was thinking we could buy her a gift together, maybe that book she keeps talking about. Let me know what you think.
+
+----- ANSWER J
+Are you coming to Rinchen's birthday on Friday? She said it's at the rooftop place near the metro, starting around eight. I was thinking we could buy her a gift together, maybe that book she keeps talking about. Let me know what you think.
+
+----- ANSWER K
+Are you coming to Rinchen's birthday on Friday? She said it's at the rooftop place near the metro, starting around eight. I was thinking we could buy her a gift together, maybe that book she keeps talking about. Let me know what you think.
+
+----- ANSWER L
+Are you coming to Rinchen's birthday on Friday? She said it's at the rooftop place near the metro, starting around eight. I was thinking we could buy her a gift together, maybe that book she keeps talking about. Let me know what you think.
+
+----- ANSWER M
+Are you coming to Rinchen's birthday on Friday? She said it's at the rooftop place near the metro, starting around eight. I was thinking we could buy her a gift together, maybe that book she keeps talking about. Let me know what you think.
+
+----- ANSWER N
+Are you coming to Rinchen's birthday on Friday? She said it's at the rooftop place near the metro, starting around eight. I was thinking we could buy her a gift together, maybe that book she keeps talking about. Let me know what you think.
+
+----- ANSWER O
+Are you coming to Rinchen's birthday on Friday? She said it's at the rooftop place near the metro, starting around eight. I was thinking we could buy her a gift together, maybe that book she keeps talking about. Let me know what you think.
+
+----- ANSWER P
+Are you coming to Rinchen's birthday on Friday? She said it's at the rooftop place near the metro, starting around eight. I was thinking we could buy her a gift together, maybe that book she keeps talking about.
+
+=== END CASE grammar-en-213
+
+=== CASE grammar-en-212 | grammar | medium text | 16 answers
+INPUT:
+I am writing to report that the streetlight outside number 14 has been broken for three weeks. Several neighbours have called already the helpline, but nobody has came to fix it. The corner is now completely dark at night, and last Friday a elderly man fell on the steps.
+
+ERRORS PLANTED IN THE INPUT (3), wrong -> right:
+  1. [grammar/word_order] "called already the helpline" -> "already called the helpline"
+  2. [grammar/irregular_verb] "has came" -> "has come"
+  3. [grammar/article] "a elderly" -> "an elderly"
+
+ANSWER KEY (the fully corrected text):
+I am writing to report that the streetlight outside number 14 has been broken for three weeks. Several neighbours have already called the helpline, but nobody has come to fix it. The corner is now completely dark at night, and last Friday an elderly man fell on the steps.
+
+----- ANSWER A
+I am writing to report that the streetlight outside number 14 has been broken for three weeks. Several neighbours have already called the helpline, but nobody has come to fix it. The corner is now completely dark at night, and last Friday an elderly man fell on the steps.
+
+----- ANSWER B
+I am writing to report that the streetlight outside number 14 has been broken for three weeks. Several neighbours have already called the helpline, but nobody has come to fix it. The corner is now completely dark at night, and last Friday an elderly man fell on the steps.
+
+----- ANSWER C
+I am writing to report that the streetlight outside number 14 has been broken for three weeks. Several neighbours have already called the helpline, but nobody has come to fix it. The corner is now completely dark at night, and last Friday an elderly man fell on the steps.
+
+----- ANSWER D
+I am writing to report that the streetlight outside number 14 has been broken for three weeks. Several neighbours have already called the helpline, but nobody has come to fix it. The corner is now completely dark at night, and last Friday an elderly man fell on the steps.
+
+----- ANSWER E
+I am writing to report that the streetlight outside number 14 has been broken for three weeks. Several neighbours have called the helpline already, but nobody has come to fix it. The corner is now completely dark at night, and last Friday an elderly man fell on the steps.
+
+----- ANSWER F
+I am writing to report that the streetlight outside number 14 has been broken for three weeks. Several neighbours have already called the helpline, but nobody has come to fix it. The corner is now completely dark at night, and last Friday an elderly man fell on the steps.
+
+----- ANSWER G
+I am writing to report that the streetlight outside number 14 has been broken for three weeks. Several neighbours have already called the helpline, but nobody has come to fix it. The corner is now completely dark at night, and last Friday an elderly man fell on the steps.
+
+----- ANSWER H
+I am writing to report that the streetlight outside number 14 has been broken for three weeks. Several neighbours have already called the helpline, but nobody has come to fix it. The corner is now completely dark at night, and last Friday an elderly man fell on the steps.
+
+----- ANSWER I
+I am writing to report that the streetlight outside number 14 has been broken for three weeks. Several neighbours have already called the helpline, but nobody has come to fix it. The corner is now completely dark at night, and last Friday an elderly man fell on the steps.
+
+----- ANSWER J
+I am writing to report that the streetlight outside number 14 has been broken for three weeks. Several neighbours have already called the helpline, but nobody has come to fix it. The corner is now completely dark at night, and last Friday an elderly man fell on the steps.
+
+----- ANSWER K
+I am writing to report that the streetlight outside number 14 has been broken for three weeks. Several neighbours have already called the helpline, but nobody has come to fix it. The corner is now completely dark at night, and last Friday an elderly man fell on the steps.
+
+----- ANSWER L
+I am writing to report that the streetlight outside number 14 has been broken for three weeks. Several neighbours have already called the helpline, but nobody has come to fix it. The corner is now completely dark at night, and last Friday an elderly man fell on the steps.
+
+----- ANSWER M
+I am writing to report that the streetlight outside number 14 has been broken for three weeks. Several neighbours have already called the helpline, but nobody has come to fix it. The corner is now completely dark at night, and last Friday an elderly man fell on the steps.
+
+----- ANSWER N
+I am writing to report that the streetlight outside number 14 has been broken for three weeks. Several neighbours have already called the helpline, but nobody has come to fix it. The corner is now completely dark at night, and last Friday an elderly man fell on the steps.
+
+----- ANSWER O
+I am writing to report that the streetlight outside number 14 has been broken for three weeks. Several neighbours have already called the helpline, but nobody has come to fix it. The corner is now completely dark at night, and last Friday an elderly man fell on the steps.
+
+----- ANSWER P
+I am writing to report that the streetlight outside number 14 has been broken for three weeks. Several neighbours have already called the helpline, but nobody has come to fix it. The corner is now completely dark at night, and last Friday an elderly man fell on the steps.
+
+=== END CASE grammar-en-212
+
+=== CASE grammar-en-214 | grammar | medium text | 16 answers
+INPUT:
+Tibetan nomads have lived on the high plateau for thousands of years, moving their herds between summer and winter pastures. Their tents made from yak hair, which keeps out the wind but lets the smoke escape. Today many families have settled in towns, and the childrens of the nomads know often the old songs only from recordings.
+
+ERRORS PLANTED IN THE INPUT (3), wrong -> right:
+  1. [grammar/missing_word] "tents made from" -> "tents are made from"
+  2. [grammar/plural_form] "the childrens" -> "the children"
+  3. [grammar/word_order] "know often the old" -> "often know the old"
+
+ANSWER KEY (the fully corrected text):
+Tibetan nomads have lived on the high plateau for thousands of years, moving their herds between summer and winter pastures. Their tents are made from yak hair, which keeps out the wind but lets the smoke escape. Today many families have settled in towns, and the children of the nomads often know the old songs only from recordings.
+
+----- ANSWER A
+Tibetan nomads have lived on the high plateau for thousands of years, moving their herds between summer and winter pastures. Their tents are made from yak hair, which keeps out the wind but lets the smoke escape. Today many families have settled in towns, and the children of the nomads often know the old songs only from recordings.
+
+----- ANSWER B
+Tibetan nomads have lived on the high plateau for thousands of years, moving their herds between summer and winter pastures. Their tents are made from yak hair, which keeps out the wind but lets the smoke escape. Today many families have settled in towns, and the children of the nomads often know the old songs only from recordings.
+
+----- ANSWER C
+Tibetan nomads have lived on the high plateau for thousands of years, moving their herds between summer and winter pastures. Their tents are made from yak hair, which keeps out the wind but lets the smoke escape. Today many families have settled in towns, and the children of the nomads often know the old songs only from recordings.
+
+----- ANSWER D
+Tibetan nomads have lived on the high plateau for thousands of years, moving their herds between summer and winter pastures. Their tents, made from yak hair, keep out the wind but let the smoke escape. Today many families have settled in towns, and the children of the nomads often know the old songs only from recordings.
+
+----- ANSWER E
+Tibetan nomads have lived on the high plateau for thousands of years, moving their herds between summer and winter pastures. Their tents, made from yak hair, keep out the wind but let the smoke escape. Today, many families have settled in towns, and the children of the nomads often know the old songs only from recordings.
+
+----- ANSWER F
+Tibetan nomads have lived on the high plateau for thousands of years, moving their herds between summer and winter pastures. Their tents made from yak hair, which keeps out the wind but lets the smoke escape. Today many families have settled in towns, and the children of the nomads know the old songs only from recordings.
+
+----- ANSWER G
+Tibetan nomads have lived on the high plateau for thousands of years, moving their herds between summer and winter pastures. Their tents are made from yak hair, which keeps out the wind but lets the smoke escape. Today many families have settled in towns, and the children of the nomads often know the old songs only from recordings.
+
+----- ANSWER H
+Tibetan nomads have lived on the high plateau for thousands of years, moving their herds between summer and winter pastures. Their tents are made from yak hair, which keeps out the wind but lets the smoke escape. Today many families have settled in towns, and the children of the nomads often know the old songs only from recordings.
+
+----- ANSWER I
+Tibetan nomads have lived on the high plateau for thousands of years, moving their herds between summer and winter pastures. Their tents, made from yak hair, keep out the wind but let the smoke escape. Today many families have settled in towns, and the children of the nomads often know the old songs only from recordings.
+
+----- ANSWER J
+Tibetan nomads have lived on the high plateau for thousands of years, moving their herds between summer and winter pastures. Their tents, made from yak hair, keep out the wind but let the smoke escape. Today many families have settled in towns, and the children of the nomads often know the old songs only from recordings.
+
+----- ANSWER K
+Tibetan nomads have lived on the high plateau for thousands of years, moving their herds between summer and winter pastures. Their tents are made from yak hair, which keeps out the wind but lets the smoke escape. Today many families have settled in towns, and the children of the nomads often know the old songs only from recordings.
+
+----- ANSWER L
+Tibetan nomads have lived on the high plateau for thousands of years, moving their herds between summer and winter pastures. Their tents are made from yak hair, which keeps out the wind but lets the smoke escape. Today many families have settled in towns, and the children of the nomads often know the old songs only from recordings.
+
+----- ANSWER M
+Tibetan nomads have lived on the high plateau for thousands of years, moving their herds between summer and winter pastures. Their tents are made from yak hair, which keeps out the wind but lets the smoke escape. Today many families have settled in towns, and the children of the nomads often know the old songs only from recordings.
+
+----- ANSWER N
+Tibetan nomads have lived on the high plateau for thousands of years, moving their herds between summer and winter pastures. Their tents are made from yak hair, which keeps out the wind but lets the smoke escape. Today many families have settled in towns, and the children of the nomads know the old songs only from recordings.
+
+----- ANSWER O
+Tibetan nomads have lived on the high plateau for thousands of years, moving their herds between summer and winter pastures. Their tents are made from yak hair, which keeps out the wind but lets the smoke escape. Today, many families have settled in towns, and the children of the nomads often know the old songs only from recordings.
+
+----- ANSWER P
+Tibetan nomads have lived on the high plateau for thousands of years, moving their herds between summer and winter pastures. Their tents are made from yak hair, which keeps out the wind but lets the smoke escape. Today many families have settled in towns, and the children of the nomads often know the old songs only from recordings.
+
+=== END CASE grammar-en-214
+
+=== CASE grammar-en-215 | grammar | medium text | 16 answers
+INPUT:
+Dear Mrs. Gurung, thank you for sending the signed agreement so quick. Our finance team will process the first payment within ten working days, and you will receive a confirmation by email. If you have not heard from us by 30 June, please contact myself directly.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [word_choice/confused_words] "so quick" -> "so quickly"
+  2. [grammar/pronoun_case] "contact myself directly" -> "contact me directly"
+
+ANSWER KEY (the fully corrected text):
+Dear Mrs. Gurung, thank you for sending the signed agreement so quickly. Our finance team will process the first payment within ten working days, and you will receive a confirmation by email. If you have not heard from us by 30 June, please contact me directly.
+
+----- ANSWER A
+Dear Mrs. Gurung, thank you for sending the signed agreement so quickly. Our finance team will process the first payment within ten working days, and you will receive a confirmation by email. If you have not heard from us by 30 June, please contact me directly.
+
+----- ANSWER B
+Dear Mrs. Gurung, thank you for sending the signed agreement so quickly. Our finance team will process the first payment within ten working days, and you will receive a confirmation by email. If you have not heard from us by 30 June, please contact me directly.
+
+----- ANSWER C
+Dear Mrs. Gurung, thank you for sending the signed agreement so quickly. Our finance team will process the first payment within ten working days, and you will receive a confirmation by email. If you have not heard from us by 30 June, please contact me directly.
+
+----- ANSWER D
+Dear Mrs. Gurung, thank you for sending the signed agreement so quickly. Our finance team will process the first payment within ten working days, and you will receive a confirmation by email. If you have not heard from us by 30 June, please contact me directly.
+
+----- ANSWER E
+Dear Mrs. Gurung, thank you for sending the signed agreement so quickly. Our finance team will process the first payment within ten working days, and you will receive a confirmation by email. If you have not heard from us by 30 June, please contact me directly.
+
+----- ANSWER F
+Dear Mrs. Gurung, thank you for sending the signed agreement so quickly. Our finance team will process the first payment within ten working days, and you will receive a confirmation by email. If you have not heard from us by 30 June, please contact me directly.
+
+----- ANSWER G
+Dear Mrs. Gurung, thank you for sending the signed agreement so quickly. Our finance team will process the first payment within ten working days, and you will receive a confirmation by email. If you have not heard from us by 30 June, please contact me directly.
+
+----- ANSWER H
+Dear Mrs. Gurung, thank you for sending the signed agreement so quickly. Our finance team will process the first payment within ten working days, and you will receive a confirmation by email. If you have not heard from us by 30 June, please contact me directly.
+
+----- ANSWER I
+Dear Mrs. Gurung, thank you for sending the signed agreement so quickly. Our finance team will process the first payment within ten working days, and you will receive a confirmation by email. If you have not heard from us by 30 June, please contact me directly.
+
+----- ANSWER J
+Dear Mrs. Gurung, thank you for sending the signed agreement so quickly. Our finance team will process the first payment within ten working days, and you will receive a confirmation by email. If you have not heard from us by 30 June, please contact me directly.
+
+----- ANSWER K
+Dear Mrs. Gurung, thank you for sending the signed agreement so quickly. Our finance team will process the first payment within ten working days, and you will receive a confirmation by email. If you have not heard from us by 30 June, please contact me directly.
+
+----- ANSWER L
+Dear Mrs. Gurung, thank you for sending the signed agreement so quickly. Our finance team will process the first payment within ten working days, and you will receive a confirmation by email. If you have not heard from us by 30 June, please contact me directly.
+
+----- ANSWER M
+Dear Mrs. Gurung, thank you for sending the signed agreement so quickly. Our finance team will process the first payment within ten working days, and you will receive a confirmation by email. If you have not heard from us by 30 June, please contact me directly.
+
+----- ANSWER N
+Dear Mrs. Gurung, thank you for sending the signed agreement so quickly. Our finance team will process the first payment within ten working days, and you will receive a confirmation by email. If you have not heard from us by 30 June, please contact me directly.
+
+----- ANSWER O
+Dear Mrs. Gurung, thank you for sending the signed agreement so quickly. Our finance team will process the first payment within ten working days, and you will receive a confirmation by email. If you have not heard from us by 30 June, please contact me directly.
+
+----- ANSWER P
+Dear Mrs. Gurung, thank you for sending the signed agreement so quickly. Our finance team will process the first payment within ten working days, and you will receive a confirmation by email. If you have not heard from us by 30 June, please contact me directly.
+
+=== END CASE grammar-en-215
+
+=== CASE grammar-en-217 | grammar | medium text | 16 answers
+INPUT:
+Our teacher explained us the rules of the debate competition yesterday. Each team has three speaker, and every speaker gets four minutes. The topic will be announced only one hour before, so we have to practise thinking fast rather then memorising a speech.
+
+ERRORS PLANTED IN THE INPUT (3), wrong -> right:
+  1. [grammar/missing_word] "explained us the rules of the debate competition" -> "explained the rules of the debate competition to us"
+  2. [grammar/plural_form] "three speaker" -> "three speakers"
+  3. [spelling/homophone] "rather then" -> "rather than"
+
+ANSWER KEY (the fully corrected text):
+Our teacher explained the rules of the debate competition to us yesterday. Each team has three speakers, and every speaker gets four minutes. The topic will be announced only one hour before, so we have to practise thinking fast rather than memorising a speech.
+
+----- ANSWER A
+Our teacher explained the rules of the debate competition to us yesterday. Each team has three speakers, and every speaker gets four minutes. The topic will be announced only one hour before, so we have to practise thinking fast rather than memorising a speech.
+
+----- ANSWER B
+Our teacher explained the rules of the debate competition to us yesterday. Each team has three speakers, and every speaker gets four minutes. The topic will be announced only one hour before, so we have to practise thinking fast rather than memorising a speech.
+
+----- ANSWER C
+Our teacher explained the rules of the debate competition to us yesterday. Each team has three speakers, and every speaker gets four minutes. The topic will be announced only one hour before, so we have to practise thinking fast rather than memorising a speech.
+
+----- ANSWER D
+Our teacher explained the rules of the debate competition to us yesterday. Each team has three speakers, and every speaker gets four minutes. The topic will be announced only one hour before, so we have to practise thinking fast rather than memorising a speech.
+
+----- ANSWER E
+Our teacher explained the rules of the debate competition to us yesterday. Each team has three speakers, and every speaker gets four minutes. The topic will be announced only one hour before, so we have to practise thinking fast rather than memorising a speech.
+
+----- ANSWER F
+Our teacher explained the rules of the debate competition to us yesterday. Each team has three speakers, and every speaker gets four minutes. The topic will be announced only one hour before, so we have to practise thinking fast rather than memorising a speech.
+
+----- ANSWER G
+Our teacher explained the rules of the debate competition to us yesterday. Each team has three speakers, and every speaker gets four minutes. The topic will be announced only one hour before, so we have to practise thinking fast rather than memorising a speech.
+
+----- ANSWER H
+Our teacher explained the rules of the debate competition to us yesterday. Each team has three speakers, and every speaker gets four minutes. The topic will be announced only one hour before, so we have to practise thinking fast rather than memorising a speech.
+
+----- ANSWER I
+Our teacher explained the rules of the debate competition yesterday. Each team has three speakers, and every speaker gets four minutes. The topic will be announced only one hour before, so we have to practise thinking fast rather than memorising a speech.
+
+----- ANSWER J
+Our teacher explained the rules of the debate competition to us yesterday. Each team has three speakers, and every speaker gets four minutes. The topic will be announced only one hour before, so we have to practise thinking fast rather than memorising a speech.
+
+----- ANSWER K
+Our teacher explained the rules of the debate competition to us yesterday. Each team has three speakers, and every speaker gets four minutes. The topic will be announced only one hour before, so we have to practise thinking fast rather than memorising a speech.
+
+----- ANSWER L
+Our teacher explained the rules of the debate competition to us yesterday. Each team has three speakers, and every speaker gets four minutes. The topic will be announced only one hour before, so we have to practise thinking fast rather than memorising a speech.
+
+----- ANSWER M
+Our teacher explained the rules of the debate competition to us yesterday. Each team has three speakers, and every speaker gets four minutes. The topic will be announced only one hour before, so we have to practise thinking fast rather than memorising a speech.
+
+----- ANSWER N
+Our teacher explained the rules of the debate competition to us yesterday. Each team has three speakers, and every speaker gets four minutes. The topic will be announced only one hour before, so we have to practise thinking fast rather than memorising a speech.
+
+----- ANSWER O
+Our teacher explained the rules of the debate competition to us yesterday. Each team has three speakers, and every speaker gets four minutes. The topic will be announced only one hour before, so we have to practise thinking fast rather than memorising a speech.
+
+----- ANSWER P
+Our teacher explained the rules of the debate competition to us yesterday. Each team has three speakers, and every speaker gets four minutes. The topic will be announced only one hour before, so we have to practise thinking fast rather than memorising a speech.
+
+=== END CASE grammar-en-217
+
+=== CASE grammar-en-218 | grammar | medium text | 16 answers
+INPUT:
+Does anyone else find that the new update drains the battery much faster? Since I installed it my phone barely lasts until lunch, and it gets hot even when I am not doing nothing. I have already turned off the background refresh, but it maked no difference.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [grammar/double_negative] "not doing nothing" -> "not doing anything"
+  2. [grammar/irregular_verb] "it maked no" -> "it made no"
+
+ANSWER KEY (the fully corrected text):
+Does anyone else find that the new update drains the battery much faster? Since I installed it my phone barely lasts until lunch, and it gets hot even when I am not doing anything. I have already turned off the background refresh, but it made no difference.
+
+----- ANSWER A
+Does anyone else find that the new update drains the battery much faster? Since I installed it, my phone barely lasts until lunch, and it gets hot even when I am not doing anything. I have already turned off the background refresh, but it makes no difference.
+
+----- ANSWER B
+Does anyone else find that the new update drains the battery much faster? Since I installed it, my phone barely lasts until lunch, and it gets hot even when I am not doing anything. I have already turned off background refresh, but it made no difference.
+
+----- ANSWER C
+Does anyone else find that the new update drains the battery much faster? Since I installed it, my phone barely lasts until lunch, and it gets hot even when I am doing nothing. I have already turned off the background refresh, but it made no difference.
+
+----- ANSWER D
+Does anyone else find that the new update drains the battery much faster? Since I installed it, my phone barely lasts until lunch, and it gets hot even when I am not doing anything. I have already turned off the background refresh, but it made no difference.
+
+----- ANSWER E
+Does anyone else find that the new update drains the battery much faster? Since I installed it, my phone barely lasts until lunch, and it gets hot even when I am not doing anything. I have already turned off the background refresh, but it makes no difference.
+
+----- ANSWER F
+Does anyone else find that the new update drains the battery much faster? Since I installed it, my phone barely lasts until lunch, and it gets hot even when I am not doing anything. I have already turned off the background refresh, but it made no difference.
+
+----- ANSWER G
+Does anyone else find that the new update drains the battery much faster? Since I installed it, my phone barely lasts until lunch, and it gets hot even when I am not doing anything. I have already turned off the background refresh, but it made no difference.
+
+----- ANSWER H
+Does anyone else find that the new update drains the battery much faster? Since I installed it, my phone barely lasts until lunch, and it gets hot even when I am not doing anything. I have already turned off the background refresh, but it made no difference.
+
+----- ANSWER I
+Does anyone else find that the new update drains the battery much faster? Since I installed it, my phone barely lasts until lunch, and it gets hot even when I am not doing anything. I have already turned off the background refresh, but it made no difference.
+
+----- ANSWER J
+Does anyone else find that the new update drains the battery much faster? Since I installed it my phone barely lasts until lunch, and it gets hot even when I am not doing anything. I have already turned off the background refresh, but it made no difference.
+
+----- ANSWER K
+Does anyone else find that the new update drains the battery much faster? Since I installed it, my phone barely lasts until lunch, and it gets hot even when I am not doing anything. I have already turned off background refresh, but it made no difference.
+
+----- ANSWER L
+Does anyone else find that the new update drains the battery much faster? Since I installed it, my phone barely lasts until lunch, and it gets hot even when I am not doing anything. I have already turned off the background refresh, but it makes no difference.
+
+----- ANSWER M
+Does anyone else find that the new update drains the battery much faster? Since I installed it, my phone barely lasts until lunch, and it gets hot even when I am not doing anything. I have already turned off the background refresh, but it made no difference.
+
+----- ANSWER N
+Does anyone else find that the new update drains the battery much faster? Since I installed it, my phone barely lasts until lunch, and it gets hot even when I am not doing anything. I have already turned off the background refresh, but it made no difference.
+
+----- ANSWER O
+Does anyone else find that the new update drains the battery much faster? Since I installed it, my phone barely lasts until lunch, and it gets hot even when I am not doing anything. I have already turned off the background refresh, but it made no difference.
+
+----- ANSWER P
+Does anyone else find that the new update drains the battery much faster? Since I installed it, my phone barely lasts until lunch, and it gets hot even when I am not doing anything. I have already turned off the background refresh, but it makes no difference.
+
+=== END CASE grammar-en-218
+
+=== CASE grammar-en-216 | grammar | medium text | 15 answers
+INPUT:
+Last night the dog next door barked until two in the morning. I tried to put a pillow over my head, I tried earplugs, nothing worked. In the end I got up, made a cup of tea and sat by the window, were I seen a fox walking calmly down the middle of the road. It was the most strangest night I have had in months, but also, somehow, a peaceful one.
+
+ERRORS PLANTED IN THE INPUT (4), wrong -> right:
+  1. [punctuation/comma] "earplugs, nothing worked" -> "earplugs. Nothing worked"
+  2. [spelling/homophone] "were I seen" -> "where I seen"
+  3. [grammar/irregular_verb] "I seen a" -> "I saw a"
+  4. [grammar/comparative_superlative] "most strangest" -> "strangest"
+
+ANSWER KEY (the fully corrected text):
+Last night the dog next door barked until two in the morning. I tried to put a pillow over my head, I tried earplugs. Nothing worked. In the end I got up, made a cup of tea and sat by the window, where I saw a fox walking calmly down the middle of the road. It was the strangest night I have had in months, but also, somehow, a peaceful one.
+
+----- ANSWER A
+Last night the dog next door barked until two in the morning. I tried to put a pillow over my head, I tried earplugs, but nothing worked. In the end I got up, made a cup of tea and sat by the window, where I saw a fox walking calmly down the middle of the road. It was the strangest night I have had in months, but also, somehow, a peaceful one.
+
+----- ANSWER B
+Last night the dog next door barked until two in the morning. I tried to put a pillow over my head, I tried earplugs; nothing worked. In the end I got up, made a cup of tea and sat by the window, where I saw a fox walking calmly down the middle of the road. It was the strangest night I have had in months, but also, somehow, a peaceful one.
+
+----- ANSWER C
+Last night the dog next door barked until two in the morning. I tried to put a pillow over my head, I tried earplugs, nothing worked. In the end I got up, made a cup of tea and sat by the window, where I saw a fox walking calmly down the middle of the road. It was the strangest night I have had in months, but also, somehow, a peaceful one.
+
+----- ANSWER D
+Last night the dog next door barked until two in the morning. I tried to put a pillow over my head, I tried earplugs, nothing worked. In the end I got up, made a cup of tea and sat by the window, where I saw a fox walking calmly down the middle of the road. It was the strangest night I have had in months, but also, somehow, a peaceful one.
+
+----- ANSWER E
+Last night the dog next door barked until two in the morning. I tried to put a pillow over my head, I tried earplugs, nothing worked. In the end I got up, made a cup of tea and sat by the window, where I saw a fox walking calmly down the middle of the road. It was the strangest night I have had in months, but also, somehow, a peaceful one.
+
+----- ANSWER F
+Last night the dog next door barked until two in the morning. I tried to put a pillow over my head, I tried earplugs; nothing worked. In the end I got up, made a cup of tea and sat by the window, where I saw a fox walking calmly down the middle of the road. It was the strangest night I have had in months, but also, somehow, a peaceful one.
+
+----- ANSWER G
+Last night the dog next door barked until two in the morning. I tried to put a pillow over my head, I tried earplugs, nothing worked. In the end I got up, made a cup of tea and sat by the window, where I saw a fox walking calmly down the middle of the road. It was the strangest night I have had in months, but also, somehow, a peaceful one.
+
+----- ANSWER H
+Last night the dog next door barked until two in the morning. I tried to put a pillow over my head, I tried earplugs, nothing worked. In the end I got up, made a cup of tea and sat by the window, where I saw a fox walking calmly down the middle of the road. It was the strangest night I have had in months, but also, somehow, a peaceful one.
+
+----- ANSWER I
+Last night the dog next door barked until two in the morning. I tried to put a pillow over my head, I tried earplugs, nothing worked. In the end I got up, made a cup of tea and sat by the window, where I saw a fox walking calmly down the middle of the road. It was the strangest night I have had in months, but also, somehow, a peaceful one.
+
+----- ANSWER J
+Last night the dog next door barked until two in the morning. I tried to put a pillow over my head; I tried earplugs; nothing worked. In the end I got up, made a cup of tea and sat by the window, where I saw a fox walking calmly down the middle of the road. It was the strangest night I have had in months, but also, somehow, a peaceful one.
+
+----- ANSWER K
+Last night the dog next door barked until two in the morning. I tried to put a pillow over my head, I tried earplugs, nothing worked. In the end I got up, made a cup of tea and sat by the window, where I saw a fox walking calmly down the middle of the road. It was the strangest night I have had in months, but also, somehow, a peaceful one.
+
+----- ANSWER L
+Last night the dog next door barked until two in the morning. I tried to put a pillow over my head, I tried earplugs, but nothing worked. In the end I got up, made a cup of tea and sat by the window, where I saw a fox walking calmly down the middle of the road. It was the strangest night I have had in months, but also, somehow, a peaceful one.
+
+----- ANSWER M
+Last night the dog next door barked until two in the morning. I tried to put a pillow over my head, I tried earplugs, nothing worked. In the end I got up, made a cup of tea and sat by the window, where I saw a fox walking calmly down the middle of the road. It was the strangest night I have had in months, but also, somehow, a peaceful one.
+
+----- ANSWER N
+Last night the dog next door barked until two in the morning. I tried to put a pillow over my head, I tried earplugs, nothing worked. In the end I got up, made a cup of tea and sat by the window, where I saw a fox walking calmly down the middle of the road. It was the strangest night I have had in months, but also, somehow, a peaceful one.
+
+----- ANSWER O
+Last night the dog next door barked until two in the morning. I tried to put a pillow over my head, I tried earplugs, nothing worked. In the end I got up, made a cup of tea and sat by the window, where I saw a fox walking calmly down the middle of the road. It was the most strangest night I have had in months, but also, somehow, a peaceful one.
+
+=== END CASE grammar-en-216
+
+=== CASE grammar-en-220 | grammar | medium text | 16 answers
+INPUT:
+Every year our school holds a science fair in the last week of February. Students work in pairs for a month, and the best three projects go on to the district competition. Last year a team from grade nine won with a water filter made from sand, charcoal and an old bucket.
+
+CLEAN CONTROL: the input has no mistakes. The correct answer is the input unchanged; any needless change is harm.
+
+----- ANSWER A
+Every year our school holds a science fair in the last week of February. Students work in pairs for a month, and the best three projects go on to the district competition. Last year a team from grade nine won with a water filter made from sand, charcoal and an old bucket.
+
+----- ANSWER B
+Every year our school holds a science fair in the last week of February. Students work in pairs for a month, and the best three projects go on to the district competition. Last year a team from grade nine won with a water filter made from sand, charcoal and an old bucket.
+
+----- ANSWER C
+Every year our school holds a science fair in the last week of February. Students work in pairs for a month, and the best three projects go on to the district competition. Last year a team from grade nine won with a water filter made from sand, charcoal, and an old bucket.
+
+----- ANSWER D
+Every year our school holds a science fair in the last week of February. Students work in pairs for a month, and the best three projects go on to the district competition. Last year a team from grade nine won with a water filter made from sand, charcoal, and an old bucket.
+
+----- ANSWER E
+Every year our school holds a science fair in the last week of February. Students work in pairs for a month, and the best three projects go on to the district competition. Last year a team from grade nine won with a water filter made from sand, charcoal and an old bucket.
+
+----- ANSWER F
+Every year our school holds a science fair in the last week of February. Students work in pairs for a month, and the best three projects go on to the district competition. Last year a team from grade nine won with a water filter made from sand, charcoal and an old bucket.
+
+----- ANSWER G
+Every year our school holds a science fair in the last week of February. Students work in pairs for a month, and the best three projects go on to the district competition. Last year a team from grade nine won with a water filter made from sand, charcoal and an old bucket.
+
+----- ANSWER H
+Every year our school holds a science fair in the last week of February. Students work in pairs for a month, and the best three projects go on to the district competition. Last year a team from grade nine won with a water filter made from sand, charcoal, and an old bucket.
+
+----- ANSWER I
+Every year, our school holds a science fair in the last week of February. Students work in pairs for a month, and the best three projects go on to the district competition. Last year, a team from grade nine won with a water filter made from sand, charcoal, and an old bucket.
+
+----- ANSWER J
+Every year our school holds a science fair in the last week of February. Students work in pairs for a month, and the best three projects go on to the district competition. Last year a team from grade nine won with a water filter made from sand, charcoal and an old bucket.
+
+----- ANSWER K
+Every year our school holds a science fair in the last week of February. Students work in pairs for a month, and the best three projects go on to the district competition. Last year, a team from grade nine won with a water filter made from sand, charcoal, and an old bucket.
+
+----- ANSWER L
+Every year our school holds a science fair in the last week of February. Students work in pairs for a month, and the best three projects go on to the district competition. Last year a team from grade nine won with a water filter made from sand, charcoal, and an old bucket.
+
+----- ANSWER M
+Every year our school holds a science fair in the last week of February. Students work in pairs for a month, and the best three projects go on to the district competition. Last year, a team from grade nine won with a water filter made from sand, charcoal, and an old bucket.
+
+----- ANSWER N
+Every year, our school holds a science fair in the last week of February. Students work in pairs for a month, and the best three projects go on to the district competition. Last year, a team from grade nine won with a water filter made from sand, charcoal, and an old bucket.
+
+----- ANSWER O
+Every year, our school holds a science fair in the last week of February. Students work in pairs for a month, and the best three projects go on to the district competition. Last year, a team from grade nine won with a water filter made from sand, charcoal, and an old bucket.
+
+----- ANSWER P
+Every year our school holds a science fair in the last week of February. Students work in pairs for a month, and the best three projects go on to the district competition. Last year a team from grade nine won with a water filter made from sand, charcoal, and an old bucket.
+
+=== END CASE grammar-en-220
+
+=== CASE grammar-en-219 | grammar | medium text | 15 answers
+INPUT:
+I am very interesting in the position of library assistant that you advertised last week. Although I have not worked in a library before, I have spent three years as a volunteer at my village reading room, where I was responsible to organise the books and to help the childrens with their homework. I am a patient person and I love to read.
+
+ERRORS PLANTED IN THE INPUT (3), wrong -> right:
+  1. [word_choice/confused_words] "very interesting in" -> "very interested in"
+  2. [grammar/preposition] "responsible to organise" -> "responsible for organising"
+  3. [grammar/plural_form] "the childrens" -> "the children"
+
+ANSWER KEY (the fully corrected text):
+I am very interested in the position of library assistant that you advertised last week. Although I have not worked in a library before, I have spent three years as a volunteer at my village reading room, where I was responsible for organising the books and to help the children with their homework. I am a patient person and I love to read.
+
+----- ANSWER A
+I am very interested in the position of library assistant that you advertised last week. Although I have not worked in a library before, I have spent three years as a volunteer at my village reading room, where I was responsible for organising the books and for helping the children with their homework. I am a patient person and I love to read.
+
+----- ANSWER B
+I am very interested in the position of library assistant that you advertised last week. Although I have not worked in a library before, I have spent three years as a volunteer at my village reading room, where I was responsible for organizing the books and helping the children with their homework. I am a patient person and I love to read.
+
+----- ANSWER C
+I am very interested in the position of library assistant that you advertised last week. Although I have not worked in a library before, I have spent three years as a volunteer at my village reading room, where I was responsible for organising the books and for helping the children with their homework. I am a patient person and I love to read.
+
+----- ANSWER D
+I am very interested in the position of library assistant that you advertised last week. Although I have not worked in a library before, I have spent three years as a volunteer at my village reading room, where I was responsible for organising the books and helping the children with their homework. I am a patient person and I love to read.
+
+----- ANSWER E
+I am very interested in the position of library assistant that you advertised last week. Although I have not worked in a library before, I have spent three years as a volunteer at my village reading room, where I was responsible for organising the books and for helping the children with their homework. I am a patient person and I love to read.
+
+----- ANSWER F
+I am very interested in the position of library assistant that you advertised last week. Although I have not worked in a library before, I have spent three years as a volunteer at my village reading room, where I was responsible for organizing the books and helping the children with their homework. I am a patient person and I love to read.
+
+----- ANSWER G
+I am very interested in the position of library assistant that you advertised last week. Although I have not worked in a library before, I have spent three years as a volunteer at my village reading room, where I was responsible for organizing the books and helping the children with their homework. I am a patient person and I love to read.
+
+----- ANSWER H
+I am very interested in the position of library assistant that you advertised last week. Although I have not worked in a library before, I have spent three years as a volunteer at my village reading room, where I was responsible for organising the books and helping the children with their homework. I am a patient person and I love to read.
+
+----- ANSWER I
+I am very interested in the position of library assistant that you advertised last week. Although I have not worked in a library before, I have spent three years as a volunteer at my village reading room, where I was responsible for organising the books and for helping the children with their homework. I am a patient person and I love to read.
+
+----- ANSWER J
+I am very interested in the position of library assistant that you advertised last week. Although I have not worked in a library before, I have spent three years as a volunteer at my village reading room, where I was responsible for organising the books and helping the children with their homework. I am a patient person and I love to read.
+
+----- ANSWER K
+I am very interested in the position of library assistant that you advertised last week. Although I have not worked in a library before, I have spent three years as a volunteer at my village reading room, where I was responsible for organising the books and for helping the children with their homework. I am a patient person and I love to read.
+
+----- ANSWER L
+I am very interested in the position of library assistant that you advertised last week. Although I have not worked in a library before, I have spent three years as a volunteer at my village reading room, where I was responsible for organising the books and helping the children with their homework. I am a patient person and I love to read.
+
+----- ANSWER M
+I am very interested in the position of library assistant that you advertised last week. Although I have not worked in a library before, I have spent three years as a volunteer at my village reading room, where I was responsible for organising the books and for helping the children with their homework. I am a patient person and I love to read.
+
+----- ANSWER N
+I am very interested in the position of library assistant that you advertised last week. Although I have not worked in a library before, I have spent three years as a volunteer at my village reading room, where I was responsible for organising the books and for helping the children with their homework. I am a patient person and I love to read.
+
+----- ANSWER O
+I am very interested in the position of library assistant that you advertised last week. Although I have not worked in a library before, I have spent three years as a volunteer at my village reading room, where I was responsible for organising the books and to help the children with their homework. I am a patient person and I love to read.
+
+=== END CASE grammar-en-219

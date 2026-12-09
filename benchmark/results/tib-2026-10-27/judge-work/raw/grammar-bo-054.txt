@@ -1,0 +1,39 @@
+grammar-bo-213 B,L,AJ 100 75 95 90 | fixed; needless honorific gnang for doctor's giving
+grammar-bo-213 E,I,K,V,Y,AC,AH,AL 0 100 100 60 | returned unchanged; ergative allomorph not fixed
+grammar-bo-213 F,AO 100 70 95 75 | fixed; inserted pa, sprad pa byung awkward
+grammar-bo-213 J 20 95 100 55 | changed to gis, still wrong after vowel
+grammar-bo-213 M 100 45 80 60 | fixed; humilific phul wrong for doctor giving to writer
+grammar-bo-213 N 100 40 80 45 | fixed; ending garbled to sprad gnang ba
+grammar-bo-213 O 100 40 80 55 | fixed; humilific phul ba wrong direction
+grammar-bo-213 S 0 75 100 40 | not fixed; dropped tsheg before shad after nga
+grammar-bo-213 W 0 30 70 20 | not fixed; nga la changed to ngas la, ungrammatical
+grammar-bo-213 Z 0 45 80 35 | not fixed; humilific phul wrong direction
+grammar-bo-213 AA 0 75 95 50 | not fixed; needless honorific gnang
+grammar-bo-213 AG 0 40 70 30 | not fixed; byung changed to byas, evidential shift
+grammar-bo-214 A 0 75 100 55 | not fixed; needless bzos to byas
+grammar-bo-214 C 20 30 50 20 | garbled khos mos, splits kho mo
+grammar-bo-214 D,F,G,N,O,P,V,AB,AK 0 100 100 60 | returned unchanged; missing ergative not added
+grammar-bo-214 M 10 40 60 25 | ergative put on kho, garbles kho mo
+grammar-bo-214 U 0 50 80 40 | not fixed; needless honorific gzim shag
+grammar-bo-214 X 30 10 20 30 | she changed to honorific he, verb bzhes changes meaning
+grammar-bo-214 Y 100 60 85 75 | fixed; needless honorific gzim shag for room
+grammar-bo-214 AL 100 85 100 80 | fixed; double shad added
+grammar-bo-215 B,P,AJ,AO 0 80 100 55 | concessive not fixed; optional ergative tshos added
+grammar-bo-215 C 0 70 90 45 | not fixed; needless honorific khong
+grammar-bo-215 D,I,M,N,Q,R,S,T,V,Y,Z,AF,AI,AM 0 100 100 60 | returned unchanged; concessive allomorph not fixed
+grammar-bo-215 E,K 0 30 60 25 | not fixed; garbled khos tsho
+grammar-bo-215 F 100 70 95 70 | fixed; verb rtses changed to rtsed
+grammar-bo-215 G 100 70 100 65 | fixed; optional ergative added, tsheg before shad dropped
+grammar-bo-215 H 0 30 70 20 | not fixed; ending garbled with gyis
+grammar-bo-215 J,AA 0 60 90 45 | not fixed; needless honorific khong tshos
+grammar-bo-215 U,AB,AK,AN 100 80 100 85 | fixed; optional ergative tshos added, acceptable but needless
+grammar-bo-215 W 0 75 100 50 | not fixed; shad inserted after concessive
+grammar-bo-215 X 100 25 60 35 | fixed; honorific khong, inserted phyir, verb rtsed
+grammar-bo-215 AC 100 70 100 65 | fixed; verb misspelled brtses
+grammar-bo-215 AH 100 75 100 70 | fixed; verb changed to present stem rtse
+grammar-bo-215 AL 0 70 95 40 | not fixed; verb changed to rtsed
+grammar-bo-216 A,D,F,J,O,P,Q,U,Y,Z,AB,AD,AF,AG,AJ 0 100 100 60 | returned unchanged; ergative allomorph not fixed
+grammar-bo-216 S 0 15 50 15 | not fixed; ngas la ungrammatical, zhal par non-word
+grammar-bo-216 T 100 60 90 65 | fixed; dropped song, double shad
+grammar-bo-216 AE 100 80 100 70 | fixed; dropped tsheg before shad after nga
+grammar-bo-216 AL 0 35 70 25 | not fixed; nga la changed to ngas la

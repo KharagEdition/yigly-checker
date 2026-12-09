@@ -4,12 +4,23 @@
 
     <!-- Permissions -->
     <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <!-- Online check before the rules-results upload: offline, the text is dropped, never queued. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Merged in by Firebase Analytics; Yigly never uses an advertising id (FEEDBACK-AND-TRACKING.md). -->
+    <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_AD_ID" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_ATTRIBUTION" tools:node="remove" />
+
+        <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
 
     <application
         android:name=".YiglyCheckerApplication"
-        android:allowBackup="true"
+        android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@drawable/ic_launcher"
@@ -18,6 +29,12 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.YiglyChecker"
         tools:targetApi="31">
+
+        <!-- Firebase Analytics starts off; Analytics turns it on only with the user's analytics
+             consent. It never collects the advertising id. -->
+        <meta-data android:name="firebase_analytics_collection_enabled" android:value="false" />
+        <meta-data android:name="google_analytics_adid_collection_enabled" android:value="false" />
+
 
         <!-- Main Activity -->
         <activity
@@ -29,6 +46,28 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- The Yigly keyboard (input method). Same APK, same sign-in and settings as the app. -->
+        <service
+            android:name=".keyboard.ime.YiglyInputMethodService"
+            android:label="@string/kb_ime_label"
+            android:permission="android.permission.BIND_INPUT_METHOD"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.view.InputMethod" />
+            </intent-filter>
+            <meta-data
+                android:name="android.view.im"
+                android:resource="@xml/method" />
+        </service>
+
+        <!-- The English rules (Harper, native) in their own process: harper-core keeps about 220 MB of
+             dictionaries for the life of a process, so this process is ended when the rules are released
+             (idle, low memory) and the app, keyboard and accessibility service never carry them. -->
+        <service
+            android:name=".assistant.rules.HarperService"
+            android:process=":english"
+            android:exported="false" />
 
         <!-- Accessibility Service -->
         <service

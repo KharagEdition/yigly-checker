@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Tibetan for the Yigly keyboard screens (values/strings_keyboard.xml).
+    Wording reused from Web/landing i18n messages and other values-bo files where the English is the
+    same; everything else is an AI draft. TODO(bo, native review): a native Tibetan speaker must
+    review each value before release. Keep the %1$s / %d placeholders. Android settings paths
+    (Settings › Accessibility …) stay in English because the phone shows them in English.
+-->
+<resources>
+    <string name="kb_setup_title">Yigly མཐེབ་གཞོང་།</string>
+    <string name="kb_home_card_on">Yigly མཐེབ་གཞོང་ཁ་ཕྱེ་ཡོད།</string>
+    <string name="kb_home_card_on_desc">ཉེར་སྤྱོད་གང་རུང་ནང་གྲོས་འགོ་དང་བཅས་བོད་ཡིག་དང་དབྱིན་ཡིག་འབྲི་བ་དང་ ✨ ལྷེ་མིག</string>
+    <string name="kb_home_card_off">Yigly མཐེབ་གཞོང་སྣོན།</string>
+    <string name="kb_home_card_off_desc">གྲོས་འགོ་དང་བཅས་བོད་ཡིག (ཚད་ལྡན་བཀོད་པའམ་ Wylie) དང་དབྱིན་ཡིག་འབྲི་བ་དང་། མཐེབ་གཞོང་གི་ ✨ ནས་ཡི་གེ་ཞིབ་བཤེར།</string>
+    <string name="kb_setup_section">མཐེབ་གཞོང་ཁ་ཕྱེ།</string>
+    <string name="kb_step_1">Settings › System › Languages &amp; input › On-screen keyboard ཁ་ཕྱེ་ནས་ Yigly ཁ་ཕྱེ།</string>
+    <string name="kb_step_2">ཡི་གེའི་ས་སྒོ་གང་རུང་ནང་མཐེབ་གཞོང་འདེམས་ས་ཁ་ཕྱེ་ནས་ Yigly འདེམས།</string>
+    <string name="kb_step_3">ཁྱེད་ཀྱི་ཡི་གེ་ཞིབ་བཤེར་དང་བསྐྱར་འབྲི། རང་བཞིན་དུ་བསྒྱུར། ཡིག་སྒྱུར་ཆེད་མཐེབ་གཞོང་ནང་གི་ ✨ ལ་མནན། འབྲི་བ་དང་གྲོས་འགོ་ཁྱེད་ཀྱི་ཁ་པར་ནང་ཁོ་ནར་སྡོད།</string>
+    <string name="kb_open_settings">Yigly ཁ་ཕྱེ།</string>
+    <string name="kb_choose_keyboard">མཐེབ་གཞོང་འདེམས།</string>
+    <string name="kb_status_enabled">ཁ་ཕྱེ་ཡོད།</string>
+    <string name="kb_status_selected">འདེམས་ཟིན།</string>
+    <string name="kb_status_not_yet">ད་དུང་མིན།</string>
+    <string name="kb_pill_section">Yigly ལྡིང་མཐེབ།</string>
+    <string name="kb_pill_step">Settings › Accessibility ནང་ Yigly ཁ་ཕྱེ། དེ་ནས་ཁྱེད་ཀྱིས་ཡི་གེ་འབྲི་དུས་རྟག་ཏུ་མཐེབ་གཞོང་གང་རུང་གི་འགྲམ་དུ་ (Yigly ཡི་མཐེབ་གཞོང་ཡང་ཚུད།) Yigly ལྡིང་མཐེབ་མངོན།</string>
+    <string name="kb_pill_on">ཁ་ཕྱེ།</string>
+    <string name="kb_pill_off">བཀག</string>
+    <string name="kb_pill_not_running">Settings ནང་ཁ་ཕྱེ་ཡོད་ཀྱང་ཁྱེད་ཀྱི་ཁ་པར་གྱིས་བཀག་འདུག Accessibility ནང་ Yigly བཀག་ནས་བསྐྱར་དུ་ཁ་ཕྱེ་བ་དང་། Yigly རྒྱབ་ལྗོངས་སུ་འཁོར་བར་ཆོག་མཆན་སྤྲོད། (Battery › Unrestricted)</string>
+    <string name="kb_pill_open">Accessibility ཁ་ཕྱེ།</string>
+    <string name="kb_try_section">འདིར་ཚོད་ལྟ་གནང་།</string>
+    <string name="kb_try_hint">Yigly ལ་བརྗེས་ནས་ཡི་གེ་འབྲིས། དེ་ནས་ཁྱེད་ཀྱི་ཡི་གེ་ཞིབ་བཤེར་ཆེད་ ✨ ལ་མནན།</string>
+    <string name="kb_settings_section">མཐེབ་གཞོང་སྒྲིག་འཇུག</string>
+    <string name="kb_setting_script">ཁ་ཕྱེ་དུས་ཀྱི་ཡི་གེ</string>
+    <string name="kb_script_tibetan">བོད་ཡིག</string>
+    <string name="kb_script_english">དབྱིན་ཡིག</string>
+    <string name="kb_setting_wylie">Wylie ནང་འཇུག</string>
+    <string name="kb_setting_wylie_desc">ལ་ཏིན་ཡི་གེས་བོད་ཡིག་འབྲི། (bkra shis → བཀྲ་ཤིས)</string>
+    <string name="kb_setting_autocorrect">རང་འགུལ་ཞུ་དག</string>
+    <string name="kb_setting_autocorrect_desc">བར་སྟོང་མནན་དུས་དབྱིན་ཡིག་དང་བོད་ཡིག་གི་ཡིག་ནོར་བཅོས།</string>
+    <string name="kb_setting_backspace_undo">Backspace ཡིས་རང་འགུལ་ཞུ་དག་ཕྱིར་ལྡོག</string>
+    <string name="kb_setting_backspace_undo_desc">བཅོས་མ་ཐག་ Backspace མནན་ན་ཁྱེད་ཀྱིས་བྲིས་པའི་ཚིག་སླར་གསོ།</string>
+    <string name="kb_setting_double_space">བར་སྟོང་གཉིས་ཀྱིས་མཇུག་ཚེག་འཇོག</string>
+    <string name="kb_setting_double_space_desc">དབྱིན་ཡིག ཚིག་གི་རྗེས་སུ་བར་སྟོང་གཉིས་མནན་ན་ “. ” འབྲི།</string>
+    <string name="kb_setting_auto_capitalize">ཚིག་དང་པོ་ཡིག་ཆེན་དུ་བསྒྱུར།</string>
+    <string name="kb_setting_auto_capitalize_desc">དབྱིན་ཡིག ཚིག་གྲུབ་རེ་རེའི་འགོ་ཡིག་ཆེན་གྱིས་འགོ་འཛུགས།</string>
+    <string name="kb_setting_sound">མཐེབ་སྒྲ།</string>
+    <string name="kb_setting_haptics">མཐེབ་འདར་འགུལ།</string>
+    <string name="kb_layout_section">བཀོད་པ།</string>
+    <string name="kb_setting_number_row">ཨང་གྲངས་ཕྲེང་།</string>
+    <string name="kb_setting_number_row_desc">ཡི་གེའི་སྟེང་དུ་རྟག་ཏུ་ 1–0 (བོད་ཡིག ༡–༠) སྟོན།</string>
+    <string name="kb_setting_height">མཐེབ་གཞོང་གི་མཐོ་ཚད།</string>
+    <string name="kb_size_section">ཆེ་ཆུང་།</string>
+    <string name="kb_size_preview_cd">ཆེ་ཆུང་འདིའི་མཐེབ་ཕྲེང་གཅིག་གི་སྔོན་ལྟ།</string>
+    <string name="kb_setting_height_landscape">འཕྲེད་ཕྱོགས་ཀྱི་མཐོ་ཚད།</string>
+    <string name="kb_setting_key_text">མཐེབ་ཡིག་གི་ཆེ་ཆུང་།</string>
+    <string name="kb_setting_borderless">མཐའ་ཐིག་མེད་པའི་མཐེབ།</string>
+    <string name="kb_setting_borderless_desc">ཡི་གེའི་མཐེབ་ལ་མཐའ་ཐིག་མི་འབྲི།</string>
+    <string name="kb_percent">བརྒྱ་ཆ་ %1$d</string>
+    <string name="kb_setting_key_preview">མཐེབ་སྔོན་ལྟ།</string>
+    <string name="kb_setting_key_preview_desc">ཁྱེད་ཀྱིས་མནན་པའི་མཐེབ་ཀྱི་སྟེང་དུ་ཡི་གེ་ཆེ་བ་སྟོན།</string>
+    <string name="kb_setting_clipboard">འདྲ་བཤུས་ལོ་རྒྱུས།</string>
+    <string name="kb_setting_clipboard_desc">ཁྱེད་ཀྱིས་འདྲ་བཤུས་བྱས་པ་སྦྱར་ཆེད་མཐེབ་གཞོང་ནང་གི་ 📋 ལ་མནན། ཁ་པར་འདི་ཁོ་ནར་ཉར། བཀག་ན་ཐོ་གཙང་སེལ་བྱེད།</string>
+    <string name="kb_setting_clipboard_keep">འདྲ་བཤུས་ཉར་ཡུན།</string>
+    <string name="kb_clipboard_keep_hour">ཆུ་ཚོད་ ༡</string>
+    <string name="kb_clipboard_keep_day">ཉིན་ ༡</string>
+    <string name="kb_clipboard_keep_forever">མ་བསུབ་བར་དུ།</string>
+    <string name="kb_clipboard_keep_forever_warning">ཁྱེད་ཀྱིས་འདྲ་བཤུས་བྱས་སའི་ཉེར་སྤྱོད་ཀྱིས་སྒེར་དུ་རྟགས་མ་བཀོད་ན་འདྲ་བཤུས་བྱས་པའི་གསང་གྲངས་དང་ཨང་གྲངས་ཀྱང་ཉར། ཁྱེད་རང་གིས་སུབ་པའམ་ཆུ་ཚོད་ ༡ འདེམས།</string>
+    <string name="kb_setting_clipboard_limit">ཉར་གྲངས།</string>
+    <string name="kb_clipboard_clear_all">ཡོངས་རྫོགས་གཙང་སེལ།</string>
+    <string name="kb_clipboard_clear_all_title">འདྲ་བཤུས་ཐོ་གཙང་སེལ་བྱེད་དམ།</string>
+    <string name="kb_clipboard_clear_all_desc">གཟེར་མ་བཏབ་པ་ཚུད་པའི་འདྲ་བཤུས་ཡོངས་རྫོགས་ཁ་པར་འདི་ནས་བསུབ་རྒྱུ་ཡིན།</string>
+    <string name="kb_private_field">གསང་ཚིག་དང་སྒེར་གྱི་ས་སྒོའི་ནང་ Yigly བཀག་ཡོད། འདི་ནས་ཅི་ཡང་མི་ཀློག་མི་གཏོང་།</string>
+    <string name="kb_sign_in_first">Yigly Checker ཉེར་སྤྱོད་ཁ་ཕྱེ་ནས་ནང་འཛུལ་གནང་། མཐེབ་གཞོང་གིས་ཐོ་ཁོངས་གཅིག་པ་བེད་སྤྱོད་བྱེད།</string>
+
+    <!-- Hard-coded in Kotlin until 2026-11-30. AI draft, TODO(bo, native review). -->
+    <string name="kb_clipboard_title">འདྲ་བཤུས་སྒམ།</string>
+    <string name="kb_clipboard_clear">གཙང་སེལ།</string>
+    <string name="kb_clipboard_empty">ཉེར་སྤྱོད་གང་རུང་ནང་ཡི་གེ་འདྲ་བཤུས་བྱས་ན་ཆུ་ཚོད་གཅིག་རིང་འདིར་མངོན། ཉར་འདོད་ན་གཟེར་མ་འདེབས།</string>
+    <string name="kb_clipboard_empty_day">ཉེར་སྤྱོད་གང་རུང་ནང་ཡི་གེ་འདྲ་བཤུས་བྱས་ན་ཉིན་གཅིག་རིང་འདིར་མངོན། ཉར་འདོད་ན་གཟེར་མ་འདེབས།</string>
+    <string name="kb_clipboard_empty_forever">ཉེར་སྤྱོད་གང་རུང་ནང་ཡི་གེ་འདྲ་བཤུས་བྱས་ན་ཁྱེད་ཀྱིས་མ་བསུབ་བར་དུ་འདིར་མངོན།</string>
+    <string name="kb_clipboard_off">འདྲ་བཤུས་ལོ་རྒྱུས་བཀག་ཡོད། Yigly › མཐེབ་གཞོང་སྒྲིག་འཇུག་ནང་ཁ་ཕྱེ།</string>
+    <string name="kb_cd_delete">སུབ།</string>
+    <string name="kb_cd_paste">%1$s སྦྱར།</string>
+    <string name="kb_cd_pin">གཟེར་མ་འདེབས།</string>
+    <string name="kb_cd_unpin">གཟེར་མ་འདོན།</string>
+    <string name="kb_cd_remove">འདོར།</string>
+    <string name="kb_emoji_skin_tone">པགས་མདོག</string>
+    <string name="kb_emoji_recent_empty">ཁྱེད་ཀྱིས་བེད་སྤྱོད་བྱས་པའི་ Emoji འདིར་མངོན།</string>
+    <string name="kb_cd_back_to_keyboard">མཐེབ་གཞོང་ལ་ཕྱིར་ལོག</string>
+    <string name="kb_cd_assistant">Yigly རོགས་པ།</string>
+    <string name="kb_cd_undo_ai">ལག་རོགས་པས་བཟོས་པའི་འགྱུར་བ་ཕྱིར་ལྡོག</string>
+    <string name="kb_cd_voice">སྐད་ཀྱིས་ཡི་གེ་འབྲི།</string>
+    <string name="kb_ai_buttons_title">AI མཐེབ།</string>
+    <string name="kb_ai_buttons_desc">མཐེབ་གཞོང་གི་གྲོས་འགོའི་ཐིག་ཁྲམ་ནང་བྱ་བ་གང་འཇོག་དགོས་དང་དེའི་གོ་རིམ་འདེམས། གོ་རིམ་དེ་ཉིད་ ✨ ངོས་ལེབ་ཀྱི་ཐོག་མར་ཡོད།</string>
+    <string name="kb_ai_buttons_in_bar">ཐིག་ཁྲམ་ནང་།</string>
+    <string name="kb_ai_buttons_more">བྱ་བ་གཞན།</string>
+    <string name="kb_ai_buttons_none">མཐེབ་མེད། ཐིག་ཁྲམ་ནང་ཚིག་ཁོ་ན་མངོན། ལག་རོགས་ཆེད་ ✨ ལ་མནན།</string>
+    <string name="kb_ai_buttons_off">མེད།</string>
+    <string name="kb_ai_buttons_limit">ཐིག་ཁྲམ་ནང་ཆེས་མང་ %1$d འཇོག་ཐུབ། གཞན་ཞིག་སྣོན་ན་གཅིག་ཕྱིར་འཐེན།</string>
+    <string name="kb_ai_buttons_privacy">མཐེབ་ཀྱིས་ ✨ ངོས་ལེབ་ཁ་ཕྱེ་ནས་ས་སྒོ་འདིའི་ཡི་གེའི་ཐོག་བྱ་བ་དེ་འགོ་འཛུགས། ཁྱེད་ཀྱིས་མ་མནན་གོང་ཅི་ཡང་མི་གཏོང་། གསང་གྲངས་དང་སྒེར་གྱི་ས་སྒོར་མཐེབ་དེ་དག་ནམ་ཡང་མི་མངོན།</string>
+    <string name="kb_cd_add_button">%1$s སྣོན།</string>
+    <string name="kb_cd_remove_button">%1$s ཕྱིར་འཐེན།</string>
+    <string name="kb_cd_drag">གོ་རིམ་བསྒྱུར་ཆེད་འཐེན།</string>
+    <string name="kb_cd_move_up">གོང་དུ་སྤོ།</string>
+    <string name="kb_cd_move_down">འོག་ཏུ་སྤོ།</string>
+    <string name="kb_cd_emoji">Emoji</string>
+</resources>

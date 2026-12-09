@@ -1,0 +1,15 @@
+{
+  "taken_at": "2026-11-06T16:59:40.061Z",
+  "models": {
+    "melong-2.5": {
+      "source": "models.json list price (vendor)",
+      "price_in": null,
+      "price_out": null
+    },
+    "melong-2.8": {
+      "source": "models.json list price (vendor)",
+      "price_in": null,
+      "price_out": null
+    }
+  }
+}

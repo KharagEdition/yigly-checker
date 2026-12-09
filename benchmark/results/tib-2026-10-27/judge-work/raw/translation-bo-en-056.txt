@@ -1,0 +1,126 @@
+translation-bo-en-166 A 70 85 90 | frost rendered snow; added "very" and "forests"; ninth month fine
+translation-bo-en-166 B 45 70 85 | "Longbar" name calque; frost became grapes ripening
+translation-bo-en-166 C 85 95 100 | frost rendered as snow, otherwise good
+translation-bo-en-166 D 85 95 100 | frost rendered as snow, otherwise good
+translation-bo-en-166 E 65 80 95 | fields as subject, herders move "to fields"; frost as snow
+translation-bo-en-166 F 85 95 100 | frost rendered as snow, otherwise good
+translation-bo-en-166 G 25 70 80 | short summer lost, crops invented, frost negated
+translation-bo-en-166 H 85 95 100 | frost rendered as snow, otherwise good
+translation-bo-en-166 I 75 92 100 | "lunar month" wrong for Western months; frost as snow
+translation-bo-en-166 J 0 40 30 | unrelated text
+translation-bo-en-166 K 98 97 100 | clean, frost correct
+translation-bo-en-166 L 40 85 95 | courtyard small, nomads dropped; frost as snow
+translation-bo-en-166 M 30 75 90 | invented wheat fields, winter pastures, lunar months
+translation-bo-en-166 N 92 95 100 | "autumn" added to frost; country for valley ok
+translation-bo-en-166 O 85 97 100 | frost rendered as snow
+translation-bo-en-166 P 85 97 100 | frost rendered as snow
+translation-bo-en-166 Q 85 95 100 | frost rendered as snow
+translation-bo-en-166 R 83 92 100 | frost as snow; slightly clunky opening
+translation-bo-en-166 S 10 70 80 | mostly unrelated content
+translation-bo-en-166 T 98 97 100 | clean
+translation-bo-en-166 U 55 85 95 | nomads moving lost, frost became cold setting in
+translation-bo-en-166 V 83 93 100 | frost rendered as snow
+translation-bo-en-166 W 83 90 100 | "seventh month" literal; frost as snow
+translation-bo-en-166 X 98 95 100 | clean, minor missing commas
+translation-bo-en-166 Y 0 30 30 | unrelated garbled text
+translation-bo-en-166 Z 85 95 100 | frost rendered as snow
+translation-bo-en-166 AA 100 98 100 | clean
+translation-bo-en-166 AB 85 95 100 | frost rendered as snow
+translation-bo-en-166 AC 98 97 100 | clean
+translation-bo-en-166 AD 85 95 100 | frost rendered as snow
+translation-bo-en-166 AE 82 92 100 | literal month numbering; frost as snow
+translation-bo-en-166 AF 85 93 100 | frost rendered as snow; country for valley
+translation-bo-en-166 AG 0 50 30 | unrelated text
+translation-bo-en-166 AH 85 95 100 | frost rendered as snow
+translation-bo-en-166 AI 78 95 100 | "first" dropped, frost as snow, higher pastures
+translation-bo-en-166 AJ 82 92 100 | literal month numbering; frost as snow
+translation-bo-en-166 AK 75 82 95 | "Lungpa" left untranslated; frost as snow
+translation-bo-en-166 AL 85 88 100 | frost as snow; bracketed months clunky
+translation-bo-en-166 AM 83 95 100 | literal months; frost as snow
+translation-bo-en-166 AN 100 97 100 | clean
+translation-bo-en-166 AO 90 70 100 | "outer seventh month" calque
+translation-bo-en-166 AP 82 93 100 | literal months; frost as snow
+translation-bo-en-167 A 95 92 100 | "roofs of houses next door" slightly loose
+translation-bo-en-167 B 92 95 100 | "feel" for hear
+translation-bo-en-167 C 5 50 40 | mostly wrong content
+translation-bo-en-167 D 100 88 100 | "neighbor's roof metal sheets" awkward
+translation-bo-en-167 E 100 97 100 | clean
+translation-bo-en-167 F 75 92 100 | "this evening" wrong; tree only bent
+translation-bo-en-167 G 92 95 100 | "hear about" slight shift
+translation-bo-en-167 H 82 82 100 | opening question mistranslated and awkward
+translation-bo-en-167 I 100 97 100 | clean
+translation-bo-en-167 J 95 85 100 | "roof tin sheets" awkward; uprooted ok
+translation-bo-en-167 K 93 95 100 | "hear about" slight shift
+translation-bo-en-167 L 98 85 100 | "roof iron sheets" awkward
+translation-bo-en-167 M 75 92 100 | opening question wrong ("die down")
+translation-bo-en-167 N 82 85 100 | opening question wrong ("pass")
+translation-bo-en-167 O 70 85 100 | trees plural, iron wire flew down
+translation-bo-en-167 P 30 75 90 | burned pillar, east wind invented
+translation-bo-en-167 Q 85 88 100 | tree trunk merely bent over
+translation-bo-en-167 R 100 97 100 | clean
+translation-bo-en-167 S 97 92 100 | clean, "roof sheets" vague
+translation-bo-en-167 T 0 45 30 | unrelated text
+translation-bo-en-167 U 100 93 100 | clean
+translation-bo-en-167 V 0 30 30 | unrelated text
+translation-bo-en-167 W 35 85 90 | fence and roof tiles invented, question lost
+translation-bo-en-167 X 100 95 100 | clean
+translation-bo-en-167 Y 0 25 20 | unrelated garbled text
+translation-bo-en-167 Z 100 97 100 | clean
+translation-bo-en-167 AA 100 95 100 | clean
+translation-bo-en-167 AB 80 88 100 | "this morning and evening" wrong
+translation-bo-en-167 AC 95 95 100 | "feel" for hear
+translation-bo-en-167 AD 95 97 100 | "feel" for hear
+translation-bo-en-167 AE 5 75 50 | unrelated new-year content
+translation-bo-en-167 AF 97 85 100 | "roof tin" awkward
+translation-bo-en-167 AG 98 88 100 | "roofing sheets on the roof" redundant
+translation-bo-en-167 AH 75 70 95 | "Mendang Gong" untranslated; run-on sentence
+translation-bo-en-167 AI 100 95 100 | clean
+translation-bo-en-167 AJ 95 93 100 | "feel" for hear
+translation-bo-en-167 AK 100 95 100 | clean
+translation-bo-en-167 AL 95 93 100 | "feel" for hear
+translation-bo-en-167 AM 95 93 100 | "hear about"; roof sheets vague
+translation-bo-en-167 AN 98 95 100 | clean
+translation-bo-en-167 AO 50 90 95 | tree caught fire; last night and neighbor dropped
+translation-bo-en-167 AP 95 93 100 | "feel" for hear
+translation-bo-en-168 A 50 75 90 | barley lost, "dry again", rain brought to temple
+translation-bo-en-168 B 75 92 100 | fields not barley, fully dried, "decades" added
+translation-bo-en-168 C 80 85 100 | land not barley; one long run-on sentence
+translation-bo-en-168 D 72 75 100 | stream clause mistranslated; monks added
+translation-bo-en-168 E 75 92 100 | land not barley; streams fully dried
+translation-bo-en-168 F 88 97 100 | crops for barley
+translation-bo-en-168 G 100 95 100 | clean
+translation-bo-en-168 H 97 97 100 | clean
+translation-bo-en-168 I 92 97 100 | streams fully dried, not nearly
+translation-bo-en-168 J 0 50 30 | unrelated text
+translation-bo-en-168 K 78 93 100 | grass not barley; fully dried
+translation-bo-en-168 L 97 95 100 | clean
+translation-bo-en-168 M 100 95 100 | clean
+translation-bo-en-168 N 100 88 100 | "nearly drying up" awkward
+translation-bo-en-168 O 100 97 100 | clean
+translation-bo-en-168 P 80 95 100 | land not barley; temple for monastery
+translation-bo-en-168 Q 100 98 100 | clean
+translation-bo-en-168 R 92 95 100 | streams fully dried
+translation-bo-en-168 S 88 85 100 | "cracking" added; never...in many years awkward
+translation-bo-en-168 T 100 95 100 | clean
+translation-bo-en-168 U 0 50 30 | unrelated text
+translation-bo-en-168 V 0 20 20 | garbled, unrelated
+translation-bo-en-168 W 88 95 100 | grass not barley
+translation-bo-en-168 X 100 95 100 | clean
+translation-bo-en-168 Y 100 88 100 | "never ... in many years" awkward
+translation-bo-en-168 Z 5 50 40 | mostly wrong content
+translation-bo-en-168 AA 100 97 100 | clean
+translation-bo-en-168 AB 55 90 100 | barley and streams replaced by heat and channels
+translation-bo-en-168 AC 98 95 100 | clean, "we" for impersonal
+translation-bo-en-168 AD 100 97 100 | clean
+translation-bo-en-168 AE 100 95 100 | clean
+translation-bo-en-168 AF 10 60 60 | mostly wrong content
+translation-bo-en-168 AG 100 95 100 | clean
+translation-bo-en-168 AH 100 98 100 | clean
+translation-bo-en-168 AI 90 95 100 | fields not barley
+translation-bo-en-168 AJ 78 90 100 | "everything" for barley; fully dried
+translation-bo-en-168 AK 50 88 100 | "yesterday" wrong; barley lost; exaggerated
+translation-bo-en-168 AL 35 75 95 | "second month" wrong; elders' remark changed
+translation-bo-en-168 AM 92 95 100 | streams fully dried
+translation-bo-en-168 AN 90 93 100 | fields not barley
+translation-bo-en-168 AO 82 82 100 | grass not barley; "dry and scarce" awkward
+translation-bo-en-168 AP 90 95 100 | streams fully dried; "we"
