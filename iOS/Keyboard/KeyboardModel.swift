@@ -19,6 +19,8 @@ protocol KeyboardHost: AnyObject {
     func playHaptic()
     /// Opens the app on Settings, where the keyboard's options are (the bar's ⚙ button).
     func openSettings()
+    /// Opens the app on the Account tab, where the plan is (the assistant's Upgrade).
+    func openAccount()
     /// Text copied since the last call, or nil (nothing new, not text, or marked concealed by a
     /// password manager). Reading the pasteboard needs Full Access.
     func newlyCopiedText() -> String?
@@ -444,6 +446,11 @@ final class KeyboardModel: ObservableObject {
     /// The bar's ⚙ button.
     func openSettings() {
         host?.openSettings()
+    }
+
+    /// The assistant's Upgrade: the app's Account tab (never a website payment page).
+    func openAccount() {
+        host?.openAccount()
     }
 
     func choose(_ suggestion: Suggestion) {

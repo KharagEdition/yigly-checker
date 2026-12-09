@@ -25,9 +25,10 @@ public enum AppConfig {
         return url
     }
 
-    /// The website. Upgrade / Compare plans open its pricing until in-app payments exist.
+    /// The website. The app never links to its pricing or any payment page: Apple's rules (App Review
+    /// Guideline 3.1.1 / 3.1.3) forbid steering people to buy outside the app, and payments are off in
+    /// the app for now (Tashi, 2026-12-09). Upgrade opens the Account tab instead.
     public static let websiteURL = URL(string: "https://yiglychecker.kharagedition.com/")!
-    public static let pricingURL = URL(string: "https://yiglychecker.kharagedition.com/#pricing")!
 
     /// The one support address, everywhere in the app (audit DES-11). Data export still goes
     /// to it by email; account deletion is in the app (`DELETE /v1/user`).

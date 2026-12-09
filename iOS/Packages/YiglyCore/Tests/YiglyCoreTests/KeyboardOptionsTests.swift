@@ -233,6 +233,14 @@ final class AppDeepLinkTests: XCTestCase {
         XCTAssertEqual(AppDeepLink(url: url), .keyboardSettings)
     }
 
+    /// The keyboard's Upgrade opens the app's Account tab, never a website payment page.
+    func testAccountLinkRoundTrips() {
+        let url = AppDeepLink.account.url
+        XCTAssertEqual(url.absoluteString, "yiglychecker://account")
+        XCTAssertEqual(AppDeepLink(url: url), .account)
+        XCTAssertNil(url.fragment)
+    }
+
     func testOtherURLsAreNotAppLinks() {
         XCTAssertNil(AppDeepLink(url: URL(string: "com.googleusercontent.apps.123:/oauth2redirect")!))
         XCTAssertNil(AppDeepLink(url: URL(string: "yiglychecker://unknown")!))

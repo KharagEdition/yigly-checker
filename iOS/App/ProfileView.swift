@@ -164,7 +164,6 @@ private struct PlanBadge: View {
 
 private struct PlanSection: View {
     @ObservedObject var model: ProfileModel
-    @Environment(\.openURL) private var openURL
     @State private var showPlans = false
 
     var body: some View {
@@ -182,7 +181,9 @@ private struct PlanSection: View {
                         .buttonStyle(SecondaryButtonStyle())
                         .padding(.top, 16)
                 }
-                if !plan.actions.isEmpty {
+                // Upgrade / Compare plans only with in-app purchases on; otherwise the cards above show
+                // the plan and nothing links to a payment page (no website pricing: Apple's steering rule).
+                if AppConfig.inAppPurchasesEnabled && !plan.actions.isEmpty {
                     HStack(spacing: 8) {
                         ForEach(plan.actions, id: \.self) { action in
                             switch action {
@@ -208,15 +209,10 @@ private struct PlanSection: View {
         }
     }
 
-    /// The in-app price page (StoreKit) once `AppConfig.inAppPurchasesEnabled`; until then the
-    /// website's pricing, as before. `paywall_viewed` keeps its trigger either way.
+    /// The in-app price page (StoreKit); shown only when `AppConfig.inAppPurchasesEnabled`.
     private func openPricing() {
         Analytics.shared.track(.paywallViewed, ["trigger": "menu"], screen: "profile")
-        if AppConfig.inAppPurchasesEnabled {
-            showPlans = true
-        } else {
-            openURL(AppConfig.pricingURL)
-        }
+        showPlans = true
     }
 }
 

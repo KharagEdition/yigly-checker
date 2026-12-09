@@ -224,8 +224,6 @@ final class LocalizationParityTests: XCTestCase {
     func testWebsiteLinksPointAtYiglyChecker() {
         XCTAssertEqual(AppConfig.websiteURL.scheme, "https")
         XCTAssertEqual(AppConfig.websiteURL.host, "yiglychecker.kharagedition.com")
-        XCTAssertEqual(AppConfig.pricingURL.host, "yiglychecker.kharagedition.com")
-        XCTAssertEqual(AppConfig.pricingURL.fragment, "pricing")
         XCTAssertEqual(AppConfig.termsURL.host, "kharagedition.github.io")
         XCTAssertEqual(AppConfig.privacyURL.host, "kharagedition.github.io")
     }
