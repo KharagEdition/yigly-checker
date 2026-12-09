@@ -6,7 +6,7 @@ import YiglyCore
 /// `PlanSummary` (Free / Starter / Premium, words, characters per check).
 ///
 /// Upgrade / Compare plans open the in-app price page (`PlansView`, StoreKit 2) when
-/// `AppConfig.inAppPurchasesEnabled`, and the website's pricing until then (the flag stays off
+/// `AppConfig.inAppPurchasesEnabled`; until then they are hidden and nothing links to a payment page (the flag stays off
 /// until App Store Connect products and `/v1/billing/apple/verify` exist).
 struct AccountView: View {
     @EnvironmentObject private var session: SessionModel

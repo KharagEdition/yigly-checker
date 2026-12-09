@@ -6,7 +6,7 @@ import YiglyCore
 struct EditorAssistantSheet: View {
     @ObservedObject var assistant: EditorAssistant
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.openURL) private var openURL
+    @EnvironmentObject private var router: AppRouter
 
     var body: some View {
         NavigationStack {
@@ -40,7 +40,11 @@ struct EditorAssistantSheet: View {
         .onDisappear { assistant.close() }
     }
 
-    private func upgrade() { openURL(AppConfig.pricingURL) }
+    /// Upgrade opens the Account tab, which shows the plan (never a website payment page).
+    private func upgrade() {
+        dismiss()
+        router.open(.account)
+    }
 }
 
 // MARK: - Check

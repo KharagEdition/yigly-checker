@@ -5,12 +5,15 @@ import Foundation
 public enum AppDeepLink: Equatable, Sendable {
     /// Settings, where the keyboard's options are.
     case keyboardSettings
+    /// The Account tab, where the plan is shown (the keyboard's Upgrade). Never a website payment page.
+    case account
 
     public static let scheme = "yiglychecker"
 
     public var url: URL {
         switch self {
         case .keyboardSettings: return URL(string: "\(Self.scheme)://keyboard-settings")!
+        case .account: return URL(string: "\(Self.scheme)://account")!
         }
     }
 
@@ -19,6 +22,7 @@ public enum AppDeepLink: Equatable, Sendable {
         guard url.scheme?.lowercased() == Self.scheme else { return nil }
         switch url.host?.lowercased() {
         case "keyboard-settings": self = .keyboardSettings
+        case "account": self = .account
         default: return nil
         }
     }

@@ -286,7 +286,16 @@ final class KeyboardViewController: UIInputViewController, KeyboardHost {
     /// `UIApplication` in the responder chain and calls `openURL:options:completionHandler:` through
     /// the Objective-C runtime. Does nothing if that method is missing.
     func openSettings() {
-        let url = AppDeepLink.keyboardSettings.url
+        openApp(.keyboardSettings)
+    }
+
+    /// Opens the app on the Account tab (the assistant's Upgrade), the same way as `openSettings()`.
+    func openAccount() {
+        openApp(.account)
+    }
+
+    private func openApp(_ link: AppDeepLink) {
+        let url = link.url
         let selector = NSSelectorFromString("openURL:options:completionHandler:")
         var responder: UIResponder? = self
         while let current = responder {

@@ -1737,3 +1737,10 @@
 
 /* Plan card, intro paid every period: intro price, a month / a year, how long */
 "%1$@ %2$@ for the first %3$@" = "ཐོག་མའི་ %3$@ རིང་ %2$@ %1$@";
+
+/* Account › Plan & usage: what Premium includes, plain text while the app sells nothing (no price, link or call to buy). */
+"Premium includes" = "Premium ནང་ཡོད་པ།";
+"Up to 25,000 AI words every 5 hours" = "ཆུ་ཚོད་ 5 རེར་ AI ཚིག་ 25,000 བར།";
+"Humanize, including My voice" = "རང་བཞིན་དུ་བསྒྱུར། ངའི་སྐད་ཚུགས་བཅས།";
+"Up to 5,000 characters per check" = "ཐེངས་རེར་ཡིག་འབྲུ་ 5,000 བར།";
+"Keep up to 50,000 of your own words in your dictionary" = "ཁྱེད་རང་གི་ཚིག་ 50,000 བར་ཚིག་མཛོད་དུ་ཉར།";

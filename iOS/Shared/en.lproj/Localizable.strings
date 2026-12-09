@@ -1734,3 +1734,10 @@
 
 /* Plan card, intro paid every period: intro price, a month / a year, how long */
 "%1$@ %2$@ for the first %3$@" = "%1$@ %2$@ for the first %3$@";
+
+/* Account › Plan & usage: what Premium includes, plain text while the app sells nothing (no price, link or call to buy). */
+"Premium includes" = "Premium includes";
+"Up to 25,000 AI words every 5 hours" = "Up to 25,000 AI words every 5 hours";
+"Humanize, including My voice" = "Humanize, including My voice";
+"Up to 5,000 characters per check" = "Up to 5,000 characters per check";
+"Keep up to 50,000 of your own words in your dictionary" = "Keep up to 50,000 of your own words in your dictionary";

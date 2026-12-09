@@ -6,8 +6,8 @@ config vars and the App Store Connect steps) is in
 
 ## The app side (built, behind a flag)
 
-- `AppConfig.inAppPurchasesEnabled` (YiglyCore) is **false**. While false, Upgrade / Compare plans open
-  the website's pricing and `PurchaseManager.start` returns at once (no StoreKit listener, nothing sent).
+- `AppConfig.inAppPurchasesEnabled` (YiglyCore) is **false**. While false, Upgrade / Compare plans are hidden
+  (no website pricing link: Apple's steering rule) and `PurchaseManager.start` returns at once (no StoreKit listener, nothing sent).
 - Price page: `App/Plans/PlansView.swift` — Yearly and Monthly cards from the App Store's own prices
   (yearly price is the headline; per month rounded up; "Save N%" only when real; intro offer or free
   trial only when StoreKit says the Apple ID is eligible), the billing line, Terms · Terms of Use

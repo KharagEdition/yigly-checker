@@ -52,6 +52,7 @@ struct KeyboardRootView: View {
             Group {
                 if model.showingAssistant {
                     AssistantPanel(assistant: assistant)
+                        .environment(\.openYiglyAccount, model.openAccount)
                 } else if model.showingClipboard {
                     ClipboardPage(model: model)
                 } else if model.showingEmoji {

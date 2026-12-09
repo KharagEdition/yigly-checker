@@ -42,6 +42,7 @@ final class AppRouter: ObservableObject {
     func open(_ link: AppDeepLink) {
         switch link {
         case .keyboardSettings: tab = .settings
+        case .account: tab = .account
         }
     }
 }
