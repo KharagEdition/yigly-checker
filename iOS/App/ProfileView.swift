@@ -165,6 +165,7 @@ private struct PlanBadge: View {
 private struct PlanSection: View {
     @ObservedObject var model: ProfileModel
     @Environment(\.openURL) private var openURL
+    @State private var showPlans = false
 
     var body: some View {
         Card {
@@ -196,12 +197,20 @@ private struct PlanSection: View {
                     .foregroundColor(Palette.ink3)
             }
         }
+        .navigationDestination(isPresented: $showPlans) {
+            PlansView(hasPremium: model.plan?.plan == .premium)
+        }
     }
 
-    /// Plans are on the website until in-app payments exist; that page is the paywall.
+    /// The in-app price page (StoreKit) once `AppConfig.inAppPurchasesEnabled`; until then the
+    /// website's pricing, as before. `paywall_viewed` keeps its trigger either way.
     private func openPricing() {
         Analytics.shared.track(.paywallViewed, ["trigger": "menu"], screen: "profile")
-        openURL(AppConfig.pricingURL)
+        if AppConfig.inAppPurchasesEnabled {
+            showPlans = true
+        } else {
+            openURL(AppConfig.pricingURL)
+        }
     }
 }
 

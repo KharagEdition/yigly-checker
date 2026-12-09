@@ -41,7 +41,7 @@ Legend:
 | Personal dictionary | ✅ Was hidden under "Language and theme". 🛠 Now its own **Settings › App › Your dictionary** screen | ✅ Settings › App › Your dictionary | ✅ Add, search, remove, count n / 1000, sync | 🛠 Android now uses the Settings card style, Ink "Add" button | — |
 | Plan & usage, Upgrade, Compare plans | ✅ Stat cards; Upgrade opens the website `#pricing` | ✅ Same | ✅ | ✅ | — |
 | Usage on Home | ✅ Usage row | ❌ | — | — | Covered by F1 |
-| In-app purchase | ❌ (website) | Dormant StoreKit code, not started | ✅ (both use the website) | — | — |
+| In-app purchase + invite card | Price page with Google Play Billing (#437) and invite card (#440), open PRs | Price page with StoreKit 2 (`App/Plans/PlansView.swift`) and invite card, behind `AppConfig.inAppPurchasesEnabled` = false (2026-12-09, uncompiled until a Mac build) | ≈ same page, rules in YiglyCore `PlanOffers` (tested on Linux) | — | ⏭ turn the iOS flag on after App Store Connect products + `/v1/billing/apple/verify` (docs/billing/APP-STORE-BILLING.md); iOS invite link is the server's Play link (server should return an App Store link for iOS) |
 | "Get Yigly on your computer" card (Copy link, Share; Windows) | ✅ Settings, under Account (2026-12-07, H4) | ❌ | ❌ iOS | — | ⏭ iOS: same card in Settings with `ShareLink` and `UIPasteboard`; same strings (`cc_*`) |
 | Feedback: 👍 / 👎, Wrong suggestion, Report a problem | ✅ | ✅ | ✅ Same topic chips (Grammar, Rewrite, Humanize, Translate, Write, Keyboard, Something else) | ✅ | — |
 | Help: contact, website, privacy, terms | ✅ Help and feedback screen | ✅ Settings › About | ✅ | 🛠 Android Help moved from the old blue style to the Settings style. Email subject is now "Yigly Checker for Android" (iOS: "… for iOS") | — |
