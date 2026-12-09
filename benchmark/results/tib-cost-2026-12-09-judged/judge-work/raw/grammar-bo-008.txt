@@ -1,0 +1,25 @@
+grammar-bo-141 A,B,C,F,G,H,I,J,K,L,M,N,O,P,Q,R,T,U,V,W,X,Y,Z,AB,AC,AD,AF,AG,AH,AI,AJ,AK,AM,AN,AO,AP,AQ,AR,AS,AT,AU,AW 75 100 100 80 | ergative fixed; kept བྲིས where key wants བྱས (arguably acceptable)
+grammar-bo-141 D,E,S,AA,AE,AL,AV 0 100 100 30 | returned input unchanged; missing ergative left
+grammar-bo-142 B,AB 100 60 90 90 | tsheg fixed but needlessly rewrote ཨ་ཕས as ཨ་ཕ་ལགས་ཀྱིས
+grammar-bo-142 AA,AH 100 30 80 50 | tsheg fixed but replaced ཨ་ཕས with ཨ་ཕ་ལགས, dropping the ergative
+grammar-bo-145 A,B,C,D,E,F,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,AA,AC,AD,AE,AF,AG,AH,AJ,AK,AM,AN,AO,AP,AQ,AR,AS,AT,AU,AV,AW 75 100 100 80 | tsheg fixed; གི after vowel not changed to ཡི
+grammar-bo-145 G,AB,AI,AL 50 60 75 55 | tsheg fixed; གི left and ཡིན wrongly changed to ཡོད for first-person intent
+grammar-bo-146 K,R,AJ,AK 100 75 100 90 | honorific fixed; needlessly dropped ལ after ནང
+grammar-bo-147 B,G,I,J,M,N,O,P,V,Z,AC,AS,AU,AW 95 90 100 95 | valid alternative: ལ for time instead of སུ
+grammar-bo-147 C,Q,AD,AO 100 60 80 70 | la-don fixed but ཡིན changed to ཡོད, wrong for first-person intent
+grammar-bo-147 E,AK 95 85 100 95 | valid alternative ordinal clock time བཅུ་གཉིས་པར
+grammar-bo-148 A,S,AI,AJ 100 85 100 95 | honorific fixed; added པར quotative, valid
+grammar-bo-148 H,M 95 75 100 80 | honorific fixed; added པ before གསུངས, slightly unnatural
+grammar-bo-148 R,W 100 85 100 95 | honorific fixed; added ཅེས quotative, valid
+grammar-bo-149 L,AU 100 60 100 90 | honorific fixed; needlessly added གི and changed བདེ་པོ to བདེ་བ
+grammar-bo-151 C,T 50 75 90 60 | merged to ཕྲུག instead of ཕྲུ་གུ; changed the word
+grammar-bo-151 I,AN 10 25 50 20 | garbled to ཕྲུག་ཏུ, adds a wrong particle
+grammar-bo-152 B,K 100 65 100 80 | la-don fixed; needless ergative ཚོས added on progressive play
+grammar-bo-152 M,T 100 70 100 90 | la-don fixed; needlessly changed རྩེ་གི to རྩེ་བཞིན
+grammar-bo-152 AN,AO 75 75 100 85 | dropped the particle instead of fixing it; acceptable but not the fix
+grammar-bo-153 D,F,G,K 100 40 90 55 | la-don fixed; added wrong ergative ཁོས on intransitive སླེབས
+grammar-bo-153 U,V,AE,AM 100 30 80 50 | la-don fixed; wrongly made ཁོ's arrival honorific ཕེབས
+grammar-bo-155 J,AF 60 50 60 80 | replaced school with སློབ་གླིང (institute); meaning shifted
+grammar-bo-155 Q,AQ 75 75 100 70 | spelling fixed; la-don particle dropped instead of གྲྭར
+grammar-bo-159 D,F,AK,AU 90 75 100 90 | changed ཁྲོམ to ཁྲོམ་སར; valid but alters the word
+grammar-bo-160 D,J,M,O,R,S,T,X,AE,AH,AI,AN,AT 0 100 100 30 | returned input unchanged; missing ergative left

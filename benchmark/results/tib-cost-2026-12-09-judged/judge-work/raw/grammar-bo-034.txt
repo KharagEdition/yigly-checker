@@ -1,0 +1,70 @@
+grammar-bo-661 A,B,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,AA,AB,AC,AD,AE,AF,AG,AH,AI,AJ,AK,AL,AM,AN,AO,AP,AR,AS,AT,AU,AV,AW 75 100 100 80 | 3 of 4 fixed; missing ergative མི་ཚང་མས not added
+grammar-bo-661 C,AQ 75 75 90 80 | missed ཚང་མས; needless word swap ཁེ་བཟང to ཁེ་ཕན (particle correct)
+grammar-bo-662 A,B,C,D,E,I,J,K,L,M,P,Q,S,U,V,X,Y,Z,AA,AB,AC,AD,AF,AG,AH,AI,AJ,AL,AM,AN,AO,AP,AQ,AR,AT,AU,AV 75 100 100 80 | 3 of 4 fixed; missing ergative སྨན་ཞབས་མས not added
+grammar-bo-662 F,G,W,AS 75 80 95 80 | missed སྨན་ཞབས་མས; needless ཡོང to honorific ཕེབས
+grammar-bo-662 H,O 75 70 95 80 | missed སྨན་ཞབས་མས; needless ཕེབས and བསྣམས honorific swaps
+grammar-bo-662 AK,AW 75 60 90 80 | missed སྨན་ཞབས་མས; three needless honorific swaps ཕེབས བསྣམས གནང
+grammar-bo-663 E,I,AF,AG 100 80 100 95 | all fixed; needless rewording ངར to ང་རང་ལ
+grammar-bo-664 A,B,C,D,H,I,K,M,N,O,P,Q,R,S,V,X,Z,AA,AB,AC,AD,AF,AG,AH,AI,AJ,AK,AM,AN,AO,AP,AQ,AT,AU,AW 80 100 100 85 | 4 of 5 fixed; missing ergative གྲོང་པ་ཚོས not added
+grammar-bo-664 J,W,Y,AE,AS,AV 80 75 85 75 | missed གྲོང་པ་ཚོས; merged the two paragraphs
+grammar-bo-665 A,C,D,G,K,O,P,R,T,U,V,X,Y,AA,AB,AC,AG,AK,AM,AP,AW 60 100 100 65 | 4 of 6; both honorific fixes (གཟིམ་ཤག, གཟིམས) missed
+grammar-bo-665 B,F,Q,AD,AH,AR,AT,AU 60 80 85 60 | both honorific fixes missed; paragraphs merged
+grammar-bo-665 E,I,J,L,M,N,S,AI,AJ,AL,AN,AO,AQ,AS 60 70 90 55 | both honorifics missed; ཕྱགས་མ misspelt as ཕྱག་མ, new error
+grammar-bo-665 H,AV 80 100 100 85 | 5 of 6; honorific གཟིམ་ཤག for teacher's house missed
+grammar-bo-665 Z,AF 60 40 55 55 | honorifics missed; ཕྱགས་མ་རྒྱག became ཕྱག་རྒྱག (prostrate), meaning changed
+grammar-bo-666 A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,R,S,U,V,W,X,Y,AA,AB,AD,AE,AF,AH,AI,AJ,AK,AN,AP,AQ,AS,AU 85 100 100 85 | 6 of 7 fixed; missing ergative ལྷ་མོས not added
+grammar-bo-666 Q,T,AC,AG,AL,AM,AR,AT 85 75 85 70 | missed ལྷ་མོས; paragraphs merged with no space after shad
+grammar-bo-666 Z,AO 85 15 25 40 | missed ལྷ་མོས; མག་པ (groom) changed to མགོ་པ three times, meaning broken
+grammar-bo-667 A,B,C,H,I,J,K,L,M,P,S,T,U,X,Y,AB,AJ,AK,AL,AM,AN,AU,AW 85 100 100 85 | 7 of 8 fixed; missing ergative ཁོང་གིས not added
+grammar-bo-667 D,E,F,G,N,O,Q,V,W,AA,AD,AE,AF,AG,AH,AI,AO,AP,AQ,AR,AS,AV 85 75 95 85 | missed ཁོང་གིས; needless honorific ཕེབས and ཕྱག་ལས for addressee
+grammar-bo-667 R,AT 85 30 60 50 | missed ཁོང་གིས; ཟླ་བ་གསུམ་ཕེབས wrong, ངར to ང་རང drops la-don, paragraphs merged
+grammar-bo-667 Z,AC 85 45 70 60 | missed ཁོང་གིས; ངར to ང་རང drops la-don, ཕྱག་ལས, paragraphs merged
+grammar-bo-669 A,E,H,K,N,O,R,AA,AB,AF,AG,AH,AM,AS,AV 70 100 100 80 | 2 of 3; honorific བཞེངས for lama not applied
+grammar-bo-669 D,J,Z,AT 100 55 90 80 | all fixed; villagers' ཡོང made honorific ཕེབས (wrong), needless འབུལ swap
+grammar-bo-671 A,C,E,F,G,I,L,N,P,Q,R,S,U,V,Z,AA,AC,AD,AM,AO,AP,AR,AS,AV,AW 35 100 100 60 | only connective fixed; honorific གཟིགས and ergative ཚོས missed
+grammar-bo-671 B,X,AG,AQ 65 75 95 75 | missed ཚོང་པ་ཚོས; needless གསུང to past གསུངས
+grammar-bo-671 D,H 65 30 40 60 | missed ཚོས; ཨ་ཕྱི (grandmother) changed to ཨ་ཕ (father), plus needless གསུངས
+grammar-bo-671 J,AL 55 85 80 70 | missed ཚོས; བལྟས to བཞེས is honorific but shifts meaning from looked at to took
+grammar-bo-671 K,M,O,W,Y,AE,AF,AH,AI,AJ,AN,AU 65 100 100 75 | 2 of 3; missing ergative ཚོང་པ་ཚོས not added
+grammar-bo-671 T,AK 65 85 95 75 | missed ཚོས; needless ལ inserted before གཟིགས
+grammar-bo-671 AB,AT 35 30 40 50 | only connective fixed; ཨ་ཕྱི changed to ཨ་ཕ, needless གསུངས
+grammar-bo-672 A,N,V,W,AA,AH,AL,AO,AP,AQ 100 70 95 80 | all fixed; wrong ergative ང་ཚོས added with intransitive བསྡད
+grammar-bo-672 B,C,E,G,M,P,Q,AE,AI,AJ,AS,AV 75 100 100 80 | 3 of 4; honorific བཞེས for mother's eating missed
+grammar-bo-672 H,K,Z,AD,AM,AW 75 70 95 70 | missed honorific བཞེས; wrong ergative ང་ཚོས added with བསྡད
+grammar-bo-672 J,AC,AF 50 100 100 60 | 2 of 4; ཁྲགཤེད tsheg and honorific བཞེས missed
+grammar-bo-672 R,AU 70 75 85 65 | ཁྲགཤེད mis-split as ཁྲ་གཤེད, garbled word; others fixed
+grammar-bo-673 A,B,C,D,E,F,G,I,J,K,L,M,N,O,R,S,T,U,V,W,X,Y,Z,AA,AB,AC,AD,AE,AF,AG,AH,AI,AJ,AK,AL,AM,AN,AO,AP,AQ,AR,AT,AU,AV,AW 75 100 100 80 | 3 of 4; missing ergative ཆར་པས not added
+grammar-bo-673 H,AS 50 60 70 55 | missed ཆར་པས; ཐོགསྐད wrongly fixed as ཐོགས་ཐད, thunder lost
+grammar-bo-673 P,Q 50 70 80 55 | missed ཆར་པས; གནམ་ཤིས wrongly fixed as ཤེས, needless སྔ་ལོ to སྔོན་ལོ
+grammar-bo-674 A,AC,AQ 60 100 100 65 | 3 of 5; both honorific fixes (བཞུགས, ཕྱག) missed
+grammar-bo-674 B,H 85 45 85 55 | malformed ཕྱག་པ, needless དབུ, སྐུ་ཚེ and གསུངས for guests
+grammar-bo-674 D,G,I,J,K,M,N,R,S,T,X,Y,Z,AD,AE,AJ,AK,AM,AN,AP,AR,AS,AU,AW 100 80 95 90 | all fixed; needless honorific དབུ for bride's head
+grammar-bo-674 L,AF 70 40 80 50 | missed བཞུགས; malformed ཕྱག་པ, needless དབུ, སྐུ་ཚེ་རིང་བའི, གསུངས
+grammar-bo-674 U,AB,AI,AT 100 70 90 85 | all fixed; needless honorifics དབུ and སྐུ་ཚེ
+grammar-bo-674 V,AA 60 80 85 55 | both honorific fixes missed; paragraphs merged
+grammar-bo-674 AO,AV 80 100 100 85 | 4 of 5; honorific བཞུགས for seat missed
+grammar-bo-675 L,AG 100 60 80 65 | all fixed; ལས་བྱ changed to ལས་ཀ, paragraphs merged with stray extra shad
+grammar-bo-675 U,AE 100 65 85 75 | all fixed; needless ལས་བྱ to ལས་ཀ, paragraphs merged
+grammar-bo-676 A,AO 100 80 100 95 | all fixed; needless honorific གསུངས for library head
+grammar-bo-676 I,R 95 80 95 95 | tsheg fixed by swapping དཔེ་དེབ to synonym དཔེ་ཆ, needless word change
+grammar-bo-676 N,AI 100 60 85 65 | all fixed; needless ཞོགས་པར, paragraphs merged with double shad, extra final shad
+grammar-bo-676 O,AV 100 65 85 70 | all fixed; needless ཞོགས་པར, paragraphs merged without space
+grammar-bo-676 Y,AA 95 85 90 95 | valid alternative: dropped final particle, ཡིན། instead of ཡིན་ནོ།
+grammar-bo-677 A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,R,S,W,X,Y,Z,AA,AB,AC,AD,AE,AF,AG,AH,AI,AJ,AK,AL,AM,AN,AO,AP,AR,AS,AT,AU,AW 85 100 100 85 | 6 of 7; instrumental གྲིས not added
+grammar-bo-677 Q,U,V,AQ 85 60 80 70 | missed གྲིས; paragraphs merged twice, needless པའི inserted
+grammar-bo-677 T,AV 75 50 60 65 | missed གྲིས; ཁ་ཟས (food) changed to ཁ་བྲོ (taste), meaning changed
+grammar-bo-678 D,AL 85 85 100 85 | 7 of 8, missed ཚང་མས; needless humble ཕུལ for སྤྲོད
+grammar-bo-678 E,W 85 70 85 75 | missed ཚང་མས; two paragraph breaks merged
+grammar-bo-678 F,L 85 60 85 65 | missed ཚང་མས; paragraphs merged with stray extra shads
+grammar-bo-678 H,I,J,P,Q,S,T,U,V,X,AD,AE,AJ,AK,AU,AV,AW 85 100 100 85 | 7 of 8; missing ergative སློབ་མ་ཚང་མས not added
+grammar-bo-678 AA,AT 75 75 90 70 | missed ཚང་མས; བཅར་འདྲི wrongly changed to བཅར་དྲིས
+grammar-bo-678 AC,AP 85 85 100 85 | 7 of 8, missed ཚང་མས; needless humble འབུལ for སྤྲོད
+grammar-bo-679 AF,AJ 60 40 70 70 | clean control: གཞོན་སྐྱེས་སུ (whoever) rewritten to གཞོན་ནུ་ཚོ, meaning shifted
+grammar-bo-680 A,O,R,AM 100 80 95 90 | all fixed; needless honorific དབུ for child's head
+grammar-bo-680 B,D,F,G,H,I,M,N,Q,U,V,AB,AD,AG,AH,AK,AL,AO,AR,AS 100 65 90 80 | all fixed; needless དབུ and humble ཕུལ for gifts to a baby
+grammar-bo-680 E,J,AA,AT 100 65 90 80 | all fixed; needless honorifics དབུ and སྐུ་ཚེ for child
+grammar-bo-680 K,S,AQ 65 100 100 75 | 2 of 3; honorific ཕྱག for lama's hand missed
+grammar-bo-680 L,W,Z,AP 80 55 90 55 | malformed ཕྱག་པ; ཕུལ་པ has wrong particle (should be བ), needless ཕུལ
+grammar-bo-680 X,AJ 100 90 100 90 | all fixed; extra final shad added (བོ།།)
+grammar-bo-680 AF,AN 85 60 90 60 | malformed ཕྱག་པ; needless honorific དབུ for child
+grammar-bo-680 AI,AV 85 25 75 50 | ཕྲུ་གུ changed to ཕྲུག throughout, needless དབུ, malformed ཕྱག་པ
