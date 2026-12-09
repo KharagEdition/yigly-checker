@@ -6,7 +6,8 @@ import Foundation
 public struct HomeUsage: Equatable, Sendable {
     /// "Free plan", "Starter plan", "Premium plan".
     public let planLabel: String
-    /// "4,700 of 5,000 words left today", "48,200 of 200,000 words used this month", "Unlimited words".
+    /// "4,700 of 5,000 words left today", "48,200 of 200,000 words used this month", "Unlimited words",
+    /// or with the new plans "≈ 3,800 English words and 600 Tibetan syllables left".
     public let words: String
     /// Share of the period's words used, 0...1; nil = no bar (unlimited).
     public let usedFraction: Double?
@@ -23,12 +24,17 @@ public struct HomeUsage: Equatable, Sendable {
         let words = quota.words
         let unlimited = quota.unlimited == true || plan == .premium
         let limit = words?.limit ?? 0
-        guard unlimited || limit > 0 else { return nil }
+        // The new plans' meter (`quota.allowance`) replaces the words line and bar when the server sends it.
+        let meter = AllowanceMeter(quota: quota, locale: locale, text: text)
+        guard meter != nil || unlimited || limit > 0 else { return nil }
         let fmt = Formatting(locale: locale, timeZone: .current)
 
         // The plan names stay English in Tibetan too (brand names, as on Android).
         planLabel = text("%@ plan", [plan.name])
-        if unlimited {
+        if let meter {
+            self.words = meter.text
+            usedFraction = meter.usedFraction
+        } else if unlimited {
             self.words = text("Unlimited words", [])
             usedFraction = nil
         } else {
