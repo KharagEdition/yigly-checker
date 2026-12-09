@@ -99,3 +99,28 @@ describe('POST /v1/referral/claim', () => {
     expect(res.body.error).toMatchObject({ code: 'REFERRAL_OWN_CODE', message: expect.stringContaining('own invite code') });
   });
 });
+
+describe('REFERRAL_ENABLED', () => {
+  function flag(value: string | undefined): boolean {
+    const saved = process.env.REFERRAL_ENABLED;
+    if (value === undefined) delete process.env.REFERRAL_ENABLED;
+    else process.env.REFERRAL_ENABLED = value;
+    try {
+      let on = true;
+      jest.isolateModules(() => {
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        on = (require('../../src/config/env') as typeof import('../../src/config/env')).env.REFERRAL_ENABLED;
+      });
+      return on;
+    } finally {
+      if (saved === undefined) delete process.env.REFERRAL_ENABLED;
+      else process.env.REFERRAL_ENABLED = saved;
+    }
+  }
+
+  it('is off when not set (merged dark), and only true turns it on', () => {
+    expect(flag(undefined)).toBe(false);
+    expect(flag('false')).toBe(false);
+    expect(flag('true')).toBe(true);
+  });
+});

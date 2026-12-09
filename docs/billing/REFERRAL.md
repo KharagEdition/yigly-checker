@@ -1,6 +1,6 @@
 # Referral: invite a friend, both get Premium days (plan item B3)
 
-**Status:** design note for the referral pull requests (backend first, then Android). Plan item B3 in
+**Status:** design note for the referral pull requests (backend first, then Android). **Merged dark:** Tashi decided on 2026-12-09 to take no store payments for now (payments move to the website later), so invites are off (`REFERRAL_ENABLED=false`, and the Android card needs its build flag) until he turns them on. Plan item B3 in
 `docs/design/KEYBOARD-FEATURE-PLAN.md` (Tashi's decisions of 2026-12-07). The numbers below are config
 vars, so they can be changed on Heroku without a code change.
 
@@ -89,7 +89,7 @@ invited you and one-way hashes of your device identifier and email address, to s
 
 | Var | Default |
 |---|---|
-| `REFERRAL_ENABLED` | `true` (`false`: both routes answer 503, the app hides the card) |
+| `REFERRAL_ENABLED` | `false` — merged dark (Tashi, 2026-12-09). Off: both routes answer 503 and the app hides the card. `true` turns invites on |
 | `REFERRAL_DAYS` | `7` |
 | `REFERRAL_MAX_ACCOUNT_AGE_DAYS` | `14` |
 | `REFERRAL_MAX_REWARDS` | `10` |
