@@ -35,8 +35,13 @@ struct SettingsView: View {
     @AppStorage(Key.keyPreview, store: KeyboardSettings.sharedDefaults) private var keyPreview = true
     @AppStorage(Key.clipboardHistory, store: KeyboardSettings.sharedDefaults) private var clipboardHistory = true
     @AppStorage(Key.checkWhileTyping, store: KeyboardSettings.sharedDefaults) private var checkWhileTyping = false
+    @AppStorage(Key.clipboardKeep, store: KeyboardSettings.sharedDefaults)
+    private var clipboardKeep = ClipboardKeep.hour.rawValue
+    @AppStorage(Key.clipboardLimit, store: KeyboardSettings.sharedDefaults)
+    private var clipboardLimit = KeyboardSettings.defaultClipboardLimit
 
     @State private var confirmSignOut = false
+    @State private var confirmClearClipboard = false
     @State private var confirmDelete = false
 
     var body: some View {
@@ -83,10 +88,41 @@ struct SettingsView: View {
                         SettingLabel("Key preview", "Show a larger letter above the key you press.")
                     }
                     Toggle(isOn: $clipboardHistory) {
-                        SettingLabel("Clipboard history", "Tap 📋 in the keyboard to paste something you copied. Items stay on this iPhone for an hour unless you pin them. Off clears the list.")
+                        SettingLabel("Clipboard history", "Tap 📋 in the keyboard to paste something you copied. Items stay on this iPhone only. Off clears the list.")
                     }
                     .onChange(of: clipboardHistory) { on in
                         if !on { ClipboardHistory.shared.clearAll() }
+                    }
+                    // Clipboard choices (K3), as in Android's Keyboard settings.
+                    if clipboardHistory {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("Keep copied items for")
+                            Picker("Keep copied items for", selection: $clipboardKeep) {
+                                ForEach(ClipboardKeep.allCases, id: \.self) { keep in
+                                    Text(L(keep.title)).tag(keep.rawValue)
+                                }
+                            }
+                            .pickerStyle(.segmented)
+                            .labelsHidden()
+                            if ClipboardKeep(raw: clipboardKeep) == .untilDeleted {
+                                // Older apps do not mark copied passwords as private, so they would stay too.
+                                Text("Copied passwords and codes stay too, unless the app you copied from marks them private. Remove them yourself, or choose 1 hour.")
+                                    .font(.footnote).foregroundColor(.secondary)
+                            }
+                        }
+                        .onChange(of: clipboardKeep) { _ in ClipboardHistory.shared.pruneExpired() }
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("Items kept")
+                            Picker("Items kept", selection: $clipboardLimit) {
+                                ForEach(KeyboardSettings.clipboardLimits, id: \.self) { limit in
+                                    Text(verbatim: "\(limit)").tag(limit)
+                                }
+                            }
+                            .pickerStyle(.segmented)
+                            .labelsHidden()
+                        }
+                        .onChange(of: clipboardLimit) { _ in ClipboardHistory.shared.pruneExpired() }
+                        Button("Clear all", role: .destructive) { confirmClearClipboard = true }
                     }
                 } header: {
                     Text("Keyboard layout")
@@ -148,6 +184,12 @@ struct SettingsView: View {
                 }
             }
             .navigationTitle("Settings")
+            .confirmationDialog("Clear the clipboard list?", isPresented: $confirmClearClipboard,
+                                titleVisibility: .visible) {
+                Button("Clear all", role: .destructive) { ClipboardHistory.shared.clearAll() }
+            } message: {
+                Text("Every copied item is removed from this iPhone, pinned items too.")
+            }
             .confirmationDialog("Sign out of Yigly Checker?", isPresented: $confirmSignOut,
                                 titleVisibility: .visible) {
                 Button("Sign out", role: .destructive) {

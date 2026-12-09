@@ -56,6 +56,8 @@ final class KeyboardModel: ObservableObject {
     /// The field is a password, code, card or other private field: the 📋 page shows no items,
     /// the pasteboard isn't read and nothing is pasted from the list (`FieldPrivacy.mayUseClipboard`).
     @Published private(set) var clipboardBlocked = false
+    /// How long the 📋 list keeps a clip (Settings), for the empty page's text.
+    @Published private(set) var clipboardKeep: ClipboardKeep = .hour
 
     // Display settings, re-read each time the keyboard appears (`applySettings`).
     @Published private(set) var numberRow = false { didSet { sizingChanged() } }
@@ -126,8 +128,9 @@ final class KeyboardModel: ObservableObject {
             clipboard = nil
         } else {
             clipboard = host?.hasFullAccess == true ? ClipboardHistory.shared : nil
-            _ = clipboard?.items  // deletes items older than an hour each time the keyboard appears
+            clipboard?.pruneExpired()  // deletes expired items each time the keyboard appears
         }
+        clipboardKeep = settings.clipboardKeep
         if showingClipboard { refreshClipboard() }
         numberRow = settings.numberRow
         keyboardHeight = settings.keyboardHeight

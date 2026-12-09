@@ -22,6 +22,9 @@ public struct KeyboardSettings: @unchecked Sendable {
         public static let clipboardHistory = "clipboardHistoryEnabled"
         /// The Tibetan grammar rules read the field while typing (`TypingRules`).
         public static let checkWhileTyping = "checkWhileTyping"
+        // Clipboard choices (K3), read by `ClipboardHistory`; same keys and values as Android.
+        public static let clipboardKeep = "clipboardKeep"
+        public static let clipboardLimit = "clipboardLimit"
     }
 
     /// The App Group defaults; standard defaults where the group isn't available
@@ -104,6 +107,32 @@ public struct KeyboardSettings: @unchecked Sendable {
         nonmutating set { defaults.set(newValue, forKey: Key.clipboardHistory) }
     }
 
+    /// How long an unpinned clip stays in the 📋 list. Default one hour, as before the choice existed.
+    public var clipboardKeep: ClipboardKeep {
+        get { ClipboardKeep(raw: defaults.string(forKey: Key.clipboardKeep)) }
+        nonmutating set { defaults.set(newValue.rawValue, forKey: Key.clipboardKeep) }
+    }
+
+    public static let clipboardLimits = [10, 25, 50]
+    public static let defaultClipboardLimit = 25
+
+    /// How many unpinned clips the 📋 list keeps: one of `clipboardLimits`. Read as a number or a
+    /// string (Android stores a string); anything else is the default.
+    public var clipboardLimit: Int {
+        get {
+            let stored = defaults.object(forKey: Key.clipboardLimit)
+            let value = (stored as? Int) ?? (stored as? String).flatMap { Int($0) }
+            return value.flatMap { Self.clipboardLimits.contains($0) ? $0 : nil } ?? Self.defaultClipboardLimit
+        }
+        nonmutating set {
+            if Self.clipboardLimits.contains(newValue) {
+                defaults.set(newValue, forKey: Key.clipboardLimit)
+            } else {
+                defaults.removeObject(forKey: Key.clipboardLimit)
+            }
+        }
+    }
+
     public static let recentEmojiLimit = 32
 
     /// Emoji used last, most recent first (at most `recentEmojiLimit`). Stored as one string
@@ -157,6 +186,44 @@ public enum KeyboardHeight: String, CaseIterable, Sendable {
         case .short: return "Short"
         case .normal: return "Normal"
         case .tall: return "Tall"
+        }
+    }
+}
+
+/// How long the 📋 list keeps an unpinned clip (same raw values as Android's `ClipboardKeep`).
+public enum ClipboardKeep: String, CaseIterable, Sendable {
+    case hour, day
+    case untilDeleted = "forever"
+
+    /// Unknown or missing values read as `hour`.
+    public init(raw: String?) {
+        self = raw.flatMap(ClipboardKeep.init(rawValue:)) ?? .hour
+    }
+
+    /// nil = until the user deletes it.
+    public var seconds: TimeInterval? {
+        switch self {
+        case .hour: return 60 * 60
+        case .day: return 24 * 60 * 60
+        case .untilDeleted: return nil
+        }
+    }
+
+    /// English key for the settings chip (`L` in the app).
+    public var title: String {
+        switch self {
+        case .hour: return "1 hour"
+        case .day: return "1 day"
+        case .untilDeleted: return "Until deleted"
+        }
+    }
+
+    /// English key for the empty 📋 page.
+    public var emptyClipboardText: String {
+        switch self {
+        case .hour: return "Copy text in any app and it shows up here for an hour. Pin an item to keep it."
+        case .day: return "Copy text in any app and it shows up here for a day. Pin an item to keep it."
+        case .untilDeleted: return "Copy text in any app and it shows up here until you remove it."
         }
     }
 }
