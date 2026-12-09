@@ -25,12 +25,13 @@ final class TypingEngineTests: XCTestCase {
 
     @MainActor
     private func makeEngine(script: TypingEngine.Script, wylie: Bool = false, text: String = "",
-                            autocorrect: Bool? = nil)
+                            autocorrect: Bool? = nil, switches: [String: Bool] = [:])
         -> (TypingEngine, FakeDocument, FakeEnglish) {
         let defaults = UserDefaults(suiteName: "TypingEngineTests-\(UUID().uuidString)")!
         defaults.set(script.rawValue, forKey: "script")
         defaults.set(wylie, forKey: "wylie")
         if let autocorrect { defaults.set(autocorrect, forKey: KeyboardSettings.Key.autocorrect) }
+        for (key, on) in switches { defaults.set(on, forKey: key) }
         let english = FakeEnglish()
         let engine = TypingEngine(english: english, settings: defaults, now: { [unowned self] in self.clock })
         let doc = FakeDocument(text)
@@ -110,6 +111,60 @@ final class TypingEngineTests: XCTestCase {
         type("  ", into: engine)
         XCTAssertEqual(doc.text, "Done. ")
         XCTAssertEqual(engine.shift, .once)
+    }
+
+    // MARK: - Typing switches (K4)
+
+    @MainActor func testTypingSwitchesAreOnByDefault() async {
+        let settings = KeyboardSettings(defaults: UserDefaults(suiteName: "K4-\(UUID().uuidString)")!)
+        XCTAssertTrue(settings.doubleSpacePeriod)
+        XCTAssertTrue(settings.backspaceUndoesAutocorrect)
+        XCTAssertTrue(settings.autoCapitalize)
+        settings.autoCapitalize = false
+        XCTAssertFalse(settings.defaults.bool(forKey: "autoCapitalize"), "same key as Android")
+    }
+
+    @MainActor func testDoubleSpacePeriodOffTypesTwoSpaces() async {
+        let (engine, doc, _) = makeEngine(script: .english, text: "Done",
+                                          switches: [KeyboardSettings.Key.doubleSpacePeriod: false])
+        type("  ", into: engine)
+        XCTAssertEqual(doc.text, "Done  ")
+    }
+
+    @MainActor func testBackspaceUndoOffDeletesOneCharacter() async {
+        let (engine, doc, english) = makeEngine(script: .english, text: "I saw ",
+                                                switches: [KeyboardSettings.Key.backspaceUndoesAutocorrect: false])
+        type("teh ", into: engine)
+        XCTAssertEqual(doc.text, "I saw the ")
+        engine.handle(.backspace)
+        XCTAssertEqual(doc.text, "I saw the")
+        XCTAssertEqual(english.learned, [], "nothing is learned when the undo is off")
+    }
+
+    @MainActor func testAutoCapitalizeOffKeepsLowerCase() async {
+        let (engine, doc, _) = makeEngine(script: .english, switches: [KeyboardSettings.Key.autoCapitalize: false])
+        XCTAssertEqual(engine.shift, .off)
+        type("hi. ok", into: engine)
+        XCTAssertEqual(doc.text, "hi. ok")
+    }
+
+    @MainActor func testAutoCapitalizeOffDoubleSpaceStillTypesPeriodWithoutShift() async {
+        let (engine, doc, _) = makeEngine(script: .english, text: "done",
+                                          switches: [KeyboardSettings.Key.autoCapitalize: false])
+        type("  ok", into: engine)
+        XCTAssertEqual(doc.text, "done. ok")
+    }
+
+    @MainActor func testTypingSwitchesApplyWithoutRebuildingTheEngine() async {
+        let defaults = UserDefaults(suiteName: "K4-live-\(UUID().uuidString)")!
+        defaults.set(TypingEngine.Script.english.rawValue, forKey: "script")
+        let engine = TypingEngine(english: FakeEnglish(), settings: defaults, now: { [unowned self] in self.clock })
+        let doc = FakeDocument("Done")
+        engine.document = doc
+        engine.refresh()
+        defaults.set(false, forKey: KeyboardSettings.Key.doubleSpacePeriod)
+        type("  ", into: engine)
+        XCTAssertEqual(doc.text, "Done  ")
     }
 
     @MainActor func testChoosingSuggestionReplacesWord() async {
