@@ -75,6 +75,14 @@ private struct TopBar: View {
     @ObservedObject var assistant: AssistantModel
 
     var body: some View {
+        // The width decides whether the AI buttons have room for their names (`AiBar.labelsFit`).
+        GeometryReader { geo in
+            bar(width: geo.size.width)
+                .frame(width: geo.size.width, height: geo.size.height)
+        }
+    }
+
+    private func bar(width: CGFloat) -> some View {
         HStack(spacing: 0) {
             Button {
                 if model.showingAssistant {
@@ -118,7 +126,16 @@ private struct TopBar: View {
             } else if !model.wylieBuffer.isEmpty {
                 WyliePreview(latin: model.wylieBuffer, tibetan: model.wyliePreview)
             } else {
-                SuggestionStrip(model: model)
+                HStack(spacing: 0) {
+                    let buttons = model.shownAiButtons
+                    if !buttons.isEmpty {
+                        AiButtons(buttons: buttons,
+                                  showLabels: AiBar.showsLabels(suggestionCount: model.suggestions.count)
+                                      && AiBar.labelsFit(width: Double(width), buttons: buttons.count),
+                                  onTap: { model.openAssistant(on: $0) })
+                    }
+                    SuggestionStrip(model: model)
+                }
             }
 
             if !model.showingAssistant {
@@ -130,6 +147,36 @@ private struct TopBar: View {
                           action: model.toggleEmoji)
                 BarButton(systemImage: "gearshape", label: "Keyboard settings", action: model.openSettings)
                 Spacer().frame(width: 4)
+            }
+        }
+    }
+}
+
+/// The one-tap AI buttons at the start of the bar (K1, `AiBar`): icons in the muted bar colour,
+/// 40 pt targets; with nothing else in the bar and room for them, their names too. A tap opens the
+/// ✨ panel on that tab; nothing is read or sent before the tap.
+private struct AiButtons: View {
+    let buttons: [AiAction]
+    let showLabels: Bool
+    let onTap: (AiAction) -> Void
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(buttons, id: \.self) { action in
+                Button { onTap(action) } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: action.systemImage).font(.system(size: 17))
+                        if showLabels {
+                            Text(L(action.title)).font(.system(size: 13)).lineLimit(1)
+                        }
+                    }
+                    .foregroundColor(.keySecondary)
+                    .padding(.horizontal, showLabels ? 8 : 0)
+                    .frame(minWidth: 40, minHeight: 40)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(L(action.title))
             }
         }
     }

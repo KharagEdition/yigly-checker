@@ -22,6 +22,8 @@ public struct KeyboardSettings: @unchecked Sendable {
         public static let clipboardHistory = "clipboardHistoryEnabled"
         /// The Tibetan grammar rules read the field while typing (`TypingRules`).
         public static let checkWhileTyping = "checkWhileTyping"
+        /// The one-tap AI buttons in the suggestion bar, comma-separated (`AiBar`; Android `aiBarButtons`).
+        public static let aiBarButtons = "aiBarButtons"
     }
 
     /// The App Group defaults; standard defaults where the group isn't available
@@ -102,6 +104,13 @@ public struct KeyboardSettings: @unchecked Sendable {
     public var clipboardHistory: Bool {
         get { defaults.bool(forKey: Key.clipboardHistory) }
         nonmutating set { defaults.set(newValue, forKey: Key.clipboardHistory) }
+    }
+
+    /// The one-tap AI buttons at the start of the suggestion bar, in order (K1). Never set:
+    /// `AiBar.defaultButtons`; an empty list is the user's choice of none.
+    public var aiBarButtons: [AiAction] {
+        get { AiBar.parse(defaults.string(forKey: Key.aiBarButtons)) }
+        nonmutating set { defaults.set(AiBar.format(newValue), forKey: Key.aiBarButtons) }
     }
 
     public static let recentEmojiLimit = 32

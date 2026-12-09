@@ -60,6 +60,10 @@ final class KeyboardModel: ObservableObject {
     // Display settings, re-read each time the keyboard appears (`applySettings`).
     @Published private(set) var numberRow = false { didSet { sizingChanged() } }
     @Published private(set) var keyboardHeight: KeyboardHeight = .normal { didSet { sizingChanged() } }
+    /// The one-tap AI buttons the user chose for the bar (K1), in order.
+    @Published private(set) var aiButtons: [AiAction] = AiBar.defaultButtons
+    /// What the current field allows, as of the last `refresh` (the bar hides the AI buttons in private fields).
+    @Published private(set) var privacy: FieldPrivacy = .normal
 
     /// Called with the new heights whenever they change (page, script, settings, ✨ panel), so the
     /// view controller resizes in the same pass as SwiftUI, not a frame later.
@@ -132,6 +136,22 @@ final class KeyboardModel: ObservableObject {
         numberRow = settings.numberRow
         keyboardHeight = settings.keyboardHeight
         press.previewVisible = settings.keyPreview
+        aiButtons = settings.aiBarButtons
+    }
+
+    /// The AI buttons to draw in the bar now: none in private fields or while a Wylie syllable is typed.
+    var shownAiButtons: [AiAction] {
+        AiBar.shown(aiButtons, privacy: privacy, typingWylie: !wylieBuffer.isEmpty)
+    }
+
+    /// An AI button in the bar: opens the ✨ panel on that tab. Nothing is read or sent before this tap.
+    func openAssistant(on action: AiAction) {
+        guard fieldPrivacy.maySend else { return }
+        showingEmoji = false
+        showingClipboard = false
+        // Before the panel shows, so its first frame is already that tab.
+        assistant.panelOpened(on: AssistantModel.Feature(action))
+        showingAssistant = true
     }
 
     // MARK: - Layout
@@ -328,6 +348,7 @@ final class KeyboardModel: ObservableObject {
     func refresh() {
         let privacy = host?.fieldPrivacy ?? .normal
         engine.privacy = privacy
+        if self.privacy != privacy { self.privacy = privacy }
         if !privacy.maySend && showingAssistant {
             showingAssistant = false
             assistant.panelClosed()
