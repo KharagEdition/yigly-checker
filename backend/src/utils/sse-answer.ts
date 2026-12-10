@@ -10,7 +10,8 @@
  *   reset  {}                                 clear everything shown: another model starts the answer again
  *   done   { data }                           the final answer: `data` is exactly the `data` of the JSON response.
  *                                             Show this, not the deltas (it is cleaned and checked)
- *   error  { code, message }                  the request failed; the words are refunded (markAiFailed)
+ *   error  { code, message }                  the request failed; the words are refunded (markAiFailed), except
+ *                                             when the client left after text was already sent to it
  */
 
 import type { Request, Response } from 'express';
@@ -58,9 +59,14 @@ export async function answerAsStream(req: Request, res: Response, run: (out: Ans
     if (!res.writableFinished) abort.abort();
   });
   send(res, 'start', {});
+  let sentText = false;
   try {
     const data = await run({
-      delta: (index, text) => { if (text) send(res, 'delta', { index, text }); },
+      delta: (index, text) => {
+        if (!text) return;
+        sentText = true;
+        send(res, 'delta', { index, text });
+      },
       reset: () => send(res, 'reset', {}),
       signal: abort.signal,
     });
@@ -70,7 +76,9 @@ export async function answerAsStream(req: Request, res: Response, run: (out: Ans
     const code = err instanceof AppError ? err.code : 'AI_PROVIDER_ERROR';
     const message = err instanceof AppError ? err.message : customerMessage('AI_PROVIDER_ERROR');
     logger.warn('Streamed answer failed', { request_id: req.id, code });
-    markAiFailed(res);
+    // A client that read the text and then hung up before `done` got the answer: no refund, or closing the
+    // connection at the last delta would make every streamed answer free.
+    if (!(abort.signal.aborted && sentText)) markAiFailed(res);
     send(res, 'error', { code, message });
   } finally {
     res.end();

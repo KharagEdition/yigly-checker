@@ -35,10 +35,15 @@ jest.mock('../../src/providers/ai/ai.factory', () => ({
   getAiProviderForTask: jest.fn(),
 }));
 
-import type { Request } from 'express';
+const mockMarkAiFailed = jest.fn();
+jest.mock('../../src/middleware/word-quota.middleware', () => ({ markAiFailed: (...a: unknown[]) => mockMarkAiFailed(...a) }));
+
+import { EventEmitter } from 'events';
+import type { Request, Response } from 'express';
 import { HumanMessage } from '@langchain/core/messages';
 import { streamAiCall } from '../../src/utils/ai-stream';
-import { partialVariations, VariationDeltas, wantsStream } from '../../src/utils/sse-answer';
+import { answerAsStream, partialVariations, VariationDeltas, wantsStream } from '../../src/utils/sse-answer';
+import { AppError } from '../../src/middleware/error.middleware';
 import { ENGLISH_MODEL_CHAIN } from '../../src/config/models';
 
 function words(...pieces: string[]): () => AsyncIterable<string> {
@@ -155,5 +160,48 @@ describe('wantsStream', () => {
     expect(wantsStream(req())).toBe(false);
     mockEnv.AI_STREAMING_ENABLED = false;
     expect(wantsStream(req('text/event-stream'))).toBe(false);
+  });
+});
+
+describe('answerAsStream refunds', () => {
+  function fakeRes() {
+    const res = new EventEmitter() as EventEmitter & Record<string, unknown>;
+    const written: string[] = [];
+    Object.assign(res, {
+      writableEnded: false, writableFinished: false,
+      setHeader: jest.fn(), status: jest.fn(), flushHeaders: jest.fn(),
+      write: (t: string) => { written.push(t); return true; },
+      end: () => { res.writableEnded = true; },
+    });
+    return { res: res as unknown as Response, emitter: res, written };
+  }
+  const req = { id: 'r1', headers: {} } as unknown as Request;
+
+  beforeEach(() => mockMarkAiFailed.mockReset());
+
+  it('refunds when the model fails', async () => {
+    const { res, written } = fakeRes();
+    await answerAsStream(req, res, async () => { throw new AppError('AI_PROVIDER_ERROR', 'Try again.', 502); });
+    expect(mockMarkAiFailed).toHaveBeenCalledTimes(1);
+    expect(written.join('')).toContain('event: error');
+  });
+
+  it('does not refund a client that read the text and hung up before the end (regression: free answers)', async () => {
+    const { res, emitter } = fakeRes();
+    await answerAsStream(req, res, async (out) => {
+      out.delta(0, 'Almost the whole answer');
+      emitter.emit('close');
+      throw new AppError('AI_TIMEOUT', 'Took too long.', 504);
+    });
+    expect(mockMarkAiFailed).not.toHaveBeenCalled();
+  });
+
+  it('refunds a client that hung up before any text', async () => {
+    const { res, emitter } = fakeRes();
+    await answerAsStream(req, res, async () => {
+      emitter.emit('close');
+      throw new AppError('AI_TIMEOUT', 'Took too long.', 504);
+    });
+    expect(mockMarkAiFailed).toHaveBeenCalledTimes(1);
   });
 });
