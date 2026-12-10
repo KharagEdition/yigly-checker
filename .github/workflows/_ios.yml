@@ -1,0 +1,380 @@
+name: Release iOS
+
+# Called by release.yml, never run on its own. Two modes:
+#   testflight  archives the app and its keyboard extension, signed for the App Store, on a macOS runner,
+#               uploads them to App Store Connect, waits until Apple has processed the build and makes sure
+#               the TestFlight group has it. This is what every push to main that changes iOS/ or shared/
+#               does. build = the highest build number on App Store Connect + 1, version = 1.<build>:
+#               nothing is bumped by hand, and the bump is never committed (only the CI checkout changes).
+#   submit      NO rebuild, manual runs only, on Linux: puts a TestFlight build (the newest processed one,
+#               or `build`) on the App Store version and submits it for review. It is released
+#               automatically once Apple approves it.
+# The first job checks the secrets on Linux, before any macOS minute: on a push, a missing secret skips
+# iOS with a warning and tags nothing (so the next push retries); on a manual run it fails.
+# release.yml calls this only in KharagEdition/yigly-checker (fork guard): that repository is public, so
+# its standard macOS runners are free; a private fork pays 10× for them. Never a -large or -xlarge runner
+# (billed even on public repositories). One-time setup: docs/engineering/STORE-RELEASE-SETUP.md.
+#
+# Secrets reach only the steps that need them: npm/SPM install scripts and the build never see the App
+# Store Connect key (written to disk only for the upload, then deleted). The IPA is never kept as a run
+# artifact: on a public repository anyone signed in could download it.
+on:
+  workflow_call:
+    inputs:
+      mode:
+        description: "testflight or submit"
+        type: string
+        required: true
+      build:
+        description: "submit only: the build number to submit (empty = the newest processed TestFlight build)"
+        type: string
+        default: ""
+      whats_new:
+        description: "submit only: What's New for an update (empty = languages without one get \"Bug fixes and improvements.\")"
+        type: string
+        default: ""
+    outputs:
+      version_name:
+        description: "version of the build sent to TestFlight (1.<build>); empty after a submit or a skip, which tag nothing"
+        value: ${{ jobs.build.outputs.version }}
+
+permissions:
+  contents: read
+
+env:
+  IOS_BUNDLE_ID: com.kharagedition.yiglychecker
+  KEYBOARD_BUNDLE_ID: com.kharagedition.yiglychecker.keyboard
+  # The Xcode the maintainers build with locally (xcodebuild -version); the xcode-27 image defaults to 27.1.
+  XCODE_VERSION: "27.2"
+  # XcodeGen generates the project (iOS/project.yml); a pinned release, checked against its SHA-256.
+  XCODEGEN_VERSION: "2.46.0"
+  XCODEGEN_SHA256: 4d9e34b62172d645eed6457cac13fc222569974098ef4ee9c3368bedf0196806
+
+jobs:
+  check:
+    name: Check iOS setup
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - name: Checkout scripts
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+      - name: Secrets and variables set?
+        id: check
+        env:
+          EVENT: ${{ github.event_name }}
+          MODE: ${{ inputs.mode }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+          IOS_DIST_P12_BASE64: ${{ secrets.IOS_DIST_P12_BASE64 }}
+          IOS_DIST_P12_PASSWORD: ${{ secrets.IOS_DIST_P12_PASSWORD }}
+          IOS_PROFILE_APP_BASE64: ${{ secrets.IOS_PROFILE_APP_BASE64 }}
+          IOS_PROFILE_KEYBOARD_BASE64: ${{ secrets.IOS_PROFILE_KEYBOARD_BASE64 }}
+          IOS_GOOGLE_REVERSED_CLIENT_ID: ${{ secrets.IOS_GOOGLE_REVERSED_CLIENT_ID }}
+          IOS_GOOGLE_SERVICE_INFO_PLIST_BASE64: ${{ secrets.IOS_GOOGLE_SERVICE_INFO_PLIST_BASE64 }}
+        run: |
+          asc=(secret:ASC_KEY_ID secret:ASC_ISSUER_ID secret:ASC_KEY_P8)
+          case "$MODE" in
+            testflight) bash .github/scripts/release-preflight.sh iOS "${asc[@]}" var:APPLE_TEAM_ID \
+                          secret:IOS_DIST_P12_BASE64 secret:IOS_DIST_P12_PASSWORD secret:IOS_PROFILE_APP_BASE64 \
+                          secret:IOS_PROFILE_KEYBOARD_BASE64 secret:IOS_GOOGLE_REVERSED_CLIENT_ID secret:IOS_GOOGLE_SERVICE_INFO_PLIST_BASE64 ;;
+            submit) bash .github/scripts/release-preflight.sh iOS "${asc[@]}" ;;
+            *) echo "::error::_ios.yml: mode must be testflight or submit"; exit 1 ;;
+          esac
+
+  build:
+    name: Build & upload → TestFlight
+    needs: check
+    # Belt and braces with release.yml's guard: uploads only ever run from main.
+    if: github.ref == 'refs/heads/main' && inputs.mode == 'testflight' && needs.check.outputs.ready == 'true'
+    runs-on: xcode-27
+    timeout-minutes: 60
+    # One iOS release at a time, never cancelled mid-upload: two runs must not number the same build.
+    concurrency:
+      group: ios-deploy
+      cancel-in-progress: false
+    outputs:
+      version: ${{ steps.done.outputs.version }}
+      build: ${{ steps.done.outputs.build }}
+    steps:
+      # "Re-run failed jobs" does not re-run the deploy guard: refuse to ship this commit if main has moved
+      # on (a newer push releases this area itself).
+      - name: Still the newest commit on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          [ "$head" = "$GITHUB_SHA" ] || { echo "::error::main is at ${head:0:7} now; this run is for ${GITHUB_SHA:0:7} and would ship older code. Run Release again (or push) instead of re-running this run."; exit 1; }
+
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - name: Select Xcode
+        run: |
+          set -euo pipefail
+          sudo xcode-select -s "/Applications/Xcode_${XCODE_VERSION}.app" \
+            || { echo "::error::Xcode $XCODE_VERSION is not on this runner image. Pick one it has (actions/runner-images, xcode-27) and update XCODE_VERSION."; exit 1; }
+          xcodebuild -version
+          [ "$(xcodebuild -version | sed -n 1p)" = "Xcode $XCODE_VERSION" ]
+
+      - name: Install XcodeGen ${{ env.XCODEGEN_VERSION }}
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/xcodegen.zip" "https://github.com/yonaskolb/XcodeGen/releases/download/$XCODEGEN_VERSION/xcodegen.zip"
+          echo "$XCODEGEN_SHA256  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c -
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
+
+      - name: Next build number (App Store Connect)
+        id: version
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: node .github/scripts/appstore.mjs next-build
+
+      - name: Prepare the project (secrets files, version, XcodeGen)
+        env:
+          BUILD_NUMBER: ${{ steps.version.outputs.build }}
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+          IOS_GOOGLE_REVERSED_CLIENT_ID: ${{ secrets.IOS_GOOGLE_REVERSED_CLIENT_ID }}
+          IOS_GOOGLE_SERVICE_INFO_PLIST_BASE64: ${{ secrets.IOS_GOOGLE_SERVICE_INFO_PLIST_BASE64 }}
+        run: bash .github/scripts/ios-prepare.sh
+
+      # Apple Distribution certificate in a throwaway keychain, and the two App Store profiles (app,
+      # keyboard), each checked first: not expired, App Store type, this team and bundle ID, and every
+      # entitlement the target asks for (App Group, keychain sharing). Manual signing: no cloud signing,
+      # which needs an Admin key.
+      - name: Signing
+        id: signing
+        env:
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+          P12_BASE64: ${{ secrets.IOS_DIST_P12_BASE64 }}
+          P12_PASSWORD: ${{ secrets.IOS_DIST_P12_PASSWORD }}
+          PROFILE_APP_BASE64: ${{ secrets.IOS_PROFILE_APP_BASE64 }}
+          PROFILE_KEYBOARD_BASE64: ${{ secrets.IOS_PROFILE_KEYBOARD_BASE64 }}
+        run: |
+          set -euo pipefail
+          umask 077
+          T="$RUNNER_TEMP"
+          KEYCHAIN="$T/ios-signing.keychain-db"
+          echo "KEYCHAIN=$KEYCHAIN" >> "$GITHUB_ENV"
+          for target in app keyboard; do
+            if [ "$target" = app ]; then b64=$PROFILE_APP_BASE64 id=$IOS_BUNDLE_ID ent=iOS/App/YiglyChecker.entitlements
+            else b64=$PROFILE_KEYBOARD_BASE64 id=$KEYBOARD_BUNDLE_ID ent=iOS/Keyboard/YiglyKeyboard.entitlements; fi
+            printf '%s' "$b64" | base64 --decode > "$T/$target.mobileprovision"
+            security cms -D -i "$T/$target.mobileprovision" > "$T/$target.plist" \
+              || { echo "::error::The $target profile secret is not a provisioning profile (base64 of the .mobileprovision file)"; exit 1; }
+            node .github/scripts/ios-profile.mjs --profile "$T/$target.plist" --entitlements "$ent" --bundle-id "$id" --team "$APPLE_TEAM_ID" --output "$target"
+            uuid=$(/usr/libexec/PlistBuddy -c 'Print :UUID' "$T/$target.plist")
+            [[ $uuid =~ ^[0-9A-Fa-f-]{36}$ ]] || { echo "::error::The $target profile has no valid UUID"; exit 1; }
+            for dir in "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles" "$HOME/Library/MobileDevice/Provisioning Profiles"; do
+              mkdir -p "$dir" && cp "$T/$target.mobileprovision" "$dir/$uuid.mobileprovision"
+            done
+            echo "$uuid" >> "$T/profile-uuids"
+          done
+          KC_PW=$(uuidgen)
+          security create-keychain -p "$KC_PW" "$KEYCHAIN"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN"
+          security unlock-keychain -p "$KC_PW" "$KEYCHAIN"
+          printf '%s' "$P12_BASE64" | base64 --decode > "$T/dist.p12"
+          # -x: the private key can sign but never be exported again, not even by code running in this job.
+          security import "$T/dist.p12" -k "$KEYCHAIN" -P "$P12_PASSWORD" -t cert -f pkcs12 -x -T /usr/bin/codesign >/dev/null \
+            || { rm -f "$T/dist.p12"; echo "::error::Could not import IOS_DIST_P12_BASE64 (wrong IOS_DIST_P12_PASSWORD, or not a .p12)"; exit 1; }
+          rm -f "$T/dist.p12"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KC_PW" "$KEYCHAIN" >/dev/null
+          # shellcheck disable=SC2046 # one argument per existing keychain, on purpose
+          security list-keychains -d user -s "$KEYCHAIN" $(security list-keychains -d user | tr -d '"')
+          identities=$(security find-identity -v -p codesigning "$KEYCHAIN")
+          grep -q "\"Apple Distribution: .*($APPLE_TEAM_ID)\"" <<<"$identities" \
+            || { echo "::error::IOS_DIST_P12_BASE64 holds no Apple Distribution certificate of team APPLE_TEAM_ID"; exit 1; }
+
+      - name: Archive
+        env:
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+          APP_PROFILE: ${{ steps.signing.outputs.app_name }}
+          KEYBOARD_PROFILE: ${{ steps.signing.outputs.keyboard_name }}
+        run: |
+          set -euo pipefail
+          # Each target signs with its own profile: the setting names a per-target variable, which Xcode
+          # expands for each target ($(TARGET_NAME) is YiglyChecker or YiglyKeyboard).
+          # -disableAutomaticPackageResolution: exactly the package versions in the committed Package.resolved.
+          # shellcheck disable=SC2016 # $(…) here is Xcode build-setting syntax, expanded by Xcode, not the shell
+          xcodebuild archive -project iOS/YiglyChecker.xcodeproj -scheme YiglyChecker -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/YiglyChecker.xcarchive" \
+            -derivedDataPath "$RUNNER_TEMP/dd" -disableAutomaticPackageResolution \
+            CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_IDENTITY="Apple Distribution" \
+            'PROVISIONING_PROFILE_SPECIFIER=$(YIGLY_PROFILE_$(TARGET_NAME))' \
+            "YIGLY_PROFILE_YiglyChecker=$APP_PROFILE" "YIGLY_PROFILE_YiglyKeyboard=$KEYBOARD_PROFILE" \
+            OTHER_CODE_SIGN_FLAGS="--keychain $KEYCHAIN"
+
+      - name: Check the archive (app and keyboard, same version)
+        env:
+          BUILD_NUMBER: ${{ steps.version.outputs.build }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          PB=/usr/libexec/PlistBuddy
+          APP="$RUNNER_TEMP/YiglyChecker.xcarchive/Products/Applications/YiglyChecker.app"
+          for plist in "$APP/Info.plist" "$APP/PlugIns/YiglyKeyboard.appex/Info.plist"; do
+            short=$($PB -c 'Print :CFBundleShortVersionString' "$plist"); build=$($PB -c 'Print :CFBundleVersion' "$plist")
+            echo "$(basename "$(dirname "$plist")"): $short ($build)"
+            [ "$short" = "$VERSION" ] && [ "$build" = "$BUILD_NUMBER" ] \
+              || { echo "::error::$(basename "$(dirname "$plist")") is $short ($build), expected $VERSION ($BUILD_NUMBER)"; exit 1; }
+          done
+
+      - name: Export the IPA
+        env:
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+          APP_PROFILE: ${{ steps.signing.outputs.app_name }}
+          KEYBOARD_PROFILE: ${{ steps.signing.outputs.keyboard_name }}
+        run: |
+          set -euo pipefail
+          # Both bundle IDs need their profile, or the export fails on the keyboard extension.
+          plutil -create xml1 "$RUNNER_TEMP/ExportOptions.plist"
+          plutil -insert method -string app-store-connect "$RUNNER_TEMP/ExportOptions.plist"
+          plutil -insert destination -string export "$RUNNER_TEMP/ExportOptions.plist"
+          plutil -insert teamID -string "$APPLE_TEAM_ID" "$RUNNER_TEMP/ExportOptions.plist"
+          plutil -insert signingStyle -string manual "$RUNNER_TEMP/ExportOptions.plist"
+          plutil -insert signingCertificate -string "Apple Distribution" "$RUNNER_TEMP/ExportOptions.plist"
+          plutil -insert uploadSymbols -bool true "$RUNNER_TEMP/ExportOptions.plist"
+          plutil -insert manageAppVersionAndBuildNumber -bool false "$RUNNER_TEMP/ExportOptions.plist"
+          plutil -insert provisioningProfiles -dictionary "$RUNNER_TEMP/ExportOptions.plist"
+          # plutil reads dots as a key path: escape the ones inside the bundle IDs.
+          plutil -insert "provisioningProfiles.${IOS_BUNDLE_ID//./\\.}" -string "$APP_PROFILE" "$RUNNER_TEMP/ExportOptions.plist"
+          plutil -insert "provisioningProfiles.${KEYBOARD_BUNDLE_ID//./\\.}" -string "$KEYBOARD_PROFILE" "$RUNNER_TEMP/ExportOptions.plist"
+          plutil -p "$RUNNER_TEMP/ExportOptions.plist"
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/YiglyChecker.xcarchive" -exportPath "$RUNNER_TEMP/export" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist"
+          ls -l "$RUNNER_TEMP/export"/*.ipa
+
+      # altool can print "*** Error" and still exit 0, so both are checked. The key file exists only
+      # for this step.
+      - name: Upload to App Store Connect
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          set -euo pipefail
+          KEY="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"
+          (umask 077; printf '%s\n' "$ASC_KEY_P8" > "$KEY")
+          set +e
+          xcrun altool --upload-app -f "$(ls "$RUNNER_TEMP"/export/*.ipa)" -t ios \
+            --api-key "$ASC_KEY_ID" --api-issuer "$ASC_ISSUER_ID" --p8-file-path "$KEY" 2>&1 | tee "$RUNNER_TEMP/altool.log"
+          status=${PIPESTATUS[0]}
+          set -e
+          rm -f "$KEY"
+          if [ "$status" -ne 0 ] || grep -q '\*\*\* Error' "$RUNNER_TEMP/altool.log"; then echo "::error::The upload to App Store Connect failed (see the altool output above)"; exit 1; fi
+
+      # Waits until App Store Connect lists the build, so the next run numbers past it.
+      - name: Wait until App Store Connect lists the build
+        id: done
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          BUILD_NUMBER: ${{ steps.version.outputs.build }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          node .github/scripts/appstore.mjs wait-visible --build "$BUILD_NUMBER"
+          { echo "build=$BUILD_NUMBER"; echo "version=$VERSION"; } >> "$GITHUB_OUTPUT"
+
+      - name: Remove keychain, profiles and secrets files
+        if: always()
+        run: |
+          [ -n "${KEYCHAIN:-}" ] && security delete-keychain "$KEYCHAIN" 2>/dev/null
+          if [ -f "$RUNNER_TEMP/profile-uuids" ]; then
+            while read -r uuid; do
+              rm -f "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles/$uuid.mobileprovision" "$HOME/Library/MobileDevice/Provisioning Profiles/$uuid.mobileprovision"
+            done < "$RUNNER_TEMP/profile-uuids"
+          fi
+          rm -f "$RUNNER_TEMP"/*.mobileprovision "$RUNNER_TEMP"/*.plist "$RUNNER_TEMP"/dist.p12 "$RUNNER_TEMP"/AuthKey_*.p8 "$RUNNER_TEMP/profile-uuids"
+          rm -rf "$RUNNER_TEMP/export"
+          rm -f iOS/Config/Secrets.xcconfig iOS/App/GoogleService-Info.plist
+          exit 0
+
+  testflight:
+    name: TestFlight → testers
+    needs: build
+    # On Linux: Apple's processing can take a while, and waiting costs no macOS minutes here.
+    if: github.ref == 'refs/heads/main' && needs.build.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - name: Checkout scripts
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+      - name: Wait for processing, then make sure the TestFlight group has the build
+        id: distribute
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          IOS_TESTFLIGHT_GROUP: ${{ vars.IOS_TESTFLIGHT_GROUP }}
+          BUILD_NUMBER: ${{ needs.build.outputs.build }}
+        run: node .github/scripts/appstore.mjs distribute --build "$BUILD_NUMBER"
+      - name: Summary
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+          BUILD_NUMBER: ${{ needs.build.outputs.build }}
+          GROUP: ${{ steps.distribute.outputs.group }}
+          HOW: ${{ steps.distribute.outputs.how }}
+        run: |
+          {
+            echo "### ✅ iOS on TestFlight"
+            echo "- Version $VERSION (build $BUILD_NUMBER), app and keyboard"
+            echo "- TestFlight group \"$GROUP\": $([ "$HOW" = automatic ] && echo "gets every build automatically" || echo "build added")"
+            echo "- Commit: \`$GITHUB_SHA\`"
+            echo "- To go further: Actions → Release → ios = submit (no rebuild: the newest processed build goes to App Store review)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  submit:
+    name: Submit to App Store review (no rebuild)
+    needs: check
+    # Only a manual run reaches App Store review (release-areas.sh never gives a push this mode).
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.mode == 'submit' && needs.check.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: ios-deploy
+      cancel-in-progress: false
+    steps:
+      - name: Checkout scripts
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+      # Both inputs are dispatch text (untrusted): they arrive through env, and appstore.mjs accepts only
+      # a build number; What's New is sent to Apple as JSON text, never run.
+      - name: Submit for review
+        id: submit
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          IOS_BUILD: ${{ inputs.build }}
+          WHATS_NEW: ${{ inputs.whats_new }}
+        run: node .github/scripts/appstore.mjs submit
+      - name: Summary
+        env:
+          VERSION: ${{ steps.submit.outputs.version }}
+          BUILD_NUMBER: ${{ steps.submit.outputs.build }}
+        run: |
+          {
+            echo "### ✅ iOS submitted to App Store review"
+            echo "- Version $VERSION (build $BUILD_NUMBER, the TestFlight build: no rebuild)"
+            echo "- Released automatically once Apple approves it. App Store Connect → the app → Distribution shows the review status"
+            echo "- Commit that ran this: \`$GITHUB_SHA\`"
+          } >> "$GITHUB_STEP_SUMMARY"

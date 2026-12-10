@@ -56,6 +56,16 @@ expect "a tag name already used for another commit warns and does not fail the r
 case_dir broken;   : > "$CASE_DIR/broken"; run BACKEND=success
 expect "an API failure after two tries is a warning, not a failed release" "0 true" "$CODE $(grep -q '::warning title=Release tag::could not create tag backend/1234567' <<<"$OUT" && echo true || echo false)"
 expect "  ...and was tried twice" "2" "$(wc -l < "$CASE_DIR/requests.log" | tr -d ' ')"
+case_dir stores;   run IOS=success IOS_NAME=1.42 EXTENSION=success EXTENSION_NAME=1.5.0 MAC=success MAC_NAME=1.3.0
+expect "iOS, extension and Mac releases are tagged with their versions" "extension/v1.5.0 ios/v1.42 mac/v1.3.0" "$(tags)"
+case_dir skipped;  run IOS=success IOS_NAME= EXTENSION=success EXTENSION_NAME= MAC=success MAC_NAME=
+expect "a store area that skipped itself (success, but no version) tags nothing, so the next push retries it" "" "$(tags)"
+case_dir submit;   run IOS=success IOS_NAME=
+expect "an iOS submit (no rebuild) tags nothing" "" "$(tags)"
+case_dir storefail; run IOS=failure IOS_NAME=1.42 EXTENSION=cancelled EXTENSION_NAME=1.5.0 MAC=skipped MAC_NAME=1.3.0
+expect "failed, cancelled and skipped store areas are not tagged" "" "$(tags)"
+case_dir evil3;    run MAC=success 'MAC_NAME=1.3.0/../../heads/main'
+expect "a version that would leave the tag namespace is refused" "" "$(tags)"
 case_dir evil;     run ANDROID=success 'ANDROID_NAME=1.0; curl evil'
 expect "a version name with shell characters is refused" "" "$(tags)"
 case_dir evil2;    run ANDROID=success 'ANDROID_NAME=1.0

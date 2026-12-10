@@ -52,7 +52,7 @@ rel="$WF/release.yml"
 problems=$(awk '
   function check() {
     if (job == "" || job == "changes" || job == "guard") return
-    if (needs !~ /(guard|backend|web|android)/) print "release.yml: job " job " does not need the guard or a guarded deploy job"
+    if (needs !~ /(guard|backend|web|android|ios|extension|mac)/) print "release.yml: job " job " does not need the guard or a guarded deploy job"
     if (cond !~ /github\.ref == .refs\/heads\/main./) print "release.yml: job " job " does not require refs/heads/main in its if:"
   }
   /^jobs:/ { injobs = 1; next }
@@ -108,10 +108,31 @@ result "the reusable _*.yml workflows run only when called, and only on main" "$
 problems=$(grep -nE '^\s*(pull_request_target|workflow_run):' "$WF"/*.yml || true)
 result "no workflow uses pull_request_target or workflow_run" "$problems"
 
-# Actions minutes: the free plan bills a Windows minute double and a macOS minute ten times. Only the
-# manual Build Desktop workflow may use a Windows runner; nothing runs on macOS (iOS builds in Xcode Cloud).
-problems=$(grep -nE 'runs-on:.*(windows|macos)' "$WF"/*.yml | grep -v 'build-desktop.yml' || true)
-result "no CI workflow but the manual Build Desktop uses a Windows or macOS runner" "$problems"
+# Actions minutes: on a private repository a Windows minute bills double and a macOS minute ten times;
+# on a public one standard runners are free, larger ones (-large, -xlarge, -cores) never. Only the manual
+# Build Desktop workflow may use Windows. Only _ios.yml and _mac.yml use macOS (macos-* or xcode-*), on a
+# standard runner, after their Linux check of the secrets, and release.yml calls them only in the public
+# KharagEdition/yigly-checker (a fork would pay for every minute).
+problems=$(
+  grep -nE 'runs-on:.*windows' "$WF"/*.yml | grep -v '/build-desktop\.yml:'
+  grep -nE 'runs-on:.*(macos|xcode)' "$WF"/*.yml | grep -vE '/_(ios|mac)\.yml:'
+  grep -nE 'runs-on:.*(-large|-xlarge|-cores)' "$WF"/*.yml
+  for f in _ios.yml _mac.yml; do
+    grep -qE 'runs-on: (macos|xcode)' "$WF/$f" || echo "$f: has no macOS job (did the runner label change?)"
+    awk -v file="$f" '
+      function check() { if (job != "" && mac && needs !~ /check/) print file ": macOS job " job " does not wait for the Linux check of the secrets" }
+      /^jobs:/ { injobs = 1; next }
+      injobs && /^  [A-Za-z0-9_-]+:/ { check(); job = $1; sub(/:$/, "", job); needs = ""; mac = 0; next }
+      injobs && /^    needs:/ { needs = $0 }
+      injobs && /^    runs-on: *(macos|xcode)/ { mac = 1 }
+      END { check() }' "$WF/$f"
+  done
+  for j in ios extension mac; do
+    c=$(awk -v j="  $j:" '$0 == j { inj = 1; next } inj && /^    if:/ { p = 1 } p { print } p && /^    uses:/ { exit }' "$rel")
+    grep -qF "github.repository == 'KharagEdition/yigly-checker'" <<<"$c" || echo "release.yml: the $j job is not limited to KharagEdition/yigly-checker (fork guard)"
+  done
+)
+result "Windows only in Build Desktop; macOS only for iOS and Mac, standard runners, after the secrets check, never in a fork" "$problems"
 
 # A manual release is a draft preview unless `prod` is ticked.
 prod_default=$(awk '/^      prod:/{p=1} p && /default:/{print $2; exit}' "$rel")
@@ -125,28 +146,29 @@ problems=$(
   grep -qE '^      - main$' <<<"$on_block" || echo "release.yml: the push trigger is not limited to main"
   grep -qE '^    paths:' <<<"$on_block" && echo "release.yml: has a paths: filter (it forgets a release that failed; areas come from release-areas.sh)"
   grep -qE '^  workflow_dispatch:' <<<"$on_block" || echo "release.yml: no manual trigger"
-  for box in backend web android; do
+  for box in backend web android ios extension mac; do
     grep -qE "^      $box:" <<<"$on_block" || echo "release.yml: no manual box for $box"
   done
   grep -qE '^  pull_request' <<<"$on_block" && echo "release.yml: runs on pull requests"
 )
 result "Release runs on push to main and by hand, with a box per area" "$problems"
 
-# Order: the backend ships before the website and Android (new clients rely on server changes), and
-# neither continues after a failed backend.
+# Order: the backend ships before every client (new clients rely on server changes), and none continues
+# after a failed backend.
 problems=$(
-  for j in web android; do
+  for j in web android ios extension mac; do
     n=$(awk -v j="  $j:" '$0 == j { inj = 1; next } inj && /^    needs:/ { print; exit }' "$rel")
     grep -qF 'backend' <<<"$n" || echo "release.yml: the $j job does not wait for the backend"
     c=$(awk -v j="  $j:" '$0 == j { inj = 1; next } inj && /^    if:/ { p = 1 } p { print } p && /^    uses:/ { exit }' "$rel")
     grep -qF "needs.backend.result == 'success' || needs.backend.result == 'skipped'" <<<"$c" || echo "release.yml: the $j job does not stop after a failed backend"
   done
 )
-result "Release: web and Android wait for the backend and stop when it fails" "$problems"
+result "Release: every client waits for the backend and stops when it fails" "$problems"
 
 # Tests ran once, in the PR Gate on the develop -> main pull request: a deploy builds and ships.
 problems=$(
-  grep -nE 'npm (run )?(test|lint)|testReleaseUnitTest|testDebugUnitTest' "$WF"/_backend.yml "$WF"/_web.yml "$WF"/_android.yml | grep -v '^[^:]*:[0-9]*:\s*#' || true
+  grep -nE 'npm (run )?(test|lint|e2e)|testReleaseUnitTest|testDebugUnitTest|xcodebuild (build-for-)?test|swift test|cargo test' \
+    "$WF"/_backend.yml "$WF"/_web.yml "$WF"/_android.yml "$WF"/_ios.yml "$WF"/_extension.yml "$WF"/_mac.yml | grep -v '^[^:]*:[0-9]*:\s*#' || true
 )
 result "the release workflows do not run the tests again (the PR Gate ran them on the same tree)" "$problems"
 
@@ -156,9 +178,17 @@ result "the release workflows do not run the tests again (the PR Gate ran them o
 problems=$(
   grep -q 'DOCKER_BUILD_RECORD_UPLOAD: "false"' "$WF/_backend.yml" || echo "_backend.yml: Docker build records are not switched off (DOCKER_BUILD_RECORD_UPLOAD)"
   awk '/uses: actions\/upload-artifact/ { if (prev !~ /github\.event\.repository\.private/) print "_android.yml:" FNR ": the bundle artifact is not limited to a private repository" } { if ($0 !~ /^ *uses:/) prev = $0 }' "$WF/_android.yml"
-  grep -l 'upload-artifact' "$WF"/release.yml "$WF"/_backend.yml "$WF"/_web.yml "$WF"/pr-gate.yml "$WF"/pr-rules.yml 2>/dev/null | sed 's|.*/|&: uploads a run artifact (public on a public repository)|'
+  grep -l 'upload-artifact' "$WF"/release.yml "$WF"/_backend.yml "$WF"/_web.yml "$WF"/_ios.yml "$WF"/pr-gate.yml "$WF"/pr-rules.yml 2>/dev/null | sed 's|.*/||; s|$|: uploads a run artifact (public on a public repository)|'
+  # The extension zip and the DMG are handed to the GitHub Release jobs, which publish them anyway: one day only.
+  for f in _extension.yml _mac.yml; do
+    awk -v file="$f" '
+      /uses: actions\/upload-artifact/ { if (open) print file ":" at ": the artifact does not set retention-days: 1"; open = 1; at = FNR; ok = 0; next }
+      open && /^ *retention-days: 1$/ { ok = 1 }
+      open && /^      - / { if (!ok) print file ":" at ": the artifact does not set retention-days: 1"; open = 0 }
+      END { if (open && !ok) print file ":" at ": the artifact does not set retention-days: 1" }' "$WF/$f"
+  done
 )
-result "run artifacts: the signed bundle only while private, no Docker build records" "$problems"
+result "run artifacts: signed bundle only while private, never the IPA, zip and DMG for one day, no Docker build records" "$problems"
 
 # A manual Android run can promote an existing build; it must not rebuild for production.
 problems=$(
@@ -167,6 +197,71 @@ problems=$(
   grep -qE 'track: \$\{\{' "$WF/_android.yml" && echo "_android.yml: a build chooses its own track (only promote may reach alpha, beta or production)"
 )
 result "Android: a build goes to internal, only promote reaches other tracks (no rebuild for production)" "$problems"
+
+# Store releases (2026-12-10): a push reaches testers and drafts only. App Store review, Web Store review
+# and a published Mac release come only from a manual run that picked them.
+problems=$(
+  grep -qE '^ios:ios:ios:testflight:' "$ROOT/.github/scripts/release-areas.sh" || echo "release-areas.sh: a push must send iOS to TestFlight only"
+  grep -qE '^extension:extension:extension:draft:' "$ROOT/.github/scripts/release-areas.sh" || echo "release-areas.sh: a push must upload the extension as a draft only"
+  grep -qE '^mac:desktop:mac:draft:' "$ROOT/.github/scripts/release-areas.sh" || echo "release-areas.sh: a push must make a draft Mac release only"
+  # Belt and braces: the submit and publish paths also require a manual run, not only the mode.
+  c=$(awk '/^  submit:$/ { inj = 1 } inj && /^    if:/ { print; exit }' "$WF/_ios.yml")
+  grep -qF "inputs.mode == 'submit'" <<<"$c" && grep -qF "github.event_name == 'workflow_dispatch'" <<<"$c" || echo "_ios.yml: the submit job must run only in submit mode, from a manual run"
+  c=$(awk '/^      - name: Submit for review$/ { p = 1 } p && /^        if:/ { print; exit }' "$WF/_extension.yml")
+  grep -qF "inputs.mode == 'submit'" <<<"$c" && grep -qF "github.event_name == 'workflow_dispatch'" <<<"$c" || echo "_extension.yml: the submit step must run only in submit mode, from a manual run"
+  grep -qF "MODE: \${{ github.event_name == 'workflow_dispatch' && needs.changes.outputs.extension == 'submit' && 'publish' || 'draft' }}" "$rel" || echo "release.yml: the extension's GitHub Release must stay a draft unless a manual run submitted"
+  grep -qF "MODE: \${{ github.event_name == 'workflow_dispatch' && needs.changes.outputs.mac == 'publish' && 'publish' || 'draft' }}" "$rel" || echo "release.yml: the Mac GitHub Release must stay a draft unless a manual run picked publish"
+  for m in ios:testflight:submit extension:draft:submit mac:draft:publish; do
+    IFS=: read -r j a b <<<"$m"
+    grep -qF "mode: \${{ needs.changes.outputs.$j }}" "$rel" || echo "release.yml: the $j job must take its mode from release-areas.sh"
+  done
+)
+result "a push reaches testers and drafts only; review and publishing need a manual run" "$problems"
+
+# Store release jobs: one at a time per area, never cancelled mid-upload (two runs must not number the
+# same build); keychains, profiles and keys are removed even after a failure; the GitHub Release is
+# written by a job without store secrets.
+problems=$(
+  for g in _ios.yml:ios-deploy _mac.yml:mac-deploy; do
+    f=${g%%:*}; grp=${g#*:}
+    grep -qE "^      group: $grp\$" "$WF/$f" || echo "$f: the release job has no concurrency group $grp"
+    grep -qF 'cancel-in-progress: true' "$WF/$f" && echo "$f: a release in progress must never be cancelled"
+  done
+  # The extension's status check, build and upload are separate jobs: release.yml queues the whole run.
+  ext=$(awk '$0 == "  extension:" { inj = 1; print; next } inj && /^  [a-z_-]+:$/ { exit } inj' "$rel")
+  grep -qE '^      group: extension-deploy$' <<<"$ext" || echo "release.yml: the extension job has no concurrency group extension-deploy"
+  grep -qF 'cancel-in-progress: false' <<<"$ext" || echo "release.yml: the extension release must never be cancelled"
+  grep -qE '^ *concurrency:' "$WF/_extension.yml" && echo "_extension.yml: has a concurrency group of its own (it would wait on the caller's forever)"
+  # Supply chain: code from npm (install scripts, build plugins) must never run in a job that later
+  # hands the Web Store key to a step.
+  awk '/^  [A-Za-z0-9_-]+:$/ { job = $1; npm = 0 } /npm ci/ { npm = 1 } npm && /secrets\./ { print "_extension.yml:" FNR ": job " job " uses a secret after npm ci" }' "$WF/_extension.yml"
+  for f in _ios.yml _mac.yml; do
+    awk '/security delete-keychain/ { found = 1 } END { exit !found }' "$WF/$f" || echo "$f: does not delete its keychain"
+    awk '/^      - name: Remove keychain/ { p = 1; next } p && /^        if: always\(\)$/ { ok = 1 } p && /^      - / { p = 0 } END { exit !ok }' "$WF/$f" || echo "$f: the keychain cleanup step must run if: always()"
+  done
+  grep -nE 'contents: write' "$WF"/_ios.yml "$WF"/_extension.yml "$WF"/_mac.yml
+  for j in github-extension github-mac; do
+    a=$(awk -v j="  $j:" '$0 == j { inj = 1; print; next } inj && /^  [a-z_-]+:$/ { exit } inj' "$rel")
+    [ -n "$a" ] || { echo "release.yml: no $j job"; continue; }
+    grep -qF 'secrets.' <<<"$a" && echo "release.yml: the $j job (contents: write) must hold no secret"
+    grep -qF 'bash .github/scripts/release-tag.sh' <<<"$a" || echo "release.yml: the $j job must tag right after its build (the next version is read from the tags)"
+    grep -qF 'bash .github/scripts/release-assets.sh' <<<"$a" || echo "release.yml: the $j job does not attach the file"
+  done
+  # A re-run of an old Release run skips the guard: every job that ships code checks main itself.
+  for jf in _ios.yml:build _mac.yml:build _extension.yml:build _extension.yml:publish; do
+    f=${jf%%:*} j=${jf#*:}
+    awk -v j="  $j:" '$0 == j { inj = 1; next } inj && /^  [a-z_-]+:$/ { exit } inj' "$WF/$f" | grep -qF 'name: Still the newest commit on main' \
+      || echo "$f: job $j does not check it is still the newest commit on main (a re-run skips the guard)"
+  done
+  # Signing keys: compiled code never runs with them (Mac), and they cannot be exported (iOS and Mac).
+  awk '/npx tauri build/ { if ($0 !~ /--no-bundle/) print "_mac.yml:" FNR ": tauri build must only compile (--no-bundle); tauri bundle signs"; built = 1 }
+       /security create-keychain/ { if (!built) print "_mac.yml:" FNR ": the keychain is created before the app is compiled" }
+       /npx tauri bundle/ { bundled = 1 }
+       END { if (!built || !bundled) print "_mac.yml: compile with tauri build --no-bundle, then sign with tauri bundle" }' "$WF/_mac.yml"
+  grep -n 'security import' "$WF"/_ios.yml "$WF"/_mac.yml | grep -vE ' -x ' | sed 's/$/  (import the key non-extractable: -x)/'
+  grep -n 'security import.*-T /usr/bin/security' "$WF"/_ios.yml "$WF"/_mac.yml | sed 's/$/  (do not let `security` use the key)/'
+)
+result "store releases: one at a time, never cancelled, no store key after npm ci, Mac compiled before signing, keys non-extractable and always removed, contents: write without store secrets" "$problems"
 
 # A Netlify deploy replaces the whole site, so a deploy without the Windows installer deletes the live
 # download (/downloads/Yigly-Setup-x64.exe). CI builds none (Windows minutes): the web release carries

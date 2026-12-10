@@ -1,0 +1,316 @@
+name: Release Mac
+
+# Called by release.yml, never run on its own. Builds Yigly Desktop for macOS: one universal app (Apple
+# silicon + Intel) in a DMG, signed with the Developer ID certificate, notarized by Apple and stapled.
+#   draft    a DRAFT GitHub Release mac/v1.<n>.0 with the DMG and its SHA-256 (maintainers only). This is
+#            what every push to main that changes Desktop/ does.
+#   publish  the same build, published (manual runs only); it becomes the repository's "Latest" release.
+# DMG only: no Mac App Store, whose sandbox blocks reading other apps' text (AXUIElement).
+# Version: 1.<n>.0, n = the newest mac/v* tag + 1 (release.yml's github-mac job tags right after this
+# workflow). Tauri 2 needs semver; the version is passed with `--config`, never written to a file, and
+# nothing is committed.
+# The first job checks the secrets on Linux, before any macOS minute: on a push, a missing secret skips
+# the Mac with a warning and tags nothing (so the next push retries); on a manual run it fails.
+# release.yml calls this only in KharagEdition/yigly-checker (fork guard): that repository is public, so
+# its standard macOS runners are free; a private fork pays 10× for them. Never a -large or -xlarge runner.
+#
+# Signing and notarization are Tauri's own (APPLE_SIGNING_IDENTITY + APPLE_API_KEY / APPLE_API_ISSUER /
+# APPLE_API_KEY_PATH), with the Developer ID .p12 in a throwaway keychain. Tauri notarizes and staples
+# the .app, not the DMG, so this workflow signs the DMG if Tauri did not and notarizes and staples it as
+# well (Gatekeeper then accepts the download itself, offline too).
+# Supply chain: `npm ci`, the frontend build and the whole cargo compile (build scripts, proc macros) run
+# before the keychain and the App Store Connect key exist; `tauri bundle` then only bundles, signs and
+# notarizes the compiled app. The certificate's private key is imported as non-extractable. What still
+# runs while they exist is the Tauri CLI itself (from package-lock.json).
+# One-time setup: docs/engineering/STORE-RELEASE-SETUP.md.
+on:
+  workflow_call:
+    inputs:
+      mode:
+        description: "draft or publish"
+        type: string
+        required: true
+    outputs:
+      version_name:
+        description: "version of the DMG built (1.<n>.0); empty after a skip, which tags nothing"
+        value: ${{ jobs.build.outputs.version }}
+
+permissions:
+  contents: read
+
+env:
+  XCODE_VERSION: "27.2"
+  TARGET: universal-apple-darwin
+
+jobs:
+  check:
+    name: Check Mac setup
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - name: Checkout scripts
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+      - name: Secrets and variables set?
+        id: check
+        env:
+          EVENT: ${{ github.event_name }}
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+          MAC_DEVELOPER_ID_P12_BASE64: ${{ secrets.MAC_DEVELOPER_ID_P12_BASE64 }}
+          MAC_DEVELOPER_ID_P12_PASSWORD: ${{ secrets.MAC_DEVELOPER_ID_P12_PASSWORD }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          bash .github/scripts/release-preflight.sh Mac var:APPLE_TEAM_ID secret:MAC_DEVELOPER_ID_P12_BASE64 \
+            secret:MAC_DEVELOPER_ID_P12_PASSWORD secret:ASC_KEY_ID secret:ASC_ISSUER_ID secret:ASC_KEY_P8
+
+  build:
+    name: Build, sign & notarize → DMG
+    needs: check
+    if: github.ref == 'refs/heads/main' && needs.check.outputs.ready == 'true' && (inputs.mode == 'draft' || inputs.mode == 'publish')
+    runs-on: xcode-27
+    timeout-minutes: 75
+    # One Mac release at a time, never cancelled mid-notarization: two runs must not number the same version.
+    concurrency:
+      group: mac-deploy
+      cancel-in-progress: false
+    outputs:
+      version: ${{ steps.done.outputs.version }}
+    defaults:
+      run:
+        working-directory: Desktop
+    steps:
+      # "Re-run failed jobs" does not re-run the deploy guard: refuse to ship this commit if main has moved
+      # on (a newer push releases this area itself).
+      - name: Still the newest commit on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          [ "$head" = "$GITHUB_SHA" ] || { echo "::error::main is at ${head:0:7} now; this run is for ${GITHUB_SHA:0:7} and would ship older code. Run Release again (or push) instead of re-running this run."; exit 1; }
+
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - name: Select Xcode
+        run: |
+          set -euo pipefail
+          sudo xcode-select -s "/Applications/Xcode_${XCODE_VERSION}.app" \
+            || { echo "::error::Xcode $XCODE_VERSION is not on this runner image. Pick one it has (actions/runner-images, xcode-27) and update XCODE_VERSION."; exit 1; }
+          [ "$(xcodebuild -version | sed -n 1p)" = "Xcode $XCODE_VERSION" ]
+
+      # n = the newest mac/v1.<n>.0 tag + 1, read from GitHub now (inside this job's queue).
+      - name: Version
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          top=$(gh api --paginate "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/mac/v" --jq '.[].ref' \
+            | sed -n 's|^refs/tags/mac/v1\.\([0-9]\{1,6\}\)\.0$|\1|p' | sort -n | tail -1)
+          version="1.$(( ${top:-0} + 1 )).0"
+          [[ $version =~ ^1\.[0-9]+\.0$ ]]
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          # The frontend is built in its own step, before any secret: tauri build must not run it again.
+          echo "config={\"version\":\"$version\",\"build\":{\"beforeBuildCommand\":null}}" >> "$GITHUB_OUTPUT"
+          echo "Mac version $version (newest mac/ tag: ${top:+1.$top.0}${top:-none})"
+
+      - name: Setup Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: Desktop/package-lock.json
+
+      - name: Rust targets (both Mac architectures)
+        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin && rustc --version
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Before any secret exists: the web frontend (TypeScript check + Vite) into Desktop/dist, then both
+      # architectures compiled into one universal binary (every crate's build script and proc macro runs here).
+      - name: Build the frontend (no secrets)
+        run: npm run build
+
+      - name: Compile the app (no secrets)
+        env:
+          TAURI_CONFIG_OVERRIDE: ${{ steps.version.outputs.config }}
+        run: npx tauri build --ci --target "$TARGET" --no-bundle --config "$TAURI_CONFIG_OVERRIDE"
+
+      - name: Signing keychain and notarization key
+        id: signing
+        env:
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+          P12_BASE64: ${{ secrets.MAC_DEVELOPER_ID_P12_BASE64 }}
+          P12_PASSWORD: ${{ secrets.MAC_DEVELOPER_ID_P12_PASSWORD }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          set -euo pipefail
+          umask 077
+          T="$RUNNER_TEMP"
+          KEYCHAIN="$T/mac-signing.keychain-db"
+          KEY="$T/AuthKey_$ASC_KEY_ID.p8"
+          { echo "KEYCHAIN=$KEYCHAIN"; echo "APPLE_API_KEY_PATH=$KEY"; } >> "$GITHUB_ENV"
+          printf '%s\n' "$ASC_KEY_P8" > "$KEY"
+          KC_PW=$(uuidgen)
+          security create-keychain -p "$KC_PW" "$KEYCHAIN"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN"
+          security unlock-keychain -p "$KC_PW" "$KEYCHAIN"
+          printf '%s' "$P12_BASE64" | base64 --decode > "$T/developer-id.p12"
+          # -x: the private key can sign but never be exported again, not even by code running in this job.
+          security import "$T/developer-id.p12" -k "$KEYCHAIN" -P "$P12_PASSWORD" -t cert -f pkcs12 -x -T /usr/bin/codesign >/dev/null \
+            || { rm -f "$T/developer-id.p12"; echo "::error::Could not import MAC_DEVELOPER_ID_P12_BASE64 (wrong MAC_DEVELOPER_ID_P12_PASSWORD, or not a .p12)"; exit 1; }
+          rm -f "$T/developer-id.p12"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KC_PW" "$KEYCHAIN" >/dev/null
+          # shellcheck disable=SC2046 # one argument per existing keychain, on purpose
+          security list-keychains -d user -s "$KEYCHAIN" $(security list-keychains -d user | tr -d '"')
+          # The identity Tauri signs with: the Developer ID Application certificate of this team. The same
+          # Team ID forever: macOS ties the Accessibility permission to it.
+          identities=$(security find-identity -v -p codesigning "$KEYCHAIN")
+          identity=$(sed -n "s/.*\"\(Developer ID Application: .*($APPLE_TEAM_ID)\)\"$/\1/p" <<<"$identities")
+          identity=${identity%%$'\n'*}
+          [ -n "$identity" ] || { echo "::error::MAC_DEVELOPER_ID_P12_BASE64 holds no Developer ID Application certificate of team APPLE_TEAM_ID"; exit 1; }
+          echo "APPLE_SIGNING_IDENTITY=$identity" >> "$GITHUB_ENV"
+
+      # No compiling here: bundles the compiled app into Yigly.app and the DMG, signs both (hardened
+      # runtime) and notarizes and staples the app. The same --config and target as the compile step.
+      - name: Bundle, sign and notarize (Tauri)
+        env:
+          TAURI_CONFIG_OVERRIDE: ${{ steps.version.outputs.config }}
+          APPLE_API_KEY: ${{ secrets.ASC_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          rm -rf "src-tauri/target/$TARGET/release/bundle"
+          npx tauri bundle --ci --target "$TARGET" --bundles app,dmg --config "$TAURI_CONFIG_OVERRIDE"
+
+      - name: Check the app (universal, signed, hardened, notarized)
+        id: app
+        env:
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          B="src-tauri/target/$TARGET/release/bundle"
+          app=$(find "$B/macos" -maxdepth 1 -name '*.app' -print -quit)
+          dmg=$(find "$B/dmg" -maxdepth 1 -name '*.dmg' -print -quit)
+          [ -d "$app" ] && [ -f "$dmg" ] || { echo "::error::Tauri made no .app or no .dmg under $B"; exit 1; }
+          check_app() { # APP
+            local a=$1 exe archs info
+            exe=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$a/Contents/Info.plist")
+            archs=$(lipo -archs "$a/Contents/MacOS/$exe")
+            case " $archs " in *" arm64 "*" x86_64 "*|*" x86_64 "*" arm64 "*) ;; *) echo "::error::Not universal: $archs"; return 1 ;; esac
+            [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$a/Contents/Info.plist")" = "$VERSION" ] || { echo "::error::The app's version is not $VERSION"; return 1; }
+            codesign --verify --deep --strict --verbose=2 "$a"
+            info=$(codesign -dv --verbose=4 "$a" 2>&1)
+            grep -q 'flags=.*runtime' <<<"$info" || { echo "::error::Signed without the hardened runtime"; return 1; }
+            grep -q '^Authority=Developer ID Application:' <<<"$info" || { echo "::error::Not signed with a Developer ID Application certificate"; return 1; }
+            [ "$(sed -n 's/^TeamIdentifier=//p' <<<"$info")" = "$APPLE_TEAM_ID" ] || { echo "::error::Signed by another team than APPLE_TEAM_ID"; return 1; }
+            xcrun stapler validate "$a" || { echo "::error::The app has no stapled notarization ticket (did Tauri skip notarization? its log says why)"; return 1; }
+            spctl --assess --type execute -vv "$a"
+            echo "$(basename "$a"): $archs, $VERSION, Developer ID, hardened runtime, notarized"
+          }
+          check_app "$app"
+          { echo "app=$GITHUB_WORKSPACE/Desktop/$app"; echo "dmg=$GITHUB_WORKSPACE/Desktop/$dmg"; } >> "$GITHUB_OUTPUT"
+
+      # Tauri signs the DMG but does not notarize it. Notarizing the DMG too means Gatekeeper accepts the
+      # download itself, offline included, not only the app inside it.
+      - name: Notarize and staple the DMG
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          DMG: ${{ steps.app.outputs.dmg }}
+        run: |
+          set -euo pipefail
+          if ! codesign --verify --strict "$DMG" 2>/dev/null; then
+            echo "Signing the DMG (Tauri left it unsigned)"
+            codesign --force --timestamp --sign "$APPLE_SIGNING_IDENTITY" --keychain "$KEYCHAIN" "$DMG"
+          fi
+          codesign --verify --strict "$DMG"
+          xcrun notarytool submit "$DMG" --key "$APPLE_API_KEY_PATH" --key-id "$ASC_KEY_ID" --issuer "$ASC_ISSUER_ID" \
+            --wait --timeout 45m --output-format json > "$RUNNER_TEMP/notary.json" || true
+          status=$(jq -r '.status // empty' "$RUNNER_TEMP/notary.json" 2>/dev/null || true)
+          id=$(jq -r '.id // empty' "$RUNNER_TEMP/notary.json" 2>/dev/null || true)
+          if [ "$status" != Accepted ]; then
+            echo "::error::Apple did not accept the DMG (status: ${status:-none}, submission ${id:-none})"
+            cat "$RUNNER_TEMP/notary.json"
+            [ -n "$id" ] && xcrun notarytool log "$id" --key "$APPLE_API_KEY_PATH" --key-id "$ASC_KEY_ID" --issuer "$ASC_ISSUER_ID" || true
+            exit 1
+          fi
+          xcrun stapler staple "$DMG"
+          xcrun stapler validate "$DMG"
+          spctl --assess --type open --context context:primary-signature -vv "$DMG"
+
+      - name: Check the app inside the DMG
+        env:
+          DMG: ${{ steps.app.outputs.dmg }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          mnt=$(mktemp -d "$RUNNER_TEMP/dmg.XXXX")
+          hdiutil attach -readonly -nobrowse -mountpoint "$mnt" "$DMG" >/dev/null
+          trap 'hdiutil detach "$mnt" >/dev/null || true' EXIT
+          app=$(find "$mnt" -maxdepth 1 -name '*.app' -print -quit)
+          [ -d "$app" ] || { echo "::error::No app inside the DMG"; exit 1; }
+          [ -L "$mnt/Applications" ] || echo "::warning::The DMG has no Applications shortcut"
+          codesign --verify --deep --strict "$app"
+          xcrun stapler validate "$app"
+          [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")" = "$VERSION" ]
+          echo "DMG holds $(basename "$app") $VERSION, signed and stapled"
+
+      - name: Name the DMG and its checksum
+        id: out
+        env:
+          DMG: ${{ steps.app.outputs.dmg }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/mac-out"; rm -rf "$out"; mkdir -p "$out"
+          final="$out/Yigly-$VERSION-universal.dmg"
+          cp "$DMG" "$final"
+          (cd "$out" && shasum -a 256 "$(basename "$final")" > "$(basename "$final").sha256")
+          cat "$final.sha256"
+          echo "dir=$out" >> "$GITHUB_OUTPUT"
+
+      # For release.yml's github-mac job, which attaches it to the GitHub Release. One day is enough: on a
+      # public repository a run artifact can be downloaded by anyone signed in until it expires.
+      - name: Hand the DMG to the release job
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        with:
+          name: mac-dmg
+          path: ${{ steps.out.outputs.dir }}
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Done
+        id: done
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          MODE: ${{ inputs.mode }}
+          OUT: ${{ steps.out.outputs.dir }}
+        run: |
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          {
+            echo "### ✅ Mac $VERSION: universal DMG, signed and notarized"
+            echo "- \`$(cat "$OUT"/*.sha256)\`"
+            echo "- GitHub Release: \`mac/v$VERSION\` ($([ "$MODE" = publish ] && echo published || echo "draft: publish it with Release → mac = publish"))"
+            echo "- Commit: \`$GITHUB_SHA\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Remove keychain and key
+        if: always()
+        working-directory: ${{ github.workspace }}
+        run: |
+          [ -n "${KEYCHAIN:-}" ] && security delete-keychain "$KEYCHAIN" 2>/dev/null
+          rm -f "$RUNNER_TEMP"/AuthKey_*.p8 "$RUNNER_TEMP/developer-id.p12"
+          exit 0

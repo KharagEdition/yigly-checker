@@ -2,24 +2,38 @@ name: Release
 
 # The one place code reaches production. A push to main (the merge of a develop → main pull request,
 # or of a hotfix/* branch) releases every area that changed since that area's last release:
-#   backend → Heroku, web → Netlify, Android → Play internal track.
-# iOS is not here: Xcode Cloud builds it and sends it to TestFlight (docs/engineering/IOS-RELEASE.md).
-# Desktop and the browser extension are released by hand.
+#   backend → Heroku, web → Netlify, Android → Play internal track,
+#   iOS → TestFlight, extension → Chrome Web Store draft, Mac → draft GitHub Release (signed DMG).
+# A push only ever reaches testers or drafts in the app stores: App Store review, Web Store review and a
+# published Mac release happen only in a manual run. The Windows installer is still built on a
+# maintainer's PC (deploy-web.ps1 -WindowsInstaller). Xcode Cloud is retired.
 #
-# Manual release: Actions → Release → Run workflow. Tick the areas to release; a ticked area ships even
+# Manual release: Actions → Release → Run workflow. Pick the areas to release; a picked area ships even
 # if nothing changed (for example to pick up a changed repository variable).
-#   backend  → Heroku, from main
-#   web      → Netlify. Leave `prod` unticked for a draft deploy with its own preview URL, which works
-#              from any branch; tick `prod` to publish, from main only
-#   android  → mode build: a signed bundle to the Play internal track, versionCode taken from Play
-#              mode promote: move a build already on Play (default the newest on internal) to
-#              alpha / beta / production without rebuilding, optionally as a staged rollout
-# Everything except a web preview runs the deploy guard first and only from main.
+#   backend   → Heroku, from main
+#   web       → Netlify. Leave `prod` unticked for a draft deploy with its own preview URL, which works
+#               from any branch; tick `prod` to publish, from main only
+#   android   → mode build: a signed bundle to the Play internal track, versionCode taken from Play
+#               mode promote: move a build already on Play (default the newest on internal) to
+#               alpha / beta / production without rebuilding, optionally as a staged rollout
+#   ios       → testflight: a new build to TestFlight (build number = App Store Connect's highest + 1)
+#               submit: no rebuild; a TestFlight build (`ios_build`, default the newest) goes to App
+#               Store review and is released once approved. `ios_whats_new` is its What's New text
+#   extension → draft: a new version uploaded to the Chrome Web Store as a draft
+#               submit: the same, then submitted for review (published once approved)
+#   mac       → draft: a signed, notarized universal DMG in a draft GitHub Release
+#               publish: the same build in a published GitHub Release ("Latest")
+# Everything except a web preview runs the deploy guard first and only from main. iOS, the extension and
+# the Mac run only in KharagEdition/yigly-checker; each checks its secrets first and, on a push, skips
+# with a warning until its one-time setup is done (docs/engineering/STORE-RELEASE-SETUP.md).
 #
 # The tests ran once, in the PR Gate on the develop → main pull request. The jobs below build and ship.
-# Order: backend first (new clients rely on server changes), then web and Android.
-# Each successful release tags its commit (backend/<sha>, web/<date>-<sha>, android/v<name>); the next
-# push compares with those tags, so a release that failed is retried by the next push.
+# Order: backend first (new clients rely on server changes), then everything else.
+# Each successful release tags its commit (backend/<sha>, web/<date>-<sha>, android/v<name>,
+# ios/v1.<build>, extension/v1.<n>.0, mac/v1.<n>.0); the next push compares with those tags, so a
+# release that failed is retried by the next push. The extension and the Mac each have a small job that
+# tags right after their build (their next version number is read from those tags) and attaches the zip
+# or the DMG to the GitHub Release of that tag.
 on:
   push:
     branches:
@@ -77,6 +91,38 @@ on:
         description: "Android: set changesNotSentForReview (only if Play asked for it on a previous run)"
         type: boolean
         default: false
+      ios:
+        description: "iOS (main only): testflight = new build to TestFlight; submit = send a TestFlight build to App Store review (no rebuild)"
+        type: choice
+        options:
+          - none
+          - testflight
+          - submit
+        default: none
+      ios_build:
+        description: "iOS submit: build number to submit (empty = the newest processed TestFlight build)"
+        type: string
+        default: ""
+      ios_whats_new:
+        description: "iOS submit: What's New for this update, every language (empty = \"Bug fixes and improvements.\" where none is set)"
+        type: string
+        default: ""
+      extension:
+        description: "Extension (main only): draft = upload to the Chrome Web Store as a draft; submit = upload and submit for review"
+        type: choice
+        options:
+          - none
+          - draft
+          - submit
+        default: none
+      mac:
+        description: "Mac (main only): draft = signed, notarized DMG in a draft GitHub Release; publish = published release"
+        type: choice
+        options:
+          - none
+          - draft
+          - publish
+        default: none
 
 permissions:
   contents: read
@@ -90,6 +136,9 @@ jobs:
       backend: ${{ steps.areas.outputs.backend }}
       web: ${{ steps.areas.outputs.web }}
       android: ${{ steps.areas.outputs.android }}
+      ios: ${{ steps.areas.outputs.ios }}
+      extension: ${{ steps.areas.outputs.extension }}
+      mac: ${{ steps.areas.outputs.mac }}
       guard: ${{ steps.areas.outputs.guard }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -104,6 +153,9 @@ jobs:
           IN_BACKEND: ${{ inputs.backend }}
           IN_WEB: ${{ inputs.web }}
           IN_ANDROID: ${{ inputs.android }}
+          IN_IOS: ${{ inputs.ios }}
+          IN_EXTENSION: ${{ inputs.extension }}
+          IN_MAC: ${{ inputs.mac }}
           IN_PROD: ${{ inputs.prod }}
         run: bash .github/scripts/release-areas.sh
 
@@ -176,13 +228,64 @@ jobs:
       changes_not_sent_for_review: ${{ inputs.changes_not_sent_for_review == true }}
     secrets: inherit
 
+  # iOS, the extension and the Mac: only in KharagEdition/yigly-checker, which holds their secrets and,
+  # being public, runs standard macOS runners for free (a fork would pay 10× for them). The mode comes
+  # from release-areas.sh: on a push testflight / draft / draft, by hand the one picked; none skips.
+  ios:
+    name: iOS
+    needs: [changes, guard, backend]
+    if: >-
+      ${{ always() && github.repository == 'KharagEdition/yigly-checker' && github.ref == 'refs/heads/main'
+      && needs.changes.result == 'success' && needs.guard.result == 'success'
+      && (needs.changes.outputs.ios == 'testflight' || needs.changes.outputs.ios == 'submit')
+      && (needs.backend.result == 'success' || needs.backend.result == 'skipped') }}
+    uses: ./.github/workflows/_ios.yml
+    with:
+      mode: ${{ needs.changes.outputs.ios }}
+      build: ${{ inputs.ios_build || '' }}
+      whats_new: ${{ inputs.ios_whats_new || '' }}
+    secrets: inherit
+
+  extension:
+    name: Extension
+    needs: [changes, guard, backend]
+    if: >-
+      ${{ always() && github.repository == 'KharagEdition/yigly-checker' && github.ref == 'refs/heads/main'
+      && needs.changes.result == 'success' && needs.guard.result == 'success'
+      && (needs.changes.outputs.extension == 'draft' || needs.changes.outputs.extension == 'submit')
+      && (needs.backend.result == 'success' || needs.backend.result == 'skipped') }}
+    # The whole extension run is one queue entry (status check, build, upload): two runs must not number
+    # the same version. _extension.yml's jobs have no concurrency of their own (it would deadlock).
+    concurrency:
+      group: extension-deploy
+      cancel-in-progress: false
+    uses: ./.github/workflows/_extension.yml
+    with:
+      mode: ${{ needs.changes.outputs.extension }}
+    secrets: inherit
+
+  mac:
+    name: Mac
+    needs: [changes, guard, backend]
+    if: >-
+      ${{ always() && github.repository == 'KharagEdition/yigly-checker' && github.ref == 'refs/heads/main'
+      && needs.changes.result == 'success' && needs.guard.result == 'success'
+      && (needs.changes.outputs.mac == 'draft' || needs.changes.outputs.mac == 'publish')
+      && (needs.backend.result == 'success' || needs.backend.result == 'skipped') }}
+    uses: ./.github/workflows/_mac.yml
+    with:
+      mode: ${{ needs.changes.outputs.mac }}
+    secrets: inherit
+
   tag:
     name: Tag the release
-    needs: [backend, web, android]
+    needs: [backend, web, android, ios]
     # After the deploys, and only for what actually shipped. No secret here but the workflow token.
+    # The extension and the Mac tag in their own GitHub Release jobs below.
     if: >-
       ${{ always() && github.ref == 'refs/heads/main'
-      && (needs.backend.result == 'success' || needs.web.result == 'success' || needs.android.result == 'success') }}
+      && (needs.backend.result == 'success' || needs.web.result == 'success' || needs.android.result == 'success'
+      || needs.ios.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -199,4 +302,83 @@ jobs:
           WEB_PROD: ${{ github.event_name == 'push' || inputs.prod == true }}
           ANDROID: ${{ needs.android.result }}
           ANDROID_NAME: ${{ needs.android.outputs.version_name }}
+          IOS: ${{ needs.ios.result }}
+          IOS_NAME: ${{ needs.ios.outputs.version_name }}
         run: bash .github/scripts/release-tag.sh
+
+  # The extension zip and the DMG: each area tags its commit as soon as its build is done (the next run
+  # reads its version from these tags, so they must not wait for the other areas), then attaches the file
+  # to the GitHub Release of that tag (a draft release does not create its tag). Here, not in the build
+  # jobs: `contents: write` stays in small jobs that hold no store secret, and the files arrive as
+  # one-day run artifacts. A push makes draft releases; only a manual submit / publish publishes one.
+  github-extension:
+    name: GitHub Release (extension)
+    needs: [changes, extension]
+    if: >-
+      ${{ always() && github.ref == 'refs/heads/main'
+      && needs.extension.result == 'success' && needs.extension.outputs.version_name != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+      - name: Tag extension/v${{ needs.extension.outputs.version_name }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          EXTENSION: ${{ needs.extension.result }}
+          EXTENSION_NAME: ${{ needs.extension.outputs.version_name }}
+        run: bash .github/scripts/release-tag.sh
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
+        with:
+          name: extension-zip
+          path: ${{ runner.temp }}/extension
+      - name: Attach the zip
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          VERSION: ${{ needs.extension.outputs.version_name }}
+          MODE: ${{ github.event_name == 'workflow_dispatch' && needs.changes.outputs.extension == 'submit' && 'publish' || 'draft' }}
+        run: bash .github/scripts/release-assets.sh extension "$VERSION" "$MODE" "$RUNNER_TEMP"/extension/*.zip
+
+  github-mac:
+    name: GitHub Release (Mac)
+    needs: [changes, mac]
+    if: >-
+      ${{ always() && github.ref == 'refs/heads/main'
+      && needs.mac.result == 'success' && needs.mac.outputs.version_name != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+      - name: Tag mac/v${{ needs.mac.outputs.version_name }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          MAC: ${{ needs.mac.result }}
+          MAC_NAME: ${{ needs.mac.outputs.version_name }}
+        run: bash .github/scripts/release-tag.sh
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
+        with:
+          name: mac-dmg
+          path: ${{ runner.temp }}/mac
+      - name: Attach the DMG
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          VERSION: ${{ needs.mac.outputs.version_name }}
+          MODE: ${{ github.event_name == 'workflow_dispatch' && needs.changes.outputs.mac == 'publish' && 'publish' || 'draft' }}
+        run: bash .github/scripts/release-assets.sh mac "$VERSION" "$MODE" "$RUNNER_TEMP"/mac/*.dmg "$RUNNER_TEMP"/mac/*.sha256
