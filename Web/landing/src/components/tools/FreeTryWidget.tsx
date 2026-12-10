@@ -22,14 +22,19 @@ import type { FeedbackTarget } from "@/lib/feedback";
 import { FeedbackThumbs } from "@/components/feedback/FeedbackThumbs";
 import { useLocale, useT, type MessageKey } from "@/lib/i18n";
 import { localNumber } from "@/lib/numbers";
+import { failureMessageKey } from "@/lib/ai-retry";
 
 /** Our own text for the errors we know; the server's (English) message otherwise. */
 const ERROR_KEYS: Record<string, MessageKey> = {
   FREE_TRY_LIMIT: "try.err.limit",
   FREE_TRY_BUSY: "try.err.busy",
-  NETWORK: "try.err.network",
   ERROR: "try.err.generic",
 };
+
+/** No answer, or the AI was slow (after the silent repeat); then the codes above; else the server's text. */
+function errorKey(error: FreeTryError): MessageKey | undefined {
+  return failureMessageKey(error) ?? ERROR_KEYS[error.code];
+}
 
 const TIBETAN = /[ༀ-࿿]/;
 
@@ -144,6 +149,8 @@ export default function FreeTryWidget({ widget, slug }: { widget: Exclude<ToolWi
   };
 
   const limitReached = error?.code === "FREE_TRY_LIMIT" || error?.code === "FREE_TRY_BUSY";
+  const errorKeyNow = error ? errorKey(error) : undefined;
+  const errorText = errorKeyNow ? t(errorKeyNow) : (error?.message ?? "");
   useEffect(() => {
     if (error) track("error_shown", { code: error.code });
   }, [error]);
@@ -195,7 +202,7 @@ export default function FreeTryWidget({ widget, slug }: { widget: Exclude<ToolWi
         <div className="border-t border-border bg-surface p-5 md:p-6" aria-live="polite">
           {error && (
             <div>
-              <p className="text-sm text-foreground mb-3">{ERROR_KEYS[error.code] ? t(ERROR_KEYS[error.code]) : error.message}</p>
+              <p className="text-sm text-foreground mb-3">{errorText}</p>
               {limitReached && (
                 <Link
                   href="/writing"
