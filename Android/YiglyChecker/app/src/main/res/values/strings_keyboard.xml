@@ -46,6 +46,12 @@
     <string name="kb_setting_sound_note">Tap one to hear it. No sound when the phone is on silent, vibrate or Do Not Disturb. Loudness follows the phone’s system volume.</string>
     <string name="kb_setting_haptics">Key vibration</string>
     <string name="kb_layout_section">Layout</string>
+    <string name="kb_setting_landscape_layout">Landscape layout</string>
+    <string name="kb_landscape_full">Full width</string>
+    <string name="kb_landscape_split">Split</string>
+    <string name="kb_landscape_split_numbers">Split + 123</string>
+    <string name="kb_setting_landscape_layout_desc">When the phone is on its side: keys across the whole width, in two halves for your thumbs, or in two halves with a number pad between them. Upright stays as it is.</string>
+    <string name="kb_landscape_preview_cd">Picture of the keyboard in landscape with this layout</string>
     <string name="kb_setting_number_row">Number row</string>
     <string name="kb_setting_number_row_desc">Always show 1–0 (Tibetan ༡–༠) above the letters.</string>
     <string name="kb_setting_height">Keyboard height</string>

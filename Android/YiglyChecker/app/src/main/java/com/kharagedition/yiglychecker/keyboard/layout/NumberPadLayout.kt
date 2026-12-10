@@ -29,8 +29,9 @@ object NumberPadLayout {
     const val TO_TIBETAN_LABEL = "༡༢༣"
     const val TO_ASCII_LABEL = "123"
 
-    private val ASCII = "1234567890".map { it.toString() }
-    private val TIBETAN = listOf("༡", "༢", "༣", "༤", "༥", "༦", "༧", "༨", "༩", "༠")
+    /** 1–9 then 0, in the order a pad shows them. */
+    val ASCII_DIGITS = "1234567890".map { it.toString() }
+    val TIBETAN_DIGITS = listOf("༡", "༢", "༣", "༤", "༥", "༦", "༧", "༨", "༩", "༠")
 
     /**
      * @param keyboardIsTibetan the keyboard's language is Tibetan (standard or Wylie)
@@ -40,7 +41,7 @@ object NumberPadLayout {
     fun rows(pad: NumberPad, keyboardIsTibetan: Boolean, tibetanDigitsChosen: Boolean, returnLabel: String): KeyRows {
         val toggle = pad.showsDigitToggle(keyboardIsTibetan)
         val tibetan = pad.typesTibetanDigits(keyboardIsTibetan, tibetanDigitsChosen)
-        val digits = (if (tibetan) TIBETAN else ASCII).map { KeySpec(it, KeyAction.Text(it), COLUMN, id = "pad:$it") }
+        val digits = (if (tibetan) TIBETAN_DIGITS else ASCII_DIGITS).map { KeySpec(it, KeyAction.Text(it), COLUMN, id = "pad:$it") }
         val toggleKey =
             if (toggle) KeySpec(if (tibetan) TO_ASCII_LABEL else TO_TIBETAN_LABEL, KeyAction.ToggleDigits, COLUMN, KeyStyle.FUNCTION, id = "pad:digits")
             else spacer("bottomLeft")
