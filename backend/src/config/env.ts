@@ -84,6 +84,12 @@ const envSchema = z.object({
   // order, e.g. "cohere/fp8,deepinfra/fp8". Empty (default): the pinned hosts in config/models.ts. Cheaper hosts
   // scored the same in the 2026-12-09 benchmark: docs/ai-models/TIBETAN-COST-ACCURACY.md.
   AI_TIBETAN_PRIMARY_HOSTS: z.string().default(''),
+  // The model tried first for translations to or from Tibetan (both directions), e.g.
+  // "google/gemini-3.1-flash-lite". It must be in config/models.ts with the translation task; anything else is
+  // ignored. The Tibetan chain stays behind it as the fallback. Empty (default): off, so English-to-Tibetan
+  // stays on the default model and Tibetan-to-English on the Tibetan chain.
+  // Why and which model: docs/ai-models/LATENCY-AND-TRANSLATION-2026-12.md.
+  AI_TIBETAN_TRANSLATION_MODEL: z.string().default(''),
   // Kill switch for the Tibetan rule safety net (particle agreement and shad / tsheg repairs applied
   // to the model's corrected text). 'false' returns the model's text unchanged.
   TIBETAN_RULES_ENABLED: z.string().transform(val => val !== 'false').default('true'),

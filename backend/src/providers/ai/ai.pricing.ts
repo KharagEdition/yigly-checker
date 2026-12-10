@@ -31,6 +31,9 @@ const MODEL_PRICING: Record<string, { inputPerMillion: number; outputPerMillion:
   // hy3: Tencent fp8. Its price went up (was 0.083 / 0.33). No hit in 8 back-to-back calls, but under steady
   // traffic (1,468 benchmark calls) 1,448 hit, billed at 0.033 (75% off).
   'tencent/hy3':                       { inputPerMillion: 0.132, outputPerMillion: 0.528, cachedInputPerMillion: 0.033 },
+  // Tibetan translation candidates (AI_TIBETAN_TRANSLATION_MODEL, off by default): OpenRouter list price on
+  // Google's standard hosts (2026-12-09). Cached price unknown, so cached tokens are billed in full here.
+  'google/gemini-3.1-flash-lite':      { inputPerMillion: 0.25, outputPerMillion: 1.50 },
 };
 
 /**
