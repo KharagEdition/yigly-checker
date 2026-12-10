@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.inputmethodservice.InputMethodService
-import android.media.AudioManager
 import android.os.Build
 import android.view.HapticFeedbackConstants
 import android.view.View
@@ -37,6 +36,8 @@ import com.kharagedition.yiglychecker.data.local.ThemeMode
 import com.kharagedition.yiglychecker.keyboard.core.ClipboardHistory
 import com.kharagedition.yiglychecker.keyboard.core.FieldPrivacy
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardField
+import com.kharagedition.yiglychecker.keyboard.core.KeySoundKind
+import com.kharagedition.yiglychecker.keyboard.core.KeySoundStyle
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardSettings
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardColorTheme
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardLookSettings
@@ -86,7 +87,9 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
     private var photoStamp = 0L
     /** Bumped on every [applyPhoto], so a slow decode from an earlier opening is dropped. */
     private var photoRequest = 0
-    private var feedback = KeyFeedback(sound = true, haptics = true)
+    private var feedback = KeyFeedback(sound = false, style = KeySoundStyle.DEFAULT, haptics = true)
+    /** The key sounds, made the first time the keys open with "Key sound" on; released in [onDestroy]. */
+    private var keySounds: KeySoundPlayer? = null
     private var composeView: ComposeView? = null
 
     /** The app language the keyboard view was built with (null until it is built). */
@@ -103,7 +106,7 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
     /** `keyboard_opened` at most once per [OPENED_EVENT_INTERVAL_MS]. */
     private val openedEvent = Throttle(OPENED_EVENT_INTERVAL_MS)
 
-    private class KeyFeedback(val sound: Boolean, val haptics: Boolean)
+    private class KeyFeedback(val sound: Boolean, val style: KeySoundStyle, val haptics: Boolean)
 
     override fun onCreate() {
         super.onCreate()
@@ -185,7 +188,9 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
         lifecycleRegistry.currentState = Lifecycle.State.RESUMED
         // The switches may have changed in the app while the keyboard was hidden.
         val settings = KeyboardEngines.settings(this)
-        feedback = KeyFeedback(settings.keySound, settings.haptics)
+        feedback = KeyFeedback(settings.keySound, settings.keySoundStyle, settings.haptics)
+        // The chosen sound is loaded before the first key, and the ringer (silent, vibrate) read.
+        if (feedback.sound) (keySounds ?: KeySoundPlayer(this).also { keySounds = it }).prepare(listOf(feedback.style))
         applyTheme()
         model.showingAssistant = false
         model.showingEmoji = false
@@ -262,6 +267,8 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
 
     override fun onDestroy() {
         stopClipboardListener()
+        keySounds?.release()
+        keySounds = null
         lifecycleRegistry.currentState = Lifecycle.State.DESTROYED
         store.clear()
         scope.cancel()
@@ -394,8 +401,12 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
         (getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).showInputMethodPicker()
     }
 
-    override fun playKeyFeedback() {
-        if (feedback.sound) (getSystemService(Context.AUDIO_SERVICE) as AudioManager).playSoundEffect(AudioManager.FX_KEYPRESS_STANDARD)
+    /**
+     * The keyboard's own samples ([KeySoundPlayer]), not the system's key click effect: that one
+     * is silent whenever the phone's "Touch sounds" setting is off, whatever our switch says.
+     */
+    override fun playKeyFeedback(kind: KeySoundKind) {
+        if (feedback.sound) keySounds?.play(feedback.style, kind)
         playHaptic()
     }
 

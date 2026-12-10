@@ -633,7 +633,7 @@ private fun KeyButton(key: KeySpec, model: KeyboardModel, rootCoordinates: Layou
                     val down = awaitFirstDown(requireUnconsumed = false)
                     down.consume()
                     pressed = true
-                    model.keyDown()
+                    model.keyDown(key)
                     if (isBackspace) {
                         model.tap(key)
                         model.startRepeatingBackspace()
