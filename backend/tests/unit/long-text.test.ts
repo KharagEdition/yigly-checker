@@ -224,7 +224,7 @@ describe('grammar check of a long text', () => {
 
   it('splits Tibetan after a shad and joins the pieces back', async () => {
     const sentence = 'ང་ཚོས་ལོ་གསར་ལ་གསོལ་ཚིགས་བཤམས་པ་ཡིན། དཔེ་མཛོད་ཀྱི་ནང་ལ་དཔེ་ཆ་མང་པོ་ཡོད། ';
-    const text = Array.from({ length: 30 }, () => sentence).join('').trim();
+    const text = Array.from({ length: 40 }, () => sentence).join('').trim();
     mockInvoke.mockImplementation(async (messages: BaseMessage[]) => {
       const human = String(messages[messages.length - 1].content);
       const asked = human.replace(/^[^\n]*\n/, '');

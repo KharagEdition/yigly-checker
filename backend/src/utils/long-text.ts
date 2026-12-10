@@ -40,8 +40,10 @@ export const CHUNK_SIZES = {
     // 300 words: first piece in ~2.3 s; 2,000 words in 5.4 s at 4 at a time (whole: 15.1 s).
     en: { target: 300, splitAbove: 375 },
     // 100 syllables (~4.4 output tokens each): first piece in ~2 s. One call can return at most ~900 syllables
-    // (the 4,096-token cap), so long Tibetan checks need pieces to finish at all.
-    bo: { target: 100, splitAbove: 125 },
+    // (the 4,096-token cap), so long Tibetan checks need pieces to finish at all. But pieces scored lower than the
+    // whole text on the Tibetan set (0.70-0.72 vs 0.775, §4.3), so only texts that are slow or at risk of the cap
+    // whole (over 600 syllables, ~14 s) are split until a native review says pieces are fine (then: 125).
+    bo: { target: 100, splitAbove: 600 },
   },
   translation: {
     // English → Tibetan writes ~4.3 tokens per English word: 150 words, first piece in ~2.2 s.
