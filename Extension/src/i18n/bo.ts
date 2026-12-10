@@ -86,6 +86,8 @@ export const bo: Partial<Record<MessageKey, string>> = {
   "tab.aria": "ཡི་གེ་ལ་ཅི་བྱེད།",
   "tools.rewriteIntro": "ཡི་གེ་ཧྲིལ་པོ་བཟོ་ལྟ་འོག་གི་གང་རུང་དུ་བསྐྱར་འབྲི།",
   "tools.translateIntro": "ཡི་གེ་ཧྲིལ་པོ་འོག་གི་སྐད་ཡིག་ཏུ་སྒྱུར།",
+  "tools.humanizeIntro": "AI ལྟ་བུའི་ཡི་གེ་མི་ཞིག་གིས་བྲིས་པ་ལྟར་བསྒྱུར། སྐད་ཚུགས།", // desktop
+  "tools.premium": "རང་བཞིན་དུ་བསྒྱུར་བ་ནི་མཐོ་རིམ་གྱི་ཆ་ཤས་ཡིན།", // new 2026-12-09, native review
   "tools.selectionOnly": "ཁྱེད་ཀྱིས་འདེམས་པའི་ཡི་གེ་ཁོ་ན་བེད་སྤྱོད་བྱེད།",
   "tools.translate": "ཡིག་སྒྱུར།", // web
   "tools.writing": "འབྲི་བཞིན་པ།", // web
