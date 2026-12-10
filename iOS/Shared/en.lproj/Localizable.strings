@@ -693,6 +693,10 @@
 /* Used in SettingsView.swift */
 "Key sound" = "Key sound";
 
+/* Number pad: what VoiceOver says for the 123 ⇄ ༡༢༣ key (NumberPadView.swift) */
+"Switch to Tibetan digits" = "Switch to Tibetan digits";
+"Switch to 1 2 3" = "Switch to 1 2 3";
+
 /* Key sound choices (KeySound.title) */
 "Soft click" = "Soft click";
 "Typewriter" = "Typewriter";

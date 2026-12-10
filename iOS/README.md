@@ -76,6 +76,18 @@ our dictionary at all, such as names. Dictionary sources and how to rebuild it:
   playing. `UIDevice.playInputClick()` is no longer used: it stays silent while
   Keyboard Clicks is off in iOS Settings › Sounds & Haptics, even with the
   app's Key sound switch on.
+- **Number pad** in number fields (`NumberPad` in YiglyCore, `Keyboard/Views/NumberPadView.swift`):
+  `.numberPad`, `.asciiCapableNumberPad` and `.decimalPad` (and `.phonePad`, which iOS keeps
+  for its own keyboard) show a phone-style pad in place of the bar and the keys: 1 2 3 / 4 5 6 /
+  7 8 9 / 0 with ⌫ (and "." on the decimal pad; `* # +` on the phone pad), and a side column with
+  🌐 (when iOS asks for it) and return. It has the letters' height (Settings › Size, portrait
+  and landscape) and the theme's colours. With the Tibetan keyboard a **123 ⇄ ༡༢༣** key offers
+  ༠–༩; the pad always opens on 1 2 3, and the key is hidden (ASCII digits only) on the phone
+  pad, on `.asciiCapableNumberPad` and in password, PIN, one-time-code and card fields. No
+  suggestions, ✨, 📋 or paste chip on the pad, and the field is not read for "Check while
+  typing". `.numbersAndPunctuation` fields keep the full keyboard and open on its 123 page.
+  iOS itself replaces every third-party keyboard with its own in secure text fields and for
+  phone pads, so those mostly never reach this code.
 - **Dark mode**: follows the text field's `keyboardAppearance`, otherwise the
   system setting. Brand accent `#1155CC` (dark `#8AB4F8`), as on Android.
 - **Same options as Android** (App Group keys shared with Android's `KeyboardSettings`):
@@ -317,6 +329,16 @@ These behave differently per host app and can't be verified in code:
     (otherwise Typewriter and Pop fall back to the soft click); keyboard memory in
     Instruments is unchanged.
   - `KeyboardInputView` (a custom `UIInputView`) keeps the keyboard height and background.
+  - Number pad (never run on a device yet): a `.numberPad` field (e.g. Calculator-style apps,
+    a quantity field, Settings › a numeric field) shows the pad with no bar, big keys, the
+    theme's colours, light and dark; `.decimalPad` adds "."; ⌫ deletes and repeats; return and
+    🌐 work; the keyboard keeps the letters' height in portrait and landscape and with the
+    height slider at 80 % and 130 %; moving between a text field and a number field swaps
+    keys ⇄ pad without a jump; with the Tibetan keyboard the ༡༢༣ key types ༠–༩ and 123 switches
+    back, and a new field opens on 1 2 3; no ༡༢༣ key with the English keyboard, in a
+    one-time-code field or on `.asciiCapableNumberPad`; a `.numbersAndPunctuation` field opens
+    the full keyboard on 123; which keyboard iOS shows for `.phonePad` and secure fields
+    (expected: its own); VoiceOver reads each key.
   - Dark mode in a field with `keyboardAppearance = .dark` while the system is
     light (e.g. some password fields), and the reverse; the ✨ panel in both.
   - Number row, Keyboard height and Key preview from Settings take effect the next time the

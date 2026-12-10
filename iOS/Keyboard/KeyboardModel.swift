@@ -12,6 +12,8 @@ protocol KeyboardHost: AnyObject {
     var returnKeyLabel: String { get }
     /// What the current field allows (password, PIN and no-autocorrect fields; see `FieldPrivacy`).
     var fieldPrivacy: FieldPrivacy { get }
+    /// The field's `UIKeyboardType` raw value, if the app reports one (number fields get `NumberPad`).
+    var fieldKeyboardType: Int? { get }
     func advanceToNextInputMode()
     /// Key sound (the variant for this kind of key) and light haptic, if the user's switches and
     /// Full Access allow.
@@ -82,6 +84,11 @@ final class KeyboardModel: ObservableObject {
     @Published private(set) var pasteChip: PasteOffer.Chip?
     private let pasteOffer = PasteOffer()
     private var pasteExpiryTask: Task<Void, Never>?
+    /// The field asks for a number pad (`NumberPad`): the pad shows instead of the bar and the keys.
+    @Published private(set) var numberPad: NumberPad.Kind?
+    /// The pad's 123 ⇄ ༡༢༣ key was switched to Tibetan digits. Back to 1 2 3 for the next field.
+    @Published private(set) var padDigitsTibetan = false
+    private var lastKeyboardType: Int?
     /// The 🎤 hint shows in the bar instead of the words (`VoiceHint`).
     @Published private(set) var showingVoiceHint = false
     private var voiceHintTask: Task<Void, Never>?
@@ -187,8 +194,11 @@ final class KeyboardModel: ObservableObject {
     /// only then). The field is checked separately (`mayOfferPasteHere`).
     var offersPaste: Bool { clipboard != nil }
 
-    /// The current field may show the chip (never password, code, card or number fields).
-    var mayOfferPasteHere: Bool { fieldPrivacy.mayOfferPaste }
+    /// The current field may show the chip (never password, code, card or number fields, and never
+    /// on the number pad, which has no bar: the pasteboard is not read there).
+    var mayOfferPasteHere: Bool {
+        NumberPad.kind(keyboardType: host?.fieldKeyboardType) == nil && fieldPrivacy.mayOfferPaste
+    }
 
     /// The view controller saw a copy and read it (see `PasteOffer.copied`). `copiedAt`: the
     /// earliest it can have been copied (`CopyWatch`).
@@ -254,6 +264,90 @@ final class KeyboardModel: ObservableObject {
         voiceHintTask?.cancel()
         voiceHintTask = nil
         if showingVoiceHint { showingVoiceHint = false }
+    }
+
+    // MARK: - Number pad
+
+    /// Number fields show the pad; `.numbersAndPunctuation` fields open the full keyboard on 123.
+    /// Called from `refresh` (the keyboard appeared, or the field or its text changed).
+    private func updateNumberPad() {
+        let type = host?.fieldKeyboardType
+        let pad = NumberPad.kind(keyboardType: type)
+        if numberPad != pad {
+            numberPad = pad
+            padDigitsTibetan = false
+            if pad != nil {
+                // The pad replaces the bar and every page: nothing of them stays open behind it.
+                if showingAssistant {
+                    showingAssistant = false
+                    assistant.panelClosed()
+                }
+                showingEmoji = false
+                showingClipboard = false
+                clearPasteChip()
+            }
+        }
+        if type != lastKeyboardType {
+            if NumberPad.opensOnNumbersPage(keyboardType: type) {
+                if engine.page == .letters { engine.handle(.page(.numbers)) }
+            } else if NumberPad.opensOnNumbersPage(keyboardType: lastKeyboardType), engine.page != .letters {
+                engine.handle(.page(.letters))
+            }
+            lastKeyboardType = type
+        }
+    }
+
+    /// The keyboard hid: the next number field opens on 1 2 3 again.
+    func numberPadHidden() {
+        if padDigitsTibetan { padDigitsTibetan = false }
+    }
+
+    /// The 123 ⇄ ༡༢༣ key shows: Tibetan keyboard, and a field that does not need ASCII digits.
+    var padOffersTibetanDigits: Bool {
+        guard let numberPad else { return false }
+        return NumberPad.offersTibetanDigits(kind: numberPad, keyboardType: host?.fieldKeyboardType,
+                                             tibetanKeyboard: script == .tibetan, privacy: fieldPrivacy)
+    }
+
+    /// The pad types ༠–༩ now.
+    var padTypesTibetan: Bool {
+        NumberPad.typesTibetanDigits(offered: padOffersTibetanDigits, chosen: padDigitsTibetan)
+    }
+
+    func numberPadLayout(_ kind: NumberPad.Kind) -> NumberPad.Layout {
+        NumberPad.layout(kind: kind, offersTibetanDigits: padOffersTibetanDigits,
+                         showGlobe: host?.needsInputModeSwitchKey ?? true)
+    }
+
+    func padLabel(_ key: NumberPad.Key) -> String {
+        switch key {
+        case .digit, .symbol: return NumberPad.text(for: key, tibetan: padTypesTibetan) ?? ""
+        case .backspace: return "⌫"
+        case .toggleDigits: return NumberPad.toggleLabel(typingTibetan: padTypesTibetan)
+        case .nextKeyboard: return "🌐"
+        case .returnKey: return host?.returnKeyLabel ?? L("return")
+        case .blank: return ""
+        }
+    }
+
+    /// Touch-down on a pad key.
+    func padKeyDown(_ key: NumberPad.Key) {
+        host?.playKeyFeedback(NumberPad.soundKind(for: key))
+    }
+
+    /// A pad key was tapped. Digits and symbols are typed as they are (never through Wylie, the
+    /// stack key or autocorrect).
+    func padTap(_ key: NumberPad.Key) {
+        switch key {
+        case .digit, .symbol:
+            if let text = NumberPad.text(for: key, tibetan: padTypesTibetan) { engine.insertLiteral(text) }
+        case .backspace: engine.handle(.backspace)
+        case .returnKey: engine.handle(.returnKey)
+        case .nextKeyboard: engine.handle(.nextKeyboard)
+        case .toggleDigits: padDigitsTibetan.toggle()
+        case .blank: return
+        }
+        sync()
     }
 
     // MARK: - Layout
@@ -465,6 +559,7 @@ final class KeyboardModel: ObservableObject {
         let privacy = host?.fieldPrivacy ?? .normal
         engine.privacy = privacy
         if self.privacy != privacy { self.privacy = privacy }
+        updateNumberPad()
         // Moving into a private field hides the paste chip; leaving it shows it again (within the minute).
         updatePasteChip()
         if !privacy.maySend && showingAssistant {
@@ -487,7 +582,8 @@ final class KeyboardModel: ObservableObject {
 
     /// After every change the keyboard makes or sees: "Check while typing" (off by default).
     private func typingChanged() {
-        guard !showingAssistant else { return }
+        // Never on the number pad: a number field is not read for the rules.
+        guard !showingAssistant, numberPad == nil else { return }
         assistant.typingChanged()
     }
 

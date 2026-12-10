@@ -105,6 +105,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardHost {
         model.showingAssistant = false
         model.showingEmoji = false
         model.showingClipboard = false  // clips don't stay on screen for the next field
+        model.numberPadHidden()  // the next number field opens on 1 2 3
         // The rules' last text in this field is final: sent now if signed in and online, else dropped.
         model.assistant.fieldLeft()
         model.assistant.panelClosed()
@@ -176,6 +177,9 @@ final class KeyboardViewController: UIInputViewController, KeyboardHost {
                                keyboardType: proxy.keyboardType?.rawValue,
                                autocorrectionOff: proxy.autocorrectionType == .no)
     }
+
+    /// `.numberPad`, `.decimalPad` … as a raw value, for YiglyCore's `NumberPad`.
+    var fieldKeyboardType: Int? { textDocumentProxy.keyboardType?.rawValue }
 
     /// Passwords, one-time codes and card details (IOS-1).
     private static let secretContentTypes: Set<UITextContentType> = {
