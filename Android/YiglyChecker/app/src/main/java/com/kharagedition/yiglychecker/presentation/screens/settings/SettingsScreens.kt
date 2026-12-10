@@ -54,9 +54,11 @@ import com.kharagedition.yiglychecker.presentation.components.SectionLabel
 import com.kharagedition.yiglychecker.presentation.components.SettingLinkRow
 import com.kharagedition.yiglychecker.presentation.components.SettingSwitchRow
 import com.kharagedition.yiglychecker.presentation.components.YiglyTopBar
-import com.kharagedition.yiglychecker.presentation.components.openAccessibilitySettingsWithConsent
+import com.kharagedition.yiglychecker.presentation.components.PaymentWarningNote
+import com.kharagedition.yiglychecker.presentation.components.PopupAccessTap
 import com.kharagedition.yiglychecker.ui.theme.extra
 import com.kharagedition.yiglychecker.utils.isAccessibilityServiceEnabled
+import com.kharagedition.yiglychecker.utils.openYiglyAccessibilitySettings
 
 // ── Settings ────────────────────────────────────────────────────────────
 
@@ -104,11 +106,18 @@ fun SettingsScreen(
                     onCheckedChange = viewModel::setCheckWhileTyping
                 )
                 RowDivider()
+                // The same entry as Home's pop-up card: on or off, one tap to the phone's setting.
                 SettingLinkRow(
-                    title = stringResource(R.string.s_accessibility),
+                    title = stringResource(R.string.s_popup_setting),
                     value = stringResource(if (accessibilityOn) R.string.s_acc_on else R.string.s_acc_off),
-                    onClick = { showConsent = true }
+                    onClick = {
+                        when (PopupAccessTap.whenPopupIs(accessibilityOn)) {
+                            PopupAccessTap.ASK_CONSENT -> showConsent = true
+                            PopupAccessTap.OPEN_SETTINGS -> openYiglyAccessibilitySettings(context)
+                        }
+                    }
                 )
+                PaymentWarningNote()
 
                 SectionLabel(stringResource(R.string.s_floating_button))
                 SettingLinkRow(stringResource(R.string.s_appearance), onAppearance)
@@ -127,7 +136,7 @@ fun SettingsScreen(
             onDismiss = { showConsent = false },
             onConfirm = {
                 showConsent = false
-                openAccessibilitySettingsWithConsent(context)
+                openYiglyAccessibilitySettings(context)
             }
         )
     }
