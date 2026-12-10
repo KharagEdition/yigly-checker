@@ -21,7 +21,7 @@
  * (1,000-word texts whole vs chunked, scored against the data's expected texts / references), smoke.
  */
 
-import { readFileSync, existsSync, mkdirSync, appendFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, existsSync, mkdirSync, appendFileSync, writeFileSync, unlinkSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { randomBytes } from 'node:crypto';
 
@@ -175,6 +175,11 @@ interface TaskSpec {
   chunkable: boolean;
   /** A model other than the app's first choice (a candidate behind a flag). */
   model?: string;
+  /** Chunk sizes to try, in English words (Tibetan: × SYLLABLES_PER_WORD syllables). Picked around the whole-text
+   *  run's "about 3 s" size for the task (output tokens per unit ÷ decode speed). */
+  chunkWords?: number[];
+  /** Length for the whole-vs-pieces quality comparison: the longest text the whole call still answers. */
+  qualityWords?: number;
 }
 
 const tmpl = (system: string, human: string) => ChatPromptTemplate.fromMessages([['system', system], ['human', human]]);
@@ -189,6 +194,8 @@ function grammarSpec(lang: 'en' | 'bo'): TaskSpec {
   return {
     id: `grammar-${lang}`, task: 'grammar', routing: lang, textLang: lang,
     source: lang === 'en' ? 'enGrammar' : 'boGrammar', perParagraph: 5,
+    chunkWords: lang === 'en' ? [150, 300, 600] : [35, 70, 140],
+    qualityWords: lang === 'en' ? 1000 : 500,
     messages: (text) => t.formatMessages({ text }),
     valid: (raw, input) => aiOutput.grammarOutputSchema(input).safeParse(json(raw)).success,
     outputText: (raw) => String(json(raw)?.fixed_text ?? ''),
@@ -204,6 +211,8 @@ function translationSpec(from: 'en' | 'bo'): TaskSpec {
     // AI_TIBETAN_TRANSLATION_MODEL flag is set; Tibetan source → the Tibetan chain.
     id: `translate-${from}-${from === 'en' ? 'bo' : 'en'}`, task: 'translation', routing: from, textLang: from,
     source: from === 'en' ? 'enBo' : 'boEn', perParagraph: 4,
+    chunkWords: from === 'en' ? [75, 150, 300] : [75, 150, 300],
+    qualityWords: from === 'en' ? 500 : 1000,
     messages: (text) => t.formatMessages({ text, sourceLang, targetLang }),
     valid: (raw, input) => aiOutput.translationOutputSchema(input).safeParse(json(raw)).success,
     outputText: (raw) => String(json(raw)?.translated_text ?? ''),
@@ -223,6 +232,7 @@ const toneSpec: TaskSpec = {
 
 const humanizeSpec: TaskSpec = {
   id: 'humanize-en', task: 'humanize', routing: 'en', textLang: 'en', source: 'enGrammar', perParagraph: 5,
+  chunkWords: [150, 300, 600],
   messages: (text) => tmpl(humanizePrompt.HUMANIZE_SYSTEM_PROMPT, humanizePrompt.HUMANIZE_HUMAN_TEMPLATE).formatMessages({
     language: 'en', voice: 'natural', voice_instructions: humanizePrompt.VOICE_INSTRUCTIONS.natural, voice_block: '', text,
   }),
@@ -255,6 +265,17 @@ function modelFor(spec: TaskSpec): string {
 
 // ── Spend ───────────────────────────────────────────────────────────────────────────────────────────────
 mkdirSync(OUT, { recursive: true });
+// One run at a time per results folder: two would overwrite each other's spend count.
+const LOCK = join(OUT, '.lock');
+if (existsSync(LOCK)) {
+  const pid = Number(readFileSync(LOCK, 'utf8'));
+  let alive = false;
+  try { process.kill(pid, 0); alive = true; } catch { /* gone */ }
+  if (alive) throw new Error(`another run (pid ${pid}) is using ${OUT}`);
+}
+writeFileSync(LOCK, String(process.pid));
+process.on('exit', () => { try { if (readFileSync(LOCK, 'utf8') === String(process.pid)) unlinkSync(LOCK); } catch { /* already gone */ } });
+for (const sig of ['SIGINT', 'SIGTERM'] as const) process.on(sig, () => process.exit(130));
 const SPEND_FILE = join(OUT, 'spend.json');
 const spend = existsSync(SPEND_FILE) ? (JSON.parse(readFileSync(SPEND_FILE, 'utf8')) as { usd: number; calls: number }) : { usd: 0, calls: 0 };
 class BudgetReached extends Error {}
@@ -501,18 +522,18 @@ async function main(): Promise<void> {
     for (let run = 1; run <= RUNS; run++) {
       for (const s of selected.filter((t) => t.chunkable)) {
         for (const words of [5000, 2000]) {
-          for (const chunkWords of [150, 300, 600]) {
+          for (const chunkWords of s.chunkWords ?? [150, 300, 600]) {
             for (const conc of [4, 8]) jobs.push(() => runChunked(s, words, chunkWords, conc, run, 'chunked'));
           }
         }
       }
     }
   } else if (PLAN === 'quality') {
-    const qWords = Number(args.get('words') ?? 1000);
     for (let run = 1; run <= RUNS; run++) {
-      for (const s of selected.filter((t) => t.task === 'grammar' || t.task === 'translation')) {
+      for (const s of selected.filter((t) => t.qualityWords)) {
+        const qWords = Number(args.get('words') ?? s.qualityWords);
         jobs.push(() => runWhole(s, qWords, run, 'quality'));
-        for (const chunkWords of [150, 300]) jobs.push(() => runChunked(s, qWords, chunkWords, 8, run, 'quality'));
+        for (const chunkWords of (s.chunkWords ?? [150, 300]).slice(0, 2)) jobs.push(() => runChunked(s, qWords, chunkWords, 8, run, 'quality'));
       }
     }
   } else {

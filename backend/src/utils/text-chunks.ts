@@ -70,7 +70,7 @@ const ABBREVIATIONS = new Set([
  * capital initial. Tibetan: a run of shad marks (། ༎ ༏ ༐ ༑ ༔), with the spaces and further shads after it.
  */
 const ENGLISH_END = /[.!?…]+["'”’)\]]*(?=\s)/g;
-const TIBETAN_END = /[།༎༏༐༑༔](?:[ \t ]*[།༎༏༐༑༔])*[ \t ]*/g;
+const TIBETAN_END = /[།༎༏༐༑༔](?:[ \t\u00a0]*[།༎༏༐༑༔])*[ \t\u00a0]*/g;
 
 function sentenceStarts(text: string, from: number, to: number): number[] {
   const part = text.slice(from, to);
@@ -85,7 +85,7 @@ function sentenceStarts(text: string, from: number, to: number): number[] {
     }
     // Skip the whitespace after the end: it stays with the sentence before.
     let next = endAt;
-    while (next < part.length && /[ \t ]/.test(part[next])) next++;
+    while (next < part.length && /[ \t\u00a0]/.test(part[next])) next++;
     if (next < part.length) starts.push(from + next);
   }
   for (const m of part.matchAll(TIBETAN_END)) {
@@ -99,7 +99,7 @@ function sentenceStarts(text: string, from: number, to: number): number[] {
 function segment(text: string): Segment[] {
   // Line ends: the offset after a newline run; a blank line (two or more newlines) is a paragraph end.
   const cuts = new Map<number, number>();
-  for (const m of text.matchAll(/[ \t ]*\r?\n[\s]*/g)) {
+  for (const m of text.matchAll(/[ \t\u00a0]*\r?\n[\s]*/g)) {
     const at = m.index! + m[0].length;
     if (at >= text.length) continue;
     const newlines = (m[0].match(/\n/g) ?? []).length;
