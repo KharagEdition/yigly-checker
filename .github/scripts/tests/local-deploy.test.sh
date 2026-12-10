@@ -49,9 +49,9 @@ for f in "$D"/*.ps1 "$ROOT/docs/engineering/LOCAL-DEPLOY.md"; do
 done
 
 # Same Netlify CLI version as the workflow.
-wf=$(grep -oE 'netlify-cli@[0-9.]+' "$ROOT/.github/workflows/deploy-web.yml" | head -1)
+wf=$(grep -oE 'netlify-cli@[0-9.]+' "$ROOT/.github/workflows/_web.yml" | head -1)
 sc=$(grep -oE "netlify-cli@[0-9.]+" "$D/common.ps1" | head -1)
-[ -n "$wf" ] && [ "$wf" = "$sc" ] && ok "netlify-cli version matches deploy-web.yml ($wf)" || bad "netlify-cli version matches deploy-web.yml ($wf vs $sc)"
+[ -n "$wf" ] && [ "$wf" = "$sc" ] && ok "netlify-cli version matches _web.yml ($wf)" || bad "netlify-cli version matches _web.yml ($wf vs $sc)"
 
 # Windows installer on the website: shipped at deploy time, never committed, never silently dropped.
 has "$D/deploy-web.ps1" 'Copy-WindowsInstaller' "web deploy copies the Windows installer into the site"

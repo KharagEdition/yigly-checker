@@ -446,6 +446,8 @@ impl Assistant {
         if let Some(item) = pause_item {
             let _ = item.set_checked(crate::settings::paused(&s));
         }
+        // The menu bar's status rows (macOS): on or paused, and who is signed in.
+        crate::ui_language::set_tray_status(crate::settings::paused(&s), crate::settings::user_label(&s));
         let _ = self.handle.emit("settings", s);
         self.publish_selection();
     }
@@ -1076,6 +1078,10 @@ pub enum WriteFailure {
     Partial,
     /// Nothing was written: the edits at these indexes can't be made safely in this field.
     Unwritable(Vec<usize>),
+    /// Only from [Assistant::write_some]: the field took exactly the edits at these indexes (each
+    /// whole) and not the others. The session is back as before the change: the caller makes the
+    /// ones that went in (without writing them again).
+    Partly(Vec<usize>),
     Other(String),
 }
 
@@ -1083,7 +1089,7 @@ impl std::fmt::Display for WriteFailure {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(match self {
             WriteFailure::Gone => FIELD_GONE,
-            WriteFailure::Partial => PARTIAL,
+            WriteFailure::Partial | WriteFailure::Partly(_) => PARTIAL,
             WriteFailure::Unwritable(_) => text_access::UNWRITABLE,
             WriteFailure::Other(m) => m,
         })
@@ -1095,6 +1101,17 @@ impl Assistant {
     /// Writes a change the session already made into the field. On failure the session goes back
     /// to `snapshot`, or, when part of the change is in the field, keeps Undo to the text before.
     pub async fn write(&self, applied: Applied, snapshot: crate::session::Snapshot) -> Result<WriteMethod, WriteFailure> {
+        self.write_inner(applied, snapshot, false).await
+    }
+
+    /// [Assistant::write] for a change made of separate fixes (Accept all): when the field takes
+    /// only some of them, each whole, the session goes back to `snapshot` and the caller gets
+    /// [WriteFailure::Partly] with the ones in, to keep exactly those.
+    pub async fn write_some(&self, applied: Applied, snapshot: crate::session::Snapshot) -> Result<WriteMethod, WriteFailure> {
+        self.write_inner(applied, snapshot, true).await
+    }
+
+    async fn write_inner(&self, applied: Applied, snapshot: crate::session::Snapshot, some: bool) -> Result<WriteMethod, WriteFailure> {
         let key = self.field.lock().unwrap().as_ref().map(|f| f.key.clone());
         let tx = self.cmd.lock().unwrap().clone();
         let (Some(key), Some(tx)) = (key, tx) else {
@@ -1102,6 +1119,7 @@ impl Assistant {
             return Err(WriteFailure::Gone);
         };
         let before = applied.before.clone();
+        let applied_count = applied.edits.len();
         let (reply, wait) = oneshot::channel();
         if tx.send(Cmd::Write { key, applied, reply }).is_err() {
             self.session.restore(snapshot);
@@ -1115,7 +1133,13 @@ impl Assistant {
                 log::info!("fix written via {method:?}");
                 Ok(method)
             }
-            Ok(Err(WriteError::Partial(now))) => {
+            Ok(Err(WriteError::Partly { applied: done, .. })) if some => {
+                log::info!("write: {} of {} edits went in; the others stay in the list", done.len(), applied_count);
+                // No check for the text from before: the caller makes the fixes that went in now.
+                self.session.put_back(snapshot);
+                Err(WriteFailure::Partly(done))
+            }
+            Ok(Err(WriteError::Partial(now) | WriteError::Partly { now, .. })) => {
                 log::warn!("write failed after part of it went in; Undo kept");
                 self.session.keep_partial(snapshot, &before, &now);
                 Err(WriteFailure::Partial)
@@ -1127,6 +1151,7 @@ impl Assistant {
                     WriteError::TextChanged => WriteFailure::Other("The text changed. Check again.".into()),
                     WriteError::Unwritable(edits) => WriteFailure::Unwritable(edits),
                     WriteError::Failed(m) | WriteError::Partial(m) => WriteFailure::Other(m),
+                    WriteError::Partly { .. } => WriteFailure::Partial,
                 })
             }
             Err(_) => {
@@ -1388,7 +1413,13 @@ impl Assistant {
                 if k.as_ref().is_some_and(|k| k.0 == label) { k.take() } else { None }
             };
             let Some((_, previous)) = taken else { return };
+            // Yigly's own window, to give the keyboard back only while it is still in front (an
+            // opaque handle). hwnd() exists only on Windows; elsewhere there is no own window
+            // handle yet, so 0.
+            #[cfg(windows)]
             let own = w.hwnd().map(|h| h.0 as isize).unwrap_or(0);
+            #[cfg(not(windows))]
+            let own = 0;
             let _ = w.set_focusable(false);
             text_access::restore_foreground(previous, own);
         }
@@ -1484,6 +1515,33 @@ mod tests").next().unwrap_or(source);
             .filter(|l| l.split(" = ").nth(1).unwrap_or(l).contains(".lock()"))
             .map(String::from)
             .collect()
+    }
+
+    /// Lines of `source` (outside its tests) that call the Windows-only `.hwnd()` without
+    /// `#[cfg(windows)]` on the line before.
+    fn windows_calls_without_cfg(source: &str) -> Vec<String> {
+        // A Windows checkout has CRLF line ends, so the split below must see LF only.
+        let source = &source.replace("\r\n", "\n");
+        let code = source.split("#[cfg(test)]
+mod tests").next().unwrap_or(source);
+        let lines: Vec<&str> = code.lines().map(str::trim).collect();
+        lines
+            .iter()
+            .enumerate()
+            .filter(|(_, l)| !l.starts_with("//") && l.contains(".hwnd()"))
+            .filter(|(i, _)| *i == 0 || lines[i - 1] != "#[cfg(windows)]")
+            .map(|(_, l)| l.to_string())
+            .collect()
+    }
+
+    #[test]
+    fn windows_only_calls_are_behind_cfg_windows() {
+        // The bug: `w.hwnd()` exists only on Windows, so `cargo test` did not compile on macOS or
+        // Linux and the local gate could not test Desktop there (2026-12-09).
+        assert_eq!(windows_calls_without_cfg(include_str!("assistant.rs")), Vec::<String>::new());
+        assert_eq!(windows_calls_without_cfg("let own = w.hwnd().unwrap_or(0);"), vec!["let own = w.hwnd().unwrap_or(0);"]);
+        // A CRLF checkout (Windows, core.autocrlf) must still drop the tests module.
+        assert!(windows_calls_without_cfg("fn a() {}\r\n#[cfg(test)]\r\nmod tests {\r\n    let x = w.hwnd();\r\n}").is_empty());
     }
 
     #[test]

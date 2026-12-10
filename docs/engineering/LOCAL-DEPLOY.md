@@ -56,7 +56,7 @@ libraries, also [check every chain model](AI-PROVIDER-MONITORING.md#check-every-
 
 ## Android (signed bundle, uploaded by hand)
 
-`deploy-android.ps1` builds the same signed release bundle CI builds (unit tests + `bundleRelease`,
+`deploy-android.ps1` builds the same signed release bundle the Release workflow builds (unit tests + `bundleRelease`,
 `versionName` = `1.<code>`), checks it is signed with Play's upload key (`PLAY_UPLOAD_KEY_SHA1`
 repository variable), and puts `yigly-1.<code>-release.aab` + `mapping.txt` in
 `%USERPROFILE%\Downloads\yigly-1.<code>\`. A person then uploads it in Play Console: **Test and
@@ -83,7 +83,7 @@ One-time setup on the PC (the user does this; never paste the password or key in
 .\scripts\deploy-local\deploy-android.ps1 -VersionCode 80    # if Play already has a higher code
 ```
 
-- **Version code:** the script takes the higher of the last CI upload (Deploy Android log) and the last
+- **Version code:** the script takes the higher of the last CI upload (Release → android log) and the last
   local build (`%USERPROFILE%\.yigly-keysndroid-last-version-code.txt`), plus one. If someone else
   uploaded a higher one, Play rejects the upload; rebuild with `-VersionCode`.
 - **Tests are not skippable.** If main has a failing unit test, fix main first.
@@ -105,9 +105,10 @@ version, size and SHA-256 to the build (`NEXT_PUBLIC_WINDOWS_*`), which shows th
 
 - **Every web deploy replaces the whole site**, so every deploy must ship the installer again. The script
   stops when it finds none, unless you pass `-NoWindowsInstaller`.
-- A **CI web deploy** (`deploy-web.yml`) has no installer, so it removes the download (the page then
-  says "coming soon"). Until the installer has a permanent home (below), redeploy from this PC after a
-  CI deploy.
+- A **CI web deploy** (`_web.yml`, called by Release) builds no installer: it downloads the one that is
+  live, checks it against its published SHA-256 and ships it again, so the download survives. It stops
+  (and the live site stays as it is) if no installer is live or the checksum differs; publish one from
+  this PC, then re-run the job.
 - The installer is **unsigned**: Windows SmartScreen warns "Windows protected your PC". The page tells
   people to click "More info" → "Run anyway". Set `NEXT_PUBLIC_WINDOWS_INSTALLER_SIGNED=true` once it is
   code-signed to remove that tip.
@@ -176,4 +177,4 @@ accepts an https URL; version, size and SHA-256 then come from `NEXT_PUBLIC_WIND
 ## Changing these scripts
 
 They are part of `.github/`-level release safety: keep the "only `origin/main`" check, keep
-`NetlifyCli` in step with `NETLIFY_CLI` in `deploy-web.yml`, and update this file in the same PR.
+`NetlifyCli` in step with `NETLIFY_CLI` in `.github/workflows/_web.yml`, and update this file in the same PR.

@@ -1434,6 +1434,53 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
       },
     },
 
+    '/v1/device-ai/results': {
+      post: {
+        tags: ['✍️ Grammar'],
+        summary: 'Text and answer of an AI check run on the device',
+        description:
+          'Signed-in clients that ran an AI grammar check on the device (the web editor\'s English check with Chrome\'s built-in Gemini Nano) send the text and the model\'s answer, at once when online or later from an offline queue (at most 7 days old; older items are dropped, `dropped`). Stored only in the safety layer, encrypted (AES-256-GCM): a `safety.texts` row with feature `device_ai` (`input_enc` = the text, `output_enc` = the answer), `research_ok` set only for adults with research consent; a draft sent more than once is kept once. The call\'s `safety.requests` row has provider `device` and charges no words. Off when `SAFETY_SINK` or `SAFETY_TEXT_KEY` is unset (`stored: false`). Limits: 20 items, 200 corrections each, 5,000 characters per text and the plan\'s characters-per-request limit (413 `TEXT_TOO_LONG_FOR_PLAN`), 768 KB body, 30 batches a minute, 3,000 batches and 10,000 texts a day per account. The text is never logged. Docs: `docs/engineering/DEVICE-AI-RESULTS.md`.',
+        operationId: 'deviceAiResults',
+        security: [{ BearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              example: {
+                platform: 'web',
+                appVersion: '1.4.0',
+                items: [
+                  {
+                    text: 'i wnat to go to delhi',
+                    language: 'en',
+                    model: 'gemini-nano',
+                    engine: 'chrome-prompt-api',
+                    promptVersion: 'min-1',
+                    fieldId: 'editor',
+                    trigger: 'pause',
+                    fixedText: 'I want to go to Delhi',
+                    corrections: [{ start: 2, end: 6, original: 'wnat', replacement: 'want', errorType: 'spelling' }],
+                    latencyMs: 2400,
+                    checkedAt: '2026-12-09T10:00:00.000Z',
+                  },
+                ],
+              },
+            },
+          },
+        },
+        responses: {
+          '202': {
+            description: 'Accepted (`stored` false when the safety text store is off)',
+            content: { 'application/json': { example: { success: true, data: { accepted: 1, dropped: 0, stored: true } } } },
+          },
+          '401': unauthorizedResponse,
+          '413': { description: 'Body over 768 KB, or a text over the plan\'s characters-per-request limit.' },
+          '422': validationErrorResponse,
+          '429': { description: 'Too many batches (per minute or per day).' },
+        },
+      },
+    },
+
     '/v1/rules/results': {
       post: {
         tags: ['✍️ Grammar'],

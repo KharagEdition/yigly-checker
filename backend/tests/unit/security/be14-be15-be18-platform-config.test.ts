@@ -46,18 +46,30 @@ describe('BE-15: CORS allows the website only, never X-Admin-Key', () => {
       .set('Access-Control-Request-Method', 'POST')
       .set('Access-Control-Request-Headers', headers);
 
-  it('the default list is the live website and its future domain', () => {
+  it('the default list covers every domain the website is served on (yigly.app, www, old host)', () => {
     expect(DEFAULT_CORS_ORIGINS.split(',')).toEqual([
+      'https://yigly.app',
+      'https://www.yigly.app',
       'https://yiglychecker.kharagedition.com',
       'https://yiglychecker.com',
       'https://www.yiglychecker.com',
     ]);
   });
 
-  it('the website origin is allowed with Authorization and X-Request-ID', async () => {
-    const res = await preflight('https://yiglychecker.kharagedition.com', 'authorization,content-type,x-request-id');
-    expect(res.headers['access-control-allow-origin']).toBe('https://yiglychecker.kharagedition.com');
-    expect(res.headers['access-control-allow-headers']).toBe('Authorization,Content-Type,X-Request-ID,X-Client-Platform,X-Client-Version,X-Client-TZ');
+  it.each(['https://yigly.app', 'https://www.yigly.app', 'https://yiglychecker.kharagedition.com'])(
+    'the website origin %s is allowed with Authorization and X-Request-ID',
+    async (origin) => {
+      const res = await preflight(origin, 'authorization,content-type,x-request-id');
+      expect(res.headers['access-control-allow-origin']).toBe(origin);
+      expect(res.headers['access-control-allow-headers']).toBe('Authorization,Content-Type,X-Request-ID,X-Client-Platform,X-Client-Version,X-Client-TZ');
+    },
+  );
+
+  it('look-alike hosts of yigly.app are refused', async () => {
+    for (const origin of ['http://yigly.app', 'https://yigly.app.evil.example', 'https://evilyigly.app', 'https://yigly.app:8443']) {
+      const res = await preflight(origin, 'authorization');
+      expect(res.headers['access-control-allow-origin']).toBeUndefined();
+    }
   });
 
   it('an unknown origin gets no Access-Control-Allow-Origin', async () => {
@@ -66,7 +78,7 @@ describe('BE-15: CORS allows the website only, never X-Admin-Key', () => {
   });
 
   it('X-Admin-Key is not an allowed cross-origin header', async () => {
-    const res = await preflight('https://yiglychecker.kharagedition.com', 'x-admin-key');
+    const res = await preflight('https://yigly.app', 'x-admin-key');
     expect(String(res.headers['access-control-allow-headers']).toLowerCase()).not.toContain('x-admin-key');
   });
 

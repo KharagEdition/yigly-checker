@@ -14,6 +14,7 @@ describe("WEB-1/WEB-9: clearLocalUserData forgets every local copy of the user's
       "yigly.reviewCache.v2": "{}",
       "yigly.voiceSample": "my own writing",
       "yigly.recentLanguages": '["fr"]',
+      "yigly.deviceAiQueue": JSON.stringify({ u: "a", items: [{ text: "i wnat" }] }),
       "yg-ai:abc": "{}",
       "yg-ai-ver:/v1/grammar/check-v2": "v1",
     };
