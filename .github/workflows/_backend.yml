@@ -1,20 +1,13 @@
-name: Deploy Backend
+name: Release backend
 
-# Deploys automatically on every push to main that changes the backend or this pipeline.
-# A commit that leaves the Docker image unchanged (tests, docs, this file) still runs, but the
-# release step is a no-op and the smoke test just re-checks the live app.
-# Manual deploy: Actions → Deploy Backend → Run workflow on main. The deploy guard refuses any
-# other branch and any commit that did not come from a merged, gate-approved pull request.
+# Called by release.yml, never run on its own. Builds the Docker image, boot-tests the pushed image
+# with the app's real Heroku config, releases it and smoke-tests /health. The backend's typecheck,
+# lint and unit tests ran in the PR Gate on the develop → main pull request, so this job does not run
+# them again; the deploy guard, the boot test and the smoke test stay because they need production.
+# A commit that leaves the Docker image unchanged builds an identical digest; the release step is then
+# a no-op and the smoke test re-checks the live app.
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - "backend/**"
-      - ".github/workflows/deploy-backend.yml"
-      - ".github/scripts/heroku.sh"
-  # Pull requests are tested by pr-gate.yml (same typecheck, lint and unit tests).
-  workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
@@ -22,72 +15,21 @@ permissions:
 env:
   HEROKU_APP: ${{ vars.HEROKU_APP_NAME }}
   IMAGE: registry.heroku.com/${{ vars.HEROKU_APP_NAME }}/web
+  # docker/build-push-action stores a ".dockerbuild" build record as a workflow artifact on every
+  # build (48 of them piled up). Nothing reads them, so do not create them.
+  DOCKER_BUILD_RECORD_UPLOAD: "false"
+  DOCKER_BUILD_SUMMARY: "false"
 
 jobs:
-  guard:
-    name: Deploy guard
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    # Stand-in for branch protection (needs GitHub Team on a private repo): only a commit merged
-    # into main from a pull request whose PR Gate and PR Rules passed may deploy. See the script.
-    permissions:
-      contents: read
-      pull-requests: read
-      checks: read
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
-      - name: Only merged, gate-approved commits reach production
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          SHA: ${{ github.sha }}
-          REF: ${{ github.ref }}
-        run: bash .github/scripts/deploy-guard.sh
-
-  test:
-    name: Typecheck, Lint & Unit Tests
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    # A newer push cancels tests that are still running; the deploy job below is never cancelled.
-    concurrency:
-      group: backend-test-${{ github.ref }}
-      cancel-in-progress: true
-    defaults:
-      run:
-        working-directory: backend
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
-
-      - name: Setup Node
-        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: backend/package-lock.json
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Typecheck
-        run: npm run typecheck
-
-      - name: Lint
-        run: npm run lint
-
-      - name: Unit tests
-        run: npm test -- --ci tests/unit
-
   deploy:
     name: Build & Deploy → Heroku
-    needs: [test, guard]
-    # Belt and braces with the guard: production deploys only ever run from main (audit CI-2).
+    # Belt and braces with release.yml's guard: production deploys only ever run from main (audit CI-2).
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     # One backend deploy at a time, never cancelled mid-release. GitHub keeps only the newest
-    # pending run, so the latest commit still wins.
+    # pending run, and release.yml compares with the last release tag, so the newest run ships
+    # everything an older, replaced run would have.
     concurrency:
       group: backend-deploy
       cancel-in-progress: false

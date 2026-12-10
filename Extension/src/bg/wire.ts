@@ -21,6 +21,7 @@ function fieldIdOf(v: unknown): string | undefined {
 export type WorkerErrorKind =
   | "signed_out" // no tokens, or refresh refused: show "Sign in"
   | "plan_limit" // 413 TEXT_TOO_LONG_FOR_PLAN or 429 WORD_LIMIT_REACHED: show the server's message
+  | "fair_use" // 429 WORD_LIMIT_REACHED, scope "fair-use": Premium's AI pauses until resetAt
   | "rate_limited" // other 429: show the error state, no retry loop
   | "premium_required" // 403 PREMIUM_REQUIRED: the feature is Premium only (selection assist, Humanize)
   | "network" // fetch failed or timed out
@@ -35,6 +36,8 @@ export interface WorkerError {
   code?: string;
   /** For TEXT_TOO_LONG_FOR_PLAN: the plan's characters per check. */
   maxChars?: number;
+  /** For fair_use: when AI is back (ISO 8601, UTC). */
+  resetAt?: string;
 }
 
 /**

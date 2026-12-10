@@ -1,6 +1,7 @@
 package com.kharagedition.yiglychecker.data.repository
 
 import com.google.gson.Gson
+import com.kharagedition.yiglychecker.data.remote.NetworkStatus
 import com.google.gson.JsonParser
 import com.kharagedition.yiglychecker.data.remote.YiglyCheckerApi
 import com.kharagedition.yiglychecker.data.remote.dto.ApiResponse
@@ -23,7 +24,7 @@ import retrofit2.Response
 class AssistRequestTest {
 
     private val api: YiglyCheckerApi = mockk()
-    private val repo = AssistantRepositoryImpl(api, Gson())
+    private val repo = AssistantRepositoryImpl(api, Gson(), NetworkStatus { true })
 
     private fun json(request: AssistRequest) = JsonParser.parseString(Gson().toJson(request)).asJsonObject
 

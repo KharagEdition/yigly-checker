@@ -136,6 +136,8 @@ export const en = {
   "error.network": "Couldn't reach Yigly. Check your connection and try again.",
   "error.rateLimited": "Too many checks at once. Wait a moment, then try again.",
   "error.other": "Something went wrong. Try again.",
+  "error.fairUsePause": "Fair-use limit for AI reached. AI is back at {time}.",
+  "error.fairUse": "Fair-use limit for AI reached. Try again later.",
 
   // popup
   "popup.signInBlurb": "Sign in with your Yigly account — the same one as the phone app and the website.",

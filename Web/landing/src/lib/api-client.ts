@@ -225,6 +225,11 @@ class ApiClient {
     await this.send("/v1/rules/results", { method: "POST", body, keepalive });
   }
 
+  /** What the on-device model was asked and answered (lib/device-ai/results-queue.ts; JSON body of a DeviceAiBatch). */
+  async uploadDeviceAiResults(body: string): Promise<void> {
+    await this.send("/v1/device-ai/results", { method: "POST", body });
+  }
+
   // Tone
   async adjustTone(data: ToneAdjustRequest): Promise<ToneAdjustResponse & AiCall> {
     return this.ai<ToneAdjustResponse>("/v1/tone/adjust", data);

@@ -102,6 +102,11 @@ function rangedCheck(text, sel) {
   };
 }
 
+// `?fairUse=<ISO time>` on /__reset: Premium is past its fair-use limit until then (backend
+// word-quota.middleware.ts fairUseError), so tools and ranged checks get a 429 with scope "fair-use".
+const fairUsePause = (res, resetAt) =>
+  sendJson(res, 429, { success: false, error: { code: "WORD_LIMIT_REACHED", message: "AI fair-use limit reached. AI is back in about 2 h.", details: { scope: "fair-use", resetAt } } });
+
 const premiumRequired = (res, what) => sendJson(res, 403, { success: false, error: { code: "PREMIUM_REQUIRED", message: `${what} is available on the Premium plan.` } });
 
 function sendJson(res, status, body) {
@@ -149,6 +154,7 @@ async function api(req, res, path) {
     }
     case "/v1/tone/adjust": {
       if (!signedIn) return sendJson(res, 401, { success: false, error: { code: "UNAUTHORIZED" } });
+      if (scenario.fairUse) return fairUsePause(res, scenario.fairUse);
       const text = String(body?.text ?? "");
       const tag = body?.fresh ? "Fresh" : body?.tone === "formal" ? "Formal" : String(body?.tone);
       return sendJson(res, 200, { success: true, data: { variations: [`${tag} one: ${text}`, `${tag} two: ${text}`, `${tag} three: ${text}`] } });
@@ -185,6 +191,7 @@ async function api(req, res, path) {
       if (body && "selection" in body) {
         // Any selection field is gated before validation (§3.5). `?gate=1`: the plan changed and the client did not know.
         if (scenario.plan !== "premium" || scenario.gate) return premiumRequired(res, "Selection assist");
+        if (scenario.fairUse) return fairUsePause(res, scenario.fairUse);
         const text = String(body.text ?? "");
         const sel = body.selection;
         if (!sel || !Number.isInteger(sel.start) || !Number.isInteger(sel.end) || sel.start < 0 || sel.start >= sel.end || sel.end > text.length) {

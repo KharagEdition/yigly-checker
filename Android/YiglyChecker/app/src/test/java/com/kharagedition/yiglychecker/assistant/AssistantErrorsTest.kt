@@ -11,6 +11,7 @@ class AssistantErrorsTest {
     @Test
     fun theAppsOwnMessagesMapToResources() {
         assertEquals(R.string.a_err_network, AssistantErrors.resourceFor(AssistantErrors.NETWORK))
+        assertEquals(R.string.a_err_server, AssistantErrors.resourceFor(AssistantErrors.SERVER_UNREACHABLE))
         assertEquals(R.string.a_err_timeout, AssistantErrors.resourceFor(AssistantErrors.TIMEOUT))
         assertEquals(R.string.a_err_sign_in, AssistantErrors.resourceFor(AssistantErrors.SIGN_IN))
         assertEquals(R.string.a_err_generic, AssistantErrors.resourceFor(AssistantErrors.GENERIC))

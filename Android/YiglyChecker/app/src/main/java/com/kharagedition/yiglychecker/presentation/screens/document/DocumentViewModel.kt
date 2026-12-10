@@ -45,7 +45,7 @@ class DocumentViewModel @Inject constructor(
     private val documentRepository: DocumentRepository,
     assistantRepository: AssistantRepository,
     private val appPreferences: AppPreferences,
-    overlayPreferences: OverlayPreferences,
+    private val overlayPreferences: OverlayPreferences,
     private val savedStateHandle: SavedStateHandle,
     instantCheck: InstantCheck,
     dictionary: SessionDictionary,
@@ -61,16 +61,29 @@ class DocumentViewModel @Inject constructor(
     private val _state = MutableStateFlow(DocumentState())
     val state: StateFlow<DocumentState> = _state.asStateFlow()
 
-    /** The same checker the floating assistant uses, running on this document. */
+    /**
+     * The same checker the floating assistant uses, running on this document. While typing (on unless the
+     * user turned "Check while I type" off, [OverlayPreferences.editorChecksWhileTyping]): the rules on
+     * this device a moment after each change, the AI check after [EDITOR_PAUSE_MILLIS] without typing, as
+     * the desktop app and the website do.
+     */
     val session = CheckSession(
-        assistantRepository, viewModelScope, events = Analytics, instant = instantCheck, dictionary = dictionary,
+        assistantRepository, viewModelScope, debounceMillis = EDITOR_PAUSE_MILLIS, events = Analytics, instant = instantCheck,
+        dictionary = dictionary,
         // The on-device rules' final reading of the document is uploaded when signed in and online.
         rulesUpload = rulesUpload
-    ).also {
-        val whileTyping = overlayPreferences.read().checkWhileTyping
-        it.autoCheck = whileTyping
-        // The Tibetan rules on this device show fixes until the AI check answers.
-        it.instantRules = whileTyping
+    ).also { applyCheckWhileTyping(it) }
+
+    /**
+     * Root cause of "Android does not check while I type" (2026-12-09): the editor read the floating
+     * assistant's setting, off by default, once when the screen opened. Now it is on unless the user chose
+     * off, and read again on every edit, so a change in Settings or from the account applies at once.
+     */
+    private fun applyCheckWhileTyping(s: CheckSession) {
+        val on = overlayPreferences.editorChecksWhileTyping()
+        s.autoCheck = on
+        // English and Tibetan rules on this device show fixes until the AI check answers.
+        s.instantRules = on
     }
     val controller = AssistantController(
         repository = assistantRepository,
@@ -181,6 +194,7 @@ class DocumentViewModel @Inject constructor(
 
     fun updateContent(content: String) {
         if (content != _state.value.document.content) controller.onTextChanged()
+        applyCheckWhileTyping(session)
         session.setText(content)
         WorkingText.current = content
         _state.value = _state.value.copy(
@@ -247,9 +261,11 @@ class DocumentViewModel @Inject constructor(
         super.onCleared()
     }
 
-    private companion object {
-        const val KEY_DRAFT_TITLE = "draftTitle"
-        const val KEY_DRAFT_CONTENT = "draftContent"
-        const val KEY_SAVED_ID = "savedDocumentId"
+    companion object {
+        /** The AI check waits this long after typing stops (desktop session.rs DEBOUNCE, web PAUSE_MS). */
+        const val EDITOR_PAUSE_MILLIS = 5_000L
+        private const val KEY_DRAFT_TITLE = "draftTitle"
+        private const val KEY_DRAFT_CONTENT = "draftContent"
+        private const val KEY_SAVED_ID = "savedDocumentId"
     }
 }

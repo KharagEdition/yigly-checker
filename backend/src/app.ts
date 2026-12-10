@@ -26,6 +26,7 @@ import eventsRouter from './modules/events/events.router';
 import feedbackRouter from './modules/feedback/feedback.router';
 import analyticsAdminRouter from './modules/analytics-admin/analytics-admin.router';
 import rulesResultsRouter from './modules/rules/rules-results.router';
+import deviceAiRouter from './modules/device-ai/device-ai.router';
 import replyRouter from './modules/reply/reply.router';
 import assistRouter from './modules/assist/assist.router';
 import pricingRouter from './modules/pricing/pricing.router';
@@ -201,6 +202,7 @@ if (env.PLAY_BILLING_ENABLED) app.use('/v1/billing', billingRouter);
 app.use('/v1/content', contentRouter);
 app.use('/v1/events', eventsRouter); // product analytics from web and apps
 app.use('/v1/feedback', feedbackRouter); // thumbs up/down and problem reports
+app.use('/v1/device-ai', deviceAiRouter); // text + answer of an AI check run on the device (safety layer)
 app.use('/v1/documents', documentRouter);
 app.use('/v1/grammar', grammarRouter);
 app.use('/v1/humanize', humanizeRouter);
