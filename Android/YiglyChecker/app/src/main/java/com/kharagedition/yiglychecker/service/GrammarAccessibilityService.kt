@@ -5,6 +5,7 @@ import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
+import android.os.Build
 import android.util.Log
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
@@ -368,21 +369,24 @@ class GrammarAccessibilityService : AccessibilityService(),
      * own sheet) or it cannot be read. The caller then keeps what it knew.
      */
     private fun lookAtScreen(knownFocus: ScreenPolicy.Focus? = null): Boolean? = try {
-        val root = appWindowInFront()
-        val foreground = root?.packageName?.toString()
-        val blocked = settings.value::isBlocked
-        when {
-            root == null || foreground == null -> null
-            blocked(foreground) -> false
-            else -> {
-                val focus = knownFocus ?: liveFocus(root)
-                ScreenPolicy.allows(
-                    foreground = foreground,
-                    fieldPackage = currentPackage,
-                    focus = focus,
-                    passwordOnScreen = showsPasswordField(root),
-                    blocked = blocked
-                )
+        // The root is ours to recycle (before API 33 an unrecycled node stays out of the pool).
+        @Suppress("DEPRECATION")
+        ScreenPolicy.withRoot(appWindowInFront(), Build.VERSION.SDK_INT, release = { it.recycle() }) { root ->
+            val foreground = root?.packageName?.toString()
+            val blocked = settings.value::isBlocked
+            when {
+                root == null || foreground == null -> null
+                blocked(foreground) -> false
+                else -> {
+                    val focus = knownFocus ?: liveFocus(root)
+                    ScreenPolicy.allows(
+                        foreground = foreground,
+                        fieldPackage = currentPackage,
+                        focus = focus,
+                        passwordOnScreen = showsPasswordField(root),
+                        blocked = blocked
+                    )
+                }
             }
         }
     } catch (e: Exception) {

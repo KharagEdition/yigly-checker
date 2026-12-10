@@ -197,4 +197,46 @@ class ScreenPolicyTest {
         assertTrue(pin.released)
         assertTrue(scan(root, limit = 100))
     }
+
+    // ── The window root lookAtScreen gets (AI review of release PR #529) ────────
+
+    @Test
+    fun theRootIsRecycledBeforeAndroid13Only() {
+        assertTrue(ScreenPolicy.needsRecycle(26))
+        assertTrue(ScreenPolicy.needsRecycle(32))
+        assertFalse(ScreenPolicy.needsRecycle(33))
+        assertFalse(ScreenPolicy.needsRecycle(36))
+    }
+
+    @Test
+    fun withRootReleasesTheRootAfterUseOnOlderAndroid() {
+        val released = mutableListOf<String>()
+        val answer = ScreenPolicy.withRoot("root", sdkInt = 32, release = { released += it }) { root ->
+            assertTrue(released.isEmpty()) // still usable inside the block
+            root?.length
+        }
+        assertEquals(4, answer)
+        assertEquals(listOf("root"), released)
+    }
+
+    @Test
+    fun withRootLeavesTheRootAloneFromAndroid13() {
+        val released = mutableListOf<String>()
+        ScreenPolicy.withRoot("root", sdkInt = 33, release = { released += it }) { it }
+        assertTrue(released.isEmpty())
+    }
+
+    @Test
+    fun withRootReleasesWhenTheBlockThrowsAndSkipsANullRoot() {
+        val released = mutableListOf<String>()
+        try {
+            ScreenPolicy.withRoot("root", sdkInt = 28, release = { released += it }) { error("could not read") }
+        } catch (_: IllegalStateException) {
+        }
+        assertEquals(listOf("root"), released)
+
+        val none: String? = null
+        assertEquals(null, ScreenPolicy.withRoot(none, sdkInt = 28, release = { released += it }) { it })
+        assertEquals(1, released.size)
+    }
 }
