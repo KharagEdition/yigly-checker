@@ -195,6 +195,24 @@ test.describe("Premium: the whole flow", () => {
     await expect(popup(page)).not.toContainText("The text changed.");
     await expect(popup(page).locator(".card")).toHaveCount(2);
   });
+
+  test("past the fair-use limit: the time AI is back, and no See plans (web isFairUsePause)", async ({ context, worker }) => {
+    const resetAt = "2026-12-09T18:40:00.000Z";
+    await reset({ plan: "premium", fairUse: resetAt });
+    await signIn(worker);
+    const page = await context.newPage();
+    const t = await textareaWith(page);
+    const start = TEXT.indexOf(PICK);
+    await selectInTextarea(t, start, start + PICK.length);
+    await button(page).click();
+    const time = await page.evaluate((at) => new Date(at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }), resetAt);
+    await expect(popup(page)).toContainText(`Fair-use limit for AI reached. AI is back at ${time}.`);
+    await expect(popup(page).getByRole("button", { name: "See plans" })).toHaveCount(0);
+    await tab(page, "Rewrite").click();
+    await popup(page).getByRole("button", { name: "Formal" }).click();
+    await expect(popup(page)).toContainText(`AI is back at ${time}.`);
+    await expect(popup(page).getByRole("button", { name: "See plans" })).toHaveCount(0);
+  });
 });
 
 test.describe("closing", () => {

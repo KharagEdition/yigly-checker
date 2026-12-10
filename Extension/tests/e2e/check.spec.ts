@@ -83,6 +83,10 @@ test.describe("textarea", () => {
     await expect(marks(page)).toHaveCount(0);
     await panel(page).getByRole("button", { name: "Undo" }).click();
     await expect(t).toHaveValue("Hello world, teh cat will recieve it.");
+    // Redo (as on Desktop) puts the fixes back.
+    await panel(page).getByRole("button", { name: "Redo" }).click();
+    await expect(t).toHaveValue("Hello world, the cat will receive it.");
+    await expect(panel(page).getByRole("button", { name: "Redo" })).toHaveCount(0);
   });
 
   test("a passing AI hiccup is asked once more and never reaches the user (Desktop RETRY_AFTER)", async ({ context, worker }) => {

@@ -1327,11 +1327,249 @@ fn checked_plan(target: &mut dyn Target, first: &[u16], plan: Vec<Planned>, trun
     }
 }
 
-/// Makes the planned writes on a field showing `first`. A change that can't be made whole is
-/// refused ([WriteError::Unwritable]) before it starts; if a write still fails half-way, what went
-/// in is taken back. `sent` turns true once any key or paste went to the field.
-fn write_plan(target: &mut dyn Target, first: Vec<u16>, plan: Vec<Planned>, truncated: bool, sent: &mut bool) -> Result<(), WriteError> {
-    let plan = checked_plan(target, &first, plan, truncated)?;
+/// Which of `edits` (back to front, all offsets in `first`) a field showing `now` holds: every spot
+/// shows either its old words or its new ones, and everything between the spots is as it was
+/// (the app's own quotes and no-break spaces allowed, and any trailing whitespace). None when the
+/// field shows anything else (a garbled spot, the user's typing) or could be read two ways.
+fn reconcile(first: &[u16], edits: &[Edit], now: &[u16]) -> Option<Vec<bool>> {
+    // Front to back from here on.
+    let spots: Vec<&Edit> = edits.iter().rev().collect();
+    let mut end = 0;
+    for e in &spots {
+        if e.start < end || e.end < e.start || e.end > first.len() || !plain_eq(&first[e.start..e.end], &utf16(&e.original)) {
+            return None;
+        }
+        end = e.end;
+    }
+    let new_first = parse_spots(first, &spots, now, true)?;
+    // Both readings must agree: a spot whose old and new words both fit is not known.
+    if parse_spots(first, &spots, now, false)? != new_first {
+        return None;
+    }
+    Some(new_first.into_iter().rev().collect())
+}
+
+/// [reconcile]'s reading of `now`, front to back, trying each spot's new words first when
+/// `new_first`.
+fn parse_spots(first: &[u16], spots: &[&Edit], now: &[u16], new_first: bool) -> Option<Vec<bool>> {
+    fn trim(v: &[u16]) -> &[u16] {
+        let blank = |u: u16| matches!(u, 0x20 | 0x09 | 0x0A | 0x0D | 0xA0);
+        let mut n = v.len();
+        while n > 0 && blank(v[n - 1]) {
+            n -= 1;
+        }
+        &v[..n]
+    }
+    fn go(first: &[u16], spots: &[&Edit], now: &[u16], new_first: bool, i: usize, pos: usize, from: usize, dead: &mut std::collections::HashSet<(usize, usize)>) -> Option<Vec<bool>> {
+        if dead.contains(&(i, pos)) {
+            return None;
+        }
+        let rest = &now[pos..];
+        let Some(e) = spots.get(i) else {
+            return plain_eq(trim(rest), trim(&first[from..])).then(Vec::new);
+        };
+        let gap = &first[from..e.start];
+        if rest.len() < gap.len() || !plain_eq(&rest[..gap.len()], gap) {
+            dead.insert((i, pos));
+            return None;
+        }
+        let at = pos + gap.len();
+        let (old, new) = (utf16(&e.original), utf16(&e.replacement));
+        let choices = if new_first { [(true, &new), (false, &old)] } else { [(false, &old), (true, &new)] };
+        for (is_new, words) in choices {
+            if now.len() - at >= words.len() && plain_eq(&now[at..at + words.len()], words) {
+                if let Some(mut tail) = go(first, spots, now, new_first, i + 1, at + words.len(), e.end, dead) {
+                    // A fix that changes nothing is in either way.
+                    tail.insert(0, is_new || old == new);
+                    return Some(tail);
+                }
+            }
+        }
+        dead.insert((i, pos));
+        None
+    }
+    go(first, spots, now, new_first, 0, 0, 0, &mut std::collections::HashSet::new())
+}
+
+/// The planned edits not in the field yet (`held[k]` false), at their places in `now` (which holds
+/// the others): back to front, each `original` as `now` shows it.
+fn remaining_on(now: &[u16], pieces: &[(usize, Edit)], held: &[bool]) -> Vec<(usize, Edit)> {
+    let mut shift: isize = 0;
+    let mut out = vec![];
+    for (k, (i, e)) in pieces.iter().enumerate().rev() {
+        let grown = utf16(&e.replacement).len() as isize - (e.end - e.start) as isize;
+        if held[k] {
+            shift += grown;
+            continue;
+        }
+        let (Some(start), Some(end)) = (e.start.checked_add_signed(shift), e.end.checked_add_signed(shift)) else { return vec![] };
+        let Some(words) = now.get(start..end) else { return vec![] };
+        out.push((*i, Edit { start, end, original: from_utf16(words), replacement: e.replacement.clone() }));
+    }
+    out.reverse();
+    out
+}
+
+/// What a write that could not be made whole tells the caller, the field showing `now` with the
+/// planned edits `held`: nothing changed, or exactly which of the caller's edits went in (each
+/// one whole), or [WriteError::Partial] when one of them went in only in part.
+fn outcome(err: WriteError, pieces: &[(usize, Edit)], held: &[bool], now: &[u16]) -> WriteError {
+    if !held.iter().any(|&h| h) {
+        return match err {
+            WriteError::Partial(_) | WriteError::Partly { .. } => WriteError::Failed("The app didn't accept the change.".into()),
+            other => other,
+        };
+    }
+    let mut applied: Vec<usize> = vec![];
+    let mut split = false;
+    let mut callers: Vec<usize> = pieces.iter().map(|(i, _)| *i).collect();
+    callers.sort_unstable();
+    callers.dedup();
+    for i in callers {
+        let mine: Vec<bool> = pieces.iter().zip(held).filter(|((j, _), _)| *j == i).map(|(_, &h)| h).collect();
+        if mine.iter().all(|&h| h) {
+            applied.push(i);
+        } else if mine.iter().any(|&h| h) {
+            split = true;
+        }
+    }
+    if split {
+        WriteError::Partial(from_utf16(now))
+    } else {
+        WriteError::Partly { now: from_utf16(now), applied }
+    }
+}
+
+/// Why one pass over a plan stopped before its end.
+struct Stopped {
+    err: WriteError,
+    /// Set when the field shows something [reconcile] can't read: what went in, to take it back.
+    garbled: Option<(Vec<u16>, Option<Planned>, Vec<(Edit, bool)>)>,
+}
+
+/// One pass over `plan` (back to front) on a field showing `working`, for the batch `pieces` on
+/// `first`. A spot the app won't select is skipped (nothing was sent for it, and the spots before
+/// it keep their places); a write that doesn't show as expected once the field settles is judged
+/// by what the field shows ([reconcile]), and the pass goes on from there. It stops when focus
+/// leaves the field, or when the field shows something that is neither the old nor the new words.
+fn write_pass(target: &mut dyn Target, first: &[u16], pieces: &[(usize, Edit)], mut working: Vec<u16>, plan: Vec<Planned>, sent: &mut bool, unplaceable: &mut Vec<usize>) -> Result<(), Stopped> {
+    let edits: Vec<Edit> = pieces.iter().map(|(_, e)| e.clone()).collect();
+    let mut written: Vec<(Edit, bool)> = vec![];
+    for p in &plan {
+        let (err, failed) = match target.put(&working, &p.edit, p.merged(), sent) {
+            Ok(w) => {
+                let next = applied(&working, &w);
+                // Keys are queued: selecting the next spot before they land would type into it.
+                let (read, shows) = target.settled(&from_utf16(&next));
+                if shows {
+                    // What the app really shows (a no-break space, its own quotes) is what the
+                    // next spot is found in.
+                    working = read.map(|r| utf16(&r)).filter(|r| r.len() == next.len()).unwrap_or(next);
+                    written.push((w, p.merged()));
+                    continue;
+                }
+                // The edit as written, which may hold neighbouring words too.
+                (WriteError::Failed("The app changed the text differently than expected.".into()), Some(Planned { edit: w, parts: p.parts.clone() }))
+            }
+            Err(Step::Unplaceable) => {
+                log::debug!("write: a spot the app won't select now is left for the second try");
+                unplaceable.extend(p.parts.iter().map(|(i, _)| *i));
+                continue;
+            }
+            Err(Step::Write(WriteError::FieldGone)) => return Err(Stopped { err: WriteError::FieldGone, garbled: None }),
+            Err(Step::Write(e)) => (e, Some(p.clone())),
+        };
+        // Not what was expected (yet): what does the field show now?
+        let (read, _) = target.settled("\0");
+        if let Some(now) = read.map(|r| utf16(&r)).filter(|now| reconcile(first, &edits, now).is_some()) {
+            log::debug!("write: a spot did not show as expected; going on from what the field shows");
+            working = now;
+            continue;
+        }
+        return Err(Stopped { err, garbled: Some((working, failed, written)) });
+    }
+    Ok(())
+}
+
+/// Makes the planned edits `pieces` (each with the index of the caller's edit it is for) on a
+/// field showing `first`, as one batch:
+///
+/// 1. every spot is checked before anything goes in; a change that can't be made whole is refused
+///    ([WriteError::Unwritable]) with nothing written;
+/// 2. the spots are written back to front, so each one's offsets hold whatever the app does with
+///    the ones after it;
+/// 3. the field is read again and [reconcile]d with the plan: the spots not in yet (an app that
+///    fell behind, a selection it would not make) are written once more at their places in the
+///    text as it is now;
+/// 4. read again: all in is done; else the caller learns exactly which of its edits are in
+///    ([WriteError::Partly]), so the text is never half-changed without the app and Yigly agreeing
+///    on what it holds.
+///
+/// Only a field showing something that is neither the old nor the new words falls back to taking
+/// back what went in ([take_back]), then [WriteError::Partial] if that fails too. `sent` turns
+/// true once any key or paste went to the field.
+fn write_plan(target: &mut dyn Target, first: Vec<u16>, pieces: Vec<(usize, Edit)>, truncated: bool, sent: &mut bool) -> Result<(), WriteError> {
+    let plan = checked_plan(target, &first, merge_lines(&first, &pieces), truncated)?;
+    if !back_to_front(&pieces) {
+        // Offsets that hold only one after the other (never made by Accept all or Undo): written
+        // as they come, and taken back if one fails.
+        return write_in_order(target, first, plan, sent);
+    }
+    let edits: Vec<Edit> = pieces.iter().map(|(_, e)| e.clone()).collect();
+    let after = edits.iter().fold(first.clone(), |t, e| applied(&t, e));
+    let (mut working, mut plan) = (first.clone(), plan);
+    let mut err = WriteError::Failed("The app didn't accept the change.".into());
+    for round in 0..2 {
+        // The caller's edits whose spot the app would not select in this pass.
+        let mut unplaceable = vec![];
+        let gone = match write_pass(target, &first, &pieces, working.clone(), plan, sent, &mut unplaceable) {
+            Ok(()) => false,
+            Err(Stopped { err: e, garbled: Some((at, failed, written)) }) => {
+                if *sent && take_back(target, &at, failed.as_ref(), &written, sent) {
+                    log::info!("write failed half-way; what went in was taken back");
+                    return Err(outcome(e, &pieces, &vec![false; pieces.len()], &first));
+                }
+                return Err(e);
+            }
+            Err(Stopped { err: e, garbled: None }) => {
+                err = e;
+                true
+            }
+        };
+        // Verified by reading the field again, never taken on trust.
+        let (read, shows) = target.settled(&from_utf16(&after));
+        if shows {
+            return Ok(());
+        }
+        let Some(now) = read.map(|r| utf16(&r)) else { return Err(err) };
+        let Some(held) = reconcile(&first, &edits, &now) else {
+            log::warn!("write: the field shows something other than the old or new words");
+            return Err(if *sent { WriteError::Partial(from_utf16(&now)) } else { err });
+        };
+        if held.iter().all(|&h| h) {
+            return Ok(());
+        }
+        if !gone && !unplaceable.is_empty() && matches!(err, WriteError::Failed(_)) {
+            // As when a spot fails its check before anything is written.
+            unplaceable.sort_unstable();
+            unplaceable.dedup();
+            err = WriteError::Unwritable(unplaceable);
+        }
+        if gone || round == 1 {
+            log::info!("write: {} of {} spots in after {} tries", held.iter().filter(|&&h| h).count(), held.len(), round + 1);
+            return Err(outcome(err, &pieces, &held, &now));
+        }
+        // Once more, for the spots not in yet.
+        let rest = remaining_on(&now, &pieces, &held);
+        plan = merge_lines(&now, &rest);
+        working = now;
+    }
+    Err(err)
+}
+
+/// Writes `plan` in order on a field showing `first`; when a write fails half-way, what went in is
+/// taken back.
+fn write_in_order(target: &mut dyn Target, first: Vec<u16>, plan: Vec<Planned>, sent: &mut bool) -> Result<(), WriteError> {
     let mut working = first;
     let mut written: Vec<(Edit, bool)> = vec![];
     for p in &plan {
@@ -1605,7 +1843,7 @@ impl UiaTextAccess {
     fn select_and_write(&self, cur: &Current, before: &str, edits: &[Edit], sent: &mut bool) -> Result<WriteMethod, WriteError> {
         let pattern = cur.element.get_pattern::<UITextPattern>().map_err(|_| WriteError::Failed("This field can't be edited by Yigly.".into()))?;
         let first = utf16(before);
-        let plan = merge_lines(&first, &plan_edits(&first, edits, cur.truncated));
+        let plan = plan_edits(&first, edits, cur.truncated);
         self.focus_target(cur);
         // Keys go to whatever is in front: if focus moved, nothing is sent.
         if !self.on_target(cur) {
@@ -2102,11 +2340,20 @@ mod tests {
         refuse: fn(&Edit) -> bool,
         /// (replacement, pasted) of every write.
         puts: Vec<(String, bool)>,
+        /// For the n-th write: true when the app falls behind, so the write shows only after the
+        /// field has been read once more (a busy Electron app).
+        lag: Vec<bool>,
+        pending: Option<String>,
+        /// Spots the app won't select when it comes to writing (though it did when checked):
+        /// `flaky` the first time only, `never` every time.
+        flaky: fn(&Edit) -> bool,
+        flaked: Vec<String>,
+        never: fn(&Edit) -> bool,
     }
 
     impl Fake {
         fn new(field: &str) -> Fake {
-            Fake { field: field.into(), faults: vec![], refuse: |_| false, puts: vec![] }
+            Fake { field: field.into(), faults: vec![], refuse: |_| false, puts: vec![], lag: vec![], pending: None, flaky: |_| false, flaked: vec![], never: |_| false }
         }
     }
 
@@ -2119,18 +2366,34 @@ mod tests {
             // The writer must know what the field shows, and write only over what it expects.
             assert!(plain_eq(&field, text), "{:?} != {:?}", self.field, from_utf16(text));
             assert!(plain_eq(&field[e.start..e.end], &utf16(&e.original)));
-            if (self.refuse)(e) {
+            if (self.refuse)(e) || (self.never)(e) {
                 return Err(Step::Unplaceable);
             }
-            let fault = self.faults.get(self.puts.len()).copied().flatten();
+            if (self.flaky)(e) && !self.flaked.contains(&e.original) {
+                self.flaked.push(e.original.clone());
+                return Err(Step::Unplaceable);
+            }
+            let n = self.puts.len();
+            let fault = self.faults.get(n).copied().flatten();
             self.puts.push((e.replacement.clone(), paste));
             *sent = true;
             let put = Edit { replacement: fault.map_or_else(|| e.replacement.clone(), str::to_string), ..e.clone() };
-            self.field = from_utf16(&applied(&field, &put));
+            let next = from_utf16(&applied(&field, &put));
+            if self.lag.get(n).copied().unwrap_or(false) {
+                self.pending = Some(next);
+            } else {
+                self.field = next;
+            }
             Ok(e.clone())
         }
         fn settled(&mut self, expected: &str) -> (Option<String>, bool) {
-            (Some(self.field.clone()), same_text(&self.field, expected))
+            let read = self.field.clone();
+            // A write the app fell behind on shows after this read.
+            if let Some(next) = self.pending.take() {
+                self.field = next;
+            }
+            let shows = same_text(&read, expected);
+            (Some(read), shows)
         }
     }
 
@@ -2143,7 +2406,7 @@ mod tests {
 
     fn run(fake: &mut Fake, edits: &[Edit]) -> (Result<(), WriteError>, bool) {
         let first = utf16(&fake.field);
-        let plan = merge_lines(&first, &plan_edits(&first, edits, false));
+        let plan = plan_edits(&first, edits, false);
         let mut sent = false;
         (write_plan(fake, first, plan, false, &mut sent), sent)
     }
@@ -2292,5 +2555,128 @@ mod tests {
         // Long enough already: unchanged.
         let long = Edit { start: 3, end: 16, original: "seem like i m".into(), replacement: "seems like I'm".into() };
         assert_eq!(findable(&t, &long), long);
+    }
+
+    /// About 100 words in five paragraphs, like the Claude app's message box in the report, and
+    /// 20 fixes on it (several at the start of a paragraph, several on one line).
+    const LONG_CHAT: &str = "yes write the payments plan doc PR for the team.\nhere we can have the code but cponnected so for case like this one.\nKharagEdition checks wil be merged later becuase the router is not active for now and teh plan says so.\n\ncan be merged but activated in the code we just need to send the udpate for it branch with change in code so we can maege this but not actiaved.\nnothing featureu is left to do here, thanks alot for the halp.";
+
+    fn chat_fixes() -> Vec<Edit> {
+        fixes(LONG_CHAT, &[
+            ("yes", "Yes"), ("payments", "payment"), ("here", "Here"), ("cponnected", "connected"), ("wil", "will"),
+            ("becuase", "because"), ("teh", "the"), ("can be", "Can be"), ("udpate", "update"), ("it branch", "its branch"),
+            ("maege", "merge"), ("actiaved", "activated"), ("nothing", "Nothing"), ("featureu", "feature"), ("alot", "a lot"),
+            ("halp", "help"), ("code we", "code. We"), ("with change", "with a change"), ("checks", "check"), ("thanks", "Thanks"),
+        ])
+    }
+
+    fn all_applied(text: &str, edits: &[Edit]) -> String {
+        from_utf16(&edits.iter().fold(utf16(text), |t, e| applied(&t, e)))
+    }
+
+    #[test]
+    fn accept_all_on_an_app_that_falls_behind_puts_every_fix_in_once() {
+        // Regression: a write the app showed late failed the whole batch, the take-back fell
+        // behind too, and the card said "partly changed" with some fixes in and some not.
+        let edits = chat_fixes();
+        let mut fake = Fake::new(LONG_CHAT);
+        fake.lag = vec![true, false, true, true, false, true];
+        let (result, sent) = run(&mut fake, &edits);
+        assert!(sent);
+        assert_eq!(result, Ok(()));
+        assert_eq!(fake.field, all_applied(LONG_CHAT, &edits));
+        // Every line went in once: nothing was taken back and written again.
+        let lines = LONG_CHAT.split('\n').filter(|l| !l.is_empty()).count();
+        assert_eq!(fake.puts.len(), lines, "{:?}", fake.puts);
+    }
+
+    #[test]
+    fn a_spot_the_app_will_not_select_at_first_goes_in_on_the_second_try() {
+        // Regression: a spot that passed the check but would not select when written (a paragraph
+        // start in Chromium) took everything back; Accept all then left it out: "Fixed 19. 1
+        // couldn't be changed here".
+        let edits = chat_fixes();
+        let mut fake = Fake::new(LONG_CHAT);
+        fake.flaky = |e| e.original.starts_with("nothing") || e.original.starts_with("yes");
+        assert_eq!(run(&mut fake, &edits).0, Ok(()));
+        assert_eq!(fake.field, all_applied(LONG_CHAT, &edits));
+        assert_eq!(fake.flaked.len(), 2);
+    }
+
+    #[test]
+    fn a_fix_the_app_never_takes_leaves_exactly_the_others_in() {
+        let edits = chat_fixes();
+        let mut fake = Fake::new(LONG_CHAT);
+        fake.never = |e| e.original.contains("teh");
+        fake.lag = vec![false, true];
+        let (result, _) = run(&mut fake, &edits);
+        let Err(WriteError::Partly { now, applied: done }) = result else { panic!("{result:?}") };
+        let teh = edits.iter().position(|e| e.original == "teh").unwrap();
+        // The field and the answer agree: every fix but the one in the line the app refused.
+        let refused: Vec<usize> = (0..edits.len()).filter(|&i| !done.contains(&i)).collect();
+        assert!(refused.contains(&teh));
+        assert!(refused.iter().all(|&i| at(LONG_CHAT, "KharagEdition") <= edits[i].start && edits[i].end <= at(LONG_CHAT, "\n\n")), "only that line: {refused:?}");
+        let kept: Vec<Edit> = done.iter().map(|&i| edits[i].clone()).collect();
+        assert_eq!(now, all_applied(LONG_CHAT, &kept));
+        assert_eq!(fake.field, now);
+    }
+
+    #[test]
+    fn a_fix_that_never_shows_is_reported_as_nothing_changed() {
+        // One fix, refused every time: the text is as it was, and the session puts it back.
+        let mut fake = Fake::new("say teh word");
+        fake.never = |_| true;
+        let edits = fixes(&fake.field, &[("teh", "the")]);
+        let (result, sent) = run(&mut fake, &edits);
+        assert_eq!((result, sent), (Err(WriteError::Unwritable(vec![0])), false));
+        assert_eq!(fake.field, "say teh word");
+    }
+
+    #[test]
+    fn the_field_is_read_spot_by_spot_as_old_or_new_words() {
+        let first = utf16("teh cat sat form here\nand teh end");
+        let edits = fixes("teh cat sat form here\nand teh end", &[("teh", "the"), ("form", "from")]);
+        // fixes() finds the first "teh" only: add the second one, back to front.
+        let mut edits = edits;
+        let second = at("teh cat sat form here\nand teh end", "and teh") + 4;
+        edits.insert(0, Edit { start: second, end: second + 3, original: "teh".into(), replacement: "the".into() });
+        let read = |s: &str| reconcile(&first, &edits, &utf16(s));
+        assert_eq!(read("teh cat sat form here\nand teh end"), Some(vec![false, false, false]));
+        assert_eq!(read("the cat sat from here\nand the end"), Some(vec![true, true, true]));
+        assert_eq!(read("teh cat sat from here\nand the end"), Some(vec![true, true, false]));
+        // The app's no-break space and a trailing line break are not changes.
+        assert_eq!(read("the cat\u{a0}sat form here\nand teh end\n"), Some(vec![false, false, true]));
+        // Anything else is not ours: no reading.
+        assert_eq!(read("thhe cat sat form here\nand teh end"), None);
+        assert_eq!(read("teh cat sat form here\nand teh end!"), None);
+        assert_eq!(read("teh cat sat, form here\nand teh end"), None);
+        // An insertion next to the same character: the length tells.
+        let ins = [Edit { start: 1, end: 1, original: String::new(), replacement: "b".into() }];
+        assert_eq!(reconcile(&utf16("ab"), &ins, &utf16("abb")), Some(vec![true]));
+        assert_eq!(reconcile(&utf16("ab"), &ins, &utf16("ab")), Some(vec![false]));
+        // Two spots whose old and new words trade places can be read two ways: no reading.
+        let two = [
+            Edit { start: 2, end: 3, original: "b".into(), replacement: String::new() },
+            Edit { start: 0, end: 0, original: String::new(), replacement: "b".into() },
+        ];
+        assert_eq!(reconcile(&utf16("abb"), &two, &utf16("babb")), Some(vec![false, true]));
+        assert_eq!(reconcile(&utf16("aab"), &[Edit { start: 2, end: 2, original: String::new(), replacement: "a".into() }, Edit { start: 0, end: 1, original: "a".into(), replacement: String::new() }], &utf16("aab")), None);
+    }
+
+    #[test]
+    fn the_spots_still_to_write_move_with_the_ones_in() {
+        let text = "teh cat sat form here";
+        let edits = fixes(text, &[("teh", "the"), ("cat", "cats"), ("form", "from")]);
+        let pieces: Vec<(usize, Edit)> = edits.iter().cloned().enumerate().collect();
+        // "form" (index 0) and "teh" (index 2) are in, "cat" is not.
+        let now = utf16("the cat sat from here");
+        let rest = remaining_on(&now, &pieces, &[true, false, true]);
+        assert_eq!(rest.len(), 1);
+        let (i, e) = &rest[0];
+        assert_eq!((*i, e.start, e.end, e.original.as_str(), e.replacement.as_str()), (1, 4, 7, "cat", "cats"));
+        // A spot that grew before it moves it.
+        let now = utf16("teh cat sat from here");
+        let rest = remaining_on(&now, &pieces, &[true, false, false]);
+        assert_eq!(rest.iter().map(|(_, e)| (e.start, e.original.as_str())).collect::<Vec<_>>(), vec![(4, "cat"), (0, "teh")]);
     }
 }

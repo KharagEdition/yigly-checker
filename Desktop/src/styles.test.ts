@@ -59,6 +59,37 @@ describe("card scrollbar", () => {
   });
 });
 
+// macOS (docs/design/MAC-PARITY.md §8): only under html[data-os="macos"], so Windows is unchanged.
+describe("macOS look", () => {
+  const macRule = 'html[data-os="macos"]';
+
+  it("uses the system font at the macOS size, by token (Tibetan raises it to 14 px)", () => {
+    const r = rule(macRule);
+    expect(r).toMatch(/--font-ui:\s*-apple-system,/);
+    expect(r).toMatch(/font-size:\s*var\(--fs-13\)/);
+    // The Tibetan face first, macOS's Kailasa only as the last fallback (never before the UI font).
+    expect(r).toMatch(/--font-bo:\s*"Yigly Tibetan",\s*var\(--font-ui\),\s*"Kailasa";/);
+    // A font-family here would outrank html[lang="bo"]'s Tibetan stack.
+    expect(r).not.toMatch(/(^|[\s;])font-family\s*:/);
+  });
+
+  it("keeps Windows' font and size in :root", () => {
+    expect(css).toMatch(/--font-ui:\s*"Segoe UI Variable Text", "Segoe UI"/);
+    expect(rule(":root")).toMatch(/font-size:\s*14px/);
+  });
+
+  it("scopes every macOS rule: html[data-os=\"macos\"] or the mac-only toolbar classes", () => {
+    const start = css.indexOf("/* ── macOS");
+    expect(start).toBeGreaterThan(0);
+    const mac = css.slice(start).replace(/\/\*[\s\S]*?\*\//g, "");
+    for (const m of mac.matchAll(/([^{}]+){[^{}]*}/g)) {
+      const selector = m[1].trim();
+      if (selector.startsWith("@media")) continue;
+      expect(selector).toMatch(/^(html\[data-os="macos"\]|\.mac-)/);
+    }
+  });
+});
+
 // Tibetan typography (docs/design/TIBETAN-TYPOGRAPHY.md): one face, one size, set by tokens.
 describe("Tibetan typography", () => {
   it("has one Tibetan face, at the English size (no size-adjust)", () => {

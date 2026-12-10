@@ -39,6 +39,12 @@ createServer((req, res) => {
     console.log(`[mock] ${req.method} ${req.url}${body.selection ? ` selection=${JSON.stringify(body.selection)}` : ""} plan=${premium ? "premium" : "free"}`);
     const delay = (fn) => setTimeout(fn, 400);
     switch (req.url) {
+      case "/v1/device-ai/results": {
+        // What the on-device model was asked and answered (lib/device-ai): logged without the text.
+        const items = body.items ?? [];
+        console.log(`[mock] device-ai results: ${items.length} item(s), models=${[...new Set(items.map((i) => i.model))].join(",")}, fixes=${items.map((i) => i.corrections?.length ?? 0).join(",")}`);
+        return send(res, 202, { success: true, data: { accepted: items.length, dropped: 0, stored: false } });
+      }
       case "/v1/grammar/check-v2": {
         if ("selection" in body && !premium) return send(res, 403, { success: false, error: { code: "PREMIUM_REQUIRED", message: "Selection assist is available on the Premium plan." } });
         const text = body.text;

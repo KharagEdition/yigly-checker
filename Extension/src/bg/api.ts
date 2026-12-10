@@ -44,7 +44,7 @@ export const REQUEST_TIMEOUT_MS = 28_000;
 
 interface ErrorBody {
   success?: false;
-  error?: { code?: string; message?: string; details?: { maxChars?: unknown } };
+  error?: { code?: string; message?: string; details?: { maxChars?: unknown; scope?: unknown; resetAt?: unknown } };
 }
 
 export type FetchLike = (input: string, init: RequestInit) => Promise<Response>;
@@ -65,6 +65,13 @@ export function errorFromResponse(status: number, body: unknown): WorkerError {
   const maxChars = typeof rawMax === "number" && Number.isFinite(rawMax) && rawMax > 0 ? Math.floor(rawMax) : undefined;
   if (status === 401) return { kind: "signed_out", code, message };
   if (status === 403 && code === "PREMIUM_REQUIRED") return { kind: "premium_required", code, message };
+  // Premium past its fair-use limit (backend word-quota.middleware.ts fairUseError): a pause until
+  // `resetAt`, not a plan limit, so no "See plans" (as the web editor's isFairUsePause).
+  if (code === "WORD_LIMIT_REACHED" && err?.details?.scope === "fair-use") {
+    const at = err.details.resetAt;
+    const resetAt = typeof at === "string" && at.length <= 40 && !Number.isNaN(Date.parse(at)) ? at : undefined;
+    return { kind: "fair_use", code, message, resetAt };
+  }
   if (code === "TEXT_TOO_LONG_FOR_PLAN" || code === "WORD_LIMIT_REACHED") return { kind: "plan_limit", code, message, maxChars };
   if (status === 429) return { kind: "rate_limited", code, message };
   if (status === 413) return { kind: "plan_limit", code, message, maxChars };

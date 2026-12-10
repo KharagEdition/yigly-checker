@@ -160,9 +160,24 @@ pub fn paused(s: &Settings) -> bool {
     !s.enabled
 }
 
+/// Who is signed in, as the menu bar shows it: the account's name, else its email.
+pub fn user_label(s: &Settings) -> Option<String> {
+    s.user.as_ref().map(|u| if u.name.trim().is_empty() { u.email.clone() } else { u.name.clone() })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_menu_bar_names_the_user_by_name_else_email() {
+        let mut s = Settings::default();
+        assert_eq!(user_label(&s), None);
+        s.user = Some(UserInfo { uid: "u".into(), email: "pema@example.com".into(), name: "Pema".into() });
+        assert_eq!(user_label(&s).as_deref(), Some("Pema"));
+        s.user = Some(UserInfo { uid: "u".into(), email: "pema@example.com".into(), name: " ".into() });
+        assert_eq!(user_label(&s).as_deref(), Some("pema@example.com"));
+    }
 
     #[test]
     fn per_app_switch() {
