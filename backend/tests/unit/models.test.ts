@@ -278,3 +278,11 @@ describe('English model chain', () => {
     Object.values(TASK_MODEL_DEFAULTS).forEach(m => expect(m).toBe('gemini-2.5-flash-lite'));
   });
 });
+
+describe('dead hosts (timeout plan Step 1, 2026-12-10)', () => {
+  it('no model is pinned to Novita, which no longer serves them', () => {
+    for (const model of Object.values(MODEL_REGISTRY)) {
+      expect(model.openrouter?.providerOrder ?? []).not.toContainEqual(expect.stringMatching(/^novita/));
+    }
+  });
+});
