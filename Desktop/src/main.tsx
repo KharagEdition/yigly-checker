@@ -12,6 +12,7 @@ import { SelectionPopup } from "./windows/SelectionPopup";
 import { PermissionWindow } from "./windows/PermissionWindow";
 import { ipc, onUiLanguage, useSelectionView, useView } from "./lib/ipc";
 import { LocaleProvider, useUiLocale } from "./lib/i18n";
+import { applyOs, osFromUserAgent, useAppOs } from "./lib/os";
 import "./styles.css";
 
 // Only the hidden rules window loads the rules (Tibetan engine, word list, Harper): the other windows stay small.
@@ -25,13 +26,20 @@ function Popup() {
   return <SelectionPopup view={useSelectionView()} />;
 }
 
-/** Every window shows the app's language, and changes with it at once. */
+/** Every window shows the app's language, and changes with it at once; on macOS, in macOS words. */
 function Localized({ children }: { children: ReactNode }) {
-  return <LocaleProvider locale={useUiLocale(ipc.uiLanguage, onUiLanguage)}>{children}</LocaleProvider>;
+  return (
+    <LocaleProvider locale={useUiLocale(ipc.uiLanguage, onUiLanguage)} os={useAppOs(ipc.appInfo)}>
+      {children}
+    </LocaleProvider>
+  );
 }
 
 const label = getCurrentWindow().label;
 document.documentElement.dataset.window = label;
+// html[data-os]: the macOS fonts and Settings frame (styles.css). The user agent answers before the
+// first paint; the core's app_info confirms it (useAppOs).
+applyOs(osFromUserAgent(navigator.userAgent));
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

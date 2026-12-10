@@ -590,11 +590,25 @@ struct AppInfo {
     version: &'static str,
     api_base_url: String,
     dev_signin: bool,
+    /// "windows", "macos" or "linux": the windows pick the macOS wording and Settings frame by it
+    /// (docs/design/MAC-PARITY.md §5 item 5).
+    os: &'static str,
+}
+
+/// The OS this build runs on, as the windows name it.
+fn os_name() -> &'static str {
+    if cfg!(target_os = "macos") {
+        "macos"
+    } else if cfg!(windows) {
+        "windows"
+    } else {
+        "linux"
+    }
 }
 
 #[tauri::command]
 fn app_info(app: App) -> AppInfo {
-    AppInfo { version: env!("CARGO_PKG_VERSION"), api_base_url: app.api.base_url().to_string(), dev_signin: config::dev_signin() }
+    AppInfo { version: env!("CARGO_PKG_VERSION"), api_base_url: app.api.base_url().to_string(), dev_signin: config::dev_signin(), os: os_name() }
 }
 
 /// The uid, email and name in a user object from the backend.
@@ -837,8 +851,12 @@ fn create_windows(app: &tauri::App) -> tauri::Result<()> {
         .title("Yigly")
         .inner_size(520.0, 640.0)
         .min_inner_size(420.0, 480.0)
-        .visible(false)
-        .build()?;
+        .visible(false);
+    // macOS: native traffic lights over the page, which draws the title (the tab's name) and the
+    // tabs as a toolbar under them (MAC-PARITY D7, SettingsWindow.tsx). Windows keeps its frame.
+    #[cfg(target_os = "macos")]
+    let settings = settings.title_bar_style(tauri::TitleBarStyle::Overlay).hidden_title(true);
+    let settings = settings.build()?;
     let s = settings.clone();
     settings.on_window_event(move |event| {
         if let WindowEvent::CloseRequested { api, .. } = event {
@@ -1090,7 +1108,17 @@ pub fn run() {
 
 #[cfg(test)]
 mod tests {
-    use super::{accept_all_result, split_partly, assistant::WriteFailure, copy_ok, link_url, rewrite_ok, user_from, word_input, MAX_COPY_UNITS, MAX_REWRITE_CHARS};
+    use super::{accept_all_result, split_partly, assistant::WriteFailure, copy_ok, link_url, os_name, rewrite_ok, user_from, word_input, MAX_COPY_UNITS, MAX_REWRITE_CHARS};
+
+    #[test]
+    fn names_the_os_as_the_windows_expect() {
+        let os = os_name();
+        assert!(["windows", "macos", "linux"].contains(&os));
+        #[cfg(windows)]
+        assert_eq!(os, "windows");
+        #[cfg(target_os = "macos")]
+        assert_eq!(os, "macos");
+    }
 
     fn json(text: &str) -> serde_json::Value {
         serde_json::from_str(text).unwrap()
