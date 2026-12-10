@@ -28,10 +28,11 @@ Contents: [1. Rules for every change](#1-rules-for-every-change) ·
 bash .github/scripts/pr-gate.sh local
 ```
 
-It compares your branch with `origin/main`, works out which areas changed (`cmd_areas`), and runs
-the checks below for each one. **This is the only place the app tests run before merge** (since
-2026-12-02): on a PR, CI runs only the scan, the Claude review and the backend row (every row for
-Dependabot PRs). When everything passes on committed code it prints
+It compares your branch with `origin/develop` (`origin/main` on `develop` or `hotfix/*`), works out
+which areas changed (`cmd_areas`), and runs the checks below for each one. **This is where the app
+tests run before a PR into `develop`** (CI runs nothing for it). CI runs them once more on the
+`develop → main` release PR, for every area except Desktop, which only this gate tests (since
+2026-12-09; before that only the scan, the review and the backend ran in CI). When everything passes on committed code it prints
 `Local gate: PASS — <commit> — areas: … — <n> warning(s)`; paste that line under **Testing** (PR
 Rules requires it when app code changed) and run the gate again after every push.
 
@@ -53,8 +54,9 @@ change, or the `no-tests-needed` label plus a reason in **Testing**). Then run `
 or review `git diff origin/main...HEAD` with
 [`prompts/security-review.md`](prompts/security-review.md) and paste the verdict into the PR.
 
-Open PRs as drafts (`gh pr create --draft`); the PR Gate does not run on drafts. Mark ready
-(`gh pr ready`) only after the local gate passes: Actions minutes are limited (PR-RULES §8).
+Open the release PR `develop → main` as a draft (`gh pr create --draft --base main --head develop`);
+the PR Gate does not run on drafts. Mark it ready (`gh pr ready`) only after the local gate passes on
+`develop`: Actions minutes are limited (PR-RULES §8).
 
 ### 1.2 Running the gate on Windows (this project's PC)
 
@@ -154,8 +156,8 @@ Redis; no emulator needed. `tests/setup.ts` sets fake keys. Prefix `u/` = `backe
 | Upgrade / `PREMIUM_REQUIRED` | `u/grammar.selection.route`, `u/grammar.mode.route`, `u/tier.middleware`, `u/app.smoke` | — | unit only | — (Google Play billing: see its own row) |
 | Feedback | `u/feedback`, `s/data02-feedback-text-consent` | 👎 / "Wrong suggestion?" from a client | unit only | `platform` enum has no `desktop` (desktop sends `web` + screen) |
 | Rate limiting | `u/rate-limit.double-count`, `s/be25-shared-rate-limits`, `s/be04-admin-limiter-shared`, `s/be07-public-write-caps`, `s/be04-be12-be16-public-surface.fixed` | — | 2026-11-26 (#281) | production has no Redis: limits are per dyno, in memory (audit 2026-11-27) |
-| AI providers, chains, monitoring | `u/model-chain`, `u/model-routing`, `u/models`, `u/ai-executor`, `u/ai-monitor`, `u/ai.error`, `u/ai.pricing`, `u/openrouter.provider*`, `u/check-ai-models.script`, `s/be08-llm03-chain-amplification` | post-deploy check + `check-ai-models.js` on a one-off dyno (§3.9) | 2026-11-26 (#277, #278, #282: all 8 chain models answered) | green CI does not prove providers work: always run §3.9 after a dependency bump |
-| Analytics events + aggregates | `u/analytics`, `u/analytics.server-events`, `analytics-agg/{aggregate-job,calculations,screens}`, `analytics-jobs/{analytics-snapshot,warehouse}` (fake warehouse), `s/data10-analytics-linkability`, `s/data11-retention` | `analytics-aggregate.js --dry-run` against BigQuery (owner) | unit only (merged 2026-11-27, #304–#318) | SQL never run against real BigQuery; no Heroku Scheduler in prod, so jobs never run |
+| AI providers, chains, monitoring | `u/model-chain`, `u/model-routing`, `u/models`, `u/ai-executor`, `u/ai-monitor`, `u/request-timings`, `u/ai.error`, `u/ai.pricing`, `u/openrouter.provider*`, `u/check-ai-models.script`, `s/be08-llm03-chain-amplification` | post-deploy check + `check-ai-models.js` on a one-off dyno (§3.9) | 2026-11-26 (#277, #278, #282: all 8 chain models answered) | green CI does not prove providers work: always run §3.9 after a dependency bump |
+| Analytics events + aggregates | `u/analytics`, `u/analytics.server-events`, `u/request-timings`, `analytics-agg/{aggregate-job,calculations,screens}`, `analytics-jobs/{analytics-snapshot,warehouse}` (fake warehouse), `s/data10-analytics-linkability`, `s/data11-retention` | `analytics-aggregate.js --dry-run` against BigQuery (owner) | unit only (merged 2026-11-27, #304–#318) | SQL never run against real BigQuery; no Heroku Scheduler in prod, so jobs never run |
 | Safety layer (IP/geo, encrypted texts) | `u/safety.context` (fake MaxMind DB via `tests/helpers/mmdb-writer.ts`), `u/safety.records`, `u/safety.texts` (AES-256-GCM), `u/safety.final-text`, `u/logger.policy`, `s/data06-cache-privacy` | off unless `SAFETY_SINK` + `SAFETY_TEXT_KEY`; watch dyno memory (+137 MB geo) | unit only (#313, #314, #332) never enabled in production |
 | Staff analytics API / admin | `u/admin.access.api`, `u/admin.config.api`, `u/config.repository`, `u/config.schema`, `analytics-admin/{analytics-admin.api,staff-auth}`, `s/be14-be15-be18-platform-config`, `s/be17-be21-errors-and-admin-input`, `s/be23-blocklist-last-good` | dashboard against a local backend (§3.7) | unit only | dashboard sign-in reply shape mismatched the backend (audit 2026-11-27) |
 | Firestore rules (deny-all) | `firebase/test/rules.test.mjs` (emulator, **not in gate**), `s/data07-firestore-rules` (rules file stays deny-all) | `cd firebase && npm test` | — | emulator test not in the gate; rules not deployed by CI |
@@ -287,6 +289,9 @@ gate, Windows runner). Prefix `rs/` = `Desktop/src-tauri/src/`, `D/` = `Desktop/
 | Privacy (password/secret fields, terminals, never-read apps) | `rs/privacy.rs`, `rs/text_access/*`, `rs/lib.rs` (CSP, capabilities) | Edge password field: no pill | 2026-11-04 | — |
 | Analytics events | none | — | — | **Desktop sends no analytics events** (audit 2026-11-27) |
 | Installer build | none (CI `build-desktop.yml` builds it, main only) | `npx tauri build --ci`, install, launch | 2026-11-30 (installer from 1d3dfce9) | unsigned (SmartScreen warning) |
+| macOS: menu-bar app (no Dock icon), mac bundle config, app language from macOS | `rs/ui_language.rs` (Tibetan language tags, status rows in both languages), `rs/settings.rs` (menu names the user), `cargo test` on macOS (274 pass, 2026-12-08) | `npm run tauri dev` on macOS 27 (Apple silicon): runs as an accessory app (`lsappinfo` type UIElement), Settings opens when signed out | 2026-12-08 (unit + dev run) | menu-bar icon, menu rows, ⌘, / ⌘Q, Pause, sign-in + Keychain not yet seen by a person on a Mac; `.dmg` not built |
+| macOS: non-activating floating windows (pill, card, underlines, selection button/popup) | `rs/panel.rs` (collection behaviour) | `YIGLY_PANEL_SPIKE=1 npm run tauri dev` (debug only: the pill stays at 400,300): on macOS 27 every floating window logs `prevents activation: true` and the pill shows, floating. **To check by hand:** type in TextEdit, click the pill: TextEdit stays the active app, the caret stays, typing goes on in TextEdit | 2026-12-08 (mechanism only) | the click itself not tested (no event-posting permission in the session); card taking the keyboard for the feedback form untested |
+| macOS: Accessibility permission window + menu row, reading the field (AX), native write, underline boxes, selection, Secure Input, bundle-id deny-list | `rs/text_access/macos.rs` (editable roles, password fields, read window around the caret, offset ↔ AX range, back-to-front edits, line split, points → pixels per display), `rs/privacy.rs` (mac deny-list + browsers), `rs/accessibility.rs`, `D/windows/PermissionWindow.test.tsx`, `D/lib/i18n.test.ts` | permission window opens at start while not allowed (macOS 27, 2026-12-08). **To check by hand** after allowing the dev build: TextEdit, Notes, Safari, Chrome, Slack, Mail; a password field (no pill); Terminal (no pill); Secure Input on (no pill) | 2026-12-08 (unit + start only) | nothing read from a real app yet (needs the permission); typed/paste fallbacks and undo not built (step 4); no "Secure Input is on" message |
 
 ### 2.6 Browser extension (`Extension/`, WXT + Preact, Chrome/Edge)
 
@@ -327,13 +332,17 @@ Runner: Vitest/jsdom `npm test` (gate) + `VITE_DATA_SOURCE=sample npm run build`
 
 | Feature | Automated | Live | Last verified | Gaps |
 |---|---|---|---|---|
-| PR gate areas + tests-with-code | `.github/scripts/tests/pr-gate-tests.test.sh`, `workflows.test.sh` (actions pinned, no `${{ inputs.* }}` in scripts, production jobs on `main`, Docker digests, `MSYS_NO_PATHCONV` docker call, app jobs only for Dependabot and backend always, AI review comments when it fails, Deploy Web carries the installer without a Windows build, Build Desktop manual) | `bash .github/scripts/pr-gate.sh local` | every PR | web unit tests not run; `shared/basic-check` doesn't mark Desktop; firebase rules test not run |
-| Local gate receipt | `.github/scripts/tests/pr-gate-receipt.test.sh` (app change without the line fails, head commit passes, older commit warns, HTML-comment hint and docs/CI-only PRs) | PR Rules on every PR | 2026-12-02 | trust-based: CI cannot prove the run happened; `print_receipt` itself has no test (needs `origin/main`) |
-| Windows installer carried forward | `workflows.test.sh`, `local-deploy.test.sh` (`.json` written) | Deploy Web smoke test checks `/downloads/Yigly-Setup-x64.exe` | 2026-12-02 dry run of the step against the live site | the home-page version fallback breaks if that text changes; it is only used until the first local installer deploy writes `.json` |
-| Deploy guard | `.github/scripts/tests/deploy-guard.test.sh` | first job of every deploy | 2026-11 deploys | — |
-| Backend boot test | `.github/scripts/tests/heroku-boot-test.test.sh` | deploy workflow boot-tests the image | — | cannot run locally (needs config vars); local deploy says so |
-| Android versioning | `.github/scripts/tests/play-check-version.test.sh` | — | — | — |
+| PR gate areas + tests-with-code | `.github/scripts/tests/pr-gate-tests.test.sh` (Markdown, docs/, IDE settings and .gitignore mark no area), `workflows.test.sh` (actions pinned, no `${{ inputs.* }}` in scripts, production and tag jobs on `main` behind the guard, reusable workflows callable only, PR workflows only for PRs into `main`, source-branch step, app jobs for every changed area, no Windows/macOS runner, Docker digests, `MSYS_NO_PATHCONV` docker call, AI review comments when it fails, web release carries the installer without a Windows build, Build Desktop manual, Dependabot targets `develop`) | `bash .github/scripts/pr-gate.sh local` | release PR only | 2026-12-09 (unit); live run pending the first release PR | web unit tests not run; `shared/basic-check` doesn't mark Desktop; firebase rules test not run; Desktop never runs in CI |
+| Local gate receipt | `.github/scripts/tests/pr-gate-receipt.test.sh` (app change without the line fails, head commit passes, older commit warns, HTML-comment hint and docs/CI-only PRs) | PR Rules on the release PR | 2026-12-09 (empty description added) | trust-based: CI cannot prove the run happened; `print_receipt` itself has no test (needs `origin/main`) |
+| Windows installer carried forward | `workflows.test.sh`, `local-deploy.test.sh` (`.json` written) | the web release smoke test checks `/downloads/Yigly-Setup-x64.exe` | 2026-12-02 dry run of the step against the live site | the home-page version fallback breaks if that text changes; it is only used until the first local installer deploy writes `.json` |
+| Deploy guard | `.github/scripts/tests/deploy-guard.test.sh` (incl. PR source must be `develop` or `hotfix/*` of this repository, never a fork's branch of that name; `hotfix` label only on `hotfix/*`; only the newest commit on `main` deploys, so a re-run of an older run is refused) | first job of Release | 2026-12-09 (unit); live run pending | — |
+| Backend boot test | `.github/scripts/tests/heroku-boot-test.test.sh` | Release boot-tests the image | — | cannot run locally (needs config vars); local deploy says so |
+| Android versioning | `.github/scripts/tests/play-check-version.test.sh` | Release → android build: versionCode = Play highest + 1 | — | — |
 | Local deploy scripts | `.github/scripts/tests/local-deploy.test.sh` | `deploy-backend.ps1`, `deploy-web.ps1` + post-deploy checks (§3.9) | backend v43 (cb26d543) and web 2026-11-30 | — |
+| Release: what changed, tags | `.github/scripts/tests/release-areas.test.sh` (per-area comparison with the last release tag, retry of a failed release, docs, IDE settings and `.github`-only pushes ship nothing, manual ticks, guard output), `release-tag.test.sh` (tags only what succeeded, never a preview or a promote, a taken name warns, API failure is a warning, hostile version names refused) | Actions → Release run summary ("Release plan" table) | 2026-12-09 (unit); live run pending | tags are created by the `tag` job with `contents: write`; a lost tag only repeats one release |
+| Release workflow (backend → web, Android) | `workflows.test.sh` (triggers, box per area, ordering, no re-test, artifacts only while private); actionlint | Actions → Release | 2026-12-09 (static); live run pending | no release tags exist before the first run, so the first push to `main` releases only its own changes: commits that were stranded earlier (Actions blocked on 2026-12-09) ship only through a manual Release run, which also creates the first tags |
+| Android promote (no rebuild) | `.github/scripts/tests/play-promote.test.sh` (fake Play API: tracks GET/PUT, edit commit, staged `userFraction` 5% = 0.05, input validation) | Release → android → promote | 2026-12-09 (unit) | never run against the real Play API: do a promote to `alpha` first |
+| iOS Xcode Cloud post-clone | `.github/scripts/tests/ios-ci-post-clone.test.sh` (version `1.<build>`, Secrets.xcconfig, xcodegen, hostile values refused) | Xcode Cloud workflow ([`IOS-RELEASE.md`](IOS-RELEASE.md)) | — | not yet run on Xcode Cloud; needs a Mac build to confirm the generated project archives |
 
 ### 2.9 Shared fixtures: the contract between apps
 
@@ -407,8 +416,8 @@ npm run dev                   # http://localhost:3000 (pick another port if the 
 - **Tibetan UI:** switch the language in the header; the locale is stored in localStorage
   `yigly.locale` (no `?lang=` parameter exists). Check the changed screen in both languages, light and
   dark.
-- **Preview of a branch on Netlify:** GitHub Actions → Deploy Web → `prod` unticked (draft URL). Uses
-  Actions minutes.
+- **Preview of a branch on Netlify:** GitHub Actions → Release → Run workflow, choose the branch, tick
+  `web`, leave `prod` unticked (draft URL). Uses Actions minutes.
 
 ### 3.3 Android (app, floating pill, keyboard)
 
@@ -537,7 +546,9 @@ come from your local `backend/.env`; never print them.
 
 ### 3.9 Deploy and post-deploy smoke checks
 
-Normal path: merge → workflows deploy (backend Heroku, web Netlify, Android Play internal). When
+Normal path: merge the release PR into `main` → **Release** deploys what changed (backend Heroku, then
+web Netlify and Android Play internal; iOS builds in Xcode Cloud). Android reaches alpha, beta or
+production by Release → `android` → `promote` (no rebuild). When
 Actions cannot run: [`LOCAL-DEPLOY.md`](LOCAL-DEPLOY.md) (`scripts/deploy-local/deploy-backend.ps1`,
 then `deploy-web.ps1`; only commits on `origin/main`; the user signs in; never ask for tokens).
 Script tests: `.github/scripts/tests/local-deploy.test.sh` (also runs the installer copy on a fake
@@ -581,8 +592,9 @@ file). After **every** backend deploy (CI or local):
    the result (and screenshots without personal data) in the PR's **Testing** section.
 6. **Update "last verified"** for the row (date + PR) and the gaps (remove what you closed, add what
    you found).
-7. Run `bash .github/scripts/pr-gate.sh local` and `/pr-check`; open the PR as a draft; mark it ready
-   only when the local gate is green.
+7. Run `bash .github/scripts/pr-gate.sh local` and `/pr-check`; open the PR into `develop`. For the
+   release PR (`develop → main`), open it as a draft and mark it ready only when the local gate is
+   green.
 
 ---
 

@@ -3,6 +3,8 @@
  */
 
 import { translationService } from '../../src/modules/translation/translation.service';
+import { env } from '../../src/config/env';
+import { getAiProviderForModel, getAiProviderForTask } from '../../src/providers/ai/ai.factory';
 
 // Create shared mock at module level
 const mockInvoke = jest.fn();
@@ -164,5 +166,43 @@ describe('translationService.translate()', () => {
     const result = await translationService.translate({ text: 'Thank you', sourceLang: 'en', targetLang: 'bo' });
     expect(result.translated).toBe('བཀའ་དྲིན་ཆེ།');
     expect(mockInvoke).toHaveBeenCalledTimes(2);
+  });
+  describe('AI_TIBETAN_TRANSLATION_MODEL', () => {
+    const e = env as unknown as Record<string, unknown>;
+    afterEach(() => {
+      delete e.AI_TIBETAN_TRANSLATION_MODEL;
+      delete e.OPENROUTER_API_KEY;
+      delete e.AI_TIBETAN_CHAIN_ENABLED;
+    });
+
+    it('off (default): English to Tibetan stays on the default model', async () => {
+      const result = await translationService.translate({ text: 'Good morning, how are you?', sourceLang: 'en', targetLang: 'bo' });
+      expect(getAiProviderForTask).toHaveBeenCalledWith('translation', undefined);
+      expect(getAiProviderForModel).not.toHaveBeenCalled();
+      expect(result.meta.model).toBe('gemini-2.5-flash-lite');
+    });
+
+    it.each([
+      ['English to Tibetan', 'Good morning, how are you?', 'en', 'bo'],
+      ['Tibetan to English', 'ཁྱེད་རང་བདེ་པོ་ཡིན་ནམ།', 'bo', 'en'],
+      ['English to Tibetan named "Tibetan"', 'Good morning', 'english', 'Tibetan'],
+    ])('on: %s starts with that model', async (_name, text, sourceLang, targetLang) => {
+      e.AI_TIBETAN_TRANSLATION_MODEL = 'google/gemini-3.1-flash-lite';
+      e.OPENROUTER_API_KEY = 'test-openrouter-key';
+      e.AI_TIBETAN_CHAIN_ENABLED = true;
+      const result = await translationService.translate({ text, sourceLang, targetLang });
+      expect((getAiProviderForModel as jest.Mock).mock.calls[0][0]).toBe('google/gemini-3.1-flash-lite');
+      expect(result.meta.model).toBe('google/gemini-3.1-flash-lite');
+      expect(result.meta.provider).toBe('openrouter');
+    });
+
+    it('on: other languages are not affected', async () => {
+      e.AI_TIBETAN_TRANSLATION_MODEL = 'google/gemini-3.1-flash-lite';
+      e.OPENROUTER_API_KEY = 'test-openrouter-key';
+      e.AI_TIBETAN_CHAIN_ENABLED = true;
+      mockInvoke.mockResolvedValueOnce(JSON.stringify({ translated_text: 'Bonjour', notes: null }));
+      await translationService.translate({ text: 'Good morning', sourceLang: 'en', targetLang: 'fr' });
+      expect(getAiProviderForModel).not.toHaveBeenCalled();
+    });
   });
 });

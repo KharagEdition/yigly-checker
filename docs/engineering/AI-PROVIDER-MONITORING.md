@@ -8,7 +8,7 @@ and Tibetan request (fixed in PR #277). The production logger is silent, so noth
 
 | Signal | When | Fields |
 |---|---|---|
-| New Relic event `AiAnswer` | a model answered (cached results make no AI call, so no event) | `task`, `language` (`en` / `bo` / `other`), `provider`, `model`, `attempts`, `fallbackUsed`, `lastResort` |
+| New Relic event `AiAnswer` | a model answered (cached results make no AI call, so no event) | `task`, `language` (`en` / `bo` / `other`), `provider`, `model`, `attempts`, `fallbackUsed`, `lastResort`, `callMs` (the answering call's time), `elapsedMs` (request start to this answer) |
 | New Relic event `AiFailure` | one call to a model failed | `task`, `language`, `provider`, `model`, `errorCode`, `refused`, `httpStatus` (when there is one) |
 | Heroku log line `ERROR AI provider <name> refused our account (HTTP <status>): check its API key and credit` | same as `refused`; at most once per provider per 10 minutes per dyno | none |
 
@@ -38,6 +38,13 @@ causes that record no refusal: a removed host, a missing `OPENROUTER_API_KEY`, a
 SELECT percentage(count(*), WHERE provider != 'openrouter') FROM AiAnswer
 WHERE (language = 'bo' AND task IN ('grammar', 'tone', 'humanize', 'translation'))
    OR (language = 'en' AND task IN ('grammar', 'tone', 'humanize'))
+```
+
+Speed by model (provider time; the stages of the whole request are on the `api_request` analytics event,
+`docs/ai-models/LATENCY-AND-TRANSLATION-2026-12.md`):
+
+```sql
+SELECT percentile(callMs, 50, 90), percentile(elapsedMs, 50, 90) FROM AiAnswer FACET task, language, model SINCE 1 day ago
 ```
 
 If the chains are switched off on purpose, mute condition 2. If the routing moves to another provider

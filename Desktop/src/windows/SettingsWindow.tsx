@@ -1,8 +1,14 @@
 // Settings, opened from the tray: account, apps (per-app off switch), your dictionary, general.
+//
+// macOS (docs/design/MAC-PARITY.md D7, Desktop/design/mac §9): the same tabs and content in a macOS
+// frame: native traffic lights over the page (Rust: TitleBarStyle::Overlay), the window's title is the
+// open tab's name, the tabs are a toolbar with icons, ⌘W closes, and the Apps list names each app
+// with its bundle id small under it.
 
 import { useEffect, useState } from "react";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import { disable, enable, isEnabled } from "@tauri-apps/plugin-autostart";
-import { errorText, ipc, useDictionary, useSettings, useView } from "../lib/ipc";
+import { type AppBuildInfo, errorText, ipc, useDictionary, useSettings, useView } from "../lib/ipc";
 import { countLabel, isTibetanWord, problemText, searchWords } from "../lib/dictionary";
 import { buildDateLabel, type Locale, type MessageKey, translate, type UiLanguage, useT } from "../lib/i18n";
 import type { ResearchConsent } from "../lib/types";
@@ -10,7 +16,54 @@ import { type Allowance, allowanceLeftText, allowanceShare, validAllowance } fro
 
 type Tab = "account" | "apps" | "dictionary" | "general";
 
+const TABS: Tab[] = ["account", "apps", "dictionary", "general"];
+
 const TAB_LABEL: Record<Tab, MessageKey> = { account: "set.tab.account", apps: "set.tab.apps", dictionary: "set.tab.dictionary", general: "set.tab.general" };
+
+/** The macOS toolbar's tab icons (Desktop/design/mac/index.html §9). */
+function TabIcon({ tab }: { tab: Tab }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+      {tab === "account" ? (
+        <>
+          <circle cx="12" cy="8.5" r="3.6" />
+          <path d="M4.8 19.5c1.2-3.6 4-5.3 7.2-5.3s6 1.7 7.2 5.3" />
+        </>
+      ) : tab === "apps" ? (
+        <>
+          <rect x="4" y="4" width="6.5" height="6.5" rx="1.6" />
+          <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6" />
+          <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6" />
+          <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6" />
+        </>
+      ) : tab === "dictionary" ? (
+        <>
+          <path d="M5 4.5h10.5a2 2 0 0 1 2 2V20H7a2 2 0 0 1-2-2z" />
+          <path d="M5 18a2 2 0 0 1 2-2h10.5M9 8.5h5" />
+        </>
+      ) : (
+        <>
+          <circle cx="12" cy="12" r="3" />
+          <path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4 18 18M6 18l1.6-1.6M16.4 7.6 18 6" />
+        </>
+      )}
+    </svg>
+  );
+}
+
+/** This window, for the macOS frame (title, ⌘W); null outside the app (tests without Tauri). */
+function thisWindow() {
+  try {
+    return getCurrentWindow();
+  } catch {
+    return null;
+  }
+}
+
+/** ⌘W (no Shift, Option or Control): the macOS "close window" key. */
+export function isCloseWindowKey(e: Pick<KeyboardEvent, "key" | "metaKey" | "ctrlKey" | "altKey" | "shiftKey">): boolean {
+  return e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "w";
+}
 
 /** The App language choices; each language is named in itself. */
 const UI_LANGUAGES: { value: UiLanguage; label: string | null }[] = [
@@ -38,7 +91,7 @@ export function SettingsWindow() {
   const view = useView();
   const t = useT();
   const [tab, setTab] = useState<Tab>("account");
-  const [info, setInfo] = useState<{ version: string; apiBaseUrl: string; devSignin: boolean } | null>(null);
+  const [info, setInfo] = useState<AppBuildInfo | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [words, setWords] = useState<Words | null>(null);
@@ -52,10 +105,30 @@ export function SettingsWindow() {
   // Plan names are translated; an id the app does not know shows nothing.
   const planKey: MessageKey | undefined = plan === "unlimited" ? "set.unlimited" : PLAN_KEYS[plan ?? ""];
 
+  const mac = t.os === "macos";
+  const tabName = t(TAB_LABEL[tab]);
+
   useEffect(() => {
     ipc.appInfo().then(setInfo).catch(() => {});
     isEnabled().then(setAtLogin).catch(() => setAtLogin(null));
   }, []);
+
+  // macOS: the window is named after the open tab (Mission Control, the Window list, VoiceOver).
+  useEffect(() => {
+    if (mac) void thisWindow()?.setTitle(tabName).catch(() => {});
+  }, [mac, tabName]);
+
+  // macOS: ⌘W closes Settings (it hides, as the close button does: Rust keeps the window).
+  useEffect(() => {
+    if (!mac) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (!isCloseWindowKey(e)) return;
+      e.preventDefault();
+      void thisWindow()?.hide().catch(() => {});
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [mac]);
 
   useEffect(() => {
     if (!signedIn) {
@@ -123,17 +196,41 @@ export function SettingsWindow() {
 
   return (
     <main className="settings">
-      <header className="settings-head">
-        <h1>Yigly</h1>
-        <p className="muted">{t("set.tagline")}</p>
-      </header>
-      <nav className="tabs" role="tablist">
-        {(["account", "apps", "dictionary", "general"] as Tab[]).map((tb) => (
-          <button key={tb} type="button" role="tab" aria-selected={tab === tb} onClick={() => setTab(tb)}>
-            {t(TAB_LABEL[tb])}
-          </button>
-        ))}
-      </nav>
+      {mac ? (
+        <>
+          {/* The traffic lights sit over the title row; both rows drag the window (not the buttons). */}
+          <header className="mac-toolbar" data-tauri-drag-region>
+            <div className="mac-toolbar-title" data-tauri-drag-region>
+              {tabName}
+            </div>
+            <nav className="mac-tabs" role="tablist" data-tauri-drag-region>
+              {TABS.map((tb) => (
+                <button key={tb} type="button" role="tab" aria-selected={tab === tb} onClick={() => setTab(tb)}>
+                  <TabIcon tab={tb} />
+                  <span>{t(TAB_LABEL[tb])}</span>
+                </button>
+              ))}
+            </nav>
+          </header>
+          <header className="settings-head">
+            <p className="muted">{t("set.tagline")}</p>
+          </header>
+        </>
+      ) : (
+        <>
+          <header className="settings-head">
+            <h1>Yigly</h1>
+            <p className="muted">{t("set.tagline")}</p>
+          </header>
+          <nav className="tabs" role="tablist">
+            {TABS.map((tb) => (
+              <button key={tb} type="button" role="tab" aria-selected={tab === tb} onClick={() => setTab(tb)}>
+                {t(TAB_LABEL[tb])}
+              </button>
+            ))}
+          </nav>
+        </>
+      )}
 
       {error && <p className="error">{t.core(error)}</p>}
 
@@ -207,10 +304,23 @@ export function SettingsWindow() {
                 <li key={a.id}>
                   <label className="switch">
                     <input type="checkbox" checked={on} onChange={(e) => ipc.setAppEnabled(a.id, e.target.checked)} />
-                    <span>
-                      <b>{a.id}</b>
-                      <small className="muted">{a.title}</small>
-                    </span>
+                    {mac ? (
+                      // Bundle ids (com.tinyspeck.slackmacgap) are unreadable: the app's name first.
+                      <>
+                        <span className="app-letter" aria-hidden="true">
+                          {(a.title || a.id).trim().charAt(0).toUpperCase()}
+                        </span>
+                        <span>
+                          <b>{a.title || a.id}</b>
+                          <small className="muted">{a.id}</small>
+                        </span>
+                      </>
+                    ) : (
+                      <span>
+                        <b>{a.id}</b>
+                        <small className="muted">{a.title}</small>
+                      </span>
+                    )}
                   </label>
                 </li>
               );
