@@ -64,9 +64,73 @@ pub const DENIED_APPS: &[&str] = &[
     "mmc.exe",
 ];
 
+/// macOS bundle ids (lower case; a trailing `*` matches any rest), the same kinds of app as
+/// [DENIED_APPS]. Kept apart from the Windows names (a bundle id never ends in `.exe`), and both
+/// tables are checked on every OS so their tests run everywhere.
+pub const DENIED_BUNDLES: &[&str] = &[
+    // Terminals and shells.
+    "com.apple.terminal",
+    "com.googlecode.iterm2",
+    "dev.warp.warp*",
+    "net.kovidgoyal.kitty",
+    "org.alacritty",
+    "io.alacritty",
+    "com.mitchellh.ghostty",
+    "com.github.wez.wezterm",
+    "co.zeit.hyper",
+    "org.tabby",
+    "com.termius-dmg.mac",
+    "com.panic.prompt*",
+    // Password managers, authenticators and the system's own secret prompts.
+    "com.1password.*",
+    "com.agilebits.onepassword*",
+    "com.bitwarden.desktop",
+    "org.keepassxc.keepassxc",
+    "com.keepassium.*",
+    "com.lastpass.*",
+    "com.dashlane.*",
+    "in.sinew.enpass*",
+    "com.nordsec.nordpass*",
+    "me.proton.pass*",
+    "com.authy.*",
+    "com.apple.keychainaccess",
+    "com.apple.passwords",
+    "com.apple.securityagent",
+    "com.apple.loginwindow",
+    "com.apple.systempreferences",
+    "com.apple.settings*",
+    // Remote desktops, screen sharing and virtual machines.
+    "com.microsoft.rdc*",
+    "com.apple.screensharing",
+    "com.teamviewer.*",
+    "com.anydesk.*",
+    "com.vmware.fusion",
+    "com.parallels.*",
+    "org.virtualbox.*",
+    "com.utmapp.utm",
+    "com.citrix.receiver*",
+    "com.jumpdesktop.*",
+];
+
 /// Browsers, whose window title is checked with [is_sensitive_title].
 pub const BROWSERS: &[&str] =
     &["chrome.exe", "msedge.exe", "firefox.exe", "brave.exe", "opera.exe", "vivaldi.exe", "arc.exe", "iexplore.exe", "chromium.exe", "waterfox.exe", "librewolf.exe"];
+
+/// macOS browsers by bundle id (lower case; a trailing `*` matches any rest).
+pub const BROWSER_BUNDLES: &[&str] = &[
+    "com.apple.safari",
+    "com.apple.safaritechnologypreview",
+    "com.google.chrome*",
+    "org.chromium.chromium",
+    "com.microsoft.edgemac*",
+    "org.mozilla.firefox*",
+    "com.brave.browser*",
+    "company.thebrowser.browser",
+    "com.operasoftware.opera*",
+    "com.vivaldi.vivaldi",
+    "app.zen-browser.zen",
+    "org.mozilla.librewolf",
+];
 
 /// Words in a browser window title that mean a bank or payment page.
 const SENSITIVE_TITLE_WORDS: &[&str] = &["bank", "banking", "netbank", "onlinebanking", "paypal", "payment", "payments", "checkout", "wallet", "brokerage"];
@@ -108,12 +172,12 @@ fn matches_pattern(id: &str, pattern: &str) -> bool {
 /// Whether Yigly must never read fields in this app.
 pub fn is_denied_app(id: &str) -> bool {
     let id = id.trim().to_lowercase();
-    DENIED_APPS.iter().any(|p| matches_pattern(&id, p))
+    DENIED_APPS.iter().chain(DENIED_BUNDLES).any(|p| matches_pattern(&id, p))
 }
 
 pub fn is_browser(id: &str) -> bool {
     let id = id.trim().to_lowercase();
-    BROWSERS.iter().any(|b| *b == id)
+    BROWSERS.iter().any(|b| *b == id) || BROWSER_BUNDLES.iter().any(|p| matches_pattern(&id, p))
 }
 
 /// Lower-case words of `s`; with `camel`, also split where a lower-case letter meets an
@@ -186,6 +250,44 @@ mod tests {
         for id in ["winword.exe", "notepad.exe", "slack.exe", "chrome.exe", "code.exe", ""] {
             assert!(!is_denied_app(id), "{id}");
         }
+    }
+
+    #[test]
+    fn mac_terminals_password_managers_and_remote_desktops_are_denied() {
+        for id in [
+            "com.apple.Terminal",
+            "com.googlecode.iterm2",
+            "dev.warp.Warp-Stable",
+            "com.mitchellh.ghostty",
+            "com.1password.1password",
+            "com.bitwarden.desktop",
+            "org.keepassxc.keepassxc",
+            "com.apple.keychainaccess",
+            "com.apple.Passwords",
+            "com.apple.SecurityAgent",
+            "com.apple.systempreferences",
+            "com.microsoft.rdc.macos",
+            "com.apple.ScreenSharing",
+            "com.vmware.fusion",
+            "com.parallels.desktop.console",
+        ] {
+            assert!(is_denied_app(id), "{id}");
+        }
+        for id in ["com.apple.TextEdit", "com.apple.Notes", "com.apple.mail", "com.tinyspeck.slackmacgap", "com.google.Chrome", "com.apple.Safari", "com.microsoft.VSCode"] {
+            assert!(!is_denied_app(id), "{id}");
+        }
+    }
+
+    #[test]
+    fn mac_browsers_are_known_by_bundle_id() {
+        for id in ["com.apple.Safari", "com.google.Chrome", "com.google.Chrome.canary", "com.microsoft.edgemac", "org.mozilla.firefox", "com.brave.Browser", "company.thebrowser.Browser"] {
+            assert!(is_browser(id), "{id}");
+        }
+        for id in ["com.apple.TextEdit", "com.google.drivefs", "com.apple.safari.extension"] {
+            assert!(!is_browser(id), "{id}");
+        }
+        assert!(is_sensitive_window("com.apple.Safari", "Online Banking – Example Bank"));
+        assert!(!is_sensitive_window("com.apple.Notes", "Online Banking notes"));
     }
 
     #[test]
