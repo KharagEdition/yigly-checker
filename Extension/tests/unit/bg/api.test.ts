@@ -179,6 +179,22 @@ describe("errorFromResponse", () => {
     expect(errorFromResponse(429, { error: { code: "WORD_LIMIT_REACHED", message: "Daily limit." } }).kind).toBe("plan_limit");
   });
 
+  it("tells Premium's fair-use pause apart from a plan limit, with a checked resetAt", () => {
+    const at = "2026-12-09T18:40:00.000Z";
+    expect(errorFromResponse(429, { error: { code: "WORD_LIMIT_REACHED", message: "Fair use.", details: { scope: "fair-use", resetAt: at } } })).toEqual({
+      kind: "fair_use",
+      code: "WORD_LIMIT_REACHED",
+      message: "Fair use.",
+      resetAt: at,
+    });
+    expect(errorFromResponse(429, { error: { code: "WORD_LIMIT_REACHED", details: { scope: "fair-use", resetAt: "soon" } } }).resetAt).toBeUndefined();
+    expect(errorFromResponse(429, { error: { code: "WORD_LIMIT_REACHED", details: { scope: "fair-use", resetAt: 5 } } }).resetAt).toBeUndefined();
+    // The other scopes (Free's extras, words, the new plans' allowance) stay plan limits.
+    for (const scope of ["extras", "words", "allowance"]) {
+      expect(errorFromResponse(429, { error: { code: "WORD_LIMIT_REACHED", details: { scope } } }).kind).toBe("plan_limit");
+    }
+  });
+
   it("tells a rate limit apart from the plan limit", () => {
     expect(errorFromResponse(429, { error: { code: "USER_RATE_LIMIT_EXCEEDED" } }).kind).toBe("rate_limited");
   });

@@ -25,6 +25,7 @@ while [ $# -gt 0 ]; do
   shift
 done
 case "$endpoint" in
+  */git/ref/heads/main) file=mainref.json kind=mainref; [ -f "$CASE_DIR/mainref.json" ] || printf '{"object":{"sha":"%s"}}' "$SHA" > "$CASE_DIR/mainref.json" ;;
   */commits/*/pulls) file=pulls.json kind=pulls ;;
   */pulls) file=closed.json kind=closed; [ -f "$CASE_DIR/closed.json" ] || echo '[]' > "$CASE_DIR/closed.json" ;;
   */check-runs) file="checks-${check// /_}.json" kind=checks ;;
@@ -53,7 +54,8 @@ chmod +x "$WORK/bin/gh"
 
 SHA=1111111111111111111111111111111111111111
 HEAD=2222222222222222222222222222222222222222
-pr()     { printf '[{"number":7,"merged_at":"2026-11-04T00:00:00Z","base":{"ref":"main"},"merge_commit_sha":"%s","head":{"sha":"%s"},"labels":[%s]}]' "$SHA" "$HEAD" "$1"; }
+# pr LABELS [HEAD_REF]: a merged PR into main; its source branch defaults to develop (the promotion PR).
+pr()     { printf '[{"number":7,"merged_at":"2026-11-04T00:00:00Z","base":{"ref":"main"},"merge_commit_sha":"%s","head":{"sha":"%s","ref":"%s","repo":{"full_name":"o/r"}},"labels":[%s]}]' "$SHA" "$HEAD" "${2:-develop}" "$1"; }
 label()  { printf '{"name":"%s"}' "$1"; }
 checks() { # conclusion[@app][@time] ...
   local out="" c
@@ -106,8 +108,26 @@ new_case gitleaks;    pr "" > "$CASE_DIR/pulls.json"; green; files .gitleaks.tom
                       run "a secret-scan allowlist change needs the gate-change label" blocked refs/heads/main
 new_case gatelabel;   pr "$(label gate-change)" > "$CASE_DIR/pulls.json"; green; files .github/workflows/deploy-backend.yml > "$CASE_DIR/files.json"
                       run "a CI change with the gate-change label deploys" allowed refs/heads/main
-new_case hotfix;      pr "$(label hotfix)" > "$CASE_DIR/pulls.json"; checks failure > "$CASE_DIR/checks-PR_Gate.json"; files a > "$CASE_DIR/files.json"
-                      run "an emergency hotfix deploys with a warning" allowed refs/heads/main
+new_case hotfix;      pr "$(label hotfix)" hotfix/auth > "$CASE_DIR/pulls.json"; checks failure > "$CASE_DIR/checks-PR_Gate.json"; files a > "$CASE_DIR/files.json"
+                      run "an emergency hotfix from a hotfix/* branch deploys with a warning" allowed refs/heads/main
+
+# Source branch (2026-12-09): main takes code only from develop (promotion PR) or hotfix/* branches.
+new_case feature;     pr "" feat/login > "$CASE_DIR/pulls.json"; green; files backend/a.ts > "$CASE_DIR/files.json"
+                      run "a feature branch merged straight into main is refused" blocked refs/heads/main
+new_case developpr;   pr "" develop > "$CASE_DIR/pulls.json"; green; files backend/a.ts > "$CASE_DIR/files.json"
+                      run "the promotion PR (head develop) deploys" allowed refs/heads/main
+new_case hotfixplain; pr "" hotfix/auth > "$CASE_DIR/pulls.json"; green; files backend/a.ts > "$CASE_DIR/files.json"
+                      run "a hotfix/* PR with green checks deploys" allowed refs/heads/main
+new_case hotfixred;   pr "" hotfix/auth > "$CASE_DIR/pulls.json"; checks failure > "$CASE_DIR/checks-PR_Gate.json"; checks success > "$CASE_DIR/checks-PR_Rules.json"; files a > "$CASE_DIR/files.json"
+                      run "a hotfix/* PR without the hotfix label still needs green checks" blocked refs/heads/main
+new_case labelfeature; pr "$(label hotfix)" feat/login > "$CASE_DIR/pulls.json"; checks failure > "$CASE_DIR/checks-PR_Gate.json"; files a > "$CASE_DIR/files.json"
+                      run "the hotfix label does not rescue a feature branch" blocked refs/heads/main
+new_case labeldevelop; pr "$(label hotfix)" develop > "$CASE_DIR/pulls.json"; checks failure > "$CASE_DIR/checks-PR_Gate.json"; checks success > "$CASE_DIR/checks-PR_Rules.json"; files a > "$CASE_DIR/files.json"
+                      run "the hotfix label on a promotion PR cannot waive its failed checks" blocked refs/heads/main
+new_case labeldevgood; pr "$(label hotfix)" develop > "$CASE_DIR/pulls.json"; green; files a > "$CASE_DIR/files.json"
+                      run "the hotfix label on a promotion PR with green checks still deploys" allowed refs/heads/main
+new_case noheadref;   pr "" | jq 'del(.[0].head.ref)' > "$CASE_DIR/pulls.json"; green; files a > "$CASE_DIR/files.json"
+                      run "a PR with no source branch in the reply fails closed" blocked refs/heads/main
 
 # Flaky GitHub API (deploy run 42060941269: one "unexpected end of JSON input" blocked a release).
 # attempts NAME KIND EXPECTED — how many times the guard called that kind of endpoint
@@ -162,6 +182,28 @@ new_case closedlabel; pr "" > "$CASE_DIR/closed.json"; echo '[]' > "$CASE_DIR/pu
                       run "the gate-change rule still applies to a PR found among closed PRs" blocked refs/heads/main
 new_case closederr;   echo '[]' > "$CASE_DIR/pulls.json"; flaky closed 99 error
                       run "a closed-PR search that keeps failing fails closed" blocked refs/heads/main
+
+# A fork can name its branch develop or hotfix/x (SEC-1, review 2026-12-09): the repository must match too.
+new_case forkdev;     pr "" develop | jq '.[0].head.repo.full_name="someone/fork"' > "$CASE_DIR/pulls.json"; green; files backend/a.ts > "$CASE_DIR/files.json"
+                      run "a PR from a fork's branch named develop is refused" blocked refs/heads/main
+new_case forkhotfix;  pr "$(label hotfix)" hotfix/x | jq '.[0].head.repo.full_name="someone/fork"' > "$CASE_DIR/pulls.json"; checks failure > "$CASE_DIR/checks-PR_Gate.json"; files a > "$CASE_DIR/files.json"
+                      run "the hotfix label does not rescue a fork's hotfix/x branch" blocked refs/heads/main
+new_case deletedfork; pr "" develop | jq '.[0].head.repo=null' > "$CASE_DIR/pulls.json"; green; files backend/a.ts > "$CASE_DIR/files.json"
+                      run "a PR whose head repository is gone (deleted fork) is refused" blocked refs/heads/main
+new_case norepo;      pr "" develop | jq 'del(.[0].head.repo)' > "$CASE_DIR/pulls.json"; green; files backend/a.ts > "$CASE_DIR/files.json"
+                      run "a PR reply with no head repository fails closed" blocked refs/heads/main
+
+# Only the newest commit on main deploys (SEC-3): a re-run of an older run must not ship older code.
+new_case oldrun;      pr "" > "$CASE_DIR/pulls.json"; green; files backend/a.ts > "$CASE_DIR/files.json"; echo '{"object":{"sha":"9999999999999999999999999999999999999999"}}' > "$CASE_DIR/mainref.json"
+                      run "a run for a commit that is no longer the tip of main is refused" blocked refs/heads/main
+new_case tipok;       pr "" > "$CASE_DIR/pulls.json"; green; files backend/a.ts > "$CASE_DIR/files.json"; printf '{"object":{"sha":"%s"}}' "$SHA" > "$CASE_DIR/mainref.json"
+                      run "a run for the tip of main deploys" allowed refs/heads/main
+new_case tipempty;    pr "" > "$CASE_DIR/pulls.json"; green; files backend/a.ts > "$CASE_DIR/files.json"; echo '{}' > "$CASE_DIR/mainref.json"
+                      run "a main ref reply with no sha fails closed" blocked refs/heads/main
+new_case tiperr;      pr "" > "$CASE_DIR/pulls.json"; green; files backend/a.ts > "$CASE_DIR/files.json"; flaky mainref 99 error
+                      run "a main ref lookup that keeps failing fails closed" blocked refs/heads/main
+new_case tipflaky;    pr "" > "$CASE_DIR/pulls.json"; green; files backend/a.ts > "$CASE_DIR/files.json"; flaky mainref 1 truncated
+                      run "a main ref lookup that fails once is retried" allowed refs/heads/main
 
 echo "$PASS passed, $FAILN failed"
 [ "$FAILN" = 0 ]

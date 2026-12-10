@@ -111,7 +111,7 @@ class ProfileViewModel @Inject constructor(
             quota = appPreferences.cachedQuota,
             profile = profileRepository.cachedProfile() ?: UserProfile(),
             deviceLanguage = ProfileRepositoryImpl.interfaceLanguageFor(appPreferences.appLanguage) ?: "en",
-            deviceAutoCheck = overlayPreferences.read().checkWhileTyping
+            deviceAutoCheck = overlayPreferences.read().editorCheckWhileTyping
         )
     )
     val state: StateFlow<ProfileState> = _state.asStateFlow()
@@ -173,7 +173,7 @@ class ProfileViewModel @Inject constructor(
                 // Don't overwrite a change the user made while this was loading.
                 if (pending.values.all { it == 0 } && textJobs.values.none { it.isActive }) {
                     _state.update {
-                        it.copy(profile = profile, deviceAutoCheck = overlayPreferences.read().checkWhileTyping)
+                        it.copy(profile = profile, deviceAutoCheck = overlayPreferences.read().editorCheckWhileTyping)
                     }
                 }
             }

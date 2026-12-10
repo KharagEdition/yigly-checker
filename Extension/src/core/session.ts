@@ -616,7 +616,8 @@ export class CheckSession {
       s.status = "error";
       // The basic check's fixes did not come from the server: they stay when the full check fails.
       s.issues = s.issues.filter((i) => i.basic);
-      s.planLimit = isPlanLimit(outcome.error.code);
+      // Premium's fair-use pause is not a plan limit: no "See plans" (the user already has Premium).
+      s.planLimit = isPlanLimit(outcome.error.code) && outcome.error.details?.scope !== "fair-use";
       // Out of words: every later auto-check would be refused too, and costs a request each time.
       if (outcome.error.code === "WORD_LIMIT_REACHED") this.autoStopped = true;
       s.error = outcome.error.message;

@@ -150,6 +150,73 @@ describe("the instant check in the editor", () => {
       await advance(1000);
       expect(api.checkGrammar).toHaveBeenCalledTimes(2);
     });
+
+    // Root cause of "the web editor does not check while I type" (2026-12-09): the pause check left out
+    // the paragraph with the caret unless it ended a sentence, so one paragraph typed without a final
+    // full stop (or Tibetan shad) never got its AI check. The desktop app checks it after the pause.
+    it("checks the paragraph being typed in after the pause, even without a final full stop", async () => {
+      editor.commands.setContent("<p>She go to school</p>");
+      editor.commands.setTextSelection(editor.state.doc.content.size - 1);
+      api.checkGrammar.mockResolvedValue(aiAnswer([]));
+      mount();
+      await advance(OPEN_MS + 100);
+      // Opening: the half-typed paragraph with the caret waits (no sentence finished yet).
+      expect(api.checkGrammar).not.toHaveBeenCalled();
+      act(() => {
+        editor.commands.insertContent(" every day");
+      });
+      await advance(PAUSE_MS - 500);
+      expect(api.checkGrammar).not.toHaveBeenCalled();
+      await advance(1000);
+      expect(api.checkGrammar).toHaveBeenCalledTimes(1);
+      expect(api.checkGrammar.mock.calls[0]![0].text).toBe("She go to school every day");
+    });
+
+    it("does not send the same text again after another pause", async () => {
+      editor.commands.setContent("<p>She go to school</p>");
+      editor.commands.setTextSelection(editor.state.doc.content.size - 1);
+      api.checkGrammar.mockResolvedValue(aiAnswer([]));
+      mount();
+      act(() => {
+        editor.commands.insertContent(" now");
+      });
+      await advance(PAUSE_MS + 500);
+      expect(api.checkGrammar).toHaveBeenCalledTimes(1);
+      // A change that leaves the text as it was (type, then delete) is not a new check.
+      act(() => {
+        editor.commands.insertContent("x");
+      });
+      act(() => {
+        const end = editor.state.selection.from;
+        editor.commands.deleteRange({ from: end - 1, to: end });
+      });
+      await advance(PAUSE_MS + 500);
+      expect(api.checkGrammar).toHaveBeenCalledTimes(1);
+    });
+
+    it("opening a document checks the other paragraphs soon; the half-typed one with the caret waits for the pause", async () => {
+      editor.commands.setContent("<p>She go to school</p><p>He run</p>");
+      editor.commands.setTextSelection(editor.state.doc.content.size - 1);
+      api.checkGrammar.mockResolvedValue(aiAnswer([]));
+      mount();
+      await advance(OPEN_MS + 100);
+      expect(api.checkGrammar).toHaveBeenCalledTimes(1);
+      expect(api.checkGrammar.mock.calls[0]![0].text).toBe("She go to school");
+      act(() => {
+        editor.commands.insertContent(" fast");
+      });
+      await advance(PAUSE_MS + 500);
+      expect(api.checkGrammar).toHaveBeenCalledTimes(2);
+      expect(api.checkGrammar.mock.calls[1]![0].text).toBe("He run fast");
+    });
+  });
+
+  it("keeps the instant rules running when the plan's words are used up (only the AI check stops)", async () => {
+    const { result } = mount({ enabled: false });
+    await waitFor(() => expect(result.current.issues).toHaveLength(1), { timeout: 1200 });
+    expect(result.current.issues[0]).toMatchObject({ basic: true, suggestion: "goes" });
+    await new Promise((r) => setTimeout(r, 300));
+    expect(api.checkGrammar).not.toHaveBeenCalled();
   });
 
   it("warms Harper up when the editor is focused", async () => {
