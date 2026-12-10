@@ -1411,7 +1411,11 @@ impl Assistant {
                 if k.as_ref().is_some_and(|k| k.0 == label) { k.take() } else { None }
             };
             let Some((_, previous)) = taken else { return };
+            // hwnd() exists only on Windows; elsewhere there is no own window handle to skip.
+            #[cfg(windows)]
             let own = w.hwnd().map(|h| h.0 as isize).unwrap_or(0);
+            #[cfg(not(windows))]
+            let own = 0;
             let _ = w.set_focusable(false);
             text_access::restore_foreground(previous, own);
         }
@@ -1507,6 +1511,29 @@ mod tests").next().unwrap_or(source);
             .filter(|l| l.split(" = ").nth(1).unwrap_or(l).contains(".lock()"))
             .map(String::from)
             .collect()
+    }
+
+    /// Lines of `source` (outside its tests) that call the Windows-only `.hwnd()` without
+    /// `#[cfg(windows)]` on the line before.
+    fn windows_calls_without_cfg(source: &str) -> Vec<String> {
+        let code = source.split("#[cfg(test)]
+mod tests").next().unwrap_or(source);
+        let lines: Vec<&str> = code.lines().map(str::trim).collect();
+        lines
+            .iter()
+            .enumerate()
+            .filter(|(_, l)| !l.starts_with("//") && l.contains(".hwnd()"))
+            .filter(|(i, _)| *i == 0 || lines[i - 1] != "#[cfg(windows)]")
+            .map(|(_, l)| l.to_string())
+            .collect()
+    }
+
+    #[test]
+    fn windows_only_calls_are_behind_cfg_windows() {
+        // The bug: `w.hwnd()` exists only on Windows, so `cargo test` did not compile on macOS or
+        // Linux and the local gate could not test Desktop there (2026-12-09).
+        assert_eq!(windows_calls_without_cfg(include_str!("assistant.rs")), Vec::<String>::new());
+        assert_eq!(windows_calls_without_cfg("let own = w.hwnd().unwrap_or(0);"), vec!["let own = w.hwnd().unwrap_or(0);"]);
     }
 
     #[test]
