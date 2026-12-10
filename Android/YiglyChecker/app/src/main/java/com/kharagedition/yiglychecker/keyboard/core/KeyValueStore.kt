@@ -57,6 +57,8 @@ class KeyboardSettings(val store: KeyValueStore) {
         const val HELP_FOCUS = "aiHelpFocus"
         /** Which key sound plays ([KeySoundStyle]): "soft", "typewriter" or "pop". */
         const val KEY_SOUND_STYLE = "keySoundStyle"
+        /** How the keys are laid out in landscape ([LandscapeLayout]): "full", "split" or "splitNumbers". */
+        const val LANDSCAPE_LAYOUT = "landscapeLayout"
     }
 
     /** The script the keyboard opens with. The keyboard also saves the last one used here. */
@@ -82,6 +84,11 @@ class KeyboardSettings(val store: KeyValueStore) {
     var keySoundStyle: KeySoundStyle
         get() = KeySoundStyle.fromRaw(store.getString(Key.KEY_SOUND_STYLE))
         set(value) = store.putString(Key.KEY_SOUND_STYLE, value.raw)
+
+    /** The landscape layout: split in two halves unless the user chose otherwise. Portrait is not affected. */
+    var landscapeLayout: LandscapeLayout
+        get() = LandscapeLayout.fromRaw(store.getString(Key.LANDSCAPE_LAYOUT))
+        set(value) = store.putString(Key.LANDSCAPE_LAYOUT, value.raw)
 
     var haptics: Boolean
         get() = store.getBoolean(Key.HAPTICS) ?: true
@@ -182,6 +189,28 @@ class KeyboardSettings(val store: KeyValueStore) {
         val CLIPBOARD_LIMITS = listOf(10, 25, 50)
         const val DEFAULT_CLIPBOARD_LIMIT = 25
         private const val EMOJI_SEPARATOR = "\n"
+    }
+}
+
+/**
+ * How the keys are laid out when the phone is in landscape (setting "Landscape layout").
+ * - [FULL]: every row across the whole width, as in portrait.
+ * - [SPLIT] (the default): each row in two halves with an empty middle, for the thumbs.
+ * - [SPLIT_NUMBERS]: the same, with a number pad in the middle.
+ * A numeric field's number pad is not split: it is centred in the two split layouts.
+ */
+enum class LandscapeLayout(val raw: String) {
+    FULL("full"),
+    SPLIT("split"),
+    SPLIT_NUMBERS("splitNumbers");
+
+    val isSplit: Boolean get() = this != FULL
+
+    companion object {
+        val DEFAULT = SPLIT
+
+        /** A saved value; anything unknown (or never set) is [DEFAULT]. */
+        fun fromRaw(raw: String?): LandscapeLayout = entries.firstOrNull { it.raw == raw } ?: DEFAULT
     }
 }
 

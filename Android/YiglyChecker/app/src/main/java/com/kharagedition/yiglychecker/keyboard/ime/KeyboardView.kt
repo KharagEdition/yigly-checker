@@ -89,8 +89,10 @@ import com.kharagedition.yiglychecker.keyboard.core.PasteOffer
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardTokens
 import com.kharagedition.yiglychecker.keyboard.core.Suggestion
 import com.kharagedition.yiglychecker.keyboard.core.TypingEngine
+import com.kharagedition.yiglychecker.keyboard.layout.KeyRows
 import com.kharagedition.yiglychecker.keyboard.layout.KeySpec
 import com.kharagedition.yiglychecker.keyboard.layout.KeyStyle
+import com.kharagedition.yiglychecker.keyboard.layout.SplitLayout
 import com.kharagedition.yiglychecker.presentation.assistant.labelRes
 import com.kharagedition.yiglychecker.ui.theme.BwDark
 import com.kharagedition.yiglychecker.ui.theme.BwLight
@@ -553,49 +555,91 @@ private fun FeatureTabs(assistant: KeyboardAssistant, compact: Boolean, order: L
 private fun KeysView(model: KeyboardModel, sizing: KeyboardSizing, rootCoordinates: LayoutCoordinates?) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val rows = model.rows
-        val unit = (maxWidth - KeyboardMetrics.sidePadding * 2) / 10
         val numberRow = hasNumberRow(model)
         // Every page fills the letter page's height: fewer rows get taller, the English symbol
         // pages' extra digit row (number row setting off) makes their rows shorter.
         val stretch = (maxHeight - 8.dp) / (sizing.pageHeight.dp - 8.dp)
         val rowH = sizing.rowHeight.dp * stretch
         val numH = sizing.numberRowHeight.dp * stretch
-        val inset = sizing.keyVerticalInset.dp
         val density = LocalDensity.current
         val containerWidth = with(density) { maxWidth.toPx() }
         model.press.density = density.density
-        // The key face: the slot minus the inset top and bottom (5 dp, 3 dp in landscape) and the
-        // 1 dp shadow; 3 dp each side.
-        fun faceHeight(h: androidx.compose.ui.unit.Dp) = with(density) { (h - inset * 2 - 1.dp).toPx() }
-        fun faceWidth(key: KeySpec) = with(density) { (unit * key.width.toFloat() - KeyboardMetrics.keySpacing).toPx() }
-        // One measured size and baseline for every Tibetan letter key of the page, and one for the
-        // number row (the approved design: every glyph inside its key, one head line, text follows
-        // the key size).
-        val letterRows = if (numberRow) rows.drop(1) else rows
-        // "Key text size" scales the Tibetan band too, as far as the key face allows.
-        val text = model.textScale
-        val fill = (0.72f * text).coerceAtMost(0.92f)
-        val widthFill = (0.84f * text).coerceAtMost(0.95f)
-        val letterBand = remember(letterRows, rowH, unit, text) {
-            val items = letterRows.flatten().filter { it.usesLetterBand() }.map { Pair(it.label, faceWidth(it)) }
-            TibetanBand.of(items, faceHeight(rowH), faceHeight(rowH) * 0.62f * text, fill = fill, widthFill = widthFill)
+        // Landscape, "Landscape layout" Split or Split with number pad: the page in two halves
+        // ([SplitLayout]) with the middle empty or holding a number pad. Portrait is never split.
+        val split = if (sizing.isLandscape) model.splitRows else null
+        if (split != null) {
+            val halfWidth = maxWidth * SplitLayout.HALF_SHARE
+            // Both halves share one Tibetan letter size: it is measured over the whole page.
+            val whole = split.left.indices.map { split.left[it] + split.right[it] }
+            val pad = model.middlePadRows
+            Row(Modifier.fillMaxSize()) {
+                KeyGrid(split.left, whole, halfWidth, numberRow, rowH, numH, model, sizing, rootCoordinates, containerWidth)
+                if (pad != null) {
+                    // Four rows over the page's whole height, whatever the page's own row count.
+                    val padRowH = (this@BoxWithConstraints.maxHeight - 8.dp) / pad.size
+                    KeyGrid(pad, pad, this@BoxWithConstraints.maxWidth * SplitLayout.GAP_SHARE, false, padRowH, padRowH, model, sizing, rootCoordinates, containerWidth)
+                } else {
+                    Spacer(Modifier.width(this@BoxWithConstraints.maxWidth * SplitLayout.GAP_SHARE))
+                }
+                KeyGrid(split.right, whole, halfWidth, numberRow, rowH, numH, model, sizing, rootCoordinates, containerWidth)
+            }
+        } else {
+            // A numeric field's number pad in landscape with a split layout: not split, centred,
+            // so its keys are not a quarter of a wide screen each.
+            val centred = sizing.isLandscape && model.numberPad != null && model.landscapeLayout.isSplit
+            val width = if (centred) maxWidth * SplitLayout.CENTRED_PAD_SHARE else maxWidth
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                KeyGrid(rows, rows, width, numberRow, rowH, numH, model, sizing, rootCoordinates, containerWidth)
+            }
         }
-        val numberBand = remember(numberRow, rows.firstOrNull(), numH, unit, text) {
-            if (!numberRow) null
-            else TibetanBand.of(rows.first().map { Pair(it.label, faceWidth(it)) }, faceHeight(numH), faceHeight(numH) * 0.62f * text, fill = fill, widthFill = widthFill)
-        }
-        Column(Modifier.fillMaxSize().padding(vertical = 4.dp, horizontal = KeyboardMetrics.sidePadding)) {
-            rows.forEachIndexed { index, row ->
-                val isNumberRow = numberRow && index == 0
-                val h = if (isNumberRow) numH else rowH
-                val band = if (isNumberRow) numberBand ?: letterBand else letterBand
-                val face = faceHeight(h)
-                Row(Modifier.fillMaxWidth().height(h), horizontalArrangement = Arrangement.Center) {
-                    for (key in row) {
-                        // An empty slot of the number pad: it keeps the digits in their columns.
-                        if (key.style == KeyStyle.SPACER) Spacer(Modifier.width(unit * key.width.toFloat()))
-                        else KeyButton(key, model, rootCoordinates, containerWidth, band, face * sizing.labelScale, inset, Modifier.width(unit * key.width.toFloat()).fillMaxHeight())
-                    }
+    }
+}
+
+/**
+ * Rows of keys in a block [width] wide: the whole page, one half of a split page, or a number pad.
+ * A row's ten units fill the block. [bandRows] are the rows the shared Tibetan letter size is
+ * measured over (the block's own, or both halves of a split page).
+ */
+@Composable
+private fun KeyGrid(
+    rows: KeyRows, bandRows: KeyRows, width: androidx.compose.ui.unit.Dp, numberRow: Boolean,
+    rowH: androidx.compose.ui.unit.Dp, numH: androidx.compose.ui.unit.Dp,
+    model: KeyboardModel, sizing: KeyboardSizing, rootCoordinates: LayoutCoordinates?, containerWidth: Float
+) {
+    val unit = (width - KeyboardMetrics.sidePadding * 2) / 10
+    val inset = sizing.keyVerticalInset.dp
+    val density = LocalDensity.current
+    // The key face: the slot minus the inset top and bottom (5 dp, 3 dp in landscape) and the
+    // 1 dp shadow; 3 dp each side.
+    fun faceHeight(h: androidx.compose.ui.unit.Dp) = with(density) { (h - inset * 2 - 1.dp).toPx() }
+    fun faceWidth(key: KeySpec) = with(density) { (unit * key.width.toFloat() - KeyboardMetrics.keySpacing).toPx() }
+    // One measured size and baseline for every Tibetan letter key of the page, and one for the
+    // number row (the approved design: every glyph inside its key, one head line, text follows
+    // the key size).
+    val letterRows = if (numberRow) bandRows.drop(1) else bandRows
+    // "Key text size" scales the Tibetan band too, as far as the key face allows.
+    val text = model.textScale
+    val fill = (0.72f * text).coerceAtMost(0.92f)
+    val widthFill = (0.84f * text).coerceAtMost(0.95f)
+    val letterBand = remember(letterRows, rowH, unit, text) {
+        val items = letterRows.flatten().filter { it.usesLetterBand() }.map { Pair(it.label, faceWidth(it)) }
+        TibetanBand.of(items, faceHeight(rowH), faceHeight(rowH) * 0.62f * text, fill = fill, widthFill = widthFill)
+    }
+    val numberBand = remember(numberRow, bandRows.firstOrNull(), numH, unit, text) {
+        if (!numberRow) null
+        else TibetanBand.of(bandRows.first().map { Pair(it.label, faceWidth(it)) }, faceHeight(numH), faceHeight(numH) * 0.62f * text, fill = fill, widthFill = widthFill)
+    }
+    Column(Modifier.width(width).fillMaxHeight().padding(vertical = 4.dp, horizontal = KeyboardMetrics.sidePadding)) {
+        rows.forEachIndexed { index, row ->
+            val isNumberRow = numberRow && index == 0
+            val h = if (isNumberRow) numH else rowH
+            val band = if (isNumberRow) numberBand ?: letterBand else letterBand
+            val face = faceHeight(h)
+            Row(Modifier.fillMaxWidth().height(h), horizontalArrangement = Arrangement.Center) {
+                for (key in row) {
+                    // An empty slot of a number pad: it keeps the digits in their columns.
+                    if (key.style == KeyStyle.SPACER) Spacer(Modifier.width(unit * key.width.toFloat()))
+                    else KeyButton(key, model, rootCoordinates, containerWidth, band, face * sizing.labelScale, inset, Modifier.width(unit * key.width.toFloat()).fillMaxHeight())
                 }
             }
         }

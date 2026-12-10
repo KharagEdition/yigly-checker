@@ -19,6 +19,7 @@ side only.
 | `alternates.json` | Long-press tables (whole), labels, strip slide math, theme switch | `AlternatesFixtureTests` | `AlternatesFixtureTest` |
 | `layout.json` | Every key of every page (label, action, width, style) | `LayoutFixtureTests` (the Tibetan letter grid and QWERTY geometry, the parts YiglyCore holds) | `LayoutFixtureTest` (all pages) |
 | `number-pad.json` | The number pad for number, PIN, phone and date fields: the key rows of each field kind, when the 123 ⇄ ༡༢༣ key shows and when Tibetan digits are typed; Android's `inputType` → pad | not yet (the iOS pad is being built; it must produce these rows) | `NumberPadTest` |
+| `split-layout.json` | The landscape split keyboard: every page of `layout.json` cut into a left and a right half, the rule of the cut, the width shares, and the number pad in the middle | not yet (the iOS split must produce these halves) | `SplitLayoutTest` |
 
 The models the keyboards ship are not copied here: `iOS/Keyboard/Resources/tibetan.ylm` and
 `iOS/Packages/YiglyCore/Sources/YiglyEnglish/Resources/en_US.ygld` are the one source of truth;
@@ -50,6 +51,7 @@ cd Android/YiglyChecker && ./gradlew :app:testDebugUnitTest --tests "com.kharage
 - `layout.json` is generated from the Kotlin layouts (`LayoutFixtureTest` with
   `YIGLY_WRITE_FIXTURES=1`) after they are changed to match `iOS/Keyboard/Layout`; review the diff.
 - `number-pad.json` is generated from the Kotlin pad (`NumberPadTest` with `YIGLY_WRITE_FIXTURES=1`).
+- `split-layout.json` is generated from the Kotlin cut (`SplitLayoutTest` with `YIGLY_WRITE_FIXTURES=1`). `rule` says how a row is cut (a key goes left when its centre is at or before the middle of its row, a space key is cut in two, each half-row is then stretched to widths that add up to 10). `shares`: `half` and `middle` are parts of the keyboard's width, `centredNumberPad` is a numeric field's pad. `pages.english.{letters,numbers,symbols}` and `pages.tibetan.{letters,shifted,numbers,wylie}` are `layout.json`'s pages (globe shown, return label `return`) as `{left, right}`, each a list of rows of keys in `layout.json`'s key format, widths rounded to six decimals. `noGlobe.{englishLetters,tibetanLetters}` are Android's letter pages (no globe key). `middlePad` lists `{keyboardTibetan, tibetanDigits, rows}`: three keys of width 10/3 per row; `tibetanDigits` starts equal to `keyboardTibetan` and the `toggleDigits` key flips it; action `none` with style `spacer` is an empty slot.
   `pads` is a list of cases. Each case gives the field (`kind`: `number`, `pin`, `phone` or
   `datetime`; `signed` and `decimal`, which only matter for `number`), the keyboard's language
   (`keyboardTibetan`) and the digits chosen now (`tibetanDigitsChosen`), then what must follow:

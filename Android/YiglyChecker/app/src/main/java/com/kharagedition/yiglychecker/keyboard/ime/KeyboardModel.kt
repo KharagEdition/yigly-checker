@@ -25,7 +25,10 @@ import com.kharagedition.yiglychecker.keyboard.core.Suggestion
 import com.kharagedition.yiglychecker.keyboard.core.TypingEngine
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardSettings
 import com.kharagedition.yiglychecker.keyboard.layout.EnglishLayout
+import com.kharagedition.yiglychecker.keyboard.core.LandscapeLayout
 import com.kharagedition.yiglychecker.keyboard.layout.NumberPadLayout
+import com.kharagedition.yiglychecker.keyboard.layout.SplitKeyboard
+import com.kharagedition.yiglychecker.keyboard.layout.SplitLayout
 import com.kharagedition.yiglychecker.keyboard.layout.NumberRow
 import com.kharagedition.yiglychecker.keyboard.layout.KeyRows
 import com.kharagedition.yiglychecker.keyboard.layout.KeySpec
@@ -126,6 +129,7 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
         skinTone = s.emojiSkinTone
         aiButtons = s.aiButtons
         clipboardKeep = s.clipboardKeep
+        landscapeLayout = s.landscapeLayout
         press.previewVisible = keyPreview
     }
 
@@ -156,6 +160,29 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
         }
         sync()
     }
+
+    /** Setting "Landscape layout": full width, split, or split with a number pad. Only used in landscape. */
+    var landscapeLayout by mutableStateOf(LandscapeLayout.DEFAULT); private set
+    /**
+     * The middle number pad's digits, when the user changed them with its 123 ⇄ ༡༢༣ key; null = the
+     * keyboard's own (Tibetan digits on a Tibetan keyboard). Forgotten when the script changes.
+     */
+    private var middlePadChoice by mutableStateOf<Boolean?>(null)
+
+    /**
+     * The page in two halves, for landscape with a split layout; null when the keys are not split
+     * (the full-width layout, or a numeric field's number pad, which is centred instead).
+     */
+    val splitRows: SplitKeyboard?
+        get() = if (landscapeLayout.isSplit && numberPad == null) SplitLayout.split(rows) else null
+
+    /** The number pad between the halves ("Split with number pad"), or null. */
+    val middlePadRows: KeyRows?
+        get() {
+            if (landscapeLayout != LandscapeLayout.SPLIT_NUMBERS || numberPad != null) return null
+            val tibetan = script == TypingEngine.Script.TIBETAN
+            return SplitLayout.numberPad(tibetan, middlePadChoice ?: tibetan)
+        }
 
     /** The letters, with the number row on top when that setting is on; or the field's number pad. */
     val rows: KeyRows
@@ -214,8 +241,8 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
 
     /** Characters offered when [key] is held (empty for most keys). */
     fun alternates(key: KeySpec): List<String> {
-        // The number pad types exactly what its keys show.
-        if (numberPad != null) return emptyList()
+        // The number pads type exactly what their keys show.
+        if (numberPad != null || key.id.startsWith(SplitLayout.PAD_ID_PREFIX)) return emptyList()
         val action = key.action as? KeyAction.Text ?: return emptyList()
         return when (script) {
             TypingEngine.Script.ENGLISH -> LongPressAlternates.alternates(action.text, LongPressAlternates.Layout.ENGLISH,
@@ -234,6 +261,13 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
     fun tap(key: KeySpec) {
         val action = key.action
         when {
+            // The middle number pad of the landscape split layout: its digits are typed as they
+            // are (Wylie would turn 1 into ༡, and a ༡ key must type ༡), its key switches its digits.
+            key.id.startsWith(SplitLayout.PAD_ID_PREFIX) -> when (action) {
+                KeyAction.ToggleDigits -> middlePadChoice = !(middlePadChoice ?: (script == TypingEngine.Script.TIBETAN))
+                is KeyAction.Text -> if (action.text.isNotEmpty()) engine.insertLiteral(action.text)
+                else -> engine.handle(action)
+            }
             numberPad == null -> engine.handle(action)
             action == KeyAction.ToggleDigits -> padTibetanDigits = !padTibetanDigits
             // A pad key is typed as it is: no Wylie conversion (which turns 1 into ༡), stacking,
@@ -390,7 +424,11 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
     }
 
     private fun sync() {
-        if (script != engine.script) script = engine.script
+        if (script != engine.script) {
+            script = engine.script
+            // The middle pad follows the new script's digits again.
+            middlePadChoice = null
+        }
         if (wylie != engine.wylie) wylie = engine.wylie
         if (page != engine.page) page = engine.page
         if (shift != engine.shift) shift = engine.shift
