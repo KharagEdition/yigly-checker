@@ -121,6 +121,15 @@ test("a card with Tibetan loads the bundled Tibetan font (from the package, not 
   await expect
     .poll(() => panel(page).locator(".bo").first().evaluate((el) => getComputedStyle(el).fontFamily))
     .toMatch(/^"?f[0-9a-f]{16}"?,/);
+  // docs/design/TIBETAN-TYPOGRAPHY.md: the same px as the Latin text around it (scale 1.0, at least
+  // 14 px), line height 1.7 — not the old 1.35 em.
+  const style = await panel(page).locator(".bo").first().evaluate((el) => {
+    const s = getComputedStyle(el);
+    const parent = getComputedStyle(el.parentElement!);
+    return { size: parseFloat(s.fontSize), parent: parseFloat(parent.fontSize), line: parseFloat(s.lineHeight) / parseFloat(s.fontSize) };
+  });
+  expect(style.size).toBe(Math.max(style.parent, 14));
+  expect(style.line).toBeCloseTo(1.7, 2);
   expect(outside).toEqual([]);
 });
 

@@ -3,7 +3,7 @@
 
 import { useLayoutEffect, useRef } from "preact/hooks";
 import type { Card, PillKind } from "../core/types";
-import { num, t } from "../i18n";
+import { getLang, num, t } from "../i18n";
 import { keepFocus, PossibleCard, SuggestionCard, typeLabel, type WordActions } from "./Cards";
 import { SelectionLayer } from "./SelectionPopup";
 import type { AssistActions, AssistView } from "../content/assist";
@@ -278,7 +278,8 @@ function Panel({ v, a }: { v: CardView; a: OverlayActions }) {
 export function Overlay({ v, a }: { v: OverlayView; a: OverlayActions }) {
   const b = v.pill ? badge(v.pill.kind, v.pill.count) : null;
   return (
-    <div class={v.dark ? "root dark" : "root"} style={v.boFace ? { "--yigly-bo-face": `"${v.boFace}"` } : undefined}>
+    // `lang` carries the UI language, so a Tibetan interface gets the typography rule's tokens (css.ts).
+    <div lang={getLang()} class={v.dark ? "root dark" : "root"} style={v.boFace ? { "--yigly-bo-face": `"${v.boFace}"` } : undefined}>
       {v.marks.map((m) => (
         <div
           key={`${m.id}-${m.left}-${m.top}`}
