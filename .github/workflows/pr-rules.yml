@@ -5,8 +5,8 @@ name: PR Rules
 #
 # Like the PR Gate, this runs only on pull requests into main (the develop → main promotion PR, or a
 # hotfix/* branch): feature and fix PRs go into develop and run nothing. It checks that the release
-# note exists and carries the local-gate line, that code changes come with test changes, and that CI
-# and rule changes carry the gate-change label.
+# note exists (with the local-gate line when Desktop changed), that code changes come with test
+# changes, and that CI and rule changes carry the gate-change label.
 #
 # Runs only when something it checks can have changed: new commits, the description or base branch
 # edited, or the gate-change / no-tests-needed label added or removed. A title edit or any other
@@ -51,7 +51,7 @@ jobs:
           PR_BODY: ${{ github.event.pull_request.body }}
           PR_AUTHOR: ${{ github.event.pull_request.user.login }}
           BASE: ${{ github.event.pull_request.base.sha }}
-          # The description must carry the "Local gate: PASS — <commit>" line when app code changed
+          # The description must carry the "Local gate: PASS — <commit>" line when Desktop changed
           # (CI skips Desktop and the author's local gate covers it; PR-RULES.md §8).
           HEAD: ${{ github.event.pull_request.head.sha }}
         # Dependabot writes its own description, so this one check is skipped for it (its PRs go into
