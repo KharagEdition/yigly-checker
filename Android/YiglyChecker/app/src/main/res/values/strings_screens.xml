@@ -168,9 +168,9 @@
     <string name="s_acc_off">Off · tap to turn on</string>
     <string name="s_popup_setting">Yigly pop-up (Accessibility)</string>
     <string name="s_popup_card_on">Yigly pop-up is on</string>
-    <string name="s_popup_card_on_desc">Accessibility is on for Yigly. Tap to open the phone's setting and turn it off.</string>
+    <string name="s_popup_card_on_desc">Accessibility is on for Yigly. Tap to open the phone\'s setting and turn it off.</string>
     <string name="s_popup_card_off">Yigly pop-up is off</string>
-    <string name="s_popup_card_off_desc">Accessibility is off for Yigly. Tap to open the phone's setting and turn it on.</string>
+    <string name="s_popup_card_off_desc">Accessibility is off for Yigly. Tap to open the phone\'s setting and turn it on.</string>
     <string name="s_popup_pay_title">A banking or payment app shows a safety warning?</string>
     <string name="s_popup_pay_note">Some payment apps, such as Google Pay, do not pay while Accessibility is on for an app they do not know. Yigly stays off in banking and payment apps, but the app cannot see that.</string>
     <string name="s_popup_pay_step1">1. Turn the Yigly pop-up off here.</string>
