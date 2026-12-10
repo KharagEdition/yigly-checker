@@ -1,0 +1,8 @@
+grammar-bo-222 A,B 50 100 100 75 | shad tsheg fixed; honorific ཤེས་རོགས to མཁྱེན་རོགས missed
+grammar-bo-222 D 100 75 95 90 | both fixed; needlessly made mother's བསྡད honorific བཞུགས
+grammar-bo-223 A,B,C,D 50 100 100 75 | concessive fixed; missing ergative ཨ་མས not added
+grammar-bo-224 A,B,C,D 65 100 100 70 | fixed 2 of 3; final particle སློབ་མོ left unfixed
+grammar-bo-225 A,B,C,D 75 100 100 85 | ergative and tsheg fixed; kept གདན་འདྲེན, plausibly valid honorific but differs from key; unsure
+grammar-bo-227 A,B,C,D 100 60 90 75 | both fixed; dropped la-don ར from མི་ཉི་ཤུར, needless change
+grammar-bo-229 A,C,D 60 80 100 65 | ergative fixed; la-don made ཚོར་དུ, doubled particle error
+grammar-bo-231 A 60 60 90 70 | clean control; changed འཐུང to honorific མཆོད for ང་ཚོ, added error

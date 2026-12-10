@@ -1,0 +1,13 @@
+grammar-bo-644 A 50 35 70 40 | missed lama honorifics མཚན and གཟིགས; wrongly gave baby དབུ and མཚན; malformed ཕྱག་པ
+grammar-bo-644 B,C,D 55 40 70 50 | missed lama honorifics མཚན and གཟིགས; wrongly made baby's head and name honorific
+grammar-bo-647 A,B,C 70 100 100 80 | missed honorific ཟ to བཞེས; other two fixed
+grammar-bo-647 D 100 95 100 100 | all fixed; extra humble ཕུལ for sending to mother is valid
+grammar-bo-648 A,B,C,D 70 100 100 80 | missed ergative གྲྭ་པ་ཚང་མས; other two fixed
+grammar-bo-649 B,D 100 85 100 95 | all fixed; needlessly dropped ནས in རྗེས་ནས་ཀྱི
+grammar-bo-650 A,B,C,D 100 95 100 100 | all fixed; extra ངར to ངས fits ཉོས་པ་ཡིན, plausible valid fix
+grammar-bo-652 A 100 100 100 100 | all fixed; སྐུ་ལུས is a valid honorific alternative to སྐུ་གཟུགས
+grammar-bo-653 D 100 75 90 90 | all fixed; needlessly made tour guide's བཤད honorific གསུངས
+grammar-bo-655 D 100 75 95 90 | all fixed; unasked honorifics ཕེབས and གསུངས added
+grammar-bo-657 A,B,C 100 100 100 100 | clean control; corrected real misspelling ཡམ་འབྲོག to ཡར་འབྲོག, otherwise untouched
+grammar-bo-657 D 75 75 95 75 | left misspelling ཡམ་འབྲོག; needlessly made guide's བྱེད་ཀྱི honorific གནང་གི
+grammar-bo-660 B 100 90 100 100 | all fixed; added genitive ལུག་ཚོའི, valid but unneeded

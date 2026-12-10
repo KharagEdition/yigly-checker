@@ -3,6 +3,9 @@
 **Status:** built and tested on branch `feat/tibetan-word-diff`; **not yet reviewed by a Tibetan speaker** (see section 8). Measured 2026-10-26.
 **Audience:** engineers and AI tools (Claude Code, Codex, Gemini) working on the Tibetan grammar path.
 
+> **Cost update (2026-12-09):** measured prices, prompt-cache rates, rules-first and gate pipelines and a shorter
+> Tibetan prompt are in [`TIBETAN-COST-ACCURACY.md`](TIBETAN-COST-ACCURACY.md).
+
 ## 1. Summary
 
 | Question | Answer |

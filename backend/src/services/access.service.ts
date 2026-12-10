@@ -10,7 +10,8 @@ import { configRepository } from '../repositories/config.repository';
 import { groupRepository } from '../repositories/group.repository';
 import { limitOverrideRepository } from '../repositories/limit-override.repository';
 import { resolveAccess, type ResolvedAccess, type UserRole } from '../domain/access';
-import type { StoredTier } from '../domain/plans';
+import { planFromTier, type StoredTier } from '../domain/plans';
+import { hasActiveGrant } from '../domain/premium-grants';
 import type { FirestoreUser, UserTier } from '../types';
 import logger from '../utils/logger';
 
@@ -34,6 +35,9 @@ async function load(uid: string): Promise<ResolvedAccess> {
   // The user's own tier, ignoring an expired temporary upgrade.
   let userTier: StoredTier = user?.tier ?? defaultTier;
   if (user?.tierExpiresAt && new Date(user.tierExpiresAt) < new Date()) userTier = defaultTier;
+  // One plan per account: Premium from a Play purchase or a referral reward lifts the user's own tier
+  // while it runs, and never lowers it (domain/premium-grants.ts).
+  if (hasActiveGrant(user?.premiumGrants) && planFromTier(userTier) !== 'premium') userTier = 'premium';
 
   const [group, override] = await Promise.all([
     user?.groupId ? groupRepository.get(user.groupId) : Promise.resolve(null),

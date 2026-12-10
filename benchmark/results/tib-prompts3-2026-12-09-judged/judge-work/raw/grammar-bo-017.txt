@@ -1,0 +1,8 @@
+grammar-bo-321 A,C 35 90 95 50 | fixed 2 tsheg only; missed ཞོ་སྟོན; ཚོ་ཡང instead of ergative ཚོས་ཀྱང
+grammar-bo-321 B,D 60 100 100 60 | fixed tshegs and ergative; missed ཞོ་སྟོན spelling (2 errors)
+grammar-bo-326 A,B,D 95 100 100 95 | all fixed; སྨན་པ་ལ is a valid alternative to སྨན་པར
+grammar-bo-327 A,B,C,D 100 25 40 70 | la-don fixed but ཕུལ (push) changed to འཐེན (pull), reverses the instruction
+grammar-bo-331 A,B,D 0 100 100 40 | unchanged; missed honorific ཕེབས and ergative ཁོང་གིས
+grammar-bo-331 C 50 100 100 70 | honorific fixed; missed ergative ཁོང་གིས
+grammar-bo-332 A,B 100 75 90 90 | all fixed; needless change དྲངས to གནང
+grammar-bo-339 A,B,C,D 40 100 100 45 | fixed ཚོའི and ཨ་མས; missed ཞོ་སྟོན and ང་ཚོས

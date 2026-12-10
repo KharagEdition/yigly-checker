@@ -1,0 +1,1 @@
+grammar-bo-052 A,B,C 0 100 100 60 | input returned unchanged; missing ergative ཀྱིས not added

@@ -5,6 +5,13 @@
 //   node benchmark/scripts/tibetan-four-way.mjs --run <name> --stage rules-ai  ...
 //   node benchmark/scripts/tibetan-four-way.mjs --run <name> --stage score     ...
 //
+// Options for the cost study (docs/ai-models/TIBETAN-COST-ACCURACY.md):
+//   --host <tag>      one OpenRouter host instead of the model's pinned one (e.g. cohere/fp8), no fallback
+//   --prompt <file>   a prompt variant: an .mjs file exporting `system` (and optionally `human` with {text});
+//                     replaces the app's grammar system prompt + Tibetan checklist in every grammar call
+//   --tag <name>      label for the saved answers when --host or --prompt is used (files <model>.<tag>.<stage>.jsonl)
+//   --reviewed-only   only the 734 reviewed cases
+//
 // Stages "ai" and "rules-ai" call the model (resumable: finished cases are skipped) and can run at the same
 // time in two processes. "ai" sends the user's text; "rules-ai" sends the text after the rule engine's safe
 // fixes. "score" needs no network: it applies the engine to the saved answers and writes
@@ -13,7 +20,8 @@
 // The model sees exactly the app's prompt (grammar system prompt + Tibetan checklist). The API key is read
 // from backend/.env, or from the file named by YIGLY_ENV_FILE; it is never printed.
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, existsSync, appendFileSync } from 'node:fs';
-import { join, basename } from 'node:path';
+import { join, basename, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { tmpdir } from 'node:os';
 import { execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -38,15 +46,24 @@ const LIMIT = val('--limit', null) ? Number(val('--limit')) : null;
 const DEFAULT_FILES = [join(BENCH, 'data', 'grammar', 'bo.jsonl'), join(BENCH, 'research', 'tibetan-engine', 'cases', 'grammar-bo-draft-2026-11-09.jsonl')];
 const FILES = (val('--files', null)?.split(',') ?? DEFAULT_FILES).filter((f) => existsSync(f));
 const MODEL_IDS = (val('--models', 'deepseek/deepseek-v4.1-flash-1017')).split(',');
+const HOST = val('--host', null);
+const PROMPT_FILE = val('--prompt', null);
+const TAG = val('--tag', null);
+if ((HOST || PROMPT_FILE) && !TAG) {
+  console.error('--host and --prompt need --tag, so their answers are saved apart from the app answers');
+  process.exit(1);
+}
 const cfg = JSON.parse(readFileSync(join(BENCH, 'models.json'), 'utf8'));
 const models = MODEL_IDS.map((id) => {
   const m = cfg.models.find((x) => x.id === id);
   if (!m) throw new Error(`model ${id} is not in benchmark/models.json`);
-  return { ...cfg.defaults, ...m };
+  return { ...cfg.defaults, ...m, ...(HOST ? { openrouterProvider: { order: [HOST], allow_fallbacks: false } } : {}) };
 });
+/** The prompt variant (--prompt), or null for the app's prompt. */
+const variant = PROMPT_FILE ? await import(pathToFileURL(resolve(PROMPT_FILE)).href) : null;
 const outDir = join(RESULTS, RUN, 'four-way');
 mkdirSync(outDir, { recursive: true });
-const fileOf = (model, stage) => join(outDir, `${model.id.replace(/\//g, '__')}.${stage}.jsonl`);
+const fileOf = (model, stage) => join(outDir, `${model.id.replace(/\//g, '__')}${TAG ? `.${TAG}` : ''}.${stage}.jsonl`);
 
 // ---------- the app's rule engine, compiled from backend/src ----------
 function loadEngine() {
@@ -76,9 +93,13 @@ const withPicks = (c, first, choices) => {
   const again = rules(picked.text);
   return { text: again.text, flags: again.flags };
 };
-const cases = FILES.flatMap((f) => readJsonl(f).map((c) => ({ ...c, set: basename(f) === 'bo.jsonl' ? 'reviewed' : 'draft' }))).slice(0, LIMIT ?? undefined);
+const cases = FILES.flatMap((f) => readJsonl(f).map((c) => ({ ...c, set: basename(f) === 'bo.jsonl' ? 'reviewed' : 'draft' })))
+  .filter((c) => !args.includes('--reviewed-only') || c.set === 'reviewed')
+  .slice(0, LIMIT ?? undefined);
 
 // ---------- model stages ----------
+/** Tokens and host of one call, kept for the cost per counted word. */
+const usageOf = (res) => ({ in_tokens: res.in_tokens ?? null, cached_tokens: res.cached_tokens ?? 0, out_tokens: res.out_tokens ?? null, reasoning_tokens: res.reasoning_tokens ?? 0, host: res.provider_route ?? null });
 async function runStage(stage) {
   const env = readEnv();
   if (process.env.YIGLY_ENV_FILE && existsSync(process.env.YIGLY_ENV_FILE)) {
@@ -105,6 +126,10 @@ async function runStage(stage) {
         let sent = stage === 'ai' ? c.input : rules(c.input).text;
         let spots = null;
         let { system, user } = buildMessages(prompts, { ...c, task: 'grammar', language: 'bo', input: sent });
+        if (variant) {
+          system = variant.system;
+          if (variant.human) user = variant.human.replace('{text}', sent);
+        }
         if (stage === 'hint') {
           const r = rules(c.input);
           user += engine.choiceHint(engine.choiceSpots(r.text, r.flags));
@@ -133,12 +158,12 @@ async function runStage(stage) {
           }
           if (res.ok && stage === 'pick') {
             const choices = engine.parseChoices(String(res.text), spots.length);
-            if (choices) { row = { case: c.id, ok: true, sent, choices, ms: res.ms, cost_usd: res.cost_usd ?? null, attempts: attempt }; break; }
+            if (choices) { row = { case: c.id, ok: true, sent, choices, ms: res.ms, cost_usd: res.cost_usd ?? null, ...usageOf(res), attempts: attempt }; break; }
             row = { case: c.id, ok: false, sent, error: 'unparseable choices', raw: String(res.text).slice(0, 300), attempts: attempt };
           } else if (res.ok) {
             const parsed = parseOutput('grammar', res.text);
             const text = parsed?.parsed?.text ?? parsed?.text ?? null;
-            if (typeof text === 'string' && text.trim()) { row = { case: c.id, ok: true, sent, text, ms: res.ms, cost_usd: res.cost_usd ?? null, attempts: attempt }; break; }
+            if (typeof text === 'string' && text.trim()) { row = { case: c.id, ok: true, sent, text, ms: res.ms, cost_usd: res.cost_usd ?? null, ...usageOf(res), attempts: attempt }; break; }
             row = { case: c.id, ok: false, sent, error: 'unparseable answer', raw: String(res.text).slice(0, 300), attempts: attempt };
           } else {
             row = { case: c.id, ok: false, sent, error: res.error, status: res.status, attempts: attempt };

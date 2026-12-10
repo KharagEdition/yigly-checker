@@ -18,10 +18,6 @@ class AppConstant {
         const val YiglyWebsite =
             "https://yiglychecker.kharagedition.com/"
 
-        /** Where "Upgrade" and "See plans" send people: the website's pricing, as on iOS (`AppConfig.pricingURL`). */
-        const val PricingUrl =
-            "https://yiglychecker.kharagedition.com/#pricing"
-
         /**
          * "Get Yigly on your computer" (Copy link, Share): the website's desktop section, which offers
          * the Windows installer (and Mac once that app exists). Not the installer itself, so the link

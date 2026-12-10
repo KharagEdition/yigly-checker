@@ -180,8 +180,19 @@ async fn accept_all(app: App<'_>) -> Result<(), String> {
             return if skip.is_empty() { Err("Nothing to change.".into()) } else { accept_all_result(0, skip.len(), Some(assistant::WriteFailure::Unwritable(vec![]))) };
         };
         let done = ids.len();
-        match app.write(applied, snapshot).await {
+        match app.write_some(applied, snapshot).await {
             Ok(_) => return accept_all_result(done, skip.len(), (!skip.is_empty()).then(|| assistant::WriteFailure::Unwritable(vec![]))),
+            Err(assistant::WriteFailure::Partly(went_in)) => {
+                // The field was read again: it holds exactly these fixes, each whole. They are
+                // accepted (one Undo step, nothing written again); the rest stay in the list.
+                let (kept, missed) = split_partly(&ids, &went_in, skip.len());
+                // Every other fix stays out, also one that overlaps a fix that did not go in.
+                let left: Vec<u32> = app.session.state().issues.iter().map(|i| i.id).filter(|id| !kept.contains(id)).collect();
+                if kept.is_empty() || app.session.accept_all_but(&left).is_none() {
+                    return Err(assistant::PARTIAL.into());
+                }
+                return accept_all_result(kept.len(), missed, Some(assistant::WriteFailure::Unwritable(vec![])));
+            }
             Err(assistant::WriteFailure::Unwritable(bad)) if skip.is_empty() && !bad.is_empty() => {
                 skip = bad.iter().filter_map(|&i| ids.get(i).copied()).collect();
                 if skip.is_empty() {
@@ -192,6 +203,15 @@ async fn accept_all(app: App<'_>) -> Result<(), String> {
         }
     }
     Err(text_access::UNWRITABLE.into())
+}
+
+/// For an Accept all the field took only in part (`went_in`: indexes into `ids`, the fix of each
+/// edit written): the fixes that went in, and how many did not (with the `skipped` ones left out
+/// before the write).
+fn split_partly(ids: &[u32], went_in: &[usize], skipped: usize) -> (Vec<u32>, usize) {
+    let kept: Vec<u32> = ids.iter().enumerate().filter(|(i, _)| went_in.contains(i)).map(|(_, id)| *id).collect();
+    let missed = ids.len() - kept.len() + skipped;
+    (kept, missed)
 }
 
 /// What "Accept all" says after `done` fixes went in and `skipped` did not.
@@ -415,9 +435,10 @@ fn copy_text(text: String) -> Result<(), String> {
     }
 }
 
+/// The card's "Check again" (and "Try again" after an error): a fresh check of the text now.
 #[tauri::command]
 fn recheck(app: App) {
-    app.session.check(session::TRIGGER_BUTTON);
+    app.session.recheck();
 }
 
 #[tauri::command]
@@ -1047,7 +1068,7 @@ pub fn run() {
 
 #[cfg(test)]
 mod tests {
-    use super::{accept_all_result, assistant::WriteFailure, copy_ok, link_url, rewrite_ok, user_from, word_input, MAX_COPY_UNITS, MAX_REWRITE_CHARS};
+    use super::{accept_all_result, split_partly, assistant::WriteFailure, copy_ok, link_url, rewrite_ok, user_from, word_input, MAX_COPY_UNITS, MAX_REWRITE_CHARS};
 
     fn json(text: &str) -> serde_json::Value {
         serde_json::from_str(text).unwrap()
@@ -1128,6 +1149,16 @@ mod tests {
         assert!(!e.contains("Select"), "no selection is used, so don't ask for one: {e}");
         assert!(rewrite_ok(&"a".repeat(MAX_REWRITE_CHARS)).is_ok());
         assert!(rewrite_ok("   ").is_err());
+    }
+
+    #[test]
+    fn a_partly_taken_accept_all_keeps_exactly_the_fixes_that_went_in() {
+        // Edits for fixes 7, 5, 3 (back to front); the field took the first and the last.
+        assert_eq!(split_partly(&[7, 5, 3], &[0, 2], 0), (vec![7, 3], 1));
+        // Fixes skipped before the write count as not changed too.
+        assert_eq!(split_partly(&[7, 5], &[1], 1), (vec![5], 2));
+        assert_eq!(split_partly(&[7], &[], 0), (vec![], 1));
+        assert_eq!(accept_all_result(2, 1, Some(WriteFailure::Unwritable(vec![]))).unwrap_err(), "Fixed 2. 1 couldn't be changed here; they're still in the list.");
     }
 
     #[test]

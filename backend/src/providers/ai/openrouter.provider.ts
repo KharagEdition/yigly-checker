@@ -2,7 +2,7 @@ import { ChatOpenAI } from '@langchain/openai';
 import type { BaseMessage } from '@langchain/core/messages';
 import type { AiProvider, AiCallOptions } from './ai.provider';
 import { env } from '../../config/env';
-import { getModelInfo } from '../../config/models';
+import { getOpenRouterRouting } from '../../config/model-routing';
 import logger from '../../utils/logger';
 
 const OPENROUTER_BASE_URL = 'https://openrouter.ai/api/v1';
@@ -14,7 +14,8 @@ const MAX_TOKENS = 4096;
 /**
  * OpenRouter (OpenAI-compatible) provider for the cheap English models.
  *
- * - Pinned host: the request carries the host order from MODEL_REGISTRY with
+ * - Pinned host: the request carries the host order from MODEL_REGISTRY (or, for the Tibetan chain's first
+ *   model, AI_TIBETAN_PRIMARY_HOSTS when set: config/model-routing.ts getOpenRouterRouting) with
  *   allow_fallbacks=false, so every request of a model reaches the same host. That keeps the
  *   host's prompt cache warm (cached input costs about 20% of normal) and keeps quality and
  *   price the same as in the benchmark.
@@ -31,7 +32,7 @@ export class OpenRouterProvider implements AiProvider {
     }
     this.modelId = modelId;
 
-    const routing = getModelInfo(modelId)?.openrouter;
+    const routing = getOpenRouterRouting(modelId);
 
     logger.info('OpenRouter provider initializing', {
       model: modelId,

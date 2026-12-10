@@ -104,6 +104,8 @@
     <string name="s_words_used_month">ཟླ་བ་འདིར་ཚིག་ %2$s ནས་ %1$s བེད་སྤྱོད་བྱས།</string>
     <string name="s_unlimited_words">ཚིག་གྲངས་ཚད་མེད།</string>
     <string name="s_extras_left_today">བསྐྱར་འབྲི། ཡིག་སྒྱུར། འབྲི་བ། དེ་རིང་ཚིག་ %2$s ནས་ %1$s ལྷག་ཡོད།</string>
+    <string name="s_allowance_left_and">དབྱིན་ཡིག་ཚིག་ %1$s ཙམ་དང་བོད་ཡིག་ཚེག་བར་ %2$s ཙམ་ལྷག་ཡོད།</string>
+    <string name="s_allowance_left_or">དབྱིན་ཡིག་ཚིག་ %1$s ཙམ་མམ་བོད་ཡིག་ཚེག་བར་ %2$s ཙམ་ལྷག་ཡོད།</string>
     <string name="s_recent_drafts">ཉེ་ཆར་གྱི་ཟིན་བྲིས།</string>
     <string name="s_see_all">ཚང་མ་ལྟ།</string>
     <plurals name="s_issues_n">

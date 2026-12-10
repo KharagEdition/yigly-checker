@@ -1,9 +1,11 @@
 package com.kharagedition.yiglychecker.data.repository
 
+import com.kharagedition.yiglychecker.data.remote.dto.AllowanceDto
 import com.kharagedition.yiglychecker.data.remote.dto.Quota
 import com.kharagedition.yiglychecker.domain.model.Plan
 import com.kharagedition.yiglychecker.domain.model.UsagePeriod
 import com.kharagedition.yiglychecker.domain.model.UserQuota
+import com.kharagedition.yiglychecker.domain.model.WordAllowance
 import com.kharagedition.yiglychecker.domain.model.WordExtras
 
 /** What old servers send as the "daily tokens" of an unlimited account. */
@@ -30,6 +32,7 @@ fun Quota.toUserQuota(): UserQuota {
             maxChars = w.maxChars,
             resetAt = w.resetAt ?: resetAt.orEmpty(),
             isExceeded = w.isExceeded,
+            allowance = allowance?.toWordAllowance(),
             extras = w.extras?.let { e ->
                 val limit = e.limit?.takeIf { it > 0 } ?: return@let null
                 val remaining = e.remaining ?: (limit - e.used).coerceAtLeast(0)
@@ -51,6 +54,20 @@ fun Quota.toUserQuota(): UserQuota {
         remainingWords = if (isUnlimited || limit <= 0) null else (remaining?.dailyTokens ?: (limit - used).coerceAtLeast(0)),
         maxChars = null,
         resetAt = resetAt.orEmpty(),
-        isExceeded = isExceeded
+        isExceeded = isExceeded,
+        allowance = allowance?.toWordAllowance()
+    )
+}
+
+/** A meter the app can draw, or null when a field it reads is missing (like the web's validAllowance). */
+fun AllowanceDto.toWordAllowance(): WordAllowance? {
+    val percent = usedPercent?.takeIf { it.isFinite() } ?: return null
+    val en = left?.englishWords?.takeIf { it.isFinite() } ?: return null
+    val bo = left?.tibetanSyllables?.takeIf { it.isFinite() } ?: return null
+    return WordAllowance(
+        shared = shared == true,
+        usedPercent = percent.coerceIn(0.0, 100.0),
+        englishWordsLeft = en.toInt().coerceAtLeast(0),
+        tibetanSyllablesLeft = bo.toInt().coerceAtLeast(0)
     )
 }

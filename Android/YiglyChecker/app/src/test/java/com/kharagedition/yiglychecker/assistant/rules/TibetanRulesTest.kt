@@ -165,8 +165,36 @@ class TibetanRulesTest {
     fun `a bundle that does not load gives no answer instead of failing`() = runBlocking {
         val broken = TibetanRules({ "this is not javascript (" })
         assertNull(broken.check("དཔེ་མཛོད་གི་ནང་ལ་དཔེ་ཆ་མང་པོ་ཡོད།"))
-        repeat(TibetanRules.MAX_LOAD_FAILURES) { broken.check("དཔེ་མཛོད་གི་ནང་ལ།") }
+        repeat(FailureBackoff.MAX_FAILURES) { broken.check("དཔེ་མཛོད་གི་ནང་ལ།") }
         assertNull(broken.heapBytes())
+    }
+
+    @Test
+    fun `rules that failed to load three times come back after the cooldown`() = runBlocking {
+        // Owner report 2026-12-08: under memory pressure the loads failed and the device rules stayed
+        // off until the floating assistant was restarted.
+        var clock = 0L
+        var loads = 0
+        var broken = true
+        val flaky = TibetanRules(
+            {
+                loads++
+                if (broken) throw OutOfMemoryError("no memory for the bundle right now")
+                resource(TibetanRules.BUNDLE_NAME)
+            },
+            backoff = FailureBackoff(now = { clock })
+        )
+        val text = "དཔེ་མཛོད་གི་ནང་ལ་དཔེ་ཆ་མང་པོ་ཡོད།"
+        repeat(FailureBackoff.MAX_FAILURES) { assertNull(flaky.check(text)) }
+        assertEquals(FailureBackoff.MAX_FAILURES, loads)
+
+        broken = false
+        assertNull("cooling down: not loaded again yet", flaky.check(text))
+        assertEquals(FailureBackoff.MAX_FAILURES, loads)
+
+        clock += FailureBackoff.BASE_COOLDOWN_MILLIS
+        assertEquals("ཀྱི", flaky.check(text)!!.corrections.single().replacement)
+        flaky.release()
     }
 
     @Test

@@ -2,13 +2,16 @@
 # Monthly, not weekly (2026-11-10): each Dependabot run and each PR it opens use GitHub Actions
 # minutes, and the free plan's 2,000 a month ran out. A PR that adds a high/critical advisory is still
 # blocked by the gate's dependency audit (pr-gate.sh audit).
+# Every update PR targets `develop` (2026-12-09): develop runs no workflow, so a Dependabot PR costs no
+# Actions minutes. Its changes are tested once, with everything else, on the develop -> main PR.
 # Minor and patch bumps are grouped into one PR per ecosystem so the queue stays small. Major
 # bumps are ignored: they break APIs and need a planned migration PR written by a person or an AI
-# session, not a bot. Every PR still passes the PR Gate before it merges.
+# session, not a bot. Every change still passes the PR Gate before it reaches main.
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
+    target-branch: develop
     schedule:
       interval: monthly
     groups:
@@ -20,6 +23,7 @@ updates:
 
   - package-ecosystem: npm
     directory: /backend
+    target-branch: develop
     schedule:
       interval: monthly
     open-pull-requests-limit: 5
@@ -32,6 +36,7 @@ updates:
 
   - package-ecosystem: npm
     directory: /Web/landing
+    target-branch: develop
     schedule:
       interval: monthly
     open-pull-requests-limit: 5
@@ -44,6 +49,7 @@ updates:
 
   - package-ecosystem: npm
     directory: /Desktop
+    target-branch: develop
     schedule:
       interval: monthly
     open-pull-requests-limit: 5
@@ -56,6 +62,7 @@ updates:
 
   - package-ecosystem: npm
     directory: /Extension
+    target-branch: develop
     schedule:
       interval: monthly
     open-pull-requests-limit: 5
@@ -68,6 +75,7 @@ updates:
 
   - package-ecosystem: cargo
     directory: /Desktop/src-tauri
+    target-branch: develop
     schedule:
       interval: monthly
     open-pull-requests-limit: 5
@@ -80,6 +88,7 @@ updates:
 
   - package-ecosystem: gradle
     directory: /Android/YiglyChecker
+    target-branch: develop
     schedule:
       interval: monthly
     open-pull-requests-limit: 5
@@ -122,6 +131,7 @@ updates:
   # byte for byte in CI by `node build.mjs --check`).
   - package-ecosystem: npm
     directory: /tools/rules-bundle
+    target-branch: develop
     schedule:
       interval: monthly
     open-pull-requests-limit: 2
@@ -134,6 +144,7 @@ updates:
 
   - package-ecosystem: swift
     directory: /iOS/Packages/YiglyCore
+    target-branch: develop
     schedule:
       interval: monthly
     open-pull-requests-limit: 3
@@ -143,6 +154,7 @@ updates:
 
   - package-ecosystem: docker
     directory: /backend
+    target-branch: develop
     schedule:
       interval: monthly
     ignore:

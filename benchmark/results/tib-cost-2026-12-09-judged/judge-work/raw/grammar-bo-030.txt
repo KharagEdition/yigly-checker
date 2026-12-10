@@ -1,0 +1,99 @@
+grammar-bo-581 A,B,C,E,F,H,J,L,N,O,P,Q,R,T,U,V,W,X,Z,AA,AB,AC,AD,AG,AH,AI,AJ,AM,AN,AP,AT,AU,AW 80 100 100 80 | 6 of 7 fixed; honorific ཟ་གི not changed to བཞེས་ཀྱི
+grammar-bo-581 D,K,AK,AL,AS,AV 80 90 85 75 | 6 of 7 fixed; missed བཞེས; merged the two paragraphs
+grammar-bo-581 G,Y,AF,AO 100 65 90 95 | all fixed; needless but valid བསྐུར x2 and ཕྱག་ལས honorific
+grammar-bo-581 I,M 95 70 95 85 | all fixed; extra གནང་གི doubled honorifics and needless མཚན་མོར
+grammar-bo-581 S,AQ 80 100 100 80 | valid གསུང་གི form; missed honorific བཞེས
+grammar-bo-581 AE,AR 80 90 85 70 | missed བཞེས; paragraphs merged with stray shad
+grammar-bo-582 E,F,G,H,T,Z,AA,AD,AM,AV,AW 70 100 100 80 | missed ergative ཞིང་པ་ཚོས
+grammar-bo-582 K,S,AB,AC,AF,AU 70 95 100 75 | tsheg fix wrong: misspelled གདས་སྙིགས
+grammar-bo-583 M,AM 100 60 60 80 | all fixed; changed shoes ལྷམ to road ལམ, meaning shift
+grammar-bo-583 R,U 75 35 50 70 | ལྷམ to ལམ; rewrote wet-by-rain clause as ཆར་པའི་གནོད་པས
+grammar-bo-584 A,C,D,G,T,Z,AH,AI,AK,AP,AQ,AS 75 100 100 80 | missed ergative སློབ་སྤྱིས
+grammar-bo-584 B,Q 75 80 95 80 | missed སློབ་སྤྱིས; needless གནང to ཕུལ for donor
+grammar-bo-584 E,H,I,J,K,L,N,R,S,U,X,Y,AB,AC,AD,AE,AG,AJ,AM,AT,AU,AV,AW 50 100 95 65 | missed honorific གསུངས and ergative སློབ་སྤྱིས
+grammar-bo-584 M,AN 100 80 95 95 | all fixed; needless ཞལ་འདེབས་གནང to ཕུལ, still valid
+grammar-bo-584 P,W 75 100 95 80 | missed honorific ཟེར to གསུངས
+grammar-bo-585 A,B,C,D,F,G,H,I,J,K,L,M,N,O,Q,R,S,T,U,W,X,Y,Z,AA,AB,AC,AF,AG,AH,AI,AK,AL,AM,AO,AP,AQ,AS,AT,AU,AV,AW 85 100 100 85 | missed ergative ར་མོས
+grammar-bo-585 E,AJ 85 85 85 75 | missed ར་མོས; paragraphs merged, extra shads added
+grammar-bo-585 P,V,AD,AN 85 90 85 80 | missed ར་མོས; paragraphs merged
+grammar-bo-585 AE,AR 85 85 85 70 | missed ར་མོས; paragraphs merged, stray spaced shads
+grammar-bo-586 C,F,G,H,I,J,L,M,N,P,Q,S,T,V,X,Y,Z,AA,AB,AC,AD,AF,AG,AH,AI,AK,AL,AM,AN,AO,AQ,AR,AT,AU,AV 70 100 100 80 | missed ergative ཆུ་གཙང་མས
+grammar-bo-587 A,E 85 30 75 50 | missed ངས; honorifics for thief (ཕེབས, མཆོད), lama self-honorific, ཁྱོད to ཁྱེད་རང
+grammar-bo-587 B,V 85 40 80 60 | missed ངས; གཟིམ་ཤག incl. lama's own; thief gets མཆོད, བསྣམས
+grammar-bo-587 C,AN 85 80 95 80 | missed ངས; needless valid གཟིམ་ཤག once; dropped དེ
+grammar-bo-587 D,AL 85 75 90 75 | missed ངས; needless གཟིམ་ཤག, thief gets honorific མཆོད
+grammar-bo-587 F,I,T,AT 85 30 75 55 | missed ངས; thief made honorific (ཕེབས x3, མཆོད), lama ཕུལ, self-honorific
+grammar-bo-587 G,J,L,O,P,U,AF,AR 85 100 100 85 | 7 of 8 fixed; missed ergative ངས
+grammar-bo-587 H,Z 85 20 65 45 | missed ངས; many honorifics for thief incl. གསུངས, བསྣམས; paragraphs merged
+grammar-bo-587 K,Q,AJ,AS,AU 75 100 100 75 | missed honorific གཟིགས and ergative ངས
+grammar-bo-587 M,AB 85 35 75 55 | missed ངས; ཕེབས x3 and མཆོད for thief, lama self-honorific
+grammar-bo-587 N,AA 75 90 95 70 | missed གཟིགས and ངས; dropped དེ
+grammar-bo-587 R,AC 75 95 100 75 | missed གཟིགས and ངས; added valid ergative རྐུན་མས
+grammar-bo-587 S,W,AD,AI 85 55 85 70 | missed ངས; གཟིམ་ཤག x4 incl. lama's own, thief gets མཆོད
+grammar-bo-587 X,AH 85 50 85 65 | missed ངས; གཟིམ་ཤག incl. self, thief མཆོད, lama ཕུལ to thief
+grammar-bo-587 Y,AP 85 65 90 75 | missed ངས; གཟིམ་ཤག x4 including lama speaking of own room
+grammar-bo-587 AE,AK 85 35 75 55 | missed ངས; thief gets ཕེབས x3, lama ཕུལ robe, self-honorific
+grammar-bo-587 AG,AQ 85 75 85 75 | missed ངས; needless གཟིམ་ཤག; paragraphs merged; extra final shad
+grammar-bo-587 AM,AO 85 25 65 50 | missed ངས; ཡོང to ཕྱིན breaks deixis, འབུལ x2, མཆོད for thief
+grammar-bo-588 L,O 70 85 85 65 | tsheg fix garbled into ཆུས་གོ
+grammar-bo-588 W,AA 75 100 100 75 | double shad after འདུག not removed
+grammar-bo-588 AH,AR 100 70 85 80 | all fixed; ablative ཚང་མ་ནས changed to awkward ergative ཚང་མས
+grammar-bo-589 A,C,D,E,F,G,H,I,J,M,N,O,P,Q,S,T,U,W,X,Y,Z,AB,AC,AD,AG,AI,AK,AL,AM,AN,AO,AQ,AR,AT,AU,AV 75 100 100 80 | missed honorific ཡོང to ཕེབས for guests
+grammar-bo-589 B,AJ 75 75 95 70 | missed ཕེབས; writer's own family made honorific གནང
+grammar-bo-589 K,L,R,AE,AP,AS,AW 50 100 95 65 | missed ergative ཀྱིས and honorific ཕེབས
+grammar-bo-590 A,F,G,Q,X,AL,AQ,AS 85 90 85 80 | missed ergative སྨན་ཁང་གིས; paragraphs merged
+grammar-bo-590 B,C,E,H,I,J,K,L,M,N,O,P,R,T,U,V,Y,Z,AB,AC,AD,AE,AF,AG,AH,AJ,AK,AM,AN,AO,AP,AR,AV 85 100 100 85 | missed ergative སྨན་ཁང་གིས
+grammar-bo-590 D,S,AA,AI,AT,AW 85 95 100 85 | missed སྨན་ཁང་གིས; ལངས་པ spelling change is valid
+grammar-bo-591 I,M 90 75 90 95 | clean control: needless བྱུང to བྱས, valid but loses nuance
+grammar-bo-592 J,AA 100 85 85 80 | all fixed; paragraphs merged, extra shads added
+grammar-bo-592 L,Y 100 80 100 95 | all fixed; needless synonym ཅུང་ཟད for ཅུང་ཙམ
+grammar-bo-593 B,AS 90 90 100 85 | ergative as literary ཡིས, valid but unusual in a letter
+grammar-bo-593 K,Z,AB,AD,AH,AK,AL,AM 100 90 100 95 | valid alternative fix ཟླ་བ་འདིའི་ནང
+grammar-bo-593 O,W 100 70 90 75 | all fixed; writer's own coming made honorific ཕེབས
+grammar-bo-593 R,AA 100 50 70 80 | all fixed; reworded nuns clause, meaning changed to with nuns and everyone
+grammar-bo-594 A,Q 80 70 85 70 | missed ཁོ་མོས; སྐྱེར་ཤིང miswritten སྐྱེ་ཤིང; paragraphs merged
+grammar-bo-594 B,F,G,J,K,L,M,R,V,AB,AG,AH,AJ,AK,AN,AS,AW 80 100 100 80 | missed ergative ཁོ་མོས
+grammar-bo-594 C,E,I,T,W,Y,AA,AD,AE,AM 80 95 100 85 | missed ཁོ་མོས; needless valid དབྱར་ཁར
+grammar-bo-594 D,AI 80 75 95 80 | missed ཁོ་མོས; needless honorifics བཞུགས, ཕྱག for old woman
+grammar-bo-594 H,AQ 80 60 80 60 | missed ཁོ་མོས; introduced typo བདོད; paragraphs merged
+grammar-bo-594 N,U 80 65 75 75 | missed ཁོ་མོས; dropped ལ from pass name ཁམ་པ་ལ
+grammar-bo-594 O,AV 80 60 85 70 | missed ཁོ་མོས; needless honorifics; ཕྱིན changed to འགྲོ
+grammar-bo-594 P,AO 80 90 85 75 | missed ཁོ་མོས; paragraphs merged
+grammar-bo-594 S,AC 80 65 95 75 | missed ཁོ་མོས; needless honorifics བཞུགས, ཕྱག, གསུངས
+grammar-bo-594 X,Z 80 60 75 75 | missed ཁོ་མོས; inserted དེ; dropped ལ from pass name
+grammar-bo-594 AF,AU 80 50 70 55 | missed ཁོ་མོས; barberry turned into garden; shad and paragraph break lost
+grammar-bo-594 AL,AR 80 85 100 85 | missed ཁོ་མོས; needless but valid དབྱར་ཁར, ཉིན་གུང
+grammar-bo-594 AP,AT 80 65 80 75 | missed ཁོ་མོས; dropped ལ from pass name; minor needless edits
+grammar-bo-595 A,B,F,H,K,M,N,P,Q,R,S,U,X,Y,AC,AD,AG,AK,AP,AT 100 90 100 95 | all fixed; needless but valid གཙང་པོར
+grammar-bo-596 A,AS 100 85 85 85 | all fixed; paragraphs merged with extra shad
+grammar-bo-596 B,AK 85 80 95 80 | missed ergative ཀྱིས; needless བཤད་པ་གནང to གསུངས
+grammar-bo-596 G,H 85 70 95 70 | missed ཀྱིས; ལག་པ wrongly made ཕྱག་པ for young monk
+grammar-bo-596 I,AN 100 60 70 80 | all fixed; called བོས changed to sat བསྡད, meaning changed
+grammar-bo-596 J,K,N,P,Q,R,S,X,Y,AD,AJ,AP,AR,AT,AV,AW 85 100 100 85 | missed ergative ཚེ་རིང་གཉིས་ཀྱིས
+grammar-bo-596 L,AE 85 90 85 80 | missed ཀྱིས; paragraphs merged
+grammar-bo-596 V,AQ 85 85 85 75 | missed ཀྱིས; paragraphs merged with stray spaced shad
+grammar-bo-596 AF,AL,AU 70 100 95 75 | missed honorific གཟིགས and ergative ཀྱིས
+grammar-bo-597 A,B,C,D,E,F,G,H,I,J,K,L,M,N,Q,R,S,T,U,V,W,X,Y,Z,AA,AB,AC,AD,AE,AF,AG,AH,AI,AJ,AK,AL,AM,AN,AP,AR,AS,AT,AU,AV,AW 80 100 100 80 | missed ergative ཁོ་མོས
+grammar-bo-597 O,AQ 80 90 100 85 | missed ཁོ་མོས; added shad after ཅིང/ཞིང, acceptable style
+grammar-bo-597 P,AO 65 80 95 70 | missed ཁོ་མོས; dropped la-don after སྟེང instead of fixing
+grammar-bo-598 A,AF 85 100 100 85 | missed ergative ཕ་རོལ་པོས; ཅིག after ག is a valid fix
+grammar-bo-598 C,H 100 85 95 90 | all fixed incl. ཅིག; needless རིམ་པས to རིམ་པར
+grammar-bo-598 E,G,I,R,W,Y,Z,AA,AE,AG,AJ,AK,AQ,AR 100 100 100 100 | clean; ཅིག after ག corrects a real error the key kept
+grammar-bo-598 J,S 85 90 85 80 | missed ཕ་རོལ་པོས; paragraphs merged
+grammar-bo-598 L,AM 100 90 100 90 | all fixed; la-don as མོ་རུ, valid but less standard
+grammar-bo-598 M,T,AC,AI 85 100 100 85 | missed ergative ཕ་རོལ་པོས
+grammar-bo-598 Q,V,AO 75 100 95 75 | missed ཕ་རོལ་པོས and honorific གསུངས
+grammar-bo-598 AD,AH 85 90 100 80 | missed ཕ་རོལ་པོས; double shads added at paragraph ends
+grammar-bo-599 A,O,V,AF 100 90 100 95 | all fixed; needless but consistent honorific གསན
+grammar-bo-599 C,W,AN,AW 70 95 95 75 | missed honorific ཕེབས; added acceptable shad after དང
+grammar-bo-599 D,F,G,J,K,M,Q,S,Y,AB,AH,AM,AR 70 100 95 75 | missed honorific ཡོང to ཕེབས
+grammar-bo-599 H,AD 100 85 100 95 | all fixed; ཀྱིས changed to ལ, still grammatical
+grammar-bo-599 L,AO 70 85 95 75 | missed ཕེབས; needless ཀྱིས to ལ
+grammar-bo-599 U,Z 70 80 95 75 | missed ཕེབས; needless ལ and གསན
+grammar-bo-599 AS,AT 70 90 95 75 | missed ཕེབས; needless གསན
+grammar-bo-600 A,B,C,D,F,G,H,J,M,N,P,Q,R,S,T,V,W,X,Y,Z,AA,AB,AC,AD,AE,AG,AI,AK,AL,AN,AO,AQ,AR,AS,AT,AV,AW 85 100 100 85 | missed genitive ཀ་ཁ་ག་ང་གི
+grammar-bo-600 E,L 85 95 100 85 | missed genitive གི; needless valid སྔ་པོར
+grammar-bo-600 I,AP 85 55 80 65 | missed གི; child given ཕེབས; ཤོད to བཤད; paragraphs merged with shad
+grammar-bo-600 K,U,AM,AU 85 90 85 80 | missed genitive གི; paragraphs merged
+grammar-bo-600 O,AF 85 85 85 75 | missed གི; paragraphs merged with stray spaced shad
+grammar-bo-600 AH,AJ 85 75 95 75 | missed གི; child's hand made honorific ཕྱག

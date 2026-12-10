@@ -4,7 +4,7 @@
 # Native-command stderr (npm, heroku warnings) must not abort in PowerShell 5.1, so exit codes are checked by hand.
 $ErrorActionPreference = 'Continue'
 $script:RepoSlug = 'KharagEdition/yigly-checker'
-$script:NetlifyCli = 'netlify-cli@27.16.2'   # keep in step with NETLIFY_CLI in .github/workflows/deploy-web.yml
+$script:NetlifyCli = 'netlify-cli@27.16.2'   # keep in step with NETLIFY_CLI in .github/workflows/_web.yml
 
 function Get-RepoRoot {
     $root = git -C $PSScriptRoot rev-parse --show-toplevel
@@ -84,7 +84,7 @@ function Copy-WindowsInstaller([string]$Installer, [string]$Landing) {
     # sha256sum format, so "certutil -hashfile" or "sha256sum -c" can check a download.
     [IO.File]::WriteAllText("$dest.sha256", "$hash  $($script:InstallerName)`n")
     # Version, size and hash for the next CI web deploy, which carries this installer forward
-    # instead of building one (.github/workflows/deploy-web.yml).
+    # instead of building one (.github/workflows/_web.yml).
     $meta = [ordered]@{ version = $version; size = $file.Length; sha256 = $hash } | ConvertTo-Json -Compress
     [IO.File]::WriteAllText((Join-Path $downloads 'Yigly-Setup-x64.json'), "$meta`n")
 

@@ -1024,7 +1024,7 @@ private struct NoticeCard: View {
     let icon: String
     let text: String
     var upgrade = false
-    @Environment(\.openURL) private var openURL
+    @Environment(\.openYiglyAccount) private var openAccount
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -1035,8 +1035,8 @@ private struct NoticeCard: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             if upgrade {
-                // Opens the website's pricing until in-app payments exist.
-                Button("Upgrade") { openURL(AppConfig.pricingURL) }.buttonStyle(.yiglyPrimary)
+                // Opens the app's Account tab. Never a website payment page (Apple's steering rule).
+                Button("Upgrade") { openAccount() }.buttonStyle(.yiglyPrimary)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1116,4 +1116,17 @@ struct YiglyButtonStyle: ButtonStyle {
 extension ButtonStyle where Self == YiglyButtonStyle {
     static var yiglyPrimary: YiglyButtonStyle { YiglyButtonStyle(primary: true) }
     static var yiglySecondary: YiglyButtonStyle { YiglyButtonStyle(primary: false) }
+}
+
+/// Opens the app on the Account tab (the Upgrade buttons). KeyboardRootView sets it to the model's
+/// `openAccount`, which goes through the keyboard's host.
+private struct OpenYiglyAccountKey: EnvironmentKey {
+    static let defaultValue: () -> Void = {}
+}
+
+extension EnvironmentValues {
+    var openYiglyAccount: () -> Void {
+        get { self[OpenYiglyAccountKey.self] }
+        set { self[OpenYiglyAccountKey.self] = newValue }
+    }
 }

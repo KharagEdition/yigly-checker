@@ -1,0 +1,15 @@
+grammar-bo-064 F,AA 100 75 90 90 | fixed la-don; needless synonym swap ཐུག to འཕྲད
+grammar-bo-064 L,P 100 75 100 85 | fixed la-don; needless པ added in ཐུག་པ་བྱུང
+grammar-bo-064 T,AH 100 60 90 70 | fixed la-don; added ergative ངས to intransitive ཐུག, new error
+grammar-bo-065 A,B,D,E,F,H,J,M,N,Q,R,S,T,U,V,X,Z,AC,AD,AE,AF,AG,AH,AJ,AK,AN,AO,AP,AS,AT,AV 50 100 100 60 | fixed la-don; missing ergative ཀྱིས not added
+grammar-bo-070 I,O,Q,R 100 60 70 70 | fixed la-don; changed ཡིན to ཡོད, shifts intended-future meaning
+grammar-bo-071 C,F,N,S,AM,AN,AP,AR 100 75 90 85 | genitive fixed; needless honorific ཕྱག་ཟས for own mother's cooking
+grammar-bo-072 D,AH 100 0 25 25 | ergative fixed but ཨ་མར་ཡི་གེ garbled to ཨ་མ་རྡོ་རྗེ, meaning destroyed
+grammar-bo-074 B,G,H,J,L,M,P,S,V,X,Y,AB,AF,AN,AQ,AT,AV,AW 100 85 100 90 | tsheg fixed; needless la-don ཞོགས་པར added, still grammatical
+grammar-bo-075 D,M,AL,AU 100 60 75 70 | tsheg fixed; ཡིན changed to ཡོད, loses volitional future
+grammar-bo-075 AA,AH 0 25 20 25 | ཁཔར turned into ཁབ (needle), wrong word, meaning lost
+grammar-bo-076 S,Y 100 50 90 60 | tsheg fixed; added ergative ཁོས to intransitive ཕྱིན, new error
+grammar-bo-078 AA,AT 100 60 85 70 | both fixed; needless honorific གསུངས for ལྷ་མོ, register error
+grammar-bo-080 A,C,F,K,O,P,S,V,Z,AA,AC,AE,AG,AI,AJ,AK,AN,AP,AQ,AS,AV 50 100 100 60 | tsheg fixed; honorific ཕེབས not applied
+grammar-bo-080 G,Y 90 75 90 80 | both fixed; ཡིན changed to ཡོད, needless and less standard
+grammar-bo-080 I,L 50 75 90 55 | tsheg fixed; honorific missed; ཡིན changed to ཡོད

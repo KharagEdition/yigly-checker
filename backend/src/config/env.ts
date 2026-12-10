@@ -1,11 +1,20 @@
 import { z } from 'zod';
 
 /**
- * Browser origins allowed to call the API: the live website and its future domain. Native apps
- * and Desktop send no Origin and are not affected. Add Netlify previews etc. via CORS_ORIGINS.
+ * Browser origins allowed to call the API: the website, which the same Netlify site serves on
+ * yigly.app (added 2026-12), www.yigly.app and the old host yiglychecker.kharagedition.com, plus
+ * yiglychecker.com. Leaving a served domain out breaks sign-in there: /v1/auth/login is a
+ * cross-origin POST, and its preflight gets no Access-Control-Allow-Origin.
+ * Native apps and Desktop send no Origin and are not affected. Add Netlify previews etc. via
+ * CORS_ORIGINS; setting CORS_ORIGINS replaces this whole list.
  */
-export const DEFAULT_CORS_ORIGINS =
-  'https://yiglychecker.kharagedition.com,https://yiglychecker.com,https://www.yiglychecker.com';
+export const DEFAULT_CORS_ORIGINS = [
+  'https://yigly.app',
+  'https://www.yigly.app',
+  'https://yiglychecker.kharagedition.com',
+  'https://yiglychecker.com',
+  'https://www.yiglychecker.com',
+].join(',');
 
 /** Values published in backend/.env.example; anyone can read them, so production refuses them. */
 const PLACEHOLDER_SECRETS = new Set([
@@ -71,6 +80,16 @@ const envSchema = z.object({
   // Kill switch for the Tibetan grammar chain (DeepSeek -> hy3 -> Gemini). 'false' sends Tibetan
   // grammar back to the default model (Gemini). Also skipped when no OpenRouter key is set.
   AI_TIBETAN_CHAIN_ENABLED: z.string().transform(val => val !== 'false').default('true'),
+  // Hosts for the first model of the Tibetan chain (DeepSeek 1017), comma-separated OpenRouter host slugs in
+  // order, e.g. "cohere/fp8,deepinfra/fp8". Empty (default): the pinned hosts in config/models.ts. Cheaper hosts
+  // scored the same in the 2026-12-09 benchmark: docs/ai-models/TIBETAN-COST-ACCURACY.md.
+  AI_TIBETAN_PRIMARY_HOSTS: z.string().default(''),
+  // The model tried first for translations to or from Tibetan (both directions), e.g.
+  // "google/gemini-3.1-flash-lite". It must be in config/models.ts with the translation task; anything else is
+  // ignored. The Tibetan chain stays behind it as the fallback. Empty (default): off, so English-to-Tibetan
+  // stays on the default model and Tibetan-to-English on the Tibetan chain.
+  // Why and which model: docs/ai-models/LATENCY-AND-TRANSLATION-2026-12.md.
+  AI_TIBETAN_TRANSLATION_MODEL: z.string().default(''),
   // Kill switch for the Tibetan rule safety net (particle agreement and shad / tsheg repairs applied
   // to the model's corrected text). 'false' returns the model's text unchanged.
   TIBETAN_RULES_ENABLED: z.string().transform(val => val !== 'false').default('true'),
@@ -107,6 +126,9 @@ const envSchema = z.object({
   // The honorific (ཞེ་ས།) converter. Off until a native speaker approves its prompt and test set
   // (docs/ai-models/HONORIFIC-CONVERTER-REVIEW.md): 403 FEATURE_NOT_AVAILABLE. 'true' turns it on.
   AI_HONORIFIC_ENABLED: z.string().transform(val => val === 'true').default('false'),
+  // The new plans and units allowance (docs/billing/PAYMENTS-PLAN.md §8, domain/allowance.ts). Off until
+  // web checkout works in test mode; while off, the old word limits (domain/plans.ts) apply unchanged.
+  NEW_PLANS_ENABLED: z.string().transform(val => val === 'true').default('false'),
   // Kill switch for the Tibetan checklist added to the grammar prompt (honorific words, ergative).
   TIBETAN_PROMPT_HINTS_ENABLED: z.string().transform(val => val !== 'false').default('true'),
   // Pause between attempts inside the chain, in ms (kept tiny; tests set it to 0).
@@ -186,6 +208,38 @@ const envSchema = z.object({
     (v) => (v === '' ? undefined : v),
     z.string().min(32, 'CACHE_KEY_SECRET must be at least 32 characters').optional(),
   ),
+
+  // Google Play Billing (docs/billing/PLAY-BILLING-POLICY.md, modules/billing). Merged dark: off unless
+  // PLAY_BILLING_ENABLED is 'true' (Tashi, 2026-12-09: no store payments for now; payments move to the
+  // website later). Off = /v1/billing is not mounted (404) and no Play grant is ever written, so plans
+  // work exactly as before. On but without the service-account key, the routes answer 503.
+  PLAY_BILLING_ENABLED: z.string().transform((val) => val === 'true').default('false'),
+  GOOGLE_PLAY_PACKAGE_NAME: z.string().default('com.kharagedition.yiglychecker'),
+  // The service account's JSON key (or that JSON in base64). Needs "View financial data" and
+  // "Manage orders and subscriptions" in Play Console. Never commit it; never log it.
+  GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: z.string().optional(),
+  // Comma-separated subscription product ids that mean Premium (Play Console → Subscriptions).
+  GOOGLE_PLAY_PREMIUM_PRODUCT_IDS: z.string().default('yigly_premium'),
+  // 'false': purchases by Play licence testers (test cards) give no Premium. On by default, so Tashi's
+  // testers can try the purchase flow on the internal track.
+  GOOGLE_PLAY_ALLOW_TEST_PURCHASES: z.string().transform((val) => val !== 'false').default('true'),
+  // Secret in the Pub/Sub push URL for Real-time Developer Notifications
+  // (…/v1/billing/play/rtdn?token=<this>). Unset = the notification route answers 404.
+  GOOGLE_PLAY_RTDN_TOKEN: z.preprocess(
+    (v) => (v === '' ? undefined : v),
+    z.string().min(32, 'GOOGLE_PLAY_RTDN_TOKEN must be at least 32 characters').optional(),
+  ),
+
+  // Referral (docs/billing/REFERRAL.md): invite a friend, both get Premium days when the friend signs up
+  // and verifies. Merged dark (Tashi, 2026-12-09): off unless 'true'. Off = both /v1/referral routes
+  // answer 503 and the app hides the invite card.
+  REFERRAL_ENABLED: z.string().transform((val) => val === 'true').default('false'),
+  REFERRAL_DAYS: z.coerce.number().int().min(1).max(90).default(7),
+  // Only accounts at most this many days old may use an invite.
+  REFERRAL_MAX_ACCOUNT_AGE_DAYS: z.coerce.number().int().min(1).max(365).default(14),
+  // Rewarded invites per inviter, ever, and in any 24 hours.
+  REFERRAL_MAX_REWARDS: z.coerce.number().int().min(0).max(1000).default(10),
+  REFERRAL_MAX_REWARDS_PER_DAY: z.coerce.number().int().min(0).max(100).default(3),
 
   // AI Fallback — enable/disable fallback to backup model on primary failure
   AI_FALLBACK_ENABLED: z.string().transform(val => val === 'true').default('true'),

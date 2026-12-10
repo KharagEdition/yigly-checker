@@ -1,0 +1,827 @@
+{
+ "run": "tib-cost-2026-12-09-judged",
+ "from": "tib-cost-2026-12-09",
+ "counted_words": 185958,
+ "cases": 734,
+ "avg_syllables": 84.44959128065395,
+ "prices": {
+  "deepseek/deepseek-v4.1-flash-1017": {
+   "in": 0.098,
+   "out": 0.294,
+   "cached": 0.0029
+  },
+  "deepseek/deepseek-v4.1-flash-1017.cohere": {
+   "in": 0.045,
+   "out": 0.27,
+   "cached": 0.0025
+  },
+  "deepseek/deepseek-v4.1-flash-1017.sail": {
+   "in": 0.02,
+   "out": 0.2,
+   "cached": 0.001
+  },
+  "deepseek/deepseek-v4.1-flash": {
+   "in": 0.14,
+   "out": 0.42,
+   "cached": 0.0042
+  },
+  "deepseek/deepseek-v4-flash": {
+   "in": 0.09,
+   "out": 0.18,
+   "cached": 0.018
+  },
+  "tencent/hy3": {
+   "in": 0.132,
+   "out": 0.528,
+   "cached": 0.033
+  },
+  "tencent/hy4-flash": {
+   "in": 0.07,
+   "out": 0.281,
+   "cached": 0.003
+  },
+  "qwen/qwen3.7-flash": {
+   "in": 0.03,
+   "out": 0.13,
+   "cached": 0.006
+  },
+  "inclusionai/ling-3.0-flash.ant": {
+   "in": 0.021,
+   "out": 0.063,
+   "cached": 0.0042
+  }
+ },
+ "pipelines": {
+  "rules-only": {
+   "note": "the rule engine alone, no AI call",
+   "cases": 734,
+   "failed": 0,
+   "ai_calls": 0,
+   "skipped_ai": 734,
+   "billed_usd": 0,
+   "cache_share_of_input": null,
+   "per_1M_words_billed": 0,
+   "per_1M_words_no_cache": null,
+   "per_1M_words_prompt_cached": null,
+   "per_1k_checks_billed": 0
+  },
+  "deepseek-v4-flash/app": {
+   "note": "deepseek/deepseek-v4-flash: AI, veto, rules, AI picks (the app today)",
+   "cases": 734,
+   "failed": 0,
+   "ai_calls": 854,
+   "skipped_ai": 0,
+   "billed_usd": 0.11087,
+   "cache_share_of_input": 0.663,
+   "per_1M_words_billed": 0.596,
+   "per_1M_words_no_cache": 0.959,
+   "per_1M_words_prompt_cached": 0.503,
+   "per_1k_checks_billed": 0.1511
+  },
+  "deepseek-v4-flash/gate-app": {
+   "note": "deepseek/deepseek-v4-flash: rules alone when they find nothing, else the app path",
+   "cases": 734,
+   "failed": 0,
+   "ai_calls": 788,
+   "skipped_ai": 66,
+   "billed_usd": 0.10198,
+   "cache_share_of_input": 0.657,
+   "per_1M_words_billed": 0.548,
+   "per_1M_words_no_cache": 0.879,
+   "per_1M_words_prompt_cached": 0.46,
+   "per_1k_checks_billed": 0.1389
+  },
+  "deepseek-v4-flash/rules-first": {
+   "note": "deepseek/deepseek-v4-flash: rules, AI on the fixed text, veto, rules",
+   "cases": 734,
+   "failed": 2,
+   "ai_calls": 732,
+   "skipped_ai": 0,
+   "billed_usd": 0.0985,
+   "cache_share_of_input": 0.742,
+   "per_1M_words_billed": 0.53,
+   "per_1M_words_no_cache": 0.908,
+   "per_1M_words_prompt_cached": 0.5,
+   "per_1k_checks_billed": 0.1342
+  },
+  "deepseek-v4-flash/gate-rules-first": {
+   "note": "deepseek/deepseek-v4-flash: rules alone when they find nothing, else rules-first",
+   "cases": 734,
+   "failed": 2,
+   "ai_calls": 666,
+   "skipped_ai": 66,
+   "billed_usd": 0.09125,
+   "cache_share_of_input": 0.725,
+   "per_1M_words_billed": 0.491,
+   "per_1M_words_no_cache": 0.827,
+   "per_1M_words_prompt_cached": 0.457,
+   "per_1k_checks_billed": 0.1243
+  },
+  "deepseek-v4.1-flash-1017/app": {
+   "note": "deepseek/deepseek-v4.1-flash-1017: AI, veto, rules, AI picks (the app today)",
+   "cases": 734,
+   "failed": 2,
+   "ai_calls": 814,
+   "skipped_ai": 0,
+   "billed_usd": 0.11802,
+   "cache_share_of_input": 0.761,
+   "per_1M_words_billed": 0.635,
+   "per_1M_words_no_cache": 1.173,
+   "per_1M_words_prompt_cached": 0.59,
+   "per_1k_checks_billed": 0.1608
+  },
+  "deepseek-v4.1-flash-1017/gate-app": {
+   "note": "deepseek/deepseek-v4.1-flash-1017: rules alone when they find nothing, else the app path",
+   "cases": 734,
+   "failed": 2,
+   "ai_calls": 748,
+   "skipped_ai": 66,
+   "billed_usd": 0.10831,
+   "cache_share_of_input": 0.757,
+   "per_1M_words_billed": 0.582,
+   "per_1M_words_no_cache": 1.073,
+   "per_1M_words_prompt_cached": 0.538,
+   "per_1k_checks_billed": 0.1476
+  },
+  "deepseek-v4.1-flash-1017/rules-first": {
+   "note": "deepseek/deepseek-v4.1-flash-1017: rules, AI on the fixed text, veto, rules",
+   "cases": 734,
+   "failed": 1,
+   "ai_calls": 733,
+   "skipped_ai": 0,
+   "billed_usd": 0.10886,
+   "cache_share_of_input": 0.822,
+   "per_1M_words_billed": 0.585,
+   "per_1M_words_no_cache": 1.14,
+   "per_1M_words_prompt_cached": 0.601,
+   "per_1k_checks_billed": 0.1483
+  },
+  "deepseek-v4.1-flash-1017/gate-rules-first": {
+   "note": "deepseek/deepseek-v4.1-flash-1017: rules alone when they find nothing, else rules-first",
+   "cases": 734,
+   "failed": 1,
+   "ai_calls": 667,
+   "skipped_ai": 66,
+   "billed_usd": 0.1008,
+   "cache_share_of_input": 0.809,
+   "per_1M_words_billed": 0.542,
+   "per_1M_words_no_cache": 1.039,
+   "per_1M_words_prompt_cached": 0.549,
+   "per_1k_checks_billed": 0.1373
+  },
+  "deepseek-v4.1-flash-1017@cohere/app": {
+   "note": "deepseek/deepseek-v4.1-flash-1017.cohere: AI, veto, rules, AI picks (the app today)",
+   "cases": 734,
+   "failed": 0,
+   "ai_calls": 817,
+   "skipped_ai": 0,
+   "billed_usd": 0.0924,
+   "cache_share_of_input": 0.788,
+   "per_1M_words_billed": 0.497,
+   "per_1M_words_no_cache": 0.747,
+   "per_1M_words_prompt_cached": 0.486,
+   "per_1k_checks_billed": 0.1259
+  },
+  "deepseek-v4.1-flash-1017@cohere/gate-app": {
+   "note": "deepseek/deepseek-v4.1-flash-1017.cohere: rules alone when they find nothing, else the app path",
+   "cases": 734,
+   "failed": 0,
+   "ai_calls": 751,
+   "skipped_ai": 66,
+   "billed_usd": 0.08533,
+   "cache_share_of_input": 0.771,
+   "per_1M_words_billed": 0.459,
+   "per_1M_words_no_cache": 0.683,
+   "per_1M_words_prompt_cached": 0.443,
+   "per_1k_checks_billed": 0.1163
+  },
+  "deepseek-v4.1-flash-1017@cohere/rules-first": {
+   "note": "deepseek/deepseek-v4.1-flash-1017.cohere: rules, AI on the fixed text, veto, rules",
+   "cases": 734,
+   "failed": 1,
+   "ai_calls": 733,
+   "skipped_ai": 0,
+   "billed_usd": 0.0911,
+   "cache_share_of_input": 0.788,
+   "per_1M_words_billed": 0.49,
+   "per_1M_words_no_cache": 0.728,
+   "per_1M_words_prompt_cached": 0.487,
+   "per_1k_checks_billed": 0.1241
+  },
+  "deepseek-v4.1-flash-1017@cohere/gate-rules-first": {
+   "note": "deepseek/deepseek-v4.1-flash-1017.cohere: rules alone when they find nothing, else rules-first",
+   "cases": 734,
+   "failed": 1,
+   "ai_calls": 667,
+   "skipped_ai": 66,
+   "billed_usd": 0.08319,
+   "cache_share_of_input": 0.788,
+   "per_1M_words_billed": 0.447,
+   "per_1M_words_no_cache": 0.664,
+   "per_1M_words_prompt_cached": 0.444,
+   "per_1k_checks_billed": 0.1133
+  },
+  "deepseek-v4.1-flash-1017@sail/app": {
+   "note": "deepseek/deepseek-v4.1-flash-1017.sail: AI, veto, rules, AI picks (the app today)",
+   "cases": 734,
+   "failed": 0,
+   "ai_calls": 820,
+   "skipped_ai": 0,
+   "billed_usd": 0.06587,
+   "cache_share_of_input": 0.701,
+   "per_1M_words_billed": 0.354,
+   "per_1M_words_no_cache": 0.454,
+   "per_1M_words_prompt_cached": 0.337,
+   "per_1k_checks_billed": 0.0897
+  },
+  "deepseek-v4.1-flash-1017@sail/gate-app": {
+   "note": "deepseek/deepseek-v4.1-flash-1017.sail: rules alone when they find nothing, else the app path",
+   "cases": 734,
+   "failed": 0,
+   "ai_calls": 754,
+   "skipped_ai": 66,
+   "billed_usd": 0.06044,
+   "cache_share_of_input": 0.692,
+   "per_1M_words_billed": 0.325,
+   "per_1M_words_no_cache": 0.415,
+   "per_1M_words_prompt_cached": 0.308,
+   "per_1k_checks_billed": 0.0823
+  },
+  "deepseek-v4.1-flash-1017@sail/rules-first": {
+   "note": "deepseek/deepseek-v4.1-flash-1017.sail: rules, AI on the fixed text, veto, rules",
+   "cases": 734,
+   "failed": 1,
+   "ai_calls": 733,
+   "skipped_ai": 0,
+   "billed_usd": 0.06456,
+   "cache_share_of_input": 0.721,
+   "per_1M_words_billed": 0.347,
+   "per_1M_words_no_cache": 0.444,
+   "per_1M_words_prompt_cached": 0.337,
+   "per_1k_checks_billed": 0.088
+  },
+  "deepseek-v4.1-flash-1017@sail/gate-rules-first": {
+   "note": "deepseek/deepseek-v4.1-flash-1017.sail: rules alone when they find nothing, else rules-first",
+   "cases": 734,
+   "failed": 1,
+   "ai_calls": 667,
+   "skipped_ai": 66,
+   "billed_usd": 0.05903,
+   "cache_share_of_input": 0.716,
+   "per_1M_words_billed": 0.317,
+   "per_1M_words_no_cache": 0.405,
+   "per_1M_words_prompt_cached": 0.307,
+   "per_1k_checks_billed": 0.0804
+  },
+  "deepseek-v4.1-flash-1017@v1/app": {
+   "note": "deepseek/deepseek-v4.1-flash-1017.v1: AI, veto, rules, AI picks (the app today)",
+   "cases": 734,
+   "failed": 0,
+   "ai_calls": 810,
+   "skipped_ai": 0,
+   "billed_usd": 0.114,
+   "cache_share_of_input": 0.762,
+   "per_1M_words_billed": 0.613,
+   "per_1M_words_no_cache": 1.095,
+   "per_1M_words_prompt_cached": 0.591,
+   "per_1k_checks_billed": 0.1553
+  },
+  "deepseek-v4.1-flash-1017@v1/gate-app": {
+   "note": "deepseek/deepseek-v4.1-flash-1017.v1: rules alone when they find nothing, else the app path",
+   "cases": 734,
+   "failed": 0,
+   "ai_calls": 744,
+   "skipped_ai": 66,
+   "billed_usd": 0.10544,
+   "cache_share_of_input": 0.751,
+   "per_1M_words_billed": 0.567,
+   "per_1M_words_no_cache": 1.002,
+   "per_1M_words_prompt_cached": 0.54,
+   "per_1k_checks_billed": 0.1437
+  },
+  "deepseek-v4.1-flash-1017@v1/rules-first": {
+   "note": "deepseek/deepseek-v4.1-flash-1017.v1: rules, AI on the fixed text, veto, rules",
+   "cases": 734,
+   "failed": 2,
+   "ai_calls": 732,
+   "skipped_ai": 0,
+   "billed_usd": 0.11382,
+   "cache_share_of_input": 0.74,
+   "per_1M_words_billed": 0.612,
+   "per_1M_words_no_cache": 1.056,
+   "per_1M_words_prompt_cached": 0.591,
+   "per_1k_checks_billed": 0.1551
+  },
+  "deepseek-v4.1-flash-1017@v1/gate-rules-first": {
+   "note": "deepseek/deepseek-v4.1-flash-1017.v1: rules alone when they find nothing, else rules-first",
+   "cases": 734,
+   "failed": 2,
+   "ai_calls": 666,
+   "skipped_ai": 66,
+   "billed_usd": 0.1045,
+   "cache_share_of_input": 0.734,
+   "per_1M_words_billed": 0.562,
+   "per_1M_words_no_cache": 0.962,
+   "per_1M_words_prompt_cached": 0.54,
+   "per_1k_checks_billed": 0.1424
+  },
+  "deepseek-v4.1-flash-1017@v2/app": {
+   "note": "deepseek/deepseek-v4.1-flash-1017.v2: AI, veto, rules, AI picks (the app today)",
+   "cases": 734,
+   "failed": 4,
+   "ai_calls": 803,
+   "skipped_ai": 0,
+   "billed_usd": 0.10887,
+   "cache_share_of_input": 0.74,
+   "per_1M_words_billed": 0.585,
+   "per_1M_words_no_cache": 0.965,
+   "per_1M_words_prompt_cached": 0.584,
+   "per_1k_checks_billed": 0.1483
+  },
+  "deepseek-v4.1-flash-1017@v2/gate-app": {
+   "note": "deepseek/deepseek-v4.1-flash-1017.v2: rules alone when they find nothing, else the app path",
+   "cases": 734,
+   "failed": 3,
+   "ai_calls": 738,
+   "skipped_ai": 66,
+   "billed_usd": 0.10094,
+   "cache_share_of_input": 0.727,
+   "per_1M_words_billed": 0.543,
+   "per_1M_words_no_cache": 0.885,
+   "per_1M_words_prompt_cached": 0.535,
+   "per_1k_checks_billed": 0.1375
+  },
+  "deepseek-v4.1-flash-1017@v2/rules-first": {
+   "note": "deepseek/deepseek-v4.1-flash-1017.v2: rules, AI on the fixed text, veto, rules",
+   "cases": 734,
+   "failed": 7,
+   "ai_calls": 727,
+   "skipped_ai": 0,
+   "billed_usd": 0.10747,
+   "cache_share_of_input": 0.725,
+   "per_1M_words_billed": 0.578,
+   "per_1M_words_no_cache": 0.927,
+   "per_1M_words_prompt_cached": 0.578,
+   "per_1k_checks_billed": 0.1464
+  },
+  "deepseek-v4.1-flash-1017@v2/gate-rules-first": {
+   "note": "deepseek/deepseek-v4.1-flash-1017.v2: rules alone when they find nothing, else rules-first",
+   "cases": 734,
+   "failed": 6,
+   "ai_calls": 662,
+   "skipped_ai": 66,
+   "billed_usd": 0.09865,
+   "cache_share_of_input": 0.721,
+   "per_1M_words_billed": 0.53,
+   "per_1M_words_no_cache": 0.847,
+   "per_1M_words_prompt_cached": 0.529,
+   "per_1k_checks_billed": 0.1344
+  },
+  "deepseek-v4.1-flash-1017@v3/app": {
+   "note": "deepseek/deepseek-v4.1-flash-1017.v3: AI, veto, rules, AI picks (the app today)",
+   "cases": 734,
+   "failed": 2,
+   "ai_calls": 826,
+   "skipped_ai": 0,
+   "billed_usd": 0.11604,
+   "cache_share_of_input": 0.427,
+   "per_1M_words_billed": 0.624,
+   "per_1M_words_no_cache": 0.755,
+   "per_1M_words_prompt_cached": 0.606,
+   "per_1k_checks_billed": 0.1581
+  },
+  "deepseek-v4.1-flash-1017@v3/gate-app": {
+   "note": "deepseek/deepseek-v4.1-flash-1017.v3: rules alone when they find nothing, else the app path",
+   "cases": 734,
+   "failed": 1,
+   "ai_calls": 761,
+   "skipped_ai": 66,
+   "billed_usd": 0.10662,
+   "cache_share_of_input": 0.429,
+   "per_1M_words_billed": 0.573,
+   "per_1M_words_no_cache": 0.695,
+   "per_1M_words_prompt_cached": 0.558,
+   "per_1k_checks_billed": 0.1453
+  },
+  "deepseek-v4.1-flash-1017@v3/rules-first": {
+   "note": "deepseek/deepseek-v4.1-flash-1017.v3: rules, AI on the fixed text, veto, rules",
+   "cases": 734,
+   "failed": 3,
+   "ai_calls": 731,
+   "skipped_ai": 0,
+   "billed_usd": 0.10622,
+   "cache_share_of_input": 0.53,
+   "per_1M_words_billed": 0.571,
+   "per_1M_words_no_cache": 0.713,
+   "per_1M_words_prompt_cached": 0.581,
+   "per_1k_checks_billed": 0.1447
+  },
+  "deepseek-v4.1-flash-1017@v3/gate-rules-first": {
+   "note": "deepseek/deepseek-v4.1-flash-1017.v3: rules alone when they find nothing, else rules-first",
+   "cases": 734,
+   "failed": 2,
+   "ai_calls": 666,
+   "skipped_ai": 66,
+   "billed_usd": 0.09869,
+   "cache_share_of_input": 0.5,
+   "per_1M_words_billed": 0.531,
+   "per_1M_words_no_cache": 0.653,
+   "per_1M_words_prompt_cached": 0.532,
+   "per_1k_checks_billed": 0.1345
+  },
+  "deepseek-v4.1-flash/app": {
+   "note": "deepseek/deepseek-v4.1-flash: AI, veto, rules, AI picks (the app today)",
+   "cases": 734,
+   "failed": 0,
+   "ai_calls": 835,
+   "skipped_ai": 0,
+   "billed_usd": 0.16671,
+   "cache_share_of_input": 0.78,
+   "per_1M_words_billed": 0.897,
+   "per_1M_words_no_cache": 1.695,
+   "per_1M_words_prompt_cached": 0.846,
+   "per_1k_checks_billed": 0.2271
+  },
+  "deepseek-v4.1-flash/gate-app": {
+   "note": "deepseek/deepseek-v4.1-flash: rules alone when they find nothing, else the app path",
+   "cases": 734,
+   "failed": 0,
+   "ai_calls": 769,
+   "skipped_ai": 66,
+   "billed_usd": 0.15539,
+   "cache_share_of_input": 0.763,
+   "per_1M_words_billed": 0.836,
+   "per_1M_words_no_cache": 1.551,
+   "per_1M_words_prompt_cached": 0.771,
+   "per_1k_checks_billed": 0.2117
+  },
+  "deepseek-v4.1-flash/rules-first": {
+   "note": "deepseek/deepseek-v4.1-flash: rules, AI on the fixed text, veto, rules",
+   "cases": 734,
+   "failed": 0,
+   "ai_calls": 734,
+   "skipped_ai": 0,
+   "billed_usd": 0.16313,
+   "cache_share_of_input": 0.782,
+   "per_1M_words_billed": 0.877,
+   "per_1M_words_no_cache": 1.632,
+   "per_1M_words_prompt_cached": 0.861,
+   "per_1k_checks_billed": 0.2222
+  },
+  "deepseek-v4.1-flash/gate-rules-first": {
+   "note": "deepseek/deepseek-v4.1-flash: rules alone when they find nothing, else rules-first",
+   "cases": 734,
+   "failed": 0,
+   "ai_calls": 668,
+   "skipped_ai": 66,
+   "billed_usd": 0.14901,
+   "cache_share_of_input": 0.782,
+   "per_1M_words_billed": 0.801,
+   "per_1M_words_no_cache": 1.488,
+   "per_1M_words_prompt_cached": 0.787,
+   "per_1k_checks_billed": 0.203
+  },
+  "ling-3.0-flash@ant/app": {
+   "note": "inclusionai/ling-3.0-flash.ant: AI, veto, rules, AI picks (the app today)",
+   "cases": 734,
+   "failed": 0,
+   "ai_calls": 904,
+   "skipped_ai": 0,
+   "billed_usd": 0.0575,
+   "cache_share_of_input": 0.657,
+   "per_1M_words_billed": 0.309,
+   "per_1M_words_no_cache": 0.443,
+   "per_1M_words_prompt_cached": 0.285,
+   "per_1k_checks_billed": 0.0783
+  },
+  "ling-3.0-flash@ant/gate-app": {
+   "note": "inclusionai/ling-3.0-flash.ant: rules alone when they find nothing, else the app path",
+   "cases": 734,
+   "failed": 0,
+   "ai_calls": 838,
+   "skipped_ai": 66,
+   "billed_usd": 0.05323,
+   "cache_share_of_input": 0.646,
+   "per_1M_words_billed": 0.286,
+   "per_1M_words_no_cache": 0.407,
+   "per_1M_words_prompt_cached": 0.261,
+   "per_1k_checks_billed": 0.0725
+  },
+  "ling-3.0-flash@ant/rules-first": {
+   "note": "inclusionai/ling-3.0-flash.ant: rules, AI on the fixed text, veto, rules",
+   "cases": 734,
+   "failed": 0,
+   "ai_calls": 734,
+   "skipped_ai": 0,
+   "billed_usd": 0.05317,
+   "cache_share_of_input": 0.713,
+   "per_1M_words_billed": 0.286,
+   "per_1M_words_no_cache": 0.417,
+   "per_1M_words_prompt_cached": 0.283,
+   "per_1k_checks_billed": 0.0724
+  },
+  "ling-3.0-flash@ant/gate-rules-first": {
+   "note": "inclusionai/ling-3.0-flash.ant: rules alone when they find nothing, else rules-first",
+   "cases": 734,
+   "failed": 0,
+   "ai_calls": 668,
+   "skipped_ai": 66,
+   "billed_usd": 0.04887,
+   "cache_share_of_input": 0.707,
+   "per_1M_words_billed": 0.263,
+   "per_1M_words_no_cache": 0.381,
+   "per_1M_words_prompt_cached": 0.259,
+   "per_1k_checks_billed": 0.0666
+  },
+  "qwen3.7-flash/app": {
+   "note": "qwen/qwen3.7-flash: AI, veto, rules, AI picks (the app today)",
+   "cases": 734,
+   "failed": 0,
+   "ai_calls": 854,
+   "skipped_ai": 0,
+   "billed_usd": 0.07175,
+   "cache_share_of_input": 0.596,
+   "per_1M_words_billed": 0.386,
+   "per_1M_words_no_cache": 0.516,
+   "per_1M_words_prompt_cached": 0.336,
+   "per_1k_checks_billed": 0.0977
+  },
+  "qwen3.7-flash/gate-app": {
+   "note": "qwen/qwen3.7-flash: rules alone when they find nothing, else the app path",
+   "cases": 734,
+   "failed": 0,
+   "ai_calls": 787,
+   "skipped_ai": 66,
+   "billed_usd": 0.06631,
+   "cache_share_of_input": 0.578,
+   "per_1M_words_billed": 0.357,
+   "per_1M_words_no_cache": 0.472,
+   "per_1M_words_prompt_cached": 0.307,
+   "per_1k_checks_billed": 0.0903
+  },
+  "qwen3.7-flash/rules-first": {
+   "note": "qwen/qwen3.7-flash: rules, AI on the fixed text, veto, rules",
+   "cases": 734,
+   "failed": 0,
+   "ai_calls": 734,
+   "skipped_ai": 0,
+   "billed_usd": 0.06876,
+   "cache_share_of_input": 0.62,
+   "per_1M_words_billed": 0.37,
+   "per_1M_words_no_cache": 0.496,
+   "per_1M_words_prompt_cached": 0.335,
+   "per_1k_checks_billed": 0.0937
+  },
+  "qwen3.7-flash/gate-rules-first": {
+   "note": "qwen/qwen3.7-flash: rules alone when they find nothing, else rules-first",
+   "cases": 734,
+   "failed": 0,
+   "ai_calls": 668,
+   "skipped_ai": 66,
+   "billed_usd": 0.06267,
+   "cache_share_of_input": 0.622,
+   "per_1M_words_billed": 0.337,
+   "per_1M_words_no_cache": 0.452,
+   "per_1M_words_prompt_cached": 0.306,
+   "per_1k_checks_billed": 0.0854
+  },
+  "hy3/app": {
+   "note": "tencent/hy3: AI, veto, rules, AI picks (the app today)",
+   "cases": 734,
+   "failed": 0,
+   "ai_calls": 844,
+   "skipped_ai": 0,
+   "billed_usd": 0.22967,
+   "cache_share_of_input": 0.697,
+   "per_1M_words_billed": 1.235,
+   "per_1M_words_no_cache": 1.751,
+   "per_1M_words_prompt_cached": 1.133,
+   "per_1k_checks_billed": 0.3129
+  },
+  "hy3/gate-app": {
+   "note": "tencent/hy3: rules alone when they find nothing, else the app path",
+   "cases": 734,
+   "failed": 0,
+   "ai_calls": 775,
+   "skipped_ai": 66,
+   "billed_usd": 0.212,
+   "cache_share_of_input": 0.681,
+   "per_1M_words_billed": 1.14,
+   "per_1M_words_no_cache": 1.601,
+   "per_1M_words_prompt_cached": 1.035,
+   "per_1k_checks_billed": 0.2888
+  },
+  "hy3/rules-first": {
+   "note": "tencent/hy3: rules, AI on the fixed text, veto, rules",
+   "cases": 734,
+   "failed": 0,
+   "ai_calls": 734,
+   "skipped_ai": 0,
+   "billed_usd": 0.21969,
+   "cache_share_of_input": 0.721,
+   "per_1M_words_billed": 1.181,
+   "per_1M_words_no_cache": 1.676,
+   "per_1M_words_prompt_cached": 1.124,
+   "per_1k_checks_billed": 0.2993
+  },
+  "hy3/gate-rules-first": {
+   "note": "tencent/hy3: rules alone when they find nothing, else rules-first",
+   "cases": 734,
+   "failed": 0,
+   "ai_calls": 668,
+   "skipped_ai": 66,
+   "billed_usd": 0.20071,
+   "cache_share_of_input": 0.719,
+   "per_1M_words_billed": 1.079,
+   "per_1M_words_no_cache": 1.529,
+   "per_1M_words_prompt_cached": 1.027,
+   "per_1k_checks_billed": 0.2735
+  },
+  "hy4-flash/app": {
+   "note": "tencent/hy4-flash: AI, veto, rules, AI picks (the app today)",
+   "cases": 734,
+   "failed": 2,
+   "ai_calls": 800,
+   "skipped_ai": 0,
+   "billed_usd": 0.21891,
+   "cache_share_of_input": 0.117,
+   "per_1M_words_billed": 1.177,
+   "per_1M_words_no_cache": 1.251,
+   "per_1M_words_prompt_cached": 0.753,
+   "per_1k_checks_billed": 0.2982
+  },
+  "hy4-flash/gate-app": {
+   "note": "tencent/hy4-flash: rules alone when they find nothing, else the app path",
+   "cases": 734,
+   "failed": 2,
+   "ai_calls": 733,
+   "skipped_ai": 66,
+   "billed_usd": 0.20307,
+   "cache_share_of_input": 0.088,
+   "per_1M_words_billed": 1.092,
+   "per_1M_words_no_cache": 1.142,
+   "per_1M_words_prompt_cached": 0.687,
+   "per_1k_checks_billed": 0.2767
+  },
+  "hy4-flash/rules-first": {
+   "note": "tencent/hy4-flash: rules, AI on the fixed text, veto, rules",
+   "cases": 734,
+   "failed": 6,
+   "ai_calls": 728,
+   "skipped_ai": 0,
+   "billed_usd": 0.21175,
+   "cache_share_of_input": 0.122,
+   "per_1M_words_billed": 1.139,
+   "per_1M_words_no_cache": 1.212,
+   "per_1M_words_prompt_cached": 0.748,
+   "per_1k_checks_billed": 0.2885
+  },
+  "hy4-flash/gate-rules-first": {
+   "note": "tencent/hy4-flash: rules alone when they find nothing, else rules-first",
+   "cases": 734,
+   "failed": 6,
+   "ai_calls": 662,
+   "skipped_ai": 66,
+   "billed_usd": 0.19738,
+   "cache_share_of_input": 0.078,
+   "per_1M_words_billed": 1.061,
+   "per_1M_words_no_cache": 1.104,
+   "per_1M_words_prompt_cached": 0.682,
+   "per_1k_checks_billed": 0.2689
+  }
+ },
+ "models": {
+  "deepseek/deepseek-v4-flash": {
+   "prompt": 1437.110845143492,
+   "inPerSyllable": 4.29975542323552,
+   "outPerSyllable": 4.311155321483713,
+   "outFixed": 20.56502212876103,
+   "price": {
+    "in": 0.09,
+    "out": 0.18,
+    "cached": 0.018
+   }
+  },
+  "deepseek/deepseek-v4.1-flash-1017": {
+   "prompt": 1438.0433048620089,
+   "inPerSyllable": 4.300979082424083,
+   "outPerSyllable": 4.312848669049562,
+   "outFixed": 20.45884410676166,
+   "price": {
+    "in": 0.098,
+    "out": 0.294,
+    "cached": 0.0029
+   }
+  },
+  "deepseek/deepseek-v4.1-flash-1017.cohere": {
+   "prompt": 1438.110845143492,
+   "inPerSyllable": 4.29975542323552,
+   "outPerSyllable": 4.311275577140849,
+   "outFixed": 20.513994653061786,
+   "price": {
+    "in": 0.045,
+    "out": 0.27,
+    "cached": 0.0025
+   }
+  },
+  "deepseek/deepseek-v4.1-flash-1017.sail": {
+   "prompt": 1438.110845143492,
+   "inPerSyllable": 4.29975542323552,
+   "outPerSyllable": 4.310984168142839,
+   "outFixed": 20.534516830378777,
+   "price": {
+    "in": 0.02,
+    "out": 0.2,
+    "cached": 0.001
+   }
+  },
+  "deepseek/deepseek-v4.1-flash-1017.v1": {
+   "prompt": 1240.110845143492,
+   "inPerSyllable": 4.29975542323552,
+   "outPerSyllable": 4.310717693480051,
+   "outFixed": 16.67963631055261,
+   "price": {
+    "in": 0.098,
+    "out": 0.294,
+    "cached": 0.0029
+   }
+  },
+  "deepseek/deepseek-v4.1-flash-1017.v2": {
+   "prompt": 938.9860565899914,
+   "inPerSyllable": 4.301838994906659,
+   "outPerSyllable": 4.314595191436433,
+   "outFixed": 16.377662085448833,
+   "price": {
+    "in": 0.098,
+    "out": 0.294,
+    "cached": 0.0029
+   }
+  },
+  "deepseek/deepseek-v4.1-flash-1017.v3": {
+   "prompt": 353.2312360601065,
+   "inPerSyllable": 4.297548890544707,
+   "outPerSyllable": 4.307596150681469,
+   "outFixed": 16.51322378403205,
+   "price": {
+    "in": 0.098,
+    "out": 0.294,
+    "cached": 0.0029
+   }
+  },
+  "deepseek/deepseek-v4.1-flash": {
+   "prompt": 1438.110845143492,
+   "inPerSyllable": 4.29975542323552,
+   "outPerSyllable": 4.31182801968197,
+   "outFixed": 20.396496419609548,
+   "price": {
+    "in": 0.14,
+    "out": 0.42,
+    "cached": 0.0042
+   }
+  },
+  "inclusionai/ling-3.0-flash.ant": {
+   "prompt": 2022.4994324372233,
+   "inPerSyllable": 8.81922396333169,
+   "outPerSyllable": 8.383897159426308,
+   "outFixed": 47.59639056648621,
+   "price": {
+    "in": 0.021,
+    "out": 0.063,
+    "cached": 0.0042
+   }
+  },
+  "qwen/qwen3.7-flash": {
+   "prompt": 1697.3136456686182,
+   "inPerSyllable": 5.317229440183819,
+   "outPerSyllable": 5.331126011585758,
+   "outFixed": 21.349895157827234,
+   "price": {
+    "in": 0.03,
+    "out": 0.13,
+    "cached": 0.006
+   }
+  },
+  "tencent/hy3": {
+   "prompt": 1411.7111519982534,
+   "inPerSyllable": 4.0771144199219505,
+   "outPerSyllable": 4.084066428459962,
+   "outFixed": 20.58182338621367,
+   "price": {
+    "in": 0.132,
+    "out": 0.528,
+    "cached": 0.033
+   }
+  },
+  "tencent/hy4-flash": {
+   "prompt": 1767.727025823176,
+   "inPerSyllable": 6.169925922087747,
+   "outPerSyllable": 6.216362232420193,
+   "outFixed": 15.287104963418756,
+   "price": {
+    "in": 0.07,
+    "out": 0.281,
+    "cached": 0.003
+   }
+  }
+ }
+}

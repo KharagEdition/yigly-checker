@@ -1,0 +1,52 @@
+grammar-bo-341 R,AM 95 70 90 95 | clean control: needless change ཤོ་རྒྱག to ཤོ་རྩེ, still valid Tibetan
+grammar-bo-342 A,E,G,M,P,Q,S,V,Y,Z,AA,AC,AE,AJ,AK,AP,AS,AU,AV,AW 100 70 90 85 | both fixed; needless honorific བསྣམས for the monks' carrying
+grammar-bo-342 D,H,R,AB,AF 50 100 100 75 | fixed ཕེབས, missed བྱེད་ཀྱི to གནང་གི
+grammar-bo-342 O,AG 90 75 75 80 | both honorifics fixed but རེད changed to ཡོད, future becomes ongoing
+grammar-bo-342 AD,AL 90 75 90 90 | valid honorific ཆོས་གསུངས instead of ཆོས་ཁྲིད་གནང, dropped ཁྲིད
+grammar-bo-344 K,Z,AA,AB,AF,AI,AM,AQ 100 60 90 70 | all fixed; added three needless shads after connective ཞིང
+grammar-bo-345 C,R 100 50 80 65 | both fixed; wrong honorific གཟིགས for foreigners, needless གསུངས
+grammar-bo-345 I,AB 100 50 80 60 | both fixed; ལྟད་མོ to གཟིགས་མོ with བལྟས (mixed register), needless གསུངས
+grammar-bo-345 M,AG 75 75 70 90 | genitive fixed; ergative added but ང changed to ང་ཚོས, I becomes we
+grammar-bo-345 N,W,X,AD,AJ,AK,AL,AT 100 75 90 90 | both fixed; one needless honorific བཤད to གསུངས for the official
+grammar-bo-346 A,P,U,V,AC,AN,AQ,AS 80 100 100 80 | 4 of 5 fixed; missed བསྡད to བཞུགས
+grammar-bo-346 B,I,J,K,L,O,AE,AM,AU 60 100 100 65 | 3 of 5 fixed; missed བསྡད and བྱེད་ཀྱི honorifics
+grammar-bo-346 C,AB,AK,AR 100 70 90 80 | all fixed; wrong honorific གཟིགས་མོ་གཟིགས for pilgrims
+grammar-bo-346 E,H,T,W,AD,AF,AG,AO,AP,AW 75 80 85 70 | 4 of 5 fixed; སྔོན་སུ wrongly turned into སུས, error remains
+grammar-bo-346 F,AV 95 50 80 75 | all fixed; needless གནང, wrong honorific for pilgrims, རེད to ཡོད
+grammar-bo-346 M,Q 80 75 90 75 | missed བསྡད to བཞུགས; needless mixed གཟིགས་མོ་ལྟ
+grammar-bo-346 R,AT 95 40 80 70 | all fixed; several needless changes: ཁོང་ཚོས, གནང, གཟིགས་མོ་གཟིགས, རེད to ཡོད
+grammar-bo-346 S,X 100 75 95 85 | all fixed; needless ལྟད་མོ to གཟིགས་མོ, mixed register
+grammar-bo-348 M,AI 100 60 70 65 | all fixed; ཐེར་མོ replaced by meaningless སྟེ་པ
+grammar-bo-348 O,T 100 55 70 65 | all fixed; rewrote temperature phrase with non-word ཨང་ཊར
+grammar-bo-348 AS,AV 100 25 40 60 | all fixed; dropped very, barley of this region becomes best in Tibet
+grammar-bo-349 AG,AU 100 75 95 85 | all fixed; needless shad after connective ལ
+grammar-bo-350 Y,AK 75 25 70 40 | ladon fixed; སླེབས to འགྲོ needless, honorific ཕེབས for own action is wrong
+grammar-bo-351 C,H,U,Z,AL 0 100 100 50 | input returned unchanged; neither honorific fixed
+grammar-bo-351 G,AD,AE,AO 100 70 90 75 | both fixed; འབྱོར to ཕེབས for a letter is wrong
+grammar-bo-351 K,AA 50 100 100 70 | ཕེབས fixed; ཁང་པར to གཟིམ་ཤག་ཏུ missed
+grammar-bo-353 D,J 50 70 85 50 | connective fixed, ergative missed; humble ཕུལ wrong for sister giving to writer
+grammar-bo-353 K,AC,AD 50 100 100 70 | connective fixed; missed ergative ཁོ་མོས
+grammar-bo-353 P,S 50 75 95 60 | connective fixed, ergative missed; needless shad after ཅིང
+grammar-bo-353 Q,AE 100 70 85 75 | both fixed; humble ཕུལ wrong for sister giving to writer
+grammar-bo-353 X,Z 100 65 100 85 | both fixed; needless shad after ཅིང and བྱ་ཡི to བྱའི
+grammar-bo-354 A,AQ 50 75 95 60 | genitive fixed; ergative སྒྲོལ་མས missed; needless shad after ཤིང
+grammar-bo-354 B,D,E,I,J,L,M,O,P,Q,S,T,U,V,Z,AA,AC,AD,AE,AF,AI,AM,AN,AO,AP 50 100 100 75 | genitive fixed; ergative སྒྲོལ་མས missed
+grammar-bo-354 F,AT 50 75 90 65 | genitive fixed, ergative missed; needless honorific བཞེས for family
+grammar-bo-354 K,Y 100 75 95 85 | both fixed; needless shad after ཤིང
+grammar-bo-355 A,B,C,D,E,F,H,I,J,K,L,O,Q,R,S,V,W,X,Z,AA,AB,AC,AD,AF,AG,AH,AI,AJ,AL,AM,AN,AP,AQ,AR,AT,AU,AW 70 100 100 80 | 2 of 3 fixed; missed honorific རྒྱག to གནང
+grammar-bo-355 G,P 70 70 75 70 | 2 of 3 fixed; greeting སྤུན་ཀྱ changed to སྤུན་གྱི, alters address
+grammar-bo-355 M,U 70 75 85 70 | 2 of 3 fixed; སྤུན་ཀྱ changed to non-word སྤུན་གྱ
+grammar-bo-355 N,AS 70 90 90 80 | 2 of 3 fixed; སྤུན་ཆ plausible fix of odd སྤུན་ཀྱ, unsure
+grammar-bo-355 AE,AV 70 75 95 70 | 2 of 3 fixed; wrong ergative ངས added with intransitive འཛུལ
+grammar-bo-356 AF,AH 100 75 95 90 | both fixed; needless removal of གིས in རང་གིས
+grammar-bo-357 A,V 100 70 95 75 | both fixed; wrong ergative ངས added before intransitive འགྲོ
+grammar-bo-357 C,AO 100 70 90 85 | both fixed; needless honorific གསུངས for shopkeeper, ཤིང form correct
+grammar-bo-358 M,AL,AN,AT 100 75 85 85 | both fixed; final ཡིན changed to ཡོད, shifts intention to ongoing
+grammar-bo-359 A,H,T,AA,AG 50 100 100 70 | genitive and ladon fixed; both missing ergatives left
+grammar-bo-359 B,D,I,J,K,M,O,P,R,S,U,X,Y,Z,AC,AE,AH,AK,AL,AM,AN,AQ,AR,AS,AU,AW 100 95 100 100 | all fixed; ཡར་འབྲོག is the standard spelling, valid fix
+grammar-bo-359 C,L 100 40 50 60 | all fixed; dropped pass name གམ་པ, ནང་དུ་ལ་ལ changes route
+grammar-bo-359 E,AB,AF,AJ,AO,AV 75 100 100 80 | 3 of 4 fixed; missed ང་ཚོས་དེར
+grammar-bo-359 F,G,W,AD 100 70 95 75 | all fixed; wrong ergative ང་ཚོས with intransitive ཐོན
+grammar-bo-359 N,AI 100 40 75 55 | all fixed; ནང་གིས་གམ་པ་ལ garbles route, pass ལ dropped
+grammar-bo-359 Q,AT 40 30 50 40 | 2 of 4 fixed; wrong སྟེ, garbled ལ་མ་པ, སྐྱེལ་མཁན change, ང་ཚོས missed
+grammar-bo-359 V,AP 75 100 100 80 | 3 of 4 fixed plus valid ཡར་འབྲོག; missed ང་ཚོས་དེར

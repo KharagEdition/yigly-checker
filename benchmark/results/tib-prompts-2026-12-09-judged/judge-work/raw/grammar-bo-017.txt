@@ -1,0 +1,16 @@
+grammar-bo-321 A,C,F,G 35 90 95 45 | tshegs fixed; missed ཞོ་སྟོན spelling and ergative ཚོས, changed ཀྱང to ཡང instead
+grammar-bo-321 B,D,E 55 100 100 60 | tshegs and ergative fixed; missed both spelling errors ཞོ་སྟོན
+grammar-bo-326 A,F,G 95 100 100 95 | all fixed; སྨན་པ་ལ is a valid alternative to སྨན་པར
+grammar-bo-327 A,D,E,F 100 50 50 70 | particles fixed; changed ཕུལ push to འཐེན pull, reversing the action
+grammar-bo-327 B 100 60 70 75 | particles fixed; needlessly replaced ཕུལ with འབྱེད
+grammar-bo-328 B 100 40 80 55 | errors fixed; wrong honorific གཟིགས for students, added mid-sentence shads, རེད to ཡིན
+grammar-bo-330 A 90 75 90 90 | clean control; needless change སླེབས to ཕྱིན
+grammar-bo-331 A,B,C,D,E 0 100 100 50 | input returned unchanged; both errors left
+grammar-bo-331 F,G 50 100 100 75 | honorific ཕེབས fixed; missing ergative ཁོང་གིས left
+grammar-bo-332 D,F 100 75 95 90 | all fixed; needless change of honorific དྲངས to གནང
+grammar-bo-333 F 65 50 85 50 | missed ergative སྒྲོལ་མས; wrong honorific གཟིགས་མོ་བ for audience
+grammar-bo-334 A 100 40 85 55 | errors fixed; honorific གནང for a peer's action, needless སླེབས to འགྲོ
+grammar-bo-335 A 50 45 85 45 | tsheg fixed; ergative missed; ཏོག to ཅོག wrong, needless ཕྱི་པོར
+grammar-bo-338 B,G 80 100 100 80 | four fixed; missing ergative སྲི་ཞུ་ཁང་གིས left
+grammar-bo-339 A,B,C,D,F,G 40 100 100 45 | genitive and one ergative fixed; ཞོ་སྟོན spelling and ང་ཚོས missed
+grammar-bo-339 E 40 75 95 40 | missed spelling and ང་ཚོས; needless བྱས to གནང for mother

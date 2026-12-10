@@ -97,7 +97,7 @@ class ProfileRepositoryImpl @Inject constructor(
     /** Mirrors the account's preferences into this device's settings (they act as the cache). */
     private fun applyOnDevice(prefs: WritingPreferences) {
         prefs.autoCheck?.let { on ->
-            if (overlayPreferences.read().checkWhileTyping != on) overlayPreferences.update { it.copy(checkWhileTyping = on) }
+            if (overlayPreferences.read().checkWhileTyping != on || !overlayPreferences.checkWhileTypingChosen) overlayPreferences.setCheckWhileTyping(on)
         }
         appLanguageFor(prefs.interfaceLanguage)?.let { lang ->
             // Takes effect the next time the screen is recreated; no restart in the middle of use.

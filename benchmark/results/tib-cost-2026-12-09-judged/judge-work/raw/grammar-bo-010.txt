@@ -1,0 +1,21 @@
+grammar-bo-182 C,W 100 50 90 60 | fixed genitive but added wrong ergative ཚོས on a non-action adjective clause
+grammar-bo-182 Z,AA 100 70 90 85 | fixed genitive; needless honorific ལས་ཀ to ཕྱག་ལས
+grammar-bo-182 AF,AN 100 30 75 55 | fixed genitive; added wrong ergative, ཕྱག་ལས, and རེད to ཆེ; several needless changes
+grammar-bo-186 C,J,Y 0 100 100 30 | input returned unchanged; both errors left
+grammar-bo-186 E,H 50 100 100 60 | fixed ཡི་གེ spelling; missing ergative ཨ་མས left
+grammar-bo-186 I,Z 95 85 100 95 | both fixed; ཡིག་ཅིག is a valid alternative for letter with correct ཅིག after ག
+grammar-bo-186 M,S,AC,AI 50 75 90 50 | ergative fixed; spelling changed to wrong ཡིག་གི, still misspelled
+grammar-bo-188 K,Z,AL,AM 100 20 30 40 | fixed ergative but changed ཚལ vegetables to ཚོགས, meaning changed
+grammar-bo-189 A,M,AB,AU 100 60 80 75 | tsheg fixed; needlessly changed volitional ཡིན to ཡོད, weaker first-person future
+grammar-bo-189 I,AQ 25 90 85 40 | tsheg inserted but misspelled as ཟས་ཁང instead of ཟ་ཁང
+grammar-bo-191 C,G,AQ,AR 25 90 90 40 | split into wrong spelling ཡིག་གེ; error not properly fixed
+grammar-bo-191 N,R,V,AE,AO,AV 85 80 95 85 | replaced with ཡིག, a valid word for letter, but a different word than ཡི་གེ
+grammar-bo-193 H,AS 100 65 90 85 | both fixed; needless change ཁ་ལག to ཟས
+grammar-bo-193 J,S,AB 50 100 100 60 | connective fixed; missing ergative ཁོ་མོས left
+grammar-bo-193 AT,AU 50 30 40 45 | ergative fixed; verb changed to བཟུང held, connective unfixed, shad inserted mid-sentence
+grammar-bo-195 D,AL 100 65 90 85 | ergative fixed; needless honorific verb སྤྲད to གནང
+grammar-bo-195 I,AK 100 55 85 70 | ergative fixed; ending changed to སྤྲད་གནང, dropping བྱུང
+grammar-bo-195 Q,AD,AF,AM 100 35 70 50 | ergative fixed; humble ཕུལ wrongly used for them giving to us
+grammar-bo-199 J,AB,AC,AL 100 60 80 75 | tsheg fixed; needlessly changed volitional ཡིན to ཡོད
+grammar-bo-200 C,E,I,L,N,O,S,T,AB,AC,AF,AK,AS,AV 100 75 95 90 | la-don fixed; needless honorific བཞུགས for mother, plausible but unasked
+grammar-bo-200 AR,AW 100 55 85 75 | la-don fixed; needless honorific བཞུགས and dropped final རེད

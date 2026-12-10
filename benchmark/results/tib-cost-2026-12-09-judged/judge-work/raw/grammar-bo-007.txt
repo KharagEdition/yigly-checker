@@ -1,0 +1,14 @@
+grammar-bo-121 J,Y 90 75 95 95 | clean control: needless change ཆེ་པོ to ཆེན་པོ, still valid Tibetan
+grammar-bo-123 A,C,E,H,J,K,R,U,Z,AQ,AR 50 100 100 70 | added final shad but missed ergative ཚེ་རིང་གིས
+grammar-bo-123 B,D,F,G,I,P,S,X,AA,AC,AE,AF,AH,AI,AL,AM,AN,AP,AS,AT,AU,AV 100 85 100 95 | both fixed; needless but valid ཞོགས་པར
+grammar-bo-124 X 0 100 100 60 | input returned unchanged; honorific ཕུལ་བ not fixed
+grammar-bo-126 E,H 60 70 95 75 | dropped la-don particle instead of correcting it to དུ
+grammar-bo-130 AD,AR 0 0 25 40 | changed books དཔེ་ཆ into lotus པད་མ; meaning changed
+grammar-bo-134 I,L 0 20 20 20 | garbled ལོགས་རར, dropped ལ; New Year meaning lost
+grammar-bo-134 J,U,AA,AR 100 60 70 80 | tsheg fixed but changed ཡིན to ཡོད, shifting tense/aspect
+grammar-bo-136 F,U,V,X,Y,AV 85 85 95 85 | genitive fixed; ཕྲུག short form instead of ཕྲུ་གུ, acceptable but less natural
+grammar-bo-136 Z,AF 40 0 10 20 | genitive fixed but child/age turned into ཕ་རོལ, ལོ dropped; meaning broken
+grammar-bo-138 A,D 50 90 80 55 | tsheg fixed but final ཏོ made ཏེ, sentence left hanging
+grammar-bo-139 A,P,AK,AV 80 75 90 75 | ergative fixed; ཡིག་ཅིག instead of ཡི་གེ་ཞིག, valid but needless change
+grammar-bo-139 B,W 50 85 90 55 | ergative fixed; ཡིག་གེ is a misspelling of ཡི་གེ
+grammar-bo-139 K,AE,AL,AQ 60 60 70 85 | ergative fixed; letter changed to document ཡིག་ཆ, word swap

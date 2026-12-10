@@ -242,6 +242,8 @@ export interface WordUsage {
   tibetanSyllableWeight?: number;
   /** Free plan: the shared daily allowance for Rewrite, Translate and Write. */
   extras?: { used: number; limit: number; remaining: number; isExceeded: boolean };
+  /** Plans with unlimited words (Premium): AI is paused (rules only) while `limited`, back at `resetAt`. */
+  fairUse?: { limited: boolean; windowHours: number; resetAt: string | null };
 }
 
 // --------------------------------------------
@@ -271,10 +273,39 @@ export interface DocumentInput {
   richContent?: string;
 }
 
+/**
+ * The new plans' meters (GET /v1/user/quota `allowance`), present only while the server's
+ * NEW_PLANS_ENABLED is on. Users see words, syllables and pages, never units.
+ */
+export interface Allowance {
+  plan: Plan;
+  /** true: one allowance for both languages ("or"); false: each language has its own ("and"). */
+  shared: boolean;
+  /** The fullest counter, 0–100. */
+  usedPercent: number;
+  left: { englishWords: number; tibetanSyllables: number; a4Pages: { english: number; tibetan: number } };
+  /** Each meter, with what it is worth in English words / Tibetan syllables (never show `units`). */
+  counters?: AllowanceCounter[];
+}
+
+/** One of the allowance's meters (backend domain/allowance.ts). */
+export interface AllowanceCounter {
+  id: string;
+  language: "en" | "bo" | "all";
+  period: "day" | "month";
+  unit: "words" | "syllables" | "counted-words" | "units";
+  used: number;
+  limit: number;
+  left: number;
+  resetAt: string;
+  approxLeft: { englishWords?: number; tibetanSyllables?: number; a4Pages: { english?: number; tibetan?: number } };
+}
+
 export interface QuotaResponse {
   plan?: Plan;
   unlimited?: boolean;
   words?: WordUsage;
+  allowance?: Allowance;
   /** Legacy fields (servers before the switch to words). */
   tier: "free" | "paid";
   used: {

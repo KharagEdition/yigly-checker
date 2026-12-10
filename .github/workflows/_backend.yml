@@ -1,0 +1,100 @@
+name: Release backend
+
+# Called by release.yml, never run on its own. Builds the Docker image, boot-tests the pushed image
+# with the app's real Heroku config, releases it and smoke-tests /health. The backend's typecheck,
+# lint and unit tests ran in the PR Gate on the develop → main pull request, so this job does not run
+# them again; the deploy guard, the boot test and the smoke test stay because they need production.
+# A commit that leaves the Docker image unchanged builds an identical digest; the release step is then
+# a no-op and the smoke test re-checks the live app.
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  HEROKU_APP: ${{ vars.HEROKU_APP_NAME }}
+  IMAGE: registry.heroku.com/${{ vars.HEROKU_APP_NAME }}/web
+  # docker/build-push-action stores a ".dockerbuild" build record as a workflow artifact on every
+  # build (48 of them piled up). Nothing reads them, so do not create them.
+  DOCKER_BUILD_RECORD_UPLOAD: "false"
+  DOCKER_BUILD_SUMMARY: "false"
+
+jobs:
+  deploy:
+    name: Build & Deploy → Heroku
+    # Belt and braces with release.yml's guard: production deploys only ever run from main (audit CI-2).
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    # One backend deploy at a time, never cancelled mid-release. GitHub keeps only the newest
+    # pending run, and release.yml compares with the last release tag, so the newest run ships
+    # everything an older, replaced run would have.
+    concurrency:
+      group: backend-deploy
+      cancel-in-progress: false
+    env:
+      HEROKU_API_KEY: ${{ secrets.HEROKU_API_KEY }}
+
+    steps:
+      - name: Check GitHub settings
+        run: |
+          [ -n "$HEROKU_APP" ] || { echo "::error::Repository variable HEROKU_APP_NAME is not set"; exit 1; }
+          [ -n "$HEROKU_API_KEY" ] || { echo "::error::Secret HEROKU_API_KEY is not set"; exit 1; }
+
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+
+      # Fails before anything is built or changed if the app or its config vars aren't ready.
+      - name: Preflight (Heroku app & config vars)
+        run: bash .github/scripts/heroku.sh preflight
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+
+      - name: Log in to Heroku Container Registry
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
+        with:
+          registry: registry.heroku.com
+          username: _
+          password: ${{ secrets.HEROKU_API_KEY }}
+
+      # Heroku's registry only accepts Docker v2 schema 2 manifests:
+      # no OCI media types, no provenance/SBOM attestations, single platform.
+      - name: Build and push image
+        id: build
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+        with:
+          context: ./backend
+          platforms: linux/amd64
+          tags: ${{ env.IMAGE }}
+          outputs: type=registry,oci-mediatypes=false
+          provenance: false
+          sbom: false
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,mode=max,scope=backend
+
+      - name: Resolve image ID
+        id: image
+        env:
+          IMAGE_REF: ${{ env.IMAGE }}@${{ steps.build.outputs.digest }}
+        run: echo "id=$(bash .github/scripts/heroku.sh image-id)" >> "$GITHUB_OUTPUT"
+
+      # Runs the pushed image on the runner with the app's real Heroku config vars,
+      # so a bad config or credential fails here instead of taking production down.
+      - name: Boot test with production config
+        env:
+          IMAGE_REF: ${{ env.IMAGE }}@${{ steps.build.outputs.digest }}
+        run: bash .github/scripts/heroku.sh boot-test
+
+      - name: Release on Heroku
+        env:
+          IMAGE_ID: ${{ steps.image.outputs.id }}
+        run: bash .github/scripts/heroku.sh release
+
+      # Cost guardrail: exactly one Eco web dyno.
+      - name: Ensure web dyno is 1 × Eco
+        run: bash .github/scripts/heroku.sh ensure-eco
+
+      - name: Smoke test /health
+        run: bash .github/scripts/heroku.sh smoke-test

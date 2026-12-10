@@ -242,6 +242,14 @@ fun Plan.displayName(): String = when (this) {
     Plan.PREMIUM -> "Premium"
 }
 
+/**
+ * A number in the new plans' meter: Tibetan digits without grouping in Tibetan ("3800" -> "༣༨༠༠"),
+ * grouped Western digits otherwise ("3,800").
+ */
+fun allowanceCount(n: Int, locale: Locale): String =
+    if (locale.language == "bo") n.toString().map { if (it in '0'..'9') '༠' + (it - '0') else it }.joinToString("")
+    else formatCount(n)
+
 /** "2000" -> "2,000". */
 fun formatCount(n: Int, locale: Locale = Locale.US): String = String.format(locale, "%,d", n)
 
