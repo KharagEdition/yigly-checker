@@ -219,8 +219,36 @@ class NumberPadTest {
         }
     }
 
+    /**
+     * The owner's rule: a number or date pad opens on ༡༢༣ when the keyboard is Tibetan ("Open with:
+     * Tibetan"), on 123 when it is English; a PIN or phone pad opens on 123 whatever the keyboard.
+     */
     @Test
-    fun thePadOpensOnAsciiDigitsAndTheKeySwitchesToTibetanAndBack() {
+    fun numberAndDatePadsOpenOnTibetanDigitsOnATibetanKeyboardOnly() {
+        for (kind in NumberPadKind.entries) {
+            val pad = NumberPad(kind)
+            val tibetanField = kind == NumberPadKind.NUMBER || kind == NumberPadKind.DATETIME
+            assertEquals(kind.name, tibetanField, pad.opensOnTibetanDigits(keyboardIsTibetan = true))
+            assertFalse(kind.name, pad.opensOnTibetanDigits(keyboardIsTibetan = false))
+        }
+        // As the pad opens on a Tibetan keyboard: Tibetan digits, and the key offers 123.
+        val number = NumberPad(NumberPadKind.NUMBER)
+        val opened = texts(NumberPadLayout.rows(number, true, number.opensOnTibetanDigits(true), "done"))
+        assertEquals(listOf("༡", "༢", "༣", "⌫"), opened[0])
+        assertEquals(listOf("toggle:123", "༠", "", "⏎"), opened[3])
+        // On an English keyboard: ASCII digits and no key.
+        val english = texts(NumberPadLayout.rows(number, false, number.opensOnTibetanDigits(false), "done"))
+        assertEquals(listOf("1", "2", "3", "⌫"), english[0])
+        assertEquals(listOf("", "0", "", "⏎"), english[3])
+        // A PIN on a Tibetan keyboard: ASCII digits and no key.
+        val pin = NumberPad(NumberPadKind.PIN)
+        val pinRows = texts(NumberPadLayout.rows(pin, true, pin.opensOnTibetanDigits(true), "done"))
+        assertEquals(listOf("1", "2", "3", "⌫"), pinRows[0])
+        assertEquals(listOf("", "0", "", "⏎"), pinRows[3])
+    }
+
+    @Test
+    fun theDigitKeySwitchesBetweenAsciiAndTibetanDigits() {
         val ascii = pad(InputType.TYPE_CLASS_NUMBER, tibetanKeyboard = true, tibetanDigits = false)
         assertEquals(listOf("1", "2", "3", "⌫"), ascii[0])
         assertEquals(listOf("toggle:༡༢༣", "0", "", "⏎"), ascii[3])
@@ -376,8 +404,10 @@ class NumberPadTest {
             "_comment",
             "The number pad for number, PIN, phone and date fields. 'pads': one entry per case, with the field " +
                 "(kind: number | pin | phone | datetime; signed and decimal only matter for number), whether the keyboard's " +
-                "language is Tibetan (keyboardTibetan) and whether the user switched the pad to Tibetan digits " +
-                "(tibetanDigitsChosen), then what must follow: showsDigitToggle, typesTibetanDigits and the key rows, " +
+                "language is Tibetan (keyboardTibetan) and whether Tibetan digits are the ones chosen now " +
+                "(tibetanDigitsChosen), then what must follow: defaultTibetan (the value tibetanDigitsChosen starts " +
+                "with when such a field opens: true only for number and datetime on a Tibetan keyboard; the 123 / ༡༢༣ " +
+                "key flips it for that field), showsDigitToggle, typesTibetanDigits and the key rows, " +
                 "in layout.json's key format (label, action, text, width in tenths of the row, style) plus action " +
                 "'toggleDigits' (the 123 / ༡༢༣ key; its label names the digits it switches to) and action 'none' with " +
                 "style 'spacer' (an empty slot: nothing drawn, nothing pressed). Return label 'return'. " +
@@ -400,6 +430,7 @@ class NumberPadTest {
             o.addProperty("decimal", pad.decimal)
             o.addProperty("keyboardTibetan", tibetanKeyboard)
             o.addProperty("tibetanDigitsChosen", chosen)
+            o.addProperty("defaultTibetan", pad.opensOnTibetanDigits(tibetanKeyboard))
             o.addProperty("showsDigitToggle", pad.showsDigitToggle(tibetanKeyboard))
             o.addProperty("typesTibetanDigits", pad.typesTibetanDigits(tibetanKeyboard, chosen))
             o.add("rows", describe(NumberPadLayout.rows(pad, tibetanKeyboard, chosen, "return")))

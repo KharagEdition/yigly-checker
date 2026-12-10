@@ -134,7 +134,11 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
      * date fields), or null. Set by the service for each field with [fieldStarted].
      */
     var numberPad by mutableStateOf<NumberPad?>(null); private set
-    /** The user switched the pad to ༡༢༣. Kept for the field only: every new field opens on 123. */
+    /**
+     * The pad shows ༡༢༣. Each new field opens on Tibetan digits when the keyboard is Tibetan and the
+     * field allows them ([NumberPad.opensOnTibetanDigits]); the pad's 123 ⇄ ༡༢༣ key changes it for
+     * that field only.
+     */
     var padTibetanDigits by mutableStateOf(false); private set
 
     /**
@@ -142,7 +146,9 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
      * re-focusing it), which keeps the digits the user chose.
      */
     fun fieldStarted(pad: NumberPad?, restarting: Boolean) {
-        if (!restarting || pad != numberPad) padTibetanDigits = false
+        if (!restarting || pad != numberPad) {
+            padTibetanDigits = pad?.opensOnTibetanDigits(engine.script == TypingEngine.Script.TIBETAN) ?: false
+        }
         if (pad != numberPad) {
             // The keys under a key preview are being replaced.
             press.cancel()

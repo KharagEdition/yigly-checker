@@ -1,5 +1,5 @@
 {
-  "_comment": "The number pad for number, PIN, phone and date fields. 'pads': one entry per case, with the field (kind: number | pin | phone | datetime; signed and decimal only matter for number), whether the keyboard's language is Tibetan (keyboardTibetan) and whether the user switched the pad to Tibetan digits (tibetanDigitsChosen), then what must follow: showsDigitToggle, typesTibetanDigits and the key rows, in layout.json's key format (label, action, text, width in tenths of the row, style) plus action 'toggleDigits' (the 123 / ༡༢༣ key; its label names the digits it switches to) and action 'none' with style 'spacer' (an empty slot: nothing drawn, nothing pressed). Return label 'return'. 'androidInputTypes' is Android only: EditorInfo.inputType → the pad (null = the usual keyboard).",
+  "_comment": "The number pad for number, PIN, phone and date fields. 'pads': one entry per case, with the field (kind: number | pin | phone | datetime; signed and decimal only matter for number), whether the keyboard's language is Tibetan (keyboardTibetan) and whether Tibetan digits are the ones chosen now (tibetanDigitsChosen), then what must follow: defaultTibetan (the value tibetanDigitsChosen starts with when such a field opens: true only for number and datetime on a Tibetan keyboard; the 123 / ༡༢༣ key flips it for that field), showsDigitToggle, typesTibetanDigits and the key rows, in layout.json's key format (label, action, text, width in tenths of the row, style) plus action 'toggleDigits' (the 123 / ༡༢༣ key; its label names the digits it switches to) and action 'none' with style 'spacer' (an empty slot: nothing drawn, nothing pressed). Return label 'return'. 'androidInputTypes' is Android only: EditorInfo.inputType → the pad (null = the usual keyboard).",
   "pads": [
     {
       "kind": "number",
@@ -7,6 +7,7 @@
       "decimal": false,
       "keyboardTibetan": false,
       "tibetanDigitsChosen": false,
+      "defaultTibetan": false,
       "showsDigitToggle": false,
       "typesTibetanDigits": false,
       "rows": [
@@ -132,6 +133,7 @@
       "decimal": false,
       "keyboardTibetan": true,
       "tibetanDigitsChosen": false,
+      "defaultTibetan": true,
       "showsDigitToggle": true,
       "typesTibetanDigits": false,
       "rows": [
@@ -257,6 +259,7 @@
       "decimal": false,
       "keyboardTibetan": true,
       "tibetanDigitsChosen": true,
+      "defaultTibetan": true,
       "showsDigitToggle": true,
       "typesTibetanDigits": true,
       "rows": [
@@ -382,6 +385,7 @@
       "decimal": false,
       "keyboardTibetan": false,
       "tibetanDigitsChosen": false,
+      "defaultTibetan": false,
       "showsDigitToggle": false,
       "typesTibetanDigits": false,
       "rows": [
@@ -508,6 +512,7 @@
       "decimal": false,
       "keyboardTibetan": true,
       "tibetanDigitsChosen": false,
+      "defaultTibetan": true,
       "showsDigitToggle": true,
       "typesTibetanDigits": false,
       "rows": [
@@ -634,6 +639,7 @@
       "decimal": false,
       "keyboardTibetan": true,
       "tibetanDigitsChosen": true,
+      "defaultTibetan": true,
       "showsDigitToggle": true,
       "typesTibetanDigits": true,
       "rows": [
@@ -760,6 +766,7 @@
       "decimal": true,
       "keyboardTibetan": false,
       "tibetanDigitsChosen": false,
+      "defaultTibetan": false,
       "showsDigitToggle": false,
       "typesTibetanDigits": false,
       "rows": [
@@ -886,6 +893,7 @@
       "decimal": true,
       "keyboardTibetan": true,
       "tibetanDigitsChosen": false,
+      "defaultTibetan": true,
       "showsDigitToggle": true,
       "typesTibetanDigits": false,
       "rows": [
@@ -1012,6 +1020,7 @@
       "decimal": true,
       "keyboardTibetan": true,
       "tibetanDigitsChosen": true,
+      "defaultTibetan": true,
       "showsDigitToggle": true,
       "typesTibetanDigits": true,
       "rows": [
@@ -1138,6 +1147,7 @@
       "decimal": true,
       "keyboardTibetan": false,
       "tibetanDigitsChosen": false,
+      "defaultTibetan": false,
       "showsDigitToggle": false,
       "typesTibetanDigits": false,
       "rows": [
@@ -1265,6 +1275,7 @@
       "decimal": true,
       "keyboardTibetan": true,
       "tibetanDigitsChosen": false,
+      "defaultTibetan": true,
       "showsDigitToggle": true,
       "typesTibetanDigits": false,
       "rows": [
@@ -1392,6 +1403,7 @@
       "decimal": true,
       "keyboardTibetan": true,
       "tibetanDigitsChosen": true,
+      "defaultTibetan": true,
       "showsDigitToggle": true,
       "typesTibetanDigits": true,
       "rows": [
@@ -1519,6 +1531,7 @@
       "decimal": false,
       "keyboardTibetan": false,
       "tibetanDigitsChosen": false,
+      "defaultTibetan": false,
       "showsDigitToggle": false,
       "typesTibetanDigits": false,
       "rows": [
@@ -1644,6 +1657,7 @@
       "decimal": false,
       "keyboardTibetan": true,
       "tibetanDigitsChosen": false,
+      "defaultTibetan": false,
       "showsDigitToggle": false,
       "typesTibetanDigits": false,
       "rows": [
@@ -1769,6 +1783,7 @@
       "decimal": false,
       "keyboardTibetan": true,
       "tibetanDigitsChosen": true,
+      "defaultTibetan": false,
       "showsDigitToggle": false,
       "typesTibetanDigits": false,
       "rows": [
@@ -1894,6 +1909,7 @@
       "decimal": false,
       "keyboardTibetan": false,
       "tibetanDigitsChosen": false,
+      "defaultTibetan": false,
       "showsDigitToggle": false,
       "typesTibetanDigits": false,
       "rows": [
@@ -2037,6 +2053,7 @@
       "decimal": false,
       "keyboardTibetan": true,
       "tibetanDigitsChosen": false,
+      "defaultTibetan": false,
       "showsDigitToggle": false,
       "typesTibetanDigits": false,
       "rows": [
@@ -2180,6 +2197,7 @@
       "decimal": false,
       "keyboardTibetan": true,
       "tibetanDigitsChosen": true,
+      "defaultTibetan": false,
       "showsDigitToggle": false,
       "typesTibetanDigits": false,
       "rows": [
@@ -2323,6 +2341,7 @@
       "decimal": false,
       "keyboardTibetan": false,
       "tibetanDigitsChosen": false,
+      "defaultTibetan": false,
       "showsDigitToggle": false,
       "typesTibetanDigits": false,
       "rows": [
@@ -2464,6 +2483,7 @@
       "decimal": false,
       "keyboardTibetan": true,
       "tibetanDigitsChosen": false,
+      "defaultTibetan": true,
       "showsDigitToggle": true,
       "typesTibetanDigits": false,
       "rows": [
@@ -2605,6 +2625,7 @@
       "decimal": false,
       "keyboardTibetan": true,
       "tibetanDigitsChosen": true,
+      "defaultTibetan": true,
       "showsDigitToggle": true,
       "typesTibetanDigits": true,
       "rows": [

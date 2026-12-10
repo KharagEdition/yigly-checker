@@ -52,14 +52,16 @@ cd Android/YiglyChecker && ./gradlew :app:testDebugUnitTest --tests "com.kharage
 - `number-pad.json` is generated from the Kotlin pad (`NumberPadTest` with `YIGLY_WRITE_FIXTURES=1`).
   `pads` is a list of cases. Each case gives the field (`kind`: `number`, `pin`, `phone` or
   `datetime`; `signed` and `decimal`, which only matter for `number`), the keyboard's language
-  (`keyboardTibetan`) and the user's choice (`tibetanDigitsChosen`), then what must follow:
-  `showsDigitToggle`, `typesTibetanDigits` and `rows`. A row is a list of keys in `layout.json`'s
+  (`keyboardTibetan`) and the digits chosen now (`tibetanDigitsChosen`), then what must follow:
+  `defaultTibetan` (what `tibetanDigitsChosen` starts as when such a field opens: true only for
+  `number` and `datetime` on a Tibetan keyboard, i.e. "Open with: Tibetan"; the toggle key flips
+  it for that field), `showsDigitToggle`, `typesTibetanDigits` and `rows`. A row is a list of keys in `layout.json`'s
   format (`label`, `action`, `text` for a text key, `width` in tenths of the row, `style`), with two
   additions: action `toggleDigits` (the 123 ⇄ ༡༢༣ key; its label names the digits it switches to)
   and action `none` with style `spacer` (an empty slot: nothing drawn, nothing pressed, it keeps
   the digits in their columns). The return label is `return`. The rule the cases encode: Tibetan
-  digits only on a Tibetan keyboard, only in number and date fields, and only after the user chose
-  them; PIN and phone fields always type ASCII digits and have no toggle. `androidInputTypes` is
+  digits only on a Tibetan keyboard and only in number and date fields, where the pad opens on them
+  and the key switches to 123; PIN and phone fields always type ASCII digits and have no toggle. `androidInputTypes` is
   Android only (`EditorInfo.inputType` → field, `null` = the usual keyboard); iOS maps its own
   keyboard types to the same four kinds.
 - Expected English results come from the real dictionary; if the dictionary is rebuilt

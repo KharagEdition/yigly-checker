@@ -26,9 +26,12 @@ enum class NumberPadKind(val raw: String) {
  *
  * Tibetan digits (༠–༩): offered, through a key that switches between 123 and ༡༢༣, only when the
  * keyboard's language is Tibetan and only in number and date fields. PIN and phone fields always
- * type ASCII digits and have no such key: banking apps and diallers accept nothing else. The pad
- * opens on ASCII digits in every field, because most number fields filter out any other digit and
- * a pad whose keys type nothing looks broken; ༡༢༣ is one tap away where the field takes them.
+ * type ASCII digits and have no such key: banking apps and diallers accept nothing else.
+ *
+ * Which digits a number or date pad opens on (the owner's decision, 2026-12-10): Tibetan when the
+ * keyboard's language is Tibetan ("Open with: Tibetan" in the keyboard settings, which is also the
+ * script last used), with 123 on the key; ASCII otherwise. The key's choice lasts for that field.
+ * A standard Android number field drops any digit that is not ASCII, so there the user taps 123.
  */
 data class NumberPad(
     val kind: NumberPadKind,
@@ -44,7 +47,13 @@ data class NumberPad(
     /** The 123 ⇄ ༡༢༣ key shows: the field allows Tibetan digits and the keyboard's language is Tibetan. */
     fun showsDigitToggle(keyboardIsTibetan: Boolean): Boolean = allowsTibetanDigits && keyboardIsTibetan
 
-    /** The digits the pad types now: Tibetan only where the key shows and the user chose them. */
+    /**
+     * The pad opens on Tibetan digits: a number or date field on a Tibetan keyboard. Never a PIN or
+     * phone field, and never an English keyboard.
+     */
+    fun opensOnTibetanDigits(keyboardIsTibetan: Boolean): Boolean = showsDigitToggle(keyboardIsTibetan)
+
+    /** The digits the pad types now: Tibetan only where the key shows and they are the ones chosen. */
     fun typesTibetanDigits(keyboardIsTibetan: Boolean, chosen: Boolean): Boolean =
         chosen && showsDigitToggle(keyboardIsTibetan)
 
