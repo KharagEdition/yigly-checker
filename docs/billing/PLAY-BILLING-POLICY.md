@@ -62,6 +62,10 @@ and a billing fee in the US, UK and EEA; auto-renewing subscriptions are 10% in 
 India still shows the older structure (15% for most developers on subscriptions). Tashi should read the
 current numbers in Play Console before setting prices.
 
+> **Superseded 2026-12-09:** Premium is sold on the website, not through the stores, and the store
+> billing code stays merged but switched off. See [`PAYMENTS-PLAN.md`](PAYMENTS-PLAN.md). The research on
+> this page still applies if store billing is turned on later.
+
 ## 4. Decision for Yigly
 
 | Question | Decision | Why |

@@ -1,0 +1,15 @@
+grammar-bo-481 A,B,D 100 80 95 90 | all fixed; needless honorific བཤད→གསུངས for doctor
+grammar-bo-481 C 70 100 100 75 | two fixed; honorific ལྟ→མཇལ missed
+grammar-bo-482 A 100 50 80 75 | both fixed; needless honorifics གཟིགས and གསུངས for ཁྱོད colleague shift register
+grammar-bo-483 A,C 95 90 100 95 | all fixed; ཁྲོམ་ར shortened to ཁྲོམ, valid word but needless drop
+grammar-bo-483 B 90 80 90 85 | fixed; added la-don ཁྲོམ་རར changes construction needlessly
+grammar-bo-485 A 70 100 100 75 | genitive and connective fixed; missing ergative འགོ་ཁྲིད་ཀྱིས left
+grammar-bo-487 B 100 85 100 95 | all fixed; extra honorific བསྣམས་ཕེབས, consistent but unasked
+grammar-bo-488 A 60 80 95 70 | genitive fixed; ergative missed; needless གཏོང→གནང
+grammar-bo-488 B,C,D 60 100 100 75 | genitive fixed; missing ergative ཁྱེད་རང་གིས left
+grammar-bo-492 C 100 45 80 75 | all fixed; several needless honorifics; སྤྲད→བཤད changes meaning of reading to her
+grammar-bo-498 A 100 85 100 95 | all fixed; ཚོ་ལ valid; needless བཤད→གསུངས for teachers
+grammar-bo-498 B,C 75 100 100 75 | three fixed (ཚོ་ལ valid); missing ergative ཁྱེད་རང་གིས left
+grammar-bo-498 D 75 100 100 75 | three fixed; missing ergative ཁྱེད་རང་གིས left
+grammar-bo-499 B 100 55 90 70 | all fixed via added ཀྱི་ཡོད; introduced misspelling ཐར་མོ for ཐེར་མོ
+grammar-bo-499 D 100 85 100 95 | all fixed; concessive fixed by needlessly adding ཀྱི་ཡོད

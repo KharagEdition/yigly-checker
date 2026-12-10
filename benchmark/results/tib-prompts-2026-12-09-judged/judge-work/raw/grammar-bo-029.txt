@@ -1,0 +1,27 @@
+grammar-bo-561 D 100 85 100 95 | all 5 fixed; needless ཟས to བཟས change
+grammar-bo-562 A,B,C,E,F,G 85 100 100 85 | missing ergative རེ་རེས not fixed; rest clean
+grammar-bo-562 D 85 80 100 85 | missed རེ་རེས; needless ergative added to མི་མང་ཚོས
+grammar-bo-564 B 100 50 70 70 | all fixed, but cooked ཚོས replaced by དེ་ཚོ, dropping the verb
+grammar-bo-564 F 100 65 90 90 | all fixed; reworded ཚོས to དེ་ཚོ་བཙོས, needless change
+grammar-bo-564 G 100 70 90 90 | all fixed; reworded ཚོས to ཚོ་བཙོས, needless change
+grammar-bo-565 A,B,C,D,E,G 75 100 100 75 | missed དགོངས spelling and missing ergative ཀྱིས
+grammar-bo-565 F 85 75 100 85 | missed དགོངས spelling; added ཟེར་བ་རེད needlessly
+grammar-bo-567 A,B,C,D,E,F,G 80 100 100 80 | missing ergative ཕ་མ་ཚོས not fixed
+grammar-bo-570 A,B,C,D,E,F,G 85 100 100 85 | honorific ཉལ to གཟིམས not fixed
+grammar-bo-571 C 100 70 85 80 | all fixed; added ཡང after མི་སྒྲིལ་ན, shifts wish to concessive
+grammar-bo-572 A 75 60 95 70 | missed ཁོས; made own action honorific བྱེད to གནང
+grammar-bo-572 B,C 75 100 100 80 | missing ergative ཁོས not fixed
+grammar-bo-572 E 100 60 95 75 | all fixed; introduced wrong honorific གནང for own action
+grammar-bo-573 B 100 55 95 75 | all fixed; needless honorifics གཟིམ་ཁྲི for patients, གསུངས for villager
+grammar-bo-575 B 70 45 75 55 | missed two ergatives; ཁང་པ wrongly changed to གཟིམ་ཤག
+grammar-bo-575 D,F 85 100 100 85 | missing ergative ཚང་མས not fixed
+grammar-bo-576 A,D 70 100 100 70 | missed honorific ཕེབས and ergative མི་ཚོས
+grammar-bo-576 B,C,E,G 55 90 100 60 | missed ཕེབས, གསུངས, ergative མི་ཚོས; ཅེས changed to ཞེས
+grammar-bo-576 F 70 60 95 60 | missed ཕེབས and ཚོས; de-honorified king's བཞེས to གྱོན
+grammar-bo-577 A,D,E,G 55 75 85 70 | missed ergative གྱིས; ཁེབཟང made ཁེ་ཕན, a different word
+grammar-bo-577 C 85 75 85 85 | ཁེབཟང turned into ཁེ་ཕན instead of ཁེ་བཟང; rest fixed
+grammar-bo-577 F 55 65 85 70 | missed གྱིས; ཁེ་ཕན word swap; added གནང needlessly
+grammar-bo-578 B 100 80 100 90 | all fixed; needless stem change བརྒྱབ to རྒྱག
+grammar-bo-579 A 80 90 100 80 | missed honorific གསུངས; added optional ergative ཁོ་མོས
+grammar-bo-579 B,C,D,F,G 80 100 100 80 | honorific ཟེར to གསུངས not fixed
+grammar-bo-579 E 80 85 100 80 | missed གསུངས; needless closing change གུས་པོ to གུས་པས

@@ -1,5 +1,6 @@
 import type { Plan, PlanLimits } from '../domain/plans';
 import type { FairUseLimits } from '../domain/fair-use';
+import type { StoredAllowance } from '../domain/allowance';
 /**
  * Centralized application configuration schema.
  *
@@ -25,6 +26,10 @@ export interface AppConfig {
 
   // Word limits per plan (user-facing). Missing fields fall back to domain/plans.ts defaults.
   wordLimits?: Partial<Record<Plan, Partial<Omit<PlanLimits, 'fairUse'>> & { fairUse?: Partial<FairUseLimits> }>>;
+
+  // The new plans' allowance (domain/allowance.ts), used while NEW_PLANS_ENABLED is on. Missing fields
+  // fall back to its defaults.
+  allowance?: StoredAllowance;
 
   // Version (for cache invalidation)
   version: number;

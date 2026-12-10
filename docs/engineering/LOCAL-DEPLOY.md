@@ -3,7 +3,8 @@
 Normal path: merge a PR to `main` and the workflows in `.github/workflows/` deploy it
 (see [`.github/README.md`](../../.github/README.md)). When GitHub Actions cannot run (billing block:
 "recent account payments have failed or your spending limit needs to be increased") or a fix must go
-out now, deploy the **backend and website** from a PC with the scripts below.
+out now, deploy the **backend and website** from a PC with the scripts below, and build a signed
+Android bundle to upload in Play Console ([Android](#android-signed-bundle-uploaded-by-hand)).
 
 ## Rules
 
@@ -53,6 +54,42 @@ one new English and one new Tibetan check in the web app, both answered by OpenR
 no `refused our account` line in the Heroku logs. After a change to models, hosts, keys or AI
 libraries, also [check every chain model](AI-PROVIDER-MONITORING.md#check-every-chain-model).
 
+## Android (signed bundle, uploaded by hand)
+
+`deploy-android.ps1` builds the same signed release bundle the Release workflow builds (unit tests + `bundleRelease`,
+`versionName` = `1.<code>`), checks it is signed with Play's upload key (`PLAY_UPLOAD_KEY_SHA1`
+repository variable), and puts `yigly-1.<code>-release.aab` + `mapping.txt` in
+`%USERPROFILE%\Downloads\yigly-1.<code>\`. A person then uploads it in Play Console: **Test and
+release > Testing > Internal testing > Create new release**, add the `.aab`, **Next > Save and
+publish**; then **App bundle explorer** > that version > upload `mapping.txt`.
+
+One-time setup on the PC (the user does this; never paste the password or key into chat):
+
+1. Get the upload keystore (`yigly_checker.jks`, alias `key0`) from the team that holds it and put it in
+   `%USERPROFILE%\.yigly-keys\` (outside every repo).
+2. Create `%USERPROFILE%\.yigly-keys\keystore.properties` in your own terminal, so the password never
+   shows on screen or in chat:
+   ```powershell
+   $s = Read-Host "Keystore password" -AsSecureString; $pw = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($s)); "storeFile=$($env:USERPROFILE.Replace('\','/'))/.yigly-keys/yigly_checker.jks`nstorePassword=$pw`nkeyAlias=key0" | Out-File -Encoding ascii "$env:USERPROFILE\.yigly-keys\keystore.properties"; Remove-Variable pw, s
+   ```
+3. Add `amplitudeApiKey=<key>` to `%USERPROFILE%\.gradle\gradle.properties` (Amplitude > project
+   settings). CI bakes it from a secret; without it the release has no analytics, so the script stops
+   unless you pass `-NoAmplitude`.
+4. Install JDK 17 (Microsoft OpenJDK 17). Gradle 8.14 fails on Android Studio's bundled Java 25 with
+   only "What went wrong: 25.0.3".
+
+```powershell
+.\scripts\deploy-local\deploy-android.ps1                    # origin/main, next version code
+.\scripts\deploy-local\deploy-android.ps1 -VersionCode 80    # if Play already has a higher code
+```
+
+- **Version code:** the script takes the higher of the last CI upload (Release → android log) and the last
+  local build (`%USERPROFILE%\.yigly-keysndroid-last-version-code.txt`), plus one. If someone else
+  uploaded a higher one, Play rejects the upload; rebuild with `-VersionCode`.
+- **Tests are not skippable.** If main has a failing unit test, fix main first.
+- **No rollback in Play:** a version code can never be reused. Promote the previous release again, or
+  fix forward with a higher code.
+
 ## Windows installer on the website
 
 The home page's "Download for Windows" button points at `/downloads/Yigly-Setup-x64.exe` on this site.
@@ -68,9 +105,10 @@ version, size and SHA-256 to the build (`NEXT_PUBLIC_WINDOWS_*`), which shows th
 
 - **Every web deploy replaces the whole site**, so every deploy must ship the installer again. The script
   stops when it finds none, unless you pass `-NoWindowsInstaller`.
-- A **CI web deploy** (`deploy-web.yml`) has no installer, so it removes the download (the page then
-  says "coming soon"). Until the installer has a permanent home (below), redeploy from this PC after a
-  CI deploy.
+- A **CI web deploy** (`_web.yml`, called by Release) builds no installer: it downloads the one that is
+  live, checks it against its published SHA-256 and ships it again, so the download survives. It stops
+  (and the live site stays as it is) if no installer is live or the checksum differs; publish one from
+  this PC, then re-run the job.
 - The installer is **unsigned**: Windows SmartScreen warns "Windows protected your PC". The page tells
   people to click "More info" → "Run anyway". Set `NEXT_PUBLIC_WINDOWS_INSTALLER_SIGNED=true` once it is
   code-signed to remove that tip.
@@ -95,7 +133,7 @@ accepts an https URL; version, size and SHA-256 then come from `NEXT_PUBLIC_WIND
 
 | Part | Why | Do this |
 |---|---|---|
-| Android | Needs the Play upload keystore and service-account key (GitHub secrets, not on PCs) | Wait for CI (`Deploy Android`), or build a bundle with the keystore and upload it in Play Console |
+| Android upload | The Play service-account key lives only in GitHub secrets | Build with `deploy-android.ps1` (below), then upload the `.aab` in Play Console by hand |
 | iOS | Needs a Mac, Xcode and TestFlight | Build on a Mac |
 | Desktop (Windows) | The installer is a file, not a deploy | Build it (`cd Desktop; npx tauri build --ci`); the web deploy publishes it, see [Windows installer on the website](#windows-installer-on-the-website) |
 | Browser extension | Store upload is manual | Build with `npm run build` in `Extension/` and upload |
@@ -139,4 +177,4 @@ accepts an https URL; version, size and SHA-256 then come from `NEXT_PUBLIC_WIND
 ## Changing these scripts
 
 They are part of `.github/`-level release safety: keep the "only `origin/main`" check, keep
-`NetlifyCli` in step with `NETLIFY_CLI` in `deploy-web.yml`, and update this file in the same PR.
+`NetlifyCli` in step with `NETLIFY_CLI` in `.github/workflows/_web.yml`, and update this file in the same PR.

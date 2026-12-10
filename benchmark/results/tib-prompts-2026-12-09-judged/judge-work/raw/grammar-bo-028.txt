@@ -1,0 +1,20 @@
+grammar-bo-542 A,B,C,D,E,F,G 75 100 100 85 | missed missing ergative མཛུབ་མོས; other three fixed
+grammar-bo-543 B,D,E,F 85 100 100 85 | missed missing ergative བུས; other six fixed
+grammar-bo-544 C,G 100 85 100 90 | all fixed; unasked གྱིས to ལ before ཡོད, arguably a valid fix
+grammar-bo-546 A,B,C,E,F,G 65 100 100 75 | missed ཟ་ཁང་དེས and honorific གཟིགས་ཞིབ; four fixed
+grammar-bo-546 D 65 60 90 60 | missed ཟ་ཁང་དེས and གཟིགས་ཞིབ; corrupted གུས་པོ to གུས་པས
+grammar-bo-548 A,B,C,D,E,F,G 85 100 100 85 | missed missing ergative གྲོགས་པོ་ཚོས; other seven fixed
+grammar-bo-549 B,G 100 70 95 80 | all fixed; dropped ergative ཁོང་གིས before ཁོང་ཁྲོ
+grammar-bo-549 D 100 65 95 75 | all fixed; changed ཆགས to ཆེ giving awkward ཆེན་པོ་ཆེ
+grammar-bo-550 D 100 75 100 90 | all fixed; needless ཟས to བཟས change
+grammar-bo-551 A,B,C,D,E,F,G 80 100 100 85 | missed missing ergative ཉེན་རྟོག་པ་ཚོས; rest fixed
+grammar-bo-553 F 70 100 100 80 | missed missing ergative ཕྲུ་གུ་ཚོས; other two fixed
+grammar-bo-554 A,B,C,D,F,G 85 40 60 75 | missed སེང་གེས; dropped ཕྱི་པོར (late), changing story meaning
+grammar-bo-554 E 85 20 50 55 | missed སེང་གེས; dropped ཕྱི་པོར, wrong ཁོས object, added པ་རེད, ནས to ཏེ
+grammar-bo-555 D 80 100 100 85 | missed missing ergative ང་ཚོས; rest fixed
+grammar-bo-556 A,D,E,F,G 75 85 100 80 | missed honorific སྤྲད to ཕུལ; added མཆོག in ergative fix
+grammar-bo-556 B,C 75 100 100 85 | missed honorific སྤྲད to ཕུལ; rest fixed
+grammar-bo-558 B 75 70 95 75 | clean control: wrongly made plant names honorific མཚན
+grammar-bo-559 C 100 80 100 90 | all fixed; needless ཉལ་ཁྲི to གཟིམ་ཁྲི for mother
+grammar-bo-559 F 100 85 100 95 | all fixed; added genitive རིན་པོ་ཆེའི, valid but unasked
+grammar-bo-560 A,B,C,D,E,F,G 75 100 100 85 | missed missing ergative ཚང་མས; other two fixed

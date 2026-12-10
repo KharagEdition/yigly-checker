@@ -1,0 +1,2 @@
+grammar-bo-024 A 0 100 100 50 | missing ergative not fixed, input returned unchanged
+grammar-bo-034 D 25 40 80 70 | dropped སློབ instead of adding tsheg; word removed

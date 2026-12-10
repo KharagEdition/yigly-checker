@@ -1,0 +1,56 @@
+grammar-bo-481 A,C,D,E,G,K,N,O,R,U,Y,Z,AH,AM,AT 70 100 100 75 | missed honorific ལྟ་བར -> མཇལ་བར; other two fixed
+grammar-bo-481 B,S,AB,AJ,AP,AU 65 70 90 65 | ལྟ -> གཟིགས wrongly honours the addressee's visit; needless བཤད -> གསུངས
+grammar-bo-481 F,AE,AK,AR,AV,AW 100 80 95 90 | all fixed; needless བཤད -> གསུངས for the doctor
+grammar-bo-481 H,I,J,L,Q,T,X,AA,AF,AG,AI,AL,AN,AO,AQ,AS 70 80 95 70 | missed ལྟ -> མཇལ; needless བཤད -> གསུངས
+grammar-bo-481 M,W 65 55 85 60 | wrong གཟིགས for addressee; ending changed to གསུངས་པ་ཡིན; needless edits
+grammar-bo-481 P,AC 65 55 85 60 | wrong གཟིགས for addressee; ཟེར -> གསུངས and བཤད -> གསུངས needless
+grammar-bo-481 V,AD 100 65 90 85 | all fixed; needless གསུངས twice, final ཟེར -> གསུངས shifts reported speech
+grammar-bo-482 A,O,T,AR 100 50 85 65 | both fixed; honorific གཟིགས and གསུང wrongly applied to colleague addressed as ཁྱོད
+grammar-bo-482 AL,AM,AP,AS 100 75 90 80 | both fixed; needless honorific བལྟ -> གཟིགས for colleague
+grammar-bo-483 A,B,C,H,I,J,L,N,Q,Z,AA,AG,AJ,AL 80 85 95 80 | joined syllable split by dropping ར; locative now missing; other three fixed
+grammar-bo-483 U,AU 100 95 100 95 | ཁྲོམ་དུ is a valid la-don fix; all others fixed
+grammar-bo-483 Y,AW 95 70 75 80 | ཁྲོམ་རར valid; but changed དེར་ཀའི to དེ་རིའི, altering meaning
+grammar-bo-483 AI,AQ 80 65 90 65 | dropped ར leaving no locative; removed genitive in དེར་ཀའི, new error
+grammar-bo-485 B,M,AQ,AW 70 50 60 55 | ergative misplaced: ཁོང་གིས་གཉིས garbles 'the two of them'; added པ to ལས་བྱེད
+grammar-bo-485 E,V 65 55 85 60 | missed ergative; needless honorifics ཕེབས and གནང
+grammar-bo-485 G,H,N,P,AD,AF,AG,AK,AO,AS,AV 70 100 100 75 | missed ergative འགོ་ཁྲིད་ཀྱིས; other two fixed
+grammar-bo-486 B,S 100 80 100 90 | all fixed; changed བཏུབས to བཏུབ, possibly acceptable future stem, unsure
+grammar-bo-487 I,P 100 80 95 90 | all fixed; needless འཁྱེར -> བསྣམས, plausible honorific for respected addressee
+grammar-bo-487 T,AI 100 80 95 90 | all fixed; needless བསྣམས་ཕེབས for འཁྱེར་ཡོང, plausible but unasked
+grammar-bo-488 A,C,E,G,H,I,J,K,L,M,N,O,P,Q,S,T,U,W,X,Y,AA,AB,AD,AE,AF,AG,AI,AJ,AK,AL,AM,AN,AO,AQ,AR,AS,AT,AU,AV 60 100 100 75 | missed ergative ཁྱེད་རང་གིས; genitive fixed
+grammar-bo-488 B,D,R,AP 60 70 85 70 | missed ergative; གཏོང -> གནང loses 'send'
+grammar-bo-489 C,H,M,P,R,W,Y,AC,AD,AI,AJ,AM,AN,AT,AU 70 100 100 75 | missed ergative ལས་ཁུངས་ཀྱིས; other two fixed
+grammar-bo-490 A,Z 100 60 70 80 | all fixed; but དེར་བརྟེན changed to དེ་རིང, meaning changed
+grammar-bo-490 E,AF,AK,AW 100 80 95 95 | all fixed; needless ལས་བྱ -> ལས་ཀ
+grammar-bo-490 Q,AU 100 55 70 85 | all fixed; changed addressee སློབ་སྤྱི to སློབ་དཔོན and ལས་བྱ -> ལས་ཀ
+grammar-bo-490 AI,AT 100 60 90 70 | all fixed; writer's own ཡོང made honorific ཕེབས, new error
+grammar-bo-491 J,AA,AF,AL 100 85 100 90 | both fixed; added needless shad after ཞིང
+grammar-bo-492 B,H,AJ 70 100 100 75 | missed ergative ཨ་མས་ཁོ་མོ; other two fixed
+grammar-bo-492 G,AP 100 60 90 75 | all fixed; needless གསུངས twice and awkward སྤྲད་གནང
+grammar-bo-492 R,AT 70 80 95 70 | missed first ergative; needless final བཤད -> གསུངས
+grammar-bo-493 J,AT,AV 75 100 100 75 | missed ergative རི་མོ་བ་ཚོས; other three fixed
+grammar-bo-493 M,AF,AM,AU 75 75 95 70 | missed ergative ཚོས; added needless shads after ཤིང and ལ
+grammar-bo-494 V,AA,AU,AW 100 95 100 95 | ཞིང་ཁ་ལ is a valid alternative to ཞིང་ཁར; all fixed
+grammar-bo-495 B,F 75 40 65 70 | clean control: changed རྒྱག to རྩིག, wrong verb, new error
+grammar-bo-496 E,AA,AE,AV 35 80 95 50 | fixed only ཁྱིམ་དུ; missed both ergatives; needless འཁྱེར -> ཁྱེར
+grammar-bo-496 J,AC 65 60 85 60 | missed ཁོས; wrong humble ཕུལ for uncle giving to writer
+grammar-bo-496 Q 35 100 100 50 | fixed only ཁྱིམ་དུ; missed both ergatives
+grammar-bo-496 Z,AN 35 60 85 40 | fixed only ཁྱིམ་དུ; missed ergatives; wrong humble ཕུལ added
+grammar-bo-498 A,G 100 80 95 95 | all fixed, ཚོ་ལ valid alternative; needless བཤད -> གསུངས
+grammar-bo-498 B,D,E,I,N,O,S,V,X,AH,AL,AM,AO,AQ,AV 75 100 100 75 | missed ergative ཁྱེད་རང་གིས; other three fixed
+grammar-bo-498 C,P,Q,W,Y,Z,AB,AC,AE,AF,AI,AJ,AS,AU 75 80 95 75 | missed ergative; needless བཤད -> གསུངས
+grammar-bo-498 F,H,L,M,T,AG,AK,AT 75 100 100 75 | missed ergative; ཚོ་ལ valid alternative
+grammar-bo-498 J,AD 75 80 95 75 | missed ergative; needless གསུངས; ཚོ་ལ valid
+grammar-bo-498 AA,AR 100 100 100 100 | all fixed; ཚོ་ལ valid alternative to ཚོར
+grammar-bo-499 H,AL 70 50 50 60 | concessive replaced by causal ཀྱི་ཡོད་པས, meaning changed
+grammar-bo-499 I,AA 100 85 100 90 | all fixed; needless shad after ཀྱང
+grammar-bo-499 O,AK 100 60 85 70 | all fixed; ཐེར་མོ misspelt ཐར་མོ; needless ཀྱི་ཡོད added
+grammar-bo-499 W,AS 100 75 100 70 | all fixed; Latin comma inserted in Tibetan text
+grammar-bo-499 AI,AO 100 50 75 60 | all fixed; ཐེར་མོ replaced by garbled ཚད་འོག་སེལ་མོ
+grammar-bo-500 C,W,AU 0 100 100 25 | returned unchanged; no error fixed
+grammar-bo-500 D,E,F,J,N,T,AA,AD,AE,AI,AM,AR,AS,AW 35 100 100 50 | fixed only ergative; both honorifics missed
+grammar-bo-500 G,V 65 85 90 70 | ཕུལ is wrong humble verb for father giving; others fixed
+grammar-bo-500 Q,AP 70 100 100 75 | missed ཕྱག་ལས; other two fixed
+grammar-bo-500 R,AJ 70 100 100 75 | missed ergative ཨ་མས; other two fixed
+grammar-bo-500 U,AQ 70 100 100 75 | missed སྤྲད -> གནང; other two fixed
+grammar-bo-500 AK,AT 10 85 90 25 | ཕུལ wrong humble verb; other errors unfixed

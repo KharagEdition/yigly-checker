@@ -4,7 +4,9 @@ import android.content.Context
 import com.google.gson.Gson
 import com.kharagedition.yiglychecker.BuildConfig
 import com.kharagedition.yiglychecker.data.local.TokenManager
+import com.kharagedition.yiglychecker.data.remote.ConnectivityNetworkStatus
 import com.kharagedition.yiglychecker.data.remote.YiglyCheckerApi
+import com.kharagedition.yiglychecker.data.remote.yiglyDefaults
 import com.kharagedition.yiglychecker.data.remote.interceptor.AuthInterceptor
 import com.kharagedition.yiglychecker.data.remote.interceptor.HttpLogging
 import com.kharagedition.yiglychecker.data.remote.interceptor.RequestIdInterceptor
@@ -14,11 +16,8 @@ import com.kharagedition.yiglychecker.data.repository.toUserQuota
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
-import java.util.concurrent.TimeUnit
 
 object RepositoryFactory {
-
-    private const val TIMEOUT_SECONDS = 30L
 
     @Volatile
     private var sharedInstance: AssistantRepositoryImpl? = null
@@ -60,9 +59,7 @@ object RepositoryFactory {
             .addInterceptor(RequestIdInterceptor())
             .apply { HttpLogging.interceptor(BuildConfig.DEBUG)?.let(::addInterceptor) }
             .authenticator(tokenAuthenticator)
-            .connectTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
-            .readTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
-            .writeTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
+            .yiglyDefaults()
             .build()
 
         val retrofit = Retrofit.Builder()
@@ -73,6 +70,6 @@ object RepositoryFactory {
 
         val api = retrofit.create(YiglyCheckerApi::class.java)
         sharedApi = api
-        return AssistantRepositoryImpl(api, gson)
+        return AssistantRepositoryImpl(api, gson, ConnectivityNetworkStatus(context))
     }
 }

@@ -1,0 +1,68 @@
+grammar-bo-721 A,Y,AE,AS 80 80 75 75 | fixed 5 of 6, missed གཟིམ་ཤག; merged all paragraphs into one
+grammar-bo-721 B,D,F,I,N,P,Q,R,Z,AB,AD,AJ,AL,AM,AR,AU,AV 65 100 100 65 | fixed 4 of 6; missed ཟ་གི to བཞེས་ཀྱི and ཁང་པ to གཟིམ་ཤག
+grammar-bo-721 E,K,AC,AG,AK,AN,AO,AT 85 100 100 80 | fixed 5 of 6; missed honorific གཟིམ་ཤག for uncle's room
+grammar-bo-721 G,X 85 90 100 80 | fixed 5 of 6, missed གཟིམ་ཤག; extra honorific གསུངས for teachers, acceptable but unasked
+grammar-bo-721 H,AA 65 80 75 60 | fixed 4 of 6, missed བཞེས and གཟིམ་ཤག; merged paragraphs
+grammar-bo-721 J,L 85 100 100 80 | སྐུ་ལུས valid honorific; fixed 5 of 6, missed གཟིམ་ཤག
+grammar-bo-721 M,T,W,AI,AP,AQ 100 90 100 95 | all 6 fixed; extra honorific གསུངས for teachers, defensible but unasked
+grammar-bo-721 AH,AW 65 70 75 50 | fixed 4 of 6; merged paragraphs, added double shad
+grammar-bo-722 A,F,H,AF 100 60 90 70 | all fixed; wrong honorific ཞབས for the young patient's leg
+grammar-bo-722 B,C,D,I,K,L,N,P,Q,R,S,T,V,AB,AD,AG,AJ,AM,AO,AP,AT,AU,AW 80 100 100 80 | fixed 4 of 5; ཉལ not made honorific
+grammar-bo-722 J,W,AL,AS 100 30 50 45 | wrong ཞབས for patient; doctor's praise rewritten as humble thanks, meaning changed
+grammar-bo-722 O,AA 95 100 100 95 | all fixed; གཟིམ present stem is an acceptable variant of གཟིམས
+grammar-bo-722 U,AC 100 75 90 85 | all fixed; needless honorific གནང for nurses' work in doctor's speech
+grammar-bo-723 B,G,O,AA,AN 85 50 95 90 | clean control; two needless changes ཁར and སྤོས
+grammar-bo-723 C,X 50 25 70 45 | clean control; wrong honorifics for writer's looking and horse's head, extra honorifics
+grammar-bo-723 I 50 40 90 55 | clean control; changed བཞི་བཅུ to wrong ཅུ; added double shads
+grammar-bo-723 L 85 60 100 85 | clean control; added double shads at paragraph ends, needless
+grammar-bo-723 N 75 40 90 80 | clean control; three needless changes ཁར, སྤོས, ཚོས
+grammar-bo-724 A,B,C,D,E,F,G,H,I,J,K,L,M,N,R,S,U,X,AA,AD,AE,AH,AI,AJ,AK,AL,AM,AN,AO,AP,AR,AT,AU,AV,AW 70 100 100 75 | fixed 2 of 3; honorific ཕྱག་གིས missed
+grammar-bo-724 O,Y,AC,AS 70 70 95 65 | fixed 2 of 3, missed ཕྱག; wrong honorific གཟིགས for students
+grammar-bo-724 P,AF 75 70 95 55 | ཕྱག but wrong particle ཕྱག་པས; wrong honorific གཟིགས for students
+grammar-bo-724 Q,AB 100 55 90 70 | all fixed; wrong honorific གཟིགས for students, needless ཟོས to བཟས
+grammar-bo-724 V,W 70 80 100 70 | fixed 2 of 3, missed ཕྱག; needless ཟོས to བཟས
+grammar-bo-725 H,AV 100 40 80 80 | all fixed; changed announcement opener, added genitives on dates, double shads
+grammar-bo-725 J,O,X,Z,AD,AG,AI,AL,AM,AN 80 85 100 75 | tsheg added but misspelled འགོ་ཛིན, dropped འ
+grammar-bo-725 L,AQ 85 80 90 90 | changed འགོ་འཛིན to འགོ་ཁྲིད, a different word; others fixed
+grammar-bo-725 AR,AW 100 55 95 85 | all fixed; needless genitives on dates and double shads
+grammar-bo-726 D,G,AI,AV 100 75 95 90 | all fixed; needlessly changed ཡི་གེ to ཡིག
+grammar-bo-727 A,B,C,D,E,F,G,I,K,L,M,N,P,Q,R,T,U,V,W,X,Z,AB,AC,AD,AE,AG,AH,AI,AJ,AK,AO,AP,AQ,AR,AU 85 100 100 85 | fixed 6 of 7; missing ergative ཁོ་མོས left
+grammar-bo-727 H,O 85 50 80 60 | missed ཁོ་མོས; removed correct ཨ་ཕས ergative and ཨ་མར dative
+grammar-bo-727 J,AL 85 55 90 65 | missed ཁོ་མོས; honorific ཕེབས wrongly for roommates' coming, extra honorifics
+grammar-bo-727 S,AV 85 70 95 70 | missed ཁོ་མོས; removed correct ergative ཨ་ཕས
+grammar-bo-727 Y,AN 100 40 60 60 | all fixed; ཨ་མར changed to ཨ་མས, making mother the doer
+grammar-bo-727 AF,AM 100 60 90 75 | all fixed; ཕེབས wrongly applied to roommates' own coming
+grammar-bo-727 AT,AW 100 65 75 75 | all fixed; merged paragraphs and added double shads
+grammar-bo-728 C,D,H,K,Q,S,V,Y,AA,AB,AR,AS 100 80 100 90 | all fixed; needless ཆོས་བཤད to ཆོས་གསུངས
+grammar-bo-728 F,L,R,AW 100 50 90 65 | all fixed; needless གཟིམ་ཤག, གསུངས, and wrong honorific བཞུགས for writer
+grammar-bo-728 G,AT 100 80 100 95 | all fixed; ཆོས་གསུངས་ཀྱི valid but needless rewording
+grammar-bo-728 M,AD,AG,AH,AL 60 100 100 60 | fixed 3 of 5; missed honorific བཞེས and གཟིམས
+grammar-bo-728 P,AC,AE,AF,AU,AV 95 100 100 95 | all fixed; གཟིམ་གྱི valid variant of གཟིམས་ཀྱི
+grammar-bo-728 U,Z 100 60 95 70 | all fixed; needless གསུངས and wrong honorific བཞུགས for writer
+grammar-bo-728 AI,AN 95 80 100 92 | all fixed with གཟིམ variant; needless ཆོས་གསུངས་ཀྱི rewording
+grammar-bo-728 AK,AM 100 70 90 75 | all fixed; needless གསུངས, writer's habitual སྡོད wrongly made past བསྡད
+grammar-bo-729 F,J 75 45 70 55 | missed བཞུགས; garbled ཐུགས་ཁྲལ་གྱིས་ནས, merged paragraphs, double shad
+grammar-bo-729 K,V 100 70 95 90 | all fixed; needless ཞུས and གསུངས honorific changes
+grammar-bo-729 O,W,AQ,AV 100 80 100 90 | all fixed; needlessly split first sentence at ཡིན་ཞིང
+grammar-bo-729 AR,AW 100 55 80 70 | all fixed; ཞུགས changed to གནང, merged paragraphs, double shad
+grammar-bo-730 E,AD 100 45 70 60 | all fixed; needless ཉེ་བར, ཕྱེ་ཕྲན garbled to ཕྲེང་ཕྲན
+grammar-bo-730 Q,AJ 100 60 75 65 | all fixed; ཕྱེ་ཕྲན corrupted to ཕྲུ་ཕྲན
+grammar-bo-731 A,D,E,F,L,P,U,V,W,AA,AD,AN,AT 60 100 100 60 | fixed 3 of 5; missed འཇམ་པོ spelling and ergative ངས
+grammar-bo-731 B,R,S,T,Y,AB,AF,AG,AJ,AK,AL,AS 80 100 100 80 | fixed 4 of 5; missing ergative ངས left
+grammar-bo-731 K,Q 80 100 100 80 | fixed 4 of 5; spelling འཇམས left
+grammar-bo-731 AC,AM,AO,AW 80 85 100 75 | fixed 4 of 5, missed ངས; added double shads
+grammar-bo-731 AH,AQ 80 75 80 70 | fixed 4 of 5, missed ངས; merged paragraphs
+grammar-bo-731 AI,AR 60 75 80 55 | fixed 3 of 5, missed འཇམ and ངས; merged paragraphs
+grammar-bo-732 A,C,D,E,F,H,I,J,K,L,M,O,P,Q,R,S,V,W,Y,AA,AB,AC,AD,AE,AF,AG,AH,AI,AJ,AK,AL,AN,AO,AP,AQ,AR,AS,AU,AV 70 100 100 75 | fixed 2 of 3; spelling གྲང to བགྲང left
+grammar-bo-732 B,N,T,U,Z,AM 70 40 85 50 | missed བགྲང; wrong honorifics for writer's own body and own daughter's name
+grammar-bo-732 G,X,AT,AW 70 60 70 60 | missed བགྲང; garbled to མ་ཎི་བརྒྱ་གྲངས, adds meaning
+grammar-bo-733 A,B,D,H,I,J,K,L,M,N,T,W,X,Z,AC,AD,AE,AG,AH,AK,AL,AM,AN,AP,AR,AV 90 100 100 80 | ཕྱག fixed but particle wrong ཕྱག་པས; rest fixed
+grammar-bo-733 C,O,S,AA,AF,AQ 87 100 100 85 | fixed 7 of 8; honorific ཕྱག་གིས missed
+grammar-bo-733 E,F 85 85 90 70 | ཕྱག fused as ཕྱགས, a wrong form; rest fixed
+grammar-bo-733 G,AB 78 100 100 70 | wrong particle ཕྱག་པས and missing ergative ཨ་མ་ཚོས
+grammar-bo-733 P 75 100 100 70 | missed ཕྱག་གིས and ergative ཨ་མ་ཚོས
+grammar-bo-733 R,AJ 90 75 80 70 | wrong particle ཕྱག་པས; merged paragraphs
+grammar-bo-733 AO,AS 100 70 80 85 | all fixed; merged paragraphs, double shad at end
+grammar-bo-733 AT,AW 87 70 80 70 | missed ཕྱག་གིས; merged paragraphs with extra shads, double shad end
+grammar-bo-734 C,AW 90 50 75 85 | clean control; paragraphs merged with added shads
+grammar-bo-734 E,O 75 60 95 80 | clean control; needless ergative ངས on intransitive བསྡད clause

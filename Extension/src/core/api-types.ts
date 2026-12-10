@@ -272,10 +272,39 @@ export interface WordUsage {
   tibetanSyllableWeight: number;
 }
 
+/** One counter of the new plans' allowance (`quota.allowance.counters`). */
+export interface AllowanceCounter {
+  id: string;
+  language: "en" | "bo" | "all";
+  period: "day" | "month";
+  unit: string;
+  used: number;
+  limit: number;
+  left: number;
+  resetAt: string;
+  approxLeft: number;
+}
+
+/**
+ * `quota.allowance`: the new plans' meter. Sent only while the server's new-plans flag is on (never
+ * for admins); absent means the words line stays as before. Users see words and syllables, never units.
+ */
+export interface Allowance {
+  plan: Plan;
+  /** True (Starter): one allowance serves both languages ("or"); false: separate ones ("and"). */
+  shared: boolean;
+  /** 0–100, from the fullest counter: the one bar. */
+  usedPercent: number;
+  left: { englishWords: number; tibetanSyllables: number; a4Pages: { english: number; tibetan: number } };
+  counters: AllowanceCounter[];
+}
+
 export interface Quota {
   plan: Plan;
   unlimited: boolean;
   words: WordUsage;
+  /** The new plans' meter; only while the server flag is on. */
+  allowance?: Allowance;
   /** Legacy fields (apps from before words), same numbers under the old names. */
   tier: UserTier;
   used: { inputTokens: number; outputTokens: number; totalTokens: number };

@@ -1,0 +1,4 @@
+grammar-bo-247 A,B,C,D 75 100 100 80 | fixed 3 of 4; monk's བཤད་ཅིང not made honorific གསུངས་ཤིང
+grammar-bo-251 A,B,D 100 95 100 100 | all fixed; also ཡམ་འབྲོག to ཡར་འབྲོག, the standard spelling of Yamdrok
+grammar-bo-251 C 100 60 90 75 | all fixed; changed ཡམ་འབྲོག to misspelt ཡ་འབྲོག
+grammar-bo-259 A,B,C,D 100 85 100 95 | both fixed; also ཁ་ལག to honorific ཞལ་ལག for father, consistent but unasked

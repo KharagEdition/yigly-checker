@@ -1,7 +1,7 @@
 /**
  * A small in-memory Firestore for tests: documents by path, `runTransaction` with optimistic
  * concurrency like the real one (a transaction whose reads changed before it commits runs again),
- * `get`, `getAll`, `set`, `delete`. No network.
+ * `get`, `getAll`, `set`, `update` (top-level fields), `delete`. No network.
  *
  *   jest.mock('../../src/config/firebase', () => require('../helpers/memory-firestore').firebaseModule());
  *   import { memoryFirestore } from '../helpers/memory-firestore';
@@ -88,6 +88,14 @@ class MemoryFirestore {
           pending.push([ref.path, null]);
           return tx;
         },
+        /** Like Firestore's update: the document must exist; the given top-level fields are replaced. */
+        update: (ref: MemoryRef, fields: Data) => {
+          if (opts?.readOnly) throw new Error('write in a read-only transaction');
+          const base = pending.filter(([p]) => p === ref.path).pop()?.[1] ?? this.data(ref.path);
+          if (!base) throw new Error(`update: no document at ${ref.path}`);
+          pending.push([ref.path, { ...structuredClone(base), ...structuredClone(fields) }]);
+          return tx;
+        },
       };
       const out = await fn(tx);
       await Promise.resolve();
@@ -127,6 +135,12 @@ class MemoryRef {
 
   async delete() {
     this.db.write(this.path, null);
+  }
+
+  async update(fields: Data) {
+    const base = this.db.data(this.path);
+    if (!base) throw new Error(`update: no document at ${this.path}`);
+    this.db.write(this.path, { ...structuredClone(base), ...structuredClone(fields) });
   }
 }
 

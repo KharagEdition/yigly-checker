@@ -1,0 +1,8 @@
+grammar-bo-507 A,B,C 100 85 100 95 | all fixed; needless change འདྲེན→ཕུལ, valid humble verb but unasked
+grammar-bo-507 D 70 100 100 75 | ergative and second honorific fixed; འགྲོ→ཕེབས missed
+grammar-bo-509 B,C,D 80 100 100 75 | four fixed; teacher honorific སྤྲད→གནང missed
+grammar-bo-510 A,D 100 80 100 90 | both fixed; needless honorific བྱས→གནང for mother
+grammar-bo-510 B,C 100 50 85 65 | both fixed; needless གནང, and ཕུལ for sister giving to writer is wrong humble form
+grammar-bo-512 A,B,C,D 60 100 100 60 | three tshegs fixed; missing ergative and honorific གནང་བའི left
+grammar-bo-515 A,B,C,D 100 95 100 95 | all six fixed; also ཟས→བཟས, valid past-stem spelling but unasked
+grammar-bo-519 A 100 95 100 100 | all fixed; added genitive རིན་པོ་ཆེའི before སྐུ་ཚེ, valid minor change

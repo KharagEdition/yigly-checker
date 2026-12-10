@@ -99,7 +99,8 @@ fun SettingsScreen(
                 SettingSwitchRow(
                     title = stringResource(R.string.s_check_typing),
                     description = stringResource(R.string.s_check_typing_desc),
-                    checked = settings.checkWhileTyping,
+                    // What the editor does now (on until chosen); the switch sets the assistant too.
+                    checked = settings.editorCheckWhileTyping,
                     onCheckedChange = viewModel::setCheckWhileTyping
                 )
                 RowDivider()

@@ -8,6 +8,7 @@
  */
 
 import { mergeWordLimits, type WordLimitsConfig } from '../domain/plans';
+import { mergeAllowance, type AllowanceConfig } from '../domain/allowance';
 import { firestoreDb } from '../config/firebase';
 import { env } from '../config/env';
 import logger from '../utils/logger';
@@ -408,6 +409,12 @@ export const configRepository = {
   async getWordLimits(): Promise<WordLimitsConfig> {
     const config = await this.get();
     return mergeWordLimits(config.wordLimits);
+  },
+
+  /** The new plans' allowance (used while NEW_PLANS_ENABLED is on), with defaults for anything not set. */
+  async getAllowance(): Promise<AllowanceConfig> {
+    const config = await this.get();
+    return mergeAllowance(config.allowance);
   },
 
   /**

@@ -1,0 +1,11 @@
+grammar-bo-522 A,B,C,D 85 100 100 80 | six of seven fixed; missing ergative མི་ཚང་མས left
+grammar-bo-524 C,D 80 100 100 75 | four fixed; honorific ཡོང→ཕེབས for invitees missed
+grammar-bo-526 C 100 80 100 90 | all fixed; needless change བྱས→གནང for shop staff
+grammar-bo-530 A 100 90 100 95 | all fixed; སྤྲད→གནང for mother, consistent honorific but unasked
+grammar-bo-532 A,B,C,D 75 100 100 75 | three fixed; missing ergative ར་ལུག་གིས left
+grammar-bo-535 A,B,C,D 80 100 100 75 | four fixed; missing ergative ལས་ཁུངས་ཀྱིས left
+grammar-bo-537 A,C 80 85 100 80 | ergative ངས for ཕྲེང་བ missed; changed correct ངས→ང before འགྲོ, debatable
+grammar-bo-537 B,D 65 85 100 70 | ergative and གཟིམས honorific missed; changed ངས→ང before འགྲོ, debatable
+grammar-bo-538 A,B,C,D 70 100 100 75 | genitive and shad fixed; missing ergative ང་ཚོས left
+grammar-bo-540 A,D 80 100 100 75 | four fixed; missing ergative སློབ་སྤྱིས left
+grammar-bo-540 B,C 80 85 100 75 | ergative སློབ་སྤྱིས missed; needless honorific བཤད→གསུངས for principal

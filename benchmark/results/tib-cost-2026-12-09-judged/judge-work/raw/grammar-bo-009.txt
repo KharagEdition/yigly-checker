@@ -1,0 +1,19 @@
+grammar-bo-161 F,T,AB,AC 100 60 80 80 | shad fixed but སླེབས changed to honorific ཕེབས for ཁོ་མོ, needless register change
+grammar-bo-162 A,AT 90 70 80 90 | both fixed; genitive via added རྣམས་ཀྱི makes farmer plural, needless meaning shift
+grammar-bo-164 J,N,O,P,Q,X,Z,AD,AH,AK,AU 50 100 100 70 | tsheg fixed, missing ergative སྒྲོལ་མས not fixed
+grammar-bo-165 A 25 10 40 40 | clean control: ཕུལ (offered) changed to བསྟོད (praised), wrong verb, meaning changed
+grammar-bo-167 A,Z 10 25 30 40 | dropped ལ and made ང ergative; ergative for བཀྲ་ཤིས missing, meaning changed
+grammar-bo-167 C,D,E,G,N,AB,AH,AI,AJ,AO,AU 0 100 100 70 | returned unchanged, missing ergative ཀྱིས not added
+grammar-bo-167 I,AW 100 75 90 95 | ergative fixed; needless synonym swap དཔེ་དེབ to དཔེ་ཆ
+grammar-bo-169 E,L,U,V,AB,AJ,AN,AW 100 70 95 85 | tsheg fixed; needless ergative གིས added after ཨ་ཅག
+grammar-bo-172 E,I,Y,AT 100 50 60 60 | shad added but ཡིན changed to ཡོད, wrong for first-person future intent
+grammar-bo-175 E,M,AH,AU 100 40 75 55 | tsheg fixed but la-don ར dropped from སློབ་གྲྭར, new error
+grammar-bo-177 A,K 100 70 95 85 | tsheg fixed; needless པ inserted (སྤྲད་པ་བྱུང)
+grammar-bo-177 O,R 0 20 50 30 | ལགརྟགས garbled to ལ་གར་ཏགས, error not fixed and word broken
+grammar-bo-177 P,U,AP,AR 100 60 90 80 | tsheg fixed; needless honorific གནང for sister's giving
+grammar-bo-177 V,AM 100 40 70 55 | tsheg fixed; སྤྲད changed to humble ཕུལ, wrong direction for giving to me
+grammar-bo-178 K,V 10 50 60 40 | genitive dropped, ལགས added; genitive error not fixed
+grammar-bo-178 Q,AP 90 75 95 90 | valid genitive ལགས་ཀྱི, but adds honorific ལགས needlessly
+grammar-bo-179 K,AE 100 75 95 90 | ladon fixed; needless honorific འཁྲུངས་སྐར for mother, defensible
+grammar-bo-179 S,W,AF,AH,AL,AM,AT,AV 100 50 75 60 | ladon fixed; གསོལ་ཚིགས misspelt as གསོལ་ཚིག with ཅིག, likely wrong word
+grammar-bo-179 T,AS 100 40 75 45 | ladon fixed; གསོལ་ཚིག misspelling plus ཞིག after ག should be ཅིག
