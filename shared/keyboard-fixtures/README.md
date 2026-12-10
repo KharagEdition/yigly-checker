@@ -18,6 +18,7 @@ side only.
 | `english.json` | The LatinIME engine on the real `en_US.ygld`: typos, completions, next word, learned words, key geometry, user dictionary | `EnglishFixtureTests` | `EnglishFixtureTest` |
 | `alternates.json` | Long-press tables (whole), labels, strip slide math, theme switch | `AlternatesFixtureTests` | `AlternatesFixtureTest` |
 | `layout.json` | Every key of every page (label, action, width, style) | `LayoutFixtureTests` (the Tibetan letter grid and QWERTY geometry, the parts YiglyCore holds) | `LayoutFixtureTest` (all pages) |
+| `number-pad.json` | The number pad for number, PIN, phone and date fields: the key rows of each field kind, when the 123 ⇄ ༡༢༣ key shows and when Tibetan digits are typed; Android's `inputType` → pad | not yet (the iOS pad is being built; it must produce these rows) | `NumberPadTest` |
 
 The models the keyboards ship are not copied here: `iOS/Keyboard/Resources/tibetan.ylm` and
 `iOS/Packages/YiglyCore/Sources/YiglyEnglish/Resources/en_US.ygld` are the one source of truth;
@@ -48,5 +49,18 @@ cd Android/YiglyChecker && ./gradlew :app:testDebugUnitTest --tests "com.kharage
   suggestion, `{"chooseFirstSuggestion": true}` the first one on the bar.
 - `layout.json` is generated from the Kotlin layouts (`LayoutFixtureTest` with
   `YIGLY_WRITE_FIXTURES=1`) after they are changed to match `iOS/Keyboard/Layout`; review the diff.
+- `number-pad.json` is generated from the Kotlin pad (`NumberPadTest` with `YIGLY_WRITE_FIXTURES=1`).
+  `pads` is a list of cases. Each case gives the field (`kind`: `number`, `pin`, `phone` or
+  `datetime`; `signed` and `decimal`, which only matter for `number`), the keyboard's language
+  (`keyboardTibetan`) and the user's choice (`tibetanDigitsChosen`), then what must follow:
+  `showsDigitToggle`, `typesTibetanDigits` and `rows`. A row is a list of keys in `layout.json`'s
+  format (`label`, `action`, `text` for a text key, `width` in tenths of the row, `style`), with two
+  additions: action `toggleDigits` (the 123 ⇄ ༡༢༣ key; its label names the digits it switches to)
+  and action `none` with style `spacer` (an empty slot: nothing drawn, nothing pressed, it keeps
+  the digits in their columns). The return label is `return`. The rule the cases encode: Tibetan
+  digits only on a Tibetan keyboard, only in number and date fields, and only after the user chose
+  them; PIN and phone fields always type ASCII digits and have no toggle. `androidInputTypes` is
+  Android only (`EditorInfo.inputType` → field, `null` = the usual keyboard); iOS maps its own
+  keyboard types to the same four kinds.
 - Expected English results come from the real dictionary; if the dictionary is rebuilt
   (`iOS/Tools/EnglishDictionary`), re-check `english.json` on both platforms.

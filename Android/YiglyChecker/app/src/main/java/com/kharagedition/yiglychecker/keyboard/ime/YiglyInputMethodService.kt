@@ -43,6 +43,7 @@ import com.kharagedition.yiglychecker.keyboard.core.KeyboardColorTheme
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardLookSettings
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardPhoto
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardTheme
+import com.kharagedition.yiglychecker.keyboard.core.NumberPad
 import com.kharagedition.yiglychecker.keyboard.core.ReturnKey
 import com.kharagedition.yiglychecker.keyboard.core.Throttle
 import com.kharagedition.yiglychecker.keyboard.core.TypingEngine
@@ -170,6 +171,8 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
         engine.privacy = privacy
         assistant.privacy = privacy
         model.fieldPrivacy = privacy
+        // Number, PIN, phone and date fields get the number pad instead of the letters.
+        model.fieldStarted(attribute?.let { NumberPad.of(it.inputType) }, restarting)
         KeyboardField.started(attribute?.packageName, privacy)
         model.showsVoiceKey = VoiceInput.showsKey(voiceTarget, privacy)
         if (!privacy.maySend && model.showingAssistant) {
@@ -284,6 +287,8 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
      */
     private fun recordClip(seenAsItHappened: Boolean) {
         if (!KeyboardEngines.settings(this).clipboardHistory) return
+        // Nothing is taken into the history while a password or PIN is being typed.
+        if (!engine.privacy.mayRecordClipboard) return
         val clip = try { clipboardManager?.primaryClip } catch (_: SecurityException) { null } ?: return
         val sensitive = clip.description?.extras?.getBoolean(EXTRA_IS_SENSITIVE) == true
         if (sensitive) { model.copied("", sensitive = true, copiedAt = null, seenAsItHappened = seenAsItHappened); return }

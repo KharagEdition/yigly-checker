@@ -384,9 +384,12 @@ private fun BarButton(icon: androidx.compose.ui.graphics.vector.ImageVector, des
     ) { Icon(icon, contentDescription = null, tint = kb.secondary, modifier = Modifier.size(22.dp)) }
 }
 
-/** The page starts with a number row: letters with the setting on, the English symbol pages always. */
+/**
+ * The page starts with a number row: letters with the setting on, the English symbol pages always.
+ * Never the number pad, whose four rows are all the same height.
+ */
 private fun hasNumberRow(model: KeyboardModel): Boolean =
-    KeyboardSizing.pageHasNumberRow(model.page, model.script == TypingEngine.Script.ENGLISH, model.numberRow)
+    model.numberPad == null && KeyboardSizing.pageHasNumberRow(model.page, model.script == TypingEngine.Script.ENGLISH, model.numberRow)
 
 /**
  * The keyboard's heights for what is on screen now ([KeyboardSizing]): rows of 50 dp times the
@@ -589,7 +592,9 @@ private fun KeysView(model: KeyboardModel, sizing: KeyboardSizing, rootCoordinat
                 val face = faceHeight(h)
                 Row(Modifier.fillMaxWidth().height(h), horizontalArrangement = Arrangement.Center) {
                     for (key in row) {
-                        KeyButton(key, model, rootCoordinates, containerWidth, band, face * sizing.labelScale, inset, Modifier.width(unit * key.width.toFloat()).fillMaxHeight())
+                        // An empty slot of the number pad: it keeps the digits in their columns.
+                        if (key.style == KeyStyle.SPACER) Spacer(Modifier.width(unit * key.width.toFloat()))
+                        else KeyButton(key, model, rootCoordinates, containerWidth, band, face * sizing.labelScale, inset, Modifier.width(unit * key.width.toFloat()).fillMaxHeight())
                     }
                 }
             }
@@ -605,8 +610,11 @@ private fun KeyButton(key: KeySpec, model: KeyboardModel, rootCoordinates: Layou
     var keyCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
     val isBackspace = key.action == KeyAction.Backspace
     val isSpace = key.action == KeyAction.Space
-    /** Character keys that type text get the enlarged preview (not space). */
-    val showsPreview = key.style == KeyStyle.CHARACTER && key.action is KeyAction.Text
+    /**
+     * Character keys that type text get the enlarged preview (not space). Not on the number pad:
+     * its keys are large already, and a balloon would show each digit of a PIN to anyone looking.
+     */
+    val showsPreview = key.style == KeyStyle.CHARACTER && key.action is KeyAction.Text && model.numberPad == null
     val isActive = when (key.action) {
         KeyAction.Shift -> model.shift != TypingEngine.Shift.OFF
         KeyAction.Subjoin -> model.subjoinArmed
