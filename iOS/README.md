@@ -61,11 +61,21 @@ our dictionary at all, such as names. Dictionary sources and how to rebuild it:
     Taken from Unicode character names and decompositions only; aspirated letters
     are typed decomposed (ག + ྷ), and after Stack the first letter is stacked.
     Wylie mode has none. The table is `YiglyCore/Typing/LongPressAlternates.swift`.
-- **Click and haptics** on key-down, following the app's switches (App Group
+- **Key sound and haptics** on key-down, following the app's switches (App Group
   `UserDefaults`, keys `soundEnabled` / `hapticsEnabled`, default on;
-  `KeyFeedbackSettings` in YiglyCore). iOS allows both only with *Allow Full
-  Access*, so without it the keyboard skips them. The click also needs
-  Keyboard Clicks on in Settings › Sounds & Haptics.
+  `KeyFeedbackSettings` in YiglyCore). Without *Allow Full Access* the keyboard
+  can't read the switches and iOS blocks haptics, so it skips both.
+  **Three sounds** (`keySoundChoice`, `KeySound` in YiglyCore), the same on the
+  English and Tibetan keys, each with a variant for delete and for
+  space/return/Shift: *Soft click* (the iPhone keyboard's own clicks, system
+  sounds 1104/1155/1156), *Typewriter* and *Pop* (our own ≤ 60 ms, ~5 KB WAV
+  samples in `Shared/KeySounds`, made by `Tools/KeySounds/generate_key_sounds.py`;
+  nothing recorded or downloaded). `Shared/KeySoundPlayer.swift` plays them with
+  System Sound Services: no audio session and no player object in the keyboard's
+  memory, the ring/silent switch and ringer volume are respected, music keeps
+  playing. `UIDevice.playInputClick()` is no longer used: it stays silent while
+  Keyboard Clicks is off in iOS Settings › Sounds & Haptics, even with the
+  app's Key sound switch on.
 - **Dark mode**: follows the text field's `keyboardAppearance`, otherwise the
   system setting. Brand accent `#1155CC` (dark `#8AB4F8`), as on Android.
 - **Same options as Android** (App Group keys shared with Android's `KeyboardSettings`):
@@ -148,7 +158,8 @@ defaults, and the keyboard reads them: `TypingEngine` is built with
 (it also saves the last script used there), and `autocorrect` is checked on
 every space. The key sound and haptic switches use `soundEnabled` and
 `hapticsEnabled`, the keys of the keyboard's `KeyFeedbackSettings` (from the
-keyboard polish work). Without Full Access iOS gives the keyboard no shared
+keyboard polish work); the chosen key sound is `keySoundChoice` (`soft`,
+`typewriter` or `pop`). Without Full Access iOS gives the keyboard no shared
 container, so it then falls back to its own defaults.
 ## Sign in (app)
 
@@ -294,8 +305,17 @@ These behave differently per host app and can't be verified in code:
   - Hold delay (0.4 s) and the cancel distance (one key height below the key) feel right.
   - Fast typing with two thumbs: the preview of one key and the tap of the next.
   - Tibetan alternates render correctly in the key font (stacked གྷ, ཱྀ, ༀ, ◌ྃ).
-  - Click and haptic with Full Access on, nothing with it off; the app's switches
+  - Key sound and haptic with Full Access on, nothing with it off; the app's switches
     take effect the next time the keyboard appears.
+  - Key sound (never run on a device yet): Settings › Key sound shows three chips and each
+    tap plays that sound in the app; in the keyboard each of Soft click, Typewriter and Pop
+    is heard on letters, with a lower variant on ⌫ (also while it repeats) and on
+    space/return/⇧/123, on the English and the Tibetan layout; silent with the ring/silent
+    switch on silent and with Key sound off; plays with Keyboard Clicks off in iOS Settings;
+    music from another app keeps playing; no lag on the first key or in fast two-thumb
+    typing; the six `key_*.wav` files are in both the app and the `.appex` bundle
+    (otherwise Typewriter and Pop fall back to the soft click); keyboard memory in
+    Instruments is unchanged.
   - `KeyboardInputView` (a custom `UIInputView`) keeps the keyboard height and background.
   - Dark mode in a field with `keyboardAppearance = .dark` while the system is
     light (e.g. some password fields), and the reverse; the ✨ panel in both.

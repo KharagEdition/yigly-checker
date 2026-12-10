@@ -27,6 +27,8 @@ struct SettingsView: View {
     @AppStorage(Key.wylie, store: KeyboardSettings.sharedDefaults) private var wylie = false
     @AppStorage(Key.autocorrect, store: KeyboardSettings.sharedDefaults) private var autocorrect = true
     @AppStorage(Key.keySound, store: KeyboardSettings.sharedDefaults) private var keySound = true
+    @AppStorage(Key.keySoundChoice, store: KeyboardSettings.sharedDefaults)
+    private var keySoundChoice = KeySound.default.rawValue
     @AppStorage(Key.haptics, store: KeyboardSettings.sharedDefaults) private var haptics = true
     @AppStorage(Key.saveHistory, store: KeyboardSettings.sharedDefaults) private var saveHistory = true
     @AppStorage(Key.numberRow, store: KeyboardSettings.sharedDefaults) private var numberRow = false
@@ -82,6 +84,8 @@ struct SettingsView: View {
                         SettingLabel("Capitalise the first word", "English: start each sentence with a capital letter.")
                     }
                     Toggle("Key sound", isOn: $keySound)
+                    // Same three sounds as Android's Keyboard settings › Key sound.
+                    if keySound { KeySoundChoiceRow(choice: $keySoundChoice) }
                     Toggle("Haptic feedback", isOn: $haptics)
                     Toggle(isOn: $checkWhileTyping) {
                         SettingLabel("Check while typing", "Yigly's Tibetan grammar rules read your text on this iPhone when you pause. New English sentences go to Yigly's grammar rules on our server (never every key). ✨ shows how many fixes they found.")
@@ -100,7 +104,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Writing")
                 } footer: {
-                    Text("Wylie: type bkra shis to get བཀྲ་ཤིས. The keyboard also remembers the last script you used. Key sound and haptics need Allow Full Access; the sound also follows Keyboard Clicks in iOS Settings › Sounds & Haptics.")
+                    Text("Wylie: type bkra shis to get བཀྲ་ཤིས. The keyboard also remembers the last script you used. Key sound and haptics need Allow Full Access; the sound follows the ringer volume and is off while the iPhone is on silent.")
                 }
 
                 // Same rows as Android's Keyboard settings › Layout.
@@ -269,6 +273,49 @@ private struct SettingLabel: View {
             Text(L(title))
             Text(L(detail)).font(.footnote).foregroundColor(.secondary)
         }
+    }
+}
+
+/// Settings › Key sound: the three sounds as chips (the chosen one filled with Ink). A tap chooses
+/// the sound and plays it, so tapping the chosen one plays it again. The same sound is used on the
+/// English and Tibetan keys; the keyboard reads the choice the next time it appears.
+private struct KeySoundChoiceRow: View {
+    @Binding var choice: String
+    @State private var player = KeySoundPlayer()
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 6) {
+                ForEach(KeySound.allCases, id: \.self) { sound in
+                    let selected = KeySound(raw: choice) == sound
+                    Button {
+                        choice = sound.rawValue
+                        player.play(sound, .letter)
+                    } label: {
+                        Text(L(sound.title))
+                            // Tibetan one step larger than Latin.
+                            .font(AppLanguage.code == "bo" ? .system(size: 17) : .subheadline)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                            .foregroundColor(selected ? Palette.paper : Palette.ink2)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 5)
+                            .background(Capsule().fill(selected ? Palette.ink : Palette.panel))
+                            .overlay(Capsule().stroke(selected ? Palette.ink : Palette.line, lineWidth: 1))
+                            // 44 pt touch target around the capsule.
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    // Plain, so each chip in the list row takes its own tap.
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+                }
+            }
+            Text(L("Tap a sound to hear it. Nothing plays while the iPhone is on silent."))
+                .font(.footnote)
+                .foregroundColor(.secondary)
+        }
+        .onDisappear { player.release() }
     }
 }
 

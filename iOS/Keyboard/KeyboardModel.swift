@@ -13,8 +13,9 @@ protocol KeyboardHost: AnyObject {
     /// What the current field allows (password, PIN and no-autocorrect fields; see `FieldPrivacy`).
     var fieldPrivacy: FieldPrivacy { get }
     func advanceToNextInputMode()
-    /// Key click and light haptic, if the user's switches and Full Access allow.
-    func playKeyFeedback()
+    /// Key sound (the variant for this kind of key) and light haptic, if the user's switches and
+    /// Full Access allow.
+    func playKeyFeedback(_ kind: KeySound.Kind)
     /// Haptic only (no click), e.g. when the long-press strip opens.
     func playHaptic()
     /// Opens the app on Settings, where the keyboard's options are (the bar's ⚙ button).
@@ -208,7 +209,7 @@ final class KeyboardModel: ObservableObject {
         let text = pasteOffer.use(fieldPrivacy)
         updatePasteChip()
         guard let text else { return }
-        host?.playKeyFeedback()
+        host?.playKeyFeedback(.letter)
         engine.insertLiteral(text)
         sync()
     }
@@ -342,9 +343,9 @@ final class KeyboardModel: ObservableObject {
 
     // MARK: - Input
 
-    /// Touch-down on any key.
-    func keyDown() {
-        host?.playKeyFeedback()
+    /// Touch-down on any key: delete, space/return/Shift and letters each have their own sound.
+    func keyDown(_ key: KeySpec) {
+        host?.playKeyFeedback(KeySound.Kind.of(key.action))
     }
 
     func tap(_ key: KeySpec) {
@@ -372,7 +373,7 @@ final class KeyboardModel: ObservableObject {
 
     /// An emoji from the emoji page: typed as is, and remembered as recent.
     func insertEmoji(_ emoji: String) {
-        host?.playKeyFeedback()
+        host?.playKeyFeedback(.letter)
         engine.insertLiteral(emoji)
         guard fieldPrivacy.mayRememberEmoji else { sync(); return }
         settings.useEmoji(emoji)
@@ -410,7 +411,7 @@ final class KeyboardModel: ObservableObject {
     /// A clipboard item, typed as is. Never into a private field.
     func pasteClip(_ text: String) {
         guard fieldPrivacy.mayUseClipboard else { return }
-        host?.playKeyFeedback()
+        host?.playKeyFeedback(.letter)
         engine.insertLiteral(text)
         sync()
     }
@@ -432,7 +433,7 @@ final class KeyboardModel: ObservableObject {
 
     /// Backspace on the emoji and clipboard pages.
     func backspace() {
-        host?.playKeyFeedback()
+        host?.playKeyFeedback(.delete)
         engine.handle(.backspace)
         sync()
     }
@@ -498,7 +499,7 @@ final class KeyboardModel: ObservableObject {
                 guard let self else { return }
                 self.repeatTimer = Timer.scheduledTimer(withTimeInterval: 0.08, repeats: true) { [weak self] _ in
                     Task { @MainActor in
-                        self?.host?.playKeyFeedback()
+                        self?.host?.playKeyFeedback(.delete)
                         self?.engine.handle(.backspace)
                         self?.sync()
                     }
