@@ -91,7 +91,7 @@ describe("worker: the ranged check's cache key includes the range", () => {
     call.mockResolvedValue({ ok: true, data: { corrections: [], selection: { start: 2, end: 5, original: "has", corrected: "has" } } });
     const text = "i has a apple";
     await worker.handle({ action: "check", text, selection: { start: 2, end: 5 } });
-    expect(call).toHaveBeenLastCalledWith(ENDPOINTS.check, "POST", { text, language: "auto", selection: { start: 2, end: 5 } }, "req-1");
+    expect(call).toHaveBeenLastCalledWith(ENDPOINTS.check, "POST", { text, language: "auto", selection: { start: 2, end: 5 } }, "req-1", undefined, { key: expect.any(String), timeoutMs: 20_000 });
     // Same text and range: answered from the cache.
     await worker.handle({ action: "check", text, selection: { start: 2, end: 5 } });
     expect(call).toHaveBeenCalledTimes(1);
@@ -102,7 +102,7 @@ describe("worker: the ranged check's cache key includes the range", () => {
     // (allowRulesFallback); a ranged body never carries it (the exact bodies above).
     await worker.handle({ action: "check", text });
     expect(call).toHaveBeenCalledTimes(3);
-    expect(call).toHaveBeenLastCalledWith(ENDPOINTS.check, "POST", { text, language: "auto", allowRulesFallback: true }, "req-3");
+    expect(call).toHaveBeenLastCalledWith(ENDPOINTS.check, "POST", { text, language: "auto", allowRulesFallback: true }, "req-3", undefined, { key: expect.any(String), timeoutMs: 20_000 });
   });
 
   it("the keys differ and never hold the text", async () => {
@@ -119,7 +119,7 @@ describe("worker: Humanize", () => {
     const { worker, call } = setup();
     call.mockResolvedValue({ ok: true, data: { original: "Hi", humanized: "Hello there", voice: "natural" } });
     expect(await worker.handle({ action: "humanize", text: "Hi", voice: "natural" })).toEqual({ ok: true, data: { versions: ["Hello there"], requestId: "req-1" } });
-    expect(call).toHaveBeenCalledWith(ENDPOINTS.humanize, "POST", { text: "Hi", voice: "natural", language: "auto" }, "req-1");
+    expect(call).toHaveBeenCalledWith(ENDPOINTS.humanize, "POST", { text: "Hi", voice: "natural", language: "auto" }, "req-1", undefined, { key: expect.any(String), timeoutMs: 20_000 });
     expect(ENDPOINTS.humanize).toBe("/v1/humanize");
   });
 

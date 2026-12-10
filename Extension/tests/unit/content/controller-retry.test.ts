@@ -1,7 +1,7 @@
 // A full check that hits a passing server or network hiccup is asked once more before an error
 // shows (Desktop session.rs RETRY_AFTER, api.rs is_transient).
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { CheckReply, WorkerRequest, WorkerResult } from "../../../src/bg/wire";
+import { IDEMPOTENCY_KEY, type CheckReply, type WorkerRequest, type WorkerResult } from "../../../src/bg/wire";
 import { CHECK_RETRY_MS, Controller, isHiccup } from "../../../src/content/controller";
 import { DEBOUNCE_MS } from "../../../src/core/session";
 import { DEFAULT_SETTINGS } from "../../../src/settings";
@@ -15,16 +15,19 @@ const ANSWER = {
 const ok = (answer: unknown): WorkerResult<CheckReply> => ({ ok: true, data: { answer, requestId: "r1" } });
 
 describe("isHiccup", () => {
-  it("no connection, a bare server error and the AI provider's codes are hiccups", () => {
+  it("no connection, a gateway error (502/503/504) and the AI provider's codes are hiccups", () => {
     expect(isHiccup({ ok: false, error: { kind: "network" } })).toBe(true);
-    expect(isHiccup({ ok: false, error: { kind: "server" } })).toBe(true);
-    for (const code of ["AI_PROVIDER_ERROR", "AI_INVALID_RESPONSE", "AI_UNAVAILABLE", "AI_TIMEOUT", "REQUEST_FAILED"]) {
+    for (const status of [502, 503, 504]) expect(isHiccup({ ok: false, error: { kind: "server", status } })).toBe(true);
+    expect(isHiccup({ ok: false, error: { kind: "server", status: 503, code: "REQUEST_FAILED" } })).toBe(true);
+    for (const code of ["AI_PROVIDER_ERROR", "AI_INVALID_RESPONSE", "AI_UNAVAILABLE", "AI_TIMEOUT"]) {
       expect(isHiccup({ ok: false, error: { kind: "server", code } })).toBe(true);
     }
   });
 
-  it("the user's plan, account, text or rate limit are not", () => {
+  it("the user's plan, account, text or rate limit are not, nor a 500 or an answer the worker could not read", () => {
     expect(isHiccup({ ok: false, error: { kind: "server", code: "INTERNAL_ERROR" } })).toBe(false);
+    expect(isHiccup({ ok: false, error: { kind: "server", status: 500 } })).toBe(false);
+    expect(isHiccup({ ok: false, error: { kind: "server" } })).toBe(false);
     for (const kind of ["signed_out", "plan_limit", "rate_limited", "premium_required", "bad_request"] as const) {
       expect(isHiccup({ ok: false, error: { kind } })).toBe(false);
     }
@@ -74,6 +77,7 @@ describe("the controller retries a hiccup once", () => {
   }
 
   const marks = () => document.querySelector("yigly-overlay") !== null;
+  const errorShown = (c: Controller) => c.state.error;
 
   it("a failed first answer is asked again after CHECK_RETRY_MS, and the second answer is shown", async () => {
     const h = setup([{ ok: false, error: { kind: "server", code: "AI_UNAVAILABLE" } }, ok(ANSWER)]);
@@ -84,14 +88,24 @@ describe("the controller retries a hiccup once", () => {
     expect(h.checks).toHaveLength(1);
     await vi.advanceTimersByTimeAsync(200);
     expect(h.checks).toHaveLength(2);
+    // The same body and the same Idempotency-Key: the server charges it once.
     expect(h.checks[1]).toEqual(h.checks[0]);
+    expect((h.checks[0] as { key?: string }).key).toMatch(IDEMPOTENCY_KEY);
     expect(marks()).toBe(true);
   });
 
-  it("only once: a second hiccup is shown, not asked again", async () => {
+  it("only once: a second hiccup is shown, not asked again, and says which kind it was", async () => {
     const h = setup([{ ok: false, error: { kind: "network" } }]);
     await vi.advanceTimersByTimeAsync(DEBOUNCE_MS + CHECK_RETRY_MS * 4);
     expect(h.checks).toHaveLength(2);
+    expect(errorShown(h.c)).toBe("Couldn't reach Yigly. Check your connection and try again.");
+  });
+
+  it("the AI being slow twice says so, not the server's own words", async () => {
+    const h = setup([{ ok: false, error: { kind: "server", status: 504, code: "AI_TIMEOUT", message: "Server words." } }]);
+    await vi.advanceTimersByTimeAsync(DEBOUNCE_MS + CHECK_RETRY_MS * 4);
+    expect(h.checks).toHaveLength(2);
+    expect(errorShown(h.c)).toBe("The AI was slow to answer. Please try again.");
   });
 
   it("a plan limit is never retried", async () => {

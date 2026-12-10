@@ -36,6 +36,8 @@ export interface WorkerError {
   code?: string;
   /** For TEXT_TOO_LONG_FOR_PLAN: the plan's characters per check. */
   maxChars?: number;
+  /** For server: the HTTP status (a gateway's 502/503/504 counts as the AI being slow: core/retry.ts). */
+  status?: number;
   /** For fair_use: when AI is back (ISO 8601, UTC). */
   resetAt?: string;
 }
@@ -266,8 +268,8 @@ export function validRange(text: string, v: unknown): TextRange | null {
 }
 
 export type WorkerRequest =
-  | { action: "check"; text: string; selection?: TextRange; fieldId?: string }
-  | { action: "humanize"; text: string; voice: Voice }
+  | { action: "check"; text: string; selection?: TextRange; fieldId?: string; key?: string }
+  | { action: "humanize"; text: string; voice: Voice; key?: string }
   | { action: "assistAccess"; fetch: boolean }
   | { action: "basic"; text: string; fieldId?: string }
   | { action: "rulesSettle"; fieldId: string; trigger: SettleTrigger }
@@ -278,8 +280,8 @@ export type WorkerRequest =
   | { action: "signIn" }
   | { action: "signOut" }
   | { action: "font" }
-  | { action: "rewrite"; text: string; tone: Tone; fresh: boolean }
-  | { action: "translate"; text: string; target: string }
+  | { action: "rewrite"; text: string; tone: Tone; fresh: boolean; key?: string }
+  | { action: "translate"; text: string; target: string; key?: string }
   | { action: "feedback"; payload: Record<string, unknown> }
   | { action: "dictionaryAdd"; word: string }
   | { action: "dictionaryRemove"; word: string }
@@ -317,6 +319,18 @@ export function allowedSender(req: WorkerRequest, sender: { url?: string }, exte
   return typeof sender.url === "string" && extensionBase.endsWith("/") && sender.url.startsWith(extensionBase);
 }
 
+/** What the worker accepts as an Idempotency-Key from a content script: a UUID v4 (core/retry.ts). */
+export const IDEMPOTENCY_KEY = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+
+/**
+ * An AI action with the sender's Idempotency-Key when it is a UUID v4 (core/retry.ts). Anything
+ * else is left out and the worker makes a new key, so a bad key never refuses the action.
+ */
+type AiRequest = Extract<WorkerRequest, { action: "check" | "humanize" | "rewrite" | "translate" }>;
+function withKey(req: AiRequest, key: unknown): AiRequest {
+  return typeof key === "string" && IDEMPOTENCY_KEY.test(key) ? { ...req, key } : req;
+}
+
 /** Validates a message from our own content scripts and pages. Anything else is refused. */
 export function parseWorkerRequest(raw: unknown): WorkerRequest | null {
   if (!raw || typeof raw !== "object") return null;
@@ -327,16 +341,16 @@ export function parseWorkerRequest(raw: unknown): WorkerRequest | null {
       if (m.text.trim().length === 0 || m.text.length > MAX_CHECK_CHARS) return null;
       if (m.selection === undefined) {
         const fieldId = fieldIdOf(m.fieldId);
-        return fieldId ? { action: "check", text: m.text, fieldId } : { action: "check", text: m.text };
+        return withKey(fieldId ? { action: "check", text: m.text, fieldId } : { action: "check", text: m.text }, m.key);
       }
       {
         const selection = validRange(m.text, m.selection);
-        return selection ? { action: "check", text: m.text, selection } : null;
+        return selection ? withKey({ action: "check", text: m.text, selection }, m.key) : null;
       }
     case "humanize": {
       const text = toolText(m.text);
       if (!text || !(VOICES as readonly unknown[]).includes(m.voice)) return null;
-      return { action: "humanize", text, voice: m.voice as Voice };
+      return withKey({ action: "humanize", text, voice: m.voice as Voice }, m.key);
     }
     case "assistAccess":
       return { action: "assistAccess", fetch: m.fetch === true };
@@ -371,12 +385,12 @@ export function parseWorkerRequest(raw: unknown): WorkerRequest | null {
     case "rewrite": {
       const text = toolText(m.text);
       if (!text || !(TONES as readonly unknown[]).includes(m.tone)) return null;
-      return { action: "rewrite", text, tone: m.tone as Tone, fresh: m.fresh === true };
+      return withKey({ action: "rewrite", text, tone: m.tone as Tone, fresh: m.fresh === true }, m.key);
     }
     case "translate": {
       const text = toolText(m.text);
       if (!text || normalizeLang(m.target) === null) return null; // an old short code ("bo") still goes through
-      return { action: "translate", text, target: m.target as string };
+      return withKey({ action: "translate", text, target: m.target as string }, m.key);
     }
     case "feedback": {
       const payload = cleanFeedback(m.payload);
