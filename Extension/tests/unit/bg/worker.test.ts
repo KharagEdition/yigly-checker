@@ -3,7 +3,7 @@ import { fakeBrowser } from "wxt/testing/fake-browser";
 import { ApiClient, ENDPOINTS } from "../../../src/bg/api";
 import { MinuteLimiter, ResultCache } from "../../../src/bg/cache";
 import { tokens } from "../../../src/bg/tokens";
-import { AUTH_SIGNAL, MAX_CHECK_CHARS, MAX_TOOL_CHARS, TONES, allowedSender, cleanFeedback, parseAuthSignal, parseWorkerRequest } from "../../../src/bg/wire";
+import { AUTH_SIGNAL, allowanceFrom, MAX_CHECK_CHARS, MAX_TOOL_CHARS, TONES, allowedSender, cleanFeedback, parseAuthSignal, parseWorkerRequest } from "../../../src/bg/wire";
 import { createWorker } from "../../../src/bg/worker";
 
 beforeEach(() => fakeBrowser.reset());
@@ -101,6 +101,38 @@ describe("worker", () => {
       ok: true,
       data: { signedIn: true, user: { uid: "u", email: "a@b", name: "Ann" }, plan: "free", words: { period: "day", used: 10, limit: 5000 } },
     });
+  });
+
+  it("signed in: passes on the new plans' meter, only the fields the popup draws", async () => {
+    await tokens.signIn("A", "R", { uid: "u", email: "a@b", name: "Ann" });
+    const { worker, call } = setup();
+    const allowance = {
+      plan: "starter",
+      shared: true,
+      usedPercent: 42,
+      left: { englishWords: 3800, tibetanSyllables: 600, a4Pages: { english: 7, tibetan: 2 } },
+      counters: [{ id: "all-month", language: "all", period: "month", unit: "unit", used: 1, limit: 2, left: 1, resetAt: "x", approxLeft: 1 }],
+    };
+    call.mockResolvedValue({ ok: true, data: { quota: { plan: "starter", words: { period: "month", used: 10, limit: 5000 }, allowance } } });
+    const res = await worker.handle({ action: "getAccount" });
+    expect(res).toEqual({
+      ok: true,
+      data: {
+        signedIn: true,
+        user: { uid: "u", email: "a@b", name: "Ann" },
+        plan: "starter",
+        words: { period: "month", used: 10, limit: 5000 },
+        allowance: { shared: true, usedPercent: 42, englishWords: 3800, tibetanSyllables: 600 },
+      },
+    });
+  });
+
+  it("signed in: a meter of the wrong shape is left out", async () => {
+    await tokens.signIn("A", "R", { uid: "u", email: "a@b", name: "Ann" });
+    const { worker, call } = setup();
+    call.mockResolvedValue({ ok: true, data: { quota: { plan: "free", words: { period: "day", used: 10, limit: 5000 }, allowance: { usedPercent: "42" } } } });
+    const res = (await worker.handle({ action: "getAccount" })) as { ok: true; data: Record<string, unknown> };
+    expect("allowance" in res.data).toBe(false);
   });
 
   it("sign in opens the website page; sign out clears the cache", async () => {
@@ -324,5 +356,32 @@ describe("worker: Rewrite, Translate, feedback", () => {
     const worker = createWorker({ api, store: tokens, openTab: async () => {}, startSignIn: async () => "", feedbackLimiter: new MinuteLimiter(1) });
     await worker.handle({ action: "feedback", payload: { feature: "grammar", rating: "up" } });
     expect(await worker.handle({ action: "feedback", payload: { feature: "grammar", rating: "up" } })).toEqual({ ok: false, error: { kind: "rate_limited" } });
+  });
+});
+
+describe("allowanceFrom (new plans' meter)", () => {
+  const good = { plan: "premium", shared: false, usedPercent: 10, left: { englishWords: 1000, tibetanSyllables: 200, a4Pages: { english: 2, tibetan: 1 } }, counters: [] };
+
+  it("keeps the four fields the popup draws", () => {
+    expect(allowanceFrom(good)).toEqual({ shared: false, usedPercent: 10, englishWords: 1000, tibetanSyllables: 200 });
+    expect(allowanceFrom({ ...good, shared: true })?.shared).toBe(true);
+  });
+
+  it("is null when absent (older server or flag off)", () => {
+    expect(allowanceFrom(undefined)).toBeNull();
+    expect(allowanceFrom(null)).toBeNull();
+    expect(allowanceFrom("x")).toBeNull();
+  });
+
+  it("is null for a shape it cannot draw", () => {
+    expect(allowanceFrom({ ...good, usedPercent: "10" })).toBeNull();
+    expect(allowanceFrom({ ...good, usedPercent: Number.NaN })).toBeNull();
+    expect(allowanceFrom({ ...good, left: null })).toBeNull();
+    expect(allowanceFrom({ ...good, left: { englishWords: 1, tibetanSyllables: -1 } })).toBeNull();
+    expect(allowanceFrom({ ...good, left: { englishWords: "1", tibetanSyllables: 2 } })).toBeNull();
+  });
+
+  it("caps the percent at 100 and treats a missing shared as separate allowances", () => {
+    expect(allowanceFrom({ ...good, shared: undefined, usedPercent: 140 })).toEqual({ shared: false, usedPercent: 100, englishWords: 1000, tibetanSyllables: 200 });
   });
 });

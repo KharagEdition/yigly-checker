@@ -1,0 +1,78 @@
+grammar-bo-641 AM,AN 100 75 85 80 | all four fixed; paragraph break replaced by double shad, formatting lost
+grammar-bo-642 J,N,Z,AD,AE,AG,AO 80 100 100 80 | missed ergative ཨ་ཇོས; other five fixed
+grammar-bo-642 O,AN 95 60 90 85 | all fixed but needless swaps དཔེ་དེབ to དཔེ་ཆ and བཤད to གསུངས
+grammar-bo-642 R,Y 80 85 90 75 | missed ergative ཨ་ཇོས; paragraphs merged
+grammar-bo-642 AF,AK 100 50 70 75 | all fixed; nurses changed to སྨན་པ་མ twice; paragraphs merged
+grammar-bo-644 A,B,D,E,F,G,H,L,P,S,T,W,X,AF,AG,AJ,AL,AO,AQ,AT,AU,AW 60 65 90 65 | missed མཚན and གཟིགས; child's head and name made honorific needlessly
+grammar-bo-644 C,Q,V,AN 65 90 95 65 | missed མཚན; malformed ཕྱག་པ; other fixes right
+grammar-bo-644 I,AE 55 45 85 60 | missed མཚན, གཟིགས; honorifics དབུ, སྐུ་ཚེ, གཟིམས wrongly applied to baby
+grammar-bo-644 J,AC 60 100 100 65 | missed མཚན and གཟིགས; other three fixed cleanly
+grammar-bo-644 K,O,R,U,AB,AP,AV 40 100 100 50 | all three honorifics missed; only particles fixed
+grammar-bo-644 M,AK 80 80 90 75 | missed མཚན; others fixed; paragraphs merged
+grammar-bo-644 N,Z,AD,AS 50 90 95 55 | missed མཚན and གཟིགས; malformed ཕྱག་པ
+grammar-bo-644 Y,AH 60 80 90 60 | missed མཚན and གཟིགས; paragraphs merged
+grammar-bo-644 AA,AR 80 45 85 60 | missed མཚན; baby given དབུ, སྐུ་ཚེ; malformed གཟིམས་ཁུག
+grammar-bo-644 AI,AM 50 60 90 55 | missed མཚན, གཟིགས; malformed ཕྱག་པ; needless དབུ and མཚན for child
+grammar-bo-645 G,Y 95 90 95 95 | dropped final particle instead of ནོ; valid but slight change
+grammar-bo-645 J,AI 100 45 85 65 | all fixed; introduced སྒོ་རྒྱབ, ཉར to བཞག, paragraphs merged, double shad
+grammar-bo-645 W,AO 100 40 85 65 | all fixed; introduced སྒོ་རྒྱབ, བཞག, སྦྱངས; paragraphs merged
+grammar-bo-646 T,AB 90 75 100 90 | clean control; needless ཕོར་པ to ཕོར་བ change
+grammar-bo-647 A,AM 100 60 70 70 | all fixed; གྱིས changed to བྱེད་ཐུབ, request becomes statement
+grammar-bo-647 B,E,F,G,H,K,L,N,R,S,X,Y,AB,AD,AH,AI,AJ,AL,AN,AQ,AR,AS,AT,AU,AV,AW 65 100 100 70 | missed honorific བཞེས for mother; other two fixed
+grammar-bo-647 C,J,M,O,T,AF,AO 35 80 90 40 | missed བཞེས; name malformed as བཀྲ་ཤིསས
+grammar-bo-647 I,AG 45 75 95 50 | missed བཞེས; name fixed but ergative dropped from signature
+grammar-bo-647 W,Z 45 70 85 50 | missed བཞེས; ergative misplaced onto ཨ་ཇོས before name
+grammar-bo-647 AE,AK 75 75 85 70 | honorific and tsheg fixed; ergative misplaced onto ཨ་ཇོས
+grammar-bo-648 A,B,C,D,E,H,I,J,K,N,O,P,R,S,T,U,V,Y,Z,AA,AB,AC,AD,AE,AF,AG,AH,AJ,AK,AL,AM,AN,AP,AQ,AR,AS,AT,AV,AW 70 100 100 75 | missed ergative ཚང་མས; other two fixed
+grammar-bo-648 F,G,L,X,AI,AU 70 75 95 75 | missed ergative ཚང་མས; needless བུས to བུ་བཏང rewording
+grammar-bo-648 M,Q,W,AO 70 70 95 60 | missed ergative ཚང་མས; introduced duplicated syllable མར་མར་མེ
+grammar-bo-649 A,N 100 85 100 95 | all fixed; dropped ཀྱི after རྗེས་ནས, small unrequested edit
+grammar-bo-649 B,H,O,Q,R,V,Y,AB,AC,AI,AJ,AN,AQ,AR 100 85 100 95 | all fixed; dropped ནས in རྗེས་ནས་ཀྱི, small unrequested edit
+grammar-bo-649 F,W 100 65 90 70 | all fixed; introduced odd form རྗེས་ནའི
+grammar-bo-649 S,AF 100 75 100 95 | all fixed; needless དེ་ལ to དེར and dropped ནས
+grammar-bo-649 AD,AE 100 65 90 85 | all fixed; added word རྩྭ not in input
+grammar-bo-650 A,T,Z,AF,AN,AW 75 75 80 75 | missed གཟིགས; ངར changed to ངས, who-bought shifts
+grammar-bo-650 B,E,M,AJ,AK,AM 100 50 75 65 | all fixed; ངར changed to ངས twice, second breaks causative
+grammar-bo-650 C,F,R,AL 75 45 75 60 | missed གཟིགས; ངར to ངས twice, second ungrammatical
+grammar-bo-650 D,L,W,AO 100 85 100 95 | all fixed; added honorific གནང to father's བཅུག, acceptable
+grammar-bo-650 I,P,AD,AG,AH 75 100 100 75 | missed honorific གཟིགས; other three fixed
+grammar-bo-650 J,Q 75 65 85 70 | missed གཟིགས; needless ང་རང rewording twice
+grammar-bo-650 N,AT 100 70 85 85 | all fixed; ངར changed to ངས once, ང་ལ elsewhere
+grammar-bo-650 U,X,AA,AC,AS,AV 100 75 85 85 | all fixed; ངར changed to ངས in shoe sentence, meaning shift
+grammar-bo-651 B,D,H,L,O,AA,AB,AG,AP,AR,AT 75 100 100 75 | missed honorific སྐུ་གཟུགས; other three fixed
+grammar-bo-651 C,R 100 75 95 90 | all fixed; needless སླེབས to ཕྱིན change
+grammar-bo-651 E,AM 100 55 90 70 | all fixed; honorific ཕེབས wrongly applied to writer himself
+grammar-bo-651 Q,AF 75 40 70 55 | ངར་སྐདཡིག mangled into ང་རང་ཡིག, word lost; others fixed
+grammar-bo-651 AE,AU 100 60 90 70 | all fixed; ངར changed to ང་རང, drops needed la-don
+grammar-bo-652 C,S,U,AI,AL 80 100 100 80 | missed honorific ཕྱག་གཡབ; other four fixed
+grammar-bo-652 H,V,W,AH 100 85 100 95 | all fixed; needless genitive བླ་མའི added, still valid
+grammar-bo-652 I,M 80 80 90 70 | missed ཕྱག་གཡབ; paragraphs merged with double shad
+grammar-bo-652 K,R 100 80 100 95 | all fixed with valid སྐུ་ལུས; needless genitive བླ་མའི
+grammar-bo-652 X,AB,AD,AV 80 85 95 75 | missed ཕྱག་གཡབ; paragraphs merged
+grammar-bo-652 AC,AE,AP,AT 100 100 100 100 | clean; སྐུ་ལུས is a valid honorific alternative to སྐུ་གཟུགས
+grammar-bo-653 B,J,U,V,AL 80 100 100 80 | missed ergative ང་ཚོས; other four fixed
+grammar-bo-653 D,AK 100 80 90 80 | all fixed; paragraphs merged with double shad; ཟས to ཟོས
+grammar-bo-653 E,T 100 80 95 85 | all fixed; paragraphs merged; ཟས to ཟོས change
+grammar-bo-653 F,Y,AB,AD 80 85 95 75 | missed ergative ང་ཚོས; paragraphs merged
+grammar-bo-653 N,W,AC,AT 100 75 90 90 | all fixed; needless verb change ཟས to འཐུང
+grammar-bo-654 T,AN 90 100 100 90 | all fixed; ས་ཡི archaic genitive instead of སའི, valid but stiff
+grammar-bo-654 AO,AV 100 60 80 85 | all fixed; respectful ཁྱེད་རྣམ་པ lowered to ཁྱེད་རང twice
+grammar-bo-655 B,V 95 80 90 80 | all fixed (འདུག ། acceptable); paragraphs merged
+grammar-bo-655 N,AT 100 65 90 85 | all fixed; needless honorific གསུངས for two officials
+grammar-bo-655 T,AA 100 60 90 85 | all fixed; needless གསུངས twice; ཐུང་ངུར reworded
+grammar-bo-655 AL,AP 100 75 90 70 | all fixed; paragraphs merged, double shads added
+grammar-bo-656 B,I,L,O,T,U,Y,AA,AJ,AL,AN,AO,AV 85 100 100 85 | missed ergative རས་གཙང་མས; other seven fixed
+grammar-bo-656 C,G,H,M,R,S,W,AH 85 85 95 80 | missed ergative རས་གཙང་མས; paragraphs merged
+grammar-bo-656 AE,AQ 75 85 95 80 | missed ergative; དུམབུ fixed by deleting བུ instead of tsheg
+grammar-bo-657 A,I,AH,AR 100 95 100 100 | corrected ཡམ་འབྲོག to standard ཡར་འབྲོག spelling; valid real fix
+grammar-bo-657 L,AI 90 70 85 70 | clean control; paragraphs merged with double shads
+grammar-bo-657 M 90 70 95 90 | clean control; needless བསྡད་ནས added
+grammar-bo-657 AD 75 55 90 70 | clean control; added honorific བཞུགས for travellers themselves
+grammar-bo-658 W,AS 60 70 80 55 | ཆུསྣོད split wrongly as ཆུས་ནོད; other two fixed
+grammar-bo-659 C,AD 100 60 85 75 | all fixed; སྤྲད changed to humble ཕུལ, wrong direction
+grammar-bo-659 AR,AT 70 85 95 65 | la-don fix malformed as བལྟར་དུ; other two fixed
+grammar-bo-660 A,F,G,K,S,Y,AA,AB,AF,AP,AR,AU 100 90 100 95 | all fixed; added genitive ལུག་ཚོའི, valid small edit
+grammar-bo-660 B,AQ 100 75 100 90 | all fixed; needless ཉིན་ལྟར to ཉིན་རེའི change
+grammar-bo-660 E,N,O,R 100 85 100 95 | all fixed; needless སྔ་པོར la-don added
+grammar-bo-660 H,U,AD,AG,AI 70 100 100 70 | missed ergative ཨ་མས; other two fixed
+grammar-bo-660 L,AJ 100 75 100 90 | all fixed; needless ངར to ང་རང་ལ change

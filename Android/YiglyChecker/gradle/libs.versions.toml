@@ -1,4 +1,6 @@
 [versions]
+billing = "9.1.0"
+installreferrer = "2.2"
 accompanistPermissions = "0.37.3"
 agp = "8.13.2"
 coilCompose = "2.7.0"
@@ -35,6 +37,10 @@ amplitude = "1.37.2"
 quickjsKt = "1.0.5"
 
 [libraries]
+# Google Play Billing Library (Apache-2.0): Premium in the app (docs/billing/PLAY-BILLING-POLICY.md).
+billing-ktx = { module = "com.android.billingclient:billing-ktx", version.ref = "billing" }
+# Play Install Referrer (Apache-2.0): the invite code in the Play link (docs/billing/REFERRAL.md).
+installreferrer = { module = "com.android.installreferrer:installreferrer", version.ref = "installreferrer" }
 accompanist-permissions = { module = "com.google.accompanist:accompanist-permissions", version.ref = "accompanistPermissions" }
 androidx-compose-material-icons-extended = { module = "androidx.compose.material:material-icons-extended" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }

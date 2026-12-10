@@ -1,0 +1,12 @@
+grammar-bo-024 N,P,R,V,AC,AJ,AL,AN,AP 0 100 100 70 | missing ergative not fixed; input returned unchanged
+grammar-bo-025 E,AF,AO,AU 100 75 90 90 | shad added; needless swap of ཁ་ལག for ཟས
+grammar-bo-029 B,O 40 10 20 40 | concessive fixed but ན་ཚ dropped and ཁོ changed to ཁོ་ཚོ; meaning lost
+grammar-bo-029 L,N,V,AS 100 75 95 95 | both fixed; needless addition of རང
+grammar-bo-030 M,X 100 60 75 75 | ergative fixed; past ཉོས་པ changed to non-past ཉོ་བ, tense shift
+grammar-bo-034 C,Z 50 70 90 50 | tsheg added but སློབ misspelled as སློབས
+grammar-bo-035 A,D,P,AU 100 70 80 90 | concessive fixed; needless swap ཤེས་ཡོན to ཤེས་རབ shifts meaning
+grammar-bo-036 J,AH,AK,AP 100 50 80 60 | la-don fixed; ཡིན changed to ཡོད, wrong first-person future ending
+grammar-bo-036 Q,AU 95 95 100 95 | ལྷ་ས་རུ is a valid la-don form after vowel; ལྷ་སར more usual
+grammar-bo-038 N,AJ 100 70 95 80 | honorific fixed; needless odd དུ added after ཅུང་ཙམ
+grammar-bo-039 A,AV 100 75 95 85 | ergative fixed; needless པ added, བཟོས་པ་བྱུང less natural
+grammar-bo-039 W,AU 100 60 75 90 | ergative fixed; བྱུང changed to པ་རེད, loses benefactive nuance

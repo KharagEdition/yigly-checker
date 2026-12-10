@@ -1,0 +1,23 @@
+grammar-bo-481 A,C,D,E,G 100 80 95 90 | all three fixed; needless honorific བཤད to གསུངས for doctor
+grammar-bo-481 B 100 65 85 80 | all fixed; needless གསུངས for doctor and reported-speech ཟེར changed to གསུངས
+grammar-bo-481 F 35 100 100 60 | fixed only la-don, both honorific errors left
+grammar-bo-482 C,D 100 60 90 80 | both fixed; needless honorifics གཟིགས and གསུངས for addressee
+grammar-bo-483 A,B,C,D 85 85 95 85 | fixed three; ཁྲོམར made ཁྲོམ, dropping ར rather than ཁྲོམ་ར, likely acceptable
+grammar-bo-485 A,D,G 65 100 100 75 | fixed two, missed ergative འགོ་ཁྲིད་ཀྱིས
+grammar-bo-487 E,F 100 80 95 90 | all fixed; needless honorific འཁྱེར་ཕེབས in last request
+grammar-bo-487 G 100 80 95 90 | all fixed; needless honorific བསྣམས་ཕེབས in last request
+grammar-bo-488 A,B,E 50 100 100 75 | fixed genitive, missed ergative ཁྱེད་རང་གིས
+grammar-bo-488 D 100 80 95 90 | both fixed; needless honorific གཏོང to གནང
+grammar-bo-488 G 50 80 95 70 | missed ergative; needless honorific གཏོང to གནང
+grammar-bo-489 D 65 100 100 75 | fixed two, missed ergative ལས་ཁུངས་ཀྱིས
+grammar-bo-492 A,E 100 60 90 80 | all fixed; needless honorifics གསུངས twice and གནང for doctor
+grammar-bo-492 F 100 45 85 70 | all fixed; needless honorifics, wrong humble ཕུལ to little sister
+grammar-bo-496 B 65 100 100 75 | fixed two, missed ergative ཁོས
+grammar-bo-496 C 35 100 100 60 | fixed only la-don, both missing ergatives left
+grammar-bo-498 A 75 65 90 75 | missed ergative; needless honorifics གནང and གསུངས
+grammar-bo-498 B,F 75 100 100 80 | missed ergative; ཚོ་ལ is a valid fix for ཚོར
+grammar-bo-498 C,E 75 80 95 75 | missed ergative; needless honorific བཤད to གསུངས
+grammar-bo-498 D 75 80 95 75 | missed ergative; ཚོ་ལ valid; needless honorific གསུངས
+grammar-bo-498 G 100 80 95 90 | all fixed, ཚོ་ལ valid; needless honorific བཤད to གསུངས
+grammar-bo-499 D 95 55 90 65 | all fixed; introduced misspelling ཐར་མོ and reworded འབབ་ཀྱི་ཡོད་ཀྱང
+grammar-bo-500 A 65 100 100 75 | fixed both honorifics, missed ergative ཨ་མས

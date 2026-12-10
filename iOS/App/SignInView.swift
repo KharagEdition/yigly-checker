@@ -85,6 +85,16 @@ struct SignInView: View {
                 Spacer(minLength: 8)
                 LanguageToggle()
             }
+            if mode == .signIn {
+                // Same headline, subtitle and preview card as Android's sign-in (F6, MOBILE-PARITY).
+                ProductPreview()
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 20)
+                    .padding(.bottom, 36)
+                Text("Write Tibetan with confidence")
+                    .font(.heading(26))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             Text(subtitle)
                 .font(.subheadline)
                 .foregroundColor(Palette.ink2)
@@ -102,7 +112,7 @@ struct SignInView: View {
 
     private var subtitle: String {
         switch mode {
-        case .signIn: return L("Sign in to keep your writing and plan on every device.")
+        case .signIn: return L("Yigly checks spelling, grammar and tone in every app you type in.")
         case .createAccount: return L("Create an account to keep your writing and plan on every device.")
         case .forgotPassword: return L("Enter your email and we'll send a link to reset your password.")
         }
@@ -391,6 +401,65 @@ struct OrDivider: View {
             Rectangle().fill(Palette.line).frame(height: 1)
             Text("or").font(.footnote).foregroundColor(Palette.ink3)
             Rectangle().fill(Palette.line).frame(height: 1)
+        }
+    }
+}
+
+/// A Tibetan sentence with a mistake underlined and the pill that found it (Android `ProductPreview`).
+/// The card rises in, then the pill pops in a moment later; no motion with Reduce Motion on.
+private struct ProductPreview: View {
+    @State private var risen = false
+    @State private var popped = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        ZStack(alignment: .bottomTrailing) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Demo message").font(.caption).foregroundColor(Palette.ink2)
+                (Text(verbatim: "ཁྱེད་")
+                    + Text(verbatim: "རངསྐུ་").underline(color: Palette.red).foregroundColor(Palette.red)
+                    + Text(verbatim: "གཟུགས་བདེ་པོ་ཡིན་ནམ།"))
+                    .font(.system(size: 26))
+                    .lineSpacing(8)
+                    .foregroundColor(Palette.ink)
+            }
+            .padding(20)
+            .frame(maxWidth: 320, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: 20).fill(Palette.panel))
+            .overlay(RoundedRectangle(cornerRadius: 20).stroke(Palette.line))
+            .shadow(color: Palette.blue.opacity(0.15), radius: 14, y: 6)
+            .opacity(risen ? 1 : 0)
+            .offset(y: risen ? 0 : 40)
+            .scaleEffect(risen ? 1 : 0.96)
+
+            HStack(spacing: 8) {
+                Text(verbatim: "1")
+                    .font(.system(size: 15, weight: .bold))
+                    .foregroundColor(Palette.panel)
+                    .frame(width: 34, height: 34)
+                    .background(Circle().fill(Palette.red))
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("Punctuation").font(.caption2).foregroundColor(Palette.ink2)
+                    Text(verbatim: "རང་").font(.system(size: 17, weight: .semibold)).foregroundColor(Palette.blue)
+                }
+            }
+            .padding(EdgeInsets(top: 5, leading: 5, bottom: 5, trailing: 16))
+            .background(Capsule().fill(Palette.panel))
+            .overlay(Capsule().stroke(Palette.line))
+            .shadow(color: .black.opacity(0.12), radius: 10, y: 4)
+            .offset(x: 12, y: 28)
+            .scaleEffect(popped ? 1 : 0.01)
+            .opacity(popped ? 1 : 0)
+        }
+        .accessibilityHidden(true)
+        .onAppear {
+            guard !reduceMotion else {
+                risen = true
+                popped = true
+                return
+            }
+            withAnimation(.easeOut(duration: 0.45)) { risen = true }
+            withAnimation(.spring(response: 0.45, dampingFraction: 0.5).delay(0.55)) { popped = true }
         }
     }
 }

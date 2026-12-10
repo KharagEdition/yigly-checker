@@ -1,0 +1,27 @@
+grammar-bo-702 E 70 100 100 75 | missed ergative ཁོས; other 2 fixed
+grammar-bo-703 B 100 60 70 70 | all 5 fixed; library ཁང་པ changed to honorific གཟིམ་ཤག, wrong word and meaning shift
+grammar-bo-704 A,B,C,D,E,F,G 50 100 100 55 | fixed 2 of 4; missed མདའ་འཕེན spelling and ergative ཚོས
+grammar-bo-705 A 100 45 80 70 | all 7 fixed; needless ལབ to བཤད, ཕྱག་ལས for father, house roof made གཟིམ་ཤག
+grammar-bo-705 B,G 100 85 100 95 | all 7 fixed; needless but valid ལབ to བཤད
+grammar-bo-705 C,D,F 100 85 100 95 | all 7 fixed; needless but acceptable humble ལབ to ཞུས
+grammar-bo-706 A 70 50 75 55 | missed ergative ངས; སྐད to བཀའ for writer is wrong; needless གནང for doctor
+grammar-bo-706 C 70 85 100 75 | missed ergative ངས; needless སྤྲད to གནང for doctor
+grammar-bo-706 D 70 100 100 75 | missed ergative ངས; other 2 fixed
+grammar-bo-707 A 100 45 95 65 | all 6 fixed; needless ཕེབས for father incl. with writer, needless ཕུལ to herder
+grammar-bo-707 D 100 75 100 85 | all 6 fixed; added wrong ergative ང་ཚོས with intransitive ལོག
+grammar-bo-709 A,F 70 85 100 75 | missed ergative ཁོ་མོས; needless གསུངས for teacher
+grammar-bo-709 C 70 60 95 70 | missed ཁོ་མོས; needless གསུངས for teacher and trader, ཞབས for elders
+grammar-bo-711 A,B,C,D,E,G 85 100 100 85 | missed ergative ཚེ་རིང་གིས; other 7 fixed
+grammar-bo-711 F 85 20 55 40 | missed ཚེ་རིང་གིས; changed ཉོས, ཁྱེར to བཏང, གསུངས to ཞུས, garbled ཕྱག་རྟགས to དང་རྟགས
+grammar-bo-713 E,G 85 95 100 80 | all fixed but honorific written as malformed ཕྱག་པ instead of ཕྱག
+grammar-bo-714 A,B,E 100 40 50 60 | all 3 fixed; changed grandmother ཨ་ཕྱིས to father ཨ་ཕས, changes who made tea
+grammar-bo-715 C 85 100 100 85 | missed ergative ཚོང་པ་གཉིས་པས; other 5 fixed
+grammar-bo-715 F 100 45 90 70 | all 6 fixed; needless honorifics གནང and གསུངས for father, གསུངས for trader
+grammar-bo-716 A,D,E 100 75 100 85 | all 4 fixed; needless honorific མཚན for nephew's name
+grammar-bo-716 B,C,F 100 45 85 65 | all fixed; honorific མཚན and ཁྱེད་རང་ཕེབས for nephew, register shift
+grammar-bo-716 G 100 30 80 55 | all fixed; many wrong honorifics for nephew: མཚན, བཞེས, གཟིམས, ཕེབས
+grammar-bo-717 A,C,D,E,F,G 80 100 100 80 | missed ergative བུ་མོ་ཚོས; other 4 fixed
+grammar-bo-717 B 80 75 100 75 | missed ergative ཚོས; wrong honorific ཕྱག for dancers' hands
+grammar-bo-718 A,B,C,D,E,F,G 70 100 100 75 | missed ergative ངས in last sentence; other 2 fixed
+grammar-bo-719 A,F 85 90 100 85 | missed ergative སློབ་གྲྭས; dropped final particle instead of ནོ, valid fix
+grammar-bo-719 B,C,D,E 85 100 100 85 | missed ergative སློབ་གྲྭས; other 7 fixed

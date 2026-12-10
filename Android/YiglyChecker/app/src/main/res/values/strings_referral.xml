@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The invite card on the price page (plan item B3, docs/billing/REFERRAL.md). Day counts come from the server. -->
+<resources>
+    <string name="invite_title">Invite a friend</string>
+    <plurals name="invite_body">
+        <item quantity="one">When your friend signs up and verifies their email, you both get %d day of Premium.</item>
+        <item quantity="other">When your friend signs up and verifies their email, you both get %d days of Premium.</item>
+    </plurals>
+    <string name="invite_copy">Copy link</string>
+    <string name="invite_copied">Link copied</string>
+    <string name="invite_share">Share</string>
+    <!-- %1$s = the Google Play link, %2$s = the invite code. -->
+    <string name="invite_share_text">I use Yigly to check my writing. Get it here and we both get Premium days: %1$s (invite code %2$s)</string>
+    <!-- %1$d = friends who joined, %2$d = days earned. -->
+    <plurals name="invite_joined">
+        <item quantity="one">%1$d friend joined. You earned %2$d days.</item>
+        <item quantity="other">%1$d friends joined. You earned %2$d days.</item>
+    </plurals>
+    <string name="invite_limit_reached">You have reached the invite limit. Thank you for sharing Yigly!</string>
+    <string name="invite_have_code">Have an invite code?</string>
+    <string name="invite_code_label">Invite code</string>
+    <string name="invite_use">Use</string>
+
+    <plurals name="invite_msg_claimed">
+        <item quantity="one">Done. You and your friend both got %d day of Premium.</item>
+        <item quantity="other">Done. You and your friend both got %d days of Premium.</item>
+    </plurals>
+    <string name="invite_msg_bad_code">An invite code has 8 letters and numbers. Check it and try again.</string>
+    <string name="invite_msg_not_found">This invite code was not found. Check it and try again.</string>
+    <string name="invite_msg_own_code">This is your own invite code. Send it to a friend instead.</string>
+    <string name="invite_msg_already">You have already used an invite.</string>
+    <string name="invite_msg_too_old">Invites are for new accounts only.</string>
+    <string name="invite_msg_device">An invite was already used on this phone.</string>
+    <string name="invite_msg_inviter_limit">Your friend has reached the invite limit for now. Try again tomorrow.</string>
+    <string name="invite_msg_verify">Verify your email address first, then use the invite again.</string>
+    <string name="invite_msg_refused">This invite cannot be used.</string>
+    <string name="invite_msg_later">Could not check the invite right now. Please try again in a minute.</string>
+</resources>

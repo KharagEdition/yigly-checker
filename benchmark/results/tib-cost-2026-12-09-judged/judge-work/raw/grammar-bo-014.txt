@@ -1,0 +1,56 @@
+grammar-bo-262 A,AK 100 60 90 70 | all 4 fixed; needless honorifics ཕེབས/མཆོད, and མཆོད་བ wrong particle (should be པ)
+grammar-bo-262 C,E,F,G,I,K,M,N,O,S,W,AE,AN,AV 100 80 95 95 | all fixed; needless honorific ཡོང to ཕེབས for aunt/uncle
+grammar-bo-262 H,L,Z,AA,AF 75 100 100 75 | missing ergative ཨ་མས not fixed
+grammar-bo-262 J,AJ 70 80 95 70 | concessive turned into ཚོས་ཀྱང, ergative with intransitive ཡོང is wrong
+grammar-bo-262 U,V 100 70 95 90 | all fixed; needless honorifics ཕེབས and མཆོད་པ for aunt/uncle
+grammar-bo-263 I,AQ 85 80 90 75 | final particle fix altered verb to གསོ་འོ, nonstandard tsheg before འོ
+grammar-bo-263 O,AN 100 80 100 95 | all fixed; needless added དེ after བྱ་ཕྲུག
+grammar-bo-264 A,G 90 75 95 95 | clean control; needless change རྒྱག to གནང
+grammar-bo-264 AS,AW 90 75 90 95 | clean control; needless change ཉིན་ལྟར to ཉིན་རེའི
+grammar-bo-266 A,D,F,H,I,P,R,S,U,Y,AD,AH,AM,AN,AQ 75 100 100 80 | བཤད not made honorific; other three fixed
+grammar-bo-266 C,E 100 60 85 75 | all fixed; ལས་བྱ wrongly changed to honorific ཕྱག་ལས for students
+grammar-bo-266 K,O,AA,AJ 75 50 50 60 | ཁཔར became ཁྱེད་ལ, phone call meaning lost
+grammar-bo-266 N,AT 75 40 50 55 | ཁཔར became ཁྱེད་ལ, meaning lost; needless ང་ལ to ངས
+grammar-bo-266 X,AB,AI,AV 75 50 55 50 | ཁཔར became ཁྱེར, garbled phrase, phone meaning lost
+grammar-bo-266 Z,AW 95 85 100 85 | all fixed; added པ in གསུངས་པ་བྱུང, slightly awkward
+grammar-bo-266 AE,AK 75 50 50 60 | ཁཔར became ཁྱོད་ལ, phone meaning lost
+grammar-bo-266 AG,AU 75 30 40 45 | ཁཔར became ཁྱེད་ལ་ཕུལ, humble verb, meaning changed; needless ངས
+grammar-bo-266 AL,AR 100 80 95 85 | all fixed; needless change ང་ལ to ངས
+grammar-bo-267 A,B,C,D,E,F,G,H,I,J,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,AA,AB,AC,AD,AE,AF,AG,AH,AI,AJ,AK,AL,AM,AN,AO,AP,AQ,AR,AT,AU,AV,AW 80 100 100 80 | ཚབ left unfixed; other four fixed
+grammar-bo-267 K,AS 80 70 75 85 | ཚབ replaced with ཆམ་པ instead of ཚ་བ, fever meaning lost
+grammar-bo-268 A,AR 100 70 95 75 | all fixed; added པ and wrong shad after connective ཅིང
+grammar-bo-268 B,I,L,M,P,Q,R,V,AB,AC,AH,AI,AM,AO 100 80 95 95 | all fixed; needless honorific གསུངས for doctor
+grammar-bo-268 C,H,AL,AQ 100 60 85 85 | all fixed; reported ཟེར changed to གསུངས twice plus doctor honorific
+grammar-bo-268 D,AF 100 70 95 90 | all fixed; needless honorifics གནང and གསུངས for doctor
+grammar-bo-268 E,G,J,K,O,T,U,Y,AA,AE,AJ,AK,AN,AS,AV 70 100 100 75 | ལྟ་བར not made honorific མཇལ་བར
+grammar-bo-268 F,AD 70 65 95 60 | ལྟ་བར unfixed; needless གསུངས and wrong shad after ཤིང
+grammar-bo-268 S,X 70 75 100 60 | ལྟ་བར unfixed; wrong shad after connective ཅིང
+grammar-bo-268 W,AT 70 80 95 75 | ལྟ་བར unfixed; needless honorific གསུངས for doctor
+grammar-bo-268 Z,AW 100 55 85 75 | all fixed; shad after ཤིང, ཟེར rewritten to ཅེས་གསུངས, needless honorific
+grammar-bo-268 AG,AU 100 60 85 85 | all fixed; ཟེར changed to གསུངས twice, needless doctor honorific
+grammar-bo-270 B,R 75 60 80 60 | shad after ལགས not added; ཟེར rewritten as ཅེས་གསུངས
+grammar-bo-270 H,N,Q,Y,AI,AK,AP,AQ 75 100 100 70 | shad after ལགས missing, run-on
+grammar-bo-270 S,AN 100 85 100 95 | all fixed; needless added པའི before ཉེན
+grammar-bo-270 U,AC,AJ,AS,AU 75 100 100 70 | shad after ལགས still missing
+grammar-bo-271 V,AW 100 80 100 85 | all fixed; imperative སློབས་ཤིག needlessly changed to སློབ་ཅིག
+grammar-bo-271 W,AA 100 50 90 80 | all fixed; needless honorifics ཕེབས བསྣམས གནང, imperative stem changed
+grammar-bo-273 A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,AA,AB,AC,AD,AE,AF,AG,AH,AI,AJ,AK,AL,AM,AN,AO,AP,AQ,AR,AS,AT,AU,AV,AW 75 100 100 75 | teacher's སྦྱོང not made honorific གནང
+grammar-bo-274 C,D,E,G,H,J,L,O,Q,S,V,W,X,Z,AB,AE,AG,AH,AI,AK,AL,AO,AQ,AR,AS,AV,AW 75 100 100 75 | missing ergative ང་ཚོས not fixed
+grammar-bo-274 F,K,AA,AD 75 70 95 60 | ergative not fixed; own action made honorific གཟིགས
+grammar-bo-276 A,B,C,D,E,F,G,H,L,M,N,O,P,Q,S,T,U,W,X,Y,Z,AA,AB,AC,AD,AE,AG,AH,AI,AJ,AK,AM,AN,AO,AP,AQ,AR,AS,AT,AU,AW 70 100 100 75 | missing ergative ཀྱིས after འགོ་ཁྲིད not added
+grammar-bo-277 M,AB 100 65 95 70 | all fixed; writer's own going made honorific ཕེབས
+grammar-bo-277 AN,AW 100 85 100 95 | all fixed; needless རིའི་རྩེར to རི་རྩེར, still valid
+grammar-bo-278 B,O,S,AC 100 65 95 70 | all fixed; writer's own eating made honorific བཞེས
+grammar-bo-278 D,J,L,V,Y,AG 100 95 100 95 | all fixed; གཟིམ་ཤག་ལ valid alternative to ཏུ
+grammar-bo-278 E,G,K,M,N,Q,R,Z,AA,AD,AE,AF,AI,AK,AM,AN,AO,AQ,AR,AS,AT,AU,AW 70 100 100 75 | ཁང་པ not made honorific གཟིམ་ཤག
+grammar-bo-278 U,X 100 60 95 65 | all fixed; own going made honorific ཕེབས
+grammar-bo-279 E,H,P,T,AB,AK,AP,AV 90 90 90 90 | དགོན་པ་སུ fixed as ergative དགོན་པས, plausible but shifts location to agent
+grammar-bo-279 L,AQ 100 60 90 70 | all fixed; public's watching wrongly made honorific གཟིགས twice
+grammar-bo-280 H,N,O,T,U,AA,AI,AU 75 100 100 70 | shad after salutation ལ not added
+grammar-bo-280 I,AB 100 60 95 75 | all fixed; ཟེར to གསུང twice and wrong shad after འདུག་ལ
+grammar-bo-280 Q,AW 75 30 40 40 | ཁལག became ལག་པ (hand), meaning broken; needless གསུང
+grammar-bo-280 V,AH 100 75 100 90 | all fixed; needless honorific ཕེབས with ཁྱོད
+grammar-bo-280 W,Y 75 85 100 65 | tsheg plus space instead of shad; extra space added after འདུག་ལ
+grammar-bo-280 X,AE 100 40 85 60 | all fixed; many needless honorifics clashing with ཁྱོད
+grammar-bo-280 AG,AL 75 30 70 45 | ཁལག became ཁ་བཟང་པོ, wrong; many needless honorifics, ཁྱེད་རང
+grammar-bo-280 AK,AM,AN 75 100 100 70 | shad after salutation ལ still missing

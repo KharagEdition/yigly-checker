@@ -13,6 +13,9 @@ import com.kharagedition.yiglychecker.data.remote.dto.CustomToneRequest
 import com.kharagedition.yiglychecker.data.remote.dto.CustomToneResponse
 import com.kharagedition.yiglychecker.data.remote.dto.AssistRequest
 import com.kharagedition.yiglychecker.data.remote.dto.AssistResponse
+import com.kharagedition.yiglychecker.data.remote.dto.ClaimInviteRequest
+import com.kharagedition.yiglychecker.data.remote.dto.ClaimInviteResponse
+import com.kharagedition.yiglychecker.data.remote.dto.ReferralResponse
 import com.kharagedition.yiglychecker.data.remote.dto.ContentGenerateRequest
 import com.kharagedition.yiglychecker.data.remote.dto.CreateDocumentRequest
 import com.kharagedition.yiglychecker.data.remote.dto.DeleteAccountData
@@ -43,6 +46,8 @@ import com.kharagedition.yiglychecker.data.remote.dto.TranslateRequest
 import com.kharagedition.yiglychecker.data.remote.dto.TranslateResponse
 import com.kharagedition.yiglychecker.data.remote.dto.UpdateDocumentRequest
 import com.kharagedition.yiglychecker.data.remote.dto.UserStatsResponse
+import com.kharagedition.yiglychecker.data.remote.dto.VerifyPurchaseRequest
+import com.kharagedition.yiglychecker.data.remote.dto.VerifyPurchaseResponse
 import okhttp3.RequestBody
 import okhttp3.ResponseBody
 import retrofit2.Response
@@ -152,6 +157,18 @@ interface YiglyCheckerApi {
     /** Deletes the account and all its data. Needs a fresh Firebase sign-in (401 REAUTH_REQUIRED otherwise). */
     @HTTP(method = "DELETE", path = "user", hasBody = true)
     suspend fun deleteAccount(@Body body: DeleteAccountRequest): Response<ApiResponse<DeleteAccountData>>
+
+    /** Checks a Google Play purchase with Google on the server and turns Premium on (docs/billing/PLAY-BILLING-POLICY.md). */
+    @POST("billing/play/verify")
+    suspend fun verifyPlayPurchase(@Body body: VerifyPurchaseRequest): Response<ApiResponse<VerifyPurchaseResponse>>
+
+    /** This account's invite code, link and counts (docs/billing/REFERRAL.md). */
+    @GET("referral")
+    suspend fun getReferral(): Response<ApiResponse<ReferralResponse>>
+
+    /** Uses a friend's invite code; the server checks every rule and gives both the days. */
+    @POST("referral/claim")
+    suspend fun claimInvite(@Body body: ClaimInviteRequest): Response<ApiResponse<ClaimInviteResponse>>
 
     @GET("user/quota")
     suspend fun getUserQuota(): Response<ApiResponse<QuotaResponse>>

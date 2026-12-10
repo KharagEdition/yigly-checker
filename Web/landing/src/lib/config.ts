@@ -1,5 +1,12 @@
 // Shared client configuration
 
+/**
+ * The editor's English AI check runs on Chrome's built-in model (Gemini Nano) when it is on the device,
+ * and the server answers otherwise (lib/device-ai). Off unless NEXT_PUBLIC_DEVICE_AI=true at build time:
+ * the model scored lower than the server's in the benchmark, so it starts as a measured trial.
+ */
+export const DEVICE_AI_ENABLED = process.env.NEXT_PUBLIC_DEVICE_AI?.trim() === "true";
+
 // Backend API base URL (no trailing slash). Override with NEXT_PUBLIC_API_BASE_URL.
 export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL?.trim() ||

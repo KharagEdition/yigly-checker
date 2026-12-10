@@ -18,7 +18,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavType
@@ -50,7 +49,7 @@ import com.kharagedition.yiglychecker.presentation.screens.keyboard.KeyboardThem
 import com.kharagedition.yiglychecker.presentation.screens.setup.SetupScreen
 import com.kharagedition.yiglychecker.presentation.screens.setup.TutorialScreen
 import com.kharagedition.yiglychecker.ui.theme.YiglyTheme
-import com.kharagedition.yiglychecker.utils.AppConstant
+import com.kharagedition.yiglychecker.presentation.screens.plans.PlansScreen
 
 sealed class Screen(val route: String) {
     object Login : Screen("login")
@@ -73,6 +72,8 @@ sealed class Screen(val route: String) {
     object TutorialReplay : Screen("tutorial_replay")
     object Dictionary : Screen("dictionary")
     object AiCustom : Screen("ai_custom")
+    /** The in-app price page: Premium through Google Play (docs/billing/PLAY-BILLING-POLICY.md). */
+    object Plans : Screen("plans")
     object KeyboardSetup : Screen("keyboard_setup")
     object KeyboardTheme : Screen("keyboard_theme")
     object Document : Screen("document?documentId={documentId}&tool={tool}") {
@@ -106,17 +107,25 @@ fun AppNavigation(
         ) {
             val navController = rememberNavController()
             val context = LocalContext.current
-            val uriHandler = LocalUriHandler.current
             val authRepository: AuthRepository = hiltViewModel<LoginViewModel>().authRepository
             val loggedIn = authRepository.isUserLoggedIn()
             val startDestination = debugRoute?.takeIf { BuildConfig.DEBUG }
                 ?: if (loggedIn) Screen.Home.route else Screen.Login.route
             var language by remember { mutableStateOf(appPrefs.appLanguage) }
 
-            // "Upgrade" in the floating assistant opens the app on the Account screen.
+            // Play billing is merged dark (BuildConfig.PLAY_BILLING_ENABLED, off by default).
+            val billingOn = BuildConfig.PLAY_BILLING_ENABLED
+
+            // A Play purchase the server never confirmed (no connection after buying) is finished here.
+            LaunchedEffect(loggedIn) {
+                if (loggedIn) mainViewModel.syncPurchases()
+            }
+
+            // "Upgrade" in the floating assistant and the keyboard opens the app on the price page
+            // (or on the Account screen while billing is off).
             LaunchedEffect(openAccount, loggedIn) {
                 if (openAccount && loggedIn) {
-                    navController.navigate(Screen.Profile.route) { launchSingleTop = true }
+                    navController.navigate(upgradeRoute(billingOn)) { launchSingleTop = true }
                     onAccountOpened()
                 }
             }
@@ -137,10 +146,13 @@ fun AppNavigation(
                 }
             }
 
-            // Until payments exist, the plan screen is the website's pricing.
+            // Every Upgrade opens the in-app price page (Google Play Billing), or the Account screen while
+            // billing is off. Never the website's pricing: Play's payments policy forbids sending people
+            // to a payment page outside Play (docs/billing/PLAY-BILLING-POLICY.md §1).
             val openPlansFrom = { trigger: String ->
-                Analytics.track("paywall_viewed", mapOf("trigger" to trigger))
-                uriHandler.openUri(AppConstant.PricingUrl)
+                // A paywall is viewed only when there is one (billing on).
+                if (billingOn) Analytics.track("paywall_viewed", mapOf("trigger" to trigger))
+                navController.navigate(upgradeRoute(billingOn)) { launchSingleTop = true }
             }
             val openPlans = { openPlansFrom("menu") }
 
@@ -309,6 +321,15 @@ fun AppNavigation(
                     DictionaryScreen(onBackClick = { navController.popBackStack() })
                 }
 
+                if (billingOn) {
+                    composable(Screen.Plans.route) {
+                        PlansScreen(
+                            onBack = { navController.popBackStack() },
+                            onHelp = { navController.navigate(Screen.HelpSupport.route) }
+                        )
+                    }
+                }
+
                 composable(
                     route = Screen.Document.route,
                     arguments = listOf(
@@ -336,9 +357,18 @@ internal fun screenName(route: String?): String = when (route?.substringBefore('
     Screen.Document.route.substringBefore('?') -> "editor"
     Screen.HelpSupport.route -> "help"
     Screen.TutorialReplay.route -> "tutorial"
+    Screen.Plans.route -> "plans"
     Screen.KeyboardSetup.route -> "keyboard_setup"
     Screen.KeyboardTheme.route -> "keyboard_theme"
     Screen.Blocked.route -> "blocked_apps"
     null -> "unknown"
     else -> route.substringBefore('?')
 }
+
+/**
+ * Where every Upgrade and "See plans" goes: the in-app price page when Play billing is on, otherwise the
+ * Settings › Plan page, which shows the plan and usage. Never a website payment page.
+ */
+internal fun upgradeRoute(billingEnabled: Boolean): String =
+    if (billingEnabled) Screen.Plans.route
+    else Screen.SettingsPage.createRoute(com.kharagedition.yiglychecker.presentation.screens.profile.SettingsPage.PLAN)

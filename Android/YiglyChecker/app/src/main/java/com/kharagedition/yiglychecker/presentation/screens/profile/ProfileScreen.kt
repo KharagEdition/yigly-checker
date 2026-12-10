@@ -63,6 +63,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
+import com.kharagedition.yiglychecker.BuildConfig
 import com.kharagedition.yiglychecker.R
 import com.kharagedition.yiglychecker.data.repository.LanguageRepository
 import com.kharagedition.yiglychecker.domain.model.Plan
@@ -76,6 +77,8 @@ import com.kharagedition.yiglychecker.domain.model.UserQuota
 import com.kharagedition.yiglychecker.domain.model.formatCount
 import com.kharagedition.yiglychecker.domain.model.formatResetAt
 import com.kharagedition.yiglychecker.domain.model.planUsage
+import com.kharagedition.yiglychecker.domain.model.showsWebsiteUpgradeNote
+import com.kharagedition.yiglychecker.presentation.components.allowanceLeftText
 import com.kharagedition.yiglychecker.presentation.components.planName
 import com.kharagedition.yiglychecker.ui.theme.BwTheme
 import com.kharagedition.yiglychecker.ui.theme.CardShape
@@ -388,7 +391,19 @@ private fun PlanSection(quota: UserQuota?, onUpgradeClick: () -> Unit) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             usage.cards.forEach { card -> PlanStat(card, quota, locale) }
         }
-        if (usage.showUpgrade || usage.showCompare) {
+        // Upgrade / Compare plans only with Play billing on (merged dark, off by default): with it off
+        // there is nowhere to buy, and the app never links to a website payment page.
+        if (usage.showsWebsiteUpgradeNote(BuildConfig.PLAY_BILLING_ENABLED)) {
+            // Plain text only: no link, button, URL, QR code or price (Google Play's rule for an app that
+            // sells nothing in-app). Not clickable.
+            Text(
+                text = stringResource(R.string.p_upgrade_on_website),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 14.dp)
+            )
+        }
+        if (BuildConfig.PLAY_BILLING_ENABLED && (usage.showUpgrade || usage.showCompare)) {
             Row(
                 modifier = Modifier.padding(top = 14.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -427,6 +442,11 @@ private fun PlanStat(card: PlanCard, quota: UserQuota, locale: Locale) {
             label = stringResource(R.string.p_extras_left),
             fractionLeft = card.fractionLeft,
             caption = stringResource(R.string.p_of_a_day, formatCount(card.limit))
+        )
+
+        is PlanCard.Allowance -> MeterCard(
+            text = allowanceLeftText(card.allowance),
+            fractionUsed = card.allowance.usedFraction
         )
 
         is PlanCard.Unlimited -> StatCard(

@@ -1,0 +1,837 @@
+{
+  "run": "tib-prompts-2026-12-09-judged",
+  "judge": "claude-session",
+  "generated_at": "2026-12-09T12:36:38.061Z",
+  "weights": {
+    "judge": 0.7,
+    "auto": 0.3
+  },
+  "tasks": [
+    "grammar"
+  ],
+  "models": {
+    "deepseek-v4.1-flash-1017@v0/app": {
+      "overall": {
+        "combined": 94.32817026387501,
+        "judge": 96.40905994550408,
+        "auto": 89.47276100674031,
+        "judged_cases": 734,
+        "pending_cases": 0,
+        "failed": 0,
+        "total_cases": 734
+      },
+      "tasks": {
+        "grammar": {
+          "auto": 89.47276100674031,
+          "judge": 96.40905994550408,
+          "combined": 94.32817026387501,
+          "n": 734,
+          "judged": 734,
+          "failed": 0,
+          "median_ms": 2710.5593500000105,
+          "p90_ms": 3362.3438999999944,
+          "cost_per_1k_usd": 0.12624220076294282,
+          "criteria_judge": {
+            "JG1": 94.56403269754769,
+            "JG2": 97.92234332425068,
+            "JG3": 99.29155313351498,
+            "JG4": 94.86376021798365
+          },
+          "criteria_auto": {
+            "G1": 73.61319340329835,
+            "G2": 92.92353823088456,
+            "G3": 97.73613193403298,
+            "G6": 94.82288828337875,
+            "G7": 99.6896551724138,
+            "G4": 95.5223880597015
+          },
+          "false_positive_rate": 0.04477611940298498,
+          "by_bucket": {
+            "short": {
+              "auto": 97.69772727272728,
+              "judge": 99.16363636363636,
+              "combined": 98.72386363636363,
+              "n": 220,
+              "judged": 220
+            },
+            "medium": {
+              "auto": 89.10359589041096,
+              "judge": 96.06763698630137,
+              "combined": 93.97842465753423,
+              "n": 292,
+              "judged": 292
+            },
+            "long": {
+              "auto": 81.80746206733048,
+              "judge": 94.12837837837837,
+              "combined": 90.43210348506399,
+              "n": 222,
+              "judged": 222
+            }
+          },
+          "flags": {
+            "bo_missing_tsheg": 147,
+            "bo_shad_after_ga": 5
+          }
+        }
+      },
+      "by_bucket": {
+        "short": {
+          "combined": 98.72386363636363,
+          "judge": 99.16363636363636,
+          "auto": 97.69772727272728
+        },
+        "medium": {
+          "combined": 93.97842465753423,
+          "judge": 96.06763698630137,
+          "auto": 89.10359589041096
+        },
+        "long": {
+          "combined": 90.43210348506399,
+          "judge": 94.12837837837837,
+          "auto": 81.80746206733048
+        }
+      },
+      "datasets": {
+        "grammar-bo": {
+          "auto": 89.47276100674031,
+          "judge": 96.40905994550408,
+          "combined": 94.32817026387501,
+          "n": 734,
+          "judged": 734,
+          "failed": 0,
+          "task": "grammar"
+        }
+      },
+      "speed": {
+        "median_ms": 2710.5593500000105,
+        "p90_ms": 3362.3438999999944,
+        "first_try_rate": 1
+      },
+      "cost": {
+        "total_usd": 0.09266177536000002,
+        "per_1k_requests_usd": 0.12624220076294282,
+        "n": 734
+      },
+      "usage": {
+        "avg_in_tokens": 1894.8896457765668,
+        "avg_out_tokens": 385.46730245231606,
+        "avg_answer_tokens": 385.46730245231606,
+        "avg_reasoning_tokens": 0,
+        "reasoning_share": 0,
+        "median_out_tokens_per_s": null,
+        "billed_vs_list": 92661775360.00002,
+        "cost_source": "provider",
+        "hosts": {
+          "null": 734
+        }
+      }
+    },
+    "deepseek-v4.1-flash-1017@v4b/app": {
+      "overall": {
+        "combined": 94.3771569804962,
+        "judge": 96.43119891008175,
+        "auto": 89.58439247812996,
+        "judged_cases": 734,
+        "pending_cases": 0,
+        "failed": 0,
+        "total_cases": 734
+      },
+      "tasks": {
+        "grammar": {
+          "auto": 89.58439247812996,
+          "judge": 96.43119891008175,
+          "combined": 94.3771569804962,
+          "n": 734,
+          "judged": 734,
+          "failed": 0,
+          "median_ms": 2480.068650000001,
+          "p90_ms": 3205.5452000000223,
+          "cost_per_1k_usd": 0.15639568991825625,
+          "criteria_judge": {
+            "JG1": 94.4550408719346,
+            "JG2": 97.98365122615805,
+            "JG3": 99.46185286103542,
+            "JG4": 94.9182561307902
+          },
+          "criteria_auto": {
+            "G1": 74.06296851574213,
+            "G2": 92.76761619190405,
+            "G3": 97.88455772113943,
+            "G6": 94.82288828337875,
+            "G7": 99.63718140929535,
+            "G4": 95.5223880597015
+          },
+          "false_positive_rate": 0.04477611940298498,
+          "by_bucket": {
+            "short": {
+              "auto": 96.81193181818182,
+              "judge": 98.42272727272727,
+              "combined": 97.93948863636362,
+              "n": 220,
+              "judged": 220
+            },
+            "medium": {
+              "auto": 89.3502613554434,
+              "judge": 96.30650684931507,
+              "combined": 94.21963320115357,
+              "n": 292,
+              "judged": 292
+            },
+            "long": {
+              "auto": 82.72992235656709,
+              "judge": 94.62162162162163,
+              "combined": 91.05411184210523,
+              "n": 222,
+              "judged": 222
+            }
+          },
+          "flags": {
+            "bo_missing_tsheg": 147,
+            "bo_shad_after_ga": 5
+          }
+        }
+      },
+      "by_bucket": {
+        "short": {
+          "combined": 97.93948863636362,
+          "judge": 98.42272727272727,
+          "auto": 96.81193181818182
+        },
+        "medium": {
+          "combined": 94.21963320115357,
+          "judge": 96.30650684931507,
+          "auto": 89.3502613554434
+        },
+        "long": {
+          "combined": 91.05411184210523,
+          "judge": 94.62162162162163,
+          "auto": 82.72992235656709
+        }
+      },
+      "datasets": {
+        "grammar-bo": {
+          "auto": 89.58439247812996,
+          "judge": 96.43119891008175,
+          "combined": 94.3771569804962,
+          "n": 734,
+          "judged": 734,
+          "failed": 0,
+          "task": "grammar"
+        }
+      },
+      "speed": {
+        "median_ms": 2480.068650000001,
+        "p90_ms": 3205.5452000000223,
+        "first_try_rate": 1
+      },
+      "cost": {
+        "total_usd": 0.11479443640000007,
+        "per_1k_requests_usd": 0.15639568991825625,
+        "n": 734
+      },
+      "usage": {
+        "avg_in_tokens": 2121.4727520435968,
+        "avg_out_tokens": 381.3215258855586,
+        "avg_answer_tokens": 381.3215258855586,
+        "avg_reasoning_tokens": 0,
+        "reasoning_share": 0,
+        "median_out_tokens_per_s": null,
+        "billed_vs_list": 114794436400.00008,
+        "cost_source": "provider",
+        "hosts": {
+          "null": 734
+        }
+      }
+    },
+    "deepseek-v4.1-flash-1017@v5b/app": {
+      "overall": {
+        "combined": 94.05248906496483,
+        "judge": 96.12908719346049,
+        "auto": 89.20709343180842,
+        "judged_cases": 734,
+        "pending_cases": 0,
+        "failed": 0,
+        "total_cases": 734
+      },
+      "tasks": {
+        "grammar": {
+          "auto": 89.20709343180842,
+          "judge": 96.12908719346049,
+          "combined": 94.05248906496483,
+          "n": 734,
+          "judged": 734,
+          "failed": 0,
+          "median_ms": 2491.260750000005,
+          "p90_ms": 3185.554099999994,
+          "cost_per_1k_usd": 0.1573360840326977,
+          "criteria_judge": {
+            "JG1": 94.46866485013624,
+            "JG2": 97.21389645776567,
+            "JG3": 99.1825613079019,
+            "JG4": 94.62534059945504
+          },
+          "criteria_auto": {
+            "G1": 72.86356821589206,
+            "G2": 93.01499250374813,
+            "G3": 97.35832083958022,
+            "G6": 94.82288828337875,
+            "G7": 99.6086956521739,
+            "G4": 95.5223880597015
+          },
+          "false_positive_rate": 0.04477611940298498,
+          "by_bucket": {
+            "short": {
+              "auto": 97.66988636363637,
+              "judge": 98.72272727272727,
+              "combined": 98.40687500000001,
+              "n": 220,
+              "judged": 220
+            },
+            "medium": {
+              "auto": 88.49495313626531,
+              "judge": 95.76455479452055,
+              "combined": 93.58367429704397,
+              "n": 292,
+              "judged": 292
+            },
+            "long": {
+              "auto": 81.75723091512565,
+              "judge": 94.03828828828829,
+              "combined": 90.35397107633949,
+              "n": 222,
+              "judged": 222
+            }
+          },
+          "flags": {
+            "bo_missing_tsheg": 147,
+            "bo_shad_after_ga": 5
+          }
+        }
+      },
+      "by_bucket": {
+        "short": {
+          "combined": 98.40687500000001,
+          "judge": 98.72272727272727,
+          "auto": 97.66988636363637
+        },
+        "medium": {
+          "combined": 93.58367429704397,
+          "judge": 95.76455479452055,
+          "auto": 88.49495313626531
+        },
+        "long": {
+          "combined": 90.35397107633949,
+          "judge": 94.03828828828829,
+          "auto": 81.75723091512565
+        }
+      },
+      "datasets": {
+        "grammar-bo": {
+          "auto": 89.20709343180842,
+          "judge": 96.12908719346049,
+          "combined": 94.05248906496483,
+          "n": 734,
+          "judged": 734,
+          "failed": 0,
+          "task": "grammar"
+        }
+      },
+      "speed": {
+        "median_ms": 2491.260750000005,
+        "p90_ms": 3185.554099999994,
+        "first_try_rate": 1
+      },
+      "cost": {
+        "total_usd": 0.11548468568000012,
+        "per_1k_requests_usd": 0.1573360840326977,
+        "n": 734
+      },
+      "usage": {
+        "avg_in_tokens": 2596.926430517711,
+        "avg_out_tokens": 381.3201634877384,
+        "avg_answer_tokens": 381.3201634877384,
+        "avg_reasoning_tokens": 0,
+        "reasoning_share": 0,
+        "median_out_tokens_per_s": null,
+        "billed_vs_list": 115484685680.00012,
+        "cost_source": "provider",
+        "hosts": {
+          "null": 734
+        }
+      }
+    },
+    "deepseek-v4.1-flash-1017@v6/app": {
+      "overall": {
+        "combined": 88.07265793058943,
+        "judge": 90.99182561307902,
+        "auto": 81.26126667144702,
+        "judged_cases": 734,
+        "pending_cases": 0,
+        "failed": 4,
+        "total_cases": 734
+      },
+      "tasks": {
+        "grammar": {
+          "auto": 81.26126667144702,
+          "judge": 90.99182561307902,
+          "combined": 88.07265793058943,
+          "n": 734,
+          "judged": 734,
+          "failed": 4,
+          "median_ms": 3043.7574999999997,
+          "p90_ms": 3684.650999999998,
+          "cost_per_1k_usd": 0.19526649536784746,
+          "criteria_judge": {
+            "JG1": 91.07534246575342,
+            "JG2": 89.65068493150685,
+            "JG3": 96.95205479452055,
+            "JG4": 89.05479452054794
+          },
+          "criteria_auto": {
+            "G1": 56.711915535444945,
+            "G2": 88.72699849170438,
+            "G3": 93.51432880844645,
+            "G6": 94.79452054794521,
+            "G7": 99.05882352941177,
+            "G4": 80.59701492537313
+          },
+          "false_positive_rate": 0.19402985074626866,
+          "by_bucket": {
+            "short": {
+              "auto": 93.54415370813398,
+              "judge": 95.90113636363637,
+              "combined": 95.19404156698565,
+              "n": 220,
+              "judged": 220
+            },
+            "medium": {
+              "auto": 81.45651586157172,
+              "judge": 91.71061643835617,
+              "combined": 88.6343862653208,
+              "n": 292,
+              "judged": 292
+            },
+            "long": {
+              "auto": 68.83222202465623,
+              "judge": 85.18130630630631,
+              "combined": 80.27658102181127,
+              "n": 222,
+              "judged": 222
+            }
+          },
+          "flags": {
+            "bo_missing_tsheg": 146,
+            "bo_shad_after_ga": 6,
+            "format_failure": 4
+          }
+        }
+      },
+      "by_bucket": {
+        "short": {
+          "combined": 95.19404156698565,
+          "judge": 95.90113636363637,
+          "auto": 93.54415370813398
+        },
+        "medium": {
+          "combined": 88.6343862653208,
+          "judge": 91.71061643835617,
+          "auto": 81.45651586157172
+        },
+        "long": {
+          "combined": 80.27658102181127,
+          "judge": 85.18130630630631,
+          "auto": 68.83222202465623
+        }
+      },
+      "datasets": {
+        "grammar-bo": {
+          "auto": 81.26126667144702,
+          "judge": 90.99182561307902,
+          "combined": 88.07265793058943,
+          "n": 734,
+          "judged": 734,
+          "failed": 4,
+          "task": "grammar"
+        }
+      },
+      "speed": {
+        "median_ms": 3043.7574999999997,
+        "p90_ms": 3684.650999999998,
+        "first_try_rate": 1
+      },
+      "cost": {
+        "total_usd": 0.14332560760000004,
+        "per_1k_requests_usd": 0.19526649536784746,
+        "n": 734
+      },
+      "usage": {
+        "avg_in_tokens": 2165.035616438356,
+        "avg_out_tokens": 497.76575342465753,
+        "avg_answer_tokens": 497.76575342465753,
+        "avg_reasoning_tokens": 0,
+        "reasoning_share": 0,
+        "median_out_tokens_per_s": null,
+        "billed_vs_list": 143325607600.00006,
+        "cost_source": "provider",
+        "hosts": {
+          "null": 730
+        }
+      }
+    },
+    "deepseek-v4.1-flash-1017@v7/app": {
+      "overall": {
+        "combined": 94.37257591782594,
+        "judge": 96.47683923705722,
+        "auto": 89.46262817295285,
+        "judged_cases": 734,
+        "pending_cases": 0,
+        "failed": 1,
+        "total_cases": 734
+      },
+      "tasks": {
+        "grammar": {
+          "auto": 89.46262817295285,
+          "judge": 96.47683923705722,
+          "combined": 94.37257591782594,
+          "n": 734,
+          "judged": 734,
+          "failed": 1,
+          "median_ms": 2603.3372999999992,
+          "p90_ms": 3119.445400000026,
+          "cost_per_1k_usd": 0.16068109373297,
+          "criteria_judge": {
+            "JG1": 95.11596180081855,
+            "JG2": 97.65347885402456,
+            "JG3": 99.39972714870396,
+            "JG4": 95.12278308321964
+          },
+          "criteria_auto": {
+            "G1": 73.72372372372372,
+            "G2": 93.28078078078079,
+            "G3": 97.75225225225225,
+            "G6": 94.84993178717599,
+            "G7": 99.62312312312312,
+            "G4": 95.5223880597015
+          },
+          "false_positive_rate": 0.04477611940298498,
+          "by_bucket": {
+            "short": {
+              "auto": 97.19147727272727,
+              "judge": 99.0215909090909,
+              "combined": 98.47255681818181,
+              "n": 220,
+              "judged": 220
+            },
+            "medium": {
+              "auto": 89.73929794520546,
+              "judge": 96.6181506849315,
+              "combined": 94.5544948630137,
+              "n": 292,
+              "judged": 292
+            },
+            "long": {
+              "auto": 81.43950035561876,
+              "judge": 93.76914414414415,
+              "combined": 90.07025100758648,
+              "n": 222,
+              "judged": 222
+            }
+          },
+          "flags": {
+            "bo_missing_tsheg": 146,
+            "bo_shad_after_ga": 5,
+            "format_failure": 1
+          }
+        }
+      },
+      "by_bucket": {
+        "short": {
+          "combined": 98.47255681818181,
+          "judge": 99.0215909090909,
+          "auto": 97.19147727272727
+        },
+        "medium": {
+          "combined": 94.5544948630137,
+          "judge": 96.6181506849315,
+          "auto": 89.73929794520546
+        },
+        "long": {
+          "combined": 90.07025100758648,
+          "judge": 93.76914414414415,
+          "auto": 81.43950035561876
+        }
+      },
+      "datasets": {
+        "grammar-bo": {
+          "auto": 89.46262817295285,
+          "judge": 96.47683923705722,
+          "combined": 94.37257591782594,
+          "n": 734,
+          "judged": 734,
+          "failed": 1,
+          "task": "grammar"
+        }
+      },
+      "speed": {
+        "median_ms": 2603.3372999999992,
+        "p90_ms": 3119.445400000026,
+        "first_try_rate": 1
+      },
+      "cost": {
+        "total_usd": 0.11793992279999997,
+        "per_1k_requests_usd": 0.16068109373297,
+        "n": 734
+      },
+      "usage": {
+        "avg_in_tokens": 1680.2060027285129,
+        "avg_out_tokens": 380.4693042291951,
+        "avg_answer_tokens": 380.4693042291951,
+        "avg_reasoning_tokens": 0,
+        "reasoning_share": 0,
+        "median_out_tokens_per_s": null,
+        "billed_vs_list": 117939922799.99997,
+        "cost_source": "provider",
+        "hosts": {
+          "null": 733
+        }
+      }
+    },
+    "deepseek-v4.1-flash-1017@v8/app": {
+      "overall": {
+        "combined": 94.21949125197193,
+        "judge": 96.25681198910081,
+        "auto": 89.46574286533775,
+        "judged_cases": 734,
+        "pending_cases": 0,
+        "failed": 2,
+        "total_cases": 734
+      },
+      "tasks": {
+        "grammar": {
+          "auto": 89.46574286533775,
+          "judge": 96.25681198910081,
+          "combined": 94.21949125197193,
+          "n": 734,
+          "judged": 734,
+          "failed": 2,
+          "median_ms": 2621.4256000000005,
+          "p90_ms": 3157.064400000032,
+          "cost_per_1k_usd": 0.1552227767847413,
+          "criteria_judge": {
+            "JG1": 94.91120218579235,
+            "JG2": 97.76639344262296,
+            "JG3": 99.2827868852459,
+            "JG4": 95.01366120218579
+          },
+          "criteria_auto": {
+            "G1": 73.83458646616542,
+            "G2": 93.34736842105264,
+            "G3": 97.46466165413534,
+            "G6": 94.84289617486338,
+            "G7": 99.67368421052632,
+            "G4": 97.01492537313433
+          },
+          "false_positive_rate": 0.02985074626865669,
+          "by_bucket": {
+            "short": {
+              "auto": 98.01193181818182,
+              "judge": 99.3,
+              "combined": 98.91357954545455,
+              "n": 220,
+              "judged": 220
+            },
+            "medium": {
+              "auto": 88.75299657534245,
+              "judge": 96.09332191780823,
+              "combined": 93.89122431506847,
+              "n": 292,
+              "judged": 292
+            },
+            "long": {
+              "auto": 81.93403271692745,
+              "judge": 93.45608108108108,
+              "combined": 89.99946657183497,
+              "n": 222,
+              "judged": 222
+            }
+          },
+          "flags": {
+            "bo_missing_tsheg": 146,
+            "bo_shad_after_ga": 5,
+            "format_failure": 2
+          }
+        }
+      },
+      "by_bucket": {
+        "short": {
+          "combined": 98.91357954545455,
+          "judge": 99.3,
+          "auto": 98.01193181818182
+        },
+        "medium": {
+          "combined": 93.89122431506847,
+          "judge": 96.09332191780823,
+          "auto": 88.75299657534245
+        },
+        "long": {
+          "combined": 89.99946657183497,
+          "judge": 93.45608108108108,
+          "auto": 81.93403271692745
+        }
+      },
+      "datasets": {
+        "grammar-bo": {
+          "auto": 89.46574286533775,
+          "judge": 96.25681198910081,
+          "combined": 94.21949125197193,
+          "n": 734,
+          "judged": 734,
+          "failed": 2,
+          "task": "grammar"
+        }
+      },
+      "speed": {
+        "median_ms": 2621.4256000000005,
+        "p90_ms": 3157.064400000032,
+        "first_try_rate": 1
+      },
+      "cost": {
+        "total_usd": 0.11393351816000012,
+        "per_1k_requests_usd": 0.1552227767847413,
+        "n": 734
+      },
+      "usage": {
+        "avg_in_tokens": 2364.3101092896177,
+        "avg_out_tokens": 383.76229508196724,
+        "avg_answer_tokens": 383.76229508196724,
+        "avg_reasoning_tokens": 0,
+        "reasoning_share": 0,
+        "median_out_tokens_per_s": null,
+        "billed_vs_list": 113933518160.00012,
+        "cost_source": "provider",
+        "hosts": {
+          "null": 732
+        }
+      }
+    },
+    "deepseek-v4.1-flash-1017/app": {
+      "overall": {
+        "combined": 94.04477224652234,
+        "judge": 96.12023160762942,
+        "auto": 89.20203373727236,
+        "judged_cases": 734,
+        "pending_cases": 0,
+        "failed": 2,
+        "total_cases": 734
+      },
+      "tasks": {
+        "grammar": {
+          "auto": 89.20203373727236,
+          "judge": 96.12023160762942,
+          "combined": 94.04477224652234,
+          "n": 734,
+          "judged": 734,
+          "failed": 2,
+          "median_ms": 2661.562150000009,
+          "p90_ms": 3303.9439999999595,
+          "cost_per_1k_usd": 0.16079693133514975,
+          "criteria_judge": {
+            "JG1": 94.59699453551913,
+            "JG2": 97.74590163934427,
+            "JG3": 99.2896174863388,
+            "JG4": 94.89754098360656
+          },
+          "criteria_auto": {
+            "G1": 73.53383458646617,
+            "G2": 92.75488721804511,
+            "G3": 97.26466165413534,
+            "G6": 94.80874316939891,
+            "G7": 99.61954887218045,
+            "G4": 97.01492537313433
+          },
+          "false_positive_rate": 0.02985074626865669,
+          "by_bucket": {
+            "short": {
+              "auto": 97.09318181818182,
+              "judge": 98.92613636363636,
+              "combined": 98.37624999999998,
+              "n": 220,
+              "judged": 220
+            },
+            "medium": {
+              "auto": 89.10072323359768,
+              "judge": 95.91695205479452,
+              "combined": 93.87208340843544,
+              "n": 292,
+              "judged": 292
+            },
+            "long": {
+              "auto": 81.51523233760075,
+              "judge": 93.60698198198199,
+              "combined": 89.97945708866759,
+              "n": 222,
+              "judged": 222
+            }
+          },
+          "flags": {
+            "bo_missing_tsheg": 147,
+            "bo_shad_after_ga": 5,
+            "format_failure": 2
+          }
+        }
+      },
+      "by_bucket": {
+        "short": {
+          "combined": 98.37624999999998,
+          "judge": 98.92613636363636,
+          "auto": 97.09318181818182
+        },
+        "medium": {
+          "combined": 93.87208340843544,
+          "judge": 95.91695205479452,
+          "auto": 89.10072323359768
+        },
+        "long": {
+          "combined": 89.97945708866759,
+          "judge": 93.60698198198199,
+          "auto": 81.51523233760075
+        }
+      },
+      "datasets": {
+        "grammar-bo": {
+          "auto": 89.20203373727236,
+          "judge": 96.12023160762942,
+          "combined": 94.04477224652234,
+          "n": 734,
+          "judged": 734,
+          "failed": 2,
+          "task": "grammar"
+        }
+      },
+      "speed": {
+        "median_ms": 2661.562150000009,
+        "p90_ms": 3303.9439999999595,
+        "first_try_rate": 1
+      },
+      "cost": {
+        "total_usd": 0.11802494759999992,
+        "per_1k_requests_usd": 0.16079693133514975,
+        "n": 734
+      },
+      "usage": {
+        "avg_in_tokens": 1890.4617486338798,
+        "avg_out_tokens": 383.5860655737705,
+        "avg_answer_tokens": 383.5860655737705,
+        "avg_reasoning_tokens": 0,
+        "reasoning_share": 0,
+        "median_out_tokens_per_s": null,
+        "billed_vs_list": 118024947599.99992,
+        "cost_source": "provider",
+        "hosts": {
+          "null": 732
+        }
+      }
+    }
+  }
+}

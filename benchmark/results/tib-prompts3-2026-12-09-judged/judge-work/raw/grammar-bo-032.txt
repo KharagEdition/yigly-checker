@@ -1,0 +1,10 @@
+grammar-bo-621 A,B,C,D 100 100 100 100 | all fixed; extra honorifics བཞེངས and མཁྱེན for grandfather are valid and consistent
+grammar-bo-626 C 100 95 100 100 | all fixed; extra དགུན་ཀར to standard དགུན་ཁར is a valid spelling fix
+grammar-bo-628 A,B,C,D 75 100 100 80 | missed ergative ཁོས; other four fixed
+grammar-bo-629 A,B,C,D 70 100 100 80 | missed honorific ཟེར to གསུངས; other two fixed
+grammar-bo-632 A,B,C,D 70 95 100 80 | missed ergative ལམ་ཆེན་འདིས; added genitive དེའི, acceptable
+grammar-bo-633 B 100 85 100 90 | all fixed; changed སྐྱུར་ཙི to སྐྱུར་རྩི, unsure if needed
+grammar-bo-634 D 75 100 100 80 | missed ergative ཚང་མས; other four fixed
+grammar-bo-635 C 95 75 90 95 | clean control: needlessly changed salutation ལགས་སུ to ལགས་ལ
+grammar-bo-637 A,B,C 75 100 100 80 | missed ergative བཅུ་དགུས; other four fixed
+grammar-bo-640 A,C,D 100 90 100 100 | all fixed; replaced སྤྲད་ཞིང with honorific གནང་ཞིང, valid but unasked verb change

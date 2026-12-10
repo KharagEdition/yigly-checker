@@ -1,0 +1,4 @@
+grammar-bo-315 A,C 100 80 95 95 | both ergatives fixed; also ཀློག་ཅིང made honorific གསུངས་ཤིང, plausible but unasked
+grammar-bo-315 B 0 75 95 55 | neither ergative fixed; needlessly changed ཀློག་ཅིང to གསུངས་ཤིང
+grammar-bo-315 D 50 100 100 75 | first ergative fixed; ཁོང་གིས missing in second sentence
+grammar-bo-320 A,B,C,D 50 100 100 75 | ergative ངས fixed; honorific མགོ to དབུ missed

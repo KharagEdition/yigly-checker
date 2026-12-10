@@ -16,6 +16,9 @@
 9. Status, size, and reading guide
 10. Appendix: consistency notes
 
+> **Cost update (2026-12-09):** measured prices, prompt-cache rates, rules-first and gate pipelines and a shorter
+> Tibetan prompt are in [`TIBETAN-COST-ACCURACY.md`](TIBETAN-COST-ACCURACY.md).
+
 ## Executive summary
 
 1. **Very little of this work is live yet.** Production runs the 27 Oct prompt (version 1, which still has the wrong honorific pairs and calls ཁྱེད "casual"), the old particle and shad rules with the PR #173 suffix-འ fix, the cache fix (#183) and the font fix (#172). The rule engine, the model veto and prompt versions 2 and 3 are all in PR #186, which is still open.

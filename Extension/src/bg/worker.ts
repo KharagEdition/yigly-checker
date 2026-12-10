@@ -6,7 +6,7 @@ import { MinuteLimiter, ResultCache } from "./cache";
 import type { Dictionary } from "./dictionary";
 import type { ExtensionUploader } from "./rules-upload";
 import { tokens, type TokenStore } from "./tokens";
-import { researchConsentFrom } from "./wire";
+import { allowanceFrom, researchConsentFrom } from "./wire";
 import type { AccountState, AssistAccess, CheckReply, QuotaWords, ResearchConsent, TextRange, Tone, Versions, Voice, WorkerRequest, WorkerResult } from "./wire";
 
 /** Feedback goes in as `web` until the backend has an `extension` platform value (plan §10.2). */
@@ -47,6 +47,7 @@ interface Quota {
   /** "paid" for Premium, a group that grants it, or a tester/admin role (tier.middleware.ts). */
   tier?: string;
   words?: QuotaWords;
+  allowance?: unknown;
 }
 
 /** Premium as the server's gate sees it: the `paid` feature tier (or, from an older server, the plan name). */
@@ -204,7 +205,10 @@ export function createWorker(deps: WorkerDeps) {
       return { ok: true, data: { signedIn: true, user } };
     }
     remember(premiumOf(q.data.quota));
-    return { ok: true, data: { signedIn: true, user, plan: q.data.quota?.plan, words: q.data.quota?.words } };
+    const data: AccountState = { signedIn: true, user, plan: q.data.quota?.plan, words: q.data.quota?.words };
+    const allowance = allowanceFrom(q.data.quota?.allowance);
+    if (allowance) data.allowance = allowance;
+    return { ok: true, data };
   }
 
   /** The "Help improve Yigly" choice: read from the profile, or saved on its own (`{ consent: { research } }`). */

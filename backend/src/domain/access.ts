@@ -106,6 +106,11 @@ export interface ResolvedAccess {
   unlimited: boolean;
   /** Which layer decided the daily limit — shown in the admin API for debugging. */
   source: 'role' | 'override' | 'group' | 'tier';
+  /**
+   * True when an override or group sets `wordsPerPeriod`: that admin-set word limit keeps applying
+   * (over the plan's period) even with the new plans' allowance on (domain/allowance.ts).
+   */
+  wordsOverridden?: boolean;
 }
 
 export interface ResolveInput {
@@ -192,5 +197,6 @@ export function resolveAccess(input: ResolveInput): ResolvedAccess {
     limits: { dailyTokens, maxRequestTokens },
     unlimited: dailyTokens >= UNLIMITED_TOKENS,
     source: daily?.source ?? 'tier',
+    ...(wordsPick ? { wordsOverridden: true } : {}),
   };
 }

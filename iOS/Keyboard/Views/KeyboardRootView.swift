@@ -20,22 +20,25 @@ extension Color {
                 blue: CGFloat(value & 0xFF) / 255, alpha: 1)
     }
 
-    // Light values follow the stock iOS keyboard; dark values its dark appearance.
-    static let keyboardBackground = dynamic(light: hex(0xD1D4D9), dark: hex(0x2B2B2D))
-    static let characterKey = dynamic(light: .white, dark: hex(0x6B6B6D))
-    static let functionKey = dynamic(light: hex(0xABB0BA), dark: hex(0x464648))
-    static let keyText = dynamic(light: .black, dark: .white)
-    static let keyShadow = dynamic(light: UIColor(white: 0, alpha: 0.3), dark: UIColor(white: 0, alpha: 0.6))
+    // The chosen keyboard theme's tokens (Settings › Keyboard theme; Paper is the stock iOS look).
+    // Light or dark follows the host's request and the system (`KeyboardViewController.applyTheme`).
+    static var keyboardBackground: Color { KeyboardThemeColors.token(\.ground) }
+    static var characterKey: Color { KeyboardThemeColors.token(\.key) }
+    static var functionKey: Color { KeyboardThemeColors.token(\.keyFn) }
+    /// A letter key while held.
+    static var pressedKey: Color { KeyboardThemeColors.token(\.pressed) }
+    static var keyText: Color { KeyboardThemeColors.token(\.keyText) }
+    static var keyShadow: Color { KeyboardThemeColors.token(\.shadow) }
     /// Key preview and long-press strip.
-    static let keyPopup = dynamic(light: .white, dark: hex(0x77777A))
+    static var keyPopup: Color { KeyboardThemeColors.token(\.popup) }
     /// Cards in the ✨ panel: darker than keys in dark mode so accent text stays readable.
     static let panelCard = dynamic(light: .white, dark: hex(0x3A3A3C))
     /// Icons in the bar (Android `KeyboardColors.secondary`).
-    static let keySecondary = dynamic(light: hex(0x6B6B6D), dark: hex(0xB0B0B0))
-    /// Brand accent, as in the Android theme.
-    static let yigly = dynamic(light: hex(0x1155CC), dark: hex(0x8AB4F8))
+    static var keySecondary: Color { KeyboardThemeColors.token(\.keySub) }
+    /// The theme's accent (return key, chosen long-press letter); always a blue.
+    static var yigly: Color { KeyboardThemeColors.token(\.accent) }
     /// Text and icons on `yigly` fills.
-    static let onYigly = dynamic(light: .white, dark: hex(0x062E6F))
+    static var onYigly: Color { KeyboardThemeColors.token(\.onAccent) }
 }
 
 struct KeyboardRootView: View {
@@ -49,6 +52,7 @@ struct KeyboardRootView: View {
             Group {
                 if model.showingAssistant {
                     AssistantPanel(assistant: assistant)
+                        .environment(\.openYiglyAccount, model.openAccount)
                 } else if model.showingClipboard {
                     ClipboardPage(model: model)
                 } else if model.showingEmoji {
@@ -60,6 +64,10 @@ struct KeyboardRootView: View {
             // Fills what the view controller's height constraint gives (KeyboardSizing: taller while
             // the ✨ panel shows, capped on short screens), so nothing is laid out past the bottom.
             .frame(maxHeight: .infinity)
+            // "Use my photo" (Premium) behind the keys, emoji and clipboard; never behind the ✨ panel.
+            .background {
+                if !model.showingAssistant { KeyboardPhotoLayer(background: KeyboardBackground.shared) }
+            }
         }
         // The ✨ panel is a black-and-white `panel` surface (docs/design/ASSISTANT.md).
         .background(model.showingAssistant ? Palette.panel : Color.keyboardBackground)
@@ -75,6 +83,14 @@ private struct TopBar: View {
     @ObservedObject var assistant: AssistantModel
 
     var body: some View {
+        // The width decides whether the AI buttons have room for their names (`AiBar.labelsFit`).
+        GeometryReader { geo in
+            bar(width: geo.size.width)
+                .frame(width: geo.size.width, height: geo.size.height)
+        }
+    }
+
+    private func bar(width: CGFloat) -> some View {
         HStack(spacing: 0) {
             Button {
                 if model.showingAssistant {
@@ -114,22 +130,72 @@ private struct TopBar: View {
             .padding(.horizontal, 8)
 
             if model.showingAssistant {
-                FeatureTabs(assistant: assistant)
+                FeatureTabs(assistant: assistant, order: AssistantModel.Feature.panelOrder(model.aiButtons))
             } else if !model.wylieBuffer.isEmpty {
                 WyliePreview(latin: model.wylieBuffer, tibetan: model.wyliePreview)
+            } else if model.showingVoiceHint {
+                VoiceHintText()
             } else {
-                SuggestionStrip(model: model)
+                HStack(spacing: 0) {
+                    let buttons = model.shownAiButtons
+                    if !buttons.isEmpty {
+                        AiButtons(buttons: buttons,
+                                  showLabels: AiBar.showsLabels(
+                                      suggestionCount: model.suggestions.count + (model.pasteChip == nil ? 0 : 1))
+                                      && AiBar.labelsFit(width: Double(width), buttons: buttons.count),
+                                  onTap: { model.openAssistant(on: $0) })
+                    }
+                    SuggestionStrip(model: model)
+                }
             }
 
             if !model.showingAssistant {
+                // Undo after the ✨ panel changed the text (K7): only while the field is exactly as it left it.
+                if assistant.canUndo {
+                    BarButton(systemImage: "arrow.uturn.backward", label: "Undo the assistant’s change",
+                              action: assistant.undoLast)
+                }
                 BarButton(systemImage: model.showingClipboard ? "keyboard" : "doc.on.clipboard",
                           label: model.showingClipboard ? "Back to keyboard" : "Clipboard",
                           action: model.toggleClipboard)
                 BarButton(systemImage: model.showingEmoji ? "keyboard" : "face.smiling",
                           label: model.showingEmoji ? "Back to keyboard" : "Emoji",
                           action: model.toggleEmoji)
+                if model.showsVoiceKey {
+                    BarButton(systemImage: "mic", label: "Voice typing", action: model.showVoiceHint)
+                }
                 BarButton(systemImage: "gearshape", label: "Keyboard settings", action: model.openSettings)
                 Spacer().frame(width: 4)
+            }
+        }
+    }
+}
+
+/// The one-tap AI buttons at the start of the bar (K1, `AiBar`): icons in the muted bar colour,
+/// 40 pt targets; with nothing else in the bar and room for them, their names too. A tap opens the
+/// ✨ panel on that tab; nothing is read or sent before the tap.
+private struct AiButtons: View {
+    let buttons: [AiAction]
+    let showLabels: Bool
+    let onTap: (AiAction) -> Void
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(buttons, id: \.self) { action in
+                Button { onTap(action) } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: action.systemImage).font(.system(size: 17))
+                        if showLabels {
+                            Text(L(action.title)).font(.system(size: 13)).lineLimit(1)
+                        }
+                    }
+                    .foregroundColor(.keySecondary)
+                    .padding(.horizontal, showLabels ? 8 : 0)
+                    .frame(minWidth: 40, minHeight: 40)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(L(action.title))
             }
         }
     }
@@ -159,6 +225,9 @@ private struct SuggestionStrip: View {
 
     var body: some View {
         HStack(spacing: 0) {
+            if let chip = model.pasteChip {
+                PasteChip(chip: chip, action: model.pasteFromChip)
+            }
             ForEach(Array(model.suggestions.enumerated()), id: \.offset) { index, suggestion in
                 if index > 0 { Divider().frame(height: 22) }
                 Button { model.choose(suggestion) } label: {
@@ -173,6 +242,50 @@ private struct SuggestionStrip: View {
             }
             if model.suggestions.isEmpty { Spacer() }
         }
+    }
+}
+
+/// iOS lets no keyboard start dictation (K7's voice key on Android): the hint points to the system 🎤.
+private struct VoiceHintText: View {
+    var body: some View {
+        HStack(spacing: 6) {
+            Image(systemName: "mic").font(.system(size: 13)).foregroundColor(.keySecondary)
+            Text(L("To dictate, tap 🎤 below the keyboard. No 🎤? Switch to the iPhone keyboard with 🌐."))
+                .font(.system(size: 12))
+                .foregroundColor(.keyText)
+                .lineLimit(2)
+                .minimumScaleFactor(0.8)
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 4)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// "Paste what you copied" (K5): the first few characters of the copy; a tap pastes it.
+private struct PasteChip: View {
+    let chip: PasteOffer.Chip
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                Image(systemName: "doc.on.clipboard").font(.system(size: 12)).foregroundColor(.keySecondary)
+                Text(verbatim: chip.preview)
+                    .font(.system(size: 13))
+                    .foregroundColor(.keyText)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+            }
+            .padding(.horizontal, 10)
+            .frame(height: 30)
+            .background(Capsule().fill(Color.characterKey))
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .frame(maxWidth: 170)
+        .padding(.horizontal, 4)
+        .accessibilityLabel(L("Paste %@", chip.preview))
     }
 }
 
@@ -192,11 +305,12 @@ private struct WyliePreview: View {
     }
 }
 
-/// Check · Rewrite · Reply · Humanize · Translate. Selected: `ink` text with a 2 pt `ink`
+/// The panel's tabs, the user's AI buttons first (A3), then the rest. Selected: `ink` text with a 2 pt `ink`
 /// underline; others `ink-3`. Humanize shows a small crown when not Premium. The tabs scroll
 /// sideways when they do not fit beside ✨ (small phones, Tibetan labels).
 private struct FeatureTabs: View {
     @ObservedObject var assistant: AssistantModel
+    let order: [AssistantModel.Feature]
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
@@ -208,7 +322,7 @@ private struct FeatureTabs: View {
 
     private var tabs: some View {
         HStack(spacing: 14) {
-            ForEach(AssistantModel.Feature.allCases) { feature in
+            ForEach(order) { feature in
                 let selected = assistant.feature == feature
                 Button { assistant.select(feature) } label: {
                     HStack(spacing: 3) {
@@ -304,12 +418,18 @@ private struct KeyButton: View {
         return model.label(for: key)
     }
 
+    /// "Borderless keys": letter keys have no key shape, only a press highlight (as Android).
+    private var borderless: Bool { model.borderlessKeys && key.style == .character && !isActive }
+
     private var fill: Color {
+        if borderless {
+            return pressed && (!showsPreview || !press.previewVisible) ? .functionKey : .clear
+        }
         if isActive { return .characterKey }
         switch key.style {
         // A character key under its preview balloon keeps its color; the balloon covers it.
         // With Key preview off there is no balloon, so the key itself shows the press.
-        case .character: return pressed && (!showsPreview || !press.previewVisible) ? .functionKey : .characterKey
+        case .character: return pressed && (!showsPreview || !press.previewVisible) ? .pressedKey : .characterKey
         case .function: return pressed ? .characterKey : .functionKey
         case .primary: return pressed ? Color.yigly.opacity(0.7) : .yigly
         }
@@ -317,7 +437,7 @@ private struct KeyButton: View {
 
     var body: some View {
         Text(title)
-            .font(.system(size: key.style == .character && key.label.count <= 2 ? 23 : 16))
+            .font(.system(size: (key.style == .character && key.label.count <= 2 ? 23 : 16) * model.keyTextScale))
             .lineLimit(1)
             .minimumScaleFactor(0.5)
             .foregroundColor(key.style == .primary ? .onYigly : .keyText)
@@ -325,7 +445,7 @@ private struct KeyButton: View {
             .background(
                 RoundedRectangle(cornerRadius: 6)
                     .fill(fill)
-                    .shadow(color: .keyShadow, radius: 0, x: 0, y: 1)
+                    .shadow(color: borderless ? .clear : .keyShadow, radius: 0, x: 0, y: 1)
             )
             .background(
                 GeometryReader { geo in
