@@ -1516,6 +1516,8 @@ mod tests").next().unwrap_or(source);
     /// Lines of `source` (outside its tests) that call the Windows-only `.hwnd()` without
     /// `#[cfg(windows)]` on the line before.
     fn windows_calls_without_cfg(source: &str) -> Vec<String> {
+        // A Windows checkout has CRLF line ends, so the split below must see LF only.
+        let source = &source.replace("\r\n", "\n");
         let code = source.split("#[cfg(test)]
 mod tests").next().unwrap_or(source);
         let lines: Vec<&str> = code.lines().map(str::trim).collect();
