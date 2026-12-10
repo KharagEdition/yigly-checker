@@ -54,6 +54,9 @@ class NodeTextHandler(
         return true
     }
 
+    /** Whether [node] is the field text is read from and written to now. */
+    fun isCurrent(node: AccessibilityNodeInfo): Boolean = currentFocusedNode == node
+
     /** True once after [getText] found input focus in a different field from the remembered one. */
     fun takeFieldChange(): Boolean = fieldChangedOnRead.also { fieldChangedOnRead = false }
 

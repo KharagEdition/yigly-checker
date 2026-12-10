@@ -36,6 +36,10 @@ data class OverlaySettings(
     /** Every package where the assistant stays off: the user's blocks and the defaults still on. */
     val allBlocked: Set<String> = blockedPackages + (DefaultBlocklist.packages - unblockedDefaults)
 
+    /** [allBlocked], and any other app whose name says bank or payments ([DefaultBlocklist.blocksByName]). */
+    fun isBlocked(packageName: String): Boolean =
+        packageName in allBlocked || DefaultBlocklist.blocksByName(packageName)
+
     companion object {
         const val MIN_LEVEL = 1
         const val MAX_LEVEL = 5

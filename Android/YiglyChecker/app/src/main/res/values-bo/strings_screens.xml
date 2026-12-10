@@ -162,9 +162,19 @@
     <string name="s_floating_desc">མཐེབ་གཞོང་ཁ་ཕྱེ་དུས་ Yigly མཐེབ་གཅུས་སྟོན།</string>
     <string name="s_check_typing">འབྲི་བཞིན་ཞིབ་བཤེར།</string>
     <string name="s_check_typing_desc">མཚམས་ཐུང་ངུ་རྗེས་ཞིབ་བཤེར་བྱེད། བཀག་ན་ཁྱེད་ཀྱིས་མཐེབ་གཅུས་ལ་མནན་དུས་ཁོ་ནར། ཁྱེད་ཀྱི་ཚིག་མང་བ་བེད་སྤྱོད་བྱེད།</string>
-    <string name="s_accessibility">མཐུན་རྐྱེན་ཞབས་ཞུ།</string>
     <string name="s_acc_on">ཁ་ཕྱེ།</string>
     <string name="s_acc_off">བཀག · ཁ་ཕྱེ་བར་མནན།</string>
+    <!-- s_popup_*: AI draft (2026-12-10), needs native review. -->
+    <string name="s_popup_setting">Yigly ལྡིང་མཐེབ། (Accessibility)</string>
+    <string name="s_popup_card_on">Yigly ལྡིང་མཐེབ་ཁ་ཕྱེ་ཡོད།</string>
+    <string name="s_popup_card_on_desc">Yigly ལ་ Accessibility ཁ་ཕྱེ་ཡོད། ཁ་པར་གྱི་སྒྲིག་འགོད་ཕྱེ་ནས་བཀག་པར་འདིར་མནན།</string>
+    <string name="s_popup_card_off">Yigly ལྡིང་མཐེབ་བཀག་ཡོད།</string>
+    <string name="s_popup_card_off_desc">Yigly ལ་ Accessibility བཀག་ཡོད། ཁ་པར་གྱི་སྒྲིག་འགོད་ཕྱེ་ནས་ཁ་ཕྱེ་བར་འདིར་མནན།</string>
+    <string name="s_popup_pay_title">དངུལ་ཁང་ངམ་དངུལ་སྤྲོད་ཉེར་སྤྱོད་ཀྱིས་ཉེན་བརྡ་སྟོན་གྱི་འདུག་གམ།</string>
+    <string name="s_popup_pay_note">Google Pay ལྟ་བུའི་དངུལ་སྤྲོད་ཉེར་སྤྱོད་འགའ་ཞིག་གིས་ཁོ་ཚོས་ངོ་མི་ཤེས་པའི་ཉེར་སྤྱོད་ལ་ Accessibility ཁ་ཕྱེ་ཡོད་སྐབས་དངུལ་སྤྲོད་མི་བྱེད། Yigly ནི་དངུལ་ཁང་དང་དངུལ་སྤྲོད་ཉེར་སྤྱོད་ནང་ལས་ཀ་མི་བྱེད་མོད། ཉེར་སྤྱོད་དེས་དེ་མཐོང་མི་ཐུབ།</string>
+    <string name="s_popup_pay_step1">༡. འདི་ནས་ Yigly ལྡིང་མཐེབ་བཀག</string>
+    <string name="s_popup_pay_step2">༢. ད་དུང་དངུལ་སྤྲོད་བཀག་ན་ཁ་པར་བསྐྱར་དུ་སློང་།</string>
+    <string name="s_popup_pay_step3">༣. དངུལ་སྤྲད་རྗེས་འདི་ནས་ Yigly ལྡིང་མཐེབ་སླར་ཁ་ཕྱེ།</string>
     <string name="s_floating_button">ལྡིང་མཐེབ།</string>
     <string name="s_appearance">མཐོང་སྣང་།</string>
     <string name="s_blocked_apps">བཀག་པའི་ཉེར་སྤྱོད།</string>
