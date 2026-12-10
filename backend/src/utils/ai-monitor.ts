@@ -58,6 +58,10 @@ export interface AiAnswerSignal {
   callMs?: number;
   /** From the request's start to this answer (ms), failed attempts and queueing included. */
   elapsedMs?: number;
+  /** A hedged second attempt started (timeout plan Step 2); set only when hedging is on. */
+  hedgeFired?: boolean;
+  /** The hedge answered first. */
+  hedgeWon?: boolean;
 }
 
 export function recordAiAnswer(signal: AiAnswerSignal): void {
@@ -71,6 +75,8 @@ export function recordAiAnswer(signal: AiAnswerSignal): void {
     lastResort: signal.lastResort,
     ...(signal.callMs !== undefined ? { callMs: Math.max(0, Math.round(signal.callMs)) } : {}),
     ...(signal.elapsedMs !== undefined ? { elapsedMs: Math.max(0, Math.round(signal.elapsedMs)) } : {}),
+    ...(signal.hedgeFired !== undefined ? { hedgeFired: signal.hedgeFired } : {}),
+    ...(signal.hedgeWon !== undefined ? { hedgeWon: signal.hedgeWon } : {}),
   });
 }
 

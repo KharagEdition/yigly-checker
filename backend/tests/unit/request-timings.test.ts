@@ -68,13 +68,15 @@ describe('requestTimings store', () => {
     requestTimings.quota('r1', 40);
     requestTimings.aiCall('r1', 1_100, 1_900); // a failed first attempt
     requestTimings.aiCall('r1', 1_950, 3_000); // the answer
-    expect(requestTimings.take('r1', 3_200)).toEqual({ quota_ms: 40, before_ai_ms: 100, ai_ms: 1_850, ai_calls: 2, after_ai_ms: 200 });
+    expect(requestTimings.take('r1', 3_200)).toEqual({ quota_ms: 40, before_ai_ms: 100, ai_ms: 1_850, ai_calls: 2, after_ai_ms: 200,
+      hedge_fired: null, hedge_won: null, hedge_count: null, first_provider: null, first_model: null, first_attempt_ms: null, threshold_ms: null, answered_provider: null, answered_model: null });
     expect(requestTimings._sizeForTests()).toBe(0);
   });
 
   it('a request without a model call (cache hit) has null AI stages', () => {
     requestTimings.begin('r1', 1_000);
-    expect(requestTimings.take('r1', 1_050)).toEqual({ quota_ms: null, before_ai_ms: null, ai_ms: 0, ai_calls: 0, after_ai_ms: null });
+    expect(requestTimings.take('r1', 1_050)).toEqual({ quota_ms: null, before_ai_ms: null, ai_ms: 0, ai_calls: 0, after_ai_ms: null,
+      hedge_fired: null, hedge_won: null, hedge_count: null, first_provider: null, first_model: null, first_attempt_ms: null, threshold_ms: null, answered_provider: null, answered_model: null });
   });
 
   it('ignores requests it did not begin, and bad ids', () => {
@@ -121,7 +123,11 @@ describe('the executor times every model call', () => {
     now += 50;
     await executeAiCall({ service: 'grammar', task: 'grammar', language: 'en', requestId: 'req-1', messages: [new HumanMessage('x')] });
     now += 30;
-    expect(requestTimings.take('req-1', now)).toEqual({ quota_ms: null, before_ai_ms: 50, ai_ms: 1_400, ai_calls: 2, after_ai_ms: 30 });
+    expect(requestTimings.take('req-1', now)).toEqual({ quota_ms: null, before_ai_ms: 50, ai_ms: 1_400, ai_calls: 2, after_ai_ms: 30,
+      // The chain's first model failed after 700 ms, the next one answered; hedging is off (no threshold).
+      hedge_fired: false, hedge_won: false, hedge_count: 0,
+      first_provider: 'openrouter', first_model: 'inclusionai/ling-3.0-flash', first_attempt_ms: 700, threshold_ms: null,
+      answered_provider: 'openrouter', answered_model: 'deepseek/deepseek-v4-flash' });
     expect(answers()).toEqual([expect.objectContaining({ attempts: 2, callMs: 700, elapsedMs: 1_400 })]);
   });
 
@@ -146,6 +152,10 @@ describe('api_request event', () => {
       requestTimings.quota('req-http', 25);
       const start = Date.now();
       requestTimings.aiCall('req-http', start, start + 5);
+      requestTimings.chainCall('req-http', {
+        firstProvider: 'openrouter', firstModel: 'inclusionai/ling-3.0-flash', firstAttemptMs: 3_300, thresholdMs: 2_500,
+        hedgeFired: true, hedgeWon: true, answeredProvider: 'openrouter', answeredModel: 'deepseek/deepseek-v4-flash',
+      });
       res.status(200).json({ ok: true });
     });
     return a;
@@ -163,6 +173,18 @@ describe('api_request event', () => {
     expect(requestTimings._sizeForTests()).toBe(0);
   });
 
+  it('carries the chain and hedge fields (timeout plan Step 2)', async () => {
+    await request(app()).post('/v1/grammar/check').send({ text: 'secret words here', language: 'en' });
+    await new Promise((r) => setTimeout(r, 20));
+    await analytics.flush();
+    const e = written.find((r) => r.event === 'api_request')!;
+    expect(e.props).toMatchObject({
+      hedge_fired: true, hedge_won: true, hedge_count: 1,
+      first_provider: 'openrouter', first_model: 'inclusionai/ling-3.0-flash', first_attempt_ms: 3_300, threshold_ms: 2_500,
+      answered_provider: 'openrouter', answered_model: 'deepseek/deepseek-v4-flash',
+    });
+  });
+
   it('latency_ms ends when the response is sent, not after the user lookup (regression)', async () => {
     mockUserFields.mockImplementation(() => new Promise((r) => setTimeout(() => r({}), 300)));
     await request(app()).post('/v1/grammar/check').send({ text: 'hi', language: 'en' });
@@ -170,5 +192,18 @@ describe('api_request event', () => {
     await analytics.flush();
     const e = written.find((r) => r.event === 'api_request')!;
     expect((e.props as { latency_ms: number }).latency_ms).toBeLessThan(250);
+  });
+});
+
+describe('chain notes across several chain calls in one request (Step 3 chunks, Tibetan choice call)', () => {
+  it('first_* from the first call, answered_* from the last answer, hedge flags OR-ed, hedges counted', () => {
+    requestTimings.begin('multi', 0);
+    const base = { firstProvider: 'openrouter', thresholdMs: 2_500, answeredProvider: 'openrouter' };
+    requestTimings.chainCall('multi', { ...base, firstModel: 'a', firstAttemptMs: 1_000, hedgeFired: false, hedgeWon: false, answeredModel: 'a' });
+    requestTimings.chainCall('multi', { ...base, firstModel: 'a', firstAttemptMs: 4_000, hedgeFired: true, hedgeWon: true, answeredModel: 'b' });
+    requestTimings.chainCall('multi', { ...base, firstModel: 'a', firstAttemptMs: 3_000, hedgeFired: true, hedgeWon: false, answeredModel: null, answeredProvider: null });
+    expect(requestTimings.take('multi', 10_000)).toMatchObject({
+      hedge_fired: true, hedge_won: true, hedge_count: 2, first_model: 'a', first_attempt_ms: 1_000, threshold_ms: 2_500, answered_model: 'b',
+    });
   });
 });

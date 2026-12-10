@@ -20,7 +20,8 @@ import type { UsageTrackingOptions } from '../providers/ai/usage-tracking.provid
 import logger from './logger';
 import { recordAiAnswer, recordAiFailure } from './ai-monitor';
 import { aiFailureMeta } from '../analytics/ai-failure-meta';
-import { requestTimings } from '../analytics/request-timings';
+import { requestTimings, type ChainCallNote } from '../analytics/request-timings';
+import { hedgeBudget, hedgeConfig, latencyKey, latencyStats, raceHedged } from './ai-hedge';
 
 /** Fallback model used when primary model fails */
 const FALLBACK_MODEL = 'gemini-2.5-flash-lite';
@@ -139,10 +140,31 @@ function isChainStopper(err: unknown): boolean {
 }
 
 /**
+ * The planned call a hedge may use: the first one after the first call whose model differs from the
+ * first call's (a second call to the same pinned host would most likely be just as slow). -1: none.
+ */
+export function hedgeIndex(plan: readonly { model: string }[]): number {
+  if (plan.length < 2) return -1;
+  return plan.findIndex((p, i) => i > 0 && p.model !== plan[0].model);
+}
+
+/** A promise with its resolve function outside, so the hedge race can tell usage callbacks who won. */
+function decided<T>(): { promise: Promise<T>; resolve: (v: T) => void } {
+  let resolve!: (v: T) => void;
+  const promise = new Promise<T>(r => { resolve = r; });
+  return { promise, resolve };
+}
+
+/**
  * Run a request through a chain of models: each step is tried `attempts` times, then the next
  * step gets a turn, within the per-request caps above (see planChainCalls). A failure is anything
  * that stops us getting a usable reply: a provider error, a timeout, an empty or rejected reply
  * (see `validate`).
+ *
+ * Hedging (AI_HEDGE_ENABLED, off by default; utils/ai-hedge.ts, backend/docs/AI-HEDGING.md): when the
+ * first call has not answered within its "slow" threshold, the next planned call on another model
+ * starts as well, and the first valid answer wins (the other call is aborted). The hedge uses one of
+ * the planned calls, so MAX_CALLS_PER_REQUEST still holds. If both fail, the chain goes on as before.
  */
 async function executeAiChain(options: AiExecutionOptions, chain: ChainStep[]): Promise<string> {
   const {
@@ -174,13 +196,148 @@ async function executeAiChain(options: AiExecutionOptions, chain: ChainStep[]): 
   });
 
   const plan = planChainCalls(chain);
+  const hedgeCfg = hedgeConfig();
+  const latKey = plan.length ? latencyKey(task, plan[0].model, textLength) : '';
   let calls = 0;
   let rejected = 0;
   let lastError: unknown;
 
+  /** What this chain call reports to the request's analytics (request-timings.ts chainCall). */
+  const note: ChainCallNote | null = plan.length
+    ? {
+        firstProvider: getProviderForModel(plan[0].model) ?? 'openrouter',
+        firstModel: plan[0].model,
+        firstAttemptMs: null,
+        thresholdMs: null,
+        hedgeFired: false,
+        hedgeWon: false,
+        answeredProvider: null,
+        answeredModel: null,
+      }
+    : null;
+  const report = (): void => {
+    if (note) requestTimings.chainCall(requestId, note);
+  };
+
+  /** User-quota tracking for one call; in a hedge race only the winner's usage reaches the user. */
+  const usageFor = (gate?: { promise: Promise<string | null>; me: string }): UsageTrackingOptions | undefined => {
+    if (!usageOptions) return undefined;
+    const base = { ...usageOptions, task: usageOptions.task ?? (task as UsageTrackingOptions['task']) };
+    const original = usageOptions.onTokenUsage;
+    if (!gate || !original) return base;
+    return {
+      ...base,
+      onTokenUsage: async usage => {
+        const winner = await gate.promise;
+        // The loser's tokens are ours, not the user's. With no winner (both failed) every reply that
+        // came back is counted, as for any failed attempt today.
+        if (winner === gate.me || winner === null) await original(usage);
+      },
+    };
+  };
+
+  /** One model call: provider, time limit, abort, validate. Rejects with RejectedReply on a refused reply. */
+  const attempt = async (model: string, timeoutMs: number, abort: AbortController, usage?: UsageTrackingOptions): Promise<string> => {
+    const provider = getAiProviderForModel(model, usage);
+    const callStart = Date.now();
+    const rawResponse = await withAiTimeout(provider.invoke(messages, { signal: abort.signal }), timeoutMs, abort)
+      .finally(() => requestTimings.aiCall(requestId, callStart));
+    if (validate) {
+      try {
+        await validate(rawResponse);
+      } catch (err) {
+        throw new RejectedReply(err);
+      }
+    }
+    return rawResponse;
+  };
+
+  const succeed = (model: string, stepIndex: number, rawResponse: string, callMs: number, attemptStart: number, hedge?: { fired: boolean; won: boolean }): string => {
+    const providerName = getProviderForModel(model) ?? 'openrouter';
+    const result: AiCallResult = {
+      model,
+      provider: providerName,
+      attempts: calls,
+      fallbackUsed: stepIndex > 0,
+    };
+    logger.info(`AI ${service} chain answered`, {
+      request_id: requestId,
+      service,
+      task: task ?? 'default',
+      provider: providerName,
+      model,
+      chain_step: stepIndex + 1,
+      chain_attempts: calls,
+      fallback_used: result.fallbackUsed,
+      ...(hedge ? { hedge_fired: hedge.fired, hedge_won: hedge.won } : {}),
+      attempt_ms: Date.now() - attemptStart,
+      elapsed_ms: Date.now() - startTime,
+      response_length: rawResponse.length,
+    });
+    recordAiAnswer({
+      task,
+      language,
+      provider: providerName,
+      model,
+      attempts: calls,
+      fallbackUsed: result.fallbackUsed,
+      lastResort: stepIndex === chain.length - 1 && providerName !== getProviderForModel(chain[0].model),
+      callMs,
+      elapsedMs: Date.now() - startTime,
+      ...(hedge ? { hedgeFired: hedge.fired, hedgeWon: hedge.won } : {}),
+    });
+    if (note) {
+      note.answeredProvider = providerName;
+      note.answeredModel = model;
+    }
+    report();
+    onResult?.(result);
+    return rawResponse;
+  };
+
+  /** Logs and records one failed call. Throws when the chain must stop at once (our AI budget). */
+  const failed = (model: string, stepIndex: number, caught: unknown, attemptStart: number, willTryNext: () => boolean): void => {
+    const providerName = getProviderForModel(model) ?? 'openrouter';
+    const isRejected = caught instanceof RejectedReply;
+    const err = isRejected ? caught.reason : caught;
+    if (isRejected) rejected++;
+    lastError = err;
+    const code = err instanceof AppError ? err.code : parseAiError(err as Error).code;
+
+    logger.warn(`AI ${service} chain attempt failed`, {
+      request_id: requestId,
+      service,
+      task: task ?? 'default',
+      provider: providerName,
+      model,
+      chain_step: stepIndex + 1,
+      call: calls,
+      of_calls: plan.length,
+      rejected_reply: isRejected,
+      error: (err as Error).message,
+      error_code: code,
+      attempt_ms: Date.now() - attemptStart,
+      will_try_next: willTryNext(),
+    });
+
+    // Our own budget limit is not the provider failing.
+    if (isChainStopper(err)) {
+      report();
+      throw err;
+    }
+    recordAiFailure({
+      task,
+      language,
+      provider: providerName,
+      model,
+      errorCode: isRejected ? 'REJECTED_REPLY' : code,
+      error: err,
+    });
+    aiFailureMeta.note(requestId, { provider: providerName, model });
+  };
+
   for (let i = 0; i < plan.length; i++) {
     const { model, stepIndex } = plan[i];
-    const providerName = getProviderForModel(model) ?? 'openrouter';
     const remainingMs = deadline - Date.now();
     if (remainingMs < CHAIN_MIN_START_MS) {
       logger.warn(`AI ${service} chain out of time`, {
@@ -196,94 +353,97 @@ async function executeAiChain(options: AiExecutionOptions, chain: ChainStep[]): 
     calls++;
     const attemptTimeoutMs = Math.min(remainingMs, attemptCapMs);
     const attemptStart = Date.now();
+    const hedgeAt = i === 0 && hedgeCfg.enabled ? hedgeIndex(plan) : -1;
 
-    try {
-      // Same user-quota tracking as the default path; free and premium users share one chain.
-      const provider = getAiProviderForModel(
-        model,
-        usageOptions ? { ...usageOptions, task: usageOptions.task ?? (task as UsageTrackingOptions['task']) } : undefined,
-      );
-      const abort = new AbortController();
-      const callStart = Date.now();
-      const rawResponse = await withAiTimeout(provider.invoke(messages, { signal: abort.signal }), attemptTimeoutMs, abort)
-        .finally(() => requestTimings.aiCall(requestId, callStart));
-      const callMs = Date.now() - callStart;
-      if (validate) {
-        try {
-          await validate(rawResponse);
-        } catch (err) {
-          throw new RejectedReply(err);
-        }
+    if (hedgeAt > 0) {
+      // ── First call, hedging on: race it against the next planned model after the threshold. ──
+      const hedgeStep = plan[hedgeAt];
+      const thresholdMs = latencyStats.thresholdFor(latKey, attemptTimeoutMs, hedgeCfg);
+      hedgeBudget.noteRequest(hedgeCfg);
+      if (note) note.thresholdMs = thresholdMs;
+      const gate = decided<string | null>();
+      let hedgeStart = 0;
+
+      const race = await raceHedged<string>({
+        first: ctl => attempt(model, attemptTimeoutMs, ctl, usageFor({ promise: gate.promise, me: 'first' })),
+        second: ctl => attempt(
+          hedgeStep.model,
+          Math.max(1, Math.min(deadline - Date.now(), attemptCapMs)),
+          ctl,
+          usageFor({ promise: gate.promise, me: 'second' }),
+        ),
+        thresholdMs,
+        // Checked at the threshold: enough time left to matter, and the budget has a token.
+        mayHedge: () => deadline - Date.now() >= hedgeCfg.minRemainingMs && hedgeBudget.tryTake(hedgeCfg),
+        onHedgeStart: () => {
+          calls++;
+          hedgeStart = Date.now();
+          logger.info(`AI ${service} chain hedge started`, {
+            request_id: requestId,
+            service,
+            task: task ?? 'default',
+            first_model: model,
+            hedge_model: hedgeStep.model,
+            threshold_ms: thresholdMs,
+          });
+        },
+      });
+      gate.resolve(race.winner);
+
+      // The first call's time feeds its threshold. When the hedge won, the first call was still running:
+      // its time so far is a lower bound, kept so slow spells stay in the window.
+      if (race.first.ok || (!race.first.ok && race.first.aborted)) latencyStats.record(latKey, race.first.ms);
+      if (note) {
+        note.firstAttemptMs = race.first.ms;
+        note.hedgeFired = race.hedgeFired;
+        note.hedgeWon = race.winner === 'second';
       }
 
-      const result: AiCallResult = {
-        model,
-        provider: providerName,
-        attempts: calls,
-        fallbackUsed: stepIndex > 0,
-      };
-      logger.info(`AI ${service} chain answered`, {
-        request_id: requestId,
-        service,
-        task: task ?? 'default',
-        provider: providerName,
-        model,
-        chain_step: stepIndex + 1,
-        chain_attempts: calls,
-        fallback_used: result.fallbackUsed,
-        attempt_ms: Date.now() - attemptStart,
-        elapsed_ms: Date.now() - startTime,
-        response_length: rawResponse.length,
-      });
-      recordAiAnswer({
-        task,
-        language,
-        provider: providerName,
-        model,
-        attempts: calls,
-        fallbackUsed: result.fallbackUsed,
-        lastResort: stepIndex === chain.length - 1 && providerName !== getProviderForModel(chain[0].model),
-        callMs,
-        elapsedMs: Date.now() - startTime,
-      });
-      onResult?.(result);
-      return rawResponse;
+      // A call that really failed while the other one answered is still a provider failure to record.
+      const always = (): boolean => true;
+      if (race.winner === 'first' && race.second && !race.second.ok && !race.second.aborted) {
+        failed(hedgeStep.model, hedgeStep.stepIndex, race.second.error, hedgeStart, always);
+      }
+      if (race.winner === 'second' && !race.first.ok && !race.first.aborted) {
+        failed(model, stepIndex, race.first.error, attemptStart, always);
+      }
+
+      if (race.winner === 'first') {
+        return succeed(model, stepIndex, race.value as string, race.first.ms, attemptStart, { fired: race.hedgeFired, won: false });
+      }
+      if (race.winner === 'second') {
+        const second = race.second as { ms: number };
+        return succeed(hedgeStep.model, hedgeStep.stepIndex, race.value as string, second.ms, hedgeStart, { fired: true, won: true });
+      }
+
+      // Every call that started failed. The hedge used its planned call: take it off the plan.
+      if (race.hedgeFired) plan.splice(hedgeAt, 1);
+      const hasMore = (): boolean => i < plan.length - 1 && rejected < MAX_REJECTED_REPLIES;
+      if (!race.first.ok) failed(model, stepIndex, race.first.error, attemptStart, hasMore);
+      if (race.second && !race.second.ok) failed(hedgeStep.model, hedgeStep.stepIndex, race.second.error, hedgeStart, hasMore);
+      if (!hasMore()) break;
+      if (retryDelayMs > 0 && deadline - Date.now() > retryDelayMs + CHAIN_MIN_START_MS) {
+        await sleep(retryDelayMs);
+      }
+      continue;
+    }
+
+    // ── One call at a time (hedging off, or a later call of the chain). ──
+    try {
+      const abort = new AbortController();
+      const rawResponse = await attempt(model, attemptTimeoutMs, abort, usageFor());
+      const callMs = Date.now() - attemptStart;
+      if (i === 0) {
+        // Kept warm even while hedging is off, so turning it on starts from real numbers.
+        latencyStats.record(latKey, callMs);
+        if (note) note.firstAttemptMs = callMs;
+      }
+      return succeed(model, stepIndex, rawResponse, callMs, attemptStart);
     } catch (caught) {
-      const isRejected = caught instanceof RejectedReply;
-      const err = isRejected ? caught.reason : caught;
-      if (isRejected) rejected++;
-      lastError = err;
-      const code = err instanceof AppError ? err.code : parseAiError(err as Error).code;
-      const hasMore = i < plan.length - 1 && rejected < MAX_REJECTED_REPLIES;
-
-      logger.warn(`AI ${service} chain attempt failed`, {
-        request_id: requestId,
-        service,
-        task: task ?? 'default',
-        provider: providerName,
-        model,
-        chain_step: stepIndex + 1,
-        call: calls,
-        of_calls: plan.length,
-        rejected_reply: isRejected,
-        error: (err as Error).message,
-        error_code: code,
-        attempt_ms: Date.now() - attemptStart,
-        will_try_next: hasMore,
-      });
-
-      // Our own budget limit is not the provider failing.
-      if (isChainStopper(err)) throw err;
-      recordAiFailure({
-        task,
-        language,
-        provider: providerName,
-        model,
-        errorCode: isRejected ? 'REJECTED_REPLY' : code,
-        error: err,
-      });
-      aiFailureMeta.note(requestId, { provider: providerName, model });
-      if (!hasMore) break;
+      if (i === 0 && note) note.firstAttemptMs = Date.now() - attemptStart;
+      const hasMore = (): boolean => i < plan.length - 1 && rejected < MAX_REJECTED_REPLIES;
+      failed(model, stepIndex, caught, attemptStart, hasMore);
+      if (!hasMore()) break;
 
       if (retryDelayMs > 0 && deadline - Date.now() > retryDelayMs + CHAIN_MIN_START_MS) {
         await sleep(retryDelayMs);
@@ -299,6 +459,7 @@ async function executeAiChain(options: AiExecutionOptions, chain: ChainStep[]): 
     elapsed_ms: Date.now() - startTime,
     error: lastError ? (lastError as Error).message : 'no attempt was made',
   });
+  report();
 
   if (lastError instanceof AppError) throw lastError;
   if (lastError) {
