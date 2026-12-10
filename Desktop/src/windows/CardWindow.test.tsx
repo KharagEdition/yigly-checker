@@ -46,6 +46,29 @@ beforeEach(() => invoke.mockReset().mockResolvedValue(undefined));
 afterEach(cleanup);
 
 describe("CardWindow", () => {
+  it("Check again sends the text for a fresh check, with or without suggestions", async () => {
+    const { rerender } = render(<CardWindow view={view()} />);
+    fireEvent.click(screen.getByText("Check again"));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("recheck"));
+    // No suggestions left (all accepted): still there, so the text can be checked afresh.
+    rerender(<CardWindow view={view({ cards: [], count: 0 })} />);
+    expect(screen.getByText("Check again")).toBeTruthy();
+    // Auto-check off and nothing checked yet: Check again starts the first check.
+    rerender(<CardWindow view={view({ cards: [], session: { ...view().session, status: "idle", checkedText: null, requestId: null } })} />);
+    expect(screen.getByText("Check again")).toBeTruthy();
+    expect(screen.queryByText("Report a problem with this check")).toBeNull();
+  });
+
+  it("Check again is hidden while checking, after an error (Try again instead) and with no text", () => {
+    const { rerender } = render(<CardWindow view={view({ session: { ...view().session, status: "checking" } })} />);
+    expect(screen.queryByText("Check again")).toBeNull();
+    rerender(<CardWindow view={view({ cards: [], session: { ...view().session, status: "error", error: "Something went wrong. Try again." } })} />);
+    expect(screen.queryByText("Check again")).toBeNull();
+    expect(screen.getByText("Try again")).toBeTruthy();
+    rerender(<CardWindow view={view({ cards: [], session: { ...view().session, status: "idle", text: "  " } })} />);
+    expect(screen.queryByText("Check again")).toBeNull();
+  });
+
   it("shows each suggestion and accepts one", async () => {
     render(<CardWindow view={view()} />);
     expect(screen.getByText("2 suggestions")).toBeTruthy();
@@ -542,6 +565,8 @@ describe("CardWindow in the app's language", () => {
     expect(screen.getByText("གྲོས་འགོ་ ༢")).toBeTruthy();
     expect(screen.getAllByText("དང་ལེན།").length).toBe(2);
     expect(screen.getByRole("tab", { name: "བསྐྱར་འབྲི།" })).toBeTruthy();
+    expect(screen.getByText("ཡང་བསྐྱར་ཞིབ་བཤེར།")).toBeTruthy();
+    expect(screen.queryByText("Check again")).toBeNull();
     expect(screen.queryByText("Accept")).toBeNull();
     expect(screen.queryByText("Wrong suggestion?")).toBeNull();
     // No English UI sentence is left (the explanations come from the server, in the text's language).

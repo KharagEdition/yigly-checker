@@ -22,7 +22,7 @@ so every problem you report must say **what is wrong, why it matters and exactly
    test, a lint error); for anything bigger, report it. CI runs nothing for a PR into `develop`, and
    on the release PR it skips Desktop, so this run is the test run: commit first,
    and keep the `Local gate: PASS — <commit> …` line it prints for the PR's **Testing** section
-   (PR Rules fails without it). Run it again after every new commit.
+   (the release PR needs it only when `Desktop/` changed). Run it again after every new commit.
 3. **Security review.** Read `docs/engineering/prompts/security-review.md` and follow it on
    `git diff <base>...HEAD`, reading the surrounding code for every changed entry point. For a
    large diff, review one area per subagent and give each the prompt file. Then, for each Critical

@@ -8,6 +8,8 @@
  *       deepseek/deepseek-v4.1-flash-1017 -> deepseek/deepseek-v4.1-flash -> tencent/hy3
  *       -> gemini-2.5-flash-lite (the old default, as the last resort)
  *   everything else (other translation, content, other languages) -> the task default (Gemini)
+ *   With AI_TIBETAN_TRANSLATION_MODEL set (off by default): translations to or from Tibetan start with that
+ *       model, then the Tibetan chain (the translation service routes Tibetan targets as Tibetan too)
  *
  * One request makes at most 3 of these calls, the last one kept for the chain's last step
  * (MAX_CALLS_PER_REQUEST in utils/ai-executor.ts, security audit 2026-11-04 BE-8).
@@ -76,6 +78,18 @@ function lastResortStep(task: AiTask): ChainStep | null {
 }
 
 /**
+ * The model AI_TIBETAN_TRANSLATION_MODEL names, or null when it is off (empty) or names a model that cannot
+ * translate here: not in MODEL_REGISTRY, not a translation model, or its provider has no key.
+ */
+export function tibetanTranslationModel(): string | null {
+  const id = (env.AI_TIBETAN_TRANSLATION_MODEL ?? '').trim();
+  if (!id) return null;
+  const info = getModelInfo(id);
+  if (!info || !info.tasks.includes('translation') || !hasKeyFor(info.provider)) return null;
+  return id;
+}
+
+/**
  * The chain of models for a request, or null when the request uses the default model.
  * English grammar, tone and humanize, and Tibetan grammar, tone, humanize and translation get a
  * chain. The rest keeps the default model.
@@ -84,7 +98,10 @@ export function getModelChain(task?: AiTask, language?: string): ChainStep[] | n
   if (!task) return null;
   if (language === 'bo') {
     if (!TIBETAN_CHAIN_TASKS.includes(task) || !isTibetanChainActive()) return null;
-    return tibetanChain();
+    const first = task === 'translation' ? tibetanTranslationModel() : null;
+    if (!first) return tibetanChain();
+    // The chosen translation model first, the Tibetan chain behind it.
+    return [{ model: first, attempts: 1 }, ...tibetanChain().filter(step => step.model !== first)];
   }
   if (language !== 'en') return null;
   if (!ENGLISH_CHAIN_TASKS.includes(task)) return null;

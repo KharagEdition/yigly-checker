@@ -76,9 +76,12 @@ expect "android file → android only" "backend=false web=false android=true" "$
 d=$(commit "docs and markdown" docs/notes.md Android/YiglyChecker/README.md backend/README.md Web/landing/README.md)
 expect "Markdown and docs/ release nothing, even inside an app folder" "backend=false web=false android=false" "$(areas push "$d" "$a")"
 
+i=$(commit "IDE settings" Android/YiglyChecker/.idea/misc.xml Android/YiglyChecker/app/app.iml Web/landing/.vscode/settings.json backend/.gitignore)
+expect "IDE settings and .gitignore release nothing" "backend=false web=false android=false" "$(areas push "$i" "$d")"
+
 c=$(commit "pipeline only" .github/workflows/x.yml)
-expect "a .github-only change releases nothing" "backend=false web=false android=false" "$(areas push "$c" "$d")"
-expect "a push with nothing to release needs no guard" "false" "$(guard push "$c" "$d")"
+expect "a .github-only change releases nothing" "backend=false web=false android=false" "$(areas push "$c" "$i")"
+expect "a push with nothing to release needs no guard" "false" "$(guard push "$c" "$i")"
 expect "a push that releases something needs the guard" "true" "$(guard push "$b" "$seed")"
 
 t=$(commit "shared tibetan engine" backend/src/utils/tibetan/engine.ts)

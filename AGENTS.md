@@ -13,10 +13,10 @@ first, and only the `develop → main` pull request runs CI ([PR-RULES §8](docs
 2. Before opening or updating a PR, run the local gate and fix what it reports:
    `bash .github/scripts/pr-gate.sh local`. CI runs nothing on a PR into `develop`, so this is the
    test run: paste the `Local gate: PASS — …` line it prints under **Testing**, and run it again
-   after every push. The release PR (`develop → main`) runs the gate in CI once: open it as a draft
-   and mark it ready (`gh pr ready`) only when the local gate passes on `develop`, because the
-   PR Gate does not run on drafts and every run costs GitHub Actions minutes
-   ([PR-RULES §8](docs/engineering/PR-RULES.md)).
+   after every push. The release PR (`develop → main`) runs the tests in CI: open it as a draft
+   and mark it ready (`gh pr ready`) only when `develop` is ready to ship, because the PR Gate does
+   not run on drafts and every run costs GitHub Actions minutes. It needs the local gate line only
+   when it changes `Desktop/`, which CI does not test ([PR-RULES §8](docs/engineering/PR-RULES.md)).
 3. Review your own diff for security with
    [`docs/engineering/prompts/security-review.md`](docs/engineering/prompts/security-review.md).
    Fix every Critical/High; fix Medium or explain why not.
@@ -24,8 +24,8 @@ first, and only the `develop → main` pull request runs CI ([PR-RULES §8](docs
    Explain the root cause of a bug, not just the symptom.
 5. Fill in every section of the PR template (Why, What changed, Risk & rollback, Testing,
    Security & privacy, AI-authored). AI agents set `AI-authored: yes` with model and session.
-   The release PR's description is the release note: the merged PRs, the risk, the rollback and the
-   `Local gate: PASS` line.
+   The release PR's description is the release note: the merged PRs, the risk, the rollback and,
+   when Desktop changed, the `Local gate: PASS` line.
 6. Keep PRs to one concern. Do not mix refactors with behaviour changes.
 7. Test the way [`docs/engineering/TESTING-PLAYBOOK.md`](docs/engineering/TESTING-PLAYBOOK.md) says:
    run the area's suite before you start, and when you add or change a feature, update its row in

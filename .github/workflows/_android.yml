@@ -115,6 +115,22 @@ jobs:
         with:
           cache-read-only: ${{ github.ref != 'refs/heads/main' }}
 
+      # Compiling harper-core (Rust) for the two phone targets takes about 4 minutes. This build on main
+      # saves it, and the next release PR starts from it (pr-gate.yml). Only runs on main can write a
+      # cache that this job restores: GitHub keeps a pull request's caches to that pull request.
+      - name: Rust version (part of the cache key)
+        id: rust
+        run: echo "version=$(rustc --version | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
+      - name: Cache the Rust build
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            Android/harper-native/target
+          key: harper-${{ runner.os }}-rust${{ steps.rust.outputs.version }}-${{ hashFiles('Android/harper-native/Cargo.lock') }}
+          restore-keys: harper-${{ runner.os }}-rust${{ steps.rust.outputs.version }}-
+
       # The English rules (harper-core, Android/harper-native) are Rust, built into the bundle by
       # cargo-ndk (arm64-v8a, x86_64).
       - name: Rust Android targets and cargo-ndk

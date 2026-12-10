@@ -10,7 +10,7 @@
  *
  * Alert conditions and queries: docs/engineering/AI-PROVIDER-MONITORING.md
  *
- * PRIVACY: only our own model names, task names and error codes. Never a prompt, a reply, an error
+ * PRIVACY: only our own model names, task names, error codes and durations. Never a prompt, a reply, an error
  * message (providers can echo the request in it), a user id or a request id.
  */
 
@@ -54,6 +54,10 @@ export interface AiAnswerSignal {
   fallbackUsed: boolean;
   /** The first choice's provider failed and another provider (the last resort) answered. */
   lastResort: boolean;
+  /** How long the call that answered took (ms): the provider's share of the request. */
+  callMs?: number;
+  /** From the request's start to this answer (ms), failed attempts and queueing included. */
+  elapsedMs?: number;
 }
 
 export function recordAiAnswer(signal: AiAnswerSignal): void {
@@ -65,6 +69,8 @@ export function recordAiAnswer(signal: AiAnswerSignal): void {
     attempts: signal.attempts,
     fallbackUsed: signal.fallbackUsed,
     lastResort: signal.lastResort,
+    ...(signal.callMs !== undefined ? { callMs: Math.max(0, Math.round(signal.callMs)) } : {}),
+    ...(signal.elapsedMs !== undefined ? { elapsedMs: Math.max(0, Math.round(signal.elapsedMs)) } : {}),
   });
 }
 

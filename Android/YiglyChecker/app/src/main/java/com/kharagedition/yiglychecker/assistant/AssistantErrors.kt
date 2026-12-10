@@ -12,6 +12,8 @@ import com.kharagedition.yiglychecker.R
  */
 object AssistantErrors {
     const val NETWORK = "Can't reach Yigly. Check your internet connection and try again."
+    /** The phone is online, so the problem is on our side: don't tell the user to check their internet. */
+    const val SERVER_UNREACHABLE = "Can't reach Yigly right now. Try again in a moment."
     const val TIMEOUT = "Yigly took too long to answer. Try again."
     const val SIGN_IN = "Sign in to Yigly Checker to use this."
     const val GENERIC = "Something went wrong. Try again."
@@ -24,6 +26,7 @@ object AssistantErrors {
     fun resourceFor(message: String?): Int? = when {
         message.isNullOrBlank() -> R.string.a_err_generic
         message == NETWORK -> R.string.a_err_network
+        message == SERVER_UNREACHABLE -> R.string.a_err_server
         message == TIMEOUT -> R.string.a_err_timeout
         message == SIGN_IN -> R.string.a_err_sign_in
         message in generic -> R.string.a_err_generic

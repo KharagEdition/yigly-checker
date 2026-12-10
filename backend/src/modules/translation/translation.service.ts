@@ -9,6 +9,7 @@ import { detectLanguage, languageForRouting } from '../../utils/language.detecto
 import { detectGibberish } from '../../utils/gibberish-detector';
 import { languageName, canonicalLanguage } from '../../utils/language-names';
 import { translationOutputSchema } from '../../utils/ai-output';
+import { tibetanTranslationModel } from '../../config/model-routing';
 import { AppError } from '../../middleware/error.middleware';
 import logger from '../../utils/logger';
 import { tokenQuotaRepository } from '../../repositories/token-quota.repository';
@@ -82,8 +83,11 @@ export const translationService = {
       };
     }
 
-    // Tibetan source text runs through the Tibetan model chain; other text uses the default model.
-    const routingLang = languageForRouting(sanitizedText, canonicalLanguage(sourceLang));
+    // Tibetan source text runs through the Tibetan model chain; other text uses the default model. With
+    // AI_TIBETAN_TRANSLATION_MODEL set, a Tibetan target is routed as Tibetan too, so both directions start
+    // with that model (off by default: English-to-Tibetan stays on the default model).
+    const tibetanTarget = canonicalLanguage(dto.targetLang) === 'bo' && tibetanTranslationModel() !== null;
+    const routingLang = tibetanTarget ? 'bo' : languageForRouting(sanitizedText, canonicalLanguage(sourceLang));
 
     // Build cache key params. One code per language, so "bo" and "Tibetan" share an entry (LLM-8).
     // The prompt and the model are part of the key, so a changed prompt or model never reuses old answers.

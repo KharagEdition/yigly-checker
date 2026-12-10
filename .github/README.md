@@ -72,7 +72,7 @@ mark it ready once). Rules and reasons: [`docs/engineering/PR-RULES.md`](../docs
 | Workflow | Check name | What it does |
 |---|---|---|
 | `workflows/pr-gate.yml` | **PR Gate** | the source branch must be `develop` or `hotfix/*`; secret scan (gitleaks); static security scan of new code (Semgrep); Claude AI review of bugs, security, tests and rules with a ready-to-merge or changes-needed verdict (needs the `CLAUDE_CODE_OAUTH_TOKEN` secret; a run that fails says why in a PR comment); the CI script tests when CI changes; and the tests of **every area the PR changes**: backend (typecheck, lint, tests, audit), web, Android, iOS (YiglyCore `swift test`), extension, analytics, all on Linux. Desktop is tested only by `pr-gate.sh local` (Windows runners bill double) |
-| `workflows/pr-rules.yml` | **PR Rules** | the description (the release note) is not empty and, when app code changed, carries the `Local gate: PASS — <commit>` line; code changes come with test changes (or the `no-tests-needed` label plus a reason); changes to CI or the rules carry the `gate-change` label |
+| `workflows/pr-rules.yml` | **PR Rules** | the description (the release note) is not empty and, when Desktop changed, carries the `Local gate: PASS — <commit>` line; code changes come with test changes (or the `no-tests-needed` label plus a reason); changes to CI or the rules carry the `gate-change` label |
 
 Every failure prints what is wrong, why it matters and how to fix it, and the PR Gate job summary lists all of them. Run the same checks locally with `bash .github/scripts/pr-gate.sh local`. Release builds do **not** run the tests again: the release ships the tree this gate tested.
 

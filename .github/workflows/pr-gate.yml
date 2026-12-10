@@ -12,9 +12,9 @@ name: PR Gate
 #
 # What runs here: the scan (secrets, Semgrep, CI script tests), the Claude review, and the tests of every
 # area the PR changes: backend, web, Android, iOS (YiglyCore swift test), extension, analytics. All on
-# Linux. Desktop (cargo test on Windows, which bills double) runs in the author's local gate, and
-# PR Rules requires the "Local gate: PASS — <commit>" line it prints. Release builds and deploys
-# (release.yml) do not test again: they ship the tree tested here.
+# Linux. Desktop (cargo test on Windows, which bills double) runs in the author's local gate: when a
+# PR changes Desktop, PR Rules requires the "Local gate: PASS — <commit>" line it prints. Release
+# builds and deploys (release.yml) do not test again: they ship the tree tested here.
 # The PR description and "tests changed with code" rules run in pr-rules.yml, so editing the
 # description or a label does not re-run these builds.
 # Every job runs main's copy of pr-gate.sh (git show "$BASE:..."), so a PR cannot weaken the script
@@ -220,7 +220,7 @@ jobs:
         if: steps.auth.outputs.present == 'true'
         # A run that dies (usage limit, outage) must not block every merge; the Verdict step reports it.
         continue-on-error: true
-        uses: anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67 # v1.0.286
+        uses: anthropics/claude-code-action@d305b0f28abc435c6c13fb5a49abec683fbfc74f # v1.0.296
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           anthropic_api_key: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN == '' && secrets.ANTHROPIC_API_KEY || '' }}
@@ -316,8 +316,9 @@ jobs:
   backend:
     name: Backend — typecheck, lint, tests, audit
     # Runs even when the scan found a problem, so one push reports everything; not when cancelled.
+    # Not for a CI-only change: the CI script tests in the scan job cover those (Actions minutes).
     needs: changes
-    if: ${{ !cancelled() && (needs.changes.outputs.backend == 'true' || needs.changes.outputs.ci == 'true') }}
+    if: ${{ !cancelled() && needs.changes.outputs.backend == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -412,6 +413,26 @@ jobs:
       - name: Tibetan rules bundle matches the TypeScript
         working-directory: tools/rules-bundle
         run: npm ci --no-audit --no-fund && node build.mjs --check
+      # harper-core (Rust) is compiled three times per build (this computer for the unit tests, and the
+      # two phone targets): about 6 of this job's 9 minutes. Keeping Cargo's downloads and build output
+      # means only what changed is compiled. A release PR starts from the cache the release build on main
+      # saved (the phone targets, _android.yml), then saves its own with the test build too, which its
+      # later runs restore.
+      - name: Rust version (part of the cache key)
+        id: rust
+        working-directory: .
+        run: echo "version=$(rustc --version | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
+      - name: Cache the Rust build
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            Android/harper-native/target
+          key: harper-${{ runner.os }}-rust${{ steps.rust.outputs.version }}-${{ hashFiles('Android/harper-native/Cargo.lock') }}-with-tests
+          restore-keys: |
+            harper-${{ runner.os }}-rust${{ steps.rust.outputs.version }}-${{ hashFiles('Android/harper-native/Cargo.lock') }}
+            harper-${{ runner.os }}-rust${{ steps.rust.outputs.version }}-
       # The English rules (harper-core, Android/harper-native) are Rust: cargo-ndk builds them for the
       # phone (arm64-v8a, x86_64) and cargo for the JVM unit tests (HarperParityTest). The runner image
       # has rustup with stable Rust and NDK 27.3 (app/build.gradle.kts ndkVersion).
@@ -457,8 +478,20 @@ jobs:
       - run: npm run build
         env:
           NODE_ENV: production
+      # Only the browser is downloaded. Installing system packages on every run once spent 12 minutes on a
+      # slow Ubuntu mirror (2026-12-09), and the runner image already has what Chromium needs, so apt
+      # runs only if the browser cannot start without it. The layout tests use Tibetan text, so the
+      # extension's own Tibetan font is installed from the repo instead of from apt.
+      - name: Playwright Chromium (bundled)
+        timeout-minutes: 6
+        run: |
+          mkdir -p ~/.local/share/fonts && cp public/fonts/NotoSerifTibetan-tibetan.woff2 ~/.local/share/fonts/ && fc-cache -f
+          npx playwright install chromium
+          node -e "require('@playwright/test').chromium.launch({ channel: 'chromium' }).then((b) => b.close())" \
+            || npx playwright install-deps chromium
       - name: Playwright e2e (bundled Chromium, headless, backend mocked)
-        run: npx playwright install --with-deps chromium && npm run e2e
+        timeout-minutes: 8
+        run: npm run e2e
       - name: No new high/critical advisories
         working-directory: .
         run: git show "$BASE:.github/scripts/pr-gate.sh" > "$RUNNER_TEMP/pr-gate.sh" && bash "$RUNNER_TEMP/pr-gate.sh" audit Extension "$BASE"
