@@ -8,6 +8,7 @@ use serde::Serialize;
 
 use crate::session::Edit;
 
+mod keys;
 #[cfg(target_os = "linux")]
 mod linux;
 #[cfg(target_os = "macos")]
@@ -71,7 +72,8 @@ pub struct Field {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum WriteMethod {
-    /// The field's own "set value" (simple native fields).
+    /// The field's own "set value" (simple native fields). Windows only.
+    #[cfg_attr(not(windows), allow(dead_code))]
     SetValue,
     /// The range was selected and the fix typed as Unicode keystrokes.
     Typed,
@@ -193,7 +195,11 @@ pub fn cursor_pos() -> Option<(i32, i32)> {
         let mut p = POINT::default();
         unsafe { GetCursorPos(&mut p) }.ok().map(|_| (p.x, p.y))
     }
-    #[cfg(not(windows))]
+    #[cfg(target_os = "macos")]
+    {
+        macos::cursor_pos()
+    }
+    #[cfg(not(any(windows, target_os = "macos")))]
     {
         None
     }
@@ -230,21 +236,30 @@ pub fn mouse_button_down() -> bool {
         use ::windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_LBUTTON};
         (unsafe { GetAsyncKeyState(VK_LBUTTON.0 as i32) } as u16 & 0x8000) != 0
     }
-    #[cfg(not(windows))]
+    #[cfg(target_os = "macos")]
+    {
+        macos::mouse_button_down()
+    }
+    #[cfg(not(any(windows, target_os = "macos")))]
     {
         false
     }
 }
 
 /// Whether Escape is down now, or was pressed since the last call (a quick tap between two looks
-/// still counts). Closes the selection popup, which never takes the keyboard.
+/// still counts). Closes the selection popup, which never takes the keyboard. macOS can only say
+/// "down now" (the popup watch looks every 20 ms, shorter than a tap).
 pub fn escape_down() -> bool {
     #[cfg(windows)]
     {
         use ::windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_ESCAPE};
         (unsafe { GetAsyncKeyState(VK_ESCAPE.0 as i32) } as u16 & 0x8001) != 0
     }
-    #[cfg(not(windows))]
+    #[cfg(target_os = "macos")]
+    {
+        macos::escape_down()
+    }
+    #[cfg(not(any(windows, target_os = "macos")))]
     {
         false
     }
@@ -252,13 +267,20 @@ pub fn escape_down() -> bool {
 
 /// The window in front now (0: none or no implementation). Remembered before Yigly's own window
 /// takes the keyboard for a text field, to give the keyboard back afterwards.
+///
+/// An opaque handle: the window's `HWND` on Windows; on macOS the pid of the frontmost app
+/// (`NSWorkspace.frontmostApplication`), since macOS brings apps, not windows, to the front.
 pub fn foreground_window() -> isize {
     #[cfg(windows)]
     {
         use ::windows::Win32::UI::WindowsAndMessaging::GetForegroundWindow;
         unsafe { GetForegroundWindow() }.0 as isize
     }
-    #[cfg(not(windows))]
+    #[cfg(target_os = "macos")]
+    {
+        macos::frontmost_pid()
+    }
+    #[cfg(not(any(windows, target_os = "macos")))]
     {
         0
     }
@@ -266,6 +288,9 @@ pub fn foreground_window() -> isize {
 
 /// Brings `previous` (from [foreground_window]) back to the front, but only while `own` is still
 /// in front: when the user clicked into another window meanwhile, that one stays.
+///
+/// On macOS `previous` is an app's pid and "own" is Yigly's own process, whatever `own` says
+/// (callers pass 0 there: a Tauri window has no pid of its own).
 pub fn restore_foreground(previous: isize, own: isize) -> bool {
     #[cfg(windows)]
     {
@@ -276,7 +301,12 @@ pub fn restore_foreground(previous: isize, own: isize) -> bool {
         }
         unsafe { SetForegroundWindow(HWND(previous as _)) }.as_bool()
     }
-    #[cfg(not(windows))]
+    #[cfg(target_os = "macos")]
+    {
+        let _ = own;
+        macos::restore_front_app(previous)
+    }
+    #[cfg(not(any(windows, target_os = "macos")))]
     {
         let _ = (previous, own);
         false
@@ -290,7 +320,11 @@ pub fn copy_text(text: &str) -> bool {
     {
         windows::copy_text(text)
     }
-    #[cfg(not(windows))]
+    #[cfg(target_os = "macos")]
+    {
+        macos::copy_text(text)
+    }
+    #[cfg(not(any(windows, target_os = "macos")))]
     {
         let _ = text;
         false
