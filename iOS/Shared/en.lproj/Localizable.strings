@@ -1747,3 +1747,9 @@
 
 /* New plans' meter: English words left, then Tibetan syllables left (one allowance for both languages) */
 "≈ %1$@ English words or %2$@ Tibetan syllables left" = "≈ %1$@ English words or %2$@ Tibetan syllables left";
+
+/* Used in AIRetry.swift: an AI action failed twice because the connection failed or timed out */
+"Couldn't reach Yigly. Check your connection and try again." = "Couldn't reach Yigly. Check your connection and try again.";
+
+/* Used in AIRetry.swift: an AI action failed twice because the AI was slow or failing (502/503/504, AI_*) */
+"The AI was slow to answer. Please try again." = "The AI was slow to answer. Please try again.";

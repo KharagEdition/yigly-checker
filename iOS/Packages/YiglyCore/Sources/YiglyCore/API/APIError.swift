@@ -8,6 +8,9 @@ public enum APIError: Error, Equatable, LocalizedError {
     case server(code: String, message: String, status: Int, scope: String? = nil)
     case network(String)
     case decoding(String)
+    /// An AI action could not reach the server, and its one silent repeat could not either
+    /// (no connection, dropped, the client's time limit). Thrown only by AI actions (`AIRetry`).
+    case unreachable
 
     public var errorDescription: String? {
         switch self {
@@ -17,6 +20,8 @@ public enum APIError: Error, Equatable, LocalizedError {
             return message
         case .network:
             return "No connection. Check your internet and try again."
+        case .unreachable:
+            return AIRetry.networkMessage
         case .decoding:
             return "Unexpected response from the server."
         }
