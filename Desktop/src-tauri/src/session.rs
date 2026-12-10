@@ -283,6 +283,7 @@ pub struct Session {
 
 pub const TRIGGER_BUTTON: &str = "button";
 pub const TRIGGER_AUTO: &str = "auto";
+pub const TRIGGER_RECHECK: &str = "recheck";
 
 fn key(i: &ReviewIssue) -> String {
     format!("{}→{}", i.original, i.replacement)
@@ -592,6 +593,21 @@ impl Session {
         Self::cancel(&mut inner);
         let me = self.clone();
         inner.job = Some(self.rt.spawn(async move { me.run_check(text, trigger).await }));
+    }
+
+    /// The card's "Check again": a fresh check of the text as it is now, even text already checked
+    /// (the answer replaces the fixes showing; dismissed ones stay away). Nothing while a check is
+    /// running or for empty text.
+    pub fn recheck(&self) {
+        let mut inner = self.inner.lock().unwrap();
+        let s = &inner.state;
+        if s.text.trim().is_empty() || s.status == CheckStatus::Checking {
+            return;
+        }
+        let text = s.text.clone();
+        Self::cancel(&mut inner);
+        let me = self.clone();
+        inner.job = Some(self.rt.spawn(async move { me.run_check(text, TRIGGER_RECHECK).await }));
     }
 
     /// Forgets the text and results of this field.
@@ -1692,6 +1708,29 @@ mod tests {
         s.check(TRIGGER_BUTTON);
         settle().await;
         assert_eq!(api.calls.load(Ordering::SeqCst), 1);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn check_again_checks_unchanged_text_afresh() {
+        let api = fake();
+        let s = session(api.clone());
+        s.set_text("I has a apple");
+        settle().await;
+        let first = s.state().issues.iter().map(|i| i.id).collect::<Vec<_>>();
+        s.recheck();
+        // Only one at a time: a second click while it runs sends nothing more.
+        s.recheck();
+        settle().await;
+        assert_eq!(api.calls.load(Ordering::SeqCst), 2);
+        let st = s.state();
+        assert_eq!(st.status, CheckStatus::Ready);
+        assert_eq!(st.issues.len(), first.len(), "a new result for the same text");
+        assert!(st.issues.iter().all(|i| !first.contains(&i.id)), "the new answer's fixes replace the old ones");
+        // Nothing to check: nothing sent.
+        s.set_text("   ");
+        s.recheck();
+        settle().await;
+        assert_eq!(api.calls.load(Ordering::SeqCst), 2);
     }
 
     #[tokio::test(start_paused = true)]

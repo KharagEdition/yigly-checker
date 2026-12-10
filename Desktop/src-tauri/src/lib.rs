@@ -431,9 +431,10 @@ fn copy_text(text: String) -> Result<(), String> {
     }
 }
 
+/// The card's "Check again" (and "Try again" after an error): a fresh check of the text now.
 #[tauri::command]
 fn recheck(app: App) {
-    app.session.check(session::TRIGGER_BUTTON);
+    app.session.recheck();
 }
 
 #[tauri::command]
