@@ -675,6 +675,24 @@
 /* Used in SettingsView.swift */
 "Autocorrect" = "རང་འགུལ་ཞུ་དག";
 
+/* Settings › Writing: typing switch (K4) */
+"Backspace undoes autocorrect" = "Backspace ཡིས་རང་འགུལ་ཞུ་དག་ཕྱིར་ལྡོག";
+
+/* Settings › Writing: typing switch description */
+"Right after a fix, backspace puts back the word you typed." = "བཅོས་མ་ཐག་ Backspace མནན་ན་ཁྱེད་ཀྱིས་བྲིས་པའི་ཚིག་སླར་གསོ།";
+
+/* Settings › Writing: typing switch (K4) */
+"Double space adds a full stop" = "བར་སྟོང་གཉིས་ཀྱིས་མཇུག་ཚེག་འཇོག";
+
+/* Settings › Writing: typing switch description */
+"English: two spaces after a word type “. ”." = "དབྱིན་ཡིག ཚིག་གི་རྗེས་སུ་བར་སྟོང་གཉིས་མནན་ན་ “. ” འབྲི།";
+
+/* Settings › Writing: typing switch (K4) */
+"Capitalise the first word" = "ཚིག་དང་པོ་ཡིག་ཆེན་དུ་བསྒྱུར།";
+
+/* Settings › Writing: typing switch description */
+"English: start each sentence with a capital letter." = "དབྱིན་ཡིག ཚིག་གྲུབ་རེ་རེའི་འགོ་ཡིག་ཆེན་གྱིས་འགོ་འཛུགས།";
+
 /* Used in SettingsView.swift */
 "Key sound" = "མཐེབ་སྒྲ།";
 
@@ -705,6 +723,24 @@
 /* Used in SettingsView.swift */
 "Keyboard height" = "མཐེབ་གཞོང་གི་མཐོ་ཚད།";
 
+/* Settings: section header for key size (K2) */
+"Size" = "ཆེ་ཆུང་།";
+
+/* Settings › Size: slider */
+"Height in landscape" = "འཕྲེད་ཕྱོགས་ཀྱི་མཐོ་ཚད།";
+
+/* Settings › Size: slider */
+"Key text size" = "མཐེབ་ཡིག་གི་ཆེ་ཆུང་།";
+
+/* Settings › Size: switch */
+"Borderless keys" = "མཐའ་ཐིག་མེད་པའི་མཐེབ།";
+
+/* Settings › Size: switch description */
+"Letters without key outlines." = "ཡི་གེའི་མཐེབ་ལ་མཐའ་ཐིག་མི་འབྲི།";
+
+/* VoiceOver label of the size preview */
+"Preview of one key row at this size" = "ཆེ་ཆུང་འདིའི་མཐེབ་ཕྲེང་གཅིག་གི་སྔོན་ལྟ།";
+
 /* Used in SettingsView.swift */
 "Key preview" = "མཐེབ་སྔོན་ལྟ།";
 
@@ -714,8 +750,35 @@
 /* Used in SettingsView.swift */
 "Clipboard history" = "འདྲ་བཤུས་ལོ་རྒྱུས།";
 
+/* Settings › Keyboard layout: clipboard keep time (K3) */
+"Keep copied items for" = "འདྲ་བཤུས་ཉར་ཡུན།";
+
+/* Clipboard keep time choice */
+"1 hour" = "ཆུ་ཚོད་ ༡";
+
+/* Clipboard keep time choice */
+"1 day" = "ཉིན་ ༡";
+
+/* Clipboard keep time choice */
+"Until deleted" = "མ་བསུབ་བར་དུ།";
+
+/* Warning under Until deleted */
+"Copied passwords and codes stay too, unless the app you copied from marks them private. Remove them yourself, or choose 1 hour." = "ཁྱེད་ཀྱིས་འདྲ་བཤུས་བྱས་སའི་ཉེར་སྤྱོད་ཀྱིས་སྒེར་དུ་རྟགས་མ་བཀོད་ན་འདྲ་བཤུས་བྱས་པའི་གསང་གྲངས་དང་ཨང་གྲངས་ཀྱང་ཉར། ཁྱེད་རང་གིས་སུབ་པའམ་ཆུ་ཚོད་ ༡ འདེམས།";
+
+/* Settings › Keyboard layout: how many clips are kept (K3) */
+"Items kept" = "ཉར་གྲངས།";
+
+/* Settings: delete every clip, pinned too */
+"Clear all" = "ཡོངས་རྫོགས་གཙང་སེལ།";
+
+/* Confirmation title for Clear all */
+"Clear the clipboard list?" = "འདྲ་བཤུས་ཐོ་གཙང་སེལ་བྱེད་དམ།";
+
+/* Confirmation text for Clear all */
+"Every copied item is removed from this iPhone, pinned items too." = "གཟེར་མ་བཏབ་པ་ཚུད་པའི་འདྲ་བཤུས་ཡོངས་རྫོགས་ iPhone འདི་ནས་བསུབ་རྒྱུ་ཡིན།";
+
 /* Used in SettingsView.swift */
-"Tap 📋 in the keyboard to paste something you copied. Items stay on this iPhone for an hour unless you pin them. Off clears the list." = "ཁྱེད་ཀྱིས་འདྲ་བཤུས་བྱས་པ་སྦྱར་ཆེད་མཐེབ་གཞོང་ནང་ 📋 ལ་མནན། ཁྱེད་ཀྱིས་གཟེར་མ་བཏབ་ན་རྣམ་གྲངས་རྣམས་ iPhone འདིའི་ནང་ཆུ་ཚོད་གཅིག་སྡོད། བཀག་ན་ཐོ་གཙང་སེལ་བྱེད།";
+"Tap 📋 in the keyboard to paste something you copied. For a minute after you copy, the bar also offers it as a chip. Items stay on this iPhone only. Off clears the list." = "ཁྱེད་ཀྱིས་འདྲ་བཤུས་བྱས་པ་སྦྱར་ཆེད་མཐེབ་གཞོང་ནང་གི་ 📋 ལ་མནན། འདྲ་བཤུས་བྱས་རྗེས་སྐར་མ་གཅིག་རིང་ཐིག་ཁྲམ་ནང་དེ་ཡང་མཐེབ་ཆུང་ཞིག་ཏུ་མངོན། iPhone འདི་ཁོ་ནར་ཉར། བཀག་ན་ཐོ་གཙང་སེལ་བྱེད།";
 
 /* Used in SettingsView.swift */
 "Keyboard layout" = "མཐེབ་གཞོང་བཀོད་པ།";
@@ -938,6 +1001,9 @@
 /* Used in KeyboardPages.swift */
 "Recent" = "ཉེ་ཆར།";
 
+/* Emoji page: long-press strip of six skin tones (K6), VoiceOver name and action */
+"Skin tone" = "པགས་མདོག";
+
 /* Used in KeyboardPages.swift */
 "Emoji you use show up here." = "ཁྱེད་ཀྱིས་བེད་སྤྱོད་པའི་ཨི་མོ་ཇི་འདིར་མངོན།";
 
@@ -976,6 +1042,12 @@
 
 /* Used in KeyboardPages.swift */
 "Copy text in any app and it shows up here for an hour. Pin an item to keep it." = "ཉེར་སྤྱོད་གང་རུང་ནང་ཡི་གེ་འདྲ་བཤུས་བྱས་ན་འདིར་ཆུ་ཚོད་གཅིག་མངོན། ཉར་འདོད་ན་གཟེར་མ་ཐོབ།";
+
+/* Empty clipboard page, keep for 1 day */
+"Copy text in any app and it shows up here for a day. Pin an item to keep it." = "ཉེར་སྤྱོད་གང་རུང་ནང་ཡི་གེ་འདྲ་བཤུས་བྱས་ན་ཉིན་གཅིག་རིང་འདིར་མངོན། ཉར་འདོད་ན་གཟེར་མ་འདེབས།";
+
+/* Empty clipboard page, keep until deleted */
+"Copy text in any app and it shows up here until you remove it." = "ཉེར་སྤྱོད་གང་རུང་ནང་ཡི་གེ་འདྲ་བཤུས་བྱས་ན་ཁྱེད་ཀྱིས་མ་བསུབ་བར་དུ་འདིར་མངོན།";
 
 /* Used in KeyboardPages.swift */
 "Clipboard history is off, or Allow Full Access is off. Turn them on in Yigly Checker › Settings and in iOS Settings › Keyboards." = "འདྲ་བཤུས་ལོ་རྒྱུས་སམ་ Allow Full Access བཀག་ཡོད། Yigly Checker › སྒྲིག་འཇུག་དང་ iOS Settings › Keyboards ནང་ཁ་ཕྱེ།";
@@ -1223,3 +1295,458 @@
 "Tap a tone to rewrite your text." = "ཁྱེད་ཀྱི་ཡི་གེ་བསྐྱར་འབྲི་ཆེད་བརྗོད་ཚུལ་ཞིག་ལ་མནན།";
 "Tap an assistant to run it on your text." = "ཁྱེད་ཀྱི་ཡི་གེའི་ཐོག་ལག་བསྟར་ཆེད་ལག་རོགས་ཤིག་ལ་མནན།";
 "My tones and My assistants are part of Premium." = "ངའི་བརྗོད་ཚུལ་དང་ངའི་ལག་རོགས་ Premium ནང་ཚུད་ཡོད།";
+
+/* Settings › Keyboard theme (KeyboardThemeView; Android kb_theme_*). */
+"Keyboard theme" = "མཐེབ་གཞོང་གི་ཚོས་གཞི།";
+"Light or dark follows the phone and the app you type in." = "དཀར་ནག་ནི་ཁ་པར་དང་ཁྱེད་ཀྱིས་ཡི་གེ་འབྲི་བའི་ཉེར་སྤྱོད་ལྟར་འགྱུར།";
+"The keyboard shows the new theme the next time it opens. Without Allow Full Access it stays on Paper." = "མཐེབ་གཞོང་ཕྱི་མ་ཁ་ཕྱེ་དུས་ཚོས་གཞི་གསར་པ་མངོན། Allow Full Access མེད་ན་ཤོག་བུ་ལ་གནས།";
+"Preview" = "སྔོན་ལྟ།";
+"Paper" = "ཤོག་བུ།";
+"Night" = "མཚན་མོ།";
+"Snow" = "ཁ་བ།";
+"Saffron" = "གུར་གུམ།";
+"Maroon" = "དམར་སྨུག";
+"Turquoise" = "གཡུ།";
+"Juniper" = "ཤུག་པ།";
+
+/* Settings › Keyboard theme › Use my photo (Premium; KeyboardThemeView; Android kb_photo_*). */
+"Use my photo" = "ངའི་པར་བེད་སྤྱོད།";
+"A photo from your phone behind the keys. It is copied into Yigly on this iPhone and never uploaded." = "ཁྱེད་ཀྱི་ཁ་པར་ནང་གི་པར་ཞིག་མཐེབ་གཞོང་གི་རྒྱབ་ཏུ་འཇོག iPhone འདིའི་ Yigly ནང་འདྲ་བཤུས་བྱེད་ཅིང་ནམ་ཡང་སྤེལ་གཏོང་མི་བྱེད།";
+"Your own photo is part of Premium." = "རང་ཉིད་ཀྱི་པར་ནི་ Premium གྱི་ཆ་ཤས་ཡིན།";
+"Change photo" = "པར་བརྗེ་བ།";
+"Remove photo" = "པར་སུབ་པ།";
+"Dimming" = "མདོག་སྒྲིབ།";
+"That photo could not be opened. Try another one." = "པར་དེ་ཁ་ཕྱེ་མ་ཐུབ། པར་གཞན་ཞིག་ཚོད་ལྟ་གྱིས།";
+
+/* Settings › AI buttons (A3): the keyboard's one-tap AI buttons. Tibetan from Android's values-bo (kb_ai_buttons_*); the last line is an AI draft 2026-12-09, needs native review. */
+"AI buttons" = "AI མཐེབ།";
+"Choose which actions sit in the keyboard’s suggestion bar, and their order. The same order leads the ✨ panel." = "མཐེབ་གཞོང་གི་གྲོས་འགོའི་ཐིག་ཁྲམ་ནང་བྱ་བ་གང་འཇོག་དགོས་དང་དེའི་གོ་རིམ་འདེམས། གོ་རིམ་དེ་ཉིད་ ✨ ངོས་ལེབ་ཀྱི་ཐོག་མར་ཡོད།";
+"In the bar" = "ཐིག་ཁྲམ་ནང་།";
+"More actions" = "བྱ་བ་གཞན།";
+"No buttons: the bar shows only words. Tap ✨ for the assistant." = "མཐེབ་མེད། ཐིག་ཁྲམ་ནང་ཚིག་ཁོ་ན་མངོན། ལག་རོགས་ཆེད་ ✨ ལ་མནན།";
+"Up to %lld fit in the bar. Remove one to add another." = "ཐིག་ཁྲམ་ནང་ཆེས་མང་ %lld འཇོག་ཐུབ། གཞན་ཞིག་སྣོན་ན་གཅིག་ཕྱིར་འཐེན།";
+"Add %@" = "%@ སྣོན།";
+"Move up" = "གོང་དུ་སྤོ།";
+"Move down" = "འོག་ཏུ་སྤོ།";
+"A button opens the ✨ panel on that action. Nothing is sent before you tap, and the buttons never show in password or private fields." = "མཐེབ་ཀྱིས་ ✨ ངོས་ལེབ་བྱ་བ་དེའི་ཐོག་ཁ་ཕྱེ། ཁྱེད་ཀྱིས་མ་མནན་གོང་ཅི་ཡང་མི་གཏོང་། གསང་གྲངས་དང་སྒེར་གྱི་ས་སྒོར་མཐེབ་དེ་དག་ནམ་ཡང་མི་མངོན།";
+
+/* Keyboard bar: ↶ after the ✨ panel changed the text, and the 🎤 hint (K7). Tibetan of the first two from Android's values-bo (kb_cd_undo_ai, kb_cd_voice); the hint is an AI draft 2026-12-09, needs native review. */
+"Undo the assistant’s change" = "ལག་རོགས་པས་བཟོས་པའི་འགྱུར་བ་ཕྱིར་ལྡོག";
+"Voice typing" = "སྐད་ཀྱིས་ཡི་གེ་འབྲི།";
+"To dictate, tap 🎤 below the keyboard. No 🎤? Switch to the iPhone keyboard with 🌐." = "སྐད་ཀྱིས་འབྲི་བར་མཐེབ་གཞོང་གི་འོག་གི་ 🎤 ལ་མནན། 🎤 མེད་ན་ 🌐 ཡིས་ iPhone ཡི་མཐེབ་གཞོང་ལ་བརྗེ།";
+
+/* Settings › Guides (GuidesView; YiglyCore Guides; Android g_*). */
+"Guides" = "ལམ་སྟོན།";
+"Short videos and how to try Yigly" = "བརྙན་ཐུང་དང་ Yigly ཚོད་ལྟ་སྟངས།";
+"Opens Home: type in the box with the Yigly keyboard, then tap ✨ to check it." = "Home ཁ་ཕྱེ་ནས་ Yigly མཐེབ་གཞོང་གིས་སྒམ་ནང་ཡི་གེ་འབྲི། དེ་རྗེས་བརྟག་དཔྱད་ཆེད་ ✨ ལ་མནན།";
+"Videos" = "བརྙན་འཕྲིན།";
+"Video guides in English and Tibetan are on the way." = "དབྱིན་ཡིག་དང་བོད་ཡིག་གི་བརྙན་འཕྲིན་ལམ་སྟོན་མྱུར་དུ་ཡོང་།";
+"Yigly in two minutes" = "སྐར་མ་གཉིས་ནང་ Yigly";
+"Set up the Yigly keyboard" = "Yigly མཐེབ་གཞུང་སྒྲིག་འགོད།";
+"Fix a sentence" = "ཚིག་གྲུབ་བཅོས།";
+"Change the tone" = "བརྗོད་སྟངས་བསྒྱུར།";
+"Type Tibetan with Wylie" = "Wylie ཡིས་བོད་ཡིག་འབྲི།";
+"Yigly on your computer" = "ཁྱེད་ཀྱི་གློག་ཀླད་ཐོག་ Yigly";
+
+
+/* ── Home and the in-app editor (F1) ── */
+
+/* Home usage row (HomeUsage) */
+"Unlimited words" = "ཚིག་གྲངས་ཚད་མེད།";
+
+/* Home usage row: words left today, then the daily limit */
+"%1$@ of %2$@ words left today" = "དེ་རིང་ཚིག་ %2$@ ནས་ %1$@ ལྷག་ཡོད།";
+
+/* Home usage row: words used this month, then the monthly limit */
+"%1$@ of %2$@ words used this month" = "ཟླ་བ་འདིར་ཚིག་ %2$@ ནས་ %1$@ བེད་སྤྱོད་བྱས།";
+
+/* Home usage row: the Free plan's extra words */
+"Rewrite, Translate, Write: %1$@ of %2$@ words left today" = "བསྐྱར་འབྲི། ཡིག་སྒྱུར། འབྲི་བ། དེ་རིང་ཚིག་ %2$@ ནས་ %1$@ ལྷག་ཡོད།";
+
+/* Editor: the document was deleted */
+"This document doesn't exist any more." = "ཡིག་ཆ་འདི་ད་ལྟ་མི་འདུག";
+
+/* Editor: loading failed */
+"Couldn't open this document. Check your connection and try again." = "ཡིག་ཆ་འདི་ཁ་ཕྱེ་མ་ཐུབ། དྲ་རྒྱའི་འབྲེལ་མཐུད་ལ་ལྟོས་ནས་ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།";
+
+/* Editor: saving failed */
+"Couldn't save. Your text is still here; try again." = "ཉར་མ་ཐུབ། ཁྱེད་ཀྱི་ཡི་གེ་ད་དུང་འདིར་ཡོད། ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།";
+
+/* Home / documents: delete failed */
+"Couldn't delete the document. Try again." = "ཡིག་ཆ་སུབ་མ་ཐུབ། ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།";
+
+/* Editor top bar */
+"Unsaved changes" = "མ་ཉར་བའི་བཟོ་བཅོས།";
+
+/* Editor top bar */
+"Saved" = "ཉར་ཟིན།";
+
+/* Home quick action tile */
+"Check grammar" = "བརྡ་སྤྲོད་ཞིབ་བཤེར།";
+
+/* Home quick action tile */
+"Change tone" = "སྐད་ཚུགས་བསྒྱུར།";
+
+/* ── Translate languages (F4) ── */
+
+/* Translate: language name (suggested languages) */
+"French" = "ཕ་རཱན་སིའི་སྐད།";
+
+/* Translate: language name (suggested languages) */
+"Spanish" = "སི་པེན་གྱི་སྐད།";
+
+
+/* ── In-app editor and its sheet (F1, F4) ── */
+
+/* Editor title for a new draft */
+"New draft" = "ཟིན་བྲིས་གསར་པ།";
+
+/* Editor back button (VoiceOver) */
+"Back" = "ཕྱིར་ལོག";
+
+/* Editor: save the document */
+"Save" = "ཉར།";
+
+/* Editor: leaving with unsaved changes */
+"Save your changes?" = "བཟོ་བཅོས་ཉར་རམ།";
+
+/* Editor: leaving with unsaved changes */
+"Save and leave" = "ཉར་ནས་ཕྱིར་ཐོན།";
+
+/* Editor: leaving with unsaved changes */
+"Discard" = "དོར།";
+
+/* Editor: leaving with unsaved changes */
+"Keep editing" = "མུ་མཐུད་རྩོམ་སྒྲིག";
+
+/* Editor: title field placeholder */
+"Title" = "ཁ་བྱང་།";
+
+/* Editor: text placeholder */
+"Start writing…" = "འབྲི་འགོ་ཚུགས།…";
+
+/* Editor sheet: the document is empty */
+"Write something first." = "སྔོན་ལ་ཡི་གེ་ཅུང་ཟད་འབྲི་རོགས།";
+
+/* Editor sheet: translation failed */
+"Couldn't translate your text" = "ཁྱེད་ཀྱི་ཡི་གེ་ཡིག་སྒྱུར་བྱེད་མ་ཐུབ།";
+
+/* Translate: swap button (VoiceOver) */
+"Swap languages" = "སྐད་ཡིག་བརྗེ།";
+
+/* Translate: language picker title */
+"Translate from" = "ཡིག་སྒྱུར་འགོ་ས།";
+
+/* Translate: language picker section */
+"Suggested" = "འོས་སྦྱོར།";
+
+/* Translate: language picker section */
+"All languages" = "སྐད་ཡིག་ཚང་མ།";
+
+/* Translate: language picker, no match */
+"No languages found" = "སྐད་ཡིག་མ་རྙེད།";
+
+/* Translate: language picker search box */
+"Search languages" = "སྐད་ཡིག་འཚོལ།";
+
+/* ── Home: write box, tools, usage, drafts (F1) ── */
+
+/* Home: the write box (opens a new draft) */
+"Write or paste something…" = "ཡི་གེ་འབྲི་བའམ་སྦྱར།…";
+
+/* Home: section header */
+"Recent drafts" = "ཉེ་ཆར་གྱི་ཟིན་བྲིས།";
+
+/* Home: no saved documents */
+"No drafts yet" = "ད་དུང་ཟིན་བྲིས་མེད།";
+
+/* Home: no saved documents */
+"Write something above and your draft will show up here." = "གོང་དུ་ཡི་གེ་འབྲིས་ན་ཁྱེད་ཀྱི་ཟིན་བྲིས་འདིར་མངོན།";
+
+/* Home: a draft without a title */
+"Untitled" = "ཁ་བྱང་མེད།";
+
+/* Home: when a draft was last edited, e.g. 2 hours ago */
+"Edited %@" = "%@ བཟོ་བཅོས་བྱས།";
+
+/* Home: deleting a draft (its title) */
+"Are you sure you want to delete “%@”? This action cannot be undone." = "ཁྱེད་ཀྱིས་“%@”སུབ་རྒྱུ་ངེས་པ་ཡིན་ནམ། འདི་སླར་གསོ་མི་ཐུབ།";
+
+/* Home tile lock (VoiceOver): Free extra words used up */
+"Locked for today" = "དེ་རིང་ཟྭ་བརྒྱབ།";
+
+/* ── Sign-in header (F6) ── */
+
+/* Sign-in headline (same as Android) */
+"Write Tibetan with confidence" = "བོད་ཡིག་ཡིད་ཆེས་ཐོག་འབྲི།";
+
+/* Sign-in subtitle (same as Android) */
+"Yigly checks spelling, grammar and tone in every app you type in." = "Yigly ཡིས་ཁྱེད་ཀྱིས་ཡི་གེ་འབྲི་སའི་ཉེར་སྤྱོད་ཚང་མའི་ནང་དག་ཆ། བརྡ་སྤྲོད། བརྗོད་ཚུལ་བཅས་ཞིབ་བཤེར་བྱེད།";
+
+/* Sign-in preview card label */
+"Demo message" = "དཔེ་མཚོན་འཕྲིན།";
+
+/* Sign-in preview: the kind of mistake the pill found */
+"Punctuation" = "ཚེག་ཤད།";
+
+/* ── Premium price page (StoreKit) and invite card. Prices come from the App Store. Tibetan from Android #437/#440; needs a native speaker's review. ── */
+
+/* Price page title */
+"Premium" = "Premium ལ་རིམ་སྤོར།";
+
+/* Price page heading */
+"Do more with Premium" = "Premium གྱིས་དེ་བས་མང་བ་བྱེད།";
+
+/* Price page intro */
+"Free stays free. Premium adds more AI help, Humanize and a bigger dictionary, on every device you sign in to." = "Free ནི་རྟག་ཏུ་རིན་མེད་ཡིན། Premium གྱིས་ AI རོགས་རམ་དེ་བས་མང་བ་དང་། རང་བཞིན་དུ་བསྒྱུར། ཚིག་མཛོད་ཆེ་བ་བཅས་ཁྱེད་ཀྱིས་ནང་འཛུལ་བྱེད་པའི་སྒྲིག་ཆས་ཚང་མར་སྤྲོད།";
+
+/* Plan card */
+"Yearly" = "ལོ་རེ།";
+
+/* Plan card */
+"Monthly" = "ཟླ་རེ།";
+
+/* After a yearly price */
+"a year" = "ལོ་རེར";
+
+/* After a monthly price */
+"a month" = "ཟླ་རེར";
+
+/* Yearly card: the yearly price divided by 12 */
+"%@ a month, paid once a year" = "ཟླ་རེར་ %@ ལོ་རེར་ཐེངས་གཅིག་སྤྲོད།";
+
+/* Yearly card: whole per cent saved against 12 monthly payments */
+"Save %lld%%" = "%lld%% གྲོན་ཆུང་།";
+
+/* Introductory offer: intro price, how long */
+"%1$@ for the first %2$@" = "ཐོག་མའི་ %2$@ རིང་ %1$@";
+
+/* Free trial: how long */
+"Free for the first %@" = "ཐོག་མའི་ %@ རིང་རིན་མེད།";
+
+/* Length */
+"%lld day" = "ཉིན་ %lld";
+
+/* Length */
+"%lld days" = "ཉིན་ %lld";
+
+/* Length */
+"%lld week" = "གཟའ་འཁོར་ %lld";
+
+/* Length */
+"%lld weeks" = "གཟའ་འཁོར་ %lld";
+
+/* Length */
+"%lld month" = "ཟླ་བ་ %lld";
+
+/* Length */
+"%lld months" = "ཟླ་བ་ %lld";
+
+/* Length */
+"%lld year" = "ལོ་ %lld";
+
+/* Length */
+"%lld years" = "ལོ་ %lld";
+
+/* Billing line: full price, a month / a year */
+"You pay %1$@ today. It renews automatically at %1$@ %2$@ until you cancel. Cancel any time in your App Store subscriptions." = "དེ་རིང་ %1$@ སྤྲོད་དགོས། ཁྱེད་ཀྱིས་མཚམས་མ་བཅད་བར་དུ་ %2$@ %1$@ རང་འགུལ་གྱིས་བསྐྱར་གསོ་བྱེད། App Store ནང་དུས་ནམ་ཡིན་རུང་མཚམས་འཇོག་ཐུབ།";
+
+/* Billing line: intro price, how long, full price, a month / a year */
+"You pay %1$@ today. After the first %2$@ it renews automatically at %3$@ %4$@ until you cancel. Cancel any time in your App Store subscriptions." = "དེ་རིང་ %1$@ སྤྲོད་དགོས། ཐོག་མའི་ %2$@ རྗེས་ཁྱེད་ཀྱིས་མཚམས་མ་བཅད་བར་དུ་ %4$@ %3$@ རང་འགུལ་གྱིས་བསྐྱར་གསོ་བྱེད། App Store ནང་དུས་ནམ་ཡིན་རུང་མཚམས་འཇོག་ཐུབ།";
+
+/* Billing line: how long free, full price, a month / a year */
+"Free for the first %1$@, then %2$@ %3$@, renewing automatically until you cancel. Cancel in your App Store subscriptions before the free time ends and you pay nothing." = "ཐོག་མའི་ %1$@ རིང་རིན་མེད། དེ་རྗེས་ཁྱེད་ཀྱིས་མཚམས་མ་བཅད་བར་དུ་ %3$@ %2$@ རང་འགུལ་གྱིས་བསྐྱར་གསོ་བྱེད། རིན་མེད་དུས་ཚོད་མ་རྫོགས་གོང་ App Store ནང་མཚམས་བཅད་ན་རིན་གང་ཡང་སྤྲོད་མི་དགོས།";
+
+/* Buy button: price, a month / a year */
+"Subscribe for %1$@ %2$@" = "%2$@ %1$@ ལ་མཁོ་མངགས་བྱེད།";
+
+/* Buy button with an intro price */
+"Subscribe for %@ today" = "དེ་རིང་ %@ ལ་མཁོ་མངགས་བྱེད།";
+
+/* Buy button with a free trial */
+"Start free" = "རིན་མེད་འགོ་འཛུགས།";
+
+/* Link under the buy button */
+"Terms" = "ཆ་རྐྱེན།";
+
+/* Link under the buy button: Apple's standard licence */
+"Terms of Use (EULA)" = "བེད་སྤྱོད་ཆ་རྐྱེན། (EULA)";
+
+/* Link under the buy button */
+"Privacy" = "གསང་བ།";
+
+/* Button */
+"Restore purchase" = "ཉོས་ཟིན་པ་སླར་གསོ།";
+
+/* Button: opens the App Store's subscriptions */
+"Manage subscription" = "མཁོ་མངགས་དོ་དམ།";
+
+/* Price page, already Premium */
+"You have Premium" = "ཁྱེད་ལ་ Premium ཡོད།";
+
+/* Price page, already Premium */
+"Premium is on for this account on every device you sign in to. To change or cancel a subscription bought in this app, open your App Store subscriptions." = "ཁྱེད་ཀྱིས་ནང་འཛུལ་བྱེད་པའི་སྒྲིག་ཆས་ཚང་མར་རྩིས་ཐོ་འདིའི་ Premium ཁ་ཕྱེ་ཡོད། མཉེན་ཆས་འདིའི་ནང་ཉོས་པའི་མཁོ་མངགས་བསྒྱུར་བའམ་མཚམས་འཇོག་བྱེད་ན་ App Store ཡི་མཁོ་མངགས་ཁ་ཕྱེ།";
+
+/* No products from the App Store */
+"Purchases are not available right now. Check that you are signed in to the App Store on this iPhone, then try again." = "ད་ལྟ་ཉོ་སྒྲུབ་བྱེད་མི་ཐུབ། iPhone འདིར་ App Store ནང་འཛུལ་ཡོད་མེད་ལ་ལྟ་རྗེས་ཡང་བསྐྱར་ཚོད་ལྟ།";
+
+/* Purchase message */
+"Premium is on. Thank you!" = "Premium ཁ་ཕྱེ་ཟིན། ཐུགས་རྗེ་ཆེ།";
+
+/* Purchase message */
+"Your Premium is back." = "ཁྱེད་ཀྱི་ Premium སླར་གསོ་ཟིན།";
+
+/* Purchase message */
+"No Premium purchase was found for the Apple ID on this iPhone." = "iPhone འདིའི་ Apple ID ལ་ Premium ཉོས་པའི་ཐོ་མ་རྙེད།";
+
+/* Purchase message */
+"Your payment is waiting. Premium turns on when the App Store confirms it." = "ཁྱེད་ཀྱི་རིན་སྤྲོད་སྒུག་བཞིན་ཡོད། App Store ཡིས་གཏན་འཁེལ་བྱས་རྗེས་ Premium ཁ་ཕྱེ་ངེས།";
+
+/* Purchase message */
+"This purchase belongs to another Yigly account. Sign in with that account to use it." = "ཉོ་སྒྲུབ་འདི་ Yigly རྩིས་ཐོ་གཞན་ཞིག་གི་ཡིན། དེ་བེད་སྤྱོད་བྱེད་ན་རྩིས་ཐོ་དེས་ནང་འཛུལ་བྱོས།";
+
+/* Purchase message */
+"We could not confirm your purchase yet. Your payment is safe. Tap Restore purchase in a minute." = "ད་ལྟ་ཁྱེད་ཀྱི་ཉོ་སྒྲུབ་གཏན་འཁེལ་བྱེད་མ་ཐུབ། ཁྱེད་ཀྱི་རིན་སྤྲོད་ཉེན་མེད་ཡིན། སྐར་མ་གཅིག་རྗེས་ “ཉོས་ཟིན་པ་སླར་གསོ” ལ་མནན།";
+
+/* Purchase message */
+"The purchase did not go through. Please try again." = "ཉོ་སྒྲུབ་མ་འགྲུབ། ཡང་བསྐྱར་ཚོད་ལྟ།";
+
+/* Purchase message */
+"Sign in to Yigly first, so Premium goes to your account." = "Premium ཁྱེད་ཀྱི་རྩིས་ཐོར་འབྱོར་ཆེད་སྔོན་ལ་ Yigly ནང་འཛུལ་བྱོས།";
+
+/* Feature row */
+"More AI writing help" = "AI ཡི་རྩོམ་འབྲིའི་རོགས་རམ་དེ་བས་མང་བ།";
+
+/* Feature row */
+"25,000 AI words every 5 hours" = "ཆུ་ཚོད་ 5 རེར་ AI ཚིག་ 25,000";
+
+/* Feature sheet line */
+"Up to 25,000 AI words every 5 hours. Free has 5,000 words a day." = "ཆུ་ཚོད་ 5 རེར་ AI ཚིག་ 25,000 བར། Free ལ་ཉིན་རེར་ཚིག་ 5,000 ཡོད།";
+
+/* Feature sheet line */
+"Rewrite, Translate and Write are not held to Free's 200 words a day." = "བསྐྱར་འབྲི་དང་ཡིག་སྒྱུར། འབྲི་བཅས་ Free ཡི་ཉིན་རེའི་ཚིག་ 200 ཡི་ཚད་ལ་མི་འཁེལ།";
+
+/* Feature sheet line */
+"Up to 5,000 characters in one check. Free has 500." = "ཞིབ་བཤེར་ཐེངས་གཅིག་ལ་ཡིག་འབྲུ་ 5,000 བར། Free ལ་ 500 ཡོད།";
+
+/* Feature sheet line */
+"Past 25,000 words in 5 hours, or 300,000 in a day, checks use the grammar rules until the time window moves on." = "ཆུ་ཚོད་ 5 ནང་ཚིག་ 25,000 འམ་ཉིན་གཅིག་ལ་ 300,000 ལས་བརྒལ་ན། དུས་ཚོད་མ་འཁོར་བར་དུ་ཞིབ་བཤེར་ལ་བརྡ་སྤྲོད་ཀྱི་སྒྲིག་གཞི་ཁོ་ན་བེད་སྤྱོད་བྱེད།";
+
+
+/* Feature row */
+"Make stiff text read naturally" = "སྲ་ཐང་ཐང་གི་ཡིག་ཆ་རང་བཞིན་ཅན་དུ་བཟོ།";
+
+/* Feature sheet line */
+"Rewrites text so it reads naturally, as a person would write it." = "ཡིག་ཆ་མི་ཞིག་གིས་བྲིས་པ་ལྟར་རང་བཞིན་ཅན་དུ་བསྐྱར་འབྲི་བྱེད།";
+
+/* Feature sheet line */
+"Up to 3,000 characters at a time." = "ཐེངས་རེར་ཡིག་འབྲུ་ 3,000 བར།";
+
+/* Feature sheet line */
+"In the app and the Yigly keyboard." = "མཉེན་ཆས་དང་ Yigly མཐེབ་གཞུང་ནང་ཡོད།";
+
+/* Feature row */
+"A bigger dictionary" = "ཚིག་མཛོད་ཆེ་བ།";
+
+/* Feature row */
+"Keep up to 50,000 of your own words" = "ཁྱེད་རང་གི་ཚིག་ 50,000 བར་ཉར།";
+
+/* Feature sheet line */
+"Words in your dictionary are never marked as mistakes." = "ཁྱེད་ཀྱི་ཚིག་མཛོད་ནང་གི་ཚིག་ལ་ནམ་ཡང་ནོར་འཁྲུལ་དུ་རྟགས་མི་འགོད།";
+
+/* Feature sheet line */
+"Free keeps 100 words; Premium keeps 50,000." = "Free ལ་ཚིག་ 100 དང་ Premium ལ་ 50,000 ཉར་ཐུབ།";
+
+/* Feature sheet line */
+"Your dictionary is the same on every device you sign in to." = "ཁྱེད་ཀྱིས་ནང་འཛུལ་བྱེད་པའི་སྒྲིག་ཆས་ཚང་མར་ཚིག་མཛོད་གཅིག་པ་ཡིན།";
+
+/* Invite card title */
+"Invite a friend" = "གྲོགས་པོ་མགྲོན་འབོད།";
+
+/* Invite card: days each gets (one) */
+"When your friend signs up and verifies their email, you both get %lld day of Premium." = "ཁྱེད་ཀྱི་གྲོགས་པོས་ཐོ་འགོད་བྱས་ཏེ་གློག་འཕྲིན་ཁ་བྱང་ར་སྤྲོད་བྱས་ན། ཁྱེད་གཉིས་ཀར་ Premium ཉིན་ %lld ཐོབ།";
+
+/* Invite card: days each gets */
+"When your friend signs up and verifies their email, you both get %lld days of Premium." = "ཁྱེད་ཀྱི་གྲོགས་པོས་ཐོ་འགོད་བྱས་ཏེ་གློག་འཕྲིན་ཁ་བྱང་ར་སྤྲོད་བྱས་ན། ཁྱེད་གཉིས་ཀར་ Premium ཉིན་ %lld ཐོབ།";
+
+/* Invite card button */
+"Copy link" = "འབྲེལ་མཐུད་འདྲ་བཤུས།";
+
+/* Invite card, after Copy link */
+"Link copied" = "འབྲེལ་མཐུད་འདྲ་བཤུས་ཟིན།";
+
+/* Invite card button */
+"Share" = "མཉམ་སྤྱོད།";
+
+/* Shared invite text: link, invite code */
+"I use Yigly to check my writing. Get it here and we both get Premium days: %1$@ (invite code %2$@)" = "ངས་ Yigly བེད་སྤྱད་ནས་ཡིག་རིགས་ཞིབ་བཤེར་བྱེད། འདི་ནས་ལེན་དང་། ང་ཚོ་གཉིས་ཀར་ Premium ཉིན་གྲངས་ཐོབ། %1$@ (མགྲོན་འབོད་ཨང་རྟགས་ %2$@)";
+
+/* Invite card: friends joined (one), days earned */
+"%1$lld friend joined. You earned %2$lld days." = "གྲོགས་པོ་ %1$lld ཞུགས། ཁྱེད་ལ་ཉིན་ %2$lld ཐོབ།";
+
+/* Invite card: friends joined, days earned */
+"%1$lld friends joined. You earned %2$lld days." = "གྲོགས་པོ་ %1$lld ཞུགས། ཁྱེད་ལ་ཉིན་ %2$lld ཐོབ།";
+
+/* Invite card */
+"You have reached the invite limit. Thank you for sharing Yigly!" = "ཁྱེད་ཀྱིས་མགྲོན་འབོད་ཀྱི་ཚད་ལ་སླེབས་ཟིན། Yigly མཉམ་སྤྱོད་བྱས་པར་ཐུགས་རྗེ་ཆེ།";
+
+/* Invite card button */
+"Have an invite code?" = "མགྲོན་འབོད་ཨང་རྟགས་ཡོད་དམ།";
+
+/* Invite code field */
+"Invite code" = "མགྲོན་འབོད་ཨང་རྟགས།";
+
+/* Invite answer (one day) */
+"Done. You and your friend both got %lld day of Premium." = "ལེགས་གྲུབ། ཁྱེད་དང་ཁྱེད་ཀྱི་གྲོགས་པོ་གཉིས་ཀར་ Premium ཉིན་ %lld ཐོབ།";
+
+/* Invite answer */
+"Done. You and your friend both got %lld days of Premium." = "ལེགས་གྲུབ། ཁྱེད་དང་ཁྱེད་ཀྱི་གྲོགས་པོ་གཉིས་ཀར་ Premium ཉིན་ %lld ཐོབ།";
+
+/* Invite answer */
+"An invite code has 8 letters and numbers. Check it and try again." = "མགྲོན་འབོད་ཨང་རྟགས་ལ་ཡི་གེ་དང་ཨང་ཀི་ 8 ཡོད། ཞིབ་བཤེར་བྱས་ནས་ཡང་བསྐྱར་ཚོད་ལྟ།";
+
+/* Invite answer */
+"This invite code was not found. Check it and try again." = "མགྲོན་འབོད་ཨང་རྟགས་འདི་མ་རྙེད། ཞིབ་བཤེར་བྱས་ནས་ཡང་བསྐྱར་ཚོད་ལྟ།";
+
+/* Invite answer */
+"This is your own invite code. Send it to a friend instead." = "འདི་ཁྱེད་རང་གི་མགྲོན་འབོད་ཨང་རྟགས་ཡིན། གྲོགས་པོ་ལ་སྐུར།";
+
+/* Invite answer */
+"You have already used an invite." = "ཁྱེད་ཀྱིས་མགྲོན་འབོད་ཅིག་བེད་སྤྱོད་བྱས་ཟིན།";
+
+/* Invite answer */
+"Invites are for new accounts only." = "མགྲོན་འབོད་ནི་རྩིས་ཐོ་གསར་པ་ཁོ་ནའི་ཆེད་ཡིན།";
+
+/* Invite answer */
+"An invite was already used on this phone." = "ཁ་པར་འདིའི་ཐོག་མགྲོན་འབོད་ཅིག་བེད་སྤྱོད་བྱས་ཟིན།";
+
+/* Invite answer */
+"Your friend has reached the invite limit for now. Try again tomorrow." = "ཁྱེད་ཀྱི་གྲོགས་པོ་ད་ལྟ་མགྲོན་འབོད་ཀྱི་ཚད་ལ་སླེབས་ཟིན། སང་ཉིན་ཡང་བསྐྱར་ཚོད་ལྟ།";
+
+/* Invite answer */
+"Verify your email address first, then use the invite again." = "སྔོན་ལ་གློག་འཕྲིན་ཁ་བྱང་ར་སྤྲོད་བྱས་རྗེས་མགྲོན་འབོད་ཡང་བསྐྱར་བེད་སྤྱོད།";
+
+/* Invite answer */
+"This invite cannot be used." = "མགྲོན་འབོད་འདི་བེད་སྤྱོད་བྱེད་མི་ཐུབ།";
+
+/* Invite answer */
+"Could not check the invite right now. Please try again in a minute." = "ད་ལྟ་མགྲོན་འབོད་ཞིབ་བཤེར་བྱེད་མ་ཐུབ། སྐར་མ་གཅིག་རྗེས་ཡང་བསྐྱར་ཚོད་ལྟ།";
+
+/* Billing line, intro paid every period: intro price, a month / a year, how long, full price, a month / a year */
+"You pay %1$@ %2$@ for the first %3$@, then %4$@ %5$@, renewing automatically until you cancel. Cancel any time in your App Store subscriptions." = "ཐོག་མའི་ %3$@ རིང་ %2$@ %1$@ སྤྲོད། དེ་རྗེས་ཁྱེད་ཀྱིས་མཚམས་མ་བཅད་བར་དུ་ %5$@ %4$@ རང་འགུལ་གྱིས་བསྐྱར་གསོ་བྱེད། App Store ནང་དུས་ནམ་ཡིན་རུང་མཚམས་འཇོག་ཐུབ།";
+
+/* Plan card, intro paid every period: intro price, a month / a year, how long */
+"%1$@ %2$@ for the first %3$@" = "ཐོག་མའི་ %3$@ རིང་ %2$@ %1$@";
+
+/* Account › Plan & usage: what Premium includes, plain text while the app sells nothing (no price, link or call to buy). */
+"Premium includes" = "Premium ནང་ཡོད་པ།";
+"Up to 25,000 AI words every 5 hours" = "ཆུ་ཚོད་ 5 རེར་ AI ཚིག་ 25,000 བར།";
+"Humanize, including My voice" = "རང་བཞིན་དུ་བསྒྱུར། ངའི་སྐད་ཚུགས་བཅས།";
+"Up to 5,000 characters per check" = "ཐེངས་རེར་ཡིག་འབྲུ་ 5,000 བར།";
+"Keep up to 50,000 of your own words in your dictionary" = "ཁྱེད་རང་གི་ཚིག་ 50,000 བར་ཚིག་མཛོད་དུ་ཉར།";
+
+/* New plans' meter: English words left, then Tibetan syllables left (each language has its own allowance) */
+"≈ %1$@ English words and %2$@ Tibetan syllables left" = "དབྱིན་ཡིག་ཚིག་ %1$@ ཙམ་དང་བོད་ཡིག་ཚེག་བར་ %2$@ ཙམ་ལྷག་ཡོད།";
+
+/* New plans' meter: English words left, then Tibetan syllables left (one allowance for both languages) */
+"≈ %1$@ English words or %2$@ Tibetan syllables left" = "དབྱིན་ཡིག་ཚིག་ %1$@ ཙམ་མམ་བོད་ཡིག་ཚེག་བར་ %2$@ ཙམ་ལྷག་ཡོད།";

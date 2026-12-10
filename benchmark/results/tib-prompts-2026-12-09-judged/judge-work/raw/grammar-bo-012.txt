@@ -1,0 +1,16 @@
+grammar-bo-221 A 100 70 85 85 | all three fixed; needlessly changed སྐུར (send) to humble ཕུལ
+grammar-bo-222 B,C,D 50 100 100 75 | shad fixed; honorific ཤེས→མཁྱེན missed
+grammar-bo-222 E,G 100 60 90 80 | both fixed; writer's own mother made honorific བཞུགས, wrong in letter to teacher
+grammar-bo-222 F 50 35 80 55 | shad fixed; honorific missed, own mother བཞུགས, ergative གིས turned into genitive གི
+grammar-bo-223 A,C,D 50 100 100 75 | concessive fixed; missing ergative ཨ་མས not added
+grammar-bo-224 A,C,G 65 100 100 70 | two fixed (ཁོ་མོ་ལ valid); final particle སློབ་མོ left
+grammar-bo-224 B,D,E,F 65 100 100 70 | two fixed; final particle སློབ་མོ left
+grammar-bo-225 A,B,C,D,E,F,G 75 100 100 90 | ergative and tsheg fixed; kept གདན་འདྲེན་ཞུ, arguably valid honorific, unsure
+grammar-bo-227 A,B,E,F 100 70 80 80 | both fixed; dropped ར from ཉི་ཤུར, loses "for twenty people"
+grammar-bo-228 D 100 80 100 95 | all four fixed; needless but valid honorific ཟེར→གསུངས for mother
+grammar-bo-229 A,B 55 85 95 55 | ergative fixed; la-don made ཚོར་དུ, double particle error
+grammar-bo-230 D 100 75 100 80 | both fixed; added needless shad after ཟེར་བས
+grammar-bo-231 B,D,F 60 60 90 60 | clean control; changed འཐུང to honorific མཆོད for writer's group
+grammar-bo-238 B 50 65 95 70 | shad fixed; ergative ཨ་ཇོས missed; needless སྤྲད→གནང
+grammar-bo-239 E 100 60 90 75 | all fixed; friend's house made honorific གཟིམ་ཤག, inconsistent with ཁྱོད
+grammar-bo-240 A 100 80 100 95 | all four fixed; needless but valid honorific སྤྲོད→གནང

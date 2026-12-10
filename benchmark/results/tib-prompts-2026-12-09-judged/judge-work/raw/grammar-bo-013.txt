@@ -1,0 +1,9 @@
+grammar-bo-247 A,B,C,D,E,G 75 100 100 75 | missed honorific བཤད→གསུངས for the monk; other 3 fixed
+grammar-bo-247 F 100 40 75 60 | all 4 fixed but made own ཕྱིན honorific ཕེབས and changed བསྟན to གནང
+grammar-bo-249 A 100 75 90 90 | all fixed; needless change བྱེད→གནང for addressee
+grammar-bo-251 A,D,F,G 100 100 100 100 | all fixed; ཡམ་འབྲོག→ཡར་འབྲོག is the correct spelling of Yamdrok, valid extra fix
+grammar-bo-257 C 75 100 100 75 | missed missing ergative ཉོ་མཁན་ཚོས
+grammar-bo-258 D 100 75 90 90 | all fixed (ཚོ་ལ valid la-don); needless སྤྲོད→གནང
+grammar-bo-258 E 100 75 90 90 | all fixed; needless སྤྲོད→གནང
+grammar-bo-259 A,B,C,D,E,F,G 100 100 100 100 | all fixed; ཞལ་ལག for father's food is a valid extra honorific fix
+grammar-bo-260 F 100 40 75 60 | fixed both but made students' action honorific བསྣམས་ཕེབས, an error

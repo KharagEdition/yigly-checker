@@ -1,0 +1,20 @@
+grammar-bo-504 F 100 60 90 75 | all fixed; wrongly honorific ཞལ་ལག་བཞེས for whole family incl. writer
+grammar-bo-507 A,C,D 100 80 95 90 | all fixed; needless change འདྲེན to ཕུལ
+grammar-bo-507 B 65 80 95 75 | missed first honorific འགྲོ to ཕེབས; needless འདྲེན to ཕུལ
+grammar-bo-507 E 100 55 85 75 | all fixed; needless rewording ཕྱག་ལས་ལ, ཁྱིམ to གཟིམ་ཤག, འདྲེན to ཕུལ
+grammar-bo-507 F,G 65 100 100 75 | missed first honorific འགྲོ to ཕེབས; rest fixed
+grammar-bo-509 A 100 45 85 65 | all fixed; wrong honorifics ཞལ་ལག་བཞེས for writer's group and གསུངས for friend
+grammar-bo-509 B,F,G 80 100 100 80 | fixed four, missed honorific སྤྲད to གནང for teacher
+grammar-bo-510 A 50 70 95 65 | missed ergative ཨ་མས; needless གནང and སྤྲད་པ changes
+grammar-bo-510 B,C,E,G 100 80 95 90 | both fixed; needless honorific བྱས to གནང for mother
+grammar-bo-510 D 100 55 90 75 | both fixed; needless གནང, wrong humble ཕུལ for little sister's gift
+grammar-bo-510 F 100 55 90 75 | both fixed; needless གནང, wrong humble ཕུལ་བ for little sister's gift
+grammar-bo-511 C 100 80 95 90 | all fixed; needless honorific སྤྲད to གནང
+grammar-bo-512 B,C,D,G 60 100 100 70 | fixed three tshegs, missed ergative and honorific གནང
+grammar-bo-512 E,F 80 100 100 80 | fixed four, missed ergative ཁྱེད་རང་གིས
+grammar-bo-513 B 100 75 95 90 | all fixed; needless honorific ལྟད་མོ to གཟིགས་མོ
+grammar-bo-515 A,B,C,D,E,G 100 90 100 95 | all six fixed; minor needless ཟས to བཟས, still valid
+grammar-bo-515 F 100 80 100 90 | all fixed; needless ཟས to བཟས and བཏང to གནང
+grammar-bo-516 F 100 60 100 70 | all fixed; introduced wrong particle བསྡུ་ཀྱི, should be གི
+grammar-bo-520 A,F 100 70 95 85 | all fixed; needless honorifics སྟེར and སྤྲོད to གནང
+grammar-bo-520 B 100 50 85 70 | all fixed; needless གནང twice, wrong honorific གཟིམ་ཤག་ཏུ་ཕེབས for ordinary people

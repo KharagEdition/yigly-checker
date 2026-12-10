@@ -1,0 +1,52 @@
+grammar-bo-321 A,B,C,D,F,G,H,J,K,L,N,O,Q,R,S,T,V,Y,Z,AA,AB,AC,AD,AF,AG,AH,AJ,AK,AN,AO,AQ,AS,AT,AU,AV 40 85 100 50 | fixed 2 tshegs; missed ཞོ་སྟོན spelling and ergative, changed ཀྱང to ཡང instead
+grammar-bo-321 E,I,M,P,U,W,X,AE,AI,AL,AM,AP,AR,AW 60 100 100 60 | fixed tshegs and ergative; missed ཞོ་སྟོན spelling (2 errors)
+grammar-bo-322 C,D,I,J,K,L,P,U,X,AB,AC,AE,AH,AK,AL,AN,AS,AU,AW 60 100 100 75 | fixed concessive; missed honorific གནང་བའི
+grammar-bo-322 R,AM 100 70 85 75 | both fixed but changed writer's ཡོང་གི་ཡིན to ཡོད, wrong person ending
+grammar-bo-322 AF,AI 55 70 85 55 | concessive fixed, honorific missed, ཡིན wrongly changed to ཡོད
+grammar-bo-324 S,AN 60 20 40 60 | la-don not fixed; changed Wednesday ལྷག་པ to Thursday ཕུར་བུ, meaning changed
+grammar-bo-324 W,AR 100 50 75 65 | all fixed but changed བཤད་བྱུང to honorific གསུངས་པ་ཡིན for merchant ཁོ
+grammar-bo-325 B,J,R,W,AE,AF,AG 65 100 100 75 | fixed spelling and tsheg; missed honorific གསུངས
+grammar-bo-326 A,D,F,G,I,P,Q,W,AC,AF,AG,AI,AN,AO,AQ,AS,AT 65 100 100 75 | fixed tsheg and shad; སྨན་པ་སུ la-don left
+grammar-bo-326 C,J,L,N,R,S,U,X,Y,Z,AA,AB,AL,AR,AU,AW 100 100 100 95 | all fixed; སྨན་པ་ལ is a valid la-don alternative to སྨན་པར
+grammar-bo-327 A,B,E,G,L,N,P,R,V,AA,AB,AC,AD,AE,AF,AG,AL,AM,AO,AQ,AT,AU,AV,AW 100 40 40 70 | both fixed but changed push ཕུལ to pull འཐེན, reverses instruction
+grammar-bo-327 O,AP 100 40 50 60 | both fixed but ཕུལ replaced by བཙུགས (insert), wrong verb
+grammar-bo-327 W,AJ 100 50 60 65 | both fixed but ཕུལ replaced by ཕྱེ, redundant and changes meaning
+grammar-bo-328 A,N,AE 75 100 100 75 | three fixed; honorific བྱེད to གནང missed
+grammar-bo-328 R,Y,AG,AK,AM,AU 100 50 85 65 | all fixed but students' ལྟད་མོ made honorific གཟིགས་མོ, wrong honorific
+grammar-bo-329 E,H,R,AK 100 40 50 60 | both fixed but onion ཙོང changed to ཚོང (trade), new error
+grammar-bo-329 W,AL 100 30 40 60 | both fixed but onion ཙོང replaced with རྩི་ཤིང, meaning changed
+grammar-bo-330 R 100 75 95 100 | clean control; needless ཉིན་ལྟར to ཉིན་རེར synonym change
+grammar-bo-331 A,B,C,D,F,G,I,J,K,L,O,P,Q,R,S,T,U,V,AA,AB,AC,AD,AG,AI,AJ,AK,AL,AM,AN,AO,AP,AR,AS,AT,AU,AV,AW 0 100 100 40 | input returned unchanged; neither error fixed
+grammar-bo-331 E,M,AE,AQ 0 70 95 30 | no error fixed; added wrong shad after connective ཤིང
+grammar-bo-331 H,N,W,X,Y,Z,AF,AH 50 100 100 60 | honorific ཕེབས fixed; missing ergative ཁོང་གིས left
+grammar-bo-332 A,G 70 100 100 75 | two honorifics fixed; final missing ergative ཁོང་གིས left
+grammar-bo-332 C,M,Q,R,V,AD,AP,AR,AS,AW 70 100 100 75 | བཞུགས and ergative fixed; ལྟ་བར to མཇལ་བར missed
+grammar-bo-332 F,O,AL,AQ,AU 35 100 100 50 | only བཞུགས fixed; མཇལ and ergative missed
+grammar-bo-332 H,AA,AC,AO 100 60 90 85 | all fixed; needlessly added ལགས to ཨ་ཕ twice
+grammar-bo-332 K,X 100 40 70 55 | all fixed but lama's གནང changed to humble ཕུལ, wrong register
+grammar-bo-332 N,AJ 60 40 75 50 | writer's own visit made honorific གཟིགས་པར་ཕེབས, wrong; other two fixed
+grammar-bo-332 S,AF 35 40 70 35 | only བཞུགས fixed; two missed; lama's གནང wrongly made ཕུལ
+grammar-bo-332 U,W,AG,AV 100 80 95 90 | all fixed; needless དྲངས to གནང for serving tea, acceptable honorific
+grammar-bo-333 B,L,AB,AD 65 50 90 45 | ergative སྒྲོལ་མས missed; wrong shads added after ཤིང twice
+grammar-bo-333 C,F,I,N,O,Z,AK 70 100 100 75 | shad and ཁོ་མོས fixed; སྒྲོལ་མས ergative missed
+grammar-bo-333 AH,AL 65 60 85 55 | སྒྲོལ་མས missed; བླངས wrongly changed to དབྱངས
+grammar-bo-334 N,Z,AG,AL 100 50 50 75 | both fixed but dropped ན (sick), losing the reason for absence
+grammar-bo-334 AH,AP 100 30 40 65 | both fixed; dropped ན (sick) and changed teacher to རྒན་པོ (old man)
+grammar-bo-335 D,Y 100 60 90 70 | both fixed but writer's own food made honorific ཞལ་ལག
+grammar-bo-335 F,K,AB,AJ,AL,AU 50 50 60 55 | tsheg fixed, ergative missed; ཕྱི་པོ (late) changed to ཕྱིར (back)
+grammar-bo-335 I,AO 100 85 100 95 | both fixed; ཕྱི་པོར adverbial ར is a minor, acceptable change
+grammar-bo-335 J,Z 100 50 60 75 | both fixed but ཕྱི་པོ (late) changed to ཕྱིར (back), meaning lost
+grammar-bo-335 L,O,S,W,AA,AC,AP 50 100 100 70 | tsheg fixed; missing ergative རྒན་ལགས་ཀྱིས left
+grammar-bo-335 AE,AG,AK,AW 100 45 55 65 | both fixed but ཕྱི་པོ changed to ཕྱི་རོལ (outside), meaning garbled
+grammar-bo-336 R,W,AG,AP 100 60 80 70 | both fixed but merchant's སྤྲད changed to humble ཕུལ, wrong register
+grammar-bo-337 A,H,K,P,AD,AI 100 70 95 75 | all fixed; added wrong shad after list connective དང
+grammar-bo-337 X,Z,AC,AV 100 50 90 60 | all fixed; wrong shads added after དང and connective ཤིང
+grammar-bo-338 B,C 100 85 100 95 | all fixed; needless but valid སུ added after རྗེས
+grammar-bo-338 G,H,J,M,T,U,Z,AH,AM,AP,AR 80 100 100 80 | four fixed; missing ergative སྲི་ཞུ་ཁང་གིས left
+grammar-bo-339 A,B,C,D,E,J,L,M,N,O,P,R,S,T,W,Y,Z,AA,AB,AC,AD,AF,AH,AK,AM,AN,AO,AP,AQ,AR,AS,AU,AV,AW 40 100 100 50 | genitive and ཨ་མས fixed; ཞོ་སྟོན spelling and ང་ཚོས missed
+grammar-bo-339 F,U,AG,AJ,AT 20 100 100 35 | only genitive fixed; spelling and both ergatives missed
+grammar-bo-339 G,AL 20 75 95 25 | only genitive fixed; wrong shad added after ཤིང
+grammar-bo-339 H,K 40 40 85 35 | two fixed; writer's own watching made honorific གཟིགས twice
+grammar-bo-339 I,AI 40 35 85 35 | two fixed; own watching made གཟིགས, mother's བྱས changed to གནང needlessly
+grammar-bo-339 Q,AE 20 60 90 25 | only genitive fixed; own watching made honorific གཟིགས
+grammar-bo-339 V,X 40 75 95 40 | genitive and ཨ་མས fixed; others missed; wrong shad after ཤིང

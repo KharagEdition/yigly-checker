@@ -98,6 +98,8 @@
     <string name="s_words_used_month">%1$s of %2$s words used this month</string>
     <string name="s_unlimited_words">Unlimited words</string>
     <string name="s_extras_left_today">Rewrite, Translate, Write: %1$s of %2$s words left today</string>
+    <string name="s_allowance_left_and">≈ %1$s English words and %2$s Tibetan syllables left</string>
+    <string name="s_allowance_left_or">≈ %1$s English words or %2$s Tibetan syllables left</string>
     <string name="s_recent_drafts">Recent drafts</string>
     <string name="s_see_all">See all</string>
     <plurals name="s_issues_n">

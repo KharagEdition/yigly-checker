@@ -14,6 +14,7 @@ import type { TableField } from '@google-cloud/bigquery';
 import { allowsPersonalData, type ProfileDoc } from '../../domain/profile';
 import { planFromTier, type Plan, type PlanLimits, type StoredTier, type WordLimitsConfig } from '../../domain/plans';
 import type { UsageCounts } from '../../repositories/word-usage.repository';
+import { hasActiveGrant, type PremiumGrants } from '../../domain/premium-grants';
 
 export const USERS_DAILY_TABLE = 'users_daily';
 
@@ -58,6 +59,8 @@ export interface SnapshotUser {
   lastSeenAt?: { toDate(): Date } | string | null;
   tier?: StoredTier | string;
   tierExpiresAt?: string;
+  /** Premium from a Play purchase or a referral reward (domain/premium-grants.ts). */
+  premiumGrants?: PremiumGrants;
   role?: string;
   groupId?: string;
   signInProvider?: string;
@@ -138,7 +141,7 @@ export function toUsersDailyRow({ user, profile, usage, defaultTier, wordLimits,
   const expired = Boolean(user.tierExpiresAt && new Date(user.tierExpiresAt) < now);
   const tier = (expired ? defaultTier : user.tier) || defaultTier;
   const role = code(user.role) ?? 'user';
-  const plan: Plan = PREMIUM_ROLES.has(role) ? 'premium' : planFromTier(tier);
+  const plan: Plan = PREMIUM_ROLES.has(role) || hasActiveGrant(user.premiumGrants, now) ? 'premium' : planFromTier(tier);
   const limits = wordLimits[plan];
   const p = consent ? profile : null;
 

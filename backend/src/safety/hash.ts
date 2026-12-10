@@ -20,8 +20,12 @@ function hashKey(): Buffer {
   return key;
 }
 
-/** Hex HMAC of a value, tagged with its kind so an IP and a text never share a hash space. */
-export function safetyHash(kind: 'ip' | 'text', value: string): string {
+/**
+ * Hex HMAC of a value, tagged with its kind so an IP, a text and a device never share a hash space.
+ * 'device': the referral claim's device id (already a one-way hash made on the phone).
+ * 'email': a referral person key (normalised email), so caps survive deleting and re-creating an account.
+ */
+export function safetyHash(kind: 'ip' | 'text' | 'device' | 'email', value: string): string {
   return createHmac('sha256', hashKey()).update(`${kind}\u0000${value}`, 'utf8').digest('hex');
 }
 

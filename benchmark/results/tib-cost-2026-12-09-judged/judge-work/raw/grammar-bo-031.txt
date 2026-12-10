@@ -1,0 +1,105 @@
+grammar-bo-601 A,G,V,W,AF,AH,AJ,AM,AS 50 100 100 60 | missed missing ergative ང་ཚོས and honorific གསུངས
+grammar-bo-601 B,F,H,I,M,U,Y,AD,AG,AI,AN,AT,AU,AW 75 100 100 80 | honorific ཟེར to གསུངས not fixed
+grammar-bo-601 R,S,X,AR 75 100 100 80 | missing ergative ང་ཚོས not fixed
+grammar-bo-601 AC,AE 100 85 100 95 | all fixed; needless དང added before ཐུག (valid)
+grammar-bo-602 A,I 90 75 95 95 | clean control; needless change ལས་ཀ to ཕྱག་ལས
+grammar-bo-602 F 90 50 70 90 | clean control; ཕྲུ་གུ changed to སློབ་ཕྲུག three times, children become students
+grammar-bo-603 A,AH 95 75 100 85 | final སོ dropped (valid); needless shad added after ཅིང
+grammar-bo-603 G,K,W,AE 100 85 100 95 | all fixed; extra honorific གསུངས for uncle, defensible but unasked
+grammar-bo-603 I,AI 60 60 75 70 | tsheg fixed but verb བྱུགས replaced with འཇུག, meaning changed
+grammar-bo-603 V,AU 100 85 100 95 | all fixed; extra honorific གསུང་གི for uncle, defensible but unasked
+grammar-bo-604 A,B,F,G,H,I,J,M,N,P,Q,R,S,T,U,V,W,X,AA,AB,AC,AD,AE,AF,AH,AI,AJ,AK,AN,AO,AP,AR,AS,AT,AU 60 100 100 70 | missed missing ergative ཁ་ཤས་ཀྱིས and honorific གསུངས
+grammar-bo-604 C,E 80 80 85 85 | missed ཁ་ཤས་ཀྱིས; paragraphs merged
+grammar-bo-604 D,K 60 55 75 65 | missed ergative and honorific; ཁ་པོ changed to ཆེན་པོ; paragraphs merged
+grammar-bo-604 L,O,Y,AL 80 100 100 85 | missed missing ergative ཁ་ཤས་ཀྱིས
+grammar-bo-604 Z,AG 55 55 75 65 | missed ergative and honorific; ཁ་པོ changed to ཆེན་པོ; paragraphs merged
+grammar-bo-604 AM,AQ 60 85 85 70 | missed ergative and honorific; paragraphs merged
+grammar-bo-605 A,B,C,D,E,F,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,X,Y,Z,AA,AB,AC,AD,AE,AF,AG,AH,AI,AJ,AM,AN,AO,AP,AQ,AS,AU,AV,AW 70 100 100 80 | humble verb སྤྲོད to ཕུལ not fixed
+grammar-bo-605 G,W,AR,AT 100 80 95 90 | all fixed (འབུལ valid); extra humble/honorific ཞུས, བཀའ་འདྲི་གནང defensible but unasked
+grammar-bo-605 AK,AL 65 75 95 75 | missed humble verb; sign-off གུས་པས changed to less standard གུས་པར
+grammar-bo-606 A,D,H,P,R,V,X,Y,AA,AE,AG,AJ,AL,AS 100 95 100 100 | all fixed; added valid ergative ངས before ཇ་སྐོལ
+grammar-bo-606 B,G,I,L,T,AB,AC,AQ 80 85 90 80 | missed ཚོས ergative; paragraphs merged
+grammar-bo-606 E,J,K,M,N,O,U,Z,AD,AF,AI,AN,AT,AU,AV 80 100 100 85 | missed missing ergative གཞོན་ནུ་ཚོས
+grammar-bo-607 D,AU 100 85 100 95 | all fixed (དཀར་པོ་རུ valid); needless པོ added to ཁྱི་ཆེན
+grammar-bo-607 F,AN 100 75 90 90 | all fixed; needless honorific གསུང for nomad
+grammar-bo-608 A,AS 85 95 100 85 | missed ཕྱག honorific; added valid ergative ངས
+grammar-bo-608 C,D,K,AI,AK,AN 70 100 100 75 | both honorifics གཟིགས and ཕྱག not fixed
+grammar-bo-608 F,AC 100 75 95 90 | all fixed; needless honorific ཕྱག་ལས for shared work incl. writer
+grammar-bo-608 I,M,Q,U,AF,AO,AT,AU 85 100 100 85 | honorific ལག to ཕྱག not fixed
+grammar-bo-608 J,O,W,AH 100 95 100 100 | all fixed; added valid ergative ངས at start
+grammar-bo-608 N,AA,AD,AE 85 85 90 80 | missed ཕྱག honorific; paragraphs merged
+grammar-bo-608 R 55 100 100 60 | missed tsheg ཚོན་རྩི་བཟོ and both honorifics
+grammar-bo-608 AL,AR 60 85 90 60 | genitive dropped not fixed; missed tsheg and ཕྱག; paragraphs merged
+grammar-bo-609 A,AA 100 65 90 80 | all fixed; tense changes འདེབས to བཏབ, བགོས to བགོ; བསྣམས ok
+grammar-bo-609 B,E,P,V,AI,AJ,AQ,AS,AW 70 100 100 80 | honorific ཡོང to ཕེབས not fixed
+grammar-bo-609 C,D,H,K,M,O,Q,R,T,X,Z,AB,AD,AG,AL,AM,AN,AR,AU,AV 100 90 100 95 | all fixed; ཁྱེར་ཕེབས to བསྣམས, valid honorific but unasked
+grammar-bo-609 G,L 100 70 95 85 | all fixed; wrong honorific བསྣམས for ordinary pilgrims
+grammar-bo-609 I,AT 100 80 100 90 | all fixed; needless ཞིག added after lake name
+grammar-bo-609 N,AF 70 60 90 55 | missed honorific; ཀྱང corrupted to ཀྱ
+grammar-bo-609 S,AE 100 60 90 80 | all fixed; wrong honorific གསུངས for pilgrims, needless tense change བཏབ
+grammar-bo-609 U,AH 100 70 95 70 | all fixed; ཀྱང corrupted to ཀྱ
+grammar-bo-610 A,AT 80 70 90 80 | missed ཞིག་གིས; ཆུ་དྲོན to ཆུ་དྲོན་མོ; paragraphs merged
+grammar-bo-610 B,C,F,G,H,J,K,L,M,N,P,Q,S,U,Y,Z,AA,AB,AC,AH,AJ,AK,AL,AM,AN,AP,AQ,AR,AU,AV,AW 80 100 100 85 | missing ergative ཉན་མཁན་ཞིག་གིས not fixed
+grammar-bo-610 D,O 95 90 100 95 | all fixed; ཕྲུ་གུ་དེར valid alternative, adds དེ
+grammar-bo-610 E,T 80 85 100 85 | missed ཞིག་གིས; needless དགུན་ཁར twice
+grammar-bo-610 I,AF,AI,AS 80 85 90 80 | missed ཞིག་གིས; paragraphs merged
+grammar-bo-610 R,AE 75 70 90 75 | missed ཞིག་གིས; ཕྲུ་གུ་དེར, ཆུ་དྲོན་མོ; paragraphs merged
+grammar-bo-610 V,AD 85 40 60 75 | la-don dropped not fixed; ཁོ་མོའི to ཁོའི changes gender; needless tense edits
+grammar-bo-610 W,AO 75 35 75 55 | missed ཞིག་གིས; wrong honorifics བཞུགས, ཕྱག for children; ཟས swap
+grammar-bo-610 X,AG 75 40 75 55 | missed ཞིག་གིས; wrong honorifics བཞུགས, ཕྱག for children; ཟས swap
+grammar-bo-611 AC,AE 100 70 90 85 | all fixed; needless ང་ཚོར and ཉན to ཉོན before རོགས
+grammar-bo-612 A,B,C,D,F,G,H,I,K,L,M,P,Q,S,T,U,W,X,Z,AB,AD,AE,AG,AH,AI,AJ,AK,AL,AO,AQ,AS,AT,AU 65 100 100 70 | missed honorific སྐུ་བསྙུང and ergative བུ་མོས
+grammar-bo-612 E,AC 65 80 95 70 | missed honorific and ergative; needless honorific ཕེབས for daughter
+grammar-bo-612 J,AF 65 100 100 70 | missed honorific and ergative; final particle dropped (valid)
+grammar-bo-612 N,O 60 70 85 60 | missed honorific and ergative; paragraphs merged with stray extra shads
+grammar-bo-612 R,AN 60 25 60 40 | missed two; wrong honorifics ཕེབས for money, tense ལྟ; many rewrites; merged
+grammar-bo-612 V,AR 65 75 95 70 | missed honorific and ergative; needless ཕེབས, འབུལ
+grammar-bo-612 Y,AA 60 20 60 35 | missed two; honorific གཟིགས for writer, ཕེབས for money; many rewrites
+grammar-bo-612 AM,AP 60 70 85 60 | missed honorific and ergative; paragraphs merged with double shads
+grammar-bo-613 J,AL 65 50 90 65 | clean control; ངལ་སོས་ཀྱི changed to odd ངལ་གསོ་བ་ཡི
+grammar-bo-614 A,X,AQ,AR 100 80 95 90 | all fixed; needless ཆུ་ལོག་འདིར to འདིས
+grammar-bo-614 B,AH 100 60 85 60 | all fixed; shad after བསྐུར turned to tsheg, paragraphs run together
+grammar-bo-614 D,E,F,H,I,K,N,V,Y,AA,AB,AF,AI,AL,AM,AO,AV 80 100 100 85 | missing ergative མང་པོས not fixed
+grammar-bo-614 G,R,AT,AU 80 85 90 80 | missed མང་པོས; paragraphs merged
+grammar-bo-614 M,U 100 75 95 90 | all fixed; needless honorific གནང for monasteries and volunteers
+grammar-bo-614 O,AK 80 100 100 85 | missed མང་པོས; final particle dropped (valid)
+grammar-bo-614 Q,AP 100 75 90 80 | all fixed; paragraphs merged with double shads
+grammar-bo-615 A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,V,W,X,Y,Z,AB,AC,AD,AE,AF,AG,AH,AI,AJ,AK,AL,AM,AN,AO,AP,AQ,AR,AS,AT,AU,AV,AW 70 100 100 80 | missing ergative ཁོང་གིས not fixed
+grammar-bo-615 U,AA 70 90 100 80 | missed ཁོང་གིས; added honorific གནང for coach, defensible
+grammar-bo-616 A,C,E,G,H,J,K,M,O,P,Q,R,S,V,W,Y,Z,AA,AB,AC,AD,AE,AH,AJ,AL,AM,AQ,AS 100 80 100 90 | all fixed; ཆོས་གསུང changed to less idiomatic ཆོས་གསུངས་གནང
+grammar-bo-616 B,D,T,AP 100 85 100 90 | all fixed; needless shad after ཅིང
+grammar-bo-616 I,U,AF 85 100 100 85 | honorific ཡོང to ཕེབས not fixed
+grammar-bo-616 L,N 100 50 85 70 | all fixed; writer's own coming made honorific ཕེབས; ཆོས་གསུངས
+grammar-bo-616 AG,AO 85 85 90 80 | missed honorific ཕེབས; paragraphs merged
+grammar-bo-616 AK,AR 100 80 90 85 | all fixed; paragraphs merged with double shad
+grammar-bo-617 A,D,E,F,I,M,N,Q,R,S,U,W,Y,Z,AC,AD,AE,AG,AH,AI,AM,AO,AP,AQ,AS,AV,AW 75 100 100 80 | honorific བཤད to གསུངས not fixed
+grammar-bo-617 B,C,J,L,O,V,X,AR 75 85 95 80 | missed honorific; needless བསྟན to བསྟེན
+grammar-bo-617 G,P 100 55 90 75 | all fixed; writer's own coming made ཕེབས; needless ཁུག to ཤོར
+grammar-bo-617 K,AK 100 65 90 80 | all fixed; writer's own coming wrongly made honorific ཕེབས
+grammar-bo-617 AA,AN 100 45 85 70 | all fixed; wrong ergative ངས with ཕྱིན, genitive dropped, ཕེབས for writer
+grammar-bo-617 AB,AT 100 85 95 95 | all fixed; needless བསྟན to བསྟེན
+grammar-bo-617 AJ,AU 80 60 70 80 | tsheg 'fix' replaced ས་ཆ with སྒོ, meaning changed
+grammar-bo-618 C,H 80 70 85 75 | missed ཨ་མས; place name ཉིང་ཁྲི altered; paragraphs merged
+grammar-bo-618 I,M 95 65 85 65 | fixes ok (སོང ending valid); shad turned to tsheg merging paragraphs
+grammar-bo-618 K,AV 100 60 75 85 | all fixed; ལ་ཁ changed to ལམ་ཁ (pass to road); needless ཀྱིས
+grammar-bo-618 S 80 100 100 85 | missing ergative ཨ་མས not fixed
+grammar-bo-618 V,Z 100 70 80 90 | all fixed; ལ་ཁ changed to ལམ་ཁ, meaning shift; གཉིས་ཀ ok
+grammar-bo-618 W,AJ 80 85 90 80 | missed ཨ་མས; paragraphs merged
+grammar-bo-618 AI,AM 80 80 90 80 | missed ཨ་མས; paragraphs merged with double shads
+grammar-bo-619 R,X,AJ,AK 100 85 100 95 | all fixed; needless but valid དུ after རེ་བཞིན
+grammar-bo-620 A,K,X,Y,AF,AM 80 60 70 75 | བལྷག rewritten as བལྟ་བར་ཧ་ཅང, meaning shifted; rest fixed
+grammar-bo-620 B,V,AE,AT 55 85 90 60 | missed tsheg, honorific ཕེབས, ergative ཆེས; paragraphs merged
+grammar-bo-620 C,AQ 65 50 85 60 | missed tsheg and ཆེས; honorifics ཕེབས, བཞུགས wrongly for writer's group
+grammar-bo-620 D,E 65 85 90 70 | missed honorific ཕེབས and ergative ཆེས; paragraphs merged
+grammar-bo-620 F,M,Q,AL 85 100 100 80 | missing tsheg བལྷག not fixed
+grammar-bo-620 G,O,S,AG 65 70 75 70 | བལྷག rewritten as བལྟ་བར; honorific ཕེབས missed
+grammar-bo-620 H,T 65 85 90 65 | missed tsheg and ergative ཆེས; paragraphs merged
+grammar-bo-620 I,AS 60 50 55 55 | བལྷག garbled to བལྟ་རྒྱུ་ཁག་པོ; honorific ཕེབས missed
+grammar-bo-620 J,AO 85 85 95 75 | tsheg added but typo བ་བལྷག left
+grammar-bo-620 L,W,AP,AR,AU,AW 70 100 100 70 | missed tsheg བལྷག and ergative ཆེས
+grammar-bo-620 N,AJ 65 60 70 65 | བལྷག rewritten as བལྟ་བར་ཧ་ཅང; ergative ཆེས missed
+grammar-bo-620 P,AC,AI,AN 80 70 75 80 | བལྷག rewritten as བལྟ་བར, meaning shift; rest fixed
+grammar-bo-620 R,AA 80 55 65 75 | ལྷག་པར replaced by བཀྲ་ཤིས་ལྡན་པར, meaning changed; rest fixed
+grammar-bo-620 U,AD,AH 55 100 100 60 | missed tsheg, honorific ཕེབས and ergative ཆེས
+grammar-bo-620 Z,AV 70 100 100 70 | missed tsheg བལྷག and honorific ཕེབས
+grammar-bo-620 AB,AK 55 70 80 60 | བལྷག changed to བལྟ་བ་ལྷག; missed honorific and ergative

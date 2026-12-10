@@ -232,6 +232,8 @@ function CardPanel({ view, setToolFooter }: { view: View | null; setToolFooter: 
   const sure = cards.filter((c) => c.options === null);
   const checking = session.status === "checking";
   const checked = session.status === "ready";
+  // "Check again": a fresh check of the text as it is now (an error has its own Try again).
+  const canRecheck = view.signedIn && !checking && session.status !== "error" && session.text.trim() !== "";
 
   // Opened by hovering an underlined word: just that fix (Grammarly-style), and "See all".
   const word = focusId !== null && !draft ? cards.find((c) => c.id === focusId) : undefined;
@@ -398,13 +400,19 @@ function CardPanel({ view, setToolFooter }: { view: View | null; setToolFooter: 
       {/* The tool tabs' result buttons, below the scrolling body (empty, so hidden, until there are some). */}
       {!draft && view.signedIn && tab !== "review" && <footer className="panel-foot tool-foot" ref={setToolFooter} />}
 
-      {!draft && checked && tab === "review" && (
+      {!draft && (checked || canRecheck) && tab === "review" && (
         <footer className="panel-foot">
-          {sure.length > 1 && (
+          {checked && sure.length > 1 && (
             <button type="button" className="btn pri" disabled={busy} onClick={() => run(ipc.acceptAll)}>
               {t("panel.acceptAll", { n: t.num(sure.length) })}
             </button>
           )}
+          {canRecheck && (
+            <button type="button" className="btn" disabled={busy} onClick={() => run(ipc.recheck)}>
+              {t("panel.checkAgain")}
+            </button>
+          )}
+          {checked && (
           <span className="thumbs">
             {thanks ? (
               <span className="muted">{t("panel.thanks")}</span>
@@ -419,10 +427,13 @@ function CardPanel({ view, setToolFooter }: { view: View | null; setToolFooter: 
               </>
             )}
           </span>
+          )}
+          {checked && (
           <button type="button" className="link" onClick={() => setDraft(openDraft("check", session))}>
             {t("panel.report")}
           </button>
-          {confirmUp && (
+          )}
+          {checked && confirmUp && (
             <div className="stack" role="group" aria-label={t("panel.sendUpAria")}>
               <p className="notice">{t("fb.notice")}</p>
               <div className="row">

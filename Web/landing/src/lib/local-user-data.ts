@@ -18,6 +18,7 @@ export const USER_TEXT_KEYS = [
   "yigly.recentLanguages", // Translate recent languages
   "yigly.dictionary", // the personal dictionary's copy (dictionary-store); the account keeps the list
   "yigly.dictionaryOffers", // words the user keeps dismissing (device only)
+  "yigly.deviceAiQueue", // on-device AI checks waiting to be sent while offline (lib/device-ai)
 ] as const;
 
 /** Key prefixes for caches of results per paragraph of user text (every version). */

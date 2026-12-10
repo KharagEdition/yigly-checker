@@ -241,6 +241,8 @@ export interface FirestoreUser {
   signupIpCountry?: string;
   /** When the tier expires (for temporary tier assignments) */
   tierExpiresAt?: string;
+  /** Premium from a Play purchase or a referral reward, apart from `tier` (domain/premium-grants.ts). */
+  premiumGrants?: import('../domain/premium-grants').PremiumGrants;
   /** What the user may do. Absent on older accounts = 'user'. */
   role?: import('../domain/access').UserRole;
   /** Group the user belongs to (limits and tier come from the group). */

@@ -1,0 +1,15 @@
+grammar-bo-081 A,AI 10 10 25 20 | dropped རྒྱལ, garbled into ཕྱིར་གྱི; meaning lost
+grammar-bo-081 Q,AH 100 60 80 70 | both errors fixed but ཡིན changed to ཡོད, wrong for first-person future
+grammar-bo-081 AE,AK 0 0 10 15 | invented year ༢༠༡༨, dropped ཕྱི་རྒྱལ, ཏུ left; meaning changed
+grammar-bo-083 A,E,G,N,S,T,U,X,AJ,AL,AM,AO,AR,AT,AU 0 100 100 60 | input unchanged; honorific གཟིམ་ཤག missed
+grammar-bo-084 M,AL 75 70 95 85 | reworded ཡོད་ཞིང to ཡོད་པ་དང; grammatical but a rewrite, not the connective fix
+grammar-bo-085 A,AA 80 90 100 80 | honorific fixed; དགོན་པ་རུ is a variant la-don, key form དགོན་པར preferred
+grammar-bo-087 B,C,L,O,Q,R,U,Y,AA,AC,AN 0 100 100 60 | input unchanged; missing ergative གིས not added
+grammar-bo-089 H,AM 100 30 40 70 | tsheg fixed but question ཡིན་པས changed to wish ཡིན་པར་ཤོག
+grammar-bo-089 Y,AH 100 25 35 60 | tsheg fixed but question rewritten as ཡིན་པར་འདོད; meaning changed
+grammar-bo-094 A,C,D,F,G,H,O,R,U,W,X,AA,AC,AD,AG,AI,AJ,AK,AN,AQ,AR,AT,AU 0 100 100 55 | input unchanged; honorific ཕེབས missed
+grammar-bo-094 E,AH 0 60 80 40 | honorific missed and ཡིན needlessly changed to ཡོད
+grammar-bo-094 S,AF 100 60 85 65 | honorific fixed but ཡིན changed to ཡོད, nonstandard here
+grammar-bo-095 AA,AL 100 50 50 50 | spelling fixed but question particle པས changed to པར; no longer a question
+grammar-bo-096 H,AO 100 60 85 65 | both fixed but added འགྲུས, making odd འབད་བརྩོན་འགྲུས
+grammar-bo-096 AA,AC,AH,AN 100 80 100 90 | both fixed; added la-don མང་པོར, acceptable but needless

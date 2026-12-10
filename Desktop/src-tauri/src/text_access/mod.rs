@@ -97,6 +97,10 @@ pub enum WriteError {
     /// words were not found where they should be, the app would not select them, or the change
     /// would write over a list bullet). Every edit was checked before any went in.
     Unwritable(Vec<usize>),
+    /// The write could not be made whole, and the field was read again: it shows `now`, which is
+    /// the text from before with exactly the edits at `applied` (indexes, each edit whole) made and
+    /// the others not. Nothing else in the field changed.
+    Partly { now: String, applied: Vec<usize> },
 }
 
 /// Said when a change was refused before anything was written ([WriteError::Unwritable]).
@@ -107,7 +111,7 @@ pub const UNWRITABLE: &str = "Yigly can't make this change here without risking 
 /// a way back to `before` instead of acting as if nothing had changed.
 pub fn after_failure(err: WriteError, sent: bool, before: &str, now: Option<String>) -> WriteError {
     match now {
-        Some(now) if sent && !matches!(err, WriteError::Partial(_)) && !same_text(&now, before) => WriteError::Partial(now),
+        Some(now) if sent && !matches!(err, WriteError::Partial(_) | WriteError::Partly { .. }) && !same_text(&now, before) => WriteError::Partial(now),
         _ => err,
     }
 }

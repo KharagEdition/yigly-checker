@@ -2,6 +2,7 @@ package com.kharagedition.yiglychecker.data.remote.interceptor
 
 import com.kharagedition.yiglychecker.data.local.AuthTokenStore
 import com.kharagedition.yiglychecker.data.local.TokenManager
+import com.kharagedition.yiglychecker.data.remote.yiglyDefaults
 import com.kharagedition.yiglychecker.utils.AppConstant
 import com.google.gson.Gson
 import okhttp3.Authenticator
@@ -130,6 +131,7 @@ class TokenAuthenticator internal constructor(
          */
         val defaultRefreshClient: OkHttpClient by lazy {
             OkHttpClient.Builder()
+                .yiglyDefaults(timeoutSeconds = null)
                 .callTimeout(20, TimeUnit.SECONDS)
                 .build()
         }

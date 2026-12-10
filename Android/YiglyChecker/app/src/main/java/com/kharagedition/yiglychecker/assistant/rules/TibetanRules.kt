@@ -56,18 +56,21 @@ data class InstantRun(val response: GrammarCheckResponse, val upload: RulesRun?)
  *
  * The QuickJS context is created on first use, off the caller's thread ([dispatcher]), and kept for
  * the life of the process (the app and the keyboard share it): about 1 MB of JS heap. Calls are
- * serialised. If QuickJS cannot load (a missing native library), the check gives up quietly after
- * [MAX_LOAD_FAILURES] tries and the AI check carries on as before.
+ * serialised. If QuickJS cannot load (a missing native library, or no memory for it right now), the
+ * check answers null and the AI check carries on as before; after [FailureBackoff.MAX_FAILURES] failed
+ * loads in a row it waits a cooldown ([backoff]) before loading again, so the rules come back once the
+ * phone has the memory, without the app or the floating assistant being restarted.
  */
 class TibetanRules(
     private val loadSource: () -> String,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
     /** Timings and counts only, never the text (debug builds log them; see [shared]). */
-    private val log: (String) -> Unit = {}
+    private val log: (String) -> Unit = {},
+    /** When to load again after failed loads (used under [mutex]). */
+    private val backoff: FailureBackoff = FailureBackoff()
 ) : InstantCheck {
     private val mutex = Mutex()
     private var js: QuickJs? = null
-    private var loadFailures = 0
 
     /** How long the last load took (reading the bundle and running it), in ms; -1 before the first load. */
     @Volatile
@@ -151,7 +154,7 @@ class TibetanRules(
     }
 
     private suspend fun loadLocked(): QuickJs? {
-        if (loadFailures >= MAX_LOAD_FAILURES) return null
+        if (!backoff.canTry()) return null
         val started = System.nanoTime()
         var engine: QuickJs? = null
         return try {
@@ -171,6 +174,7 @@ class TibetanRules(
             loadMillis = (System.nanoTime() - started) / 1_000_000
             log("loaded in $loadMillis ms")
             js = engine
+            backoff.succeeded()
             engine
         } catch (e: CancellationException) {
             runCatching { engine?.close() }
@@ -178,7 +182,7 @@ class TibetanRules(
         } catch (e: Throwable) {
             // Includes UnsatisfiedLinkError: no QuickJS for this device's ABI.
             runCatching { engine?.close() }
-            loadFailures++
+            backoff.failed()
             null
         }
     }
@@ -194,8 +198,6 @@ class TibetanRules(
 
         /** Longest text read: the same limit as the extension's basic check (shared/basic-check/basic.ts). */
         const val MAX_CHARS = 5000
-
-        const val MAX_LOAD_FAILURES = 3
 
         /** QuickJS heap cap: about 20 times what the bundle uses, so only a runaway script hits it. */
         const val MEMORY_LIMIT_BYTES = 32L * 1024 * 1024

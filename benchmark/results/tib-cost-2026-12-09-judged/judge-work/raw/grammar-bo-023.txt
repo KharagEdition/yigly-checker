@@ -1,0 +1,35 @@
+grammar-bo-441 A,C,F,H,I,O,Q,S,U,V,W,X,Y,Z,AA,AB,AC,AD,AE,AF,AJ,AK,AL,AN,AO,AR,AS,AT,AU,AV,AW 0 100 100 45 | input returned unchanged; both missing ergatives left
+grammar-bo-441 B,D,E,G,L,N,P,R,T,AG,AH,AI,AP,AQ 0 50 90 30 | no errors fixed; own watching wrongly made honorific gzigs
+grammar-bo-441 J,K,M,AM 50 100 100 70 | khong gis fixed; tshang mas missed
+grammar-bo-443 G,AR 80 85 100 85 | tsheg and shad fixed; 'khrud stangs variant spelling, probably acceptable, unsure
+grammar-bo-443 I,AU 50 40 50 50 | shad fixed; title garbled to 'khrus brtson
+grammar-bo-443 U,AI 50 50 60 60 | shad fixed; title changed to 'khrus pa, lost stangs
+grammar-bo-443 AC,AH 75 85 100 80 | both fixed but 'khrus stangs spelling slightly off
+grammar-bo-444 B,H,Y,AJ 100 80 100 95 | all fixed; needless bzas -> bzhes
+grammar-bo-444 E,L,N,T,U,AA,AB,AD,AE,AI,AK,AM,AN,AS 100 100 100 100 | clean; a ma la is a valid alternative to a mar
+grammar-bo-444 J,W 100 60 90 70 | all fixed; dropped needed la-don nga tshor -> nga tsho
+grammar-bo-444 P,Z 100 40 60 60 | all fixed; dropped la from la phug (radish), meaning error
+grammar-bo-445 G,X 50 70 80 60 | la-don fixed; byed replaced with wrong word bskyang instead of gnang
+grammar-bo-445 H,K,M,W,Y,AI,AJ,AK,AP,AS 100 95 100 100 | both fixed; 'dzin grwa'i nang is a valid alternative
+grammar-bo-445 AA,AC 100 85 100 100 | all fixed; needless du added after de'i nang
+grammar-bo-446 H,Y,AI,AQ 100 85 100 100 | all fixed; needless du added in title
+grammar-bo-447 G,AP 100 75 95 95 | all fixed; dropped the word ngas
+grammar-bo-448 A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,AA,AC,AD,AE,AF,AG,AH,AI,AJ,AK,AL,AM,AN,AO,AP,AQ,AR,AT,AU,AV,AW 70 100 100 75 | missing ergative kho mos not fixed, other two fixed
+grammar-bo-448 AB,AS 70 75 95 65 | missing ergative left; sprad -> sprod wrong tense
+grammar-bo-449 Z,AB 100 85 100 95 | all fixed; needless ces added before zer
+grammar-bo-450 A,C,E,F,K,S,V,Z,AC,AF,AI,AS 100 100 100 100 | clean; ma tsho la is a valid la-don alternative
+grammar-bo-450 T,AD 75 30 40 40 | dge rgan misspelling turned into ge sar, wrong word; needless phul
+grammar-bo-451 L,AE 75 70 95 75 | clean control; wrongly added ergative nga tshos before dga' po yod
+grammar-bo-451 V 80 70 80 85 | clean control; drangs -> bzos changes meaning (serve to make)
+grammar-bo-451 Y 70 60 65 70 | clean control; drangs -> bzung wrong meaning
+grammar-bo-452 A,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,AA,AB,AC,AD,AE,AF,AG,AH,AI,AJ,AK,AL,AM,AN,AO,AP,AQ,AR,AS,AT,AU,AV,AW 50 100 100 70 | connective fixed; honorific 'gro -> phebs missed
+grammar-bo-454 H,AA 100 50 80 60 | both fixed; inserted stray word gsung
+grammar-bo-455 A,AN 100 85 100 95 | all fixed; needless brdabs shing -> brdab cing
+grammar-bo-455 C,AL 100 70 90 90 | all fixed; added kyi ched du, rewording
+grammar-bo-455 I,O 75 60 70 60 | three fixed; title garbled to gtongs brtangs
+grammar-bo-456 D,E,N,O,R 50 100 100 70 | ng tshos fixed; missing ergative sman pas left
+grammar-bo-456 AH,AN 100 45 85 55 | both fixed; phyag la -> phyag par odd; yin -> yod wrong for first person
+grammar-bo-456 AI,AM 100 70 95 75 | both fixed; needless phyag la -> phyag par
+grammar-bo-457 A,B,D,F,I,K,L,Q,R,S,U,X,Z,AC,AD,AF,AI,AN,AO,AU,AV 50 100 100 60 | missing ergative and honorific slob gnang missed
+grammar-bo-457 C,E,G,H,J,M,N,O,P,T,V,W,Y,AA,AB,AE,AG,AH,AJ,AK,AL,AM,AP,AQ,AR,AS,AT,AW 75 100 100 80 | honorific slob gnang missed, other three fixed
+grammar-bo-460 P,Q,T 50 100 100 70 | ched du fixed; missing ergative a mas left

@@ -1,0 +1,4 @@
+grammar-bo-103 G 0 100 100 50 | missing ergative not fixed, input returned unchanged
+grammar-bo-112 B,C,D,F,G 100 70 95 80 | genitive fixed; needlessly changed present ལང་གི to past stem ལངས་ཀྱི
+grammar-bo-116 B 90 70 100 95 | la-don issue avoided by swapping ཐོག for སྟེང, valid but changes word
+grammar-bo-119 C,D 100 85 100 95 | ergative fixed; added la-don ཞོགས་པར, valid but needless

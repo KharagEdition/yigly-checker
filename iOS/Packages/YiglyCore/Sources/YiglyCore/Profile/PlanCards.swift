@@ -42,7 +42,7 @@ public struct PlanSummary: Equatable, Sendable {
     }
 
     public enum Action: Equatable, Sendable {
-        /// Primary button. Opens the website's pricing until payments exist.
+        /// Primary button. Shown only with in-app purchases on (`AppConfig.inAppPurchasesEnabled`); never a website link.
         case upgrade
         case comparePlans
     }
@@ -52,6 +52,9 @@ public struct PlanSummary: Equatable, Sendable {
     public let resetCaption: String?
     public let cards: [StatCard]
     public let actions: [Action]
+    /// The new plans' meter (`quota.allowance`), drawn above the cards; it then stands in for the
+    /// word cards, so `cards` keeps only the characters card. Nil (server flag off) = today's cards.
+    public let allowance: AllowanceMeter?
 
     // Characters per check when the server doesn't say, and the Humanizer's cap (Android PlanCards.kt).
     static let freeMaxChars = 500
@@ -80,16 +83,18 @@ public struct PlanSummary: Equatable, Sendable {
         let monthly = words?.period == "month"
 
         self.plan = plan
+        let allowance = AllowanceMeter(quota: quota, locale: locale, text: text)
+        self.allowance = allowance
 
         let limit = words?.limit ?? 0
         if quota.unlimited == true || plan == .premium || limit <= 0 {
             let used = words?.used ?? 0
-            cards = [
+            cards = Self.shown([
                 StatCard(value: t("Unlimited", []), label: t("words", []), leftFraction: nil,
                          caption: t(monthly ? "%@ used this month" : "%@ used today", [fmt.number(used)])),
                 StatCard(value: fmt.number(words?.maxChars ?? Self.premiumMaxChars), label: t("characters per check", []),
                          leftFraction: nil, caption: t("Humanize: %@", [fmt.number(Self.humanizeMaxChars)])),
-            ]
+            ], allowance: allowance)
             resetCaption = nil
             actions = []
             return
@@ -113,11 +118,11 @@ public struct PlanSummary: Equatable, Sendable {
         }
 
         if plan == .starter {
-            cards = [
+            cards = Self.shown([
                 wordsCard,
                 StatCard(value: fmt.number(words?.maxChars ?? Self.starterMaxChars), label: t("characters per check", []),
                          leftFraction: nil, caption: t("Premium: %@", [fmt.number(Self.premiumMaxChars)])),
-            ]
+            ], allowance: allowance)
             actions = [.upgrade]
             return
         }
@@ -133,8 +138,13 @@ public struct PlanSummary: Equatable, Sendable {
         }
         cards.append(StatCard(value: fmt.number(words?.maxChars ?? Self.freeMaxChars), label: t("characters per check", []),
                               leftFraction: nil, caption: t("Starter: %@", [fmt.number(Self.starterMaxChars)])))
-        self.cards = cards
+        self.cards = Self.shown(cards, allowance: allowance)
         actions = [.upgrade, .comparePlans]
+    }
+
+    /// With the meter, only the characters card (always the last) stays; without it, every card.
+    static func shown(_ cards: [StatCard], allowance: AllowanceMeter?) -> [StatCard] {
+        allowance == nil ? cards : Array(cards.suffix(1))
     }
 
     static func fraction(_ remaining: Int, of limit: Int) -> Double {
@@ -228,5 +238,26 @@ public enum TextFormatting {
             }
         }
         return result
+    }
+}
+
+/// What Premium includes, shown as plain text on the Account tab to accounts without Premium while the
+/// app sells nothing (`AppConfig.inAppPurchasesEnabled` off). Apple 3.1.3(f): no price, link, button,
+/// URL or call to buy outside the app (docs/billing/PAYMENTS-PLAN.md §2). Never "Unlimited" (Premium has a
+/// fair-use window). Same features as the website's Premium plan and Android's price page. English keys,
+/// shown with `L`.
+public enum PremiumFeatures {
+    public static let heading = "Premium includes"
+    public static let lines = [
+        "Up to 25,000 AI words every 5 hours",
+        "Humanize, including My voice",
+        "Up to 5,000 characters per check",
+        "Keep up to 50,000 of your own words in your dictionary",
+    ]
+
+    /// Free and Starter see the list, Premium never; and only while in-app purchases are off (with them
+    /// on, the price page shows Premium).
+    public static func shown(for plan: PlanSummary.Plan, inAppPurchasesEnabled: Bool) -> Bool {
+        !inAppPurchasesEnabled && plan != .premium
     }
 }

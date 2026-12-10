@@ -148,7 +148,13 @@ final class LocalizationParityTests: XCTestCase {
         ]
         texts += RewriteStyle.allCases.map(\.title)
         texts += HumanizeChoice.allCases.map(\.title)
-        texts += KeyboardHeight.allCases.map(\.title)
+        texts += KeyboardColorTheme.allCases.map(\.title)
+        texts += ClipboardKeep.allCases.map(\.title)
+        texts += ClipboardKeep.allCases.map(\.emptyClipboardText)
+        // Titles SettingsView passes to its PercentSlider rows (shown with `L`).
+        texts += ["Keyboard height", "Height in landscape", "Key text size"]
+        texts += Guides.all.map(\.title)
+        texts += [PremiumFeatures.heading] + PremiumFeatures.lines
         let problems: [PersonalDictionary.Problem] = [.empty, .tooLong, .hasSpace, .mixedScript,
                                                       .unsupportedCharacter, .noLetter, .tooManySyllables, .listFull]
         texts += problems.map(DictionaryScreen.message(for:))
@@ -180,6 +186,11 @@ final class LocalizationParityTests: XCTestCase {
             Quota(plan: "starter", words: words("month", limit: 1000, resetAt: nil)),
             Quota(plan: "free", words: words("day", limit: 1000, resetAt: reset,
                                              extras: .init(used: 0, limit: 200, remaining: 200, isExceeded: false))),
+            // The new plans' meter, both wordings.
+            Quota(plan: "free", words: words("day", limit: 1000, resetAt: reset),
+                  allowance: .init(shared: false, usedPercent: 10, left: .init(englishWords: 1, tibetanSyllables: 2))),
+            Quota(plan: "starter", words: words("month", limit: 1000, resetAt: reset),
+                  allowance: .init(shared: true, usedPercent: 10, left: .init(englishWords: 1, tibetanSyllables: 2))),
         ]
         for quota in quotas {
             _ = PlanSummary(quota: quota, locale: Locale(identifier: "en_US"), timeZone: utc, text: record)
@@ -215,12 +226,31 @@ final class LocalizationParityTests: XCTestCase {
         XCTAssertNil(entry(.check, nil).parsedDetail)
     }
 
+    /// The Account tab's Premium list (docs/billing/PAYMENTS-PLAN.md §2, Apple 3.1.3(f)): plain features
+    /// only, in both languages: no price, link, website, call to buy, "cheaper" or "Unlimited".
+    func testPremiumFeaturesArePlainText() throws {
+        XCTAssertTrue(PremiumFeatures.shown(for: .free, inAppPurchasesEnabled: false))
+        XCTAssertTrue(PremiumFeatures.shown(for: .starter, inAppPurchasesEnabled: false))
+        XCTAssertFalse(PremiumFeatures.shown(for: .premium, inAppPurchasesEnabled: false))
+        XCTAssertFalse(PremiumFeatures.shown(for: .free, inAppPurchasesEnabled: true))
+        XCTAssertTrue((3...4).contains(PremiumFeatures.lines.count))
+        let forbidden = try NSRegularExpression(
+            pattern: #"https?:|www\.|\.com|website|buy|purchase|subscribe|upgrade|cheap|unlimited|price|[₹$€£]|དྲ་ཚིགས|ཚད་མེད"#,
+            options: [.caseInsensitive])
+        for language in ["en", "bo"] {
+            let table = try Self.table(language)
+            for key in [PremiumFeatures.heading] + PremiumFeatures.lines {
+                let text = try XCTUnwrap(table[key], "\(language): missing \(key)")
+                let range = NSRange(text.startIndex..., in: text)
+                XCTAssertNil(forbidden.firstMatch(in: text, range: range), "\(language): \(text)")
+            }
+        }
+    }
+
     /// The website link is Yigly Checker's site, not the Kharag Edition company site.
     func testWebsiteLinksPointAtYiglyChecker() {
         XCTAssertEqual(AppConfig.websiteURL.scheme, "https")
         XCTAssertEqual(AppConfig.websiteURL.host, "yiglychecker.kharagedition.com")
-        XCTAssertEqual(AppConfig.pricingURL.host, "yiglychecker.kharagedition.com")
-        XCTAssertEqual(AppConfig.pricingURL.fragment, "pricing")
         XCTAssertEqual(AppConfig.termsURL.host, "kharagedition.github.io")
         XCTAssertEqual(AppConfig.privacyURL.host, "kharagedition.github.io")
     }

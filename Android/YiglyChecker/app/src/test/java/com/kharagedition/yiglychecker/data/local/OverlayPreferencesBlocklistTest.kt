@@ -37,7 +37,7 @@ class OverlayPreferencesBlocklistTest {
 }
 
 /** Just enough SharedPreferences for [OverlayPreferences]. */
-private class InMemoryPrefs : SharedPreferences {
+internal class InMemoryPrefs : SharedPreferences {
     private val values = mutableMapOf<String, Any?>()
 
     override fun getAll(): MutableMap<String, *> = values

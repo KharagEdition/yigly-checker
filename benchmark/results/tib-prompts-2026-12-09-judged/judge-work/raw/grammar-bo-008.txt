@@ -1,0 +1,6 @@
+grammar-bo-141 A,B,C,D,E,F 60 100 100 75 | ergative fixed; kept བྲིས where key wants བྱས (arguably acceptable)
+grammar-bo-141 G 0 100 100 50 | neither error fixed, input returned unchanged
+grammar-bo-145 A,B,C,D,E,F,G 60 100 100 80 | tsheg fixed; kept འགྲོ་གི where key wants ཡི (common spelling, debatable)
+grammar-bo-147 A,B,C,D,G 95 90 100 95 | used ལ instead of སུ; valid alternative fix
+grammar-bo-159 A,C 90 80 100 95 | fixed via ཁྲོམ་སར (market place); valid but adds ས
+grammar-bo-160 E,F,G 0 100 100 50 | missing ergative not fixed, input returned unchanged
