@@ -24,7 +24,9 @@ use std::sync::{Arc, Mutex};
 
 use serde_json::Value;
 use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem};
-use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
+use tauri::tray::TrayIconBuilder;
+#[cfg(not(target_os = "macos"))]
+use tauri::tray::{MouseButton, MouseButtonState, TrayIconEvent};
 use tauri::{AppHandle, Manager, State, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 use tauri_plugin_autostart::MacosLauncher;
 use tauri_plugin_opener::OpenerExt;
@@ -828,18 +830,31 @@ fn create_windows(app: &tauri::App) -> tauri::Result<()> {
 fn create_tray(app: &tauri::App, assistant: Arc<Assistant>) -> tauri::Result<()> {
     let locale = ui_language::resolve(&assistant.settings.lock().unwrap().ui_language);
     let [open_label, pause_label, quit_label] = ui_language::tray_labels(locale);
-    let open = MenuItem::with_id(app, "open", open_label, true, None::<&str>)?;
+    // macOS shows the shortcuts of the app's own menu (⌘, Settings, ⌘Q Quit) beside the items.
+    let (open_key, quit_key) = if cfg!(target_os = "macos") { (Some("CmdOrCtrl+,"), Some("CmdOrCtrl+Q")) } else { (None, None) };
+    let open = MenuItem::with_id(app, "open", open_label, true, open_key)?;
     let paused = settings::paused(&assistant.settings.lock().unwrap());
     let pause = CheckMenuItem::with_id(app, "pause", pause_label, true, paused, None::<&str>)?;
     assistant.set_pause_item(pause.clone());
-    let quit = MenuItem::with_id(app, "quit", quit_label, true, None::<&str>)?;
-    ui_language::keep_tray_items(open.clone(), pause.clone(), quit.clone());
-    let menu = Menu::with_items(app, &[&open, &pause, &PredefinedMenuItem::separator(app)?, &quit])?;
-    TrayIconBuilder::with_id("yigly")
-        .icon(app.default_window_icon().cloned().expect("app icon"))
+    let quit = MenuItem::with_id(app, "quit", quit_label, true, quit_key)?;
+    let separator = PredefinedMenuItem::separator(app)?;
+    let separator2 = PredefinedMenuItem::separator(app)?;
+    // macOS: a click on a menu-bar icon opens its menu, so the menu starts with two grey status
+    // rows (on or paused, who is signed in) that Windows shows in Settings instead.
+    let status = if cfg!(target_os = "macos") {
+        Some([MenuItem::with_id(app, "status", "", false, None::<&str>)?, MenuItem::with_id(app, "user", "", false, None::<&str>)?])
+    } else {
+        None
+    };
+    let menu = match &status {
+        Some([state, user]) => Menu::with_items(app, &[state, user, &separator2, &open, &pause, &separator, &quit])?,
+        None => Menu::with_items(app, &[&open, &pause, &separator, &quit])?,
+    };
+    ui_language::keep_tray_items(open.clone(), pause.clone(), quit.clone(), status, locale);
+    let s = assistant.settings.lock().unwrap().clone();
+    let tray = TrayIconBuilder::with_id("yigly")
         .tooltip("Yigly")
         .menu(&menu)
-        .show_menu_on_left_click(false)
         .on_menu_event(move |handle, event| match event.id().as_ref() {
             "open" => show_settings(handle),
             // Toggles the setting itself; the check mark is then set from it (update_settings), so
@@ -847,13 +862,25 @@ fn create_tray(app: &tauri::App, assistant: Arc<Assistant>) -> tauri::Result<()>
             "pause" => assistant.update_settings(|s| s.enabled = !s.enabled),
             "quit" => handle.exit(0),
             _ => {}
-        })
+        });
+    #[cfg(target_os = "macos")]
+    let tray = tray
+        // A monochrome template image: macOS tints it for light and dark menu bars.
+        .icon(tauri::image::Image::from_bytes(include_bytes!("../icons/tray-template.png"))?)
+        .icon_as_template(true)
+        .show_menu_on_left_click(true);
+    #[cfg(not(target_os = "macos"))]
+    let tray = tray
+        .icon(app.default_window_icon().cloned().expect("app icon"))
+        // Windows: left-click opens Settings, right-click the menu.
+        .show_menu_on_left_click(false)
         .on_tray_icon_event(|tray, event| {
             if let TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, .. } = event {
                 show_settings(tray.app_handle());
             }
-        })
-        .build(app)?;
+        });
+    tray.build(app)?;
+    ui_language::set_tray_status(settings::paused(&s), settings::user_label(&s));
     Ok(())
 }
 
@@ -864,6 +891,10 @@ pub fn run() {
         .plugin(tauri_plugin_autostart::init(MacosLauncher::LaunchAgent, Some(vec![HIDDEN_ARG])))
         .plugin(tauri_plugin_opener::init())
         .setup(|app| {
+            // macOS: a menu-bar app, no Dock icon or app menu (Info.plist LSUIElement does the same
+            // for the bundled app before this runs).
+            #[cfg(target_os = "macos")]
+            app.set_activation_policy(tauri::ActivationPolicy::Accessory);
             let handle = app.handle().clone();
             let tokens = Arc::new(Mutex::new(Tokens { access: None, refresh: auth::load_refresh_token() }));
             let signed_out_handle = handle.clone();
