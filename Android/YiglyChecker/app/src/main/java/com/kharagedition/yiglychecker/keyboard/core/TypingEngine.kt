@@ -132,6 +132,8 @@ class TypingEngine(
                 }
                 lastStackTap = time
             }
+            // The number pad's digit choice lives in the keyboard model, not here.
+            KeyAction.ToggleDigits -> {}
         }
         // Don't let auto-capitalization undo a Shift the user just turned off.
         refresh(autoCapitalize = action != KeyAction.Shift)

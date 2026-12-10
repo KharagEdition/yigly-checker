@@ -19,11 +19,13 @@ import com.kharagedition.yiglychecker.keyboard.core.KeySound
 import com.kharagedition.yiglychecker.keyboard.core.KeySoundKind
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardPage
 import com.kharagedition.yiglychecker.keyboard.core.LongPressAlternates
+import com.kharagedition.yiglychecker.keyboard.core.NumberPad
 import com.kharagedition.yiglychecker.keyboard.core.PasteOffer
 import com.kharagedition.yiglychecker.keyboard.core.Suggestion
 import com.kharagedition.yiglychecker.keyboard.core.TypingEngine
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardSettings
 import com.kharagedition.yiglychecker.keyboard.layout.EnglishLayout
+import com.kharagedition.yiglychecker.keyboard.layout.NumberPadLayout
 import com.kharagedition.yiglychecker.keyboard.layout.NumberRow
 import com.kharagedition.yiglychecker.keyboard.layout.KeyRows
 import com.kharagedition.yiglychecker.keyboard.layout.KeySpec
@@ -127,9 +129,40 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
         press.previewVisible = keyPreview
     }
 
-    /** The letters, with the number row on top when that setting is on. */
+    /**
+     * The number pad this field gets instead of the letters ([NumberPad]: number, PIN, phone and
+     * date fields), or null. Set by the service for each field with [fieldStarted].
+     */
+    var numberPad by mutableStateOf<NumberPad?>(null); private set
+    /**
+     * The pad shows ༡༢༣. Each new field opens on Tibetan digits when the keyboard is Tibetan and the
+     * field allows them ([NumberPad.opensOnTibetanDigits]); the pad's 123 ⇄ ༡༢༣ key changes it for
+     * that field only.
+     */
+    var padTibetanDigits by mutableStateOf(false); private set
+
+    /**
+     * A field took the keyboard. [restarting]: the same field again (a rotation, a web page
+     * re-focusing it), which keeps the digits the user chose.
+     */
+    fun fieldStarted(pad: NumberPad?, restarting: Boolean) {
+        if (!restarting || pad != numberPad) {
+            padTibetanDigits = pad?.opensOnTibetanDigits(engine.script == TypingEngine.Script.TIBETAN) ?: false
+        }
+        if (pad != numberPad) {
+            // The keys under a key preview are being replaced.
+            press.cancel()
+            numberPad = pad
+        }
+        sync()
+    }
+
+    /** The letters, with the number row on top when that setting is on; or the field's number pad. */
     val rows: KeyRows
         get() {
+            numberPad?.let { pad ->
+                return NumberPadLayout.rows(pad, script == TypingEngine.Script.TIBETAN, padTibetanDigits, returnLabel)
+            }
             val base = baseRows
             if (!numberRow || page != KeyboardPage.LETTERS) return base
             val tibetanDigits = script == TypingEngine.Script.TIBETAN && !wylie
@@ -181,6 +214,8 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
 
     /** Characters offered when [key] is held (empty for most keys). */
     fun alternates(key: KeySpec): List<String> {
+        // The number pad types exactly what its keys show.
+        if (numberPad != null) return emptyList()
         val action = key.action as? KeyAction.Text ?: return emptyList()
         return when (script) {
             TypingEngine.Script.ENGLISH -> LongPressAlternates.alternates(action.text, LongPressAlternates.Layout.ENGLISH,
@@ -197,7 +232,15 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
     fun keyDown(key: KeySpec) { host?.playKeyFeedback(KeySound.kind(key.action)) }
 
     fun tap(key: KeySpec) {
-        engine.handle(key.action)
+        val action = key.action
+        when {
+            numberPad == null -> engine.handle(action)
+            action == KeyAction.ToggleDigits -> padTibetanDigits = !padTibetanDigits
+            // A pad key is typed as it is: no Wylie conversion (which turns 1 into ༡), stacking,
+            // case or autocorrect. A PIN gets the digit on the key.
+            action is KeyAction.Text -> if (action.text.isNotEmpty()) engine.insertLiteral(action.text)
+            else -> engine.handle(action)
+        }
         sync()
     }
 
@@ -352,7 +395,9 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
         if (page != engine.page) page = engine.page
         if (shift != engine.shift) shift = engine.shift
         if (subjoinArmed != engine.subjoinArmed) subjoinArmed = engine.subjoinArmed
-        if (suggestions != engine.suggestions) suggestions = engine.suggestions
+        // A number pad has no words to offer: the bar stays empty in number, PIN, phone and date fields.
+        val words = if (numberPad != null) emptyList() else engine.suggestions
+        if (suggestions != words) suggestions = words
         if (wylieBuffer != engine.wylieBuffer) wylieBuffer = engine.wylieBuffer
     }
 }
@@ -433,6 +478,12 @@ class KeyPressState {
         popup = null
         if (!current.isShowingAlternates) return Release(false, null)
         return Release(true, current.selected?.let { current.alternates[it] })
+    }
+
+    /** Drops whatever is showing (the keys under it are being replaced). */
+    fun cancel() {
+        cancelLongPress()
+        popup = null
     }
 
     private fun cancelLongPress() {

@@ -36,6 +36,12 @@ data class FieldPrivacy(
      */
     val mayOfferPaste: Boolean get() = !isPassword && !noLearning
 
+    /**
+     * A copy seen while this field has the keyboard may go into the 📋 page's history: not while a
+     * password or PIN is being typed (the page still shows and pastes what it already holds).
+     */
+    val mayRecordClipboard: Boolean get() = !isPassword
+
     /** The field's text may be read and sent for a check, rewrite or translation. */
     val maySend: Boolean get() = mayLearn
 
