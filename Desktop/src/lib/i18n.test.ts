@@ -99,6 +99,57 @@ describe("buildDateLabel", () => {
 });
 
 
+describe("macOS wording (key.mac)", () => {
+  const keys = Object.keys(MESSAGES.en) as MessageKey[];
+  const macKeys = keys.filter((k) => k.endsWith(".mac"));
+
+  it("gives every .mac key a base key (the Windows text)", () => {
+    expect(macKeys.length).toBeGreaterThan(0);
+    for (const k of macKeys) expect(keys, k).toContain(k.slice(0, -4));
+  });
+
+  it("names macOS things on macOS, in both languages", () => {
+    expect(translate("en", "set.atLogin", undefined, "macos")).toBe("Open Yigly at login");
+    expect(translate("en", "set.language.hint", undefined, "macos")).toMatch(/menu bar.*macOS language/);
+    expect(translate("bo", "set.language.hint", undefined, "macos")).toContain("macOS");
+    expect(translate("bo", "set.atLogin", undefined, "macos")).toBe(MESSAGES.bo["set.atLogin.mac"]);
+  });
+
+  it("leaves the Windows text exactly as it was (and on Linux, or with no OS)", () => {
+    for (const os of ["windows", "linux", undefined] as const) {
+      expect(translate("en", "set.atLogin", undefined, os)).toBe("Start Yigly when I sign in to the computer");
+      expect(translate("en", "set.language.hint", undefined, os)).toMatch(/the tray.*the Windows language/);
+      expect(translate("bo", "set.language.hint", undefined, os)).toBe(MESSAGES.bo["set.language.hint"]);
+    }
+  });
+
+  it("falls back to the base key when a key has no macOS wording", () => {
+    expect(translate("en", "set.showPill", undefined, "macos")).toBe("Show the Yigly pill");
+    expect(translate("bo", "panel.countN", { n: "༣" }, "macos")).toBe("གྲོས་འགོ་ ༣");
+  });
+
+  it("names no Windows-only thing in a macOS message", () => {
+    for (const locale of ["en", "bo"] as const) {
+      for (const k of keys) {
+        if (k.endsWith(".mac")) continue;
+        const text = translate(locale, k, undefined, "macos");
+        expect(text, `${locale} ${k}`).not.toMatch(/\bWindows\b|\btray\b|\btaskbar\b|Ctrl\+/);
+      }
+    }
+  });
+
+  it("says the core's Ctrl+Z sentences with ⌘Z on macOS only", () => {
+    expect(coreText("en", "Use Ctrl+Z in the app.", null, "macos")).toBe("Use ⌘Z in the app.");
+    expect(coreText("bo", "Use Ctrl+Z in the app.", null, "macos")).toContain("⌘Z");
+    expect(coreText("en", "Yigly couldn't finish this change, and your text is partly changed. Use Ctrl+Z in the app.", null, "macos")).toMatch(/⌘Z/);
+    expect(coreText("en", "Use Ctrl+Z in the app.")).toBe("Use Ctrl+Z in the app.");
+    expect(coreText("bo", "Use Ctrl+Z in the app.", null, "windows")).toContain("Ctrl+Z");
+    // Other sentences: English as sent, Tibetan translated, as on Windows.
+    expect(coreText("en", "Nothing to undo.", null, "macos")).toBe("Nothing to undo.");
+    expect(coreText("bo", "Nothing to undo.", null, "macos")).toMatch(TIBETAN);
+  });
+});
+
 describe("plan names in Tibetan", () => {
   it("are translated, not left in English", () => {
     for (const [key, value] of Object.entries(MESSAGES.bo)) expect(value, key).not.toMatch(/(Free|Starter|Premium)/);
