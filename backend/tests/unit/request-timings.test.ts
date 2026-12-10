@@ -68,13 +68,22 @@ describe('requestTimings store', () => {
     requestTimings.quota('r1', 40);
     requestTimings.aiCall('r1', 1_100, 1_900); // a failed first attempt
     requestTimings.aiCall('r1', 1_950, 3_000); // the answer
-    expect(requestTimings.take('r1', 3_200)).toEqual({ quota_ms: 40, before_ai_ms: 100, ai_ms: 1_850, ai_calls: 2, after_ai_ms: 200 });
+    expect(requestTimings.take('r1', 3_200)).toEqual({ quota_ms: 40, before_ai_ms: 100, ai_ms: 1_850, ai_calls: 2, after_ai_ms: 200, chunk_count: null, chunk_cache_hits: null, time_to_first_chunk_ms: null, streamed: false });
     expect(requestTimings._sizeForTests()).toBe(0);
   });
 
   it('a request without a model call (cache hit) has null AI stages', () => {
     requestTimings.begin('r1', 1_000);
-    expect(requestTimings.take('r1', 1_050)).toEqual({ quota_ms: null, before_ai_ms: null, ai_ms: 0, ai_calls: 0, after_ai_ms: null });
+    expect(requestTimings.take('r1', 1_050)).toEqual({ quota_ms: null, before_ai_ms: null, ai_ms: 0, ai_calls: 0, after_ai_ms: null, chunk_count: null, chunk_cache_hits: null, time_to_first_chunk_ms: null, streamed: false });
+  });
+
+  it('notes a long text: pieces, cache hits, first piece time, streamed (numbers only)', () => {
+    requestTimings.begin('r1', 1_000);
+    requestTimings.firstChunk('r1', 2_400);
+    requestTimings.firstChunk('r1', 2_100); // the earliest counts
+    requestTimings.chunks('r1', 5, 2);
+    requestTimings.streamed('r1');
+    expect(requestTimings.take('r1', 4_000)).toMatchObject({ chunk_count: 5, chunk_cache_hits: 2, time_to_first_chunk_ms: 1_100, streamed: true });
   });
 
   it('ignores requests it did not begin, and bad ids', () => {
@@ -121,7 +130,7 @@ describe('the executor times every model call', () => {
     now += 50;
     await executeAiCall({ service: 'grammar', task: 'grammar', language: 'en', requestId: 'req-1', messages: [new HumanMessage('x')] });
     now += 30;
-    expect(requestTimings.take('req-1', now)).toEqual({ quota_ms: null, before_ai_ms: 50, ai_ms: 1_400, ai_calls: 2, after_ai_ms: 30 });
+    expect(requestTimings.take('req-1', now)).toEqual({ quota_ms: null, before_ai_ms: 50, ai_ms: 1_400, ai_calls: 2, after_ai_ms: 30, chunk_count: null, chunk_cache_hits: null, time_to_first_chunk_ms: null, streamed: false });
     expect(answers()).toEqual([expect.objectContaining({ attempts: 2, callMs: 700, elapsedMs: 1_400 })]);
   });
 
@@ -157,6 +166,8 @@ describe('api_request event', () => {
     await analytics.flush();
     const e = written.find((r) => r.event === 'api_request')!;
     expect(e.props).toMatchObject({ quota_ms: 25, ai_ms: 5, ai_calls: 1 });
+    // Sent whole, not streamed: the long-text fields say so.
+    expect(e.props).toMatchObject({ chunk_count: null, chunk_cache_hits: null, time_to_first_chunk_ms: null, streamed: false });
     expect(typeof (e.props as Record<string, unknown>).before_ai_ms).toBe('number');
     expect(typeof (e.props as Record<string, unknown>).after_ai_ms).toBe('number');
     expect(JSON.stringify(e)).not.toContain('secret words');

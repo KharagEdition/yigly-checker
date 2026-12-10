@@ -3,6 +3,8 @@ import { HumanMessage } from '@langchain/core/messages';
 import { JsonOutputParser } from '@langchain/core/output_parsers';
 import { executeAiCall, cleanAiJsonResponse, parseAiJson, getAiModelInfo, type AiCallResult } from '../../utils/ai-executor';
 import { withCache, cacheVersion } from '../../utils/cache';
+import { calcAiTimeout } from '../../utils/ai.error';
+import { askInPieces, chunkSizeFor } from '../../utils/long-text';
 import { sanitizeForAi } from '../../utils/text-sanitizer';
 import { aiRequestLimiter } from '../../utils/concurrency';
 import { detectLanguage, languageForRouting } from '../../utils/language.detector';
@@ -100,90 +102,128 @@ export const translationService = {
     };
     let fromCache = false;
 
-    // The reply must be a non-empty translation of plausible length (audit BE-11).
-    const outputSchema = translationOutputSchema(sanitizedText);
+    /**
+     * One translation of `text` (the whole text, or one piece of a long one): the response cache, the global AI
+     * queue, the model chain. A piece is keyed in the cache exactly as a translation of that text alone would be.
+     */
+    const askModel = (text: string, piece?: { index: number; timeoutMs: number }) => {
+      let cached = false;
+      // The reply must be a non-empty translation of plausible length (audit BE-11).
+      const outputSchema = translationOutputSchema(text);
+      const promise = withCache('translation', { ...cacheParams, text }, async () => {
+        return aiRequestLimiter.execute(async () => {
+          const startTime = Date.now();
+          // Which model answered (the Tibetan chain may fall back to a later model).
+          const answered: { value?: AiCallResult } = {};
+          const estimatedTokens = piece && piece.index > 0 ? 0 : tokenTracking?.estimatedTokens ?? 0;
 
-    // Execute with caching and concurrency control
-    const result = await withCache('translation', cacheParams, async () => {
-      return aiRequestLimiter.execute(async () => {
-        const startTime = Date.now();
-        // Which model answered (the Tibetan chain may fall back to a later model).
-        const answered: { value?: AiCallResult } = {};
+          // One model call. `extra` is appended as a follow-up instruction for the retry below.
+          const callModel = async (extra?: string) => {
+            const messages = await promptTemplate.formatMessages({
+              text,
+              sourceLang: sourceName,
+              targetLang: targetName,
+            });
+            if (extra) messages.push(new HumanMessage(extra));
 
-        // One model call. `extra` is appended as a follow-up instruction for the retry below.
-        const callModel = async (extra?: string) => {
-          const messages = await promptTemplate.formatMessages({
-            text: sanitizedText,
-            sourceLang: sourceName,
-            targetLang: targetName,
-          });
-          if (extra) messages.push(new HumanMessage(extra));
-
-          const rawResponse = await executeAiCall({
-            startedAt: arrivedAt,
-            service: 'translation',
-            messages,
-            textLength: sanitizedText.length,
-            task: 'translation',
-            requestId,
-            language: routingLang,
-            // A reply that is not valid translation JSON counts as a failed attempt, so the next model gets a turn.
-            validate: async (raw) => {
-              await parseAiJson(parser, cleanAiJsonResponse(raw), 'translation', requestId, outputSchema);
-            },
-            onResult: (r) => { answered.value = r; },
-            usageOptions: tokenTracking ? {
-              uid: tokenTracking.uid,
-              reservationId: tokenTracking.reservationId,
-              dateKey: tokenTracking.dateKey,
-              estimatedTokens: tokenTracking.estimatedTokens,
-              onTokenUsage: async (usage) => {
-                await tokenQuotaRepository.recordUsage(
-                  tokenTracking.uid,
-                  tokenTracking.dateKey,
-                  usage.inputTokens,
-                  usage.outputTokens,
-                  tokenTracking.estimatedTokens,
-                  usage.systemTokens,
-                );
+            const rawResponse = await executeAiCall({
+              startedAt: arrivedAt,
+              // Pieces share the whole request's time budget, counted from its arrival.
+              ...(piece ? { timeoutMs: piece.timeoutMs } : {}),
+              service: 'translation',
+              messages,
+              textLength: text.length,
+              task: 'translation',
+              requestId,
+              language: routingLang,
+              // A reply that is not valid translation JSON counts as a failed attempt, so the next model gets a turn.
+              validate: async (raw) => {
+                await parseAiJson(parser, cleanAiJsonResponse(raw), 'translation', requestId, outputSchema);
               },
-            } : undefined,
-          });
+              onResult: (r) => { answered.value = r; },
+              usageOptions: tokenTracking ? {
+                uid: tokenTracking.uid,
+                reservationId: tokenTracking.reservationId,
+                dateKey: tokenTracking.dateKey,
+                // The reservation is corrected once: by the whole text's call, or by the first piece's.
+                estimatedTokens,
+                onTokenUsage: async (usage) => {
+                  await tokenQuotaRepository.recordUsage(
+                    tokenTracking.uid,
+                    tokenTracking.dateKey,
+                    usage.inputTokens,
+                    usage.outputTokens,
+                    estimatedTokens,
+                    usage.systemTokens,
+                  );
+                },
+              } : undefined,
+            });
 
-          const cleaned = cleanAiJsonResponse(rawResponse);
-          return parseAiJson(parser, cleaned, 'translation', requestId, outputSchema);
-        };
+            const cleaned = cleanAiJsonResponse(rawResponse);
+            return parseAiJson(parser, cleaned, 'translation', requestId, outputSchema);
+          };
 
-        let parsed = await callModel();
+          let parsed = await callModel();
 
-        // The model sometimes answers Tibetan requests in Wylie romanization.
-        // Retry once with an explicit instruction rather than return unusable text.
-        if (targetName === 'Tibetan' && !TIBETAN_SCRIPT.test(parsed.translated_text)) {
-          logger.warn('Tibetan translation came back without Tibetan script; retrying once', {
+          // The model sometimes answers Tibetan requests in Wylie romanization.
+          // Retry once with an explicit instruction rather than return unusable text.
+          if (targetName === 'Tibetan' && !TIBETAN_SCRIPT.test(parsed.translated_text)) {
+            logger.warn('Tibetan translation came back without Tibetan script; retrying once', {
+              request_id: requestId,
+            });
+            parsed = await callModel(
+              'Your answer was not written in Tibetan script. Write the translation in Tibetan script ' +
+                '(Unicode, like བོད་ཡིག) — not Wylie or any other romanization. Use the same JSON format.',
+            );
+          }
+
+          const processingTimeMs = Date.now() - startTime;
+
+          logger.info('Translation completed', {
             request_id: requestId,
+            source_lang: sourceLang,
+            target_lang: dto.targetLang,
+            elapsed_ms: processingTimeMs,
+            ...(piece ? { piece: piece.index } : {}),
           });
-          parsed = await callModel(
-            'Your answer was not written in Tibetan script. Write the translation in Tibetan script ' +
-              '(Unicode, like བོད་ཡིག) — not Wylie or any other romanization. Use the same JSON format.',
-          );
-        }
 
-        const processingTimeMs = Date.now() - startTime;
-
-        logger.info('Translation completed', {
-          request_id: requestId,
-          source_lang: sourceLang,
-          target_lang: dto.targetLang,
-          elapsed_ms: processingTimeMs,
+          return { parsed, processingTimeMs, model: answered.value?.model, provider: answered.value?.provider };
         });
-
-        return { parsed, processingTimeMs, model: answered.value?.model, provider: answered.value?.provider };
+      }, {
+        answerOf: (r) => ({ translated: r.parsed.translated_text, notes: r.parsed.notes ?? null }),
+        voter,
+        onHit: () => { cached = true; },
       });
-    }, {
-      answerOf: (r) => ({ translated: r.parsed.translated_text, notes: r.parsed.notes ?? null }),
-      voter,
-      onHit: () => { fromCache = true; },
-    });
+      return promise.then((value) => ({ value, cached }));
+    };
+
+    // A long text is translated in pieces, side by side (utils/long-text.ts, off by default), and the pieces are
+    // joined with the original paragraph and sentence breaks between them.
+    const size = chunkSizeFor('translation', sanitizedText, canonicalLanguage(sourceLang), canonicalLanguage(dto.targetLang));
+    let result: { parsed: { translated_text: string; notes?: string | null }; processingTimeMs: number; model?: string; provider?: string };
+    if (size) {
+      const piecesStart = Date.now();
+      const timeoutMs = calcAiTimeout(sanitizedText.length);
+      const answer = await askInPieces(sanitizedText, size, requestId, (piece, index) => askModel(piece, { index, timeoutMs }));
+      const first = answer.pieces.find((p) => p.value.model)?.value;
+      fromCache = answer.cacheHits === answer.pieces.length;
+      const notes = [...new Set(answer.pieces.map((p) => p.value.parsed.notes).filter((n): n is string => !!n && !!n.trim()))];
+      result = {
+        parsed: {
+          translated_text: answer.pieces.map((p) => p.lead + p.value.parsed.translated_text.trim() + p.trail).join(''),
+          notes: notes.length ? notes.join('\n') : null,
+        },
+        processingTimeMs: Date.now() - piecesStart,
+        model: first?.model,
+        provider: first?.provider,
+      };
+      logger.info('Translation sent in pieces', { request_id: requestId, pieces: answer.pieces.length, cache_hits: answer.cacheHits });
+    } else {
+      const answer = await askModel(sanitizedText);
+      fromCache = answer.cached;
+      result = answer.value;
+    }
 
     // The model that actually answered; the routed model when a cached result has none.
     const routed = getAiModelInfo('translation', routingLang);
@@ -195,7 +235,7 @@ export const translationService = {
       translated: result.parsed.translated_text,
       sourceLang,
       targetLang: dto.targetLang,
-      notes: result.parsed.notes,
+      notes: result.parsed.notes ?? null,
       meta: {
         model,
         provider,

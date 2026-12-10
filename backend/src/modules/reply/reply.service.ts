@@ -15,6 +15,8 @@ import logger from '../../utils/logger';
 import { buildIntentBlock, buildReplySystemPrompt, REPLY_HUMAN_TEMPLATE } from './reply.prompt';
 import type { ReplyDto, ReplyMood } from './reply.schema';
 import type { AiMeta } from '../../types';
+import { streamAiCall } from '../../utils/ai-stream';
+import { VariationDeltas, type AnswerStream } from '../../utils/sse-answer';
 
 export interface ReplyResult {
   mood: ReplyMood;
@@ -41,25 +43,40 @@ function promptTemplateFor(language: string, mood: ReplyMood): ChatPromptTemplat
   return template;
 }
 
+/** Everything both answer paths (JSON and streamed) need. */
+function prepare(dto: ReplyDto, requestId: string) {
+  const message = sanitizeForAi(dto.text, 5000);
+  const intent = dto.intent ? sanitizeForAi(dto.intent, 1000) : undefined;
+
+  if (detectGibberish(message)) {
+    logger.info('Unintelligible input detected for reply', { request_id: requestId, text_length: message.length });
+    throw new AppError(
+      'UNINTELLIGIBLE_INPUT',
+      'Could not understand the message. Please check the text and try again.',
+      400,
+    );
+  }
+
+  // The route refuses Tibetan first (requireActionLanguage); this keeps the service safe on its own.
+  const language = requestLanguage(message, dto.language);
+  if (language === 'bo' && !tibetanActionsEnabled()) throw tibetanNotAvailable('Reply');
+
+  const outputSchema = variationsOutputSchema(maxReplyLength(message.length, intent?.length ?? 0), dto.variations);
+  const messages = () => promptTemplateFor(language, dto.mood).formatMessages({
+    language: languageName(language),
+    mood: dto.mood,
+    variations: String(dto.variations),
+    text: fenceSafe(message),
+    intent_block: buildIntentBlock(intent ? fenceSafe(intent) : undefined),
+  });
+  return { message, intent, language, outputSchema, messages, routing: languageForRouting(message, language) };
+}
+
 export const replyService = {
   async reply(dto: ReplyDto, requestId = 'unknown'): Promise<ReplyResult> {
     // The AI time budget counts from here, so waiting for a free AI slot is not added on top (API-4).
     const arrivedAt = Date.now();
-    const message = sanitizeForAi(dto.text, 5000);
-    const intent = dto.intent ? sanitizeForAi(dto.intent, 1000) : undefined;
-
-    if (detectGibberish(message)) {
-      logger.info('Unintelligible input detected for reply', { request_id: requestId, text_length: message.length });
-      throw new AppError(
-        'UNINTELLIGIBLE_INPUT',
-        'Could not understand the message. Please check the text and try again.',
-        400,
-      );
-    }
-
-    // The route refuses Tibetan first (requireActionLanguage); this keeps the service safe on its own.
-    const language = requestLanguage(message, dto.language);
-    if (language === 'bo' && !tibetanActionsEnabled()) throw tibetanNotAvailable('Reply');
+    const { message, intent, language, outputSchema, messages: buildMessages, routing } = prepare(dto, requestId);
 
     const cacheParams = {
       text: message,
@@ -68,18 +85,10 @@ export const replyService = {
       variations: dto.variations,
       language,
     };
-    const outputSchema = variationsOutputSchema(maxReplyLength(message.length, intent?.length ?? 0), dto.variations);
-
     const result = await withCache('reply', cacheParams, async () => {
       return aiRequestLimiter.execute(async () => {
         const startTime = Date.now();
-        const messages = await promptTemplateFor(language, dto.mood).formatMessages({
-          language: languageName(language),
-          mood: dto.mood,
-          variations: String(dto.variations),
-          text: fenceSafe(message),
-          intent_block: buildIntentBlock(intent ? fenceSafe(intent) : undefined),
-        });
+        const messages = await buildMessages();
 
         const answered: { value?: AiCallResult } = {};
         const raw = await executeAiCall({
@@ -91,7 +100,7 @@ export const replyService = {
           // Replies are short rewrites in a register: they share the tone task's models and chains.
           task: 'tone',
           requestId,
-          language: languageForRouting(message, language),
+          language: routing,
           validate: async (r) => {
             await parseAiJson(parser, cleanAiJsonResponse(r), 'reply', requestId, outputSchema);
           },
@@ -122,5 +131,42 @@ export const replyService = {
         processingTimeMs: result.processingTimeMs,
       },
     };
+  },
+
+  /**
+   * The same replies, streamed (utils/sse-answer.ts): each reply's text goes to `out` as it is written, and the
+   * result is the same object `reply` returns. Not cached: a stream is always new.
+   */
+  async replyStream(dto: ReplyDto, requestId: string, out: AnswerStream): Promise<ReplyResult> {
+    const arrivedAt = Date.now();
+    const { message, intent, language, outputSchema, messages, routing } = prepare(dto, requestId);
+    return aiRequestLimiter.execute(async () => {
+      const startTime = Date.now();
+      const deltas = new VariationDeltas(out.delta);
+      const { raw, result } = await streamAiCall({
+        startedAt: arrivedAt,
+        service: 'reply',
+        messages: await messages(),
+        textLength: message.length + (intent?.length ?? 0),
+        toneVariations: dto.variations,
+        // Replies are short rewrites in a register: they share the tone task's models and chains.
+        task: 'tone',
+        requestId,
+        language: routing,
+        validate: async (r) => {
+          await parseAiJson(parser, cleanAiJsonResponse(r), 'reply', requestId, outputSchema);
+        },
+        onText: (t) => deltas.push(t),
+        onReset: () => { deltas.reset(); out.reset(); },
+        signal: out.signal,
+      });
+      const parsed = await parseAiJson(parser, cleanAiJsonResponse(raw), 'reply', requestId, outputSchema);
+      return {
+        mood: dto.mood,
+        language,
+        replies: parsed.variations.map((v) => v.trim()),
+        meta: { model: result.model, provider: result.provider, processingTimeMs: Date.now() - startTime },
+      };
+    });
   },
 };

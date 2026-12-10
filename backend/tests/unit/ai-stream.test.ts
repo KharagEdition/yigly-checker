@@ -1,0 +1,159 @@
+/**
+ * Streamed answers (utils/ai-stream.ts, utils/sse-answer.ts): the model chain for a stream, the JSON-versions
+ * parser, and the opt-in switch. AI provider mocked; no network.
+ */
+
+const mockStreams: Array<(signal?: AbortSignal) => AsyncIterable<string>> = [];
+const mockModels: string[] = [];
+const mockEnv: Record<string, unknown> = {
+  NODE_ENV: 'test',
+  AI_PROVIDER: 'gemini',
+  GEMINI_MODEL: 'gemini-2.5-flash-lite',
+  GEMINI_API_KEY: 'test',
+  OPENROUTER_API_KEY: 'test',
+  AI_ENGLISH_CHAIN_ENABLED: true,
+  AI_TIBETAN_CHAIN_ENABLED: true,
+  AI_TIBETAN_PRIMARY_HOSTS: '',
+  AI_TIBETAN_TRANSLATION_MODEL: '',
+  AI_FALLBACK_ENABLED: false,
+  AI_STREAMING_ENABLED: true,
+};
+
+jest.mock('../../src/config/env', () => ({ env: mockEnv }));
+jest.mock('../../src/config/firebase', () => ({ firestoreDb: {}, firebaseAuth: {}, firebaseMessaging: {} }));
+jest.mock('../../src/providers/ai/ai.factory', () => ({
+  getAiProviderForModel: jest.fn((model: string) => {
+    mockModels.push(model);
+    const next = mockStreams.shift();
+    return {
+      invoke: jest.fn(),
+      model: {},
+      stream: (_m: unknown, o?: { signal?: AbortSignal }) => (next ? next(o?.signal) : (async function* () { /* nothing */ })()),
+    };
+  }),
+  getAiProvider: jest.fn(),
+  getAiProviderForTask: jest.fn(),
+}));
+
+import type { Request } from 'express';
+import { HumanMessage } from '@langchain/core/messages';
+import { streamAiCall } from '../../src/utils/ai-stream';
+import { partialVariations, VariationDeltas, wantsStream } from '../../src/utils/sse-answer';
+import { ENGLISH_MODEL_CHAIN } from '../../src/config/models';
+
+function words(...pieces: string[]): () => AsyncIterable<string> {
+  return () => (async function* () {
+    for (const p of pieces) yield p;
+  })();
+}
+function failing(after: string[], message: string): () => AsyncIterable<string> {
+  return () => (async function* () {
+    for (const p of after) yield p;
+    throw new Error(message);
+  })();
+}
+
+const base = { service: 'humanize', messages: [new HumanMessage('hi')], task: 'humanize' as const, language: 'en', textLength: 10 };
+
+beforeEach(() => {
+  mockStreams.length = 0;
+  mockModels.length = 0;
+  mockEnv.AI_STREAMING_ENABLED = true;
+});
+
+describe('streamAiCall', () => {
+  it('passes the text on as it arrives and returns the whole answer from the first model of the chain', async () => {
+    mockStreams.push(words('Hello', ', ', 'world.'));
+    const seen: string[] = [];
+    const { raw, result } = await streamAiCall({ ...base, onText: (t) => seen.push(t), onReset: jest.fn() });
+    expect(seen).toEqual(['Hello', ', ', 'world.']);
+    expect(raw).toBe('Hello, world.');
+    expect(result).toMatchObject({ model: ENGLISH_MODEL_CHAIN[0].model, attempts: 1, fallbackUsed: false });
+  });
+
+  it('moves to the next model when one fails before any text, without a reset', async () => {
+    mockStreams.push(failing([], '503 Service Unavailable'), words('Fine.'));
+    const onReset = jest.fn();
+    const { raw, result } = await streamAiCall({ ...base, onText: jest.fn(), onReset });
+    expect(raw).toBe('Fine.');
+    expect(onReset).not.toHaveBeenCalled();
+    expect(mockModels).toEqual([ENGLISH_MODEL_CHAIN[0].model, ENGLISH_MODEL_CHAIN[1].model]);
+    expect(result.fallbackUsed).toBe(true);
+  });
+
+  it('tells the client to clear what it showed when a model fails mid-answer or its answer is refused', async () => {
+    mockStreams.push(failing(['Half an ans'], 'socket hang up'), words('A bad one'), words('Good answer.'));
+    const onReset = jest.fn();
+    const shown: string[] = [];
+    const { raw } = await streamAiCall({
+      ...base,
+      validate: (r) => { if (r === 'A bad one') throw new Error('refused'); },
+      onText: (t) => shown.push(t),
+      onReset,
+    });
+    expect(raw).toBe('Good answer.');
+    expect(onReset).toHaveBeenCalledTimes(2);
+    expect(mockModels).toHaveLength(3);
+  });
+
+  it('fails with an AI error when every planned call fails, within the per-request call cap', async () => {
+    for (let i = 0; i < 6; i++) mockStreams.push(failing([], '503 Service Unavailable'));
+    await expect(streamAiCall({ ...base, onText: jest.fn(), onReset: jest.fn() })).rejects.toMatchObject({ code: expect.stringMatching(/^AI_/) });
+    expect(mockModels.length).toBeLessThanOrEqual(3);
+  });
+
+  it('stops the model call when the client goes away', async () => {
+    const abort = new AbortController();
+    let stoppedBy: AbortSignal | undefined;
+    mockStreams.push((signal) => (async function* () {
+      stoppedBy = signal;
+      yield 'first';
+      await new Promise((r) => setTimeout(r, 20));
+      yield 'second';
+    })());
+    const done = streamAiCall({ ...base, onText: () => abort.abort(), onReset: jest.fn(), signal: abort.signal });
+    await expect(done).rejects.toMatchObject({ code: 'AI_TIMEOUT' });
+    expect(stoppedBy?.aborted).toBe(true);
+  });
+});
+
+describe('partialVariations', () => {
+  it('reads complete and half-written versions, escapes decoded', () => {
+    expect(partialVariations('')).toEqual([]);
+    expect(partialVariations('{"varia')).toEqual([]);
+    expect(partialVariations('{"variations": [')).toEqual([]);
+    expect(partialVariations('{"variations": ["Hel')).toEqual(['Hel']);
+    expect(partialVariations('{"variations": ["He said \\"hi\\"\\n", "Seco')).toEqual(['He said "hi"\n', 'Seco']);
+    expect(partialVariations('{"variations": ["a", "b"]}')).toEqual(['a', 'b']);
+    expect(partialVariations('```json\n{"variations": ["\\u0f40x"]}')).toEqual(['ཀx']);
+  });
+
+  it('leaves out a half-written escape until it is complete', () => {
+    expect(partialVariations('{"variations": ["ab\\')).toEqual(['ab']);
+    expect(partialVariations('{"variations": ["ab\\u0f4')).toEqual(['ab']);
+  });
+});
+
+describe('VariationDeltas', () => {
+  it('sends only the new text of each version, and starts over after a reset', () => {
+    const out: Array<[number, string]> = [];
+    const d = new VariationDeltas((i, t) => out.push([i, t]));
+    for (const piece of ['{"variations": ["Hel', 'lo", "Wor', 'ld"]}']) d.push(piece);
+    expect(out).toEqual([[0, 'Hel'], [0, 'lo'], [1, 'Wor'], [1, 'ld']]);
+    d.reset();
+    out.length = 0;
+    d.push('{"variations": ["New"]}');
+    expect(out).toEqual([[0, 'New']]);
+  });
+});
+
+describe('wantsStream', () => {
+  const req = (accept?: string) => ({ headers: accept ? { accept } : {} }) as unknown as Request;
+  it('is on only with the flag and the Accept header', () => {
+    expect(wantsStream(req('text/event-stream'))).toBe(true);
+    expect(wantsStream(req('application/json'))).toBe(false);
+    expect(wantsStream(req())).toBe(false);
+    mockEnv.AI_STREAMING_ENABLED = false;
+    expect(wantsStream(req('text/event-stream'))).toBe(false);
+  });
+});

@@ -164,6 +164,11 @@ export function apiRequestEvents(req: Request, res: Response, next: NextFunction
           ai_ms: timings?.ai_ms ?? null,
           ai_calls: timings?.ai_calls ?? null,
           after_ai_ms: timings?.after_ai_ms ?? null,
+          // Long texts (backend/docs/LONG-TEXT-CHUNKING.md): numbers and a flag, never text.
+          chunk_count: timings?.chunk_count ?? null,
+          chunk_cache_hits: timings?.chunk_cache_hits ?? null,
+          time_to_first_chunk_ms: timings?.time_to_first_chunk_ms ?? null,
+          streamed: timings?.streamed ?? false,
           text_chars: typeof text === 'string' ? text.length : null,
           length_bucket: lengthBucket(typeof text === 'string' ? text.length : null),
           language: languages.language,
