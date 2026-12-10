@@ -36,6 +36,7 @@ import com.kharagedition.yiglychecker.data.local.OverlayPreferences
 import com.kharagedition.yiglychecker.data.local.OverlaySettings
 import com.kharagedition.yiglychecker.data.local.ThemeMode
 import com.kharagedition.yiglychecker.data.repository.AssistantRepository
+import com.kharagedition.yiglychecker.keyboard.core.FieldPrivacy
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardField
 import com.kharagedition.yiglychecker.data.repository.DemoAssistantRepository
 import com.kharagedition.yiglychecker.data.repository.PlanLimitedAssistantRepository
@@ -64,7 +65,13 @@ import com.kharagedition.yiglychecker.utils.withAppLocale
  * Runs while the accessibility service is on. Watches the text field you are typing in, keeps a
  * [CheckSession] for it, and shows the floating pill and the assistant sheet over the other app.
  *
- * Yigly stays off in: password fields, apps you blocked, and (in release builds) its own screens.
+ * Yigly stays off in: password fields, apps you blocked, bank and payment apps, any screen that
+ * shows a password or PIN field, and (in release builds) its own screens ([FieldPolicy],
+ * [ScreenPolicy]).
+ *
+ * What it asks Android for is listed in `res/xml/accessibility_service_config.xml`. It never taps,
+ * swipes or presses keys in another app: the only actions are "set text" and "set cursor" on the
+ * field the user asked it to fix ([NodeTextHandler]).
  */
 class GrammarAccessibilityService : AccessibilityService(),
     LifecycleOwner,
@@ -102,6 +109,9 @@ class GrammarAccessibilityService : AccessibilityService(),
 
     /** False in password fields and in apps Yigly must not read (see [FieldPolicy]). */
     private var fieldAllowed = true
+
+    /** False while the screen in front is one Yigly stays off on (see [ScreenPolicy]). */
+    private var screenAllowed = true
 
     /** The pill was dropped on the X: stay hidden until the keyboard closes. */
     private var hiddenForSession = false
@@ -175,7 +185,13 @@ class GrammarAccessibilityService : AccessibilityService(),
             service = this,
             onKeyboardShown = ::handleKeyboardShown,
             onKeyboardHidden = ::handleKeyboardHidden,
-            onChecked = { if (::floatingButtonManager.isInitialized) floatingButtonManager.fitAboveKeyboard() }
+            // Also after every window change: the app in front may be another one now.
+            onChecked = {
+                if (::floatingButtonManager.isInitialized) {
+                    floatingButtonManager.fitAboveKeyboard()
+                    refreshPill()
+                }
+            }
         )
 
         floatingButtonManager = FloatingButtonManager(
@@ -264,16 +280,19 @@ class GrammarAccessibilityService : AccessibilityService(),
         if (isEditableField(source)) {
             currentPackage = source.packageName?.toString()
             fieldAllowed = mayRead(source)
-            if (fieldAllowed) {
+            // Looked at before the field is read: a sign-in screen's other fields are not read either.
+            screenAllowed = !fieldAllowed || lookAtScreen(ScreenPolicy.Focus.READABLE)
+            if (fieldAllowed && screenAllowed) {
                 val newField = nodeTextHandler.updateFocusedNode(source)
                 val text = nodeTextHandler.currentText()
                 if (newField) session.fieldChanged(text) else session.setText(text)
             } else {
-                // Never read or send anything typed in a password field or a blocked app.
+                // Never read or send anything typed in a password field, a blocked app or on a
+                // screen with a password field.
                 forgetField()
             }
             keyboardDetector.scheduleCheck()
-            refreshPill()
+            refreshPill(look = false)
         } else {
             keyboardDetector.checkIfShouldHide()
         }
@@ -288,17 +307,32 @@ class GrammarAccessibilityService : AccessibilityService(),
                 if (fieldAllowed) {
                     fieldAllowed = false
                     forgetField()
-                    refreshPill()
+                    refreshPill(look = false)
                 }
+                source.recycle()
+                return
+            }
+            // A field there was no focus event for: look at the screen before reading it. Not on
+            // every key typed on a screen already refused (the next focus or window change looks
+            // again), unless the field is in another app.
+            val pkg = source.packageName?.toString()
+            if (!nodeTextHandler.isCurrent(source) && (screenAllowed || pkg != currentPackage)) {
+                currentPackage = pkg
+                screenAllowed = lookAtScreen(ScreenPolicy.Focus.READABLE)
+                if (!screenAllowed) {
+                    forgetField()
+                    refreshPill(look = false)
+                }
+            }
+            if (!screenAllowed) {
                 source.recycle()
                 return
             }
             // Placeholder ("Type a message") is not the user's text.
             val text = NodeTextHandler.actualText(source)
-            val newField = nodeTextHandler.follow(source)
             // Text changed in a field of another app without a focus event: blocking (the X) and
-            // the pill rules must use that app, not the last focused one.
-            if (newField) currentPackage = source.packageName?.toString()
+            // the pill rules use that app (set above), not the last focused one.
+            val newField = nodeTextHandler.follow(source)
             nodeTextHandler.updateCachedText(text)
             // Our own write-backs arrive here too; the session ignores text it already has.
             if (newField) session.fieldChanged(text) else session.setText(text)
@@ -313,13 +347,71 @@ class GrammarAccessibilityService : AccessibilityService(),
             packageName = pkg,
             ownPackage = packageName,
             isDebug = BuildConfig.DEBUG,
-            blockedPackages = settings.value.allBlocked,
+            blockedPackages = emptySet(),
             isPassword = node.isPassword,
             inputType = node.inputType,
             viewId = node.viewIdResourceName,
-            keyboardPrivacy = KeyboardField.privacyFor(pkg)
+            keyboardPrivacy = KeyboardField.privacyFor(pkg),
+            blocked = settings.value::isBlocked
         )
     }
+
+    /**
+     * Asks [ScreenPolicy] about the window in front. [knownFocus]: the caller holds the focused
+     * field and [FieldPolicy] allowed it; otherwise the focused field is looked up, and when it is
+     * a text field [currentPackage] and [fieldAllowed] follow it. In a blocked app nothing beyond
+     * the window's package name is asked for. When the window cannot be read, the field rules alone
+     * decide (as before this rule existed).
+     */
+    private fun lookAtScreen(knownFocus: ScreenPolicy.Focus? = null): Boolean = try {
+        val root = rootInActiveWindow
+        val foreground = root?.packageName?.toString()
+        val blocked = settings.value::isBlocked
+        when {
+            root == null -> true
+            foreground != null && blocked(foreground) -> false
+            else -> {
+                val focus = knownFocus ?: liveFocus(root)
+                ScreenPolicy.allows(
+                    foreground = foreground,
+                    fieldPackage = currentPackage,
+                    focus = focus,
+                    passwordOnScreen = showsPasswordField(root),
+                    blocked = blocked
+                )
+            }
+        }
+    } catch (e: Exception) {
+        Log.w(TAG, "Could not look at the screen", e)
+        true
+    }
+
+    /** The text field with input focus in [root]'s window, judged by [FieldPolicy]. */
+    private fun liveFocus(root: AccessibilityNodeInfo): ScreenPolicy.Focus {
+        val node = root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT) ?: return ScreenPolicy.Focus.NONE
+        if (!isEditableField(node)) {
+            node.recycle()
+            return ScreenPolicy.Focus.NONE
+        }
+        val pkg = node.packageName?.toString()
+        // A field of another app than the last one read: nothing read there is kept.
+        if (pkg != currentPackage) {
+            currentPackage = pkg
+            forgetField()
+        }
+        fieldAllowed = mayRead(node)
+        node.recycle()
+        return if (fieldAllowed) ScreenPolicy.Focus.READABLE else ScreenPolicy.Focus.REFUSED
+    }
+
+    /** A password or PIN field the user can see in [root]'s window. Asks each node only for that. */
+    private fun showsPasswordField(root: AccessibilityNodeInfo): Boolean = ScreenPolicy.hasPasswordField(
+        root = root,
+        childCount = { it.childCount },
+        child = { node, i -> node.getChild(i) },
+        isPassword = { it.isVisibleToUser && (it.isPassword || FieldPrivacy.isPasswordType(it.inputType)) },
+        release = { it.recycle() }
+    )
 
     /** Drops whatever was read from the field, so nothing of it can be checked or sent. */
     private fun forgetField() {
@@ -347,18 +439,30 @@ class GrammarAccessibilityService : AccessibilityService(),
         controller.onTextChanged()
         hiddenForSession = false
         fieldAllowed = true
+        screenAllowed = true
     }
 
-    /** Shows or hides the pill according to the settings and where the user is typing. */
-    private fun refreshPill() {
+    /**
+     * Shows or hides the pill according to the settings and where the user is typing. [look]: ask
+     * [ScreenPolicy] about the screen in front first (false when the caller just did).
+     */
+    private fun refreshPill(look: Boolean = true) {
         val s = settings.value
-        val pkg = currentPackage
-        val allowed = s.assistantEnabled &&
+        val wanted = s.assistantEnabled &&
                 keyboardDetector.isVisible() &&
-                fieldAllowed &&
                 !hiddenForSession &&
-                !bottomSheetManager.isVisible() &&
-                (pkg == null || ((BuildConfig.DEBUG || pkg != packageName) && pkg !in s.allBlocked))
+                !bottomSheetManager.isVisible()
+        if (wanted && look) {
+            val was = screenAllowed
+            screenAllowed = lookAtScreen()
+            // Nothing read before the screen changed is kept, checked or sent.
+            if (was && !screenAllowed) forgetField()
+        }
+        val pkg = currentPackage
+        val allowed = wanted &&
+                fieldAllowed &&
+                screenAllowed &&
+                (pkg == null || ((BuildConfig.DEBUG || pkg != packageName) && !s.isBlocked(pkg)))
 
         if (allowed) {
             if (!floatingButtonManager.isShowing()) Analytics.track("assistant_pill_shown", screen = AssistantController.SCREEN_ASSISTANT)
@@ -371,7 +475,13 @@ class GrammarAccessibilityService : AccessibilityService(),
     // ── Pill and sheet ───────────────────────────────────────────────────
 
     private fun handlePillClicked() {
-        if (!fieldAllowed) return
+        // The screen may have changed since the pill was shown (a password field appeared).
+        if (screenAllowed && !lookAtScreen()) {
+            screenAllowed = false
+            forgetField()
+            refreshPill(look = false)
+        }
+        if (!fieldAllowed || !screenAllowed) return
         Analytics.track("assistant_pill_opened", screen = AssistantController.SCREEN_ASSISTANT)
         if (!(BuildConfig.DEBUG && overlayPrefs.useDemoBackend)) quotaRefresh.refresh()
         val text = nodeTextHandler.getText(rootInActiveWindow)

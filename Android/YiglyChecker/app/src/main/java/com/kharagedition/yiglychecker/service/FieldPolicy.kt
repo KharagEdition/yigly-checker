@@ -16,7 +16,9 @@ import com.kharagedition.yiglychecker.keyboard.core.FieldPrivacy
  *   in the same app it passes its own reading of the field ([keyboardPrivacy]).
  * - Fields whose view id names a secret (one-time code, CVV, card number, PIN).
  * - Blocked apps: the user's (pill dropped on the X) and the default list of password managers,
- *   authenticators, banking apps and credential screens: never read, not only "no pill".
+ *   authenticators, banking apps and credential screens, and any other app whose name says bank
+ *   or payments: never read, not only "no pill". The service passes [blocked]
+ *   (`OverlaySettings.isBlocked`); [blockedPackages] alone is the plain list.
  * - Yigly's own screens: never read in release builds (debug builds allow them for testing).
  */
 object FieldPolicy {
@@ -28,13 +30,14 @@ object FieldPolicy {
         isPassword: Boolean,
         inputType: Int,
         viewId: String? = null,
-        keyboardPrivacy: FieldPrivacy? = null
+        keyboardPrivacy: FieldPrivacy? = null,
+        blocked: (String) -> Boolean = { it in blockedPackages }
     ): Boolean {
         if (isPassword || !FieldPrivacy.of(inputType).maySend) return false
         if (keyboardPrivacy != null && !keyboardPrivacy.maySend) return false
         if (isSecretViewId(viewId)) return false
         if (packageName == null) return true
-        if (packageName in blockedPackages) return false
+        if (blocked(packageName)) return false
         return isDebug || packageName != ownPackage
     }
 
