@@ -42,6 +42,25 @@ export function queryString(query?: Query): string {
 /** The backend's longest AI deadline is 25 s; the worker's fetch limit is 30 s. */
 export const REQUEST_TIMEOUT_MS = 28_000;
 
+/** Up to this many characters an AI action counts as short and gets SHORT_TIMEOUT_MS per try. */
+export const SHORT_TEXT_CHARS = 500;
+/**
+ * The whole-call limit of one try with a short text (timeout plan Step 1): a dead connection or a
+ * sleeping server is found out, and tried once more (core/retry.ts), well before the user gives up.
+ */
+export const SHORT_TIMEOUT_MS = 20_000;
+
+/** The time limit of one try of an AI action on 	ext. */
+export function attemptTimeoutMs(text: string): number {
+  return text.length <= SHORT_TEXT_CHARS ? SHORT_TIMEOUT_MS : REQUEST_TIMEOUT_MS;
+}
+
+/** An AI action's Idempotency-Key (the same for its one repeat) and its time limit per try. */
+export interface AiCall {
+  key: string;
+  timeoutMs: number;
+}
+
 interface ErrorBody {
   success?: false;
   error?: { code?: string; message?: string; details?: { maxChars?: unknown; scope?: unknown; resetAt?: unknown } };
@@ -75,7 +94,7 @@ export function errorFromResponse(status: number, body: unknown): WorkerError {
   if (code === "TEXT_TOO_LONG_FOR_PLAN" || code === "WORD_LIMIT_REACHED") return { kind: "plan_limit", code, message, maxChars };
   if (status === 429) return { kind: "rate_limited", code, message };
   if (status === 413) return { kind: "plan_limit", code, message, maxChars };
-  if (status >= 500) return { kind: "server", code, message };
+  if (status >= 500) return { kind: "server", code, message, status };
   return { kind: "bad_request", code, message };
 }
 
@@ -89,14 +108,16 @@ export class ApiClient {
     private readonly timeoutMs = REQUEST_TIMEOUT_MS,
   ) {}
 
-  private async send(path: Endpoint, method: Method, body: unknown, token: string | null, requestId?: string, query?: Query): Promise<Response> {
+  private async send(path: Endpoint, method: Method, body: unknown, token: string | null, requestId?: string, query?: Query, ai?: AiCall): Promise<Response> {
     const headers: Record<string, string> = { Accept: "application/json" };
     if (body !== undefined) headers["Content-Type"] = "application/json";
     if (token) headers.Authorization = `Bearer ${token}`;
     // The backend keeps an id like this as the request's id, so feedback can point at the result.
     if (requestId) headers["X-Request-ID"] = requestId;
+    // The same key on the one repeat of an AI action: the server charges it once (core/retry.ts).
+    if (ai) headers["Idempotency-Key"] = ai.key;
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), this.timeoutMs);
+    const timer = setTimeout(() => controller.abort(), ai ? Math.min(ai.timeoutMs, this.timeoutMs) : this.timeoutMs);
     try {
       return await this.fetchImpl(`${this.base}${path}${queryString(query)}`, {
         method,
@@ -142,8 +163,11 @@ export class ApiClient {
     return true;
   }
 
-  /** Authenticated call. `requestId` is sent as X-Request-ID (a new random one per AI request); `query` as the URL's query. */
-  async call<T>(path: Endpoint, method: Method, body?: unknown, requestId?: string, query?: Query): Promise<WorkerResult<T>> {
+  /**
+   * Authenticated call. `requestId` is sent as X-Request-ID (a new random one per AI request); `query` as the URL's query;
+   * `ai` (AI actions only) as Idempotency-Key, with its time limit per try.
+   */
+  async call<T>(path: Endpoint, method: Method, body?: unknown, requestId?: string, query?: Query, ai?: AiCall): Promise<WorkerResult<T>> {
     if (!(await this.store.refresh()) && !(await this.store.access())) {
       return { ok: false, error: { kind: "signed_out" } };
     }
@@ -151,12 +175,12 @@ export class ApiClient {
     if (!token && !(await this.refreshOnce())) return { ok: false, error: { kind: "signed_out" } };
     token = await this.store.access();
     try {
-      let res = await this.send(path, method, body, token, requestId, query);
+      let res = await this.send(path, method, body, token, requestId, query, ai);
       if (res.status === 401) {
         if (!(await this.refreshOnce())) {
           return { ok: false, error: { kind: (await this.store.refresh()) ? "network" : "signed_out" } };
         }
-        res = await this.send(path, method, body, await this.store.access(), requestId, query);
+        res = await this.send(path, method, body, await this.store.access(), requestId, query, ai);
       }
       const json = await readJson(res);
       if (!res.ok) {

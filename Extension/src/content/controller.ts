@@ -18,6 +18,7 @@ import { editableRoot, skipReason } from "../policy/fields";
 import { blockedHost, blockedUrl } from "../policy/sites";
 import type { Ask } from "../ui/ask";
 import { getLang, num, t } from "../i18n";
+import { AI_RETRY_MS, failureKind, hiccupText, newIdempotencyKey, withOneRetry } from "../core/retry";
 import { fairUsePauseText, localTime } from "../core/fair-use";
 import { DEFAULT_SETTINGS, hostOff, type Settings } from "../settings";
 import { ensureTibetanFont } from "../overlay/font";
@@ -37,22 +38,17 @@ export const ALL_GOOD_MS = 2000;
 export const BASIC_DEBOUNCE_MS = 500;
 /** An input event this soon after a real key press or beforeinput counts as the user's typing. */
 export const TRUSTED_INPUT_MS = 1000;
-/** How long to wait before asking again after a hiccup (Desktop session.rs RETRY_AFTER). */
-export const CHECK_RETRY_MS = 1500;
-/** The AI provider failed or was slow: the same request usually works a moment later (Desktop api.rs is_transient). */
-const TRANSIENT_CODES = new Set(["AI_PROVIDER_ERROR", "AI_INVALID_RESPONSE", "AI_UNAVAILABLE", "AI_TIMEOUT", "REQUEST_FAILED"]);
+/** How long to wait before asking again after a hiccup (core/retry.ts, Desktop api.rs RETRY_AFTER). */
+export const CHECK_RETRY_MS = AI_RETRY_MS;
 
 /**
- * A check answer worth asking for once more: no connection, a server error that is not about the
- * user's text, plan or account, or the server's rules answer because the AI failed (not the
- * fair-use rules answer: asking again gets the same). Desktop api.rs is_transient, session.rs.
+ * A check answer worth asking for once more: no answer (no connection, dropped, time limit), the
+ * AI failing or slow on the server (502/503/504, AI_* codes: core/retry.ts failureKind), or the
+ * server's rules answer because the AI failed (not the fair-use rules answer: asking again gets the
+ * same). Desktop api.rs is_transient, session.rs.
  */
 export function isHiccup(res: WorkerResult<CheckReply>): boolean {
-  if (!res.ok) {
-    const e = res.error;
-    if (e.kind === "network") return true;
-    return e.kind === "server" && (e.code === undefined || TRANSIENT_CODES.has(e.code));
-  }
+  if (!res.ok) return failureKind(res.error) !== null;
   const a = res.data.answer as { fallback?: unknown; fairUse?: { limited?: unknown } | null } | null | undefined;
   return a?.fallback === "rules" && a.fairUse?.limited !== true;
 }
@@ -610,6 +606,9 @@ export class Controller {
   private errorText(e: WorkerError): string {
     if (e.kind === "signed_out") this.signedOut = true;
     if (e.kind === "fair_use") return fairUsePauseText(e);
+    // A hiccup is shown only once its one repeat failed too: say which kind it was.
+    const hiccup = hiccupText(e);
+    if (hiccup) return hiccup;
     return (
       e.message ??
       (e.kind === "network"
@@ -655,7 +654,10 @@ export class Controller {
     let retried = false;
     while (req) {
       if (fieldId) this.unsettled.delete(fieldId);
-      const message: WorkerRequest = fieldId ? { action: "check", text: req.part, fieldId } : { action: "check", text: req.part };
+      // One Idempotency-Key per check: its one repeat below sends the same key and body, so the
+      // server does not charge it twice (core/retry.ts).
+      const key = newIdempotencyKey();
+      const message: WorkerRequest = fieldId ? { action: "check", text: req.part, fieldId, key } : { action: "check", text: req.part, key };
       let res = await this.opts.ask<CheckReply>(message);
       // A hiccup on the server's or the network's side: the same check usually works a moment
       // later, so ask once more before showing an error (Desktop session.rs RETRY_AFTER). The pill
@@ -969,12 +971,16 @@ export class Controller {
     }
     const field = this.field;
     this.setTool(tab, { ...emptyTool(pick), loading: true });
-    const res =
-      tab === "rewrite"
-        ? await this.opts.ask<Versions>({ action: "rewrite", text, tone: pick as Tone, fresh })
-        : tab === "humanize"
-          ? await this.opts.ask<Versions>({ action: "humanize", text, voice: pick as Voice })
-          : await this.opts.ask<Versions>({ action: "translate", text, target: pick });
+    // Asked once more, with the same key, after a hiccup (core/retry.ts); not when the answer is no longer wanted.
+    const res = await withOneRetry(
+      (key) =>
+        tab === "rewrite"
+          ? this.opts.ask<Versions>({ action: "rewrite", text, tone: pick as Tone, fresh, key })
+          : tab === "humanize"
+            ? this.opts.ask<Versions>({ action: "humanize", text, voice: pick as Voice, key })
+            : this.opts.ask<Versions>({ action: "translate", text, target: pick, key }),
+      { goOn: () => !this.orphaned && this.field === field && this.tools[tab].pick === pick && this.tools[tab].loading },
+    );
     // The user moved to another field or picked something else meanwhile: drop this answer.
     if (this.field !== field || this.tools[tab].pick !== pick || !this.tools[tab].loading) return;
     if (!res.ok && res.error.kind === "premium_required") {

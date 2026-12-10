@@ -78,7 +78,7 @@ describe("checks with the dictionary", () => {
     await seed();
     call.mockResolvedValue({ ok: true, data: { original: "x", corrections: [] } });
     await worker.handle({ action: "check", text: "We ate MOMO at Samye's gate." });
-    expect(call).toHaveBeenCalledWith(ENDPOINTS.check, "POST", { text: "We ate MOMO at Samye's gate.", language: "auto", allowRulesFallback: true, dictionary: ["momo", "Samye"] }, "req-1");
+    expect(call).toHaveBeenCalledWith(ENDPOINTS.check, "POST", { text: "We ate MOMO at Samye's gate.", language: "auto", allowRulesFallback: true, dictionary: ["momo", "Samye"] }, "req-1", undefined, { key: expect.any(String), timeoutMs: 20_000 });
   });
 
   it("sends no dictionary field when no word is in the text (the body is as before)", async () => {
@@ -86,7 +86,7 @@ describe("checks with the dictionary", () => {
     await seed();
     call.mockResolvedValue({ ok: true, data: { corrections: [] } });
     await worker.handle({ action: "check", text: "Hello wrld" });
-    expect(call).toHaveBeenCalledWith(ENDPOINTS.check, "POST", { text: "Hello wrld", language: "auto", allowRulesFallback: true }, "req-1");
+    expect(call).toHaveBeenCalledWith(ENDPOINTS.check, "POST", { text: "Hello wrld", language: "auto", allowRulesFallback: true }, "req-1", undefined, { key: expect.any(String), timeoutMs: 20_000 });
   });
 
   it("drops what touches a dictionary word from the answer, including one served from the cache", async () => {
@@ -107,7 +107,7 @@ describe("checks with the dictionary", () => {
     await dictionary.add("Samye");
     const second = (await worker.handle({ action: "check", text })) as { ok: true; data: { answer: typeof answer } };
     expect(second.data.answer.corrections.map((c) => c.original)).toEqual(["teh"]);
-    expect(call).toHaveBeenLastCalledWith(ENDPOINTS.check, "POST", expect.objectContaining({ dictionary: ["Samye"] }), "req-2");
+    expect(call).toHaveBeenLastCalledWith(ENDPOINTS.check, "POST", expect.objectContaining({ dictionary: ["Samye"] }), "req-2", undefined, { key: expect.any(String), timeoutMs: 20_000 });
     // Same text again: from the cache, still filtered.
     const third = (await worker.handle({ action: "check", text })) as { ok: true; data: { answer: typeof answer } };
     expect(third.data.answer.corrections.map((c) => c.original)).toEqual(["teh"]);

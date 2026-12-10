@@ -85,7 +85,7 @@ describe("shared/selection-fixtures/filter.json: the server's answer through the
 
       // The request: the whole text (short field) and the selection's offsets into it, untrimmed.
       const check = h.asks.find((a): a is Extract<WorkerRequest, { action: "check" }> => a.action === "check")!;
-      expect(check).toEqual({ action: "check", text, selection });
+      expect(check).toEqual({ action: "check", text, selection, key: expect.any(String) });
       // The popup moves to the range the server used.
       expect(h.assist.state.range).toEqual({ start: c.expected.selection.start, end: c.expected.selection.end });
       const fix = h.view().popup!.fix;

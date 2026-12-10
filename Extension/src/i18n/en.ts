@@ -135,6 +135,7 @@ export const en = {
   "issue.other": "Other",
 
   "error.network": "Couldn't reach Yigly. Check your connection and try again.",
+  "error.aiSlow": "The AI was slow to answer. Please try again.",
   "error.rateLimited": "Too many checks at once. Wait a moment, then try again.",
   "error.other": "Something went wrong. Try again.",
   "error.fairUsePause": "Fair-use limit for AI reached. AI is back at {time}.",
