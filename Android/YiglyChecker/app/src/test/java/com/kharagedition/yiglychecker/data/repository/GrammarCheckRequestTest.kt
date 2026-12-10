@@ -30,7 +30,7 @@ class GrammarCheckRequestTest {
     @Test
     fun `the grammar check sends allowRulesFallback true with the whole text and no selection`() = runTest {
         val sent = slot<GrammarCheckRequest>()
-        coEvery { api.checkGrammar(capture(sent)) } returns
+        coEvery { api.checkGrammar(capture(sent), any()) } returns
             Response.success(ApiResponse(success = true, data = GrammarCheckResponse(original = "ཀ་ཁ")))
 
         assertTrue(repo.checkGrammar("ཀ་ཁ") is ApiResult.Success)
@@ -45,7 +45,7 @@ class GrammarCheckRequestTest {
 
     @Test
     fun `a rules answer from the server is read as the AI being unavailable`() = runTest {
-        coEvery { api.checkGrammar(any()) } returns Response.success(
+        coEvery { api.checkGrammar(any(), any()) } returns Response.success(
             ApiResponse(success = true, data = GrammarCheckResponse(original = "ཀ་ཁ", fallback = "rules"))
         )
 

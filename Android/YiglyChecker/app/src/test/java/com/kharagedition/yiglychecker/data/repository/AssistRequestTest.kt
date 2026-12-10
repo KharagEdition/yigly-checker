@@ -48,7 +48,7 @@ class AssistRequestTest {
     fun `the action goes in the path`() = runTest {
         val action = slot<String>()
         val body = slot<AssistRequest>()
-        coEvery { api.assist(capture(action), capture(body)) } returns
+        coEvery { api.assist(capture(action), capture(body), any()) } returns
             Response.success(ApiResponse(success = true, data = AssistResponse(action = "summary", results = listOf("Short."))))
 
         val result = repo.assist("summary", "Long text") as ApiResult.Success
@@ -66,7 +66,7 @@ class AssistRequestTest {
         assertEquals(false, caps.honorific)
 
         val error = """{"success":false,"error":{"code":"FEATURE_NOT_AVAILABLE","message":"Not yet."}}"""
-        coEvery { api.assist(any(), any()) } returns Response.error(403, error.toResponseBody("application/json".toMediaType()))
+        coEvery { api.assist(any(), any(), any()) } returns Response.error(403, error.toResponseBody("application/json".toMediaType()))
         val refused = repo.assist("honorific", "ཀ") as ApiResult.Error
         assertEquals(403, refused.code)
         assertEquals("FEATURE_NOT_AVAILABLE", refused.errorCode)
