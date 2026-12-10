@@ -187,6 +187,52 @@ describe("SettingsWindow → words", () => {
   });
 });
 
+describe("SettingsWindow → new plans' meter", () => {
+  function signedInWithQuota(quota: Record<string, unknown>, uiLanguage?: "bo") {
+    invoke.mockImplementation((cmd: string) => {
+      if (cmd === "get_settings") return Promise.resolve(settings({ uiLanguage, user: { uid: "u1", email: "a@example.com", name: "A" } }));
+      if (cmd === "get_view") return Promise.resolve({ signedIn: true });
+      if (cmd === "quota") return Promise.resolve(quota);
+      if (cmd === "account") return Promise.resolve({ plan: "starter", tier: "free", unlimited: false });
+      return Promise.resolve(null);
+    });
+  }
+  const allowance = { plan: "starter", shared: true, usedPercent: 25, left: { englishWords: 3800, tibetanSyllables: 600, a4Pages: { english: 7, tibetan: 2 } }, counters: [] };
+
+  it("shows one bar and what is left when the server sends the allowance", async () => {
+    signedInWithQuota({ words: { used: 100, limit: 2000, period: "day" }, allowance });
+    const { container } = render(<SettingsWindow />);
+    expect(await screen.findByText("≈ 3,800 English words or 600 Tibetan syllables left")).toBeTruthy();
+    const bars = container.querySelectorAll(".allowance-bar > i");
+    expect(bars).toHaveLength(1);
+    expect((bars[0] as HTMLElement).style.width).toBe("25%");
+    expect(screen.queryByText(/Words used today/)).toBeNull();
+  });
+
+  it("says it in Tibetan with Tibetan digits", async () => {
+    const { LocaleProvider } = await import("../lib/i18n");
+    signedInWithQuota({ allowance: { ...allowance, shared: false } }, "bo");
+    render(
+      <LocaleProvider locale="bo">
+        <SettingsWindow />
+      </LocaleProvider>,
+    );
+    expect(await screen.findByText("དབྱིན་ཡིག་ཚིག་ ༣༨༠༠ ཙམ་དང་བོད་ཡིག་ཚེག་བར་ ༦༠༠ ཙམ་ལྷག་ཡོད།")).toBeTruthy();
+  });
+
+  it("keeps today's words-used line, and no bar, when the allowance is absent or malformed", async () => {
+    for (const quota of [{ words: { used: 100, limit: 2000, period: "day" } }, { words: { used: 100, limit: 2000, period: "day" }, allowance: { usedPercent: 5 } }]) {
+      signedInWithQuota(quota);
+      const { container } = render(<SettingsWindow />);
+      expect(await screen.findByText(/Words used today/)).toBeTruthy();
+      expect(screen.getByText(/100 of 2,000/)).toBeTruthy();
+      expect(container.querySelector(".allowance-bar")).toBeNull();
+      expect(screen.queryByText(/Tibetan syllables left/)).toBeNull();
+      cleanup();
+    }
+  });
+});
+
 describe("SettingsWindow → Your dictionary", () => {
   let words: string[];
   let max: number;

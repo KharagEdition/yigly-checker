@@ -164,18 +164,45 @@ private struct PlanBadge: View {
 
 private struct PlanSection: View {
     @ObservedObject var model: ProfileModel
-    @Environment(\.openURL) private var openURL
+    @State private var showPlans = false
 
     var body: some View {
         Card {
             SectionHeader(title: "Plan & usage", trailing: model.plan?.resetCaption)
             if let plan = model.plan {
                 VStack(spacing: 12) {
+                    if let allowance = plan.allowance {
+                        AllowanceMeterView(meter: allowance)
+                    }
                     ForEach(Array(plan.cards.enumerated()), id: \.offset) { _, card in
                         StatCardView(card: card)
                     }
                 }
-                if !plan.actions.isEmpty {
+                if AppConfig.inAppPurchasesEnabled && plan.plan == .premium {
+                    // Premium has no Upgrade: this opens the price page's "You have Premium" + Manage subscription.
+                    Button("Manage subscription") { showPlans = true }
+                        .buttonStyle(SecondaryButtonStyle())
+                        .padding(.top, 16)
+                }
+                if PremiumFeatures.shown(for: plan.plan, inAppPurchasesEnabled: AppConfig.inAppPurchasesEnabled) {
+                    // Plain text only: no price, link, button or call to buy elsewhere (Apple 3.1.3(f)).
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(L(PremiumFeatures.heading))
+                            .font(.footnote.weight(.semibold))
+                            .foregroundColor(Palette.ink2)
+                        ForEach(PremiumFeatures.lines, id: \.self) { line in
+                            Text(verbatim: "· " + L(line))
+                                .font(.footnote)
+                                .foregroundColor(Palette.ink2)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.top, 16)
+                }
+                // Upgrade / Compare plans only with in-app purchases on; otherwise the cards above show
+                // the plan and nothing links to a payment page (no website pricing: Apple's steering rule).
+                if AppConfig.inAppPurchasesEnabled && !plan.actions.isEmpty {
                     HStack(spacing: 8) {
                         ForEach(plan.actions, id: \.self) { action in
                             switch action {
@@ -196,12 +223,39 @@ private struct PlanSection: View {
                     .foregroundColor(Palette.ink3)
             }
         }
+        .navigationDestination(isPresented: $showPlans) {
+            PlansView(profile: model)
+        }
     }
 
-    /// Plans are on the website until in-app payments exist; that page is the paywall.
+    /// The in-app price page (StoreKit); shown only when `AppConfig.inAppPurchasesEnabled`.
     private func openPricing() {
         Analytics.shared.track(.paywallViewed, ["trigger": "menu"], screen: "profile")
-        openURL(AppConfig.pricingURL)
+        showPlans = true
+    }
+}
+
+/// The new plans' meter (`quota.allowance`): words and syllables left, and a bar of what is used.
+private struct AllowanceMeterView: View {
+    let meter: AllowanceMeter
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(meter.text)
+                .font(.subheadline)
+                .foregroundColor(Palette.ink)
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Palette.line)
+                    Capsule().fill(Palette.ink).frame(width: geo.size.width * meter.usedFraction)
+                }
+            }
+            .frame(height: 6)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14)
+        .overlay(RoundedRectangle(cornerRadius: 10).stroke(Palette.line, lineWidth: 1))
+        .accessibilityElement(children: .combine)
     }
 }
 

@@ -52,6 +52,7 @@
     <string name="p_used_today">དེ་རིང་ %1$s བེད་སྤྱོད་བྱས།</string>
     <string name="p_upgrade">རིམ་སྤོར།</string>
     <string name="p_compare_plans">འཆར་གཞི་བསྡུར།</string>
+    <string name="p_upgrade_on_website">Premium ལ་རིམ་སྤོར་བྱེད་ན་ང་ཚོའི་དྲ་ཚིགས་སུ་ཕེབས་རོགས།</string>
     <string name="p_section_about">ཁྱེད་ཀྱི་སྐོར།</string>
     <string name="p_about_why">འདེམས་རུང་ཡིན། ཁྱེད་འདྲ་བའི་མི་རྣམས་ཀྱི་བོད་ཡིག་ཞིབ་བཤེར་ཡག་པོ་བཟོ་བར་རོགས་བྱེད། སུ་ལའང་མི་སྟོན་ཞིང་མི་འཚོང་།</string>
     <string name="p_choose">འདེམས།</string>

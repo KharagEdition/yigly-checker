@@ -1,0 +1,11 @@
+grammar-bo-381 A,B,C,D 50 100 100 70 | la-don fixed; missed ergative བདེ་སྐྱིད་ཀྱིས
+grammar-bo-389 A,B,C,D 60 90 90 70 | ergative fixed; སྤྲོད changed to གནང instead of humble འབུལ
+grammar-bo-391 A,B,C,D 70 100 100 80 | 2 of 3 fixed; missed honorific བཞེངས
+grammar-bo-392 A 100 30 50 45 | errors fixed; but ན to ལ changes meaning and ཞིང་པ misspelled as ཤིང་པར
+grammar-bo-392 B 100 50 60 65 | errors fixed; ན to ལ drops the sickness and garbles the clause
+grammar-bo-392 C 100 55 65 75 | errors fixed; dropped ན so the cow is no longer sick
+grammar-bo-392 D 100 85 100 95 | errors fixed; one needless but valid ཞིང་པ་ལ
+grammar-bo-398 D 100 60 85 70 | both fixed; made writer's own སླེབས honorific ཕེབས
+grammar-bo-400 A,D 100 60 75 70 | all fixed; མི་མང་ལས rewritten to awkward མི་མང་པོའི་ལས
+grammar-bo-400 B 50 100 100 65 | genitive and la-don fixed; both ergatives missed
+grammar-bo-400 C 100 65 80 70 | all fixed; མི་མང་ལས changed to མི་མང་པོས, awkward agent shift

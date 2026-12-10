@@ -90,8 +90,12 @@ test("mixed text: each language goes to its own engine, on this device", async (
   await t.click();
   // English mistakes ("a apple") and a Tibetan sure fix (སཀད → སྐད) in one text.
   await t.pressSequentially("I have a apple today. ཁོང་གི་བོད་སཀད་ཡག་པོ་འདུག He is more better than me.");
-  await expect(marks(page)).toHaveCount(3, { timeout: 10_000 });
-  await expect(overlay(page).locator(".mark.mark-basic")).toHaveCount(3);
+  // Issues are counted on the pill, not as underlines: an underline that a line break splits is drawn
+  // once per line, and where lines break depends on the machine's fonts (the Linux runner drew 5
+  // underlines for these 3 issues, 2026-12-09).
+  await expect(pill(page).locator(".pill-badge")).toHaveText("3", { timeout: 10_000 });
+  await expect(overlay(page).locator(".mark.mark-basic").first()).toBeVisible();
+  await expect(overlay(page).locator(".mark:not(.mark-basic)")).toHaveCount(0); // every one dashed: the basic check's
   expect(await log()).toEqual([]);
 });
 

@@ -29,7 +29,7 @@ class AssistantSettingsViewModel @Inject constructor(
 
     /** Saved on this device straight away and to the account (`preferences.autoCheck`) in the background. */
     fun setCheckWhileTyping(enabled: Boolean) {
-        overlayPreferences.update { it.copy(checkWhileTyping = enabled) }
+        overlayPreferences.setCheckWhileTyping(enabled)
         profileRepository.saveInBackground(ProfileChange.AutoCheck(enabled))
     }
 

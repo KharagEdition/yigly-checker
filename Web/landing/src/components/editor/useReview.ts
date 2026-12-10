@@ -2,8 +2,9 @@
 // useReview — checks the document as the user writes.
 //
 // To keep word usage low:
-//   - a paragraph is checked only when it is new or changed, and only once the user has
-//     finished a sentence in it or moved to another paragraph;
+//   - a paragraph is checked only when it is new or changed: after a pause in typing (PAUSE_MS, the
+//     paragraph being typed in too, as in the desktop app), or soon after the user finished a sentence
+//     in it or moved to another paragraph;
 //   - paragraphs are batched into one request (up to the plan's characters per request);
 //   - accepting or dismissing a suggestion never triggers a new check;
 //   - results are kept on this device per paragraph text, so reloading the page or
@@ -16,13 +17,15 @@ import type { Node as PMNode } from "@tiptap/pm/model";
 import type { Transaction } from "@tiptap/pm/state";
 import { apiClient, ApiError } from "@/lib/api-client";
 import type { Correction, PossibleIssue, ReportedSuggestion } from "@/lib/api-types";
-import { languageOf, track } from "@/lib/analytics";
+import { languageOf, track, uuid } from "@/lib/analytics";
 import type { FeedbackTarget } from "@/lib/feedback";
 import { composeAnswer, createWebRulesUploader, EDITOR_FIELD_ID } from "@/lib/rulesUpload";
 import { countWords } from "@/lib/words";
 import type { IssueType, Severity } from "@/lib/writing-scores";
 import { filterAnswer, wordsInText } from "../../../../../shared/basic-check/dictionary";
 import type { BasicAnswer } from "../../../../../shared/basic-check/basic";
+import type { DeviceAi } from "@/lib/device-ai";
+import { DEVICE_MODEL } from "@/lib/device-ai/chrome-model";
 import { basicToStored } from "./basic-issues";
 import { highlightKey, type DrawnIssue } from "./highlights";
 
@@ -43,6 +46,16 @@ export interface ReviewIssue extends DrawnIssue {
 }
 
 export type ReviewStatus = "idle" | "waiting" | "checking";
+
+/**
+ * Why a check runs. "button": Check now, every changed paragraph. "pause": PAUSE_MS without typing, every
+ * changed paragraph, the one being typed in too (it was left out before, so a single paragraph without a
+ * final full stop never got its AI check while the user typed; the desktop app checks it). "leave" and
+ * "open": soon after moving to another paragraph or opening a document, the paragraph with the caret only
+ * once a sentence in it is finished (it may still be half typed).
+ */
+export type RunReason = "button" | "pause" | "leave" | "open";
+const REASON_RANK: Record<RunReason, number> = { open: 0, leave: 0, pause: 1, button: 2 };
 
 /**
  * Meta set on our own edits (accepting a suggestion). A paragraph the AI had checked stays checked
@@ -331,6 +344,7 @@ export interface ReviewOptions {
   onCharged: (words: number) => void;
   /** Called after a run that sent requests (to refresh the quota). */
   onRunFinished: () => void;
+  /** The AI check may run (false: the plan's words are used up). The instant rules run either way. */
   enabled: boolean;
   /** Check by itself while typing (the "Check while I type" preference). Check now always works. */
   auto: boolean;
@@ -343,6 +357,13 @@ export interface ReviewOptions {
    * a request's text are sent with it (`dictionary`), the instant check gets them all (on the device).
    */
   words?: readonly string[];
+  /**
+   * The on-device AI check (lib/device-ai, behind NEXT_PUBLIC_DEVICE_AI): English requests go to it first;
+   * it answers null when it cannot (no model, Tibetan, too long, an error) and the server is asked. Its
+   * checks use no words; what it was asked and answered is sent to the server for analytics (and
+   * training with consent). Absent: the server only, as before.
+   */
+  deviceAi?: DeviceAi | null;
 }
 
 /**
@@ -393,8 +414,8 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const persistTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const running = useRef(false);
-  /** A run was asked for while one was in flight: run again when it ends (true = forced). */
-  const rerun = useRef<boolean | null>(null);
+  /** A run was asked for while one was in flight: run again when it ends, for the strongest reason asked. */
+  const rerun = useRef<RunReason | null>(null);
   /** The plan's characters per request as last reported by the server (413 details.maxChars). */
   const serverMax = useRef<number | null>(null);
   const stopped = useRef(false);
@@ -478,12 +499,14 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
   }, [editor, issues, activeId]);
 
   const run = useCallback(
-    async (force: boolean) => {
+    async (reason: RunReason) => {
+      const force = reason === "button";
       if (!editor || !opts.current.enabled) return;
       if (running.current) {
         // Asked again while a check is in flight (Check now, or edits during the request): run once more
         // when it ends, so nothing typed meanwhile is left unchecked.
-        rerun.current = !!rerun.current || force;
+        const was = rerun.current;
+        rerun.current = was && REASON_RANK[was] >= REASON_RANK[reason] ? was : reason;
         return;
       }
       if (stopped.current && !force) return;
@@ -511,7 +534,7 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
           return false;
         }
         const inBlock = cursor > b.pos && cursor <= b.pos + b.node.nodeSize - 1;
-        return force || !inBlock || SENTENCE_END.test(text);
+        return force || reason === "pause" || !inBlock || SENTENCE_END.test(text);
       });
       setTooLong(skippedLong);
       if (restoredBlocks.length) {
@@ -537,7 +560,7 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
       track("check_requested", { trigger: force ? "button" : "auto", language: languageOf(allText), text_chars: allText.length });
       let sent = 0;
       let shown = 0;
-      /** Requests the AI answered, and requests answered by the server's rules (the AI was down). */
+      /** Requests the AI answered (on the server or this device), and requests answered by the server's rules (the AI was down). */
       let aiAnswered = 0;
       let fallbacks = 0;
       let backAt: string | null = null;
@@ -551,6 +574,17 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
           const batch = queue.shift()!;
           const text = batch.join(SEPARATOR);
           requests++;
+          // English on this device's model first (no words used); null: the server answers as before.
+          const device = opts.current.deviceAi;
+          const local = device && languageOf(text) === "en" ? await device.check(text).catch(() => null) : null;
+          if (local) {
+            const check = { requestId: uuid(), model: DEVICE_MODEL, provider: "device", language: "en" };
+            shown += applyResult(editor, batch, text, local.corrections, check, [], undefined, false, true);
+            aiAnswered++;
+            batch.forEach((t) => checked.current.add(t));
+            device!.record(text, local, reason);
+            continue;
+          }
           let result: Awaited<ReturnType<typeof apiClient.checkGrammar>>;
           try {
             // Whole paragraphs: when the AI is down the server may answer with its rules (fallback).
@@ -616,7 +650,7 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
         if (sent) opts.current.onRunFinished();
         const again = rerun.current;
         rerun.current = null;
-        if (again !== null) void runRef.current(again);
+        if (again) void runRef.current(again);
       }
     },
     // applyResult only uses refs and state setters, so it can't go stale.
@@ -627,7 +661,7 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
   runRef.current = run;
 
   /** Shows a request's suggestions; returns how many it put on screen. */
-  function applyResult(ed: Editor, batch: string[], text: string, corrections: Correction[], check: ReviewIssue["check"], possible: PossibleIssue[] = [], version?: string, rulesOnly = false): number {
+  function applyResult(ed: Editor, batch: string[], text: string, corrections: Correction[], check: ReviewIssue["check"], possible: PossibleIssue[] = [], version?: string, rulesOnly = false, untrimmed = false): number {
     // A possible issue is drawn like a correction whose replacement is its first option (or the text itself
     // when it is advice only); `alt` marks it and carries every option.
     const items: Array<Correction & { alt?: string[] }> = [
@@ -635,7 +669,8 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
       ...possible.map((p) => ({ error_type: p.error_type, original: p.original, replacement: p.options[0] ?? p.original, start_index: p.start_index, end_index: p.end_index, explanation: p.explanation, confidence: 0.5, alt: p.options })),
     ];
     // The API trims the text; its offsets are relative to the trimmed text.
-    const lead = text.length - text.trimStart().length;
+    // (`untrimmed`: the device model's offsets are relative to the text as it is.)
+    const lead = untrimmed ? 0 : text.length - text.trimStart().length;
     const starts: number[] = [];
     let acc = 0;
     for (const t of batch) {
@@ -705,22 +740,22 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
   // Schedule checks: after a pause in typing, and soon after leaving a paragraph.
   useEffect(() => {
     if (!editor) return;
-    const schedule = (ms: number) => {
+    const schedule = (ms: number, reason: RunReason) => {
       if (!opts.current.auto) return;
       if (timer.current) clearTimeout(timer.current);
       setStatus((s) => (s === "checking" ? s : "waiting"));
-      timer.current = setTimeout(() => run(false), ms);
+      timer.current = setTimeout(() => run(reason), ms);
     };
-    const onUpdate = () => schedule(PAUSE_MS);
+    const onUpdate = () => schedule(PAUSE_MS, "pause");
     const onSelection = () => {
       const $from = editor.state.selection.$from;
       const blockStart = $from.depth ? $from.before($from.depth) : 0;
-      if (lastBlock.current !== null && lastBlock.current !== blockStart) schedule(LEAVE_MS);
+      if (lastBlock.current !== null && lastBlock.current !== blockStart) schedule(LEAVE_MS, "leave");
       lastBlock.current = blockStart;
     };
     editor.on("update", onUpdate);
     editor.on("selectionUpdate", onSelection);
-    schedule(OPEN_MS);
+    schedule(OPEN_MS, "open");
     return () => {
       editor.off("update", onUpdate);
       editor.off("selectionUpdate", onSelection);
@@ -730,6 +765,7 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
 
   // The instant check: after a short pause, English and Tibetan grammar rules read each new or changed
   // paragraph on this device (no request, no words used). The AI check replaces them for the paragraph.
+  // It uses no words, so it goes on when the plan's words are used up (`enabled` stops the AI check only).
   useEffect(() => {
     if (!editor) return;
     const seq = basicSeq;
@@ -741,7 +777,7 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
       if (answer) uploader.current!.update(EDITOR_FIELD_ID, answer.original, answer);
     };
     const runBasic = async () => {
-      if (editor.isDestroyed || !opts.current.enabled || !opts.current.auto) return;
+      if (editor.isDestroyed || !opts.current.auto) return;
       const seq = ++basicSeq.current;
       const unseen = blocks(editor.state.doc).filter((b) => b.text.trim() && !checked.current.has(b.text) && !basicSeen.current.has(b.text));
       const texts = [...new Set(unseen.map((b) => b.text))];
@@ -799,7 +835,7 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
       timer = setTimeout(() => void runBasic(), BASIC_PAUSE_MS);
     };
     const warm = () => {
-      if (opts.current.enabled && opts.current.auto) void import("@/lib/basic-check").then((lib) => lib.warmUpBasicCheck(), () => undefined);
+      if (opts.current.auto) void import("@/lib/basic-check").then((lib) => lib.warmUpBasicCheck(), () => undefined);
     };
     editor.on("update", schedule);
     editor.on("focus", warm);
@@ -837,8 +873,12 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
   const lastUid = useRef(uid);
   useEffect(() => {
     if (lastUid.current === uid) return;
+    const previous = lastUid.current;
     lastUid.current = uid;
     uploader.current!.forget();
+    // Not when the page's first sign-in arrives (null -> user): the queue of this user's offline checks
+    // from an earlier visit must survive it (the queue never sends another account's items anyway).
+    if (previous !== null) opts.current.deviceAi?.forget();
     rulesRead.current.clear();
   }, [uid]);
 
@@ -944,7 +984,7 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
   const checkNow = useCallback(() => {
     stopped.current = false;
     if (timer.current) clearTimeout(timer.current);
-    run(true);
+    run("button");
   }, [run]);
 
   /** Forget what is shown (e.g. before opening another document); saved results stay. */

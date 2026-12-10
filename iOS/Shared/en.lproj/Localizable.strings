@@ -672,6 +672,24 @@
 /* Used in SettingsView.swift */
 "Autocorrect" = "Autocorrect";
 
+/* Settings › Writing: typing switch (K4) */
+"Backspace undoes autocorrect" = "Backspace undoes autocorrect";
+
+/* Settings › Writing: typing switch description */
+"Right after a fix, backspace puts back the word you typed." = "Right after a fix, backspace puts back the word you typed.";
+
+/* Settings › Writing: typing switch (K4) */
+"Double space adds a full stop" = "Double space adds a full stop";
+
+/* Settings › Writing: typing switch description */
+"English: two spaces after a word type “. ”." = "English: two spaces after a word type “. ”.";
+
+/* Settings › Writing: typing switch (K4) */
+"Capitalise the first word" = "Capitalise the first word";
+
+/* Settings › Writing: typing switch description */
+"English: start each sentence with a capital letter." = "English: start each sentence with a capital letter.";
+
 /* Used in SettingsView.swift */
 "Key sound" = "Key sound";
 
@@ -702,6 +720,24 @@
 /* Used in SettingsView.swift */
 "Keyboard height" = "Keyboard height";
 
+/* Settings: section header for key size (K2) */
+"Size" = "Size";
+
+/* Settings › Size: slider */
+"Height in landscape" = "Height in landscape";
+
+/* Settings › Size: slider */
+"Key text size" = "Key text size";
+
+/* Settings › Size: switch */
+"Borderless keys" = "Borderless keys";
+
+/* Settings › Size: switch description */
+"Letters without key outlines." = "Letters without key outlines.";
+
+/* VoiceOver label of the size preview */
+"Preview of one key row at this size" = "Preview of one key row at this size";
+
 /* Used in SettingsView.swift */
 "Key preview" = "Key preview";
 
@@ -711,8 +747,35 @@
 /* Used in SettingsView.swift */
 "Clipboard history" = "Clipboard history";
 
+/* Settings › Keyboard layout: clipboard keep time (K3) */
+"Keep copied items for" = "Keep copied items for";
+
+/* Clipboard keep time choice */
+"1 hour" = "1 hour";
+
+/* Clipboard keep time choice */
+"1 day" = "1 day";
+
+/* Clipboard keep time choice */
+"Until deleted" = "Until deleted";
+
+/* Warning under Until deleted */
+"Copied passwords and codes stay too, unless the app you copied from marks them private. Remove them yourself, or choose 1 hour." = "Copied passwords and codes stay too, unless the app you copied from marks them private. Remove them yourself, or choose 1 hour.";
+
+/* Settings › Keyboard layout: how many clips are kept (K3) */
+"Items kept" = "Items kept";
+
+/* Settings: delete every clip, pinned too */
+"Clear all" = "Clear all";
+
+/* Confirmation title for Clear all */
+"Clear the clipboard list?" = "Clear the clipboard list?";
+
+/* Confirmation text for Clear all */
+"Every copied item is removed from this iPhone, pinned items too." = "Every copied item is removed from this iPhone, pinned items too.";
+
 /* Used in SettingsView.swift */
-"Tap 📋 in the keyboard to paste something you copied. Items stay on this iPhone for an hour unless you pin them. Off clears the list." = "Tap 📋 in the keyboard to paste something you copied. Items stay on this iPhone for an hour unless you pin them. Off clears the list.";
+"Tap 📋 in the keyboard to paste something you copied. For a minute after you copy, the bar also offers it as a chip. Items stay on this iPhone only. Off clears the list." = "Tap 📋 in the keyboard to paste something you copied. For a minute after you copy, the bar also offers it as a chip. Items stay on this iPhone only. Off clears the list.";
 
 /* Used in SettingsView.swift */
 "Keyboard layout" = "Keyboard layout";
@@ -935,6 +998,9 @@
 /* Used in KeyboardPages.swift */
 "Recent" = "Recent";
 
+/* Emoji page: long-press strip of six skin tones (K6), VoiceOver name and action */
+"Skin tone" = "Skin tone";
+
 /* Used in KeyboardPages.swift */
 "Emoji you use show up here." = "Emoji you use show up here.";
 
@@ -973,6 +1039,12 @@
 
 /* Used in KeyboardPages.swift */
 "Copy text in any app and it shows up here for an hour. Pin an item to keep it." = "Copy text in any app and it shows up here for an hour. Pin an item to keep it.";
+
+/* Empty clipboard page, keep for 1 day */
+"Copy text in any app and it shows up here for a day. Pin an item to keep it." = "Copy text in any app and it shows up here for a day. Pin an item to keep it.";
+
+/* Empty clipboard page, keep until deleted */
+"Copy text in any app and it shows up here until you remove it." = "Copy text in any app and it shows up here until you remove it.";
 
 /* Used in KeyboardPages.swift */
 "Clipboard history is off, or Allow Full Access is off. Turn them on in Yigly Checker › Settings and in iOS Settings › Keyboards." = "Clipboard history is off, or Allow Full Access is off. Turn them on in Yigly Checker › Settings and in iOS Settings › Keyboards.";
@@ -1220,3 +1292,458 @@
 "Tap a tone to rewrite your text." = "Tap a tone to rewrite your text.";
 "Tap an assistant to run it on your text." = "Tap an assistant to run it on your text.";
 "My tones and My assistants are part of Premium." = "My tones and My assistants are part of Premium.";
+
+/* Settings › Keyboard theme (KeyboardThemeView; Android kb_theme_*). */
+"Keyboard theme" = "Keyboard theme";
+"Light or dark follows the phone and the app you type in." = "Light or dark follows the phone and the app you type in.";
+"The keyboard shows the new theme the next time it opens. Without Allow Full Access it stays on Paper." = "The keyboard shows the new theme the next time it opens. Without Allow Full Access it stays on Paper.";
+"Preview" = "Preview";
+"Paper" = "Paper";
+"Night" = "Night";
+"Snow" = "Snow";
+"Saffron" = "Saffron";
+"Maroon" = "Maroon";
+"Turquoise" = "Turquoise";
+"Juniper" = "Juniper";
+
+/* Settings › Keyboard theme › Use my photo (Premium; KeyboardThemeView; Android kb_photo_*). */
+"Use my photo" = "Use my photo";
+"A photo from your phone behind the keys. It is copied into Yigly on this iPhone and never uploaded." = "A photo from your phone behind the keys. It is copied into Yigly on this iPhone and never uploaded.";
+"Your own photo is part of Premium." = "Your own photo is part of Premium.";
+"Change photo" = "Change photo";
+"Remove photo" = "Remove photo";
+"Dimming" = "Dimming";
+"That photo could not be opened. Try another one." = "That photo could not be opened. Try another one.";
+
+/* Settings › AI buttons (A3): the keyboard's one-tap AI buttons. Tibetan from Android's values-bo (kb_ai_buttons_*); the last line is an AI draft 2026-12-09, needs native review. */
+"AI buttons" = "AI buttons";
+"Choose which actions sit in the keyboard’s suggestion bar, and their order. The same order leads the ✨ panel." = "Choose which actions sit in the keyboard’s suggestion bar, and their order. The same order leads the ✨ panel.";
+"In the bar" = "In the bar";
+"More actions" = "More actions";
+"No buttons: the bar shows only words. Tap ✨ for the assistant." = "No buttons: the bar shows only words. Tap ✨ for the assistant.";
+"Up to %lld fit in the bar. Remove one to add another." = "Up to %lld fit in the bar. Remove one to add another.";
+"Add %@" = "Add %@";
+"Move up" = "Move up";
+"Move down" = "Move down";
+"A button opens the ✨ panel on that action. Nothing is sent before you tap, and the buttons never show in password or private fields." = "A button opens the ✨ panel on that action. Nothing is sent before you tap, and the buttons never show in password or private fields.";
+
+/* Keyboard bar: ↶ after the ✨ panel changed the text, and the 🎤 hint (K7). Tibetan of the first two from Android's values-bo (kb_cd_undo_ai, kb_cd_voice); the hint is an AI draft 2026-12-09, needs native review. */
+"Undo the assistant’s change" = "Undo the assistant’s change";
+"Voice typing" = "Voice typing";
+"To dictate, tap 🎤 below the keyboard. No 🎤? Switch to the iPhone keyboard with 🌐." = "To dictate, tap 🎤 below the keyboard. No 🎤? Switch to the iPhone keyboard with 🌐.";
+
+/* Settings › Guides (GuidesView; YiglyCore Guides; Android g_*). */
+"Guides" = "Guides";
+"Short videos and how to try Yigly" = "Short videos and how to try Yigly";
+"Opens Home: type in the box with the Yigly keyboard, then tap ✨ to check it." = "Opens Home: type in the box with the Yigly keyboard, then tap ✨ to check it.";
+"Videos" = "Videos";
+"Video guides in English and Tibetan are on the way." = "Video guides in English and Tibetan are on the way.";
+"Yigly in two minutes" = "Yigly in two minutes";
+"Set up the Yigly keyboard" = "Set up the Yigly keyboard";
+"Fix a sentence" = "Fix a sentence";
+"Change the tone" = "Change the tone";
+"Type Tibetan with Wylie" = "Type Tibetan with Wylie";
+"Yigly on your computer" = "Yigly on your computer";
+
+
+/* ── Home and the in-app editor (F1) ── */
+
+/* Home usage row (HomeUsage) */
+"Unlimited words" = "Unlimited words";
+
+/* Home usage row: words left today, then the daily limit */
+"%1$@ of %2$@ words left today" = "%1$@ of %2$@ words left today";
+
+/* Home usage row: words used this month, then the monthly limit */
+"%1$@ of %2$@ words used this month" = "%1$@ of %2$@ words used this month";
+
+/* Home usage row: the Free plan's extra words */
+"Rewrite, Translate, Write: %1$@ of %2$@ words left today" = "Rewrite, Translate, Write: %1$@ of %2$@ words left today";
+
+/* Editor: the document was deleted */
+"This document doesn't exist any more." = "This document doesn't exist any more.";
+
+/* Editor: loading failed */
+"Couldn't open this document. Check your connection and try again." = "Couldn't open this document. Check your connection and try again.";
+
+/* Editor: saving failed */
+"Couldn't save. Your text is still here; try again." = "Couldn't save. Your text is still here; try again.";
+
+/* Home / documents: delete failed */
+"Couldn't delete the document. Try again." = "Couldn't delete the document. Try again.";
+
+/* Editor top bar */
+"Unsaved changes" = "Unsaved changes";
+
+/* Editor top bar */
+"Saved" = "Saved";
+
+/* Home quick action tile */
+"Check grammar" = "Check grammar";
+
+/* Home quick action tile */
+"Change tone" = "Change tone";
+
+/* ── Translate languages (F4) ── */
+
+/* Translate: language name (suggested languages) */
+"French" = "French";
+
+/* Translate: language name (suggested languages) */
+"Spanish" = "Spanish";
+
+
+/* ── In-app editor and its sheet (F1, F4) ── */
+
+/* Editor title for a new draft */
+"New draft" = "New draft";
+
+/* Editor back button (VoiceOver) */
+"Back" = "Back";
+
+/* Editor: save the document */
+"Save" = "Save";
+
+/* Editor: leaving with unsaved changes */
+"Save your changes?" = "Save your changes?";
+
+/* Editor: leaving with unsaved changes */
+"Save and leave" = "Save and leave";
+
+/* Editor: leaving with unsaved changes */
+"Discard" = "Discard";
+
+/* Editor: leaving with unsaved changes */
+"Keep editing" = "Keep editing";
+
+/* Editor: title field placeholder */
+"Title" = "Title";
+
+/* Editor: text placeholder */
+"Start writing…" = "Start writing…";
+
+/* Editor sheet: the document is empty */
+"Write something first." = "Write something first.";
+
+/* Editor sheet: translation failed */
+"Couldn't translate your text" = "Couldn't translate your text";
+
+/* Translate: swap button (VoiceOver) */
+"Swap languages" = "Swap languages";
+
+/* Translate: language picker title */
+"Translate from" = "Translate from";
+
+/* Translate: language picker section */
+"Suggested" = "Suggested";
+
+/* Translate: language picker section */
+"All languages" = "All languages";
+
+/* Translate: language picker, no match */
+"No languages found" = "No languages found";
+
+/* Translate: language picker search box */
+"Search languages" = "Search languages";
+
+/* ── Home: write box, tools, usage, drafts (F1) ── */
+
+/* Home: the write box (opens a new draft) */
+"Write or paste something…" = "Write or paste something…";
+
+/* Home: section header */
+"Recent drafts" = "Recent drafts";
+
+/* Home: no saved documents */
+"No drafts yet" = "No drafts yet";
+
+/* Home: no saved documents */
+"Write something above and your draft will show up here." = "Write something above and your draft will show up here.";
+
+/* Home: a draft without a title */
+"Untitled" = "Untitled";
+
+/* Home: when a draft was last edited, e.g. 2 hours ago */
+"Edited %@" = "Edited %@";
+
+/* Home: deleting a draft (its title) */
+"Are you sure you want to delete “%@”? This action cannot be undone." = "Are you sure you want to delete “%@”? This action cannot be undone.";
+
+/* Home tile lock (VoiceOver): Free extra words used up */
+"Locked for today" = "Locked for today";
+
+/* ── Sign-in header (F6) ── */
+
+/* Sign-in headline (same as Android) */
+"Write Tibetan with confidence" = "Write Tibetan with confidence";
+
+/* Sign-in subtitle (same as Android) */
+"Yigly checks spelling, grammar and tone in every app you type in." = "Yigly checks spelling, grammar and tone in every app you type in.";
+
+/* Sign-in preview card label */
+"Demo message" = "Demo message";
+
+/* Sign-in preview: the kind of mistake the pill found */
+"Punctuation" = "Punctuation";
+
+/* ── Premium price page (StoreKit) and invite card. Prices come from the App Store. Tibetan from Android #437/#440; needs a native speaker's review. ── */
+
+/* Price page title */
+"Premium" = "Premium";
+
+/* Price page heading */
+"Do more with Premium" = "Do more with Premium";
+
+/* Price page intro */
+"Free stays free. Premium adds more AI help, Humanize and a bigger dictionary, on every device you sign in to." = "Free stays free. Premium adds more AI help, Humanize and a bigger dictionary, on every device you sign in to.";
+
+/* Plan card */
+"Yearly" = "Yearly";
+
+/* Plan card */
+"Monthly" = "Monthly";
+
+/* After a yearly price */
+"a year" = "a year";
+
+/* After a monthly price */
+"a month" = "a month";
+
+/* Yearly card: the yearly price divided by 12 */
+"%@ a month, paid once a year" = "%@ a month, paid once a year";
+
+/* Yearly card: whole per cent saved against 12 monthly payments */
+"Save %lld%%" = "Save %lld%%";
+
+/* Introductory offer: intro price, how long */
+"%1$@ for the first %2$@" = "%1$@ for the first %2$@";
+
+/* Free trial: how long */
+"Free for the first %@" = "Free for the first %@";
+
+/* Length */
+"%lld day" = "%lld day";
+
+/* Length */
+"%lld days" = "%lld days";
+
+/* Length */
+"%lld week" = "%lld week";
+
+/* Length */
+"%lld weeks" = "%lld weeks";
+
+/* Length */
+"%lld month" = "%lld month";
+
+/* Length */
+"%lld months" = "%lld months";
+
+/* Length */
+"%lld year" = "%lld year";
+
+/* Length */
+"%lld years" = "%lld years";
+
+/* Billing line: full price, a month / a year */
+"You pay %1$@ today. It renews automatically at %1$@ %2$@ until you cancel. Cancel any time in your App Store subscriptions." = "You pay %1$@ today. It renews automatically at %1$@ %2$@ until you cancel. Cancel any time in your App Store subscriptions.";
+
+/* Billing line: intro price, how long, full price, a month / a year */
+"You pay %1$@ today. After the first %2$@ it renews automatically at %3$@ %4$@ until you cancel. Cancel any time in your App Store subscriptions." = "You pay %1$@ today. After the first %2$@ it renews automatically at %3$@ %4$@ until you cancel. Cancel any time in your App Store subscriptions.";
+
+/* Billing line: how long free, full price, a month / a year */
+"Free for the first %1$@, then %2$@ %3$@, renewing automatically until you cancel. Cancel in your App Store subscriptions before the free time ends and you pay nothing." = "Free for the first %1$@, then %2$@ %3$@, renewing automatically until you cancel. Cancel in your App Store subscriptions before the free time ends and you pay nothing.";
+
+/* Buy button: price, a month / a year */
+"Subscribe for %1$@ %2$@" = "Subscribe for %1$@ %2$@";
+
+/* Buy button with an intro price */
+"Subscribe for %@ today" = "Subscribe for %@ today";
+
+/* Buy button with a free trial */
+"Start free" = "Start free";
+
+/* Link under the buy button */
+"Terms" = "Terms";
+
+/* Link under the buy button: Apple's standard licence */
+"Terms of Use (EULA)" = "Terms of Use (EULA)";
+
+/* Link under the buy button */
+"Privacy" = "Privacy";
+
+/* Button */
+"Restore purchase" = "Restore purchase";
+
+/* Button: opens the App Store's subscriptions */
+"Manage subscription" = "Manage subscription";
+
+/* Price page, already Premium */
+"You have Premium" = "You have Premium";
+
+/* Price page, already Premium */
+"Premium is on for this account on every device you sign in to. To change or cancel a subscription bought in this app, open your App Store subscriptions." = "Premium is on for this account on every device you sign in to. To change or cancel a subscription bought in this app, open your App Store subscriptions.";
+
+/* No products from the App Store */
+"Purchases are not available right now. Check that you are signed in to the App Store on this iPhone, then try again." = "Purchases are not available right now. Check that you are signed in to the App Store on this iPhone, then try again.";
+
+/* Purchase message */
+"Premium is on. Thank you!" = "Premium is on. Thank you!";
+
+/* Purchase message */
+"Your Premium is back." = "Your Premium is back.";
+
+/* Purchase message */
+"No Premium purchase was found for the Apple ID on this iPhone." = "No Premium purchase was found for the Apple ID on this iPhone.";
+
+/* Purchase message */
+"Your payment is waiting. Premium turns on when the App Store confirms it." = "Your payment is waiting. Premium turns on when the App Store confirms it.";
+
+/* Purchase message */
+"This purchase belongs to another Yigly account. Sign in with that account to use it." = "This purchase belongs to another Yigly account. Sign in with that account to use it.";
+
+/* Purchase message */
+"We could not confirm your purchase yet. Your payment is safe. Tap Restore purchase in a minute." = "We could not confirm your purchase yet. Your payment is safe. Tap Restore purchase in a minute.";
+
+/* Purchase message */
+"The purchase did not go through. Please try again." = "The purchase did not go through. Please try again.";
+
+/* Purchase message */
+"Sign in to Yigly first, so Premium goes to your account." = "Sign in to Yigly first, so Premium goes to your account.";
+
+/* Feature row */
+"More AI writing help" = "More AI writing help";
+
+/* Feature row */
+"25,000 AI words every 5 hours" = "25,000 AI words every 5 hours";
+
+/* Feature sheet line */
+"Up to 25,000 AI words every 5 hours. Free has 5,000 words a day." = "Up to 25,000 AI words every 5 hours. Free has 5,000 words a day.";
+
+/* Feature sheet line */
+"Rewrite, Translate and Write are not held to Free's 200 words a day." = "Rewrite, Translate and Write are not held to Free's 200 words a day.";
+
+/* Feature sheet line */
+"Up to 5,000 characters in one check. Free has 500." = "Up to 5,000 characters in one check. Free has 500.";
+
+/* Feature sheet line */
+"Past 25,000 words in 5 hours, or 300,000 in a day, checks use the grammar rules until the time window moves on." = "Past 25,000 words in 5 hours, or 300,000 in a day, checks use the grammar rules until the time window moves on.";
+
+
+/* Feature row */
+"Make stiff text read naturally" = "Make stiff text read naturally";
+
+/* Feature sheet line */
+"Rewrites text so it reads naturally, as a person would write it." = "Rewrites text so it reads naturally, as a person would write it.";
+
+/* Feature sheet line */
+"Up to 3,000 characters at a time." = "Up to 3,000 characters at a time.";
+
+/* Feature sheet line */
+"In the app and the Yigly keyboard." = "In the app and the Yigly keyboard.";
+
+/* Feature row */
+"A bigger dictionary" = "A bigger dictionary";
+
+/* Feature row */
+"Keep up to 50,000 of your own words" = "Keep up to 50,000 of your own words";
+
+/* Feature sheet line */
+"Words in your dictionary are never marked as mistakes." = "Words in your dictionary are never marked as mistakes.";
+
+/* Feature sheet line */
+"Free keeps 100 words; Premium keeps 50,000." = "Free keeps 100 words; Premium keeps 50,000.";
+
+/* Feature sheet line */
+"Your dictionary is the same on every device you sign in to." = "Your dictionary is the same on every device you sign in to.";
+
+/* Invite card title */
+"Invite a friend" = "Invite a friend";
+
+/* Invite card: days each gets (one) */
+"When your friend signs up and verifies their email, you both get %lld day of Premium." = "When your friend signs up and verifies their email, you both get %lld day of Premium.";
+
+/* Invite card: days each gets */
+"When your friend signs up and verifies their email, you both get %lld days of Premium." = "When your friend signs up and verifies their email, you both get %lld days of Premium.";
+
+/* Invite card button */
+"Copy link" = "Copy link";
+
+/* Invite card, after Copy link */
+"Link copied" = "Link copied";
+
+/* Invite card button */
+"Share" = "Share";
+
+/* Shared invite text: link, invite code */
+"I use Yigly to check my writing. Get it here and we both get Premium days: %1$@ (invite code %2$@)" = "I use Yigly to check my writing. Get it here and we both get Premium days: %1$@ (invite code %2$@)";
+
+/* Invite card: friends joined (one), days earned */
+"%1$lld friend joined. You earned %2$lld days." = "%1$lld friend joined. You earned %2$lld days.";
+
+/* Invite card: friends joined, days earned */
+"%1$lld friends joined. You earned %2$lld days." = "%1$lld friends joined. You earned %2$lld days.";
+
+/* Invite card */
+"You have reached the invite limit. Thank you for sharing Yigly!" = "You have reached the invite limit. Thank you for sharing Yigly!";
+
+/* Invite card button */
+"Have an invite code?" = "Have an invite code?";
+
+/* Invite code field */
+"Invite code" = "Invite code";
+
+/* Invite answer (one day) */
+"Done. You and your friend both got %lld day of Premium." = "Done. You and your friend both got %lld day of Premium.";
+
+/* Invite answer */
+"Done. You and your friend both got %lld days of Premium." = "Done. You and your friend both got %lld days of Premium.";
+
+/* Invite answer */
+"An invite code has 8 letters and numbers. Check it and try again." = "An invite code has 8 letters and numbers. Check it and try again.";
+
+/* Invite answer */
+"This invite code was not found. Check it and try again." = "This invite code was not found. Check it and try again.";
+
+/* Invite answer */
+"This is your own invite code. Send it to a friend instead." = "This is your own invite code. Send it to a friend instead.";
+
+/* Invite answer */
+"You have already used an invite." = "You have already used an invite.";
+
+/* Invite answer */
+"Invites are for new accounts only." = "Invites are for new accounts only.";
+
+/* Invite answer */
+"An invite was already used on this phone." = "An invite was already used on this phone.";
+
+/* Invite answer */
+"Your friend has reached the invite limit for now. Try again tomorrow." = "Your friend has reached the invite limit for now. Try again tomorrow.";
+
+/* Invite answer */
+"Verify your email address first, then use the invite again." = "Verify your email address first, then use the invite again.";
+
+/* Invite answer */
+"This invite cannot be used." = "This invite cannot be used.";
+
+/* Invite answer */
+"Could not check the invite right now. Please try again in a minute." = "Could not check the invite right now. Please try again in a minute.";
+
+/* Billing line, intro paid every period: intro price, a month / a year, how long, full price, a month / a year */
+"You pay %1$@ %2$@ for the first %3$@, then %4$@ %5$@, renewing automatically until you cancel. Cancel any time in your App Store subscriptions." = "You pay %1$@ %2$@ for the first %3$@, then %4$@ %5$@, renewing automatically until you cancel. Cancel any time in your App Store subscriptions.";
+
+/* Plan card, intro paid every period: intro price, a month / a year, how long */
+"%1$@ %2$@ for the first %3$@" = "%1$@ %2$@ for the first %3$@";
+
+/* Account › Plan & usage: what Premium includes, plain text while the app sells nothing (no price, link or call to buy). */
+"Premium includes" = "Premium includes";
+"Up to 25,000 AI words every 5 hours" = "Up to 25,000 AI words every 5 hours";
+"Humanize, including My voice" = "Humanize, including My voice";
+"Up to 5,000 characters per check" = "Up to 5,000 characters per check";
+"Keep up to 50,000 of your own words in your dictionary" = "Keep up to 50,000 of your own words in your dictionary";
+
+/* New plans' meter: English words left, then Tibetan syllables left (each language has its own allowance) */
+"≈ %1$@ English words and %2$@ Tibetan syllables left" = "≈ %1$@ English words and %2$@ Tibetan syllables left";
+
+/* New plans' meter: English words left, then Tibetan syllables left (one allowance for both languages) */
+"≈ %1$@ English words or %2$@ Tibetan syllables left" = "≈ %1$@ English words or %2$@ Tibetan syllables left";

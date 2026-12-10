@@ -19,6 +19,8 @@ protocol KeyboardHost: AnyObject {
     func playHaptic()
     /// Opens the app on Settings, where the keyboard's options are (the bar's ⚙ button).
     func openSettings()
+    /// Opens the app on the Account tab, where the plan is (the assistant's Upgrade).
+    func openAccount()
     /// Text copied since the last call, or nil (nothing new, not text, or marked concealed by a
     /// password manager). Reading the pasteboard needs Full Access.
     func newlyCopiedText() -> String?
@@ -51,15 +53,37 @@ final class KeyboardModel: ObservableObject {
     @Published var showingClipboard = false { didSet { sizingChanged() } }
     @Published private(set) var clipboardItems: [ClipboardHistory.Item] = []
     @Published private(set) var recentEmoji: [String] = []
+    /// The remembered skin tone for hand and person emoji (K6).
+    @Published private(set) var skinTone: EmojiSkinTone = .default
     /// nil when clipboard history is off in the app or the keyboard has no Full Access.
     private(set) var clipboard: ClipboardHistory?
     /// The field is a password, code, card or other private field: the 📋 page shows no items,
     /// the pasteboard isn't read and nothing is pasted from the list (`FieldPrivacy.mayUseClipboard`).
     @Published private(set) var clipboardBlocked = false
+    /// How long the 📋 list keeps a clip (Settings), for the empty page's text.
+    @Published private(set) var clipboardKeep: ClipboardKeep = .hour
 
     // Display settings, re-read each time the keyboard appears (`applySettings`).
     @Published private(set) var numberRow = false { didSet { sizingChanged() } }
-    @Published private(set) var keyboardHeight: KeyboardHeight = .normal { didSet { sizingChanged() } }
+    /// Key height in percent, portrait and landscape (Settings › Size).
+    @Published private(set) var keyboardHeight = KeyboardHeight.defaultPercent { didSet { sizingChanged() } }
+    @Published private(set) var landscapeHeight = KeyboardHeight.defaultPercent { didSet { sizingChanged() } }
+    /// The screen is wider than tall; set by the view controller on layout.
+    @Published var landscape = false { didSet { if landscape != oldValue { sizingChanged() } } }
+    /// Key label size (1 = the default) and letter keys without a key shape.
+    @Published private(set) var keyTextScale: Double = 1
+    @Published private(set) var borderlessKeys = false
+    /// The one-tap AI buttons the user chose for the bar (K1), in order.
+    @Published private(set) var aiButtons: [AiAction] = AiBar.defaultButtons
+    /// What the current field allows, as of the last `refresh` (the bar hides the AI buttons in private fields).
+    @Published private(set) var privacy: FieldPrivacy = .normal
+    /// "Paste what you copied" (K5): the chip at the start of the bar, for a minute after a copy.
+    @Published private(set) var pasteChip: PasteOffer.Chip?
+    private let pasteOffer = PasteOffer()
+    private var pasteExpiryTask: Task<Void, Never>?
+    /// The 🎤 hint shows in the bar instead of the words (`VoiceHint`).
+    @Published private(set) var showingVoiceHint = false
+    private var voiceHintTask: Task<Void, Never>?
 
     /// Called with the new heights whenever they change (page, script, settings, ✨ panel), so the
     /// view controller resizes in the same pass as SwiftUI, not a frame later.
@@ -120,18 +144,115 @@ final class KeyboardModel: ObservableObject {
     /// Without Full Access iOS hides the App Group, so the defaults apply.
     func applySettings() {
         recentEmoji = settings.recentEmoji
+        skinTone = settings.emojiSkinTone
         if !settings.clipboardHistory {
-            // Off clears the list, as on Android.
+            // Off clears the list, as on Android, and the paste chip.
             ClipboardHistory.shared.clearAll()
             clipboard = nil
+            clearPasteChip()
         } else {
             clipboard = host?.hasFullAccess == true ? ClipboardHistory.shared : nil
-            _ = clipboard?.items  // deletes items older than an hour each time the keyboard appears
+            clipboard?.pruneExpired()  // deletes expired items each time the keyboard appears
         }
+        clipboardKeep = settings.clipboardKeep
         if showingClipboard { refreshClipboard() }
         numberRow = settings.numberRow
         keyboardHeight = settings.keyboardHeight
+        landscapeHeight = settings.landscapeHeight
+        keyTextScale = Double(settings.keyTextSize) / 100
+        borderlessKeys = settings.borderlessKeys
         press.previewVisible = settings.keyPreview
+        aiButtons = settings.aiBarButtons
+    }
+
+    /// The AI buttons to draw in the bar now: none in private fields or while a Wylie syllable is typed.
+    var shownAiButtons: [AiAction] {
+        AiBar.shown(aiButtons, privacy: privacy, typingWylie: !wylieBuffer.isEmpty)
+    }
+
+    /// An AI button in the bar: opens the ✨ panel on that tab. Nothing is read or sent before this tap.
+    func openAssistant(on action: AiAction) {
+        guard fieldPrivacy.maySend else { return }
+        showingEmoji = false
+        showingClipboard = false
+        // Before the panel shows, so its first frame is already that tab.
+        assistant.panelOpened(on: AssistantModel.Feature(action))
+        showingAssistant = true
+    }
+
+    // MARK: - Paste what you copied (K5)
+
+    /// The bar may look for copies at all: clipboard history on and Full Access (`clipboard` is set
+    /// only then). The field is checked separately (`mayOfferPasteHere`).
+    var offersPaste: Bool { clipboard != nil }
+
+    /// The current field may show the chip (never password, code, card or number fields).
+    var mayOfferPasteHere: Bool { fieldPrivacy.mayOfferPaste }
+
+    /// The view controller saw a copy and read it (see `PasteOffer.copied`). `copiedAt`: the
+    /// earliest it can have been copied (`CopyWatch`).
+    func copied(_ text: String, copiedAt: TimeInterval) {
+        guard offersPaste else { return }
+        pasteOffer.copied(text, sensitive: false, copiedAt: copiedAt, seenAsItHappened: false)
+        updatePasteChip()
+    }
+
+    /// A sensitive copy (concealed, or only a number): not read, and an earlier chip goes.
+    func copiedSensitive() {
+        pasteOffer.copied("", sensitive: true, copiedAt: nil, seenAsItHappened: false)
+        updatePasteChip()
+    }
+
+    /// The chip was tapped: its text is typed as is, and the chip goes.
+    func pasteFromChip() {
+        let text = pasteOffer.use(fieldPrivacy)
+        updatePasteChip()
+        guard let text else { return }
+        host?.playKeyFeedback()
+        engine.insertLiteral(text)
+        sync()
+    }
+
+    func clearPasteChip() {
+        pasteOffer.clear()
+        updatePasteChip()
+    }
+
+    private func updatePasteChip() {
+        pasteExpiryTask?.cancel()
+        let chip = pasteOffer.chip(fieldPrivacy)
+        if pasteChip != chip { pasteChip = chip }
+        guard let chip else { return }
+        let wait = max(0, chip.expiresAt - Date().timeIntervalSince1970) + 0.05
+        pasteExpiryTask = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000))
+            guard !Task.isCancelled else { return }
+            self?.updatePasteChip()
+        }
+    }
+
+    // MARK: - Voice (K7)
+
+    /// The bar's 🎤: iOS lets no keyboard start dictation, so it only says where the system 🎤 is.
+    var showsVoiceKey: Bool {
+        VoiceHint.showsKey(privacy: privacy, suggestionCount: suggestions.count, typingWylie: !wylieBuffer.isEmpty,
+                           otherPageShowing: showingAssistant || showingEmoji || showingClipboard)
+    }
+
+    func showVoiceHint() {
+        showingVoiceHint = true
+        voiceHintTask?.cancel()
+        voiceHintTask = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: UInt64(VoiceHint.seconds * 1_000_000_000))
+            guard !Task.isCancelled else { return }
+            self?.hideVoiceHint()
+        }
+    }
+
+    private func hideVoiceHint() {
+        voiceHintTask?.cancel()
+        voiceHintTask = nil
+        if showingVoiceHint { showingVoiceHint = false }
     }
 
     // MARK: - Layout
@@ -169,7 +290,7 @@ final class KeyboardModel: ObservableObject {
 
     /// The keyboard's heights for what is on screen now (same rules as Android, in YiglyCore).
     var sizing: KeyboardSizing {
-        KeyboardSizing(height: keyboardHeight, numberRow: numberRow, pageRows: rows.count,
+        KeyboardSizing(scale: Double(landscape ? landscapeHeight : keyboardHeight) / 100, numberRow: numberRow, pageRows: rows.count,
                        pageHasNumberRow: topRowIsNumberRow, letterPageRows: letterPageRows, body: content)
     }
 
@@ -255,8 +376,17 @@ final class KeyboardModel: ObservableObject {
         engine.insertLiteral(emoji)
         guard fieldPrivacy.mayRememberEmoji else { sync(); return }
         settings.useEmoji(emoji)
-        recentEmoji = Array(([emoji] + recentEmoji.filter { $0 != emoji }).prefix(KeyboardSettings.recentEmojiLimit))
+        recentEmoji = Array(([emoji] + recentEmoji.filter { !EmojiSkinTone.sameEmoji($0, emoji) })
+            .prefix(KeyboardSettings.recentEmojiLimit))
         sync()
+    }
+
+    /// A tone chosen from the long-press strip on `emoji`: remembered for every hand and person
+    /// emoji, and `emoji` is typed in it (as Android).
+    func chooseSkinTone(_ emoji: String, _ tone: EmojiSkinTone) {
+        skinTone = tone
+        settings.emojiSkinTone = tone
+        insertEmoji(EmojiSkinTone.apply(emoji, tone))
     }
 
     /// Opens or closes the clipboard page. Opening it picks up what was copied since last time:
@@ -318,6 +448,11 @@ final class KeyboardModel: ObservableObject {
         host?.openSettings()
     }
 
+    /// The assistant's Upgrade: the app's Account tab (never a website payment page).
+    func openAccount() {
+        host?.openAccount()
+    }
+
     func choose(_ suggestion: Suggestion) {
         engine.choose(suggestion)
         sync()
@@ -328,6 +463,9 @@ final class KeyboardModel: ObservableObject {
     func refresh() {
         let privacy = host?.fieldPrivacy ?? .normal
         engine.privacy = privacy
+        if self.privacy != privacy { self.privacy = privacy }
+        // Moving into a private field hides the paste chip; leaving it shows it again (within the minute).
+        updatePasteChip()
         if !privacy.maySend && showingAssistant {
             showingAssistant = false
             assistant.panelClosed()
@@ -339,6 +477,11 @@ final class KeyboardModel: ObservableObject {
         }
         engine.refresh()
         sync()
+    }
+
+    /// The ✨ panel's undo (K7) after every change the keyboard makes or sees.
+    private func undoChanged() {
+        assistant.refreshUndo()
     }
 
     /// After every change the keyboard makes or sees: "Check while typing" (off by default).
@@ -371,6 +514,8 @@ final class KeyboardModel: ObservableObject {
 
     private func sync() {
         typingChanged()
+        undoChanged()
+        hideVoiceHint()
         if script != engine.script {
             script = engine.script
             Analytics.shared.track(.writingLanguageSelected,

@@ -12,6 +12,7 @@ import { type AppBuildInfo, errorText, ipc, useDictionary, useSettings, useView 
 import { countLabel, isTibetanWord, problemText, searchWords } from "../lib/dictionary";
 import { buildDateLabel, type Locale, type MessageKey, translate, type UiLanguage, useT } from "../lib/i18n";
 import type { ResearchConsent } from "../lib/types";
+import { type Allowance, allowanceLeftText, allowanceShare, validAllowance } from "../lib/allowance";
 
 type Tab = "account" | "apps" | "dictionary" | "general";
 
@@ -94,6 +95,8 @@ export function SettingsWindow() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [words, setWords] = useState<Words | null>(null);
+  // The new plans' meter, only when the server sends it; otherwise the words-used line as before.
+  const [allowance, setAllowance] = useState<Allowance | null>(null);
   const [atLogin, setAtLogin] = useState<boolean | null>(null);
   const [plan, setPlan] = useState<string | null>(null);
   const [research, setResearch] = useState<ResearchConsent | null>(null);
@@ -130,6 +133,7 @@ export function SettingsWindow() {
   useEffect(() => {
     if (!signedIn) {
       setWords(null);
+      setAllowance(null);
       setPlan(null);
       setResearch(null);
       return;
@@ -141,8 +145,14 @@ export function SettingsWindow() {
       .catch(() => setResearch(null));
     ipc
       .quota()
-      .then((q) => setWords((q.words as Words) ?? null))
-      .catch(() => setWords(null));
+      .then((q) => {
+        setWords((q.words as Words) ?? null);
+        setAllowance(validAllowance(q.allowance));
+      })
+      .catch(() => {
+        setWords(null);
+        setAllowance(null);
+      });
     // Also brings back the name and email if the app only knew "you".
     ipc
       .account()
@@ -232,7 +242,14 @@ export function SettingsWindow() {
               {user?.email && user?.name ? <span className="muted"> · {user.email}</span> : null}
             </p>
             {planKey && <p className="muted">{t("set.plan", { plan: t(planKey) })}</p>}
-            {words && typeof words.used === "number" && (
+            {allowance ? (
+              <div className="allowance">
+                <span className="allowance-bar" aria-hidden="true">
+                  <i style={{ width: `${Math.round(allowanceShare(allowance) * 100)}%` }} />
+                </span>
+                <p className="muted">{allowanceLeftText(allowance, t.locale)}</p>
+              </div>
+            ) : words && typeof words.used === "number" && (
               <p className="muted">
                 {wordsUsedLabel(words.period, t.locale)}:{" "}
                 {words.limit ? t("set.usedOf", { used: t.num(words.used), limit: t.num(words.limit) }) : t.num(words.used)}

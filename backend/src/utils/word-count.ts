@@ -47,3 +47,12 @@ export function countWords(text: string): WordCount {
 export function billableWords(text: string): number {
   return countWords(text).billable;
 }
+
+/**
+ * Units for the new plans' allowance (docs/billing/PAYMENTS-PLAN.md §8.2): 1 non-Tibetan word = 1,
+ * 1 Tibetan syllable = TIBETAN_WORD_WEIGHT (3) × `tibetanWeight` (a server setting, domain/allowance.ts).
+ */
+export function countUnits(text: string, tibetanWeight: number): number {
+  const c = countWords(text);
+  return c.words + c.tibetanSyllables * TIBETAN_WORD_WEIGHT * tibetanWeight;
+}

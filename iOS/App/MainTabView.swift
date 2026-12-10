@@ -1,15 +1,17 @@
 import SwiftUI
 import YiglyCore
 
-/// Signed-in app: Home (keyboard setup), History, Account, Settings.
+/// Signed-in app: Home (writing, drafts, keyboard setup), History, Account, Settings.
 /// Same sections as the Android app's home, profile and settings screens.
 struct MainTabView: View {
     @EnvironmentObject private var session: SessionModel
     @EnvironmentObject private var router: AppRouter
+    /// StoreKit purchases for the price page; started only when `AppConfig.inAppPurchasesEnabled`.
+    @StateObject private var purchases = PurchaseManager()
 
     var body: some View {
         TabView(selection: $router.tab) {
-            HomeView()
+            HomeView(api: session.api)
                 .tabItem { Label("Home", systemImage: "keyboard") }
                 .tag(AppRouter.Tab.home)
             HistoryView()
@@ -22,8 +24,11 @@ struct MainTabView: View {
                 .tabItem { Label("Settings", systemImage: "gearshape") }
                 .tag(AppRouter.Tab.settings)
         }
-        // No App Store purchases until the server can verify them (AccountView): PurchaseManager
-        // is not started, so nothing is bought, listened for or sent to /billing/apple/verify.
+        .environmentObject(purchases)
+        // While AppConfig.inAppPurchasesEnabled is false, start() returns at once: nothing is
+        // bought, listened for or sent to /billing/apple/verify.
+        .task { purchases.start(api: session.api, userID: session.userID) }
+        .onDisappear { purchases.stop() }
     }
 }
 
@@ -37,6 +42,7 @@ final class AppRouter: ObservableObject {
     func open(_ link: AppDeepLink) {
         switch link {
         case .keyboardSettings: tab = .settings
+        case .account: tab = .account
         }
     }
 }

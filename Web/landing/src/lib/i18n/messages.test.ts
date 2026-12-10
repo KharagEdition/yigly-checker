@@ -79,6 +79,12 @@ const DIGIT_NAMES: Record<string, string[]> = {
   "desktop.requirements": ["Windows 10", "ཡང་ན་ 11", "64-bit"], // "Windows 10 or 11 (64-bit)"
   "desktop.verify": ["SHA-256"],
   "pricing.starter.sub": ["A4"],
+  "pricing.new.free.words": ["A4"],
+  "pricing.new.free.sub": ["A4"],
+  "pricing.new.starter.words": ["A4"],
+  "pricing.new.starter.sub": ["A4"],
+  "pricing.new.premium.words": ["A4"],
+  "pricing.new.premium.sub": ["A4"],
 };
 
 describe("Tibetan digits", () => {

@@ -1,0 +1,1 @@
+grammar-bo-012 B 100 60 90 85 | fixed final particle; needlessly reworded ཨ་ཕར to ཨ་ཕ་ལགས་ལ (added honorific)

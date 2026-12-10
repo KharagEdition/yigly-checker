@@ -1,0 +1,1 @@
+grammar-bo-179 C 100 50 90 70 | la-don fixed; needlessly changed གསོལ་ཚིགས་ཤིག to གསོལ་ཚིག་ཅིག, spelling altered

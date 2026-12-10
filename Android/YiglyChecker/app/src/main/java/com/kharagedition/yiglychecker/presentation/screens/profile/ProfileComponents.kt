@@ -256,6 +256,37 @@ fun StatCard(value: String, label: String, fractionLeft: Float?, caption: String
     }
 }
 
+/** The new plans' meter: one line of what is left and a bar filled to [fractionUsed]. */
+@Composable
+fun MeterCard(text: String, fractionUsed: Float, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(CardShape)
+            .background(bw.paper)
+            .border(1.dp, bw.line, CardShape)
+            .padding(16.dp)
+    ) {
+        Text(text, style = BodyStyle, color = bw.ink)
+        Box(
+            modifier = Modifier
+                .padding(top = 10.dp)
+                .fillMaxWidth()
+                .height(6.dp)
+                .clip(CircleShape)
+                .background(bw.line)
+        ) {
+            Box(
+                Modifier
+                    .fillMaxWidth(fractionUsed.coerceIn(0f, 1f))
+                    .height(6.dp)
+                    .clip(CircleShape)
+                    .background(bw.ink)
+            )
+        }
+    }
+}
+
 /** An outlined box that shows the chosen option and opens a menu. */
 @Composable
 fun SelectField(

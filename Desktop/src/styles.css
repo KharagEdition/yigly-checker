@@ -546,6 +546,34 @@ button:disabled {
   font-size: 18px;
 }
 
+/* The new plans' meter: one bar, filled to the fullest counter, with what is left under it. */
+.settings .allowance {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.settings .allowance p {
+  margin: 0;
+}
+
+.allowance-bar {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.allowance-bar > i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
 /* Text fields look like the language menu and are as tall as the buttons beside them. */
 .settings input:not([type="checkbox"]) {
   color: var(--fg);

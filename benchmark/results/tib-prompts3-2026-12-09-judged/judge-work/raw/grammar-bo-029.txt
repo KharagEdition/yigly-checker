@@ -1,0 +1,12 @@
+grammar-bo-562 A,B,D 85 100 100 88 | missed ergative ཁྱིམ་ཚང་རེ་རེས; other 6 fixed
+grammar-bo-562 C 85 75 100 80 | missed ཁྱིམ་ཚང་རེ་རེས; added doubtful ergative མི་མང་ཚོས before intransitive འཛོམས
+grammar-bo-564 D 100 75 95 90 | all fixed; rewrote correct ཚོས (cooked) as ཚོ་བཙོས, needless change
+grammar-bo-565 A,B,C,D 72 100 100 70 | missed spelling དགོངས་དག and ergative སྤུན་མཆེད་གཉིས་ཀྱིས; 6 of 8 fixed
+grammar-bo-567 A,B,C,D 80 100 100 85 | missed ergative ཕ་མ་ཚོས; other 4 fixed
+grammar-bo-570 B,C,D 85 100 100 88 | missed honorific གཟིམས for father's sleeping; other 6 fixed
+grammar-bo-572 B 100 60 90 75 | all fixed, but made writer's own action honorific (བྱེད to གནང), an introduced error
+grammar-bo-576 A,B,C,D 60 80 95 60 | missed honorifics ཕེབས and གསུངས; ཚོས་ཀྱང fixed only as ཚོ་ཡང; needless ཅེས to ཞེས
+grammar-bo-577 A,B 90 75 90 90 | all errors resolved, but replaced ཁེ་བཟང with ཁེ་ཕན instead of just adding tsheg
+grammar-bo-577 C,D 70 75 90 75 | missed ergative གསུམ་གྱིས; swapped ཁེ་བཟང for ཁེ་ཕན needlessly
+grammar-bo-579 A 80 95 100 85 | missed honorific གསུངས for doctor; added ergative ཁོ་མོས with ཟས, acceptable
+grammar-bo-579 C,D 80 100 100 85 | missed honorific གསུངས for doctor; other 4 fixed

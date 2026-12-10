@@ -152,6 +152,24 @@ export const MODEL_REGISTRY: Record<string, ModelInfo> = {
     // Tencent's own host is the only one the benchmark used.
     openrouter: { providerOrder: ['tencent/fp8'] },
   },
+
+  // ── Tibetan translation candidates (AI_TIBETAN_TRANSLATION_MODEL, off by default) ──────────────
+  // Translation only, reached through OpenRouter so thinking is off as in the benchmark (the app's direct Gemini
+  // client cannot switch it off). Scores and prices: docs/ai-models/LATENCY-AND-TRANSLATION-2026-12.md.
+
+  /** Candidate for Tibetan translation in both directions (benchmarks in the doc above). */
+  'google/gemini-3.1-flash-lite': {
+    id: 'google/gemini-3.1-flash-lite',
+    provider: 'openrouter',
+    tasks: ['translation'],
+    capability: 8,
+    speed: 8,
+    costEfficiency: 7,
+    // Google's own hosts only (standard tier, not flex: flex can queue).
+    openrouter: { providerOrder: ['google-ai-studio', 'google-vertex/global'] },
+  },
+  // Not gemini-3.5-flash-lite: it refuses requests with reasoning off ("Reasoning is mandatory", 2026-12-09),
+  // and the app always sends reasoning off.
 };
 
 /** Default model for each task (task-based routing).

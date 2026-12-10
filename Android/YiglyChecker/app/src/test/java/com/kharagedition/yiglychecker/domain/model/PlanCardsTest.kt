@@ -111,4 +111,29 @@ class PlanCardsTest {
         val over = planUsage(free.copy(usedWords = 6_000, remainingWords = -1_000))
         assertEquals(0, (over.cards[0] as PlanCard.WordsLeft).left)
     }
+
+    @Test
+    fun `the new plans meter replaces the word cards and keeps the rest`() {
+        val a = WordAllowance(shared = false, usedPercent = 25.0, englishWordsLeft = 3_800, tibetanSyllablesLeft = 600)
+        val u = planUsage(free.copy(allowance = a))
+        assertEquals(
+            listOf(
+                PlanCard.Allowance(a),
+                PlanCard.CharsPerCheck(500, nextPlan = Plan.STARTER, nextPlanChars = 2_000)
+            ),
+            u.cards
+        )
+        // Buttons are what they were without the meter.
+        assertEquals(planUsage(free).showUpgrade, u.showUpgrade)
+        assertEquals(planUsage(free).showCompare, u.showCompare)
+
+        val premium = planUsage(UserQuota(plan = Plan.PREMIUM, unlimited = true, allowance = a))
+        assertEquals(PlanCard.Allowance(a), premium.cards.first())
+        assertFalse(premium.cards.any { it is PlanCard.Unlimited })
+    }
+
+    @Test
+    fun `no meter card when the server sends no allowance`() {
+        assertFalse(planUsage(free).cards.any { it is PlanCard.Allowance })
+    }
 }

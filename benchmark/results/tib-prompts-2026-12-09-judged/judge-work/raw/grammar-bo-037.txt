@@ -1,0 +1,24 @@
+grammar-bo-721 B,D,E,G 85 100 100 85 | missed honorific ཁང་པ to གཟིམ་ཤག; other five fixed
+grammar-bo-721 C 100 45 90 65 | all fixed; needless ཡིན to རེད, བཤད to གསུངས, self-honorific ཕྱག་ལས for own work
+grammar-bo-721 F 100 80 100 90 | all fixed; needless བཤད to གསུངས for teachers
+grammar-bo-722 B,C,F 100 60 95 75 | all fixed; wrong honorific ཞབས for the young patient's leg
+grammar-bo-722 E 100 45 90 65 | all fixed; wrong honorific ཞབས and ཕེབས for patients
+grammar-bo-723 C 90 50 100 90 | clean control: needless but valid ཁར and སྤོས changes
+grammar-bo-723 F 30 15 75 35 | clean control: wrong honorifics added: self གཟིགས, ཕྱག, ཞབས for a horse
+grammar-bo-724 A,D 75 60 95 60 | malformed ཕྱག་པས instead of ཕྱག་གིས; wrong honorific གཟིགས for students
+grammar-bo-724 B 80 95 100 75 | malformed ཕྱག་པས instead of ཕྱག་གིས; rest fixed
+grammar-bo-724 C,E,G 75 100 100 85 | missed honorific ལག་པས to ཕྱག་གིས; rest fixed
+grammar-bo-724 F 75 60 95 70 | missed ཕྱག་གིས; wrong honorific གཟིགས for students
+grammar-bo-725 A,D 85 70 85 90 | fixed tsheg by swapping འགོ་འཛིན for different word འགོ་ཁྲིད
+grammar-bo-725 E,G 75 90 100 75 | misspelled འགོ་ཛིན, dropped འ; rest fixed
+grammar-bo-727 A,B,E,F,G 85 100 100 85 | missed missing ergative ཁོ་མོས; other six fixed
+grammar-bo-727 C 85 50 90 70 | missed ཁོ་མོས; needless ཕེབས for mother and roommates
+grammar-bo-727 D 85 40 90 65 | missed ཁོ་མོས; needless ཕེབས twice and བསྣམས for mother
+grammar-bo-728 D 100 70 100 80 | all fixed; ཆོས་བཤད to awkward ཆོས་གསུངས་གནང
+grammar-bo-729 D 100 80 100 95 | all fixed; needless བཤད to humble ཞུས, acceptable
+grammar-bo-730 E 100 85 100 95 | all fixed; needless གསུངས to གནང for singing, valid
+grammar-bo-731 A 80 70 95 75 | missed ངས; wrong honorific གསུངས for the nomad
+grammar-bo-731 C,D,E,F 80 100 100 85 | missed missing ergative ངས; rest fixed
+grammar-bo-732 A 65 15 75 40 | missed བགྲང; wrong honorifics སྐུ་གཟུགས for self, མཚན, ཞལ་ལག, གནང, ཕེབས for daughter
+grammar-bo-732 B,C,D,E,F,G 70 100 100 80 | missed spelling གྲང to བགྲང; other two fixed
+grammar-bo-733 A,B,C,D,E,F,G 90 95 100 85 | all fixed but honorific written ཕྱག་པས instead of ཕྱག་གིས

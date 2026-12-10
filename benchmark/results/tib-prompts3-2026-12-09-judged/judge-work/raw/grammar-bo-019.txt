@@ -1,0 +1,10 @@
+grammar-bo-365 A 100 80 95 95 | both fixed; needless བཤད to གསུངས; ངས to ང is acceptable with འགྲོ
+grammar-bo-365 D 100 70 90 90 | both fixed; needless honorifics བྱས to གནང and བཤད to གསུངས
+grammar-bo-367 A,D 100 95 100 95 | both fixed; extra ཤིང་གི to ཤིང་གིས, plausible instrumental
+grammar-bo-369 A,B,C 35 100 100 55 | only final particle fixed; both honorifics missed
+grammar-bo-369 D 100 50 80 65 | all fixed but made the friend's actions honorific (ཕེབས, གནང), new errors
+grammar-bo-370 A 50 100 100 70 | ང་ཚོས fixed; missed ཚང་མས
+grammar-bo-372 A 35 100 100 55 | only la-don fixed; missed both ergatives
+grammar-bo-372 B,C,D 65 100 100 75 | 2 of 3 fixed; missed ergative ངས
+grammar-bo-373 A,B 90 75 85 85 | both fixed but verb ending གི་རེད changed to ངེས
+grammar-bo-375 A,B,C,D 85 100 100 85 | 5 of 6 fixed; missed དེར to སྡེར

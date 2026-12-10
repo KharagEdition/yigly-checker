@@ -99,6 +99,14 @@ android {
 
         buildConfigField("String", "AMPLITUDE_API_KEY", "\"$amplitudeApiKey\"")
         buildConfigField("String", "BUILD_DATE", "\"$buildDate\"")
+        // Google Play Billing is merged dark (Tashi, 2026-12-09: no store payments for now; payments move
+        // to the website later). -PplayBillingEnabled=true builds with the price page and purchases on.
+        val playBillingEnabled = providers.gradleProperty("playBillingEnabled").map { it == "true" }.getOrElse(false)
+        buildConfigField("boolean", "PLAY_BILLING_ENABLED", playBillingEnabled.toString())
+        // Invite a friend (docs/billing/REFERRAL.md), also merged dark: -PreferralEnabled=true. The card lives
+        // on the price page, so it shows only when Play billing is on too.
+        val referralEnabled = providers.gradleProperty("referralEnabled").map { it == "true" }.getOrElse(false)
+        buildConfigField("boolean", "REFERRAL_ENABLED", referralEnabled.toString())
 
         vectorDrawables {
             useSupportLibrary = true
@@ -293,11 +301,17 @@ dependencies {
     // QuickJS (MIT) through quickjs-kt (Apache-2.0): runs the Tibetan rules bundle on the device.
     implementation(libs.quickjs.kt)
 
+    // Google Play Billing (Apache-2.0): the in-app price page for Premium.
+    implementation(libs.billing.ktx)
+    implementation(libs.installreferrer)
+
     // Unit testing
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
-    testImplementation("io.mockk:mockk:1.14.12")
+    testImplementation("io.mockk:mockk:1.14.13")
     testImplementation("com.google.truth:truth:1.4.5")
+    // OkHttp's test server (Apache-2.0), same version as okhttp: HTTP/2 dead-connection tests.
+    testImplementation("com.squareup.okhttp3:mockwebserver3:${libs.versions.okhttp.get()}")
 
 
 }

@@ -23,7 +23,7 @@ import dagger.hilt.android.AndroidEntryPoint
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
-    /** The floating assistant's "Upgrade" asks to land on the Account screen. */
+    /** "Upgrade" in the floating assistant or the keyboard asks to land on the price page. */
     private var openAccount by mutableStateOf(false)
 
     /** The keyboard's ⚙ asks to land on the keyboard settings. */
