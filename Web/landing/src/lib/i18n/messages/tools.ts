@@ -53,7 +53,6 @@ const en = {
   "try.openFullEditor": "Open the full editor for longer text and more tools.",
   "try.err.limit": "You have used today’s free checks. Sign in to keep going — the Free plan has a daily allowance.",
   "try.err.busy": "Free checks are busy today. Sign in to keep going — it’s free.",
-  "try.err.network": "Couldn't reach Yigly Checker. Check your connection and try again.",
   "try.err.generic": "Something went wrong. Please try again.",
 };
 
@@ -104,7 +103,6 @@ const bo: Record<keyof typeof en, string> = {
   "try.openFullEditor": "ཡི་གེ་རིང་བ་དང་ཡོ་ཆས་གཞན་ཆེད་རྩོམ་སྒྲིག་ཆ་ཚང་ཁ་ཕྱེ།",
   "try.err.limit": "དེ་རིང་གི་རིན་མེད་ཞིབ་བཤེར་བེད་སྤྱོད་ཟིན། མུ་མཐུད་པར་ནང་འཛུལ་གནང་། རིན་མེད་འཆར་གཞིར་ཉིན་རེའི་ཚད་ཡོད།",
   "try.err.busy": "དེ་རིང་རིན་མེད་ཞིབ་བཤེར་ལ་མི་མང་། མུ་མཐུད་པར་ནང་འཛུལ་གནང་། རིན་མེད་ཡིན།",
-  "try.err.network": "Yigly Checker ལ་འབྲེལ་བ་མ་ཐུབ། དྲ་རྒྱ་ལ་བརྟག་ནས་ཡང་བསྐྱར་ཚོད་ལྟ་གྱིས།",
   "try.err.generic": "ནོར་འཁྲུལ་ཞིག་བྱུང་། ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།",
 };
 
