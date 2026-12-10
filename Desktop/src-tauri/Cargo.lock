@@ -5350,10 +5350,12 @@ name = "yigly-desktop"
 version = "0.1.0"
 dependencies = [
  "async-trait",
+ "core-foundation 0.10.1",
  "env_logger",
  "keyring",
  "log",
  "objc2",
+ "objc2-app-kit",
  "objc2-foundation",
  "regex",
  "reqwest 0.12.28",
