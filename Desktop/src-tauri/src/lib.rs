@@ -1,6 +1,7 @@
 //! Yigly Desktop: a tray app that shows the Yigly pill beside the text field you are typing in,
 //! in any app. See docs/desktop/DESKTOP-DESIGN.md.
 
+mod accessibility;
 mod api;
 mod assistant;
 mod auth;
@@ -10,6 +11,8 @@ mod dictionary_store;
 mod hover;
 mod issue;
 mod offsets;
+#[cfg(target_os = "macos")]
+mod panel;
 mod placement;
 mod popup;
 mod privacy;
@@ -24,7 +27,9 @@ use std::sync::{Arc, Mutex};
 
 use serde_json::Value;
 use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem};
-use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
+use tauri::tray::TrayIconBuilder;
+#[cfg(not(target_os = "macos"))]
+use tauri::tray::{MouseButton, MouseButtonState, TrayIconEvent};
 use tauri::{AppHandle, Manager, State, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 use tauri_plugin_autostart::MacosLauncher;
 use tauri_plugin_opener::OpenerExt;
@@ -176,8 +181,19 @@ async fn accept_all(app: App<'_>) -> Result<(), String> {
             return if skip.is_empty() { Err("Nothing to change.".into()) } else { accept_all_result(0, skip.len(), Some(assistant::WriteFailure::Unwritable(vec![]))) };
         };
         let done = ids.len();
-        match app.write(applied, snapshot).await {
+        match app.write_some(applied, snapshot).await {
             Ok(_) => return accept_all_result(done, skip.len(), (!skip.is_empty()).then(|| assistant::WriteFailure::Unwritable(vec![]))),
+            Err(assistant::WriteFailure::Partly(went_in)) => {
+                // The field was read again: it holds exactly these fixes, each whole. They are
+                // accepted (one Undo step, nothing written again); the rest stay in the list.
+                let (kept, missed) = split_partly(&ids, &went_in, skip.len());
+                // Every other fix stays out, also one that overlaps a fix that did not go in.
+                let left: Vec<u32> = app.session.state().issues.iter().map(|i| i.id).filter(|id| !kept.contains(id)).collect();
+                if kept.is_empty() || app.session.accept_all_but(&left).is_none() {
+                    return Err(assistant::PARTIAL.into());
+                }
+                return accept_all_result(kept.len(), missed, Some(assistant::WriteFailure::Unwritable(vec![])));
+            }
             Err(assistant::WriteFailure::Unwritable(bad)) if skip.is_empty() && !bad.is_empty() => {
                 skip = bad.iter().filter_map(|&i| ids.get(i).copied()).collect();
                 if skip.is_empty() {
@@ -188,6 +204,15 @@ async fn accept_all(app: App<'_>) -> Result<(), String> {
         }
     }
     Err(text_access::UNWRITABLE.into())
+}
+
+/// For an Accept all the field took only in part (`went_in`: indexes into `ids`, the fix of each
+/// edit written): the fixes that went in, and how many did not (with the `skipped` ones left out
+/// before the write).
+fn split_partly(ids: &[u32], went_in: &[usize], skipped: usize) -> (Vec<u32>, usize) {
+    let kept: Vec<u32> = ids.iter().enumerate().filter(|(i, _)| went_in.contains(i)).map(|(_, id)| *id).collect();
+    let missed = ids.len() - kept.len() + skipped;
+    (kept, missed)
 }
 
 /// What "Accept all" says after `done` fixes went in and `skipped` did not.
@@ -411,9 +436,10 @@ fn copy_text(text: String) -> Result<(), String> {
     }
 }
 
+/// The card's "Check again" (and "Try again" after an error): a fresh check of the text now.
 #[tauri::command]
 fn recheck(app: App) {
-    app.session.check(session::TRIGGER_BUTTON);
+    app.session.recheck();
 }
 
 #[tauri::command]
@@ -564,11 +590,25 @@ struct AppInfo {
     version: &'static str,
     api_base_url: String,
     dev_signin: bool,
+    /// "windows", "macos" or "linux": the windows pick the macOS wording and Settings frame by it
+    /// (docs/design/MAC-PARITY.md §5 item 5).
+    os: &'static str,
+}
+
+/// The OS this build runs on, as the windows name it.
+fn os_name() -> &'static str {
+    if cfg!(target_os = "macos") {
+        "macos"
+    } else if cfg!(windows) {
+        "windows"
+    } else {
+        "linux"
+    }
 }
 
 #[tauri::command]
 fn app_info(app: App) -> AppInfo {
-    AppInfo { version: env!("CARGO_PKG_VERSION"), api_base_url: app.api.base_url().to_string(), dev_signin: config::dev_signin() }
+    AppInfo { version: env!("CARGO_PKG_VERSION"), api_base_url: app.api.base_url().to_string(), dev_signin: config::dev_signin(), os: os_name() }
 }
 
 /// The uid, email and name in a user object from the backend.
@@ -714,7 +754,7 @@ pub(crate) fn ensure_rules_window(handle: &AppHandle) {
 
 fn create_windows(app: &tauri::App) -> tauri::Result<()> {
     // Pill and card never take focus, so the app being written in keeps the caret.
-    WebviewWindowBuilder::new(app, PILL, WebviewUrl::App("index.html".into()))
+    let pill = WebviewWindowBuilder::new(app, PILL, WebviewUrl::App("index.html".into()))
         .title("Yigly")
         .inner_size(44.0, 44.0)
         // Without an explicit minimum, Windows keeps a window at least ~135 px wide: the see-through
@@ -728,9 +768,11 @@ fn create_windows(app: &tauri::App) -> tauri::Result<()> {
         .skip_taskbar(true)
         .focusable(false)
         .focused(false)
+        // macOS: the first click acts at once (Yigly is never the active app).
+        .accept_first_mouse(true)
         .visible(false)
         .build()?;
-    WebviewWindowBuilder::new(app, CARD, WebviewUrl::App("index.html".into()))
+    let card = WebviewWindowBuilder::new(app, CARD, WebviewUrl::App("index.html".into()))
         .title("Yigly suggestions")
         .inner_size(assistant::CARD_WIDTH, 360.0)
         .decorations(false)
@@ -741,6 +783,8 @@ fn create_windows(app: &tauri::App) -> tauri::Result<()> {
         .skip_taskbar(true)
         .focusable(false)
         .focused(false)
+        // macOS: the first click acts at once (Yigly is never the active app).
+        .accept_first_mouse(true)
         .visible(false)
         .build()?;
     // The underlines: laid over the field, see-through, and every click goes through to the app.
@@ -755,13 +799,15 @@ fn create_windows(app: &tauri::App) -> tauri::Result<()> {
         .skip_taskbar(true)
         .focusable(false)
         .focused(false)
+        // macOS: the first click acts at once (Yigly is never the active app).
+        .accept_first_mouse(true)
         .visible(false)
         .build()?;
     let _ = marks.set_ignore_cursor_events(true);
     // The instant check's window is made in setup (ensure_rules_window), off this thread.
     // Selection assist: the button at the end of a selection and its popup. Neither takes focus,
     // so the app keeps the keyboard and its selection (§1.2 rule 7).
-    WebviewWindowBuilder::new(app, SELECT_BUTTON, WebviewUrl::App("index.html".into()))
+    let select_button = WebviewWindowBuilder::new(app, SELECT_BUTTON, WebviewUrl::App("index.html".into()))
         .title("Yigly selection")
         .inner_size(assistant::SELECT_BUTTON_SIZE, assistant::SELECT_BUTTON_SIZE)
         .min_inner_size(assistant::SELECT_BUTTON_SIZE, assistant::SELECT_BUTTON_SIZE)
@@ -773,9 +819,11 @@ fn create_windows(app: &tauri::App) -> tauri::Result<()> {
         .skip_taskbar(true)
         .focusable(false)
         .focused(false)
+        // macOS: the first click acts at once (Yigly is never the active app).
+        .accept_first_mouse(true)
         .visible(false)
         .build()?;
-    WebviewWindowBuilder::new(app, SELECT_POPUP, WebviewUrl::App("index.html".into()))
+    let select_popup = WebviewWindowBuilder::new(app, SELECT_POPUP, WebviewUrl::App("index.html".into()))
         .title("Yigly for the selection")
         .inner_size(assistant::POPUP_WIDTH, 320.0)
         .decorations(false)
@@ -786,14 +834,29 @@ fn create_windows(app: &tauri::App) -> tauri::Result<()> {
         .skip_taskbar(true)
         .focusable(false)
         .focused(false)
+        // macOS: the first click acts at once (Yigly is never the active app).
+        .accept_first_mouse(true)
         .visible(false)
         .build()?;
+    // macOS: clicks on these never activate Yigly (panel.rs).
+    #[cfg(target_os = "macos")]
+    for w in [&pill, &card, &marks, &select_button, &select_popup] {
+        panel::make_non_activating(w);
+    }
+    #[cfg(not(target_os = "macos"))]
+    let _ = (&pill, &card, &select_button, &select_popup);
+    #[cfg(all(target_os = "macos", debug_assertions))]
+    panel_spike(&pill);
     let settings = WebviewWindowBuilder::new(app, SETTINGS, WebviewUrl::App("index.html".into()))
         .title("Yigly")
         .inner_size(520.0, 640.0)
         .min_inner_size(420.0, 480.0)
-        .visible(false)
-        .build()?;
+        .visible(false);
+    // macOS: native traffic lights over the page, which draws the title (the tab's name) and the
+    // tabs as a toolbar under them (MAC-PARITY D7, SettingsWindow.tsx). Windows keeps its frame.
+    #[cfg(target_os = "macos")]
+    let settings = settings.title_bar_style(tauri::TitleBarStyle::Overlay).hidden_title(true);
+    let settings = settings.build()?;
     let s = settings.clone();
     settings.on_window_event(move |event| {
         if let WindowEvent::CloseRequested { api, .. } = event {
@@ -804,35 +867,91 @@ fn create_windows(app: &tauri::App) -> tauri::Result<()> {
     Ok(())
 }
 
+/// Debug builds with `YIGLY_PANEL_SPIKE=1`: keeps the pill shown at a fixed spot (no field is
+/// needed), to check by hand that clicking it leaves the app being typed in active.
+#[cfg(all(target_os = "macos", debug_assertions))]
+fn panel_spike(pill: &tauri::WebviewWindow) {
+    if std::env::var("YIGLY_PANEL_SPIKE").as_deref() != Ok("1") {
+        return;
+    }
+    log::info!("panel spike: the pill stays at (400, 300)");
+    let pill = pill.clone();
+    std::thread::spawn(move || loop {
+        if !pill.is_visible().unwrap_or(true) {
+            let _ = pill.set_position(tauri::LogicalPosition::new(400.0, 300.0));
+            let _ = pill.show();
+        }
+        std::thread::sleep(std::time::Duration::from_millis(500));
+    });
+}
+
 fn create_tray(app: &tauri::App, assistant: Arc<Assistant>) -> tauri::Result<()> {
     let locale = ui_language::resolve(&assistant.settings.lock().unwrap().ui_language);
     let [open_label, pause_label, quit_label] = ui_language::tray_labels(locale);
-    let open = MenuItem::with_id(app, "open", open_label, true, None::<&str>)?;
+    // macOS shows the shortcuts of the app's own menu (⌘, Settings, ⌘Q Quit) beside the items.
+    let (open_key, quit_key) = if cfg!(target_os = "macos") { (Some("CmdOrCtrl+,"), Some("CmdOrCtrl+Q")) } else { (None, None) };
+    let open = MenuItem::with_id(app, "open", open_label, true, open_key)?;
     let paused = settings::paused(&assistant.settings.lock().unwrap());
     let pause = CheckMenuItem::with_id(app, "pause", pause_label, true, paused, None::<&str>)?;
     assistant.set_pause_item(pause.clone());
-    let quit = MenuItem::with_id(app, "quit", quit_label, true, None::<&str>)?;
-    ui_language::keep_tray_items(open.clone(), pause.clone(), quit.clone());
-    let menu = Menu::with_items(app, &[&open, &pause, &PredefinedMenuItem::separator(app)?, &quit])?;
-    TrayIconBuilder::with_id("yigly")
-        .icon(app.default_window_icon().cloned().expect("app icon"))
+    let quit = MenuItem::with_id(app, "quit", quit_label, true, quit_key)?;
+    let separator = PredefinedMenuItem::separator(app)?;
+    let separator2 = PredefinedMenuItem::separator(app)?;
+    // macOS: a click on a menu-bar icon opens its menu, so the menu starts with two grey status
+    // rows (on or paused, who is signed in) that Windows shows in Settings instead.
+    let status = if cfg!(target_os = "macos") {
+        Some([MenuItem::with_id(app, "status", "", false, None::<&str>)?, MenuItem::with_id(app, "user", "", false, None::<&str>)?])
+    } else {
+        None
+    };
+    let menu = match &status {
+        Some([state, user]) => Menu::with_items(app, &[state, user, &separator2, &open, &pause, &separator, &quit])?,
+        None => Menu::with_items(app, &[&open, &pause, &separator, &quit])?,
+    };
+    // macOS: while Accessibility access is missing, the menu starts with a row that opens the
+    // permission window, and a grey line saying why (added and removed as access changes).
+    #[cfg(target_os = "macos")]
+    {
+        let [allow, why] = accessibility::needs_access_labels(locale);
+        let rows = vec![
+            tauri::menu::MenuItemKind::MenuItem(MenuItem::with_id(app, "allow_access", allow, true, None::<&str>)?),
+            tauri::menu::MenuItemKind::MenuItem(MenuItem::with_id(app, "allow_access_why", why, false, None::<&str>)?),
+            tauri::menu::MenuItemKind::Predefined(PredefinedMenuItem::separator(app)?),
+        ];
+        accessibility::watch(menu.clone(), rows);
+    }
+    ui_language::keep_tray_items(open.clone(), pause.clone(), quit.clone(), status, locale);
+    let s = assistant.settings.lock().unwrap().clone();
+    let tray = TrayIconBuilder::with_id("yigly")
         .tooltip("Yigly")
         .menu(&menu)
-        .show_menu_on_left_click(false)
         .on_menu_event(move |handle, event| match event.id().as_ref() {
             "open" => show_settings(handle),
+            "allow_access" => accessibility::show_window(handle),
             // Toggles the setting itself; the check mark is then set from it (update_settings), so
             // tray and Settings never disagree.
             "pause" => assistant.update_settings(|s| s.enabled = !s.enabled),
             "quit" => handle.exit(0),
             _ => {}
-        })
+        });
+    #[cfg(target_os = "macos")]
+    let tray = tray
+        // A monochrome template image: macOS tints it for light and dark menu bars.
+        .icon(tauri::image::Image::from_bytes(include_bytes!("../icons/tray-template.png"))?)
+        .icon_as_template(true)
+        .show_menu_on_left_click(true);
+    #[cfg(not(target_os = "macos"))]
+    let tray = tray
+        .icon(app.default_window_icon().cloned().expect("app icon"))
+        // Windows: left-click opens Settings, right-click the menu.
+        .show_menu_on_left_click(false)
         .on_tray_icon_event(|tray, event| {
             if let TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, .. } = event {
                 show_settings(tray.app_handle());
             }
-        })
-        .build(app)?;
+        });
+    tray.build(app)?;
+    ui_language::set_tray_status(settings::paused(&s), settings::user_label(&s));
     Ok(())
 }
 
@@ -843,6 +962,10 @@ pub fn run() {
         .plugin(tauri_plugin_autostart::init(MacosLauncher::LaunchAgent, Some(vec![HIDDEN_ARG])))
         .plugin(tauri_plugin_opener::init())
         .setup(|app| {
+            // macOS: a menu-bar app, no Dock icon or app menu (Info.plist LSUIElement does the same
+            // for the bundled app before this runs).
+            #[cfg(target_os = "macos")]
+            app.set_activation_policy(tauri::ActivationPolicy::Accessory);
             let handle = app.handle().clone();
             let tokens = Arc::new(Mutex::new(Tokens { access: None, refresh: auth::load_refresh_token() }));
             let signed_out_handle = handle.clone();
@@ -906,7 +1029,11 @@ pub fn run() {
                     a.publish();
                 });
             }
-            if !hidden && !assistant.signed_in() {
+            // macOS: without Accessibility access nothing works, so that comes first (Settings
+            // follows once it is given); at login the menu bar's row asks instead.
+            if !hidden && !accessibility::trusted() {
+                accessibility::show_window(&handle);
+            } else if !hidden && !assistant.signed_in() {
                 show_settings(&handle);
             }
             Ok(())
@@ -969,7 +1096,11 @@ pub fn run() {
             selection_dismiss,
             selection_undo,
             set_popup_height,
-            set_close_selection_popup_on_outside_click
+            set_close_selection_popup_on_outside_click,
+            accessibility::accessibility_status,
+            accessibility::open_accessibility_settings,
+            accessibility::permission_done,
+            accessibility::permission_later
         ])
         .run(tauri::generate_context!())
         .expect("error while running Yigly");
@@ -977,7 +1108,17 @@ pub fn run() {
 
 #[cfg(test)]
 mod tests {
-    use super::{accept_all_result, assistant::WriteFailure, copy_ok, link_url, rewrite_ok, user_from, word_input, MAX_COPY_UNITS, MAX_REWRITE_CHARS};
+    use super::{accept_all_result, split_partly, assistant::WriteFailure, copy_ok, link_url, os_name, rewrite_ok, user_from, word_input, MAX_COPY_UNITS, MAX_REWRITE_CHARS};
+
+    #[test]
+    fn names_the_os_as_the_windows_expect() {
+        let os = os_name();
+        assert!(["windows", "macos", "linux"].contains(&os));
+        #[cfg(windows)]
+        assert_eq!(os, "windows");
+        #[cfg(target_os = "macos")]
+        assert_eq!(os, "macos");
+    }
 
     fn json(text: &str) -> serde_json::Value {
         serde_json::from_str(text).unwrap()
@@ -1058,6 +1199,16 @@ mod tests {
         assert!(!e.contains("Select"), "no selection is used, so don't ask for one: {e}");
         assert!(rewrite_ok(&"a".repeat(MAX_REWRITE_CHARS)).is_ok());
         assert!(rewrite_ok("   ").is_err());
+    }
+
+    #[test]
+    fn a_partly_taken_accept_all_keeps_exactly_the_fixes_that_went_in() {
+        // Edits for fixes 7, 5, 3 (back to front); the field took the first and the last.
+        assert_eq!(split_partly(&[7, 5, 3], &[0, 2], 0), (vec![7, 3], 1));
+        // Fixes skipped before the write count as not changed too.
+        assert_eq!(split_partly(&[7, 5], &[1], 1), (vec![5], 2));
+        assert_eq!(split_partly(&[7], &[], 0), (vec![], 1));
+        assert_eq!(accept_all_result(2, 1, Some(WriteFailure::Unwritable(vec![]))).unwrap_err(), "Fixed 2. 1 couldn't be changed here; they're still in the list.");
     }
 
     #[test]

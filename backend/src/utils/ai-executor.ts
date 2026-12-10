@@ -20,6 +20,7 @@ import type { UsageTrackingOptions } from '../providers/ai/usage-tracking.provid
 import logger from './logger';
 import { recordAiAnswer, recordAiFailure } from './ai-monitor';
 import { aiFailureMeta } from '../analytics/ai-failure-meta';
+import { requestTimings } from '../analytics/request-timings';
 
 /** Fallback model used when primary model fails */
 const FALLBACK_MODEL = 'gemini-2.5-flash-lite';
@@ -203,7 +204,10 @@ async function executeAiChain(options: AiExecutionOptions, chain: ChainStep[]): 
         usageOptions ? { ...usageOptions, task: usageOptions.task ?? (task as UsageTrackingOptions['task']) } : undefined,
       );
       const abort = new AbortController();
-      const rawResponse = await withAiTimeout(provider.invoke(messages, { signal: abort.signal }), attemptTimeoutMs, abort);
+      const callStart = Date.now();
+      const rawResponse = await withAiTimeout(provider.invoke(messages, { signal: abort.signal }), attemptTimeoutMs, abort)
+        .finally(() => requestTimings.aiCall(requestId, callStart));
+      const callMs = Date.now() - callStart;
       if (validate) {
         try {
           await validate(rawResponse);
@@ -239,6 +243,8 @@ async function executeAiChain(options: AiExecutionOptions, chain: ChainStep[]): 
         attempts: calls,
         fallbackUsed: result.fallbackUsed,
         lastResort: stepIndex === chain.length - 1 && providerName !== getProviderForModel(chain[0].model),
+        callMs,
+        elapsedMs: Date.now() - startTime,
       });
       onResult?.(result);
       return rawResponse;
@@ -393,9 +399,12 @@ export async function executeAiCall(
   let rawResponse: string;
   /** Set when the primary failed and FALLBACK_MODEL answered instead. */
   let usedFallback = false;
+  /** When the call that answered started (the fallback's, if it answered). */
+  let callStart = Date.now();
   try {
     const abort = new AbortController();
-    rawResponse = await withAiTimeout(provider.invoke(messages, { signal: abort.signal }), timeoutMs, abort);
+    rawResponse = await withAiTimeout(provider.invoke(messages, { signal: abort.signal }), timeoutMs, abort)
+      .finally(() => requestTimings.aiCall(requestId, callStart));
 
     // Log response preview
     const responsePreview = sanitizeMessageContent(rawResponse, 500);
@@ -452,7 +461,9 @@ export async function executeAiCall(
       try {
         const fallbackProvider = getAiProviderForModel(FALLBACK_MODEL);
         const fallbackAbort = new AbortController();
-        rawResponse = await withAiTimeout(fallbackProvider.invoke(messages, { signal: fallbackAbort.signal }), timeoutMs, fallbackAbort);
+        callStart = Date.now();
+        rawResponse = await withAiTimeout(fallbackProvider.invoke(messages, { signal: fallbackAbort.signal }), timeoutMs, fallbackAbort)
+          .finally(() => requestTimings.aiCall(requestId, callStart));
 
         usedFallback = true;
 
@@ -513,6 +524,8 @@ export async function executeAiCall(
     attempts: usedFallback ? 2 : 1,
     fallbackUsed: usedFallback,
     lastResort: usedFallback,
+    callMs: Date.now() - callStart,
+    elapsedMs,
   });
 
   onResult?.({ model: modelId, provider: providerName, attempts: 1, fallbackUsed: false });

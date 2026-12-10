@@ -127,10 +127,11 @@ check "with openai, the OpenAI key is passed and the Gemini key is not" \
   '[ "$(env_value OPENAI_API_KEY)" = fake-openai-key-value ] && ! has_env GEMINI_API_KEY'
 
 STATE="$WORK/escaped"; mkdir -p "$STATE"; export STATE
-OUT=$(GITHUB_ACTIONS=true bash -c "source <(sed -n '/^mask() {/,/^}/p' '$SCRIPT'); mask 'ESCLINEONE\\nESCLINETWO'")
+# eval "$(...)", not source <(...): process substitution into source needs bash 4 (macOS ships 3.2).
+OUT=$(GITHUB_ACTIONS=true bash -c "eval \"\$(sed -n '/^mask() {/,/^}/p' '$SCRIPT')\"; mask 'ESCLINEONE\\nESCLINETWO'")
 check "a key stored with escaped \\n is masked whole and per line" \
   'grep -qxF "::add-mask::ESCLINEONE" <<<"$OUT" && grep -qxF "::add-mask::ESCLINETWO" <<<"$OUT" && grep -qxF "::add-mask::ESCLINEONE\\nESCLINETWO" <<<"$OUT"' "$OUT"
-OUT=$(GITHUB_ACTIONS=false bash -c "source <(sed -n '/^mask() {/,/^}/p' '$SCRIPT'); mask 'LOCALSECRET'")
+OUT=$(GITHUB_ACTIONS=false bash -c "eval \"\$(sed -n '/^mask() {/,/^}/p' '$SCRIPT')\"; mask 'LOCALSECRET'")
 check "outside GitHub Actions nothing is printed (a mask command would echo the value)" '[ -z "$OUT" ]' "$OUT"
 
 echo "$PASS passed, $FAILN failed"

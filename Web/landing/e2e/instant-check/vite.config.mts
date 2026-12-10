@@ -6,8 +6,11 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { fileURLToPath } from "node:url";
+import { readFileSync } from "node:fs";
 
 const here = (p: string) => fileURLToPath(new URL(p, import.meta.url));
+/** The installed harper.js, as next.config.ts gives it to the site (lib/basic-check harperWasmUrl). */
+const harperVersion: string = JSON.parse(readFileSync(here("../../node_modules/harper.js/package.json"), "utf8")).version;
 
 export default defineConfig({
   root: here("."),
@@ -28,7 +31,7 @@ export default defineConfig({
     ],
   },
   define: {
-    "process.env": JSON.stringify({ NEXT_PUBLIC_API_BASE_URL: "http://127.0.0.1:4010", NODE_ENV: "development" }),
+    "process.env": JSON.stringify({ NEXT_PUBLIC_API_BASE_URL: "http://127.0.0.1:4010", NEXT_PUBLIC_HARPER_VERSION: harperVersion, NODE_ENV: "development" }),
   },
   css: { postcss: { plugins: [] } },
   server: { port: 5179, strictPort: true, fs: { allow: [here("../../../..")] } },

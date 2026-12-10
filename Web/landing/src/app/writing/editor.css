@@ -71,7 +71,20 @@
 .yg .yg-lang-toggle button[aria-pressed="true"] { color: var(--yg-paper); background: var(--yg-ink); }
 .yg-spacer { flex: 1; }
 .yg-plan { display: flex; align-items: center; gap: 8px; font-size: var(--ui-fs-sm); color: var(--yg-ink-2); text-decoration: none; padding: 4px 8px; border-radius: 8px; white-space: nowrap; }
-.yg-plan:hover { background: var(--yg-hover); }
+.yg-plan { border: 0; background: transparent; font: inherit; font-size: var(--ui-fs-sm); cursor: pointer; }
+.yg-plan:hover, .yg-plan[aria-expanded="true"] { background: var(--yg-hover); }
+.yg-usage { position: relative; min-width: 0; }
+.yg-pop.yg-usage-pop { width: 340px; max-width: calc(100vw - 32px); padding: 12px 14px; }
+.yg-usage-title { display: block; font-size: var(--ui-fs-sm); margin-bottom: 10px; }
+.yg-usage-pop .yg-stats { font-size: var(--ui-fs-sm); }
+.yg-usage-pop .yg-stats dd.out { color: var(--yg-red); }
+.yg-usage-pop .yg-hint { margin: 8px 0 0; }
+.yg-usage-cta { margin-top: 12px; text-decoration: none; }
+/* AI tools stopped (Free's daily AI words used up, or Premium's fair-use pause) */
+.yg-ainote { display: inline-flex; align-items: center; gap: 8px; min-width: 0; font-size: var(--ui-fs-sm); color: var(--yg-ink-2); border: 1px solid var(--yg-line); border-radius: 999px; padding: 3px 4px 3px 10px; }
+.yg-ainote.paused { padding-right: 10px; }
+.yg-ainote .txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.yg-ainote-cta { flex: none; font-weight: 600; color: var(--yg-paper); background: var(--yg-ink); border-radius: 999px; padding: 2px 10px; text-decoration: none; }
 .yg-meter { width: 72px; height: 4px; border-radius: 2px; background: var(--yg-line); overflow: hidden; }
 .yg-meter i { display: block; height: 100%; background: var(--yg-ink-2); }
 .yg-meter.low i { background: var(--yg-red); }
@@ -209,10 +222,15 @@
   .yg.sheet-open .yg-dock { bottom: calc(48dvh + 12px); }
   .yg-title { width: 120px; }
   .yg-saved, .yg-meter { display: none; }
+  .yg-ainote .txt { max-width: 180px; }
 }
 @media (max-width: 560px) {
   .yg-dock .hide-sm { display: none; }
   .yg-plan .txt { display: none; }
+  .yg-ainote { flex: none; padding: 3px; border: 0; }
+  .yg-ainote .txt { display: none; }
+  .yg-ainote.paused { display: none; }
+  .yg-pop.yg-usage-pop { position: fixed; top: 52px; left: 16px; right: 16px; width: auto; max-width: none; }
 }
 
 /* small outlined buttons (Check now, Accept all) */

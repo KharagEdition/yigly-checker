@@ -67,9 +67,11 @@ Open `Android/YiglyChecker` in Android Studio (JDK 17+, Android SDK; minSdk 26).
 
 ## Deployment
 
-- **API:** each push to `main` that touches `backend/` runs typecheck, lint and unit tests, then builds a Docker image and deploys it to **DigitalOcean App Platform** (`.github/workflows/deploy-backend.yml`). Pull requests get the checks only.
-- **Web:** Netlify builds `Web/landing` (`netlify.toml`).
-- **Android:** built and released from Android Studio.
+- **How it ships:** work merges into `develop`; the `develop → main` pull request runs the checks once; a push to `main` runs the **Release** workflow (`.github/workflows/release.yml`), which ships each area that changed. See [`.github/README.md`](.github/README.md).
+- **API:** a Docker image on **Heroku** (`yiglychecker-api`).
+- **Web:** `Web/landing` on Netlify.
+- **Android:** a signed bundle to the Play internal track, version numbered automatically; promoted to alpha, beta or production by hand from the same workflow.
+- **iOS:** Xcode Cloud to TestFlight ([`docs/engineering/IOS-RELEASE.md`](docs/engineering/IOS-RELEASE.md)).
 
 ## Privacy
 
