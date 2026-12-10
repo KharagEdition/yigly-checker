@@ -45,6 +45,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -73,7 +74,12 @@ import com.kharagedition.yiglychecker.keyboard.core.KeyboardSizing
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardTokens
 import com.kharagedition.yiglychecker.keyboard.core.KeyTextSize
 import com.kharagedition.yiglychecker.keyboard.core.TypingEngine
+import com.kharagedition.yiglychecker.keyboard.core.KeySoundKind
+import com.kharagedition.yiglychecker.keyboard.core.LandscapeLayout
+import com.kharagedition.yiglychecker.keyboard.layout.SplitLayout
+import com.kharagedition.yiglychecker.keyboard.core.KeySoundStyle
 import com.kharagedition.yiglychecker.keyboard.ime.KeyboardEngines
+import com.kharagedition.yiglychecker.keyboard.ime.KeySoundPlayer
 import com.kharagedition.yiglychecker.keyboard.ime.labelRes
 import com.kharagedition.yiglychecker.keyboard.ime.isYiglyKeyboardEnabled
 import com.kharagedition.yiglychecker.keyboard.ime.isYiglyKeyboardSelected
@@ -102,8 +108,17 @@ fun KeyboardSetupScreen(onBackClick: () -> Unit, onThemeClick: () -> Unit = {}) 
     var doubleSpace by remember { mutableStateOf(settings.doubleSpacePeriod) }
     var autoCapitalize by remember { mutableStateOf(settings.autoCapitalize) }
     var sound by remember { mutableStateOf(settings.keySound) }
+    var soundStyle by remember { mutableStateOf(settings.keySoundStyle) }
+    // The picker's preview: the same player and samples as the keyboard, released with this screen.
+    val soundPlayer = remember { KeySoundPlayer(context) }
+    DisposableEffect(Unit) { onDispose { soundPlayer.release() } }
+    val previewSound = { style: KeySoundStyle ->
+        soundPlayer.prepare(listOf(style))
+        soundPlayer.play(style, KeySoundKind.KEY)
+    }
     var haptics by remember { mutableStateOf(settings.haptics) }
     var numberRow by remember { mutableStateOf(settings.numberRow) }
+    var landscapeLayout by remember { mutableStateOf(settings.landscapeLayout) }
     var height by remember { mutableStateOf(settings.keyboardHeight) }
     var landscapeHeight by remember { mutableStateOf(settings.landscapeHeight) }
     var keyText by remember { mutableStateOf(settings.keyTextSize) }
@@ -243,7 +258,27 @@ fun KeyboardSetupScreen(onBackClick: () -> Unit, onThemeClick: () -> Unit = {}) 
                         choosingAiButtons = true
                     }
                     Divider()
-                    SwitchRow(stringResource(R.string.kb_setting_sound), null, sound) { sound = it; settings.keySound = it }
+                    SwitchRow(stringResource(R.string.kb_setting_sound), null, sound) {
+                        sound = it; settings.keySound = it
+                        // Turning it on plays the chosen sound, so the switch answers at once.
+                        if (it) previewSound(soundStyle)
+                    }
+                    if (sound) {
+                        ChipRow(stringResource(R.string.kb_setting_sound_style)) {
+                            for ((value, label) in listOf(
+                                KeySoundStyle.SOFT to R.string.kb_sound_soft,
+                                KeySoundStyle.TYPEWRITER to R.string.kb_sound_typewriter,
+                                KeySoundStyle.POP to R.string.kb_sound_pop
+                            )) {
+                                ScriptChip(stringResource(label), soundStyle == value) {
+                                    soundStyle = value; settings.keySoundStyle = value
+                                    previewSound(value)
+                                }
+                            }
+                        }
+                        Text(stringResource(R.string.kb_setting_sound_note), style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp))
+                    }
                     Divider()
                     SwitchRow(stringResource(R.string.kb_setting_haptics), null, haptics) { haptics = it; settings.haptics = it }
                 }
@@ -271,6 +306,21 @@ fun KeyboardSetupScreen(onBackClick: () -> Unit, onThemeClick: () -> Unit = {}) 
             item {
                 Card {
                     ValueRow(stringResource(R.string.kb_setting_theme), stringResource(colorTheme.labelRes), onThemeClick)
+                    Divider()
+                    ChipRow(stringResource(R.string.kb_setting_landscape_layout)) {
+                        for ((value, label) in listOf(
+                            LandscapeLayout.FULL to R.string.kb_landscape_full,
+                            LandscapeLayout.SPLIT to R.string.kb_landscape_split,
+                            LandscapeLayout.SPLIT_NUMBERS to R.string.kb_landscape_split_numbers
+                        )) {
+                            ScriptChip(stringResource(label), landscapeLayout == value) {
+                                landscapeLayout = value; settings.landscapeLayout = value
+                            }
+                        }
+                    }
+                    LandscapePreview(landscapeLayout, colorTheme.tokens(MaterialTheme.colorScheme.background.luminance() < 0.5f))
+                    Text(stringResource(R.string.kb_setting_landscape_layout_desc), style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp))
                     Divider()
                     SwitchRow(stringResource(R.string.kb_setting_number_row), stringResource(R.string.kb_setting_number_row_desc), numberRow) {
                         numberRow = it; settings.numberRow = it
@@ -364,6 +414,44 @@ private fun SizePreview(heightPercent: Int, textPercent: Int, borderless: Boolea
             ) {
                 Text(label, fontSize = (20f * textPercent / 100f).sp, color = Color(tokens.keyText), maxLines = 1)
             }
+        }
+    }
+}
+
+/**
+ * A small picture of the keyboard in landscape for the chosen layout: the keys across the whole
+ * width, in two halves with an empty middle, or in two halves with a number pad between them.
+ * Blocks only (no letters), in the chosen colour theme's tokens.
+ */
+@Composable
+private fun LandscapePreview(layout: LandscapeLayout, tokens: KeyboardTokens) {
+    val description = stringResource(R.string.kb_landscape_preview_cd)
+    @Composable
+    fun block(keys: List<Int>, modifier: Modifier) {
+        Column(modifier.fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            for (count in keys) {
+                Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                    repeat(count) {
+                        Box(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(3.dp)).background(Color(tokens.key)))
+                    }
+                }
+            }
+        }
+    }
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 10.dp).height(64.dp)
+            .clip(RoundedCornerShape(8.dp)).background(Color(tokens.ground)).padding(5.dp)
+            .semantics { contentDescription = description },
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        if (layout == LandscapeLayout.FULL) {
+            block(listOf(10, 9, 9, 5), Modifier.weight(1f))
+        } else {
+            // The shares the keyboard itself uses.
+            block(listOf(5, 5, 5, 4), Modifier.weight(SplitLayout.HALF_SHARE))
+            if (layout == LandscapeLayout.SPLIT_NUMBERS) block(listOf(3, 3, 3, 3), Modifier.weight(SplitLayout.GAP_SHARE))
+            else Spacer(Modifier.weight(SplitLayout.GAP_SHARE))
+            block(listOf(5, 4, 4, 3), Modifier.weight(SplitLayout.HALF_SHARE))
         }
     }
 }

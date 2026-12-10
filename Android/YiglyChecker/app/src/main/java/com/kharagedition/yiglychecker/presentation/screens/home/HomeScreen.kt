@@ -77,7 +77,11 @@ import com.kharagedition.yiglychecker.ui.theme.extra
 import com.kharagedition.yiglychecker.ui.theme.hasTibetan
 import com.kharagedition.yiglychecker.keyboard.ime.isYiglyKeyboardEnabled
 import com.kharagedition.yiglychecker.presentation.screens.keyboard.KeyboardHomeCard
+import com.kharagedition.yiglychecker.presentation.components.AccessibilityConsentDialog
+import com.kharagedition.yiglychecker.presentation.components.PopupAccessCard
+import com.kharagedition.yiglychecker.presentation.components.PopupAccessTap
 import com.kharagedition.yiglychecker.utils.isAccessibilityServiceEnabled
+import com.kharagedition.yiglychecker.utils.openYiglyAccessibilitySettings
 
 /** Which tool a quick action opens in the editor. */
 enum class QuickTool(val argument: String) { CHECK("check"), TONE("tone"), TRANSLATE("translate"), HUMANIZE("humanize") }
@@ -124,6 +128,17 @@ fun HomeScreen(
     }
 
     var pendingDelete by remember { mutableStateOf<Document?>(null) }
+    // The pop-up card, tapped while the pop-up is off: Play's disclosure before the phone's settings.
+    var showPopupConsent by remember { mutableStateOf(false) }
+    if (showPopupConsent) {
+        AccessibilityConsentDialog(
+            onDismiss = { showPopupConsent = false },
+            onConfirm = {
+                showPopupConsent = false
+                openYiglyAccessibilitySettings(context)
+            }
+        )
+    }
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         LazyColumn(
@@ -156,6 +171,20 @@ fun HomeScreen(
             }
 
             item { Reveal(1) { KeyboardHomeCard(enabled = keyboardOn, onClick = onKeyboardClick) } }
+
+            item {
+                Reveal(1) {
+                    PopupAccessCard(
+                        enabled = accessibilityOn,
+                        onClick = {
+                            when (PopupAccessTap.whenPopupIs(accessibilityOn)) {
+                                PopupAccessTap.ASK_CONSENT -> showPopupConsent = true
+                                PopupAccessTap.OPEN_SETTINGS -> openYiglyAccessibilitySettings(context)
+                            }
+                        }
+                    )
+                }
+            }
 
             item {
                 Reveal(2) {

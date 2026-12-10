@@ -41,6 +41,8 @@ class LayoutFixtureTest {
                     KeyAction.SwitchScript -> o.addProperty("action", "switchScript")
                     KeyAction.ToggleWylie -> o.addProperty("action", "toggleWylie")
                     KeyAction.Subjoin -> o.addProperty("action", "subjoin")
+                    // Only on the number pad (number-pad.json, NumberPadTest); no page here has it.
+                    KeyAction.ToggleDigits -> o.addProperty("action", "toggleDigits")
                 }
                 o.addProperty("width", key.width)
                 o.addProperty("style", key.style.name.lowercase())

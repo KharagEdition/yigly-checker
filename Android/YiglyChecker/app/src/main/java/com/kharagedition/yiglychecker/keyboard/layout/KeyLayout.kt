@@ -6,7 +6,8 @@ import com.kharagedition.yiglychecker.keyboard.core.KeyboardPage
 // Port of iOS/Keyboard/Layout/KeyLayout.swift and TibetanLayout.swift. The shared fixture
 // shared/keyboard-fixtures/layout.json is generated from these rows and checked on both platforms.
 
-enum class KeyStyle { CHARACTER, FUNCTION, PRIMARY }
+/** SPACER: an empty slot of the number pad ([NumberPadLayout]); nothing is drawn and nothing can be pressed. */
+enum class KeyStyle { CHARACTER, FUNCTION, PRIMARY, SPACER }
 
 /** One key: what it shows, what it does, and its width in units (a full row is 10 units). */
 data class KeySpec(
