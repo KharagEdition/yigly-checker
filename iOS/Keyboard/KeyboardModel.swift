@@ -86,8 +86,9 @@ final class KeyboardModel: ObservableObject {
     private var pasteExpiryTask: Task<Void, Never>?
     /// The field asks for a number pad (`NumberPad`): the pad shows instead of the bar and the keys.
     @Published private(set) var numberPad: NumberPad.Kind?
-    /// The pad's 123 ⇄ ༡༢༣ key was switched to Tibetan digits. Back to 1 2 3 for the next field.
-    @Published private(set) var padDigitsTibetan = false
+    /// The pad's 123 ⇄ ༡༢༣ key was tapped: the other digits than the keyboard's default language
+    /// gives. Back to the default for the next field.
+    @Published private(set) var padDigitsToggled = false
     private var lastKeyboardType: Int?
     /// The 🎤 hint shows in the bar instead of the words (`VoiceHint`).
     @Published private(set) var showingVoiceHint = false
@@ -275,7 +276,7 @@ final class KeyboardModel: ObservableObject {
         let pad = NumberPad.kind(keyboardType: type)
         if numberPad != pad {
             numberPad = pad
-            padDigitsTibetan = false
+            padDigitsToggled = false
             if pad != nil {
                 // The pad replaces the bar and every page: nothing of them stays open behind it.
                 if showingAssistant {
@@ -297,26 +298,29 @@ final class KeyboardModel: ObservableObject {
         }
     }
 
-    /// The keyboard hid: the next number field opens on 1 2 3 again.
+    /// The keyboard hid: the next number field opens on the default digits again.
     func numberPadHidden() {
-        if padDigitsTibetan { padDigitsTibetan = false }
+        if padDigitsToggled { padDigitsToggled = false }
     }
 
-    /// The 123 ⇄ ༡༢༣ key shows: Tibetan keyboard, and a field that does not need ASCII digits.
-    var padOffersTibetanDigits: Bool {
+    /// The 123 ⇄ ༡༢༣ key shows: a number or decimal field that does not need ASCII digits.
+    var padShowsDigitToggle: Bool {
         guard let numberPad else { return false }
-        return NumberPad.offersTibetanDigits(kind: numberPad, keyboardType: host?.fieldKeyboardType,
-                                             tibetanKeyboard: script == .tibetan, privacy: fieldPrivacy)
+        return NumberPad.showsDigitToggle(kind: numberPad, keyboardType: host?.fieldKeyboardType,
+                                          privacy: fieldPrivacy)
     }
 
-    /// The pad types ༠–༩ now.
+    /// The pad types ༠–༩ now. It opens on the digits of the keyboard's default language: `script`
+    /// is Settings › Default script (the App Group value the keyboard opens with, which is also
+    /// where it saves the script used last).
     var padTypesTibetan: Bool {
-        NumberPad.typesTibetanDigits(offered: padOffersTibetanDigits, chosen: padDigitsTibetan)
+        NumberPad.typesTibetanDigits(showsToggle: padShowsDigitToggle, defaultTibetan: script == .tibetan,
+                                     toggled: padDigitsToggled)
     }
 
-    func numberPadLayout(_ kind: NumberPad.Kind) -> NumberPad.Layout {
-        NumberPad.layout(kind: kind, offersTibetanDigits: padOffersTibetanDigits,
-                         showGlobe: host?.needsInputModeSwitchKey ?? true)
+    func numberPadRows(_ kind: NumberPad.Kind) -> [[NumberPad.Slot]] {
+        NumberPad.rows(kind: kind, showsDigitToggle: padShowsDigitToggle,
+                       showGlobe: host?.needsInputModeSwitchKey ?? true)
     }
 
     func padLabel(_ key: NumberPad.Key) -> String {
@@ -344,7 +348,7 @@ final class KeyboardModel: ObservableObject {
         case .backspace: engine.handle(.backspace)
         case .returnKey: engine.handle(.returnKey)
         case .nextKeyboard: engine.handle(.nextKeyboard)
-        case .toggleDigits: padDigitsTibetan.toggle()
+        case .toggleDigits: padDigitsToggled.toggle()
         case .blank: return
         }
         sync()

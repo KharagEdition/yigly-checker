@@ -8,9 +8,13 @@ private final class PadNoEnglish: SuggestionEngine {
     func learn(_ word: String) {}
 }
 
-/// The pad for number fields: which `UIKeyboardType` gets which pad, its keys, and when it may
-/// type Tibetan digits. The view (iOS/Keyboard/Views/NumberPadView.swift, not compiled here)
-/// only draws what these rules return.
+/// The pad for number fields: which `UIKeyboardType` gets which pad, its keys, and which digits
+/// it types. The view (iOS/Keyboard/Views/NumberPadView.swift, not compiled here) only draws what
+/// these rules return.
+///
+/// The rows are written the way Android's `shared/keyboard-fixtures/number-pad.json` cases read
+/// (labels row by row, `_` for an empty place), so the two pads can be compared; that file is not
+/// on this branch yet, and when it is these cases should be read from it.
 final class NumberPadTests: XCTestCase {
 
     // UIKeyboardType raw values.
@@ -19,7 +23,25 @@ final class NumberPadTests: XCTestCase {
 
     private let password = FieldPrivacy(isPassword: true, noLearning: false, noSuggestions: false)
     /// What `FieldPrivacy.of` gives a `.numberPad` field.
-    private let pin = FieldPrivacy(isPassword: false, noLearning: true, noSuggestions: false)
+    private let plainNumber = FieldPrivacy(isPassword: false, noLearning: true, noSuggestions: false)
+
+    /// The pad as text: labels row by row, `_` for an empty place, a half-width key marked `½`.
+    private func pad(_ kind: NumberPad.Kind, toggle: Bool, tibetan: Bool = false, globe: Bool = false) -> String {
+        NumberPad.rows(kind: kind, showsDigitToggle: toggle, showGlobe: globe).map { row in
+            row.map { slot -> String in
+                let label: String
+                switch slot.key {
+                case .digit, .symbol: label = NumberPad.text(for: slot.key, tibetan: tibetan) ?? "?"
+                case .backspace: label = "⌫"
+                case .toggleDigits: label = NumberPad.toggleLabel(typingTibetan: tibetan)
+                case .nextKeyboard: label = "🌐"
+                case .returnKey: label = "return"
+                case .blank: label = "_"
+                }
+                return slot.width == NumberPad.columnWidth ? label : label + "½"
+            }.joined(separator: " ")
+        }.joined(separator: " / ")
+    }
 
     // MARK: - Which fields
 
@@ -46,111 +68,128 @@ final class NumberPadTests: XCTestCase {
         XCTAssertFalse(NumberPad.opensOnNumbersPage(keyboardType: nil))
     }
 
-    // MARK: - Keys
+    // MARK: - Keys (the grid Android's pad has)
 
-    func testNumberPadIsThePhoneGridWithZeroAndDelete() {
-        let pad = NumberPad.layout(kind: .number, offersTibetanDigits: false, showGlobe: false)
-        XCTAssertEqual(pad.grid, [
-            [.digit(1), .digit(2), .digit(3)],
-            [.digit(4), .digit(5), .digit(6)],
-            [.digit(7), .digit(8), .digit(9)],
-            [.blank, .digit(0), .backspace],
-        ])
-        XCTAssertEqual(pad.side, [.returnKey])
+    func testNumberPad() {
+        // An ASCII-only number field (Android's `pin`).
+        XCTAssertEqual(pad(.number, toggle: false), "1 2 3 ⌫ / 4 5 6 _ / 7 8 9 _ / _ 0 _ return")
+        // English default: 0–9, the toggle offers ༡༢༣.
+        XCTAssertEqual(pad(.number, toggle: true), "1 2 3 ⌫ / 4 5 6 _ / 7 8 9 _ / ༡༢༣ 0 _ return")
+        // Tibetan default: ༠–༩, the toggle offers 123.
+        XCTAssertEqual(pad(.number, toggle: true, tibetan: true), "༡ ༢ ༣ ⌫ / ༤ ༥ ༦ _ / ༧ ༨ ༩ _ / 123 ༠ _ return")
     }
 
     func testDecimalPadAddsOnlyThePoint() {
-        let number = NumberPad.layout(kind: .number, offersTibetanDigits: true, showGlobe: true)
-        let decimal = NumberPad.layout(kind: .decimal, offersTibetanDigits: true, showGlobe: true)
-        XCTAssertEqual(decimal.grid[3], [.symbol("."), .digit(0), .backspace])
-        XCTAssertEqual(Array(decimal.grid.prefix(3)), Array(number.grid.prefix(3)))
-        XCTAssertEqual(decimal.side, number.side)
-        XCTAssertFalse(number.grid.joined().contains(.symbol(".")))
+        XCTAssertEqual(pad(.decimal, toggle: false), "1 2 3 ⌫ / 4 5 6 _ / 7 8 9 _ / _ 0 . return")
+        XCTAssertEqual(pad(.decimal, toggle: true), "1 2 3 ⌫ / 4 5 6 _ / 7 8 9 _ / ༡༢༣ 0 . return")
+        XCTAssertEqual(pad(.decimal, toggle: true, tibetan: true), "༡ ༢ ༣ ⌫ / ༤ ༥ ༦ _ / ༧ ༨ ༩ _ / 123 ༠ . return")
+        XCTAssertFalse(pad(.number, toggle: true).contains("."))
     }
 
-    func testPhonePadHasStarHashPlusAndNeverTheToggle() {
-        for offers in [false, true] {
-            let pad = NumberPad.layout(kind: .phone, offersTibetanDigits: offers, showGlobe: false)
-            XCTAssertEqual(pad.grid[3], [.symbol("*"), .digit(0), .symbol("#")])
-            XCTAssertEqual(pad.side, [.backspace, .symbol("+"), .returnKey])
-        }
-        XCTAssertEqual(NumberPad.layout(kind: .phone, offersTibetanDigits: false, showGlobe: true).side,
-                       [.backspace, .symbol("+"), .nextKeyboard, .returnKey])
+    func testPhonePadHasItsSymbolsAndNeverTheToggle() {
+        let phone = "1 2 3 ⌫ / 4 5 6 +½ -½ / 7 8 9 ,½ ;½ / * 0 # return"
+        XCTAssertEqual(pad(.phone, toggle: false), phone)
+        XCTAssertEqual(pad(.phone, toggle: true), phone, "a toggle is never drawn on the phone pad")
+        XCTAssertEqual(pad(.phone, toggle: false, globe: true),
+                       "1 2 3 ⌫ / 4 5 6 +½ -½ / 7 8 9 ,½ ;½ / * 0 # 🌐½ return½")
     }
 
-    func testSideColumnHoldsToggleGlobeAndReturn() {
-        XCTAssertEqual(NumberPad.layout(kind: .number, offersTibetanDigits: true, showGlobe: false).side,
-                       [.toggleDigits, .returnKey])
-        XCTAssertEqual(NumberPad.layout(kind: .number, offersTibetanDigits: false, showGlobe: true).side,
-                       [.nextKeyboard, .returnKey])
-        XCTAssertEqual(NumberPad.layout(kind: .decimal, offersTibetanDigits: true, showGlobe: true).side,
-                       [.toggleDigits, .nextKeyboard, .returnKey])
+    /// iOS only: 🌐 when the system asks for it, in a place that is otherwise empty.
+    func testGlobeTakesAnEmptyPlace() {
+        XCTAssertEqual(pad(.number, toggle: true, globe: true), "1 2 3 ⌫ / 4 5 6 _ / 7 8 9 🌐 / ༡༢༣ 0 _ return")
+        XCTAssertEqual(pad(.decimal, toggle: false, globe: true), "1 2 3 ⌫ / 4 5 6 _ / 7 8 9 🌐 / _ 0 . return")
     }
 
-    /// Every pad: four rows of three, each digit once, one ⌫, one return, and the row is ten units wide.
+    /// Every pad: four rows, ten units wide, each digit once in the phone order, one ⌫, one return.
     func testEveryPadIsComplete() {
         for kind in NumberPad.Kind.allCases {
-            for offers in [false, true] {
+            for toggle in [false, true] {
                 for globe in [false, true] {
-                    let pad = NumberPad.layout(kind: kind, offersTibetanDigits: offers, showGlobe: globe)
-                    let keys = Array(pad.grid.joined()) + pad.side
-                    XCTAssertEqual(pad.grid.count, 4)
-                    XCTAssertTrue(pad.grid.allSatisfy { $0.count == 3 })
+                    let rows = NumberPad.rows(kind: kind, showsDigitToggle: toggle, showGlobe: globe)
+                    let keys = rows.joined().map(\.key)
+                    XCTAssertEqual(rows.count, 4)
+                    for row in rows {
+                        XCTAssertEqual(row.map(\.width).reduce(0, +), 10, accuracy: 0.0001, "\(kind)")
+                    }
+                    XCTAssertEqual(rows.prefix(3).map { $0.prefix(3).map(\.key) },
+                                   [[.digit(1), .digit(2), .digit(3)], [.digit(4), .digit(5), .digit(6)],
+                                    [.digit(7), .digit(8), .digit(9)]])
+                    XCTAssertEqual(rows[3][1].key, .digit(0))
                     for value in 0...9 {
                         XCTAssertEqual(keys.filter { $0 == .digit(value) }.count, 1, "\(kind) \(value)")
                     }
                     XCTAssertEqual(keys.filter { $0 == .backspace }.count, 1, "\(kind)")
                     XCTAssertEqual(keys.filter { $0 == .returnKey }.count, 1, "\(kind)")
+                    XCTAssertEqual(keys.last, .returnKey)
                     XCTAssertEqual(keys.contains(.nextKeyboard), globe, "\(kind)")
-                    XCTAssertEqual(pad.side.last, .returnKey)
+                    XCTAssertEqual(keys.contains(.toggleDigits), toggle && kind != .phone, "\(kind)")
                 }
             }
         }
-        XCTAssertEqual(NumberPad.gridKeyWidth * 3 + NumberPad.sideWidth, 10, accuracy: 0.0001)
     }
 
     // MARK: - Digits
 
-    func testTibetanDigitsAreOfferedOnlyWithTheTibetanKeyboard() {
-        XCTAssertTrue(NumberPad.offersTibetanDigits(kind: .number, keyboardType: numberPad, tibetanKeyboard: true,
-                                                    privacy: pin))
-        XCTAssertTrue(NumberPad.offersTibetanDigits(kind: .decimal, keyboardType: decimalPad, tibetanKeyboard: true,
-                                                    privacy: .normal))
-        XCTAssertFalse(NumberPad.offersTibetanDigits(kind: .number, keyboardType: numberPad, tibetanKeyboard: false,
-                                                     privacy: pin))
-        XCTAssertFalse(NumberPad.offersTibetanDigits(kind: .decimal, keyboardType: decimalPad, tibetanKeyboard: false,
-                                                     privacy: .normal))
+    func testToggleShowsWithEitherKeyboardLanguage() {
+        XCTAssertTrue(NumberPad.showsDigitToggle(kind: .number, keyboardType: numberPad, privacy: plainNumber))
+        XCTAssertTrue(NumberPad.showsDigitToggle(kind: .decimal, keyboardType: decimalPad, privacy: .normal))
     }
 
-    func testPhoneAsciiAndSecretFieldsAlwaysTypeAsciiDigits() {
+    func testPhoneAsciiAndSecretFieldsHaveNoToggle() {
         // Phone numbers.
-        XCTAssertFalse(NumberPad.offersTibetanDigits(kind: .phone, keyboardType: phonePad, tibetanKeyboard: true,
-                                                     privacy: .normal))
+        XCTAssertFalse(NumberPad.showsDigitToggle(kind: .phone, keyboardType: phonePad, privacy: .normal))
         // The app asked for ASCII digits.
-        XCTAssertFalse(NumberPad.offersTibetanDigits(kind: .number, keyboardType: asciiNumberPad, tibetanKeyboard: true,
-                                                     privacy: pin))
+        XCTAssertFalse(NumberPad.showsDigitToggle(kind: .number, keyboardType: asciiNumberPad, privacy: plainNumber))
         // Secure entry, one-time codes and card numbers (what FieldPrivacy calls a password).
-        XCTAssertFalse(NumberPad.offersTibetanDigits(kind: .number, keyboardType: numberPad, tibetanKeyboard: true,
-                                                     privacy: password))
+        XCTAssertFalse(NumberPad.showsDigitToggle(kind: .number, keyboardType: numberPad, privacy: password))
         let code = FieldPrivacy.of(isSecure: false, contentType: "oneTimeCode", keyboardType: numberPad,
                                    autocorrectionOff: false)
-        XCTAssertFalse(NumberPad.offersTibetanDigits(kind: .number, keyboardType: numberPad, tibetanKeyboard: true,
-                                                     privacy: code))
+        XCTAssertFalse(NumberPad.showsDigitToggle(kind: .number, keyboardType: numberPad, privacy: code))
         let card = FieldPrivacy.of(isSecure: false, contentType: "creditCardNumber", keyboardType: numberPad,
                                    autocorrectionOff: false)
-        XCTAssertFalse(NumberPad.offersTibetanDigits(kind: .number, keyboardType: numberPad, tibetanKeyboard: true,
-                                                     privacy: card))
+        XCTAssertFalse(NumberPad.showsDigitToggle(kind: .number, keyboardType: numberPad, privacy: card))
         let secure = FieldPrivacy.of(isSecure: true, contentType: nil, keyboardType: decimalPad, autocorrectionOff: false)
-        XCTAssertFalse(NumberPad.offersTibetanDigits(kind: .decimal, keyboardType: decimalPad, tibetanKeyboard: true,
-                                                     privacy: secure))
+        XCTAssertFalse(NumberPad.showsDigitToggle(kind: .decimal, keyboardType: decimalPad, privacy: secure))
     }
 
-    func testThePadOpensOnAsciiAndTypesTibetanOnlyWhenOfferedAndChosen() {
-        XCTAssertFalse(NumberPad.typesTibetanDigits(offered: true, chosen: false), "opens on 1 2 3")
-        XCTAssertTrue(NumberPad.typesTibetanDigits(offered: true, chosen: true))
-        // A choice left over from another field never reaches a field that needs ASCII.
-        XCTAssertFalse(NumberPad.typesTibetanDigits(offered: false, chosen: true))
-        XCTAssertFalse(NumberPad.typesTibetanDigits(offered: false, chosen: false))
+    /// The owner's rule (2026-12-10): the pad opens on the digits of the keyboard's default
+    /// language, the toggle switches to the other set, and ASCII-only fields stay ASCII.
+    func testThePadOpensOnTheDefaultLanguagesDigits() {
+        struct Case { let showsToggle: Bool; let defaultTibetan: Bool; let toggled: Bool; let tibetan: Bool }
+        let cases = [
+            // Default Tibetan: opens on ༠–༩, the toggle (123) goes to 0–9.
+            Case(showsToggle: true, defaultTibetan: true, toggled: false, tibetan: true),
+            Case(showsToggle: true, defaultTibetan: true, toggled: true, tibetan: false),
+            // Default English: opens on 0–9, the toggle (༡༢༣) goes to ༠–༩.
+            Case(showsToggle: true, defaultTibetan: false, toggled: false, tibetan: false),
+            Case(showsToggle: true, defaultTibetan: false, toggled: true, tibetan: true),
+            // ASCII-only fields (phone, ASCII number pad, one-time code, secure, card): always 0–9,
+            // whatever the default is and whatever was toggled in the field before.
+            Case(showsToggle: false, defaultTibetan: true, toggled: false, tibetan: false),
+            Case(showsToggle: false, defaultTibetan: true, toggled: true, tibetan: false),
+            Case(showsToggle: false, defaultTibetan: false, toggled: false, tibetan: false),
+            Case(showsToggle: false, defaultTibetan: false, toggled: true, tibetan: false),
+        ]
+        for c in cases {
+            XCTAssertEqual(NumberPad.typesTibetanDigits(showsToggle: c.showsToggle, defaultTibetan: c.defaultTibetan,
+                                                        toggled: c.toggled),
+                           c.tibetan, "toggle \(c.showsToggle) default \(c.defaultTibetan) toggled \(c.toggled)")
+        }
+    }
+
+    func testFieldToDigitsEndToEnd() {
+        func tibetan(_ type: Int, _ privacy: FieldPrivacy, defaultTibetan: Bool) -> Bool {
+            let kind = NumberPad.kind(keyboardType: type)!
+            let shows = NumberPad.showsDigitToggle(kind: kind, keyboardType: type, privacy: privacy)
+            return NumberPad.typesTibetanDigits(showsToggle: shows, defaultTibetan: defaultTibetan, toggled: false)
+        }
+        XCTAssertTrue(tibetan(numberPad, plainNumber, defaultTibetan: true))
+        XCTAssertTrue(tibetan(decimalPad, .normal, defaultTibetan: true))
+        XCTAssertFalse(tibetan(numberPad, plainNumber, defaultTibetan: false))
+        XCTAssertFalse(tibetan(decimalPad, .normal, defaultTibetan: false))
+        XCTAssertFalse(tibetan(phonePad, .normal, defaultTibetan: true))
+        XCTAssertFalse(tibetan(asciiNumberPad, plainNumber, defaultTibetan: true))
+        XCTAssertFalse(tibetan(numberPad, password, defaultTibetan: true))
     }
 
     func testDigitsTypeAsciiOrTibetan() {
@@ -168,7 +207,7 @@ final class NumberPadTests: XCTestCase {
     }
 
     func testSymbolsAreTypedAsTheyAreAndFunctionKeysTypeNothing() {
-        for symbol in [".", "*", "#", "+"] {
+        for symbol in [".", "*", "#", "+", "-", ",", ";"] {
             XCTAssertEqual(NumberPad.text(for: .symbol(symbol), tibetan: false), symbol)
             XCTAssertEqual(NumberPad.text(for: .symbol(symbol), tibetan: true), symbol)
         }
@@ -178,7 +217,7 @@ final class NumberPadTests: XCTestCase {
         }
     }
 
-    func testToggleShowsTheDigitsItSwitchesTo() {
+    func testToggleNamesTheDigitsItSwitchesTo() {
         XCTAssertEqual(NumberPad.toggleLabel(typingTibetan: false), "༡༢༣")
         XCTAssertEqual(NumberPad.toggleLabel(typingTibetan: true), "123")
     }

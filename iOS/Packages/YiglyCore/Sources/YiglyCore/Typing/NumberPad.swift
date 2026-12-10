@@ -4,15 +4,18 @@ import Foundation
 /// get it, its keys, and which digits it types. Plain values (no UIKit) so the rules are
 /// unit-tested; the keyboard passes `textDocumentProxy.keyboardType?.rawValue`.
 ///
+/// Four rows of four columns, the same grid as Android's pad (`NumberPadLayout.kt`, fixture
+/// `shared/keyboard-fixtures/number-pad.json` on the Android side):
 /// ```
-///  number / decimal            phone
-///  1  2  3  │ 123⇄༡༢༣*         1  2  3  │ ⌫
-///  4  5  6  │ 🌐*              4  5  6  │ +
-///  7  8  9  │                  7  8  9  │ 🌐*
-///  .* 0  ⌫  │ return           *  0  #  │ return
+///  number / decimal          phone
+///  1    2  3  ⌫              1  2  3  ⌫
+///  4    5  6                 4  5  6  + -
+///  7    8  9  🌐*            7  8  9  , ;
+///  123* 0  .* return         *  0  #  return
 /// ```
-/// `.` only on the decimal pad; the 123 ⇄ ༡༢༣ key only where Tibetan digits are offered
-/// (`offersTibetanDigits`); 🌐 only when iOS asks for it. The side column's keys share its height.
+/// `.` only on the decimal pad; the 123 ⇄ ༡༢༣ key only where the field may take Tibetan digits
+/// (`showsDigitToggle`); 🌐 only when iOS asks for it (iOS only; on the phone pad it shares
+/// return's place). Empty places are `blank`: nothing drawn, nothing pressed.
 ///
 /// The pad has no suggestion bar: no suggestions, no ✨, no 📋 and no paste chip.
 public enum NumberPad {
@@ -23,8 +26,8 @@ public enum NumberPad {
         case number
         /// `.decimalPad` (8): digits and ".".
         case decimal
-        /// `.phonePad` (5): digits, `*`, `#`, `+`. iOS shows its own keyboard for phone pads, so a
-        /// custom keyboard normally never sees this; the layout is here should that change.
+        /// `.phonePad` (5): digits and `* # + - , ;`. iOS shows its own keyboard for phone pads, so
+        /// a custom keyboard normally never sees this; the layout is here should that change.
         case phone
     }
 
@@ -52,59 +55,73 @@ public enum NumberPad {
         keyboardType == numbersAndPunctuation
     }
 
-    /// The 123 ⇄ ༡༢༣ key shows: only with the Tibetan keyboard, and never where the field needs
-    /// ASCII digits: phone numbers, `.asciiCapableNumberPad`, and passwords, PINs, one-time codes
-    /// and card fields (`FieldPrivacy.isPassword`).
-    public static func offersTibetanDigits(kind: Kind, keyboardType: Int?, tibetanKeyboard: Bool,
-                                           privacy: FieldPrivacy) -> Bool {
-        tibetanKeyboard && kind != .phone && keyboardType != asciiCapableNumberPad && !privacy.isPassword
+    /// The 123 ⇄ ༡༢༣ key shows, with either keyboard language, unless the field needs ASCII
+    /// digits: phone numbers, `.asciiCapableNumberPad`, and passwords, PINs, one-time codes and
+    /// card fields (`FieldPrivacy.isPassword`). Those always type 0–9 and have no toggle
+    /// (Android's `pin` and `phone` pads).
+    public static func showsDigitToggle(kind: Kind, keyboardType: Int?, privacy: FieldPrivacy) -> Bool {
+        kind != .phone && keyboardType != asciiCapableNumberPad && !privacy.isPassword
     }
 
-    /// The pad types ༠–༩: only when offered and chosen with the toggle. It opens on 1 2 3, since
-    /// most number fields (amounts, quantities, codes) only accept ASCII digits.
-    public static func typesTibetanDigits(offered: Bool, chosen: Bool) -> Bool {
-        offered && chosen
+    /// The pad types ༠–༩. Where the toggle shows, the pad opens on the digits of the keyboard's
+    /// default language (Settings › Default script: Tibetan → ༠–༩, English → 0–9) and the toggle
+    /// switches to the other set; `toggled` is that switch, and it lasts for one field. Where the
+    /// toggle does not show, always ASCII.
+    public static func typesTibetanDigits(showsToggle: Bool, defaultTibetan: Bool, toggled: Bool) -> Bool {
+        showsToggle && (defaultTibetan != toggled)
     }
 
     public enum Key: Equatable, Sendable {
         /// 0–9; typed and labelled as ASCII or Tibetan (`text(for:tibetan:)`).
         case digit(Int)
-        /// `.`, `*`, `#`, `+`: always typed as is.
+        /// `.`, `*`, `#`, `+`, `-`, `,`, `;`: always typed as is.
         case symbol(String)
         case backspace
         /// 123 ⇄ ༡༢༣.
         case toggleDigits
         case nextKeyboard
         case returnKey
-        /// An empty place in the grid (bottom left of the number pad, as on the iPhone's own).
+        /// An empty place that keeps the digits in their columns.
         case blank
     }
 
-    public struct Layout: Equatable, Sendable {
-        /// Four rows of three keys.
-        public let grid: [[Key]]
-        /// The column to the right, top to bottom; its keys share the pad's height.
-        public let side: [Key]
+    /// A key and its width in tenths of the keyboard's width; every row adds up to ten.
+    public struct Slot: Equatable, Sendable {
+        public let key: Key
+        public let width: Double
+
+        public init(_ key: Key, width: Double = NumberPad.columnWidth) {
+            self.key = key
+            self.width = width
+        }
     }
 
-    /// Width of a grid key and of the side column, in tenths of the keyboard's width.
-    public static let gridKeyWidth: Double = 2.6
-    public static let sideWidth: Double = 2.2
+    /// Four columns.
+    public static let columnWidth: Double = 2.5
 
-    public static func layout(kind: Kind, offersTibetanDigits: Bool, showGlobe: Bool) -> Layout {
-        let digits: [[Key]] = [[.digit(1), .digit(2), .digit(3)],
-                               [.digit(4), .digit(5), .digit(6)],
-                               [.digit(7), .digit(8), .digit(9)]]
-        let globe: [Key] = showGlobe ? [.nextKeyboard] : []
+    public static func rows(kind: Kind, showsDigitToggle: Bool, showGlobe: Bool) -> [[Slot]] {
+        func row(_ a: Int, _ b: Int, _ c: Int, _ side: [Slot]) -> [Slot] {
+            [Slot(.digit(a)), Slot(.digit(b)), Slot(.digit(c))] + side
+        }
+        let half = columnWidth / 2
         switch kind {
         case .number, .decimal:
-            let corner: Key = kind == .decimal ? .symbol(".") : .blank
-            let toggle: [Key] = offersTibetanDigits ? [.toggleDigits] : []
-            return Layout(grid: digits + [[corner, .digit(0), .backspace]],
-                          side: toggle + globe + [.returnKey])
+            return [
+                row(1, 2, 3, [Slot(.backspace)]),
+                row(4, 5, 6, [Slot(.blank)]),
+                row(7, 8, 9, [Slot(showGlobe ? .nextKeyboard : .blank)]),
+                [Slot(showsDigitToggle ? .toggleDigits : .blank), Slot(.digit(0)),
+                 Slot(kind == .decimal ? .symbol(".") : .blank), Slot(.returnKey)],
+            ]
         case .phone:
-            return Layout(grid: digits + [[.symbol("*"), .digit(0), .symbol("#")]],
-                          side: [.backspace, .symbol("+")] + globe + [.returnKey])
+            let last: [Slot] = showGlobe ? [Slot(.nextKeyboard, width: half), Slot(.returnKey, width: half)]
+                : [Slot(.returnKey)]
+            return [
+                row(1, 2, 3, [Slot(.backspace)]),
+                row(4, 5, 6, [Slot(.symbol("+"), width: half), Slot(.symbol("-"), width: half)]),
+                row(7, 8, 9, [Slot(.symbol(","), width: half), Slot(.symbol(";"), width: half)]),
+                [Slot(.symbol("*")), Slot(.digit(0)), Slot(.symbol("#"))] + last,
+            ]
         }
     }
 
@@ -124,7 +141,7 @@ public enum NumberPad {
         }
     }
 
-    /// The toggle shows the digits a tap changes to: ༡༢༣ while the pad types 1 2 3, and back.
+    /// The toggle names the digits a tap switches to: 123 while the pad types ༠–༩, ༡༢༣ while it types 0–9.
     public static func toggleLabel(typingTibetan: Bool) -> String {
         typingTibetan ? "123" : "༡༢༣"
     }

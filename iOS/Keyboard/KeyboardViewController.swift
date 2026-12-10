@@ -105,7 +105,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardHost {
         model.showingAssistant = false
         model.showingEmoji = false
         model.showingClipboard = false  // clips don't stay on screen for the next field
-        model.numberPadHidden()  // the next number field opens on 1 2 3
+        model.numberPadHidden()  // the next number field opens on the default digits
         // The rules' last text in this field is final: sent now if signed in and online, else dropped.
         model.assistant.fieldLeft()
         model.assistant.panelClosed()

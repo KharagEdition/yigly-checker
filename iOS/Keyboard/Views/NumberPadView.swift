@@ -1,37 +1,28 @@
 import SwiftUI
 import YiglyCore
 
-/// The phone-style pad shown in number fields (`NumberPad`, YiglyCore): 1–9, then 0 with ⌫ (and
-/// "." on the decimal pad), and a side column with 123 ⇄ ༡༢༣ (Tibetan keyboard only), 🌐 (when iOS
-/// asks for it) and return. It takes the place of the bar and the keys, at the height the letters
-/// have (Settings › Size, portrait and landscape), so the keys are large and the keyboard does not
-/// change height between fields. No suggestions, ✨, 📋 or paste chip here.
+/// The phone-style pad shown in number fields (`NumberPad`, YiglyCore; the same grid as Android's):
+/// four rows of four columns, 1–9 with ⌫ beside them, then 123 ⇄ ༡༢༣ (where the field may take
+/// Tibetan digits), 0, "." (decimal pad) and return; 🌐 when iOS asks for it. It takes the place of
+/// the bar and the keys, at the height the letters have (Settings › Size, portrait and landscape),
+/// so the keys are large and the keyboard does not change height between fields. No suggestions,
+/// ✨, 📋 or paste chip here.
 struct NumberPadView: View {
     @ObservedObject var model: KeyboardModel
     let kind: NumberPad.Kind
 
     var body: some View {
-        let layout = model.numberPadLayout(kind)
+        let rows = model.numberPadRows(kind)
         GeometryReader { geo in
             let unit = (geo.size.width - KeyboardMetrics.sidePadding * 2) / 10
-            let height = geo.size.height - 8
-            HStack(spacing: 0) {
-                VStack(spacing: 0) {
-                    ForEach(Array(layout.grid.enumerated()), id: \.offset) { _, row in
-                        HStack(spacing: 0) {
-                            ForEach(Array(row.enumerated()), id: \.offset) { _, key in
-                                PadKeyButton(key: key, model: model)
-                                    .frame(width: unit * CGFloat(NumberPad.gridKeyWidth),
-                                           height: height / CGFloat(max(layout.grid.count, 1)))
-                            }
+            let rowHeight = (geo.size.height - 8) / CGFloat(max(rows.count, 1))
+            VStack(spacing: 0) {
+                ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
+                    HStack(spacing: 0) {
+                        ForEach(Array(row.enumerated()), id: \.offset) { _, slot in
+                            PadKeyButton(key: slot.key, model: model)
+                                .frame(width: unit * CGFloat(slot.width), height: rowHeight)
                         }
-                    }
-                }
-                VStack(spacing: 0) {
-                    ForEach(Array(layout.side.enumerated()), id: \.offset) { _, key in
-                        PadKeyButton(key: key, model: model)
-                            .frame(width: unit * CGFloat(NumberPad.sideWidth),
-                                   height: height / CGFloat(max(layout.side.count, 1)))
                     }
                 }
             }
