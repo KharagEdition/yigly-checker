@@ -37,16 +37,20 @@ export interface ChunkSize {
 
 export const CHUNK_SIZES = {
   grammar: {
-    en: { target: 300, splitAbove: 450 },
-    bo: { target: 140, splitAbove: 210 },
+    // 300 words: first piece in ~2.3 s; 2,000 words in 5.4 s at 4 at a time (whole: 15.1 s).
+    en: { target: 300, splitAbove: 375 },
+    // 100 syllables (~4.4 output tokens each): first piece in ~2 s. One call can return at most ~900 syllables
+    // (the 4,096-token cap), so long Tibetan checks need pieces to finish at all.
+    bo: { target: 100, splitAbove: 125 },
   },
   translation: {
-    // English → Tibetan writes Tibetan: few English words make a long answer.
-    'en>bo': { target: 120, splitAbove: 180 },
-    // Tibetan → English writes English: short answers, larger pieces.
-    'bo>en': { target: 300, splitAbove: 450 },
-    // Any other pair, by the source text's units.
-    other: { target: 250, splitAbove: 375 },
+    // English → Tibetan writes ~4.3 tokens per English word: 150 words, first piece in ~2.2 s.
+    'en>bo': { target: 150, splitAbove: 200 },
+    // Tibetan → English writes short English; larger pieces keep more context (chrF rises with length).
+    // 400 syllables: first piece in ~3 s.
+    'bo>en': { target: 400, splitAbove: 500 },
+    // Any other pair, by the source text's units (not measured; English-like output).
+    other: { target: 300, splitAbove: 375 },
   },
 } as const;
 
