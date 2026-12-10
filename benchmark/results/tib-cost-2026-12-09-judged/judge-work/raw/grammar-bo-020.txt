@@ -1,0 +1,44 @@
+grammar-bo-381 A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,AA,AB,AC,AD,AE,AF,AG,AH,AI,AJ,AK,AL,AM,AN,AO,AP,AQ,AR,AS,AT,AU,AV,AW 50 100 100 70 | la-don fixed; missing ergative བདེ་སྐྱིད་ཀྱིས left
+grammar-bo-383 I,M,AM,AU 100 75 95 90 | both fixed; father's བཤད needlessly made honorific གསུངས, acceptable but unasked
+grammar-bo-384 N,AB 100 65 90 75 | both fixed but སྤྲོད changed to past སྤྲད in a request about today
+grammar-bo-385 V 75 50 60 85 | clean control; river surface ཁ changed to bank ངོགས, meaning changed
+grammar-bo-386 S,Z 100 70 95 75 | all fixed; added wrong shad after connective ལ
+grammar-bo-387 I,N 90 85 100 90 | all fixed; ཟླབ fixed as ཟླ not ཟླ་བ, acceptable but less standard
+grammar-bo-388 C,J,Q,AA,AG 35 100 100 50 | genitive fixed; both honorifics གསུངས and སྐུ་ཚེ missed
+grammar-bo-388 E,S 100 75 95 95 | all fixed; needlessly added སློབ་ཁྲིད
+grammar-bo-388 K,V,X,AB,AJ,AK,AN,AW 70 100 100 75 | genitive and གསུངས fixed; སྐུ་ཚེ missed
+grammar-bo-388 O,AQ 100 60 80 75 | all fixed but taught གནང changed to གསུངས, awkward meaning
+grammar-bo-388 AF,AR 100 40 60 70 | all fixed but invented བདེན་པའི (true) added to Tibetan
+grammar-bo-388 AH,AI 100 75 95 90 | all fixed; needlessly added སྦྱོང་བརྡར
+grammar-bo-389 A,E,G,L,M,O,P,Q,S,T,W,Y,Z,AA,AB,AD,AE,AG,AH,AI,AL,AN,AO,AP,AS,AT,AU,AV 50 90 90 55 | ergative fixed; offering to deity wrongly made གནང instead of humble འབུལ
+grammar-bo-389 B,C,D,F,H,I,J,K,U,V,X,AC,AF,AJ,AK,AM,AQ,AR,AW 50 100 100 70 | ergative fixed; honorific འབུལ missed
+grammar-bo-391 B,C,E,F,H,I,K,L,N,O,Q,R,S,T,U,X,Z,AB,AD,AE,AG,AI,AJ,AK,AM,AN,AO,AP,AQ,AS,AW 65 100 100 75 | concessive and ergative fixed; honorific བཞེངས missed
+grammar-bo-392 B,Z 100 50 60 75 | all fixed but dropped ན (sick), cow's illness lost
+grammar-bo-392 C,E,O,AN,AO,AP,AQ,AR 100 90 100 95 | all fixed; added ར to ཞིང་པར, valid but unasked
+grammar-bo-392 G,AS 100 30 50 50 | all fixed; dropped ན (sick) and misspelled ཞིང་པ as ཤིང་པར
+grammar-bo-392 I,Y,AB,AH,AJ,AL 100 50 65 75 | all fixed; dropped ན (sick), added ར to ཞིང་པར
+grammar-bo-392 L,AE 100 40 70 45 | all fixed; garbled ཕུལ་བ་སྤྲད inserted
+grammar-bo-392 N,AV 100 90 100 95 | all fixed; ཞིང་པ་ལ added, valid but unasked
+grammar-bo-392 Q,W 100 50 75 55 | all fixed; ཞིང་པ misspelled as ཤིང་པར
+grammar-bo-392 R,AF 100 40 55 55 | all fixed; ན changed to ལ (བ་དེ་ལ་ནས), garbled, ར added
+grammar-bo-392 V,AA 100 55 85 70 | all fixed; old woman's སྤྲད changed to humble ཕུལ, wrong register
+grammar-bo-392 AU,AW 100 50 65 75 | all fixed; dropped ན (sick), added ལ after ཞིང་པ
+grammar-bo-393 A,R,U,AC 50 90 70 60 | shad fixed; ཚོ་གིས reduced to ཚོ, loses ཚོས (cooked)
+grammar-bo-394 A,C,E,H,L,M,R,V,AC,AF,AH,AJ,AO,AW 70 100 100 75 | genitive and ཕུལ fixed; missing ergative ཨ་ཕས left
+grammar-bo-394 K,AE 60 85 100 70 | genitive and ergative fixed (adds ལགས); honorific ཕུལ missed
+grammar-bo-394 Q,AM,AQ,AS 70 100 100 75 | genitive and ergative fixed; honorific ཕུལ missed
+grammar-bo-394 Y,AI,AP 35 100 100 50 | only genitive fixed; ergative and honorific missed
+grammar-bo-395 I,AV 85 60 85 75 | genitive fixed as poetic ཡི, unusual in prose; མི་མང་ཚོ changed to མི་མང་པོ
+grammar-bo-396 Q 100 75 95 95 | clean control; needless ཉིན་ལྟར to ཉིན་རེའི change
+grammar-bo-396 AK 100 75 100 100 | clean control; needless ཉིན་ལྟར to ཉིན་རེར synonym change
+grammar-bo-398 A,C,D,E,F,G,H,I,L,N,Q,R,U,W,Y,Z,AD,AG,AH,AK,AL,AP,AR,AU,AW 60 100 100 75 | la-don fixed; honorific ཕེབས for father missed
+grammar-bo-398 B,P,S,X 45 50 85 45 | la-don fixed, honorific missed; writer's ཡིན changed to ཡོད twice
+grammar-bo-398 K,T,AE,AJ 100 50 85 60 | both fixed but writer's own arrival made honorific ཕེབས
+grammar-bo-400 A,B,Y,AF,AS,AV 100 60 85 85 | all fixed; མི་མང་ལས changed to མི་མང་པོའི་ལས, public becomes many people
+grammar-bo-400 C,U,AM,AO 100 50 70 65 | all fixed; མི་མང་ལས changed to ergative གིས, wrong with ཐོབ
+grammar-bo-400 D,E,I,M,N,P,Q,R,X,AA,AC,AD,AE,AG,AJ,AP,AR,AU,AW 50 100 100 50 | genitive and la-don fixed; both missing ergatives left
+grammar-bo-400 F,K,V,Z 100 45 65 65 | all fixed; མི་མང་ལས changed to མི་མང་པོས, wrong case and meaning
+grammar-bo-400 G,W 100 85 100 95 | all fixed; needless ལས་བྱེད to ལས་བྱེད་པ
+grammar-bo-400 L,T 100 45 70 65 | all fixed; added པ and changed ལས to ergative གིས, wrong
+grammar-bo-400 O,AQ 100 75 95 90 | all fixed; ལས changed to genitive གི, acceptable but unasked
+grammar-bo-400 S,AB,AH,AK,AL,AT 100 40 70 50 | all fixed; garbled མི་མང་པོས་ལས double particle

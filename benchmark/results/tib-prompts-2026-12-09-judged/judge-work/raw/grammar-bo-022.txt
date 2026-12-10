@@ -1,0 +1,11 @@
+grammar-bo-423 A 100 65 95 75 | all fixed but made parents' and students' watching honorific གཟིགས་མོ, new error
+grammar-bo-423 C,E,F,G 100 70 90 90 | all fixed; added words ལྷ་མོས་བྲིས་པའི, needless rewording
+grammar-bo-423 D 75 100 100 80 | 3 of 4 fixed, missed ergative ཕ་མ་ཚོས
+grammar-bo-424 G 100 100 100 95 | all fixed; ཚང་མ་ལ is a valid la-don alternative to ཚང་མར
+grammar-bo-425 A,D,G 70 100 100 75 | tsheg and ergative fixed, missed honorific གསུངས་སོ
+grammar-bo-425 E 100 65 75 80 | all fixed but changed later གསུངས་སོ to གནང་ངོ, losing "spoke"
+grammar-bo-426 C 100 65 90 90 | all fixed; reworded last clause to གནང་རྒྱུ་ཡིན, needless change
+grammar-bo-435 B 100 70 95 75 | all fixed but introduced error གླིང་ཁར་ནང for གླིང་ཁའི་ནང
+grammar-bo-436 A,B,C,D,E,F,G 75 100 100 80 | 3 of 4 fixed, missed honorific བསྟན་གནང
+grammar-bo-437 A 70 100 100 75 | tsheg and genitive fixed, missed ergative གནམ་གཤིས་ཁང་གིས
+grammar-bo-440 D 100 90 100 95 | clean control; changed ཡམ་འབྲོག to standard spelling ཡར་འབྲོག, likely valid but unsure

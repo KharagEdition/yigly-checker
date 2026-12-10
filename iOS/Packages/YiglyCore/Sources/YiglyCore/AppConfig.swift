@@ -25,9 +25,10 @@ public enum AppConfig {
         return url
     }
 
-    /// The website. Upgrade / Compare plans open its pricing until in-app payments exist.
+    /// The website. The app never links to its pricing or any payment page: Apple's rules (App Review
+    /// Guideline 3.1.1 / 3.1.3) forbid steering people to buy outside the app, and payments are off in
+    /// the app for now (Tashi, 2026-12-09). Upgrade opens the Account tab instead.
     public static let websiteURL = URL(string: "https://yiglychecker.kharagedition.com/")!
-    public static let pricingURL = URL(string: "https://yiglychecker.kharagedition.com/#pricing")!
 
     /// The one support address, everywhere in the app (audit DES-11). Data export still goes
     /// to it by email; account deletion is in the app (`DELETE /v1/user`).
@@ -45,6 +46,14 @@ public enum AppConfig {
     /// provider and the "Sign in with Apple" capability are set up (see iOS/README.md).
     /// Nothing is shown on screen while this is false.
     public static let appleSignInEnabled = false
+
+    /// The in-app Premium price page with StoreKit 2 (`PlansView`, `PurchaseManager`) and its invite
+    /// card. **Stays false** until (1) the App Store Connect products
+    /// `PremiumProducts.monthly` / `.yearly` exist with the Paid Apps agreement active, and (2) the
+    /// backend's `POST /v1/billing/apple/verify` is deployed (docs/billing/APP-STORE-BILLING.md).
+    /// While false, Upgrade / Compare plans are hidden (the keyboard's Upgrade opens the Account tab),
+    /// nothing links to a payment page, and StoreKit is never started.
+    public static let inAppPurchasesEnabled = false
 
     /// Terms of Service and Privacy Policy, linked under the sign-in form (same as the website).
     public static let termsURL = URL(string: "https://kharagedition.github.io/term-and-condition/yigly-checker.html")!

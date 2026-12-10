@@ -10,7 +10,8 @@ jest.mock('../../src/config/firebase', () => ({
 }));
 
 import { env } from '../../src/config/env';
-import { getModelChain, getPrimaryModel, isEnglishChainActive, isTibetanChainActive } from '../../src/config/model-routing';
+import { getModelChain, getOpenRouterRouting, getPrimaryModel, isEnglishChainActive, isTibetanChainActive, tibetanPrimaryHosts, tibetanTranslationModel } from '../../src/config/model-routing';
+import { planChainCalls } from '../../src/utils/ai-executor';
 import { getAiModelInfo } from '../../src/utils/ai-executor';
 import type { AiTask } from '../../src/config/models';
 
@@ -144,6 +145,95 @@ describe('model routing', () => {
 
     it('is on when enabled and a key exists', () => {
       expect(isEnglishChainActive()).toBe(true);
+    });
+  });
+
+  describe('Tibetan primary hosts (AI_TIBETAN_PRIMARY_HOSTS)', () => {
+    const originalHosts = env.AI_TIBETAN_PRIMARY_HOSTS;
+    afterEach(() => {
+      env.AI_TIBETAN_PRIMARY_HOSTS = originalHosts;
+    });
+
+    it('is off by default: DeepSeek 1017 keeps its pinned hosts', () => {
+      env.AI_TIBETAN_PRIMARY_HOSTS = '';
+      expect(tibetanPrimaryHosts()).toEqual([]);
+      expect(getOpenRouterRouting('deepseek/deepseek-v4.1-flash-1017')).toEqual({ providerOrder: ['deepinfra/fp8', 'novita/fp8'] });
+    });
+
+    it('applies the hosts, in order, to the first model of the Tibetan chain only', () => {
+      env.AI_TIBETAN_PRIMARY_HOSTS = 'sail-research/fp4,cohere/fp8,deepinfra/fp8';
+      expect(getOpenRouterRouting('deepseek/deepseek-v4.1-flash-1017')).toEqual({ providerOrder: ['sail-research/fp4', 'cohere/fp8', 'deepinfra/fp8'] });
+      expect(getOpenRouterRouting('deepseek/deepseek-v4.1-flash')?.providerOrder).toEqual(['deepinfra/fp8', 'novita/fp8', 'siliconflow/fp8']);
+      expect(getOpenRouterRouting('inclusionai/ling-3.0-flash')?.providerOrder).toEqual(['antdigital/fp8']);
+    });
+
+    it('trims spaces, lowercases, and drops entries that are not host slugs', () => {
+      env.AI_TIBETAN_PRIMARY_HOSTS = ' Cohere/FP8 , ,deepinfra/fp8/flex, bad host, ../x, a/b/c/d';
+      expect(tibetanPrimaryHosts()).toEqual(['cohere/fp8', 'deepinfra/fp8/flex']);
+    });
+
+    it('falls back to the pinned hosts when every entry is invalid', () => {
+      env.AI_TIBETAN_PRIMARY_HOSTS = 'not a host';
+      expect(getOpenRouterRouting('deepseek/deepseek-v4.1-flash-1017')?.providerOrder).toEqual(['deepinfra/fp8', 'novita/fp8']);
+    });
+
+    it('does not change which model answers', () => {
+      env.AI_TIBETAN_PRIMARY_HOSTS = 'cohere/fp8';
+      expect(getModelChain('grammar', 'bo')?.map(s => s.model)).toEqual(TIBETAN_MODELS);
+    });
+  });
+  describe('Tibetan translation model (AI_TIBETAN_TRANSLATION_MODEL)', () => {
+    const originalModel = env.AI_TIBETAN_TRANSLATION_MODEL;
+    afterEach(() => {
+      env.AI_TIBETAN_TRANSLATION_MODEL = originalModel;
+    });
+
+    it('is off by default: Tibetan translation keeps the Tibetan chain', () => {
+      env.AI_TIBETAN_TRANSLATION_MODEL = '';
+      expect(tibetanTranslationModel()).toBeNull();
+      expect(getModelChain('translation', 'bo')?.map(s => s.model)).toEqual(TIBETAN_MODELS);
+      expect(getPrimaryModel('translation', 'bo')).toBe('deepseek/deepseek-v4.1-flash-1017');
+    });
+
+    it('puts the model first for Tibetan translation, the Tibetan chain behind it', () => {
+      env.AI_TIBETAN_TRANSLATION_MODEL = ' google/gemini-3.1-flash-lite ';
+      expect(tibetanTranslationModel()).toBe('google/gemini-3.1-flash-lite');
+      const chain = getModelChain('translation', 'bo')!;
+      expect(chain.map(s => s.model)).toEqual(['google/gemini-3.1-flash-lite', ...TIBETAN_MODELS]);
+      expect(getPrimaryModel('translation', 'bo')).toBe('google/gemini-3.1-flash-lite');
+      // Within the 3-call cap: the new model, DeepSeek 1017, then the last resort on another provider.
+      expect(planChainCalls(chain).map(c => c.model)).toEqual(['google/gemini-3.1-flash-lite', 'deepseek/deepseek-v4.1-flash-1017', 'gemini-2.5-flash-lite']);
+      expect(getOpenRouterRouting('google/gemini-3.1-flash-lite')?.providerOrder).toEqual(['google-ai-studio', 'google-vertex/global']);
+    });
+
+    it('changes nothing else: Tibetan grammar, English, other languages', () => {
+      env.AI_TIBETAN_TRANSLATION_MODEL = 'google/gemini-3.1-flash-lite';
+      expect(getModelChain('grammar', 'bo')?.map(s => s.model)).toEqual(TIBETAN_MODELS);
+      expect(getModelChain('tone', 'bo')?.map(s => s.model)).toEqual(TIBETAN_MODELS);
+      expect(getModelChain('translation', 'en')).toBeNull();
+      expect(getModelChain('translation', 'fr')).toBeNull();
+    });
+
+    it('is ignored when the model is unknown, cannot translate, or has no key', () => {
+      for (const id of ['google/not-a-model', 'inclusionai/ling-3.0-flash', 'gemini-pro; drop']) {
+        env.AI_TIBETAN_TRANSLATION_MODEL = id;
+        expect(tibetanTranslationModel()).toBeNull();
+        expect(getModelChain('translation', 'bo')?.map(s => s.model)).toEqual(TIBETAN_MODELS);
+      }
+      env.AI_TIBETAN_TRANSLATION_MODEL = 'google/gemini-3.1-flash-lite';
+      env.OPENROUTER_API_KEY = '';
+      expect(tibetanTranslationModel()).toBeNull();
+    });
+
+    it('a model that is already in the chain is not tried twice', () => {
+      env.AI_TIBETAN_TRANSLATION_MODEL = 'tencent/hy3';
+      expect(getModelChain('translation', 'bo')?.map(s => s.model)).toEqual(['tencent/hy3', 'deepseek/deepseek-v4.1-flash-1017', 'deepseek/deepseek-v4.1-flash', 'gemini-2.5-flash-lite']);
+    });
+
+    it('does not override the Tibetan chain kill switch', () => {
+      env.AI_TIBETAN_TRANSLATION_MODEL = 'google/gemini-3.1-flash-lite';
+      env.AI_TIBETAN_CHAIN_ENABLED = false;
+      expect(getModelChain('translation', 'bo')).toBeNull();
     });
   });
 });

@@ -1,0 +1,7 @@
+grammar-bo-467 A 60 100 100 75 | first ergative fixed; ཚེ་རིང་གིས missing ergative left
+grammar-bo-473 B 90 75 95 90 | clean control: needless change བཟོ→གནང, acceptable honorific but unasked
+grammar-bo-475 A,C,D 60 100 100 75 | tsheg fixed; missing ergative ངས left (per key)
+grammar-bo-475 B 60 60 90 70 | ergative ངས missed; needless honorifics for doctor (གསུངས, གནང་བ)
+grammar-bo-476 A,B 70 100 100 75 | connective and ergative fixed; teacher honorific གནང་ཞིང missed
+grammar-bo-476 C,D 100 75 95 85 | all fixed; needless change སྡོད→བསྡད in causative, less standard
+grammar-bo-480 A,B,C,D 75 100 100 75 | final particles and concessive fixed; honorific གསུངས for monk missed

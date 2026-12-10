@@ -74,11 +74,40 @@ export interface QuotaWords {
   isExceeded?: boolean;
 }
 
+/** The part of the new plans' `quota.allowance` the popup draws: one bar and what is left. */
+export interface AllowanceMeter {
+  shared: boolean;
+  usedPercent: number;
+  englishWords: number;
+  tibetanSyllables: number;
+}
+
 export interface AccountState {
   signedIn: boolean;
   user?: AccountUser;
   plan?: string;
   words?: QuotaWords;
+  /** Only when the server sends the new plans' meter in a shape we can draw. */
+  allowance?: AllowanceMeter;
+}
+
+const count = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v) && v >= 0;
+
+/**
+ * The meter from a quota's `allowance`, or null when it is absent (older server, flag off) or not the
+ * shape we draw. Only these four fields leave the worker.
+ */
+export function allowanceFrom(a: unknown): AllowanceMeter | null {
+  if (!a || typeof a !== "object") return null;
+  const x = a as { shared?: unknown; usedPercent?: unknown; left?: { englishWords?: unknown; tibetanSyllables?: unknown } | null };
+  const left = x.left;
+  if (!count(x.usedPercent) || !left || typeof left !== "object" || !count(left.englishWords) || !count(left.tibetanSyllables)) return null;
+  return {
+    shared: x.shared === true,
+    usedPercent: Math.min(100, x.usedPercent),
+    englishWords: Math.floor(left.englishWords),
+    tibetanSyllables: Math.floor(left.tibetanSyllables),
+  };
 }
 
 /**

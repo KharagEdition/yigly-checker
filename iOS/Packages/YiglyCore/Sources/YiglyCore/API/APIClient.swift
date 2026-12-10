@@ -248,6 +248,26 @@ public final class APIClient: @unchecked Sendable {
         return response.documents.sorted { $0.lastEdited > $1.lastEdited }
     }
 
+    /// GET /v1/documents/:id: one document with its whole text (the editor opens it).
+    public func document(id: String) async throws -> SavedDocument {
+        let response: DocumentResponse = try await get("documents/\(id)")
+        return response.document
+    }
+
+    /// POST /v1/documents: a new document. A blank title is sent as "Untitled document" (the
+    /// server needs one), as Android and the website do (`DocumentRequest`).
+    public func createDocument(title: String, content: String) async throws -> SavedDocument {
+        let response: DocumentResponse = try await send(
+            "documents", body: CreateDocumentBody(title: DocumentRequest.createTitle(title), content: content))
+        return response.document
+    }
+
+    /// PATCH /v1/documents/:id. A blank title is left out, so the saved one is kept.
+    public func updateDocument(id: String, title: String, content: String) async throws {
+        let body = UpdateDocumentBody(title: DocumentRequest.updateTitle(title), content: content)
+        try await performNoContent("documents/\(id)", method: "PATCH", payload: try encoder.encode(body))
+    }
+
     /// DELETE /v1/documents/:id
     public func deleteDocument(id: String) async throws {
         try await performNoContent("documents/\(id)", method: "DELETE")
@@ -255,13 +275,25 @@ public final class APIClient: @unchecked Sendable {
 
     // MARK: - App Store purchases
 
-    /// POST /v1/billing/apple/verify. PROPOSED, not in the backend yet (see
-    /// iOS/docs/ios-purchases.md). Until it ships this fails with a 404, which
-    /// callers detect with `APIError.isEndpointMissing`.
+    /// POST /v1/billing/apple/verify. Planned route (docs/billing/APP-STORE-BILLING.md §4); the
+    /// server's verification library is #466. Until the route ships this fails with a 404;
+    /// `PurchaseConfirmation.from` reads that as "try later", so the transaction stays unfinished.
     public func verifyAppStorePurchase(signedTransaction: String,
                                        appAccountToken: UUID?) async throws -> PurchaseVerification {
         try await send("billing/apple/verify", body: AppStoreVerifyRequest(
             signedTransaction: signedTransaction, appAccountToken: appAccountToken?.uuidString.lowercased()))
+    }
+
+    // MARK: - Invites (plan item B3, backend #441)
+
+    /// GET /v1/referral. Callers use `referralInfo()` (Billing/Referral.swift), which hides errors.
+    func fetchReferral() async throws -> ReferralInfo {
+        try await get("referral")
+    }
+
+    /// POST /v1/referral/claim. Callers use `claimInvite(_:device:)`, which checks the code first.
+    func postInviteClaim(_ request: InviteClaimRequest) async throws -> InviteClaim {
+        try await send("referral/claim", body: request)
     }
 
     // MARK: - Profile & plan

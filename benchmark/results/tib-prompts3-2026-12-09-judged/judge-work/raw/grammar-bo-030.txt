@@ -1,0 +1,19 @@
+grammar-bo-581 A,B,C,D 85 100 100 88 | missed honorific བཞེས for elder sister eating; other 6 fixed
+grammar-bo-582 D 70 90 100 75 | tsheg fix wrong: wrote misspelled གདས་སྙིགས instead of གད་སྙིགས; other 2 fixed
+grammar-bo-584 B,D 50 100 100 60 | missed honorific གསུངས and ergative སློབ་སྤྱིས; 2 of 4 fixed
+grammar-bo-584 C 75 100 100 80 | missed ergative སློབ་སྤྱིས; other 3 fixed
+grammar-bo-585 A,B,C,D 85 100 100 88 | missed ergative ར་མོས; other 6 fixed
+grammar-bo-586 A,B,C,D 70 100 100 80 | missed ergative ཆུ་གཙང་མས; other 2 fixed
+grammar-bo-587 A 85 30 70 50 | missed ངས; wrongly made thief honorific (ཕེབས, ཁྱེད་རང, མཆོད) and lama's own room གཟིམ་ཤག
+grammar-bo-587 B 85 25 65 45 | missed ངས; honorifics wrongly applied to thief and lama's own speech, plus humble ཕུལ to thief
+grammar-bo-587 C 85 45 80 60 | missed ངས; needless གཟིམ་ཤག incl. lama's self-reference, wrong མཆོད and ཕུལ toward thief
+grammar-bo-587 D 75 100 100 75 | missed honorific གཟིགས and ergative ངས; other 6 fixed
+grammar-bo-589 A,B,C,D 75 100 100 80 | missed honorific ཕེབས for invited neighbours; other 3 fixed
+grammar-bo-590 A,B,C,D 85 100 100 88 | missed ergative སྨན་ཁང་གིས; other 6 fixed
+grammar-bo-593 A,B,C,D 100 90 100 95 | all fixed; ཟླ་བ་འདིའི་ནང instead of འདིར is a valid alternative, slight reword
+grammar-bo-594 A,C,D 80 50 75 75 | missed ཁོ་མོས; dropped ལ from pass name ཁམ་པ་ལ, needless དབྱར་ཁར and ཉིན་གུང
+grammar-bo-594 B 80 100 100 85 | missed ergative ཁོ་མོས; other 4 fixed
+grammar-bo-595 C,D 100 85 100 95 | all fixed; added needless la-don གཙང་པོར (grammatical but unasked)
+grammar-bo-597 A,B,C,D 80 100 100 85 | missed ergative ཁོ་མོས in last sentence; other 4 fixed
+grammar-bo-598 A,B,C,D 100 100 100 100 | all fixed; extra ཞིག to ཅིག after ཕྲུག is a correct fix the key missed
+grammar-bo-600 A,B,C,D 85 100 100 85 | missed genitive ཀ་ཁ་ག་ང་གི; other 5 fixed

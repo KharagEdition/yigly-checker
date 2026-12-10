@@ -1,0 +1,43 @@
+grammar-bo-281 F,H,J,AC 60 90 85 65 | ergative fixed; སྤྲད→གནང wrong direction, offering needs humble ཕུལ
+grammar-bo-281 I,K,M,O,Q,AA,AD,AL,AW 55 100 100 70 | ergative fixed; honorific སྤྲད→ཕུལ missed
+grammar-bo-282 A,B,C,D,E,F,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,AA,AB,AC,AD,AF,AG,AH,AI,AJ,AK,AL,AM,AN,AO,AP,AQ,AR,AT,AU,AV 70 100 100 80 | spelling and ergative fixed; ཡོང→ཕེབས for leader missed
+grammar-bo-282 G,AE,AS,AW 65 70 95 70 | honorific missed; བྱེད→གནང wrongly honorific for peer ཁྱོད
+grammar-bo-283 B,AK 100 75 95 90 | both fixed; needless རེད→ཡོད verb ending change
+grammar-bo-284 A,B,C,D,G,H,I,J,K,L,M,O,P,Q,R,S,T,U,V,W,X,AB,AC,AD,AE,AF,AG,AJ,AL,AM,AN,AP,AQ,AR,AS,AU,AV 70 100 100 75 | la-don both fixed; ཨམ tsheg missed
+grammar-bo-284 E,AT 100 65 90 85 | all fixed; added word སློབ་སྦྱོང→སློབ་སྦྱོང་བརྡར
+grammar-bo-284 N,Y,Z,AA 65 70 75 70 | la-don fixed; ཨམ wrongly to ཨ་ལགས, dropped མ
+grammar-bo-285 F,N,AI 70 100 100 80 | genitive and concessive fixed; ཨ་ཕས ergative missed
+grammar-bo-285 Y,AM,AS,AW 100 85 95 95 | all fixed; needless honorific ལབ→གསུངས for mother, acceptable
+grammar-bo-286 F 90 75 100 90 | clean control; needless སློབ→སློབ་ཁྲིད, valid word
+grammar-bo-286 O 60 50 60 70 | clean control; teachers teach changed to study སྦྱོང, meaning changed
+grammar-bo-287 J,O,AD,AW 100 95 100 95 | all fixed; ཉིམ→ཉི་ནུབ valid compound instead of ཉི་མ
+grammar-bo-288 A,B,F,G,H,I,J,K,M,T,W,Y,Z,AH,AL,AS,AT,AV,AW 55 100 100 65 | རྩྭ fixed; ཁབ (needle) for ཁ་བ snow missed
+grammar-bo-288 N,O,P,AE 50 65 95 55 | ཁབ missed; བལྟས→གཟིགས wrongly honorific for writer's group
+grammar-bo-288 V,AO 100 85 100 95 | both fixed; needless but valid སྐྱེལ་མ་བས→སྐྱེལ་མས
+grammar-bo-288 AG,AK 100 75 95 85 | both fixed; སྐྱེལ་མ་བས→སྐྱེལ་མ་ཡིས dropped བ, needless
+grammar-bo-289 D,I 100 55 95 70 | all fixed; added genitive and shads, shad after དང is wrong
+grammar-bo-289 J,T,AE,AT 100 75 95 90 | all fixed; needless བཤད→ཞུ to a peer
+grammar-bo-289 L,Y 100 45 90 65 | all fixed; ཞུ change and གཟིགས wrongly honorific for writer's group
+grammar-bo-289 Q,AG,AI,AU 100 55 80 65 | all fixed; first-person ཡིན wrongly changed to ཡོད twice
+grammar-bo-290 A,B,C,D,E,F,G,H,J,K,L,M,N,O,P,Q,R,T,U,V,W,X,Y,Z,AA,AB,AC,AD,AE,AF,AG,AJ,AK,AL,AM,AN,AO,AP,AQ,AR,AS,AT,AU,AV,AW 65 90 100 80 | la-don fixed; ergative not added, ཀྱང→ཡང instead
+grammar-bo-290 I,S,AH,AI 65 70 100 75 | la-don fixed; ergative not added; needless shads after ཤིང and ལ
+grammar-bo-291 M,S,Z,AC,AQ,AS,AW 55 100 100 75 | la-don fixed; missing ergative ཚང་མས missed
+grammar-bo-292 F,AA 100 90 100 95 | both fixed; needless but valid ལྟ→བལྟ
+grammar-bo-292 K,AN 100 65 90 75 | both fixed; ཡོང→ཕེབས wrongly honorific for students
+grammar-bo-292 AE,AW 100 60 90 70 | both fixed; ལྟ→གཟིགས wrongly honorific for writer
+grammar-bo-293 I,U,AN,AO 100 75 100 90 | all fixed; needless shads added after ཞིང and ཤིང
+grammar-bo-293 J,N 100 75 95 90 | all fixed; needless མི་མང་ཚོས→མི་མང་པོས
+grammar-bo-293 R,AW 100 85 100 95 | all fixed; needless but valid ཉེར་ལྔར→ཉེར་ལྔ་པར
+grammar-bo-294 A,B,E,H,L,O,V,Y,AI 55 100 100 70 | genitive fixed; ཨ་ནེས ergative missed
+grammar-bo-294 C,X 50 65 85 60 | genitive fixed; ergative missed; དྲངས→བཏེགས wrong verb
+grammar-bo-294 AS,AW 90 40 50 70 | both fixed; དྲངས→བཞེས makes uncle eat instead of serve; added shad
+grammar-bo-295 A,B,C,D,E,F,I,J,K,L,M,N,O,P,Q,R,T,U,W,X,Y,Z,AA,AB,AD,AE,AF,AG,AH,AJ,AK,AL,AM,AN,AP,AQ,AR,AS,AU,AV,AW 50 100 100 65 | གསུངས and ཀྱང fixed; གཟིམ་ཤག and ཚང་མས missed
+grammar-bo-295 G,V 75 100 100 80 | 3 of 4 fixed; missing ergative ཚང་མས missed
+grammar-bo-295 H,S,AC,AO 50 80 100 60 | 2 of 4 fixed; needless shad after ཤིང
+grammar-bo-295 AI,AT 75 85 100 80 | 3 of 4 fixed; ergative missed; needless ཡོང→ཕེབས for elders
+grammar-bo-297 T 90 75 100 90 | clean control; needless synonym གཞོན་སྐྱེས→གཞོན་ནུ
+grammar-bo-298 A,E,F,G,H,J,K,M,O,Q,R,T,U,V,W,X,AA,AB,AC,AD,AE,AJ,AK,AL,AM,AO,AQ,AR,AS,AU,AV 35 100 100 60 | only final shad added; both missing ergatives left
+grammar-bo-298 B,D,L,N,S,Y,AF,AI,AN,AT 70 100 100 80 | ཁོང་གིས and shad fixed; འགོ་ཁྲིད་ཀྱིས missed
+grammar-bo-298 P,AW 30 70 95 50 | only shad fixed; ཕྱིན→ཕེབས wrongly honorific for writer's group
+grammar-bo-299 D,X,AI,AP 100 85 100 95 | all fixed; needless ཟེར→གསུངས for mother, acceptable
+grammar-bo-299 L,AW 100 85 100 95 | all fixed; needless spelling variant ཡོང→འོང

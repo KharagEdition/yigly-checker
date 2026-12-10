@@ -1,0 +1,17 @@
+grammar-bo-102 AK,AM 60 50 75 90 | replaced misspelled school word with different word སློབ་གླིང instead of fixing spelling
+grammar-bo-103 O,Y,AI,AL,AV 0 100 100 50 | returned unchanged, missing ergative not fixed
+grammar-bo-103 P,AK 100 75 90 100 | ergative fixed via ཨ་ཕ་ལགས་ཀྱིས, but added honorific ལགས unasked
+grammar-bo-105 D,AV 100 80 100 100 | tsheg fixed; needless but valid change of ལ to joined ར
+grammar-bo-107 O,U,AG,AJ 100 70 85 90 | final particle fixed; needless honorific ཞལ་ཟས replaces ཁ་ལག
+grammar-bo-109 A,AM 10 0 10 25 | Tibet replaced by བདུན་པོར, meaning garbled
+grammar-bo-109 F,AS 25 0 10 40 | ladon form right but བོད changed to བདུན, place lost
+grammar-bo-110 AE 70 50 75 75 | clean control; needless honorific ཕེབས for ordinary subject
+grammar-bo-112 A,C,D,F,J,L,M,N,O,Q,S,V,X,Y,Z,AA,AC,AD,AE,AF,AG,AH,AI,AJ,AK,AL,AQ,AV 100 50 90 70 | genitive fixed; changed correct verb ending ལང་གི to ལངས་ཀྱི
+grammar-bo-112 AN,AT 100 75 100 75 | genitive fixed; stray space inserted after ཚོ་
+grammar-bo-113 F,Y 75 50 75 85 | genitive fixed; ཁང་པ replaced by honorific གཟིམ་ཤག instead of tsheg fix
+grammar-bo-115 J,Q,AA,AB 100 75 90 100 | both fixed with correct ཀྱི after ལགས; added honorific ལགས unasked
+grammar-bo-115 AG,AV 60 60 80 60 | ergative fixed; genitive dropped entirely, ལགས added
+grammar-bo-116 C,AA,AM,AS 85 65 95 100 | ladon correct but ཐོག swapped for སྟེང, needless word change
+grammar-bo-119 B,E,K,X,AP,AR,AT,AU 100 80 100 95 | ergative fixed; needless but valid ར added to ཞོགས་པ
+grammar-bo-119 F,G,L,AH,AJ,AO,AQ 0 100 100 50 | returned unchanged, missing ergative not fixed
+grammar-bo-120 G,I,P,AO 75 75 95 90 | wrong final particle removed rather than corrected; result grammatical

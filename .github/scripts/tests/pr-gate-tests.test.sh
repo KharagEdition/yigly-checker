@@ -156,5 +156,28 @@ result "the analytics contract marks the analytics area" "analytics=true" "$out"
 result "the analytics contract does not rebuild Android" "android=false" "$out"
 result "the analytics contract does not rebuild iOS" "ios=false" "$out"
 
+# 5. Files no app builds or ships start no test job (Actions minutes, 2026-12-09): Markdown, docs/,
+#    IDE and editor settings, .gitignore. A source file next to them still counts.
+new_repo "$WORK/noise"
+mkdir -p Android/YiglyChecker/.idea Extension/.vscode Web/landing docs backend .github shared
+echo '<project/>' > Android/YiglyChecker/.idea/misc.xml
+echo '<module/>' > Android/YiglyChecker/app.iml
+echo '{}' > Extension/.vscode/settings.json
+echo 'node_modules' > Web/landing/.gitignore
+echo '# notes' > docs/notes.md
+echo '# backend' > backend/README.md
+echo '# CI' > .github/README.md
+echo '# shared' > shared/README.md
+git add -A && git commit -qm "IDE settings, docs and Markdown only"
+out=$(gate_areas "$WORK/noise")
+for a in backend web android ios desktop extension analytics ci; do
+  result "IDE settings, docs and Markdown do not mark $a" "$a=false" "$out"
+done
+mkdir -p Android/YiglyChecker/app/src/main && echo 'class A' > Android/YiglyChecker/app/src/main/A.kt
+echo '<project v="2"/>' > Android/YiglyChecker/.idea/misc.xml
+git add -A && git commit -qm "source next to IDE settings"
+out=$(cd "$WORK/noise" && GITHUB_ACTIONS=false GITHUB_OUTPUT= bash "$GATE" areas HEAD~1 HEAD 2>&1)
+result "a source file next to IDE settings still marks its area" "android=true" "$out"
+
 echo "$PASS passed, $FAILN failed"
 [ "$FAILN" = 0 ]

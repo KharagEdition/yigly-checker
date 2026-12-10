@@ -112,7 +112,7 @@ needs *Allow Full Access* and a signed-in app. Tabs: **Review · Rewrite · Huma
 - **Translate**: target chips (Translate to from preferences), *Translate*, then *Use* or *Copy*.
 - **Free extras lock**: when `words.extras` is used up (quota, or a 429 with
   `details.scope = "extras"`), the Rewrite tiles (except Improve) and Translate are disabled
-  with a notice card and *Upgrade* (opens the website's pricing). The panel reads
+  with a notice card and *Upgrade* (opens the app's Account tab). The panel reads
   `GET /v1/user/quota` once each time it opens; apart from Review's check, nothing else is sent until a tap.
 - Works on the selection if there is one, otherwise on the text the keyboard can see.
   The keyboard is 120 pt taller while the panel shows (that extra gives way to keep the keyboard
@@ -128,14 +128,14 @@ Typing and English suggestions work offline and without Full Access.
 |---|---|---|
 | **Home** | Keyboard setup steps and a field to try the keyboard. | — |
 | **History** | Results of Review, Tone, Translate and Humanize from the keyboard (input, result, date; copy, swipe to delete, clear). Below them, documents saved in the Android/web editor. | `GET /v1/documents`. There is no history endpoint, so `APIClient` records each successful result in `HistoryStore` (App Group `UserDefaults`, last 100, on the phone only). |
-| **Account** | The "Profile & plan" screen (as on Android): account, Plan & usage (Free / Starter / Premium; words, characters per check; `PlanSummary`), about you, writing preferences, privacy. Upgrade / Compare plans open the website's pricing. | `GET /v1/user/me`, `GET /v1/user/quota` (`quota.words`), `GET`/`PUT /v1/user/profile` |
+| **Account** | The "Profile & plan" screen (as on Android): account, Plan & usage (Free / Starter / Premium; words, characters per check; `PlanSummary`), about you, writing preferences, privacy. Upgrade / Compare plans show only with in-app purchases on; no website pricing link. | `GET /v1/user/me`, `GET /v1/user/quota` (`quota.words`), `GET`/`PUT /v1/user/profile` |
 | **Settings** | Default script, Wylie, autocorrect (English and Tibetan), key sound, haptics, check while typing (Tibetan rules on the phone, off by default); keyboard layout (number row, keyboard height, key preview, clipboard history); keep history; keyboard setup; privacy policy, terms, support; sign out; delete account. | `POST /v1/auth/logout` |
 
 **Premium**: the app sells nothing yet. The backend decides the plan and has **no
 endpoint to verify App Store purchases**, so no purchase button is shown and
 `App/PurchaseManager.swift` (StoreKit 2, `com.kharagedition.yiglychecker.premium.monthly` /
 `.yearly`, posting to the proposed `POST /v1/billing/apple/verify`) is kept but not started.
-Upgrade opens the website's pricing, as on Android. Proposal:
+Upgrade never opens the website's pricing (Apple's steering rule); it opens the Account tab. Proposal:
 [`docs/ios-purchases.md`](docs/ios-purchases.md). Once the endpoint exists, start
 `PurchaseManager` again from `MainTabView`. To test purchases in Xcode
 before App Store Connect is set up, add a StoreKit Configuration file with those

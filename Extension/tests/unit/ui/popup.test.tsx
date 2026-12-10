@@ -1,13 +1,15 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render } from "preact";
 import { act } from "preact/test-utils";
-import { Popup, wordsLine } from "../../../src/ui/Popup";
+import { Popup, allowanceLine, allowanceShare, wordsLine } from "../../../src/ui/Popup";
+import { setLang } from "../../../src/i18n";
 import type { Ask } from "../../../src/ui/ask";
 import type { SiteInfo } from "../../../src/content/site";
 import { memoryStorage } from "../helpers/settings";
 
 let host: HTMLElement;
 afterEach(() => {
+  setLang("en");
   render(null, host);
   host.remove();
 });
@@ -108,6 +110,52 @@ describe("Popup controls", () => {
       await mem.store.update((s) => ({ ...s, offSites: ["example.com"] }));
     });
     expect(toggle("Check writing on example.com")!.checked).toBe(false);
+  });
+});
+
+describe("new plans' meter", () => {
+  const meter = (shared: boolean, usedPercent = 30) => ({ signedIn: true, allowance: { shared, usedPercent, englishWords: 3800, tibetanSyllables: 600 } });
+
+  it("says English words and Tibetan syllables left: 'and' for separate allowances, 'or' when shared", () => {
+    expect(allowanceLine(meter(false))).toBe("≈ 3,800 English words and 600 Tibetan syllables left");
+    expect(allowanceLine(meter(true))).toBe("≈ 3,800 English words or 600 Tibetan syllables left");
+    expect(allowanceLine({ signedIn: true })).toBeNull();
+  });
+
+  it("in Tibetan, with Tibetan digits and no commas", () => {
+    setLang("bo");
+    expect(allowanceLine(meter(false))).toBe("དབྱིན་ཡིག་ཚིག་ ༣༨༠༠ ཙམ་དང་བོད་ཡིག་ཚེག་བར་ ༦༠༠ ཙམ་ལྷག་ཡོད།");
+    expect(allowanceLine(meter(true))).toBe("དབྱིན་ཡིག་ཚིག་ ༣༨༠༠ ཙམ་མམ་བོད་ཡིག་ཚེག་བར་ ༦༠༠ ཙམ་ལྷག་ཡོད།");
+  });
+
+  it("fills the bar to usedPercent, kept within 0–1", () => {
+    expect(allowanceShare(meter(false, 30))).toBe(0.3);
+    expect(allowanceShare(meter(false, 100))).toBe(1);
+    expect(allowanceShare({ signedIn: true })).toBe(0);
+  });
+
+  it("popup: shows one bar and the words left instead of the words line, with no prices", async () => {
+    const ask = (async (req: { action: string }) =>
+      req.action === "getAccount"
+        ? { ok: true, data: { signedIn: true, user: { uid: "u", email: "a@b.c", name: "Ann" }, plan: "starter", words: { period: "month", used: 1200, limit: 5000 }, allowance: { shared: true, usedPercent: 42, englishWords: 3800, tibetanSyllables: 600 } } }
+        : { ok: true, data: null }) as unknown as Ask;
+    await mount(ask);
+    expect(host.textContent).toContain("Plan: Starter");
+    expect(host.textContent).toContain("≈ 3,800 English words or 600 Tibetan syllables left");
+    expect(host.textContent).not.toContain("Words used");
+    expect(host.textContent).not.toMatch(/[$€£]/);
+    const bars = host.querySelectorAll(".allowance .meter i");
+    expect(bars).toHaveLength(1);
+    expect((bars[0] as HTMLElement).style.width).toBe("42%");
+  });
+
+  it("popup: without the meter, shows the words line as before and no bar", async () => {
+    const ask = (async (req: { action: string }) =>
+      req.action === "getAccount" ? { ok: true, data: { signedIn: true, user: { uid: "u", email: "a@b.c" }, plan: "free", words: { period: "day", used: 5, limit: 50 } } } : { ok: true, data: null }) as unknown as Ask;
+    await mount(ask);
+    expect(host.textContent).toContain("Words used today: 5 of 50");
+    expect(host.querySelector(".allowance")).toBeNull();
+    expect(host.textContent).not.toContain("Tibetan syllables left");
   });
 });
 

@@ -1,0 +1,7 @@
+grammar-bo-202 A 0 100 100 50 | missing ergative not fixed, input returned unchanged
+grammar-bo-206 C 95 85 100 95 | fixed via དུས་ཚོད་ལྟར (on time); valid alternative
+grammar-bo-206 E 90 85 95 90 | fixed via དུས་ཚོད་ལ; acceptable alternative, slight nuance shift
+grammar-bo-207 A,B,C,D,E,F,G 0 100 100 50 | missing ergative not fixed, input returned unchanged
+grammar-bo-212 A,B,C,D,F 0 100 100 50 | missing ergative not fixed, input returned unchanged
+grammar-bo-213 B,D 100 65 95 85 | ergative fixed; needlessly changed སྤྲད to honorific གནང
+grammar-bo-215 G 100 75 100 85 | concessive fixed; added needless ergative ཁོ་ཚོས

@@ -4,7 +4,8 @@
 
     <!-- Permissions -->
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- Online check before the rules-results upload: offline, the text is dropped, never queued. -->
+    <!-- Online check before the rules-results upload (offline, the text is dropped, never queued) and
+         to word a failed connection: "check your internet" only when the phone really is offline. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Merged in by Firebase Analytics; Yigly never uses an advertising id (FEEDBACK-AND-TRACKING.md). -->
     <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove" />

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Heroku deploy steps used by .github/workflows/deploy-backend.yml and
+# Heroku deploy steps used by .github/workflows/_backend.yml and
 # sync-heroku-config.yml. Talks to the Heroku Platform API directly (no CLI).
 #
 # Usage: bash .github/scripts/heroku.sh <command>
