@@ -3,7 +3,7 @@
 
 import { useLayoutEffect, useRef } from "preact/hooks";
 import type { Card, PillKind } from "../core/types";
-import { num, t } from "../i18n";
+import { getLang, num, t } from "../i18n";
 import { keepFocus, PossibleCard, SuggestionCard, typeLabel, type WordActions } from "./Cards";
 import { SelectionLayer } from "./SelectionPopup";
 import type { AssistActions, AssistView } from "../content/assist";
@@ -12,7 +12,7 @@ import type { Draft } from "../core/feedback";
 import { FeedbackForm } from "./FeedbackForm";
 import type { OfferAnswer } from "../dictionary";
 import { isTibetan } from "../core/labels";
-import { RewritePanel, Tabs, TranslatePanel, type Tab, type ToolActions, type ToolState, type ToolTab } from "./Tools";
+import { HumanizePanel, RewritePanel, Tabs, TranslatePanel, type Tab, type ToolActions, type ToolState, type ToolTab } from "./Tools";
 
 export interface MarkBox {
   id: number;
@@ -33,6 +33,8 @@ export interface CardView {
   planLimit: boolean;
   signedOut: boolean;
   canUndo: boolean;
+  /** An Undo can be put back (Desktop's Redo). */
+  canRedo?: boolean;
   busy: boolean;
   tab: Tab;
   tools: Record<ToolTab, ToolState>;
@@ -69,6 +71,7 @@ export interface OverlayActions {
   dismiss: (id: number) => void;
   acceptAll: (e: MouseEvent) => Promise<void>;
   undo: (e: MouseEvent) => Promise<void>;
+  redo?: (e: MouseEvent) => Promise<void>;
   close: () => void;
   signIn: (e: MouseEvent) => void;
   plans: () => void;
@@ -191,6 +194,8 @@ function Panel({ v, a }: { v: CardView; a: OverlayActions }) {
           <FeedbackForm draft={v.draft} onChange={a.draftChange} onSend={a.draftSend} onClose={a.draftClose} />
         ) : tab === "rewrite" ? (
           <RewritePanel s={v.tools.rewrite} a={a.tools} />
+        ) : tab === "humanize" ? (
+          <HumanizePanel s={v.tools.humanize} a={a.tools} text={{ intro: t("tools.humanizeIntro") }} />
         ) : tab === "translate" ? (
           <TranslatePanel s={v.tools.translate} a={a.tools} />
         ) : v.signedOut ? (
@@ -239,7 +244,7 @@ function Panel({ v, a }: { v: CardView; a: OverlayActions }) {
         ) : null}
         {!v.draft && tab === "review" && v.fbNote ? <p class="note">{v.fbNote}</p> : null}
       </div>
-      {full && !v.draft && tab === "review" && (sure > 1 || v.canUndo || v.canRate) ? (
+      {full && !v.draft && tab === "review" && (sure > 1 || v.canUndo || v.canRedo || v.canRate) ? (
         <footer class="panel-foot">
           {sure > 1 ? (
             <button type="button" class="btn pri" disabled={v.busy} onClick={(e) => void a.acceptAll(e)}>
@@ -249,6 +254,11 @@ function Panel({ v, a }: { v: CardView; a: OverlayActions }) {
           {v.canUndo ? (
             <button type="button" class="btn" disabled={v.busy} onClick={(e) => void a.undo(e)}>
               {t("card.undo")}
+            </button>
+          ) : null}
+          {v.canRedo && a.redo ? (
+            <button type="button" class="btn" disabled={v.busy} onClick={(e) => void a.redo!(e)}>
+              {t("card.redo")}
             </button>
           ) : null}
           {v.canRate ? (
@@ -268,7 +278,8 @@ function Panel({ v, a }: { v: CardView; a: OverlayActions }) {
 export function Overlay({ v, a }: { v: OverlayView; a: OverlayActions }) {
   const b = v.pill ? badge(v.pill.kind, v.pill.count) : null;
   return (
-    <div class={v.dark ? "root dark" : "root"} style={v.boFace ? { "--yigly-bo-face": `"${v.boFace}"` } : undefined}>
+    // `lang` carries the UI language, so a Tibetan interface gets the typography rule's tokens (css.ts).
+    <div lang={getLang()} class={v.dark ? "root dark" : "root"} style={v.boFace ? { "--yigly-bo-face": `"${v.boFace}"` } : undefined}>
       {v.marks.map((m) => (
         <div
           key={`${m.id}-${m.left}-${m.top}`}

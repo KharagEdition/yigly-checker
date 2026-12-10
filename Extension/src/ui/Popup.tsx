@@ -10,6 +10,8 @@ import { VersionLine } from "./version";
 import type { Ask } from "./ask";
 
 export const PLANS_URL = `${__YIGLY_WEBSITE__}/#pricing`;
+/** The website's account page: name, plan, dictionary, privacy, delete account (Desktop link_url("account")). */
+export const ACCOUNT_URL = `${__YIGLY_WEBSITE__}/writing/profile`;
 
 export function planName(plan: string | undefined): string {
   if (!plan) return "";
@@ -177,6 +179,10 @@ export function Popup({ ask, settings: store, site: getSite, openOptions }: Popu
         <p>
           <a href={PLANS_URL} target="_blank" rel="noopener noreferrer">
             {t("popup.seePlans")}
+          </a>
+          <span aria-hidden="true"> · </span>
+          <a href={ACCOUNT_URL} target="_blank" rel="noopener noreferrer">
+            {t("popup.account")}
           </a>
         </p>
         {confirmOut ? (

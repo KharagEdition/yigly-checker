@@ -446,6 +446,8 @@ impl Assistant {
         if let Some(item) = pause_item {
             let _ = item.set_checked(crate::settings::paused(&s));
         }
+        // The menu bar's status rows (macOS): on or paused, and who is signed in.
+        crate::ui_language::set_tray_status(crate::settings::paused(&s), crate::settings::user_label(&s));
         let _ = self.handle.emit("settings", s);
         self.publish_selection();
     }
@@ -1411,7 +1413,9 @@ impl Assistant {
                 if k.as_ref().is_some_and(|k| k.0 == label) { k.take() } else { None }
             };
             let Some((_, previous)) = taken else { return };
-            // hwnd() exists only on Windows; elsewhere there is no own window handle to skip.
+            // Yigly's own window, to give the keyboard back only while it is still in front (an
+            // opaque handle). hwnd() exists only on Windows; elsewhere there is no own window
+            // handle yet, so 0.
             #[cfg(windows)]
             let own = w.hwnd().map(|h| h.0 as isize).unwrap_or(0);
             #[cfg(not(windows))]
@@ -1516,6 +1520,8 @@ mod tests").next().unwrap_or(source);
     /// Lines of `source` (outside its tests) that call the Windows-only `.hwnd()` without
     /// `#[cfg(windows)]` on the line before.
     fn windows_calls_without_cfg(source: &str) -> Vec<String> {
+        // A Windows checkout has CRLF line ends, so the split below must see LF only.
+        let source = &source.replace("\r\n", "\n");
         let code = source.split("#[cfg(test)]
 mod tests").next().unwrap_or(source);
         let lines: Vec<&str> = code.lines().map(str::trim).collect();
@@ -1534,6 +1540,8 @@ mod tests").next().unwrap_or(source);
         // Linux and the local gate could not test Desktop there (2026-12-09).
         assert_eq!(windows_calls_without_cfg(include_str!("assistant.rs")), Vec::<String>::new());
         assert_eq!(windows_calls_without_cfg("let own = w.hwnd().unwrap_or(0);"), vec!["let own = w.hwnd().unwrap_or(0);"]);
+        // A CRLF checkout (Windows, core.autocrlf) must still drop the tests module.
+        assert!(windows_calls_without_cfg("fn a() {}\r\n#[cfg(test)]\r\nmod tests {\r\n    let x = w.hwnd();\r\n}").is_empty());
     }
 
     #[test]

@@ -8,8 +8,13 @@
 // values are really Tibetan). Wording shared with the website comes from
 // Web/landing/src/lib/i18n/messages/* (keys in BO_FROM_WEBSITE); the rest is an AI draft that needs a
 // native speaker's review (docs/engineering/i18n-audit-2026-11-30-desktop.md §6).
+//
+// macOS: a key ending in `.mac` replaces its base key when the app runs on macOS (words that name
+// Windows, the tray or Ctrl). The base key is the Windows text and stays as it is; an OS without a
+// `.mac` key falls back to it (docs/design/MAC-PARITY.md §5 item 5).
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import type { Os } from "./os";
 
 export type Locale = "en" | "bo";
 /** What Settings stores: a language, or "auto" (the Windows display language). */
@@ -204,6 +209,7 @@ const en = {
   "set.language": "App language",
   "set.language.auto": "Automatic",
   "set.language.hint": "Menus and buttons in every Yigly window and the tray. Automatic uses the language saved with your account on the website, else the Windows language. Your text is checked in its own language either way.",
+  "set.language.hint.mac": "Menus and buttons in every Yigly window and the menu bar. Automatic uses the language saved with your account on the website, else the macOS language. Your text is checked in its own language either way.",
   "set.showPill": "Show the Yigly pill",
   "set.dockedLeft": "The pill is docked at the left edge of the screen.",
   "set.dockedRight": "The pill is docked at the right edge of the screen.",
@@ -213,10 +219,25 @@ const en = {
   "set.closeOutside": "Close the selection popup when I click outside it (off: close it with × or Escape)",
   "set.neverReads": "Yigly never reads password fields, card, PIN or one-time-code fields, terminals, password managers, remote desktops, or bank and payment pages.",
   "set.atLogin": "Start Yigly when I sign in to the computer",
+  "set.atLogin.mac": "Open Yigly at login",
   "set.help": "Help & feedback",
   "set.privacy": "Privacy Policy",
   "set.terms": "Terms of Service",
   "set.version": "Yigly Desktop {version} · Updated {date}",
+
+  // macOS: the Accessibility permission window (docs/design/MAC-PARITY.md, design §2)
+  "perm.title": "Let Yigly see the text you type",
+  "perm.body": "Yigly reads the text field you are typing in and writes a fix back when you click Accept. macOS asks you to allow this once, under Accessibility.",
+  "perm.axWhy": "Read the field you type in, place the pill, write fixes.",
+  "perm.needed": "Needed",
+  "perm.allowed": "Allowed",
+  "perm.step1": "Click Open System Settings.",
+  "perm.step2": "Turn on Yigly in the list.",
+  "perm.step3": "Come back here: Yigly starts by itself.",
+  "perm.waiting": "Waiting for permission…",
+  "perm.granted": "Allowed. Yigly is ready.",
+  "perm.open": "Open System Settings",
+  "perm.later": "Later",
 
   // Dictionary in Settings
   "dict.title": "Your dictionary",
@@ -253,6 +274,7 @@ const en = {
   "core.fieldGone": "Click back in your text, then try again.",
   "core.partial": "Yigly couldn't finish this change, and your text is partly changed. Click Undo to put it back.",
   "core.partialPopup": "Yigly couldn't finish this change, and your text is partly changed. Use Ctrl+Z in the app.",
+  "core.partialPopup.mac": "Yigly couldn't finish this change, and your text is partly changed. Use ⌘Z in the app.",
   "core.unreachable": "Yigly couldn't reach the text field.",
   "core.textChangedCheck": "The text changed. Check again.",
   "core.textChanged": "The text changed.",
@@ -269,6 +291,7 @@ const en = {
   "core.nothingToCopy": "Nothing to copy.",
   "core.copyFailed": "Couldn't copy. Try again.",
   "core.undoHint": "Use Ctrl+Z in the app.",
+  "core.undoHint.mac": "Use ⌘Z in the app.",
   "core.selectShorter": "Select up to 3,000 characters.",
   "core.selectAgain": "Something went wrong. Select the text again.",
   "core.selectFirst": "Select some text first.",
@@ -469,6 +492,7 @@ const bo: Record<MessageKey, string> = {
   "set.language": "མཐུད་ངོས་སྐད་ཡིག",
   "set.language.auto": "རང་འགུལ།",
   "set.language.hint": "Yigly སྒེའུ་ཁུང་ཚང་མ་དང་ཞབས་ཞུའི་ཐོ་ཡིག་གི་སྐད་ཡིག རང་འགུལ་ལ་དྲ་ཚིགས་སྟེང་ཁྱེད་ཀྱི་ཐོ་ཁོངས་དང་མཉམ་དུ་ཉར་བའི་སྐད་ཡིག་བེད་སྤྱོད་བྱེད། དེ་མེད་ན་ Windows ཀྱི་སྐད་ཡིག ཁྱེད་ཀྱི་ཡི་གེ་ནི་གང་ལྟར་ཡང་རང་གི་སྐད་ཡིག་ཐོག་ཞིབ་བཤེར་བྱེད།",
+  "set.language.hint.mac": "Yigly སྒེའུ་ཁུང་ཚང་མ་དང་འདེམས་ཐོའི་ཕྲེང་གི་སྐད་ཡིག རང་འགུལ་ལ་དྲ་ཚིགས་སྟེང་ཁྱེད་ཀྱི་ཐོ་ཁོངས་དང་མཉམ་དུ་ཉར་བའི་སྐད་ཡིག་བེད་སྤྱོད་བྱེད། དེ་མེད་ན་ macOS ཀྱི་སྐད་ཡིག ཁྱེད་ཀྱི་ཡི་གེ་ནི་གང་ལྟར་ཡང་རང་གི་སྐད་ཡིག་ཐོག་ཞིབ་བཤེར་བྱེད།",
   "set.showPill": "Yigly མཐེབ་སྟོན།",
   "set.dockedLeft": "Yigly མཐེབ་འཆར་ངོས་ཀྱི་གཡོན་ཟུར་དུ་བཞག་ཡོད།",
   "set.dockedRight": "Yigly མཐེབ་འཆར་ངོས་ཀྱི་གཡས་ཟུར་དུ་བཞག་ཡོད།",
@@ -478,10 +502,24 @@ const bo: Record<MessageKey, string> = {
   "set.closeOutside": "ཕྱི་ལོགས་སུ་མནན་ན་འདེམས་ཡིག་གི་སྒྲོམ་ཆུང་ཁ་རྒྱག (བཀག་ན། × ཡང་ན་ Escape ཡིས་ཁ་རྒྱག)",
   "set.neverReads": "Yigly ཡིས་གསང་གྲངས་དང་དངུལ་ཁང་ཤོག་བྱང་། PIN དང་ཐེངས་གཅིག་གི་ཨང་རྟགས་ཀྱི་སྒྲོམ། terminal དང་གསང་གྲངས་དོ་དམ་ཆས། རྒྱང་འབྲེལ་ཅོག་ངོས། དངུལ་ཁང་དང་རིན་སྤྲོད་ཤོག་ངོས་བཅས་ནམ་ཡང་མི་ཀློག",
   "set.atLogin": "གློག་ཀླད་ལ་ནང་འཛུལ་དུས་ Yigly འགོ་འཛུགས།",
+  "set.atLogin.mac": "གློག་ཀླད་ལ་ནང་འཛུལ་དུས་ Yigly ཁ་ཕྱེ།",
   "set.help": "རོགས་རམ་དང་བསམ་འཆར།",
   "set.privacy": "སྒེར་དོན་སྲུང་སྐྱོབ།",
   "set.terms": "ཞབས་ཞུའི་ཆ་རྐྱེན།",
   "set.version": "Yigly Desktop {version} · {date} གསར་སྒྱུར།",
+  // "System Settings" and "Accessibility" stay in English: the names macOS shows (no Tibetan macOS).
+  "perm.title": "ཁྱེད་ཀྱིས་འབྲི་བཞིན་པའི་ཡི་གེ་ Yigly ལ་མཐོང་དུ་ཆུག",
+  "perm.body": "Yigly ཡིས་ཁྱེད་ཀྱིས་འབྲི་བཞིན་པའི་ཡི་གེའི་སྒྲོམ་ཀློག་ཅིང་། ཁྱེད་ཀྱིས་དང་ལེན་ལ་མནན་དུས་བཅོས་ཚིག་འབྲི། macOS ཡིས་ Accessibility འོག་ཐེངས་གཅིག་ཆོག་མཆན་ཞུ།",
+  "perm.axWhy": "ཡི་གེའི་སྒྲོམ་ཀློག Yigly མཐེབ་འཇོག བཅོས་ཚིག་འབྲི།",
+  "perm.needed": "དགོས།",
+  "perm.allowed": "ཆོག་མཆན་ཐོབ།",
+  "perm.step1": "System Settings ཁ་ཕྱེ་ལ་མནན།",
+  "perm.step2": "ཐོ་ཡིག་ནང་ Yigly ཁ་ཕྱེ།",
+  "perm.step3": "འདིར་ཕྱིར་ལོག་ཤོག Yigly རང་འགུལ་གྱིས་འགོ་འཛུགས།",
+  "perm.waiting": "ཆོག་མཆན་ལ་སྒུག་བཞིན་པ།",
+  "perm.granted": "ཆོག་མཆན་ཐོབ་སོང་། Yigly གྲ་སྒྲིག་ཡོད།",
+  "perm.open": "System Settings ཁ་ཕྱེ།",
+  "perm.later": "རྗེས་སུ།",
 
   "dict.title": "ཁྱེད་ཀྱི་ཚིག་མཛོད།",
   "dict.caption": "འདིར་བསྣན་པའི་མིང་དང་ས་མིང་། ཐ་སྙད་རྣམས་ནོར་འཁྲུལ་དུ་ནམ་ཡང་མི་བརྩི་ཞིང་མི་བསྒྱུར། དབྱིན་ཡིག་གི་ཚིག་དང་བོད་ཡིག་གི་ཚིག (ཚེག་བར་ ༨ བར།)",
@@ -516,6 +554,7 @@ const bo: Record<MessageKey, string> = {
   "core.fieldGone": "ཁྱེད་ཀྱི་ཡི་གེའི་ནང་ཕྱིར་མནན་ནས་ཡང་བསྐྱར་ཚོད་ལྟ།",
   "core.partial": "Yigly ཡིས་བཟོ་བཅོས་འདི་མཇུག་སྒྲིལ་མ་ཐུབ། ཁྱེད་ཀྱི་ཡི་གེའི་ཆ་ཤས་ཤིག་བསྒྱུར་ཟིན། སྔར་བཞིན་བཟོ་བར་ཕྱིར་ལྡོག་ལ་མནན།",
   "core.partialPopup": "Yigly ཡིས་བཟོ་བཅོས་འདི་མཇུག་སྒྲིལ་མ་ཐུབ། ཁྱེད་ཀྱི་ཡི་གེའི་ཆ་ཤས་ཤིག་བསྒྱུར་ཟིན། མཉེན་ཆས་ནང་ Ctrl+Z བེད་སྤྱོད།",
+  "core.partialPopup.mac": "Yigly ཡིས་བཟོ་བཅོས་འདི་མཇུག་སྒྲིལ་མ་ཐུབ། ཁྱེད་ཀྱི་ཡི་གེའི་ཆ་ཤས་ཤིག་བསྒྱུར་ཟིན། མཉེན་ཆས་ནང་ ⌘Z བེད་སྤྱོད།",
   "core.unreachable": "Yigly ཡིས་ཡི་གེའི་སྒྲོམ་ལ་འབྲེལ་བ་བྱེད་མ་ཐུབ།",
   "core.textChangedCheck": "ཡི་གེ་བསྒྱུར་འདུག ཡང་བསྐྱར་ཞིབ་བཤེར།",
   "core.textChanged": "ཡི་གེ་བསྒྱུར་འདུག",
@@ -532,6 +571,7 @@ const bo: Record<MessageKey, string> = {
   "core.nothingToCopy": "འདྲ་བཤུས་བྱ་རྒྱུ་མེད།",
   "core.copyFailed": "འདྲ་བཤུས་བྱེད་མ་ཐུབ། ཡང་བསྐྱར་ཚོད་ལྟ།",
   "core.undoHint": "མཉེན་ཆས་ནང་ Ctrl+Z བེད་སྤྱོད།",
+  "core.undoHint.mac": "མཉེན་ཆས་ནང་ ⌘Z བེད་སྤྱོད།",
   "core.selectShorter": "ཡིག་འབྲུ་ ༣༠༠༠ བར་འདེམས།",
   "core.selectAgain": "ནོར་འཁྲུལ་ཞིག་བྱུང་། ཡི་གེ་ཡང་བསྐྱར་འདེམས་རོགས།",
   "core.selectFirst": "སྔོན་ལ་ཡི་གེ་ཅུང་ཟད་འདེམས།",
@@ -573,10 +613,17 @@ export const BO_FROM_WEBSITE: readonly MessageKey[] = [
 type Vars = Record<string, string | number>;
 
 /** One message in `locale`, with {name} filled in. */
-export function translate(locale: Locale, key: MessageKey, vars?: Vars): string {
-  const template = MESSAGES[locale][key] ?? en[key] ?? key;
+export function translate(locale: Locale, key: MessageKey, vars?: Vars, os: Os = "windows"): string {
+  const template = (os === "macos" ? macVariant(locale, key) : undefined) ?? MESSAGES[locale][key] ?? en[key] ?? key;
   if (!vars) return template;
   return template.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
+}
+
+/** The macOS wording of `key` (its `key.mac` message), if it has one. */
+function macVariant(locale: Locale, key: MessageKey): string | undefined {
+  const mac = `${key}.mac`;
+  if (!(mac in en)) return undefined;
+  return MESSAGES[locale][mac as MessageKey] ?? en[mac as MessageKey];
 }
 
 /** Tibetan digits for counts shown in a Tibetan sentence. */
@@ -661,15 +708,17 @@ const CODE_KEYS: Record<string, MessageKey> = {
 /**
  * A sentence from the core or the server in the app's language. English: exactly as sent. Tibetan:
  * the matching sentence above (by error code first, when there is one); text it does not know shows
- * as sent, so nothing is ever lost.
+ * as sent, so nothing is ever lost. macOS: a sentence that names a Windows key (Ctrl+Z) shows its
+ * `.mac` wording in both languages (the core's sentences are shared by every OS).
  */
-export function coreText(locale: Locale, message: string | null | undefined, code?: string | null): string {
+export function coreText(locale: Locale, message: string | null | undefined, code?: string | null, os: Os = "windows"): string {
   const text = message ?? "";
-  if (locale === "en") return text || en["core.failed"];
-  if (code && CODE_KEYS[code]) return translate(locale, CODE_KEYS[code]);
-  if (!text) return translate(locale, "core.failed");
   const exact = CORE_EXACT[text];
-  if (exact) return translate(locale, exact);
+  if (os === "macos" && exact && macVariant(locale, exact) !== undefined) return translate(locale, exact, undefined, os);
+  if (locale === "en") return text || en["core.failed"];
+  if (code && CODE_KEYS[code]) return translate(locale, CODE_KEYS[code], undefined, os);
+  if (!text) return translate(locale, "core.failed");
+  if (exact) return translate(locale, exact, undefined, os);
   for (const [re, key, vars] of CORE_PATTERNS) {
     const m = text.match(re);
     if (m) return translate(locale, key, vars(m));
@@ -685,29 +734,36 @@ export const CORE_SENTENCES = Object.keys(CORE_EXACT);
 export interface T {
   (key: MessageKey, vars?: Vars): string;
   locale: Locale;
+  /** The OS whose wording `t` uses (`key.mac` on macOS). */
+  os: Os;
   /** A sentence from the core or the server (see coreText). */
   core: (message: string | null | undefined, code?: string | null) => string;
   /** A count in this language's digits. */
   num: (n: number) => string;
 }
 
-export function makeT(locale: Locale): T {
-  const t = ((key: MessageKey, vars?: Vars) => translate(locale, key, vars)) as T;
+export function makeT(locale: Locale, os: Os = "windows"): T {
+  const t = ((key: MessageKey, vars?: Vars) => translate(locale, key, vars, os)) as T;
   t.locale = locale;
-  t.core = (message, code) => coreText(locale, message, code);
+  t.os = os;
+  t.core = (message, code) => coreText(locale, message, code, os);
   t.num = (n) => localNumber(locale, n);
   return t;
 }
 
-const LocaleContext = createContext<Locale>("en");
+const LocaleContext = createContext<{ locale: Locale; os: Os }>({ locale: "en", os: "windows" });
 
-/** Puts a language under a window (main.tsx); without one, windows are English (tests). */
-export function LocaleProvider({ locale, children }: { locale: Locale; children: ReactNode }) {
-  return <LocaleContext.Provider value={locale}>{children}</LocaleContext.Provider>;
+/**
+ * Puts a language (and the OS, for its wording) under a window (main.tsx); without one, windows are
+ * English with the Windows wording (tests).
+ */
+export function LocaleProvider({ locale, os = "windows", children }: { locale: Locale; os?: Os; children: ReactNode }) {
+  return <LocaleContext.Provider value={{ locale, os }}>{children}</LocaleContext.Provider>;
 }
 
 export function useT(): T {
-  return makeT(useContext(LocaleContext));
+  const { locale, os } = useContext(LocaleContext);
+  return makeT(locale, os);
 }
 
 /** "bo" or "en" from anything (the core's answer, a stored value). */
