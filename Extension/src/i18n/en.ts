@@ -149,6 +149,7 @@ export const en = {
   "popup.wordsMonth": "Words used this month: {used}",
   "popup.wordsMonthOf": "Words used this month: {used} of {limit}",
   "popup.seePlans": "See plans",
+  "popup.account": "Your account",
   "popup.allowanceLeftAnd": "≈ {en} English words and {bo} Tibetan syllables left",
   "popup.allowanceLeftOr": "≈ {en} English words or {bo} Tibetan syllables left",
   "popup.signOut": "Sign out",
