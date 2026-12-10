@@ -9,6 +9,7 @@ import android.util.Log
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityWindowInfo
 import android.widget.Toast
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
@@ -281,7 +282,8 @@ class GrammarAccessibilityService : AccessibilityService(),
             currentPackage = source.packageName?.toString()
             fieldAllowed = mayRead(source)
             // Looked at before the field is read: a sign-in screen's other fields are not read either.
-            screenAllowed = !fieldAllowed || lookAtScreen(ScreenPolicy.Focus.READABLE)
+            // No answer: the field rules alone decide, as before this rule existed.
+            screenAllowed = !fieldAllowed || lookAtScreen(ScreenPolicy.Focus.READABLE) != false
             if (fieldAllowed && screenAllowed) {
                 val newField = nodeTextHandler.updateFocusedNode(source)
                 val text = nodeTextHandler.currentText()
@@ -318,7 +320,7 @@ class GrammarAccessibilityService : AccessibilityService(),
             val pkg = source.packageName?.toString()
             if (!nodeTextHandler.isCurrent(source) && (screenAllowed || pkg != currentPackage)) {
                 currentPackage = pkg
-                screenAllowed = lookAtScreen(ScreenPolicy.Focus.READABLE)
+                screenAllowed = lookAtScreen(ScreenPolicy.Focus.READABLE) != false
                 if (!screenAllowed) {
                     forgetField()
                     refreshPill(look = false)
@@ -357,19 +359,21 @@ class GrammarAccessibilityService : AccessibilityService(),
     }
 
     /**
-     * Asks [ScreenPolicy] about the window in front. [knownFocus]: the caller holds the focused
+     * Asks [ScreenPolicy] about the app window in front. [knownFocus]: the caller holds the focused
      * field and [FieldPolicy] allowed it; otherwise the focused field is looked up, and when it is
      * a text field [currentPackage] and [fieldAllowed] follow it. In a blocked app nothing beyond
-     * the window's package name is asked for. When the window cannot be read, the field rules alone
-     * decide (as before this rule existed).
+     * the window's package name is asked for.
+     *
+     * Null when there is no answer: no app window has input focus (the notification shade, Yigly's
+     * own sheet) or it cannot be read. The caller then keeps what it knew.
      */
-    private fun lookAtScreen(knownFocus: ScreenPolicy.Focus? = null): Boolean = try {
-        val root = rootInActiveWindow
+    private fun lookAtScreen(knownFocus: ScreenPolicy.Focus? = null): Boolean? = try {
+        val root = appWindowInFront()
         val foreground = root?.packageName?.toString()
         val blocked = settings.value::isBlocked
         when {
-            root == null -> true
-            foreground != null && blocked(foreground) -> false
+            root == null || foreground == null -> null
+            blocked(foreground) -> false
             else -> {
                 val focus = knownFocus ?: liveFocus(root)
                 ScreenPolicy.allows(
@@ -383,8 +387,15 @@ class GrammarAccessibilityService : AccessibilityService(),
         }
     } catch (e: Exception) {
         Log.w(TAG, "Could not look at the screen", e)
-        true
+        null
     }
+
+    /**
+     * Root of the app window that has input focus: never the keyboard's window, the pill, the
+     * sheet or a system window, whichever of them the user touched last.
+     */
+    private fun appWindowInFront(): AccessibilityNodeInfo? =
+        windows?.firstOrNull { it.isFocused && it.type == AccessibilityWindowInfo.TYPE_APPLICATION }?.root
 
     /** The text field with input focus in [root]'s window, judged by [FieldPolicy]. */
     private fun liveFocus(root: AccessibilityNodeInfo): ScreenPolicy.Focus {
@@ -454,7 +465,7 @@ class GrammarAccessibilityService : AccessibilityService(),
                 !bottomSheetManager.isVisible()
         if (wanted && look) {
             val was = screenAllowed
-            screenAllowed = lookAtScreen()
+            screenAllowed = lookAtScreen() ?: was
             // Nothing read before the screen changed is kept, checked or sent.
             if (was && !screenAllowed) forgetField()
         }
@@ -476,7 +487,7 @@ class GrammarAccessibilityService : AccessibilityService(),
 
     private fun handlePillClicked() {
         // The screen may have changed since the pill was shown (a password field appeared).
-        if (screenAllowed && !lookAtScreen()) {
+        if (screenAllowed && lookAtScreen() == false) {
             screenAllowed = false
             forgetField()
             refreshPill(look = false)
