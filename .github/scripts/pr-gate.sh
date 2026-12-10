@@ -61,8 +61,12 @@ cmd_areas() {
   local backend=false web=false android=false ios=false desktop=false extension=false analytics=false ci=false
   files=$(changed_files "$base" "$head")
   while IFS= read -r f; do
-    # AREAS_SKIP_DOCS=1 (release-areas.sh): Markdown and docs/ never release anything.
-    if [ "${AREAS_SKIP_DOCS:-}" = 1 ]; then case "$f" in *.md|docs/*) continue ;; esac; fi
+    # Files no app builds, tests or ships never start a test job or a release (Actions minutes,
+    # 2026-12-09): Markdown, docs/, IDE and editor settings (.idea, .vscode, *.iml), .gitignore and
+    # .DS_Store. No app reads a .md file at build or run time (.mdx would still count).
+    case "$f" in
+      *.md|docs/*|.idea/*|*/.idea/*|*.iml|.vscode/*|*/.vscode/*|.gitignore|*/.gitignore|.DS_Store|*/.DS_Store) continue ;;
+    esac
     case "$f" in
       # The extension and the website bundle the Tibetan engine from these backend files
       # (shared/basic-check/tibetan-engine.js), and the basic check's script splitter and Harper lint

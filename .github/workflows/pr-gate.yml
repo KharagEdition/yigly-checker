@@ -316,8 +316,9 @@ jobs:
   backend:
     name: Backend — typecheck, lint, tests, audit
     # Runs even when the scan found a problem, so one push reports everything; not when cancelled.
+    # Not for a CI-only change: the CI script tests in the scan job cover those (Actions minutes).
     needs: changes
-    if: ${{ !cancelled() && (needs.changes.outputs.backend == 'true' || needs.changes.outputs.ci == 'true') }}
+    if: ${{ !cancelled() && needs.changes.outputs.backend == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:

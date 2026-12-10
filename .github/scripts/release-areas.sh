@@ -23,7 +23,7 @@
 # never have shipped them.) An area that has no tag yet falls back to this push's own changes.
 #
 # Which files belong to which area is defined once, in `pr-gate.sh areas` (the same rules the PR
-# gate uses). Docs and Markdown never release anything; a deleted file does.
+# gate uses). Docs, Markdown and IDE settings never release anything; a deleted file does.
 
 set -uo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -82,7 +82,7 @@ for area in $AREAS; do
   if [ "$base" = "$(git rev-parse "$SHA")" ]; then
     value=false; from="$from, already at ${SHA:0:7}"
   else
-    value=$(GITHUB_OUTPUT='' AREAS_SKIP_DOCS=1 AREAS_DIFF_FILTER=ACDMR bash "$GATE" areas "$base" "$SHA" | sed -n "s/^$area=//p")
+    value=$(GITHUB_OUTPUT='' AREAS_DIFF_FILTER=ACDMR bash "$GATE" areas "$base" "$SHA" | sed -n "s/^$area=//p")
     value=${value:-false}
   fi
   echo "release-areas: $area=$value (compared with $from)" >&2
