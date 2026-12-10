@@ -55,6 +55,7 @@ import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.HTTP
+import retrofit2.http.Header
 import retrofit2.http.PATCH
 import retrofit2.http.Query
 import retrofit2.http.POST
@@ -79,15 +80,19 @@ interface YiglyCheckerApi {
     suspend fun logout(): Response<ApiResponse<Unit>>
 
     // ─── Feature — AI ─────────────────────────────────────────────────────────
+    // Every AI action carries an Idempotency-Key: one per user action, the same on the automatic
+    // repeat (AiCallRetry), so the server charges it once.
 
     @POST("tone/adjust")
     suspend fun adjustTone(
-        @Body request: ToneAdjustmentRequest
+        @Body request: ToneAdjustmentRequest,
+        @Header(AiCallRetry.HEADER) idempotencyKey: String
     ): Response<ApiResponse<ToneAdjustmentResponse>>
 
     @POST("humanize")
     suspend fun humanize(
-        @Body request: HumanizeRequest
+        @Body request: HumanizeRequest,
+        @Header(AiCallRetry.HEADER) idempotencyKey: String
     ): Response<ApiResponse<HumanizeResponse>>
 
     /** Grammar rules only, free (the instant check's English while the phone cannot run the rules). */
@@ -98,25 +103,29 @@ interface YiglyCheckerApi {
 
     @POST("grammar/check-v2")
     suspend fun checkGrammar(
-        @Body request: GrammarCheckRequest
+        @Body request: GrammarCheckRequest,
+        @Header(AiCallRetry.HEADER) idempotencyKey: String
     ): Response<ApiResponse<GrammarCheckResponse>>
 
     @POST("translation/translate")
     suspend fun translate(
-        @Body request: TranslateRequest
+        @Body request: TranslateRequest,
+        @Header(AiCallRetry.HEADER) idempotencyKey: String
     ): Response<ApiResponse<TranslateResponse>>
 
     /** Three replies to a message the user received (A1). Counts against `words.extras`. */
     @POST("reply")
     suspend fun reply(
-        @Body request: ReplyRequest
+        @Body request: ReplyRequest,
+        @Header(AiCallRetry.HEADER) idempotencyKey: String
     ): Response<ApiResponse<ReplyResponse>>
 
     /** Summary, continue, explain or honorific on the text (A2). [action] is one of [AssistRequest]'s names. */
     @POST("assist/{action}")
     suspend fun assist(
         @Path("action") action: String,
-        @Body request: AssistRequest
+        @Body request: AssistRequest,
+        @Header(AiCallRetry.HEADER) idempotencyKey: String
     ): Response<ApiResponse<AssistResponse>>
 
     /** What the server and this account offer (Honorific on, Premium extras). No user text. */
@@ -129,11 +138,17 @@ interface YiglyCheckerApi {
 
     /** One of the account's assistants, or a preset, on the text (A5, Premium). */
     @POST("assist/run")
-    suspend fun runAssistant(@Body request: AssistRunRequest): Response<ApiResponse<AssistResponse>>
+    suspend fun runAssistant(
+        @Body request: AssistRunRequest,
+        @Header(AiCallRetry.HEADER) idempotencyKey: String
+    ): Response<ApiResponse<AssistResponse>>
 
     /** Rewrite in one of the account's own tones (A4, Premium). */
     @POST("tone/custom")
-    suspend fun customTone(@Body request: CustomToneRequest): Response<ApiResponse<CustomToneResponse>>
+    suspend fun customTone(
+        @Body request: CustomToneRequest,
+        @Header(AiCallRetry.HEADER) idempotencyKey: String
+    ): Response<ApiResponse<CustomToneResponse>>
 
     /** The account's tones, grammar notes and assistants (A4, A5). */
     @GET("user/ai-preferences")
@@ -149,7 +164,8 @@ interface YiglyCheckerApi {
 
     @POST("content/generate")
     suspend fun generateContent(
-        @Body request: ContentGenerateRequest
+        @Body request: ContentGenerateRequest,
+        @Header(AiCallRetry.HEADER) idempotencyKey: String
     ): Response<ResponseBody>
 
     // ─── User ─────────────────────────────────────────────────────────────────

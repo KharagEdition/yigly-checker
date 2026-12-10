@@ -87,7 +87,7 @@ class HttpClientsTest {
             post(client)
             fail("expected the call to time out")
         } catch (e: SocketTimeoutException) {
-            // AssistantRepositoryImpl turns this into "Yigly took too long to answer".
+            // Used to read "Yigly took too long to answer"; now AiCallRetry repeats it once (AiCallRetryTest).
         }
     }
 
