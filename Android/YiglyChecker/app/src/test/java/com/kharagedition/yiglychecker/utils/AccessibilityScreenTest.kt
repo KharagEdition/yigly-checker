@@ -27,7 +27,7 @@ class AccessibilityScreenTest {
     fun android13AndLaterOpenYiglysOwnPage() {
         for (sdk in listOf(33, 34, 35, 36)) {
             val screen = AccessibilityScreen.forYigly(sdk, pkg, service)
-            assertEquals(Settings.ACTION_ACCESSIBILITY_DETAILS_SETTINGS, screen.action)
+            assertEquals("android.settings.ACCESSIBILITY_DETAILS_SETTINGS", screen.action)
             assertEquals("$pkg/$service", screen.component)
         }
     }

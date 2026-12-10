@@ -34,12 +34,19 @@ data class AccessibilityScreen(val action: String, val component: String?) {
         const val DETAILS_FROM_SDK = 33
 
         /**
+         * The settings action for one service's page. The phone's Settings app answers it, but the
+         * Android SDK does not list it (`Settings.ACTION_ACCESSIBILITY_DETAILS_SETTINGS` is hidden),
+         * so a phone may not have it: [open] falls back to [LIST].
+         */
+        const val ACTION_DETAILS = "android.settings.ACCESSIBILITY_DETAILS_SETTINGS"
+
+        /**
          * Yigly's own page (the on/off switch, one tap away) where the phone has it, else [LIST].
          * Plain Kotlin so the choice is unit-tested.
          */
         fun forYigly(sdk: Int, packageName: String, serviceClass: String): AccessibilityScreen =
             if (sdk >= DETAILS_FROM_SDK) {
-                AccessibilityScreen(Settings.ACTION_ACCESSIBILITY_DETAILS_SETTINGS, "$packageName/$serviceClass")
+                AccessibilityScreen(ACTION_DETAILS, "$packageName/$serviceClass")
             } else {
                 LIST
             }
