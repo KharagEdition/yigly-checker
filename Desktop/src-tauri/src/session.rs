@@ -15,7 +15,7 @@ use serde::Serialize;
 use tokio::runtime::Handle;
 use tokio::task::JoinHandle;
 
-use crate::api::{ApiError, CheckApi, CheckResponse};
+use crate::api::{new_idempotency_key, ApiError, CheckApi, CheckResponse};
 use crate::dictionary::{self as dict, MAX_WORDS_PER_CHECK};
 use crate::dictionary_store::Dictionary;
 use crate::issue::{changes, follow, replace_range, utf16, Change, Hunk, IssueType, ReviewIssue, WordChange};
@@ -25,8 +25,9 @@ use crate::text_access::same_text;
 /// 5 s: the instant rules (the hidden rules window) cover the wait, so the AI check runs less often
 /// while someone is still writing (plan step 7).
 pub const DEBOUNCE: Duration = Duration::from_millis(5_000);
-/// How long a check waits before its one retry after a server or network hiccup.
-pub const RETRY_AFTER: Duration = Duration::from_millis(1_500);
+/// How long a check waits before its one retry after a server or network hiccup (the same wait as
+/// every other AI action).
+pub use crate::api::RETRY_AFTER;
 pub const MIN_CHARS: usize = 6;
 /// The server takes 5000 characters per check; longer texts are checked around the caret.
 pub const WINDOW_CHARS: usize = 5000;
@@ -721,7 +722,10 @@ impl Session {
         let words = self.words();
         // Only the dictionary's words that occur in the text sent (plan §3.3).
         let in_text = |p: &str| dict::words_in_text(p, &words, MAX_WORDS_PER_CHECK);
-        let mut result = self.api.check_with(&part, &in_text(&part)).await;
+        // One Idempotency-Key per body sent: the one repeat below sends the same key and body, so
+        // the server does not charge it twice. The smaller window is another body: a new key.
+        let mut idem_key = new_idempotency_key();
+        let mut result = self.api.check_keyed(&part, &in_text(&part), &idem_key).await;
         let (offset, part) = match &result {
             // The plan takes fewer characters than the server: remember that and check a
             // smaller window around the caret instead of giving up.
@@ -740,7 +744,8 @@ impl Session {
                             inner.max_chars = max;
                             check_window(&text, inner.caret, max)
                         };
-                        result = self.api.check_with(&smaller.1, &in_text(&smaller.1)).await;
+                        idem_key = new_idempotency_key();
+                        result = self.api.check_keyed(&smaller.1, &in_text(&smaller.1), &idem_key).await;
                         smaller
                     }
                     _ => (offset, part),
@@ -774,7 +779,8 @@ impl Session {
                     return;
                 }
             }
-            self.api.check_with(&part, &in_text(&part)).await
+            // The same key and body; a second failure says which kind it was.
+            self.api.check_keyed(&part, &in_text(&part), &idem_key).await.map_err(ApiError::after_retry)
         } else {
             result
         };
@@ -2315,9 +2321,60 @@ mod tests {
         let st = s.state();
         assert_eq!(st.status, CheckStatus::Error);
         assert_eq!(st.error_code.as_deref(), Some("AI_PROVIDER_ERROR"));
-        assert!(st.error.unwrap().contains("Error type: AI_PROVIDER_ERROR"));
+        assert_eq!(st.error.as_deref(), Some(crate::api::AI_SLOW_MESSAGE), "says the AI was slow, not the server's own sentence");
         assert_eq!(api.calls.load(Ordering::SeqCst), 2, "one retry, not a loop");
         assert!(!st.plan_limit);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn no_connection_twice_says_to_check_the_connection() {
+        let api = fake();
+        *api.answer.lock().unwrap() = Box::new(|_| Err(ApiError::network("connection refused")));
+        let s = session(api.clone());
+        s.set_text("I has a apple");
+        settle().await;
+        let st = s.state();
+        assert_eq!(st.status, CheckStatus::Error);
+        assert_eq!(st.error.as_deref(), Some(crate::api::NETWORK_MESSAGE));
+        assert_eq!(api.calls.load(Ordering::SeqCst), 2);
+    }
+
+    /// Records the Idempotency-Key of every try; the first try fails with a gateway error.
+    struct Keyed {
+        keys: Mutex<Vec<String>>,
+    }
+
+    #[async_trait]
+    impl CheckApi for Keyed {
+        async fn check(&self, _text: &str) -> Result<CheckResult, ApiError> {
+            unreachable!("the session sends a key")
+        }
+        async fn check_keyed(&self, text: &str, _dictionary: &[String], key: &str) -> Result<CheckResult, ApiError> {
+            let mut keys = self.keys.lock().unwrap();
+            keys.push(key.to_string());
+            if keys.len() == 1 {
+                return Err(ApiError::from_body(504, ""));
+            }
+            let response = CheckResponse { original: text.into(), corrections: vec![], possible_issues: vec![], honorific_register: None, meta: None, selection: None, fallback: None, fair_use: None };
+            Ok(CheckResult { response, request_id: "req-k".into() })
+        }
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn the_retry_sends_the_same_key_and_a_new_check_a_new_one() {
+        let api = Arc::new(Keyed { keys: Mutex::new(vec![]) });
+        let s = Session::new(api.clone(), Handle::current(), Arc::new(|_| {}));
+        s.set_auto_check(true);
+        s.set_text("I has a apple");
+        settle().await;
+        assert_eq!(s.state().status, CheckStatus::Ready);
+        s.set_text("I has a apple!");
+        settle().await;
+        let keys = api.keys.lock().unwrap().clone();
+        assert_eq!(keys.len(), 3, "{keys:?}");
+        assert_eq!(keys[0], keys[1], "the repeat is the same action");
+        assert_ne!(keys[1], keys[2], "a new check is a new action");
+        assert!(uuid::Uuid::parse_str(&keys[0]).is_ok(), "a random UUID, not made from the text");
     }
 
     #[tokio::test(start_paused = true)]

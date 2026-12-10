@@ -80,6 +80,18 @@ describe("sentences from the core", () => {
     expect(coreText("bo", "Out of words", "WORD_LIMIT_REACHED")).toMatch(TIBETAN);
     expect(coreText("en", "Out of words", "WORD_LIMIT_REACHED")).toBe("Out of words");
   });
+
+  it("has the two messages of a failed repeat (network, AI slow) in both languages", () => {
+    const net = "Couldn't reach Yigly. Check your connection and try again.";
+    const slow = "The AI was slow to answer. Please try again.";
+    expect(coreText("en", net)).toBe(net);
+    expect(coreText("en", slow, "AI_TIMEOUT")).toBe(slow);
+    expect(coreText("bo", net)).toBe(MESSAGES.bo["core.noConnection"]);
+    expect(coreText("bo", slow, "REQUEST_FAILED")).toBe(MESSAGES.bo["core.aiSlow"]);
+    for (const code of ["AI_TIMEOUT", "AI_UNAVAILABLE", "AI_PROVIDER_ERROR", "AI_INVALID_RESPONSE"]) {
+      expect(coreText("bo", "any server words", code), code).toBe(MESSAGES.bo["core.aiSlow"]);
+    }
+  });
 });
 
 describe("buildDateLabel", () => {
