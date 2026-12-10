@@ -10,6 +10,9 @@ vi.mock("@tauri-apps/plugin-autostart", () => ({
   disable: () => Promise.resolve(),
   isEnabled: () => Promise.resolve(false),
 }));
+const setTitle = vi.fn(() => Promise.resolve());
+const hide = vi.fn(() => Promise.resolve());
+vi.mock("@tauri-apps/api/window", () => ({ getCurrentWindow: () => ({ setTitle, hide }) }));
 
 const { SettingsWindow, wordsUsedLabel } = await import("./SettingsWindow");
 
@@ -25,7 +28,11 @@ function answer(s: Settings) {
   });
 }
 
-beforeEach(() => invoke.mockReset());
+beforeEach(() => {
+  invoke.mockReset();
+  setTitle.mockClear();
+  hide.mockClear();
+});
 afterEach(cleanup);
 
 describe("SettingsWindow → General", () => {
@@ -365,6 +372,102 @@ describe("SettingsWindow → version line", () => {
     const line = await screen.findByText(/^Yigly Desktop 0\.1\.0 · /);
     expect(line.textContent).toContain(`${buildDateLabel("bo", __BUILD_DATE__)} གསར་སྒྱུར།`);
     expect(line.textContent).not.toMatch(/Updated/);
+  });
+});
+
+describe("SettingsWindow → macOS frame", () => {
+  const APPS = [
+    { id: "com.tinyspeck.slackmacgap", title: "Slack" },
+    { id: "com.apple.Notes", title: "" },
+  ];
+
+  async function renderOn(os: "macos" | "windows", locale: "en" | "bo" = "en", s: Settings = settings()) {
+    const { LocaleProvider } = await import("../lib/i18n");
+    answer(s);
+    return render(
+      <LocaleProvider locale={locale} os={os}>
+        <SettingsWindow />
+      </LocaleProvider>,
+    );
+  }
+
+  it("shows the same four tabs as a toolbar with icons, titled with the open tab", async () => {
+    const { container } = await renderOn("macos");
+    const tabs = await screen.findAllByRole("tab");
+    expect(tabs.map((b) => b.textContent)).toEqual(["Account", "Apps", "Dictionary", "General"]);
+    for (const b of tabs) expect(b.querySelector("svg")).toBeTruthy();
+    expect(container.querySelector(".mac-toolbar .mac-tabs")).toBeTruthy();
+    expect(container.querySelector("nav.tabs")).toBeNull();
+    // No "Yigly" heading: the window's title is the tab's name.
+    expect(container.querySelector(".settings-head h1")).toBeNull();
+    expect(container.querySelector(".mac-toolbar-title")?.textContent).toBe("Account");
+    await waitFor(() => expect(setTitle).toHaveBeenLastCalledWith("Account"));
+    fireEvent.click(screen.getByRole("tab", { name: "General" }));
+    expect(container.querySelector(".mac-toolbar-title")?.textContent).toBe("General");
+    await waitFor(() => expect(setTitle).toHaveBeenLastCalledWith("General"));
+    // The same General content, in macOS words.
+    expect(screen.getByRole("checkbox", { name: "Open Yigly at login" })).toBeTruthy();
+    expect(screen.getByText(/menu bar\. Automatic uses .* the macOS language/)).toBeTruthy();
+  });
+
+  it("lets the toolbar drag the window, but not its buttons", async () => {
+    const { container } = await renderOn("macos");
+    await screen.findAllByRole("tab");
+    expect(container.querySelector(".mac-toolbar")?.hasAttribute("data-tauri-drag-region")).toBe(true);
+    expect(container.querySelector(".mac-toolbar-title")?.hasAttribute("data-tauri-drag-region")).toBe(true);
+    for (const b of screen.getAllByRole("tab")) expect(b.hasAttribute("data-tauri-drag-region")).toBe(false);
+  });
+
+  it("closes (hides) with ⌘W, and not with other keys", async () => {
+    await renderOn("macos");
+    await screen.findAllByRole("tab");
+    fireEvent.keyDown(window, { key: "w", ctrlKey: true });
+    fireEvent.keyDown(window, { key: "w", metaKey: true, shiftKey: true });
+    fireEvent.keyDown(window, { key: "q", metaKey: true });
+    expect(hide).not.toHaveBeenCalled();
+    fireEvent.keyDown(window, { key: "w", metaKey: true });
+    expect(hide).toHaveBeenCalledTimes(1);
+  });
+
+  it("names each app first, with its bundle id small under it", async () => {
+    await renderOn("macos", "en", settings({ seenApps: APPS }));
+    fireEvent.click(await screen.findByRole("tab", { name: "Apps" }));
+    const slack = screen.getByRole("checkbox", { name: /Slack/ }).closest("label")!;
+    expect(slack.querySelector("b")?.textContent).toBe("Slack");
+    expect(slack.querySelector("small")?.textContent).toBe("com.tinyspeck.slackmacgap");
+    // No name known: the bundle id is the name.
+    const notes = screen.getByRole("checkbox", { name: /com\.apple\.Notes/ }).closest("label")!;
+    expect(notes.querySelector("b")?.textContent).toBe("com.apple.Notes");
+  });
+
+  it("shows the toolbar in Tibetan, with no English left", async () => {
+    await renderOn("macos", "bo", settings({ uiLanguage: "bo" }));
+    for (const name of ["ཐོ་ཁོངས།", "མཉེན་ཆས།", "ཚིག་མཛོད།", "སྤྱིར་བཏང་།"]) expect(await screen.findByRole("tab", { name })).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: "སྤྱིར་བཏང་།" }));
+    await waitFor(() => expect(setTitle).toHaveBeenLastCalledWith("སྤྱིར་བཏང་།"));
+    const text = document.body.textContent ?? "";
+    const english = text.match(/[A-Za-z]{4,}(?: [A-Za-z]{2,})+/g) ?? [];
+    expect(english.filter((s) => !/^(Yigly Desktop)$/.test(s))).toEqual([]);
+  });
+
+  it("keeps the Windows frame and words exactly as before", async () => {
+    const { container } = await renderOn("windows", "en", settings({ seenApps: APPS }));
+    await screen.findAllByRole("tab");
+    expect(container.querySelector(".settings-head h1")?.textContent).toBe("Yigly");
+    expect(container.querySelector("nav.tabs")).toBeTruthy();
+    expect(container.querySelector(".mac-toolbar")).toBeNull();
+    for (const b of screen.getAllByRole("tab")) expect(b.querySelector("svg")).toBeNull();
+    expect(setTitle).not.toHaveBeenCalled();
+    fireEvent.keyDown(window, { key: "w", metaKey: true });
+    expect(hide).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("tab", { name: "Apps" }));
+    const slack = screen.getByRole("checkbox", { name: /Slack/ }).closest("label")!;
+    expect(slack.querySelector("b")?.textContent).toBe("com.tinyspeck.slackmacgap");
+    expect(slack.querySelector("small")?.textContent).toBe("Slack");
+    expect(slack.querySelector(".app-letter")).toBeNull();
+    fireEvent.click(screen.getByRole("tab", { name: "General" }));
+    expect(screen.getByRole("checkbox", { name: "Start Yigly when I sign in to the computer" })).toBeTruthy();
+    expect(screen.getByText(/the tray\. Automatic uses .* the Windows language/)).toBeTruthy();
   });
 });
 

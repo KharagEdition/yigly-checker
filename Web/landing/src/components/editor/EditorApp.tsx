@@ -20,10 +20,12 @@ import { useAuth } from "@/contexts/AuthContext";
 import type { ToneType } from "@/lib/api-types";
 import { useLocale, useT, type MessageKey } from "@/lib/i18n";
 import { localNumber } from "@/lib/numbers";
-import { allowanceLeftText, allowanceShare, planName, usedShare, validAllowance, wordsLeftText } from "@/lib/plan-display";
+import { planName, validAllowance } from "@/lib/plan-display";
 import { useProfile } from "@/lib/profile-store";
 import { useDictionary } from "@/lib/dictionary-store";
-import { markPaywallTrigger, track } from "@/lib/analytics";
+import { DEVICE_AI_ENABLED } from "@/lib/config";
+import { createWebDeviceAi, type DeviceAi } from "@/lib/device-ai";
+import { track } from "@/lib/analytics";
 import { openReport, ReportProblemSheet } from "@/components/feedback/FeedbackThumbs";
 import { Highlights } from "./highlights";
 import { useReview } from "./useReview";
@@ -31,6 +33,7 @@ import { useDocuments, type SaveState } from "./useDocuments";
 import { currentScope, type Scope } from "./doc-text";
 import { titleFieldValue, type PanelContext } from "./common";
 import { Dock } from "./Dock";
+import { AiToolsNotice, UsageMeter } from "./UsageMeter";
 import { VerifyBanner } from "./VerifyBanner";
 import { DocsSidebar } from "./DocsSidebar";
 import { ReviewPanel } from "./ReviewPanel";
@@ -177,6 +180,12 @@ export function EditorApp() {
   // The personal dictionary: synced on load, sign-in and focus; its words are never flagged.
   const dictionary = useDictionary(user?.uid ?? null);
 
+  // English AI checks on Chrome's built-in model when it is on this device (flag off by default).
+  const uidNow = useRef<string | null>(null);
+  uidNow.current = user?.uid ?? null;
+  const deviceAi = useRef<DeviceAi | null>(null);
+  if (DEVICE_AI_ENABLED && !deviceAi.current) deviceAi.current = createWebDeviceAi(() => uidNow.current);
+
   const review = useReview(editor, {
     maxChars: wordUsage?.maxChars ?? null,
     onCharged: noteWordsUsed,
@@ -186,6 +195,7 @@ export function EditorApp() {
     failedMessage: t("editor.failed"),
     uid: user?.uid ?? null,
     words: dictionary.words,
+    deviceAi: deviceAi.current,
   });
   resetReview.current = review.reset;
 
@@ -235,7 +245,6 @@ export function EditorApp() {
     [editor, scope, wordUsage?.maxChars, wordUsage?.extras, tier, plan, t, noteWordsUsed, refreshSoon, prefs, savePrefs],
   );
 
-  const share = allowance ? allowanceShare(allowance) : usedShare(wordUsage);
   const saveText = SAVE_TEXT[documents.saveState];
 
   return (
@@ -265,17 +274,8 @@ export function EditorApp() {
           {saveText ? t(saveText) : ""}
         </span>
         <span className="yg-spacer" />
-        <Link href="/#pricing" className="yg-plan" onClick={() => markPaywallTrigger("menu")}>
-          <span>
-            {planName(plan, t)}
-            <span className="txt" data-testid="plan-left"> · {allowance ? allowanceLeftText(allowance, t, locale) : wordsLeftText(wordUsage, t, locale)}</span>
-          </span>
-          {(allowance || (wordUsage?.limit !== null && wordUsage)) && (
-            <span className={`yg-meter${share > 0.8 ? " low" : ""}`} aria-hidden>
-              <i style={{ width: `${Math.round(share * 100)}%` }} />
-            </span>
-          )}
-        </Link>
+        <AiToolsNotice usage={wordUsage} />
+        <UsageMeter plan={plan} quota={quota} usage={wordUsage} allowance={allowance} />
         <LanguageToggle className="yg-lang-toggle" onChange={(l) => savePrefs({ interfaceLanguage: l })} />
         <ThemeToggle />
         <div style={{ position: "relative" }}>

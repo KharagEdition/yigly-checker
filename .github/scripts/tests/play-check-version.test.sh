@@ -7,10 +7,10 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 SCRIPT="$HERE/../play.sh"
 
 PASS=0 FAILN=0
-# run EXPECT(ok|refused) CODE NAME DESCRIPTION
+# run EXPECT(ok|refused) CODE NAME DESCRIPTION [MAX]
 run() {
-  local expect=$1 code=$2 name=$3 desc=$4 out got
-  out=$(bash "$SCRIPT" check-version "$code" "$name" 2>&1) && got=ok || got=refused
+  local expect=$1 code=$2 name=$3 desc=$4 max=${5:-} out got
+  out=$(bash "$SCRIPT" check-version "$code" "$name" "$max" 2>&1) && got=ok || got=refused
   if [ "$got" != "$expect" ]; then
     FAILN=$((FAILN+1)); echo "FAIL - $desc (expected $expect, got $got)"; printf '%s\n' "$out" | sed 's/^/       /'
   elif grep -q '^::' <<<"$(grep -v '^::error::' <<<"$out")" ||grep -qE 'curl x|\$\(id\)|-Pfoo' <<<"$out"; then
@@ -36,6 +36,13 @@ run refused 1234 $'1.31\n::warning::x' "a newline (log command) in versionName i
 run refused 1234 "1.31.2.3.4"    "more than four numeric parts are refused"
 run refused 1234 "1.31.2-$(printf 'a%.0s' {1..40})" "a versionName over 32 characters is refused"
 run refused 1234 "v1.31"         "a leading letter is refused"
+
+# A build's versionCode override may not run far ahead of Play (security review SEC-6, 2026-12-09).
+run ok      161 ""               "a versionCode exactly 100 above Play's next code passes"  161
+run refused 162 ""               "a versionCode more than 100 above Play's next code is refused" 161
+run refused 2099999999 "1.31"    "an override that would use up the version numbers is refused" 161
+run ok      0000000062 ""        "leading zeros are the same number (62 is within range)" 161
+run refused 0000000300 ""        "leading zeros do not slip a large code past the limit" 161
 
 echo "$PASS passed, $FAILN failed"
 [ "$FAILN" = 0 ]

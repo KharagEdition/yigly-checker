@@ -1,11 +1,20 @@
 import { z } from 'zod';
 
 /**
- * Browser origins allowed to call the API: the live website and its future domain. Native apps
- * and Desktop send no Origin and are not affected. Add Netlify previews etc. via CORS_ORIGINS.
+ * Browser origins allowed to call the API: the website, which the same Netlify site serves on
+ * yigly.app (added 2026-12), www.yigly.app and the old host yiglychecker.kharagedition.com, plus
+ * yiglychecker.com. Leaving a served domain out breaks sign-in there: /v1/auth/login is a
+ * cross-origin POST, and its preflight gets no Access-Control-Allow-Origin.
+ * Native apps and Desktop send no Origin and are not affected. Add Netlify previews etc. via
+ * CORS_ORIGINS; setting CORS_ORIGINS replaces this whole list.
  */
-export const DEFAULT_CORS_ORIGINS =
-  'https://yiglychecker.kharagedition.com,https://yiglychecker.com,https://www.yiglychecker.com';
+export const DEFAULT_CORS_ORIGINS = [
+  'https://yigly.app',
+  'https://www.yigly.app',
+  'https://yiglychecker.kharagedition.com',
+  'https://yiglychecker.com',
+  'https://www.yiglychecker.com',
+].join(',');
 
 /** Values published in backend/.env.example; anyone can read them, so production refuses them. */
 const PLACEHOLDER_SECRETS = new Set([
@@ -75,6 +84,12 @@ const envSchema = z.object({
   // order, e.g. "cohere/fp8,deepinfra/fp8". Empty (default): the pinned hosts in config/models.ts. Cheaper hosts
   // scored the same in the 2026-12-09 benchmark: docs/ai-models/TIBETAN-COST-ACCURACY.md.
   AI_TIBETAN_PRIMARY_HOSTS: z.string().default(''),
+  // The model tried first for translations to or from Tibetan (both directions), e.g.
+  // "google/gemini-3.1-flash-lite". It must be in config/models.ts with the translation task; anything else is
+  // ignored. The Tibetan chain stays behind it as the fallback. Empty (default): off, so English-to-Tibetan
+  // stays on the default model and Tibetan-to-English on the Tibetan chain.
+  // Why and which model: docs/ai-models/LATENCY-AND-TRANSLATION-2026-12.md.
+  AI_TIBETAN_TRANSLATION_MODEL: z.string().default(''),
   // Kill switch for the Tibetan rule safety net (particle agreement and shad / tsheg repairs applied
   // to the model's corrected text). 'false' returns the model's text unchanged.
   TIBETAN_RULES_ENABLED: z.string().transform(val => val !== 'false').default('true'),

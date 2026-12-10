@@ -98,6 +98,36 @@ test.describe("Rewrite", () => {
   });
 });
 
+test.describe("Humanize (as Desktop's card)", () => {
+  test("Premium: a voice makes a version, Use this puts it in, one Undo puts the text back", async ({ context, worker }) => {
+    await fetch(`${PAGES}/__reset?plan=premium`);
+    await signIn(worker);
+    const page = await context.newPage();
+    const t = await checkedTextarea(page);
+    await expect(panel(page).getByRole("tab")).toHaveText(["Review", "Rewrite", "Humanize", "Translate"]);
+    await tab(page, "Humanize").click();
+    await expect(panel(page)).toContainText("Make AI-sounding text read like a person wrote it.");
+    await panel(page).getByRole("button", { name: "Scholar" }).click();
+    await expect(panel(page).locator(".version")).toHaveText(`Human (scholar): ${TEXT}`);
+    expect((await calls("/v1/humanize")).map((c) => c.body)).toEqual([{ text: TEXT, voice: "scholar", language: "auto" }]);
+    await panel(page).getByRole("button", { name: "Use this" }).click();
+    await expect(t).toHaveValue(`Human (scholar): ${TEXT}`);
+    await tab(page, "Review").click();
+    await panel(page).getByRole("button", { name: "Undo" }).click();
+    await expect(t).toHaveValue(TEXT);
+  });
+
+  test("Free: the server's refusal says it is Premium and offers See plans", async ({ context, worker }) => {
+    await signIn(worker);
+    const page = await context.newPage();
+    await checkedTextarea(page);
+    await tab(page, "Humanize").click();
+    await panel(page).getByRole("button", { name: "Natural" }).click();
+    await expect(panel(page)).toContainText("Humanize is part of Premium.");
+    await expect(panel(page).getByRole("button", { name: "See plans" })).toBeVisible();
+  });
+});
+
 test.describe("Translate", () => {
   test("English text defaults to Tibetan; the translation can be used", async ({ context, worker }) => {
     await signIn(worker);

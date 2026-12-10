@@ -283,6 +283,7 @@ pub struct Session {
 
 pub const TRIGGER_BUTTON: &str = "button";
 pub const TRIGGER_AUTO: &str = "auto";
+pub const TRIGGER_RECHECK: &str = "recheck";
 
 fn key(i: &ReviewIssue) -> String {
     format!("{}→{}", i.original, i.replacement)
@@ -592,6 +593,21 @@ impl Session {
         Self::cancel(&mut inner);
         let me = self.clone();
         inner.job = Some(self.rt.spawn(async move { me.run_check(text, trigger).await }));
+    }
+
+    /// The card's "Check again": a fresh check of the text as it is now, even text already checked
+    /// (the answer replaces the fixes showing; dismissed ones stay away). Nothing while a check is
+    /// running or for empty text.
+    pub fn recheck(&self) {
+        let mut inner = self.inner.lock().unwrap();
+        let s = &inner.state;
+        if s.text.trim().is_empty() || s.status == CheckStatus::Checking {
+            return;
+        }
+        let text = s.text.clone();
+        Self::cancel(&mut inner);
+        let me = self.clone();
+        inner.job = Some(self.rt.spawn(async move { me.run_check(text, TRIGGER_RECHECK).await }));
     }
 
     /// Forgets the text and results of this field.
@@ -1094,6 +1110,16 @@ impl Session {
 
     /// Nothing was written into the field: everything goes back to `snap`.
     pub fn restore(&self, snap: Snapshot) {
+        self.restore_and(snap, true);
+    }
+
+    /// [Session::restore] without starting the check it would: the caller changes the text again
+    /// right away (the fixes of an Accept all that the field took).
+    pub fn put_back(&self, snap: Snapshot) {
+        self.restore_and(snap, false);
+    }
+
+    fn restore_and(&self, snap: Snapshot, check: bool) {
         {
             let mut inner = self.inner.lock().unwrap();
             // A check kept on its way by an accept (see recheck_after_change) goes on: it may be
@@ -1114,7 +1140,7 @@ impl Session {
                 }
                 // The check that change would have started: run it for the text put back, unless
                 // the AI has read it.
-                if !inner.fully_checked() {
+                if check && !inner.fully_checked() {
                     let text = inner.state.text.clone();
                     self.schedule_auto(&mut inner, &text);
                 }
@@ -1151,6 +1177,9 @@ impl Session {
                 redo_text: None,
                 ..old
             };
+            // The fixes for the words that changed are gone: check what the field holds now, so
+            // the card never says "No suggestions" for text nobody has checked.
+            self.schedule_auto(&mut inner, now);
         }
         self.publish();
     }
@@ -1682,6 +1711,29 @@ mod tests {
     }
 
     #[tokio::test(start_paused = true)]
+    async fn check_again_checks_unchanged_text_afresh() {
+        let api = fake();
+        let s = session(api.clone());
+        s.set_text("I has a apple");
+        settle().await;
+        let first = s.state().issues.iter().map(|i| i.id).collect::<Vec<_>>();
+        s.recheck();
+        // Only one at a time: a second click while it runs sends nothing more.
+        s.recheck();
+        settle().await;
+        assert_eq!(api.calls.load(Ordering::SeqCst), 2);
+        let st = s.state();
+        assert_eq!(st.status, CheckStatus::Ready);
+        assert_eq!(st.issues.len(), first.len(), "a new result for the same text");
+        assert!(st.issues.iter().all(|i| !first.contains(&i.id)), "the new answer's fixes replace the old ones");
+        // Nothing to check: nothing sent.
+        s.set_text("   ");
+        s.recheck();
+        settle().await;
+        assert_eq!(api.calls.load(Ordering::SeqCst), 2);
+    }
+
+    #[tokio::test(start_paused = true)]
     async fn the_apps_rewording_of_a_fix_keeps_the_results() {
         let api = fake();
         let s = session(api.clone());
@@ -1969,6 +2021,46 @@ mod tests {
         assert_eq!(st.issues.iter().map(|i| i.original.as_str()).collect::<Vec<_>>(), vec!["has"], "fixes still found stay");
         let back = s.undo().unwrap();
         assert_eq!((back.before.as_str(), back.after.as_str()), ("I has an apple", "I has a apple"));
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_half_written_change_is_checked_again() {
+        // Regression: after "partly changed" the card said "No suggestions" for words nobody had
+        // checked, because the fixes for the changed words were gone and no check was started.
+        let api = fake();
+        let s = session(api.clone());
+        s.set_text("I has a apple");
+        settle().await;
+        assert_eq!(api.calls.load(Ordering::SeqCst), 1);
+        let snap = s.snapshot();
+        let applied = s.accept_all().unwrap();
+        s.keep_partial(snap, &applied.before, "I has an apple");
+        settle().await;
+        assert_eq!(api.calls.load(Ordering::SeqCst), 2, "the text the field holds is checked");
+        assert_eq!(s.state().checked_text.as_deref(), Some("I has an apple"));
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn an_accept_all_the_field_took_in_part_keeps_exactly_those_fixes() {
+        // The write said which fixes the field holds: those are accepted as one Undo step, the
+        // others stay in the list, and nothing is checked again for it.
+        let api = fake();
+        let s = session(api.clone());
+        s.set_text("I has a apple");
+        settle().await;
+        let snap = s.snapshot();
+        let an = s.state().issues.iter().find(|i| i.original == "a apple").unwrap().id;
+        s.accept_all().unwrap();
+        s.put_back(snap);
+        let (applied, ids) = s.accept_all_but(&[an]).unwrap();
+        assert_eq!(applied.after, "I have a apple");
+        assert_eq!(ids.len(), 1);
+        let st = s.state();
+        assert_eq!(st.issues.iter().map(|i| i.original.as_str()).collect::<Vec<_>>(), vec!["a apple"]);
+        settle().await;
+        assert_eq!(api.calls.load(Ordering::SeqCst), 1, "no new check");
+        let back = s.undo().unwrap();
+        assert_eq!(back.after, "I has a apple");
     }
 
     #[tokio::test(start_paused = true)]

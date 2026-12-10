@@ -988,3 +988,216 @@ button:disabled {
 :lang(bo) :is(h1, h2, h3) {
   line-height: 1.4;
 }
+
+/* macOS: the Accessibility permission window (design/mac §2). */
+.perm {
+  --wait: #c77700;
+  padding: 22px 26px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 100%;
+}
+
+.perm h1 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.perm p,
+.perm ol {
+  margin: 0;
+}
+
+.perm ol {
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.perm-logo {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: var(--fg);
+  color: var(--bg);
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 28px;
+}
+
+.perm-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.perm-tag {
+  margin-left: auto;
+  font-size: var(--fs-11);
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--wait);
+  color: var(--wait);
+  white-space: nowrap;
+}
+
+.perm-tag.ok {
+  border-color: var(--good);
+  color: var(--good);
+}
+
+.perm-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-12h);
+}
+
+.perm-status .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--wait);
+}
+
+.perm-status.ok .dot {
+  background: var(--good);
+}
+
+.perm-note {
+  font-size: var(--fs-12);
+}
+
+.perm-actions {
+  display: flex;
+  justify-content: space-between;
+  margin-top: auto;
+}
+
+@media (prefers-color-scheme: dark) {
+  .perm {
+    --wait: #ffb340;
+  }
+}
+
+/* ── macOS (docs/design/MAC-PARITY.md §8; Desktop/design/mac) ─────────────────────────────────
+   Only under html[data-os="macos"] (lib/os.ts sets it), so Windows is unchanged. The system font
+   (SF Pro) at the macOS body size, 13 px; Tibetan keeps the bundled Noto Serif Tibetan face first
+   (docs/design/TIBETAN-TYPOGRAPHY.md §1), macOS's own Kailasa as the last fallback, and the 14 px
+   floor (§2). Then the Settings frame: the tabs as a toolbar with icons under the traffic lights. */
+html[data-os="macos"] {
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
+  --font-bo: "Yigly Tibetan", var(--font-ui), "Kailasa";
+  --mac-chrome: #f6f6f6;
+  --mac-chrome-line: #dcdcdc;
+  --mac-title: #3c3c43;
+  --mac-blue: #007aff;
+  --mac-sel-tab: rgba(0, 0, 0, 0.07);
+  /* No font-family here: :root's var(--font-ui) picks the stack up, and html[lang="bo"] keeps
+     its Tibetan stack (a font-family here would outrank it).
+     The 13 px token: html[lang="bo"] raises it to 14 px, so Tibetan UI keeps its floor. */
+  font-size: var(--fs-13);
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-os="macos"] {
+    --mac-chrome: #2a2a2c;
+    --mac-chrome-line: #3a3a3c;
+    --mac-title: #dcdce0;
+    --mac-blue: #0a84ff;
+    --mac-sel-tab: rgba(255, 255, 255, 0.1);
+  }
+}
+
+html[data-os="macos"] .settings {
+  max-width: none;
+  padding: 0 22px 14px;
+}
+
+/* Native traffic lights draw over the first 28 px (TitleBarStyle::Overlay): the title row. */
+.mac-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0 -22px 16px;
+  background: var(--mac-chrome);
+  border-bottom: 1px solid var(--mac-chrome-line);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.mac-toolbar-title {
+  height: 28px;
+  line-height: 28px;
+  padding: 0 80px; /* clear of the traffic lights on both sides, so the title stays centred */
+  text-align: center;
+  font-weight: 600;
+  color: var(--mac-title);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mac-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+  padding: 2px 0 6px;
+}
+
+.mac-tabs button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 70px;
+  padding: 4px 8px 3px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+  font-size: var(--fs-11);
+}
+
+.mac-tabs button svg {
+  width: 22px;
+  height: 22px;
+}
+
+.mac-tabs button[aria-selected="true"] {
+  background: var(--mac-sel-tab);
+  color: var(--mac-blue);
+}
+
+html[data-os="macos"] .settings-head p {
+  margin: 0 0 14px;
+}
+
+html[data-os="macos"] .settings input[type="checkbox"] {
+  accent-color: var(--mac-blue);
+}
+
+html[data-os="macos"] .apps li .switch span b {
+  font-weight: 600;
+}
+
+/* Until the app's own icon is shown (needs the core), its initial in a tile. */
+html[data-os="macos"] .apps .switch .app-letter {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: var(--fs-11);
+  font-weight: 700;
+}

@@ -435,6 +435,14 @@ describe("errors (§3.6)", () => {
     await openOn(h);
     expect(h.view().popup!.fix).toMatchObject({ error: "You have used today's words.", planLimit: true });
   });
+
+  it("Premium's fair-use pause says when AI is back and offers no See plans (web isFairUsePause)", async () => {
+    const at = "2026-12-09T18:40:00.000Z";
+    const time = new Date(at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    const h = setup(premiumWorker({ check: () => ({ ok: false, error: { kind: "fair_use", code: "WORD_LIMIT_REACHED", message: "Fair use, in about 2 h.", resetAt: at } }) }));
+    await openOn(h);
+    expect(h.view().popup!.fix).toMatchObject({ error: `Fair-use limit for AI reached. AI is back at ${time}.`, planLimit: false, retry: false });
+  });
 });
 
 describe("closing (§1.2 rule 5)", () => {

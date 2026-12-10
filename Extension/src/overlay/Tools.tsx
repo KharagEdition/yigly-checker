@@ -7,7 +7,7 @@ import { TONES, VOICES } from "../bg/wire";
 import { t, type MessageKey } from "../i18n";
 import { LanguagePicker } from "./LanguagePicker";
 
-export type Tab = "review" | "rewrite" | "translate";
+export type Tab = "review" | "rewrite" | "humanize" | "translate";
 export type ToolTab = Exclude<Tab, "review">;
 
 export interface ToolState {
@@ -20,6 +20,8 @@ export interface ToolState {
   note: string | null;
   /** True when the versions were made from a selection, not the whole text. */
   selection: boolean;
+  /** The error is "this is part of Premium": the panel offers "See plans". */
+  upgrade?: boolean;
 }
 
 export const emptyTool = (pick: string | null = null): ToolState => ({ pick, loading: false, error: null, versions: [], chosen: 0, note: null, selection: false });
@@ -30,6 +32,8 @@ export interface PanelActions<T extends string = ToolTab> {
   choose: (tab: T, i: number) => void;
   use: (tab: T, e: MouseEvent) => void;
   copy: (tab: T, e: MouseEvent) => void;
+  /** Opens the plans page (shown with a Premium-only refusal). */
+  plans?: () => void;
 }
 
 export interface ToolActions extends PanelActions<ToolTab> {
@@ -48,7 +52,8 @@ export function defaultTarget(text: string): string {
 }
 
 export function Tabs({ tab, onPick }: { tab: Tab; onPick: (t: Tab) => void }) {
-  const tabs: Tab[] = ["review", "rewrite", "translate"];
+  // Desktop's order (components/Tools.tsx TABS).
+  const tabs: Tab[] = ["review", "rewrite", "humanize", "translate"];
   return (
     <div class="tabs" role="tablist" aria-label={t("tab.aria")}>
       {tabs.map((id) => (
@@ -76,9 +81,16 @@ function Results<T extends string>({ tab, s, a, more, use }: { tab: T; s: ToolSt
   if (s.loading) return <p class="empty muted">{t("tools.writing")}</p>;
   if (s.error)
     return (
-      <p class="note" role="alert">
-        {s.error}
-      </p>
+      <>
+        <p class="note" role="alert">
+          {s.error}
+        </p>
+        {s.upgrade && a.plans ? (
+          <button type="button" class="link" onClick={a.plans}>
+            {t("card.seePlans")}
+          </button>
+        ) : null}
+      </>
     );
   if (s.versions.length === 0) return s.note ? <p class="note">{s.note}</p> : null;
   return (

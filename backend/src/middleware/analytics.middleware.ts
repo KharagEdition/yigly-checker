@@ -2,7 +2,7 @@
  * Emits one `api_request` analytics event per call to an AI feature (grammar, tone,
  * translation, humanize, content, free try), after the response is sent.
  *
- * Records what was asked and how it went — feature, status, latency, text length,
+ * Records what was asked and how it went — feature, status, latency (and its stages), text length,
  * language, tone/voice, model and provider, words charged, fix count, engine, cache hit —
  * never the text itself.
  *
@@ -14,6 +14,7 @@ import { analytics } from '../analytics/analytics.service';
 import { userFields } from '../analytics/user-context';
 import { requestMeta } from '../analytics/request-meta';
 import { eventContextFields } from '../safety/request-context';
+import { requestTimings } from '../analytics/request-timings';
 
 const TRACKED = /^\/v1\/(grammar|tone|translation|humanize|content|reply|assist|try)(\/|$)/;
 
@@ -91,6 +92,7 @@ export function apiRequestEvents(req: Request, res: Response, next: NextFunction
   if (req.method !== 'POST' || !TRACKED.test(path)) return next();
 
   const started = Date.now();
+  requestTimings.begin(req.id, started);
   let responseBody: unknown;
   const json = res.json.bind(res);
   res.json = (body: unknown) => {
@@ -99,6 +101,10 @@ export function apiRequestEvents(req: Request, res: Response, next: NextFunction
   };
 
   res.on('finish', () => {
+    // Measured now, when the response is done: not after the user lookup below, which would add its time.
+    const finishedAt = Date.now();
+    // Taken even when analytics is off, so the timing note never outlives the request.
+    const timings = requestTimings.take(req.id, finishedAt);
     const body = (req.body ?? {}) as Record<string, unknown>;
     const text = body.text ?? body.prompt ?? body.content;
     const { model, provider } = aiMeta(res, responseBody);
@@ -128,7 +134,13 @@ export function apiRequestEvents(req: Request, res: Response, next: NextFunction
           status: res.statusCode,
           ok: res.statusCode < 400 && fallback === null,
           fallback,
-          latency_ms: Date.now() - started,
+          latency_ms: finishedAt - started,
+          // Where that time went (numbers only): analytics/request-timings.ts.
+          quota_ms: timings?.quota_ms ?? null,
+          before_ai_ms: timings?.before_ai_ms ?? null,
+          ai_ms: timings?.ai_ms ?? null,
+          ai_calls: timings?.ai_calls ?? null,
+          after_ai_ms: timings?.after_ai_ms ?? null,
           text_chars: typeof text === 'string' ? text.length : null,
           language: languages.language,
           source_language: languages.sourceLanguage,

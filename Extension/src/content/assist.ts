@@ -17,6 +17,7 @@ import { CheckSession, cards, type CheckAnswer, type CheckRequest, type Snapshot
 import type { Card } from "../core/types";
 import { defaultTarget, emptyTool, type ToolState } from "../overlay/Tools";
 import { num, t } from "../i18n";
+import { fairUsePauseText } from "../core/fair-use";
 import type { Settings } from "../settings";
 import type { Ask } from "../ui/ask";
 
@@ -377,6 +378,7 @@ export class SelectionAssist {
       this.premium = null;
       return { message: t("assist.signIn"), retry: false, planLimit: false };
     }
+    if (e.kind === "fair_use") return { message: fairUsePauseText(e), retry: false, planLimit: false };
     if (e.kind === "plan_limit") return { message: e.message ?? t("error.other"), retry: false, planLimit: true };
     if (e.kind === "rate_limited") return { message: e.message ?? t("error.rateLimited"), retry: false, planLimit: false };
     if (e.kind === "network") return { message: t("error.network"), retry: true, planLimit: false };

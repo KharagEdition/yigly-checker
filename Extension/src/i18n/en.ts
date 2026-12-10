@@ -35,6 +35,7 @@ export const en = {
   "card.close": "Close",
   "card.acceptAll": "Accept all {n}",
   "card.undo": "Undo",
+  "card.redo": "Redo",
   "card.seePlans": "See plans",
   "card.signInToCheck": "Sign in to Yigly to check your writing.",
   "card.signIn": "Sign in",
@@ -55,6 +56,8 @@ export const en = {
   "tab.aria": "What to do with your text",
   "tools.rewriteIntro": "Rewrite the whole text in a style:",
   "tools.translateIntro": "Translate the whole text to:",
+  "tools.humanizeIntro": "Make AI-sounding text read like a person wrote it. Voice:",
+  "tools.premium": "Humanize is part of Premium.",
   "tools.selectionOnly": "Only the text you selected is used.",
   "tools.translate": "Translate",
   "tools.writing": "Writing…",
@@ -134,6 +137,8 @@ export const en = {
   "error.network": "Couldn't reach Yigly. Check your connection and try again.",
   "error.rateLimited": "Too many checks at once. Wait a moment, then try again.",
   "error.other": "Something went wrong. Try again.",
+  "error.fairUsePause": "Fair-use limit for AI reached. AI is back at {time}.",
+  "error.fairUse": "Fair-use limit for AI reached. Try again later.",
 
   // popup
   "popup.signInBlurb": "Sign in with your Yigly account — the same one as the phone app and the website.",
@@ -144,6 +149,7 @@ export const en = {
   "popup.wordsMonth": "Words used this month: {used}",
   "popup.wordsMonthOf": "Words used this month: {used} of {limit}",
   "popup.seePlans": "See plans",
+  "popup.account": "Your account",
   "popup.allowanceLeftAnd": "≈ {en} English words and {bo} Tibetan syllables left",
   "popup.allowanceLeftOr": "≈ {en} English words or {bo} Tibetan syllables left",
   "popup.signOut": "Sign out",
