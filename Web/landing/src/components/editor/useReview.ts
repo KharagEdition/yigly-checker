@@ -17,13 +17,15 @@ import type { Node as PMNode } from "@tiptap/pm/model";
 import type { Transaction } from "@tiptap/pm/state";
 import { apiClient, ApiError } from "@/lib/api-client";
 import type { Correction, PossibleIssue, ReportedSuggestion } from "@/lib/api-types";
-import { languageOf, track } from "@/lib/analytics";
+import { languageOf, track, uuid } from "@/lib/analytics";
 import type { FeedbackTarget } from "@/lib/feedback";
 import { composeAnswer, createWebRulesUploader, EDITOR_FIELD_ID } from "@/lib/rulesUpload";
 import { countWords } from "@/lib/words";
 import type { IssueType, Severity } from "@/lib/writing-scores";
 import { filterAnswer, wordsInText } from "../../../../../shared/basic-check/dictionary";
 import type { BasicAnswer } from "../../../../../shared/basic-check/basic";
+import type { DeviceAi } from "@/lib/device-ai";
+import { DEVICE_MODEL } from "@/lib/device-ai/chrome-model";
 import { basicToStored } from "./basic-issues";
 import { highlightKey, type DrawnIssue } from "./highlights";
 
@@ -355,6 +357,13 @@ export interface ReviewOptions {
    * a request's text are sent with it (`dictionary`), the instant check gets them all (on the device).
    */
   words?: readonly string[];
+  /**
+   * The on-device AI check (lib/device-ai, behind NEXT_PUBLIC_DEVICE_AI): English requests go to it first;
+   * it answers null when it cannot (no model, Tibetan, too long, an error) and the server is asked. Its
+   * checks use no words; what it was asked and answered is sent to the server for analytics (and
+   * training with consent). Absent: the server only, as before.
+   */
+  deviceAi?: DeviceAi | null;
 }
 
 /**
@@ -551,7 +560,7 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
       track("check_requested", { trigger: force ? "button" : "auto", language: languageOf(allText), text_chars: allText.length });
       let sent = 0;
       let shown = 0;
-      /** Requests the AI answered, and requests answered by the server's rules (the AI was down). */
+      /** Requests the AI answered (on the server or this device), and requests answered by the server's rules (the AI was down). */
       let aiAnswered = 0;
       let fallbacks = 0;
       let backAt: string | null = null;
@@ -565,6 +574,17 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
           const batch = queue.shift()!;
           const text = batch.join(SEPARATOR);
           requests++;
+          // English on this device's model first (no words used); null: the server answers as before.
+          const device = opts.current.deviceAi;
+          const local = device && languageOf(text) === "en" ? await device.check(text).catch(() => null) : null;
+          if (local) {
+            const check = { requestId: uuid(), model: DEVICE_MODEL, provider: "device", language: "en" };
+            shown += applyResult(editor, batch, text, local.corrections, check, [], undefined, false, true);
+            aiAnswered++;
+            batch.forEach((t) => checked.current.add(t));
+            device!.record(text, local, reason);
+            continue;
+          }
           let result: Awaited<ReturnType<typeof apiClient.checkGrammar>>;
           try {
             // Whole paragraphs: when the AI is down the server may answer with its rules (fallback).
@@ -641,7 +661,7 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
   runRef.current = run;
 
   /** Shows a request's suggestions; returns how many it put on screen. */
-  function applyResult(ed: Editor, batch: string[], text: string, corrections: Correction[], check: ReviewIssue["check"], possible: PossibleIssue[] = [], version?: string, rulesOnly = false): number {
+  function applyResult(ed: Editor, batch: string[], text: string, corrections: Correction[], check: ReviewIssue["check"], possible: PossibleIssue[] = [], version?: string, rulesOnly = false, untrimmed = false): number {
     // A possible issue is drawn like a correction whose replacement is its first option (or the text itself
     // when it is advice only); `alt` marks it and carries every option.
     const items: Array<Correction & { alt?: string[] }> = [
@@ -649,7 +669,8 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
       ...possible.map((p) => ({ error_type: p.error_type, original: p.original, replacement: p.options[0] ?? p.original, start_index: p.start_index, end_index: p.end_index, explanation: p.explanation, confidence: 0.5, alt: p.options })),
     ];
     // The API trims the text; its offsets are relative to the trimmed text.
-    const lead = text.length - text.trimStart().length;
+    // (`untrimmed`: the device model's offsets are relative to the text as it is.)
+    const lead = untrimmed ? 0 : text.length - text.trimStart().length;
     const starts: number[] = [];
     let acc = 0;
     for (const t of batch) {
@@ -852,8 +873,12 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
   const lastUid = useRef(uid);
   useEffect(() => {
     if (lastUid.current === uid) return;
+    const previous = lastUid.current;
     lastUid.current = uid;
     uploader.current!.forget();
+    // Not when the page's first sign-in arrives (null -> user): the queue of this user's offline checks
+    // from an earlier visit must survive it (the queue never sends another account's items anyway).
+    if (previous !== null) opts.current.deviceAi?.forget();
     rulesRead.current.clear();
   }, [uid]);
 

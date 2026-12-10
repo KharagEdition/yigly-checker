@@ -23,6 +23,8 @@ import { localNumber } from "@/lib/numbers";
 import { planName, validAllowance } from "@/lib/plan-display";
 import { useProfile } from "@/lib/profile-store";
 import { useDictionary } from "@/lib/dictionary-store";
+import { DEVICE_AI_ENABLED } from "@/lib/config";
+import { createWebDeviceAi, type DeviceAi } from "@/lib/device-ai";
 import { track } from "@/lib/analytics";
 import { openReport, ReportProblemSheet } from "@/components/feedback/FeedbackThumbs";
 import { Highlights } from "./highlights";
@@ -178,6 +180,12 @@ export function EditorApp() {
   // The personal dictionary: synced on load, sign-in and focus; its words are never flagged.
   const dictionary = useDictionary(user?.uid ?? null);
 
+  // English AI checks on Chrome's built-in model when it is on this device (flag off by default).
+  const uidNow = useRef<string | null>(null);
+  uidNow.current = user?.uid ?? null;
+  const deviceAi = useRef<DeviceAi | null>(null);
+  if (DEVICE_AI_ENABLED && !deviceAi.current) deviceAi.current = createWebDeviceAi(() => uidNow.current);
+
   const review = useReview(editor, {
     maxChars: wordUsage?.maxChars ?? null,
     onCharged: noteWordsUsed,
@@ -187,6 +195,7 @@ export function EditorApp() {
     failedMessage: t("editor.failed"),
     uid: user?.uid ?? null,
     words: dictionary.words,
+    deviceAi: deviceAi.current,
   });
   resetReview.current = review.reset;
 
