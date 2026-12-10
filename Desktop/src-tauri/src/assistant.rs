@@ -1076,6 +1076,10 @@ pub enum WriteFailure {
     Partial,
     /// Nothing was written: the edits at these indexes can't be made safely in this field.
     Unwritable(Vec<usize>),
+    /// Only from [Assistant::write_some]: the field took exactly the edits at these indexes (each
+    /// whole) and not the others. The session is back as before the change: the caller makes the
+    /// ones that went in (without writing them again).
+    Partly(Vec<usize>),
     Other(String),
 }
 
@@ -1083,7 +1087,7 @@ impl std::fmt::Display for WriteFailure {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(match self {
             WriteFailure::Gone => FIELD_GONE,
-            WriteFailure::Partial => PARTIAL,
+            WriteFailure::Partial | WriteFailure::Partly(_) => PARTIAL,
             WriteFailure::Unwritable(_) => text_access::UNWRITABLE,
             WriteFailure::Other(m) => m,
         })
@@ -1095,6 +1099,17 @@ impl Assistant {
     /// Writes a change the session already made into the field. On failure the session goes back
     /// to `snapshot`, or, when part of the change is in the field, keeps Undo to the text before.
     pub async fn write(&self, applied: Applied, snapshot: crate::session::Snapshot) -> Result<WriteMethod, WriteFailure> {
+        self.write_inner(applied, snapshot, false).await
+    }
+
+    /// [Assistant::write] for a change made of separate fixes (Accept all): when the field takes
+    /// only some of them, each whole, the session goes back to `snapshot` and the caller gets
+    /// [WriteFailure::Partly] with the ones in, to keep exactly those.
+    pub async fn write_some(&self, applied: Applied, snapshot: crate::session::Snapshot) -> Result<WriteMethod, WriteFailure> {
+        self.write_inner(applied, snapshot, true).await
+    }
+
+    async fn write_inner(&self, applied: Applied, snapshot: crate::session::Snapshot, some: bool) -> Result<WriteMethod, WriteFailure> {
         let key = self.field.lock().unwrap().as_ref().map(|f| f.key.clone());
         let tx = self.cmd.lock().unwrap().clone();
         let (Some(key), Some(tx)) = (key, tx) else {
@@ -1102,6 +1117,7 @@ impl Assistant {
             return Err(WriteFailure::Gone);
         };
         let before = applied.before.clone();
+        let applied_count = applied.edits.len();
         let (reply, wait) = oneshot::channel();
         if tx.send(Cmd::Write { key, applied, reply }).is_err() {
             self.session.restore(snapshot);
@@ -1115,7 +1131,13 @@ impl Assistant {
                 log::info!("fix written via {method:?}");
                 Ok(method)
             }
-            Ok(Err(WriteError::Partial(now))) => {
+            Ok(Err(WriteError::Partly { applied: done, .. })) if some => {
+                log::info!("write: {} of {} edits went in; the others stay in the list", done.len(), applied_count);
+                // No check for the text from before: the caller makes the fixes that went in now.
+                self.session.put_back(snapshot);
+                Err(WriteFailure::Partly(done))
+            }
+            Ok(Err(WriteError::Partial(now) | WriteError::Partly { now, .. })) => {
                 log::warn!("write failed after part of it went in; Undo kept");
                 self.session.keep_partial(snapshot, &before, &now);
                 Err(WriteFailure::Partial)
@@ -1127,6 +1149,7 @@ impl Assistant {
                     WriteError::TextChanged => WriteFailure::Other("The text changed. Check again.".into()),
                     WriteError::Unwritable(edits) => WriteFailure::Unwritable(edits),
                     WriteError::Failed(m) | WriteError::Partial(m) => WriteFailure::Other(m),
+                    WriteError::Partly { .. } => WriteFailure::Partial,
                 })
             }
             Err(_) => {
