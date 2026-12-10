@@ -35,6 +35,7 @@ export const en = {
   "card.close": "Close",
   "card.acceptAll": "Accept all {n}",
   "card.undo": "Undo",
+  "card.redo": "Redo",
   "card.seePlans": "See plans",
   "card.signInToCheck": "Sign in to Yigly to check your writing.",
   "card.signIn": "Sign in",

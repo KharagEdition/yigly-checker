@@ -883,6 +883,23 @@ export class Controller {
     this.syncText();
   };
 
+  /** Puts back what the last Undo took away (Desktop's Redo; core/session.ts keeps the stack). */
+  private readonly redo = async (e: MouseEvent) => {
+    if (!e.isTrusted || !this.field || this.busy) return;
+    const snap = this.session.snapshot();
+    const r = this.session.redo();
+    if (!r) return;
+    this.busy = true;
+    const ok = await this.applyEdits(r.applied.edits);
+    this.busy = false;
+    if (!ok) {
+      this.session.restore(snap);
+      this.notice = this.failNote();
+    }
+    this.arm(r.ticket);
+    this.syncText();
+  };
+
   // ------------------------------------------------------------------ Rewrite, Humanize and Translate
 
   private resetTools(): void {
@@ -1223,6 +1240,7 @@ export class Controller {
         planLimit: s.planLimit && !this.orphaned,
         signedOut: this.signedOut && !this.orphaned,
         canUndo: s.undoText !== null,
+        canRedo: s.redoText !== null,
         busy: this.busy,
         tab: this.tab,
         tools: this.tools,
@@ -1265,6 +1283,7 @@ export class Controller {
           dismiss: this.dismiss,
           acceptAll: this.acceptAll,
           undo: this.undo,
+          redo: this.redo,
           close: () => {
             if (this.orphaned) return this.teardown();
             if (this.draft) this.draftClose();
