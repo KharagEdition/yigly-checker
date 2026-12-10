@@ -1516,6 +1516,8 @@ mod tests").next().unwrap_or(source);
     /// Lines of `source` (outside its tests) that call the Windows-only `.hwnd()` without
     /// `#[cfg(windows)]` on the line before.
     fn windows_calls_without_cfg(source: &str) -> Vec<String> {
+        // A Windows checkout has CRLF line ends, so the split below must see LF only.
+        let source = &source.replace("\r\n", "\n");
         let code = source.split("#[cfg(test)]
 mod tests").next().unwrap_or(source);
         let lines: Vec<&str> = code.lines().map(str::trim).collect();
@@ -1534,6 +1536,8 @@ mod tests").next().unwrap_or(source);
         // Linux and the local gate could not test Desktop there (2026-12-09).
         assert_eq!(windows_calls_without_cfg(include_str!("assistant.rs")), Vec::<String>::new());
         assert_eq!(windows_calls_without_cfg("let own = w.hwnd().unwrap_or(0);"), vec!["let own = w.hwnd().unwrap_or(0);"]);
+        // A CRLF checkout (Windows, core.autocrlf) must still drop the tests module.
+        assert!(windows_calls_without_cfg("fn a() {}\r\n#[cfg(test)]\r\nmod tests {\r\n    let x = w.hwnd();\r\n}").is_empty());
     }
 
     #[test]
