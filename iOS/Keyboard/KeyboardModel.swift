@@ -73,6 +73,10 @@ final class KeyboardModel: ObservableObject {
     @Published private(set) var landscapeHeight = KeyboardHeight.defaultPercent { didSet { sizingChanged() } }
     /// The screen is wider than tall; set by the view controller on layout.
     @Published var landscape = false { didSet { if landscape != oldValue { sizingChanged() } } }
+    /// Settings › Landscape layout: full width, split, or split with a number pad.
+    @Published private(set) var landscapeLayout = LandscapeLayout.default
+    /// An iPhone (set by the view controller): an iPad's keyboard is too wide for thumb halves.
+    @Published var isPhone = true
     /// Key label size (1 = the default) and letter keys without a key shape.
     @Published private(set) var keyTextScale: Double = 1
     @Published private(set) var borderlessKeys = false
@@ -168,6 +172,7 @@ final class KeyboardModel: ObservableObject {
         numberRow = settings.numberRow
         keyboardHeight = settings.keyboardHeight
         landscapeHeight = settings.landscapeHeight
+        landscapeLayout = settings.landscapeLayout
         keyTextScale = Double(settings.keyTextSize) / 100
         borderlessKeys = settings.borderlessKeys
         press.previewVisible = settings.keyPreview
@@ -303,11 +308,26 @@ final class KeyboardModel: ObservableObject {
         if padDigitsToggled { padDigitsToggled = false }
     }
 
-    /// The 123 ⇄ ༡༢༣ key shows: a number or decimal field that does not need ASCII digits.
+    /// The 123 ⇄ ༡༢༣ key shows: a number or decimal field that does not need ASCII digits. With no
+    /// number field, this is the pad between the halves of the split landscape keyboard, whose
+    /// toggle shows everywhere but in password, code and card fields.
     var padShowsDigitToggle: Bool {
-        guard let numberPad else { return false }
+        guard let numberPad else { return NumberPad.gapShowsDigitToggle(privacy: fieldPrivacy) }
         return NumberPad.showsDigitToggle(kind: numberPad, keyboardType: host?.fieldKeyboardType,
                                           privacy: fieldPrivacy)
+    }
+
+    // MARK: - Split landscape keyboard
+
+    /// How the width is shared when the keys are split: only in landscape on an iPhone, and only
+    /// for the keys (the bar, the emoji and clipboard pages and the ✨ panel stay full width).
+    var splitColumns: SplitKeyboard.Columns? {
+        SplitKeyboard.columns(landscapeLayout.onScreen(landscape: landscape, phone: isPhone))
+    }
+
+    /// The pad between the halves ("Split with number pad").
+    var gapPadRows: [[NumberPad.Slot]] {
+        NumberPad.gapRows(showsDigitToggle: padShowsDigitToggle)
     }
 
     /// The pad types ༠–༩ now. It opens on the digits of the keyboard's default language: `script`

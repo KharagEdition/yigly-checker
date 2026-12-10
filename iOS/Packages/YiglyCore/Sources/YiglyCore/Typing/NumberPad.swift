@@ -125,6 +125,29 @@ public enum NumberPad {
         }
     }
 
+    // MARK: - The pad between the halves of the split landscape keyboard
+
+    /// "Split with number pad" (`LandscapeLayout.splitWithPad`): three columns in the gap,
+    /// `1 2 3 / 4 5 6 / 7 8 9 / 123⇄༡༢༣ 0 .`. ⌫ and return are on the right half, so the pad has
+    /// none. Widths are tenths of the pad's own width.
+    public static func gapRows(showsDigitToggle: Bool) -> [[Slot]] {
+        let third = 10.0 / 3
+        func row(_ keys: Key...) -> [Slot] { keys.map { Slot($0, width: third) } }
+        return [
+            row(.digit(1), .digit(2), .digit(3)),
+            row(.digit(4), .digit(5), .digit(6)),
+            row(.digit(7), .digit(8), .digit(9)),
+            row(showsDigitToggle ? .toggleDigits : .blank, .digit(0), .symbol(".")),
+        ]
+    }
+
+    /// The gap pad sits beside the letters in any text field, so its toggle shows everywhere
+    /// except where the field needs ASCII digits: passwords, one-time codes and card fields.
+    /// The digits it opens on follow `typesTibetanDigits`, as on the number-field pad.
+    public static func gapShowsDigitToggle(privacy: FieldPrivacy) -> Bool {
+        !privacy.isPassword
+    }
+
     public static let asciiDigits = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]
     public static let tibetanDigits = ["༠", "༡", "༢", "༣", "༤", "༥", "༦", "༧", "༨", "༩"]
 

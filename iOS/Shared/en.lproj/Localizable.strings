@@ -738,6 +738,14 @@
 /* Settings › Size: slider */
 "Height in landscape" = "Height in landscape";
 
+/* Settings › Size › Landscape layout (SettingsView.swift; titles from LandscapeLayout.title) */
+"Landscape layout" = "Landscape layout";
+"Full width" = "Full width";
+"Split" = "Split";
+"Split with number pad" = "Split with number pad";
+"How the keys sit when the iPhone is on its side. Portrait stays full width." = "How the keys sit when the iPhone is on its side. Portrait stays full width.";
+"Preview of the landscape layout" = "Preview of the landscape layout";
+
 /* Settings › Size: slider */
 "Key text size" = "Key text size";
 

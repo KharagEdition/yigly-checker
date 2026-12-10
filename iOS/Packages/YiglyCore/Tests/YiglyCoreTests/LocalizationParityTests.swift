@@ -151,6 +151,7 @@ final class LocalizationParityTests: XCTestCase {
         texts += KeyboardColorTheme.allCases.map(\.title)
         texts += ClipboardKeep.allCases.map(\.title)
         texts += KeySound.allCases.map(\.title)
+        texts += LandscapeLayout.allCases.map(\.title)
         texts += ClipboardKeep.allCases.map(\.emptyClipboardText)
         // Titles SettingsView passes to its PercentSlider rows (shown with `L`).
         texts += ["Keyboard height", "Height in landscape", "Key text size"]

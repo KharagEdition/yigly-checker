@@ -20,6 +20,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardHost {
     override func viewDidLoad() {
         super.viewDidLoad()
         model.host = self
+        model.isPhone = traitCollection.userInterfaceIdiom == .phone
         // Events go out only with Full Access and the account's analytics consent (copied
         // into the App Group by the app); otherwise they are dropped, never queued.
         #if DEBUG

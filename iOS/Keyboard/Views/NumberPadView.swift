@@ -32,9 +32,33 @@ struct NumberPadView: View {
     }
 }
 
+/// The pad between the two halves of the split landscape keyboard ("Split with number pad"):
+/// `1 2 3 / 4 5 6 / 7 8 9 / 123⇄༡༢༣ 0 .`, four rows over the keys' whole height. It opens on the
+/// digits of the keyboard's default language, as the number-field pad does.
+struct GapPadView: View {
+    @ObservedObject var model: KeyboardModel
+
+    var body: some View {
+        let rows = model.gapPadRows
+        GeometryReader { geo in
+            let rowHeight = geo.size.height / CGFloat(max(rows.count, 1))
+            VStack(spacing: 0) {
+                ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
+                    HStack(spacing: 0) {
+                        ForEach(Array(row.enumerated()), id: \.offset) { _, slot in
+                            PadKeyButton(key: slot.key, model: model)
+                                .frame(width: geo.size.width * CGFloat(slot.width) / 10, height: rowHeight)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 /// One pad key, in the keyboard theme's colours. Touch-down gives the key sound and haptic (and
 /// starts ⌫, so it can repeat); touch-up types.
-private struct PadKeyButton: View {
+struct PadKeyButton: View {
     let key: NumberPad.Key
     @ObservedObject var model: KeyboardModel
     @State private var pressed = false

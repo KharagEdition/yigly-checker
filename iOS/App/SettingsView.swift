@@ -39,6 +39,8 @@ struct SettingsView: View {
     @AppStorage(Key.keyboardHeightLandscape, store: KeyboardSettings.sharedDefaults)
     private var landscapeHeight: Int?
     @AppStorage(Key.keyTextSize, store: KeyboardSettings.sharedDefaults) private var keyTextSize = KeyTextSize.defaultPercent
+    @AppStorage(Key.landscapeLayout, store: KeyboardSettings.sharedDefaults)
+    private var landscapeLayout = LandscapeLayout.default.rawValue
     @AppStorage(Key.borderlessKeys, store: KeyboardSettings.sharedDefaults) private var borderlessKeys = false
     @AppStorage(Key.keyPreview, store: KeyboardSettings.sharedDefaults) private var keyPreview = true
     @AppStorage(Key.clipboardHistory, store: KeyboardSettings.sharedDefaults) private var clipboardHistory = true
@@ -172,6 +174,8 @@ struct SettingsView: View {
                                   value: Binding(get: { landscapeHeight ?? keyboardHeight },
                                                  set: { landscapeHeight = $0 }),
                                   range: KeyboardHeight.min...KeyboardHeight.max, step: KeyboardHeight.step)
+                    // Same choice as Android's Keyboard settings › Landscape layout.
+                    LandscapeLayoutRow(choice: $landscapeLayout)
                     PercentSlider(title: "Key text size", value: $keyTextSize,
                                   range: KeyTextSize.min...KeyTextSize.max, step: KeyTextSize.step)
                     Toggle(isOn: $borderlessKeys) {
@@ -316,6 +320,108 @@ private struct KeySoundChoiceRow: View {
                 .foregroundColor(.secondary)
         }
         .onDisappear { player.release() }
+    }
+}
+
+/// Settings › Size › Landscape layout: full width, split in two halves at the thumbs, or split
+/// with a number pad between them, as chips (the chosen one filled with Ink) under a small drawing
+/// of the chosen layout. Portrait is not affected; the keyboard reads the choice the next time it
+/// appears.
+private struct LandscapeLayoutRow: View {
+    @Binding var choice: String
+
+    private var chosen: LandscapeLayout { LandscapeLayout(raw: choice) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(L("Landscape layout"))
+            LandscapeLayoutPreview(layout: chosen)
+            // One line where the three names fit, otherwise one under the other (Tibetan, small phones).
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 6) { chips }
+                VStack(alignment: .leading, spacing: 0) { chips }
+            }
+            Text(L("How the keys sit when the iPhone is on its side. Portrait stays full width."))
+                .font(.footnote)
+                .foregroundColor(.secondary)
+        }
+    }
+
+    @ViewBuilder private var chips: some View {
+        ForEach(LandscapeLayout.allCases, id: \.self) { layout in
+            let selected = layout == chosen
+            Button {
+                choice = layout.rawValue
+            } label: {
+                Text(L(layout.title))
+                    // Tibetan one step larger than Latin.
+                    .font(AppLanguage.code == "bo" ? .system(size: 17) : .subheadline)
+                    .lineLimit(1)
+                    .fixedSize()
+                    .foregroundColor(selected ? Palette.paper : Palette.ink2)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 5)
+                    .background(Capsule().fill(selected ? Palette.ink : Palette.panel))
+                    .overlay(Capsule().stroke(selected ? Palette.ink : Palette.line, lineWidth: 1))
+                    // 44 pt touch target around the capsule.
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            // Plain, so each chip in the list row takes its own tap.
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+        }
+    }
+}
+
+/// A landscape keyboard in small: one block of keys, two halves, or two halves and a pad, with the
+/// widths the keyboard uses (`SplitKeyboard.columns`).
+private struct LandscapeLayoutPreview: View {
+    let layout: LandscapeLayout
+
+    var body: some View {
+        GeometryReader { geo in
+            let width = geo.size.width - 12
+            HStack(spacing: 0) {
+                if let columns = SplitKeyboard.columns(layout) {
+                    MiniKeys(columns: 5).frame(width: width * CGFloat(columns.half))
+                    Group {
+                        if let pad = columns.pad {
+                            MiniKeys(columns: 3).frame(width: width * CGFloat(pad))
+                        } else {
+                            Color.clear
+                        }
+                    }
+                    .frame(width: width * CGFloat(columns.gap))
+                    MiniKeys(columns: 5).frame(width: width * CGFloat(columns.half))
+                } else {
+                    MiniKeys(columns: 10)
+                }
+            }
+            .padding(6)
+        }
+        .frame(height: 64)
+        .background(RoundedRectangle(cornerRadius: 8).fill(Color(.systemGray5)))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(L("Preview of the landscape layout"))
+    }
+}
+
+/// Four rows of small blank keys.
+private struct MiniKeys: View {
+    let columns: Int
+
+    var body: some View {
+        VStack(spacing: 3) {
+            ForEach(0..<4, id: \.self) { _ in
+                HStack(spacing: 3) {
+                    ForEach(0..<columns, id: \.self) { _ in
+                        RoundedRectangle(cornerRadius: 2).fill(Color(.systemBackground))
+                    }
+                }
+            }
+        }
+        .padding(.horizontal, 2)
     }
 }
 

@@ -92,6 +92,21 @@ our dictionary at all, such as names. Dictionary sources and how to rebuild it:
   typing". `.numbersAndPunctuation` fields keep the full keyboard and open on its 123 page.
   iOS itself replaces every third-party keyboard with its own in secure text fields and for
   phone pads, so those mostly never reach this code.
+- **Split keyboard in landscape** (`LandscapeLayout` and `SplitKeyboard` in YiglyCore,
+  `SplitKeysView` in `Keyboard/Views/KeyboardRootView.swift`; App Group key `landscapeLayout`):
+  Settings › Size › Landscape layout offers **Full width** (`full`), **Split** (`split`, the
+  default) and **Split with number pad** (`splitPad`). In landscape on an iPhone the keys are
+  two halves at the thumbs (38 % of the width each; 37 % with the pad) and the middle is empty
+  or holds a pad `1 2 3 / 4 5 6 / 7 8 9 / 123⇄༡༢༣ 0 .` (22 %) that opens on the digits of the
+  default language, as the number-field pad does. Portrait, iPad, the bar, the emoji and
+  clipboard pages, the ✨ panel and the number-field pad stay full width. Every page splits by
+  one rule: a row with a space bar splits at the space, which is on both halves; any other row
+  splits at its middle (a key whose centre is at or before the middle goes left). English:
+  `q w e r t | y u i o p`, `a s d f g | h j k l`, `⇧ z x c v | b n m ⌫`,
+  `123 བོད , space | space . return`. Tibetan: `ཨ ཙ ཚ ཛ | ཝ ཧ ཞ །`, `ཅ ཆ ེ ར ཏ | ཡ ུ ི ོ ཕ`,
+  `འ ས ད བ ང | མ ་ ག ལ`, `⇧ ཟ ཤ ཀ ཁ པ | ན ◌ྐ ཐ ཇ ཉ ⌫`, `༡༢༣ ABC wylie space | space return`.
+  The keys, heights, theme, key sound, previews and long-press strips are the full-width
+  keyboard's own.
 - **Dark mode**: follows the text field's `keyboardAppearance`, otherwise the
   system setting. Brand accent `#1155CC` (dark `#8AB4F8`), as on Android.
 - **Same options as Android** (App Group keys shared with Android's `KeyboardSettings`):
@@ -333,6 +348,18 @@ These behave differently per host app and can't be verified in code:
     (otherwise Typewriter and Pop fall back to the soft click); keyboard memory in
     Instruments is unchanged.
   - `KeyboardInputView` (a custom `UIInputView`) keeps the keyboard height and background.
+  - Split landscape keyboard (never run on a device yet): turn an iPhone on its side in Notes:
+    two halves with an empty middle, the bar full width; each row splits as listed above, on
+    the English, Tibetan, Wylie, 123 and symbol pages and with the number row on; both space
+    bars type a space and slide the cursor; ⇧, ⌫ repeat, the key preview and the long-press
+    strip work on both halves and nothing is clipped at the inner edges; keys are a
+    comfortable thumb size on a small and a large iPhone; Settings › Landscape layout: the
+    drawing and the three chips (they wrap in Tibetan), Full width brings the old keyboard
+    back, Split with number pad shows the pad in the middle, its digits follow Default script
+    and its 123 ⇄ ༡༢༣ key switches them, no toggle in a password field; portrait and iPad are
+    unchanged; rotating while the keyboard is up switches layout without a wrong height; the
+    emoji, clipboard and ✨ pages stay full width; themes, dark mode, "Use my photo", the
+    height slider for landscape and the key sound all apply.
   - Number pad (never run on a device yet): a `.numberPad` field (e.g. Calculator-style apps,
     a quantity field, Settings › a numeric field) shows the pad with no bar, big keys, the
     theme's colours, light and dark; `.decimalPad` adds "."; ⌫ deletes and repeats; return and

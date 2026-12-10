@@ -35,6 +35,8 @@ public struct KeyboardSettings: @unchecked Sendable {
         // "short", "normal" and "tall" are read as 88, 100 and 112 and rewritten as numbers.
         public static let keyboardHeightLandscape = "keyboardHeightLandscape"
         public static let keyTextSize = "keyTextSize"
+        /// Full width, split, or split with a number pad when the phone is on its side (`LandscapeLayout`).
+        public static let landscapeLayout = LandscapeLayout.key
         public static let borderlessKeys = "borderlessKeys"
         // Typing switches (K4), read by `TypingEngine`; all on by default, as on Android.
         public static let doubleSpacePeriod = "doubleSpacePeriod"
@@ -233,6 +235,13 @@ public struct KeyboardSettings: @unchecked Sendable {
             return KeyboardHeight.percent(from: stored)
         }
         nonmutating set { defaults.set(KeyboardHeight.clamp(newValue), forKey: Key.keyboardHeightLandscape) }
+    }
+
+    /// The keys in landscape: full width, split in two halves (the default), or split with a
+    /// number pad between them. Portrait is always full width.
+    public var landscapeLayout: LandscapeLayout {
+        get { LandscapeLayout(raw: defaults.string(forKey: Key.landscapeLayout)) }
+        nonmutating set { defaults.set(newValue.rawValue, forKey: Key.landscapeLayout) }
     }
 
     /// The height scale for the orientation on screen (1 = the default).

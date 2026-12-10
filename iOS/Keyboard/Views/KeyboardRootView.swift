@@ -64,6 +64,9 @@ struct KeyboardRootView: View {
                         ClipboardPage(model: model)
                     } else if model.showingEmoji {
                         EmojiPage(model: model)
+                    } else if let columns = model.splitColumns {
+                        // Landscape, Settings › Landscape layout: two halves at the thumbs.
+                        SplitKeysView(model: model, columns: columns)
                     } else {
                         KeysView(model: model)
                     }
@@ -386,6 +389,64 @@ private struct KeysView: View {
             .padding(.vertical, 4)
             .padding(.horizontal, KeyboardMetrics.sidePadding)
         }
+    }
+}
+
+/// The keys in landscape as two halves at the thumbs, with an empty middle or a number pad in it
+/// (`SplitKeyboard` in YiglyCore decides which keys go where; Settings › Landscape layout). The
+/// rows, their heights and the keys themselves are the full-width keyboard's: only the place and
+/// width of each key change, and the space bar is on both halves.
+private struct SplitKeysView: View {
+    @ObservedObject var model: KeyboardModel
+    let columns: SplitKeyboard.Columns
+
+    var body: some View {
+        GeometryReader { geo in
+            let rows = model.rows
+            let numberRow = model.topRowIsNumberRow
+            let width = geo.size.width - KeyboardMetrics.sidePadding * 2
+            let letterRows = CGFloat(max(rows.count - (numberRow ? 1 : 0), 1))
+            let rowHeight = (geo.size.height - 8)
+                / (letterRows + (numberRow ? CGFloat(KeyboardSizing.numberRowRatio) : 0))
+            let halves = rows.map { row in
+                SplitKeyboard.split(widths: row.map { Double($0.width) },
+                                    spaceIndex: row.firstIndex { $0.action == .space })
+            }
+            let halfWidth = width * CGFloat(columns.half)
+            HStack(spacing: 0) {
+                half(rows: rows, pieces: halves.map(\.left), width: halfWidth, rowHeight: rowHeight,
+                     numberRow: numberRow, containerWidth: geo.size.width)
+                Group {
+                    if let pad = columns.pad {
+                        GapPadView(model: model).frame(width: width * CGFloat(pad))
+                    } else {
+                        Color.clear
+                    }
+                }
+                .frame(width: width * CGFloat(columns.gap))
+                half(rows: rows, pieces: halves.map(\.right), width: halfWidth, rowHeight: rowHeight,
+                     numberRow: numberRow, containerWidth: geo.size.width)
+            }
+            .padding(.vertical, 4)
+            .padding(.horizontal, KeyboardMetrics.sidePadding)
+        }
+    }
+
+    private func half(rows: KeyRows, pieces: [[SplitKeyboard.Piece]], width: CGFloat, rowHeight: CGFloat,
+                      numberRow: Bool, containerWidth: CGFloat) -> some View {
+        VStack(spacing: 0) {
+            ForEach(Array(pieces.enumerated()), id: \.offset) { index, row in
+                let height = numberRow && index == 0 ? rowHeight * CGFloat(KeyboardSizing.numberRowRatio) : rowHeight
+                HStack(spacing: 0) {
+                    ForEach(row, id: \.index) { piece in
+                        KeyButton(key: rows[index][piece.index], model: model, press: model.press,
+                                  containerWidth: containerWidth)
+                            .frame(width: width * CGFloat(piece.width), height: height)
+                    }
+                }
+            }
+        }
+        .frame(width: width)
     }
 }
 
