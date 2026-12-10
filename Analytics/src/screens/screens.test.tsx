@@ -22,6 +22,12 @@ const CASES: [string, RegExp][] = [
   ["#/errors", /sign_in_failed/],
   ["#/payments", /purchase_failed/],
   ["#/sources", /google\.com/],
+  ["#/speed", /Median latency by day of week/],
+  ["#/speed?by=language&key=bo&days=7", /Time to first chunk/],
+  ["#/providers", /gemini-2\.5-flash/],
+  ["#/providers?days=90", /does not record hedge_fired/],
+  ["#/waiting", /What people did next/],
+  ["#/waiting?days=28", /Did they come back/],
 ];
 
 describe("screens", () => {
