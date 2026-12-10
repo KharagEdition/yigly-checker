@@ -157,13 +157,13 @@ describe('model routing', () => {
     it('is off by default: DeepSeek 1017 keeps its pinned hosts', () => {
       env.AI_TIBETAN_PRIMARY_HOSTS = '';
       expect(tibetanPrimaryHosts()).toEqual([]);
-      expect(getOpenRouterRouting('deepseek/deepseek-v4.1-flash-1017')).toEqual({ providerOrder: ['deepinfra/fp8', 'novita/fp8'] });
+      expect(getOpenRouterRouting('deepseek/deepseek-v4.1-flash-1017')).toEqual({ providerOrder: ['deepinfra/fp8'] });
     });
 
     it('applies the hosts, in order, to the first model of the Tibetan chain only', () => {
       env.AI_TIBETAN_PRIMARY_HOSTS = 'sail-research/fp4,cohere/fp8,deepinfra/fp8';
       expect(getOpenRouterRouting('deepseek/deepseek-v4.1-flash-1017')).toEqual({ providerOrder: ['sail-research/fp4', 'cohere/fp8', 'deepinfra/fp8'] });
-      expect(getOpenRouterRouting('deepseek/deepseek-v4.1-flash')?.providerOrder).toEqual(['deepinfra/fp8', 'novita/fp8', 'siliconflow/fp8']);
+      expect(getOpenRouterRouting('deepseek/deepseek-v4.1-flash')?.providerOrder).toEqual(['deepinfra/fp8', 'siliconflow/fp8']);
       expect(getOpenRouterRouting('inclusionai/ling-3.0-flash')?.providerOrder).toEqual(['antdigital/fp8']);
     });
 
@@ -174,7 +174,7 @@ describe('model routing', () => {
 
     it('falls back to the pinned hosts when every entry is invalid', () => {
       env.AI_TIBETAN_PRIMARY_HOSTS = 'not a host';
-      expect(getOpenRouterRouting('deepseek/deepseek-v4.1-flash-1017')?.providerOrder).toEqual(['deepinfra/fp8', 'novita/fp8']);
+      expect(getOpenRouterRouting('deepseek/deepseek-v4.1-flash-1017')?.providerOrder).toEqual(['deepinfra/fp8']);
     });
 
     it('does not change which model answers', () => {
