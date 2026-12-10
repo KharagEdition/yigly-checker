@@ -7,8 +7,10 @@ package com.kharagedition.yiglychecker.data.local
  * other (FLAG_SECURE stops screenshots, not accessibility), so they are excluded up front instead of
  * waiting for the user to drop the pill on the X in each one.
  *
- * A package missing here is still covered by the password-field rule; one listed that is not
- * installed costs nothing. Keep the list to apps where typed text is credentials or money.
+ * A package missing here is still covered by the password-field rule, by the rule that a screen
+ * showing a password field gets no pill ([com.kharagedition.yiglychecker.service.ScreenPolicy]) and,
+ * for banks and payment apps, by its name ([blocksByName]); one listed that is not installed costs
+ * nothing. Keep the list to apps where typed text is credentials or money.
  */
 object DefaultBlocklist {
 
@@ -59,9 +61,32 @@ object DefaultBlocklist {
         "com.axis.mobile",
         "com.msf.kbank.mobile",
         "com.bankofbaroda.mconnect",
+        "com.hdfcbank.payzapp",
+        "com.icicibank.pockets",
+        "com.Version1", // PNB ONE
+        "com.canarabank.mobility",
+        "com.idfcfirstbank.optimus",
+        "com.fedmobile",
+        "com.infrasoft.uboi", // Union Bank
+        "com.boi.ua.android",
+        "com.rblbank.mobank",
+        "com.iexceed.appzillon.ippbMB", // India Post Payments Bank
+        "com.dreamplug.androidapp", // CRED
+        "com.mobikwik_new",
+        "com.freecharge.android",
+        "com.bharatpe.app",
+        "com.naviapp",
+        "money.jupiter",
+        "money.super.payments",
+        "com.nextbillion.groww",
+        "com.zerodha.kite3",
+        "com.google.android.apps.walletnfcrel",
+        "com.samsung.android.spay",
         // Nepal
         "com.f1soft.esewa",
         "com.khalti",
+        "com.swifttechnology.imepay",
+        "com.f1soft.nabilmbank",
         // US
         "com.chase.sig.android",
         "com.wf.wellsfargomobile",
@@ -102,4 +127,23 @@ object DefaultBlocklist {
     )
 
     val packages: Set<String> = passwordManagers + authenticators + banking + system
+
+    /**
+     * A bank or payment app the list does not name, told by its package name: a part (between dots
+     * or underscores) that contains `bank` or `wallet`, starts or ends with `pay` or `upi`, or is
+     * `mpin` (`com.somebank.mobile`, `in.bank.upi`, `com.shop.pay`). There are thousands of bank
+     * apps and no list names them all. Unlike a listed app this cannot be switched on by the user:
+     * nothing typed in a bank app is prose to check. Listed apps follow the list (and the user's
+     * unblock), so this is never asked about them.
+     */
+    fun blocksByName(packageName: String): Boolean =
+        packageName !in packages && nameSaysMoney(packageName)
+
+    internal fun nameSaysMoney(packageName: String): Boolean =
+        packageName.lowercase().split('.', '_').any { part ->
+            "bank" in part || "wallet" in part ||
+                part.startsWith("pay") || part.endsWith("pay") ||
+                part.startsWith("upi") || part.endsWith("upi") ||
+                part == "mpin"
+        }
 }
