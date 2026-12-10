@@ -45,6 +45,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -73,7 +74,10 @@ import com.kharagedition.yiglychecker.keyboard.core.KeyboardSizing
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardTokens
 import com.kharagedition.yiglychecker.keyboard.core.KeyTextSize
 import com.kharagedition.yiglychecker.keyboard.core.TypingEngine
+import com.kharagedition.yiglychecker.keyboard.core.KeySoundKind
+import com.kharagedition.yiglychecker.keyboard.core.KeySoundStyle
 import com.kharagedition.yiglychecker.keyboard.ime.KeyboardEngines
+import com.kharagedition.yiglychecker.keyboard.ime.KeySoundPlayer
 import com.kharagedition.yiglychecker.keyboard.ime.labelRes
 import com.kharagedition.yiglychecker.keyboard.ime.isYiglyKeyboardEnabled
 import com.kharagedition.yiglychecker.keyboard.ime.isYiglyKeyboardSelected
@@ -102,6 +106,14 @@ fun KeyboardSetupScreen(onBackClick: () -> Unit, onThemeClick: () -> Unit = {}) 
     var doubleSpace by remember { mutableStateOf(settings.doubleSpacePeriod) }
     var autoCapitalize by remember { mutableStateOf(settings.autoCapitalize) }
     var sound by remember { mutableStateOf(settings.keySound) }
+    var soundStyle by remember { mutableStateOf(settings.keySoundStyle) }
+    // The picker's preview: the same player and samples as the keyboard, released with this screen.
+    val soundPlayer = remember { KeySoundPlayer(context) }
+    DisposableEffect(Unit) { onDispose { soundPlayer.release() } }
+    val previewSound = { style: KeySoundStyle ->
+        soundPlayer.prepare(listOf(style))
+        soundPlayer.play(style, KeySoundKind.KEY)
+    }
     var haptics by remember { mutableStateOf(settings.haptics) }
     var numberRow by remember { mutableStateOf(settings.numberRow) }
     var height by remember { mutableStateOf(settings.keyboardHeight) }
@@ -243,7 +255,27 @@ fun KeyboardSetupScreen(onBackClick: () -> Unit, onThemeClick: () -> Unit = {}) 
                         choosingAiButtons = true
                     }
                     Divider()
-                    SwitchRow(stringResource(R.string.kb_setting_sound), null, sound) { sound = it; settings.keySound = it }
+                    SwitchRow(stringResource(R.string.kb_setting_sound), null, sound) {
+                        sound = it; settings.keySound = it
+                        // Turning it on plays the chosen sound, so the switch answers at once.
+                        if (it) previewSound(soundStyle)
+                    }
+                    if (sound) {
+                        ChipRow(stringResource(R.string.kb_setting_sound_style)) {
+                            for ((value, label) in listOf(
+                                KeySoundStyle.SOFT to R.string.kb_sound_soft,
+                                KeySoundStyle.TYPEWRITER to R.string.kb_sound_typewriter,
+                                KeySoundStyle.POP to R.string.kb_sound_pop
+                            )) {
+                                ScriptChip(stringResource(label), soundStyle == value) {
+                                    soundStyle = value; settings.keySoundStyle = value
+                                    previewSound(value)
+                                }
+                            }
+                        }
+                        Text(stringResource(R.string.kb_setting_sound_note), style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp))
+                    }
                     Divider()
                     SwitchRow(stringResource(R.string.kb_setting_haptics), null, haptics) { haptics = it; settings.haptics = it }
                 }

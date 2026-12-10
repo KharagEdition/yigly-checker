@@ -15,6 +15,8 @@ import com.kharagedition.yiglychecker.keyboard.core.ClipboardHistory
 import com.kharagedition.yiglychecker.keyboard.core.ClipboardKeep
 import com.kharagedition.yiglychecker.keyboard.core.EmojiSkinTone
 import com.kharagedition.yiglychecker.keyboard.core.KeyAction
+import com.kharagedition.yiglychecker.keyboard.core.KeySound
+import com.kharagedition.yiglychecker.keyboard.core.KeySoundKind
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardPage
 import com.kharagedition.yiglychecker.keyboard.core.LongPressAlternates
 import com.kharagedition.yiglychecker.keyboard.core.PasteOffer
@@ -34,8 +36,8 @@ interface KeyboardHost {
     val needsInputModeSwitchKey: Boolean
     val returnKeyLabel: String
     fun advanceToNextInputMode()
-    /** Key click and light haptic, if the user's switches allow. */
-    fun playKeyFeedback()
+    /** Key sound (the one for [kind]) and light haptic, if the user's switches allow. */
+    fun playKeyFeedback(kind: KeySoundKind = KeySoundKind.KEY)
     /** Haptic only (no click), e.g. when the long-press strip opens. */
     fun playHaptic()
     /** Opens the app on the keyboard's settings. */
@@ -191,8 +193,8 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
 
     // MARK: - Input
 
-    /** Touch-down on any key. */
-    fun keyDown() { host?.playKeyFeedback() }
+    /** Touch-down on any key: space, delete and return have their own sound. */
+    fun keyDown(key: KeySpec) { host?.playKeyFeedback(KeySound.kind(key.action)) }
 
     fun tap(key: KeySpec) {
         engine.handle(key.action)
@@ -289,7 +291,7 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
     }
 
     fun backspace() {
-        host?.playKeyFeedback()
+        host?.playKeyFeedback(KeySoundKind.DELETE)
         engine.handle(KeyAction.Backspace)
         sync()
     }
@@ -329,7 +331,7 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
         stopRepeating()
         val tick = object : Runnable {
             override fun run() {
-                host?.playKeyFeedback()
+                host?.playKeyFeedback(KeySoundKind.DELETE)
                 engine.handle(KeyAction.Backspace)
                 sync()
                 handler.postDelayed(this, 80)

@@ -39,6 +39,11 @@
     <string name="kb_setting_auto_capitalize">Capitalise the first word</string>
     <string name="kb_setting_auto_capitalize_desc">English: start each sentence with a capital letter.</string>
     <string name="kb_setting_sound">Key sound</string>
+    <string name="kb_setting_sound_style">Sound</string>
+    <string name="kb_sound_soft">Soft click</string>
+    <string name="kb_sound_typewriter">Typewriter</string>
+    <string name="kb_sound_pop">Pop</string>
+    <string name="kb_setting_sound_note">Tap one to hear it. No sound when the phone is on silent, vibrate or Do Not Disturb. Loudness follows the phone’s system volume.</string>
     <string name="kb_setting_haptics">Key vibration</string>
     <string name="kb_layout_section">Layout</string>
     <string name="kb_setting_number_row">Number row</string>

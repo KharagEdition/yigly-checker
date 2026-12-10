@@ -55,6 +55,8 @@ class KeyboardSettings(val store: KeyValueStore) {
         const val AI_BUTTONS = "aiBarButtons"
         /** Written by the setup questions (H1): "spelling", "tone" or "translate"; absent = no answer. */
         const val HELP_FOCUS = "aiHelpFocus"
+        /** Which key sound plays ([KeySoundStyle]): "soft", "typewriter" or "pop". */
+        const val KEY_SOUND_STYLE = "keySoundStyle"
     }
 
     /** The script the keyboard opens with. The keyboard also saves the last one used here. */
@@ -75,6 +77,11 @@ class KeyboardSettings(val store: KeyValueStore) {
     var keySound: Boolean
         get() = store.getBoolean(Key.KEY_SOUND) ?: true
         set(value) = store.putBoolean(Key.KEY_SOUND, value)
+
+    /** The sound the keys make while [keySound] is on. */
+    var keySoundStyle: KeySoundStyle
+        get() = KeySoundStyle.fromRaw(store.getString(Key.KEY_SOUND_STYLE))
+        set(value) = store.putString(Key.KEY_SOUND_STYLE, value.raw)
 
     var haptics: Boolean
         get() = store.getBoolean(Key.HAPTICS) ?: true
