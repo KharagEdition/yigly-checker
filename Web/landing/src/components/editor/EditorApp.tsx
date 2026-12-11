@@ -48,12 +48,13 @@ import { useCloseOnOutsideClick } from "@/lib/selection-prefs";
 
 type Tab = "review" | "rewrite" | "humanize" | "translate" | "write";
 
-const TABS: { id: Tab; label: MessageKey }[] = [
+// beta: the tab shows a "Beta" pill (owner decision 2026-12-11; checking itself has none).
+const TABS: { id: Tab; label: MessageKey; beta?: boolean }[] = [
   { id: "review", label: "editor.review" },
-  { id: "rewrite", label: "editor.rewrite" },
-  { id: "humanize", label: "editor.humanize" },
-  { id: "translate", label: "editor.translate" },
-  { id: "write", label: "editor.write" },
+  { id: "rewrite", label: "editor.rewrite", beta: true },
+  { id: "humanize", label: "editor.humanize", beta: true },
+  { id: "translate", label: "editor.translate", beta: true },
+  { id: "write", label: "editor.write", beta: true },
 ];
 
 const SAVE_TEXT: Record<SaveState, MessageKey | null> = {
@@ -380,6 +381,11 @@ export function EditorApp() {
                 }}
               >
                 {t(tb.label)}
+                {tb.beta && (
+                  <span className="yg-beta" title={t("tool.betaHint")}>
+                    {t("tool.beta")}
+                  </span>
+                )}
                 {tb.id === "review" && review.issues.length > 0 && <span className="yg-badge">{localNumber(locale, review.issues.length)}</span>}
                 {tb.id === "humanize" && tier !== "paid" && (
                   <span className="yg-crown" title={t("plan.premium")} aria-label={t("plan.premium")}>

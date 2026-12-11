@@ -45,6 +45,8 @@ export interface ToolPage {
   h1: string;
   intro: string;
   widget: ToolWidget;
+  /** The feature is in beta (translate, rewrite and tone, humanize, write): the page shows a Beta label. */
+  beta?: boolean;
   /** Shown when the page has no free try. */
   premium?: boolean;
   highlights: { title: string; text: string }[];
@@ -133,6 +135,7 @@ export const TOOLS: ToolPage[] = [
   },
   {
     slug: "english-to-tibetan-translation",
+    beta: true,
     name: "English to Tibetan Translation",
     metaTitle: "English to Tibetan Translator – Free AI",
     metaDescription:
@@ -161,12 +164,14 @@ export const TOOLS: ToolPage[] = [
     faqs: [
       { question: "Is the English to Tibetan translator free?", answer: "Yes. Translate short texts here without signing in, and use the Free plan's daily allowance for more in the editor and the app." },
       { question: "How accurate is it?", answer: "It uses an AI model and works best on clear, everyday sentences. For anything important — names, religious texts, legal documents — have a fluent speaker review it." },
+      { question: "Is translation finished?", answer: "No, it is in beta. It works for everyday text and we are still improving it, so check anything important with a fluent speaker." },
       { question: "Can it translate my name into Tibetan?", answer: "It can transliterate names into Tibetan script, but spellings of names vary, so check the result with a Tibetan speaker." },
     ],
     related: ["tibetan-to-english-translation", "tibetan-grammar-checker", "tibetan-honorific-converter"],
   },
   {
     slug: "tibetan-to-english-translation",
+    beta: true,
     name: "Tibetan to English Translation",
     metaTitle: "Tibetan to English Translator – Free AI",
     metaDescription:
@@ -191,12 +196,14 @@ export const TOOLS: ToolPage[] = [
     faqs: [
       { question: "Is the Tibetan to English translator free?", answer: "Yes, for short texts on this page without signing in, and with a daily allowance on the Free plan." },
       { question: "Can it translate classical or religious Tibetan?", answer: "It handles everyday modern Tibetan best. Classical and religious texts use specialised vocabulary, so treat the English as a starting point and consult a scholar for precise work." },
+      { question: "Is translation finished?", answer: "No, it is in beta. It works for everyday text and we are still improving it, so check anything important with a fluent speaker." },
       { question: "Can I translate from a photo?", answer: "Not yet — paste the text itself." },
     ],
     related: ["english-to-tibetan-translation", "tibetan-grammar-checker", "tibetan-spell-checker"],
   },
   {
     slug: "tibetan-honorific-converter",
+    beta: true,
     name: "Tibetan Honorific Converter",
     metaTitle: "Tibetan Honorific (ཞེ་ས) Converter",
     metaDescription:
@@ -230,6 +237,7 @@ export const TOOLS: ToolPage[] = [
   },
   {
     slug: "tibetan-paraphrasing-tool",
+    beta: true,
     name: "Tibetan Paraphrasing Tool",
     metaTitle: "Tibetan Paraphrasing Tool – Rewrite Text",
     metaDescription:
@@ -259,6 +267,7 @@ export const TOOLS: ToolPage[] = [
   },
   {
     slug: "tibetan-humanizer",
+    beta: true,
     name: "Tibetan AI Humanizer",
     metaTitle: "AI Humanizer for Tibetan & English",
     metaDescription:
@@ -291,6 +300,7 @@ export const TOOLS: ToolPage[] = [
   },
   {
     slug: "tibetan-ai-writer",
+    beta: true,
     name: "Tibetan AI Writer",
     metaTitle: "Tibetan AI Writer – Write in Tibetan",
     metaDescription:
@@ -403,6 +413,7 @@ export const TOOLS: ToolPage[] = [
   },
   {
     slug: "ai-rewriter",
+    beta: true,
     name: "AI Rewriter",
     metaTitle: "AI Rewriter – Rewrite Sentences Free",
     metaDescription:
@@ -433,6 +444,7 @@ export const TOOLS: ToolPage[] = [
   },
   {
     slug: "ai-tone-changer",
+    beta: true,
     name: "AI Tone Changer",
     metaTitle: "AI Tone Changer – Make Text Formal",
     metaDescription:
@@ -463,6 +475,7 @@ export const TOOLS: ToolPage[] = [
   },
   {
     slug: "ai-humanizer",
+    beta: true,
     name: "AI Humanizer",
     metaTitle: "AI Humanizer – Make AI Text Sound Human",
     metaDescription:

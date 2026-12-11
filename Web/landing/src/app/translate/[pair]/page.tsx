@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ToolPageView from "@/components/tools/ToolPageView";
 import { T } from "@/components/T";
+import { intlLanguagesForEnglishPath } from "@/data/intl-pages";
 import { getTool, toolNameKey } from "@/data/tools";
 import { TRANSLATE_PAIRS, getPair, neighbourPairs, reversePair, type TranslatePair } from "@/data/translate-pairs";
 
@@ -22,7 +23,8 @@ export async function generateMetadata({ params }: { params: Promise<{ pair: str
   return {
     title,
     description,
-    alternates: { canonical: path },
+    // hreflang back to the Japanese, Chinese and Korean translator pages (japanese-, chinese-, korean-to-tibetan).
+    alternates: { canonical: path, languages: intlLanguagesForEnglishPath(path) },
     openGraph: { title, description, url: path },
     twitter: { title, description },
   };

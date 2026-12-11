@@ -8,6 +8,7 @@ import NavBar from "@/app/component/NavBar";
 import Footer from "@/app/component/Footer";
 import MobileAssistantDemo from "@/app/component/MobileAssistantDemo";
 import FreeTryWidget from "@/components/tools/FreeTryWidget";
+import BetaBadge from "@/components/BetaBadge";
 import { BreadcrumbStructuredData, FaqStructuredData } from "@/components/seo/StructuredData";
 import type { ToolPage } from "@/data/tools";
 import { PLAY_STORE_URL } from "@/lib/config";
@@ -58,7 +59,10 @@ export default function ToolPageView({ tool, crumbs, related }: { tool: ToolPage
           <TibetanOnly>
             <p className="mb-4 text-sm text-foreground-secondary bg-surface border border-border rounded-lg px-3 py-2"><T k="tool.englishOnly" /></p>
           </TibetanOnly>
-          <h1 className="text-4xl md:text-5xl font-bold text-foreground tracking-tight mb-5">{tool.h1}</h1>
+          <h1 className="text-4xl md:text-5xl font-bold text-foreground tracking-tight mb-5">
+            {tool.h1}
+            {tool.beta && <BetaBadge className="ml-3 relative -top-1" />}
+          </h1>
           <p className="text-lg md:text-xl text-foreground-secondary leading-relaxed mb-10 max-w-3xl">{tool.intro}</p>
 
           {tool.widget.kind !== "none" ? (

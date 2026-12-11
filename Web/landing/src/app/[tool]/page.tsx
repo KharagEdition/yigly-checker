@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import ToolPageView from "@/components/tools/ToolPageView";
 import { TOOLS, getTool, toolNameKey } from "@/data/tools";
 import { T } from "@/components/T";
+import { intlLanguagesForEnglishPath } from "@/data/intl-pages";
 
 export const dynamicParams = false;
 
@@ -19,7 +20,8 @@ export async function generateMetadata({ params }: { params: Promise<{ tool: str
   return {
     title: tool.metaTitle,
     description: tool.metaDescription,
-    alternates: { canonical: path },
+    // hreflang back to the Japanese, Chinese and Korean versions of this page, where they exist.
+    alternates: { canonical: path, languages: intlLanguagesForEnglishPath(path) },
     openGraph: { title: tool.metaTitle, description: tool.metaDescription, url: path },
     twitter: { title: tool.metaTitle, description: tool.metaDescription },
   };
