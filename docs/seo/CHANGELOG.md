@@ -1,5 +1,22 @@
 # SEO changelog
 
+## 2026-12-11 — yigly.app is the address search engines are given
+
+**Why:** yigly.app served the site, but its sitemap, robots.txt, canonical links, Open Graph URLs,
+structured data and llms.txt all still named `yiglychecker.kharagedition.com` (the fallback in
+`src/lib/site.ts`; no build set `NEXT_PUBLIC_SITE_URL`). Google was told the real page lives on the
+old host, so yigly.app could not rank.
+
+**Changed**
+- `SITE_URL` defaults to `https://yigly.app`.
+- The old host redirects each page to the same path on yigly.app with a permanent redirect
+  (`src/lib/domain-redirect.ts`), except `/desktop-signin` and `/extension-signin`, which installed
+  apps open on the old host and check by origin.
+- `/llms.txt` is built from `site.ts` and `tools.ts` (`src/lib/llms.ts`), so it follows the domain
+  and lists new pages by itself. Its contact was `support@yiglychecker.com`, a domain that is not
+  registered; it is now the real support address.
+- `deploy-web.ps1` finds the Netlify site by either domain and checks the deploy on its primary one.
+
 ## 2026-10-23 — Phase 2: tool pages + free try
 
 **Added**

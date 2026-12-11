@@ -4,9 +4,9 @@ Goal: when anyone, anywhere, searches for a Tibetan writing tool (grammar, spell
 translation, honorifics, humanizer, app), they find the **website** and the
 **Android app**.
 
-Live domain today: **https://yiglychecker.kharagedition.com** (all canonicals, the
-sitemap and structured data use it). `yiglychecker.com` does not resolve yet; when it
-does, set `NEXT_PUBLIC_SITE_URL=https://yiglychecker.com` and 301-redirect the old host.
+Live domain: **https://yigly.app** (all canonicals, the sitemap, robots.txt, structured data
+and llms.txt use it; `src/lib/site.ts`). The old address `yiglychecker.kharagedition.com`
+redirects to it page by page, except the two sign-in hand-off pages installed apps open there.
 
 Files in this folder:
 - `PLAN.md` — this plan
@@ -55,10 +55,10 @@ Files in this folder:
 - FAQ rewritten to accurate answers (see CHANGELOG for removed claims).
 
 **Launch steps (manual, needs you):**
-1. Optional: connect `yiglychecker.com` to Netlify, set `NEXT_PUBLIC_SITE_URL` to it and
-   301-redirect `yiglychecker.kharagedition.com` to it. Until then the subdomain is canonical.
-2. Google Search Console: add the domain, set `GOOGLE_SITE_VERIFICATION` in Netlify
-   (or verify by DNS), submit `https://yiglychecker.kharagedition.com/sitemap.xml`.
+1. Netlify: `yigly.app` is the primary domain; keep `yiglychecker.kharagedition.com` as a domain
+   alias so its redirect (and the two sign-in pages) keep answering.
+2. Google Search Console: add `yigly.app` as a Domain property (verify by DNS in Cloudflare),
+   submit `https://yigly.app/sitemap.xml`, and use "Change of address" on the old property.
 3. Bing Webmaster Tools (also feeds ChatGPT search / Copilot): import from Search
    Console or set `BING_SITE_VERIFICATION`.
 4. Set `NEXT_PUBLIC_APP_STORE_URL` once the iOS app is listed.
