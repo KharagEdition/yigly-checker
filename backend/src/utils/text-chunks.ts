@@ -69,7 +69,11 @@ const ABBREVIATIONS = new Set([
  * English: [.!?…] (+ closing quotes/brackets) followed by whitespace, not after an abbreviation or a single
  * capital initial. Tibetan: a run of shad marks (། ༎ ༏ ༐ ༑ ༔), with the spaces and further shads after it.
  */
-const ENGLISH_END = /[.!?…]+["'”’)\]]*(?=\s)/g;
+// The look-behind makes a match start only at the first mark of a run, so a long run of dots is scanned once
+// (without it every position inside the run is retried: quadratic).
+const ENGLISH_END = /(?<![.!?…])[.!?…]+["'”’)\]]*(?=\s)/g;
+/** Longest abbreviation + dots is well under this; the look-back for one never reads further. */
+const ABBREVIATION_LOOKBACK = 24;
 const TIBETAN_END = /[།༎༏༐༑༔](?:[ \t\u00a0]*[།༎༏༐༑༔])*[ \t\u00a0]*/g;
 
 function sentenceStarts(text: string, from: number, to: number): number[] {
@@ -78,10 +82,12 @@ function sentenceStarts(text: string, from: number, to: number): number[] {
   for (const m of part.matchAll(ENGLISH_END)) {
     const endAt = m.index! + m[0].length;
     if (m[0].startsWith('.') && m[0].replace(/["'”’)\]]+$/, '') === '.') {
-      // The word before the dot: an abbreviation or an initial ("J.") is not a sentence end.
-      const before = part.slice(0, m.index!).match(/([A-Za-z.]+)$/);
-      const word = before?.[1].toLowerCase() ?? '';
-      if (ABBREVIATIONS.has(word) || /^[a-z]$/.test(word)) continue;
+      // The word before the dot: an abbreviation or an initial ("J.") is not a sentence end. Only a short
+      // window before the dot is read (reading the whole line for every dot made long lines quadratic).
+      const before = part.slice(Math.max(0, m.index! - ABBREVIATION_LOOKBACK), m.index!).match(/([A-Za-z.]+)$/);
+      const raw = before?.[1] ?? '';
+      // An initial is one capital letter; "I" ("so did I.") is a word, not an initial.
+      if (ABBREVIATIONS.has(raw.toLowerCase()) || (/^[A-Z]$/.test(raw) && raw !== 'I')) continue;
     }
     // Skip the whitespace after the end: it stays with the sentence before.
     let next = endAt;
@@ -99,7 +105,9 @@ function sentenceStarts(text: string, from: number, to: number): number[] {
 function segment(text: string): Segment[] {
   // Line ends: the offset after a newline run; a blank line (two or more newlines) is a paragraph end.
   const cuts = new Map<number, number>();
-  for (const m of text.matchAll(/[ \t\u00a0]*\r?\n[\s]*/g)) {
+  // Only the end of the match and its newline count are used, so spaces before the newline need not be
+  // matched (matching them made a long run of spaces with no newline after it quadratic).
+  for (const m of text.matchAll(/\n\s*/g)) {
     const at = m.index! + m[0].length;
     if (at >= text.length) continue;
     const newlines = (m[0].match(/\n/g) ?? []).length;
@@ -132,14 +140,20 @@ function splitLongSegment(text: string, seg: Segment, maxUnits: number): Segment
   const re = /(?:\s+|་)/g;
   re.lastIndex = seg.start;
   let pieceStart = seg.start;
-  let lastCut = -1;
+  let lastCut = seg.start;
+  // Units from pieceStart to lastCut, kept as a running count (recounting the whole piece at every space
+  // was quadratic, and without bound when the tokens count zero units, like "- - -").
+  let pieceUnits = 0;
   let m: RegExpExecArray | null;
   while ((m = re.exec(text)) && m.index < seg.end) {
     const at = Math.min(m.index + m[0].length, seg.end);
-    if (textUnits(text.slice(pieceStart, at)) > maxUnits && lastCut > pieceStart) {
+    const stepUnits = textUnits(text.slice(lastCut, at));
+    if (pieceUnits + stepUnits > maxUnits && lastCut > pieceStart) {
       pieces.push({ start: pieceStart, end: lastCut, units: textUnits(text.slice(pieceStart, lastCut)), before: pieces.length ? WORD : seg.before });
       pieceStart = lastCut;
+      pieceUnits = 0;
     }
+    pieceUnits += stepUnits;
     lastCut = at;
     if (m[0].length === 0) re.lastIndex++;
   }
@@ -214,19 +228,23 @@ export function splitIntoChunks(text: string, options: ChunkOptions): TextChunk[
 export function chunkEdges(text: string): { lead: string; core: string; trail: string } {
   const lead = text.match(/^\s*/)![0];
   if (lead.length === text.length) return { lead: text, core: '', trail: '' };
-  const trail = text.match(/\s*$/)![0];
+  // trimEnd uses the same whitespace as \s; /\s*$/ was quadratic on long whitespace runs inside the text.
+  const trail = text.slice(text.trimEnd().length);
   return { lead, core: text.slice(lead.length, text.length - trail.length), trail };
 }
 
 /**
  * Run `fn` on every item with at most `limit` running at once; results keep the items' order. The first
- * failure rejects (items not started yet are not started).
+ * failure rejects (items not started yet are not started; calls already running are not cancelled, the
+ * caller must stop them, e.g. with an AbortSignal, and their results are dropped). A limit below 1 (or NaN)
+ * runs one at a time.
  */
 export async function mapWithLimit<T, R>(items: readonly T[], limit: number, fn: (item: T, index: number) => Promise<R>): Promise<R[]> {
   const results = new Array<R>(items.length);
   let next = 0;
   let failed = false;
-  const workers = Array.from({ length: Math.max(1, Math.min(limit, items.length)) }, async () => {
+  const width = limit >= 1 ? Math.floor(limit) : 1; // NaN, 0 and negatives: one at a time; Infinity: all
+  const workers = Array.from({ length: Math.max(1, Math.min(width, items.length)) }, async () => {
     while (!failed && next < items.length) {
       const index = next++;
       try {

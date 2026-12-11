@@ -41,6 +41,10 @@ const RUNS = Number(args.get('runs') ?? 3);
 const BUDGET = Number(args.get('budget') ?? 8);
 const ONLY = args.get('only')?.split(',');
 const PARALLEL_CELLS = Number(args.get('parallel') ?? 2);
+// A bad number would switch the spend cap off (x >= NaN is false) or run nothing: refuse to start.
+for (const [name, value] of [['runs', RUNS], ['budget', BUDGET], ['parallel', PARALLEL_CELLS]] as const) {
+  if (!Number.isFinite(value) || value <= 0) throw new Error(`--${name} must be a positive number`);
+}
 const CALL_TIMEOUT_MS = 150_000;
 const DEBUG = args.has('debug');
 
@@ -278,6 +282,7 @@ process.on('exit', () => { try { if (readFileSync(LOCK, 'utf8') === String(proce
 for (const sig of ['SIGINT', 'SIGTERM'] as const) process.on(sig, () => process.exit(130));
 const SPEND_FILE = join(OUT, 'spend.json');
 const spend = existsSync(SPEND_FILE) ? (JSON.parse(readFileSync(SPEND_FILE, 'utf8')) as { usd: number; calls: number }) : { usd: 0, calls: 0 };
+if (!Number.isFinite(spend.usd)) throw new Error(`${SPEND_FILE} has no valid usd figure; fix or delete it`);
 class BudgetReached extends Error {}
 function addSpend(usd: number): void {
   spend.usd += usd;

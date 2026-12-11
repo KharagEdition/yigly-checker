@@ -164,6 +164,21 @@ class FeedbackRequestTest {
     }
 
     @Test
+    fun `a 21-character language name is sent whole`() {
+        // "chinese (traditional)" is 21 characters; a cap of 20 sent "chinese (traditiona".
+        val name = "chinese (traditional)"
+        val r = FeedbackRequest.build(
+            translation.copy(language = name, sourceLanguage = name, targetLanguage = name),
+            FeedbackRating.DOWN
+        )
+        assertEquals(name, r.language)
+        assertEquals(name, r.sourceLanguage)
+        assertEquals(name, r.targetLanguage)
+        // Same as the backend's MAX_LANGUAGE_LENGTH.
+        assertEquals(40, FeedbackRequest.MAX_LANGUAGE_LENGTH)
+    }
+
+    @Test
     fun `only AI calls get a request id`() {
         fun call(path: String) = RequestIdInterceptor.isAiCall(Request.Builder().url("https://api.example.com/v1/$path").build())
         assertTrue(call("grammar/check-v2"))

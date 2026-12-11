@@ -147,6 +147,8 @@ data class FeedbackRequest(
         private const val MAX_SUGGESTION = 500
         private const val MAX_SUGGESTIONS = 200
         private const val MAX_TITLE = 200
+        /** Same as the backend's MAX_LANGUAGE_LENGTH: "chinese (traditional)" is 21 characters. */
+        const val MAX_LANGUAGE_LENGTH = 40
 
         /**
          * The request for [target]. Text is trimmed to what the server takes, blank values are left out,
@@ -185,9 +187,9 @@ data class FeedbackRequest(
             documentTitle = target.document?.takeIf { it.id.isNotBlank() }?.title.clean(MAX_TITLE),
             model = target.model.clean(80),
             provider = target.provider.clean(40),
-            language = target.language.clean(20),
-            sourceLanguage = target.sourceLanguage.clean(20),
-            targetLanguage = target.targetLanguage.clean(20),
+            language = target.language.clean(MAX_LANGUAGE_LENGTH),
+            sourceLanguage = target.sourceLanguage.clean(MAX_LANGUAGE_LENGTH),
+            targetLanguage = target.targetLanguage.clean(MAX_LANGUAGE_LENGTH),
             tone = target.tone.clean(40),
             voice = target.voice.clean(40),
             variant = if (target.feature == FeedbackFeature.ASSIST) target.assistAction.clean(40) else null,

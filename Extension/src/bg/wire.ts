@@ -181,6 +181,9 @@ const RATINGS = ["up", "down"];
 const ISSUES = ["wrong_correction", "missed_error", "wrong_translation", "changed_meaning", "unnatural", "bad_tibetan", "wrong_language", "too_slow", "offensive", "app_bug", "other"];
 const STATUSES = ["pending", "accepted", "dismissed"];
 
+/** The backend's MAX_LANGUAGE_LENGTH: "chinese (traditional)" is 21 characters. */
+export const MAX_LANGUAGE_LENGTH = 40;
+
 /** Same limits as the backend's feedback schema (its accept sizes). Longer text is cut, not refused. */
 const FEEDBACK_TEXT: Record<string, number> = {
   requestId: 64,
@@ -191,8 +194,8 @@ const FEEDBACK_TEXT: Record<string, number> = {
   model: 80,
   provider: 40,
   tone: 40,
-  sourceLanguage: 20,
-  targetLanguage: 20,
+  sourceLanguage: MAX_LANGUAGE_LENGTH,
+  targetLanguage: MAX_LANGUAGE_LENGTH,
 };
 
 const HIGH_SURROGATE_AT_END = /[\uD800-\uDBFF]$/;
