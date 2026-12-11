@@ -87,6 +87,8 @@ test.describe("Premium: the whole flow", () => {
     await tab(page, "Translate").click();
     await popup(page).getByRole("button", { name: "Translate", exact: true }).click();
     await expect(popup(page).locator(".version")).toHaveText("བཀྲ་ཤིས་བདེ་ལེགས།");
+    // The Tibetan translation uses the bundled font, though the UI and the selection are English.
+    await expect.poll(() => popup(page).locator(".version").first().evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/^"?f[0-9a-f]{16}"?,/);
     const translate = (await apiCalls()).filter((c) => c.path === "/v1/translation/translate");
     // Translate works on the fixed text that Accept all wrote, not the old selection.
     expect(translate.map((c) => c.body)).toEqual([{ text: "Hello world, the cat is here.", sourceLang: "auto", targetLang: "tibetan" }]);

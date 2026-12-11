@@ -32,4 +32,15 @@ describe("overlay Tibetan typography", () => {
     for (const m of OVERLAY_CSS.matchAll(/:lang\(bo\)[^{]*\{[^}]*font-size:\s*([\d.]+)px/g)) expect(Number(m[1])).toBeGreaterThanOrEqual(14);
     expect(OVERLAY_CSS).toMatch(/\.root:lang\(bo\) \.(btn|chip-btn|tab)[^{]*\{[^}]*line-height: 1\.45/);
   });
+
+  it("a tab name never breaks inside itself; the tabs wrap as whole names (§4)", () => {
+    // Before: at the card's 380 px every Tibetan tab name (e.g. བསྐྱར་ཞིབ།) broke at its tsheg onto
+    // two lines, because the flex row shrank each tab to its widest syllable. Checked in headless
+    // Chromium: with these rules each name is one line and the last tab moves to a second row.
+    expect(rule(".tab")).toContain("white-space: nowrap");
+    expect(rule(".root:lang(bo) .tabs")).toContain("flex-wrap: wrap");
+    expect(rule(".root:lang(bo) .tabs")).toContain("min-width: 0");
+    // English keeps its one-row header (overlay/beta.test.tsx).
+    expect(rule(".tabs")).not.toContain("flex-wrap");
+  });
 });
