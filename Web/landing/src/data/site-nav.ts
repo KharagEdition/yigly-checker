@@ -9,7 +9,8 @@
 
 import type { MessageKey } from "@/lib/i18n";
 import { toolNameKey } from "@/data/tools";
-import { APP_STORE_URL, PLAY_STORE_URL, WINDOWS_DOWNLOAD_URL } from "@/lib/config";
+import { APP_STORE_URL, CHROME_EXTENSION_URL, PLAY_STORE_URL, WINDOWS_DOWNLOAD_URL } from "@/lib/config";
+import { appChannels, type AppId } from "@/data/apps";
 
 export interface NavLink {
   href: string;
@@ -79,7 +80,7 @@ export const KEYBOARD_LINKS: NavLink[] = [
   { href: "/wylie-to-tibetan", label: "keyboard.link.wylieConverter" },
 ];
 
-export type PlatformId = "web" | "android" | "windows" | "iphone" | "mac" | "extension";
+export type PlatformId = AppId;
 
 export interface Platform {
   id: PlatformId;
@@ -92,23 +93,28 @@ export interface Platform {
 }
 
 /**
- * Every platform and whether it is available now. The web app and Android are live. Windows is live
- * once its installer is configured (same rule as the desktop section). iPhone is live only once an
- * App Store listing is configured; Mac and the Chrome extension are not released yet.
+ * Every platform and whether it is available now, for the home page and the footer. Which apps are
+ * live comes from one place, `appChannels()` (src/data/apps.ts, also behind /download): the web app
+ * and Android always; Windows once its installer is configured; iPhone once an https App Store link
+ * is set; the Chrome extension once its https store link is set; Mac not yet. Live store apps link to
+ * the store; Windows and the others link to /download, which has the button or says "coming soon".
  */
 export function platforms({
   appStoreUrl = APP_STORE_URL,
   windowsUrl = WINDOWS_DOWNLOAD_URL,
-}: { appStoreUrl?: string; windowsUrl?: string } = {}): Platform[] {
-  const iphoneLive = appStoreUrl.startsWith("http");
-  return [
-    { id: "web", label: "apps.web", live: true, href: "/writing" },
-    { id: "android", label: "apps.android", live: true, href: PLAY_STORE_URL, external: true },
-    { id: "windows", label: "apps.windows", live: Boolean(windowsUrl), href: "/download" },
-    iphoneLive
-      ? { id: "iphone", label: "apps.iphone", live: true, href: appStoreUrl, external: true }
-      : { id: "iphone", label: "apps.iphone", live: false, href: "/download" },
-    { id: "mac", label: "apps.mac", live: false, href: "/download" },
-    { id: "extension", label: "apps.extension", live: false, href: "/download" },
-  ];
+  chromeExtensionUrl = CHROME_EXTENSION_URL,
+}: { appStoreUrl?: string; windowsUrl?: string; chromeExtensionUrl?: string } = {}): Platform[] {
+  const channels = appChannels({ playStoreUrl: PLAY_STORE_URL, appStoreUrl, windowsDownloadUrl: windowsUrl, chromeExtensionUrl });
+  return channels.map((c) => {
+    const label = `apps.${c.id}` as MessageKey;
+    if (c.link === "internal") return { id: c.id, label, live: c.live, href: c.href };
+    // Store listings open directly; the Windows installer is offered on /download (size, version, tips).
+    if (c.live && c.link === "external" && c.id !== "windows") return { id: c.id, label, live: true, href: c.href, external: true };
+    return { id: c.id, label, live: c.live, href: "/download" };
+  });
+}
+
+/** Whether a platform is available now (same rule as the home page's cards and /download). */
+export function platformLive(id: PlatformId, config?: Parameters<typeof platforms>[0]): boolean {
+  return platforms(config).find((p) => p.id === id)!.live;
 }

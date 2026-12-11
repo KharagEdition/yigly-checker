@@ -6,7 +6,7 @@
 // Brand names stay in Latin script. Plan names are Tibetan in Tibetan (2026-11-30, native review pending).
 // ============================================
 
-import { FAQ } from "@/data/faq";
+import { FAQ, FAQ_WITHOUT_WINDOWS } from "@/data/faq";
 
 const en = {
   // Navigation
@@ -19,13 +19,10 @@ const en = {
   "nav.writingAssistant": "Writing Assistant",
   "nav.toggleMenu": "Toggle menu",
 
-  // Small labels
-  "badge.beta": "Beta",
-
   // Hero
   "hero.title": "Tibetan grammar checker, translator and keyboard",
   "hero.subtitle":
-    "Check Tibetan and English grammar and spelling as you write. Translate between Tibetan and 95 languages, rewrite and change the tone with AI tools in beta. Type Tibetan, Wylie and English with the Yigly keyboard on Android.",
+    "Check Tibetan and English grammar and spelling as you write. Translate between Tibetan and more than 90 languages, rewrite and change the tone with AI tools in beta. Type Tibetan, Wylie and English with the Yigly keyboard on Android.",
   "hero.ctaStart": "Start Writing Free",
   "hero.ctaAndroid": "Get the Android app",
   "hero.editor": "Editor",
@@ -41,7 +38,7 @@ const en = {
   "home.ai.body":
     "AI tools for Tibetan and English, in beta: rewrite a paragraph, switch to the respectful (ཞེ་ས།) register, make text read naturally or draft a new one. Review AI suggestions before you use them.",
   "home.translate.kicker": "Translator",
-  "home.translate.title": "Translate Tibetan and 95 languages",
+  "home.translate.title": "Translate Tibetan and 90+ languages",
   "home.translate.body":
     "Translate Tibetan to and from English, Hindi, Chinese, Nepali, Japanese and many more languages. Translation is in beta: have important texts checked by a fluent reader.",
   "home.translate.all": "All languages",
@@ -190,7 +187,7 @@ const en = {
   "pricing.free.sub": "Up to 200 of them for Rewrite, Translate and Write",
   "pricing.free.f1": "Grammar and spelling as you write",
   "pricing.free.f2": "Rewrite in different styles",
-  "pricing.free.f3": "Translate between 95 languages",
+  "pricing.free.f3": "Translate between more than 90 languages",
   "pricing.free.f4": "Up to 500 characters per check",
   "pricing.starter.name": "Starter",
   "pricing.starter.desc": "Everyday checking for students and regular writers.",
@@ -235,6 +232,7 @@ const en = {
   "faq.contactSupport": "Contact our support team",
   "faq.whatIs.q": FAQ.whatIs.question,
   "faq.whatIs.a": FAQ.whatIs.answer,
+  "faq.whatIs.aNoWindows": FAQ_WITHOUT_WINDOWS.whatIs,
   "faq.free.q": FAQ.free.question,
   "faq.free.a": FAQ.free.answer,
   "faq.honorifics.q": FAQ.honorifics.question,
@@ -249,6 +247,7 @@ const en = {
   "faq.keyboard.a": FAQ.keyboard.answer,
   "faq.devices.q": FAQ.devices.question,
   "faq.devices.a": FAQ.devices.answer,
+  "faq.devices.aNoWindows": FAQ_WITHOUT_WINDOWS.devices,
   "faq.privacy.q": FAQ.privacy.question,
   "faq.privacy.a": FAQ.privacy.answer,
 
@@ -339,12 +338,11 @@ const bo: Record<keyof typeof en, string> = {
   "nav.writingAssistant": "ཡིག་རྩོམ་རོགས་རམ་པ།",
   "nav.toggleMenu": "དཀར་ཆག་ཁ་ཕྱེ་བའམ་ཁ་རྒྱག",
 
-  "badge.beta": "ཚོད་ལྟ།",
 
   // Hero (draft, native review pending)
   "hero.title": "བོད་ཡིག་གི་ཡིག་སྒྲིག་ཞིབ་བཤེར་དང་ཡིག་སྒྱུར། མཐེབ་གཞོང་།",
   "hero.subtitle":
-    "འབྲི་བཞིན་པའི་སྐབས་སུ་བོད་ཡིག་དང་དབྱིན་ཡིག་གི་ཡིག་སྒྲིག་དང་དག་ཆ་ཞིབ་བཤེར་བྱེད། ཚོད་ལྟའི་རིག་ནུས་ཡོ་ཆས་ཀྱིས་བོད་ཡིག་དང་སྐད་ཡིག་ ༩༥ བར་ཡིག་སྒྱུར་དང་། བསྐྱར་འབྲི། བརྗོད་ཚུལ་བསྒྱུར་བ་བཅས་བྱེད། Android ཐོག་ Yigly མཐེབ་གཞོང་གིས་བོད་ཡིག་དང་ Wylie དབྱིན་ཡིག་བཅས་རྒྱག",
+    "འབྲི་བཞིན་པའི་སྐབས་སུ་བོད་ཡིག་དང་དབྱིན་ཡིག་གི་ཡིག་སྒྲིག་དང་དག་ཆ་ཞིབ་བཤེར་བྱེད། ཚོད་ལྟའི་རིག་ནུས་ཡོ་ཆས་ཀྱིས་བོད་ཡིག་དང་སྐད་ཡིག་ ༩༠ ལྷག་བར་ཡིག་སྒྱུར་དང་། བསྐྱར་འབྲི། བརྗོད་ཚུལ་བསྒྱུར་བ་བཅས་བྱེད། Android ཐོག་ Yigly མཐེབ་གཞོང་གིས་བོད་ཡིག་དང་ Wylie དབྱིན་ཡིག་བཅས་རྒྱག",
   "hero.ctaStart": "རིན་མེད་དུ་འབྲི་འགོ་ཚུགས།",
   "hero.ctaAndroid": "Android མཉེན་ཆས་ལེན།",
   "hero.editor": "རྩོམ་སྒྲིག",
@@ -360,7 +358,7 @@ const bo: Record<keyof typeof en, string> = {
   "home.ai.body":
     "བོད་ཡིག་དང་དབྱིན་ཡིག་གི་རིག་ནུས་ཡོ་ཆས་ཚོད་ལྟའི་གནས་སུ་ཡོད། ཚིག་ཚན་བསྐྱར་འབྲི། ཞེ་སའི་བརྗོད་སྟངས་སུ་སྒྱུར། ཡི་གེ་རང་བཞིན་དུ་ཀློག་བདེ་བར་གཏོང་། ཡི་གེ་གསར་པ་འབྲི། རིག་ནུས་ཀྱི་གྲོས་འགོ་བེད་སྤྱོད་མ་བྱས་གོང་ཞིབ་དཔྱད་གནང་།",
   "home.translate.kicker": "ཡིག་སྒྱུར།",
-  "home.translate.title": "བོད་ཡིག་དང་སྐད་ཡིག་ ༩༥ བར་ཡིག་སྒྱུར།",
+  "home.translate.title": "བོད་ཡིག་དང་སྐད་ཡིག་ ༩༠ ལྷག་བར་ཡིག་སྒྱུར།",
   "home.translate.body":
     "བོད་ཡིག་དང་དབྱིན་ཡིག ཧིན་དི། རྒྱ་ཡིག བལ་ཡིག ཉི་ཧོང་ཡིག་སོགས་སྐད་ཡིག་མང་པོའི་བར་ཕན་ཚུན་ཡིག་སྒྱུར། ཡིག་སྒྱུར་ཚོད་ལྟའི་གནས་སུ་ཡོད་པས། ཡི་གེ་གལ་ཆེན་རྣམས་སྐད་ཡིག་ཤེས་མཁན་ཞིག་གིས་ཞིབ་དཔྱད་བྱེད་རོགས།",
   "home.translate.all": "སྐད་ཡིག་ཡོངས།",
@@ -508,7 +506,7 @@ const bo: Record<keyof typeof en, string> = {
   "pricing.free.sub": "དེའི་ནང་ནས་བསྐྱར་འབྲི་དང་ཡིག་སྒྱུར། རྩོམ་འབྲི་ལ་ཚིག་ ༢༠༠ བར།",
   "pricing.free.f1": "འབྲི་བཞིན་པར་ཡིག་སྒྲིག་དང་དག་ཆ་ཞིབ་བཤེར།",
   "pricing.free.f2": "བརྗོད་སྟངས་མི་འདྲ་བར་བསྐྱར་འབྲི།",
-  "pricing.free.f3": "སྐད་ཡིག་ ༩༥ བར་ཡིག་སྒྱུར།",
+  "pricing.free.f3": "སྐད་ཡིག་ ༩༠ ལྷག་བར་ཡིག་སྒྱུར།",
   "pricing.free.f4": "ཐེངས་རེར་ཡིག་འབྲུ་ ༥༠༠ བར།",
   "pricing.starter.name": "འགོ་རྩོམ།",
   "pricing.starter.desc": "སློབ་ཕྲུག་དང་རྒྱུན་དུ་ཡི་གེ་འབྲི་མཁན་ཚོའི་ཉིན་རེའི་ཞིབ་བཤེར།",
@@ -554,7 +552,10 @@ const bo: Record<keyof typeof en, string> = {
   "faq.whatIs.q": "Yigly Checker ཟེར་བ་ཅི་ཞིག་ཡིན་ནམ།",
   "faq.whatIs.a":
     // Draft (2026-12-11), native review pending.
-    "Yigly Checker ནི་བོད་ཡིག་དང་དབྱིན་ཡིག་གི་ཡིག་སྒྲིག་ཞིབ་བཤེར་ཡོ་ཆས་ཤིག་ཡིན། དེས་ཡིག་སྒྲིག་དང་དག་ཆ། ཚེག་ཤད་སོགས་ཞིབ་བཤེར་བྱེད། ཚོད་ལྟའི་གནས་སུ་ཡོད་པའི་རིག་ནུས་ཡོ་ཆས་ཀྱིས་བོད་ཡིག་དང་སྐད་ཡིག་ ༩༥ བར་ཡིག་སྒྱུར་དང་། བསྐྱར་འབྲི། བརྗོད་ཚུལ་བསྒྱུར་བ། (ཞེ་ས་ཚུད།) ཡི་གེ་རང་བཞིན་དུ་ཀློག་བདེ་བར་གཏོང་བ། ཟིན་བྲིས་འབྲི་བ་བཅས་བྱེད། དྲ་ཚིགས་དང་ Android (བོད་ཡིག་མཐེབ་གཞོང་བཅས།) Windows ཐོག་བེད་སྤྱོད་ཐུབ།",
+    "Yigly Checker ནི་བོད་ཡིག་དང་དབྱིན་ཡིག་གི་ཡིག་སྒྲིག་ཞིབ་བཤེར་ཡོ་ཆས་ཤིག་ཡིན། དེས་ཡིག་སྒྲིག་དང་དག་ཆ། ཚེག་ཤད་སོགས་ཞིབ་བཤེར་བྱེད། ཚོད་ལྟའི་གནས་སུ་ཡོད་པའི་རིག་ནུས་ཡོ་ཆས་ཀྱིས་བོད་ཡིག་དང་སྐད་ཡིག་ ༩༠ ལྷག་བར་ཡིག་སྒྱུར་དང་། བསྐྱར་འབྲི། བརྗོད་ཚུལ་བསྒྱུར་བ། (ཞེ་ས་ཚུད།) ཡི་གེ་རང་བཞིན་དུ་ཀློག་བདེ་བར་གཏོང་བ། ཟིན་བྲིས་འབྲི་བ་བཅས་བྱེད། དྲ་ཚིགས་དང་ Android (བོད་ཡིག་མཐེབ་གཞོང་བཅས།) Windows ཐོག་བེད་སྤྱོད་ཐུབ།",
+  "faq.whatIs.aNoWindows":
+    // Draft (2026-12-11), native review pending. Same as faq.whatIs.a without Windows.
+    "Yigly Checker ནི་བོད་ཡིག་དང་དབྱིན་ཡིག་གི་ཡིག་སྒྲིག་ཞིབ་བཤེར་ཡོ་ཆས་ཤིག་ཡིན། དེས་ཡིག་སྒྲིག་དང་དག་ཆ། ཚེག་ཤད་སོགས་ཞིབ་བཤེར་བྱེད། ཚོད་ལྟའི་གནས་སུ་ཡོད་པའི་རིག་ནུས་ཡོ་ཆས་ཀྱིས་བོད་ཡིག་དང་སྐད་ཡིག་ ༩༠ ལྷག་བར་ཡིག་སྒྱུར་དང་། བསྐྱར་འབྲི། བརྗོད་ཚུལ་བསྒྱུར་བ། (ཞེ་ས་ཚུད།) ཡི་གེ་རང་བཞིན་དུ་ཀློག་བདེ་བར་གཏོང་བ། ཟིན་བྲིས་འབྲི་བ་བཅས་བྱེད། དྲ་ཚིགས་དང་ Android (བོད་ཡིག་མཐེབ་གཞོང་བཅས།) ཐོག་བེད་སྤྱོད་ཐུབ།",
   "faq.free.q": "Yigly Checker རིན་མེད་ཡིན་ནམ།",
   "faq.free.a":
     "ཡིན། རིན་མེད་འཆར་གཞིར་ཡིག་སྒྲིག་ཞིབ་བཤེར་ལ་ཉིན་རེར་ཚིག་ ༥༠༠༠ ཡོད་ལ། དེའི་ནང་ནས་བསྐྱར་འབྲི་དང་ཡིག་སྒྱུར། རྩོམ་འབྲི་ལ་ཚིག་ ༢༠༠ བར་བེད་སྤྱོད་ཆོག འགོ་རྩོམ་ལ་ཟླ་རེར་ཚིག་ ༢༠༠༠༠༠ ཡོད། མཐོ་རིམ་ལ་ཚིག་ཚད་མེད་དང་ Humanizer ཡོད། བོད་ཡིག་གི་ཚེག་བར་རེ་རེ་ཚིག་ ༣ ལ་རྩིས།",
@@ -564,7 +565,7 @@ const bo: Record<keyof typeof en, string> = {
   "faq.languages.q": "སྐད་ཡིག་གང་དག་ཡིག་སྒྱུར་བྱེད་ཐུབ་བམ།",
   "faq.languages.a":
     // Draft (2026-12-11), native review pending.
-    "སྐད་ཡིག་ ༩༥ ཡིག་སྒྱུར་བྱེད་ཐུབ། ཡིག་སྒྱུར་ཚོད་ལྟའི་གནས་སུ་ཡོད། བོད་ཡིག་དང་དབྱིན་ཡིག་ཕན་ཚུན་དང་། བོད་ཡིག་དང་ཧིན་དི། བལ་ཡིག རྒྱ་ཡིག ཉི་ཧོང་ཡིག་སོགས་ཕན་ཚུན་ཡིག་སྒྱུར་བྱེད། ཡི་གེ་གལ་ཆེན་རྣམས་སྐད་ཡིག་ཤེས་མཁན་ཞིག་གིས་ཞིབ་དཔྱད་བྱེད་རོགས།",
+    "སྐད་ཡིག་ ༩༠ ལྷག་ཡིག་སྒྱུར་བྱེད་ཐུབ། ཡིག་སྒྱུར་ཚོད་ལྟའི་གནས་སུ་ཡོད། བོད་ཡིག་དང་དབྱིན་ཡིག་ཕན་ཚུན་དང་། བོད་ཡིག་དང་ཧིན་དི། བལ་ཡིག རྒྱ་ཡིག ཉི་ཧོང་ཡིག་སོགས་ཕན་ཚུན་ཡིག་སྒྱུར་བྱེད། ཡི་གེ་གལ་ཆེན་རྣམས་སྐད་ཡིག་ཤེས་མཁན་ཞིག་གིས་ཞིབ་དཔྱད་བྱེད་རོགས།",
   "faq.humanizer.q": "Humanizer གྱིས་ཅི་ཞིག་བྱེད་དམ།",
   "faq.humanizer.a":
     "Humanizer (ཚོད་ལྟ།) གྱིས་ཁྱེད་ཀྱིས་བདམས་པའི་བརྗོད་སྟངས་ཏེ། རང་བཞིན་དང་མཁས་པ། སྒྲུང་མཁན། མདོར་བསྡུས། ཡང་ན་ཁྱེད་རང་གི་འབྲི་སྟངས་ཐོག་ཡི་གེ་རང་བཞིན་དུ་ཀློག་བདེ་བར་བསྐྱར་འབྲི་བྱེད། ཡི་གེའི་དོན་དང་དོན་དངོས་མི་འགྱུར། དེ་ནི་མཐོ་རིམ་འཆར་གཞིའི་ཁོངས་སུ་གཏོགས།",
@@ -578,6 +579,9 @@ const bo: Record<keyof typeof en, string> = {
   "faq.devices.q": "Yigly Checker ཡོ་བྱད་གང་དག་ཐོག་བེད་སྤྱོད་ཐུབ་བམ།",
   "faq.devices.a":
     "དྲ་བཤར་ཆས་གང་རུང་ནང་དྲ་ཚིགས་ཐོག་དང་། Android (Google Play) དང་ Windows (གློག་ཀླད་མཉེན་ཆས།) ཐོག་བེད་སྤྱོད་ཐུབ། iPhone དང་ Mac གི་མཉེན་ཆས། Chrome ཁ་སྣོན་བཅས་མྱུར་དུ་འབྱོར་རྒྱུ།",
+  "faq.devices.aNoWindows":
+    // Draft (2026-12-11), native review pending.
+    "དྲ་བཤར་ཆས་གང་རུང་ནང་དྲ་ཚིགས་ཐོག་དང་། Android (Google Play) ཐོག་བེད་སྤྱོད་ཐུབ། Windows དང་ iPhone དང་ Mac གི་མཉེན་ཆས། Chrome ཁ་སྣོན་བཅས་མྱུར་དུ་འབྱོར་རྒྱུ།",
   "faq.privacy.q": "ངའི་ཡི་གེ་གསང་བ་ཡིན་ནམ།",
   "faq.privacy.a":
     "ཁྱེད་ཀྱི་ཡི་གེ་ནི་གྲོས་འགོ་བཟོ་བའི་ཆེད་ཁོ་ནར་ང་ཚོའི་ཞབས་ཞུ་འཕྲུལ་ཆས་དང་མི་བཟོས་རིག་ནུས་མཁོ་སྤྲོད་པར་བསྐུར། ཞིབ་ཕྲ་ང་ཚོའི་སྒེར་དོན་སྲུང་སྐྱོབ་སྒྲིག་གཞིར་གཟིགས། རིག་ནུས་ཀྱི་གྲོས་འགོ་ནོར་སྲིད་པས། དང་ལེན་མ་བྱས་གོང་ཞིབ་དཔྱད་གནང་།",

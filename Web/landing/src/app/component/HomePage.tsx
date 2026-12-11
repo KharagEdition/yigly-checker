@@ -23,7 +23,8 @@ import HeroProofreadDemo from "./HeroProofreadDemo";
 import HowItWorksSection from "./HowItWorksSection";
 import { TranslatePairLabel } from "./TranslatePairLabel";
 import { T } from "@/components/T";
-import { BetaBadge, StatusBadge } from "@/components/StatusBadge";
+import BetaBadge from "@/components/BetaBadge";
+import { StatusBadge } from "@/components/StatusBadge";
 import { PLAY_STORE_URL } from "@/lib/config";
 import type { MessageKey } from "@/lib/i18n";
 import {
@@ -353,7 +354,7 @@ export default function HomePage() {
       </section>
 
       {/* 7. FAQ */}
-      <FaqSection />
+      <FaqSection windowsLive={all.find((p) => p.id === "windows")!.live} />
 
       <TryDemo />
       <ContactUs />

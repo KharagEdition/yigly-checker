@@ -21,7 +21,7 @@ export const SITE_NAME = "Yigly Checker";
 // Keep titles under ~60 characters and descriptions under ~160 (what Google shows).
 export const SITE_TITLE = "Yigly – Tibetan Grammar Checker, Translator & Keyboard";
 export const SITE_DESCRIPTION =
-  "Tibetan and English grammar and spelling checker. Translate Tibetan and 95 languages, rewrite and fix honorifics (beta). Tibetan keyboard on Android.";
+  "Tibetan and English grammar and spelling checker. Translate Tibetan and 90+ languages, rewrite and fix honorifics (beta). Tibetan keyboard on Android.";
 
 export const PUBLISHER = {
   name: "Kharag Edition",

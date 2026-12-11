@@ -105,7 +105,9 @@ describe("home page structure", () => {
     for (const l of AI_TOOLS) expect(ai.querySelector(`a[href="${l.href}"] [data-badge="beta"]`), l.href).not.toBeNull();
 
     const translate = container.querySelector("#translate")!;
-    expect(translate.querySelector("h2")?.textContent).toMatch(/95 languages/);
+    // Same count wording as the rest of the site ("more than 90" / "90+"); the 95 in the language list
+    // includes Tibetan and English.
+    expect(translate.querySelector("h2")?.textContent).toMatch(/90\+ languages/);
     expect(translate.querySelector("h2 [data-badge='beta']")).not.toBeNull();
   });
 
@@ -119,6 +121,15 @@ describe("home page structure", () => {
       if (!section.querySelector("h2 [data-badge='beta']")) continue;
       expect(section.querySelector('[data-feature="proof"]'), section.id).toBeNull();
     }
+  });
+
+  it("without a published Windows installer, the hero and the FAQ both say Windows is not out yet", () => {
+    const { container, getByTestId } = render(<HomePage />);
+    const hero = getByTestId("hero-platforms");
+    expect(hero.textContent).toMatch(/Coming soon.*Windows/);
+    const faq = [...container.querySelectorAll("h2")].find((h) => h.textContent === "Frequently Asked Questions")!.closest("section")!;
+    expect(faq.textContent).not.toMatch(/on Windows|Android \(Google Play\) and on Windows/);
+    expect(faq.textContent).toMatch(/The Windows app, the iPhone app, the Mac app and the Chrome extension are coming soon/);
   });
 
   it("says the keyboard is on Android now and iPhone is coming soon", () => {

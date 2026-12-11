@@ -1,5 +1,5 @@
 import React from "react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render } from "@testing-library/react";
 import { SiteStructuredData } from "./StructuredData";
 import { PLAY_STORE_URL } from "@/lib/config";
@@ -35,6 +35,31 @@ describe("site structured data", () => {
       downloadUrl: "https://yigly.app/downloads/Yigly-Setup.exe",
       softwareVersion: "0.3.1",
     });
+  });
+
+  it("is the site's one Windows entry, with the size from the deploy, and /download adds none", async () => {
+    const nodes = graph(
+      <SiteStructuredData windowsUrl="/downloads/Yigly-Setup.exe" windowsInstaller={{ version: "0.3.1", size: 12 * 1024 * 1024, sha256: "a".repeat(64) }} />,
+    );
+    const windows = nodes.filter((n) => n["@type"] === "SoftwareApplication");
+    expect(windows).toHaveLength(1);
+    expect(windows[0]).toMatchObject({ fileSize: "12MB", applicationCategory: "EducationalApplication", publisher: { "@id": "https://yigly.app/#organization" } });
+    expect(windows[0]).not.toHaveProperty("@context");
+
+    // /download (rendered inside the root layout, which already has the site graph) adds no JSON-LD
+    // of its own for the apps.
+    vi.resetModules();
+    vi.doMock("@/lib/config", async (importOriginal) => ({
+      ...(await importOriginal<typeof import("@/lib/config")>()),
+      WINDOWS_DOWNLOAD_URL: "/downloads/Yigly-Setup.exe",
+    }));
+    vi.doMock("@/components/keyboard/InfoPageView", () => ({ default: ({ children }: { children: React.ReactNode }) => <>{children}</> }));
+    const { default: DownloadPage } = await import("@/app/download/page");
+    const { container } = render(<DownloadPage />);
+    const ld = [...container.querySelectorAll('script[type="application/ld+json"]')].map((s) => s.textContent).join("");
+    expect(ld).not.toMatch(/SoftwareApplication/);
+    vi.doUnmock("@/lib/config");
+    vi.doUnmock("@/components/keyboard/InfoPageView");
   });
 
   it("has no Windows app before the installer is published", () => {

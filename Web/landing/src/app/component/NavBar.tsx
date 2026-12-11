@@ -7,7 +7,7 @@ import { ChevronDown } from "lucide-react";
 import { AuthButton } from "@/components/AuthButton";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { LanguageToggle } from "@/components/LanguageToggle";
-import { BetaBadge } from "@/components/StatusBadge";
+import BetaBadge from "@/components/BetaBadge";
 import { useT, type MessageKey } from "@/lib/i18n";
 import { NAV_TOOLS } from "@/data/site-nav";
 

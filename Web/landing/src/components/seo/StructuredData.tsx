@@ -58,7 +58,7 @@ export function SiteStructuredData({
         "Tibetan grammar checker",
         "Tibetan spell checker (tsheg and shad)",
         "English grammar checker",
-        "Translation between Tibetan and 95 languages (beta)",
+        "Translation between Tibetan and more than 90 languages (beta)",
         "English to Tibetan translation (beta)",
         "Tibetan to English translation (beta)",
         "Rewrite and tone changer, including Tibetan honorifics (ཞེ་ས) (beta)",
@@ -88,19 +88,10 @@ export function SiteStructuredData({
     },
   ];
 
-  // The Windows desktop app, once its installer is published (same rule as the site's download button).
-  if (windowsUrl) {
-    graph.push({
-      "@type": "SoftwareApplication",
-      name: `${SITE_NAME} for Windows`,
-      operatingSystem: "Windows 10, Windows 11",
-      applicationCategory: "EducationalApplication",
-      downloadUrl: windowsUrl.startsWith("/") ? absoluteUrl(windowsUrl) : windowsUrl,
-      ...(windowsInstaller ? { softwareVersion: windowsInstaller.version } : {}),
-      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-      publisher: { "@id": ORG_ID },
-    });
-  }
+  // The Windows desktop app, once its installer is published (same rule as the site's download
+  // button). This is the site's only Windows entry: /download does not add another.
+  const windows = windowsAppSchema(windowsUrl, windowsInstaller);
+  if (windows) graph.push(windows);
 
   if (APP_STORE_URL.startsWith("http")) {
     graph.push({
@@ -118,28 +109,24 @@ export function SiteStructuredData({
 }
 
 /**
- * The Windows desktop app as a SoftwareApplication, or null while it has no download (the site then
+ * The Windows desktop app as a SoftwareApplication node of the site graph, or null while it has no download (the site then
  * says "coming soon" and claims nothing). Version and size only when the deploy set them.
- * Unpublished apps (iPhone, Mac, the browser extension) get no entry.
+ * Unpublished apps (iPhone, Mac, the browser extension) get no entry. SiteStructuredData puts it in
+ * the site graph on every page; nothing else should render it.
  */
 export function windowsAppSchema(href: string, installer: InstallerInfo | null): Record<string, unknown> | null {
   if (!href) return null;
   return {
-    "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     name: `${SITE_NAME} for Windows`,
     operatingSystem: "Windows 10, Windows 11",
-    applicationCategory: "BusinessApplication",
+    // Same category as the web and mobile apps.
+    applicationCategory: "EducationalApplication",
     downloadUrl: href.startsWith("/") ? absoluteUrl(href) : href,
     ...(installer ? { softwareVersion: installer.version, fileSize: `${Math.max(1, Math.round(installer.size / (1024 * 1024)))}MB` } : {}),
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
     publisher: { "@id": ORG_ID },
   };
-}
-
-export function WindowsAppStructuredData({ href, installer }: { href: string; installer: InstallerInfo | null }) {
-  const data = windowsAppSchema(href, installer);
-  return data ? <JsonLd data={data} /> : null;
 }
 
 /** BreadcrumbList for a page's visible breadcrumb trail. */

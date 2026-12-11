@@ -1,18 +1,19 @@
 "use client";
 import { useState } from "react";
-import { FAQ_IDS } from "@/data/faq";
+import { FAQ_IDS, faqAnswerKey } from "@/data/faq";
 import { useT } from "@/lib/i18n";
 
 // The visible list follows the interface language; the FAQPage JSON-LD (app/page.tsx)
 // always uses the English text from data/faq.ts.
 
-const FaqSection = () => {
+/** `windowsLive`: the home page passes the same check its hero uses (answers name Windows only then). */
+const FaqSection = ({ windowsLive }: { windowsLive: boolean }) => {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   const t = useT();
   const faqs = FAQ_IDS.map((id) => ({
     question: t(`faq.${id}.q`),
-    answer: t(`faq.${id}.a`),
+    answer: t(faqAnswerKey(id, windowsLive)),
   }));
 
   const toggleFaq = (index: number) => {
