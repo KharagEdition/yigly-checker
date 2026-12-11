@@ -52,6 +52,8 @@ responding"); the runner now waits for it.
    In the independent review run (2026-12-11) the same step left "ThiThis is an apple.": more than
    the first letter can be repeated. The flow's leading `.*` (marked TODO) accepts that too, so the
    smoke set does not catch this bug until it is fixed and the `.*` removed.
+   **Fixed in PR #565** (the editor takes text from the view model only when it was set from
+   outside the editor); the flow now asserts the exact text "This is an apple.".
 2. **Website: a local build talks to production unless told not to.** `Web/landing/src/lib/config.ts`
    falls back to the production API when `NEXT_PUBLIC_API_BASE_URL` is not set, so the try boxes of
    any local `next build` send what is typed to the live server. Not a bug for visitors; a trap for
