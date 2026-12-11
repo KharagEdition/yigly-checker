@@ -15,6 +15,8 @@ import { userFields } from '../analytics/user-context';
 import { requestMeta } from '../analytics/request-meta';
 import { eventContextFields } from '../safety/request-context';
 import { requestTimings } from '../analytics/request-timings';
+import { repeatKeys } from '../analytics/repeat-keys';
+import { IDEMPOTENCY_HEADER } from '../utils/idempotency';
 import { detectLanguage } from '../utils/language.detector';
 
 /** Status recorded for a request the client gave up on before the answer was sent (nginx's 499). */
@@ -59,6 +61,15 @@ function aiMeta(res: Response, body: unknown): { model: string | null; provider:
  */
 function fallbackOf(body: unknown): string | null {
   return str((body as { data?: { fallback?: unknown } } | undefined)?.data?.fallback);
+}
+
+/**
+ * True when the rules answered because the person is over the fair-use limit (grammar-v2.controller.ts
+ * answerFairUseWithRules): `fallback` is 'rules' then too, but no model was tried, so the speed and
+ * after-slow aggregates must not count it as an AI failure.
+ */
+function fairUseOf(body: unknown): boolean {
+  return (body as { data?: { fairUse?: { limited?: unknown } } } | undefined)?.data?.fairUse?.limited === true;
 }
 
 interface ResultBody {
@@ -109,6 +120,8 @@ export function apiRequestEvents(req: Request, res: Response, next: NextFunction
 
   const started = Date.now();
   requestTimings.begin(req.id, started);
+  // Noted when the request starts: an app repeats while its first try may still be running.
+  const autoRetry = repeatKeys.observe(feature(path), req.headers?.[IDEMPOTENCY_HEADER], started);
   let responseBody: unknown;
   const json = res.json.bind(res);
   res.json = (body: unknown) => {
@@ -156,7 +169,10 @@ export function apiRequestEvents(req: Request, res: Response, next: NextFunction
           status,
           ok: status < 400 && fallback === null,
           abandoned,
+          // The app's own silent repeat of an action (same Idempotency-Key): analytics/repeat-keys.ts.
+          auto_retry: autoRetry,
           fallback,
+          fair_use: fairUseOf(responseBody),
           latency_ms: finishedAt - started,
           // Where that time went (numbers only): analytics/request-timings.ts.
           quota_ms: timings?.quota_ms ?? null,

@@ -101,7 +101,7 @@ describe('runAggregates', () => {
     expect(result.results.map((r) => r.name)).toEqual(AGGREGATES.map((d) => d.name));
 
     const destinations = calls.query.filter((q) => q.destination).map((q) => q.destination!.table);
-    expect(destinations.sort()).toEqual(['agg_errors', 'agg_funnel', 'agg_retention', 'agg_rules_vs_ai', 'agg_usage', 'agg_who_where']);
+    expect(destinations.sort()).toEqual(['agg_after_slow', 'agg_errors', 'agg_funnel', 'agg_retention', 'agg_rules_vs_ai', 'agg_speed', 'agg_usage', 'agg_who_where']);
     for (const q of calls.query) {
       expect(q.params.now).toEqual(NOW);
       expect(q.maximumBytesBilled).toBe('5000000000');

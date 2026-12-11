@@ -14,6 +14,9 @@ export const SCREENS = [
   { id: "bots", label: "Bots & abuse" },
   { id: "usage", label: "Usage & cost" },
   { id: "errors", label: "Errors" },
+  { id: "speed", label: "Speed" },
+  { id: "providers", label: "AI providers" },
+  { id: "waiting", label: "Waiting & after" },
   { id: "payments", label: "Payments" },
 ] as const;
 

@@ -31,6 +31,11 @@ Yigly's own Mixpanel-style dashboard (plan [`docs/analytics/ANALYTICS-PLAN.md`](
 | Usage & cost: words and AI cost per day, by plan (cost per user and per 1,000 words), feature, platform; users near a limit | built |
 | Errors: app errors, AI failures and server 5xx (three charts, never one dual-axis chart), by code/version/provider/endpoint | built |
 | Payments: placeholder with the apps' plan/purchase events until billing exists (plan §8) | built |
+| Speed: AI latency p50/p90/p95/p99 per day (small multiples), within 1/3/10 s, failed and gave-up (499) rates, by task / language / length / app / model, day-of-week × hour heatmaps, Step 3 chunks and streaming | built |
+| AI providers: per answering model and first model tried, hedge fired/won, fall-back, model × hour heatmap | built |
+| Waiting & after: how long people wait, gave-up per day, by app; what people did after fast vs slow/failed answers; did people with many slow answers come back | built |
+
+What each speed chart shows, its source fields and how to read it: [`docs/SPEED-DASHBOARD.md`](docs/SPEED-DASHBOARD.md).
 
 ## Develop
 

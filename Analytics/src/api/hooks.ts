@@ -1,6 +1,6 @@
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useState } from "react";
-import type { AnalyticsResponse, SegmentFilters } from "../../../shared/analytics-contract";
+import type { AnalyticsResponse, SegmentFilters, SpeedDim } from "../../../shared/analytics-contract";
 import { useAuth } from "../auth/AuthContext";
 import { ApiError } from "./client";
 import type { DataProvider, VisitFilters } from "./provider";
@@ -114,4 +114,16 @@ export function useVisitSources(filters: VisitFilters) {
     queryFn: () => provider.visitSources(filters),
     placeholderData: (prev) => prev,
   });
+}
+
+export function useSpeed(days: 7 | 28 | 90, by: SpeedDim) {
+  const { provider } = useAuth();
+  const base = useKeyBase();
+  return useQuery({ queryKey: [...base, "speed", days, by], queryFn: () => provider.speed(days, by), placeholderData: (prev) => prev });
+}
+
+export function useAfterSlow(days: 7 | 28 | 90) {
+  const { provider } = useAuth();
+  const base = useKeyBase();
+  return useQuery({ queryKey: [...base, "afterSlow", days], queryFn: () => provider.afterSlow(days), placeholderData: (prev) => prev });
 }
