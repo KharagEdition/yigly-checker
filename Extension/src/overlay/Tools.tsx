@@ -5,6 +5,7 @@
 import { isTibetan } from "../core/labels";
 import { TONES, VOICES } from "../bg/wire";
 import { t, type MessageKey } from "../i18n";
+import { BetaPill, betaName, isBeta } from "./Beta";
 import { LanguagePicker } from "./LanguagePicker";
 
 export type Tab = "review" | "rewrite" | "humanize" | "translate";
@@ -56,11 +57,15 @@ export function Tabs({ tab, onPick }: { tab: Tab; onPick: (t: Tab) => void }) {
   const tabs: Tab[] = ["review", "rewrite", "humanize", "translate"];
   return (
     <div class="tabs" role="tablist" aria-label={t("tab.aria")}>
-      {tabs.map((id) => (
-        <button key={id} type="button" role="tab" class="tab" aria-selected={tab === id} onClick={() => onPick(id)}>
-          {t(`tab.${id}` as MessageKey)}
-        </button>
-      ))}
+      {tabs.map((id) => {
+        const name = t(`tab.${id}` as MessageKey);
+        return (
+          <button key={id} type="button" role="tab" class="tab" aria-selected={tab === id} aria-label={isBeta(id) ? betaName(name) : undefined} onClick={() => onPick(id)}>
+            {name}
+            {isBeta(id) ? <BetaPill /> : null}
+          </button>
+        );
+      })}
     </div>
   );
 }

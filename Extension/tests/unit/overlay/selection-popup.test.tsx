@@ -58,7 +58,8 @@ describe("SelectionLayer", () => {
   it("the upgrade view: four tab names, disabled; one message; See plans", () => {
     const a = draw({ button: null, highlight: [], popup: popup({ upgrade: true }) });
     const tabs = Array.from(host.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
-    expect(tabs.map((t) => t.textContent)).toEqual(["Fix", "Rewrite", "Translate", "Humanize"]);
+    // The tab's own name (the AI tabs also carry a "Beta" pill: tests/unit/overlay/beta.test.tsx).
+    expect(tabs.map((t) => t.firstChild!.textContent)).toEqual(["Fix", "Rewrite", "Translate", "Humanize"]);
     expect(tabs.every((t) => t.disabled)).toBe(true);
     expect(host.textContent).toContain("Selection assist is part of Premium.");
     const plans = Array.from(host.querySelectorAll("button")).find((b) => b.textContent === "See plans")!;

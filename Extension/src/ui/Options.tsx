@@ -100,6 +100,7 @@ export function Options({
               </option>
             ))}
           </select>
+          <small class="muted">{t("lang.countBeta", { n: LANGUAGES.length })}</small>
         </label>
       </section>
 
