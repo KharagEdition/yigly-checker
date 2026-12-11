@@ -99,8 +99,11 @@ a.link { cursor: pointer; }
 .small { font-size: 12px; margin: 0; }
 
 /* Tabs, Rewrite / Translate, feedback (Desktop styles.css) */
-.tabs { display: flex; gap: 2px; margin-left: 8px; font-weight: 400; }
-.tab { border: none; background: none; padding: 4px 8px; border-radius: 6px; color: var(--muted); font-size: 13px; }
+/* A tab name never breaks inside itself (TIBETAN-TYPOGRAPHY.md §4: let it wrap, no mid-word break):
+   Tibetan names are wider than the English ones, so the tabs wrap to a second row as whole names
+   instead of each name breaking at its tsheg into two lines. */
+.tabs { display: flex; flex-wrap: wrap; gap: 2px; min-width: 0; margin-left: 8px; font-weight: 400; }
+.tab { border: none; background: none; padding: 4px 8px; border-radius: 6px; color: var(--muted); font-size: 13px; white-space: nowrap; }
 .tab[aria-selected="true"] { background: var(--soft); color: var(--fg); font-weight: 600; }
 /* "Beta" before an AI tool's intro (overlay/Beta.tsx): small, quiet, existing tokens only. */
 .beta { display: inline-block; margin-right: 4px; padding: 0 5px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 10px; font-weight: 600; line-height: 14px; vertical-align: 1px; }

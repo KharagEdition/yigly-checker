@@ -23,7 +23,7 @@ function setup(text: string) {
     asks.push(req);
     if (req.action === "font") return { ok: true, data: btoa("font bytes") };
     if (req.action === "assistAccess") return { ok: true, data: { premium: true } };
-    return { ok: false, error: { kind: "other" } } as WorkerResult<unknown>;
+    return { ok: true, data: null };
   }) as Ask;
   // autoCheck off: the card never opens, so only the popup can ask for the font.
   const c = new Controller({ ask, openPlans: () => {}, settings: () => ({ ...DEFAULT_SETTINGS, autoCheck: false, basicCheck: false }) });
