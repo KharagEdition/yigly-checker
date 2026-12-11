@@ -23,6 +23,8 @@ function setup(text: string) {
     asks.push(req);
     if (req.action === "font") return { ok: true, data: btoa("font bytes") };
     if (req.action === "assistAccess") return { ok: true, data: { premium: true } };
+    // The popup's Fix tab checks the selection at once: nothing to fix.
+    if (req.action === "check") return { ok: true, data: { answer: { original: req.text, corrections: [], selection: req.selection }, requestId: "r" } };
     return { ok: true, data: null };
   }) as Ask;
   // autoCheck off: the card never opens, so only the popup can ask for the font.

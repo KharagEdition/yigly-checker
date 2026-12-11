@@ -38,7 +38,9 @@ describe("overlay Tibetan typography", () => {
     // two lines, because the flex row shrank each tab to its widest syllable. Checked in headless
     // Chromium: with these rules each name is one line and the last tab moves to a second row.
     expect(rule(".tab")).toContain("white-space: nowrap");
-    expect(rule(".tabs")).toContain("flex-wrap: wrap");
-    expect(rule(".tabs")).toContain("min-width: 0");
+    expect(rule(".root:lang(bo) .tabs")).toContain("flex-wrap: wrap");
+    expect(rule(".root:lang(bo) .tabs")).toContain("min-width: 0");
+    // English keeps its one-row header (overlay/beta.test.tsx).
+    expect(rule(".tabs")).not.toContain("flex-wrap");
   });
 });

@@ -126,7 +126,9 @@ describe("Beta labels", () => {
 
   it("the tabs' own layout is untouched: the header must not grow (no pill rules for .tab, no wrapping)", () => {
     expect(OVERLAY_CSS).not.toMatch(/\.tab \.beta/);
-    expect(OVERLAY_CSS).not.toMatch(/\.tabs \{[^}]*flex-wrap/);
+    // The English tab row never wraps. Tibetan tabs may wrap as whole names (css.test.ts): their names
+    // broke at a tsheg onto two lines before, so the header is no taller than it was.
+    expect(OVERLAY_CSS).not.toMatch(/\n\.tabs \{[^}]*flex-wrap/);
     // The pill uses the overlay's own tokens (no new colours), and Tibetan stays at 14 px.
     const rule = /\n\.beta \{([^}]*)\}/.exec(OVERLAY_CSS)![1]!;
     expect(rule).not.toMatch(/#[0-9a-f]{3,8}|rgb/i);
