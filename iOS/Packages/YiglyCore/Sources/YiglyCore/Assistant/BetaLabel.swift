@@ -27,6 +27,21 @@ public enum BetaLabel {
 
     public static func isBeta(_ titleKey: String) -> Bool { betaTitles.contains(titleKey) }
 
+    // MARK: - The pill's size (in YiglyCore so it is tested; the views are Xcode-only)
+
+    /// Point size of the pill's text for `label` (the pill's text in the app language). Tibetan is
+    /// one step larger, like other Tibetan text (docs/design/MOBILE-DESIGN.md): at 10 pt the vowel
+    /// signs and stacked letters of "ཚོད་ལྟའི་པར་གཞི།" are too small to read.
+    public static func pillFontSize(label: String) -> Double {
+        TibetanScript.contains(label) ? 11 : 10
+    }
+
+    /// Roughly the width one pill, with its gap, adds to a named button in the keyboard's AI bar:
+    /// "Beta" is about 36 pt, the Tibetan label more than twice that. `AiBar.labelsFit` counts it.
+    public static func pillWidth(label: String) -> Double {
+        TibetanScript.contains(label) ? 84 : 36
+    }
+
     /// What a screen reader says for a labelled feature: "Translate, beta". `title` and `beta`
     /// are already in the app language; no pill, just the title.
     public static func accessibilityLabel(_ title: String, beta: String?) -> String {

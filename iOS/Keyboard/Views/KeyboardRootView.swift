@@ -90,6 +90,15 @@ private struct TopBar: View {
         }
     }
 
+    /// Room for the AI buttons' names and their Beta pills (`AiBar.labelsFit`); the Tibetan pill
+    /// is far wider than "Beta" (`BetaLabel.pillWidth`).
+    private func namesFit(_ buttons: [AiAction], width: CGFloat) -> Bool {
+        let betaButtons = buttons.filter { $0.isBeta }.count
+        let pillWidth = BetaLabel.pillWidth(label: L(BetaLabel.text))
+        return AiBar.labelsFit(width: Double(width), buttons: buttons.count,
+                               betaButtons: betaButtons, pillWidth: pillWidth)
+    }
+
     private func bar(width: CGFloat) -> some View {
         HStack(spacing: 0) {
             Button {
@@ -142,7 +151,7 @@ private struct TopBar: View {
                         AiButtons(buttons: buttons,
                                   showLabels: AiBar.showsLabels(
                                       suggestionCount: model.suggestions.count + (model.pasteChip == nil ? 0 : 1))
-                                      && AiBar.labelsFit(width: Double(width), buttons: buttons.count),
+                                      && namesFit(buttons, width: width),
                                   onTap: { model.openAssistant(on: $0) })
                     }
                     SuggestionStrip(model: model)
@@ -187,7 +196,8 @@ private struct AiButtons: View {
                         Image(systemName: action.systemImage).font(.system(size: 17))
                         if showLabels {
                             Text(L(action.title)).font(.system(size: 13)).lineLimit(1)
-                            if action.isBeta { BetaPill() }
+                            // The bar wears the keyboard theme: the pill takes the bar's own colour.
+                            if action.isBeta { BetaPill(tint: Color.keySecondary) }
                         }
                     }
                     .foregroundColor(.keySecondary)

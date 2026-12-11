@@ -9,16 +9,24 @@ import YiglyCore
 /// The pill itself is hidden from VoiceOver: the feature's own label says it instead
 /// (`betaAccessibilityLabel`, "Translate, beta").
 struct BetaPill: View {
+    /// On a surface that is not a Palette colour (the keyboard's themed bar): the text and the
+    /// hairline take this colour and the pill has no fill, as on Android. `nil`: Palette tokens.
+    var tint: Color? = nil
+
+    /// The pill's text in the app language.
+    private var label: String { L(BetaLabel.text) }
+
     var body: some View {
-        Text(L(BetaLabel.text))
-            .font(.system(size: 10, weight: .medium))
-            .foregroundColor(Palette.ink2)
+        Text(label)
+            // Tibetan one step larger (`BetaLabel.pillFontSize`).
+            .font(.system(size: CGFloat(BetaLabel.pillFontSize(label: label)), weight: .medium))
+            .foregroundColor(tint ?? Palette.ink2)
             .lineLimit(1)
             .fixedSize()
             .padding(.horizontal, 5)
             .padding(.vertical, 1)
-            .background(Capsule().fill(Palette.paper))
-            .overlay(Capsule().stroke(Palette.line, lineWidth: 1))
+            .background(Capsule().fill(tint == nil ? Palette.paper : Color.clear))
+            .overlay(Capsule().stroke(tint ?? Palette.line, lineWidth: 1))
             .accessibilityHidden(true)
     }
 }
