@@ -68,17 +68,23 @@ export async function answerAsStream(req: Request, res: Response, run: (out: Ans
     if (!res.writableFinished) abort.abort();
   });
   send(res, 'start', {});
-  // Set when a model's whole answer reached the client; a half answer cut off by a failing model is not.
+  // Set when a model's whole answer reached the client; a half answer cut off by a failing model is not, nor a
+  // "whole answer" of which the client saw no text (a model that wrote prose where Reply expects JSON versions).
   let answerShown = false;
+  let textSinceReset = false;
   try {
     const data = await run({
       delta: (index, text) => {
         if (!text) return;
+        textSinceReset = true;
         send(res, 'delta', { index, text });
       },
-      reset: () => send(res, 'reset', {}),
+      reset: () => {
+        textSinceReset = false;
+        send(res, 'reset', {});
+      },
       complete: () => {
-        answerShown = true;
+        if (textSinceReset) answerShown = true;
       },
       signal: abort.signal,
     });
