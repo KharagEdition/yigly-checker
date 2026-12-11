@@ -1,0 +1,24 @@
+# First start, signed out: the app opens on the sign-in screen, and its EN / བོད switch turns the
+# screen Tibetan. Nothing is typed or submitted (sign-in needs Firebase and the backend).
+appId: com.kharagedition.yiglychecker
+tags:
+  - android
+  - smoke
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Write Tibetan with confidence"
+    timeout: 60000
+- assertVisible: "Continue with Google"
+- assertVisible: "Email"
+- assertVisible: "Password"
+- assertVisible: "Continue"
+- assertVisible: "Create an account"
+- takeScreenshot: android-sign-in
+- tapOn: "བོད་"
+- extendedWaitUntil:
+    visible: "བོད་ཡིག་ཡིད་ཆེས་ཐོག་འབྲི།"
+    timeout: 20000
+- assertNotVisible: "Write Tibetan with confidence"
+- takeScreenshot: android-sign-in-tibetan

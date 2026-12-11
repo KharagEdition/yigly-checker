@@ -1,0 +1,11 @@
+# Maestro workspace for Yigly's local live tests (see README.md). Run through run-smoke.sh, which
+# picks the flows by tag: one platform tag (android | keyboard | web) plus smoke | full |
+# needs-backend | after-<PR number>.
+flows:
+  - "android/*.yaml"
+  - "web/*.yaml"
+# Flows in shared/ are sub-flows (runFlow) and scripts/ holds JavaScript: neither runs on its own.
+
+# One flow failing must not hide the others: run them all, in name order, and report each.
+executionOrder:
+  continueOnFailure: true

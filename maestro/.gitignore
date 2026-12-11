@@ -1,0 +1,2 @@
+# Output of run-smoke.sh: JUnit reports, Maestro logs, device logs and screenshots. Never commit.
+.out/

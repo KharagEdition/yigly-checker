@@ -1,0 +1,22 @@
+# A tool page (Tibetan grammar checker): heading, the try box with its counter and buttons, and
+# "Insert example" fills the box. Check is not pressed: it needs the backend.
+url: ${BASE_URL}/tibetan-grammar-checker
+tags:
+  - web
+  - smoke
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Insert example"
+    timeout: 30000
+- assertVisible: "Free Tibetan grammar checker"
+- assertVisible: "0 / 300"
+- assertVisible: "Check"
+- tapOn: "Insert example"
+# The counter leaves zero once the example is in the box.
+- assertNotVisible: "0 / 300"
+- takeScreenshot: web-tool-page
+- scrollUntilVisible:
+    element: "How to use it"
+    direction: DOWN
+    timeout: 60000
