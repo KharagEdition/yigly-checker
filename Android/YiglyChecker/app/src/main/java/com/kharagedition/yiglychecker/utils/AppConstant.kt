@@ -27,7 +27,7 @@ class AppConstant {
             "https://yigly.app/#desktop"
 
         /** The one support address on every client (docs/design, DES-11). */
-        const val SUPPORT_EMAIL = "support@yiglychecker.com"
+        const val SUPPORT_EMAIL = "support@kharagedition.com"
 
         /**
          * Sign in with Apple comes later (needs the Apple Developer Program). Nothing is shown

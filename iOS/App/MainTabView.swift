@@ -54,7 +54,7 @@ enum AppLinks {
     static let terms = AppConfig.termsURL
     /// The Yigly Checker website (not the Kharag Edition company site).
     static let website = AppConfig.websiteURL
-    /// One support address everywhere (DES-11): `AppConfig.supportEmail`, support@yiglychecker.com.
+    /// One support address everywhere (DES-11): `AppConfig.supportEmail`, support@kharagedition.com.
     static let supportEmail = AppConfig.supportEmail
     /// Apple's standard EULA, required next to auto-renewing subscriptions
     /// unless the app ships its own.

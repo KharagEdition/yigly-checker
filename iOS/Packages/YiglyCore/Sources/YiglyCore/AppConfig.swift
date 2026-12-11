@@ -32,7 +32,7 @@ public enum AppConfig {
 
     /// The one support address, everywhere in the app (audit DES-11). Data export still goes
     /// to it by email; account deletion is in the app (`DELETE /v1/user`).
-    public static let supportEmail = "support@yiglychecker.com"
+    public static let supportEmail = "support@kharagedition.com"
 
     public static func supportMailURL(subject: String) -> URL? {
         var components = URLComponents()
