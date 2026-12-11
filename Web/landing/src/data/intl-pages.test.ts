@@ -23,9 +23,14 @@ import * as jaRoute from "@/app/ja/[page]/page";
 import * as zhCnRoute from "@/app/zh-cn/[page]/page";
 import * as zhTwRoute from "@/app/zh-tw/[page]/page";
 import * as koRoute from "@/app/ko/[page]/page";
+import { metadata as englishHomeMetadata } from "@/app/page";
+import * as englishToolRoute from "@/app/[tool]/page";
+import * as englishPairRoute from "@/app/translate/[pair]/page";
 
 // The route files only; the page template (NavBar, sign-in) is not needed to test the routing.
 vi.mock("@/components/intl/IntlPageView", () => ({ default: () => null }));
+vi.mock("@/app/component/HomePage", () => ({ default: () => null }));
+vi.mock("@/components/tools/ToolPageView", () => ({ default: () => null }));
 
 const ROUTES = { ja: jaRoute, "zh-cn": zhCnRoute, "zh-tw": zhTwRoute, ko: koRoute };
 
@@ -217,5 +222,42 @@ describe("intl pages: sitemap", () => {
       for (const url of Object.values(entry!.alternates!.languages!)) expect(url).toMatch(/^https:\/\/yigly\.app\//);
     }
     expect(intlSitemapEntries(new Date())).toHaveLength(16);
+  });
+});
+
+// hreflang only counts when both pages name each other: a page that says "my English version is X"
+// is ignored unless X says "my Japanese version is that page". These read the English pages' real
+// metadata, not the helper.
+describe("intl pages: the English pages link back", () => {
+  async function englishLanguages(path: string): Promise<Record<string, string> | undefined> {
+    let metadata;
+    if (path === "/") metadata = englishHomeMetadata;
+    else if (path.startsWith("/translate/")) metadata = await englishPairRoute.generateMetadata({ params: Promise.resolve({ pair: path.slice("/translate/".length) }) });
+    else metadata = await englishToolRoute.generateMetadata({ params: Promise.resolve({ tool: path.slice(1) }) });
+    return metadata.alternates?.languages as Record<string, string> | undefined;
+  }
+
+  it.each(ALL.filter(({ locale, kind }) => englishEquivalent(locale, kind)))("the English page of $locale/$kind names it back", async ({ locale, kind }) => {
+    const english = englishEquivalent(locale, kind)!;
+    const back = await englishLanguages(english);
+    expect(back, english).toBeDefined();
+    expect(back![INTL_CONTENT[locale].lang]).toBe(intlPath(locale, kind));
+    expect(back!.en).toBe(english);
+    expect(back!["x-default"]).toBe(english);
+  });
+
+  it("English pages with no page in these languages carry no hreflang", async () => {
+    expect(await englishLanguages("/tibetan-humanizer")).toBeUndefined();
+    expect(await englishLanguages("/translate/tibetan-to-japanese")).toBeUndefined();
+  });
+
+  it("the sitemap gives those English pages the same set, on yigly.app", () => {
+    const entries = sitemap();
+    for (const path of ["/", "/tibetan-grammar-checker", "/translate/japanese-to-tibetan", "/translate/chinese-to-tibetan", "/translate/korean-to-tibetan"]) {
+      const entry = entries.find((e) => e.url === `https://yigly.app${path}`);
+      const expected = intlLanguagesForEnglishPath(path)!;
+      expect(entry?.alternates?.languages, path).toEqual(Object.fromEntries(Object.entries(expected).map(([k, v]) => [k, `https://yigly.app${v}`])));
+    }
+    expect(entries.find((e) => e.url === "https://yigly.app/tibetan-humanizer")?.alternates).toBeUndefined();
   });
 });

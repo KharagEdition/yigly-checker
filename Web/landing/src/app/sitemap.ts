@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { absoluteUrl } from "@/lib/site";
 import { TOOLS } from "@/data/tools";
 import { TRANSLATE_PAIRS } from "@/data/translate-pairs";
-import { intlSitemapEntries } from "@/data/intl-pages";
+import { intlLanguagesForEnglishPath, intlSitemapEntries } from "@/data/intl-pages";
 
 // Add new pages here (tool pages, guides) as they ship.
 const PAGES: { path: string; priority: number; changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"] }[] = [
@@ -16,10 +16,15 @@ const PAGES: { path: string; priority: number; changeFrequency: MetadataRoute.Si
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date();
-  return [...PAGES.map((p) => ({
-    url: absoluteUrl(p.path),
-    lastModified,
-    changeFrequency: p.changeFrequency,
-    priority: p.priority,
-  })), ...intlSitemapEntries(lastModified)];
+  return [...PAGES.map((p) => {
+    // English pages with a Japanese, Chinese or Korean version list them, as those list this page.
+    const languages = intlLanguagesForEnglishPath(p.path);
+    return {
+      url: absoluteUrl(p.path),
+      lastModified,
+      changeFrequency: p.changeFrequency,
+      priority: p.priority,
+      ...(languages ? { alternates: { languages: Object.fromEntries(Object.entries(languages).map(([k, path]) => [k, absoluteUrl(path)])) } } : {}),
+    };
+  }), ...intlSitemapEntries(lastModified)];
 }

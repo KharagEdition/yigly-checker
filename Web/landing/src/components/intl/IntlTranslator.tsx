@@ -28,6 +28,7 @@ export function translatorWidget(p: IntlTranslatorProps, toTibetan: boolean): Ex
 export default function IntlTranslator(props: IntlTranslatorProps) {
   const [toTibetan, setToTibetan] = useState(true);
   const direction = toTibetan ? props.labels.toTibetan : props.labels.fromTibetan;
+  const other = toTibetan ? props.labels.fromTibetan : props.labels.toTibetan;
 
   return (
     <div>
@@ -38,12 +39,13 @@ export default function IntlTranslator(props: IntlTranslatorProps) {
         <button
           type="button"
           onClick={() => setToTibetan((v) => !v)}
-          aria-label={props.labels.swap}
+          // The spoken name keeps the text on the button (the direction it switches to).
+          aria-label={`${props.labels.swap}: ${other}`}
           title={props.labels.swap}
           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-surface hover:bg-surface-hover text-sm text-foreground-secondary"
         >
           <ArrowLeftRight size={16} aria-hidden />
-          {toTibetan ? props.labels.fromTibetan : props.labels.toTibetan}
+          {other}
         </button>
       </div>
       {/* A new widget per direction, so the text and result of the other direction are cleared. */}

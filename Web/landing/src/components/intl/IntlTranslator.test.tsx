@@ -54,7 +54,8 @@ describe("intl translator", () => {
     fireEvent.click(screen.getByRole("button", { name: "Translate" }));
     await waitFor(() => expect(translate).toHaveBeenCalledWith("こんにちは", "japanese", "bo"));
 
-    fireEvent.click(screen.getByRole("button", { name: p.labels.swap }));
+    // The button's spoken name says what it does and contains the text shown on it.
+    fireEvent.click(screen.getByRole("button", { name: `${p.labels.swap}: ${p.labels.fromTibetan}` }));
     expect(input().value).toBe("");
     expect(input().placeholder).toBe(p.placeholders.fromTibetan);
     fireEvent.change(input(), { target: { value: "བཀྲ་ཤིས་བདེ་ལེགས།" } });

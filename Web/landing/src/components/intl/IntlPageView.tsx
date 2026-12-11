@@ -1,6 +1,7 @@
 // The template of the Japanese, Chinese and Korean pages (/ja, /zh-cn, /zh-tw, /ko and their
 // /tibetan-keyboard, /tibetan-translator, /tibetan-grammar-checker). All text comes from
-// src/data/intl-pages.ts; the page's language is set on <main> (the root <html lang="en"> is shared).
+// src/data/intl-pages.ts; the page's language is set on <main>, and on <html> after load (HtmlLang:
+// the root layout's <html lang="en"> is shared with the English pages).
 
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -8,6 +9,7 @@ import NavBar from "@/app/component/NavBar";
 import Footer from "@/app/component/Footer";
 import FreeTryWidget from "@/components/tools/FreeTryWidget";
 import IntlTranslator from "@/components/intl/IntlTranslator";
+import HtmlLang from "@/components/intl/HtmlLang";
 import { BreadcrumbStructuredData, FaqStructuredData } from "@/components/seo/StructuredData";
 import {
   INTL_CONTENT,
@@ -37,11 +39,13 @@ export default function IntlPageView({ locale, kind }: { locale: IntlLocale; kin
 
   return (
     <div className="min-h-screen bg-background">
+      <HtmlLang lang={content.lang} />
       <BreadcrumbStructuredData items={crumbs} />
       <FaqStructuredData faqs={page.faqs} />
       <NavBar />
 
-      <main lang={content.lang} style={{ fontFamily: content.fontFamily }} className="pt-24 md:pt-28">
+      {/* Korean breaks lines between words, not inside them (word-break: keep-all). */}
+      <main lang={content.lang} style={{ fontFamily: content.fontFamily }} className={`pt-24 md:pt-28 ${locale === "ko" ? "break-keep" : ""}`}>
         <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
           {kind && (
             <nav aria-label={ui.breadcrumb} className="text-sm text-foreground-tertiary mb-6">
