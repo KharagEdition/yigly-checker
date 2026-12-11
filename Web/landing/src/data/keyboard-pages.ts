@@ -12,6 +12,7 @@
 
 import type { Metadata } from "next";
 import type { FaqItem } from "./faq";
+import { intlLanguagesForEnglishPath } from "./intl-pages";
 
 export interface InfoItem {
   title: string;
@@ -325,7 +326,8 @@ export function infoMetadata(slug: string): Metadata {
   return {
     title,
     description,
-    alternates: { canonical: path },
+    // /tibetan-keyboard names its Japanese, Chinese and Korean versions back (hreflang is two-way).
+    alternates: { canonical: path, languages: intlLanguagesForEnglishPath(path) },
     openGraph: { title, description, url: path },
     twitter: { title, description },
   };

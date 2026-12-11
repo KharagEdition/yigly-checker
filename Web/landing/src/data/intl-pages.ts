@@ -26,13 +26,13 @@ export type IntlPageKind = (typeof INTL_PAGE_KINDS)[number];
 export const INTL_SUB_PAGES = INTL_PAGE_KINDS.filter((k): k is Exclude<IntlPageKind, ""> => k !== "");
 
 /**
- * The English page each kind matches, for hreflang "en" and "x-default". `null` while there is no
- * English page: /tibetan-keyboard is planned (docs/seo/PLAN.md, next steps 6) but not built, and
- * hreflang must never point at a 404. Set it when that page ships, and wire the English side.
+ * The English page each kind matches, for hreflang "en" and "x-default". hreflang must never point
+ * at a 404, and the English page must name this page back (`intlLanguagesForEnglishPath` in its
+ * metadata) or search engines ignore the pair.
  */
-const ENGLISH_EQUIVALENT: Record<Exclude<IntlPageKind, "tibetan-translator">, string | null> = {
+const ENGLISH_EQUIVALENT: Record<Exclude<IntlPageKind, "tibetan-translator">, string> = {
   "": "/",
-  "tibetan-keyboard": null,
+  "tibetan-keyboard": "/tibetan-keyboard",
   "tibetan-grammar-checker": "/tibetan-grammar-checker",
 };
 
@@ -727,34 +727,30 @@ export function intlPath(locale: IntlLocale, kind: IntlPageKind): string {
   return kind ? `/${locale}/${kind}` : `/${locale}`;
 }
 
-/** The English page a locale's page matches, or null when there is none yet. */
-export function englishEquivalent(locale: IntlLocale, kind: IntlPageKind): string | null {
+/** The English page a locale's page matches. */
+export function englishEquivalent(locale: IntlLocale, kind: IntlPageKind): string {
   if (kind !== "tibetan-translator") return ENGLISH_EQUIVALENT[kind];
-  // English has a translator page per language; both Chinese pages match the one Chinese page.
-  const language = { ja: "japanese", "zh-cn": "chinese", "zh-tw": "chinese", ko: "korean" }[locale];
+  // English has a translator page per language, Simplified and Traditional Chinese each their own.
+  const language = { ja: "japanese", "zh-cn": "chinese", "zh-tw": "chinese-traditional", ko: "korean" }[locale];
   return `/translate/${language}-to-tibetan`;
 }
 
 /**
  * hreflang set of a page (site paths; Next resolves them against metadataBase): the same page in
- * every locale here, its English equivalent ("en") and "x-default" → English. Without an English
- * page, there is no "en" and no "x-default".
+ * every locale here, its English equivalent ("en") and "x-default" → English.
  */
 export function intlLanguages(locale: IntlLocale, kind: IntlPageKind): Record<string, string> {
   const languages: Record<string, string> = {};
   for (const l of INTL_LOCALES) languages[INTL_CONTENT[l].lang] = intlPath(l, kind);
   const english = englishEquivalent(locale, kind);
-  if (english) {
-    languages.en = english;
-    languages["x-default"] = english;
-  }
+  languages.en = english;
+  languages["x-default"] = english;
   return languages;
 }
 
 /**
  * For an English page: its hreflang set, or undefined when no page here matches it. Use it in the
  * English page's metadata: `alternates: { canonical: path, languages: intlLanguagesForEnglishPath(path) }`.
- * A translator page for Chinese lists both Chinese pages; the other locales have their own pair page.
  */
 export function intlLanguagesForEnglishPath(englishPath: string): Record<string, string> | undefined {
   let found: Record<string, string> | undefined;

@@ -16,6 +16,7 @@ import {
 } from "./intl-pages";
 import { TOOLS, getTool } from "./tools";
 import { getPair } from "./translate-pairs";
+import { getInfoPage, infoMetadata } from "./keyboard-pages";
 import { intlMetadata } from "@/lib/intl-metadata";
 import { SITE_URL } from "@/lib/site";
 import sitemap from "@/app/sitemap";
@@ -26,11 +27,13 @@ import * as koRoute from "@/app/ko/[page]/page";
 import { metadata as englishHomeMetadata } from "@/app/page";
 import * as englishToolRoute from "@/app/[tool]/page";
 import * as englishPairRoute from "@/app/translate/[pair]/page";
+import { metadata as englishKeyboardMetadata } from "@/app/tibetan-keyboard/page";
 
 // The route files only; the page template (NavBar, sign-in) is not needed to test the routing.
 vi.mock("@/components/intl/IntlPageView", () => ({ default: () => null }));
 vi.mock("@/app/component/HomePage", () => ({ default: () => null }));
 vi.mock("@/components/tools/ToolPageView", () => ({ default: () => null }));
+vi.mock("@/components/keyboard/InfoPageView", () => ({ default: () => null }));
 
 const ROUTES = { ja: jaRoute, "zh-cn": zhCnRoute, "zh-tw": zhTwRoute, ko: koRoute };
 
@@ -131,13 +134,10 @@ describe("intl pages: hreflang", () => {
       // The other language's page lists this page under this page's language.
       expect(intlLanguages(other, kind)[lang]).toBe(self);
     }
-    if (mine.en) {
-      expect(mine["x-default"]).toBe(mine.en);
-      // The English page, using the exported helper, lists this page back.
-      expect(intlLanguagesForEnglishPath(mine.en)?.[lang]).toBe(self);
-    } else {
-      expect(mine["x-default"]).toBeUndefined();
-    }
+    expect(mine.en).toBeDefined();
+    expect(mine["x-default"]).toBe(mine.en);
+    // The English page, using the exported helper, lists this page back.
+    expect(intlLanguagesForEnglishPath(mine.en)?.[lang]).toBe(self);
   });
 
   it("points at English pages that exist", () => {
@@ -149,16 +149,19 @@ describe("intl pages: hreflang", () => {
       expect(getPair(translator.replace("/translate/", ""))).toBeDefined();
     }
     expect(englishEquivalent("ko", "tibetan-translator")).toBe("/translate/korean-to-tibetan");
-    expect(englishEquivalent("zh-tw", "tibetan-translator")).toBe("/translate/chinese-to-tibetan");
+    expect(englishEquivalent("zh-cn", "tibetan-translator")).toBe("/translate/chinese-to-tibetan");
+    // Traditional Chinese has its own English translator page (#554).
+    expect(englishEquivalent("zh-tw", "tibetan-translator")).toBe("/translate/chinese-traditional-to-tibetan");
   });
 
-  it("has no English keyboard alternate until an English keyboard page exists", () => {
-    // When /tibetan-keyboard ships, set ENGLISH_EQUIVALENT["tibetan-keyboard"] and this test with it.
-    expect(getTool("tibetan-keyboard")).toBeUndefined();
+  it("points the keyboard pages at the English keyboard page, which exists", () => {
+    expect(getInfoPage("tibetan-keyboard").slug).toBe("tibetan-keyboard");
     for (const locale of INTL_LOCALES) {
+      expect(englishEquivalent(locale, "tibetan-keyboard")).toBe("/tibetan-keyboard");
       const languages = intlLanguages(locale, "tibetan-keyboard");
-      expect(languages.en).toBeUndefined();
-      expect(Object.keys(languages)).toHaveLength(4);
+      expect(languages.en).toBe("/tibetan-keyboard");
+      expect(languages["x-default"]).toBe("/tibetan-keyboard");
+      expect(Object.keys(languages)).toHaveLength(6);
     }
   });
 
@@ -168,8 +171,22 @@ describe("intl pages: hreflang", () => {
       en: "/translate/chinese-to-tibetan",
       "x-default": "/translate/chinese-to-tibetan",
       "zh-CN": "/zh-cn/tibetan-translator",
+    });
+    expect(intlLanguagesForEnglishPath("/translate/chinese-traditional-to-tibetan")).toEqual({
+      en: "/translate/chinese-traditional-to-tibetan",
+      "x-default": "/translate/chinese-traditional-to-tibetan",
       "zh-TW": "/zh-tw/tibetan-translator",
     });
+    expect(intlLanguagesForEnglishPath("/tibetan-keyboard")).toEqual({
+      en: "/tibetan-keyboard",
+      "x-default": "/tibetan-keyboard",
+      ja: "/ja/tibetan-keyboard",
+      "zh-CN": "/zh-cn/tibetan-keyboard",
+      "zh-TW": "/zh-tw/tibetan-keyboard",
+      ko: "/ko/tibetan-keyboard",
+    });
+    // The other keyboard and app pages have no page in these languages.
+    expect(intlLanguagesForEnglishPath("/tibetan-keyboard-android")).toBeUndefined();
     expect(intlLanguagesForEnglishPath("/tibetan-humanizer")).toBeUndefined();
     expect(intlLanguagesForEnglishPath("/translate/tibetan-to-japanese")).toBeUndefined();
   });
@@ -232,12 +249,13 @@ describe("intl pages: the English pages link back", () => {
   async function englishLanguages(path: string): Promise<Record<string, string> | undefined> {
     let metadata;
     if (path === "/") metadata = englishHomeMetadata;
+    else if (path === "/tibetan-keyboard") metadata = englishKeyboardMetadata;
     else if (path.startsWith("/translate/")) metadata = await englishPairRoute.generateMetadata({ params: Promise.resolve({ pair: path.slice("/translate/".length) }) });
     else metadata = await englishToolRoute.generateMetadata({ params: Promise.resolve({ tool: path.slice(1) }) });
     return metadata.alternates?.languages as Record<string, string> | undefined;
   }
 
-  it.each(ALL.filter(({ locale, kind }) => englishEquivalent(locale, kind)))("the English page of $locale/$kind names it back", async ({ locale, kind }) => {
+  it.each(ALL)("the English page of $locale/$kind names it back", async ({ locale, kind }) => {
     const english = englishEquivalent(locale, kind)!;
     const back = await englishLanguages(english);
     expect(back, english).toBeDefined();
@@ -249,11 +267,21 @@ describe("intl pages: the English pages link back", () => {
   it("English pages with no page in these languages carry no hreflang", async () => {
     expect(await englishLanguages("/tibetan-humanizer")).toBeUndefined();
     expect(await englishLanguages("/translate/tibetan-to-japanese")).toBeUndefined();
+    expect(infoMetadata("tibetan-keyboard-android").alternates?.languages).toBeUndefined();
+    expect(infoMetadata("wylie-to-tibetan").alternates?.languages).toBeUndefined();
   });
 
   it("the sitemap gives those English pages the same set, on yigly.app", () => {
     const entries = sitemap();
-    for (const path of ["/", "/tibetan-grammar-checker", "/translate/japanese-to-tibetan", "/translate/chinese-to-tibetan", "/translate/korean-to-tibetan"]) {
+    for (const path of [
+      "/",
+      "/tibetan-grammar-checker",
+      "/tibetan-keyboard",
+      "/translate/japanese-to-tibetan",
+      "/translate/chinese-to-tibetan",
+      "/translate/chinese-traditional-to-tibetan",
+      "/translate/korean-to-tibetan",
+    ]) {
       const entry = entries.find((e) => e.url === `https://yigly.app${path}`);
       const expected = intlLanguagesForEnglishPath(path)!;
       expect(entry?.alternates?.languages, path).toEqual(Object.fromEntries(Object.entries(expected).map(([k, v]) => [k, `https://yigly.app${v}`])));
