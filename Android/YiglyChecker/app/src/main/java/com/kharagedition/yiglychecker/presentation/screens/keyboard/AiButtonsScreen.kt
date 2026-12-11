@@ -56,6 +56,9 @@ import com.kharagedition.yiglychecker.keyboard.core.AiBar
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardSettings
 import com.kharagedition.yiglychecker.keyboard.ime.icon
 import com.kharagedition.yiglychecker.keyboard.ime.labelRes
+import com.kharagedition.yiglychecker.presentation.components.BetaBadge
+import com.kharagedition.yiglychecker.presentation.components.betaDescription
+import com.kharagedition.yiglychecker.presentation.components.isBeta
 import kotlin.math.roundToInt
 
 /**
@@ -217,7 +220,16 @@ private fun ActionRow(action: AiAction, leading: (@Composable () -> Unit)? = nul
         leading?.invoke()
         Icon(action.icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(start = if (leading == null) 8.dp else 0.dp).size(22.dp))
-        Text(stringResource(action.labelRes()), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        val name = stringResource(action.labelRes())
+        // "Translate, beta" for TalkBack; the pill itself is hidden from it.
+        val spoken = if (action.isBeta) betaDescription(name) else name
+        Row(
+            Modifier.weight(1f).semantics(mergeDescendants = true) { contentDescription = spoken },
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(name, style = MaterialTheme.typography.bodyLarge)
+            if (action.isBeta) BetaBadge(color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 6.dp))
+        }
         trailing()
     }
 }

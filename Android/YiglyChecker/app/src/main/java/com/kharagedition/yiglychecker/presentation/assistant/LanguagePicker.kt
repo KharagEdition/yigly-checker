@@ -71,7 +71,15 @@ fun LanguagePicker(
                     tint = bw.ink
                 )
             }
-            Text(title, style = MaterialTheme.typography.titleMedium, color = bw.ink)
+            Column {
+                Text(title, style = MaterialTheme.typography.titleMedium, color = bw.ink)
+                // "95 languages · Beta": translation is still being improved.
+                Text(
+                    stringResource(R.string.a_translate_languages),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = bw.ink3
+                )
+            }
         }
 
         Row(

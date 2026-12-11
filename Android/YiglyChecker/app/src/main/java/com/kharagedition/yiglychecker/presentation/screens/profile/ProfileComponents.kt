@@ -54,6 +54,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import com.kharagedition.yiglychecker.presentation.components.BetaBadge
+import com.kharagedition.yiglychecker.presentation.components.betaDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -81,8 +83,11 @@ fun SectionCard(
     modifier: Modifier = Modifier,
     status: String? = null,
     subtitle: String? = null,
+    beta: Boolean = false,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    // A beta feature: "My tones, beta" for TalkBack and a Beta pill after the title.
+    val spoken = if (beta) betaDescription(title) else null
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -92,14 +97,18 @@ fun SectionCard(
             .padding(16.dp)
     ) {
         if (LocalSectionTitleShown.current) Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = title,
-                style = HeadingStyle,
-                color = bw.ink,
-                modifier = Modifier
+            Row(
+                Modifier
                     .weight(1f)
-                    .semantics { heading() }
-            )
+                    .semantics(mergeDescendants = true) {
+                        heading()
+                        if (spoken != null) contentDescription = spoken
+                    },
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(text = title, style = HeadingStyle, color = bw.ink)
+                if (beta) BetaBadge(color = bw.ink3, modifier = Modifier.padding(start = 8.dp))
+            }
             if (status != null) {
                 Text(status, style = SmallStyle, color = bw.ink3, modifier = Modifier.padding(start = 8.dp))
             }

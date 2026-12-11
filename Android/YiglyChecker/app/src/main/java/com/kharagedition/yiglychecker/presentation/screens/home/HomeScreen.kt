@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -51,6 +52,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -63,7 +66,10 @@ import com.kharagedition.yiglychecker.R
 import com.kharagedition.yiglychecker.domain.model.Document
 import com.kharagedition.yiglychecker.domain.model.UserQuota
 import com.kharagedition.yiglychecker.domain.model.WordAllowance
+import com.kharagedition.yiglychecker.presentation.components.BetaBadge
 import com.kharagedition.yiglychecker.presentation.components.UsageBar
+import com.kharagedition.yiglychecker.presentation.components.betaDescription
+import com.kharagedition.yiglychecker.presentation.components.isBeta
 import com.kharagedition.yiglychecker.presentation.components.YiglyButton
 import com.kharagedition.yiglychecker.presentation.components.planLabel
 import com.kharagedition.yiglychecker.presentation.components.allowanceLeftText
@@ -435,25 +441,28 @@ private fun FinishSetupCard(onClick: () -> Unit) {
 private fun QuickActions(extrasLocked: Boolean, onToolClick: (QuickTool) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            QuickTile(Icons.Filled.Check, stringResource(R.string.s_qa_check), Modifier.weight(1f)) { onToolClick(QuickTool.CHECK) }
-            QuickTile(Icons.Filled.Work, stringResource(R.string.s_qa_tone), Modifier.weight(1f), locked = extrasLocked) { onToolClick(QuickTool.TONE) }
+            QuickTile(Icons.Filled.Check, stringResource(R.string.s_qa_check), Modifier.weight(1f), beta = QuickTool.CHECK.isBeta) { onToolClick(QuickTool.CHECK) }
+            QuickTile(Icons.Filled.Work, stringResource(R.string.s_qa_tone), Modifier.weight(1f), locked = extrasLocked, beta = QuickTool.TONE.isBeta) { onToolClick(QuickTool.TONE) }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            QuickTile(Icons.Filled.Translate, stringResource(R.string.s_qa_translate), Modifier.weight(1f), locked = extrasLocked) { onToolClick(QuickTool.TRANSLATE) }
-            QuickTile(Icons.Filled.AutoAwesome, stringResource(R.string.s_qa_humanize), Modifier.weight(1f)) { onToolClick(QuickTool.HUMANIZE) }
+            QuickTile(Icons.Filled.Translate, stringResource(R.string.s_qa_translate), Modifier.weight(1f), locked = extrasLocked, beta = QuickTool.TRANSLATE.isBeta) { onToolClick(QuickTool.TRANSLATE) }
+            QuickTile(Icons.Filled.AutoAwesome, stringResource(R.string.s_qa_humanize), Modifier.weight(1f), beta = QuickTool.HUMANIZE.isBeta) { onToolClick(QuickTool.HUMANIZE) }
         }
     }
 }
 
 /** [locked]: today's words for Rewrite/Translate/Write are used up; the tile still opens the upgrade notice. */
 @Composable
-private fun QuickTile(icon: ImageVector, label: String, modifier: Modifier, locked: Boolean = false, onClick: () -> Unit) {
+private fun QuickTile(icon: ImageVector, label: String, modifier: Modifier, locked: Boolean = false, beta: Boolean = false, onClick: () -> Unit) {
+    // "Translate, beta" for TalkBack; the pill itself is hidden from it.
+    val spoken = if (beta) betaDescription(label) else null
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(16.dp))
             .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp))
             .background(MaterialTheme.extra.card)
             .clickable(onClick = onClick)
+            .then(if (spoken != null) Modifier.semantics { contentDescription = spoken } else Modifier)
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
@@ -468,7 +477,13 @@ private fun QuickTile(icon: ImageVector, label: String, modifier: Modifier, lock
                 )
             }
         }
-        Text(label, style = MaterialTheme.typography.titleSmall)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(label, style = MaterialTheme.typography.titleSmall)
+            if (beta) {
+                Spacer(Modifier.width(6.dp))
+                BetaBadge(color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
     }
 }
 
