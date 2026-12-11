@@ -1,7 +1,8 @@
 // Selection assist in the page (content/assist.ts) on a real textarea: what is sent and when, the
 // Premium gate, the tabs, apply / Undo, and how the popup closes. SELECTION-ASSIST.md §1, §3.6, §5.
 import { afterEach, describe, expect, it } from "vitest";
-import type { WorkerRequest, WorkerResult } from "../../../src/bg/wire";
+import { IDEMPOTENCY_KEY, type WorkerRequest, type WorkerResult } from "../../../src/bg/wire";
+import { AI_RETRY_MS } from "../../../src/core/retry";
 import { MAX_SELECTION_CHARS } from "../../../src/core/selection";
 import { assistOn, flush, trusted, type Answer } from "../helpers/assist";
 
@@ -170,7 +171,7 @@ describe("Fix, the tools, apply and Undo", () => {
   it("Fix runs when the popup opens: the selection's offsets, the cards, Accept all, the range follows, Undo puts it back", async () => {
     const h = setup();
     await openOn(h);
-    expect(sent(h)).toEqual([{ action: "check", text: TEXT, selection: SEL }]);
+    expect(sent(h)).toEqual([{ action: "check", text: TEXT, selection: SEL, key: expect.any(String) }]);
     const fix = h.view().popup!.fix;
     expect(fix.cards.map((c) => `${c.original}→${c.replacement}`)).toEqual(["has→have", "a→an"]);
     h.assist.actions.acceptAll(trusted);
@@ -208,7 +209,7 @@ describe("Fix, the tools, apply and Undo", () => {
     expect(h.view().popup!.tools.translate.pick).toBe("tibetan"); // English text → Tibetan by default
     h.assist.actions.run("translate", "tibetan", false, trusted);
     await flush();
-    expect(sent(h).at(-1)).toEqual({ action: "translate", text: "i have an apple.", target: "tibetan" });
+    expect(sent(h).at(-1)).toEqual({ action: "translate", text: "i have an apple.", target: "tibetan", key: expect.any(String) });
     expect(h.view().popup!.tools.translate.versions).toEqual(["[tibetan] i have an apple."]);
     h.assist.actions.use("translate", trusted);
     await flush(12);
@@ -232,7 +233,7 @@ describe("Fix, the tools, apply and Undo", () => {
     h.assist.actions.setTab("humanize");
     h.assist.actions.run("humanize", "natural", false, trusted);
     await flush();
-    expect(sent(h).at(-1)).toEqual({ action: "humanize", text: "has a apple", voice: "natural" });
+    expect(sent(h).at(-1)).toEqual({ action: "humanize", text: "has a apple", voice: "natural", key: expect.any(String) });
     expect(h.view().popup!.tools.humanize.versions).toEqual(["Human: has a apple"]);
     h.assist.actions.use("humanize", trusted);
     await flush(12);
@@ -248,9 +249,24 @@ describe("Fix, the tools, apply and Undo", () => {
     h.assist.actions.run("rewrite", "formal", true, trusted);
     await flush();
     expect(sent(h).filter((r) => r.action === "rewrite")).toEqual([
-      { action: "rewrite", text: "i has a apple.", tone: "formal", fresh: false },
-      { action: "rewrite", text: "i has a apple.", tone: "formal", fresh: true },
+      { action: "rewrite", text: "i has a apple.", tone: "formal", fresh: false, key: expect.any(String) },
+      { action: "rewrite", text: "i has a apple.", tone: "formal", fresh: true, key: expect.any(String) },
     ]);
+  });
+
+  it("a tool that hits a hiccup is asked once more with the same key; a second one says which kind it was", async () => {
+    let n = 0;
+    const h = setup(premiumWorker({ translate: () => (++n === 1 ? { ok: false, error: { kind: "server", status: 503 } } : { ok: false, error: { kind: "network" } }) }));
+    await openOn(h);
+    h.assist.actions.setTab("translate");
+    h.assist.actions.run("translate", "tibetan", false, trusted);
+    await new Promise((r) => setTimeout(r, AI_RETRY_MS + 100));
+    await flush();
+    const asked = sent(h).filter((r) => r.action === "translate") as { key?: string }[];
+    expect(asked).toHaveLength(2);
+    expect(asked[1]).toEqual(asked[0]);
+    expect(asked[0]!.key).toMatch(IDEMPOTENCY_KEY);
+    expect(h.view().popup!.tools.translate.error).toBe("Couldn't reach Yigly. Check your connection and try again.");
   });
 
   it("switching tabs never re-asks and keeps results", async () => {
@@ -284,7 +300,7 @@ describe("the text changes while the popup is open (§5.3)", () => {
     h.assist.actions.recheck(trusted);
     await flush();
     expect(sent(h).filter((r) => r.action === "check")).toHaveLength(2);
-    expect(sent(h).at(-1)).toEqual({ action: "check", text: TEXT.replace("apple", "apples"), selection: { start: 11, end: 26 } });
+    expect(sent(h).at(-1)).toEqual({ action: "check", text: TEXT.replace("apple", "apples"), selection: { start: 11, end: 26 }, key: expect.any(String) });
     expect(h.view().popup!.stale).toBe(false);
   });
 

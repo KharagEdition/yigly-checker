@@ -18,6 +18,7 @@ import type { Card } from "../core/types";
 import { defaultTarget, emptyTool, type ToolState } from "../overlay/Tools";
 import { num, t } from "../i18n";
 import { fairUsePauseText } from "../core/fair-use";
+import { hiccupText, withOneRetry } from "../core/retry";
 import type { Settings } from "../settings";
 import type { Ask } from "../ui/ask";
 
@@ -381,6 +382,9 @@ export class SelectionAssist {
     if (e.kind === "fair_use") return { message: fairUsePauseText(e), retry: false, planLimit: false };
     if (e.kind === "plan_limit") return { message: e.message ?? t("error.other"), retry: false, planLimit: true };
     if (e.kind === "rate_limited") return { message: e.message ?? t("error.rateLimited"), retry: false, planLimit: false };
+    // A hiccup is shown only once its one repeat failed too (core/retry.ts): say which kind it was.
+    const hiccup = hiccupText(e);
+    if (hiccup) return { message: hiccup, retry: true, planLimit: false };
     if (e.kind === "network") return { message: t("error.network"), retry: true, planLimit: false };
     if (e.kind === "server") return { message: e.message ?? t("error.other"), retry: true, planLimit: false };
     if (e.code === "VALIDATION_ERROR") return { message: t("assist.selectAgain"), retry: false, planLimit: false };
@@ -405,7 +409,10 @@ export class SelectionAssist {
     const ticket = this.tabs.begin("fix");
     this.fix = null;
     this.host.schedule();
-    const res = await this.host.ask<CheckReply>({ action: "check", text: win.part, selection: win.selection });
+    // Asked once more, with the same key, after a hiccup (core/retry.ts); not when the user left this selection.
+    const res = await withOneRetry((key) => this.host.ask<CheckReply>({ action: "check", text: win.part, selection: win.selection, key }), {
+      goOn: () => this.tabs.current(ticket) && this.popupField()?.el === f.el,
+    });
     this.finishFix(f, ticket, req, win, session, res);
   }
 
@@ -515,12 +522,16 @@ export class SelectionAssist {
     this.tabs.setRange(range);
     const ticket = this.tabs.begin(tab, { pick, base });
     this.host.schedule();
-    const res =
-      tab === "rewrite"
-        ? await this.host.ask<Versions>({ action: "rewrite", text: base, tone: pick as Tone, fresh })
-        : tab === "translate"
-          ? await this.host.ask<Versions>({ action: "translate", text: base, target: pick })
-          : await this.host.ask<Versions>({ action: "humanize", text: base, voice: pick as Voice });
+    // Asked once more, with the same key, after a hiccup (core/retry.ts); not when the answer is no longer wanted.
+    const res = await withOneRetry(
+      (key) =>
+        tab === "rewrite"
+          ? this.host.ask<Versions>({ action: "rewrite", text: base, tone: pick as Tone, fresh, key })
+          : tab === "translate"
+            ? this.host.ask<Versions>({ action: "translate", text: base, target: pick, key })
+            : this.host.ask<Versions>({ action: "humanize", text: base, voice: pick as Voice, key }),
+      { goOn: () => this.tabs.current(ticket) && this.popupField()?.el === f.el },
+    );
     if (!this.tabs.current(ticket) || this.popupField()?.el !== f.el) return; // stale: dropped (rule 6)
     if (!res.ok) {
       const why = this.failure(res.error);

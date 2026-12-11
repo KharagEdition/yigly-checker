@@ -22,6 +22,10 @@ import { firestoreDb } from '../config/firebase';
 import { periodKey, periodResetAt, type Plan, type PlanLimits } from '../domain/plans';
 import { fairUseStatus, hourKey, staleHourKeys, type HourlyWords } from '../domain/fair-use';
 import type { LangCounts, LangSplit } from '../domain/allowance';
+import { withTransactionTimeout } from '../utils/database';
+
+/** How long the check-and-charge transaction may take before the request goes on without it. */
+export const RESERVE_TIMEOUT_MS = 4000;
 
 const WORD_USAGE_COLLECTION = 'user_word_usage';
 
@@ -155,7 +159,9 @@ export const wordUsageRepository = {
     const month = periodKey('month', now);
     const hour = hourKey(now);
     const ref = firestoreDb.collection(WORD_USAGE_COLLECTION).doc(uid);
-    return firestoreDb.runTransaction(async (tx) => {
+    // Time limit (timeout plan Step 1): a stuck transaction used to hold the request with no end,
+    // eating the AI's time. On timeout the middleware lets the request through (fails open).
+    return withTransactionTimeout(() => firestoreDb.runTransaction(async (tx) => {
       const counts = countsFrom((await tx.get(ref)).data(), day, month);
       const refused = refuse(counts);
       if (refused !== null) return { refused };
@@ -163,7 +169,7 @@ export const wordUsageRepository = {
         tx.set(ref, incrementFields(words, day, month, hour, extra, now, staleHourKeys(counts.hours, now), split), { merge: true });
       }
       return { reservation: { uid, words, extra, day, month, hour, ...(split ? { split } : {}) }, counts };
-    });
+    }), { timeoutMs: RESERVE_TIMEOUT_MS, operation: 'word usage reserve' });
   },
 
   /** Give back a reservation's words (the request failed). */

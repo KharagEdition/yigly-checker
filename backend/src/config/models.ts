@@ -125,7 +125,9 @@ export const MODEL_REGISTRY: Record<string, ModelInfo> = {
     speed: 9,
     costEfficiency: 9,
     // Several fp8 hosts: this is the last line of defence, so availability beats cache hits.
-    openrouter: { providerOrder: ['deepinfra/fp8', 'novita/fp8', 'siliconflow/fp8'] },
+    // Novita was dropped 2026-12-10: it no longer serves this model, so its turn only cost time
+    // (docs/ai-models/LATENCY-AND-TRANSLATION-2026-12.md §3.3).
+    openrouter: { providerOrder: ['deepinfra/fp8', 'siliconflow/fp8'] },
   },
 
   // ── Tibetan model chain (benchmark tib-2026-10-27, docs/ai-models/TIBETAN-GRAMMAR-ENGINE.md) ──
@@ -139,7 +141,8 @@ export const MODEL_REGISTRY: Record<string, ModelInfo> = {
     capability: 8,
     speed: 9,
     costEfficiency: 9,
-    openrouter: { providerOrder: ['deepinfra/fp8', 'novita/fp8'] },
+    // DeepInfra only: Novita no longer serves this model (dropped 2026-12-10, latency doc §3.3).
+    openrouter: { providerOrder: ['deepinfra/fp8'] },
   },
   /** Tibetan fallback after the DeepSeek models. Cheap, slower; 76.4 combined, never failed on grammar. */
   'tencent/hy3': {

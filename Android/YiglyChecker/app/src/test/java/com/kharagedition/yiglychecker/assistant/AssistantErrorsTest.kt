@@ -12,12 +12,19 @@ class AssistantErrorsTest {
     fun theAppsOwnMessagesMapToResources() {
         assertEquals(R.string.a_err_network, AssistantErrors.resourceFor(AssistantErrors.NETWORK))
         assertEquals(R.string.a_err_server, AssistantErrors.resourceFor(AssistantErrors.SERVER_UNREACHABLE))
-        assertEquals(R.string.a_err_timeout, AssistantErrors.resourceFor(AssistantErrors.TIMEOUT))
+        assertEquals(R.string.a_err_ai_slow, AssistantErrors.resourceFor(AssistantErrors.AI_SLOW))
         assertEquals(R.string.a_err_sign_in, AssistantErrors.resourceFor(AssistantErrors.SIGN_IN))
         assertEquals(R.string.a_err_generic, AssistantErrors.resourceFor(AssistantErrors.GENERIC))
         assertEquals(R.string.a_err_generic, AssistantErrors.resourceFor("Unknown error occurred"))
         assertEquals(R.string.a_err_generic, AssistantErrors.resourceFor(null))
         assertEquals(R.string.a_err_generic, AssistantErrors.resourceFor(""))
+    }
+
+    /** Timeout step 1: the two failure kinds have their own wording. */
+    @Test
+    fun theTwoFailureKindsHaveTheAgreedEnglishText() {
+        assertEquals("Couldn't reach Yigly. Check your connection and try again.", AssistantErrors.NETWORK)
+        assertEquals("The AI was slow to answer. Please try again.", AssistantErrors.AI_SLOW)
     }
 
     @Test

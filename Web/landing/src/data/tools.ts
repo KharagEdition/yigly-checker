@@ -8,7 +8,8 @@ import type { MessageKey } from "@/lib/i18n";
 /** Which live widget the page embeds (free try, no sign-in) — or none. */
 export type ToolWidget =
   | { kind: "grammar"; placeholder: string; sample: string }
-  | { kind: "translate"; source: "en" | "bo"; target: "en" | "bo"; placeholder: string; sample: string }
+  // source / target: a language value the API accepts ("en", "bo", or a code from src/lib/languages.ts).
+  | { kind: "translate"; source: string; target: string; placeholder: string; sample: string }
   | { kind: "tone"; tone: "formal" | "standard" | "simple"; actionLabel: MessageKey; placeholder: string; sample: string }
   | { kind: "none" };
 
@@ -22,6 +23,15 @@ export interface ToolExample {
   before: string;
   after: string;
   tibetan?: boolean;
+}
+
+/** One everyday phrase in both languages of a translator page. */
+export interface ToolPhrase {
+  meaning: string;
+  from: string;
+  to: string;
+  fromTibetan?: boolean;
+  toTibetan?: boolean;
 }
 
 export interface ToolPage {
@@ -40,6 +50,7 @@ export interface ToolPage {
   highlights: { title: string; text: string }[];
   steps: string[];
   examples?: ToolExample[];
+  phrases?: ToolPhrase[];
   faqs: FaqItem[];
   related: string[];
 }
@@ -352,6 +363,135 @@ export const TOOLS: ToolPage[] = [
       { question: "Is Yigly Checker affiliated with Grammarly?", answer: "No. Yigly Checker is made by Kharag Edition and is not affiliated with Grammarly." },
     ],
     related: ["tibetan-grammar-checker", "tibetan-grammar-app", "tibetan-humanizer"],
+  },
+  {
+    slug: "english-grammar-checker",
+    name: "English Grammar Checker",
+    metaTitle: "Free English Grammar Checker Online",
+    metaDescription:
+      "Check English grammar, spelling and punctuation online for free. See each mistake with a short reason and copy the corrected text. No sign-in.",
+    h1: "Free English grammar checker",
+    intro:
+      "Paste English text and Yigly Checker finds grammar, spelling and punctuation mistakes, explains each one in a few words, and gives you the corrected text. No sign-in needed for a quick check.",
+    widget: {
+      kind: "grammar",
+      placeholder: "Type or paste English text…",
+      sample: "She go to school every day and dont like to do homeworks.",
+    },
+    highlights: [
+      { title: "Grammar", text: "Subject and verb agreement, tenses, articles and prepositions." },
+      { title: "Spelling and punctuation", text: "Typos, missing apostrophes and commas, doubled words." },
+      { title: "A reason for every fix", text: "Each correction shows what changed and why, so you learn as you go." },
+      { title: "Tibetan too", text: "The same checker works for Tibetan, which most grammar checkers do not support." },
+    ],
+    steps: [
+      "Type or paste your English text.",
+      "Press Check.",
+      "Review each correction and its reason, then copy the fixed text.",
+    ],
+    examples: [
+      { label: "Agreement", before: "She go to school every day.", after: "She goes to school every day." },
+      { label: "Apostrophe", before: "I dont know.", after: "I don't know." },
+    ],
+    faqs: [
+      { question: "Is the English grammar checker free?", answer: "Yes. You can run a few short checks a day on this page without signing in, and the Free plan gives you a daily allowance in the full editor and the Android app." },
+      { question: "How long can my text be?", answer: "The free check on this page takes up to 300 characters. Sign in to check longer text in the web editor." },
+      { question: "Is it always right?", answer: "No grammar checker is perfect. Treat each suggestion as advice and accept only the ones you agree with." },
+      { question: "Does it work for people learning English?", answer: "Yes. Every correction comes with a short reason, which helps when English is your second language." },
+    ],
+    related: ["ai-rewriter", "ai-tone-changer", "tibetan-grammar-checker", "english-to-tibetan-translation"],
+  },
+  {
+    slug: "ai-rewriter",
+    name: "AI Rewriter",
+    metaTitle: "AI Rewriter – Rewrite Sentences Free",
+    metaDescription:
+      "Rewrite a sentence or paragraph in clear, natural wording with a free AI rewriter. Get two versions that keep your meaning. No sign-in needed.",
+    h1: "AI rewriter for sentences and paragraphs",
+    intro:
+      "Paste a sentence or a short paragraph and get two rewritten versions in clear, natural wording. Your meaning and your facts stay the same.",
+    widget: {
+      kind: "tone",
+      tone: "standard",
+      actionLabel: "editor.rewrite",
+      placeholder: "Paste a sentence or paragraph to rewrite…",
+      sample: "Due to the fact that the meeting was moved, we was not able to finish the report in time.",
+    },
+    highlights: [
+      { title: "Clear, natural wording", text: "Awkward or wordy sentences come back easier to read." },
+      { title: "Two versions", text: "Pick the one that sounds like you." },
+      { title: "Keeps your meaning", text: "Names, numbers and claims stay as you wrote them." },
+      { title: "More styles in the editor", text: "Formal, simple, friendly, academic, shorter, longer and more." },
+    ],
+    steps: ["Paste your text.", "Press Rewrite.", "Pick a version and copy it."],
+    faqs: [
+      { question: "Is the AI rewriter free?", answer: "Yes, for short texts here without signing in, and with a daily allowance on the Free plan." },
+      { question: "Will it change what I mean?", answer: "It is designed to keep your meaning and facts. Always read the rewrite before you use it." },
+      { question: "Which languages does it rewrite?", answer: "English and Tibetan. The rewrite stays in the language you wrote in." },
+    ],
+    related: ["ai-tone-changer", "ai-humanizer", "english-grammar-checker", "tibetan-paraphrasing-tool"],
+  },
+  {
+    slug: "ai-tone-changer",
+    name: "AI Tone Changer",
+    metaTitle: "AI Tone Changer – Make Text Formal",
+    metaDescription:
+      "Change the tone of your writing with AI. Make a message formal and polite here for free, or pick friendly, simple, academic and more in the editor.",
+    h1: "AI tone changer",
+    intro:
+      "The same message can sound rude or respectful depending on its tone. Paste yours and get two formal, polite versions. The editor has more tones: friendly, simple, academic, shorter, longer and funny.",
+    widget: {
+      kind: "tone",
+      tone: "formal",
+      actionLabel: "editor.rewrite",
+      placeholder: "Paste a message to make formal…",
+      sample: "hey, send me the file today, i need it asap",
+    },
+    highlights: [
+      { title: "Formal and polite", text: "Turns a blunt message into one you can send to a teacher, a client or an office." },
+      { title: "Two versions", text: "Choose the one that fits the person you are writing to." },
+      { title: "More tones in the editor", text: "Friendly, simple, standard, academic, shorter, longer and funny." },
+      { title: "Tibetan honorifics", text: "For Tibetan, the formal tone uses the respectful honorific (ཞེ་ས) register." },
+    ],
+    steps: ["Paste your message.", "Press Rewrite.", "Pick a version and copy it."],
+    faqs: [
+      { question: "Which tones can I choose?", answer: "This page makes text formal. In the editor you can choose formal, simple, standard, friendly, academic, shorter, longer or funny." },
+      { question: "Is the tone changer free?", answer: "Yes, for short texts here without signing in, and with a daily allowance on the Free plan." },
+      { question: "Does it work in Tibetan?", answer: "Yes. A formal Tibetan rewrite uses honorific words for the person you address." },
+    ],
+    related: ["ai-rewriter", "tibetan-honorific-converter", "ai-humanizer", "english-grammar-checker"],
+  },
+  {
+    slug: "ai-humanizer",
+    name: "AI Humanizer",
+    metaTitle: "AI Humanizer – Make AI Text Sound Human",
+    metaDescription:
+      "Rewrite AI-written text so it reads like a person wrote it. Removes stock AI phrases, keeps your facts, and follows a voice you choose. Premium.",
+    h1: "AI humanizer: make AI text sound like you",
+    intro:
+      "Text from an AI chatbot is easy to spot: the same stock phrases, the same rhythm, too many big words. The Humanizer rewrites it in plain, varied sentences, in a voice you choose, and leaves your facts alone.",
+    widget: { kind: "none" },
+    premium: true,
+    highlights: [
+      { title: "Cuts stock AI phrases", text: "Phrases such as “in today's fast-paced world” and “plays a pivotal role” are replaced with plain words." },
+      { title: "A voice you choose", text: "Natural, Scholar, Storyteller or Concise." },
+      { title: "My voice", text: "Paste a few sentences you wrote, and the rewrite follows their style." },
+      { title: "Keeps your facts", text: "Names, numbers and claims stay as you wrote them." },
+    ],
+    steps: ["Open the editor and choose Humanize.", "Pick a voice (or paste a sample for My voice).", "Press Humanize and copy the result."],
+    examples: [
+      {
+        label: "Natural voice",
+        before: "In today's fast-paced world, learning a language plays a pivotal role in personal growth. Moreover, it allows us to delve into a rich tapestry of cultures.",
+        after: "Learning a language is a big part of growing as a person these days. It also lets you get to know different cultures better.",
+      },
+    ],
+    faqs: [
+      { question: "Is the AI humanizer free?", answer: "The Humanizer is part of the Premium plan. Grammar checks, tone changes and translation are available on the Free plan." },
+      { question: "Does it promise to pass AI detectors?", answer: "No. It makes text read naturally; it does not promise any result from an AI detector, and you should follow the rules of your school or workplace about AI use." },
+      { question: "Which languages does it work in?", answer: "English and Tibetan. The rewrite stays in the language of your text." },
+    ],
+    related: ["ai-rewriter", "ai-tone-changer", "tibetan-humanizer", "english-grammar-checker"],
   },
 ];
 

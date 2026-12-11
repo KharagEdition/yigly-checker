@@ -28,7 +28,7 @@ class ReplyRequestTest {
     @Test
     fun `the body has text, mood, language auto and three variations, and leaves out a blank intent and fresh`() = runTest {
         val sent = slot<ReplyRequest>()
-        coEvery { api.reply(capture(sent)) } returns
+        coEvery { api.reply(capture(sent), any()) } returns
             Response.success(ApiResponse(success = true, data = ReplyResponse(mood = "neutral", replies = listOf("Sure"))))
 
         assertTrue(repo.reply("Can you come?", "neutral", "  ") is ApiResult.Success)
@@ -44,7 +44,7 @@ class ReplyRequestTest {
     @Test
     fun `intent and fresh are sent when given`() = runTest {
         val sent = slot<ReplyRequest>()
-        coEvery { api.reply(capture(sent)) } returns
+        coEvery { api.reply(capture(sent), any()) } returns
             Response.success(ApiResponse(success = true, data = ReplyResponse()))
 
         repo.reply("Can you come?", "decline", " I am away ", fresh = true)
@@ -66,7 +66,7 @@ class ReplyRequestTest {
     @Test
     fun `a 422 LANGUAGE_NOT_AVAILABLE keeps its code and details`() = runTest {
         val error = """{"success":false,"error":{"code":"LANGUAGE_NOT_AVAILABLE","message":"Reply in Tibetan is coming soon.","details":{"language":"bo"}}}"""
-        coEvery { api.reply(any()) } returns Response.error(422, error.toResponseBody("application/json".toMediaType()))
+        coEvery { api.reply(any(), any()) } returns Response.error(422, error.toResponseBody("application/json".toMediaType()))
 
         val result = repo.reply("ཀ་ཁ", "respectful", null) as ApiResult.Error
         assertEquals(422, result.code)

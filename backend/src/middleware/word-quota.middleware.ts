@@ -54,6 +54,8 @@ import { newPlansEnabled } from '../config/new-plans';
 import { AppError } from './error.middleware';
 import logger from '../utils/logger';
 import { requestTimings } from '../analytics/request-timings';
+import { createHash } from 'crypto';
+import { chargeRecord, idempotencyKeyOf, IDEMPOTENCY_HEADER } from '../utils/idempotency';
 
 export type WordTask = 'grammar' | 'tone' | 'humanize' | 'translation' | 'content' | 'reply' | 'assist';
 
@@ -342,6 +344,11 @@ export interface WordQuotaOptions {
  * Whether the new plans' allowance applies to this user: the switch is on, the user is not an
  * unlimited admin or owner, and no admin-set word limit (user override or group) applies.
  */
+/** Hash of the task and the request body, so an Idempotency-Key only matches the same request. */
+export function bodyFingerprint(task: string, body: unknown): string {
+  return createHash('sha256').update(task).update('\u0000').update(JSON.stringify(body ?? null)).digest('base64url').slice(0, 22);
+}
+
 export function usesAllowance(access: ResolvedAccess): boolean {
   return newPlansEnabled() && access.source !== 'role' && access.wordsOverridden !== true;
 }
@@ -351,6 +358,18 @@ export function wordQuota(task: WordTask, options: WordQuotaOptions = {}) {
     const uid = req.user?.uid;
     if (!uid) return next();
 
+    // A silent retry of an action already charged (same Idempotency-Key, same body, within 2 min)
+    // is not charged again. The key is bound to the body, so a changed request is charged, and it is
+    // used up here, so one charge covers at most one repeat (utils/idempotency.ts).
+    const key = idempotencyKeyOf(req.headers?.[IDEMPOTENCY_HEADER]);
+    const chargeId = key ? `${key}:${bodyFingerprint(task, req.body)}` : null;
+    if (chargeId && chargeRecord.seen(uid, chargeId)) {
+      chargeRecord.refunded(uid, chargeId);
+      logger.info('Repeat of a charged request, not charged again', { request_id: req.id, uid, task });
+      req.chargedWords = 0;
+      return next();
+    }
+
     const { text, words, split } = wordsForRequest(task, req.body ?? {});
     let allowance: { config: AllowanceConfig; split: LangSplit } | undefined;
     // With the switch on, a request that fails open before its plan is known is still counted per language.
@@ -358,6 +377,7 @@ export function wordQuota(task: WordTask, options: WordQuotaOptions = {}) {
     const isExtra = (EXTRA_TASKS as readonly string[]).includes(task);
     const rulesAnswerOk = options.rulesAnswer === true && task === 'grammar' && acceptsRulesAnswer(req.body ?? {});
     let reservation: WordReservation | undefined;
+    let chargeAfter = true;
     const quotaStart = Date.now();
 
     try {
@@ -400,9 +420,12 @@ export function wordQuota(task: WordTask, options: WordQuotaOptions = {}) {
         return next(error);
       }
       reservation = result.reservation;
+      if (chargeId && reservation.words > 0) chargeRecord.charged(uid, chargeId);
     } catch (err) {
       logger.error('Failed to check word limit, allowing request', { request_id: req.id, uid, task, err: (err as Error).message });
       if (!reservation && newPlansEnabled()) chargeSplit = true;
+      // The transaction timed out but may still commit and charge: don't charge a second time after.
+      if ((err as { code?: unknown }).code === 'DATABASE_TIMEOUT') chargeAfter = false;
     }
     // How long the check took (plan lookup + transaction): one stage of the request's latency.
     requestTimings.quota(req.id, Date.now() - quotaStart);
@@ -415,6 +438,7 @@ export function wordQuota(task: WordTask, options: WordQuotaOptions = {}) {
       if (reservation) {
         // Already charged by reserve(); a failed request gets its words back.
         if (failed) {
+          if (chargeId) chargeRecord.refunded(uid, chargeId);
           wordUsageRepository.release(reservation).catch((err) =>
             logger.error('Failed to refund word usage', { request_id: req.id, uid, words, err: (err as Error).message }),
           );
@@ -422,7 +446,7 @@ export function wordQuota(task: WordTask, options: WordQuotaOptions = {}) {
         return;
       }
       // The check failed open (no reservation): charge successful work afterwards, as before.
-      if (!failed) {
+      if (!failed && chargeAfter) {
         (chargeSplit
           ? wordUsageRepository.add(uid, words, new Date(), isExtra, split)
           : wordUsageRepository.add(uid, words, new Date(), isExtra)

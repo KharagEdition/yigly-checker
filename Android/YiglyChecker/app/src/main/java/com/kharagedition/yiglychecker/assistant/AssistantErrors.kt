@@ -11,10 +11,15 @@ import com.kharagedition.yiglychecker.R
  * tests read it); the assistant screens show the resource in the app's language instead.
  */
 object AssistantErrors {
-    const val NETWORK = "Can't reach Yigly. Check your internet connection and try again."
+    /**
+     * No answer from Yigly at all (no connection, dropped connection, the app's time limit), after
+     * the one silent repeat ([com.kharagedition.yiglychecker.data.remote.AiCallRetry]) failed too.
+     */
+    const val NETWORK = "Couldn't reach Yigly. Check your connection and try again."
     /** The phone is online, so the problem is on our side: don't tell the user to check their internet. */
     const val SERVER_UNREACHABLE = "Can't reach Yigly right now. Try again in a moment."
-    const val TIMEOUT = "Yigly took too long to answer. Try again."
+    /** The server answered 502/503/504 or an AI_* error, twice: the AI was slow or failing. */
+    const val AI_SLOW = "The AI was slow to answer. Please try again."
     const val SIGN_IN = "Sign in to Yigly Checker to use this."
     const val GENERIC = "Something went wrong. Try again."
 
@@ -27,7 +32,7 @@ object AssistantErrors {
         message.isNullOrBlank() -> R.string.a_err_generic
         message == NETWORK -> R.string.a_err_network
         message == SERVER_UNREACHABLE -> R.string.a_err_server
-        message == TIMEOUT -> R.string.a_err_timeout
+        message == AI_SLOW -> R.string.a_err_ai_slow
         message == SIGN_IN -> R.string.a_err_sign_in
         message in generic -> R.string.a_err_generic
         else -> null

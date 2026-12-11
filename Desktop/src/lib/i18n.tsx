@@ -265,6 +265,8 @@ const en = {
   // Sentences from the core (src-tauri/src) and the server, by meaning (see coreText)
   "core.failed": "Something went wrong. Try again.",
   "core.offline": "Can't reach Yigly. Check your connection.",
+  "core.noConnection": "Couldn't reach Yigly. Check your connection and try again.",
+  "core.aiSlow": "The AI was slow to answer. Please try again.",
   "core.badAnswer": "Unexpected answer from Yigly.",
   "core.signInUse": "Sign in to Yigly to use this.",
   "core.signInCheck": "Sign in to Yigly to check your writing.",
@@ -545,6 +547,8 @@ const bo: Record<MessageKey, string> = {
 
   "core.failed": "ནོར་འཁྲུལ་ཞིག་བྱུང་། ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།",
   "core.offline": "Yigly ལ་འབྲེལ་བ་བྱེད་མ་ཐུབ། དྲ་རྒྱའི་འབྲེལ་མཐུད་ལ་བརྟག",
+  "core.noConnection": "ཡིག་ལེགས་ལ་འབྲེལ་བ་བྱེད་མ་ཐུབ། དྲ་རྒྱའི་འབྲེལ་མཐུད་ལ་ལྟ་རྟོག་བྱས་ནས་ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།",
+  "core.aiSlow": "AI ཡིས་ལན་འདེབས་བྱེད་པར་ཡུན་རིང་འགོར་སོང་། ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།",
   "core.badAnswer": "Yigly ནས་ལན་མི་འགྲིག་པ་ཞིག་འབྱོར།",
   "core.signInUse": "འདི་བེད་སྤྱོད་པར་ Yigly ལ་ནང་འཛུལ་གནང་།",
   "core.signInCheck": "ཡི་གེ་ཞིབ་བཤེར་བྱེད་པར་ Yigly ལ་ནང་འཛུལ་གནང་།",
@@ -686,6 +690,8 @@ const CORE_EXACT: Record<string, MessageKey> = {
   "The app's undo is not available here.": "core.appUndoMissing",
   "The app didn't accept the change.": "core.appRefused",
   "Request failed. Please try again.": "core.requestFailed",
+  "Couldn't reach Yigly. Check your connection and try again.": "core.noConnection",
+  "The AI was slow to answer. Please try again.": "core.aiSlow",
 };
 
 /** Sentences with a number or a detail in them. */
@@ -703,6 +709,11 @@ const CODE_KEYS: Record<string, MessageKey> = {
   UNINTELLIGIBLE_INPUT: "core.unintelligible",
   SIGNED_OUT: "core.signInUse",
   PREMIUM_REQUIRED: "core.premium",
+  // The core shows these only once its one repeat failed too (api.rs `after_retry`).
+  AI_TIMEOUT: "core.aiSlow",
+  AI_UNAVAILABLE: "core.aiSlow",
+  AI_PROVIDER_ERROR: "core.aiSlow",
+  AI_INVALID_RESPONSE: "core.aiSlow",
 };
 
 /**

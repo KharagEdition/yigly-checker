@@ -1,6 +1,6 @@
 [package]
 name = "yigly-desktop"
-version = "0.1.0"
+version = "0.1.1"
 description = "Yigly Desktop: the Yigly grammar assistant in every app"
 authors = ["Kharag Edition"]
 edition = "2021"

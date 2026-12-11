@@ -22,19 +22,25 @@ export async function withDbTimeout<T>(
 ): Promise<T> {
   const { timeoutMs = 5000, operation = 'database' } = options;
 
-  return Promise.race([
-    promise,
-    new Promise<never>((_, reject) =>
-      setTimeout(
-        () => reject(new AppError(
-          'DATABASE_TIMEOUT',
-          `${operation} operation timed out after ${timeoutMs}ms`,
-          504
-        )),
-        timeoutMs
-      )
-    ),
-  ]);
+  let timer: NodeJS.Timeout | undefined;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(
+          () => reject(new AppError(
+            'DATABASE_TIMEOUT',
+            `${operation} operation timed out after ${timeoutMs}ms`,
+            504
+          )),
+          timeoutMs
+        );
+      }),
+    ]);
+  } finally {
+    // Now on every AI request's path (word usage reserve): don't leave a live timer behind each one.
+    clearTimeout(timer);
+  }
 }
 
 /**

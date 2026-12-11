@@ -15,6 +15,22 @@ import { userFields } from '../analytics/user-context';
 import { requestMeta } from '../analytics/request-meta';
 import { eventContextFields } from '../safety/request-context';
 import { requestTimings } from '../analytics/request-timings';
+import { detectLanguage } from '../utils/language.detector';
+
+/** Status recorded for a request the client gave up on before the answer was sent (nginx's 499). */
+export const CLIENT_CLOSED = 499;
+
+/**
+ * Length bucket of the input, the same steps as the AI time budget (utils/ai.error.ts), so latency
+ * can be read per action × language × length.
+ */
+export function lengthBucket(chars: number | null): string | null {
+  if (chars === null) return null;
+  if (chars <= 100) return 'short';
+  if (chars <= 500) return 'medium';
+  if (chars <= 1500) return 'long';
+  return 'xlong';
+}
 
 const TRACKED = /^\/v1\/(grammar|tone|translation|humanize|content|reply|assist|try)(\/|$)/;
 
@@ -100,7 +116,13 @@ export function apiRequestEvents(req: Request, res: Response, next: NextFunction
     return json(body);
   };
 
-  res.on('finish', () => {
+  // Once per request: on 'finish', or on 'close' without 'finish' when the client gave up first (a
+  // timeout on the phone). Those used to leave no record, so the slow requests were the ones missing.
+  let recorded = false;
+  const record = (abandoned: boolean): void => {
+    if (recorded) return;
+    recorded = true;
+    const status = abandoned ? CLIENT_CLOSED : res.statusCode;
     // Measured now, when the response is done: not after the user lookup below, which would add its time.
     const finishedAt = Date.now();
     // Taken even when analytics is off, so the timing note never outlives the request.
@@ -117,7 +139,7 @@ export function apiRequestEvents(req: Request, res: Response, next: NextFunction
       voice: str(body.voice),
     };
 
-    if (req.id && res.statusCode < 400) {
+    if (req.id && status < 400) {
       requestMeta.remember(req.id, { uid: req.user?.uid ?? null, feature: feature(path), model, provider, ...languages });
     }
     if (!analytics.enabled()) return;
@@ -131,8 +153,9 @@ export function apiRequestEvents(req: Request, res: Response, next: NextFunction
         props: {
           feature: feature(path),
           path,
-          status: res.statusCode,
-          ok: res.statusCode < 400 && fallback === null,
+          status,
+          ok: status < 400 && fallback === null,
+          abandoned,
           fallback,
           latency_ms: finishedAt - started,
           // Where that time went (numbers only): analytics/request-timings.ts.
@@ -142,7 +165,10 @@ export function apiRequestEvents(req: Request, res: Response, next: NextFunction
           ai_calls: timings?.ai_calls ?? null,
           after_ai_ms: timings?.after_ai_ms ?? null,
           text_chars: typeof text === 'string' ? text.length : null,
+          length_bucket: lengthBucket(typeof text === 'string' ? text.length : null),
           language: languages.language,
+          // What the text is, not what the client asked ("auto" mostly): a code like 'en' or 'bo'.
+          detected_language: typeof text === 'string' && text.trim() ? detectLanguage(text) : null,
           source_language: languages.sourceLanguage,
           target_language: languages.targetLanguage,
           tone: languages.tone,
@@ -150,14 +176,18 @@ export function apiRequestEvents(req: Request, res: Response, next: NextFunction
           model,
           provider,
           // Refunded when the request failed (word-quota.middleware), so 0 then.
-          words_charged: wordsCharged(req, res),
-          fix_count: fixCountOf(res.statusCode, responseBody),
-          engine: engineOf(path, res.statusCode, responseBody, fallback),
-          cache_hit: cacheHitOf(res.statusCode, responseBody),
+          words_charged: abandoned ? (req.chargedWords ?? null) : wordsCharged(req, res),
+          fix_count: fixCountOf(status, responseBody),
+          engine: engineOf(path, status, responseBody, fallback),
+          cache_hit: cacheHitOf(status, responseBody),
           signed_in: Boolean(req.user?.uid),
         },
       }),
     );
+  };
+  res.on('finish', () => record(false));
+  res.on('close', () => {
+    if (!res.writableFinished) record(true);
   });
   next();
 }

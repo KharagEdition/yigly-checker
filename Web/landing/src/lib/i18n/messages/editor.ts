@@ -73,6 +73,8 @@ const en = {
   "editor.seePlans": "See plans",
   "editor.upgrade": "upgrade",
   "editor.failed": "Something went wrong. Please try again.",
+  "editor.err.network": "Couldn't reach Yigly. Check your connection and try again.",
+  "editor.err.aiSlow": "The AI was slow to answer. Please try again.",
   "editor.textChanged": "Your text changed since this was made. Try again.",
   "editor.copy": "Copy",
   "editor.copied": "Copied",
@@ -351,6 +353,10 @@ const bo: Record<keyof typeof en, string> = {
   "editor.seePlans": "འཆར་གཞི་ལ་ལྟ།",
   "editor.upgrade": "རིམ་སྤོར།",
   "editor.failed": "ནོར་འཁྲུལ་ཞིག་བྱུང་། ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།",
+  // TODO(bo-review): the two failure messages below are an AI draft (2026-12-10); a native speaker
+  // must review them before they are final.
+  "editor.err.network": "ཡིག་ལེགས་ལ་འབྲེལ་བ་བྱེད་མ་ཐུབ། དྲ་རྒྱའི་འབྲེལ་མཐུད་ལ་ལྟ་རྟོག་བྱས་ནས་ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།",
+  "editor.err.aiSlow": "AI ཡིས་ལན་འདེབས་བྱེད་པར་ཡུན་རིང་འགོར་སོང་། ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།",
   "editor.textChanged": "འདི་བཟོས་རྗེས་ཡི་གེ་བསྒྱུར་འདུག ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།",
   "editor.copy": "འདྲ་བཤུས།",
   "editor.copied": "འདྲ་བཤུས་ཟིན།",

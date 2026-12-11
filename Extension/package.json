@@ -1,7 +1,7 @@
 {
   "name": "yigly-extension",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "description": "Yigly Checker browser extension (Chrome, Edge). See docs/extension/BROWSER-EXTENSION-PLAN.md.",
   "scripts": {

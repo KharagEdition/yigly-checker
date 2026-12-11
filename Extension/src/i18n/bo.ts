@@ -114,7 +114,8 @@ export const bo: Partial<Record<MessageKey, string>> = {
   // Feedback form (fb.*, issue.*): left in English on purpose, as on the website, whose
   // feedback.ts says these wait for a native Tibetan translator and must not be machine-translated.
   // t() falls back to English for keys missing here. See PENDING_TRANSLATION in tests/unit/i18n.test.ts.
-  "error.network": "Yigly ལ་འབྲེལ་བ་བྱེད་མ་ཐུབ། དྲ་བ་ལ་བལྟ་ནས་ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།",
+  "error.network": "ཡིག་ལེགས་ལ་འབྲེལ་བ་བྱེད་མ་ཐུབ། དྲ་རྒྱའི་འབྲེལ་མཐུད་ལ་ལྟ་རྟོག་བྱས་ནས་ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།", // new 2026-12-10 (timeout Step 1), native review
+  "error.aiSlow": "AI ཡིས་ལན་འདེབས་བྱེད་པར་ཡུན་རིང་འགོར་སོང་། ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།", // new 2026-12-10 (timeout Step 1), native review
   "error.rateLimited": "ཐེངས་གཅིག་ལ་ཞིབ་བཤེར་མང་དྲགས། ཅུང་ཙམ་སྒུག་ནས་ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།",
   "error.other": "ནོར་འཁྲུལ་ཞིག་བྱུང་། ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།", // web
   "error.fairUsePause": "མི་བཟོས་རིག་ནུས་བེད་སྤྱོད་ཀྱི་ཚད་ལ་སླེབས་ཟིན། ཆུ་ཚོད་ {time} ནས་ཡང་བསྐྱར་བེད་སྤྱོད་ཐུབ།", // new 2026-12-09, native review

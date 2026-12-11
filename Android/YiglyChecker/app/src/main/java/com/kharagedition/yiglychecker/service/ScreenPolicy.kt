@@ -87,4 +87,19 @@ object ScreenPolicy {
         }
         return found
     }
+
+    /** `AccessibilityNodeInfo.recycle()` returns a node to the pool only before Android 13 (API 33); from 33 it does nothing. */
+    fun needsRecycle(sdkInt: Int): Boolean = sdkInt < 33
+
+    /**
+     * Runs [block] with the window [root] (null when there is none), then hands the root back with
+     * [release] on Android versions where that matters ([needsRecycle]), also when [block] throws.
+     * The root must not be kept past [block].
+     */
+    inline fun <N : Any, R> withRoot(root: N?, sdkInt: Int, release: (N) -> Unit, block: (N?) -> R): R =
+        try {
+            block(root)
+        } finally {
+            if (root != null && needsRecycle(sdkInt)) release(root)
+        }
 }

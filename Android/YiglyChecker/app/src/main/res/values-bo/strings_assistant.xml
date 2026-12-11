@@ -107,9 +107,9 @@
     <string name="a_back">རྒྱབ་ལོག</string>
 
     <!-- Hard-coded in Kotlin until 2026-11-30. AI draft, TODO(bo, native review). -->
-    <string name="a_err_network">Yigly ལ་འབྲེལ་བ་བྱེད་མ་ཐུབ། དྲ་རྒྱའི་འབྲེལ་མཐུད་ལ་ལྟོས་ནས་ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།</string>
+    <string name="a_err_network">ཡིག་ལེགས་ལ་འབྲེལ་བ་བྱེད་མ་ཐུབ། དྲ་རྒྱའི་འབྲེལ་མཐུད་ལ་ལྟ་རྟོག་བྱས་ནས་ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།</string>
     <string name="a_err_server">ད་ལྟ་ Yigly ལ་འབྲེལ་བ་བྱེད་མ་ཐུབ། ཏོག་ཙམ་རྗེས་ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།</string>
-    <string name="a_err_timeout">Yigly ཡི་ལན་འབྱོར་བར་ཡུན་རིང་འགོར་སོང་། ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།</string>
+    <string name="a_err_ai_slow">AI ཡིས་ལན་འདེབས་བྱེད་པར་ཡུན་རིང་འགོར་སོང་། ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།</string>
     <string name="a_err_sign_in">འདི་བེད་སྤྱོད་ཆེད་ Yigly Checker ལ་ནང་འཛུལ་གནང་།</string>
     <string name="a_err_generic">ནོར་འཁྲུལ་ཞིག་བྱུང་། ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།</string>
     <string name="a_register_honorific">ཞེ་ས།</string>
