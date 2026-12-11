@@ -233,7 +233,7 @@ final class FeedbackCenter: ObservableObject {
     static func code(for error: Error) -> String {
         switch error as? APIError {
         case .server(let code, _, _, _): return code
-        case .network: return "network"
+        case .network, .unreachable: return "network"
         case .decoding: return "decoding"
         case .notSignedIn: return "not_signed_in"
         case nil: return "unknown"

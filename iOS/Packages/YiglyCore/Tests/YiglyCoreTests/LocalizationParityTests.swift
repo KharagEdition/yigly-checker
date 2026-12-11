@@ -142,7 +142,8 @@ final class LocalizationParityTests: XCTestCase {
             AccountDeletion.unsupportedMessage, AccountDeletion.passwordPrompt,
             SavedDocument.loadErrorMessage(hadDocuments: true), SavedDocument.loadErrorMessage(hadDocuments: false),
             APIError.notSignedIn.errorDescription!, APIError.network("x").errorDescription!,
-            APIError.decoding("x").errorDescription!,
+            APIError.decoding("x").errorDescription!, APIError.unreachable.errorDescription!,
+            AIRetry.networkMessage, AIRetry.aiSlowMessage,
             // The account deletion message with the address goes through the "%@" format key.
             "This account is turned off. Contact %@.",
         ]

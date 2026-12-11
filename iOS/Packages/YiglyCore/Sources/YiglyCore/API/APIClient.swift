@@ -18,6 +18,11 @@ public final class APIClient: @unchecked Sendable {
     private let history: HistoryRecording?
     /// The `X-Request-ID` sent with each AI call (a UUID v4).
     private let makeRequestId: @Sendable () -> String
+    /// The `Idempotency-Key` of each AI action (a UUID v4, random): one per action, the same on
+    /// its silent repeat (`AIRetry`).
+    private let makeIdempotencyKey: @Sendable () -> String
+    /// AI actions: time limit per attempt and the pause before the one repeat.
+    private let retryPolicy: AIRetryPolicy
 
     private let encoder = JSONEncoder()
     private let decoder = JSONDecoder()
@@ -26,15 +31,20 @@ public final class APIClient: @unchecked Sendable {
                 tokens: TokenStoring = APIClient.defaultTokenStore,
                 transport: Transport? = nil,
                 history: HistoryRecording? = HistoryStore.shared,
-                makeRequestId: @escaping @Sendable () -> String = { UUID().uuidString.lowercased() }) {
+                makeRequestId: @escaping @Sendable () -> String = { UUID().uuidString.lowercased() },
+                makeIdempotencyKey: @escaping @Sendable () -> String = { UUID().uuidString.lowercased() },
+                retryPolicy: AIRetryPolicy = .standard) {
         self.baseURL = baseURL
         self.tokens = tokens
         self.history = history
         self.makeRequestId = makeRequestId
+        self.makeIdempotencyKey = makeIdempotencyKey
+        self.retryPolicy = retryPolicy
         if let transport {
             self.transport = transport
         } else {
             let config = URLSessionConfiguration.ephemeral
+            // Every call; AI actions also have their own whole-call limit per attempt (`AIRetry`).
             config.timeoutIntervalForRequest = 30
             let session = URLSession(configuration: config)
             self.transport = { try await session.data(for: $0) }
@@ -93,7 +103,8 @@ public final class APIClient: @unchecked Sendable {
         let result: GrammarCheckResponse = try await sendAI(
             "grammar/check-v2", body: GrammarCheckRequest(text: text, language: language,
                                                           dictionary: words.isEmpty ? nil : words,
-                                                          allowRulesFallback: allowRulesFallback ? true : nil))
+                                                          allowRulesFallback: allowRulesFallback ? true : nil),
+            text: text)
         // The AI did not check it: not a check for History.
         if result.isRulesFallback { return result }
         history?.record(HistoryEntry(kind: .check, input: text, output: result.corrected,
@@ -128,7 +139,7 @@ public final class APIClient: @unchecked Sendable {
     public func adjustTone(_ text: String, tone: Tone, language: String = "auto",
                            variations: Int = 3, fresh: Bool = false) async throws -> ToneResponse {
         let result: ToneResponse = try await sendAI("tone/adjust", body: ToneRequest(
-            text: text, tone: tone.rawValue, language: language, variations: variations, fresh: fresh))
+            text: text, tone: tone.rawValue, language: language, variations: variations, fresh: fresh), text: text)
         history?.record(HistoryEntry(kind: .tone, input: text, output: result.variations.first ?? "",
                                      detail: tone.rawValue))
         return result
@@ -137,7 +148,7 @@ public final class APIClient: @unchecked Sendable {
     public func translate(_ text: String, to targetLang: String,
                           from sourceLang: String = "auto") async throws -> TranslateResponse {
         let result: TranslateResponse = try await sendAI("translation/translate", body: TranslateRequest(
-            text: text, targetLang: targetLang, sourceLang: sourceLang))
+            text: text, targetLang: targetLang, sourceLang: sourceLang), text: text)
         history?.record(HistoryEntry(kind: .translate, input: text, output: result.translated,
                                      detail: "to \(targetLang)"))
         return result
@@ -148,7 +159,7 @@ public final class APIClient: @unchecked Sendable {
                          language: String = "auto") async throws -> HumanizeResponse {
         let result: HumanizeResponse = try await sendAI("humanize", body: HumanizeRequest(
             text: text, voice: voice.rawValue,
-            voiceSample: voice == .custom ? voiceSample : nil, language: language))
+            voiceSample: voice == .custom ? voiceSample : nil, language: language), text: text)
         history?.record(HistoryEntry(kind: .humanize, input: text, output: result.humanized,
                                      detail: voice.rawValue))
         return result
@@ -163,7 +174,8 @@ public final class APIClient: @unchecked Sendable {
                       language: String = "auto", variations: Int = 3,
                       fresh: Bool = false) async throws -> ReplyResponse {
         try await sendAI("reply", body: ReplyRequest(text: message, mood: mood, intent: intent,
-                                                     language: language, variations: variations, fresh: fresh))
+                                                     language: language, variations: variations, fresh: fresh),
+                         text: message)
     }
 
     /// POST /v1/assist/{action}: Summary, Continue writing, Explain or Honorific on `text`.
@@ -177,7 +189,7 @@ public final class APIClient: @unchecked Sendable {
                        explainIn: String = "auto") async throws -> AssistResponse {
         try await sendAI("assist/\(action.rawValue)", body: AssistRequest(
             action: action, text: text, language: language, fresh: fresh, direction: direction,
-            explainIn: explainIn))
+            explainIn: explainIn), text: text)
     }
 
     /// GET /v1/assist/capabilities: Honorific on or off, Premium extras (fetched when the More tab opens).
@@ -217,13 +229,14 @@ public final class APIClient: @unchecked Sendable {
     public func customTone(_ text: String, toneId: String, variations: Int = 3,
                            fresh: Bool = false) async throws -> CustomToneResponse {
         try await sendAI("tone/custom", body: CustomToneRequest(text: text, toneId: toneId, variations: variations,
-                                                               fresh: fresh))
+                                                               fresh: fresh), text: text)
     }
 
     /// POST /v1/assist/run (Premium): one of the user's assistants or a ready-made one.
     public func runAssistant(_ text: String, _ target: AssistantTarget,
                              language: String = "auto") async throws -> AssistResponse {
-        try await sendAI("assist/run", body: AssistRunRequest(text: text, target: target, language: language))
+        try await sendAI("assist/run", body: AssistRunRequest(text: text, target: target, language: language),
+                         text: text)
     }
 
     // MARK: - Account
@@ -438,22 +451,43 @@ public final class APIClient: @unchecked Sendable {
         _ = try await sendRaw(path, method: method, payload: payload, authorized: true, headers: [:])
     }
 
-    /// An AI call: a fresh `X-Request-ID` (kept on a 401 retry), returned with the model in `call`.
-    private func sendAI<Body: Encodable, Response: AIResponse>(_ path: String, body: Body) async throws -> Response {
+    /// An AI action: a fresh `X-Request-ID` and `Idempotency-Key`, both kept on a 401 retry and on
+    /// the one silent repeat (`AIRetry`), which also sends the same body. Each attempt has the
+    /// time limit for `text`'s length. Returned with the model in `call`.
+    private func sendAI<Body: Encodable, Response: AIResponse>(_ path: String, body: Body,
+                                                               text: String) async throws -> Response {
         let requestId = makeRequestId()
-        var response: Response = try await send(path, method: "POST", payload: try encoder.encode(body),
-                                                headers: ["X-Request-ID": requestId])
-        response.call = AICall(requestId: requestId, model: response.meta?.model, provider: response.meta?.provider)
-        return response
+        let headers = ["X-Request-ID": requestId, AIRetry.idempotencyHeader: makeIdempotencyKey()]
+        let payload = try encoder.encode(body)
+        let timeLimit = retryPolicy.timeLimit(for: text)
+        var repeatsDone = 0
+        while true {
+            do {
+                var response: Response = try await send(path, method: "POST", payload: payload,
+                                                        headers: headers, timeLimit: timeLimit)
+                response.call = AICall(requestId: requestId, model: response.meta?.model,
+                                       provider: response.meta?.provider)
+                return response
+            } catch {
+                // The user cancelled: no repeat, and the error as it was (the screen ignores it).
+                if Task.isCancelled { throw error }
+                guard AIRetry.shouldRepeat(error, repeatsDone: repeatsDone, cancelled: false) else {
+                    throw AIRetry.finalError(error)
+                }
+                repeatsDone += 1
+                try await Task.sleep(nanoseconds: AIRetry.nanoseconds(retryPolicy.repeatDelay))
+            }
+        }
     }
 
     /// Bearer auth, one refresh + retry on 401, then the `{ success, data }` envelope.
     private func send<Response: Decodable>(
         _ path: String, method: String, payload: Data?, authorized: Bool = true,
-        headers: [String: String] = [:], onFailure: (HTTPURLResponse?, Data) -> Void = { _, _ in }
+        headers: [String: String] = [:], timeLimit: TimeInterval? = nil,
+        onFailure: (HTTPURLResponse?, Data) -> Void = { _, _ in }
     ) async throws -> Response {
         let data = try await sendRaw(path, method: method, payload: payload, authorized: authorized, headers: headers,
-                                     onFailure: onFailure)
+                                     timeLimit: timeLimit, onFailure: onFailure)
         do {
             let envelope = try decoder.decode(APIEnvelope<Response>.self, from: data)
             guard let value = envelope.data else { throw APIError.decoding("missing data") }
@@ -466,10 +500,11 @@ public final class APIClient: @unchecked Sendable {
     }
 
     /// `onFailure` sees the last answer when it is not a 2xx, before the error is thrown (headers
-    /// such as `Retry-After`).
+    /// such as `Retry-After`). `timeLimit`: a whole-call limit for each attempt (AI actions); when
+    /// it runs out the attempt fails as `.network`.
     private func sendRaw(
         _ path: String, method: String, payload: Data?, authorized: Bool, headers: [String: String],
-        onFailure: (HTTPURLResponse?, Data) -> Void = { _, _ in }
+        timeLimit: TimeInterval? = nil, onFailure: (HTTPURLResponse?, Data) -> Void = { _, _ in }
     ) async throws -> Data {
         func attempt() async throws -> (Data, Int, HTTPURLResponse?) {
             var request = makeRequest(path, method: method, body: payload)
@@ -481,9 +516,21 @@ public final class APIClient: @unchecked Sendable {
                 request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
             }
             do {
-                let (data, response) = try await transport(request)
-                let http = response as? HTTPURLResponse
-                return (data, http?.statusCode ?? 0, http)
+                let answer: TransportAnswer
+                if let timeLimit {
+                    request.timeoutInterval = timeLimit
+                    let sent = request
+                    let transport = self.transport
+                    answer = try await AIRetry.withTimeLimit(timeLimit) {
+                        let (data, response) = try await transport(sent)
+                        return TransportAnswer(data: data, response: response)
+                    }
+                } else {
+                    let (data, response) = try await transport(request)
+                    answer = TransportAnswer(data: data, response: response)
+                }
+                let http = answer.response as? HTTPURLResponse
+                return (answer.data, http?.statusCode ?? 0, http)
             } catch let error as APIError {
                 throw error
             } catch {
