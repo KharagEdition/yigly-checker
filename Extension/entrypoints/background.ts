@@ -76,9 +76,9 @@ export default defineBackground(() => {
     return true; // async reply
   });
 
-  // The website's /extension-signin page (externally_connectable allows only that origin).
+  // The website's /extension-signin page (externally_connectable allows only the website's origins).
   browser.runtime.onMessageExternal.addListener((message, sender, sendResponse) => {
-    void handleExternal(message, sender, __YIGLY_WEBSITE__, async (firebaseToken) => (await api.login(firebaseToken)).ok).then(
+    void handleExternal(message, sender, __YIGLY_SIGNIN_ORIGINS__, async (firebaseToken) => (await api.login(firebaseToken)).ok).then(
       // A sign-in clears the result cache through tokens.onChange (worker.ts).
       (reply) => sendResponse(reply),
       () => sendResponse({ ok: false }),

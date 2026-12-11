@@ -16,7 +16,7 @@ class AppConstant {
          * company site (kharagedition.com) it used to open. Same as iOS `AppConfig.websiteURL`.
          */
         const val YiglyWebsite =
-            "https://yiglychecker.kharagedition.com/"
+            "https://yigly.app/"
 
         /**
          * "Get Yigly on your computer" (Copy link, Share): the website's desktop section, which offers
@@ -24,7 +24,7 @@ class AppConstant {
          * keeps working when a new version is uploaded.
          */
         const val DesktopDownloadUrl =
-            "https://yiglychecker.kharagedition.com/#desktop"
+            "https://yigly.app/#desktop"
 
         /** The one support address on every client (docs/design, DES-11). */
         const val SUPPORT_EMAIL = "support@yiglychecker.com"

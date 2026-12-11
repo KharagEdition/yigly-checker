@@ -21,7 +21,7 @@ class ComputerCardTest {
     fun linkOpensTheWebsiteDesktopSection() {
         val uri = URI(ComputerCard.link)
         assertEquals("https", uri.scheme)
-        assertEquals("yiglychecker.kharagedition.com", uri.host)
+        assertEquals("yigly.app", uri.host)
         // Web/landing DesktopAppSection: <section id="desktop">.
         assertEquals("desktop", uri.fragment)
     }

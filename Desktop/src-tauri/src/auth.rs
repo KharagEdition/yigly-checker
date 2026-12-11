@@ -9,6 +9,9 @@
 //!    body (never in the URL, so the token stays out of browser history).
 //! 3. The app accepts only that POST, only from the website's origin and only with its own
 //!    `state`; then it exchanges the token at `POST /v1/auth/login` (same as mobile).
+//!    The website has two addresses: yigly.app and the old yiglychecker.kharagedition.com (which
+//!    still serves /desktop-signin for apps installed before the move). Either one is accepted when
+//!    the sign-in page is on one of them; see [allowed_origins].
 
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{TcpListener, TcpStream};
@@ -116,10 +119,11 @@ pub enum Outcome {
     Refused,
 }
 
-/// Only `POST /callback` from `allowed_origin` with an urlencoded body carrying `expected_state`
-/// is accepted. A `firebaseToken` in the query string never is.
-pub fn check_request(req: &Request, expected_state: &str, allowed_origin: &str) -> Outcome {
-    if req.path != "/callback" || req.origin.as_deref() != Some(allowed_origin) {
+/// Only `POST /callback` from one of `allowed_origins` (exact match) with an urlencoded body
+/// carrying `expected_state` is accepted. A `firebaseToken` in the query string never is.
+pub fn check_request<S: AsRef<str>>(req: &Request, expected_state: &str, allowed_origins: &[S]) -> Outcome {
+    let allowed = req.origin.as_deref().is_some_and(|o| allowed_origins.iter().any(|a| a.as_ref() == o));
+    if req.path != "/callback" || !allowed {
         return Outcome::Refused;
     }
     match req.method.as_str() {
@@ -153,6 +157,22 @@ pub fn check_request(req: &Request, expected_state: &str, allowed_origin: &str) 
 pub fn origin_of(url: &str) -> Option<String> {
     let origin = url::Url::parse(url).ok()?.origin();
     origin.is_tuple().then(|| origin.ascii_serialization())
+}
+
+/// The website's two addresses: yigly.app (since 2026-12) and the old host, which redirects to it
+/// except /desktop-signin (Web/landing/src/lib/domain-redirect.ts).
+pub const YIGLY_SITE_ORIGINS: [&str; 2] = ["https://yigly.app", "https://yiglychecker.kharagedition.com"];
+
+/// Origins allowed to call back for the sign-in page at `signin_base`: its own origin, plus the
+/// website's other address when the page is on one of [YIGLY_SITE_ORIGINS]. A custom (dev) page
+/// gets only its own origin.
+pub fn allowed_origins(signin_base: &str) -> Option<Vec<String>> {
+    let own = origin_of(signin_base)?;
+    let mut list = vec![own.clone()];
+    if YIGLY_SITE_ORIGINS.contains(&own.as_str()) {
+        list.extend(YIGLY_SITE_ORIGINS.iter().filter(|o| **o != own).map(|o| o.to_string()));
+    }
+    Some(list)
 }
 
 /// A random port in `PORT_MIN..=PORT_MAX`.
@@ -210,8 +230,8 @@ fn listen_exclusive(port: u16) -> std::io::Result<TcpListener> {
 pub struct Loopback {
     listener: TcpListener,
     pub state: String,
-    /// The website's origin: the only one allowed to call back.
-    origin: String,
+    /// The website's origins: the only ones allowed to call back ([allowed_origins]).
+    origins: Vec<String>,
     url: String,
 }
 
@@ -220,7 +240,7 @@ impl Loopback {
     /// `signin_base`.
     pub fn bind(signin_base: &str) -> std::io::Result<Self> {
         let invalid = || std::io::Error::new(std::io::ErrorKind::InvalidInput, "bad sign-in url");
-        let origin = origin_of(signin_base).ok_or_else(invalid)?;
+        let origins = allowed_origins(signin_base).ok_or_else(invalid)?;
         let mut last = std::io::Error::new(std::io::ErrorKind::AddrInUse, "no free port");
         for _ in 0..64 {
             match listen_exclusive(random_port()) {
@@ -229,7 +249,7 @@ impl Loopback {
                     let port = listener.local_addr()?.port();
                     let mut url = url::Url::parse(signin_base).map_err(|_| invalid())?;
                     url.query_pairs_mut().append_pair("port", &port.to_string()).append_pair("state", &state).append_pair("client", "desktop");
-                    return Ok(Loopback { listener, state, origin, url: url.to_string() });
+                    return Ok(Loopback { listener, state, origins, url: url.to_string() });
                 }
                 Err(e) => last = e,
             }
@@ -267,11 +287,15 @@ impl Loopback {
     fn answer(&self, mut stream: TcpStream) -> Option<Result<String, String>> {
         let _ = stream.set_nonblocking(false);
         let reader = DeadlineReader { stream: &stream, deadline: Instant::now() + REQUEST_TIMEOUT };
-        let outcome = read_request(reader).map_or(Outcome::Refused, |req| check_request(&req, &self.state, &self.origin));
-        // CORS headers only for the website, so no other page can read these answers.
+        let (outcome, origin) = match read_request(reader) {
+            Some(req) => (check_request(&req, &self.state, &self.origins), req.origin),
+            None => (Outcome::Refused, None),
+        };
+        // CORS headers only for the website (the accepted request's own origin, which is one of
+        // ours), so no other page can read these answers. A refused request gets none.
         let cors = format!(
             "Access-Control-Allow-Origin: {}\r\nAccess-Control-Allow-Methods: POST\r\nAccess-Control-Allow-Headers: Content-Type\r\nAccess-Control-Allow-Private-Network: true\r\nAccess-Control-Max-Age: 60\r\nVary: Origin\r\n",
-            self.origin
+            origin.unwrap_or_default()
         );
         let (status, cors, body) = match &outcome {
             Outcome::Preflight => ("204 No Content", cors.as_str(), None),
@@ -313,43 +337,43 @@ mod tests {
 
     #[test]
     fn accepts_the_token_only_with_our_state() {
-        assert_eq!(check_request(&post(Some(SITE), "state=abc&firebaseToken=ey.J0"), "abc", SITE), Outcome::Done(Callback::Token("ey.J0".into())));
-        assert_eq!(check_request(&post(Some(SITE), "state=abc&error=cancelled"), "abc", SITE), Outcome::Done(Callback::Error("cancelled".into())));
-        assert_eq!(check_request(&post(Some(SITE), "state=other&firebaseToken=t"), "abc", SITE), Outcome::Refused);
-        assert_eq!(check_request(&post(Some(SITE), "state=abcd&firebaseToken=t"), "abc", SITE), Outcome::Refused);
-        assert_eq!(check_request(&post(Some(SITE), "firebaseToken=t"), "abc", SITE), Outcome::Refused);
-        assert_eq!(check_request(&post(Some(SITE), "state=abc"), "abc", SITE), Outcome::Refused);
+        assert_eq!(check_request(&post(Some(SITE), "state=abc&firebaseToken=ey.J0"), "abc", &[SITE]), Outcome::Done(Callback::Token("ey.J0".into())));
+        assert_eq!(check_request(&post(Some(SITE), "state=abc&error=cancelled"), "abc", &[SITE]), Outcome::Done(Callback::Error("cancelled".into())));
+        assert_eq!(check_request(&post(Some(SITE), "state=other&firebaseToken=t"), "abc", &[SITE]), Outcome::Refused);
+        assert_eq!(check_request(&post(Some(SITE), "state=abcd&firebaseToken=t"), "abc", &[SITE]), Outcome::Refused);
+        assert_eq!(check_request(&post(Some(SITE), "firebaseToken=t"), "abc", &[SITE]), Outcome::Refused);
+        assert_eq!(check_request(&post(Some(SITE), "state=abc"), "abc", &[SITE]), Outcome::Refused);
     }
 
     #[test]
     fn refuses_other_origins() {
         let body = "state=abc&firebaseToken=t";
-        assert_eq!(check_request(&post(None, body), "abc", SITE), Outcome::Refused);
-        assert_eq!(check_request(&post(Some("null"), body), "abc", SITE), Outcome::Refused);
-        assert_eq!(check_request(&post(Some("https://evil.example"), body), "abc", SITE), Outcome::Refused);
-        assert_eq!(check_request(&post(Some("http://yigly.example"), body), "abc", SITE), Outcome::Refused);
+        assert_eq!(check_request(&post(None, body), "abc", &[SITE]), Outcome::Refused);
+        assert_eq!(check_request(&post(Some("null"), body), "abc", &[SITE]), Outcome::Refused);
+        assert_eq!(check_request(&post(Some("https://evil.example"), body), "abc", &[SITE]), Outcome::Refused);
+        assert_eq!(check_request(&post(Some("http://yigly.example"), body), "abc", &[SITE]), Outcome::Refused);
     }
 
     #[test]
     fn never_takes_a_token_from_the_url() {
         let get = Request { method: "GET".into(), path: "/callback?state=abc&firebaseToken=t".into(), origin: Some(SITE.into()), ..Default::default() };
-        assert_eq!(check_request(&get, "abc", SITE), Outcome::Refused);
+        assert_eq!(check_request(&get, "abc", &[SITE]), Outcome::Refused);
         let mut query = post(Some(SITE), "");
         query.path = "/callback?state=abc&firebaseToken=t".into();
-        assert_eq!(check_request(&query, "abc", SITE), Outcome::Refused);
+        assert_eq!(check_request(&query, "abc", &[SITE]), Outcome::Refused);
         let mut json = post(Some(SITE), "state=abc&firebaseToken=t");
         json.content_type = Some("application/json".into());
-        assert_eq!(check_request(&json, "abc", SITE), Outcome::Refused);
+        assert_eq!(check_request(&json, "abc", &[SITE]), Outcome::Refused);
         let mut other = post(Some(SITE), "state=abc&firebaseToken=t");
         other.path = "/favicon.ico".into();
-        assert_eq!(check_request(&other, "abc", SITE), Outcome::Refused);
+        assert_eq!(check_request(&other, "abc", &[SITE]), Outcome::Refused);
     }
 
     #[test]
     fn preflight_only_for_the_site() {
         let pre = |origin: &str| Request { method: "OPTIONS".into(), path: "/callback".into(), origin: Some(origin.into()), ..Default::default() };
-        assert_eq!(check_request(&pre(SITE), "abc", SITE), Outcome::Preflight);
-        assert_eq!(check_request(&pre("https://evil.example"), "abc", SITE), Outcome::Refused);
+        assert_eq!(check_request(&pre(SITE), "abc", &[SITE]), Outcome::Preflight);
+        assert_eq!(check_request(&pre("https://evil.example"), "abc", &[SITE]), Outcome::Refused);
     }
 
     #[test]
@@ -358,7 +382,7 @@ mod tests {
         let req = read_request(raw.as_bytes()).unwrap();
         assert_eq!((req.method.as_str(), req.path.as_str()), ("POST", "/callback"));
         assert_eq!(req.origin.as_deref(), Some(SITE));
-        assert_eq!(check_request(&req, "abc", SITE), Outcome::Done(Callback::Token("t".into())));
+        assert_eq!(check_request(&req, "abc", &[SITE]), Outcome::Done(Callback::Token("t".into())));
         let big = format!("POST /callback HTTP/1.1\r\nContent-Length: {}\r\n\r\n", MAX_BODY + 1);
         assert!(read_request(big.as_bytes()).is_none());
         assert!(read_request("POST /callback HTTP/1.1\r\nContent-Length: 10\r\n\r\nshort".as_bytes()).is_none());
@@ -366,9 +390,45 @@ mod tests {
 
     #[test]
     fn origin_of_the_signin_page() {
+        assert_eq!(origin_of("https://yigly.app/desktop-signin").as_deref(), Some("https://yigly.app"));
         assert_eq!(origin_of("https://yiglychecker.kharagedition.com/desktop-signin").as_deref(), Some("https://yiglychecker.kharagedition.com"));
         assert_eq!(origin_of("http://localhost:3000/desktop-signin").as_deref(), Some("http://localhost:3000"));
         assert_eq!(origin_of("not a url"), None);
+    }
+
+    #[test]
+    fn both_website_addresses_may_call_back() {
+        let both = ["https://yigly.app", "https://yiglychecker.kharagedition.com"];
+        assert_eq!(allowed_origins("https://yigly.app/desktop-signin").unwrap(), both);
+        assert_eq!(allowed_origins("https://yiglychecker.kharagedition.com/desktop-signin").unwrap(), [both[1], both[0]]);
+        // A dev page (or anything else) gets only its own origin.
+        assert_eq!(allowed_origins("http://localhost:3000/desktop-signin").unwrap(), ["http://localhost:3000"]);
+        assert_eq!(allowed_origins("https://yigly.app.evil.example/desktop-signin").unwrap(), ["https://yigly.app.evil.example"]);
+        assert_eq!(allowed_origins("not a url"), None);
+
+        let list = allowed_origins("https://yigly.app/desktop-signin").unwrap();
+        let body = "state=abc&firebaseToken=t";
+        for ok in both {
+            assert_eq!(check_request(&post(Some(ok), body), "abc", &list), Outcome::Done(Callback::Token("t".into())));
+        }
+        for bad in ["https://www.yigly.app", "http://yigly.app", "https://yigly.app:8443", "https://yigly.app.evil.example", "https://kharagedition.com"] {
+            assert_eq!(check_request(&post(Some(bad), body), "abc", &list), Outcome::Refused, "{bad}");
+        }
+    }
+
+    #[test]
+    fn loopback_answers_the_old_address_with_its_own_cors_origin() {
+        let old = "https://yiglychecker.kharagedition.com";
+        let lb = Loopback::bind("https://yigly.app/desktop-signin").unwrap();
+        let port = lb.port();
+        let state = lb.state.clone();
+        let waiter = std::thread::spawn(move || lb.wait());
+        let pre = send(port, &format!("OPTIONS /callback HTTP/1.1\r\nOrigin: {old}\r\nAccess-Control-Request-Method: POST\r\n\r\n"));
+        assert!(pre.starts_with("HTTP/1.1 204") && pre.contains(&format!("Access-Control-Allow-Origin: {old}\r\n")));
+        let evil = form_post(port, "https://evil.example", &format!("state={state}&firebaseToken=evil"));
+        assert!(evil.starts_with("HTTP/1.1 404") && !evil.contains("Access-Control-Allow-Origin"));
+        assert!(form_post(port, old, &format!("state={state}&firebaseToken=tok")).starts_with("HTTP/1.1 200"));
+        assert_eq!(waiter.join().unwrap(), Ok("tok".into()));
     }
 
     fn send(port: u16, raw: &str) -> String {

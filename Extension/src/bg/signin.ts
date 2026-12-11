@@ -76,13 +76,14 @@ export interface ExternalSender {
   url?: string;
 }
 
-/** True only for the website's sign-in page. */
-export function fromWebsite(sender: ExternalSender, website: string): boolean {
-  if (sender.origin !== website) return false;
+/** True only for the website's sign-in page, on one of the website's origins (exact match). */
+export function fromWebsite(sender: ExternalSender, website: string | readonly string[]): boolean {
+  const origins: readonly string[] = typeof website === "string" ? [website] : website;
+  if (!sender.origin || !origins.includes(sender.origin)) return false;
   if (!sender.url) return false;
   try {
     const u = new URL(sender.url);
-    return u.origin === website && u.pathname.replace(/\/$/, "") === "/extension-signin";
+    return u.origin === sender.origin && u.pathname.replace(/\/$/, "") === "/extension-signin";
   } catch {
     return false;
   }
@@ -97,7 +98,7 @@ export type LoginFn = (firebaseToken: string) => Promise<boolean>;
 export async function handleExternal(
   message: unknown,
   sender: ExternalSender,
-  website: string,
+  website: string | readonly string[],
   login: LoginFn,
   now = Date.now(),
 ): Promise<{ ok: boolean; error?: string }> {

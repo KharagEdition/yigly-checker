@@ -35,7 +35,7 @@ Android bundle to upload in Play Console ([Android](#android-signed-bundle-uploa
 npx --yes heroku@latest login                       # once; opens a browser
 npx --yes netlify-cli@27.16.2 login                 # once; opens a browser
 .\scripts\deploy-local\deploy-backend.ps1           # Heroku app yiglychecker-api
-.\scripts\deploy-local\deploy-web.ps1               # Netlify site yiglychecker.kharagedition.com
+.\scripts\deploy-local\deploy-web.ps1               # Netlify site yigly.app (old host: alias)
 ```
 
 Both take `-Ref <sha>` (must be on `origin/main`). Backend script: builds the image from a clean
