@@ -1,12 +1,9 @@
-# WAITS FOR PR #551 (new home page, navigation and footer). Not in smoke: develop still has the old
-# navigation. When #551 is merged: run it (`bash maestro/run-smoke.sh web --tags after-551`), fix
-# what changed, make the tag `smoke`, and drop the old heading from 01-home.yaml.
-# The Keyboard and Apps links lead to pages from PR #557, so this flow only checks that they are shown.
-# Written from the PR's diff and NEVER RUN: treat the selectors as a first draft.
+# New home page and navigation (PR #551): heading, both calls to action, the navigation bar, and
+# the Tools menu with the translator. The Keyboard link opens the keyboard page (PR #557).
 url: ${BASE_URL}
 tags:
   - web
-  - after-551
+  - smoke
 ---
 - launchApp
 - extendedWaitUntil:
@@ -25,3 +22,8 @@ tags:
     visible: "Translator"
     timeout: 15000
 - takeScreenshot: web-nav-tools-menu
+# The navigation's Keyboard link (next to the open menu, not under it) opens the keyboard page.
+- tapOn: "Keyboard"
+- extendedWaitUntil:
+    visible: "Three ways to type"
+    timeout: 30000

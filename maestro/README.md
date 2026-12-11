@@ -14,7 +14,7 @@ bash maestro/run-smoke.sh --tags full     # smoke plus the slower flows
 It ends with one line to paste under **Testing** in the pull request:
 
 ```
-Maestro smoke: PASS — 3f9c0a1b2c3d — android:9 web:6
+Maestro smoke: PASS — 3f9c0a1b2c3d — android:9 web:9
 ```
 
 `PASS` only when every part that was asked for ran and every flow passed. `FAIL` lists the flows
@@ -99,7 +99,7 @@ Every flow has one platform tag and one or more of:
 | `smoke` | Fast, needs no sign-in, no backend, no network. Run before every PR that touches the app or the website. |
 | `full` | Slower or stricter flows that are still local and offline (`--tags full` runs smoke too). |
 | `needs-backend` | Needs the local backend of TESTING-PLAYBOOK §3.1. None yet: see "Not covered". |
-| `after-<PR>` | Waits for that pull request (pages that are not on `develop` yet). Written from the PR's diff and never run. When the PR merges: `bash maestro/run-smoke.sh web --tags after-557`, fix it, change the tag to `smoke`. |
+| `after-<PR>` | Waits for that pull request (pages that are not on `develop` yet). Written from the PR's diff and never run. When the PR merges: `bash maestro/run-smoke.sh web --tags after-<PR>`, fix it, change the tag to `smoke`. None today. |
 
 ## Flows
 
@@ -115,13 +115,15 @@ Every flow has one platform tag and one or more of:
 | `android/21-keyboard-tibetan` | smoke | Yigly keyboard: switch to Tibetan, type བོད་ key by key. |
 | `android/22-keyboard-wylie` | smoke | Yigly keyboard: Wylie layout turns `bkra shis` into བཀྲ་ཤིས་. |
 | `web/01-home` | smoke | Home page heading, call to action, navigation; the call to action opens sign-in. |
-| `web/02-links-and-seo-files` | smoke | No broken same-site link on the home page or in the sitemap; robots.txt, sitemap.xml, llms.txt; a missing page answers 404; footer and navigation links open. |
+| `web/02-links-and-seo-files` | smoke | No broken same-site link on the home page or in the sitemap; robots.txt, sitemap.xml, llms.txt; a missing page answers 404; the footer shows its columns and a footer link and a navigation link open. |
 | `web/03-tool-page` | smoke | Tibetan grammar checker page with its try box; "Insert example" fills it. |
-| `web/04-translate` | smoke | Translator hub and one pair page. |
+| `web/04-translate` | smoke | Translator hub: languages grouped by region, the filter box finds Swahili, its pair page opens with the try box. |
 | `web/05-language-tibetan` | smoke | The language switch turns the page Tibetan and back. |
 | `web/06-sign-in` | smoke | The sign-in form renders for a signed-out visitor. |
 | `web/20-try-box-without-backend` | full | Check with no server ends in a readable message, not a spinner. |
-| `web/50-after-557-…`, `51-after-554-…`, `52-after-551-…` | after-… | Keyboard / Wylie / download pages, the 93-language translator pages, the new home page. |
+| `web/07-keyboard-and-download` | smoke | Keyboard, Wylie and download pages answer 200; the Wylie converter turns `bkra shis bde legs/` into Tibetan in the browser; /download and /tibetan-keyboard render. |
+| `web/08-translate-93-languages` | smoke | Sample pair pages answer 200; the hub says Beta; a left-to-right and a right-to-left pair page open with their try box. |
+| `web/09-home-and-nav` | smoke | New home page: heading, both calls to action, navigation bar, Tools menu; the Keyboard link opens the keyboard page. |
 
 ## Write a flow
 

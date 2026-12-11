@@ -7,9 +7,8 @@ tags:
   - smoke
 ---
 - launchApp
-# Heading before and after PR #551 (new home page): keep both until #551 is merged, then drop the first.
 - extendedWaitUntil:
-    visible: "Perfect Tibetan Writing with.*|Tibetan grammar checker, translator and keyboard"
+    visible: "Tibetan grammar checker, translator and keyboard"
     timeout: 30000
 - assertVisible: "Start Writing Free"
 - assertVisible: "Sign In"
