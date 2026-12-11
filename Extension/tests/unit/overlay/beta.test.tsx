@@ -102,7 +102,10 @@ describe("Beta labels", () => {
       render(<Options settings={memoryStorage({}).store} />, el);
     });
     await act(async () => {});
-    const field = Array.from(host!.querySelectorAll(".field")).find((f) => f.textContent!.includes("Translate to"))!;
-    expect(field.querySelector("small")!.textContent).toBe("95 languages · Beta");
+    const note = host!.querySelector("#translate-count")!;
+    expect(note.textContent).toBe("95 languages · Beta");
+    // Read out with the "Translate to" list, but not part of its label.
+    const select = Array.from(host!.querySelectorAll(".field")).find((f) => f.textContent!.includes("Translate to"))!.querySelector("select")!;
+    expect(select.getAttribute("aria-describedby")).toBe("translate-count");
   });
 });

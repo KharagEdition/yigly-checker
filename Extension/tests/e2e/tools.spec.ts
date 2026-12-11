@@ -104,7 +104,9 @@ test.describe("Humanize (as Desktop's card)", () => {
     await signIn(worker);
     const page = await context.newPage();
     const t = await checkedTextarea(page);
-    await expect(panel(page).getByRole("tab")).toHaveText(["Review", "Rewrite", "Humanize", "Translate"]);
+    // The AI tabs carry the "Beta" pill (overlay/Beta.tsx); the grammar check (Review) does not.
+    await expect(panel(page).getByRole("tab")).toHaveText(["Review", "RewriteBeta", "HumanizeBeta", "TranslateBeta"]);
+    await expect(tab(page, "Humanize")).toHaveAccessibleName("Humanize, beta");
     await tab(page, "Humanize").click();
     await expect(panel(page)).toContainText("Make AI-sounding text read like a person wrote it.");
     await panel(page).getByRole("button", { name: "Scholar" }).click();

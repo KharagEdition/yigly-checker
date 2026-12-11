@@ -58,7 +58,7 @@ p { margin: 0 0 8px; line-height: 1.45; }
 /* Chrome also gives extension pages body { font-size: 75% } (10.5 px here): too small for Tibetan.
    Tibetan text at least 14 px (docs/design/TIBETAN-TYPOGRAPHY.md). */
 :root:lang(bo) body { font-size: 15px; }
-:root:lang(bo) .toggle small, :root:lang(bo) .field small, :root:lang(bo) .hosts, :root:lang(bo) .dictionary .count { font-size: 14px; }
+:root:lang(bo) .toggle small, :root:lang(bo) .field-note, :root:lang(bo) .hosts, :root:lang(bo) .dictionary .count { font-size: 14px; }
 a { color: inherit; }
 .muted { color: var(--muted); }
 .error { color: var(--del); }
@@ -76,7 +76,7 @@ input, select { font: inherit; color: inherit; background: var(--bg); border: 1p
 .toggle small { display: block; font-size: 12px; }
 .field { display: flex; flex-direction: column; gap: 4px; margin: 10px 0; }
 /* "95 languages · Beta" under Translate to (the AI features still being improved are labelled Beta). */
-.field small { font-size: 12px; }
+.field-note { display: block; margin: -6px 0 10px; font-size: 12px; }
 
 .popup { width: 320px; padding: 14px; }
 .popup .controls { border-bottom: 1px solid var(--line); padding-bottom: 8px; margin-bottom: 8px; }

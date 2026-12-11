@@ -87,6 +87,7 @@ export function Options({
         <label class="field">
           <span>{t("options.translateTo")}</span>
           <select
+            aria-describedby="translate-count"
             value={s.translateTo ?? ""}
             onChange={(e) => {
               const v = (e.currentTarget as HTMLSelectElement).value;
@@ -100,8 +101,10 @@ export function Options({
               </option>
             ))}
           </select>
-          <small class="muted">{t("lang.countBeta", { n: LANGUAGES.length })}</small>
         </label>
+        <small id="translate-count" class="muted field-note">
+          {t("lang.countBeta", { n: LANGUAGES.length })}
+        </small>
       </section>
 
       <section>
