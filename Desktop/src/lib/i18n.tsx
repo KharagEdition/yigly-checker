@@ -156,6 +156,11 @@ const en = {
   "lang.searchPlaceholder": "Search {n} languages…",
   "lang.list": "Languages",
   "lang.none": "No language found",
+  "lang.count": "{n} languages · Beta",
+
+  // Beta: the AI tools still being improved (components/Beta.tsx). Checking is not beta.
+  "beta.label": "Beta",
+  "beta.tab": "{name}, beta",
 
   // Selection button and popup
   "sel.aria": "Yigly for the selection",
@@ -442,6 +447,10 @@ const bo: Record<MessageKey, string> = {
   "lang.searchPlaceholder": "སྐད་ཡིག་ {n} ནང་འཚོལ།",
   "lang.list": "སྐད་ཡིག་ཚང་མ།",
   "lang.none": "སྐད་ཡིག་མ་རྙེད།",
+  // AI draft 2026-12-11, native review pending ("Beta" labels).
+  "lang.count": "སྐད་ཡིག་ {n} · ཚོད་ལྟའི་པར་གཞི།",
+  "beta.label": "ཚོད་ལྟའི་པར་གཞི།",
+  "beta.tab": "{name} ཚོད་ལྟའི་པར་གཞི།",
 
   "sel.aria": "འདེམས་ཟིན་པའི་ཡི་གེའི་ཆེད་དུ་ Yigly",
   "sel.ariaPremium": "འདེམས་ཟིན་པའི་ཡི་གེའི་ཆེད་དུ་ Yigly (མཐོ་རིམ)",

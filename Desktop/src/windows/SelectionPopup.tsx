@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState } from "react";
 import { FooterSlot, InFooter } from "../components/FooterSlot";
 import { SuggestionCard } from "../components/SuggestionCard";
+import { BetaBadge, tabAriaLabel } from "../components/Beta";
 import { LanguagePicker } from "../components/LanguagePicker";
 import { defaultTarget, type Item, TONES, VOICES } from "../components/Tools";
 import { errorText, ipc } from "../lib/ipc";
@@ -92,6 +93,7 @@ function PopupPanel({ view, setToolFooter }: { view: PopupView | null; setToolFo
               key={tb.id}
               type="button"
               role="tab"
+              aria-label={tabAriaLabel(t, tb.id, tb.label)}
               aria-selected={!view.upgrade && tab === tb.id}
               disabled={view.upgrade}
               onClick={() => void ipc.selectionTab(tb.id).catch(() => {})}
@@ -271,7 +273,9 @@ function ToolTab({
 
   return (
     <div className="stack">
-      <p className="muted">{intro}</p>
+      <p className="muted">
+        <BetaBadge /> {intro}
+      </p>
       {tab === "translate" ? (
         <LanguagePicker picked={picked} disabled={loading || busy || view.stale} onPick={run} onKeyboard={(on) => ipc.setKeyboard("popup", on)} />
       ) : (

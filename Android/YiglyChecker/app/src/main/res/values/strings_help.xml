@@ -15,7 +15,7 @@
     <string name="h_faq_payment_a">Payments in the Android app are made by Google Play, and Yigly never sees your card. Check your payment method in Google Play › Payments and subscriptions, then try again. If you were charged but Premium is not on, contact support below.</string>
 
     <string name="h_faq_desktop_q">How do I get the desktop app?</string>
-    <string name="h_faq_desktop_a">On your computer, open yiglychecker.kharagedition.com and download the Windows app. Sign in with the same account: your account, plan and personal dictionary are the same everywhere.</string>
+    <string name="h_faq_desktop_a">On your computer, open yigly.app and download the Windows app. Sign in with the same account: your account, plan and personal dictionary are the same everywhere.</string>
 
     <string name="h_faq_change_plan_q">What happens when I change from monthly to yearly?</string>
     <string name="h_faq_change_plan_a">Open Upgrade in Yigly and choose Yearly. Google Play shows the new price and the day it starts before you confirm. Premium stays on during the change. You can cancel any time in Google Play.</string>

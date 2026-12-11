@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { USER_ROLES } from '../../domain/access';
 import { STORED_TIERS } from '../../domain/plans';
 import { MAX_WINDOW_HOURS } from '../../domain/fair-use';
+import { MAX_LANGUAGE_LENGTH } from '../../utils/language-names';
 
 /** A limit is a positive whole number, or null for "unlimited". */
 const limitValue = z.number().int().positive().nullable();
@@ -80,7 +81,7 @@ const positiveInt = z.number().int().positive();
 const featureSchema = z
   .object({
     enabled: z.boolean(),
-    languages: z.array(z.string().min(1).max(20)).max(50),
+    languages: z.array(z.string().min(1).max(MAX_LANGUAGE_LENGTH)).max(50),
     maxLength: positiveInt,
   })
   .partial()

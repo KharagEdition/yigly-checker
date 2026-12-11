@@ -106,6 +106,8 @@ new_case gatenolabel; pr "" > "$CASE_DIR/pulls.json"; green; files .github/workf
                       run "a CI change without the gate-change label is refused" blocked refs/heads/main
 new_case gitleaks;    pr "" > "$CASE_DIR/pulls.json"; green; files .gitleaks.toml > "$CASE_DIR/files.json"
                       run "a secret-scan allowlist change needs the gate-change label" blocked refs/heads/main
+new_case skill;       pr "" > "$CASE_DIR/pulls.json"; green; files .claude/skills/pr-check/SKILL.md > "$CASE_DIR/files.json"
+                      run "a change to the review skill (.claude/) needs the gate-change label" blocked refs/heads/main
 new_case gatelabel;   pr "$(label gate-change)" > "$CASE_DIR/pulls.json"; green; files .github/workflows/deploy-backend.yml > "$CASE_DIR/files.json"
                       run "a CI change with the gate-change label deploys" allowed refs/heads/main
 new_case hotfix;      pr "$(label hotfix)" hotfix/auth > "$CASE_DIR/pulls.json"; checks failure > "$CASE_DIR/checks-PR_Gate.json"; files a > "$CASE_DIR/files.json"

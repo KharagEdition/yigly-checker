@@ -1,0 +1,21 @@
+# Sub-flow for the keyboard flows: focus the plain field of the debug-only "Yigly test field" screen
+# (DemoFieldActivity), wait for the Yigly keyboard and empty the field.
+#
+# There is no launchApp here on purpose: Maestro's launchApp force-stops the app, and Android then
+# drops the Yigly keyboard as the selected keyboard (the keyboard lives in the app). run-smoke.sh
+# selects the keyboard and opens the screen with adb before these flows
+# (`bash maestro/run-smoke.sh prep-keyboard` does only that, for running one flow by hand).
+appId: com.kharagedition.yiglychecker
+---
+- extendedWaitUntil:
+    visible: "Test field \\(debug build\\)"
+    timeout: 20000
+- tapOn:
+    below: "Test field \\(debug build\\)"
+    above: "Search box.*"
+# "Yigly assistant" is the first button of the Yigly keyboard's top row: it proves OUR keyboard is
+# the one showing. (The "Keyboard settings" button is replaced by word suggestions once the field has text.)
+- extendedWaitUntil:
+    visible: "Yigly assistant"
+    timeout: 20000
+- eraseText: 60

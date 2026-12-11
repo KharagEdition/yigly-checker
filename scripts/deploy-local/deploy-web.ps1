@@ -75,7 +75,12 @@ if (-not $sites) {
     if ($raw) { Write-Host "stdout (start): $($raw.Substring(0, [Math]::Min(300, $raw.Length)))" }
     throw 'Could not read your Netlify sites (details above). If it says Unauthorized or not logged in, run: npx netlify-cli@27.16.2 login'
 }
-$site = $sites | Where-Object { $_.custom_domain -eq 'yiglychecker.kharagedition.com' } | Select-Object -First 1
+# The site answers on yigly.app and the old yiglychecker.kharagedition.com (a domain alias once
+# yigly.app is the primary domain), so look for either as the primary domain or an alias.
+$yiglyHosts = @('yigly.app', 'www.yigly.app', 'yiglychecker.kharagedition.com')
+$site = $sites | Where-Object {
+    ($yiglyHosts -contains $_.custom_domain) -or (@($_.domain_aliases) | Where-Object { $yiglyHosts -contains $_ })
+} | Select-Object -First 1
 if (-not $site) { $site = $sites | Where-Object { $_.name -eq 'yiglychecker' } | Select-Object -First 1 }
 if (-not $site) { $sites | Select-Object name, id, url | Format-Table; throw 'Could not find the yiglychecker site in your Netlify account.' }
 $env:NETLIFY_SITE_ID = $site.id
@@ -90,17 +95,21 @@ try {
 }
 finally { Pop-Location }
 
-# Verify like CI: the page and one of its scripts must load.
-$page = Invoke-WebRequest 'https://yiglychecker.kharagedition.com/' -UseBasicParsing -TimeoutSec 30
+# Verify like CI: the page and one of its scripts must load. On the site's primary domain as Netlify
+# reports it: the old host before yigly.app is connected, yigly.app after (the old host then
+# redirects pages, so checking it would test the redirect, not the deploy).
+$liveHost = if ($site.custom_domain) { $site.custom_domain } else { 'yiglychecker.kharagedition.com' }
+$live = "https://$liveHost"
+$page = Invoke-WebRequest "$live/" -UseBasicParsing -TimeoutSec 30
 $asset = [regex]::Match($page.Content, '/_next/static/[^"]+\.js').Value
 if (-not $asset) { throw 'Live page references no /_next/static script.' }
-$js = Invoke-WebRequest "https://yiglychecker.kharagedition.com$asset" -UseBasicParsing -TimeoutSec 30
+$js = Invoke-WebRequest "$live$asset" -UseBasicParsing -TimeoutSec 30
 if ($installer) {
-    $exe = Invoke-WebRequest "https://yiglychecker.kharagedition.com/downloads/$($script:InstallerName)" -Method Head -UseBasicParsing -TimeoutSec 60
+    $exe = Invoke-WebRequest "$live/downloads/$($script:InstallerName)" -Method Head -UseBasicParsing -TimeoutSec 60
     $len = [int64]"$($exe.Headers['Content-Length'])"
     if ($exe.StatusCode -ne 200) { throw "Installer URL returned $($exe.StatusCode)." }
     if ($len -and $len -ne $installer.Size) { throw "Installer on the site is $len bytes, expected $($installer.Size)." }
     Write-Host "OK: installer $($installer.Version) live at /downloads/$($script:InstallerName)."
 }
-Write-Host "OK: site $($page.StatusCode), script $($js.StatusCode). Deployed $short at $(Get-DeployStamp)."
+Write-Host "OK: $live $($page.StatusCode), script $($js.StatusCode). Deployed $short at $(Get-DeployStamp)."
 Write-Host 'Roll back: Netlify dashboard > Deploys > pick the previous deploy > Publish deploy.'

@@ -90,8 +90,8 @@ final class AccountDeletionTests: XCTestCase {
     }
 
     func testOneSupportAddress() {
-        XCTAssertEqual(AppConfig.supportEmail, "support@yiglychecker.com")
+        XCTAssertEqual(AppConfig.supportEmail, "support@kharagedition.com")
         XCTAssertEqual(AppConfig.supportMailURL(subject: "Yigly Checker for iOS")?.absoluteString,
-                       "mailto:support@yiglychecker.com?subject=Yigly%20Checker%20for%20iOS")
+                       "mailto:support@kharagedition.com?subject=Yigly%20Checker%20for%20iOS")
     }
 }

@@ -1,0 +1,38 @@
+# Settings › Language and theme › བོད་སྐད། restarts the app in Tibetan: the sign-in screen and Home
+# then show Tibetan strings.
+appId: com.kharagedition.yiglychecker
+tags:
+  - android
+  - smoke
+---
+- runFlow:
+    file: ../shared/android-open.yaml
+    env:
+      ROUTE: app_settings
+- extendedWaitUntil:
+    visible: "Language and theme"
+    timeout: 60000
+- assertVisible: "English"
+- tapOn: "Tibetan"
+# The screen is drawn again in Tibetan: its title and the "System default" theme row.
+- extendedWaitUntil:
+    visible: "སྐད་ཡིག་དང་གཟུགས་བཀྲ།"
+    timeout: 60000
+- assertNotVisible: "Language and theme"
+- takeScreenshot: android-settings-tibetan
+# Home in Tibetan (stopApp, not clearState: the language choice must stay).
+- launchApp:
+    stopApp: true
+    arguments:
+      debug_route: home
+- extendedWaitUntil:
+    visible: "ཡི་གེ་འབྲི་བར་གྲ་སྒྲིག་ཡོད་དམ།"
+    timeout: 60000
+- assertNotVisible: "Ready to write\\?"
+- takeScreenshot: android-home-tibetan
+- scrollUntilVisible:
+    element: "བརྡ་སྤྲོད་ཞིབ་བཤེར།"
+    direction: DOWN
+- scrollUntilVisible:
+    element: "ཉེ་ཆར་གྱི་ཟིན་བྲིས།"
+    direction: DOWN

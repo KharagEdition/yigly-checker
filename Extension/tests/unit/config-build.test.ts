@@ -2,11 +2,27 @@ import { describe, expect, it } from "vitest";
 import {
   DEFAULT_API,
   DEFAULT_WEBSITE,
+  OLD_WEBSITE,
   acceptOrigin,
   apiHostPermission,
   resolveApiBase,
   resolveWebsiteOrigin,
+  websiteOrigins,
 } from "../../src/config-build";
+
+describe("website address", () => {
+  it("is yigly.app, with the old host kept for sign-in", () => {
+    expect(DEFAULT_WEBSITE).toBe("https://yigly.app");
+    expect(OLD_WEBSITE).toBe("https://yiglychecker.kharagedition.com");
+    expect(websiteOrigins(DEFAULT_WEBSITE)).toEqual(["https://yigly.app", "https://yiglychecker.kharagedition.com"]);
+    expect(websiteOrigins(OLD_WEBSITE)).toEqual(["https://yiglychecker.kharagedition.com", "https://yigly.app"]);
+  });
+
+  it("gives a custom (dev, e2e) website only itself", () => {
+    expect(websiteOrigins("http://127.0.0.1:4173")).toEqual(["http://127.0.0.1:4173"]);
+    expect(websiteOrigins("https://yigly.app.evil.example")).toEqual(["https://yigly.app.evil.example"]);
+  });
+});
 
 describe("build-time origins", () => {
   it("uses the defaults when nothing is set", () => {

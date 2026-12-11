@@ -10,6 +10,9 @@ import type {
   RulesVsAi,
   SegmentFilters,
   Usage,
+  VisitChannel,
+  VisitCounts,
+  VisitSources,
   WhoWhere,
 } from "../../../../shared/analytics-contract";
 import { hashString, lastDays, mondayOf, seededRandom } from "./random";
@@ -230,5 +233,70 @@ export function samplePayments(): Payments {
       { event: "purchase_failed", platform: "android", count: 9 },
       { event: "purchase_failed", platform: "web", count: 2 },
     ],
+  };
+}
+
+/** Made-up visits per day by source: search first, as hoped. */
+const SAMPLE_SOURCES: [VisitChannel, string, number][] = [
+  ["search", "google.com", 46],
+  ["direct", "direct", 30],
+  ["search", "bing.com", 6],
+  ["ai", "chatgpt.com", 5],
+  ["social", "facebook.com", 5],
+  ["campaign", "newsletter", 4],
+  ["referral", "github.com", 2],
+  ["ai", "perplexity.ai", 1],
+  ["search", "duckduckgo.com", 1],
+];
+/** Landing pages as a share (%) of the visits. */
+const SAMPLE_LANDINGS: [string, number][] = [["/", 40], ["/tools/tibetan-grammar-checker", 25], ["/tools/english-grammar-checker", 15], ["/translate", 12], ["/writing", 8]];
+
+function sampleCounts(visits: number, rnd: () => number, signedIn: number): VisitCounts {
+  const freeTry = Math.round(visits * (0.25 + rnd() * 0.2));
+  return {
+    visits,
+    freeTry,
+    freeTryLimit: Math.round(freeTry * (0.2 + rnd() * 0.15)),
+    signupStarted: Math.round(visits * (0.04 + rnd() * 0.05)),
+    signInChosen: Math.round(visits * (0.03 + rnd() * 0.04)),
+    signedInAtStart: Math.round(visits * signedIn),
+  };
+}
+
+function addCounts(xs: VisitCounts[]): VisitCounts {
+  const keys = ["visits", "freeTry", "freeTryLimit", "signupStarted", "signInChosen", "signedInAtStart"] as const;
+  return Object.fromEntries(keys.map((k) => [k, xs.reduce((s, x) => s + x[k], 0)])) as unknown as VisitCounts;
+}
+
+export function sampleVisitSources(now: Date, f: { days?: number; channel?: VisitChannel }): VisitSources {
+  const days = f.days ?? 28;
+  const rnd = seededRandom(hashString(`visits|${days}`));
+  const all = SAMPLE_SOURCES.map(([channel, source, perDay]) => ({ source, channel, ...sampleCounts(perDay * days, rnd, channel === "direct" ? 0.3 : 0.05) }));
+  const channels: VisitChannel[] = ["search", "ai", "social", "campaign", "referral", "direct"];
+  const byChannel = channels
+    .map((channel) => ({ channel, ...addCounts(all.filter((s) => s.channel === channel)) }))
+    .sort((a, b) => b.visits - a.visits);
+  const sources = all.filter((s) => !f.channel || s.channel === f.channel);
+  const totals = addCounts(sources);
+  const daily = lastDays(days, now).map((day) => {
+    const counts = Object.fromEntries(
+      byChannel.map((c) => [c.channel, !f.channel || f.channel === c.channel ? Math.round((c.visits / days) * (0.75 + rnd() * 0.5)) : 0]),
+    ) as Record<VisitChannel, number>;
+    return { day, visits: Object.values(counts).reduce((a, b) => a + b, 0), byChannel: counts };
+  });
+  const campaign = !f.channel || f.channel === "campaign";
+  return {
+    channel: f.channel ?? null,
+    byChannel,
+    daily,
+    sources,
+    landings: SAMPLE_LANDINGS.map(([landing, pct]) => ({ landing, ...sampleCounts(Math.round((totals.visits * pct) / 100), rnd, 0.08) })),
+    campaigns: campaign
+      ? [
+          { source: "newsletter", medium: "email", campaign: "dec_launch", ...sampleCounts(3 * days, rnd, 0.05) },
+          { source: "newsletter", medium: "email", campaign: null, ...sampleCounts(1 * days, rnd, 0.05) },
+        ]
+      : [],
+    totals,
   };
 }

@@ -13,7 +13,10 @@ describe("blockedHost", () => {
   });
 
   it("blocks the Yigly editor and unsupported editors", () => {
+    expect(blockedHost("yigly.app")).toBe("yigly");
+    expect(blockedHost("www.yigly.app")).toBe("yigly");
     expect(blockedHost("yiglychecker.kharagedition.com")).toBe("yigly");
+    expect(blockedHost("notyigly.app")).toBeNull();
     expect(blockedHost("docs.google.com")).toBe("unsupported");
   });
 

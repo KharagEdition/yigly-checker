@@ -25,8 +25,10 @@ const AREAS = {
 const NAMES = [
   "feature.humanizer.title",
   "feature.humanizer.label",
-  "footer.android",
-  "footer.iphone",
+  "apps.android",
+  "apps.windows",
+  "apps.iphone",
+  "apps.mac",
   "profile.heard.facebook_instagram",
   "profile.heard.youtube",
   "profile.heard.play_store",
@@ -38,8 +40,8 @@ const NAMES = [
 /** English on purpose: email subjects read by the support team, and the licence notices link. */
 const ENGLISH_BY_DESIGN = ["pricing.upgradeSubject", "contact.mailSubject", "footer.notices"];
 
-/** Empty in Tibetan on purpose: word order puts the brand name first in the hero title. */
-const EMPTY_BY_DESIGN = ["hero.titleBefore"];
+/** Empty in Tibetan on purpose (none since the hero title became one string, 2026-12-11). */
+const EMPTY_BY_DESIGN: string[] = [];
 
 /**
  * Waiting for a native Tibetan translator (marked TODO(bo-review) in their files: "Do not
