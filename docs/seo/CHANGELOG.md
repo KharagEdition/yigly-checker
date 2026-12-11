@@ -1,5 +1,22 @@
 # SEO changelog
 
+## 2026-12-11 — Japanese, Chinese and Korean landing pages
+
+**Added**
+- 16 pages: `/ja`, `/zh-cn`, `/zh-tw`, `/ko`, each with `/tibetan-keyboard`, `/tibetan-translator`
+  (free translator both ways, labelled Beta) and `/tibetan-grammar-checker` (free check). Content in
+  `src/data/intl-pages.ts`, one template `src/components/intl/IntlPageView.tsx`. Titles, descriptions,
+  FAQ (FAQPage) and breadcrumb (BreadcrumbList) in the page's language; `lang` on `<main>`; system
+  CJK / Hangul fonts, no web font.
+- hreflang between the four languages, the English equivalent and `x-default` (English), in the
+  pages and the sitemap. English equivalents: `/`, `/tibetan-keyboard`, `/tibetan-grammar-checker`,
+  and the translator page per language: `/translate/japanese-to-tibetan`, `/translate/korean-to-tibetan`,
+  `/translate/chinese-to-tibetan` (zh-CN) and `/translate/chinese-traditional-to-tibetan` (zh-TW).
+- The English pages answer: each of those emits the same set (`intlLanguagesForEnglishPath()`), in the
+  page and the sitemap. hreflang only counts when both pages name each other.
+- `<html lang>` is set to the page's language in the browser (`HtmlLang`); the served HTML still says `en`.
+- Copy written by AI: needs a native review per language.
+
 ## 2026-12-11 — Keyboard, Wylie and download pages, and a Wylie to Tibetan converter
 
 **Added** (data in `src/data/keyboard-pages.ts`, layout `src/components/keyboard/InfoPageView.tsx`)
