@@ -153,11 +153,11 @@ two interface languages) and page families with no working tool behind them.
 | 3 | Bing Webmaster Tools: import from Search Console | Tashi | Bing also feeds ChatGPT search and Copilot |
 | 4 | Play Store listing: website field → `https://yigly.app`; link back from kharagedition.com | Tashi | First real links to the new domain |
 | 5 | Tibetan pages (`/bo/...`) with `hreflang`, rendered on the server | Build after native review | Searches typed in Tibetan script cannot find us today: Tibetan text is added in the browser after load |
-| 6 | `/tibetan-keyboard`, `/wylie-keyboard` and `/download` pages (Android keyboard, Windows app, later iOS and the browser extension) | Building (2026-12-11): Tashi confirmed what is live | Each product needs an address of its own to rank |
+| 6 | Keyboard and app pages: `/tibetan-keyboard`, `/tibetan-keyboard-android`, `/tibetan-keyboard-iphone`, `/wylie-keyboard`, `/wylie-to-tibetan` (converter), `/download` | **Done** 2026-12-11 (see CHANGELOG). iPhone, Mac and the extension say "coming soon" until their store link is set | Each product needs an address of its own to rank |
 | 7 | Guides under `/learn/` (phase 4) | Build with native review | Guides earn links and are what AI assistants quote |
 | 8 | Dashboard: visits by channel and landing page, free try → sign-up rate | Build | The site now records the source; the dashboard does not show it yet |
 | 9 | Store links carry `utm_source` (Android, Windows app, extension → website) | Build | Tells app-driven visits apart from search |
-| 10 | Per-page share images, Windows app in structured data, home page H1 with "Tibetan grammar checker" | Build | Smaller gains |
+| 10 | Per-page share images, home page H1 with "Tibetan grammar checker" (Windows app structured data: done on `/download`) | Build | Smaller gains |
 | 11 | Each month: read Search Console, add languages and pages where searches already exist | Tashi + build | Phase 7 |
 
 ## Rejected on purpose
