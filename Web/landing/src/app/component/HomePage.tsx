@@ -23,7 +23,7 @@ import HeroProofreadDemo from "./HeroProofreadDemo";
 import HowItWorksSection from "./HowItWorksSection";
 import { TranslatePairLabel } from "./TranslatePairLabel";
 import { T } from "@/components/T";
-import { BetaBadge, StatusBadge } from "@/components/BetaBadge";
+import { BetaBadge, StatusBadge } from "@/components/StatusBadge";
 import { PLAY_STORE_URL } from "@/lib/config";
 import type { MessageKey } from "@/lib/i18n";
 import {
@@ -207,11 +207,13 @@ export default function HomePage() {
         <span id="features" aria-hidden="true" />
         <div className={CONTAINER}>
           <SectionHeader kicker="home.check.kicker" heading="home.check.title" body="home.check.body" />
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-12">
             {CHECK_TOOLS.map((l) => (
               <LinkCard key={l.href} link={l} />
             ))}
           </div>
+          {/* The proofreading preview belongs here, not under the AI section's Beta heading. */}
+          <FeatureShowcase show="check" />
         </div>
       </section>
 
@@ -228,7 +230,7 @@ export default function HomePage() {
               <LinkCard key={l.href} link={l} />
             ))}
           </div>
-          <FeatureShowcase />
+          <FeatureShowcase show="ai" />
         </div>
       </section>
 

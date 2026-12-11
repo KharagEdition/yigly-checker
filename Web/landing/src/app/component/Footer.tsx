@@ -6,7 +6,7 @@ import { PUBLISHER, PRIVACY_URL, TERMS_URL, SUPPORT_EMAIL } from "@/lib/site";
 import { useLocale } from "@/lib/i18n";
 import { BUILD_DATE } from "@/lib/build-date";
 import { formatDate } from "@/lib/dates";
-import { BetaBadge } from "@/components/BetaBadge";
+import { BetaBadge } from "@/components/StatusBadge";
 import { TranslatePairLabel } from "./TranslatePairLabel";
 import {
   AI_TOOLS,
@@ -81,10 +81,14 @@ const Footer = ({ buildDate = BUILD_DATE }: { buildDate?: string }) => {
 
           {/* Translate */}
           <div>
-            <h3 className={headClass}>{t("footer.translate")}</h3>
+            {/* Every translator is in beta: one badge on the heading covers the whole column. */}
+            <h3 className={`${headClass} flex flex-wrap items-center gap-2`}>
+              {t("footer.translate")}
+              <BetaBadge className="normal-case tracking-normal" />
+            </h3>
             <ul className="space-y-3" data-testid="footer-translate">
               {TRANSLATE_ENGLISH.map((l) => (
-                <FooterLink key={l.href} link={l} label={t(l.label)} />
+                <FooterLink key={l.href} link={{ ...l, beta: false }} label={t(l.label)} />
               ))}
               {TOP_TRANSLATE_LANGUAGES.map((code) => (
                 <li key={code}>

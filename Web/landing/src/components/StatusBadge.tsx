@@ -4,6 +4,11 @@
 // Small pills: "Beta" for AI tools still being tested, and "Available now" / "Coming soon" for apps.
 // Same look as the desktop section's badges (existing tokens only). The text is real text, so
 // screen readers and search engines read "Beta" next to the tool's name.
+//
+// This file is not named BetaBadge.tsx on purpose: the tool and translator pages PR (#554) adds
+// src/components/BetaBadge.tsx, and two new files at one path cannot merge. Once both are on
+// develop, keep one Beta pill: make the BetaBadge here re-export that component (it needs the
+// data-badge="beta" attribute the tests look for) and drop the "badge.beta" message.
 // ============================================
 
 import React from "react";

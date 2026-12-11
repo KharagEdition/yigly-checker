@@ -109,6 +109,18 @@ describe("home page structure", () => {
     expect(translate.querySelector("h2 [data-badge='beta']")).not.toBeNull();
   });
 
+  it("shows the proofreading preview in the Check section, never under the AI tools' Beta heading", () => {
+    const { container } = render(<HomePage />);
+    const features = (id: string) => [...container.querySelectorAll(`#${id} [data-feature]`)].map((e) => e.getAttribute("data-feature"));
+    expect(features("check")).toEqual(["proof"]);
+    expect(features("ai-tools")).toEqual(["rewrite", "tone", "humanizer"]);
+    // No section with a Beta heading mentions the grammar and spelling check as one of its cards.
+    for (const section of container.querySelectorAll("section")) {
+      if (!section.querySelector("h2 [data-badge='beta']")) continue;
+      expect(section.querySelector('[data-feature="proof"]'), section.id).toBeNull();
+    }
+  });
+
   it("says the keyboard is on Android now and iPhone is coming soon", () => {
     const { getByTestId } = render(<HomePage />);
     const status = getByTestId("keyboard-status");
@@ -139,6 +151,18 @@ describe("navigation bar", () => {
     expect(within(menu).getByText("Tibetan Grammar Checker")).toBeTruthy();
     expect(menu.querySelector('a[href="/translate"]')?.textContent).toBe("TranslatorBeta");
     fireEvent.keyDown(document, { key: "Escape" });
+    expect(container.querySelector("#nav-tools-menu")).toBeNull();
+  });
+
+  it("the Tools menu closes when keyboard focus moves out of it", () => {
+    const { getByRole, container } = render(<NavBar />);
+    fireEvent.click(getByRole("button", { name: "Tools" }));
+    const lastItem = [...container.querySelectorAll("#nav-tools-menu a")].pop()!;
+    // Focus moving inside the menu keeps it open.
+    fireEvent.blur(getByRole("button", { name: "Tools" }), { relatedTarget: lastItem });
+    expect(container.querySelector("#nav-tools-menu")).not.toBeNull();
+    // Tab from the last item to the next link in the bar closes it.
+    fireEvent.blur(lastItem, { relatedTarget: container.querySelector('a[href="/download"]') });
     expect(container.querySelector("#nav-tools-menu")).toBeNull();
   });
 

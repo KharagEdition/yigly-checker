@@ -7,7 +7,7 @@ import { ChevronDown } from "lucide-react";
 import { AuthButton } from "@/components/AuthButton";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { LanguageToggle } from "@/components/LanguageToggle";
-import { BetaBadge } from "@/components/BetaBadge";
+import { BetaBadge } from "@/components/StatusBadge";
 import { useT, type MessageKey } from "@/lib/i18n";
 import { NAV_TOOLS } from "@/data/site-nav";
 
@@ -29,7 +29,7 @@ export default function NavBar() {
   const toolsRef = useRef<HTMLDivElement>(null);
   const t = useT();
 
-  // The Tools menu closes on Escape and on a click outside it.
+  // The Tools menu closes on Escape, on a click outside it, and when keyboard focus leaves it.
   useEffect(() => {
     if (!toolsOpen) return;
     const onKey = (e: KeyboardEvent) => {
@@ -68,7 +68,14 @@ export default function NavBar() {
           </div>
 
           <div className="hidden lg:flex items-center space-x-1 whitespace-nowrap">
-            <div className="relative" ref={toolsRef}>
+            <div
+              className="relative"
+              ref={toolsRef}
+              onBlur={(e) => {
+                // Tabbing past the last item must not leave the menu open over the page.
+                if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget as Node)) setToolsOpen(false);
+              }}
+            >
               <button
                 type="button"
                 aria-expanded={toolsOpen}

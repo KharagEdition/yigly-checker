@@ -31,7 +31,7 @@ describe("Footer columns", () => {
   it("has Tools, Translate, Keyboard, Apps and Company & legal", () => {
     const { container } = render(<Footer />);
     const headings = [...container.querySelectorAll("h3")].map((h) => h.textContent);
-    expect(headings).toEqual(["Tools", "Translate", "Keyboard", "Apps", "Company & legal"]);
+    expect(headings).toEqual(["Tools", "TranslateBeta", "Keyboard", "Apps", "Company & legal"]);
   });
 
   it("grammar tools have no badge; AI tools say Beta", () => {
@@ -39,6 +39,15 @@ describe("Footer columns", () => {
     const tools = column(container, "tools");
     for (const l of CHECK_TOOLS) expect(tools.querySelector(`a[href="${l.href}"]`)!.parentElement!.querySelector('[data-badge="beta"]'), l.href).toBeNull();
     for (const l of AI_TOOLS) expect(tools.querySelector(`a[href="${l.href}"]`)!.parentElement!.querySelector('[data-badge="beta"]')?.textContent, l.href).toBe("Beta");
+  });
+
+  it("every translator link is under a Beta label: the Translate heading carries it", () => {
+    const { container } = render(<Footer />);
+    const translate = column(container, "translate");
+    const heading = translate.parentElement!.querySelector("h3")!;
+    expect(heading.querySelector('[data-badge="beta"]')?.textContent).toBe("Beta");
+    // One label for the column, not a badge on two of its eight links.
+    expect(translate.querySelector('[data-badge="beta"]')).toBeNull();
   });
 
   it("Translate lists the English tools, top languages and All languages → /translate", () => {
