@@ -23,7 +23,7 @@ export interface PairLanguage {
   /** One true sentence about this language (where it is spoken, or where it meets Tibetan). */
   about: string;
   hello: string;
-  /** What `hello` literally means, when it is not simply "hello" ("Good day"). */
+  /** What `hello` literally means, when it is not simply "hello" ("Good day"). A meaning, never a description of the phrase. */
   helloMeaning?: string;
   thanks: string;
   region: PairRegion;
@@ -46,7 +46,7 @@ export const PAIR_LANGUAGES: PairLanguage[] = [
   { code: "kannada", name: "Kannada", nativeName: "ಕನ್ನಡ", script: "the Kannada script", region: "south-asia", about: "Kannada is the main language of Karnataka in southern India, home to Bylakuppe and Mundgod, two of the largest Tibetan settlements.", hello: "ನಮಸ್ಕಾರ", thanks: "ಧನ್ಯವಾದಗಳು" },
   { code: "marathi", name: "Marathi", nativeName: "मराठी", script: DEVANAGARI, region: "south-asia", about: "Marathi is the main language of Maharashtra in western India, the state that includes Mumbai and Pune.", hello: "नमस्कार", thanks: "धन्यवाद" },
   { code: "gujarati", name: "Gujarati", nativeName: "ગુજરાતી", script: "the Gujarati script", region: "south-asia", about: "Gujarati is the main language of Gujarat in western India, and its script looks like Devanagari without the line along the top.", hello: "નમસ્તે", thanks: "આભાર" },
-  { code: "punjabi", name: "Punjabi", nativeName: "ਪੰਜਾਬੀ", script: "the Gurmukhi script", region: "south-asia", about: "Punjabi is spoken on both sides of the India–Pakistan border; in India it is written in Gurmukhi, the script of the Sikh scriptures.", hello: "ਸਤ ਸ੍ਰੀ ਅਕਾਲ", helloMeaning: "the Sikh greeting", thanks: "ਧੰਨਵਾਦ" },
+  { code: "punjabi", name: "Punjabi", nativeName: "ਪੰਜਾਬੀ", script: "the Gurmukhi script", region: "south-asia", about: "Punjabi is spoken on both sides of the India–Pakistan border; in India it is written in Gurmukhi, the script of the Sikh scriptures.", hello: "ਸਤ ਸ੍ਰੀ ਅਕਾਲ", helloMeaning: "True is the Timeless One", thanks: "ਧੰਨਵਾਦ" },
   { code: "tamil", name: "Tamil", nativeName: "தமிழ்", script: "the Tamil script", region: "south-asia", about: "Tamil is one of the oldest living literary languages, spoken in Tamil Nadu, Sri Lanka and Singapore.", hello: "வணக்கம்", thanks: "நன்றி" },
   { code: "telugu", name: "Telugu", nativeName: "తెలుగు", script: "the Telugu script", region: "south-asia", about: "Telugu is the main language of Andhra Pradesh and Telangana in southern India and is spoken by more than 80 million people.", hello: "నమస్కారం", thanks: "ధన్యవాదాలు" },
   { code: "malayalam", name: "Malayalam", nativeName: "മലയാളം", script: "the Malayalam script", region: "south-asia", about: "Malayalam is the main language of Kerala on India's southwest coast and is written in a rounded script of its own.", hello: "നമസ്കാരം", thanks: "നന്ദി" },
@@ -67,7 +67,7 @@ export const PAIR_LANGUAGES: PairLanguage[] = [
   { code: "lao", name: "Lao", nativeName: "ລາວ", script: "the Lao script", region: "southeast-asia", about: "Lao is the national language of Laos and is so close to Thai that speakers of the two often understand each other.", hello: "ສະບາຍດີ", thanks: "ຂອບໃຈ" },
   { code: "khmer", name: "Khmer", nativeName: "ខ្មែរ", script: "the Khmer script", region: "southeast-asia", about: "Khmer is the language of Cambodia, and like Tibetan it is written in a script descended from India's ancient Brahmi.", hello: "សួស្តី", thanks: "អរគុណ" },
   { code: "vietnamese", name: "Vietnamese", nativeName: "Tiếng Việt", script: "the Latin alphabet with tone marks", region: "southeast-asia", about: "Vietnam has a large Buddhist population, and Tibetan Buddhist teachings are translated into Vietnamese.", hello: "Xin chào", thanks: "Cảm ơn" },
-  { code: "malay", name: "Malay", nativeName: "Bahasa Melayu", script: LATIN, region: "southeast-asia", about: "Malay is a national language of Malaysia, Brunei and Singapore, and it is close enough to Indonesian for speakers to follow each other.", hello: "Apa khabar", helloMeaning: "How are you?", thanks: "Terima kasih" },
+  { code: "malay", name: "Malay", nativeName: "Bahasa Melayu", script: LATIN, region: "southeast-asia", about: "Malay is a national language of Malaysia, Brunei and Singapore, and it is close enough to Indonesian for speakers to follow each other.", hello: "Apa khabar", helloMeaning: "What news?", thanks: "Terima kasih" },
   { code: "indonesian", name: "Indonesian", nativeName: "Bahasa Indonesia", script: LATIN, region: "southeast-asia", about: "Indonesian is the national language of Indonesia, home to Borobudur, one of the great Buddhist monuments of the world.", hello: "Halo", thanks: "Terima kasih" },
   { code: "javanese", name: "Javanese", nativeName: "Basa Jawa", script: LATIN, region: "southeast-asia", about: "Javanese is the first language of tens of millions of people on Java, and it also has a traditional script of its own.", hello: "Sugeng enjing", helloMeaning: "Good morning", thanks: "Matur nuwun" },
   { code: "filipino", name: "Filipino", nativeName: "Filipino", script: LATIN, region: "southeast-asia", about: "Filipino, based on Tagalog, is the national language of the Philippines and is used there alongside English.", hello: "Kumusta", helloMeaning: "How are you?", thanks: "Salamat" },

@@ -168,6 +168,7 @@ export default function FreeTryWidget({ widget, slug }: { widget: Exclude<ToolWi
           onChange={(e) => setText(e.target.value.slice(0, FREE_TRY_MAX_CHARS))}
           placeholder={locale === "en" ? widget.placeholder : t("try.placeholder")}
           rows={4}
+          dir="auto"
           className={`w-full resize-none bg-background border border-border rounded-xl p-4 text-foreground placeholder:text-foreground-tertiary focus:outline-none focus:border-primary ${textClass(text)}`}
         />
         <div className="flex flex-wrap items-center justify-between gap-3 mt-3">
@@ -262,7 +263,7 @@ export default function FreeTryWidget({ widget, slug }: { widget: Exclude<ToolWi
           {result?.kind === "translate" && (
             <div>
               <p className="text-xs font-semibold uppercase tracking-wide text-foreground-tertiary mb-2">{t("login.translation")}</p>
-              <p className={`text-foreground mb-4 ${textClass(result.data.translated)}`}>{result.data.translated}</p>
+              <p dir="auto" className={`text-foreground mb-4 ${textClass(result.data.translated)}`}>{result.data.translated}</p>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <CopyButton text={result.data.translated} feature="translation" />
                 <FeedbackThumbs target={feedbackTarget(result, widget, result.data.translated)} />

@@ -33,6 +33,12 @@ describe("FreeTryWidget beta label", () => {
     expect(screen.getByText("Beta")).toBeTruthy();
   });
 
+  it("lets the browser pick the direction of the text box, so Arabic or Urdu runs right to left", () => {
+    // The translator pages for right-to-left languages say the page shows them in the right direction.
+    render(<FreeTryWidget slug="arabic-to-tibetan" widget={{ kind: "translate", source: "arabic", target: "bo", placeholder: "p", sample: "s" }} />);
+    expect(screen.getByLabelText("Your text").getAttribute("dir")).toBe("auto");
+  });
+
   it("shows no label on the grammar check", () => {
     render(<FreeTryWidget slug="tibetan-grammar-checker" widget={{ kind: "grammar", placeholder: "p", sample: "s" }} />);
     expect(screen.queryByText("Beta")).toBeNull();

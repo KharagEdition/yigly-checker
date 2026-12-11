@@ -52,6 +52,16 @@ function pick<T>(options: T[], seed: number, fits: (value: T) => boolean = () =>
   return options[seed % options.length];
 }
 
+/**
+ * "Hello" and "thank you" as the example text of a <language>-to-Tibetan page. Phrases that end in a
+ * shad (Dzongkha) need no full stop, and Chinese and Japanese take their own (。).
+ */
+export function sampleText(l: PairLanguage): string {
+  if (l.hello.endsWith("།")) return `${l.hello} ${l.thanks}`;
+  if (/[\u3040-\u30ff\u4e00-\u9fff]/.test(l.hello)) return `${l.hello}。${l.thanks}。`;
+  return `${l.hello}. ${l.thanks}.`;
+}
+
 const titleFits = (t: string) => t.length <= MAX_PAIR_TITLE;
 const descriptionFits = (d: string) => d.length >= DESCRIPTION_RANGE[0] && d.length <= DESCRIPTION_RANGE[1];
 
@@ -139,7 +149,7 @@ function buildPage(l: PairLanguage, direction: PairDirection, index: number): To
       source: fromTibetan ? "bo" : l.code,
       target: fromTibetan ? l.code : "bo",
       placeholder: fromTibetan ? `Paste Tibetan text to translate into ${L}…` : `Type or paste ${L} to translate into Tibetan…`,
-      sample: fromTibetan ? `${TIBETAN_HELLO} ${TIBETAN_THANKS}` : `${l.hello}. ${l.thanks}.`,
+      sample: fromTibetan ? `${TIBETAN_HELLO} ${TIBETAN_THANKS}` : sampleText(l),
     },
     highlights: [
       fromTibetan

@@ -110,6 +110,15 @@ describe("translator pages", () => {
     const back = getPair("hindi-to-tibetan")!;
     expect(back.page.widget).toMatchObject({ kind: "translate", source: "hindi", target: "bo" });
     expect(back.page.widget.kind === "translate" && back.page.widget.sample).toBe("नमस्ते. धन्यवाद.");
+    // The example ends the way the language does: no full stop after a shad, 。 in Chinese and Japanese.
+    const sample = (slug: string) => {
+      const w = getPair(slug)!.page.widget;
+      return w.kind === "translate" ? w.sample : "";
+    };
+    expect(sample("dzongkha-to-tibetan")).toBe("སྐུ་གཟུགས་བཟང་པོ་ལགས། བཀའ་དྲིན་ཆེ།");
+    expect(sample("chinese-to-tibetan")).toBe("你好。谢谢。");
+    expect(sample("japanese-to-tibetan")).toBe("こんにちは。ありがとう。");
+    expect(sample("french-to-tibetan")).toBe("Bonjour. Merci.");
     // The URL part can differ from the value the API takes.
     expect(getPair("tibetan-to-chinese-traditional")!.page.widget).toMatchObject({ source: "bo", target: "chinese (traditional)" });
     expect(getPair("swahili-to-tibetan")!.page.widget).toMatchObject({ source: "swahili", target: "bo" });
@@ -125,6 +134,9 @@ describe("translator pages", () => {
     // Dzongkha is written in the Tibetan script: both sides need the Tibetan font.
     expect(getPair("tibetan-to-dzongkha")!.page.phrases![0]).toMatchObject({ fromTibetan: true, toTibetan: true });
     expect(getPair("czech-to-tibetan")!.page.phrases![0]).toMatchObject({ meaning: "Hello (literally “Good day”)", from: "Dobrý den" });
+    // "literally" must be followed by a meaning, not a description such as "the Sikh greeting".
+    for (const l of PAIR_LANGUAGES) if (l.helloMeaning) expect(l.helloMeaning, l.code).toMatch(/^[A-Z]/);
+    expect(getPair("punjabi-to-tibetan")!.page.phrases![0].meaning).toBe("Hello (literally “True is the Timeless One”)");
   });
 
   it("links each page to its reverse and to two other languages of its region in the same direction", () => {
