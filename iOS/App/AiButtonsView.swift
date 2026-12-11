@@ -97,9 +97,14 @@ private struct ActionRow: View {
 
     var body: some View {
         Label {
-            Text(L(action.title))
+            HStack(spacing: 6) {
+                Text(L(action.title))
+                if action.isBeta { BetaPill() }
+            }
         } icon: {
             Image(systemName: action.systemImage)
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(betaAccessibilityLabel(L(action.title), key: action.title))
     }
 }
