@@ -38,9 +38,23 @@ describe('visit_sources SQL', () => {
   });
 
   it('only counts leave the query: no user, anon, session or event id in the output', () => {
-    const output = sql.slice(sql.lastIndexOf('SELECT'), sql.lastIndexOf('FROM visits'));
-    expect(output).not.toMatch(/\b(user_id|anon_id|session_id|event_id)\b/);
+    const output = sql.slice(sql.indexOf('SELECT day,'));
+    expect(output).not.toMatch(/\b(user_id|anon_id|event_id)\b/);
+    // session_id is used only to join the next steps; it is not a column of the result.
+    expect(output.replace('ON n.session_id = v.session_id', '')).not.toMatch(/\bsession_id\b/);
     expect(output).toContain('COUNT(*) AS sessions');
+  });
+
+  // used_free_try etc. are columns of next_steps AND names in the result. Grouping by such a name in
+  // the same SELECT that defines it can be read two ways (BigQuery may refuse it or group by the
+  // nullable column), so the final values are made in an inner SELECT and the outer one only groups.
+  it('groups by plain columns of an inner SELECT, never by a name that is also a join column', () => {
+    const outer = sql.slice(sql.indexOf('SELECT day,'), sql.indexOf('FROM (', sql.indexOf('SELECT day,')));
+    expect(outer).not.toMatch(/IFNULL|\bn\.|\bv\./);
+    const inner = sql.slice(sql.indexOf('FROM (', sql.indexOf('SELECT day,')), sql.lastIndexOf('GROUP BY'));
+    expect(inner).toContain('IFNULL(n.used_free_try, FALSE) AS used_free_try');
+    expect(inner).not.toContain('GROUP BY');
+    expect(sql.slice(sql.lastIndexOf('GROUP BY'))).toContain('GROUP BY day, channel, source, medium, campaign, landing, signed_in, used_free_try, hit_free_try_limit, started_signup, chose_sign_in');
   });
 
   it('mode rows, 90 days, stamped visit_sources@1', () => {
@@ -76,6 +90,22 @@ describe('checking and merging visit rows', () => {
       expect.objectContaining({ signed_in: false, sessions: 6, free_try: 5, free_try_limit: 2, signup_started: 2, sign_in_chosen: 1 }),
       expect.objectContaining({ signed_in: true, sessions: 4, free_try: 0 }),
     ]);
+  });
+
+  it('a day with a flood of made-up labels keeps its top label sets and counts the rest as "other"', () => {
+    const flood = Array.from({ length: 30 }, (_, i) => q({ channel: 'referral', source: `fake${i}.example`, landing: `/p${i}`, sessions: 1, used_free_try: i % 2 === 0 }));
+    const rows = buildVisitRows([q({ sessions: 50 }), q({ channel: 'direct', source: 'direct', sessions: 20 }), ...flood, q({ day: { value: '2026-12-09' }, sessions: 7 })], 5);
+    const day = rows.filter((r) => r.day === '2026-12-10');
+    // 5 kept as sent, plus one "other" row for the channel of the rest.
+    expect(day).toHaveLength(6);
+    expect(day.slice(0, 2).map((r) => [r.source, r.sessions])).toEqual([['google.com', 50], ['other', 27]]);
+    expect(day.find((r) => r.source === 'other')).toMatchObject({ channel: 'referral', landing: '(other)', sessions: 27, medium: null, campaign: null });
+    // Nothing is lost: visits and next steps still add up, and other days are untouched.
+    expect(day.reduce((s, r) => s + r.sessions, 0)).toBe(100);
+    expect(day.reduce((s, r) => s + r.free_try, 0)).toBe(15);
+    expect(rows.filter((r) => r.day === '2026-12-09')).toHaveLength(1);
+    // Under the limit nothing is merged.
+    expect(buildVisitRows(flood).every((r) => r.source.startsWith('fake'))).toBe(true);
   });
 
   it('labels and paths that are not a known shape are not shown as sent', () => {

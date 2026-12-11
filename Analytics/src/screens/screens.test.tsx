@@ -60,6 +60,21 @@ describe("screens", () => {
     expect(screen.getByText(/never linked to an account/)).toBeTruthy();
   });
 
+  it("where visitors come from: days=28 in the URL shows as the default period, not as a second choice", async () => {
+    const route = { screen: "sources" as const, rest: [], params: { days: "28" } };
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <AuthProvider config={SAMPLE.config} providerOverride={sampleProvider({ delayMs: 0 })}>
+          <VisitSourcesScreen route={route} go={() => undefined} />
+        </AuthProvider>
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByText("google.com")).toBeTruthy();
+    const period = screen.getByLabelText("Period") as HTMLSelectElement;
+    expect([...period.options].map((o) => o.text)).toEqual(["Last 28 days", "Last 7 days", "Last 90 days"]);
+    expect(period.value).toBe("");
+  });
+
   it("bots: analysts get an explanation and no request is made", async () => {
     const p = sampleProvider({ delayMs: 0 });
     const analyst = { ...p, me: async () => ({ ...(await p.me()), data: { uid: "a", email: null, role: "analyst" as const, canRevealText: false } }), bots: vi.fn(p.bots) };

@@ -100,7 +100,8 @@ export function VisitSourcesScreen({ route, go }: Props) {
       </div>
 
       <div className="filters" role="group" aria-label="Filters">
-        <Select label="Period" value={filters.days ? String(filters.days) : undefined} onChange={(v) => set("days", v)}
+        {/* 28 days is the empty choice ("Last 28 days"), also when the URL says days=28. */}
+        <Select label="Period" value={filters.days && filters.days !== 28 ? String(filters.days) : undefined} onChange={(v) => set("days", v)}
           options={[["7", "Last 7 days"], ["90", "Last 90 days"]]} allLabel="Last 28 days" />
         <Select label="Channel" value={filters.channel} onChange={(v) => set("channel", v)}
           options={VISIT_CHANNELS.map((c) => [c, channelName(c)])} allLabel="All channels" />

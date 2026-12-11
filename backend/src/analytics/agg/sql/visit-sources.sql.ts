@@ -57,16 +57,22 @@ next_steps AS (
   WHERE v.session_id IS NOT NULL
   GROUP BY v.session_id
 )
-SELECT
-  DATE(v.started_at) AS day,
-  v.channel, v.source, v.medium, v.campaign, v.landing, v.signed_in,
-  IFNULL(n.used_free_try, FALSE) AS used_free_try,
-  IFNULL(n.hit_free_try_limit, FALSE) AS hit_free_try_limit,
-  IFNULL(n.started_signup, FALSE) AS started_signup,
-  IFNULL(n.chose_sign_in, FALSE) AS chose_sign_in,
+-- The yes/no columns get their final values here, so the GROUP BY below names plain columns only
+-- (grouping by an alias that is also a column of the join can be read two ways).
+SELECT day, channel, source, medium, campaign, landing, signed_in,
+  used_free_try, hit_free_try_limit, started_signup, chose_sign_in,
   COUNT(*) AS sessions
-FROM visits AS v
-LEFT JOIN next_steps AS n ON n.session_id = v.session_id
+FROM (
+  SELECT
+    DATE(v.started_at) AS day,
+    v.channel, v.source, v.medium, v.campaign, v.landing, v.signed_in,
+    IFNULL(n.used_free_try, FALSE) AS used_free_try,
+    IFNULL(n.hit_free_try_limit, FALSE) AS hit_free_try_limit,
+    IFNULL(n.started_signup, FALSE) AS started_signup,
+    IFNULL(n.chose_sign_in, FALSE) AS chose_sign_in
+  FROM visits AS v
+  LEFT JOIN next_steps AS n ON n.session_id = v.session_id
+)
 GROUP BY day, channel, source, medium, campaign, landing, signed_in, used_free_try, hit_free_try_limit, started_signup, chose_sign_in
 `,
 };
