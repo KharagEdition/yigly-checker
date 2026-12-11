@@ -3,6 +3,8 @@ import { JsonOutputParser } from '@langchain/core/output_parsers';
 import { HumanMessage, SystemMessage } from '@langchain/core/messages';
 import { executeAiCall, cleanAiJsonResponse, parseAiJson, getAiModelInfo, type AiCallResult } from '../../utils/ai-executor';
 import { withCache, cacheVersion } from '../../utils/cache';
+import { calcAiTimeout } from '../../utils/ai.error';
+import { askInPieces, chunkSizeFor, mergeRegisters } from '../../utils/long-text';
 import { cleanSentText, type SentText } from '../../utils/sent-text';
 import { aiRequestLimiter } from '../../utils/concurrency';
 import { detectLanguage, languageForRouting } from '../../utils/language.detector';
@@ -305,70 +307,111 @@ export const grammarService = {
     const resultVersion = cacheVersion(promptVersion, tibetanRules ? TIBETAN_RULES_VERSION : '', aiChoice ? choicePromptVersion() : '');
     let fromCache = false;
 
-    // Execute with caching and concurrency control
-    const result = await withCache('grammar', cacheParams, async () => {
-      return aiRequestLimiter.execute(async () => {
-        const startTime = Date.now();
+    /**
+     * One model answer for `text` (the whole text, or one piece of a long one): the response cache, the global
+     * AI queue, the model chain. A piece is keyed in the cache exactly as a check of that text alone would be.
+     */
+    const askModel = (text: string, piece?: { index: number; timeoutMs: number }) => {
+      let cached = false;
+      const promise = withCache('grammar', { ...cacheParams, text }, async () => {
+        return aiRequestLimiter.execute(async () => {
+          const startTime = Date.now();
 
-        // Build messages
-        const messages = await templateFor(prompt.system, prompt.human).formatMessages({ text: sanitizedText });
+          // Build messages
+          const messages = await templateFor(prompt.system, prompt.human).formatMessages({ text });
+          const schema = text === sanitizedText ? outputSchema : grammarOutputSchema(text);
 
-        // Which model answered (the English chain may fall back to a later model).
-        const answered: { value?: AiCallResult } = {};
+          // Which model answered (the English chain may fall back to a later model).
+          const answered: { value?: AiCallResult } = {};
 
-        // Execute AI call with token tracking if provided
-        const rawResponse = await executeAiCall({
-          startedAt: arrivedAt,
-          service: 'grammar',
-          messages,
-          textLength: sanitizedText.length,
-          task: 'grammar',
-          requestId,
-          language: routingLang,
-          // A reply that is not valid grammar JSON counts as a failed attempt, so the next model gets a turn.
-          validate: async (raw) => {
-            await parseAiJson(parser, cleanAiJsonResponse(raw), 'grammar', requestId, outputSchema);
-          },
-          onResult: (r) => { answered.value = r; },
-          usageOptions: tokenTracking ? {
-            uid: tokenTracking.uid,
-            reservationId: tokenTracking.reservationId,
-            dateKey: tokenTracking.dateKey,
-            estimatedTokens: tokenTracking.estimatedTokens,
-            onTokenUsage: async (usage) => {
-              await tokenQuotaRepository.recordUsage(
-                tokenTracking.uid,
-                tokenTracking.dateKey,
-                usage.inputTokens,
-                usage.outputTokens,
-                tokenTracking.estimatedTokens,
-                usage.systemTokens,
-              );
+          // Execute AI call with token tracking if provided
+          const rawResponse = await executeAiCall({
+            startedAt: arrivedAt,
+            // Pieces share the whole request's time budget, counted from its arrival.
+            ...(piece ? { timeoutMs: piece.timeoutMs } : {}),
+            service: 'grammar',
+            messages,
+            textLength: text.length,
+            task: 'grammar',
+            requestId,
+            language: routingLang,
+            // A reply that is not valid grammar JSON counts as a failed attempt, so the next model gets a turn.
+            validate: async (raw) => {
+              await parseAiJson(parser, cleanAiJsonResponse(raw), 'grammar', requestId, schema);
             },
-          } : undefined,
+            onResult: (r) => { answered.value = r; },
+            usageOptions: tokenTracking ? {
+              uid: tokenTracking.uid,
+              reservationId: tokenTracking.reservationId,
+              dateKey: tokenTracking.dateKey,
+              // The reservation is corrected once: by the whole text's call, or by the first piece's.
+              estimatedTokens: piece && piece.index > 0 ? 0 : tokenTracking.estimatedTokens,
+              onTokenUsage: async (usage) => {
+                await tokenQuotaRepository.recordUsage(
+                  tokenTracking.uid,
+                  tokenTracking.dateKey,
+                  usage.inputTokens,
+                  usage.outputTokens,
+                  piece && piece.index > 0 ? 0 : tokenTracking.estimatedTokens,
+                  usage.systemTokens,
+                );
+              },
+            } : undefined,
+          });
+
+          const processingTimeMs = Date.now() - startTime;
+
+          // Clean and parse response
+          const cleaned = cleanAiJsonResponse(rawResponse);
+          const parsed = await parseAiJson(parser, cleaned, 'grammar', requestId, schema);
+
+          logger.info('Grammar AI call completed', {
+            request_id: requestId,
+            language: detectedLang,
+            fixed_text_length: parsed.fixed_text.length,
+            elapsed_ms: processingTimeMs,
+            ...(piece ? { piece: piece.index } : {}),
+          });
+
+          return { parsed, processingTimeMs, model: answered.value?.model, provider: answered.value?.provider };
         });
-
-        const processingTimeMs = Date.now() - startTime;
-
-        // Clean and parse response
-        const cleaned = cleanAiJsonResponse(rawResponse);
-        const parsed = await parseAiJson(parser, cleaned, 'grammar', requestId, outputSchema);
-
-        logger.info('Grammar AI call completed', {
-          request_id: requestId,
-          language: detectedLang,
-          fixed_text_length: parsed.fixed_text.length,
-          elapsed_ms: processingTimeMs,
-        });
-
-        return { parsed, processingTimeMs, model: answered.value?.model, provider: answered.value?.provider };
+      }, {
+        // Two answers are the same when the model's text and register are; timings and model are not compared.
+        answerOf: (r) => r.parsed,
+        onHit: () => { cached = true; },
+        voter,
       });
-    }, {
-      // Two answers are the same when the model's text and register are; timings and model are not compared.
-      answerOf: (r) => r.parsed,
-      onHit: () => { fromCache = true; },
-      voter,
-    });
+      return promise.then((value) => ({ value, cached }));
+    };
+
+    // A long text goes to the model in pieces, side by side (utils/long-text.ts, off by default). The pieces'
+    // fixed texts are joined into one fixed text for the whole text, and everything after this point (rules,
+    // diff, offsets) runs on the whole text as before, so every offset is in the whole text.
+    const size = chunkSizeFor('grammar', sanitizedText, routingLang);
+    let result: { parsed: { fixed_text: string; honorific_register: string }; processingTimeMs: number; model?: string; provider?: string };
+    if (size) {
+      const piecesStart = Date.now();
+      const timeoutMs = calcAiTimeout(sanitizedText.length);
+      const answer = await askInPieces(sanitizedText, size, requestId, (piece, index) =>
+        piece ? askModel(piece, { index, timeoutMs }) : Promise.resolve({ value: { parsed: { fixed_text: '', honorific_register: 'unknown' }, processingTimeMs: 0, model: undefined as string | undefined, provider: undefined as string | undefined }, cached: true }),
+      );
+      const first = answer.pieces.find((p) => p.value.model)?.value;
+      fromCache = answer.cacheHits === answer.pieces.length;
+      result = {
+        parsed: {
+          fixed_text: answer.pieces.map((p) => p.lead + p.value.parsed.fixed_text + p.trail).join(''),
+          honorific_register: mergeRegisters(answer.pieces.map((p) => p.value.parsed.honorific_register)),
+        },
+        processingTimeMs: Date.now() - piecesStart,
+        model: first?.model,
+        provider: first?.provider,
+      };
+      logger.info('Grammar check sent in pieces', { request_id: requestId, pieces: answer.pieces.length, cache_hits: answer.cacheHits });
+    } else {
+      const answer = await askModel(sanitizedText);
+      fromCache = answer.cached;
+      result = answer.value;
+    }
 
     const modelText = result.parsed.fixed_text;
     // Tibetan: the model misses particle and shad / tsheg mistakes a rule can catch for free, so those

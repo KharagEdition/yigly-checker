@@ -84,7 +84,9 @@ export function classify(
     return { event: 'blocked_request', props: { area, code }, refusal: true };
   }
   const fellBack = status < 400 && b.data?.fallback === 'rules';
-  if ((code && code.startsWith('AI_')) || fellBack) {
+  // A streamed answer (status already 200, no JSON body) that failed notes its AI error code in res.locals.
+  const streamFailed = status < 400 && Boolean(str(aiErrorCode)?.startsWith('AI_'));
+  if ((code && code.startsWith('AI_')) || fellBack || streamFailed) {
     return {
       event: 'ai_failed',
       props: { area, feature: featureOf(path), error_code: code ?? str(aiErrorCode), answered_by_rules: fellBack },

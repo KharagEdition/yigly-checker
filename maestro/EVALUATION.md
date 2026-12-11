@@ -88,6 +88,7 @@ tapping it misses the box (04 uses `index: 1`).
 3. **Two support addresses.** The website and the browser extension say `support@kharagedition.com`
    (`Web/landing/src/lib/site.ts`, `Extension/src/ui/Options.tsx`); the Android app says
    `support@yiglychecker.com` (`AppConstant.kt` and five strings). One of them is probably stale.
+   **Fixed in PR #566**: every app and the API docs now use `support@kharagedition.com`.
 4. **Assistant sheet hides the editor from screen readers** while it is open (the text behind the
    sheet is not in the accessibility tree). Normal for a modal sheet; noted because a flow must
    close the sheet to read the corrected text, and a TalkBack user cannot hear the result of Accept

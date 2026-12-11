@@ -13,6 +13,7 @@ import type {
 } from "../../../../shared/analytics-contract";
 import type { DataProvider } from "../provider";
 import { sampleBots, sampleErrors, sampleHealth, samplePayments, sampleRetention, sampleRulesVsAi, sampleUsage, sampleVisitSources, sampleWhoWhere } from "./screens";
+import { sampleAfterSlow, sampleSpeed } from "./speed";
 import { sampleReveal, sampleTimeline, sampleUser, sampleUsers } from "./users";
 import { hashString, lastDays, mondayOf, seededRandom, sleep } from "./random";
 
@@ -212,6 +213,8 @@ export function sampleProvider(opts: { delayMs?: number; now?: () => Date } = {}
     errors: () => reply(14, "sample:agg_errors_daily", () => sampleErrors(now())),
     payments: () => reply(28, "sample:events", samplePayments),
     visitSources: (f) => reply(f.days ?? 28, "sample:agg_visit_sources", () => sampleVisitSources(now(), f)),
+    speed: (days, by) => reply(days, "sample:agg_speed", () => sampleSpeed(now(), days, by)),
+    afterSlow: (days) => reply(days, "sample:agg_after_slow", () => sampleAfterSlow(days)),
   };
 }
 

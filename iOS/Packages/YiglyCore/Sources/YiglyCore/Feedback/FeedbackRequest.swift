@@ -103,6 +103,8 @@ public struct FeedbackRequest: Encodable, Equatable, Sendable {
         public static let suggestions = 200
         public static let documentTitle = 200
         static let suggestionText = 500
+        /// Same as the backend's MAX_LANGUAGE_LENGTH: "chinese (traditional)" is 21 characters.
+        public static let language = 40
     }
 
     public var feature: Feature
@@ -204,9 +206,9 @@ public struct FeedbackRequest: Encodable, Equatable, Sendable {
         try put(documentTitle, .documentTitle, max: Limits.documentTitle)
         try put(model, .model, max: 80)
         try put(provider, .provider, max: 40)
-        try put(language, .language, max: 20)
-        try put(sourceLanguage, .sourceLanguage, max: 20)
-        try put(targetLanguage, .targetLanguage, max: 20)
+        try put(language, .language, max: Limits.language)
+        try put(sourceLanguage, .sourceLanguage, max: Limits.language)
+        try put(targetLanguage, .targetLanguage, max: Limits.language)
         try put(tone, .tone, max: 40)
         try put(voice, .voice, max: 40)
         try c.encode(platform, forKey: .platform)

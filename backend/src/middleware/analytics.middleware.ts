@@ -15,6 +15,8 @@ import { userFields } from '../analytics/user-context';
 import { requestMeta } from '../analytics/request-meta';
 import { eventContextFields } from '../safety/request-context';
 import { requestTimings } from '../analytics/request-timings';
+import { repeatKeys } from '../analytics/repeat-keys';
+import { IDEMPOTENCY_HEADER } from '../utils/idempotency';
 import { detectLanguage } from '../utils/language.detector';
 
 /** Status recorded for a request the client gave up on before the answer was sent (nginx's 499). */
@@ -59,6 +61,15 @@ function aiMeta(res: Response, body: unknown): { model: string | null; provider:
  */
 function fallbackOf(body: unknown): string | null {
   return str((body as { data?: { fallback?: unknown } } | undefined)?.data?.fallback);
+}
+
+/**
+ * True when the rules answered because the person is over the fair-use limit (grammar-v2.controller.ts
+ * answerFairUseWithRules): `fallback` is 'rules' then too, but no model was tried, so the speed and
+ * after-slow aggregates must not count it as an AI failure.
+ */
+function fairUseOf(body: unknown): boolean {
+  return (body as { data?: { fairUse?: { limited?: unknown } } } | undefined)?.data?.fairUse?.limited === true;
 }
 
 interface ResultBody {
@@ -109,6 +120,8 @@ export function apiRequestEvents(req: Request, res: Response, next: NextFunction
 
   const started = Date.now();
   requestTimings.begin(req.id, started);
+  // Noted when the request starts: an app repeats while its first try may still be running.
+  const autoRetry = repeatKeys.observe(feature(path), req.headers?.[IDEMPOTENCY_HEADER], started);
   let responseBody: unknown;
   const json = res.json.bind(res);
   res.json = (body: unknown) => {
@@ -156,7 +169,10 @@ export function apiRequestEvents(req: Request, res: Response, next: NextFunction
           status,
           ok: status < 400 && fallback === null,
           abandoned,
+          // The app's own silent repeat of an action (same Idempotency-Key): analytics/repeat-keys.ts.
+          auto_retry: autoRetry,
           fallback,
+          fair_use: fairUseOf(responseBody),
           latency_ms: finishedAt - started,
           // Where that time went (numbers only): analytics/request-timings.ts.
           quota_ms: timings?.quota_ms ?? null,
@@ -164,6 +180,21 @@ export function apiRequestEvents(req: Request, res: Response, next: NextFunction
           ai_ms: timings?.ai_ms ?? null,
           ai_calls: timings?.ai_calls ?? null,
           after_ai_ms: timings?.after_ai_ms ?? null,
+          // Long texts (backend/docs/LONG-TEXT-CHUNKING.md): numbers and a flag, never text.
+          chunk_count: timings?.chunk_count ?? null,
+          chunk_cache_hits: timings?.chunk_cache_hits ?? null,
+          time_to_first_chunk_ms: timings?.time_to_first_chunk_ms ?? null,
+          streamed: timings?.streamed ?? false,
+          // Model chain + hedged second attempt (backend/docs/AI-HEDGING.md); null without a chain call.
+          hedge_fired: timings?.hedge_fired ?? null,
+          hedge_won: timings?.hedge_won ?? null,
+          hedge_count: timings?.hedge_count ?? null,
+          first_provider: timings?.first_provider ?? null,
+          first_model: timings?.first_model ?? null,
+          first_attempt_ms: timings?.first_attempt_ms ?? null,
+          threshold_ms: timings?.threshold_ms ?? null,
+          answered_provider: timings?.answered_provider ?? null,
+          answered_model: timings?.answered_model ?? null,
           text_chars: typeof text === 'string' ? text.length : null,
           length_bucket: lengthBucket(typeof text === 'string' ? text.length : null),
           language: languages.language,

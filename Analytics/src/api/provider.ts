@@ -11,6 +11,9 @@ import {
   type Usage,
   type WhoWhere,
   type Overview,
+  type AfterSlow,
+  type Speed,
+  type SpeedDim,
   type RevealedText,
   type SegmentFilters,
   type StaffMe,
@@ -47,6 +50,9 @@ export interface DataProvider {
   errors(): Promise<AnalyticsResponse<Errors>>;
   payments(): Promise<AnalyticsResponse<Payments>>;
   visitSources(filters: VisitFilters): Promise<AnalyticsResponse<VisitSources>>;
+  /** `by` = breakdown of the daily series. */
+  speed(days: 7 | 28 | 90, by: SpeedDim): Promise<AnalyticsResponse<Speed>>;
+  afterSlow(days: 7 | 28 | 90): Promise<AnalyticsResponse<AfterSlow>>;
 }
 
 /** Filters of the "Where visitors come from" screen. Missing = the server default (28 days, all channels). */
@@ -80,6 +86,8 @@ export function apiProvider(client: ApiClient): DataProvider {
     errors: () => client.get<Errors>(P.errors),
     payments: () => client.get<Payments>(P.payments),
     visitSources: (f) => client.get<VisitSources>(P.visitSources, {}, { days: f.days ? String(f.days) : undefined, channel: f.channel }),
+    speed: (days, by) => client.get<Speed>(P.speed, {}, { days: String(days), by }),
+    afterSlow: (days) => client.get<AfterSlow>(P.afterSlow, {}, { days: String(days) }),
   };
 }
 
@@ -87,5 +95,6 @@ export function apiProvider(client: ApiClient): DataProvider {
 export function pendingProvider(): DataProvider {
   const fail = () => Promise.reject(new Error("Sign-in is still loading."));
   return { kind: "api", me: fail, overview: fail, funnel: fail, users: fail, user: fail, userTimeline: fail, revealText: fail,
-    retention: fail, health: fail, rulesVsAi: fail, whoWhere: fail, bots: fail, usage: fail, errors: fail, payments: fail, visitSources: fail };
+    retention: fail, health: fail, rulesVsAi: fail, whoWhere: fail, bots: fail, usage: fail, errors: fail, payments: fail, visitSources: fail,
+    speed: fail, afterSlow: fail };
 }

@@ -24,8 +24,10 @@ import { USAGE } from './sql/usage.sql';
 import { ERRORS } from './sql/errors.sql';
 import { VISIT_SOURCES } from './sql/visit-sources.sql';
 import { buildVisitRows, VISIT_SOURCES_SCHEMA } from './visit-sources';
+import { SPEED } from './sql/speed.sql';
+import { AFTER_SLOW } from './sql/after-slow.sql';
 
-export const AGGREGATES: AggDefinition[] = [KPIS_DAILY, FUNNEL, RETENTION, HEALTH_FEATURES, RULES_VS_AI, WHO_WHERE, RISK_METRICS, USAGE, ERRORS, VISIT_SOURCES];
+export const AGGREGATES: AggDefinition[] = [KPIS_DAILY, FUNNEL, RETENTION, HEALTH_FEATURES, RULES_VS_AI, WHO_WHERE, RISK_METRICS, USAGE, ERRORS, VISIT_SOURCES, SPEED, AFTER_SLOW];
 
 // ─── Tables written from TypeScript ───────────────────────────────────────────
 

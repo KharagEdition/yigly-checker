@@ -3,7 +3,7 @@ import { fakeBrowser } from "wxt/testing/fake-browser";
 import { ApiClient, ENDPOINTS, REQUEST_TIMEOUT_MS } from "../../../src/bg/api";
 import { MinuteLimiter, ResultCache } from "../../../src/bg/cache";
 import { tokens } from "../../../src/bg/tokens";
-import { AUTH_SIGNAL, allowanceFrom, MAX_CHECK_CHARS, MAX_TOOL_CHARS, TONES, allowedSender, cleanFeedback, IDEMPOTENCY_KEY, parseAuthSignal, parseWorkerRequest } from "../../../src/bg/wire";
+import { AUTH_SIGNAL, allowanceFrom, MAX_CHECK_CHARS, MAX_TOOL_CHARS, TONES, allowedSender, cleanFeedback, IDEMPOTENCY_KEY, MAX_LANGUAGE_LENGTH, parseAuthSignal, parseWorkerRequest } from "../../../src/bg/wire";
 import { createWorker } from "../../../src/bg/worker";
 import { newIdempotencyKey } from "../../../src/core/retry";
 
@@ -304,6 +304,15 @@ describe("cleanFeedback", () => {
       suggestion: { original: "teh", replacement: "the", type: "spelling" },
       suggestions: [{ original: "a", replacement: "b", type: "grammar", status: "accepted" }],
     });
+  });
+  it("sends a 21-character language name whole", () => {
+    // "chinese (traditional)" is 21 characters; a cap of 20 sent "chinese (traditiona".
+    const name = "chinese (traditional)";
+    const out = cleanFeedback({ feature: "translation", rating: "down", sourceLanguage: name, targetLanguage: name })!;
+    expect(out.sourceLanguage).toBe(name);
+    expect(out.targetLanguage).toBe(name);
+    expect(MAX_LANGUAGE_LENGTH).toBe(40); // the backend's MAX_LANGUAGE_LENGTH
+    expect(cleanFeedback({ feature: "translation", rating: "down", targetLanguage: "x".repeat(50) })!.targetLanguage).toBe("x".repeat(40));
   });
   it("never leaves half a surrogate pair at a cut", () => {
     const text = "a".repeat(1999) + "\u{1F600}";

@@ -108,6 +108,18 @@ final class FeedbackTests: XCTestCase {
         XCTAssertTrue(feedback.hasContent)
     }
 
+    func testLanguageOf21CharactersIsSentWhole() throws {
+        // "chinese (traditional)" is 21 characters; a cap of 20 sent "chinese (traditiona".
+        let name = "chinese (traditional)"
+        let feedback = FeedbackRequest(feature: .translation, rating: .down, language: name,
+                                       sourceLanguage: name, targetLanguage: name)
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(feedback)) as? [String: Any])
+        XCTAssertEqual(json["language"] as? String, name)
+        XCTAssertEqual(json["sourceLanguage"] as? String, name)
+        XCTAssertEqual(json["targetLanguage"] as? String, name)
+        XCTAssertEqual(FeedbackRequest.Limits.language, 40, "same as the backend's MAX_LANGUAGE_LENGTH")
+    }
+
     func testWrongSuggestionCarriesTheSuggestion() throws {
         let feedback = FeedbackRequest(feature: .grammar, rating: .down, issues: [.wrongCorrection],
                                        inputText: "She go to school.",
