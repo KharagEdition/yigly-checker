@@ -4,7 +4,9 @@
 // Every claim is checked against the code (2026-12-11): Android keyboard in
 // Android/YiglyChecker/.../keyboard/, iOS keyboard in iOS/Keyboard and iOS/Packages/YiglyCore, and
 // docs/design/MOBILE-PARITY.md. Android is live on Google Play inside the Yigly Checker app; the
-// iPhone keyboard is built but not in the App Store, so its page says "coming soon". Do not add a
+// iPhone keyboard is written but has not been built on a Mac or listed in the App Store, so the pages
+// say only "coming soon" (never "built" or "ready"). Grammar and spelling (Check, Review) are never
+// called beta; the other AI tools are (owner rule 2026-12-11). Do not add a
 // feature here before it ships, and remove one if it is taken out. Long SEO copy stays English, as on
 // the tool pages; the page says so in Tibetan (tool.englishOnly).
 
@@ -61,7 +63,7 @@ const IPHONE_STEPS = [
 ];
 
 const PRIVACY: InfoItem[] = [
-  { title: "Off in password fields", text: "In password and private fields Yigly learns nothing, suggests nothing and sends nothing, and the AI buttons are hidden." },
+  { title: "Off in password fields", text: "In password fields Yigly learns nothing, suggests nothing and sends nothing. In private (incognito) fields it learns and sends nothing. The AI buttons are hidden in both." },
   { title: "Typing stays on your phone", text: "Typing, Wylie conversion and word suggestions run on the phone. Text goes to Yigly only after you open ✨ or tap an AI button." },
   { title: "Your clipboard and photo stay put", text: "Clipboard history and a photo background are kept on the phone and never uploaded." },
 ];
@@ -87,7 +89,7 @@ export const INFO_PAGES: InfoPage[] = [
       "Yigly's Tibetan keyboard types Tibetan script, Wylie and English, with word suggestions, themes and writing help. On Google Play now, iPhone soon.",
     h1: "Tibetan keyboard for your phone",
     intro:
-      "Yigly Checker comes with its own keyboard. Type Tibetan on a standard layout, type Wylie and get Tibetan script, or switch to English, all from one keyboard. It is on Android today, inside the Yigly Checker app on Google Play. The iPhone version is built and coming soon.",
+      "Yigly Checker comes with its own keyboard. Type Tibetan on a standard layout, type Wylie and get Tibetan script, or switch to English, all from one keyboard. It is on Android today, inside the Yigly Checker app on Google Play. The iPhone version is coming soon.",
     store: "keyboard",
     sections: [
       {
@@ -129,7 +131,7 @@ export const INFO_PAGES: InfoPage[] = [
     ],
     faqs: [
       { question: "Is the Tibetan keyboard free?", answer: "Yes. It is part of the free Yigly Checker app. Typing Tibetan, Wylie and English, suggestions, themes, sounds and the clipboard are free. The AI tools use your plan's allowance, and a photo background and Humanize are part of Premium." },
-      { question: "Does it work on iPhone?", answer: "Not yet. The iPhone keyboard is built and is coming to the App Store soon. Until then you can use the web editor in your phone's browser." },
+      { question: "Does it work on iPhone?", answer: "Not yet. The iPhone keyboard is coming to the App Store soon. Until then you can use the web editor in your phone's browser." },
       { question: "Can I type Tibetan in Wylie?", answer: "Yes. Turn on the Wylie key and type Extended Wylie (EWTS), for example bkra shis bde legs. Each syllable turns into Tibetan script when you press space." },
       { question: "Does it have swipe typing?", answer: "Not yet. You tap each key. Swipe (glide) typing, a one-handed mode and emoji search are not in the keyboard today." },
       { question: "Does the keyboard send what I type?", answer: "No. Typing and suggestions work on your phone. Text is sent to Yigly only when you open ✨ or tap an AI button, and the keyboard is off in password fields." },
@@ -186,19 +188,19 @@ export const INFO_PAGES: InfoPage[] = [
     name: "Tibetan Keyboard for iPhone",
     metaTitle: "Tibetan Keyboard for iPhone (Coming Soon)",
     metaDescription:
-      "The Yigly Tibetan keyboard for iPhone is built and coming to the App Store soon: Tibetan layout, Wylie typing, English, suggestions and themes.",
+      "The Yigly Tibetan keyboard for iPhone is coming to the App Store soon: Tibetan layout, Wylie typing, English, word suggestions and themes.",
     h1: "Tibetan keyboard for iPhone",
     intro:
-      "The Yigly keyboard for iPhone is built and coming to the App Store soon. It brings the same Tibetan layout, Wylie typing, English keyboard, suggestions, themes and writing help as the Android keyboard. Until it is listed, you can use Yigly in your phone's browser.",
+      "The Yigly keyboard for iPhone is coming to the App Store soon. It brings the same Tibetan layout, Wylie typing, English keyboard, suggestions, themes and writing help as the Android keyboard. Until it is listed, you can use Yigly in your phone's browser.",
     store: "iphone",
     sections: [
       {
-        title: "What it has",
+        title: "What it will have",
         items: [
           { title: "Tibetan, Wylie and English", text: "The same Tibetan layout as on Android, Wylie with the Tibetan shown as you type, and an English keyboard." },
           { title: "Suggestions", text: "Tibetan and English word suggestions, long press for more letters, and emoji with your skin tone." },
           { title: "Themes", text: "The seven colour themes in light and dark, your own photo (Premium), and sliders for height and key size." },
-          { title: "Writing help", text: "The AI buttons and the ✨ panel with Review, Rewrite, Reply, Humanize, Translate and More. These are in beta and need you to sign in." },
+          { title: "Writing help", text: "The AI buttons and the ✨ panel with Review, Rewrite, Reply, Humanize, Translate and More, once you sign in. Rewrite, Reply, Humanize, Translate and More are in beta." },
         ],
       },
       {
@@ -208,7 +210,7 @@ export const INFO_PAGES: InfoPage[] = [
       { title: "How you will turn it on", steps: IPHONE_STEPS },
     ],
     faqs: [
-      { question: "When will the Tibetan keyboard be on the App Store?", answer: "Soon. The keyboard is built, and this page will link to the App Store as soon as it is listed. There is no date yet." },
+      { question: "When will the Tibetan keyboard be on the App Store?", answer: "Soon. This page will link to the App Store as soon as it is listed. There is no date yet." },
       { question: "What can I use on iPhone today?", answer: "The web editor works in your phone's browser: check Tibetan and English, translate and rewrite, then copy the text into any app." },
       { question: "Will it have Wylie?", answer: "Yes. Wylie typing is part of the iPhone keyboard, as it is on Android." },
       { question: "Why does it ask for Full Access?", answer: "iPhone only lets a keyboard go online with Full Access. Typing works without it; the AI tools need it to send your text to Yigly when you ask them to." },
@@ -295,14 +297,14 @@ export const INFO_PAGES: InfoPage[] = [
     name: "Download",
     metaTitle: "Download Yigly Checker: All Apps",
     metaDescription:
-      "Every way to use Yigly Checker: the website, the Android app and Tibetan keyboard, and the Windows app. iPhone, Mac and Chrome versions are coming.",
+      "Every way to use Yigly Checker, and which versions you can install today: the website, the Android app and Tibetan keyboard, Windows, iPhone, Mac and Chrome.",
     h1: "Get Yigly Checker",
     intro: "Use Yigly Checker wherever you write. Here is every version, and which ones you can install today.",
     store: "none",
     sections: [],
     faqs: [
       { question: "Is Yigly Checker free?", answer: "Yes. Every version has the Free plan, with a daily allowance. Premium adds the Humanizer, a photo keyboard background and more." },
-      { question: "Is there an iPhone app?", answer: "It is built and coming to the App Store soon. Until then, use the website in your phone's browser." },
+      { question: "Is there an iPhone app?", answer: "It is coming to the App Store soon. Until then, use the website in your phone's browser." },
       { question: "Is there a Mac app?", answer: "Not yet. A Mac app is planned. On a Mac, use the website in your browser." },
       { question: "Do I need a new account for each app?", answer: "No. Sign in with the same account everywhere and your plan comes with you." },
     ],

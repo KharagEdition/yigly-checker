@@ -9,6 +9,7 @@ import { converterNotes } from "@/components/keyboard/WylieConverter";
 import sitemap from "@/app/sitemap";
 import { llmsText } from "@/lib/llms";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { toolMessages } from "@/lib/i18n/messages/tools";
 
 // Other pages (home page, navigation, footer) link to these exact addresses.
 const PATHS = ["tibetan-keyboard", "tibetan-keyboard-android", "tibetan-keyboard-iphone", "wylie-keyboard", "wylie-to-tibetan", "download"];
@@ -57,6 +58,27 @@ describe("keyboard and app pages", () => {
     const all = JSON.stringify(INFO_PAGES);
     expect(all).not.toMatch(/available (?:on|in) the App Store/i);
     expect(all).not.toMatch(/(?:swipe|glide) typing (?:is|works)/i);
+    // The iPhone keyboard has not been built on a Mac yet: "coming soon" only, wherever it is named.
+    expect(all + toolMessages.en["apps.iphone.body"]).not.toMatch(/\bbuilt\b/i);
+    expect(toolMessages.bo["apps.iphone.body"]).not.toContain("བཟོ་ཚར");
+  });
+
+  it("never call the grammar check beta, and say which keyboard tools are", () => {
+    // Owner rule 2026-12-11: grammar and spelling (Check, Review) carry no Beta label; the other AI tools do.
+    const sentences = INFO_PAGES.flatMap((p) => [p.intro, ...p.sections.flatMap((s) => [s.intro ?? "", ...(s.items ?? []).map((i) => i.text)]), ...p.faqs.map((f) => f.answer)])
+      .flatMap((text) => text.split(/(?<=[.!?])\s+/))
+      .filter((s) => /\bbeta\b/i.test(s));
+    expect(sentences.length).toBeGreaterThanOrEqual(2);
+    for (const s of sentences) expect(s, s).not.toMatch(/\b(?:Review|Check|grammar|spelling)\b/);
+    for (const slug of ["tibetan-keyboard", "tibetan-keyboard-iphone"]) {
+      expect(JSON.stringify(getInfoPage(slug)), slug).toMatch(/Rewrite, Reply, (?:Translate, Humanize|Humanize, Translate) and (?:the )?More(?: tools)? are in beta/);
+    }
+  });
+
+  it("promise no suggestions only in password fields (private fields keep them, on the phone)", () => {
+    const text = JSON.stringify(INFO_PAGES);
+    expect(text).not.toMatch(/password and private fields Yigly learns nothing, suggests nothing/);
+    expect(text).toMatch(/In password fields Yigly learns nothing, suggests nothing and sends nothing\./);
   });
 
   it("are in the sitemap and llms.txt", () => {

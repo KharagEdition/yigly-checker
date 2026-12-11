@@ -1,4 +1,4 @@
-// /tibetan-keyboard-iphone: the Yigly keyboard for iPhone (built, coming to the App Store).
+// /tibetan-keyboard-iphone: the Yigly keyboard for iPhone (coming soon to the App Store).
 
 import InfoPageView from "@/components/keyboard/InfoPageView";
 import { getInfoPage, infoMetadata } from "@/data/keyboard-pages";

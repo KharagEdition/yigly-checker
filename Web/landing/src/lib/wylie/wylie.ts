@@ -230,7 +230,7 @@ function toUnicode(input: string): WylieResult {
       continue ITER;
     }
 
-    if (t === "﻿" || t === "​") {
+    if (t === "\uFEFF" || t === "\u200B") {
       i += 1;
       continue ITER;
     }
