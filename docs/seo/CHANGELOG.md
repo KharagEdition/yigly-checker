@@ -1,5 +1,36 @@
 # SEO changelog
 
+## 2026-12-11 — Phase 3: translator pages for 20 languages, and English writing tool pages
+
+**Added**
+- 40 translator pages, `/translate/tibetan-to-<language>` and `/translate/<language>-to-tibetan`, for
+  Hindi, Nepali, Chinese, Dzongkha, Mongolian, Japanese, Korean, French, German, Spanish, Italian,
+  Russian, Portuguese, Dutch, Vietnamese, Thai, Bengali, Arabic, Indonesian and Turkish
+  (`src/data/translate-pairs.ts`, `src/app/translate/[pair]/page.tsx`). Each has the working free
+  translator for that pair, a sentence on where the language and Tibetan meet, the script it is
+  written in, "hello" and "thank you" in both languages, its own FAQ (FAQPage schema), a breadcrumb
+  (Home / Translate / pair) and links to the reverse direction, the English pair and two more languages.
+- `/translate`: one page listing every translator page in both directions.
+- 4 English writing tool pages in `src/data/tools.ts`: `/english-grammar-checker`, `/ai-rewriter`,
+  `/ai-tone-changer` (free try) and `/ai-humanizer` (Premium, no free try).
+- All new pages are in the sitemap (13 → 58 URLs), the footer and `/llms.txt`.
+- Tests: unique titles, descriptions and addresses; title ≤ 60 and description ≤ 160 characters; only
+  languages the translator accepts; related links exist.
+
+**Changed**
+- The tool page layout moved to `src/components/tools/ToolPageView.tsx` so tool pages and translator
+  pages share it.
+
+**Limits kept on purpose (see "Principles" in PLAN.md)**
+- 20 languages, not all 95: a language is added only with a true line of its own and checked phrases.
+  Add more when Search Console shows people searching for them.
+- No pairs without Tibetan (for example Hindi to Nepali): large translators own those searches.
+- The translator pages were built and read as HTML but not run against the live API from this PR;
+  check two or three pairs by hand after deploy. Translation between Tibetan and languages other
+  than English is the model's weakest area, and the pages say so in their FAQ.
+- Tibetan interface strings added here (`tool.translate.*`, the four tool names, `tool.phrases`)
+  are drafts for the native review.
+
 ## 2026-12-11 — yigly.app is the address search engines are given
 
 **Why:** yigly.app served the site, but its sitemap, robots.txt, canonical links, Open Graph URLs,

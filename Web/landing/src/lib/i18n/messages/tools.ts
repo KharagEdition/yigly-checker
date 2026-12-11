@@ -36,6 +36,18 @@ const en = {
   "tool.tibetan-ai-writer.name": "Tibetan AI Writer",
   "tool.tibetan-grammar-app.name": "Tibetan Grammar App",
   "tool.grammarly-alternative-for-tibetan.name": "Grammarly for Tibetan",
+  "tool.english-grammar-checker.name": "English Grammar Checker",
+  "tool.ai-rewriter.name": "AI Rewriter",
+  "tool.ai-tone-changer.name": "AI Tone Changer",
+  "tool.ai-humanizer.name": "AI Humanizer",
+
+  // Translator pages (/translate, /translate/<pair>)
+  "tool.phrases": "Common phrases",
+  "tool.translate": "Translate",
+  "tool.translate.title": "Tibetan translator for 20+ languages",
+  "tool.translate.intro": "Translate Tibetan to and from English, Hindi, Nepali, Chinese and more. Pick a language pair to try it free, without signing in.",
+  "tool.translate.fromTibetan": "From Tibetan",
+  "tool.translate.toTibetan": "To Tibetan",
 
   // Free-try widget
   "try.check": "Check",
@@ -87,6 +99,17 @@ const bo: Record<keyof typeof en, string> = {
   "tool.tibetan-ai-writer.name": "མི་བཟོས་རིག་ནུས་ཀྱི་བོད་ཡིག་རྩོམ་འབྲི།",
   "tool.tibetan-grammar-app.name": "བོད་ཡིག་ཡིག་སྒྲིག་ཞིབ་བཤེར་མཉེན་ཆས།",
   "tool.grammarly-alternative-for-tibetan.name": "བོད་ཡིག་གི་ Grammarly",
+  "tool.english-grammar-checker.name": "དབྱིན་ཡིག་ཡིག་སྒྲིག་ཞིབ་བཤེར།",
+  "tool.ai-rewriter.name": "AI བསྐྱར་འབྲི།",
+  "tool.ai-tone-changer.name": "AI སྐད་ཚུགས་སྒྱུར་བ།",
+  "tool.ai-humanizer.name": "མི་བཟོས་རིག་ནུས་ཀྱི་ Humanizer",
+
+  "tool.phrases": "རྒྱུན་སྤྱོད་ཚིག་གྲུབ།",
+  "tool.translate": "ཡིག་སྒྱུར།",
+  "tool.translate.title": "སྐད་ཡིག་ ༢༠ ལྷག་གི་བོད་ཡིག་ཡིག་སྒྱུར།",
+  "tool.translate.intro": "བོད་ཡིག་དང་དབྱིན་ཡིག ཧིན་དི། བལ་ཡིག རྒྱ་ཡིག་སོགས་ཕན་ཚུན་ཡིག་སྒྱུར་གནང་། ནང་འཛུལ་མི་དགོས་པར་རིན་མེད་ཚོད་ལྟ་བྱེད་པར་སྐད་ཡིག་ཟུང་ཞིག་འདེམས།",
+  "tool.translate.fromTibetan": "བོད་ཡིག་ནས།",
+  "tool.translate.toTibetan": "བོད་ཡིག་ཏུ།",
 
   "try.check": "ཞིབ་བཤེར།",
   "try.yourText": "ཁྱེད་ཀྱི་ཡི་གེ",
