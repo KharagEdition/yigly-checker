@@ -154,3 +154,37 @@ describe("analyticsAllowed", () => {
     expect(a.analyticsAllowed({ ageGroup: "under_18", consent: { analytics: true } })).toBe(true);
   });
 });
+
+describe("app_opened says where a new visit came from", () => {
+  function opened(): { event: string; props?: Record<string, unknown> }[] {
+    return fetchMock.mock.calls.flatMap(([, init]) => JSON.parse(init.body as string).events).filter((e: { event: string }) => e.event === "app_opened");
+  }
+
+  it("sends the channel, source and landing page with the first load of a session only", async () => {
+    sessionStorage.clear();
+    Object.defineProperty(document, "referrer", { value: "https://www.google.com/search?q=private+words", configurable: true });
+    window.history.replaceState(null, "", "/tibetan-grammar-checker?email=someone%40example.com");
+    a.setAnalyticsUser(null);
+    a.trackAppOpened();
+    a.flush();
+    // A later page load in the same session: the module starts again, the stored session goes on.
+    vi.resetModules();
+    a = await import("./analytics");
+    a.setAnalyticsUser(null);
+    a.trackAppOpened();
+    a.flush();
+    const [first, second] = opened();
+    expect(first.props).toEqual({ cold_start: true, channel: "search", source: "google.com", landing: "/tibetan-grammar-checker" });
+    expect(second.props).toEqual({ cold_start: false });
+    expect(JSON.stringify(first)).not.toContain("private");
+    expect(JSON.stringify(first)).not.toContain("someone");
+  });
+
+  it("sends nothing at all when Global Privacy Control is on", () => {
+    Object.defineProperty(navigator, "globalPrivacyControl", { value: true, configurable: true });
+    a.setAnalyticsUser(null);
+    a.trackAppOpened();
+    a.flush();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
