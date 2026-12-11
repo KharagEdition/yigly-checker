@@ -12,6 +12,7 @@ import { UsersScreen } from "./screens/Users";
 import { BotsScreen, ErrorsScreen, PaymentsScreen, UsageScreen } from "./screens/Ops";
 import { RetentionScreen } from "./screens/Retention";
 import { RulesVsAiScreen } from "./screens/RulesVsAi";
+import { VisitSourcesScreen } from "./screens/VisitSources";
 import { WhoWhereScreen } from "./screens/WhoWhere";
 
 function Screens() {
@@ -38,6 +39,7 @@ function Screens() {
     <Shell screen={screen} me={access.me} sample={sample} onSignOut={sample ? undefined : () => void out()}>
       {screen === "overview" && <Overview />}
       {screen === "funnel" && <FunnelScreen route={route} go={(p) => go("funnel", p)} />}
+      {screen === "sources" && <VisitSourcesScreen route={route} go={(p) => go("sources", p)} />}
       {screen === "retention" && <RetentionScreen route={route} go={(p) => go("retention", p)} />}
       {screen === "users" && <UsersScreen route={route} />}
       {screen === "rules" && <RulesVsAiScreen route={route} go={(p) => go("rules", p)} />}

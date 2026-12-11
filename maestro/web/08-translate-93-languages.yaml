@@ -1,0 +1,29 @@
+# Translator pages for all 93 languages (PR #554): a sample of pair pages answers 200, the hub says
+# Beta, and a left-to-right and a right-to-left pair page open with their try box.
+url: ${BASE_URL}/translate
+tags:
+  - web
+  - smoke
+---
+- runScript:
+    file: ../scripts/web-pages-200.js
+    env:
+      BASE_URL: ${BASE_URL}
+      PATHS: "/translate/tibetan-to-bengali,/translate/bengali-to-tibetan,/translate/tibetan-to-turkish,/translate/tibetan-to-arabic,/translate/tibetan-to-tamil"
+- launchApp
+- extendedWaitUntil:
+    visible: "Tibetan Translator for 90\\+ Languages"
+    timeout: 30000
+- assertVisible: "Beta"
+- openLink: ${BASE_URL}/translate/tibetan-to-bengali
+- extendedWaitUntil:
+    visible: "Insert example"
+    timeout: 30000
+- assertVisible: "Translate"
+- takeScreenshot: web-translate-bengali
+# A right-to-left language page renders too.
+- openLink: ${BASE_URL}/translate/tibetan-to-arabic
+- extendedWaitUntil:
+    visible: "Insert example"
+    timeout: 30000
+- takeScreenshot: web-translate-arabic

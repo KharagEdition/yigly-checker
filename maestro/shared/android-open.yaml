@@ -1,0 +1,13 @@
+# Sub-flow: start the app from a clean state on one screen, signed out.
+#   env ROUTE: the navigation route to open (debug builds read the `debug_route` launch argument,
+#   MainActivity.kt): home | profile | app_settings | "document?documentId=&tool=" (a new draft) …
+# clearState wipes the app's data on the device, so every flow starts the same way: signed out,
+# English, no drafts. (It also makes Android fall back to another keyboard: see run-smoke.sh.)
+appId: com.kharagedition.yiglychecker
+---
+- launchApp:
+    clearState: true
+    arguments:
+      debug_route: ${ROUTE}
+- waitForAnimationToEnd:
+    timeout: 5000

@@ -1,0 +1,29 @@
+# The AI tools are reachable: each tool of the editor's bottom bar opens the assistant sheet with
+# its tabs. Nothing is sent: without a network the sheet can only show its entry screen.
+appId: com.kharagedition.yiglychecker
+tags:
+  - android
+  - smoke
+---
+- runFlow:
+    file: ../shared/android-open.yaml
+    env:
+      ROUTE: "document?documentId=&tool="
+- extendedWaitUntil:
+    visible: "Start writing.*"
+    timeout: 60000
+- tapOn: "Start writing.*"
+- inputText: "We will meet tomorrow."
+- hideKeyboard
+- tapOn: "Tone"
+- extendedWaitUntil:
+    visible: "Rewrite"
+    timeout: 20000
+- assertVisible: "Review"
+- assertVisible: "Reply"
+- assertVisible: "Humanize.*"
+- takeScreenshot: android-ai-sheet-rewrite
+- tapOn: "Review"
+- takeScreenshot: android-ai-sheet-review
+- tapOn: "Reply"
+- takeScreenshot: android-ai-sheet-reply

@@ -17,6 +17,7 @@
 import { API_BASE_URL } from "./config";
 import { getAccessToken } from "./auth";
 import type { ClientEvent, ClientEventName, EventBatch, EventProps } from "./api-types";
+import { visitSource, visitSourceProps } from "./visit-source";
 
 export const APP_VERSION = process.env.NEXT_PUBLIC_APP_VERSION || "0.0.0";
 
@@ -262,7 +263,11 @@ export function track(event: ClientEventName, props?: EventProps, screen?: strin
 export function trackAppOpened(): void {
   if (gate() === "off") return;
   sessionId();
-  track("app_opened", { cold_start: sessionStartedHere });
+  // A new visit also says where it came from (visit-source.ts): search, AI assistant, social,
+  // campaign link, another site or direct. Later page loads of the same session do not.
+  const source =
+    sessionStartedHere && typeof window !== "undefined" ? visitSourceProps(visitSource(window.location.href, document.referrer)) : {};
+  track("app_opened", { cold_start: sessionStartedHere, ...source });
 }
 
 // ---------- paywall ----------

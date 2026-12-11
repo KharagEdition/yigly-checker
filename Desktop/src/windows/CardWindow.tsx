@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { SuggestionCard } from "../components/SuggestionCard";
 import { FeedbackForm } from "../components/FeedbackForm";
 import { FooterSlot } from "../components/FooterSlot";
+import { tabAriaLabel } from "../components/Beta";
 import { HumanizePanel, RewritePanel, TABS, type Tab, TranslatePanel } from "../components/Tools";
 import { errorText, ipc } from "../lib/ipc";
 import { problemText } from "../lib/dictionary";
@@ -305,7 +306,7 @@ function CardPanel({ view, setToolFooter }: { view: View | null; setToolFooter: 
       {!draft && view.signedIn && (
         <nav className="tabs card-tabs" role="tablist">
           {TABS.map((tb) => (
-            <button key={tb.id} type="button" role="tab" aria-selected={tab === tb.id} onClick={() => setTab(tb.id)}>
+            <button key={tb.id} type="button" role="tab" aria-label={tabAriaLabel(t, tb.id, tb.label)} aria-selected={tab === tb.id} onClick={() => setTab(tb.id)}>
               {t(tb.label)}
             </button>
           ))}

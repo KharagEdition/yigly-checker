@@ -144,6 +144,23 @@ const envSchema = z.object({
   TIBETAN_PROMPT_HINTS_ENABLED: z.string().transform(val => val !== 'false').default('true'),
   // Pause between attempts inside the chain, in ms (kept tiny; tests set it to 0).
   AI_CHAIN_RETRY_DELAY_MS: z.string().default('200'),
+  // Hedged second attempt (timeout plan Step 2, backend/docs/AI-HEDGING.md). Off by default: when the
+  // first model of a chain has not answered within its "slow" threshold, the next model of the chain
+  // starts too, and the first valid answer wins. 'true' turns it on.
+  AI_HEDGE_ENABLED: z.string().transform(val => val === 'true').default('false'),
+  // The threshold never goes below this (ms), however fast the recent answers were.
+  AI_HEDGE_FLOOR_MS: z.coerce.number().int().min(500).max(30_000).catch(2_500),
+  // The threshold until a task + model + length bucket has AI_HEDGE_MIN_SAMPLES answers (ms). Either way
+  // it is capped at 60% of the first attempt's time limit (but not below the floor).
+  AI_HEDGE_DEFAULT_MS: z.coerce.number().int().min(500).max(30_000).catch(4_000),
+  // Answers needed before the rolling p90 replaces the default.
+  AI_HEDGE_MIN_SAMPLES: z.coerce.number().int().min(1).max(1_000).catch(20),
+  // At most this share of chain requests may start a hedge (token bucket; 0.1 = 10%).
+  AI_HEDGE_BUDGET_RATIO: z.coerce.number().min(0).max(1).catch(0.1),
+  // Hedges allowed in a burst on top of the ratio (the bucket's size).
+  AI_HEDGE_BUDGET_BURST: z.coerce.number().int().min(0).max(100).catch(3),
+  // No hedge starts when less than this is left of the request's AI deadline (ms).
+  AI_HEDGE_MIN_REMAINING_MS: z.coerce.number().int().min(0).max(30_000).catch(3_000),
 
   // New Relic
   NEW_RELIC_LICENSE_KEY: z.string().optional(),

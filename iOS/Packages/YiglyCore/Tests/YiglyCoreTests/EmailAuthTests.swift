@@ -69,7 +69,7 @@ final class EmailAuthTests: XCTestCase {
         XCTAssertEqual(M.message(code: 17008), "Check the email address.")
         XCTAssertEqual(M.message(code: 17010), "Too many tries. Wait a moment and try again.")
         XCTAssertEqual(M.message(code: 17020), "No connection. Check your internet and try again.")
-        XCTAssertEqual(M.message(code: 17005), "This account is turned off. Contact support@yiglychecker.com.")
+        XCTAssertEqual(M.message(code: 17005), "This account is turned off. Contact support@kharagedition.com.")
         XCTAssertEqual(M.message(code: 99999), M.generic)
         XCTAssertNil(M.knownMessage(code: 99999))
     }

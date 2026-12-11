@@ -25,6 +25,9 @@ struct LanguagePickerView: View {
                         ForEach(TranslationLanguages.suggested) { row($0) }
                     } header: {
                         Text("Suggested")
+                    } footer: {
+                        // "95 languages · Beta": Translate is still being improved (`BetaLabel`).
+                        Text(L(BetaLabel.translateLanguagesLine, TranslationLanguages.all.count))
                     }
                     Section {
                         ForEach(results) { row($0) }

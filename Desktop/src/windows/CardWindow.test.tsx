@@ -82,7 +82,7 @@ describe("CardWindow", () => {
       cmd === "rewrite" ? Promise.resolve({ versions: ["I have an apple.", "I've got an apple."], requestId: "r", source: "I has a apple" }) : Promise.resolve(),
     );
     render(<CardWindow view={view()} />);
-    fireEvent.click(screen.getByRole("tab", { name: "Rewrite" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Rewrite, beta" }));
     fireEvent.click(screen.getByText("Formal"));
     await waitFor(() => expect(invoke).toHaveBeenCalledWith("rewrite", { tone: "formal", fresh: false }));
     fireEvent.click(await screen.findByText("I've got an apple."));
@@ -104,7 +104,7 @@ describe("CardWindow", () => {
           : Promise.resolve(),
     );
     render(<CardWindow view={view()} />);
-    fireEvent.click(screen.getByRole("tab", { name: "Humanize" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Humanize, beta" }));
     fireEvent.click(screen.getByText("Humanize", { selector: "button.btn" }));
     fireEvent.click(await screen.findByText("Use this"));
     await waitFor(() => expect(invoke).toHaveBeenCalledWith("use_version", { text: "I have an apple.", source: "I has a apple" }));
@@ -114,7 +114,7 @@ describe("CardWindow", () => {
   it("Translate tab: English text goes to Tibetan by default", async () => {
     invoke.mockImplementation((cmd: string) => (cmd === "translate" ? Promise.resolve({ versions: ["ང་ལ་ཀུ་ཤུ་གཅིག་ཡོད།"], requestId: "t" }) : Promise.resolve()));
     render(<CardWindow view={view()} />);
-    fireEvent.click(screen.getByRole("tab", { name: "Translate" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Translate, beta" }));
     fireEvent.click(screen.getByText("Translate", { selector: "button.btn" }));
     await waitFor(() => expect(invoke).toHaveBeenCalledWith("translate", { source: "auto", target: "tibetan" }));
     expect(await screen.findByText("ང་ལ་ཀུ་ཤུ་གཅིག་ཡོད།")).toBeTruthy();
@@ -123,7 +123,7 @@ describe("CardWindow", () => {
   it("Translate tab: a language from the search translates at once and stays chosen", async () => {
     invoke.mockImplementation((cmd: string) => (cmd === "translate" ? Promise.resolve({ versions: ["Habari"], requestId: "t" }) : Promise.resolve()));
     render(<CardWindow view={view()} />);
-    fireEvent.click(screen.getByRole("tab", { name: "Translate" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Translate, beta" }));
     const search = screen.getByPlaceholderText("Search 95 languages…");
     fireEvent.focus(search);
     await waitFor(() => expect(invoke).toHaveBeenCalledWith("set_keyboard", { window: "card", on: true }));
@@ -138,7 +138,7 @@ describe("CardWindow", () => {
   it("Humanize tab: shows why it failed", async () => {
     invoke.mockImplementation((cmd: string) => (cmd === "humanize" ? Promise.reject("Out of words for today") : Promise.resolve()));
     render(<CardWindow view={view()} />);
-    fireEvent.click(screen.getByRole("tab", { name: "Humanize" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Humanize, beta" }));
     fireEvent.click(screen.getByText("Storyteller"));
     fireEvent.click(screen.getByText("Humanize", { selector: "button.btn" }));
     await waitFor(() => expect(invoke).toHaveBeenCalledWith("humanize", { voice: "storyteller" }));
@@ -217,7 +217,7 @@ describe("CardWindow", () => {
       cmd === "humanize" ? Promise.resolve({ versions: ["I have an apple."], requestId: "h" }) : Promise.resolve(),
     );
     render(<CardWindow view={view()} />);
-    fireEvent.click(screen.getByRole("tab", { name: "Humanize" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Humanize, beta" }));
     fireEvent.click(screen.getByText("Humanize", { selector: "button.btn" }));
     fireEvent.click(await screen.findByText("Copy"));
     await waitFor(() => expect(invoke).toHaveBeenCalledWith("copy_text", { text: "I have an apple." }));
@@ -411,7 +411,7 @@ describe("CardWindow", () => {
   it("shows a tool's result buttons in the footer, below the scrolling body", async () => {
     invoke.mockImplementation((cmd: string) => (cmd === "rewrite" ? Promise.resolve({ versions: ["I have an apple.", "I've got an apple."], requestId: "r" }) : Promise.resolve()));
     const { container } = render(<CardWindow view={view()} />);
-    fireEvent.click(screen.getByRole("tab", { name: "Rewrite" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Rewrite, beta" }));
     // Nothing to apply yet: the footer is empty (so hidden).
     expect(container.querySelector(".panel-foot")?.children.length).toBe(0);
     fireEvent.click(screen.getByText("Formal"));
@@ -429,10 +429,10 @@ describe("CardWindow", () => {
   });
   it("keeps its tab while focus is outside the field, and starts on Review in another app", () => {
     const { rerender } = render(<CardWindow view={view()} />);
-    fireEvent.click(screen.getByRole("tab", { name: "Rewrite" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Rewrite, beta" }));
     rerender(<CardWindow view={view({ app: null })} />);
     rerender(<CardWindow view={view()} />);
-    expect(screen.getByRole("tab", { name: "Rewrite" }).getAttribute("aria-selected")).toBe("true");
+    expect(screen.getByRole("tab", { name: "Rewrite, beta" }).getAttribute("aria-selected")).toBe("true");
     rerender(<CardWindow view={view({ app: { id: "chrome.exe", title: "Chrome" } })} />);
     expect(screen.getByRole("tab", { name: "Review" }).getAttribute("aria-selected")).toBe("true");
   });
@@ -564,7 +564,7 @@ describe("CardWindow in the app's language", () => {
     );
     expect(screen.getByText("གྲོས་འགོ་ ༢")).toBeTruthy();
     expect(screen.getAllByText("དང་ལེན།").length).toBe(2);
-    expect(screen.getByRole("tab", { name: "བསྐྱར་འབྲི།" })).toBeTruthy();
+    expect(screen.getByRole("tab", { name: "བསྐྱར་འབྲི། ཚོད་ལྟའི་པར་གཞི།" })).toBeTruthy();
     expect(screen.getByText("ཡང་བསྐྱར་ཞིབ་བཤེར།")).toBeTruthy();
     expect(screen.queryByText("Check again")).toBeNull();
     expect(screen.queryByText("Accept")).toBeNull();

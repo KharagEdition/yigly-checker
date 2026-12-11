@@ -126,7 +126,14 @@ const NAMES: Record<string, string> = {
   zulu: 'Zulu',
 };
 
-/** Longest value a language field accepts ("chinese (traditional)" is 21). */
+/** Every language value the server accepts, lower case (codes and names, aliases included). */
+export const LANGUAGE_VALUES: readonly string[] = Object.freeze(Object.keys(NAMES));
+
+/**
+ * Longest value a language field accepts ("chinese (traditional)" is 21). Every schema that
+ * caps a language field uses this, never its own number: a cap of 20 once refused Traditional
+ * Chinese feedback. tests/unit/language-length.test.ts checks it covers LANGUAGE_VALUES.
+ */
 export const MAX_LANGUAGE_LENGTH = 40;
 
 /** True for a language the server knows (case and surrounding spaces ignored). */

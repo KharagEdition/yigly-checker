@@ -1,0 +1,35 @@
+# Keyboard, Wylie and download pages (PR #557): every page answers 200, the Wylie converter turns
+# typed Wylie into Tibetan script in the browser, and /download and /tibetan-keyboard render.
+url: ${BASE_URL}/wylie-to-tibetan
+tags:
+  - web
+  - smoke
+---
+- runScript:
+    file: ../scripts/web-pages-200.js
+    env:
+      BASE_URL: ${BASE_URL}
+      PATHS: "/tibetan-keyboard,/tibetan-keyboard-android,/tibetan-keyboard-iphone,/wylie-keyboard,/wylie-to-tibetan,/download"
+- launchApp
+# The converter runs in the browser, so it works on the local server with no backend.
+- extendedWaitUntil:
+    visible: "Wylie \\(EWTS\\)"
+    timeout: 30000
+- assertVisible: "Tibetan script"
+- tapOn: "Type Wylie, for example.*"
+- inputText: "bkra shis bde legs/"
+- extendedWaitUntil:
+    visible: "བཀྲ་ཤིས་བདེ་ལེགས།"
+    timeout: 15000
+- takeScreenshot: web-wylie-converter
+- openLink: ${BASE_URL}/download
+- extendedWaitUntil:
+    visible: "Android app and Tibetan keyboard"
+    timeout: 30000
+- assertVisible: "Website"
+- takeScreenshot: web-download
+- openLink: ${BASE_URL}/tibetan-keyboard
+- extendedWaitUntil:
+    visible: "Three ways to type"
+    timeout: 30000
+- takeScreenshot: web-tibetan-keyboard

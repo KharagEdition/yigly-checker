@@ -68,9 +68,10 @@ public enum AiBar {
     public static func showsLabels(suggestionCount: Int) -> Bool { suggestionCount == 0 }
 
     /// Names fit beside the bar's own buttons only on a wide enough keyboard (Android: 330 dp plus
-    /// 70 per button).
-    public static func labelsFit(width: Double, buttons: Int) -> Bool {
-        width >= 330 + Double(buttons) * 70
+    /// 70 per button), with `pillWidth` more for each of the `betaButtons` that carry a Beta pill
+    /// (`BetaLabel.pillWidth`). When they do not fit the bar shows icons only: no squeezed names.
+    public static func labelsFit(width: Double, buttons: Int, betaButtons: Int = 0, pillWidth: Double = 0) -> Bool {
+        width >= 330 + Double(buttons) * 70 + Double(betaButtons) * pillWidth
     }
 
     // MARK: - Choose your AI buttons (A3)

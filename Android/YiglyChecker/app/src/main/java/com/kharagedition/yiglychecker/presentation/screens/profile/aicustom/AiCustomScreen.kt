@@ -113,7 +113,8 @@ fun AiCustomScreen(
                 SectionCard(
                     title = stringResource(R.string.ai_custom_tones),
                     status = "${prefs.toneList.size}/${limits.tones}",
-                    subtitle = stringResource(R.string.ai_custom_tones_desc)
+                    subtitle = stringResource(R.string.ai_custom_tones_desc),
+                    beta = true
                 ) {
                     prefs.toneList.forEachIndexed { i, tone ->
                         if (i > 0) HorizontalDivider(color = bw.line)
@@ -158,7 +159,8 @@ fun AiCustomScreen(
                 SectionCard(
                     title = stringResource(R.string.ai_custom_assistants),
                     status = "${prefs.assistantList.size}/${limits.assistants}",
-                    subtitle = stringResource(R.string.ai_custom_assistants_desc)
+                    subtitle = stringResource(R.string.ai_custom_assistants_desc),
+                    beta = true
                 ) {
                     prefs.assistantList.forEachIndexed { i, a ->
                         if (i > 0) HorizontalDivider(color = bw.line)
