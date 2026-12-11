@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { PLATFORMS } from '../../analytics/event-names';
+import { MAX_LANGUAGE_LENGTH } from '../../utils/language-names';
 import { FEEDBACK_FEATURES, FEEDBACK_ISSUES, FEEDBACK_RATINGS, FEEDBACK_STATUSES, SUGGESTION_STATUSES } from '../../domain/feedback';
 
 const shortText = (max: number) => z.string().trim().min(1).max(max);
@@ -63,9 +64,10 @@ export const feedbackSchema = z
     /** As the app saw them in the response; the server's own record wins when it has one. */
     model: shortText(80).optional(),
     provider: shortText(40).optional(),
-    language: shortText(20).optional(),
-    sourceLanguage: shortText(20).optional(),
-    targetLanguage: shortText(20).optional(),
+    /** Same cap as every language field: the longest supported value is 21 characters. */
+    language: shortText(MAX_LANGUAGE_LENGTH).optional(),
+    sourceLanguage: shortText(MAX_LANGUAGE_LENGTH).optional(),
+    targetLanguage: shortText(MAX_LANGUAGE_LENGTH).optional(),
     tone: shortText(40).optional(),
     voice: shortText(40).optional(),
 
