@@ -1,16 +1,50 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import Image from "next/image";
+import { ChevronDown } from "lucide-react";
 import { AuthButton } from "@/components/AuthButton";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { LanguageToggle } from "@/components/LanguageToggle";
-import { useT } from "@/lib/i18n";
+import { BetaBadge } from "@/components/BetaBadge";
+import { useT, type MessageKey } from "@/lib/i18n";
+import { NAV_TOOLS } from "@/data/site-nav";
+
+// Menu: Tools (grammar checkers, translator, rewriter/tone, humanizer, AI writer) · Keyboard · Apps · Pricing.
+const TOP_LINKS: { href: string; label: MessageKey }[] = [
+  { href: "/tibetan-keyboard", label: "nav.keyboard" },
+  { href: "/download", label: "nav.apps" },
+  { href: "/#pricing", label: "nav.pricing" },
+];
+
+const itemClass =
+  "px-3 xl:px-4 py-2 text-sm font-medium text-foreground-secondary hover:text-foreground hover:bg-interactive-hover rounded-md transition-all";
+const mobileItemClass =
+  "block px-4 py-2 text-base font-medium text-foreground-secondary hover:text-foreground hover:bg-interactive-hover rounded-md transition-all";
 
 export default function NavBar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [toolsOpen, setToolsOpen] = useState(false);
+  const toolsRef = useRef<HTMLDivElement>(null);
   const t = useT();
+
+  // The Tools menu closes on Escape and on a click outside it.
+  useEffect(() => {
+    if (!toolsOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setToolsOpen(false);
+    };
+    const onDown = (e: MouseEvent) => {
+      if (toolsRef.current && !toolsRef.current.contains(e.target as Node)) setToolsOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("mousedown", onDown);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("mousedown", onDown);
+    };
+  }, [toolsOpen]);
 
   return (
     <nav className="bg-surface-elevated border-b border-border fixed w-full z-50 backdrop-blur-sm bg-opacity-80">
@@ -34,47 +68,58 @@ export default function NavBar() {
           </div>
 
           <div className="hidden lg:flex items-center space-x-1 whitespace-nowrap">
-            <Link
-              href="/#features"
-              className="px-3 xl:px-4 py-2 text-sm font-medium text-foreground-secondary hover:text-foreground hover:bg-interactive-hover rounded-md transition-all"
-            >
-              {t("nav.features")}
-            </Link>
-            <Link
-              href="/#how-it-works"
-              className="px-3 xl:px-4 py-2 text-sm font-medium text-foreground-secondary hover:text-foreground hover:bg-interactive-hover rounded-md transition-all"
-            >
-              {t("nav.howItWorks")}
-            </Link>
-            <Link
-              href="/#pricing"
-              className="px-3 xl:px-4 py-2 text-sm font-medium text-foreground-secondary hover:text-foreground hover:bg-interactive-hover rounded-md transition-all"
-            >
-              {t("nav.pricing")}
-            </Link>
-            <Link
-              href="/#mobile"
-              className="px-3 xl:px-4 py-2 text-sm font-medium text-foreground-secondary hover:text-foreground hover:bg-interactive-hover rounded-md transition-all"
-            >
-              {t("nav.mobile")}
-            </Link>
-            <Link
-              href="/#desktop"
-              className="px-3 xl:px-4 py-2 text-sm font-medium text-foreground-secondary hover:text-foreground hover:bg-interactive-hover rounded-md transition-all"
-            >
-              {t("nav.desktop")}
-            </Link>
-            <Link
-              href="/#contact"
-              className="px-3 xl:px-4 py-2 text-sm font-medium text-foreground-secondary hover:text-foreground hover:bg-interactive-hover rounded-md transition-all"
-            >
-              {t("nav.contact")}
-            </Link>
+            <div className="relative" ref={toolsRef}>
+              <button
+                type="button"
+                aria-expanded={toolsOpen}
+                aria-controls="nav-tools-menu"
+                onClick={() => setToolsOpen((o) => !o)}
+                className={`${itemClass} inline-flex items-center gap-1`}
+              >
+                {t("nav.tools")}
+                <ChevronDown size={16} aria-hidden="true" className={`transition-transform ${toolsOpen ? "rotate-180" : ""}`} />
+              </button>
+              {toolsOpen && (
+                <ul
+                  id="nav-tools-menu"
+                  className="absolute left-0 top-full mt-2 w-80 bg-surface-elevated border border-border rounded-xl shadow-lg p-2 whitespace-normal"
+                >
+                  {NAV_TOOLS.map((l) => (
+                    <li key={l.href}>
+                      <Link
+                        href={l.href}
+                        onClick={() => setToolsOpen(false)}
+                        className="flex items-center justify-between gap-3 px-3 py-2 rounded-md text-sm text-foreground hover:bg-interactive-hover transition-colors"
+                      >
+                        {t(l.label)}
+                        {l.beta && <BetaBadge />}
+                      </Link>
+                    </li>
+                  ))}
+                  <li className="border-t border-border mt-2 pt-2">
+                    <Link
+                      href="/writing"
+                      onClick={() => setToolsOpen(false)}
+                      data-cta="start_writing"
+                      data-cta-location="nav_tools"
+                      className="block px-3 py-2 rounded-md text-sm font-medium text-primary hover:bg-interactive-hover transition-colors"
+                    >
+                      {t("footer.writingEditor")}
+                    </Link>
+                  </li>
+                </ul>
+              )}
+            </div>
+            {TOP_LINKS.map((l) => (
+              <Link key={l.href} href={l.href} className={itemClass}>
+                {t(l.label)}
+              </Link>
+            ))}
             <Link
               href="/writing"
               data-cta="start_writing"
               data-cta-location="nav"
-              className="ml-2 px-3 xl:px-4 py-2 text-sm font-medium text-foreground-secondary hover:text-foreground hover:bg-interactive-hover rounded-md transition-all"
+              className={`ml-2 ${itemClass}`}
             >
               {t("nav.writing")}
             </Link>
@@ -94,6 +139,7 @@ export default function NavBar() {
               onClick={() => setIsMenuOpen(!isMenuOpen)}
               className="inline-flex items-center justify-center p-2 rounded-md text-foreground-secondary hover:text-foreground hover:bg-interactive-hover transition-all"
               aria-label={t("nav.toggleMenu")}
+              aria-expanded={isMenuOpen}
             >
               <svg
                 className="h-6 w-6"
@@ -104,17 +150,9 @@ export default function NavBar() {
                 strokeWidth={2}
               >
                 {isMenuOpen ? (
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M6 18L18 6M6 6l12 12"
-                  />
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
                 ) : (
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M4 6h16M4 12h16M4 18h16"
-                  />
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
                 )}
               </svg>
             </button>
@@ -127,54 +165,30 @@ export default function NavBar() {
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -10 }}
-          className="lg:hidden bg-surface-elevated border-t border-border"
+          className="lg:hidden bg-surface-elevated border-t border-border max-h-[calc(100vh-4rem)] overflow-y-auto"
         >
           <div className="px-4 py-3 space-y-1">
             <div className="flex justify-end px-4 pb-2">
               <LanguageToggle />
             </div>
-            <Link
-              href="/#features"
-              className="block px-4 py-2 text-base font-medium text-foreground-secondary hover:text-foreground hover:bg-interactive-hover rounded-md transition-all"
-              onClick={() => setIsMenuOpen(false)}
-            >
-              {t("nav.features")}
-            </Link>
-            <Link
-              href="/#how-it-works"
-              className="block px-4 py-2 text-base font-medium text-foreground-secondary hover:text-foreground hover:bg-interactive-hover rounded-md transition-all"
-              onClick={() => setIsMenuOpen(false)}
-            >
-              {t("nav.howItWorks")}
-            </Link>
-            <Link
-              href="/#pricing"
-              className="block px-4 py-2 text-base font-medium text-foreground-secondary hover:text-foreground hover:bg-interactive-hover rounded-md transition-all"
-              onClick={() => setIsMenuOpen(false)}
-            >
-              {t("nav.pricing")}
-            </Link>
-            <Link
-              href="/#mobile"
-              className="block px-4 py-2 text-base font-medium text-foreground-secondary hover:text-foreground hover:bg-interactive-hover rounded-md transition-all"
-              onClick={() => setIsMenuOpen(false)}
-            >
-              {t("nav.mobile")}
-            </Link>
-            <Link
-              href="/#desktop"
-              className="block px-4 py-2 text-base font-medium text-foreground-secondary hover:text-foreground hover:bg-interactive-hover rounded-md transition-all"
-              onClick={() => setIsMenuOpen(false)}
-            >
-              {t("nav.desktop")}
-            </Link>
-            <Link
-              href="/#contact"
-              className="block px-4 py-2 text-base font-medium text-foreground-secondary hover:text-foreground hover:bg-interactive-hover rounded-md transition-all"
-              onClick={() => setIsMenuOpen(false)}
-            >
-              {t("nav.contact")}
-            </Link>
+            <p className="px-4 pt-1 pb-1 text-sm font-semibold text-foreground">{t("nav.tools")}</p>
+            <ul data-testid="mobile-tools">
+              {NAV_TOOLS.map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href} className={`${mobileItemClass} flex items-center justify-between gap-3`} onClick={() => setIsMenuOpen(false)}>
+                    {t(l.label)}
+                    {l.beta && <BetaBadge />}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <div className="border-t border-border pt-2 mt-2">
+              {TOP_LINKS.map((l) => (
+                <Link key={l.href} href={l.href} className={mobileItemClass} onClick={() => setIsMenuOpen(false)}>
+                  {t(l.label)}
+                </Link>
+              ))}
+            </div>
             <Link
               href="/writing"
               data-cta="start_writing"

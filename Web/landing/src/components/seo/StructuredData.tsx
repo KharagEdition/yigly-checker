@@ -2,7 +2,7 @@
 
 import React from "react";
 import { SITE_URL, SITE_NAME, SITE_DESCRIPTION, PUBLISHER, SUPPORT_EMAIL, ANDROID_PACKAGE, absoluteUrl } from "@/lib/site";
-import { APP_STORE_URL, PLAY_STORE_URL } from "@/lib/config";
+import { APP_STORE_URL, PLAY_STORE_URL, WINDOWS_DOWNLOAD_URL, WINDOWS_INSTALLER, type InstallerInfo } from "@/lib/config";
 import type { FaqItem } from "@/data/faq";
 
 /** Renders one JSON-LD block. "<" is escaped so text can never close the script tag. */
@@ -19,8 +19,11 @@ const ORG_ID = `${SITE_URL}/#organization`;
 const SITE_ID = `${SITE_URL}/#website`;
 const APP_ID = `${SITE_URL}/#app`;
 
-/** Organization, WebSite, the web app and the Android app — on every page. */
-export function SiteStructuredData() {
+/** Organization, WebSite, the web app, the Android app and (once published) the Windows app — on every page. */
+export function SiteStructuredData({
+  windowsUrl = WINDOWS_DOWNLOAD_URL,
+  windowsInstaller = WINDOWS_INSTALLER,
+}: { windowsUrl?: string; windowsInstaller?: InstallerInfo | null } = {}) {
   const graph: Record<string, unknown>[] = [
     {
       "@type": "Organization",
@@ -50,15 +53,17 @@ export function SiteStructuredData() {
       applicationCategory: "EducationalApplication",
       operatingSystem: "Any (web browser)",
       inLanguage: ["en", "bo"],
+      // AI features are marked beta, as on the site.
       featureList: [
         "Tibetan grammar checker",
         "Tibetan spell checker (tsheg and shad)",
         "English grammar checker",
-        "Tibetan honorific (ཞེ་ས) tone suggestions",
-        "English to Tibetan translation",
-        "Tibetan to English translation",
-        "AI humanizer",
-        "AI content writer",
+        "Translation between Tibetan and 95 languages (beta)",
+        "English to Tibetan translation (beta)",
+        "Tibetan to English translation (beta)",
+        "Rewrite and tone changer, including Tibetan honorifics (ཞེ་ས) (beta)",
+        "AI humanizer (beta)",
+        "AI writer (beta)",
       ],
       offers: { "@type": "Offer", price: "0", priceCurrency: "USD", description: "Free plan" },
       publisher: { "@id": ORG_ID },
@@ -71,10 +76,31 @@ export function SiteStructuredData() {
       downloadUrl: PLAY_STORE_URL,
       installUrl: PLAY_STORE_URL,
       identifier: ANDROID_PACKAGE,
+      // The Play listing is the app's real profile.
+      sameAs: [PLAY_STORE_URL],
+      featureList: [
+        "Tibetan and English grammar and spelling checker",
+        "Tibetan keyboard with Tibetan, Wylie and English layouts",
+        "Checks text as you type in other apps",
+      ],
       offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
       publisher: { "@id": ORG_ID },
     },
   ];
+
+  // The Windows desktop app, once its installer is published (same rule as the site's download button).
+  if (windowsUrl) {
+    graph.push({
+      "@type": "SoftwareApplication",
+      name: `${SITE_NAME} for Windows`,
+      operatingSystem: "Windows 10, Windows 11",
+      applicationCategory: "EducationalApplication",
+      downloadUrl: windowsUrl.startsWith("/") ? absoluteUrl(windowsUrl) : windowsUrl,
+      ...(windowsInstaller ? { softwareVersion: windowsInstaller.version } : {}),
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+      publisher: { "@id": ORG_ID },
+    });
+  }
 
   if (APP_STORE_URL.startsWith("http")) {
     graph.push({

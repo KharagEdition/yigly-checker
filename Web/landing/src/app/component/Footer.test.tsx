@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import Footer from "./Footer";
 import { LocaleProvider } from "@/lib/i18n";
+import { AI_TOOLS, CHECK_TOOLS } from "@/data/site-nav";
 
 afterEach(cleanup);
 
@@ -20,6 +21,60 @@ describe("Footer", () => {
     expect(container.querySelector('a[href="/THIRD-PARTY-NOTICES.txt"]')).not.toBeNull();
     const notices = readFileSync(resolve(__dirname, "../../../public/THIRD-PARTY-NOTICES.txt"), "utf8");
     for (const s of ["GeoNames", "https://www.geonames.org", "CC BY 4.0", "filtered and modified", "Wikidata", "CC0", "Harper", "Apache License 2.0"]) expect(notices).toContain(s);
+  });
+});
+
+describe("Footer columns", () => {
+  const column = (container: HTMLElement, id: string) => container.querySelector(`[data-testid="footer-${id}"]`) as HTMLElement;
+  const hrefs = (el: HTMLElement) => [...el.querySelectorAll("a[href]")].map((a) => a.getAttribute("href"));
+
+  it("has Tools, Translate, Keyboard, Apps and Company & legal", () => {
+    const { container } = render(<Footer />);
+    const headings = [...container.querySelectorAll("h3")].map((h) => h.textContent);
+    expect(headings).toEqual(["Tools", "Translate", "Keyboard", "Apps", "Company & legal"]);
+  });
+
+  it("grammar tools have no badge; AI tools say Beta", () => {
+    const { container } = render(<Footer />);
+    const tools = column(container, "tools");
+    for (const l of CHECK_TOOLS) expect(tools.querySelector(`a[href="${l.href}"]`)!.parentElement!.querySelector('[data-badge="beta"]'), l.href).toBeNull();
+    for (const l of AI_TOOLS) expect(tools.querySelector(`a[href="${l.href}"]`)!.parentElement!.querySelector('[data-badge="beta"]')?.textContent, l.href).toBe("Beta");
+  });
+
+  it("Translate lists the English tools, top languages and All languages → /translate", () => {
+    const { container } = render(<Footer />);
+    const translate = column(container, "translate");
+    expect(hrefs(translate)).toEqual([
+      "/tibetan-to-english-translation",
+      "/english-to-tibetan-translation",
+      "/translate/tibetan-to-hindi",
+      "/translate/tibetan-to-chinese",
+      "/translate/tibetan-to-nepali",
+      "/translate/tibetan-to-japanese",
+      "/translate/tibetan-to-french",
+      "/translate/tibetan-to-german",
+      "/translate",
+    ]);
+    expect(translate.textContent).toContain("Tibetan to Hindi");
+    expect(translate.querySelector('a[href="/translate"]')!.textContent).toBe("All languages");
+  });
+
+  it("Keyboard and Apps link to the keyboard and download pages", () => {
+    const { container } = render(<Footer />);
+    expect(hrefs(column(container, "keyboard"))).toEqual(["/tibetan-keyboard", "/tibetan-keyboard-android", "/tibetan-keyboard-iphone", "/wylie-keyboard", "/wylie-to-tibetan"]);
+    expect(hrefs(column(container, "apps"))).toContain("/download");
+    expect(hrefs(column(container, "apps"))).toContain("/writing");
+  });
+
+  it("names the translator languages in Tibetan in the Tibetan interface", async () => {
+    localStorage.setItem("yigly.locale", "bo");
+    const { findByText } = render(
+      <LocaleProvider>
+        <Footer />
+      </LocaleProvider>,
+    );
+    expect(await findByText("བོད་ཡིག → ཧིན་དི།")).toBeTruthy();
+    localStorage.clear();
   });
 });
 

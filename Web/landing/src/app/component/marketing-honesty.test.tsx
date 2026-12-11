@@ -11,6 +11,9 @@ import Testimonial from "./Testimonial";
 import TryDemo from "./TryDemo";
 import MobileAppSection from "./MobileAppSection";
 import PricingSection from "./PricingSection";
+import Footer from "./Footer";
+import { platforms } from "@/data/site-nav";
+import { FAQ, HOME_FAQS } from "@/data/faq";
 
 afterEach(cleanup);
 
@@ -61,5 +64,48 @@ describe("WEB-11: pricing does not loop between the plans and the editor", () =>
     expect(upgrades.map((b) => b.text)).toEqual(["Email us to upgrade", "Email us to upgrade"]);
     expect(decodeURIComponent(upgrades[1].href)).toContain("Upgrade to Premium");
     expect(container.textContent).toMatch(/Online payment is coming soon/);
+  });
+});
+
+describe("Apps and FAQ: only what ships today is called available", () => {
+  it("iPhone, Mac and the Chrome extension are coming soon; web and Android are live", () => {
+    const byId = Object.fromEntries(platforms().map((p) => [p.id, p.live]));
+    expect(byId).toMatchObject({ web: true, android: true, iphone: false, mac: false, extension: false });
+  });
+
+  it("Windows is live only once its installer is published, iPhone only with an App Store listing", () => {
+    const off = Object.fromEntries(platforms({ windowsUrl: "", appStoreUrl: "#mobile" }).map((p) => [p.id, p.live]));
+    expect(off.windows).toBe(false);
+    expect(off.iphone).toBe(false);
+    const on = Object.fromEntries(
+      platforms({ windowsUrl: "/downloads/Yigly.exe", appStoreUrl: "https://apps.apple.com/app/id1" }).map((p) => [p.id, p.live]),
+    );
+    expect(on.windows).toBe(true);
+    expect(on.iphone).toBe(true);
+    expect(on.mac).toBe(false);
+    expect(on.extension).toBe(false);
+  });
+
+  it("the footer shows Coming soon under iPhone, Mac and the Chrome extension", () => {
+    const { container } = render(<Footer />);
+    for (const id of ["iphone", "mac", "extension"]) {
+      const li = container.querySelector(`[data-testid="footer-apps"] [data-platform="${id}"]`)!;
+      expect(li.getAttribute("data-live"), id).toBe("false");
+      expect(li.textContent, id).toMatch(/Coming soon$/);
+    }
+  });
+
+  it("no FAQ answer says iPhone, Mac or the extension is available now", () => {
+    const text = HOME_FAQS.map((f) => f.answer).join(" ");
+    expect(text).not.toMatch(/(iPhone|iOS|Mac|extension)[^.]*(available now|out now|download it now)/i);
+    expect(FAQ.devices.answer).toMatch(/iPhone app, the Mac app and the Chrome extension are coming soon/);
+    expect(FAQ.keyboard.answer).toMatch(/iPhone keyboard is coming soon/);
+  });
+
+  it("the FAQ says translation is beta and covers 95 languages", () => {
+    expect(FAQ.languages.answer).toMatch(/95 languages/);
+    expect(FAQ.languages.answer).toMatch(/beta/);
+    expect(FAQ.whatIs.answer).toMatch(/beta/);
+    expect(FAQ.whatIs.answer).not.toMatch(/iPhone|Mac\b|extension/);
   });
 });
