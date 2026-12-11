@@ -35,7 +35,7 @@ Run one aggregate: `node dist/jobs/analytics-aggregate.js --only=funnel,retentio
 | `risk` | `safety.agg_risk` | metrics in SQL, flags in TypeScript (`risk.ts`); in the safety dataset because it names accounts without consent |
 | `usage` | `agg_usage` | requests, words, tokens by plan, feature, model; users near their limit; payment events |
 | `errors` | `agg_errors` | client errors, AI failures, 5xx |
-| `visit_sources` | `agg_visit_sources` | website visits (web `app_opened` with `cold_start` and a `channel`, PR #547) per day, channel, source, medium, campaign and landing page, with how many of those sessions used the free try, hit its limit, started sign-up or chose a sign-in method; 90 days. Labels re-checked in TypeScript (`visit-sources.ts`). Counts only, no ids |
+| `visit_sources` | `agg_visit_sources` | website visits (web `app_opened` with `cold_start` and a `channel`, PR #547) per day, channel, source, medium, campaign and landing page, with how many of those sessions used the free try, hit its limit, started sign-up or chose a sign-in method; 90 days. Labels re-checked in TypeScript (`visit-sources.ts`); a day keeps its 1,000 most visited label sets and counts the rest per channel as `other`. Counts only, no ids |
 
 Rules for the SQL (`backend/src/analytics/warehouse/warehouse.ts`, tested):
 - Values only as `@parameters`. Each `@name` must be given, and each given value must be used.
