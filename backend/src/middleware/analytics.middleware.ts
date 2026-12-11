@@ -180,6 +180,11 @@ export function apiRequestEvents(req: Request, res: Response, next: NextFunction
           ai_ms: timings?.ai_ms ?? null,
           ai_calls: timings?.ai_calls ?? null,
           after_ai_ms: timings?.after_ai_ms ?? null,
+          // Long texts (backend/docs/LONG-TEXT-CHUNKING.md): numbers and a flag, never text.
+          chunk_count: timings?.chunk_count ?? null,
+          chunk_cache_hits: timings?.chunk_cache_hits ?? null,
+          time_to_first_chunk_ms: timings?.time_to_first_chunk_ms ?? null,
+          streamed: timings?.streamed ?? false,
           // Model chain + hedged second attempt (backend/docs/AI-HEDGING.md); null without a chain call.
           hedge_fired: timings?.hedge_fired ?? null,
           hedge_won: timings?.hedge_won ?? null,

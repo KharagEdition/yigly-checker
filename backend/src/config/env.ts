@@ -119,6 +119,17 @@ const envSchema = z.object({
   HARPER_QUEUE_MAX: z.string().default('200'),
   // A lint running longer than this (ms) restarts its worker (the slowest measured is about 500 ms).
   HARPER_LINT_TIMEOUT_MS: z.string().default('5000'),
+  // Long texts (timeout plan Step 3, backend/docs/LONG-TEXT-CHUNKING.md). 'true': a grammar check or a translation
+  // longer than its chunk size is split at paragraph and sentence ends and the pieces go to the model in
+  // parallel (utils/long-text.ts), so the answer takes about as long as one piece instead of the whole text.
+  // Same words charged, same answer shape. Off by default; recommended 'true' after a look at the quality notes in
+  // the doc.
+  AI_LONG_TEXT_CHUNKING_ENABLED: z.string().transform(val => val === 'true').default('false'),
+  // Most pieces of one request sent to the model at once (each also takes a slot of the global AI queue of 10).
+  AI_LONG_TEXT_CONCURRENCY: z.string().default('4'),
+  // 'true': Rewrite (tone), Humanize and Reply stream their answer as server-sent events to a client that asks
+  // with `Accept: text/event-stream`; other clients get JSON as before. Off by default (JSON for everyone).
+  AI_STREAMING_ENABLED: z.string().transform(val => val === 'true').default('false'),
   // Tibetan for the newer AI actions (Reply, Summary, Continue, Explain, My tones, My assistants).
   // Off until a native speaker has reviewed their Tibetan prompts (owner, 2026-12-07): Tibetan text
   // gets 422 LANGUAGE_NOT_AVAILABLE. 'true' turns it on.
