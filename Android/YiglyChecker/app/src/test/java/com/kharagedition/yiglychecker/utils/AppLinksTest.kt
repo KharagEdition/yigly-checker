@@ -8,7 +8,7 @@ import java.net.URI
 /** Where the app's links go (audit docs/engineering/i18n-audit-2026-11-30-mobile.md). */
 class AppLinksTest {
 
-    private val yiglySite = "yiglychecker.kharagedition.com"
+    private val yiglySite = "yigly.app"
 
     @Test
     fun visitWebsiteOpensTheYiglySiteNotTheCompanySite() {

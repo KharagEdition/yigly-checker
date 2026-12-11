@@ -3,7 +3,7 @@
 //! and accept a build-time endpoint only if it is https on a public host.
 
 const DEFAULT_API: &str = "https://yiglychecker-api-db06ea020fe1.herokuapp.com";
-const DEFAULT_SIGNIN: &str = "https://yiglychecker.kharagedition.com/desktop-signin";
+const DEFAULT_SIGNIN: &str = "https://yigly.app/desktop-signin";
 
 const RELEASE: bool = !cfg!(debug_assertions);
 

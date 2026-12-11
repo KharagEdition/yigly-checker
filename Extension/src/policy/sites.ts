@@ -84,6 +84,7 @@ const HOSTS: ReadonlyArray<readonly [string, BlockReason]> = [
   ["passportindia.gov.in", "government"],
   ["tax.service.gov.uk", "government"],
   // Yigly's own editor has its own checker
+  ["yigly.app", "yigly"],
   ["yiglychecker.kharagedition.com", "yigly"],
   // Not supported in v1 (canvas-based editors)
   ["docs.google.com", "unsupported"],

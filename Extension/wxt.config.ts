@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "wxt";
 import preact from "@preact/preset-vite";
-import { DEV_PUBLIC_KEY, apiHostPermission, resolveApiBase, resolveBuildDate, resolveWebsiteOrigin } from "./src/config-build";
+import { DEV_PUBLIC_KEY, apiHostPermission, resolveApiBase, resolveBuildDate, resolveWebsiteOrigin, websiteOrigins } from "./src/config-build";
 
 // Plan §5.7. Keep permissions minimal: every extra permission slows store review and widens what a
 // compromised extension could do.
@@ -11,6 +11,8 @@ import { DEV_PUBLIC_KEY, apiHostPermission, resolveApiBase, resolveBuildDate, re
 const strict = process.env.YIGLY_ALLOW_LOCAL !== "1" || process.env.YIGLY_STORE_BUILD === "1";
 const apiBase = resolveApiBase(process.env.YIGLY_API_BASE_URL, strict);
 const website = resolveWebsiteOrigin(process.env.YIGLY_WEBSITE_ORIGIN, strict);
+// yigly.app and the old yiglychecker.kharagedition.com: both may run the sign-in page.
+const signinOrigins = websiteOrigins(website);
 // Shown next to the version in Options and the popup: the built commit's date.
 const buildDate = resolveBuildDate(process.env, () =>
   execFileSync("git", ["log", "-1", "--format=%cI"], { cwd: fileURLToPath(new URL(".", import.meta.url)), encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }),
@@ -34,6 +36,7 @@ export default defineConfig({
     define: {
       __YIGLY_API_BASE__: JSON.stringify(apiBase),
       __YIGLY_WEBSITE__: JSON.stringify(website),
+      __YIGLY_SIGNIN_ORIGINS__: JSON.stringify(signinOrigins),
       __YIGLY_BUILD_DATE__: JSON.stringify(buildDate),
       // e2e builds only: an open shadow root so Playwright can see the overlay. Release: closed.
       __YIGLY_SHADOW_MODE__: JSON.stringify(process.env.YIGLY_E2E === "1" && process.env.YIGLY_STORE_BUILD !== "1" ? "open" : "closed"),
@@ -50,7 +53,7 @@ export default defineConfig({
     description: "Checks and improves the text you write in web pages, with support for Tibetan.",
     permissions: ["storage"],
     host_permissions: [apiHostPermission(apiBase)],
-    externally_connectable: { matches: [`${website}/*`] },
+    externally_connectable: { matches: signinOrigins.map((o) => `${o}/*`) },
     // No web_accessible_resources: the card is in the content script's closed shadow root (Phase 0
     // spike, plan §18), so pages cannot detect the extension by probing its files.
     // 'wasm-unsafe-eval' lets the service worker run Harper's WebAssembly (the basic check). It

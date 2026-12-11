@@ -1235,12 +1235,12 @@ mod tests {
 
     #[test]
     fn settings_opens_only_the_named_pages() {
-        assert_eq!(link_url("website").as_deref(), Some("https://yiglychecker.kharagedition.com"));
+        assert_eq!(link_url("website").as_deref(), Some("https://yigly.app"));
         assert!(link_url("privacy").unwrap().starts_with("https://"));
         assert!(link_url("terms").unwrap().starts_with("https://"));
         assert_eq!(link_url("support").as_deref(), Some("mailto:support@yiglychecker.com?subject=Yigly%20Desktop"));
-        assert_eq!(link_url("account").as_deref(), Some("https://yiglychecker.kharagedition.com/writing/profile"));
-        assert_eq!(link_url("pricing").as_deref(), Some("https://yiglychecker.kharagedition.com/#pricing"));
+        assert_eq!(link_url("account").as_deref(), Some("https://yigly.app/writing/profile"));
+        assert_eq!(link_url("pricing").as_deref(), Some("https://yigly.app/#pricing"));
         assert_eq!(link_url("https://evil.example"), None);
         assert_eq!(link_url(""), None);
     }

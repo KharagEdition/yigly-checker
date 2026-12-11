@@ -3,7 +3,22 @@
 // private address. Runs in Node (wxt.config.ts) and in tests; no browser APIs here.
 
 export const DEFAULT_API = "https://yiglychecker-api-db06ea020fe1.herokuapp.com";
-export const DEFAULT_WEBSITE = "https://yiglychecker.kharagedition.com";
+export const DEFAULT_WEBSITE = "https://yigly.app";
+/**
+ * The website's address until 2026-12. It redirects to yigly.app except its sign-in pages, which
+ * builds made before the move still open there (Web/landing/src/lib/domain-redirect.ts).
+ */
+export const OLD_WEBSITE = "https://yiglychecker.kharagedition.com";
+
+/**
+ * Origins whose /extension-signin page may sign the extension in: the build's website, plus the
+ * other Yigly address when the build uses one of the two (so a tab still open on the old host keeps
+ * working). A custom website (dev, e2e) gets only itself.
+ */
+export function websiteOrigins(website: string): string[] {
+  const yigly = [DEFAULT_WEBSITE, OLD_WEBSITE];
+  return yigly.includes(website) ? [website, ...yigly.filter((o) => o !== website)] : [website];
+}
 
 function isPrivateHost(host: string): boolean {
   const lower = host.toLowerCase();
