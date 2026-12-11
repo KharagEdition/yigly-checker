@@ -16,12 +16,14 @@ tags:
 - extendedWaitUntil:
     visible: "How to delete your account"
     timeout: 30000
-# Footer (this page is short, so the footer is a few scrolls away).
+# Footer (this page is short, so the footer is a few scrolls away). Its columns since #551: Tools,
+# Translate, Keyboard, Apps, Company & legal.
 - scrollUntilVisible:
     element: "Tibetan Spell Checker"
     direction: DOWN
     timeout: 60000
-- assertVisible: "Free tools"
+- assertVisible: "Company & legal"
+- assertVisible: "Tibetan keyboard"
 - takeScreenshot: web-footer
 - tapOn: "Tibetan Spell Checker"
 - extendedWaitUntil:

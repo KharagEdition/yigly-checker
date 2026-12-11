@@ -27,7 +27,7 @@ the same commit. How to run: [README.md](README.md).
 | web/05-language-tibetan | smoke | 3/3 | 15 / 15 / 13 |
 | web/06-sign-in | smoke | 3/3 | 2 / 3 / 2 |
 | web/20-try-box-without-backend | full | 1/1 | 10 |
-| web/50, 51, 52 (`after-557`, `after-554`, `after-551`) | after-… | never run | pages are not on `develop` |
+| web/07, 08, 09 (then `after-557`, `after-554`, `after-551`) | after-… | never run | pages were not on `develop`; now smoke, see the update below |
 
 Before these three runs the flows were corrected several times against what the screens really
 show; those earlier failures were wrong expectations in the flows, except finding 1 below.
@@ -156,7 +156,7 @@ Starts and answers over stdio; tools listed in the README. It also opens a local
 > When a PR changes `Android/YiglyChecker/` or `Web/landing/`, run
 > `bash maestro/run-smoke.sh` (or `android` / `web` for one side) with the emulator running and a
 > debug APK built, and paste its last line under **Testing**:
-> `Maestro smoke: PASS — <commit> — android:9 web:6`.
+> `Maestro smoke: PASS — <commit> — android:9 web:9`.
 > It needs no sign-in and no network: the emulator is in airplane mode for the run and the website
 > is a local build that cannot reach the API. About 6 to 8 minutes. A `NOT run (reason)` part is
 > allowed when the PR does not touch that side; a `FAIL` is not. Setup, how to write a flow and what

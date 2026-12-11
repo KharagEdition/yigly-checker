@@ -1,11 +1,9 @@
-# WAITS FOR PR #554 (translator pages for all 93 languages, Beta labels). Not in smoke: on develop
-# the hub has 20 languages. When #554 is merged: run it
-# (`bash maestro/run-smoke.sh web --tags after-554`), fix what changed, then make the tag `smoke`.
-# Written from the PR's diff and NEVER RUN: treat the selectors as a first draft.
+# Translator pages for all 93 languages (PR #554): a sample of pair pages answers 200, the hub says
+# Beta, and a left-to-right and a right-to-left pair page open with their try box.
 url: ${BASE_URL}/translate
 tags:
   - web
-  - after-554
+  - smoke
 ---
 - runScript:
     file: ../scripts/web-pages-200.js
