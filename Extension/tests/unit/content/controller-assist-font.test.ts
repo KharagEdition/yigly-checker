@@ -24,6 +24,7 @@ function setup(text: string) {
     if (req.action === "font") return { ok: true, data: btoa("font bytes") };
     if (req.action === "assistAccess") return { ok: true, data: { premium: true } };
     // The popup's Fix tab checks the selection at once: nothing to fix.
+    if (req.action === "translate") return { ok: true, data: { versions: ["བཀྲ་ཤིས་བདེ་ལེགས།"], requestId: "r" } };
     if (req.action === "check") return { ok: true, data: { answer: { original: req.text, corrections: [], selection: req.selection }, requestId: "r" } };
     return { ok: true, data: null };
   }) as Ask;
@@ -86,6 +87,21 @@ describe("the selection popup's Tibetan font", () => {
     const h = setup("བཀྲ་ཤིས་བདེ་ལེགས། ཁྱེད་རང་སྐུ་གཟུགས་བདེ་པོ་ཡིན་ནམ།");
     await h.openPopup(0, 17);
     // The page already has the face (font.ts keeps one per document): the popup now uses it.
+    expect(h.face()).toMatch(/^"f[0-9a-f]{16}"$/);
+  });
+
+  it("is loaded for a Tibetan translation of an English selection with the UI in English", async () => {
+    // English text translates into Tibetan by default: the result must not fall back to a tiny system font.
+    setLang("en");
+    const h = setup("Keep this. i has a apple. Keep that.");
+    await h.openPopup(11, 25);
+    expect(h.face()).toBe("");
+    h.assist.actions.setTab("translate");
+    h.assist.actions.run("translate", "tibetan", false, trusted);
+    await flush();
+    await new Promise((r) => setTimeout(r, 50));
+    await flush();
+    expect(h.assist.view({ x: 0, y: 0, width: 1000, height: 800 }).popup!.tools.translate.versions).toEqual(["བཀྲ་ཤིས་བདེ་ལེགས།"]);
     expect(h.face()).toMatch(/^"f[0-9a-f]{16}"$/);
   });
 

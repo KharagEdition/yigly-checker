@@ -144,6 +144,8 @@ test.describe("Translate", () => {
     await expect(panel(page).getByRole("button", { name: "Tibetan" })).toHaveAttribute("aria-pressed", "true");
     await panel(page).getByRole("button", { name: "Translate", exact: true }).click();
     await expect(panel(page).locator(".version")).toHaveText("བཀྲ་ཤིས་བདེ་ལེགས།");
+    // The Tibetan result uses the bundled font, though the UI and the text are English (not the tiny fallback).
+    await expect.poll(() => panel(page).locator(".version").first().evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/^"?f[0-9a-f]{16}"?,/);
     expect((await calls("/v1/translation/translate"))[0]!.body).toEqual({ text: TEXT, sourceLang: "auto", targetLang: "tibetan" });
     await panel(page).getByRole("button", { name: "Use this" }).click();
     await expect(t).toHaveValue("བཀྲ་ཤིས་བདེ་ལེགས།");

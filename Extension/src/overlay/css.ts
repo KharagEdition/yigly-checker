@@ -102,7 +102,7 @@ a.link { cursor: pointer; }
 .tabs { display: flex; gap: 2px; margin-left: 8px; font-weight: 400; }
 /* A tab name never breaks inside itself (TIBETAN-TYPOGRAPHY.md §4: let it wrap, no mid-word break).
    The Tibetan names do not fit one row of the 380 px header: they wrap to a second row as whole
-   names instead of each name breaking at its tsheg onto two lines (the same height as before).
+   names instead of each name breaking at its tsheg onto two lines (header 80 px, was 70 px).
    The English row is unchanged and stays one line. */
 .tab { border: none; background: none; padding: 4px 8px; border-radius: 6px; color: var(--muted); font-size: 13px; white-space: nowrap; }
 .root:lang(bo) .tabs { flex-wrap: wrap; min-width: 0; }
