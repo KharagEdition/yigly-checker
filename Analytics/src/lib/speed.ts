@@ -145,12 +145,12 @@ export function weekGrid(speed: Speed, pick: (c: Speed["weekHour"][number]) => n
 }
 
 /** Answering model × UTC hour grid of one measure, busiest models first. */
-export function modelHourGrid(speed: Speed, pick: (s: SpeedStats) => number | null, minRequests = 1): { label: string; sub: string; values: (number | null)[] }[] {
+export function modelHourGrid(speed: Speed, pick: (s: SpeedStats) => number | null, minAnswered = 1): { label: string; sub: string; values: (number | null)[] }[] {
   const byModel = new Map<string, { provider: string | null; values: (number | null)[]; requests: number }>();
   for (const h of speed.hourly) {
     if (h.dim !== "model") continue;
     const m = byModel.get(h.key) ?? { provider: h.provider, values: Array.from({ length: 24 }, () => null), requests: 0 };
-    if (h.hour >= 0 && h.hour < 24) m.values[h.hour] = h.requests >= minRequests ? pick(h) : null;
+    if (h.hour >= 0 && h.hour < 24) m.values[h.hour] = h.answered >= minAnswered ? pick(h) : null;
     m.requests += h.requests;
     byModel.set(h.key, m);
   }
@@ -185,7 +185,7 @@ export function actionLabel(a: NextAction, t: AfterSlow["thresholds"]): string {
     case "app_retry":
       return "App retried by itself";
     case "rerun":
-      return `Ran the same task again (≤ ${t.retryWindowS} s)`;
+      return `Ran the same text again (≤ ${t.retryWindowS} s)`;
     case "other_task":
       return `Another task (≤ ${t.retryWindowS} s)`;
     case "kept_using":

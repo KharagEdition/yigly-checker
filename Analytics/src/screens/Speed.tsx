@@ -105,7 +105,7 @@ export function SpeedScreen({ route, go }: Props) {
       </div>
 
       <Section id="speed-now" title="Over the period" subtitle="All AI requests" meta={m} loading={loading} error={q.error} onRetry={() => void q.refetch()}>
-        {all && all.requests === 0 && <p className="empty">No AI requests in this period.</p>}
+        {d && (!all || all.requests === 0) && <p className="empty">No AI requests in this period.</p>}
         {all && all.requests > 0 && (
           <div className="kpis">
             <Tile label="AI requests" value={formatCount(all.requests)} />
@@ -157,7 +157,9 @@ export function SpeedScreen({ route, go }: Props) {
       </Section>
 
       <Section id="speed-week-95" title="p95 latency by day of week and hour (UTC)" subtitle="The slow tail: where the worst waits happen" loading={loading} error={q.error}>
-        {d && d.weekHour.length > 0 && <Heatmap caption="p95 latency by day of week and UTC hour" showValues={false} columns={HOURS} rows={weekGrid(d, (c) => c.p95Ms)} format={msFmt} />}
+        {d && (d.weekHour.length ? (
+          <Heatmap caption="p95 latency by day of week and UTC hour" showValues={false} columns={HOURS} rows={weekGrid(d, (c) => c.p95Ms)} format={msFmt} />
+        ) : <p className="empty">No data.</p>)}
       </Section>
 
       <StreamingSection all={all} points={points} meta={m} loading={loading} error={q.error} shown={shown} />
@@ -234,7 +236,7 @@ function StreamingSection({ all, points, meta, loading, error, shown }: {
         <>
           <div className="kpis">
             <Tile label="Streamed" value={pct(rate(all.streamed, all.streamKnown))} hint={`${formatCount(all.streamed)} of ${formatCount(all.streamKnown)} requests that say`} />
-            <Tile label="Split into chunks" value={formatCount(all.chunked)} hint={`${(rate(all.chunks, all.chunked) ?? 0).toFixed(1)} chunks each on average`} />
+            <Tile label="Split into chunks" value={formatCount(all.chunked)} hint={all.chunked ? `${(rate(all.chunks, all.chunked) ?? 0).toFixed(1)} chunks each on average` : "none split yet"} />
             <Tile label="Chunk cache hit rate" value={pct(rate(all.chunkCacheHits, all.chunks))} hint={`${formatCount(all.chunkCacheHits)} of ${formatCount(all.chunks)} chunks`} />
             <Tile label="Time to first chunk (p50)" value={ms(all.firstChunkP50Ms)} hint={`p95 ${ms(all.firstChunkP95Ms)}`} />
           </div>
@@ -448,13 +450,14 @@ export function WaitingScreen({ route, go }: Props) {
       </div>
 
       <Section id="wait-now" title="How long people wait" subtitle="Answered, failed and given-up requests (refusals left out)" meta={sq.data?.meta} loading={sq.isLoading} error={sq.error} onRetry={() => void sq.refetch()}>
-        {all && (
+        {sq.data && (!all || all.requests === 0) && <p className="empty">No AI requests in this period.</p>}
+        {all && all.requests > 0 && (
           <div className="kpis">
             <Tile label="Wait, median" value={ms(all.waitP50Ms)} />
             <Tile label="Wait, p90" value={ms(all.waitP90Ms)} hint="1 in 10 waited longer" />
             <Tile label="Wait, p99" value={ms(all.waitP99Ms)} />
             <Tile label="Gave up waiting" value={formatCount(all.abandoned)} hint={`${pct(rate(all.abandoned, waited(all)))} of requests`} />
-            <Tile label="App retried by itself" value={hasAutoRetryData([all]) ? formatCount(all.autoRetries) : "—"} hint={hasAutoRetryData([all]) ? "same Idempotency-Key" : "not recorded yet"} />
+            <Tile label="App retried by itself" value={hasAutoRetryData([all]) ? formatCount(all.autoRetries) : "—"} hint={hasAutoRetryData([all]) ? "same Idempotency-Key" : "none, or not recorded yet"} />
           </div>
         )}
       </Section>
@@ -560,9 +563,10 @@ function NextTable({ data, dim, keyName }: { data: AfterSlow; dim: "all" | "task
         </tbody>
       </table>
       <p className="hint">
-        Each row adds up to 100 %. The small line under a share is the difference from fast answers in percentage points: a higher “Left” or “Ran the same task again”
+        Each row adds up to 100 %. The small line under a share is the difference from fast answers in percentage points: a higher “Left” or “Ran the same text again”
         after slow answers than after fast ones is the cost of the wait. Time runs from the end of the answer to the start of the next AI request.
-        {!appRetryRecorded && " The app's own repeats are not recorded yet (auto_retry), so they count as “Ran the same task again”."}
+        The apps' own checks while typing change the text, so they count as “Kept using”, not as running it again.
+        {!appRetryRecorded && " The app's own repeats are not recorded yet (auto_retry), so they count as “Ran the same text again”."}
       </p>
     </div>
   );

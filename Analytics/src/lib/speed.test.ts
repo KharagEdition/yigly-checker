@@ -88,6 +88,13 @@ describe("grids", () => {
     expect(strict.every((r) => r.values.every((v) => v === null))).toBe(true);
   });
 
+  it("model × hour: the threshold counts answers (what p50/p95 are over), not requests", () => {
+    const hour = { ...speed.hourly.find((h) => h.dim === "model")!, hour: 3, requests: 50, answered: 1, p50Ms: 900 };
+    const thin = { ...speed, hourly: [hour] };
+    expect(modelHourGrid(thin, (s) => s.p50Ms, 5)[0]!.values[3]).toBeNull();
+    expect(modelHourGrid(thin, (s) => s.p50Ms, 1)[0]!.values[3]).toBe(900);
+  });
+
   it("labels: lengths and apps read as words, codes stay codes", () => {
     expect(keyLabel("length", "xlong")).toMatch(/Very long/);
     expect(keyLabel("client", "browser")).toMatch(/website \+ extension/);
