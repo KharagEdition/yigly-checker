@@ -41,6 +41,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -179,10 +180,14 @@ fun DocumentScreen(
                             modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).then(closeSheetOnFocus)
                         )
 
-                        // Keep the cursor when text is replaced from the sheet.
-                        var field by remember { mutableStateOf(TextFieldValue(doc.content)) }
-                        if (field.text != doc.content) {
-                            field = TextFieldValue(doc.content, TextRange(doc.content.length))
+                        // The field is the editor's own: typing changes it first, and the view model
+                        // follows. Text set from outside (load, restore, the sheet) comes in only when
+                        // contentVersion changes, so a late state never resets what is being typed.
+                        var field by remember { mutableStateOf(TextFieldValue(doc.content, TextRange(doc.content.length))) }
+                        var seenVersion by remember { mutableIntStateOf(state.contentVersion) }
+                        editorFieldAfter(field, seenVersion, doc.content, state.contentVersion)?.let {
+                            field = it
+                            seenVersion = state.contentVersion
                         }
                         BasicTextField(
                             value = field,
@@ -199,7 +204,7 @@ fun DocumentScreen(
                             visualTransformation = IssueUnderline(issueRanges, issueColor),
                             decorationBox = { inner ->
                                 Box(Modifier.padding(bottom = 24.dp)) {
-                                    if (doc.content.isEmpty()) {
+                                    if (field.text.isEmpty()) {
                                         Text(
                                             stringResource(R.string.s_body_hint),
                                             style = MaterialTheme.typography.bodyLarge,
@@ -259,7 +264,7 @@ fun DocumentScreen(
             if (state.sheetTab != null) {
                 AssistantSheet(
                     controller = viewModel.controller,
-                    onWriteText = { edit -> viewModel.updateContent(edit.after); true },
+                    onWriteText = { edit -> viewModel.replaceContent(edit.after); true },
                     onUpgrade = {
                         viewModel.closeSheet()
                         onUpgradeClick()
@@ -354,4 +359,21 @@ private class IssueUnderline(private val ranges: List<IntRange>, private val col
         }
         return TransformedText(styled, OffsetMapping.Identity)
     }
+}
+
+/**
+ * The editor's field after the view model's state arrives, or null to keep the field as it is.
+ *
+ * The field changes only when [version] (DocumentState.contentVersion) differs from the one the
+ * field last took, that is when the text was set from outside the editor. Comparing the text
+ * instead (`field.text != content`) broke typing: the state reaches the screen through
+ * collectAsState a frame after onValueChange, so for one recomposition the field held "T" while
+ * the state still said "". The field was reset to "" and then to "T" with a new TextFieldValue,
+ * which drops the keyboard's composing region and moves the cursor to the end; the keyboard then
+ * committed its composing "T" again, and "This" became "TThis".
+ */
+internal fun editorFieldAfter(field: TextFieldValue, seenVersion: Int, content: String, version: Int): TextFieldValue? {
+    if (version == seenVersion) return null
+    if (field.text == content) return field
+    return TextFieldValue(content, TextRange(content.length))
 }
