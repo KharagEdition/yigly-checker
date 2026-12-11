@@ -335,6 +335,14 @@ describe('model chain with hedging', () => {
     expect(onTokenUsage).toHaveBeenCalledTimes(1);
   });
 
+  it('flag on: first_attempt_ms is the provider call alone, as with the flag off', async () => {
+    plans[LING] = [{ ms: 1_000, reply: 'ling reply' }];
+    const validate = () => new Promise<void>(resolve => setTimeout(resolve, 500));
+    const { out, timings } = await run({ validate });
+    expect(out).toBe('ling reply');
+    expect(timings?.first_attempt_ms).toBe(1_000);
+  });
+
   it('our AI budget still stops the chain when no call answered', async () => {
     plans[LING] = [{ ms: 3_000, reply: new Error('provider 500') }];
     plans[DS_FLASH] = [{ ms: 0, reply: new AppError('AI_BUDGET_EXCEEDED', 'budget', 429) }];

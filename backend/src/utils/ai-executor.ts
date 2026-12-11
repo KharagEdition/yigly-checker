@@ -416,7 +416,8 @@ async function executeAiChain(options: AiExecutionOptions, chain: ChainStep[]): 
       if (race.first.ok) latencyStats.record(latKey, race.first.value.callMs);
       else if (race.first.aborted) latencyStats.record(latKey, race.first.ms);
       if (note) {
-        note.firstAttemptMs = race.first.ms;
+        // Same measure as with hedging off: the provider call alone when it answered.
+        note.firstAttemptMs = race.first.ok ? race.first.value.callMs : race.first.ms;
         note.hedgeFired = race.hedgeFired;
         note.hedgeWon = race.winner === 'second';
       }
