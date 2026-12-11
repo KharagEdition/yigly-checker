@@ -39,7 +39,7 @@ if [ "${1:-}" = --version ]; then echo "${FAKE_SEMGREP_VERSION:-1.183.0}"; exit 
 { printf '%s ' "$@"; echo; } >> "$FAKE_SEMGREP_ARGS"
 exit "${FAKE_SEMGREP_EXIT:-0}"
 EOF
-printf '#!/usr/bin/env bash\nexit "${FAKE_GITLEAKS_EXIT:-0}"\n' > "$WORK/bin/gitleaks"
+printf '#!/usr/bin/env bash\n[ "${1:-}" = version ] && { echo 8.30.1; exit 0; }\nexit "${FAKE_GITLEAKS_EXIT:-0}"\n' > "$WORK/bin/gitleaks"
 chmod +x "$WORK/bin/semgrep" "$WORK/bin/gitleaks"
 export FAKE_SEMGREP_ARGS="$WORK/semgrep-args.txt"
 FAKE_SEMGREP="$WORK/bin/semgrep" FAKE_GITLEAKS="$WORK/bin/gitleaks" MISSING="$WORK/bin/not-installed"
@@ -125,6 +125,10 @@ result "secrets: a clean scan passes" "No secrets in the new commits" "$out"
 out=$(GITLEAKS_BIN="$FAKE_GITLEAKS" FAKE_GITLEAKS_EXIT=1 gate secrets "$base" HEAD); code=$?
 result "secrets: a finding fails" "Secret found in the commits of this PR" "$out"
 exits "secrets: a finding exits 1" 1 "$code"
+out=$(GITLEAKS_BIN=true gate secrets "$base" HEAD); code=$?
+result "secrets: a program that is not gitleaks is not a clean scan" "gitleaks does not answer" "$out"
+absent "secrets: a program that is not gitleaks does not pass" "No secrets in the new commits" "$out"
+exits "secrets: a program that is not gitleaks exits 1" 1 "$code"
 
 # ---------- local: the result line ----------
 local_gate() { SEMGREP_BIN="${SG-$FAKE_SEMGREP}" GITLEAKS_BIN="${GL-$FAKE_GITLEAKS}" gate local; }

@@ -185,14 +185,22 @@ receipt_commit() { # NAME SHA HOW — is the line for the PR's head commit?
 check_receipt() {
   local body=$1 files sha open
   [ -n "${BASE:-}" ] && [ -n "${HEAD:-}" ] || return 0
-  # Deletions count here (ACDMR): removing code is a change someone must test and review.
-  files=${RECEIPT_FILES-$(AREAS_DIFF_FILTER=ACDMR changed_files "$BASE" "$HEAD")}
+  if [ -n "${RECEIPT_FILES+set}" ]; then
+    files=$RECEIPT_FILES
+  # Every kind of change counts here, deletions too, and --no-renames lists a rename under both
+  # names: moving code into docs/ is not a docs-only change.
+  elif ! files=$(git diff --name-only --no-renames "$BASE...$HEAD" 2>&1); then
+    fail "Could not list the changed files" "git diff $BASE...$HEAD failed: $(head -c 200 <<<"$files")" \
+      "Without the list the check cannot tell a docs-only PR from a code change, so it does not guess." \
+      "Fetch the full history (fetch-depth: 0) and run this again."
+    return 0
+  fi
   code_changed "$files" || return 0
   if [[ $body =~ $RECEIPT_RE ]]; then
     receipt_commit "Local gate" "${BASH_REMATCH[1]}" "Run 'bash .github/scripts/pr-gate.sh local' again and replace the line"
     # The line itself says what the run left out (iOS without Docker, GATE_SKIP_SEMGREP, no device).
     if [[ $body =~ $NOT_RUN_RE ]]; then
-      warn "The local gate did NOT run:${BASH_REMATCH[1]}" \
+      warn "The local gate did NOT run:${BASH_REMATCH[1]//[^A-Za-z0-9 ,()-]/}" \
         "The description must say why, and the reviewer decides whether that is acceptable (PR-RULES §8)."
     fi
   else
@@ -221,11 +229,16 @@ check_receipt() {
 # A PR into develop runs no CI, so this is the machine check for it: whoever merges runs it first.
 # It reads the PR from GitHub (gh) and fails unless, for a PR that changes code, the description
 # carries both receipt lines for the PR's CURRENT head commit and the PR's newest comment that starts
-# with "## Independent review" and names that commit in its header (before the findings table, so
-# "fixed in <commit>" in a row does not count) does not say "Verdict: CHANGES NEEDED".
+# with "## Independent review" has, right under the heading, the line
+#   Commit: <head commit> · … · Verdict: PASS        (or OK / OK WITH NOTES, at the end of the line)
+# Only that line is read: a hash or a "Verdict: PASS" further down (a table row, a quoted earlier
+# round, one reviewer's own verdict) does not count, and BLOCK, FIX BEFORE MERGE, CHANGES NEEDED,
+# "PASS pending fixes" or no verdict do not pass.
 # It proves the record exists, not that the review was good: read the comment.
+# Run it from an up-to-date develop, not from the PR's own branch: a PR that edits this script would
+# otherwise be judged by its own copy.
 cmd_merge_check() {
-  local pr=${1:-} json body files review listed total
+  local pr=${1:-} json body files review second listed total
   [ -n "$pr" ] || { echo "usage: $0 merge-check PR_NUMBER"; exit 2; }
   if ! command -v gh >/dev/null || ! command -v jq >/dev/null; then
     fail "gh or jq not installed" "merge-check reads the pull request with the GitHub CLI and jq." "Without them the PR cannot be checked." "Install them (winget install GitHub.cli jqlang.jq / brew install gh jq) and run 'gh auth login'."
@@ -249,15 +262,17 @@ cmd_merge_check() {
   fi
   body=$(clean_body "$(jq -r '.body // ""' <<<"$json")")
   RECEIPT_FILES=$files RECEIPT_STRICT=true check_receipt "$body"
-  review=$(jq -r --arg sha "${HEAD:0:7}" '[.comments[].body | select(test("^\\s*## Independent review[^\\n]*\\n[^|]*" + $sha))] | last // ""' <<<"$json" | tr -d '\r')
-  if [ -z "$review" ]; then
+  # The newest review comment decides (leading blank lines dropped), and its second line names the commit.
+  review=$(jq -r '[.comments[].body | select(test("^\\s*## Independent review"))] | last // ""' <<<"$json" | tr -d '\r' | sed '/./,$!d')
+  second=$(sed -n 2p <<<"$review")
+  if [ -z "$review" ] || ! grep -Eq "Commit:[^0-9a-f]*${HEAD:0:7}" <<<"$second"; then
     fail "No independent review comment for the head commit" \
-      "PR #$pr has no comment that starts with '## Independent review' and names ${HEAD:0:7} in its header (above the findings table)." \
+      "The newest comment on PR #$pr that starts with '## Independent review' ${review:+is for another commit: it }does not have 'Commit: ${HEAD:0:7}…' on the line under the heading." \
       "The comment is the record of what the reviewers found; the line in the description only points at it." \
       "Run /pr-check on the branch (or review by hand with docs/engineering/prompts/code-review.md) and post the result with 'gh pr comment'. After a new push, review the new commits and post again."
-  elif grep -Eq 'Verdict:[^A-Za-z]*CHANGES NEEDED' <<<"$review"; then
-    fail "The independent review of the head commit says CHANGES NEEDED" \
-      "The newest '## Independent review' comment for ${HEAD:0:7} has the verdict CHANGES NEEDED." \
+  elif ! grep -Eiq 'Verdict:[^A-Za-z]*(PASS|OK|OK WITH NOTES)[^A-Za-z]*$' <<<"$second"; then
+    fail "The independent review of the head commit does not say PASS" \
+      "The 'Commit: ${HEAD:0:7}…' line of the newest '## Independent review' comment does not end with 'Verdict: PASS' (or OK): it says CHANGES NEEDED, BLOCK, FIX BEFORE MERGE, something else, or gives no verdict." \
       "The reviewers found something that must be fixed first; the PASS line in the description does not overrule them." \
       "Fix the findings, have the fix reviewed, and post the new review for the new head commit."
   else
@@ -347,7 +362,14 @@ cmd_secrets() {
     fi
     return 0
   fi
-  if "$gitleaks" git --no-banner --redact --log-opts="$base..$head" . ; then
+  # `true` or a broken install in GITLEAKS_BIN must not count as a clean scan.
+  if [[ ! $("$gitleaks" version 2>/dev/null) =~ ^v?[0-9]+\.[0-9]+ ]]; then
+    fail "gitleaks does not answer" "'$gitleaks version' did not print a version number." \
+      "A scanner that does not run finds nothing, which is not the same as a clean scan." \
+      "Reinstall gitleaks (winget install gitleaks / brew install gitleaks), or unset GITLEAKS_BIN."
+    return 0
+  fi
+  if "$gitleaks" git --no-banner --redact --verbose --log-opts="$base..$head" . ; then
     ok "No secrets in the new commits"
   else
     fail "Secret found in the commits of this PR" \

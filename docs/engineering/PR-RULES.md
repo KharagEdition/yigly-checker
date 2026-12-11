@@ -180,8 +180,9 @@ reviewer, and an AI reviewing its own work in the same session mostly agrees wit
   `git diff <base>...HEAD`. Every Critical, High and Medium finding is then given to another fresh
   reviewer whose job is to disprove it. What survives is fixed (Critical and High always; Medium
   or a written reason), and the fix commits are reviewed again.
-- **Record.** A PR comment that starts with `## Independent review (AI)` (or `(human)`), names the
-  reviewed commit and lists every finding with its status; and one line under **Testing**:
+- **Record.** A PR comment that starts with `## Independent review (AI)` (or `(human)`), whose next
+  line is `Commit: <reviewed commit> · … · Verdict: PASS` (or `CHANGES NEEDED`), and which lists
+  every finding with its status; and one line under **Testing**:
   `Local review: PASS — <commit> — <n> finding(s) fixed, <m> open`. A new push makes both stale.
 
 **3. Before a PR is merged into `develop`**, whoever merges runs
@@ -190,8 +191,10 @@ reviewer, and an AI reviewing its own work in the same session mostly agrees wit
 bash .github/scripts/pr-gate.sh merge-check <PR number>
 ```
 
-It fails unless the description carries both lines for the PR's current head commit and the PR's
-newest review comment names that commit in its header and does not say `CHANGES NEEDED`. Only a PR
+Run it from an up-to-date `develop`, not from the PR's branch (a PR that edits the script would
+judge itself). It fails unless the description carries both lines for the PR's current head commit
+and the PR's newest review comment has that `Commit: … Verdict: PASS` line for the head commit
+(`OK` also passes; `CHANGES NEEDED`, `BLOCK`, `FIX BEFORE MERGE` or no verdict do not). Only a PR
 of nothing but docs (Markdown, `docs/`, editor settings) needs neither; the rule files
 (`.claude/`, `docs/engineering/prompts/`, `AGENTS.md`, `CLAUDE.md`) and any path the gate does not
 know count as code. Then a human reads the comment and merges.

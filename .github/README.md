@@ -84,7 +84,7 @@ Every failure prints what is wrong, why it matters and how to fix it, and the PR
 |---|---|
 | `bash .github/scripts/pr-gate.sh local` | gitleaks, Semgrep (same version, rule packs and severity as CI; findings new since the base), "tests with code", then every changed area's checks, Desktop included. Prints `Local gate: PASS — <commit> — areas: … — <n> warning(s)`. Missing gitleaks or Semgrep fails the run; `GATE_SKIP_SEMGREP=1` skips Semgrep and the line then says `NOT run: semgrep` |
 | independent review (`/pr-check`, or by hand with `docs/engineering/prompts/code-review.md` and `security-review.md`) | reviewers that did not write the code; posts `## Independent review (AI)` on the PR and gives the `Local review: PASS — …` line |
-| `bash .github/scripts/pr-gate.sh merge-check <PR>` | before merging: both lines name the PR's head commit, and the newest `## Independent review` comment names it too and does not say CHANGES NEEDED. Only a PR of nothing but docs needs neither |
+| `bash .github/scripts/pr-gate.sh merge-check <PR>` | before merging: both lines name the PR's head commit, and the newest `## Independent review` comment names it under the heading with `Verdict: PASS`. Only a PR of nothing but docs needs neither. Run it from `develop` |
 
 Not local: the Claude review job of the PR Gate (the independent review above is its local counterpart) and the deploy guard. Device and browser smoke flows are a hook: the gate runs `maestro/run-smoke.sh` when that script exists.
 

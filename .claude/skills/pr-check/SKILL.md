@@ -68,8 +68,8 @@ is wrong, why it matters and exactly how to fix it**.
      ```
 
      Never put a secret's value or exploit detail for an unfixed security finding in the comment.
-     `Commit:` must be the commit the reviewers read, on the line right under the heading
-     (`merge-check` looks for the head commit there, not in the table). Verdict PASS = no confirmed
+     The `Commit: … Verdict: …` line stays exactly so, right under the heading, with the verdict
+     last: it is the only line `merge-check` reads. Verdict PASS = no confirmed
      Critical or High open (the prompts' `OK`, `OK WITH NOTES`, or `FIX BEFORE MERGE` whose Mediums
      are fixed or explained); CHANGES NEEDED = anything else (`BLOCK`), and `merge-check` refuses it.
    - Put this line in the PR description under **Testing**, next to the gate line, only when the

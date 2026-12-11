@@ -140,11 +140,19 @@ for file in README.md docs/engineering/PR-RULES.md Android/YiglyChecker/.idea/mi
   out=$(gate_body "$dir" "$(body_with 'Nothing to test.')")
   result "a change to $file alone needs neither line" "PR description present" "$out"
 done
-# Removing code is a change too.
+# Removing code is a change too, and so is moving it into docs/.
 new_repo "$WORK/deleted" backend/src/a.ts
 (cd "$WORK/deleted" && git rm -q backend/src/a.ts && git commit -qm delete)
 out=$(cd "$WORK/deleted" && GITHUB_ACTIONS=false PR_BODY="$(body_with 'Removed it.')" BASE=$(git rev-parse HEAD~1) HEAD=$(git rev-parse HEAD) bash "$GATE" body 2>&1)
 result "a PR that only deletes code needs the local gate line" "No local gate result in the PR description" "$out"
+new_repo "$WORK/renamed" backend/src/a.ts
+(cd "$WORK/renamed" && mkdir -p docs && git mv backend/src/a.ts docs/a.md && git commit -qm rename)
+out=$(cd "$WORK/renamed" && GITHUB_ACTIONS=false PR_BODY="$(body_with 'Docs only.')" BASE=$(git rev-parse HEAD~1) HEAD=$(git rev-parse HEAD) bash "$GATE" body 2>&1)
+result "a PR that renames code into docs/ needs the local gate line" "No local gate result in the PR description" "$out"
+# A diff that cannot be read is not a docs-only PR.
+out=$(cd "$WORK/docs" && GITHUB_ACTIONS=false PR_BODY="$(body_with 'Docs only.')" BASE=0000000000000000000000000000000000000001 HEAD=$(git rev-parse HEAD) bash "$GATE" body 2>&1)
+result "an unreadable diff fails instead of passing as docs-only" "Could not list the changed files" "$out"
+absent "an unreadable diff does not complete the check" "PR description present" "$out"
 
 # Without BASE/HEAD (someone running `pr-gate.sh body` by hand) the receipt is not checked.
 out=$(cd "$WORK/app" && GITHUB_ACTIONS=false PR_BODY="$(body_with 'Ran it.')" bash "$GATE" body 2>&1)
@@ -176,6 +184,7 @@ else
   merge_check() { (cd "$WORK/app" && GITHUB_ACTIONS=false FAKE_PR_JSON="${1-$WORK/pr.json}" PATH="$WORK/bin:$PATH" bash "$GATE" merge-check 7 2>&1); }
   both="Local gate: PASS — $sha — areas: backend — 0 warning(s)${NL}Local review: PASS — $sha — 1 finding(s) fixed, 0 open"
   comment="## Independent review (AI)${NL}Commit: $sha · Base: develop · Verdict: PASS"
+  review_of() { printf '## Independent review (AI)\nCommit: %s · Base: develop · Verdict: %s\n' "$1" "$2"; } # SHA VERDICT
 
   pr_json "$(body_with "$both")" backend/src/a.ts "Looks good to me" "$comment"
   out=$(merge_check); code=$?
@@ -196,9 +205,9 @@ else
   out=$(merge_check)
   result "merge-check: the heading must start the comment" "No independent review comment for the head commit" "$out"
 
-  pr_json "$(body_with "$both")" backend/src/a.ts "## Independent review (human)${NL}Read every line at ${sha:0:10}. Nothing found."
+  pr_json "$(body_with "$both")" backend/src/a.ts "${NL}## Independent review (human)${NL}Commit: ${sha:0:10} · Verdict: OK WITH NOTES${NL}Read every line. Nothing serious found."
   out=$(merge_check)
-  result "merge-check: a human review comment counts" "A human may merge it" "$out"
+  result "merge-check: a human review comment counts (prompt wording: OK WITH NOTES)" "A human may merge it" "$out"
 
   pr_json "$(body_with "Local gate: PASS — $old — areas: backend — 0 warning(s)${NL}Local review: PASS — $sha — 0 finding(s) fixed, 0 open")" backend/src/a.ts "$comment"
   out=$(merge_check)
@@ -237,7 +246,7 @@ else
   # The reviewers' verdict counts, and the commit must be the one the comment reviewed.
   pr_json "$(body_with "$both")" backend/src/a.ts "## Independent review (AI)${NL}Commit: $sha · Base: develop · Verdict: CHANGES NEEDED${NL}| BUG-1 | High | open |"
   out=$(merge_check); code=$?
-  result "merge-check: a review that says CHANGES NEEDED fails, whatever the description says" "The independent review of the head commit says CHANGES NEEDED" "$out"
+  result "merge-check: a review that says CHANGES NEEDED fails, whatever the description says" "The independent review of the head commit does not say PASS" "$out"
   absent "merge-check: with CHANGES NEEDED the PR is not ready" "A human may merge it" "$out"
   exits "merge-check: CHANGES NEEDED exits 1" 1 "$code"
 
@@ -249,6 +258,44 @@ else
   out=$(merge_check)
   result "merge-check: a review of an older commit that names the head only as 'fixed in' fails" "No independent review comment for the head commit" "$out"
 
+  # The review prompts' own verdict words, any case, and a review with no verdict: none of them pass.
+  for verdict in BLOCK "FIX BEFORE MERGE" "changes needed" "**BLOCK**" "PASSABLE" "not OK yet: BLOCK" "PASS | CHANGES NEEDED" "PASS pending fixes" "~~PASS~~ CHANGES NEEDED" "OK?x"; do
+    pr_json "$(body_with "$both")" backend/src/a.ts "$(review_of "$sha" "$verdict")"
+    out=$(merge_check); code=$?
+    result "merge-check: Verdict: $verdict fails" "The independent review of the head commit does not say PASS" "$out"
+    exits "merge-check: Verdict: $verdict exits 1" 1 "$code"
+  done
+  # Only the Commit line's verdict counts: a PASS further down (another reviewer's own verdict, a
+  # quoted earlier round) does not outweigh it.
+  for later in "code-review.md — Verdict: OK WITH NOTES" "> Round 1: Verdict: PASS" "Will be Verdict: PASS once BUG-1 is fixed."; do
+    pr_json "$(body_with "$both")" backend/src/a.ts "$(review_of "$sha" "CHANGES NEEDED")${NL}$later"
+    out=$(merge_check)
+    result "merge-check: CHANGES NEEDED is not outweighed by '$later'" "The independent review of the head commit does not say PASS" "$out"
+  done
+  pr_json "$(body_with "$both")" backend/src/a.ts "## Independent review (AI)${NL}Commit: $old (fix ${sha:0:10} not reviewed) · Verdict: PASS"
+  out=$(merge_check)
+  result "merge-check: the head commit must be the one after 'Commit:'" "No independent review comment for the head commit" "$out"
+  pr_json "$(body_with "$both")" backend/src/a.ts "## Independent review (AI)${NL}Commit: $sha${NL}Looks fine to me."
+  out=$(merge_check)
+  result "merge-check: a review without a verdict fails" "The independent review of the head commit does not say PASS" "$out"
+  for verdict in PASS OK "**PASS**" "ok with notes" "PASS."; do
+    pr_json "$(body_with "$both")" backend/src/a.ts "$(review_of "$sha" "$verdict")"
+    out=$(merge_check)
+    result "merge-check: Verdict: $verdict passes" "A human may merge it" "$out"
+  done
+
+  # The commit is read from the line under the heading, and the newest review comment decides.
+  pr_json "$(body_with "$both")" backend/src/a.ts "## Independent review (AI)${NL}Commit: $old · Verdict: PASS${NL}${NL}Earlier findings were fixed in ${sha:0:10}; not re-reviewed."
+  out=$(merge_check)
+  result "merge-check: a review of an older commit that names the head in its text fails" "No independent review comment for the head commit" "$out"
+  pr_json "$(body_with "$both")" backend/src/a.ts "$(review_of "$sha" PASS)" "## Independent review (AI)${NL}Verdict: CHANGES NEEDED${NL}| Commit | $sha |"
+  out=$(merge_check)
+  absent "merge-check: an older PASS does not hide a newer review written another way" "A human may merge it" "$out"
+
+  pr_json "$(body_with "Local gate: PASS — $sha — areas: backend — 1 warning(s) — NOT run: semgrep [x](https://example.invalid) ::error::y${NL}Local review: PASS — $sha — 0 finding(s) fixed, 0 open")" backend/src/a.ts "$comment"
+  out=$(merge_check)
+  absent "merge-check: text after NOT run is cut down to plain words (no link, no workflow command)" "https://" "$out"
+  absent "merge-check: text after NOT run cannot carry a workflow command" "::error" "$out"
   pr_json "$(body_with "Local gate: PASS — $sha — areas: backend — 1 warning(s) — NOT run: semgrep${NL}Local review: PASS — $sha — 0 finding(s) fixed, 0 open")" backend/src/a.ts "$comment"
   out=$(merge_check)
   result "merge-check: a gate line that says NOT run is pointed out" "The local gate did NOT run: semgrep" "$out"
