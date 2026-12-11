@@ -1,5 +1,18 @@
 # SEO changelog
 
+## 2026-12-11 — Japanese, Chinese and Korean landing pages
+
+**Added**
+- 16 pages: `/ja`, `/zh-cn`, `/zh-tw`, `/ko`, each with `/tibetan-keyboard`, `/tibetan-translator`
+  (free translator both ways, labelled Beta) and `/tibetan-grammar-checker` (free check). Content in
+  `src/data/intl-pages.ts`, one template `src/components/intl/IntlPageView.tsx`. Titles, descriptions,
+  FAQ (FAQPage) and breadcrumb (BreadcrumbList) in the page's language; `lang` on `<main>`; system
+  CJK / Hangul fonts, no web font.
+- hreflang between the four languages, the English equivalent and `x-default` (English), in the
+  pages and the sitemap. The keyboard pages have no English alternate until `/tibetan-keyboard` exists.
+- `intlLanguagesForEnglishPath()` for English pages to emit the same set (not wired yet).
+- Copy written by AI: needs a native review per language.
+
 ## 2026-12-11 — Phase 3: translator pages for 20 languages, and English writing tool pages
 
 **Added**
